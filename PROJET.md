@@ -158,7 +158,8 @@ Du moins cher au plus cher, chaque étape partant de la précédente :
 Critère : score MOYEN (plus stable que la médiane), gain ≥ 8 points. Deux garde-fous,
 affichés et jamais retenus dans le plan :
 - **⚠ fragile** : le gain n'est pas positif sous CHACUN des trois calages du boss ;
-- **⏱ timing** : l'option réduit la RÉG ou l'énergie reçue. Le simulateur lance chaque
+- **⏱ timing** : l'option réduit la RÉG, l'énergie reçue, ou la VIT (sauf si ça garde
+  un bonus de CRIT de Poétesse). Le simulateur lance chaque
   ultime dès qu'il est prêt : un ultime retardé peut « gagner », mais en jeu il suffit
   de retenir l'ultime (ex. : retirer Lushaka du Pionnier, +124 « gagnés » ainsi).
 

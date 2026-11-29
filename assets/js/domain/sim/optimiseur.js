@@ -43,16 +43,22 @@ function robuste(m, ref) {
 }
 
 /**
- * Le simulateur lance chaque ultime dès qu'il est prêt. Un équipement qui
- * donne MOINS d'énergie peut donc « gagner » simplement parce qu'il retarde
- * un ultime — ce qu'en jeu on obtient gratuitement en retenant l'ultime. Ces
- * gains-là sont signalés et jamais retenus automatiquement.
+ * Le simulateur lance chaque ultime dès qu'il est prêt et joue une rotation
+ * fixe. Un équipement qui donne MOINS d'énergie ou MOINS de vitesse peut donc
+ * « gagner » simplement parce qu'il décale un tour ou un ultime — ce qu'en jeu
+ * on obtient en retenant l'ultime, et qui ne tient pas d'une run à l'autre.
+ * Ces gains-là sont signalés et jamais retenus automatiquement.
  */
 function suspectTiming(perso, hypo) {
   const eq = equipementHypothetique(perso, hypo);
   if ((eq.stats.err || 0) < ((perso.stats || {}).err || 0) - 0.5) return true;
   const st = statsPourSim(perso, {}, hypo);
-  return Boolean(st && st.effets.some((e) => /^energie/.test(e.t) && e.v < 0));
+  if (st && st.effets.some((e) => /^energie/.test(e.t) && e.v < 0)) return true;
+  // Gagner en RALENTISSANT un perso, c'est presque toujours un effet d'ordre
+  // des tours propre au modèle — sauf quand ça garde un bonus de CRIT
+  // (Poétesse sous 95 / 110 de VIT).
+  const avant = statsPourSim(perso);
+  return Boolean(st && avant && st.spd < avant.spd - 0.5 && st.crCond <= avant.crCond);
 }
 
 /**
@@ -207,17 +213,16 @@ export function optimiserTout(o) {
       const top = propre.find((x) => x.actuel || (x.robuste && !x.timing));
       if (top && !top.actuel && top.gain >= SEUIL) meilleurs[id] = top;
     }
-    const ids = Object.keys(meilleurs);
-    if (ids.length) {
-      const essai = { ...hypos };
-      for (const id of ids) essai[id] = { ...(essai[id] || {}), sets: configVersSets(meilleurs[id].cfg) };
+    // Ajout un par un, du plus gros gain au plus petit : deux bons changements
+    // peuvent se gêner (ordre des tours), on ne garde que ce qui tient ENSEMBLE.
+    const ids = Object.keys(meilleurs).sort((x, y) => meilleurs[y].gain - meilleurs[x].gain);
+    for (const id of ids) {
+      const essai = { ...hypos, [id]: { ...(hypos[id] || {}), sets: configVersSets(meilleurs[id].cfg) } };
       const r = evalue(essai);
       const m = mesurer(r, cible, confiance);
       if (m.moy - courant.moy >= SEUIL && robuste(m, courant)) {
         Object.assign(hypos, essai);
-        for (const id of ids) {
-          changements.push({ type: "sets", perso: id, quoi: meilleurs[id].libelle, avant: alternatives[id].setsActuels, gain: meilleurs[id].gain });
-        }
+        changements.push({ type: "sets", perso: id, quoi: meilleurs[id].libelle, avant: alternatives[id].setsActuels, gain: m.moy - courant.moy });
         courant = m;
         resCourant = r;
       }

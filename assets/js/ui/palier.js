@@ -131,7 +131,7 @@ export function rendrePalier(ctx, racine) {
       h("h3", {}, "Ce que le calcul sait et ne sait pas"),
       h("ul", {},
         h("li", {}, "Le boss est calé sur ton équipement ACTUEL ; chaque changement est simulé comme une différence (stats du panneau recalculées, effets de l'ancien équipement retirés, ceux du nouveau ajoutés). Si le cône ou le planaire actuel d'un perso n'est pas renseigné, ses effets ne peuvent pas être retirés : le gain affiché est alors trop optimiste."),
-        h("li", {}, "⚠ fragile : le gain n'apparaît pas sous les trois calages du boss (effet de seuil dans l'ordre des tours). ⏱ timing : le gain vient d'un ultime retardé (moins d'énergie) — en jeu, retiens simplement l'ultime. Ces options ne sont jamais retenues dans le plan."),
+        h("li", {}, "⚠ fragile : le gain n'apparaît pas sous les trois calages du boss (effet de seuil dans l'ordre des tours). ⏱ timing : le gain vient d'un ultime retardé (moins d'énergie) ou d'un perso ralenti — effet d'ordre des tours ; en jeu, retenir l'ultime fait la même chose. Ces options ne sont jamais retenues dans le plan."),
         h("li", {}, "Changer de set suppose des pièces aux sous-stats équivalentes aux tiennes : c'est du farm."),
         h("li", {}, "Un roll = la valeur MOYENNE d'un roll de sous-stat 5★ (PV % 3,9 · ATQ % 3,9 · VIT 2,3 · CRIT 2,9 % · DGT CRIT 5,8 %). Une pièce +15 a 8 à 9 rolls au total, répartis sur ses 4 sous-stats."),
         h("li", {}, "Seules les sous-stats qui comptent dans le modèle de chaque perso sont essayées (ex. Castorice : PV %, CRIT, DGT CRIT, VIT ; Luocha : ATQ %, VIT)."),
@@ -180,7 +180,7 @@ function drapeaux(x) {
   return [
     x.actuel ? h("span", { class: "badge" }, "actuel") : null,
     x.robuste === false ? h("span", { class: "badge badge-fragile", title: "Le gain n'apparaît pas sous les trois calages du boss" }, "⚠ fragile") : null,
-    x.timing ? h("span", { class: "badge badge-fragile", title: "Gain dû à un ultime retardé : en jeu, retiens l'ultime" }, "⏱ timing") : null,
+    x.timing ? h("span", { class: "badge badge-fragile", title: "Gain dû à un ultime retardé ou à un perso ralenti : effet d'ordre des tours" }, "⏱ timing") : null,
     x.s1 ? h("span", { class: "badge", title: "Seules les valeurs S1 de ce cône sont connues" }, "S1*") : null,
   ];
 }
