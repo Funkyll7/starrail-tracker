@@ -113,6 +113,13 @@ export class Battle {
     if (this.departArcanes) ajoutArcanes(this, 1);
     if (this.zoneDepartHys) hysZone(this, this.get("hysilens")); // trace : zone au début du combat
     if (this.hertaE4) for (const x of this.allies) if (x.voie === "Mage") changerVit(x, 0.12 * x.vitBase);
+    if (this.nocDepart) noxInvoque(this, this.get("nocterna"));
+    if (this.cyreneDepart) {
+      const cy = this.get("cyrene");
+      const n = this.allies.filter((x) => x !== cy && (x.voie === "Memory" || CHRYSEENS.includes(x.name))).length;
+      cy.remi = [0, 2, 3, 6, 6][Math.min(4, n)] + (E(cy, 2) ? 12 : 0);
+      for (const x of this.allies) if (x !== cy) x.avenir = true;
+    }
     if (this.dahliaDepart) {
       const d = this.get("dahlia");
       const p = this.allies.filter((x) => x !== d).sort((x, y) => y.brk - x.brk)[0];
@@ -327,6 +334,13 @@ export class Battle {
       }
     }
     if (real > 0 && !a.mem) this.pvPerdus = (this.pvPerdus || 0) + real;
+    if (real > 0 && (a.name === "nocterna" || a.name === "nox")) {
+      const nc = a.name === "nox" ? a.owner : a;
+      nc.buffs.nocTalent = 3;
+      nc.buffs.nocCd = Math.max(nc.buffs.nocCd || 0, 1);
+      nocVest(this, nc, 2);
+    }
+    if (real > 0 && !a.mem && this.ica) a.blesseIca = true;
     if (real > 0 && a.name === "mydei") mydeiCharge(this, a, ((100 * real) / a.max) * (consume ? 1 : 1 + 0.025 * Math.min(40, Math.max(0, Math.floor((a.max - 4000) / 100)))));
     if (real > 0 && a.name === "blade") {
       a.perdu = Math.min(0.9 * a.max, (a.perdu || 0) + real);
@@ -557,6 +571,50 @@ export class Battle {
     if (g.lukaVuln > 0 && targets[0][0] === "boss") vuln += nv(this.get("luka"), 0.2, "Ultra");
     if (g.weltVuln > 0) vuln += 0.12;
     if (g.dahVuln > 0) vuln += 0.12;
+    const ci = this.get("cipher");
+    if (ci) {
+      vuln += 0.4; // trace de Cipher
+      if (a === ci && (a.buffs.cipherAtk || 0) > 0) base *= 1 + (0.3 * a.batk) / Math.max(1, a.atk);
+      if (a === ci && (a.buffs.cipherE1 || 0) > 0) base *= 1 + (0.8 * a.batk) / Math.max(1, a.atk);
+      if (E(ci, 2)) vuln += 0.3;
+    }
+    if (g.deco === owner.name && this.has("cerydra")) {
+      const ce = this.get("cerydra");
+      if (owner.scaleAtk) base *= 1 + (g.decoAtk || 0) / Math.max(1, owner.atk);
+      if (g.noblesse && kind === "skill") { cd += nv(ce, 0.72, "BPSkill"); o.res_pen = (o.res_pen || 0) + 0.1; }
+      if (E(ce, 1)) o.def_ign2 = (o.def_ign2 || 0) + 0.16 + (g.noblesse && kind === "skill" ? 0.2 : 0);
+      if (E(ce, 2)) dmg += 0.4;
+      if (E(ce, 6)) o.res_pen = (o.res_pen || 0) + 0.2;
+    }
+    if (this.nox && this.nox.alive && (a.name === "nocterna" || a.name === "nox")) {
+      dmg += 0.5;
+      if (g.enigmeSib > 0) dmg += 0.6;
+    }
+    if (g.enigmeSib > 0) vuln += 0.3;
+    if (a.mem && this.has("nocterna")) {
+      const nc = this.get("nocterna");
+      if (g.nocMemoCd > 0) cd += 0.24 * nc.cd + [0, 0.05, 0.15, 0.5, 0.65][Math.min(4, this.allies.filter((x) => x.voie === "Memory").length)];
+      if (E(nc, 1)) o.extra2 = 1.25;
+    }
+    if ((a.name === "nocterna" || a.name === "nox") && ((a.mem ? a.owner : a).buffs.nocCd || 0) > 0) cd += 0.15 + ((a.mem ? a.owner : a).buffs.nocTalent > 0 ? 0.6 : 0);
+    if (this.has("cyrene")) {
+      dmg += 0.2;
+      if (this.get("cyrene").spd >= 180) dmg += 0.2;
+      if ((owner.buffs.demiurge || 0) > 0) dmg += 0.4;
+      if (g.benit === owner.name && owner.name === "cipher") dmg += 0.36;
+      if (g.benit === owner.name && owner.name === "aglaea") { dmg += 0.72; o.def_ign2 = (o.def_ign2 || 0) + 0.36; }
+      if (g.benit === owner.name && owner.name === "hysilens") dmg += 1.2;
+      if (g.benit === owner.name && owner.name === "tribbie") o.def_ign2 = (o.def_ign2 || 0) + 0.12;
+    }
+    if (this.has("ashveil")) {
+      const as = this.get("ashveil");
+      cd += 0.4 + (kind === "fua" ? 0.8 : 0);
+      if (E(as, 1)) vuln += this.fracPV() <= 0.5 ? 0.36 : 0.24;
+      if (g.appat) o.def_ign2 = (o.def_ign2 || 0) + 0.4;
+      if (g.appat && E(as, 6)) o.res_pen = (o.res_pen || 0) + 0.2;
+      if (a === as && (a.buffs.ashE4 || 0) > 0) base *= 1 + (0.4 * a.batk) / Math.max(1, a.atk);
+    }
+    if (this.ica && E(this.get("hyacine"), 6)) o.res_pen = (o.res_pen || 0) + 0.2;
     if (g.confront > 0 && owner.name === "boothill") dmg += 0; // (bonus porté par bhOpts)
     if (this.anaxaErudition && this.allies.filter((x) => x.voie === "Mage").length >= 2) dmg += 0.5;
     if (E(this.get("anaxa"), 6) && this.has("anaxa")) dmg += 0.5;
@@ -649,7 +707,7 @@ export class Battle {
       const nw = tgt === "boss" ? this.nweak() : 2;
       let bossm = (this.broken ? 2.0 : 0.5) * (0.8 + 0.05 * nw) * (this.broken ? 1.0 : 0.9);
       if (tgt === "boss" && !this.frag && !this.broken) bossm *= 0.1;
-      total += base * m * dmg * crit * defm * resm * vuln * bossm * over * tru * extra_mult;
+      total += base * m * dmg * crit * defm * resm * vuln * bossm * over * tru * extra_mult * (o.extra2 || 1);
       // Super-rupture (Luciole en Combustion…) : la robustesse « retirée » à une cible
       // déjà en Rupture devient des DGT de super-rupture.
       if (tg > 0 && tgt === "boss") {
@@ -710,6 +768,12 @@ export class Battle {
       const penR = (E(rb, 1) ? 0.24 : 0) + (g.luoE6 > 0 ? 0.2 : 0) + (g.avE2 > 0 ? 0.12 : 0);
       total += rb.atk * nv(rb, 1.2, "Ultra") * critR * defm * (0.8 + penR) * (this.broken ? 2 : 0.5) * vuln;
     }
+    if (this.cipherCompte && this.has("cipher")) {
+      const ci = this.get("cipher");
+      const f = targets[0][0] === "boss" ? 0.12 : 0.08;
+      ci.record = (ci.record || 0) + total * f * (1 + 0.5 * cipherVit(ci)) * (E(ci, 1) ? 1.5 : 1);
+    }
+    if (g.cyreneZone > 0) total *= 1.24; // zone de Cyrène : 24 % de DGT réels par instance
     this.pool -= total;
     if (attack && a.lcEnergieCible) this.gain(a, a.lcEnergieCible * Math.min(3, targets.length));
     if (attack && a.lcEnergieAtt && !a.lcEnergieAttFait) {
@@ -822,6 +886,42 @@ export class Battle {
     }
     if (attack && g.apesanteur > 0) g.apesN = Math.min(10, (g.apesN || 0) + 1);
     if (attack && this.has("herta")) hertaTalent(this);
+    if (attack && owner.name !== "cipher" && this.has("cipher") && targets[0][0] === "boss") {
+      const ci = this.get("cipher");
+      if (E(ci, 4)) this.hit(ci, ci.atk * 0.5, "quantum", [["boss", 1, 0]], { kind: "other", attack: false });
+      if (!ci.suiviFait && !this.cipherEnCours) {
+        ci.suiviFait = true;
+        this.cipherEnCours = true;
+        this.hit(ci, ci.atk * (nv(ci, 1.5, "Talent") + (E(ci, 6) ? 3.5 : 0)), "quantum", [["boss", 1, 10]], { kind: "fua", cd_bonus: 1 });
+        if (E(ci, 1)) ci.buffs.cipherE1 = 3;
+        this.cipherEnCours = false;
+      }
+    }
+    if (attack && g.appat && owner.name !== "ashveil" && this.has("ashveil") && targets[0][0] === "boss" && !this.ashEnCours) {
+      const as = this.get("ashveil");
+      this.gain(as, 8 / (1 + (as.err || 0)));
+      if (as.charges > 0) {
+        as.charges -= 1;
+        ashSuivi(this, as);
+      }
+    }
+    if (attack && g.deco === owner.name && this.has("cerydra") && !this.cerEnCours) {
+      const ce = this.get("cerydra");
+      if (["basic", "skill"].includes(kind)) {
+        if (!(g.noblesse && kind === "skill")) cerCharge(this, ce, 1);
+        this.gain(ce, 5);
+      }
+      if (g.noblesse && kind === "skill") {
+        ce.charge -= 6;
+        g.noblesse = ce.charge >= 6;
+      }
+      if (ce.addN > 0) {
+        ce.addN -= 1;
+        this.cerEnCours = true;
+        this.hit(ce, ce.atk * (nv(ce, 0.6, "Talent") + (E(ce, 6) ? 3 : 0)), "wind", [[targets[0][0], 1, 0]], { kind: "other", attack: false });
+        this.cerEnCours = false;
+      }
+    }
     if (attack && g.partenaire === owner.name && this.has("dahlia")) dahliaSuivi(this, this.get("dahlia"));
     if (attack && g.priere === owner.name && this.has("fugue")) g.fugueDef = 2;
     if (attack && g.folie > 0 && owner.name !== "ratio" && targets[0][0] === "boss" && !this.ratioEnCours) {
@@ -920,6 +1020,7 @@ export class Battle {
   reducBoss(attaqueAtq = true) {
     let f = 1;
     if (attaqueAtq && this.g.bugAtk > 0) f *= 0.9; // Bug de Louve d'argent : ATQ −10 %
+    if (this.g.affaibli > 0) f *= 0.9; // Affaiblissement (Cipher)
     const lu = this.get("luocha");
     if (lu && E(lu, 4) && (lu.buffs.field || 0) > 0) f *= 0.88;
     if (attaqueAtq && this.g.jqZone > 0 && E(this.get("jiaoqiu"), 4)) f *= 0.85;
@@ -1337,6 +1438,19 @@ export class Battle {
     if (u.name === "acheron" && E(u, 2)) u.stacks = Math.min(9, u.stacks + 1); // Achéron E2
     if (u.name === "rmc") u.e2Fait = false;
     if (u.name === "seele") u.autoFait = false;
+    if (this.ica && u.blesseIca) {
+      // Ica soigne l'allié blessé (2 % des PV de Hyacine + 20), et tous en Pétrichor.
+      const hy = this.get("hyacine");
+      u.blesseIca = false;
+      this.ica.hp -= 0.04 * this.ica.hp;
+      hyaSoin(this, hy, u, 0.02, 20);
+      if (hy.petrichor > 0) for (const x of this.allies) hyaSoin(this, hy, x, 0.02, 20);
+    }
+    if (u.avenir && this.has("cyrene")) {
+      u.avenir = false;
+      const cy = this.get("cyrene");
+      cy.remi = Math.min(27, cy.remi + 1);
+    }
     if (this.g.agent === u.name && this.has("jade")) jadeBien(this.get("jade"), 3);
     if (this.g.sparkT === u.name && u.sparkVu) { this.g.sparkT = null; u.sparkVu = false; } else if (this.g.sparkT === u.name) u.sparkVu = true;
     if (this.has("huohuo") && !u.mem && !u.owner) huoDivine(this, this.get("huohuo"), u);
@@ -1463,6 +1577,12 @@ export const DEFAUTS = {
   asta: { hp: 3000, atk: 1800, df: 900, spd: 140 },
   tingyun: { hp: 3000, atk: 2500, df: 900, spd: 140 },
   lynx: { hp: 5000, atk: 1200, df: 900, spd: 120 },
+  cipher: { hp: 3200, atk: 2600, df: 900, spd: 170, cr: 0.3, cd: 1.6 },
+  hyacine: { hp: 6000, atk: 1200, df: 900, spd: 200, cd: 1.2 },
+  cerydra: { hp: 3200, atk: 3500, df: 900, spd: 135 },
+  nocterna: { hp: 7000, atk: 1200, df: 900, spd: 120, cr: 0.4, cd: 1.6 },
+  cyrene: { hp: 6000, atk: 1200, df: 900, spd: 180, cr: 0.4, cd: 1.2 },
+  ashveil: { hp: 3200, atk: 3200, df: 900, spd: 120, cr: 0.6, cd: 1.4 },
   silverwolf: { hp: 3200, atk: 2400, df: 900, spd: 135, ehr: 0.6 },
   boothill: { hp: 3200, atk: 2000, df: 900, spd: 140, brk: 2.5, cr: 0.3, cd: 1.0 },
   rappa: { hp: 3200, atk: 3000, df: 900, spd: 130, brk: 2.5 },
@@ -1507,7 +1627,7 @@ const VIT_ATQ = {
   theherta: [99, true], himeko: [96, true], bronya: [99, true], luciole: [104, true], kafka: [100, true],
   seele: [115, true], clara: [90, true], archer: [105, true], hysilens: [102, true], danhengpt: [97, true], phainon: [94, true],
   fuxuan: [100, false], hanya: [110, true], bailu: [98, false], gepard: [92, true],
-  luka: [103, true], hook: [94, true], natasha: [98, false], silverwolf: [107, true], boothill: [107, true], rappa: [96, true], dahlia: [96, true], mydei: [95, false], anaxa: [97, true], fugue: [102, true], argenti: [103, true], ratio: [103, true], sparkle: [101, true], micha: [96, true], jade: [103, true], blade: [97, false], yukong: [107, true], jingliu: [96, false], huohuo: [98, false], yunli: [94, true], lingsha: [98, true], herta: [100, true], saber: [101, true], topaz: [110, true], jingyuan: [99, true],
+  luka: [103, true], hook: [94, true], natasha: [98, false], cipher: [106, true], hyacine: [110, false], cerydra: [99, true], nocterna: [99, false], cyrene: [101, false], ashveil: [106, true], silverwolf: [107, true], boothill: [107, true], rappa: [96, true], dahlia: [96, true], mydei: [95, false], anaxa: [97, true], fugue: [102, true], argenti: [103, true], ratio: [103, true], sparkle: [101, true], micha: [96, true], jade: [103, true], blade: [97, false], yukong: [107, true], jingliu: [96, false], huohuo: [98, false], yunli: [94, true], lingsha: [98, true], herta: [100, true], saber: [101, true], topaz: [110, true], jingyuan: [99, true],
   guinaifen: [106, true], sampo: [102, true], serval: [104, true], asta: [106, true], tingyun: [112, true], lynx: [100, false],
   aglaea: [102, true], dhil: [102, true], yanqing: [109, true], welt: [102, true], march: [102, true], qingque: [98, true], sushang: [107, true], arlan: [102, true], danheng: [110, true], xueyi: [103, true],
 };
@@ -5912,6 +6032,445 @@ KITS.anaxa = {
       if (rev) anaxaCompetence(s, a);
       s.gagnePC();
       s.gain(a, 30);
+      a.lastBasic = true;
+    }
+  },
+};
+
+
+/* --- Cipher --- talent : le boss est le Patron ; un allié l'attaque → ATQ de suivi 150 % (1 fois
+ * par tour, DGT CRIT +100 %) ; Cipher enregistre 12 % des DGT non réels infligés au Patron (8 %
+ * ailleurs ; ×1,5 / ×2 à ≥ 140 / 170 VIT, E1 ×1,5). Ennemis : DGT subis +40 % (trace). Compétence :
+ * Affaiblissement (DGT ennemis −10 %), ATQ +30 % 2 tours, 200 % + 100 % adjacents. Ultime : 120 % +
+ * DGT réels 25 % de l'enregistré, puis 40 % sur tous + 75 % réparti ; compteur remis à zéro.
+ * Traces : CRIT +25 / 50 % à ≥ 140 / 170 VIT. E1 suivi → ATQ +80 % 2 tours ; E2 DGT subis +30 % ;
+ * E4 +50 % ATQ en additionnels quand un allié frappe le Patron ; E6 suivi +350 %, +16 % enregistré. */
+function cipherVit(a) {
+  return a.spd >= 170 ? 2 : a.spd >= 140 ? 1 : 0;
+}
+function cipherUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    const rec = a.record || 0;
+    a.record = 0;
+    s.cipherCompte = false;
+    s.hit(a, a.atk * nv(a, 1.2, "Ultra"), "quantum", [["boss", 1, 30]], { kind: "ult" });
+    s.hit(a, a.atk * nv(a, 0.4, "Ultra"), "quantum", AOE(10), { kind: "ult", attack: false });
+    s.pool -= 0.25 * rec + (0.75 * rec) / 3; // DGT réels : 25 % sur la cible + sa part des 75 % répartis
+    s.cipherCompte = true;
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.cipher = {
+  make: (s, st) => {
+    const u = unit("cipher", "quantum", st, { energy: 65, ecost: 130, record: 0 });
+    u.cr += [0, 0.25, 0.5][cipherVit(u)];
+    s.cipherCompte = true;
+    return u;
+  },
+  ult: cipherUlt,
+  turn(s, a) {
+    a.suiviFait = false;
+    cipherUlt(s, a);
+    if (s.peutPC()) {
+      s.depensePC();
+      s.g.affaibli = 2;
+      a.buffs.cipherAtk = 3;
+      const m = nv(a, 2, "BPSkill");
+      s.hit(a, a.atk * m, "quantum", [["boss", 1, 20], ["L", nv(a, 1, "BPSkill") / m, 10], ["R", nv(a, 1, "BPSkill") / m, 10]], { kind: "skill" });
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "quantum", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+    if (s.g.affaibli > 0) s.g.affaibli -= 1;
+  },
+};
+
+/* --- Hyacine + Ica --- tout sur les PV max. Ica : PV = 50 % de ceux de Hyacine, VIT 0 (hors de
+ * l'ordre d'action). Compétence : invoque Ica, soin 8 % + 160 à tous (Ica 10 % + 200). Ultime :
+ * invoque, soin 10 % + 200, Pétrichor 3 tours (PV max de tous +30 % + 600 ; E1 +50 %) ; en Pétrichor,
+ * après chaque capacité de Hyacine, Ica joue : DGT de vent sur tous = 20 % des soins cumulés de
+ * Hyacine et Ica, compteur divisé par 2 (E6 : −12 % seulement). Talent : chaque soin → DGT d'Ica
+ * +80 % 2 tours (3 cumuls). Ica : un allié qui perd des PV est soigné de 2 % + 20 au début de son
+ * tour (Ica perd 4 % de ses PV), et tous en Pétrichor. Traces : CRIT +100 % ; soins +25 % sous 50 %
+ * PV ; VIT > 200 : PV +20 %, soins +1 % par point (200). +15 énergie par invocation (+30 la 1re) ;
+ * Ica disparaît → Hyacine avance de 30 %. E2 allié blessé VIT +30 % 2 tours ; E6 PÉN +20 % à tous. */
+function hyaSoin(s, a, x, k, plat) {
+  const bas = (x.hp - x.over) / x.max <= 0.5 ? 0.25 : 0;
+  const vit = a.spd > 200 ? Math.min(2, (a.spd - 200) / 100) : 0;
+  const v = (a.max * k + plat) * (1 + a.healB + bas + vit);
+  s.heal(x, v);
+  s.g.soinsHya = (s.g.soinsHya || 0) + v;
+  a.icaDgt = Math.min(3, (a.buffs.icaDgt > 0 ? a.icaDgt || 0 : 0) + 1);
+  a.buffs.icaDgt = 3;
+  s.cibler(a, [x], true);
+}
+function hyaIca(s, a) {
+  if (!s.ica) {
+    s.ica = { hp: 0.5 * a.max, max: 0.5 * a.max };
+    s.gain(a, 15 + (s.icaVu ? 0 : 30));
+    s.icaVu = true;
+  }
+}
+function icaAgit(s, a) {
+  if (!s.ica) return;
+  const pc = s.g.soinsHya || 0;
+  s.hit(a, 0.2 * pc * (1 + 0.8 * (a.buffs.icaDgt > 0 ? a.icaDgt || 0 : 0)), "wind", AOE(10), { kind: "mem", attack: true, cr_bonus: 0 });
+  s.g.soinsHya = pc * (E(a, 6) ? 0.88 : 0.5);
+}
+function hyaPetrichor(s, a, on) {
+  for (const x of s.allies) {
+    if (on && !x.petri) {
+      x.petri = (0.3 + (E(a, 1) ? 0.5 : 0)) * x.max + 600;
+      x.max += x.petri;
+      x.hp += x.petri;
+    } else if (!on && x.petri) {
+      x.max -= x.petri;
+      x.hp = Math.min(x.hp, x.max);
+      x.petri = 0;
+    }
+  }
+}
+function hyaUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    hyaIca(s, a);
+    for (const x of s.allies) hyaSoin(s, a, x, nv(a, 0.1, "Ultra"), nv(a, 200, "Ultra"));
+    a.petrichor = 3;
+    hyaPetrichor(s, a, true);
+    icaAgit(s, a);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.hyacine = {
+  make: (s, st) => {
+    const u = unit("hyacine", "wind", st, { energy: 70, ecost: 140 });
+    u.cr += 1;
+    if (u.spd > 200) u.max *= 1.2, (u.hp = u.max);
+    return u;
+  },
+  ult: hyaUlt,
+  turn(s, a) {
+    if (a.petrichor > 0 && --a.petrichor === 0) hyaPetrichor(s, a, false);
+    hyaUlt(s, a);
+    const low = plusBas(s);
+    if ((!s.ica || (low.hp - low.over) / low.max < 0.6) && s.peutPC(1)) {
+      s.depensePC();
+      hyaIca(s, a);
+      for (const x of s.allies) hyaSoin(s, a, x, nv(a, 0.08, "BPSkill"), nv(a, 160, "BPSkill"));
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.max * nv(a, 0.5, "Normal"), "wind", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+    if (a.petrichor > 0) icaAgit(s, a);
+  },
+};
+
+/* --- Cérydra --- compétence : Décoration militaire au DPS (ATQ +24 % de celle de Cérydra), +1
+ * charge (8 max) ; à 6 : Noblesse (DGT CRIT de compétence +72 %, PÉN de RÉS +10 %) ; sa compétence
+ * sous Noblesse = Coup de main, puis −6 charges. Talent : le décoré utilise ATQ normale ou compétence
+ * → +1 charge, +5 énergie à Cérydra ; après chacune de ses attaques, +60 % ATQ de Cérydra en
+ * additionnels (20 fois par ultime ; E6 +300 %). Ultime : +2 charges, 240 % sur tous (E4 +240 %).
+ * Traces : CRIT +100 % ; DGT CRIT +18 % par 100 ATQ au-delà de 2000 (360 % max) ; compétence →
+ * VIT +20 pour elle et le décoré 3 tours. E1 décoré DÉF ignorée 16 % (+20 % en Noblesse) ; E2 décoré
+ * +40 % DGT, Cérydra +160 % ; E6 décoré PÉN +20 %. */
+function cerCharge(s, a, n) {
+  a.charge = Math.min(8, a.charge + n);
+  if (a.charge >= 6) s.g.noblesse = true;
+}
+function cerUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    cerCharge(s, a, 2);
+    a.addN = 20;
+    if (!s.g.deco) s.g.deco = s.allies[0] === a ? s.allies[1].name : s.allies[0].name;
+    s.hit(a, a.atk * (nv(a, 2.4, "Ultra") + (E(a, 4) ? 2.4 : 0)), "wind", AOE(20), { kind: "ult", dmg_bonus: E(a, 2) && s.g.deco ? 1.6 : 0 });
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.cerydra = {
+  make: (s, st) => {
+    const u = unit("cerydra", "wind", st, { energy: 65, ecost: 130, charge: 0, addN: 20 });
+    u.cr += 1;
+    u.cd += Math.min(3.6, Math.max(0, Math.floor((u.atk - 2000) / 100)) * 0.18);
+    return u;
+  },
+  ult: cerUlt,
+  turn(s, a) {
+    cerUlt(s, a);
+    const t = sundayTarget(s, a);
+    if (s.peutPC(1)) {
+      s.depensePC();
+      if (s.g.deco !== t.name) a.charge = 0;
+      s.g.deco = t.name;
+      s.g.decoAtk = nv(a, 0.24, "Talent") * a.atk;
+      cerCharge(s, a, 1);
+      if (!((a.buffs.cerVit || 0) > 0)) {
+        changerVit(a, 20);
+        changerVit(t, 20);
+        a.cerVitCible = t;
+      }
+      a.buffs.cerVit = 4;
+      s.cibler(a, [t]);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "wind", [["boss", 1, 10]], { kind: "basic", dmg_bonus: E(a, 2) && s.g.deco ? 1.6 : 0 });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+    if ((a.buffs.cerVit || 0) === 1 && a.cerVitCible) {
+      changerVit(a, -20);
+      changerVit(a.cerVitCible, -20);
+      a.cerVitCible = null;
+    }
+  },
+};
+
+/* --- Nocterna + Nox --- tout sur les PV max. Nox : PV = 50 % de ceux de Nocterna, VIT 160, aggro
+ * élevée, joue tout de suite à l'invocation ; tant qu'il est là, Nocterna et Nox +50 % DGT. Tour de
+ * Nox : 50 % de ses PV + 10 % par 4 Vestiges, +1 Vestige ; à ≥ 16 Vestiges : Évanouissement des
+ * rêves (12 % de ses PV par Vestige sur la cible, 6 % sur les autres), puis Nox disparaît (+1 PC,
+ * VIT de Nocterna +10 % + 1 % par Vestige, 40 max). Talent : Nocterna ou Nox perd des PV → DGT CRIT
+ * +60 % 2 tours, +2 Vestiges. Compétence : −10 % PV, invoque / soigne Nox de 50 %, DGT CRIT des
+ * mnémesprits + 24 % de ceux de Nocterna 2 tours, +2 Vestiges (+12 en Énigme). Ultime : invoque,
+ * Nox 200 % de ses PV sur tous, Énigme sibylline (DGT subis +30 %, leurs DGT +60 %, 2 charges).
+ * Traces : CRIT +35 % ; chaque capacité −5 % PV actuels → DGT CRIT +15 % ; +70 énergie et 1 Vestige
+ * au départ ; +5 énergie et +1 Vestige par capacité ; DGT CRIT des mnémesprits +5 / 15 / 50 / 65 %
+ * selon 1 / 2 / 3 / 4 persos du Souvenir. E2 DGT CRIT +40 %, +2 Vestiges par gain. */
+function noxInvoque(s, a) {
+  if (s.nox && s.nox.alive) {
+    s.heal(s.nox, 0.5 * s.nox.max);
+    return;
+  }
+  const n = new U({ name: "nox", elem: "ice", hp: 0.5 * a.max, spd: 160, mem: true, owner: a, cr: a.cr, cd: a.cd, dmg: a.dmg, df: a.df, energy: null, aggro: 300, ciblable: true });
+  n.av = 0;
+  n.disparition = (b) => noxDisparait(b, 0);
+  s.nox = n;
+  s.extra.push(n);
+}
+function noxDisparait(s, vest) {
+  const n = s.nox;
+  if (!n) return;
+  n.alive = false;
+  s.extra.splice(s.extra.indexOf(n), 1);
+  s.nox = null;
+  const a = n.owner;
+  changerVit(a, (0.1 + 0.01 * Math.min(40, vest)) * a.vitBase);
+  a.noxVit = (0.1 + 0.01 * Math.min(40, vest)) * a.vitBase;
+}
+function nocVest(s, a, n) {
+  a.vest += n + (E(a, 2) ? 2 : 0);
+  if (a.vest >= 16 && s.nox && !a.vestPret) {
+    a.vestPret = true;
+    s.nox.av = 0;
+  }
+}
+function nocCout(s, a) {
+  s.lose(a, a.hp * 0.05, true);
+  a.buffs.nocCd = 3;
+  s.gain(a, 5);
+  nocVest(s, a, 1);
+}
+function nocUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    noxInvoque(s, a);
+    s.hit(s.nox, s.nox.max * nv(a, 2, "Ultra"), "ice", AOE(20), { kind: "ult" });
+    s.g.enigmeSib = 2 + (E(a, 2) ? 2 : 0);
+    nocCout(s, a);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.nocterna = {
+  make: (s, st) => {
+    const u = unit("nocterna", "ice", st, { energy: 190, ecost: 240, vest: 1 });
+    u.cr += 0.35;
+    if (E(u, 2)) u.cd += 0.4;
+    s.nocDepart = true;
+    return u;
+  },
+  ult: nocUlt,
+  turn(s, a) {
+    if (a.noxVit) {
+      changerVit(a, -a.noxVit);
+      a.noxVit = 0;
+    }
+    if (s.g.enigmeSib !== undefined && s.g.enigmeSib <= 0) s.g.enigmeSib = undefined;
+    nocUlt(s, a);
+    if (s.peutPC()) {
+      s.depensePC();
+      s.lose(a, a.hp * 0.1, true);
+      noxInvoque(s, a);
+      s.g.nocMemoCd = 2;
+      nocVest(s, a, 2 + (s.g.enigmeSib > 0 ? 12 : 0));
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.max * nv(a, 0.5, "Normal"), "ice", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+    nocCout(s, a);
+    if (s.g.nocMemoCd > 0) s.g.nocMemoCd -= 1;
+  },
+};
+KITS.nox = {
+  make: () => null,
+  ult: () => {},
+  turn(s, n) {
+    const a = n.owner;
+    if (a.vest >= 16) {
+      const v = a.vest;
+      s.hit(n, n.max * 0.12 * v, "ice", [["boss", 1, 30], ["L", 0.5, 10], ["R", 0.5, 10]], { kind: "mem" });
+      a.vest = 0;
+      a.vestPret = false;
+      if (s.g.enigmeSib > 0) s.g.enigmeSib -= 1;
+      s.gagnePC();
+      noxDisparait(s, v);
+      return;
+    }
+    s.hit(n, n.max * (nv(a, 0.5, "MemospriteSkill") + 0.1 * Math.floor(a.vest / 4)), "ice", [["boss", 1, 10]], { kind: "mem" });
+    s.gain(a, 5);
+    nocVest(s, a, 2);
+  },
+};
+
+/* --- Cyrène + le Démiurge --- (modèle partiel : les bénédictions propres à chaque Héritier
+ * chryséen ne sont prises en compte que pour Tribbie, Aglaé, Cipher, Hysilens, Mydei, Anaxa et le
+ * Pionnier ; les autres reçoivent l'effet générique +40 % DGT.) Talent : DGT de tous +20 % ;
+ * Réminiscence : +1 quand un allié sous Avenir agit (Avenir rendu après chaque action de Cyrène),
+ * ATQ normale +1, compétence +3 ; départ +2 / 3 / 6 selon 1 / 2 / 3 persos du Souvenir. Compétence :
+ * zone 2 tours — chaque instance de DGT alliée inflige 24 % de DGT réels en plus. Ultime (une fois,
+ * à 24) : invoque le Démiurge (PV = ceux de Cyrène), il joue tout de suite (60 % de ses PV sur tous,
+ * bénédiction du DPS), les ultimes de tous les coéquipiers partent, Vagues de l'histoire (ATQ
+ * normale renforcée 30 % + 30 % sur tous, +3, CRIT +50 %, zone permanente) ; ensuite à 12, l'ultime
+ * redonne un tour au Démiurge. Trace : VIT ≥ 180 → DGT de tous +20 %, PÉN glace +2 % par point. */
+const CHRYSEENS = ["tribbie", "aglaea", "cipher", "hysilens", "mydei", "anaxa", "rmc", "castorice", "phainon", "hyacine", "cerydra", "nocterna", "danhengpt"];
+function cyreneDemiurge(s, a) {
+  const p = sundayTarget(s, a);
+  s.hit(a, a.max * nv(a, 0.6, "MemospriteSkill"), "ice", AOE(10), { kind: "mem", attack: false });
+  s.g.benit = p.name;
+  if (p.name === "anaxa") {
+    s.gagnePC();
+    p.av = 0;
+  } else if (p.name === "mydei" && p.vendetta) {
+    s.hit(p, p.max * 2.8, "imag", [["boss", 1, 30], ["L", 0.6, 20], ["R", 0.6, 20]], { kind: "skill", cd_bonus: 2 });
+  } else if (p.name === "aglaea") s.gain(p, 70);
+  else if (p.name === "hysilens") s.gain(p, 60);
+  else if (!CHRYSEENS.includes(p.name)) p.buffs.demiurge = 3;
+}
+function cyreneUlt(s, a, free = false) {
+  const seuil = a.vagues ? 12 : 24;
+  if (!(a.remi >= seuil) || (a.ultFaite && !a.vagues)) return;
+  a.remi -= seuil;
+  if (!a.vagues) {
+    a.vagues = true;
+    a.ultFaite = true;
+    a.cr += 0.5;
+    s.g.cyreneZone = 999;
+    for (const x of s.allies) if (x !== a && KITS[x.name]) KITS[x.name].ult(s, x, true);
+    if (E(a, 6)) for (const x of s.allies) x.av = 0;
+  }
+  cyreneDemiurge(s, a);
+  mom(s, a);
+}
+KITS.cyrene = {
+  make: (s, st) => {
+    const u = unit("cyrene", "ice", st, { energy: null, remi: 0 });
+    s.cyreneDepart = true;
+    return u;
+  },
+  ult: (s, a) => cyreneUlt(s, a),
+  turn(s, a) {
+    if (s.g.cyreneZone > 0 && s.g.cyreneZone < 999) s.g.cyreneZone -= 1;
+    cyreneUlt(s, a);
+    if (a.vagues) {
+      s.hit(a, a.max * 0.3, "ice", [["boss", 1, 10]], { kind: "basic" });
+      s.hit(a, a.max * 0.3, "ice", AOE(5), { kind: "basic", attack: false });
+      a.remi = Math.min(27, a.remi + 3);
+    } else if (!(s.g.cyreneZone > 0) && s.peutPC(1)) {
+      s.depensePC();
+      s.g.cyreneZone = 2;
+      a.remi = Math.min(27, a.remi + 3);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.max * nv(a, 0.5, "Normal"), "ice", [["boss", 1, 10]], { kind: "basic" });
+      a.remi = Math.min(27, a.remi + 1);
+      s.gagnePC();
+    }
+    for (const x of s.allies) if (x !== a) x.avenir = true;
+    cyreneUlt(s, a);
+  },
+};
+
+/* --- Ashveil --- compétence : Appât sur le boss (DÉF de tous −40 % tant qu'il y a un Appât), 200 %
+ * (+100 % et +1 PC s'il l'était déjà), +1 Gourmandise. Ultime : Appât, 400 %, ATQ de suivi renforcée
+ * (gratuite ; 4 Gourmandises → 200 %), +3 charges, +2 Gourmandises (E4 ATQ +40 % 3 tours). Talent :
+ * 2 charges au départ (3 max) ; un allié frappe l'Appât → +8 énergie, 1 charge → ATQ de suivi 200 %,
+ * +2 Gourmandises (12 ; E2 18). Traces : suivi +80 % +10 % par Gourmandise ; DGT CRIT des alliés
+ * +40 % (suivis +80 % de plus). E1 DGT subis +24 % (36 % sous 50 % PV) ; E6 toutes RÉS −20 %,
+ * +4 % DGT par Gourmandise obtenue (30). */
+function ashGour(a, n) {
+  const max = E(a, 2) ? 18 : 12;
+  a.gour = Math.min(max, a.gour + n);
+  a.gourTot = Math.min(30, (a.gourTot || 0) + n);
+}
+function ashSuivi(s, a, renf = false) {
+  s.ashEnCours = true;
+  const o = { kind: "fua", dmg_bonus: 0.8 + 0.1 * a.gour + (E(a, 6) ? 0.04 * a.gourTot : 0) };
+  s.hit(a, a.atk * nv(a, 2, "Talent"), "light", [["boss", 1, 10]], o);
+  if (renf && a.gour >= 4) {
+    a.gour -= 4;
+    s.hit(a, a.atk * 2, "light", [["boss", 1, 10]], { ...o, attack: false });
+  } else if (!renf) ashGour(a, 2);
+  s.ashEnCours = false;
+}
+function ashUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.g.appat = true;
+    s.hit(a, a.atk * nv(a, 4, "Ultra"), "light", [["boss", 1, 30]], { kind: "ult" });
+    ashGour(a, 2);
+    ashSuivi(s, a, true);
+    a.charges = Math.min(3, a.charges + 3);
+    if (E(a, 4)) a.buffs.ashE4 = 4;
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.ashveil = {
+  make: (s, st) => unit("ashveil", "light", st, { energy: 75, ecost: 150, charges: 2, gour: 0 }),
+  ult: ashUlt,
+  turn(s, a) {
+    ashUlt(s, a);
+    if (s.peutPC()) {
+      s.depensePC();
+      const deja = s.g.appat;
+      s.g.appat = true;
+      s.hit(a, a.atk * (nv(a, 2, "BPSkill") + (deja ? nv(a, 1, "BPSkill") : 0)), "light", [["boss", 1, 20]], { kind: "skill" });
+      if (deja) s.gagnePC();
+      ashGour(a, 1);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "light", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
       a.lastBasic = true;
     }
   },
