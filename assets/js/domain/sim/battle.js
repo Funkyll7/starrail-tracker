@@ -112,7 +112,14 @@ export class Battle {
     if (this.torture) for (const x of this.allies) if ((x.ehr || 0) >= 0.75) x.atk += x.batk;
     if (this.departArcanes) ajoutArcanes(this, 1);
     if (this.zoneDepartHys) hysZone(this, this.get("hysilens")); // trace : zone au début du combat
-    if (this.hertaE4) for (const x of this.allies) if (x.voie === "Erudition") changerVit(x, 0.12 * x.vitBase);
+    if (this.hertaE4) for (const x of this.allies) if (x.voie === "Mage") changerVit(x, 0.12 * x.vitBase);
+    if (this.dahliaDepart) {
+      const d = this.get("dahlia");
+      const p = this.allies.filter((x) => x !== d).sort((x, y) => y.brk - x.brk)[0];
+      if (p) this.g.partenaire = p.name;
+      for (const x of this.allies) if (x !== d) x.buffs.dahBrk = 2;
+      this.g.dahBrkV = 0.24 * d.brk + 0.5;
+    }
     // Effets d'eidolons « à toute l'équipe » des kits génériques.
     for (const ef of this.effetsEquipe || []) {
       if (ef.stat === "vuln") this.g.vulnGen = (this.g.vulnGen || 0) + ef.v; // DGT subis par les ennemis
@@ -320,6 +327,7 @@ export class Battle {
       }
     }
     if (real > 0 && !a.mem) this.pvPerdus = (this.pvPerdus || 0) + real;
+    if (real > 0 && a.name === "mydei") mydeiCharge(this, a, ((100 * real) / a.max) * (consume ? 1 : 1 + 0.025 * Math.min(40, Math.max(0, Math.floor((a.max - 4000) / 100)))));
     if (real > 0 && a.name === "blade") {
       a.perdu = Math.min(0.9 * a.max, (a.perdu || 0) + real);
       bladeCharge(this, a);
@@ -396,6 +404,8 @@ export class Battle {
   hasWeak(target, elem) {
     if (target === "boss" && elem === "fire" && this.g.feuFaible > 0) return true;
     if (elem === "phys" && this.g.tombeau) return true; // Tombeau de fer (Khaslana) : Faiblesse physique à tous
+    if (this.g.sublime > 0) return true; // Sublimation (Anaxa) : toutes les Faiblesses
+    if (this.g.implant && this.g.implant[target] && this.g.implant[target][elem] > 0) return true;
     if (elem === "quantum" && this.g.archerE2 > 0) return true; // Archer E2 : Faiblesse quantique
     if (target === "boss") return ["L", "R"].some((k) => this.arms[k].br && ARM_W[k].has(elem));
     return ARM_W[target].has(elem);
@@ -546,6 +556,11 @@ export class Battle {
     if (g.hysVuln > 0) vuln += nv(hy, 0.2, "BPSkill");
     if (g.lukaVuln > 0 && targets[0][0] === "boss") vuln += nv(this.get("luka"), 0.2, "Ultra");
     if (g.weltVuln > 0) vuln += 0.12;
+    if (g.dahVuln > 0) vuln += 0.12;
+    if (g.confront > 0 && owner.name === "boothill") dmg += 0; // (bonus porté par bhOpts)
+    if (this.anaxaErudition && this.allies.filter((x) => x.voie === "Mage").length >= 2) dmg += 0.5;
+    if (E(this.get("anaxa"), 6) && this.has("anaxa")) dmg += 0.5;
+    if (a.name === "anaxa" && (a.buffs.anaxaE4 || 0) > 0 && a.scaleAtk) base *= 1 + (0.3 * (a.e4N || 1) * a.batk) / Math.max(1, a.atk);
     const sk = this.get("sparkle");
     if (sk) {
       if (g.fanta > 0) vuln += (nv(sk, 0.04, "Talent") + (g.enigme > 0 ? 0.06 : 0)) * g.fanta;
@@ -593,6 +608,10 @@ export class Battle {
     if (a.mem) ign += g.memoIgn || 0;
     if (g.rmult > 0 && E(rmu, 1)) ign += 0.2; // Ruan Mei E1
     if (g.apesanteur > 0) ign += 0.4; // Apesanteur (Welt) : DÉF −40 %
+    if (g.swDef > 0) ign += nv(this.get("silverwolf"), 0.45, "Ultra");
+    if (g.bugDef > 0) ign += this.get("silverwolf")?.renforce === false ? 0.08 : 0.12;
+    if (g.fletri > 0) ign += nv(this.get("dahlia"), 0.18, "Ultra");
+    if (g.anaxaDef > 0) ign += 0.16;
     if ((owner.name === "aglaea") && E(owner, 2)) ign += 0.14 * Math.min(3, owner.e2Act || 0);
     if (g.numi > 0 && E(tb, 4)) ign += 0.18; // Tribbie E4
     if ((g.sunIgn || 0) > 0 && owner.name === g.sun_t) ign += a.mem ? 0.4 : 0.16; // Sunday E1
@@ -611,6 +630,8 @@ export class Battle {
     // augmente les DGT de rupture, pas la robustesse retirée : il n'entre pas ici.
     let brkEff = 1 + (g.rm > 0 ? nv(rmu, 0.5, "BPSkill") : 0) + (this.buff === "momentum" && (owner.buffs.mom || 0) > 0 ? 1 : 0);
     if (owner.name === "gallagher" && E(owner, 6)) brkEff += 0.2;
+    if (g.dahZone > 0) brkEff += 0.5;
+    if (owner.name === "rappa" && owner.sceau) brkEff += 0.5;
     if (o.brk_bonus && !this.broken) brkEff += o.brk_bonus;
     if (owner.over > 0) brkEff *= 0.5;
     let total = 0;
@@ -631,12 +652,18 @@ export class Battle {
       total += base * m * dmg * crit * defm * resm * vuln * bossm * over * tru * extra_mult;
       // Super-rupture (Luciole en Combustion…) : la robustesse « retirée » à une cible
       // déjà en Rupture devient des DGT de super-rupture.
-      if (tg > 0 && tgt === "boss" && this.broken && this.has("fugue")) {
-        // Fugue : la robustesse retirée à un ennemi en Rupture devient 100 % de DGT de rupture extrême.
-        total += NIV80 * ((tg * brkEff) / 10) * (1 + owner.brk) * 1.0 * defm * resm * vuln * bossm;
-      }
-      if (tg > 0 && tgt === "boss" && this.broken && owner.superRupture > 0) {
-        total += NIV80 * ((tg * brkEff) / 10) * (1 + owner.brk) * owner.superRupture * defm * resm * vuln * bossm;
+      if (tg > 0 && tgt === "boss") {
+        // DGT de rupture extrême (super-rupture) : Luciole, Pérégrine (100 %), Rappa en forme du sceau
+        // (60 %), Partenaire de danse du Dahlia (60 %, aussi hors Rupture quand sa zone est active).
+        let sb = 0;
+        const dah = this.get("dahlia");
+        if (this.broken) {
+          sb += owner.superRupture > 0 ? owner.superRupture : 0;
+          if (this.has("fugue")) sb += 1;
+          if (owner.name === "rappa" && owner.sceau) sb += 0.6;
+          if (dah && (g.partenaire === owner.name || E(dah, 1))) sb += 0.6 * (E(dah, 1) && g.partenaire === owner.name ? 1.4 : 1);
+        } else if (dah && this.frag && g.dahZone > 0 && g.partenaire === owner.name) sb += 0.6;
+        if (sb) total += NIV80 * ((tg * brkEff) / 10) * (1 + owner.brk + (dah && g.partenaire === owner.name && E(dah, 6) ? 1.5 : 0)) * sb * defm * resm * vuln * bossm;
       }
       if (tg > 0) {
         if (tgt === "boss") {
@@ -795,6 +822,7 @@ export class Battle {
     }
     if (attack && g.apesanteur > 0) g.apesN = Math.min(10, (g.apesN || 0) + 1);
     if (attack && this.has("herta")) hertaTalent(this);
+    if (attack && g.partenaire === owner.name && this.has("dahlia")) dahliaSuivi(this, this.get("dahlia"));
     if (attack && g.priere === owner.name && this.has("fugue")) g.fugueDef = 2;
     if (attack && g.folie > 0 && owner.name !== "ratio" && targets[0][0] === "boss" && !this.ratioEnCours) {
       g.folie -= 1;
@@ -854,6 +882,10 @@ export class Battle {
     if (g.luoE6 > 0) pen += 0.2; // Luocha E6 : toutes les RÉS −20 %
     if (g.hysZone > 0 && E(this.get("hysilens"), 4)) pen += 0.2; // Hysilens E4
     if (g.avE2 > 0) pen += 0.12; // Aventurine E2 : toutes les RÉS −12 %
+    if (g.swTous > 0) pen += g.swTousV || 0.13;
+    if (g.swRes && g.swRes.tours > 0 && g.swRes.elem === elem) pen += 0.2;
+    if (E(this.get("dahlia"), 2)) pen += 0.2;
+    if (E(this.get("anaxa"), 2)) pen += 0.2;
     if (g.pelaE4 > 0 && elem === "ice") pen += 0.12; // Pela E4 : RÉS à la glace −12 %
     const jq = this.get("jiaoqiu");
     if (g.jq > 0 && E(jq, 6)) pen += 0.03 * this.cumulsJiaoqiu(); // Jiaoqiu E6 : −3 % RÉS par cumul
@@ -887,6 +919,7 @@ export class Battle {
   /** Multiplicateur des DGT infligés par le boss (Luocha E4, Jiaoqiu E4). */
   reducBoss(attaqueAtq = true) {
     let f = 1;
+    if (attaqueAtq && this.g.bugAtk > 0) f *= 0.9; // Bug de Louve d'argent : ATQ −10 %
     const lu = this.get("luocha");
     if (lu && E(lu, 4) && (lu.buffs.field || 0) > 0) f *= 0.88;
     if (attaqueAtq && this.g.jqZone > 0 && E(this.get("jiaoqiu"), 4)) f *= 0.85;
@@ -896,6 +929,14 @@ export class Battle {
 
   /** Rupture de faiblesse d'un ennemi : Charge de Himeko, E4 de Ruan Mei. */
   surRupture(par) {
+    const rp = this.get("rappa");
+    if (rp) {
+      this.g.rappaBrk = 2;
+      rp.charge = Math.min(E(rp, 6) ? 15 : 10, rp.charge + 2); // ennemi élite : +1 charge de plus et +10 énergie
+      this.gain(rp, 10);
+    }
+    const sw = this.get("silverwolf");
+    if (sw && appliqueSi(this, sw, sw.renforce ? 1 : 0.65)) this.g[["bugAtk", "bugDef", "bugVit"][Math.floor(this.rand() * 3)]] = 4;
     const su = this.get("sushang");
     if (su && su.vitN < (E(su, 6) ? 2 : 1)) {
       su.vitN += 1;
@@ -942,20 +983,23 @@ export class Battle {
    * vulnérabilité × état du boss. Ruan Mei ajoute 120 % de ses propres DGT de rupture
    * de glace (talent) ; Ivresse de Gallagher : +12 %.
    */
-  degatsRupture(u, elem, robMax, tgt = "boss") {
+  degatsRupture(u, elem, robMax, tgt = "boss", facteur = 1) {
     const mult = (x, el) => {
       // Brigade de fer 4p : Rupture ≥ 150 % → DGT de rupture ignorent 10 % de DÉF.
       const ignC = x.cavalerie > 0 && x.brk >= 1.5 ? 0.1 : 0;
       const defm = 100 / ((90 + 20) * (1 - ignC) + 100);
       const resm = 1 - RES[el] + (this.g.numi > 0 ? 0.24 : 0) + (this.g.rmult > 0 ? 0.25 : 0) + (this.nw ? 0.2 : 0);
-      const vuln = 1 + (this.g.zone > 0 ? 0.3 : 0) + (this.g.jq > 0 ? 0.35 : 0) + (this.g.besot > 0 ? 0.12 : 0) + (this.g.embrume > 0 ? 0.25 : 0);
+      const rp = this.get("rappa");
+      const vuln = 1 + (this.g.zone > 0 ? 0.3 : 0) + (this.g.jq > 0 ? 0.35 : 0) + (this.g.besot > 0 ? 0.12 : 0) + (this.g.embrume > 0 ? 0.25 : 0)
+        + (rp && this.g.rappaBrk > 0 ? 0.02 + Math.min(0.08, Math.max(0, Math.floor((rp.atk - 2400) / 100)) * 0.01) : 0);
       const nw = tgt === "boss" ? this.nweak() : 2;
       const bossm = (this.broken ? 2.0 : 0.5) * (0.8 + 0.05 * nw) * (this.broken ? 1.0 : 0.9);
       const fu = this.get("fugue");
-      const bonusFu = fu ? (x.name === this.g.priere ? 0.3 : 0) + ((x.buffs && x.buffs.fugueBrk) > 0 ? (fu.brk >= 2.2 ? 0.12 : 0.06) : 0) : 0;
+      const bonusFu = (fu ? (x.name === this.g.priere ? 0.3 : 0) + ((x.buffs && x.buffs.fugueBrk) > 0 ? (fu.brk >= 2.2 ? 0.12 : 0.06) : 0) : 0)
+        + ((x.buffs && x.buffs.dahBrk) > 0 ? this.g.dahBrkV || 0 : 0);
       return NIV80 * MULT_ELEM[el] * (0.5 + robMax / 40) * (1 + x.brk + bonusFu + ((x.buffs && x.buffs.lingE2) > 0 ? 0.4 : 0)) * (fu && E(fu, 4) && x.name === this.g.priere ? 1.2 : 1) * defm * resm * vuln * bossm * (x.over > 0 ? 0.1 : 1);
     };
-    let total = mult(u, elem);
+    let total = facteur * mult(u, elem);
     const rm = this.get("ruanmei");
     // Talent de Ruan Mei : 120 % de DGT de rupture de glace (E6 : +200 %).
     // E4 : effet de Rupture +100 % pendant 3 tours après une Rupture de faiblesse.
@@ -1069,7 +1113,11 @@ export class Battle {
       this.boss.spd = 190.08 * Math.min(1.6, 1.1 + 0.05 * this.fturns);
     } else this.boss.spd = 190.08;
     // Ralentissements (Welt, Dan Heng) : VIT du boss réduite.
-    const lent = (this.g.lent > 0 ? 0.1 + (E(this.get("danheng"), 6) ? 0.08 : 0) : 0) + (this.g.prison > 0 ? 0.1 : 0) + (this.g.apesanteur > 0 ? 0.05 : 0);
+    const lent = (this.g.lent > 0 ? 0.1 + (E(this.get("danheng"), 6) ? 0.08 : 0) : 0) + (this.g.prison > 0 ? 0.1 : 0) + (this.g.apesanteur > 0 ? 0.05 : 0) + (this.g.bugVit > 0 ? 0.06 : 0);
+    for (const k of ["swDef", "bugAtk", "bugDef", "bugVit", "swTous", "fletri", "dahVuln", "anaxaDef", "rappaBrk"]) if (this.g[k] > 0) this.g[k] -= 1;
+    if (this.g.swRes && this.g.swRes.tours > 0) this.g.swRes.tours -= 1;
+    if (this.g.sublime > 0) this.g.sublime = 0;
+    if (this.g.implant) for (const e of Object.keys(this.g.implant.boss)) if (this.g.implant.boss[e] > 0) this.g.implant.boss[e] -= 1;
     if (lent) this.boss.spd *= 1 - Math.min(0.5, lent);
     for (const k of ["lent", "prison", "apesanteur", "weltVuln", "fugueDef"]) if (this.g[k] > 0) this.g[k] -= 1;
     if ((this.arms.L.br || this.arms.R.br) && this.bact % 3 === 2) {
@@ -1119,6 +1167,7 @@ export class Battle {
   }
 
   armTurn() {
+    if (this.g.implant) for (const c of ["L", "R"]) for (const e of Object.keys(this.g.implant[c])) if (this.g.implant[c][e] > 0) this.g.implant[c][e] -= 1;
     this.dotsTick("L");
     this.dotsTick("R");
     for (const k of ["L", "R"]) if (this.arms[k].br) this.arms[k] = { t: 60, br: false };
@@ -1179,6 +1228,7 @@ export class Battle {
     if (fu && fu.alive) f *= 1 - nv(fu, 0.18, "Talent"); // Évitement d'infortune
     if (a.revig > 0) f *= 1 - 0.1; // Bailu, trace : revigorés −10 %
     if (a.name === "yunli" && a.parade) f *= 0.8;
+    if (a.name === "boothill" && this.g.confront > 0) f *= 1.15 + (E(a, 4) ? 0.12 : 0);
     if (a.name === "clara") {
       f *= 1 - 0.1; // talent : sous la protection de Svarog
       if ((a.buffs.claraUlt || 0) > 0) f *= 1 - nv(a, 0.25, "Ultra");
@@ -1413,6 +1463,12 @@ export const DEFAUTS = {
   asta: { hp: 3000, atk: 1800, df: 900, spd: 140 },
   tingyun: { hp: 3000, atk: 2500, df: 900, spd: 140 },
   lynx: { hp: 5000, atk: 1200, df: 900, spd: 120 },
+  silverwolf: { hp: 3200, atk: 2400, df: 900, spd: 135, ehr: 0.6 },
+  boothill: { hp: 3200, atk: 2000, df: 900, spd: 140, brk: 2.5, cr: 0.3, cd: 1.0 },
+  rappa: { hp: 3200, atk: 3000, df: 900, spd: 130, brk: 2.5 },
+  dahlia: { hp: 3200, atk: 2000, df: 900, spd: 145, brk: 2.4 },
+  mydei: { hp: 8000, atk: 1200, df: 900, spd: 110, cr: 0.4, cd: 2.0 },
+  anaxa: { hp: 3200, atk: 3000, df: 900, spd: 120, cr: 0.7, cd: 1.4 },
   fugue: { hp: 3500, atk: 2000, df: 900, spd: 140, brk: 2.2 },
   argenti: { hp: 3000, atk: 3200, df: 900, spd: 110, cr: 0.5, cd: 1.6 },
   ratio: { hp: 3000, atk: 3200, df: 900, spd: 110, cr: 0.6, cd: 1.5 },
@@ -1451,7 +1507,7 @@ const VIT_ATQ = {
   theherta: [99, true], himeko: [96, true], bronya: [99, true], luciole: [104, true], kafka: [100, true],
   seele: [115, true], clara: [90, true], archer: [105, true], hysilens: [102, true], danhengpt: [97, true], phainon: [94, true],
   fuxuan: [100, false], hanya: [110, true], bailu: [98, false], gepard: [92, true],
-  luka: [103, true], hook: [94, true], natasha: [98, false], fugue: [102, true], argenti: [103, true], ratio: [103, true], sparkle: [101, true], micha: [96, true], jade: [103, true], blade: [97, false], yukong: [107, true], jingliu: [96, false], huohuo: [98, false], yunli: [94, true], lingsha: [98, true], herta: [100, true], saber: [101, true], topaz: [110, true], jingyuan: [99, true],
+  luka: [103, true], hook: [94, true], natasha: [98, false], silverwolf: [107, true], boothill: [107, true], rappa: [96, true], dahlia: [96, true], mydei: [95, false], anaxa: [97, true], fugue: [102, true], argenti: [103, true], ratio: [103, true], sparkle: [101, true], micha: [96, true], jade: [103, true], blade: [97, false], yukong: [107, true], jingliu: [96, false], huohuo: [98, false], yunli: [94, true], lingsha: [98, true], herta: [100, true], saber: [101, true], topaz: [110, true], jingyuan: [99, true],
   guinaifen: [106, true], sampo: [102, true], serval: [104, true], asta: [106, true], tingyun: [112, true], lynx: [100, false],
   aglaea: [102, true], dhil: [102, true], yanqing: [109, true], welt: [102, true], march: [102, true], qingque: [98, true], sushang: [107, true], arlan: [102, true], danheng: [110, true], xueyi: [103, true],
 };
@@ -2440,7 +2496,7 @@ function hertaUlt(s, a, free = false) {
 }
 KITS.theherta = {
   make: (s, st) => {
-    const u = unit("theherta", "ice", st, { energy: 60, ecost: 220, voie: "Erudition" });
+    const u = unit("theherta", "ice", st, { energy: 60, ecost: 220, voie: "Mage" });
     if (E(u, 4)) s.hertaE4 = true; // E4 : VIT +12 % des persos de l'Érudition (cf. constructeur)
     return u;
   },
@@ -2477,7 +2533,7 @@ function himekoUlt(s, a, free = false) {
   }
 }
 KITS.himeko = {
-  make: (s, st) => unit("himeko", "fire", st, { energy: 60, ecost: 120, voie: "Erudition", charge: 1 }),
+  make: (s, st) => unit("himeko", "fire", st, { energy: 60, ecost: 120, voie: "Mage", charge: 1 }),
   ult: himekoUlt,
   turn(s, a) {
     if ((a.buffs.e1Vit || 0) === 1) changerVit(a, -0.2 * a.vitBase);
@@ -5439,6 +5495,423 @@ KITS.jade = {
       jadeCharge(s, a, 3);
       s.gagnePC();
       s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+
+/* Faiblesses implantées (Louve d'argent, Anaxa, Le Dahlia…) : g.implant[cible][élément] = tours. */
+function implanter(s, cible, elem, tours) {
+  const g = s.g;
+  g.implant ||= { boss: {}, L: {}, R: {} };
+  const neuf = !(g.implant[cible][elem] > 0) && !s.hasWeak(cible, elem);
+  g.implant[cible][elem] = Math.max(g.implant[cible][elem] || 0, tours);
+  if (neuf && s.has("dahlia")) dahliaImplant(s);
+  return neuf;
+}
+function nbFaiblesses(s, cible) {
+  return ["phys", "fire", "ice", "light", "wind", "quantum", "imag"].filter((e) => s.hasWeak(cible, e)).length;
+}
+
+/* --- Louve d'argent (version renforcée par défaut) --- compétence : Faiblesse du type du 1er allié
+ * (120 % de chances de base) + RÉS à ce type −20 % 3 (+1) tours, toutes RÉS −13 % 2 tours, 196 % ;
+ * ≥ 3 malus : −3 % de plus. Ultime : DÉF −45 % à tous 3 tours, 380 % sur tous. Talent : chaque
+ * attaque pose un Bug (ATQ −10 %, DÉF −12 % ou VIT −6 %, 4 tours). Traces : +20 énergie au départ,
+ * +5 par tour ; ATQ +10 % par 10 % de chances d'app. (max 50 %). E1 +7 énergie par malus (ultime,
+ * 5) ; E4 +20 % ATQ par malus (5) ; E6 DGT +20 % par malus (100 %). */
+function swBug(s, a) {
+  if (!appliqueSi(s, a, a.renforce ? 1 : 0.72)) return;
+  const k = ["bugAtk", "bugDef", "bugVit"][Math.floor(s.rand() * 3)];
+  s.g[k] = 4;
+}
+function swOpts(s, a, kind) {
+  return { kind, dmg_bonus: E(a, 6) ? Math.min(1, 0.2 * nbMalus(s)) : 0 };
+}
+function swUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    if (E(a, 1)) s.gain(a, 7 * Math.min(5, nbMalus(s)));
+    s.g.swDef = 3;
+    s.hit(a, a.atk * nv(a, 3.8, "Ultra"), "quantum", a.renforce ? AOE(30) : [["boss", 1, 30]], swOpts(s, a, "ult"));
+    if (E(a, 4)) s.hit(a, a.atk * 0.2 * Math.min(5, nbMalus(s)), "quantum", [["boss", 1, 0]], { kind: "other", attack: false });
+    swBug(s, a);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.silverwolf = {
+  make: (s, st) => {
+    const u = unit("silverwolf", "quantum", st, { energy: 75, ecost: 110 });
+    if (u.renforce) u.atk += Math.min(0.5, Math.floor((u.ehr || 0) * 10 + 1e-9) * 0.1) * u.batk;
+    return u;
+  },
+  ult: swUlt,
+  turn(s, a) {
+    if (a.renforce) s.gain(a, 5);
+    swUlt(s, a);
+    if (s.peutPC()) {
+      s.depensePC();
+      const t = s.allies[0] === a ? s.allies[1] : s.allies[0];
+      if (appliqueSi(s, a, a.renforce ? 1.2 : 0.85)) {
+        if (!s.hasWeak("boss", t.elem)) s.g.swRes = { elem: t.elem, tours: 4 };
+        implanter(s, "boss", t.elem, 4);
+      }
+      s.g.swTous = 2;
+      s.g.swTousV = (a.renforce ? 0.13 : nv(a, 0.1, "BPSkill")) + (nbMalus(s) >= 3 ? 0.03 : 0);
+      s.hit(a, a.atk * nv(a, 1.96, "BPSkill"), "quantum", [["boss", 1, 20]], swOpts(s, a, "skill"));
+      swBug(s, a);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "quantum", [["boss", 1, 10]], swOpts(s, a, "basic"));
+      swBug(s, a);
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Le Fossoyeur (Boothill) --- compétence : Confrontation 2 tours avec le boss (provoqué ; DGT
+ * de Boothill subis +30 %, E4 +12 % ; il subit +15 % de sa part), ATQ normale renforcée 220 %
+ * (robustesse +50 % par Avantage en poche, 3 max ; pas de PC). Cible en Rupture lors de la
+ * renforcée : DGT de rupture physiques à 70 / 120 / 170 % selon les cumuls (robustesse plafonnée
+ * à 16 fois celle de l'ATQ normale). Rupture de la cible → +1 Avantage, +10 énergie (E2 +1 PC,
+ * Rupture +30 % 2 tours), fin de la Confrontation. Ultime : Faiblesse physique 2 tours, 400 %,
+ * action de la cible retardée de 40 %. Traces : CRIT +10 % et DGT CRIT +50 % de l'effet de Rupture
+ * (max 30 % / 150 %). E1 +1 cumul au départ, DÉF ignorée 16 % ; E6 +40 % de DGT de rupture. */
+function bhOpts(s, a, kind) {
+  return { kind, def_ign: E(a, 1) ? 0.16 : 0, dmg_bonus: s.g.confront > 0 ? 0.3 + (E(a, 4) ? 0.12 : 0) : 0 };
+}
+function bhUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    implanter(s, "boss", "phys", 2);
+    s.hit(a, a.atk * nv(a, 4, "Ultra"), "phys", [["boss", 1, 30]], bhOpts(s, a, "ult"));
+    s.boss.av += (0.4 * 10000) / s.boss.spd;
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.boothill = {
+  make: (s, st) => {
+    const u = unit("boothill", "phys", st, { energy: 57, ecost: 115, poche: 0 });
+    if (E(u, 1)) u.poche = 1;
+    u.cr += Math.min(0.3, 0.1 * u.brk);
+    u.cd += Math.min(1.5, 0.5 * u.brk);
+    return u;
+  },
+  ult: bhUlt,
+  turn(s, a) {
+    if (s.g.confront > 0) s.g.confront -= 1;
+    if (!(s.g.confront > 0)) a.aggroMult = 1;
+    bhUlt(s, a);
+    if (!(s.g.confront > 0) && s.peutPC()) {
+      s.depensePC();
+      s.g.confront = 2;
+      a.aggroMult = 1000;
+      a.confrontBroken = s.broken;
+    }
+    if (s.g.confront > 0) {
+      const etaitCasse = s.broken;
+      s.hit(a, a.atk * nv(a, 2.2, "Normal"), "phys", [["boss", 1, 20 * (1 + 0.5 * a.poche)]], bhOpts(s, a, "basic"));
+      if (etaitCasse && a.poche > 0) {
+        // Talent : DGT de rupture physiques à 70 / 120 / 170 % (robustesse plafonnée à 16 × 10).
+        s.degatsRupture(a, "phys", Math.min(800, 16 * 10), "boss", [0, 0.7, 1.2, 1.7][a.poche] + (E(a, 6) ? 0.4 : 0));
+      }
+      if (!etaitCasse && s.broken) {
+        a.poche = Math.min(3, a.poche + 1);
+        s.gain(a, 10);
+        if (E(a, 2)) s.gagnePC();
+        s.g.confront = 0;
+      }
+      s.gain(a, 30);
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "phys", [["boss", 1, 10]], bhOpts(s, a, "basic"));
+      s.gagnePC();
+      s.gain(a, 20);
+    }
+    a.lastBasic = true;
+  },
+};
+
+/* --- Rappa --- ultime : forme du sceau, tour supplémentaire, 3 encres, efficacité de Rupture +50 %,
+ * effet de Rupture +30 % ; ATQ normale renforcée (1 encre) : 2 frappes 100 % + 50 % adjacents, puis
+ * 100 % sur tous, robustesse à 50 % sans faiblesse (E2 +50 % sur les 2 premières) ; sur un ennemi en
+ * Rupture : 60 % de DGT de rupture extrême. Talent : +1 charge par Rupture (10 ; E6 15, +5 au
+ * départ et après chaque 3e frappe) ; la 3e frappe inflige 60 % (+50 % par charge) de ses DGT de
+ * rupture imaginaires à tous et retire 2 (+1 par charge) de robustesse sans faiblesse. Trace : un
+ * ennemi en Rupture subit +2 % de DGT de rupture (+1 % par 100 ATQ au-delà de 2400, max +8 %). */
+function rappaUlt(s, a, free = false) {
+  if (a.sceau) return;
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    a.sceau = true;
+    a.encre = 3;
+    a.brk += 0.3;
+    a.av = 0;
+    if (E(a, 4)) for (const x of s.allies) changerVit(x, 0.12 * x.vitBase);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.rappa = {
+  make: (s, st) => {
+    const u = unit("rappa", "imag", st, { energy: 70, ecost: 140, charge: 0 });
+    if (E(u, 6)) u.charge = 5;
+    return u;
+  },
+  ult: rappaUlt,
+  turn(s, a) {
+    rappaUlt(s, a);
+    if (a.sceau) {
+      const o = { kind: "basic", faible: true, brk_bonus: 0.5, def_ign: E(a, 1) ? 0.15 : 0 };
+      const e2 = E(a, 2) ? 1.5 : 1;
+      for (let i = 0; i < 2; i++) s.hit(a, a.atk * nv(a, 1, "Normal"), "imag", [["boss", 1, 5 * e2], ["L", 0.5, 2.5], ["R", 0.5, 2.5]], { ...o, attack: i === 0 });
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "imag", AOE(5), { ...o, attack: false });
+      // 3e frappe : DGT de rupture imaginaires à 60 % + 50 % par charge, sur tous.
+      const f = 0.6 + 0.5 * a.charge;
+      s.degatsRupture(a, "imag", 800, "boss", f);
+      for (const c of ["L", "R"]) s.degatsRupture(a, "imag", 60, c, f);
+      if (s.frag && !s.broken) s.tough -= (2 + a.charge) * 10;
+      a.charge = E(a, 6) ? 5 : 0;
+      s.check();
+      if (--a.encre <= 0) {
+        a.sceau = false;
+        a.brk -= 0.3;
+        if (E(a, 1)) s.gain(a, 20);
+        if (E(a, 4)) for (const x of s.allies) changerVit(x, -0.12 * x.vitBase);
+      }
+      s.gain(a, 20);
+      a.lastBasic = true;
+      return;
+    }
+    if (s.peutPC()) {
+      s.depensePC();
+      s.hit(a, a.atk * nv(a, 1.2, "BPSkill"), "imag", AOE(10), { kind: "skill" });
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "imag", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Le Dahlia --- compétence : zone 3 tours (efficacité de Rupture +50 % pour tous ; robustesse
+ * retirée hors Rupture convertie elle aussi en DGT de rupture extrême), 160 % + adjacents. Ultime :
+ * Flétrissement 4 tours (DÉF −18 %, Faiblesses des Partenaires de danse), 300 % réparti. Talent :
+ * +35 énergie ; Partenaire = l'allié au plus fort effet de Rupture ; il attaque un ennemi en
+ * Rupture → 60 % de DGT de rupture extrême ; ennemi attaqué par le Partenaire → suivi 5 × 30 %
+ * (E4 +5), 200 % de rupture extrême sur un ennemi en Rupture, 1 fois par tour ; 1 PC toutes les 2.
+ * Traces : départ : effet de Rupture des autres + 24 % du sien + 50 % ; Faiblesse implantée →
+ * VIT +30 % 2 tours. E2 toutes RÉS −20 % ; E6 Partenaires +150 % d'effet de Rupture. */
+function dahliaImplant(s) {
+  const d = s.get("dahlia");
+  if (!d) return;
+  if (!((d.buffs.dahVit || 0) > 0)) changerVit(d, 0.3 * d.vitBase);
+  d.buffs.dahVit = 3;
+}
+function dahliaSuivi(s, d) {
+  if (d.suiviFait) return;
+  d.suiviFait = true;
+  const n = 5 + (E(d, 4) ? 5 : 0);
+  for (let i = 0; i < n; i++) {
+    const c = s.choice(["boss", "L", "R"]);
+    const casse = c === "boss" && s.broken;
+    s.hit(d, d.atk * nv(d, 0.3, "Talent"), "fire", [[c, 1, 3]], { kind: "fua", attack: i === 0 });
+    if (casse) s.pool -= NIV80 * 0.3 * (1 + d.brk) * 2 * 0.5;
+  }
+  d.suivis = (d.suivis || 0) + 1;
+  if (d.suivis % 2 === 0) s.gagnePC();
+  if (E(d, 4)) s.g.dahVuln = 2;
+}
+function dahliaUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.g.fletri = 4;
+    const p = s.get(s.g.partenaire);
+    if (p) implanter(s, "boss", p.elem, 4);
+    s.hit(a, (a.atk * nv(a, 3, "Ultra")) / 3, "fire", AOE(20), { kind: "ult" });
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.dahlia = {
+  make: (s, st) => {
+    const u = unit("dahlia", "fire", st, { energy: 100, ecost: 130 });
+    s.dahliaDepart = true;
+    return u;
+  },
+  ult: dahliaUlt,
+  turn(s, a) {
+    a.suiviFait = false;
+    if (s.g.dahZone > 0) s.g.dahZone -= 1;
+    dahliaUlt(s, a);
+    if (!(s.g.dahZone > 0) && s.peutPC(1)) {
+      s.depensePC();
+      s.g.dahZone = 3;
+      s.hit(a, a.atk * nv(a, 1.6, "BPSkill"), "fire", [["boss", 1, 20], ["L", 1, 10], ["R", 1, 10]], { kind: "skill" });
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "fire", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Mydei --- tout sur les PV max. Charge : +1 par 1 % de PV perdus (200 max). Compétence :
+ * −50 % des PV actuels, 90 % + 50 % adjacents. Ultime : soin 20 %, +20 charge, 160 % + 100 %,
+ * provoque. À 100 de charge : Vendetta (soin 25 %, avance de 100 %, PV max +50 %, DÉF à 0) ; en
+ * Vendetta, Roi régicide automatique (−35 % PV actuels, 110 % + 66 %) ; à 150 : tour supplémentaire
+ * et Dieu déicide (280 % + 168 %, −150 ; E1 +30 % et sur tous ; E6 100, Vendetta au départ).
+ * Trace : PV > 4000 → par tranche de 100 : CRIT +1,2 %, charge +2,5 % sur les DGT ennemis, soins
+ * reçus +0,75 % (40 tranches). E2 DÉF ignorée 15 % en Vendetta ; E4 DGT CRIT +30 % en Vendetta. */
+function mydeiCharge(s, a, x) {
+  if (a.sansCharge) return;
+  a.charge = Math.min(200, a.charge + x);
+  if (!a.vendetta && a.charge >= 100) {
+    a.charge -= 100;
+    a.vendetta = true;
+    a.pvV = 0.5 * a.max;
+    a.max += a.pvV;
+    s.heal(a, 0.25 * a.max);
+    a.dfAvant = a.df;
+    a.df = 0;
+    a.av = 0;
+  }
+  if (a.vendetta && a.charge >= (E(a, 6) ? 100 : 150) && !s.mydeiEnCours) {
+    s.mydeiEnCours = true;
+    a.charge -= E(a, 6) ? 100 : 150;
+    a.sansCharge = true;
+    const m = nv(a, 2.8, "BPSkill") * (E(a, 1) ? 1.3 : 1);
+    s.hit(a, a.max * m, "imag", E(a, 1) ? AOE(30) : [["boss", 1, 30], ["L", 0.6, 20], ["R", 0.6, 20]], mydeiOpts(a, "skill"));
+    a.sansCharge = false;
+    s.mydeiEnCours = false;
+  }
+}
+function mydeiOpts(a, kind) {
+  return { kind, def_ign: a.vendetta && E(a, 2) ? 0.15 : 0, cd_bonus: a.vendetta && E(a, 4) ? 0.3 : 0 };
+}
+function mydeiUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.heal(a, 0.2 * a.max);
+    s.hit(a, a.max * nv(a, 1.6, "Ultra"), "imag", [["boss", 1, 30], ["L", 0.625, 20], ["R", 0.625, 20]], mydeiOpts(a, "ult"));
+    a.aggroMult = 1000;
+    a.buffs.provoc = 3;
+    mydeiCharge(s, a, 20);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.mydei = {
+  make: (s, st) => {
+    const u = unit("mydei", "imag", st, { energy: 80, ecost: 160, charge: 0 });
+    const tranches = Math.min(40, Math.max(0, Math.floor((u.max - 4000) / 100)));
+    u.cr += 0.012 * tranches;
+    u.healB += 0.0075 * tranches;
+    if (E(u, 6)) mydeiCharge(s, u, 100);
+    return u;
+  },
+  ult: mydeiUlt,
+  turn(s, a) {
+    if (!((a.buffs.provoc || 0) > 0)) a.aggroMult = 1;
+    mydeiUlt(s, a);
+    if (a.vendetta) {
+      s.lose(a, a.hp * 0.35, true);
+      const m = nv(a, 1.1, "BPSkill");
+      s.hit(a, a.max * m, "imag", [["boss", 1, 20], ["L", 0.6, 10], ["R", 0.6, 10]], mydeiOpts(a, "skill"));
+      s.gain(a, 30);
+    } else if (s.peutPC()) {
+      s.depensePC();
+      s.lose(a, a.hp * 0.5, true);
+      const m = nv(a, 0.9, "BPSkill");
+      s.hit(a, a.max * m, "imag", [["boss", 1, 20], ["L", nv(a, 0.5, "BPSkill") / m, 10], ["R", nv(a, 0.5, "BPSkill") / m, 10]], mydeiOpts(a, "skill"));
+      s.gain(a, 30);
+    } else {
+      s.hit(a, a.max * nv(a, 0.5, "Normal"), "imag", [["boss", 1, 10]], mydeiOpts(a, "basic"));
+      s.gagnePC();
+      s.gain(a, 20);
+    }
+    a.lastSkill = true;
+  },
+};
+
+/* --- Anaxa --- chaque frappe implante une Faiblesse aléatoire (nouvelle d'abord) 3 tours ; à ≥ 5
+ * types : Révélation intrinsèque (+30 % DGT d'Anaxa ; ATQ normale / compétence dessus → 1 compétence
+ * gratuite de plus, une fois). Compétence : 70 % puis 4 × 70 % (ennemis pas encore touchés
+ * d'abord), +20 % par ennemi présent. Ultime : Sublimation (toutes les Faiblesses jusqu'au tour de
+ * l'ennemi ; le boss résiste au contrôle), 160 % sur tous. Traces : ATQ normale +10 énergie, +30
+ * énergie sans Révélation en début de tour ; 1 perso de l'Érudition : DGT CRIT +140 %, 2 ou plus :
+ * DGT de tous +50 % ; DÉF ignorée 4 % par type de Faiblesse (7). E1 +1 PC (1re compétence), DÉF
+ * −16 % ; E2 RÉS −20 % ; E4 ATQ +30 % (2) ; E6 DGT ×1,3 et les deux effets de l'Érudition. */
+const ELEMS7 = ["phys", "fire", "ice", "light", "wind", "quantum", "imag"];
+function anaxaFrappe(s, a, c, mult, kind, attack) {
+  const manquants = ELEMS7.filter((e) => !s.hasWeak(c, e));
+  implanter(s, c, manquants.length ? manquants[Math.floor(s.rand() * manquants.length)] : s.choice(ELEMS7), 3);
+  const n = nbFaiblesses(s, c);
+  const erudits = s.allies.filter((x) => x.voie === "Mage").length;
+  s.hit(a, a.atk * mult, "wind", [[c, 1, 5]], {
+    kind, attack,
+    dmg_bonus: (n >= 5 ? 0.3 : 0) + (kind === "skill" ? 0.6 : 0),
+    cd_bonus: erudits === 1 || E(a, 6) ? 1.4 : 0,
+    def_ign: 0.04 * Math.min(7, n),
+    extra_mult: E(a, 6) ? 1.3 : 1,
+  });
+  return n >= 5;
+}
+function anaxaCompetence(s, a) {
+  const ordre = ["boss", "L", "R", "boss", "boss"];
+  let rev = false;
+  for (let i = 0; i < 5; i++) rev = anaxaFrappe(s, a, ordre[i], nv(a, 0.7, "BPSkill"), "skill", i === 0) || rev;
+  if (E(a, 1)) s.g.anaxaDef = 2;
+  if (E(a, 4)) {
+    a.e4N = Math.min(2, (a.e4N || 0) + 1);
+    a.buffs.anaxaE4 = 3;
+  }
+  return rev;
+}
+function anaxaUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.g.sublime = 1;
+    s.hit(a, a.atk * nv(a, 1.6, "Ultra"), "wind", AOE(20), { kind: "ult", extra_mult: E(a, 6) ? 1.3 : 1 });
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.anaxa = {
+  make: (s, st) => {
+    const u = unit("anaxa", "wind", st, { energy: 70, ecost: 140, voie: "Mage" });
+    s.anaxaErudition = true;
+    return u;
+  },
+  ult: anaxaUlt,
+  turn(s, a) {
+    if (nbFaiblesses(s, "boss") < 5) s.gain(a, 30);
+    anaxaUlt(s, a);
+    if (s.peutPC()) {
+      s.depensePC();
+      if (E(a, 1) && !a.pcRendu) {
+        a.pcRendu = true;
+        s.gagnePC();
+      }
+      const rev = anaxaCompetence(s, a);
+      if (rev) anaxaCompetence(s, a); // compétence gratuite sur une cible en Révélation intrinsèque
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      const rev = anaxaFrappe(s, a, "boss", nv(a, 1, "Normal"), "basic", true);
+      if (rev) anaxaCompetence(s, a);
+      s.gagnePC();
+      s.gain(a, 30);
       a.lastBasic = true;
     }
   },

@@ -266,7 +266,7 @@ export const VIT_BASE = {
   aventurine: 106, robin: 102, feixiao: 112, moze: 111, acheron: 101, jiaoqiu: 98, pela: 105,
   blackswan: 102, theherta: 99, himeko: 96, bronya: 99, luciole: 104, kafka: 100, seele: 115, clara: 90,
   archer: 105, hysilens: 102, danhengpt: 97, phainon: 94, fuxuan: 100, hanya: 110,
-  bailu: 98, gepard: 92, luka: 103, fugue: 102, argenti: 103, ratio: 103, sparkle: 101, micha: 96, jade: 103, blade: 97, yukong: 107, jingliu: 96, huohuo: 98, yunli: 94, lingsha: 98, herta: 100, saber: 101, topaz: 110, jingyuan: 99, hook: 94, natasha: 98,
+  bailu: 98, gepard: 92, luka: 103, silverwolf: 107, boothill: 107, rappa: 96, dahlia: 96, mydei: 95, anaxa: 97, fugue: 102, argenti: 103, ratio: 103, sparkle: 101, micha: 96, jade: 103, blade: 97, yukong: 107, jingliu: 96, huohuo: 98, yunli: 94, lingsha: 98, herta: 100, saber: 101, topaz: 110, jingyuan: 99, hook: 94, natasha: 98,
   guinaifen: 106, sampo: 102, serval: 104, asta: 106, tingyun: 112, lynx: 100,
   aglaea: 102, dhil: 102, yanqing: 109, welt: 102, march: 102, qingque: 98, sushang: 107, arlan: 102, danheng: 110, xueyi: 103,
 };
