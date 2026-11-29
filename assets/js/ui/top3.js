@@ -3,7 +3,7 @@
  *
  * Toutes les équipes de 4 formables avec les persos simulés, sous les trois
  * bonus, puis le meilleur équipement (cônes possédés + sets). Seul critère :
- * l'AV. Calcul réparti sur plusieurs workers (domain/calcul.js › chercherTop3).
+ * les points. Calcul réparti sur plusieurs workers (domain/calcul.js › chercherTop3).
  */
 
 import { h, vider, remplir, toast, nb, pct, uid } from "../core/dom.js";
@@ -65,7 +65,7 @@ export function rendreTop3(ctx, racine) {
     h("section", { class: "carte" },
       h("h2", {}, "Les 3 meilleures possibilités de mon compte"),
       h("p", { class: "aide" },
-        "Teste TOUTES les équipes de 4 formables avec tes persos simulés, sous les trois bonus, puis donne aux meilleures le meilleur équipement possible (tes cônes cochés + assortiments de reliques). Un seul critère : l'AV le plus bas. Environ une minute."),
+        "Teste TOUTES les équipes de 4 formables avec tes persos simulés, sous les trois bonus, puis donne aux meilleures le meilleur équipement possible (tes cônes cochés + assortiments de reliques). Un seul critère : le plus de points. Environ une minute."),
       h("div", { class: "grille-form" }, champ("Score visé au Nœud 2", cible, "objectif total − score du Nœud 1")),
       h("details", {}, h("summary", {}, "Exclure des persos (ex. s'ils servent au Nœud 1)"), exclusions),
       nonSimules.length
@@ -82,35 +82,35 @@ export function rendreTop3(ctx, racine) {
 function blocResultats(ctx, r) {
   const { compte } = ctx;
   return h("div", { class: "top3" },
-    h("p", { class: "aide" }, `${nb(r.teste)} équipes × bonus testées en ${nb(r.duree)} s. Classement sur l'AV avec le meilleur équipement trouvé.`),
+    h("p", { class: "aide" }, `${nb(r.teste)} équipes × bonus testées en ${nb(r.duree)} s. Classement sur les points, avec le meilleur équipement trouvé. « Médiane » = une run sur deux fait au moins ça ; « bonne run » = une sur dix.`),
     r.meilleures.map((m, i) => carte(ctx, m, i + 1, r.cible)),
     h("details", { class: "carte" },
       h("summary", {}, h("b", {}, "Les 15 meilleures équipes avant équipement")),
       h("table", { class: "table" },
-        h("thead", {}, h("tr", {}, ["Équipe", "Bonus", "AV méd.", "Score moyen"].map((t) => h("th", {}, t)))),
+        h("thead", {}, h("tr", {}, ["Équipe", "Bonus", "Points (médiane)", "Bonne run (1 sur 10)", "Moyenne"].map((t) => h("th", {}, t)))),
         h("tbody", {}, r.affines.map((e) =>
-          h("tr", {}, h("td", {}, e.membres.map((id) => nomPerso(compte, id)).join(" · ")), h("td", {}, BUFFS[e.buff]), h("td", {}, nb(e.av)), h("td", {}, nb(e.moy))))))));
+          h("tr", {}, h("td", {}, e.membres.map((id) => nomPerso(compte, id)).join(" · ")), h("td", {}, BUFFS[e.buff]), h("td", {}, h("b", {}, nb(e.pts))), h("td", {}, nb(e.ptsHaut)), h("td", {}, nb(e.moy))))))));
 }
 
 function carte(ctx, m, rang, cible) {
   const { compte } = ctx;
   const enregistrer = () => {
     const notes = [
-      `Top ${rang} du ${new Date().toLocaleDateString("fr-FR")} : AV méd. simulé ${nb(m.optimisee.av)} avec l'équipement proposé (${nb(m.telle.av)} tel quel).`,
+      `Top ${rang} du ${new Date().toLocaleDateString("fr-FR")} : ${nb(m.optimisee.med)} points simulés (médiane) avec l'équipement proposé, ${nb(m.telle.med)} telle quelle.`,
       ...m.changements.map((c) => `${nomPerso(compte, c.perso)} : ${c.quoi}`),
     ].join(" ");
     compte.enregistrerEquipe({ id: `eq-${uid()}`, nom: `Top ${rang} — ${m.membres.map((id) => nomPerso(compte, id)).join(" / ")}`, mode: "as-4.7", noeud: 2, membres: m.membres, buff: m.buff, notes });
     toast("Équipe enregistrée dans l'onglet Équipes.", "ok");
   };
-  const scoreDe = (av) => (av >= 2000 ? "échec" : nb(4000 - av));
   return h("article", { class: `carte top top-${rang}` },
     h("div", { class: "eq-tete" },
       h("span", { class: "rang" }, `#${rang}`),
       h("div", { class: "eq-membres" }, m.membres.map((id) => h("span", { class: "membre" }, pastilleElement(compte.personnages[id].element), ` ${nomPerso(compte, id)}`))),
       h("span", { class: "badge badge-buff", title: BUFFS_AIDE[m.buff] }, BUFFS[m.buff])),
     h("div", { class: "chiffres" },
-      h("div", {}, h("small", {}, "AV méd. tel quel"), h("b", {}, nb(m.telle.av)), h("small", {}, `score ≈ ${scoreDe(m.telle.av)}`)),
-      h("div", {}, h("small", {}, "AV méd. équipement proposé"), h("b", {}, nb(m.optimisee.av)), h("small", {}, `score ≈ ${scoreDe(m.optimisee.av)}`)),
+      h("div", {}, h("small", {}, "Points telle quelle"), h("b", {}, nb(m.telle.med)), h("small", {}, `bonne run : ${nb(m.telle.resume.scoreP90)}`)),
+      h("div", {}, h("small", {}, "Points avec l'équipement proposé"), h("b", {}, nb(m.optimisee.med)),
+        m.resumeFinal ? h("small", {}, `bonne run : ${nb(m.resumeFinal.scoreP90)}`) : null),
       h("div", { class: m.telle.chance >= 0.5 ? "bon" : "moyen" }, h("small", {}, `≥ ${nb(cible)} tel quel`), h("b", {}, pct(m.telle.chance))),
       h("div", { class: m.optimisee.chance >= 0.5 ? "bon" : "moyen" }, h("small", {}, `≥ ${nb(cible)} équipé`), h("b", {}, pct(m.optimisee.chance)))),
     m.resumeFinal ? histogramme([{ nom: "tel quel", histo: m.telle.resume.histo }, { nom: "équipement proposé", histo: m.resumeFinal.histo }], cible) : null,

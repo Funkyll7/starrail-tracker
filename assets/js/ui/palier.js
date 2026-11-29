@@ -131,12 +131,12 @@ export function rendrePalier(ctx, racine) {
       h("h3", {}, "Ce que le calcul sait et ne sait pas"),
       h("ul", {},
         h("li", {}, "Le boss est calé sur ton équipement ACTUEL ; chaque changement est simulé comme une différence (stats du panneau recalculées, effets de l'ancien équipement retirés, ceux du nouveau ajoutés). Si le cône ou le planaire actuel d'un perso n'est pas renseigné, ses effets ne peuvent pas être retirés : le gain affiché est alors trop optimiste."),
-        h("li", {}, "Seul critère de choix : l'AV (score moyen). Tout est testé, y compris ce qui ralentit un perso. Deux badges informent sans exclure : ⚠ fragile (le gain n'apparaît pas sous les trois calages du boss) et ⏱ timing (le gain vient d'un ultime retardé ou d'un perso ralenti : effet d'ordre des tours)."),
+        h("li", {}, "Seul critère de choix : les points (score moyen). Tout est testé, y compris ce qui ralentit un perso. Deux badges informent sans exclure : ⚠ fragile (le gain n'apparaît pas sous les trois calages du boss) et ⏱ timing (le gain vient d'un ultime retardé ou d'un perso ralenti : effet d'ordre des tours)."),
         h("li", {}, "Changer de set suppose des pièces aux sous-stats équivalentes aux tiennes : c'est du farm."),
         h("li", {}, "Un roll = la valeur MOYENNE d'un roll de sous-stat 5★ (PV % 3,9 · ATQ % 3,9 · VIT 2,3 · CRIT 2,9 % · DGT CRIT 5,8 %). Une pièce +15 a 8 à 9 rolls au total, répartis sur ses 4 sous-stats."),
         h("li", {}, "Seules les sous-stats qui comptent dans le modèle de chaque perso sont essayées (ex. Castorice : PV %, CRIT, DGT CRIT, VIT ; Luocha : ATQ %, VIT)."),
         h("li", {}, "Les PV %/ATQ % se convertissent avec les stats de BASE du perso : exactes après un import UID, estimées sinon (signalé)."),
-        h("li", {}, "Le boss est calé sur tes runs réelles ; la simulation donne une tendance fiable à ±50–100 AV près, pas une promesse au tour près."))
+        h("li", {}, "Le boss est calé sur tes runs réelles ; la simulation donne une tendance fiable à ±50–100 points près, pas une promesse au tour près."))
     )
   );
 }
@@ -203,11 +203,11 @@ export function blocOptions(compte, id, a) {
     a.cones && a.cones.length
       ? h("div", {}, h("h4", {}, "Cônes possédés"),
           h("table", { class: "table" }, h("tbody", {}, a.cones.map((x) =>
-            h("tr", {}, h("td", {}, `${x.nom} S${x.s}`), h("td", { class: x.gain >= 0 ? "bon" : "mauvais" }, `${signe(x.gain)} pts`), h("td", {}, `AV méd. ${nb(x.av)}`), h("td", {}, pct(x.chance)), h("td", {}, drapeaux(x)))))))
+            h("tr", {}, h("td", {}, `${x.nom} S${x.s}`), h("td", { class: x.gain >= 0 ? "bon" : "mauvais" }, `${signe(x.gain)} pts`), h("td", {}, `${nb(x.pts)} pts (méd.)`), h("td", {}, pct(x.chance)), h("td", {}, drapeaux(x)))))))
       : a.cones ? h("p", { class: "aide" }, "Aucun autre cône possédé pour cette voie (coche-les dans Compte → Mes cônes).") : null,
     a.sets ? h("div", {}, h("h4", {}, "Assortiments de reliques (les 8 meilleurs + l'actuel) — tous testés, y compris ceux qui ralentissent"),
       h("table", { class: "table" }, h("tbody", {}, [...a.sets.slice(0, 8), ...a.sets.slice(8).filter((x) => x.actuel)].map((x) =>
-        h("tr", { class: x.actuel ? "actuel" : "" }, h("td", {}, x.libelle), h("td", { class: x.gain >= 0 ? "bon" : "mauvais" }, `${signe(x.gain)} pts`), h("td", {}, `AV méd. ${nb(x.av)}`), h("td", {}, pct(x.chance)), h("td", {}, drapeaux(x))))))) : null
+        h("tr", { class: x.actuel ? "actuel" : "" }, h("td", {}, x.libelle), h("td", { class: x.gain >= 0 ? "bon" : "mauvais" }, `${signe(x.gain)} pts`), h("td", {}, `${nb(x.pts)} pts (méd.)`), h("td", {}, pct(x.chance)), h("td", {}, drapeaux(x))))))) : null
   );
 }
 

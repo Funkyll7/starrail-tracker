@@ -213,6 +213,9 @@ d'où les deux secours (collage, workflow GitHub).
 - Icônes : générées par un petit script PIL (étoile dorée, rail bleu) ; le SVG est la
   référence.
 
+- **2026-11-29** — affichage en POINTS partout (médiane, « bonne run » = 1 sur 10,
+  chance d'atteindre la cible) ; l'AV ne reste que dans les runs saisies et le journal
+  d'un combat.
 - **2026-11-29** — onglet Top 3 ; choix au seul AV (les badges fragile / timing
   n'excluent plus rien).
 - **2026-11-29** — comparateur d'assortiments, catalogue de cônes, inventaire

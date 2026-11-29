@@ -103,7 +103,7 @@ export function finir({ crible, personnages, inventaire = [], ensemble, cible, c
     return {
       membres: e.membres,
       buff: e.buff,
-      telle: { moy: o.avant.moy, av: o.avant.av, chance: o.avant.chance, resume: o.avant.resume },
+      telle: { moy: o.avant.moy, med: o.avant.med, av: o.avant.av, chance: o.avant.chance, resume: o.avant.resume },
       optimisee: o.apresSets,
       changements: o.changements,
       alternatives: o.alternatives,
@@ -114,7 +114,7 @@ export function finir({ crible, personnages, inventaire = [], ensemble, cible, c
   finals.sort((a, b) => b.optimisee.moy - a.optimisee.moy);
   return {
     teste: crible.length,
-    affines: affines.map((e) => ({ membres: e.membres, buff: e.buff, moy: e.moy, av: e.res.med })),
+    affines: affines.map((e) => ({ membres: e.membres, buff: e.buff, moy: e.moy, pts: e.res.scoreMed, ptsHaut: e.res.scoreP90, av: e.res.med })),
     meilleures: finals.slice(0, top),
     autres: finals.slice(top),
   };

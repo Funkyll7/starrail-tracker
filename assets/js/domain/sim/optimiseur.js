@@ -124,7 +124,7 @@ export function optimiserTout(o) {
         const r = evalue({ [id]: { cone: { id: c.id, s: c.s || 1 } } });
         const m = mesurer(r, cible, confiance);
         const timing = suspectTiming(personnages[id], { cone: { id: c.id, s: c.s || 1 } });
-        liste.push({ id: c.id, s: c.s || 1, nom: c.cat.nom, gain: m.moy - mBase.moy, chance: m.chance, av: m.av, s1: seulementS1(c.cat), robuste: robuste(m, mBase), timing });
+        liste.push({ id: c.id, s: c.s || 1, nom: c.cat.nom, gain: m.moy - mBase.moy, chance: m.chance, av: m.av, pts: m.med, s1: seulementS1(c.cat), robuste: robuste(m, mBase), timing });
         tick("cônes");
       }
       liste.sort((a, b) => b.gain - a.gain);
@@ -182,7 +182,7 @@ export function optimiserTout(o) {
         const m = mesurer(avec(cfg), cible, confiance);
         const actuel = memeCaverne(cfg.caverne, cfg0.caverne) && cfg.planaire === cfg0.planaire;
         const timing = !actuel && suspectTiming(p, { ...(hypos[id] || {}), sets: configVersSets(cfg) });
-        liste.push({ cfg, libelle: libelleConfig(cfg), gain: m.moy - courant.moy, chance: m.chance, av: m.av, actuel, robuste: actuel || robuste(m, courant), timing });
+        liste.push({ cfg, libelle: libelleConfig(cfg), gain: m.moy - courant.moy, chance: m.chance, av: m.av, pts: m.med, actuel, robuste: actuel || robuste(m, courant), timing });
         tick("sets");
         return m;
       };

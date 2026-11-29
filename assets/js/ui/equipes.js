@@ -82,11 +82,10 @@ export function blocResultat(r, cible) {
       h("div", {}, h("small", {}, "Score médian"), h("b", {}, nb(r.scoreMed))),
       h("div", {}, h("small", {}, "Bonne run (1 sur 10)"), h("b", {}, nb(r.scoreP90))),
       h("div", {}, h("small", {}, "Mauvaise run (1 sur 10)"), h("b", {}, nb(r.scoreP10))),
-      h("div", {}, h("small", {}, "AV médian"), h("b", {}, r.med >= 2000 ? "échec" : nb(r.med))),
-      h("div", {}, h("small", {}, "Fin phase 1"), h("b", {}, r.p1 >= 2000 ? "—" : `${nb(r.p1)} AV`)),
+      h("div", {}, h("small", {}, "Points moyens"), h("b", {}, nb(r.scores.reduce((a, b) => a + b, 0) / r.n))),
       chance !== null ? h("div", { class: chance >= 0.5 ? "bon" : chance > 0.15 ? "moyen" : "mauvais" }, h("small", {}, `Chance ≥ ${nb(cible)}`), h("b", {}, pct(chance))) : null),
     histogramme([{ nom: "", histo: histo(r.scores) }], cible),
-    h("p", { class: "aide" }, `${r.n} combats simulés (3 calages du boss × ${r.n / 3}). Échec = boss vivant à 2000 AV : ${pct(r.fail)}.`)
+    h("p", { class: "aide" }, `${r.n} combats simulés (3 calages du boss × ${r.n / 3}). Boss pas vaincu dans ${pct(r.fail)} des combats (points de PV seulement, 2000 max).`)
   );
 }
 
@@ -127,7 +126,7 @@ function blocComparaison(ctx, cible) {
     h("h3", {}, etat.comparaison.fini ? "Comparaison (Nœud 2)" : "Comparaison en cours…"),
     h("div", { class: "table-defile" },
       h("table", { class: "table" },
-        h("thead", {}, h("tr", {}, ["Équipe", "Bonus", "Médiane", "1 sur 10 (bonne)", "Échec", cible ? `≥ ${nb(cible)}` : ""].map((t) => h("th", {}, t)))),
+        h("thead", {}, h("tr", {}, ["Équipe", "Bonus", "Points (médiane)", "Bonne run (1 sur 10)", "Boss pas vaincu", cible ? `≥ ${nb(cible)}` : ""].map((t) => h("th", {}, t)))),
         h("tbody", {}, lignes.map(({ e, r }) =>
           h("tr", {},
             h("td", {}, e.nom, h("br"), h("small", {}, e.membres.map((id) => nomPerso(ctx.compte, id)).join(" · "))),
@@ -146,7 +145,7 @@ async function voirCombat(ctx, e) {
   dialogue(`${e.nom} — un combat simulé`, h("div", {}, h("p", { class: "aide" }, "Un tirage au hasard parmi les combats possibles (calage central du boss). Relance pour en voir un autre."), pre));
   try {
     const r = await calculer("combat", { membres: e.membres, personnages: ctx.compte.personnages, buff: e.buff, ensemble: ctx.boss.calage.ensemble, seed: graine });
-    pre.textContent = `${r.log.join("\n")}\n\nRésultat : ${r.av ? `${nb(r.av)} AV → ${nb(r.score)} points` : `boss vivant → ${nb(r.score)} points`}`;
+    pre.textContent = `${r.log.join("\n")}\n\nRésultat : ${nb(r.score)} points${r.av ? ` (boss vaincu à ${nb(r.av)} AV)` : " (boss pas vaincu)"}`;
   } catch (err) {
     pre.textContent = err.message;
   }
