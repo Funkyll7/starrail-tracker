@@ -1,0 +1,121 @@
+/**
+ * test_domaine.mjs — import Mihomo, fusion du compte, conversion des stats.
+ * Lancer : node tools/test_domaine.mjs
+ */
+import assert from "node:assert/strict";
+import { lireReponse, fusionImport } from "../assets/js/domain/mihomo.js";
+import { fusionner } from "../assets/js/domain/compte.js";
+import { statsPourSim, kitPour } from "../assets/js/domain/sim/profils.js";
+import { deltaDepuisRolls } from "../assets/js/domain/sim/palier.js";
+
+let n = 0;
+const ok = (nom, f) => { f(); n++; console.log(`ok  ${nom}`); };
+
+// Réponse Mihomo minimale, au format du modèle pydantic de référence.
+const A = (field, value, percent = false) => ({ field, name: field, icon: "", value, display: "", percent });
+const S = (type, field, value, percent, count) => ({ type, field, name: field, icon: "", value, display: "", percent, count, step: 0 });
+const reponse = {
+  player: { uid: "716650153", nickname: "Funkyll", level: 70 },
+  characters: [
+    {
+      id: "1407", name: "Castorice", rarity: 5, rank: 0, level: 80, promotion: 6,
+      path: { id: "Memory", name: "Le Souvenir" }, element: { id: "Quantum", name: "Quantique" },
+      light_cone: { id: 23040, name: "Cône test", rarity: 5, rank: 1, level: 80, promotion: 6 },
+      relics: [
+        { id: 1, name: "Tête", set_id: 125, set_name: "Poétesse du deuil effondré", rarity: 5, level: 15, type: 1,
+          main_affix: S("HPDelta", "hp", 705.6, false),
+          sub_affix: [S("CriticalChanceBase", "crit_rate", 0.0648, true, 2), S("CriticalDamageBase", "crit_dmg", 0.1296, true, 2), S("HPAddedRatio", "hp", 0.0432, true, 1), S("SpeedDelta", "spd", 2.3, false, 1)] },
+      ],
+      relic_sets: [{ id: 125, name: "Poétesse du deuil effondré", num: 2 }, { id: 125, name: "Poétesse du deuil effondré", num: 4 }, { id: 318, name: "Demeure des os", num: 2 }],
+      attributes: [A("hp", 2600), A("atk", 1000), A("def", 800), A("spd", 95), A("crit_rate", 0.05, true), A("crit_dmg", 0.5, true)],
+      additions: [A("hp", 6338), A("atk", 622), A("def", 286), A("spd", -4), A("crit_rate", 0.465, true), A("crit_dmg", 1.351, true), A("quantum_dmg", 0.244, true)],
+    },
+    {
+      id: "8008", name: "{NICKNAME}", rarity: 5, rank: 6, level: 80, promotion: 6,
+      path: { id: "Memory", name: "Le Souvenir" }, element: { id: "Ice", name: "Glace" },
+      light_cone: null, relics: [], relic_sets: [],
+      attributes: [A("hp", 1500), A("spd", 103)], additions: [A("hp", 1233), A("spd", 43)],
+    },
+  ],
+};
+
+ok("lecture de la vitrine", () => {
+  const { joueur, persos } = lireReponse(reponse);
+  assert.equal(joueur.pseudo, "Funkyll");
+  assert.equal(persos.length, 2);
+  const c = persos[0];
+  assert.equal(c.id, "castorice");
+  assert.equal(c.kit, "castorice");
+  assert.equal(c.element, "quantum");
+  assert.equal(c.stats.hp, 8938);
+  assert.equal(c.stats.spd, 91);
+  assert.equal(c.stats.cr, 51.5);
+  assert.equal(c.stats.cd, 185.1);
+  assert.equal(c.stats.dmg, 24.4);
+  assert.deepEqual(c.sets, [{ nom: "Poétesse du deuil effondré", n: 4 }, { nom: "Demeure des os", n: 2 }]);
+  assert.equal(c.base.hp, 2600);
+  const subs = c.reliques[0].subs.map((s) => `${s.k}:${s.v}x${s.n}`);
+  assert.deepEqual(subs, ["cr:6.48x2", "cd:12.96x2", "hp_pct:4.32x1", "spd:2.3x1"]);
+  assert.equal(c.reliques[0].main.k, "hp");
+  const p = persos[1];
+  assert.equal(p.kit, "rmc");
+  assert.equal(p.id, "rmc");
+  assert.equal(p.nom, "Pionnier·ère Souvenir");
+});
+
+ok("réponse vide refusée", () => {
+  assert.throws(() => lireReponse({ player: {}, detail: "User not found" }), /Mihomo/);
+  assert.throws(() => lireReponse({ player: {} }), /vitrine/);
+});
+
+ok("Robin n'est pas Robin • Summeretto", () => {
+  assert.equal(kitPour({ nom: "Robin" }), "robin");
+  assert.equal(kitPour({ nom: "Robin • Summeretto" }), null);
+  assert.equal(kitPour({ nom: "Cygne noir" }), "blackswan");
+  assert.equal(kitPour({ nom: "Achéron" }), "acheron");
+});
+
+ok("import : notes gardées, stats remplacées", () => {
+  const ex = { id: "castorice", nom: "Castorice", notes: "à garder", stats: { hp: 1 }, kit: "castorice" };
+  const v = fusionImport(ex, { id: "castorice", nom: "Castorice", stats: { hp: 2 }, kit: "castorice", source: "uid" }, "2026-11-29T00:00:00Z");
+  assert.equal(v.notes, "à garder");
+  assert.equal(v.stats.hp, 2);
+  assert.equal(v.source, "uid");
+});
+
+ok("fusion : la modif la plus récente gagne, entité par entité", () => {
+  const a = { personnages: { x: { id: "x", nom: "A", maj: "2026-01-02" }, y: { id: "y", nom: "Y1", maj: "2026-01-01" } }, equipes: [{ id: "e", nom: "vieux", maj: "2026-01-01" }], runs: [], joueur: {}, palier: {} };
+  const b = { personnages: { x: { id: "x", nom: "B", maj: "2026-01-01" }, y: { id: "y", nom: "Y2", maj: "2026-01-03" }, z: { id: "z", nom: "Z", maj: "2026-01-01" } }, equipes: [{ id: "e", nom: "neuf", maj: "2026-01-05" }], runs: [{ id: "r", score: 1, maj: "2026-01-01" }], joueur: {}, palier: {} };
+  const f = fusionner(a, b);
+  assert.equal(f.personnages.x.nom, "A");
+  assert.equal(f.personnages.y.nom, "Y2");
+  assert.equal(f.personnages.z.nom, "Z");
+  assert.equal(f.equipes[0].nom, "neuf");
+  assert.equal(f.runs.length, 1);
+});
+
+ok("fusion : une suppression récente n'est pas ressuscitée", () => {
+  const a = { personnages: { x: { id: "x", supprime: true, maj: "2026-02-01" } }, equipes: [], runs: [], joueur: {}, palier: {} };
+  const b = { personnages: { x: { id: "x", nom: "X", maj: "2026-01-01" } }, equipes: [], runs: [], joueur: {}, palier: {} };
+  assert.equal(fusionner(a, b).personnages.x.supprime, true);
+  assert.equal(fusionner(b, a).personnages.x.supprime, true);
+});
+
+ok("Poétesse : +32 % CRIT sous 95 de VIT, +20 % sous 110, rien au-delà", () => {
+  const p = { kit: "castorice", stats: { hp: 8938, spd: 91, cr: 51.5, cd: 185.1 }, sets: [{ nom: "Poétesse du deuil effondré", n: 4 }] };
+  assert.equal(statsPourSim(p).crCond, 0.32);
+  assert.equal(statsPourSim(p, { spd: 5 }).crCond, 0.2);
+  assert.equal(statsPourSim(p, { spd: 20 }).crCond, 0);
+  const sansSet = { ...p, sets: [{ nom: "Autre", n: 4 }] };
+  assert.equal(statsPourSim(sansSet).crCond, 0);
+});
+
+ok("rolls → stats (base exacte)", () => {
+  const p = { stats: { hp: 8938 }, base: { hp: 2600 } };
+  const d = deltaDepuisRolls(p, { hp_pct: 2, cd: 3, spd: 1 });
+  assert.equal(Math.round(d.hp), Math.round(2600 * 0.03888 * 2));
+  assert.equal(Number(d.cd.toFixed(3)), 17.496);
+  assert.equal(d.spd, 2.3);
+});
+
+console.log(`${n} tests passés`);

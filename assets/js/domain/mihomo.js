@@ -1,0 +1,222 @@
+/**
+ * mihomo.js — importer la vitrine d'un compte par son UID.
+ *
+ * Source : l'API Mihomo (https://api.mihomo.me/sr_info_parsed/{uid}?lang=fr),
+ * qui lit le profil public du jeu. Elle ne voit QUE les personnages exposés
+ * dans la vitrine du profil (et les persos de soutien) : pour importer un
+ * autre perso, on le place en vitrine en jeu, on attend quelques minutes, on
+ * réimporte. Les imports se cumulent, rien n'est effacé.
+ *
+ * Trois chemins, du plus simple au plus robuste :
+ *   1. appel direct depuis le navigateur ;
+ *   2. si le navigateur bloque l'appel (CORS, extension, réseau) : ouvrir
+ *      l'adresse dans un onglet, copier la page, la coller dans le site ;
+ *   3. le workflow GitHub « Import UID » télécharge le JSON côté GitHub et le
+ *      commite dans data/import/ ; le site le relit ensuite.
+ *
+ * Format (modèle pydantic de référence : github.com/KT-Yeh/mihomo) :
+ *   characters[] : id, name, rarity, rank (eidolon), level, path{id,name},
+ *     element{id,name}, light_cone{name, rank, level}, relics[{type (1..6),
+ *     set_name, name, level, main_affix{field, value, percent}, sub_affix[{…,
+ *     count, step}]}], relic_sets[{name, num}], attributes[], additions[].
+ *   Les pourcentages sont des fractions (0,0324 pour 3,24 %).
+ */
+
+import { CONFIG } from "../config.js";
+import { cle, kitPour, NOM_KIT } from "./sim/profils.js";
+
+const ELEMENTS = {
+  quantum: "quantum",
+  imaginary: "imag",
+  ice: "ice",
+  wind: "wind",
+  fire: "fire",
+  physical: "phys",
+  thunder: "lightning",
+  lightning: "lightning",
+};
+
+const CHAMP_DGT = {
+  quantum: "quantum_dmg",
+  imag: "imaginary_dmg",
+  ice: "ice_dmg",
+  wind: "wind_dmg",
+  fire: "fire_dmg",
+  phys: "physical_dmg",
+  lightning: "lightning_dmg",
+};
+
+/** Champ Mihomo → clé de stat du site (sous-stats et stats principales). */
+function cleAffixe(a) {
+  const f = String(a.field || "").toLowerCase();
+  const t = String(a.type || "");
+  if (f === "hp" || /^HP/.test(t)) return a.percent || /Ratio/.test(t) ? "hp_pct" : "hp";
+  if (f === "atk" || /^Attack/.test(t)) return a.percent || /Ratio/.test(t) ? "atk_pct" : "atk";
+  if (f === "def" || /^Defence/.test(t)) return a.percent || /Ratio/.test(t) ? "def_pct" : "def";
+  if (f === "spd" || /^Speed/.test(t)) return "spd";
+  if (f === "crit_rate" || /CriticalChance/.test(t)) return "cr";
+  if (f === "crit_dmg" || /CriticalDamage/.test(t)) return "cd";
+  if (f === "break_dmg" || /BreakDamage/.test(t)) return "brk";
+  if (f === "effect_hit" || /StatusProbability/.test(t)) return "ehr";
+  if (f === "effect_res" || /StatusResistance/.test(t)) return "res";
+  if (f === "sp_rate" || /SPRatio/.test(t)) return "err";
+  if (f === "heal_rate" || /HealRatio/.test(t)) return "heal";
+  if (f.endsWith("_dmg")) return `dmg_${f.replace("_dmg", "")}`;
+  return f || t;
+}
+
+const enPct = (a) => (a.percent ? Number(a.value) * 100 : Number(a.value));
+
+const SLOTS = { 1: "Tête", 2: "Mains", 3: "Torse", 4: "Pieds", 5: "Sphère", 6: "Corde" };
+export const NOM_SLOT = SLOTS;
+
+export const NOM_STAT = {
+  hp: "PV", hp_pct: "PV %", atk: "ATQ", atk_pct: "ATQ %", def: "DÉF", def_pct: "DÉF %",
+  spd: "VIT", cr: "Taux CRIT", cd: "DGT CRIT", brk: "Effet de Rupture", ehr: "Chances d'app.",
+  res: "RÉS effets", err: "Régén. énergie", heal: "Soins",
+  dmg_quantum: "DGT Quantique", dmg_imaginary: "DGT Imaginaire", dmg_ice: "DGT Glace", dmg_wind: "DGT Vent",
+  dmg_fire: "DGT Feu", dmg_physical: "DGT Physique", dmg_lightning: "DGT Foudre",
+};
+
+export const STAT_EN_PCT = (k) => !["hp", "atk", "def", "spd"].includes(k);
+
+function somme(liste, champ) {
+  let v = 0;
+  for (const a of liste || []) if (a.field === champ) v += Number(a.value) || 0;
+  return v;
+}
+
+function sansArticle(nom) {
+  return String(nom || "").replace(/^(La |Le |L'|L’)/, "").trim();
+}
+
+/** Un personnage Mihomo → entrée de compte.personnages (sans `maj`). */
+export function convertirPerso(c) {
+  const gameId = Number(c.id);
+  const elemBrut = String(c.element?.id || c.element?.name || "").toLowerCase();
+  const element = ELEMENTS[elemBrut] || null;
+  const kit = kitPour({ nom: c.name, gameId });
+  const attr = c.attributes || [];
+  const add = c.additions || [];
+  const tot = (f) => somme(attr, f) + somme(add, f);
+  const champDgt = CHAMP_DGT[element];
+  const stats = {
+    hp: tot("hp"),
+    atk: tot("atk"),
+    def: tot("def"),
+    spd: tot("spd"),
+    cr: tot("crit_rate") * 100,
+    cd: tot("crit_dmg") * 100,
+    dmg: ((champDgt ? tot(champDgt) : 0) + tot("all_dmg")) * 100,
+    brk: tot("break_dmg") * 100,
+    err: tot("sp_rate") * 100,
+    ehr: tot("effect_hit") * 100,
+    res: tot("effect_res") * 100,
+  };
+  for (const k of Object.keys(stats)) stats[k] = Math.round(stats[k] * 10) / 10;
+
+  // Les bonus 2p et 4p d'un même set arrivent en deux lignes : on garde le max.
+  const sets = new Map();
+  for (const s of c.relic_sets || []) sets.set(s.name, Math.max(sets.get(s.name) || 0, Number(s.num) || 0));
+
+  const reliques = (c.relics || []).map((r) => ({
+    slot: Number(r.type),
+    nom: r.name,
+    set: r.set_name,
+    niveau: r.level,
+    rarete: r.rarity,
+    main: { k: cleAffixe(r.main_affix || {}), v: arrondi(enPct(r.main_affix || {})) },
+    subs: (r.sub_affix || []).map((s) => ({ k: cleAffixe(s), v: arrondi(enPct(s)), n: Number(s.count) || 1 })),
+  }));
+
+  const nomAffiche = kit === "rmc" ? NOM_KIT.rmc : c.name;
+  return {
+    id: kit || cle(nomAffiche),
+    gameId,
+    nom: nomAffiche,
+    kit,
+    element,
+    voie: sansArticle(c.path?.name),
+    rarete: Number(c.rarity) || null,
+    niveau: Number(c.level) || null,
+    eidolon: Number.isFinite(Number(c.rank)) ? Number(c.rank) : null,
+    cone: c.light_cone ? { nom: c.light_cone.name, s: Number(c.light_cone.rank) || 1, niveau: Number(c.light_cone.level) || null } : null,
+    sets: [...sets].map(([nom, n]) => ({ nom, n })),
+    stats,
+    base: {
+      hp: arrondi(somme(attr, "hp")),
+      atk: arrondi(somme(attr, "atk")),
+      def: arrondi(somme(attr, "def")),
+      spd: arrondi(somme(attr, "spd")),
+    },
+    reliques,
+    source: "uid",
+  };
+}
+
+function arrondi(v) {
+  return Math.round((Number(v) || 0) * 100) / 100;
+}
+
+/** Réponse complète de l'API → { joueur, persos }. */
+export function lireReponse(json) {
+  if (!json || typeof json !== "object") throw new Error("Ce n'est pas du JSON Mihomo.");
+  if (json.detail && !json.characters) throw new Error(`Mihomo a répondu : ${json.detail}`);
+  if (!Array.isArray(json.characters)) throw new Error("Aucun personnage dans la réponse : la vitrine du profil est vide ou masquée.");
+  const p = json.player || {};
+  return {
+    joueur: { uid: String(p.uid || ""), pseudo: p.nickname || "", niveau: p.level || null },
+    persos: json.characters.map(convertirPerso),
+  };
+}
+
+/** Appel direct. Rejette avec `bloque = true` si le navigateur n'a rien reçu. */
+export async function importerUid(uid) {
+  if (!/^\d{9,10}$/.test(String(uid))) throw new Error("UID invalide : 9 ou 10 chiffres.");
+  const ctrl = new AbortController();
+  const minuteur = setTimeout(() => ctrl.abort(), 20000);
+  let r;
+  try {
+    r = await fetch(CONFIG.mihomo(uid), { signal: ctrl.signal, cache: "no-store" });
+  } catch {
+    const err = new Error("Le navigateur n'a pas pu joindre l'API (blocage CORS, bloqueur ou réseau).");
+    err.bloque = true;
+    throw err;
+  } finally {
+    clearTimeout(minuteur);
+  }
+  if (!r.ok) {
+    const err = new Error(r.status === 404 ? "UID introuvable." : `L'API a répondu ${r.status}.`);
+    err.bloque = r.status >= 500;
+    throw err;
+  }
+  return lireReponse(await r.json());
+}
+
+/**
+ * Fusionne un perso importé avec l'existant : les données de jeu sont
+ * remplacées, ce que l'utilisateur a écrit (notes, kit forcé) est gardé.
+ */
+export function fusionImport(existant, importe, date) {
+  if (!existant) return { ...importe, notes: "", importeLe: date };
+  return {
+    ...existant,
+    ...importe,
+    id: existant.id,
+    kit: existant.kitForce ? existant.kit : importe.kit || existant.kit,
+    kitForce: existant.kitForce || false,
+    notes: existant.notes || "",
+    importeLe: date,
+  };
+}
+
+/** Retrouve un perso du compte pour un perso importé (id du jeu, puis id, puis nom). */
+export function retrouver(personnages, importe) {
+  const liste = Object.values(personnages);
+  return (
+    liste.find((p) => p.gameId && p.gameId === importe.gameId) ||
+    personnages[importe.id] ||
+    liste.find((p) => cle(p.nom) === cle(importe.nom)) ||
+    null
+  );
+}

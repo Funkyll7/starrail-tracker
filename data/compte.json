@@ -1,0 +1,1489 @@
+{
+ "version": 1,
+ "maj": "2026-11-29T15:00:00.000Z",
+ "source": "préremplissage (captures + import UID du 2026-11-29)",
+ "joueur": {
+  "uid": "716650153",
+  "pseudo": "Funkyll",
+  "niveau": 70
+ },
+ "personnages": {
+  "castorice": {
+   "id": "castorice",
+   "nom": "Castorice",
+   "kit": "castorice",
+   "element": "quantum",
+   "voie": "Souvenir",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": 0,
+   "cone": {
+    "nom": "Cône signature (Make Farewells More Beautiful)",
+    "s": 1
+   },
+   "sets": [
+    {
+     "nom": "Poétesse du deuil effondré",
+     "n": 4
+    },
+    {
+     "nom": "Demeure des os",
+     "n": 2
+    }
+   ],
+   "stats": {
+    "hp": 8938,
+    "atk": 1622,
+    "def": 1086,
+    "spd": 91,
+    "cr": 51.5,
+    "cd": 185.1,
+    "dmg": 24.4
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "Corde PV% ; sphère PV%. Traces max.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "rmc": {
+   "id": "rmc",
+   "nom": "Pionnier·ère Souvenir",
+   "kit": "rmc",
+   "element": "ice",
+   "voie": "Souvenir",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [
+    {
+     "nom": "Héros de la chanson triomphale",
+     "n": 4
+    },
+    {
+     "nom": "Lushaka, les mers englouties",
+     "n": 2
+    }
+   ],
+   "stats": {
+    "hp": 2733,
+    "atk": 1490,
+    "def": 983,
+    "spd": 146,
+    "cr": 23.1,
+    "cd": 221.4
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "« Funkyll », trace finale Amphoreus.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "tribbie": {
+   "id": "tribbie",
+   "nom": "Tribbie",
+   "kit": "tribbie",
+   "element": "quantum",
+   "voie": "Harmonie",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": 0,
+   "cone": {
+    "nom": "Ça n'arrête pas de danser !",
+    "s": 5
+   },
+   "sets": [
+    {
+     "nom": "Poétesse du deuil effondré",
+     "n": 4
+    },
+    {
+     "nom": "Demeure des os",
+     "n": 2
+    }
+   ],
+   "stats": {
+    "hp": 5216,
+    "atk": 1553,
+    "def": 1459,
+    "spd": 93,
+    "cr": 55.2,
+    "cd": 176.7,
+    "dmg": 10
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "luocha": {
+   "id": "luocha",
+   "nom": "Luocha",
+   "kit": "luocha",
+   "element": "imag",
+   "voie": "Abondance",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 3861,
+    "atk": 2749,
+    "def": 934,
+    "spd": 143,
+    "cr": 20.5,
+    "cd": 84.9
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "sunday": {
+   "id": "sunday",
+   "nom": "Sunday",
+   "kit": "sunday",
+   "element": "imag",
+   "voie": "Harmonie",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 4541,
+    "atk": 1784,
+    "def": 1564,
+    "spd": 136,
+    "cr": 10.1,
+    "cd": 207.8
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "ruanmei": {
+   "id": "ruanmei",
+   "nom": "Ruan Mei",
+   "kit": "ruanmei",
+   "element": "ice",
+   "voie": "Harmonie",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": 2,
+   "cone": {
+    "nom": "Reflet du passé",
+    "s": 1
+   },
+   "sets": [
+    {
+     "nom": "Messager du hackerspace",
+     "n": 2
+    },
+    {
+     "nom": "Forge de la lanterne Kalpagni",
+     "n": 2
+    }
+   ],
+   "stats": {
+    "hp": 4420.7,
+    "atk": 1675.3,
+    "def": 2059.1,
+    "spd": 162.3,
+    "cr": 10.8,
+    "cd": 62.3,
+    "brk": 219.1,
+    "res": 28.0
+   },
+   "base": {
+    "hp": 2145.0,
+    "atk": 1188.9,
+    "def": 1014.3,
+    "spd": 104
+   },
+   "reliques": [],
+   "source": "uid",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "robin": {
+   "id": "robin",
+   "nom": "Robin",
+   "kit": "robin",
+   "element": "phys",
+   "voie": "Harmonie",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": 2,
+   "cone": {
+    "nom": "Lumières nocturnes",
+    "s": 1
+   },
+   "sets": [
+    {
+     "nom": "Prisonnier enchaîné",
+     "n": 2
+    },
+    {
+     "nom": "Vaillance du guerrier du vent",
+     "n": 2
+    },
+    {
+     "nom": "Lushaka, les mers englouties",
+     "n": 2
+    }
+   ],
+   "stats": {
+    "hp": 3795,
+    "atk": 4208,
+    "def": 1237,
+    "spd": 120.8,
+    "cr": 5.0,
+    "cd": 68.1,
+    "err": 24.4,
+    "brk": 43.4,
+    "ehr": 12.0,
+    "res": 19.4
+   },
+   "base": {
+    "hp": 2233,
+    "atk": 1275,
+    "def": 948,
+    "spd": 102
+   },
+   "reliques": [],
+   "source": "uid",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "aventurine": {
+   "id": "aventurine",
+   "nom": "Aventurine",
+   "kit": "aventurine",
+   "element": "imag",
+   "voie": "Préservation",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 3622,
+    "atk": 1337,
+    "def": 4344,
+    "spd": 114,
+    "cr": 22.4,
+    "cd": 86.9
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "gallagher": {
+   "id": "gallagher",
+   "nom": "Gallagher",
+   "kit": "gallagher",
+   "element": "fire",
+   "voie": "Abondance",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 4587,
+    "atk": 1414,
+    "def": 987,
+    "spd": 149,
+    "cr": 13.4,
+    "cd": 114.1
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "feixiao": {
+   "id": "feixiao",
+   "nom": "Feixiao",
+   "kit": "feixiao",
+   "element": "wind",
+   "voie": "Chasse",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 3160,
+    "atk": 2638,
+    "def": 1121,
+    "spd": 137,
+    "cr": 82,
+    "cd": 169.2
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "acheron": {
+   "id": "acheron",
+   "nom": "Acheron",
+   "kit": "acheron",
+   "element": "lightning",
+   "voie": "Nihilité",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": 1,
+   "cone": {
+    "nom": "Le long de la rive",
+    "s": 1
+   },
+   "sets": [
+    {
+     "nom": "Exploratrice des abîmes",
+     "n": 4
+    },
+    {
+     "nom": "Izumo, la ville du bouleversement",
+     "n": 2
+    }
+   ],
+   "stats": {
+    "hp": 2965.6,
+    "atk": 3600.1,
+    "def": 1160.9,
+    "spd": 103.6,
+    "cr": 51.4,
+    "cd": 240.2,
+    "dmg": 46.8,
+    "brk": 11.6
+   },
+   "base": null,
+   "reliques": [],
+   "source": "uid",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "jiaoqiu": {
+   "id": "jiaoqiu",
+   "nom": "Jiaoqiu",
+   "kit": "jiaoqiu",
+   "element": "fire",
+   "voie": "Nihilité",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 3753,
+    "atk": 1894,
+    "def": 1145,
+    "spd": 139,
+    "cr": 10.8,
+    "cd": 102.4
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "blackswan": {
+   "id": "blackswan",
+   "nom": "Cygne noir",
+   "kit": "blackswan",
+   "element": "wind",
+   "voie": "Nihilité",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": 0,
+   "cone": {
+    "nom": "Les yeux de la proie",
+    "s": 5
+   },
+   "sets": [
+    {
+     "nom": "Prisonnier enchaîné",
+     "n": 4
+    },
+    {
+     "nom": "Entreprise commerciale intersidérale",
+     "n": 2
+    }
+   ],
+   "stats": {
+    "hp": 3096.6,
+    "atk": 2763.7,
+    "def": 947.1,
+    "spd": 146.3,
+    "cr": 14.3,
+    "cd": 50.0,
+    "dmg": 53.2,
+    "ehr": 129.1,
+    "brk": 22.6,
+    "res": 19.4
+   },
+   "base": {
+    "hp": 2039.2,
+    "atk": 1136.0,
+    "def": 815.9,
+    "spd": 102
+   },
+   "reliques": [],
+   "source": "uid",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "pela": {
+   "id": "pela",
+   "nom": "Pela",
+   "kit": "pela",
+   "element": "ice",
+   "voie": "Nihilité",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "Stats non relevées : le simulateur utilise des valeurs par défaut.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "moze": {
+   "id": "moze",
+   "nom": "Moze",
+   "kit": "moze",
+   "element": "lightning",
+   "voie": "Chasse",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "Stats non relevées : le simulateur utilise des valeurs par défaut.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "theherta": {
+   "id": "theherta",
+   "nom": "La Grande Herta",
+   "kit": "theherta",
+   "element": "ice",
+   "voie": "Érudition",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": 0,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 3613,
+    "atk": 3251,
+    "def": 1160,
+    "spd": 108,
+    "cr": 46,
+    "cd": 193.8
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "himeko": {
+   "id": "himeko",
+   "nom": "Himeko",
+   "kit": "himeko",
+   "element": "fire",
+   "voie": "Érudition",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 3122,
+    "atk": 4047,
+    "def": 1033,
+    "spd": 98,
+    "cr": 25,
+    "cd": 174.4
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "aha": {
+   "id": "aha",
+   "nom": "Aha",
+   "kit": null,
+   "element": "imag",
+   "voie": "Allégresse",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 3128,
+    "atk": 1599,
+    "def": 2084,
+    "spd": 149,
+    "cr": 61,
+    "cd": 194.2
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "phainon": {
+   "id": "phainon",
+   "nom": "Phainon",
+   "kit": null,
+   "element": "phys",
+   "voie": "Destruction",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": 1,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 3406,
+    "atk": 2955,
+    "def": 1324,
+    "spd": 136,
+    "cr": 66.4,
+    "cd": 190.1
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "kafka": {
+   "id": "kafka",
+   "nom": "Kafka",
+   "kit": null,
+   "element": "lightning",
+   "voie": "Nihilité",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": 2,
+   "cone": {
+    "nom": "Juste de la patience",
+    "s": 1
+   },
+   "sets": [
+    {
+     "nom": "Aigle de la frontière du crépuscule",
+     "n": 4
+    },
+    {
+     "nom": "Rives enivrantes",
+     "n": 2
+    }
+   ],
+   "stats": {
+    "hp": 3467.7,
+    "atk": 3471.3,
+    "def": 1078.4,
+    "spd": 149.4,
+    "cr": 10.8,
+    "cd": 50.0,
+    "dmg": 62.8,
+    "ehr": 77.1,
+    "brk": 16.8,
+    "res": 3.4
+   },
+   "base": {
+    "hp": 2145.0,
+    "atk": 1261.3,
+    "def": 948.2,
+    "spd": 100
+   },
+   "reliques": [],
+   "source": "uid",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "danhengpermansorterrae": {
+   "id": "danhengpermansorterrae",
+   "nom": "Dan Heng • Permansor Terrae",
+   "kit": null,
+   "element": "phys",
+   "voie": "Préservation",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": 0,
+   "cone": {
+    "nom": "Une route à jamais paisible",
+    "s": 2
+   },
+   "sets": [
+    {
+     "nom": "Ermite des étoiles",
+     "n": 4
+    },
+    {
+     "nom": "Lushaka, les mers englouties",
+     "n": 2
+    }
+   ],
+   "stats": {
+    "hp": 2926.1,
+    "atk": 3037.0,
+    "def": 1900.9,
+    "spd": 149.4,
+    "cr": 11.1,
+    "cd": 119.9,
+    "brk": 29.1,
+    "err": 5.0,
+    "res": 8.2
+   },
+   "base": {
+    "hp": 2106.2,
+    "atk": 952.6,
+    "def": 1305.4,
+    "spd": 97
+   },
+   "reliques": [],
+   "source": "uid",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "luciole": {
+   "id": "luciole",
+   "nom": "Luciole",
+   "kit": null,
+   "element": "fire",
+   "voie": "Destruction",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": 0,
+   "cone": {
+    "nom": "La chute d'un Aiôn",
+    "s": 5
+   },
+   "sets": [
+    {
+     "nom": "Brigade de fer à l'assaut du fléau",
+     "n": 4
+    },
+    {
+     "nom": "Forge de la lanterne Kalpagni",
+     "n": 2
+    }
+   ],
+   "stats": {
+    "hp": 2750.4,
+    "atk": 2741.4,
+    "def": 1549.1,
+    "spd": 164.5,
+    "cr": 7.9,
+    "cd": 50.0,
+    "brk": 177.0,
+    "ehr": 16.8,
+    "res": 21.4
+   },
+   "base": null,
+   "reliques": [],
+   "source": "uid",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "gepard": {
+   "id": "gepard",
+   "nom": "Gepard",
+   "kit": null,
+   "element": "ice",
+   "voie": "Préservation",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 3766,
+    "atk": 1481,
+    "def": 2338,
+    "spd": 117,
+    "cr": 46.1,
+    "cd": 96.6
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "seele": {
+   "id": "seele",
+   "nom": "Seele",
+   "kit": null,
+   "element": "quantum",
+   "voie": "Chasse",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 931,
+    "atk": 819,
+    "def": 409,
+    "spd": 115,
+    "cr": 5,
+    "cd": 74
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "Non montée.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "archer": {
+   "id": "archer",
+   "nom": "Archer",
+   "kit": null,
+   "element": "quantum",
+   "voie": "Chasse",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 2717,
+    "atk": 3590,
+    "def": 1132,
+    "spd": 105,
+    "cr": 63.4,
+    "cd": 97.3
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "bailu": {
+   "id": "bailu",
+   "nom": "Bailu",
+   "kit": null,
+   "element": "lightning",
+   "voie": "Abondance",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 3194,
+    "atk": 1557,
+    "def": 901,
+    "spd": 123,
+    "cr": 19.9,
+    "cd": 78.5
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "Niveau 70.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "luka": {
+   "id": "luka",
+   "nom": "Luka",
+   "kit": null,
+   "element": "phys",
+   "voie": "Nihilité",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 2085,
+    "atk": 2003,
+    "def": 1050,
+    "spd": 113,
+    "cr": 43.5,
+    "cd": 50
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "hanya": {
+   "id": "hanya",
+   "nom": "Hanya",
+   "kit": null,
+   "element": "phys",
+   "voie": "Harmonie",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 854,
+    "atk": 526,
+    "def": 328,
+    "spd": 110,
+    "cr": 5,
+    "cd": 50
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "Niveau 70.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "natasha": {
+   "id": "natasha",
+   "nom": "Natasha",
+   "kit": null,
+   "element": "phys",
+   "voie": "Abondance",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 1352,
+    "atk": 595,
+    "def": 555,
+    "spd": 98,
+    "cr": 10.8,
+    "cd": 54.1
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "Niveau 70.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "hook": {
+   "id": "hook",
+   "nom": "Hook",
+   "kit": null,
+   "element": "fire",
+   "voie": "Destruction",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 1249,
+    "atk": 575,
+    "def": 328,
+    "spd": 94,
+    "cr": 5,
+    "cd": 50
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "Niveau 70.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "fuxuan": {
+   "id": "fuxuan",
+   "nom": "Fu Xuan",
+   "kit": null,
+   "element": "quantum",
+   "voie": "Préservation",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 6923,
+    "atk": 1487,
+    "def": 1551,
+    "spd": 135,
+    "cr": 39.9,
+    "cd": 61.6
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "hysilens": {
+   "id": "hysilens",
+   "nom": "Hysilens",
+   "kit": null,
+   "element": "phys",
+   "voie": "Nihilité",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 2895,
+    "atk": 3285,
+    "def": 1150,
+    "spd": 163,
+    "cr": 7.9,
+    "cd": 55.1
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "clara": {
+   "id": "clara",
+   "nom": "Clara",
+   "kit": null,
+   "element": "phys",
+   "voie": "Destruction",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 3007,
+    "atk": 3254,
+    "def": 919,
+    "spd": 95,
+    "cr": 26.3,
+    "cd": 170.5
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "bronya": {
+   "id": "bronya",
+   "nom": "Bronya",
+   "kit": null,
+   "element": "wind",
+   "voie": "Harmonie",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 4682,
+    "atk": 1829,
+    "def": 1077,
+    "spd": 131,
+    "cr": 13.7,
+    "cd": 184.8
+   },
+   "base": null,
+   "reliques": [],
+   "source": "captures",
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "silverwolflv999": {
+   "id": "silverwolflv999",
+   "nom": "Silver Wolf LV.999",
+   "kit": null,
+   "element": null,
+   "voie": null,
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "welt": {
+   "id": "welt",
+   "nom": "Welt",
+   "kit": null,
+   "element": "imag",
+   "voie": "Nihilité",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "aglaea": {
+   "id": "aglaea",
+   "nom": "Aglaea",
+   "kit": null,
+   "element": "lightning",
+   "voie": "Souvenir",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "danhengimbibitorlunae": {
+   "id": "danhengimbibitorlunae",
+   "nom": "Dan Heng • Imbibitor Lunae",
+   "kit": null,
+   "element": "imag",
+   "voie": "Destruction",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "yanqing": {
+   "id": "yanqing",
+   "nom": "Yanqing",
+   "kit": null,
+   "element": "ice",
+   "voie": "Chasse",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "yaoguang": {
+   "id": "yaoguang",
+   "nom": "Yao Guang",
+   "kit": null,
+   "element": null,
+   "voie": null,
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": null,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "guinaifen": {
+   "id": "guinaifen",
+   "nom": "Guinaifen",
+   "kit": null,
+   "element": "fire",
+   "voie": "Nihilité",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "asta": {
+   "id": "asta",
+   "nom": "Asta",
+   "kit": null,
+   "element": "fire",
+   "voie": "Harmonie",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "lynx": {
+   "id": "lynx",
+   "nom": "Lynx",
+   "kit": null,
+   "element": "quantum",
+   "voie": "Abondance",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "tingyun": {
+   "id": "tingyun",
+   "nom": "Tingyun",
+   "kit": null,
+   "element": "lightning",
+   "voie": "Harmonie",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "sampo": {
+   "id": "sampo",
+   "nom": "Sampo",
+   "kit": null,
+   "element": "wind",
+   "voie": "Nihilité",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "march7thimaginaire": {
+   "id": "march7thimaginaire",
+   "nom": "March 7th (Imaginaire)",
+   "kit": null,
+   "element": "imag",
+   "voie": "Chasse",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "qingque": {
+   "id": "qingque",
+   "nom": "Qingque",
+   "kit": null,
+   "element": "quantum",
+   "voie": "Érudition",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "sushang": {
+   "id": "sushang",
+   "nom": "Sushang",
+   "kit": null,
+   "element": "phys",
+   "voie": "Chasse",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "serval": {
+   "id": "serval",
+   "nom": "Serval",
+   "kit": null,
+   "element": "lightning",
+   "voie": "Érudition",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "arlan": {
+   "id": "arlan",
+   "nom": "Arlan",
+   "kit": null,
+   "element": "lightning",
+   "voie": "Destruction",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "danheng": {
+   "id": "danheng",
+   "nom": "Dan Heng",
+   "kit": null,
+   "element": "wind",
+   "voie": "Chasse",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  "xueyi": {
+   "id": "xueyi",
+   "nom": "Xueyi",
+   "kit": null,
+   "element": "quantum",
+   "voie": "Destruction",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {},
+   "base": null,
+   "reliques": [],
+   "source": "liste",
+   "notes": "Possédé ; stats pas encore relevées.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  }
+ },
+ "equipes": [
+  {
+   "id": "n1-record",
+   "nom": "Nœud 1 — record",
+   "mode": "as-4.7",
+   "noeud": 1,
+   "membres": [
+    "aha",
+    "silverwolflv999",
+    "yaoguang",
+    "danhengpermansorterrae"
+   ],
+   "buff": "",
+   "notes": "3671 points. Yao Guang à confirmer.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  {
+   "id": "n2-castorice-elan",
+   "nom": "Nœud 2 — Castorice (Élan)",
+   "mode": "as-4.7",
+   "noeud": 2,
+   "membres": [
+    "castorice",
+    "rmc",
+    "tribbie",
+    "luocha"
+   ],
+   "buff": "momentum",
+   "notes": "Recommandée : même équipe que le record, bonus Élan inarrêtable.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  {
+   "id": "n2-castorice-force",
+   "nom": "Nœud 2 — Castorice (Force)",
+   "mode": "as-4.7",
+   "noeud": 2,
+   "membres": [
+    "castorice",
+    "rmc",
+    "tribbie",
+    "luocha"
+   ],
+   "buff": "force",
+   "notes": "Record 2745.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  {
+   "id": "n2-sunday",
+   "nom": "Nœud 2 — Sunday",
+   "mode": "as-4.7",
+   "noeud": 2,
+   "membres": [
+    "castorice",
+    "sunday",
+    "rmc",
+    "luocha"
+   ],
+   "buff": "force",
+   "notes": "2368 : à éviter.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  }
+ ],
+ "runs": [
+  {
+   "id": "r-n1-3671",
+   "date": "2026-11-29",
+   "mode": "as-4.7",
+   "noeud": 1,
+   "equipe": "n1-record",
+   "membres": [
+    "aha",
+    "silverwolflv999",
+    "yaoguang",
+    "danhengpermansorterrae"
+   ],
+   "buff": "",
+   "score": 3671,
+   "av": null,
+   "p1": null,
+   "notes": "Meilleur nœud 1.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  {
+   "id": "r-n2-2745",
+   "date": "2026-11-29",
+   "mode": "as-4.7",
+   "noeud": 2,
+   "equipe": "n2-castorice-force",
+   "membres": [
+    "castorice",
+    "rmc",
+    "tribbie",
+    "luocha"
+   ],
+   "buff": "force",
+   "score": 2745,
+   "av": 1255,
+   "p1": null,
+   "notes": "Record nœud 2.",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  {
+   "id": "r-n2-2368",
+   "date": "2026-11-29",
+   "mode": "as-4.7",
+   "noeud": 2,
+   "equipe": "n2-sunday",
+   "membres": [
+    "castorice",
+    "sunday",
+    "rmc",
+    "luocha"
+   ],
+   "buff": "force",
+   "score": 2368,
+   "av": 1632,
+   "p1": 908,
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  },
+  {
+   "id": "r-n2-2615",
+   "date": "2026-11-29",
+   "mode": "as-4.7",
+   "noeud": 2,
+   "equipe": null,
+   "membres": [
+    "castorice",
+    "rmc",
+    "tribbie",
+    "luocha"
+   ],
+   "buff": "innervation",
+   "score": 2615,
+   "av": 1385,
+   "p1": 761,
+   "notes": "",
+   "maj": "2026-11-29T15:00:00.000Z"
+  }
+ ],
+ "palier": {
+  "objectifTotal": 6600,
+  "scoreNoeud1": 3671,
+  "confiance": 0.5,
+  "equipe": "n2-castorice-elan",
+  "maj": "2026-11-29T15:00:00.000Z"
+ }
+}

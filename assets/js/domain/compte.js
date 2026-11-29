@@ -1,0 +1,244 @@
+/**
+ * compte.js — le compte : personnages, équipes, runs, palier.
+ *
+ * Une seule source de vérité en mémoire, recopiée dans le localStorage à chaque
+ * modification (le site marche sans dépôt), et poussée sur GitHub par
+ * domain/sync.js quand un jeton est enregistré.
+ *
+ * FUSION. Le même compte peut être modifié sur le téléphone et sur le PC. Chaque
+ * entité (un perso, une équipe, une run) porte sa date `maj` ; à la fusion, la
+ * plus récente gagne, entité par entité. Une suppression laisse une « pierre
+ * tombale » `{ id, supprime: true, maj }` : sans elle, l'autre appareil
+ * réintroduirait l'entité supprimée à la fusion suivante.
+ */
+
+import { CONFIG } from "../config.js";
+import { maintenant } from "../core/dom.js";
+
+export const VIDE = () => ({
+  version: 1,
+  maj: maintenant(),
+  joueur: { uid: CONFIG.uidParDefaut, pseudo: "", niveau: null, maj: "1970-01-01T00:00:00.000Z" },
+  personnages: {},
+  equipes: [],
+  runs: [],
+  palier: { objectifTotal: 6600, scoreNoeud1: null, confiance: 0.5, equipe: null, maj: "1970-01-01T00:00:00.000Z" },
+});
+
+const plusRecent = (a, b) => (String(a?.maj || "") >= String(b?.maj || "") ? a : b);
+
+/** Fusion entité par entité, la date `maj` la plus récente l'emporte. */
+export function fusionner(a, b) {
+  if (!a) return structuredClone(b);
+  if (!b) return structuredClone(a);
+  const out = VIDE();
+  out.version = Math.max(a.version || 1, b.version || 1);
+  out.maj = String(a.maj || "") >= String(b.maj || "") ? a.maj : b.maj;
+  out.joueur = structuredClone(plusRecent(a.joueur || {}, b.joueur || {}));
+  out.palier = structuredClone(plusRecent(a.palier || {}, b.palier || {}));
+  const ids = new Set([...Object.keys(a.personnages || {}), ...Object.keys(b.personnages || {})]);
+  for (const id of ids) {
+    const x = (a.personnages || {})[id];
+    const y = (b.personnages || {})[id];
+    out.personnages[id] = structuredClone(x && y ? plusRecent(x, y) : x || y);
+  }
+  for (const coll of ["equipes", "runs"]) {
+    const m = new Map();
+    for (const e of [...(a[coll] || []), ...(b[coll] || [])]) {
+      const d = m.get(e.id);
+      m.set(e.id, d ? plusRecent(d, e) : e);
+    }
+    out[coll] = [...m.values()].map((e) => structuredClone(e));
+  }
+  out.runs.sort((x, y) => String(y.date || "").localeCompare(String(x.date || "")));
+  return out;
+}
+
+/** Deux comptes ont-ils le même contenu (hors date globale) ? */
+export function memeContenu(a, b) {
+  const sans = (c) => JSON.stringify({ ...c, maj: null, source: null });
+  return sans(a) === sans(b);
+}
+
+export class Compte {
+  constructor() {
+    this.data = VIDE();
+    this.ecouteurs = new Set();
+    /** Modifié depuis le dernier envoi réussi vers le dépôt. */
+    this.sale = lireSale();
+  }
+
+  abonner(fn) {
+    this.ecouteurs.add(fn);
+    return () => this.ecouteurs.delete(fn);
+  }
+
+  emettre(raison) {
+    for (const fn of this.ecouteurs) fn(raison);
+  }
+
+  /** Charge le cache local, puis le fichier du site, et fusionne. */
+  async charger() {
+    const local = lireLocal();
+    let depot = null;
+    try {
+      const r = await fetch(CONFIG.github.path, { cache: "no-cache" });
+      if (r.ok) depot = await r.json();
+    } catch {
+      /* hors ligne : le cache local suffit */
+    }
+    this.data = fusionner(depot, local) || VIDE();
+    if (!local) this.sale = false;
+    this.enregistrerLocal();
+    this.emettre("charge");
+  }
+
+  /** Remplace par la fusion avec un état venu d'ailleurs (dépôt, autre appareil). */
+  adopter(distant) {
+    const avant = JSON.stringify(this.data);
+    this.data = fusionner(this.data, distant);
+    this.enregistrerLocal();
+    const change = avant !== JSON.stringify(this.data);
+    if (change) this.emettre("distant");
+    return change;
+  }
+
+  /** Après un envoi réussi : plus rien en attente. */
+  marquerPropre() {
+    this.sale = false;
+    ecrireSale(false);
+  }
+
+  modifier(raison) {
+    this.data.maj = maintenant();
+    this.sale = true;
+    ecrireSale(true);
+    this.enregistrerLocal();
+    this.emettre(raison);
+  }
+
+  enregistrerLocal() {
+    try {
+      localStorage.setItem(CONFIG.storage.compte, JSON.stringify(this.data));
+    } catch {
+      /* stockage plein ou bloqué : la session continue en mémoire */
+    }
+  }
+
+  /* ------------------------------ lecture ------------------------------ */
+
+  get personnages() {
+    const out = {};
+    for (const [id, p] of Object.entries(this.data.personnages)) if (!p.supprime) out[id] = p;
+    return out;
+  }
+
+  listePersos() {
+    return Object.values(this.personnages).sort((a, b) => (b.rarete || 0) - (a.rarete || 0) || a.nom.localeCompare(b.nom, "fr"));
+  }
+
+  get equipes() {
+    return this.data.equipes.filter((e) => !e.supprime);
+  }
+
+  get runs() {
+    return this.data.runs.filter((r) => !r.supprime);
+  }
+
+  equipe(id) {
+    return this.equipes.find((e) => e.id === id) || null;
+  }
+
+  meilleurScore(noeud) {
+    const s = this.runs.filter((r) => r.noeud === noeud && Number.isFinite(r.score)).map((r) => r.score);
+    return s.length ? Math.max(...s) : null;
+  }
+
+  /* ---------------------------- écriture ----------------------------- */
+
+  enregistrerPerso(p) {
+    this.data.personnages[p.id] = { ...p, maj: maintenant() };
+    this.modifier(`perso ${p.nom}`);
+  }
+
+  supprimerPerso(id) {
+    const p = this.data.personnages[id];
+    this.data.personnages[id] = { id, nom: p ? p.nom : id, supprime: true, maj: maintenant() };
+    this.modifier(`suppression ${p ? p.nom : id}`);
+  }
+
+  /** Import en lot (UID) : une seule écriture, un seul commit. */
+  enregistrerPersos(liste, raison) {
+    const m = maintenant();
+    for (const p of liste) this.data.personnages[p.id] = { ...p, maj: m };
+    this.modifier(raison);
+  }
+
+  enregistrerEquipe(e) {
+    const i = this.data.equipes.findIndex((x) => x.id === e.id);
+    const v = { ...e, maj: maintenant() };
+    if (i >= 0) this.data.equipes[i] = v;
+    else this.data.equipes.push(v);
+    this.modifier(`équipe ${e.nom}`);
+  }
+
+  supprimerEquipe(id) {
+    const i = this.data.equipes.findIndex((x) => x.id === id);
+    if (i >= 0) this.data.equipes[i] = { id, supprime: true, maj: maintenant() };
+    this.modifier("suppression d'équipe");
+  }
+
+  enregistrerRun(r) {
+    const i = this.data.runs.findIndex((x) => x.id === r.id);
+    const v = { ...r, maj: maintenant() };
+    if (i >= 0) this.data.runs[i] = v;
+    else this.data.runs.unshift(v);
+    this.data.runs.sort((x, y) => String(y.date || "").localeCompare(String(x.date || "")));
+    this.modifier(`run ${r.score}`);
+  }
+
+  supprimerRun(id) {
+    const i = this.data.runs.findIndex((x) => x.id === id);
+    if (i >= 0) this.data.runs[i] = { id, supprime: true, maj: maintenant() };
+    this.modifier("suppression de run");
+  }
+
+  enregistrerPalier(p) {
+    this.data.palier = { ...this.data.palier, ...p, maj: maintenant() };
+    this.modifier("palier");
+  }
+
+  enregistrerJoueur(j) {
+    this.data.joueur = { ...this.data.joueur, ...j, maj: maintenant() };
+    this.modifier("joueur");
+  }
+
+  versExport(source) {
+    return { ...this.data, source };
+  }
+}
+
+function lireLocal() {
+  try {
+    const t = localStorage.getItem(CONFIG.storage.compte);
+    return t ? JSON.parse(t) : null;
+  } catch {
+    return null;
+  }
+}
+
+function lireSale() {
+  try {
+    return localStorage.getItem(CONFIG.storage.sale) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function ecrireSale(v) {
+  try {
+    localStorage.setItem(CONFIG.storage.sale, v ? "1" : "0");
+  } catch {
+    /* rien */
+  }
+}

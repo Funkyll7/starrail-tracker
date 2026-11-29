@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FunkyllRail — compte Star Rail, équipes et paliers</title>
+  <meta name="description" content="Suivi perso Honkai: Star Rail : import du compte par UID, équipes, runs, et stats à farmer pour atteindre un score.">
+  <meta name="theme-color" content="#0b0f1e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/icon-192.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="modulepreload" href="assets/js/main.js">
+  <link rel="modulepreload" href="assets/js/config.js">
+  <link rel="modulepreload" href="assets/js/core/dom.js">
+  <link rel="modulepreload" href="assets/js/domain/compte.js">
+  <link rel="modulepreload" href="assets/js/domain/sync.js">
+  <link rel="modulepreload" href="assets/js/domain/mihomo.js">
+  <link rel="modulepreload" href="assets/js/domain/calcul.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/battle.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/profils.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/palier.js">
+  <link rel="modulepreload" href="assets/js/ui/commun.js">
+  <link rel="modulepreload" href="assets/js/ui/persos.js">
+  <link rel="modulepreload" href="assets/js/ui/equipes.js">
+  <link rel="modulepreload" href="assets/js/ui/runs.js">
+  <link rel="modulepreload" href="assets/js/ui/palier.js">
+  <link rel="modulepreload" href="assets/js/ui/reglages.js">
+</head>
+<body>
+  <header class="entete">
+    <div class="marque">
+      <img src="assets/img/favicon.svg" alt="" width="28" height="28">
+      <div>
+        <h1>FunkyllRail</h1>
+        <p>Ombre apocalyptique · Nœud 2 simulé</p>
+      </div>
+      <button id="sync" class="pastille-sync" type="button" data-statut="off">local</button>
+    </div>
+    <nav class="onglets" aria-label="Sections"></nav>
+  </header>
+  <main id="vue" class="vue">
+    <p class="aide">Chargement…</p>
+  </main>
+  <noscript><p class="alerte">Ce site a besoin de JavaScript.</p></noscript>
+  <script type="module" src="assets/js/main.js"></script>
+</body>
+</html>

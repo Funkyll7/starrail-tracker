@@ -1,0 +1,31 @@
+/**
+ * worker.js — les calculs lourds hors du fil principal, pour que la page reste
+ * fluide pendant l'optimisation (quelques milliers de combats).
+ *
+ * Messages : { id, type: "simuler" | "optimiser" | "combat", data }.
+ * Réponses : { id, type: "progres" | "fin" | "erreur", … }.
+ */
+
+import { simulateEnsemble, combatDetaille } from "./battle.js";
+import { equipePourSim } from "./profils.js";
+import { optimiser } from "./palier.js";
+
+self.onmessage = (e) => {
+  const { id, type, data } = e.data;
+  try {
+    let res;
+    if (type === "simuler") {
+      const { team, manquants } = equipePourSim(data.membres, data.personnages);
+      const r = simulateEnsemble(team, data.buff, data.ensemble, data.n || 60, data.seed0 || 1000);
+      res = { ...r, manquants, simules: team.length };
+    } else if (type === "combat") {
+      const { team } = equipePourSim(data.membres, data.personnages);
+      res = combatDetaille(team, data.buff, data.ensemble[0], data.seed || 1);
+    } else if (type === "optimiser") {
+      res = optimiser({ ...data, onProgress: (p) => self.postMessage({ id, type: "progres", p }) });
+    } else throw new Error(`type inconnu : ${type}`);
+    self.postMessage({ id, type: "fin", res });
+  } catch (err) {
+    self.postMessage({ id, type: "erreur", message: err && err.message ? err.message : String(err) });
+  }
+};

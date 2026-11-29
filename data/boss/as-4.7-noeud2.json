@@ -1,0 +1,63 @@
+{
+  "id": "as-4.7-noeud2",
+  "mode": "Fantômes de l'apocalypse",
+  "cycle": "4.7 — Brouillard du néant du navigateur",
+  "noeud": 2,
+  "difficulte": 4,
+  "boss": "Guide de la putréfaction (Guide of Withering and Decay)",
+  "score": {
+    "formule": "4000 − AV si le boss tombe (les deux phases), sinon 2000 × avancement",
+    "objectifTroisEtoilesTotal": 6600
+  },
+  "mecaniques": [
+    "Rêve de mort : −90 % de DGT subis et robustesse protégée tant que le Parfum n'est pas actif.",
+    "Chaque PV perdu par un allié remplit la Bulle : 0,2 % par 1 % de PV max perdu. Les boucliers bloquent ce remplissage.",
+    "Bulle pleine → au tour du boss : Parfum de mort + atrophie 120 % PV max à toute l'équipe.",
+    "Pendant le Parfum : chaque ATTAQUE (pas chaque coup) retire des cumuls de bulle et soigne l'équipe ; VIT du boss +10 % puis +5 % par tour.",
+    "Bulle vide OU robustesse à 0 → le boss perd 15 % de ses PV max, passe en Rupture, et TOUS les ultimes alliés se déclenchent (Braises destructrices). DGT de compétence subis +25 %.",
+    "Protection inébranlable : −50 % de DGT hors Rupture, +100 % en Rupture.",
+    "Résolution tenace (diff. 4) : −20 % de DGT, +5 % par type de faiblesse.",
+    "Bras ×2 (robustesse 60, PV partagés) : gauche Vent/Imaginaire, droit Glace/Quantique. Casser un bras donne ses faiblesses au boss, −70 de robustesse, −3 % PV ; pendant le Parfum, toute l'équipe récupère 30 % PV.",
+    "Surcharge : les DGT au-delà des PV deviennent de la surcharge (Râle d'agonie : −90 % DGT infligés, −50 % efficacité de Rupture). Les soins la retirent en premier."
+  ],
+  "bonus": {
+    "force": "Force inarrêtable — les mnémosprites ignorent 20 % de DÉF",
+    "innervation": "Innervation — +30 % DGT de compétence, soin de 15 % PV quand un allié tombe à 1 %",
+    "momentum": "Élan inarrêtable — après un ultime : +40 % DGT CRIT et +100 % efficacité de Rupture pendant 3 tours"
+  },
+  "calage": {
+    "note": "PV effectifs du boss par phase (H), cumuls de bulle retirés par attaque (K) et soin du Parfum (Hh) ne sont pas publiés : ils sont calés sur les runs réelles ci-dessous. On simule avec les trois jeux et on regroupe.",
+    "ensemble": [
+      { "H": 2000000, "K": 2.0, "Hh": 0.05 },
+      { "H": 2500000, "K": 2.0, "Hh": 0.05 },
+      { "H": 1500000, "K": 1.5, "Hh": 0.05 }
+    ]
+  },
+  "runsReelles": [
+    {
+      "date": "2026-11-29",
+      "equipe": ["castorice", "rmc", "tribbie", "luocha"],
+      "buff": "force",
+      "score": 2745,
+      "av": 1255,
+      "chanceuse": true,
+      "note": "Record. Tombe au p10 de la simulation : une bonne run, pas la run typique."
+    },
+    {
+      "date": "2026-11-29",
+      "equipe": ["castorice", "sunday", "rmc", "luocha"],
+      "buff": "force",
+      "score": 2368,
+      "av": 1632,
+      "p1": 908
+    },
+    {
+      "date": "2026-11-29",
+      "equipe": ["castorice", "rmc", "tribbie", "luocha"],
+      "buff": "innervation",
+      "score": 2615,
+      "av": 1385,
+      "p1": 761
+    }
+  ]
+}

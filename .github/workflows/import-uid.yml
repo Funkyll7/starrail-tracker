@@ -1,0 +1,58 @@
+# Import UID — télécharge la vitrine du profil Honkai: Star Rail via l'API
+# Mihomo et la commite dans data/import/mihomo-<uid>.json.
+#
+# C'est le SECOURS de l'import du site : si le navigateur ne peut pas appeler
+# l'API directement (CORS, bloqueur, réseau), GitHub le fait à sa place.
+# Lancement : onglet Actions → « Import UID » → Run workflow, ou bouton du site
+# (le jeton doit alors avoir le droit « Actions : Read and write »).
+name: Import UID
+
+on:
+  workflow_dispatch:
+    inputs:
+      uid:
+        description: "UID Honkai: Star Rail"
+        required: true
+        default: "716650153"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-uid
+  cancel-in-progress: false
+
+jobs:
+  importer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Télécharger la vitrine
+        env:
+          HSR_UID: ${{ inputs.uid }}
+        run: |
+          # L'UID vient d'un champ libre : on le valide avant de s'en servir.
+          [[ "$HSR_UID" =~ ^[0-9]{9,10}$ ]] || { echo "UID invalide : $HSR_UID"; exit 1; }
+          mkdir -p data/import
+          curl -fsSL --retry 3 -A "FunkyllRail import (GitHub Actions)" \
+            "https://api.mihomo.me/sr_info_parsed/${HSR_UID}?lang=fr" -o "data/import/mihomo-${HSR_UID}.json"
+          python3 - "$HSR_UID" <<'PY'
+          import json, sys
+          d = json.load(open(f"data/import/mihomo-{sys.argv[1]}.json"))
+          persos = d.get("characters") or []
+          if not persos:
+              sys.exit("Réponse sans personnage : vitrine vide ou masquée ?")
+          print(len(persos), "personnages :", ", ".join(c.get("name", "?") for c in persos))
+          PY
+
+      - name: Commiter
+        env:
+          HSR_UID: ${{ inputs.uid }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/import
+          if git diff --cached --quiet; then echo "Vitrine inchangée."; exit 0; fi
+          git commit -m "Import UID ${HSR_UID} (vitrine Mihomo)"
+          git push

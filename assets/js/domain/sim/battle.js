@@ -1,0 +1,1013 @@
+/**
+ * battle.js — simulateur tour par tour du Nœud 2 de l'Ombre apocalyptique 4.7
+ * (« Guide de la putréfaction », difficulté 4).
+ *
+ * C'est un portage FIDÈLE de tools/battle.py, le simulateur Python qui a été
+ * calé sur les runs mesurées en jeu (voir data/boss/as-4.7-noeud2.json). Toute
+ * différence de logique entre les deux fichiers est un bug : on corrige les
+ * deux en même temps, puis on relance `node tools/test_sim.mjs`.
+ *
+ * Ce qui change par rapport au Python :
+ *   - les stats des personnages viennent du compte (import UID ou formulaire)
+ *     au lieu d'être écrites en dur ; les valeurs en dur restent comme repli ;
+ *   - le tirage aléatoire est un mulberry32 à graine, pour que deux évaluations
+ *     de l'optimiseur voient les mêmes combats (nombres aléatoires communs) ;
+ *   - le taux de régénération d'énergie (RÉG) multiplie les gains d'énergie.
+ *     Il vaut 0 pour les persos qui ont servi au calage, donc rien ne bouge.
+ *
+ * Mécaniques du boss (texte du jeu + wiki), rappel :
+ *   Rêve de mort : −90 % de DGT subis, robustesse protégée. Chaque PV perdu par
+ *     un allié remplit la Bulle (0,2 % par 1 % de PV max). Bulle pleine → au
+ *     tour du boss : Parfum de mort + atrophie 120 % PV max à tous.
+ *   Parfum de mort : chaque ATTAQUE retire des cumuls de bulle et soigne ;
+ *     VIT du boss +10 % puis +5 %/tour.
+ *   Bulle vide OU robustesse à 0 : −15 % PV max, Rupture, tous les ultimes
+ *     alliés se déclenchent (Braises destructrices).
+ *   Bras (×2, robustesse 60) : gauche Vent/Imaginaire, droit Glace/Quantique.
+ *   Surcharge : DGT au-delà des PV → surcharge (−90 % DGT infligés).
+ */
+
+export const RES = { phys: 0.2, fire: 0.2, ice: 0, light: 0.2, wind: 0, quantum: 0, imag: 0 };
+const ARM_W = { L: new Set(["wind", "imag"]), R: new Set(["ice", "quantum"]) };
+const BOSS_ATK = 663;
+const NW_MAX = 34000;
+
+/** Générateur à graine (mulberry32), mélangé pour que les graines voisines divergent. */
+export function rng(seed) {
+  let a = Math.imul((seed | 0) ^ 0x9e3779b9, 0x85ebca6b) >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+class U {
+  constructor(k) {
+    Object.assign(
+      this,
+      {
+        energy: 0, ecost: 0, over: 0, cr: 0.05, cd: 0.5, dmg: 0, brk: 0, atk: 0, df: 1000,
+        buffs: {}, mem: false, alive: true, stacks: 0, cd_skill: 0, err: 0, shield: 0,
+      },
+      k
+    );
+    this.max = this.hp;
+    this.av = 10000 / this.spd;
+  }
+}
+
+export class Battle {
+  /**
+   * @param {{kit: string, st?: object}[]} team  4 membres au plus, `kit` = clé de KITS.
+   * @param {"force"|"innervation"|"momentum"} buff  bénédiction choisie.
+   * @param {{H: number, K: number, Hh?: number, OC?: number}} P  paramètres calés.
+   */
+  constructor(team, buff, P, seed = 0, log = false) {
+    this.rand = rng(seed);
+    this.P = P;
+    this.buff = buff;
+    this.log = log ? [] : null;
+    this.t = 0;
+    this.phase = 1;
+    this.H = P.H;
+    this.pool = this.H;
+    this.bubble = 0;
+    this.frag = false;
+    this.tough = 800;
+    this.broken = false;
+    this.fturns = 0;
+    this.arms = { L: { t: 60, br: false }, R: { t: 60, br: false } };
+    this.boss = new U({ name: "Boss", spd: 190.08, hp: 1 });
+    this.bact = 0;
+    this.armu = new U({ name: "Bras", spd: 158.4, hp: 1 });
+    this.allies = [];
+    this.extra = [];
+    this.g = {
+      numi: 0, zone: 0, mem: 0, memc: 0.3, sun: 0, beat: 0, rm: 0, rmult: 0, robin: 0, conc: 0,
+      jq: 0, pela: 0, bs: 0, besot: 0, newbud: 0, talent: 0, sac: 0, sun_t: null,
+    };
+    this.kits = new Set(team.map((m) => m.kit));
+    for (const m of team) this.allies.push(KITS[m.kit].make(this, m.st || {}));
+    this.nw = null;
+    this.attacks = 0;
+    this.p1 = null;
+    if (this.has("castorice")) {
+      // Technique de Castorice : −40 % PV à tous, Newbud démarre à 30 %.
+      this.g.newbud = NW_MAX * 0.3;
+      for (const a of this.allies) this.lose(a, a.hp * 0.4, true);
+    }
+  }
+
+  has(n) {
+    return this.kits.has(n);
+  }
+
+  get(n) {
+    for (const a of this.allies) if (a.name === n) return a;
+    return null;
+  }
+
+  rand01() {
+    return this.rand();
+  }
+
+  choice(arr) {
+    return arr[Math.floor(this.rand() * arr.length)];
+  }
+
+  sample(arr, k) {
+    const c = arr.slice();
+    const out = [];
+    for (let i = 0; i < k && c.length; i++) out.push(c.splice(Math.floor(this.rand() * c.length), 1)[0]);
+    return out;
+  }
+
+  say(m) {
+    if (this.log) {
+      this.log.push(
+        `${this.t.toFixed(0).padStart(6)} AV | P${this.phase} ${((this.pool / this.H) * 100).toFixed(1).padStart(5)}% | bulle ${this.bubble.toFixed(1).padStart(5)}% | rob ${this.tough.toFixed(0).padStart(5)} | ${m}`
+      );
+    }
+  }
+
+  /* ----------------------- PV, surcharge, soins ----------------------- */
+
+  lose(a, amt, consume = false) {
+    const sh = a.shield || 0;
+    if (!consume && sh > 0) {
+      const ab = Math.min(sh, amt);
+      a.shield = sh - ab;
+      amt -= ab;
+    }
+    const real = Math.min(amt, a.hp - 1);
+    a.hp -= real;
+    if (!consume && amt > real) a.over = Math.min(a.max * (this.P.OC ?? 0.5), a.over + amt - real);
+    if (real > 0) {
+      this.g.talent = 3;
+      if (!this.frag && !this.broken) this.bubble = Math.min(100, this.bubble + (0.2 * real) / a.max * 100);
+      if (this.has("castorice")) {
+        if (this.nw) this.nw.hp = Math.min(NW_MAX, this.nw.hp + real);
+        else this.g.newbud = Math.min(NW_MAX, this.g.newbud + real);
+      }
+    }
+  }
+
+  heal(a, amt) {
+    if (a.over > 0) {
+      const c = Math.min(a.over, amt);
+      a.over -= c;
+      amt -= c;
+    }
+    const h = Math.min(amt, a.max - a.hp);
+    a.hp += h;
+    if (h > 0 && this.has("castorice")) {
+      const conv = Math.min(h, 4080);
+      if (this.nw) this.nw.hp = Math.min(NW_MAX, this.nw.hp + conv);
+      else this.g.newbud = Math.min(NW_MAX, this.g.newbud + conv);
+    }
+  }
+
+  gain(a, x) {
+    if (a.energy !== null) a.energy += x * (1 + (a.err || 0));
+  }
+
+  /* ------------------------------ dégâts ------------------------------ */
+
+  nweak() {
+    return (this.arms.L.br ? 2 : 0) + (this.arms.R.br ? 2 : 0);
+  }
+
+  hasWeak(target, elem) {
+    if (target === "boss") return ["L", "R"].some((k) => this.arms[k].br && ARM_W[k].has(elem));
+    return ARM_W[target].has(elem);
+  }
+
+  /**
+   * targets : liste de [cible, multiplicateur relatif, robustesse], cible ∈ boss | L | R.
+   */
+  hit(a, base, elem, targets, o = {}) {
+    const {
+      kind = "other", ignore_weak = false, attack = true, dmg_bonus = 0, cd_bonus = 0,
+      cr_bonus = 0, def_ign = 0, res_pen = 0, extra_mult = 1,
+    } = o;
+    const g = this.g;
+    const owner = a.mem ? a.owner : a;
+    let cr = a.cr + cr_bonus;
+    let cd = a.cd + cd_bonus;
+    let dmg = 1 + a.dmg + dmg_bonus;
+    if (this.has("rmc")) {
+      const rmc = this.get("rmc");
+      cd += 0.12 * rmc.cd + 0.24;
+      if (g.mem > 0 && owner.name === "castorice") cr += 0.1;
+    }
+    if (g.robin > 0) dmg += 0.5;
+    if (this.has("robin")) cd += 0.2;
+    if (g.rm > 0) dmg += 0.32;
+    if (g.sun > 0 && owner.name === g.sun_t) { dmg += 0.8; cr += 0.2; }
+    if (g.beat > 0 && owner.name === g.sun_t) cd += 0.3 * this.get("sunday").cd + 0.12;
+    if (g.sac > 0 && owner.name === g.sun_t) cd += 0.36;
+    if (a.name === "castorice" || a.name === "netherwing") dmg += 0.2 * g.talent;
+    if (kind === "skill") dmg += 0.25 + (this.buff === "innervation" ? 0.3 : 0);
+    if (this.buff === "momentum" && (a.buffs.mom || 0) > 0) cd += 0.4;
+    cr = Math.min(cr, 1);
+    let pen = res_pen + (g.numi > 0 ? 0.24 : 0) + (g.rmult > 0 ? 0.25 : 0) + (g.conc > 0 ? 0.24 : 0);
+    if (this.nw) pen += 0.2;
+    if (a.name === "acheron" && (a.buffs.ult || 0) > 0) pen += 0.2;
+    const vuln = 1 + (g.zone > 0 ? 0.3 : 0) + (g.jq > 0 ? 0.35 : 0);
+    let ign = def_ign + (this.buff === "force" && a.mem ? 0.2 : 0) + (g.pela > 0 ? 0.42 : 0);
+    if (owner.name === "castorice") ign += 0.3;
+    const defm = 100 / ((90 + 20) * Math.max(0, 1 - ign) + 100);
+    const over = owner.over > 0 ? 0.1 : 1;
+    let brkEff = 1 + owner.brk + (g.rm > 0 ? 0.5 : 0) + (this.buff === "momentum" && (owner.buffs.mom || 0) > 0 ? 1 : 0);
+    if (owner.over > 0) brkEff *= 0.5;
+    let total = 0;
+    const tru = 1 + (g.mem > 0 && owner.name === "castorice" && this.has("rmc") ? 0.34 : 0);
+    for (const [tgt, m, tg] of targets) {
+      const crit = this.rand() < cr ? 1 + cd : 1;
+      const resm = 1 - RES[elem] + pen;
+      const nw = tgt === "boss" ? this.nweak() : 2;
+      let bossm = (this.broken ? 2.0 : 0.5) * (0.8 + 0.05 * nw) * (this.broken ? 1.0 : 0.9);
+      if (tgt === "boss" && !this.frag && !this.broken) bossm *= 0.1;
+      total += base * m * dmg * crit * defm * resm * vuln * bossm * over * tru * extra_mult;
+      if (tg > 0) {
+        if (tgt === "boss") {
+          if ((this.frag || this.broken) && !this.broken && (ignore_weak || this.hasWeak("boss", elem))) {
+            this.tough -= tg * brkEff;
+          }
+        } else {
+          const arm = this.arms[tgt];
+          if (!arm.br && (ignore_weak || ARM_W[tgt].has(elem))) {
+            arm.t -= tg * brkEff;
+            if (arm.t <= 0) this.breakArm(tgt);
+          }
+        }
+      }
+    }
+    // Dégâts additionnels : zone de Tribbie, concerto de Robin.
+    if (attack && g.zone > 0 && this.has("tribbie") && a.name !== "tribbie") {
+      const tb = this.get("tribbie");
+      total += tb.max * 0.12 * (1 + tb.cr * tb.cd) * 1.1 * defm * (this.broken ? 2 : 0.5) * vuln;
+    }
+    if (attack && g.conc > 0 && a.name !== "robin" && this.has("robin")) {
+      const rb = this.get("robin");
+      total += rb.atk * 1.2 * 2.5 * defm * 0.8 * (this.broken ? 2 : 0.5) * vuln;
+    }
+    this.pool -= total;
+    if (attack) {
+      this.attacks += 1;
+      if (this.frag) {
+        this.bubble -= this.P.K;
+        for (const x of this.allies) this.heal(x, x.max * (this.P.Hh ?? 0.05));
+      }
+      if (this.has("tribbie") && a.name !== "tribbie") this.get("tribbie").energy += 1.5 * targets.length;
+      if (g.besot > 0) this.heal(owner, 640);
+      if (this.has("luocha") && (this.get("luocha").buffs.field || 0) > 0) {
+        const L = this.get("luocha");
+        this.heal(owner, L.atk * 0.18 + 240);
+        for (const x of this.allies) if (x !== owner) this.heal(x, L.atk * 0.07 + 93);
+      }
+      if (this.has("feixiao")) this.get("feixiao").stacks += 0.5;
+      if (this.has("acheron") && g.pela + g.jq + g.bs > 0) {
+        const ac = this.get("acheron");
+        ac.stacks = Math.min(9, ac.stacks + 0.5);
+      }
+    }
+    this.check();
+    return total;
+  }
+
+  breakArm(k) {
+    const arm = this.arms[k];
+    arm.br = true;
+    arm.t = 0;
+    this.tough -= 70;
+    this.pool -= 0.03 * this.H;
+    if (this.frag) for (const x of this.allies) this.heal(x, x.max * 0.3);
+    this.say(`bras ${k} cassé (−70 rob, −3 % PV)`);
+    this.check();
+  }
+
+  check() {
+    if (this.frag && !this.broken && (this.bubble <= 0 || this.tough <= 0)) this.pop();
+  }
+
+  pop() {
+    this.frag = false;
+    this.broken = true;
+    this.bubble = 0;
+    this.pool -= 0.15 * this.H;
+    this.boss.av += (0.5 * 10000) / this.boss.spd; // action retardée
+    this.say("RUPTURE : bulle éclatée, −15 % PV, tous les ultimes partent");
+    for (const a of this.allies) if (a.alive) KITS[a.name].ult(this, a, true);
+  }
+
+  /* --------------------------- tour du boss --------------------------- */
+
+  bossTurn() {
+    if (this.broken) {
+      this.broken = false;
+      this.tough = 800;
+      this.bubble = 0;
+      this.say("le boss sort de Rupture");
+    }
+    if (this.bubble >= 100 && !this.frag) {
+      this.frag = true;
+      this.tough = 800;
+      for (const a of this.allies) this.lose(a, a.max * 1.2);
+      this.boss.spd = 190.08 * 1.1;
+      this.fturns = 0;
+      this.say("Parfum de mort + 120 % PV max à tous");
+      return;
+    }
+    if (this.frag) {
+      this.fturns += 1;
+      this.boss.spd = 190.08 * Math.min(1.6, 1.1 + 0.05 * this.fturns);
+    } else this.boss.spd = 190.08;
+    if ((this.arms.L.br || this.arms.R.br) && this.bact % 3 === 2) {
+      this.arms.L = { t: 60, br: false };
+      this.arms.R = { t: 60, br: false };
+      this.armu.av = 0;
+      this.say("le boss répare les bras");
+      this.bact += 1;
+      return;
+    }
+    const pat = this.phase === 1 ? ["stay", "bury", "mourn"] : ["aoe", "stay", "bury", "mourn"];
+    const act = pat[this.bact % pat.length];
+    this.bact += 1;
+    const live = this.allies.filter((a) => a.alive);
+    // Réduction par la DÉF de la cible (formule standard, boss niveau 95).
+    // Le Python d'origine l'avait inversée ; corrigée des deux côtés, le
+    // calage sur les runs réelles reste dans le bruit (voir PROJET.md).
+    const defm = (a) => 1 - a.df / (a.df + 1100);
+    if (act === "stay") {
+      const a = this.choice(live);
+      this.lose(a, BOSS_ATK * 4 * defm(a) + (this.frag ? a.max * 0.15 : 0));
+    } else if (act === "bury") {
+      for (const a of live) this.lose(a, ((BOSS_ATK * 12) / live.length) * defm(a) + (this.frag ? a.max * 0.15 : 0));
+    } else if (act === "mourn") {
+      for (const a of this.sample(live, Math.min(3, live.length))) this.lose(a, a.max * 0.3);
+    } else if (act === "aoe") {
+      for (const a of live) this.lose(a, a.max * 0.8);
+    }
+    for (const a of live) this.gain(a, 10);
+  }
+
+  armTurn() {
+    for (const k of ["L", "R"]) if (this.arms[k].br) this.arms[k] = { t: 60, br: false };
+    const live = this.allies.filter((a) => a.alive);
+    for (let i = 0; i < 2; i++) {
+      const a = this.choice(live);
+      this.lose(a, BOSS_ATK * 3 * (1 - a.df / (a.df + 1100)) + (this.frag ? a.max * 0.08 : 0));
+    }
+  }
+
+  /* ------------------------------ boucle ------------------------------ */
+
+  /** @returns {number|null} AV au moment de la victoire, ou null si le boss survit. */
+  run(limit = 2000) {
+    let it = 0;
+    while (this.t < limit && it < 20000) {
+      it += 1;
+      const units = [];
+      for (const a of this.allies) if (a.alive) units.push(a);
+      for (const x of this.extra) if (x.alive) units.push(x);
+      units.push(this.boss, this.armu);
+      let u = units[0];
+      for (const x of units) if (x.av < u.av) u = x;
+      const dt = Math.max(0, u.av);
+      this.t += dt;
+      for (const x of units) x.av -= dt;
+      if (u === this.boss) {
+        this.bossTurn();
+        this.boss.av = 10000 / this.boss.spd;
+      } else if (u === this.armu) {
+        this.armTurn();
+        this.armu.av = 10000 / this.armu.spd;
+      } else {
+        if (this.buff === "innervation" && !u.mem && u.hp <= u.max * 0.01) this.heal(u, u.max * 0.15);
+        KITS[u.name].turn(this, u);
+        for (const k of Object.keys(u.buffs)) {
+          u.buffs[k] -= 1;
+          if (u.buffs[k] <= 0) delete u.buffs[k];
+        }
+        if (u.alive && u.av <= 0) u.av = 10000 / u.spd;
+      }
+      if (this.pool <= 0) {
+        if (this.phase === 1) {
+          this.say("=== fin de la phase 1 ===");
+          this.p1 = this.t;
+          this.phase = 2;
+          this.pool = this.H;
+          this.broken = false;
+          this.frag = false;
+          this.tough = 800;
+          this.bubble = Math.min(100, this.bubble + 40);
+          this.bact = 0;
+          for (const a of this.allies) this.lose(a, a.max * 0.8);
+        } else {
+          this.say("=== boss vaincu ===");
+          return this.t;
+        }
+      }
+    }
+    return null;
+  }
+
+  /** Avancement 0..1 sur les deux phases (pour noter une run inachevée). */
+  progress() {
+    const p = Math.min(1, Math.max(0, 1 - this.pool / this.H));
+    return Math.min(1, (this.phase - 1 + p) / 2);
+  }
+}
+
+/* =============================== KITS =============================== */
+
+/**
+ * Chaque kit : `make(s, st)` crée l'unité à partir des stats du compte (repli
+ * sur DEFAUTS), `turn(s, a)` joue son tour, `ult(s, a, free)` tente l'ultime
+ * (free = déclenché par la Rupture, sans coût).
+ *
+ * Unités : fractions (0,515 = 51,5 %). `crCond` = bonus de CRIT conditionnel
+ * (Poétesse 4p) ajouté par domain/sim/profils.js selon la VIT.
+ */
+export const DEFAUTS = {
+  castorice: { hp: 8938, atk: 1622, df: 1086, spd: 91, cr: 0.515, cd: 1.851, dmg: 0.244, crCond: 0.32 },
+  rmc: { hp: 2733, atk: 1490, df: 983, spd: 146, cr: 0.231, cd: 2.214 },
+  tribbie: { hp: 5216, atk: 1553, df: 1459, spd: 93, cr: 0.552, cd: 1.767, dmg: 0.1, crCond: 0.32, danse: 5 },
+  luocha: { hp: 3861, atk: 2749, df: 934, spd: 143, cr: 0.205, cd: 0.849 },
+  sunday: { hp: 4541, atk: 1784, df: 1564, spd: 136, cr: 0.101, cd: 2.078 },
+  ruanmei: { hp: 4420, atk: 1675, df: 2059, spd: 162, cr: 0.108, cd: 0.623, brk: 1.6 },
+  gallagher: { hp: 4587, atk: 1414, df: 987, spd: 149, brk: 0.2 },
+  aventurine: { hp: 3622, atk: 1337, df: 4344, spd: 114, cr: 0.224, cd: 0.869 },
+  robin: { hp: 3500, atk: 3600, df: 1000, spd: 110 },
+  feixiao: { hp: 3160, atk: 2638, df: 1121, spd: 137, cr: 0.82, cd: 1.692, dmg: 0.1 },
+  moze: { hp: 2900, atk: 2800, df: 900, spd: 120, cr: 0.6, cd: 1.4 },
+  acheron: { hp: 2965, atk: 3600, df: 1160, spd: 103, cr: 0.694, cd: 2.402, dmg: 0.1 },
+  jiaoqiu: { hp: 3753, atk: 1894, df: 1100, spd: 139, cr: 0.1, cd: 1.0 },
+  pela: { hp: 3000, atk: 2000, df: 1100, spd: 130, cr: 0.1, cd: 1.0 },
+  blackswan: { hp: 3096, atk: 2763, df: 1100, spd: 146, cr: 0.1, cd: 1.0 },
+  theherta: { hp: 3613, atk: 3251, df: 1160, spd: 108, cr: 0.46, cd: 1.938, dmg: 0.22 },
+  himeko: { hp: 3122, atk: 4047, df: 1033, spd: 98, cr: 0.25, cd: 1.744, dmg: 0.3 },
+};
+
+const CHAMPS = ["hp", "atk", "df", "spd", "cr", "cd", "dmg", "brk", "err"];
+
+function unit(name, elem, st, extra = {}) {
+  const v = { ...DEFAUTS[name] };
+  for (const k of CHAMPS) if (Number.isFinite(st[k])) v[k] = st[k];
+  if (Number.isFinite(st.crCond)) v.crCond = st.crCond;
+  const cr = (v.cr ?? 0.05) + (v.crCond || 0);
+  return new U({ name, elem, ...v, cr, hp0: v.hp, ...extra });
+}
+
+const KITS = {};
+export const KITS_SIMULES = KITS;
+
+function fwd(s, a, pct) {
+  a.av = Math.max(0, a.av - (pct * 10000) / a.spd);
+}
+
+function tribbieFua(s) {
+  if (!s.has("tribbie")) return;
+  const t = s.get("tribbie");
+  s.hit(t, t.max * 0.18, "quantum", [["boss", 1, 5], ["L", 1, 5], ["R", 1, 5]], { kind: "fua" });
+}
+
+function mom(s, a) {
+  if (s.buff === "momentum") a.buffs.mom = 3;
+}
+
+const AOE = (tg) => [["boss", 1, tg], ["L", 1, tg], ["R", 1, tg]];
+
+/* --- Castorice + Netherwing --- */
+function castoriceUlt(s, a, free = false) {
+  if (s.nw === null && (s.g.newbud >= NW_MAX || (free && s.g.newbud >= 17000))) {
+    const w = new U({ name: "netherwing", elem: "quantum", hp: NW_MAX, spd: 165, mem: true, owner: a, cr: a.cr, cd: a.cd, dmg: a.dmg, energy: null });
+    w.max = NW_MAX;
+    w.hp = Math.max(s.g.newbud, 17000);
+    w.av = 0;
+    w.turns = 0;
+    s.nw = w;
+    s.extra.push(w);
+    s.g.newbud = 0;
+    s.say("Castorice ultime : Netherwing");
+    tribbieFua(s);
+    mom(s, a);
+  }
+}
+KITS.castorice = {
+  make: (s, st) => unit("castorice", "quantum", st, { energy: null }),
+  ult: castoriceUlt,
+  turn(s, a) {
+    if (s.nw === null && s.g.newbud >= NW_MAX) castoriceUlt(s, a);
+    if (s.nw !== null) {
+      for (const x of s.allies) s.lose(x, x.hp * 0.4, true);
+      s.hit(a, a.max * 0.3, "quantum", AOE(10), { kind: "skill" });
+      s.hit(s.nw, a.max * 0.5, "quantum", AOE(10), { kind: "skill", attack: false });
+      s.say("Castorice compétence améliorée");
+    } else {
+      for (const x of s.allies) s.lose(x, x.hp * 0.3, true);
+      const tgt = !s.arms.R.br ? "R" : "boss";
+      const side = ["boss", "L", "R"].filter((t) => t !== tgt).slice(0, 2);
+      s.hit(a, a.max * 0.5, "quantum", [[tgt, 1, 20], [side[0], 0.6, 10], [side[1], 0.6, 10]], { kind: "skill" });
+      s.say(`Castorice compétence · Newbud ${(s.g.newbud / 340).toFixed(0)}%`);
+    }
+    if (s.g.mem > 0) s.g.mem -= 1;
+    if (s.g.sun > 0 && s.g.sun_t === "castorice") s.g.sun -= 1;
+    if (s.has("rmc")) s.g.memc += 0.03;
+    if (s.g.newbud >= NW_MAX && s.nw === null) castoriceUlt(s, a);
+  },
+};
+
+KITS.netherwing = {
+  make: () => null,
+  ult: () => {},
+  turn(s, w) {
+    w.turns += 1;
+    const burst = w.turns >= 3 || s.broken || (s.frag && s.hasWeak("boss", "quantum")) || s.g.sun > 0 || s.tough < 250;
+    if (!burst && w.turns < 3) {
+      s.hit(w, w.owner.max * 0.4, "quantum", AOE(10), { kind: "mem" });
+      s.say("Netherwing : Griffe");
+      return;
+    }
+    let k = 0;
+    const mults = [0.24, 0.28, 0.34];
+    while (w.hp > 0 && k < 8) {
+      s.hit(w, w.owner.max * mults[Math.min(k, 2)], "quantum", AOE(10), { kind: "mem", dmg_bonus: 0.3 * Math.min(k, 6) });
+      w.hp -= 8500;
+      k += 1;
+    }
+    const tgts = [];
+    for (let i = 0; i < 6; i++) tgts.push(s.choice(["boss", "L", "R"]));
+    for (const t of tgts) {
+      s.hit(w, w.owner.max * 0.4, "quantum", [[t, 1, 5]], { kind: "mem", dmg_bonus: 0.3 * Math.min(k, 6), attack: false });
+    }
+    s.attacks += 1;
+    if (s.frag) s.bubble -= s.P.K;
+    for (const x of s.allies) s.heal(x, w.owner.max * 0.06 + 800);
+    s.say(`Netherwing : ${k} Souffles + explosion`);
+    w.alive = false;
+    s.extra.splice(s.extra.indexOf(w), 1);
+    s.nw = null;
+    fwd(s, w.owner, 0.12);
+  },
+};
+
+/* --- Pionnier Souvenir (E6) + Mem --- */
+function rmcUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.g.memc += 0.4;
+    s.hit(a, a.atk * 2.64, "ice", AOE(20), { kind: "ult", cr_bonus: 1 });
+    mom(s, a);
+    tribbieFua(s);
+  }
+}
+KITS.rmc = {
+  make: (s, st) => unit("rmc", "ice", st, { energy: 80, ecost: 160 }),
+  ult: rmcUlt,
+  turn(s, a) {
+    rmcUlt(s, a);
+    const tgt = !s.arms.R.br ? "R" : "boss";
+    s.hit(a, a.atk, "ice", [[tgt, 1, 10]], { kind: "basic" });
+    s.gain(a, 20);
+    s.g.memc += 0.2;
+    if (s.g.memc >= 1) {
+      s.g.memc = 0;
+      s.g.mem = 3;
+      const c = s.get("castorice");
+      if (c) {
+        c.av = 0;
+        s.say("Mem : soutien sur Castorice (action immédiate)");
+      }
+    }
+  },
+};
+
+/* --- Tribbie --- */
+function tribbieUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.g.zone = 2;
+    a.max = a.hp0 + 0.09 * s.allies.filter((x) => x !== a).reduce((t, x) => t + x.max, 0);
+    s.hit(a, a.max * 0.3, "quantum", AOE(20), { kind: "ult" });
+    // « Ça n'arrête pas de danser ! » : avance de 16 % (S1) à 24 % (S5).
+    if (a.danse) for (const x of s.allies) fwd(s, x, 0.14 + 0.02 * a.danse);
+    mom(s, a);
+    s.say("Tribbie ultime : zone");
+  }
+}
+KITS.tribbie = {
+  make: (s, st) => unit("tribbie", "quantum", st, { energy: 30, ecost: 120, danse: Number.isFinite(st.danse) ? st.danse : DEFAUTS.tribbie.danse }),
+  ult: tribbieUlt,
+  turn(s, a) {
+    tribbieUlt(s, a);
+    if (s.g.numi <= 1) {
+      s.g.numi = 3;
+      s.gain(a, 30);
+    } else {
+      const tgt = !s.arms.R.br ? "R" : "boss";
+      s.hit(a, a.max * 0.3, "quantum", [[tgt, 1, 10]], { kind: "basic" });
+      s.gain(a, 20);
+    }
+    s.g.numi = Math.max(0, s.g.numi - 1);
+    s.g.zone = Math.max(0, s.g.zone - 1);
+    if (a.max > a.hp0 && s.g.zone === 0) {
+      a.max = a.hp0;
+      a.hp = Math.min(a.hp, a.max);
+    }
+  },
+};
+
+/* --- Luocha --- */
+function luochaUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.atk * 2.0, "imag", AOE(20), { kind: "ult" });
+    a.stacks += 1;
+    mom(s, a);
+    tribbieFua(s);
+  }
+}
+function plusBas(s) {
+  let low = s.allies[0];
+  const r = (x) => (x.hp - x.over) / x.max;
+  for (const x of s.allies) if (r(x) < r(low)) low = x;
+  return low;
+}
+KITS.luocha = {
+  make: (s, st) => unit("luocha", "imag", st, { energy: 60, ecost: 100 }),
+  ult: luochaUlt,
+  turn(s, a) {
+    luochaUlt(s, a);
+    const low = plusBas(s);
+    if (a.cd_skill <= 0 && ((low.hp - low.over) / low.max < 0.5 || low.over > 0)) {
+      s.heal(low, a.atk * 0.6 + 800);
+      a.cd_skill = 2;
+      a.stacks += 1;
+      s.gain(a, 30);
+    } else {
+      const tgt = !s.arms.L.br ? "L" : "boss";
+      s.hit(a, a.atk, "imag", [[tgt, 1, 10]], { kind: "basic" });
+      s.gain(a, 20);
+      a.cd_skill -= 1;
+    }
+    if (a.stacks >= 2) {
+      a.stacks = 0;
+      a.buffs.field = 3;
+    }
+  },
+};
+
+/* --- Sunday --- */
+function sundayTarget(s) {
+  for (const n of ["castorice", "feixiao", "acheron", "theherta"]) if (s.get(n)) return s.get(n);
+  return s.allies.find((x) => x.name !== "sunday");
+}
+function sundayUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    const t = sundayTarget(s);
+    s.g.beat = 3;
+    s.g.sun_t = t.name;
+    s.g.sac = 2;
+    mom(s, a);
+  }
+}
+KITS.sunday = {
+  make: (s, st) => unit("sunday", "imag", st, { energy: 25, ecost: 130 }),
+  ult: sundayUlt,
+  turn(s, a) {
+    sundayUlt(s, a);
+    const t = sundayTarget(s);
+    s.g.sun_t = t.name;
+    s.g.sun = 2;
+    s.g.sac = 2;
+    s.gain(a, 30);
+    if (s.g.beat > 0) s.g.beat -= 1;
+    t.av = 0;
+    if (s.nw !== null && t.name === "castorice") s.nw.av = 0;
+  },
+};
+
+/* --- Ruan Mei --- */
+function rmUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.g.rmult = 2;
+    mom(s, a);
+    tribbieFua(s);
+  }
+}
+KITS.ruanmei = {
+  make: (s, st) => unit("ruanmei", "ice", st, { energy: 60, ecost: 130 }),
+  ult: rmUlt,
+  turn(s, a) {
+    rmUlt(s, a);
+    if (s.g.rm <= 1) {
+      s.g.rm = 3;
+      s.gain(a, 30);
+    } else {
+      const tgt = !s.arms.R.br ? "R" : "boss";
+      s.hit(a, a.atk, "ice", [[tgt, 1, 10]], { kind: "basic" });
+      s.gain(a, 20);
+    }
+    s.g.rm -= 1;
+    s.g.rmult = Math.max(0, s.g.rmult - 1);
+  },
+};
+
+/* --- Gallagher (E6) --- */
+function galUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.g.besot = 2;
+    s.hit(a, a.atk * 1.5, "fire", AOE(20), { kind: "ult" });
+    mom(s, a);
+    tribbieFua(s);
+  }
+}
+KITS.gallagher = {
+  make: (s, st) => unit("gallagher", "fire", st, { energy: 60, ecost: 110 }),
+  ult: galUlt,
+  turn(s, a) {
+    galUlt(s, a);
+    const low = plusBas(s);
+    if ((low.hp - low.over) / low.max < 0.6 || low.over > 0) {
+      s.heal(low, 1600 * 1.4);
+      s.gain(a, 30);
+    } else {
+      s.hit(a, a.atk, "fire", [["boss", 1, 10]], { kind: "basic" });
+      s.gain(a, 20);
+    }
+    s.g.besot = Math.max(0, s.g.besot - 1);
+  },
+};
+
+/* --- Aventurine (boucliers : ils bloquent le remplissage de la bulle) --- */
+function avUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.df * 2.7, "imag", [["boss", 1, 30]], { kind: "ult" });
+    mom(s, a);
+  }
+}
+KITS.aventurine = {
+  make: (s, st) => unit("aventurine", "imag", st, { energy: 60, ecost: 110 }),
+  ult: avUlt,
+  turn(s, a) {
+    avUlt(s, a);
+    for (const x of s.allies) x.shield = a.df * 0.24 + 320;
+    s.gain(a, 30);
+    a.stacks += 3; // contre-attaque (Blind Bet) : 7 rebonds de 25 % DÉF
+    if (a.stacks >= 7) {
+      a.stacks = 0;
+      for (let i = 0; i < 7; i++) s.hit(a, a.df * 0.25, "imag", [[s.choice(["boss", "L", "R"]), 1, 3]], { kind: "fua", attack: false });
+      s.attacks += 1;
+    }
+  },
+};
+
+/* --- Robin --- */
+function robinUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.g.conc = 1;
+    for (const x of s.allies) if (x !== a) x.av = 0;
+    a.av = 10000 / 90;
+    mom(s, a);
+  }
+}
+KITS.robin = {
+  make: (s, st) => unit("robin", "phys", st, { energy: 60, ecost: 160 }),
+  ult: robinUlt,
+  turn(s, a) {
+    if (s.g.conc > 0) s.g.conc = 0;
+    robinUlt(s, a);
+    if (s.g.robin <= 1) {
+      s.g.robin = 3;
+      s.gain(a, 35);
+    } else {
+      s.hit(a, a.atk, "phys", [["boss", 1, 10]], { kind: "basic" });
+      s.gain(a, 20);
+    }
+    s.g.robin -= 1;
+  },
+};
+
+/* --- Feixiao --- */
+function fxUlt(s, a, free = false) {
+  if (a.stacks >= 6 || free) {
+    if (!free) a.stacks -= 6;
+    for (let i = 0; i < 6; i++) s.hit(a, a.atk * 0.9, "wind", [["boss", 1, 5]], { kind: "ult", ignore_weak: true, dmg_bonus: 0.6, attack: i === 0 });
+    s.hit(a, a.atk * 1.6, "wind", [["boss", 1, 10]], { kind: "ult", ignore_weak: true, dmg_bonus: 0.6, attack: false });
+    mom(s, a);
+    tribbieFua(s);
+    s.say("Feixiao ultime");
+  }
+}
+KITS.feixiao = {
+  make: (s, st) => unit("feixiao", "wind", st, { energy: null }),
+  ult: fxUlt,
+  turn(s, a) {
+    fxUlt(s, a);
+    const tgt = !s.arms.L.br ? "L" : "boss";
+    s.hit(a, a.atk * 2.0, "wind", [[tgt, 1, 20]], { kind: "skill" });
+    s.hit(a, a.atk * 1.1, "wind", [[tgt, 1, 5]], { kind: "fua" });
+    fxUlt(s, a);
+  },
+};
+
+/* --- Moze (4★ E6) --- */
+function mozeUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.atk * 2.7, "light", [["boss", 1, 30]], { kind: "ult" });
+  }
+}
+KITS.moze = {
+  make: (s, st) => unit("moze", "light", st, { energy: 60, ecost: 120 }),
+  ult: mozeUlt,
+  turn(s, a) {
+    mozeUlt(s, a);
+    s.hit(a, a.atk * 1.5, "light", [["boss", 1, 20]], { kind: "skill" });
+    s.gain(a, 30);
+    for (let i = 0; i < 2; i++) s.hit(a, a.atk * 1.6, "light", [["boss", 1, 10]], { kind: "fua" });
+  },
+};
+
+/* --- Acheron (E1) + Nihilité --- */
+function achUlt(s, a, free = false) {
+  if (a.stacks >= 9 || free) {
+    if (!free) a.stacks = 0;
+    a.buffs.ult = 1;
+    const nih = ["jiaoqiu", "pela", "blackswan"].filter((n) => s.get(n)).length;
+    const mult = nih >= 2 ? 1.6 : 1.15;
+    for (let i = 0; i < 3; i++) s.hit(a, a.atk * (0.24 + 0.15 * 3), "light", [["boss", 1, 5]], { kind: "ult", ignore_weak: true, extra_mult: mult, dmg_bonus: 0.9, attack: i === 0 });
+    s.hit(a, a.atk * 1.2, "light", AOE(5), { kind: "ult", ignore_weak: true, extra_mult: mult, dmg_bonus: 0.9, attack: false });
+    for (let i = 0; i < 6; i++) s.hit(a, a.atk * 0.25, "light", [[s.choice(["boss", "L", "R"]), 1, 0]], { kind: "ult", extra_mult: mult, dmg_bonus: 0.9, attack: false });
+    mom(s, a);
+    tribbieFua(s);
+    s.say("Acheron ultime");
+  }
+}
+KITS.acheron = {
+  make: (s, st) => unit("acheron", "light", st, { energy: null }),
+  ult: achUlt,
+  turn(s, a) {
+    achUlt(s, a);
+    s.hit(a, a.atk * 1.6, "light", [["boss", 1, 20], ["L", 0.6, 10], ["R", 0.6, 10]], { kind: "skill" });
+    a.stacks = Math.min(9, a.stacks + 1);
+    achUlt(s, a);
+  },
+};
+
+function nihil(name, elem, key, dmgmult) {
+  const ult = (s, a, free = false) => {
+    if (free || a.energy >= a.ecost) {
+      if (!free) a.energy = 5;
+      s.g[key] = 3;
+      s.hit(a, a.atk * dmgmult, elem, AOE(20), { kind: "ult" });
+      const ac = s.get("acheron");
+      if (ac) ac.stacks = Math.min(9, ac.stacks + 1);
+      mom(s, a);
+    }
+  };
+  KITS[name] = {
+    make: (s, st) => unit(name, elem, st, { energy: 60, ecost: 110 }),
+    ult,
+    turn(s, a) {
+      ult(s, a);
+      s.hit(a, a.atk * 1.5, elem, [["boss", 1, 20], ["L", 0.6, 10], ["R", 0.6, 10]], { kind: "skill" });
+      s.gain(a, 30);
+      s.g[key] = Math.max(s.g[key], 2);
+      const ac = s.get("acheron");
+      if (ac) ac.stacks = Math.min(9, ac.stacks + 1);
+      s.g[key] = s.g[key] > 2 ? Math.max(0, s.g[key] - 1) : s.g[key];
+    },
+  };
+}
+nihil("jiaoqiu", "fire", "jq", 1.0);
+nihil("pela", "ice", "pela", 1.0);
+nihil("blackswan", "wind", "bs", 1.2);
+
+/* --- La Grande Herta (E0) + Himeko --- */
+function hertaUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.atk * 2.0, "ice", AOE(20), { kind: "ult", dmg_bonus: s.get("himeko") ? 0.8 : 0.4 });
+    a.buffs.enh = 2;
+    fwd(s, a, 1.0);
+    mom(s, a);
+    tribbieFua(s);
+  }
+}
+KITS.theherta = {
+  make: (s, st) => unit("theherta", "ice", st, { energy: 60, ecost: 220 }),
+  ult: hertaUlt,
+  turn(s, a) {
+    hertaUlt(s, a);
+    if ((a.buffs.enh || 0) > 0) {
+      s.hit(a, a.atk * (0.8 + 0.08 * 25), "ice", [["boss", 1, 15], ["L", 0.8, 10], ["R", 0.8, 10]], { kind: "skill", dmg_bonus: 0.5 });
+      s.hit(a, (a.atk * 0.4 * 25) / 10, "ice", AOE(5), { kind: "skill", dmg_bonus: 0.5, attack: false });
+      s.gain(a, 30);
+    } else {
+      const tgt = !s.arms.R.br ? "R" : "boss";
+      s.hit(a, a.atk * 0.8, "ice", [[tgt, 1, 20], ["L", 0.5, 10], ["boss", 0.5, 10]], { kind: "skill" });
+      s.gain(a, 30);
+    }
+  },
+};
+function himekoUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.atk * 2.3, "fire", AOE(20), { kind: "ult" });
+    mom(s, a);
+  }
+}
+KITS.himeko = {
+  make: (s, st) => unit("himeko", "fire", st, { energy: 60, ecost: 120 }),
+  ult: himekoUlt,
+  turn(s, a) {
+    himekoUlt(s, a);
+    s.hit(a, a.atk * 2.0, "fire", [["boss", 1, 20], ["L", 0.6, 10], ["R", 0.6, 10]], { kind: "skill" });
+    s.gain(a, 30);
+  },
+};
+
+/* ============================ exécution ============================ */
+
+/** Score du nœud : 4000 − AV si le boss tombe, sinon points de PV (≤ 2000). */
+export function scoreDe(av, prog = 1) {
+  if (av !== null && av < 2000) return Math.round(4000 - av);
+  return Math.round(2000 * prog);
+}
+
+/**
+ * Lance n combats. Renvoie la distribution triée des AV (2000 = échec) et des
+ * scores, plus les repères usuels.
+ */
+export function simulate(team, buff, P, n = 60, seed0 = 0) {
+  const av = [];
+  const sc = [];
+  const p1 = [];
+  for (let i = 0; i < n; i++) {
+    const b = new Battle(team, buff, P, seed0 + i);
+    const r = b.run();
+    av.push(r ?? 2000);
+    sc.push(scoreDe(r, b.progress()));
+    p1.push(b.p1 ?? 2000);
+  }
+  return resume(av, sc, p1);
+}
+
+/** Même chose sur plusieurs jeux de paramètres (l'ensemble calé), regroupés. */
+export function simulateEnsemble(team, buff, PS, n = 60, seed0 = 1000) {
+  const av = [];
+  const sc = [];
+  const p1 = [];
+  for (const P of PS) {
+    const r = simulate(team, buff, P, n, seed0);
+    av.push(...r.av);
+    sc.push(...r.scores);
+    p1.push(...r.p1s);
+  }
+  return resume(av, sc, p1);
+}
+
+function resume(av, sc, p1) {
+  av.sort((a, b) => a - b);
+  sc.sort((a, b) => a - b);
+  p1.sort((a, b) => a - b);
+  const n = av.length;
+  const q = (arr, f) => arr[Math.min(arr.length - 1, Math.floor(f * arr.length))];
+  return {
+    n,
+    av,
+    scores: sc,
+    p1s: p1,
+    med: q(av, 0.5),
+    p10: q(av, 0.1),
+    p90: q(av, 0.9),
+    p1: q(p1, 0.5),
+    fail: av.filter((x) => x >= 2000).length / n,
+    scoreMed: q(sc, 0.5),
+    scoreP90: q(sc, 0.9),
+    scoreP10: q(sc, 0.1),
+  };
+}
+
+/** Part des combats qui atteignent au moins `cible` points. */
+export function chance(res, cible) {
+  return res.scores.filter((x) => x >= cible).length / res.n;
+}
+
+/** Un combat avec son journal, pour l'affichage « tour par tour ». */
+export function combatDetaille(team, buff, P, seed = 1) {
+  const b = new Battle(team, buff, P, seed, true);
+  const r = b.run();
+  return { av: r, score: scoreDe(r, b.progress()), p1: b.p1, log: b.log };
+}
