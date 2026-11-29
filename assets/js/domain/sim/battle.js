@@ -309,6 +309,27 @@ export class Battle {
       }
     }
     if (real > 0 && !a.mem) this.pvPerdus = (this.pvPerdus || 0) + real;
+    if (real > 0 && a.name === "blade") {
+      a.perdu = Math.min(0.9 * a.max, (a.perdu || 0) + real);
+      bladeCharge(this, a);
+    }
+    if (real > 0 && !a.mem && this.has("jingliu")) {
+      const jl = this.get("jingliu");
+      if (jl.migration && jl.renforce) jl.lune = Math.min(5, (jl.lune || 0) + 1);
+      if (jl.renforce && ++jl.pertes >= 20) {
+        jl.pertes = 0;
+        jlSyz(this, jl, 1);
+      }
+    }
+    if (real > 0 && this.fuyuan && !this.fuyuanUrg) {
+      const l = this.fuyuan.owner;
+      if (!(l.cdUrg > 0) && this.allies.some((x) => (x.hp - x.over) / x.max <= 0.6)) {
+        l.cdUrg = 2;
+        this.fuyuanUrg = true;
+        fuyuanAttaque(this, l);
+        this.fuyuanUrg = false;
+      }
+    }
     // Fu Xuan : à ≤ 50 % PV, récupère 90 % de ses PV manquants (charges).
     if (a.name === "fuxuan" && a.soins > 0 && a.hp <= 0.5 * a.max) {
       a.soins -= 1;
@@ -514,6 +535,21 @@ export class Battle {
     if (g.hysVuln > 0) vuln += nv(hy, 0.2, "BPSkill");
     if (g.lukaVuln > 0 && targets[0][0] === "boss") vuln += nv(this.get("luka"), 0.2, "Ultra");
     if (g.weltVuln > 0) vuln += 0.12;
+    if (g.cordes > 0 && this.has("yukong")) {
+      const yk = this.get("yukong");
+      if (owner.scaleAtk) base *= 1 + (nv(yk, 0.8, "BPSkill") * owner.batk) / Math.max(1, owner.atk);
+      if (g.yukongCrit) { cr += nv(yk, 0.28, "Ultra"); cd += nv(yk, 0.65, "Ultra"); }
+      if (a === yk && E(yk, 4)) dmg += 0.3;
+    }
+    if (elem === "imag" && this.has("yukong")) dmg += 0.12;
+    if ((owner.buffs.huoAtk || 0) > 0 && owner.scaleAtk) base *= 1 + ((owner.huoAtk || 0.4) * owner.batk) / Math.max(1, owner.atk);
+    if ((owner.buffs.huoE6 || 0) > 0) dmg += 0.5;
+    if (a.name === "blade" && (a.buffs.enfer || 0) > 0) { dmg += nv(a, 0.4, "BPSkill"); if (E(a, 2)) cr += 0.15; }
+    if (this.fuyuan && E(this.fuyuan.owner, 6)) o.res_pen = (o.res_pen || 0) + 0.2;
+    if (g.dette && kind === "fua" && targets[0][0] === "boss" && this.has("topaz")) vuln += nv(this.get("topaz"), 0.5, "BPSkill");
+    if (g.jyE6 > 0) vuln += 0.12 * g.jyE6;
+    if (a.name === "saber" && (a.buffs.saberUlt || 0) > 0) dmg += nv(a, 0.6, "Talent");
+    if (a.name === "herta" && (a.buffs.hertaE6 || 0) > 0 && a.scaleAtk) base *= 1 + (0.25 * a.batk) / Math.max(1, a.atk);
     if (g.couture && E(this.get("aglaea"), 1)) vuln += 0.15;
     if (g.apesanteur > 0) dmg += 0.1 * (g.apesN || 0); // trace de Welt renforcé
     if (g.baiser > 0 && g.baiserTours > 0) vuln += nv(this.get("guinaifen"), 0.07, "Talent") * g.baiser;
@@ -724,6 +760,13 @@ export class Battle {
       g.couture = targets[0][0];
     }
     if (attack && g.apesanteur > 0) g.apesN = Math.min(10, (g.apesN || 0) + 1);
+    if (attack && this.has("herta")) hertaTalent(this);
+    if (this.compti && targets[0][0] === "boss" && !this.comptiTour) {
+      const t = this.compti.owner;
+      // Compti avance de 50 % : suivi allié sur la cible (talent) ; en Inflation, aussi ATQ normale / compétence / ultime.
+      if (kind === "fua" || (t.inflation > 0 && ["basic", "skill", "ult"].includes(kind))) fwd(this, this.compti, 0.5);
+      if (kind === "fua" && E(t, 1)) g.debiteur = Math.min(2, (g.debiteur || 0) + 1);
+    }
     if (attack && g.maitre && owner.name === g.maitre && this.has("march")) {
       const mc = this.get("march");
       marchCharge(this, mc, 1);
@@ -858,10 +901,10 @@ export class Battle {
       const ignC = x.cavalerie > 0 && x.brk >= 1.5 ? 0.1 : 0;
       const defm = 100 / ((90 + 20) * (1 - ignC) + 100);
       const resm = 1 - RES[el] + (this.g.numi > 0 ? 0.24 : 0) + (this.g.rmult > 0 ? 0.25 : 0) + (this.nw ? 0.2 : 0);
-      const vuln = 1 + (this.g.zone > 0 ? 0.3 : 0) + (this.g.jq > 0 ? 0.35 : 0) + (this.g.besot > 0 ? 0.12 : 0);
+      const vuln = 1 + (this.g.zone > 0 ? 0.3 : 0) + (this.g.jq > 0 ? 0.35 : 0) + (this.g.besot > 0 ? 0.12 : 0) + (this.g.embrume > 0 ? 0.25 : 0);
       const nw = tgt === "boss" ? this.nweak() : 2;
       const bossm = (this.broken ? 2.0 : 0.5) * (0.8 + 0.05 * nw) * (this.broken ? 1.0 : 0.9);
-      return NIV80 * MULT_ELEM[el] * (0.5 + robMax / 40) * (1 + x.brk) * defm * resm * vuln * bossm * (x.over > 0 ? 0.1 : 1);
+      return NIV80 * MULT_ELEM[el] * (0.5 + robMax / 40) * (1 + x.brk + ((x.buffs && x.buffs.lingE2) > 0 ? 0.4 : 0)) * defm * resm * vuln * bossm * (x.over > 0 ? 0.1 : 1);
     };
     let total = mult(u, elem);
     const rm = this.get("ruanmei");
@@ -1079,6 +1122,7 @@ export class Battle {
     const fu = this.get("fuxuan");
     if (fu && fu.alive) f *= 1 - nv(fu, 0.18, "Talent"); // Évitement d'infortune
     if (a.revig > 0) f *= 1 - 0.1; // Bailu, trace : revigorés −10 %
+    if (a.name === "yunli" && a.parade) f *= 0.8;
     if (a.name === "clara") {
       f *= 1 - 0.1; // talent : sous la protection de Svarog
       if ((a.buffs.claraUlt || 0) > 0) f *= 1 - nv(a, 0.25, "Ultra");
@@ -1089,6 +1133,16 @@ export class Battle {
 
   /** Après une attaque ennemie (src = boss | L | R) : contres (Clara). */
   apresAttaqueEnnemie(src, cibles) {
+    const yl = this.get("yunli");
+    if (yl && cibles.includes(yl)) {
+      this.gain(yl, 15);
+      const renf = yl.parade;
+      if (renf) {
+        yl.parade = false;
+        yl.aggroMult = 1;
+      }
+      yunliContre(this, yl, src, renf);
+    }
     const ly = this.get("lynx");
     if (ly) for (const x of cibles) if (x.instinct) this.gain(ly, 2);
     const na = this.get("natasha");
@@ -1177,6 +1231,7 @@ export class Battle {
     if (u.name === "acheron" && E(u, 2)) u.stacks = Math.min(9, u.stacks + 1); // Achéron E2
     if (u.name === "rmc") u.e2Fait = false;
     if (u.name === "seele") u.autoFait = false;
+    if (this.has("huohuo") && !u.mem && !u.owner) huoDivine(this, this.get("huohuo"), u);
     if (u.name === "march") u.e2Tour = false;
     if (u.name === "aglaea" || u.name === "costumiere") (u.name === "aglaea" ? u : u.owner).e2Act = ((u.name === "aglaea" ? u : u.owner).e2Act || 0) + 1;
     else if (this.has("aglaea") && !u.mem) this.get("aglaea").e2Act = 0;
@@ -1212,6 +1267,12 @@ export class Battle {
 
   finTour(u) {
     u.tmpDmg = 0;
+    if (this.g.cordes > 0 && !u.mem && !u.owner) {
+      const yk = this.get("yukong");
+      if (yk) this.gain(yk, 2);
+      if (this.g.cordesGarde) this.g.cordesGarde = false;
+      else if (--this.g.cordes <= 0) this.g.yukongCrit = false;
+    }
     if (this.g.mem > 0 && u.name === this.g.memCible) this.g.mem -= 1;
     if (this.g.bron > 0 && u.name === this.g.bron_t) this.g.bron -= 1;
     if (u.bronE2) {
@@ -1289,6 +1350,16 @@ export const DEFAUTS = {
   asta: { hp: 3000, atk: 1800, df: 900, spd: 140 },
   tingyun: { hp: 3000, atk: 2500, df: 900, spd: 140 },
   lynx: { hp: 5000, atk: 1200, df: 900, spd: 120 },
+  blade: { hp: 8000, atk: 1500, df: 900, spd: 120, cr: 0.6, cd: 1.6 },
+  yukong: { hp: 3000, atk: 2000, df: 900, spd: 140 },
+  jingliu: { hp: 7500, atk: 1700, df: 900, spd: 110, cr: 0.5, cd: 1.6 },
+  huohuo: { hp: 6000, atk: 1200, df: 900, spd: 130 },
+  yunli: { hp: 3500, atk: 3000, df: 1000, spd: 95, cr: 0.6, cd: 1.6 },
+  lingsha: { hp: 3500, atk: 2500, df: 900, spd: 130, brk: 1.6 },
+  herta: { hp: 3000, atk: 2800, df: 900, spd: 120, cr: 0.6, cd: 1.2 },
+  saber: { hp: 3500, atk: 3000, df: 1000, spd: 110, cr: 0.6, cd: 1.6 },
+  topaz: { hp: 3000, atk: 3000, df: 900, spd: 125, cr: 0.6, cd: 1.4 },
+  jingyuan: { hp: 3000, atk: 3200, df: 900, spd: 110, cr: 0.6, cd: 1.4 },
   aglaea: { hp: 3000, atk: 2500, df: 900, spd: 122, cr: 0.5, cd: 1.0 },
   dhil: { hp: 3000, atk: 2500, df: 900, spd: 122, cr: 0.5, cd: 1.0 },
   yanqing: { hp: 3000, atk: 2500, df: 900, spd: 129, cr: 0.5, cd: 1.0 },
@@ -1311,7 +1382,7 @@ const VIT_ATQ = {
   theherta: [99, true], himeko: [96, true], bronya: [99, true], luciole: [104, true], kafka: [100, true],
   seele: [115, true], clara: [90, true], archer: [105, true], hysilens: [102, true], danhengpt: [97, true], phainon: [94, true],
   fuxuan: [100, false], hanya: [110, true], bailu: [98, false], gepard: [92, true],
-  luka: [103, true], hook: [94, true], natasha: [98, false],
+  luka: [103, true], hook: [94, true], natasha: [98, false], blade: [97, false], yukong: [107, true], jingliu: [96, false], huohuo: [98, false], yunli: [94, true], lingsha: [98, true], herta: [100, true], saber: [101, true], topaz: [110, true], jingyuan: [99, true],
   guinaifen: [106, true], sampo: [102, true], serval: [104, true], asta: [106, true], tingyun: [112, true], lynx: [100, false],
   aglaea: [102, true], dhil: [102, true], yanqing: [109, true], welt: [102, true], march: [102, true], qingque: [98, true], sushang: [107, true], arlan: [102, true], danheng: [110, true], xueyi: [103, true],
 };
@@ -1371,6 +1442,13 @@ function tribbieFua(s, auteur = null) {
 /** Appelée par chaque ultime qui part : bonus Élan, puis effets de cônes « après l'ultime ». */
 function mom(s, a) {
   if (s.buff === "momentum") a.buffs.mom = 3;
+  const hh = s.get("huohuo");
+  if (hh && a !== hh) huoDivine(s, hh, a);
+  const sb = s.get("saber");
+  if (sb && a !== sb) {
+    saberRes(s, sb, 3);
+    sb.buffs.saberUlt = 3;
+  }
   const dl = s.get("dhil");
   if (dl && a !== dl && E(dl, 6)) dl.e6 = Math.min(3, (dl.e6 || 0) + 1);
   s.apresUlt(a);
@@ -4324,6 +4402,640 @@ KITS.xueyi = {
       s.gagnePC();
       s.gain(a, 20);
       a.lastBasic = true;
+    }
+  },
+};
+
+
+/* --- Herta --- compétence 100 % sur tous (+45 % contre un ennemi à ≥ 50 % PV, trace comprise) ;
+ * ultime 200 % sur tous ; talent : quand une attaque alliée fait passer l'ennemi à ≤ 50 % PV,
+ * ATQ de suivi 40 % sur tous (1 fois par phase ici). E1 ATQ normale +40 % sous 50 % ; E2 CRIT +3 %
+ * par suivi (5) ; E4 suivi +10 % ; E6 ATQ +25 % 1 tour après l'ultime. */
+function hertaUlt13(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.atk * nv(a, 2, "Ultra"), "ice", AOE(20), { kind: "ult", dmg_bonus: s.g.gel ? 0.2 : 0 });
+    if (E(a, 6)) a.buffs.hertaE6 = 2;
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.herta = {
+  make: (s, st) => unit("herta", "ice", st, { energy: 55, ecost: 110 }),
+  ult: hertaUlt13,
+  turn(s, a) {
+    hertaUlt13(s, a);
+    const hb = s.fracPV() >= 0.5 ? nv(a, 0.2, "BPSkill") + 0.25 : 0;
+    if (s.peutPC()) {
+      s.depensePC();
+      s.hit(a, a.atk * nv(a, 1, "BPSkill"), "ice", AOE(10), { kind: "skill", dmg_bonus: hb });
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "ice", [["boss", 1, 10]], { kind: "basic" });
+      if (E(a, 1) && s.fracPV() <= 0.5) s.hit(a, a.atk * 0.4, "ice", [["boss", 1, 0]], { kind: "other", attack: false });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+function hertaTalent(s) {
+  const h = s.get("herta");
+  if (!h || s.hertaPhase === s.phase || s.fracPV() > 0.5 || s.hertaEnCours) return;
+  s.hertaPhase = s.phase;
+  s.hertaEnCours = true;
+  s.hit(h, h.atk * nv(h, 0.4, "Talent"), "ice", AOE(5), { kind: "fua", dmg_bonus: E(h, 4) ? 0.1 : 0 });
+  if (E(h, 2)) h.cr += h.e2N < 5 ? 0.03 : 0, (h.e2N = (h.e2N || 0) + 1);
+  s.hertaEnCours = false;
+}
+
+/* --- Saber --- énergie 360 (excédent 120, E6 200 ; 60 % au départ). Résonance cardinale : 1 au
+ * départ, +3 par ultime allié (et DGT +60 % 2 tours), +3 par compétence qui ne la consomme pas ;
+ * une compétence qui remplit l'énergie en la consommant : +14 % par point, +8 énergie par point.
+ * Déluge de magie (départ, après la renforcée) : +1 PC et action immédiate à cette occasion.
+ * Ultime 280 % sur tous + 10 × 110 %, puis ATQ normale renforcée 150 % sur tous (+2 Résonance).
+ * Traces : CRIT +20 % ; DGT CRIT +50 % 2 tours après la compétence, +4 % par point obtenu (8).
+ * E1 ultime +60 %, +1 point après ATQ normale / compétence ; E2 DÉF ignorée 1 % par point (15) ;
+ * E4 PÉN vent +8 % (+4 % par ultime, 3) ; E6 ultime PÉN vent +20 %. */
+function saberRes(s, a, n) {
+  a.res += n;
+  a.resGagnes = Math.min(15, (a.resGagnes || 0) + n);
+}
+function saberUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = Math.min(E(a, 6) ? 200 : 120, Math.max(0, a.energy - a.ecost)) + 5;
+    const opt = { kind: "ult", dmg_bonus: E(a, 1) ? 0.6 : 0, res_pen: (E(a, 6) ? 0.2 : 0) };
+    s.hit(a, a.atk * nv(a, 2.8, "Ultra"), "wind", AOE(20), opt);
+    for (let i = 0; i < 10; i++) s.hit(a, a.atk * nv(a, 1.1, "Ultra"), "wind", [[s.choice(["boss", "L", "R"]), 1, 3]], { ...opt, attack: false });
+    a.renf = true;
+    a.e4N = Math.min(3, (a.e4N || 0) + 1);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.saber = {
+  make: (s, st) => {
+    const u = unit("saber", "wind", st, { energy: 216, ecost: 360, res: 1, deluge: true });
+    u.cr += 0.2;
+    return u;
+  },
+  ult: saberUlt,
+  turn(s, a) {
+    saberUlt(s, a);
+    const cdTrace = 0.04 * Math.min(8, a.resGagnes || 0) + ((a.buffs.saberCd || 0) > 0 ? 0.5 : 0);
+    const opt = { cd_bonus: cdTrace, def_ign: E(a, 2) ? 0.01 * (a.resGagnes || 0) : 0, res_pen: E(a, 4) ? 0.08 + 0.04 * (a.e4N || 0) : 0 };
+    if (a.renf) {
+      a.renf = false;
+      saberRes(s, a, 2);
+      s.hit(a, a.atk * nv(a, 1.5, "Normal"), "wind", AOE(20), { kind: "basic", ...opt });
+      a.deluge = true;
+      s.gain(a, 20);
+      a.lastBasic = true;
+      return;
+    }
+    if (s.peutPC()) {
+      s.depensePC();
+      const remplit = a.res > 0 && a.energy + a.res * nv(a, 8, "Talent") >= a.ecost;
+      const m = nv(a, 1.5, "BPSkill") + (remplit ? nv(a, 0.14, "BPSkill") * a.res : 0);
+      s.hit(a, a.atk * m, "wind", [["boss", 1, 20], ["L", 0.5, 10], ["R", 0.5, 10]], { kind: "skill", ...opt });
+      if (remplit) {
+        s.gain(a, a.res * nv(a, 8, "Talent") / (1 + (a.err || 0)));
+        a.res = 0;
+        if (a.deluge) {
+          a.deluge = false;
+          s.gagnePC();
+          a.av = 0;
+        }
+      } else saberRes(s, a, 3);
+      if (E(a, 1)) saberRes(s, a, 1);
+      a.buffs.saberCd = 2;
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "wind", [["boss", 1, 10]], { kind: "basic", ...opt });
+      if (E(a, 1)) saberRes(s, a, 1);
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Topaz et Compti --- Compti (invocation, VIT 80, non ciblable) : ATQ de suivi 150 % ATQ de
+ * Topaz sur la cible de Reconnaissance de dette (DGT d'ATQ de suivi subis +50 %). Compétence :
+ * Reconnaissance de dette + Compti frappe (suivi). ATQ normale = ATQ de suivi (trace). Ultime :
+ * Inflation exponentielle (Compti +150 %, DGT CRIT +25 %, avance de 50 % quand la cible subit une
+ * ATQ normale / compétence / ultime allié, 2 attaques ; E6 : 3, PÉN feu +10 %), +10 énergie à
+ * Topaz par attaque de Compti renforcé (trace). Talent : Compti avance de 50 % quand la cible
+ * subit un suivi allié. E1 Débiteur (DGT CRIT des suivis +25 %, 2 cumuls) ; E2 +5 énergie par
+ * action de Compti ; E4 Topaz avance de 20 % au tour de Compti. */
+function comptiFrappe(s, t) {
+  const inf = t.inflation > 0;
+  s.comptiEnCours = true;
+  s.hit(t, t.atk * (nv(t, 1.5, "Talent") + (inf ? nv(t, 1.5, "Ultra") : 0)), "fire", [["boss", 1, 20]], { kind: "fua", cd_bonus: (inf ? nv(t, 0.25, "Ultra") : 0) + (E(t, 1) ? 0.25 * Math.min(2, s.g.debiteur || 0) : 0), res_pen: inf && E(t, 6) ? 0.1 : 0 });
+  s.comptiEnCours = false;
+  if (inf) {
+    t.inflation -= 1;
+    s.gain(t, 10);
+  }
+}
+function topazUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    a.inflation = E(a, 6) ? 3 : 2;
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.topaz = {
+  make: (s, st) => {
+    const u = unit("topaz", "fire", st, { energy: 65, ecost: 130, inflation: 0 });
+    const c = new U({ name: "compti", elem: "fire", hp: 1, spd: 80, energy: null, owner: u });
+    s.compti = c;
+    s.extra.push(c);
+    s.g.dette = true;
+    return u;
+  },
+  ult: topazUlt,
+  turn(s, a) {
+    topazUlt(s, a);
+    if (s.peutPC()) {
+      s.depensePC();
+      s.g.dette = true;
+      comptiFrappe(s, a);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "fire", [["boss", 1, 10]], { kind: "fua", commeBasique: true });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+KITS.compti = {
+  make: () => null,
+  ult: () => {},
+  turn(s, c) {
+    const t = c.owner;
+    if (E(t, 4)) fwd(s, t, 0.2);
+    s.comptiTour = true;
+    comptiFrappe(s, t);
+    s.comptiTour = false;
+    if (E(t, 2)) s.gain(t, 5);
+  },
+};
+
+/* --- Jing Yuan --- Seigneur de la foudre (VIT 60 + 10 par frappe au-delà de 3 ; 3 frappes de
+ * base, +2 par compétence, +3 par ultime, 10 max) : chaque frappe = ATQ de suivi 66 % sur un
+ * ennemi aléatoire, 25 % aux adjacents (E1 : 50 %). Traces : ≥ 6 frappes → DGT CRIT +25 % ;
+ * +15 énergie au départ ; CRIT +10 % 2 tours après la compétence. E2 DGT de Jing Yuan +20 %
+ * 2 tours après le Seigneur ; E4 +2 énergie par frappe ; E6 DGT subis +12 % par frappe (3). */
+function seigneurFrappes(s, j, n) {
+  const sg = s.seigneur;
+  const delta = Math.max(0, Math.min(10, sg.frappes + n)) - sg.frappes;
+  sg.frappes += delta;
+  changerVit(sg, 10 * delta);
+}
+function jyUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.atk * nv(a, 2, "Ultra"), "light", AOE(20), { kind: "ult", dmg_bonus: (a.buffs.jyE2 || 0) > 0 ? 0.2 : 0 });
+    seigneurFrappes(s, a, 3);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.jingyuan = {
+  make: (s, st) => {
+    const u = unit("jingyuan", "light", st, { energy: 80, ecost: 130 });
+    const g = new U({ name: "seigneur", elem: "light", hp: 1, spd: 60, energy: null, owner: u });
+    g.frappes = 3;
+    s.seigneur = g;
+    s.extra.push(g);
+    return u;
+  },
+  ult: jyUlt,
+  turn(s, a) {
+    jyUlt(s, a);
+    const e2 = (a.buffs.jyE2 || 0) > 0 ? 0.2 : 0;
+    if (s.peutPC()) {
+      s.depensePC();
+      s.hit(a, a.atk * nv(a, 1, "BPSkill"), "light", AOE(10), { kind: "skill", dmg_bonus: e2 });
+      seigneurFrappes(s, a, 2);
+      a.buffs.jyCr = 3;
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "light", [["boss", 1, 10]], { kind: "basic", dmg_bonus: e2 });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+KITS.seigneur = {
+  make: () => null,
+  ult: () => {},
+  turn(s, g) {
+    const j = g.owner;
+    const n = g.frappes;
+    const adj = 0.25 + (E(j, 1) ? 0.25 : 0);
+    const cr = (j.buffs.jyCr || 0) > 0 ? 0.1 : 0;
+    for (let i = 0; i < n; i++) {
+      const c = s.choice(["boss", "L", "R"]);
+      const autres = ["boss", "L", "R"].filter((x) => x !== c).map((x) => [x, adj, 0]);
+      s.g.jyE6 = E(j, 6) ? Math.min(3, i) : 0;
+      s.hit(j, j.atk * nv(j, 0.66, "Talent"), "light", [[c, 1, 5], ...autres], { kind: "fua", attack: i === 0, cd_bonus: n >= 6 ? 0.25 : 0, cr_bonus: cr });
+      if (E(j, 4)) s.gain(j, 2);
+    }
+    s.g.jyE6 = 0;
+    changerVit(g, -10 * (g.frappes - 3));
+    g.frappes = 3;
+    if (E(j, 2)) j.buffs.jyE2 = 3;
+  },
+};
+
+
+/* --- Blade (version renforcée par défaut) --- tout sur les PV max. Compétence : −30 % PV, Vue de
+ * l'enfer 3 tours (DGT +40 %, aggro augmentée ; E2 CRIT +15 %), le tour continue. Forêt de lames :
+ * −10 % PV, 130 % PV + 52 % aux adjacents (pas de PC). Ultime : PV à 50 %, 150 % PV + 120 % des PV
+ * perdus (90 % PV max au plus ; E1 +150 %) et 60 % + 60 % aux adjacents ; compteur remis à 50 %
+ * (trace). Talent : +1 charge par coup reçu ou PV dépensés (5 ; E6 4) → ATQ de suivi 130 % PV sur
+ * tous (+20 %, +15 énergie, E6 +50 % PV), soin de 25 %. Version d'origine : ATQ + PV (cf. texte). */
+function bladeCharge(s, a) {
+  a.charges = (a.charges || 0) + 1;
+  if (a.charges >= (E(a, 6) ? 4 : 5) && !s.bladeEnCours) {
+    a.charges = 0;
+    s.bladeEnCours = true;
+    const m = a.renforce ? nv(a, 1.3, "Talent") * a.max : nv(a, 0.44, "Talent") * a.atk + nv(a, 1.1, "Talent") * a.max;
+    s.hit(a, m + (E(a, 6) ? 0.5 * a.max : 0), "wind", AOE(10), { kind: "fua", dmg_bonus: 0.2 });
+    if (a.renforce) s.gain(a, 15);
+    s.heal(a, 0.25 * a.max);
+    s.bladeEnCours = false;
+  }
+}
+function bladeUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    const perdu = Math.min(0.9 * a.max, a.perdu || 0);
+    if (a.hp > 0.5 * a.max) s.lose(a, a.hp - 0.5 * a.max, true);
+    else s.heal(a, 0.5 * a.max - a.hp);
+    const r = a.renforce;
+    const main = r ? 1.5 * a.max + 1.2 * perdu : 0.4 * a.atk + a.max + perdu;
+    const adj = r ? 0.6 * a.max + 0.6 * perdu : 0.16 * a.atk + 0.4 * a.max + 0.4 * perdu;
+    s.hit(a, main + (E(a, 1) ? 1.5 * perdu : 0), "wind", [["boss", 1, 30], ["L", adj / main, 20], ["R", adj / main, 20]], { kind: "ult" });
+    a.perdu = r ? 0.5 * perdu : 0;
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.blade = {
+  make: (s, st) => unit("blade", "wind", st, { energy: 65, ecost: 130, charges: 0, perdu: 0 }),
+  ult: bladeUlt,
+  turn(s, a) {
+    if (!((a.buffs.enfer || 0) > 0)) a.aggroMult = 1;
+    bladeUlt(s, a);
+    if (!((a.buffs.enfer || 0) > 0) && s.peutPC()) {
+      s.depensePC();
+      s.lose(a, a.max * 0.3, true);
+      a.buffs.enfer = 4;
+      if (a.renforce) a.aggroMult = 3;
+    }
+    if ((a.buffs.enfer || 0) > 0) {
+      s.lose(a, a.max * 0.1, true);
+      const r = a.renforce;
+      const main = r ? nv(a, 1.3, "Normal") * a.max : 0.4 * a.atk + a.max;
+      const adj = r ? nv(a, 0.52, "Normal") * a.max : 0.16 * a.atk + 0.4 * a.max;
+      s.hit(a, main, "wind", [["boss", 1, 20], ["L", adj / main, 10], ["R", adj / main, 10]], { kind: "basic" });
+      s.gain(a, 30);
+    } else {
+      s.hit(a, a.renforce ? 0.5 * a.max : a.atk, "wind", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+    }
+    a.lastBasic = true;
+  },
+};
+
+/* --- Yukong --- compétence : 2 cumuls de Rugissement des cordes (ATQ +80 % à tous ; −1 à la fin
+ * de chaque tour allié, sauf celui où elle les obtient). Ultime avec Rugissement : CRIT +28 %, DGT
+ * CRIT +65 % à tous (tant que le Rugissement dure), 380 %. Talent : ATQ normale +80 % ATQ et
+ * robustesse ×2 (1 tour de recharge). Traces : DGT imaginaires des alliés +12 % ; +2 énergie par
+ * action alliée sous Rugissement. E1 VIT +10 % 2 tours au départ ; E4 +30 % DGT sous Rugissement ;
+ * E6 ultime → +1 cumul. */
+function yukongUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    if (E(a, 6)) s.g.cordes = Math.min(2, (s.g.cordes || 0) + 1);
+    if (s.g.cordes > 0) s.g.yukongCrit = true;
+    s.hit(a, a.atk * nv(a, 3.8, "Ultra"), "imag", [["boss", 1, 30]], { kind: "ult" });
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.yukong = {
+  make: (s, st) => {
+    const u = unit("yukong", "imag", st, { energy: 65, ecost: 130 });
+    if (E(u, 1)) s.yukongE1 = true;
+    return u;
+  },
+  ult: yukongUlt,
+  turn(s, a) {
+    yukongUlt(s, a);
+    if (!(s.g.cordes > 0) && s.peutPC(1)) {
+      s.depensePC();
+      s.g.cordes = 2;
+      s.g.cordesGarde = true;
+      s.cibler(a, s.allies);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      const t = !(a.cdTalent > 0);
+      s.hit(a, a.atk * (nv(a, 1, "Normal") + (t ? nv(a, 0.8, "Talent") : 0)), "imag", [[!s.arms.L.br ? "L" : "boss", 1, t ? 20 : 10]], { kind: "basic" });
+      a.cdTalent = t ? 2 : a.cdTalent - 1;
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Jingliu (version renforcée par défaut : tout sur les PV max) --- compétence 150 % PV +1
+ * Syzygie (+15 énergie) ; ultime 180 % PV + 90 % adjacents, +1 Syzygie (+20 % en Migration).
+ * À 2 Syzygies : Migration spectrale (+1 Syzygie, avance de 100 %, CRIT +50 %) ; compétence
+ * renforcée 150 % PV + 75 % adjacents, sans PC, −1 Syzygie (+8 énergie) ; chaque attaque en
+ * Migration retire 5 % des PV max des coéquipiers ; Clair de lune : DGT CRIT +44 % par allié qui
+ * perd des PV (5) ; 20 pertes de PV alliées → +1 Syzygie. Syzygie max 4 ; à la limite : DÉF
+ * ignorée 25 % à la prochaine attaque. E1 DGT CRIT +24 % 1 tour ; E2 compétence renforcée +80 %
+ * après l'ultime ; E6 +1 Syzygie et limite +1, DGT CRIT +50 % en Migration. */
+function jlSyz(s, a, n) {
+  const max = (a.renforce ? 4 : 3) + (E(a, 6) && a.migration ? 1 : 0);
+  a.syz = Math.min(max, a.syz + n);
+  if (a.syz >= max) a.ignProchaine = true;
+  if (!a.migration && a.syz >= 2) {
+    a.migration = true;
+    if (a.renforce) a.syz = Math.min(max + (E(a, 6) ? 1 : 0), a.syz + 1);
+    if (E(a, 6)) a.syz += 1;
+    a.av = 0;
+  }
+}
+function jlConsomme(s, a) {
+  if (!a.migration) return;
+  for (const x of s.allies) if (x !== a) s.lose(x, x.max * (a.renforce ? 0.05 : 0.04), true);
+}
+function jlOpts(a, kind) {
+  const o = { kind, cr_bonus: a.migration ? 0.5 : 0, cd_bonus: (a.migration ? 0.44 * Math.min(5, a.lune || 0) + (E(a, 6) ? 0.5 : 0) : 0) + ((a.buffs.jlE1 || 0) > 0 ? 0.24 : 0) };
+  if (a.ignProchaine) {
+    o.def_ign = 0.25;
+    a.ignProchaine = false;
+  }
+  return o;
+}
+function jlUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    jlConsomme(s, a);
+    const st = a.renforce ? a.max : a.atk;
+    const m = a.renforce ? nv(a, 1.8, "Ultra") : nv(a, 3, "Ultra");
+    s.hit(a, st * m, "ice", [["boss", 1, 30], ["L", 0.5, 20], ["R", 0.5, 20]], { ...jlOpts(a, "ult"), dmg_bonus: a.migration ? 0.2 : 0 });
+    jlSyz(s, a, 1);
+    if (E(a, 1)) a.buffs.jlE1 = 2;
+    if (E(a, 2)) a.e2 = true;
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.jingliu = {
+  make: (s, st) => unit("jingliu", "ice", st, { energy: 70, ecost: 140, syz: 0, lune: 0, pertes: 0 }),
+  ult: jlUlt,
+  turn(s, a) {
+    jlUlt(s, a);
+    const st = a.renforce ? a.max : a.atk;
+    if (a.migration) {
+      jlConsomme(s, a);
+      const m = a.renforce ? nv(a, 1.5, "BPSkill") : nv(a, 2.5, "BPSkill");
+      s.hit(a, st * m, "ice", [["boss", 1, 20], ["L", 0.5, 10], ["R", 0.5, 10]], { ...jlOpts(a, "skill"), dmg_bonus: a.e2 ? 0.8 : 0 });
+      a.e2 = false;
+      a.syz -= 1;
+      if (E(a, 1)) a.buffs.jlE1 = 2;
+      s.gain(a, 30 + (a.renforce ? 8 : 0));
+      if (a.syz <= 0) {
+        a.migration = false;
+        a.lune = 0;
+      }
+    } else if (s.peutPC()) {
+      s.depensePC();
+      s.hit(a, st * (a.renforce ? nv(a, 1.5, "BPSkill") : nv(a, 2, "BPSkill")), "ice", [["boss", 1, 20]], jlOpts(a, "skill"));
+      s.gain(a, 30 + (a.renforce ? 15 : 0));
+      if (!a.renforce) fwd(s, a, 0.1);
+      jlSyz(s, a, 1);
+    } else {
+      s.hit(a, a.renforce ? 0.5 * a.max : a.atk, "ice", [["boss", 1, 10]], jlOpts(a, "basic"));
+      s.gagnePC();
+      s.gain(a, 20);
+    }
+    a.lastSkill = true;
+  },
+};
+
+/* --- Huohuo (version renforcée par défaut) --- compétence : soin 24 % PV max + 640 à la cible,
+ * 19,2 % + 512 aux adjacents ; ultime : +20 % de l'énergie max de chaque coéquipier, ATQ +40 %
+ * 2 tours (+24 % si énergie max ≥ 160). Intervention divine 3 tours (compétence ou ultime ; 2 au
+ * départ, +30 énergie) : au début du tour d'un allié ou quand il lance son ultime, soigne cet allié
+ * et le plus bas de 4,5 % + 120, puis tous ceux à ≤ 50 % (6 fois), +1 énergie par soin. E1 durée
+ * +1, VIT +12 % à tous ; E6 allié soigné : DGT +50 % 2 tours. */
+function huoSoin(s, a, x, k, plat) {
+  s.heal(x, (a.max * k + plat) * (1 + a.healB));
+  if (E(a, 6)) x.buffs.huoE6 = 3;
+  s.cibler(a, [x], true);
+}
+function huoDivine(s, a, x) {
+  if (!(a.divine > 0) || !(a.divN > 0)) return;
+  a.divN -= 1;
+  huoSoin(s, a, x, nv(a, 0.045, "Talent"), nv(a, 120, "Talent"));
+  const low = plusBas(s);
+  if (low !== x) huoSoin(s, a, low, nv(a, 0.045, "Talent"), nv(a, 120, "Talent"));
+  for (const y of s.allies) if ((y.hp - y.over) / y.max <= 0.5) huoSoin(s, a, y, nv(a, 0.045, "Talent"), nv(a, 120, "Talent"));
+  s.gain(a, 1);
+}
+function huoDonne(s, a) {
+  a.divine = (a.renforce ? 3 : 2) + (E(a, 1) ? 1 : 0);
+  a.divN = 6;
+}
+function huoUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    for (const x of s.allies) if (x !== a && x.energy !== null && x.ecost) {
+      x.energy += nv(a, 0.2, "Ultra") * x.ecost;
+      x.buffs.huoAtk = 3;
+      x.huoAtk = nv(a, 0.4, "Ultra") + (a.renforce && x.ecost >= 160 ? 0.24 : 0);
+    }
+    if (a.renforce) huoDonne(s, a);
+    s.cibler(a, s.allies.filter((x) => x !== a));
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.huohuo = {
+  make: (s, st) => {
+    const u = unit("huohuo", "wind", st, { energy: 70, ecost: 140, divine: 0, divN: 0 });
+    if (u.renforce) u.energy += 30;
+    u.divine = u.renforce ? 2 : 1;
+    u.divN = 6;
+    return u;
+  },
+  ult: huoUlt,
+  turn(s, a) {
+    if (a.divine > 0) a.divine -= 1;
+    huoUlt(s, a);
+    const low = plusBas(s);
+    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0 || !(a.divine > 0)) && s.peutPC(1)) {
+      s.depensePC();
+      const r = a.renforce;
+      huoSoin(s, a, low, r ? nv(a, 0.24, "BPSkill") : nv(a, 0.21, "BPSkill"), r ? nv(a, 640, "BPSkill") : nv(a, 560, "BPSkill"));
+      for (const x of s.allies) if (x !== low && x !== a) huoSoin(s, a, x, (r ? 0.192 : 0.168) * 0.5, (r ? 512 : 448) * 0.5);
+      huoDonne(s, a);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.max * nv(a, 0.5, "Normal"), "wind", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Yunli --- attaquée : +15 énergie et contre 120 % + 60 % adjacents (ATQ +30 % 1 tour,
+ * trace ; E2 DÉF ignorée 20 %). Ultime (240 d'énergie, en consomme 120) : Parade (provoque tous
+ * les ennemis, DGT subis −20 %) ; le contre suivant devient Sens de l'éradication (220 % + 110 %,
+ * puis 6 × 72 % ; E1 +3 frappes, +20 %), DGT CRIT +100 % ; sans contre, Sens de l'entaille à la
+ * fin. DGT de ces contres = DGT d'ultime. Compétence : soin 30 % ATQ + 200, 120 % + 60 %. */
+function yunliContre(s, a, src, renf) {
+  const e2 = E(a, 2) ? 0.2 : 0;
+  const atk = a.atk + ((a.buffs.yunliAtk || 0) > 0 ? 0.3 * a.batk : 0);
+  if (renf) {
+    const o = { kind: "ult", cd_bonus: 1, def_ign: e2, dmg_bonus: E(a, 1) ? 0.2 : 0 };
+    s.hit(a, atk * nv(a, 2.2, "Ultra"), "phys", [[src, 1, 20], ...["boss", "L", "R"].filter((x) => x !== src).map((x) => [x, 0.5, 10])], o);
+    for (let i = 0; i < 6 + (E(a, 1) ? 3 : 0); i++) s.hit(a, atk * nv(a, 0.72, "Ultra"), "phys", [[s.choice(["boss", "L", "R"]), 1, 3]], { ...o, attack: false });
+  } else {
+    s.hit(a, atk * nv(a, 1.2, "Talent"), "phys", [[src, 1, 10], ...["boss", "L", "R"].filter((x) => x !== src).map((x) => [x, 0.5, 5])], { kind: "fua", def_ign: e2 });
+  }
+  a.buffs.yunliAtk = 2;
+}
+function yunliUlt(s, a, free = false) {
+  if (free || a.energy >= 120) {
+    if (!free) a.energy -= 120;
+    a.parade = true;
+    a.aggroMult = 1000;
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.yunli = {
+  make: (s, st) => unit("yunli", "phys", st, { energy: 120, ecost: 240 }),
+  ult: yunliUlt,
+  turn(s, a) {
+    if (a.parade) {
+      // Pas de contre pendant la Parade : Sens de l'entaille à la fin.
+      a.parade = false;
+      a.aggroMult = 1;
+      yunliContre(s, a, "boss", true);
+    }
+    yunliUlt(s, a);
+    if (s.peutPC()) {
+      s.depensePC();
+      s.heal(a, a.atk * nv(a, 0.3, "BPSkill") + nv(a, 200, "BPSkill"));
+      s.hit(a, a.atk * nv(a, 1.2, "BPSkill"), "phys", [["boss", 1, 20], ["L", 0.5, 10], ["R", 0.5, 10]], { kind: "skill" });
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "phys", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Lingsha + Fuyuan --- compétence 80 % sur tous, soin 14 % ATQ + 420 à tous, Fuyuan avance de
+ * 20 % (invoqué la 1re fois : VIT 90, 3 actions, +3 par compétence, 5 max). Fuyuan : ATQ de suivi
+ * 75 % sur tous + 75 % sur un ennemi, soin 12 % + 360 à tous (E4 : 40 % ATQ au plus bas ; E6 :
+ * 4 × 50 % en plus, toutes RÉS −20 % tant qu'il est là). Ultime : Embrumé (DGT de rupture subis
+ * +25 %, 2 tours), 150 % sur tous, soin 12 % + 360, Fuyuan avance de 100 % (E2 : Rupture +40 % à
+ * tous 3 tours). Traces : ATQ +25 % de l'effet de Rupture (max 50 %), soins +10 % (max 20 %) ;
+ * ATQ normale +10 énergie ; un allié perd des PV et quelqu'un est à ≤ 60 % → suivi gratuit (2 tours). */
+function lingSoins(s, l, k, plat) {
+  for (const x of s.allies) s.heal(x, (l.atk * k + plat) * (1 + l.healB + Math.min(0.2, 0.1 * l.brk)));
+  s.cibler(l, s.allies, true);
+}
+function fuyuanAttaque(s, l) {
+  s.hit(l, l.atk * nv(l, 0.75, "Talent"), "fire", AOE(10), { kind: "fua" });
+  s.hit(l, l.atk * nv(l, 0.75, "Talent"), "fire", [[s.choice(["boss", "L", "R"]), 1, 5]], { kind: "fua", attack: false });
+  if (E(l, 6)) for (let i = 0; i < 4; i++) s.hit(l, l.atk * 0.5, "fire", [[s.choice(["boss", "L", "R"]), 1, 3]], { kind: "fua", attack: false });
+  lingSoins(s, l, nv(l, 0.12, "Talent"), nv(l, 360, "Talent"));
+  if (E(l, 4)) s.heal(plusBas(s), 0.4 * l.atk);
+}
+function lingFuyuan(s, l, n) {
+  if (!s.fuyuan) {
+    const f = new U({ name: "fuyuan", elem: "fire", hp: 1, spd: 90, energy: null, owner: l });
+    f.actions = 0;
+    s.fuyuan = f;
+    s.extra.push(f);
+  }
+  s.fuyuan.actions = Math.min(5, s.fuyuan.actions + n);
+}
+function lingUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.g.embrume = 2;
+    s.hit(a, a.atk * nv(a, 1.5, "Ultra"), "fire", AOE(20), { kind: "ult" });
+    lingSoins(s, a, nv(a, 0.12, "Ultra"), nv(a, 360, "Ultra"));
+    if (s.fuyuan) s.fuyuan.av = 0;
+    if (E(a, 2)) for (const x of s.allies) x.buffs.lingE2 = 4;
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.lingsha = {
+  make: (s, st) => {
+    const u = unit("lingsha", "fire", st, { energy: 55, ecost: 110 });
+    u.atk += Math.min(0.5, 0.25 * u.brk) * u.batk;
+    return u;
+  },
+  ult: lingUlt,
+  turn(s, a) {
+    if (s.g.embrume > 0) s.g.embrume -= 1;
+    if (a.cdUrg > 0) a.cdUrg -= 1;
+    lingUlt(s, a);
+    if ((!s.fuyuan || s.fuyuan.actions <= 2) && s.peutPC(1)) {
+      s.depensePC();
+      s.hit(a, a.atk * nv(a, 0.8, "BPSkill"), "fire", AOE(10), { kind: "skill" });
+      lingSoins(s, a, nv(a, 0.14, "BPSkill"), nv(a, 420, "BPSkill"));
+      lingFuyuan(s, a, 3);
+      fwd(s, s.fuyuan, 0.2);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "fire", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 30);
+      a.lastBasic = true;
+    }
+  },
+};
+KITS.fuyuan = {
+  make: () => null,
+  ult: () => {},
+  turn(s, f) {
+    fuyuanAttaque(s, f.owner);
+    f.actions -= 1;
+    if (f.actions <= 0) {
+      f.alive = false;
+      s.extra.splice(s.extra.indexOf(f), 1);
+      s.fuyuan = null;
     }
   },
 };
