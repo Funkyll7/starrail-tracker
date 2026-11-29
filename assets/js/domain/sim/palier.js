@@ -67,6 +67,16 @@ export const UTILES = {
   asta: ["spd"],
   tingyun: ["atk_pct", "spd"],
   lynx: ["hp_pct", "spd"],
+  aglaea: ["atk_pct", "cr", "cd", "spd"],
+  dhil: ["atk_pct", "cr", "cd", "spd"],
+  yanqing: ["atk_pct", "cr", "cd", "spd"],
+  welt: ["atk_pct", "cr", "cd", "spd"],
+  march: ["atk_pct", "cr", "cd", "spd"],
+  qingque: ["atk_pct", "cr", "cd", "spd"],
+  sushang: ["atk_pct", "cr", "cd", "spd"],
+  arlan: ["atk_pct", "cr", "cd", "spd"],
+  danheng: ["atk_pct", "cr", "cd", "spd"],
+  xueyi: ["atk_pct", "cr", "cd", "spd"],
 };
 
 /** Base (perso + cône) d'une stat : exacte après import UID, estimée sinon. */

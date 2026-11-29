@@ -16,7 +16,7 @@ export const ID_KIT = {
   castorice: "1407", rmc: "8008", tribbie: "1403", luocha: "1203", sunday: "1313", ruanmei: "1303",
   robin: "1309", aventurine: "1304", gallagher: "1301", feixiao: "1220", moze: "1223", acheron: "1308",
   jiaoqiu: "1218", pela: "1106", blackswan: "1307", theherta: "1401", himeko: "1003", bronya: "1101",
-  luciole: "1310", kafka: "1005", seele: "1102", clara: "1107", archer: "1015", hysilens: "1410", danhengpt: "1414", phainon: "1408", fuxuan: "1208", hanya: "1215", bailu: "1211", gepard: "1104", luka: "1111", hook: "1109", natasha: "1105", guinaifen: "1210", sampo: "1108", serval: "1103", asta: "1009", tingyun: "1202", lynx: "1110",
+  luciole: "1310", kafka: "1005", seele: "1102", clara: "1107", archer: "1015", hysilens: "1410", danhengpt: "1414", phainon: "1408", fuxuan: "1208", hanya: "1215", bailu: "1211", gepard: "1104", luka: "1111", hook: "1109", natasha: "1105", guinaifen: "1210", sampo: "1108", serval: "1103", asta: "1009", tingyun: "1202", lynx: "1110", aglaea: "1402", dhil: "1213", yanqing: "1209", welt: "1004", march: "1224", qingque: "1201", sushang: "1206", arlan: "1008", danheng: "1002", xueyi: "1214",
 };
 
 /** Table des compétences relevées, regroupées par type, pour un perso du jeu. */

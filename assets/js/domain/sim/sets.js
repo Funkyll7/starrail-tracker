@@ -268,6 +268,7 @@ export const VIT_BASE = {
   archer: 105, hysilens: 102, danhengpt: 97, phainon: 94, fuxuan: 100, hanya: 110,
   bailu: 98, gepard: 92, luka: 103, hook: 94, natasha: 98,
   guinaifen: 106, sampo: 102, serval: 104, asta: 106, tingyun: 112, lynx: 100,
+  aglaea: 102, dhil: 102, yanqing: 109, welt: 102, march: 102, qingque: 98, sushang: 107, arlan: 102, danheng: 110, xueyi: 103,
 };
 
 /** Configurations candidates pour un perso (4p pertinents + toutes les paires 2+2). */

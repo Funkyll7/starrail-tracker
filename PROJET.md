@@ -248,6 +248,7 @@ combat — résistance aux effets, ennemi vaincu… — sont notées « sans eff
 | Fu Xuan, Bailu, Hanya, Gepard | fidèle | ✓ | Gepard : RÉS aux effets du boss supposée à 40 % pour le gel |
 | Luka, Hook, Natasha | fidèle | ✓ | Saignement plafonné à 338 % ATQ (règle du jeu pour les boss) |
 | Guinaifen, Sampo, Serval, Asta, Tingyun, Lynx | fidèle | ✓ | chances d'application : base × (1 + chances d'app.) × (1 − 40 %), RÉS du boss supposée |
+| Aglaé + Costumière, Dan Heng • IL, Yanqing, Welt (renforcé), March 7th (Chasse), Qingque, Sushang, Arlan, Dan Heng, Xueyi | fidèle | ✓ | Qingque : tuiles tirées au hasard ; Xueyi : Karma = robustesse retirée / 10 ; ralentissements appliqués à la VIT du boss |
 | Voie de l'Allégresse (Aha, Yao Guang…) | **non simulés** | — | formule générale trouvée (comidégâts = 7535,107 × multiplicateur × CRIT × (1 + Allégresse) × Panache × (1 + Merrymake) × DÉF × RÉS × vulnérabilité ; Panache = 1 + 5P / (P + 240) ; Aha joue à VIT 80 + VIT/5 + /10 + /20 + /40 des persos de l'Allégresse), mais le kit d'Aiôn ★ Aha (Souhaissence, Béatitude, Dette d'Allégresse) et le gain de Panache par perso ne sont pas documentés |
 | tous les autres (~55) | générique | E3/E5 exactes ; E1/2/4/6 lues en partie (≈) | buffs, malus, ATQ de suivi, transformations, talents |
 
@@ -368,6 +369,9 @@ d'où les deux secours (collage, workflow GitHub).
   fragile / timing. Luocha : caverne 2p ATQ + 2p VIT (dit par le joueur), planaire et
   cône à renseigner.
 
+- **2026-11-30** — kits exacts de 10 persos du compte (Aglaé et la Costumière, mnémesprit
+  visé et invoqué comme Mem ; Dan Heng • IL et ses Écailles sacrées ; Yanqing ; Welt ;
+  March 7th Chasse et son Maître ; Qingque et ses tuiles ; Sushang ; Arlan ; Dan Heng ; Xueyi).
 - **2026-11-29 (nuit, fin)** — kits exacts de Guinaifen, Sampo, Serval, Asta, Tingyun, Lynx
   (persos du compte sans stats relevées : prêts dès qu'on saisit leurs stats). Soins
   continus génériques. Formule des comidégâts documentée (§5 ter) pour une prochaine étape.
