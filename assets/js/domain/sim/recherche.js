@@ -15,18 +15,86 @@
  */
 
 import { simulateEnsemble } from "./battle.js";
-import { equipePourSim, kitSimule } from "./profils.js";
+import { equipePourSim, niveauSim, aDesStats } from "./profils.js";
 import { optimiserTout } from "./optimiseur.js";
 import { moyenne, resumeCourt } from "./palier.js";
 
 export const BUFFS = ["force", "innervation", "momentum"];
 
-/** Persos simulables du compte, hors exclus (ex. l'équipe du Nœud 1). */
+/**
+ * Persos simulables du compte, hors exclus : un modèle (codé ou générique) ET des
+ * stats relevées. Sans stats, on ne simule pas : ce serait inventer le perso.
+ */
 export function vivier(personnages, exclus = []) {
   return Object.values(personnages)
-    .filter((p) => !p.supprime && kitSimule(p.kit) && !exclus.includes(p.id))
+    .filter((p) => !p.supprime && niveauSim(p) && aDesStats(p) && !exclus.includes(p.id))
     .map((p) => p.id)
     .sort();
+}
+
+/* --------------------------- recherche locale --------------------------- */
+
+const SOUTIENS = ["tribbie", "rmc", "sunday", "robin", "ruanmei", "bronya"];
+const SURVIE = ["luocha", "gallagher", "aventurine", "fuxuan", "bailu", "natasha", "gepard", "danhengpermansorterrae", "lynx"];
+
+/**
+ * Équipes de départ : les équipes du Nœud 2 enregistrées, plus une par DPS du
+ * vivier (DPS + soin + deux soutiens), pour couvrir des styles différents.
+ */
+export function departs(personnages, ids, equipes = []) {
+  const out = [];
+  const vu = new Set();
+  const ajouter = (m) => {
+    const t = [...new Set(m.filter((x) => ids.includes(x)))];
+    if (t.length !== 4) return;
+    const k = t.slice().sort().join("|");
+    if (!vu.has(k)) {
+      vu.add(k);
+      out.push(t);
+    }
+  };
+  for (const e of equipes) if (e.noeud === 2 && !e.supprime) ajouter(e.membres);
+  const survie = SURVIE.filter((x) => ids.includes(x));
+  const soutiens = SOUTIENS.filter((x) => ids.includes(x));
+  const dps = ids.filter((x) => !SURVIE.includes(x) && !SOUTIENS.includes(x));
+  for (const d of dps) {
+    const autres = soutiens.filter((x) => x !== d);
+    ajouter([d, survie[0] || ids.find((x) => x !== d), autres[0], autres[1] || ids.find((x) => ![d, survie[0], autres[0]].includes(x))]);
+  }
+  return out;
+}
+
+/**
+ * Montée de colline : on essaie de remplacer chaque membre par chaque autre perso
+ * du vivier, on garde le meilleur échange, et on recommence tant que ça progresse.
+ * Renvoie toutes les équipes évaluées (pour le classement final).
+ */
+export function rechercheLocale({ membres, personnages, ensemble, ids, buff = "momentum", n = 8, maxPas = 6 }) {
+  const cache = new Map();
+  const note = (m) => {
+    const k = m.slice().sort().join("|");
+    if (!cache.has(k)) {
+      const r = evaluerEquipe(ordonner(m, personnages), personnages, buff, ensemble, n);
+      cache.set(k, { membres: ordonner(m, personnages), buff, moy: moyenne(r), med: r.med });
+    }
+    return cache.get(k);
+  };
+  let courant = note(membres);
+  for (let pas = 0; pas < maxPas; pas++) {
+    let mieux = null;
+    for (let i = 0; i < 4; i++) {
+      for (const c of ids) {
+        if (courant.membres.includes(c)) continue;
+        const essai = courant.membres.slice();
+        essai[i] = c;
+        const r = note(essai);
+        if (r.moy > (mieux ? mieux.moy : courant.moy) + 1) mieux = r;
+      }
+    }
+    if (!mieux) break;
+    courant = mieux;
+  }
+  return { meilleure: courant, visites: [...cache.values()] };
 }
 
 export function combinaisons(ids, k = 4) {
@@ -82,8 +150,13 @@ export function listeEssais(personnages, exclus = [], buffs = BUFFS) {
  * Tours 2 et 3. `crible` = résultat du tour 1 (toutes équipes confondues).
  */
 export function finir({ crible, personnages, inventaire = [], ensemble, cible, confiance = 0.5, top = 3, onProgress = () => {} }) {
-  const affines = crible
-    .slice()
+  // Une même équipe (dans n'importe quel ordre) et un même bonus ne comptent qu'une fois.
+  const uniques = new Map();
+  for (const e of crible) {
+    const k = `${e.membres.slice().sort().join("|")}#${e.buff}`;
+    if (!uniques.has(k) || uniques.get(k).moy < e.moy) uniques.set(k, e);
+  }
+  const affines = [...uniques.values()]
     .sort((a, b) => b.moy - a.moy)
     .slice(0, 15)
     .map((e, i) => {
@@ -120,8 +193,45 @@ export function finir({ crible, personnages, inventaire = [], ensemble, cible, c
   };
 }
 
+/** Au-delà de ce nombre de persos, la liste complète devient trop longue : recherche locale. */
+export const SEUIL_COMPLET = 18;
+
+/** Les équipes visitées, évaluées sous les trois bonus (pour l'affinage). */
+export function completerBuffs({ visites, personnages, ensemble, n = 8 }) {
+  const vus = new Set();
+  const meilleures = visites
+    .slice()
+    .sort((a, b) => b.moy - a.moy)
+    .filter((v) => {
+      const k = v.membres.slice().sort().join("|");
+      if (vus.has(k)) return false;
+      vus.add(k);
+      return true;
+    })
+    .slice(0, 40);
+  const out = visites.slice();
+  for (const v of meilleures) {
+    for (const buff of BUFFS) {
+      if (buff === v.buff) continue;
+      const r = evaluerEquipe(v.membres, personnages, buff, ensemble, n);
+      out.push({ membres: v.membres, buff, moy: moyenne(r), med: r.med });
+    }
+  }
+  return out;
+}
+
 /** Tout d'un coup (tests Node, ou repli sans workers). */
 export function chercherMeilleures(o) {
+  const ids = vivier(o.personnages, o.exclus || []);
+  if (ids.length > SEUIL_COMPLET) {
+    const visites = [];
+    for (const m of departs(o.personnages, ids, o.equipes || [])) {
+      visites.push(...rechercheLocale({ membres: m, personnages: o.personnages, ensemble: o.ensemble, ids }).visites);
+      (o.onProgress || (() => {}))({ etape: "recherche", fait: visites.length, total: 0 });
+    }
+    const crible = completerBuffs({ visites, personnages: o.personnages, ensemble: o.ensemble });
+    return { ...finir({ ...o, crible }), mode: "locale", vivier: ids };
+  }
   const essais = listeEssais(o.personnages, o.exclus || []);
   const crible = [];
   const pas = 200;
@@ -129,7 +239,7 @@ export function chercherMeilleures(o) {
     crible.push(...criblerMorceau({ essais: essais.slice(i, i + pas), personnages: o.personnages, ensemble: o.ensemble }));
     (o.onProgress || (() => {}))({ etape: "crible", fait: Math.min(essais.length, i + pas), total: essais.length });
   }
-  return finir({ ...o, crible });
+  return { ...finir({ ...o, crible }), mode: "complet", vivier: ids };
 }
 
 export { resumeCourt };

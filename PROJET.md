@@ -31,6 +31,7 @@ assets/js/
       profils.js            perso → stats du simulateur ; ÉQUIPEMENT HYPOTHÉTIQUE (cf. §5 bis)
       sets.js               catalogue des sets (4p, types 2p, planaires) et de leurs effets
       catalogue-cones.js    cônes Souvenir / Harmonie / Abondance aux effets VÉRIFIÉS
+      kits-auto.js          GÉNÉRÉ : kit générique de chacun des 99 persos du jeu (cf. §5 ter)
       palier.js             optimiseur « quels rolls pour tel score »
       optimiseur.js         « tout essayer » : cônes possédés → sets → rolls
       recherche.js          « Top 3 » : toutes les équipes du compte × bonus, puis équipement
@@ -46,10 +47,15 @@ assets/js/
 data/
   compte.json               LE COMPTE (écrit par le site)
   boss/as-4.7-noeud2.json   mécaniques, ensemble calé, runs réelles de référence
+  reference/                GÉNÉRÉ par tools/extraire_donnees.py (données du jeu 4.7, en français) :
+    persos.json             99 persos : base niv. 80, compétences (texte + valeurs), traces, eidolons
+    cones.json              172 cônes : base niv. 80, passif S1→S5, bonus de stats
+    sets.json               64 sets : textes 2p/4p, bonus de stats
   import/                   réponses Mihomo brutes écrites par le workflow Import UID
 .github/workflows/import-uid.yml   secours d'import côté GitHub
 tools/
-  battle.py                 RÉFÉRENCE Python du simulateur
+  extraire_donnees.py       données du jeu (StarRailRes) → data/reference/ + kits-auto.js
+  battle.py                 ANCIENNE référence Python (figée au 2026-11-29 ; le JS fait foi depuis)
   calibrate.py              calage (H, K, Hh) sur les runs réelles (référence Python)
   calibrate.mjs             recalage en JS, en simulant COMME LE SITE (stats et sets du compte)
   test_sim.mjs              le JS retombe-t-il sur les runs réelles ?
@@ -146,6 +152,39 @@ comme une DIFFÉRENCE (`profils.js › equipementHypothetique` + `statsPourSim(�
 Limite assumée : si le cône ou le planaire actuel n'est pas renseigné (ou hors
 catalogue), ses effets ne peuvent pas être retirés ; l'interface le signale.
 
+## 5 ter. Données du jeu et qualité des kits
+
+Source : github.com/Mar-7th/StarRailRes, dossier `index_new/fr` (+ `en`), version 4.7
+(le jeu de données de l'API Mihomo). `tools/extraire_donnees.py` (mode d'emploi en
+tête du fichier) produit `data/reference/` et `kits-auto.js`. À relancer à chaque
+version du jeu.
+
+Trois niveaux de modèle (`profils.js › niveauSim`), affichés dans le site :
+- **fidèle** : kit codé à la main et relu ligne à ligne sur les données 4.7 —
+  Castorice, Pionnier Souvenir, Tribbie, Luocha, Sunday, Feixiao, Ruan Mei, Robin,
+  Aventurine, Gallagher, Acheron (+ Jiaoqiu, Pela, Cygne noir, Moze, La Grande Herta,
+  Himeko : multiplicateurs relus, mécaniques encore simplifiées), Bronya, Luciole ;
+- **générique** (`creerKitAuto`) : multiplicateurs, cibles, coût en PV, soins,
+  boucliers et énergie lus dans les textes officiels ; PAS de buffs, malus, ATQ de
+  suivi, transformations ni talents. Un perso générique est sous-estimé ;
+- aucun : pas de stats relevées → jamais simulé (on n'invente pas un perso).
+
+Relecture du 2026-11-29 (écarts corrigés) : Feixiao (ATQ de suivi du talent, +48 % ATQ,
++36 % DGT CRIT ult/suivi, 3 points au départ, efficacité de Rupture ×2 hors Rupture,
+ultime exclu du comptage), Tribbie (DGT de zone PAR cible, cumuls +72 %, suivi 1 fois
+par allié, attaque normale en éventail), Luocha (soin automatique à 50 % PV sans tour),
+Castorice (+10 % DGT d'équipe à l'invocation, VIT +40 % à PV ≥ 50 %), Pionnier (avance
+30 %), Ruan Mei (VIT +10 % équipe, bonus de DGT selon l'effet de Rupture, +5 énergie),
+Robin (ATQ du Concerto, +2 énergie par attaque, avance 25 %), Aventurine (+15 % DGT CRIT,
+boucliers de départ), Gallagher (Coup de fouet, avance 100 %), Acheron (5 points).
+Erreur structurelle corrigée : l'EFFET de Rupture était utilisé comme EFFICACITÉ de
+Rupture (robustesse retirée). Après corrections, boss recalé : H × 2,5, K × 2
+(`calage.facteurs` ; erreur 39, record dans la plage simulée).
+
+Limite connue : le remplissage de la bulle par les coups du boss n'est calé que sur
+des équipes Castorice (qui se vident elles-mêmes leurs PV). Les équipes sans perte de
+PV volontaire sont donc les moins sûres du modèle.
+
 ## 6. Les optimiseurs
 
 ### 6.1 Tout essayer (`domain/sim/optimiseur.js`)
@@ -168,9 +207,12 @@ gain ≥ 8 points. TOUT est testé et peut être retenu, y compris ce qui ralent
 
 ### 6.2 Top 3 (`domain/sim/recherche.js`, onglet Top 3)
 
-1. crible : toutes les équipes de 4 parmi les persos simulés du compte × 3 bonus
-   (17 persos → 7140 essais), 24 combats chacun, réparti sur plusieurs workers
-   (`calcul.js › chercherTop3`) ;
+Vivier = persos avec un modèle ET des stats relevées (32 au 2026-11-29).
+1. jusqu'à 18 persos : liste complète (toutes les équipes × 3 bonus) ; au-delà :
+   **recherche locale** — une équipe de départ par DPS (+ les équipes du Nœud 2
+   enregistrées), puis on essaie tous les remplacements d'un membre, tant que ça
+   progresse ; les 40 meilleures équipes visitées sont réévaluées sous les 3 bonus.
+   Réparti sur plusieurs workers (`calcul.js › chercherTop3`) ;
 2. affinage : les 15 meilleures, 120 combats ;
 3. équipement : les 6 meilleures passent par `optimiserTout` (cônes + sets, pas de
    rolls) ; classement final sur l'AV.
@@ -213,6 +255,9 @@ d'où les deux secours (collage, workflow GitHub).
 - Icônes : générées par un petit script PIL (étoile dorée, rail bleu) ; le SVG est la
   référence.
 
+- **2026-11-29** — données du jeu 4.7 extraites ; kits relus et corrigés ; kits
+  génériques pour tous les autres persos ; recherche locale sur tout le compte ;
+  kit officiel affiché dans chaque fiche (cf. §5 ter).
 - **2026-11-29** — affichage en POINTS partout (médiane, « bonne run » = 1 sur 10,
   chance d'atteindre la cible) ; l'AV ne reste que dans les runs saisies et le journal
   d'un combat.

@@ -694,7 +694,7 @@
   "luciole": {
    "id": "luciole",
    "nom": "Luciole",
-   "kit": null,
+   "kit": "luciole",
    "element": "fire",
    "voie": "Destruction",
    "rarete": 5,
@@ -729,7 +729,7 @@
    "reliques": [],
    "source": "uid",
    "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "maj": "2026-11-29T17:00:00.000Z"
   },
   "gepard": {
    "id": "gepard",
@@ -1009,7 +1009,7 @@
   "bronya": {
    "id": "bronya",
    "nom": "Bronya",
-   "kit": null,
+   "kit": "bronya",
    "element": "wind",
    "voie": "Harmonie",
    "rarete": 5,
@@ -1029,7 +1029,7 @@
    "reliques": [],
    "source": "captures",
    "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "maj": "2026-11-29T17:00:00.000Z"
   },
   "silverwolflv999": {
    "id": "silverwolflv999",

@@ -215,6 +215,9 @@ h2.inline { display: inline; }
 details > summary { cursor: pointer; color: var(--gold-2); }
 .pied { text-align: center; }
 
+.liste-kit { padding-left: 1rem; display: grid; gap: .45rem; font-size: .82rem; }
+.liste-kit li.actif b { color: var(--ok); }
+
 /* -------------------------------- top 3 --------------------------------- */
 .top3 { display: grid; gap: .8rem; }
 .top .rang { font-size: 1.4rem; font-weight: 800; color: var(--gold-2); }

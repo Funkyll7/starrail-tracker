@@ -20,8 +20,10 @@ const base = boss.calage.ensembleOrigine || boss.calage.ensemble;
 const runs = boss.runsReelles.filter((r) => !r.chanceuse);
 
 const res = [];
-for (const fh of [1.0, 1.1, 1.2, 1.25, 1.3, 1.35, 1.4, 1.5, 1.6]) {
-  for (const fk of [0.75, 1.0, 1.25]) {
+const FH = (process.env.FH || "1.0,1.2,1.4,1.6,1.8,2.0,2.2,2.5").split(",").map(Number);
+const FK = (process.env.FK || "0.5,0.75,1,1.5,2").split(",").map(Number);
+for (const fh of FH) {
+  for (const fk of FK) {
     const ens = base.map((P) => ({ ...P, H: P.H * fh, K: P.K * fk }));
     let err = 0;
     const detail = [];
@@ -36,4 +38,13 @@ for (const fh of [1.0, 1.1, 1.2, 1.25, 1.3, 1.35, 1.4, 1.5, 1.6]) {
   }
 }
 res.sort((a, b) => a.err - b.err);
+const chanceux = boss.runsReelles.filter((r) => r.chanceuse);
+for (const r of res.slice(0, 6)) {
+  const ens = base.map((P) => ({ ...P, H: P.H * r.fh, K: P.K * r.fk }));
+  const ctl = chanceux.map((c) => {
+    const s = simulateEnsemble(equipePourSim(c.equipe, compte.personnages).team, c.buff, ens, 80, 1000);
+    return `record ${c.av} dans [${s.p10.toFixed(0)}–${s.p90.toFixed(0)}]`;
+  });
+  r.detail.push(...ctl);
+}
 for (const r of res.slice(0, 6)) console.log(`err ${r.err.toFixed(0).padStart(4)}  H×${r.fh}  K×${r.fk}  | ${r.detail.join(" | ")}`);

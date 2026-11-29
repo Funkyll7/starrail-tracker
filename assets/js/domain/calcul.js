@@ -9,7 +9,7 @@ import { simulateEnsemble, combatDetaille } from "./sim/battle.js";
 import { equipePourSim } from "./sim/profils.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
-import { listeEssais, criblerMorceau, finir } from "./sim/recherche.js";
+import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
 
 let worker = null;
 let compteur = 0;
@@ -53,6 +53,7 @@ function surPlace(type, data, progres) {
   }
   if (type === "tout") return optimiserTout({ ...data, onProgress: progres || (() => {}) });
   if (type === "finir") return finir({ ...data, onProgress: progres || (() => {}) });
+  if (type === "buffs") return completerBuffs(data);
   return optimiser({ ...data, onProgress: progres || (() => {}) });
 }
 
@@ -75,6 +76,8 @@ export function calculer(type, data, progres) {
  */
 export async function chercherTop3(data, progres = () => {}) {
   const propre = JSON.parse(JSON.stringify(data));
+  const ids = vivier(propre.personnages, propre.exclus || []);
+  if (ids.length > SEUIL_COMPLET) return rechercheLocaleParallele(propre, ids, progres);
   const essais = listeEssais(propre.personnages, propre.exclus || []);
   const morceaux = [];
   for (let i = 0; i < essais.length; i += 150) morceaux.push(essais.slice(i, i + 150));
@@ -126,4 +129,61 @@ export async function chercherTop3(data, progres = () => {}) {
     }
   }
   return calculer("finir", { ...propre, crible }, progres);
+}
+
+/** Grand vivier : une montée de colline par équipe de départ, réparties sur les workers. */
+async function rechercheLocaleParallele(propre, ids, progres) {
+  const liste = departs(propre.personnages, ids, propre.equipes || []);
+  const nbW = Math.max(1, Math.min(6, (typeof navigator !== "undefined" && navigator.hardwareConcurrency) || 2) - 1);
+  const visites = [];
+  let faits = 0;
+  let pool = [];
+  try {
+    pool = Array.from({ length: nbW }, () => new Worker(new URL("./sim/worker.js", import.meta.url), { type: "module" }));
+  } catch {
+    pool = [];
+  }
+  const commun = { personnages: propre.personnages, ensemble: propre.ensemble, ids };
+  if (pool.length) {
+    let suivant = 0;
+    await Promise.all(pool.map((w) => new Promise((ok, ko) => {
+      const lancer = () => {
+        if (suivant >= liste.length) {
+          w.terminate();
+          ok();
+          return;
+        }
+        const k = suivant++;
+        w.onmessage = (e) => {
+          if (e.data.type === "erreur") {
+            w.terminate();
+            ko(new Error(e.data.message));
+            return;
+          }
+          if (e.data.type !== "fin") return;
+          visites.push(...e.data.res);
+          faits += 1;
+          progres({ etape: "recherche", fait: faits, total: liste.length });
+          lancer();
+        };
+        w.onerror = (err) => {
+          w.terminate();
+          ko(err);
+        };
+        w.postMessage({ id: k, type: "locale", data: { ...commun, departs: [liste[k]] } });
+      };
+      lancer();
+    })));
+  } else {
+    for (const m of liste) {
+      visites.push(...rechercheLocale({ ...commun, membres: m }).visites);
+      faits += 1;
+      progres({ etape: "recherche", fait: faits, total: liste.length });
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+  progres({ etape: "bonus", fait: 0, total: 1 });
+  const crible = await calculer("buffs", { visites, ...commun });
+  const r = await calculer("finir", { ...propre, crible }, progres);
+  return { ...r, mode: "locale", vivier: ids };
 }

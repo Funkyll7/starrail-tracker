@@ -3,7 +3,7 @@
  */
 
 import { h, svg, nb } from "../core/dom.js";
-import { NOM_KIT } from "../domain/sim/profils.js";
+import { niveauSim } from "../domain/sim/profils.js";
 
 export const ELEMENTS = {
   quantum: { nom: "Quantique", c: "var(--el-quantum)" },
@@ -42,9 +42,10 @@ export function nomPerso(compte, id) {
 }
 
 export function badgeSim(p) {
-  return p.kit && NOM_KIT[p.kit]
-    ? h("span", { class: "badge badge-sim", title: "Ce perso est modélisé dans le simulateur" }, "simulé")
-    : null;
+  const n = niveauSim(p);
+  if (n === "fidele") return h("span", { class: "badge badge-sim", title: "Kit codé et relu sur les données du jeu 4.7" }, "simulé");
+  if (n === "auto") return h("span", { class: "badge", title: "Kit générique lu dans les textes du jeu : DGT, soins, boucliers, coût en PV" }, "kit générique");
+  return null;
 }
 
 export function badgeSource(p) {

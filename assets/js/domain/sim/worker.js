@@ -10,7 +10,7 @@ import { simulateEnsemble, combatDetaille } from "./battle.js";
 import { equipePourSim } from "./profils.js";
 import { optimiser } from "./palier.js";
 import { optimiserTout } from "./optimiseur.js";
-import { criblerMorceau, finir } from "./recherche.js";
+import { criblerMorceau, finir, rechercheLocale, completerBuffs } from "./recherche.js";
 
 self.onmessage = (e) => {
   const { id, type, data } = e.data;
@@ -23,6 +23,10 @@ self.onmessage = (e) => {
     } else if (type === "combat") {
       const { team } = equipePourSim(data.membres, data.personnages);
       res = combatDetaille(team, data.buff, data.ensemble[0], data.seed || 1);
+    } else if (type === "locale") {
+      res = data.departs.flatMap((m) => rechercheLocale({ ...data, membres: m }).visites);
+    } else if (type === "buffs") {
+      res = completerBuffs(data);
     } else if (type === "crible") {
       res = criblerMorceau(data);
     } else if (type === "finir") {

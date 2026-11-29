@@ -26,17 +26,57 @@
     "momentum": "Élan inarrêtable — après un ultime : +40 % DGT CRIT et +100 % efficacité de Rupture pendant 3 tours"
   },
   "calage": {
-    "note": "PV effectifs du boss par phase (H), cumuls de bulle retirés par attaque (K) et soin du Parfum (Hh) ne sont pas publiés : ils sont calés sur les runs réelles ci-dessous. On simule avec les trois jeux et on regroupe.",
+    "note": "PV effectifs du boss par phase (H), cumuls de bulle retirés par attaque (K) et soin du Parfum (Hh) ne sont pas publiés : ils sont calés sur les runs réelles ci-dessous (tools/calibrate.mjs). On simule avec les trois jeux et on regroupe. `ensembleOrigine` = calage avant la correction des kits, multiplié par `facteurs`.",
     "ensemble": [
-      { "H": 2000000, "K": 2.0, "Hh": 0.05 },
-      { "H": 2500000, "K": 2.0, "Hh": 0.05 },
-      { "H": 1500000, "K": 1.5, "Hh": 0.05 }
-    ]
+      {
+        "H": 5000000,
+        "K": 4.0,
+        "Hh": 0.05
+      },
+      {
+        "H": 6250000,
+        "K": 4.0,
+        "Hh": 0.05
+      },
+      {
+        "H": 3750000,
+        "K": 3.0,
+        "Hh": 0.05
+      }
+    ],
+    "ensembleOrigine": [
+      {
+        "H": 2000000,
+        "K": 2.0,
+        "Hh": 0.05
+      },
+      {
+        "H": 2500000,
+        "K": 2.0,
+        "Hh": 0.05
+      },
+      {
+        "H": 1500000,
+        "K": 1.5,
+        "Hh": 0.05
+      }
+    ],
+    "facteurs": {
+      "H": 2.5,
+      "K": 2,
+      "date": "2026-11-29",
+      "raison": "kits corrigés d'après les données du jeu 4.7 (Feixiao, Tribbie, Luocha, Castorice, Pionnier) : le boss a été recalé (erreur 39 contre 33 avant correction ; le record 1255 tombe dans la plage simulée 1080–1578)"
+    }
   },
   "runsReelles": [
     {
       "date": "2026-11-29",
-      "equipe": ["castorice", "rmc", "tribbie", "luocha"],
+      "equipe": [
+        "castorice",
+        "rmc",
+        "tribbie",
+        "luocha"
+      ],
       "buff": "force",
       "score": 2745,
       "av": 1255,
@@ -45,7 +85,12 @@
     },
     {
       "date": "2026-11-29",
-      "equipe": ["castorice", "sunday", "rmc", "luocha"],
+      "equipe": [
+        "castorice",
+        "sunday",
+        "rmc",
+        "luocha"
+      ],
       "buff": "force",
       "score": 2368,
       "av": 1632,
@@ -53,7 +98,12 @@
     },
     {
       "date": "2026-11-29",
-      "equipe": ["castorice", "rmc", "tribbie", "luocha"],
+      "equipe": [
+        "castorice",
+        "rmc",
+        "tribbie",
+        "luocha"
+      ],
       "buff": "innervation",
       "score": 2615,
       "av": 1385,

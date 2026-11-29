@@ -210,7 +210,7 @@ export const CONES = [
 /** Voie de chaque kit simulé (pour savoir quels cônes il peut porter avec effet). */
 export const VOIE_KIT = {
   castorice: "Souvenir", rmc: "Souvenir", tribbie: "Harmonie", sunday: "Harmonie", ruanmei: "Harmonie",
-  robin: "Harmonie", luocha: "Abondance", gallagher: "Abondance",
+  robin: "Harmonie", luocha: "Abondance", gallagher: "Abondance", bronya: "Harmonie",
 };
 
 function normal(t) {

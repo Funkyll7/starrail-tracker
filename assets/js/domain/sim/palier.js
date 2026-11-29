@@ -45,6 +45,8 @@ export const UTILES = {
   blackswan: ["atk_pct", "spd"],
   theherta: ["atk_pct", "cr", "cd", "spd"],
   himeko: ["atk_pct", "cr", "cd", "spd"],
+  bronya: ["cd", "spd"],
+  luciole: ["atk_pct", "brk", "spd"],
 };
 
 /** Base (perso + cône) d'une stat : exacte après import UID, estimée sinon. */

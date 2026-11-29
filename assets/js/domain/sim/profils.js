@@ -20,6 +20,7 @@
 import { DEFAUTS, KITS_SIMULES } from "./battle.js";
 import { lireConfig, effetsConfig, statsConfig, VIT_BASE } from "./sets.js";
 import { trouverCone, coneParId, aS } from "./catalogue-cones.js";
+import { KITS_AUTO } from "./kits-auto.js";
 
 /** Normalise un nom : minuscules, sans accents ni ponctuation. */
 export function cle(nom) {
@@ -40,6 +41,7 @@ const KIT_PAR_NOM = {
   acheron: "acheron", jiaoqiu: "jiaoqiu", pela: "pela", cygnenoir: "blackswan", blackswan: "blackswan",
   lagrandeherta: "theherta", theherta: "theherta", himeko: "himeko",
   pionniersouvenir: "rmc", pionnieresouvenir: "rmc",
+  bronya: "bronya", luciole: "luciole", firefly: "luciole", sam: "luciole",
 };
 
 /** Identifiants du jeu (Mihomo `id`) → kit, en secours du nom. */
@@ -49,13 +51,45 @@ const KIT_PAR_ID = {
   1106: "pela", 1307: "blackswan", 1401: "theherta", 1003: "himeko",
   // Pionnier·ère de la Voie du Souvenir (les deux corps).
   8007: "rmc", 8008: "rmc",
+  1101: "bronya", 1310: "luciole",
 };
+
+/** Noms du compte qui ne correspondent pas au nom du jeu. */
+const ALIAS_JEU = {
+  aha: "1511", phainon: "1408", aglaea: "1402", silverwolflv999: "1506", louvedargentniv999: "1506",
+  march7thimaginaire: "1224", march7thimaginary: "1224", pionnieresouvenir: "8008", pionniersouvenir: "8008",
+};
+const PAR_NOM_JEU = {};
+for (const k of Object.values(KITS_AUTO)) PAR_NOM_JEU[cle(k.nom)] = PAR_NOM_JEU[cle(k.nom)] || k.id;
+
+/** Kit générique (données du jeu) d'un perso du compte, s'il existe. */
+export function kitAutoDe(perso) {
+  const id = (perso.gameId && KITS_AUTO[perso.gameId] && String(perso.gameId)) || ALIAS_JEU[cle(perso.nom)] || PAR_NOM_JEU[cle(perso.nom)];
+  return id ? KITS_AUTO[id] : null;
+}
+
+/** Les stats du panneau sont-elles relevées ? (sinon on ne simule pas : ce serait inventer) */
+export function aDesStats(perso) {
+  const s = perso.stats || {};
+  return s.hp > 0 && s.atk > 0 && s.spd > 0;
+}
+
+/**
+ * Qualité du modèle d'un perso : « fidele » (kit codé et relu sur les données
+ * du jeu), « auto » (kit générique lu dans les textes officiels), ou null.
+ */
+export function niveauSim(perso) {
+  if (kitSimule(perso.kit || kitPour(perso))) return "fidele";
+  if (kitAutoDe(perso)) return "auto";
+  return null;
+}
 
 export function kitPour({ nom, gameId }) {
   return KIT_PAR_ID[gameId] || KIT_PAR_NOM[cle(nom)] || null;
 }
 
 export const NOM_KIT = {
+  bronya: "Bronya", luciole: "Luciole",
   castorice: "Castorice", rmc: "Pionnier·ère Souvenir", tribbie: "Tribbie", luocha: "Luocha", sunday: "Sunday",
   ruanmei: "Ruan Mei", gallagher: "Gallagher", aventurine: "Aventurine", robin: "Robin", feixiao: "Feixiao",
   moze: "Moze", acheron: "Acheron", jiaoqiu: "Jiaoqiu", pela: "Pela", blackswan: "Cygne noir",
@@ -240,10 +274,15 @@ export function equipementHypothetique(perso, hypo = {}) {
  * @returns {object|null}  stats du simulateur, ou null si le perso n'est pas simulé
  */
 export function statsPourSim(perso, delta = {}, hypo = null) {
-  const kit = perso.kit;
-  if (!kitSimule(kit)) return null;
+  let kit = perso.kit || kitPour(perso);
+  let auto = null;
+  if (!kitSimule(kit)) {
+    auto = kitAutoDe(perso);
+    if (!auto || !aDesStats(perso)) return null;
+    kit = `auto_${auto.id}`;
+  }
   const eq = hypo ? equipementHypothetique(perso, hypo) : null;
-  const def = DEFAUTS[kit];
+  const def = DEFAUTS[kit] || { cr: 0.05, cd: 0.5 };
   const pct = (v, repli) => (Number.isFinite(v) ? v / 100 : repli);
   const num = (v, repli) => (Number.isFinite(v) && v > 0 ? v : repli);
 
@@ -267,6 +306,9 @@ export function statsPourSim(perso, delta = {}, hypo = null) {
   };
 
   const { st, res } = construire(eq ? eq.stats : perso.stats || {});
+  st.kitNom = kit;
+  st.vitBase = auto ? auto.vitBase || 100 : baseDe(perso, "spd").v;
+  if (auto) st.auto = auto;
 
   // Effets directs (déjà dans le modèle calé).
   const sets = eq ? eq.sets : perso.sets || [];
@@ -306,7 +348,7 @@ export function equipePourSim(membres, personnages, deltas = {}, hypos = {}) {
     const p = personnages[id];
     if (!p) continue;
     const st = statsPourSim(p, deltas[id] || {}, hypos[id] || null);
-    if (st) team.push({ kit: p.kit, st, id });
+    if (st) team.push({ kit: st.kitNom || p.kit, st, id });
     else manquants.push(p.nom || id);
   }
   return { team, manquants };

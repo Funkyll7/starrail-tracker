@@ -5,7 +5,7 @@
 import { h, vider, remplir, toast, nb, dialogue, maintenant, pluriel } from "../core/dom.js";
 import { CONFIG } from "../config.js";
 import { importerUid, lireReponse, fusionImport, retrouver, NOM_STAT, NOM_SLOT, STAT_EN_PCT } from "../domain/mihomo.js";
-import { NOM_KIT, cle } from "../domain/sim/profils.js";
+import { NOM_KIT, cle, kitAutoDe } from "../domain/sim/profils.js";
 import { rollsActuels } from "../domain/sim/palier.js";
 import { CONES, trouverCone, seulementS1 } from "../domain/sim/catalogue-cones.js";
 import { ELEMENTS, pastilleElement, etoiles, badgeSim, badgeSource, champ } from "./commun.js";
@@ -312,6 +312,7 @@ function editerPerso(ctx, id) {
       h("p", { class: "aide" }, "Servent à convertir un roll de PV % / ATQ % / DÉF % en points. Sans elles, l'optimiseur les estime."),
       h("div", { class: "grille-form" }, champ("PV de base", base.hp), champ("ATQ de base", base.atk), champ("DÉF de base", base.def))),
     p.reliques && p.reliques.length ? blocReliques(p) : null,
+    blocKitOfficiel(p),
     champ("Notes", f.notes)
   );
 
@@ -412,4 +413,45 @@ function blocReliques(p) {
     h("p", { class: "aide" }, "Rolls par sous-stat sur les 6 pièces : ",
       Object.entries(rolls).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${NOM_STAT[k] || k} ${n}`).join(" · "))
   );
+}
+
+/* ------------------------- kit officiel (jeu 4.7) ------------------------- */
+
+let donneesJeu = null;
+async function chargerDonneesJeu() {
+  if (!donneesJeu) donneesJeu = fetch("data/reference/persos.json").then((r) => r.json());
+  return donneesJeu;
+}
+
+/** Compétences, traces et eidolons tels que le jeu les décrit, avec les valeurs au niveau max. */
+function blocKitOfficiel(p) {
+  const auto = p.id ? kitAutoDe(p) : null;
+  const id = (p.gameId && String(p.gameId)) || (auto && auto.id);
+  if (!id) return null;
+  const corps = h("div", { class: "kit-officiel" }, h("p", { class: "aide" }, "Chargement…"));
+  const d = h("details", {}, h("summary", {}, "Kit officiel (données du jeu 4.7)"), corps);
+  d.addEventListener("toggle", async () => {
+    if (!d.open || corps.dataset.pret) return;
+    corps.dataset.pret = "1";
+    const data = await chargerDonneesJeu();
+    const c = data.persos[id];
+    vider(corps);
+    if (!c) {
+      corps.append(h("p", { class: "aide" }, "Perso introuvable dans les données du jeu."));
+      return;
+    }
+    const vus = new Set();
+    corps.append(
+      h("p", { class: "aide" }, `${c.nom} · ${c.voie} · ${c.element} · énergie ${c.energie ?? "spéciale"} · base niv. 80 : PV ${nb(c.base80.hp)}, ATQ ${nb(c.base80.atk)}, DÉF ${nb(c.base80.def)}, VIT ${c.base80.spd}`),
+      h("ul", { class: "liste-kit" }, c.competences
+        .filter((x) => x.type !== "Maze" && !vus.has(x.texte) && vus.add(x.texte))
+        .map((x) => h("li", {}, h("b", {}, `${x.typeTexte || x.type} — ${x.nom}`), h("small", {}, ` (niv. ${x.niveau})`), h("div", {}, x.texte)))),
+      h("h4", {}, "Traces"),
+      h("ul", { class: "liste-kit" }, c.traces.map((t) => h("li", {}, h("b", {}, t.nom), " : ", t.texte))),
+      h("p", { class: "aide" }, `Bonus des traces mineures : ${Object.entries(c.statsTraces).map(([k, v]) => `${NOM_STAT[k] || k} +${nb(v, 1)}`).join(", ")}`),
+      h("h4", {}, "Eidolons"),
+      h("ul", { class: "liste-kit" }, c.eidolons.map((e) => h("li", { class: p.eidolon >= e.rang ? "actif" : "" }, h("b", {}, `E${e.rang} ${e.nom}`), " : ", e.texte)))
+    );
+  });
+  return d;
 }
