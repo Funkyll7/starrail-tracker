@@ -98,6 +98,7 @@ export class Battle {
     /** Points de compétence partagés : 3 au départ, 5 au maximum. */
     this.sp = 3;
     this.spMax = team.some((m) => m.kit === "archer") ? 7 : 5; // Archer : « Magie de projection » +2
+    this.spMaxBonus = 0;
     /** DGT sur la durée : { clé: { src, elem, mult, tours, cible, … } }. */
     this.dots = {};
     this.kits = new Set(team.map((m) => m.kit));
@@ -106,6 +107,7 @@ export class Battle {
       this.allies.push(KITS[m.kit].make(this, m.st || {}));
     }
     this.appliquerEffets(team);
+    this.spMax += this.spMaxBonus || 0; // Sparkle : limite de PC +2
     if (this.boucliersDepart) for (const x of this.allies) x.shield = this.boucliersDepart;
     if (this.torture) for (const x of this.allies) if ((x.ehr || 0) >= 0.75) x.atk += x.batk;
     if (this.departArcanes) ajoutArcanes(this, 1);
@@ -147,6 +149,15 @@ export class Battle {
   }
 
   depensePC() {
+    if (this.has("sparkle")) {
+      this.g.fanta = Math.min(3, (this.g.fanta || 0) + 1);
+      this.g.fantaT = 3;
+    }
+    const mi = this.get("micha");
+    if (mi) {
+      mi.frappes = Math.min(10, mi.frappes + 1);
+      this.gain(mi, 2);
+    }
     this.sp = Math.max(0, this.sp - 1);
   }
 
@@ -535,6 +546,14 @@ export class Battle {
     if (g.hysVuln > 0) vuln += nv(hy, 0.2, "BPSkill");
     if (g.lukaVuln > 0 && targets[0][0] === "boss") vuln += nv(this.get("luka"), 0.2, "Ultra");
     if (g.weltVuln > 0) vuln += 0.12;
+    const sk = this.get("sparkle");
+    if (sk) {
+      if (g.fanta > 0) vuln += (nv(sk, 0.04, "Talent") + (g.enigme > 0 ? 0.06 : 0)) * g.fanta;
+      if (owner.scaleAtk) base *= 1 + ((sk.renforce ? 0.45 : 0.15) * owner.batk + (E(sk, 1) && g.enigme > 0 ? 0.4 * owner.batk : 0)) / Math.max(1, owner.atk);
+      if (g.sparkT === owner.name) { cd += g.sparkCd || 0; if (sk.renforce) o.res_pen = (o.res_pen || 0) + 0.1; }
+      if (E(sk, 2)) o.def_ign2 = 0.08 * (g.fanta || 0);
+    }
+    if (g.fugueDef > 0) o.def_ign2 = (o.def_ign2 || 0) + 0.18;
     if (g.cordes > 0 && this.has("yukong")) {
       const yk = this.get("yukong");
       if (owner.scaleAtk) base *= 1 + (nv(yk, 0.8, "BPSkill") * owner.batk) / Math.max(1, owner.atk);
@@ -585,7 +604,7 @@ export class Battle {
       if (g.dhE1 > 0) pen += 0.18;
       if (E(dh, 6)) ign += 0.12;
     }
-    ign += owner.defIgn || 0;
+    ign += (owner.defIgn || 0) + (o.def_ign2 || 0);
     const defm = 100 / ((90 + 20) * Math.max(0, 1 - ign) + 100);
     const over = owner.over > 0 ? 0.1 : 1;
     // Efficacité de Rupture (réduction de robustesse). L'EFFET de Rupture (owner.brk)
@@ -612,11 +631,26 @@ export class Battle {
       total += base * m * dmg * crit * defm * resm * vuln * bossm * over * tru * extra_mult;
       // Super-rupture (Luciole en Combustion…) : la robustesse « retirée » à une cible
       // déjà en Rupture devient des DGT de super-rupture.
+      if (tg > 0 && tgt === "boss" && this.broken && this.has("fugue")) {
+        // Fugue : la robustesse retirée à un ennemi en Rupture devient 100 % de DGT de rupture extrême.
+        total += NIV80 * ((tg * brkEff) / 10) * (1 + owner.brk) * 1.0 * defm * resm * vuln * bossm;
+      }
       if (tg > 0 && tgt === "boss" && this.broken && owner.superRupture > 0) {
         total += NIV80 * ((tg * brkEff) / 10) * (1 + owner.brk) * owner.superRupture * defm * resm * vuln * bossm;
       }
       if (tg > 0) {
         if (tgt === "boss") {
+          const fu = this.get("fugue");
+          const beni = fu && (owner.name === g.priere || (E(fu, 6) && fu.ardente > 0));
+          if (this.broken && fu && g.marque > 0) {
+            // Marque de feu des nuages : 40 % de robustesse en plus, seconde Rupture.
+            g.marque -= tg * brkEff * (beni && E(fu, 1) ? 1.5 : 1);
+            if (g.marque <= 0) this.degatsRupture(owner, elem, 800);
+          }
+          if (this.frag && !this.broken && beni && !(ignore_weak || this.hasWeak("boss", elem) || o.faible)) {
+            this.tough -= 0.5 * tg * brkEff * (E(fu, 1) ? 1.5 : 1);
+            this.casseur = { u: owner, elem };
+          }
           if ((this.frag || this.broken) && !this.broken && (ignore_weak || this.hasWeak("boss", elem) || o.faible)) {
             this.tough -= tg * brkEff;
             this.casseur = { u: owner, elem };
@@ -761,6 +795,19 @@ export class Battle {
     }
     if (attack && g.apesanteur > 0) g.apesN = Math.min(10, (g.apesN || 0) + 1);
     if (attack && this.has("herta")) hertaTalent(this);
+    if (attack && g.priere === owner.name && this.has("fugue")) g.fugueDef = 2;
+    if (attack && g.folie > 0 && owner.name !== "ratio" && targets[0][0] === "boss" && !this.ratioEnCours) {
+      g.folie -= 1;
+      ratioSuivi(this, this.get("ratio"));
+    }
+    if (attack && this.has("jade") && (owner.name === g.agent || owner.name === "jade") && !this.jadeEnCours) {
+      const jd = this.get("jade");
+      if (owner.name === g.agent) {
+        this.hit(jd, jd.atk * nv(jd, 0.25, "BPSkill") * targets.length, "quantum", [[targets[0][0], 1, 0]], { kind: "other", attack: false });
+        if (owner !== jd) this.lose(owner, owner.max * 0.02, true);
+        jadeCharge(this, jd, targets.length);
+      }
+    }
     if (this.compti && targets[0][0] === "boss" && !this.comptiTour) {
       const t = this.compti.owner;
       // Compti avance de 50 % : suivi allié sur la cible (talent) ; en Inflation, aussi ATQ normale / compétence / ultime.
@@ -904,7 +951,9 @@ export class Battle {
       const vuln = 1 + (this.g.zone > 0 ? 0.3 : 0) + (this.g.jq > 0 ? 0.35 : 0) + (this.g.besot > 0 ? 0.12 : 0) + (this.g.embrume > 0 ? 0.25 : 0);
       const nw = tgt === "boss" ? this.nweak() : 2;
       const bossm = (this.broken ? 2.0 : 0.5) * (0.8 + 0.05 * nw) * (this.broken ? 1.0 : 0.9);
-      return NIV80 * MULT_ELEM[el] * (0.5 + robMax / 40) * (1 + x.brk + ((x.buffs && x.buffs.lingE2) > 0 ? 0.4 : 0)) * defm * resm * vuln * bossm * (x.over > 0 ? 0.1 : 1);
+      const fu = this.get("fugue");
+      const bonusFu = fu ? (x.name === this.g.priere ? 0.3 : 0) + ((x.buffs && x.buffs.fugueBrk) > 0 ? (fu.brk >= 2.2 ? 0.12 : 0.06) : 0) : 0;
+      return NIV80 * MULT_ELEM[el] * (0.5 + robMax / 40) * (1 + x.brk + bonusFu + ((x.buffs && x.buffs.lingE2) > 0 ? 0.4 : 0)) * (fu && E(fu, 4) && x.name === this.g.priere ? 1.2 : 1) * defm * resm * vuln * bossm * (x.over > 0 ? 0.1 : 1);
     };
     let total = mult(u, elem);
     const rm = this.get("ruanmei");
@@ -926,6 +975,13 @@ export class Battle {
     this.broken = true;
     if (parRobustesse) this.degatsRupture(this.casseur.u, this.casseur.elem, 800);
     if (parRobustesse) this.surRupture(parRobustesse.u);
+    const fug = this.get("fugue");
+    if (fug) {
+      this.g.marque = this.g.marqueMax || 320;
+      this.boss.av += (0.15 * 10000) / this.boss.spd;
+      if (E(fug, 2)) this.gain(fug, 3);
+      for (const x of this.allies) if (x !== fug) x.buffs.fugueBrk = 3;
+    }
     this.casseur = null;
     this.bubble = 0;
     this.pool -= 0.15 * this.H;
@@ -1015,7 +1071,7 @@ export class Battle {
     // Ralentissements (Welt, Dan Heng) : VIT du boss réduite.
     const lent = (this.g.lent > 0 ? 0.1 + (E(this.get("danheng"), 6) ? 0.08 : 0) : 0) + (this.g.prison > 0 ? 0.1 : 0) + (this.g.apesanteur > 0 ? 0.05 : 0);
     if (lent) this.boss.spd *= 1 - Math.min(0.5, lent);
-    for (const k of ["lent", "prison", "apesanteur", "weltVuln"]) if (this.g[k] > 0) this.g[k] -= 1;
+    for (const k of ["lent", "prison", "apesanteur", "weltVuln", "fugueDef"]) if (this.g[k] > 0) this.g[k] -= 1;
     if ((this.arms.L.br || this.arms.R.br) && this.bact % 3 === 2) {
       this.arms.L = { t: 60, br: false };
       this.arms.R = { t: 60, br: false };
@@ -1231,6 +1287,8 @@ export class Battle {
     if (u.name === "acheron" && E(u, 2)) u.stacks = Math.min(9, u.stacks + 1); // Achéron E2
     if (u.name === "rmc") u.e2Fait = false;
     if (u.name === "seele") u.autoFait = false;
+    if (this.g.agent === u.name && this.has("jade")) jadeBien(this.get("jade"), 3);
+    if (this.g.sparkT === u.name && u.sparkVu) { this.g.sparkT = null; u.sparkVu = false; } else if (this.g.sparkT === u.name) u.sparkVu = true;
     if (this.has("huohuo") && !u.mem && !u.owner) huoDivine(this, this.get("huohuo"), u);
     if (u.name === "march") u.e2Tour = false;
     if (u.name === "aglaea" || u.name === "costumiere") (u.name === "aglaea" ? u : u.owner).e2Act = ((u.name === "aglaea" ? u : u.owner).e2Act || 0) + 1;
@@ -1267,6 +1325,11 @@ export class Battle {
 
   finTour(u) {
     u.tmpDmg = 0;
+    if (this.g.pcReserve > 0 && this.sp < this.spMax) {
+      const n = Math.min(this.g.pcReserve, this.spMax - this.sp);
+      this.g.pcReserve -= n;
+      this.sp += n;
+    }
     if (this.g.cordes > 0 && !u.mem && !u.owner) {
       const yk = this.get("yukong");
       if (yk) this.gain(yk, 2);
@@ -1350,6 +1413,12 @@ export const DEFAUTS = {
   asta: { hp: 3000, atk: 1800, df: 900, spd: 140 },
   tingyun: { hp: 3000, atk: 2500, df: 900, spd: 140 },
   lynx: { hp: 5000, atk: 1200, df: 900, spd: 120 },
+  fugue: { hp: 3500, atk: 2000, df: 900, spd: 140, brk: 2.2 },
+  argenti: { hp: 3000, atk: 3200, df: 900, spd: 110, cr: 0.5, cd: 1.6 },
+  ratio: { hp: 3000, atk: 3200, df: 900, spd: 110, cr: 0.6, cd: 1.5 },
+  sparkle: { hp: 3500, atk: 1500, df: 900, spd: 135, cd: 2.0 },
+  micha: { hp: 3500, atk: 3000, df: 1000, spd: 110, cr: 0.6, cd: 1.4 },
+  jade: { hp: 3000, atk: 3000, df: 900, spd: 110, cr: 0.5, cd: 1.5 },
   blade: { hp: 8000, atk: 1500, df: 900, spd: 120, cr: 0.6, cd: 1.6 },
   yukong: { hp: 3000, atk: 2000, df: 900, spd: 140 },
   jingliu: { hp: 7500, atk: 1700, df: 900, spd: 110, cr: 0.5, cd: 1.6 },
@@ -1382,7 +1451,7 @@ const VIT_ATQ = {
   theherta: [99, true], himeko: [96, true], bronya: [99, true], luciole: [104, true], kafka: [100, true],
   seele: [115, true], clara: [90, true], archer: [105, true], hysilens: [102, true], danhengpt: [97, true], phainon: [94, true],
   fuxuan: [100, false], hanya: [110, true], bailu: [98, false], gepard: [92, true],
-  luka: [103, true], hook: [94, true], natasha: [98, false], blade: [97, false], yukong: [107, true], jingliu: [96, false], huohuo: [98, false], yunli: [94, true], lingsha: [98, true], herta: [100, true], saber: [101, true], topaz: [110, true], jingyuan: [99, true],
+  luka: [103, true], hook: [94, true], natasha: [98, false], fugue: [102, true], argenti: [103, true], ratio: [103, true], sparkle: [101, true], micha: [96, true], jade: [103, true], blade: [97, false], yukong: [107, true], jingliu: [96, false], huohuo: [98, false], yunli: [94, true], lingsha: [98, true], herta: [100, true], saber: [101, true], topaz: [110, true], jingyuan: [99, true],
   guinaifen: [106, true], sampo: [102, true], serval: [104, true], asta: [106, true], tingyun: [112, true], lynx: [100, false],
   aglaea: [102, true], dhil: [102, true], yanqing: [109, true], welt: [102, true], march: [102, true], qingque: [98, true], sushang: [107, true], arlan: [102, true], danheng: [110, true], xueyi: [103, true],
 };
@@ -5036,6 +5105,341 @@ KITS.fuyuan = {
       f.alive = false;
       s.extra.splice(s.extra.indexOf(f), 1);
       s.fuyuan = null;
+    }
+  },
+};
+
+
+/* Nombre de malus portés par le boss (Dr Ratio, Pioneer…) : DoT + états posés par les kits. */
+function nbMalus(s) {
+  const g = s.g;
+  let n = Object.values(s.dots).filter((d) => (d.cible || "boss") === "boss").length;
+  for (const k of ["pela", "jq", "bsDef", "lukaVuln", "lent", "apesanteur", "fugueDef", "weltVuln", "prison", "hysVuln", "baiserTours", "luoE6", "avE2", "epiphanie", "embrume", "ratioMalus"]) if (g[k] > 0) n += 1;
+  if (g.couture === "boss") n += 1;
+  if (g.dette) n += 1;
+  if (g.gel) n += 1;
+  return n;
+}
+
+/* --- Pérégrine (Fugue) --- compétence : Prière foxienne sur le DPS (effet de Rupture +30 %,
+ * réduit la robustesse sans faiblesse à 50 % ; E1 efficacité +50 % ; E4 DGT de rupture +20 %)
+ * et Brûlure ardente 3 tours (ATQ normale 100 % + 50 % adjacents) ; quand le béni attaque, DÉF de
+ * la cible −18 % 2 tours. 1 PC rendu à la première compétence. Ultime 200 % sur tous, sans tenir
+ * compte des faiblesses. Talent : Marque de feu des nuages (40 % de robustesse en plus : seconde
+ * Rupture) ; toute attaque alliée sur un ennemi en Rupture : 100 % de DGT de rupture extrême.
+ * Traces : effet de Rupture +30 % ; Rupture → action ennemie retardée de 15 %, effet de Rupture
+ * des alliés +6 % (+12 % si elle a ≥ 220 %, 2 cumuls). E2 +3 énergie par Rupture, ultime → alliés
+ * avancés de 24 % ; E6 efficacité +50 %, Prière foxienne sur tous en Brûlure ardente. */
+function fugueUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.atk * nv(a, 2, "Ultra"), "fire", AOE(20), { kind: "ult", ignore_weak: true, brk_bonus: E(a, 6) ? 0.5 : 0 });
+    if (E(a, 2)) for (const x of s.allies) fwd(s, x, 0.24);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.fugue = {
+  make: (s, st) => {
+    const u = unit("fugue", "fire", st, { energy: 65, ecost: 130, ardente: 0 });
+    u.brk += 0.3;
+    s.g.marqueMax = 0.4 * 800;
+    return u;
+  },
+  ult: fugueUlt,
+  turn(s, a) {
+    if (a.ardente > 0) a.ardente -= 1;
+    fugueUlt(s, a);
+    if (!(a.ardente > 0) && s.peutPC(1)) {
+      s.depensePC();
+      if (!a.pcRendu) {
+        a.pcRendu = true;
+        s.gagnePC();
+      }
+      const t = sundayTarget(s, a);
+      s.g.priere = t.name;
+      a.ardente = 3;
+      s.cibler(a, [t]);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      const m = nv(a, 1, "Normal");
+      s.hit(a, a.atk * m, "fire", a.ardente > 0 ? [["boss", 1, 10], ["L", 0.5, 5], ["R", 0.5, 5]] : [["boss", 1, 10]], { kind: "basic", brk_bonus: E(a, 6) ? 0.5 : 0 });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Argenti (version renforcée par défaut) --- compétence 120 % sur tous ; ultime 90 : 160 %
+ * sur tous ; 180 : 280 % sur tous + 6 × 95 %. Talent : chaque ennemi touché par ATQ normale /
+ * compétence / ultime → +3 énergie et 1 cumul d'Ascension (CRIT +2,5 %, 10 ; E4 12, +2 au départ ;
+ * E1 DGT CRIT +4 % par cumul). Traces : +1 cumul en début de tour ; +2 énergie par ennemi à
+ * l'entrée en combat ; +15 % DGT contre un ennemi à ≤ 50 % PV. E2 ATQ +40 % (ultime, ≥ 3
+ * ennemis) ; E6 ultime DÉF ignorée 30 %. */
+function argAsc(s, a, n) {
+  a.asc = Math.min(E(a, 4) ? 12 : 10, a.asc + n);
+}
+function argOpts(s, a, kind) {
+  return { kind, cr_bonus: 0.025 * a.asc, cd_bonus: E(a, 1) ? 0.04 * a.asc : 0, dmg_bonus: s.fracPV() <= 0.5 ? 0.15 : 0, def_ign: kind === "ult" && E(a, 6) ? 0.3 : 0 };
+}
+function argUlt(s, a, free = false) {
+  const plein = a.renforce && (free || a.energy >= 180);
+  if (!(free || a.energy >= 90)) return;
+  if (!free) a.energy -= plein ? 180 : 90;
+  const atk = a.atk + (E(a, 2) ? 0.4 * a.batk : 0);
+  if (plein) {
+    s.hit(a, atk * nv(a, 2.8, "Ultra"), "phys", AOE(20), argOpts(s, a, "ult"));
+    for (let i = 0; i < 6; i++) s.hit(a, atk * nv(a, 0.95, "Ultra"), "phys", [[s.choice(["boss", "L", "R"]), 1, 5]], { ...argOpts(s, a, "ult"), attack: false });
+  } else s.hit(a, atk * nv(a, 1.6, "Ultra"), "phys", AOE(20), argOpts(s, a, "ult"));
+  argAsc(s, a, 3);
+  s.gain(a, 9);
+  a.energy = Math.max(a.energy, 5);
+  mom(s, a);
+  tribbieFua(s, a);
+}
+KITS.argenti = {
+  make: (s, st) => {
+    const u = unit("argenti", "phys", st, { energy: 96, ecost: 180, asc: 0 });
+    if (E(u, 4)) u.asc = 2;
+    return u;
+  },
+  ult: (s, a, free) => argUlt(s, a, free),
+  turn(s, a) {
+    argAsc(s, a, 1);
+    if (a.energy >= 180 || (!a.renforce && a.energy >= 90)) argUlt(s, a);
+    if (s.peutPC()) {
+      s.depensePC();
+      s.hit(a, a.atk * nv(a, 1.2, "BPSkill"), "phys", AOE(10), argOpts(s, a, "skill"));
+      argAsc(s, a, 3);
+      s.gain(a, 30 + 9);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "phys", [["boss", 1, 10]], argOpts(s, a, "basic"));
+      argAsc(s, a, 1);
+      s.gagnePC();
+      s.gain(a, 20 + 3);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Dr Ratio --- compétence 150 % ; 40 % + 20 % par malus de chances d'ATQ de suivi 270 % ;
+ * Synthèse : CRIT +2,5 % et DGT CRIT +5 % par malus (6 ; E1 10, 4 au départ) ; ≥ 3 malus : DGT
+ * +10 % par malus (max 50 %) ; RÉS aux effets −10 % (1 malus de plus). Ultime 240 % + Folie du
+ * sage : les attaques alliées sur la cible déclenchent son suivi (2 fois ; E6 3). E2 +20 % ATQ par
+ * malus en DGT additionnels (4) ; E4 +15 énergie par suivi ; E6 suivi +50 %. */
+function ratioOpts(s, a, kind) {
+  const n = nbMalus(s);
+  const syn = Math.min(E(a, 1) ? 10 : 6, n + (E(a, 1) ? 4 : 0));
+  return { kind, cr_bonus: 0.025 * syn, cd_bonus: 0.05 * syn, dmg_bonus: n >= 3 ? Math.min(0.5, 0.1 * n) : 0 };
+}
+function ratioSuivi(s, a) {
+  s.ratioEnCours = true;
+  s.hit(a, a.atk * nv(a, 2.7, "Talent"), "imag", [["boss", 1, 10]], { ...ratioOpts(s, a, "fua"), dmg_bonus: ratioOpts(s, a, "fua").dmg_bonus + (E(a, 6) ? 0.5 : 0) });
+  if (E(a, 2)) s.hit(a, a.atk * 0.2 * Math.min(4, nbMalus(s)), "imag", [["boss", 1, 0]], { kind: "other", attack: false });
+  if (E(a, 4)) s.gain(a, 15);
+  s.ratioEnCours = false;
+}
+function ratioUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.atk * nv(a, 2.4, "Ultra"), "imag", [["boss", 1, 30]], ratioOpts(s, a, "ult"));
+    s.g.folie = E(a, 6) ? 3 : 2;
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.ratio = {
+  make: (s, st) => unit("ratio", "imag", st, { energy: 70, ecost: 140 }),
+  ult: ratioUlt,
+  turn(s, a) {
+    if (s.g.ratioMalus > 0) s.g.ratioMalus -= 1;
+    ratioUlt(s, a);
+    if (s.peutPC()) {
+      s.depensePC();
+      s.hit(a, a.atk * nv(a, 1.5, "BPSkill"), "imag", [["boss", 1, 20]], ratioOpts(s, a, "skill"));
+      s.g.ratioMalus = 2;
+      if (s.rand() < 0.4 + 0.2 * nbMalus(s)) ratioSuivi(s, a);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "imag", [["boss", 1, 10]], ratioOpts(s, a, "basic"));
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Sparkle (version renforcée par défaut) --- limite de PC +2 (E4 +1). Chaque PC dépensé :
+ * Fantasmagorie (DGT subis par les ennemis +4 % par cumul, 3, 2 tours ; Énigme : +6 % de plus par
+ * cumul). Compétence : DGT CRIT du DPS + 24 % de ceux de Sparkle + 45 % (E6 +30 % de ses DGT CRIT)
+ * jusqu'au début de son prochain tour, avance de 50 %. Ultime : +6 PC (excédent gardé, 10 max,
+ * reversé à la fin des tours), Énigme 3 tours (E1 +1, ATQ +40 %). Traces : ATQ de tous +45 % ;
+ * PÉN de RÉS +10 % pour un allié sous le bonus de DGT CRIT ; ATQ normale +10 énergie ; un allié
+ * dépense ≥ 3 PC en un tour → compétence suivante gratuite. E2 DÉF ignorée 8 % par cumul. */
+function sparkleUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    const avant = s.sp;
+    s.gagnePC(a.renforce ? 6 : 4 + (E(a, 4) ? 1 : 0));
+    if (a.renforce) s.g.pcReserve = Math.min(10, (s.g.pcReserve || 0) + Math.max(0, avant + 6 - s.spMax));
+    s.g.enigme = (a.renforce ? 3 : 2) + (E(a, 1) ? 1 : 0);
+    s.cibler(a, s.allies);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.sparkle = {
+  make: (s, st) => {
+    const u = unit("sparkle", "quantum", st, { energy: 55, ecost: 110 });
+    s.spMaxBonus = (s.spMaxBonus || 0) + 2 + (E(u, 4) ? 1 : 0);
+    return u;
+  },
+  ult: sparkleUlt,
+  turn(s, a) {
+    if (s.g.enigme > 0) s.g.enigme -= 1;
+    if (s.g.fantaT > 0 && --s.g.fantaT <= 0) s.g.fanta = 0;
+    sparkleUlt(s, a);
+    const t = sundayTarget(s, a);
+    if (s.peutPC() || a.gratuit) {
+      if (a.gratuit) a.gratuit = false;
+      else s.depensePC();
+      s.g.sparkCd = nv(a, 0.24, "BPSkill") * a.cd + nv(a, 0.45, "BPSkill") + (E(a, 6) ? 0.3 * a.cd : 0);
+      s.g.sparkT = t.name;
+      t.av = 0.5 * t.av;
+      if (t.name === "castorice" && s.nw) s.nw.av *= 0.5;
+      s.cibler(a, [t]);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "quantum", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 30);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Micha --- compétence 200 % + 80 % adjacents, +1 frappe au prochain ultime ; talent : chaque
+ * PC dépensé par un allié → +1 frappe et +2 énergie. Ultime : 3 frappes de base (10 max ; E1
+ * +3 pour 3 ennemis) de 60 % (E4 +6 %), chaque frappe 20 % de chances de geler (1re +80 %), chances
+ * d'app. +60 % pendant l'ultime ; un ennemi gelé subit 30 % ATQ de glace au début de son tour.
+ * Trace : DGT CRIT +30 % contre un ennemi gelé. E2 DÉF −16 % (24 %) ; E6 DGT +30 %, +1 PC à la
+ * prochaine compétence. */
+function michaUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    const n = Math.min(10, a.frappes + (E(a, 1) ? 3 : 0));
+    const ehr0 = a.ehr || 0;
+    a.ehr = ehr0 + 0.6;
+    for (let i = 0; i < n; i++) {
+      if (appliqueSi(s, a, 0.2 + (i === 0 ? 0.8 : 0))) s.g.gel = { src: a, mult: 0.3 };
+      if (E(a, 2) && appliqueSi(s, a, 0.24)) s.g.fugueDef = Math.max(s.g.fugueDef || 0, 3);
+      s.hit(a, a.atk * (nv(a, 0.6, "Ultra") + (E(a, 4) ? 0.06 : 0)), "ice", [[i === 0 ? "boss" : s.choice(["boss", "L", "R"]), 1, 5]], { kind: "ult", attack: i === 0, cd_bonus: s.g.gel ? 0.3 : 0, dmg_bonus: E(a, 6) ? 0.3 : 0 });
+    }
+    a.ehr = ehr0;
+    a.frappes = 3;
+    if (E(a, 6)) a.e6 = true;
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.micha = {
+  make: (s, st) => unit("micha", "ice", st, { energy: 50, ecost: 100, frappes: 3 }),
+  ult: michaUlt,
+  turn(s, a) {
+    michaUlt(s, a);
+    if (s.peutPC()) {
+      s.depensePC();
+      a.frappes = Math.min(10, a.frappes + 1);
+      if (a.e6) {
+        a.e6 = false;
+        s.gagnePC();
+      }
+      const m = nv(a, 2, "BPSkill");
+      s.hit(a, a.atk * m, "ice", [["boss", 1, 20], ["L", nv(a, 0.8, "BPSkill") / m, 10], ["R", nv(a, 0.8, "BPSkill") / m, 10]], { kind: "skill" });
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "ice", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Jade --- compétence : Agent de recouvrement de dettes (le DPS ; VIT +30, 3 tours) : à chaque
+ * attaque, +25 % ATQ de Jade de DGT quantiques par ennemi touché, −2 % de ses PV. Talent : 1 charge
+ * par ennemi touché (par elle ou l'Agent) ; à 8 : ATQ de suivi 120 % sur tous (E1 +32 %), +5 Bien
+ * hypothéqué (DGT CRIT +2,4 %, ATQ +0,5 % ; 50 max). Ultime 240 % sur tous, suivi renforcé +80 %
+ * (2 fois). Traces : +3 Bien hypothéqué au départ (3 ennemis) et au tour de l'Agent ; départ
+ * avancé de 50 %. E2 CRIT +18 % à 15 cumuls ; E4 DÉF ignorée 12 % 3 tours après l'ultime ; E6 PÉN
+ * quantique +20 % avec un Agent, et Jade est aussi Agent. */
+function jadeCharge(s, a, n) {
+  a.charge += n;
+  if (a.charge >= 8 && !s.jadeEnCours) {
+    a.charge -= 8;
+    s.jadeEnCours = true;
+    s.hit(a, a.atk * (nv(a, 1.2, "Talent") + (a.renfSuivi > 0 ? nv(a, 0.8, "Ultra") : 0)), "quantum", AOE(10), { kind: "fua", ...jadeOpts(s, a), dmg_bonus: E(a, 1) ? 0.32 : 0 });
+    if (a.renfSuivi > 0) a.renfSuivi -= 1;
+    jadeBien(a, 5);
+    s.jadeEnCours = false;
+  }
+}
+function jadeBien(a, n) {
+  const avant = a.bien;
+  a.bien = Math.min(50, a.bien + n);
+  a.atk += 0.005 * (a.bien - avant) * a.batk;
+}
+function jadeOpts(s, a) {
+  return { cd_bonus: 0.024 * a.bien, cr_bonus: E(a, 2) && a.bien >= 15 ? 0.18 : 0, def_ign: (a.buffs.jadeE4 || 0) > 0 ? 0.12 : 0, res_pen: E(a, 6) && s.g.agent ? 0.2 : 0 };
+}
+function jadeUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.atk * nv(a, 2.4, "Ultra"), "quantum", AOE(20), { kind: "ult", ...jadeOpts(s, a) });
+    jadeCharge(s, a, 3);
+    a.renfSuivi = 2;
+    if (E(a, 4)) a.buffs.jadeE4 = 4;
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.jade = {
+  make: (s, st) => {
+    const u = unit("jade", "quantum", st, { energy: 70, ecost: 140, charge: 0, bien: 0 });
+    u.av *= 0.5;
+    jadeBien(u, 3);
+    return u;
+  },
+  ult: jadeUlt,
+  turn(s, a) {
+    if (s.g.agentT > 0 && --s.g.agentT <= 0) {
+      const ag = s.get(s.g.agent);
+      if (ag && ag.agentVit) changerVit(ag, -ag.agentVit), (ag.agentVit = 0);
+      s.g.agent = null;
+    }
+    jadeUlt(s, a);
+    if (!s.g.agent && s.peutPC(1)) {
+      s.depensePC();
+      const t = sundayTarget(s, a);
+      s.g.agent = t.name;
+      s.g.agentT = 3;
+      t.agentVit = nv(a, 30, "BPSkill");
+      changerVit(t, t.agentVit);
+      s.cibler(a, [t]);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 0.9, "Normal"), "quantum", [["boss", 1, 10], ["L", 1 / 3, 5], ["R", 1 / 3, 5]], { kind: "basic", ...jadeOpts(s, a) });
+      jadeCharge(s, a, 3);
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
     }
   },
 };
