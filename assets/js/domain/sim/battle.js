@@ -114,6 +114,7 @@ export class Battle {
     if (this.zoneDepartHys) hysZone(this, this.get("hysilens")); // trace : zone au début du combat
     if (this.hertaE4) for (const x of this.allies) if (x.voie === "Mage") changerVit(x, 0.12 * x.vitBase);
     if (this.nocDepart) noxInvoque(this, this.get("nocterna"));
+    if (this.gilDepart) gilInteret(this, this.get("gilgamesh"), 5);
     if (this.cyreneDepart) {
       const cy = this.get("cyrene");
       const n = this.allies.filter((x) => x !== cy && (x.voie === "Memory" || CHRYSEENS.includes(x.name))).length;
@@ -163,6 +164,7 @@ export class Battle {
   }
 
   depensePC() {
+    this.rinPC();
     if (this.has("sparkle")) {
       this.g.fanta = Math.min(3, (this.g.fanta || 0) + 1);
       this.g.fantaT = 3;
@@ -175,7 +177,17 @@ export class Battle {
     this.sp = Math.max(0, this.sp - 1);
   }
 
+  /** Rin Tohsaka : chaque PC dépensé ou récupéré → +1 Puissance minérale, DGT CRIT +70 % à l'allié. */
+  rinPC() {
+    const rin = this.get("rin");
+    if (!rin) return;
+    rin.pm += 1;
+    const x = this.acteur && !this.acteur.mem ? this.acteur : null;
+    if (x && x.buffs) x.buffs.rinCd = 3;
+  }
+
   gagnePC(n = 1) {
+    for (let i = 0; i < n; i++) this.rinPC();
     this.sp = Math.min(this.spMax || 5, this.sp + n);
     // Archer, trace « Gardien » : un allié gagne un PC et il y en a ≥ 4 → DGT CRIT +120 %, 1 tour.
     const ar = this.get("archer");
@@ -572,6 +584,27 @@ export class Battle {
     if (g.lukaVuln > 0 && targets[0][0] === "boss") vuln += nv(this.get("luka"), 0.2, "Ultra");
     if (g.weltVuln > 0) vuln += 0.12;
     if (g.dahVuln > 0) vuln += 0.12;
+    if ((owner.buffs.rinCd || 0) > 0) cd += nv(this.get("rin"), 0.7, "Talent");
+    if (g.rinVuln > 0) vuln += 0.2;
+    if (this.has("rin") && (owner.name === "rin" || owner.name === "archer")) o.res_pen = (o.res_pen || 0) + 0.15;
+    if (this.has("rin") && owner.name === "archer" && !owner.rinAtk) { owner.rinAtk = true; owner.atk += 1.5 * owner.batk; }
+    if (this.has("rin") && E(this.get("rin"), 2) && kind === "skill" && owner.name !== "rin") o.extra2 = (o.extra2 || 1) * 1.3;
+    if (this.has("gilgamesh")) {
+      const gi = this.get("gilgamesh");
+      const sup = Math.min(1, Math.max(0, ((owner.ecost || 0) - 140) / 100));
+      if (owner.scaleAtk) base *= 1 + ((0.2 + sup) * owner.batk) / Math.max(1, owner.atk);
+      cd += 0.2 + sup;
+      if (E(gi, 6)) o.res_pen = (o.res_pen || 0) + 0.2;
+      if (E(gi, 1) && (gi.buffs.roi || 0) > 0 && owner !== gi) o.def_ign2 = (o.def_ign2 || 0) + 0.3;
+    }
+    if (this.has("himekonova") && this.get("himekonova").semaphore > 0) dmg += 0.2;
+    const re = this.get("robinest");
+    if (re && re.liesse) {
+      o.def_ign2 = (o.def_ign2 || 0) + 0.15 + 0.005 * re.entrain;
+      if (a === re || a.name === "gazouilleurs") dmg += 0.6 + 0.02 * re.entrain;
+      vuln += [0, 0.08, 0.12, 0.16][this.gaz ? this.gaz.n : 0];
+    }
+    if ((owner.buffs.reCd || 0) > 0) cd += 0.4 + 0.015 * (re ? re.entrain : 0);
     if (g.lienInc > 0 || (this.has("bladem") && this.get("bladem").courroux)) {
       const bm = this.get("bladem");
       if (g.lienInc > 0) { vuln += 0.5; o.def_ign2 = (o.def_ign2 || 0) + 0.3; }
@@ -900,6 +933,27 @@ export class Battle {
     }
     if (attack && g.apesanteur > 0) g.apesN = Math.min(10, (g.apesN || 0) + 1);
     if (attack && this.has("herta")) hertaTalent(this);
+    if (kind === "skill" && owner.name === "archer" && this.has("rin") && this.sp <= 3 && !this.get("rin").jointeFaite && !this.rinEnCours) {
+      const rin = this.get("rin");
+      rin.jointeFaite = true;
+      this.rinEnCours = true;
+      this.hit(rin, rin.atk * 3, "quantum", AOE(20), { kind: "fua" });
+      this.hit(owner, owner.atk * 3, "quantum", AOE(20), { kind: "fua", attack: false });
+      this.gagnePC(4);
+      this.rinEnCours = false;
+    }
+    if (attack && this.has("gilgamesh") && (owner.name === "gilgamesh" || owner.name === "saber") && !this.gilEnCours) {
+      const gi = this.get("gilgamesh");
+      if (++gi.attaquesGS >= 8) {
+        gi.attaquesGS = 0;
+        gilJointe(this);
+      }
+    }
+    if (attack && this.has("robinest") && owner.name !== "robinest") {
+      const re = this.get("robinest");
+      reEntrain(this, re, 1 + (g.invite === owner.name ? 2 : 0));
+      owner.buffs.reCd = 3;
+    }
     if (attack && this.has("bladem") && this.get("bladem").courroux && owner.name !== "bladem") {
       g.lienInc = 2;
       bmCharge(this, this.get("bladem"));
@@ -1444,7 +1498,9 @@ export class Battle {
       } else {
         if (this.buff === "innervation" && !u.mem && u.hp <= u.max * 0.01) this.heal(u, u.max * 0.15);
         this.debutTour(u);
+        this.acteur = u;
         KITS[u.name].turn(this, u);
+        this.acteur = null;
         for (const k of Object.keys(u.buffs)) {
           u.buffs[k] -= 1;
           if (u.buffs[k] <= 0) delete u.buffs[k];
@@ -1483,6 +1539,7 @@ export class Battle {
     if (u.name === "acheron" && E(u, 2)) u.stacks = Math.min(9, u.stacks + 1); // Achéron E2
     if (u.name === "rmc") u.e2Fait = false;
     if (u.name === "seele") u.autoFait = false;
+    if (this.has("gilgamesh") && u.name !== "gilgamesh" && !u.mem && !u.owner) gilInteret(this, this.get("gilgamesh"), 1);
     if (this.ica && u.blesseIca) {
       // Ica soigne l'allié blessé (2 % des PV de Hyacine + 20), et tous en Pétrichor.
       const hy = this.get("hyacine");
@@ -1622,6 +1679,10 @@ export const DEFAUTS = {
   asta: { hp: 3000, atk: 1800, df: 900, spd: 140 },
   tingyun: { hp: 3000, atk: 2500, df: 900, spd: 140 },
   lynx: { hp: 5000, atk: 1200, df: 900, spd: 120 },
+  rin: { hp: 3200, atk: 2400, df: 900, spd: 120, cr: 0.6, cd: 1.4 },
+  gilgamesh: { hp: 3500, atk: 3000, df: 1000, spd: 110, cr: 0.6, cd: 1.4 },
+  himekonova: { hp: 3200, atk: 3000, df: 900, spd: 120, cr: 0.6, cd: 1.2 },
+  robinest: { hp: 7000, atk: 1200, df: 900, spd: 130, cr: 0.3, cd: 1.4 },
   march7p: { hp: 3500, atk: 1500, df: 2500, spd: 120 },
   mcdestru: { hp: 3500, atk: 3000, df: 1000, spd: 110, cr: 0.6, cd: 1.4 },
   mcpreserv: { hp: 3500, atk: 1500, df: 2500, spd: 110 },
@@ -1677,7 +1738,7 @@ const VIT_ATQ = {
   theherta: [99, true], himeko: [96, true], bronya: [99, true], luciole: [104, true], kafka: [100, true],
   seele: [115, true], clara: [90, true], archer: [105, true], hysilens: [102, true], danhengpt: [97, true], phainon: [94, true],
   fuxuan: [100, false], hanya: [110, true], bailu: [98, false], gepard: [92, true],
-  luka: [103, true], hook: [94, true], natasha: [98, false], march7p: [101, true], mcdestru: [100, true], mcpreserv: [95, true], mcharmo: [105, true], bladem: [107, false], cipher: [106, true], hyacine: [110, false], cerydra: [99, true], nocterna: [99, false], cyrene: [101, false], ashveil: [106, true], silverwolf: [107, true], boothill: [107, true], rappa: [96, true], dahlia: [96, true], mydei: [95, false], anaxa: [97, true], fugue: [102, true], argenti: [103, true], ratio: [103, true], sparkle: [101, true], micha: [96, true], jade: [103, true], blade: [97, false], yukong: [107, true], jingliu: [96, false], huohuo: [98, false], yunli: [94, true], lingsha: [98, true], herta: [100, true], saber: [101, true], topaz: [110, true], jingyuan: [99, true],
+  luka: [103, true], hook: [94, true], natasha: [98, false], rin: [102, true], gilgamesh: [97, true], himekonova: [98, true], robinest: [95, false], march7p: [101, true], mcdestru: [100, true], mcpreserv: [95, true], mcharmo: [105, true], bladem: [107, false], cipher: [106, true], hyacine: [110, false], cerydra: [99, true], nocterna: [99, false], cyrene: [101, false], ashveil: [106, true], silverwolf: [107, true], boothill: [107, true], rappa: [96, true], dahlia: [96, true], mydei: [95, false], anaxa: [97, true], fugue: [102, true], argenti: [103, true], ratio: [103, true], sparkle: [101, true], micha: [96, true], jade: [103, true], blade: [97, false], yukong: [107, true], jingliu: [96, false], huohuo: [98, false], yunli: [94, true], lingsha: [98, true], herta: [100, true], saber: [101, true], topaz: [110, true], jingyuan: [99, true],
   guinaifen: [106, true], sampo: [102, true], serval: [104, true], asta: [106, true], tingyun: [112, true], lynx: [100, false],
   aglaea: [102, true], dhil: [102, true], yanqing: [109, true], welt: [102, true], march: [102, true], qingque: [98, true], sushang: [107, true], arlan: [102, true], danheng: [110, true], xueyi: [103, true],
 };
@@ -1737,6 +1798,12 @@ function tribbieFua(s, auteur = null) {
 /** Appelée par chaque ultime qui part : bonus Élan, puis effets de cônes « après l'ultime ». */
 function mom(s, a) {
   if (s.buff === "momentum") a.buffs.mom = 3;
+  const gi = s.get("gilgamesh");
+  if (gi && a !== gi) {
+    gi.buffs.gilUlt = 4;
+    gilInteret(s, gi, 2);
+    s.gain(gi, (0.3 * (a.ecost || 0)) / (1 + (gi.err || 0)));
+  }
   const hh = s.get("huohuo");
   if (hh && a !== hh) huoDivine(s, hh, a);
   const sb = s.get("saber");
@@ -6783,6 +6850,288 @@ KITS.comptebm = {
   ult: () => {},
   turn(s, c) {
     bmFin(s, c.owner);
+  },
+};
+
+
+/* --- Rin Tohsaka --- limite de PC +2 ; à l'entrée : ATQ +150 %, PÉN quantique +15 % (Archer aussi),
+ * VIT +20 % 3 tours. Talent : 20 de Puissance minérale au départ ; chaque PC dépensé ou récupéré par
+ * un allié : +1 Puissance, et cet allié DGT CRIT +70 % 2 tours. À ≥ 15 de Puissance ou ≥ 7 PC :
+ * compétence renforcée 90 % sur tous, puis 3 de Puissance par frappe de 90 % (33 max) ; au-delà de
+ * 2 PC, dépense les PC jusqu'à 2 (+2 de Puissance chacun). Compétence : 180 %. Ultime 600 % + 200 %
+ * sur les autres, +1 PC, DGT subis +20 % 3 tours, +12 de Puissance (E6 +24 et un tour en plus).
+ * Archer (« Style Tohsaka libre ») : après sa compétence, à ≤ 3 PC, ATQ conjointe 300 % + 300 %
+ * sur tous et +4 PC (1 fois par tour de Rin). E2 compétence +30 %, compétences des alliés ×1,3. */
+function rinUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.atk * nv(a, 6, "Ultra"), "quantum", [["boss", 1, 30], ["L", nv(a, 2, "Ultra") / nv(a, 6, "Ultra"), 20], ["R", nv(a, 2, "Ultra") / nv(a, 6, "Ultra"), 20]], { kind: "ult" });
+    s.gagnePC();
+    s.g.rinVuln = 3;
+    a.pm += E(a, 6) ? 24 : 12;
+    if (E(a, 6)) a.av = 0;
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.rin = {
+  make: (s, st) => {
+    const u = unit("rin", "quantum", st, { energy: 80, ecost: 160, pm: 20 });
+    u.atk += 1.5 * u.batk;
+    changerVit(u, 0.2 * u.vitBase);
+    u.vitRin = 3;
+    s.spMaxBonus = (s.spMaxBonus || 0) + 2;
+    s.rinDepart = true;
+    return u;
+  },
+  ult: rinUlt,
+  turn(s, a) {
+    a.jointeFaite = false;
+    if (s.g.rinVuln > 0) s.g.rinVuln -= 1;
+    if (a.vitRin > 0 && --a.vitRin === 0) changerVit(a, -0.2 * a.vitBase);
+    rinUlt(s, a);
+    if ((a.pm >= 15 || s.sp >= 7) && s.peutPC()) {
+      s.depensePC();
+      s.hit(a, a.atk * nv(a, 0.9, "BPSkill"), "quantum", AOE(20), { kind: "skill", dmg_bonus: E(a, 2) ? 0.3 : 0 });
+      while (s.sp > 2) {
+        s.depensePC();
+        a.pm += 2;
+      }
+      let n = 0;
+      while (a.pm >= 3 && n < 33) {
+        a.pm -= 3;
+        n += 1;
+        s.hit(a, a.atk * nv(a, 0.9, "BPSkill"), "quantum", [[s.choice(["boss", "L", "R"]), 1, 2]], { kind: "skill", attack: false, dmg_bonus: E(a, 2) ? 0.3 : 0 });
+      }
+      if (!(a.vitRin > 0)) changerVit(a, 0.2 * a.vitBase);
+      a.vitRin = 3;
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else if (s.peutPC()) {
+      s.depensePC();
+      s.hit(a, a.atk * nv(a, 1.8, "BPSkill"), "quantum", [["boss", 1, 20]], { kind: "skill", dmg_bonus: E(a, 2) ? 0.3 : 0 });
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "quantum", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Gilgamesh --- énergie 360. Talent : chaque action d'un autre allié → +1 Intérêt (VIT +10 %
+ * par point) ; il commence par des ATQ normales automatiques ; à 10 Intérêts (la 1re fois) :
+ * Curiosité jusqu'à la fin du combat, compétence seule, qui remet l'Intérêt à 0. Compétence :
+ * Reconnaissance du roi (DÉF ignorée 30 % 3 tours ; E1 pour l'équipe et ATQ +60 %), 280 % + 140 %.
+ * Ultime 400 % sur tous + 10 × 100 % (E6 +80 %), +2 Intérêts. Ultime d'un coéquipier : DGT
+ * d'ultime +40 % 3 tours, +2 Intérêts, +30 % de l'énergie dépensée. Traces : DGT CRIT +25 % par
+ * Intérêt gagné (6) ; ATQ et DGT CRIT de tous +20 % (+1 % par point d'énergie max au-delà de 140,
+ * max 100 %). Avec Saber : 8 attaques de l'un ou l'autre → ATQ conjointe 400 % (foudre) + 600 % de
+ * Saber (vent) sur tous, +3 Intérêts, Saber +120 énergie. E6 PÉN de RÉS +20 % à tous. */
+function gilInteret(s, a, n) {
+  const av = a.interet;
+  a.interet = Math.min(10, a.interet + n);
+  changerVit(a, 0.1 * (a.interet - av) * a.vitBase);
+  a.cdGagne = Math.min(6, (a.cdGagne || 0) + n);
+  if (a.interet >= 10) a.curiosite = true;
+}
+function gilUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    const o = { kind: "ult", dmg_bonus: (a.buffs.gilUlt || 0) > 0 ? 0.4 : 0, cd_bonus: 0.25 * (a.cdGagne || 0) };
+    s.hit(a, a.atk * nv(a, 4, "Ultra"), "light", AOE(30), o);
+    for (let i = 0; i < 10; i++) s.hit(a, a.atk * (nv(a, 1, "Ultra") + (E(a, 6) ? 0.8 : 0)), "light", [[s.choice(["boss", "L", "R"]), 1, 3]], { ...o, attack: false });
+    gilInteret(s, a, 2 + (E(a, 2) ? 5 : 0));
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+function gilJointe(s) {
+  const gi = s.get("gilgamesh");
+  const sb = s.get("saber");
+  s.gilEnCours = true;
+  s.hit(gi, gi.atk * 4, "light", AOE(20), { kind: "fua", cd_bonus: 0.25 * (gi.cdGagne || 0) });
+  if (sb) {
+    s.hit(sb, sb.atk * 6, "wind", AOE(20), { kind: "fua", attack: false });
+    s.gain(sb, 120);
+  }
+  gilInteret(s, gi, 3);
+  s.gilEnCours = false;
+}
+KITS.gilgamesh = {
+  make: (s, st) => {
+    const u = unit("gilgamesh", "light", st, { energy: 180, ecost: 360, interet: 0, attaquesGS: 0 });
+    if (E(u, 2)) s.gilDepart = true;
+    if (E(u, 4)) u.err += 0.2;
+    return u;
+  },
+  ult: gilUlt,
+  turn(s, a) {
+    gilUlt(s, a);
+    const o = { cd_bonus: 0.25 * (a.cdGagne || 0), def_ign: (a.buffs.roi || 0) > 0 ? 0.3 : 0 };
+    if (a.curiosite && s.peutPC()) {
+      s.depensePC();
+      a.buffs.roi = 4;
+      const m = nv(a, 2.8, "BPSkill");
+      s.hit(a, a.atk * m, "light", [["boss", 1, 20], ["L", 0.5, 10], ["R", 0.5, 10]], { kind: "skill", ...o, def_ign: 0.3 });
+      changerVit(a, -0.1 * a.interet * a.vitBase);
+      a.interet = 0;
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "light", [["boss", 1, 10]], { kind: "basic", ...o });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Himeko • Nova --- (modèle partiel : l'usage de la compétence de soutien par les coéquipiers
+ * n'est pas simulé — Himeko l'utilise elle-même à chaque tour, sans la consommer, trace.) Talent :
+ * PÉN de RÉS +20 %, DGT CRIT +80 %, robustesse sans faiblesse. Compétence : Sémaphore 3 tours (DGT
+ * de tous +20 %). Soutien : 100 % sur tous + 4 × 18 %. Ultime : Astroïde — 6 Rayons (32 % sur tous,
+ * +1 Énergie primordiale, 3 max ; +3 à l'ultime), Impulsion d'annihilation (762 % + 252 % sur les
+ * autres), coup de grâce 3 × 80 %. E2 ultime et soutien ×1,3 ; E6 PÉN feu +20 %. */
+function hnUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    const f = E(a, 2) ? 1.3 : 1;
+    const o = { kind: "ult", ignore_weak: true, cd_bonus: 0.8, res_pen: 0.2 + (E(a, 6) ? 0.2 : 0), extra_mult: f };
+    for (let i = 0; i < 6; i++) s.hit(a, a.atk * nv(a, 0.32, "Ultra"), "fire", AOE(3), { ...o, attack: i === 0 });
+    s.hit(a, a.atk * 7.62, "fire", [["boss", 1, 30], ["L", 2.52 / 7.62, 15], ["R", 2.52 / 7.62, 15]], { ...o, attack: false });
+    for (let i = 0; i < 3; i++) s.hit(a, a.atk * 0.8 * 1.3, "fire", [[s.choice(["boss", "L", "R"]), 1, 3]], { ...o, attack: false });
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.himekonova = {
+  make: (s, st) => unit("himekonova", "fire", st, { energy: 75, ecost: 150, semaphore: 0 }),
+  ult: hnUlt,
+  turn(s, a) {
+    if (a.semaphore > 0) a.semaphore -= 1;
+    s.gain(a, 5);
+    hnUlt(s, a);
+    const o = { kind: "skill", ignore_weak: true, cd_bonus: 0.8, res_pen: 0.2 + (E(a, 6) ? 0.2 : 0), extra_mult: E(a, 2) ? 1.3 : 1 };
+    if (!(a.semaphore > 0) && s.peutPC()) {
+      s.depensePC();
+      a.semaphore = 3;
+      s.cibler(a, s.allies);
+      s.gain(a, 30);
+    }
+    s.hit(a, a.atk * nv(a, 1, "Assist"), "fire", AOE(10), o);
+    for (let i = 0; i < 4; i++) s.hit(a, a.atk * 0.18, "fire", [[s.choice(["boss", "L", "R"]), 1, 2]], { ...o, attack: false });
+    s.gain(a, 30);
+    a.lastSkill = true;
+  },
+};
+
+/* --- Robin • Estivaria + les Gazouilleurs --- (modèle partiel.) Entrain : +1 par attaque alliée
+ * (50 max ; E2 70). Compétence : invoque Bassie (ou soigne + 6 d'entrain). Avec Bassie, 6 d'entrain
+ * → Battrie, 12 → Paddie (+20 énergie par invocation) ; les trois → Liesse : zone (DÉF ignorée
+ * 15 % + 0,5 % par entrain), DGT de Robin et des Gazouilleurs +60 % + 2 % par entrain, DGT subis
+ * par les ennemis +8 / 12 / 16 %, Robin ne joue plus ; Gazouilleurs (VIT 180 % de celle de Robin) :
+ * 150 % de leurs PV (70 % de ceux de Robin) sur tous ; compte à rebours VIT 140 : −50 % d'entrain
+ * (12 min) ; à 0, fin de la Liesse (Robin avance de 50 %). Ultime : un allié avance de 100 %, +20 %
+ * de son énergie max, Invité d'honneur 2 tours (+2 d'entrain par attaque). Traces : CRIT +50 % ;
+ * l'allié qui donne de l'entrain gagne DGT CRIT +40 % + 1,5 % par entrain (ou ATQ selon ses stats). */
+function reEntrain(s, a, n) {
+  a.entrain = Math.min(E(a, 2) ? 70 : 50, a.entrain + n);
+  if (s.gaz && !a.liesse) {
+    if (a.entrain >= 6) s.gaz.n = Math.max(s.gaz.n, 2);
+    if (a.entrain >= 12) s.gaz.n = 3;
+    if (s.gaz.n === 3) {
+      a.liesse = true;
+      a.av = 99999;
+      if (E(a, 4)) a.entrain += 12;
+      const k = new U({ name: "comptere", elem: "wind", hp: 1, spd: 140, energy: null, owner: a });
+      s.compteRe = k;
+      s.extra.push(k);
+      s.gaz.av = 0;
+    }
+  }
+}
+function reInvoque(s, a) {
+  if (s.gaz) {
+    s.heal(s.gaz, s.gaz.max);
+    reEntrain(s, a, 6);
+    return;
+  }
+  const g = new U({ name: "gazouilleurs", elem: "wind", hp: 0.7 * a.max, spd: 1.8 * a.spd, mem: true, owner: a, cr: a.cr, cd: a.cd, dmg: a.dmg, df: a.df, energy: null, aggro: 100, ciblable: true });
+  g.n = 1;
+  g.disparition = (b) => reFin(b, a);
+  s.gaz = g;
+  s.extra.push(g);
+  s.gain(a, 20);
+}
+function reFin(s, a) {
+  if (s.gaz) {
+    s.gaz.alive = false;
+    s.extra.splice(s.extra.indexOf(s.gaz), 1);
+    s.gaz = null;
+  }
+  if (s.compteRe) {
+    s.compteRe.alive = false;
+    s.extra.splice(s.extra.indexOf(s.compteRe), 1);
+    s.compteRe = null;
+  }
+  a.liesse = false;
+  a.entrain = 0;
+  a.av = 10000 / a.spd;
+  fwd(s, a, 0.5);
+}
+function reUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    const t = sundayTarget(s, a);
+    t.av = 0;
+    if (t.energy !== null && t.ecost) t.energy += 0.2 * t.ecost;
+    s.g.invite = t.name;
+    s.g.inviteT = 2;
+    s.cibler(a, [t]);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.robinest = {
+  make: (s, st) => {
+    const u = unit("robinest", "wind", st, { energy: 70, ecost: 140, entrain: 0 });
+    u.cr += 0.5;
+    return u;
+  },
+  ult: reUlt,
+  turn(s, a) {
+    reUlt(s, a);
+    if ((!s.gaz || s.gaz.hp < 0.5 * s.gaz.max) && s.peutPC()) {
+      s.depensePC();
+      reInvoque(s, a);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.max * nv(a, 0.5, "Normal"), "wind", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+KITS.gazouilleurs = {
+  make: () => null,
+  ult: () => {},
+  turn(s, g) {
+    if (!g.owner.liesse) return;
+    s.hit(g, g.max * (nv(g.owner, 1.5, "MemospriteSkill") * (E(g.owner, 6) ? 2 : 1)), "wind", AOE(10), { kind: "mem" });
+  },
+};
+KITS.comptere = {
+  make: () => null,
+  ult: () => {},
+  turn(s, c) {
+    const a = c.owner;
+    a.entrain -= Math.max(12, Math.floor(0.5 * a.entrain));
+    if (a.entrain <= 0) reFin(s, a);
   },
 };
 

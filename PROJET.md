@@ -249,6 +249,8 @@ combat — résistance aux effets, ennemi vaincu… — sont notées « sans eff
 | Luka, Hook, Natasha | fidèle | ✓ | Saignement plafonné à 338 % ATQ (règle du jeu pour les boss) |
 | Guinaifen, Sampo, Serval, Asta, Tingyun, Lynx | fidèle | ✓ | chances d'application : base × (1 + chances d'app.) × (1 − 40 %), RÉS du boss supposée |
 | Aglaé + Costumière, Dan Heng • IL, Yanqing, Welt (renforcé), March 7th (Chasse), Qingque, Sushang, Arlan, Dan Heng, Xueyi | fidèle | ✓ | Qingque : tuiles tirées au hasard ; Xueyi : Karma = robustesse retirée / 10 ; ralentissements appliqués à la VIT du boss |
+| Herta, Saber, Topaz, Jing Yuan, Blade, Yukong, Jingliu, Huohuo, Yunli, Lingsha, Pérégrine, Argenti, Dr Ratio, Sparkle, Micha, Jade, Louve d'argent, le Fossoyeur, Rappa, le Dahlia, Mydei, Anaxa, Cipher, Hyacine, Cérydra, Nocterna, Ashveil, March 7th (Préservation), Pionnier Destruction / Préservation / Harmonie, Blade Mortenax, Rin Tohsaka, Gilgamesh | fidèle | ✓ | versions renforcées par défaut quand elles existent ; invocations en vraies unités (Compti, Seigneur de la foudre, Fuyuan, Ica, Nox) |
+| Cyrène, Himeko • Nova, Robin • Estivaria | approché | ✓ | Cyrène : bénédictions propres à chaque Héritier chryséen en partie ; Himeko • Nova : soutien des coéquipiers non simulé ; Robin • Estivaria : Gazouilleurs regroupés en une unité |
 | Voie de l'Allégresse (Aha, Yao Guang…) | **non simulés** | — | formule générale trouvée (comidégâts = 7535,107 × multiplicateur × CRIT × (1 + Allégresse) × Panache × (1 + Merrymake) × DÉF × RÉS × vulnérabilité ; Panache = 1 + 5P / (P + 240) ; Aha joue à VIT 80 + VIT/5 + /10 + /20 + /40 des persos de l'Allégresse), mais le kit d'Aiôn ★ Aha (Souhaissence, Béatitude, Dette d'Allégresse) et le gain de Panache par perso ne sont pas documentés |
 | tous les autres (~55) | générique | E3/E5 exactes ; E1/2/4/6 lues en partie (≈) | buffs, malus, ATQ de suivi, transformations, talents |
 
@@ -369,6 +371,10 @@ d'où les deux secours (collage, workflow GitHub).
   fragile / timing. Luocha : caverne 2p ATQ + 2p VIT (dit par le joueur), planaire et
   cône à renseigner.
 
+- **2026-11-30 (suite)** — kits exacts de tous les autres persos hors Allégresse (37 kits) :
+  faiblesses implantées (Louve d'argent, Anaxa, le Dahlia), DGT de rupture extrême regroupés
+  (Luciole, Pérégrine, Rappa, Dahlia, Pionnier Harmonie), PC « acteur » (Rin), limite de PC
+  variable (Archer, Sparkle, Rin), invocations ciblables génériques.
 - **2026-11-30** — kits exacts de 10 persos du compte (Aglaé et la Costumière, mnémesprit
   visé et invoqué comme Mem ; Dan Heng • IL et ses Écailles sacrées ; Yanqing ; Welt ;
   March 7th Chasse et son Maître ; Qingque et ses tuiles ; Sushang ; Arlan ; Dan Heng ; Xueyi).
