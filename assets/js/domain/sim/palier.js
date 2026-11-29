@@ -58,6 +58,9 @@ export const UTILES = {
   hanya: ["spd"],
   bailu: ["hp_pct", "spd"],
   gepard: ["def_pct", "spd"],
+  luka: ["atk_pct", "spd"],
+  hook: ["atk_pct", "cr", "cd"],
+  natasha: ["hp_pct", "spd"],
 };
 
 /** Base (perso + cône) d'une stat : exacte après import UID, estimée sinon. */

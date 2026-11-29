@@ -246,7 +246,9 @@ combat — résistance aux effets, ennemi vaincu… — sont notées « sans eff
 | Dan Heng • PT | fidèle | ✓ | durée des boucliers (rafraîchis en continu) |
 | Phaénon / Khaslana | approché | ✓ | découpage des 8 tours supplémentaires (lecture Prydwen : 1 tour à 60 % de la VIT de base, coupé en 8) |
 | Fu Xuan, Bailu, Hanya, Gepard | fidèle | ✓ | Gepard : RÉS aux effets du boss supposée à 40 % pour le gel |
-| tous les autres (67) | générique | E3/E5 exactes ; E1/2/4/6 lues en partie (≈) | buffs, malus, ATQ de suivi, transformations, talents |
+| Luka, Hook, Natasha | fidèle | ✓ | Saignement plafonné à 338 % ATQ (règle du jeu pour les boss) |
+| Voie de l'Allégresse (Aha, Yao Guang…) | **non simulés** | — | formule des comidégâts (stat d'Allégresse, Panache, Moment d'Aha) non publiée : on n'invente pas |
+| tous les autres (~55) | générique | E3/E5 exactes ; E1/2/4/6 lues en partie (≈) | buffs, malus, ATQ de suivi, transformations, talents |
 
 Prochaines étapes, dans l'ordre : (1) ~~moteur : DGT de rupture + super-rupture, DoT~~
 (fait) ; ~~eidolons~~ (fait) ; (2) kits exacts des persos du compte (Phainon, Archer, Seele, Kafka, Hysilens, Clara,
@@ -365,6 +367,9 @@ d'où les deux secours (collage, workflow GitHub).
   fragile / timing. Luocha : caverne 2p ATQ + 2p VIT (dit par le joueur), planaire et
   cône à renseigner.
 
+- **2026-11-29 (nuit, suite)** — kits exacts de Luka, Hook, Natasha. Les persos de
+  l'Allégresse ne sont plus simulés par le kit générique (il leur donnait 0 DGT) ; ils sont
+  listés « non simulés » avec la raison.
 - **2026-11-29 (nuit)** — Mem devient une vraie invocation liée au Pionnier (remarque du
   joueur : comme Ica de Hyacine ou Fuyuan de Lingsha). Sets reconnus en plus : Prisonnier,
   Aigle, Exploratrice, Ermite, Brigade de fer, Rives enivrantes, Izumo, Entreprise. Effets

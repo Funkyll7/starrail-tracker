@@ -496,6 +496,11 @@ export class Battle {
     let vuln = 1 + (g.zone > 0 ? nv(tb, 0.3, "Ultra") : 0) + this.vulnJiaoqiu() + (g.vulnGen || 0);
     const hy = this.get("hysilens");
     if (g.hysVuln > 0) vuln += nv(hy, 0.2, "BPSkill");
+    if (g.lukaVuln > 0 && targets[0][0] === "boss") vuln += nv(this.get("luka"), 0.2, "Ultra");
+    if (a.name === "luka") {
+      if ((a.buffs.lukaE1 || 0) > 0) dmg += 0.15;
+      if (E(a, 4)) base *= 1 + (0.05 * a.soif * a.batk) / Math.max(1, a.atk);
+    }
     if (a.name === "acheron" && kind === "ult" && E(a, 4)) vuln += 0.08; // E4 : vulnérabilité aux DGT d'ultime
     let ign = def_ign + (this.buff === "force" && a.mem ? 0.2 : 0) + (g.pela > 0 ? nv(this.get("pela"), 0.4, "Ultra") : 0);
     if (g.bsDef > 0) ign += nv(this.get("blackswan"), 0.208, "BPSkill");
@@ -1009,6 +1014,14 @@ export class Battle {
 
   /** Après une attaque ennemie (src = boss | L | R) : contres (Clara). */
   apresAttaqueEnnemie(src, cibles) {
+    const na = this.get("natasha");
+    if (na && cibles.includes(na)) {
+      if (E(na, 4)) this.gain(na, 5);
+      if (E(na, 1) && !na.e1Fait && (na.hp - na.over) / na.max <= 0.3) {
+        na.e1Fait = true;
+        this.heal(na, na.max * 0.15 + 400);
+      }
+    }
     const fu = this.get("fuxuan");
     if (fu && E(fu, 4) && this.g.matrice > 0 && cibles.some((x) => x !== fu)) this.gain(fu, 5);
     const cl = this.get("clara");
@@ -1088,6 +1101,13 @@ export class Battle {
     if (u.name === "rmc") u.e2Fait = false;
     if (u.name === "seele") u.autoFait = false;
     if (u.name === "phainon") u.feuFait = false;
+    if (u.hot && u.hot.tours > 0) {
+      // Soin continu (Natasha) au début du tour de l'allié.
+      const h = u.hot;
+      h.tours -= 1;
+      natSoin(this, h.src, u, h.k, h.plat);
+      if (h.tours <= 0) u.hot = null;
+    }
     if (u.name === "clara") u.e4Garde = false;
     if (u.name === "archer" && E(u, 6)) this.gagnePC(); // Archer E6 : +1 PC en début de tour
     if (u.name === "bronya") u.e4Tour = false;
@@ -1178,6 +1198,9 @@ export const DEFAUTS = {
   hanya: { hp: 2600, atk: 1800, df: 900, spd: 140 },
   bailu: { hp: 4500, atk: 1200, df: 900, spd: 120 },
   gepard: { hp: 3500, atk: 1100, df: 2500, spd: 110 },
+  luka: { hp: 2085, atk: 2003, df: 1050, spd: 113, cr: 0.435, cd: 0.5 },
+  hook: { hp: 1249, atk: 575, df: 328, spd: 94 },
+  natasha: { hp: 1352, atk: 595, df: 555, spd: 98 },
 };
 
 const CHAMPS = ["hp", "atk", "df", "spd", "cr", "cd", "dmg", "brk", "err", "ehr"];
@@ -1190,6 +1213,7 @@ const VIT_ATQ = {
   theherta: [99, true], himeko: [96, true], bronya: [99, true], luciole: [104, true], kafka: [100, true],
   seele: [115, true], clara: [90, true], archer: [105, true], hysilens: [102, true], danhengpt: [97, true], phainon: [94, true],
   fuxuan: [100, false], hanya: [110, true], bailu: [98, false], gepard: [92, true],
+  luka: [103, true], hook: [94, true], natasha: [98, false],
 };
 
 function unit(name, elem, st, extra = {}) {
@@ -3014,6 +3038,171 @@ KITS.gepard = {
       a.lastSkill = true;
     } else {
       s.hit(a, a.atk * nv(a, 1, "Normal"), "ice", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+
+/* --- Luka ---
+ * Soif de combat : 1 au départ, +1 par ATQ normale ou compétence (4 max), +3 énergie par cumul
+ * (trace). À 2 cumuls, l'ATQ normale devient « Poing destructeur d'étoiles » (consomme 2) :
+ * 3 × 20 % (chacun 50 % de chances d'un coup de plus) puis 80 % ; sur une cible qui saigne,
+ * le Saignement inflige aussitôt 85 % de ses DGT. Compétence : 120 % + Saignement 3 tours
+ * (24 % des PV max, plafonné à 338 % de l'ATQ de Luka : le plafond s'applique au boss).
+ * Ultime : +2 cumuls, DGT subis +20 % 3 tours sur la cible, 330 %. E1 DGT +15 % contre une cible
+ * qui saigne ; E2 +1 cumul si la cible est faible au physique ; E4 ATQ +5 % par cumul ; E6 +8 %.
+ */
+function lukaSoif(s, a, n) {
+  const avant = a.soif;
+  a.soif = Math.min(4, a.soif + n);
+  s.gain(a, 3 * (a.soif - avant));
+}
+function lukaSaigne(s) {
+  return Boolean(s.dots["saign:luka"]);
+}
+function lukaUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    lukaSoif(s, a, 2);
+    s.g.lukaVuln = 3;
+    s.hit(a, a.atk * nv(a, 3.3, "Ultra"), "phys", [["boss", 1, 30]], { kind: "ult" });
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.luka = {
+  make: (s, st) => unit("luka", "phys", st, { energy: 65, ecost: 130, soif: 1 }),
+  ult: lukaUlt,
+  turn(s, a) {
+    if (s.g.lukaVuln > 0) s.g.lukaVuln -= 1;
+    if (E(a, 1) && lukaSaigne(s)) a.buffs.lukaE1 = 2;
+    lukaUlt(s, a);
+    if (a.soif >= 2) {
+      a.soif -= 2;
+      let coups = 3;
+      for (let i = 0; i < 3; i++) if (s.rand() < 0.5) coups += 1;
+      for (let i = 0; i < coups; i++) s.hit(a, a.atk * nv(a, 0.2, "Normal"), "phys", [["boss", 1, 3]], { kind: "basic", attack: i === 0 });
+      s.hit(a, a.atk * nv(a, 0.8, "Normal"), "phys", [["boss", 1, 8]], { kind: "basic", attack: false });
+      const d = s.dots["saign:luka"];
+      if (d) s.dotFrappe(d, nv(a, 0.85, "Talent") + (E(a, 6) ? 0.08 : 0));
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    } else if (!lukaSaigne(s) && s.peutPC()) {
+      s.depensePC();
+      s.hit(a, a.atk * nv(a, 1.2, "BPSkill"), "phys", [["boss", 1, 20]], { kind: "skill" });
+      s.poserDot("saign:luka", { src: a, elem: "phys", mult: nv(a, 3.38, "BPSkill"), tours: 3, cible: "boss" });
+      lukaSoif(s, a, 1 + (E(a, 2) && s.hasWeak("boss", "phys") ? 1 : 0));
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "phys", [["boss", 1, 10]], { kind: "basic" });
+      lukaSoif(s, a, 1);
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Hook ---
+ * Compétence : 240 % + Brûlure 2 tours (65 % ATQ ; E2 : 3 tours) ; après l'ultime, renforcée :
+ * 280 % + 80 % aux adjacents (E1 : +20 %). Ultime : 400 %, puis action avancée de 20 % et +5
+ * énergie (trace). Talent : en frappant une cible qui brûle, +100 % ATQ de feu, +5 énergie,
+ * soin de 5 % PV max (E4 : Brûlure aux adjacents). E6 : DGT +20 % contre une cible qui brûle.
+ */
+function hookBrule(s, a, cibles) {
+  for (const c of cibles) s.poserDot(`brul:hook:${c}`, { src: a, elem: "fire", mult: nv(a, 0.65, "BPSkill"), tours: E(a, 2) ? 3 : 2, cible: c });
+}
+function hookTalent(s, a, c) {
+  if (!s.dots[`brul:hook:${c}`]) return;
+  s.hit(a, a.atk * nv(a, 1, "Talent"), "fire", [[c, 1, 0]], { kind: "other", attack: false, dmg_bonus: E(a, 6) ? 0.2 : 0 });
+  s.gain(a, 5);
+  s.heal(a, a.max * 0.05);
+  if (E(a, 4)) hookBrule(s, a, ["boss", "L", "R"].filter((x) => x !== c));
+}
+function hookUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    hookTalent(s, a, "boss");
+    s.hit(a, a.atk * nv(a, 4, "Ultra"), "fire", [["boss", 1, 30]], { kind: "ult", dmg_bonus: E(a, 6) && s.dots["brul:hook:boss"] ? 0.2 : 0 });
+    a.renf = true;
+    fwd(s, a, 0.2);
+    s.gain(a, 5);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.hook = {
+  make: (s, st) => unit("hook", "fire", st, { energy: 60, ecost: 120 }),
+  ult: hookUlt,
+  turn(s, a) {
+    hookUlt(s, a);
+    const e6 = E(a, 6) && s.dots["brul:hook:boss"] ? 0.2 : 0;
+    if (s.peutPC()) {
+      s.depensePC();
+      hookTalent(s, a, "boss");
+      if (a.renf) {
+        a.renf = false;
+        const m = nv(a, 2.8, "BPSkill");
+        s.hit(a, a.atk * m, "fire", [["boss", 1, 20], ["L", nv(a, 0.8, "BPSkill") / m, 10], ["R", nv(a, 0.8, "BPSkill") / m, 10]], { kind: "skill", dmg_bonus: e6 + (E(a, 1) ? 0.2 : 0) });
+        hookBrule(s, a, ["boss", "L", "R"]);
+      } else {
+        s.hit(a, a.atk * nv(a, 2.4, "BPSkill"), "fire", [["boss", 1, 20]], { kind: "skill", dmg_bonus: e6 });
+        hookBrule(s, a, ["boss"]);
+      }
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      hookTalent(s, a, "boss");
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "fire", [["boss", 1, 10]], { kind: "basic", dmg_bonus: e6 });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Natasha ---
+ * Compétence : soin 10,5 % de ses PV max + 280, puis 7,2 % + 192 au début de chaque tour de
+ * l'allié pendant 3 tours (2 + 1 de trace). Ultime : 13,8 % + 368 à tous. Talent : soins +50 %
+ * sur un allié à ≤ 30 % PV. Trace : soins +10 %. E1 : à ≤ 30 % PV après une attaque, se soigne de
+ * 15 % + 400 (1 fois) ; E2 : ultime → soin continu 6 % + 160 pour les alliés à ≤ 30 % PV, 1 tour ;
+ * E4 : +5 énergie quand elle est attaquée ; E6 : ATQ normale +40 % de ses PV max.
+ */
+function natSoin(s, a, x, k, plat) {
+  const bas = (x.hp - x.over) / x.max <= 0.3 ? 1.5 : 1;
+  s.heal(x, (a.max * k + plat) * bas * (1 + a.healB + 0.1));
+  s.cibler(a, [x], true);
+}
+function natUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    for (const x of s.allies) {
+      if (E(a, 2) && (x.hp - x.over) / x.max <= 0.3) x.hot = { src: a, k: 0.06, plat: 160, tours: 1 };
+      natSoin(s, a, x, nv(a, 0.138, "Ultra"), nv(a, 368, "Ultra"));
+    }
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.natasha = {
+  make: (s, st) => unit("natasha", "phys", st, { energy: 45, ecost: 90 }),
+  ult: natUlt,
+  turn(s, a) {
+    natUlt(s, a);
+    const low = plusBas(s);
+    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(1)) {
+      s.depensePC();
+      natSoin(s, a, low, nv(a, 0.105, "BPSkill"), nv(a, 280, "BPSkill"));
+      low.hot = { src: a, k: nv(a, 0.072, "BPSkill"), plat: nv(a, 192, "BPSkill"), tours: 3 };
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal") + (E(a, 6) ? 0.4 * a.max : 0), "phys", [["boss", 1, 10]], { kind: "basic" });
       s.gagnePC();
       s.gain(a, 20);
       a.lastBasic = true;

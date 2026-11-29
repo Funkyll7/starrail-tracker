@@ -9,7 +9,7 @@
 import { h, vider, remplir, toast, nb, pct, uid } from "../core/dom.js";
 import { chercherTop3 } from "../domain/calcul.js";
 import { vivier, BUFFS as LISTE_BUFFS, combinaisons, departs, SEUIL_COMPLET } from "../domain/sim/recherche.js";
-import { niveauSim, aDesStats } from "../domain/sim/profils.js";
+import { niveauSim, aDesStats, raisonNonSimule } from "../domain/sim/profils.js";
 import { BUFFS, BUFFS_AIDE, champ, histogramme, progression, pastilleElement, nomPerso } from "./commun.js";
 import { blocOptions } from "./palier.js";
 import { blocScenario, persosPourCalcul, bandeauScenario } from "./scenario.js";
@@ -84,7 +84,7 @@ export function rendreTop3(ctx, racine) {
       h("p", { class: "aide" }, `${simulables.length} persos testés. `,
         generiques.length ? `* = kit générique lu dans les textes officiels du jeu (DGT, soins, boucliers, coût en PV ; ni buffs, ni ATQ de suivi, ni transformations) : ${generiques.map((id) => persos[id].nom).join(", ")}. ` : "",
         sansStats.length ? `Pas testés faute de stats relevées (importe-les par UID) : ${sansStats.map((p) => p.nom).join(", ")}. ` : "",
-        sansModele.length ? `Sans modèle : ${sansModele.map((p) => p.nom).join(", ")}.` : ""),
+        sansModele.length ? `Non simulés : ${sansModele.map((p) => (raisonNonSimule(p) ? `${p.nom} (${raisonNonSimule(p)})` : p.nom)).join(", ")}.` : ""),
       h("div", { class: "ligne" },
         h("button", { class: "btn btn-primaire", type: "button", disabled: etat.enCours, onclick: (ev) => lancer(ev.currentTarget) }, "Chercher les 3 meilleures"),
         compteur),

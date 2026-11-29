@@ -266,7 +266,7 @@ export const VIT_BASE = {
   aventurine: 106, robin: 102, feixiao: 112, moze: 111, acheron: 101, jiaoqiu: 98, pela: 105,
   blackswan: 102, theherta: 99, himeko: 96, bronya: 99, luciole: 104, kafka: 100, seele: 115, clara: 90,
   archer: 105, hysilens: 102, danhengpt: 97, phainon: 94, fuxuan: 100, hanya: 110,
-  bailu: 98, gepard: 92,
+  bailu: 98, gepard: 92, luka: 103, hook: 94, natasha: 98,
 };
 
 /** Configurations candidates pour un perso (4p pertinents + toutes les paires 2+2). */

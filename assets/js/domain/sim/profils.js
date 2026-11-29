@@ -41,7 +41,7 @@ const KIT_PAR_NOM = {
   acheron: "acheron", jiaoqiu: "jiaoqiu", pela: "pela", cygnenoir: "blackswan", blackswan: "blackswan",
   lagrandeherta: "theherta", theherta: "theherta", himeko: "himeko",
   pionniersouvenir: "rmc", pionnieresouvenir: "rmc",
-  bronya: "bronya", luciole: "luciole", firefly: "luciole", sam: "luciole", kafka: "kafka", seele: "seele", clara: "clara", archer: "archer", hysilens: "hysilens", danhengpermansorterrae: "danhengpt", phainon: "phainon", phaenon: "phainon", khaslana: "phainon", fuxuan: "fuxuan", hanya: "hanya", bailu: "bailu", gepard: "gepard",
+  bronya: "bronya", luciole: "luciole", firefly: "luciole", sam: "luciole", kafka: "kafka", seele: "seele", clara: "clara", archer: "archer", hysilens: "hysilens", danhengpermansorterrae: "danhengpt", phainon: "phainon", phaenon: "phainon", khaslana: "phainon", fuxuan: "fuxuan", hanya: "hanya", bailu: "bailu", gepard: "gepard", luka: "luka", hook: "hook", natasha: "natasha",
 };
 
 /** Identifiants du jeu (Mihomo `id`) → kit, en secours du nom. */
@@ -51,7 +51,7 @@ const KIT_PAR_ID = {
   1106: "pela", 1307: "blackswan", 1401: "theherta", 1003: "himeko",
   // Pionnier·ère de la Voie du Souvenir (les deux corps).
   8007: "rmc", 8008: "rmc",
-  1101: "bronya", 1310: "luciole", 1005: "kafka", 1102: "seele", 1107: "clara", 1015: "archer", 1410: "hysilens", 1414: "danhengpt", 1408: "phainon", 1208: "fuxuan", 1215: "hanya", 1211: "bailu", 1104: "gepard",
+  1101: "bronya", 1310: "luciole", 1005: "kafka", 1102: "seele", 1107: "clara", 1015: "archer", 1410: "hysilens", 1414: "danhengpt", 1408: "phainon", 1208: "fuxuan", 1215: "hanya", 1211: "bailu", 1104: "gepard", 1111: "luka", 1109: "hook", 1105: "natasha",
 };
 
 /** Noms du compte qui ne correspondent pas au nom du jeu. */
@@ -80,7 +80,20 @@ export function aDesStats(perso) {
  */
 export function niveauSim(perso) {
   if (kitSimule(perso.kit || kitPour(perso))) return "fidele";
-  if (kitAutoDe(perso)) return "auto";
+  const auto = kitAutoDe(perso);
+  // Voie de l'Allégresse : leurs DGT sont des « comidégâts » (stat d'Allégresse, Panache,
+  // Moment d'Aha) dont la formule n'est pas publiée : on ne les simule pas plutôt que d'inventer.
+  if (auto && auto.voie === "Elation") return null;
+  if (auto) return "auto";
+  return null;
+}
+
+/** Pourquoi un perso n'est pas simulé (texte court pour l'interface), ou null. */
+export function raisonNonSimule(perso) {
+  const auto = kitAutoDe(perso);
+  if (auto && auto.voie === "Elation" && !kitSimule(perso.kit || kitPour(perso)))
+    return "voie de l'Allégresse : formule des comidégâts non publiée";
+  if (!auto && !kitSimule(perso.kit || kitPour(perso))) return "perso inconnu des données du jeu";
   return null;
 }
 
@@ -89,7 +102,7 @@ export function kitPour({ nom, gameId }) {
 }
 
 export const NOM_KIT = {
-  bronya: "Bronya", luciole: "Luciole", kafka: "Kafka", seele: "Seele", clara: "Clara", archer: "Archer", hysilens: "Hysilens", danhengpt: "Dan Heng • PT", phainon: "Phaénon", fuxuan: "Fu Xuan", hanya: "Hanya", bailu: "Bailu", gepard: "Gepard",
+  bronya: "Bronya", luciole: "Luciole", kafka: "Kafka", seele: "Seele", clara: "Clara", archer: "Archer", hysilens: "Hysilens", danhengpt: "Dan Heng • PT", phainon: "Phaénon", fuxuan: "Fu Xuan", hanya: "Hanya", bailu: "Bailu", gepard: "Gepard", luka: "Luka", hook: "Hook", natasha: "Natasha",
   castorice: "Castorice", rmc: "Pionnier·ère Souvenir", tribbie: "Tribbie", luocha: "Luocha", sunday: "Sunday",
   ruanmei: "Ruan Mei", gallagher: "Gallagher", aventurine: "Aventurine", robin: "Robin", feixiao: "Feixiao",
   moze: "Moze", acheron: "Acheron", jiaoqiu: "Jiaoqiu", pela: "Pela", blackswan: "Cygne noir",
