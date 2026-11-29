@@ -196,6 +196,11 @@ robustesse et efficacité de Rupture, bulle / Parfum / Rupture du boss, avance d
 Moteur — modélisé aussi (29/11) : DGT de rupture (formule du jeu, niv. 80) et
 super-rupture, DGT sur la durée (tic au tour de l'ennemi, détonation), **eidolons E0 à
 E6** de chaque perso (§5 quater).
+Moteur — aussi (29/11, soir) : **aggro** (attaques uniques tirées selon l'aggro du jeu :
+Préservation 150, Destruction 125…), limite de PC variable (Archer 7), alliés « en Retrait »
+(Khaslana), contres sur attaque ennemie (Clara), transfert de DGT (Fu Xuan), gel du boss,
+unités invoquées qui jouent (Draco spiritus, compte à rebours de Khaslana). Attaques de zone
+du boss : DGT par cible fixes (plus répartis sur les seuls alliés présents).
 Moteur — PAS encore : chances d'application des malus (toujours appliqués), valeurs
 exactes de robustesse par capacité (valeurs standard du jeu : 10/20/30, 10 en zone),
 attaques exactes du boss (estimées).
@@ -226,7 +231,14 @@ combat — résistance aux effets, ennemi vaincu… — sont notées « sans eff
 | Himeko | approché | ✓ (talent ajouté : Charge sur Rupture) | — |
 | Bronya | fidèle | ✓ (E4 : boss rarement faible au vent) | — |
 | Luciole | approché | ✓ | — |
-| tous les autres (79) | générique | E3/E5 exactes ; E1/2/4/6 : 117 sur 396 lues (≈) | buffs, malus, ATQ de suivi, transformations, talents |
+| Seele | fidèle (renforcée par défaut) | ✓ (E2 : 2 cumuls de VIT, E6 : papillons) | talent « élimination » sans objet (on ne tue que le boss) |
+| Clara | fidèle | ✓ | aggro de l'ultime « très augmentée » prise à ×6 (non chiffrée par le jeu) |
+| Archer | fidèle | ✓ | — |
+| Hysilens | fidèle | ✓ | chances d'app. non relevées par les captures (Violon des perles à 0) |
+| Dan Heng • PT | fidèle | ✓ | durée des boucliers (rafraîchis en continu) |
+| Phaénon / Khaslana | approché | ✓ | découpage des 8 tours supplémentaires (lecture Prydwen : 1 tour à 60 % de la VIT de base, coupé en 8) |
+| Fu Xuan, Bailu, Hanya, Gepard | fidèle | ✓ | Gepard : RÉS aux effets du boss supposée à 40 % pour le gel |
+| tous les autres (67) | générique | E3/E5 exactes ; E1/2/4/6 lues en partie (≈) | buffs, malus, ATQ de suivi, transformations, talents |
 
 Prochaines étapes, dans l'ordre : (1) ~~moteur : DGT de rupture + super-rupture, DoT~~
 (fait) ; ~~eidolons~~ (fait) ; (2) kits exacts des persos du compte (Phainon, Archer, Seele, Kafka, Hysilens, Clara,
@@ -345,6 +357,10 @@ d'où les deux secours (collage, workflow GitHub).
   fragile / timing. Luocha : caverne 2p ATQ + 2p VIT (dit par le joueur), planaire et
   cône à renseigner.
 
+- **2026-11-29 (soir)** — kits exacts : Seele, Clara, Archer, Hysilens, Dan Heng • PT,
+  Phaénon / Khaslana, Fu Xuan, Bailu, Hanya, Gepard. Constat du modèle : sur ce boss, les
+  boucliers, la réduction de DGT et le Retrait (Khaslana) freinent le remplissage de la bulle,
+  donc le Parfum ; les équipes DoT (Kafka / Cygne noir / Hysilens) passent devant.
 - **2026-11-29** — eidolons E0 à E6 dans la simulation (§5 quater) + scénario « et si »
   pour un site ouvert à tous ; Kafka et Cygne noir en kits exacts sur le moteur de DoT ;
   talent de Himeko ; Charbons ardents de Jiaoqiu en Brûlure. Robin E1 et Pionnier E6

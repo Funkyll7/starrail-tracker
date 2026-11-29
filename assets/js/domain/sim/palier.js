@@ -48,6 +48,16 @@ export const UTILES = {
   bronya: ["cd", "spd"],
   luciole: ["atk_pct", "brk", "spd"],
   kafka: ["atk_pct", "spd"],
+  seele: ["atk_pct", "cr", "cd", "spd"],
+  clara: ["atk_pct", "cr", "cd"],
+  archer: ["atk_pct", "cr", "cd", "spd"],
+  hysilens: ["atk_pct", "ehr", "spd"],
+  danhengpt: ["atk_pct", "spd"],
+  phainon: ["atk_pct", "cr", "cd"],
+  fuxuan: ["hp_pct", "spd"],
+  hanya: ["spd"],
+  bailu: ["hp_pct", "spd"],
+  gepard: ["def_pct", "spd"],
 };
 
 /** Base (perso + cône) d'une stat : exacte après import UID, estimée sinon. */

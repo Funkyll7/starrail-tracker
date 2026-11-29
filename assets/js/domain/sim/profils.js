@@ -41,7 +41,7 @@ const KIT_PAR_NOM = {
   acheron: "acheron", jiaoqiu: "jiaoqiu", pela: "pela", cygnenoir: "blackswan", blackswan: "blackswan",
   lagrandeherta: "theherta", theherta: "theherta", himeko: "himeko",
   pionniersouvenir: "rmc", pionnieresouvenir: "rmc",
-  bronya: "bronya", luciole: "luciole", firefly: "luciole", sam: "luciole", kafka: "kafka",
+  bronya: "bronya", luciole: "luciole", firefly: "luciole", sam: "luciole", kafka: "kafka", seele: "seele", clara: "clara", archer: "archer", hysilens: "hysilens", danhengpermansorterrae: "danhengpt", phainon: "phainon", phaenon: "phainon", khaslana: "phainon", fuxuan: "fuxuan", hanya: "hanya", bailu: "bailu", gepard: "gepard",
 };
 
 /** Identifiants du jeu (Mihomo `id`) → kit, en secours du nom. */
@@ -51,7 +51,7 @@ const KIT_PAR_ID = {
   1106: "pela", 1307: "blackswan", 1401: "theherta", 1003: "himeko",
   // Pionnier·ère de la Voie du Souvenir (les deux corps).
   8007: "rmc", 8008: "rmc",
-  1101: "bronya", 1310: "luciole", 1005: "kafka",
+  1101: "bronya", 1310: "luciole", 1005: "kafka", 1102: "seele", 1107: "clara", 1015: "archer", 1410: "hysilens", 1414: "danhengpt", 1408: "phainon", 1208: "fuxuan", 1215: "hanya", 1211: "bailu", 1104: "gepard",
 };
 
 /** Noms du compte qui ne correspondent pas au nom du jeu. */
@@ -89,7 +89,7 @@ export function kitPour({ nom, gameId }) {
 }
 
 export const NOM_KIT = {
-  bronya: "Bronya", luciole: "Luciole", kafka: "Kafka",
+  bronya: "Bronya", luciole: "Luciole", kafka: "Kafka", seele: "Seele", clara: "Clara", archer: "Archer", hysilens: "Hysilens", danhengpt: "Dan Heng • PT", phainon: "Phaénon", fuxuan: "Fu Xuan", hanya: "Hanya", bailu: "Bailu", gepard: "Gepard",
   castorice: "Castorice", rmc: "Pionnier·ère Souvenir", tribbie: "Tribbie", luocha: "Luocha", sunday: "Sunday",
   ruanmei: "Ruan Mei", gallagher: "Gallagher", aventurine: "Aventurine", robin: "Robin", feixiao: "Feixiao",
   moze: "Moze", acheron: "Acheron", jiaoqiu: "Jiaoqiu", pela: "Pela", blackswan: "Cygne noir",
@@ -127,7 +127,12 @@ export function coneDe(perso) {
 export function baseDe(perso, stat) {
   const b = perso.base || {};
   if (Number.isFinite(b[stat]) && b[stat] > 0) return { v: b[stat], estimee: false };
-  if (stat === "spd") return { v: VIT_BASE[perso.kit] || 100, estimee: !VIT_BASE[perso.kit] };
+  if (stat === "spd") {
+    const k = perso.kit || kitPour(perso);
+    const auto = VIT_BASE[k] ? null : kitAutoDe(perso);
+    const v = VIT_BASE[k] || (auto && auto.vitBase) || 100;
+    return { v, estimee: !VIT_BASE[k] && !(auto && auto.vitBase) };
+  }
   const panneau = (perso.stats || {})[stat] || 0;
   return { v: panneau * 0.45, estimee: true };
 }
@@ -309,8 +314,10 @@ export function statsPourSim(perso, delta = {}, hypo = null, opts = {}) {
   const { st, res } = construire(eq ? eq.stats : perso.stats || {});
   st.kitNom = kit;
   // Eidolon : celle du compte, sauf simulation « et si j'avais E… » (opts.eidolon).
+  st.renforce = perso.renforce !== false; // version renforcée du kit quand elle existe
   st.eidolon = Number.isFinite(opts.eidolon) ? opts.eidolon : Number.isFinite(perso.eidolon) ? perso.eidolon : 0;
   st.bdef = perso.base && perso.base.def > 0 ? perso.base.def : undefined;
+  st.bhp = perso.base && perso.base.hp > 0 ? perso.base.hp : undefined;
   st.vitBase = auto ? auto.vitBase || 100 : baseDe(perso, "spd").v;
   if (auto) st.auto = auto;
 

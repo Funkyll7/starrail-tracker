@@ -16,7 +16,7 @@ export const ID_KIT = {
   castorice: "1407", rmc: "8008", tribbie: "1403", luocha: "1203", sunday: "1313", ruanmei: "1303",
   robin: "1309", aventurine: "1304", gallagher: "1301", feixiao: "1220", moze: "1223", acheron: "1308",
   jiaoqiu: "1218", pela: "1106", blackswan: "1307", theherta: "1401", himeko: "1003", bronya: "1101",
-  luciole: "1310", kafka: "1005",
+  luciole: "1310", kafka: "1005", seele: "1102", clara: "1107", archer: "1015", hysilens: "1410", danhengpt: "1414", phainon: "1408", fuxuan: "1208", hanya: "1215", bailu: "1211", gepard: "1104",
 };
 
 /** Table des compétences relevées, regroupées par type, pour un perso du jeu. */

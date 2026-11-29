@@ -323,7 +323,9 @@ def main():
         "/**\n * kits-auto.js — GÉNÉRÉ par tools/extraire_donnees.py, ne pas modifier à la main.\n"
         " * Kit « générique » de chaque perso du jeu " + VERSION + " : multiplicateurs, cibles, coût en PV,\n"
         " * soins, boucliers, énergie, lus dans les textes officiels. Voir battle.js › creerKitAuto.\n */\n"
-        "export const KITS_AUTO = " + json.dumps(ka, ensure_ascii=False, separators=(",", ":")) + ";\n",
+        "export const KITS_AUTO = " + json.dumps(ka, ensure_ascii=False, separators=(",", ":")) + ";\n"
+        "/** Aggro de base (« taunt ») de chaque perso : chance relative d'être visé par une attaque unique. */\n"
+        "export const AGGRO = " + json.dumps({cid: (c["base80"] or {}).get("taunt") or 100 for cid, c in ps.items()}, separators=(",", ":")) + ";\n",
         encoding="utf-8")
     print(f"kits-auto.js: {len(ka)} kits, {js.stat().st_size // 1024} Ko")
     ej = js.parent / "eidolons-jeu.js"
