@@ -177,9 +177,43 @@ Castorice (+10 % DGT d'équipe à l'invocation, VIT +40 % à PV ≥ 50 %), Pionn
 30 %), Ruan Mei (VIT +10 % équipe, bonus de DGT selon l'effet de Rupture, +5 énergie),
 Robin (ATQ du Concerto, +2 énergie par attaque, avance 25 %), Aventurine (+15 % DGT CRIT,
 boucliers de départ), Gallagher (Coup de fouet, avance 100 %), Acheron (5 points).
-Erreur structurelle corrigée : l'EFFET de Rupture était utilisé comme EFFICACITÉ de
+Ajouts suivants (même jour) : points de compétence partagés, réserve de PV d'Aile du
+néant (500 %), puis recalage H × 2,2, K × 2 (erreur 77). Erreur structurelle corrigée : l'EFFET de Rupture était utilisé comme EFFICACITÉ de
 Rupture (robustesse retirée). Après corrections, boss recalé : H × 2,5, K × 2
 (`calage.facteurs` ; erreur 39, record dans la plage simulée).
+
+### Suivi de précision (à tenir à jour, perso par perso)
+
+Moteur — modélisé : ordre des tours à l'AV, énergie (attaque 20, compétence 30, ultime 5,
+coup reçu 10, RÉG), **points de compétence** (3 au départ, 5 max ; les soutiens en
+gardent 1 pour le DPS), boucliers, surcharge, soins, réserve de PV d'Aile du néant,
+robustesse et efficacité de Rupture, bulle / Parfum / Rupture du boss, avance d'action.
+Moteur — PAS encore : DGT de rupture et super-rupture (l'effet de Rupture n'agit donc
+sur rien), DGT sur la durée (DoT), chances d'application des malus, valeurs exactes de
+robustesse par capacité (valeurs standard du jeu utilisées : 10/20/30, 10 en zone),
+attaques exactes du boss (estimées).
+
+| Perso | Modèle | Ce qui manque encore |
+| --- | --- | --- |
+| Castorice | fidèle (E0) | eidolons ; durée réelle des cumuls du talent (toujours 3) |
+| Pionnier Souvenir | approché | Mem n'est pas une vraie unité (charge estimée) ; ATQ normale renforcée « Ensemble, traçons demain » |
+| Tribbie | fidèle (E0) | — |
+| Luocha | fidèle (E0) | eidolons |
+| Sunday | fidèle (E0) | énergie rendue par l'ultime aux cibles à énergie |
+| Feixiao | fidèle (E0) | choix exact Éclair / Hache selon la Rupture (90 % retenu) |
+| Ruan Mei | approché | Floraison incomplète, DGT de rupture |
+| Robin | fidèle (E0) | +25 % DGT CRIT des ATQ de suivi pendant le Concerto |
+| Aventurine | approché | Paris aveugles (estimés) |
+| Gallagher | approché | bonus de soins selon l'effet de Rupture |
+| Acheron | approché | Étreinte écarlate cumul par cumul |
+| Jiaoqiu, Pela, Cygne noir, Moze, La Grande Herta, Himeko | approché | DoT, cumuls (Charbons, Arcanes, Interprétation…), ATQ de suivi |
+| Bronya | fidèle (E0) | — |
+| Luciole | approché | super-rupture |
+| tous les autres (80) | générique | buffs, malus, ATQ de suivi, transformations, talents |
+
+Prochaines étapes, dans l'ordre : (1) moteur : DGT de rupture + super-rupture, DoT ;
+(2) kits exacts des persos du compte (Phainon, Archer, Seele, Kafka, Hysilens, Clara,
+Fu Xuan, Dan Heng • PT, Aha…) ; (3) le reste du jeu.
 
 Limite connue : le remplissage de la bulle par les coups du boss n'est calé que sur
 des équipes Castorice (qui se vident elles-mêmes leurs PV). Les équipes sans perte de

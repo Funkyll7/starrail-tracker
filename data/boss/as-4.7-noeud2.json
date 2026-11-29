@@ -29,17 +29,17 @@
     "note": "PV effectifs du boss par phase (H), cumuls de bulle retirés par attaque (K) et soin du Parfum (Hh) ne sont pas publiés : ils sont calés sur les runs réelles ci-dessous (tools/calibrate.mjs). On simule avec les trois jeux et on regroupe. `ensembleOrigine` = calage avant la correction des kits, multiplié par `facteurs`.",
     "ensemble": [
       {
-        "H": 5000000,
+        "H": 4400000,
         "K": 4.0,
         "Hh": 0.05
       },
       {
-        "H": 6250000,
+        "H": 5500000,
         "K": 4.0,
         "Hh": 0.05
       },
       {
-        "H": 3750000,
+        "H": 3300000,
         "K": 3.0,
         "Hh": 0.05
       }
@@ -62,10 +62,10 @@
       }
     ],
     "facteurs": {
-      "H": 2.5,
+      "H": 2.2,
       "K": 2,
       "date": "2026-11-29",
-      "raison": "kits corrigés d'après les données du jeu 4.7 (Feixiao, Tribbie, Luocha, Castorice, Pionnier) : le boss a été recalé (erreur 39 contre 33 avant correction ; le record 1255 tombe dans la plage simulée 1080–1578)"
+      "raison": "points de compétence et réserve de PV d'Aile du néant ajoutés (erreur 77 ; le record 1255 tombe dans la plage simulée 948–1612)"
     }
   },
   "runsReelles": [

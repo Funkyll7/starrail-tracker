@@ -106,6 +106,8 @@ export class Battle {
     }
     this.nw = null;
     this.attacks = 0;
+    /** Points de compétence partagés : 3 au départ, 5 au maximum. */
+    this.sp = 3;
     this.p1 = null;
     if (this.has("castorice")) {
       // Technique de Castorice : −40 % PV à tous, Newbud démarre à 30 %.
@@ -116,6 +118,22 @@ export class Battle {
 
   has(n) {
     return this.kits.has(n);
+  }
+
+  /**
+   * Peut-on dépenser un point de compétence ? Les DPS prennent le dernier point ;
+   * soutiens et soigneurs en laissent un pour eux (`reserve` = 1), sauf urgence.
+   */
+  peutPC(reserve = 0) {
+    return this.sp >= 1 + reserve;
+  }
+
+  depensePC() {
+    this.sp = Math.max(0, this.sp - 1);
+  }
+
+  gagnePC(n = 1) {
+    this.sp = Math.min(5, this.sp + n);
   }
 
   /**
@@ -218,7 +236,12 @@ export class Battle {
     }
     const real = Math.min(amt, a.hp - 1);
     a.hp -= real;
-    if (!consume && amt > real) a.over = Math.min(a.max * (this.P.OC ?? 0.5), a.over + amt - real);
+    // Aile du néant, « Enveloppe du Cocon lunaire » : tant qu'il est là, les alliés ne
+    // descendent pas sous 1 PV ; l'excédent est retiré à Aile du néant à 500 %.
+    if (amt > real && this.nw && a !== this.nw) {
+      this.nw.hp -= 5 * (amt - real);
+      if (this.nw.hp <= 0) this.nw.hp = 0;
+    } else if (!consume && amt > real) a.over = Math.min(a.max * (this.P.OC ?? 0.5), a.over + amt - real);
     // Luocha : un allié qui tombe à 50 % de PV ou moins reçoit automatiquement
     // l'effet de la compétence (sans tour ni PC), puis 2 tours de recharge.
     if (real > 0 && this.has("luocha") && !a.mem) {
@@ -587,6 +610,10 @@ export class Battle {
     if (u.lastSkill && u.lcSuivant) this.g.suivant = { v: u.lcSuivant, src: u };
     if (u.lastSkill && u.lcShared) for (const x of this.allies) if (x.energy !== null) x.energy += u.lcShared;
     if (u.lastBasic && u.lcMult && u.alive) u.av = Math.max(0, u.av - (u.lcMult * 10000) / u.spd);
+    if (u.avanceBasique) {
+      u.avanceBasique = false;
+      u.av = Math.max(0, u.av - (0.3 * 10000) / u.spd);
+    }
   }
 
   /** Avancement 0..1 sur les deux phases (pour noter une run inachevée). */
@@ -710,12 +737,21 @@ KITS.castorice = {
   ult: castoriceUlt,
   turn(s, a) {
     if (s.nw === null && s.g.newbud >= NW_MAX) castoriceUlt(s, a);
-    if (s.nw !== null) {
-      for (const x of s.allies) s.lose(x, x.hp * 0.4, true);
+    if (!s.peutPC()) {
+      // Plus de point de compétence : attaque normale (50 % PV max, pas de ponction de PV).
+      const tgt = !s.arms.R.br ? "R" : "boss";
+      s.hit(a, a.max * 0.5, "quantum", [[tgt, 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      a.lastBasic = true;
+      s.say("Castorice attaque normale (plus de PC)");
+    } else if (s.nw !== null) {
+      s.depensePC();
+      for (const x of s.allies) if (x !== s.nw) s.lose(x, x.hp * 0.4, true);
       s.hit(a, a.max * 0.3, "quantum", AOE(10), { kind: "skill" });
       s.hit(s.nw, a.max * 0.5, "quantum", AOE(10), { kind: "skill", attack: false });
       s.say("Castorice compétence améliorée");
     } else {
+      s.depensePC();
       for (const x of s.allies) s.lose(x, x.hp * 0.3, true);
       const tgt = !s.arms.R.br ? "R" : "boss";
       const side = ["boss", "L", "R"].filter((t) => t !== tgt).slice(0, 2);
@@ -789,6 +825,7 @@ KITS.rmc = {
     const tgt = !s.arms.R.br ? "R" : "boss";
     s.hit(a, a.atk, "ice", [[tgt, 1, 10]], { kind: "basic" });
     s.gain(a, 20);
+    s.gagnePC();
     a.lastBasic = true;
     s.g.memc += 0.2;
     if (s.g.memc >= 1) {
@@ -822,11 +859,13 @@ KITS.tribbie = {
   ult: tribbieUlt,
   turn(s, a) {
     tribbieUlt(s, a);
-    if (s.g.numi <= 1) {
+    if (s.g.numi <= 1 && s.peutPC()) {
+      s.depensePC();
       s.g.numi = 3;
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
+      s.gagnePC();
       const tgt = !s.arms.R.br ? "R" : "boss";
       const cotes = ["boss", "L", "R"].filter((x) => x !== tgt);
       s.hit(a, a.max * 0.3, "quantum", [[tgt, 1, 10], [cotes[0], 0.5, 5], [cotes[1], 0.5, 5]], { kind: "basic" });
@@ -864,7 +903,8 @@ KITS.luocha = {
   turn(s, a) {
     luochaUlt(s, a);
     const low = plusBas(s);
-    if (a.cd_skill <= 0 && ((low.hp - low.over) / low.max < 0.5 || low.over > 0)) {
+    if (a.cd_skill <= 0 && ((low.hp - low.over) / low.max < 0.5 || low.over > 0) && s.peutPC(1)) {
+      s.depensePC();
       s.heal(low, (a.atk * 0.6 + 800) * (1 + a.healB));
       a.cd_skill = 2;
       a.stacks += 1;
@@ -874,6 +914,7 @@ KITS.luocha = {
       const tgt = !s.arms.L.br ? "L" : "boss";
       s.hit(a, a.atk, "imag", [[tgt, 1, 10]], { kind: "basic" });
       s.gain(a, 20);
+      s.gagnePC();
       a.cd_skill -= 1;
       a.lastBasic = true;
     }
@@ -908,6 +949,16 @@ KITS.sunday = {
   turn(s, a) {
     sundayUlt(s, a);
     const t = sundayTarget(s);
+    if (!s.peutPC()) {
+      s.hit(a, a.atk, "imag", [[!s.arms.L.br ? "L" : "boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      if (s.g.beat > 0) s.g.beat -= 1;
+      a.lastBasic = true;
+      return;
+    }
+    s.depensePC();
+    if (s.g.beat > 0) s.gagnePC(); // compétence sur le Béatifié : 1 PC récupéré
     s.g.sun_t = t.name;
     s.g.sun = 2;
     if (a.sacerdos) s.g.sac = 2;
@@ -939,11 +990,13 @@ KITS.ruanmei = {
   turn(s, a) {
     s.gain(a, 5); // trace « Rêveries du temps qui passe »
     rmUlt(s, a);
-    if (s.g.rm <= 1) {
+    if (s.g.rm <= 1 && s.peutPC()) {
+      s.depensePC();
       s.g.rm = 3;
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
+      s.gagnePC();
       const tgt = !s.arms.R.br ? "R" : "boss";
       s.hit(a, a.atk, "ice", [[tgt, 1, 10]], { kind: "basic" });
       s.gain(a, 20);
@@ -972,13 +1025,15 @@ KITS.gallagher = {
   turn(s, a) {
     galUlt(s, a);
     const low = plusBas(s);
-    if ((low.hp - low.over) / low.max < 0.6 || low.over > 0) {
+    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(1)) {
+      s.depensePC();
       s.heal(low, 1600 * 1.4 * (1 + a.healB));
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
       s.hit(a, a.atk * (a.fouet ? 2.5 : 1), "fire", [["boss", 1, a.fouet ? 30 : 10]], { kind: "basic" });
       a.fouet = false;
+      s.gagnePC();
       s.gain(a, 20);
       a.lastBasic = true;
     }
@@ -1005,8 +1060,15 @@ KITS.aventurine = {
   turn(s, a) {
     if (s.g.nerfs > 0) s.g.nerfs -= 1;
     avUlt(s, a);
-    for (const x of s.allies) x.shield = Math.min(2 * (a.df * 0.24 + 320), (x.shield || 0) + a.df * 0.24 + 320);
-    s.gain(a, 30);
+    if (s.peutPC(1)) {
+      s.depensePC();
+      for (const x of s.allies) x.shield = Math.min(2 * (a.df * 0.24 + 320), (x.shield || 0) + a.df * 0.24 + 320);
+      s.gain(a, 30);
+    } else {
+      s.hit(a, a.df, "imag", [[!s.arms.L.br ? "L" : "boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+    }
     a.stacks += 3; // contre-attaque (Blind Bet) : 7 rebonds de 25 % DÉF
     if (a.stacks >= 7) {
       a.stacks = 0;
@@ -1036,11 +1098,13 @@ KITS.robin = {
   turn(s, a) {
     if (s.g.conc > 0) s.g.conc = 0;
     robinUlt(s, a);
-    if (s.g.robin <= 1) {
+    if (s.g.robin <= 1 && s.peutPC()) {
+      s.depensePC();
       s.g.robin = 3;
       s.gain(a, 35);
       a.lastSkill = true;
     } else {
+      s.gagnePC();
       s.hit(a, a.atk, "phys", [["boss", 1, 10]], { kind: "basic" });
       s.gain(a, 20);
       a.lastBasic = true;
@@ -1079,6 +1143,14 @@ KITS.feixiao = {
   turn(s, a) {
     fxUlt(s, a);
     const tgt = !s.arms.L.br ? "L" : "boss";
+    if (!s.peutPC()) {
+      s.hit(a, atkFx(a), "wind", [[tgt, 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      a.lastBasic = true;
+      fxUlt(s, a);
+      return;
+    }
+    s.depensePC();
     s.hit(a, atkFx(a) * 2.0, "wind", [[tgt, 1, 20]], { kind: "skill" });
     a.buffs.fxatk = 3;
     a.lastSkill = true;
@@ -1100,6 +1172,13 @@ KITS.moze = {
   ult: mozeUlt,
   turn(s, a) {
     mozeUlt(s, a);
+    if (!s.peutPC()) {
+      s.hit(a, a.atk, "light", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      return;
+    }
+    s.depensePC();
     s.hit(a, a.atk * 1.5, "light", [["boss", 1, 20]], { kind: "skill" });
     s.gain(a, 30);
     for (let i = 0; i < 2; i++) s.hit(a, a.atk * 1.6, "light", [["boss", 1, 10]], { kind: "fua" });
@@ -1126,6 +1205,12 @@ KITS.acheron = {
   ult: achUlt,
   turn(s, a) {
     achUlt(s, a);
+    if (!s.peutPC()) {
+      s.hit(a, a.atk, "light", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      return;
+    }
+    s.depensePC();
     s.hit(a, a.atk * 1.6, "light", [["boss", 1, 20], ["L", 0.6, 10], ["R", 0.6, 10]], { kind: "skill" });
     a.stacks = Math.min(9, a.stacks + 1);
     achUlt(s, a);
@@ -1148,6 +1233,13 @@ function nihil(name, elem, key, dmgmult) {
     ult,
     turn(s, a) {
       ult(s, a);
+      if (!s.peutPC()) {
+        s.hit(a, a.atk, elem, [["boss", 1, 10]], { kind: "basic" });
+        s.gagnePC();
+        s.gain(a, 20);
+        return;
+      }
+      s.depensePC();
       s.hit(a, a.atk * 1.5, elem, [["boss", 1, 20], ["L", 0.6, 10], ["R", 0.6, 10]], { kind: "skill" });
       s.gain(a, 30);
       s.g[key] = Math.max(s.g[key], 2);
@@ -1177,6 +1269,13 @@ KITS.theherta = {
   ult: hertaUlt,
   turn(s, a) {
     hertaUlt(s, a);
+    if (!s.peutPC()) {
+      s.hit(a, a.atk, "ice", [[!s.arms.R.br ? "R" : "boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      return;
+    }
+    s.depensePC();
     if ((a.buffs.enh || 0) > 0) {
       s.hit(a, a.atk * (0.8 + 0.08 * 25), "ice", [["boss", 1, 15], ["L", 0.8, 10], ["R", 0.8, 10]], { kind: "skill", dmg_bonus: 0.5 });
       s.hit(a, (a.atk * 0.4 * 25) / 10, "ice", AOE(5), { kind: "skill", dmg_bonus: 0.5, attack: false });
@@ -1200,7 +1299,14 @@ KITS.himeko = {
   ult: himekoUlt,
   turn(s, a) {
     himekoUlt(s, a);
-    s.hit(a, a.atk * 2.0, "fire", [["boss", 1, 20], ["L", 0.6, 10], ["R", 0.6, 10]], { kind: "skill" });
+    if (!s.peutPC()) {
+      s.hit(a, a.atk, "fire", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      return;
+    }
+    s.depensePC();
+    s.hit(a, a.atk * 2.0, "fire", [["boss", 1, 20], ["L", 0.4, 10], ["R", 0.4, 10]], { kind: "skill" });
     s.gain(a, 30);
   },
 };
@@ -1229,6 +1335,15 @@ KITS.bronya = {
   turn(s, a) {
     if (s.g.bronUlt > 0) s.g.bronUlt -= 1;
     bronyaUlt(s, a);
+    if (!s.peutPC()) {
+      s.hit(a, a.atk, "wind", [[!s.arms.L.br ? "L" : "boss", 1, 10]], { kind: "basic", cr_bonus: 1 });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+      a.avanceBasique = true;
+      return;
+    }
+    s.depensePC();
     const t = bronyaCible(s, a);
     s.g.bron = 1;
     s.g.bron_t = t.name;
@@ -1268,6 +1383,15 @@ KITS.luciole = {
       a.spd -= 60;
     }
     lucioleUlt(s, a);
+    if (!s.peutPC()) {
+      if (a.cc) s.heal(a, a.max * 0.2);
+      s.hit(a, a.atk * (a.cc ? 2 : 1), "fire", [["boss", 1, a.cc ? 15 : 10]], { kind: "basic", brk_bonus: a.cc ? 0.5 : 0, faible: a.cc });
+      s.gagnePC();
+      if (!a.cc) s.gain(a, 20);
+      a.lastBasic = true;
+      return;
+    }
+    s.depensePC();
     if (a.cc) {
       s.heal(a, a.max * 0.25);
       s.g.feuFaible = 2;
@@ -1350,15 +1474,19 @@ export function creerKitAuto(nomKit, A) {
       ult(s, a);
       const C = A.competence || {};
       const low = plusBas(s);
-      if (C.soin && ((low.hp - low.over) / low.max < 0.55 || low.over > 0)) {
+      const reserve = A.role === "dps" ? 0 : 1;
+      if (C.soin && ((low.hp - low.over) / low.max < 0.55 || low.over > 0) && s.peutPC()) {
+        s.depensePC();
         soigner(s, a, C.soin);
         a.lastSkill = true;
         s.gain(a, 30);
-      } else if (C.bouclier && a.tours % 3 === 1) {
+      } else if (C.bouclier && a.tours % 3 === 1 && s.peutPC(reserve)) {
+        s.depensePC();
         proteger(s, a, C.bouclier);
         a.lastSkill = true;
         s.gain(a, 30);
-      } else if (C.mult) {
+      } else if (C.mult && s.peutPC(reserve)) {
+        s.depensePC();
         if (C.coutPv) {
           if (C.coutPv.tous) for (const x of s.allies) s.lose(x, (C.coutPv.actuels ? x.hp : x.max) * C.coutPv.k, true);
           else s.lose(a, (C.coutPv.actuels ? a.hp : a.max) * C.coutPv.k, true);
@@ -1366,11 +1494,13 @@ export function creerKitAuto(nomKit, A) {
         frapper(s, a, C, "skill", [20, 10]);
         a.lastSkill = true;
         s.gain(a, 30);
-      } else if (A.role === "soutien" && C.effet) {
+      } else if (A.role === "soutien" && C.effet && s.peutPC(reserve)) {
+        s.depensePC();
         a.lastSkill = true; // buff non modélisé
         s.gain(a, 30);
       } else {
         frapper(s, a, A.basique, "basic", [10, 5]);
+        s.gagnePC();
         a.lastBasic = true;
         s.gain(a, 20);
       }
