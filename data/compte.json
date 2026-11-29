@@ -18,8 +18,10 @@
    "niveau": 80,
    "eidolon": 0,
    "cone": {
-    "nom": "Cône signature (Make Farewells More Beautiful)",
-    "s": 1
+    "id": "mfmb",
+    "nom": "Make Farewells More Beautiful",
+    "s": 1,
+    "niveau": 80
    },
    "sets": [
     {
@@ -40,11 +42,14 @@
     "cd": 185.1,
     "dmg": 24.4
    },
-   "base": null,
+   "base": {
+    "hp": 2900,
+    "spd": 95
+   },
    "reliques": [],
    "source": "captures",
    "notes": "Corde PV% ; sphère PV%. Traces max.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "maj": "2026-11-29T16:10:00.000Z"
   },
   "rmc": {
    "id": "rmc",
@@ -90,8 +95,10 @@
    "niveau": 80,
    "eidolon": 0,
    "cone": {
+    "id": "dance",
     "nom": "Ça n'arrête pas de danser !",
-    "s": 5
+    "s": 5,
+    "niveau": 80
    },
    "sets": [
     {
@@ -128,7 +135,16 @@
    "niveau": 80,
    "eidolon": null,
    "cone": null,
-   "sets": [],
+   "sets": [
+    {
+     "nom": "2p ATQ +12 %",
+     "n": 2
+    },
+    {
+     "nom": "2p VIT +6 %",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 3861,
     "atk": 2749,
@@ -140,8 +156,8 @@
    "base": null,
    "reliques": [],
    "source": "captures",
-   "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Caverne : 2p ATQ % + 2p VIT +6 % (dit le 2026-11-29). Planaire à renseigner.",
+   "maj": "2026-11-29T16:00:00.000Z"
   },
   "sunday": {
    "id": "sunday",
@@ -179,7 +195,8 @@
    "eidolon": 2,
    "cone": {
     "nom": "Reflet du passé",
-    "s": 1
+    "s": 1,
+    "id": "psim"
    },
    "sets": [
     {
@@ -1485,5 +1502,26 @@
   "confiance": 0.5,
   "equipe": "n2-castorice-elan",
   "maj": "2026-11-29T15:00:00.000Z"
- }
+ },
+ "cones": [
+  {
+   "id": "mfmb",
+   "s": 1,
+   "n": 1,
+   "note": "sur Castorice"
+  },
+  {
+   "id": "dance",
+   "s": 5,
+   "n": 1,
+   "note": "sur Tribbie"
+  },
+  {
+   "id": "psim",
+   "s": 1,
+   "n": 1,
+   "note": "sur Ruan Mei"
+  }
+ ],
+ "conesMaj": "2026-11-29T16:10:00.000Z"
 }

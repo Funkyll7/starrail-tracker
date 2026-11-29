@@ -8,6 +8,7 @@
 import { simulateEnsemble, combatDetaille } from "./sim/battle.js";
 import { equipePourSim } from "./sim/profils.js";
 import { optimiser } from "./sim/palier.js";
+import { optimiserTout } from "./sim/optimiseur.js";
 
 let worker = null;
 let compteur = 0;
@@ -49,6 +50,7 @@ function surPlace(type, data, progres) {
     const { team } = equipePourSim(data.membres, data.personnages);
     return combatDetaille(team, data.buff, data.ensemble[0], data.seed || 1);
   }
+  if (type === "tout") return optimiserTout({ ...data, onProgress: progres || (() => {}) });
   return optimiser({ ...data, onProgress: progres || (() => {}) });
 }
 

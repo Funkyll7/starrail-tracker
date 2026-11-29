@@ -1,19 +1,21 @@
 /**
- * palier.js (UI) — onglet « Palier » : je vise tel score, qu'est-ce que je farme ?
+ * palier.js (UI) — onglet « Palier » : je vise tel score, que dois-je changer ?
  *
- * Score visé sur le Nœud 2 = objectif total − score du Nœud 1. L'optimiseur
- * (domain/sim/palier.js) ajoute des rolls de sous-stats aux persos de l'équipe
- * jusqu'à atteindre ce score avec la confiance choisie, et liste ce qu'il a
- * fallu ajouter : c'est la liste de farm.
+ * Score visé sur le Nœud 2 = objectif total − score du Nœud 1. Le calculateur
+ * (domain/sim/optimiseur.js) essaie, dans l'ordre du moins cher au plus cher :
+ * les cônes que tu possèdes, les assortiments de reliques, puis les rolls de
+ * sous-stats, et sort le plan le plus efficace.
  */
 
 import { h, vider, remplir, toast, nb, pct } from "../core/dom.js";
 import { calculer } from "../domain/calcul.js";
 import { ROLLS, UTILES, rollsActuels } from "../domain/sim/palier.js";
+import { coneDe } from "../domain/sim/profils.js";
+import { VOIE_KIT } from "../domain/sim/catalogue-cones.js";
 import { NOM_STAT } from "../domain/mihomo.js";
 import { BUFFS, champ, histogramme, progression, nomPerso } from "./commun.js";
 
-const etat = { resultat: null, enCours: false, equipe: null };
+const etat = { resultat: null, enCours: false, equipe: null, options: { cones: true, sets: true, stats: true } };
 
 const CONFIANCES = [
   [0.5, "1 run sur 2 (médiane)"],
@@ -47,6 +49,9 @@ export function rendrePalier(ctx, racine) {
   const equipe = h("select", {}, eqs.map((e) => h("option", { value: e.id, selected: e.id === eqId }, `${e.nom} — ${BUFFS[e.buff] || "sans bonus"}`)));
   const confiance = h("select", {}, CONFIANCES.map(([v, t]) => h("option", { value: v, selected: Math.abs((pal.confiance || 0.5) - v) < 0.01 }, t)));
   const precision = h("select", {}, PRECISIONS.map(([v, t]) => h("option", { value: v, selected: v === 50 }, t)));
+  const opt = (k, texte, aide) =>
+    h("label", { class: "case", title: aide },
+      h("input", { type: "checkbox", checked: etat.options[k], onchange: (e) => (etat.options[k] = e.target.checked) }), ` ${texte}`);
   const majCible = () => {
     const c = (parseInt(objectif.value, 10) || 0) - (parseInt(n1.value, 10) || 0);
     cible.textContent = Number.isFinite(c) ? nb(c) : "—";
@@ -78,17 +83,19 @@ export function rendrePalier(ctx, racine) {
     prog.maj(0, "Simulation de départ…");
     try {
       const r = await calculer(
-        "optimiser",
+        "tout",
         {
           membres: e.membres,
           personnages: compte.personnages,
+          inventaire: compte.data.cones || [],
           buff: e.buff,
           ensemble: ctx.boss.calage.ensemble,
           cible: c,
           confiance: parseFloat(confiance.value),
           n: parseInt(precision.value, 10),
+          options: { ...etat.options },
         },
-        (p) => prog.maj(p.fait / p.total, `Étape ${p.etape} · score au seuil ${nb(p.obj)} / ${nb(c)}`)
+        (p) => prog.maj(p.sous !== undefined ? 0.7 + 0.3 * p.sous : (0.7 * p.fait) / p.total, `${p.etape}…`)
       );
       etat.resultat = { ...r, equipe: e };
     } catch (err) {
@@ -101,9 +108,9 @@ export function rendrePalier(ctx, racine) {
 
   remplir(racine, 
     h("section", { class: "carte" },
-      h("h2", {}, "Palier : quel score, quelles stats ?"),
+      h("h2", {}, "Palier : quel score, que changer ?"),
       h("p", { class: "aide" },
-        "Fixe l'objectif total des deux nœuds et ton score du Nœud 1 : le site en déduit le score à faire au Nœud 2, simule ton équipe, puis cherche les rolls de sous-stats qui manquent. Ces rolls, c'est ta liste de farm."),
+        "Fixe l'objectif total et ton score du Nœud 1 : le site en déduit le score à faire au Nœud 2, puis essaie tout ce que tu peux changer — tes cônes, les assortiments de reliques, les sous-stats — et sort le plan le plus efficace, du plus simple au plus coûteux."),
       h("div", { class: "grille-form" },
         champ("Objectif total (3★ = 6600)", objectif),
         champ("Score Nœud 1", n1, n1Run ? `meilleure run notée : ${nb(n1Run)}` : "aucune run du Nœud 1 notée"),
@@ -112,12 +119,20 @@ export function rendrePalier(ctx, racine) {
         champ("Il faut l'atteindre…", confiance),
         champ("Précision", precision)),
       h("div", { class: "ligne" },
-        h("button", { class: "btn btn-primaire", type: "button", disabled: etat.enCours, onclick: (ev) => lancer(ev.currentTarget) }, "Calculer les stats à farmer")),
+        h("span", { class: "champ-label" }, "Essayer :"),
+        opt("cones", "mes cônes", "Seulement ceux cochés dans Compte → Mes cônes de lumière"),
+        opt("sets", "les assortiments de reliques", "4p, 2+2 et planaires, à sous-stats égales"),
+        opt("stats", "les sous-stats à farmer", "Les rolls qui manquent encore après les changements")),
+      h("div", { class: "ligne" },
+        h("button", { class: "btn btn-primaire", type: "button", disabled: etat.enCours, onclick: (ev) => lancer(ev.currentTarget) }, "Tout calculer")),
       prog.el),
     etat.resultat ? blocResultat(ctx, etat.resultat) : null,
     h("section", { class: "carte limites" },
       h("h3", {}, "Ce que le calcul sait et ne sait pas"),
       h("ul", {},
+        h("li", {}, "Le boss est calé sur ton équipement ACTUEL ; chaque changement est simulé comme une différence (stats du panneau recalculées, effets de l'ancien équipement retirés, ceux du nouveau ajoutés). Si le cône ou le planaire actuel d'un perso n'est pas renseigné, ses effets ne peuvent pas être retirés : le gain affiché est alors trop optimiste."),
+        h("li", {}, "⚠ fragile : le gain n'apparaît pas sous les trois calages du boss (effet de seuil dans l'ordre des tours). ⏱ timing : le gain vient d'un ultime retardé (moins d'énergie) — en jeu, retiens simplement l'ultime. Ces options ne sont jamais retenues dans le plan."),
+        h("li", {}, "Changer de set suppose des pièces aux sous-stats équivalentes aux tiennes : c'est du farm."),
         h("li", {}, "Un roll = la valeur MOYENNE d'un roll de sous-stat 5★ (PV % 3,9 · ATQ % 3,9 · VIT 2,3 · CRIT 2,9 % · DGT CRIT 5,8 %). Une pièce +15 a 8 à 9 rolls au total, répartis sur ses 4 sous-stats."),
         h("li", {}, "Seules les sous-stats qui comptent dans le modèle de chaque perso sont essayées (ex. Castorice : PV %, CRIT, DGT CRIT, VIT ; Luocha : ATQ %, VIT)."),
         h("li", {}, "Les PV %/ATQ % se convertissent avec les stats de BASE du perso : exactes après un import UID, estimées sinon (signalé)."),
@@ -128,27 +143,71 @@ export function rendrePalier(ctx, racine) {
 
 function blocResultat(ctx, r) {
   const { compte } = ctx;
-  const deja = r.etapes.length === 0 && r.atteint;
-  const titre = deja
-    ? `Déjà atteignable : ${pct(r.chanceAvant)} des runs simulées font ≥ ${nb(r.cible)}.`
-    : r.atteint
-      ? `Atteignable avec ${r.besoins.reduce((t, b) => t + b.total, 0)} rolls de plus : ${pct(r.chanceAvant)} → ${pct(r.chanceApres)} de chances par run.`
-      : `Pas atteint même avec ${r.besoins.reduce((t, b) => t + b.total, 0)} rolls de plus (${pct(r.chanceApres)} de chances par run). Les stats seules ne suffiront pas : essaie une autre équipe ou un autre bonus.`;
+  const nbRolls = r.stats ? r.stats.besoins.reduce((t, b) => t + b.total, 0) : 0;
+  const titre = r.atteint
+    ? `Palier atteignable : ${pct(r.avant.chance)} → ${pct(r.chanceFinale)} de chances par run`
+    : `Pas atteint : ${pct(r.avant.chance)} → ${pct(r.chanceFinale)} de chances par run. Il faudra une autre équipe, un autre bonus, ou plus de farm que le plafond testé.`;
+  const histoFin = r.stats ? r.stats.apres.histo : r.apresEquipement.resume ? r.apresEquipement.resume.histo : null;
+  const etapes = [];
+  for (const c of r.changements.filter((x) => x.type === "cone")) {
+    etapes.push(h("li", {}, h("span", { class: "badge badge-uid" }, "gratuit"), ` ${nomPerso(compte, c.perso)} : équipe ${c.quoi} (au lieu de ${c.avant}) `, h("b", {}, `+${nb(c.gain)} pts`)));
+  }
+  for (const c of r.changements.filter((x) => x.type === "sets")) {
+    etapes.push(h("li", {}, h("span", { class: "badge badge-buff" }, "farm de sets"), ` ${nomPerso(compte, c.perso)} : ${c.quoi} (au lieu de ${c.avant}) `, h("b", {}, `+${nb(c.gain)} pts`)));
+  }
+  if (r.stats && r.stats.besoins.length) {
+    etapes.push(h("li", {}, h("span", { class: "badge badge-sim" }, "farm de rolls"), ` ${nbRolls} rolls de sous-stats (détail ci-dessous)`));
+  }
   return h(
     "section",
     { class: `carte resultat-palier ${r.atteint ? "ok" : "ko"}` },
     h("h2", {}, titre),
-    h("p", { class: "aide" }, `${r.equipe.nom} · ${BUFFS[r.equipe.buff] || "sans bonus"} · score médian ${nb(r.avant.scoreMed)} → ${nb(r.apres.scoreMed)}`),
-    r.manquants && r.manquants.length ? h("p", { class: "alerte" }, `Non simulés : ${r.manquants.join(", ")}.`) : null,
-    histogramme(
-      deja ? [{ nom: "actuel", histo: r.avant.histo }] : [{ nom: "actuel", histo: r.avant.histo }, { nom: "avec les rolls", histo: r.apres.histo }],
-      r.cible
-    ),
-    r.besoins.length ? h("h3", {}, "À farmer") : null,
-    h("div", { class: "besoins" }, r.besoins.map((b) => carteBesoin(compte, b))),
-    r.etapes.length ? h("details", {},
-      h("summary", {}, "Ordre trouvé (le plus rentable d'abord)"),
-      h("ol", {}, r.etapes.map((e) => h("li", {}, `${nomPerso(compte, e.id)} : +${e.rolls} ${ROLLS[e.stat].nom} → score au seuil ${nb(e.score)}`)))) : null
+    h("div", { class: "chiffres" },
+      h("div", {}, h("small", {}, "Aujourd'hui"), h("b", {}, pct(r.avant.chance)), h("small", {}, `moy. ${nb(r.avant.moy)}`)),
+      h("div", {}, h("small", {}, "+ cônes"), h("b", {}, pct(r.apresCones.chance)), h("small", {}, `moy. ${nb(r.apresCones.moy)}`)),
+      h("div", {}, h("small", {}, "+ sets"), h("b", {}, pct(r.apresSets.chance)), h("small", {}, `moy. ${nb(r.apresSets.moy)}`)),
+      r.stats ? h("div", {}, h("small", {}, "+ rolls"), h("b", {}, pct(r.stats.chanceApres)), h("small", {}, `méd. ${nb(r.stats.apres.scoreMed)}`)) : null),
+    histoFin ? histogramme([{ nom: "aujourd'hui", histo: r.avant.resume.histo }, { nom: "avec le plan", histo: histoFin }], r.cible) : null,
+    h("h3", {}, "Le plan, du plus simple au plus coûteux"),
+    etapes.length ? h("ol", { class: "plan" }, etapes) : h("p", {}, "Rien à changer : l'équipement actuel est déjà le meilleur testé."),
+    r.stats && r.stats.besoins.length ? h("div", { class: "besoins" }, r.stats.besoins.map((b) => carteBesoin(compte, b))) : null,
+    h("h3", {}, "Toutes les options testées"),
+    h("div", { class: "options-persos" }, Object.entries(r.alternatives).map(([id, a]) => blocOptions(compte, id, a)))
+  );
+}
+
+function drapeaux(x) {
+  return [
+    x.actuel ? h("span", { class: "badge" }, "actuel") : null,
+    x.robuste === false ? h("span", { class: "badge badge-fragile", title: "Le gain n'apparaît pas sous les trois calages du boss" }, "⚠ fragile") : null,
+    x.timing ? h("span", { class: "badge badge-fragile", title: "Gain dû à un ultime retardé : en jeu, retiens l'ultime" }, "⏱ timing") : null,
+    x.s1 ? h("span", { class: "badge", title: "Seules les valeurs S1 de ce cône sont connues" }, "S1*") : null,
+  ];
+}
+
+function signe(v) {
+  return `${v >= 0 ? "+" : "−"}${nb(Math.abs(v))}`;
+}
+
+function blocOptions(compte, id, a) {
+  const p = compte.personnages[id];
+  const cone = p ? coneDe(p) : null;
+  const avert = [];
+  if (p && VOIE_KIT[p.kit] && !cone) avert.push("Cône actuel non renseigné : ses effets ne sont pas retirés, les gains des cônes sont trop optimistes.");
+  if (cone && !cone.cat) avert.push(`Cône actuel « ${cone.nom} » hors catalogue : ses effets ne sont pas retirés.`);
+  if (a.setsIncomplets) avert.push("Sets actuels incomplets (caverne ou planaire manquant) : renseigne-les dans la fiche du perso.");
+  if (a.setsInconnus && a.setsInconnus.length) avert.push(`Sets non reconnus : ${a.setsInconnus.join(", ")}.`);
+  return h("details", { class: "carte options" },
+    h("summary", {}, h("b", {}, p ? p.nom : id), h("small", {}, ` — ${cone ? `${cone.nom} S${cone.s}` : "cône ?"} · ${a.setsActuels || ""}`)),
+    avert.map((t) => h("p", { class: "alerte" }, t)),
+    a.cones && a.cones.length
+      ? h("div", {}, h("h4", {}, "Cônes possédés"),
+          h("table", { class: "table" }, h("tbody", {}, a.cones.map((x) =>
+            h("tr", {}, h("td", {}, `${x.nom} S${x.s}`), h("td", { class: x.gain >= 0 ? "bon" : "mauvais" }, `${signe(x.gain)} pts`), h("td", {}, pct(x.chance)), h("td", {}, drapeaux(x)))))))
+      : a.cones ? h("p", { class: "aide" }, "Aucun autre cône possédé pour cette voie (coche-les dans Compte → Mes cônes).") : null,
+    a.sets ? h("div", {}, h("h4", {}, "Assortiments de reliques (les 8 meilleurs + l'actuel)"),
+      h("table", { class: "table" }, h("tbody", {}, [...a.sets.slice(0, 8), ...a.sets.slice(8).filter((x) => x.actuel)].map((x) =>
+        h("tr", { class: x.actuel ? "actuel" : "" }, h("td", {}, x.libelle), h("td", { class: x.gain >= 0 ? "bon" : "mauvais" }, `${signe(x.gain)} pts`), h("td", {}, pct(x.chance)), h("td", {}, drapeaux(x))))))) : null
   );
 }
 

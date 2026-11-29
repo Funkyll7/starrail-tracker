@@ -9,6 +9,7 @@
 import { simulateEnsemble, combatDetaille } from "./battle.js";
 import { equipePourSim } from "./profils.js";
 import { optimiser } from "./palier.js";
+import { optimiserTout } from "./optimiseur.js";
 
 self.onmessage = (e) => {
   const { id, type, data } = e.data;
@@ -21,6 +22,8 @@ self.onmessage = (e) => {
     } else if (type === "combat") {
       const { team } = equipePourSim(data.membres, data.personnages);
       res = combatDetaille(team, data.buff, data.ensemble[0], data.seed || 1);
+    } else if (type === "tout") {
+      res = optimiserTout({ ...data, onProgress: (p) => self.postMessage({ id, type: "progres", p }) });
     } else if (type === "optimiser") {
       res = optimiser({ ...data, onProgress: (p) => self.postMessage({ id, type: "progres", p }) });
     } else throw new Error(`type inconnu : ${type}`);

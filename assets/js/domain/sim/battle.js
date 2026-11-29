@@ -91,6 +91,7 @@ export class Battle {
     };
     this.kits = new Set(team.map((m) => m.kit));
     for (const m of team) this.allies.push(KITS[m.kit].make(this, m.st || {}));
+    this.appliquerEffets(team);
     this.nw = null;
     this.attacks = 0;
     this.p1 = null;
@@ -103,6 +104,67 @@ export class Battle {
 
   has(n) {
     return this.kits.has(n);
+  }
+
+  /**
+   * Effets de sets que le panneau ne montre pas (cf. domain/sim/sets.js),
+   * déjà filtrés par leurs conditions dans profils.js. Appliqués une fois, au
+   * début du combat.
+   */
+  appliquerEffets(team) {
+    this.g.memoIgn = 0;
+    this.g.suivant = null;
+    team.forEach((m, i) => {
+      const u = this.allies[i];
+      for (const e of (m.st && m.st.effets) || []) {
+        const v = e.v;
+        switch (e.t) {
+          case "cd": u.cd += v; break;
+          case "cr": u.cr += v; break;
+          case "dmg": u.dmg += v; break;
+          case "heal": u.healB += v; break;
+          case "spd": u.spd += v; u.av = 10000 / u.spd; break;
+          case "atkAbs": u.atk += v; break;
+          case "cdMemo": u.cdMemo = (u.cdMemo || 0) + v; break;
+          case "dmgSiMemo": u.dmgMemo = (u.dmgMemo || 0) + v; break;
+          case "memoIgnDef": this.g.memoIgn += v; break;
+          case "equipeCd": case "cdEquipe": for (const x of this.allies) x.cd += v; break;
+          case "crEquipe": for (const x of this.allies) x.cr += v; break;
+          case "equipeDmg": for (const x of this.allies) x.dmg += v; break;
+          case "equipeAtk": case "equipeAtkPct": for (const x of this.allies) x.atk += x.batk * v; break;
+          case "premierAtk": if (i !== 0) this.allies[0].atk += this.allies[0].batk * v; break;
+          case "memeElement": for (const x of this.allies) if (x !== u && x.elem === u.elem) x.dmg += v; break;
+          case "memeElementTous": for (const x of this.allies) if (x.elem === u.elem) x.dmg += v; break;
+          case "dmgAllieMem": {
+            const c = this.allies.find((x) => x.name === "castorice") || this.allies[0];
+            c.dmg += v;
+            break;
+          }
+          case "avance": u.av = Math.max(0, u.av - (v * 10000) / u.spd); break;
+          case "energieDebut": if (u.energy !== null) u.energy += v; break;
+          case "energieEquipeDebut": for (const x of this.allies) if (x.energy !== null) x.energy += v; break;
+          // Effets déclenchés en cours de combat : on les note sur le porteur.
+          case "messager": u.messagerN = (u.messagerN || 0) + v; break;
+          case "dmgEquipeSurUlt": u.lcPsm = (u.lcPsm || 0) + v; u.lcPsmTours = e.tours || 3; break;
+          case "avanceEquipeSurUlt": u.lcDanse = (u.lcDanse || 0) + v; break;
+          case "vitEquipeSurUlt": u.lcVitUlt = (u.lcVitUlt || 0) + v; break;
+          case "dmgAllieSuivant": u.lcSuivant = (u.lcSuivant || 0) + v; break;
+          case "energieParCible": u.lcEnergieCible = (u.lcEnergieCible || 0) + v; break;
+          case "energieAttaque": u.lcEnergieAtt = (u.lcEnergieAtt || 0) + v; break;
+          case "energieAllieTour": u.lcQuid = (u.lcQuid || 0) + v; break;
+          case "energieEquipeCompetence": u.lcShared = (u.lcShared || 0) + v; break;
+          case "avanceApresBasique": u.lcMult = (u.lcMult || 0) + v; break;
+          default: break;
+        }
+      }
+    });
+  }
+
+  /** Après l'ultime d'un allié : effets de cône déclenchés par l'ultime. */
+  apresUlt(a) {
+    if (a.lcPsm) a.buffs.psm = a.lcPsmTours;
+    if (a.lcDanse) for (const x of this.allies) fwd(this, x, a.lcDanse);
+    if (a.lcVitUlt) for (const x of this.allies) fwd(this, x, a.lcVitUlt / (x.spd + a.lcVitUlt));
   }
 
   get(n) {
@@ -210,6 +272,10 @@ export class Battle {
     if (g.beat > 0 && owner.name === g.sun_t) cd += 0.3 * this.get("sunday").cd + 0.12;
     if (g.sac > 0 && owner.name === g.sun_t) cd += 0.36;
     if (a.name === "castorice" || a.name === "netherwing") dmg += 0.2 * g.talent;
+    // Effets de cônes et de sets (cf. appliquerEffets).
+    if (owner.dmgMemo && (owner.name === "rmc" || this.nw)) dmg += owner.dmgMemo;
+    if (owner.tmpDmg) dmg += owner.tmpDmg;
+    for (const x of this.allies) if (x.lcPsm && (x.buffs.psm || 0) > 0) dmg += x.lcPsm;
     if (kind === "skill") dmg += 0.25 + (this.buff === "innervation" ? 0.3 : 0);
     if (this.buff === "momentum" && (a.buffs.mom || 0) > 0) cd += 0.4;
     cr = Math.min(cr, 1);
@@ -218,7 +284,8 @@ export class Battle {
     if (a.name === "acheron" && (a.buffs.ult || 0) > 0) pen += 0.2;
     const vuln = 1 + (g.zone > 0 ? 0.3 : 0) + (g.jq > 0 ? 0.35 : 0);
     let ign = def_ign + (this.buff === "force" && a.mem ? 0.2 : 0) + (g.pela > 0 ? 0.42 : 0);
-    if (owner.name === "castorice") ign += 0.3;
+    if (owner.name === "castorice" && owner.fleur) ign += 0.3; // cône signature
+    if (a.mem) ign += g.memoIgn || 0;
     const defm = 100 / ((90 + 20) * Math.max(0, 1 - ign) + 100);
     const over = owner.over > 0 ? 0.1 : 1;
     let brkEff = 1 + owner.brk + (g.rm > 0 ? 0.5 : 0) + (this.buff === "momentum" && (owner.buffs.mom || 0) > 0 ? 1 : 0);
@@ -256,6 +323,11 @@ export class Battle {
       total += rb.atk * 1.2 * 2.5 * defm * 0.8 * (this.broken ? 2 : 0.5) * vuln;
     }
     this.pool -= total;
+    if (attack && a.lcEnergieCible) this.gain(a, a.lcEnergieCible * Math.min(3, targets.length));
+    if (attack && a.lcEnergieAtt && !a.lcEnergieAttFait) {
+      this.gain(a, a.lcEnergieAtt);
+      a.lcEnergieAttFait = true;
+    }
     if (attack) {
       this.attacks += 1;
       if (this.frag) {
@@ -266,8 +338,8 @@ export class Battle {
       if (g.besot > 0) this.heal(owner, 640);
       if (this.has("luocha") && (this.get("luocha").buffs.field || 0) > 0) {
         const L = this.get("luocha");
-        this.heal(owner, L.atk * 0.18 + 240);
-        for (const x of this.allies) if (x !== owner) this.heal(x, L.atk * 0.07 + 93);
+        this.heal(owner, (L.atk * 0.18 + 240) * (1 + L.healB));
+        for (const x of this.allies) if (x !== owner) this.heal(x, (L.atk * 0.07 + 93) * (1 + L.healB));
       }
       if (this.has("feixiao")) this.get("feixiao").stacks += 0.5;
       if (this.has("acheron") && g.pela + g.jq + g.bs > 0) {
@@ -388,12 +460,14 @@ export class Battle {
         this.armu.av = 10000 / this.armu.spd;
       } else {
         if (this.buff === "innervation" && !u.mem && u.hp <= u.max * 0.01) this.heal(u, u.max * 0.15);
+        this.debutTour(u);
         KITS[u.name].turn(this, u);
         for (const k of Object.keys(u.buffs)) {
           u.buffs[k] -= 1;
           if (u.buffs[k] <= 0) delete u.buffs[k];
         }
         if (u.alive && u.av <= 0) u.av = 10000 / u.spd;
+        this.finTour(u);
       }
       if (this.pool <= 0) {
         if (this.phase === 1) {
@@ -414,6 +488,29 @@ export class Battle {
       }
     }
     return null;
+  }
+
+  /** Début du tour d'un allié : effets de cônes. */
+  debutTour(u) {
+    u.lastSkill = false;
+    u.lastBasic = false;
+    u.lcEnergieAttFait = false;
+    const sv = this.g.suivant;
+    if (sv && sv.src !== u && !u.mem) {
+      u.tmpDmg = sv.v; // « le prochain allié à agir » (But the Battle Isn't Over…)
+      this.g.suivant = null;
+    }
+    if (u.lcQuid) {
+      const c = this.allies.filter((x) => x !== u && x.energy !== null && x.ecost && x.energy < 0.5 * x.ecost);
+      if (c.length) this.choice(c).energy += u.lcQuid;
+    }
+  }
+
+  finTour(u) {
+    u.tmpDmg = 0;
+    if (u.lastSkill && u.lcSuivant) this.g.suivant = { v: u.lcSuivant, src: u };
+    if (u.lastSkill && u.lcShared) for (const x of this.allies) if (x.energy !== null) x.energy += u.lcShared;
+    if (u.lastBasic && u.lcMult && u.alive) u.av = Math.max(0, u.av - (u.lcMult * 10000) / u.spd);
   }
 
   /** Avancement 0..1 sur les deux phases (pour noter une run inachevée). */
@@ -460,7 +557,11 @@ function unit(name, elem, st, extra = {}) {
   for (const k of CHAMPS) if (Number.isFinite(st[k])) v[k] = st[k];
   if (Number.isFinite(st.crCond)) v.crCond = st.crCond;
   const cr = (v.cr ?? 0.05) + (v.crCond || 0);
-  return new U({ name, elem, ...v, cr, hp0: v.hp, ...extra });
+  const batk = Number.isFinite(st.batk) ? st.batk : v.atk * 0.45;
+  const healB = Number.isFinite(st.heal) ? st.heal : 0;
+  const sacerdos = st.sacerdos !== false;
+  const fleur = st.fleur !== false;
+  return new U({ name, elem, ...v, cr, hp0: v.hp, batk, healB, sacerdos, fleur, ...extra });
 }
 
 const KITS = {};
@@ -476,8 +577,10 @@ function tribbieFua(s) {
   s.hit(t, t.max * 0.18, "quantum", [["boss", 1, 5], ["L", 1, 5], ["R", 1, 5]], { kind: "fua" });
 }
 
+/** Appelée par chaque ultime qui part : bonus Élan, puis effets de cônes « après l'ultime ». */
 function mom(s, a) {
   if (s.buff === "momentum") a.buffs.mom = 3;
+  s.apresUlt(a);
 }
 
 const AOE = (tg) => [["boss", 1, tg], ["L", 1, tg], ["R", 1, tg]];
@@ -485,7 +588,7 @@ const AOE = (tg) => [["boss", 1, tg], ["L", 1, tg], ["R", 1, tg]];
 /* --- Castorice + Netherwing --- */
 function castoriceUlt(s, a, free = false) {
   if (s.nw === null && (s.g.newbud >= NW_MAX || (free && s.g.newbud >= 17000))) {
-    const w = new U({ name: "netherwing", elem: "quantum", hp: NW_MAX, spd: 165, mem: true, owner: a, cr: a.cr, cd: a.cd, dmg: a.dmg, energy: null });
+    const w = new U({ name: "netherwing", elem: "quantum", hp: NW_MAX, spd: 165, mem: true, owner: a, cr: a.cr, cd: a.cd + (a.cdMemo || 0), dmg: a.dmg, energy: null });
     w.max = NW_MAX;
     w.hp = Math.max(s.g.newbud, 17000);
     w.av = 0;
@@ -552,7 +655,7 @@ KITS.netherwing = {
     w.alive = false;
     s.extra.splice(s.extra.indexOf(w), 1);
     s.nw = null;
-    fwd(s, w.owner, 0.12);
+    if (w.owner.fleur) fwd(s, w.owner, 0.12); // cône signature : avance quand le mnémosprite disparaît
   },
 };
 
@@ -574,6 +677,7 @@ KITS.rmc = {
     const tgt = !s.arms.R.br ? "R" : "boss";
     s.hit(a, a.atk, "ice", [[tgt, 1, 10]], { kind: "basic" });
     s.gain(a, 20);
+    a.lastBasic = true;
     s.g.memc += 0.2;
     if (s.g.memc >= 1) {
       s.g.memc = 0;
@@ -608,10 +712,12 @@ KITS.tribbie = {
     if (s.g.numi <= 1) {
       s.g.numi = 3;
       s.gain(a, 30);
+      a.lastSkill = true;
     } else {
       const tgt = !s.arms.R.br ? "R" : "boss";
       s.hit(a, a.max * 0.3, "quantum", [[tgt, 1, 10]], { kind: "basic" });
       s.gain(a, 20);
+      a.lastBasic = true;
     }
     s.g.numi = Math.max(0, s.g.numi - 1);
     s.g.zone = Math.max(0, s.g.zone - 1);
@@ -645,15 +751,17 @@ KITS.luocha = {
     luochaUlt(s, a);
     const low = plusBas(s);
     if (a.cd_skill <= 0 && ((low.hp - low.over) / low.max < 0.5 || low.over > 0)) {
-      s.heal(low, a.atk * 0.6 + 800);
+      s.heal(low, (a.atk * 0.6 + 800) * (1 + a.healB));
       a.cd_skill = 2;
       a.stacks += 1;
       s.gain(a, 30);
+      a.lastSkill = true;
     } else {
       const tgt = !s.arms.L.br ? "L" : "boss";
       s.hit(a, a.atk, "imag", [[tgt, 1, 10]], { kind: "basic" });
       s.gain(a, 20);
       a.cd_skill -= 1;
+      a.lastBasic = true;
     }
     if (a.stacks >= 2) {
       a.stacks = 0;
@@ -673,7 +781,10 @@ function sundayUlt(s, a, free = false) {
     const t = sundayTarget(s);
     s.g.beat = 3;
     s.g.sun_t = t.name;
-    s.g.sac = 2;
+    if (a.sacerdos) s.g.sac = 2;
+    // Messager 4p : ultime sur un allié → +12 % VIT à l'équipe pendant 1 tour,
+    // soit environ 10,7 % d'avance sur le prochain tour de chacun.
+    if (a.messagerN) for (const x of s.allies) fwd(s, x, 0.107 * a.messagerN);
     mom(s, a);
   }
 }
@@ -685,9 +796,10 @@ KITS.sunday = {
     const t = sundayTarget(s);
     s.g.sun_t = t.name;
     s.g.sun = 2;
-    s.g.sac = 2;
+    if (a.sacerdos) s.g.sac = 2;
     s.gain(a, 30);
     if (s.g.beat > 0) s.g.beat -= 1;
+    a.lastSkill = true;
     t.av = 0;
     if (s.nw !== null && t.name === "castorice") s.nw.av = 0;
   },
@@ -710,10 +822,12 @@ KITS.ruanmei = {
     if (s.g.rm <= 1) {
       s.g.rm = 3;
       s.gain(a, 30);
+      a.lastSkill = true;
     } else {
       const tgt = !s.arms.R.br ? "R" : "boss";
       s.hit(a, a.atk, "ice", [[tgt, 1, 10]], { kind: "basic" });
       s.gain(a, 20);
+      a.lastBasic = true;
     }
     s.g.rm -= 1;
     s.g.rmult = Math.max(0, s.g.rmult - 1);
@@ -737,11 +851,13 @@ KITS.gallagher = {
     galUlt(s, a);
     const low = plusBas(s);
     if ((low.hp - low.over) / low.max < 0.6 || low.over > 0) {
-      s.heal(low, 1600 * 1.4);
+      s.heal(low, 1600 * 1.4 * (1 + a.healB));
       s.gain(a, 30);
+      a.lastSkill = true;
     } else {
       s.hit(a, a.atk, "fire", [["boss", 1, 10]], { kind: "basic" });
       s.gain(a, 20);
+      a.lastBasic = true;
     }
     s.g.besot = Math.max(0, s.g.besot - 1);
   },
@@ -790,9 +906,11 @@ KITS.robin = {
     if (s.g.robin <= 1) {
       s.g.robin = 3;
       s.gain(a, 35);
+      a.lastSkill = true;
     } else {
       s.hit(a, a.atk, "phys", [["boss", 1, 10]], { kind: "basic" });
       s.gain(a, 20);
+      a.lastBasic = true;
     }
     s.g.robin -= 1;
   },
@@ -969,13 +1087,17 @@ export function simulateEnsemble(team, buff, PS, n = 60, seed0 = 1000) {
   const av = [];
   const sc = [];
   const p1 = [];
+  const moyParP = [];
   for (const P of PS) {
     const r = simulate(team, buff, P, n, seed0);
     av.push(...r.av);
     sc.push(...r.scores);
     p1.push(...r.p1s);
+    moyParP.push(r.scores.reduce((a, b) => a + b, 0) / r.n);
   }
-  return resume(av, sc, p1);
+  // Score moyen PAR jeu de paramètres calé : sert à vérifier qu'un gain tient
+  // sous les trois calages, et pas seulement en moyenne.
+  return { ...resume(av, sc, p1), moyParP };
 }
 
 function resume(av, sc, p1) {

@@ -1,0 +1,245 @@
+/**
+ * catalogue-cones.js — cônes de lumière que le calculateur sait essayer.
+ *
+ * Uniquement des effets VÉRIFIÉS (sources en bas de fichier). Les valeurs sont
+ * données par superposition : [S1, S2, S3, S4, S5]. Quand seule la valeur S1
+ * est connue, le tableau n'a qu'une case et l'interface le signale.
+ *
+ * `base` : PV / ATQ / DÉF du cône au niveau 80 (null = inconnues : le
+ * calculateur garde alors la base du cône actuel et le signale).
+ *
+ * `stats` : bonus visibles dans le panneau (mêmes clés que les sous-stats).
+ * `effets` : ce que le panneau ne montre pas, en effets du simulateur :
+ *   equipeDmg, crEquipe, cdEquipe, equipeAtkPct      buffs d'équipe (≈ permanents)
+ *   dmgSiMemo     porteur (+ mnémosprite) quand le mnémosprite est présent
+ *   cdMemo        DGT CRIT du mnémosprite
+ *   memoIgnDef    DÉF ignorée par les mnémosprites
+ *   dmgAllieMem   le perso soutenu par le mnémosprite (Castorice, ici)
+ *   dmgEquipeSurUlt {tours}   après l'ultime du porteur (Reflet du passé)
+ *   avanceEquipeSurUlt        après l'ultime (Ça n'arrête pas de danser !)
+ *   vitEquipeSurUlt           +X VIT à l'équipe 1 tour après l'ultime
+ *   dmgAllieSuivant           après la compétence : prochain allié à agir
+ *   energieDebut / energieEquipeDebut / energieParCible / energieAttaque /
+ *   energieAllieTour / energieEquipeCompetence
+ *   avanceApresBasique
+ *   castoriceSig, danse      effets déjà dans le modèle calé (traités à part)
+ *   soinsSelonRes {cap}      Perfect Timing
+ * `approx` : texte qui dit ce qui est simplifié.
+ */
+
+export const CONES = [
+  /* ------------------------------ Souvenir ------------------------------ */
+  {
+    id: "mfmb", voie: "Souvenir", r: 5, nom: "Make Farewells More Beautiful", fr: "cône signature de Castorice",
+    motif: /farewell|adieu|signature.*castorice|castorice.*signature/,
+    base: { hp: 1270, atk: 529, def: 396 }, stats: { hp_pct: [30] }, effets: [{ t: "castoriceSig" }],
+    texte: "PV +30 % ; perte de PV pendant son tour → 30 % de DÉF ignorée ; avance de 12 % quand le mnémosprite disparaît",
+  },
+  {
+    id: "sweat", voie: "Souvenir", r: 4, nom: "Sweat Now, Cry Less", motif: /sweat now|cry less/,
+    base: { hp: 847, atk: 476, def: 397 }, stats: { cr: [12] }, effets: [{ t: "dmgSiMemo", v: [0.24] }],
+    texte: "CRIT +12 % ; mnémosprite présent : porteur et mnémosprite +24 % DGT",
+  },
+  {
+    id: "victory", voie: "Souvenir", r: 4, nom: "Victory In a Blink", motif: /victory in a blink/,
+    base: { hp: 846, atk: 476, def: 396 }, stats: { cd: [12] }, effets: [{ t: "dmgAllieMem", v: [0.08] }],
+    texte: "DGT CRIT +12 % ; alliés ciblés par le mnémosprite +8 % DGT 3 tours", approx: "compté sur Castorice en permanence",
+  },
+  {
+    id: "geniuses", voie: "Souvenir", r: 4, nom: "Geniuses' Greetings", motif: /genius.*greeting/,
+    base: { hp: 952, atk: 476, def: 330 }, stats: { atk_pct: [16] }, effets: [],
+    texte: "ATQ +16 % ; après l'ultime, attaque normale +20 % (non modélisé)",
+  },
+  {
+    id: "flower", voie: "Souvenir", r: 4, nom: "The Flower Remembers", motif: /flower remembers/,
+    base: null, stats: { cd: [24] }, effets: [{ t: "cdMemo", v: [0.24] }],
+    texte: "DGT CRIT +24 % ; DGT CRIT du mnémosprite +24 %",
+  },
+  {
+    id: "pink", voie: "Souvenir", r: 4, nom: "Fly Into a Pink Tomorrow", motif: /pink tomorrow/,
+    base: null, stats: { cd: [12] }, effets: [{ t: "equipeDmgSiRmc", v: [0.08] }],
+    texte: "DGT CRIT +12 % ; porté par le Pionnier Souvenir : +8 % DGT à toute l'équipe",
+  },
+  {
+    id: "curtain", voie: "Souvenir", r: 5, nom: "Memory's Curtain Never Falls", motif: /curtain never falls/,
+    base: null, stats: { spd_pct: [6] }, effets: [{ t: "equipeDmg", v: [0.08] }],
+    texte: "VIT +6 % ; après la compétence, toute l'équipe +8 % DGT 3 tours", approx: "compté en permanence",
+  },
+  {
+    id: "evernight", voie: "Souvenir", r: 5, nom: "To Evernight's Stars", motif: /evernight/,
+    base: null, stats: { hp_pct: [30] }, effets: [{ t: "memoIgnDef", v: [0.2] }, { t: "dmgSiMemo", v: [0.3] }],
+    texte: "PV +30 % ; quand le mnémosprite agit : mnémosprites −20 % DÉF ennemie, porteur et mnémosprite +30 % DGT",
+  },
+  {
+    id: "woven", voie: "Souvenir", r: 5, nom: "Time Woven into Gold", motif: /time woven/,
+    base: null, stats: { spd: [12] }, effets: [{ t: "cd", v: [0.45] }],
+    texte: "VIT de base +12 ; jusqu'à 6 × 9 % DGT CRIT (porteur et mnémosprite)", approx: "cumuls comptés à 5 en moyenne",
+  },
+  {
+    id: "reminiscence", voie: "Souvenir", r: 3, nom: "Reminiscence", motif: /reminiscence/,
+    base: null, stats: {}, effets: [{ t: "dmgSiMemo", v: [0.24] }],
+    texte: "+8 % DGT par tour du mnémosprite (4 cumuls max)", approx: "compté à 3 cumuls",
+  },
+
+  /* ------------------------------ Harmonie ------------------------------ */
+  {
+    id: "dance", voie: "Harmonie", r: 4, nom: "Dance! Dance! Dance!", fr: "Ça n'arrête pas de danser !", motif: /dance! dance|danser/,
+    base: { hp: 952, atk: 423, def: 396 }, stats: {}, effets: [{ t: "danse", v: [0.16, 0.18, 0.2, 0.22, 0.24] }],
+    texte: "ultime : toute l'équipe avance de 16/18/20/22/24 %",
+  },
+  {
+    id: "psim", voie: "Harmonie", r: 5, nom: "Past Self in Mirror", fr: "Reflet du passé", motif: /past self|reflet du passe/,
+    base: { hp: 1058, atk: 529, def: 529 }, stats: { brk: [60, 70, 80, 90, 100] },
+    effets: [{ t: "dmgEquipeSurUlt", v: [0.24, 0.28, 0.32, 0.36, 0.4], tours: 3 }, { t: "energieEquipeDebut", v: [10, 12.5, 15, 17.5, 20] }],
+    texte: "Rupture +60–100 % ; ultime : équipe +24–40 % DGT 3 tours ; +10–20 énergie à tous au départ",
+  },
+  {
+    id: "btbio", voie: "Harmonie", r: 5, nom: "But the Battle Isn't Over", motif: /battle isn.?t over/,
+    base: { hp: 1164, atk: 529, def: 463 }, stats: { err: [10, 12, 14, 16, 18] },
+    effets: [{ t: "dmgAllieSuivant", v: [0.3, 0.35, 0.4, 0.45, 0.5] }],
+    texte: "RÉG +10–18 % ; compétence : le prochain allié à agir +30–50 % DGT ; PC sur ultime (non modélisé)",
+  },
+  {
+    id: "earthly", voie: "Harmonie", r: 5, nom: "Earthly Escapade", motif: /earthly escapade/,
+    base: { hp: 1164, atk: 529, def: 463 }, stats: { cd: [32, 39, 46, 53, 60] },
+    effets: [{ t: "crEquipe", v: [0.07, 0.077, 0.084, 0.091, 0.098] }, { t: "cdEquipe", v: [0.196, 0.245, 0.294, 0.343, 0.392] }],
+    texte: "DGT CRIT +32–60 % ; Masque : alliés CRIT +10–14 %, DGT CRIT +28–56 %", approx: "Masque compté actif 70 % du temps",
+  },
+  {
+    id: "iftime", voie: "Harmonie", r: 5, nom: "If Time Were a Flower", motif: /if time were a flower/,
+    base: null, stats: { cd: [36] }, effets: [{ t: "energieDebut", v: [21] }],
+    texte: "DGT CRIT +36 % ; +21 énergie au départ ; Présage (buff d'équipe non vérifié, non compté)",
+  },
+  {
+    id: "carve", voie: "Harmonie", r: 4, nom: "Carve the Moon, Weave the Clouds", motif: /carve the moon/,
+    base: { hp: 952, atk: 476, def: 330 }, stats: {},
+    effets: [{ t: "equipeAtkPct", v: [0.033, 0.04, 0.05, 0.057, 0.067] }, { t: "cdEquipe", v: [0.04, 0.05, 0.06, 0.07, 0.08] }],
+    texte: "un buff d'équipe au hasard à chaque tour (ATQ, DGT CRIT ou RÉG)", approx: "moyenne des trois tirages",
+  },
+  {
+    id: "memories", voie: "Harmonie", r: 4, nom: "Memories of the Past", motif: /memories of the past/,
+    base: { hp: 952, atk: 423, def: 396 }, stats: { brk: [28, 35, 42, 49, 56] }, effets: [{ t: "energieAttaque", v: [4, 5, 6, 7, 8] }],
+    texte: "Rupture +28–56 % ; +4–8 énergie quand il attaque (1 fois par tour)",
+  },
+  {
+    id: "pastfuture", voie: "Harmonie", r: 4, nom: "Past and Future", motif: /past and future/,
+    base: { hp: 952, atk: 423, def: 396 }, stats: {}, effets: [{ t: "dmgAllieSuivant", v: [0.16, 0.2, 0.24, 0.28, 0.32] }],
+    texte: "compétence : le prochain allié à agir +16–32 % DGT",
+  },
+  {
+    id: "planetary", voie: "Harmonie", r: 4, nom: "Planetary Rendezvous", motif: /planetary rendezvous/,
+    base: { hp: 1058, atk: 423, def: 330 }, stats: {}, effets: [{ t: "memeElementTous", v: [0.12, 0.15, 0.18, 0.21, 0.24] }],
+    texte: "alliés du même élément que le porteur +12–24 % DGT",
+  },
+  {
+    id: "dreamville", voie: "Harmonie", r: 4, nom: "Dreamville Adventure", motif: /dreamville/,
+    base: { hp: 952, atk: 423, def: 396 }, stats: {}, effets: [{ t: "equipeDmg", v: [0.06, 0.07, 0.08, 0.09, 0.1] }],
+    texte: "équipe +12–20 % DGT pour le type de sa dernière action", approx: "compté à moitié",
+  },
+  {
+    id: "chorus", voie: "Harmonie", r: 3, nom: "Chorus", motif: /^chorus|choeur/,
+    base: { hp: 846, atk: 317, def: 264 }, stats: {}, effets: [{ t: "equipeAtkPct", v: [0.08, 0.09, 0.1, 0.11, 0.12] }],
+    texte: "équipe ATQ +8–12 %",
+  },
+
+  /* ------------------------------ Abondance ----------------------------- */
+  {
+    id: "echoes", voie: "Abondance", r: 5, nom: "Echoes of the Coffin", motif: /echoes of the coffin|echos du cercueil/,
+    base: { hp: 1164, atk: 582, def: 396 }, stats: { atk_pct: [24, 28, 32, 36, 40] },
+    effets: [{ t: "energieParCible", v: [3, 3.5, 4, 4.5, 5] }, { t: "vitEquipeSurUlt", v: [12, 14, 16, 18, 20] }],
+    texte: "ATQ +24–40 % ; +3–5 énergie par ennemi touché ; ultime : équipe +12–20 VIT 1 tour",
+  },
+  {
+    id: "nightfright", voie: "Abondance", r: 5, nom: "Night of Fright", motif: /night of fright/,
+    base: { hp: 1164, atk: 476, def: 529 }, stats: { err: [12, 14, 16, 18, 20] }, effets: [],
+    texte: "RÉG +12–20 % ; soins sur ultime allié et cumuls d'ATQ (non modélisés)",
+  },
+  {
+    id: "timewaits", voie: "Abondance", r: 5, nom: "Time Waits for No One", motif: /time waits/,
+    base: { hp: 1270, atk: 476, def: 463 }, stats: { hp_pct: [18, 21, 24, 27, 30], heal: [12, 14, 16, 18, 20] }, effets: [],
+    texte: "PV +18–30 %, soins +12–20 % ; DGT additionnels selon les soins (non modélisés)",
+  },
+  {
+    id: "postop", voie: "Abondance", r: 4, nom: "Post-Op Conversation", motif: /post.?op/,
+    base: { hp: 1058, atk: 423, def: 330 }, stats: { err: [8, 10, 12, 14, 16] }, effets: [],
+    texte: "RÉG +8–16 % ; soins de l'ultime (Luocha n'en profite pas)",
+  },
+  {
+    id: "quid", voie: "Abondance", r: 4, nom: "Quid Pro Quo", motif: /quid pro quo/,
+    base: { hp: 952, atk: 423, def: 396 }, stats: {}, effets: [{ t: "energieAllieTour", v: [8, 10, 12, 14, 16] }],
+    texte: "début de tour : +8–16 énergie à un allié sous 50 % d'énergie",
+  },
+  {
+    id: "shared", voie: "Abondance", r: 4, nom: "Shared Feeling", motif: /shared feeling/,
+    base: { hp: 952, atk: 423, def: 396 }, stats: { heal: [10, 12, 15, 17, 20] }, effets: [{ t: "energieEquipeCompetence", v: [2, 2.5, 3, 3.5, 4] }],
+    texte: "soins +10–20 % ; compétence : +2–4 énergie à toute l'équipe",
+  },
+  {
+    id: "perfect", voie: "Abondance", r: 4, nom: "Perfect Timing", motif: /perfect timing/,
+    base: { hp: 952, atk: 423, def: 396 }, stats: { res: [16, 20, 24, 28, 32] },
+    effets: [{ t: "soinsSelonRes", v: [0.33, 0.36, 0.39, 0.42, 0.45], cap: [0.15, 0.18, 0.21, 0.24, 0.27] }],
+    texte: "RÉS +16–32 % ; soins + 33–45 % de la RÉS (plafond 15–27 %)",
+  },
+  {
+    id: "heyover", voie: "Abondance", r: 4, nom: "Hey, Over Here", motif: /hey, over here/,
+    base: { hp: 952, atk: 423, def: 396 }, stats: { hp_pct: [8, 9, 10, 11, 12], heal: [8, 9.5, 11, 12.5, 14] }, effets: [],
+    texte: "PV +8–12 % ; soins +16–28 % après la compétence", approx: "soins comptés à moitié",
+  },
+  {
+    id: "warmth", voie: "Abondance", r: 4, nom: "Warmth Shortens Cold Nights", motif: /warmth shortens/,
+    base: { hp: 1058, atk: 370, def: 396 }, stats: { hp_pct: [16, 20, 24, 28, 32] }, effets: [],
+    texte: "PV +16–32 % ; petits soins de groupe (non modélisés)",
+  },
+  {
+    id: "whatisreal", voie: "Abondance", r: 4, nom: "What Is Real?", motif: /what is real/,
+    base: { hp: 1058, atk: 423, def: 330 }, stats: { brk: [24, 30, 36, 42, 48] }, effets: [],
+    texte: "Rupture +24–48 %",
+  },
+  {
+    id: "multiplication", voie: "Abondance", r: 3, nom: "Multiplication", motif: /multiplication/,
+    base: { hp: 952, atk: 317, def: 198 }, stats: {}, effets: [{ t: "avanceApresBasique", v: [0.12, 0.14, 0.16, 0.18, 0.2] }],
+    texte: "après une attaque normale : prochaine action avancée de 12–20 %",
+  },
+  {
+    id: "finefruit", voie: "Abondance", r: 3, nom: "Fine Fruit", motif: /fine fruit/,
+    base: { hp: 952, atk: 317, def: 198 }, stats: {}, effets: [{ t: "energieEquipeDebut", v: [6, 7, 9, 10, 12] }],
+    texte: "+6–12 énergie à toute l'équipe au départ",
+  },
+];
+
+/** Voie de chaque kit simulé (pour savoir quels cônes il peut porter avec effet). */
+export const VOIE_KIT = {
+  castorice: "Souvenir", rmc: "Souvenir", tribbie: "Harmonie", sunday: "Harmonie", ruanmei: "Harmonie",
+  robin: "Harmonie", luocha: "Abondance", gallagher: "Abondance",
+};
+
+function normal(t) {
+  return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
+
+export function trouverCone(nom) {
+  if (!nom) return null;
+  const n = normal(nom);
+  return CONES.find((c) => c.motif.test(n) || normal(c.nom) === n || (c.fr && normal(c.fr) === n)) || null;
+}
+
+export function coneParId(id) {
+  return CONES.find((c) => c.id === id) || null;
+}
+
+/** Valeur à la superposition s (1..5) ; si seule S1 est connue, S1. */
+export function aS(v, s) {
+  if (!Array.isArray(v)) return v;
+  return v[Math.min(v.length, Math.max(1, s || 1)) - 1];
+}
+
+export function seulementS1(c) {
+  return [...Object.values(c.stats || {}), ...(c.effets || []).map((e) => e.v).filter(Boolean)].some((v) => Array.isArray(v) && v.length === 1);
+}
+
+/*
+ * Sources (vérifiées le 2026-11-29) :
+ *   Abondance, Harmonie — srl.keqingmains.com/equipment/lightcones/{abundance,harmony}
+ *   Souvenir — game8.co (liste des cônes du Souvenir, fiches Victory In a Blink,
+ *   Geniuses' Greetings, Make Farewells More Beautiful, This Love Forever)
+ */

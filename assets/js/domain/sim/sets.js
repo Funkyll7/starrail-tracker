@@ -1,0 +1,262 @@
+/**
+ * sets.js — catalogue des sets de reliques et de leurs effets.
+ *
+ * Deux sortes d'effets, et la différence compte :
+ *   - `stats` : ce que le panneau du jeu AFFICHE déjà (ATQ +12 %, VIT +6 %…).
+ *     Changer de set, c'est retirer ces stats du panneau et ajouter celles du
+ *     nouveau set — à sous-stats égales, puisqu'on garde les mêmes pièces en tête.
+ *   - `effets` : ce que le panneau ne montre PAS (bonus conditionnels, buffs
+ *     d'équipe). Ils sont ajoutés par le simulateur au début du combat, que le
+ *     set soit l'actuel ou une alternative.
+ *
+ * Hypothèse : le panneau ne contient aucun bonus conditionnel. C'est ce que
+ * montre le jeu pour les sets testés ; si un jour un panneau les incluait, ces
+ * bonus seraient comptés deux fois pour CE perso.
+ *
+ * Les noms : le jeu (et l'API) donnent des noms français ; on reconnaît les
+ * sets par mots-clés FR/EN, pour que « Messager du hackerspace » et
+ * « Messenger Traversing Hackerspace » tombent au même endroit.
+ */
+
+/** Minuscules, sans accents ni ponctuation (copie locale : évite un import circulaire avec profils.js). */
+function cle(nom) {
+  return String(nom || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+/** Bonus 2 pièces, par TYPE : plusieurs sets donnent le même. */
+export const TYPES_2P = {
+  atk: { nom: "ATQ +12 %", stats: { atk_pct: 12 }, ex: "Mousquetaire, Prisonnier, Héros de la chanson, Vaillance…" },
+  hp: { nom: "PV +12 %", stats: { hp_pct: 12 }, ex: "Disciple de la longévité…" },
+  spd: { nom: "VIT +6 %", stats: { spd_pct: 6 }, ex: "Messager du hackerspace, Sacerdos…" },
+  cr: { nom: "Taux CRIT +8 %", stats: { cr: 8 }, ex: "Érudit…" },
+  cd: { nom: "DGT CRIT +16 %", stats: { cd: 16 }, ex: "Capitaine des vagues…" },
+  brk: { nom: "Rupture +16 %", stats: { brk: 16 }, ex: "Voleur, Horloger, Brigade de fer…" },
+  dmg: { nom: "DGT de son élément +10 %", stats: { dmg: 10 }, ex: "Génie (Quantique), Chasseur (Glace)…" },
+  heal: { nom: "Soins +10 %", stats: { heal: 10 }, ex: "Passant du nuage errant" },
+  def: { nom: "DÉF +15 %", stats: { def_pct: 15 }, ex: "Chevalier du palais…" },
+};
+
+/**
+ * Sets de caverne (4 pièces). `deux` = type du bonus 2p ; `quatre` = ce que
+ * le 4p ajoute ; `pour` = kits pour lesquels le 4p vaut la peine d'être testé.
+ */
+export const CAVERNES = [
+  { id: "poet", nom: "Poétesse du deuil effondré", motif: /poet|deuil|mourning/, deux: "dmg", elem: "quantum",
+    quatre: { stats: { spd_pct: -8 }, effets: [{ t: "poete" }] }, pour: ["castorice", "tribbie"],
+    aide: "−8 % VIT ; +32 % CRIT si VIT < 95 (+20 % sous 110)" },
+  { id: "hero", nom: "Héros de la chanson triomphale", motif: /heros|chanson|triumphant/, deux: "atk",
+    quatre: { effets: [{ t: "heros" }] }, pour: ["rmc", "castorice"],
+    aide: "mnémosprite présent : +6 % VIT ; quand il attaque : +30 % DGT CRIT" },
+  { id: "longevous", nom: "Disciple de la longévité", motif: /longev/, deux: "hp",
+    quatre: { effets: [{ t: "cr", v: 0.16 }] }, pour: ["castorice", "tribbie"],
+    aide: "+8 % CRIT par perte de PV (2 cumuls) — toujours plein avec Castorice" },
+  { id: "messenger", nom: "Messager du hackerspace", motif: /messag|hackerspace/, deux: "spd",
+    quatre: { effets: [{ t: "messager" }] }, pour: ["sunday", "luocha", "ruanmei", "rmc", "tribbie", "robin", "gallagher"],
+    aide: "ultime SUR UN ALLIÉ : +12 % VIT à l'équipe 1 tour (Sunday oui ; Luocha, Ruan Mei, Tribbie non)" },
+  { id: "sacerdos", nom: "Épreuve revécue du sacerdos", motif: /sacerdos/, deux: "spd",
+    quatre: { effets: [{ t: "sacerdos" }] }, pour: ["sunday"],
+    aide: "compétence/ultime sur un allié : +18 % DGT CRIT ×2 à cet allié" },
+  { id: "musketeer", nom: "Mousquetaire du blé sauvage", motif: /mousquet|musketeer/, deux: "atk",
+    quatre: { stats: { spd_pct: 6 } }, pour: ["luocha", "robin", "feixiao", "himeko", "theherta", "acheron", "moze", "jiaoqiu"],
+    aide: "+6 % VIT, +10 % DGT d'attaque normale" },
+  { id: "passerby", nom: "Passant du nuage errant", motif: /passant|passerby|nuage errant/, deux: "heal",
+    quatre: {}, pour: ["luocha", "gallagher"], aide: "+1 point de compétence au départ (non modélisé)" },
+  { id: "valorous", nom: "Vaillance du guerrier du vent", motif: /vaillance|valorous|guerrier du vent/, deux: "atk",
+    quatre: { stats: { cr: 6 } }, pour: ["feixiao", "moze"], aide: "+6 % CRIT, DGT d'ultime après attaque de suivi" },
+  { id: "scholar", nom: "Érudit perdu dans l'érudition", motif: /erudit|scholar/, deux: "cr",
+    quatre: {}, pour: ["theherta", "himeko"], aide: "DGT de compétence et d'ultime +20 % (non modélisé)" },
+];
+
+/** Sets planaires (2 pièces). */
+export const PLANAIRES = [
+  { id: "bone", nom: "Demeure sereine de la collection d'os", motif: /demeure|\bos\b|bone/, stats: { hp_pct: 12 },
+    effets: [{ t: "cdSiPv", seuil: 5000, v: 0.28 }], aide: "PV +12 % ; PV max ≥ 5000 : +28 % DGT CRIT (porteur + mnémosprite)" },
+  { id: "fleet", nom: "Flotte des sans-âge", motif: /flotte|fleet|ageless|sans.?age/, stats: { hp_pct: 12 },
+    effets: [{ t: "equipeAtk", v: 0.08, spdMin: 120 }], aide: "PV +12 % ; VIT ≥ 120 : ATQ +8 % à toute l'équipe" },
+  { id: "keel", nom: "Quille brisée", motif: /quille|keel/, stats: { res: 10 },
+    effets: [{ t: "equipeCd", v: 0.1, resMin: 30 }], aide: "RÉS effets +10 % ; RÉS ≥ 30 % : DGT CRIT +10 % à toute l'équipe" },
+  { id: "lushaka", nom: "Lushaka, les mers englouties", motif: /lushaka/, stats: { err: 5 },
+    effets: [{ t: "premierAtk", v: 0.12 }], aide: "RÉG +5 % ; si le porteur n'est pas 1er : ATQ +12 % au 1er perso" },
+  { id: "vonwacq", nom: "Vonwacq l'énergique", motif: /vonwacq/, stats: { err: 5 },
+    effets: [{ t: "avance", v: 0.4, spdMin: 120 }], aide: "RÉG +5 % ; VIT ≥ 120 : action avancée de 40 % au départ" },
+  { id: "penacony", nom: "Penacony, pays des rêves", motif: /penacony/, stats: { err: 5 },
+    effets: [{ t: "memeElement", v: 0.1 }], aide: "RÉG +5 % ; +10 % DGT aux alliés du même élément" },
+  { id: "salsotto", nom: "Salsotto inerte", motif: /salsotto/, stats: { cr: 8 },
+    effets: [{ t: "dmg", v: 0.08, crMin: 50 }], aide: "CRIT +8 % ; CRIT ≥ 50 % : DGT d'ultime et de suivi +15 %" },
+  { id: "sealing", nom: "Station de scellement spatial", motif: /scellement|sealing/, stats: { atk_pct: 12 },
+    effets: [{ t: "atkPct", v: 0.12, spdMin: 120 }], aide: "ATQ +12 % ; VIT ≥ 120 : encore +12 %" },
+  { id: "glamoth", nom: "Glamoth, front du firmament", motif: /glamoth/, stats: { atk_pct: 12 },
+    effets: [{ t: "dmgVit" }], aide: "ATQ +12 % ; VIT ≥ 135 : DGT +12 % (≥ 160 : +18 %)" },
+  { id: "rutilant", nom: "Arène rutilante", motif: /rutilant|arene/, stats: { cr: 8 },
+    effets: [{ t: "dmg", v: 0.1, crMin: 70 }], aide: "CRIT +8 % ; CRIT ≥ 70 % : DGT d'attaque normale et de compétence +20 %" },
+  { id: "kalpagni", nom: "Forge de la lanterne Kalpagni", motif: /kalpagni/, stats: { spd_pct: 6 },
+    effets: [], aide: "VIT +6 % (bonus de Rupture contre le Feu inutile ici)" },
+  { id: "arbre", nom: "Arbre géant de la méditation", motif: /arbre|giant tree/, stats: { spd_pct: 6 },
+    effets: [], aide: "VIT +6 % ; bonus de soins selon la VIT (non modélisé)" },
+];
+
+/** Persos dont le kit est surtout soin / soutien : le type « Soins » leur est proposé. */
+const SOIGNEURS = ["luocha", "gallagher"];
+/** Persos dont les DGT comptent vraiment : le type « DGT de l'élément » leur est proposé. */
+const ATTAQUANTS = ["castorice", "tribbie", "feixiao", "acheron", "theherta", "himeko", "moze", "blackswan", "jiaoqiu"];
+
+/** Sous-stats utiles d'un kit → types de bonus 2p à essayer. */
+const TYPES_PAR_KIT = {
+  castorice: ["hp", "cr", "cd", "dmg"],
+  tribbie: ["hp", "cr", "cd", "dmg", "spd"],
+  rmc: ["cd", "spd", "atk"],
+  luocha: ["atk", "spd", "heal"],
+  sunday: ["cd", "spd"],
+  ruanmei: ["spd", "brk"],
+  robin: ["atk", "spd"],
+  gallagher: ["spd", "brk", "heal"],
+  aventurine: ["def", "spd"],
+};
+
+export function typesPour(kit) {
+  if (TYPES_PAR_KIT[kit]) return TYPES_PAR_KIT[kit];
+  const t = ["atk", "cr", "cd", "spd"];
+  if (ATTAQUANTS.includes(kit)) t.push("dmg");
+  if (SOIGNEURS.includes(kit)) t.push("heal");
+  return t;
+}
+
+/* --------------------------- reconnaissance --------------------------- */
+
+const GENERIQUE = /^(set\s*)?2p\s+(.*)$/i;
+
+function typeGenerique(nom) {
+  const m = String(nom).match(GENERIQUE);
+  if (!m) return null;
+  const k = cle(m[2]);
+  if (/^(atq|atk)/.test(k)) return "atk";
+  if (/^(pv|hp)/.test(k)) return "hp";
+  if (/^(vit|spd)/.test(k)) return "spd";
+  if (/^(dgtcrit|cd)/.test(k)) return "cd";
+  if (/^(tauxcrit|crit|cr)/.test(k)) return "cr";
+  if (/^(rupture|brk)/.test(k)) return "brk";
+  if (/^(dgt|dmg)/.test(k)) return "dmg";
+  if (/^(soin|heal)/.test(k)) return "heal";
+  if (/^(def)/.test(k)) return "def";
+  return null;
+}
+
+function normal(nom) {
+  return String(nom || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
+
+export function trouverCaverne(nom) {
+  const n = normal(nom);
+  return CAVERNES.find((c) => c.motif.test(n)) || null;
+}
+
+export function trouverPlanaire(nom) {
+  const n = normal(nom);
+  return PLANAIRES.find((p) => p.motif.test(n)) || null;
+}
+
+/**
+ * Lit les sets d'un perso → configuration :
+ *   { caverne: { quatre: id } | { deux: [type, type] } | null, planaire: id | null, inconnus: [noms] }
+ * Un set 2p de caverne non catalogué compte par son TYPE s'il est générique
+ * (« 2p ATQ +12 % »), sinon il est signalé comme inconnu.
+ */
+export function lireConfig(sets) {
+  const cfg = { caverne: null, planaire: null, inconnus: [] };
+  const deux = [];
+  for (const s of sets || []) {
+    const gen = typeGenerique(s.nom);
+    if (gen) {
+      for (let i = 0; i < Math.max(1, Math.floor((s.n || 2) / 2)); i++) deux.push(gen);
+      continue;
+    }
+    const p = trouverPlanaire(s.nom);
+    if (p) {
+      cfg.planaire = p.id;
+      continue;
+    }
+    const c = trouverCaverne(s.nom);
+    if (c) {
+      if ((s.n || 0) >= 4) cfg.caverne = { quatre: c.id };
+      else deux.push(c.deux);
+      continue;
+    }
+    cfg.inconnus.push(s.nom);
+  }
+  if (!cfg.caverne && deux.length) cfg.caverne = { deux: deux.slice(0, 2) };
+  return cfg;
+}
+
+/** Configuration → `sets` du compte (noms lisibles, relus par lireConfig). */
+export function configVersSets(cfg) {
+  const out = [];
+  if (cfg.caverne && cfg.caverne.quatre) {
+    out.push({ nom: CAVERNES.find((c) => c.id === cfg.caverne.quatre).nom, n: 4 });
+  } else if (cfg.caverne && cfg.caverne.deux) {
+    for (const t of cfg.caverne.deux) out.push({ nom: `2p ${TYPES_2P[t].nom}`, n: 2 });
+  }
+  if (cfg.planaire) out.push({ nom: PLANAIRES.find((p) => p.id === cfg.planaire).nom, n: 2 });
+  return out;
+}
+
+export function libelleConfig(cfg) {
+  const morceaux = [];
+  if (cfg.caverne && cfg.caverne.quatre) morceaux.push(`4p ${CAVERNES.find((c) => c.id === cfg.caverne.quatre).nom}`);
+  else if (cfg.caverne && cfg.caverne.deux) morceaux.push(cfg.caverne.deux.map((t) => `2p ${TYPES_2P[t].nom}`).join(" + "));
+  else morceaux.push("caverne ?");
+  morceaux.push(cfg.planaire ? PLANAIRES.find((p) => p.id === cfg.planaire).nom : "planaire ?");
+  return morceaux.join(" · ");
+}
+
+/* ------------------------------- effets ------------------------------- */
+
+/** Stats « panneau » d'une configuration (unités du compte, % non convertis). */
+export function statsConfig(cfg, element) {
+  const s = {};
+  const ajouter = (o) => {
+    for (const [k, v] of Object.entries(o || {})) s[k] = (s[k] || 0) + v;
+  };
+  const deuxDe = (type, elemSet) => {
+    if (type === "dmg" && elemSet && element && elemSet !== element) return; // Poétesse 2p : Quantique seulement
+    ajouter(TYPES_2P[type].stats);
+  };
+  if (cfg.caverne && cfg.caverne.quatre) {
+    const c = CAVERNES.find((x) => x.id === cfg.caverne.quatre);
+    deuxDe(c.deux, c.elem);
+    ajouter(c.quatre.stats);
+  } else if (cfg.caverne && cfg.caverne.deux) {
+    for (const t of cfg.caverne.deux) deuxDe(t);
+  }
+  if (cfg.planaire) ajouter(PLANAIRES.find((p) => p.id === cfg.planaire).stats);
+  return s;
+}
+
+/** Effets non affichés d'une configuration (bruts, conditions non évaluées). */
+export function effetsConfig(cfg) {
+  const e = [];
+  if (cfg.caverne && cfg.caverne.quatre) e.push(...(CAVERNES.find((x) => x.id === cfg.caverne.quatre).quatre.effets || []));
+  if (cfg.planaire) e.push(...(PLANAIRES.find((p) => p.id === cfg.planaire).effets || []));
+  return e;
+}
+
+/** VIT de base des persos (niveau 80, sans cône) : sert à convertir les % de VIT. */
+export const VIT_BASE = {
+  castorice: 95, rmc: 103, tribbie: 96, luocha: 101, sunday: 96, ruanmei: 104, gallagher: 98,
+  aventurine: 106, robin: 102, feixiao: 112, moze: 111, acheron: 101, jiaoqiu: 98, pela: 105,
+  blackswan: 102, theherta: 99, himeko: 96,
+};
+
+/** Configurations candidates pour un perso (4p pertinents + toutes les paires 2+2). */
+export function candidatsCaverne(kit) {
+  const out = [];
+  for (const c of CAVERNES) if (c.pour.includes(kit)) out.push({ quatre: c.id });
+  const types = typesPour(kit);
+  for (let i = 0; i < types.length; i++) for (let j = i; j < types.length; j++) out.push({ deux: [types[i], types[j]] });
+  return out;
+}
+
+export function memeCaverne(a, b) {
+  if (!a || !b) return !a && !b;
+  if (a.quatre || b.quatre) return a.quatre === b.quatre;
+  return [...a.deux].sort().join() === [...b.deux].sort().join();
+}

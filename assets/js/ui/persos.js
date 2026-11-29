@@ -7,13 +7,56 @@ import { CONFIG } from "../config.js";
 import { importerUid, lireReponse, fusionImport, retrouver, NOM_STAT, NOM_SLOT, STAT_EN_PCT } from "../domain/mihomo.js";
 import { NOM_KIT, cle } from "../domain/sim/profils.js";
 import { rollsActuels } from "../domain/sim/palier.js";
+import { CONES, trouverCone, seulementS1 } from "../domain/sim/catalogue-cones.js";
 import { ELEMENTS, pastilleElement, etoiles, badgeSim, badgeSource, champ } from "./commun.js";
 
 const etat = { filtre: "", simulesSeulement: false, apercu: null, secours: false, message: "" };
 
 export function rendrePersos(ctx, racine) {
   vider(racine);
-  remplir(racine, blocImport(ctx), blocListe(ctx));
+  remplir(racine, blocImport(ctx), blocCones(ctx), blocListe(ctx));
+}
+
+/* ------------------------------ cônes possédés ------------------------------ */
+
+/**
+ * L'import UID ne voit que les cônes ÉQUIPÉS par les persos en vitrine : pour
+ * que le calculateur propose des cônes, il faut savoir ceux qu'on possède.
+ * Seuls les cônes du catalogue (effets vérifiés) sont listés.
+ */
+function blocCones(ctx) {
+  const { compte } = ctx;
+  const possedes = new Map((compte.data.cones || []).map((c) => [c.id, c]));
+  const etatLocal = new Map([...possedes].map(([k, v]) => [k, { ...v }]));
+  const enregistrer = () => {
+    compte.enregistrerCones([...etatLocal.values()].filter((c) => c.n > 0).map(({ id, s, n }) => ({ id, s, n })));
+    toast("Cônes enregistrés.", "ok");
+    ctx.rafraichir();
+  };
+  const voies = [...new Set(CONES.map((c) => c.voie))];
+  const groupes = voies.map((voie) =>
+    h("div", { class: "groupe-cones" },
+      h("h4", {}, voie),
+      CONES.filter((c) => c.voie === voie).map((c) => {
+        const e = etatLocal.get(c.id) || { id: c.id, s: 1, n: 0 };
+        const cb = h("input", { type: "checkbox", checked: e.n > 0 });
+        const sup = h("select", { "aria-label": "Superposition" }, [1, 2, 3, 4, 5].map((k) => h("option", { value: k, selected: k === e.s }, `S${k}`)));
+        const maj = () => etatLocal.set(c.id, { id: c.id, s: Number(sup.value), n: cb.checked ? Math.max(1, e.n || 1) : 0 });
+        cb.addEventListener("change", maj);
+        sup.addEventListener("change", () => { if (!cb.checked) cb.checked = true; maj(); });
+        return h("label", { class: "ligne-cone", title: c.texte },
+          cb, h("span", { class: `etoiles r${c.r}` }, "★".repeat(c.r)), " ",
+          h("span", { class: "cone-nom" }, c.fr && !c.fr.startsWith("cône") ? `${c.fr} (${c.nom})` : c.nom),
+          seulementS1(c) ? h("small", { title: "Seules les valeurs S1 sont connues" }, " S1*") : null,
+          sup);
+      }))
+  );
+  return h("details", { class: "carte bloc-cones" },
+    h("summary", {}, h("h2", { class: "inline" }, `Mes cônes de lumière (${possedes.size} cochés)`)),
+    h("p", { class: "aide" },
+      "Coche ceux que tu possèdes, avec leur superposition. Le calculateur ne propose que ceux-là. Seuls les cônes dont les effets ont été vérifiés sont listés (Souvenir, Harmonie, Abondance : les voies des persos simulés). * = seules les valeurs S1 sont connues."),
+    h("div", { class: "grille-cones" }, groupes),
+    h("div", { class: "ligne" }, h("button", { class: "btn btn-primaire", type: "button", onclick: enregistrer }, "Enregistrer mes cônes")));
 }
 
 /* ------------------------------ import UID ------------------------------ */
@@ -239,7 +282,7 @@ function editerPerso(ctx, id) {
     rarete: h("select", {}, [5, 4].map((r) => h("option", { value: r, selected: Number(p.rarete) === r }, `${r}★`))),
     niveau: h("input", { type: "number", min: 1, max: 80, value: val("niveau", 80) }),
     eidolon: h("input", { type: "number", min: 0, max: 6, value: val("eidolon", "") }),
-    cone: h("input", { type: "text", value: p.cone ? p.cone.nom : "" }),
+    cone: h("input", { type: "text", value: p.cone ? p.cone.nom : "", list: "liste-cones" }),
     coneS: h("input", { type: "number", min: 1, max: 5, value: p.cone ? p.cone.s : 1 }),
     sets: h("input", { type: "text", value: (p.sets || []).map((s) => `${s.nom} ${s.n}`).join(" ; "), placeholder: "Poétesse du deuil effondré 4 ; Demeure des os 2" }),
     notes: h("textarea", { rows: 2 }, val("notes")),
@@ -254,13 +297,14 @@ function editerPerso(ctx, id) {
   const contenu = h(
     "div",
     { class: "form-perso" },
+    h("datalist", { id: "liste-cones" }, CONES.map((c) => h("option", { value: c.nom }))),
     h("div", { class: "grille-form" },
       champ("Nom", f.nom),
       champ("Modèle de simulation", f.kit, "Quel kit du simulateur utiliser pour ce perso."),
       champ("Élément", f.element), champ("Voie", f.voie), champ("Rareté", f.rarete),
       champ("Niveau", f.niveau), champ("Eidolon", f.eidolon),
-      champ("Cône", f.cone), champ("Superposition", f.coneS)),
-    champ("Sets (nom + pièces, séparés par ;)", f.sets, "La Poétesse 4p est détectée pour son bonus de CRIT selon la VIT."),
+      champ("Cône", f.cone, "Choisis dans la liste pour que le calculateur connaisse ses effets."), champ("Superposition", f.coneS)),
+    champ("Sets (nom + pièces, séparés par ;)", f.sets, "Noms du jeu, ou génériques : « 2p ATQ +12 % ; 2p VIT +6 % ; Quille brisée 2 ». Sans planaire renseigné, le calcul ne peut pas retirer ses effets."),
     h("h3", {}, "Stats du panneau (fiche du perso en jeu)"),
     h("div", { class: "grille-form" }, CHAMPS_STATS.map(([k, label]) => champ(label, st[k]))),
     h("details", {},
@@ -314,7 +358,9 @@ function editerPerso(ctx, id) {
       rarete: Number(f.rarete.value),
       niveau: parseInt(f.niveau.value, 10) || null,
       eidolon: Number.isFinite(eid) ? eid : null,
-      cone: f.cone.value.trim() ? { nom: f.cone.value.trim(), s: parseInt(f.coneS.value, 10) || 1 } : null,
+      cone: f.cone.value.trim()
+        ? { nom: f.cone.value.trim(), s: parseInt(f.coneS.value, 10) || 1, id: (trouverCone(f.cone.value.trim()) || {}).id || null }
+        : null,
       sets,
       stats,
       base: Object.keys(b).length ? { ...(p.base || {}), ...b } : p.base || null,

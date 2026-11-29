@@ -7,13 +7,16 @@
  */
 import { readFileSync } from "node:fs";
 import { simulateEnsemble } from "../assets/js/domain/sim/battle.js";
+import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 
 const boss = JSON.parse(readFileSync(new URL("../data/boss/as-4.7-noeud2.json", import.meta.url)));
+// On simule COMME LE SITE : avec les stats et les sets enregistrés dans le compte.
+const compte = JSON.parse(readFileSync(new URL("../data/compte.json", import.meta.url)));
 const TOLERANCE = 160;
 let ko = 0;
 const t0 = Date.now();
 for (const run of boss.runsReelles) {
-  const team = run.equipe.map((kit) => ({ kit }));
+  const { team } = equipePourSim(run.equipe, compte.personnages);
   const r = simulateEnsemble(team, run.buff, boss.calage.ensemble, 80, 1000);
   const ecart = r.med - run.av;
   // Une run réelle est UN tirage : on vérifie qu'elle tombe dans la plage p10–p90

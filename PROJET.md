@@ -27,10 +27,13 @@ assets/js/
     mihomo.js               import UID : appel, lecture du JSON, fusion avec l'existant
     calcul.js               promesses vers le Web Worker (repli fil principal)
     sim/
-      battle.js             LE SIMULATEUR (portage de tools/battle.py)
-      profils.js            perso du compte → stats du simulateur (+ bonus conditionnels)
+      battle.js             LE SIMULATEUR (portage de tools/battle.py) + effets de sets/cônes
+      profils.js            perso → stats du simulateur ; ÉQUIPEMENT HYPOTHÉTIQUE (cf. §5 bis)
+      sets.js               catalogue des sets (4p, types 2p, planaires) et de leurs effets
+      catalogue-cones.js    cônes Souvenir / Harmonie / Abondance aux effets VÉRIFIÉS
       palier.js             optimiseur « quels rolls pour tel score »
-      worker.js             exécute battle/palier hors du fil principal
+      optimiseur.js         « tout essayer » : cônes possédés → sets → rolls
+      worker.js             exécute battle/palier/optimiseur hors du fil principal
   ui/
     commun.js               éléments, bonus, badges, champs, histogramme, barre de progression
     persos.js               onglet Compte (import UID, fiches, édition)
@@ -45,7 +48,8 @@ data/
 .github/workflows/import-uid.yml   secours d'import côté GitHub
 tools/
   battle.py                 RÉFÉRENCE Python du simulateur
-  calibrate.py              calage (H, K, Hh) sur les runs réelles
+  calibrate.py              calage (H, K, Hh) sur les runs réelles (référence Python)
+  calibrate.mjs             recalage en JS, en simulant COMME LE SITE (stats et sets du compte)
   test_sim.mjs              le JS retombe-t-il sur les runs réelles ?
   test_domaine.mjs          import Mihomo, fusion, Poétesse, rolls
 package.json                uniquement `"type": "module"` pour Node (tests) — pas de dépendance
@@ -69,7 +73,7 @@ package.json                uniquement `"type": "module"` pour Node (tests) — 
   "personnages": {            // clé = kit du simulateur s'il existe, sinon nom normalisé
     "castorice": {
       "id", "gameId", "nom", "kit", "kitForce", "element", "voie", "rarete", "niveau", "eidolon",
-      "cone": { "nom", "s", "niveau" },
+      "cone": { "nom", "id" (catalogue, si reconnu), "s", "niveau" },
       "sets": [{ "nom", "n" }],
       "stats": { "hp", "atk", "def", "spd", "cr", "cd", "dmg", "brk", "err", "ehr", "res" },
       "base": { "hp", "atk", "def", "spd" },          // perso + cône, pour convertir les %
@@ -79,7 +83,9 @@ package.json                uniquement `"type": "module"` pour Node (tests) — 
   },
   "equipes": [{ "id", "nom", "mode", "noeud", "membres": [ids], "buff": "force|innervation|momentum", "notes", "maj" }],
   "runs":    [{ "id", "date", "mode", "noeud", "equipe", "membres", "buff", "score", "av", "p1", "notes", "maj" }],
-  "palier":  { "objectifTotal", "scoreNoeud1", "confiance", "equipe", "maj" }
+  "palier":  { "objectifTotal", "scoreNoeud1", "confiance", "equipe", "maj" },
+  "cones":   [{ "id": "<id du catalogue>", "s": 1-5, "n": exemplaires }],   // cônes POSSÉDÉS
+  "conesMaj": "ISO"                                                           // la liste se fusionne en bloc
 }
 ```
 
@@ -118,7 +124,45 @@ et refusionne en cas de conflit 409/422.
 Python et JS donnent les mêmes médianes à quelques AV près (seul le générateur
 aléatoire diffère).
 
-## 6. L'optimiseur de palier (`domain/sim/palier.js`)
+## 5 bis. Équipement hypothétique : le principe « delta »
+
+Constat du 2026-11-29 : en ajoutant au modèle les effets de sets que le panneau
+n'affiche pas (Demeure des os +28 % DGT CRIT, Héros 4p +6 % VIT…), l'ajustement aux
+runs réelles se dégradait fortement (erreur 33 → 113 même après recalage). Le +6 %
+VIT du Héros sur le Pionnier fait à lui seul −180 AV pour une équipe et +120 pour
+l'autre : effet de seuil sur l'ordre des tours.
+
+Décision : le modèle reste calé sur l'équipement RÉEL, et tout changement est simulé
+comme une DIFFÉRENCE (`profils.js › equipementHypothetique` + `statsPourSim(…, hypo)`) :
+- stats du panneau recalculées : base du cône (ΔPV/ATQ/DÉF de base × (1 + % totaux)),
+  % des sets et du cône retirés pour l'ancien, ajoutés pour le nouveau ;
+- effets non affichés : `effets(nouveau) − effets(ancien)`, sommés par type. Avec
+  l'équipement actuel, tout s'annule : on retombe EXACTEMENT sur le modèle calé
+  (testé dans `test_domaine.mjs`).
+- Effets « directs », déjà dans le modèle calé : Poétesse 4p, Sacerdos 4p de Sunday,
+  cône signature de Castorice (`fleur`), cône de Tribbie (`danse`).
+Limite assumée : si le cône ou le planaire actuel n'est pas renseigné (ou hors
+catalogue), ses effets ne peuvent pas être retirés ; l'interface le signale.
+
+## 6. Les optimiseurs
+
+### 6.1 Tout essayer (`domain/sim/optimiseur.js`)
+
+Du moins cher au plus cher, chaque étape partant de la précédente :
+1. **cônes possédés** (`compte.cones`) de la voie de chaque perso, attribués
+   gloutonnement en respectant le nombre d'exemplaires ;
+2. **assortiments** : cavernes (4p utiles au kit + toutes les paires 2+2 des types
+   utiles) avec le planaire actuel, planaires avec la caverne actuelle, puis les 2×2
+   meilleurs croisements ;
+3. **rolls** (§6.2) s'il manque encore des points.
+Critère : score MOYEN (plus stable que la médiane), gain ≥ 8 points. Deux garde-fous,
+affichés et jamais retenus dans le plan :
+- **⚠ fragile** : le gain n'est pas positif sous CHACUN des trois calages du boss ;
+- **⏱ timing** : l'option réduit la RÉG ou l'énergie reçue. Le simulateur lance chaque
+  ultime dès qu'il est prêt : un ultime retardé peut « gagner », mais en jeu il suffit
+  de retenir l'ultime (ex. : retirer Lushaka du Pionnier, +124 « gagnés » ainsi).
+
+### 6.2 Les rolls (`domain/sim/palier.js`)
 
 Glouton : à chaque étape, on essaie +2, +4 et +6 rolls de chaque sous-stat utile de
 chaque perso, et on garde le meilleur gain **par roll** au quantile visé (médiane pour
@@ -129,6 +173,10 @@ par paliers (un tour de plus ou de moins) : d'où les essais à +4 et +6. Toutes
 Un roll = la valeur MOYENNE d'un roll 5★ (90 % du max) : PV %/ATQ % 3,888 ;
 DÉF % 4,86 ; VIT 2,3 ; CRIT 2,916 ; DGT CRIT / Rupture 5,832. Les % de PV/ATQ/DÉF se
 convertissent avec `base` (exacte après import UID, estimée à 45 % du panneau sinon).
+
+Le catalogue des cônes ne contient que des effets vérifiés (sources en bas du
+fichier). Valeurs par superposition `[S1…S5]` ; une seule case = seule S1 connue
+(badge « S1* »). Ajouter un cône : une entrée dans `CONES` avec un `motif` FR/EN.
 
 ## 7. Import UID
 
@@ -150,10 +198,18 @@ d'où les deux secours (collage, workflow GitHub).
 - Icônes : générées par un petit script PIL (étoile dorée, rail bleu) ; le SVG est la
   référence.
 
+- **2026-11-29** — comparateur d'assortiments, catalogue de cônes, inventaire
+  « Mes cônes », optimiseur « tout essayer », principe delta (§5 bis), garde-fous
+  fragile / timing. Luocha : caverne 2p ATQ + 2p VIT (dit par le joueur), planaire et
+  cône à renseigner.
+
 ## 9. Limites connues
 
 - Un seul boss simulé (AS 4.7, Nœud 2). Le Nœud 1 se note mais ne se simule pas.
 - Kits simplifiés (rotations fixes, pas de choix de cible fin) ; plusieurs persos
   possédés ne sont pas modélisés (Aha, Phainon, Kafka, Dan Heng • PT, Luciole…).
-- Eidolons et cônes ne changent le modèle que là où c'est codé (Tribbie/cône) ; les
-  stats du panneau, elles, sont toujours prises en compte.
+- Eidolons : pris en compte seulement via les stats du panneau.
+- Cônes : seulement Souvenir, Harmonie, Abondance, et seulement ceux aux effets
+  vérifiés ; plusieurs effets sont simplifiés (champ `approx` du catalogue).
+- Politique de jeu fixe (ultime dès que prêt, cibles fixes) : d'où le garde-fou
+  « timing ».

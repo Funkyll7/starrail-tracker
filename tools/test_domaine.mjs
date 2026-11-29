@@ -119,3 +119,55 @@ ok("rolls → stats (base exacte)", () => {
 });
 
 console.log(`${n} tests passés`);
+
+/* ----------------------- équipement hypothétique ----------------------- */
+import { readFileSync } from "node:fs";
+import { equipementHypothetique, statsPourSim as sps } from "../assets/js/domain/sim/profils.js";
+import { lireConfig, configVersSets } from "../assets/js/domain/sim/sets.js";
+import { trouverCone } from "../assets/js/domain/sim/catalogue-cones.js";
+const compte = JSON.parse(readFileSync(new URL("../data/compte.json", import.meta.url)));
+const P = compte.personnages;
+let m = 0;
+const ok2 = (nom, f) => { f(); m++; console.log(`ok  ${nom}`); };
+
+ok2("équipement actuel = modèle calé (aucun effet delta)", () => {
+  for (const id of ["castorice", "rmc", "tribbie", "luocha"]) {
+    const st = sps(P[id], {}, { sets: P[id].sets, cone: P[id].cone ? { id: P[id].cone.id, s: P[id].cone.s } : null });
+    assert.deepEqual(st.effets, [], id);
+    const sans = sps(P[id]);
+    assert.equal(Math.round(st.hp), Math.round(sans.hp), id);
+    assert.equal(Number(st.spd.toFixed(3)), Number(sans.spd.toFixed(3)), id);
+  }
+});
+
+ok2("sets génériques et noms du jeu reconnus", () => {
+  assert.deepEqual(lireConfig(P.luocha.sets), { caverne: { deux: ["atk", "spd"] }, planaire: null, inconnus: [] });
+  const c = lireConfig(P.castorice.sets);
+  assert.equal(c.caverne.quatre, "poet");
+  assert.equal(c.planaire, "bone");
+  assert.deepEqual(lireConfig(configVersSets(c)), c);
+});
+
+ok2("Luocha 2p ATQ+VIT → 2p Soins×2 : −12 % ATQ de base, −6 % VIT de base, +20 % soins", () => {
+  const e = equipementHypothetique(P.luocha, { sets: [{ nom: "2p Soins +10 %", n: 2 }, { nom: "2p Soins +10 %", n: 2 }] });
+  assert.equal(Number((P.luocha.stats.spd - e.stats.spd).toFixed(2)), Number((101 * 0.06).toFixed(2)));
+  assert.ok(e.stats.atk < P.luocha.stats.atk);
+  assert.equal(e.stats.heal, 20);
+});
+
+ok2("Castorice sans son cône signature : PV recalculés, plus de DÉF ignorée", () => {
+  const st = sps(P.castorice, {}, { cone: { id: "sweat", s: 1 } });
+  assert.equal(st.fleur, false);
+  assert.ok(st.hp < 8938 && st.hp > 6000, `PV ${st.hp}`);
+  assert.equal(Number(st.cr.toFixed(3)), Number((0.515 + 0.12).toFixed(3)));
+  assert.ok(st.effets.some((e) => e.t === "dmgSiMemo" && e.v === 0.24));
+});
+
+ok2("cônes reconnus par leur nom FR ou EN", () => {
+  assert.equal(trouverCone("Ça n'arrête pas de danser !").id, "dance");
+  assert.equal(trouverCone("Reflet du passé").id, "psim");
+  assert.equal(trouverCone("Echoes of the Coffin").id, "echoes");
+  assert.equal(trouverCone("Lumières nocturnes"), null);
+});
+
+console.log(`${m} tests d'équipement passés`);

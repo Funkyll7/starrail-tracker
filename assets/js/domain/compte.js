@@ -23,6 +23,9 @@ export const VIDE = () => ({
   equipes: [],
   runs: [],
   palier: { objectifTotal: 6600, scoreNoeud1: null, confiance: 0.5, equipe: null, maj: "1970-01-01T00:00:00.000Z" },
+  /** Cônes possédés : [{ id (catalogue), s, n }]. Une seule liste, datée en bloc. */
+  cones: [],
+  conesMaj: "1970-01-01T00:00:00.000Z",
 });
 
 const plusRecent = (a, b) => (String(a?.maj || "") >= String(b?.maj || "") ? a : b);
@@ -36,6 +39,9 @@ export function fusionner(a, b) {
   out.maj = String(a.maj || "") >= String(b.maj || "") ? a.maj : b.maj;
   out.joueur = structuredClone(plusRecent(a.joueur || {}, b.joueur || {}));
   out.palier = structuredClone(plusRecent(a.palier || {}, b.palier || {}));
+  const ca = String(a.conesMaj || "") >= String(b.conesMaj || "") ? a : b;
+  out.cones = structuredClone(ca.cones || []);
+  out.conesMaj = ca.conesMaj || out.conesMaj;
   const ids = new Set([...Object.keys(a.personnages || {}), ...Object.keys(b.personnages || {})]);
   for (const id of ids) {
     const x = (a.personnages || {})[id];
@@ -206,6 +212,12 @@ export class Compte {
   enregistrerPalier(p) {
     this.data.palier = { ...this.data.palier, ...p, maj: maintenant() };
     this.modifier("palier");
+  }
+
+  enregistrerCones(liste) {
+    this.data.cones = liste;
+    this.data.conesMaj = maintenant();
+    this.modifier("cônes possédés");
   }
 
   enregistrerJoueur(j) {

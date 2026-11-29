@@ -14,7 +14,7 @@
  */
 
 import { simulateEnsemble } from "./battle.js";
-import { equipePourSim } from "./profils.js";
+import { equipePourSim, baseDe as baseProfil } from "./profils.js";
 
 export const ROLLS = {
   hp_pct: { nom: "PV %", v: 3.888, unite: "%" },
@@ -47,16 +47,8 @@ export const UTILES = {
   himeko: ["atk_pct", "cr", "cd", "spd"],
 };
 
-/**
- * Base (perso + cône) pour convertir un % en valeur. Exacte après un import
- * UID ; sinon estimée à 45 % du panneau, et signalée comme telle.
- */
-export function baseDe(perso, stat) {
-  const b = perso.base || {};
-  if (Number.isFinite(b[stat]) && b[stat] > 0) return { v: b[stat], estimee: false };
-  const panneau = (perso.stats || {})[stat] || 0;
-  return { v: panneau * 0.45, estimee: true };
-}
+/** Base (perso + cône) d'une stat : exacte après import UID, estimée sinon. */
+export const baseDe = baseProfil;
 
 /** Rolls (par stat) → stats ajoutées, dans les unités du compte. */
 export function deltaDepuisRolls(perso, rolls) {
@@ -81,17 +73,17 @@ function deltasEquipe(personnages, rollsParPerso) {
 }
 
 /** Score au quantile qui correspond à la confiance voulue (0,5 → médiane). */
-function scoreA(res, confiance) {
+export function scoreA(res, confiance) {
   const i = Math.min(res.n - 1, Math.max(0, Math.floor((1 - confiance) * res.n)));
   return res.scores[i];
 }
 
-function moyenne(res) {
+export function moyenne(res) {
   return res.scores.reduce((a, b) => a + b, 0) / res.n;
 }
 
-export function evaluer({ membres, personnages, buff, ensemble, n = 40, seed0 = 1000, rolls = {} }) {
-  const { team, manquants } = equipePourSim(membres, personnages, deltasEquipe(personnages, rolls));
+export function evaluer({ membres, personnages, buff, ensemble, n = 40, seed0 = 1000, rolls = {}, hypos = {} }) {
+  const { team, manquants } = equipePourSim(membres, personnages, deltasEquipe(personnages, rolls), hypos);
   const res = simulateEnsemble(team, buff, ensemble, n, seed0);
   return { res, manquants };
 }
@@ -113,13 +105,13 @@ export function evaluer({ membres, personnages, buff, ensemble, n = 40, seed0 = 
 export function optimiser(o) {
   const {
     membres, personnages, buff, ensemble, cible, confiance = 0.5, n = 40, pas = 2,
-    maxEtapes = 14, plafond = 10, onProgress = () => {},
+    maxEtapes = 14, plafond = 10, onProgress = () => {}, hypos = {},
   } = o;
   const seed0 = 1000;
   const rolls = {};
-  const evalue = (r) => evaluer({ membres, personnages, buff, ensemble, n, seed0, rolls: r }).res;
+  const evalue = (r) => evaluer({ membres, personnages, buff, ensemble, n, seed0, rolls: r, hypos }).res;
 
-  const depart = evaluer({ membres, personnages, buff, ensemble, n: Math.max(n, 80), seed0 });
+  const depart = evaluer({ membres, personnages, buff, ensemble, n: Math.max(n, 80), seed0, hypos });
   const avant = depart.res;
   let courant = evalue(rolls);
   let obj = scoreA(courant, confiance);
@@ -172,7 +164,7 @@ export function optimiser(o) {
   }
 
   // Résultat final rejoué sur plus de combats, pour des chiffres affichés stables.
-  const apres = evaluer({ membres, personnages, buff, ensemble, n: Math.max(n, 80), seed0, rolls }).res;
+  const apres = evaluer({ membres, personnages, buff, ensemble, n: Math.max(n, 80), seed0, rolls, hypos }).res;
   const chanceDe = (res) => res.scores.filter((x) => x >= cible).length / res.n;
   return {
     cible,
@@ -189,7 +181,7 @@ export function optimiser(o) {
   };
 }
 
-function resumeCourt(res) {
+export function resumeCourt(res) {
   return {
     n: res.n, med: res.med, p10: res.p10, p90: res.p90, p1: res.p1, fail: res.fail,
     scoreMed: res.scoreMed, scoreP10: res.scoreP10, scoreP90: res.scoreP90,

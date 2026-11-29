@@ -1,14 +1,25 @@
 /**
  * profils.js — du personnage tel qu'il est enregistré dans le compte aux
- * stats qu'attend le simulateur.
+ * stats qu'attend le simulateur, et les ÉQUIPEMENTS HYPOTHÉTIQUES.
  *
  * Le compte stocke ce que le jeu AFFICHE (pourcentages en %, 51,5 pour 51,5 %),
- * le simulateur travaille en fractions (0,515). Ce fichier fait la conversion
- * et ajoute ce que le panneau du jeu ne montre pas : les bonus CONDITIONNELS
- * des sets (Poétesse 4p) et l'effet du cône de Tribbie.
+ * le simulateur travaille en fractions (0,515).
+ *
+ * PRINCIPE DU CALAGE. Le boss est calé sur tes runs réelles, avec ton
+ * équipement réel. Un changement d'équipement (cône, sets) est donc simulé
+ * comme une DIFFÉRENCE par rapport à ce que tu portes :
+ *   - les stats du panneau sont recalculées (base du cône, % des sets…) ;
+ *   - les effets non affichés sont ajoutés pour le nouvel équipement ET
+ *     retirés pour l'ancien (effets « delta »).
+ * Avec l'équipement actuel, les deltas s'annulent : on retombe exactement sur
+ * le modèle calé. Quelques effets faisaient déjà partie du modèle calé et sont
+ * traités directement : Poétesse 4p, Sacerdos 4p de Sunday, cône signature de
+ * Castorice, cône « Ça n'arrête pas de danser ! » de Tribbie.
  */
 
 import { DEFAUTS, KITS_SIMULES } from "./battle.js";
+import { lireConfig, effetsConfig, statsConfig, VIT_BASE } from "./sets.js";
+import { trouverCone, coneParId, aS } from "./catalogue-cones.js";
 
 /** Normalise un nom : minuscules, sans accents ni ponctuation. */
 export function cle(nom) {
@@ -24,49 +35,20 @@ export function cle(nom) {
  * Correspondance EXACTE : « Robin » n'est pas « Robin • Summeretto ».
  */
 const KIT_PAR_NOM = {
-  castorice: "castorice",
-  tribbie: "tribbie",
-  luocha: "luocha",
-  sunday: "sunday",
-  ruanmei: "ruanmei",
-  gallagher: "gallagher",
-  aventurine: "aventurine",
-  robin: "robin",
-  feixiao: "feixiao",
-  moze: "moze",
-  acheron: "acheron",
-  jiaoqiu: "jiaoqiu",
-  pela: "pela",
-  cygnenoir: "blackswan",
-  blackswan: "blackswan",
-  lagrandeherta: "theherta",
-  theherta: "theherta",
-  himeko: "himeko",
-  pionniersouvenir: "rmc",
-  pionnieresouvenir: "rmc",
+  castorice: "castorice", tribbie: "tribbie", luocha: "luocha", sunday: "sunday", ruanmei: "ruanmei",
+  gallagher: "gallagher", aventurine: "aventurine", robin: "robin", feixiao: "feixiao", moze: "moze",
+  acheron: "acheron", jiaoqiu: "jiaoqiu", pela: "pela", cygnenoir: "blackswan", blackswan: "blackswan",
+  lagrandeherta: "theherta", theherta: "theherta", himeko: "himeko",
+  pionniersouvenir: "rmc", pionnieresouvenir: "rmc",
 };
 
 /** Identifiants du jeu (Mihomo `id`) → kit, en secours du nom. */
 const KIT_PAR_ID = {
-  1407: "castorice",
-  1403: "tribbie",
-  1203: "luocha",
-  1313: "sunday",
-  1303: "ruanmei",
-  1301: "gallagher",
-  1304: "aventurine",
-  1309: "robin",
-  1220: "feixiao",
-  1223: "moze",
-  1308: "acheron",
-  1218: "jiaoqiu",
-  1106: "pela",
-  1307: "blackswan",
-  1401: "theherta",
-  1003: "himeko",
+  1407: "castorice", 1403: "tribbie", 1203: "luocha", 1313: "sunday", 1303: "ruanmei", 1301: "gallagher",
+  1304: "aventurine", 1309: "robin", 1220: "feixiao", 1223: "moze", 1308: "acheron", 1218: "jiaoqiu",
+  1106: "pela", 1307: "blackswan", 1401: "theherta", 1003: "himeko",
   // Pionnier·ère de la Voie du Souvenir (les deux corps).
-  8007: "rmc",
-  8008: "rmc",
+  8007: "rmc", 8008: "rmc",
 };
 
 export function kitPour({ nom, gameId }) {
@@ -74,31 +56,14 @@ export function kitPour({ nom, gameId }) {
 }
 
 export const NOM_KIT = {
-  castorice: "Castorice",
-  rmc: "Pionnier·ère Souvenir",
-  tribbie: "Tribbie",
-  luocha: "Luocha",
-  sunday: "Sunday",
-  ruanmei: "Ruan Mei",
-  gallagher: "Gallagher",
-  aventurine: "Aventurine",
-  robin: "Robin",
-  feixiao: "Feixiao",
-  moze: "Moze",
-  acheron: "Acheron",
-  jiaoqiu: "Jiaoqiu",
-  pela: "Pela",
-  blackswan: "Cygne noir",
-  theherta: "La Grande Herta",
-  himeko: "Himeko",
+  castorice: "Castorice", rmc: "Pionnier·ère Souvenir", tribbie: "Tribbie", luocha: "Luocha", sunday: "Sunday",
+  ruanmei: "Ruan Mei", gallagher: "Gallagher", aventurine: "Aventurine", robin: "Robin", feixiao: "Feixiao",
+  moze: "Moze", acheron: "Acheron", jiaoqiu: "Jiaoqiu", pela: "Pela", blackswan: "Cygne noir",
+  theherta: "La Grande Herta", himeko: "Himeko",
 };
 
 export function kitSimule(kit) {
   return Boolean(kit && KITS_SIMULES[kit] && DEFAUTS[kit]);
-}
-
-function aLeSet(perso, motif, pieces) {
-  return (perso.sets || []).some((s) => motif.test(s.nom || "") && (s.n || 0) >= pieces);
 }
 
 /**
@@ -112,53 +77,235 @@ export function bonusPoetesse(spd) {
   return 0;
 }
 
-const POETESSE = /po[eé]t|mourning/i;
+/** Cône porté : { cat (entrée du catalogue ou null), s } ou null si aucun renseigné. */
+export function coneDe(perso) {
+  const c = perso.cone;
+  if (!c || !(c.nom || c.id)) return null;
+  return { cat: (c.id && coneParId(c.id)) || trouverCone(c.nom), s: c.s || 1, nom: c.nom || "" };
+}
+
+/* ---------------------- base, flat et conversions ---------------------- */
+
+/**
+ * Base (perso + cône) d'une stat. Exacte après un import UID ; sinon estimée
+ * à 45 % du panneau, et signalée comme telle.
+ */
+export function baseDe(perso, stat) {
+  const b = perso.base || {};
+  if (Number.isFinite(b[stat]) && b[stat] > 0) return { v: b[stat], estimee: false };
+  if (stat === "spd") return { v: VIT_BASE[perso.kit] || 100, estimee: !VIT_BASE[perso.kit] };
+  const panneau = (perso.stats || {})[stat] || 0;
+  return { v: panneau * 0.45, estimee: true };
+}
+
+/** Points « plats » d'une stat (pièce principale + sous-stats), pour isoler la part en %. */
+function plat(perso, stat) {
+  const rel = perso.reliques || [];
+  if (rel.length) {
+    let v = 0;
+    for (const r of rel) {
+      if (r.main && r.main.k === stat) v += r.main.v;
+      for (const s of r.subs || []) if (s.k === stat) v += s.v;
+    }
+    return v;
+  }
+  return { hp: 705.6, atk: 352.8, def: 0 }[stat] || 0;
+}
+
+/* ------------------------ équipement hypothétique ------------------------ */
+
+function ajouter(d, o, signe = 1) {
+  for (const [k, v] of Object.entries(o || {})) d[k] = (d[k] || 0) + signe * v;
+}
+
+function statsCone(cone) {
+  const out = {};
+  if (!cone || !cone.cat) return out;
+  for (const [k, v] of Object.entries(cone.cat.stats || {})) out[k] = aS(v, cone.s);
+  return out;
+}
+
+/**
+ * Effets non affichés d'un équipement, résolus pour ce perso avec ses stats
+ * (fractions). Ne contient PAS les effets « directs » (cf. en-tête).
+ */
+function effetsEquipement(perso, sets, cone, st, res) {
+  const kit = perso.kit;
+  const out = [];
+  const baseVit = baseDe(perso, "spd").v;
+  for (const e of effetsConfig(lireConfig(sets))) {
+    if (e.t === "poete" || e.t === "sacerdos") continue;
+    if (e.spdMin && st.spd < e.spdMin) continue;
+    if (e.resMin && res < e.resMin) continue;
+    if (e.crMin && (st.cr + st.crCond) * 100 < e.crMin) continue;
+    if (e.t === "cdSiPv") {
+      if (st.hp >= e.seuil) out.push({ t: "cd", v: e.v });
+    } else if (e.t === "heros") {
+      // Mnémosprite présent en permanence (Mem) : +6 % VIT et +30 % DGT CRIT ;
+      // Castorice : seul Netherwing en profite, et seulement quand il est là.
+      if (kit === "rmc") out.push({ t: "spd", v: baseVit * 0.06 }, { t: "cd", v: 0.3 });
+      else out.push({ t: "cdMemo", v: 0.3 });
+    } else if (e.t === "messager") {
+      if (kit === "sunday") out.push({ t: "messager", v: 1 });
+    } else if (e.t === "atkPct") out.push({ t: "atkAbs", v: st.batk * e.v });
+    else if (e.t === "dmgVit") {
+      const v = st.spd >= 160 ? 0.18 : st.spd >= 135 ? 0.12 : 0;
+      if (v) out.push({ t: "dmg", v });
+    } else out.push({ t: e.t, v: e.v });
+  }
+  if (cone && cone.cat) {
+    for (const e of cone.cat.effets || []) {
+      const v = aS(e.v, cone.s);
+      if (e.t === "castoriceSig" || e.t === "danse") {
+        // Effets directs pour leur porteur attitré ; ailleurs :
+        if (e.t === "danse" && kit !== "tribbie") out.push({ t: "avanceEquipeSurUlt", v });
+        continue;
+      }
+      if (e.t === "equipeDmgSiRmc") {
+        if (kit === "rmc") out.push({ t: "equipeDmg", v });
+        continue;
+      }
+      if (e.t === "soinsSelonRes") {
+        out.push({ t: "heal", v: Math.min(aS(e.cap, cone.s), (v * res) / 100) });
+        continue;
+      }
+      out.push(e.tours ? { t: e.t, v, tours: e.tours } : { t: e.t, v });
+    }
+  }
+  return out;
+}
+
+/** Somme par type : `nouveau − ancien`, sans les entrées nulles. */
+function difference(nouveau, ancien) {
+  const m = new Map();
+  const cleE = (e) => `${e.t}|${e.tours || ""}`;
+  for (const e of nouveau) m.set(cleE(e), { ...e, v: (m.get(cleE(e))?.v || 0) + e.v });
+  for (const e of ancien) m.set(cleE(e), { ...e, v: (m.get(cleE(e))?.v || 0) - e.v });
+  return [...m.values()].filter((e) => Math.abs(e.v) > 1e-9);
+}
+
+/**
+ * Applique une hypothèse `{ sets?, cone? }` (cone = { cat, s } ou { id, s }).
+ * Renvoie les stats du panneau recalculées, l'équipement, et les remarques.
+ */
+export function equipementHypothetique(perso, hypo = {}) {
+  const notes = [];
+  const setsAvant = perso.sets || [];
+  const setsApres = hypo.sets ?? setsAvant;
+  const coneAvant = coneDe(perso);
+  let coneApres = coneAvant;
+  if (hypo.cone !== undefined) {
+    coneApres = hypo.cone ? { cat: hypo.cone.cat || coneParId(hypo.cone.id), s: hypo.cone.s || 1 } : null;
+  }
+  const elem = perso.element;
+
+  // 1) Ce qui change dans le panneau.
+  const dPct = {};
+  ajouter(dPct, statsConfig(lireConfig(setsApres), elem));
+  ajouter(dPct, statsConfig(lireConfig(setsAvant), elem), -1);
+  if (coneApres !== coneAvant) {
+    ajouter(dPct, statsCone(coneApres));
+    ajouter(dPct, statsCone(coneAvant), -1);
+  }
+  const dBase = { hp: 0, atk: 0, def: 0 };
+  if (coneApres !== coneAvant) {
+    const bA = coneAvant && coneAvant.cat ? coneAvant.cat.base : null;
+    const bN = coneApres && coneApres.cat ? coneApres.cat.base : null;
+    if (bA && bN) for (const k of ["hp", "atk", "def"]) dBase[k] = bN[k] - bA[k];
+    else if (coneApres && coneApres.cat) notes.push("base du cône inconnue : on garde celle du cône actuel");
+    if (coneAvant && !coneAvant.cat) notes.push(`cône actuel « ${coneAvant.nom} » hors catalogue : ses effets ne sont pas retirés`);
+  }
+
+  const s0 = perso.stats || {};
+  const stats = { ...s0 };
+  for (const [k, pk] of [["hp", "hp_pct"], ["atk", "atk_pct"], ["def", "def_pct"]]) {
+    if (!dPct[pk] && !dBase[k]) continue;
+    const b = baseDe(perso, k);
+    if (b.estimee) notes.push(`base ${k.toUpperCase()} estimée`);
+    const f = plat(perso, k);
+    const p = ((s0[k] || 0) - f) / (b.v || 1) - 1;
+    stats[k] = (b.v + dBase[k]) * (1 + p + (dPct[pk] || 0) / 100) + f;
+  }
+  if (dPct.spd_pct || dPct.spd) stats.spd = (s0.spd || 0) + (baseDe(perso, "spd").v * (dPct.spd_pct || 0)) / 100 + (dPct.spd || 0);
+  for (const k of ["cr", "cd", "dmg", "brk", "err", "res", "heal", "ehr"]) if (dPct[k]) stats[k] = (s0[k] || 0) + dPct[k];
+  return { stats, sets: setsApres, cone: coneApres, coneAvant, setsAvant, notes };
+}
+
+/* ------------------------------ conversion ------------------------------ */
 
 /**
  * @param {object} perso   entrée de compte.personnages
- * @param {object} [delta] stats AJOUTÉES (unités du compte : % en %), cf. palier.js
+ * @param {object} [delta] stats AJOUTÉES (unités du compte), cf. palier.js
+ * @param {object} [hypo]  équipement hypothétique { sets?, cone? }
  * @returns {object|null}  stats du simulateur, ou null si le perso n'est pas simulé
  */
-export function statsPourSim(perso, delta = {}) {
+export function statsPourSim(perso, delta = {}, hypo = null) {
   const kit = perso.kit;
   if (!kitSimule(kit)) return null;
-  const s = { ...(perso.stats || {}) };
-  for (const [k, v] of Object.entries(delta)) s[k] = (s[k] || 0) + v;
+  const eq = hypo ? equipementHypothetique(perso, hypo) : null;
   const def = DEFAUTS[kit];
   const pct = (v, repli) => (Number.isFinite(v) ? v / 100 : repli);
   const num = (v, repli) => (Number.isFinite(v) && v > 0 ? v : repli);
 
-  const st = {
-    hp: num(s.hp, def.hp),
-    atk: num(s.atk, def.atk),
-    df: num(s.def, def.df),
-    spd: num(s.spd, def.spd),
-    cr: pct(s.cr, def.cr ?? 0.05),
-    cd: pct(s.cd, def.cd ?? 0.5),
-    dmg: pct(s.dmg, def.dmg ?? 0),
-    brk: pct(s.brk, def.brk ?? 0),
-    err: pct(s.err, 0),
+  const construire = (stats0) => {
+    const s = { ...stats0 };
+    for (const [k, v] of Object.entries(delta)) s[k] = (s[k] || 0) + v;
+    const st = {
+      hp: num(s.hp, def.hp),
+      atk: num(s.atk, def.atk),
+      df: num(s.def, def.df),
+      spd: num(s.spd, def.spd),
+      cr: pct(s.cr, def.cr ?? 0.05),
+      cd: pct(s.cd, def.cd ?? 0.5),
+      dmg: pct(s.dmg, def.dmg ?? 0),
+      brk: pct(s.brk, def.brk ?? 0),
+      err: pct(s.err, 0),
+      heal: pct(s.heal, 0),
+    };
+    st.batk = perso.base && perso.base.atk > 0 ? perso.base.atk : st.atk * 0.45;
+    return { st, res: Number.isFinite(s.res) ? s.res : 0 };
   };
 
-  // Bonus conditionnels, absents du panneau.
-  const poete = (perso.sets || []).length ? aLeSet(perso, POETESSE, 4) : Boolean(def.crCond);
-  st.crCond = poete ? bonusPoetesse(st.spd) : 0;
+  const { st, res } = construire(eq ? eq.stats : perso.stats || {});
+
+  // Effets directs (déjà dans le modèle calé).
+  const sets = eq ? eq.sets : perso.sets || [];
+  const connus = sets.length > 0;
+  const aEffet = (t) => effetsConfig(lireConfig(sets)).some((e) => e.t === t);
+  st.crCond = (connus ? aEffet("poete") : Boolean(def.crCond)) ? bonusPoetesse(st.spd) : 0;
   if (kit === "acheron") st.crCond = 0.18; // Izumo + Exploratrice (repris du calage Python)
-  if (kit === "tribbie") {
-    const cone = perso.cone && perso.cone.nom ? perso.cone : null;
-    st.danse = cone ? (/dans/i.test(cone.nom) ? cone.s || 1 : 0) : def.danse;
+  if (kit === "sunday") st.sacerdos = connus ? aEffet("sacerdos") : true;
+  const cone = eq ? eq.cone : coneDe(perso);
+  if (kit === "tribbie") st.danse = cone ? (cone.cat && cone.cat.id === "dance" ? cone.s : 0) : def.danse;
+  if (kit === "castorice") st.fleur = cone ? Boolean(cone.cat && cone.cat.id === "mfmb") : true;
+
+  // Effets « delta » : nouvel équipement moins équipement actuel.
+  st.effets = [];
+  if (eq) {
+    const { st: stAvant, res: resAvant } = construire(perso.stats || {});
+    const poeteAvant = eq.setsAvant.length
+      ? effetsConfig(lireConfig(eq.setsAvant)).some((e) => e.t === "poete")
+      : Boolean(def.crCond);
+    stAvant.crCond = poeteAvant ? bonusPoetesse(stAvant.spd) : 0;
+    const avant = effetsEquipement(perso, eq.setsAvant, eq.coneAvant, stAvant, resAvant);
+    const apres = effetsEquipement(perso, eq.sets, eq.cone, st, res);
+    st.effets = difference(apres, avant);
+    st.notes = eq.notes;
   }
   return st;
 }
 
-/** Équipe du compte → équipe du simulateur. Les persos non simulés sont signalés. */
-export function equipePourSim(membres, personnages, deltas = {}) {
+/**
+ * Équipe du compte → équipe du simulateur. Les persos non simulés sont signalés.
+ * @param {object} [hypos] { id: { sets?, cone? } } équipements hypothétiques
+ */
+export function equipePourSim(membres, personnages, deltas = {}, hypos = {}) {
   const team = [];
   const manquants = [];
   for (const id of membres) {
     const p = personnages[id];
     if (!p) continue;
-    const st = statsPourSim(p, deltas[id] || {});
+    const st = statsPourSim(p, deltas[id] || {}, hypos[id] || null);
     if (st) team.push({ kit: p.kit, st, id });
     else manquants.push(p.nom || id);
   }

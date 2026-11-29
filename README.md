@@ -10,10 +10,10 @@ Site statique, sans build ni dépendance, hébergé sur GitHub Pages, même prin
 
 | Onglet | Rôle |
 | --- | --- |
-| **Compte** | Import du compte par **UID** (vitrine du profil, via l'API Mihomo) : eidolon, cône + superposition, 6 reliques avec chaque sous-stat et son nombre de rolls, stats finales et stats de base. Formulaire manuel pour tout le reste. |
+| **Compte** | Liste **Mes cônes** (ceux que tu possèdes, avec superposition). Import du compte par **UID** (vitrine du profil, via l'API Mihomo) : eidolon, cône + superposition, 6 reliques avec chaque sous-stat et son nombre de rolls, stats finales et stats de base. Formulaire manuel pour tout le reste. |
 | **Équipes** | Composer des équipes par nœud et bonus, **simuler** le Nœud 2 (240 combats), comparer toutes les équipes, voir un combat tour par tour. |
 | **Runs** | Noter les vraies runs ; chaque run du Nœud 2 est comparée à la plage simulée (« ta run bat 95 % des runs simulées »). Bilan des deux nœuds et ce qui manque pour les 3 étoiles. |
-| **Palier** | Tu fixes l'objectif (6600 pour 3★) et ton score du Nœud 1 → le site calcule le score à faire au Nœud 2, puis cherche **les rolls de sous-stats qui manquent**, perso par perso : c'est ta liste de farm. |
+| **Palier** | Tu fixes l'objectif (6600 pour 3★) et ton score du Nœud 1 → le site calcule le score à faire au Nœud 2, puis **essaie tout** : les cônes que tu possèdes, les assortiments de reliques (4p, 2+2, planaires), puis les rolls de sous-stats. Il sort le plan le plus efficace, du plus simple (changer de cône) au plus coûteux (farmer), avec toutes les options testées et leur gain. |
 | **Réglages** | Connexion au dépôt, export / fusion de fichiers, mécaniques du boss et calage. |
 
 ### L'import par UID
@@ -28,6 +28,8 @@ Si le navigateur bloque l'appel direct (CORS, bloqueur de pubs, réseau d'entrep
 ### Le simulateur
 
 Le Nœud 2 de l'Ombre apocalyptique 4.7 (*Guide de la putréfaction*, difficulté 4) est simulé tour par tour : bulle, Parfum de mort, Rupture qui déclenche tous les ultimes, bras, surcharge, avance d'action… Les inconnues du boss sont **calées sur les runs réelles** et vérifiées à chaque changement (`node tools/test_sim.mjs`). Persos modélisés : Castorice, Pionnier·ère Souvenir, Tribbie, Luocha, Sunday, Ruan Mei, Gallagher, Aventurine, Robin, Feixiao, Moze, Acheron, Jiaoqiu, Pela, Cygne noir, La Grande Herta, Himeko.
+
+Le modèle est calé sur ton équipement actuel ; un changement (cône, set, stats) est simulé comme une différence par rapport à ce que tu portes. Les options dont le gain n'est pas solide sont signalées (« fragile », « timing ») et jamais retenues dans le plan.
 
 C'est une **tendance fiable**, pas une promesse au tour près : compter ±50 à 100 AV.
 
