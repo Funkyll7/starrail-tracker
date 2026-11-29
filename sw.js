@@ -15,7 +15,7 @@
  * et l'API Mihomo (l'import doit lire la vitrine du moment).
  */
 
-const VERSION = "funkyllrail-v7";
+const VERSION = "funkyllrail-v8";
 const CACHE = `${VERSION}-site`;
 
 const COQUILLE = [

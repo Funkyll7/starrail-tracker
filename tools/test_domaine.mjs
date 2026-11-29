@@ -130,10 +130,10 @@ const P = compte.personnages;
 let m = 0;
 const ok2 = (nom, f) => { f(); m++; console.log(`ok  ${nom}`); };
 
-ok2("équipement actuel = modèle calé (aucun effet delta)", () => {
-  for (const id of ["castorice", "rmc", "tribbie", "luocha"]) {
+ok2("équipement actuel passé en hypothèse = mêmes stats et mêmes effets que sans hypothèse", () => {
+  for (const id of ["castorice", "rmc", "tribbie", "luocha", "kafka", "blackswan"]) {
     const st = sps(P[id], {}, { sets: P[id].sets, cone: P[id].cone ? { id: P[id].cone.id, s: P[id].cone.s } : null });
-    assert.deepEqual(st.effets, [], id);
+    assert.deepEqual(st.effets, sps(P[id]).effets, id);
     const sans = sps(P[id]);
     assert.equal(Math.round(st.hp), Math.round(sans.hp), id);
     assert.equal(Number(st.spd.toFixed(3)), Number(sans.spd.toFixed(3)), id);

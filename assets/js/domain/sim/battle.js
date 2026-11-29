@@ -28,7 +28,7 @@
  */
 
 import { nv, E, tableNiveaux, effetsGeneriques, ID_KIT } from "./eidolons.js";
-import { AGGRO } from "./kits-auto.js";
+import { AGGRO, KITS_AUTO } from "./kits-auto.js";
 
 export const RES = { phys: 0.2, fire: 0.2, ice: 0, light: 0.2, wind: 0, quantum: 0, imag: 0 };
 const ARM_W = { L: new Set(["wind", "imag"]), R: new Set(["ice", "quantum"]) };
@@ -205,6 +205,12 @@ export class Battle {
           case "energieAllieTour": u.lcQuid = (u.lcQuid || 0) + v; break;
           case "energieEquipeCompetence": u.lcShared = (u.lcShared || 0) + v; break;
           case "avanceApresBasique": u.lcMult = (u.lcMult || 0) + v; break;
+          case "prisonnier": u.prisonnier = (u.prisonnier || 0) + v; break;
+          case "avanceApresUlt": u.lcAvUlt = (u.lcAvUlt || 0) + v; break;
+          case "dotPerso": u.dotPerso = (u.dotPerso || 0) + v; break;
+          case "cdBouclierEquipe": this.g.recluseCd = (this.g.recluseCd || 0) + v; break;
+          case "cavalerie": u.cavalerie = (u.cavalerie || 0) + v; break;
+          case "crMemeVoie": if (this.allies.some((x) => x !== u && x.voie && x.voie === u.voie)) u.cr += v; break;
           default: break;
         }
       }
@@ -213,6 +219,7 @@ export class Battle {
 
   /** Après l'ultime d'un allié : effets de cône déclenchés par l'ultime. */
   apresUlt(a) {
+    if (a.lcAvUlt > 0) fwd(this, a, a.lcAvUlt); // Aigle de la frontière du crépuscule 4p
     if (a.lcPsm) a.buffs.psm = a.lcPsmTours;
     if (a.lcDanse) for (const x of this.allies) fwd(this, x, a.lcDanse);
     if (a.lcVitUlt) for (const x of this.allies) fwd(this, x, a.lcVitUlt / (x.spd + a.lcVitUlt));
@@ -249,6 +256,15 @@ export class Battle {
   /* ----------------------- PV, surcharge, soins ----------------------- */
 
   lose(a, amt, consume = false) {
+    if (a.name === "mem") {
+      const ab = Math.min(a.shield || 0, amt);
+      a.shield = (a.shield || 0) - ab;
+      const real = Math.min(a.hp, amt - ab);
+      a.hp -= real;
+      if (real > 0 && !this.frag && !this.broken) this.bubble = Math.min(100, this.bubble + ((0.2 * real) / a.max) * 100);
+      if (a.hp <= 0) memDisparait(this);
+      return;
+    }
     // Matrice de prémonition (Fu Xuan) : 65 % des DGT subis par un coéquipier lui sont transférés.
     const fx = this.g.matrice > 0 && !consume ? this.get("fuxuan") : null;
     if (fx && fx !== a && fx.alive && !a.mem && !this.transfertEnCours) {
@@ -329,7 +345,10 @@ export class Battle {
   }
 
   gain(a, x) {
-    if (a.energy !== null) a.energy += x * (1 + (a.err || 0));
+    if (a.energy === null) return;
+    const e = x * (1 + (a.err || 0));
+    a.energy += e;
+    if (this.memU) memCharge(this, e / 1000); // Mem : +1 % de charge par 10 énergie régénérée
   }
 
   /* ------------------------------ dégâts ------------------------------ */
@@ -370,11 +389,12 @@ export class Battle {
     // Ruan Mei E2 : ATQ +40 % contre un ennemi en Rupture.
     const rmu = this.get("ruanmei");
     if (rmu && E(rmu, 2) && this.broken && owner.scaleAtk) base *= 1 + (0.4 * owner.batk) / Math.max(1, owner.atk);
-    if (this.has("rmc")) {
-      const rmc = this.get("rmc");
-      cd += nv(rmc, 0.12, "MemospriteTalent") * rmc.cd + nv(rmc, 0.24, "MemospriteTalent");
+    if (this.memU && this.memU.alive) {
+      const rmc = this.memU.owner;
+      // Mem présent : DGT CRIT de tous les alliés +12 % de ses DGT CRIT + 24 %.
+      cd += nv(rmc, 0.12, "MemospriteTalent") * this.memU.cd + nv(rmc, 0.24, "MemospriteTalent");
       // E1 : +10 % de CRIT pour l'allié soutenu par Mem (et son mnémesprit).
-      if (g.mem > 0 && E(rmc, 1) && owner.name === "castorice") cr += 0.1;
+      if (g.mem > 0 && E(rmc, 1) && owner.name === g.memCible) cr += 0.1;
     }
     if (g.robin > 0 && rb) dmg += nv(rb, 0.5, "BPSkill");
     if (g.nerfs > 0) {
@@ -480,6 +500,9 @@ export class Battle {
     let ign = def_ign + (this.buff === "force" && a.mem ? 0.2 : 0) + (g.pela > 0 ? nv(this.get("pela"), 0.4, "Ultra") : 0);
     if (g.bsDef > 0) ign += nv(this.get("blackswan"), 0.208, "BPSkill");
     if (owner.name === "castorice" && owner.fleur) ign += 0.3; // cône signature
+    // Prisonnier enchaîné 4p : 6 % de DÉF ignorée par DoT sur la cible (3 max).
+    if (owner.prisonnier > 0) ign += 0.06 * Math.min(3, Object.values(this.dots).filter((d) => (d.cible || "boss") === targets[0][0]).length);
+    if (g.recluseCd > 0 && (owner.shield || 0) > 0) cd += g.recluseCd; // Ermite des étoiles 4p
     if (a.mem) ign += g.memoIgn || 0;
     if (g.rmult > 0 && E(rmu, 1)) ign += 0.2; // Ruan Mei E1
     if (g.numi > 0 && E(tb, 4)) ign += 0.18; // Tribbie E4
@@ -504,7 +527,12 @@ export class Battle {
     let total = 0;
     // Soutien de Mem : DGT réels = 28 % des DGT infligés (+6 % à l'E4 du Pionnier).
     const rmcU = this.get("rmc");
-    const tru = 1 + (g.mem > 0 && owner.name === "castorice" && rmcU ? nv(rmcU, 0.28, "MemospriteSkill") + (E(rmcU, 4) ? 0.06 : 0) : 0);
+    let tru = 1;
+    if (g.mem > 0 && owner.name === g.memCible && rmcU) {
+      // Soutien de Mem ; trace « Magnétisme » : +2 % par 10 d'énergie max au-delà de 100 (max +20 %).
+      const magn = Math.min(0.2, Math.max(0, Math.floor(((owner.ecost || 0) - 100) / 10)) * 0.02);
+      tru += nv(rmcU, 0.28, "MemospriteSkill") + (E(rmcU, 4) ? 0.06 : 0) + magn;
+    }
     for (const [tgt, m, tg] of targets) {
       const crit = !dot && this.rand() < cr ? 1 + cd : 1;
       const resm = 1 - RES[elem] + pen;
@@ -762,7 +790,9 @@ export class Battle {
    */
   degatsRupture(u, elem, robMax, tgt = "boss") {
     const mult = (x, el) => {
-      const defm = 100 / ((90 + 20) + 100);
+      // Brigade de fer 4p : Rupture ≥ 150 % → DGT de rupture ignorent 10 % de DÉF.
+      const ignC = x.cavalerie > 0 && x.brk >= 1.5 ? 0.1 : 0;
+      const defm = 100 / ((90 + 20) * (1 - ignC) + 100);
       const resm = 1 - RES[el] + (this.g.numi > 0 ? 0.24 : 0) + (this.g.rmult > 0 ? 0.25 : 0) + (this.nw ? 0.2 : 0);
       const vuln = 1 + (this.g.zone > 0 ? 0.3 : 0) + (this.g.jq > 0 ? 0.35 : 0) + (this.g.besot > 0 ? 0.12 : 0);
       const nw = tgt === "boss" ? this.nweak() : 2;
@@ -815,7 +845,7 @@ export class Battle {
     const src = d.src;
     const base = (typeof d.mult === "function" ? d.mult(this, d) : d.mult) * src.atk * fraction;
     if (d.choc && E(src, 4)) this.gain(src, 2); // Kafka E4 : +2 énergie à chaque DGT de Stupéfaction
-    const bonus = (d.bonus || 0) + (this.g.dotBonus || 0) + (this.g.kafkaE1 > 0 ? 0.3 : 0) + (this.g.epiphanie > 0 ? 0.25 : 0);
+    const bonus = (d.bonus || 0) + (this.g.dotBonus || 0) + (this.g.kafkaE1 > 0 ? 0.3 : 0) + (this.g.epiphanie > 0 ? 0.25 : 0) + (src.dotPerso || 0);
     const e1 = E(this.get("hysilens"), 1) ? 1.16 : 1; // Hysilens E1 : DoT des alliés ×1,16
     this.hit(src, base, d.elem, [[d.cible || "boss", 1, 0]], { kind: "dot", attack: false, dot: true, dmg_bonus: bonus, def_ign: d.ign ? d.ign(this) : 0, extra_mult: e1 });
     // Talent de Cygne noir : chaque instance de DoT a 65 % de chances d'ajouter 1 Arcane.
@@ -879,7 +909,7 @@ export class Battle {
     const pat = this.phase === 1 ? ["stay", "bury", "mourn"] : ["aoe", "stay", "bury", "mourn"];
     const act = pat[this.bact % pat.length];
     this.bact += 1;
-    const live = this.allies.filter((a) => a.alive && !a.parti); // « en Retrait » (Khaslana) : hors d'atteinte
+    const live = this.cibles(); // alliés présents + Mem (« en Retrait » : hors d'atteinte)
     // Réduction par la DÉF de la cible (formule standard, boss niveau 95).
     // Le Python d'origine l'avait inversée ; corrigée des deux côtés, le
     // calage sur les runs réelles reste dans le bruit (voir PROJET.md).
@@ -918,7 +948,7 @@ export class Battle {
     this.dotsTick("L");
     this.dotsTick("R");
     for (const k of ["L", "R"]) if (this.arms[k].br) this.arms[k] = { t: 60, br: false };
-    const live = this.allies.filter((a) => a.alive && !a.parti); // « en Retrait » (Khaslana) : hors d'atteinte
+    const live = this.cibles(); // alliés présents + Mem (« en Retrait » : hors d'atteinte)
     for (let i = 0; i < 2; i++) {
       const a = this.cibleBoss(live);
       this.lose(a, (BOSS_ATK * 3 * (1 - a.df / (a.df + 1100)) * this.reducBoss(true) + (this.frag ? a.max * 0.08 * this.reducBoss(false) : 0)) * this.reducSubie(a));
@@ -941,6 +971,13 @@ export class Battle {
         x.buffs.feuInterne = 4;
       }
     }
+  }
+
+  /** Unités que les ennemis peuvent viser : alliés présents et Mem (mnémesprit sur le terrain). */
+  cibles() {
+    const l = this.allies.filter((a) => a.alive && !a.parti);
+    if (this.memU && this.memU.alive) l.push(this.memU);
+    return l;
   }
 
   /** Cible d'une attaque unique : tirée au prorata de l'aggro (Destruction 125, Préservation 150…). */
@@ -1073,6 +1110,7 @@ export class Battle {
 
   finTour(u) {
     u.tmpDmg = 0;
+    if (this.g.mem > 0 && u.name === this.g.memCible) this.g.mem -= 1;
     if (this.g.bron > 0 && u.name === this.g.bron_t) this.g.bron -= 1;
     if (u.bronE2) {
       u.bronE2 = false;
@@ -1169,6 +1207,7 @@ function unit(name, elem, st, extra = {}) {
   const idJeu = st.idJeu || ID_KIT[name] || null;
   const niv = idJeu ? tableNiveaux(idJeu) : null;
   const aggro = Number.isFinite(st.aggro) ? st.aggro : (idJeu && AGGRO[idJeu]) || 100;
+  if (!extra.voie && idJeu && KITS_AUTO[idJeu]) extra.voie = KITS_AUTO[idJeu].voie;
   const renforce = st.renforce !== false;
   return new U({ name, elem, ...v, cr, hp0: v.hp, batk, healB, sacerdos, fleur, vitBase, scaleAtk, eid, idJeu, niv, aggro, renforce, ...extra });
 }
@@ -1272,12 +1311,11 @@ KITS.castorice = {
       s.hit(a, a.max * nv(a, 0.5, "BPSkill"), "quantum", [[tgt, 1, 20], [side[0], 0.6, 10], [side[1], 0.6, 10]], { kind: "skill" });
       s.say(`Castorice compétence · Newbud ${(s.g.newbud / 340).toFixed(0)}%`);
     }
-    if (s.g.mem > 0) s.g.mem -= 1;
     if (s.g.nwEquipe > 0) s.g.nwEquipe -= 1;
     // Trace « Torche inversée » : VIT +40 % (de la VIT de base) tant que PV ≥ 50 %.
     a.spd = a.spd0 + (a.hp >= 0.5 * a.max ? 0.4 * a.vitBase : 0);
     if (s.g.sun > 0 && s.g.sun_t === "castorice") s.g.sun -= 1;
-    if (E(s.get("rmc"), 4)) s.g.memc += 0.03; // Pionnier E4 : allié à 0 énergie max qui agit → +3 % de charge
+    if (E(s.get("rmc"), 4)) memCharge(s, 0.03); // Pionnier E4 : allié à 0 énergie max qui agit → +3 % de charge
     if (s.g.newbud >= NW_MAX && s.nw === null) castoriceUlt(s, a);
   },
 };
@@ -1335,41 +1373,131 @@ KITS.netherwing = {
   },
 };
 
-/* --- Pionnier Souvenir + Mem (E1 CRIT +10 %, E2 énergie, E4 charge/DGT réels, E6 CRIT de l'ultime 100 %) --- */
+/* --- Pionnier Souvenir + Mem (mnémesprit : une vraie unité liée à son invocateur) ---
+ * Mem : PV max = 80 % des PV max du Pionnier + 640, VIT initiale 130 ; ATQ, CRIT et DGT CRIT
+ * du Pionnier. Tant qu'il est là : DGT CRIT de tous les alliés +12 % de ses DGT CRIT + 24 %.
+ * Charge : +1 % tous les 10 points d'énergie régénérés par l'équipe, +50 % à l'invocation
+ * (+40 % la première fois, trace), +5 % par « Du balai », +40 % par l'ultime, +10 % par la
+ * compétence (si Mem est là) et par l'ATQ normale renforcée. Tour de Mem : « Du balai les
+ * méchants ! » (4 × 36 % sur un ennemi aléatoire + 90 % sur tous) ; à 100 % de charge il agit
+ * immédiatement, puis « Laisse-moi t'aider ! » : le DPS avance de 100 % et reçoit Soutien de Mem
+ * 3 tours (DGT réels = 28 % de ses DGT ; +2 % par tranche de 10 d'énergie max au-delà de 100,
+ * max +20 %). Mem peut être visé ; à 0 PV il disparaît et le Pionnier avance de 25 %.
+ * Pionnier : compétence = invoque Mem (ou le soigne de 60 % + 10 % de charge) ; ultime = invoque
+ * Mem, +40 % de charge, Mem inflige 240 % de son ATQ à tous, +1 Épopée (2 max) ; avec Épopée et
+ * Mem présent, l'ATQ normale devient « Ensemble, traçons demain ! » (120 % + 120 % sur tous).
+ * E1 CRIT +10 % à l'allié soutenu ; E2 +8 énergie quand un autre mnémesprit agit ; E4 +3 % de
+ * charge quand un allié sans énergie agit, DGT réels +6 % ; E6 CRIT de l'ultime 100 %.
+ */
+function memCharge(s, x) {
+  const m = s.memU;
+  if (!m || !m.alive) return;
+  s.g.memc = Math.min(1, s.g.memc + x);
+  if (s.g.memc >= 1 && !s.g.memPret) {
+    s.g.memPret = true;
+    m.av = 0; // à 100 % de charge, Mem agit immédiatement
+  }
+}
+function invoquerMem(s, p) {
+  if (s.memU && s.memU.alive) return s.memU;
+  const m = new U({
+    name: "mem", elem: "ice", hp: nv(p, 0.8, "Talent") * p.max + nv(p, 640, "Talent"), spd: 130, mem: true, owner: p,
+    atk: p.atk, cr: p.cr, cd: p.cd, dmg: p.dmg, df: p.df, energy: null, aggro: 100,
+  });
+  m.av = 10000 / 130;
+  s.memU = m;
+  s.extra.push(m);
+  s.g.memc = 0;
+  memCharge(s, nv(p, 0.5, "MemospriteTalent") + (s.memDejaVu ? 0 : 0.4));
+  s.memDejaVu = true;
+  s.say("Pionnier : Mem invoqué");
+  return m;
+}
+function memDisparait(s) {
+  const m = s.memU;
+  if (!m) return;
+  m.alive = false;
+  s.extra.splice(s.extra.indexOf(m), 1);
+  s.memU = null;
+  s.g.memPret = false;
+  fwd(s, m.owner, nv(m.owner, 0.25, "MemospriteTalent"));
+  s.say("Mem disparaît (Pionnier avancé de 25 %)");
+}
 function rmcUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
-    s.g.memc += nv(a, 0.4, "Ultra");
-    s.hit(a, a.atk * nv(a, 2.4, "Ultra"), "ice", AOE(20), { kind: "ult", cr_bonus: E(a, 6) ? 1 : 0 });
+    const m = invoquerMem(s, a);
+    memCharge(s, nv(a, 0.4, "Ultra"));
+    s.hit(m, m.atk * nv(a, 2.4, "Ultra"), "ice", AOE(20), { kind: "ult", cr_bonus: E(a, 6) ? 1 : 0 });
+    a.epopee = Math.min(2, (a.epopee || 0) + 1); // trace « Épilogue à écrire »
     mom(s, a);
     tribbieFua(s, a);
   }
 }
 KITS.rmc = {
   make: (s, st) => {
-    const u = unit("rmc", "ice", st, { energy: 80, ecost: 160 });
+    const u = unit("rmc", "ice", st, { energy: 80, ecost: 160, epopee: 0 });
     u.av *= 0.7; // trace « Sceptre de la mémoire » : action avancée de 30 % au début du combat
-    s.g.memc = 0.4; // Mem gagne 40 % de charge à sa première invocation
+    s.g.memc = 0;
     return u;
   },
   ult: rmcUlt,
   turn(s, a) {
     rmcUlt(s, a);
+    const m = s.memU;
     const tgt = !s.arms.R.br ? "R" : "boss";
-    s.hit(a, a.atk * nv(a, 1, "Normal"), "ice", [[tgt, 1, 10]], { kind: "basic" });
-    s.gain(a, 20);
-    s.gagnePC();
-    a.lastBasic = true;
-    s.g.memc += 0.2;
-    if (s.g.memc >= 1) {
+    if (!m && s.peutPC()) {
+      s.depensePC();
+      invoquerMem(s, a);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else if (m && m.hp < 0.5 * m.max && s.peutPC(1)) {
+      s.depensePC();
+      s.heal(m, m.max * nv(a, 0.6, "BPSkill"));
+      memCharge(s, nv(a, 0.1, "BPSkill"));
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else if (m && a.epopee > 0) {
+      // « Ensemble, traçons demain ! » : ATQ conjointe du Pionnier et de Mem.
+      a.epopee -= 1;
+      s.hit(a, a.atk * nv(a, 1.2, "Normal"), "ice", AOE(10), { kind: "basic" });
+      s.hit(m, m.atk * nv(a, 1.2, "Normal"), "ice", AOE(5), { kind: "basic", attack: false });
+      memCharge(s, nv(a, 0.1, "Normal"));
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "ice", [[tgt, 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+KITS.mem = {
+  make: () => null,
+  ult: () => {},
+  turn(s, m) {
+    const p = m.owner;
+    m.atk = p.atk;
+    m.cr = p.cr;
+    m.cd = p.cd;
+    if (s.g.memPret) {
+      // « Laisse-moi t'aider ! » sur le DPS.
+      const t = sundayTarget(s, p);
+      s.g.memPret = false;
       s.g.memc = 0;
       s.g.mem = 3;
-      const c = s.get("castorice");
-      if (c) {
-        c.av = 0;
-        s.say("Mem : soutien sur Castorice (action immédiate)");
-      }
+      s.g.memCible = t.name;
+      if (t !== m) t.av = 0;
+      if (t.name === "castorice" && s.nw) s.nw.av = 0;
+      s.cibler(p, [t]);
+      s.say(`Mem : Soutien de Mem sur ${t.name}`);
+      return;
     }
+    for (let i = 0; i < 4; i++) s.hit(m, m.atk * nv(p, 0.36, "MemospriteSkill"), "ice", [[s.choice(["boss", "L", "R"]), 1, 5]], { kind: "mem", attack: i === 0 });
+    s.hit(m, m.atk * nv(p, 0.9, "MemospriteSkill"), "ice", AOE(10), { kind: "mem", attack: false });
+    memCharge(s, 0.05); // trace « Petite parabole »
   },
 };
 

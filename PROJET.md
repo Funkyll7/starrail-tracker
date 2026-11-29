@@ -127,12 +127,12 @@ et refusionne en cas de conflit 409/422.
 
 | Run réelle | AV réel | Simulé (médiane, p10–p90) |
 | --- | --- | --- |
-| Castorice / Pionnier / Tribbie / Luocha, Force | 1255 (record) | 1261 (942–1562) |
-| Castorice / Sunday / Pionnier / Luocha, Force | 1632 | 1555 (1176–1829) |
-| Castorice / Pionnier / Tribbie / Luocha, Innervation | 1385 | 1312 (920–1544) |
+| Castorice / Pionnier / Tribbie / Luocha, Force | 1255 (record) | 1393 (1104–1556) |
+| Castorice / Sunday / Pionnier / Luocha, Force | 1632 | 1564 (1324–1765) |
+| Castorice / Pionnier / Tribbie / Luocha, Innervation | 1385 | 1394 (1176–1553) |
 
-Les trois runs restent dans la fourchette simulée sans recalage. (Les eidolons du
-Pionnier E6 sont maintenant comptées exactement : niveaux E3/E5 de Mem, E4.)
+Recalage du 29/11 au soir (Mem en vraie unité + effets complets des sets) : ensemble
+d'origine × (PV 3,5 ; bulle 2,25), erreur 121 (`tools/calibrate.mjs`).
 
 Python et JS donnent les mêmes médianes à quelques AV près (seul le générateur
 aléatoire diffère).
@@ -145,7 +145,15 @@ runs réelles se dégradait fortement (erreur 33 → 113 même après recalage).
 VIT du Héros sur le Pionnier fait à lui seul −180 AV pour une équipe et +120 pour
 l'autre : effet de seuil sur l'ordre des tours.
 
-Décision : le modèle reste calé sur l'équipement RÉEL, et tout changement est simulé
+**Révisé le 2026-11-29 (soir) : effets COMPLETS.** Avec Mem en vraie unité, l'aggro et
+les kits exacts, le recalage tient avec tous les effets d'équipement simulés (erreur 121,
+cf. §5). C'était nécessaire : les équipes hors calage (Kafka, Cygne noir, Hysilens…)
+perdaient sinon leurs effets de sets (Prisonnier, Rives enivrantes, Entreprise…).
+Aujourd'hui `statsPourSim` simule les effets de l'équipement porté ; une hypothèse
+remplace simplement l'équipement (stats du panneau recalculées comme ci-dessous).
+Ce qui suit décrit l'ancien principe (gardé pour l'historique et pour les stats).
+
+Ancienne décision : le modèle reste calé sur l'équipement RÉEL, et tout changement est simulé
 comme une DIFFÉRENCE (`profils.js › equipementHypothetique` + `statsPourSim(…, hypo)`) :
 - stats du panneau recalculées : base du cône (ΔPV/ATQ/DÉF de base × (1 + % totaux)),
   % des sets et du cône retirés pour l'ancien, ajoutés pour le nouveau ;
@@ -213,7 +221,7 @@ combat — résistance aux effets, ennemi vaincu… — sont notées « sans eff
 | Perso | Modèle | Eidolons | Ce qui manque encore |
 | --- | --- | --- | --- |
 | Castorice | fidèle | ✓ (E2 : Ardeur, E6 : rebonds, faiblesse ignorée) | durée réelle des cumuls du talent (toujours 3) |
-| Pionnier Souvenir | approché | ✓ | Mem n'est pas une vraie unité (charge estimée) ; ATQ normale renforcée |
+| Pionnier Souvenir + Mem | fidèle | ✓ | Mem est une vraie unité (PV, VIT 130, tours, charge par l'énergie, visé par le boss, disparaît à 0 PV) ; PV de Mem qui remplissent la bulle : hypothèse |
 | Tribbie | fidèle | ✓ | — |
 | Luocha | fidèle | ✓ (E4 : DGT du boss −12 %) | — |
 | Sunday | fidèle | ✓ (E6 : 3 cumuls de CRIT, CRIT > 100 % → DGT CRIT) | énergie rendue par l'ultime aux cibles à énergie |
@@ -357,6 +365,10 @@ d'où les deux secours (collage, workflow GitHub).
   fragile / timing. Luocha : caverne 2p ATQ + 2p VIT (dit par le joueur), planaire et
   cône à renseigner.
 
+- **2026-11-29 (nuit)** — Mem devient une vraie invocation liée au Pionnier (remarque du
+  joueur : comme Ica de Hyacine ou Fuyuan de Lingsha). Sets reconnus en plus : Prisonnier,
+  Aigle, Exploratrice, Ermite, Brigade de fer, Rives enivrantes, Izumo, Entreprise. Effets
+  d'équipement complets (§5 bis) ; boss recalé.
 - **2026-11-29 (soir)** — kits exacts : Seele, Clara, Archer, Hysilens, Dan Heng • PT,
   Phaénon / Khaslana, Fu Xuan, Bailu, Hanya, Gepard. Constat du modèle : sur ce boss, les
   boucliers, la réduction de DGT et le Retrait (Khaslana) freinent le remplissage de la bulle,
