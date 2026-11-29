@@ -1799,14 +1799,14 @@ export const DEFAUTS = {
   arlan: { hp: 3000, atk: 2500, df: 900, spd: 122, cr: 0.5, cd: 1.0 },
   danheng: { hp: 3000, atk: 2500, df: 900, spd: 130, cr: 0.5, cd: 1.0 },
   xueyi: { hp: 3000, atk: 2500, df: 900, spd: 123, cr: 0.5, cd: 1.0 },
-  sparxie: { hp: 3500, atk: 3200, df: 1000, spd: 135, cr: 0.6, cd: 1.4, elation: 0.3 },
-  yaoguang: { hp: 3800, atk: 2200, df: 1100, spd: 160, cr: 0.5, cd: 1.2, elation: 0.3 },
-  perle: { hp: 4000, atk: 1200, df: 3600, spd: 130, cr: 0.3, cd: 1.0, elation: 0.3 },
-  evanescia: { hp: 3500, atk: 3000, df: 1000, spd: 120, cr: 0.5, cd: 2.0, elation: 0.2 },
-  sw999: { hp: 3300, atk: 2800, df: 1000, spd: 170, cr: 0.4, cd: 1.4, elation: 0.3 },
-  aion: { hp: 3500, atk: 2000, df: 1000, spd: 152, cr: 0.6, cd: 1.4, elation: 0.3 },
-  avw: { hp: 3500, atk: 2800, df: 1300, spd: 150, cr: 0.6, cd: 1.4, elation: 0.3 },
-  mcelation: { hp: 3400, atk: 2400, df: 1000, spd: 135, cr: 0.6, cd: 1.3, elation: 0.3 },
+  sparxie: { hp: 3500, atk: 3200, df: 1000, spd: 135, cr: 0.6, cd: 1.4, elation: 0 },
+  yaoguang: { hp: 3800, atk: 2200, df: 1100, spd: 160, cr: 0.5, cd: 1.2, elation: 0 },
+  perle: { hp: 4000, atk: 1200, df: 3600, spd: 130, cr: 0.3, cd: 1.0, elation: 0 },
+  evanescia: { hp: 3500, atk: 3000, df: 1000, spd: 120, cr: 0.5, cd: 2.0, elation: 0 },
+  sw999: { hp: 3300, atk: 2800, df: 1000, spd: 170, cr: 0.4, cd: 1.4, elation: 0 },
+  aion: { hp: 3500, atk: 2000, df: 1000, spd: 152, cr: 0.6, cd: 1.4, elation: 0 },
+  avw: { hp: 3500, atk: 2800, df: 1300, spd: 150, cr: 0.6, cd: 1.4, elation: 0 },
+  mcelation: { hp: 3400, atk: 2400, df: 1000, spd: 135, cr: 0.6, cd: 1.3, elation: 0 },
 };
 
 const CHAMPS = ["hp", "atk", "df", "spd", "cr", "cd", "dmg", "brk", "err", "ehr", "elation"];
