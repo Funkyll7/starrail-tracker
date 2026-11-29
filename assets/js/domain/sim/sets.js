@@ -269,6 +269,7 @@ export const VIT_BASE = {
   bailu: 98, gepard: 92, luka: 103, rin: 102, gilgamesh: 97, himekonova: 98, robinest: 95, march7p: 101, mcdestru: 100, mcpreserv: 95, mcharmo: 105, bladem: 107, cipher: 106, hyacine: 110, cerydra: 99, nocterna: 99, cyrene: 101, ashveil: 106, silverwolf: 107, boothill: 107, rappa: 96, dahlia: 96, mydei: 95, anaxa: 97, fugue: 102, argenti: 103, ratio: 103, sparkle: 101, micha: 96, jade: 103, blade: 97, yukong: 107, jingliu: 96, huohuo: 98, yunli: 94, lingsha: 98, herta: 100, saber: 101, topaz: 110, jingyuan: 99, hook: 94, natasha: 98,
   guinaifen: 106, sampo: 102, serval: 104, asta: 106, tingyun: 112, lynx: 100,
   aglaea: 102, dhil: 102, yanqing: 109, welt: 102, march: 102, qingque: 98, sushang: 107, arlan: 102, danheng: 110, xueyi: 103,
+  sparxie: 107, yaoguang: 101, perle: 99, evanescia: 104, sw999: 110, aion: 94, avw: 107, mcelation: 106,
 };
 
 /** Configurations candidates pour un perso (4p pertinents + toutes les paires 2+2). */

@@ -114,6 +114,14 @@ export const UTILES = {
   arlan: ["atk_pct", "cr", "cd", "spd"],
   danheng: ["atk_pct", "cr", "cd", "spd"],
   xueyi: ["atk_pct", "cr", "cd", "spd"],
+  sparxie: ["atk_pct", "cr", "cd", "spd"],
+  yaoguang: ["spd", "cr", "cd"],
+  perle: ["def_pct", "spd"],
+  evanescia: ["atk_pct", "cr", "cd"],
+  sw999: ["spd", "atk_pct", "cr", "cd"],
+  aion: ["spd", "cr", "cd"],
+  avw: ["spd", "atk_pct", "cr", "cd"],
+  mcelation: ["atk_pct", "cr", "cd", "spd"],
 };
 
 /** Base (perso + cône) d'une stat : exacte après import UID, estimée sinon. */

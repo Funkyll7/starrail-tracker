@@ -56,7 +56,7 @@ class U {
       this,
       {
         energy: 0, ecost: 0, over: 0, cr: 0.05, cd: 0.5, dmg: 0, brk: 0, atk: 0, df: 1000,
-        buffs: {}, mem: false, alive: true, stacks: 0, cd_skill: 0, err: 0, shield: 0,
+        buffs: {}, mem: false, alive: true, stacks: 0, cd_skill: 0, err: 0, shield: 0, elation: 0,
       },
       k
     );
@@ -149,6 +149,7 @@ export class Battle {
       this.g.newbud = NW_MAX * 0.3;
       for (const a of this.allies) this.lose(a, a.hp * 0.4, true);
     }
+    initAllegresse(this); // Voie de l'Allégresse : Panache, Banger absolu, Aha
   }
 
   has(n) {
@@ -163,7 +164,20 @@ export class Battle {
     return this.sp >= 1 + reserve;
   }
 
-  depensePC() {
+  depensePC(frisson = false) {
+    this.pcAction = true;
+    const sw = this.get("sw999");
+    if (sw && sw.mvp && cbTotal(sw) > 0 && !this.butinEnCours && this.rand() < sw.chance) {
+      // Louve d'argent Niv. 999 : PC consommé dans la zone → Butin légendaire.
+      sw.chance *= 0.2;
+      this.butinEnCours = true;
+      swButin(this, sw);
+      this.butinEnCours = false;
+    }
+    if (frisson) {
+      this.rinPC();
+      return; // Frisson (Sparxie) : compte comme une consommation de PC, sans en retirer
+    }
     this.rinPC();
     if (this.has("sparkle")) {
       this.g.fanta = Math.min(3, (this.g.fanta || 0) + 1);
@@ -315,6 +329,13 @@ export class Battle {
       this.lose(fx, part);
       this.transfertEnCours = false;
     }
+    const pe = !consume && !a.mem ? this.get("perle") : null;
+    if (pe && amt > 0 && cbTotal(pe) > 0) {
+      // Perle : 1 Banger absolu = 200 de Répulsion, qui bloque 60 % des DGT subis.
+      const bloque = Math.min(0.6 * amt, 200 * cbTotal(pe));
+      consommerCB(pe, bloque / 200);
+      amt -= bloque;
+    }
     const sh = a.shield || 0;
     if (!consume && sh > 0) {
       const ab = Math.min(sh, amt);
@@ -401,6 +422,10 @@ export class Battle {
 
   heal(a, amt) {
     if (E(this.get("castorice"), 4)) amt *= 1.2; // Castorice E4 : soins reçus +20 %
+    if (a.name === "aion" && amt > 0 && !a.soinSouh && this.acteur && this.acteur !== a) {
+      a.soinSouh = true; // trace : soin d'un coéquipier → +1 Souhaissence (1 fois par ultime)
+      a.souh = Math.min(10, a.souh + 1);
+    }
     if (a.over > 0) {
       const c = Math.min(a.over, amt);
       a.over -= c;
@@ -418,6 +443,10 @@ export class Battle {
   gain(a, x) {
     if (a.energy === null) return;
     const e = x * (1 + (a.err || 0));
+    if (a.name === "evanescia" && !a.miroir) {
+      evaEnergie(this, a, e, true); // énergie régénérée → autant de Banger absolu
+      return;
+    }
     a.energy += e;
     if (this.memU) memCharge(this, e / 1000); // Mem : +1 % de charge par 10 énergie régénérée
   }
@@ -442,6 +471,9 @@ export class Battle {
    * targets : liste de [cible, multiplicateur relatif, robustesse], cible ∈ boss | L | R.
    */
   hit(a, base, elem, targets, o = {}) {
+    o = { ...o };
+    const ela = o.elation != null; // comidégâts (Voie de l'Allégresse)
+    const base0 = base;
     const {
       kind = "other", ignore_weak = false, attack = true, dmg_bonus = 0, cd_bonus = 0,
       cr_bonus = 0, def_ign = 0, res_pen = 0, extra_mult = 1, dot = false,
@@ -566,9 +598,22 @@ export class Battle {
     for (const x of this.allies) if (x.lcPsm && (x.buffs.psm || 0) > 0) dmg += x.lcPsm;
     if (kind === "skill") dmg += 0.25 + (this.buff === "innervation" ? 0.3 : 0);
     if (this.buff === "momentum" && (a.buffs.mom || 0) > 0) cd += 0.4;
+    let vulnEla = 0;
+    if (this.elation && this.elation.length) {
+      o.crAvant = cr;
+      o.elem = elem;
+      const r = modsAllegresse(this, a, owner, kind, o);
+      cr += r.cr;
+      cd += r.cd;
+      o.res_pen = (o.res_pen || 0) + r.pen;
+      o.def_ign2 = (o.def_ign2 || 0) + r.ign;
+      vulnEla = r.vuln;
+    }
     cr = Math.min(cr, 1);
     const tb = this.get("tribbie");
-    let pen = res_pen + (o.res_pen && o.res_pen !== res_pen ? o.res_pen - res_pen : 0) + this.penEquipe(elem);
+    // PÉN de RÉS : celle de l'équipe ici ; celle de `o.res_pen` (option du coup + bonus ajoutés
+    // plus bas par les kits) est ajoutée juste avant le calcul (cf. « pen += o.res_pen »).
+    let pen = this.penEquipe(elem);
     if (a.name === "yanqing" && E(a, 4) && a.hp >= 0.8 * a.max) pen += 0.12;
     if (owner.name === "castorice" && E(owner, 6)) pen += 0.2; // Castorice E6 : PÉN de RÉS quantique +20 %
     if (a.name === "acheron" && (a.buffs.ult || 0) > 0) pen += nv(a, 0.2, "Talent") + (E(a, 6) ? 0.2 : 0);
@@ -670,7 +715,7 @@ export class Battle {
       if (g.fanta > 0) vuln += (nv(sk, 0.04, "Talent") + (g.enigme > 0 ? 0.06 : 0)) * g.fanta;
       if (owner.scaleAtk) base *= 1 + ((sk.renforce ? 0.45 : 0.15) * owner.batk + (E(sk, 1) && g.enigme > 0 ? 0.4 * owner.batk : 0)) / Math.max(1, owner.atk);
       if (g.sparkT === owner.name) { cd += g.sparkCd || 0; if (sk.renforce) o.res_pen = (o.res_pen || 0) + 0.1; }
-      if (E(sk, 2)) o.def_ign2 = 0.08 * (g.fanta || 0);
+      if (E(sk, 2)) o.def_ign2 = (o.def_ign2 || 0) + 0.08 * (g.fanta || 0);
     }
     if (g.fugueDef > 0) o.def_ign2 = (o.def_ign2 || 0) + 0.18;
     if (g.cordes > 0 && this.has("yukong")) {
@@ -703,6 +748,12 @@ export class Battle {
       if (E(a, 4)) base *= 1 + (0.05 * a.soif * a.batk) / Math.max(1, a.atk);
     }
     if (a.name === "acheron" && kind === "ult" && E(a, 4)) vuln += 0.08; // E4 : vulnérabilité aux DGT d'ultime
+    vuln += vulnEla;
+    if (ela) {
+      base = base0; // les comidégâts ne profitent pas des bonus d'ATQ…
+      if (E(this.get("yaoguang"), 1)) o.def_ign2 = (o.def_ign2 || 0) + 0.2;
+      if (this.g.ygE4Tour) o.extra2 = (o.extra2 || 1) * 1.5;
+    }
     let ign = def_ign + (this.buff === "force" && a.mem ? 0.2 : 0) + (g.pela > 0 ? nv(this.get("pela"), 0.4, "Ultra") : 0);
     if (g.bsDef > 0) ign += nv(this.get("blackswan"), 0.208, "BPSkill");
     if (owner.name === "castorice" && owner.fleur) ign += 0.3; // cône signature
@@ -728,6 +779,7 @@ export class Battle {
       if (E(dh, 6)) ign += 0.12;
     }
     ign += (owner.defIgn || 0) + (o.def_ign2 || 0);
+    pen += o.res_pen || 0;
     const defm = 100 / ((90 + 20) * Math.max(0, 1 - ign) + 100);
     const over = owner.over > 0 ? 0.1 : 1;
     // Efficacité de Rupture (réduction de robustesse). L'EFFET de Rupture (owner.brk)
@@ -738,6 +790,8 @@ export class Battle {
     if (owner.name === "rappa" && owner.sceau) brkEff += 0.5;
     if (o.brk_bonus && !this.broken) brkEff += o.brk_bonus;
     if (owner.over > 0) brkEff *= 0.5;
+    // … ni des bonus de DGT : (1 + Allégresse) × Panache × (1 + « s'égaient »).
+    if (ela) dmg = (1 + (o.allegresse ?? allegresse(this, owner))) * plMult(o.elation) * (1 + egaie(this, owner, o));
     let total = 0;
     // Soutien de Mem : DGT réels = 28 % des DGT infligés (+6 % à l'E4 du Pionnier).
     const rmcU = this.get("rmc");
@@ -821,6 +875,7 @@ export class Battle {
       ci.record = (ci.record || 0) + total * f * (1 + 0.5 * cipherVit(ci)) * (E(ci, 1) ? 1.5 : 1);
     }
     if (g.cyreneZone > 0) total *= 1.24; // zone de Cyrène : 24 % de DGT réels par instance
+    if (this.enAha) this.ahaDegats = (this.ahaDegats || 0) + total;
     this.pool -= total;
     if (attack && a.lcEnergieCible) this.gain(a, a.lcEnergieCible * Math.min(3, targets.length));
     if (attack && a.lcEnergieAtt && !a.lcEnergieAttFait) {
@@ -949,6 +1004,7 @@ export class Battle {
         gilJointe(this);
       }
     }
+    if (attack && this.elation && this.elation.length) apresAttaqueAllegresse(this, a, owner, kind, targets);
     if (attack && this.has("robinest") && owner.name !== "robinest") {
       const re = this.get("robinest");
       reEntrain(this, re, 1 + (g.invite === owner.name ? 2 : 0));
@@ -1298,7 +1354,7 @@ export class Battle {
     } else this.boss.spd = 190.08;
     // Ralentissements (Welt, Dan Heng) : VIT du boss réduite.
     const lent = (this.g.lent > 0 ? 0.1 + (E(this.get("danheng"), 6) ? 0.08 : 0) : 0) + (this.g.prison > 0 ? 0.1 : 0) + (this.g.apesanteur > 0 ? 0.05 : 0) + (this.g.bugVit > 0 ? 0.06 : 0);
-    for (const k of ["swDef", "bugAtk", "bugDef", "bugVit", "swTous", "fletri", "dahVuln", "anaxaDef", "rappaBrk"]) if (this.g[k] > 0) this.g[k] -= 1;
+    for (const k of ["swDef", "bugAtk", "bugDef", "bugVit", "swTous", "fletri", "dahVuln", "anaxaDef", "rappaBrk", "murmure", "foxVuln", "mcVuln"]) if (this.g[k] > 0) this.g[k] -= 1;
     if (this.g.swRes && this.g.swRes.tours > 0) this.g.swRes.tours -= 1;
     if (this.g.sublime > 0) this.g.sublime = 0;
     if (this.g.implant) for (const e of Object.keys(this.g.implant.boss)) if (this.g.implant.boss[e] > 0) this.g.implant.boss[e] -= 1;
@@ -1413,6 +1469,7 @@ export class Battle {
     if (a.revig > 0) f *= 1 - 0.1; // Bailu, trace : revigorés −10 %
     if (a.name === "yunli" && a.parade) f *= 0.8;
     if (this.g.mcpReduc > 0) f *= 0.85;
+    if (this.has("perle") && (a.hp - (a.over || 0)) / a.max <= 0.5) f *= 1 - nv(this.get("perle"), 0.3, "Talent");
     if (a.name === "mcpreserv" && (a.buffs.mcpProv || 0) > 0) f *= 0.5;
     if (a.name === "bladem" && a.courroux) f *= 0.5;
     if (a.name === "boothill" && this.g.confront > 0) f *= 1.15 + (E(a, 4) ? 0.12 : 0);
@@ -1495,10 +1552,16 @@ export class Battle {
       } else if (u === this.armu) {
         this.armTurn();
         this.armu.av = 10000 / this.armu.spd;
+      } else if (u === this.aha) {
+        this.acteur = u;
+        ahaInstant(this);
+        this.acteur = null;
+        if (u.av <= 0) u.av = 10000 / u.spd;
       } else {
         if (this.buff === "innervation" && !u.mem && u.hp <= u.max * 0.01) this.heal(u, u.max * 0.15);
         this.debutTour(u);
         this.acteur = u;
+        this.pcAction = false;
         KITS[u.name].turn(this, u);
         this.acteur = null;
         for (const k of Object.keys(u.buffs)) {
@@ -1531,6 +1594,15 @@ export class Battle {
 
   /** Début du tour d'un allié : effets de cônes. */
   debutTour(u) {
+    if (this.elation && this.elation.length && !u.mem && !u.owner) {
+      const pe = this.get("perle");
+      if (pe && u !== pe && pe.cbTour < 50) {
+        pe.cbTour += 5; // Perle : +5 Banger absolu au début du tour d'un allié (50 par tour de Perle)
+        gainCB(this, pe, 5);
+      }
+      const ai = this.get("aion");
+      if (ai && this.g.emanateur === u.name) ai.souh = Math.min(10, ai.souh + 1);
+    }
     if (u.name === "feixiao") {
       u.fuaFaite = false;
       u.e2Tour = 0;
@@ -1591,6 +1663,7 @@ export class Battle {
 
   finTour(u) {
     u.tmpDmg = 0;
+    if (u.cb) tickCB(this, u);
     if (this.g.pcReserve > 0 && this.sp < this.spMax) {
       const n = Math.min(this.g.pcReserve, this.spMax - this.sp);
       this.g.pcReserve -= n;
@@ -1726,9 +1799,17 @@ export const DEFAUTS = {
   arlan: { hp: 3000, atk: 2500, df: 900, spd: 122, cr: 0.5, cd: 1.0 },
   danheng: { hp: 3000, atk: 2500, df: 900, spd: 130, cr: 0.5, cd: 1.0 },
   xueyi: { hp: 3000, atk: 2500, df: 900, spd: 123, cr: 0.5, cd: 1.0 },
+  sparxie: { hp: 3500, atk: 3200, df: 1000, spd: 135, cr: 0.6, cd: 1.4, elation: 0.3 },
+  yaoguang: { hp: 3800, atk: 2200, df: 1100, spd: 160, cr: 0.5, cd: 1.2, elation: 0.3 },
+  perle: { hp: 4000, atk: 1200, df: 3600, spd: 130, cr: 0.3, cd: 1.0, elation: 0.3 },
+  evanescia: { hp: 3500, atk: 3000, df: 1000, spd: 120, cr: 0.5, cd: 2.0, elation: 0.2 },
+  sw999: { hp: 3300, atk: 2800, df: 1000, spd: 170, cr: 0.4, cd: 1.4, elation: 0.3 },
+  aion: { hp: 3500, atk: 2000, df: 1000, spd: 152, cr: 0.6, cd: 1.4, elation: 0.3 },
+  avw: { hp: 3500, atk: 2800, df: 1300, spd: 150, cr: 0.6, cd: 1.4, elation: 0.3 },
+  mcelation: { hp: 3400, atk: 2400, df: 1000, spd: 135, cr: 0.6, cd: 1.3, elation: 0.3 },
 };
 
-const CHAMPS = ["hp", "atk", "df", "spd", "cr", "cd", "dmg", "brk", "err", "ehr"];
+const CHAMPS = ["hp", "atk", "df", "spd", "cr", "cd", "dmg", "brk", "err", "ehr", "elation"];
 
 /** VIT de base (données du jeu 4.7) et « ses dégâts dépendent de l'ATQ ? ». */
 const VIT_ATQ = {
@@ -1740,6 +1821,7 @@ const VIT_ATQ = {
   fuxuan: [100, false], hanya: [110, true], bailu: [98, false], gepard: [92, true],
   luka: [103, true], hook: [94, true], natasha: [98, false], rin: [102, true], gilgamesh: [97, true], himekonova: [98, true], robinest: [95, false], march7p: [101, true], mcdestru: [100, true], mcpreserv: [95, true], mcharmo: [105, true], bladem: [107, false], cipher: [106, true], hyacine: [110, false], cerydra: [99, true], nocterna: [99, false], cyrene: [101, false], ashveil: [106, true], silverwolf: [107, true], boothill: [107, true], rappa: [96, true], dahlia: [96, true], mydei: [95, false], anaxa: [97, true], fugue: [102, true], argenti: [103, true], ratio: [103, true], sparkle: [101, true], micha: [96, true], jade: [103, true], blade: [97, false], yukong: [107, true], jingliu: [96, false], huohuo: [98, false], yunli: [94, true], lingsha: [98, true], herta: [100, true], saber: [101, true], topaz: [110, true], jingyuan: [99, true],
   guinaifen: [106, true], sampo: [102, true], serval: [104, true], asta: [106, true], tingyun: [112, true], lynx: [100, false],
+  sparxie: [107, true], yaoguang: [101, true], perle: [99, false], evanescia: [104, true], sw999: [110, true], aion: [94, true], avw: [107, true], mcelation: [106, true],
   aglaea: [102, true], dhil: [102, true], yanqing: [109, true], welt: [102, true], march: [102, true], qingque: [98, true], sushang: [107, true], arlan: [102, true], danheng: [110, true], xueyi: [103, true],
 };
 
@@ -1813,6 +1895,11 @@ function mom(s, a) {
   }
   const dl = s.get("dhil");
   if (dl && a !== dl && E(dl, 6)) dl.e6 = Math.min(3, (dl.e6 || 0) + 1);
+  const pe = s.get("perle");
+  if (pe && pe.firewall && a.name === pe.canon && PID_ELATION[a.name]) {
+    pe.firewall = false;
+    pe.energy += 90; // Perle, trace : 90 énergie fixes quand le Canon esthétique lance son ultime
+  }
   s.apresUlt(a);
 }
 
@@ -7132,6 +7219,956 @@ KITS.comptere = {
     const a = c.owner;
     a.entrain -= Math.max(12, Math.floor(0.5 * a.entrain));
     if (a.entrain <= 0) reFin(s, a);
+  },
+};
+
+/* ===================== Voie de l'Allégresse (Elation) =====================
+ * Moteur commun, d'après les textes du jeu et la formule publiée des comidégâts :
+ *   comidégâts = 7535,107 (niv. 80) × multiplicateur × CRIT × (1 + Allégresse)
+ *                × Panache × (1 + « s'égaient ») × DÉF × RÉS × Vulnérabilité ;
+ *   ils ne profitent PAS des bonus de DGT ; Panache = 1 + 5P / (P + 240), P = points de Panache
+ *   comptabilisés (ou de Banger absolu pour les comidégâts « sous Banger absolu »).
+ * Aha (unité de la frise, non ciblable) : VIT = 80 + VIT des persos de l'Allégresse triées
+ * (÷ 5, ÷ 10, ÷ 20, ÷ 40). Son tour = Moment d'Aha : chaque perso de l'Allégresse lance sa
+ * comicompétence dans l'ordre des ID de participant (Perle 104, Yao Guang 116, Pionnier 120,
+ * Sparxie 144, Evanescia 146, Aventurine • Croisette 156, Louve d'argent Niv. 999 999 ; Aiôn ★
+ * Aha toujours en dernier), puis chacun gagne autant de Banger absolu que de Panache comptabilisé
+ * (un cumul de 2 tours du porteur), et le Panache revient au nombre de persos de l'Allégresse.
+ * Début du combat : Panache = nombre de persos de l'Allégresse, 20 Banger absolu chacun.
+ * Non simulé : Dette d'Allégresse (Aiôn ★ Aha, effet non décrit), Taquinerie (Ascension), E2 d'Aiôn. */
+const NIV80_ELATION = 7535.107;
+const PID_ELATION = { perle: 104, yaoguang: 116, mcelation: 120, sparxie: 144, evanescia: 146, avw: 156, sw999: 999, aion: 1000 };
+const plMult = (p) => 1 + (5 * Math.max(0, p)) / (Math.max(0, p) + 240);
+const ALEA = (s) => [[s.choice(["boss", "L", "R"]), 1, 0]];
+const PARTAGE = (tg = 0) => [["boss", 1 / 3, tg], ["L", 1 / 3, tg], ["R", 1 / 3, tg]];
+const nbElation = (s) => (s.elation ? s.elation.length : 0);
+
+function initAllegresse(s) {
+  const el = s.allies.filter((x) => PID_ELATION[x.name]).sort((a, b) => PID_ELATION[a.name] - PID_ELATION[b.name]);
+  s.elation = el;
+  s.facettes = 0;
+  if (!el.length) return;
+  for (const u of el) u.cb = [];
+  s.panache = el.length;
+  const aha = new U({ name: "aha", elem: "quantum", hp: 1, spd: 100, energy: null });
+  s.aha = aha;
+  s.extra.push(aha);
+  ahaVit(s);
+  aha.av = 10000 / aha.spd;
+  for (const u of el) gainCB(s, u, 20, "depart");
+  for (const u of el) if (KITS[u.name].debut) KITS[u.name].debut(s, u);
+}
+
+function ahaVit(s) {
+  if (!s.aha) return;
+  const v = s.elation.filter((x) => x.alive).map((x) => x.spd).sort((a, b) => b - a);
+  const spd = 80 + (v[0] || 0) / 5 + (v[1] || 0) / 10 + (v[2] || 0) / 20 + (v[3] || 0) / 40 + (s.ahaVitBonus || 0);
+  changerVit(s.aha, spd - s.aha.spd);
+}
+
+function cbTotal(u) {
+  return u && u.cb ? u.cb.reduce((t, c) => t + c.amt, 0) : 0;
+}
+
+/** Gain de Banger absolu : un cumul par gain, qui dure `t` tours du porteur. */
+function gainCB(s, u, amt, src = null) {
+  if (!u || !u.cb || !(amt > 0)) return;
+  if (u.name === "perle") {
+    // Talent : Banger absolu permanent, 50 max (75 en Ascension de l'Allégresse).
+    amt = Math.min(amt, (s.facettes > 0 ? 75 : 50) - cbTotal(u));
+    if (amt <= 0) return;
+    u.cb.push({ amt, t: Infinity });
+  } else {
+    const t = 2 + (u.name === "yaoguang" || u.name === "avw" ? 1 : 0) + (u.name === "evanescia" && E(u, 6) ? 1 : 0);
+    u.cb.push({ amt, t, neuf: s.acteur === u });
+  }
+  // Evanescia : Banger absolu obtenu → autant d'énergie (100 max par gain).
+  if (u.name === "evanescia" && !u.miroir) {
+    u.miroir = true;
+    evaEnergie(s, u, Math.min(100, amt), false);
+    u.miroir = false;
+  }
+  // Evanescia, trace : 50 % du Banger absolu gagné par un coéquipier d'ID inférieur (E2 : +50 %).
+  const ev = s.get("evanescia");
+  if (ev && u !== ev && src !== "eva" && PID_ELATION[u.name] < PID_ELATION.evanescia) gainCB(s, ev, amt * 0.5 * (E(ev, 2) ? 1.5 : 1), "eva");
+}
+
+function consommerCB(u, n) {
+  for (const c of u.cb) {
+    if (n <= 0) break;
+    const x = Math.min(c.amt, n);
+    c.amt -= x;
+    n -= x;
+  }
+  u.cb = u.cb.filter((c) => c.amt > 1e-9);
+}
+
+/** Fin de tour du porteur : les cumuls de Banger absolu perdent 1 tour. */
+function tickCB(s, u) {
+  if (!u.cb || !u.cb.length) return;
+  const garde = [];
+  for (const c of u.cb) {
+    if (c.t === Infinity) garde.push(c);
+    else if (c.neuf) { c.neuf = false; garde.push(c); }
+    else if (--c.t > 0) garde.push(c);
+    else {
+      const ev = s.get("evanescia");
+      if (ev && ev !== u) gainCB(s, ev, c.amt * 0.5 * (E(ev, 2) ? 2 : 1), "eva"); // trace : Banger qui prend fin
+    }
+  }
+  u.cb = garde;
+}
+
+/** Panache gagné par l'équipe. */
+function gainPanache(s, n) {
+  if (!s.elation || !s.elation.length || !(n > 0)) return;
+  s.panache += n;
+  const sw = s.get("sw999");
+  if (sw) swScore(s, sw, n);
+  const ai = s.get("aion");
+  if (ai && !s.g.aion40 && s.panache >= 40) {
+    // Aiôn ★ Aha : la 1re fois que le Panache atteint 40 → +1 Souhaissence, DGT CRIT +40 % 3 tours.
+    s.g.aion40 = true;
+    ai.souh = Math.min(10, ai.souh + 1);
+    for (const x of s.allies) x.buffs.aionCd = 3;
+  }
+}
+
+/** Allégresse d'une unité (stat + traces + effets d'équipe). */
+function allegresse(s, u, sansZone = false) {
+  if (!u) return 0;
+  if (u.mem && u.owner) u = u.owner;
+  let v = u.elation || 0;
+  switch (u.name) {
+    case "sparxie": if (u.atk > 2000) v += Math.min(0.8, 0.05 * Math.floor((u.atk - 2000) / 100)); if ((u.buffs.spE4 || 0) > 0) v += 0.36; break;
+    case "yaoguang": if (u.spd >= 120) v += 0.3 + 0.01 * Math.min(200, Math.floor(u.spd - 120)); break;
+    case "perle": if (u.df >= 2400) v += 0.32 + 0.03 * Math.min(36, Math.floor((u.df - 2400) / 100)); break;
+    case "evanescia": v += 0.2 * u.cd; break;
+    case "sw999": if (u.spd >= 160) v += 0.5 + 0.02 * Math.min(100, Math.floor(u.spd - 160)); break;
+    case "aion": if (u.spd >= 150) v += 1.5; else if (u.spd >= 125) v += 1.2; break;
+    case "avw": if (u.spd >= 140) v += 0.3 + 0.01 * Math.min(200, Math.floor(u.spd - 140)); if (s.g.avwEquipe) v += 0.8; break;
+    case "mcelation": if (u.atk > 1000) v += Math.min(0.6, 0.1 * Math.floor((u.atk - 1000) / 200)); break;
+    default: break;
+  }
+  if (s.g.avwEquipe) v += 0.2;
+  const pe = s.get("perle");
+  if (pe && E(pe, 1)) v += [0, 0, 0.1, 0.2, 0.6][Math.min(4, nbElation(s))];
+  if (s.g.emanateur === u.name) v += 0.2;
+  if ((u.buffs.mcE2 || 0) > 0) v += 0.12;
+  const yg = s.get("yaoguang");
+  if (!sansZone && yg && yg.zone > 0) v += 0.2 * allegresse(s, yg, true) + (E(yg, 2) ? 0.16 : 0);
+  return v;
+}
+
+/** « Les comidégâts s'égaient de X % ». */
+function egaie(s, u, o = {}) {
+  if (u.mem && u.owner) u = u.owner;
+  let v = 0;
+  if (E(s.get("yaoguang"), 6)) v += 0.25;
+  if (E(s.get("perle"), 2)) v += 0.15;
+  if (E(s.get("aion"), 1)) v += 0.15;
+  if (u.name === "evanescia" && E(u, 6)) v += 0.15 + 0.02 * Math.min(10, Math.floor(cbTotal(u) / 100));
+  if (u.name === "avw" && E(u, 6)) v += 0.25;
+  if (u.name === "sw999" && E(u, 6) && o.renforce) v += 0.5;
+  return v;
+}
+
+/** Bonus de CRIT, PÉN, DÉF ignorée et vulnérabilité liés à l'Allégresse, pour un coup. */
+function modsAllegresse(s, a, owner, kind, o) {
+  const r = { cr: 0, cd: 0, pen: 0, ign: 0, vuln: 0 };
+  const g = s.g;
+  const sp = s.get("sparxie");
+  if (sp) {
+    r.cd += Math.min(0.8, 0.08 * s.panache); // trace : +8 % de DGT CRIT par Panache
+    if (E(sp, 1)) r.pen += Math.min(0.15, 0.015 * s.panache);
+    if (s.facettes > 0) r.ign += 0.2;
+  }
+  if ((owner.buffs.ygPen || 0) > 0) r.pen += nv(s.get("yaoguang"), 0.2, "Ultra");
+  if (g.murmure > 0) r.vuln += 0.16;
+  if ((owner.buffs.aionCd || 0) > 0) r.cd += nv(s.get("aion"), 0.4, "Talent");
+  if ((owner.buffs.avwCd || 0) > 0) r.cd += 0.48;
+  if ((owner.buffs.avwDef || 0) > 0) r.ign += 0.18;
+  if ((owner.buffs.mcCd || 0) > 0) r.cd += owner.mcCdV || 0.5;
+  if (g.mcVuln > 0) r.vuln += 0.1;
+  if (g.foxVuln > 0) r.vuln += 0.12;
+  const sw = s.get("sw999");
+  if (sw && sw.mvp && E(sw, 1)) r.vuln += 0.2;
+  if (sw && E(sw, 6)) r.pen += RES[o.elem] || 0.2; // Faiblesse absolue : RÉS de base ramenée à 0
+  const pe = s.get("perle");
+  if (pe && E(pe, 6) && pe.deep > 0) r.pen += 0.2;
+  if (owner.name === "sparxie" && (owner.buffs.frCd || 0) > 0) r.cd += 0.1 * (owner.frCd || 0);
+  if (owner.name === "sw999") {
+    // Score caché : +0,4 % CRIT par point ; au-delà de 100 % de CRIT, +0,8 % DGT CRIT par point.
+    const manque = Math.max(0, 1 - (o.crAvant || 0));
+    const sc = owner.score || 0;
+    const crA = Math.min(0.004 * sc, manque);
+    r.cr += crA;
+    r.cd += 0.008 * (sc - crA / 0.004);
+    if (s.facettes > 0) r.cd += 0.4;
+  }
+  if (owner.name === "evanescia" && s.facettes > 0) r.ign += 0.24;
+  if (owner.name === "aion" && (owner.facettes || 0) > 0) { r.cr += 0.2; r.ign += 0.6; }
+  if (owner.name === "mcelation" && (owner.buffs.mcE6 || 0) > 0) r.cd += 1;
+  return r;
+}
+
+function hitEla(s, a, mult, elem, targets, P, o = {}) {
+  return s.hit(a, NIV80_ELATION * mult, elem, targets, { kind: "elation", attack: false, ...o, elation: P });
+}
+
+/** Après l'attaque d'un allié : Belle aubaine (Yao Guang), bonus de la comicompétence de Perle,
+ * Ferveur d'Aventurine • Croisette. */
+function apresAttaqueAllegresse(s, a, owner, kind, targets) {
+  if (s.elaHook || owner.mem && !owner.owner) return;
+  s.elaHook = true;
+  const cible = () => [[s.choice(targets.map((t) => t[0])), 1, 0]];
+  const yg = s.get("yaoguang");
+  if (yg && cbTotal(yg) > 0) {
+    const n = 1 + (s.pcAction && s.acteur === owner ? 1 : 0);
+    const al = Math.max(allegresse(s, owner), allegresse(s, yg));
+    const m = nv(yg, 0.2, "Talent") * (s.facettes > 0 ? 1.4 : 1);
+    for (let i = 0; i < n; i++) hitEla(s, owner, m, owner.elem, cible(), cbTotal(yg), { allegresse: al });
+  }
+  if (owner.perleBonus > 0) {
+    hitEla(s, owner, owner.perleBonus, owner.elem, [[targets[0][0], 1, 0]], cbTotal(owner));
+    owner.perleBonus = 0;
+  }
+  const av = s.get("avw");
+  if (av && owner !== av && !owner.mem) {
+    gainPanache(s, 1);
+    let f = 1;
+    if (av.sift > 0 && ["basic", "skill", "fua", "ult"].includes(kind)) {
+      av.sift -= 1;
+      f += 2;
+      for (const x of s.allies) x.buffs.avwCd = 3;
+    }
+    if (nbElation(s) === 1) {
+      gainCB(s, av, 2);
+      gainPanache(s, 1);
+      s.ahaVitBonus = 25;
+      ahaVit(s);
+    }
+    avwFerveur(s, av, f);
+  }
+  s.elaHook = false;
+}
+
+/** Une comicompétence (dans un Moment d'Aha, ou déclenchée par un kit). */
+function comiComp(s, u, P) {
+  if (!u || !u.alive || !KITS[u.name].elation) return;
+  const prev = s.acteur;
+  s.acteur = null;
+  KITS[u.name].elation(s, u, P);
+  s.acteur = prev;
+  const mc = s.get("mcelation");
+  if (mc) mc.bonusComp = (mc.bonusComp || 0) + 1; // trace : +2 Banger à la prochaine compétence
+  const ai = s.get("aion");
+  if (ai && u === ai) ai.souh = Math.min(10, ai.souh + 1);
+}
+
+/** Moment d'Aha. `fixe` = Panache comptabilisé fixe (tour supplémentaire d'Aha), sans consommation. */
+function ahaInstant(s, fixe = null) {
+  if (!s.elation || !s.elation.length) return;
+  const P = fixe ?? s.panache;
+  s.enAha = true;
+  s.ahaDegats = 0;
+  for (const u of s.elation) if (u.name !== "aion") comiComp(s, u, P);
+  comiComp(s, s.get("aion"), P);
+  s.enAha = false;
+  for (const u of s.elation) if (u.alive) gainCB(s, u, P, "aha");
+  s.ahaVitBonus = 0;
+  if (fixe == null) {
+    // Le Panache est converti ; il revient au nombre de persos de l'Allégresse
+    // (Ascension : la Béatitude récupère 10 % de la Béatitude consommée).
+    s.panache = nbElation(s) + (s.facettes > 0 ? 0.1 * P : 0);
+    s.g.aion40 = false;
+    const sp = s.get("sparxie");
+    if (sp) {
+      if (E(sp, 1)) gainPanache(s, 5);
+      if (E(sp, 2)) {
+        sp.frisson += 2;
+        tourSup(s, sp);
+      }
+    }
+  }
+  ahaVit(s);
+}
+
+/** Tour supplémentaire immédiat (la jauge d'action de l'unité n'est pas remise à zéro). */
+function tourSup(s, u, avant = null, apres = null) {
+  if (!u || !u.alive || s.tourSupEnCours) return;
+  s.tourSupEnCours = true;
+  const prev = s.acteur;
+  const pcPrev = s.pcAction;
+  s.debutTour(u);
+  if (avant) avant();
+  s.acteur = u;
+  s.pcAction = false;
+  KITS[u.name].turn(s, u);
+  s.acteur = prev;
+  s.pcAction = pcPrev;
+  for (const k of Object.keys(u.buffs)) {
+    u.buffs[k] -= 1;
+    if (u.buffs[k] <= 0) delete u.buffs[k];
+  }
+  s.finTour(u);
+  if (apres) apres();
+  s.tourSupEnCours = false;
+}
+
+KITS.aha = {
+  make: () => null,
+  ult: () => {},
+  turn(s) {
+    ahaInstant(s);
+  },
+};
+
+/* --- Sparxie --- énergie 160. Compétence : stream — Pêche aux vues (1 PC ou 1 Frisson chacune,
+ * 20 max) : Hilaropulence (+2 Panache, +2 PC) ou Embrumarrade (+1 Panache) au hasard, et +20 % /
+ * +10 % au Détonateur de victoire (ATQ normale renforcée 100 % + 50 % aux adjacents). Ultime : +2
+ * Panache (+2 / 4 / 8 et +1 / 1 / 4 Frisson pour 1 / 2 / 3+ persos de l'Allégresse), (0,6 × Allégresse
+ * + 50 %) de l'ATQ sur tous. Banger absolu : renforcée +40 % / 20 % de comidégâts et +20 % par Pêche,
+ * ultime +48 % sur tous. Comicompétence : 25 % sur tous + 20 × 12,5 %, +2 Frisson. Traces : Allégresse
+ * +5 % par 100 ATQ au-delà de 2000 (80 % max) ; DGT CRIT de tous +8 % par Panache (80 % max).
+ * E1 PÉN +1,5 % par Panache (15 %), +5 Panache à la fin du Moment d'Aha ; E2 tour supplémentaire et
+ * +2 Frisson à la fin du Moment d'Aha, DGT CRIT +10 % par Frisson consommé (4) ; E4 +5 Panache et
+ * Allégresse +36 % à l'ultime ; E6 PÉN +20 %, +1 rebond par Panache comptabilisé (40). Ascension :
+ * comicompétence ×2,2, DÉF ignorée 20 % pour tous. */
+function sparxieUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    const n = Math.min(3, nbElation(s));
+    gainPanache(s, nv(a, 2, "Ultra") + [0, 2, 4, 8][n] + (E(a, 4) ? 5 : 0));
+    a.frisson += [0, 1, 1, 4][n];
+    if (E(a, 4)) a.buffs.spE4 = 3;
+    s.hit(a, a.atk * (0.6 * allegresse(s, a) + nv(a, 0.5, "Ultra")), "fire", AOE(20), { kind: "ult" });
+    const cb = cbTotal(a);
+    if (cb > 0) hitEla(s, a, nv(a, 0.48, "Talent"), "fire", AOE(0), cb);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.sparxie = {
+  make: (s, st) => {
+    const u = unit("sparxie", "fire", st, { energy: 80, ecost: 160, frisson: 0, frCd: 0 });
+    if (E(u, 6)) u.resPen = (u.resPen || 0) + 0.2;
+    return u;
+  },
+  ult: sparxieUlt,
+  turn(s, a) {
+    sparxieUlt(s, a);
+    const dispo = () => a.frisson + Math.max(0, s.sp - 1);
+    if (dispo() >= 1) {
+      let k = 0;
+      do {
+        if (a.frisson > 0) {
+          a.frisson -= 1;
+          s.depensePC(true); // consommer du Frisson = consommer des PC
+          if (E(a, 2)) { a.frCd = Math.min(4, a.frCd + 1); a.buffs.frCd = 2; }
+        } else s.depensePC();
+        k += 1;
+        if (s.rand() < 0.5) {
+          gainPanache(s, 2);
+          s.gagnePC(2);
+        } else gainPanache(s, 1);
+      } while (k < 20 && dispo() >= 1);
+      const m1 = nv(a, 1, "Normal") + k * nv(a, 0.2, "BPSkill");
+      const m2 = nv(a, 0.5, "Normal") + k * nv(a, 0.1, "BPSkill");
+      s.hit(a, a.atk * m1, "fire", [["boss", 1, 20], ["L", m2 / m1, 10], ["R", m2 / m1, 10]], { kind: "basic" });
+      const cb = cbTotal(a);
+      if (cb > 0) {
+        hitEla(s, a, nv(a, 0.4, "Talent"), "fire", [["boss", 1, 0], ["L", 0.5, 0], ["R", 0.5, 0]], cb);
+        for (let i = 0; i < k; i++) hitEla(s, a, nv(a, 0.2, "Talent"), "fire", ALEA(s), cb);
+      }
+      s.gain(a, 40);
+      a.lastBasic = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "fire", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+  elation(s, a, P) {
+    const f = s.facettes > 0 ? 2.2 : 1;
+    hitEla(s, a, 0.25 * f, "fire", AOE(10), P, { attack: true });
+    const n = 20 + (E(a, 6) ? Math.min(40, Math.floor(P)) : 0);
+    for (let i = 0; i < n; i++) hitEla(s, a, 0.125 * f, "fire", ALEA(s), P);
+    a.frisson += 2;
+  },
+};
+
+/* --- Yao Guang --- énergie 180. ATQ normale 90 % + 30 % (30 d'énergie) ; compétence : zone 3 tours
+ * (Allégresse de tous + 20 % de la sienne ; E2 VIT +12 %, Allégresse +16 %) ; ATQ normale et
+ * compétence : +3 Panache. Ultime : +5 Panache, Aha joue tout de suite un tour supplémentaire à 20
+ * Panache fixes (E1 40), PÉN de RÉS de tous +20 % 3 tours. Banger absolu : Belle aubaine — après
+ * chaque attaque alliée, 20 % de comidégâts sur une cible touchée (×2 si des PC ont été consommés),
+ * avec l'Allégresse la plus haute des deux. Comicompétence : Murmure (DGT subis +16 % 3 tours), 50 %
+ * sur tous + 5 × 10 % ; +1 PC. Traces : Allégresse +30 % à 120 VIT, +1 % par point au-delà (200) ;
+ * DGT CRIT +60 % ; Banger absolu +1 tour. E1 comidégâts DÉF ignorée 20 % ; E4 comicompétences ×1,5
+ * au tour supplémentaire d'Aha de l'ultime ; E6 « s'égaient » +25 %, comicompétence ×2. Ascension :
+ * Belle aubaine ×1,4, ultime +30 énergie et +10 Béatitude. */
+function ygZone(s, a, on) {
+  if (on && !(a.zone > 0) && E(a, 2)) for (const x of s.allies) changerVit(x, 0.12 * x.vitBase);
+  if (!on && E(a, 2)) for (const x of s.allies) changerVit(x, -0.12 * x.vitBase);
+  a.zone = on ? 3 : 0;
+  ahaVit(s);
+}
+function ygUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    gainPanache(s, nv(a, 5, "Ultra"));
+    for (const x of s.allies) x.buffs.ygPen = 3;
+    s.g.ygE4Tour = E(a, 4);
+    ahaInstant(s, E(a, 1) ? 40 : 20);
+    s.g.ygE4Tour = false;
+    if (s.facettes > 0) {
+      a.energy += 30;
+      gainPanache(s, 10);
+    }
+    s.cibler(a, s.allies);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.yaoguang = {
+  make: (s, st) => {
+    const u = unit("yaoguang", "phys", st, { energy: 90, ecost: 180, zone: 0 });
+    u.cd += 0.6;
+    return u;
+  },
+  ult: ygUlt,
+  turn(s, a) {
+    if (a.zone > 0 && --a.zone <= 0) ygZone(s, a, false);
+    ygUlt(s, a);
+    if (!(a.zone > 0) && s.peutPC(1)) {
+      s.depensePC();
+      ygZone(s, a, true);
+      s.cibler(a, s.allies);
+      gainPanache(s, nv(a, 3, "BPSkill"));
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 0.9, "Normal"), "phys", [["boss", 1, 10], ["L", nv(a, 0.3, "Normal") / nv(a, 0.9, "Normal"), 5], ["R", nv(a, 0.3, "Normal") / nv(a, 0.9, "Normal"), 5]], { kind: "basic" });
+      gainPanache(s, nv(a, 3, "BPSkill"));
+      s.gagnePC();
+      s.gain(a, 30);
+      a.lastBasic = true;
+    }
+  },
+  elation(s, a, P) {
+    s.g.murmure = 3;
+    const f = E(a, 6) ? 2 : 1;
+    hitEla(s, a, 0.5 * f, "phys", AOE(10), P, { attack: true });
+    for (let i = 0; i < 5; i++) hitEla(s, a, 0.1 * f, "phys", ALEA(s), P);
+    s.gagnePC();
+  },
+};
+
+/* --- Perle --- énergie 180, DÉF. ATQ normale 90 % DÉF ; compétence : +15 Banger, soin de tous
+ * 12 % DÉF + 240 (et autant en plus au plus blessé). Ultime : +20 Banger, Apprentissage profond
+ * (3 charges : ATQ normale renforcée 100 % DÉF sur tous + soins 8 % + 160, +15 % de comidégâts sous
+ * Banger ; si le Canon esthétique suit l'Allégresse, +60 % de comidégâts avec ses stats) ; le Canon
+ * avance de 10 / 15 / 30 % ; 4+ persos de l'Allégresse : il joue un tour supplémentaire avec +30
+ * Banger et +60 Panache temporaires (E2 ×2). Talent : Banger permanent (50 max), 1 Banger = 200 de
+ * Répulsion qui bloque 60 % des DGT subis par un allié ; allié ≤ 50 % PV : DGT subis −30 %.
+ * Comicompétence : la prochaine attaque de chaque allié inflige 5 / 7,5 / 10 / 20 % de comidégâts
+ * (E4 ×2). Traces : Allégresse +32 % à 2400 DÉF, +3 % par 100 au-delà (3600) ; soins +20 % de
+ * l'Allégresse ; +5 Banger au début du tour de chaque allié (50 par tour de Perle) ; 90 énergie fixes
+ * quand le Canon (Allégresse) lance son ultime. E1 Allégresse de tous +10 / 20 / 60 % ; E2 s'égaient
+ * +15 % ; E6 PÉN +20 % en Apprentissage profond, +240 % de comidégâts. */
+function perleSoin(s, a, k, plat) {
+  const amt = (a.df * k + plat) * (1 + a.healB + 0.2 * allegresse(s, a));
+  for (const x of s.allies) s.heal(x, amt);
+  const bas = s.allies.filter((x) => x.alive).sort((x, y) => (x.hp - x.over) / x.max - (y.hp - y.over) / y.max)[0];
+  if (bas) s.heal(bas, amt);
+  s.cibler(a, s.allies, true);
+}
+function perleUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    gainCB(s, a, nv(a, 20, "Ultra"));
+    a.deep = 3;
+    a.firewall = true;
+    const autres = s.allies.filter((x) => x !== a && x.alive);
+    const canon = autres.filter((x) => PID_ELATION[x.name]).sort((x, y) => y.atk - x.atk)[0] || sundayTarget(s, a);
+    a.canon = canon ? canon.name : null;
+    const n = Math.min(3, nbElation(s));
+    const av = [0, nv(a, 0.1, "Ultra"), nv(a, 0.15, "Ultra"), nv(a, 0.3, "Ultra")][n];
+    if (canon) fwd(s, canon, av);
+    if (E(a, 2)) for (const x of autres) if (x !== canon && PID_ELATION[x.name]) fwd(s, x, av);
+    s.cibler(a, canon ? [canon] : []);
+    mom(s, a);
+    tribbieFua(s, a);
+    if (canon && nbElation(s) >= 4) {
+      const k = E(a, 2) ? 2 : 1;
+      let temp = 0;
+      tourSup(s, canon, () => {
+        gainCB(s, canon, 30 * k);
+        temp = 60 * k;
+        gainPanache(s, temp);
+      }, () => {
+        s.panache = Math.max(0, s.panache - temp * (s.facettes > 0 ? 0.8 : 1));
+      });
+    }
+  }
+}
+KITS.perle = {
+  make: (s, st) => unit("perle", "ice", st, { energy: 90, ecost: 180, deep: 0, firewall: true, cbTour: 0 }),
+  ult: perleUlt,
+  turn(s, a) {
+    a.cbTour = 0;
+    perleUlt(s, a);
+    const blesse = s.allies.some((x) => (x.hp - x.over) / x.max < 0.6);
+    if (a.deep > 0) {
+      s.hit(a, a.df * nv(a, 1, "Normal"), "ice", AOE(10), { kind: "basic" });
+      const cb = cbTotal(a);
+      if (cb > 0) hitEla(s, a, 0.15, "ice", AOE(0), cb);
+      const canon = a.canon ? s.get(a.canon) : null;
+      if (canon && PID_ELATION[canon.name]) {
+        hitEla(s, canon, nv(a, 0.6, "Ultra"), "ice", AOE(0), cbTotal(canon));
+        if (E(a, 6)) hitEla(s, canon, 2.4, "ice", AOE(0), cbTotal(canon));
+      }
+      perleSoin(s, a, 0.08, 160);
+      a.deep -= 1;
+      s.gagnePC();
+      s.gain(a, 30);
+      a.lastBasic = true;
+    } else if ((blesse || cbTotal(a) < 30) && s.peutPC(1)) {
+      s.depensePC();
+      gainCB(s, a, nv(a, 15, "BPSkill"));
+      perleSoin(s, a, nv(a, 0.12, "BPSkill"), nv(a, 240, "BPSkill"));
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.df * nv(a, 0.9, "Normal"), "ice", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+  elation(s, a) {
+    const v = [0, 0.05, 0.075, 0.1, 0.2][Math.min(4, nbElation(s))] * (E(a, 4) ? 2 : 1);
+    for (const x of s.allies) x.perleBonus = v;
+  },
+};
+
+/* --- Evanescia --- énergie 480. ATQ normale 100 % ; compétence 300 % + 150 %, +10 Panache. Ultime :
+ * 160 % sur tous + 6 rebonds de 120 % (3 ennemis : +1). Talent : Allégresse +20 % de ses DGT CRIT ;
+ * énergie régénérée ↔ Banger absolu gagné (100 max par fois) ; tous les 240 points d'énergie
+ * régénérés, Maître renard attaque (100 % sur tous, +10 énergie, Vulnérabilité +12 % 3 tours). Sous
+ * Banger : compétence +16 %, ultime +24 % sur tous et +28 % sur une cible (Banger comptabilisé ≥
+ * énergie max), Maître renard +25 % (comidégâts). Comicompétence : 55 % sur tous, +5 Banger. Traces :
+ * CRIT +30 % ; 50 % du Banger gagné par un coéquipier d'ID inférieur, 50 % du Banger d'un coéquipier
+ * qui prend fin. E1 PÉN +20 %, comicompétence après Maître renard, +10 Banger ; E2 DGT CRIT +36 %,
+ * conversions +50 % / +100 % ; E4 DÉF ignorée 15 % ; E6 Banger +1 tour, s'égaient +15 % (+2 % par 100
+ * Banger), 1er ultime : +120 énergie. Ascension : DÉF ignorée 24 %. */
+function evaEnergie(s, u, e, versCB) {
+  u.energy = Math.min(u.ecost, u.energy + e);
+  if (versCB) {
+    u.miroir = true;
+    gainCB(s, u, Math.min(100, e));
+    u.miroir = false;
+  }
+  u.acc += Math.min(240, e);
+  while (u.acc >= 240 && !u.renardEnCours) {
+    u.acc -= 240;
+    u.renardEnCours = true;
+    s.hit(u, u.atk * nv(u, 1, "Talent"), "phys", AOE(10), { kind: "fua" });
+    s.g.foxVuln = 3;
+    const cb = cbTotal(u);
+    if (cb > 0) hitEla(s, u, nv(u, 0.25, "Talent"), "phys", AOE(0), cb);
+    if (E(u, 1)) comiComp(s, u, s.panache);
+    u.renardEnCours = false;
+    evaEnergie(s, u, 10, true);
+  }
+}
+function evaUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 0;
+    const o = { kind: "ult" };
+    s.hit(a, a.atk * nv(a, 1.6, "Ultra"), "phys", AOE(20), o);
+    for (let i = 0; i < 6; i++) s.hit(a, a.atk * nv(a, 1.2, "Ultra"), "phys", ALEA(s).map(([c]) => [c, 1, 5]), { ...o, attack: false });
+    const cb = cbTotal(a);
+    if (cb > 0) {
+      const P = Math.max(cb, a.ecost);
+      hitEla(s, a, nv(a, 0.24, "Talent"), "phys", AOE(0), P);
+      hitEla(s, a, nv(a, 0.28, "Talent"), "phys", ALEA(s), P);
+    }
+    if (E(a, 6) && !a.e6Fait) {
+      a.e6Fait = true;
+      evaEnergie(s, a, 120, true);
+    }
+    s.gain(a, 5);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.evanescia = {
+  make: (s, st) => {
+    const u = unit("evanescia", "phys", st, { energy: 240, ecost: 480, acc: 0 });
+    u.cr += 0.3;
+    if (E(u, 2)) u.cd += 0.36;
+    if (E(u, 1)) u.resPen = (u.resPen || 0) + 0.2;
+    if (E(u, 4)) u.defIgn = (u.defIgn || 0) + 0.15;
+    return u;
+  },
+  ult: evaUlt,
+  turn(s, a) {
+    evaUlt(s, a);
+    if (s.peutPC()) {
+      s.depensePC();
+      s.hit(a, a.atk * nv(a, 3, "BPSkill"), "phys", [["boss", 1, 20], ["L", 0.5, 10], ["R", 0.5, 10]], { kind: "skill" });
+      const cb = cbTotal(a);
+      if (cb > 0) hitEla(s, a, nv(a, 0.16, "Talent"), "phys", [["boss", 1, 0]], cb);
+      gainPanache(s, nv(a, 10, "BPSkill"));
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "phys", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+  elation(s, a, P) {
+    hitEla(s, a, 0.55, "phys", AOE(10), P, { attack: true });
+    gainCB(s, a, 5 + (E(a, 1) ? 10 : 0));
+  },
+};
+
+/* --- Louve d'argent Niv. 999 --- Score caché (60 pour l'ultime, 300 max) au lieu de l'énergie :
+ * +1 par Panache gagné par l'équipe, +15 par comicompétence (+20 si ≥ 20 Panache comptabilisés,
+ * +20 de plus si ≥ 40), +20 en entrant en MVP. Score : CRIT +0,4 % par point, puis DGT CRIT +0,8 %.
+ * Compétence : +5 Panache, 160 % sur tous. Ultime : MVP incontestée (avance de 100 %, zone) — 3 ATQ
+ * normales renforcées (240 % en 100 rebonds + 3 Butins légendaires + 100 % réparti ; +15 % par 60 de
+ * Score, 2 max ; pas de PC ; sous Banger : en comidégâts) ; en sortant, Score remis à 0 (E1 : 20 %
+ * gardés). Sous Banger en MVP : chaque PC consommé par un allié → Butin légendaire (chance 100 %,
+ * puis ×0,2 après chaque succès) : 90 % de comidégâts répartis + Giga épée (DGT réels 20 %),
+ * Bomb'œuf (+2 PC) ou Biz'haricot (+3 Panache). Sous Banger : ATQ normale / compétence +40 % de
+ * comidégâts par cible. Comicompétence en MVP : 6 × 45 %, chance du Butin remise à 100 %. Traces :
+ * Allégresse +50 % à 160 VIT, +2 % par point au-delà (100). E1 DGT subis +20 % dans la zone ; E2 un
+ * tour supplémentaire et une ATQ renforcée de plus par 120 de Score gagnés en MVP ; E6 s'égaient
+ * +50 % (renforcée), Faiblesse à tous les types et RÉS de base à 0. Ascension : DGT CRIT +40 %. */
+function swScore(s, a, n) {
+  a.score = Math.min(60 + (s.facettes > 0 ? 999 : 240), a.score + n);
+  if (a.mvp && E(a, 2)) {
+    a.gainMvp = (a.gainMvp || 0) + n;
+    while (a.gainMvp >= 120 * ((a.e2N || 0) + 1)) {
+      a.e2N = (a.e2N || 0) + 1;
+      a.renf += 1;
+      a.tourE2 = (a.tourE2 || 0) + 1;
+    }
+  }
+}
+function swButin(s, a) {
+  const cb = cbTotal(a);
+  const d = hitEla(s, a, nv(a, 0.9, "Ultra"), "imag", PARTAGE(), cb) || 0;
+  const r = s.rand();
+  if (r < 1 / 3) s.pool -= 0.2 * d;
+  else if (r < 2 / 3) s.gagnePC(2);
+  else gainPanache(s, 3);
+}
+function swMvp(s, a) {
+  a.mvp = true;
+  a.renf = 3;
+  a.chance = 1;
+  a.gainMvp = a.score;
+  a.e2N = 0;
+  swScore(s, a, 20);
+  if (E(a, 2)) for (const k of Object.keys(a.buffs)) a.buffs[k] += 1;
+  mom(s, a);
+  tribbieFua(s, a);
+}
+KITS.sw999 = {
+  make: (s, st) => {
+    const u = unit("sw999", "imag", st, { energy: null, score: 0, mvp: false, renf: 0, chance: 1 });
+    if (E(u, 6)) {
+      s.g.implant ||= { boss: {}, L: {}, R: {} };
+      for (const c of ["boss", "L", "R"]) for (const e of ["phys", "fire", "ice", "light", "wind", "quantum", "imag"]) s.g.implant[c][e] = 9999;
+    }
+    return u;
+  },
+  ult(s, a, free = false) {
+    if (!a.mvp && (free || a.score >= 60)) swMvp(s, a);
+  },
+  turn(s, a) {
+    if (!a.mvp && a.score >= 60) swMvp(s, a); // ultime, puis avance de 100 % : elle rejoue aussitôt
+    const cb = cbTotal(a);
+    if (a.mvp) {
+      const f = 1 + 0.15 * Math.min(2, Math.floor(a.score / 60));
+      const o = cb > 0 ? { kind: "basic", elation: cb, renforce: true, extra_mult: f } : { kind: "basic", extra_mult: f };
+      const base = (m) => (cb > 0 ? NIV80_ELATION * m : a.atk * m);
+      const m = nv(a, 2.4, "Normal");
+      s.hit(a, base(m / 3), "imag", AOE(10), o);
+      for (let i = 0; i < 3; i++) swButin(s, a);
+      s.hit(a, base(nv(a, 1, "Normal") / 3), "imag", AOE(5), { ...o, attack: false });
+      a.renf -= 1;
+      if (a.renf <= 0) {
+        a.mvp = false;
+        a.score = E(a, 1) ? 0.2 * a.score : 0;
+      }
+      a.lastBasic = true;
+      if (a.tourE2 > 0 && a.mvp) {
+        a.tourE2 -= 1;
+        fwd(s, a, 1);
+      }
+    } else if (s.peutPC()) {
+      s.depensePC();
+      gainPanache(s, nv(a, 5, "BPSkill"));
+      s.hit(a, a.atk * nv(a, 1.6, "BPSkill"), "imag", AOE(10), { kind: "skill" });
+      if (cb > 0) hitEla(s, a, nv(a, 0.4, "Talent"), "imag", AOE(0), cb);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "imag", [["boss", 1, 10]], { kind: "basic" });
+      if (cb > 0) hitEla(s, a, nv(a, 0.4, "Talent"), "imag", [["boss", 1, 0]], cb);
+      s.gagnePC();
+      a.lastBasic = true;
+    }
+  },
+  elation(s, a, P) {
+    if (a.mvp) {
+      for (let i = 0; i < 6; i++) hitEla(s, a, 0.45, "imag", ALEA(s), P, { attack: i === 0 });
+      a.chance = 1;
+    } else {
+      swScore(s, a, 15);
+    }
+    if (P >= 20) swScore(s, a, 20);
+    if (P >= 40) swScore(s, a, 20);
+  },
+};
+
+/* --- Aventurine • Croisette --- énergie 130. Compétence 240 % sur tous, +4 Panache, +4 Ferveur ;
+ * ultime 400 % sur tous, +6 Panache, +8 Ferveur, VIT +30 % 4 tours. Talent : Banger +1 tour ; après
+ * l'attaque d'un coéquipier, +1 Ferveur et +1 Panache ; à 10 Ferveur (E1 : 10 / 20 / 30 ; E2 : 40 / 50,
+ * limite 50), À la santé d'un bel été (comicompétence à 20 Panache fixes), puis la prochaine du Moment
+ * d'Aha devient Au pari d'un bel été (consomme la Ferveur : +10,5 % par point). Sous Banger :
+ * compétence +40 %, ultime +72 % de comidégâts sur tous. Comicompétence : 30 % sur tous + 10 × 9 %.
+ * Traces : Allégresse +30 % à 140 VIT (+1 % par point, 200) ; avec d'autres persos de l'Allégresse,
+ * Allégresse de tous +20 % (lui +80 %) ; seul : coéquipier attaque → +2 Banger, +1 Panache, Aha
+ * VIT +25 ; DGT CRIT +48 % ; ATQ normale / compétence / suivi / ultime d'un coéquipier → DGT CRIT de
+ * tous +48 % 3 tours et +2 Ferveur (6 fois, remis à zéro par sa compétence). E1 PÉN +24 % ; E4 DÉF
+ * ignorée 18 % pour tous 3 tours après sa compétence ; E6 s'égaient +25 %. */
+function avwFerveur(s, a, n) {
+  const cap = E(a, 2) ? 50 : 30;
+  a.ferveur = Math.min(cap, a.ferveur + n);
+  let garde = 0;
+  while (a.ferveur >= a.prochain && garde++ < 6) {
+    a.sante = true;
+    comiComp(s, a, 20);
+    a.sante = false;
+    a.pari = true;
+    if (E(a, 1) && a.prochain + 10 <= cap && (E(a, 2) || a.prochain < 30)) a.prochain += 10;
+    else a.prochain = Infinity;
+  }
+}
+function avwUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.atk * nv(a, 4, "Ultra"), "quantum", AOE(20), { kind: "ult" });
+    const cb = cbTotal(a);
+    if (cb > 0) hitEla(s, a, nv(a, 0.72, "Talent"), "quantum", AOE(0), cb);
+    gainPanache(s, nv(a, 6, "Ultra"));
+    if (!((a.buffs.avwVit || 0) > 0)) changerVit(a, 0.3 * a.vitBase);
+    a.buffs.avwVit = 4;
+    a.vitUlt = true;
+    ahaVit(s);
+    avwFerveur(s, a, nv(a, 8, "Ultra"));
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.avw = {
+  make: (s, st) => {
+    const u = unit("avw", "quantum", st, { energy: 65, ecost: 130, ferveur: 0, sift: 6, prochain: 10, pari: false });
+    u.cd += 0.48;
+    if (E(u, 1)) u.resPen = (u.resPen || 0) + 0.24;
+    return u;
+  },
+  debut(s, a) {
+    if (nbElation(s) > 1) s.g.avwEquipe = true;
+  },
+  ult: avwUlt,
+  turn(s, a) {
+    if (a.vitUlt && !((a.buffs.avwVit || 0) > 0)) {
+      a.vitUlt = false;
+      changerVit(a, -0.3 * a.vitBase);
+    }
+    avwUlt(s, a);
+    if (s.peutPC()) {
+      s.depensePC();
+      s.hit(a, a.atk * nv(a, 2.4, "BPSkill"), "quantum", AOE(10), { kind: "skill" });
+      const cb = cbTotal(a);
+      if (cb > 0) hitEla(s, a, nv(a, 0.4, "Talent"), "quantum", AOE(0), cb);
+      gainPanache(s, nv(a, 4, "BPSkill"));
+      a.sift = 6;
+      if (E(a, 4)) for (const x of s.allies) x.buffs.avwDef = 3;
+      avwFerveur(s, a, 4);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "quantum", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+  elation(s, a, P) {
+    const o = { attack: true, kind: nbElation(s) === 1 ? "fua" : "elation" };
+    hitEla(s, a, 0.3, "quantum", AOE(10), P, o);
+    for (let i = 0; i < 10; i++) hitEla(s, a, 0.09, "quantum", ALEA(s), P, { kind: o.kind });
+    if (s.enAha && a.pari) {
+      const n = Math.floor(a.ferveur);
+      for (let i = 0; i < n; i++) hitEla(s, a, 0.105, "quantum", ALEA(s), P, { kind: o.kind });
+      a.ferveur = 0;
+      a.prochain = 10;
+      a.pari = false;
+      if (E(a, 2)) avwFerveur(s, a, 4);
+    }
+  },
+};
+
+/* --- Pionnier·ère (Allégresse) --- énergie 160. ATQ normale 100 % ; compétence 60 % sur tous, +20
+ * Banger (+2 par comicompétence alliée depuis la dernière) ; sous Banger : +30 % de comidégâts sur
+ * tous (Banger le plus élevé des alliés). Ultime : +5 Panache, DGT CRIT +50 % 3 tours à un allié ;
+ * s'il a une comicompétence : +10 Banger et il la lance à 20 Panache fixes, sinon il avance de 50 %.
+ * Talent : après une attaque, +10 énergie fixes et +3 Panache. Comicompétence : 8 × 10 % + 30 %
+ * réparti. Traces : Allégresse +10 % par 200 ATQ au-delà de 1000 (60 %) ; CRIT +15 % ; ultime → +1
+ * PC. E1 +2 Banger à la cible de l'ultime par compétence (3) ; E2 Allégresse +12 % 2 tours à la
+ * cible ; E4 DGT subis +10 % 2 tours ; E6 DGT CRIT +100 % 3 tours. Ascension : le bonus de DGT CRIT
+ * passe à 80 % et va à tous. */
+function mcElaUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    gainPanache(s, nv(a, 5, "Ultra"));
+    const autres = s.allies.filter((x) => x !== a && x.alive);
+    const t = autres.filter((x) => PID_ELATION[x.name]).sort((x, y) => y.atk - x.atk)[0] || sundayTarget(s, a);
+    const cdV = nv(a, 0.5, "Ultra") + (s.facettes > 0 ? 0.3 : 0);
+    for (const x of s.facettes > 0 ? s.allies : [t]) if (x) { x.buffs.mcCd = 3; x.mcCdV = cdV; }
+    if (t) {
+      if (E(a, 2)) t.buffs.mcE2 = 2;
+      s.cibler(a, [t]);
+      if (PID_ELATION[t.name]) {
+        gainCB(s, t, nv(a, 10, "Ultra") + 2 * (a.e1 || 0));
+        a.e1 = 0;
+        comiComp(s, t, 20);
+      } else fwd(s, t, 0.5);
+    }
+    s.gagnePC();
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.mcelation = {
+  make: (s, st) => {
+    const u = unit("mcelation", "light", st, { energy: 80, ecost: 160, bonusComp: 0, e1: 0 });
+    u.cr += 0.15;
+    return u;
+  },
+  ult: mcElaUlt,
+  turn(s, a) {
+    mcElaUlt(s, a);
+    if (s.peutPC()) {
+      s.depensePC();
+      s.hit(a, a.atk * nv(a, 0.6, "BPSkill"), "light", AOE(10), { kind: "skill" });
+      const max = Math.max(0, ...s.allies.map((x) => cbTotal(x)));
+      if (cbTotal(a) > 0) hitEla(s, a, nv(a, 0.3, "Talent"), "light", AOE(0), max);
+      gainCB(s, a, nv(a, 20, "BPSkill") + 2 * (a.bonusComp || 0));
+      a.bonusComp = 0;
+      if (E(a, 1)) a.e1 = Math.min(3, (a.e1 || 0) + 1);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "light", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+    a.energy += 10; // talent : 10 énergie fixes après une attaque
+    gainPanache(s, nv(a, 3, "Talent"));
+  },
+  elation(s, a, P) {
+    for (let i = 0; i < 8; i++) hitEla(s, a, 0.1, "light", ALEA(s), P, { attack: i === 0 });
+    hitEla(s, a, 0.3, "light", PARTAGE(5), P);
+    if (E(a, 4)) s.g.mcVuln = 2;
+    if (E(a, 6)) a.buffs.mcE6 = 3;
+  },
+};
+
+/* --- Aiôn ★ Aha --- Souhaissence (8 pour l'ultime, 10 max) au lieu de l'énergie : +1 après ATQ
+ * normale, compétence, comicompétence, au début du tour de l'Émanateur, la 1re fois que le Panache
+ * atteint 40 (et DGT CRIT de tous +40 % 3 tours). ATQ normale : 50 % de comidégâts. Compétence :
+ * Émanateur de l'Allégresse à un allié (Allégresse +20 %), puis ATQ de suivi 50 % de comidégâts
+ * sur tous (+20 % du type de l'Émanateur, +1 PC). Ultime : Aha avance de 20 %, Facettes de
+ * l'Allégresse 3 tours (Ascension de l'Allégresse de l'équipe ; CRIT +20 %, DÉF ignorée 60 %),
+ * 200 % sur tous + 5 × 60 %. Comicompétence (toujours en dernier) : 30 % sur tous puis DGT réels =
+ * 20 % des DGT des alliés pendant ce Moment d'Aha. Traces : Allégresse +120 % / 150 % à 125 / 150
+ * VIT ; avance de 30 % au début. E1 +5 Souhaissence au début, s'égaient +15 % pour tous ; E4 DGT
+ * réels ×1,25 ; E6 Aha avance de 100 % et +100 Panache après le 1er ultime. Panache comptabilisé par
+ * ses capacités : le Panache actuel de l'équipe (E4 : + le Banger absolu de ses coéquipiers). */
+function aionP(s, a, P = null) {
+  return (P ?? s.panache) + (E(a, 4) ? s.allies.filter((x) => x !== a).reduce((t, x) => t + cbTotal(x), 0) : 0);
+}
+function aionUlt(s, a, free = false) {
+  if (free || a.souh >= 8) {
+    if (!free) a.souh -= 8;
+    if (s.aha) fwd(s, s.aha, 0.2);
+    a.facettes = 3;
+    s.facettes = 3;
+    const P = aionP(s, a);
+    hitEla(s, a, nv(a, 2, "Ultra"), "quantum", AOE(20), P, { attack: true, kind: "ult" });
+    for (let i = 0; i < 5; i++) hitEla(s, a, nv(a, 0.6, "Ultra"), "quantum", ALEA(s), P, { kind: "ult" });
+    if (E(a, 6) && !a.e6Fait && s.aha) {
+      a.e6Fait = true;
+      fwd(s, s.aha, 1);
+      gainPanache(s, 100);
+    }
+    a.soinSouh = false;
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.aion = {
+  make: (s, st) => {
+    const u = unit("aion", "quantum", st, { energy: null, souh: 0, facettes: 0 });
+    if (E(u, 1)) u.souh = 5;
+    u.av *= 0.7; // trace : avance de 30 % à l'entrée en combat
+    return u;
+  },
+  ult: aionUlt,
+  turn(s, a) {
+    if (a.facettes > 0) {
+      a.facettes -= 1;
+      s.facettes = a.facettes;
+    }
+    aionUlt(s, a);
+    const P = aionP(s, a);
+    const ema = s.g.emanateur ? s.get(s.g.emanateur) : null;
+    if ((!ema || !ema.alive) && s.peutPC()) {
+      s.depensePC();
+      const autres = s.allies.filter((x) => x !== a && x.alive);
+      const t = autres.filter((x) => PID_ELATION[x.name]).sort((x, y) => y.atk - x.atk)[0] || sundayTarget(s, a);
+      if (t) {
+        s.g.emanateur = t.name;
+        s.cibler(a, [t]);
+      }
+      hitEla(s, a, nv(a, 0.5, "BPSkill"), "quantum", AOE(10), P, { attack: true, kind: "fua" });
+      if (t) hitEla(s, a, nv(a, 0.2, "BPSkill"), t.elem, AOE(0), P, { kind: "fua" });
+      s.gagnePC();
+      a.souh = Math.min(10, a.souh + 1);
+      a.lastSkill = true;
+    } else {
+      hitEla(s, a, nv(a, 0.5, "Normal"), "quantum", [["boss", 1, 10]], P, { attack: true, kind: "basic" });
+      s.gagnePC();
+      a.souh = Math.min(10, a.souh + 1);
+      a.lastBasic = true;
+    }
+  },
+  elation(s, a, P0) {
+    const P = aionP(s, a, P0);
+    hitEla(s, a, 0.3, "quantum", AOE(10), P, { attack: true });
+    s.pool -= 0.2 * (E(a, 4) ? 1.25 : 1) * (s.ahaDegats || 0);
   },
 };
 

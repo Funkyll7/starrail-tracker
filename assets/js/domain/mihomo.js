@@ -61,6 +61,7 @@ function cleAffixe(a) {
   if (f === "effect_res" || /StatusResistance/.test(t)) return "res";
   if (f === "sp_rate" || /SPRatio/.test(t)) return "err";
   if (f === "heal_rate" || /HealRatio/.test(t)) return "heal";
+  if (/elation/.test(f) || /Elation/.test(t)) return "elation";
   if (f.endsWith("_dmg")) return `dmg_${f.replace("_dmg", "")}`;
   return f || t;
 }
@@ -73,7 +74,7 @@ export const NOM_SLOT = SLOTS;
 export const NOM_STAT = {
   hp: "PV", hp_pct: "PV %", atk: "ATQ", atk_pct: "ATQ %", def: "DÉF", def_pct: "DÉF %",
   spd: "VIT", cr: "Taux CRIT", cd: "DGT CRIT", brk: "Effet de Rupture", ehr: "Chances d'app.",
-  res: "RÉS effets", err: "Régén. énergie", heal: "Soins",
+  res: "RÉS effets", err: "Régén. énergie", heal: "Soins", elation: "Allégresse",
   dmg_quantum: "DGT Quantique", dmg_imaginary: "DGT Imaginaire", dmg_ice: "DGT Glace", dmg_wind: "DGT Vent",
   dmg_fire: "DGT Feu", dmg_physical: "DGT Physique", dmg_lightning: "DGT Foudre",
 };
@@ -112,6 +113,9 @@ export function convertirPerso(c) {
     err: tot("sp_rate") * 100,
     ehr: tot("effect_hit") * 100,
     res: tot("effect_res") * 100,
+    // Allégresse (Voie de l'Allégresse) : le champ exact n'est pas documenté, on prend toute
+    // ligne dont le champ ou le type parle d'« elation ».
+    elation: [...attr, ...add].filter((a) => /elation/i.test(String(a.field || "")) || /Elation/.test(String(a.type || ""))).reduce((t, a) => t + (Number(a.value) || 0), 0) * 100,
   };
   for (const k of Object.keys(stats)) stats[k] = Math.round(stats[k] * 10) / 10;
 

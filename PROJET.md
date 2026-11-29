@@ -251,8 +251,8 @@ combat — résistance aux effets, ennemi vaincu… — sont notées « sans eff
 | Aglaé + Costumière, Dan Heng • IL, Yanqing, Welt (renforcé), March 7th (Chasse), Qingque, Sushang, Arlan, Dan Heng, Xueyi | fidèle | ✓ | Qingque : tuiles tirées au hasard ; Xueyi : Karma = robustesse retirée / 10 ; ralentissements appliqués à la VIT du boss |
 | Herta, Saber, Topaz, Jing Yuan, Blade, Yukong, Jingliu, Huohuo, Yunli, Lingsha, Pérégrine, Argenti, Dr Ratio, Sparkle, Micha, Jade, Louve d'argent, le Fossoyeur, Rappa, le Dahlia, Mydei, Anaxa, Cipher, Hyacine, Cérydra, Nocterna, Ashveil, March 7th (Préservation), Pionnier Destruction / Préservation / Harmonie, Blade Mortenax, Rin Tohsaka, Gilgamesh | fidèle | ✓ | versions renforcées par défaut quand elles existent ; invocations en vraies unités (Compti, Seigneur de la foudre, Fuyuan, Ica, Nox) |
 | Cyrène, Himeko • Nova, Robin • Estivaria | approché | ✓ | Cyrène : bénédictions propres à chaque Héritier chryséen en partie ; Himeko • Nova : soutien des coéquipiers non simulé ; Robin • Estivaria : Gazouilleurs regroupés en une unité |
-| Voie de l'Allégresse (Aha, Yao Guang…) | **non simulés** | — | formule générale trouvée (comidégâts = 7535,107 × multiplicateur × CRIT × (1 + Allégresse) × Panache × (1 + Merrymake) × DÉF × RÉS × vulnérabilité ; Panache = 1 + 5P / (P + 240) ; Aha joue à VIT 80 + VIT/5 + /10 + /20 + /40 des persos de l'Allégresse), mais le kit d'Aiôn ★ Aha (Souhaissence, Béatitude, Dette d'Allégresse) et le gain de Panache par perso ne sont pas documentés |
-| tous les autres (~55) | générique | E3/E5 exactes ; E1/2/4/6 lues en partie (≈) | buffs, malus, ATQ de suivi, transformations, talents |
+| Voie de l'Allégresse : Sparxie, Yao Guang, Perle, Evanescia, Louve d'argent Niv. 999, Aiôn ★ Aha, Aventurine • Croisette, Pionnier·ère (Allégresse) | approché | ✓ | moteur commun (§5 sexies) : Panache, Banger absolu (cumuls de 2 tours), Aha sur la frise, Moment d'Aha dans l'ordre des ID ; non simulés : Dette d'Allégresse d'Aiôn (effet non décrit), Taquinerie (Ascension), E2 d'Aiôn ; Butin « Giga épée » pris à 20 % des DGT du Butin ; Elation stat des persos non possédés = valeurs par défaut |
+| kit générique | plus utilisé | — | tous les persos du jeu ont maintenant un kit écrit à la main ; le kit générique reste en secours pour un perso sorti après les données |
 
 Prochaines étapes, dans l'ordre : (1) ~~moteur : DGT de rupture + super-rupture, DoT~~
 (fait) ; ~~eidolons~~ (fait) ; (2) kits exacts des persos du compte (Phainon, Archer, Seele, Kafka, Hysilens, Clara,
@@ -261,6 +261,26 @@ Fu Xuan, Dan Heng • PT, Aha…) ; (3) le reste du jeu.
 Limite connue : le remplissage de la bulle par les coups du boss n'est calé que sur
 des équipes Castorice (qui se vident elles-mêmes leurs PV). Les équipes sans perte de
 PV volontaire sont donc les moins sûres du modèle.
+
+## 5 sexies. Voie de l'Allégresse (comidégâts, Panache, Aha)
+
+- Comidégâts = 7535,107 (niv. 80) × multiplicateur × CRIT × (1 + Allégresse) × Panache ×
+  (1 + « s'égaient ») × DÉF × RÉS × vulnérabilité × (multiplicateurs du boss). Pas de bonus de
+  DGT ni d'ATQ. Panache = 1 + 5P / (P + 240), P = Panache comptabilisé, ou Banger absolu du
+  porteur pour les comidégâts « sous Banger absolu ». Dans `hit()` : option `elation: P`.
+- Aha est une unité de la frise (non ciblable) : VIT = 80 + VIT triées des persos de
+  l'Allégresse ÷ 5, ÷ 10, ÷ 20, ÷ 40. Son tour = Moment d'Aha : comicompétences dans l'ordre
+  des ID (Perle 104, Yao Guang 116, Pionnier 120, Sparxie 144, Evanescia 146, Aventurine •
+  Croisette 156, Louve d'argent Niv. 999 999, Aiôn ★ Aha en dernier), puis chacun gagne
+  P de Banger absolu (cumul de 2 tours du porteur) et le Panache revient au nombre de persos de
+  l'Allégresse. Départ : Panache = ce nombre, 20 Banger chacun. Les comicompétences qui
+  infligent des DGT comptent comme des attaques (1 par comicompétence).
+- Ascension de l'Allégresse (Facettes d'Aiôn ★ Aha, 3 tours) : effets chiffrés de chaque kit
+  (Sparxie ×2,2 et DÉF −20 %, Belle aubaine ×1,4, Banger de Perle 75 max, DÉF −24 %
+  d'Evanescia, DGT CRIT +40 % de Louve 999, ultime du Pionnier à tous). La Taquinerie et les
+  multiplicateurs « par tranche de Taquinerie » ne sont pas simulés.
+- Les PV de l'équipe : la Répulsion de Perle (1 Banger = 200, bloque 60 % des DGT) passe avant
+  les boucliers, donc freine aussi la bulle du boss.
 
 ## 5 quater. Eidolons (E0 à E6, n'importe quel compte)
 
@@ -371,6 +391,14 @@ d'où les deux secours (collage, workflow GitHub).
   fragile / timing. Luocha : caverne 2p ATQ + 2p VIT (dit par le joueur), planaire et
   cône à renseigner.
 
+- **2026-11-30 (fin)** — Voie de l'Allégresse simulée (§5 sexies) : moteur commun et kits des
+  8 persos (Sparxie, Yao Guang, Perle, Evanescia, Louve d'argent Niv. 999, Aiôn ★ Aha,
+  Aventurine • Croisette, Pionnier·ère Allégresse). Tous les persos du jeu ont un kit écrit à
+  la main. Corrections du moteur : la PÉN de RÉS ajoutée par les kits après le calcul (Rin,
+  Gilgamesh E6, Blade Mortenax E1, Cérydra, Ashveil E6, Hyacine E6, Sparkle, Lingsha E6) était
+  ignorée ; Sparkle E2 écrasait la DÉF ignorée ; les options d'un coup sont copiées (plus de
+  bonus qui s'accumulent d'un coup à l'autre). Calage inchangé (équipes Castorice). Import :
+  stat d'Allégresse lue depuis Mihomo quand elle est présente.
 - **2026-11-30 (suite)** — kits exacts de tous les autres persos hors Allégresse (37 kits) :
   faiblesses implantées (Louve d'argent, Anaxa, le Dahlia), DGT de rupture extrême regroupés
   (Luciole, Pérégrine, Rappa, Dahlia, Pionnier Harmonie), PC « acteur » (Rin), limite de PC
@@ -400,8 +428,8 @@ d'où les deux secours (collage, workflow GitHub).
 ## 9. Limites connues
 
 - Un seul boss simulé (AS 4.7, Nœud 2). Le Nœud 1 se note mais ne se simule pas.
-- Kits simplifiés (rotations fixes, pas de choix de cible fin) ; plusieurs persos
-  possédés ne sont pas modélisés (Aha, Phainon, Kafka, Dan Heng • PT, Luciole…).
+- Kits simplifiés (rotations fixes, pas de choix de cible fin). Tous les persos du jeu ont
+  un kit écrit à la main ; ceux marqués « approché » au §5 ter gardent des parts non simulées.
 - Eidolons : exactes pour les kits écrits à la main ; approchées (≈) ou absentes (–)
   pour une partie des E1/2/4/6 des kits génériques (voir la fiche de chaque perso).
 - Cônes : seulement Souvenir, Harmonie, Abondance, et seulement ceux aux effets

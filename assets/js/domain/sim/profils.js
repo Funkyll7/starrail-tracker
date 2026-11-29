@@ -42,6 +42,7 @@ const KIT_PAR_NOM = {
   lagrandeherta: "theherta", theherta: "theherta", himeko: "himeko",
   pionniersouvenir: "rmc", pionnieresouvenir: "rmc",
   bronya: "bronya", luciole: "luciole", firefly: "luciole", sam: "luciole", kafka: "kafka", seele: "seele", clara: "clara", archer: "archer", hysilens: "hysilens", danhengpermansorterrae: "danhengpt", phainon: "phainon", phaenon: "phainon", khaslana: "phainon", fuxuan: "fuxuan", hanya: "hanya", bailu: "bailu", gepard: "gepard", luka: "luka", rintohsaka: "rin", rin: "rin", gilgamesh: "gilgamesh", himekonova: "himekonova", robinestivaria: "robinest", march7th: "march7p", march7thpreservation: "march7p", pionnierdestruction: "mcdestru", pionnieredestruction: "mcdestru", pionnierpreservation: "mcpreserv", pionnierepreservation: "mcpreserv", pionnierharmonie: "mcharmo", pionnereharmonie: "mcharmo", pionnierealharmonie: "mcharmo", pionnierepharmonie: "mcharmo", pionniereharmonie: "mcharmo", blademortenax: "bladem", cipher: "cipher", hyacine: "hyacine", cerydra: "cerydra", nocterna: "nocterna", cyrene: "cyrene", ashveil: "ashveil", louvedargent: "silverwolf", silverwolf: "silverwolf", lefossoyeur: "boothill", boothill: "boothill", rappa: "rappa", ledahlia: "dahlia", dahlia: "dahlia", mydei: "mydei", anaxa: "anaxa", peregrine: "fugue", fugue: "fugue", argenti: "argenti", drratio: "ratio", ratio: "ratio", sparkle: "sparkle", micha: "micha", misha: "micha", jade: "jade", blade: "blade", yukong: "yukong", jingliu: "jingliu", huohuo: "huohuo", yunli: "yunli", lingsha: "lingsha", herta: "herta", saber: "saber", topazetcompti: "topaz", topaz: "topaz", topaznumby: "topaz", jingyuan: "jingyuan", hook: "hook", natasha: "natasha", guinaifen: "guinaifen", sampo: "sampo", serval: "serval", asta: "asta", tingyun: "tingyun", lynx: "lynx", aglaea: "aglaea", aglae: "aglaea", danhengimbibitorlunae: "dhil", dhil: "dhil", yanqing: "yanqing", welt: "welt", march7thimaginaire: "march", march7thchasse: "march", qingque: "qingque", sushang: "sushang", arlan: "arlan", danheng: "danheng", xueyi: "xueyi",
+  sparxie: "sparxie", yaoguang: "yaoguang", perle: "perle", pearl: "perle", evanescia: "evanescia", louvedargentniv999: "sw999", silverwolflv999: "sw999", aionaha: "aion", aha: "aion", aventurinecroisette: "avw", aventurinewaveflair: "avw", pionnierallegresse: "mcelation", pionnierealegresse: "mcelation", pionniereallegresse: "mcelation",
 };
 
 /** Identifiants du jeu (Mihomo `id`) → kit, en secours du nom. */
@@ -51,7 +52,7 @@ const KIT_PAR_ID = {
   1106: "pela", 1307: "blackswan", 1401: "theherta", 1003: "himeko",
   // Pionnier·ère de la Voie du Souvenir (les deux corps).
   8007: "rmc", 8008: "rmc",
-  1101: "bronya", 1310: "luciole", 1005: "kafka", 1102: "seele", 1107: "clara", 1015: "archer", 1410: "hysilens", 1414: "danhengpt", 1408: "phainon", 1208: "fuxuan", 1215: "hanya", 1211: "bailu", 1104: "gepard", 1111: "luka", 1508: "rin", 1509: "gilgamesh", 1510: "himekonova", 1512: "robinest", 1001: "march7p", 8001: "mcdestru", 8002: "mcdestru", 8003: "mcpreserv", 8004: "mcpreserv", 8005: "mcharmo", 8006: "mcharmo", 1507: "bladem", 1406: "cipher", 1409: "hyacine", 1412: "cerydra", 1413: "nocterna", 1415: "cyrene", 1504: "ashveil", 1006: "silverwolf", 1315: "boothill", 1317: "rappa", 1321: "dahlia", 1404: "mydei", 1405: "anaxa", 1225: "fugue", 1302: "argenti", 1305: "ratio", 1306: "sparkle", 1312: "micha", 1314: "jade", 1205: "blade", 1207: "yukong", 1212: "jingliu", 1217: "huohuo", 1221: "yunli", 1222: "lingsha", 8007: "rmc", 1013: "herta", 1014: "saber", 1112: "topaz", 1204: "jingyuan", 1109: "hook", 1105: "natasha", 1210: "guinaifen", 1108: "sampo", 1103: "serval", 1009: "asta", 1202: "tingyun", 1110: "lynx", 1402: "aglaea", 1213: "dhil", 1209: "yanqing", 1004: "welt", 1224: "march", 1201: "qingque", 1206: "sushang", 1008: "arlan", 1002: "danheng", 1214: "xueyi",
+  1101: "bronya", 1310: "luciole", 1005: "kafka", 1102: "seele", 1107: "clara", 1015: "archer", 1410: "hysilens", 1414: "danhengpt", 1408: "phainon", 1208: "fuxuan", 1215: "hanya", 1211: "bailu", 1104: "gepard", 1111: "luka", 1508: "rin", 1509: "gilgamesh", 1510: "himekonova", 1512: "robinest", 1001: "march7p", 8001: "mcdestru", 8002: "mcdestru", 8003: "mcpreserv", 8004: "mcpreserv", 8005: "mcharmo", 8006: "mcharmo", 1507: "bladem", 1406: "cipher", 1409: "hyacine", 1412: "cerydra", 1413: "nocterna", 1415: "cyrene", 1504: "ashveil", 1006: "silverwolf", 1315: "boothill", 1317: "rappa", 1321: "dahlia", 1404: "mydei", 1405: "anaxa", 1225: "fugue", 1302: "argenti", 1305: "ratio", 1306: "sparkle", 1312: "micha", 1314: "jade", 1205: "blade", 1207: "yukong", 1212: "jingliu", 1217: "huohuo", 1221: "yunli", 1222: "lingsha", 8007: "rmc", 1013: "herta", 1014: "saber", 1112: "topaz", 1204: "jingyuan", 1109: "hook", 1105: "natasha", 1210: "guinaifen", 1108: "sampo", 1103: "serval", 1009: "asta", 1202: "tingyun", 1110: "lynx", 1402: "aglaea", 1213: "dhil", 1209: "yanqing", 1004: "welt", 1224: "march", 1201: "qingque", 1206: "sushang", 1008: "arlan", 1002: "danheng", 1214: "xueyi", 1501: "sparxie", 1502: "yaoguang", 1503: "perle", 1505: "evanescia", 1506: "sw999", 1511: "aion", 1513: "avw", 8009: "mcelation", 8010: "mcelation",
 };
 
 /** Noms du compte qui ne correspondent pas au nom du jeu. */
@@ -81,9 +82,6 @@ export function aDesStats(perso) {
 export function niveauSim(perso) {
   if (kitSimule(perso.kit || kitPour(perso))) return "fidele";
   const auto = kitAutoDe(perso);
-  // Voie de l'Allégresse : leurs DGT sont des « comidégâts » (stat d'Allégresse, Panache,
-  // Moment d'Aha) dont la formule n'est pas publiée : on ne les simule pas plutôt que d'inventer.
-  if (auto && auto.voie === "Elation") return null;
   if (auto) return "auto";
   return null;
 }
@@ -91,8 +89,6 @@ export function niveauSim(perso) {
 /** Pourquoi un perso n'est pas simulé (texte court pour l'interface), ou null. */
 export function raisonNonSimule(perso) {
   const auto = kitAutoDe(perso);
-  if (auto && auto.voie === "Elation" && !kitSimule(perso.kit || kitPour(perso)))
-    return "voie de l'Allégresse : formule des comidégâts non publiée";
   if (!auto && !kitSimule(perso.kit || kitPour(perso))) return "perso inconnu des données du jeu";
   return null;
 }
@@ -103,6 +99,7 @@ export function kitPour({ nom, gameId }) {
 
 export const NOM_KIT = {
   bronya: "Bronya", luciole: "Luciole", kafka: "Kafka", seele: "Seele", clara: "Clara", archer: "Archer", hysilens: "Hysilens", danhengpt: "Dan Heng • PT", phainon: "Phaénon", fuxuan: "Fu Xuan", hanya: "Hanya", bailu: "Bailu", gepard: "Gepard", luka: "Luka", rin: "Rin Tohsaka", gilgamesh: "Gilgamesh", himekonova: "Himeko • Nova", robinest: "Robin • Estivaria", march7p: "March 7th (Préservation)", mcdestru: "Pionnier (Destruction)", mcpreserv: "Pionnier (Préservation)", mcharmo: "Pionnier (Harmonie)", bladem: "Blade Mortenax", cipher: "Cipher", hyacine: "Hyacine", cerydra: "Cérydra", nocterna: "Nocterna", cyrene: "Cyrène", ashveil: "Ashveil", silverwolf: "Louve d\'argent", boothill: "Le Fossoyeur (Boothill)", rappa: "Rappa", dahlia: "Le Dahlia", mydei: "Mydei", anaxa: "Anaxa", fugue: "Pérégrine (Fugue)", argenti: "Argenti", ratio: "Dr Ratio", sparkle: "Sparkle", micha: "Micha", jade: "Jade", blade: "Blade", yukong: "Yukong", jingliu: "Jingliu", huohuo: "Huohuo", yunli: "Yunli", lingsha: "Lingsha", herta: "Herta", saber: "Saber", topaz: "Topaz et Compti", jingyuan: "Jing Yuan", hook: "Hook", natasha: "Natasha", guinaifen: "Guinaifen", sampo: "Sampo", serval: "Serval", asta: "Asta", tingyun: "Tingyun", lynx: "Lynx", aglaea: "Aglaé", dhil: "Dan Heng • IL", yanqing: "Yanqing", welt: "Welt", march: "March 7th (Chasse)", qingque: "Qingque", sushang: "Sushang", arlan: "Arlan", danheng: "Dan Heng", xueyi: "Xueyi",
+  sparxie: "Sparxie", yaoguang: "Yao Guang", perle: "Perle", evanescia: "Evanescia", sw999: "Louve d'argent Niv. 999", aion: "Aiôn ★ Aha", avw: "Aventurine • Croisette", mcelation: "Pionnier·ère (Allégresse)",
   castorice: "Castorice", rmc: "Pionnier·ère Souvenir", tribbie: "Tribbie", luocha: "Luocha", sunday: "Sunday",
   ruanmei: "Ruan Mei", gallagher: "Gallagher", aventurine: "Aventurine", robin: "Robin", feixiao: "Feixiao",
   moze: "Moze", acheron: "Acheron", jiaoqiu: "Jiaoqiu", pela: "Pela", blackswan: "Cygne noir",
@@ -323,6 +320,7 @@ export function statsPourSim(perso, delta = {}, hypo = null, opts = {}) {
       err: pct(s.err, 0),
       heal: pct(s.heal, 0),
       ehr: pct(s.ehr, def.ehr ?? 0),
+      elation: pct(s.elation, def.elation ?? 0),
     };
     st.batk = perso.base && perso.base.atk > 0 ? perso.base.atk : st.atk * 0.45;
     return { st, res: Number.isFinite(s.res) ? s.res : 0 };
