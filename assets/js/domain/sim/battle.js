@@ -341,6 +341,7 @@ export class Battle {
       nocVest(this, nc, 2);
     }
     if (real > 0 && !a.mem && this.ica) a.blesseIca = true;
+    if (real > 0 && a.name === "bladem" && E(a, 6) && a.courroux) bmCharge(this, a);
     if (real > 0 && a.name === "mydei") mydeiCharge(this, a, ((100 * real) / a.max) * (consume ? 1 : 1 + 0.025 * Math.min(40, Math.max(0, Math.floor((a.max - 4000) / 100)))));
     if (real > 0 && a.name === "blade") {
       a.perdu = Math.min(0.9 * a.max, (a.perdu || 0) + real);
@@ -571,6 +572,18 @@ export class Battle {
     if (g.lukaVuln > 0 && targets[0][0] === "boss") vuln += nv(this.get("luka"), 0.2, "Ultra");
     if (g.weltVuln > 0) vuln += 0.12;
     if (g.dahVuln > 0) vuln += 0.12;
+    if (g.lienInc > 0 || (this.has("bladem") && this.get("bladem").courroux)) {
+      const bm = this.get("bladem");
+      if (g.lienInc > 0) { vuln += 0.5; o.def_ign2 = (o.def_ign2 || 0) + 0.3; }
+      if (bm && bm.courroux) {
+        dmg += 0.5 + (E(bm, 4) ? 0.5 : 0);
+        const autresNih = this.allies.some((x) => x !== bm && x.voie === "Warlock");
+        if (autresNih ? kind === "ult" : a === bm) dmg += 0.75;
+        if (E(bm, 1)) o.res_pen = (o.res_pen || 0) + 0.2;
+        if (E(bm, 2) && kind === "fua") dmg += 0.75;
+      }
+    }
+    if (a.name === "mcdestru" && a.ruptN > 0 && a.scaleAtk) base *= 1 + (0.2 * a.ruptN * a.batk) / Math.max(1, a.atk);
     const ci = this.get("cipher");
     if (ci) {
       vuln += 0.4; // trace de Cipher
@@ -719,6 +732,7 @@ export class Battle {
           sb += owner.superRupture > 0 ? owner.superRupture : 0;
           if (this.has("fugue")) sb += 1;
           if (owner.name === "rappa" && owner.sceau) sb += 0.6;
+          if (g.soutienScene > 0) sb += 1.4; // Pionnier (Harmonie) : rupture extrême, +40 % avec 3 ennemis
           if (dah && (g.partenaire === owner.name || E(dah, 1))) sb += 0.6 * (E(dah, 1) && g.partenaire === owner.name ? 1.4 : 1);
         } else if (dah && this.frag && g.dahZone > 0 && g.partenaire === owner.name) sb += 0.6;
         if (sb) total += NIV80 * ((tg * brkEff) / 10) * (1 + owner.brk + (dah && g.partenaire === owner.name && E(dah, 6) ? 1.5 : 0)) * sb * defm * resm * vuln * bossm;
@@ -886,6 +900,10 @@ export class Battle {
     }
     if (attack && g.apesanteur > 0) g.apesN = Math.min(10, (g.apesN || 0) + 1);
     if (attack && this.has("herta")) hertaTalent(this);
+    if (attack && this.has("bladem") && this.get("bladem").courroux && owner.name !== "bladem") {
+      g.lienInc = 2;
+      bmCharge(this, this.get("bladem"));
+    }
     if (attack && owner.name !== "cipher" && this.has("cipher") && targets[0][0] === "boss") {
       const ci = this.get("cipher");
       if (E(ci, 4)) this.hit(ci, ci.atk * 0.5, "quantum", [["boss", 1, 0]], { kind: "other", attack: false });
@@ -1030,6 +1048,16 @@ export class Battle {
 
   /** Rupture de faiblesse d'un ennemi : Charge de Himeko, E4 de Ruan Mei. */
   surRupture(par) {
+    const mcd = this.get("mcdestru");
+    if (mcd && par === mcd && mcd.ruptN < 2) {
+      mcd.ruptN += 1;
+      mcd.df += 0.1 * (mcd.dfBase || mcd.df / 2);
+    }
+    const mch = this.get("mcharmo");
+    if (mch) {
+      this.gain(mch, 10);
+      this.boss.av += (0.3 * 10000) / this.boss.spd;
+    }
     const rp = this.get("rappa");
     if (rp) {
       this.g.rappaBrk = 2;
@@ -1097,7 +1125,8 @@ export class Battle {
       const bossm = (this.broken ? 2.0 : 0.5) * (0.8 + 0.05 * nw) * (this.broken ? 1.0 : 0.9);
       const fu = this.get("fugue");
       const bonusFu = (fu ? (x.name === this.g.priere ? 0.3 : 0) + ((x.buffs && x.buffs.fugueBrk) > 0 ? (fu.brk >= 2.2 ? 0.12 : 0.06) : 0) : 0)
-        + ((x.buffs && x.buffs.dahBrk) > 0 ? this.g.dahBrkV || 0 : 0);
+        + ((x.buffs && x.buffs.dahBrk) > 0 ? this.g.dahBrkV || 0 : 0)
+        + (this.g.soutienScene > 0 ? 0.3 : 0) + (E(this.get("mcharmo"), 4) && x.name !== "mcharmo" ? 0.15 * this.get("mcharmo").brk : 0);
       return NIV80 * MULT_ELEM[el] * (0.5 + robMax / 40) * (1 + x.brk + bonusFu + ((x.buffs && x.buffs.lingE2) > 0 ? 0.4 : 0)) * (fu && E(fu, 4) && x.name === this.g.priere ? 1.2 : 1) * defm * resm * vuln * bossm * (x.over > 0 ? 0.1 : 1);
     };
     let total = facteur * mult(u, elem);
@@ -1329,6 +1358,9 @@ export class Battle {
     if (fu && fu.alive) f *= 1 - nv(fu, 0.18, "Talent"); // Évitement d'infortune
     if (a.revig > 0) f *= 1 - 0.1; // Bailu, trace : revigorés −10 %
     if (a.name === "yunli" && a.parade) f *= 0.8;
+    if (this.g.mcpReduc > 0) f *= 0.85;
+    if (a.name === "mcpreserv" && (a.buffs.mcpProv || 0) > 0) f *= 0.5;
+    if (a.name === "bladem" && a.courroux) f *= 0.5;
     if (a.name === "boothill" && this.g.confront > 0) f *= 1.15 + (E(a, 4) ? 0.12 : 0);
     if (a.name === "clara") {
       f *= 1 - 0.1; // talent : sous la protection de Svarog
@@ -1340,6 +1372,19 @@ export class Battle {
 
   /** Après une attaque ennemie (src = boss | L | R) : contres (Clara). */
   apresAttaqueEnnemie(src, cibles) {
+    if (this.g.mcpReduc > 0) this.g.mcpReduc -= 1;
+    const mp = this.get("mcpreserv");
+    if (mp && cibles.includes(mp)) mp.magma = Math.min(8, mp.magma + 1);
+    const bmz = this.get("bladem");
+    if (bmz && bmz.courroux && cibles.includes(bmz)) {
+      this.g.lienInc = 2;
+      bmCharge(this, bmz);
+    }
+    const m7 = this.get("march7p");
+    if (m7) for (const x of cibles) if ((x.shield || 0) > 0 && m7.contres < (E(m7, 4) ? 3 : 2)) {
+      m7.contres += 1;
+      this.hit(m7, m7.atk * nv(m7, 1, "Talent") + (E(m7, 4) ? 0.3 * m7.df : 0), "ice", [[src, 1, 10]], { kind: "fua" });
+    }
     const yl = this.get("yunli");
     if (yl && cibles.includes(yl)) {
       this.gain(yl, 15);
@@ -1577,6 +1622,11 @@ export const DEFAUTS = {
   asta: { hp: 3000, atk: 1800, df: 900, spd: 140 },
   tingyun: { hp: 3000, atk: 2500, df: 900, spd: 140 },
   lynx: { hp: 5000, atk: 1200, df: 900, spd: 120 },
+  march7p: { hp: 3500, atk: 1500, df: 2500, spd: 120 },
+  mcdestru: { hp: 3500, atk: 3000, df: 1000, spd: 110, cr: 0.6, cd: 1.4 },
+  mcpreserv: { hp: 3500, atk: 1500, df: 2500, spd: 110 },
+  mcharmo: { hp: 3500, atk: 1500, df: 900, spd: 145, brk: 2.4 },
+  bladem: { hp: 8000, atk: 1200, df: 900, spd: 120, cr: 0.5, cd: 1.5 },
   cipher: { hp: 3200, atk: 2600, df: 900, spd: 170, cr: 0.3, cd: 1.6 },
   hyacine: { hp: 6000, atk: 1200, df: 900, spd: 200, cd: 1.2 },
   cerydra: { hp: 3200, atk: 3500, df: 900, spd: 135 },
@@ -1627,7 +1677,7 @@ const VIT_ATQ = {
   theherta: [99, true], himeko: [96, true], bronya: [99, true], luciole: [104, true], kafka: [100, true],
   seele: [115, true], clara: [90, true], archer: [105, true], hysilens: [102, true], danhengpt: [97, true], phainon: [94, true],
   fuxuan: [100, false], hanya: [110, true], bailu: [98, false], gepard: [92, true],
-  luka: [103, true], hook: [94, true], natasha: [98, false], cipher: [106, true], hyacine: [110, false], cerydra: [99, true], nocterna: [99, false], cyrene: [101, false], ashveil: [106, true], silverwolf: [107, true], boothill: [107, true], rappa: [96, true], dahlia: [96, true], mydei: [95, false], anaxa: [97, true], fugue: [102, true], argenti: [103, true], ratio: [103, true], sparkle: [101, true], micha: [96, true], jade: [103, true], blade: [97, false], yukong: [107, true], jingliu: [96, false], huohuo: [98, false], yunli: [94, true], lingsha: [98, true], herta: [100, true], saber: [101, true], topaz: [110, true], jingyuan: [99, true],
+  luka: [103, true], hook: [94, true], natasha: [98, false], march7p: [101, true], mcdestru: [100, true], mcpreserv: [95, true], mcharmo: [105, true], bladem: [107, false], cipher: [106, true], hyacine: [110, false], cerydra: [99, true], nocterna: [99, false], cyrene: [101, false], ashveil: [106, true], silverwolf: [107, true], boothill: [107, true], rappa: [96, true], dahlia: [96, true], mydei: [95, false], anaxa: [97, true], fugue: [102, true], argenti: [103, true], ratio: [103, true], sparkle: [101, true], micha: [96, true], jade: [103, true], blade: [97, false], yukong: [107, true], jingliu: [96, false], huohuo: [98, false], yunli: [94, true], lingsha: [98, true], herta: [100, true], saber: [101, true], topaz: [110, true], jingyuan: [99, true],
   guinaifen: [106, true], sampo: [102, true], serval: [104, true], asta: [106, true], tingyun: [112, true], lynx: [100, false],
   aglaea: [102, true], dhil: [102, true], yanqing: [109, true], welt: [102, true], march: [102, true], qingque: [98, true], sushang: [107, true], arlan: [102, true], danheng: [110, true], xueyi: [103, true],
 };
@@ -6473,6 +6523,266 @@ KITS.ashveil = {
       s.gain(a, 20);
       a.lastBasic = true;
     }
+  },
+};
+
+
+/* --- March 7th (Préservation) --- compétence : bouclier 57 % DÉF + 760 (3 + 1 tours) à l'allié le
+ * plus exposé (aggro très augmentée s'il a ≥ 30 % PV). Talent : un allié sous bouclier est attaqué
+ * → contre 100 % ATQ (2 fois par tour ; E4 3, +30 % DÉF). Ultime 150 % sur tous, 50 % + 15 % de
+ * chances de geler (E1 +6 énergie par gel). E2 bouclier 24 % + 320 au plus bas au départ ; E6 les
+ * protégés récupèrent 4 % + 106 au début de leur tour. */
+function m7pUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.atk * nv(a, 1.5, "Ultra"), "ice", AOE(20), { kind: "ult" });
+    if (appliqueSi(s, a, nv(a, 0.5, "Ultra") + 0.15)) {
+      s.g.gel = { src: a, mult: nv(a, 0.6, "Ultra") };
+      if (E(a, 1)) s.gain(a, 6);
+    }
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.march7p = {
+  make: (s, st) => {
+    const u = unit("march7p", "ice", st, { energy: 60, ecost: 120, contres: 0 });
+    if (E(u, 2)) s.m7pDepart = true;
+    return u;
+  },
+  ult: m7pUlt,
+  turn(s, a) {
+    a.contres = 0;
+    m7pUlt(s, a);
+    const t = sundayTarget(s, a);
+    if (!((t.buffs.m7pBouclier || 0) > 0) && s.peutPC(1)) {
+      s.depensePC();
+      t.shield = Math.max(t.shield || 0, a.df * nv(a, 0.57, "BPSkill") + nv(a, 760, "BPSkill"));
+      t.buffs.m7pBouclier = 5;
+      if ((t.hp - t.over) / t.max >= 0.3) t.aggroMult = 5;
+      s.cibler(a, [t], true);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "ice", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Pionnier (Destruction) --- compétence 125 % sur la cible et les adjacents ; ultime : Home run
+ * final 270 % + 162 % adjacents (plus fort que Coup d'adieu 450 % avec les bras à PV partagés), +25 %
+ * sur la cible principale (trace). Talent : ATQ +20 % par Rupture infligée (2 ; DÉF +10 % par cumul).
+ * +15 énergie au départ. E4 CRIT +25 % contre un ennemi en Rupture. */
+function mcdUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    const m = nv(a, 2.7, "Ultra");
+    s.hit(a, a.atk * m * 1.25, "phys", [["boss", 1, 30], ["L", nv(a, 1.62, "Ultra") / (m * 1.25), 20], ["R", nv(a, 1.62, "Ultra") / (m * 1.25), 20]], { kind: "ult", cr_bonus: E(a, 4) && s.broken ? 0.25 : 0 });
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.mcdestru = {
+  make: (s, st) => unit("mcdestru", "phys", st, { energy: 75, ecost: 120, ruptN: 0 }),
+  ult: mcdUlt,
+  turn(s, a) {
+    mcdUlt(s, a);
+    const cr = E(a, 4) && s.broken ? 0.25 : 0;
+    if (s.peutPC()) {
+      s.depensePC();
+      s.hit(a, a.atk * nv(a, 1.25, "BPSkill") * 1.25, "phys", [["boss", 1, 20], ["L", 0.8, 10], ["R", 0.8, 10]], { kind: "skill", cr_bonus: cr });
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "phys", [["boss", 1, 10]], { kind: "basic", cr_bonus: cr });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Pionnier (Préservation) --- Volonté du magma : +1 par coup reçu, ATQ normale, compétence
+ * (8 max ; E4 4 au départ) ; à ≥ 4 : ATQ normale renforcée 135 % + 54 % adjacents (consomme 4, soin
+ * 5 %). Chaque ATQ normale / compétence / ultime : bouclier 6 % DÉF + 80 à tous (E2 +2 % + 27).
+ * Compétence : réduction de DGT +50 %, provoque 1 tour ; DGT subis par tous −15 % 1 tour. Ultime :
+ * 100 % ATQ + 150 % DÉF sur tous, ATQ normale suivante renforcée gratuite. Trace : sous bouclier
+ * en début de tour, ATQ +15 % et +5 énergie. E1 ATQ normale +25 % DÉF ; E6 DÉF +10 % (3). */
+function mcpBouclier(s, a) {
+  const v = a.df * (nv(a, 0.06, "Talent") + (E(a, 2) ? 0.02 : 0)) + nv(a, 80, "Talent") + (E(a, 2) ? 27 : 0);
+  for (const x of s.allies) x.shield = Math.min(3 * v, (x.shield || 0) + v);
+  s.cibler(a, s.allies, true);
+}
+function mcpUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.atk * nv(a, 1, "Ultra") + a.df * nv(a, 1.5, "Ultra"), "fire", AOE(20), { kind: "ult" });
+    a.gratuit = true;
+    mcpBouclier(s, a);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.mcpreserv = {
+  make: (s, st) => unit("mcpreserv", "fire", st, { energy: 60, ecost: 120, magma: 0 }),
+  ult: mcpUlt,
+  turn(s, a) {
+    if (E(a, 4) && !a.e4Fait) {
+      a.e4Fait = true;
+      a.magma = 4;
+    }
+    if (a.shield > 0) s.gain(a, 5);
+    if (!((a.buffs.mcpProv || 0) > 0)) a.aggroMult = 1;
+    mcpUlt(s, a);
+    if (a.magma >= 4 || a.gratuit) {
+      if (!a.gratuit) a.magma -= 4;
+      a.gratuit = false;
+      const m = nv(a, 1.35, "Normal");
+      s.hit(a, a.atk * m + (E(a, 1) ? 0.5 * a.df : 0), "fire", [["boss", 1, 20], ["L", 0.4, 10], ["R", 0.4, 10]], { kind: "basic" });
+      s.heal(a, 0.05 * a.max);
+      s.gain(a, 30);
+    } else if (s.peutPC(1) && a.hp < 0.7 * a.max) {
+      s.depensePC();
+      a.magma = Math.min(8, a.magma + 1);
+      a.aggroMult = 1000;
+      a.buffs.mcpProv = 2;
+      s.g.mcpReduc = 2;
+      s.gain(a, 30);
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal") + (E(a, 1) ? 0.25 * a.df : 0), "fire", [["boss", 1, 10]], { kind: "basic" });
+      a.magma = Math.min(8, a.magma + 1);
+      s.gagnePC();
+      s.gain(a, 20);
+    }
+    mcpBouclier(s, a);
+    a.lastBasic = true;
+  },
+};
+
+/* --- Pionnier (Harmonie) --- compétence 50 % puis 4 × 50 % (E6 +2), robustesse ×2 sur la
+ * première. Ultime : Soutien sur scène 3 tours pour tous : effet de Rupture +30 % ; frapper un
+ * ennemi en Rupture convertit la robustesse retirée en DGT de rupture extrême (+40 % avec 3
+ * ennemis, trace). Talent : +10 énergie par Rupture. Trace : Rupture → action ennemie retardée de
+ * 30 %. E1 +1 PC à la 1re compétence ; E2 RÉG +25 % 3 tours au départ ; E4 effet de Rupture des
+ * alliés + 15 % du sien. */
+function mchUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.g.soutienScene = 3;
+    s.cibler(a, s.allies);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.mcharmo = {
+  make: (s, st) => unit("mcharmo", "imag", st, { energy: 70, ecost: 140 }),
+  ult: mchUlt,
+  turn(s, a) {
+    if (s.g.soutienScene > 0) s.g.soutienScene -= 1;
+    mchUlt(s, a);
+    if (s.peutPC()) {
+      s.depensePC();
+      if (E(a, 1) && !a.pcRendu) {
+        a.pcRendu = true;
+        s.gagnePC();
+      }
+      const n = 5 + (E(a, 6) ? 2 : 0);
+      for (let i = 0; i < n; i++) s.hit(a, a.atk * nv(a, 0.5, "BPSkill"), "imag", [[i === 0 ? "boss" : s.choice(["boss", "L", "R"]), 1, i === 0 ? 20 : 5]], { kind: "skill", attack: i === 0 });
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "imag", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* --- Blade Mortenax --- tout sur les PV max. Ultime : Lien incandescent sur tous (DÉF −30 %, DGT
+ * subis +50 %, 2 tours), −20 % PV, zone → Courroux éternel (CRIT +20 %, DGT CRIT +60 %, ATQ normale
+ * 100 % PV + provocation, compétence débloquée, ultime Tenax Per Ignem 350 % PV sur tous) jusqu'au
+ * tour d'un compte à rebours à VIT 70. Compétence (zone, sans PC) : −10 % PV, 72 % PV sur tous +
+ * 4 × 24 %. Talent : en zone, chaque attaque alliée pose Lien incandescent et donne 1 charge ; à 9 :
+ * +25 énergie et une compétence en plus (ATQ de suivi). Traces : 80 d'énergie en excédent, remise
+ * à 75 % au départ et en fin de zone ; en zone : aggro haute, DGT subis −50 %, soins reçus +50 %,
+ * attaqué → Lien et +1 charge ; DGT des alliés +50 % ; avec un autre perso de la Nihilité, DGT
+ * d'ultime des alliés +75 %, sinon les siens +75 %. E1 toutes RÉS −20 % ; E2 ultimes = suivis,
+ * suivis +75 % ; E4 +50 % DGT des alliés ; E6 charge quand il perd des PV. */
+function bmComp(s, a, suivi = false) {
+  if (a.hp <= 1) return;
+  s.lose(a, a.max * 0.1, true);
+  const o = { kind: suivi ? "fua" : "skill" };
+  s.hit(a, a.max * nv(a, 0.72, "BPSkill"), "fire", AOE(10), o);
+  for (let i = 0; i < 4; i++) s.hit(a, a.max * nv(a, 0.24, "BPSkill"), "fire", [[s.choice(["boss", "L", "R"]), 1, 3]], { ...o, attack: false });
+}
+function bmCharge(s, a, n = 1) {
+  a.charge += n;
+  if (a.charge >= 9 && a.hp > 1 && !s.bmEnCours) {
+    a.charge -= 9;
+    s.gain(a, 25);
+    s.bmEnCours = true;
+    bmComp(s, a, true);
+    s.bmEnCours = false;
+  }
+}
+function bmFin(s, a) {
+  a.courroux = false;
+  a.aggroMult = 1;
+  a.cr -= 0.2;
+  a.cd -= 0.6;
+  a.energy = Math.max(a.energy, 0.75 * a.ecost);
+  if (s.compteBm) {
+    s.compteBm.alive = false;
+    s.extra.splice(s.extra.indexOf(s.compteBm), 1);
+    s.compteBm = null;
+  }
+}
+function bmUlt(s, a, free = false) {
+  if (!(free || a.energy >= a.ecost)) return;
+  if (!free) a.energy = Math.min(80, a.energy - a.ecost) + 5;
+  if (a.courroux) {
+    s.hit(a, a.max * nv(a, 3.5, "Ultra"), "fire", AOE(30), { kind: E(a, 2) ? "fua" : "ult" });
+  } else {
+    s.g.lienInc = 2;
+    s.lose(a, a.max * 0.2, true);
+    a.courroux = true;
+    a.aggroMult = 4;
+    a.cr += 0.2;
+    a.cd += 0.6;
+    const c = new U({ name: "comptebm", elem: "fire", hp: 1, spd: 70, energy: null, owner: a });
+    s.compteBm = c;
+    s.extra.push(c);
+  }
+  mom(s, a);
+  tribbieFua(s, a);
+}
+KITS.bladem = {
+  make: (s, st) => unit("bladem", "fire", st, { energy: 120, ecost: 160, charge: 0 }),
+  ult: bmUlt,
+  turn(s, a) {
+    if (s.g.lienInc > 0) s.g.lienInc -= 1;
+    bmUlt(s, a);
+    if (a.courroux && a.hp > 1) {
+      bmComp(s, a);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.max * (a.courroux ? 1 : nv(a, 0.5, "Normal")), "fire", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+KITS.comptebm = {
+  make: () => null,
+  ult: () => {},
+  turn(s, c) {
+    bmFin(s, c.owner);
   },
 };
 
