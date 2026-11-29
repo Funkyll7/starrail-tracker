@@ -41,7 +41,7 @@ const KIT_PAR_NOM = {
   acheron: "acheron", jiaoqiu: "jiaoqiu", pela: "pela", cygnenoir: "blackswan", blackswan: "blackswan",
   lagrandeherta: "theherta", theherta: "theherta", himeko: "himeko",
   pionniersouvenir: "rmc", pionnieresouvenir: "rmc",
-  bronya: "bronya", luciole: "luciole", firefly: "luciole", sam: "luciole",
+  bronya: "bronya", luciole: "luciole", firefly: "luciole", sam: "luciole", kafka: "kafka",
 };
 
 /** Identifiants du jeu (Mihomo `id`) → kit, en secours du nom. */
@@ -51,7 +51,7 @@ const KIT_PAR_ID = {
   1106: "pela", 1307: "blackswan", 1401: "theherta", 1003: "himeko",
   // Pionnier·ère de la Voie du Souvenir (les deux corps).
   8007: "rmc", 8008: "rmc",
-  1101: "bronya", 1310: "luciole",
+  1101: "bronya", 1310: "luciole", 1005: "kafka",
 };
 
 /** Noms du compte qui ne correspondent pas au nom du jeu. */
@@ -89,7 +89,7 @@ export function kitPour({ nom, gameId }) {
 }
 
 export const NOM_KIT = {
-  bronya: "Bronya", luciole: "Luciole",
+  bronya: "Bronya", luciole: "Luciole", kafka: "Kafka",
   castorice: "Castorice", rmc: "Pionnier·ère Souvenir", tribbie: "Tribbie", luocha: "Luocha", sunday: "Sunday",
   ruanmei: "Ruan Mei", gallagher: "Gallagher", aventurine: "Aventurine", robin: "Robin", feixiao: "Feixiao",
   moze: "Moze", acheron: "Acheron", jiaoqiu: "Jiaoqiu", pela: "Pela", blackswan: "Cygne noir",
@@ -300,6 +300,7 @@ export function statsPourSim(perso, delta = {}, hypo = null) {
       brk: pct(s.brk, def.brk ?? 0),
       err: pct(s.err, 0),
       heal: pct(s.heal, 0),
+      ehr: pct(s.ehr, def.ehr ?? 0),
     };
     st.batk = perso.base && perso.base.atk > 0 ? perso.base.atk : st.atk * 0.45;
     return { st, res: Number.isFinite(s.res) ? s.res : 0 };
@@ -307,6 +308,7 @@ export function statsPourSim(perso, delta = {}, hypo = null) {
 
   const { st, res } = construire(eq ? eq.stats : perso.stats || {});
   st.kitNom = kit;
+  st.eidolon = perso.eidolon ?? 0;
   st.vitBase = auto ? auto.vitBase || 100 : baseDe(perso, "spd").v;
   if (auto) st.auto = auto;
 

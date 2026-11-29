@@ -30,6 +30,9 @@
 export const RES = { phys: 0.2, fire: 0.2, ice: 0, light: 0.2, wind: 0, quantum: 0, imag: 0 };
 const ARM_W = { L: new Set(["wind", "imag"]), R: new Set(["ice", "quantum"]) };
 const BOSS_ATK = 663;
+/** Constante de DGT de rupture au niveau 80 et multiplicateurs d'élément (formule du jeu). */
+const NIV80 = 3767.55;
+const MULT_ELEM = { phys: 2, fire: 2, ice: 1, light: 1, wind: 1.5, quantum: 0.5, imag: 0.5 };
 const NW_MAX = 34000;
 
 /** Générateur à graine (mulberry32), mélangé pour que les graines voisines divergent. */
@@ -89,6 +92,10 @@ export class Battle {
       numi: 0, zone: 0, mem: 0, memc: 0.3, sun: 0, beat: 0, rm: 0, rmult: 0, robin: 0, conc: 0,
       jq: 0, pela: 0, bs: 0, besot: 0, newbud: 0, talent: 0, sac: 0, sun_t: null,
     };
+    /** Points de compétence partagés : 3 au départ, 5 au maximum. */
+    this.sp = 3;
+    /** DGT sur la durée : { clé: { src, elem, mult, tours, cible, … } }. */
+    this.dots = {};
     this.kits = new Set(team.map((m) => m.kit));
     for (const m of team) {
       if (!KITS[m.kit] && m.st && m.st.auto) KITS[m.kit] = creerKitAuto(m.kit, m.st.auto);
@@ -96,6 +103,8 @@ export class Battle {
     }
     this.appliquerEffets(team);
     if (this.boucliersDepart) for (const x of this.allies) x.shield = this.boucliersDepart;
+    if (this.torture) for (const x of this.allies) if ((x.ehr || 0) >= 0.75) x.atk += x.batk;
+    if (this.departArcanes) ajoutArcanes(this, 1);
     if (this.has("ruanmei")) {
       for (const x of this.allies) {
         if (x.name === "ruanmei") continue;
@@ -106,8 +115,6 @@ export class Battle {
     }
     this.nw = null;
     this.attacks = 0;
-    /** Points de compétence partagés : 3 au départ, 5 au maximum. */
-    this.sp = 3;
     this.p1 = null;
     if (this.has("castorice")) {
       // Technique de Castorice : −40 % PV à tous, Newbud démarre à 30 %.
@@ -303,7 +310,7 @@ export class Battle {
   hit(a, base, elem, targets, o = {}) {
     const {
       kind = "other", ignore_weak = false, attack = true, dmg_bonus = 0, cd_bonus = 0,
-      cr_bonus = 0, def_ign = 0, res_pen = 0, extra_mult = 1,
+      cr_bonus = 0, def_ign = 0, res_pen = 0, extra_mult = 1, dot = false,
     } = o;
     const g = this.g;
     const owner = a.mem ? a.owner : a;
@@ -322,6 +329,7 @@ export class Battle {
     }
     if (g.robin > 0) dmg += 0.5;
     if (g.nerfs > 0) cd += 0.15;
+    if (g.bsEquipe) dmg += g.bsEquipe; // Cygne noir : +60 % de ses chances d'app. (max 72 %)
     if (this.has("bronya")) {
       dmg += 0.1; // trace « Puissance militaire »
       if (g.bron > 0 && owner.name === g.bron_t) dmg += 0.66;
@@ -358,7 +366,7 @@ export class Battle {
     if (this.nw) pen += 0.2;
     if (a.name === "acheron" && (a.buffs.ult || 0) > 0) pen += 0.2;
     const vuln = 1 + (g.zone > 0 ? 0.3 : 0) + (g.jq > 0 ? 0.35 : 0);
-    let ign = def_ign + (this.buff === "force" && a.mem ? 0.2 : 0) + (g.pela > 0 ? 0.42 : 0);
+    let ign = def_ign + (this.buff === "force" && a.mem ? 0.2 : 0) + (g.pela > 0 ? 0.42 : 0) + (g.bsDef > 0 ? 0.208 : 0);
     if (owner.name === "castorice" && owner.fleur) ign += 0.3; // cône signature
     if (a.mem) ign += g.memoIgn || 0;
     const defm = 100 / ((90 + 20) * Math.max(0, 1 - ign) + 100);
@@ -371,22 +379,28 @@ export class Battle {
     let total = 0;
     const tru = 1 + (g.mem > 0 && owner.name === "castorice" && this.has("rmc") ? 0.34 : 0);
     for (const [tgt, m, tg] of targets) {
-      const crit = this.rand() < cr ? 1 + cd : 1;
+      const crit = !dot && this.rand() < cr ? 1 + cd : 1;
       const resm = 1 - RES[elem] + pen;
       const nw = tgt === "boss" ? this.nweak() : 2;
       let bossm = (this.broken ? 2.0 : 0.5) * (0.8 + 0.05 * nw) * (this.broken ? 1.0 : 0.9);
       if (tgt === "boss" && !this.frag && !this.broken) bossm *= 0.1;
       total += base * m * dmg * crit * defm * resm * vuln * bossm * over * tru * extra_mult;
+      // Super-rupture (Luciole en Combustion…) : la robustesse « retirée » à une cible
+      // déjà en Rupture devient des DGT de super-rupture.
+      if (tg > 0 && tgt === "boss" && this.broken && owner.superRupture > 0) {
+        total += NIV80 * ((tg * brkEff) / 10) * (1 + owner.brk) * owner.superRupture * defm * resm * vuln * bossm;
+      }
       if (tg > 0) {
         if (tgt === "boss") {
           if ((this.frag || this.broken) && !this.broken && (ignore_weak || this.hasWeak("boss", elem) || o.faible)) {
             this.tough -= tg * brkEff;
+            this.casseur = { u: owner, elem };
           }
         } else {
           const arm = this.arms[tgt];
           if (!arm.br && (ignore_weak || ARM_W[tgt].has(elem))) {
             arm.t -= tg * brkEff;
-            if (arm.t <= 0) this.breakArm(tgt);
+            if (arm.t <= 0) this.breakArm(tgt, owner, elem);
           }
         }
       }
@@ -436,6 +450,16 @@ export class Battle {
       }
     }
     this.check();
+    if (attack && owner.name !== "kafka" && this.has("kafka") && !a.dotEnCours) {
+      const k = this.get("kafka");
+      if (k.fua > 0 && !this.fuaKafkaEnCours) {
+        this.fuaKafkaEnCours = true;
+        k.fua -= 1;
+        kafkaSuivi(this, k);
+        this.fuaKafkaEnCours = false;
+      }
+    }
+    if (attack && a.name === "blackswan" && targets.some((t) => t[0] === "boss") && this.rand() < 0.65) ajoutArcanes(this, 5);
     if (this.fuaFeixiao) {
       this.fuaFeixiao = false;
       const fx = this.get("feixiao");
@@ -446,10 +470,11 @@ export class Battle {
     return total;
   }
 
-  breakArm(k) {
+  breakArm(k, par = null, elem = null) {
     const arm = this.arms[k];
     arm.br = true;
     arm.t = 0;
+    if (par) this.degatsRupture(par, elem, 60, k);
     this.tough -= 70;
     this.pool -= 0.03 * this.H;
     if (this.frag) for (const x of this.allies) this.heal(x, x.max * 0.3);
@@ -461,9 +486,34 @@ export class Battle {
     if (this.frag && !this.broken && (this.bubble <= 0 || this.tough <= 0)) this.pop();
   }
 
+  /**
+   * DGT de rupture de faiblesse (formule du jeu) : 3767,55 (niv. 80) × multiplicateur
+   * d'élément × (0,5 + robustesse max / 40) × (1 + effet de Rupture) × DÉF × RÉS ×
+   * vulnérabilité × état du boss. Ruan Mei ajoute 120 % de ses propres DGT de rupture
+   * de glace (talent) ; Ivresse de Gallagher : +12 %.
+   */
+  degatsRupture(u, elem, robMax, tgt = "boss") {
+    const mult = (x, el) => {
+      const defm = 100 / ((90 + 20) + 100);
+      const resm = 1 - RES[el] + (this.g.numi > 0 ? 0.24 : 0) + (this.g.rmult > 0 ? 0.25 : 0) + (this.nw ? 0.2 : 0);
+      const vuln = 1 + (this.g.zone > 0 ? 0.3 : 0) + (this.g.jq > 0 ? 0.35 : 0) + (this.g.besot > 0 ? 0.12 : 0);
+      const nw = tgt === "boss" ? this.nweak() : 2;
+      const bossm = (this.broken ? 2.0 : 0.5) * (0.8 + 0.05 * nw) * (this.broken ? 1.0 : 0.9);
+      return NIV80 * MULT_ELEM[el] * (0.5 + robMax / 40) * (1 + x.brk) * defm * resm * vuln * bossm * (x.over > 0 ? 0.1 : 1);
+    };
+    let total = mult(u, elem);
+    const rm = this.get("ruanmei");
+    if (rm) total += 1.2 * mult(rm, "ice");
+    this.pool -= total;
+    this.say(`DGT de rupture (${elem}) : ${Math.round(total)}`);
+  }
+
   pop() {
+    const parRobustesse = this.tough <= 0 && this.casseur;
     this.frag = false;
     this.broken = true;
+    if (parRobustesse) this.degatsRupture(this.casseur.u, this.casseur.elem, 800);
+    this.casseur = null;
     this.bubble = 0;
     this.pool -= 0.15 * this.H;
     this.boss.av += (0.5 * 10000) / this.boss.spd; // action retardée
@@ -473,7 +523,37 @@ export class Battle {
 
   /* --------------------------- tour du boss --------------------------- */
 
+  /** DGT sur la durée : chaque effet frappe au début du tour du boss. */
+  dotsTick(cible = "boss") {
+    for (const [k, d] of Object.entries(this.dots)) {
+      if ((d.cible || "boss") !== cible) continue;
+      this.dotFrappe(d, 1);
+      if (d.tick) d.tick(this, d);
+      d.tours -= 1;
+      if (d.tours <= 0) delete this.dots[k];
+    }
+  }
+
+  dotFrappe(d, fraction) {
+    const src = d.src;
+    const base = (typeof d.mult === "function" ? d.mult(this, d) : d.mult) * src.atk * fraction;
+    const bonus = (d.bonus || 0) + (this.g.dotBonus || 0) + (this.g.kafkaE1 > 0 ? 0.3 : 0) + (this.g.epiphanie > 0 ? 0.25 : 0);
+    this.hit(src, base, d.elem, [[d.cible || "boss", 1, 0]], { kind: "dot", attack: false, dot: true, dmg_bonus: bonus, def_ign: d.ign ? d.ign(this) : 0 });
+    // Talent de Cygne noir : chaque instance de DoT a 65 % de chances d'ajouter 1 Arcane.
+    if (this.has("blackswan") && this.rand() < 0.65) ajoutArcanes(this, 1);
+  }
+
+  /** Fait exploser immédiatement les DoT présents (Kafka). */
+  detoner(fraction) {
+    for (const d of Object.values(this.dots)) this.dotFrappe(d, fraction);
+  }
+
+  poserDot(cle, d) {
+    this.dots[cle] = { ...(this.dots[cle] || {}), ...d };
+  }
+
   bossTurn() {
+    this.dotsTick();
     if (this.broken) {
       this.broken = false;
       this.tough = 800;
@@ -523,6 +603,8 @@ export class Battle {
   }
 
   armTurn() {
+    this.dotsTick("L");
+    this.dotsTick("R");
     for (const k of ["L", "R"]) if (this.arms[k].br) this.arms[k] = { t: 60, br: false };
     const live = this.allies.filter((a) => a.alive);
     for (let i = 0; i < 2; i++) {
@@ -648,21 +730,22 @@ export const DEFAUTS = {
   acheron: { hp: 2965, atk: 3600, df: 1160, spd: 103, cr: 0.694, cd: 2.402, dmg: 0.1 },
   jiaoqiu: { hp: 3753, atk: 1894, df: 1100, spd: 139, cr: 0.1, cd: 1.0 },
   pela: { hp: 3000, atk: 2000, df: 1100, spd: 130, cr: 0.1, cd: 1.0 },
-  blackswan: { hp: 3096, atk: 2763, df: 1100, spd: 146, cr: 0.1, cd: 1.0 },
+  blackswan: { hp: 3096, atk: 2763, df: 947, spd: 146, cr: 0.143, cd: 0.5, dmg: 0.532, ehr: 1.291 },
+  kafka: { hp: 3467, atk: 3471, df: 1078, spd: 149, cr: 0.108, cd: 0.5, dmg: 0.628, ehr: 0.771 },
   theherta: { hp: 3613, atk: 3251, df: 1160, spd: 108, cr: 0.46, cd: 1.938, dmg: 0.22 },
   himeko: { hp: 3122, atk: 4047, df: 1033, spd: 98, cr: 0.25, cd: 1.744, dmg: 0.3 },
   bronya: { hp: 4682, atk: 1829, df: 1077, spd: 131, cr: 0.137, cd: 1.848 },
   luciole: { hp: 2750, atk: 2741, df: 1549, spd: 164, cr: 0.079, cd: 0.5, brk: 1.77 },
 };
 
-const CHAMPS = ["hp", "atk", "df", "spd", "cr", "cd", "dmg", "brk", "err"];
+const CHAMPS = ["hp", "atk", "df", "spd", "cr", "cd", "dmg", "brk", "err", "ehr"];
 
 /** VIT de base (données du jeu 4.7) et « ses dégâts dépendent de l'ATQ ? ». */
 const VIT_ATQ = {
   castorice: [95, false], rmc: [103, true], tribbie: [96, false], luocha: [101, true], sunday: [96, true],
   ruanmei: [104, true], gallagher: [98, true], aventurine: [106, false], robin: [102, true], feixiao: [112, true],
   moze: [111, true], acheron: [101, true], jiaoqiu: [98, true], pela: [105, true], blackswan: [102, true],
-  theherta: [99, true], himeko: [96, true], bronya: [99, true], luciole: [104, true],
+  theherta: [99, true], himeko: [96, true], bronya: [99, true], luciole: [104, true], kafka: [100, true],
 };
 
 function unit(name, elem, st, extra = {}) {
@@ -1190,7 +1273,7 @@ function achUlt(s, a, free = false) {
   if (a.stacks >= 9 || free) {
     if (!free) a.stacks = 0;
     a.buffs.ult = 1;
-    const nih = ["jiaoqiu", "pela", "blackswan"].filter((n) => s.get(n)).length;
+    const nih = ["jiaoqiu", "pela", "blackswan", "kafka"].filter((n) => s.get(n)).length;
     const mult = nih >= 2 ? 1.6 : 1.15;
     for (let i = 0; i < 3; i++) s.hit(a, a.atk * (0.24 + 0.15 * 3), "light", [["boss", 1, 5]], { kind: "ult", ignore_weak: true, extra_mult: mult, dmg_bonus: 0.9, attack: i === 0 });
     s.hit(a, a.atk * 1.2, "light", AOE(5), { kind: "ult", ignore_weak: true, extra_mult: mult, dmg_bonus: 0.9, attack: false });
@@ -1251,7 +1334,127 @@ function nihil(name, elem, key, dmgmult) {
 }
 nihil("jiaoqiu", "fire", "jq", 1.0);
 nihil("pela", "ice", "pela", 1.0);
-nihil("blackswan", "wind", "bs", 1.2);
+/* --- Kafka (version renforcée, E2 — données du jeu 4.7) ---
+ * Compétence 160 % + 60 % adjacents, fait exploser les DoT de la cible à 75 %.
+ * Ultime 80 % sur tous, Stupéfaction (290 % ATQ par tour, 2 tours) puis explosion à 120 %.
+ * Talent : ATQ de suivi 140 % après l'attaque d'un coéquipier (2 charges, +1 à la fin de
+ * son tour, +1 après l'ultime), applique Stupéfaction et fait exploser les DoT à 80 %.
+ * Trace : alliés à ≥ 75 % de chances d'app. → ATQ +100 %. E1 : DoT subis +30 % 2 tours
+ * après le suivi. E2 : DoT des alliés +25 %.
+ */
+function stupefier(s, k, cibles) {
+  for (const c of cibles) s.poserDot(`choc:${c}`, { src: k, elem: "light", mult: 2.9, tours: 2, cible: c });
+}
+function kafkaSuivi(s, k) {
+  s.hit(k, k.atk * 1.4, "light", [["boss", 1, 10]], { kind: "fua" });
+  stupefier(s, k, ["boss"]);
+  s.detoner(0.8);
+  if (k.eidolon >= 1) s.g.kafkaE1 = 2;
+  s.gain(k, 10);
+}
+function kafkaUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.atk * 0.8, "light", AOE(20), { kind: "ult" });
+    stupefier(s, a, ["boss", "L", "R"]);
+    s.detoner(1.2);
+    a.fua = Math.min(2, a.fua + 1);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.kafka = {
+  make: (s, st) => {
+    const u = unit("kafka", "light", st, { energy: 60, ecost: 120, fua: 2, eidolon: st.eidolon ?? 0 });
+    if ((st.eidolon ?? 0) >= 2) s.g.dotBonus = (s.g.dotBonus || 0) + 0.25;
+    s.torture = true;
+    return u;
+  },
+  ult: kafkaUlt,
+  turn(s, a) {
+    kafkaUlt(s, a);
+    if (s.peutPC()) {
+      s.depensePC();
+      s.hit(a, a.atk * 1.6, "light", [["boss", 1, 20], ["L", 0.375, 10], ["R", 0.375, 10]], { kind: "skill" });
+      s.detoner(0.75);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk, "light", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+    a.fua = Math.min(2, a.fua + 1);
+    if (s.g.kafkaE1 > 0) s.g.kafkaE1 -= 1;
+  },
+};
+
+/* --- Cygne noir (version renforcée, E0 — données du jeu 4.7) ---
+ * Arcanes : DoT de vent 240 % ATQ + 12 % par cumul (50 max), ignore 20 % DÉF, 180 % ATQ
+ * aux adjacents (les bras), puis cumuls divisés par 2 (sauf Épiphanie). +1 cumul (65 %)
+ * à chaque instance de DoT ; +5 cumuls (65 %) quand elle attaque ; 1 au départ.
+ * Compétence 90 % éventail, DÉF −20,8 % 3 tours. Ultime : Épiphanie 2 tours (+25 % DGT
+ * subis pendant le tour ennemi, cumuls non divisés, +1 cumul bonus à 50 %), 120 % zone.
+ * Trace : DGT de tous les alliés +60 % de ses chances d'app. (max 72 %).
+ */
+function ajoutArcanes(s, n) {
+  let ajout = n;
+  if (s.g.epiphanie > 0) for (let i = 0; i < n; i++) if (s.rand() < 0.5) ajout += 1;
+  s.g.arcanes = (s.g.arcanes || 0) + ajout;
+  const bs = s.get("blackswan");
+  if (bs && !s.dots.arcanes) {
+    s.poserDot("arcanes", {
+      src: bs, elem: "wind", tours: 99, cible: "boss",
+      mult: (b) => 2.4 + 0.12 * Math.min(50, b.g.arcanes || 0),
+      ign: () => 0.2,
+      tick: (b) => {
+        // 180 % aux cibles adjacentes (les deux bras, PV partagés).
+        for (const c of ["L", "R"]) b.hit(bs, bs.atk * 1.8, "wind", [[c, 1, 0]], { kind: "dot", attack: false, dot: true, def_ign: 0.2, dmg_bonus: (b.g.dotBonus || 0) + (b.g.epiphanie > 0 ? 0.25 : 0) });
+        b.g.arcanes = Math.min(50, b.g.arcanes);
+        if (!(b.g.epiphanie > 0)) b.g.arcanes = Math.max(1, Math.floor(b.g.arcanes / 2));
+        if (b.g.epiphanie > 0) b.g.epiphanie -= 1;
+      },
+    });
+  }
+}
+function bsUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.g.epiphanie = 2;
+    s.hit(a, a.atk * 1.2, "wind", AOE(20), { kind: "ult" });
+    s.g.bsDef = 3;
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.blackswan = {
+  make: (s, st) => {
+    const u = unit("blackswan", "wind", st, { energy: 60, ecost: 120 });
+    s.g.bsEquipe = Math.min(0.72, 0.6 * (st.ehr || 0));
+    s.g.bsDef = 3;
+    s.departArcanes = true;
+    return u;
+  },
+  ult: bsUlt,
+  turn(s, a) {
+    bsUlt(s, a);
+    if (s.peutPC()) {
+      s.depensePC();
+      s.hit(a, a.atk * 0.9, "wind", AOE(10), { kind: "skill" });
+      s.g.bsDef = 3;
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk, "wind", [[!s.arms.L.br ? "L" : "boss", 1, 10]], { kind: "basic" });
+      s.g.bsDef = 3;
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+    if (s.g.bsDef > 0) s.g.bsDef -= 1;
+  },
+};
 
 /* --- La Grande Herta (E0) + Himeko --- */
 function hertaUlt(s, a, free = false) {
@@ -1367,6 +1570,7 @@ function lucioleUlt(s, a, free = false) {
     if (!free) a.energy = 0;
     a.cc = true;
     a.ccFin = s.t + 10000 / 70;
+    a.superRupture = a.brk >= 3 ? 0.5 : a.brk >= 1.5 ? 0.35 : 0;
     a.spd += 60;
     a.av = 0;
     mom(s, a);
@@ -1380,6 +1584,7 @@ KITS.luciole = {
   turn(s, a) {
     if (a.cc && s.t >= a.ccFin) {
       a.cc = false;
+      a.superRupture = 0;
       a.spd -= 60;
     }
     lucioleUlt(s, a);

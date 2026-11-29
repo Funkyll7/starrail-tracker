@@ -47,6 +47,7 @@ export const UTILES = {
   himeko: ["atk_pct", "cr", "cd", "spd"],
   bronya: ["cd", "spd"],
   luciole: ["atk_pct", "brk", "spd"],
+  kafka: ["atk_pct", "spd"],
 };
 
 /** Base (perso + cône) d'une stat : exacte après import UID, estimée sinon. */

@@ -603,7 +603,7 @@
   "kafka": {
    "id": "kafka",
    "nom": "Kafka",
-   "kit": null,
+   "kit": "kafka",
    "element": "lightning",
    "voie": "Nihilité",
    "rarete": 5,
@@ -644,7 +644,7 @@
    "reliques": [],
    "source": "uid",
    "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "maj": "2026-11-29T18:20:00.000Z"
   },
   "danhengpermansorterrae": {
    "id": "danhengpermansorterrae",
