@@ -32,6 +32,8 @@ assets/js/
       sets.js               catalogue des sets (4p, types 2p, planaires) et de leurs effets
       catalogue-cones.js    cônes Souvenir / Harmonie / Abondance aux effets VÉRIFIÉS
       kits-auto.js          GÉNÉRÉ : kit générique de chacun des 99 persos du jeu (cf. §5 ter)
+      eidolons-jeu.js       GÉNÉRÉ : niveaux relevés par E3/E5 + effets chiffrés des E1/2/4/6 (cf. §5 quater)
+      eidolons.js           nv() (paramètre au niveau atteint), E(), effets génériques, couverture
       palier.js             optimiseur « quels rolls pour tel score »
       optimiseur.js         « tout essayer » : cônes possédés → sets → rolls
       recherche.js          « Top 3 » : toutes les équipes du compte × bonus, puis équipement
@@ -54,7 +56,7 @@ data/
   import/                   réponses Mihomo brutes écrites par le workflow Import UID
 .github/workflows/import-uid.yml   secours d'import côté GitHub
 tools/
-  extraire_donnees.py       données du jeu (StarRailRes) → data/reference/ + kits-auto.js
+  extraire_donnees.py       données du jeu (StarRailRes) → data/reference/ + kits-auto.js + eidolons-jeu.js
   battle.py                 ANCIENNE référence Python (figée au 2026-11-29 ; le JS fait foi depuis)
   calibrate.py              calage (H, K, Hh) sur les runs réelles (référence Python)
   calibrate.mjs             recalage en JS, en simulant COMME LE SITE (stats et sets du compte)
@@ -121,13 +123,16 @@ et refusionne en cas de conflit 409/422.
   dans `DEFAUTS`, le même kit dans `battle.py`, son nom et son id de jeu dans
   `profils.js`, ses sous-stats utiles dans `palier.js › UTILES`.
 
-### Vérification (2026-11-29)
+### Vérification (2026-11-29, après eidolons)
 
 | Run réelle | AV réel | Simulé (médiane, p10–p90) |
 | --- | --- | --- |
-| Castorice / Pionnier / Tribbie / Luocha, Force | 1255 (record) | 1396 (1271–1803) — le record est une bonne run |
-| Castorice / Sunday / Pionnier / Luocha, Force | 1632 | 1644 (1471–échec) |
-| Castorice / Pionnier / Tribbie / Luocha, Innervation | 1385 | 1398 (1225–1516) |
+| Castorice / Pionnier / Tribbie / Luocha, Force | 1255 (record) | 1261 (942–1562) |
+| Castorice / Sunday / Pionnier / Luocha, Force | 1632 | 1555 (1176–1829) |
+| Castorice / Pionnier / Tribbie / Luocha, Innervation | 1385 | 1312 (920–1544) |
+
+Les trois runs restent dans la fourchette simulée sans recalage. (Les eidolons du
+Pionnier E6 sont maintenant comptées exactement : niveaux E3/E5 de Mem, E4.)
 
 Python et JS donnent les mêmes médianes à quelques AV près (seul le générateur
 aléatoire diffère).
@@ -188,36 +193,74 @@ Moteur — modélisé : ordre des tours à l'AV, énergie (attaque 20, compéten
 coup reçu 10, RÉG), **points de compétence** (3 au départ, 5 max ; les soutiens en
 gardent 1 pour le DPS), boucliers, surcharge, soins, réserve de PV d'Aile du néant,
 robustesse et efficacité de Rupture, bulle / Parfum / Rupture du boss, avance d'action.
-Moteur — PAS encore : DGT de rupture et super-rupture (l'effet de Rupture n'agit donc
-sur rien), DGT sur la durée (DoT), chances d'application des malus, valeurs exactes de
-robustesse par capacité (valeurs standard du jeu utilisées : 10/20/30, 10 en zone),
+Moteur — modélisé aussi (29/11) : DGT de rupture (formule du jeu, niv. 80) et
+super-rupture, DGT sur la durée (tic au tour de l'ennemi, détonation), **eidolons E0 à
+E6** de chaque perso (§5 quater).
+Moteur — PAS encore : chances d'application des malus (toujours appliqués), valeurs
+exactes de robustesse par capacité (valeurs standard du jeu : 10/20/30, 10 en zone),
 attaques exactes du boss (estimées).
 
 | Perso | Modèle | Ce qui manque encore |
 | --- | --- | --- |
-| Castorice | fidèle (E0) | eidolons ; durée réelle des cumuls du talent (toujours 3) |
-| Pionnier Souvenir | approché | Mem n'est pas une vraie unité (charge estimée) ; ATQ normale renforcée « Ensemble, traçons demain » |
-| Tribbie | fidèle (E0) | — |
-| Luocha | fidèle (E0) | eidolons |
-| Sunday | fidèle (E0) | énergie rendue par l'ultime aux cibles à énergie |
-| Feixiao | fidèle (E0) | choix exact Éclair / Hache selon la Rupture (90 % retenu) |
-| Ruan Mei | approché | Floraison incomplète, DGT de rupture |
-| Robin | fidèle (E0) | +25 % DGT CRIT des ATQ de suivi pendant le Concerto |
-| Aventurine | approché | Paris aveugles (estimés) |
-| Gallagher | approché | bonus de soins selon l'effet de Rupture |
-| Acheron | approché | Étreinte écarlate cumul par cumul |
-| Jiaoqiu, Pela, Cygne noir, Moze, La Grande Herta, Himeko | approché | DoT, cumuls (Charbons, Arcanes, Interprétation…), ATQ de suivi |
-| Bronya | fidèle (E0) | — |
-| Luciole | approché | super-rupture |
-| tous les autres (80) | générique | buffs, malus, ATQ de suivi, transformations, talents |
+Colonne « Eidolons » : ✓ = E1 à E6 toutes prises en compte (celles sans effet dans ce
+combat — résistance aux effets, ennemi vaincu… — sont notées « sans effet »).
 
-Prochaines étapes, dans l'ordre : (1) moteur : DGT de rupture + super-rupture, DoT ;
-(2) kits exacts des persos du compte (Phainon, Archer, Seele, Kafka, Hysilens, Clara,
+| Perso | Modèle | Eidolons | Ce qui manque encore |
+| --- | --- | --- | --- |
+| Castorice | fidèle | ✓ (E2 : Ardeur, E6 : rebonds, faiblesse ignorée) | durée réelle des cumuls du talent (toujours 3) |
+| Pionnier Souvenir | approché | ✓ | Mem n'est pas une vraie unité (charge estimée) ; ATQ normale renforcée |
+| Tribbie | fidèle | ✓ | — |
+| Luocha | fidèle | ✓ (E4 : DGT du boss −12 %) | — |
+| Sunday | fidèle | ✓ (E6 : 3 cumuls de CRIT, CRIT > 100 % → DGT CRIT) | énergie rendue par l'ultime aux cibles à énergie |
+| Feixiao | fidèle | ✓ | choix exact Éclair / Hache selon la Rupture (90 % retenu) |
+| Ruan Mei | approché | ✓ | Floraison incomplète |
+| Robin | fidèle | ✓ (E1 n'est plus supposée acquise) | +25 % DGT CRIT des ATQ de suivi pendant le Concerto |
+| Aventurine | approché | ✓ | Paris aveugles (estimés) |
+| Gallagher | approché | ✓ (E2 sans effet) | bonus de soins selon l'effet de Rupture |
+| Achéron | approché | ✓ | Étreinte écarlate cumul par cumul |
+| Kafka | fidèle (renforcée) | ✓ | — |
+| Cygne noir | fidèle (renforcée) | ✓ (E2 sans effet : bras à PV partagés) | — |
+| Jiaoqiu, Pela | approché | ✓ | rotation générique de la Nihilité |
+| Moze | approché | ✓ | Proie et ATQ de suivi déclenchées par les alliés |
+| La Grande Herta | approché | ✓ (E1 : 37 cumuls retenus) | Interprétation cumul par cumul |
+| Himeko | approché | ✓ (talent ajouté : Charge sur Rupture) | — |
+| Bronya | fidèle | ✓ (E4 : boss rarement faible au vent) | — |
+| Luciole | approché | ✓ | — |
+| tous les autres (79) | générique | E3/E5 exactes ; E1/2/4/6 : 117 sur 396 lues (≈) | buffs, malus, ATQ de suivi, transformations, talents |
+
+Prochaines étapes, dans l'ordre : (1) ~~moteur : DGT de rupture + super-rupture, DoT~~
+(fait) ; ~~eidolons~~ (fait) ; (2) kits exacts des persos du compte (Phainon, Archer, Seele, Kafka, Hysilens, Clara,
 Fu Xuan, Dan Heng • PT, Aha…) ; (3) le reste du jeu.
 
 Limite connue : le remplissage de la bulle par les coups du boss n'est calé que sur
 des équipes Castorice (qui se vident elles-mêmes leurs PV). Les équipes sans perte de
 PV volontaire sont donc les moins sûres du modèle.
+
+## 5 quater. Eidolons (E0 à E6, n'importe quel compte)
+
+Le site devant servir à d'autres joueurs, chaque perso est simulé avec SON eidolon
+(saisie ou import UID), et l'on peut simuler n'importe quel rang.
+
+1. **E3 / E5 — niveaux de compétence.** `eidolons-jeu.js › NIVEAUX` liste, pour chaque
+   perso, les compétences que le jeu relève (`level_up_skills`) avec leurs paramètres
+   au niveau max sans eidolon et avec. Dans les kits, chaque constante du jeu passe par
+   `nv(unité, valeur, type)` : la valeur est retrouvée dans la table et remplacée par sa
+   valeur relevée si l'eidolon est atteinte. Exact pour les DGT comme pour les buffs.
+   Les kits génériques passent leurs multiplicateurs par la même fonction.
+2. **E1, E2, E4, E6 — kits écrits à la main** : chaque effet est codé dans battle.js
+   (`E(unité, n)`), y compris les tours supplémentaires, les DGT du boss réduits, les
+   cumuls, les durées prolongées.
+3. **Kits génériques** : `EFFETS_GENERIQUES` lit dans les textes les effets chiffrés
+   simples (VIT, CRIT, DGT CRIT, DGT, ATQ, DÉF ignorée, PÉN / réduction de RÉS,
+   vulnérabilité, énergie). Conditions supposées remplies : marqué « ≈ » dans la fiche.
+4. **Scénario « et si »** (`ui/scenario.js`, onglets Équipes / Palier / Top 3) : eidolons
+   du compte, même rang pour tous (E0 = sans eidolon) ou perso par perso. Le compte
+   n'est jamais modifié ; seule la copie envoyée aux calculs l'est. Les runs réelles
+   sont toujours comparées aux eidolons du compte.
+
+Exemple (Kafka / Cygne noir / Robin / Luocha, Élan, moyenne) : tous E0 2616 pts ·
+compte (Kafka E2, Robin E2) 2927 · tous E6 3154. Le test `test_domaine.mjs` vérifie
+E0 < compte < E6 et des valeurs exactes (Kafka E3 : compétence 160 % → 176 %).
 
 ## 6. Les optimiseurs
 
@@ -302,12 +345,18 @@ d'où les deux secours (collage, workflow GitHub).
   fragile / timing. Luocha : caverne 2p ATQ + 2p VIT (dit par le joueur), planaire et
   cône à renseigner.
 
+- **2026-11-29** — eidolons E0 à E6 dans la simulation (§5 quater) + scénario « et si »
+  pour un site ouvert à tous ; Kafka et Cygne noir en kits exacts sur le moteur de DoT ;
+  talent de Himeko ; Charbons ardents de Jiaoqiu en Brûlure. Robin E1 et Pionnier E6
+  n'étaient plus « supposées » : elles dépendent maintenant de l'eidolon réelle.
+
 ## 9. Limites connues
 
 - Un seul boss simulé (AS 4.7, Nœud 2). Le Nœud 1 se note mais ne se simule pas.
 - Kits simplifiés (rotations fixes, pas de choix de cible fin) ; plusieurs persos
   possédés ne sont pas modélisés (Aha, Phainon, Kafka, Dan Heng • PT, Luciole…).
-- Eidolons : pris en compte seulement via les stats du panneau.
+- Eidolons : exactes pour les kits écrits à la main ; approchées (≈) ou absentes (–)
+  pour une partie des E1/2/4/6 des kits génériques (voir la fiche de chaque perso).
 - Cônes : seulement Souvenir, Harmonie, Abondance, et seulement ceux aux effets
   vérifiés ; plusieurs effets sont simplifiés (champ `approx` du catalogue).
 - Politique de jeu fixe (ultime dès que prêt, cibles fixes) : d'où le garde-fou

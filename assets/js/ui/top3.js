@@ -12,6 +12,7 @@ import { vivier, BUFFS as LISTE_BUFFS, combinaisons, departs, SEUIL_COMPLET } fr
 import { niveauSim, aDesStats } from "../domain/sim/profils.js";
 import { BUFFS, BUFFS_AIDE, champ, histogramme, progression, pastilleElement, nomPerso } from "./commun.js";
 import { blocOptions } from "./palier.js";
+import { blocScenario, persosPourCalcul, bandeauScenario } from "./scenario.js";
 import { cibleNoeud2 } from "./equipes.js";
 
 const etat = { resultat: null, enCours: false, exclus: [] };
@@ -53,7 +54,7 @@ export function rendreTop3(ctx, racine) {
     const t0 = Date.now();
     try {
       const r = await chercherTop3(
-        { personnages: persos, inventaire: compte.data.cones || [], ensemble: ctx.boss.calage.ensemble, cible: etat.cible, exclus: etat.exclus, equipes: compte.equipes },
+        { personnages: persosPourCalcul(compte), inventaire: compte.data.cones || [], ensemble: ctx.boss.calage.ensemble, cible: etat.cible, exclus: etat.exclus, equipes: compte.equipes },
         (p) => {
           const f = p.etape === "crible" || p.etape === "recherche" ? 0.7 * (p.fait / (p.total || 1)) : p.etape === "bonus" ? 0.7 : p.etape === "affinage" ? 0.7 + 0.05 * (p.fait / p.total) : 0.75 + 0.25 * Math.min(1, (p.fait || 0) / (p.total || 1));
           prog.maj(f, `${p.etape} · ${nb(p.fait)}/${nb(p.total)} · ${Math.round((Date.now() - t0) / 1000)} s`);
@@ -69,6 +70,11 @@ export function rendreTop3(ctx, racine) {
   };
 
   remplir(racine,
+    blocScenario(ctx, () => {
+      etat.resultat = null;
+      ctx.rafraichir();
+    }),
+    etat.resultat ? bandeauScenario(compte) : null,
     h("section", { class: "carte" },
       h("h2", {}, "Les 3 meilleures possibilités de mon compte"),
       h("p", { class: "aide" },

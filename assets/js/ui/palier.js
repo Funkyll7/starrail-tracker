@@ -14,6 +14,7 @@ import { coneDe } from "../domain/sim/profils.js";
 import { VOIE_KIT } from "../domain/sim/catalogue-cones.js";
 import { NOM_STAT } from "../domain/mihomo.js";
 import { BUFFS, champ, histogramme, progression, nomPerso } from "./commun.js";
+import { blocScenario, persosPourCalcul, bandeauScenario } from "./scenario.js";
 
 const etat = { resultat: null, enCours: false, equipe: null, options: { cones: true, sets: true, stats: true } };
 
@@ -86,7 +87,7 @@ export function rendrePalier(ctx, racine) {
         "tout",
         {
           membres: e.membres,
-          personnages: compte.personnages,
+          personnages: persosPourCalcul(compte),
           inventaire: compte.data.cones || [],
           buff: e.buff,
           ensemble: ctx.boss.calage.ensemble,
@@ -106,7 +107,12 @@ export function rendrePalier(ctx, racine) {
     ctx.rafraichir();
   };
 
-  remplir(racine, 
+  remplir(racine,
+    blocScenario(ctx, () => {
+      etat.resultat = null;
+      ctx.rafraichir();
+    }),
+    etat.resultat ? bandeauScenario(compte) : null,
     h("section", { class: "carte" },
       h("h2", {}, "Palier : quel score, que changer ?"),
       h("p", { class: "aide" },

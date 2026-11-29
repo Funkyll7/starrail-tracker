@@ -2,6 +2,7 @@
  * persos.js — onglet « Compte » : import par UID et fiches des personnages.
  */
 
+import { couvertureDe } from "./scenario.js";
 import { h, vider, remplir, toast, nb, dialogue, maintenant, pluriel } from "../core/dom.js";
 import { CONFIG } from "../config.js";
 import { importerUid, lireReponse, fusionImport, retrouver, NOM_STAT, NOM_SLOT, STAT_EN_PCT } from "../domain/mihomo.js";
@@ -441,6 +442,7 @@ function blocKitOfficiel(p) {
       return;
     }
     const vus = new Set();
+    const couv = couvertureDe(p);
     corps.append(
       h("p", { class: "aide" }, `${c.nom} · ${c.voie} · ${c.element} · énergie ${c.energie ?? "spéciale"} · base niv. 80 : PV ${nb(c.base80.hp)}, ATQ ${nb(c.base80.atk)}, DÉF ${nb(c.base80.def)}, VIT ${c.base80.spd}`),
       h("ul", { class: "liste-kit" }, c.competences
@@ -450,7 +452,10 @@ function blocKitOfficiel(p) {
       h("ul", { class: "liste-kit" }, c.traces.map((t) => h("li", {}, h("b", {}, t.nom), " : ", t.texte))),
       h("p", { class: "aide" }, `Bonus des traces mineures : ${Object.entries(c.statsTraces).map(([k, v]) => `${NOM_STAT[k] || k} +${nb(v, 1)}`).join(", ")}`),
       h("h4", {}, "Eidolons"),
-      h("ul", { class: "liste-kit" }, c.eidolons.map((e) => h("li", { class: p.eidolon >= e.rang ? "actif" : "" }, h("b", {}, `E${e.rang} ${e.nom}`), " : ", e.texte)))
+      h("p", { class: "aide" }, "Dans la simulation : ✓ effet exact · ≈ effet chiffré lu dans le texte (conditions supposées remplies) · – non modélisé. Les eidolons possédées sont en surbrillance ; l'onglet Équipes permet de simuler n'importe quel rang."),
+      h("ul", { class: "liste-kit" }, c.eidolons.map((e) => h("li", { class: p.eidolon >= e.rang ? "actif" : "" },
+        h("span", { class: `couv couv-${couv[e.rang] === "exact" ? "ok" : couv[e.rang] === "approché" ? "app" : "non"}`, title: couv[e.rang] }, { exact: "✓", approché: "≈", "non modélisé": "–" }[couv[e.rang]]),
+        " ", h("b", {}, `E${e.rang} ${e.nom}`), " : ", e.texte)))
     );
   });
   return d;

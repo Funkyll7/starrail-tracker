@@ -240,6 +240,80 @@ def kits_auto(ps):
     return out
 
 
+TYPES_NIV = ("Normal", "BPSkill", "Ultra", "Talent", "MemospriteSkill", "MemospriteTalent")
+
+
+def niveaux_eidolons():
+    """Pour chaque perso : quelles compétences les eidolons 3 et 5 relèvent (level_up_skills
+    du jeu) et leurs paramètres au niveau max SANS eidolon puis AVEC."""
+    out = {}
+    for cid, c in FR["characters"].items():
+        liste = []
+        for rid in c["ranks"]:
+            r = FR["character_ranks"].get(rid)
+            if not r:
+                continue
+            for x in r.get("level_up_skills") or []:
+                sk = FR["character_skills"].get(x["id"])
+                if not sk or sk["type"] not in TYPES_NIV or not sk.get("params"):
+                    continue
+                nmax = min(NIVEAU_MAX.get(sk["type"], 1), len(sk["params"]))
+                nb = min(nmax + x["num"], len(sk["params"]))
+                arr = lambda v: [round(float(y), 6) for y in v]
+                liste.append({"e": r["rank"], "type": sk["type"], "id": x["id"], "nom": sk["name"],
+                              "base": arr(sk["params"][nmax - 1]), "boost": arr(sk["params"][nb - 1])})
+        if liste:
+            out[cid] = liste
+    return out
+
+
+# Lecture GÉNÉRIQUE des eidolons 1, 2, 4, 6 pour les persos sans kit écrit à la main :
+# effets chiffrés simples (VIT, CRIT, DGT, DÉF ignorée, PÉN de RÉS, ATQ, énergie).
+# Les conditions (« lorsque… », « tant que… ») sont supposées remplies : approximation,
+# signalée comme telle dans l'interface.
+MOTIFS_EID = [
+    ("spd_pct", r"VIT[^.%]*?augmente[^.%]*? de (\d+(?:,\d+)?)\s?%"),
+    ("cr", r"chances de coup critique[^.%]*?(?:augmente|augmentent)[^.%]*? de (\d+(?:,\d+)?)\s?%"),
+    ("cd", r"DGT critiques[^.%]*?(?:augmente|augmentent)[^.%]*? de (\d+(?:,\d+)?)\s?%"),
+    ("cr", r"augmente\w* (?:de \d+(?:,\d+)?\s?% )?les chances de coup critique[^.%]*? de (\d+(?:,\d+)?)\s?%"),
+    ("cd", r"augmente\w* les DGT critiques[^.%]*? de (\d+(?:,\d+)?)\s?%"),
+    ("dmg", r"augmente\w* les DGT infligés[^.%]*? de (\d+(?:,\d+)?)\s?%"),
+    ("vuln", r"augmente\w* les DGT subis par (?:tous )?les ennemis[^.%]*? de (\d+(?:,\d+)?)\s?%"),
+    ("res_pen", r"rédui\w* (?:toutes )?les RÉS[^.%]*? de (\d+(?:,\d+)?)\s?%"),
+    ("def_ign", r"ignor\w* (\d+(?:,\d+)?)\s?% de la DÉF"),
+    ("res_pen", r"PÉN de RÉS[^.%]*? de (\d+(?:,\d+)?)\s?%"),
+    ("atk_pct", r"\bATQ[^.%]*?augmente[^.%]*? de (\d+(?:,\d+)?)\s?%"),
+    ("dmg", r"DGT infligés[^.%]*?(?:augmente|augmentent)[^.%]*? de (\d+(?:,\d+)?)\s?%"),
+    ("energie_depart", r"(?:entre|entrée) en combat[^.]*?(\d+) points? d'énergie|(\d+) points? d'énergie[^.]*?(?:entre|entrée) en combat"),
+    ("energie_tour", r"(\d+) points? d'énergie au début (?:du|de son) tour|au début (?:du|de son) tour[^.]*?(\d+) points? d'énergie"),
+]
+
+
+def effets_eidolons(ps):
+    out = {}
+    for cid, c in ps.items():
+        res = {}
+        for e in c["eidolons"]:
+            if e["rang"] in (3, 5):
+                continue
+            effets = []
+            for phrase in re.split(r"(?<=[.!])\s+", e["texte"]):
+                equipe = bool(re.search(r"tous les alliés|toutes les cibles alliées|l'équipe", phrase))
+                vus = set()
+                for cle, motif in MOTIFS_EID:
+                    m = re.search(motif, phrase)
+                    if m and cle not in vus:
+                        vus.add(cle)
+                        if cle in ("vuln",) or (cle == "res_pen" and "rédui" in m.group(0)):
+                            equipe = True
+                        v = next(g for g in m.groups() if g)
+                        v = float(v.replace(",", "."))
+                        effets.append({"stat": cle, "v": v if cle.startswith("energie") else round(v / 100, 4), "equipe": equipe})
+            res[e["rang"]] = effets
+        out[cid] = res
+    return out
+
+
 def main():
     SORTIE.mkdir(parents=True, exist_ok=True)
     ps = persos()
@@ -252,6 +326,16 @@ def main():
         "export const KITS_AUTO = " + json.dumps(ka, ensure_ascii=False, separators=(",", ":")) + ";\n",
         encoding="utf-8")
     print(f"kits-auto.js: {len(ka)} kits, {js.stat().st_size // 1024} Ko")
+    ej = js.parent / "eidolons-jeu.js"
+    ej.write_text(
+        "/**\n * eidolons-jeu.js — GÉNÉRÉ par tools/extraire_donnees.py, ne pas modifier à la main.\n"
+        " * NIVEAUX : compétences relevées par les eidolons 3 et 5 (level_up_skills du jeu " + VERSION + "),\n"
+        " * paramètres au niveau max sans eidolon (base) et avec (boost).\n"
+        " * EFFETS_GENERIQUES : effets chiffrés des eidolons 1, 2, 4, 6 lus dans les textes (kits génériques).\n */\n"
+        "export const NIVEAUX = " + json.dumps(niveaux_eidolons(), ensure_ascii=False, separators=(",", ":")) + ";\n"
+        "export const EFFETS_GENERIQUES = " + json.dumps(effets_eidolons(ps), ensure_ascii=False, separators=(",", ":")) + ";\n",
+        encoding="utf-8")
+    print(f"eidolons-jeu.js: {ej.stat().st_size // 1024} Ko")
     for nom, data in (("persos", ps), ("cones", cones()), ("sets", sets())):
         doc = {"version": VERSION, "source": "github.com/Mar-7th/StarRailRes (index_new/fr + en)", nom: data}
         chemin = SORTIE / f"{nom}.json"

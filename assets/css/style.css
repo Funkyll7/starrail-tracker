@@ -245,3 +245,13 @@ details > summary { cursor: pointer; color: var(--gold-2); }
   .vue { padding-left: .7rem; padding-right: .7rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Scénario d'eidolons (Équipes, Palier, Top 3) */
+.scenario summary { cursor: pointer; }
+.grille-eidolons { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.4rem 0.8rem; margin-top: 0.6rem; }
+.case-eidolon { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; font-size: 0.9rem; }
+.case-eidolon select { max-width: 7.5rem; }
+.couv { display: inline-block; width: 1.3em; text-align: center; border-radius: 4px; font-weight: 700; }
+.couv-ok { color: #7fd19b; }
+.couv-app { color: #e8c46a; }
+.couv-non { color: #8a93a6; }

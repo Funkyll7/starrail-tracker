@@ -1,0 +1,97 @@
+/**
+ * eidolons.js — prise en compte des eidolons (E0 à E6) dans la simulation.
+ *
+ * 1. Niveaux de compétence (E3 / E5) : le jeu relève certaines compétences de +1 ou +2
+ *    niveaux (level_up_skills). `nv(unité, valeur, type)` rend la valeur du paramètre
+ *    au niveau atteint par l'unité : la valeur de base (niveau max sans eidolon) est
+ *    retrouvée dans la table du jeu, puis remplacée par sa valeur relevée si l'eidolon
+ *    est atteinte. Exact pour chaque paramètre (DGT, buffs, soins, boucliers…).
+ * 2. Eidolons 1, 2, 4, 6 : écrites à la main dans chaque kit de battle.js ; pour les
+ *    kits génériques, `effetsGeneriques` applique les effets chiffrés lus dans les textes.
+ */
+import { NIVEAUX, EFFETS_GENERIQUES } from "./eidolons-jeu.js";
+
+/** Identifiant du jeu de chaque kit écrit à la main. */
+export const ID_KIT = {
+  castorice: "1407", rmc: "8008", tribbie: "1403", luocha: "1203", sunday: "1313", ruanmei: "1303",
+  robin: "1309", aventurine: "1304", gallagher: "1301", feixiao: "1220", moze: "1223", acheron: "1308",
+  jiaoqiu: "1218", pela: "1106", blackswan: "1307", theherta: "1401", himeko: "1003", bronya: "1101",
+  luciole: "1310", kafka: "1005",
+};
+
+/** Table des compétences relevées, regroupées par type, pour un perso du jeu. */
+export function tableNiveaux(id) {
+  const liste = NIVEAUX[String(id)];
+  if (!liste) return null;
+  const t = {};
+  for (const sk of liste) (t[sk.type] ||= []).push(sk);
+  return t;
+}
+
+const PROCHE = 1e-6;
+
+/**
+ * Valeur d'un paramètre au niveau de l'unité. `v` = valeur au niveau max SANS eidolon
+ * (celle des textes du jeu) ; `type` = Normal | BPSkill | Ultra | Talent |
+ * MemospriteSkill | MemospriteTalent. Valeur inconnue → rendue telle quelle
+ * (compétence non relevée par les eidolons : traces, technique…).
+ * Si la valeur exacte n'est pas trouvée (texte arrondi), on prend le paramètre le
+ * plus proche à 3 % près et on applique son rapport de progression.
+ */
+export function nv(a, v, type = null) {
+  const u = a && a.mem ? a.owner : a;
+  if (!u || !u.niv || !(u.eid > 0)) return v;
+  const cle = `${type}|${v}`;
+  const cache = (u.nivCache ||= new Map());
+  if (cache.has(cle)) return cache.get(cle);
+  let res = v;
+  let ecart = 0.03;
+  const types = type ? [type] : Object.keys(u.niv);
+  trouve: for (const ty of types) {
+    for (const sk of u.niv[ty] || []) {
+      for (let i = 0; i < sk.base.length; i++) {
+        const b = sk.base[i];
+        if (!b) continue;
+        const d = Math.abs(b - v) / Math.abs(b);
+        if (d < PROCHE) {
+          res = u.eid >= sk.e ? (sk.boost[i] ?? b) : b;
+          break trouve;
+        }
+        if (d < ecart) {
+          ecart = d;
+          res = u.eid >= sk.e ? (v * (sk.boost[i] ?? b)) / b : v;
+        }
+      }
+    }
+  }
+  cache.set(cle, res);
+  return res;
+}
+
+/** L'unité a-t-elle au moins l'eidolon `n` ? */
+export const E = (a, n) => ((a && a.mem ? a.owner : a)?.eid || 0) >= n;
+
+/** Effets chiffrés des eidolons 1, 2, 4, 6 (kits génériques) jusqu'à l'eidolon `eid`. */
+export function effetsGeneriques(id, eid) {
+  const t = EFFETS_GENERIQUES[String(id)];
+  if (!t || !(eid > 0)) return [];
+  const out = [];
+  for (const r of [1, 2, 4, 6]) if (eid >= r) for (const ef of t[r] || []) out.push({ ...ef, rang: r });
+  return out;
+}
+
+/**
+ * Ce que la simulation fait de chaque eidolon d'un perso : « exact » (kit écrit à la
+ * main ou niveau de compétence), « approché » (effet chiffré lu dans le texte, conditions
+ * supposées remplies) ou « non modélisé ». Sert à l'affichage.
+ */
+export function couvertureEidolons(id, kitMain) {
+  const out = {};
+  const gen = EFFETS_GENERIQUES[String(id)] || {};
+  for (const r of [1, 2, 3, 4, 5, 6]) {
+    if (r === 3 || r === 5) out[r] = NIVEAUX[String(id)]?.some((s) => s.e === r) ? "exact" : "non modélisé";
+    else if (kitMain) out[r] = "exact";
+    else out[r] = (gen[r] || []).length ? "approché" : "non modélisé";
+  }
+  return out;
+}

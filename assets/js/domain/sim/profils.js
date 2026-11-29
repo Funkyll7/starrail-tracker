@@ -273,7 +273,7 @@ export function equipementHypothetique(perso, hypo = {}) {
  * @param {object} [hypo]  équipement hypothétique { sets?, cone? }
  * @returns {object|null}  stats du simulateur, ou null si le perso n'est pas simulé
  */
-export function statsPourSim(perso, delta = {}, hypo = null) {
+export function statsPourSim(perso, delta = {}, hypo = null, opts = {}) {
   let kit = perso.kit || kitPour(perso);
   let auto = null;
   if (!kitSimule(kit)) {
@@ -308,7 +308,9 @@ export function statsPourSim(perso, delta = {}, hypo = null) {
 
   const { st, res } = construire(eq ? eq.stats : perso.stats || {});
   st.kitNom = kit;
-  st.eidolon = perso.eidolon ?? 0;
+  // Eidolon : celle du compte, sauf simulation « et si j'avais E… » (opts.eidolon).
+  st.eidolon = Number.isFinite(opts.eidolon) ? opts.eidolon : Number.isFinite(perso.eidolon) ? perso.eidolon : 0;
+  st.bdef = perso.base && perso.base.def > 0 ? perso.base.def : undefined;
   st.vitBase = auto ? auto.vitBase || 100 : baseDe(perso, "spd").v;
   if (auto) st.auto = auto;
 
@@ -343,13 +345,13 @@ export function statsPourSim(perso, delta = {}, hypo = null) {
  * Équipe du compte → équipe du simulateur. Les persos non simulés sont signalés.
  * @param {object} [hypos] { id: { sets?, cone? } } équipements hypothétiques
  */
-export function equipePourSim(membres, personnages, deltas = {}, hypos = {}) {
+export function equipePourSim(membres, personnages, deltas = {}, hypos = {}, eidolons = {}) {
   const team = [];
   const manquants = [];
   for (const id of membres) {
     const p = personnages[id];
     if (!p) continue;
-    const st = statsPourSim(p, deltas[id] || {}, hypos[id] || null);
+    const st = statsPourSim(p, deltas[id] || {}, hypos[id] || null, { eidolon: eidolons[id] });
     if (st) team.push({ kit: st.kitNom || p.kit, st, id });
     else manquants.push(p.nom || id);
   }

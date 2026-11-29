@@ -171,3 +171,47 @@ ok2("cônes reconnus par leur nom FR ou EN", () => {
 });
 
 console.log(`${m} tests d'équipement passés`);
+
+/* ------------------------------ eidolons ------------------------------ */
+import { nv, tableNiveaux, effetsGeneriques, couvertureEidolons } from "../assets/js/domain/sim/eidolons.js";
+import { simulateEnsemble } from "../assets/js/domain/sim/battle.js";
+import { equipePourSim } from "../assets/js/domain/sim/profils.js";
+const bossEid = JSON.parse(readFileSync(new URL("../data/boss/as-4.7-noeud2.json", import.meta.url)));
+let ne = 0;
+const ok3 = (nom, f) => {
+  f();
+  ne += 1;
+  console.log("ok ", nom);
+};
+ok3("E3 de Kafka : compétence 160 % → 176 %, détonation 75 % → 78 % ; E2 : valeurs de base", () => {
+  const u = (eid) => ({ eid, niv: tableNiveaux("1005") });
+  assert.equal(nv(u(3), 1.6, "BPSkill"), 1.76);
+  assert.equal(nv(u(3), 0.75, "BPSkill"), 0.78);
+  assert.equal(nv(u(2), 1.6, "BPSkill"), 1.6);
+  assert.equal(nv(u(6), 2.9, "Ultra"), 3.1827);
+  assert.equal(nv(u(4), 2.9, "Ultra"), 2.9);
+});
+ok3("E5 de Robin : DGT CRIT du talent 20 % → 23 % ; valeur inconnue rendue telle quelle", () => {
+  const u = { eid: 5, niv: tableNiveaux("1309") };
+  assert.equal(nv(u, 0.2, "Talent"), 0.23);
+  assert.equal(nv(u, 0.777, "Talent"), 0.777);
+});
+ok3("eidolons génériques lues dans les textes ; couverture exact / approché", () => {
+  assert.ok(effetsGeneriques("1212", 6).some((e) => e.stat === "cd" && e.v === 0.24));
+  assert.equal(effetsGeneriques("1212", 0).length, 0);
+  assert.equal(couvertureEidolons("1005", true)[1], "exact");
+  assert.equal(couvertureEidolons("1212", false)[1], "approché");
+});
+ok3("scénario d'eidolons : E0 ≤ compte ≤ E6 pour Kafka / Cygne noir / Robin / Luocha", () => {
+  const m = ["kafka", "blackswan", "robin", "luocha"];
+  const moy = (e) => {
+    const r = simulateEnsemble(equipePourSim(m, P, {}, {}, e).team, "momentum", bossEid.calage.ensemble, 20, 5);
+    return r.scores.reduce((a, b) => a + b, 0) / r.n;
+  };
+  const tous = (n) => Object.fromEntries(m.map((x) => [x, n]));
+  const e0 = moy(tous(0));
+  const e6 = moy(tous(6));
+  const cpt = moy({});
+  assert.ok(e0 < cpt && cpt < e6, `E0 ${e0} · compte ${cpt} · E6 ${e6}`);
+});
+console.log(`${ne} tests d'eidolons passés`);

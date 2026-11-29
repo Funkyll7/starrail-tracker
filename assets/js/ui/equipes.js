@@ -4,6 +4,7 @@
 
 import { h, vider, remplir, toast, nb, pct, dialogue, uid } from "../core/dom.js";
 import { calculer } from "../domain/calcul.js";
+import { blocScenario, persosPourCalcul, bandeauScenario } from "./scenario.js";
 import { BUFFS, BUFFS_AIDE, selectPerso, selectBuff, champ, histogramme, nomPerso, pastilleElement } from "./commun.js";
 
 /** Résultats gardés entre deux rendus (clé : id d'équipe). */
@@ -27,6 +28,11 @@ export function rendreEquipes(ctx, racine) {
       h("span", { class: "aide" }, cible ? `Cible Nœud 2 : ${nb(cible)} (objectif ${nb(compte.data.palier.objectifTotal)} − Nœud 1)` : ""),
       h("button", { class: "btn", type: "button", onclick: () => editerEquipe(ctx, null) }, "+ Nouvelle équipe"),
       h("button", { class: "btn", type: "button", onclick: () => comparer(ctx), disabled: etat.enCours }, "Comparer les équipes du Nœud 2")),
+    blocScenario(ctx, () => {
+      oublierResultats();
+      ctx.rafraichir();
+    }),
+    etat.comparaison ? bandeauScenario(compte) : null,
     etat.comparaison ? blocComparaison(ctx, cible) : null,
     h("div", { class: "liste-equipes" }, equipes.map((e) => carteEquipe(ctx, e, cible)))
   );
@@ -36,14 +42,14 @@ function carteEquipe(ctx, e, cible) {
   const { compte } = ctx;
   const res = resultats.get(e.id);
   const zone = h("div", { class: "eq-res" });
-  if (res) zone.append(blocResultat(res, cible));
+  if (res) remplir(zone, bandeauScenario(compte), blocResultat(res, cible));
   const simuler = async (btn) => {
     btn.disabled = true;
     zone.textContent = "Simulation…";
     try {
-      const r = await calculer("simuler", { membres: e.membres, personnages: compte.personnages, buff: e.buff, ensemble: ctx.boss.calage.ensemble, n: 80 });
+      const r = await calculer("simuler", { membres: e.membres, personnages: persosPourCalcul(compte), buff: e.buff, ensemble: ctx.boss.calage.ensemble, n: 80 });
       resultats.set(e.id, r);
-      vider(zone).append(blocResultat(r, cible));
+      remplir(vider(zone), bandeauScenario(compte), blocResultat(r, cible));
     } catch (err) {
       zone.textContent = err.message;
     }
@@ -105,7 +111,7 @@ async function comparer(ctx) {
   const equipes = compte.equipes.filter((e) => e.noeud === 2);
   for (const e of equipes) {
     try {
-      const r = await calculer("simuler", { membres: e.membres, personnages: compte.personnages, buff: e.buff, ensemble: ctx.boss.calage.ensemble, n: 80 });
+      const r = await calculer("simuler", { membres: e.membres, personnages: persosPourCalcul(compte), buff: e.buff, ensemble: ctx.boss.calage.ensemble, n: 80 });
       resultats.set(e.id, r);
       etat.comparaison.lignes.push({ e, r });
     } catch (err) {
@@ -144,7 +150,7 @@ async function voirCombat(ctx, e) {
   const pre = h("pre", { class: "journal" }, "Simulation…");
   dialogue(`${e.nom} — un combat simulé`, h("div", {}, h("p", { class: "aide" }, "Un tirage au hasard parmi les combats possibles (calage central du boss). Relance pour en voir un autre."), pre));
   try {
-    const r = await calculer("combat", { membres: e.membres, personnages: ctx.compte.personnages, buff: e.buff, ensemble: ctx.boss.calage.ensemble, seed: graine });
+    const r = await calculer("combat", { membres: e.membres, personnages: persosPourCalcul(ctx.compte), buff: e.buff, ensemble: ctx.boss.calage.ensemble, seed: graine });
     pre.textContent = `${r.log.join("\n")}\n\nRésultat : ${nb(r.score)} points${r.av ? ` (boss vaincu à ${nb(r.av)} AV)` : " (boss pas vaincu)"}`;
   } catch (err) {
     pre.textContent = err.message;
