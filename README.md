@@ -14,6 +14,7 @@ Site statique, sans build ni dépendance, hébergé sur GitHub Pages, même prin
 | **Équipes** | Composer des équipes par nœud et bonus, **simuler** le Nœud 2 (240 combats), comparer toutes les équipes, voir un combat tour par tour. |
 | **Runs** | Noter les vraies runs ; chaque run du Nœud 2 est comparée à la plage simulée (« ta run bat 95 % des runs simulées »). Bilan des deux nœuds et ce qui manque pour les 3 étoiles. |
 | **Palier** | Tu fixes l'objectif (6600 pour 3★) et ton score du Nœud 1 → le site calcule le score à faire au Nœud 2, puis **essaie tout** : les cônes que tu possèdes, les assortiments de reliques (4p, 2+2, planaires), puis les rolls de sous-stats. Il sort le plan le plus efficace, du plus simple (changer de cône) au plus coûteux (farmer), avec toutes les options testées et leur gain. |
+| **Top 3** | Teste **toutes** les équipes de 4 formables avec tes persos simulés, sous les trois bonus (≈ 7000 essais), donne aux meilleures le meilleur équipement (cônes possédés + sets), et affiche les 3 meilleures possibilités, classées sur l'AV. |
 | **Réglages** | Connexion au dépôt, export / fusion de fichiers, mécaniques du boss et calage. |
 
 ### L'import par UID

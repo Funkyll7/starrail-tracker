@@ -9,6 +9,7 @@ import { simulateEnsemble, combatDetaille } from "./sim/battle.js";
 import { equipePourSim } from "./sim/profils.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
+import { listeEssais, criblerMorceau, finir } from "./sim/recherche.js";
 
 let worker = null;
 let compteur = 0;
@@ -51,6 +52,7 @@ function surPlace(type, data, progres) {
     return combatDetaille(team, data.buff, data.ensemble[0], data.seed || 1);
   }
   if (type === "tout") return optimiserTout({ ...data, onProgress: progres || (() => {}) });
+  if (type === "finir") return finir({ ...data, onProgress: progres || (() => {}) });
   return optimiser({ ...data, onProgress: progres || (() => {}) });
 }
 
@@ -64,4 +66,64 @@ export function calculer(type, data, progres) {
     enCours.set(id, { ok, ko, progres, repli: () => ok(surPlace(type, propre, progres)) });
     w.postMessage({ id, type, data: propre });
   });
+}
+
+/**
+ * « Les 3 meilleures possibilités » : le crible (≈ 7000 équipes × bonus) est
+ * réparti sur plusieurs workers, puis l'affinage et l'équipement tournent dans
+ * le worker principal.
+ */
+export async function chercherTop3(data, progres = () => {}) {
+  const propre = JSON.parse(JSON.stringify(data));
+  const essais = listeEssais(propre.personnages, propre.exclus || []);
+  const morceaux = [];
+  for (let i = 0; i < essais.length; i += 150) morceaux.push(essais.slice(i, i + 150));
+  const crible = [];
+  let faits = 0;
+  const nbW = Math.max(1, Math.min(6, (typeof navigator !== "undefined" && navigator.hardwareConcurrency) || 2) - 1);
+  let pool = [];
+  try {
+    pool = Array.from({ length: nbW }, () => new Worker(new URL("./sim/worker.js", import.meta.url), { type: "module" }));
+  } catch {
+    pool = [];
+  }
+  if (pool.length) {
+    let suivant = 0;
+    await Promise.all(pool.map((w) => new Promise((ok, ko) => {
+      const lancer = () => {
+        if (suivant >= morceaux.length) {
+          w.terminate();
+          ok();
+          return;
+        }
+        const k = suivant++;
+        w.onmessage = (e) => {
+          if (e.data.type === "erreur") {
+            w.terminate();
+            ko(new Error(e.data.message));
+            return;
+          }
+          if (e.data.type !== "fin") return;
+          crible.push(...e.data.res);
+          faits += morceaux[k].length;
+          progres({ etape: "crible", fait: faits, total: essais.length });
+          lancer();
+        };
+        w.onerror = (err) => {
+          w.terminate();
+          ko(err);
+        };
+        w.postMessage({ id: k, type: "crible", data: { essais: morceaux[k], personnages: propre.personnages, ensemble: propre.ensemble } });
+      };
+      lancer();
+    })));
+  } else {
+    for (const m of morceaux) {
+      crible.push(...criblerMorceau({ essais: m, personnages: propre.personnages, ensemble: propre.ensemble }));
+      faits += m.length;
+      progres({ etape: "crible", fait: faits, total: essais.length });
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+  return calculer("finir", { ...propre, crible }, progres);
 }

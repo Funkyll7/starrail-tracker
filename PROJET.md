@@ -33,6 +33,7 @@ assets/js/
       catalogue-cones.js    cônes Souvenir / Harmonie / Abondance aux effets VÉRIFIÉS
       palier.js             optimiseur « quels rolls pour tel score »
       optimiseur.js         « tout essayer » : cônes possédés → sets → rolls
+      recherche.js          « Top 3 » : toutes les équipes du compte × bonus, puis équipement
       worker.js             exécute battle/palier/optimiseur hors du fil principal
   ui/
     commun.js               éléments, bonus, badges, champs, histogramme, barre de progression
@@ -40,6 +41,7 @@ assets/js/
     equipes.js              onglet Équipes (simulation, comparaison, combat détaillé)
     runs.js                 onglet Runs (bilan, comparaison au simulateur)
     palier.js               onglet Palier (optimiseur, liste de farm)
+    top3.js                 onglet Top 3 (les 3 meilleures possibilités du compte)
     reglages.js             onglet Réglages (jeton, sauvegardes, calage)
 data/
   compte.json               LE COMPTE (écrit par le site)
@@ -155,15 +157,27 @@ Du moins cher au plus cher, chaque étape partant de la précédente :
    utiles) avec le planaire actuel, planaires avec la caverne actuelle, puis les 2×2
    meilleurs croisements ;
 3. **rolls** (§6.2) s'il manque encore des points.
-Critère : score MOYEN (plus stable que la médiane), gain ≥ 8 points. Deux garde-fous,
-affichés et jamais retenus dans le plan :
+Critère UNIQUE (demande du joueur, 2026-11-29) : le score MOYEN, c'est-à-dire l'AV ;
+gain ≥ 8 points. TOUT est testé et peut être retenu, y compris ce qui ralentit un perso
+(ex. : plus de soins contre moins de VIT pour Luocha). Deux badges, purement informatifs :
 - **⚠ fragile** : le gain n'est pas positif sous CHACUN des trois calages du boss ;
 - **⏱ timing** : l'option réduit la RÉG, l'énergie reçue, ou la VIT (sauf si ça garde
   un bonus de CRIT de Poétesse). Le simulateur lance chaque
   ultime dès qu'il est prêt : un ultime retardé peut « gagner », mais en jeu il suffit
   de retenir l'ultime (ex. : retirer Lushaka du Pionnier, +124 « gagnés » ainsi).
 
-### 6.2 Les rolls (`domain/sim/palier.js`)
+### 6.2 Top 3 (`domain/sim/recherche.js`, onglet Top 3)
+
+1. crible : toutes les équipes de 4 parmi les persos simulés du compte × 3 bonus
+   (17 persos → 7140 essais), 24 combats chacun, réparti sur plusieurs workers
+   (`calcul.js › chercherTop3`) ;
+2. affinage : les 15 meilleures, 120 combats ;
+3. équipement : les 6 meilleures passent par `optimiserTout` (cônes + sets, pas de
+   rolls) ; classement final sur l'AV.
+≈ 50 s sur 2 cœurs. Les persos non modélisés ne peuvent pas être testés (liste à
+l'écran).
+
+### 6.3 Les rolls (`domain/sim/palier.js`)
 
 Glouton : à chaque étape, on essaie +2, +4 et +6 rolls de chaque sous-stat utile de
 chaque perso, et on garde le meilleur gain **par roll** au quantile visé (médiane pour
@@ -199,6 +213,8 @@ d'où les deux secours (collage, workflow GitHub).
 - Icônes : générées par un petit script PIL (étoile dorée, rail bleu) ; le SVG est la
   référence.
 
+- **2026-11-29** — onglet Top 3 ; choix au seul AV (les badges fragile / timing
+  n'excluent plus rien).
 - **2026-11-29** — comparateur d'assortiments, catalogue de cônes, inventaire
   « Mes cônes », optimiseur « tout essayer », principe delta (§5 bis), garde-fous
   fragile / timing. Luocha : caverne 2p ATQ + 2p VIT (dit par le joueur), planaire et

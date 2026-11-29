@@ -215,6 +215,12 @@ h2.inline { display: inline; }
 details > summary { cursor: pointer; color: var(--gold-2); }
 .pied { text-align: center; }
 
+/* -------------------------------- top 3 --------------------------------- */
+.top3 { display: grid; gap: .8rem; }
+.top .rang { font-size: 1.4rem; font-weight: 800; color: var(--gold-2); }
+.top-1 { border-color: rgba(231, 194, 122, .6); box-shadow: 0 0 0 1px rgba(231, 194, 122, .25) inset; }
+.exclusions { display: flex; flex-wrap: wrap; gap: .3rem 1rem; padding-top: .4rem; }
+
 /* ------------------------------ dialogue -------------------------------- */
 .dlg { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raised); color: var(--text); padding: 0; width: min(760px, 96vw); max-height: 92vh; }
 .dlg::backdrop { background: rgba(3, 5, 12, .7); }

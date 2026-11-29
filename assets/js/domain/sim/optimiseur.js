@@ -11,7 +11,12 @@
  *
  * Toutes les évaluations rejouent les mêmes combats (mêmes graines) : un écart
  * entre deux options vient de l'équipement, pas du hasard. Un gain sous
- * SEUIL points de score moyen est considéré comme nul (bruit, effet de seuil).
+ * SEUIL points de score moyen est considéré comme nul.
+ *
+ * CRITÈRE UNIQUE : le score moyen, c'est-à-dire l'AV (score = 4000 − AV quand
+ * le boss tombe). Tout est testé, y compris ce qui ralentit un perso : si le
+ * surplus de soins fait gagner plus d'AV que la vitesse perdue, c'est retenu.
+ * Les drapeaux « fragile » et « timing » ne sont qu'une INFORMATION.
  */
 
 import { simulateEnsemble } from "./battle.js";
@@ -28,6 +33,7 @@ function mesurer(res, cible, confiance) {
     seuil: scoreA(res, confiance),
     med: res.scoreMed,
     chance: res.scores.filter((x) => x >= cible).length / res.n,
+    av: res.med,
     parP: res.moyParP || [],
   };
 }
@@ -118,12 +124,12 @@ export function optimiserTout(o) {
         const r = evalue({ [id]: { cone: { id: c.id, s: c.s || 1 } } });
         const m = mesurer(r, cible, confiance);
         const timing = suspectTiming(personnages[id], { cone: { id: c.id, s: c.s || 1 } });
-        liste.push({ id: c.id, s: c.s || 1, nom: c.cat.nom, gain: m.moy - mBase.moy, chance: m.chance, s1: seulementS1(c.cat), robuste: robuste(m, mBase), timing });
+        liste.push({ id: c.id, s: c.s || 1, nom: c.cat.nom, gain: m.moy - mBase.moy, chance: m.chance, av: m.av, s1: seulementS1(c.cat), robuste: robuste(m, mBase), timing });
         tick("cônes");
       }
       liste.sort((a, b) => b.gain - a.gain);
       alternatives[id] = { ...(alternatives[id] || {}), cones: liste };
-      for (const x of liste) if (x.gain >= SEUIL && x.robuste && !x.timing) essais.push({ perso: id, ...x });
+      for (const x of liste) if (x.gain >= SEUIL) essais.push({ perso: id, ...x });
     }
     // Attribution gloutonne en respectant le nombre d'exemplaires possédés.
     essais.sort((a, b) => b.gain - a.gain);
@@ -146,7 +152,7 @@ export function optimiserTout(o) {
     if (attribue.size) {
       const r = evalue(hypos);
       const m = mesurer(r, cible, confiance);
-      if (m.moy - courant.moy >= SEUIL && robuste(m, courant)) {
+      if (m.moy - courant.moy >= SEUIL) {
         for (const id of attribue) {
           const c = hypos[id].cone;
           changements.push({
@@ -176,7 +182,7 @@ export function optimiserTout(o) {
         const m = mesurer(avec(cfg), cible, confiance);
         const actuel = memeCaverne(cfg.caverne, cfg0.caverne) && cfg.planaire === cfg0.planaire;
         const timing = !actuel && suspectTiming(p, { ...(hypos[id] || {}), sets: configVersSets(cfg) });
-        liste.push({ cfg, libelle: libelleConfig(cfg), gain: m.moy - courant.moy, chance: m.chance, actuel, robuste: actuel || robuste(m, courant), timing });
+        liste.push({ cfg, libelle: libelleConfig(cfg), gain: m.moy - courant.moy, chance: m.chance, av: m.av, actuel, robuste: actuel || robuste(m, courant), timing });
         tick("sets");
         return m;
       };
@@ -210,7 +216,7 @@ export function optimiserTout(o) {
         setsInconnus: cfg0.inconnus,
         setsIncomplets: !cfg0.caverne || !cfg0.planaire,
       };
-      const top = propre.find((x) => x.actuel || (x.robuste && !x.timing));
+      const top = propre[0];
       if (top && !top.actuel && top.gain >= SEUIL) meilleurs[id] = top;
     }
     // Ajout un par un, du plus gros gain au plus petit : deux bons changements
@@ -220,7 +226,7 @@ export function optimiserTout(o) {
       const essai = { ...hypos, [id]: { ...(hypos[id] || {}), sets: configVersSets(meilleurs[id].cfg) } };
       const r = evalue(essai);
       const m = mesurer(r, cible, confiance);
-      if (m.moy - courant.moy >= SEUIL && robuste(m, courant)) {
+      if (m.moy - courant.moy >= SEUIL) {
         Object.assign(hypos, essai);
         changements.push({ type: "sets", perso: id, quoi: meilleurs[id].libelle, avant: alternatives[id].setsActuels, gain: m.moy - courant.moy });
         courant = m;
