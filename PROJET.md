@@ -247,7 +247,8 @@ combat — résistance aux effets, ennemi vaincu… — sont notées « sans eff
 | Phaénon / Khaslana | approché | ✓ | découpage des 8 tours supplémentaires (lecture Prydwen : 1 tour à 60 % de la VIT de base, coupé en 8) |
 | Fu Xuan, Bailu, Hanya, Gepard | fidèle | ✓ | Gepard : RÉS aux effets du boss supposée à 40 % pour le gel |
 | Luka, Hook, Natasha | fidèle | ✓ | Saignement plafonné à 338 % ATQ (règle du jeu pour les boss) |
-| Voie de l'Allégresse (Aha, Yao Guang…) | **non simulés** | — | formule des comidégâts (stat d'Allégresse, Panache, Moment d'Aha) non publiée : on n'invente pas |
+| Guinaifen, Sampo, Serval, Asta, Tingyun, Lynx | fidèle | ✓ | chances d'application : base × (1 + chances d'app.) × (1 − 40 %), RÉS du boss supposée |
+| Voie de l'Allégresse (Aha, Yao Guang…) | **non simulés** | — | formule générale trouvée (comidégâts = 7535,107 × multiplicateur × CRIT × (1 + Allégresse) × Panache × (1 + Merrymake) × DÉF × RÉS × vulnérabilité ; Panache = 1 + 5P / (P + 240) ; Aha joue à VIT 80 + VIT/5 + /10 + /20 + /40 des persos de l'Allégresse), mais le kit d'Aiôn ★ Aha (Souhaissence, Béatitude, Dette d'Allégresse) et le gain de Panache par perso ne sont pas documentés |
 | tous les autres (~55) | générique | E3/E5 exactes ; E1/2/4/6 lues en partie (≈) | buffs, malus, ATQ de suivi, transformations, talents |
 
 Prochaines étapes, dans l'ordre : (1) ~~moteur : DGT de rupture + super-rupture, DoT~~
@@ -367,6 +368,9 @@ d'où les deux secours (collage, workflow GitHub).
   fragile / timing. Luocha : caverne 2p ATQ + 2p VIT (dit par le joueur), planaire et
   cône à renseigner.
 
+- **2026-11-29 (nuit, fin)** — kits exacts de Guinaifen, Sampo, Serval, Asta, Tingyun, Lynx
+  (persos du compte sans stats relevées : prêts dès qu'on saisit leurs stats). Soins
+  continus génériques. Formule des comidégâts documentée (§5 ter) pour une prochaine étape.
 - **2026-11-29 (nuit, suite)** — kits exacts de Luka, Hook, Natasha. Les persos de
   l'Allégresse ne sont plus simulés par le kit générique (il leur donnait 0 DGT) ; ils sont
   listés « non simulés » avec la raison.

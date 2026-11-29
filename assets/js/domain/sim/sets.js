@@ -267,6 +267,7 @@ export const VIT_BASE = {
   blackswan: 102, theherta: 99, himeko: 96, bronya: 99, luciole: 104, kafka: 100, seele: 115, clara: 90,
   archer: 105, hysilens: 102, danhengpt: 97, phainon: 94, fuxuan: 100, hanya: 110,
   bailu: 98, gepard: 92, luka: 103, hook: 94, natasha: 98,
+  guinaifen: 106, sampo: 102, serval: 104, asta: 106, tingyun: 112, lynx: 100,
 };
 
 /** Configurations candidates pour un perso (4p pertinents + toutes les paires 2+2). */

@@ -61,6 +61,12 @@ export const UTILES = {
   luka: ["atk_pct", "spd"],
   hook: ["atk_pct", "cr", "cd"],
   natasha: ["hp_pct", "spd"],
+  guinaifen: ["atk_pct", "spd"],
+  sampo: ["atk_pct", "spd"],
+  serval: ["atk_pct", "spd"],
+  asta: ["spd"],
+  tingyun: ["atk_pct", "spd"],
+  lynx: ["hp_pct", "spd"],
 };
 
 /** Base (perso + cône) d'une stat : exacte après import UID, estimée sinon. */

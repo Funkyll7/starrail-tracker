@@ -497,6 +497,14 @@ export class Battle {
     const hy = this.get("hysilens");
     if (g.hysVuln > 0) vuln += nv(hy, 0.2, "BPSkill");
     if (g.lukaVuln > 0 && targets[0][0] === "boss") vuln += nv(this.get("luka"), 0.2, "Ultra");
+    if (g.baiser > 0 && g.baiserTours > 0) vuln += nv(this.get("guinaifen"), 0.07, "Talent") * g.baiser;
+    const asta = this.get("asta");
+    if (asta) {
+      if (elem === "fire") dmg += 0.18; // trace d'Asta
+      if (asta.charge > 0 && owner.scaleAtk) base *= 1 + (nv(asta, 0.14, "Talent") * asta.charge * owner.batk) / Math.max(1, owner.atk);
+    }
+    if (g.benedit > 0 && owner.name === g.beni && owner.scaleAtk) base *= 1 + (g.beniAtk || 0) / Math.max(1, owner.atk);
+    if ((a.buffs.tingUlt || 0) > 0) dmg += nv(this.get("tingyun"), 0.5, "Ultra");
     if (a.name === "luka") {
       if ((a.buffs.lukaE1 || 0) > 0) dmg += 0.15;
       if (E(a, 4)) base *= 1 + (0.05 * a.soif * a.batk) / Math.max(1, a.atk);
@@ -671,6 +679,13 @@ export class Battle {
       }
     }
     // Fardeau (Hanya) : toutes les 2 ATQ normales / compétences / ultimes sur la cible → +1 PC.
+    // Bénédiction de Tingyun : DGT de foudre additionnels = 40 % de l'ATQ du béni (E4 : 60 %).
+    if (attack && g.benedit > 0 && owner.name === g.beni && !this.tingEnCours) {
+      const ty = this.get("tingyun");
+      this.tingEnCours = true;
+      this.hit(owner, owner.atk * (nv(ty, 0.4, "BPSkill") + (E(ty, 4) ? 0.2 : 0)), "light", [[targets[0][0], 1, 0]], { kind: "other", attack: false });
+      this.tingEnCours = false;
+    }
     if (g.fardeau > 0 && ["basic", "skill", "ult"].includes(kind) && targets.some((t) => t[0] === "boss") && !a.mem) {
       const hn = this.get("hanya");
       a.buffs.hanyaDgt = 2;
@@ -850,7 +865,13 @@ export class Battle {
     const src = d.src;
     const base = (typeof d.mult === "function" ? d.mult(this, d) : d.mult) * src.atk * fraction;
     if (d.choc && E(src, 4)) this.gain(src, 2); // Kafka E4 : +2 énergie à chaque DGT de Stupéfaction
-    const bonus = (d.bonus || 0) + (this.g.dotBonus || 0) + (this.g.kafkaE1 > 0 ? 0.3 : 0) + (this.g.epiphanie > 0 ? 0.25 : 0) + (src.dotPerso || 0);
+    if (d.guinai && fraction === 1) {
+      // Guinaifen : Baiser enflammé (DGT subis +7 % par cumul) après chaque tic de Brûlure.
+      this.g.baiser = Math.min(E(src, 6) ? 4 : 3, (this.g.baiser || 0) + 1);
+      this.g.baiserTours = 3;
+      if (E(src, 4)) this.gain(src, 2);
+    }
+    const bonus = (d.bonus || 0) + (this.g.dotBonus || 0) + (this.g.kafkaE1 > 0 ? 0.3 : 0) + (this.g.epiphanie > 0 ? 0.25 : 0) + (src.dotPerso || 0) + (this.g.dotVuln > 0 ? 0.3 : 0);
     const e1 = E(this.get("hysilens"), 1) ? 1.16 : 1; // Hysilens E1 : DoT des alliés ×1,16
     this.hit(src, base, d.elem, [[d.cible || "boss", 1, 0]], { kind: "dot", attack: false, dot: true, dmg_bonus: bonus, def_ign: d.ign ? d.ign(this) : 0, extra_mult: e1 });
     // Talent de Cygne noir : chaque instance de DoT a 65 % de chances d'ajouter 1 Arcane.
@@ -874,6 +895,7 @@ export class Battle {
 
   bossTurn() {
     this.dotsTick();
+    if (this.g.baiserTours > 0) this.g.baiserTours -= 1;
     if (this.g.gel) {
       // Gel (Gepard) : DGT de glace au début du tour, puis le tour est perdu.
       const { src, mult } = this.g.gel;
@@ -1014,6 +1036,8 @@ export class Battle {
 
   /** Après une attaque ennemie (src = boss | L | R) : contres (Clara). */
   apresAttaqueEnnemie(src, cibles) {
+    const ly = this.get("lynx");
+    if (ly) for (const x of cibles) if (x.instinct) this.gain(ly, 2);
     const na = this.get("natasha");
     if (na && cibles.includes(na)) {
       if (E(na, 4)) this.gain(na, 5);
@@ -1105,7 +1129,8 @@ export class Battle {
       // Soin continu (Natasha) au début du tour de l'allié.
       const h = u.hot;
       h.tours -= 1;
-      natSoin(this, h.src, u, h.k, h.plat);
+      if (h.fn) h.fn(this, u);
+      else natSoin(this, h.src, u, h.k, h.plat);
       if (h.tours <= 0) u.hot = null;
     }
     if (u.name === "clara") u.e4Garde = false;
@@ -1201,6 +1226,12 @@ export const DEFAUTS = {
   luka: { hp: 2085, atk: 2003, df: 1050, spd: 113, cr: 0.435, cd: 0.5 },
   hook: { hp: 1249, atk: 575, df: 328, spd: 94 },
   natasha: { hp: 1352, atk: 595, df: 555, spd: 98 },
+  guinaifen: { hp: 3000, atk: 2500, df: 900, spd: 130, ehr: 0.3 },
+  sampo: { hp: 3000, atk: 2500, df: 900, spd: 130, ehr: 0.3 },
+  serval: { hp: 3000, atk: 2500, df: 900, spd: 120, ehr: 0.3 },
+  asta: { hp: 3000, atk: 1800, df: 900, spd: 140 },
+  tingyun: { hp: 3000, atk: 2500, df: 900, spd: 140 },
+  lynx: { hp: 5000, atk: 1200, df: 900, spd: 120 },
 };
 
 const CHAMPS = ["hp", "atk", "df", "spd", "cr", "cd", "dmg", "brk", "err", "ehr"];
@@ -1214,6 +1245,7 @@ const VIT_ATQ = {
   seele: [115, true], clara: [90, true], archer: [105, true], hysilens: [102, true], danhengpt: [97, true], phainon: [94, true],
   fuxuan: [100, false], hanya: [110, true], bailu: [98, false], gepard: [92, true],
   luka: [103, true], hook: [94, true], natasha: [98, false],
+  guinaifen: [106, true], sampo: [102, true], serval: [104, true], asta: [106, true], tingyun: [112, true], lynx: [100, false],
 };
 
 function unit(name, elem, st, extra = {}) {
@@ -3203,6 +3235,336 @@ KITS.natasha = {
       a.lastSkill = true;
     } else {
       s.hit(a, a.atk * nv(a, 1, "Normal") + (E(a, 6) ? 0.4 * a.max : 0), "phys", [["boss", 1, 10]], { kind: "basic" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+
+/* --- Kits des 4★ de DGT sur la durée et de soutien (Guinaifen, Sampo, Serval, Asta, Tingyun,
+ * Lynx). Chances d'application : base × (1 + chances d'app.) × (1 − RÉS aux effets du boss),
+ * RÉS du boss supposée à 40 % (cf. RES_EFFETS_BOSS). */
+function appliqueSi(s, src, base) {
+  return s.rand() < Math.min(1, base * (1 + (src.ehr || 0)) * (1 - RES_EFFETS_BOSS));
+}
+
+/* Guinaifen — compétence 120 % + 40 % adjacents, Brûlure 218 % ATQ 2 tours sur les cibles
+ * touchées (E2 : +40 % si déjà brûlée) ; ultime 120 % sur tous, les Brûlures explosent à 92 % ;
+ * talent : chaque tic de Brûlure applique Baiser enflammé (DGT subis +7 %, 3 cumuls, E6 : 4) ;
+ * traces : ATQ normale 80 % de Brûlure, départ avancé de 25 %, +20 % DGT contre une cible qui
+ * brûle. E4 : +2 énergie par tic. */
+function guinaiBrule(s, a, cibles) {
+  for (const c of cibles) {
+    const deja = Boolean(s.dots[`brul:guinai:${c}`]);
+    s.poserDot(`brul:guinai:${c}`, { src: a, elem: "fire", mult: nv(a, 2.18, "BPSkill") + (E(a, 2) && deja ? 0.4 : 0), tours: 2, cible: c, guinai: true });
+  }
+}
+function guinaiUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.atk * nv(a, 1.2, "Ultra"), "fire", AOE(20), { kind: "ult", dmg_bonus: s.dots["brul:guinai:boss"] ? 0.2 : 0 });
+    for (const d of Object.values(s.dots)) if (d.guinai) s.dotFrappe(d, nv(a, 0.92, "Ultra"));
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.guinaifen = {
+  make: (s, st) => {
+    const u = unit("guinaifen", "fire", st, { energy: 60, ecost: 120 });
+    u.av *= 0.75;
+    return u;
+  },
+  ult: guinaiUlt,
+  turn(s, a) {
+    guinaiUlt(s, a);
+    const bonus = s.dots["brul:guinai:boss"] ? 0.2 : 0;
+    if (s.peutPC()) {
+      s.depensePC();
+      const m = nv(a, 1.2, "BPSkill");
+      s.hit(a, a.atk * m, "fire", [["boss", 1, 20], ["L", nv(a, 0.4, "BPSkill") / m, 10], ["R", nv(a, 0.4, "BPSkill") / m, 10]], { kind: "skill", dmg_bonus: bonus });
+      guinaiBrule(s, a, ["boss", "L", "R"]);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "fire", [["boss", 1, 10]], { kind: "basic", dmg_bonus: bonus });
+      if (appliqueSi(s, a, 0.8)) guinaiBrule(s, a, ["boss"]);
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* Sampo — compétence 5 × 56 % (E1 : 6) sur des ennemis aléatoires ; ultime 160 % sur tous,
+ * DoT subis +30 % 2 tours, +10 énergie (trace) ; talent : chaque coup a 65 % de chances de
+ * poser 1 cumul de Faille du vent (5 max, 52 % ATQ par cumul, 3 + 1 tours ; E6 +15 %). E4 :
+ * la compétence fait exploser 8 % d'une Faille à 5 cumuls. */
+function sampoFaille(s, a, c) {
+  if (!appliqueSi(s, a, nv(a, 0.65, "Talent"))) return;
+  const k = `faille:sampo:${c}`;
+  const n = Math.min(5, ((s.dots[k] && s.dots[k].cumuls) || 0) + 1);
+  s.poserDot(k, { src: a, elem: "wind", cumuls: n, mult: (b, d) => d.cumuls * (nv(a, 0.52, "Talent") + (E(a, 6) ? 0.15 : 0)), tours: 4, cible: c });
+}
+function sampoUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.atk * nv(a, 1.6, "Ultra"), "wind", AOE(20), { kind: "ult" });
+    for (const c of ["boss", "L", "R"]) sampoFaille(s, a, c);
+    s.g.dotVuln = 2;
+    s.gain(a, 10);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.sampo = {
+  make: (s, st) => unit("sampo", "wind", st, { energy: 60, ecost: 120 }),
+  ult: sampoUlt,
+  turn(s, a) {
+    if (s.g.dotVuln > 0) s.g.dotVuln -= 1;
+    sampoUlt(s, a);
+    if (s.peutPC()) {
+      s.depensePC();
+      const n = 5 + (E(a, 1) ? 1 : 0);
+      for (let i = 0; i < n; i++) {
+        const c = i === 0 ? "boss" : s.choice(["boss", "L", "R"]);
+        s.hit(a, a.atk * nv(a, 0.56, "BPSkill"), "wind", [[c, 1, 5]], { kind: "skill", attack: i === 0 });
+        sampoFaille(s, a, c);
+      }
+      const d = s.dots["faille:sampo:boss"];
+      if (E(a, 4) && d && d.cumuls >= 5) s.dotFrappe(d, 0.08);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "wind", [["boss", 1, 10]], { kind: "basic" });
+      sampoFaille(s, a, "boss");
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* Serval — compétence 140 % + 60 % adjacents, Stupéfaction 104 % ATQ 2 tours (80 % + 20 % de
+ * trace) ; ultime 180 % sur tous, Stupéfaction prolongée de 2 tours (E4 : posée sinon) ; talent :
+ * après une attaque, 72 % ATQ à chaque ennemi stupéfié (E2 : +4 énergie) ; +15 énergie au départ.
+ * E1 : l'ATQ normale touche un adjacent à 60 % ; E6 : +30 % DGT contre un ennemi stupéfié. */
+function servalChoc(s, a, c) {
+  s.poserDot(`choc:serval:${c}`, { src: a, elem: "light", mult: nv(a, 1.04, "BPSkill"), tours: 2, cible: c });
+}
+function servalTalent(s, a) {
+  for (const c of ["boss", "L", "R"]) if (s.dots[`choc:serval:${c}`]) {
+    s.hit(a, a.atk * nv(a, 0.72, "Talent"), "light", [[c, 1, 0]], { kind: "other", attack: false, dmg_bonus: E(a, 6) ? 0.3 : 0 });
+    if (E(a, 2)) s.gain(a, 4);
+  }
+}
+function servalUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    s.hit(a, a.atk * nv(a, 1.8, "Ultra"), "light", AOE(20), { kind: "ult", dmg_bonus: E(a, 6) && s.dots["choc:serval:boss"] ? 0.3 : 0 });
+    for (const c of ["boss", "L", "R"]) {
+      const d = s.dots[`choc:serval:${c}`];
+      if (d) d.tours += 2;
+      else if (E(a, 4) && appliqueSi(s, a, 1)) servalChoc(s, a, c);
+    }
+    servalTalent(s, a);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.serval = {
+  make: (s, st) => unit("serval", "light", st, { energy: 65, ecost: 100 }), // 50 + 15 (trace)
+  ult: servalUlt,
+  turn(s, a) {
+    servalUlt(s, a);
+    const e6 = E(a, 6) && s.dots["choc:serval:boss"] ? 0.3 : 0;
+    if (s.peutPC()) {
+      s.depensePC();
+      const m = nv(a, 1.4, "BPSkill");
+      s.hit(a, a.atk * m, "light", [["boss", 1, 20], ["L", nv(a, 0.6, "BPSkill") / m, 10], ["R", nv(a, 0.6, "BPSkill") / m, 10]], { kind: "skill", dmg_bonus: e6 });
+      for (const c of ["boss", "L", "R"]) if (appliqueSi(s, a, nv(a, 0.8, "BPSkill") + 0.2)) servalChoc(s, a, c);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "light", [["boss", 1, 10]], { kind: "basic", dmg_bonus: e6 });
+      if (E(a, 1)) s.hit(a, a.atk * nv(a, 1, "Normal") * 0.6, "light", [[s.choice(["L", "R"]), 1, 0]], { kind: "other", attack: false });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+    servalTalent(s, a);
+  },
+};
+
+/* Asta — compétence 5 × 50 % (E1 : 6) ; ultime : VIT +50 à tous pendant 2 tours ; talent :
+ * Chargement (+1 par ennemi différent touché, +1 s'il est faible au feu ; 5 max), ATQ de toute
+ * l'équipe +14 % par cumul, −3 cumuls par tour dès son 2e tour (E6 : −2 ; E2 : aucun après
+ * l'ultime) ; traces : DGT de feu de l'équipe +18 %, ATQ normale 80 % de Brûlure (50 % ATQ,
+ * 3 tours). E4 : RÉG +15 % à 2 cumuls ou plus. */
+function astaCharge(s, a, cibles) {
+  let n = 0;
+  for (const c of new Set(cibles)) n += 1 + (s.hasWeak(c, "fire") ? 1 : 0);
+  a.charge = Math.min(5, a.charge + n);
+}
+function astaUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    if (!(s.g.astaVit > 0)) for (const x of s.allies) changerVit(x, nv(a, 50, "Ultra"));
+    s.g.astaVit = 2;
+    if (E(a, 2)) a.e2Garde = true;
+    s.cibler(a, s.allies);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.asta = {
+  make: (s, st) => unit("asta", "fire", st, { energy: 60, ecost: 120, charge: 0, tours: 0 }),
+  ult: astaUlt,
+  turn(s, a) {
+    a.tours += 1;
+    if (s.g.astaVit > 0) {
+      s.g.astaVit -= 1;
+      if (s.g.astaVit === 0) for (const x of s.allies) changerVit(x, -nv(a, 50, "Ultra"));
+    }
+    if (a.tours >= 2 && !a.e2Garde) a.charge = Math.max(0, a.charge - (E(a, 6) ? 2 : 3));
+    a.e2Garde = false;
+    a.err = (a.errBase ??= a.err) + (E(a, 4) && a.charge >= 2 ? 0.15 : 0);
+    astaUlt(s, a);
+    if (s.peutPC(1)) {
+      s.depensePC();
+      const cibles = [];
+      for (let i = 0; i < 5 + (E(a, 1) ? 1 : 0); i++) {
+        const c = i === 0 ? "boss" : s.choice(["boss", "L", "R"]);
+        cibles.push(c);
+        s.hit(a, a.atk * nv(a, 0.5, "BPSkill"), "fire", [[c, 1, 5]], { kind: "skill", attack: i === 0 });
+      }
+      astaCharge(s, a, cibles);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "fire", [["boss", 1, 10]], { kind: "basic" });
+      astaCharge(s, a, ["boss"]);
+      if (appliqueSi(s, a, 0.8)) s.poserDot("brul:asta:boss", { src: a, elem: "fire", mult: 0.5, tours: 3, cible: "boss" });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+  },
+};
+
+/* Tingyun — compétence : bénédiction du DPS, ATQ +50 % (plafond 25 % de l'ATQ de Tingyun),
+ * +40 % de son ATQ en DGT de foudre à chacune de ses attaques (E4 : +20 %), 3 tours ; talent :
+ * quand Tingyun attaque, le béni inflige 60 % de son ATQ ; ultime : +50 énergie au béni (E6 : +60)
+ * et DGT +50 % 2 tours (E1 : VIT +20 % 1 tour). Traces : VIT +20 % 1 tour après la compétence,
+ * ATQ normale +40 %, +5 énergie en début de tour. */
+function tingUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    const t = sundayTarget(s, a);
+    s.gain(t, nv(a, 50, "Ultra") / (1 + (t.err || 0)) + (E(a, 6) ? 10 / (1 + (t.err || 0)) : 0));
+    t.buffs.tingUlt = 2;
+    if (E(a, 1)) {
+      if (!((t.buffs.tingE1 || 0) > 0)) changerVit(t, 0.2 * t.vitBase);
+      t.buffs.tingE1 = 2;
+      t.tingE1 = true;
+    }
+    s.cibler(a, [t]);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.tingyun = {
+  make: (s, st) => unit("tingyun", "light", st, { energy: 65, ecost: 130 }),
+  ult: tingUlt,
+  turn(s, a) {
+    for (const x of s.allies) if (x.tingE1 && !((x.buffs.tingE1 || 0) > 0)) {
+      x.tingE1 = false;
+      changerVit(x, -0.2 * x.vitBase);
+    }
+    if (a.vitTrace) {
+      changerVit(a, -a.vitTrace);
+      a.vitTrace = 0;
+    }
+    s.gain(a, 5);
+    tingUlt(s, a);
+    const t = sundayTarget(s, a);
+    if (!(s.g.benedit > 0 && s.g.beni === t.name) && s.peutPC(1)) {
+      s.depensePC();
+      s.g.beni = t.name;
+      s.g.benedit = 3;
+      s.g.beniAtk = Math.min(nv(a, 0.5, "BPSkill") * t.batk, 0.25 * a.atk);
+      s.cibler(a, [t]);
+      a.vitTrace = 0.2 * a.vitBase;
+      changerVit(a, a.vitTrace);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "light", [["boss", 1, 10]], { kind: "basic", dmg_bonus: 0.4 });
+      const b = s.get(s.g.beni);
+      if (b && s.g.benedit > 0) s.hit(b, b.atk * nv(a, 0.6, "Talent"), "light", [["boss", 1, 0]], { kind: "other", attack: false });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
+    }
+    if (s.g.benedit > 0) s.g.benedit -= 1;
+  },
+};
+
+/* Lynx — compétence : Instinct de survie (PV max +7,5 % de ses PV max + 200 ; E6 +6 %), soin
+ * 12 % + 320, soin continu 3,6 % + 96 (+4,5 % + 120 sous Instinct) pendant 3 tours ; ultime :
+ * 13,5 % + 360 à tous + soin continu. Trace : +2 énergie quand la cible d'Instinct est touchée.
+ * E1 : soins +20 % sur un allié à ≤ 50 % PV ; E4 : ATQ +3 % de ses PV max à la cible d'Instinct. */
+function lynxSoin(s, a, x, k, plat) {
+  const f = E(a, 1) && (x.hp - x.over) / x.max <= 0.5 ? 1.2 : 1;
+  s.heal(x, (a.max * k + plat) * f * (1 + a.healB));
+}
+function lynxHot(s, a, x) {
+  x.hot = {
+    src: a, tours: 3,
+    fn: (b, u) => {
+      lynxSoin(b, a, u, nv(a, 0.036, "Talent"), nv(a, 96, "Talent"));
+      if (u.instinct) lynxSoin(b, a, u, nv(a, 0.045, "Talent"), nv(a, 120, "Talent"));
+    },
+  };
+}
+function lynxUlt(s, a, free = false) {
+  if (free || a.energy >= a.ecost) {
+    if (!free) a.energy = 5;
+    for (const x of s.allies) {
+      lynxSoin(s, a, x, nv(a, 0.135, "Ultra"), nv(a, 360, "Ultra"));
+      lynxHot(s, a, x);
+    }
+    s.cibler(a, s.allies, true);
+    mom(s, a);
+    tribbieFua(s, a);
+  }
+}
+KITS.lynx = {
+  make: (s, st) => unit("lynx", "quantum", st, { energy: 50, ecost: 100 }),
+  ult: lynxUlt,
+  turn(s, a) {
+    for (const x of s.allies) if (x.instinct && !((x.buffs.instinct || 0) > 0)) {
+      x.max -= x.instinct;
+      x.hp = Math.min(x.hp, x.max);
+      x.instinct = 0;
+    }
+    lynxUlt(s, a);
+    const low = plusBas(s);
+    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(1)) {
+      s.depensePC();
+      if (!low.instinct) {
+        low.instinct = a.max * (nv(a, 0.075, "BPSkill") + (E(a, 6) ? 0.06 : 0)) + nv(a, 200, "BPSkill");
+        low.max += low.instinct;
+      }
+      low.buffs.instinct = 2;
+      lynxSoin(s, a, low, nv(a, 0.12, "BPSkill"), nv(a, 320, "BPSkill"));
+      lynxHot(s, a, low);
+      s.cibler(a, [low], true);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.max * nv(a, 0.5, "Normal"), "quantum", [["boss", 1, 10]], { kind: "basic" });
       s.gagnePC();
       s.gain(a, 20);
       a.lastBasic = true;
