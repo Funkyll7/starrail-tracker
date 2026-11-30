@@ -205,7 +205,7 @@ export class Battle {
     this.sp = Math.min(this.spMax || 5, this.sp + n);
     // Archer, trace « Gardien » : un allié gagne un PC et il y en a ≥ 4 → DGT CRIT +120 %, 1 tour.
     const ar = this.get("archer");
-    if (ar && this.sp >= 4) ar.buffs.gardien = 1;
+    if (ar && T(ar, 3) && this.sp >= 4) ar.buffs.gardien = 1;
   }
 
   /**
@@ -615,7 +615,7 @@ export class Battle {
     if (g.bsEquipe) dmg += g.bsEquipe; // Cygne noir : +60 % de ses chances d'app. (max 72 %)
     if (this.has("bronya")) {
       const br = this.get("bronya");
-      dmg += 0.1; // trace « Puissance militaire »
+      if (T(br, 3)) dmg += 0.1; // trace « Puissance militaire »
       if (g.bron > 0 && owner.name === g.bron_t) dmg += nv(br, 0.66, "BPSkill");
       if (g.bronUlt > 0) {
         cd += g.bronCd;
@@ -643,7 +643,7 @@ export class Battle {
     // sur ses ATQ de suivi, ultime compris (trace « Transcendance spirituelle »).
     if (a.name === "feixiao") {
       if ((a.buffs.fxdmg || 0) > 0) dmg += nv(a, 0.6, "Talent");
-      if (kind === "fua" || kind === "ult") cd += 0.36;
+      if ((kind === "fua" || kind === "ult") && T(a, 2)) cd += 0.36;
     }
     // Tribbie : +72 % DGT par cumul après son ATQ de suivi (3 max, 3 tours).
     if (a.name === "tribbie" && T(a, 1) && (a.buffs.agneau || 0) > 0) dmg += 0.72 * (a.agneau || 0); // trace « Agneau égaré »
@@ -2389,7 +2389,7 @@ KITS.ruanmei = {
   make: (s, st) => {
     const u = unit("ruanmei", "ice", st, { energy: 60, ecost: 130 });
     // Trace « Bougie sur les flots » : +6 % DGT par 10 % d'effet de Rupture au-delà de 120 % (max +36 %).
-    s.g.rmBonus = Math.min(0.36, Math.max(0, Math.floor((u.brk - 1.2) * 10)) * 0.06);
+    s.g.rmBonus = T(u, 3) ? Math.min(0.36, Math.max(0, Math.floor((u.brk - 1.2) * 10)) * 0.06) : 0;
     return u;
   },
   ult: rmUlt,
@@ -2421,7 +2421,7 @@ function galUlt(s, a, free = false) {
     s.g.besot = E(a, 4) ? 3 : 2;
     s.hit(a, a.atk * nv(a, 1.5, "Ultra"), "fire", AOE(20), { kind: "ult" });
     a.fouet = true;
-    a.av = 0; // trace « Levure de bière »
+    if (T(a, 2)) a.av = 0; // trace « Levure de bière »
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -2471,7 +2471,7 @@ KITS.aventurine = {
   make: (s, st) => {
     const u = unit("aventurine", "imag", st, { energy: 60, ecost: 110 });
     u.dfBase = Number.isFinite(st.bdef) ? st.bdef : 654.8; // DÉF de base (E4 : +40 % de la DÉF de base)
-    s.boucliersDepart = bouclierAv(u); // trace « En veine » (posés après la création de l'équipe)
+    if (T(u, 2)) s.boucliersDepart = bouclierAv(u); // trace « En veine » (posés après la création de l'équipe)
     return u;
   },
   ult: avUlt,
@@ -2523,7 +2523,7 @@ function robinUlt(s, a, free = false) {
 KITS.robin = {
   make: (s, st) => {
     const u = unit("robin", "phys", st, { energy: 60, ecost: 160 });
-    u.av *= 0.75; // trace « Cadence colorée »
+    if (T(u, 1)) u.av *= 0.75; // trace « Cadence colorée »
     return u;
   },
   ult: robinUlt,
@@ -2667,6 +2667,7 @@ function achUlt(s, a, free = false) {
 }
 /** Trace « Abîme » : 1 ou 2 persos de la Nihilité en plus → ×1,15 / ×1,6 (E2 : un de moins requis). */
 function abime(s, a) {
+  if (!T(a, 2)) return 1;
   const nih = ["jiaoqiu", "pela", "blackswan", "kafka"].filter((n) => s.get(n)).length + (E(a, 2) ? 1 : 0);
   return nih >= 2 ? 1.6 : nih >= 1 ? 1.15 : 1;
 }
@@ -3110,7 +3111,7 @@ KITS.seele = {
       s.gagnePC();
       s.gain(a, 20);
       a.lastBasic = true;
-      a.avanceBasique = 0.2; // trace « Vagues ondulantes »
+      if (T(a, 3)) a.avanceBasique = 0.2; // trace « Vagues ondulantes »
     }
   },
 };
@@ -3332,7 +3333,7 @@ function dhUlt(s, a, free = false) {
 KITS.danhengpt = {
   make: (s, st) => {
     const u = unit("danhengpt", "phys", st, { energy: 67, ecost: 135, dracoRenf: 0 });
-    u.av *= 0.6; // trace « Exubérance » : action avancée de 40 %
+    if (T(u, 2)) u.av *= 0.6; // trace « Exubérance » : action avancée de 40 %
     if (E(u, 6)) s.g.vulnGen = (s.g.vulnGen || 0) + 0.2;
     return u;
   },
@@ -7302,7 +7303,8 @@ KITS.comptere = {
 const NIV80_ELATION = 7535.107;
 /** Traces majeures que les kits savent désactiver (les autres restent toujours actives). */
 export const TRACES_BRANCHEES = {
-  castorice: [2], rmc: [1, 2, 3, 4], tribbie: [1, 3], ruanmei: [2], hysilens: [1, 3], kafka: [3], blackswan: [3], aion: [1, 2, 3],
+  castorice: [2], rmc: [1, 2, 3, 4], tribbie: [1, 3], ruanmei: [2, 3], hysilens: [1, 3], kafka: [3], blackswan: [3], aion: [1, 2, 3],
+  archer: [3], bronya: [3], feixiao: [2], gallagher: [2], aventurine: [2], robin: [1], acheron: [2], seele: [3], danhengpt: [2],
 };
 /** Trace majeure n° n (1 = A2, 2 = A4, 3 = A6, 4 = trace spéciale) active ? Oui par défaut. */
 function T(u, n) {

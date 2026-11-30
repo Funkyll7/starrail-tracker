@@ -444,7 +444,9 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
 
 - **2026-11-30 (matin)** — version 1.15.0 : système de mise à jour (§7 bis), sur le
   principe demandé « comme l'appli agenda » (bandeau, un clic, nouveautés). Le code de
-  l'agenda n'étant pas accessible d'ici, le mécanisme a été conçu pour ce site.
+  l'agenda n'étant pas accessible d'ici, le mécanisme a été conçu pour ce site. Traces
+  branchées en plus (`T()`) : Robin A2, Achéron A4, Aventurine A4, Feixiao A4, Gallagher A4,
+  Ruan Mei A6, Bronya A6, Archer A6, Seele A6, Dan Heng • PT A4 (effets vérifiés dans le bon sens).
 - **2026-11-30 (nuit)** — Base de données (§5 septies) : modes PvE 4.7 avec ennemis et
   buffs, les 172 cônes et 64 sets avec effets lus dans le jeu et utilisés par le simulateur,
   traces désactivables. Allégresse par défaut des persos de l'Allégresse = leurs traces
