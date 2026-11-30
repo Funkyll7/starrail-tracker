@@ -253,7 +253,7 @@ combat — résistance aux effets, ennemi vaincu… — sont notées « sans eff
 | Guinaifen, Sampo, Serval, Asta, Tingyun, Lynx | fidèle | ✓ | chances d'application : base × (1 + chances d'app.) × (1 − 40 %), RÉS du boss supposée |
 | Aglaé + Costumière, Dan Heng • IL, Yanqing, Welt (renforcé), March 7th (Chasse), Qingque, Sushang, Arlan, Dan Heng, Xueyi | fidèle | ✓ | Qingque : tuiles tirées au hasard ; Xueyi : Karma = robustesse retirée / 10 ; ralentissements appliqués à la VIT du boss |
 | Herta, Saber, Topaz, Jing Yuan, Blade, Yukong, Jingliu, Huohuo, Yunli, Lingsha, Pérégrine, Argenti, Dr Ratio, Sparkle, Micha, Jade, Louve d'argent, le Fossoyeur, Rappa, le Dahlia, Mydei, Anaxa, Cipher, Hyacine, Cérydra, Nocterna, Ashveil, March 7th (Préservation), Pionnier Destruction / Préservation / Harmonie, Blade Mortenax, Rin Tohsaka, Gilgamesh | fidèle | ✓ | versions renforcées par défaut quand elles existent ; invocations en vraies unités (Compti, Seigneur de la foudre, Fuyuan, Ica, Nox) |
-| Cyrène, Himeko • Nova, Robin • Estivaria | approché | ✓ | Cyrène : bénédictions propres à chaque Héritier chryséen en partie ; Himeko • Nova : soutien des coéquipiers non simulé ; Robin • Estivaria : Gazouilleurs regroupés en une unité |
+| Cyrène, Himeko • Nova, Robin • Estivaria | fidèle | ✓ | Cyrène : Odes des 13 Héritiers chryséens. Himeko • Nova : protocole selon le Compagnon (Pionnier / Dan Heng / Sunday → Verdict, March 7th / Welt → Anéantissement, d'après Icy Veins) ; un Compagnon n'utilise le soutien que pour changer de protocole. Robin • Estivaria : les 3 Gazouilleurs forment une seule entrée de l'ordre d'action, comme dans le jeu ; le 2e cumul d'ultime de l'E6 n'est pas simulé |
 | Voie de l'Allégresse : Sparxie, Yao Guang, Perle, Evanescia, Louve d'argent Niv. 999, Aiôn ★ Aha, Aventurine • Croisette, Pionnier·ère (Allégresse) | approché | ✓ | moteur commun (§5 sexies) : Panache, Banger absolu (cumuls de 2 tours), Aha sur la frise, Moment d'Aha dans l'ordre des ID ; non simulés : Dette d'Allégresse d'Aiôn (effet non décrit), Taquinerie (Ascension), E2 d'Aiôn ; Butin « Giga épée » pris à 20 % des DGT du Butin ; Elation stat des persos non possédés = valeurs par défaut |
 | kit générique | plus utilisé | — | tous les persos du jeu ont maintenant un kit écrit à la main ; le kit générique reste en secours pour un perso sorti après les données |
 
@@ -287,11 +287,11 @@ PV volontaire sont donc les moins sûres du modèle.
   perso (élément, voie, DoT, suivi, Rupture, mnémesprit, Allégresse…).
 - **Traces** (`traces-jeu.js`, `tools/extraire_traces.mjs`) : dans la fiche d'un perso, A2 /
   A4 / A6 / trace spéciale et traces mineures se décochent. Traces mineures décochées : leurs
-  bonus sont retirés du panneau (exact). Traces majeures : 209 sur 284 désactivables
-  (`TRACES_BRANCHEES` : tous les persos du compte et la plupart des autres), 28 « sans effet
-  sur ce combat » (`TRACES_SANS_EFFET` : purification, contrôle, ennemi vaincu…). Restent
-  « toujours actives » : Himeko Nova, Pionnier Harmonie, Blade Mortenax, et une quarantaine
-  de traces isolées (compteurs de Panache / Banger, robustesse, aggro). En branchant, plusieurs effets qui
+  bonus sont retirés du panneau (exact). Traces majeures : 253 sur 284 désactivables
+  (`TRACES_BRANCHEES`), 29 « sans effet sur ce combat » (`TRACES_SANS_EFFET` : purification,
+  contrôle, ennemi vaincu…). Restent « toujours actives » : March 7th (Préservation) A4 (les
+  boucliers n'expirent pas dans le modèle) et Aiôn ★ Aha A8 (Dette d'Allégresse, effet non décrit).
+  Aggro : « augmentée » ×3, « réduite » ×0,5 (convention des kits, le jeu ne chiffre pas). En branchant, plusieurs effets qui
   manquaient au moteur ont été ajoutés (Sanctifié de Luocha, Respiration inerte de Ruan Mei,
   CRIT selon la DÉF d'Aventurine, Brûlure / Magma / Repère de Himeko, A4 de la Grande Herta,
   Plume nocturne / Vengeance de Moze, Rupture de Luciole, PV max de Bailu, DÉF de Bronya…).
@@ -458,6 +458,14 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   « Mes cônes », optimiseur « tout essayer », principe delta (§5 bis), garde-fous
   fragile / timing. Luocha : caverne 2p ATQ + 2p VIT (dit par le joueur), planaire et
   cône à renseigner.
+
+- **2026-11-30 (soir)** — version 1.19.0 : kits complets de Cyrène (Odes des 13 Héritiers
+  chryséens, Ode à l'Ego, Histoire, Avenir des mnémesprits), Himeko • Nova (soutien utilisé par
+  les coéquipiers, protocoles Verdict / Anéantissement, soutiens gratuits, compétence sans DGT
+  qui prend le tour) et Robin • Estivaria (entrain par soin / bouclier, Accord d'emprunt, Rythme,
+  Invité d'honneur, ultime pendant la Liesse, technique, E1). 38 traces de plus branchées
+  (282 / 284 couvertes). Estimation Nœud 2 inchangée : Castorice / Tribbie / Luocha / Aha,
+  médiane 2867, 39 % ≥ 2929 (Élan).
 
 - **2026-11-30 (matin, suite)** — version 1.16.0 : base finalisée — cônes et sets à
   condition suivis en combat, 186 traces majeures désactivables (+26 sans effet), mécaniques

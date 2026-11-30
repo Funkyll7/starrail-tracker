@@ -1,11 +1,19 @@
 {
-  "version": "1.18.0",
+  "version": "1.19.0",
   "date": "2026-11-30",
   "notes": [
-    "Énergie de départ identique pour tous les persos : 50 % de l'énergie max + les bonus de début de combat (avant, Tribbie, Sunday, Robin, Ruan Mei… partaient trop bas).",
-    "209 traces majeures désactivables (+23 : Rappa, Cérydra, Nocterna, Cyrène, Ashveil, Rin, Gilgamesh, Robin Estivaria, Pionniers, Louve d'argent, Evanescia…)."
+    "Simulateur : Cyrène, Himeko • Nova et Robin • Estivaria complètes",
+    "Simulateur : 38 traces de plus activables / désactivables (282 sur 284 couvertes)"
   ],
   "historique": [
+    {
+      "version": "1.19.0",
+      "date": "2026-11-30",
+      "notes": [
+        "Simulateur : Cyrène, Himeko • Nova et Robin • Estivaria complètes",
+        "Simulateur : 38 traces de plus activables / désactivables (282 sur 284 couvertes)"
+      ]
+    },
     {
       "version": "1.18.0",
       "date": "2026-11-30",
