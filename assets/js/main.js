@@ -13,6 +13,8 @@ import { rendrePalier, choisirEquipe } from "./ui/palier.js";
 import { rendreReglages } from "./ui/reglages.js";
 import { rendreTop3 } from "./ui/top3.js";
 import { rendreBase } from "./ui/base.js";
+import { miseAJour } from "./core/maj.js";
+import { installerBandeau, accueillirNouvelleVersion } from "./ui/maj.js";
 
 const ONGLETS = {
   compte: { titre: "Compte", rendre: rendrePersos },
@@ -116,9 +118,9 @@ async function demarrer() {
     if (sync.configure && compte.sale) sync.envoyer("retour du réseau").catch(() => {});
   });
 
-  if ("serviceWorker" in navigator && location.protocol === "https:") {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
-  }
+  // Mises à jour du site : service worker + version.json (core/maj.js).
+  installerBandeau();
+  miseAJour.demarrer().then(() => accueillirNouvelleVersion()).catch(() => {});
 }
 
 demarrer();

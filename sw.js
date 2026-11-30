@@ -11,11 +11,17 @@
  *
  *   Le reste du même site (icônes)       CACHE D'ABORD.
  *
- * Jamais interceptés : l'API GitHub (une écriture part ou échoue franchement)
- * et l'API Mihomo (l'import doit lire la vitrine du moment).
+ * Jamais interceptés : l'API GitHub (une écriture part ou échoue franchement),
+ * l'API Mihomo (l'import doit lire la vitrine du moment) et version.json (c'est
+ * lui qui dit si une mise à jour existe : une copie en cache mentirait).
+ *
+ * Mise à jour : un nouveau sw.js s'installe en arrière-plan puis ATTEND. Le site
+ * affiche un bandeau ; « Mettre à jour » envoie SKIP_WAITING, ce worker prend la
+ * main, supprime les anciens caches et la page se recharge (core/maj.js).
+ * VERSION suit APP_VERSION (config.js) : npm test vérifie qu'ils concordent.
  */
 
-const VERSION = "funkyllrail-v14";
+const VERSION = "funkyllrail-1.15.0";
 const CACHE = `${VERSION}-site`;
 
 const COQUILLE = [
@@ -43,9 +49,16 @@ self.addEventListener("install", (e) => {
       }
       modules.push("./assets/js/domain/sim/worker.js");
       await Promise.allSettled([...COQUILLE, ...modules].map((u) => cache.add(new Request(u, { cache: "no-cache" }))));
-      self.skipWaiting();
+      // Pas de skipWaiting ici : c'est l'utilisateur qui choisit le moment.
+      // (Première installation : aucun ancien worker, celui-ci s'active seul.)
     })()
   );
+});
+
+self.addEventListener("message", (e) => {
+  const m = e.data || {};
+  if (m.type === "SKIP_WAITING") self.skipWaiting();
+  else if (m.type === "CACHE") e.ports?.[0]?.postMessage({ cache: CACHE, version: VERSION });
 });
 
 self.addEventListener("activate", (e) => {
@@ -62,6 +75,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // GitHub, Mihomo : jamais en cache
+  if (url.pathname.endsWith("/version.json")) return; // toujours le réseau
   const reseauDabord = /\.(html|js|css|json|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/");
   e.respondWith(reseauDabord ? reseau(req) : cacheDabord(req));
 });

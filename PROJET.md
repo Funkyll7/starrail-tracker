@@ -14,13 +14,16 @@ apocalyptique 4.7 et dit quelles sous-stats farmer pour atteindre un score.
 ```
 index.html                  coquille ; la liste `modulepreload` sert AUSSI au pré-cache de sw.js
 manifest.webmanifest        PWA (installable)
-sw.js                       cache hors ligne : réseau d'abord pour html/js/css/json
+sw.js                       cache hors ligne : réseau d'abord pour html/js/css/json ; attend SKIP_WAITING (§7 bis)
+version.json                version en ligne + nouveautés (jamais mis en cache)
 assets/css/style.css        toute la mise en forme (thème sombre or / bleu nuit)
 assets/img/                 favicon.svg, icônes PNG (générées par PIL, cf. §8)
 assets/js/
   config.js                 dépôt, clés localStorage, UID par défaut, URL Mihomo, boss
   main.js                   démarrage, onglets, lien compte ↔ synchro
   core/dom.js               h() / remplir() / dialogue / toast / formats FR
+  core/maj.js               mises à jour du site : version.json + service worker en attente
+  ui/maj.js                 bandeau « Mettre à jour », fenêtre des nouveautés, mot d'accueil
   domain/
     compte.js               modèle du compte + FUSION (cf. §4)
     sync.js                 écriture GitHub (Contents API), import via Actions
@@ -396,6 +399,27 @@ un nom qui peut être le pseudo du joueur : on se fie à l'id.
 Le CORS de l'API n'a pas pu être vérifié depuis l'environnement de développement :
 d'où les deux secours (collage, workflow GitHub).
 
+## 7 bis. Mises à jour du site
+
+Une version = trois chiffres tenus ensemble : `APP_VERSION` (config.js), `VERSION` de
+sw.js (`funkyllrail-<version>`) et `version.json` (version, date, notes, historique).
+`node tools/nouvelle_version.mjs 1.16.0 "Nouveauté…" …` les monte d'un coup ; npm test
+refuse un commit où ils divergent.
+
+Côté navigateur (core/maj.js) : au démarrage, au retour sur l'onglet, au retour du réseau
+et toutes les 30 min, on lit `version.json` sans cache et on demande `reg.update()`.
+Une mise à jour est disponible si version.json annonce plus que `APP_VERSION`, OU si un
+nouveau sw.js attend (`waiting`). Un bandeau le dit (Nouveautés · Mettre à jour · Plus
+tard pour cet onglet) ; rien n'est imposé, une simulation peut tourner. « Mettre à
+jour » : SKIP_WAITING au worker en attente, `controllerchange`, anciens caches supprimés,
+rechargement avec `?v=` (effacé de l'adresse ensuite). Au chargement suivant, un toast
+« Site mis à jour : version X · Voir les nouveautés » (dernière version vue en
+localStorage). Réglages → « Version du site » : version installée, vérification
+manuelle, historique. Le compte n'est jamais touché (localStorage + dépôt, pas le cache).
+
+Le code étant servi « réseau d'abord », un simple rechargement donne déjà le nouveau
+code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli installée (PWA).
+
 ## 8. Décisions et journal
 
 - **2026-11-29** — création. Formule de DÉF des attaques du boss corrigée (la version
@@ -418,6 +442,9 @@ d'où les deux secours (collage, workflow GitHub).
   fragile / timing. Luocha : caverne 2p ATQ + 2p VIT (dit par le joueur), planaire et
   cône à renseigner.
 
+- **2026-11-30 (matin)** — version 1.15.0 : système de mise à jour (§7 bis), sur le
+  principe demandé « comme l'appli agenda » (bandeau, un clic, nouveautés). Le code de
+  l'agenda n'étant pas accessible d'ici, le mécanisme a été conçu pour ce site.
 - **2026-11-30 (nuit)** — Base de données (§5 septies) : modes PvE 4.7 avec ennemis et
   buffs, les 172 cônes et 64 sets avec effets lus dans le jeu et utilisés par le simulateur,
   traces désactivables. Allégresse par défaut des persos de l'Allégresse = leurs traces

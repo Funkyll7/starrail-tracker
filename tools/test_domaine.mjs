@@ -215,3 +215,29 @@ ok3("scénario d'eidolons : E0 ≤ compte ≤ E6 pour Kafka / Cygne noir / Robin
   assert.ok(e0 < cpt && cpt < e6, `E0 ${e0} · compte ${cpt} · E6 ${e6}`);
 });
 console.log(`${ne} tests d'eidolons passés`);
+
+// ---------------------------------------------------------------------------
+// Système de mise à jour : versions cohérentes entre config.js, version.json, sw.js.
+import { readFileSync as lireFichier } from "node:fs";
+import { APP_VERSION } from "../assets/js/config.js";
+import { comparerVersions, notesEntre } from "../assets/js/core/maj.js";
+{
+  const racine = new URL("../", import.meta.url);
+  const vj = JSON.parse(lireFichier(new URL("version.json", racine), "utf8"));
+  const sw = lireFichier(new URL("sw.js", racine), "utf8");
+  ok("mise à jour : APP_VERSION = version.json = sw.js", () => {
+    assert.equal(vj.version, APP_VERSION, "version.json doit annoncer APP_VERSION");
+    assert.match(sw, new RegExp(`const VERSION = "funkyllrail-${APP_VERSION.replace(/\./g, "\\.")}"`), "sw.js : VERSION doit suivre APP_VERSION");
+    assert.equal(vj.historique[0].version, APP_VERSION, "l'historique commence par la version courante");
+    assert.deepEqual(vj.historique[0].notes, vj.notes);
+    for (let i = 1; i < vj.historique.length; i++) assert.equal(comparerVersions(vj.historique[i - 1].version, vj.historique[i].version), 1, "historique trié du plus récent au plus ancien");
+  });
+  ok("mise à jour : comparaison et notes entre deux versions", () => {
+    assert.equal(comparerVersions("1.15.0", "1.9.2"), 1);
+    assert.equal(comparerVersions("1.15", "1.15.0"), 0);
+    assert.equal(comparerVersions("1.2.0", "1.10.0"), -1);
+    assert.deepEqual(notesEntre(vj, "1.12.0").map((e) => e.version), vj.historique.map((e) => e.version).filter((v) => comparerVersions(v, "1.12.0") > 0));
+    assert.deepEqual(notesEntre(vj, "1.13.0", "1.14.0").map((e) => e.version), ["1.14.0"]);
+    assert.equal(notesEntre(vj, APP_VERSION).length, 0);
+  });
+}

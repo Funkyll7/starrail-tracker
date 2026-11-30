@@ -2,6 +2,13 @@
  * config.js — les quelques réglages qu'on a envie de changer sans lire le code.
  */
 
+/**
+ * Version du code servi. À chaque mise en ligne, monter ensemble :
+ *   ce nombre, `version` + une entrée `historique` dans version.json, et
+ *   VERSION dans sw.js (`funkyllrail-<version>`). npm test vérifie qu'ils concordent.
+ */
+export const APP_VERSION = "1.15.0";
+
 export const CONFIG = {
   /** Dépôt où le site enregistre le compte (même principe que Funkylldex). */
   github: {
@@ -22,7 +29,14 @@ export const CONFIG = {
     compte: "srt.compte",
     sale: "srt.compte-sale",
     onglet: "srt.onglet",
+    /** Dernière version dont l'utilisateur a vu les nouveautés. */
+    versionVue: "srt.version-vue",
   },
+
+  /** Fichier publié avec le site : version en ligne + nouveautés. Jamais mis en cache. */
+  version: "version.json",
+  /** Vérification périodique tant que l'onglet est ouvert. */
+  majIntervalleMs: 30 * 60 * 1000,
 
   uidParDefaut: "716650153",
 
