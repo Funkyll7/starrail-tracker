@@ -21,6 +21,8 @@ import { DEFAUTS, KITS_SIMULES } from "./battle.js";
 import { lireConfig, effetsConfig, statsConfig, VIT_BASE } from "./sets.js";
 import { trouverCone, coneParId, aS } from "./catalogue-cones.js";
 import { KITS_AUTO } from "./kits-auto.js";
+import { TRACES_JEU } from "./traces-jeu.js";
+import { ID_KIT } from "./eidolons.js";
 
 /** Normalise un nom : minuscules, sans accents ni ponctuation. */
 export function cle(nom) {
@@ -187,6 +189,7 @@ function effetsEquipement(perso, sets, cone, st, res) {
     if (e.spdMin && st.spd < e.spdMin) continue;
     if (e.resMin && res < e.resMin) continue;
     if (e.crMin && (st.cr + st.crCond) * 100 < e.crMin) continue;
+    if (!conditionsOk(e, st)) continue;
     if (e.t === "cdSiPv") {
       if (st.hp >= e.seuil) out.push({ t: "cd", v: e.v });
     } else if (e.t === "heros") {
@@ -196,7 +199,7 @@ function effetsEquipement(perso, sets, cone, st, res) {
       else out.push({ t: "cdMemo", v: 0.3 });
     } else if (e.t === "messager") {
       if (kit === "sunday") out.push({ t: "messager", v: 1 });
-    } else if (e.t === "atkPct") out.push({ t: "atkAbs", v: st.batk * e.v });
+    } else if (e.t === "atkPct" && !e.equipe) out.push({ t: "atkAbs", v: st.batk * e.v });
     else if (e.t === "revelry") {
       const v = st.atk >= 3600 ? 0.24 : st.atk >= 2400 ? 0.12 : 0;
       if (v) out.push({ t: "dotPerso", v });
@@ -204,11 +207,12 @@ function effetsEquipement(perso, sets, cone, st, res) {
     else if (e.t === "dmgVit") {
       const v = st.spd >= 160 ? 0.18 : st.spd >= 135 ? 0.12 : 0;
       if (v) out.push({ t: "dmg", v });
-    } else out.push({ t: e.t, v: e.v });
+    } else out.push(e.equipe ? { t: e.t, v: e.v, equipe: true } : { t: e.t, v: e.v });
   }
   if (cone && cone.cat) {
     for (const e of cone.cat.effets || []) {
       const v = aS(e.v, cone.s);
+      if (!conditionsOk(e, st) || (e.spdMin && st.spd < e.spdMin) || (e.crMin && (st.cr + st.crCond) * 100 < e.crMin)) continue;
       if (e.t === "castoriceSig" || e.t === "danse") {
         // Effets directs pour leur porteur attitré ; ailleurs :
         if (e.t === "danse" && kit !== "tribbie") out.push({ t: "avanceEquipeSurUlt", v });
@@ -222,16 +226,40 @@ function effetsEquipement(perso, sets, cone, st, res) {
         out.push({ t: "heal", v: Math.min(aS(e.cap, cone.s), (v * res) / 100) });
         continue;
       }
-      out.push(e.tours ? { t: e.t, v, tours: e.tours } : { t: e.t, v });
+      out.push(e.tours ? { t: e.t, v, tours: e.tours } : e.equipe ? { t: e.t, v, equipe: true } : { t: e.t, v });
     }
   }
   return out;
 }
 
+/** Panneau sans les bonus des traces mineures (cas « traces mineures non débloquées »). */
+const ELEM_TRACE = { phys: "dmg_physical", fire: "dmg_fire", ice: "dmg_ice", lightning: "dmg_lightning", wind: "dmg_wind", quantum: "dmg_quantum", imag: "dmg_imaginary" };
+export function sansMineures(perso, stats) {
+  const id = String(perso.gameId || ID_KIT[perso.kit || kitPour(perso)] || "");
+  const m = (TRACES_JEU[id] || {}).mineures || {};
+  const b = perso.base || {};
+  const s = { ...stats };
+  const moins = (k, v) => { if (Number.isFinite(s[k]) && v) s[k] -= v; };
+  moins("cd", m.cd); moins("cr", m.cr); moins("spd", m.spd); moins("brk", m.brk); moins("ehr", m.ehr); moins("res", m.res);
+  moins("elation", (m.ElationDamageAddedRatioBase || 0) * 100);
+  moins("atk", (m.atk_pct || 0) / 100 * (b.atk || (s.atk || 0) * 0.45));
+  moins("hp", (m.hp_pct || 0) / 100 * (b.hp || (s.hp || 0) * 0.45));
+  moins("def", (m.def_pct || 0) / 100 * (b.def || (s.def || 0) * 0.45));
+  moins("dmg", m[ELEM_TRACE[perso.element]] || 0);
+  return s;
+}
+
+/** Seuils lus dans les textes du jeu (ATQ ≥ X, effet de Rupture ≥ X %, RÉS ≥ X %). */
+function conditionsOk(e, st) {
+  if (e.atkMin && st.atk < e.atkMin) return false;
+  if (e.brkMin && (st.brk || 0) * 100 < e.brkMin) return false;
+  return true;
+}
+
 /** Somme par type : `nouveau − ancien`, sans les entrées nulles. */
 function difference(nouveau, ancien) {
   const m = new Map();
-  const cleE = (e) => `${e.t}|${e.tours || ""}`;
+  const cleE = (e) => `${e.t}|${e.tours || ""}|${e.equipe ? "eq" : ""}`;
   for (const e of nouveau) m.set(cleE(e), { ...e, v: (m.get(cleE(e))?.v || 0) + e.v });
   for (const e of ancien) m.set(cleE(e), { ...e, v: (m.get(cleE(e))?.v || 0) - e.v });
   return [...m.values()].filter((e) => Math.abs(e.v) > 1e-9);
@@ -248,7 +276,7 @@ export function equipementHypothetique(perso, hypo = {}) {
   const coneAvant = coneDe(perso);
   let coneApres = coneAvant;
   if (hypo.cone !== undefined) {
-    coneApres = hypo.cone ? { cat: hypo.cone.cat || coneParId(hypo.cone.id), s: hypo.cone.s || 1 } : null;
+    coneApres = hypo.cone ? { cat: hypo.cone.cat || coneParId(hypo.cone.id) || trouverCone(hypo.cone.nom), s: hypo.cone.s || 1 } : null;
   }
   const elem = perso.element;
 
@@ -326,7 +354,11 @@ export function statsPourSim(perso, delta = {}, hypo = null, opts = {}) {
     return { st, res: Number.isFinite(s.res) ? s.res : 0 };
   };
 
-  const { st, res } = construire(eq ? eq.stats : perso.stats || {});
+  // Traces : majeures désactivables (st.traces, lu par les kits), mineures retirables du panneau.
+  const traces = opts.traces || perso.traces || null;
+  const mineuresOff = traces && traces.mineures === false && aDesStats(perso);
+  const { st, res } = construire(mineuresOff ? sansMineures(perso, eq ? eq.stats : perso.stats || {}) : eq ? eq.stats : perso.stats || {});
+  if (traces) st.traces = { 1: traces[1] !== false, 2: traces[2] !== false, 3: traces[3] !== false, 4: traces[4] !== false };
   st.kitNom = kit;
   // Eidolon : celle du compte, sauf simulation « et si j'avais E… » (opts.eidolon).
   st.renforce = perso.renforce !== false; // version renforcée du kit quand elle existe
@@ -377,3 +409,6 @@ export function equipePourSim(membres, personnages, deltas = {}, hypos = {}, eid
   }
   return { team, manquants };
 }
+
+/** Pour l'onglet Base : kit de chaque ID de perso du jeu. */
+export const KIT_PAR_ID_PUBLIC = KIT_PAR_ID;

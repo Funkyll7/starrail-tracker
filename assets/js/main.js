@@ -12,6 +12,7 @@ import { rendreRuns, oublierPredictions } from "./ui/runs.js";
 import { rendrePalier, choisirEquipe } from "./ui/palier.js";
 import { rendreReglages } from "./ui/reglages.js";
 import { rendreTop3 } from "./ui/top3.js";
+import { rendreBase } from "./ui/base.js";
 
 const ONGLETS = {
   compte: { titre: "Compte", rendre: rendrePersos },
@@ -19,6 +20,7 @@ const ONGLETS = {
   runs: { titre: "Runs", rendre: rendreRuns },
   palier: { titre: "Palier", rendre: rendrePalier },
   top3: { titre: "Top 3", rendre: rendreTop3 },
+  base: { titre: "Base", rendre: rendreBase },
   reglages: { titre: "Réglages", rendre: rendreReglages },
 };
 

@@ -2,6 +2,8 @@
  * persos.js — onglet « Compte » : import par UID et fiches des personnages.
  */
 
+import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
+import { TRACES_BRANCHEES } from "../domain/sim/battle.js";
 import { couvertureDe } from "./scenario.js";
 import { h, vider, remplir, toast, nb, dialogue, maintenant, pluriel } from "../core/dom.js";
 import { CONFIG } from "../config.js";
@@ -449,8 +451,15 @@ function blocKitOfficiel(p) {
         .filter((x) => x.type !== "Maze" && !vus.has(x.texte) && vus.add(x.texte))
         .map((x) => h("li", {}, h("b", {}, `${x.typeTexte || x.type} — ${x.nom}`), h("small", {}, ` (niv. ${x.niveau})`), h("div", {}, x.texte)))),
       h("h4", {}, "Traces"),
-      h("ul", { class: "liste-kit" }, c.traces.map((t) => h("li", {}, h("b", {}, t.nom), " : ", t.texte))),
-      h("p", { class: "aide" }, `Bonus des traces mineures : ${Object.entries(c.statsTraces).map(([k, v]) => `${NOM_STAT[k] || k} +${nb(v, 1)}`).join(", ")}`),
+      h("p", { class: "aide" }, "Décoche une trace non débloquée : la simulation s'en passe (enregistre la fiche pour garder le choix). Traces mineures décochées : leurs bonus sont retirés du panneau."),
+      h("ul", { class: "liste-kit" }, Object.entries((TRACES_JEU[id] || {}).majeures || {}).map(([n, t]) => {
+        const cb = h("input", { type: "checkbox", checked: !(p.traces && p.traces[n] === false), onchange: (e) => { p.traces = { ...(p.traces || {}), [n]: e.target.checked }; } });
+        const branchee = (TRACES_BRANCHEES[p.kit] || []).includes(Number(n));
+        return h("li", {}, h("label", {}, cb, " ", h("b", {}, `${{ 1: "A2", 2: "A4", 3: "A6", 4: "Spéciale" }[n]} — ${t.nom}`)),
+          h("small", { class: "aide" }, branchee ? " (désactivable dans la simulation)" : " (toujours active dans la simulation pour l'instant)"), " : ", t.texte);
+      })),
+      h("label", { class: "aide" }, h("input", { type: "checkbox", checked: !(p.traces && p.traces.mineures === false), onchange: (e) => { p.traces = { ...(p.traces || {}), mineures: e.target.checked }; } }),
+        ` Traces mineures : ${Object.entries(c.statsTraces).map(([k, v]) => k === "ElationDamageAddedRatioBase" ? `Allégresse +${nb(v * 100, 1)}` : `${NOM_STAT[k] || k} +${nb(v, 1)}`).join(", ")}`),
       h("h4", {}, "Eidolons"),
       h("p", { class: "aide" }, "Dans la simulation : ✓ effet exact · ≈ effet chiffré lu dans le texte (conditions supposées remplies) · – non modélisé. Les eidolons possédées sont en surbrillance ; l'onglet Équipes permet de simuler n'importe quel rang."),
       h("ul", { class: "liste-kit" }, c.eidolons.map((e) => h("li", { class: p.eidolon >= e.rang ? "actif" : "" },

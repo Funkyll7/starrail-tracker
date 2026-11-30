@@ -1,3 +1,7 @@
+import { SETS_JEU } from "./equipement-jeu.js";
+import { ID_KIT } from "./eidolons.js";
+import { KITS_AUTO } from "./kits-auto.js";
+
 /**
  * sets.js — catalogue des sets de reliques et de leurs effets.
  *
@@ -17,6 +21,10 @@
  * sets par mots-clés FR/EN, pour que « Messager du hackerspace » et
  * « Messenger Traversing Hackerspace » tombent au même endroit.
  */
+
+function normal(nom) {
+  return String(nom || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
 
 /** Minuscules, sans accents ni ponctuation (copie locale : évite un import circulaire avec profils.js). */
 function cle(nom) {
@@ -116,6 +124,45 @@ export const PLANAIRES = [
     effets: [], aide: "VIT +6 % ; bonus de soins selon la VIT (non modélisé)" },
 ];
 
+/*
+ * Tous les autres sets du jeu (64 en 4.7), générés depuis ses données (equipement-jeu.js) :
+ * bonus 2p / 4p du panneau exacts, effets lus dans le texte, conditions supposées remplies.
+ * Les sets vérifiés ci-dessus gardent la priorité.
+ */
+const ELEM_SET = { physical: "phys", fire: "fire", ice: "ice", lightning: "lightning", wind: "wind", quantum: "quantum", imaginary: "imag" };
+const echapper = (t) => normal(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function typeDeux(id, st, effets) {
+  const k = Object.keys(st);
+  if (!effets.length && k.length === 1) {
+    const [c] = k;
+    const v = st[c];
+    const m = { atk_pct: ["atk", 12], hp_pct: ["hp", 12], spd_pct: ["spd", 6], cr: ["cr", 8], cd: ["cd", 16], brk: ["brk", 16], heal: ["heal", 10], def_pct: ["def", 15] }[c];
+    if (m && m[1] === v) return { type: m[0] };
+    if (/^dmg_/.test(c) && v === 10) return { type: "dmg", elem: ELEM_SET[c.slice(4)] };
+  }
+  const t = `s${id}`;
+  const dmgElem = k.find((c) => /^dmg_/.test(c));
+  const stats = { ...st };
+  if (dmgElem) { stats.dmg = stats[dmgElem]; delete stats[dmgElem]; }
+  TYPES_2P[t] = { nom: SETS_JEU[id].nom, stats, effets, elem: dmgElem ? ELEM_SET[dmgElem.slice(4)] : null, auto: true };
+  return { type: t, elem: dmgElem ? ELEM_SET[dmgElem.slice(4)] : null };
+}
+for (const [id, j] of Object.entries(SETS_JEU)) {
+  const n1 = normal(j.nom), n2 = normal(j.nomEn);
+  const liste = j.planaire ? PLANAIRES : CAVERNES;
+  const deja = liste.find((x) => x.motif.test(n1) || x.motif.test(n2));
+  if (deja) { deja.idJeu = id; continue; }
+  const motif = new RegExp(`^(${echapper(j.nom.replace(/\{F#([^}]*)\}\{M#([^}]*)\}/, "$1"))}|${echapper(j.nom.replace(/\{F#([^}]*)\}\{M#([^}]*)\}/, "$2"))}|${echapper(j.nomEn)})$`);
+  const nom = j.nom.replace(/\{F#([^}]*)\}\{M#([^}]*)\}/, "$1");
+  const aide = `${j.textes.join(" — ")} (effets lus dans le texte du jeu, conditions supposées remplies)`;
+  if (j.planaire) {
+    PLANAIRES.push({ id: `j${id}`, idJeu: id, nom, motif, stats: j.deux, effets: j.effets, aide, auto: true });
+  } else {
+    const d = typeDeux(id, j.deux, j.effets.filter((e) => e.piece === 2));
+    CAVERNES.push({ id: `j${id}`, idJeu: id, nom, motif, deux: d.type, elem: d.elem, quatre: { stats: j.quatre, effets: j.effets.filter((e) => e.piece === 4) }, pour: [], texte: j.textes.join(" "), aide, auto: true });
+  }
+}
+
 /** Persos dont le kit est surtout soin / soutien : le type « Soins » leur est proposé. */
 const SOIGNEURS = ["luocha", "gallagher"];
 /** Persos dont les DGT comptent vraiment : le type « DGT de l'élément » leur est proposé. */
@@ -162,9 +209,6 @@ function typeGenerique(nom) {
   return null;
 }
 
-function normal(nom) {
-  return String(nom || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-}
 
 export function trouverCaverne(nom) {
   const n = normal(nom);
@@ -238,8 +282,16 @@ export function statsConfig(cfg, element) {
     for (const [k, v] of Object.entries(o || {})) s[k] = (s[k] || 0) + v;
   };
   const deuxDe = (type, elemSet) => {
-    if (type === "dmg" && elemSet && element && elemSet !== element) return; // Poétesse 2p : Quantique seulement
-    ajouter(TYPES_2P[type].stats);
+    const t = TYPES_2P[type];
+    if (!t) return;
+    const el = elemSet || t.elem;
+    if (t.stats.dmg && el && element && el !== element) {
+      // DGT d'un élément : seulement si c'est celui du perso.
+      const { dmg, ...reste } = t.stats;
+      ajouter(reste);
+      return;
+    }
+    ajouter(t.stats);
   };
   if (cfg.caverne && cfg.caverne.quatre) {
     const c = CAVERNES.find((x) => x.id === cfg.caverne.quatre);
@@ -255,6 +307,8 @@ export function statsConfig(cfg, element) {
 /** Effets non affichés d'une configuration (bruts, conditions non évaluées). */
 export function effetsConfig(cfg) {
   const e = [];
+  const deux = cfg.caverne ? (cfg.caverne.quatre ? [CAVERNES.find((x) => x.id === cfg.caverne.quatre).deux] : cfg.caverne.deux || []) : [];
+  for (const t of deux) if (TYPES_2P[t] && TYPES_2P[t].effets) e.push(...TYPES_2P[t].effets);
   if (cfg.caverne && cfg.caverne.quatre) e.push(...(CAVERNES.find((x) => x.id === cfg.caverne.quatre).quatre.effets || []));
   if (cfg.planaire) e.push(...(PLANAIRES.find((p) => p.id === cfg.planaire).effets || []));
   return e;
@@ -273,9 +327,30 @@ export const VIT_BASE = {
 };
 
 /** Configurations candidates pour un perso (4p pertinents + toutes les paires 2+2). */
+/** Le texte d'un set généré concerne-t-il ce kit ? (élément, voie, mécanique) */
+function concerne(c, kit) {
+  const a = KITS_AUTO[ID_KIT[kit]];
+  if (!a || !c.texte || !c.quatre.effets.length) return false;
+  const t = c.texte;
+  const EL = { phys: "physiques", fire: "de feu", ice: "de glace", light: "de foudre", wind: "de vent", quantum: "quantiques", imag: "imaginaires" };
+  if (/DGT (physiques|de feu|de glace|de foudre|de vent|quantiques|imaginaires)/.test(t)) return t.includes(`DGT ${EL[a.elem]}`);
+  if (/comidégâts|Allégresse|Panache|Banger/.test(t)) return a.voie === "Elation";
+  if (/mnémesprit/.test(t)) return a.voie === "Memory";
+  if (/sur la durée/.test(t)) return DOT.includes(kit);
+  if (/ATQ de suivi/.test(t)) return FUA.includes(kit);
+  if (/Rupture/.test(t)) return RUPTURE.includes(kit);
+  if (/bouclier/.test(t)) return a.voie === "Knight";
+  if (/soign|soins/.test(t)) return a.voie === "Priest";
+  if (/sur une cible alliée|sur un allié|cible d'une capacité/.test(t)) return ["Shaman", "Priest", "Knight"].includes(a.voie);
+  return ATTAQUANTS.includes(kit) || ["Warrior", "Rogue", "Mage", "Warlock", "Elation", "Memory"].includes(a.voie);
+}
+const DOT = ["kafka", "blackswan", "hysilens", "sampo", "guinaifen", "luka", "jiaoqiu", "serval"];
+const FUA = ["feixiao", "moze", "topaz", "jingyuan", "herta", "theherta", "clara", "yunli", "blade", "ratio", "himeko", "march7p", "cipher", "aventurine", "lingsha", "robin"];
+const RUPTURE = ["luciole", "boothill", "rappa", "dahlia", "mcharmo", "fugue", "ruanmei", "gallagher", "lingsha", "himeko", "xueyi"];
+
 export function candidatsCaverne(kit) {
   const out = [];
-  for (const c of CAVERNES) if (c.pour.includes(kit)) out.push({ quatre: c.id });
+  for (const c of CAVERNES) if (c.pour.includes(kit) || (c.auto && concerne(c, kit))) out.push({ quatre: c.id });
   const types = typesPour(kit);
   for (let i = 0; i < types.length; i++) for (let j = i; j < types.length; j++) out.push({ deux: [types[i], types[j]] });
   return out;

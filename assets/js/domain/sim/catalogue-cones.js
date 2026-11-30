@@ -27,6 +27,10 @@
  * `approx` : texte qui dit ce qui est simplifié.
  */
 
+import { CONES_JEU } from "./equipement-jeu.js";
+import { ID_KIT } from "./eidolons.js";
+import { KITS_AUTO } from "./kits-auto.js";
+
 export const CONES = [
   /* ------------------------------ Souvenir ------------------------------ */
   {
@@ -207,11 +211,34 @@ export const CONES = [
   },
 ];
 
-/** Voie de chaque kit simulé (pour savoir quels cônes il peut porter avec effet). */
+/*
+ * Tous les autres cônes du jeu (172 en 4.7), générés depuis ses données
+ * (equipement-jeu.js) : stats du panneau exactes, effets lus dans le texte, conditions
+ * supposées remplies (`approx`). Les cônes vérifiés ci-dessus gardent la priorité.
+ */
+const VOIE_JEU = { Warrior: "Destruction", Rogue: "Chasse", Mage: "Érudition", Shaman: "Harmonie", Warlock: "Nihilité", Knight: "Préservation", Priest: "Abondance", Memory: "Souvenir", Elation: "Allégresse" };
+const echapper = (t) => normal(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+for (const [id, c] of Object.entries(CONES_JEU)) {
+  const deja = CONES.find((x) => x.motif.test(normal(c.nomEn)) || x.motif.test(normal(c.nom)) || normal(x.nom) === normal(c.nomEn));
+  if (deja) {
+    deja.idJeu = id;
+    if (!deja.base && c.base) deja.base = c.base;
+    continue;
+  }
+  CONES.push({
+    id: `j${id}`, idJeu: id, voie: c.voie, r: c.r, nom: c.nomEn, fr: c.nom,
+    motif: new RegExp(`^(${echapper(c.nomEn)}|${echapper(c.nom)})$`),
+    base: c.base, stats: c.stats, effets: c.effets, auto: true,
+    texte: c.textes[0], approx: "effet lu dans le texte du jeu, conditions supposées remplies",
+  });
+}
+
+/** Voie de chaque kit simulé (pour savoir quels cônes il peut porter avec effet) : tous les kits. */
 export const VOIE_KIT = {
   castorice: "Souvenir", rmc: "Souvenir", tribbie: "Harmonie", sunday: "Harmonie", ruanmei: "Harmonie",
   robin: "Harmonie", luocha: "Abondance", gallagher: "Abondance", bronya: "Harmonie",
 };
+for (const [kit, id] of Object.entries(ID_KIT)) if (!VOIE_KIT[kit] && KITS_AUTO[id]) VOIE_KIT[kit] = VOIE_JEU[KITS_AUTO[id].voie];
 
 function normal(t) {
   return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();

@@ -255,3 +255,17 @@ details > summary { cursor: pointer; color: var(--gold-2); }
 .couv-ok { color: #7fd19b; }
 .couv-app { color: #e8c46a; }
 .couv-non { color: #8a93a6; }
+
+/* ---------------- onglet Base (données du jeu) ---------------- */
+.base-sections { gap: .4rem; }
+.base-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: .6rem; align-items: start; }
+.base-carte { padding: .55rem .75rem; }
+.base-carte > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.base-carte[open] > summary { margin-bottom: .4rem; }
+.base-texte { white-space: pre-line; font-size: .9rem; }
+.base-buff { border-left: 3px solid var(--accent); padding: .2rem .7rem; margin: .5rem 0; background: var(--bg-inset); border-radius: 0 6px 6px 0; }
+.base-buff h4 { margin: .2rem 0; }
+.base-moitie { margin: .8rem 0; }
+.base-res { white-space: nowrap; margin-right: .4rem; }
+.liste-kit { padding-left: 1.1rem; font-size: .88rem; }
+.liste-kit li { margin: .25rem 0; }

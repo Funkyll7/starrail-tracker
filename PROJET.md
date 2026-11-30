@@ -262,6 +262,33 @@ Limite connue : le remplissage de la bulle par les coups du boss n'est calé que
 des équipes Castorice (qui se vident elles-mêmes leurs PV). Les équipes sans perte de
 PV volontaire sont donc les moins sûres du modèle.
 
+## 5 septies. Base de données du jeu : modes PvE, cônes, sets, traces
+
+- **Modes PvE** (`data/modes/`, `tools/extraire_modes.py`, données brutes 4.7 de
+  DimbreathBot/TurnBasedGameData) : Mémoire du chaos, Fiction pure, Ombre apocalyptique,
+  Arbitrage d'anomalie (toutes les saisons, avec dates), Calices / Ombres stagnantes /
+  Cavernes / Échos (niveau d'équilibre max). Buffs de saison et au choix, objectifs, ennemis
+  par vague avec PV, ATQ, DÉF, VIT, robustesse (÷ 3 : unités internes), faiblesses, RÉS.
+  Vérifié : Guide de la putréfaction (nœud 2) → VIT 190,08 et robustesse 800, comme le
+  simulateur ; objectif 6600 points. Les objectifs de l'Arbitrage ne sont pas extraits (leur
+  table manque). Onglet « Base » pour tout consulter.
+- **Cônes et sets** (`equipement-jeu.js`, `tools/extraire_equipement.py`) : les 172 cônes et
+  64 sets. Stats du panneau exactes à chaque superposition ; effets conditionnels lus phrase
+  par phrase dans le texte du jeu (stat la plus proche de la valeur, portée équipe ou porteur,
+  cumuls max, seuils VIT / CRIT / ATQ / Rupture / RÉS), conditions supposées remplies
+  (plafond, marqué ≈). Les entrées vérifiées à la main (33 cônes, 29 sets) gardent la
+  priorité. Le simulateur comprend les nouveaux types : ATQ / PV / DÉF / VIT %, Rupture, RÉG,
+  chances d'app., Allégresse, DÉF ignorée, PÉN de RÉS, vulnérabilité, DGT par type de capacité
+  (ATQ normale, compétence, ultime, suivi, DoT, comidégâts, rupture), pour le porteur ou toute
+  l'équipe. L'optimiseur essaie tous les cônes de la voie et les 4p générés qui concernent le
+  perso (élément, voie, DoT, suivi, Rupture, mnémesprit, Allégresse…).
+- **Traces** (`traces-jeu.js`, `tools/extraire_traces.mjs`) : dans la fiche d'un perso, A2 /
+  A4 / A6 / trace spéciale et traces mineures se décochent. Traces mineures décochées : leurs
+  bonus sont retirés du panneau (exact). Traces majeures : prises en compte pour Castorice
+  (A4), Pionnier·ère Souvenir (toutes), Tribbie (A2, A6), Ruan Mei (A4), Hysilens (A2, A6),
+  Kafka (A6), Cygne noir (A6), Aiôn ★ Aha (toutes) — liste `TRACES_BRANCHEES` ; les autres
+  restent actives (signalé dans la fiche).
+
 ## 5 sexies. Voie de l'Allégresse (comidégâts, Panache, Aha)
 
 - Comidégâts = 7535,107 (niv. 80) × multiplicateur × CRIT × (1 + Allégresse) × Panache ×
@@ -391,6 +418,12 @@ d'où les deux secours (collage, workflow GitHub).
   fragile / timing. Luocha : caverne 2p ATQ + 2p VIT (dit par le joueur), planaire et
   cône à renseigner.
 
+- **2026-11-30 (nuit)** — Base de données (§5 septies) : modes PvE 4.7 avec ennemis et
+  buffs, les 172 cônes et 64 sets avec effets lus dans le jeu et utilisés par le simulateur,
+  traces désactivables. Allégresse par défaut des persos de l'Allégresse = leurs traces
+  mineures (Sparxie 28 %, Evanescia 18 %, Yao Guang / Perle / Louve 999 / Aventurine 10 %,
+  Aha 0 %). Moteur : DÉF ignorée et vulnérabilité générique comptées aussi pour les DGT de
+  rupture. Calage inchangé.
 - **2026-11-30 (fin)** — Voie de l'Allégresse simulée (§5 sexies) : moteur commun et kits des
   8 persos (Sparxie, Yao Guang, Perle, Evanescia, Louve d'argent Niv. 999, Aiôn ★ Aha,
   Aventurine • Croisette, Pionnier·ère Allégresse). Tous les persos du jeu ont un kit écrit à

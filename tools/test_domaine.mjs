@@ -132,7 +132,7 @@ const ok2 = (nom, f) => { f(); m++; console.log(`ok  ${nom}`); };
 
 ok2("équipement actuel passé en hypothèse = mêmes stats et mêmes effets que sans hypothèse", () => {
   for (const id of ["castorice", "rmc", "tribbie", "luocha", "kafka", "blackswan"]) {
-    const st = sps(P[id], {}, { sets: P[id].sets, cone: P[id].cone ? { id: P[id].cone.id, s: P[id].cone.s } : null });
+    const st = sps(P[id], {}, { sets: P[id].sets, cone: P[id].cone ? { id: P[id].cone.id, nom: P[id].cone.nom, s: P[id].cone.s } : null });
     assert.deepEqual(st.effets, sps(P[id]).effets, id);
     const sans = sps(P[id]);
     assert.equal(Math.round(st.hp), Math.round(sans.hp), id);
@@ -167,7 +167,7 @@ ok2("cônes reconnus par leur nom FR ou EN", () => {
   assert.equal(trouverCone("Ça n'arrête pas de danser !").id, "dance");
   assert.equal(trouverCone("Reflet du passé").id, "psim");
   assert.equal(trouverCone("Echoes of the Coffin").id, "echoes");
-  assert.equal(trouverCone("Lumières nocturnes"), null);
+  assert.equal(trouverCone("Lumières nocturnes").auto, true); // tous les cônes du jeu sont au catalogue (générés)
 });
 
 console.log(`${m} tests d'équipement passés`);

@@ -1,0 +1,273 @@
+/**
+ * base.js — onglet « Base » : les données du jeu 4.7, consultables.
+ *
+ *   Modes PvE   Mémoire du chaos, Fiction pure, Ombre apocalyptique, Arbitrage d'anomalie,
+ *               donjons : saisons, étages, buffs, objectifs, ennemis avec leurs stats
+ *               (data/modes/*.json, générés par tools/extraire_modes.py).
+ *   Persos      les 99 persos : compétences, traces, eidolons, et ce que la simulation en fait.
+ *   Cônes       les 172 cônes : stats de base, effet à chaque superposition, effet simulé.
+ *   Sets        les 64 sets de reliques et ornements : effets 2p / 4p, effet simulé.
+ *
+ * Tout est chargé à la demande (fetch), puis gardé en mémoire.
+ */
+
+import { h, vider, nb } from "../core/dom.js";
+import { pastilleElement, etoiles } from "./commun.js";
+import { KIT_PAR_ID_PUBLIC, kitSimule, NOM_KIT } from "../domain/sim/profils.js";
+import { CONES, aS } from "../domain/sim/catalogue-cones.js";
+import { CAVERNES, PLANAIRES } from "../domain/sim/sets.js";
+import { CONES_JEU, SETS_JEU } from "../domain/sim/equipement-jeu.js";
+
+const cache = new Map();
+function charger(url) {
+  if (!cache.has(url)) cache.set(url, fetch(url).then((r) => {
+    if (!r.ok) throw new Error(`${url} : ${r.status}`);
+    return r.json();
+  }));
+  return cache.get(url);
+}
+
+const ELEM_JEU = { Physical: "phys", Fire: "fire", Ice: "ice", Thunder: "lightning", Wind: "wind", Quantum: "quantum", Imaginary: "imag" };
+const elemSite = (e) => (e === "light" ? "lightning" : ELEM_JEU[e] || e);
+const VOIES = { Warrior: "Destruction", Rogue: "Chasse", Mage: "Érudition", Shaman: "Harmonie", Warlock: "Nihilité", Knight: "Préservation", Priest: "Abondance", Memory: "Souvenir", Elation: "Allégresse" };
+const RANGS = { BigBoss: "boss", Elite: "élite", LittleBoss: "boss", MinionLv1: "sbire", MinionLv2: "sbire", Minion: "sbire" };
+
+const etat = { section: "modes", mode: null, saison: null, etage: null, filtre: "", voie: "", sel: null };
+
+export function rendreBase(ctx, vue) {
+  const sections = { modes: "Modes PvE", persos: "Persos", cones: "Cônes", sets: "Sets" };
+  const corps = h("div", { class: "base-corps" });
+  vue.append(
+    h("section", { class: "bloc" },
+      h("h2", {}, "Base de données du jeu (4.7)"),
+      h("p", { class: "aide" }, "Données lues dans les fichiers du jeu 4.7 (Mar-7th/StarRailRes, DimbreathBot/TurnBasedGameData). Les stats des ennemis sont celles de la rencontre (niveau et élite de l'étage)."),
+      h("div", { class: "options base-sections" }, Object.entries(sections).map(([k, t]) =>
+        h("button", { type: "button", class: `btn btn-petit${etat.section === k ? " btn-primaire" : ""}`, onclick: () => { etat.section = k; etat.sel = null; ctx.rafraichir(); } }, t)))),
+    corps
+  );
+  const rendre = { modes: rendreModes, persos: rendrePersosJeu, cones: rendreCones, sets: rendreSets }[etat.section];
+  corps.append(h("p", { class: "aide" }, "Chargement…"));
+  rendre(ctx, corps).catch((e) => vider(corps).append(h("p", { class: "alerte" }, `Impossible de charger les données : ${e.message}`)));
+}
+
+/* -------------------------------- modes -------------------------------- */
+
+function enCours(saisons) {
+  const now = new Date().toISOString().replace("T", " ");
+  return saisons.find((s) => s.dates && s.dates.debut <= now && now < s.dates.fin) || null;
+}
+
+function dateCourte(d) {
+  return d ? d.slice(0, 10).split("-").reverse().join("/") : "?";
+}
+
+async function rendreModes(ctx, corps) {
+  const index = await charger("data/modes/index.json");
+  const [ennemis] = await Promise.all([charger("data/modes/ennemis.json")]);
+  vider(corps);
+  const mode = index.modes.find((m) => m.id === etat.mode) || index.modes[0];
+  etat.mode = mode.id;
+  const data = await charger(`data/modes/${mode.fichier}`);
+  const sel = h("div", { class: "options" },
+    h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Mode"),
+      h("select", { onchange: (e) => { etat.mode = e.target.value; etat.saison = null; etat.etage = null; ctx.rafraichir(); } },
+        index.modes.map((m) => h("option", { value: m.id, selected: m.id === mode.id }, m.nom)))));
+  corps.append(h("section", { class: "bloc" }, sel));
+
+  if (mode.id === "donjons") {
+    corps.append(blocDonjons(data, ennemis));
+    return;
+  }
+  const saisons = data.slice().reverse();
+  const actuelle = enCours(saisons);
+  let saison = saisons.find((s) => s.id === etat.saison) || actuelle || saisons[0];
+  etat.saison = saison.id;
+  sel.append(h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Saison"),
+    h("select", { onchange: (e) => { etat.saison = Number(e.target.value); etat.etage = null; ctx.rafraichir(); } },
+      saisons.map((s) => h("option", { value: s.id, selected: s.id === saison.id },
+        `${s.nom}${s.dates ? ` (${dateCourte(s.dates.debut)} → ${dateCourte(s.dates.fin)})` : ""}${s === actuelle ? " — en cours" : ""}`)))));
+
+  const etages = saison.etages || saison.niveaux || [];
+  const etage = etages.find((e) => e.id === etat.etage) || etages[etages.length - 1];
+  if (etage) etat.etage = etage.id;
+  sel.append(h("label", { class: "champ" }, h("span", { class: "champ-label" }, mode.id === "arbitrage" ? "Niveau" : "Étage"),
+    h("select", { onchange: (e) => { etat.etage = Number(e.target.value); ctx.rafraichir(); } },
+      etages.map((e) => h("option", { value: e.id, selected: e === etage }, e.nom)))));
+
+  const s = h("section", { class: "bloc" });
+  if (saison.buff) s.append(blocBuff("Buff de la saison", saison.buff));
+  if (saison.buffsAuChoix && saison.buffsAuChoix.length) {
+    const listes = Array.isArray(saison.buffsAuChoix[0]) ? saison.buffsAuChoix : [saison.buffsAuChoix];
+    listes.forEach((l, i) => s.append(h("h4", {}, listes.length > 1 ? `Buffs au choix (${i + 1})` : "Buffs au choix"), h("ul", { class: "liste-kit" }, l.map((b) => h("li", {}, h("b", {}, b.nom), " : ", b.texte)))));
+  }
+  if (saison.buffsSecondaires && saison.buffsSecondaires.length) s.append(h("h4", {}, "Effets secondaires"), h("ul", { class: "liste-kit" }, saison.buffsSecondaires.map((b) => h("li", {}, h("b", {}, b.nom), " : ", b.texte))));
+  if (etage) {
+    s.append(h("h3", {}, etage.nom));
+    const infos = [];
+    if (etage.cycles) infos.push(`${etage.cycles} cycles`);
+    if (etage.tours) infos.push(`${etage.tours} tours`);
+    if (etage.score) infos.push(`score de réussite ${nb(etage.score)}`);
+    if (etage.niveau) infos.push(`ennemis niv. ${etage.niveau}`);
+    if (infos.length) s.append(h("p", { class: "aide" }, infos.join(" · ")));
+    if (etage.objectifs && etage.objectifs.length) s.append(h("p", {}, h("b", {}, "Objectifs : "), etage.objectifs.join(" · ")));
+    if (etage.buff && etage.buff.texte && etage.buff.texte !== (saison.buff && saison.buff.texte)) s.append(blocBuff("Effet de l'étage", etage.buff));
+    for (const p of etage.particularites || []) s.append(blocBuff("Particularité", p));
+    (etage.moities || [{ faiblesses: etage.faiblesses, vagues: etage.vagues, niveau: etage.niveau }]).forEach((m, i, l) =>
+      s.append(blocMoitie(l.length > 1 ? `Moitié ${i + 1}` : "Ennemis", m, ennemis)));
+    if (etage.difficile) {
+      const d = etage.difficile;
+      s.append(h("h3", {}, d.nom || "Difficulté supérieure"));
+      if (d.buffsAuChoix.length) s.append(h("h4", {}, "Buffs au choix"), h("ul", { class: "liste-kit" }, d.buffsAuChoix.map((b) => h("li", {}, h("b", {}, b.nom), " : ", b.texte))));
+      for (const p of d.particularites) s.append(blocBuff("Particularité", p));
+      s.append(blocMoitie("Ennemis", { vagues: d.vagues, niveau: d.niveau }, ennemis));
+    }
+  }
+  corps.append(s);
+}
+
+function blocBuff(titre, b) {
+  return h("div", { class: "base-buff" }, h("h4", {}, `${titre} — ${b.nom}`), h("p", { class: "base-texte" }, b.texte));
+}
+
+function blocMoitie(titre, m, ennemis) {
+  const f = (m.faiblesses || []).map((e) => pastilleElement(elemSite(e)));
+  return h("div", { class: "base-moitie" },
+    h("h4", {}, titre, f.length ? h("span", { class: "aide" }, "  faiblesses conseillées ", f) : null),
+    (m.vagues || []).map((v, i, l) => h("div", { class: "table-defile" },
+      l.length > 1 ? h("p", { class: "aide" }, `Vague ${i + 1}`) : null,
+      tableEnnemis(compter(v), ennemis))));
+}
+
+function compter(v) {
+  const m = new Map();
+  for (const k of v) m.set(k, (m.get(k) || 0) + 1);
+  return [...m.entries()];
+}
+
+function tableEnnemis(liste, ennemis) {
+  return h("table", { class: "table" },
+    h("thead", {}, h("tr", {}, ["Ennemi", "PV", "ATQ", "DÉF", "VIT", "Robustesse", "Faiblesses", "RÉS", "RÉS effets"].map((t) => h("th", {}, t)))),
+    h("tbody", {}, liste.map(([k, n]) => {
+      const e = ennemis[k];
+      if (!e) return h("tr", {}, h("td", { colspan: 9 }, k));
+      const res = Object.entries(e.res).filter(([, v]) => v).map(([el, v]) => h("span", { class: "base-res" }, pastilleElement(elemSite(el)), ` ${Math.round(v * 100)} %`));
+      return h("tr", {},
+        h("td", {}, h("b", {}, e.nom), n > 1 ? ` ×${n}` : "", h("small", { class: "aide" }, ` ${RANGS[e.rang] || ""}`)),
+        h("td", {}, nb(e.pv)), h("td", {}, nb(e.atq)), h("td", {}, nb(e.def)), h("td", {}, nb(e.vit, 1)), h("td", {}, nb(e.robustesse)),
+        h("td", {}, e.faiblesses.map((x) => pastilleElement(elemSite(x)))),
+        h("td", {}, res), h("td", {}, `${Math.round(e.resEffets * 100)} %`));
+    })));
+}
+
+function blocDonjons(liste, ennemis) {
+  const types = [...new Set(liste.map((d) => d.type))];
+  const t = types.includes(etat.donjon) ? etat.donjon : types[0];
+  const sec = h("section", { class: "bloc" },
+    h("div", { class: "options" }, types.map((x) => h("button", { type: "button", class: `btn btn-petit${x === t ? " btn-primaire" : ""}`, onclick: (e) => { etat.donjon = x; const v = e.target.closest(".base-corps"); v.replaceChildren(); v.append(blocDonjons(liste, ennemis)); } }, x))),
+    h("p", { class: "aide" }, "Niveau d'équilibre maximum."));
+  for (const d of liste.filter((x) => x.type === t)) {
+    sec.append(h("details", {}, h("summary", {}, `${d.nom || d.id} · ${d.energie} énergie`),
+      d.effet ? h("p", { class: "base-texte" }, d.effet) : null,
+      blocMoitie("Ennemis", d, ennemis)));
+  }
+  return sec;
+}
+
+/* ------------------------------ persos ------------------------------- */
+
+function filtres(ctx, voies) {
+  return h("div", { class: "options" },
+    h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Recherche"),
+      h("input", { type: "search", value: etat.filtre, placeholder: "nom…", oninput: (e) => { etat.filtre = e.target.value; clearTimeout(etat.t); etat.t = setTimeout(() => ctx.rafraichir(), 250); } })),
+    h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Voie"),
+      h("select", { onchange: (e) => { etat.voie = e.target.value; ctx.rafraichir(); } },
+        h("option", { value: "" }, "toutes"), voies.map((v) => h("option", { value: v, selected: etat.voie === v }, VOIES[v] || v)))));
+}
+
+const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const passe = (x) => (!etat.voie || x.voie === etat.voie) && (!etat.filtre || norm(`${x.nom} ${x.nomEn}`).includes(norm(etat.filtre)));
+
+async function rendrePersosJeu(ctx, corps) {
+  const { persos } = await charger("data/reference/persos.json");
+  vider(corps);
+  const liste = Object.values(persos).filter((p) => !/\{NICKNAME\}/.test(p.nom) || true).sort((a, b) => b.rarete - a.rarete || a.nom.localeCompare(b.nom, "fr"));
+  corps.append(h("section", { class: "bloc" }, filtres(ctx, Object.keys(VOIES)),
+    h("p", { class: "aide" }, `${liste.length} persos dans le jeu. Tous ont un kit écrit à la main dans le simulateur ; l'onglet Compte permet de choisir leurs eidolons et leurs traces.`)));
+  const grille = h("div", { class: "base-grille" });
+  for (const p of liste.filter(passe)) {
+    const kit = KIT_PAR_ID_PUBLIC[p.id];
+    grille.append(h("details", { class: "carte base-carte" },
+      h("summary", {}, pastilleElement(ELEM_JEU[p.element]), " ", h("b", {}, p.nom.replace("{NICKNAME}", `Pionnier·ère (${VOIES[p.voie]})`)), " ", etoiles(p.rarete),
+        h("small", { class: "aide" }, ` ${VOIES[p.voie] || p.voie}`), kit && kitSimule(kit) ? h("span", { class: "badge badge-sim" }, "simulé") : null),
+      h("p", { class: "aide" }, `Énergie ${p.energie ?? "spéciale"} · base niv. 80 : PV ${nb(p.base80.hp)}, ATQ ${nb(p.base80.atk)}, DÉF ${nb(p.base80.def)}, VIT ${p.base80.spd}, aggro ${p.base80.taunt}${kit ? ` · kit « ${NOM_KIT[kit] || kit} »` : ""}`),
+      h("ul", { class: "liste-kit" }, p.competences.filter((x, i, l) => x.type !== "Maze" && l.findIndex((y) => y.texte === x.texte) === i)
+        .map((x) => h("li", {}, h("b", {}, `${x.typeTexte || x.type} — ${x.nom}`), h("div", {}, x.texte)))),
+      h("h4", {}, "Traces"), h("ul", { class: "liste-kit" }, p.traces.map((t) => h("li", {}, h("b", {}, t.nom), " : ", t.texte))),
+      h("p", { class: "aide" }, `Traces mineures : ${Object.entries(p.statsTraces || {}).map(([k, v]) => `${k} +${nb(v, 1)}`).join(", ")}`),
+      h("h4", {}, "Eidolons"), h("ul", { class: "liste-kit" }, p.eidolons.map((e) => h("li", {}, h("b", {}, `E${e.rang} ${e.nom}`), " : ", e.texte)))));
+  }
+  corps.append(grille);
+}
+
+/* ------------------------------- cônes ------------------------------- */
+
+const NOMS_EFFETS = {
+  cd: "DGT CRIT", cr: "CRIT", dmg: "DGT", atkAbs: "ATQ", spd: "VIT", heal: "soins", defIgn: "DÉF ignorée", resPen: "PÉN de RÉS",
+  vuln: "DGT subis par les ennemis", elation: "Allégresse", brkPct: "effet de Rupture", energieDebut: "énergie au départ",
+  equipeDmg: "DGT de l'équipe", equipeAtkPct: "ATQ de l'équipe", cdEquipe: "DGT CRIT de l'équipe", crEquipe: "CRIT de l'équipe",
+  dmgUlt: "DGT d'ultime", dmgSkill: "DGT de compétence", dmgBasic: "DGT d'ATQ normale", dmgFua: "DGT d'ATQ de suivi", dmgDot: "DGT sur la durée",
+  atkPct: "ATQ", hpPct: "PV", defPct: "DÉF", errPct: "RÉG", ehr: "chances d'app.", avance: "action avancée au départ",
+};
+
+export function libelleEffet(e, s = 1) {
+  const v = aS(e.v, s);
+  const pct = !["energieDebut", "spd"].includes(e.t);
+  return `${NOMS_EFFETS[e.t] || e.t} ${v >= 0 ? "+" : ""}${pct ? `${nb(v * 100, 1)} %` : nb(v, 1)}`;
+}
+
+async function rendreCones(ctx, corps) {
+  const { cones } = await charger("data/reference/cones.json");
+  vider(corps);
+  const liste = Object.values(cones).sort((a, b) => b.rarete - a.rarete || a.nom.localeCompare(b.nom, "fr"));
+  corps.append(h("section", { class: "bloc" }, filtres(ctx, Object.keys(VOIES)),
+    h("p", { class: "aide" }, `${liste.length} cônes. « simulé ✓ » : effet vérifié à la main ; « simulé ≈ » : effet chiffré lu dans le texte du jeu, conditions supposées remplies.`)));
+  const grille = h("div", { class: "base-grille" });
+  for (const c of liste.filter(passe)) {
+    const verifie = CONES.find((x) => x.idJeu === c.id && !x.auto);
+    const jeu = CONES_JEU[c.id];
+    const effets = jeu ? jeu.effets : [];
+    grille.append(h("details", { class: "carte base-carte" },
+      h("summary", {}, h("b", {}, c.nom), " ", etoiles(c.rarete), h("small", { class: "aide" }, ` ${VOIES[c.voie] || c.voie}`),
+        verifie ? h("span", { class: "badge badge-sim" }, "simulé ✓") : effets.length || (jeu && Object.keys(jeu.stats).length) ? h("span", { class: "badge" }, "simulé ≈") : null),
+      h("p", { class: "aide" }, `${c.nomEn} · base niv. 80 : PV ${nb(c.base80.hp)}, ATQ ${nb(c.base80.atk)}, DÉF ${nb(c.base80.def)}`),
+      h("p", {}, h("b", {}, c.passif)),
+      h("ol", { class: "liste-kit" }, c.textes.map((t, i) => h("li", {}, h("small", { class: "aide" }, `S${i + 1} `), t))),
+      jeu ? h("p", { class: "aide" }, "Dans la simulation (S1 → S5) : ",
+        [...Object.entries(jeu.stats).map(([k, v]) => `${k} +${v.map((x) => nb(x, 1)).join("/")}`), ...effets.map((e) => `${libelleEffet(e, 1)} → ${nb(aS(e.v, 5) * (["energieDebut", "spd"].includes(e.t) ? 1 : 100), 1)}${e.cond ? ` (${e.cond})` : ""}`)].join(" · ") || "aucun effet chiffré") : null));
+  }
+  corps.append(grille);
+}
+
+/* -------------------------------- sets -------------------------------- */
+
+async function rendreSets(ctx, corps) {
+  const { sets } = await charger("data/reference/sets.json");
+  vider(corps);
+  const liste = Object.values(sets).sort((a, b) => a.planaire - b.planaire || a.nom.localeCompare(b.nom, "fr"));
+  corps.append(h("section", { class: "bloc" },
+    h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Recherche"),
+      h("input", { type: "search", value: etat.filtre, oninput: (e) => { etat.filtre = e.target.value; clearTimeout(etat.t); etat.t = setTimeout(() => ctx.rafraichir(), 250); } })),
+    h("p", { class: "aide" }, `${liste.filter((s) => !s.planaire).length} sets de caverne, ${liste.filter((s) => s.planaire).length} ornements planaires.`)));
+  const grille = h("div", { class: "base-grille" });
+  for (const s of liste.filter((x) => !etat.filtre || norm(`${x.nom} ${x.nomEn}`).includes(norm(etat.filtre)))) {
+    const verifie = [...CAVERNES, ...PLANAIRES].find((x) => x.idJeu === s.id && !x.auto);
+    const jeu = SETS_JEU[s.id];
+    grille.append(h("details", { class: "carte base-carte" },
+      h("summary", {}, h("b", {}, s.nom), h("small", { class: "aide" }, s.planaire ? " ornement planaire" : " caverne"),
+        verifie ? h("span", { class: "badge badge-sim" }, "simulé ✓") : jeu && jeu.effets.length ? h("span", { class: "badge" }, "simulé ≈") : null),
+      h("p", { class: "aide" }, s.nomEn),
+      h("ul", { class: "liste-kit" }, s.textes.map((t, i) => h("li", {}, h("b", {}, s.planaire ? "2p " : i ? "4p " : "2p "), t))),
+      jeu && jeu.effets.length ? h("p", { class: "aide" }, "Dans la simulation : ", jeu.effets.map((e) => `${libelleEffet(e)}${e.cond ? ` (${e.cond})` : ""}`).join(" · ")) : null));
+  }
+  corps.append(grille);
+}

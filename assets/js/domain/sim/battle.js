@@ -220,6 +220,12 @@ export class Battle {
       const u = this.allies[i];
       for (const e of (m.st && m.st.effets) || []) {
         const v = e.v;
+        // Effets lus dans les textes du jeu (cf. tools/extraire_equipement.py) : porteur, ou
+        // toute l'équipe si `equipe`.
+        if (TYPES_GENERIQUES.has(e.t) || (e.equipe && ["cd", "cr", "dmg", "heal"].includes(e.t))) {
+          for (const x of e.equipe ? this.allies : [u]) this.effetGenerique(x, e.t, v);
+          continue;
+        }
         switch (e.t) {
           case "cd": u.cd += v; break;
           case "cr": u.cr += v; break;
@@ -266,6 +272,34 @@ export class Battle {
         }
       }
     });
+  }
+
+  /** Un effet « générique » (stat ou bonus de DGT par type de capacité) sur une unité. */
+  effetGenerique(x, t, v) {
+    switch (t) {
+      case "cd": x.cd += v; break;
+      case "cr": x.cr += v; break;
+      case "dmg": x.dmg += v; break;
+      case "heal": x.healB += v; break;
+      case "atkPct": x.atk += x.batk * v; break;
+      case "hpPct": { const d = x.bhp * v; x.max += d; x.hp += d; break; }
+      case "defPct": x.df += x.bdef * v; break;
+      case "spdPct": x.spd += x.vitBase * v; x.av = 10000 / x.spd; break;
+      case "brkPct": x.brk += v; break;
+      case "errPct": x.err += v; break;
+      case "ehr": x.ehr += v; break;
+      case "elation": x.elation += v; break;
+      case "defIgn": x.defIgn = (x.defIgn || 0) + v; break;
+      case "resPen": x.resPen = (x.resPen || 0) + v; break;
+      case "vuln": this.g.vulnGen = (this.g.vulnGen || 0) + v; break;
+      case "dmgUlt": case "dmgSkill": case "dmgBasic": case "dmgFua": case "dmgDot": case "dmgElation": case "dmgRupture": {
+        const k = { dmgUlt: "ult", dmgSkill: "skill", dmgBasic: "basic", dmgFua: "fua", dmgDot: "dot", dmgElation: "elation", dmgRupture: "rupture" }[t];
+        x.dmgKind = x.dmgKind || {};
+        x.dmgKind[k] = (x.dmgKind[k] || 0) + v;
+        break;
+      }
+      default: break;
+    }
   }
 
   /** Après l'ultime d'un allié : effets de cône déclenchés par l'ultime. */
@@ -422,7 +456,7 @@ export class Battle {
 
   heal(a, amt) {
     if (E(this.get("castorice"), 4)) amt *= 1.2; // Castorice E4 : soins reçus +20 %
-    if (a.name === "aion" && amt > 0 && !a.soinSouh && this.acteur && this.acteur !== a) {
+    if (a.name === "aion" && T(a, 2) && amt > 0 && !a.soinSouh && this.acteur && this.acteur !== a) {
       a.soinSouh = true; // trace : soin d'un coéquipier → +1 Souhaissence (1 fois par ultime)
       a.souh = Math.min(10, a.souh + 1);
     }
@@ -591,7 +625,7 @@ export class Battle {
       if (kind === "fua" || kind === "ult") cd += 0.36;
     }
     // Tribbie : +72 % DGT par cumul après son ATQ de suivi (3 max, 3 tours).
-    if (a.name === "tribbie" && (a.buffs.agneau || 0) > 0) dmg += 0.72 * (a.agneau || 0);
+    if (a.name === "tribbie" && T(a, 1) && (a.buffs.agneau || 0) > 0) dmg += 0.72 * (a.agneau || 0); // trace « Agneau égaré »
     // Effets de cônes et de sets (cf. appliquerEffets).
     if (owner.dmgMemo && (owner.name === "rmc" || this.nw)) dmg += owner.dmgMemo;
     if (owner.tmpDmg) dmg += owner.tmpDmg;
@@ -790,15 +824,16 @@ export class Battle {
     if (owner.name === "rappa" && owner.sceau) brkEff += 0.5;
     if (o.brk_bonus && !this.broken) brkEff += o.brk_bonus;
     if (owner.over > 0) brkEff *= 0.5;
+    if (owner.dmgKind) dmg += owner.dmgKind[o.dot ? "dot" : kind] || 0; // bonus par type de capacité (équipement)
     // … ni des bonus de DGT : (1 + Allégresse) × Panache × (1 + « s'égaient »).
-    if (ela) dmg = (1 + (o.allegresse ?? allegresse(this, owner))) * plMult(o.elation) * (1 + egaie(this, owner, o));
+    if (ela) dmg = (1 + (o.allegresse ?? allegresse(this, owner))) * plMult(o.elation) * (1 + egaie(this, owner, o) + ((owner.dmgKind && owner.dmgKind.elation) || 0));
     let total = 0;
     // Soutien de Mem : DGT réels = 28 % des DGT infligés (+6 % à l'E4 du Pionnier).
     const rmcU = this.get("rmc");
     let tru = 1;
     if (g.mem > 0 && owner.name === g.memCible && rmcU) {
       // Soutien de Mem ; trace « Magnétisme » : +2 % par 10 d'énergie max au-delà de 100 (max +20 %).
-      const magn = Math.min(0.2, Math.max(0, Math.floor(((owner.ecost || 0) - 100) / 10)) * 0.02);
+      const magn = !T(rmcU, 3) ? 0 : Math.min(0.2, Math.max(0, Math.floor(((owner.ecost || 0) - 100) / 10)) * 0.02);
       tru += nv(rmcU, 0.28, "MemospriteSkill") + (E(rmcU, 4) ? 0.06 : 0) + magn;
     }
     for (const [tgt, m, tg] of targets) {
@@ -897,7 +932,7 @@ export class Battle {
         this.bubble -= this.P.K;
         for (const x of this.allies) this.heal(x, x.max * (this.P.Hh ?? 0.05));
       }
-      if (this.has("tribbie") && a.name !== "tribbie") this.get("tribbie").energy += 1.5 * targets.length;
+      if (this.has("tribbie") && a.name !== "tribbie" && T(this.get("tribbie"), 3)) this.get("tribbie").energy += 1.5 * targets.length;
       if (rb && owner.name !== "robin") rb.energy += E(rb, 2) ? 3 : 2; // talent de Robin (E2 : +1)
       if (g.besot > 0) this.heal(owner, nv(this.get("gallagher"), 640, "Talent"));
       if (lu && (lu.buffs.field || 0) > 0) {
@@ -1237,7 +1272,11 @@ export class Battle {
       const bonusFu = (fu ? (x.name === this.g.priere ? 0.3 : 0) + ((x.buffs && x.buffs.fugueBrk) > 0 ? (fu.brk >= 2.2 ? 0.12 : 0.06) : 0) : 0)
         + ((x.buffs && x.buffs.dahBrk) > 0 ? this.g.dahBrkV || 0 : 0)
         + (this.g.soutienScene > 0 ? 0.3 : 0) + (E(this.get("mcharmo"), 4) && x.name !== "mcharmo" ? 0.15 * this.get("mcharmo").brk : 0);
-      return NIV80 * MULT_ELEM[el] * (0.5 + robMax / 40) * (1 + x.brk + bonusFu + ((x.buffs && x.buffs.lingE2) > 0 ? 0.4 : 0)) * (fu && E(fu, 4) && x.name === this.g.priere ? 1.2 : 1) * defm * resm * vuln * bossm * (x.over > 0 ? 0.1 : 1);
+      const ignE = Math.min(1, (x.defIgn || 0) + ignC);
+      const defm2 = 100 / ((90 + 20) * (1 - ignE) + 100);
+      const vulnG = this.g.vulnGen || 0;
+      const kindB = (x.dmgKind && x.dmgKind.rupture) || 0; // « DGT de rupture +X % » (équipement)
+      return (defm2 / defm) * (1 + vulnG / vuln) * (1 + kindB) * NIV80 * MULT_ELEM[el] * (0.5 + robMax / 40) * (1 + x.brk + bonusFu + ((x.buffs && x.buffs.lingE2) > 0 ? 0.4 : 0)) * (fu && E(fu, 4) && x.name === this.g.priere ? 1.2 : 1) * defm * resm * vuln * bossm * (x.over > 0 ? 0.1 : 1);
     };
     let total = facteur * mult(u, elem);
     const rm = this.get("ruanmei");
@@ -1799,13 +1838,13 @@ export const DEFAUTS = {
   arlan: { hp: 3000, atk: 2500, df: 900, spd: 122, cr: 0.5, cd: 1.0 },
   danheng: { hp: 3000, atk: 2500, df: 900, spd: 130, cr: 0.5, cd: 1.0 },
   xueyi: { hp: 3000, atk: 2500, df: 900, spd: 123, cr: 0.5, cd: 1.0 },
-  sparxie: { hp: 3500, atk: 3200, df: 1000, spd: 135, cr: 0.6, cd: 1.4, elation: 0 },
-  yaoguang: { hp: 3800, atk: 2200, df: 1100, spd: 160, cr: 0.5, cd: 1.2, elation: 0 },
-  perle: { hp: 4000, atk: 1200, df: 3600, spd: 130, cr: 0.3, cd: 1.0, elation: 0 },
-  evanescia: { hp: 3500, atk: 3000, df: 1000, spd: 120, cr: 0.5, cd: 2.0, elation: 0 },
-  sw999: { hp: 3300, atk: 2800, df: 1000, spd: 170, cr: 0.4, cd: 1.4, elation: 0 },
+  sparxie: { hp: 3500, atk: 3200, df: 1000, spd: 135, cr: 0.6, cd: 1.4, elation: 0.28 },
+  yaoguang: { hp: 3800, atk: 2200, df: 1100, spd: 160, cr: 0.5, cd: 1.2, elation: 0.1 },
+  perle: { hp: 4000, atk: 1200, df: 3600, spd: 130, cr: 0.3, cd: 1.0, elation: 0.1 },
+  evanescia: { hp: 3500, atk: 3000, df: 1000, spd: 120, cr: 0.5, cd: 2.0, elation: 0.18 },
+  sw999: { hp: 3300, atk: 2800, df: 1000, spd: 170, cr: 0.4, cd: 1.4, elation: 0.1 },
   aion: { hp: 3500, atk: 2000, df: 1000, spd: 152, cr: 0.6, cd: 1.4, elation: 0 },
-  avw: { hp: 3500, atk: 2800, df: 1300, spd: 150, cr: 0.6, cd: 1.4, elation: 0 },
+  avw: { hp: 3500, atk: 2800, df: 1300, spd: 150, cr: 0.6, cd: 1.4, elation: 0.1 },
   mcelation: { hp: 3400, atk: 2400, df: 1000, spd: 135, cr: 0.6, cd: 1.3, elation: 0 },
 };
 
@@ -1842,7 +1881,10 @@ function unit(name, elem, st, extra = {}) {
   const aggro = Number.isFinite(st.aggro) ? st.aggro : (idJeu && AGGRO[idJeu]) || 100;
   if (!extra.voie && idJeu && KITS_AUTO[idJeu]) extra.voie = KITS_AUTO[idJeu].voie;
   const renforce = st.renforce !== false;
-  return new U({ name, elem, ...v, cr, hp0: v.hp, batk, healB, sacerdos, fleur, vitBase, scaleAtk, eid, idJeu, niv, aggro, renforce, ...extra });
+  const traces = st.traces || null; // { 1: false, … } : traces majeures désactivées (A2 = 1, A4 = 2, A6 = 3)
+  const bhp = Number.isFinite(st.bhp) ? st.bhp : v.hp * 0.45;
+  const bdef = Number.isFinite(st.bdef) ? st.bdef : v.df * 0.45;
+  return new U({ name, elem, ...v, cr, hp0: v.hp, batk, bhp, bdef, healB, sacerdos, fleur, vitBase, scaleAtk, eid, idJeu, niv, aggro, renforce, traces, ...extra });
 }
 
 /** Change la VIT d'une unité en conservant la part de jauge déjà parcourue. */
@@ -1966,7 +2008,7 @@ KITS.castorice = {
     }
     if (s.g.nwEquipe > 0) s.g.nwEquipe -= 1;
     // Trace « Torche inversée » : VIT +40 % (de la VIT de base) tant que PV ≥ 50 %.
-    a.spd = a.spd0 + (a.hp >= 0.5 * a.max ? 0.4 * a.vitBase : 0);
+    a.spd = a.spd0 + (T(a, 2) && a.hp >= 0.5 * a.max ? 0.4 * a.vitBase : 0);
     if (s.g.sun > 0 && s.g.sun_t === "castorice") s.g.sun -= 1;
     if (E(s.get("rmc"), 4)) memCharge(s, 0.03); // Pionnier E4 : allié à 0 énergie max qui agit → +3 % de charge
     if (s.g.newbud >= NW_MAX && s.nw === null) castoriceUlt(s, a);
@@ -2082,7 +2124,7 @@ function rmcUlt(s, a, free = false) {
     const m = invoquerMem(s, a);
     memCharge(s, nv(a, 0.4, "Ultra"));
     s.hit(m, m.atk * nv(a, 2.4, "Ultra"), "ice", AOE(20), { kind: "ult", cr_bonus: E(a, 6) ? 1 : 0 });
-    a.epopee = Math.min(2, (a.epopee || 0) + 1); // trace « Épilogue à écrire »
+    if (T(a, 4)) a.epopee = Math.min(2, (a.epopee || 0) + 1); // trace « Épilogue à écrire »
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -2090,7 +2132,7 @@ function rmcUlt(s, a, free = false) {
 KITS.rmc = {
   make: (s, st) => {
     const u = unit("rmc", "ice", st, { energy: 80, ecost: 160, epopee: 0 });
-    u.av *= 0.7; // trace « Sceptre de la mémoire » : action avancée de 30 % au début du combat
+    if (T(u, 1)) u.av *= 0.7; // trace « Sceptre de la mémoire » : action avancée de 30 % au début du combat
     s.g.memc = 0;
     return u;
   },
@@ -2150,7 +2192,7 @@ KITS.mem = {
     }
     for (let i = 0; i < 4; i++) s.hit(m, m.atk * nv(p, 0.36, "MemospriteSkill"), "ice", [[s.choice(["boss", "L", "R"]), 1, 5]], { kind: "mem", attack: i === 0 });
     s.hit(m, m.atk * nv(p, 0.9, "MemospriteSkill"), "ice", AOE(10), { kind: "mem", attack: false });
-    memCharge(s, 0.05); // trace « Petite parabole »
+    if (T(p, 2)) memCharge(s, 0.05); // trace « Petite parabole »
   },
 };
 
@@ -2170,7 +2212,7 @@ function tribbieUlt(s, a, free = false) {
   }
 }
 KITS.tribbie = {
-  make: (s, st) => unit("tribbie", "quantum", st, { energy: 30, ecost: 120, danse: Number.isFinite(st.danse) ? st.danse : DEFAUTS.tribbie.danse, fuaDeja: new Set(), agneau: 0 }),
+  make: (s, st) => unit("tribbie", "quantum", st, { energy: st.traces && st.traces[3] === false ? 0 : 30, ecost: 120, danse: Number.isFinite(st.danse) ? st.danse : DEFAUTS.tribbie.danse, fuaDeja: new Set(), agneau: 0 }),
   ult: tribbieUlt,
   turn(s, a) {
     tribbieUlt(s, a);
@@ -2331,7 +2373,7 @@ KITS.ruanmei = {
   },
   ult: rmUlt,
   turn(s, a) {
-    s.gain(a, 5); // trace « Rêveries du temps qui passe »
+    if (T(a, 2)) s.gain(a, 5); // trace « Rêveries du temps qui passe »
     rmUlt(s, a);
     if (s.g.rm <= 1 && s.peutPC()) {
       s.depensePC();
@@ -2695,7 +2737,7 @@ function stupefier(s, k, cibles) {
 function kafkaSuivi(s, k) {
   s.hit(k, k.atk * nv(k, 1.4, "Talent"), "light", [["boss", 1, 10]], { kind: "fua" });
   stupefier(s, k, ["boss"]);
-  s.detoner(0.8); // trace : l'ATQ de suivi fait exploser les DoT à 80 %
+  if (T(k, 3)) s.detoner(0.8); // trace « Épines » : l'ATQ de suivi fait exploser les DoT à 80 %
   if (E(k, 1)) s.g.kafkaE1 = 2;
   s.gain(k, 10);
 }
@@ -2781,7 +2823,7 @@ function bsUlt(s, a, free = false) {
 KITS.blackswan = {
   make: (s, st) => {
     const u = unit("blackswan", "wind", st, { energy: 60, ecost: 120 });
-    s.g.bsEquipe = Math.min(0.72, 0.6 * (st.ehr || 0));
+    s.g.bsEquipe = T(u, 3) ? Math.min(0.72, 0.6 * (st.ehr || 0)) : 0; // trace « Présage de la flamme de bougie »
     s.g.bsDef = 3;
     s.departArcanes = true;
     return u;
@@ -3188,9 +3230,9 @@ function hysUlt(s, a, free = false) {
 KITS.hysilens = {
   make: (s, st) => {
     const u = unit("hysilens", "phys", st, { energy: 55, ecost: 110 });
-    u.violon = Math.min(0.9, Math.max(0, Math.floor(((u.ehr || 0) - 0.6) * 10 + 1e-9)) * 0.15);
+    u.violon = !T(u, 3) ? 0 : Math.min(0.9, Math.max(0, Math.floor(((u.ehr || 0) - 0.6) * 10 + 1e-9)) * 0.15);
     u.dmg += u.violon;
-    s.zoneDepartHys = true;
+    s.zoneDepartHys = T(u, 1);
     return u;
   },
   ult: hysUlt,
@@ -7237,6 +7279,16 @@ KITS.comptere = {
  * Début du combat : Panache = nombre de persos de l'Allégresse, 20 Banger absolu chacun.
  * Non simulé : Dette d'Allégresse (Aiôn ★ Aha, effet non décrit), Taquinerie (Ascension), E2 d'Aiôn. */
 const NIV80_ELATION = 7535.107;
+/** Traces majeures que les kits savent désactiver (les autres restent toujours actives). */
+export const TRACES_BRANCHEES = {
+  castorice: [2], rmc: [1, 2, 3, 4], tribbie: [1, 3], ruanmei: [2], hysilens: [1, 3], kafka: [3], blackswan: [3], aion: [1, 2, 3],
+};
+/** Trace majeure n° n (1 = A2, 2 = A4, 3 = A6, 4 = trace spéciale) active ? Oui par défaut. */
+function T(u, n) {
+  if (u && u.mem && u.owner) u = u.owner;
+  return !u || !u.traces || u.traces[n] !== false;
+}
+const TYPES_GENERIQUES = new Set(["atkPct", "hpPct", "defPct", "spdPct", "brkPct", "errPct", "ehr", "elation", "defIgn", "resPen", "vuln", "dmgUlt", "dmgSkill", "dmgBasic", "dmgFua", "dmgDot", "dmgElation", "dmgRupture"]);
 const PID_ELATION = { perle: 104, yaoguang: 116, mcelation: 120, sparxie: 144, evanescia: 146, avw: 156, sw999: 999, aion: 1000 };
 const plMult = (p) => 1 + (5 * Math.max(0, p)) / (Math.max(0, p) + 240);
 const ALEA = (s) => [[s.choice(["boss", "L", "R"]), 1, 0]];
@@ -7345,7 +7397,7 @@ function allegresse(s, u, sansZone = false) {
     case "perle": if (u.df >= 2400) v += 0.32 + 0.03 * Math.min(36, Math.floor((u.df - 2400) / 100)); break;
     case "evanescia": v += 0.2 * u.cd; break;
     case "sw999": if (u.spd >= 160) v += 0.5 + 0.02 * Math.min(100, Math.floor(u.spd - 160)); break;
-    case "aion": if (u.spd >= 150) v += 1.5; else if (u.spd >= 125) v += 1.2; break;
+    case "aion": if (T(u, 3)) { if (u.spd >= 150) v += 1.5; else if (u.spd >= 125) v += 1.2; } break;
     case "avw": if (u.spd >= 140) v += 0.3 + 0.01 * Math.min(200, Math.floor(u.spd - 140)); if (s.g.avwEquipe) v += 0.8; break;
     case "mcelation": if (u.atk > 1000) v += Math.min(0.6, 0.1 * Math.floor((u.atk - 1000) / 200)); break;
     default: break;
@@ -8133,7 +8185,7 @@ KITS.aion = {
   make: (s, st) => {
     const u = unit("aion", "quantum", st, { energy: null, souh: 0, facettes: 0 });
     if (E(u, 1)) u.souh = 5;
-    u.av *= 0.7; // trace : avance de 30 % à l'entrée en combat
+    if (T(u, 3)) u.av *= 0.7; // trace « Boîte à tout » : avance de 30 % à l'entrée en combat
     return u;
   },
   ult: aionUlt,
@@ -8154,8 +8206,8 @@ KITS.aion = {
         s.cibler(a, [t]);
       }
       hitEla(s, a, nv(a, 0.5, "BPSkill"), "quantum", AOE(10), P, { attack: true, kind: "fua" });
-      if (t) hitEla(s, a, nv(a, 0.2, "BPSkill"), t.elem, AOE(0), P, { kind: "fua" });
-      s.gagnePC();
+      if (t && T(a, 1)) hitEla(s, a, nv(a, 0.2, "BPSkill"), t.elem, AOE(0), P, { kind: "fua" });
+      if (T(a, 1)) s.gagnePC();
       a.souh = Math.min(10, a.souh + 1);
       a.lastSkill = true;
     } else {
