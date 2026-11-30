@@ -927,7 +927,7 @@ export class Battle {
     if (g.baiser > 0 && g.baiserTours > 0) vuln += nv(this.get("guinaifen"), 0.07, "Talent") * g.baiser;
     const asta = this.get("asta");
     if (asta) {
-      if (elem === "fire") dmg += 0.18; // trace d'Asta
+      if (elem === "fire" && T(asta, 2)) dmg += 0.18; // Asta, trace « Mettre le feu aux poudres »
       if (asta.charge > 0 && owner.scaleAtk) base *= 1 + (nv(asta, 0.14, "Talent") * asta.charge * owner.batk) / Math.max(1, owner.atk);
     }
     if (g.benedit > 0 && owner.name === g.beni && owner.scaleAtk) base *= 1 + (g.beniAtk || 0) / Math.max(1, owner.atk);
@@ -1675,6 +1675,7 @@ export class Battle {
     if (fu && fu.alive) f *= 1 - nv(fu, 0.18, "Talent"); // Évitement d'infortune
     if (a.revig > 0 && T(this.get("bailu"), 3)) f *= 1 - 0.1; // Bailu, trace « Bénédiction aquatique » : revigorés −10 %
     if (a.name === "yunli" && a.parade) f *= 0.8;
+    if (a.name === "sampo" && T(a, 3) && dotSur(this, "boss", ["wind"])) f *= 0.85; // trace « Pimenter les choses »
     if (this.g.mcpReduc > 0) f *= 0.85;
     if (this.has("perle") && (a.hp - (a.over || 0)) / a.max <= 0.5) f *= 1 - nv(this.get("perle"), 0.3, "Talent");
     if (a.name === "mcpreserv" && (a.buffs.mcpProv || 0) > 0) f *= 0.5;
@@ -1715,7 +1716,7 @@ export class Battle {
       yunliContre(this, yl, src, renf);
     }
     const ly = this.get("lynx");
-    if (ly) for (const x of cibles) if (x.instinct) this.gain(ly, 2);
+    if (ly && T(ly, 1)) for (const x of cibles) if (x.instinct) this.gain(ly, 2); // trace « Connaissance du terrain »
     const na = this.get("natasha");
     if (na && cibles.includes(na)) {
       if (E(na, 4)) this.gain(na, 5);
@@ -4144,7 +4145,7 @@ function guinaiBrule(s, a, cibles) {
 function guinaiUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
-    s.hit(a, a.atk * nv(a, 1.2, "Ultra"), "fire", AOE(20), { kind: "ult", dmg_bonus: s.dots["brul:guinai:boss"] ? 0.2 : 0 });
+    s.hit(a, a.atk * nv(a, 1.2, "Ultra"), "fire", AOE(20), { kind: "ult", dmg_bonus: T(a, 3) && s.dots["brul:guinai:boss"] ? 0.2 : 0 });
     for (const d of Object.values(s.dots)) if (d.guinai) s.dotFrappe(d, nv(a, 0.92, "Ultra"));
     mom(s, a);
     tribbieFua(s, a);
@@ -4153,13 +4154,13 @@ function guinaiUlt(s, a, free = false) {
 KITS.guinaifen = {
   make: (s, st) => {
     const u = unit("guinaifen", "fire", st, { energy: 60, ecost: 120 });
-    u.av *= 0.75;
+    if (T(u, 2)) u.av *= 0.75; // trace « Cerceau lame »
     return u;
   },
   ult: guinaiUlt,
   turn(s, a) {
     guinaiUlt(s, a);
-    const bonus = s.dots["brul:guinai:boss"] ? 0.2 : 0;
+    const bonus = T(a, 3) && s.dots["brul:guinai:boss"] ? 0.2 : 0; // trace « Marche sur le feu »
     if (s.peutPC()) {
       s.depensePC();
       const m = nv(a, 1.2, "BPSkill");
@@ -4169,7 +4170,7 @@ KITS.guinaifen = {
       a.lastSkill = true;
     } else {
       s.hit(a, a.atk * nv(a, 1, "Normal"), "fire", [["boss", 1, 10]], { kind: "basic", dmg_bonus: bonus });
-      if (appliqueSi(s, a, 0.8)) guinaiBrule(s, a, ["boss"]);
+      if (T(a, 1) && appliqueSi(s, a, 0.8)) guinaiBrule(s, a, ["boss"]); // trace « Sans filet »
       s.gagnePC();
       s.gain(a, 20);
       a.lastBasic = true;
@@ -4185,7 +4186,7 @@ function sampoFaille(s, a, c) {
   if (!appliqueSi(s, a, nv(a, 0.65, "Talent"))) return;
   const k = `faille:sampo:${c}`;
   const n = Math.min(5, ((s.dots[k] && s.dots[k].cumuls) || 0) + 1);
-  s.poserDot(k, { src: a, elem: "wind", cumuls: n, mult: (b, d) => d.cumuls * (nv(a, 0.52, "Talent") + (E(a, 6) ? 0.15 : 0)), tours: 4, cible: c });
+  s.poserDot(k, { src: a, elem: "wind", cumuls: n, mult: (b, d) => d.cumuls * (nv(a, 0.52, "Talent") + (E(a, 6) ? 0.15 : 0)), tours: T(a, 1) ? 4 : 3, cible: c }); // trace « Piège » : +1 tour
 }
 function sampoUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
@@ -4193,7 +4194,7 @@ function sampoUlt(s, a, free = false) {
     s.hit(a, a.atk * nv(a, 1.6, "Ultra"), "wind", AOE(20), { kind: "ult" });
     for (const c of ["boss", "L", "R"]) sampoFaille(s, a, c);
     s.g.dotVuln = 2;
-    s.gain(a, 10);
+    if (T(a, 2)) s.gain(a, 10); // trace « Position défensive »
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -4325,7 +4326,7 @@ KITS.asta = {
     } else {
       s.hit(a, a.atk * nv(a, 1, "Normal"), "fire", [["boss", 1, 10]], { kind: "basic" });
       astaCharge(s, a, ["boss"]);
-      if (appliqueSi(s, a, 0.8)) s.poserDot("brul:asta:boss", { src: a, elem: "fire", mult: 0.5, tours: 3, cible: "boss" });
+      if (T(a, 1) && appliqueSi(s, a, 0.8)) s.poserDot("brul:asta:boss", { src: a, elem: "fire", mult: 0.5, tours: 3, cible: "boss" }); // « Étincelles »
       s.gagnePC();
       s.gain(a, 20);
       a.lastBasic = true;
@@ -4366,7 +4367,7 @@ KITS.tingyun = {
       changerVit(a, -a.vitTrace);
       a.vitTrace = 0;
     }
-    s.gain(a, 5);
+    if (T(a, 3)) s.gain(a, 5); // trace « Passage jubilatoire »
     tingUlt(s, a);
     const t = sundayTarget(s, a);
     if (!(s.g.benedit > 0 && s.g.beni === t.name) && s.peutPC(1)) {
@@ -4375,12 +4376,12 @@ KITS.tingyun = {
       s.g.benedit = 3;
       s.g.beniAtk = Math.min(nv(a, 0.5, "BPSkill") * t.batk, 0.25 * a.atk);
       s.cibler(a, [t]);
-      a.vitTrace = 0.2 * a.vitBase;
+      a.vitTrace = T(a, 1) ? 0.2 * a.vitBase : 0; // trace « Jovialité nourrie »
       changerVit(a, a.vitTrace);
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
-      s.hit(a, a.atk * nv(a, 1, "Normal"), "light", [["boss", 1, 10]], { kind: "basic", dmg_bonus: 0.4 });
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "light", [["boss", 1, 10]], { kind: "basic", dmg_bonus: T(a, 2) ? 0.4 : 0 }); // « Subjugation de la peine »
       const b = s.get(s.g.beni);
       if (b && s.g.benedit > 0) s.hit(b, b.atk * nv(a, 0.6, "Talent"), "light", [["boss", 1, 0]], { kind: "other", attack: false });
       s.gagnePC();
@@ -4401,7 +4402,7 @@ function lynxSoin(s, a, x, k, plat) {
 }
 function lynxHot(s, a, x) {
   x.hot = {
-    src: a, tours: 3,
+    src: a, tours: T(a, 3) ? 3 : 2, // trace « Survie en conditions extrêmes » : +1 tour
     fn: (b, u) => {
       lynxSoin(b, a, u, nv(a, 0.036, "Talent"), nv(a, 96, "Talent"));
       if (u.instinct) lynxSoin(b, a, u, nv(a, 0.045, "Talent"), nv(a, 120, "Talent"));
@@ -4838,7 +4839,7 @@ function marchCharge(s, a, n) {
 KITS.march = {
   make: (s, st) => {
     const u = unit("march", "imag", st, { energy: 55, ecost: 110, charge: 0 });
-    u.av *= 0.75;
+    if (T(u, 1)) u.av *= 0.75; // trace « Envolée gracieuse »
     return u;
   },
   ult: marchUlt,
@@ -4855,7 +4856,13 @@ KITS.march = {
       a.bonusUlt = false;
       for (let i = 0; i < n; i++) marchFrappe(s, a, m, nv(a, 0.8, "Normal"), { attack: i === 0, dmg_bonus: nv(a, 0.8, "Talent"), cd_bonus: cd });
       for (let i = 0; i < 3 && s.rand() < p; i++) marchFrappe(s, a, m, nv(a, 0.8, "Normal"), { attack: false, dmg_bonus: nv(a, 0.8, "Talent"), cd_bonus: cd });
-      if (m) m.buffs.marchCd = 2;
+      if (m && T(a, 3)) {
+        m.buffs.marchCd = 2; // trace « Onde de choc de la lame » : DGT CRIT +60 % et Rupture +36 % au Maître
+        if (!m.marchBrkOn) {
+          m.marchBrkOn = true;
+          m.brk += 0.36;
+        }
+      }
       s.gain(a, 30);
       a.lastBasic = true;
       return;
@@ -7536,6 +7543,7 @@ export const TRACES_BRANCHEES = {
   luciole: [1, 2, 3], seele: [2, 3], archer: [1, 2, 3], danhengpt: [1, 2, 3], castorice: [1, 2, 3],
   gepard: [3], bailu: [1, 2, 3], luka: [2, 3], hanya: [1, 3], natasha: [2, 3], hook: [1, 3], fuxuan: [1, 2],
   clara: [3], bronya: [1, 2, 3], hysilens: [1, 2, 3], yanqing: [1, 3], dhil: [1, 3], welt: [1, 2, 3],
+  guinaifen: [1, 2, 3], asta: [1, 2, 3], lynx: [1, 3], tingyun: [1, 2, 3], sampo: [1, 2, 3], march: [1, 3],
 };
 /**
  * Traces sans effet sur le combat simulé (purification, résistance aux contrôles, ennemi vaincu,
@@ -7543,7 +7551,7 @@ export const TRACES_BRANCHEES = {
  */
 export const TRACES_SANS_EFFET = {
   sunday: [3], luocha: [1, 3], kafka: [2], jiaoqiu: [3], pela: [3], seele: [1], gepard: [2], luka: [1],
-  hanya: [2], natasha: [1], hook: [2], fuxuan: [3], clara: [1, 2], yanqing: [2], dhil: [2],
+  hanya: [2], natasha: [1], hook: [2], fuxuan: [3], clara: [1, 2], yanqing: [2], dhil: [2], lynx: [2],
 };
 /* ------------------------------------------------------------------------------------------
  * Cônes à condition suivie en combat (relus le 2026-11-30, cf. tools/corrections_cones.py).
@@ -7553,6 +7561,7 @@ export const TRACES_SANS_EFFET = {
 
 /** DÉF effective contre les coups ennemis (Ambre : DÉF + x % sous un seuil de PV). */
 function dfEff(a) {
+  if (a.name === "asta" && T(a, 3) && a.charge) return a.df + 0.06 * a.charge * (a.bdef || a.df); // trace « Constellation »
   if (a.lcAmber && (a.hp - (a.over || 0)) / a.max < (a.lcAmberSeuil ?? 0.5)) return a.df + a.lcAmber * (a.bdef || a.df);
   return a.df;
 }
@@ -7845,6 +7854,10 @@ function lcPerte(s, a, real, consume) {
 /** Fin du tour d'un allié : effets de cônes liés à l'action qu'il vient de faire. */
 function lcFinTour(s, u) {
   u.toursJoues = (u.toursJoues || 0) + 1;
+  if (u.marchBrkOn && !((u.buffs.marchCd || 0) > 0)) {
+    u.marchBrkOn = false;
+    u.brk -= 0.36;
+  }
   if (u.bailuMax && !((u.buffs.bailuMax || 0) > 0)) {
     u.max -= u.bailuMax; // fin des PV max de Bailu
     u.hp = Math.min(u.hp, u.max);
