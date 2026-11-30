@@ -4255,7 +4255,7 @@ function servalUlt(s, a, free = false) {
   }
 }
 KITS.serval = {
-  make: (s, st) => unit("serval", "light", st, { energy: 65, ecost: 100 }), // 50 + 15 (trace)
+  make: (s, st) => unit("serval", "light", st, { energy: st.traces && st.traces[2] === false ? 50 : 65, ecost: 100 }), // 50 + 15 (trace « Vibration des cordes »)
   ult: servalUlt,
   turn(s, a) {
     servalUlt(s, a);
@@ -4264,7 +4264,7 @@ KITS.serval = {
       s.depensePC();
       const m = nv(a, 1.4, "BPSkill");
       s.hit(a, a.atk * m, "light", [["boss", 1, 20], ["L", nv(a, 0.6, "BPSkill") / m, 10], ["R", nv(a, 0.6, "BPSkill") / m, 10]], { kind: "skill", dmg_bonus: e6 });
-      for (const c of ["boss", "L", "R"]) if (appliqueSi(s, a, nv(a, 0.8, "BPSkill") + 0.2)) servalChoc(s, a, c);
+      for (const c of ["boss", "L", "R"]) if (appliqueSi(s, a, nv(a, 0.8, "BPSkill") + (T(a, 1) ? 0.2 : 0))) servalChoc(s, a, c); // « Rock 'n' roll »
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
@@ -4469,7 +4469,7 @@ KITS.lynx = {
  */
 function aglaeAtkPosture(s, a) {
   const c = s.costu;
-  return a.posture && c ? 7.2 * a.spd + 3.6 * c.spd : 0;
+  return a.posture && c && T(a, 1) ? 7.2 * a.spd + 3.6 * c.spd : 0; // trace « Rétribution des aveugles du destin »
 }
 function aglaeVitPosture(s, a) {
   const c = s.costu;
@@ -4510,7 +4510,7 @@ function costuDisparait(s) {
   c.alive = false;
   s.extra.splice(s.extra.indexOf(c), 1);
   s.costu = null;
-  a.cumulsGardes = Math.min(1, c.vitN);
+  a.cumulsGardes = T(a, 2) ? Math.min(1, c.vitN) : 0; // trace « Dernier fil du destin »
   s.gain(a, 20);
   if (a.posture) {
     a.posture = false;
@@ -4542,7 +4542,7 @@ function aglaeUlt(s, a, free = false) {
   }
 }
 KITS.aglaea = {
-  make: (s, st) => unit("aglaea", "light", st, { energy: 175, ecost: 350 }),
+  make: (s, st) => unit("aglaea", "light", st, { energy: st.traces && st.traces[3] === false ? 0 : 175, ecost: 350 }), // trace « Soleil impétueux » : 50 % au départ
   ult: aglaeUlt,
   turn(s, a) {
     aglaeUlt(s, a);
@@ -4924,7 +4924,7 @@ KITS.qingque = {
     if (!qqKong(a)) {
       while (!qqKong(a) && a.cumuls < 4 && s.peutPC()) {
         s.depensePC();
-        if (!a.pcRendu) {
+        if (!a.pcRendu && T(a, 1)) { // trace « Bataille de tuiles »
           a.pcRendu = true;
           s.gagnePC();
         }
@@ -4934,7 +4934,7 @@ KITS.qingque = {
         if (E(a, 4) && s.rand() < 0.24) autonome = true;
       }
     }
-    const dmg = nv(a, 0.28, "BPSkill") * a.cumuls + 0.1 * a.cumuls;
+    const dmg = nv(a, 0.28, "BPSkill") * a.cumuls + (T(a, 2) ? 0.1 : 0) * a.cumuls; // trace « En attente d'une combinaison »
     let d;
     if (qqKong(a)) {
       a.main = [0, 0, 0];
@@ -4942,7 +4942,7 @@ KITS.qingque = {
       const m = nv(a, 2.4, "Normal");
       d = s.hit(a, atk * m, "quantum", [["boss", 1, 20], ["L", nv(a, 1, "Normal") / m, 10], ["R", nv(a, 1, "Normal") / m, 10]], { kind: "basic", dmg_bonus: dmg });
       if (E(a, 6)) s.gagnePC();
-      a.vitQq = 0.1 * a.vitBase;
+      a.vitQq = T(a, 3) ? 0.1 * a.vitBase : 0; // trace « Main gagnante »
       changerVit(a, a.vitQq);
     } else {
       const k = a.main.indexOf(Math.min(...a.main.filter((x) => x > 0).concat([9])));
@@ -4965,7 +4965,7 @@ KITS.qingque = {
  * de Rupture +40 %.
  */
 function suPosture(s, a, f = 1) {
-  s.hit(a, a.atk * nv(a, 1, "BPSkill") * f, "phys", [["boss", 1, 0]], { kind: "other", attack: false, dmg_bonus: 0.02 * a.posN });
+  s.hit(a, a.atk * nv(a, 1, "BPSkill") * f, "phys", [["boss", 1, 0]], { kind: "other", attack: false, dmg_bonus: T(a, 2) ? 0.02 * a.posN : 0 }); // trace « Riposte »
   a.posN = Math.min(10, a.posN + 1);
 }
 function suUlt(s, a, free = false) {
@@ -5008,7 +5008,7 @@ KITS.sushang = {
       a.lastBasic = true;
     }
     a.atk -= atkU;
-    if (s.broken) fwd(s, a, 0.15);
+    if (s.broken && T(a, 3)) fwd(s, a, 0.15); // trace « Victorieuse »
   },
 };
 
@@ -5084,12 +5084,12 @@ KITS.danheng = {
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
-      s.hit(a, a.atk * nv(a, 1, "Normal"), "wind", [["boss", 1, 10]], { kind: "basic", res_pen: dhPen(a), cr_bonus: cr, dmg_bonus: s.g.lent > 0 ? 0.4 : 0 });
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "wind", [["boss", 1, 10]], { kind: "basic", res_pen: dhPen(a), cr_bonus: cr, dmg_bonus: s.g.lent > 0 && T(a, 3) ? 0.4 : 0 }); // « Bourrasque »
       s.gagnePC();
       s.gain(a, 20);
       a.lastBasic = true;
     }
-    if (s.rand() < 0.5) {
+    if (T(a, 2) && s.rand() < 0.5) { // trace « Plus rapide que la lumière »
       if (!((a.buffs.dhVit || 0) > 0)) changerVit(a, 0.2 * a.vitBase);
       a.buffs.dhVit = 3;
     }
@@ -5107,7 +5107,7 @@ function xueyiKarma(s, a, n) {
   a.karma += n;
   const max = E(a, 6) ? 6 : 8;
   if (a.karma >= max && !s.xyEnCours) {
-    a.excedent = Math.min(6, a.karma - max);
+    a.excedent = T(a, 3) ? Math.min(6, a.karma - max) : 0; // trace « Intelligence robotique »
     a.karma = 0;
     s.xyEnCours = true;
     for (let i = 0; i < 3; i++) s.hit(a, a.atk * nv(a, 0.9, "Talent"), "quantum", [[s.choice(["boss", "L", "R"]), 1, 5]], { kind: "fua", attack: i === 0, dmg_bonus: E(a, 1) ? 0.4 : 0, ignore_weak: E(a, 2) });
@@ -5119,7 +5119,7 @@ function xueyiUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
     const r = Math.max(0, Math.min(1, 1 - s.tough / 800));
-    s.hit(a, a.atk * nv(a, 2.5, "Ultra"), "quantum", [["boss", 1, 40]], { kind: "ult", ignore_weak: true, dmg_bonus: nv(a, 0.6, "Ultra") * r + (s.tough >= 400 ? 0.1 : 0) });
+    s.hit(a, a.atk * nv(a, 2.5, "Ultra"), "quantum", [["boss", 1, 40]], { kind: "ult", ignore_weak: true, dmg_bonus: nv(a, 0.6, "Ultra") * r + (T(a, 2) && s.tough >= 400 ? 0.1 : 0) }); // « Rouages du destin »
     xueyiKarma(s, a, 4);
     if (E(a, 4)) a.buffs.xyE4 = 3;
     mom(s, a);
@@ -5129,7 +5129,7 @@ function xueyiUlt(s, a, free = false) {
 KITS.xueyi = {
   make: (s, st) => {
     const u = unit("xueyi", "quantum", st, { energy: 60, ecost: 120, karma: 0, excedent: 0 });
-    u.dmg += Math.min(2.4, u.brk);
+    if (T(u, 1)) u.dmg += Math.min(2.4, u.brk); // trace « Présage clairvoyant »
     return u;
   },
   ult: xueyiUlt,
@@ -7544,6 +7544,7 @@ export const TRACES_BRANCHEES = {
   gepard: [3], bailu: [1, 2, 3], luka: [2, 3], hanya: [1, 3], natasha: [2, 3], hook: [1, 3], fuxuan: [1, 2],
   clara: [3], bronya: [1, 2, 3], hysilens: [1, 2, 3], yanqing: [1, 3], dhil: [1, 3], welt: [1, 2, 3],
   guinaifen: [1, 2, 3], asta: [1, 2, 3], lynx: [1, 3], tingyun: [1, 2, 3], sampo: [1, 2, 3], march: [1, 3],
+  qingque: [1, 2, 3], sushang: [2, 3], serval: [1, 2], danheng: [2, 3], xueyi: [1, 2, 3], aglaea: [1, 2, 3],
 };
 /**
  * Traces sans effet sur le combat simulé (purification, résistance aux contrôles, ennemi vaincu,
@@ -7551,7 +7552,7 @@ export const TRACES_BRANCHEES = {
  */
 export const TRACES_SANS_EFFET = {
   sunday: [3], luocha: [1, 3], kafka: [2], jiaoqiu: [3], pela: [3], seele: [1], gepard: [2], luka: [1],
-  hanya: [2], natasha: [1], hook: [2], fuxuan: [3], clara: [1, 2], yanqing: [2], dhil: [2], lynx: [2],
+  hanya: [2], natasha: [1], hook: [2], fuxuan: [3], clara: [1, 2], yanqing: [2], dhil: [2], lynx: [2], serval: [3], arlan: [1, 2, 3],
 };
 /* ------------------------------------------------------------------------------------------
  * Cônes à condition suivie en combat (relus le 2026-11-30, cf. tools/corrections_cones.py).
