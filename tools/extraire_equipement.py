@@ -232,7 +232,7 @@ def base80(pid):
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from corrections_cones import CORR, CORR_SETS, VIT_BASE  # noqa: E402
 
-OPTS = ("equipe", "cible", "spdMin", "brkMin", "crMin", "ehrMin", "atkMin", "energieMin", "elationMin", "parEnergie", "parVit", "parCd", "auDela", "plafondV")
+OPTS = ("equipe", "cible", "si", "debut", "seuil", "spdMin", "brkMin", "crMin", "ehrMin", "atkMin", "energieMin", "elationMin", "parEnergie", "parVit", "parCd", "auDela", "plafondV")
 
 
 def effets_relus(liste, rangs):

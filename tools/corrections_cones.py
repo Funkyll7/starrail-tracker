@@ -17,50 +17,86 @@ Une liste vide = rien de chiffrable que le simulateur sait utiliser.
 Règle des conditions (combat de boss de fin de jeu, 3 cibles : boss + 2 bras) :
  - comptées : ce que le porteur déclenche en jouant normalement (attaquer, compétence, ultime,
    suivi, appliquer ses malus, coups critiques, être attaqué quand le cône le recherche) ;
- - non comptées : éliminer un ennemi, PV du porteur ou de l'ennemi sous / sur un seuil, bonus de
-   quelques tours en début de combat, nombre d'ennemis ≤ 2, conditions de composition d'équipe
-   que le simulateur ne vérifie pas (même Voie, ennemis ralentis…), DGT additionnels, soins,
-   boucliers, RÉS, réduction des DGT subis.
+ - suivies EN COMBAT (option `si`, ou types dédiés — cf. battle.js, « cônes à condition ») :
+   PV du porteur ou de la cible, cible ralentie / à DÉF réduite / sous Brûlure, Saignement,
+   Stupéfaction ou Faille du vent, en Rupture, nombre de Faiblesses, alliés sous bouclier,
+   ennemis ≤ 2 (bras cassés), bonus des N premiers tours (`debut`), DGT additionnels, soins,
+   boucliers, RÉS, réduction des DGT subis, aggro ;
+ - non comptées : éliminer un ennemi (on ne tue que le boss), retirer un bonus ennemi (les
+   bonus du boss ne sont pas modélisés).
+options en plus : si (condition suivie en combat), debut (nombre de tours en début de combat),
+    seuil (fraction de PV).
 """
 
 CORR = {
-    "20000": [],  # CRIT pendant 3 tours en début de combat
+
+    # Relus le 2026-11-30 (finalisation) : conditions que le simulateur sait suivre en combat.
+    "20000": [("cr", 1, {"debut": 3})],  # CRIT pendant 3 tours en début de combat
+    "20003": [("defPvBas", 3, {"seuil": 0.5})],  # DÉF +16 % de plus sous 50 % PV
+    "20004": [("ehr", 1, {"debut": 3})],  # chances d'app. 3 tours en début de combat
+    "20007": [],  # élimination d'un ennemi
+    "20009": [("dmg", 2, {"si": "pvCibleSup50"})],
+    "20010": [("soinUlt", 1)],
+    "20011": [("dmg", 1, {"si": "ralenti"})],
+    "20012": [("energieAttaqueTouche", 1)],
+    "20013": [("energieCompetence", 1)],
+    "20014": [],  # élimination d'un ennemi
+    "20016": [("cr", 2, {"si": "pvPorteurBas80"})],
+    "20017": [("soinRupture", 1)],
+    "20018": [("addBasiqueApresCompetence", 1)],
+    "20019": [("spd", 1, {"debut": 1, "equipe": True})],
+    "21002": [("resEquipe", 2)],
+    "21003": [("cr", 2, {"si": "deuxEnnemisMax"})],
+    "21009": [("aggroPct", 1), ("dgtSubis", 2)],
+    "21012": [("dmg", 2, {"si": "pvCibleSupPorteur"})],
+    "21016": [("brulureTouche", 3)],
+    "21019": [],
+    "21020": [],
+    "21022": [("dmg", 2, {"si": "chocFaille"})],
+    "21023": [("dgtSubisEquipeDebut", 2, {"debut": 5})],
+    "21024": [("riviereVit", 1), ("riviereDgt", 2)],
+    "21026": [("dmg", 2, {"si": "brulureSaignement"})],
+    "21027": [],
+    "21029": [("addApresBasiqueCompetence", 1)],
+    "21030": [("defUlt", 2)],
+    "21031": [],  # retire un bonus ennemi : les bonus du boss ne sont pas modélisés
+    "21033": [],  # élimination d'un ennemi
+    "21038": [("flammes", 2)],
+    "21039": [("dmgParDef", 3, {"plafond": 4})],
+    "21040": [("cdDeuxFaibles", 2)],
+    "21043": [("dmg", 2, {"si": "parBouclier"})],
+    "21044": [("cd", 2, {"si": "ralentiOuDefReduite"})],
+    "21046": [("cdMemeVoie2", 2)],
+    "21048": [("energieRupture", 2)],
+    "22000": [("energieDefReduite", 2)],
+    "22004": [("dmg", 2, {"si": "parFaiblesse"})],
+    "23009": [("inaccessible", 3)],
+    "23012": [("dormir", 2)],
+    "23061": [("etoiles", 2), ("etoilesIgn", 5)],
+    "24001": [("cr", 3, {"si": "pvCibleBas50"})],
+    "24002": [("texture", 2), ("textureReduc", 5)],
+    "24003": [("dotApresUlt", 2)],
     "20001": [("heal", 1)],
     "20002": [("dmgBasic", 1), ("dmgSkill", 1)],
-    "20003": [],  # PV < 50 %
-    "20004": [],  # début de combat
     "20006": [("dmgUlt", 1)],
-    "20007": [], "20009": [], "20010": [], "20011": [],
-    "20012": [], "20013": [], "20014": [], "20016": [], "20017": [], "20018": [], "20019": [],
     "20020": [("atkPct", 1)],
     "20021": [("energieDebut", 2)],
     "20023": [("elation", 1)],
     "20024": [("cd", 2)],
     "21001": [("dmg", 1, {"n": 2})],
-    "21002": [],
-    "21003": [],  # ≤ 2 ennemis
     "21005": [("atkPct", 1, {"x": 3})],  # 1 cumul par type de capacité (ATQ normale, compétence, ultime)
     "21006": [("dmgFua", 1)],
     "21008": [("dmgDot", 2)],
-    "21009": [],
     "21010": [("dmg", 1, {"n": 2})],
-    "21012": [],
     "21013": [("energieDebut", 2), ("dmgUlt", 1)],
     "21015": [("defIgn", 2)],
-    "21016": [],
     "21017": [("dmgBasic", 1), ("dmgSkill", 1)],
-    "21019": [], "21020": [], "21022": [], "21023": [], "21024": [], "21026": [], "21027": [],
-    "21029": [], "21030": [], "21031": [], "21033": [],
     "21034": [("dmg", 1, {"parEnergie": 2})],
     "21037": [("cd", 2, {"n": 3})],
-    "21038": [], "21039": [], "21040": [],
     "21041": [("dmg", 1, {"n": 2}), ("atkPct", 5, {"ehrMin": 80})],
     "21042": [("cr", 2)],
-    "21043": [], "21044": [],
     "21045": [("spdPct", 2)],
-    "21046": [],
     "21047": [("spdPct", 2)],
-    "21048": [],
     "21053": [("dmg", 2, {"equipe": True})],
     "21054": [("heal", 2)],
     "21055": [("dmg", 3, {"equipe": True})],
@@ -72,10 +108,8 @@ CORR = {
     "21064": [("dmgElation", 2, {"equipe": True})],
     "21065": [("elation", 2, {"n": 3})],
     "21066": [("defIgnElation", 2)],
-    "22000": [],
     "22002": [("dmg", 2)],
     "22003": [("cd", 2)],
-    "22004": [],
     "22005": [("atkPct", 2, {"n": 3})],
     "22007": [("elation", 2, {"equipe": True})],
     "22008": [("cd", 2, {"n": 4})],
@@ -87,10 +121,8 @@ CORR = {
     "23005": [("defPct", 3)],
     "23006": [("spdPct", 3, {"n": 4})],
     "23007": [("cr", 5), ("vuln", 3)],
-    "23009": [],
     "23010": [("dmgSkill", 2), ("dmgUlt", 2), ("dmgFua", 3)],
     "23011": [("dmg", 2, {"equipe": True})],
-    "23012": [],
     "23014": [("dmg", 3, {"n": 2}), ("defIgn", 4)],
     "23015": [("atkPct", 4, {"n": 3}), ("errPct", 5, {"n": 3})],
     "23016": [("dmgFua", 2), ("cd", 3, {"n": 4, "equipe": True})],
@@ -131,13 +163,11 @@ CORR = {
     "23058": [("vuln", 2)],
     "23059": [("cd", 4, {"equipe": True}), ("cd", 5)],
     "23060": [("defIgn", 7), ("dmgUlt", 6, {"n": 5})],
-    "23061": [],  # un allié doit consommer 4 PC en un seul tour
     "23062": [("dmgUlt", 3, {"parEnergie": 9999, "plafond": 6}), ("cd", 5, {"equipe": True})],
     "23063": [("avance", 2)],
     "23064": [("spdPct", 2)],
     "23065": [("defIgn", 4, {"equipe": True})],
     "24000": [("atkPct", 1, {"n": 2})],
-    "24001": [], "24002": [], "24003": [],
     "24004": [("atkPct", 2, {"x": 3}), ("spdPct", 4)],
     "24006": [("elation", 2, {"cible": True})],
 }
@@ -148,38 +178,38 @@ VIT_BASE = {"23036": 1, "23044": 1, "23065": 1}  # numéro du paramètre
 # Sets générés (non vérifiés à la main jusqu'ici) : effets relus contre le texte du jeu.
 # (pièces, type, valeur, options) ; mêmes options que pour les cônes (valeurs déjà en fraction).
 CORR_SETS = {
-    "103": [],
-    "104": [(4, "cd", 0.25)],
-    "105": [(4, "atkPct", 0.05, {"x": 5})],
-    "106": [],
-    "107": [(4, "dmgSkill", 0.12), (4, "dmg", 0.12)],
-    "108": [(4, "defIgn", 0.10)],  # +10 % de plus contre une Faiblesse quantique : non compté
-    "109": [(4, "atkPct", 0.20)],
-    "111": [],
-    "112": [(4, "cr", 0.10)],  # +20 % DGT CRIT contre les ennemis emprisonnés : non compté
-    "115": [(2, "dmgFua", 0.20), (4, "atkPct", 0.06, {"x": 8})],
+    "103": [],  # boucliers du porteur +20 % : les boucliers des kits ne sont pas attribués à leur source
+    "104": [(4, "cdApresUlt", 0.25)],
+    "105": [(4, "atkCumulAttaque", 0.05)],
+    "106": [(4, "soinDebutTourPvBas", 0.08), (4, "energieDebutTourPvBas", 5)],
+    "107": [(4, "dmgSkill", 0.12), (4, "dmgApresUlt", 0.12)],
+    "108": [(4, "defIgn", 0.10), (4, "defIgn", 0.10, {"si": "faibleQuantique"})],
+    "109": [(4, "atkPct", 0.20, {"si": "apresCompetence"})],
+    "111": [(4, "energieRuptureFaite", 3)],
+    "112": [(4, "cr", 0.10, {"si": "malus"}), (4, "cd", 0.20, {"si": "emprisonne"})],
+    "115": [(2, "dmgFua", 0.20), (4, "atkCumulFua", 0.06)],
     "118": [(4, "brkPct", 0.30, {"equipe": True})],
-    "125": [(4, "spdPct", 0.06), (4, "cd", 0.15, {"equipe": True})],
-    "126": [(4, "atkPct", 0.48)],
-    "127": [(4, "hpPct", 0.24), (4, "dmg", 0.15, {"equipe": True})],
+    "125": [(4, "bruineVit", 0.06), (4, "bruineCd", 0.15)],
+    "126": [(4, "aide", 0.48)],
+    "127": [(4, "hpPct", 0.24), (4, "dmg", 0.15, {"equipe": True, "si": "memoPresent"})],
     "129": [(4, "defIgnElation", 0.10)],  # +1 % par 5 Panache (10 fois max) : non compté
     "130": [(4, "cr", 0.10, {"spdMin": 120}), (4, "cr", 0.08, {"spdMin": 160}), (4, "elation", 0.10, {"equipe": True})],
-    "131": [(4, "dmgSkill", 0.18), (4, "dmgUlt", 0.18)],  # 1 cumul en régime établi (−1 au début du tour, +1 par compétence)
-    "132": [(4, "cd", 0.28), (4, "dmg", 0.15, {"equipe": True})],
+    "131": [(4, "japper", 0.18)],
+    "132": [(4, "cd", 0.28, {"si": "defReduite"}), (4, "dmg", 0.15, {"equipe": True, "si": "defReduite"})],
     "133": [(4, "elation", 0.16, {"cible": True}), (4, "cd", 0.12, {"equipe": True})],
     "134": [(4, "dmgBasic", 0.36), (4, "atkPct", 0.20)],
     "304": [(2, "defPct", 0.15, {"ehrMin": 50})],
-    "305": [],  # jusqu'à la fin de la 1re attaque seulement
+    "305": [(2, "crPremiereAttaque", 0.60)],
     "307": [(2, "brkPct", 0.20, {"spdMin": 145})],
     "313": [],
-    "315": [(2, "dmgFua", 0.25), (2, "cd", 0.25)],
-    "318": [(2, "cd", 0.32)],
-    "321": [],
-    "323": [(2, "spdPct", 0.08, {"equipe": True})],
-    "324": [],  # 3 PC consommés dans un même tour
+    "315": [(2, "duran", 0.05), (2, "duranCd", 0.25)],
+    "318": [(2, "cd", 0.32, {"si": "invocation"})],
+    "321": [(2, "arcadie", 1)],
+    "323": [(2, "amphoreus", 0.08)],
+    "324": [(2, "tengoku", 0.32)],
     "325": [(2, "cd", 0.20, {"elationMin": 40}), (2, "cd", 0.12, {"elationMin": 80})],
-    "326": [(2, "atkPct", 0.24)],
-    "327": [],  # deux persos des Compagnons pionniers
+    "326": [(2, "atkApresFua", 0.24)],
+    "327": [(2, "ancrage", 0.32)],
     "328": [(2, "dmg", 0.002, {"parEnergie": 9999, "auDela": 200, "plafondV": 0.32})],
     "329": [(2, "avance", 0.40, {"elationMin": 40})],
     "330": [(2, "brkPct", 0.18, {"equipe": True, "spdMin": 145})],

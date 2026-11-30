@@ -199,7 +199,7 @@ function effetsEquipement(perso, sets, cone, st, res) {
       else out.push({ t: "cdMemo", v: 0.3 });
     } else if (e.t === "messager") {
       if (kit === "sunday") out.push({ t: "messager", v: 1 });
-    } else if (e.t === "atkPct" && !e.equipe) out.push({ t: "atkAbs", v: st.batk * e.v });
+    } else if (e.t === "atkPct" && !e.equipe && !e.si && !e.debut) out.push({ t: "atkAbs", v: st.batk * e.v });
     else if (e.t === "revelry") {
       const v = st.atk >= 3600 ? 0.24 : st.atk >= 2400 ? 0.12 : 0;
       if (v) out.push({ t: "dotPerso", v });
@@ -237,7 +237,7 @@ function passer(e, v, s = 1) {
   const o = { t: e.t, v };
   if (e.equipe) o.equipe = true;
   if (e.cible) o.cible = true;
-  for (const k of ["parEnergie", "auDela", "energieMin"]) if (e[k] !== undefined) o[k] = e[k];
+  for (const k of ["parEnergie", "auDela", "energieMin", "si", "debut", "seuil"]) if (e[k] !== undefined) o[k] = e[k];
   if (e.plafondV !== undefined) o.plafondV = aS(e.plafondV, s);
   return o;
 }
@@ -284,7 +284,7 @@ function conditionsOk(e, st) {
 /** Somme par type : `nouveau − ancien`, sans les entrées nulles. */
 function difference(nouveau, ancien) {
   const m = new Map();
-  const cleE = (e) => `${e.t}|${e.tours || ""}|${e.equipe ? "eq" : ""}`;
+  const cleE = (e) => `${e.t}|${e.tours || ""}|${e.equipe ? "eq" : ""}|${e.si || ""}|${e.debut || ""}`;
   for (const e of nouveau) m.set(cleE(e), { ...e, v: (m.get(cleE(e))?.v || 0) + e.v });
   for (const e of ancien) m.set(cleE(e), { ...e, v: (m.get(cleE(e))?.v || 0) - e.v });
   return [...m.values()].filter((e) => Math.abs(e.v) > 1e-9);

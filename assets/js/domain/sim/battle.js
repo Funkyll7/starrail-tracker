@@ -189,6 +189,11 @@ export class Battle {
       this.gain(mi, 2);
     }
     this.sp = Math.max(0, this.sp - 1);
+    if (this.acteur) {
+      this.pcTour = (this.pcTour || 0) + 1;
+      if (this.pcTour === 4) for (const x of this.allies) if (x.lcEtoiles) x.buffs.lcEtoiles = 3; // Couronne radieuse
+      if (this.pcTour === 3) for (const x of this.allies) if (x.lcTengoku) x.buffs.lcTengoku = 3; // Tengoku@Stream
+    }
   }
 
   /** Rin Tohsaka : chaque PC dépensé ou récupéré → +1 Puissance minérale, DGT CRIT +70 % à l'allié. */
@@ -226,6 +231,25 @@ export class Battle {
           const seuil = e.auDela || 0;
           v *= Math.max(0, Math.min(u.ecost || 0, seuil + e.parEnergie) - seuil);
           if (e.plafondV !== undefined) v = Math.min(v, e.plafondV);
+        }
+        // Cônes à condition suivie en combat (cf. lcPred) : appliqués au moment du coup.
+        if (e.si) {
+          if (e.equipe) (this.g.lcEquipe ||= []).push({ src: u, t: e.t, v, si: e.si });
+          else (u.lcCond ||= []).push({ t: e.t, v, si: e.si });
+          continue;
+        }
+        // Bonus des N premiers tours : posé maintenant, retiré à la fin du N-ième tour de l'unité.
+        if (e.debut) {
+          if (e.t === "dgtSubisEquipeDebut") {
+            this.g.lcWildfire = { v: Math.max(v, (this.g.lcWildfire && this.g.lcWildfire.v) || 0), fin: e.debut };
+            continue;
+          }
+          for (const x of e.equipe ? this.allies : [u]) {
+            if (e.t === "spd") changerVit(x, v);
+            else this.effetGenerique(x, e.t, v);
+            (x.lcTemp ||= []).push({ t: e.t, v, fin: e.debut });
+          }
+          continue;
         }
         if (e.cible) {
           // Bonus que le porteur donne à l'allié qu'il soutient : le plus fort en ATQ.
@@ -283,10 +307,70 @@ export class Battle {
           case "cdBouclierEquipe": this.g.recluseCd = (this.g.recluseCd || 0) + v; break;
           case "cavalerie": u.cavalerie = (u.cavalerie || 0) + v; break;
           case "crMemeVoie": if (this.allies.some((x) => x !== u && x.voie && x.voie === u.voie)) u.cr += v; break;
+          // Cônes à condition (relus le 2026-11-30) : état noté sur le porteur, suivi par les hooks.
+          case "defPvBas": u.lcAmber = (u.lcAmber || 0) + v; u.lcAmberSeuil = e.seuil ?? 0.5; break;
+          case "soinUlt": u.lcSoinUlt = (u.lcSoinUlt || 0) + v; break;
+          case "energieAttaqueTouche": u.lcCogs = (u.lcCogs || 0) + v; break;
+          case "energieCompetence": u.lcPasskey = (u.lcPasskey || 0) + v; break;
+          case "soinRupture": u.lcSoinRupt = (u.lcSoinRupt || 0) + v; break;
+          case "addBasiqueApresCompetence": u.lcOmbre = (u.lcOmbre || 0) + v; break;
+          case "addApresBasiqueCompetence": u.lcRevoir = (u.lcRevoir || 0) + v; break;
+          case "resEquipe": this.g.lcRes = Math.max(this.g.lcRes || 0, v); break; // effets du même type : non cumulables
+          case "aggroPct": u.aggroLc = (u.aggroLc || 0) + v; break;
+          case "dgtSubis": u.lcDgtSubis = (u.lcDgtSubis || 0) + v; break;
+          case "brulureTouche": u.lcTrend = (u.lcTrend || 0) + v; break;
+          case "riviereVit": (u.lcRiv ||= { vit: 0, dmg: 0, actif: true }).vit += v; changerVit(u, v * u.vitBase); break;
+          case "riviereDgt": (u.lcRiv ||= { vit: 0, dmg: 0, actif: true }).dmg += v; break;
+          case "defUlt": u.lcMoi = (u.lcMoi || 0) + v; break;
+          case "flammes": u.lcFlammes = (u.lcFlammes || 0) + v; u.lcFlammesCd = 0; break;
+          case "dmgParDef": u.dmg += Math.min(e.plafondV ?? Infinity, Math.floor((u.df + 1e-9) / 100) * v); break;
+          case "cdDeuxFaibles": u.lcCosmos = (u.lcCosmos || 0) + v; break;
+          case "cdMemeVoie2": this.g.lcBloom = Math.max(this.g.lcBloom || 0, v); break;
+          case "energieRupture": u.lcMontage = (u.lcMontage || 0) + v; break;
+          case "energieDefReduite": u.lcTuto = (u.lcTuto || 0) + v; break;
+          case "inaccessible": u.lcInacc = { v: ((u.lcInacc && u.lcInacc.v) || 0) + v, actif: false, servi: false }; break;
+          case "dormir": u.lcDormir = (u.lcDormir || 0) + v; u.lcDormirCd = 0; break;
+          case "etoiles": u.lcEtoiles = (u.lcEtoiles || 0) + v; break;
+          case "etoilesIgn": u.lcEtoilesIgn = Math.max(u.lcEtoilesIgn || 0, v); this.g.lcEtoilesIgn = true; break;
+          case "texture": u.lcTexture = (u.lcTexture || 0) + v; u.lcTextureCd = 0; break;
+          case "textureReduc": u.lcTextureReduc = (u.lcTextureReduc || 0) + v; break;
+          case "dotApresUlt": u.lcSolitaire = (u.lcSolitaire || 0) + v; break;
+          case "soinEquipeBasComp": u.lcChaleur = (u.lcChaleur || 0) + v; break;
+          case "soinBasique": u.lcReel = (u.lcReel || 0) + v; break;
+          case "tempsAdd": u.lcTemps = (u.lcTemps || 0) + v; u.lcTempsRec = 0; break;
+          // Sets à condition suivie en combat (relus le 2026-11-30).
+          case "pcDebut": this.g.pcDebut = (this.g.pcDebut || 0) + v; break;
+          case "soinDebutTourPvBas": u.lc106Soin = (u.lc106Soin || 0) + v; break;
+          case "energieDebutTourPvBas": u.lc106Energie = (u.lc106Energie || 0) + v; break;
+          case "energieRuptureFaite": u.lcEnergieRupt = (u.lcEnergieRupt || 0) + v; break;
+          case "brkFeu": u.lcKalpagni = (u.lcKalpagni || 0) + v; break;
+          case "crPremiereAttaque": if (u.cd >= 1.2 - 1e-9) u.lcDiff = { v, servi: false }; break;
+          case "arcadie": u.lcArcadie = true; break;
+          case "tengoku": u.lcTengoku = (u.lcTengoku || 0) + v; break;
+          case "ancrage": if (this.allies.some((x) => x !== u && COMPAGNONS.has(x.name))) u.cd += v; break;
+          case "bruineCd": u.lcBruine = (u.lcBruine || 0) + v; break;
+          case "bruineVit": u.lcBruineVit = (u.lcBruineVit || 0) + v; break;
+          case "cdApresUlt": u.lcCdUlt = (u.lcCdUlt || 0) + v; break;
+          case "atkCumulAttaque": u.lcBoxe = (u.lcBoxe || 0) + v; u.lcBoxeN = 0; break;
+          case "dmgApresUlt": u.lcForge = (u.lcForge || 0) + v; break;
+          case "japper": u.lcJapper = (u.lcJapper || 0) + v; u.lcJapperN = 1; break; // 1 cumul en entrant en combat
+          case "duran": u.lcDuran = (u.lcDuran || 0) + v; u.lcDuranN = 0; break;
+          case "duranCd": u.lcDuranCd = (u.lcDuranCd || 0) + v; u.lcDuranN = u.lcDuranN || 0; break;
+          case "amphoreus": this.g.lcAmphoreus = { src: u, v: Math.max(v, (this.g.lcAmphoreus && this.g.lcAmphoreus.v) || 0), actif: false }; break;
+          case "atkApresFua": u.lcEpicentre = (u.lcEpicentre || 0) + v; break;
+          case "dmgUltApresFua": u.lcVaillance = (u.lcVaillance || 0) + v; break;
+          case "dmgSkillApresUlt": u.lcErudit = (u.lcErudit || 0) + v; break;
+          case "crParPertePv": u.lcLongevite = (u.lcLongevite || 0) + v; u.lcLongeviteN = 0; break;
+          case "atkCumulFua": u.lcDuc = (u.lcDuc || 0) + v; u.lcDucN = 0; break;
+          case "aide": u.lcAide = (u.lcAide || 0) + v; u.lcAideN = 0; break;
           default: break;
         }
       }
     });
+    // Prête à éclore : les persos qui partagent leur Voie avec un autre allié, DGT CRIT + (non cumulable).
+    if (this.g.lcBloom) for (const x of this.allies) if (x.voie && this.allies.some((y) => y !== x && y.voie === x.voie)) x.cd += this.g.lcBloom;
+    for (const x of this.allies) x.lcActif = Object.keys(x).some((k) => k.startsWith("lc") && x[k]);
+    if (this.g.pcDebut) this.sp = Math.min(this.spMax || 5, this.sp + this.g.pcDebut); // Passant du nuage errant
   }
 
   /** Un effet « générique » (stat ou bonus de DGT par type de capacité) sur une unité. */
@@ -325,6 +409,17 @@ export class Battle {
 
   /** Après l'ultime d'un allié : effets de cône déclenchés par l'ultime. */
   apresUlt(a) {
+    if (a.lcSoinUlt) this.heal(a, a.max * a.lcSoinUlt); // Défense
+    if (a.lcSolitaire) a.buffs.lcSolitaire = 2; // Guérison solitaire : DoT +x % 2 tours
+    a.lcMoiCibles = null; // C'est moi ! : un nouvel ultime, de nouvelles cibles
+    if (a.lcCdUlt) a.buffs.lcCdUlt = 2; // Chasseur de la forêt glaciaire
+    if (a.lcAide && a.lcAideN >= 2) {
+      a.lcAideN = 0; // Capitaine : ultime avec 2 cumuls → ATQ + x % 1 tour
+      a.buffs.lcAide = 1;
+    }
+    if (a.lcForge) a.lcForgeArme = true; // Lave de Forgefeu : l'attaque suivante
+    if (a.lcErudit) a.lcEruditArme = true; // Érudit : la compétence suivante
+    if (a.lcJapper) a.lcJapperN = Math.max(0, a.lcJapperN - 1); // Japper Soie : −1 cumul après l'ultime
     if (a.lcAvUlt > 0) fwd(this, a, a.lcAvUlt); // Aigle de la frontière du crépuscule 4p
     if (a.lcPsm) a.buffs.psm = a.lcPsmTours;
     if (a.lcDanse) for (const x of this.allies) fwd(this, x, a.lcDanse);
@@ -422,6 +517,7 @@ export class Battle {
       }
     }
     if (real > 0 && !a.mem) this.pvPerdus = (this.pvPerdus || 0) + real;
+    if (real > 0 && !a.mem) lcPerte(this, a, real, consume);
     if (real > 0 && (a.name === "nocterna" || a.name === "nox")) {
       const nc = a.name === "nox" ? a.owner : a;
       nc.buffs.nocTalent = 3;
@@ -477,6 +573,19 @@ export class Battle {
 
   heal(a, amt) {
     if (E(this.get("castorice"), 4)) amt *= 1.2; // Castorice E4 : soins reçus +20 %
+    if (this.acteur && this.acteur.lcTemps && amt > 0) this.acteur.lcTempsRec += amt; // Le temps n'attend personne
+    // Valkyrie du soleil et de la foudre : le porteur (ou son mnémesprit) soigne un autre allié → Bruine 2 tours.
+    const soigneur = this.acteur && (this.acteur.mem && this.acteur.owner ? this.acteur.owner : this.acteur);
+    if (soigneur && a.lcAide && a !== soigneur && amt > 0 && a.lcAideT !== this.t) {
+      a.lcAideT = this.t; // Capitaine des mers déchaînées : cible d'une capacité alliée → 1 cumul d'Aide (2 max)
+      a.lcAideN = Math.min(2, a.lcAideN + 1);
+    }
+    if (soigneur && soigneur.lcBruine && a !== soigneur && amt > 0 && soigneur.lcBruineT !== this.t) {
+      soigneur.lcBruineT = this.t;
+      soigneur.buffs.lcBruine = 2;
+      this.g.lcBruineActif = true;
+      lcBruineVit(this, soigneur);
+    }
     if (a.name === "aion" && T(a, 2) && amt > 0 && !a.soinSouh && this.acteur && this.acteur !== a) {
       a.soinSouh = true; // trace : soin d'un coéquipier → +1 Souhaissence (1 fois par ultime)
       a.souh = Math.min(10, a.souh + 1);
@@ -650,6 +759,15 @@ export class Battle {
     // Effets de cônes et de sets (cf. appliquerEffets).
     if (owner.dmgMemo && (owner.name === "rmc" || this.nw)) dmg += owner.dmgMemo;
     if (owner.tmpDmg) dmg += owner.tmpDmg;
+    if (owner.lcActif || this.g.lcEtoilesIgn || this.g.lcEquipe || this.g.lcBruineActif) {
+      const r = lcCondHit(this, owner, a, kind, targets, o, elem, attack);
+      dmg += r.dmg;
+      cr += r.cr;
+      cd += r.cd;
+      if (r.atk && owner.scaleAtk) base *= 1 + (r.atk * owner.batk) / Math.max(1, owner.atk);
+      base += r.base;
+      if (r.ign) o.def_ign2 = (o.def_ign2 || 0) + r.ign;
+    }
     for (const x of this.allies) if (x.lcPsm && (x.buffs.psm || 0) > 0) dmg += x.lcPsm;
     if (kind === "skill") dmg += 0.25 + (this.buff === "innervation" ? 0.3 : 0);
     if (this.buff === "momentum" && (a.buffs.mom || 0) > 0) cd += 0.4;
@@ -663,6 +781,10 @@ export class Battle {
       o.res_pen = (o.res_pen || 0) + r.pen;
       o.def_ign2 = (o.def_ign2 || 0) + r.ign;
       vulnEla = r.vuln;
+    }
+    if (o.pur) {
+      dmg = 1;
+      cr = 0;
     }
     cr = Math.min(cr, 1);
     const tb = this.get("tribbie");
@@ -859,6 +981,7 @@ export class Battle {
     }
     for (const [tgt, m, tg] of targets) {
       const crit = !dot && this.rand() < cr ? 1 + cd : 1;
+      if (crit > 1 && attack) a.lcCritAction = true;
       const resm = 1 - RES[elem] + pen;
       const nw = tgt === "boss" ? this.nweak() : 2;
       let bossm = (this.broken ? 2.0 : 0.5) * (0.8 + 0.05 * nw) * (this.broken ? 1.0 : 0.9);
@@ -933,6 +1056,7 @@ export class Battle {
     if (g.cyreneZone > 0) total *= 1.24; // zone de Cyrène : 24 % de DGT réels par instance
     if (this.enAha) this.ahaDegats = (this.ahaDegats || 0) + total;
     this.pool -= total;
+    if (attack) lcApresCoup(this, a, owner, targets, elem, kind);
     if (attack && a.lcEnergieCible) this.gain(a, a.lcEnergieCible * Math.min(3, targets.length));
     if (attack && a.lcEnergieAtt && !a.lcEnergieAttFait) {
       this.gain(a, a.lcEnergieAtt);
@@ -1214,6 +1338,8 @@ export class Battle {
 
   /** Rupture de faiblesse d'un ennemi : Charge de Himeko, E4 de Ruan Mei. */
   surRupture(par) {
+    if (par && par.lcSoinRupt) this.heal(par, par.max * par.lcSoinRupt); // Pionnier
+    if (par && par.lcEnergieRupt) this.gain(par, par.lcEnergieRupt); // Voleur de météorite filante
     const mcd = this.get("mcdestru");
     if (mcd && par === mcd && mcd.ruptN < 2) {
       mcd.ruptN += 1;
@@ -1435,7 +1561,7 @@ export class Battle {
     // Réduction par la DÉF de la cible (formule standard, boss niveau 95).
     // Le Python d'origine l'avait inversée ; corrigée des deux côtés, le
     // calage sur les runs réelles reste dans le bruit (voir PROJET.md).
-    const defm = (a) => 1 - a.df / (a.df + 1100);
+    const defm = (a) => 1 - dfEff(a) / (dfEff(a) + 1100);
     const fA = this.reducBoss(true);
     const fP = this.reducBoss(false);
     const r = (a) => this.reducSubie(a);
@@ -1474,7 +1600,7 @@ export class Battle {
     const live = this.cibles(); // alliés présents + Mem (« en Retrait » : hors d'atteinte)
     for (let i = 0; i < 2; i++) {
       const a = this.cibleBoss(live);
-      this.lose(a, (BOSS_ATK * 3 * (1 - a.df / (a.df + 1100)) * this.reducBoss(true) + (this.frag ? a.max * 0.08 * this.reducBoss(false) : 0)) * this.reducSubie(a));
+      this.lose(a, (BOSS_ATK * 3 * (1 - dfEff(a) / (dfEff(a) + 1100)) * this.reducBoss(true) + (this.frag ? a.max * 0.08 * this.reducBoss(false) : 0)) * this.reducSubie(a));
       this.apresAttaqueEnnemie(i === 0 ? "L" : "R", [a]);
     }
   }
@@ -1510,7 +1636,7 @@ export class Battle {
 
   /** Cible d'une attaque unique : tirée au prorata de l'aggro (Destruction 125, Préservation 150…). */
   cibleBoss(live) {
-    const poids = live.map((a) => (a.aggro || 100) * (a.aggroMult || 1));
+    const poids = live.map((a) => (a.aggro || 100) * (1 + (a.aggroLc || 0)) * (a.aggroMult || 1));
     let x = this.rand() * poids.reduce((t, v) => t + v, 0);
     for (let i = 0; i < live.length; i++) {
       x -= poids[i];
@@ -1522,6 +1648,12 @@ export class Battle {
   /** Réduction des DGT subis propre à l'allié (Clara…). */
   reducSubie(a) {
     let f = 1;
+    // Cônes : DGT subis réduits (Choix de Landau, Texture des souvenirs sous bouclier), RÉS de type de
+    // toute l'équipe (Premier jour de ma nouvelle vie), Nous sommes le feu (5 premiers tours).
+    if (a.lcDgtSubis) f *= 1 - a.lcDgtSubis;
+    if (a.lcTextureReduc && (a.shield || 0) > 0) f *= 1 - a.lcTextureReduc;
+    if (this.g.lcRes) f *= 1 - this.g.lcRes;
+    if (this.g.lcWildfire && (a.toursJoues || 0) < this.g.lcWildfire.fin) f *= 1 - this.g.lcWildfire.v;
     if (a.name === "phainon" && this.g.calcin > 0) f *= 1 - 0.75; // Calcinâme : DGT subis −75 %
     if (a.name === this.g.alterEgo && E(this.get("danhengpt"), 4)) f *= 0.8; // Dan Heng • PT E4
     const fu = this.get("fuxuan");
@@ -1543,6 +1675,7 @@ export class Battle {
 
   /** Après une attaque ennemie (src = boss | L | R) : contres (Clara). */
   apresAttaqueEnnemie(src, cibles) {
+    for (const x of cibles) lcAttaque(this, x, src);
     if (this.g.mcpReduc > 0) this.g.mcpReduc -= 1;
     const mp = this.get("mcpreserv");
     if (mp && cibles.includes(mp)) mp.magma = Math.min(8, mp.magma + 1);
@@ -1710,6 +1843,17 @@ export class Battle {
     u.lastSkill = false;
     u.lastBasic = false;
     u.lcEnergieAttFait = false;
+    u.lcCritAction = false;
+    u.lcMoiCibles = null;
+    this.pcTour = 0;
+    this.malusDebutAction = nbMalus(this);
+    if (u.lcJapper) u.lcJapperN = Math.max(0, u.lcJapperN - 1); // Japper Soie : −1 cumul au début du tour
+    // Garde des neiges hurlantes : PV ≤ 50 % au début du tour → soin 8 % PV max, +5 énergie.
+    if ((u.lc106Soin || u.lc106Energie) && (u.hp - (u.over || 0)) / u.max <= 0.5) {
+      if (u.lc106Soin) this.heal(u, u.max * u.lc106Soin);
+      if (u.lc106Energie) this.gain(u, u.lc106Energie);
+    }
+    lcAmphoreus(this);
     const sv = this.g.suivant;
     if (sv && sv.src !== u && !u.mem) {
       u.tmpDmg = sv.v; // « le prochain allié à agir » (But the Battle Isn't Over…)
@@ -1723,6 +1867,7 @@ export class Battle {
 
   finTour(u) {
     u.tmpDmg = 0;
+    lcFinTour(this, u);
     if (u.cb) tickCB(this, u);
     if (this.g.pcReserve > 0 && this.sp < this.spMax) {
       const n = Math.min(this.g.pcReserve, this.spMax - this.sp);
@@ -7306,6 +7451,364 @@ export const TRACES_BRANCHEES = {
   castorice: [2], rmc: [1, 2, 3, 4], tribbie: [1, 3], ruanmei: [2, 3], hysilens: [1, 3], kafka: [3], blackswan: [3], aion: [1, 2, 3],
   archer: [3], bronya: [3], feixiao: [2], gallagher: [2], aventurine: [2], robin: [1], acheron: [2], seele: [3], danhengpt: [2],
 };
+/* ------------------------------------------------------------------------------------------
+ * Cônes à condition suivie en combat (relus le 2026-11-30, cf. tools/corrections_cones.py).
+ * Les PV « de la cible » sont ceux du boss (phase en cours) : les bras n'ont pas de PV propres
+ * dans le modèle.
+ * ---------------------------------------------------------------------------------------- */
+
+/** DÉF effective contre les coups ennemis (Ambre : DÉF + x % sous un seuil de PV). */
+function dfEff(a) {
+  if (a.lcAmber && (a.hp - (a.over || 0)) / a.max < (a.lcAmberSeuil ?? 0.5)) return a.df + a.lcAmber * (a.bdef || a.df);
+  return a.df;
+}
+
+/** Le boss porte-t-il un ralentissement (VIT réduite) ? Mêmes états que la VIT du boss (bossTurn). */
+function bossRalenti(s) {
+  const g = s.g;
+  return g.lent > 0 || g.prison > 0 || g.apesanteur > 0 || g.bugVit > 0;
+}
+
+/** Le boss a-t-il sa DÉF réduite ? (malus de DÉF posés par les kits, cf. le calcul de DÉF de hit()) */
+function defReduite(s) {
+  const g = s.g;
+  return g.pela > 0 || g.bsDef > 0 || g.apesanteur > 0 || g.swDef > 0 || g.bugDef > 0 || g.fletri > 0 || g.anaxaDef > 0 || g.hysZone > 0 || g.lienInc > 0 || g.fugueDef > 0;
+}
+
+/** Un DoT d'un de ces types sur la cible ? (Arcanes du Cygne noir : comptent pour les quatre.) */
+function dotSur(s, cible, elems) {
+  return Object.entries(s.dots).some(([k, d]) => (d.cible || "boss") === cible && (k === "arcanes" || elems.includes(d.elem)));
+}
+
+/** Multiplicateur d'une condition : 0 (fausse), 1 (vraie), ou un nombre (par bouclier, par Faiblesse). */
+function lcPred(s, si, owner, tgt) {
+  const pvC = s.fracPV();
+  const pvP = (owner.hp - (owner.over || 0)) / owner.max;
+  switch (si) {
+    case "pvCibleSup50": return pvC > 0.5 ? 1 : 0;
+    case "pvCibleBas50": return pvC <= 0.5 ? 1 : 0;
+    case "pvCibleSupPorteur": return pvC >= pvP ? 1 : 0;
+    case "pvPorteurBas80": return pvP < 0.8 ? 1 : 0;
+    case "ralenti": return bossRalenti(s) ? 1 : 0;
+    case "ralentiOuDefReduite": return bossRalenti(s) || defReduite(s) ? 1 : 0;
+    case "chocFaille": return dotSur(s, tgt, ["light", "lightning", "wind"]) ? 1 : 0;
+    case "brulureSaignement": return dotSur(s, tgt, ["fire", "phys"]) ? 1 : 0;
+    case "deuxEnnemisMax": return 1 + (s.arms.L.br ? 0 : 1) + (s.arms.R.br ? 0 : 1) <= 2 ? 1 : 0;
+    case "parBouclier": return s.allies.filter((x) => x.alive && (x.shield || 0) > 0).length;
+    case "parFaiblesse": return Math.min(7, ELEMS7.filter((e) => s.hasWeak(tgt, e)).length);
+    case "malus": return nbMalus(s) > 0 ? 1 : 0;
+    case "deuxMalus": return nbMalus(s) >= 2 ? 1 : 0;
+    case "malusPose": return nbMalus(s) >= 2 && s.acteur && (s.acteur === owner || s.acteur.owner === owner) && nbMalus(s) > (s.malusDebutAction || 0) ? 1 : 0;
+    case "emprisonne": return s.g.prison > 0 ? 1 : 0;
+    case "defReduite": return defReduite(s) ? 1 : 0;
+    case "faibleQuantique": return s.hasWeak(tgt, "quantum") ? 1 : 0;
+    case "apresCompetence": return owner.lastSkill ? 1 : 0;
+    case "invocation": return s.extra.some((x) => x.alive && x.owner === owner) ? 1 : 0;
+    case "memoPresent": return s.extra.some((x) => x.alive && x.mem && x.owner === owner) ? 1 : 0;
+    default: return 0;
+  }
+}
+
+const KIND_DMG = { dmgUlt: "ult", dmgSkill: "skill", dmgBasic: "basic", dmgFua: "fua", dmgDot: "dot" };
+/** Ajoute un effet conditionnel (type t, valeur v × k) au résultat de lcCondHit. */
+function lcAjoute(r, t, v, kind, o) {
+  if (t === "dmg") r.dmg += v;
+  else if (t === "cr") r.cr += v;
+  else if (t === "cd") r.cd += v;
+  else if (t === "atkPct") r.atk += v;
+  else if (t === "defIgn") r.ign += v;
+  else if (KIND_DMG[t] && KIND_DMG[t] === (o.dot ? "dot" : kind)) r.dmg += v;
+}
+
+/** Bonus de cônes et de sets au moment d'un coup : { dmg, cr, cd, atk, base, ign }. */
+function lcCondHit(s, owner, a, kind, targets, o, elem, attack) {
+  const r = { dmg: 0, cr: 0, cd: 0, atk: 0, base: 0, ign: 0 };
+  const tgt = targets.length ? targets[0][0] : "boss";
+  for (const c of owner.lcCond || []) {
+    const k = lcPred(s, c.si, owner, tgt);
+    if (k) lcAjoute(r, c.t, c.v * k, kind, o);
+  }
+  for (const c of s.g.lcEquipe || []) {
+    const k = lcPred(s, c.si, c.src, tgt);
+    if (k) lcAjoute(r, c.t, c.v * k, kind, o);
+  }
+  // --- Sets ---
+  if (owner.lcDiff && !owner.lcDiff.fini) {
+    r.cr += owner.lcDiff.v; // Différenciateur céleste : jusqu'à la fin de la 1re attaque
+    if (attack) owner.lcDiff.servi = true;
+  }
+  if (owner.lcArcadie) {
+    const n = s.allies.filter((x) => x.alive && !x.parti).length + s.extra.filter((x) => x.alive && x.mem).length;
+    if (n > 4) r.dmg += 0.09 * Math.min(4, n - 4);
+    else if (n < 4) r.dmg += 0.12 * Math.min(3, 4 - n);
+  }
+  if (owner.lcTengoku && (owner.buffs.lcTengoku || 0) > 0) r.cd += owner.lcTengoku;
+  if (s.g.lcBruineActif) {
+    const b = Math.max(0, ...s.allies.filter((x) => x.lcBruine && (x.buffs.lcBruine || 0) > 0).map((x) => x.lcBruine));
+    r.cd += b; // Bruine : DGT CRIT de tous les alliés (non cumulable)
+  }
+  if (owner.lcCdUlt && (owner.buffs.lcCdUlt || 0) > 0) r.cd += owner.lcCdUlt;
+  if (owner.lcAide && ((owner.buffs.lcAide || 0) > 0 || (kind === "ult" && owner.lcAideN >= 2))) r.atk += owner.lcAide;
+  if (owner.lcBoxe) r.atk += owner.lcBoxe * owner.lcBoxeN;
+  if (owner.lcForge && owner.lcForgeArme && attack && elem === "fire") {
+    r.dmg += owner.lcForge;
+    owner.lcForgeServi = true;
+  }
+  if (owner.lcJapper && (kind === "skill" || kind === "ult")) r.dmg += owner.lcJapper * owner.lcJapperN;
+  if (owner.lcDuran && kind === "fua") {
+    r.dmg += owner.lcDuran * owner.lcDuranN;
+    if (owner.lcDuranN >= 5) r.cd += owner.lcDuranCd || 0;
+  }
+  if (owner.lcEpicentre && (owner.buffs.lcEpicentre || 0) > 0) r.atk += owner.lcEpicentre;
+  if (owner.lcVaillance && kind === "ult" && (owner.buffs.lcVaillance || 0) > 0) r.dmg += owner.lcVaillance;
+  if (owner.lcErudit && kind === "skill" && owner.lcEruditArme) {
+    r.dmg += owner.lcErudit;
+    owner.lcEruditServi = true;
+  }
+  if (owner.lcLongevite && (owner.buffs.lcLongevite || 0) > 0) r.cr += owner.lcLongevite * owner.lcLongeviteN;
+  if (owner.lcDuc) {
+    if (kind === "fua" && attack && owner.lcDucT !== s.t) {
+      owner.lcDucT = s.t; // nouvelle ATQ de suivi : les cumuls de la précédente sont retirés
+      owner.lcDucN = 0;
+    }
+    if ((owner.buffs.lcDuc || 0) > 0) r.atk += owner.lcDuc * owner.lcDucN;
+  }
+  if (owner.lcRiv && owner.lcRiv.actif) r.dmg += owner.lcRiv.dmg; // La rivière coule au printemps
+  if (owner.lcInacc && owner.lcInacc.actif && attack) {
+    r.dmg += owner.lcInacc.v; // Traversée impossible : jusqu'à l'attaque suivante
+    owner.lcInacc.servi = true;
+  }
+  if ((owner.buffs.lcDormir || 0) > 0) r.cr += owner.lcDormir; // Dormir comme les morts
+  if ((owner.buffs.lcFlammes || 0) > 0) r.dmg += owner.lcFlammes; // Flammes lointaines
+  if (o.dot && (owner.buffs.lcSolitaire || 0) > 0) r.dmg += owner.lcSolitaire; // Guérison solitaire
+  // Le jour de l'effondrement du cosmos : ≥ 2 cibles attaquées faibles à l'élément → DGT CRIT 2 tours.
+  if (owner.lcCosmos && attack && targets.filter(([t]) => s.hasWeak(t, elem)).length >= 2) owner.buffs.lcCosmos = 2;
+  if (owner.lcCosmos && (owner.buffs.lcCosmos || 0) > 0) r.cd += owner.lcCosmos;
+  // C'est moi ! : l'ultime ajoute x % de la DÉF aux DGT, une fois par cible et par ultime.
+  if (owner.lcMoi && kind === "ult" && owner === a) {
+    owner.lcMoiCibles ||= new Set();
+    if (targets.some(([t]) => !owner.lcMoiCibles.has(t))) {
+      r.base += owner.lcMoi * owner.df;
+      for (const [t] of targets) owner.lcMoiCibles.add(t);
+    }
+  }
+  // Étoiles scintillantes : Couronne radieuse → DÉF ignorée pour toute l'équipe, compétence du porteur +x %.
+  if (s.g.lcEtoilesIgn) {
+    const porteur = s.allies.find((x) => x.lcEtoiles && (x.buffs.lcEtoiles || 0) > 0);
+    if (porteur) {
+      r.ign += porteur.lcEtoilesIgn || 0;
+      if (porteur === owner && kind === "skill") r.dmg += owner.lcEtoiles;
+    }
+  }
+  return r;
+}
+
+/** Compagnons pionniers (Ancrage de l'étoile déchue). */
+const COMPAGNONS = new Set(["march", "march7p", "danheng", "dhil", "himeko", "welt", "mcdestru", "mcpreserv", "mcharmo", "rmc", "mcelation", "himekonova"]);
+
+/** Bruine (Valkyrie) : VIT + x % tant qu'elle dure. */
+function lcBruineVit(s, u) {
+  if (!u.lcBruineVit) return;
+  const actif = (u.buffs.lcBruine || 0) > 0;
+  if (actif && !u.lcBruineOn) {
+    u.lcBruineOn = true;
+    changerVit(u, u.lcBruineVit * u.vitBase);
+  } else if (!actif && u.lcBruineOn) {
+    u.lcBruineOn = false;
+    changerVit(u, -u.lcBruineVit * u.vitBase);
+  }
+}
+
+/** Amphoreus, la terre éternelle : mnémesprit du porteur présent → VIT + x % à tous les alliés. */
+function lcAmphoreus(s) {
+  const am = s.g.lcAmphoreus;
+  if (!am) return;
+  const present = s.extra.some((x) => x.alive && x.mem && x.owner === am.src);
+  if (present === am.actif) return;
+  am.actif = present;
+  for (const x of s.allies) changerVit(x, (present ? 1 : -1) * am.v * x.vitBase);
+}
+
+/** Une cible ennemie au hasard parmi celles encore debout (boss, bras non cassés). */
+function cibleAuHasard(s) {
+  const c = ["boss", ...["L", "R"].filter((k) => !s.arms[k].br)];
+  return c[Math.floor(s.rand() * c.length)];
+}
+
+/** Après un coup d'attaque : énergie des cônes, DGT additionnels du Temps. */
+function lcApresCoup(s, a, owner, targets, elem, kind) {
+  const u = owner;
+  const t = s.t;
+  // Championne de boxe de rue : ATQ +x % par attaque ou coup reçu (5 cumuls), une fois par action.
+  if (u.lcBoxe && u.lcBoxeT !== t) {
+    u.lcBoxeT = t;
+    u.lcBoxeN = Math.min(5, u.lcBoxeN + 1);
+  }
+  if (kind === "fua") {
+    // Duran : chaque ATQ de suivi d'un allié → 1 cumul de Mérite (5 max) pour les porteurs.
+    for (const x of s.allies) if (x.lcDuran && x.lcDuranT !== t) {
+      x.lcDuranT = t;
+      x.lcDuranN = Math.min(5, x.lcDuranN + 1);
+    }
+    if (u.lcEpicentre) u.buffs.lcEpicentre = 2; // Épicentre du cosmos : ATQ 2 tours
+    if (u.lcVaillance) u.buffs.lcVaillance = 1; // Vaillance : DGT d'ultime 1 tour
+    if (u.lcDuc) {
+      u.lcDucN = Math.min(8, u.lcDucN + 1); // Grand duc : +1 cumul par coup de l'ATQ de suivi
+      u.buffs.lcDuc = 3;
+    }
+  }
+  // Forge de la lanterne Kalpagni : toucher une cible faible au feu → effet de Rupture + x % 1 tour.
+  if (u.lcKalpagni && targets.some(([c]) => s.hasWeak(c, "fire"))) {
+    if (!u.lcKalpOn) {
+      u.lcKalpOn = true;
+      u.brk += u.lcKalpagni;
+    }
+    u.buffs.lcKalp = 1;
+  }
+  // Engrenages : +x énergie en attaquant ou en étant touché, 1 fois par tour.
+  if (u.lcCogs && u.lcCogsT !== t) {
+    u.lcCogsT = t;
+    s.gain(u, u.lcCogs);
+  }
+  // Montage du rêve : +x énergie en attaquant un ennemi en Rupture, 2 fois par tour.
+  const enRupture = targets.some(([c]) => (c === "boss" ? s.broken : s.arms[c] && s.arms[c].br));
+  if (u.lcMontage && enRupture) {
+    if (u.lcMontageT !== s.acteur) {
+      u.lcMontageT = s.acteur;
+      u.lcMontageN = 0;
+    }
+    if (u.lcMontageN < 2 && u.lcMontageA !== t) {
+      u.lcMontageN += 1;
+      u.lcMontageA = t;
+      s.gain(u, u.lcMontage);
+    }
+  }
+  // Avant que la mission tutoriel commence : +x énergie en attaquant un ennemi à DÉF réduite (par attaque).
+  if (u.lcTuto && defReduite(s) && u.lcTutoT !== t) {
+    u.lcTutoT = t;
+    s.gain(u, u.lcTuto);
+  }
+  // Le temps n'attend personne : un allié attaque → DGT additionnels = x % des soins enregistrés, 1 fois par tour.
+  const tw = s.allies.find((x) => x.lcTemps && x.lcTempsRec > 0);
+  if (tw && tw.lcTempsT !== s.acteur && !s.lcTempsEnCours) {
+    tw.lcTempsT = s.acteur;
+    const montant = tw.lcTemps * tw.lcTempsRec;
+    tw.lcTempsRec = 0;
+    s.lcTempsEnCours = true;
+    const cibles = targets.map(([c]) => c);
+    s.hit(tw, montant, tw.elem, [[cibles[Math.floor(s.rand() * cibles.length)] || "boss", 1, 0]], { kind: "other", attack: false, pur: true });
+    s.lcTempsEnCours = false;
+  }
+}
+
+/** Un allié vient d'être attaqué par `src` (boss, L, R). */
+function lcAttaque(s, x, src) {
+  if (x.lcBoxe && x.lcBoxeT !== s.t) {
+    x.lcBoxeT = s.t;
+    x.lcBoxeN = Math.min(5, x.lcBoxeN + 1);
+  }
+  if (x.lcCogs && x.lcCogsT !== s.t) {
+    x.lcCogsT = s.t;
+    s.gain(x, x.lcCogs);
+  }
+  // Tendance du marché universel : Brûlure sur l'attaquant (x % de la DÉF du porteur, 2 tours).
+  if (x.lcTrend && appliqueSi(s, x, 1)) {
+    const v = x.lcTrend;
+    s.poserDot(`brul:marche:${src}`, { src: x, elem: "fire", mult: () => (v * x.df) / Math.max(1, x.atk), tours: 2, cible: src });
+  }
+  // Texture des souvenirs : attaqué sans bouclier → bouclier de x % des PV max (2 tours), 1 fois tous les 3 tours.
+  if (x.lcTexture && !((x.shield || 0) > 0) && !(x.lcTextureCd > 0)) {
+    x.shield = Math.max(x.shield || 0, x.lcTexture * x.max);
+    x.lcTextureCd = 3;
+  }
+  // Traversée impossible : attaqué → DGT +x % jusqu'à sa prochaine attaque.
+  if (x.lcInacc) x.lcInacc.actif = true;
+}
+
+/** Un allié perd `real` PV (attaque ou consommation). */
+function lcPerte(s, a, real, consume) {
+  // La rivière coule au printemps : bonus perdu en subissant des DGT, rétabli à la fin de son prochain tour.
+  if (!consume && a.lcRiv && a.lcRiv.actif) {
+    a.lcRiv.actif = false;
+    changerVit(a, -a.lcRiv.vit * a.vitBase);
+  }
+  if (consume && a.lcInacc) a.lcInacc.actif = true;
+  // Disciple de la longévité : PV perdus (attaque ou consommation) → CRIT + x % (2 cumuls, 2 tours).
+  if (a.lcLongevite) {
+    if (!((a.buffs.lcLongevite || 0) > 0)) a.lcLongeviteN = 0;
+    a.lcLongeviteN = Math.min(2, a.lcLongeviteN + 1);
+    a.buffs.lcLongevite = 2;
+  }
+  // Flammes lointaines : > 25 % des PV max perdus d'un coup → soin 15 %, DGT +x % 2 tours (recharge 3 tours).
+  if (a.lcFlammes && real > 0.25 * a.max && !(a.lcFlammesCd > 0)) {
+    a.lcFlammesCd = 3;
+    a.buffs.lcFlammes = 2;
+    s.heal(a, 0.15 * a.max);
+  }
+}
+
+/** Fin du tour d'un allié : effets de cônes liés à l'action qu'il vient de faire. */
+function lcFinTour(s, u) {
+  u.toursJoues = (u.toursJoues || 0) + 1;
+  if (u.lcTemp) {
+    for (const b of u.lcTemp) if (b.fin === u.toursJoues) {
+      if (b.t === "spd") changerVit(u, -b.v);
+      else s.effetGenerique(u, b.t, -b.v);
+    }
+    u.lcTemp = u.lcTemp.filter((b) => b.fin > u.toursJoues);
+  }
+  for (const k of ["lcFlammesCd", "lcTextureCd", "lcDormirCd"]) if (u[k] > 0) u[k] -= 1;
+  if (u.lcRiv && !u.lcRiv.actif) {
+    if (u.lcRiv.attente) {
+      u.lcRiv.actif = true;
+      u.lcRiv.attente = false;
+      changerVit(u, u.lcRiv.vit * u.vitBase);
+    } else u.lcRiv.attente = true;
+  }
+  if (u.lcInacc && u.lcInacc.servi) {
+    u.lcInacc.actif = false;
+    u.lcInacc.servi = false;
+  }
+  if (u.lastSkill && u.lcPasskey) s.gain(u, u.lcPasskey); // Passe-partout
+  if (u.lcDiff && u.lcDiff.servi) u.lcDiff.fini = true;
+  // Capitaine : un soutien vient de cibler un allié porteur avec sa compétence (cibles nommées des kits).
+  if (u.lastSkill) {
+    const g = s.g;
+    const cibles = [g.sun_t, g.bron_t, g.memCible, g.sparkT, g.priere, g.alterEgo, g.benit, g.partenaire, g.agent];
+    for (const x of s.allies) if (x !== u && x.lcAide && cibles.includes(x.name) && x.lcAideT !== s.t) {
+      x.lcAideT = s.t;
+      x.lcAideN = Math.min(2, x.lcAideN + 1);
+    }
+  }
+  if (u.lcForgeServi) u.lcForgeArme = u.lcForgeServi = false;
+  if (u.lcEruditServi) u.lcEruditArme = u.lcEruditServi = false;
+  if (u.lcJapper && u.lastSkill) u.lcJapperN = Math.min(3, u.lcJapperN + 1);
+  if (u.lcKalpOn && !((u.buffs.lcKalp || 0) > 0)) {
+    u.lcKalpOn = false;
+    u.brk -= u.lcKalpagni;
+  }
+  lcBruineVit(s, u);
+  // Ombre cachée : après la compétence, la prochaine ATQ normale inflige x % ATQ de DGT additionnels.
+  if (u.lcOmbre) {
+    if (u.lastBasic && u.lcOmbrePret) {
+      u.lcOmbrePret = false;
+      s.hit(u, u.atk * u.lcOmbre, u.elem, [["boss", 1, 0]], { kind: "other", attack: false });
+    }
+    if (u.lastSkill) u.lcOmbrePret = true;
+  }
+  // Nous nous reverrons : après l'ATQ normale ou la compétence, x % ATQ sur un ennemi attaqué au hasard.
+  if (u.lcRevoir && (u.lastBasic || u.lastSkill)) s.hit(u, u.atk * u.lcRevoir, u.elem, [[cibleAuHasard(s), 1, 0]], { kind: "other", attack: false });
+  // Le froid raccourci par la chaleur : ATQ normale ou compétence → soin de x % des PV max à tous.
+  if (u.lcChaleur && (u.lastBasic || u.lastSkill)) for (const x of s.allies) if (x.alive) s.heal(x, x.max * u.lcChaleur * (1 + (u.healB || 0)));
+  // Qu'est-ce qui est réel ? : l'ATQ normale rend x % des PV max + 800.
+  if (u.lcReel && u.lastBasic) s.heal(u, (u.max * u.lcReel + 800) * (1 + (u.healB || 0)));
+  // Dormir comme les morts : ATQ normale ou compétence sans coup critique → CRIT + x % 1 tour (recharge 3 tours).
+  if (u.lcDormir && (u.lastBasic || u.lastSkill) && !u.lcCritAction && !(u.lcDormirCd > 0)) {
+    u.buffs.lcDormir = 1;
+    u.lcDormirCd = 3;
+  }
+}
+
 /** Trace majeure n° n (1 = A2, 2 = A4, 3 = A6, 4 = trace spéciale) active ? Oui par défaut. */
 function T(u, n) {
   if (u && u.mem && u.owner) u = u.owner;

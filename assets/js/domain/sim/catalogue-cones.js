@@ -160,8 +160,9 @@ export const CONES = [
   },
   {
     id: "timewaits", voie: "Abondance", r: 5, nom: "Time Waits for No One", motif: /time waits/,
-    base: { hp: 1270, atk: 476, def: 463 }, stats: { hp_pct: [18, 21, 24, 27, 30], heal: [12, 14, 16, 18, 20] }, effets: [],
-    texte: "PV +18–30 %, soins +12–20 % ; DGT additionnels selon les soins (non modélisés)",
+    base: { hp: 1270, atk: 476, def: 463 }, stats: { hp_pct: [18, 21, 24, 27, 30], heal: [12, 14, 16, 18, 20] }, effets: [{ t: "tempsAdd", v: [0.36, 0.42, 0.48, 0.54, 0.6] }],
+    texte: "PV +18–30 %, soins +12–20 % ; quand un allié attaque : DGT additionnels = 36–60 % des soins enregistrés (1 fois par tour, sans bonus)",
+    approx: "soins enregistrés : ceux prodigués pendant les actions du porteur",
   },
   {
     id: "postop", voie: "Abondance", r: 4, nom: "Post-Op Conversation", motif: /post.?op/,
@@ -191,13 +192,13 @@ export const CONES = [
   },
   {
     id: "warmth", voie: "Abondance", r: 4, nom: "Warmth Shortens Cold Nights", motif: /warmth shortens/,
-    base: { hp: 1058, atk: 370, def: 396 }, stats: { hp_pct: [16, 20, 24, 28, 32] }, effets: [],
-    texte: "PV +16–32 % ; petits soins de groupe (non modélisés)",
+    base: { hp: 1058, atk: 370, def: 396 }, stats: { hp_pct: [16, 20, 24, 28, 32] }, effets: [{ t: "soinEquipeBasComp", v: [0.02, 0.025, 0.03, 0.035, 0.04] }],
+    texte: "PV +16–32 % ; ATQ normale ou compétence : soin de 2–4 % des PV max à tous",
   },
   {
     id: "whatisreal", voie: "Abondance", r: 4, nom: "What Is Real?", motif: /what is real/,
-    base: { hp: 1058, atk: 423, def: 330 }, stats: { brk: [24, 30, 36, 42, 48] }, effets: [],
-    texte: "Rupture +24–48 %",
+    base: { hp: 1058, atk: 423, def: 330 }, stats: { brk: [24, 30, 36, 42, 48] }, effets: [{ t: "soinBasique", v: [0.02, 0.025, 0.03, 0.035, 0.04] }],
+    texte: "Rupture +24–48 % ; l'ATQ normale rend 2–4 % des PV max + 800",
   },
   {
     id: "multiplication", voie: "Abondance", r: 3, nom: "Multiplication", motif: /multiplication/,
