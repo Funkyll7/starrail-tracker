@@ -913,7 +913,7 @@ export class Battle {
       if (g.yukongCrit) { cr += nv(yk, 0.28, "Ultra"); cd += nv(yk, 0.65, "Ultra"); }
       if (a === yk && E(yk, 4)) dmg += 0.3;
     }
-    if (elem === "imag" && this.has("yukong")) dmg += 0.12;
+    if (elem === "imag" && this.has("yukong") && T(this.get("yukong"), 2)) dmg += 0.12; // Yukong, trace « Archère émérite »
     if ((owner.buffs.huoAtk || 0) > 0 && owner.scaleAtk) base *= 1 + ((owner.huoAtk || 0.4) * owner.batk) / Math.max(1, owner.atk);
     if ((owner.buffs.huoE6 || 0) > 0) dmg += 0.5;
     if (a.name === "blade" && (a.buffs.enfer || 0) > 0) { dmg += nv(a, 0.4, "BPSkill"); if (E(a, 2)) cr += 0.15; }
@@ -1892,7 +1892,7 @@ export class Battle {
     }
     if (this.g.cordes > 0 && !u.mem && !u.owner) {
       const yk = this.get("yukong");
-      if (yk) this.gain(yk, 2);
+      if (yk && T(yk, 3)) this.gain(yk, 2); // trace « Majesté »
       if (this.g.cordesGarde) this.g.cordesGarde = false;
       else if (--this.g.cordes <= 0) this.g.yukongCrit = false;
     }
@@ -5160,7 +5160,7 @@ KITS.xueyi = {
 function hertaUlt13(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
-    s.hit(a, a.atk * nv(a, 2, "Ultra"), "ice", AOE(20), { kind: "ult", dmg_bonus: s.g.gel ? 0.2 : 0 });
+    s.hit(a, a.atk * nv(a, 2, "Ultra"), "ice", AOE(20), { kind: "ult", dmg_bonus: s.g.gel && T(a, 3) ? 0.2 : 0 }); // trace « Glaçage »
     if (E(a, 6)) a.buffs.hertaE6 = 2;
     mom(s, a);
     tribbieFua(s, a);
@@ -5171,7 +5171,7 @@ KITS.herta = {
   ult: hertaUlt13,
   turn(s, a) {
     hertaUlt13(s, a);
-    const hb = s.fracPV() >= 0.5 ? nv(a, 0.2, "BPSkill") + 0.25 : 0;
+    const hb = s.fracPV() >= 0.5 ? nv(a, 0.2, "BPSkill") + (T(a, 1) ? 0.25 : 0) : 0; // trace « Efficacité »
     if (s.peutPC()) {
       s.depensePC();
       s.hit(a, a.atk * nv(a, 1, "BPSkill"), "ice", AOE(10), { kind: "skill", dmg_bonus: hb });
@@ -5223,13 +5223,13 @@ function saberUlt(s, a, free = false) {
 KITS.saber = {
   make: (s, st) => {
     const u = unit("saber", "wind", st, { energy: 216, ecost: 360, res: 1, deluge: true });
-    u.cr += 0.2;
+    if (T(u, 1)) u.cr += 0.2; // trace « Chevalier du dragon »
     return u;
   },
   ult: saberUlt,
   turn(s, a) {
     saberUlt(s, a);
-    const cdTrace = 0.04 * Math.min(8, a.resGagnes || 0) + ((a.buffs.saberCd || 0) > 0 ? 0.5 : 0);
+    const cdTrace = !T(a, 3) ? 0 : 0.04 * Math.min(8, a.resGagnes || 0) + ((a.buffs.saberCd || 0) > 0 ? 0.5 : 0); // trace « Couronne de l'étoile »
     const opt = { cd_bonus: cdTrace, def_ign: E(a, 2) ? 0.01 * (a.resGagnes || 0) : 0, res_pen: E(a, 4) ? 0.08 + 0.04 * (a.e4N || 0) : 0 };
     if (a.renf) {
       a.renf = false;
@@ -5279,11 +5279,11 @@ KITS.saber = {
 function comptiFrappe(s, t) {
   const inf = t.inflation > 0;
   s.comptiEnCours = true;
-  s.hit(t, t.atk * (nv(t, 1.5, "Talent") + (inf ? nv(t, 1.5, "Ultra") : 0)), "fire", [["boss", 1, 20]], { kind: "fua", cd_bonus: (inf ? nv(t, 0.25, "Ultra") : 0) + (E(t, 1) ? 0.25 * Math.min(2, s.g.debiteur || 0) : 0), res_pen: inf && E(t, 6) ? 0.1 : 0 });
+  s.hit(t, t.atk * (nv(t, 1.5, "Talent") + (inf ? nv(t, 1.5, "Ultra") : 0)), "fire", [["boss", 1, 20]], { kind: "fua", dmg_bonus: T(t, 2) && s.hasWeak("boss", "fire") ? 0.15 : 0, cd_bonus: (inf ? nv(t, 0.25, "Ultra") : 0) + (E(t, 1) ? 0.25 * Math.min(2, s.g.debiteur || 0) : 0), res_pen: inf && E(t, 6) ? 0.1 : 0 });
   s.comptiEnCours = false;
   if (inf) {
     t.inflation -= 1;
-    s.gain(t, 10);
+    if (T(t, 3)) s.gain(t, 10); // trace « Loi du marché »
   }
 }
 function topazUlt(s, a, free = false) {
@@ -5313,7 +5313,8 @@ KITS.topaz = {
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
-      s.hit(a, a.atk * nv(a, 1, "Normal"), "fire", [["boss", 1, 10]], { kind: "fua", commeBasique: true });
+      // Trace « Décroissance » : l'ATQ normale compte comme une ATQ de suivi ; « Turbulences financières » : +15 % contre une Faiblesse au feu.
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "fire", [["boss", 1, 10]], { kind: T(a, 1) ? "fua" : "basic", commeBasique: true, dmg_bonus: T(a, 2) && s.hasWeak("boss", "fire") ? 0.15 : 0 });
       s.gagnePC();
       s.gain(a, 20);
       a.lastBasic = true;
@@ -5355,7 +5356,7 @@ function jyUlt(s, a, free = false) {
 }
 KITS.jingyuan = {
   make: (s, st) => {
-    const u = unit("jingyuan", "light", st, { energy: 80, ecost: 130 });
+    const u = unit("jingyuan", "light", st, { energy: st.traces && st.traces[2] === false ? 65 : 80, ecost: 130 }); // trace « Savante providence » : +15
     const g = new U({ name: "seigneur", elem: "light", hp: 1, spd: 60, energy: null, owner: u });
     g.frappes = 3;
     s.seigneur = g;
@@ -5388,12 +5389,12 @@ KITS.seigneur = {
     const j = g.owner;
     const n = g.frappes;
     const adj = 0.25 + (E(j, 1) ? 0.25 : 0);
-    const cr = (j.buffs.jyCr || 0) > 0 ? 0.1 : 0;
+    const cr = (j.buffs.jyCr || 0) > 0 && T(j, 3) ? 0.1 : 0; // trace « Maréchal de guerre »
     for (let i = 0; i < n; i++) {
       const c = s.choice(["boss", "L", "R"]);
       const autres = ["boss", "L", "R"].filter((x) => x !== c).map((x) => [x, adj, 0]);
       s.g.jyE6 = E(j, 6) ? Math.min(3, i) : 0;
-      s.hit(j, j.atk * nv(j, 0.66, "Talent"), "light", [[c, 1, 5], ...autres], { kind: "fua", attack: i === 0, cd_bonus: n >= 6 ? 0.25 : 0, cr_bonus: cr });
+      s.hit(j, j.atk * nv(j, 0.66, "Talent"), "light", [[c, 1, 5], ...autres], { kind: "fua", attack: i === 0, cd_bonus: n >= 6 && T(j, 1) ? 0.25 : 0, cr_bonus: cr }); // « Choc de la bataille »
       if (E(j, 4)) s.gain(j, 2);
     }
     s.g.jyE6 = 0;
@@ -5416,8 +5417,8 @@ function bladeCharge(s, a) {
     a.charges = 0;
     s.bladeEnCours = true;
     const m = a.renforce ? nv(a, 1.3, "Talent") * a.max : nv(a, 0.44, "Talent") * a.atk + nv(a, 1.1, "Talent") * a.max;
-    s.hit(a, m + (E(a, 6) ? 0.5 * a.max : 0), "wind", AOE(10), { kind: "fua", dmg_bonus: 0.2 });
-    if (a.renforce) s.gain(a, 15);
+    s.hit(a, m + (E(a, 6) ? 0.5 * a.max : 0), "wind", AOE(10), { kind: "fua", dmg_bonus: T(a, 3) ? 0.2 : 0 }); // trace « Cyclone de destruction »
+    if (a.renforce && T(a, 3)) s.gain(a, 15);
     s.heal(a, 0.25 * a.max);
     s.bladeEnCours = false;
   }
@@ -5432,7 +5433,7 @@ function bladeUlt(s, a, free = false) {
     const main = r ? 1.5 * a.max + 1.2 * perdu : 0.4 * a.atk + a.max + perdu;
     const adj = r ? 0.6 * a.max + 0.6 * perdu : 0.16 * a.atk + 0.4 * a.max + 0.4 * perdu;
     s.hit(a, main + (E(a, 1) ? 1.5 * perdu : 0), "wind", [["boss", 1, 30], ["L", adj / main, 20], ["R", adj / main, 20]], { kind: "ult" });
-    a.perdu = r ? 0.5 * perdu : 0;
+    a.perdu = r && T(a, 1) ? 0.5 * perdu : 0; // trace « Ad vitam æternam »
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -7546,6 +7547,7 @@ export const TRACES_BRANCHEES = {
   guinaifen: [1, 2, 3], asta: [1, 2, 3], lynx: [1, 3], tingyun: [1, 2, 3], sampo: [1, 2, 3], march: [1, 3],
   qingque: [1, 2, 3], sushang: [2, 3], serval: [1, 2], danheng: [2, 3], xueyi: [1, 2, 3], aglaea: [1, 2, 3],
   sparxie: [1, 3], yaoguang: [1], perle: [1, 2, 3], sw999: [1, 2, 3], evanescia: [1], avw: [1, 2, 3], mcelation: [1],
+  herta: [1, 3], saber: [1, 3], topaz: [1, 2, 3], jingyuan: [1, 2, 3], blade: [1, 3], yukong: [2, 3],
 };
 /**
  * Traces sans effet sur le combat simulé (purification, résistance aux contrôles, ennemi vaincu,
@@ -7553,7 +7555,7 @@ export const TRACES_BRANCHEES = {
  */
 export const TRACES_SANS_EFFET = {
   sunday: [3], luocha: [1, 3], kafka: [2], jiaoqiu: [3], pela: [3], seele: [1], gepard: [2], luka: [1],
-  hanya: [2], natasha: [1], hook: [2], fuxuan: [3], clara: [1, 2], yanqing: [2], dhil: [2], lynx: [2], serval: [3], arlan: [1, 2, 3],
+  hanya: [2], natasha: [1], hook: [2], fuxuan: [3], clara: [1, 2], yanqing: [2], dhil: [2], lynx: [2], serval: [3], arlan: [1, 2, 3], herta: [2], yukong: [1],
 };
 /* ------------------------------------------------------------------------------------------
  * Cônes à condition suivie en combat (relus le 2026-11-30, cf. tools/corrections_cones.py).
