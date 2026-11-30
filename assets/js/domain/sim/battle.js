@@ -134,6 +134,8 @@ export class Battle {
       else for (const x of this.allies) appliquerEffetStat(x, ef);
     }
     if (this.has("ruanmei")) {
+      // Trace « Respiration inerte » : effet de Rupture de tous les alliés +20 %.
+      if (T(this.get("ruanmei"), 1)) for (const x of this.allies) x.brk += 0.2;
       for (const x of this.allies) {
         if (x.name === "ruanmei") continue;
         x.spd += 0.1 * x.vitBase;
@@ -666,6 +668,7 @@ export class Battle {
       if (g.mem > 0 && E(rmc, 1) && owner.name === g.memCible) cr += 0.1;
     }
     if (g.robin > 0 && rb) dmg += nv(rb, 0.5, "BPSkill");
+    if (g.conc > 0 && kind === "fua" && rb && T(rb, 2)) cd += 0.25; // Robin, trace « Ornement improvisé »
     if (g.nerfs > 0) {
       const av = this.get("aventurine");
       cd += nv(av, 0.15, "Ultra");
@@ -1082,6 +1085,8 @@ export class Battle {
       if (g.besot > 0) this.heal(owner, nv(this.get("gallagher"), 640, "Talent"));
       if (lu && (lu.buffs.field || 0) > 0) {
         this.heal(owner, (lu.atk * nv(lu, 0.18, "Talent") + nv(lu, 240, "Talent")) * (1 + lu.healB));
+        // Trace « Sanctifié » : les autres alliés récupèrent 7 % de l'ATQ de Luocha + 93.
+        if (T(lu, 2)) for (const x of this.allies) if (x !== owner && x.alive) this.heal(x, (lu.atk * 0.07 + 93) * (1 + lu.healB));
         for (const x of this.allies) if (x !== owner) this.heal(x, (lu.atk * 0.07 + 93) * (1 + lu.healB));
       }
       // Feixiao E2 : +1 point de Chimère volante à chaque ATQ de suivi alliée (6 fois par tour).
@@ -2368,7 +2373,7 @@ function tribbieUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     s.g.zone = 2;
     a.fuaDeja.clear();
-    a.max = a.hp0 + 0.09 * s.allies.filter((x) => x !== a).reduce((t, x) => t + x.max, 0);
+    if (T(a, 2)) a.max = a.hp0 + 0.09 * s.allies.filter((x) => x !== a).reduce((t, x) => t + x.max, 0); // trace « Boule de cristal ailée »
     s.hit(a, a.max * nv(a, 0.3, "Ultra"), "quantum", AOE(20), { kind: "ult" });
     if (E(a, 6)) tribbieFua(s); // E6 : ATQ de suivi du talent après son ultime
     // « Ça n'arrête pas de danser ! » : avance de 16 % (S1) à 24 % (S5).
@@ -2471,6 +2476,8 @@ function sundayUlt(s, a, free = false) {
     s.cibler(a, [t]);
     s.g.beat = 3;
     s.g.sun_t = t.name;
+    // Ultime : régénère 20 % de l'énergie max de la cible ; trace « Quête du repos » : au moins 40.
+    if (t.energy !== null && t.ecost) t.energy += Math.max(0.2 * t.ecost, T(a, 1) ? 40 : 0);
     if (a.sacerdos) s.g.sac = 2;
     if (E(a, 2) && !a.e2Fait) {
       a.e2Fait = true; // E2 : 2 PC récupérés après la première utilisation de l'ultime
@@ -2489,7 +2496,7 @@ function sundayTalent(s, a) {
   s.g.sunCr = E(a, 6) ? 4 : 3;
 }
 KITS.sunday = {
-  make: (s, st) => unit("sunday", "imag", st, { energy: 25, ecost: 130 }),
+  make: (s, st) => unit("sunday", "imag", st, { energy: st.traces && st.traces[2] === false ? 0 : 25, ecost: 130 }), // trace « Exaltation de la purification »
   ult: sundayUlt,
   turn(s, a) {
     sundayUlt(s, a);
@@ -2574,6 +2581,7 @@ function galUlt(s, a, free = false) {
 KITS.gallagher = {
   make: (s, st) => {
     const u = unit("gallagher", "fire", st, { energy: 60, ecost: 110 });
+    if (T(u, 1)) u.healB += Math.min(0.75, 0.5 * (u.brk || 0)); // trace « Cocktail signature »
     if (E(u, 1)) u.energy += 20;
     if (E(u, 6)) u.brk += 0.2;
     return u;
@@ -2616,6 +2624,8 @@ KITS.aventurine = {
   make: (s, st) => {
     const u = unit("aventurine", "imag", st, { energy: 60, ecost: 110 });
     u.dfBase = Number.isFinite(st.bdef) ? st.bdef : 654.8; // DÉF de base (E4 : +40 % de la DÉF de base)
+    // Trace « Par ricochet » : CRIT +2 % par tranche de 100 DÉF au-delà de 1600 (max 48 %).
+    if (T(u, 1)) u.cr += Math.min(0.48, Math.max(0, Math.floor((u.df - 1600) / 100)) * 0.02);
     if (T(u, 2)) s.boucliersDepart = bouclierAv(u); // trace « En veine » (posés après la création de l'équipe)
     return u;
   },
@@ -2685,7 +2695,7 @@ KITS.robin = {
       s.depensePC();
       s.g.robin = 3;
       s.cibler(a, s.allies);
-      s.gain(a, 35);
+      s.gain(a, T(a, 3) ? 35 : 30); // trace « Passage séquentiel » : +5
       a.lastSkill = true;
     } else {
       s.gagnePC();
@@ -2707,7 +2717,7 @@ KITS.robin = {
  * coéquipier (1 fois par tour), puis +60 % DGT 2 tours (cf. hit()).
  */
 function atkFx(a) {
-  return a.atk + ((a.buffs.fxatk || 0) > 0 ? a.batk * 0.48 : 0);
+  return a.atk + ((a.buffs.fxatk || 0) > 0 && T(a, 3) ? a.batk * 0.48 : 0); // trace « Fulgurance de la foudre »
 }
 /**
  * ATQ de suivi du talent : 110 % ATQ (E6 : +140 %, compte comme DGT d'ultime),
@@ -2738,7 +2748,7 @@ function fxUlt(s, a, free = false) {
   }
 }
 KITS.feixiao = {
-  make: (s, st) => unit("feixiao", "wind", st, { energy: null, stacks: 3 }),
+  make: (s, st) => unit("feixiao", "wind", st, { energy: null, stacks: st.traces && st.traces[1] === false ? 0 : 3 }), // trace « Connexion céleste »
   ult: fxUlt,
   turn(s, a) {
     fxUlt(s, a);
@@ -2802,9 +2812,11 @@ function achUlt(s, a, free = false) {
     a.buffs.ult = 1;
     const mult = abime(s, a);
     const lame = nv(a, 0.24, "Ultra") + nv(a, 0.15, "Ultra") * 3;
-    for (let i = 0; i < 3; i++) s.hit(a, a.atk * lame, "light", [["boss", 1, 5]], { kind: "ult", ignore_weak: true, extra_mult: mult, dmg_bonus: 0.9, attack: i === 0 });
-    s.hit(a, a.atk * nv(a, 1.2, "Ultra"), "light", AOE(5), { kind: "ult", ignore_weak: true, extra_mult: mult, dmg_bonus: 0.9, attack: false });
-    for (let i = 0; i < 6; i++) s.hit(a, a.atk * 0.25, "light", [[s.choice(["boss", "L", "R"]), 1, 0]], { kind: "ult", extra_mult: mult, dmg_bonus: 0.9, attack: false });
+    // Trace « Âme de tonnerre » : +30 % DGT par cumul (3 cumuls), et 6 frappes de 25 % ATQ en plus.
+    const tonnerre = T(a, 3) ? 0.9 : 0;
+    for (let i = 0; i < 3; i++) s.hit(a, a.atk * lame, "light", [["boss", 1, 5]], { kind: "ult", ignore_weak: true, extra_mult: mult, dmg_bonus: tonnerre, attack: i === 0 });
+    s.hit(a, a.atk * nv(a, 1.2, "Ultra"), "light", AOE(5), { kind: "ult", ignore_weak: true, extra_mult: mult, dmg_bonus: tonnerre, attack: false });
+    if (T(a, 3)) for (let i = 0; i < 6; i++) s.hit(a, a.atk * 0.25, "light", [[s.choice(["boss", "L", "R"]), 1, 0]], { kind: "ult", extra_mult: mult, dmg_bonus: tonnerre, attack: false });
     mom(s, a);
     tribbieFua(s, a);
     s.say("Acheron ultime");
@@ -2817,7 +2829,7 @@ function abime(s, a) {
   return nih >= 2 ? 1.6 : nih >= 1 ? 1.15 : 1;
 }
 KITS.acheron = {
-  make: (s, st) => unit("acheron", "light", st, { energy: null, stacks: 5 }),
+  make: (s, st) => unit("acheron", "light", st, { energy: null, stacks: st.traces && st.traces[1] === false ? 0 : 5 }), // trace « Démon écarlate »
   ult: achUlt,
   turn(s, a) {
     achUlt(s, a);
@@ -2854,7 +2866,15 @@ function nihil(name, elem, key, dmgmult) {
     }
   };
   KITS[name] = {
-    make: (s, st) => unit(name, elem, st, { energy: 60, ecost: 110 }),
+    make: (s, st) => {
+      const u = unit(name, elem, st, { energy: 60, ecost: 110 });
+      // Jiaoqiu, trace « Feu de la fournaise » : ATQ +60 % par tranche de 15 % de chances d'app. au-delà de 80 % (max 240 %).
+      if (name === "jiaoqiu" && T(u, 2)) u.atk += u.batk * Math.min(2.4, Math.max(0, Math.floor(((u.ehr || 0) - 0.8) / 0.15 + 1e-9)) * 0.6);
+      // Pela, trace « Frappe douloureuse » : +20 % DGT contre une cible sous malus.
+      if (name === "pela" && T(u, 1)) (u.lcCond ||= []).push({ t: "dmg", v: 0.2, si: "malus" });
+      if (name === "pela" && T(u, 1)) u.lcActif = true;
+      return u;
+    },
     ult,
     turn(s, a) {
       ult(s, a);
@@ -7448,8 +7468,9 @@ KITS.comptere = {
 const NIV80_ELATION = 7535.107;
 /** Traces majeures que les kits savent désactiver (les autres restent toujours actives). */
 export const TRACES_BRANCHEES = {
-  castorice: [2], rmc: [1, 2, 3, 4], tribbie: [1, 3], ruanmei: [2, 3], hysilens: [1, 3], kafka: [3], blackswan: [3], aion: [1, 2, 3],
-  archer: [3], bronya: [3], feixiao: [2], gallagher: [2], aventurine: [2], robin: [1], acheron: [2], seele: [3], danhengpt: [2],
+  castorice: [2], rmc: [1, 2, 3, 4], hysilens: [1, 3], kafka: [3], blackswan: [3], aion: [1, 2, 3],
+  archer: [3], bronya: [3], feixiao: [1, 2, 3], gallagher: [1, 2], aventurine: [1, 2], robin: [1, 2, 3], acheron: [1, 2, 3], seele: [3], danhengpt: [2],
+  ruanmei: [1, 2, 3], sunday: [1, 2], luocha: [2], tribbie: [1, 2, 3], jiaoqiu: [2], pela: [1],
 };
 /* ------------------------------------------------------------------------------------------
  * Cônes à condition suivie en combat (relus le 2026-11-30, cf. tools/corrections_cones.py).
