@@ -130,6 +130,14 @@ export class Battle {
       for (const x of this.extra) if (x.mem && x.owner && x.owner !== cy) x.avenir = x.avenirMemo = true;
     }
     if (this.has("himekonova")) hnDepart(this);
+    if (this.has("robinest")) {
+      // Technique de Robin • Estivaria : avance de 20 %, +6 d'entrain, DGT de tous +30 % 2 tours.
+      const re = this.get("robinest");
+      re.av *= 0.8;
+      re.entrain = 6;
+      re.rythme = 0;
+      for (const x of this.allies) x.buffs.reTech = 2;
+    }
     if (this.dahliaDepart) {
       const d = this.get("dahlia");
       const p = this.allies.filter((x) => x !== d).sort((x, y) => y.brk - x.brk)[0];
@@ -601,6 +609,7 @@ export class Battle {
       a.soinSouh = true; // trace : soin d'un coéquipier → +1 Souhaissence (1 fois par ultime)
       a.souh = Math.min(10, a.souh + 1);
     }
+    if (amt > 0 && this.has("robinest")) reSoin(this, a, soigneur);
     if (a.over > 0) {
       const c = Math.min(a.over, amt);
       a.over -= c;
@@ -844,11 +853,14 @@ export class Battle {
     }
     const re = this.get("robinest");
     if (re && re.liesse) {
-      o.def_ign2 = (o.def_ign2 || 0) + 0.15 + 0.005 * re.entrain;
-      if (a === re || a.name === "gazouilleurs") dmg += 0.6 + 0.02 * re.entrain;
-      vuln += [0, 0.08, 0.12, 0.16][this.gaz ? this.gaz.n : 0];
+      o.def_ign2 = (o.def_ign2 || 0) + nv(re, 0.15, "Talent") + 0.005 * re.entrain;
+      if (a === re || a.name === "gazouilleurs") dmg += nv(re, 0.6, "MemospriteTalent") + nv(re, 0.02, "MemospriteTalent") * re.entrain;
     }
-    if ((owner.buffs.reCd || 0) > 0) cd += 0.4 + 0.015 * (re ? re.entrain : 0);
+    if (re && this.gaz) vuln += [0, nv(re, 0.08, "MemospriteTalent"), nv(re, 0.12, "MemospriteTalent"), nv(re, 0.16, "MemospriteTalent")][this.gaz.n];
+    if ((owner.buffs.reCd || 0) > 0) cd += owner.reCdV || 0; // Robin • Estivaria, « Accord d'emprunt »
+    if ((owner.buffs.reAtk || 0) > 0 && owner.scaleAtk) base *= 1 + (owner.reAtkV || 0) / Math.max(1, owner.atk);
+    if ((owner.buffs.reTech || 0) > 0) dmg += 0.3; // technique de Robin • Estivaria
+    if (re && E(re, 2)) o.res_pen = (o.res_pen || 0) + 0.18; // Robin • Estivaria E2
     if (g.lienInc > 0 || (this.has("bladem") && this.get("bladem").courroux)) {
       const bm = this.get("bladem");
       if (g.lienInc > 0) { vuln += 0.5; o.def_ign2 = (o.def_ign2 || 0) + 0.3; }
@@ -1085,6 +1097,7 @@ export class Battle {
       const f = targets[0][0] === "boss" ? 0.12 : 0.08;
       ci.record = (ci.record || 0) + total * f * (1 + 0.5 * cipherVit(ci)) * (E(ci, 1) ? 1.5 : 1);
     }
+    if (re && E(re, 1) && this.gaz) re.e1Rec = (re.e1Rec || 0) + total; // Robin • Estivaria E1 : les Gazouilleurs enregistrent
     if (g.cyreneZone > 0) total *= 1.24; // zone de Cyrène : 24 % de DGT réels par instance
     if (this.enAha) this.ahaDegats = (this.ahaDegats || 0) + total;
     this.pool -= total;
@@ -1226,10 +1239,9 @@ export class Battle {
         hnLibre(this, hn);
       }
     }
-    if (attack && this.has("robinest") && owner.name !== "robinest") {
+    if (attack && this.has("robinest")) {
       const re = this.get("robinest");
-      reEntrain(this, re, 1 + (g.invite === owner.name ? 2 : 0));
-      owner.buffs.reCd = 3;
+      reEntrain(this, re, 1 + (g.invite === owner.name ? 2 : 0), owner);
     }
     if (attack && this.has("bladem") && this.get("bladem").courroux && owner.name !== "bladem") {
       g.lienInc = 2;
@@ -1781,6 +1793,8 @@ export class Battle {
       const dt = Math.max(0, u.av);
       this.t += dt;
       for (const x of units) x.av -= dt;
+      const reB = this.has("robinest") ? this.allies.map((x) => x.shield || 0).concat(this.gaz ? [this.gaz.shield || 0] : []) : null;
+      if (reB) this.g.reSoinTour = this.g.reEntrainTour = this.g.reE2Tour = false; // « durant le tour de n'importe quelle unité »
       if (u === this.boss) {
         this.bossTurn();
         this.boss.av = 10000 / this.boss.spd;
@@ -1805,6 +1819,13 @@ export class Battle {
         }
         if (u.alive && u.av <= 0) u.av = 10000 / u.spd;
         this.finTour(u);
+      }
+      if (reB && !this.g.reSoinTour) {
+        // Premier bouclier accordé pendant ce tour → +1 d'entrain (et Rythme s'il protège Robin / les Gazouilleurs).
+        const apres = this.allies.map((x) => x.shield || 0).concat(this.gaz ? [this.gaz.shield || 0] : []);
+        const cibles = this.allies.concat(this.gaz ? [this.gaz] : []);
+        const i = apres.findIndex((v, k) => v > (reB[k] || 0) + 1e-9);
+        if (i >= 0) reSoin(this, cibles[i], this.allies.includes(u) ? u : u.owner || null);
       }
       if (this.pool <= 0) {
         if (this.phase === 1) {
@@ -1844,6 +1865,10 @@ export class Battle {
     }
     if (u.name === "sunday" && E(u, 4)) this.gain(u, 8); // Sunday E4
     if (u.name === "acheron" && E(u, 2)) u.stacks = Math.min(9, u.stacks + 1); // Achéron E2
+    if (this.g.invite === u.name) { // Invité d'honneur : −1 tour au début du tour de l'invité
+      if (this.g.inviteT <= 0) this.g.invite = null;
+      else this.g.inviteT -= 1;
+    }
     if (u.name === "rmc") u.e2Fait = false;
     if (u.name === "seele") u.autoFait = false;
     if (this.has("gilgamesh") && u.name !== "gilgamesh" && !u.mem && !u.owner) gilInteret(this, this.get("gilgamesh"), 1);
@@ -7640,29 +7665,81 @@ KITS.himekonova = {
   },
 };
 
-/* --- Robin • Estivaria + les Gazouilleurs --- (modèle partiel.) Entrain : +1 par attaque alliée
- * (50 max ; E2 70). Compétence : invoque Bassie (ou soigne + 6 d'entrain). Avec Bassie, 6 d'entrain
- * → Battrie, 12 → Paddie (+20 énergie par invocation) ; les trois → Liesse : zone (DÉF ignorée
- * 15 % + 0,5 % par entrain), DGT de Robin et des Gazouilleurs +60 % + 2 % par entrain, DGT subis
- * par les ennemis +8 / 12 / 16 %, Robin ne joue plus ; Gazouilleurs (VIT 180 % de celle de Robin) :
- * 150 % de leurs PV (70 % de ceux de Robin) sur tous ; compte à rebours VIT 140 : −50 % d'entrain
- * (12 min) ; à 0, fin de la Liesse (Robin avance de 50 %). Ultime : un allié avance de 100 %, +20 %
- * de son énergie max, Invité d'honneur 2 tours (+2 d'entrain par attaque). Traces : CRIT +50 % ;
- * l'allié qui donne de l'entrain gagne DGT CRIT +40 % + 1,5 % par entrain (ou ATQ selon ses stats). */
-function reEntrain(s, a, n) {
+/* --- Robin • Estivaria + les Gazouilleurs --- Entrain (50 max ; E2 70) : +1 quand un allié (elle
+ * comprise, mnémesprits compris) attaque, ou la première fois qu'un allié soigne ou protège durant le
+ * tour de n'importe quelle unité. Compétence : invoque Bassie (ou soigne les Gazouilleurs de 100 % de
+ * leurs PV et +6 d'entrain). Avec Bassie, 6 d'entrain → Battrie, 12 → Paddie (+20 énergie par
+ * invocation) ; les trois → Liesse : zone (DÉF ignorée 15 % + 0,5 % par entrain), DGT de Robin et des
+ * Gazouilleurs +60 % + 2 % par entrain, Robin ne joue plus. Tant que des Gazouilleurs sont là, DGT
+ * subis par les ennemis +8 / 12 / 16 % selon leur nombre. Gazouilleurs (une seule entrée de l'ordre
+ * d'action, VIT 180 % de celle de Robin, PV 70 % des siens) : 150 % de leurs PV sur tous à chaque tour
+ * de Liesse ; compte à rebours VIT 140 : −50 % d'entrain (12 min) ; à 0, fin de la Liesse (les
+ * Gazouilleurs partent, Robin avance de 50 %). Ultime (lancé aussi pendant la Liesse, au tour des
+ * Gazouilleurs) : un allié avance de 100 %, +20 % de son énergie max, Invité d'honneur 2 tours de
+ * l'invité (+2 d'entrain par attaque de lui ou de son mnémesprit). Technique : avance de 20 %, +6
+ * d'entrain, DGT de tous +30 % 2 tours.
+ * Traces : l'allié qui donne de l'entrain gagne ATQ +(16 % + 0,4 % par entrain) des PV max de Robin
+ * s'il a plus d'ATQ qu'elle, sinon DGT CRIT +(40 % + 1,5 % par entrain), 2 tours ; soin / bouclier
+ * d'un coéquipier sur Robin ou les Gazouilleurs → 12 cumuls de Rythme, chaque premier gain d'entrain
+ * d'un tour en consomme 1 pour 3 énergie fixes ; CRIT +50 % (Robin et Gazouilleurs).
+ * E1 les Gazouilleurs enregistrent les DGT alliés et en rendent (11 % + 0,1 % par entrain) en DGT
+ * réels à chaque compétence du mnémesprit (puis −50 %) ; E2 PÉN de RÉS +18 % à tous, +20 d'entrain max, +2 au premier gain d'un tour ; E4 +12 d'entrain
+ * et VIT des Gazouilleurs +(20 % + 0,5 % par entrain) à l'entrée en Liesse ; E6 compétence du
+ * mnémesprit ×2, 140 énergie à la première Liesse et à chaque tour du compte à rebours.
+ * Non simulé : le second cumul d'ultime de l'E6 pendant la Liesse. */
+function reEntrain(s, a, n, src = null) {
+  const g = s.g;
+  if (E(a, 2) && src && !g.reE2Tour) {
+    g.reE2Tour = true;
+    n += 2;
+  }
+  if (!g.reEntrainTour) {
+    g.reEntrainTour = true;
+    if (T(a, 2) && a.rythme > 0) { // trace « Impro blues »
+      a.rythme -= 1;
+      if (a.energy !== null) a.energy += 3;
+    }
+  }
   a.entrain = Math.min(E(a, 2) ? 70 : 50, a.entrain + n);
+  if (src && T(a, 1) && !src.mem) { // trace « Accord d'emprunt »
+    if (src.atk > a.atk) {
+      src.reAtkV = (0.16 + 0.004 * a.entrain) * a.max;
+      src.buffs.reAtk = 3;
+    } else {
+      src.reCdV = 0.4 + 0.015 * a.entrain;
+      src.buffs.reCd = 3;
+    }
+  }
   if (s.gaz && !a.liesse) {
+    const n0 = s.gaz.n;
     if (a.entrain >= 6) s.gaz.n = Math.max(s.gaz.n, 2);
     if (a.entrain >= 12) s.gaz.n = 3;
+    if (s.gaz.n > n0) s.gain(a, 20 * (s.gaz.n - n0)); // +20 énergie par Gazouilleur invoqué
     if (s.gaz.n === 3) {
       a.liesse = true;
       a.av = 99999;
-      if (E(a, 4)) a.entrain += 12;
+      if (E(a, 4)) {
+        a.entrain = Math.min(E(a, 2) ? 70 : 50, a.entrain + 12);
+        changerVit(s.gaz, (0.2 + 0.005 * a.entrain) * 1.8 * (a.vitBase || a.spd));
+      }
+      if (E(a, 6) && !a.e6Liesse && a.energy !== null) {
+        a.e6Liesse = true;
+        a.energy += 140;
+      }
       const k = new U({ name: "comptere", elem: "wind", hp: 1, spd: 140, energy: null, owner: a });
       s.compteRe = k;
       s.extra.push(k);
-      s.gaz.av = 0;
     }
+  }
+}
+/** Soin (ou bouclier) accordé à `cible` : entrain (1 fois par tour d'unité) et Rythme. */
+function reSoin(s, cible, src) {
+  const re = s.get("robinest");
+  if (!re) return;
+  if ((cible === re || cible === s.gaz) && T(re, 2) && src && src !== re) re.rythme = 12;
+  if (!s.g.reSoinTour) {
+    s.g.reSoinTour = true;
+    reEntrain(s, re, 1, src && s.allies.includes(src) ? src : null);
   }
 }
 function reInvoque(s, a) {
@@ -7733,8 +7810,14 @@ KITS.gazouilleurs = {
   make: () => null,
   ult: () => {},
   turn(s, g) {
+    reUlt(s, g.owner); // l'ultime reste utilisable pendant la Liesse
     if (!g.owner.liesse) return;
     s.hit(g, g.max * (nv(g.owner, 1.5, "MemospriteSkill") * (E(g.owner, 6) ? 2 : 1)), "wind", AOE(10), { kind: "mem" });
+    const re = g.owner;
+    if (E(re, 1) && re.e1Rec > 0) {
+      s.pool -= (0.11 + 0.001 * re.entrain) * re.e1Rec; // E1 : DGT réels sur l'ennemi le plus résistant (le Patron)
+      re.e1Rec *= 0.5;
+    }
   },
 };
 KITS.comptere = {
@@ -7742,6 +7825,7 @@ KITS.comptere = {
   ult: () => {},
   turn(s, c) {
     const a = c.owner;
+    if (E(a, 6) && a.energy !== null) a.energy += 140; // E6
     a.entrain -= Math.max(12, Math.floor(0.5 * a.entrain));
     if (a.entrain <= 0) reFin(s, a);
   },
@@ -7778,7 +7862,7 @@ export const TRACES_BRANCHEES = {
   jingliu: [1, 2, 3], huohuo: [1, 2, 3], yunli: [2, 3], lingsha: [1, 2], fugue: [1, 2, 3], argenti: [1, 2, 3],
   ratio: [1, 2, 3], sparkle: [1, 3], micha: [1, 2, 3], jade: [1, 2, 3], silverwolf: [1, 2, 3], boothill: [1, 3],
   dahlia: [1], mydei: [3], anaxa: [2], cipher: [1], hyacine: [1, 3], nocterna: [1, 2, 3], mcdestru: [1, 3],
-  rappa: [3], cerydra: [1, 2, 3], cyrene: [1, 3], himekonova: [1, 2, 3], ashveil: [2, 3], rin: [1, 2], gilgamesh: [2, 3], robinest: [3], march7p: [3],
+  rappa: [3], cerydra: [1, 2, 3], cyrene: [1, 3], himekonova: [1, 2, 3], ashveil: [2, 3], rin: [1, 2], gilgamesh: [2, 3], robinest: [1, 2, 3], march7p: [3],
   mcpreserv: [1, 2, 3],
 };
 /**
