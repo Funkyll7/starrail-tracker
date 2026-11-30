@@ -113,6 +113,8 @@ export class Battle {
     if (this.departArcanes) ajoutArcanes(this, 1);
     if (this.zoneDepartHys) hysZone(this, this.get("hysilens")); // trace : zone au début du combat
     if (this.hertaE4) for (const x of this.allies) if (x.voie === "Mage") changerVit(x, 0.12 * x.vitBase);
+    // La Grande Herta, trace « Message aux confins du savoir » : ≥ 2 persos de l'Érudition → DGT CRIT +80 % à tous.
+    if (this.hertaA4 && this.allies.filter((x) => x.voie === "Mage").length >= 2) for (const x of this.allies) x.cd += 0.8;
     if (this.nocDepart) noxInvoque(this, this.get("nocterna"));
     if (this.gilDepart) gilInteret(this, this.get("gilgamesh"), 5);
     if (this.cyreneDepart) {
@@ -647,6 +649,7 @@ export class Battle {
     const g = this.g;
     const owner = a.mem ? a.owner : a;
     let cr = a.cr + cr_bonus;
+    let vulnProie = 0;
     let cd = a.cd + cd_bonus;
     let dmg = 1 + a.dmg + dmg_bonus;
     const rb = this.get("robin");
@@ -680,6 +683,7 @@ export class Battle {
     }
     // Moze E2 : DGT CRIT +40 % de tous les alliés contre la Proie ; E4 : +30 % DGT après l'ultime.
     if (g.proie > 0 && E(this.get("moze"), 2)) cd += 0.4;
+    if (g.proie > 0 && (kind === "fua" || o.commeFua) && T(this.get("moze"), 3)) vulnProie = 0.25; // trace « Vengeance » de Moze
     if (a.name === "moze" && (a.buffs.mozeE4 || 0) > 0) dmg += 0.3;
     // Jiaoqiu E1 : DGT +40 % des alliés contre une cible sous Charbons ardents.
     if (g.jq > 0 && E(this.get("jiaoqiu"), 1)) dmg += 0.4;
@@ -803,7 +807,7 @@ export class Battle {
     if (a.name === "phainon" && a.khaslana && E(a, 2)) pen += 0.2; // E2 : PÉN de RÉS physique de Khaslana
     if (elem === "quantum" && this.g.archerE2 > 0) pen += 0.2;
     pen += owner.resPen || 0;
-    let vuln = 1 + (g.zone > 0 ? nv(tb, 0.3, "Ultra") : 0) + this.vulnJiaoqiu() + (g.vulnGen || 0);
+    let vuln = 1 + (g.zone > 0 ? nv(tb, 0.3, "Ultra") : 0) + this.vulnJiaoqiu() + (g.vulnGen || 0) + vulnProie;
     const hy = this.get("hysilens");
     if (g.hysVuln > 0) vuln += nv(hy, 0.2, "BPSkill");
     if (g.lukaVuln > 0 && targets[0][0] === "boss") vuln += nv(this.get("luka"), 0.2, "Ultra");
@@ -971,6 +975,7 @@ export class Battle {
     if (o.brk_bonus && !this.broken) brkEff += o.brk_bonus;
     if (owner.over > 0) brkEff *= 0.5;
     if (owner.dmgKind) dmg += owner.dmgKind[o.dot ? "dot" : kind] || 0; // bonus par type de capacité (équipement)
+    if (owner.dmgKind && o.commeFua && kind !== "fua") dmg += owner.dmgKind.fua || 0; // compte aussi comme ATQ de suivi (Moze)
     // … ni des bonus de DGT : (1 + Allégresse) × Panache × (1 + « s'égaient »).
     if (ela) dmg = (1 + (o.allegresse ?? allegresse(this, owner))) * plMult(o.elation) * (1 + egaie(this, owner, o) + ((owner.dmgKind && owner.dmgKind.elation) || 0));
     let total = 0;
@@ -1123,7 +1128,7 @@ export class Battle {
         this.fuaKafkaEnCours = false;
       }
     }
-    if (attack && a.name === "blackswan" && targets.some((t) => t[0] === "boss") && this.rand() < 0.65) ajoutArcanes(this, 5);
+    if (attack && a.name === "blackswan" && T(a, 1) && targets.some((t) => t[0] === "boss") && this.rand() < 0.65) ajoutArcanes(this, 5); // trace « Inquiétude viscérale »
     // Seele E6 : Volée de papillons → DGT additionnels = 15 % des DGT de son ultime à chaque attaque.
     if (attack && this.g.papillons > 0 && targets.some((t) => t[0] === "boss")) this.pool -= this.g.papillonsDgt || 0;
     if (attack && owner.name !== "seele" && this.has("seele")) {
@@ -1624,7 +1629,7 @@ export class Battle {
       if (x.name !== "phainon" || x === src || x.khaslana) continue;
       phFlammes(this, x, 1);
       x.buffs.phCd = 3;
-      if (soinOuBouclier && !x.feuFait) {
+      if (soinOuBouclier && !x.feuFait && T(x, 2)) {
         x.feuFait = true;
         x.buffs.feuInterne = 4;
       }
@@ -2774,7 +2779,8 @@ KITS.feixiao = {
 function mozeUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
-    s.hit(a, a.atk * nv(a, 2.7, "Ultra"), "light", [["boss", 1, 30]], { kind: "ult" });
+    // Trace « Vengeance » : l'ultime compte comme une ATQ de suivi.
+    s.hit(a, a.atk * nv(a, 2.7, "Ultra"), "light", [["boss", 1, 30]], { kind: "ult", commeFua: T(a, 3) });
     if (E(a, 4)) a.buffs.mozeE4 = 2;
   }
 }
@@ -2782,6 +2788,7 @@ KITS.moze = {
   make: (s, st) => {
     const u = unit("moze", "light", st, { energy: 60, ecost: 120 });
     if (E(u, 1)) u.energy += 20;
+    if (T(u, 2)) u.av *= 0.7; // trace « Pointe de dague » : avance de 30 % au début de la vague
     return u;
   },
   ult: mozeUlt,
@@ -2801,6 +2808,11 @@ KITS.moze = {
       s.hit(a, a.atk * nv(a, 1.6, "Talent") * (E(a, 6) ? 1.25 : 1), "light", [["boss", 1, 10]], { kind: "fua" });
       if (E(a, 1)) s.gain(a, 2);
     }
+    // Trace « Plume nocturne » : 1 PC récupéré après l'ATQ de suivi (recharge 1 tour).
+    if (T(a, 1) && !(a.plumeCd > 0)) {
+      s.gagnePC();
+      a.plumeCd = 1;
+    } else if (a.plumeCd > 0) a.plumeCd -= 1;
     if (s.g.proie > 0) s.g.proie -= 1;
   },
 };
@@ -2943,7 +2955,7 @@ KITS.kafka = {
   make: (s, st) => {
     const u = unit("kafka", "light", st, { energy: 60, ecost: 120, fua: 2 });
     if (E(u, 2)) s.g.dotBonus = (s.g.dotBonus || 0) + 0.25;
-    s.torture = true;
+    if (T(u, 1)) s.torture = true; // trace « Torture »
     return u;
   },
   ult: kafkaUlt,
@@ -3002,7 +3014,7 @@ function bsUlt(s, a, free = false) {
     s.g.epiphanie = 2;
     s.g.bsE4 = false;
     s.hit(a, a.atk * nv(a, 1.2, "Ultra"), "wind", AOE(20), { kind: "ult" });
-    s.g.bsDef = 3;
+    if (T(a, 2)) s.g.bsDef = 3; // trace « Marc de café » : aussi après l'ultime
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -3011,8 +3023,10 @@ KITS.blackswan = {
   make: (s, st) => {
     const u = unit("blackswan", "wind", st, { energy: 60, ecost: 120 });
     s.g.bsEquipe = T(u, 3) ? Math.min(0.72, 0.6 * (st.ehr || 0)) : 0; // trace « Présage de la flamme de bougie »
-    s.g.bsDef = 3;
-    s.departArcanes = true;
+    if (T(u, 2)) {
+      s.g.bsDef = 3; // trace « Marc de café » : DÉF réduite et 1 Arcane à l'entrée en combat
+      s.departArcanes = true;
+    }
     return u;
   },
   ult: bsUlt,
@@ -3026,7 +3040,7 @@ KITS.blackswan = {
       a.lastSkill = true;
     } else {
       s.hit(a, a.atk * nv(a, 0.6, "Normal"), "wind", [[!s.arms.L.br ? "L" : "boss", 1, 10]], { kind: "basic" });
-      s.g.bsDef = 3;
+      if (T(a, 2)) s.g.bsDef = 3; // trace « Marc de café » : aussi après l'ATQ normale
       s.gagnePC();
       s.gain(a, 20);
       a.lastBasic = true;
@@ -3040,7 +3054,8 @@ function hertaUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
     // E6 : multiplicateur de l'ultime +140 % / 250 % / 400 % selon 3+ / 2 / 1 ennemis (ici 3 cibles).
-    s.hit(a, a.atk * (nv(a, 2, "Ultra") + (E(a, 6) ? 1.4 : 0)), "ice", AOE(20), { kind: "ult", dmg_bonus: s.get("himeko") ? 0.8 : 0.4, res_pen: E(a, 6) ? 0.2 : 0 });
+    // Trace « Paysage de la théorie des cordes » : cumuls de Réponse (≈ 40 seule, 80 avec Himeko).
+    s.hit(a, a.atk * (nv(a, 2, "Ultra") + (E(a, 6) ? 1.4 : 0)), "ice", AOE(20), { kind: "ult", dmg_bonus: !T(a, 3) ? 0 : s.get("himeko") ? 0.8 : 0.4, res_pen: E(a, 6) ? 0.2 : 0 });
     a.buffs.enh = 2;
     fwd(s, a, 1.0);
     mom(s, a);
@@ -3051,6 +3066,7 @@ KITS.theherta = {
   make: (s, st) => {
     const u = unit("theherta", "ice", st, { energy: 60, ecost: 220, voie: "Mage" });
     if (E(u, 4)) s.hertaE4 = true; // E4 : VIT +12 % des persos de l'Érudition (cf. constructeur)
+    if (T(u, 2)) s.hertaA4 = true; // trace « Message aux confins du savoir » (cf. constructeur)
     return u;
   },
   ult: hertaUlt,
@@ -3066,8 +3082,9 @@ KITS.theherta = {
     if ((a.buffs.enh || 0) > 0) {
       // Compétence renforcée : 25 cumuls d'Interprétation (E1 : +50 % des cumuls voisins → 37).
       const cumuls = E(a, 1) ? 37 : 25;
-      s.hit(a, a.atk * (nv(a, 0.8, "BPSkill") + nv(a, 0.08, "Talent") * cumuls), "ice", [["boss", 1, 15], ["L", 0.8, 10], ["R", 0.8, 10]], { kind: "skill", dmg_bonus: 0.5 });
-      s.hit(a, (a.atk * nv(a, 0.4, "BPSkill") * cumuls) / 10, "ice", AOE(5), { kind: "skill", dmg_bonus: 0.5, attack: false });
+      const honnete = T(a, 1) ? 0.5 : 0; // trace « Honnêteté indifférente » : 42 cumuls → DGT de glace +50 %
+      s.hit(a, a.atk * (nv(a, 0.8, "BPSkill") + nv(a, 0.08, "Talent") * cumuls), "ice", [["boss", 1, 15], ["L", 0.8, 10], ["R", 0.8, 10]], { kind: "skill", dmg_bonus: honnete });
+      s.hit(a, (a.atk * nv(a, 0.4, "BPSkill") * cumuls) / 10, "ice", AOE(5), { kind: "skill", dmg_bonus: honnete, attack: false });
       s.gain(a, 30);
       if (E(a, 2)) fwd(s, a, 0.35); // E2 : prochaine action avancée de 35 %
     } else {
@@ -3081,25 +3098,40 @@ function himekoUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
     const d = s.hit(a, a.atk * nv(a, 2.3, "Ultra"), "fire", AOE(20), { kind: "ult" });
+    himekoBrulure(s, a, ["boss", "L", "R"]);
     if (E(a, 6)) s.pool -= 2 * 0.4 * (d / 3); // E6 : 2 instances de 40 % des DGT initiaux sur 1 ennemi
     mom(s, a);
   }
 }
+/** Himeko, trace « Feu d'étoile » : après une attaque, 50 % de chances de base de Brûlure (30 % ATQ, 2 tours). */
+function himekoBrulure(s, a, cibles) {
+  if (!T(a, 1)) return;
+  for (const c of cibles) if (c === "boss" || !s.arms[c].br) if (appliqueSi(s, a, 0.5)) s.poserDot(`brul:himeko:${c}`, { src: a, elem: "fire", mult: 0.3, tours: 2, cible: c });
+}
 KITS.himeko = {
-  make: (s, st) => unit("himeko", "fire", st, { energy: 60, ecost: 120, voie: "Mage", charge: 1 }),
+  make: (s, st) => {
+    const u = unit("himeko", "fire", st, { energy: 60, ecost: 120, voie: "Mage", charge: 1 });
+    // Trace « Repère » : CRIT +15 % tant que ses PV sont ≥ 80 %.
+    if (T(u, 3)) (u.lcCond ||= []).push({ t: "cr", v: 0.15, si: "pvPorteurHaut80" });
+    return u;
+  },
   ult: himekoUlt,
   turn(s, a) {
     if ((a.buffs.e1Vit || 0) === 1) changerVit(a, -0.2 * a.vitBase);
     himekoUlt(s, a);
     if (!s.peutPC()) {
       s.hit(a, a.atk * nv(a, 1, "Normal"), "fire", [["boss", 1, 10]], { kind: "basic" });
+      himekoBrulure(s, a, ["boss"]);
       s.gagnePC();
       s.gain(a, 20);
       return;
     }
     s.depensePC();
     const m = nv(a, 2, "BPSkill");
-    s.hit(a, a.atk * m, "fire", [["boss", 1, 20], ["L", nv(a, 0.8, "BPSkill") / m, 10], ["R", nv(a, 0.8, "BPSkill") / m, 10]], { kind: "skill" });
+    // Trace « Magma » : +20 % DGT de compétence contre une cible qui brûle.
+    const magma = T(a, 2) && dotSur(s, "boss", ["fire"]) ? 0.2 : 0;
+    s.hit(a, a.atk * m, "fire", [["boss", 1, 20], ["L", nv(a, 0.8, "BPSkill") / m, 10], ["R", nv(a, 0.8, "BPSkill") / m, 10]], { kind: "skill", dmg_bonus: magma });
+    himekoBrulure(s, a, ["boss", "L", "R"]);
     s.gain(a, 30);
   },
 };
@@ -3609,8 +3641,8 @@ function phFin(s, a, restants = 0) {
     x.parti = false;
     fwd(s, x, 0.15 / 1.15); // VIT +15 % pendant 1 tour ≈ 13 % d'avance
   }
-  phFlammes(s, a, 3);
-  if ((a.aura || 0) < 2) {
+  if (T(a, 1)) phFlammes(s, a, 3);
+  if (T(a, 3) && (a.aura || 0) < 2) {
     a.aura += 1;
     a.atk += 0.5 * a.batk;
   }
@@ -3657,8 +3689,8 @@ function khaslanaTour(s, a) {
 KITS.phainon = {
   make: (s, st) => {
     const u = unit("phainon", "phys", st, { energy: null, aura: 1 });
-    u.flammes = E(u, 6) ? 6 : 1;
-    u.atk += 0.5 * u.batk; // Aura héroïque (entrée en combat)
+    u.flammes = (E(u, 6) ? 5 : 0) + (T(u, 1) ? 1 : 0); // trace « Marche vers l'apocalypse » : 1 Flamme divine au départ
+    if (T(u, 3)) u.atk += 0.5 * u.batk; // trace « Aura héroïque » (entrée en combat)
     u.hpBase = Number.isFinite(st.bhp) ? st.bhp : 1435.9;
     return u;
   },
@@ -7468,9 +7500,10 @@ KITS.comptere = {
 const NIV80_ELATION = 7535.107;
 /** Traces majeures que les kits savent désactiver (les autres restent toujours actives). */
 export const TRACES_BRANCHEES = {
-  castorice: [2], rmc: [1, 2, 3, 4], hysilens: [1, 3], kafka: [3], blackswan: [3], aion: [1, 2, 3],
+  castorice: [2], rmc: [1, 2, 3, 4], hysilens: [1, 3], aion: [1, 2, 3],
   archer: [3], bronya: [3], feixiao: [1, 2, 3], gallagher: [1, 2], aventurine: [1, 2], robin: [1, 2, 3], acheron: [1, 2, 3], seele: [3], danhengpt: [2],
   ruanmei: [1, 2, 3], sunday: [1, 2], luocha: [2], tribbie: [1, 2, 3], jiaoqiu: [2], pela: [1],
+  blackswan: [1, 2, 3], kafka: [1, 3], himeko: [1, 2, 3], theherta: [1, 2, 3], phainon: [1, 2, 3], moze: [1, 2, 3],
 };
 /* ------------------------------------------------------------------------------------------
  * Cônes à condition suivie en combat (relus le 2026-11-30, cf. tools/corrections_cones.py).
@@ -7510,6 +7543,7 @@ function lcPred(s, si, owner, tgt) {
     case "pvCibleBas50": return pvC <= 0.5 ? 1 : 0;
     case "pvCibleSupPorteur": return pvC >= pvP ? 1 : 0;
     case "pvPorteurBas80": return pvP < 0.8 ? 1 : 0;
+    case "pvPorteurHaut80": return pvP >= 0.8 ? 1 : 0;
     case "ralenti": return bossRalenti(s) ? 1 : 0;
     case "ralentiOuDefReduite": return bossRalenti(s) || defReduite(s) ? 1 : 0;
     case "chocFaille": return dotSur(s, tgt, ["light", "lightning", "wind"]) ? 1 : 0;
