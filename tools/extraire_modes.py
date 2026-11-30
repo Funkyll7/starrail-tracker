@@ -117,6 +117,9 @@ def ennemi(mid, niveau, hlg, elite):
         "atq": round(V(tp.get("AttackBase")) * (V(m.get("AttackModifyRatio")) or 1) * h("Attack") * r("Attack"), 1),
         "def": round(V(tp.get("DefenceBase")) * (V(m.get("DefenceModifyRatio")) or 1) * h("Defence") * r("Defence")),
         "vit": round(V(tp.get("SpeedBase")) * (V(m.get("SpeedModifyRatio")) or 1) * h("Speed") * r("Speed") + V(m.get("SpeedModifyValue")), 2),
+        # VIT fixe propre au monstre (SpeedModifyValue), ajoutée après les ratios ; l'ordre exact
+        # n'est documenté nulle part de façon sûre, donc on l'expose à part.
+        "vitFixe": V(m.get("SpeedModifyValue")) or 0,
         "robustesse": round(V(tp.get("StanceBase")) * (V(m.get("StanceModifyRatio")) or 1) * r("Stance") * h("Stance") / 3, 1),
         "faiblesses": [ELEM.get(x, x) for x in m.get("StanceWeakList", [])],
         "res": {ELEM.get(d["DamageType"], d["DamageType"]): round(V(d["Value"]), 3) for d in m.get("DamageTypeResistance", [])},

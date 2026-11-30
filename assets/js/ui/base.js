@@ -157,7 +157,7 @@ function tableEnnemis(liste, ennemis) {
       const res = Object.entries(e.res).filter(([, v]) => v).map(([el, v]) => h("span", { class: "base-res" }, pastilleElement(elemSite(el)), ` ${Math.round(v * 100)} %`));
       return h("tr", {},
         h("td", {}, h("b", {}, e.nom), n > 1 ? ` ×${n}` : "", h("small", { class: "aide" }, ` ${RANGS[e.rang] || ""}`)),
-        h("td", {}, nb(e.pv)), h("td", {}, nb(e.atq)), h("td", {}, nb(e.def)), h("td", {}, nb(e.vit, 1)), h("td", {}, nb(e.robustesse)),
+        h("td", {}, nb(e.pv)), h("td", {}, nb(e.atq)), h("td", {}, nb(e.def)), h("td", { title: e.vitFixe ? "dont une VIT fixe du monstre ajoutée après les ratios de niveau (ordre d'application non documenté)" : "" }, nb(e.vit, 1), e.vitFixe ? h("small", { class: "aide" }, ` (dont ${e.vitFixe > 0 ? "+" : ""}${e.vitFixe})`) : null), h("td", {}, nb(e.robustesse)),
         h("td", {}, e.faiblesses.map((x) => pastilleElement(elemSite(x)))),
         h("td", {}, res), h("td", {}, `${Math.round(e.resEffets * 100)} %`));
     })));
