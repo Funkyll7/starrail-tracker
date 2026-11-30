@@ -2046,6 +2046,11 @@ const VIT_ATQ = {
   aglaea: [102, true], dhil: [102, true], yanqing: [109, true], welt: [102, true], march: [102, true], qingque: [98, true], sushang: [107, true], arlan: [102, true], danheng: [110, true], xueyi: [103, true],
 };
 
+/**
+ * Énergie de départ (règle commune, 2026-11-30) : dans les modes de fin de jeu, chaque perso entre
+ * en combat avec 50 % de son énergie max, plus les bonus « au début du combat » (traces, cônes,
+ * sets). Les traces « remonte à 50 % » (Luciole, Aglaé) ne changent donc rien ici.
+ */
 function unit(name, elem, st, extra = {}) {
   const v = { ...DEFAUTS[name] };
   for (const k of CHAMPS) if (Number.isFinite(st[k])) v[k] = st[k];
@@ -2394,7 +2399,7 @@ function tribbieUlt(s, a, free = false) {
   }
 }
 KITS.tribbie = {
-  make: (s, st) => unit("tribbie", "quantum", st, { energy: st.traces && st.traces[3] === false ? 0 : 30, ecost: 120, danse: Number.isFinite(st.danse) ? st.danse : DEFAUTS.tribbie.danse, fuaDeja: new Set(), agneau: 0 }),
+  make: (s, st) => unit("tribbie", "quantum", st, { energy: 60 + (st.traces && st.traces[3] === false ? 0 : 30), ecost: 120, danse: Number.isFinite(st.danse) ? st.danse : DEFAUTS.tribbie.danse, fuaDeja: new Set(), agneau: 0 }),
   ult: tribbieUlt,
   turn(s, a) {
     tribbieUlt(s, a);
@@ -2439,7 +2444,7 @@ function plusBas(s) {
   return low;
 }
 KITS.luocha = {
-  make: (s, st) => unit("luocha", "imag", st, { energy: 60, ecost: 100, cdAuto: 0 }),
+  make: (s, st) => unit("luocha", "imag", st, { energy: 50, ecost: 100, cdAuto: 0 }),
   ult: luochaUlt,
   turn(s, a) {
     luochaUlt(s, a);
@@ -2507,7 +2512,7 @@ function sundayTalent(s, a) {
   s.g.sunCr = E(a, 6) ? 4 : 3;
 }
 KITS.sunday = {
-  make: (s, st) => unit("sunday", "imag", st, { energy: st.traces && st.traces[2] === false ? 0 : 25, ecost: 130 }), // trace « Exaltation de la purification »
+  make: (s, st) => unit("sunday", "imag", st, { energy: 65 + (st.traces && st.traces[2] === false ? 0 : 25), ecost: 130 }), // trace « Exaltation de la purification »
   ult: sundayUlt,
   turn(s, a) {
     sundayUlt(s, a);
@@ -2550,7 +2555,7 @@ function rmUlt(s, a, free = false) {
 }
 KITS.ruanmei = {
   make: (s, st) => {
-    const u = unit("ruanmei", "ice", st, { energy: 60, ecost: 130 });
+    const u = unit("ruanmei", "ice", st, { energy: 65, ecost: 130 });
     // Trace « Bougie sur les flots » : +6 % DGT par 10 % d'effet de Rupture au-delà de 120 % (max +36 %).
     s.g.rmBonus = T(u, 3) ? Math.min(0.36, Math.max(0, Math.floor((u.brk - 1.2) * 10)) * 0.06) : 0;
     return u;
@@ -2591,7 +2596,7 @@ function galUlt(s, a, free = false) {
 }
 KITS.gallagher = {
   make: (s, st) => {
-    const u = unit("gallagher", "fire", st, { energy: 60, ecost: 110 });
+    const u = unit("gallagher", "fire", st, { energy: 55, ecost: 110 });
     if (T(u, 1)) u.healB += Math.min(0.75, 0.5 * (u.brk || 0)); // trace « Cocktail signature »
     if (E(u, 1)) u.energy += 20;
     if (E(u, 6)) u.brk += 0.2;
@@ -2633,7 +2638,7 @@ function bouclierAv(a) {
 }
 KITS.aventurine = {
   make: (s, st) => {
-    const u = unit("aventurine", "imag", st, { energy: 60, ecost: 110 });
+    const u = unit("aventurine", "imag", st, { energy: 55, ecost: 110 });
     u.dfBase = Number.isFinite(st.bdef) ? st.bdef : 654.8; // DÉF de base (E4 : +40 % de la DÉF de base)
     // Trace « Par ricochet » : CRIT +2 % par tranche de 100 DÉF au-delà de 1600 (max 48 %).
     if (T(u, 1)) u.cr += Math.min(0.48, Math.max(0, Math.floor((u.df - 1600) / 100)) * 0.02);
@@ -2688,7 +2693,7 @@ function robinUlt(s, a, free = false) {
 }
 KITS.robin = {
   make: (s, st) => {
-    const u = unit("robin", "phys", st, { energy: 60, ecost: 160 });
+    const u = unit("robin", "phys", st, { energy: 80, ecost: 160 });
     if (T(u, 1)) u.av *= 0.75; // trace « Cadence colorée »
     return u;
   },
@@ -2885,7 +2890,8 @@ function nihil(name, elem, key, dmgmult) {
   };
   KITS[name] = {
     make: (s, st) => {
-      const u = unit(name, elem, st, { energy: 60, ecost: 110 });
+      const u = unit(name, elem, st, { energy: 55, ecost: 110 });
+      if (name === "jiaoqiu" && T(u, 1)) u.energy += 15; // trace « Feu sacré » : +15 énergie au départ
       // Jiaoqiu, trace « Feu de la fournaise » : ATQ +60 % par tranche de 15 % de chances d'app. au-delà de 80 % (max 240 %).
       if (name === "jiaoqiu" && T(u, 2)) u.atk += u.batk * Math.min(2.4, Math.max(0, Math.floor(((u.ehr || 0) - 0.8) / 0.15 + 1e-9)) * 0.6);
       // Pela, trace « Frappe douloureuse » : +20 % DGT contre une cible sous malus.
@@ -3070,7 +3076,7 @@ function hertaUlt(s, a, free = false) {
 }
 KITS.theherta = {
   make: (s, st) => {
-    const u = unit("theherta", "ice", st, { energy: 60, ecost: 220, voie: "Mage" });
+    const u = unit("theherta", "ice", st, { energy: 110, ecost: 220, voie: "Mage" });
     if (E(u, 4)) s.hertaE4 = true; // E4 : VIT +12 % des persos de l'Érudition (cf. constructeur)
     if (T(u, 2)) s.hertaA4 = true; // trace « Message aux confins du savoir » (cf. constructeur)
     return u;
@@ -4542,7 +4548,7 @@ function aglaeUlt(s, a, free = false) {
   }
 }
 KITS.aglaea = {
-  make: (s, st) => unit("aglaea", "light", st, { energy: st.traces && st.traces[3] === false ? 0 : 175, ecost: 350 }), // trace « Soleil impétueux » : 50 % au départ
+  make: (s, st) => unit("aglaea", "light", st, { energy: 175, ecost: 350 }), // 50 % au départ (la trace « Soleil impétueux » ne change rien ici)
   ult: aglaeUlt,
   turn(s, a) {
     aglaeUlt(s, a);
@@ -6803,7 +6809,7 @@ function nocUlt(s, a, free = false) {
 }
 KITS.nocterna = {
   make: (s, st) => {
-    const u = unit("nocterna", "ice", st, { energy: 190, ecost: 240, vest: 1 });
+    const u = unit("nocterna", "ice", st, { energy: 120 + (st.traces && st.traces[2] === false ? 0 : 70), ecost: 240, vest: 1 });
     u.cr += 0.35;
     if (E(u, 2)) u.cd += 0.4;
     s.nocDepart = true;
@@ -7042,7 +7048,7 @@ function mcdUlt(s, a, free = false) {
   }
 }
 KITS.mcdestru = {
-  make: (s, st) => unit("mcdestru", "phys", st, { energy: 75, ecost: 120, ruptN: 0 }),
+  make: (s, st) => unit("mcdestru", "phys", st, { energy: 60 + (st.traces && st.traces[1] === false ? 0 : 15), ecost: 120, ruptN: 0 }),
   ult: mcdUlt,
   turn(s, a) {
     mcdUlt(s, a);
@@ -7543,18 +7549,18 @@ const NIV80_ELATION = 7535.107;
 export const TRACES_BRANCHEES = {
   rmc: [1, 2, 3, 4], aion: [1, 2, 3],
   feixiao: [1, 2, 3], gallagher: [1, 2], aventurine: [1, 2], robin: [1, 2, 3], acheron: [1, 2, 3],
-  ruanmei: [1, 2, 3], sunday: [1, 2], luocha: [2], tribbie: [1, 2, 3], jiaoqiu: [2], pela: [1],
+  ruanmei: [1, 2, 3], sunday: [1, 2], luocha: [2], tribbie: [1, 2, 3], jiaoqiu: [1, 2], pela: [1],
   blackswan: [1, 2, 3], kafka: [1, 3], himeko: [1, 2, 3], theherta: [1, 2, 3], phainon: [1, 2, 3], moze: [1, 2, 3],
   luciole: [1, 2, 3], seele: [2, 3], archer: [1, 2, 3], danhengpt: [1, 2, 3], castorice: [1, 2, 3],
   gepard: [3], bailu: [1, 2, 3], luka: [2, 3], hanya: [1, 3], natasha: [2, 3], hook: [1, 3], fuxuan: [1, 2],
   clara: [3], bronya: [1, 2, 3], hysilens: [1, 2, 3], yanqing: [1, 3], dhil: [1, 3], welt: [1, 2, 3],
   guinaifen: [1, 2, 3], asta: [1, 2, 3], lynx: [1, 3], tingyun: [1, 2, 3], sampo: [1, 2, 3], march: [1, 3],
-  qingque: [1, 2, 3], sushang: [2, 3], serval: [1, 2], danheng: [2, 3], xueyi: [1, 2, 3], aglaea: [1, 2, 3],
+  qingque: [1, 2, 3], sushang: [2, 3], serval: [1, 2], danheng: [2, 3], xueyi: [1, 2, 3], aglaea: [1, 2],
   sparxie: [1, 3], yaoguang: [1], perle: [1, 2, 3], sw999: [1, 2, 3], evanescia: [1], avw: [1, 2, 3], mcelation: [1],
   herta: [1, 3], saber: [1, 3], topaz: [1, 2, 3], jingyuan: [1, 2, 3], blade: [1, 3], yukong: [2, 3],
   jingliu: [1, 2, 3], huohuo: [1, 2, 3], yunli: [2, 3], lingsha: [1, 2], fugue: [1, 2, 3], argenti: [1, 2, 3],
   ratio: [1, 2, 3], sparkle: [1, 3], micha: [1, 2, 3], jade: [1, 2, 3], silverwolf: [2, 3], boothill: [1, 3],
-  dahlia: [1], mydei: [3], anaxa: [2], cipher: [1], hyacine: [1, 3],
+  dahlia: [1], mydei: [3], anaxa: [2], cipher: [1], hyacine: [1, 3], nocterna: [2], mcdestru: [1],
 };
 /**
  * Traces sans effet sur le combat simulé (purification, résistance aux contrôles, ennemi vaincu,
@@ -7562,7 +7568,7 @@ export const TRACES_BRANCHEES = {
  */
 export const TRACES_SANS_EFFET = {
   sunday: [3], luocha: [1, 3], kafka: [2], jiaoqiu: [3], pela: [3], seele: [1], gepard: [2], luka: [1],
-  hanya: [2], natasha: [1], hook: [2], fuxuan: [3], clara: [1, 2], yanqing: [2], dhil: [2], lynx: [2], serval: [3], arlan: [1, 2, 3], herta: [2], yukong: [1], mydei: [1, 2],
+  hanya: [2], natasha: [1], hook: [2], fuxuan: [3], clara: [1, 2], yanqing: [2], dhil: [2], lynx: [2], serval: [3], arlan: [1, 2, 3], herta: [2], yukong: [1], mydei: [1, 2], aglaea: [3],
 };
 /* ------------------------------------------------------------------------------------------
  * Cônes à condition suivie en combat (relus le 2026-11-30, cf. tools/corrections_cones.py).

@@ -463,8 +463,10 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
 - **2026-11-30 (matin, suite)** — version 1.16.0 : base finalisée — cônes et sets à
   condition suivis en combat, 186 traces majeures désactivables (+26 sans effet), mécaniques
   manquantes ajoutées en chemin ; boss recalé (H×4, K×2,25 ; erreur 135) après l'ajout de la
-  trace Sanctifié de Luocha. À vérifier : l'énergie de départ n'est pas homogène entre les
-  kits (certains partent de 50 % de l'énergie max + traces, d'autres des seules traces).
+  trace Sanctifié de Luocha. Énergie de départ unifiée ensuite : 50 % de l'énergie max + bonus
+  « au début du combat » pour tous les kits (Tribbie, Sunday, Luocha, Ruan Mei, Gallagher,
+  Aventurine, Robin, Grande Herta, Jiaoqiu, Pela, Nocterna, Pionnier Destruction corrigés) ;
+  le calage reste le meilleur à H×4, K×2,25 (erreur 139).
 - **2026-11-30 (matin)** — version 1.15.0 : système de mise à jour (§7 bis), sur le
   principe demandé « comme l'appli agenda » (bandeau, un clic, nouveautés). Le code de
   l'agenda n'étant pas accessible d'ici, le mécanisme a été conçu pour ce site. Traces
