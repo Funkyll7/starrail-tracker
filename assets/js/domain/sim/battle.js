@@ -129,6 +129,7 @@ export class Battle {
       for (const x of this.allies) if (x !== cy) x.avenir = true;
       for (const x of this.extra) if (x.mem && x.owner && x.owner !== cy) x.avenir = x.avenirMemo = true;
     }
+    if (this.has("himekonova")) hnDepart(this);
     if (this.dahliaDepart) {
       const d = this.get("dahlia");
       const p = this.allies.filter((x) => x !== d).sort((x, y) => y.brk - x.brk)[0];
@@ -834,7 +835,13 @@ export class Battle {
       if (E(gi, 6)) o.res_pen = (o.res_pen || 0) + 0.2;
       if (E(gi, 1) && (gi.buffs.roi || 0) > 0 && owner !== gi) o.def_ign2 = (o.def_ign2 || 0) + 0.3;
     }
-    if (this.has("himekonova") && this.get("himekonova").semaphore > 0) dmg += 0.2;
+    const hn = this.get("himekonova");
+    if (hn) {
+      if (hn.semaphore > 0) dmg += nv(hn, 0.2, "BPSkill"); // Sémaphore de navigation
+      if (hn.protocole === "verdict" && owner === hn) dmg += 0.5 + (kind === "ult" ? 0.5 : 0);
+      if (hn.protocole === "aneant") cd += 0.5 + (kind === "skill" ? 0.5 : 0);
+      if (g.hnE4 && owner !== hn) o.res_pen = (o.res_pen || 0) + nv(hn, 0.2, "Talent"); // E4
+    }
     const re = this.get("robinest");
     if (re && re.liesse) {
       o.def_ign2 = (o.def_ign2 || 0) + 0.15 + 0.005 * re.entrain;
@@ -1212,6 +1219,13 @@ export class Battle {
       }
     }
     if (attack && this.elation && this.elation.length) apresAttaqueAllegresse(this, a, owner, kind, targets);
+    if (attack && hn && hn.protocole === "aneant" && !o.hnLibre) {
+      hn.charge += targets.length; // 1 charge par ennemi touché
+      if (hn.charge >= (E(hn, 1) ? 6 : 9) && hn.libres < 2) {
+        hn.charge = 0;
+        hnLibre(this, hn);
+      }
+    }
     if (attack && this.has("robinest") && owner.name !== "robinest") {
       const re = this.get("robinest");
       reEntrain(this, re, 1 + (g.invite === owner.name ? 2 : 0));
@@ -1783,7 +1797,7 @@ export class Battle {
         this.debutTour(u);
         this.acteur = u;
         this.pcAction = false;
-        KITS[u.name].turn(this, u);
+        if (!hnAllie(this, u)) KITS[u.name].turn(this, u);
         this.acteur = null;
         for (const k of Object.keys(u.buffs)) {
           u.buffs[k] -= 1;
@@ -1850,6 +1864,11 @@ export class Battle {
         cy.remi = Math.min(27, cy.remi + 1);
         (cy.remiSources ||= new Set()).add(memo ? u.owner.name : u.name);
       }
+    }
+    const hn = this.get("himekonova");
+    if (hn && !u.mem && !u.owner) {
+      if (u === hn && T(hn, 1) && u.hnUses >= hnCap(hn)) this.gain(hn, 5); // trace « Où l'humanité… »
+      if (hn.semaphore > 0) u.hnUses = Math.min(hnCap(hn), (u.hnUses || 0) + 1 + (E(hn, 2) ? 1 : 0));
     }
     if (this.g.agent === u.name && this.has("jade") && T(this.get("jade"), 1)) jadeBien(this.get("jade"), 3); // trace « Accord de rachat »
     if (this.g.sparkT === u.name && u.sparkVu) { this.g.sparkT = null; u.sparkVu = false; } else if (this.g.sparkT === u.name) u.sparkVu = true;
@@ -2135,6 +2154,11 @@ function mom(s, a) {
   }
   const hh = s.get("huohuo");
   if (hh && a !== hh) huoDivine(s, hh, a);
+  const hn = s.get("himekonova");
+  if (hn && a !== hn && !a.mem && hn.protocole === "verdict" && ++hn.ultsEq >= (E(hn, 1) ? 1 : 2) && hn.libres < 2) {
+    hn.ultsEq = 0;
+    hnLibre(s, hn); // Verdict : soutien gratuit après 2 ultimes de coéquipiers
+  }
   const sb = s.get("saber");
   if (sb && a !== sb) {
     saberRes(s, sb, 3);
@@ -7495,19 +7519,94 @@ KITS.gilgamesh = {
   },
 };
 
-/* --- Himeko • Nova --- (modèle partiel : l'usage de la compétence de soutien par les coéquipiers
- * n'est pas simulé — Himeko l'utilise elle-même à chaque tour, sans la consommer, trace.) Talent :
- * PÉN de RÉS +20 %, DGT CRIT +80 %, robustesse sans faiblesse. Compétence : Sémaphore 3 tours (DGT
- * de tous +20 %). Soutien : 100 % sur tous + 4 × 18 %. Ultime : Astroïde — 6 Rayons (32 % sur tous,
- * +1 Énergie primordiale, 3 max ; +3 à l'ultime), Impulsion d'annihilation (762 % + 252 % sur les
- * autres), coup de grâce 3 × 80 %. E2 ultime et soutien ×1,3 ; E6 PÉN feu +20 %. */
+/* --- Himeko • Nova --- Talent : PÉN de RÉS +20 %, DGT CRIT +80 %, robustesse sans faiblesse ;
+ * chaque allié reçoit 1 utilisation de la compétence de soutien (« Explorer à tes côtés » :
+ * 80 % sur tous + 3 × 12 % ; par Himeko 100 % + 4 × 18 %), qui remplace l'action du tour, compte
+ * comme la compétence de Himeko et rend 4 points d'énergie à l'allié qui l'utilise. Compétence
+ * (sans DGT) : toutes les utilisations rendues, Sémaphore 3 tours (DGT de tous +20 %, +1
+ * utilisation au début de chaque tour). Technique : compétence lancée au début du combat.
+ * Protocoles (selon le Compagnon pionnier qui utilise le soutien — Pionnier, Dan Heng, Sunday →
+ * Verdict ; March 7th, Welt → Anéantissement ; d'après Icy Veins) : Verdict = DGT de Himeko +50 %,
+ * ultime +50 % de plus, soutien gratuit après 2 ultimes de coéquipiers ; Anéantissement = DGT CRIT
+ * de tous +50 %, compétences +50 % de plus, 1 charge par ennemi touché, soutien gratuit à 9.
+ * Soutiens gratuits : 2 max, compteur remis à zéro par l'ultime de Himeko.
+ * Choix simulé : un Compagnon utilise le soutien quand Himeko n'est pas déjà dans son protocole (un
+ * Compagnon de survie seulement s'il est le seul à donner ce protocole et que l'équipe va bien) ;
+ * Himeko lance sa compétence quand le Sémaphore expire, sinon le soutien.
+ * Ultime : Astroïde — 6 Rayons (32 % sur tous), Impulsion d'annihilation (762 % + 252 % sur les
+ * autres, dont 3 coups aléatoires de 30 %), coup de grâce 3 × 80 %.
+ * Traces : soutien de Himeko gratuit, +5 énergie au début du tour si les utilisations sont au
+ * plafond ; le Compagnon qui utilise le soutien obtient un tour supplémentaire pour son ultime ;
+ * +3 Énergie primordiale à l'ultime → coups aléatoires de l'Impulsion +30 %.
+ * E1 +1 utilisation, 1 ultime / 6 charges, +1 coup ; E2 plafond 2, ultime et soutien ×1,3, +1
+ * utilisation sous Sémaphore, tour supplémentaire pour tous ; E4 PÉN de RÉS du talent à tous
+ * (+10 % pour Himeko) ; E6 PÉN feu +20 %, DGT du soutien +75 %. */
+const HN_VERDICT = new Set(["mcdestru", "mcpreserv", "mcharmo", "rmc", "mcelation", "danheng", "dhil", "danhengpt", "sunday"]);
+const HN_ANEANT = new Set(["march", "march7p", "welt"]);
+const HN_SURVIE = new Set(["march", "mcpreserv", "danhengpt"]);
+function hnCap(h) {
+  return (E(h, 2) ? 2 : 1) + (E(h, 1) ? 1 : 0);
+}
+function hnDepart(s) {
+  const h = s.get("himekonova");
+  h.protocole = null;
+  h.libres = 0;
+  h.ultsEq = 0;
+  h.charge = 0;
+  h.semaphore = 3; // technique : compétence lancée au début du combat
+  for (const x of s.allies) x.hnUses = hnCap(h);
+}
+function hnOpts(s, h, kind) {
+  const pen = nv(h, 0.2, "Talent") + (s.g.hnE4 ? 0.1 : 0) + (E(h, 6) ? 0.2 : 0);
+  return { kind, ignore_weak: true, cd_bonus: nv(h, 0.8, "Talent"), res_pen: pen, extra_mult: E(h, 2) ? 1.3 : 1 };
+}
+/** Compétence de soutien (« Explorer à tes côtés »), lancée par `user` (ou gratuite, par Himeko). */
+function hnSoutien(s, h, user, libre = false) {
+  const parHn = user === h;
+  const o = { ...hnOpts(s, h, "skill"), dmg_bonus: E(h, 6) ? 0.75 : 0, hnLibre: libre };
+  const n = (parHn ? 4 : 3) + (parHn && E(h, 1) ? 1 : 0);
+  s.hit(h, h.atk * (parHn ? 1 : 0.8), "fire", AOE(10), o);
+  for (let i = 0; i < n; i++) s.hit(h, h.atk * (parHn ? 0.18 : 0.12), "fire", [[s.choice(["boss", "L", "R"]), 1, 2]], { ...o, attack: false });
+  if (user !== h && E(h, 4)) s.g.hnE4 = true; // E4 : la PÉN de RÉS du talent passe à toute l'équipe
+}
+/** Soutien gratuit d'un protocole (2 par cycle d'ultime). */
+function hnLibre(s, h) {
+  if (h.libres >= 2 || s.hnEnCours) return;
+  h.libres += 1;
+  s.hnEnCours = true;
+  hnSoutien(s, h, h, true);
+  s.hnEnCours = false;
+}
+/** Un coéquipier utilise-t-il le soutien à la place de son action ? (Compagnon → protocole.) */
+function hnAllie(s, u) {
+  const h = s.get("himekonova");
+  if (!h || u === h || u.mem || u.owner || !(u.hnUses > 0)) return false;
+  const p = HN_VERDICT.has(u.name) ? "verdict" : HN_ANEANT.has(u.name) ? "aneant" : null;
+  if (!p || h.protocole === p) return false;
+  if (HN_SURVIE.has(u.name)) {
+    // Un soigneur / protecteur ne sacrifie son tour que si aucun autre Compagnon ne donne ce protocole
+    // et que l'équipe n'a besoin de rien (PV ≥ 70 %, Alter ego déjà choisi pour Dan Heng • PT).
+    if (s.allies.some((x) => x !== u && !HN_SURVIE.has(x.name) && (p === "verdict" ? HN_VERDICT : HN_ANEANT).has(x.name))) return false;
+    if (s.allies.some((x) => x.hp < 0.7 * x.max) || (u.name === "danhengpt" && !s.g.alterEgo)) return false;
+  }
+  u.hnUses -= 1;
+  h.protocole = p;
+  h.ultsEq = 0;
+  h.charge = 0;
+  s.gain(u, 4);
+  hnSoutien(s, h, u);
+  if (T(h, 2) || E(h, 2)) KITS[u.name].ult(s, u); // trace « Rugissement du pouls » : tour supplémentaire pour l'ultime
+  return true;
+}
 function hnUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
-    const f = E(a, 2) ? 1.3 : 1;
-    const o = { kind: "ult", ignore_weak: true, cd_bonus: 0.8, res_pen: 0.2 + (E(a, 6) ? 0.2 : 0), extra_mult: f };
+    a.libres = 0;
+    const o = hnOpts(s, a, "ult");
     for (let i = 0; i < 6; i++) s.hit(a, a.atk * nv(a, 0.32, "Ultra"), "fire", AOE(3), { ...o, attack: i === 0 });
-    s.hit(a, a.atk * 7.62, "fire", [["boss", 1, 30], ["L", 2.52 / 7.62, 15], ["R", 2.52 / 7.62, 15]], { ...o, attack: false });
+    // Impulsion : 3 points d'Énergie primordiale → 3 coups aléatoires de 30 % (+30 % avec la trace).
+    s.hit(a, a.atk * (7.62 - 0.9), "fire", [["boss", 1, 30], ["L", 2.52 / 6.72, 15], ["R", 2.52 / 6.72, 15]], { ...o, attack: false });
+    for (let i = 0; i < 3; i++) s.hit(a, a.atk * (T(a, 3) ? 0.6 : 0.3), "fire", [[s.choice(["boss", "L", "R"]), 1, 2]], { ...o, attack: false });
     for (let i = 0; i < 3; i++) s.hit(a, a.atk * 0.8 * 1.3, "fire", [[s.choice(["boss", "L", "R"]), 1, 3]], { ...o, attack: false });
     mom(s, a);
     tribbieFua(s, a);
@@ -7518,19 +7617,26 @@ KITS.himekonova = {
   ult: hnUlt,
   turn(s, a) {
     if (a.semaphore > 0) a.semaphore -= 1;
-    s.gain(a, 5);
     hnUlt(s, a);
-    const o = { kind: "skill", ignore_weak: true, cd_bonus: 0.8, res_pen: 0.2 + (E(a, 6) ? 0.2 : 0), extra_mult: E(a, 2) ? 1.3 : 1 };
     if (!(a.semaphore > 0) && s.peutPC()) {
+      // Compétence : pas de DGT, toutes les utilisations rendues, Sémaphore 3 tours.
       s.depensePC();
       a.semaphore = 3;
+      for (const x of s.allies) x.hnUses = hnCap(a);
       s.cibler(a, s.allies);
       s.gain(a, 30);
+      a.lastSkill = true;
+    } else if (T(a, 1) || a.hnUses > 0) {
+      if (!T(a, 1)) a.hnUses -= 1; // trace « Où l'humanité doit-elle se diriger » : gratuit
+      hnSoutien(s, a, a);
+      s.gain(a, 30);
+      a.lastSkill = true;
+    } else {
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "fire", [["boss", 1, 10]], { ...hnOpts(s, a, "basic") });
+      s.gagnePC();
+      s.gain(a, 20);
+      a.lastBasic = true;
     }
-    s.hit(a, a.atk * nv(a, 1, "Assist"), "fire", AOE(10), o);
-    for (let i = 0; i < 4; i++) s.hit(a, a.atk * 0.18, "fire", [[s.choice(["boss", "L", "R"]), 1, 2]], { ...o, attack: false });
-    s.gain(a, 30);
-    a.lastSkill = true;
   },
 };
 
@@ -7672,7 +7778,7 @@ export const TRACES_BRANCHEES = {
   jingliu: [1, 2, 3], huohuo: [1, 2, 3], yunli: [2, 3], lingsha: [1, 2], fugue: [1, 2, 3], argenti: [1, 2, 3],
   ratio: [1, 2, 3], sparkle: [1, 3], micha: [1, 2, 3], jade: [1, 2, 3], silverwolf: [1, 2, 3], boothill: [1, 3],
   dahlia: [1], mydei: [3], anaxa: [2], cipher: [1], hyacine: [1, 3], nocterna: [1, 2, 3], mcdestru: [1, 3],
-  rappa: [3], cerydra: [1, 2, 3], cyrene: [3], ashveil: [2, 3], rin: [1, 2], gilgamesh: [2, 3], robinest: [3], march7p: [3],
+  rappa: [3], cerydra: [1, 2, 3], cyrene: [1, 3], himekonova: [1, 2, 3], ashveil: [2, 3], rin: [1, 2], gilgamesh: [2, 3], robinest: [3], march7p: [3],
   mcpreserv: [1, 2, 3],
 };
 /**
