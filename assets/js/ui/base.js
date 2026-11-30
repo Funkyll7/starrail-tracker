@@ -12,11 +12,12 @@
  */
 
 import { h, vider, nb } from "../core/dom.js";
-import { pastilleElement, etoiles } from "./commun.js";
+import { pastilleElement, etoiles, genre } from "./commun.js";
 import { KIT_PAR_ID_PUBLIC, kitSimule, NOM_KIT } from "../domain/sim/profils.js";
 import { CONES, aS } from "../domain/sim/catalogue-cones.js";
 import { CAVERNES, PLANAIRES, TYPES_2P } from "../domain/sim/sets.js";
 import { CONES_JEU, SETS_JEU } from "../domain/sim/equipement-jeu.js";
+import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
 
 const NOM_STAT_BASE = { atk_pct: "ATQ", hp_pct: "PV", def_pct: "DÉF", cr: "CRIT", cd: "DGT CRIT", spd_pct: "VIT", spd: "VIT", ehr: "chances d'app.", res: "RÉS effets", brk: "Rupture", heal: "soins", err: "RÉG", dmg: "DGT", elation: "Allégresse" };
 const cache = new Map();
@@ -189,8 +190,22 @@ function filtres(ctx, voies) {
         h("option", { value: "" }, "toutes"), voies.map((v) => h("option", { value: v, selected: etat.voie === v }, VOIES[v] || v)))));
 }
 
+const NOMS_MINEURES = {
+  atk_pct: "ATQ", hp_pct: "PV", def_pct: "DÉF", cr: "CRIT", cd: "DGT CRIT", spd: "VIT", ehr: "chances d'app.", res: "RÉS effets", brk: "Rupture",
+  dmg_physical: "DGT physiques", dmg_fire: "DGT de feu", dmg_ice: "DGT de glace", dmg_lightning: "DGT de foudre", dmg_wind: "DGT de vent",
+  dmg_quantum: "DGT quantiques", dmg_imaginary: "DGT imaginaires", ElationDamageAddedRatioBase: "Allégresse",
+};
+function libelleMineure(k, v) {
+  if (k === "ElationDamageAddedRatioBase") return `Allégresse +${nb(v * 100, 1)} %`;
+  return `${NOMS_MINEURES[k] || k} +${nb(v, 1)}${k === "spd" ? "" : " %"}`;
+}
+/** Le Pionnier : un perso par Voie et par genre (ID impair : Caelus, pair : Stelle). */
+function nomPerso(p) {
+  if (!/\{NICKNAME\}/.test(p.nom)) return p.nom;
+  return `${Number(p.id) % 2 ? "Pionnier" : "Pionnière"} (${VOIES[p.voie] || p.voie})`;
+}
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const passe = (x) => (!etat.voie || x.voie === etat.voie) && (!etat.filtre || norm(`${x.nom} ${x.nomEn}`).includes(norm(etat.filtre)));
+const passe = (x) => (!etat.voie || x.voie === etat.voie || x.voie === VOIES[etat.voie]) && (!etat.filtre || norm(`${x.nom} ${x.nomEn} ${x.id && /\{NICKNAME\}/.test(x.nom) ? nomPerso(x) : ""}`).includes(norm(etat.filtre)));
 
 async function rendrePersosJeu(ctx, corps) {
   const { persos } = await charger("data/reference/persos.json");
@@ -199,16 +214,20 @@ async function rendrePersosJeu(ctx, corps) {
   corps.append(h("section", { class: "bloc" }, filtres(ctx, Object.keys(VOIES)),
     h("p", { class: "aide" }, `${liste.length} persos dans le jeu. Tous ont un kit écrit à la main dans le simulateur ; l'onglet Compte permet de choisir leurs eidolons et leurs traces.`)));
   const grille = h("div", { class: "base-grille" });
-  for (const p of liste.filter(passe)) {
+  for (const p0 of liste.filter(passe)) {
+    const fem = /\{NICKNAME\}/.test(p0.nom) ? Number(p0.id) % 2 === 0 : undefined;
+    const g = (t) => genre(t, fem);
+    const p = { ...p0, competences: p0.competences.map((x) => ({ ...x, nom: g(x.nom), texte: g(x.texte) })), eidolons: p0.eidolons.map((e) => ({ ...e, nom: g(e.nom), texte: g(e.texte) })) };
     const kit = KIT_PAR_ID_PUBLIC[p.id];
     grille.append(h("details", { class: "carte base-carte" },
-      h("summary", {}, pastilleElement(ELEM_JEU[p.element]), " ", h("b", {}, p.nom.replace("{NICKNAME}", `Pionnier·ère (${VOIES[p.voie]})`)), " ", etoiles(p.rarete),
+      h("summary", {}, pastilleElement(ELEM_JEU[p.element]), " ", h("b", {}, nomPerso(p)), " ", etoiles(p.rarete),
         h("small", { class: "aide" }, ` ${VOIES[p.voie] || p.voie}`), kit && kitSimule(kit) ? h("span", { class: "badge badge-sim" }, "simulé") : null),
       h("p", { class: "aide" }, `Énergie ${p.energie ?? "spéciale"} · base niv. 80 : PV ${nb(p.base80.hp)}, ATQ ${nb(p.base80.atk)}, DÉF ${nb(p.base80.def)}, VIT ${p.base80.spd}, aggro ${p.base80.taunt}${kit ? ` · kit « ${NOM_KIT[kit] || kit} »` : ""}`),
       h("ul", { class: "liste-kit" }, p.competences.filter((x, i, l) => x.type !== "Maze" && l.findIndex((y) => y.texte === x.texte) === i)
         .map((x) => h("li", {}, h("b", {}, `${x.typeTexte || x.type} — ${x.nom}`), h("div", {}, x.texte)))),
-      h("h4", {}, "Traces"), h("ul", { class: "liste-kit" }, p.traces.map((t) => h("li", {}, h("b", {}, t.nom), " : ", t.texte))),
-      h("p", { class: "aide" }, `Traces mineures : ${Object.entries(p.statsTraces || {}).map(([k, v]) => `${k} +${nb(v, 1)}`).join(", ")}`),
+      h("h4", {}, "Traces"), h("ul", { class: "liste-kit" }, Object.entries((TRACES_JEU[p.id] || {}).majeures || {}).map(([n, t]) =>
+        h("li", {}, h("b", {}, `${{ 1: "A2", 2: "A4", 3: "A6", 4: "Spéciale" }[n]} — ${g(t.nom)}`), " : ", g(t.texte)))),
+      h("p", { class: "aide" }, `Traces mineures : ${Object.entries(p.statsTraces || {}).map(([k, v]) => libelleMineure(k, v)).join(", ")}`),
       h("h4", {}, "Eidolons"), h("ul", { class: "liste-kit" }, p.eidolons.map((e) => h("li", {}, h("b", {}, `E${e.rang} ${e.nom}`), " : ", e.texte)))));
   }
   corps.append(grille);
@@ -258,7 +277,7 @@ async function rendreCones(ctx, corps) {
         cat ? h("span", { class: "badge badge-sim", title: verifie ? "effet vérifié à la main (sources en bas du catalogue)" : "effet relu à la main contre le texte du jeu" }, verifie ? "simulé ✓" : "simulé ✓ relu") : null),
       h("p", { class: "aide" }, `${c.nomEn} · base niv. 80 : PV ${nb(c.base80.hp)}, ATQ ${nb(c.base80.atk)}, DÉF ${nb(c.base80.def)}`),
       h("p", {}, h("b", {}, c.passif)),
-      h("ol", { class: "liste-kit" }, c.textes.map((t, i) => h("li", {}, h("small", { class: "aide" }, `S${i + 1} `), t))),
+      h("ol", { class: "liste-kit" }, c.textes.map((t, i) => h("li", {}, h("small", { class: "aide" }, `S${i + 1} `), genre(t)))),
       cat ? h("p", { class: "aide" }, "Dans la simulation (S1 → S5) : ",
         [...Object.entries(cat.stats || {}).map(([k, v]) => `${NOM_STAT_BASE[k] || k} +${(Array.isArray(v) ? v : [v]).map((x) => nb(x, 1)).join("/")}${k === "spd" ? "" : " %"} (panneau)`),
           ...effets.map((e) => `${libelleEffet(e, 1)}${Array.isArray(e.v) && e.v.length > 1 ? ` → S5 ${nb(aS(e.v, 5) * (SANS_POURCENT.has(e.t) ? 1 : 100), 1)}${SANS_POURCENT.has(e.t) ? "" : " %"}` : ""}`)].join(" · ") || "rien de chiffrable (voir le texte)",
@@ -284,10 +303,10 @@ async function rendreSets(ctx, corps) {
     const jeu = SETS_JEU[s.id];
     const effetsSim = cat ? [...((TYPES_2P[cat.deux] || {}).effets || []), ...((cat.quatre && cat.quatre.effets) || []), ...(cat.effets || [])] : [];
     grille.append(h("details", { class: "carte base-carte" },
-      h("summary", {}, h("b", {}, s.nom), h("small", { class: "aide" }, s.planaire ? " ornement planaire" : " caverne"),
+      h("summary", {}, h("b", {}, genre(s.nom)), h("small", { class: "aide" }, s.planaire ? " ornement planaire" : " caverne"),
         cat ? h("span", { class: "badge badge-sim" }, verifie ? "simulé ✓" : "simulé ✓ relu") : null),
       h("p", { class: "aide" }, s.nomEn),
-      h("ul", { class: "liste-kit" }, s.textes.map((t, i) => h("li", {}, h("b", {}, s.planaire ? "2p " : i ? "4p " : "2p "), t))),
+      h("ul", { class: "liste-kit" }, s.textes.map((t, i) => h("li", {}, h("b", {}, s.planaire ? "2p " : i ? "4p " : "2p "), genre(t)))),
       h("p", { class: "aide" }, "Dans la simulation (en plus du panneau) : ", effetsSim.filter((e) => e.v !== undefined).map((e) => `${e.piece ? `${e.piece}p ` : ""}${libelleEffet(e)}${e.spdMin ? ` si VIT ≥ ${e.spdMin}` : ""}${e.crMin ? ` si CRIT ≥ ${e.crMin} %` : ""}${e.ehrMin ? ` si chances d'app. ≥ ${e.ehrMin} %` : ""}${e.elationMin ? ` si Allégresse ≥ ${e.elationMin} %` : ""}${e.resMin ? ` si RÉS ≥ ${e.resMin} %` : ""}`).join(" · ") || (cat && cat.aide) || "rien de chiffrable (voir le texte)")));
   }
   corps.append(grille);

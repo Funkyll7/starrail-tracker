@@ -131,3 +131,15 @@ export function progression() {
     },
   };
 }
+
+/**
+ * Textes du jeu genrés : « {M#du pionnier}{F#de la pionnière} ». `femme` : true / false pour
+ * choisir (Pionnière = ID pair), absent pour garder les deux (« du pionnier / de la pionnière »).
+ */
+export function genre(t, femme) {
+  return String(t ?? "").replace(/\{([MF])#([^}]*)\}\{([MF])#([^}]*)\}/g, (_, g1, a, g2, b) => {
+    const m = g1 === "M" ? a : b;
+    const f = g1 === "F" ? a : b;
+    return femme === undefined ? (m === f ? m : `${m}/${f}`) : femme ? f : m;
+  }).replace(/\{[MF]#([^}]*)\}/g, "$1");
+}

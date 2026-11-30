@@ -11,7 +11,7 @@ import { importerUid, lireReponse, fusionImport, retrouver, NOM_STAT, NOM_SLOT, 
 import { NOM_KIT, cle, kitAutoDe } from "../domain/sim/profils.js";
 import { rollsActuels } from "../domain/sim/palier.js";
 import { CONES, trouverCone, seulementS1 } from "../domain/sim/catalogue-cones.js";
-import { ELEMENTS, pastilleElement, etoiles, badgeSim, badgeSource, champ } from "./commun.js";
+import { ELEMENTS, pastilleElement, etoiles, badgeSim, badgeSource, champ, genre } from "./commun.js";
 
 const etat = { filtre: "", simulesSeulement: false, apercu: null, secours: false, message: "" };
 
@@ -444,19 +444,21 @@ function blocKitOfficiel(p) {
       return;
     }
     const vus = new Set();
+    const fem = Number(id) >= 8000 ? Number(id) % 2 === 0 : undefined;
+    const g = (t) => genre(t, fem);
     const couv = couvertureDe(p);
     corps.append(
       h("p", { class: "aide" }, `${c.nom} · ${c.voie} · ${c.element} · énergie ${c.energie ?? "spéciale"} · base niv. 80 : PV ${nb(c.base80.hp)}, ATQ ${nb(c.base80.atk)}, DÉF ${nb(c.base80.def)}, VIT ${c.base80.spd}`),
       h("ul", { class: "liste-kit" }, c.competences
         .filter((x) => x.type !== "Maze" && !vus.has(x.texte) && vus.add(x.texte))
-        .map((x) => h("li", {}, h("b", {}, `${x.typeTexte || x.type} — ${x.nom}`), h("small", {}, ` (niv. ${x.niveau})`), h("div", {}, x.texte)))),
+        .map((x) => h("li", {}, h("b", {}, `${x.typeTexte || x.type} — ${g(x.nom)}`), h("small", {}, ` (niv. ${x.niveau})`), h("div", {}, g(x.texte))))),
       h("h4", {}, "Traces"),
       h("p", { class: "aide" }, "Décoche une trace non débloquée : la simulation s'en passe (enregistre la fiche pour garder le choix). Traces mineures décochées : leurs bonus sont retirés du panneau."),
       h("ul", { class: "liste-kit" }, Object.entries((TRACES_JEU[id] || {}).majeures || {}).map(([n, t]) => {
         const cb = h("input", { type: "checkbox", checked: !(p.traces && p.traces[n] === false), onchange: (e) => { p.traces = { ...(p.traces || {}), [n]: e.target.checked }; } });
         const branchee = (TRACES_BRANCHEES[p.kit] || []).includes(Number(n));
-        return h("li", {}, h("label", {}, cb, " ", h("b", {}, `${{ 1: "A2", 2: "A4", 3: "A6", 4: "Spéciale" }[n]} — ${t.nom}`)),
-          h("small", { class: "aide" }, branchee ? " (désactivable dans la simulation)" : " (toujours active dans la simulation pour l'instant)"), " : ", t.texte);
+        return h("li", {}, h("label", {}, cb, " ", h("b", {}, `${{ 1: "A2", 2: "A4", 3: "A6", 4: "Spéciale" }[n]} — ${g(t.nom)}`)),
+          h("small", { class: "aide" }, branchee ? " (désactivable dans la simulation)" : " (toujours active dans la simulation pour l'instant)"), " : ", g(t.texte));
       })),
       h("label", { class: "aide" }, h("input", { type: "checkbox", checked: !(p.traces && p.traces.mineures === false), onchange: (e) => { p.traces = { ...(p.traces || {}), mineures: e.target.checked }; } }),
         ` Traces mineures : ${Object.entries(c.statsTraces).map(([k, v]) => k === "ElationDamageAddedRatioBase" ? `Allégresse +${nb(v * 100, 1)}` : `${NOM_STAT[k] || k} +${nb(v, 1)}`).join(", ")}`),
@@ -464,7 +466,7 @@ function blocKitOfficiel(p) {
       h("p", { class: "aide" }, "Dans la simulation : ✓ effet exact · ≈ effet chiffré lu dans le texte (conditions supposées remplies) · – non modélisé. Les eidolons possédées sont en surbrillance ; l'onglet Équipes permet de simuler n'importe quel rang."),
       h("ul", { class: "liste-kit" }, c.eidolons.map((e) => h("li", { class: p.eidolon >= e.rang ? "actif" : "" },
         h("span", { class: `couv couv-${couv[e.rang] === "exact" ? "ok" : couv[e.rang] === "approché" ? "app" : "non"}`, title: couv[e.rang] }, { exact: "✓", approché: "≈", "non modélisé": "–" }[couv[e.rang]]),
-        " ", h("b", {}, `E${e.rang} ${e.nom}`), " : ", e.texte)))
+        " ", h("b", {}, `E${e.rang} ${g(e.nom)}`), " : ", g(e.texte))))
     );
   });
   return d;
