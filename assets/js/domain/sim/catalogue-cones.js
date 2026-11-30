@@ -41,47 +41,47 @@ export const CONES = [
   },
   {
     id: "sweat", voie: "Souvenir", r: 4, nom: "Sweat Now, Cry Less", motif: /sweat now|cry less/,
-    base: { hp: 847, atk: 476, def: 397 }, stats: { cr: [12] }, effets: [{ t: "dmgSiMemo", v: [0.24] }],
+    base: { hp: 847, atk: 476, def: 397 }, stats: { cr: [12] }, effets: [{ t: "dmgSiMemo", v: [0.24, 0.27, 0.3, 0.33, 0.36] }],
     texte: "CRIT +12 % ; mnémosprite présent : porteur et mnémosprite +24 % DGT",
   },
   {
     id: "victory", voie: "Souvenir", r: 4, nom: "Victory In a Blink", motif: /victory in a blink/,
-    base: { hp: 846, atk: 476, def: 396 }, stats: { cd: [12] }, effets: [{ t: "dmgAllieMem", v: [0.08] }],
+    base: { hp: 846, atk: 476, def: 396 }, stats: { cd: [12] }, effets: [{ t: "dmgAllieMem", v: [0.08, 0.1, 0.12, 0.14, 0.16] }],
     texte: "DGT CRIT +12 % ; alliés ciblés par le mnémosprite +8 % DGT 3 tours", approx: "compté sur Castorice en permanence",
   },
   {
     id: "geniuses", voie: "Souvenir", r: 4, nom: "Geniuses' Greetings", motif: /genius.*greeting/,
-    base: { hp: 952, atk: 476, def: 330 }, stats: { atk_pct: [16] }, effets: [],
-    texte: "ATQ +16 % ; après l'ultime, attaque normale +20 % (non modélisé)",
+    base: { hp: 952, atk: 476, def: 330 }, stats: { atk_pct: [16] }, effets: [{ t: "dmgBasic", v: [0.2, 0.25, 0.3, 0.35, 0.4] }],
+    texte: "ATQ +16 % ; après l'ultime, DGT d'ATQ normale +20 % (porteur et mnémosprite) 3 tours", approx: "compté en permanence",
   },
   {
     id: "flower", voie: "Souvenir", r: 4, nom: "The Flower Remembers", motif: /flower remembers/,
-    base: null, stats: { cd: [24] }, effets: [{ t: "cdMemo", v: [0.24] }],
+    base: null, stats: { cd: [24] }, effets: [{ t: "cdMemo", v: [0.24, 0.3, 0.36, 0.42, 0.48] }],
     texte: "DGT CRIT +24 % ; DGT CRIT du mnémosprite +24 %",
   },
   {
     id: "pink", voie: "Souvenir", r: 4, nom: "Fly Into a Pink Tomorrow", motif: /pink tomorrow/,
-    base: null, stats: { cd: [12] }, effets: [{ t: "equipeDmgSiRmc", v: [0.08] }],
+    base: null, stats: { cd: [12] }, effets: [{ t: "equipeDmgSiRmc", v: [0.08, 0.1, 0.12, 0.14, 0.16] }],
     texte: "DGT CRIT +12 % ; porté par le Pionnier Souvenir : +8 % DGT à toute l'équipe",
   },
   {
     id: "curtain", voie: "Souvenir", r: 5, nom: "Memory's Curtain Never Falls", motif: /curtain never falls/,
-    base: null, stats: { spd_pct: [6] }, effets: [{ t: "equipeDmg", v: [0.08] }],
+    base: null, stats: { spd_pct: [6] }, effets: [{ t: "equipeDmg", v: [0.08, 0.1, 0.12, 0.14, 0.16] }],
     texte: "VIT +6 % ; après la compétence, toute l'équipe +8 % DGT 3 tours", approx: "compté en permanence",
   },
   {
     id: "evernight", voie: "Souvenir", r: 5, nom: "To Evernight's Stars", motif: /evernight/,
-    base: null, stats: { hp_pct: [30] }, effets: [{ t: "memoIgnDef", v: [0.2] }, { t: "dmgSiMemo", v: [0.3] }],
+    base: null, stats: { hp_pct: [30] }, effets: [{ t: "memoIgnDef", v: [0.2, 0.225, 0.25, 0.275, 0.3] }, { t: "dmgSiMemo", v: [0.3, 0.375, 0.45, 0.525, 0.6] }],
     texte: "PV +30 % ; quand le mnémosprite agit : mnémosprites −20 % DÉF ennemie, porteur et mnémosprite +30 % DGT",
   },
   {
     id: "woven", voie: "Souvenir", r: 5, nom: "Time Woven into Gold", motif: /time woven/,
-    base: null, stats: { spd: [12] }, effets: [{ t: "cd", v: [0.45] }],
+    base: null, stats: { spd: [12] }, effets: [{ t: "cd", v: [0.45, 0.525, 0.6, 0.675, 0.75] }],
     texte: "VIT de base +12 ; jusqu'à 6 × 9 % DGT CRIT (porteur et mnémosprite)", approx: "cumuls comptés à 5 en moyenne",
   },
   {
     id: "reminiscence", voie: "Souvenir", r: 3, nom: "Reminiscence", motif: /reminiscence/,
-    base: null, stats: {}, effets: [{ t: "dmgSiMemo", v: [0.24] }],
+    base: null, stats: {}, effets: [{ t: "dmgSiMemo", v: [0.24, 0.27, 0.3, 0.33, 0.36] }],
     texte: "+8 % DGT par tour du mnémosprite (4 cumuls max)", approx: "compté à 3 cumuls",
   },
 
@@ -111,8 +111,8 @@ export const CONES = [
   },
   {
     id: "iftime", voie: "Harmonie", r: 5, nom: "If Time Were a Flower", motif: /if time were a flower/,
-    base: null, stats: { cd: [36] }, effets: [{ t: "energieDebut", v: [21] }],
-    texte: "DGT CRIT +36 % ; +21 énergie au départ ; Présage (buff d'équipe non vérifié, non compté)",
+    base: null, stats: { cd: [36] }, effets: [{ t: "energieDebut", v: [21, 21, 21, 21, 21] }, { t: "cdEquipe", v: [0.48, 0.6, 0.72, 0.84, 0.96] }],
+    texte: "DGT CRIT +36 % ; +21 énergie au départ ; Présage (au départ et après chaque ATQ de suivi, 2 tours) : DGT CRIT de toute l'équipe +48 %", approx: "Présage compté en permanence",
   },
   {
     id: "carve", voie: "Harmonie", r: 4, nom: "Carve the Moon, Weave the Clouds", motif: /carve the moon/,
@@ -155,8 +155,8 @@ export const CONES = [
   },
   {
     id: "nightfright", voie: "Abondance", r: 5, nom: "Night of Fright", motif: /night of fright/,
-    base: { hp: 1164, atk: 476, def: 529 }, stats: { err: [12, 14, 16, 18, 20] }, effets: [],
-    texte: "RÉG +12–20 % ; soins sur ultime allié et cumuls d'ATQ (non modélisés)",
+    base: { hp: 1164, atk: 476, def: 529 }, stats: { err: [12, 14, 16, 18, 20] }, effets: [{ t: "equipeAtkPct", v: [0.12, 0.14, 0.16, 0.18, 0.2] }],
+    texte: "RÉG +12–20 % ; chaque soin : ATQ +2,4 % (5 cumuls, 2 tours) à l'allié soigné", approx: "5 cumuls comptés sur toute l'équipe",
   },
   {
     id: "timewaits", voie: "Abondance", r: 5, nom: "Time Waits for No One", motif: /time waits/,
@@ -186,7 +186,7 @@ export const CONES = [
   },
   {
     id: "heyover", voie: "Abondance", r: 4, nom: "Hey, Over Here", motif: /hey, over here/,
-    base: { hp: 952, atk: 423, def: 396 }, stats: { hp_pct: [8, 9, 10, 11, 12], heal: [8, 9.5, 11, 12.5, 14] }, effets: [],
+    base: { hp: 952, atk: 423, def: 396 }, stats: { hp_pct: [8, 9, 10, 11, 12] }, effets: [{ t: "heal", v: [0.08, 0.095, 0.11, 0.125, 0.14] }],
     texte: "PV +8–12 % ; soins +16–28 % après la compétence", approx: "soins comptés à moitié",
   },
   {
@@ -221,8 +221,10 @@ const echapper = (t) => normal(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 for (const [id, c] of Object.entries(CONES_JEU)) {
   const deja = CONES.find((x) => x.motif.test(normal(c.nomEn)) || x.motif.test(normal(c.nom)) || normal(x.nom) === normal(c.nomEn));
   if (deja) {
+    // Stats du panneau et base : celles du jeu, à chaque superposition (exactes).
     deja.idJeu = id;
-    if (!deja.base && c.base) deja.base = c.base;
+    if (c.base) deja.base = c.base;
+    deja.stats = c.stats;
     continue;
   }
   CONES.push({

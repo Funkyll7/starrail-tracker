@@ -219,7 +219,22 @@ export class Battle {
     team.forEach((m, i) => {
       const u = this.allies[i];
       for (const e of (m.st && m.st.effets) || []) {
-        const v = e.v;
+        let v = e.v;
+        if (e.energieMin && !((u.ecost || 0) >= e.energieMin)) continue;
+        if (e.parEnergie) {
+          // « +x % par point d'énergie max » (au-delà d'un seuil éventuel), plafonné.
+          const seuil = e.auDela || 0;
+          v *= Math.max(0, Math.min(u.ecost || 0, seuil + e.parEnergie) - seuil);
+          if (e.plafondV !== undefined) v = Math.min(v, e.plafondV);
+        }
+        if (e.cible) {
+          // Bonus que le porteur donne à l'allié qu'il soutient : le plus fort en ATQ.
+          const t = this.allies.filter((x) => x !== u).sort((a, b) => b.atk - a.atk)[0];
+          if (t) this.effetGenerique(t, e.t, v);
+          continue;
+        }
+        if (e.t === "cdParElation") { u.cd += v * this.allies.filter((x) => PID_ELATION[x.name]).length; continue; }
+        if (e.t === "cdSiAha") { if (this.has("aion")) u.cd += v; continue; }
         // Effets lus dans les textes du jeu (cf. tools/extraire_equipement.py) : porteur, ou
         // toute l'équipe si `equipe`.
         if (TYPES_GENERIQUES.has(e.t) || (e.equipe && ["cd", "cr", "dmg", "heal"].includes(e.t))) {
@@ -292,6 +307,12 @@ export class Battle {
       case "defIgn": x.defIgn = (x.defIgn || 0) + v; break;
       case "resPen": x.resPen = (x.resPen || 0) + v; break;
       case "vuln": this.g.vulnGen = (this.g.vulnGen || 0) + v; break;
+      case "defIgnUlt": case "defIgnSkill": case "defIgnBasic": case "defIgnFua": case "defIgnDot": case "defIgnElation": case "defIgnRupture": {
+        const k = { defIgnUlt: "ult", defIgnSkill: "skill", defIgnBasic: "basic", defIgnFua: "fua", defIgnDot: "dot", defIgnElation: "elation", defIgnRupture: "rupture" }[t];
+        x.defIgnKind = x.defIgnKind || {};
+        x.defIgnKind[k] = (x.defIgnKind[k] || 0) + v;
+        break;
+      }
       case "dmgUlt": case "dmgSkill": case "dmgBasic": case "dmgFua": case "dmgDot": case "dmgElation": case "dmgRupture": {
         const k = { dmgUlt: "ult", dmgSkill: "skill", dmgBasic: "basic", dmgFua: "fua", dmgDot: "dot", dmgElation: "elation", dmgRupture: "rupture" }[t];
         x.dmgKind = x.dmgKind || {};
@@ -812,7 +833,7 @@ export class Battle {
       if (g.dhE1 > 0) pen += 0.18;
       if (E(dh, 6)) ign += 0.12;
     }
-    ign += (owner.defIgn || 0) + (o.def_ign2 || 0);
+    ign += (owner.defIgn || 0) + (o.def_ign2 || 0) + ((owner.defIgnKind && owner.defIgnKind[ela ? "elation" : o.dot ? "dot" : kind]) || 0);
     pen += o.res_pen || 0;
     const defm = 100 / ((90 + 20) * Math.max(0, 1 - ign) + 100);
     const over = owner.over > 0 ? 0.1 : 1;
@@ -1272,7 +1293,7 @@ export class Battle {
       const bonusFu = (fu ? (x.name === this.g.priere ? 0.3 : 0) + ((x.buffs && x.buffs.fugueBrk) > 0 ? (fu.brk >= 2.2 ? 0.12 : 0.06) : 0) : 0)
         + ((x.buffs && x.buffs.dahBrk) > 0 ? this.g.dahBrkV || 0 : 0)
         + (this.g.soutienScene > 0 ? 0.3 : 0) + (E(this.get("mcharmo"), 4) && x.name !== "mcharmo" ? 0.15 * this.get("mcharmo").brk : 0);
-      const ignE = Math.min(1, (x.defIgn || 0) + ignC);
+      const ignE = Math.min(1, (x.defIgn || 0) + ignC + ((x.defIgnKind && x.defIgnKind.rupture) || 0));
       const defm2 = 100 / ((90 + 20) * (1 - ignE) + 100);
       const vulnG = this.g.vulnGen || 0;
       const kindB = (x.dmgKind && x.dmgKind.rupture) || 0; // « DGT de rupture +X % » (équipement)
@@ -7288,7 +7309,7 @@ function T(u, n) {
   if (u && u.mem && u.owner) u = u.owner;
   return !u || !u.traces || u.traces[n] !== false;
 }
-const TYPES_GENERIQUES = new Set(["atkPct", "hpPct", "defPct", "spdPct", "brkPct", "errPct", "ehr", "elation", "defIgn", "resPen", "vuln", "dmgUlt", "dmgSkill", "dmgBasic", "dmgFua", "dmgDot", "dmgElation", "dmgRupture"]);
+const TYPES_GENERIQUES = new Set(["defIgnUlt", "defIgnSkill", "defIgnBasic", "defIgnFua", "defIgnDot", "defIgnElation", "defIgnRupture", "atkPct", "hpPct", "defPct", "spdPct", "brkPct", "errPct", "ehr", "elation", "defIgn", "resPen", "vuln", "dmgUlt", "dmgSkill", "dmgBasic", "dmgFua", "dmgDot", "dmgElation", "dmgRupture"]);
 const PID_ELATION = { perle: 104, yaoguang: 116, mcelation: 120, sparxie: 144, evanescia: 146, avw: 156, sw999: 999, aion: 1000 };
 const plMult = (p) => 1 + (5 * Math.max(0, p)) / (Math.max(0, p) + 240);
 const ALEA = (s) => [[s.choice(["boss", "L", "R"]), 1, 0]];

@@ -15,9 +15,10 @@ import { h, vider, nb } from "../core/dom.js";
 import { pastilleElement, etoiles } from "./commun.js";
 import { KIT_PAR_ID_PUBLIC, kitSimule, NOM_KIT } from "../domain/sim/profils.js";
 import { CONES, aS } from "../domain/sim/catalogue-cones.js";
-import { CAVERNES, PLANAIRES } from "../domain/sim/sets.js";
+import { CAVERNES, PLANAIRES, TYPES_2P } from "../domain/sim/sets.js";
 import { CONES_JEU, SETS_JEU } from "../domain/sim/equipement-jeu.js";
 
+const NOM_STAT_BASE = { atk_pct: "ATQ", hp_pct: "PV", def_pct: "DÉF", cr: "CRIT", cd: "DGT CRIT", spd_pct: "VIT", spd: "VIT", ehr: "chances d'app.", res: "RÉS effets", brk: "Rupture", heal: "soins", err: "RÉG", dmg: "DGT", elation: "Allégresse" };
 const cache = new Map();
 function charger(url) {
   if (!cache.has(url)) cache.set(url, fetch(url).then((r) => {
@@ -221,12 +222,23 @@ const NOMS_EFFETS = {
   equipeDmg: "DGT de l'équipe", equipeAtkPct: "ATQ de l'équipe", cdEquipe: "DGT CRIT de l'équipe", crEquipe: "CRIT de l'équipe",
   dmgUlt: "DGT d'ultime", dmgSkill: "DGT de compétence", dmgBasic: "DGT d'ATQ normale", dmgFua: "DGT d'ATQ de suivi", dmgDot: "DGT sur la durée",
   atkPct: "ATQ", hpPct: "PV", defPct: "DÉF", errPct: "RÉG", ehr: "chances d'app.", avance: "action avancée au départ",
+  defIgnUlt: "DÉF ignorée (ultime)", defIgnSkill: "DÉF ignorée (compétence)", defIgnBasic: "DÉF ignorée (ATQ normale)", defIgnFua: "DÉF ignorée (suivi)",
+  defIgnDot: "DÉF ignorée (DoT)", defIgnElation: "DÉF ignorée (comidégâts)", defIgnRupture: "DÉF ignorée (rupture)",
+  cdParElation: "DGT CRIT par perso de l'Allégresse", cdSiAha: "DGT CRIT si Aha est là", equipeAtk: "ATQ de l'équipe", equipeCd: "DGT CRIT de l'équipe",
+  cdMemo: "DGT CRIT du mnémesprit", dmgSiMemo: "DGT (mnémesprit présent)", memoIgnDef: "DÉF ignorée (mnémesprits)", energieEquipeDebut: "énergie de l'équipe au départ",
+  dmgEquipeSurUlt: "DGT de l'équipe après l'ultime", avanceEquipeSurUlt: "action de l'équipe avancée à l'ultime", dmgAllieSuivant: "DGT du prochain allié",
+  energieAttaque: "énergie par attaque", energieParCible: "énergie par cible touchée", vitEquipeSurUlt: "VIT de l'équipe à l'ultime",
+  memeElementTous: "DGT des alliés du même type", dmgAllieMem: "DGT de l'allié soutenu", equipeDmgSiRmc: "DGT de l'équipe (Pionnier Souvenir)",
 };
+const SANS_POURCENT = new Set(["energieDebut", "spd", "energieEquipeDebut", "energieAttaque", "energieParCible", "vitEquipeSurUlt", "energieAllieTour", "energieEquipeCompetence"]);
 
 export function libelleEffet(e, s = 1) {
   const v = aS(e.v, s);
-  const pct = !["energieDebut", "spd"].includes(e.t);
-  return `${NOMS_EFFETS[e.t] || e.t} ${v >= 0 ? "+" : ""}${pct ? `${nb(v * 100, 1)} %` : nb(v, 1)}`;
+  if (v === undefined || v === null) return NOMS_EFFETS[e.t] || e.t;
+  const pct = !SANS_POURCENT.has(e.t);
+  const portee = e.equipe ? " (équipe)" : e.cible ? " (allié soutenu)" : "";
+  const parE = e.parEnergie ? " par point d'énergie max" : "";
+  return `${NOMS_EFFETS[e.t] || e.t}${portee} ${v >= 0 ? "+" : ""}${pct ? `${nb(v * 100, v < 0.01 ? 2 : 1)} %` : nb(v, 1)}${parE}`;
 }
 
 async function rendreCones(ctx, corps) {
@@ -237,17 +249,20 @@ async function rendreCones(ctx, corps) {
     h("p", { class: "aide" }, `${liste.length} cônes. « simulé ✓ » : effet vérifié à la main ; « simulé ≈ » : effet chiffré lu dans le texte du jeu, conditions supposées remplies.`)));
   const grille = h("div", { class: "base-grille" });
   for (const c of liste.filter(passe)) {
-    const verifie = CONES.find((x) => x.idJeu === c.id && !x.auto);
+    const cat = CONES.find((x) => x.idJeu === c.id);
+    const verifie = cat && !cat.auto;
     const jeu = CONES_JEU[c.id];
-    const effets = jeu ? jeu.effets : [];
+    const effets = cat ? cat.effets || [] : [];
     grille.append(h("details", { class: "carte base-carte" },
       h("summary", {}, h("b", {}, c.nom), " ", etoiles(c.rarete), h("small", { class: "aide" }, ` ${VOIES[c.voie] || c.voie}`),
-        verifie ? h("span", { class: "badge badge-sim" }, "simulé ✓") : effets.length || (jeu && Object.keys(jeu.stats).length) ? h("span", { class: "badge" }, "simulé ≈") : null),
+        cat ? h("span", { class: "badge badge-sim", title: verifie ? "effet vérifié à la main (sources en bas du catalogue)" : "effet relu à la main contre le texte du jeu" }, verifie ? "simulé ✓" : "simulé ✓ relu") : null),
       h("p", { class: "aide" }, `${c.nomEn} · base niv. 80 : PV ${nb(c.base80.hp)}, ATQ ${nb(c.base80.atk)}, DÉF ${nb(c.base80.def)}`),
       h("p", {}, h("b", {}, c.passif)),
       h("ol", { class: "liste-kit" }, c.textes.map((t, i) => h("li", {}, h("small", { class: "aide" }, `S${i + 1} `), t))),
-      jeu ? h("p", { class: "aide" }, "Dans la simulation (S1 → S5) : ",
-        [...Object.entries(jeu.stats).map(([k, v]) => `${k} +${v.map((x) => nb(x, 1)).join("/")}`), ...effets.map((e) => `${libelleEffet(e, 1)} → ${nb(aS(e.v, 5) * (["energieDebut", "spd"].includes(e.t) ? 1 : 100), 1)}${e.cond ? ` (${e.cond})` : ""}`)].join(" · ") || "aucun effet chiffré") : null));
+      cat ? h("p", { class: "aide" }, "Dans la simulation (S1 → S5) : ",
+        [...Object.entries(cat.stats || {}).map(([k, v]) => `${NOM_STAT_BASE[k] || k} +${(Array.isArray(v) ? v : [v]).map((x) => nb(x, 1)).join("/")}${k === "spd" ? "" : " %"} (panneau)`),
+          ...effets.map((e) => `${libelleEffet(e, 1)}${Array.isArray(e.v) && e.v.length > 1 ? ` → S5 ${nb(aS(e.v, 5) * (SANS_POURCENT.has(e.t) ? 1 : 100), 1)}${SANS_POURCENT.has(e.t) ? "" : " %"}` : ""}`)].join(" · ") || "rien de chiffrable (voir le texte)",
+        cat.approx ? h("span", {}, ` — ${cat.approx}`) : null) : null));
   }
   corps.append(grille);
 }
@@ -264,14 +279,16 @@ async function rendreSets(ctx, corps) {
     h("p", { class: "aide" }, `${liste.filter((s) => !s.planaire).length} sets de caverne, ${liste.filter((s) => s.planaire).length} ornements planaires.`)));
   const grille = h("div", { class: "base-grille" });
   for (const s of liste.filter((x) => !etat.filtre || norm(`${x.nom} ${x.nomEn}`).includes(norm(etat.filtre)))) {
-    const verifie = [...CAVERNES, ...PLANAIRES].find((x) => x.idJeu === s.id && !x.auto);
+    const cat = [...CAVERNES, ...PLANAIRES].find((x) => x.idJeu === s.id);
+    const verifie = cat && !cat.auto;
     const jeu = SETS_JEU[s.id];
+    const effetsSim = cat ? [...((TYPES_2P[cat.deux] || {}).effets || []), ...((cat.quatre && cat.quatre.effets) || []), ...(cat.effets || [])] : [];
     grille.append(h("details", { class: "carte base-carte" },
       h("summary", {}, h("b", {}, s.nom), h("small", { class: "aide" }, s.planaire ? " ornement planaire" : " caverne"),
-        verifie ? h("span", { class: "badge badge-sim" }, "simulé ✓") : jeu && jeu.effets.length ? h("span", { class: "badge" }, "simulé ≈") : null),
+        cat ? h("span", { class: "badge badge-sim" }, verifie ? "simulé ✓" : "simulé ✓ relu") : null),
       h("p", { class: "aide" }, s.nomEn),
       h("ul", { class: "liste-kit" }, s.textes.map((t, i) => h("li", {}, h("b", {}, s.planaire ? "2p " : i ? "4p " : "2p "), t))),
-      jeu && jeu.effets.length ? h("p", { class: "aide" }, "Dans la simulation : ", jeu.effets.map((e) => `${libelleEffet(e)}${e.cond ? ` (${e.cond})` : ""}`).join(" · ")) : null));
+      h("p", { class: "aide" }, "Dans la simulation (en plus du panneau) : ", effetsSim.filter((e) => e.v !== undefined).map((e) => `${e.piece ? `${e.piece}p ` : ""}${libelleEffet(e)}${e.spdMin ? ` si VIT ≥ ${e.spdMin}` : ""}${e.crMin ? ` si CRIT ≥ ${e.crMin} %` : ""}${e.ehrMin ? ` si chances d'app. ≥ ${e.ehrMin} %` : ""}${e.elationMin ? ` si Allégresse ≥ ${e.elationMin} %` : ""}${e.resMin ? ` si RÉS ≥ ${e.resMin} %` : ""}`).join(" · ") || (cat && cat.aide) || "rien de chiffrable (voir le texte)")));
   }
   corps.append(grille);
 }

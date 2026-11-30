@@ -229,6 +229,34 @@ def base80(pid):
     return {k: round(v[k]["base"] + v[k]["step"] * 79, 1) for k in ("hp", "atk", "def")}
 
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from corrections_cones import CORR, CORR_SETS, VIT_BASE  # noqa: E402
+
+OPTS = ("equipe", "cible", "spdMin", "brkMin", "crMin", "ehrMin", "atkMin", "energieMin", "elationMin", "parEnergie", "parVit", "parCd", "auDela", "plafondV")
+
+
+def effets_relus(liste, rangs):
+    """Effets relus à la main (corrections_cones.py) → format du simulateur, par superposition."""
+    out = []
+    for item in liste:
+        t, p, o = (item + ({},))[:3] if len(item) == 2 else item
+        v = []
+        for r in rangs:
+            x = r[p - 1]
+            if o.get("n"):
+                x *= r[o["n"] - 1]
+            x *= o.get("x", 1)
+            v.append(round(x, 6))
+        e = {"t": t, "v": v, "relu": True}
+        if o.get("plafond"):
+            e["plafondV"] = [round(r[o["plafond"] - 1], 6) for r in rangs]
+        for k in OPTS:
+            if k in o:
+                e[k] = list(o[k]) if isinstance(o[k], tuple) else o[k]
+        out.append(e)
+    return out
+
+
 CONES = {}
 for cid, c in cones_fr.items():
     r = rangs_fr[cid]
@@ -237,9 +265,12 @@ for cid, c in cones_fr.items():
     CONES[cid] = {
         "nom": c["name"], "nomEn": cones_en.get(cid, {}).get("name", c["name"]), "voie": VOIES.get(c["path"], c["path"]),
         "r": c["rarity"], "base": base80(cid), "passif": r["skill"], "stats": st,
-        "effets": lire_effets(r["desc"], r["params"], sans),
+        "effets": effets_relus(CORR[cid], r["params"]) if cid in CORR else lire_effets(r["desc"], r["params"], sans),
+        "relu": cid in CORR,
         "textes": [remplir(r["desc"], p) for p in r["params"]],
     }
+    if cid in VIT_BASE:
+        CONES[cid]["stats"]["spd"] = [round(p[VIT_BASE[cid] - 1], 2) for p in r["params"]]
 
 sets_fr = charger(FR, "relic_sets")
 sets_en = charger(EN, "relic_sets") if os.path.isdir(EN) else {}
@@ -263,7 +294,17 @@ for sid, s in sets_fr.items():
             e["v"] = e["v"][0]
             e["piece"] = 2 if i == 0 else 4
             effets.append(e)
+    if sid in CORR_SETS:
+        effets = []
+        for item in CORR_SETS[sid]:
+            piece, t, v, o = (item + ({},))[:4] if len(item) == 3 else item
+            e = {"t": t, "v": round(v * o.get("x", 1), 6), "piece": piece, "relu": True}
+            for k in OPTS:
+                if k in o:
+                    e[k] = o[k]
+            effets.append(e)
     SETS[sid] = {
+        "relu": sid in CORR_SETS,
         "nom": s["name"], "nomEn": sets_en.get(sid, {}).get("name", s["name"]), "planaire": planaire,
         "deux": {k: v[0] for k, v in deux.items()}, "quatre": {k: v[0] for k, v in quatre.items()}, "effets": effets,
         "textes": s["desc"],

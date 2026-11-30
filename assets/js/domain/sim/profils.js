@@ -207,7 +207,7 @@ function effetsEquipement(perso, sets, cone, st, res) {
     else if (e.t === "dmgVit") {
       const v = st.spd >= 160 ? 0.18 : st.spd >= 135 ? 0.12 : 0;
       if (v) out.push({ t: "dmg", v });
-    } else out.push(e.equipe ? { t: e.t, v: e.v, equipe: true } : { t: e.t, v: e.v });
+    } else out.push(passer(e, echelle(e, e.v, st)));
   }
   if (cone && cone.cat) {
     for (const e of cone.cat.effets || []) {
@@ -226,10 +226,33 @@ function effetsEquipement(perso, sets, cone, st, res) {
         out.push({ t: "heal", v: Math.min(aS(e.cap, cone.s), (v * res) / 100) });
         continue;
       }
-      out.push(e.tours ? { t: e.t, v, tours: e.tours } : e.equipe ? { t: e.t, v, equipe: true } : { t: e.t, v });
+      out.push(e.tours ? { t: e.t, v, tours: e.tours } : passer(e, echelle(e, v, st), cone.s));
     }
   }
   return out;
+}
+
+/** Copie un effet pour le simulateur, avec les options qu'il évalue lui-même. */
+function passer(e, v, s = 1) {
+  const o = { t: e.t, v };
+  if (e.equipe) o.equipe = true;
+  if (e.cible) o.cible = true;
+  for (const k of ["parEnergie", "auDela", "energieMin"]) if (e[k] !== undefined) o[k] = e[k];
+  if (e.plafondV !== undefined) o.plafondV = aS(e.plafondV, s);
+  return o;
+}
+
+/** Bonus « par tranche » de VIT ou de DGT CRIT, d'après les stats du perso. */
+function echelle(e, v, st) {
+  if (e.parVit) {
+    const [seuil, pas, max] = e.parVit;
+    return v * Math.min(max, Math.max(0, Math.floor((st.spd - seuil) / pas + 1e-9)));
+  }
+  if (e.parCd) {
+    const [seuil, pas, max] = e.parCd;
+    return v * Math.min(max, Math.max(0, Math.floor((st.cd - seuil) / pas + 1e-9)));
+  }
+  return v;
 }
 
 /** Panneau sans les bonus des traces mineures (cas « traces mineures non débloquées »). */
@@ -252,6 +275,8 @@ export function sansMineures(perso, stats) {
 /** Seuils lus dans les textes du jeu (ATQ ≥ X, effet de Rupture ≥ X %, RÉS ≥ X %). */
 function conditionsOk(e, st) {
   if (e.atkMin && st.atk < e.atkMin) return false;
+  if (e.ehrMin && (st.ehr || 0) * 100 < e.ehrMin) return false;
+  if (e.elationMin && (st.elation || 0) * 100 < e.elationMin) return false;
   if (e.brkMin && (st.brk || 0) * 100 < e.brkMin) return false;
   return true;
 }
