@@ -109,6 +109,19 @@ export class Battle {
     this.appliquerEffets(team);
     this.spMax += this.spMaxBonus || 0; // Sparkle : limite de PC +2
     if (this.boucliersDepart) for (const x of this.allies) x.shield = this.boucliersDepart;
+    const pe = this.get("pela");
+    if (pe && T(pe, 2)) { // Pela, trace « Stratégie secrète » : chances d'app. de tous +10 %
+      const jq = this.get("jiaoqiu");
+      const bonusJq = (e) => Math.min(2.4, Math.max(0, Math.floor(((e || 0) - 0.8) / 0.15 + 1e-9)) * 0.6);
+      const avant = jq && T(jq, 2) ? bonusJq(jq.ehr) : 0;
+      for (const x of this.allies) x.ehr = (x.ehr || 0) + 0.1;
+      if (jq && T(jq, 2)) jq.atk += jq.batk * (bonusJq(jq.ehr) - avant);
+    }
+    for (const x of this.allies) {
+      // Traces d'aggro (même convention que les kits : « augmentée » ×3, « réduite » ×0,5).
+      if (x.name === "gepard" && T(x, 1)) x.aggro = (x.aggro || 100) * 3; // « Intégrité »
+      if ((x.name === "sushang" || x.name === "danheng") && T(x, 1)) x.aggroBas = true; // « Cœur pur » / « Dragon caché »
+    }
     if (this.torture) for (const x of this.allies) if ((x.ehr || 0) >= 0.75) x.atk += x.batk;
     if (this.departArcanes) ajoutArcanes(this, 1);
     if (this.zoneDepartHys) hysZone(this, this.get("hysilens")); // trace : zone au début du combat
@@ -125,7 +138,7 @@ export class Battle {
     if (this.cyreneDepart) {
       const cy = this.get("cyrene");
       const n = this.allies.filter((x) => x !== cy && (x.voie === "Memory" || CHRYSEENS.includes(x.name))).length;
-      cy.remi = [0, 2, 3, 6, 6][Math.min(4, n)] + (E(cy, 2) ? 12 : 0);
+      cy.remi = (T(cy, 2) ? [0, 2, 3, 6, 6][Math.min(4, n)] : 0) + (E(cy, 2) ? 12 : 0); // trace « Vagues du Temps »
       for (const x of this.allies) if (x !== cy) x.avenir = true;
       for (const x of this.extra) if (x.mem && x.owner && x.owner !== cy) x.avenir = x.avenirMemo = true;
     }
@@ -212,6 +225,8 @@ export class Battle {
       this.pcTour = (this.pcTour || 0) + 1;
       if (this.pcTour === 4) for (const x of this.allies) if (x.lcEtoiles) x.buffs.lcEtoiles = 3; // Couronne radieuse
       if (this.pcTour === 3) for (const x of this.allies) if (x.lcTengoku) x.buffs.lcTengoku = 3; // Tengoku@Stream
+      const spk = this.get("sparkle");
+      if (this.pcTour === 3 && spk && T(spk, 2)) spk.gratuit = true; // Sparkle, trace « Fleur artificielle »
     }
   }
 
@@ -560,7 +575,7 @@ export class Battle {
     }
     if (real > 0 && this.fuyuan && !this.fuyuanUrg) {
       const l = this.fuyuan.owner;
-      if (!(l.cdUrg > 0) && this.allies.some((x) => (x.hp - x.over) / x.max <= 0.6)) {
+      if (T(l, 3) && !(l.cdUrg > 0) && this.allies.some((x) => (x.hp - x.over) / x.max <= 0.6)) { // trace « Écho des cendres »
         l.cdUrg = 2;
         this.fuyuanUrg = true;
         fuyuanAttaque(this, l);
@@ -592,6 +607,11 @@ export class Battle {
 
   heal(a, amt) {
     if (E(this.get("castorice"), 4)) amt *= 1.2; // Castorice E4 : soins reçus +20 %
+    if (a.name === "bladem" && a.courroux && T(a, 2)) amt *= 1.5; // trace « Âme par mille fois reforgée »
+    if (a.name === "blade" && T(a, 2) && amt > 0) { // trace « Morts sans fin »
+      amt *= 1.2;
+      a.perdu = (a.perdu || 0) + 0.25 * amt;
+    }
     if (this.acteur && this.acteur.lcTemps && amt > 0) this.acteur.lcTempsRec += amt; // Le temps n'attend personne
     // Valkyrie du soleil et de la foudre : le porteur (ou son mnémesprit) soigne un autre allié → Bruine 2 tours.
     const soigneur = this.acteur && (this.acteur.mem && this.acteur.owner ? this.acteur.owner : this.acteur);
@@ -865,9 +885,12 @@ export class Battle {
       const bm = this.get("bladem");
       if (g.lienInc > 0) { vuln += 0.5; o.def_ign2 = (o.def_ign2 || 0) + 0.3; }
       if (bm && bm.courroux) {
-        dmg += 0.5 + (E(bm, 4) ? 0.5 : 0);
-        const autresNih = this.allies.some((x) => x !== bm && x.voie === "Warlock");
-        if (autresNih ? kind === "ult" : a === bm) dmg += 0.75;
+        if (T(bm, 3)) { // trace « Cœur par mille fois endurci »
+          dmg += 0.5;
+          const autresNih = this.allies.some((x) => x !== bm && x.voie === "Warlock");
+          if (autresNih ? kind === "ult" : a === bm) dmg += 0.75;
+        }
+        if (E(bm, 4)) dmg += 0.5;
         if (E(bm, 1)) o.res_pen = (o.res_pen || 0) + 0.2;
         if (E(bm, 2) && kind === "fua") dmg += 0.75;
       }
@@ -875,7 +898,7 @@ export class Battle {
     if (a.name === "mcdestru" && a.ruptN > 0 && a.scaleAtk) base *= 1 + (0.2 * a.ruptN * a.batk) / Math.max(1, a.atk);
     const ci = this.get("cipher");
     if (ci) {
-      vuln += 0.4; // trace de Cipher
+      if (T(ci, 3)) vuln += 0.4; // trace « Habileté céleste »
       if (a === ci && (a.buffs.cipherAtk || 0) > 0) base *= 1 + (0.3 * a.batk) / Math.max(1, a.atk);
       if (a === ci && (a.buffs.cipherE1 || 0) > 0) base *= 1 + (0.8 * a.batk) / Math.max(1, a.atk);
       if (E(ci, 2)) vuln += 0.3;
@@ -1041,8 +1064,8 @@ export class Battle {
         if (this.broken) {
           sb += owner.superRupture > 0 ? owner.superRupture : 0;
           if (this.has("fugue")) sb += 1;
-          if (owner.name === "rappa" && owner.sceau) sb += 0.6;
-          if (g.soutienScene > 0) sb += 1.4; // Pionnier (Harmonie) : rupture extrême, +40 % avec 3 ennemis
+          if (owner.name === "rappa" && owner.sceau && T(owner, 2)) sb += 0.6; // trace « Résonance des mers »
+          if (g.soutienScene > 0) sb += 1 + (T(this.get("mcharmo"), 1) ? 0.4 : 0); // Pionnier (Harmonie) : rupture extrême ; trace « Danse avec moi » +40 % (3 ennemis)
           if (dah && (g.partenaire === owner.name || E(dah, 1))) sb += 0.6 * (E(dah, 1) && g.partenaire === owner.name ? 1.4 : 1);
         } else if (dah && this.frag && g.dahZone > 0 && g.partenaire === owner.name) sb += 0.6;
         if (sb) total += NIV80 * ((tg * brkEff) / 10) * (1 + owner.brk + (dah && g.partenaire === owner.name && E(dah, 6) ? 1.5 : 0)) * sb * defm * resm * vuln * bossm;
@@ -1094,7 +1117,7 @@ export class Battle {
     }
     if (this.cipherCompte && this.has("cipher")) {
       const ci = this.get("cipher");
-      const f = targets[0][0] === "boss" ? 0.12 : 0.08;
+      const f = targets[0][0] === "boss" ? 0.12 : T(ci, 2) ? 0.08 : 0; // trace « Trois cents roublards »
       ci.record = (ci.record || 0) + total * f * (1 + 0.5 * cipherVit(ci)) * (E(ci, 1) ? 1.5 : 1);
     }
     if (re && E(re, 1) && this.gaz) re.e1Rec = (re.e1Rec || 0) + total; // Robin • Estivaria E1 : les Gazouilleurs enregistrent
@@ -1124,7 +1147,12 @@ export class Battle {
       }
       if (this.has("tribbie") && a.name !== "tribbie" && T(this.get("tribbie"), 3)) this.get("tribbie").energy += 1.5 * targets.length;
       if (rb && owner.name !== "robin") rb.energy += E(rb, 2) ? 3 : 2; // talent de Robin (E2 : +1)
-      if (g.besot > 0) this.heal(owner, nv(this.get("gallagher"), 640, "Talent"));
+      if (g.besot > 0) {
+        const ga = this.get("gallagher");
+        this.heal(owner, nv(ga, 640, "Talent"));
+        // Trace « Santé ! » : Coup de fouet sur un ennemi ivre → le soin du talent s'applique aussi aux coéquipiers.
+        if (owner === ga && ga.fouet && kind === "basic" && T(ga, 3)) for (const x of this.allies) if (x !== ga) this.heal(x, nv(ga, 640, "Talent"));
+      }
       if (lu && (lu.buffs.field || 0) > 0) {
         this.heal(owner, (lu.atk * nv(lu, 0.18, "Talent") + nv(lu, 240, "Talent")) * (1 + lu.healB));
         // Trace « Sanctifié » : les autres alliés récupèrent 7 % de l'ATQ de Luocha + 93.
@@ -1239,6 +1267,10 @@ export class Battle {
         hnLibre(this, hn);
       }
     }
+    if (attack && kind === "fua" && this.has("aventurine") && (owner.shield || 0) > 0) {
+      const av = this.get("aventurine");
+      if (av !== owner && T(av, 3) && (av.bingo || 0) < 3) { av.bingo = (av.bingo || 0) + 1; av.stacks += 1; } // « Bingo ! »
+    }
     if (attack && this.has("robinest")) {
       const re = this.get("robinest");
       reEntrain(this, re, 1 + (g.invite === owner.name ? 2 : 0), owner);
@@ -1253,7 +1285,7 @@ export class Battle {
       if (!ci.suiviFait && !this.cipherEnCours) {
         ci.suiviFait = true;
         this.cipherEnCours = true;
-        this.hit(ci, ci.atk * (nv(ci, 1.5, "Talent") + (E(ci, 6) ? 3.5 : 0)), "quantum", [["boss", 1, 10]], { kind: "fua", cd_bonus: 1 });
+        this.hit(ci, ci.atk * (nv(ci, 1.5, "Talent") + (E(ci, 6) ? 3.5 : 0)), "quantum", [["boss", 1, 10]], { kind: "fua", cd_bonus: T(ci, 3) ? 1 : 0 });
         if (E(ci, 1)) ci.buffs.cipherE1 = 3;
         this.cipherEnCours = false;
       }
@@ -1396,18 +1428,20 @@ export class Battle {
     const mcd = this.get("mcdestru");
     if (mcd && par === mcd && mcd.ruptN < 2) {
       mcd.ruptN += 1;
+      if (T(mcd, 2)) mcd.df += 0.1 * (mcd.bdef || mcd.df / 2); // trace « Ténacité » : DÉF +10 % par cumul
       mcd.df += 0.1 * (mcd.dfBase || mcd.df / 2);
     }
     const mch = this.get("mcharmo");
     if (mch) {
       this.gain(mch, 10);
-      this.boss.av += (0.3 * 10000) / this.boss.spd;
+      if (T(mch, 3)) this.boss.av += (0.3 * 10000) / this.boss.spd; // trace « Chapeau bas »
     }
     const rp = this.get("rappa");
     if (rp) {
       this.g.rappaBrk = 2;
-      rp.charge = Math.min(E(rp, 6) ? 15 : 10, rp.charge + 2); // ennemi élite : +1 charge de plus et +10 énergie
-      this.gain(rp, 10);
+      // Trace « Hauteurs célestes » : ennemi élite → +1 charge de plus et +10 énergie.
+      rp.charge = Math.min(E(rp, 6) ? 15 : 10, rp.charge + (T(rp, 1) ? 2 : 1));
+      if (T(rp, 1)) this.gain(rp, 10);
     }
     const sw = this.get("silverwolf");
     if (sw && appliqueSi(this, sw, sw.renforce ? 1 : 0.65)) this.g[["bugAtk", "bugDef", "bugVit"][Math.floor(this.rand() * 3)]] = 4;
@@ -1653,7 +1687,7 @@ export class Battle {
     const live = this.cibles(); // alliés présents + Mem (« en Retrait » : hors d'atteinte)
     for (let i = 0; i < 2; i++) {
       const a = this.cibleBoss(live);
-      this.lose(a, (BOSS_ATK * 3 * (1 - dfEff(a) / (dfEff(a) + 1100)) * this.reducBoss(true) + (this.frag ? a.max * 0.08 * this.reducBoss(false) : 0)) * this.reducSubie(a));
+      this.lose(a, (BOSS_ATK * 3 * (1 - dfEff(a) / (dfEff(a) + 1100)) * this.reducBoss(true) + (this.frag ? a.max * 0.08 * this.reducBoss(false) : 0)) * this.reducSubie(a, "bras"));
       this.apresAttaqueEnnemie(i === 0 ? "L" : "R", [a]);
     }
   }
@@ -1689,7 +1723,7 @@ export class Battle {
 
   /** Cible d'une attaque unique : tirée au prorata de l'aggro (Destruction 125, Préservation 150…). */
   cibleBoss(live) {
-    const poids = live.map((a) => (a.aggro || 100) * (1 + (a.aggroLc || 0)) * (a.aggroMult || 1));
+    const poids = live.map((a) => (a.aggro || 100) * (1 + (a.aggroLc || 0)) * (a.aggroMult || 1) * (a.aggroBas && (a.hp - (a.over || 0)) / a.max <= 0.5 ? 0.5 : 1));
     let x = this.rand() * poids.reduce((t, v) => t + v, 0);
     for (let i = 0; i < live.length; i++) {
       x -= poids[i];
@@ -1699,8 +1733,10 @@ export class Battle {
   }
 
   /** Réduction des DGT subis propre à l'allié (Clara…). */
-  reducSubie(a) {
+  reducSubie(a, src = "boss") {
     let f = 1;
+    // Le Fossoyeur, trace « Panier de crabes » : en Confrontation (avec le boss), DGT des autres (les bras) −30 %.
+    if (a.name === "boothill" && this.g.confront > 0 && src !== "boss" && T(a, 2)) f *= 0.7;
     // Cônes : DGT subis réduits (Choix de Landau, Texture des souvenirs sous bouclier), RÉS de type de
     // toute l'équipe (Premier jour de ma nouvelle vie), Nous sommes le feu (5 premiers tours).
     if (a.lcDgtSubis) f *= 1 - a.lcDgtSubis;
@@ -1734,7 +1770,7 @@ export class Battle {
     const mp = this.get("mcpreserv");
     if (mp && cibles.includes(mp)) mp.magma = Math.min(8, mp.magma + 1);
     const bmz = this.get("bladem");
-    if (bmz && bmz.courroux && cibles.includes(bmz)) {
+    if (bmz && bmz.courroux && T(bmz, 2) && cibles.includes(bmz)) {
       this.g.lienInc = 2;
       bmCharge(this, bmz);
     }
@@ -2174,8 +2210,10 @@ function mom(s, a) {
   const gi = s.get("gilgamesh");
   if (gi && a !== gi) {
     gi.buffs.gilUlt = 4;
-    gilInteret(s, gi, 2);
-    s.gain(gi, (0.3 * (a.ecost || 0)) / (1 + (gi.err || 0)));
+    if (T(gi, 1)) { // trace « Incipit épique »
+      gilInteret(s, gi, 2);
+      s.gain(gi, (0.3 * (a.ecost || 0)) / (1 + (gi.err || 0)));
+    }
   }
   const hh = s.get("huohuo");
   if (hh && a !== hh) huoDivine(s, hh, a);
@@ -2736,6 +2774,7 @@ KITS.aventurine = {
       s.gain(a, 20);
     }
     if (s.g.avE2 > 0) s.g.avE2 -= 1;
+    a.bingo = 0; // trace « Bingo ! » : compteur remis à zéro (au tour d'Aventurine)
     a.stacks += 3; // contre-attaque (Blind Bet) : 7 rebonds de 25 % DÉF (E4 : +3 rebonds, DÉF +40 %)
     if (a.stacks >= 7) {
       a.stacks = 0;
@@ -2745,6 +2784,12 @@ KITS.aventurine = {
       for (let i = 0; i < n; i++) s.hit(a, a.df * nv(a, 0.25, "Talent"), "imag", [[s.choice(["boss", "L", "R"]), 1, 3]], { kind: "fua", attack: false });
       a.df = df0;
       s.attacks += 1;
+      if (T(a, 3)) { // trace « Bingo ! » : Mise renforcée de 7 % DÉF + 96 à tous, et autant au plus faible
+        const v = a.df * 0.07 + 96;
+        for (const x of s.allies) x.shield = Math.min(2 * bouclierAv(a), (x.shield || 0) + v);
+        const bas = s.allies.reduce((m, x) => ((x.shield || 0) < (m.shield || 0) ? x : m), s.allies[0]);
+        bas.shield = Math.min(2 * bouclierAv(a), (bas.shield || 0) + v);
+      }
     }
   },
 };
@@ -4906,7 +4951,9 @@ KITS.welt = {
 const VOIES_DPS = ["Mage", "Warrior", "Rogue", "Memory", "Elation"];
 function marchFrappe(s, a, m, mult, opt = {}) {
   const dps = !m || VOIES_DPS.includes(m.voie);
-  s.hit(a, a.atk * mult, "imag", [["boss", 1, dps ? 5 : 10]], { kind: "basic", ...opt });
+  // Trace « Frappe minutieuse » : réduit la robustesse si le boss est faible au type du Maître.
+  const minut = T(a, 2) && m && s.hasWeak("boss", m.elem);
+  s.hit(a, a.atk * mult, "imag", [["boss", 1, dps ? 5 : 10]], { kind: "basic", ...(minut ? { ignore_weak: true } : {}), ...opt });
   if (dps && m) s.hit(a, a.atk * 0.2, m.elem, [["boss", 1, 0]], { kind: "other", attack: false });
 }
 function marchUlt(s, a, free = false) {
@@ -5299,7 +5346,7 @@ function saberRes(s, a, n) {
 }
 function saberUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
-    if (!free) a.energy = Math.min(E(a, 6) ? 200 : 120, Math.max(0, a.energy - a.ecost)) + 5;
+    if (!free) a.energy = Math.min(E(a, 6) ? 200 : T(a, 2) ? 120 : 0, Math.max(0, a.energy - a.ecost)) + 5; // trace « Bénédiction du lac »
     const opt = { kind: "ult", dmg_bonus: E(a, 1) ? 0.6 : 0, res_pen: (E(a, 6) ? 0.2 : 0) };
     s.hit(a, a.atk * nv(a, 2.8, "Ultra"), "wind", AOE(20), opt);
     for (let i = 0; i < 10; i++) s.hit(a, a.atk * nv(a, 1.1, "Ultra"), "wind", [[s.choice(["boss", "L", "R"]), 1, 3]], { ...opt, attack: false });
@@ -5311,7 +5358,7 @@ function saberUlt(s, a, free = false) {
 }
 KITS.saber = {
   make: (s, st) => {
-    const u = unit("saber", "wind", st, { energy: 216, ecost: 360, res: 1, deluge: true });
+    const u = unit("saber", "wind", st, { energy: st.traces && st.traces[2] === false ? 180 : 216, ecost: 360, res: 1, deluge: true }); // trace « Bénédiction du lac » : 60 %
     if (T(u, 1)) u.cr += 0.2; // trace « Chevalier du dragon »
     return u;
   },
@@ -5748,14 +5795,16 @@ KITS.huohuo = {
  * trace ; E2 DÉF ignorée 20 %). Ultime (240 d'énergie, en consomme 120) : Parade (provoque tous
  * les ennemis, DGT subis −20 %) ; le contre suivant devient Sens de l'éradication (220 % + 110 %,
  * puis 6 × 72 % ; E1 +3 frappes, +20 %), DGT CRIT +100 % ; sans contre, Sens de l'entaille à la
- * fin. DGT de ces contres = DGT d'ultime. Compétence : soin 30 % ATQ + 200, 120 % + 60 %. */
-function yunliContre(s, a, src, renf) {
+ * fin (220 % + 110 %, sans les 6 frappes ; trace : le suivant devient Sens de l'éradication).
+ * DGT de ces contres = DGT d'ultime. Compétence : soin 30 % ATQ + 200, 120 % + 60 %. */
+function yunliContre(s, a, src, renf, entaille = false) {
   const e2 = E(a, 2) ? 0.2 : 0;
   const atk = a.atk + ((a.buffs.yunliAtk || 0) > 0 ? 0.3 * a.batk : 0);
   if (renf) {
     const o = { kind: "ult", cd_bonus: 1, def_ign: e2, dmg_bonus: E(a, 1) ? 0.2 : 0 };
     s.hit(a, atk * nv(a, 2.2, "Ultra"), "phys", [[src, 1, 20], ...["boss", "L", "R"].filter((x) => x !== src).map((x) => [x, 0.5, 10])], o);
-    for (let i = 0; i < 6 + (E(a, 1) ? 3 : 0); i++) s.hit(a, atk * nv(a, 0.72, "Ultra"), "phys", [[s.choice(["boss", "L", "R"]), 1, 3]], { ...o, attack: false });
+    // Sens de l'entaille (sans contre) : pas des 6 frappes de Sens de l'éradication.
+    if (!entaille) for (let i = 0; i < 6 + (E(a, 1) ? 3 : 0); i++) s.hit(a, atk * nv(a, 0.72, "Ultra"), "phys", [[s.choice(["boss", "L", "R"]), 1, 3]], { ...o, attack: false });
   } else {
     s.hit(a, atk * nv(a, 1.2, "Talent"), "phys", [[src, 1, 10], ...["boss", "L", "R"].filter((x) => x !== src).map((x) => [x, 0.5, 5])], { kind: "fua", def_ign: e2 });
   }
@@ -5778,7 +5827,10 @@ KITS.yunli = {
       // Pas de contre pendant la Parade : Sens de l'entaille à la fin.
       a.parade = false;
       a.aggroMult = 1;
-      yunliContre(s, a, "boss", true);
+      // Trace « Roue enflammée » : après un Sens de l'entaille, le suivant devient Sens de l'éradication.
+      const erad = T(a, 1) && a.entailleAvant;
+      a.entailleAvant = !erad;
+      yunliContre(s, a, "boss", true, !erad);
     }
     yunliUlt(s, a);
     if (s.peutPC()) {
@@ -6219,7 +6271,7 @@ function implanter(s, cible, elem, tours) {
   g.implant ||= { boss: {}, L: {}, R: {} };
   const neuf = !(g.implant[cible][elem] > 0) && !s.hasWeak(cible, elem);
   g.implant[cible][elem] = Math.max(g.implant[cible][elem] || 0, tours);
-  if (neuf && s.has("dahlia")) dahliaImplant(s);
+  if (neuf && s.has("dahlia")) dahliaImplant(s, cible);
   return neuf;
 }
 function nbFaiblesses(s, cible) {
@@ -6424,11 +6476,23 @@ KITS.rappa = {
  * (E4 +5), 200 % de rupture extrême sur un ennemi en Rupture, 1 fois par tour ; 1 PC toutes les 2.
  * Traces : départ : effet de Rupture des autres + 24 % du sien + 50 % ; Faiblesse implantée →
  * VIT +30 % 2 tours. E2 toutes RÉS −20 % ; E6 Partenaires +150 % d'effet de Rupture. */
-function dahliaImplant(s) {
+function dahliaImplant(s, cible = "boss") {
   const d = s.get("dahlia");
-  if (!d) return;
+  if (!d || !T(d, 3)) return; // trace « Changement de cavalier »
   if (!((d.buffs.dahVit || 0) > 0)) changerVit(d, 0.3 * d.vitBase);
   d.buffs.dahVit = 3;
+  const att = s.acteur && (s.acteur.mem ? s.acteur.owner : s.acteur);
+  if (att && att.elem === "fire" && !s.dahEnCours) {
+    // Attaquant de feu : −20 de robustesse fixes sur la cible, +10 % d'énergie max (50 % au plus).
+    s.dahEnCours = true;
+    s.hit(d, 0, "fire", [[cible, 0, 20]], { kind: "other", attack: false, ignore_weak: true });
+    s.dahEnCours = false;
+    const e = Math.min(0.1 * d.ecost, 0.5 * d.ecost - (d.dahT3E || 0));
+    if (e > 0) {
+      d.dahT3E = (d.dahT3E || 0) + e;
+      d.energy += e;
+    }
+  }
 }
 function dahliaSuivi(s, d) {
   if (d.suiviFait) return;
@@ -6441,7 +6505,7 @@ function dahliaSuivi(s, d) {
     if (casse) s.pool -= NIV80 * 0.3 * (1 + d.brk) * 2 * 0.5;
   }
   d.suivis = (d.suivis || 0) + 1;
-  if (d.suivis % 2 === 0) s.gagnePC();
+  if (d.suivis % 2 === 0 && T(d, 2)) s.gagnePC(); // trace « Pleurs, âme éteinte »
   if (E(d, 4)) s.g.dahVuln = 2;
 }
 function dahliaUlt(s, a, free = false) {
@@ -6577,7 +6641,7 @@ function anaxaFrappe(s, a, c, mult, kind, attack) {
     kind, attack,
     dmg_bonus: (n >= 5 ? 0.3 : 0) + (kind === "skill" ? 0.6 : 0),
     cd_bonus: erudits === 1 || E(a, 6) ? 1.4 : 0,
-    def_ign: 0.04 * Math.min(7, n),
+    def_ign: T(a, 3) ? 0.04 * Math.min(7, n) : 0, // trace « Métamorphose intrinsèque »
     extra_mult: E(a, 6) ? 1.3 : 1,
   });
   return n >= 5;
@@ -6617,7 +6681,7 @@ KITS.anaxa = {
   ult: anaxaUlt,
   turn(s, a) {
     if (s.g.odeVerite > 0) s.g.odeVerite = 0;
-    if (nbFaiblesses(s, "boss") < 5) s.gain(a, 30);
+    if (T(a, 1) && nbFaiblesses(s, "boss") < 5) s.gain(a, 30); // trace « Vagabond signifiant »
     anaxaUlt(s, a);
     if (s.peutPC()) {
       s.depensePC();
@@ -6633,7 +6697,7 @@ KITS.anaxa = {
       const rev = anaxaFrappe(s, a, "boss", nv(a, 1, "Normal"), "basic", true);
       if (rev) anaxaCompetence(s, a);
       s.gagnePC();
-      s.gain(a, 30);
+      s.gain(a, 20 + (T(a, 1) ? 10 : 0)); // trace « Vagabond signifiant » : ATQ normale +10
       a.lastBasic = true;
     }
   },
@@ -7109,7 +7173,7 @@ function ashUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     s.g.appat = true;
     s.hit(a, a.atk * nv(a, 4, "Ultra"), "light", [["boss", 1, 30]], { kind: "ult" });
-    ashGour(a, 2);
+    if (T(a, 1)) ashGour(a, 2); // trace « Voie de la damnation »
     ashSuivi(s, a, true);
     a.charges = Math.min(3, a.charges + 3);
     if (E(a, 4)) a.buffs.ashE4 = 4;
@@ -7128,7 +7192,7 @@ KITS.ashveil = {
       s.g.appat = true;
       s.hit(a, a.atk * (nv(a, 2, "BPSkill") + (deja ? nv(a, 1, "BPSkill") : 0)), "light", [["boss", 1, 20]], { kind: "skill" });
       if (deja) s.gagnePC();
-      ashGour(a, 1);
+      if (T(a, 1)) ashGour(a, 1); // trace « Voie de la damnation »
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
@@ -7306,7 +7370,8 @@ KITS.mcharmo = {
         s.gagnePC();
       }
       const n = 5 + (E(a, 6) ? 2 : 0);
-      for (let i = 0; i < n; i++) s.hit(a, a.atk * nv(a, 0.5, "BPSkill"), "imag", [[i === 0 ? "boss" : s.choice(["boss", "L", "R"]), 1, i === 0 ? 20 : 5]], { kind: "skill", attack: i === 0 });
+      // Trace « Ovation » : robustesse de la 1re instance ×2.
+      for (let i = 0; i < n; i++) s.hit(a, a.atk * nv(a, 0.5, "BPSkill"), "imag", [[i === 0 ? "boss" : s.choice(["boss", "L", "R"]), 1, i === 0 ? (T(a, 2) ? 20 : 10) : 5]], { kind: "skill", attack: i === 0 });
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
@@ -7350,7 +7415,7 @@ function bmFin(s, a) {
   a.aggroMult = 1;
   a.cr -= 0.2;
   a.cd -= 0.6;
-  a.energy = Math.max(a.energy, 0.75 * a.ecost);
+  if (T(a, 1)) a.energy = Math.max(a.energy, 0.75 * a.ecost);
   if (s.compteBm) {
     s.compteBm.alive = false;
     s.extra.splice(s.extra.indexOf(s.compteBm), 1);
@@ -7359,14 +7424,14 @@ function bmFin(s, a) {
 }
 function bmUlt(s, a, free = false) {
   if (!(free || a.energy >= a.ecost)) return;
-  if (!free) a.energy = Math.min(80, a.energy - a.ecost) + 5;
+  if (!free) a.energy = (T(a, 1) ? Math.min(80, a.energy - a.ecost) : 0) + 5;
   if (a.courroux) {
     s.hit(a, a.max * nv(a, 3.5, "Ultra"), "fire", AOE(30), { kind: E(a, 2) ? "fua" : "ult" });
   } else {
     s.g.lienInc = 2;
     s.lose(a, a.max * 0.2, true);
     a.courroux = true;
-    a.aggroMult = 4;
+    a.aggroMult = T(a, 2) ? 4 : 1; // trace « Âme par mille fois reforgée »
     a.cr += 0.2;
     a.cd += 0.6;
     const c = new U({ name: "comptebm", elem: "fire", hp: 1, spd: 70, energy: null, owner: a });
@@ -7377,7 +7442,8 @@ function bmUlt(s, a, free = false) {
   tribbieFua(s, a);
 }
 KITS.bladem = {
-  make: (s, st) => unit("bladem", "fire", st, { energy: 120, ecost: 160, charge: 0 }),
+  // Trace « Corps par mille fois poli » : 75 % d'énergie au départ (sinon 50 %), 80 d'excédent.
+  make: (s, st) => unit("bladem", "fire", st, { energy: st.traces && st.traces[1] === false ? 80 : 120, ecost: 160, charge: 0 }),
   ult: bmUlt,
   turn(s, a) {
     if (s.g.lienInc > 0) s.g.lienInc -= 1;
@@ -7417,7 +7483,7 @@ function rinUlt(s, a, free = false) {
     s.hit(a, a.atk * nv(a, 6, "Ultra"), "quantum", [["boss", 1, 30], ["L", nv(a, 2, "Ultra") / nv(a, 6, "Ultra"), 20], ["R", nv(a, 2, "Ultra") / nv(a, 6, "Ultra"), 20]], { kind: "ult" });
     s.gagnePC();
     s.g.rinVuln = 3;
-    a.pm += E(a, 6) ? 24 : 12;
+    if (T(a, 3)) a.pm += E(a, 6) ? 24 : 12; // trace « Prospérité et abondance »
     if (E(a, 6)) a.av = 0;
     mom(s, a);
     tribbieFua(s, a);
@@ -7498,7 +7564,7 @@ function gilUlt(s, a, free = false) {
     const o = { kind: "ult", dmg_bonus: (a.buffs.gilUlt || 0) > 0 ? 0.4 : 0, cd_bonus: T(a, 2) ? 0.25 * (a.cdGagne || 0) : 0 };
     s.hit(a, a.atk * nv(a, 4, "Ultra"), "light", AOE(30), o);
     for (let i = 0; i < 10; i++) s.hit(a, a.atk * (nv(a, 1, "Ultra") + (E(a, 6) ? 0.8 : 0)), "light", [[s.choice(["boss", "L", "R"]), 1, 3]], { ...o, attack: false });
-    gilInteret(s, a, 2 + (E(a, 2) ? 5 : 0));
+    gilInteret(s, a, (T(a, 1) ? 2 : 0) + (E(a, 2) ? 5 : 0)); // trace « Incipit épique »
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -7849,21 +7915,21 @@ const NIV80_ELATION = 7535.107;
 /** Traces majeures que les kits savent désactiver (les autres restent toujours actives). */
 export const TRACES_BRANCHEES = {
   rmc: [1, 2, 3, 4], aion: [1, 2, 3],
-  feixiao: [1, 2, 3], gallagher: [1, 2], aventurine: [1, 2], robin: [1, 2, 3], acheron: [1, 2, 3],
-  ruanmei: [1, 2, 3], sunday: [1, 2], luocha: [2], tribbie: [1, 2, 3], jiaoqiu: [1, 2], pela: [1],
+  feixiao: [1, 2, 3], gallagher: [1, 2, 3], aventurine: [1, 2, 3], robin: [1, 2, 3], acheron: [1, 2, 3],
+  ruanmei: [1, 2, 3], sunday: [1, 2], luocha: [2], tribbie: [1, 2, 3], jiaoqiu: [1, 2], pela: [1, 2],
   blackswan: [1, 2, 3], kafka: [1, 3], himeko: [1, 2, 3], theherta: [1, 2, 3], phainon: [1, 2, 3], moze: [1, 2, 3],
   luciole: [1, 2, 3], seele: [2, 3], archer: [1, 2, 3], danhengpt: [1, 2, 3], castorice: [1, 2, 3],
-  gepard: [3], bailu: [1, 2, 3], luka: [2, 3], hanya: [1, 3], natasha: [2, 3], hook: [1, 3], fuxuan: [1, 2],
+  gepard: [1, 3], bailu: [1, 2, 3], luka: [2, 3], hanya: [1, 3], natasha: [2, 3], hook: [1, 3], fuxuan: [1, 2],
   clara: [3], bronya: [1, 2, 3], hysilens: [1, 2, 3], yanqing: [1, 3], dhil: [1, 3], welt: [1, 2, 3],
-  guinaifen: [1, 2, 3], asta: [1, 2, 3], lynx: [1, 3], tingyun: [1, 2, 3], sampo: [1, 2, 3], march: [1, 3],
-  qingque: [1, 2, 3], sushang: [2, 3], serval: [1, 2], danheng: [2, 3], xueyi: [1, 2, 3], aglaea: [1, 2],
-  sparxie: [1, 3], yaoguang: [1], perle: [1, 2, 3], sw999: [1, 2, 3], evanescia: [1, 2], avw: [1, 2, 3], mcelation: [1],
-  herta: [1, 3], saber: [1, 3], topaz: [1, 2, 3], jingyuan: [1, 2, 3], blade: [1, 3], yukong: [2, 3],
-  jingliu: [1, 2, 3], huohuo: [1, 2, 3], yunli: [2, 3], lingsha: [1, 2], fugue: [1, 2, 3], argenti: [1, 2, 3],
-  ratio: [1, 2, 3], sparkle: [1, 3], micha: [1, 2, 3], jade: [1, 2, 3], silverwolf: [1, 2, 3], boothill: [1, 3],
-  dahlia: [1], mydei: [3], anaxa: [2], cipher: [1], hyacine: [1, 3], nocterna: [1, 2, 3], mcdestru: [1, 3],
-  rappa: [3], cerydra: [1, 2, 3], cyrene: [1, 3], himekonova: [1, 2, 3], ashveil: [2, 3], rin: [1, 2], gilgamesh: [2, 3], robinest: [1, 2, 3], march7p: [3],
-  mcpreserv: [1, 2, 3],
+  guinaifen: [1, 2, 3], asta: [1, 2, 3], lynx: [1, 3], tingyun: [1, 2, 3], sampo: [1, 2, 3], march: [1, 2, 3],
+  qingque: [1, 2, 3], sushang: [1, 2, 3], serval: [1, 2], danheng: [1, 2, 3], xueyi: [1, 2, 3], aglaea: [1, 2],
+  sparxie: [1, 2, 3], yaoguang: [1, 2, 3], perle: [1, 2, 3], sw999: [1, 2, 3], evanescia: [1, 2, 3], avw: [1, 2, 3], mcelation: [1, 2, 3],
+  herta: [1, 3], saber: [1, 2, 3], topaz: [1, 2, 3], jingyuan: [1, 2, 3], blade: [1, 2, 3], yukong: [2, 3],
+  jingliu: [1, 2, 3], huohuo: [1, 2, 3], yunli: [1, 2, 3], lingsha: [1, 2, 3], fugue: [1, 2, 3], argenti: [1, 2, 3],
+  ratio: [1, 2, 3], sparkle: [1, 2, 3], micha: [1, 2, 3], jade: [1, 2, 3], silverwolf: [1, 2, 3], boothill: [1, 2, 3],
+  dahlia: [1, 2, 3], mydei: [3], anaxa: [1, 2, 3], cipher: [1, 2, 3], hyacine: [1, 3], nocterna: [1, 2, 3], mcdestru: [1, 2, 3],
+  rappa: [1, 2, 3], cerydra: [1, 2, 3], cyrene: [1, 2, 3], himekonova: [1, 2, 3], ashveil: [1, 2, 3], rin: [1, 2, 3], gilgamesh: [1, 2, 3], robinest: [1, 2, 3], march7p: [3],
+  mcpreserv: [1, 2, 3], mcharmo: [1, 2, 3], bladem: [1, 2, 3],
 };
 /**
  * Traces sans effet sur le combat simulé (purification, résistance aux contrôles, ennemi vaincu,
@@ -7872,6 +7938,7 @@ export const TRACES_BRANCHEES = {
 export const TRACES_SANS_EFFET = {
   sunday: [3], luocha: [1, 3], kafka: [2], jiaoqiu: [3], pela: [3], seele: [1], gepard: [2], luka: [1],
   hanya: [2], natasha: [1], hook: [2], fuxuan: [3], clara: [1, 2], yanqing: [2], dhil: [2], lynx: [2], serval: [3], arlan: [1, 2, 3], herta: [2], yukong: [1], mydei: [1, 2], aglaea: [3], march7p: [1],
+  hyacine: [2],
 };
 /* ------------------------------------------------------------------------------------------
  * Cônes à condition suivie en combat (relus le 2026-11-30, cf. tools/corrections_cones.py).
@@ -8297,7 +8364,7 @@ function gainCB(s, u, amt, src = null) {
     if (amt <= 0) return;
     u.cb.push({ amt, t: Infinity });
   } else {
-    const t = 2 + (u.name === "yaoguang" || u.name === "avw" ? 1 : 0) + (u.name === "evanescia" && E(u, 6) ? 1 : 0);
+    const t = 2 + ((u.name === "yaoguang" && T(u, 3)) || u.name === "avw" ? 1 : 0) + (u.name === "evanescia" && E(u, 6) ? 1 : 0); // Yao Guang, trace « Fortune réunie »
     u.cb.push({ amt, t, neuf: s.acteur === u });
   }
   // Evanescia : Banger absolu obtenu → autant d'énergie (100 max par gain).
@@ -8331,7 +8398,7 @@ function tickCB(s, u) {
     else if (--c.t > 0) garde.push(c);
     else {
       const ev = s.get("evanescia");
-      if (ev && ev !== u) gainCB(s, ev, c.amt * 0.5 * (E(ev, 2) ? 2 : 1), "eva"); // trace : Banger qui prend fin
+      if (ev && ev !== u && T(ev, 3)) gainCB(s, ev, c.amt * 0.5 * (E(ev, 2) ? 2 : 1), "eva"); // trace « Meilleures floraisons »
     }
   }
   u.cb = garde;
@@ -8479,7 +8546,7 @@ function comiComp(s, u, P) {
   KITS[u.name].elation(s, u, P);
   s.acteur = prev;
   const mc = s.get("mcelation");
-  if (mc) mc.bonusComp = (mc.bonusComp || 0) + 1; // trace : +2 Banger à la prochaine compétence
+  if (mc && T(mc, 3)) mc.bonusComp = (mc.bonusComp || 0) + 1; // trace « Aha, attaque ! » : +2 Banger à la prochaine compétence
   const ai = s.get("aion");
   if (ai && u === ai) ai.souh = Math.min(10, ai.souh + 1);
 }
@@ -8557,8 +8624,8 @@ function sparxieUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
     const n = Math.min(3, nbElation(s));
-    gainPanache(s, nv(a, 2, "Ultra") + [0, 2, 4, 8][n] + (E(a, 4) ? 5 : 0));
-    a.frisson += [0, 1, 1, 4][n];
+    gainPanache(s, nv(a, 2, "Ultra") + (T(a, 2) ? [0, 2, 4, 8][n] : 0) + (E(a, 4) ? 5 : 0)); // trace « Kaléidoscope de personnages ! »
+    if (T(a, 2)) a.frisson += [0, 1, 1, 4][n];
     if (E(a, 4)) a.buffs.spE4 = 3;
     s.hit(a, a.atk * (0.6 * allegresse(s, a) + nv(a, 0.5, "Ultra")), "fire", AOE(20), { kind: "ult" });
     const cb = cbTotal(a);
@@ -8680,7 +8747,7 @@ KITS.yaoguang = {
     const f = E(a, 6) ? 2 : 1;
     hitEla(s, a, 0.5 * f, "phys", AOE(10), P, { attack: true });
     for (let i = 0; i < 5; i++) hitEla(s, a, 0.1 * f, "phys", ALEA(s), P);
-    s.gagnePC();
+    if (T(a, 2)) s.gagnePC(); // trace « Exaltation paisible »
   },
 };
 
@@ -9073,7 +9140,7 @@ function mcElaUlt(s, a, free = false) {
         comiComp(s, t, 20);
       } else fwd(s, t, 0.5);
     }
-    s.gagnePC();
+    if (T(a, 2)) s.gagnePC(); // trace « Carpe diem »
     mom(s, a);
     tribbieFua(s, a);
   }
