@@ -2,6 +2,7 @@
  * main.js — démarrage, onglets, et le lien entre le compte et le dépôt.
  */
 
+import { chargerImages } from "./ui/images.js";
 import { CONFIG } from "./config.js";
 import { $, h, vider, toast } from "./core/dom.js";
 import { Compte } from "./domain/compte.js";
@@ -88,7 +89,7 @@ async function demarrer() {
     vider($("#vue")).append(h("p", { class: "alerte" }, `Impossible de charger les données du boss : ${e.message}`));
     return;
   }
-  await compte.charger();
+  await Promise.all([compte.charger(), chargerImages()]);
 
   // Toute modification locale part vers le dépôt (avec un délai, pour
   // regrouper une rafale de changements en un seul commit).

@@ -4,6 +4,7 @@
 
 import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
 import { TRACES_BRANCHEES, TRACES_SANS_EFFET } from "../domain/sim/battle.js";
+import { imgPerso, imgCone, imgSet, imgElement, imgVoie, rarete } from "./images.js";
 import { couvertureDe } from "./scenario.js";
 import { h, vider, remplir, toast, nb, dialogue, maintenant, pluriel } from "../core/dom.js";
 import { CONFIG } from "../config.js";
@@ -48,7 +49,7 @@ function blocCones(ctx) {
         cb.addEventListener("change", maj);
         sup.addEventListener("change", () => { if (!cb.checked) cb.checked = true; maj(); });
         return h("label", { class: "ligne-cone", title: c.texte },
-          cb, h("span", { class: `etoiles r${c.r}` }, "★".repeat(c.r)), " ",
+          cb, imgCone(c.nom, "icon", "ligne-cone-img") || h("span"), h("span", { class: `etoiles r${c.r}` }, "★".repeat(c.r)), " ",
           h("span", { class: "cone-nom" }, c.fr && !c.fr.startsWith("cône") ? `${c.fr} (${c.nom})` : c.nom),
           seulementS1(c) ? h("small", { title: "Seules les valeurs S1 sont connues" }, " S1*") : null,
           sup);
@@ -240,22 +241,24 @@ function stat(label, v, dec = 0, suffixe = "") {
 
 function cartePerso(ctx, p) {
   const s = p.stats || {};
+  // Carte façon inventaire du jeu : portrait sur fond de rareté, étiquette claire au nom,
+  // stats sur lignes alternées, cône et sets en vignettes.
   return h(
     "button",
-    { class: "carte carte-perso", type: "button", onclick: () => editerPerso(ctx, p.id), style: { "--el": ELEMENTS[p.element]?.c || "var(--muted)" } },
-    h("div", { class: "cp-tete" },
-      pastilleElement(p.element),
-      h("strong", {}, p.nom),
+    { class: `carte carte-perso ${rarete(p.rarete)}`, type: "button", onclick: () => editerPerso(ctx, p.id), style: { "--el": ELEMENTS[p.element]?.c || "var(--muted)" } },
+    h("div", { class: "cp-portrait" },
+      imgPerso(p, "preview", "cp-img"),
+      h("span", { class: "cp-icones" }, imgElement(p.element) || pastilleElement(p.element), imgVoie(p.voie)),
+      p.eidolon !== null && p.eidolon !== undefined ? h("span", { class: "cp-eido" }, `E${p.eidolon}`) : null,
       etoiles(p.rarete)),
-    h("div", { class: "cp-meta" },
-      p.eidolon !== null && p.eidolon !== undefined ? h("span", { class: "badge" }, `E${p.eidolon}`) : null,
-      p.cone ? h("span", { class: "badge", title: p.cone.nom }, `${tronquer(p.cone.nom, 22)} S${p.cone.s}`) : null,
-      badgeSim(p),
-      badgeSource(p)),
-    h("div", { class: "cp-stats" },
-      stat("PV", s.hp), stat("ATQ", s.atk), stat("DÉF", s.def), stat("VIT", s.spd, 1),
-      stat("CRIT", s.cr, 1, " %"), stat("DGT CRIT", s.cd, 1, " %")),
-    p.sets && p.sets.length ? h("div", { class: "cp-sets" }, p.sets.map((x) => `${x.nom} ${x.n}p`).join(" · ")) : null
+    h("div", { class: "cp-etiquette" }, h("strong", {}, p.nom), h("span", {}, `Niv. ${p.niveau || 80}`)),
+    h("div", { class: "cp-corps" },
+      h("div", { class: "cp-meta" }, badgeSim(p), badgeSource(p)),
+      h("div", { class: "cp-stats" },
+        stat("PV", s.hp), stat("ATQ", s.atk), stat("DÉF", s.def), stat("VIT", s.spd, 1),
+        stat("Taux CRIT", s.cr, 1, " %"), stat("DGT CRIT", s.cd, 1, " %")),
+      p.cone ? h("div", { class: "cp-cone", title: p.cone.nom }, imgCone(p.cone.nom, "preview", "cp-cone-img"), h("span", {}, `${tronquer(p.cone.nom, 30)} · S${p.cone.s}`)) : null,
+      p.sets && p.sets.length ? h("div", { class: "cp-sets" }, p.sets.map((x) => h("span", { class: "set-pastille", title: x.nom }, imgSet(x.nom), `${tronquer(x.nom, 18)} ${x.n}p`))) : null)
   );
 }
 

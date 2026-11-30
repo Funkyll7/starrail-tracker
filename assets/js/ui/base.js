@@ -11,6 +11,7 @@
  * Tout est chargé à la demande (fetch), puis gardé en mémoire.
  */
 
+import { imgPerso, imgCone, imgSet, imgElement, imgVoie, rarete } from "./images.js";
 import { h, vider, nb } from "../core/dom.js";
 import { pastilleElement, etoiles, genre } from "./commun.js";
 import { KIT_PAR_ID_PUBLIC, kitSimule, NOM_KIT } from "../domain/sim/profils.js";
@@ -220,7 +221,7 @@ async function rendrePersosJeu(ctx, corps) {
     const p = { ...p0, competences: p0.competences.map((x) => ({ ...x, nom: g(x.nom), texte: g(x.texte) })), eidolons: p0.eidolons.map((e) => ({ ...e, nom: g(e.nom), texte: g(e.texte) })) };
     const kit = KIT_PAR_ID_PUBLIC[p.id];
     grille.append(h("details", { class: "carte base-carte" },
-      h("summary", {}, pastilleElement(ELEM_JEU[p.element]), " ", h("b", {}, nomPerso(p)), " ", etoiles(p.rarete),
+      h("summary", {}, h("span", { class: `avatar avatar-petit ${rarete(p.rarete)}` }, imgPerso({ idJeu: p.id }, "icon", "avatar-img")), imgElement(ELEM_JEU[p.element]) || pastilleElement(ELEM_JEU[p.element]), " ", h("b", {}, nomPerso(p)), " ", etoiles(p.rarete),
         h("small", { class: "aide" }, ` ${VOIES[p.voie] || p.voie}`), kit && kitSimule(kit) ? h("span", { class: "badge badge-sim" }, "simulé") : null),
       h("p", { class: "aide" }, `Énergie ${p.energie ?? "spéciale"} · base niv. 80 : PV ${nb(p.base80.hp)}, ATQ ${nb(p.base80.atk)}, DÉF ${nb(p.base80.def)}, VIT ${p.base80.spd}, aggro ${p.base80.taunt}${kit ? ` · kit « ${NOM_KIT[kit] || kit} »` : ""}`),
       h("ul", { class: "liste-kit" }, p.competences.filter((x, i, l) => x.type !== "Maze" && l.findIndex((y) => y.texte === x.texte) === i)
@@ -273,7 +274,7 @@ async function rendreCones(ctx, corps) {
     const jeu = CONES_JEU[c.id];
     const effets = cat ? cat.effets || [] : [];
     grille.append(h("details", { class: "carte base-carte" },
-      h("summary", {}, h("b", {}, c.nom), " ", etoiles(c.rarete), h("small", { class: "aide" }, ` ${VOIES[c.voie] || c.voie}`),
+      h("summary", {}, imgCone(c.id, "icon", "base-cone-img"), h("b", {}, c.nom), " ", etoiles(c.rarete), imgVoie(VOIES[c.voie] || c.voie), h("small", { class: "aide" }, ` ${VOIES[c.voie] || c.voie}`),
         cat ? h("span", { class: "badge badge-sim", title: verifie ? "effet vérifié à la main (sources en bas du catalogue)" : "effet relu à la main contre le texte du jeu" }, verifie ? "simulé ✓" : "simulé ✓ relu") : null),
       h("p", { class: "aide" }, `${c.nomEn} · base niv. 80 : PV ${nb(c.base80.hp)}, ATQ ${nb(c.base80.atk)}, DÉF ${nb(c.base80.def)}`),
       h("p", {}, h("b", {}, c.passif)),
@@ -303,7 +304,7 @@ async function rendreSets(ctx, corps) {
     const jeu = SETS_JEU[s.id];
     const effetsSim = cat ? [...((TYPES_2P[cat.deux] || {}).effets || []), ...((cat.quatre && cat.quatre.effets) || []), ...(cat.effets || [])] : [];
     grille.append(h("details", { class: "carte base-carte" },
-      h("summary", {}, h("b", {}, genre(s.nom)), h("small", { class: "aide" }, s.planaire ? " ornement planaire" : " caverne"),
+      h("summary", {}, imgSet(s.id, "base-set-img"), h("b", {}, genre(s.nom)), h("small", { class: "aide" }, s.planaire ? " ornement planaire" : " caverne"),
         cat ? h("span", { class: "badge badge-sim" }, verifie ? "simulé ✓" : "simulé ✓ relu") : null),
       h("p", { class: "aide" }, s.nomEn),
       h("ul", { class: "liste-kit" }, s.textes.map((t, i) => h("li", {}, h("b", {}, s.planaire ? "2p " : i ? "4p " : "2p "), genre(t)))),

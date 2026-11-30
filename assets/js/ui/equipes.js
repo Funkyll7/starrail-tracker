@@ -2,6 +2,7 @@
  * equipes.js — onglet « Équipes » : composer, simuler, comparer.
  */
 
+import { imgPerso, imgElement, rarete } from "./images.js";
 import { h, vider, remplir, toast, nb, pct, dialogue, uid } from "../core/dom.js";
 import { calculer } from "../domain/calcul.js";
 import { blocScenario, persosPourCalcul, bandeauScenario } from "./scenario.js";
@@ -57,7 +58,9 @@ function carteEquipe(ctx, e, cible) {
   };
   const membres = e.membres.map((id) => {
     const p = compte.personnages[id];
-    return h("span", { class: `membre${p && p.kit ? "" : " non-simule"}`, title: p && p.kit ? "" : "pas modélisé dans le simulateur" }, p ? pastilleElement(p.element) : null, " ", p ? p.nom : `${id} (absent)`);
+    return h("span", { class: `membre${p && p.kit ? "" : " non-simule"}`, title: p && p.kit ? "" : "pas modélisé dans le simulateur" },
+      h("span", { class: `avatar ${rarete(p && p.rarete)}` }, p ? imgPerso(p, "icon", "avatar-img") : null, p ? h("span", { class: "avatar-el" }, imgElement(p.element) || pastilleElement(p.element)) : null),
+      h("span", { class: "membre-nom" }, p ? p.nom : `${id} (absent)`));
   });
   return h(
     "article",

@@ -6,6 +6,7 @@
  * les points. Calcul réparti sur plusieurs workers (domain/calcul.js › chercherTop3).
  */
 
+import { imgPerso, imgElement, rarete } from "./images.js";
 import { h, vider, remplir, toast, nb, pct, uid } from "../core/dom.js";
 import { chercherTop3 } from "../domain/calcul.js";
 import { vivier, BUFFS as LISTE_BUFFS, combinaisons, departs, SEUIL_COMPLET } from "../domain/sim/recherche.js";
@@ -119,7 +120,9 @@ function carte(ctx, m, rang, cible) {
   return h("article", { class: `carte top top-${rang}` },
     h("div", { class: "eq-tete" },
       h("span", { class: "rang" }, `#${rang}`),
-      h("div", { class: "eq-membres" }, m.membres.map((id) => h("span", { class: "membre", title: niveauSim(compte.personnages[id]) === "auto" ? "kit générique" : "" }, pastilleElement(compte.personnages[id].element), ` ${nomPerso(compte, id)}${niveauSim(compte.personnages[id]) === "auto" ? " *" : ""}`))),
+      h("div", { class: "eq-membres" }, m.membres.map((id) => h("span", { class: "membre", title: niveauSim(compte.personnages[id]) === "auto" ? "kit générique" : "" },
+        h("span", { class: `avatar ${rarete(compte.personnages[id].rarete)}` }, imgPerso(compte.personnages[id], "icon", "avatar-img"), h("span", { class: "avatar-el" }, imgElement(compte.personnages[id].element) || pastilleElement(compte.personnages[id].element))),
+        h("span", { class: "membre-nom" }, `${nomPerso(compte, id)}${niveauSim(compte.personnages[id]) === "auto" ? " *" : ""}`)))),
       h("span", { class: "badge badge-buff", title: BUFFS_AIDE[m.buff] }, BUFFS[m.buff])),
     h("div", { class: "chiffres" },
       h("div", {}, h("small", {}, "Points telle quelle"), h("b", {}, nb(m.telle.med)), h("small", {}, `bonne run : ${nb(m.telle.resume.scoreP90)}`)),
