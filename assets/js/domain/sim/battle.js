@@ -1167,8 +1167,8 @@ export class Battle {
       if (g.fardeauCoups % 2 === 0) {
         this.gagnePC();
         g.fardeau -= 1;
-        if (hn) this.gain(hn, 2);
-        a.buffs.hanyaAtq = 1;
+        if (hn && T(hn, 3)) this.gain(hn, 2); // trace « Résurrection »
+        if (T(hn, 1)) a.buffs.hanyaAtq = 1; // trace « Consignation »
       }
     }
     if (attack && owner.name === "aglaea" && this.costu) {
@@ -1668,7 +1668,7 @@ export class Battle {
     if (a.name === this.g.alterEgo && E(this.get("danhengpt"), 4)) f *= 0.8; // Dan Heng • PT E4
     const fu = this.get("fuxuan");
     if (fu && fu.alive) f *= 1 - nv(fu, 0.18, "Talent"); // Évitement d'infortune
-    if (a.revig > 0) f *= 1 - 0.1; // Bailu, trace : revigorés −10 %
+    if (a.revig > 0 && T(this.get("bailu"), 3)) f *= 1 - 0.1; // Bailu, trace « Bénédiction aquatique » : revigorés −10 %
     if (a.name === "yunli" && a.parade) f *= 0.8;
     if (this.g.mcpReduc > 0) f *= 0.85;
     if (this.has("perle") && (a.hp - (a.over || 0)) / a.max <= 0.5) f *= 1 - nv(this.get("perle"), 0.3, "Talent");
@@ -3761,7 +3761,7 @@ function fuxuanUlt(s, a, free = false) {
     const e6 = E(a, 6) ? Math.min(1.2 * a.max, 2 * (s.pvPerdus || 0)) : 0;
     s.hit(a, a.max * nv(a, 1, "Ultra") + e6, "quantum", AOE(20), { kind: "ult" });
     a.soins = Math.min(2, a.soins + 1);
-    for (const x of s.allies) if (x !== a) s.heal(x, a.max * 0.05 + 133);
+    if (T(a, 2)) for (const x of s.allies) if (x !== a) s.heal(x, a.max * 0.05 + 133); // trace « Dunjia et la métaphysique »
     s.cibler(a, s.allies.filter((x) => x !== a), true);
     mom(s, a);
     tribbieFua(s, a);
@@ -3776,7 +3776,7 @@ KITS.fuxuan = {
     if (s.g.matrice <= 0) fxConnaissance(s, a, false);
     if (s.g.matrice <= 1 && s.peutPC(1)) {
       s.depensePC();
-      if (s.g.matrice > 0) s.gain(a, 20);
+      if (s.g.matrice > 0 && T(a, 1)) s.gain(a, 20); // trace « Taiyi et le macrocospique »
       s.g.matrice = 3;
       fxConnaissance(s, a, true);
       s.cibler(a, s.allies);
@@ -3853,7 +3853,14 @@ KITS.hanya = {
  * E4 soin de compétence → DGT +10 % 2 tours (3 cumuls).
  */
 function bailuSoin(s, a, x, k, plat, f = 1) {
-  s.heal(x, (a.max * k + plat) * f * (1 + a.healB + ((a.buffs.bailuE2 || 0) > 0 ? 0.15 : 0)));
+  const montant = (a.max * k + plat) * f * (1 + a.healB + ((a.buffs.bailuE2 || 0) > 0 ? 0.15 : 0));
+  // Trace « Analectes du Qihuang » : soin au-delà des PV max → PV max +10 % 2 tours.
+  if (T(a, 1) && montant > x.max - x.hp && !x.bailuMax) {
+    x.bailuMax = 0.1 * x.max;
+    x.max += x.bailuMax;
+    x.buffs.bailuMax = 2;
+  } else if (T(a, 1) && montant > x.max - x.hp) x.buffs.bailuMax = 2;
+  s.heal(x, montant);
   s.cibler(a, [x], true);
 }
 function bailuUlt(s, a, free = false) {
@@ -3862,7 +3869,7 @@ function bailuUlt(s, a, free = false) {
     for (const x of s.allies) {
       bailuSoin(s, a, x, nv(a, 0.135, "Ultra"), nv(a, 360, "Ultra"));
       x.revig = Math.min(2, (x.revig || 0) + 2);
-      x.revigN = 3;
+      x.revigN = T(a, 2) ? 3 : 2; // trace « Ichor vidyadharien » : 1 déclenchement de plus
     }
     if (E(a, 2)) a.buffs.bailuE2 = 2;
     mom(s, a);
@@ -3921,7 +3928,7 @@ function gepardUlt(s, a, free = false) {
 KITS.gepard = {
   make: (s, st) => {
     const u = unit("gepard", "ice", st, { energy: 50, ecost: 100 });
-    u.atk += 0.35 * u.df;
+    if (T(u, 3)) u.atk += 0.35 * u.df; // trace « Esprit combatif »
     return u;
   },
   ult: gepardUlt,
@@ -3956,7 +3963,7 @@ KITS.gepard = {
 function lukaSoif(s, a, n) {
   const avant = a.soif;
   a.soif = Math.min(4, a.soif + n);
-  s.gain(a, 3 * (a.soif - avant));
+  if (T(a, 2)) s.gain(a, 3 * (a.soif - avant)); // trace « Freinage cyclique »
 }
 function lukaSaigne(s) {
   return Boolean(s.dots["saign:luka"]);
@@ -3981,7 +3988,7 @@ KITS.luka = {
     if (a.soif >= 2) {
       a.soif -= 2;
       let coups = 3;
-      for (let i = 0; i < 3; i++) if (s.rand() < 0.5) coups += 1;
+      if (T(a, 3)) for (let i = 0; i < 3; i++) if (s.rand() < 0.5) coups += 1; // trace « Soif de combat écrasante »
       for (let i = 0; i < coups; i++) s.hit(a, a.atk * nv(a, 0.2, "Normal"), "phys", [["boss", 1, 3]], { kind: "basic", attack: i === 0 });
       s.hit(a, a.atk * nv(a, 0.8, "Normal"), "phys", [["boss", 1, 8]], { kind: "basic", attack: false });
       const d = s.dots["saign:luka"];
@@ -4019,7 +4026,7 @@ function hookTalent(s, a, c) {
   if (!s.dots[`brul:hook:${c}`]) return;
   s.hit(a, a.atk * nv(a, 1, "Talent"), "fire", [[c, 1, 0]], { kind: "other", attack: false, dmg_bonus: E(a, 6) ? 0.2 : 0 });
   s.gain(a, 5);
-  s.heal(a, a.max * 0.05);
+  if (T(a, 1)) s.heal(a, a.max * 0.05); // trace « Innocence »
   if (E(a, 4)) hookBrule(s, a, ["boss", "L", "R"].filter((x) => x !== c));
 }
 function hookUlt(s, a, free = false) {
@@ -4028,8 +4035,10 @@ function hookUlt(s, a, free = false) {
     hookTalent(s, a, "boss");
     s.hit(a, a.atk * nv(a, 4, "Ultra"), "fire", [["boss", 1, 30]], { kind: "ult", dmg_bonus: E(a, 6) && s.dots["brul:hook:boss"] ? 0.2 : 0 });
     a.renf = true;
-    fwd(s, a, 0.2);
-    s.gain(a, 5);
+    if (T(a, 3)) {
+      fwd(s, a, 0.2); // trace « Jouer avec le feu »
+      s.gain(a, 5);
+    }
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -4073,7 +4082,7 @@ KITS.hook = {
  */
 function natSoin(s, a, x, k, plat) {
   const bas = (x.hp - x.over) / x.max <= 0.3 ? 1.5 : 1;
-  s.heal(x, (a.max * k + plat) * bas * (1 + a.healB + 0.1));
+  s.heal(x, (a.max * k + plat) * bas * (1 + a.healB + (T(a, 2) ? 0.1 : 0))); // trace « Guérisseuse »
   s.cibler(a, [x], true);
 }
 function natUlt(s, a, free = false) {
@@ -4096,7 +4105,7 @@ KITS.natasha = {
     if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(1)) {
       s.depensePC();
       natSoin(s, a, low, nv(a, 0.105, "BPSkill"), nv(a, 280, "BPSkill"));
-      low.hot = { src: a, k: nv(a, 0.072, "BPSkill"), plat: nv(a, 192, "BPSkill"), tours: 3 };
+      low.hot = { src: a, k: nv(a, 0.072, "BPSkill"), plat: nv(a, 192, "BPSkill"), tours: T(a, 3) ? 3 : 2 }; // trace « Convalescence »
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
@@ -7513,6 +7522,15 @@ export const TRACES_BRANCHEES = {
   ruanmei: [1, 2, 3], sunday: [1, 2], luocha: [2], tribbie: [1, 2, 3], jiaoqiu: [2], pela: [1],
   blackswan: [1, 2, 3], kafka: [1, 3], himeko: [1, 2, 3], theherta: [1, 2, 3], phainon: [1, 2, 3], moze: [1, 2, 3],
   luciole: [1, 2, 3], seele: [2, 3], archer: [1, 2, 3], danhengpt: [1, 2, 3], castorice: [1, 2, 3],
+  gepard: [3], bailu: [1, 2, 3], luka: [2, 3], hanya: [1, 3], natasha: [2, 3], hook: [1, 3], fuxuan: [1, 2],
+};
+/**
+ * Traces sans effet sur le combat simulé (purification, résistance aux contrôles, ennemi vaincu,
+ * personne à terre, bonus des ennemis…) : les décocher ne change rien, et c'est voulu.
+ */
+export const TRACES_SANS_EFFET = {
+  sunday: [3], luocha: [1, 3], kafka: [2], jiaoqiu: [3], pela: [3], seele: [1], gepard: [2], luka: [1],
+  hanya: [2], natasha: [1], hook: [2], fuxuan: [3],
 };
 /* ------------------------------------------------------------------------------------------
  * Cônes à condition suivie en combat (relus le 2026-11-30, cf. tools/corrections_cones.py).
@@ -7814,6 +7832,11 @@ function lcPerte(s, a, real, consume) {
 /** Fin du tour d'un allié : effets de cônes liés à l'action qu'il vient de faire. */
 function lcFinTour(s, u) {
   u.toursJoues = (u.toursJoues || 0) + 1;
+  if (u.bailuMax && !((u.buffs.bailuMax || 0) > 0)) {
+    u.max -= u.bailuMax; // fin des PV max de Bailu
+    u.hp = Math.min(u.hp, u.max);
+    u.bailuMax = 0;
+  }
   if (u.lcTemp) {
     for (const b of u.lcTemp) if (b.fin === u.toursJoues) {
       if (b.t === "spd") changerVit(u, -b.v);

@@ -3,7 +3,7 @@
  */
 
 import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
-import { TRACES_BRANCHEES } from "../domain/sim/battle.js";
+import { TRACES_BRANCHEES, TRACES_SANS_EFFET } from "../domain/sim/battle.js";
 import { couvertureDe } from "./scenario.js";
 import { h, vider, remplir, toast, nb, dialogue, maintenant, pluriel } from "../core/dom.js";
 import { CONFIG } from "../config.js";
@@ -457,8 +457,9 @@ function blocKitOfficiel(p) {
       h("ul", { class: "liste-kit" }, Object.entries((TRACES_JEU[id] || {}).majeures || {}).map(([n, t]) => {
         const cb = h("input", { type: "checkbox", checked: !(p.traces && p.traces[n] === false), onchange: (e) => { p.traces = { ...(p.traces || {}), [n]: e.target.checked }; } });
         const branchee = (TRACES_BRANCHEES[p.kit] || []).includes(Number(n));
+        const sansEffet = (TRACES_SANS_EFFET[p.kit] || []).includes(Number(n));
         return h("li", {}, h("label", {}, cb, " ", h("b", {}, `${{ 1: "A2", 2: "A4", 3: "A6", 4: "Spéciale" }[n]} — ${g(t.nom)}`)),
-          h("small", { class: "aide" }, branchee ? " (désactivable dans la simulation)" : " (toujours active dans la simulation pour l'instant)"), " : ", g(t.texte));
+          h("small", { class: "aide" }, branchee ? " (désactivable dans la simulation)" : sansEffet ? " (sans effet sur ce combat)" : " (toujours active dans la simulation pour l'instant)"), " : ", g(t.texte));
       })),
       h("label", { class: "aide" }, h("input", { type: "checkbox", checked: !(p.traces && p.traces.mineures === false), onchange: (e) => { p.traces = { ...(p.traces || {}), mineures: e.target.checked }; } }),
         ` Traces mineures : ${Object.entries(c.statsTraces).map(([k, v]) => k === "ElationDamageAddedRatioBase" ? `Allégresse +${nb(v * 100, 1)}` : `${NOM_STAT[k] || k} +${nb(v, 1)}`).join(", ")}`),
