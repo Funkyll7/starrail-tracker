@@ -826,8 +826,10 @@ export class Battle {
     if (this.has("gilgamesh")) {
       const gi = this.get("gilgamesh");
       const sup = Math.min(1, Math.max(0, ((owner.ecost || 0) - 140) / 100));
-      if (owner.scaleAtk) base *= 1 + ((0.2 + sup) * owner.batk) / Math.max(1, owner.atk);
-      cd += 0.2 + sup;
+      if (T(gi, 3)) { // trace « Dispute pour l'hégémonie »
+        if (owner.scaleAtk) base *= 1 + ((0.2 + sup) * owner.batk) / Math.max(1, owner.atk);
+        cd += 0.2 + sup;
+      }
       if (E(gi, 6)) o.res_pen = (o.res_pen || 0) + 0.2;
       if (E(gi, 1) && (gi.buffs.roi || 0) > 0 && owner !== gi) o.def_ign2 = (o.def_ign2 || 0) + 0.3;
     }
@@ -873,13 +875,13 @@ export class Battle {
     if (g.enigmeSib > 0) vuln += 0.3;
     if (a.mem && this.has("nocterna")) {
       const nc = this.get("nocterna");
-      if (g.nocMemoCd > 0) cd += 0.24 * nc.cd + [0, 0.05, 0.15, 0.5, 0.65][Math.min(4, this.allies.filter((x) => x.voie === "Memory").length)];
+      if (g.nocMemoCd > 0) cd += 0.24 * nc.cd + (T(nc, 3) ? [0, 0.05, 0.15, 0.5, 0.65][Math.min(4, this.allies.filter((x) => x.voie === "Memory").length)] : 0); // « Averse à l'aube »
       if (E(nc, 1)) o.extra2 = 1.25;
     }
-    if ((a.name === "nocterna" || a.name === "nox") && ((a.mem ? a.owner : a).buffs.nocCd || 0) > 0) cd += 0.15 + ((a.mem ? a.owner : a).buffs.nocTalent > 0 ? 0.6 : 0);
+    if ((a.name === "nocterna" || a.name === "nox") && ((a.mem ? a.owner : a).buffs.nocCd || 0) > 0) cd += (T(a.mem ? a.owner : a, 1) ? 0.15 : 0) + ((a.mem ? a.owner : a).buffs.nocTalent > 0 ? 0.6 : 0);
     if (this.has("cyrene")) {
       dmg += 0.2;
-      if (this.get("cyrene").spd >= 180) dmg += 0.2;
+      if (this.get("cyrene").spd >= 180 && T(this.get("cyrene"), 3)) dmg += 0.2; // trace « Causalité dans la trichotomie »
       if ((owner.buffs.demiurge || 0) > 0) dmg += 0.4;
       if (g.benit === owner.name && owner.name === "cipher") dmg += 0.36;
       if (g.benit === owner.name && owner.name === "aglaea") { dmg += 0.72; o.def_ign2 = (o.def_ign2 || 0) + 0.36; }
@@ -888,7 +890,7 @@ export class Battle {
     }
     if (this.has("ashveil")) {
       const as = this.get("ashveil");
-      cd += 0.4 + (kind === "fua" ? 0.8 : 0);
+      if (T(as, 3)) cd += 0.4 + (kind === "fua" ? 0.8 : 0); // trace « Alpha »
       if (E(as, 1)) vuln += this.fracPV() <= 0.5 ? 0.36 : 0.24;
       if (g.appat) o.def_ign2 = (o.def_ign2 || 0) + 0.4;
       if (g.appat && E(as, 6)) o.res_pen = (o.res_pen || 0) + 0.2;
@@ -1427,7 +1429,7 @@ export class Battle {
       const resm = 1 - RES[el] + (this.g.numi > 0 ? 0.24 : 0) + (this.g.rmult > 0 ? 0.25 : 0) + (this.nw ? 0.2 : 0);
       const rp = this.get("rappa");
       const vuln = 1 + (this.g.zone > 0 ? 0.3 : 0) + (this.g.jq > 0 ? 0.35 : 0) + (this.g.besot > 0 ? 0.12 : 0) + (this.g.embrume > 0 ? 0.25 : 0)
-        + (rp && this.g.rappaBrk > 0 ? 0.02 + Math.min(0.08, Math.max(0, Math.floor((rp.atk - 2400) / 100)) * 0.01) : 0);
+        + (rp && this.g.rappaBrk > 0 && T(rp, 3) ? 0.02 + Math.min(0.08, Math.max(0, Math.floor((rp.atk - 2400) / 100)) * 0.01) : 0);
       const nw = tgt === "boss" ? this.nweak() : 2;
       const bossm = (this.broken ? 2.0 : 0.5) * (0.8 + 0.05 * nw) * (this.broken ? 1.0 : 0.9);
       const fu = this.get("fugue");
@@ -1676,10 +1678,10 @@ export class Battle {
     if (a.revig > 0 && T(this.get("bailu"), 3)) f *= 1 - 0.1; // Bailu, trace « Bénédiction aquatique » : revigorés −10 %
     if (a.name === "yunli" && a.parade && T(a, 2)) f *= 0.8; // trace « Répression du mal »
     if (a.name === "sampo" && T(a, 3) && dotSur(this, "boss", ["wind"])) f *= 0.85; // trace « Pimenter les choses »
-    if (this.g.mcpReduc > 0) f *= 0.85;
+    if (this.g.mcpReduc > 0 && T(this.get("mcpreserv"), 1)) f *= 0.85; // Pionnier Préservation, trace « Le fort défend le faible »
     if (this.has("perle") && (a.hp - (a.over || 0)) / a.max <= 0.5) f *= 1 - nv(this.get("perle"), 0.3, "Talent");
     if (a.name === "mcpreserv" && (a.buffs.mcpProv || 0) > 0) f *= 0.5;
-    if (a.name === "bladem" && a.courroux) f *= 0.5;
+    if (a.name === "bladem" && a.courroux && T(a, 2)) f *= 0.5; // trace « Âme par mille fois reforgée »
     if (a.name === "boothill" && this.g.confront > 0) f *= 1.15 + (E(a, 4) ? 0.12 : 0);
     if (a.name === "clara") {
       f *= 1 - 0.1; // talent : sous la protection de Svarog
@@ -6152,7 +6154,7 @@ function nbFaiblesses(s, cible) {
 function swBug(s, a) {
   if (!appliqueSi(s, a, a.renforce ? 1 : 0.72)) return;
   const k = ["bugAtk", "bugDef", "bugVit"][Math.floor(s.rand() * 3)];
-  s.g[k] = 4;
+  s.g[k] = T(a, 1) ? 4 : 3; // trace « Générer » : +1 tour
 }
 function swOpts(s, a, kind) {
   return { kind, dmg_bonus: E(a, 6) ? Math.min(1, 0.2 * nbMalus(s)) : 0 };
@@ -6714,8 +6716,8 @@ function cerUlt(s, a, free = false) {
 KITS.cerydra = {
   make: (s, st) => {
     const u = unit("cerydra", "wind", st, { energy: 65, ecost: 130, charge: 0, addN: 20 });
-    u.cr += 1;
-    u.cd += Math.min(3.6, Math.max(0, Math.floor((u.atk - 2000) / 100)) * 0.18);
+    if (T(u, 2)) u.cr += 1; // trace « Vidi »
+    if (T(u, 1)) u.cd += Math.min(3.6, Math.max(0, Math.floor((u.atk - 2000) / 100)) * 0.18); // trace « Veni »
     return u;
   },
   ult: cerUlt,
@@ -6728,12 +6730,14 @@ KITS.cerydra = {
       s.g.deco = t.name;
       s.g.decoAtk = nv(a, 0.24, "Talent") * a.atk;
       cerCharge(s, a, 1);
-      if (!((a.buffs.cerVit || 0) > 0)) {
-        changerVit(a, 20);
-        changerVit(t, 20);
-        a.cerVitCible = t;
+      if (T(a, 3)) { // trace « Vici » : VIT +20 pour Cérydra et le porteur de la Décoration
+        if (!((a.buffs.cerVit || 0) > 0)) {
+          changerVit(a, 20);
+          changerVit(t, 20);
+          a.cerVitCible = t;
+        }
+        a.buffs.cerVit = 4;
       }
-      a.buffs.cerVit = 4;
       s.cibler(a, [t]);
       s.gain(a, 30);
       a.lastSkill = true;
@@ -6810,7 +6814,7 @@ function nocUlt(s, a, free = false) {
 KITS.nocterna = {
   make: (s, st) => {
     const u = unit("nocterna", "ice", st, { energy: 120 + (st.traces && st.traces[2] === false ? 0 : 70), ecost: 240, vest: 1 });
-    u.cr += 0.35;
+    if (T(u, 1)) u.cr += 0.35; // trace « Lune sereine dans l'obscurité »
     if (E(u, 2)) u.cd += 0.4;
     s.nocDepart = true;
     return u;
@@ -6944,7 +6948,7 @@ function ashGour(a, n) {
 }
 function ashSuivi(s, a, renf = false) {
   s.ashEnCours = true;
-  const o = { kind: "fua", dmg_bonus: 0.8 + 0.1 * a.gour + (E(a, 6) ? 0.04 * a.gourTot : 0) };
+  const o = { kind: "fua", dmg_bonus: (T(a, 2) ? 0.8 + 0.1 * a.gour : 0) + (E(a, 6) ? 0.04 * a.gourTot : 0) }; // trace « Membre fantôme »
   s.hit(a, a.atk * nv(a, 2, "Talent"), "light", [["boss", 1, 10]], o);
   if (renf && a.gour >= 4) {
     a.gour -= 4;
@@ -6998,7 +7002,7 @@ function m7pUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
     s.hit(a, a.atk * nv(a, 1.5, "Ultra"), "ice", AOE(20), { kind: "ult" });
-    if (appliqueSi(s, a, nv(a, 0.5, "Ultra") + 0.15)) {
+    if (appliqueSi(s, a, nv(a, 0.5, "Ultra") + (T(a, 3) ? 0.15 : 0))) { // trace « Sortilège de glace »
       s.g.gel = { src: a, mult: nv(a, 0.6, "Ultra") };
       if (E(a, 1)) s.gain(a, 6);
     }
@@ -7042,7 +7046,8 @@ function mcdUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
     const m = nv(a, 2.7, "Ultra");
-    s.hit(a, a.atk * m * 1.25, "phys", [["boss", 1, 30], ["L", nv(a, 1.62, "Ultra") / (m * 1.25), 20], ["R", nv(a, 1.62, "Ultra") / (m * 1.25), 20]], { kind: "ult", cr_bonus: E(a, 4) && s.broken ? 0.25 : 0 });
+    const soif = T(a, 3) ? 1.25 : 1; // trace « Soif d'en découdre » : +25 % sur la cible principale
+    s.hit(a, a.atk * m * soif, "phys", [["boss", 1, 30], ["L", nv(a, 1.62, "Ultra") / (m * soif), 20], ["R", nv(a, 1.62, "Ultra") / (m * soif), 20]], { kind: "ult", cr_bonus: E(a, 4) && s.broken ? 0.25 : 0 });
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -7055,7 +7060,8 @@ KITS.mcdestru = {
     const cr = E(a, 4) && s.broken ? 0.25 : 0;
     if (s.peutPC()) {
       s.depensePC();
-      s.hit(a, a.atk * nv(a, 1.25, "BPSkill") * 1.25, "phys", [["boss", 1, 20], ["L", 0.8, 10], ["R", 0.8, 10]], { kind: "skill", cr_bonus: cr });
+      const soif = T(a, 3) ? 1.25 : 1;
+      s.hit(a, a.atk * nv(a, 1.25, "BPSkill") * soif, "phys", [["boss", 1, 20], ["L", 0.8 / soif, 10], ["R", 0.8 / soif, 10]], { kind: "skill", cr_bonus: cr });
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
@@ -7096,7 +7102,7 @@ KITS.mcpreserv = {
       a.e4Fait = true;
       a.magma = 4;
     }
-    if (a.shield > 0) s.gain(a, 5);
+    if (a.shield > 0 && T(a, 3)) s.gain(a, 5); // trace « Il vaut toujours mieux agir »
     if (!((a.buffs.mcpProv || 0) > 0)) a.aggroMult = 1;
     mcpUlt(s, a);
     if (a.magma >= 4 || a.gratuit) {
@@ -7104,7 +7110,7 @@ KITS.mcpreserv = {
       a.gratuit = false;
       const m = nv(a, 1.35, "Normal");
       s.hit(a, a.atk * m + (E(a, 1) ? 0.5 * a.df : 0), "fire", [["boss", 1, 20], ["L", 0.4, 10], ["R", 0.4, 10]], { kind: "basic" });
-      s.heal(a, 0.05 * a.max);
+      if (T(a, 2)) s.heal(a, 0.05 * a.max); // trace « Bravoure inébranlable »
       s.gain(a, 30);
     } else if (s.peutPC(1) && a.hp < 0.7 * a.max) {
       s.depensePC();
@@ -7272,11 +7278,15 @@ function rinUlt(s, a, free = false) {
 KITS.rin = {
   make: (s, st) => {
     const u = unit("rin", "quantum", st, { energy: 80, ecost: 160, pm: 20 });
-    u.atk += 1.5 * u.batk;
-    changerVit(u, 0.2 * u.vitBase);
-    u.vitRin = 3;
-    s.spMaxBonus = (s.spMaxBonus || 0) + 2;
-    s.rinDepart = true;
+    if (T(u, 1)) { // trace « Prestance élégante »
+      u.atk += 1.5 * u.batk;
+      s.spMaxBonus = (s.spMaxBonus || 0) + 2;
+      s.rinDepart = true;
+    }
+    if (T(u, 2)) { // trace « Grâce féminine »
+      changerVit(u, 0.2 * u.vitBase);
+      u.vitRin = 3;
+    }
     return u;
   },
   ult: rinUlt,
@@ -7298,8 +7308,10 @@ KITS.rin = {
         n += 1;
         s.hit(a, a.atk * nv(a, 0.9, "BPSkill"), "quantum", [[s.choice(["boss", "L", "R"]), 1, 2]], { kind: "skill", attack: false, dmg_bonus: E(a, 2) ? 0.3 : 0 });
       }
-      if (!(a.vitRin > 0)) changerVit(a, 0.2 * a.vitBase);
-      a.vitRin = 3;
+      if (T(a, 2)) {
+        if (!(a.vitRin > 0)) changerVit(a, 0.2 * a.vitBase);
+        a.vitRin = 3;
+      }
       s.gain(a, 30);
       a.lastSkill = true;
     } else if (s.peutPC()) {
@@ -7335,7 +7347,7 @@ function gilInteret(s, a, n) {
 function gilUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
-    const o = { kind: "ult", dmg_bonus: (a.buffs.gilUlt || 0) > 0 ? 0.4 : 0, cd_bonus: 0.25 * (a.cdGagne || 0) };
+    const o = { kind: "ult", dmg_bonus: (a.buffs.gilUlt || 0) > 0 ? 0.4 : 0, cd_bonus: T(a, 2) ? 0.25 * (a.cdGagne || 0) : 0 };
     s.hit(a, a.atk * nv(a, 4, "Ultra"), "light", AOE(30), o);
     for (let i = 0; i < 10; i++) s.hit(a, a.atk * (nv(a, 1, "Ultra") + (E(a, 6) ? 0.8 : 0)), "light", [[s.choice(["boss", "L", "R"]), 1, 3]], { ...o, attack: false });
     gilInteret(s, a, 2 + (E(a, 2) ? 5 : 0));
@@ -7347,7 +7359,7 @@ function gilJointe(s) {
   const gi = s.get("gilgamesh");
   const sb = s.get("saber");
   s.gilEnCours = true;
-  s.hit(gi, gi.atk * 4, "light", AOE(20), { kind: "fua", cd_bonus: 0.25 * (gi.cdGagne || 0) });
+  s.hit(gi, gi.atk * 4, "light", AOE(20), { kind: "fua", cd_bonus: T(gi, 2) ? 0.25 * (gi.cdGagne || 0) : 0 });
   if (sb) {
     s.hit(sb, sb.atk * 6, "wind", AOE(20), { kind: "fua", attack: false });
     s.gain(sb, 120);
@@ -7365,7 +7377,7 @@ KITS.gilgamesh = {
   ult: gilUlt,
   turn(s, a) {
     gilUlt(s, a);
-    const o = { cd_bonus: 0.25 * (a.cdGagne || 0), def_ign: (a.buffs.roi || 0) > 0 ? 0.3 : 0 };
+    const o = { cd_bonus: T(a, 2) ? 0.25 * (a.cdGagne || 0) : 0, def_ign: (a.buffs.roi || 0) > 0 ? 0.3 : 0 };
     if (a.curiosite && s.peutPC()) {
       s.depensePC();
       a.buffs.roi = 4;
@@ -7493,7 +7505,7 @@ function reUlt(s, a, free = false) {
 KITS.robinest = {
   make: (s, st) => {
     const u = unit("robinest", "wind", st, { energy: 70, ecost: 140, entrain: 0 });
-    u.cr += 0.5;
+    if (T(u, 3)) u.cr += 0.5; // trace « Harmonie reconstruite »
     return u;
   },
   ult: reUlt,
@@ -7556,11 +7568,13 @@ export const TRACES_BRANCHEES = {
   clara: [3], bronya: [1, 2, 3], hysilens: [1, 2, 3], yanqing: [1, 3], dhil: [1, 3], welt: [1, 2, 3],
   guinaifen: [1, 2, 3], asta: [1, 2, 3], lynx: [1, 3], tingyun: [1, 2, 3], sampo: [1, 2, 3], march: [1, 3],
   qingque: [1, 2, 3], sushang: [2, 3], serval: [1, 2], danheng: [2, 3], xueyi: [1, 2, 3], aglaea: [1, 2],
-  sparxie: [1, 3], yaoguang: [1], perle: [1, 2, 3], sw999: [1, 2, 3], evanescia: [1], avw: [1, 2, 3], mcelation: [1],
+  sparxie: [1, 3], yaoguang: [1], perle: [1, 2, 3], sw999: [1, 2, 3], evanescia: [1, 2], avw: [1, 2, 3], mcelation: [1],
   herta: [1, 3], saber: [1, 3], topaz: [1, 2, 3], jingyuan: [1, 2, 3], blade: [1, 3], yukong: [2, 3],
   jingliu: [1, 2, 3], huohuo: [1, 2, 3], yunli: [2, 3], lingsha: [1, 2], fugue: [1, 2, 3], argenti: [1, 2, 3],
-  ratio: [1, 2, 3], sparkle: [1, 3], micha: [1, 2, 3], jade: [1, 2, 3], silverwolf: [2, 3], boothill: [1, 3],
-  dahlia: [1], mydei: [3], anaxa: [2], cipher: [1], hyacine: [1, 3], nocterna: [2], mcdestru: [1],
+  ratio: [1, 2, 3], sparkle: [1, 3], micha: [1, 2, 3], jade: [1, 2, 3], silverwolf: [1, 2, 3], boothill: [1, 3],
+  dahlia: [1], mydei: [3], anaxa: [2], cipher: [1], hyacine: [1, 3], nocterna: [1, 2, 3], mcdestru: [1, 3],
+  rappa: [3], cerydra: [1, 2, 3], cyrene: [3], ashveil: [2, 3], rin: [1, 2], gilgamesh: [2, 3], robinest: [3], march7p: [3],
+  mcpreserv: [1, 2, 3],
 };
 /**
  * Traces sans effet sur le combat simulé (purification, résistance aux contrôles, ennemi vaincu,
@@ -7568,7 +7582,7 @@ export const TRACES_BRANCHEES = {
  */
 export const TRACES_SANS_EFFET = {
   sunday: [3], luocha: [1, 3], kafka: [2], jiaoqiu: [3], pela: [3], seele: [1], gepard: [2], luka: [1],
-  hanya: [2], natasha: [1], hook: [2], fuxuan: [3], clara: [1, 2], yanqing: [2], dhil: [2], lynx: [2], serval: [3], arlan: [1, 2, 3], herta: [2], yukong: [1], mydei: [1, 2], aglaea: [3],
+  hanya: [2], natasha: [1], hook: [2], fuxuan: [3], clara: [1, 2], yanqing: [2], dhil: [2], lynx: [2], serval: [3], arlan: [1, 2, 3], herta: [2], yukong: [1], mydei: [1, 2], aglaea: [3], march7p: [1],
 };
 /* ------------------------------------------------------------------------------------------
  * Cônes à condition suivie en combat (relus le 2026-11-30, cf. tools/corrections_cones.py).
@@ -8484,7 +8498,7 @@ function evaEnergie(s, u, e, versCB) {
     u.acc -= 240;
     u.renardEnCours = true;
     s.hit(u, u.atk * nv(u, 1, "Talent"), "phys", AOE(10), { kind: "fua" });
-    s.g.foxVuln = 3;
+    if (T(u, 2)) s.g.foxVuln = 3; // trace « Jugement final »
     const cb = cbTotal(u);
     if (cb > 0) hitEla(s, u, nv(u, 0.25, "Talent"), "phys", AOE(0), cb);
     if (E(u, 1)) comiComp(s, u, s.panache);

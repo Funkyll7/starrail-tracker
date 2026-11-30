@@ -287,12 +287,11 @@ PV volontaire sont donc les moins sûres du modèle.
   perso (élément, voie, DoT, suivi, Rupture, mnémesprit, Allégresse…).
 - **Traces** (`traces-jeu.js`, `tools/extraire_traces.mjs`) : dans la fiche d'un perso, A2 /
   A4 / A6 / trace spéciale et traces mineures se décochent. Traces mineures décochées : leurs
-  bonus sont retirés du panneau (exact). Traces majeures : 186 sur 284 désactivables
-  (`TRACES_BRANCHEES` : tous les persos du compte et la plupart des autres), 26 « sans effet
+  bonus sont retirés du panneau (exact). Traces majeures : 209 sur 284 désactivables
+  (`TRACES_BRANCHEES` : tous les persos du compte et la plupart des autres), 28 « sans effet
   sur ce combat » (`TRACES_SANS_EFFET` : purification, contrôle, ennemi vaincu…). Restent
-  « toujours actives » : Rappa, Cérydra, Nocterna, Cyrène, Ashveil, Rin, Gilgamesh, Himeko
-  Nova, Robin Estivaria, March 7th (Préservation), Pionniers Destruction / Préservation /
-  Harmonie, Blade Mortenax, et quelques traces isolées. En branchant, plusieurs effets qui
+  « toujours actives » : Himeko Nova, Pionnier Harmonie, Blade Mortenax, et une quarantaine
+  de traces isolées (compteurs de Panache / Banger, robustesse, aggro). En branchant, plusieurs effets qui
   manquaient au moteur ont été ajoutés (Sanctifié de Luocha, Respiration inerte de Ruan Mei,
   CRIT selon la DÉF d'Aventurine, Brûlure / Magma / Repère de Himeko, A4 de la Grande Herta,
   Plume nocturne / Vengeance de Moze, Rupture de Luciole, PV max de Bailu, DÉF de Bronya…).
