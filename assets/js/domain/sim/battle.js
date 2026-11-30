@@ -710,7 +710,7 @@ export class Battle {
     // Phaénon / Khaslana : DGT CRIT +30 % (capacité d'un coéquipier), Feu interne +45 % DGT, E1 DGT CRIT +50 %.
     if (a.name === "phainon") {
       if ((a.buffs.phCd || 0) > 0) cd += nv(a, 0.3, "Talent");
-      if ((a.buffs.feuInterne || 0) > 0) dmg += 0.45;
+      if ((a.buffs.feuInterne || 0) > 0) dmg += 0.45; // Phaénon, trace « Feu interne »
       if ((a.buffs.phE1 || 0) > 0) cd += 0.5;
     }
     // Hanya : ultime ATQ +60 % ; talent +30 % DGT (E6 +10 %) après avoir frappé la cible sous Fardeau.
@@ -902,7 +902,7 @@ export class Battle {
     const sk = this.get("sparkle");
     if (sk) {
       if (g.fanta > 0) vuln += (nv(sk, 0.04, "Talent") + (g.enigme > 0 ? 0.06 : 0)) * g.fanta;
-      if (owner.scaleAtk) base *= 1 + ((sk.renforce ? 0.45 : 0.15) * owner.batk + (E(sk, 1) && g.enigme > 0 ? 0.4 * owner.batk : 0)) / Math.max(1, owner.atk);
+      if (owner.scaleAtk) base *= 1 + ((!T(sk, 3) ? 0 : sk.renforce ? 0.45 : 0.15) * owner.batk + (E(sk, 1) && g.enigme > 0 ? 0.4 * owner.batk : 0)) / Math.max(1, owner.atk);
       if (g.sparkT === owner.name) { cd += g.sparkCd || 0; if (sk.renforce) o.res_pen = (o.res_pen || 0) + 0.1; }
       if (E(sk, 2)) o.def_ign2 = (o.def_ign2 || 0) + 0.08 * (g.fanta || 0);
     }
@@ -1834,7 +1834,7 @@ export class Battle {
       const cy = this.get("cyrene");
       cy.remi = Math.min(27, cy.remi + 1);
     }
-    if (this.g.agent === u.name && this.has("jade")) jadeBien(this.get("jade"), 3);
+    if (this.g.agent === u.name && this.has("jade") && T(this.get("jade"), 1)) jadeBien(this.get("jade"), 3); // trace « Accord de rachat »
     if (this.g.sparkT === u.name && u.sparkVu) { this.g.sparkT = null; u.sparkVu = false; } else if (this.g.sparkT === u.name) u.sparkVu = true;
     if (this.has("huohuo") && !u.mem && !u.owner) huoDivine(this, this.get("huohuo"), u);
     if (u.name === "march") u.e2Tour = false;
@@ -5911,7 +5911,8 @@ KITS.argenti = {
 function ratioOpts(s, a, kind) {
   const n = nbMalus(s);
   const syn = Math.min(E(a, 1) ? 10 : 6, n + (E(a, 1) ? 4 : 0));
-  return { kind, cr_bonus: 0.025 * syn, cd_bonus: 0.05 * syn, dmg_bonus: n >= 3 ? Math.min(0.5, 0.1 * n) : 0 };
+  // Traces « Synthèse » (CRIT / DGT CRIT par malus) et « Déduction » (≥ 3 malus : +10 % DGT par malus).
+  return { kind, cr_bonus: T(a, 1) ? 0.025 * syn : 0, cd_bonus: T(a, 1) ? 0.05 * syn : 0, dmg_bonus: T(a, 3) && n >= 3 ? Math.min(0.5, 0.1 * n) : 0 };
 }
 function ratioSuivi(s, a) {
   s.ratioEnCours = true;
@@ -5938,7 +5939,7 @@ KITS.ratio = {
     if (s.peutPC()) {
       s.depensePC();
       s.hit(a, a.atk * nv(a, 1.5, "BPSkill"), "imag", [["boss", 1, 20]], ratioOpts(s, a, "skill"));
-      s.g.ratioMalus = 2;
+      if (T(a, 2)) s.g.ratioMalus = 2; // trace « Inférence » : RÉS aux effets réduite (compte comme un malus)
       if (s.rand() < 0.4 + 0.2 * nbMalus(s)) ratioSuivi(s, a);
       s.gain(a, 30);
       a.lastSkill = true;
@@ -5995,7 +5996,7 @@ KITS.sparkle = {
     } else {
       s.hit(a, a.atk * nv(a, 1, "Normal"), "quantum", [["boss", 1, 10]], { kind: "basic" });
       s.gagnePC();
-      s.gain(a, 30);
+      s.gain(a, T(a, 1) ? 30 : 20); // trace « Chroniques » : +10
       a.lastBasic = true;
     }
   },
@@ -6012,11 +6013,11 @@ function michaUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     const n = Math.min(10, a.frappes + (E(a, 1) ? 3 : 0));
     const ehr0 = a.ehr || 0;
-    a.ehr = ehr0 + 0.6;
+    a.ehr = ehr0 + (T(a, 2) ? 0.6 : 0); // trace « Verrouillage »
     for (let i = 0; i < n; i++) {
-      if (appliqueSi(s, a, 0.2 + (i === 0 ? 0.8 : 0))) s.g.gel = { src: a, mult: 0.3 };
+      if (appliqueSi(s, a, 0.2 + (i === 0 && T(a, 1) ? 0.8 : 0))) s.g.gel = { src: a, mult: 0.3 }; // trace « Libération »
       if (E(a, 2) && appliqueSi(s, a, 0.24)) s.g.fugueDef = Math.max(s.g.fugueDef || 0, 3);
-      s.hit(a, a.atk * (nv(a, 0.6, "Ultra") + (E(a, 4) ? 0.06 : 0)), "ice", [[i === 0 ? "boss" : s.choice(["boss", "L", "R"]), 1, 5]], { kind: "ult", attack: i === 0, cd_bonus: s.g.gel ? 0.3 : 0, dmg_bonus: E(a, 6) ? 0.3 : 0 });
+      s.hit(a, a.atk * (nv(a, 0.6, "Ultra") + (E(a, 4) ? 0.06 : 0)), "ice", [[i === 0 ? "boss" : s.choice(["boss", "L", "R"]), 1, 5]], { kind: "ult", attack: i === 0, cd_bonus: s.g.gel && T(a, 3) ? 0.3 : 0, dmg_bonus: E(a, 6) ? 0.3 : 0 }); // « Transmission »
     }
     a.ehr = ehr0;
     a.frappes = 3;
@@ -6071,7 +6072,7 @@ function jadeCharge(s, a, n) {
 function jadeBien(a, n) {
   const avant = a.bien;
   a.bien = Math.min(50, a.bien + n);
-  a.atk += 0.005 * (a.bien - avant) * a.batk;
+  if (T(a, 3)) a.atk += 0.005 * (a.bien - avant) * a.batk; // trace « Gage d'exception »
 }
 function jadeOpts(s, a) {
   return { cd_bonus: 0.024 * a.bien, cr_bonus: E(a, 2) && a.bien >= 15 ? 0.18 : 0, def_ign: (a.buffs.jadeE4 || 0) > 0 ? 0.12 : 0, res_pen: E(a, 6) && s.g.agent ? 0.2 : 0 };
@@ -6090,8 +6091,8 @@ function jadeUlt(s, a, free = false) {
 KITS.jade = {
   make: (s, st) => {
     const u = unit("jade", "quantum", st, { energy: 70, ecost: 140, charge: 0, bien: 0 });
-    u.av *= 0.5;
-    jadeBien(u, 3);
+    if (T(u, 2)) u.av *= 0.5; // trace « Dépôt de garantie »
+    if (T(u, 1)) jadeBien(u, 3); // trace « Accord de rachat » : 1 par ennemi entrant (3)
     return u;
   },
   ult: jadeUlt,
@@ -6165,12 +6166,13 @@ function swUlt(s, a, free = false) {
 KITS.silverwolf = {
   make: (s, st) => {
     const u = unit("silverwolf", "quantum", st, { energy: 75, ecost: 110 });
-    if (u.renforce) u.atk += Math.min(0.5, Math.floor((u.ehr || 0) * 10 + 1e-9) * 0.1) * u.batk;
+    if (u.renforce && T(u, 3)) u.atk += Math.min(0.5, Math.floor((u.ehr || 0) * 10 + 1e-9) * 0.1) * u.batk; // « Annotation complémentaire »
+    if (u.renforce && !T(u, 2)) u.energy -= 20; // trace « Infecter » : +20 énergie au départ
     return u;
   },
   ult: swUlt,
   turn(s, a) {
-    if (a.renforce) s.gain(a, 5);
+    if (a.renforce && T(a, 2)) s.gain(a, 5); // trace « Infecter »
     swUlt(s, a);
     if (s.peutPC()) {
       s.depensePC();
@@ -6220,8 +6222,10 @@ KITS.boothill = {
   make: (s, st) => {
     const u = unit("boothill", "phys", st, { energy: 57, ecost: 115, poche: 0 });
     if (E(u, 1)) u.poche = 1;
-    u.cr += Math.min(0.3, 0.1 * u.brk);
-    u.cd += Math.min(1.5, 0.5 * u.brk);
+    if (T(u, 1)) {
+      u.cr += Math.min(0.3, 0.1 * u.brk); // trace « Recharge fantôme »
+      u.cd += Math.min(1.5, 0.5 * u.brk);
+    }
     return u;
   },
   ult: bhUlt,
@@ -6244,7 +6248,7 @@ KITS.boothill = {
       }
       if (!etaitCasse && s.broken) {
         a.poche = Math.min(3, a.poche + 1);
-        s.gain(a, 10);
+        if (T(a, 3)) s.gain(a, 10); // trace « À bout portant »
         if (E(a, 2)) s.gagnePC();
         s.g.confront = 0;
       }
@@ -7549,6 +7553,7 @@ export const TRACES_BRANCHEES = {
   sparxie: [1, 3], yaoguang: [1], perle: [1, 2, 3], sw999: [1, 2, 3], evanescia: [1], avw: [1, 2, 3], mcelation: [1],
   herta: [1, 3], saber: [1, 3], topaz: [1, 2, 3], jingyuan: [1, 2, 3], blade: [1, 3], yukong: [2, 3],
   jingliu: [1, 2, 3], huohuo: [1, 2, 3], yunli: [2, 3], lingsha: [1, 2], fugue: [1, 2, 3], argenti: [1, 2, 3],
+  ratio: [1, 2, 3], sparkle: [1, 3], micha: [1, 2, 3], jade: [1, 2, 3], silverwolf: [2, 3], boothill: [1, 3],
 };
 /**
  * Traces sans effet sur le combat simulé (purification, résistance aux contrôles, ennemi vaincu,
