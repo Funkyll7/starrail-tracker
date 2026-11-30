@@ -127,6 +127,7 @@ export class Battle {
       const n = this.allies.filter((x) => x !== cy && (x.voie === "Memory" || CHRYSEENS.includes(x.name))).length;
       cy.remi = [0, 2, 3, 6, 6][Math.min(4, n)] + (E(cy, 2) ? 12 : 0);
       for (const x of this.allies) if (x !== cy) x.avenir = true;
+      for (const x of this.extra) if (x.mem && x.owner && x.owner !== cy) x.avenir = x.avenirMemo = true;
     }
     if (this.dahliaDepart) {
       const d = this.get("dahlia");
@@ -575,7 +576,7 @@ export class Battle {
       if (!this.frag && !this.broken) this.bubble = Math.min(100, this.bubble + (0.2 * real) / a.max * 100);
       if (this.has("castorice")) {
         if (this.nw) this.nw.hp = Math.min(NW_MAX, this.nw.hp + real);
-        else this.g.newbud = Math.min(NW_MAX, this.g.newbud + real);
+        else this.g.newbud = Math.min(nwPlafond(this), this.g.newbud + real);
       }
     }
   }
@@ -609,7 +610,7 @@ export class Battle {
     if (h > 0 && this.has("castorice") && T(this.get("castorice"), 1)) { // trace « Marée noire confinée »
       const conv = Math.min(h, 4080);
       if (this.nw) this.nw.hp = Math.min(NW_MAX, this.nw.hp + conv);
-      else this.g.newbud = Math.min(NW_MAX, this.g.newbud + conv);
+      else this.g.newbud = Math.min(nwPlafond(this), this.g.newbud + conv);
     }
   }
 
@@ -887,6 +888,14 @@ export class Battle {
       if (g.benit === owner.name && owner.name === "aglaea") { dmg += 0.72; o.def_ign2 = (o.def_ign2 || 0) + 0.36; }
       if (g.benit === owner.name && owner.name === "hysilens") dmg += 1.2;
       if (g.benit === owner.name && owner.name === "tribbie") o.def_ign2 = (o.def_ign2 || 0) + 0.12;
+      if (g.benit === "cerydra" && g.deco === owner.name) cd += 0.3; // Ode à la Loi
+      if (g.benit === "nocterna" && a.name === "nox") dmg += 0.18; // Ode au Temps
+      if (g.benit === "danhengpt" && g.alterEgo === owner.name) dmg += 0.24; // Ode à la Terre : l'Alter ego
+      if (g.benit === "phainon" && owner.name === "phainon" && owner.khaslana && owner.odePorteMonde) cr += 0.16; // Ode au Porte-Monde
+      if (g.odeVerite > 0 && owner.voie === "Mage") {
+        if (owner.scaleAtk) base *= 1 + (0.6 * owner.batk) / Math.max(1, owner.atk); // Véritable connaissance
+        if (kind === "skill") dmg += 0.4;
+      }
     }
     if (this.has("ashveil")) {
       const as = this.get("ashveil");
@@ -958,6 +967,7 @@ export class Battle {
     if (g.bugDef > 0) ign += this.get("silverwolf")?.renforce === false ? 0.08 : 0.12;
     if (g.fletri > 0) ign += nv(this.get("dahlia"), 0.18, "Ultra");
     if (g.anaxaDef > 0) ign += 0.16;
+    if (g.benit === "cipher" && this.has("cyrene")) ign += targets.length && targets[0][0] === "boss" ? 0.2 : 0.12; // Cyrène, Ode à la Ruse
     if ((owner.name === "aglaea") && E(owner, 2)) ign += 0.14 * Math.min(3, owner.e2Act || 0);
     if (g.numi > 0 && E(tb, 4)) ign += 0.18; // Tribbie E4
     if ((g.sunIgn || 0) > 0 && owner.name === g.sun_t) ign += a.mem ? 0.4 : 0.16; // Sunday E1
@@ -1831,10 +1841,15 @@ export class Battle {
       hyaSoin(this, hy, u, 0.02, 20);
       if (hy.petrichor > 0) for (const x of this.allies) hyaSoin(this, hy, x, 0.02, 20);
     }
-    if (u.avenir && this.has("cyrene")) {
-      u.avenir = false;
+    if (this.has("cyrene") && u.name !== "cyrene") {
       const cy = this.get("cyrene");
-      cy.remi = Math.min(27, cy.remi + 1);
+      // Les mnémesprits reçoivent aussi Avenir ; avec la trace « Enfant du Souvenir », le leur ne se consomme pas.
+      const memo = u.mem && u.owner && u.owner !== cy;
+      if (u.avenir || (memo && T(cy, 1) && u.avenirMemo)) {
+        if (!memo || !T(cy, 1)) u.avenir = false;
+        cy.remi = Math.min(27, cy.remi + 1);
+        (cy.remiSources ||= new Set()).add(memo ? u.owner.name : u.name);
+      }
     }
     if (this.g.agent === u.name && this.has("jade") && T(this.get("jade"), 1)) jadeBien(this.get("jade"), 3); // trace « Accord de rachat »
     if (this.g.sparkT === u.name && u.sparkVu) { this.g.sparkT = null; u.sparkVu = false; } else if (this.g.sparkT === u.name) u.sparkVu = true;
@@ -2104,6 +2119,7 @@ function tribbieFua(s, auteur = null) {
     t.fuaDeja.add(auteur.name);
   }
   s.hit(t, t.max * nv(t, 0.18, "Talent"), "quantum", [["boss", 1, 5], ["L", 1, 5], ["R", 1, 5]], { kind: "fua", dmg_bonus: E(t, 6) ? 7.29 : 0 });
+  if (s.g.benit === "tribbie" && s.g.zone > 0 && s.has("cyrene")) s.hit(t, t.max * nv(t, 0.12, "Ultra"), "quantum", [["boss", 1, 0], ["L", 1, 0], ["R", 1, 0]], { kind: "other", attack: false }); // Ode au Passage
   t.agneau = Math.min(3, (t.agneau || 0) + 1);
   t.buffs.agneau = 3;
 }
@@ -2146,6 +2162,13 @@ function castoriceUlt(s, a, free = false) {
     w.turns = 0;
     s.nw = w;
     s.extra.push(w);
+    // Cyrène, Ode à la Vie et à la Mort : l'excédent consommé renforce « Ailes ravageuses de ruines »
+    // (+0,24 % de multiplicateur par 1 % d'excédent, +0,48 % de plus avec ≤ 2 ennemis).
+    if (s.g.benit === "castorice" && s.g.newbud > NW_MAX) {
+      const exc = ((s.g.newbud - NW_MAX) / NW_MAX) * 100;
+      const nEnn = 1 + (s.arms.L.br ? 0 : 1) + (s.arms.R.br ? 0 : 1);
+      w.odeMult = 1 + exc * (0.0024 + (nEnn <= 2 ? 0.0048 : 0));
+    }
     s.g.newbud = 0;
     s.g.nwEquipe = 3; // talent du mnémesprit : +10 % DGT à l'équipe pendant 3 tours
     if (E(a, 2)) {
@@ -2244,7 +2267,7 @@ KITS.netherwing = {
     const rebonds = nv(c, 6, "MemospriteSkill") + (e6 ? 3 : 0);
     for (let i = 0; i < rebonds; i++) tgts.push(s.choice(["boss", "L", "R"]));
     for (const t of tgts) {
-      s.hit(w, c.max * nv(c, 0.4, "MemospriteSkill"), "quantum", [[t, 1, 5]], { kind: "mem", dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, attack: false, extra_mult: e1, ignore_weak: e6 });
+      s.hit(w, c.max * nv(c, 0.4, "MemospriteSkill"), "quantum", [[t, 1, 5]], { kind: "mem", dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, attack: false, extra_mult: e1 * (w.odeMult || 1), ignore_weak: e6 });
     }
     s.attacks += 1;
     if (s.frag) s.bubble -= s.P.K;
@@ -2346,6 +2369,7 @@ KITS.rmc = {
       a.epopee -= 1;
       s.hit(a, a.atk * nv(a, 1.2, "Normal"), "ice", AOE(10), { kind: "basic" });
       s.hit(m, m.atk * nv(a, 1.2, "Normal"), "ice", AOE(5), { kind: "basic", attack: false });
+      if (s.g.benit === "rmc" && s.has("cyrene")) cyreneMenuet(s, s.get("cyrene")); // Ode à la Création
       memCharge(s, nv(a, 0.1, "Normal"));
       s.gagnePC();
       s.gain(a, 20);
@@ -3492,6 +3516,7 @@ KITS.hysilens = {
       s.gain(a, 20);
       a.lastBasic = true;
     }
+    if (s.g.benit === "hysilens" && s.has("cyrene")) s.detoner(E(s.get("cyrene"), 2) ? 0.8 : 0.6, "boss"); // Cyrène, Ode aux Océans
     if (s.g.hysVuln > 0) s.g.hysVuln -= 1;
   },
 };
@@ -3621,6 +3646,9 @@ function phFlammes(s, a, n) {
 }
 function phUlt(s, a, free = false) {
   if (a.khaslana || !(free || a.flammes >= 12)) return;
+  // Cyrène, Ode au Porte-Monde : DGT CRIT +12 % par Flamme divine au-delà de 12 (72 % max).
+  a.cdOde = a.odePorteMonde ? Math.min(0.72, 0.12 * Math.max(0, a.flammes - 12)) : 0;
+  a.cd += a.cdOde;
   if (a.flammes >= 12) a.flammes -= 12;
   a.khaslana = true;
   a.fleaux = 4;
@@ -3648,6 +3676,10 @@ function phFin(s, a, restants = 0) {
   const m = nv(a, 9.6, "Ultra") * (1 - 0.125 * restants);
   s.hit(a, (a.atk * m) / 3, "phys", AOE(10), { kind: "ult" });
   a.khaslana = false;
+  if (a.cdOde) {
+    a.cd -= a.cdOde;
+    a.cdOde = 0;
+  }
   a.atk -= a.atkKh;
   a.max -= a.pvKh;
   a.hp = Math.min(a.hp, a.max);
@@ -6502,9 +6534,15 @@ function anaxaFrappe(s, a, c, mult, kind, attack) {
   return n >= 5;
 }
 function anaxaCompetence(s, a) {
-  const ordre = ["boss", "L", "R", "boss", "boss"];
+  const ordre = ["boss", "L", "R", "boss", "boss", "L", "R", "boss"];
+  const n = 5 + (a.odeInstances || 0); // Cyrène, Ode à la Raison : +3 instances (1 tour)
+  a.odeInstances = 0;
   let rev = false;
-  for (let i = 0; i < 5; i++) rev = anaxaFrappe(s, a, ordre[i], nv(a, 0.7, "BPSkill"), "skill", i === 0) || rev;
+  for (let i = 0; i < n; i++) rev = anaxaFrappe(s, a, ordre[i], nv(a, 0.7, "BPSkill"), "skill", i === 0) || rev;
+  if (s.g.odeRaison && !s.g.odeVeriteFaite) {
+    s.g.odeVeriteFaite = true;
+    s.g.odeVerite = 1; // Véritable connaissance jusqu'au prochain tour d'Anaxa
+  }
   if (E(a, 1)) s.g.anaxaDef = 2;
   if (E(a, 4)) {
     a.e4N = Math.min(2, (a.e4N || 0) + 1);
@@ -6529,6 +6567,7 @@ KITS.anaxa = {
   },
   ult: anaxaUlt,
   turn(s, a) {
+    if (s.g.odeVerite > 0) s.g.odeVerite = 0;
     if (nbFaiblesses(s, "boss") < 5) s.gain(a, 30);
     anaxaUlt(s, a);
     if (s.peutPC()) {
@@ -6866,9 +6905,10 @@ KITS.nox = {
   },
 };
 
-/* --- Cyrène + le Démiurge --- (modèle partiel : les bénédictions propres à chaque Héritier
- * chryséen ne sont prises en compte que pour Tribbie, Aglaé, Cipher, Hysilens, Mydei, Anaxa et le
- * Pionnier ; les autres reçoivent l'effet générique +40 % DGT.) Talent : DGT de tous +20 % ;
+/* --- Cyrène + le Démiurge --- Bénédictions (Odes) propres aux 13 Héritiers chryséens : Tribbie,
+ * Aglaé, Cipher, Hysilens, Mydei, Anaxa, Pionnier (Souvenir), Castorice, Phainon, Hyacine, Cérydra,
+ * Nocterna et Dan Heng • Permansor Terrae ; tout autre DPS reçoit l'effet générique (+40 % DGT, 3 tours).
+ * Talent : DGT de tous +20 % ;
  * Réminiscence : +1 quand un allié sous Avenir agit (Avenir rendu après chaque action de Cyrène),
  * ATQ normale +1, compétence +3 ; départ +2 / 3 / 6 selon 1 / 2 / 3 persos du Souvenir. Compétence :
  * zone 2 tours — chaque instance de DGT alliée inflige 24 % de DGT réels en plus. Ultime (une fois,
@@ -6877,18 +6917,73 @@ KITS.nox = {
  * normale renforcée 30 % + 30 % sur tous, +3, CRIT +50 %, zone permanente) ; ensuite à 12, l'ultime
  * redonne un tour au Démiurge. Trace : VIT ≥ 180 → DGT de tous +20 %, PÉN glace +2 % par point. */
 const CHRYSEENS = ["tribbie", "aglaea", "cipher", "hysilens", "mydei", "anaxa", "rmc", "castorice", "phainon", "hyacine", "cerydra", "nocterna", "danhengpt"];
+/** Plafond de Nouvelle pousse : 100 %, ou 300 % si Castorice a la bénédiction du Démiurge. */
+function nwPlafond(s) {
+  return s.g.benit === "castorice" ? 3 * NW_MAX : NW_MAX;
+}
+
+/** Menuet de fleurs et de flèches (+ Ode à l'Ego : 1 coup de plus par coéquipier ayant donné de la Réminiscence). */
+function cyreneMenuet(s, a) {
+  const pv = a.max; // PV du Démiurge = PV de Cyrène (en pourcentage)
+  s.hit(a, pv * nv(a, 0.6, "MemospriteSkill"), "ice", AOE(10), { kind: "mem", attack: false });
+  const n = (a.remiSources || new Set()).size;
+  for (let i = 0; i < n; i++) s.hit(a, pv * 0.6, "ice", [[s.choice(["boss", "L", "R"]), 1, 3]], { kind: "mem", attack: false });
+}
+
+/** Histoire (Ode à l'Ego) : à 3, le Démiurge rejoue tout de suite Menuet. */
+function cyreneHistoire(s, a) {
+  a.histoire = (a.histoire || 0) + 1;
+  if (a.histoire >= 3) {
+    a.histoire -= 3;
+    cyreneMenuet(s, a);
+  }
+}
+
 function cyreneDemiurge(s, a) {
   const p = sundayTarget(s, a);
-  s.hit(a, a.max * nv(a, 0.6, "MemospriteSkill"), "ice", AOE(10), { kind: "mem", attack: false });
+  cyreneMenuet(s, a);
+  const premiere = s.g.benit !== p.name;
   s.g.benit = p.name;
+  // Bénédictions propres à chaque Héritier chryséen (compétence du mnémesprit « Un poème dédié à la vie »).
   if (p.name === "anaxa") {
-    s.gagnePC();
-    p.av = 0;
-  } else if (p.name === "mydei" && p.vendetta) {
-    s.hit(p, p.max * 2.8, "imag", [["boss", 1, 30], ["L", 0.6, 20], ["R", 0.6, 20]], { kind: "skill", cd_bonus: 2 });
-  } else if (p.name === "aglaea") s.gain(p, 70);
-  else if (p.name === "hysilens") s.gain(p, 60);
-  else if (!CHRYSEENS.includes(p.name)) p.buffs.demiurge = 3;
+    if (!s.g.odeRaison) { // une seule fois
+      s.g.odeRaison = true;
+      s.gagnePC();
+      p.odeInstances = 3; // +3 instances à sa prochaine compétence
+      p.av = 0;
+    }
+  } else if (p.name === "mydei") {
+    if (!s.g.odeConflit) {
+      s.g.odeConflit = true;
+      if (p.vendetta) s.hit(p, p.max * 2.8, "imag", [["boss", 1, 30], ["L", 0.6, 20], ["R", 0.6, 20]], { kind: "skill", cd_bonus: 2 });
+      else p.av = 0;
+    }
+  } else if (p.name === "aglaea") {
+    if (!s.g.odeRomance) {
+      s.g.odeRomance = true;
+      s.gain(p, 70);
+    }
+  } else if (p.name === "hysilens") {
+    if (!s.g.odeOceans) {
+      s.g.odeOceans = true;
+      s.gain(p, 60);
+    }
+  } else if (p.name === "hyacine") {
+    s.gain(p, 24);
+    p.odeCiel = (p.odeCiel || 0) + 2;
+  } else if (p.name === "rmc" && premiere) {
+    // Ode à la Création : ATQ + 16 % des PV du Démiurge, CRIT + 72 % de celui du Démiurge (Mem aussi).
+    const m = s.extra.find((x) => x.name === "mem" && x.owner === p);
+    for (const x of [p, m]) if (x && !x.odeCreation) {
+      x.odeCreation = true;
+      x.atk += 0.16 * a.max;
+      x.cr += 0.72 * a.cr;
+    }
+  } else if (p.name === "phainon" && premiere) {
+    p.flammes = (p.flammes || 0) + 6; // Ode au Porte-Monde
+    p.odePorteMonde = true;
+  } else if (!CHRYSEENS.includes(p.name)) p.buffs.demiurge = 3;
+  cyreneHistoire(s, a);
 }
 function cyreneUlt(s, a, free = false) {
   const seuil = a.vagues ? 12 : 24;
@@ -6898,6 +6993,9 @@ function cyreneUlt(s, a, free = false) {
     a.vagues = true;
     a.ultFaite = true;
     a.cr += 0.5;
+    a.max *= 1.24; // talent du Démiurge : PV max de Cyrène et du Démiurge +24 %
+    a.hp *= 1.24;
+    cyreneHistoire(s, a); // Ode à l'Ego : +1 Histoire à l'invocation
     s.g.cyreneZone = 999;
     for (const x of s.allies) if (x !== a && KITS[x.name]) KITS[x.name].ult(s, x, true);
     if (E(a, 6)) for (const x of s.allies) x.av = 0;
@@ -6930,6 +7028,7 @@ KITS.cyrene = {
       s.gagnePC();
     }
     for (const x of s.allies) if (x !== a) x.avenir = true;
+    for (const x of s.extra) if (x.mem && x.owner && x.owner !== a) x.avenir = x.avenirMemo = true;
     cyreneUlt(s, a);
   },
 };
@@ -7774,6 +7873,13 @@ function cibleAuHasard(s) {
 function lcApresCoup(s, a, owner, targets, elem, kind) {
   const u = owner;
   const t = s.t;
+  // Cyrène, Ode au Porte-Monde : après une attaque de Khaslana, 5 DGT additionnels de feu (10 % ATQ).
+  if (u.name === "phainon" && u.khaslana && u.odePorteMonde && s.g.benit === "phainon" && u.odeT !== t && !s.odeEnCours) {
+    u.odeT = t;
+    s.odeEnCours = true;
+    for (let i = 0; i < 5; i++) s.hit(u, u.atk * 0.1, "fire", [[cibleAuHasard(s), 1, 0]], { kind: "other", attack: false });
+    s.odeEnCours = false;
+  }
   // Championne de boxe de rue : ATQ +x % par attaque ou coup reçu (5 cumuls), une fois par action.
   if (u.lcBoxe && u.lcBoxeT !== t) {
     u.lcBoxeT = t;
