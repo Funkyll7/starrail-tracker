@@ -1805,7 +1805,7 @@ export class Battle {
   debutTour(u) {
     if (this.elation && this.elation.length && !u.mem && !u.owner) {
       const pe = this.get("perle");
-      if (pe && u !== pe && pe.cbTour < 50) {
+      if (pe && u !== pe && pe.cbTour < 50 && T(pe, 2)) { // trace « Latitude sensorielle »
         pe.cbTour += 5; // Perle : +5 Banger absolu au début du tour d'un allié (50 par tour de Perle)
         gainCB(this, pe, 5);
       }
@@ -7545,6 +7545,7 @@ export const TRACES_BRANCHEES = {
   clara: [3], bronya: [1, 2, 3], hysilens: [1, 2, 3], yanqing: [1, 3], dhil: [1, 3], welt: [1, 2, 3],
   guinaifen: [1, 2, 3], asta: [1, 2, 3], lynx: [1, 3], tingyun: [1, 2, 3], sampo: [1, 2, 3], march: [1, 3],
   qingque: [1, 2, 3], sushang: [2, 3], serval: [1, 2], danheng: [2, 3], xueyi: [1, 2, 3], aglaea: [1, 2, 3],
+  sparxie: [1, 3], yaoguang: [1], perle: [1, 2, 3], sw999: [1, 2, 3], evanescia: [1], avw: [1, 2, 3], mcelation: [1],
 };
 /**
  * Traces sans effet sur le combat simulé (purification, résistance aux contrôles, ennemi vaincu,
@@ -8032,14 +8033,14 @@ function allegresse(s, u, sansZone = false) {
   if (u.mem && u.owner) u = u.owner;
   let v = u.elation || 0;
   switch (u.name) {
-    case "sparxie": if (u.atk > 2000) v += Math.min(0.8, 0.05 * Math.floor((u.atk - 2000) / 100)); if ((u.buffs.spE4 || 0) > 0) v += 0.36; break;
-    case "yaoguang": if (u.spd >= 120) v += 0.3 + 0.01 * Math.min(200, Math.floor(u.spd - 120)); break;
-    case "perle": if (u.df >= 2400) v += 0.32 + 0.03 * Math.min(36, Math.floor((u.df - 2400) / 100)); break;
+    case "sparxie": if (u.atk > 2000 && T(u, 1)) v += Math.min(0.8, 0.05 * Math.floor((u.atk - 2000) / 100)); if ((u.buffs.spE4 || 0) > 0) v += 0.36; break;
+    case "yaoguang": if (u.spd >= 120 && T(u, 1)) v += 0.3 + 0.01 * Math.min(200, Math.floor(u.spd - 120)); break;
+    case "perle": if (u.df >= 2400 && T(u, 1)) v += 0.32 + 0.03 * Math.min(36, Math.floor((u.df - 2400) / 100)); break;
     case "evanescia": v += 0.2 * u.cd; break;
-    case "sw999": if (u.spd >= 160) v += 0.5 + 0.02 * Math.min(100, Math.floor(u.spd - 160)); break;
+    case "sw999": if (u.spd >= 160 && T(u, 1)) v += 0.5 + 0.02 * Math.min(100, Math.floor(u.spd - 160)); break;
     case "aion": if (T(u, 3)) { if (u.spd >= 150) v += 1.5; else if (u.spd >= 125) v += 1.2; } break;
-    case "avw": if (u.spd >= 140) v += 0.3 + 0.01 * Math.min(200, Math.floor(u.spd - 140)); if (s.g.avwEquipe) v += 0.8; break;
-    case "mcelation": if (u.atk > 1000) v += Math.min(0.6, 0.1 * Math.floor((u.atk - 1000) / 200)); break;
+    case "avw": if (u.spd >= 140 && T(u, 1)) v += 0.3 + 0.01 * Math.min(200, Math.floor(u.spd - 140)); if (s.g.avwEquipe) v += 0.8; break;
+    case "mcelation": if (u.atk > 1000 && T(u, 1)) v += Math.min(0.6, 0.1 * Math.floor((u.atk - 1000) / 200)); break;
     default: break;
   }
   if (s.g.avwEquipe) v += 0.2;
@@ -8071,7 +8072,7 @@ function modsAllegresse(s, a, owner, kind, o) {
   const g = s.g;
   const sp = s.get("sparxie");
   if (sp) {
-    r.cd += Math.min(0.8, 0.08 * s.panache); // trace : +8 % de DGT CRIT par Panache
+    if (T(sp, 3)) r.cd += Math.min(0.8, 0.08 * s.panache); // trace « Nuancier de l'imposture »
     if (E(sp, 1)) r.pen += Math.min(0.15, 0.015 * s.panache);
     if (s.facettes > 0) r.ign += 0.2;
   }
@@ -8132,7 +8133,7 @@ function apresAttaqueAllegresse(s, a, owner, kind, targets) {
     if (av.sift > 0 && ["basic", "skill", "fua", "ult"].includes(kind)) {
       av.sift -= 1;
       f += 2;
-      for (const x of s.allies) x.buffs.avwCd = 3;
+      if (T(av, 3)) for (const x of s.allies) x.buffs.avwCd = 3;
     }
     if (nbElation(s) === 1) {
       gainCB(s, av, 2);
@@ -8327,7 +8328,7 @@ function ygUlt(s, a, free = false) {
 KITS.yaoguang = {
   make: (s, st) => {
     const u = unit("yaoguang", "phys", st, { energy: 90, ecost: 180, zone: 0 });
-    u.cd += 0.6;
+    if (T(u, 2)) u.cd += 0.6; // trace « Exaltation paisible »
     return u;
   },
   ult: ygUlt,
@@ -8382,7 +8383,7 @@ function perleUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     gainCB(s, a, nv(a, 20, "Ultra"));
     a.deep = 3;
-    a.firewall = true;
+    a.firewall = T(a, 3);
     const autres = s.allies.filter((x) => x !== a && x.alive);
     const canon = autres.filter((x) => PID_ELATION[x.name]).sort((x, y) => y.atk - x.atk)[0] || sundayTarget(s, a);
     a.canon = canon ? canon.name : null;
@@ -8407,7 +8408,7 @@ function perleUlt(s, a, free = false) {
   }
 }
 KITS.perle = {
-  make: (s, st) => unit("perle", "ice", st, { energy: 90, ecost: 180, deep: 0, firewall: true, cbTour: 0 }),
+  make: (s, st) => unit("perle", "ice", st, { energy: 90, ecost: 180, deep: 0, firewall: !(st.traces && st.traces[3] === false), cbTour: 0 }), // « Pare-feu esthétique »
   ult: perleUlt,
   turn(s, a) {
     a.cbTour = 0;
@@ -8500,7 +8501,7 @@ function evaUlt(s, a, free = false) {
 KITS.evanescia = {
   make: (s, st) => {
     const u = unit("evanescia", "phys", st, { energy: 240, ecost: 480, acc: 0 });
-    u.cr += 0.3;
+    if (T(u, 1)) u.cr += 0.3; // trace « Exultation partagée »
     if (E(u, 2)) u.cd += 0.36;
     if (E(u, 1)) u.resPen = (u.resPen || 0) + 0.2;
     if (E(u, 4)) u.defIgn = (u.defIgn || 0) + 0.15;
@@ -8568,7 +8569,7 @@ function swMvp(s, a) {
   a.chance = 1;
   a.gainMvp = a.score;
   a.e2N = 0;
-  swScore(s, a, 20);
+  if (T(a, 3)) swScore(s, a, 20); // trace « Complétionniste »
   if (E(a, 2)) for (const k of Object.keys(a.buffs)) a.buffs[k] += 1;
   mom(s, a);
   tribbieFua(s, a);
@@ -8626,8 +8627,8 @@ KITS.sw999 = {
     } else {
       swScore(s, a, 15);
     }
-    if (P >= 20) swScore(s, a, 20);
-    if (P >= 40) swScore(s, a, 20);
+    if (P >= 20 && T(a, 2)) swScore(s, a, 20); // trace « Vraie fin débloquée »
+    if (P >= 40 && T(a, 2)) swScore(s, a, 20);
   },
 };
 
@@ -8674,12 +8675,12 @@ function avwUlt(s, a, free = false) {
 KITS.avw = {
   make: (s, st) => {
     const u = unit("avw", "quantum", st, { energy: 65, ecost: 130, ferveur: 0, sift: 6, prochain: 10, pari: false });
-    u.cd += 0.48;
+    if (T(u, 3)) u.cd += 0.48; // trace « Orpailleur des souvenirs »
     if (E(u, 1)) u.resPen = (u.resPen || 0) + 0.24;
     return u;
   },
   debut(s, a) {
-    if (nbElation(s) > 1) s.g.avwEquipe = true;
+    if (nbElation(s) > 1 && T(a, 2)) s.g.avwEquipe = true; // trace « Délectation des marées »
   },
   ult: avwUlt,
   turn(s, a) {
@@ -8755,7 +8756,7 @@ function mcElaUlt(s, a, free = false) {
 KITS.mcelation = {
   make: (s, st) => {
     const u = unit("mcelation", "light", st, { energy: 80, ecost: 160, bonusComp: 0, e1: 0 });
-    u.cr += 0.15;
+    if (T(u, 2)) u.cr += 0.15; // trace « Carpe diem »
     return u;
   },
   ult: mcElaUlt,
