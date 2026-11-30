@@ -132,7 +132,7 @@ export class Battle {
       const d = this.get("dahlia");
       const p = this.allies.filter((x) => x !== d).sort((x, y) => y.brk - x.brk)[0];
       if (p) this.g.partenaire = p.name;
-      for (const x of this.allies) if (x !== d) x.buffs.dahBrk = 2;
+      if (T(d, 1)) for (const x of this.allies) if (x !== d) x.buffs.dahBrk = 2; // trace « Encore des obsèques »
       this.g.dahBrkV = 0.24 * d.brk + 0.5;
     }
     // Effets d'eidolons « à toute l'équipe » des kits génériques.
@@ -6440,7 +6440,7 @@ function mydeiUlt(s, a, free = false) {
 KITS.mydei = {
   make: (s, st) => {
     const u = unit("mydei", "imag", st, { energy: 80, ecost: 160, charge: 0 });
-    const tranches = Math.min(40, Math.max(0, Math.floor((u.max - 4000) / 100)));
+    const tranches = !T(u, 3) ? 0 : Math.min(40, Math.max(0, Math.floor((u.max - 4000) / 100))); // trace « Tunique funeste »
     u.cr += 0.012 * tranches;
     u.healB += 0.0075 * tranches;
     if (E(u, 6)) mydeiCharge(s, u, 100);
@@ -6516,7 +6516,7 @@ function anaxaUlt(s, a, free = false) {
 KITS.anaxa = {
   make: (s, st) => {
     const u = unit("anaxa", "wind", st, { energy: 70, ecost: 140, voie: "Mage" });
-    s.anaxaErudition = true;
+    if (T(u, 2)) s.anaxaErudition = true; // trace « Vide nécessaire »
     return u;
   },
   ult: anaxaUlt,
@@ -6571,7 +6571,7 @@ function cipherUlt(s, a, free = false) {
 KITS.cipher = {
   make: (s, st) => {
     const u = unit("cipher", "quantum", st, { energy: 65, ecost: 130, record: 0 });
-    u.cr += [0, 0.25, 0.5][cipherVit(u)];
+    if (T(u, 1)) u.cr += [0, 0.25, 0.5][cipherVit(u)]; // trace « Foulées empyréennes »
     s.cipherCompte = true;
     return u;
   },
@@ -6657,8 +6657,8 @@ function hyaUlt(s, a, free = false) {
 KITS.hyacine = {
   make: (s, st) => {
     const u = unit("hyacine", "wind", st, { energy: 70, ecost: 140 });
-    u.cr += 1;
-    if (u.spd > 200) u.max *= 1.2, (u.hp = u.max);
+    if (T(u, 1)) u.cr += 1; // trace « Sourire nébuleux »
+    if (T(u, 3) && u.spd > 200) u.max *= 1.2, (u.hp = u.max); // trace « Arrêt tempétueux »
     return u;
   },
   ult: hyaUlt,
@@ -7554,6 +7554,7 @@ export const TRACES_BRANCHEES = {
   herta: [1, 3], saber: [1, 3], topaz: [1, 2, 3], jingyuan: [1, 2, 3], blade: [1, 3], yukong: [2, 3],
   jingliu: [1, 2, 3], huohuo: [1, 2, 3], yunli: [2, 3], lingsha: [1, 2], fugue: [1, 2, 3], argenti: [1, 2, 3],
   ratio: [1, 2, 3], sparkle: [1, 3], micha: [1, 2, 3], jade: [1, 2, 3], silverwolf: [2, 3], boothill: [1, 3],
+  dahlia: [1], mydei: [3], anaxa: [2], cipher: [1], hyacine: [1, 3],
 };
 /**
  * Traces sans effet sur le combat simulé (purification, résistance aux contrôles, ennemi vaincu,
@@ -7561,7 +7562,7 @@ export const TRACES_BRANCHEES = {
  */
 export const TRACES_SANS_EFFET = {
   sunday: [3], luocha: [1, 3], kafka: [2], jiaoqiu: [3], pela: [3], seele: [1], gepard: [2], luka: [1],
-  hanya: [2], natasha: [1], hook: [2], fuxuan: [3], clara: [1, 2], yanqing: [2], dhil: [2], lynx: [2], serval: [3], arlan: [1, 2, 3], herta: [2], yukong: [1],
+  hanya: [2], natasha: [1], hook: [2], fuxuan: [3], clara: [1, 2], yanqing: [2], dhil: [2], lynx: [2], serval: [3], arlan: [1, 2, 3], herta: [2], yukong: [1], mydei: [1, 2],
 };
 /* ------------------------------------------------------------------------------------------
  * Cônes à condition suivie en combat (relus le 2026-11-30, cf. tools/corrections_cones.py).
