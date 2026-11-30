@@ -287,10 +287,24 @@ PV volontaire sont donc les moins sûres du modèle.
   perso (élément, voie, DoT, suivi, Rupture, mnémesprit, Allégresse…).
 - **Traces** (`traces-jeu.js`, `tools/extraire_traces.mjs`) : dans la fiche d'un perso, A2 /
   A4 / A6 / trace spéciale et traces mineures se décochent. Traces mineures décochées : leurs
-  bonus sont retirés du panneau (exact). Traces majeures : prises en compte pour Castorice
-  (A4), Pionnier·ère Souvenir (toutes), Tribbie (A2, A6), Ruan Mei (A4), Hysilens (A2, A6),
-  Kafka (A6), Cygne noir (A6), Aiôn ★ Aha (toutes) — liste `TRACES_BRANCHEES` ; les autres
-  restent actives (signalé dans la fiche).
+  bonus sont retirés du panneau (exact). Traces majeures : 186 sur 284 désactivables
+  (`TRACES_BRANCHEES` : tous les persos du compte et la plupart des autres), 26 « sans effet
+  sur ce combat » (`TRACES_SANS_EFFET` : purification, contrôle, ennemi vaincu…). Restent
+  « toujours actives » : Rappa, Cérydra, Nocterna, Cyrène, Ashveil, Rin, Gilgamesh, Himeko
+  Nova, Robin Estivaria, March 7th (Préservation), Pionniers Destruction / Préservation /
+  Harmonie, Blade Mortenax, et quelques traces isolées. En branchant, plusieurs effets qui
+  manquaient au moteur ont été ajoutés (Sanctifié de Luocha, Respiration inerte de Ruan Mei,
+  CRIT selon la DÉF d'Aventurine, Brûlure / Magma / Repère de Himeko, A4 de la Grande Herta,
+  Plume nocturne / Vengeance de Moze, Rupture de Luciole, PV max de Bailu, DÉF de Bronya…).
+- **Cônes et sets à condition** (2026-11-30) : les conditions ne sont plus « supposées
+  remplies » mais suivies pendant le combat (`lcPred`, `lcCondHit`, hooks lcApresCoup /
+  lcAttaque / lcPerte / lcFinTour dans battle.js) : PV du porteur ou de la cible, cible
+  ralentie / à DÉF réduite / sous Brûlure-Saignement / Stupéfaction-Faille, en Rupture,
+  Faiblesses, alliés sous bouclier, invocation ou mnémesprit présents, N premiers tours,
+  cumuls (boxe, Duran, Japper, Grand duc, Longévité, Aide), DGT additionnels (Temps,
+  Ombre cachée, Nous nous reverrons, C'est moi !), soins, boucliers, aggro, DGT subis.
+  Restent non comptés : éliminer un ennemi, retirer un bonus ennemi, bonus de soins pendant
+  l'ultime (Conversation post-op), boucliers +20 % du Chevalier du palais.
 
 ## 5 sexies. Voie de l'Allégresse (comidégâts, Panache, Aha)
 
@@ -446,6 +460,11 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   fragile / timing. Luocha : caverne 2p ATQ + 2p VIT (dit par le joueur), planaire et
   cône à renseigner.
 
+- **2026-11-30 (matin, suite)** — version 1.16.0 : base finalisée — cônes et sets à
+  condition suivis en combat, 186 traces majeures désactivables (+26 sans effet), mécaniques
+  manquantes ajoutées en chemin ; boss recalé (H×4, K×2,25 ; erreur 135) après l'ajout de la
+  trace Sanctifié de Luocha. À vérifier : l'énergie de départ n'est pas homogène entre les
+  kits (certains partent de 50 % de l'énergie max + traces, d'autres des seules traces).
 - **2026-11-30 (matin)** — version 1.15.0 : système de mise à jour (§7 bis), sur le
   principe demandé « comme l'appli agenda » (bandeau, un clic, nouveautés). Le code de
   l'agenda n'étant pas accessible d'ici, le mécanisme a été conçu pour ce site. Traces
