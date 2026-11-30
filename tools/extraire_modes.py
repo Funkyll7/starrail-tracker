@@ -48,7 +48,7 @@ for f in ("TextMapFR.json", "TextMapMainFR.json"):
 def txt(h):
     if isinstance(h, dict):
         h = h.get("Hash")
-    return TEXTES.get(str(h), "")
+    return re.sub(r"</?(?:color|unbreak|u|i|b)[^>]*>", "", TEXTES.get(str(h), "")).replace("\xa0", " ").strip()
 
 
 def V(x):
@@ -117,7 +117,7 @@ def ennemi(mid, niveau, hlg, elite):
         "atq": round(V(tp.get("AttackBase")) * (V(m.get("AttackModifyRatio")) or 1) * h("Attack") * r("Attack"), 1),
         "def": round(V(tp.get("DefenceBase")) * (V(m.get("DefenceModifyRatio")) or 1) * h("Defence") * r("Defence")),
         "vit": round(V(tp.get("SpeedBase")) * (V(m.get("SpeedModifyRatio")) or 1) * h("Speed") * r("Speed") + V(m.get("SpeedModifyValue")), 2),
-        "robustesse": round(V(tp.get("StanceBase")) * (V(m.get("StanceModifyRatio")) or 1) * r("Stance") / 3, 1),
+        "robustesse": round(V(tp.get("StanceBase")) * (V(m.get("StanceModifyRatio")) or 1) * r("Stance") * h("Stance") / 3, 1),
         "faiblesses": [ELEM.get(x, x) for x in m.get("StanceWeakList", [])],
         "res": {ELEM.get(d["DamageType"], d["DamageType"]): round(V(d["Value"]), 3) for d in m.get("DamageTypeResistance", [])},
         "resEffets": round(V(tp.get("StatusResistanceBase")) + V(hl.get("StatusResistance")), 3),
@@ -205,6 +205,34 @@ def moities(m):
     return res
 
 
+def tierce(fichier, pre_ids, table, cycles=False, score=False):
+    """Nœud supplémentaire (« Tierce ») qui suit un étage de la saison. Les clés de ce fichier
+    sont obfusquées dans les données : on ne lit que celles dont le sens est sûr (étage
+    précédent, rencontre, faiblesses, objectifs, cycles ou score)."""
+    out = []
+    try:
+        lignes = charger(fichier)
+    except FileNotFoundError:
+        return out
+    for x in lignes:
+        if x.get("DLCKKJFMJOB") not in pre_ids:
+            continue
+        evt = (x.get("HFIAAGAKFMD") or [None])[0]
+        st = ST.get(evt, {})
+        n = {
+            "id": x.get("PHFMCACHFIJ"), "nom": "Nœud supplémentaire", "etage": 99, "apres": x.get("DLCKKJFMJOB"),
+            "objectifs": objectifs(table, x.get("OGEOMCGNNMP", [])),
+            "objectifSpecial": (objectifs(table, [x["GNGENMHNLAH"]]) or [None])[0] if x.get("GNGENMHNLAH") else None,
+            "moities": [{"faiblesses": [ELEM.get(e, e) for e in x.get("LOJCIDLKPKG", [])], "niveau": st.get("Level"), "vagues": vagues(evt) if evt else []}],
+        }
+        if cycles and x.get("GNOOAGPBNLD"):
+            n["cycles"] = x["GNOOAGPBNLD"]
+        if score and x.get("IDBJENCBJHM"):
+            n["score"] = x["IDBJENCBJHM"]
+        out.append(n)
+    return out
+
+
 INDEX = {"version": "4.7", "source": "DimbreathBot/TurnBasedGameData (OSPRODWin4.7.0)", "modes": []}
 
 # --- Mémoire du chaos ---
@@ -224,6 +252,7 @@ for g in GRP:
             "objectifs": objectifs(TGT, m.get("ChallengeTargetID", [])),
             "buff": buff(m.get("MazeBuffID")), "moities": moities(m),
         })
+    etages += tierce("ChallengeMazeTierce", {e["id"] for e in etages}, TGT, cycles=True)
     chaos.append({"id": g["GroupID"], "nom": txt(g["GroupName"]), "dates": dates(S_MAZE, g.get("ScheduleDataID")), "etages": etages})
 
 # --- Fiction pure ---
@@ -241,6 +270,7 @@ for g in charger("ChallengeStoryGroupConfig"):
             "id": m["ID"], "nom": txt(m["Name"]), "etage": m.get("Floor"), "tours": mx.get("TurnLimit"), "score": mx.get("ClearScore"),
             "objectifs": objectifs(TGT_S, m.get("ChallengeTargetID", [])), "moities": moities(m),
         })
+    etages += tierce("ChallengeStoryMazeTierce", {e["id"] for e in etages}, TGT_S, score=True)
     fiction.append({
         "id": g["GroupID"], "nom": txt(g["GroupName"]), "type": x.get("StoryType"), "dates": dates(S_STORY, g.get("ScheduleDataID")),
         "buff": buff(g.get("MazeBuffID")), "buffsAuChoix": [b for b in (buff(i) for i in x.get("BuffList", [])) if b],
@@ -262,6 +292,7 @@ for g in charger("ChallengeBossGroupConfig"):
             "id": m["ID"], "nom": txt(m["Name"]), "etage": m.get("Floor"),
             "objectifs": objectifs(TGT_B, m.get("ChallengeTargetID", [])), "buff": buff(m.get("MazeBuffID")), "moities": moities(m),
         })
+    etages += tierce("ChallengeBossMazeTierce", {e["id"] for e in etages}, TGT_B)
     ombre.append({
         "id": g["GroupID"], "nom": txt(g["GroupName"]), "dates": dates(S_BOSS, g.get("ScheduleDataID")),
         "buffsAuChoix": [[b for b in (buff(i) for i in x.get(f"BuffList{k}", [])) if b] for k in (1, 2, 3) if x.get(f"BuffList{k}")],
@@ -270,6 +301,14 @@ for g in charger("ChallengeBossGroupConfig"):
 
 # --- Arbitrage d'anomalie ---
 PKC = {p["ID"]: p for p in charger("ChallengePeakConfig")}
+BTG = {b["ID"]: b for b in charger("BattleTargetConfig")}
+CONST_PK = {c["ConstValueName"]: c["Value"].get("IntValue") for c in charger("ChallengePeakCommonConst")}
+
+
+def objectifs_pk(ids):
+    """Objectifs de l'Arbitrage d'anomalie (table BattleTargetConfig)."""
+    return [remplir(txt(BTG[i]["TargetName"]), [BTG[i].get("TargetParam", 0)]) for i in ids if i in BTG]
+
 PKB = {p["ID"]: p for p in charger("ChallengePeakBossConfig")}
 arbitrage = []
 for g in charger("ChallengePeakGroupConfig"):
@@ -283,8 +322,8 @@ for g in charger("ChallengePeakGroupConfig"):
         n = {
             "id": lid, "nom": txt(p["Title"]), "boss": lid == g.get("BossLevelID"),
             "faiblesses": [ELEM.get(x, x) for x in p.get("DamageType", [])],
-            # (objectifs : leur table n'est pas dans les données extraites ; les ID recoupent ceux
-            # d'autres modes, donc on ne les devine pas)
+            "objectifs": objectifs_pk(p.get("NormalTargetList", [])),
+            "cycles": CONST_PK.get("ChallengePeak_Boss_Turn_Limit" if lid == g.get("BossLevelID") else "ChallengePeak_Mob_Turn_Limit"),
             "particularites": [b for b in (buff(i) for i in p.get("TagList", [])) if b],
             "niveau": st.get("Level"), "vagues": vagues(evt) if evt else [],
         }
@@ -292,7 +331,8 @@ for g in charger("ChallengePeakGroupConfig"):
         if pb:
             hevt = (pb.get("HardEventIDList") or [None])[0]
             n["difficile"] = {
-                "nom": txt(pb.get("HardTitle")), "buffsAuChoix": [b for b in (buff(i) for i in pb.get("BuffList", [])) if b],
+                "nom": txt(pb.get("HardTitle")), "objectifs": objectifs_pk([pb.get("HardTarget")]),
+                "cycles": CONST_PK.get("ChallengePeak_HardBoss_Turn_Limit"), "buffsAuChoix": [b for b in (buff(i) for i in pb.get("BuffList", [])) if b],
                 "particularites": [b for b in (buff(i) for i in pb.get("HardTagList", [])) if b],
                 "niveau": ST.get(hevt, {}).get("Level"), "vagues": vagues(hevt) if hevt else [],
             }
@@ -320,6 +360,7 @@ for c in sorted(meilleur.values(), key=lambda c: (c.get("FarmType", ""), c["ID"]
         "effet": remplir(txt(c.get("BuffDesc")), [V(p) for p in c.get("ParamList", [])]) if c.get("BuffDesc") else None,
         "niveau": ST.get(stage, {}).get("Level"), "vagues": vagues(stage),
     })
+    donjons[-1]["ennemisResume"] = sorted({ENNEMIS[k]["nom"] for v in donjons[-1]["vagues"] for k in v})
 meilleur = {}
 for f in charger("FarmElementConfig"):
     k = f["ID"]
@@ -332,6 +373,7 @@ for f in sorted(meilleur.values(), key=lambda f: f["ID"]):
         "energie": f.get("StaminaCost"), "faiblesses": [ELEM.get(x, x) for x in f.get("DamageType", [])],
         "niveau": ST.get(f.get("StageID"), {}).get("Level"), "vagues": vagues(f.get("StageID")),
     })
+    donjons[-1]["ennemisResume"] = sorted({ENNEMIS[k]["nom"] for v in donjons[-1]["vagues"] for k in v})
 
 
 def ecrire(nom, obj):

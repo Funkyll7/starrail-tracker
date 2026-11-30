@@ -110,6 +110,8 @@ async function rendreModes(ctx, corps) {
     if (etage.niveau) infos.push(`ennemis niv. ${etage.niveau}`);
     if (infos.length) s.append(h("p", { class: "aide" }, infos.join(" · ")));
     if (etage.objectifs && etage.objectifs.length) s.append(h("p", {}, h("b", {}, "Objectifs : "), etage.objectifs.join(" · ")));
+    if (etage.objectifSpecial) s.append(h("p", {}, h("b", {}, "Objectif spécial : "), etage.objectifSpecial));
+    if (etage.apres) s.append(h("p", { class: "aide" }, "Se débloque après le dernier étage de la saison."));
     if (etage.buff && etage.buff.texte && etage.buff.texte !== (saison.buff && saison.buff.texte)) s.append(blocBuff("Effet de l'étage", etage.buff));
     for (const p of etage.particularites || []) s.append(blocBuff("Particularité", p));
     (etage.moities || [{ faiblesses: etage.faiblesses, vagues: etage.vagues, niveau: etage.niveau }]).forEach((m, i, l) =>
@@ -117,6 +119,8 @@ async function rendreModes(ctx, corps) {
     if (etage.difficile) {
       const d = etage.difficile;
       s.append(h("h3", {}, d.nom || "Difficulté supérieure"));
+      if (d.cycles) s.append(h("p", { class: "aide" }, `${d.cycles} cycles${d.niveau ? ` · ennemis niv. ${d.niveau}` : ""}`));
+      if (d.objectifs && d.objectifs.length) s.append(h("p", {}, h("b", {}, "Objectif : "), d.objectifs.join(" · ")));
       if (d.buffsAuChoix.length) s.append(h("h4", {}, "Buffs au choix"), h("ul", { class: "liste-kit" }, d.buffsAuChoix.map((b) => h("li", {}, h("b", {}, b.nom), " : ", b.texte))));
       for (const p of d.particularites) s.append(blocBuff("Particularité", p));
       s.append(blocMoitie("Ennemis", { vagues: d.vagues, niveau: d.niveau }, ennemis));
@@ -166,7 +170,7 @@ function blocDonjons(liste, ennemis) {
     h("div", { class: "options" }, types.map((x) => h("button", { type: "button", class: `btn btn-petit${x === t ? " btn-primaire" : ""}`, onclick: (e) => { etat.donjon = x; const v = e.target.closest(".base-corps"); v.replaceChildren(); v.append(blocDonjons(liste, ennemis)); } }, x))),
     h("p", { class: "aide" }, "Niveau d'équilibre maximum."));
   for (const d of liste.filter((x) => x.type === t)) {
-    sec.append(h("details", {}, h("summary", {}, `${d.nom || d.id} · ${d.energie} énergie`),
+    sec.append(h("details", {}, h("summary", {}, `${d.nom || d.id} · ${d.energie} énergie`, d.ennemisResume && d.ennemisResume.length ? h("small", { class: "aide" }, ` — ${d.ennemisResume.join(", ")}`) : null),
       d.effet ? h("p", { class: "base-texte" }, d.effet) : null,
       blocMoitie("Ennemis", d, ennemis)));
   }
