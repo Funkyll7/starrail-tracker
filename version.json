@@ -1,11 +1,19 @@
 {
-  "version": "1.17.0",
+  "version": "1.17.1",
   "date": "2026-11-30",
   "notes": [
-    "Nouvelle apparence inspirée des menus du jeu : panneaux anthracite, or chaud, cartes au fond de rareté avec étiquette claire, boutons en pilule.",
-    "Images des persos, cônes, sets de reliques, éléments et voies (onglets Compte, Équipes, Top 3 et Base)."
+    "Portraits cadrés sur le visage, deux cartes par ligne sur téléphone.",
+    "Équipes : les 4 membres tiennent toujours sur une seule ligne."
   ],
   "historique": [
+    {
+      "version": "1.17.1",
+      "date": "2026-11-30",
+      "notes": [
+        "Portraits cadrés sur le visage, deux cartes par ligne sur téléphone.",
+        "Équipes : les 4 membres tiennent toujours sur une seule ligne."
+      ]
+    },
     {
       "version": "1.17.0",
       "date": "2026-11-30",

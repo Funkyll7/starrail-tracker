@@ -248,7 +248,7 @@ function cartePerso(ctx, p) {
     { class: `carte carte-perso ${rarete(p.rarete)}`, type: "button", onclick: () => editerPerso(ctx, p.id), style: { "--el": ELEMENTS[p.element]?.c || "var(--muted)" } },
     h("div", { class: "cp-portrait" },
       imgPerso(p, "preview", "cp-img"),
-      h("span", { class: "cp-icones" }, imgElement(p.element) || pastilleElement(p.element), imgVoie(p.voie)),
+      h("span", { class: "cp-icones" }, p.element ? imgElement(p.element) || pastilleElement(p.element) : null, imgVoie(p.voie)),
       p.eidolon !== null && p.eidolon !== undefined ? h("span", { class: "cp-eido" }, `E${p.eidolon}`) : null,
       etoiles(p.rarete)),
     h("div", { class: "cp-etiquette" }, h("strong", {}, p.nom), h("span", {}, `Niv. ${p.niveau || 80}`)),

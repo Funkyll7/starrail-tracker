@@ -121,7 +121,7 @@ function carte(ctx, m, rang, cible) {
     h("div", { class: "eq-tete" },
       h("span", { class: "rang" }, `#${rang}`),
       h("div", { class: "eq-membres" }, m.membres.map((id) => h("span", { class: "membre", title: niveauSim(compte.personnages[id]) === "auto" ? "kit générique" : "" },
-        h("span", { class: `avatar ${rarete(compte.personnages[id].rarete)}` }, imgPerso(compte.personnages[id], "icon", "avatar-img"), h("span", { class: "avatar-el" }, imgElement(compte.personnages[id].element) || pastilleElement(compte.personnages[id].element))),
+        h("span", { class: `avatar ${rarete(compte.personnages[id].rarete)}` }, imgPerso(compte.personnages[id], "icon", "avatar-img"), (compte.personnages[id].element ? h("span", { class: "avatar-el" }, imgElement(compte.personnages[id].element) || pastilleElement(compte.personnages[id].element)) : null)),
         h("span", { class: "membre-nom" }, `${nomPerso(compte, id)}${niveauSim(compte.personnages[id]) === "auto" ? " *" : ""}`)))),
       h("span", { class: "badge badge-buff", title: BUFFS_AIDE[m.buff] }, BUFFS[m.buff])),
     h("div", { class: "chiffres" },
