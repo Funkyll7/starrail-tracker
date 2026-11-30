@@ -1431,7 +1431,7 @@ export class Battle {
       const nw = tgt === "boss" ? this.nweak() : 2;
       const bossm = (this.broken ? 2.0 : 0.5) * (0.8 + 0.05 * nw) * (this.broken ? 1.0 : 0.9);
       const fu = this.get("fugue");
-      const bonusFu = (fu ? (x.name === this.g.priere ? 0.3 : 0) + ((x.buffs && x.buffs.fugueBrk) > 0 ? (fu.brk >= 2.2 ? 0.12 : 0.06) : 0) : 0)
+      const bonusFu = (fu ? (x.name === this.g.priere ? 0.3 : 0) + ((x.buffs && x.buffs.fugueBrk) > 0 && T(fu, 3) ? (fu.brk >= 2.2 ? 0.12 : 0.06) : 0) : 0)
         + ((x.buffs && x.buffs.dahBrk) > 0 ? this.g.dahBrkV || 0 : 0)
         + (this.g.soutienScene > 0 ? 0.3 : 0) + (E(this.get("mcharmo"), 4) && x.name !== "mcharmo" ? 0.15 * this.get("mcharmo").brk : 0);
       const ignE = Math.min(1, (x.defIgn || 0) + ignC + ((x.defIgnKind && x.defIgnKind.rupture) || 0));
@@ -1463,7 +1463,7 @@ export class Battle {
     const fug = this.get("fugue");
     if (fug) {
       this.g.marque = this.g.marqueMax || 320;
-      this.boss.av += (0.15 * 10000) / this.boss.spd;
+      if (T(fug, 1)) this.boss.av += (0.15 * 10000) / this.boss.spd; // trace « Renaissance de Verdoyaume »
       if (E(fug, 2)) this.gain(fug, 3);
       for (const x of this.allies) if (x !== fug) x.buffs.fugueBrk = 3;
     }
@@ -1674,7 +1674,7 @@ export class Battle {
     const fu = this.get("fuxuan");
     if (fu && fu.alive) f *= 1 - nv(fu, 0.18, "Talent"); // Évitement d'infortune
     if (a.revig > 0 && T(this.get("bailu"), 3)) f *= 1 - 0.1; // Bailu, trace « Bénédiction aquatique » : revigorés −10 %
-    if (a.name === "yunli" && a.parade) f *= 0.8;
+    if (a.name === "yunli" && a.parade && T(a, 2)) f *= 0.8; // trace « Répression du mal »
     if (a.name === "sampo" && T(a, 3) && dotSur(this, "boss", ["wind"])) f *= 0.85; // trace « Pimenter les choses »
     if (this.g.mcpReduc > 0) f *= 0.85;
     if (this.has("perle") && (a.hp - (a.over || 0)) / a.max <= 0.5) f *= 1 - nv(this.get("perle"), 0.3, "Talent");
@@ -5520,7 +5520,7 @@ KITS.yukong = {
 function jlSyz(s, a, n) {
   const max = (a.renforce ? 4 : 3) + (E(a, 6) && a.migration ? 1 : 0);
   a.syz = Math.min(max, a.syz + n);
-  if (a.syz >= max) a.ignProchaine = true;
+  if (a.syz >= max && T(a, 3)) a.ignProchaine = true; // trace « Spectre du froid »
   if (!a.migration && a.syz >= 2) {
     a.migration = true;
     if (a.renforce) a.syz = Math.min(max + (E(a, 6) ? 1 : 0), a.syz + 1);
@@ -5546,7 +5546,7 @@ function jlUlt(s, a, free = false) {
     jlConsomme(s, a);
     const st = a.renforce ? a.max : a.atk;
     const m = a.renforce ? nv(a, 1.8, "Ultra") : nv(a, 3, "Ultra");
-    s.hit(a, st * m, "ice", [["boss", 1, 30], ["L", 0.5, 20], ["R", 0.5, 20]], { ...jlOpts(a, "ult"), dmg_bonus: a.migration ? 0.2 : 0 });
+    s.hit(a, st * m, "ice", [["boss", 1, 30], ["L", 0.5, 20], ["R", 0.5, 20]], { ...jlOpts(a, "ult"), dmg_bonus: a.migration && T(a, 1) ? 0.2 : 0 }); // « Royaume des morts »
     jlSyz(s, a, 1);
     if (E(a, 1)) a.buffs.jlE1 = 2;
     if (E(a, 2)) a.e2 = true;
@@ -5567,7 +5567,7 @@ KITS.jingliu = {
       a.e2 = false;
       a.syz -= 1;
       if (E(a, 1)) a.buffs.jlE1 = 2;
-      s.gain(a, 30 + (a.renforce ? 8 : 0));
+      s.gain(a, 30 + (a.renforce && T(a, 2) ? 8 : 0)); // trace « Championne de l'épée »
       if (a.syz <= 0) {
         a.migration = false;
         a.lune = 0;
@@ -5575,7 +5575,7 @@ KITS.jingliu = {
     } else if (s.peutPC()) {
       s.depensePC();
       s.hit(a, st * (a.renforce ? nv(a, 1.5, "BPSkill") : nv(a, 2, "BPSkill")), "ice", [["boss", 1, 20]], jlOpts(a, "skill"));
-      s.gain(a, 30 + (a.renforce ? 15 : 0));
+      s.gain(a, 30 + (a.renforce && T(a, 2) ? 15 : 0));
       if (!a.renforce) fwd(s, a, 0.1);
       jlSyz(s, a, 1);
     } else {
@@ -5605,7 +5605,7 @@ function huoDivine(s, a, x) {
   const low = plusBas(s);
   if (low !== x) huoSoin(s, a, low, nv(a, 0.045, "Talent"), nv(a, 120, "Talent"));
   for (const y of s.allies) if ((y.hp - y.over) / y.max <= 0.5) huoSoin(s, a, y, nv(a, 0.045, "Talent"), nv(a, 120, "Talent"));
-  s.gain(a, 1);
+  if (T(a, 3)) s.gain(a, 1); // trace « Stressée »
 }
 function huoDonne(s, a) {
   a.divine = (a.renforce ? 3 : 2) + (E(a, 1) ? 1 : 0);
@@ -5617,7 +5617,7 @@ function huoUlt(s, a, free = false) {
     for (const x of s.allies) if (x !== a && x.energy !== null && x.ecost) {
       x.energy += nv(a, 0.2, "Ultra") * x.ecost;
       x.buffs.huoAtk = 3;
-      x.huoAtk = nv(a, 0.4, "Ultra") + (a.renforce && x.ecost >= 160 ? 0.24 : 0);
+      x.huoAtk = nv(a, 0.4, "Ultra") + (a.renforce && T(a, 2) && x.ecost >= 160 ? 0.24 : 0); // trace « Maudite »
     }
     if (a.renforce) huoDonne(s, a);
     s.cibler(a, s.allies.filter((x) => x !== a));
@@ -5628,8 +5628,8 @@ function huoUlt(s, a, free = false) {
 KITS.huohuo = {
   make: (s, st) => {
     const u = unit("huohuo", "wind", st, { energy: 70, ecost: 140, divine: 0, divN: 0 });
-    if (u.renforce) u.energy += 30;
-    u.divine = u.renforce ? 2 : 1;
+    if (u.renforce && T(u, 1)) u.energy += 30; // trace « Paralysée »
+    u.divine = !T(u, 1) ? 0 : u.renforce ? 2 : 1;
     u.divN = 6;
     return u;
   },
@@ -5670,7 +5670,7 @@ function yunliContre(s, a, src, renf) {
   } else {
     s.hit(a, atk * nv(a, 1.2, "Talent"), "phys", [[src, 1, 10], ...["boss", "L", "R"].filter((x) => x !== src).map((x) => [x, 0.5, 5])], { kind: "fua", def_ign: e2 });
   }
-  a.buffs.yunliAtk = 2;
+  if (T(a, 3)) a.buffs.yunliAtk = 2; // trace « Arme absolue »
 }
 function yunliUlt(s, a, free = false) {
   if (free || a.energy >= 120) {
@@ -5715,7 +5715,7 @@ KITS.yunli = {
  * tous 3 tours). Traces : ATQ +25 % de l'effet de Rupture (max 50 %), soins +10 % (max 20 %) ;
  * ATQ normale +10 énergie ; un allié perd des PV et quelqu'un est à ≤ 60 % → suivi gratuit (2 tours). */
 function lingSoins(s, l, k, plat) {
-  for (const x of s.allies) s.heal(x, (l.atk * k + plat) * (1 + l.healB + Math.min(0.2, 0.1 * l.brk)));
+  for (const x of s.allies) s.heal(x, (l.atk * k + plat) * (1 + l.healB + (T(l, 1) ? Math.min(0.2, 0.1 * l.brk) : 0))); // « Fumée écarlate »
   s.cibler(l, s.allies, true);
 }
 function fuyuanAttaque(s, l) {
@@ -5749,7 +5749,7 @@ function lingUlt(s, a, free = false) {
 KITS.lingsha = {
   make: (s, st) => {
     const u = unit("lingsha", "fire", st, { energy: 55, ecost: 110 });
-    u.atk += Math.min(0.5, 0.25 * u.brk) * u.batk;
+    if (T(u, 1)) u.atk += Math.min(0.5, 0.25 * u.brk) * u.batk; // trace « Fumée écarlate »
     return u;
   },
   ult: lingUlt,
@@ -5768,7 +5768,7 @@ KITS.lingsha = {
     } else {
       s.hit(a, a.atk * nv(a, 1, "Normal"), "fire", [["boss", 1, 10]], { kind: "basic" });
       s.gagnePC();
-      s.gain(a, 30);
+      s.gain(a, T(a, 2) ? 30 : 20); // trace « Brume d'orchidée » : +10
       a.lastBasic = true;
     }
   },
@@ -5820,7 +5820,7 @@ function fugueUlt(s, a, free = false) {
 KITS.fugue = {
   make: (s, st) => {
     const u = unit("fugue", "fire", st, { energy: 65, ecost: 130, ardente: 0 });
-    u.brk += 0.3;
+    if (T(u, 2)) u.brk += 0.3; // trace « Mystères de l'esprit du renard »
     s.g.marqueMax = 0.4 * 800;
     return u;
   },
@@ -5830,7 +5830,7 @@ KITS.fugue = {
     fugueUlt(s, a);
     if (!(a.ardente > 0) && s.peutPC(1)) {
       s.depensePC();
-      if (!a.pcRendu) {
+      if (!a.pcRendu && T(a, 2)) { // trace « Mystères de l'esprit du renard »
         a.pcRendu = true;
         s.gagnePC();
       }
@@ -5860,7 +5860,7 @@ function argAsc(s, a, n) {
   a.asc = Math.min(E(a, 4) ? 12 : 10, a.asc + n);
 }
 function argOpts(s, a, kind) {
-  return { kind, cr_bonus: 0.025 * a.asc, cd_bonus: E(a, 1) ? 0.04 * a.asc : 0, dmg_bonus: s.fracPV() <= 0.5 ? 0.15 : 0, def_ign: kind === "ult" && E(a, 6) ? 0.3 : 0 };
+  return { kind, cr_bonus: 0.025 * a.asc, cd_bonus: E(a, 1) ? 0.04 * a.asc : 0, dmg_bonus: s.fracPV() <= 0.5 && T(a, 3) ? 0.15 : 0, def_ign: kind === "ult" && E(a, 6) ? 0.3 : 0 };
 }
 function argUlt(s, a, free = false) {
   const plein = a.renforce && (free || a.energy >= 180);
@@ -5879,13 +5879,13 @@ function argUlt(s, a, free = false) {
 }
 KITS.argenti = {
   make: (s, st) => {
-    const u = unit("argenti", "phys", st, { energy: 96, ecost: 180, asc: 0 });
+    const u = unit("argenti", "phys", st, { energy: st.traces && st.traces[2] === false ? 90 : 96, ecost: 180, asc: 0 }); // trace « Générosité » : +2 par ennemi
     if (E(u, 4)) u.asc = 2;
     return u;
   },
   ult: (s, a, free) => argUlt(s, a, free),
   turn(s, a) {
-    argAsc(s, a, 1);
+    if (T(a, 1)) argAsc(s, a, 1); // trace « Piété »
     if (a.energy >= 180 || (!a.renforce && a.energy >= 90)) argUlt(s, a);
     if (s.peutPC()) {
       s.depensePC();
@@ -7548,6 +7548,7 @@ export const TRACES_BRANCHEES = {
   qingque: [1, 2, 3], sushang: [2, 3], serval: [1, 2], danheng: [2, 3], xueyi: [1, 2, 3], aglaea: [1, 2, 3],
   sparxie: [1, 3], yaoguang: [1], perle: [1, 2, 3], sw999: [1, 2, 3], evanescia: [1], avw: [1, 2, 3], mcelation: [1],
   herta: [1, 3], saber: [1, 3], topaz: [1, 2, 3], jingyuan: [1, 2, 3], blade: [1, 3], yukong: [2, 3],
+  jingliu: [1, 2, 3], huohuo: [1, 2, 3], yunli: [2, 3], lingsha: [1, 2], fugue: [1, 2, 3], argenti: [1, 2, 3],
 };
 /**
  * Traces sans effet sur le combat simulé (purification, résistance aux contrôles, ennemi vaincu,
