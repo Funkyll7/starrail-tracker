@@ -113,6 +113,11 @@ export class Battle {
     if (this.departArcanes) ajoutArcanes(this, 1);
     if (this.zoneDepartHys) hysZone(this, this.get("hysilens")); // trace : zone au début du combat
     if (this.hertaE4) for (const x of this.allies) if (x.voie === "Mage") changerVit(x, 0.12 * x.vitBase);
+    // Bronya, trace « À l'épreuve du combat » : DÉF de tous les alliés +20 % pendant 2 tours en début de combat.
+    if (this.has("bronya") && T(this.get("bronya"), 2)) for (const x of this.allies) {
+      this.effetGenerique(x, "defPct", 0.2);
+      (x.lcTemp ||= []).push({ t: "defPct", v: 0.2, fin: 2 });
+    }
     // La Grande Herta, trace « Message aux confins du savoir » : ≥ 2 persos de l'Érudition → DGT CRIT +80 % à tous.
     if (this.hertaA4 && this.allies.filter((x) => x.voie === "Mage").length >= 2) for (const x of this.allies) x.cd += 0.8;
     if (this.nocDepart) noxInvoque(this, this.get("nocterna"));
@@ -918,7 +923,7 @@ export class Battle {
     if (a.name === "saber" && (a.buffs.saberUlt || 0) > 0) dmg += nv(a, 0.6, "Talent");
     if (a.name === "herta" && (a.buffs.hertaE6 || 0) > 0 && a.scaleAtk) base *= 1 + (0.25 * a.batk) / Math.max(1, a.atk);
     if (g.couture && E(this.get("aglaea"), 1)) vuln += 0.15;
-    if (g.apesanteur > 0) dmg += 0.1 * (g.apesN || 0); // trace de Welt renforcé
+    if (g.apesanteur > 0 && T(this.get("welt"), 1)) dmg += 0.1 * (g.apesN || 0); // Welt renforcé, trace « Acharnement »
     if (g.baiser > 0 && g.baiserTours > 0) vuln += nv(this.get("guinaifen"), 0.07, "Talent") * g.baiser;
     const asta = this.get("asta");
     if (asta) {
@@ -3161,7 +3166,7 @@ KITS.bronya = {
     if (s.g.bronUlt > 0) s.g.bronUlt -= 1;
     bronyaUlt(s, a);
     if (!s.peutPC()) {
-      s.hit(a, a.atk * nv(a, 1, "Normal"), "wind", [[!s.arms.L.br ? "L" : "boss", 1, 10]], { kind: "basic", cr_bonus: 1 });
+      s.hit(a, a.atk * nv(a, 1, "Normal"), "wind", [[!s.arms.L.br ? "L" : "boss", 1, 10]], { kind: "basic", cr_bonus: T(a, 1) ? 1 : 0 }); // trace « Commandement »
       s.gagnePC();
       s.gain(a, 20);
       a.lastBasic = true;
@@ -3333,7 +3338,7 @@ function claraContre(s, cl, src, renf) {
   const m = nv(cl, 1.6, "Talent") + (renf ? nv(cl, 1.6, "Ultra") : 0);
   const cibles = renf ? [[src, 1, 10], ...["boss", "L", "R"].filter((x) => x !== src).map((x) => [x, 0.5, 5])] : [[src, 1, 10]];
   s.marques.add(src);
-  s.hit(cl, cl.atk * m, "phys", cibles, { kind: "fua", dmg_bonus: 0.3 });
+  s.hit(cl, cl.atk * m, "phys", cibles, { kind: "fua", dmg_bonus: T(cl, 3) ? 0.3 : 0 }); // trace « Vengeance »
   s.gain(cl, 5);
 }
 function claraUlt(s, a, free = false) {
@@ -3449,7 +3454,7 @@ function hysUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     hysZone(s, a);
     s.hit(a, a.atk * nv(a, 2, "Ultra"), "phys", AOE(20), { kind: "ult" });
-    s.detoner(1.5, "boss"); // Bulles des banquets
+    if (T(a, 2)) s.detoner(1.5, "boss"); // trace « Bulles des banquets »
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -4612,7 +4617,7 @@ function dhilFrappes(s, a, n, multTot, adjTot, kind, debutAdj, rob) {
   a.rugir = 0;
   for (let i = 1; i <= n; i++) {
     const roar = debutAdj && i >= debutAdj ? (a.rugir = Math.min(4, a.rugir + 1)) : a.rugir;
-    const cd = nv(a, 0.12, "BPSkill") * roar + (s.hasWeak("boss", "imag") ? 0.24 : 0);
+    const cd = nv(a, 0.12, "BPSkill") * roar + (T(a, 3) && s.hasWeak("boss", "imag") ? 0.24 : 0); // trace « Sursaut du dragon »
     const cibles = [["boss", 1, rob / n]];
     if (adjTot && i >= debutAdj) cibles.push(["L", parAdj / parCoup, 0], ["R", parAdj / parCoup, 0]);
     s.hit(a, a.atk * parCoup, "imag", cibles, { kind, attack: i === 1, dmg_bonus: nv(a, 0.1, "Talent") * a.coeur, cd_bonus: cd, res_pen: kind === "basic" && n === 7 ? 0.2 * (a.e6 || 0) : 0 });
@@ -4630,7 +4635,7 @@ function dhilUlt(s, a, free = false) {
   }
 }
 KITS.dhil = {
-  make: (s, st) => unit("dhil", "imag", st, { energy: 85, ecost: 140, ecailles: 0, e6: 0 }),
+  make: (s, st) => unit("dhil", "imag", st, { energy: st.traces && st.traces[1] === false ? 70 : 85, ecost: 140, ecailles: 0, e6: 0 }), // trace « Étoile cachée » : +15
   ult: dhilUlt,
   turn(s, a) {
     a.coeur = 0;
@@ -4686,6 +4691,7 @@ function yqUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     a.buffs.yqUlt = 2;
     s.hit(a, a.atk * nv(a, 3.5, "Ultra"), "ice", [["boss", 1, 30]], { kind: "ult" });
+    KITS.yanqing.cerise(s, a, "boss");
     yqSuivi(s, a, "boss");
     mom(s, a);
     tribbieFua(s, a);
@@ -4693,6 +4699,10 @@ function yqUlt(s, a, free = false) {
 }
 KITS.yanqing = {
   make: (s, st) => unit("yanqing", "ice", st, { energy: 70, ecost: 140 }),
+  /** Trace « La cerise sur le couteau » : DGT additionnels de glace (30 % ATQ) contre une cible faible à la glace. */
+  cerise(s, a, c) {
+    if (T(a, 1) && s.hasWeak(c, "ice")) s.hit(a, a.atk * 0.3, "ice", [[c, 1, 0]], { kind: "other", attack: false });
+  },
   ult: yqUlt,
   turn(s, a) {
     if ((a.buffs.yqVit || 0) === 1) changerVit(a, -0.1 * a.vitBase);
@@ -4701,18 +4711,20 @@ KITS.yanqing = {
     if (s.peutPC()) {
       s.depensePC();
       s.hit(a, a.atk * nv(a, 2.2, "BPSkill"), "ice", [[c, 1, 20]], { kind: "skill" });
+      KITS.yanqing.cerise(s, a, c);
       a.buffs.osmose = 2;
       a.aggroMult = 0.5;
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
       s.hit(a, a.atk * nv(a, 1, "Normal"), "ice", [[c, 1, 10]], { kind: "basic" });
+      KITS.yanqing.cerise(s, a, c);
       s.gagnePC();
       s.gain(a, 20);
       a.lastBasic = true;
     }
     yqSuivi(s, a, c);
-    if (s.rand() < Math.min(1, a.cr + 0.2)) {
+    if (T(a, 3) && s.rand() < Math.min(1, a.cr + 0.2)) { // trace « Lame rapide »
       if (!((a.buffs.yqVit || 0) > 0)) changerVit(a, 0.1 * a.vitBase);
       a.buffs.yqVit = 3;
     }
@@ -4752,8 +4764,8 @@ KITS.welt = {
   make: (s, st) => {
     const u = unit("welt", "imag", st, { energy: 60, ecost: 120 });
     if (u.renforce) {
-      u.energy += 30;
-      u.atk += Math.min(0.8, Math.max(0, Math.floor(((u.ehr || 0) - 0.4) * 10 + 1e-9)) * 0.2) * u.batk;
+      if (T(u, 1)) u.energy += 30; // trace « Acharnement » : énergie au départ
+      if (T(u, 3)) u.atk += Math.min(0.8, Math.max(0, Math.floor(((u.ehr || 0) - 0.4) * 10 + 1e-9)) * 0.2) * u.batk; // « Châtiment »
     }
     return u;
   },
@@ -4761,7 +4773,7 @@ KITS.welt = {
   turn(s, a) {
     weltUlt(s, a);
     const add = (mult, f) => {
-      if (a.renforce) s.hit(a, a.atk * mult * f, "imag", [["boss", 1, 0]], { kind: "other", attack: false });
+      if (a.renforce && T(a, 2)) s.hit(a, a.atk * mult * f, "imag", [["boss", 1, 0]], { kind: "other", attack: false }); // trace « Jugement »
       if (a.e1Renf > 0) {
         a.e1Renf -= 1;
         s.hit(a, a.atk * mult * (f === 0.8 ? 0.5 : 0.8), "imag", [["boss", 1, 0]], { kind: "other", attack: false });
@@ -7517,12 +7529,13 @@ KITS.comptere = {
 const NIV80_ELATION = 7535.107;
 /** Traces majeures que les kits savent désactiver (les autres restent toujours actives). */
 export const TRACES_BRANCHEES = {
-  rmc: [1, 2, 3, 4], hysilens: [1, 3], aion: [1, 2, 3],
-  bronya: [3], feixiao: [1, 2, 3], gallagher: [1, 2], aventurine: [1, 2], robin: [1, 2, 3], acheron: [1, 2, 3],
+  rmc: [1, 2, 3, 4], aion: [1, 2, 3],
+  feixiao: [1, 2, 3], gallagher: [1, 2], aventurine: [1, 2], robin: [1, 2, 3], acheron: [1, 2, 3],
   ruanmei: [1, 2, 3], sunday: [1, 2], luocha: [2], tribbie: [1, 2, 3], jiaoqiu: [2], pela: [1],
   blackswan: [1, 2, 3], kafka: [1, 3], himeko: [1, 2, 3], theherta: [1, 2, 3], phainon: [1, 2, 3], moze: [1, 2, 3],
   luciole: [1, 2, 3], seele: [2, 3], archer: [1, 2, 3], danhengpt: [1, 2, 3], castorice: [1, 2, 3],
   gepard: [3], bailu: [1, 2, 3], luka: [2, 3], hanya: [1, 3], natasha: [2, 3], hook: [1, 3], fuxuan: [1, 2],
+  clara: [3], bronya: [1, 2, 3], hysilens: [1, 2, 3], yanqing: [1, 3], dhil: [1, 3], welt: [1, 2, 3],
 };
 /**
  * Traces sans effet sur le combat simulé (purification, résistance aux contrôles, ennemi vaincu,
@@ -7530,7 +7543,7 @@ export const TRACES_BRANCHEES = {
  */
 export const TRACES_SANS_EFFET = {
   sunday: [3], luocha: [1, 3], kafka: [2], jiaoqiu: [3], pela: [3], seele: [1], gepard: [2], luka: [1],
-  hanya: [2], natasha: [1], hook: [2], fuxuan: [3],
+  hanya: [2], natasha: [1], hook: [2], fuxuan: [3], clara: [1, 2], yanqing: [2], dhil: [2],
 };
 /* ------------------------------------------------------------------------------------------
  * Cônes à condition suivie en combat (relus le 2026-11-30, cf. tools/corrections_cones.py).
