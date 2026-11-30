@@ -97,7 +97,7 @@ export class Battle {
     };
     /** Points de compétence partagés : 3 au départ, 5 au maximum. */
     this.sp = 3;
-    this.spMax = team.some((m) => m.kit === "archer") ? 7 : 5; // Archer : « Magie de projection » +2
+    this.spMax = team.some((m) => m.kit === "archer" && !(m.st && m.st.traces && m.st.traces[1] === false)) ? 7 : 5; // Archer : trace « Magie de projection » +2
     this.spMaxBonus = 0;
     /** DGT sur la durée : { clé: { src, elem, mult, tours, cible, … } }. */
     this.dots = {};
@@ -601,7 +601,7 @@ export class Battle {
     }
     const h = Math.min(amt, a.max - a.hp);
     a.hp += h;
-    if (h > 0 && this.has("castorice")) {
+    if (h > 0 && this.has("castorice") && T(this.get("castorice"), 1)) { // trace « Marée noire confinée »
       const conv = Math.min(h, 4080);
       if (this.nw) this.nw.hp = Math.min(NW_MAX, this.nw.hp + conv);
       else this.g.newbud = Math.min(NW_MAX, this.g.newbud + conv);
@@ -803,7 +803,7 @@ export class Battle {
     if (a.name === "acheron" && (a.buffs.ult || 0) > 0) pen += nv(a, 0.2, "Talent") + (E(a, 6) ? 0.2 : 0);
     if (a.name === "feixiao" && commeUlt && E(a, 6)) pen += 0.2;
     if (a.name === "luciole" && a.cc && E(a, 6)) pen += 0.2;
-    if (a.name === "seele" && (a.buffs.renf || 0) > 0) pen += a.renforce ? 0.25 : 0.2;
+    if (a.name === "seele" && (a.buffs.renf || 0) > 0 && T(a, 2)) pen += a.renforce ? 0.25 : 0.2; // trace « Lacération »
     if (a.name === "phainon" && a.khaslana && E(a, 2)) pen += 0.2; // E2 : PÉN de RÉS physique de Khaslana
     if (elem === "quantum" && this.g.archerE2 > 0) pen += 0.2;
     pen += owner.resPen || 0;
@@ -2220,7 +2220,7 @@ KITS.netherwing = {
     let k = 0;
     const mults = [0.24, 0.28, 0.34].map((m) => nv(c, m, "MemospriteSkill"));
     while (w.hp > 0 && k < 8) {
-      s.hit(w, c.max * mults[Math.min(k, 2)], "quantum", AOE(10), { kind: "mem", dmg_bonus: 0.3 * Math.min(k, 6), extra_mult: e1, ignore_weak: e6 });
+      s.hit(w, c.max * mults[Math.min(k, 2)], "quantum", AOE(10), { kind: "mem", dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, extra_mult: e1, ignore_weak: e6 }); // trace « Aux confins du vent d'ouest »
       if ((w.ardeur || 0) > 0) {
         w.ardeur -= 1; // Castorice E2 : le cumul paie le Souffle, Castorice avance de 100 %
         fwd(s, c, 1.0);
@@ -2231,7 +2231,7 @@ KITS.netherwing = {
     const rebonds = nv(c, 6, "MemospriteSkill") + (e6 ? 3 : 0);
     for (let i = 0; i < rebonds; i++) tgts.push(s.choice(["boss", "L", "R"]));
     for (const t of tgts) {
-      s.hit(w, c.max * nv(c, 0.4, "MemospriteSkill"), "quantum", [[t, 1, 5]], { kind: "mem", dmg_bonus: 0.3 * Math.min(k, 6), attack: false, extra_mult: e1, ignore_weak: e6 });
+      s.hit(w, c.max * nv(c, 0.4, "MemospriteSkill"), "quantum", [[t, 1, 5]], { kind: "mem", dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, attack: false, extra_mult: e1, ignore_weak: e6 });
     }
     s.attacks += 1;
     if (s.frag) s.bubble -= s.P.K;
@@ -3199,7 +3199,9 @@ function lucioleUlt(s, a, free = false) {
     if (!free) a.energy = 0;
     a.cc = true;
     a.ccFin = s.t + 10000 / 70;
-    a.superRupture = a.brk >= 3 ? 0.5 : a.brk >= 1.5 ? 0.35 : 0;
+    if (T(a, 1)) a.brk += 0.25; // trace « Explosion à retardement du module α » : Rupture +25 % en Combustion
+    // Trace « Armure auto-réactive du module β » : super-rupture selon l'effet de Rupture.
+    a.superRupture = !T(a, 2) ? 0 : a.brk >= 3 ? 0.5 : a.brk >= 1.5 ? 0.35 : 0;
     a.spd += nv(a, 60, "Ultra");
     a.av = 0;
     mom(s, a);
@@ -3217,12 +3219,18 @@ function lucioleE2(s, a, rob0) {
   }
 }
 KITS.luciole = {
-  make: (s, st) => unit("luciole", "fire", st, { energy: 120, ecost: 240 }),
+  make: (s, st) => {
+    const u = unit("luciole", "fire", st, { energy: 120, ecost: 240 });
+    // Trace « Noyau de surcharge du module γ » : effet de Rupture +0,8 % par tranche de 10 ATQ au-delà de 1800.
+    if (T(u, 3)) u.brk += Math.max(0, Math.floor((u.atk - 1800) / 10)) * 0.008;
+    return u;
+  },
   ult: lucioleUlt,
   turn(s, a) {
     if (a.cc && s.t >= a.ccFin) {
       a.cc = false;
       a.superRupture = 0;
+      if (T(a, 1)) a.brk -= 0.25;
       a.spd -= nv(a, 60, "Ultra");
     }
     lucioleUlt(s, a);
@@ -3384,7 +3392,7 @@ function archerUlt(s, a, free = false) {
   }
 }
 KITS.archer = {
-  make: (s, st) => unit("archer", "quantum", st, { energy: 110, ecost: 220, charges: 1, circuit: 0 }),
+  make: (s, st) => unit("archer", "quantum", st, { energy: 110, ecost: 220, charges: st.traces && st.traces[2] === false ? 0 : 1, circuit: 0 }), // trace « Héros justicier »
   ult: archerUlt,
   turn(s, a) {
     archerUlt(s, a);
@@ -3498,7 +3506,7 @@ function dhAlter(s, dh) {
     }
     s.g.alterEgo = ae.name;
   }
-  if (!ae.alterAtk) {
+  if (!ae.alterAtk && T(dh, 1)) { // trace « Élégance »
     ae.alterAtk = 0.15 * dh.atk;
     ae.atk += ae.alterAtk;
   }
@@ -3564,7 +3572,7 @@ KITS.draco = {
     const fois = renf && E(dh, 2) ? 2 : 1;
     for (const x of s.allies) dhBouclier(s, dh, x, nv(dh, 0.1, "Talent"), nv(dh, 200, "Talent"), fois);
     const bas = s.allies.reduce((m, x) => ((x.shield || 0) < (m.shield || 0) ? x : m), s.allies[0]);
-    dhBouclier(s, dh, bas, 0.05, 100, fois);
+    if (T(dh, 3)) dhBouclier(s, dh, bas, 0.05, 100, fois); // trace « Magnificence »
     if (renf) {
       dh.dracoRenf -= 1;
       const ae = s.get(s.g.alterEgo);
@@ -7500,10 +7508,11 @@ KITS.comptere = {
 const NIV80_ELATION = 7535.107;
 /** Traces majeures que les kits savent désactiver (les autres restent toujours actives). */
 export const TRACES_BRANCHEES = {
-  castorice: [2], rmc: [1, 2, 3, 4], hysilens: [1, 3], aion: [1, 2, 3],
-  archer: [3], bronya: [3], feixiao: [1, 2, 3], gallagher: [1, 2], aventurine: [1, 2], robin: [1, 2, 3], acheron: [1, 2, 3], seele: [3], danhengpt: [2],
+  rmc: [1, 2, 3, 4], hysilens: [1, 3], aion: [1, 2, 3],
+  bronya: [3], feixiao: [1, 2, 3], gallagher: [1, 2], aventurine: [1, 2], robin: [1, 2, 3], acheron: [1, 2, 3],
   ruanmei: [1, 2, 3], sunday: [1, 2], luocha: [2], tribbie: [1, 2, 3], jiaoqiu: [2], pela: [1],
   blackswan: [1, 2, 3], kafka: [1, 3], himeko: [1, 2, 3], theherta: [1, 2, 3], phainon: [1, 2, 3], moze: [1, 2, 3],
+  luciole: [1, 2, 3], seele: [2, 3], archer: [1, 2, 3], danhengpt: [1, 2, 3], castorice: [1, 2, 3],
 };
 /* ------------------------------------------------------------------------------------------
  * Cônes à condition suivie en combat (relus le 2026-11-30, cf. tools/corrections_cones.py).
