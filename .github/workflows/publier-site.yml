@@ -1,0 +1,26 @@
+# Publie le site : chaque push sur main est recopié sur la branche gh-pages,
+# que GitHub Pages sert à https://funkyll7.github.io/starrail-tracker/.
+# (Les écritures du compte par le site, data/compte.json, passent aussi par main.)
+name: Publier le site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publier-site
+  cancel-in-progress: true
+
+jobs:
+  miroir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Recopier main sur gh-pages
+        run: git push --force origin HEAD:refs/heads/gh-pages

@@ -401,6 +401,10 @@ d'où les deux secours (collage, workflow GitHub).
 
 ## 7 bis. Mises à jour du site
 
+En ligne : **https://funkyll7.github.io/starrail-tracker/** (GitHub Pages, branche
+`gh-pages`). `.github/workflows/publier-site.yml` recopie `main` sur `gh-pages` à chaque
+push : on ne travaille que sur `main`.
+
 Une version = trois chiffres tenus ensemble : `APP_VERSION` (config.js), `VERSION` de
 sw.js (`funkyllrail-<version>`) et `version.json` (version, date, notes, historique).
 `node tools/nouvelle_version.mjs 1.16.0 "Nouveauté…" …` les monte d'un coup ; npm test
