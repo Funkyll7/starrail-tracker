@@ -370,7 +370,38 @@ function ongletTraces(ctx, p, el, changer, g) {
     bloc.addEventListener("change", changer);
     bloc.addEventListener("click", (e) => { if (e.target.closest("button")) changer(); });
     el.append(bloc);
+    const tech = (data.persos[id].competences || []).find((c) => c.type === "Maze");
+    if (tech) el.append(blocTechnique(p, id, tech, changer, g));
   });
+}
+
+const GROUPES_TECH = {
+  engage: ["Attaque d'entrée", "une seule par combat : celle du perso qui frappe l'ennemi pour engager"],
+  dimension: ["Dimension", "une seule dimension créée par les alliés à la fois"],
+  etat: ["État d'exploration", "un seul état (Hébété, Terrifié, Banni…) sur les ennemis"],
+  soutien: ["Soutien", "cumulable avec toutes les autres"],
+};
+
+/** Technique hors combat : texte du jeu, groupe de cumul, coût, et case « utilisée avant le combat ». */
+function blocTechnique(p, id, tech, changer, g) {
+  const sec = h("section", { class: "bloc-technique" },
+    h("h3", {}, "Technique ", h("span", { class: "aide" }, "(hors combat)")),
+    h("p", {}, h("b", {}, g(tech.nom)), " : ", g(tech.texte || "")));
+  const ligne = h("p", { class: "aide" }, "…");
+  sec.append(ligne);
+  const caseT = h("label", { class: "interrupteur" },
+    h("input", { type: "checkbox", checked: p.technique !== false, onchange: (e) => { p.technique = e.target.checked; changer(); } }),
+    " Lancée avant chaque combat simulé");
+  sec.append(caseT);
+  Promise.all([import("../domain/sim/battle.js"), import("../domain/sim/eidolons.js")]).then(([b, eid]) => {
+    const kit = Object.keys(eid.ID_KIT).find((k) => eid.ID_KIT[k] === String(id)) || Object.keys(b.TECHNIQUES).find((k) => k === p.kit);
+    const t = kit && b.TECHNIQUES[kit];
+    if (!t) { ligne.textContent = "Effet non modélisé dans la simulation."; return; }
+    const [nomG, regle] = GROUPES_TECH[t.g] || ["", ""];
+    const cout = Number.isFinite(t.cout) ? t.cout : 1;
+    ligne.textContent = `${nomG} · ${cout} point${cout > 1 ? "s" : ""} de technique · ${regle}.${t.note ? " " + t.note + "." : ""}`;
+  }).catch(() => { ligne.textContent = ""; });
+  return sec;
 }
 
 function ongletEidolons(ctx, p, el, changer, g) {

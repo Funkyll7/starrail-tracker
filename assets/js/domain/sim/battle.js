@@ -107,6 +107,8 @@ export class Battle {
       this.allies.push(KITS[m.kit].make(this, m.st || {}));
     }
     this.appliquerEffets(team);
+    /** Techniques lancées hors combat (cf. TECHNIQUES / choisirTechniques). */
+    this.techChoix = choisirTechniques(team, P);
     this.spMax += this.spMaxBonus || 0; // Sparkle : limite de PC +2
     if (this.boucliersDepart) for (const x of this.allies) x.shield = this.boucliersDepart;
     const pe = this.get("pela");
@@ -148,8 +150,8 @@ export class Battle {
       for (const x of this.allies) if (x !== cy) x.avenir = true;
       for (const x of this.extra) if (x.mem && x.owner && x.owner !== cy) x.avenir = x.avenirMemo = true;
     }
-    if (this.has("himekonova")) hnDepart(this);
-    if (this.has("robinest")) {
+    if (this.has("himekonova") && this.techOK("himekonova")) hnDepart(this);
+    if (this.has("robinest") && this.techOK("robinest")) {
       // Technique de Robin • Estivaria : avance de 20 %, +6 d'entrain, DGT de tous +30 % 2 tours.
       const re = this.get("robinest");
       re.av *= 0.8;
@@ -182,12 +184,18 @@ export class Battle {
     this.nw = null;
     this.attacks = 0;
     this.p1 = null;
-    if (this.has("castorice")) {
+    if (this.has("castorice") && this.techOK("castorice")) {
       // Technique de Castorice : −40 % PV à tous, Newbud démarre à 30 %.
       this.g.newbud = NW_MAX * 0.3;
       for (const a of this.allies) this.lose(a, a.hp * 0.4, true);
     }
     initAllegresse(this); // Voie de l'Allégresse : Panache, Banger absolu, Aha
+    appliquerTechniques(this);
+  }
+
+  /** La technique de ce perso a-t-elle été utilisée avant le combat ? */
+  techOK(n) {
+    return !!(this.techChoix && this.techChoix.noms.has(n));
   }
 
   has(n) {
@@ -1035,6 +1043,8 @@ export class Battle {
     if (g.bugDef > 0) ign += this.get("silverwolf")?.renforce === false ? 0.08 : 0.12;
     if (g.fletri > 0) ign += nv(this.get("dahlia"), 0.18, "Ultra");
     if (g.anaxaDef > 0) ign += 0.16;
+    if (g.tech) { ign += techSomme(this, "def"); vuln += techSomme(this, "vuln", elem); } // techniques (Pela, Himeko)
+    if (a.name === "yanqing" && (a.buffs.yqTech || 0) > 0 && this.fracPV() >= 0.5) dmg += 0.3; // technique de Yanqing
     if (g.benit === "cipher" && this.has("cyrene")) ign += targets.length && targets[0][0] === "boss" ? 0.2 : 0.12; // Cyrène, Ode à la Ruse
     if ((owner.name === "aglaea") && E(owner, 2)) ign += 0.14 * Math.min(3, owner.e2Act || 0);
     if (g.numi > 0 && E(tb, 4)) ign += 0.18; // Tribbie E4
@@ -1440,6 +1450,7 @@ export class Battle {
     let f = 1;
     if (attaqueAtq && this.g.bugAtk > 0) f *= 0.9; // Bug de Louve d'argent : ATQ −10 %
     if (this.g.affaibli > 0) f *= 0.9; // Affaiblissement (Cipher)
+    if (this.g.tech) f *= (1 - (attaqueAtq ? techSomme(this, "atk") : 0)) * (1 - techSomme(this, "dgt")); // techniques (Huohuo, Natasha)
     const lu = this.get("luocha");
     if (lu && E(lu, 4) && (lu.buffs.field || 0) > 0) f *= 0.88;
     if (attaqueAtq && this.g.jqZone > 0 && E(this.get("jiaoqiu"), 4)) f *= 0.85;
@@ -1657,7 +1668,10 @@ export class Battle {
     if (this.g.swRes && this.g.swRes.tours > 0) this.g.swRes.tours -= 1;
     if (this.g.sublime > 0) this.g.sublime = 0;
     if (this.g.implant) for (const e of Object.keys(this.g.implant.boss)) if (this.g.implant.boss[e] > 0) this.g.implant.boss[e] -= 1;
-    if (lent) this.boss.spd *= 1 - Math.min(0.5, lent);
+    const lentT = lent + techSomme(this, "vit"); // technique de Dr Ratio
+    if (this.g.tech) for (const m of this.g.tech) m.n -= 1;
+    if (this.g.provoc && this.g.provoc.n > 0) this.g.provoc.n -= 1;
+    if (lentT) this.boss.spd *= 1 - Math.min(0.5, lentT);
     for (const k of ["lent", "prison", "apesanteur", "weltVuln", "fugueDef"]) if (this.g[k] > 0) this.g[k] -= 1;
     if ((this.arms.L.br || this.arms.R.br) && this.bact % 3 === 2) {
       this.arms.L = { t: 60, br: false };
@@ -1802,6 +1816,8 @@ export class Battle {
 
   /** Cible d'une attaque unique : tirée au prorata de l'aggro (Destruction 125, Préservation 150…). */
   cibleBoss(live) {
+    const pv = this.g.provoc; // Provocation (technique de Mydei / Blade • Mortenax)
+    if (pv && pv.n > 0) { const c = live.find((x) => x.name === pv.cible); if (c) return c; }
     const poids = live.map((a) => (a.aggro || 100) * (1 + (a.aggroLc || 0)) * (a.aggroMult || 1) * (a.aggroBas && (a.hp - (a.over || 0)) / a.max <= 0.5 ? 0.5 : 1));
     let x = this.rand() * poids.reduce((t, v) => t + v, 0);
     for (let i = 0; i < live.length; i++) {
@@ -1833,6 +1849,7 @@ export class Battle {
     if (this.has("perle") && (a.hp - (a.over || 0)) / a.max <= 0.5) f *= 1 - nv(this.get("perle"), 0.3, "Talent");
     if (a.name === "mcpreserv" && (a.buffs.mcpProv || 0) > 0) f *= 0.5;
     if (a.name === "bladem" && a.courroux && T(a, 2)) f *= 0.5; // trace « Âme par mille fois reforgée »
+    if ((a.buffs.techReduc || 0) > 0) f *= 0.1; // technique de Blade • Mortenax : DGT subis −90 % 2 tours
     if (a.name === "boothill" && this.g.confront > 0) f *= 1.15 + (E(a, 4) ? 0.12 : 0);
     if (a.name === "clara") {
       if (T(a, 1) && (a.malus || []).length && this.rand() < 0.35) this.dissiper(a); // « Une vraie famille »
@@ -2752,6 +2769,7 @@ KITS.sunday = {
     if (T(a, 3)) s.dissiper(t); // « Paume de la rédemption »
     s.g.sun_t = t.name;
     s.g.sun = 2;
+    if (a.techSun) { a.techSun = false; techTempo(s, t, "dmg", 0.5, 2); } // technique : +50 % DGT 2 tours
     if (s.g.sunCr > 0) s.g.sunCr -= 1;
     sundayTalent(s, a);
     if (E(a, 1)) s.g.sunIgn = 2; // E1 : la cible ignore 16 % de DÉF (invocations 40 %), 2 tours
@@ -3776,6 +3794,14 @@ function dhUlt(s, a, free = false) {
     tribbieFua(s, a);
   }
 }
+/** Compétence de Dan Heng • PT (aussi lancée gratuitement par sa technique au début du combat). */
+function dhComp(s, a) {
+  dhAlter(s, a);
+  for (const x of s.allies) dhBouclier(s, a, x, nv(a, 0.2, "BPSkill"), nv(a, 400, "BPSkill"));
+  s.cibler(a, s.allies, true);
+  s.gain(a, 30);
+  a.lastSkill = true;
+}
 KITS.danhengpt = {
   make: (s, st) => {
     const u = unit("danhengpt", "phys", st, { energy: 67, ecost: 135, dracoRenf: 0 });
@@ -3790,11 +3816,7 @@ KITS.danhengpt = {
     const bas = Math.min(...s.allies.map((x) => x.shield || 0)) < a.atk * 0.2 + 400;
     if ((!s.g.alterEgo || bas) && s.peutPC(1)) {
       s.depensePC();
-      dhAlter(s, a);
-      for (const x of s.allies) dhBouclier(s, a, x, nv(a, 0.2, "BPSkill"), nv(a, 400, "BPSkill"));
-      s.cibler(a, s.allies, true);
-      s.gain(a, 30);
-      a.lastSkill = true;
+      dhComp(s, a);
     } else {
       s.hit(a, a.atk * nv(a, 1, "Normal"), "phys", [["boss", 1, 10]], { kind: "basic" });
       s.gagnePC();
@@ -5523,6 +5545,7 @@ KITS.saber = {
  * action de Compti ; E4 Topaz avance de 20 % au tour de Compti. */
 function comptiFrappe(s, t) {
   const inf = t.inflation > 0;
+  if (t.techEnergie) { s.gain(t, t.techEnergie); t.techEnergie = 0; } // technique : +60 énergie (1re attaque de Compti)
   s.comptiEnCours = true;
   s.hit(t, t.atk * (nv(t, 1.5, "Talent") + (inf ? nv(t, 1.5, "Ultra") : 0)), "fire", [["boss", 1, 20]], { kind: "fua", dmg_bonus: T(t, 2) && s.hasWeak("boss", "fire") ? 0.15 : 0, cd_bonus: (inf ? nv(t, 0.25, "Ultra") : 0) + (E(t, 1) ? 0.25 * Math.min(2, s.g.debiteur || 0) : 0), res_pen: inf && E(t, 6) ? 0.1 : 0 });
   s.comptiEnCours = false;
@@ -6044,6 +6067,7 @@ function nbMalus(s) {
   let n = Object.values(s.dots).filter((d) => (d.cible || "boss") === "boss").length;
   for (const k of ["pela", "jq", "bsDef", "lukaVuln", "lent", "apesanteur", "fugueDef", "weltVuln", "prison", "hysVuln", "baiserTours", "luoE6", "avE2", "epiphanie", "embrume", "ratioMalus"]) if (g[k] > 0) n += 1;
   if (g.couture === "boss") n += 1;
+  for (const m of g.tech || []) if (m.n > 0) n += 1;
   if (g.dette) n += 1;
   if (g.gel) n += 1;
   return n;
@@ -6487,6 +6511,7 @@ KITS.boothill = {
       s.depensePC();
       s.g.confront = 2;
       a.aggroMult = 1000;
+      if (a.techFaiblesse) { a.techFaiblesse = false; implanter(s, "boss", "phys", 2); } // technique
       a.confrontBroken = s.broken;
     }
     if (s.g.confront > 0) {
@@ -6976,6 +7001,24 @@ function cerUlt(s, a, free = false) {
     tribbieFua(s, a);
   }
 }
+/** Compétence de Cérydra sur `t` (aussi lancée gratuitement par sa technique au début du combat). */
+function cerComp(s, a, t) {
+  if (s.g.deco !== t.name) a.charge = 0;
+  s.g.deco = t.name;
+  s.g.decoAtk = nv(a, 0.24, "Talent") * a.atk;
+  cerCharge(s, a, 1);
+  if (T(a, 3)) { // trace « Vici » : VIT +20 pour Cérydra et le porteur de la Décoration
+    if (!((a.buffs.cerVit || 0) > 0)) {
+      changerVit(a, 20);
+      changerVit(t, 20);
+      a.cerVitCible = t;
+    }
+    a.buffs.cerVit = 4;
+  }
+  s.cibler(a, [t]);
+  s.gain(a, 30);
+  a.lastSkill = true;
+}
 KITS.cerydra = {
   make: (s, st) => {
     const u = unit("cerydra", "wind", st, { energy: 65, ecost: 130, charge: 0, addN: 20 });
@@ -6989,21 +7032,7 @@ KITS.cerydra = {
     const t = sundayTarget(s, a);
     if (s.peutPC(1)) {
       s.depensePC();
-      if (s.g.deco !== t.name) a.charge = 0;
-      s.g.deco = t.name;
-      s.g.decoAtk = nv(a, 0.24, "Talent") * a.atk;
-      cerCharge(s, a, 1);
-      if (T(a, 3)) { // trace « Vici » : VIT +20 pour Cérydra et le porteur de la Décoration
-        if (!((a.buffs.cerVit || 0) > 0)) {
-          changerVit(a, 20);
-          changerVit(t, 20);
-          a.cerVitCible = t;
-        }
-        a.buffs.cerVit = 4;
-      }
-      s.cibler(a, [t]);
-      s.gain(a, 30);
-      a.lastSkill = true;
+      cerComp(s, a, t);
     } else {
       s.hit(a, a.atk * nv(a, 1, "Normal"), "wind", [["boss", 1, 10]], { kind: "basic", dmg_bonus: E(a, 2) && s.g.deco ? 1.6 : 0 });
       s.gagnePC();
@@ -8095,7 +8124,7 @@ function bossRalenti(s) {
 /** Le boss a-t-il sa DÉF réduite ? (malus de DÉF posés par les kits, cf. le calcul de DÉF de hit()) */
 function defReduite(s) {
   const g = s.g;
-  return g.pela > 0 || g.bsDef > 0 || g.apesanteur > 0 || g.swDef > 0 || g.bugDef > 0 || g.fletri > 0 || g.anaxaDef > 0 || g.hysZone > 0 || g.lienInc > 0 || g.fugueDef > 0;
+  return techSomme(s, "def") > 0 || g.pela > 0 || g.bsDef > 0 || g.apesanteur > 0 || g.swDef > 0 || g.bugDef > 0 || g.fletri > 0 || g.anaxaDef > 0 || g.hysZone > 0 || g.lienInc > 0 || g.fugueDef > 0;
 }
 
 /** Un DoT d'un de ces types sur la cible ? (Arcanes du Cygne noir : comptent pour les quatre.) */
@@ -9589,4 +9618,231 @@ export function combatDetaille(team, buff, P, seed = 1) {
   const b = new Battle(team, buff, P, seed, true);
   const r = b.run();
   return { av: r, score: scoreDe(r, b.progress()), p1: b.p1, log: b.log };
+}
+
+/* ============================================================================================
+ * TECHNIQUES (capacités lancées hors combat avec les points de technique).
+ *
+ * Règles du jeu reprises ici (textes officiels + règles connues de la communauté) :
+ *   - chaque technique coûte 1 point (Phaénon et Himeko • Nova : 2 ; Louve d'argent Niv. 999 : 0) ;
+ *     5 points au maximum, +3 si Phaénon ou Himeko • Nova est dans l'équipe ;
+ *   - NON CUMULABLES entre elles :
+ *       « engage » : une seule attaque lance le combat (celui qui frappe l'ennemi) ;
+ *       « dimension » : « Il ne peut exister qu'1 effet de dimension créé par les alliés à la fois » ;
+ *       « etat » : un ennemi ne porte qu'un état d'exploration (Hébété, Terrifié, Banni, Aveuglé…) ;
+ *   - les techniques de « soutien » (buffs au début du combat suivant) se cumulent toutes.
+ * Un membre avec `st.technique === false` n'utilise pas la sienne ; `P.techniques === false`
+ * désactive tout, `P.ptsTechnique` fixe le budget, `P.engageur` force le perso qui engage.
+ * ============================================================================================ */
+const TOUT = (tg = 20) => AOE(tg);
+const UN = (s, tg = 20) => [[s.choice(["boss", "L", "R"]), 1, tg]];
+function techDgt(s, u, mult, elem, cibles, o = {}) {
+  const st = o.surPV ? u.max : o.surDef ? u.df : u.atk;
+  return s.hit(u, st * mult, elem, cibles, { kind: "technique", ...o });
+}
+/** Buff de stat temporaire (expire après `n` tours de l'unité). */
+function techTempo(s, x, t, v, n) {
+  s.effetGenerique(x, t, v);
+  (x.lcTemp ||= []).push({ t, v, fin: n });
+}
+/** Malus ennemi générique : t = def | vuln | vit | atk | dgt ; `n` tours du boss. */
+function techMalus(s, t, v, n, elem = null) {
+  (s.g.tech ||= []).push({ t, v, n, elem });
+}
+function techSomme(s, t, elem = null) {
+  let v = 0;
+  for (const m of s.g.tech || []) if (m.t === t && m.n > 0 && (!m.elem || m.elem === elem)) v += m.v;
+  return v;
+}
+
+export const TECHNIQUES = {
+  // ——— attaques qui engagent le combat (une seule) ———
+  castorice: { g: "engage", prio: 100, deja: true },
+  phainon: { g: "engage", prio: 96, cout: 2, f(s, u) {
+    for (const x of s.allies) s.gain(x, 25);
+    u.flammes = (u.flammes || 0) + 2; s.gagnePC(); techDgt(s, u, 2, "phys", TOUT()); } },
+  himekonova: { g: "engage", prio: 94, cout: 2, deja: true },
+  acheron: { g: "engage", prio: 90, f(s, u) {
+    techDgt(s, u, 2, "light", TOUT(), { ignore_weak: true });
+    u.stacks = Math.min(9, (u.stacks || 0) + 1); } },
+  feixiao: { g: "engage", prio: 88, f(s, u) {
+    techDgt(s, u, 2 + 1 * 2, "wind", TOUT(), { cr_bonus: 1 }); // 3 ennemis attirés : +100 % par ennemi en plus
+    u.stacks = (u.stacks || 0) + 1; } },
+  aglaea: { g: "engage", prio: 84, f(s, u) {
+    s.gain(u, 30); techDgt(s, u, 1, "light", TOUT()); s.g.couture = s.choice(["boss", "L", "R"]); } },
+  archer: { g: "engage", prio: 80, f(s, u) { techDgt(s, u, 2, "quantum", TOUT()); u.charges = (u.charges || 0) + 1; } },
+  luciole: { g: "engage", prio: 80, f(s, u) {
+    for (const c of ["boss", "L", "R"]) implanter(s, c, "fire", 2);
+    techDgt(s, u, 2, "fire", TOUT()); } },
+  evanescia: { g: "engage", prio: 76, f(s, u) { techDgt(s, u, 1, "phys", TOUT()); gainCB(s, u, 20); } },
+  avw: { g: "engage", prio: 76, f(s, u) {
+    techDgt(s, u, 1, "quantum", TOUT()); u.ferveur = (u.ferveur || 0) + 2; gainCB(s, u, 20); } },
+  rappa: { g: "engage", prio: 74, f(s, u) {
+    techDgt(s, u, 0, "imag", TOUT(30), { ignore_weak: true, attack: true });
+    s.degatsRupture(u, "imag", 60, "boss", 2);
+    for (const c of ["L", "R"]) s.degatsRupture(u, "imag", 60, c, 1.8);
+    s.gain(u, 10); } },
+  dhil: { g: "engage", prio: 70, f(s, u) { techDgt(s, u, 1.2, "imag", TOUT()); u.ecailles = Math.min(3, (u.ecailles || 0) + 1); } },
+  silverwolf: { g: "engage", prio: 66, f(s, u) { techDgt(s, u, 0.8, "quantum", TOUT(), { ignore_weak: true }); } },
+  bladem: { g: "engage", prio: 62, f(s, u) { s.g.provoc = { cible: u.name, n: 1 }; u.buffs.techReduc = 2; } },
+  blade: { g: "engage", prio: 58, f(s, u) {
+    const p = Math.min(u.hp - 1, 0.2 * u.max); s.lose(u, p, true); techDgt(s, u, 0.4, "wind", TOUT(), { surPV: true }); } },
+  kafka: { g: "engage", prio: 56, f(s, u) { techDgt(s, u, 0.5, "light", TOUT()); stupefier(s, u, ["boss", "L", "R"]); } },
+  sushang: { g: "engage", prio: 50, f(s, u) { techDgt(s, u, 0.8, "phys", TOUT()); } },
+  xueyi: { g: "engage", prio: 50, f(s, u) { techDgt(s, u, 0.8, "quantum", TOUT()); } },
+  arlan: { g: "engage", prio: 48, f(s, u) { techDgt(s, u, 0.8, "light", TOUT()); } },
+  gallagher: { g: "engage", prio: 48, f(s, u) { s.g.besot = Math.max(s.g.besot || 0, 2); techDgt(s, u, 0.5, "fire", TOUT()); } },
+  pela: { g: "engage", prio: 47, f(s, u) { techDgt(s, u, 0.8, "ice", UN(s)); techMalus(s, "def", 0.2, 2); } },
+  guinaifen: { g: "engage", prio: 46, f(s, u) {
+    for (let i = 0; i < 4; i++) { const c = UN(s, 5); techDgt(s, u, 0.5, "fire", c); s.g.baiser = Math.min(E(u, 6) ? 4 : 3, (s.g.baiser || 0) + (c[0][0] === "boss" ? 1 : 0)); }
+    s.g.baiserTours = Math.max(s.g.baiserTours || 0, 3); } },
+  serval: { g: "engage", prio: 45, f(s, u) {
+    techDgt(s, u, 0.5, "light", UN(s));
+    for (const c of ["boss", "L", "R"]) s.poserDot(`choc:servalT:${c}`, { src: u, elem: "light", mult: 0.5, tours: 3, cible: c }); } },
+  hook: { g: "engage", prio: 45, f(s, u) {
+    techDgt(s, u, 0.5, "fire", UN(s));
+    for (const c of ["boss", "L", "R"]) s.poserDot(`brul:hookT:${c}`, { src: u, elem: "fire", mult: 0.5, tours: 3, cible: c }); } },
+  luka: { g: "engage", prio: 44, f(s, u) {
+    techDgt(s, u, 0.5, "phys", [["boss", 1, 20]]);
+    s.poserDot("saign:luka", { src: u, elem: "phys", mult: nv(u, 3.38, "BPSkill"), tours: 3, cible: "boss" });
+    u.soif = Math.min(4, (u.soif || 0) + 1); } },
+  natasha: { g: "engage", prio: 42, f(s, u) { techDgt(s, u, 0.8, "phys", UN(s)); techMalus(s, "dgt", 0.3, 1); } },
+  asta: { g: "engage", prio: 40, f(s, u) { techDgt(s, u, 0.5, "fire", TOUT()); } },
+  hanya: { g: "engage", prio: 40, f(s, u) { if (s.rand() < 1 / 3) { s.g.fardeau = 2; s.g.fardeauCoups = 0; } } },
+  march7p: { g: "engage", prio: 38, f(s, u) { if (s.rand() < 1 / 3 && !s.g.gel) s.g.gel = { src: u, mult: 0.5 }; } },
+  moze: { g: "engage", prio: 36, f(s, u) { techTempo(s, u, "dmg", 0.3, 2); } },
+  seele: { g: "engage", prio: 36, f(s, u) { u.buffs.renf = u.renforce ? 3 : 1; } },
+  yukong: { g: "engage", prio: 30, f(s) { s.g.cordes = 2; s.g.cordesGarde = true; } },
+  clara: { g: "engage", prio: 20, note: "hausse d'aggro de valeur non publiée : non chiffrée" },
+
+  // ——— dimensions (une seule) ———
+  gilgamesh: { g: "dimension", prio: 70, f(s, u) { techDgt(s, u, 2, "light", TOUT()); gilInteret(s, u, 3); } },
+  aion: { g: "dimension", prio: 68, f(s) { if (typeof ahaInstant === "function") ahaInstant(s, 20); } },
+  jiaoqiu: { g: "dimension", prio: 64, f(s, u) { techDgt(s, u, 1, "fire", TOUT()); s.g.jq = Math.max(s.g.jq || 0, 2); charbons(s, u); } },
+  rmc: { g: "dimension", prio: 60, f(s, u) {
+    s.boss.av += 0.5 * 10000 / s.boss.spd; s.armu.av += 0.5 * 10000 / s.armu.spd;
+    techDgt(s, u, 1, "ice", TOUT()); } },
+  hysilens: { g: "dimension", prio: 58, f(s, u) { hysEtats(s, u, ["boss", "L", "R"]); hysEtats(s, u, ["boss", "L", "R"]); } },
+  cyrene: { g: "dimension", prio: 56, f(s) { s.g.cyreneZone = Math.max(s.g.cyreneZone || 0, 2); } },
+  dahlia: { g: "dimension", prio: 54, f(s) { s.g.dahZone = Math.max(s.g.dahZone || 0, 3); } },
+  jingliu: { g: "dimension", prio: 52, f(s, u) { s.gain(u, 15); jlSyz(s, u, 1); if (!s.g.gel) s.g.gel = { src: u, mult: 0.8 }; } },
+  welt: { g: "dimension", prio: 48, f(s) { s.g.prison = Math.max(s.g.prison || 0, 1); s.boss.av += 0.2 * 10000 / s.boss.spd; } },
+  micha: { g: "dimension", prio: 46, f(s, u) { u.frappes = Math.min(12, u.frappes + 2); } },
+  ratio: { g: "dimension", prio: 44, f(s) { techMalus(s, "vit", 0.15, 2); } },
+  himeko: { g: "dimension", prio: 42, f(s) { techMalus(s, "vuln", 0.1, 2, "fire"); } },
+  robin: { g: "dimension", prio: 30, f(s, u) { s.gain(u, 5); } },
+
+  // ——— états d'exploration sur les ennemis (un seul), déclenchés en engageant le combat ———
+  sparxie: { g: "etat", prio: 70, f(s, u) { techDgt(s, u, 0.5, "fire", TOUT()); s.gagnePC(2); } },
+  argenti: { g: "etat", prio: 66, f(s, u) { techDgt(s, u, 0.8, "phys", TOUT()); s.gain(u, 15); } },
+  mydei: { g: "etat", prio: 64, f(s, u) {
+    techDgt(s, u, 0.8, "imag", TOUT(), { surPV: true }); s.g.provoc = { cible: u.name, n: 1 }; u.charge = (u.charge || 0) + 50; } },
+  ashveil: { g: "etat", prio: 62, f(s, u) { techDgt(s, u, 1, "light", TOUT()); u.charges = Math.min(3, (u.charges || 0) + 1); } },
+  anaxa: { g: "etat", prio: 60, f(s, u, ch) {
+    const el = (ch && ch.engageur && ch.engageur.elem) || u.elem;
+    for (const c of ["boss", "L", "R"]) implanter(s, c, el, 3); } },
+  jade: { g: "etat", prio: 58, f(s, u) { techDgt(s, u, 0.5, "quantum", TOUT()); u.bien = Math.min(50, (u.bien || 0) + 15); } },
+  fugue: { g: "etat", prio: 52, f(s, u) { fwd(s, u, 0.4); s.g.fugueDef = Math.max(s.g.fugueDef || 0, 2); } },
+  danhengpt: { g: "soutien", prio: 40, f(s, u) { dhComp(s, u); } },
+  huohuo: { g: "etat", prio: 38, f(s) { techMalus(s, "atk", 0.25, 2); } },
+  sampo: { g: "etat", prio: 36, f(s) { s.boss.av += 0.25 * 10000 / s.boss.spd; s.armu.av += 0.25 * 10000 / s.armu.spd; } },
+
+  // ——— soutiens : cumulables ———
+  robinest: { g: "soutien", prio: 90, deja: true },
+  sparkle: { g: "soutien", prio: 88, f(s) { s.gagnePC(3); } },
+  ruanmei: { g: "soutien", prio: 86, f(s, u) { s.g.rm = 3; s.gain(u, 30); } },
+  tribbie: { g: "soutien", prio: 86, f(s) { s.g.numi = 3; } },
+  yaoguang: { g: "soutien", prio: 84, f(s, u) { ygZone(s, u, true); gainPanache(s, nv(u, 3, "BPSkill")); s.gain(u, 30); } },
+  sunday: { g: "soutien", prio: 82, f(s, u) { u.techSun = true; } },
+  cerydra: { g: "soutien", prio: 80, f(s, u) { cerComp(s, u, sundayTarget(s, u)); } },
+  theherta: { g: "soutien", prio: 78, f(s, u) { techTempo(s, u, "atkPct", 0.6, 2); } },
+  luocha: { g: "soutien", prio: 76, f(s, u) { u.buffs.field = 3; } },
+  fuxuan: { g: "soutien", prio: 76, f(s, u) { s.g.matrice = 2; fxConnaissance(s, u, true); } },
+  hyacine: { g: "soutien", prio: 74, f(s, u) {
+    for (const x of s.allies) { s.heal(x, 0.3 * u.max + 600); techTempo(s, x, "hpPct", 0.2, 2); } } },
+  lingsha: { g: "soutien", prio: 72, f(s, u) { lingFuyuan(s, u, 3); s.g.embrume = Math.max(s.g.embrume || 0, 2); } },
+  cipher: { g: "soutien", prio: 72, f(s, u) {
+    const r0 = u.record || 0; techDgt(s, u, 1, "quantum", TOUT()); u.record = r0 + 3 * ((u.record || 0) - r0); } },
+  bronya: { g: "soutien", prio: 70, f(s) { for (const x of s.allies) techTempo(s, x, "atkPct", 0.15, 2); } },
+  rin: { g: "soutien", prio: 70, f(s, u) { u.pm = (u.pm || 0) + 10; } },
+  perle: { g: "soutien", prio: 68, f(s, u) { gainCB(s, u, 20); u.deep = Math.max(u.deep || 0, 2); } },
+  sw999: { g: "soutien", prio: 68, cout: 0, f(s, u) { swButin(s, u); } },
+  mcelation: { g: "soutien", prio: 66, f(s) { for (const x of s.allies) techTempo(s, x, "elation", 0.2, 3); } },
+  aventurine: { g: "soutien", prio: 64, f(s) { for (const x of s.allies) techTempo(s, x, "defPct", 0.36, 3); } },
+  boothill: { g: "soutien", prio: 62, f(s, u) { u.techFaiblesse = true; } },
+  jingyuan: { g: "soutien", prio: 62, f(s) { if (s.seigneur) s.seigneur.frappes += 3; } },
+  topaz: { g: "soutien", prio: 60, f(s, u) { u.techEnergie = 60; } },
+  tingyun: { g: "soutien", prio: 60, f(s, u) { s.gain(u, 50); } },
+  march: { g: "soutien", prio: 58, f(s, u, ch) { s.gain(u, 30); u.charge = Math.min(3, (u.charge || 0) + ch.autres); } },
+  saber: { g: "soutien", prio: 56, f(s, u) { techTempo(s, u, "atkPct", 0.35, 2); saberRes(s, u, 2); } },
+  qingque: { g: "soutien", prio: 54, f(s, u) { qqPioche(s, u, 2); } },
+  herta: { g: "soutien", prio: 52, f(s, u) { techTempo(s, u, "atkPct", 0.4, 3); } },
+  danheng: { g: "soutien", prio: 52, f(s, u) { techTempo(s, u, "atkPct", 0.4, 3); } },
+  yanqing: { g: "soutien", prio: 50, f(s, u) { u.buffs.yqTech = 2; } },
+  yunli: { g: "soutien", prio: 50, f(s, u) { yunliContre(s, u, s.choice(["boss", "L", "R"]), true); } },
+  mcharmo: { g: "soutien", prio: 48, f(s) { for (const x of s.allies) techTempo(s, x, "brkPct", 0.3, 2); } },
+  gepard: { g: "soutien", prio: 46, f(s, u) { for (const x of s.allies) x.shield = Math.max(x.shield || 0, 0.24 * u.df + 150); } },
+  mcpreserv: { g: "soutien", prio: 44, f(s, u) { u.shield = Math.max(u.shield || 0, 0.3 * u.df + 384); } },
+  bailu: { g: "soutien", prio: 40, f(s, u) { for (const x of s.allies) { x.revig = Math.min(2, (x.revig || 0) + 2); x.revigN = T(u, 2) ? 3 : 2; } } },
+  lynx: { g: "soutien", prio: 40, f(s, u) { for (const x of s.allies) lynxHot(s, u, x); } },
+  blackswan: { g: "soutien", prio: 40, f(s, u) {
+    let p = 1.5, n = 0;
+    while (n < 50 && appliqueSi(s, u, p)) { n += 1; p *= 0.5; }
+    if (n) ajoutArcanes(s, n); } },
+  nocterna: { g: "soutien", prio: 40, deja: true },
+  mcdestru: { g: "soutien", prio: 10, f(s) { for (const x of s.allies) s.heal(x, 0.15 * x.max); } },
+};
+
+/** Coût en points de technique. */
+function coutTech(nom) {
+  const t = TECHNIQUES[nom];
+  return t && Number.isFinite(t.cout) ? t.cout : 1;
+}
+
+/**
+ * Choisit les techniques utilisées avant le combat : toutes les cumulables, plus au plus UNE par
+ * groupe exclusif (engage / dimension / état), dans la limite des points de technique.
+ * Rend { noms: Set, engageur, budget, depense, ecartees: [{nom, raison}] }.
+ */
+export function choisirTechniques(team, P = {}) {
+  const ch = { noms: new Set(), engageur: null, budget: 0, depense: 0, ecartees: [] };
+  if (P.techniques === false) return ch;
+  const kits = team.map((m) => m.kit);
+  ch.budget = Number.isFinite(P.ptsTechnique) ? P.ptsTechnique : 5 + (kits.includes("phainon") || kits.includes("himekonova") ? 3 : 0);
+  const cands = team.filter((m) => TECHNIQUES[m.kit] && !(m.st && m.st.technique === false)).map((m) => m.kit);
+  for (const m of team) if (m.st && m.st.technique === false) ch.ecartees.push({ nom: m.kit, raison: "désactivée" });
+  const ordre = cands.slice().sort((a, b) => {
+    if (P.engageur === a) return -1;
+    if (P.engageur === b) return 1;
+    return (TECHNIQUES[b].prio || 0) - (TECHNIQUES[a].prio || 0);
+  });
+  const pris = {};
+  for (const n of ordre) {
+    const t = TECHNIQUES[n];
+    if (t.g !== "soutien" && pris[t.g]) { ch.ecartees.push({ nom: n, raison: `non cumulable (${t.g} : ${pris[t.g]})` }); continue; }
+    if (ch.depense + coutTech(n) > ch.budget) { ch.ecartees.push({ nom: n, raison: "points de technique insuffisants" }); continue; }
+    ch.depense += coutTech(n);
+    ch.noms.add(n);
+    if (t.g !== "soutien") pris[t.g] = n;
+    if (t.g === "engage") ch.engageur = n;
+  }
+  return ch;
+}
+
+/** Applique les techniques choisies (celles marquées `deja` sont gérées dans le constructeur). */
+function appliquerTechniques(s) {
+  const ch = s.techChoix;
+  if (!ch || !ch.noms.size) return;
+  const ctx = { engageur: ch.engageur ? s.get(ch.engageur) : null, autres: Math.max(0, ch.noms.size - (ch.noms.has("march") ? 1 : 0)) };
+  const ordre = [...ch.noms].sort((a, b) => {
+    const r = (g) => ({ soutien: 0, dimension: 1, etat: 2, engage: 3 })[g];
+    return r(TECHNIQUES[a].g) - r(TECHNIQUES[b].g);
+  });
+  for (const n of ordre) {
+    const t = TECHNIQUES[n];
+    const u = s.get(n);
+    if (!u || t.deja || !t.f) continue;
+    s.say && s.say(`technique : ${n}`);
+    t.f(s, u, ctx);
+  }
 }
