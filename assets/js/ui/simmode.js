@@ -35,12 +35,12 @@ export function blocSimulation(ctx, modeId, saison, etage) {
   prog.el.hidden = true;
   const diff = h("div", { class: "segment", role: "group", "aria-label": "Difficulté" },
     ...["normal", "stellaire"].map((d) => h("button", {
-      type: "button", class: etat.difficulte === d ? "actif" : "", disabled: d === "stellaire" && !stellaire,
+      type: "button", "aria-selected": String(etat.difficulte === d), disabled: d === "stellaire" && !stellaire,
       title: d === "stellaire" && !stellaire ? "Pas de difficulté Stellaire pour ce niveau" : "",
       onclick: () => { etat.difficulte = d; ctx.rafraichir(); },
     }, d === "normal" ? "Normale" : "Stellaire")));
   const parties = moitiesDe(modeId, saison, etage, etat.difficulte);
-  const lancer = h("button", { class: "btn principal", type: "button" }, "Simuler");
+  const lancer = h("button", { class: "btn btn-primaire", type: "button" }, "Simuler");
   lancer.onclick = async () => {
     lancer.disabled = true;
     prog.el.hidden = false;
