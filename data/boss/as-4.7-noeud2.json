@@ -29,17 +29,17 @@
   "note": "PV effectifs du boss par phase (H), cumuls de bulle retirés par attaque (K) et soin du Parfum (Hh) ne sont pas publiés : ils sont calés sur les runs réelles ci-dessous (tools/calibrate.mjs). On simule avec les trois jeux et on regroupe. `ensembleOrigine` = calage avant la correction des kits, multiplié par `facteurs`.",
   "ensemble": [
    {
-    "H": 8000000,
+    "H": 8200000,
     "K": 4.5,
     "Hh": 0.05
    },
    {
-    "H": 10000000,
+    "H": 10250000,
     "K": 4.5,
     "Hh": 0.05
    },
    {
-    "H": 6000000,
+    "H": 6150000,
     "K": 3.375,
     "Hh": 0.05
    }
@@ -62,10 +62,10 @@
    }
   ],
   "facteurs": {
-   "H": 4.0,
+   "H": 4.1,
    "K": 2.25,
-   "date": "2026-11-30",
-   "raison": "trace « Sanctifié » de Luocha, cônes et sets à condition suivis en combat, énergie de départ unifiée (50 % + bonus) ; erreur 139 (avant : 121 avec H×3,5)"
+   "date": "2026-12-01",
+   "raison": "points de compétence façon combat auto (DPS d'abord) ; erreur 181 (avant 213 avec H×4) — H×4,2 K×2,1 fait 148 mais sort les deux records de la plage"
   }
  },
  "runsReelles": [

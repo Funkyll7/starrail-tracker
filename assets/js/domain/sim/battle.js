@@ -195,11 +195,26 @@ export class Battle {
   }
 
   /**
-   * Peut-on dépenser un point de compétence ? Les DPS prennent le dernier point ;
-   * soutiens et soigneurs en laissent un pour eux (`reserve` = 1), sauf urgence.
+   * Peut-on dépenser un point de compétence ? Comme le combat auto du jeu, orienté DPS :
+   *   - un DPS (ou une urgence : `reserve` = 0) prend le point dès qu'il y en a un ;
+   *   - un soutien / soigneur (`reserve` ≥ 1) ne le prend que s'il en reste assez pour que chaque
+   *     tour de DPS d'ici son prochain tour ait le sien ; sans DPS à servir, il le prend.
+   * Ainsi un soutien qui a besoin de sa compétence tous les n tours l'obtient quand c'est
+   * possible, et les DPS passent d'abord quand les points manquent.
    */
   peutPC(reserve = 0) {
-    return this.sp >= 1 + reserve;
+    if (this.sp < 1) return false;
+    if (!reserve) return true;
+    const u = this.acteur;
+    if (!u || u.mem || !this.allies.includes(u)) return this.sp >= 1 + reserve;
+    const horizon = 10000 / Math.max(1, u.spd); // jusqu'à son prochain tour
+    let besoin = 0;
+    for (const x of this.allies) {
+      if (x === u || !x.alive || !estDps(x)) continue;
+      const premier = Math.max(0, x.av);
+      if (premier < horizon) besoin += 1 + Math.floor((horizon - premier) / (10000 / Math.max(1, x.spd)));
+    }
+    return this.sp - 1 >= Math.min(besoin, (this.spMax || 5) - 1);
   }
 
   depensePC(frisson = false) {
@@ -2675,6 +2690,14 @@ KITS.luocha = {
 
 /** DPS principal (cible des buffs à cible unique : Sunday, Bronya), par ordre de priorité. */
 const PRIORITE_DPS = ["castorice", "feixiao", "acheron", "theherta", "luciole", "archer", "phainon", "seele", "clara", "kafka", "himeko", "moze"];
+/** Persos qui frappent avec leur compétence (combat auto : ils passent d'abord pour les PC). */
+const DPS = new Set([...PRIORITE_DPS, "blackswan", "jingliu", "blade", "bladem", "danheng", "dhil", "yunli", "argenti", "jingyuan", "topaz", "ratio", "boothill",
+  "rappa", "mydei", "aglaea", "anaxa", "hysilens", "cipher", "saber", "rin", "gilgamesh", "himekonova", "ashveil", "xueyi", "qingque", "herta", "serval",
+  "sushang", "yanqing", "welt", "guinaifen", "sampo", "luka", "hook", "march", "mcdestru", "nocterna", "evanescia", "sparxie", "dahlia", "silverwolf", "aion"]);
+function estDps(x) {
+  if (x.role) return x.role === "dps";
+  return DPS.has(x.name) || ["Warrior", "Rogue", "Mage"].includes(x.voie) && !["silverwolf"].includes(x.name);
+}
 
 /* --- Sunday --- */
 function sundayTarget(s, soi = null) {
