@@ -585,6 +585,22 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
     du Nœud 2 / 8,2 M effectifs du moteur dédié), ×36 en Ombre (calé sur les 4 runs réelles,
     écart moyen ≈ 250 points). Provisoire : à recaler avec des résultats réels des autres modes.
 
+- **2026-12-02** — IA des ennemis (recherche demandée : « comment ça marche ou comment les gens
+  pensent que ça marche »). Ce qui est établi (wiki HSR, page Aggro ; données du jeu) et repris :
+  * cible unique : tirage au prorata de l'**aggro** (base par Voie : Destruction 5, Préservation 6,
+    Harmonie / Nihilité / Abondance 4, Chasse / Érudition 3 ; modificateurs : Clara +500 %,
+    Gepard +300 %, Seele / Sushang / Dan Heng −50 %, Yanqing −60 %, cônes Dance at Sunset +500 %,
+    Landau +200 %…) ; **diffusion** : la cible + ses voisins ; **zone** : toute l'équipe ;
+    **rebond** / aléatoire : chances égales, sans aggro ;
+  * **Verrouillage** (« Lock On ») : l'action suivante vise la cible verrouillée, sans aggro
+    (34 capacités du jeu le font ; « Commandement de la Nihilité » : tous les ennemis) ;
+  * **Provocation** : prime sur l'aggro et le verrouillage (déjà dans le moteur) ;
+  * **choix de la capacité** : séquence AISkillSequence du jeu jouée en boucle (les recharges
+    AI_CD / AI_ICD valent 1 partout : pas d'information) ;
+  * technique de Clara : +500 % d'aggro pendant 2 tours (l'entrée « +500 % » sans source de la page).
+  Point ouvert : le wiki dit que les élites agissent « en général » deux fois par tour ; non
+  appliqué (rien dans les données ne dit lesquelles).
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

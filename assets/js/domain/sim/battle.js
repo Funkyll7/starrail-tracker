@@ -2010,6 +2010,7 @@ export class Battle {
         delete u.buffs[k];
         // Bouclier de March 7th (Préservation) arrivé à expiration : ce qu'il en reste disparaît.
         if (k === "m7pBouclier") u.shield = Math.max(0, (u.shield || 0) - (u.m7pSh || 0));
+        if (k === "claraTech") u.aggroLc = (u.aggroLc || 0) - (u.claraTechAggro || 0); // fin de la technique de Clara
       }
     }
     if (u.alive && u.av <= 0) u.av = 10000 / u.spd;
@@ -9742,7 +9743,7 @@ export const TECHNIQUES = {
   moze: { g: "engage", prio: 36, f(s, u) { techTempo(s, u, "dmg", 0.3, 2); } },
   seele: { g: "engage", prio: 36, f(s, u) { u.buffs.renf = u.renforce ? 3 : 1; } },
   yukong: { g: "engage", prio: 30, f(s) { s.g.cordes = 2; s.g.cordesGarde = true; } },
-  clara: { g: "engage", prio: 20, note: "hausse d'aggro de valeur non publiée : non chiffrée" },
+  clara: { g: "engage", prio: 20, f(s, u) { u.aggroLc = (u.aggroLc || 0) + 5; u.buffs.claraTech = 2; u.claraTechAggro = 5; } },
 
   // ——— dimensions (une seule) ———
   gilgamesh: { g: "dimension", prio: 70, f(s, u) { techDgt(s, u, 2, "light", TOUT()); gilInteret(s, u, 3); } },
@@ -10241,13 +10242,25 @@ function tourEnnemi(s, e, CAP) {
  * en sautant celles qui ne frappent pas. Cible unique : tirage au prorata de l'aggro (Voie) ;
  * diffusion : la cible et ses voisins ; « tous » : toute l'équipe.
  */
+const VERROU = /verrouill/i;
 function iaEnnemi(s, e, CAP) {
-  const caps = (e.d.sequence && e.d.sequence.length ? e.d.sequence : e.d.competences || []).map((id) => CAP[id]).filter((c) => c && c.elem && c.params && c.params[0] > 0);
+  const caps = (e.d.sequence && e.d.sequence.length ? e.d.sequence : e.d.competences || []).map((id) => CAP[id])
+    .filter((c) => c && ((c.elem && c.params && c.params[0] > 0) || VERROU.test(c.texte || "")));
   if (!caps.length) return;
   const c = caps[e.iSeq % caps.length];
   e.iSeq += 1;
   const live = s.cibles();
   if (!live.length) return;
+  if (s.g.verrouTous && s.g.verrouTous.src === e) s.g.verrouTous = null; // fin du verrouillage commun
+  // Verrouillage (« Lock On ») : la prochaine action vise la cible verrouillée, quelle que soit l'aggro.
+  const verrouillee = (e.verrou && live.includes(e.verrou) && e.verrou) || (s.g.verrouTous && live.includes(s.g.verrouTous.u) && s.g.verrouTous.u) || null;
+  if (VERROU.test(c.texte || "")) {
+    const u = /aléatoire/i.test(c.texte) ? live[Math.floor(s.rand() * live.length)] : s.cibleBoss(live);
+    if (/tous les ennemis/i.test(c.texte)) s.g.verrouTous = { u, src: e };
+    else e.verrou = u;
+    s.say(`${e.nom} verrouille ${u.name}`);
+    if (!(c.elem && c.params && c.params[0] > 0)) return;
+  } else e.verrou = null;
   const fA = s.reducBoss(true);
   const fP = s.reducBoss(false);
   const m0 = c.params[0];
@@ -10272,7 +10285,7 @@ function iaEnnemi(s, e, CAP) {
     cibles = live;
     for (const a of live) coup(a, m0, live.length);
   } else if (c.cible === "diffusion") {
-    const a = s.cibleBoss(live);
+    const a = verrouillee || s.cibleBoss(live);
     const i = live.indexOf(a);
     cibles = [a, live[i - 1], live[i + 1]].filter(Boolean);
     coup(a, m0);
@@ -10281,7 +10294,7 @@ function iaEnnemi(s, e, CAP) {
     const n = Math.max(1, Math.round(c.params[1] || 3));
     for (let i = 0; i < n; i++) { const a = live[Math.floor(s.rand() * live.length)]; cibles.push(a); coup(a, m0); }
   } else {
-    const a = s.cibleBoss(live);
+    const a = verrouillee || s.cibleBoss(live);
     cibles = [a];
     coup(a, m0);
   }
