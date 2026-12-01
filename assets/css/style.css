@@ -558,16 +558,16 @@ body.fiche-ouverte { overflow: hidden; }
   background: linear-gradient(180deg, #2a2f45 0%, #161926 70%); border: 1px solid #ffffff22; box-shadow: 0 6px 18px #0006, inset 0 1px 0 #ffffff12; }
 .carte-ennemi-elite { border-color: #b98cff88; box-shadow: 0 6px 18px #0006, 0 0 0 1px #b98cff33 inset; }
 .carte-ennemi-boss { border-color: #f0c35a99; background: linear-gradient(180deg, #3a2f1c 0%, #171521 72%); box-shadow: 0 6px 22px #0008, 0 0 14px #f0c35a22; }
-.portrait-ennemi { position: relative; aspect-ratio: 1; border-radius: 3px 12px 3px 3px; overflow: hidden;
+.portrait-ennemi { position: relative; aspect-ratio: 376 / 512; border-radius: 3px 12px 3px 3px; overflow: hidden;
   background: radial-gradient(circle at 50% 35%, #454a6b, #191b29 72%); }
-.portrait-ennemi img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.portrait-ennemi img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
 .silhouette { position: absolute; inset: 0; display: grid; place-items: center; font: 800 2.4rem/1 Georgia, serif; color: #ffffffd0;
   background: radial-gradient(circle at 50% 42%, var(--c1) 0%, transparent 62%), conic-gradient(from 210deg, var(--c1), var(--c2), var(--c1)); opacity: .9;
   text-shadow: 0 2px 8px #000a; mask: radial-gradient(circle at 50% 50%, #000 58%, transparent 75%); }
 .niv-ennemi { position: absolute; top: .55rem; left: .55rem; font-size: .68rem; font-weight: 700; padding: .05rem .35rem; border-radius: 3px; background: #000a; color: #fff; }
 .rang-ennemi { position: absolute; top: .55rem; right: .55rem; font-size: .64rem; font-weight: 800; letter-spacing: .06em; padding: .05rem .35rem; border-radius: 3px; background: #b98cffcc; color: #140f22; }
 .carte-ennemi-boss .rang-ennemi { background: #f0c35a; }
-.nb-ennemi { position: absolute; bottom: 4.6rem; right: .6rem; font-weight: 800; font-size: .8rem; color: #fff; text-shadow: 0 1px 4px #000; }
+.nb-ennemi { position: absolute; bottom: 4.9rem; right: .6rem; font-weight: 800; font-size: .8rem; color: #fff; text-shadow: 0 1px 4px #000; }
 .nom-ennemi { margin: .35rem 0 .2rem; font-size: .76rem; font-weight: 600; line-height: 1.15; min-height: 2.3em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .faibles-ennemi { display: flex; gap: .2rem; flex-wrap: wrap; min-height: 20px; }
 .faibles-ennemi .img-icone { width: 20px; height: 20px; filter: drop-shadow(0 1px 2px #000a); }
