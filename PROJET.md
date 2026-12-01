@@ -286,11 +286,19 @@ PV volontaire sont donc les moins sûres du modèle.
   l'équipe. L'optimiseur essaie tous les cônes de la voie et les 4p générés qui concernent le
   perso (élément, voie, DoT, suivi, Rupture, mnémesprit, Allégresse…).
 - **Traces** (`traces-jeu.js`, `tools/extraire_traces.mjs`) : dans la fiche d'un perso, A2 /
-  A4 / A6 / trace spéciale et traces mineures se décochent. Traces mineures décochées : leurs
-  bonus sont retirés du panneau (exact). Traces majeures : 253 sur 284 désactivables
-  (`TRACES_BRANCHEES`), 29 « sans effet sur ce combat » (`TRACES_SANS_EFFET` : purification,
-  contrôle, ennemi vaincu…). Restent « toujours actives » : March 7th (Préservation) A4 (les
-  boucliers n'expirent pas dans le modèle) et Aiôn ★ Aha A8 (Dette d'Allégresse, effet non décrit).
+  A4 / A6 / trace spéciale et les 10 traces mineures se cochent une par une (fiche du perso, avec
+  leurs dépendances comme en jeu) ; l'import par UID relève l'arbre réel (`skill_trees` de Mihomo →
+  `traces` et `tracesPanneau`), et chaque trace mineure cochée ou décochée par rapport à l'import
+  ajoute ou retire son bonus du panneau (`ajusterMineures`, exact). Les persos à version renforcée
+  ont deux arbres identiques dans les données : on ne compte plus que l'arbre renforcé (avant, leurs
+  traces mineures étaient comptées deux fois quand on les retirait). Traces majeures : 277 sur 284
+  codées (`TRACES_BRANCHEES`), dont 20 prêtes mais sans occasion sur ce boss (contrôle, malus
+  dissipables, ennemi vaincu : `RAISON_SANS_EFFET`, affiché sur la fiche) ; 7 dont la condition ne
+  peut pas arriver ici (`TRACES_SANS_EFFET` : personne ne tombe à terre, aucun bonus ennemi
+  dissipable, aucun ennemi qui entre en combat, 50 % d'énergie au départ). Moteur de malus alliés
+  prêt (`malusAllie` / `dissiper` : RÉS aux effets, au contrôle, aux DoT, blocage, immunité).
+  Dette d'Allégresse (Aiôn ★ Aha) : 25 % des PV perdus occupent les PV max, 10 % conservés au
+  changement de phase (E6 : 20 % au moins) — d'après le texte du jeu et Prydwen / Hoyobuild.
   Aggro : « augmentée » ×3, « réduite » ×0,5 (convention des kits, le jeu ne chiffre pas). En branchant, plusieurs effets qui
   manquaient au moteur ont été ajoutés (Sanctifié de Luocha, Respiration inerte de Ruan Mei,
   CRIT selon la DÉF d'Aventurine, Brûlure / Magma / Repère de Himeko, A4 de la Grande Herta,
@@ -458,6 +466,13 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   « Mes cônes », optimiseur « tout essayer », principe delta (§5 bis), garde-fous
   fragile / timing. Luocha : caverne 2p ATQ + 2p VIT (dit par le joueur), planaire et
   cône à renseigner.
+
+- **2026-12-01 (soir)** — version 1.20.0 : traces mineures nœud par nœud (10 par perso, avec
+  dépendances), import de l'arbre de traces réel, correction du double comptage des persos à
+  version renforcée, Dette d'Allégresse d'Aiôn ★ Aha simulée, bouclier de March 7th (Préservation)
+  qui expire (A4), moteur de malus alliés et 20 traces de plus codées. Estimation Nœud 2 avec la
+  Dette : Castorice / Tribbie / Luocha / Aha, Élan médiane 3233 (100 % ≥ 2929), Force 2973 (66 %)
+  (à confirmer par une vraie run : l'effet de la Dette sur le score est déduit des textes).
 
 - **2026-11-30 (soir)** — version 1.19.0 : kits complets de Cyrène (Odes des 13 Héritiers
   chryséens, Ode à l'Ego, Histoire, Avenir des mnémesprits), Himeko • Nova (soutien utilisé par

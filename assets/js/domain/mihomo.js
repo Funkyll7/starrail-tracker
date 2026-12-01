@@ -24,6 +24,7 @@
 
 import { CONFIG } from "../config.js";
 import { cle, kitPour, NOM_KIT } from "./sim/profils.js";
+import { TRACES_JEU } from "./sim/traces-jeu.js";
 
 const ELEMENTS = {
   quantum: "quantum",
@@ -133,6 +134,7 @@ export function convertirPerso(c) {
     subs: (r.sub_affix || []).map((s) => ({ k: cleAffixe(s), v: arrondi(enPct(s)), n: Number(s.count) || 1 })),
   }));
 
+  const traces = tracesImportees(gameId, c.skill_trees);
   const nomAffiche = kit === "rmc" ? NOM_KIT.rmc : c.name;
   return {
     id: kit || cle(nomAffiche),
@@ -154,8 +156,29 @@ export function convertirPerso(c) {
       spd: arrondi(somme(attr, "spd")),
     },
     reliques,
+    // Traces réellement débloquées en jeu : le panneau importé les inclut déjà (tracesPanneau).
+    ...(traces ? { traces, tracesPanneau: { ...traces } } : {}),
     source: "uid",
   };
+}
+
+/**
+ * État des traces d'après l'arbre importé (`skill_trees` : id du nœud + niveau) : majeures 1-4 et
+ * mineures « m201 »…« m210 ». On compare les 3 derniers chiffres des ID, ce qui couvre aussi les
+ * versions renforcées (arbre 11005xxx au lieu de 1005xxx). null si l'import ne donne pas l'arbre.
+ */
+export function tracesImportees(gameId, arbre) {
+  const tj = TRACES_JEU[String(gameId)];
+  if (!tj || !Array.isArray(arbre) || !arbre.length) return null;
+  const pref = String(gameId);
+  const debloques = new Set(arbre
+    .filter((t) => Number(t.level) > 0 && (String(t.id).startsWith(pref) || String(t.id).startsWith("1" + pref)))
+    .map((t) => String(t.id).slice(-3)));
+  if (!debloques.size) return null;
+  const traces = {};
+  for (const [n, t] of Object.entries(tj.majeures || {})) if (t.id) traces[n] = debloques.has(String(t.id).slice(-3));
+  for (const nd of tj.noeuds || []) traces["m" + nd.cle] = debloques.has(nd.cle);
+  return traces;
 }
 
 function arrondi(v) {

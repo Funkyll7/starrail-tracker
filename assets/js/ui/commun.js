@@ -143,3 +143,14 @@ export function genre(t, femme) {
     return femme === undefined ? (m === f ? m : `${m}/${f}`) : femme ? f : m;
   }).replace(/\{[MF]#([^}]*)\}/g, "$1");
 }
+
+/** Bonus d'une trace mineure, en clair (« DGT CRIT +5,3 % »). */
+export const NOMS_MINEURES = {
+  atk_pct: "ATQ", hp_pct: "PV", def_pct: "DÉF", cr: "CRIT", cd: "DGT CRIT", spd: "VIT", ehr: "chances d'app.", res: "RÉS effets", brk: "Rupture",
+  dmg_physical: "DGT physiques", dmg_fire: "DGT de feu", dmg_ice: "DGT de glace", dmg_lightning: "DGT de foudre", dmg_wind: "DGT de vent",
+  dmg_quantum: "DGT quantiques", dmg_imaginary: "DGT imaginaires", ElationDamageAddedRatioBase: "Allégresse",
+};
+export function libelleMineure(k, v) {
+  if (k === "ElationDamageAddedRatioBase") return `Allégresse +${nb(v * 100, 1)} %`;
+  return `${NOMS_MINEURES[k] || k} +${nb(v, 1)}${k === "spd" ? "" : " %"}`;
+}

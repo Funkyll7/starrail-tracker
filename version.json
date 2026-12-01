@@ -1,11 +1,21 @@
 {
-  "version": "1.19.0",
-  "date": "2026-11-30",
+  "version": "1.20.0",
+  "date": "2026-12-01",
   "notes": [
-    "Simulateur : Cyrène, Himeko • Nova et Robin • Estivaria complètes",
-    "Simulateur : 38 traces de plus activables / désactivables (282 sur 284 couvertes)"
+    "Traces mineures cochables une par une (10 par perso) et relevées à l'import",
+    "Dette d'Allégresse d'Aiôn ★ Aha simulée ; bouclier de March 7th (Préservation) qui expire",
+    "20 traces de plus codées ; la fiche explique pourquoi une trace ne joue pas sur ce boss"
   ],
   "historique": [
+    {
+      "version": "1.20.0",
+      "date": "2026-12-01",
+      "notes": [
+        "Traces mineures cochables une par une (10 par perso) et relevées à l'import",
+        "Dette d'Allégresse d'Aiôn ★ Aha simulée ; bouclier de March 7th (Préservation) qui expire",
+        "20 traces de plus codées ; la fiche explique pourquoi une trace ne joue pas sur ce boss"
+      ]
+    },
     {
       "version": "1.19.0",
       "date": "2026-11-30",

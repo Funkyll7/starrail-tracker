@@ -108,15 +108,25 @@ def persos():
         comp = [x for x in comp if x["type"] not in ("MazeNormal",)]
         stats_traces = {}
         traces = []
+        noeuds = []  # traces mineures, nœud par nœud (id du jeu, stat, valeur, nœud parent)
+        # Persos à version renforcée : deux arbres (1005xxx et 11005xxx) aux mêmes bonus. On ne garde
+        # que l'arbre renforcé pour ne pas compter deux fois les traces mineures.
+        enh = lambda tid: len(tid) == len(cid) + 4 and tid.startswith("1" + cid)
+        renf = any(enh(tid) for tid in c["skill_trees"])
         for tid in c["skill_trees"]:
             t = FR["character_skill_trees"].get(tid)
-            if not t:
+            if not t or (renf and not enh(tid)):
                 continue
             if t.get("desc"):
                 traces.append({"id": tid, "nom": t["name"], "texte": rendre(t["desc"], t["params"][0] if t["params"] else [])})
             for niv in t.get("levels", []):
-                for k, v in props(niv.get("properties")).items():
+                pr = props(niv.get("properties"))
+                for k, v in pr.items():
                     stats_traces[k] = round(stats_traces.get(k, 0) + v, 3)
+                if pr and not t.get("desc"):
+                    lv0 = (t.get("levels") or [{}])[0]
+                    noeuds.append({"id": tid, "stats": pr, "parent": (t.get("pre_points") or [None])[0],
+                                   "ascension": lv0.get("promotion") or 0, "niveau": lv0.get("level") or 0})
         eidolons = []
         for rid in c["ranks"]:
             r = FR["character_ranks"].get(rid)
@@ -126,7 +136,7 @@ def persos():
             "id": cid, "nom": c["name"], "nomEn": en.get("name"), "rarete": c["rarity"], "voie": c["path"],
             "element": c["element"], "energie": c.get("max_sp"),
             "base80": niveau80(FR["character_promotions"][cid]["values"]) if cid in FR["character_promotions"] else None,
-            "competences": comp, "traces": traces, "statsTraces": stats_traces, "eidolons": eidolons,
+            "competences": comp, "traces": traces, "statsTraces": stats_traces, "noeudsTraces": noeuds, "eidolons": eidolons,
         }
     return out
 

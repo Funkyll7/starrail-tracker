@@ -13,7 +13,7 @@
 
 import { imgPerso, imgCone, imgSet, imgElement, imgVoie, rarete } from "./images.js";
 import { h, vider, nb } from "../core/dom.js";
-import { pastilleElement, etoiles, genre } from "./commun.js";
+import { pastilleElement, etoiles, genre, libelleMineure } from "./commun.js";
 import { KIT_PAR_ID_PUBLIC, kitSimule, NOM_KIT } from "../domain/sim/profils.js";
 import { CONES, aS } from "../domain/sim/catalogue-cones.js";
 import { CAVERNES, PLANAIRES, TYPES_2P } from "../domain/sim/sets.js";
@@ -191,15 +191,6 @@ function filtres(ctx, voies) {
         h("option", { value: "" }, "toutes"), voies.map((v) => h("option", { value: v, selected: etat.voie === v }, VOIES[v] || v)))));
 }
 
-const NOMS_MINEURES = {
-  atk_pct: "ATQ", hp_pct: "PV", def_pct: "DÉF", cr: "CRIT", cd: "DGT CRIT", spd: "VIT", ehr: "chances d'app.", res: "RÉS effets", brk: "Rupture",
-  dmg_physical: "DGT physiques", dmg_fire: "DGT de feu", dmg_ice: "DGT de glace", dmg_lightning: "DGT de foudre", dmg_wind: "DGT de vent",
-  dmg_quantum: "DGT quantiques", dmg_imaginary: "DGT imaginaires", ElationDamageAddedRatioBase: "Allégresse",
-};
-function libelleMineure(k, v) {
-  if (k === "ElationDamageAddedRatioBase") return `Allégresse +${nb(v * 100, 1)} %`;
-  return `${NOMS_MINEURES[k] || k} +${nb(v, 1)}${k === "spd" ? "" : " %"}`;
-}
 /** Le Pionnier : un perso par Voie et par genre (ID impair : Caelus, pair : Stelle). */
 function nomPerso(p) {
   if (!/\{NICKNAME\}/.test(p.nom)) return p.nom;

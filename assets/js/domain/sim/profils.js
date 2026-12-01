@@ -255,21 +255,42 @@ function echelle(e, v, st) {
   return v;
 }
 
-/** Panneau sans les bonus des traces mineures (cas « traces mineures non débloquées »). */
+/** Une trace mineure (clé « 201 »…« 210 ») est-elle cochée dans cet état de traces ? */
+export function mineureActive(traces, cle) {
+  return !(traces && (traces.mineures === false || traces["m" + cle] === false));
+}
+
+/**
+ * Panneau ajusté nœud par nœud : le panneau du jeu correspond à l'état `perso.tracesPanneau`
+ * (relevé à l'import ; tout coché sinon). Chaque nœud coché en plus ajoute son bonus, chaque nœud
+ * décoché en moins le retire (ATQ / PV / DÉF % sur la base du perso, DGT élémentaires du type du perso).
+ */
 const ELEM_TRACE = { phys: "dmg_physical", fire: "dmg_fire", ice: "dmg_ice", lightning: "dmg_lightning", wind: "dmg_wind", quantum: "dmg_quantum", imag: "dmg_imaginary" };
-export function sansMineures(perso, stats) {
+export function ajusterMineures(perso, stats, traces) {
   const id = String(perso.gameId || ID_KIT[perso.kit || kitPour(perso)] || "");
-  const m = (TRACES_JEU[id] || {}).mineures || {};
+  const noeuds = (TRACES_JEU[id] || {}).noeuds || [];
   const b = perso.base || {};
   const s = { ...stats };
-  const moins = (k, v) => { if (Number.isFinite(s[k]) && v) s[k] -= v; };
-  moins("cd", m.cd); moins("cr", m.cr); moins("spd", m.spd); moins("brk", m.brk); moins("ehr", m.ehr); moins("res", m.res);
-  moins("elation", (m.ElationDamageAddedRatioBase || 0) * 100);
-  moins("atk", (m.atk_pct || 0) / 100 * (b.atk || (s.atk || 0) * 0.45));
-  moins("hp", (m.hp_pct || 0) / 100 * (b.hp || (s.hp || 0) * 0.45));
-  moins("def", (m.def_pct || 0) / 100 * (b.def || (s.def || 0) * 0.45));
-  moins("dmg", m[ELEM_TRACE[perso.element]] || 0);
+  const plus = (k, v) => { if (Number.isFinite(s[k]) && v) s[k] += v; };
+  for (const n of noeuds) {
+    const d = Number(mineureActive(traces, n.cle)) - Number(mineureActive(perso.tracesPanneau || null, n.cle));
+    if (!d) continue;
+    for (const [k, v0] of Object.entries(n.stats)) {
+      const v = v0 * d;
+      if (["cd", "cr", "spd", "brk", "ehr", "res", "err", "heal"].includes(k)) plus(k, v);
+      else if (k === "ElationDamageAddedRatioBase") plus("elation", v * 100);
+      else if (k === "atk_pct") plus("atk", (v / 100) * (b.atk || (s.atk || 0) * 0.45));
+      else if (k === "hp_pct") plus("hp", (v / 100) * (b.hp || (s.hp || 0) * 0.45));
+      else if (k === "def_pct") plus("def", (v / 100) * (b.def || (s.def || 0) * 0.45));
+      else if (k === "dmg" || k === ELEM_TRACE[perso.element]) plus("dmg", v);
+    }
+  }
   return s;
+}
+
+/** Panneau sans aucun bonus de trace mineure (ancien réglage « traces mineures non débloquées »). */
+export function sansMineures(perso, stats) {
+  return ajusterMineures(perso, stats, { mineures: false });
 }
 
 /** Seuils lus dans les textes du jeu (ATQ ≥ X, effet de Rupture ≥ X %, RÉS ≥ X %). */
@@ -379,10 +400,10 @@ export function statsPourSim(perso, delta = {}, hypo = null, opts = {}) {
     return { st, res: Number.isFinite(s.res) ? s.res : 0 };
   };
 
-  // Traces : majeures désactivables (st.traces, lu par les kits), mineures retirables du panneau.
+  // Traces : majeures désactivables (st.traces, lu par les kits), mineures ajustées nœud par nœud.
   const traces = opts.traces || perso.traces || null;
-  const mineuresOff = traces && traces.mineures === false && aDesStats(perso);
-  const { st, res } = construire(mineuresOff ? sansMineures(perso, eq ? eq.stats : perso.stats || {}) : eq ? eq.stats : perso.stats || {});
+  const panneau = eq ? eq.stats : perso.stats || {};
+  const { st, res } = construire(aDesStats(perso) && (traces || perso.tracesPanneau) ? ajusterMineures(perso, panneau, traces) : panneau);
   if (traces) st.traces = { 1: traces[1] !== false, 2: traces[2] !== false, 3: traces[3] !== false, 4: traces[4] !== false };
   st.kitNom = kit;
   // Eidolon : celle du compte, sauf simulation « et si j'avais E… » (opts.eidolon).

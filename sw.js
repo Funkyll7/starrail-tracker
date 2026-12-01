@@ -21,7 +21,7 @@
  * VERSION suit APP_VERSION (config.js) : npm test vérifie qu'ils concordent.
  */
 
-const VERSION = "funkyllrail-1.19.0";
+const VERSION = "funkyllrail-1.20.0";
 const CACHE = `${VERSION}-site`;
 
 const COQUILLE = [

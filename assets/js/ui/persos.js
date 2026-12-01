@@ -3,7 +3,7 @@
  */
 
 import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
-import { TRACES_BRANCHEES, TRACES_SANS_EFFET } from "../domain/sim/battle.js";
+import { TRACES_BRANCHEES, TRACES_SANS_EFFET, RAISON_SANS_EFFET } from "../domain/sim/battle.js";
 import { imgPerso, imgCone, imgSet, imgElement, imgVoie, rarete } from "./images.js";
 import { couvertureDe } from "./scenario.js";
 import { h, vider, remplir, toast, nb, dialogue, maintenant, pluriel } from "../core/dom.js";
@@ -12,7 +12,7 @@ import { importerUid, lireReponse, fusionImport, retrouver, NOM_STAT, NOM_SLOT, 
 import { NOM_KIT, cle, kitAutoDe } from "../domain/sim/profils.js";
 import { rollsActuels } from "../domain/sim/palier.js";
 import { CONES, trouverCone, seulementS1 } from "../domain/sim/catalogue-cones.js";
-import { ELEMENTS, pastilleElement, etoiles, badgeSim, badgeSource, champ, genre } from "./commun.js";
+import { ELEMENTS, pastilleElement, etoiles, badgeSim, badgeSource, champ, genre, libelleMineure } from "./commun.js";
 
 const etat = { filtre: "", simulesSeulement: false, apercu: null, secours: false, message: "" };
 
@@ -456,16 +456,7 @@ function blocKitOfficiel(p) {
         .filter((x) => x.type !== "Maze" && !vus.has(x.texte) && vus.add(x.texte))
         .map((x) => h("li", {}, h("b", {}, `${x.typeTexte || x.type} — ${g(x.nom)}`), h("small", {}, ` (niv. ${x.niveau})`), h("div", {}, g(x.texte))))),
       h("h4", {}, "Traces"),
-      h("p", { class: "aide" }, "Décoche une trace non débloquée : la simulation s'en passe (enregistre la fiche pour garder le choix). Traces mineures décochées : leurs bonus sont retirés du panneau."),
-      h("ul", { class: "liste-kit" }, Object.entries((TRACES_JEU[id] || {}).majeures || {}).map(([n, t]) => {
-        const cb = h("input", { type: "checkbox", checked: !(p.traces && p.traces[n] === false), onchange: (e) => { p.traces = { ...(p.traces || {}), [n]: e.target.checked }; } });
-        const branchee = (TRACES_BRANCHEES[p.kit] || []).includes(Number(n));
-        const sansEffet = (TRACES_SANS_EFFET[p.kit] || []).includes(Number(n));
-        return h("li", {}, h("label", {}, cb, " ", h("b", {}, `${{ 1: "A2", 2: "A4", 3: "A6", 4: "Spéciale" }[n]} — ${g(t.nom)}`)),
-          h("small", { class: "aide" }, branchee ? " (désactivable dans la simulation)" : sansEffet ? " (sans effet sur ce combat)" : " (toujours active dans la simulation pour l'instant)"), " : ", g(t.texte));
-      })),
-      h("label", { class: "aide" }, h("input", { type: "checkbox", checked: !(p.traces && p.traces.mineures === false), onchange: (e) => { p.traces = { ...(p.traces || {}), mineures: e.target.checked }; } }),
-        ` Traces mineures : ${Object.entries(c.statsTraces).map(([k, v]) => k === "ElationDamageAddedRatioBase" ? `Allégresse +${nb(v * 100, 1)}` : `${NOM_STAT[k] || k} +${nb(v, 1)}`).join(", ")}`),
+      blocTraces(p, id, g),
       h("h4", {}, "Eidolons"),
       h("p", { class: "aide" }, "Dans la simulation : ✓ effet exact · ≈ effet chiffré lu dans le texte (conditions supposées remplies) · – non modélisé. Les eidolons possédées sont en surbrillance ; l'onglet Équipes permet de simuler n'importe quel rang."),
       h("ul", { class: "liste-kit" }, c.eidolons.map((e) => h("li", { class: p.eidolon >= e.rang ? "actif" : "" },
@@ -474,4 +465,57 @@ function blocKitOfficiel(p) {
     );
   });
   return d;
+}
+
+/**
+ * Traces d'un perso : majeures (A2, A4, A6, spéciale) et les 10 traces mineures nœud par nœud.
+ * Cocher un nœud coche ce dont il dépend, décocher un nœud décoche ce qui en dépend (comme en jeu).
+ * Un import par UID coche exactement ce qui est débloqué en jeu.
+ */
+function blocTraces(p, id, g = genre) {
+  const tj = TRACES_JEU[id] || {};
+  const noeuds = tj.noeuds || [];
+  if (p.traces && p.traces.mineures === false) { // ancien réglage « toutes les mineures décochées »
+    const t = { ...p.traces };
+    delete t.mineures;
+    for (const n of noeuds) t["m" + n.cle] = false;
+    p.traces = t;
+  }
+  const cases = {};
+  const parent = Object.fromEntries(noeuds.map((n) => ["m" + n.cle, n.parent ? (/^\d$/.test(n.parent) ? n.parent : "m" + n.parent) : null]));
+  const actif = (k) => !(p.traces && p.traces[k] === false);
+  const poser = (k, v) => {
+    p.traces = { ...(p.traces || {}), [k]: v };
+    if (cases[k]) cases[k].checked = v;
+  };
+  const cocher = (k) => { for (let x = k; x; x = parent[x]) poser(x, true); };
+  const decocher = (k) => {
+    poser(k, false);
+    for (const [e, par] of Object.entries(parent)) if (par === k) decocher(e);
+  };
+  const caseDe = (k) => (cases[k] = h("input", { type: "checkbox", checked: actif(k), onchange: (e) => (e.target.checked ? cocher(k) : decocher(k)) }));
+  const nomMaj = { 1: "A2", 2: "A4", 3: "A6", 4: "Spéciale" };
+  const tout = (v) => {
+    for (const k of Object.keys(tj.majeures || {})) poser(k, v);
+    for (const n of noeuds) poser("m" + n.cle, v);
+  };
+  return h("div", { class: "bloc-traces" },
+    h("p", { class: "aide" }, p.tracesPanneau
+      ? "État relevé au dernier import (traces débloquées en jeu). Coche ou décoche pour simuler une autre progression, puis enregistre la fiche."
+      : "Décoche ce qui n'est pas débloqué en jeu (un import par UID le fait tout seul), puis enregistre la fiche. Les traces mineures cochées ou décochées ajoutent ou retirent leur bonus du panneau."),
+    h("div", { class: "ligne" },
+      h("button", { type: "button", class: "btn", onclick: () => tout(true) }, "Tout cocher"),
+      h("button", { type: "button", class: "btn", onclick: () => tout(false) }, "Tout décocher")),
+    h("ul", { class: "liste-kit" }, Object.entries(tj.majeures || {}).map(([n, t]) => {
+      const branchee = (TRACES_BRANCHEES[p.kit] || []).includes(Number(n));
+      const sansEffet = (TRACES_SANS_EFFET[p.kit] || []).includes(Number(n));
+      const raison = RAISON_SANS_EFFET[p.kit]?.[n];
+      const etat = raison ? ` (sans effet sur ce boss : ${raison})` : branchee ? " (prise en compte par la simulation)" : sansEffet ? " (sans effet sur ce boss)" : " (toujours active dans la simulation)";
+      return h("li", {}, h("label", {}, caseDe(n), " ", h("b", {}, `${nomMaj[n]} — ${g(t.nom)}`)),
+        h("small", { class: "aide" }, etat), " : ", g(t.texte));
+    })),
+    noeuds.length ? h("p", { class: "aide" }, h("b", {}, "Traces mineures"), " (bonus de stats, ajoutés ou retirés du panneau pour la simulation)") : null,
+    noeuds.length ? h("div", { class: "noeuds-traces" }, noeuds.map((n) => h("label", { class: "noeud" }, caseDe("m" + n.cle), " ",
+      Object.entries(n.stats).map(([k, v]) => libelleMineure(k, v)).join(", "),
+      h("small", { class: "aide" }, n.niveau ? ` niv. ${n.niveau}` : n.ascension ? ` Élévation ${n.ascension}` : "")))) : null);
 }

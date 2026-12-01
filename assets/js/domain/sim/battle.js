@@ -121,6 +121,12 @@ export class Battle {
       // Traces d'aggro (même convention que les kits : « augmentée » ×3, « réduite » ×0,5).
       if (x.name === "gepard" && T(x, 1)) x.aggro = (x.aggro || 100) * 3; // « Intégrité »
       if ((x.name === "sushang" || x.name === "danheng") && T(x, 1)) x.aggroBas = true; // « Cœur pur » / « Dragon caché »
+      // Résistances données par les traces (voir malusAllie : ce boss n'inflige ni contrôle ni malus à résister).
+      const RC = { luocha: [3, 0.7], hook: [2, 0.35], clara: [2, 0.35], dhil: [2, 0.35], lynx: [2, 0.35], herta: [2, 0.35] };
+      if (RC[x.name] && T(x, RC[x.name][0])) x.resCtrl = (x.resCtrl || 0) + RC[x.name][1];
+      x.resEff = (x.resEff || 0) + (x.name === "hyacine" && T(x, 2) ? 0.5 : 0); // « Caresse tempétueuse »
+      if (x.name === "arlan" && T(x, 2)) x.resDot = 0.5; // « Endurance »
+      if (x.name === "yukong" && T(x, 1)) x.blocage = true; // « Archerion »
     }
     if (this.torture) for (const x of this.allies) if ((x.ehr || 0) >= 0.75) x.atk += x.batk;
     if (this.departArcanes) ajoutArcanes(this, 1);
@@ -880,6 +886,8 @@ export class Battle {
     if ((owner.buffs.reCd || 0) > 0) cd += owner.reCdV || 0; // Robin • Estivaria, « Accord d'emprunt »
     if ((owner.buffs.reAtk || 0) > 0 && owner.scaleAtk) base *= 1 + (owner.reAtkV || 0) / Math.max(1, owner.atk);
     if ((owner.buffs.reTech || 0) > 0) dmg += 0.3; // technique de Robin • Estivaria
+    if ((owner.buffs.seeleOmbre || 0) > 0) dmg += 0.5 * (owner.seeleOmbre || 0); // Seele, « Ombre dans la nuit »
+    if ((owner.buffs.servalManiaque || 0) > 0 && owner.scaleAtk) base *= 1 + (0.2 * owner.batk) / Math.max(1, owner.atk); // Serval, « Maniaque »
     if (re && E(re, 2)) o.res_pen = (o.res_pen || 0) + 0.18; // Robin • Estivaria E2
     if (g.lienInc > 0 || (this.has("bladem") && this.get("bladem").courroux)) {
       const bm = this.get("bladem");
@@ -1697,6 +1705,59 @@ export class Battle {
    * gagne 1 Flamme divine et DGT CRIT +30 % 3 tours ; soin ou bouclier → Feu interne (+45 % DGT,
    * 4 tours, 1 fois par tour).
    */
+  /**
+   * Malus infligé à un allié par l'ennemi (prêt pour les ennemis qui en infligent ; le boss du Nœud 2
+   * n'inflige que Mort hâtée, indissipable, et Râle d'agonie, qui part avec le soin de la Surcharge).
+   * m = { nom, chance (base), controle, dot, dissipable }. Résistances : RÉS aux effets (dont les
+   * traces de Hyacine et de Yanqing sous Osmose), RÉS au contrôle (traces de Luocha, Hook, Clara,
+   * Dan Heng • IL, Lynx, Herta), aux DoT (Arlan) ; Mydei sous Vendetta immunisé au contrôle ; Yukong
+   * bloque 1 malus tous les 2 tours ; Matrice de Fu Xuan : le contrôle déjà subi est ensuite résisté.
+   */
+  malusAllie(u, m) {
+    if (m.controle && u.name === "mydei" && T(u, 2) && u.vendetta) return false; // « Trente tyrans »
+    const fx = this.get("fuxuan");
+    if (m.controle && fx && T(fx, 3) && this.g.matrice > 0) {
+      if (this.g.fxCtrlVu) return false; // « Liu Ren et le cycle sexagésimal »
+      this.g.fxCtrlVu = true;
+    }
+    const res = (u.resEff || 0) + (u.name === "yanqing" && T(u, 2) && (u.buffs.osmose || 0) > 0 ? 0.2 : 0);
+    const p = (m.chance ?? 1) * (1 - res) * (1 - (m.controle ? u.resCtrl || 0 : 0)) * (1 - (m.dot ? u.resDot || 0 : 0));
+    if (this.rand() >= p) return false;
+    if (u.blocage && !((u.buffs.blocageCd || 0) > 0)) { // Yukong : 1 malus bloqué, une fois tous les 2 tours
+      u.buffs.blocageCd = 3;
+      return false;
+    }
+    (u.malus || (u.malus = [])).push(m);
+    return true;
+  }
+  /**
+   * Un ennemi est vaincu par l'action de `par` (ici seulement le boss, à la toute fin : les bras se
+   * brisent sans mourir). Effets de traces prêts pour les combats à plusieurs vagues.
+   */
+  ennemiVaincu(par) {
+    const tueur = par && (par.mem ? par.owner : par);
+    const ka = this.get("kafka");
+    if (ka && T(ka, 2) && Object.values(this.dots).some((d) => d.choc)) this.gain(ka, 5); // « Pillage »
+    const hy = this.get("hanya");
+    if (hy && T(hy, 2) && this.g.fardeau > 0 && (this.g.fardeauPcVaincu || 0) < 1) { // « Au-delà »
+      this.g.fardeauPcVaincu = (this.g.fardeauPcVaincu || 0) + 1;
+      this.gagnePC();
+    }
+    if (!tueur) return;
+    if (tueur.name === "seele" && T(tueur, 1)) { // « Ombre dans la nuit » : +50 % DGT, 3 cumuls, 3 tours
+      tueur.seeleOmbre = Math.min(3, (tueur.seeleOmbre || 0) + 1);
+      tueur.buffs.seeleOmbre = 3;
+    }
+    if (tueur.name === "serval" && T(tueur, 3)) tueur.buffs.servalManiaque = 2; // « Maniaque » : ATQ +20 %
+    if (tueur.name === "arlan" && T(tueur, 1) && (tueur.hp - tueur.over) / tueur.max <= 0.3) this.heal(tueur, 0.2 * tueur.max); // « Second souffle »
+  }
+  /** Dissipe jusqu'à n malus dissipables de l'allié u. */
+  dissiper(u, n = 1) {
+    const l = u.malus || [];
+    let k = 0;
+    for (let i = l.length - 1; i >= 0 && k < n; i--) if (l[i].dissipable !== false) { l.splice(i, 1); k++; }
+    return k;
+  }
   cibler(src, cibles, soinOuBouclier = false) {
     for (const x of cibles) {
       if (x.name === "danheng" && x !== src && !(x.cdTalent > 0)) {
@@ -1756,6 +1817,7 @@ export class Battle {
     if (a.name === "bladem" && a.courroux && T(a, 2)) f *= 0.5; // trace « Âme par mille fois reforgée »
     if (a.name === "boothill" && this.g.confront > 0) f *= 1.15 + (E(a, 4) ? 0.12 : 0);
     if (a.name === "clara") {
+      if (T(a, 1) && (a.malus || []).length && this.rand() < 0.35) this.dissiper(a); // « Une vraie famille »
       f *= 1 - 0.1; // talent : sous la protection de Svarog
       if ((a.buffs.claraUlt || 0) > 0) f *= 1 - nv(a, 0.25, "Ultra");
       if (a.e4Garde) f *= 1 - 0.3;
@@ -1851,7 +1913,11 @@ export class Battle {
         this.acteur = null;
         for (const k of Object.keys(u.buffs)) {
           u.buffs[k] -= 1;
-          if (u.buffs[k] <= 0) delete u.buffs[k];
+          if (u.buffs[k] <= 0) {
+            delete u.buffs[k];
+            // Bouclier de March 7th (Préservation) arrivé à expiration : ce qu'il en reste disparaît.
+            if (k === "m7pBouclier") u.shield = Math.max(0, (u.shield || 0) - (u.m7pSh || 0));
+          }
         }
         if (u.alive && u.av <= 0) u.av = 10000 / u.spd;
         this.finTour(u);
@@ -1863,11 +1929,12 @@ export class Battle {
         const i = apres.findIndex((v, k) => v > (reB[k] || 0) + 1e-9);
         if (i >= 0) reSoin(this, cibles[i], this.allies.includes(u) ? u : u.owner || null);
       }
-      if (this.pool <= 0) {
+      if (this.pool - this.dette() <= 0) {
         if (this.phase === 1) {
           this.say("=== fin de la phase 1 ===");
           this.p1 = this.t;
           this.phase = 2;
+          this.detteReport = Math.min(0.1 * this.H, this.dette()); // Dette d'Allégresse conservée (10 % max)
           this.pool = this.H;
           this.broken = false;
           this.frag = false;
@@ -1877,6 +1944,7 @@ export class Battle {
           for (const a of this.allies) this.lose(a, a.max * 0.8);
         } else {
           this.say("=== boss vaincu ===");
+          this.ennemiVaincu(u);
           return this.t;
         }
       }
@@ -2014,8 +2082,20 @@ export class Battle {
   }
 
   /** Avancement 0..1 sur les deux phases (pour noter une run inachevée). */
+  /**
+   * Aiôn ★ Aha, trace « La véritable histoire d'Aha » : chaque DGT ajoute une Dette d'Allégresse de
+   * 25 % des PV perdus, qui occupe une partie des PV max (la cible tombe quand PV restants ≤ Dette).
+   * Au changement de phase, la Dette est conservée dans la limite de 10 % des PV max. E6 : la Dette
+   * vaut toujours au moins 20 % des PV max.
+   */
+  dette() {
+    const ah = this.get("aion");
+    if (!ah || !T(ah, 4)) return 0;
+    const d = (this.detteReport || 0) + 0.25 * Math.max(0, this.H - this.pool);
+    return E(ah, 6) ? Math.max(d, 0.2 * this.H) : d;
+  }
   progress() {
-    const p = Math.min(1, Math.max(0, 1 - this.pool / this.H));
+    const p = Math.min(1, Math.max(0, 1 - (this.pool - this.dette()) / this.H));
     return Math.min(1, (this.phase - 1 + p) / 2);
   }
 }
@@ -2567,6 +2647,7 @@ KITS.luocha = {
       const bas = (low.hp - low.over) / low.max < 0.5;
       const soin = (a.atk * nv(a, 0.6, "BPSkill") + nv(a, 800, "BPSkill")) * (1 + a.healB);
       s.heal(low, soin * (E(a, 2) && bas ? 1.3 : 1));
+      if (T(a, 1)) s.dissiper(low); // « Renouveau de purification »
       s.cibler(a, [low], true);
       if (E(a, 2) && !bas) low.shield = Math.max(low.shield || 0, a.atk * 0.18 + 240); // E2 : bouclier
       a.cd_skill = 2;
@@ -2642,6 +2723,7 @@ KITS.sunday = {
     s.depensePC();
     if (s.g.beat > 0) s.gagnePC(); // compétence sur le Béatifié : 1 PC récupéré
     s.cibler(a, [t]);
+    if (T(a, 3)) s.dissiper(t); // « Paume de la rédemption »
     s.g.sun_t = t.name;
     s.g.sun = 2;
     if (s.g.sunCr > 0) s.g.sunCr -= 1;
@@ -4245,6 +4327,7 @@ KITS.natasha = {
     if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(1)) {
       s.depensePC();
       natSoin(s, a, low, nv(a, 0.105, "BPSkill"), nv(a, 280, "BPSkill"));
+      if (T(a, 1)) s.dissiper(low); // « Apaisement »
       low.hot = { src: a, k: nv(a, 0.072, "BPSkill"), plat: nv(a, 192, "BPSkill"), tours: T(a, 3) ? 3 : 2 }; // trace « Convalescence »
       s.gain(a, 30);
       a.lastSkill = true;
@@ -6807,6 +6890,7 @@ function hyaUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     hyaIca(s, a);
     for (const x of s.allies) hyaSoin(s, a, x, nv(a, 0.1, "Ultra"), nv(a, 200, "Ultra"));
+    if (T(a, 2)) for (const x of s.allies) s.dissiper(x); // « Caresse tempétueuse »
     a.petrichor = 3;
     hyaPetrichor(s, a, true);
     icaAgit(s, a);
@@ -6830,6 +6914,7 @@ KITS.hyacine = {
       s.depensePC();
       hyaIca(s, a);
       for (const x of s.allies) hyaSoin(s, a, x, nv(a, 0.08, "BPSkill"), nv(a, 160, "BPSkill"));
+      if (T(a, 2)) for (const x of s.allies) s.dissiper(x); // « Caresse tempétueuse »
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
@@ -7205,7 +7290,8 @@ KITS.ashveil = {
 };
 
 
-/* --- March 7th (Préservation) --- compétence : bouclier 57 % DÉF + 760 (3 + 1 tours) à l'allié le
+/* --- March 7th (Préservation) --- compétence : bouclier 57 % DÉF + 760 (3 tours, +1 avec la trace ; ce qu'il en reste
+ * disparaît à l'expiration) à l'allié le
  * plus exposé (aggro très augmentée s'il a ≥ 30 % PV). Talent : un allié sous bouclier est attaqué
  * → contre 100 % ATQ (2 fois par tour ; E4 3, +30 % DÉF). Ultime 150 % sur tous, 50 % + 15 % de
  * chances de geler (E1 +6 énergie par gel). E2 bouclier 24 % + 320 au plus bas au départ ; E6 les
@@ -7235,9 +7321,11 @@ KITS.march7p = {
     const t = sundayTarget(s, a);
     if (!((t.buffs.m7pBouclier || 0) > 0) && s.peutPC(1)) {
       s.depensePC();
-      t.shield = Math.max(t.shield || 0, a.df * nv(a, 0.57, "BPSkill") + nv(a, 760, "BPSkill"));
-      t.buffs.m7pBouclier = 5;
+      t.m7pSh = a.df * nv(a, 0.57, "BPSkill") + nv(a, 760, "BPSkill");
+      t.shield = Math.max(t.shield || 0, t.m7pSh);
+      t.buffs.m7pBouclier = 1 + 3 + (T(a, 2) ? 1 : 0); // 3 tours, +1 avec la trace « Renforcement »
       if ((t.hp - t.over) / t.max >= 0.3) t.aggroMult = 5;
+      if (T(a, 1)) s.dissiper(t); // « Purification »
       s.cibler(a, [t], true);
       s.gain(a, 30);
       a.lastSkill = true;
@@ -7910,35 +7998,54 @@ KITS.comptere = {
  * Aha toujours en dernier), puis chacun gagne autant de Banger absolu que de Panache comptabilisé
  * (un cumul de 2 tours du porteur), et le Panache revient au nombre de persos de l'Allégresse.
  * Début du combat : Panache = nombre de persos de l'Allégresse, 20 Banger absolu chacun.
- * Non simulé : Dette d'Allégresse (Aiôn ★ Aha, effet non décrit), Taquinerie (Ascension), E2 d'Aiôn. */
+ * Dette d'Allégresse : voir Battle.dette(). Non simulé : Taquinerie (Ascension), E2 d'Aiôn (texte
+ * du jeu incomplet). */
 const NIV80_ELATION = 7535.107;
 /** Traces majeures que les kits savent désactiver (les autres restent toujours actives). */
 export const TRACES_BRANCHEES = {
-  rmc: [1, 2, 3, 4], aion: [1, 2, 3],
+  rmc: [1, 2, 3, 4], aion: [1, 2, 3, 4],
   feixiao: [1, 2, 3], gallagher: [1, 2, 3], aventurine: [1, 2, 3], robin: [1, 2, 3], acheron: [1, 2, 3],
-  ruanmei: [1, 2, 3], sunday: [1, 2], luocha: [2], tribbie: [1, 2, 3], jiaoqiu: [1, 2], pela: [1, 2],
-  blackswan: [1, 2, 3], kafka: [1, 3], himeko: [1, 2, 3], theherta: [1, 2, 3], phainon: [1, 2, 3], moze: [1, 2, 3],
-  luciole: [1, 2, 3], seele: [2, 3], archer: [1, 2, 3], danhengpt: [1, 2, 3], castorice: [1, 2, 3],
-  gepard: [1, 3], bailu: [1, 2, 3], luka: [2, 3], hanya: [1, 3], natasha: [2, 3], hook: [1, 3], fuxuan: [1, 2],
-  clara: [3], bronya: [1, 2, 3], hysilens: [1, 2, 3], yanqing: [1, 3], dhil: [1, 3], welt: [1, 2, 3],
-  guinaifen: [1, 2, 3], asta: [1, 2, 3], lynx: [1, 3], tingyun: [1, 2, 3], sampo: [1, 2, 3], march: [1, 2, 3],
-  qingque: [1, 2, 3], sushang: [1, 2, 3], serval: [1, 2], danheng: [1, 2, 3], xueyi: [1, 2, 3], aglaea: [1, 2],
+  ruanmei: [1, 2, 3], sunday: [1, 2, 3], luocha: [1, 2, 3], tribbie: [1, 2, 3], jiaoqiu: [1, 2], pela: [1, 2],
+  blackswan: [1, 2, 3], kafka: [1, 2, 3], himeko: [1, 2, 3], theherta: [1, 2, 3], phainon: [1, 2, 3], moze: [1, 2, 3],
+  luciole: [1, 2, 3], seele: [1, 2, 3], archer: [1, 2, 3], danhengpt: [1, 2, 3], castorice: [1, 2, 3],
+  gepard: [1, 3], bailu: [1, 2, 3], luka: [2, 3], hanya: [1, 2, 3], natasha: [1, 2, 3], hook: [1, 2, 3], fuxuan: [1, 2, 3],
+  clara: [1, 2, 3], bronya: [1, 2, 3], hysilens: [1, 2, 3], yanqing: [1, 2, 3], dhil: [1, 2, 3], welt: [1, 2, 3],
+  guinaifen: [1, 2, 3], asta: [1, 2, 3], lynx: [1, 2, 3], tingyun: [1, 2, 3], sampo: [1, 2, 3], march: [1, 2, 3],
+  qingque: [1, 2, 3], sushang: [1, 2, 3], serval: [1, 2, 3], danheng: [1, 2, 3], xueyi: [1, 2, 3], aglaea: [1, 2],
   sparxie: [1, 2, 3], yaoguang: [1, 2, 3], perle: [1, 2, 3], sw999: [1, 2, 3], evanescia: [1, 2, 3], avw: [1, 2, 3], mcelation: [1, 2, 3],
-  herta: [1, 3], saber: [1, 2, 3], topaz: [1, 2, 3], jingyuan: [1, 2, 3], blade: [1, 2, 3], yukong: [2, 3],
+  herta: [1, 2, 3], saber: [1, 2, 3], topaz: [1, 2, 3], jingyuan: [1, 2, 3], blade: [1, 2, 3], yukong: [1, 2, 3],
   jingliu: [1, 2, 3], huohuo: [1, 2, 3], yunli: [1, 2, 3], lingsha: [1, 2, 3], fugue: [1, 2, 3], argenti: [1, 2, 3],
   ratio: [1, 2, 3], sparkle: [1, 2, 3], micha: [1, 2, 3], jade: [1, 2, 3], silverwolf: [1, 2, 3], boothill: [1, 2, 3],
-  dahlia: [1, 2, 3], mydei: [3], anaxa: [1, 2, 3], cipher: [1, 2, 3], hyacine: [1, 3], nocterna: [1, 2, 3], mcdestru: [1, 2, 3],
-  rappa: [1, 2, 3], cerydra: [1, 2, 3], cyrene: [1, 2, 3], himekonova: [1, 2, 3], ashveil: [1, 2, 3], rin: [1, 2, 3], gilgamesh: [1, 2, 3], robinest: [1, 2, 3], march7p: [3],
-  mcpreserv: [1, 2, 3], mcharmo: [1, 2, 3], bladem: [1, 2, 3],
+  dahlia: [1, 2, 3], mydei: [2, 3], anaxa: [1, 2, 3], cipher: [1, 2, 3], hyacine: [1, 2, 3], nocterna: [1, 2, 3], mcdestru: [1, 2, 3],
+  rappa: [1, 2, 3], cerydra: [1, 2, 3], cyrene: [1, 2, 3], himekonova: [1, 2, 3], ashveil: [1, 2, 3], rin: [1, 2, 3], gilgamesh: [1, 2, 3], robinest: [1, 2, 3], march7p: [1, 2, 3],
+  mcpreserv: [1, 2, 3], mcharmo: [1, 2, 3], bladem: [1, 2, 3], arlan: [1, 2],
 };
 /**
- * Traces sans effet sur le combat simulé (purification, résistance aux contrôles, ennemi vaincu,
- * personne à terre, bonus des ennemis…) : les décocher ne change rien, et c'est voulu.
+ * Traces dont la condition ne peut pas se produire sur ce boss (voir RAISON_SANS_EFFET) : les
+ * décocher ne change rien, et c'est voulu.
  */
 export const TRACES_SANS_EFFET = {
-  sunday: [3], luocha: [1, 3], kafka: [2], jiaoqiu: [3], pela: [3], seele: [1], gepard: [2], luka: [1],
-  hanya: [2], natasha: [1], hook: [2], fuxuan: [3], clara: [1, 2], yanqing: [2], dhil: [2], lynx: [2], serval: [3], arlan: [1, 2, 3], herta: [2], yukong: [1], mydei: [1, 2], aglaea: [3], march7p: [1],
-  hyacine: [2],
+  jiaoqiu: [3], pela: [3], gepard: [2], luka: [1], mydei: [1], aglaea: [3], arlan: [3],
+};
+/**
+ * Pourquoi une trace ne change rien sur ce combat (Nœud 2, Guide du flétrissement et du déclin) :
+ * le boss n'inflige aucun contrôle, ses seuls malus (Mort hâtée, Râle d'agonie) ne se dissipent pas,
+ * aucun ennemi ne meurt avant la fin, personne ne tombe à terre (état Surchargeable), ses états ne
+ * sont pas des bonus dissipables. Les traces prêtes sont codées et se déclencheront dès que la
+ * situation se présente (autre boss, autre mode).
+ */
+const R_CTRL = "codée, mais ce boss n'inflige aucun malus de contrôle";
+const R_DISS = "codée, mais les malus de ce boss (Mort hâtée, Râle d'agonie) ne se dissipent pas";
+const R_VAINCU = "codée, mais aucun ennemi n'est vaincu avant la fin du combat (les bras se brisent sans mourir)";
+export const RAISON_SANS_EFFET = {
+  sunday: { 3: R_DISS }, luocha: { 1: R_DISS, 3: R_CTRL }, natasha: { 1: R_DISS }, march7p: { 1: R_DISS }, hyacine: { 2: R_DISS },
+  clara: { 1: R_DISS, 2: R_CTRL }, yukong: { 1: "codée, mais ce boss n'inflige aucun malus à bloquer" },
+  hook: { 2: R_CTRL }, dhil: { 2: R_CTRL }, lynx: { 2: R_CTRL }, herta: { 2: R_CTRL }, mydei: { 1: "personne ne tombe à terre sur ce boss (état Surchargeable)", 2: R_CTRL },
+  fuxuan: { 3: R_CTRL }, yanqing: { 2: "codée, mais ce boss n'inflige aucun malus à résister" }, arlan: { 1: R_VAINCU, 2: "codée, mais le DoT du boss (Mort hâtée) n'a pas de chance d'application connue", 3: "Arlan entre en combat avec plus de 50 % de PV" },
+  kafka: { 2: R_VAINCU }, seele: { 1: R_VAINCU }, serval: { 3: R_VAINCU }, hanya: { 2: R_VAINCU },
+  jiaoqiu: { 3: "aucun ennemi n'entre en combat pendant la zone" }, pela: { 3: "les états du boss ne sont pas des bonus dissipables" },
+  luka: { 1: "les états du boss ne sont pas des bonus dissipables" }, gepard: { 2: "personne ne tombe à terre sur ce boss (état Surchargeable)" },
+  aglaea: { 3: "tout le monde commence avec 50 % d'énergie dans ce mode" },
 };
 /* ------------------------------------------------------------------------------------------
  * Cônes à condition suivie en combat (relus le 2026-11-30, cf. tools/corrections_cones.py).

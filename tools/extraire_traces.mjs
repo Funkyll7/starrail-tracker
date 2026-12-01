@@ -1,6 +1,6 @@
 /**
  * extraire_traces.mjs — traces de chaque perso (majeures A2 / A4 / A6 et spéciale, et bonus des
- * traces mineures) depuis data/reference/persos.json → assets/js/domain/sim/traces-jeu.js.
+ * traces mineures, au total et nœud par nœud) depuis data/reference/persos.json → assets/js/domain/sim/traces-jeu.js.
  *
  *   node tools/extraire_traces.mjs
  *
@@ -16,9 +16,17 @@ for (const [id, p] of Object.entries(R)) {
   for (const t of p.traces) {
     const suf = t.id.slice(-3);
     const n = { 101: 1, 102: 2, 103: 3 }[suf] || 4;
-    majeures[n] = { nom: t.nom, texte: t.texte }; // la dernière (version renforcée) l'emporte
+    majeures[n] = { id: t.id, nom: t.nom, texte: t.texte }; // la dernière (version renforcée) l'emporte
   }
-  out[id] = { majeures, mineures: p.statsTraces || {} };
+  // Traces mineures nœud par nœud : clé = 3 derniers chiffres de l'ID du jeu (201 → 210), parent =
+  // clé du nœud ou numéro de la trace majeure dont il dépend.
+  const cle = (gid) => {
+    if (!gid) return null;
+    const suf = gid.slice(-3);
+    return { 101: "1", 102: "2", 103: "3" }[suf] || (suf.startsWith("2") ? suf : "4");
+  };
+  const noeuds = (p.noeudsTraces || []).map((x) => ({ cle: x.id.slice(-3), stats: x.stats, parent: cle(x.parent), ascension: x.ascension, niveau: x.niveau }));
+  out[id] = { majeures, mineures: p.statsTraces || {}, noeuds };
 }
 const js = `/** traces-jeu.js — GÉNÉRÉ par tools/extraire_traces.mjs : ne pas éditer. */\nexport const TRACES_JEU = ${JSON.stringify(out)};\n`;
 writeFileSync(new URL("../assets/js/domain/sim/traces-jeu.js", import.meta.url), js);
