@@ -14,7 +14,7 @@
   "Chaque PV perdu par un allié remplit la Bulle : 0,2 % par 1 % de PV max perdu. Les boucliers bloquent ce remplissage.",
   "Bulle pleine → au tour du boss : Parfum de mort + atrophie 120 % PV max à toute l'équipe.",
   "Pendant le Parfum : chaque ATTAQUE (pas chaque coup) retire des cumuls de bulle et soigne l'équipe ; VIT du boss +10 % puis +5 % par tour.",
-  "Bulle vide OU robustesse à 0 → le boss perd 15 % de ses PV max, passe en Rupture, et TOUS les ultimes alliés se déclenchent (Braises destructrices). DGT de compétence subis +25 %.",
+  "Bulle vide OU robustesse à 0 → le boss perd 15 % de ses PV max, passe en Rupture, et TOUS les ultimes alliés se déclenchent (Braises destructrices). DGT de compétence subis +25 % et comidégâts subis +15 % (vulnérabilité, texte du jeu relu le 2026-12-01). Niveau du boss : 90.",
   "Protection inébranlable : −50 % de DGT hors Rupture, +100 % en Rupture.",
   "Résolution tenace (diff. 4) : −20 % de DGT, +5 % par type de faiblesse.",
   "Bras ×2 (robustesse 60, PV partagés) : gauche Vent/Imaginaire, droit Glace/Quantique. Casser un bras donne ses faiblesses au boss, −70 de robustesse, −3 % PV ; pendant le Parfum, toute l'équipe récupère 30 % PV.",

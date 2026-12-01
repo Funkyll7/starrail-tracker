@@ -818,7 +818,7 @@ export class Battle {
       if (r.ign) o.def_ign2 = (o.def_ign2 || 0) + r.ign;
     }
     for (const x of this.allies) if (x.lcPsm && (x.buffs.psm || 0) > 0) dmg += x.lcPsm;
-    if (kind === "skill") dmg += 0.25 + (this.buff === "innervation" ? 0.3 : 0);
+    if (kind === "skill" && this.buff === "innervation") dmg += 0.3;
     if (this.buff === "momentum" && (a.buffs.mom || 0) > 0) cd += 0.4;
     let vulnEla = 0;
     if (this.elation && this.elation.length) {
@@ -850,6 +850,9 @@ export class Battle {
     if (elem === "quantum" && this.g.archerE2 > 0) pen += 0.2;
     pen += owner.resPen || 0;
     let vuln = 1 + (g.zone > 0 ? nv(tb, 0.3, "Ultra") : 0) + this.vulnJiaoqiu() + (g.vulnGen || 0) + vulnProie;
+    // Braises destructrices (Nœud 2) : DGT de compétence subis +25 %, comidégâts subis +15 % (vulnérabilité).
+    if (kind === "skill") vuln += 0.25;
+    if (kind === "elation") vuln += 0.15;
     const hy = this.get("hysilens");
     if (g.hysVuln > 0) vuln += nv(hy, 0.2, "BPSkill");
     if (g.lukaVuln > 0 && targets[0][0] === "boss") vuln += nv(this.get("luka"), 0.2, "Ultra");
@@ -1653,7 +1656,7 @@ export class Battle {
     const act = pat[this.bact % pat.length];
     this.bact += 1;
     const live = this.cibles(); // alliés présents + Mem (« en Retrait » : hors d'atteinte)
-    // Réduction par la DÉF de la cible (formule standard, boss niveau 95).
+    // Réduction par la DÉF de la cible (formule standard, boss niveau 90 : 200 + 10 × 90 = 1100).
     // Le Python d'origine l'avait inversée ; corrigée des deux côtés, le
     // calage sur les runs réelles reste dans le bruit (voir PROJET.md).
     const defm = (a) => 1 - dfEff(a) / (dfEff(a) + 1100);

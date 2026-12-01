@@ -1,12 +1,17 @@
 {
-  "version": "1.20.0",
+  "version": "1.20.1",
   "date": "2026-12-01",
   "notes": [
-    "Traces mineures cochables une par une (10 par perso) et relevées à l'import",
-    "Dette d'Allégresse d'Aiôn ★ Aha simulée ; bouclier de March 7th (Préservation) qui expire",
-    "20 traces de plus codées ; la fiche explique pourquoi une trace ne joue pas sur ce boss"
+    "Nœud 2 : bonus de compétence (+25 %) et comidégâts subis (+15 %) traités comme vulnérabilité, comme dans le texte du jeu"
   ],
   "historique": [
+    {
+      "version": "1.20.1",
+      "date": "2026-12-01",
+      "notes": [
+        "Nœud 2 : bonus de compétence (+25 %) et comidégâts subis (+15 %) traités comme vulnérabilité, comme dans le texte du jeu"
+      ]
+    },
     {
       "version": "1.20.0",
       "date": "2026-12-01",
