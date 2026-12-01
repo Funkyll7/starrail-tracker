@@ -467,6 +467,13 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   fragile / timing. Luocha : caverne 2p ATQ + 2p VIT (dit par le joueur), planaire et
   cône à renseigner.
 
+- **2026-12-01 (nuit)** — **Objectif atteint** : Nœud 2 à 2849 (Castorice / Pionnier Souvenir /
+  Tribbie / Luocha, Force, boss vaincu, AV 1151) + Nœud 1 à 3752 = 6601 ≥ 6600, 3 étoiles (12/12).
+  Run ajoutée au calage (record, donc « chanceuse ») ; elle tombe juste sous le p10 simulé (1180) :
+  le simulateur reste un peu pessimiste pour cette équipe en Force (médiane 1370 contre 1151 et
+  1255 en jeu) et un peu optimiste pour l'équipe Sunday. Recalage testé (H×4,4, K×2,75) : erreur
+  à peine meilleure et plus de runs hors plage, donc facteurs inchangés.
+
 - **2026-12-01 (soir)** — version 1.20.0 : traces mineures nœud par nœud (10 par perso, avec
   dépendances), import de l'arbre de traces réel, correction du double comptage des persos à
   version renforcée, Dette d'Allégresse d'Aiôn ★ Aha simulée, bouclier de March 7th (Préservation)

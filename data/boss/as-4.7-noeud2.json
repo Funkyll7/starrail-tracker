@@ -81,7 +81,7 @@
    "score": 2745,
    "av": 1255,
    "chanceuse": true,
-   "note": "Record. Tombe au p10 de la simulation : une bonne run, pas la run typique."
+   "note": "Ancien record. Comme tout record (meilleure de plusieurs tentatives), c'est un tirage favorable, pas la run typique."
   },
   {
    "date": "2026-11-29",
@@ -108,6 +108,20 @@
    "score": 2615,
    "av": 1385,
    "p1": 761
+  },
+  {
+   "date": "2026-12-01",
+   "equipe": [
+    "castorice",
+    "rmc",
+    "tribbie",
+    "luocha"
+   ],
+   "buff": "force",
+   "score": 2849,
+   "av": 1151,
+   "chanceuse": true,
+   "note": "Record (meilleure de plusieurs tentatives), boss vaincu. Nœud 1 3752 → total 6601 ≥ 6600 : 3 étoiles (12/12). Équipe lue sur les portraits."
   }
  ]
 }

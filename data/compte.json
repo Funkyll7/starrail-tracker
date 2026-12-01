@@ -1,6 +1,6 @@
 {
  "version": 1,
- "maj": "2026-11-29T15:00:00.000Z",
+ "maj": "2026-12-01T22:10:00.000Z",
  "source": "préremplissage (captures + import UID du 2026-11-29)",
  "joueur": {
   "uid": "716650153",
@@ -1420,6 +1420,39 @@
  ],
  "runs": [
   {
+   "id": "r-n1-3752",
+   "date": "2026-12-01",
+   "mode": "as-4.7",
+   "noeud": 1,
+   "equipe": null,
+   "membres": [],
+   "buff": "",
+   "score": 3752,
+   "av": null,
+   "p1": null,
+   "notes": "Record nœud 1 (équipe non relevée).",
+   "maj": "2026-12-01T22:10:00.000Z"
+  },
+  {
+   "id": "r-n2-2849",
+   "date": "2026-12-01",
+   "mode": "as-4.7",
+   "noeud": 2,
+   "equipe": "n2-castorice-force",
+   "membres": [
+    "castorice",
+    "rmc",
+    "tribbie",
+    "luocha"
+   ],
+   "buff": "force",
+   "score": 2849,
+   "av": 1151,
+   "p1": null,
+   "notes": "Record nœud 2, boss vaincu. Total 6601 : 3 étoiles (12/12).",
+   "maj": "2026-12-01T22:10:00.000Z"
+  },
+  {
    "id": "r-n1-3671",
    "date": "2026-11-29",
    "mode": "as-4.7",
@@ -1498,10 +1531,10 @@
  ],
  "palier": {
   "objectifTotal": 6600,
-  "scoreNoeud1": 3671,
+  "scoreNoeud1": 3752,
   "confiance": 0.5,
   "equipe": "n2-castorice-elan",
-  "maj": "2026-11-29T15:00:00.000Z"
+  "maj": "2026-12-01T22:10:00.000Z"
  },
  "cones": [
   {
