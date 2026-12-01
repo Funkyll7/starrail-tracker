@@ -609,6 +609,23 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   n'a pas pu être vérifiée d'ici : si l'image ne charge pas, une silhouette aux couleurs des
   Faiblesses la remplace.
 
+- **2026-12-02** — version 1.24.0 : moteur de rencontre plus proche du jeu.
+  * **Phases des boss** : nombre de phases = plus haute phase des capacités (PhaseList du jeu :
+    287 boss à 2 phases, 15 à 3) ; chaque phase = barre de PV pleine, robustesse rétablie,
+    capacités de la phase en cours seulement. L'Ombre n'a plus de « 2 vagues » artificielles.
+  * **Malus ennemis sur les alliés** (texte + paramètres [multiplicateur, chance, durée, DoT]) :
+    Gel (tour perdu, puis action avancée de 50 %), Emprisonnement (retard 30 %, VIT −10 %),
+    Entrave (retard 20 %), Faille du vent / Saignement (% PV max) / Brûlure / Stupéfaction au
+    début du tour de l'allié ; RÉS aux effets / au contrôle, dissipables (Luocha, Sunday…).
+  * **Énergie d'élimination** : +10 au perso qui élimine un ennemi (règle du jeu).
+  * Calage de l'Ombre refait : ×42 (écart moyen ≈ 210 points sur les 4 runs).
+  * Passifs d'ennemis : 138 passifs utilisés, presque tous propres à un boss et sans chiffres
+    dans le texte (« un certain nombre », « légèrement ») ; à brancher boss par boss.
+- **2026-12-02** — portraits des ennemis : MonsterMiddleIcon du jeu copiés en WebP 188 × 256
+  (tools/extraire_sprites.py, depuis les textures du jeu), 158 / 166 ; les 8 plus récents
+  (Protoplasme de Rampant des profondeurs ×3, Comédiologue, Sentinelle d'Astropolis, Agrégat
+  fictif, 8015030, 8033020) gardent la silhouette.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

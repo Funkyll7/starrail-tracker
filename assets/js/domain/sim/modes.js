@@ -43,11 +43,11 @@ const AV_OMBRE = 2000;
 export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1) {
   const cycles = niv.cycles || niv.tours || CYCLES_PAR_MODE[mode] || 10;
   const limite = mode === "ombre" ? AV_OMBRE : 150 + 100 * (cycles - 1);
-  let vagues = vaguesDe(moitie, DATA.ennemis);
-  if (mode === "ombre") vagues = [vagues.flat(), vagues.flat()]; // 2 phases
+  const vagues = vaguesDe(moitie, DATA.ennemis);
+  // Ombre : le boss a ses phases (PhaseList du jeu), gérées par le moteur.
   const parts = (niv.particularites || []).map((p) => p.texte).join(" ");
   const cfg = {
-    mode, vagues, cycles,
+    mode, vagues, cycles, capacites: DATA.capacites,
     bonusElem: bonusElementaire(niv.buff && niv.buff.texte),
     armure: /Armure tenace/.test(parts),
     inebranlable: mode === "ombre",
@@ -62,9 +62,8 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1) 
     if (mode === "ombre") {
       // 1 000 points par phase selon les PV retirés, puis l'AV restante si le boss tombe.
       const enc = b.enc;
-      const phase = Math.min(2, enc.iVague + 1);
       const fr = r.vaincu ? 1 : 1 - Math.min(1, enc.pvTotal() / Math.max(1, enc.pvMaxTotal()));
-      points = Math.round(1000 * (phase - 1) + 1000 * fr + (r.vaincu ? Math.max(0, AV_OMBRE - r.av) : 0));
+      points = Math.round(2000 * fr + (r.vaincu ? Math.max(0, AV_OMBRE - r.av) : 0)); // 1 000 par phase
     }
     res.push({ ...r, points: Math.round(points), cyclesMax: cycles });
   }

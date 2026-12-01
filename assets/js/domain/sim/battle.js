@@ -1813,7 +1813,11 @@ export class Battle {
   dissiper(u, n = 1) {
     const l = u.malus || [];
     let k = 0;
-    for (let i = l.length - 1; i >= 0 && k < n; i--) if (l[i].dissipable !== false) { l.splice(i, 1); k++; }
+    for (let i = l.length - 1; i >= 0 && k < n; i--) if (l[i].dissipable !== false) {
+      if (l[i].vit) changerVit(u, l[i].vit); // Emprisonnement dissipé : VIT rendue
+      l.splice(i, 1);
+      k++;
+    }
     return k;
   }
   cibler(src, cibles, soinOuBouclier = false) {
@@ -1998,6 +2002,7 @@ export class Battle {
 
   /** Tour d'un allié (ou d'un mnémesprit / d'une invocation) : début de tour, kit, buffs, fin de tour. */
   tourAllie(u) {
+    if (u.malus && u.malus.length && malusDebutTour(this, u)) return; // gelé : le tour est perdu
     if (this.buff === "innervation" && !u.mem && u.hp <= u.max * 0.01) this.heal(u, u.max * 0.15);
     this.debutTour(u);
     this.acteur = u;
@@ -9921,6 +9926,8 @@ class Ennemi {
     this.gel = 0;
     this.intrication = 0;
     this.saignementCap = 0;
+    this.phase = 1;
+    this.phases = 1; // fixé par la Rencontre d'après le PhaseList des capacités
   }
 }
 
@@ -9953,7 +9960,7 @@ class Rencontre {
       this.finie = true;
       return;
     }
-    const liste = this.vagues[this.iVague].map((d) => new Ennemi(d.d || d, d.cle));
+    const liste = this.vagues[this.iVague].map((d) => this.creer(d));
     this.file = liste;
     this.champ = [];
     this.remplir();
@@ -9962,6 +9969,14 @@ class Rencontre {
     // Vague de Fiction pure : l'élite « liée » (Agrégat fictif, élite de vague 2 / 3) donne les points.
     this.lie = this.mode === "fiction" ? this.champ.find((e) => e.elite) || null : null;
     if (this.s.techVagues && this.iVague > 0) for (const f of this.s.techVagues) f(); // techniques « au début de chaque vague »
+  }
+
+  /** Nouvel ennemi ; nombre de phases = la plus haute phase de ses capacités (PhaseList du jeu). */
+  creer(d) {
+    const e = new Ennemi(d.d || d, d.cle);
+    const CAP = this.cfg.capacites || {};
+    e.phases = Math.max(1, ...(e.d.competences || []).map((id) => Math.max(1, ...((CAP[id] && CAP[id].phases) || [1]))));
+    return e;
   }
 
   remplir() {
@@ -9998,11 +10013,12 @@ class Rencontre {
   }
 
   pvTotal() {
-    return this.vivants().reduce((t, e) => t + e.hp, 0) + this.file.reduce((t, e) => t + e.hp, 0);
+    const pv = (e) => e.hp + e.max * (e.phases - e.phase);
+    return this.vivants().reduce((t, e) => t + pv(e), 0) + this.file.reduce((t, e) => t + pv(e), 0);
   }
 
   pvMaxTotal() {
-    return Math.max(1, this.vivants().reduce((t, e) => t + e.max, 0) + this.file.reduce((t, e) => t + e.max, 0));
+    return Math.max(1, this.vivants().reduce((t, e) => t + e.max * e.phases, 0) + this.file.reduce((t, e) => t + e.max * e.phases, 0));
   }
 
   /** DGT déjà calculés appliqués à un ennemi (ou à la cible principale). */
@@ -10029,8 +10045,21 @@ class Rencontre {
   }
 
   mort(e) {
+    if (e.phase < e.phases) {
+      // Boss à plusieurs phases : nouvelle barre de PV pleine, robustesse rétablie, sortie de Rupture.
+      e.phase += 1;
+      e.hp = e.max;
+      e.broken = false;
+      e.tough = e.toughMax;
+      e.iSeq = 0;
+      this.s.say(`${e.nom} : phase ${e.phase}`);
+      return;
+    }
     e.alive = false;
     e.hp = 0;
+    // Règle du jeu : le perso qui élimine un ennemi régénère 10 points d'énergie.
+    const tueur = this.s.dernierAttaquant && (this.s.dernierAttaquant.mem ? this.s.dernierAttaquant.owner : this.s.dernierAttaquant);
+    if (tueur && this.s.allies.includes(tueur) && tueur.alive) this.s.gain(tueur, 10);
     this.morts += 1;
     this.mortsVague += 1;
     const s = this.s;
@@ -10052,7 +10081,7 @@ class Rencontre {
     this.champ = this.champ.filter((x) => x.alive);
     if (this.mode === "fiction" && this.file.length === 0 && this.lie && this.lie.alive) {
       // Renforts continus : la liste de la vague recommence.
-      this.file = this.vagues[this.iVague].filter((d) => !RANGS_ELITE.has((d.d || d).rang)).map((d) => new Ennemi(d.d || d, d.cle));
+      this.file = this.vagues[this.iVague].filter((d) => !RANGS_ELITE.has((d.d || d).rang)).map((d) => this.creer(d));
     }
     this.remplir();
     if (this.cible === e) this.cible = null;
@@ -10245,7 +10274,7 @@ function tourEnnemi(s, e, CAP) {
 const VERROU = /verrouill/i;
 function iaEnnemi(s, e, CAP) {
   const caps = (e.d.sequence && e.d.sequence.length ? e.d.sequence : e.d.competences || []).map((id) => CAP[id])
-    .filter((c) => c && ((c.elem && c.params && c.params[0] > 0) || VERROU.test(c.texte || "")));
+    .filter((c) => c && (!c.phases || !c.phases.length || c.phases.includes(e.phase)) && ((c.elem && c.params && c.params[0] > 0) || VERROU.test(c.texte || "")));
   if (!caps.length) return;
   const c = caps[e.iSeq % caps.length];
   e.iSeq += 1;
@@ -10269,8 +10298,10 @@ function iaEnnemi(s, e, CAP) {
   // équitable » : le multiplicateur total est partagé entre les cibles touchées.
   const atrophie = /atrophie/i.test(texte);
   const reparti = /répartis/i.test(texte);
+  const malus = malusDeCapacite(c);
   const coup = (a, mult, nb = 1) => {
     const m = reparti ? mult / Math.max(1, nb) : mult;
+    if (malus && a.alive && !a.mem) poserMalusEnnemi(s, e, a, malus);
     if (atrophie) s.lose(a, a.max * Math.min(1.5, m) * fP * s.reducSubie(a, "ennemi"));
     else {
       const df = dfEff(a);
@@ -10339,3 +10370,68 @@ function runRencontre(s, CAP, limiteAV) {
 }
 
 export { Ennemi, Rencontre, runRencontre };
+
+
+/* ------------------------------------------------------------------------------------------
+ * Malus infligés aux alliés par les capacités ennemies (texte du jeu + paramètres) :
+ * Gel (tour perdu), Emprisonnement (action retardée de 30 %, VIT −10 %), Entrave (retard de 20 %),
+ * Faille du vent / Saignement / Brûlure / Stupéfaction (DGT au début du tour de l'allié).
+ * Chances de base réduites par la RÉS aux effets (et au contrôle) via malusAllie ; dissipables.
+ * Paramètres du jeu : [multiplicateur, chance, durée, multiplicateur du DoT] (ordre le plus fréquent).
+ * ------------------------------------------------------------------------------------------ */
+const MALUS_ENNEMIS = [
+  ["gel", /(geler|appliquer gel|infliger gel|de les geler|de la geler|de le geler)/i, "ice", true],
+  ["empris", /(appliquer|infliger|avec)[^.]*emprisonnement/i, "imag", true],
+  ["entrave", /(appliquer|infliger|avec)[^.]*entrave/i, "quantum", true],
+  ["faille", /(appliquer|infliger|avec)[^.]*faille du vent/i, "wind", false],
+  ["saign", /(appliquer|infliger|avec)[^.]*saignement/i, "phys", false],
+  ["brulure", /(appliquer|infliger|avec)[^.]*brûlure/i, "fire", false],
+  ["choc", /(appliquer|infliger|avec)[^.]*stupéfaction/i, "light", false],
+];
+function malusDeCapacite(c) {
+  const t = c.texte || "";
+  const m = MALUS_ENNEMIS.find(([, r]) => r.test(t));
+  if (!m) return null;
+  const [type, , elem, controle] = m;
+  const p = c.params || [];
+  const reste = p.slice(1);
+  const chance = reste.find((v) => v > 0 && v <= 1.5) ?? (/fortes chances/i.test(t) ? 1 : 0.5);
+  const iC = reste.indexOf(chance);
+  const tours = reste.slice(iC + 1).find((v) => Number.isInteger(v) && v >= 1 && v <= 5) || (controle ? 1 : 2);
+  const iT = reste.indexOf(tours);
+  const v = reste.slice(Math.max(iC, iT) + 1).find((x) => x > 0 && x < 5) || 0;
+  return { type, elem, controle, chance, tours, v };
+}
+function poserMalusEnnemi(s, e, a, m) {
+  const pose = s.malusAllie(a, { nom: m.type, chance: m.chance, controle: m.controle, dot: !m.controle, dissipable: true });
+  if (!pose) return;
+  const l = a.malus[a.malus.length - 1];
+  Object.assign(l, { type: m.type, tours: m.tours, src: e, v: m.v, elem: m.elem });
+  if (m.type === "empris") { a.av += (0.3 * 10000) / a.spd; changerVit(a, -0.1 * a.vitBase); l.vit = 0.1 * a.vitBase; }
+  if (m.type === "entrave") a.av += (0.2 * 10000) / a.spd;
+  s.say(`${a.name} subit ${m.type} (${e.nom})`);
+}
+/** Début du tour d'un allié : DoT et contrôles ennemis. Renvoie vrai si le tour est perdu (Gel). */
+function malusDebutTour(s, u) {
+  let perdu = false;
+  for (const m of u.malus.slice()) {
+    if (!m.type) continue;
+    const e = m.src;
+    if (!m.controle) {
+      // DoT ennemi : Saignement en % des PV max, les autres en ATQ de l'ennemi (DÉF de l'allié).
+      const df = dfEff(u);
+      const brut = m.type === "saign" && m.v > 0 && m.v <= 0.3 ? u.max * m.v : (e ? e.atq : 0) * (m.v || 0.5) * (1 - df / (df + 200 + 10 * ((e && e.niv) || 80)));
+      s.lose(u, brut * s.reducSubie(u, "ennemi"));
+    }
+    if (m.type === "gel") perdu = true;
+    if (--m.tours <= 0) {
+      u.malus.splice(u.malus.indexOf(m), 1);
+      if (m.vit) changerVit(u, m.vit);
+    }
+  }
+  if (perdu) {
+    u.av = (0.5 * 10000) / u.spd; // dégel : action avancée de 50 % ensuite
+    s.say(`${u.name} gelé : tour perdu`);
+  }
+  return perdu || !u.alive;
+}

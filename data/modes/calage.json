@@ -2,8 +2,8 @@
  "facteurDegats": 3.6,
  "date": "2026-12-02",
  "source": "Runs réelles de l'Ombre apocalyptique 4.7 (difficulté 4) : nœud 1 3752 (Aha / Louve d'argent Niv. 999 / Yao Guang / Dan Heng • PT), nœud 2 2849, 2745 (Castorice / Mem / Tribbie / Luocha) et 2368 (Castorice / Sunday / Mem / Luocha).",
- "note": "Multiplicateur appliqué aux DGT des alliés dans le mode « rencontre » (vrais ennemis du jeu). Général : ×3,6 = PV réels du boss du nœud 2 de l'Ombre 4.7 (29,7 M) / PV effectifs calés par le moteur dédié à ce boss (8,2 M) — c'est ce qui manque aux kits seuls (buffs de combat non relevés…). Ombre apocalyptique : ×36, calé directement sur les 4 runs réelles (écart moyen ≈ 250 points), car le modèle générique ne connaît pas les mécaniques propres aux boss (invocations, états spéciaux). À recaler dès qu'il y aura des résultats réels en Mémoire du chaos, Fiction pure ou Arbitrage d'anomalie.",
+ "note": "Multiplicateur appliqué aux DGT des alliés dans le mode « rencontre » (vrais ennemis du jeu). Général : ×3,6 = PV réels du boss du nœud 2 de l'Ombre 4.7 (29,7 M) / PV effectifs calés par le moteur dédié à ce boss (8,2 M) — c'est ce qui manque aux kits seuls (buffs de combat non relevés…). Ombre apocalyptique : ×42, calé directement sur les 4 runs réelles (écart moyen ≈ 210 points, boss à 2 phases d'après le jeu), car le modèle générique ne connaît pas les mécaniques propres aux boss (invocations, états spéciaux). À recaler dès qu'il y aura des résultats réels en Mémoire du chaos, Fiction pure ou Arbitrage d'anomalie.",
  "parMode": {
-  "ombre": 36
+  "ombre": 42
  }
 }

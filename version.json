@@ -1,12 +1,21 @@
 {
-  "version": "1.23.0",
+  "version": "1.24.0",
   "date": "2026-12-01",
   "notes": [
-    "Vagues d'ennemis façon écran du jeu : portrait, niveau, rang (élite / boss), Faiblesses, PV et robustesse ; statistiques détaillées repliables",
-    "IA ennemie : verrouillage (Lock On), aggro par Voie, provocation ; technique de Clara",
-    "Cônes à l'élimination actifs dans les modes à plusieurs ennemis"
+    "Portraits des ennemis du jeu dans les vagues",
+    "Boss à plusieurs phases, malus ennemis (Gel, Emprisonnement, Entrave, DoT), énergie d'élimination",
+    "Calage de l'Ombre refait (×42)"
   ],
   "historique": [
+    {
+      "version": "1.24.0",
+      "date": "2026-12-01",
+      "notes": [
+        "Portraits des ennemis du jeu dans les vagues",
+        "Boss à plusieurs phases, malus ennemis (Gel, Emprisonnement, Entrave, DoT), énergie d'élimination",
+        "Calage de l'Ombre refait (×42)"
+      ]
+    },
     {
       "version": "1.23.0",
       "date": "2026-12-01",
