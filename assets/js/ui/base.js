@@ -11,7 +11,7 @@
  * Tout est chargé à la demande (fetch), puis gardé en mémoire.
  */
 
-import { imgPerso, imgCone, imgSet, imgElement, imgVoie, rarete } from "./images.js";
+import { imgPerso, imgCone, imgSet, imgElement, imgVoie, rarete, urlMonstre } from "./images.js";
 import { h, vider, nb } from "../core/dom.js";
 import { pastilleElement, etoiles, genre, libelleMineure } from "./commun.js";
 import { KIT_PAR_ID_PUBLIC, kitSimule, NOM_KIT } from "../domain/sim/profils.js";
@@ -153,9 +153,41 @@ function blocMoitie(titre, m, ennemis) {
   const f = (m.faiblesses || []).map((e) => pastilleElement(elemSite(e)));
   return h("div", { class: "base-moitie" },
     h("h4", {}, titre, f.length ? h("span", { class: "aide" }, "  faiblesses conseillées ", f) : null),
-    (m.vagues || []).map((v, i, l) => h("div", { class: "table-defile" },
-      l.length > 1 ? h("p", { class: "aide" }, `Vague ${i + 1}`) : null,
-      tableEnnemis(compter(v), ennemis))));
+    (m.vagues || []).map((v, i, l) => h("div", { class: "vague-jeu" },
+      h("p", { class: "vague-titre" }, l.length > 1 ? `Vague ${i + 1}` : "Ennemis", h("span", {}, `${v.length} ennemi${v.length > 1 ? "s" : ""}`)),
+      rangeeEnnemis(compter(v), ennemis),
+      h("details", { class: "table-defile" }, h("summary", {}, "Statistiques détaillées"), tableEnnemis(compter(v), ennemis)))));
+}
+
+const COULEUR_ELEM = { phys: "#c9c9c9", fire: "#f06a3c", ice: "#7cd3f5", light: "#c77cf0", wind: "#5fd6a4", quantum: "#7a6cf0", imag: "#f2d15c" };
+const RANG_BADGE = { Elite: "Élite", LittleBoss: "Boss", BigBoss: "Boss" };
+
+/** Rangée d'ennemis façon écran d'informations du jeu : portrait, niveau, rang, Faiblesses, PV. */
+function rangeeEnnemis(liste, ennemis) {
+  return h("div", { class: "rangee-ennemis" }, liste.map(([k, n]) => {
+    const e = ennemis[k];
+    if (!e) return null;
+    const c1 = COULEUR_ELEM[e.faiblesses[0]] || "#8a8fb0";
+    const c2 = COULEUR_ELEM[e.faiblesses[1]] || c1;
+    const src = urlMonstre(e.icone);
+    const silhouette = h("div", { class: "silhouette", style: `--c1:${c1};--c2:${c2}` }, (e.nom || "?").replace(/^[«\s"']+/, "").slice(0, 1));
+    const portrait = h("div", { class: "portrait-ennemi" }, silhouette);
+    if (src) {
+      const im = h("img", { src, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer", onload: () => silhouette.remove(), onerror: (ev) => ev.currentTarget.remove() });
+      portrait.prepend(im);
+    }
+    const rang = RANG_BADGE[e.rang];
+    return h("article", { class: `carte-ennemi${rang ? " carte-ennemi-" + (rang === "Boss" ? "boss" : "elite") : ""}` },
+      portrait,
+      h("span", { class: "niv-ennemi" }, `Niv. ${e.niveau}`),
+      rang ? h("span", { class: "rang-ennemi" }, rang) : null,
+      n > 1 ? h("span", { class: "nb-ennemi" }, `×${n}`) : null,
+      h("p", { class: "nom-ennemi", title: e.nom }, e.nom),
+      h("div", { class: "faibles-ennemi", title: "Faiblesses" }, e.faiblesses.map((x) => imgElement(elemSite(x), "img-icone") || pastilleElement(elemSite(x)))),
+      h("div", { class: "pv-ennemi", title: `${nb(e.pv)} PV · robustesse ${nb(e.robustesse)}` },
+        h("span", { class: "barre-pv" }), h("span", { class: "barre-rob", style: `width:${Math.min(100, e.robustesse / 3)}%` })),
+      h("p", { class: "chiffres-ennemi" }, `${nb(e.pv)} PV`));
+  }));
 }
 
 function compter(v) {

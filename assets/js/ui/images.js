@@ -82,6 +82,8 @@ export const imgSet = (nomOuId, cls = "img-set") => {
   return id ? img(url(`icon/relic/${id}.png`), cls) : null;
 };
 
+/** Portrait d'ennemi (style « fiche d'ennemi » du jeu) ; null si aucune source configurée. */
+export const urlMonstre = (icone) => (T && T.monstres && icone ? T.monstres.modele.replace("{icone}", icone) : null);
 export const imgElement = (el, cls = "img-icone") => (T ? img(url(T.elements[ELEM_JEU[el] || norm(el)]), cls) : null);
 export const imgVoie = (voie, cls = "img-icone") => (T ? img(url(T.voies[VOIE_JEU[norm(voie)] || voie] || T.voies[norm(voie)]), cls) : null);
 

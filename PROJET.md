@@ -601,6 +601,14 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   Point ouvert : le wiki dit que les élites agissent « en général » deux fois par tour ; non
   appliqué (rien dans les données ne dit lesquelles).
 
+- **2026-12-02** — version 1.23.0 : vagues d'ennemis affichées façon écran d'informations du jeu
+  (carte par ennemi : portrait, « Niv. », badge Élite / Boss, icônes de Faiblesse, barre de PV et
+  de robustesse ; le tableau complet reste dans « Statistiques détaillées »). Portraits : modèle
+  d'URL `data/images.json → monstres` (MonsterMiddleIcon du jeu, icône relevée dans
+  MonsterTemplateConfig par tools/extraire_modes.py) ; StarRailRes n'en publie pas et la source
+  n'a pas pu être vérifiée d'ici : si l'image ne charge pas, une silhouette aux couleurs des
+  Faiblesses la remplace.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

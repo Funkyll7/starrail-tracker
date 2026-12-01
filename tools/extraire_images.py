@@ -40,5 +40,7 @@ for k, p in json.load(open(fr / "paths.json")).items():
     out["voies"][k] = p["icon"]
     out["voies"][norm(p["name"])] = p["icon"]
     out["voies"][norm(p["text"])] = p["icon"]
+# Portraits d'ennemis : StarRailRes n'en publie pas ; modèle d'URL par icône du jeu (MonsterMiddleIcon).
+out["monstres"] = {"modele": "https://api.hakush.in/hsr/UI/monstermiddleicon/{icone}.webp", "note": "Portraits d'ennemis (MonsterMiddleIcon du jeu) ; si l'image ne charge pas, une silhouette aux couleurs des faiblesses la remplace."}
 pathlib.Path("data/images.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n")
 print(len(out["persos"]), "persos", len(out["cones"]), "cônes", len(out["sets"]), "sets", voies_mc)

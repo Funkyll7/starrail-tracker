@@ -1,12 +1,21 @@
 {
-  "version": "1.22.0",
+  "version": "1.23.0",
   "date": "2026-12-01",
   "notes": [
-    "Modes : choix du niveau (Salle de l'oubli Belobog / Xianzhou, Mémoire du chaos, Fiction pure, Ombre, Arbitrage), Normale ou Stellaire, bouton Simuler : meilleures équipes par moitié avec p10 / médiane / p90",
-    "Simulation : vrais ennemis du jeu (PV, DÉF par niveau, RÉS, robustesse, Faiblesses, capacités et séquence d'IA), vagues, renforts, effets de Rupture par élément",
-    "Techniques hors combat : points de technique, non-cumul des attaques d'entrée / dimensions / états, case par perso"
+    "Vagues d'ennemis façon écran du jeu : portrait, niveau, rang (élite / boss), Faiblesses, PV et robustesse ; statistiques détaillées repliables",
+    "IA ennemie : verrouillage (Lock On), aggro par Voie, provocation ; technique de Clara",
+    "Cônes à l'élimination actifs dans les modes à plusieurs ennemis"
   ],
   "historique": [
+    {
+      "version": "1.23.0",
+      "date": "2026-12-01",
+      "notes": [
+        "Vagues d'ennemis façon écran du jeu : portrait, niveau, rang (élite / boss), Faiblesses, PV et robustesse ; statistiques détaillées repliables",
+        "IA ennemie : verrouillage (Lock On), aggro par Voie, provocation ; technique de Clara",
+        "Cônes à l'élimination actifs dans les modes à plusieurs ennemis"
+      ]
+    },
     {
       "version": "1.22.0",
       "date": "2026-12-01",
