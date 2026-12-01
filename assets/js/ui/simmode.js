@@ -1,0 +1,128 @@
+/**
+ * simmode.js — « Simuler » sur un niveau d'un mode (Mémoire du chaos, Fiction pure, Ombre
+ * apocalyptique, Arbitrage d'anomalie, Salle de l'oubli) : choix Normale / Stellaire, puis les
+ * meilleures équipes du compte (une par moitié, sans perso en double) avec les variations exactes
+ * de cycles ou de points (p10 / médiane / p90) et les étoiles visées.
+ */
+import { h, vider, nb, toast } from "../core/dom.js";
+import { imgPerso } from "./images.js";
+import { progression, nomPerso } from "./commun.js";
+import { calculer } from "../domain/calcul.js";
+import { persosPourCalcul } from "./scenario.js";
+import { moitiesDe, objectifsDe } from "../domain/sim/modes.js";
+
+const etat = { difficulte: "normal", res: {} };
+const cleRes = (modeId, saison, etage, d) => `${modeId}|${saison.id}|${etage.id}|${d}`;
+
+async function chargerJSON(chemin) {
+  const r = await fetch(chemin, { cache: "force-cache" });
+  if (!r.ok) throw new Error(`${chemin} : ${r.status}`);
+  return r.json();
+}
+
+/** Le niveau a-t-il une difficulté Stellaire (nœud supplémentaire / « Désespérance ») ? */
+export function aStellaire(modeId, saison, etage) {
+  if (modeId === "arbitrage") return !!etage.difficile;
+  return (saison.etages || []).some((e) => e.etage === 99) && etage.etage !== 99;
+}
+
+export function blocSimulation(ctx, modeId, saison, etage) {
+  const sec = h("section", { class: "bloc sim-mode" });
+  const stellaire = aStellaire(modeId, saison, etage);
+  if (!stellaire) etat.difficulte = "normal";
+  const resultat = h("div", { class: "sim-mode-res" });
+  const prog = progression();
+  prog.el.hidden = true;
+  const diff = h("div", { class: "segment", role: "group", "aria-label": "Difficulté" },
+    ...["normal", "stellaire"].map((d) => h("button", {
+      type: "button", class: etat.difficulte === d ? "actif" : "", disabled: d === "stellaire" && !stellaire,
+      title: d === "stellaire" && !stellaire ? "Pas de difficulté Stellaire pour ce niveau" : "",
+      onclick: () => { etat.difficulte = d; ctx.rafraichir(); },
+    }, d === "normal" ? "Normale" : "Stellaire")));
+  const parties = moitiesDe(modeId, saison, etage, etat.difficulte);
+  const lancer = h("button", { class: "btn principal", type: "button" }, "Simuler");
+  lancer.onclick = async () => {
+    lancer.disabled = true;
+    prog.el.hidden = false;
+    prog.maj(0, "Chargement des ennemis…");
+    try {
+      const [ennemis, capacites, calage] = await Promise.all([
+        chargerJSON("data/modes/ennemis.json"), chargerJSON("data/modes/capacites.json"), chargerJSON("data/modes/calage.json"),
+      ]);
+      const res = await calculer("mode", {
+        mode: modeId, saison, niv: etage, difficulte: etat.difficulte,
+        personnages: persosPourCalcul(ctx.compte), DATA: { ennemis, capacites, calage },
+      }, (p) => prog.maj(p.total ? p.fait / p.total : 0, `${p.fait || 0} / ${p.total || "?"} essais`));
+      etat.res[cleRes(modeId, saison, etage, etat.difficulte)] = { ...res, calage };
+      afficher();
+    } catch (e) {
+      toast(`Simulation impossible : ${e.message}`);
+    } finally {
+      lancer.disabled = false;
+      prog.el.hidden = true;
+    }
+  };
+  const afficher = () => {
+    vider(resultat);
+    const r = etat.res[cleRes(modeId, saison, etage, etat.difficulte)];
+    if (r) resultat.append(rendreResultat(ctx, modeId, etage, r));
+  };
+  sec.append(
+    h("h3", {}, "Simulation"),
+    h("p", { class: "aide" }, `${parties.length} équipe${parties.length > 1 ? "s" : ""} nécessaire${parties.length > 1 ? "s" : ""} (une par ${modeId === "arbitrage" ? "combat" : "moitié"}${etat.difficulte === "stellaire" && modeId !== "arbitrage" ? ", nœud supplémentaire compris" : ""}), sans perso en double. Techniques lancées, points de compétence façon combat auto.`),
+    h("div", { class: "options" }, diff, lancer), prog.el, resultat);
+  afficher();
+  return sec;
+}
+
+const ETOILE = "★";
+
+function rendreResultat(ctx, modeId, etage, r) {
+  const div = h("div", {});
+  if (!r.equipes || !r.equipes.length) {
+    div.append(h("p", { class: "alerte" }, r.message || "Aucune équipe trouvée."));
+    return div;
+  }
+  const enPoints = modeId === "fiction" || modeId === "ombre";
+  const unite = enPoints ? "points" : "cycles";
+  const objectifs = objectifsDe(modeId, etage);
+  for (const e of r.equipes) {
+    const x = e.resultat;
+    const v = enPoints ? x.points : x.cycles;
+    const carte = h("article", { class: "carte-equipe-mode" },
+      h("header", {}, h("b", {}, e.supplementaire ? "Nœud supplémentaire" : r.equipes.length > 1 ? `Moitié ${e.moitie}` : "Équipe"),
+        h("span", { class: "aide" }, enPoints ? "" : ` · victoire ${Math.round(x.victoire * 100)} %`)),
+      h("div", { class: "portraits" }, ...e.membres.map((id) => {
+        const p = ctx.compte.personnages[id];
+        return h("figure", { class: "portrait-mode" }, imgPerso(p, "icon", "img-perso"), h("figcaption", {}, nomPerso(ctx.compte, id)));
+      })),
+      h("p", { class: "variations" },
+        h("span", { title: "1 combat sur 10 fait moins bien" }, `p10 ${nb(v.p10)}`), " · ",
+        h("b", {}, `médiane ${nb(v.med)} ${unite}`), " · ",
+        h("span", { title: "1 combat sur 10 fait mieux" }, `p90 ${nb(v.p90)}`)),
+      enPoints || x.victoire >= 0.5 ? null : h("p", { class: "aide" }, `Avancée médiane : ${Math.round((x.progres ? x.progres.med : 0) * 100)} % des PV ennemis.`));
+    div.append(carte);
+  }
+  if (r.total && r.equipes.length > 1) {
+    div.append(h("p", { class: "total-mode" }, h("b", {}, `Total : ${nb(r.total.med)} ${unite}`), ` (p10 ${nb(r.total.p10)} · p90 ${nb(r.total.p90)})`));
+  }
+  const etoiles = etoilesVisees(modeId, objectifs, r);
+  if (etoiles) div.append(h("p", { class: "etoiles-mode" }, etoiles));
+  div.append(h("p", { class: "aide" }, `Calage du modèle : ×${r.calage ? r.calage.facteurDegats : "?"} sur les DGT (runs réelles de l'Ombre apocalyptique). ${r.calage ? r.calage.note : ""}`));
+  return div;
+}
+
+/** Étoiles atteintes à la médiane, d'après les objectifs du jeu. */
+function etoilesVisees(modeId, objectifs, r) {
+  if (!objectifs.length || !r.total) return null;
+  const tot = r.total.med;
+  const cyclesMax = r.equipes[0].resultat.cyclesMax;
+  const ok = objectifs.map((o) => {
+    if (o.type === "points") return tot >= o.valeur;
+    if (o.type === "restants") return r.equipes.every((e) => e.resultat.victoire >= 0.5) && (cyclesMax * r.equipes.length - tot) >= o.valeur;
+    if (o.type === "auPlus") return r.equipes.every((e) => e.resultat.victoire >= 0.5 && e.resultat.cycles.med <= o.valeur);
+    if (o.type === "ko") return r.equipes.every((e) => e.resultat.ko === 0);
+    return null;
+  });
+  return objectifs.map((o, i) => `${ok[i] === true ? ETOILE : ok[i] === false ? "☆" : "?"} ${o.texte}`).join("  ·  ");
+}

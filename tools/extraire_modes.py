@@ -82,6 +82,59 @@ def remplir(texte, params):
 ELEM = {"Physical": "phys", "Fire": "fire", "Ice": "ice", "Thunder": "light", "Wind": "wind", "Quantum": "quantum", "Imaginary": "imag"}
 
 MT = {m["MonsterTemplateID"]: m for m in charger("MonsterTemplateConfig")}
+SKM = {k["SkillID"]: k for k in charger("MonsterSkillConfig")}
+
+
+def cible_de(texte):
+    t = (texte or "").lower()
+    if "tous les" in t or "toutes les" in t:
+        return "tous"
+    if "adjacent" in t:
+        return "diffusion"
+    if "cible unique" in t or "une cible" in t or "un allié" in t:
+        return "unique"
+    if "aléatoire" in t or "rebond" in t:
+        return "aleatoire"
+    return "autre"
+
+
+def competence(sid):
+    """Capacité d'ennemi : élément, multiplicateurs (ParamList), énergie donnée, recharge IA, ciblage."""
+    k = SKM.get(sid)
+    if not k:
+        return None
+    texte = txt(k.get("SkillDesc"))
+    return {
+        "id": sid,
+        "nom": txt(k.get("SkillName")),
+        "elem": ELEM.get(k.get("DamageType"), k.get("DamageType")),
+        "params": [round(V(x), 4) for x in k.get("ParamList", [])],
+        "energie": V(k.get("SPHitBase")) or 0,
+        "retard": V(k.get("DelayRatio")) or 1,
+        "cd": k.get("AI_CD") or 0,
+        "icd": k.get("AI_ICD") or 0,
+        "cle": k.get("SkillTriggerKey"),
+        "phases": k.get("PhaseList") or [],
+        "cible": cible_de(texte),
+        "texte": texte,
+    }
+
+
+CAPACITES = {}
+
+
+def capacite(sid):
+    """Enregistre la capacité dans CAPACITES (capacites.json) ; vrai si elle existe."""
+    if sid not in CAPACITES:
+        c = competence(sid)
+        if not c:
+            return False
+        CAPACITES[sid] = c
+    return True
+
+
+def base_icone(p):
+    return os.path.splitext(os.path.basename(p))[0] if p else None
 MC = {m["MonsterID"]: m for m in charger("MonsterConfig")}
 EG = {e["EliteGroup"]: e for e in charger("EliteGroup")}
 HL = {(h["HardLevelGroup"], h["Level"]): h for h in charger("HardLevelGroup")}
@@ -125,6 +178,13 @@ def ennemi(mid, niveau, hlg, elite):
         "res": {ELEM.get(d["DamageType"], d["DamageType"]): round(V(d["Value"]), 3) for d in m.get("DamageTypeResistance", [])},
         "resEffets": round(V(tp.get("StatusResistanceBase")) + V(hl.get("StatusResistance")), 3),
         "resControle": {d["Key"]: round(V(d["Value"]), 3) for d in m.get("DebuffResist", [])},
+        # IA : capacités (MonsterSkillConfig) et séquence de l'IA (AISkillSequence, ou celle propre au monstre).
+        "competences": [x for x in m.get("SkillList", []) if capacite(x)],
+        "sequence": [list(x.values())[0] for x in (m.get("OverrideAISkillSequence") or tp.get("AISkillSequence") or []) if x],
+        "ia": os.path.basename(m.get("OverrideAIPath") or tp.get("AIPath") or "") or None,
+        "delaiInitial": V(tp.get("InitialDelayRatio")) or 1,
+        "icone": base_icone(tp.get("RoundIconPath") or tp.get("IconPath")),
+        "figure": base_icone(tp.get("ImagePath")),
     }
     return cle
 
@@ -399,4 +459,5 @@ ecrire("ombre.json", ombre)
 ecrire("arbitrage.json", arbitrage)
 ecrire("donjons.json", donjons)
 ecrire("ennemis.json", ENNEMIS)
+ecrire("capacites.json", CAPACITES)
 ecrire("index.json", INDEX)

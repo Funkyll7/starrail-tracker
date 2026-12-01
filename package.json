@@ -4,6 +4,6 @@
   "type": "module",
   "description": "Site statique : aucune dépendance, aucun build. Ce fichier ne sert qu'aux tests Node (modules ES).",
   "scripts": {
-    "test": "node tools/test_sim.mjs && node tools/test_domaine.mjs"
+    "test": "node tools/test_sim.mjs && node tools/test_domaine.mjs && node tools/test_modes.mjs"
   }
 }

@@ -10,6 +10,7 @@ import { equipePourSim } from "./sim/profils.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
+import { meilleuresEquipes } from "./sim/modes.js";
 
 let worker = null;
 let compteur = 0;
@@ -54,6 +55,7 @@ function surPlace(type, data, progres) {
   if (type === "tout") return optimiserTout({ ...data, onProgress: progres || (() => {}) });
   if (type === "finir") return finir({ ...data, onProgress: progres || (() => {}) });
   if (type === "buffs") return completerBuffs(data);
+  if (type === "mode") return meilleuresEquipes({ ...data, onProgress: progres || (() => {}) });
   return optimiser({ ...data, onProgress: progres || (() => {}) });
 }
 

@@ -1,12 +1,21 @@
 {
-  "version": "1.21.0",
+  "version": "1.22.0",
   "date": "2026-12-01",
   "notes": [
-    "Nouvel accueil : les 4 modes de jeu, avec l'Arbitrage d'anomalie en boss final",
-    "Onglet Personnages façon jeu : fiche avec niveau, élévation, cône (niveau, superposition), reliques, traces et eidolons",
-    "Le niveau, l'élévation et le cône changés dans la fiche recalculent les stats de la simulation"
+    "Modes : choix du niveau (Salle de l'oubli Belobog / Xianzhou, Mémoire du chaos, Fiction pure, Ombre, Arbitrage), Normale ou Stellaire, bouton Simuler : meilleures équipes par moitié avec p10 / médiane / p90",
+    "Simulation : vrais ennemis du jeu (PV, DÉF par niveau, RÉS, robustesse, Faiblesses, capacités et séquence d'IA), vagues, renforts, effets de Rupture par élément",
+    "Techniques hors combat : points de technique, non-cumul des attaques d'entrée / dimensions / états, case par perso"
   ],
   "historique": [
+    {
+      "version": "1.22.0",
+      "date": "2026-12-01",
+      "notes": [
+        "Modes : choix du niveau (Salle de l'oubli Belobog / Xianzhou, Mémoire du chaos, Fiction pure, Ombre, Arbitrage), Normale ou Stellaire, bouton Simuler : meilleures équipes par moitié avec p10 / médiane / p90",
+        "Simulation : vrais ennemis du jeu (PV, DÉF par niveau, RÉS, robustesse, Faiblesses, capacités et séquence d'IA), vagues, renforts, effets de Rupture par élément",
+        "Techniques hors combat : points de technique, non-cumul des attaques d'entrée / dimensions / états, case par perso"
+      ]
+    },
     {
       "version": "1.21.0",
       "date": "2026-12-01",

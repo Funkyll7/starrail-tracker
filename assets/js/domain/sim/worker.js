@@ -11,6 +11,7 @@ import { equipePourSim } from "./profils.js";
 import { optimiser } from "./palier.js";
 import { optimiserTout } from "./optimiseur.js";
 import { criblerMorceau, finir, rechercheLocale, completerBuffs } from "./recherche.js";
+import { meilleuresEquipes } from "./modes.js";
 
 self.onmessage = (e) => {
   const { id, type, data } = e.data;
@@ -31,6 +32,8 @@ self.onmessage = (e) => {
       res = criblerMorceau(data);
     } else if (type === "finir") {
       res = finir({ ...data, onProgress: (p) => self.postMessage({ id, type: "progres", p }) });
+    } else if (type === "mode") {
+      res = meilleuresEquipes({ ...data, onProgress: (p) => self.postMessage({ id, type: "progres", p }) });
     } else if (type === "tout") {
       res = optimiserTout({ ...data, onProgress: (p) => self.postMessage({ id, type: "progres", p }) });
     } else if (type === "optimiser") {

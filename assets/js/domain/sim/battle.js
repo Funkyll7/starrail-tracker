@@ -102,6 +102,7 @@ export class Battle {
     /** DGT sur la durée : { clé: { src, elem, mult, tours, cible, … } }. */
     this.dots = {};
     this.kits = new Set(team.map((m) => m.kit));
+    if (P.rencontre) installerRencontre(this, P.rencontre);
     for (const m of team) {
       if (!KITS[m.kit] && m.st && m.st.auto) KITS[m.kit] = creerKitAuto(m.kit, m.st.auto);
       this.allies.push(KITS[m.kit].make(this, m.st || {}));
@@ -696,6 +697,7 @@ export class Battle {
     if (this.g.sublime > 0) return true; // Sublimation (Anaxa) : toutes les Faiblesses
     if (this.g.implant && this.g.implant[target] && this.g.implant[target][elem] > 0) return true;
     if (elem === "quantum" && this.g.archerE2 > 0) return true; // Archer E2 : Faiblesse quantique
+    if (this.enc) { const e = this.enc.slot(target); return !!(e && e.faibles.has(elem)); }
     if (target === "boss") return ["L", "R"].some((k) => this.arms[k].br && ARM_W[k].has(elem));
     return ARM_W[target].has(elem);
   }
@@ -874,8 +876,8 @@ export class Battle {
     pen += owner.resPen || 0;
     let vuln = 1 + (g.zone > 0 ? nv(tb, 0.3, "Ultra") : 0) + this.vulnJiaoqiu() + (g.vulnGen || 0) + vulnProie;
     // Braises destructrices (Nœud 2) : DGT de compétence subis +25 %, comidégâts subis +15 % (vulnérabilité).
-    if (kind === "skill") vuln += 0.25;
-    if (kind === "elation") vuln += 0.15;
+    if (kind === "skill" && !this.enc) vuln += 0.25;
+    if (kind === "elation" && !this.enc) vuln += 0.15;
     const hy = this.get("hysilens");
     if (g.hysVuln > 0) vuln += nv(hy, 0.2, "BPSkill");
     if (g.lukaVuln > 0 && targets[0][0] === "boss") vuln += nv(this.get("luka"), 0.2, "Ultra");
@@ -1074,6 +1076,7 @@ export class Battle {
     // … ni des bonus de DGT : (1 + Allégresse) × Panache × (1 + « s'égaient »).
     if (ela) dmg = (1 + (o.allegresse ?? allegresse(this, owner))) * plMult(o.elation) * (1 + egaie(this, owner, o) + ((owner.dmgKind && owner.dmgKind.elation) || 0));
     let total = 0;
+    let totalBoucle = 0;
     // Soutien de Mem : DGT réels = 28 % des DGT infligés (+6 % à l'E4 du Pionnier).
     const rmcU = this.get("rmc");
     let tru = 1;
@@ -1085,6 +1088,10 @@ export class Battle {
     for (const [tgt, m, tg] of targets) {
       const crit = !dot && this.rand() < cr ? 1 + cd : 1;
       if (crit > 1 && attack) a.lcCritAction = true;
+      if (this.enc) {
+        total += encCoup(this, { tgt, m, tg, crit, base, dmg, ign, pen, vuln, over, tru, extra_mult, owner, elem, brkEff, ignore_weak, o, kind, ela });
+        continue;
+      }
       const resm = 1 - RES[elem] + pen;
       const nw = tgt === "boss" ? this.nweak() : 2;
       let bossm = (this.broken ? 2.0 : 0.5) * (0.8 + 0.05 * nw) * (this.broken ? 1.0 : 0.9);
@@ -1132,6 +1139,7 @@ export class Battle {
         }
       }
     }
+    totalBoucle = total;
     // Dégâts additionnels : zone de Tribbie, concerto de Robin.
     if (attack && g.zone > 0 && tb && a.name !== "tribbie") {
       // DGT additionnels de la zone : 12 % des PV max de Tribbie PAR cible touchée.
@@ -1159,7 +1167,9 @@ export class Battle {
     if (re && E(re, 1) && this.gaz) re.e1Rec = (re.e1Rec || 0) + total; // Robin • Estivaria E1 : les Gazouilleurs enregistrent
     if (g.cyreneZone > 0) total *= 1.24; // zone de Cyrène : 24 % de DGT réels par instance
     if (this.enAha) this.ahaDegats = (this.ahaDegats || 0) + total;
-    this.pool -= total;
+    if (this.enc) this.enc.degats(targets[0][0], total - totalBoucle); // le reste (additionnels) : sur la cible principale
+    else this.pool -= total;
+    (this.dgtPar ||= {})[owner.name] = (this.dgtPar[owner.name] || 0) + total; // répartition des DGT par perso
     if (attack) lcApresCoup(this, a, owner, targets, elem, kind);
     if (attack && a.lcEnergieCible) this.gain(a, a.lcEnergieCible * Math.min(3, targets.length));
     if (attack && a.lcEnergieAtt && !a.lcEnergieAttFait) {
@@ -1529,6 +1539,7 @@ export class Battle {
    * de glace (talent) ; Ivresse de Gallagher : +12 %.
    */
   degatsRupture(u, elem, robMax, tgt = "boss", facteur = 1) {
+    if (this.enc) return encRupture(this, u, elem, robMax, tgt, facteur);
     const mult = (x, el) => {
       // Brigade de fer 4p : Rupture ≥ 150 % → DGT de rupture ignorent 10 % de DÉF.
       const ignC = x.cavalerie > 0 && x.brk >= 1.5 ? 0.1 : 0;
@@ -1939,24 +1950,7 @@ export class Battle {
         ahaInstant(this);
         this.acteur = null;
         if (u.av <= 0) u.av = 10000 / u.spd;
-      } else {
-        if (this.buff === "innervation" && !u.mem && u.hp <= u.max * 0.01) this.heal(u, u.max * 0.15);
-        this.debutTour(u);
-        this.acteur = u;
-        this.pcAction = false;
-        if (!hnAllie(this, u)) KITS[u.name].turn(this, u);
-        this.acteur = null;
-        for (const k of Object.keys(u.buffs)) {
-          u.buffs[k] -= 1;
-          if (u.buffs[k] <= 0) {
-            delete u.buffs[k];
-            // Bouclier de March 7th (Préservation) arrivé à expiration : ce qu'il en reste disparaît.
-            if (k === "m7pBouclier") u.shield = Math.max(0, (u.shield || 0) - (u.m7pSh || 0));
-          }
-        }
-        if (u.alive && u.av <= 0) u.av = 10000 / u.spd;
-        this.finTour(u);
-      }
+      } else this.tourAllie(u);
       if (reB && !this.g.reSoinTour) {
         // Premier bouclier accordé pendant ce tour → +1 d'entrain (et Rythme s'il protège Robin / les Gazouilleurs).
         const apres = this.allies.map((x) => x.shield || 0).concat(this.gaz ? [this.gaz.shield || 0] : []);
@@ -1985,6 +1979,26 @@ export class Battle {
       }
     }
     return null;
+  }
+
+  /** Tour d'un allié (ou d'un mnémesprit / d'une invocation) : début de tour, kit, buffs, fin de tour. */
+  tourAllie(u) {
+    if (this.buff === "innervation" && !u.mem && u.hp <= u.max * 0.01) this.heal(u, u.max * 0.15);
+    this.debutTour(u);
+    this.acteur = u;
+    this.pcAction = false;
+    if (!hnAllie(this, u)) KITS[u.name].turn(this, u);
+    this.acteur = null;
+    for (const k of Object.keys(u.buffs)) {
+      u.buffs[k] -= 1;
+      if (u.buffs[k] <= 0) {
+        delete u.buffs[k];
+        // Bouclier de March 7th (Préservation) arrivé à expiration : ce qu'il en reste disparaît.
+        if (k === "m7pBouclier") u.shield = Math.max(0, (u.shield || 0) - (u.m7pSh || 0));
+      }
+    }
+    if (u.alive && u.av <= 0) u.av = 10000 / u.spd;
+    this.finTour(u);
   }
 
   /** Début du tour d'un allié : effets de cônes. */
@@ -8331,7 +8345,7 @@ function lcApresCoup(s, a, owner, targets, elem, kind) {
     s.gain(u, u.lcCogs);
   }
   // Montage du rêve : +x énergie en attaquant un ennemi en Rupture, 2 fois par tour.
-  const enRupture = targets.some(([c]) => (c === "boss" ? s.broken : s.arms[c] && s.arms[c].br));
+  const enRupture = targets.some(([c]) => (s.enc ? !!(s.enc.slot(c) && s.enc.slot(c).broken) : c === "boss" ? s.broken : s.arms[c] && s.arms[c].br));
   if (u.lcMontage && enRupture) {
     if (u.lcMontageT !== s.acteur) {
       u.lcMontageT = s.acteur;
@@ -9846,3 +9860,454 @@ function appliquerTechniques(s) {
     t.f(s, u, ctx);
   }
 }
+
+/* ============================================================================================
+ * RENCONTRES GÉNÉRIQUES (Mémoire du chaos, Fiction pure, Ombre apocalyptique, Arbitrage d'anomalie,
+ * Salle de l'oubli) : vrais ennemis du jeu (PV, ATQ, DÉF par niveau, VIT, RÉS, robustesse,
+ * Faiblesses, capacités et séquence d'IA), vagues, renforts, cycles.
+ *
+ * Les kits visent trois « emplacements » : « boss » (la cible principale), « L » et « R » (ses
+ * voisins sur le terrain). En mode rencontre, ces emplacements désignent les ennemis présents :
+ * cible principale = l'élite / le boss s'il y en a un (sinon l'ennemi le plus résistant), voisins =
+ * les ennemis à côté d'elle. Dégâts, robustesse et Ruptures sont comptés ennemi par ennemi avec
+ * les formules du jeu (DÉF selon le niveau, RÉS par élément, 0,9 hors Rupture, effets de Rupture).
+ * Limite assumée : les malus d'ennemis posés « sur le boss » par les kits s'appliquent à tous.
+ * ============================================================================================ */
+const RANGS_ELITE = new Set(["Elite", "LittleBoss", "BigBoss"]);
+const CHAMP_MAX = 5;
+let encId = 0;
+
+class Ennemi {
+  constructor(d, cles) {
+    this.id = ++encId;
+    this.d = d;
+    this.cle = cles;
+    this.name = `ennemi${this.id}`;
+    this.nom = d.nom;
+    this.niv = d.niveau || 80;
+    this.max = d.pv;
+    this.hp = d.pv;
+    this.atq = d.atq;
+    this.df = d.def;
+    this.spd = d.vit;
+    this.vitBase = d.vit;
+    this.av = (10000 / this.spd) * (d.delaiInitial || 1);
+    this.toughMax = d.robustesse || 0;
+    this.tough = this.toughMax;
+    this.broken = false;
+    this.faibles = new Set(d.faiblesses || []);
+    this.res = d.res || {};
+    this.resEff = d.resEffets || 0;
+    this.elite = RANGS_ELITE.has(d.rang);
+    this.alive = true;
+    this.iSeq = 0;
+    this.buffs = {};
+    this.gel = 0;
+    this.intrication = 0;
+    this.saignementCap = 0;
+  }
+}
+
+class Rencontre {
+  /**
+   * cfg = { mode, vagues: [[données d'ennemis]], cycles, scoreMode, fiction?, particularites? }
+   */
+  constructor(s, cfg) {
+    this.s = s;
+    this.cfg = cfg;
+    this.mode = cfg.mode || "chaos";
+    this.vagues = cfg.vagues;
+    this.iVague = -1;
+    this.champ = [];
+    this.file = [];
+    this.morts = 0;
+    this.mortsVague = 0;
+    this.points = 0;
+    this.pointsVague = [];
+    this.finie = false;
+    this.cible = null;
+    this.vide = { name: "vide", av: 1e9, spd: 1, alive: false, hp: 0, max: 1, buffs: {} };
+    this.nouvelleVague();
+  }
+
+  nouvelleVague() {
+    this.iVague += 1;
+    this.mortsVague = 0;
+    if (this.iVague >= this.vagues.length) {
+      this.finie = true;
+      return;
+    }
+    const liste = this.vagues[this.iVague].map((d) => new Ennemi(d.d || d, d.cle));
+    this.file = liste;
+    this.champ = [];
+    this.remplir();
+    this.cible = null;
+    this.choisirCible();
+    // Vague de Fiction pure : l'élite « liée » (Agrégat fictif, élite de vague 2 / 3) donne les points.
+    this.lie = this.mode === "fiction" ? this.champ.find((e) => e.elite) || null : null;
+    if (this.s.techVagues && this.iVague > 0) for (const f of this.s.techVagues) f(); // techniques « au début de chaque vague »
+  }
+
+  remplir() {
+    while (this.champ.length < CHAMP_MAX && this.file.length) {
+      const e = this.file.shift();
+      e.av = (10000 / e.spd) * (e.d.delaiInitial || 1);
+      this.champ.push(e);
+    }
+  }
+
+  vivants() {
+    return this.champ.filter((e) => e.alive);
+  }
+
+  choisirCible() {
+    const v = this.vivants();
+    if (this.cible && this.cible.alive) return this.cible;
+    v.sort((a, b) => (b.elite - a.elite) || (b.hp - a.hp));
+    this.cible = v[0] || null;
+    return this.cible;
+  }
+
+  /** Ennemi d'un emplacement (« boss », « L », « R ») ou ennemi donné directement. */
+  slot(k) {
+    if (k instanceof Ennemi) return k.alive ? k : null;
+    const c = this.choisirCible();
+    if (!c) return null;
+    if (k === "boss") return c;
+    const v = this.vivants();
+    const i = v.indexOf(c);
+    if (k === "L") return v[i - 1] || null;
+    if (k === "R") return v[i + 1] || null;
+    return null;
+  }
+
+  pvTotal() {
+    return this.vivants().reduce((t, e) => t + e.hp, 0) + this.file.reduce((t, e) => t + e.hp, 0);
+  }
+
+  pvMaxTotal() {
+    return Math.max(1, this.vivants().reduce((t, e) => t + e.max, 0) + this.file.reduce((t, e) => t + e.max, 0));
+  }
+
+  /** DGT déjà calculés appliqués à un ennemi (ou à la cible principale). */
+  degats(k, d) {
+    if (!(d > 0)) return;
+    const e = this.slot(k) || this.slot("boss");
+    if (!e) return;
+    this.blesser(e, d);
+  }
+
+  blesser(e, d, sansPoints = false) {
+    if (!e.alive || !(d > 0)) return;
+    const avant = e.hp;
+    e.hp = Math.max(0, e.hp - d);
+    if (this.mode === "fiction" && e === this.lie && !sansPoints) this.pointsLie(avant - e.hp);
+    if (e.hp <= 0) this.mort(e);
+  }
+
+  /** Fiction pure : points selon les PV retirés à l'ennemi lié (vague 1 : 8 000, vagues 2 / 3 : 16 000). */
+  pointsLie(retire) {
+    const cap = this.iVague === 0 ? 8000 : 16000;
+    const p = (retire / this.lie.max) * cap;
+    this.pointsVague[this.iVague] = Math.min(cap, (this.pointsVague[this.iVague] || 0) + p);
+  }
+
+  mort(e) {
+    e.alive = false;
+    e.hp = 0;
+    this.morts += 1;
+    this.mortsVague += 1;
+    const s = this.s;
+    for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === e) delete s.dots[k];
+    s.say(`${e.nom} vaincu`);
+    if (s.ennemiVaincu) s.ennemiVaincu(s.acteur || null);
+    if (this.mode === "fiction" && this.lie && e !== this.lie && this.lie.alive) {
+      // Vague 1 : l'Agrégat fictif perd 5 % par ennemi vaincu ; vagues 2 / 3 : 3 % des PV max en DGT réels.
+      this.blesser(this.lie, this.lie.max * (this.iVague === 0 ? 0.05 : 0.03));
+    }
+    if (this.mode === "fiction" && this.lie === e) {
+      // L'ennemi lié tombe : la vague se termine (les autres partent avec lui).
+      for (const x of this.champ) x.alive = false;
+      this.file = [];
+    } else if (this.mode === "arbitrage" && this.cfg.elitesSeules && e.elite && !this.champ.concat(this.file).some((x) => x.alive && x.elite)) {
+      for (const x of this.champ) x.alive = false; // « Sous bonne garde » : les autres tombent avec les élites
+      this.file = [];
+    }
+    this.champ = this.champ.filter((x) => x.alive);
+    if (this.mode === "fiction" && this.file.length === 0 && this.lie && this.lie.alive) {
+      // Renforts continus : la liste de la vague recommence.
+      this.file = this.vagues[this.iVague].filter((d) => !RANGS_ELITE.has((d.d || d).rang)).map((d) => new Ennemi(d.d || d, d.cle));
+    }
+    this.remplir();
+    if (this.cible === e) this.cible = null;
+    if (!this.vivants().length && !this.file.length) this.nouvelleVague();
+    else this.choisirCible();
+  }
+
+  /** Rupture de faiblesse d'un ennemi : retard de 25 %, DGT de rupture et effet de l'élément. */
+  casser(e, par, elem) {
+    const s = this.s;
+    e.broken = true;
+    e.tough = 0;
+    const be = 1 + (par ? par.brk || 0 : 0);
+    e.av += (0.25 * 10000) / e.spd;
+    if (par) {
+      const k = this.cleDe(e);
+      s.degatsRupture(par, elem, e.toughMax, k, 1);
+      const L = NIV80;
+      const toughM = 0.5 + e.toughMax / 40;
+      switch (elem) {
+        case "phys": {
+          const cap = 2 * L * toughM;
+          const v = Math.min(cap, e.max * (e.elite ? 0.07 : 0.16));
+          s.poserDot(`rupt:phys:${e.id}`, { src: par, elem: "phys", mult: () => v * be / Math.max(1, par.atk), tours: 2, cible: k, ennemi: e, rupture: true });
+          break;
+        }
+        case "fire": s.poserDot(`rupt:fire:${e.id}`, { src: par, elem: "fire", mult: () => L * be / Math.max(1, par.atk), tours: 2, cible: k, ennemi: e, rupture: true }); break;
+        case "light": s.poserDot(`rupt:light:${e.id}`, { src: par, elem: "light", mult: () => 2 * L * be / Math.max(1, par.atk), tours: 2, cible: k, ennemi: e, rupture: true }); break;
+        case "wind": s.poserDot(`rupt:wind:${e.id}`, { src: par, elem: "wind", mult: () => (e.elite ? 3 : 1) * L * be / Math.max(1, par.atk), tours: 2, cible: k, ennemi: e, rupture: true }); break;
+        case "ice": e.gel = 1; e.gelDgt = { src: par, v: L * be }; break;
+        case "quantum": e.av += (0.2 * be * 10000) / e.spd; e.intrication = { src: par, n: 1, v: 0.6 * L * be * toughM }; break;
+        case "imag": e.av += (0.3 * be * 10000) / e.spd; e.prison = 1; e.spd = e.vitBase * 0.9; break;
+        default: break;
+      }
+    }
+    s.say(`Rupture : ${e.nom} (${elem})`);
+    if (s.surRupture) s.surRupture(par);
+    if (this.cfg.inebranlable && estBoss(e)) {
+      // Braises destructrices : Rupture d'un ennemi avec Protection inébranlable → tous les ultimes partent.
+      for (const a of s.allies) if (a.alive && !a.parti) KITS[a.name].ult(s, a, true);
+    }
+  }
+
+  cleDe(e) {
+    for (const k of ["boss", "L", "R"]) if (this.slot(k) === e) return k;
+    return e;
+  }
+
+  /** Cycle en cours (1er cycle = 150 AV, puis 100 AV). */
+  cycle(t = this.s.t) {
+    return t <= 150 ? 1 : 1 + Math.ceil((t - 150) / 100);
+  }
+}
+
+/** Branche la rencontre sur une instance de Battle (emplacements, PV, robustesse…). */
+function installerRencontre(s, cfg) {
+  const enc = new Rencontre(s, cfg);
+  s.enc = enc;
+  s.buff = cfg.buff || null;
+  const def = (k, get, set) => Object.defineProperty(s, k, { get, set: set || (() => {}), configurable: true, enumerable: true });
+  def("pool", () => enc.pvTotal(), (v) => { const d = enc.pvTotal() - v; if (d > 0) enc.degats("boss", d); });
+  def("H", () => enc.pvMaxTotal());
+  def("broken", () => !!(enc.slot("boss") && enc.slot("boss").broken), (v) => { const c = enc.slot("boss"); if (c) c.broken = !!v; });
+  def("tough", () => (enc.slot("boss") ? enc.slot("boss").tough : 0), (v) => { const c = enc.slot("boss"); if (c && !c.broken) c.tough = v; });
+  def("boss", () => enc.slot("boss") || enc.vide);
+  def("armu", () => enc.slot("L") || enc.slot("R") || enc.vide);
+  def("frag", () => false);
+  def("bubble", () => 0);
+  const bras = (k) => ({ get br() { return !enc.slot(k); }, set br(v) {}, get t() { const e = enc.slot(k); return e ? e.tough : 0; }, set t(v) { const e = enc.slot(k); if (e && !e.broken) e.tough = v; } });
+  s.arms = { L: bras("L"), R: bras("R") };
+  s.fracPV = () => { const c = enc.slot("boss"); return c ? c.hp / c.max : 0; };
+  s.check = () => {};
+  s.dette = () => 0;
+  const poser = s.poserDot.bind(s);
+  s.poserDot = (cle, d) => {
+    if (!d.ennemi) d.ennemi = enc.slot(d.cible || "boss");
+    if (!d.ennemi) return;
+    poser(`${cle}#${d.ennemi.id}`, d);
+  };
+  return enc;
+}
+
+/** DGT d'une frappe sur un ennemi de la rencontre (formules du jeu). */
+function encCoup(s, x) {
+  const enc = s.enc;
+  const e = enc.slot(x.tgt);
+  if (!e) return 0;
+  const lvA = 80;
+  const defm = (lvA + 20) / ((e.niv + 20) * Math.max(0, 1 - x.ign) + lvA + 20);
+  const res = Math.max(-1, Math.min(0.9, (e.res[x.elem] || 0) - x.pen));
+  const resm = 1 - res;
+  const brm = e.broken ? 1 : 0.9;
+  const mitig = (enc.cfg.armure && e.armure > 0 ? 1 - 0.15 * e.armure : 1);
+  const bonusMode = (enc.cfg.bonusElem && enc.cfg.bonusElem[x.elem]) || 0; // bénédiction de l'étage (Turbulence mémorielle…)
+  let d = x.base * x.m * (x.dmg + (x.ela ? 0 : bonusMode)) * x.crit * defm * resm * x.vuln * brm * x.over * x.tru * x.extra_mult * (x.o.extra2 || 1) * mitig;
+  if (enc.surge > 0) d *= 1.5;
+  d *= facteurEnnemi(enc, e);
+  // Robustesse et Rupture.
+  if (x.tg > 0) {
+    const faible = x.ignore_weak || s.hasWeak(e, x.elem) || x.o.faible;
+    if (e.broken) {
+      const sb = (x.owner.superRupture > 0 ? x.owner.superRupture : 0) + (s.has("fugue") ? 1 : 0) + (s.g.soutienScene > 0 ? 1 : 0)
+        + (x.owner.name === "rappa" && x.owner.sceau && T(x.owner, 2) ? 0.6 : 0) + (s.has("dahlia") && s.g.partenaire === x.owner.name ? 0.6 : 0);
+      if (sb) d += NIV80 * ((x.tg * x.brkEff) / 10) * (1 + x.owner.brk) * sb * defm * resm * x.vuln;
+    } else if (faible) {
+      e.tough -= x.tg * x.brkEff;
+      if (e.tough <= 0) {
+        enc.blesser(e, d);
+        if (e.alive) enc.casser(e, x.owner, x.elem);
+        return d;
+      }
+    }
+  }
+  enc.blesser(e, d);
+  return d;
+}
+
+const estBoss = (e) => e.d.rang === "LittleBoss" || e.d.rang === "BigBoss";
+/**
+ * Multiplicateur propre à l'ennemi : calage global (cfg.facteur, voir data/modes/calage.json) et,
+ * en Ombre apocalyptique, Protection inébranlable du boss (−50 % hors Rupture, +100 % en Rupture).
+ */
+function facteurEnnemi(enc, e) {
+  let f = enc.cfg.facteur || 1;
+  if (enc.cfg.inebranlable && estBoss(e)) f *= e.broken ? 2 : 0.5;
+  return f;
+}
+
+/** DGT de rupture sur un ennemi de la rencontre. */
+function encRupture(s, u, elem, robMax, tgt, facteur) {
+  const e = s.enc.slot(tgt);
+  if (!e) return;
+  const mult = (x, el) => {
+    const ign = Math.min(1, (x.defIgn || 0) + ((x.defIgnKind && x.defIgnKind.rupture) || 0) + (x.cavalerie > 0 && x.brk >= 1.5 ? 0.1 : 0));
+    const defm = 100 / ((e.niv + 20) * (1 - ign) + 100);
+    const resm = 1 - Math.max(-1, Math.min(0.9, (e.res[el] || 0) - (s.g.numi > 0 ? 0.24 : 0) - (s.g.rmult > 0 ? 0.25 : 0)));
+    const vuln = 1 + (s.g.zone > 0 ? 0.3 : 0) + (s.g.jq > 0 ? 0.35 : 0) + (s.g.besot > 0 ? 0.12 : 0) + (s.g.embrume > 0 ? 0.25 : 0) + (s.g.vulnGen || 0) + techSomme(s, "vuln", el);
+    const kindB = (x.dmgKind && x.dmgKind.rupture) || 0;
+    return NIV80 * MULT_ELEM[el] * (0.5 + robMax / 40) * (1 + x.brk + kindB) * defm * resm * vuln * (x.over > 0 ? 0.1 : 1);
+  };
+  let total = facteur * mult(u, elem);
+  const rm = s.get("ruanmei");
+  if (rm) total += (nv(rm, 1.2, "Talent") + (E(rm, 6) ? 2 : 0)) * mult(rm, "ice");
+  total *= facteurEnnemi(s.enc, e) * (s.enc.cfg.inebranlable && estBoss(e) ? 1.15 : 1);
+  s.enc.blesser(e, total);
+  s.say(`DGT de rupture (${elem}) sur ${e.nom} : ${Math.round(total)}`);
+}
+
+/** Tour d'un ennemi : sortie de Rupture, DoT, gel, puis la capacité suivante de sa séquence d'IA. */
+function tourEnnemi(s, e, CAP) {
+  const enc = s.enc;
+  // DoT au début du tour de l'ennemi.
+  for (const [k, d] of Object.entries(s.dots)) {
+    if (d.ennemi !== e) continue;
+    const slot = enc.cleDe(e);
+    d.cible = slot;
+    s.dotFrappe(d, 1);
+    if (d.tick) d.tick(s, d);
+    d.tours -= 1;
+    if (d.tours <= 0) delete s.dots[k];
+    if (!e.alive) return;
+  }
+  if (e.intrication) {
+    const it = e.intrication;
+    enc.blesser(e, it.v * Math.min(5, it.n));
+    e.intrication = 0;
+    if (!e.alive) return;
+  }
+  if (e.prison) { e.prison = 0; e.spd = e.vitBase; }
+  if (e.broken) {
+    e.broken = false;
+    e.tough = e.toughMax; // sortie de Rupture : robustesse rétablie, puis l'ennemi agit
+  }
+  if (e.gel > 0) {
+    e.gel = 0;
+    if (e.gelDgt) enc.blesser(e, e.gelDgt.v);
+    e.av += (0.5 * 10000) / e.spd; // dégel : action retardée de 50 %
+    s.say(`${e.nom} gelé : tour perdu`);
+    return;
+  }
+  for (const k of Object.keys(e.buffs)) if (--e.buffs[k] <= 0) delete e.buffs[k];
+  iaEnnemi(s, e, CAP);
+}
+
+/**
+ * IA d'un ennemi : il enchaîne les capacités de sa séquence (AISkillSequence du jeu) en boucle,
+ * en sautant celles qui ne frappent pas. Cible unique : tirage au prorata de l'aggro (Voie) ;
+ * diffusion : la cible et ses voisins ; « tous » : toute l'équipe.
+ */
+function iaEnnemi(s, e, CAP) {
+  const caps = (e.d.sequence && e.d.sequence.length ? e.d.sequence : e.d.competences || []).map((id) => CAP[id]).filter((c) => c && c.elem && c.params && c.params[0] > 0);
+  if (!caps.length) return;
+  const c = caps[e.iSeq % caps.length];
+  e.iSeq += 1;
+  const live = s.cibles();
+  if (!live.length) return;
+  const fA = s.reducBoss(true);
+  const fP = s.reducBoss(false);
+  const m0 = c.params[0];
+  const texte = c.texte || "";
+  // « DGT d'atrophie » : un % des PV max de la cible (ni ATQ ni DÉF) ; « répartis de manière
+  // équitable » : le multiplicateur total est partagé entre les cibles touchées.
+  const atrophie = /atrophie/i.test(texte);
+  const reparti = /répartis/i.test(texte);
+  const coup = (a, mult, nb = 1) => {
+    const m = reparti ? mult / Math.max(1, nb) : mult;
+    if (atrophie) s.lose(a, a.max * Math.min(1.5, m) * fP * s.reducSubie(a, "ennemi"));
+    else {
+      const df = dfEff(a);
+      const defm = 1 - df / (df + 200 + 10 * e.niv);
+      const resm = 1 - ((a.resElem && a.resElem[c.elem]) || 0);
+      s.lose(a, e.atq * m * defm * resm * fA * s.reducSubie(a, "ennemi"));
+    }
+    s.gain(a, c.energie || 5);
+  };
+  let cibles = [];
+  if (c.cible === "tous") {
+    cibles = live;
+    for (const a of live) coup(a, m0, live.length);
+  } else if (c.cible === "diffusion") {
+    const a = s.cibleBoss(live);
+    const i = live.indexOf(a);
+    cibles = [a, live[i - 1], live[i + 1]].filter(Boolean);
+    coup(a, m0);
+    for (const b of cibles.slice(1)) coup(b, c.params[1] > 0 && c.params[1] < m0 ? c.params[1] : m0 * 0.5);
+  } else if (c.cible === "aleatoire") {
+    const n = Math.max(1, Math.round(c.params[1] || 3));
+    for (let i = 0; i < n; i++) { const a = live[Math.floor(s.rand() * live.length)]; cibles.push(a); coup(a, m0); }
+  } else {
+    const a = s.cibleBoss(live);
+    cibles = [a];
+    coup(a, m0);
+  }
+  s.say(`${e.nom} : ${c.nom || "attaque"} (${c.cible})`);
+  s.apresAttaqueEnnemie("boss", cibles);
+}
+
+/** Déroule une rencontre (une moitié). Renvoie { av, cycles, vaincu, points, morts, ko }. */
+function runRencontre(s, CAP, limiteAV) {
+  const enc = s.enc;
+  let it = 0;
+  while (!enc.finie && s.t < limiteAV && it < 40000) {
+    it += 1;
+    const units = [];
+    for (const a of s.allies) if (a.alive && !a.parti) units.push(a);
+    for (const x of s.extra) if (x.alive) units.push(x);
+    const ennemis = enc.vivants();
+    units.push(...ennemis);
+    if (!s.allies.some((a) => a.alive)) break;
+    let u = units[0];
+    for (const x of units) if (x.av < u.av) u = x;
+    const dt = Math.max(0, u.av);
+    if (s.t + dt > limiteAV) { s.t = limiteAV; break; }
+    s.t += dt;
+    for (const x of units) x.av -= dt;
+    if (u instanceof Ennemi) {
+      s.acteur = null;
+      if (s.g.tech) for (const m of s.g.tech) if (u === enc.slot("boss")) m.n -= 1;
+      tourEnnemi(s, u, CAP);
+      if (u.alive) u.av = 10000 / u.spd + Math.max(0, u.av);
+    } else if (u === s.aha) {
+      s.acteur = u;
+      ahaInstant(s);
+      s.acteur = null;
+      if (u.av <= 0) u.av = 10000 / u.spd;
+    } else s.tourAllie(u);
+  }
+  const ko = s.allies.filter((a) => !a.alive).length;
+  const nv = enc.vagues.length;
+  const progres = enc.finie ? 1 : Math.min(1, (enc.iVague + 1 - enc.pvTotal() / enc.pvMaxTotal()) / Math.max(1, nv));
+  return { av: s.t, cycles: enc.cycle(Math.max(0.001, s.t)), vaincu: enc.finie, morts: enc.morts, ko, progres, points: enc.pointsVague.reduce((t, v) => t + (v || 0), 0) };
+}
+
+export { Ennemi, Rencontre, runRencontre };

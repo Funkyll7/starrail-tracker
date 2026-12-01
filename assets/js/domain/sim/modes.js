@@ -1,0 +1,232 @@
+/**
+ * Simulation des modes de fin de jeu sur les vrais niveaux du jeu (data/modes) :
+ * Salle de l'oubli (Belobog, Xianzhou), Mémoire du chaos, Fiction pure, Ombre apocalyptique,
+ * Arbitrage d'anomalie, en difficulté Normale ou Stellaire (nœud supplémentaire / « Échec et mat :
+ * Désespérance »).
+ *
+ * Chaque moitié est jouée par une équipe avec le moteur de combat (battle.js, mode « rencontre ») ;
+ * le résultat est exprimé comme dans le jeu : cycles utilisés (Mémoire du chaos, Arbitrage),
+ * points (Fiction pure, Ombre apocalyptique) et étoiles obtenues.
+ */
+import { Battle, runRencontre } from "./battle.js";
+
+const ELEM_FR = { physiques: "phys", "de feu": "fire", "de glace": "ice", "de foudre": "light", "de vent": "wind", quantiques: "quantum", imaginaires: "imag" };
+
+/** Bonus d'élément lu dans le texte de la bénédiction de l'étage (« Augmente les DGT de vent de tous les alliés de 50% »). */
+export function bonusElementaire(texte) {
+  const r = {};
+  const m = /DGT (physiques|de feu|de glace|de foudre|de vent|quantiques|imaginaires) de tous les alliés de (\d+)\s?%/i.exec(texte || "");
+  if (m) r[ELEM_FR[m[1].toLowerCase()]] = Number(m[2]) / 100;
+  return r;
+}
+
+/** Cycles max et objectifs d'un niveau ; nombres lus dans les textes d'objectifs du jeu. */
+export function objectifsDe(mode, niv) {
+  const o = niv.objectifs || [];
+  const nb = (t) => { const m = /(\d[\d\s]*)/.exec(t || ""); return m ? Number(m[1].replace(/\s/g, "")) : null; };
+  return o.map((t) => ({ texte: t, valeur: nb(t), type: /restants/.test(t) ? "restants" : /cycles ou moins/.test(t) ? "auPlus" : /points/.test(t) ? "points" : /terre/.test(t) ? "ko" : "autre" }));
+}
+
+/** Construit les vagues d'une moitié avec les données d'ennemis. */
+export function vaguesDe(moitie, ENNEMIS) {
+  return (moitie.vagues || []).map((v) => v.map((cle) => ({ cle, d: ENNEMIS[cle] })).filter((x) => x.d));
+}
+
+const CYCLES_PAR_MODE = { chaos: 30, fiction: 4, ombre: 4, arbitrage: 6 };
+/** Ombre apocalyptique : jauge de 2 000 AV, boss en 2 phases (1 000 points chacune), AV restante = points. */
+const AV_OMBRE = 2000;
+
+/**
+ * Joue une moitié n fois. team : [{kit, st}] ; niv : l'étage / le niveau ; mode : chaos | fiction | ombre | arbitrage.
+ * Renvoie la distribution des résultats (p10 / médiane / p90).
+ */
+export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1) {
+  const cycles = niv.cycles || niv.tours || CYCLES_PAR_MODE[mode] || 10;
+  const limite = mode === "ombre" ? AV_OMBRE : 150 + 100 * (cycles - 1);
+  let vagues = vaguesDe(moitie, DATA.ennemis);
+  if (mode === "ombre") vagues = [vagues.flat(), vagues.flat()]; // 2 phases
+  const parts = (niv.particularites || []).map((p) => p.texte).join(" ");
+  const cfg = {
+    mode, vagues, cycles,
+    bonusElem: bonusElementaire(niv.buff && niv.buff.texte),
+    armure: /Armure tenace/.test(parts),
+    inebranlable: mode === "ombre",
+    facteur: (DATA.calage && ((DATA.calage.parMode || {})[mode] || DATA.calage.facteurDegats)) || 1,
+    elitesSeules: /Sous bonne garde/.test(parts),
+  };
+  const res = [];
+  for (let i = 0; i < n; i++) {
+    const b = new Battle(team, null, { rencontre: cfg, ptsTechnique: undefined }, seed0 + i);
+    const r = runRencontre(b, DATA.capacites, limite);
+    let points = r.points;
+    if (mode === "ombre") {
+      // 1 000 points par phase selon les PV retirés, puis l'AV restante si le boss tombe.
+      const enc = b.enc;
+      const phase = Math.min(2, enc.iVague + 1);
+      const fr = r.vaincu ? 1 : 1 - Math.min(1, enc.pvTotal() / Math.max(1, enc.pvMaxTotal()));
+      points = Math.round(1000 * (phase - 1) + 1000 * fr + (r.vaincu ? Math.max(0, AV_OMBRE - r.av) : 0));
+    }
+    res.push({ ...r, points: Math.round(points), cyclesMax: cycles });
+  }
+  const tri = (k) => res.map((x) => x[k]).sort((a, b) => a - b);
+  const q = (arr, f) => arr[Math.min(arr.length - 1, Math.floor(f * arr.length))];
+  const cyc = tri("cycles"), pts = tri("points"), pro = tri("progres");
+  return {
+    n, cyclesMax: cycles,
+    victoire: res.filter((x) => x.vaincu).length / n,
+    cycles: { p10: q(cyc, 0.1), med: q(cyc, 0.5), p90: q(cyc, 0.9) },
+    points: { p10: q(pts, 0.1), med: q(pts, 0.5), p90: q(pts, 0.9) },
+    ko: q(tri("ko"), 0.5),
+    progres: { p10: q(pro, 0.1), med: q(pro, 0.5), p90: q(pro, 0.9) },
+    bruts: res,
+  };
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Recherche des meilleures équipes pour un niveau : une équipe par moitié (2 en Mémoire du
+ * chaos / Fiction pure / Ombre, 3 en Stellaire avec le nœud supplémentaire, 1 en Arbitrage),
+ * sans perso en double. Montée de colline à partir d'une équipe par DPS, puis meilleure
+ * combinaison d'équipes disjointes, puis simulation finale (p10 / médiane / p90).
+ * ------------------------------------------------------------------------------------------ */
+import { equipePourSim } from "./profils.js";
+import { vivier } from "./recherche.js";
+
+const SOUTIENS = ["tribbie", "rmc", "sunday", "robin", "ruanmei", "bronya", "sparkle", "cyrene", "cerydra", "hyacine", "pela", "jiaoqiu", "silverwolf", "tingyun", "asta", "yukong", "hanya", "harmonie", "mcharmo"];
+const SURVIE = ["luocha", "gallagher", "aventurine", "fuxuan", "bailu", "natasha", "gepard", "danhengpermansorterrae", "lynx", "huohuo", "lingsha", "hyacine", "march7th", "mcpreserv"];
+
+/** Équipes de départ variées : chaque DPS avec une survie et deux soutiens qui tournent. */
+export function departsDivers(ids) {
+  const survie = SURVIE.filter((x) => ids.includes(x));
+  const sout = SOUTIENS.filter((x) => ids.includes(x) && !survie.includes(x));
+  const dps = ids.filter((x) => !survie.includes(x) && !sout.includes(x));
+  const out = [];
+  const vu = new Set();
+  dps.forEach((d, i) => {
+    const t = [d, survie[i % Math.max(1, survie.length)], sout[(2 * i) % Math.max(1, sout.length)], sout[(2 * i + 1) % Math.max(1, sout.length)]];
+    const u = [...new Set(t.filter(Boolean))];
+    for (const x of ids) if (u.length < 4 && !u.includes(x)) u.push(x);
+    const k = u.slice().sort().join(",");
+    if (u.length === 4 && !vu.has(k)) { vu.add(k); out.push(u); }
+  });
+  return out;
+}
+
+/** Note à maximiser : points (Fiction, Ombre) ou cycles épargnés (Mémoire du chaos, Arbitrage). */
+export function noteMoitie(mode, r) {
+  if (mode === "fiction" || mode === "ombre") return r.points.med;
+  const cyc = r.cyclesMax + 1 - r.cycles.med;
+  return r.victoire >= 0.5 ? 1000 + cyc * 1000 : r.victoire * 500 + r.progres.med * 500;
+}
+
+/** Moitiés jouées pour une difficulté : Normale (moitiés de l'étage) ou Stellaire (+ nœud supplémentaire). */
+export function moitiesDe(mode, saison, niv, difficulte = "normal") {
+  if (mode === "arbitrage") {
+    if (difficulte === "stellaire" && niv.difficile) return [{ niv: { ...niv, ...niv.difficile, objectifs: niv.difficile.objectifs }, moitie: { vagues: niv.difficile.vagues } }];
+    return [{ niv, moitie: { vagues: niv.vagues } }];
+  }
+  const l = (niv.moities || []).map((m) => ({ niv, moitie: m }));
+  if (difficulte === "stellaire") {
+    const sup = (saison.etages || []).find((e) => e.etage === 99);
+    if (sup) for (const m of sup.moities || []) l.push({ niv: { ...sup, cycles: sup.cycles || niv.cycles, tours: sup.tours || niv.tours }, moitie: m, supplementaire: true });
+  }
+  return l;
+}
+
+export function meilleuresEquipes({ mode, saison, niv, difficulte = "normal", personnages, DATA, exclus = [], nRecherche = 3, nFinal = 24, budget = 260, onProgress = () => {} }) {
+  const ids = vivier(personnages, exclus);
+  const parties = moitiesDe(mode, saison, niv, difficulte);
+  const cache = new Map();
+  let faits = 0;
+  const total = budget * parties.length;
+  const evaluer = (membres, k, n = nRecherche) => {
+    const cle = `${k}|${n}|${membres.slice().sort().join(",")}`;
+    if (!cache.has(cle)) {
+      const { team } = equipePourSim(membres, personnages);
+      const p = parties[k];
+      const r = simulerMoitie(team, mode, p.niv, p.moitie, DATA, n, 7 + k * 101);
+      delete r.bruts;
+      cache.set(cle, { membres: membres.slice(), r, note: noteMoitie(mode, r) });
+      faits += 1;
+      if (faits % 5 === 0) onProgress({ fait: Math.min(faits, total), total });
+    }
+    return cache.get(cle);
+  };
+  const chercher = (k, idsK, budgetK) => {
+    const visites = new Map();
+    let evals = 0;
+    const ids = idsK;
+    for (const dep of departsDivers(idsK)) {
+      if (evals >= budgetK) break;
+      let cour = evaluer(dep, k);
+      evals += 1;
+      visites.set(dep.slice().sort().join(","), cour);
+      for (let pas = 0; pas < 4 && evals < budgetK; pas++) {
+        let mieux = null;
+        for (let i = 0; i < 4 && evals < budgetK; i++) for (const c of ids) {
+          if (cour.membres.includes(c) || evals >= budgetK) continue;
+          const essai = cour.membres.slice();
+          essai[i] = c;
+          const r = evaluer(essai, k);
+          evals += 1;
+          visites.set(essai.slice().sort().join(","), r);
+          if (r.note > (mieux ? mieux.note : cour.note)) mieux = r;
+        }
+        if (!mieux) break;
+        cour = mieux;
+      }
+    }
+    return [...visites.values()].sort((a, b) => b.note - a.note).slice(0, 40);
+  };
+  const candidats = parties.map((_, k) => chercher(k, ids, budget));
+  // Meilleure combinaison d'équipes sans perso en double.
+  let best = null;
+  const rec = (k, pris, acc, note) => {
+    if (k === parties.length) {
+      if (!best || note > best.note) best = { note, equipes: acc.slice() };
+      return;
+    }
+    for (const c of candidats[k]) {
+      if (c.membres.some((x) => pris.has(x))) continue;
+      const p2 = new Set(pris);
+      for (const x of c.membres) p2.add(x);
+      acc.push(c);
+      rec(k + 1, p2, acc, note + c.note);
+      acc.pop();
+    }
+  };
+  rec(0, new Set(), [], 0);
+  if (!best) {
+    // Repli glouton : la moitié 1 prend sa meilleure équipe, les suivantes cherchent parmi les persos restants.
+    const pris = new Set();
+    const acc = [];
+    let note = 0;
+    for (let k = 0; k < parties.length; k++) {
+      let c = candidats[k].find((x) => !x.membres.some((m) => pris.has(m)));
+      if (!c) {
+        const reste = ids.filter((x) => !pris.has(x));
+        if (reste.length < 4) break;
+        c = chercher(k, reste, Math.max(20, Math.round(budget / 2)))[0];
+      }
+      if (!c) break;
+      for (const m of c.membres) pris.add(m);
+      acc.push(c);
+      note += c.note;
+    }
+    if (acc.length === parties.length) best = { note, equipes: acc };
+  }
+  if (!best) return { parties: parties.length, equipes: [], message: "Pas assez de persos simulables pour former des équipes distinctes." };
+  // Simulation finale, plus de combats.
+  const equipes = best.equipes.map((c, k) => {
+    const f = evaluer(c.membres, k, nFinal);
+    return { membres: c.membres, moitie: k + 1, supplementaire: !!parties[k].supplementaire, resultat: f.r };
+  });
+  onProgress({ fait: total, total });
+  return { parties: parties.length, equipes, total: totalMode(mode, equipes) };
+}
+
+/** Total de l'étage (points ou cycles) aux trois repères p10 / médiane / p90. */
+function totalMode(mode, equipes) {
+  const somme = (k, cle) => equipes.reduce((t, e) => t + e.resultat[cle][k], 0);
+  const cle = mode === "fiction" || mode === "ombre" ? "points" : "cycles";
+  return { cle, p10: somme("p10", cle), med: somme("med", cle), p90: somme("p90", cle) };
+}

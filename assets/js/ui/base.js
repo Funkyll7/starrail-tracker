@@ -19,6 +19,7 @@ import { CONES, aS } from "../domain/sim/catalogue-cones.js";
 import { CAVERNES, PLANAIRES, TYPES_2P } from "../domain/sim/sets.js";
 import { CONES_JEU, SETS_JEU } from "../domain/sim/equipement-jeu.js";
 import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
+import { blocSimulation } from "./simmode.js";
 
 const NOM_STAT_BASE = { atk_pct: "ATQ", hp_pct: "PV", def_pct: "DÉF", cr: "CRIT", cd: "DGT CRIT", spd_pct: "VIT", spd: "VIT", ehr: "chances d'app.", res: "RÉS effets", brk: "Rupture", heal: "soins", err: "RÉG", dmg: "DGT", elation: "Allégresse" };
 const cache = new Map();
@@ -141,6 +142,7 @@ async function rendreModes(ctx, corps, fixe = null) {
     }
   }
   corps.append(s);
+  if (etage && ctx.compte) corps.append(blocSimulation(ctx, mode.id, saison, etage));
 }
 
 function blocBuff(titre, b) {

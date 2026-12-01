@@ -557,7 +557,39 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   talent de Himeko ; Charbons ardents de Jiaoqiu en Brûlure. Robin E1 et Pionnier E6
   n'étaient plus « supposées » : elles dépendent maintenant de l'eidolon réelle.
 
+- **2026-12-02** — version 1.22.0 : modes de fin de jeu simulés sur les vrais niveaux.
+  * **Techniques hors combat** (`TECHNIQUES`, `choisirTechniques` dans battle.js) : 94 persos ;
+    budget de points de technique 5 (+3 avec Phaénon / Himeko • Nova), coûts 2 / 0 ; règles de
+    non-cumul retenues (demande explicite : « certaines techniques ne se stackent pas ») :
+    une seule **attaque d'entrée** (le perso qui frappe l'ennemi), une seule **dimension**
+    (« 1 effet de dimension à la fois », texte du jeu), un seul **état d'exploration** sur les
+    ennemis (Hébété, Terrifié, Banni…) ; les **soutiens** se cumulent. Case « Lancée avant
+    chaque combat » dans l'onglet Traces de la fiche (`perso.technique`).
+  * **Moteur de rencontre** (mode `P.rencontre` de Battle) : vrais ennemis (data/modes/ennemis.json :
+    PV, ATQ, DÉF, VIT, RÉS, robustesse, Faiblesses ; capacites.json : multiplicateurs, élément,
+    énergie donnée, ciblage, texte ; séquence d'IA AISkillSequence), 5 ennemis sur le terrain et
+    renforts, vagues, cycles (150 puis 100 AV). Les emplacements « boss / L / R » des kits
+    désignent la cible principale (élite d'abord) et ses voisins. DGT avec la formule du jeu
+    (DÉF par niveau, RÉS par élément, 0,9 hors Rupture), robustesse par ennemi, effets de
+    Rupture par élément (Saignement, Brûlure, Gel, Stupéfaction, Cisaillement, Intrication,
+    Emprisonnement). Attaques ennemies : ATQ × multiplicateur (DÉF de la cible), DGT d'atrophie
+    en % des PV max, attaques « réparties » partagées entre les cibles.
+  * **Scores** : Mémoire du chaos / Arbitrage en cycles ; Fiction pure 8 000 (vague 1, Agrégat
+    fictif −5 % par ennemi vaincu) + 16 000 + 16 000 selon les PV retirés à l'ennemi lié (3 %
+    par ennemi vaincu) ; Ombre : jauge de 2 000 AV, 1 000 points par phase, AV restante si le
+    boss tombe, Protection inébranlable (−50 % / +100 % en Rupture) et ultimes à la Rupture.
+  * **Simuler** (onglet Saison de chaque mode, `ui/simmode.js`) : Normale ou Stellaire (nœud
+    supplémentaire / « Désespérance »), meilleures équipes disjointes (montée de colline depuis
+    une équipe par DPS, puis meilleure combinaison), variations p10 / médiane / p90 et étoiles.
+  * **Calage** (data/modes/calage.json) : ×3,6 sur les DGT en général (PV réels 29,7 M du boss
+    du Nœud 2 / 8,2 M effectifs du moteur dédié), ×36 en Ombre (calé sur les 4 runs réelles,
+    écart moyen ≈ 250 points). Provisoire : à recaler avec des résultats réels des autres modes.
+
 ## 9. Limites connues
+
+- Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,
+  états spéciaux, phases multiples : un seul jeu de PV par ennemi) ; malus posés « sur le boss »
+  par les kits appliqués à tous les ennemis ; IA ennemie = séquence du jeu en boucle (voir #48).
 
 - Un seul boss simulé (AS 4.7, Nœud 2). Le Nœud 1 se note mais ne se simule pas.
 - Kits simplifiés (rotations fixes, pas de choix de cible fin). Tous les persos du jeu ont

@@ -534,3 +534,17 @@ body.fiche-ouverte { overflow: hidden; }
 .bloc-technique { margin-top: 1.2rem; padding: .8rem 1rem; border: 1px solid var(--bord, #ffffff22); border-radius: 10px; background: linear-gradient(135deg, #ffffff08, transparent); }
 .bloc-technique h3 { margin: 0 0 .4rem; }
 .bloc-technique .interrupteur { display: inline-flex; gap: .5rem; align-items: center; cursor: pointer; }
+
+/* Simulation d'un niveau de mode */
+.sim-mode .options { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+.carte-equipe-mode { margin: .8rem 0; padding: .8rem 1rem; border-radius: 12px; border: 1px solid #ffffff1f;
+  background: linear-gradient(160deg, #1d2236e6, #12141fe6); box-shadow: inset 0 1px 0 #ffffff14; }
+.carte-equipe-mode header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .5rem; letter-spacing: .02em; }
+.carte-equipe-mode .portraits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.portrait-mode { margin: 0; text-align: center; }
+.portrait-mode img { width: 100%; max-width: 84px; aspect-ratio: 1; object-fit: cover; border-radius: 10px 10px 10px 2px;
+  background: radial-gradient(circle at 50% 30%, #3b3f5c, #1a1c29); border: 1px solid #d9b56a55; }
+.portrait-mode figcaption { font-size: .78rem; opacity: .85; margin-top: .2rem; }
+.variations { margin: .6rem 0 0; font-variant-numeric: tabular-nums; }
+.total-mode, .etoiles-mode { margin: .6rem 0; }
+.etoiles-mode { color: #f3d27a; }
