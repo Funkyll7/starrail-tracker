@@ -321,7 +321,7 @@ function effetsEquipement(perso, sets, cone, st, res) {
         out.push({ t: "heal", v: Math.min(aS(e.cap, cone.s), (v * res) / 100) });
         continue;
       }
-      out.push(e.tours ? { t: e.t, v, tours: e.tours } : passer(e, echelle(e, v, st), cone.s));
+      out.push(e.tours && !e.tue ? { t: e.t, v, tours: e.tours } : passer(e, echelle(e, v, st), cone.s));
     }
   }
   return out;
@@ -332,7 +332,7 @@ function passer(e, v, s = 1) {
   const o = { t: e.t, v };
   if (e.equipe) o.equipe = true;
   if (e.cible) o.cible = true;
-  for (const k of ["parEnergie", "auDela", "energieMin", "si", "debut", "seuil"]) if (e[k] !== undefined) o[k] = e[k];
+  for (const k of ["parEnergie", "auDela", "energieMin", "si", "debut", "seuil", "tue", "tours", "max"]) if (e[k] !== undefined) o[k] = e[k];
   if (e.plafondV !== undefined) o.plafondV = aS(e.plafondV, s);
   return o;
 }

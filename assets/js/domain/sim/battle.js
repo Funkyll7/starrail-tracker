@@ -296,6 +296,11 @@ export class Battle {
           v *= Math.max(0, Math.min(u.ecost || 0, seuil + e.parEnergie) - seuil);
           if (e.plafondV !== undefined) v = Math.min(v, e.plafondV);
         }
+        // Cônes déclenchés en éliminant un ennemi (mode rencontre) : appliqués dans ennemiVaincu.
+        if (e.tue) {
+          (u.lcTue ||= []).push({ t: e.t, v, tours: e.tours || 999, max: e.max || 1 });
+          continue;
+        }
         // Cônes à condition suivie en combat (cf. lcPred) : appliqués au moment du coup.
         if (e.si) {
           if (e.equipe) (this.g.lcEquipe ||= []).push({ src: u, t: e.t, v, si: e.si });
@@ -715,6 +720,7 @@ export class Battle {
     } = o;
     const g = this.g;
     const owner = a.mem ? a.owner : a;
+    this.dernierAttaquant = a;
     let cr = a.cr + cr_bonus;
     let vulnProie = 0;
     let cd = a.cd + cd_bonus;
@@ -1787,6 +1793,15 @@ export class Battle {
       this.gagnePC();
     }
     if (!tueur) return;
+    for (const l of tueur.lcTue || []) {
+      // Cônes « en éliminant un ennemi » : bonus de stat (cumuls / durée) ou soin.
+      if (l.t === "soinAtk") { this.heal(tueur, l.v * tueur.atk); continue; }
+      const actifs = (tueur.lcTemp || []).filter((b) => b.tag === l && b.fin > (tueur.toursJoues || 0));
+      if (actifs.length >= l.max) { actifs.sort((x, y) => x.fin - y.fin)[0].fin = (tueur.toursJoues || 0) + l.tours; continue; }
+      if (l.t === "spdPct") changerVit(tueur, l.v * tueur.vitBase);
+      else this.effetGenerique(tueur, l.t, l.v);
+      (tueur.lcTemp ||= []).push({ t: l.t === "spdPct" ? "spd" : l.t, v: l.t === "spdPct" ? l.v * tueur.vitBase : l.v, fin: (tueur.toursJoues || 0) + l.tours, tag: l });
+    }
     if (tueur.name === "seele" && T(tueur, 1)) { // « Ombre dans la nuit » : +50 % DGT, 3 cumuls, 3 tours
       tueur.seeleOmbre = Math.min(3, (tueur.seeleOmbre || 0) + 1);
       tueur.buffs.seeleOmbre = 3;
@@ -9657,7 +9672,7 @@ function techDgt(s, u, mult, elem, cibles, o = {}) {
 /** Buff de stat temporaire (expire après `n` tours de l'unité). */
 function techTempo(s, x, t, v, n) {
   s.effetGenerique(x, t, v);
-  (x.lcTemp ||= []).push({ t, v, fin: n });
+  (x.lcTemp ||= []).push({ t, v, fin: (x.toursJoues || 0) + n });
 }
 /** Malus ennemi générique : t = def | vuln | vit | atk | dgt ; `n` tours du boss. */
 function techMalus(s, t, v, n, elem = null) {
@@ -10020,7 +10035,7 @@ class Rencontre {
     const s = this.s;
     for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === e) delete s.dots[k];
     s.say(`${e.nom} vaincu`);
-    if (s.ennemiVaincu) s.ennemiVaincu(s.acteur || null);
+    if (s.ennemiVaincu) s.ennemiVaincu(s.dernierAttaquant || s.acteur || null);
     if (this.mode === "fiction" && this.lie && e !== this.lie && this.lie.alive) {
       // Vague 1 : l'Agrégat fictif perd 5 % par ennemi vaincu ; vagues 2 / 3 : 3 % des PV max en DGT réels.
       this.blesser(this.lie, this.lie.max * (this.iVague === 0 ? 0.05 : 0.03));

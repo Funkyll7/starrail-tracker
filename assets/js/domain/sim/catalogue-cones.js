@@ -236,6 +236,26 @@ for (const [id, c] of Object.entries(CONES_JEU)) {
   });
 }
 
+/*
+ * Cônes dont l'effet se déclenche en éliminant un ennemi (textes du jeu, valeurs S1 → S5) :
+ * actifs dans les rencontres à plusieurs ennemis (modes de fin de jeu), sans effet sur un boss seul.
+ */
+const EFFETS_ELIMINATION = {
+  20007: [{ t: "atkPct", v: [0.24, 0.3, 0.36, 0.42, 0.48], tue: true, tours: 3 }], // Flèche plongeante
+  20014: [{ t: "spdPct", v: [0.1, 0.12, 0.14, 0.16, 0.18], tue: true, tours: 2 }], // Résistance
+  21019: [{ t: "cr", v: [0.12, 0.15, 0.18, 0.21, 0.24], tue: true, tours: 3 }], // Sous le ciel bleu
+  21020: [{ t: "cd", v: [0.24, 0.3, 0.36, 0.42, 0.48], tue: true, tours: 3 }], // Repos des génies
+  21027: [{ t: "atkPct", v: [0.04, 0.05, 0.06, 0.07, 0.08], tue: true, tours: 999, max: 3 }], // Le petit-déjeuner, c'est sacré
+  21033: [{ t: "soinAtk", v: [0.12, 0.15, 0.18, 0.21, 0.24], tue: true }], // Sans échappatoire
+};
+for (const [id, eff] of Object.entries(EFFETS_ELIMINATION)) {
+  const c = CONES.find((x) => String(x.idJeu) === id);
+  if (c && !(c.effets && c.effets.length)) {
+    c.effets = eff;
+    c.approx = "effet à l'élimination d'un ennemi (rencontres à plusieurs ennemis)";
+  }
+}
+
 /** Voie de chaque kit simulé (pour savoir quels cônes il peut porter avec effet) : tous les kits. */
 export const VOIE_KIT = {
   castorice: "Souvenir", rmc: "Souvenir", tribbie: "Harmonie", sunday: "Harmonie", ruanmei: "Harmonie",
