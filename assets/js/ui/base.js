@@ -22,7 +22,7 @@ import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
 
 const NOM_STAT_BASE = { atk_pct: "ATQ", hp_pct: "PV", def_pct: "DÉF", cr: "CRIT", cd: "DGT CRIT", spd_pct: "VIT", spd: "VIT", ehr: "chances d'app.", res: "RÉS effets", brk: "Rupture", heal: "soins", err: "RÉG", dmg: "DGT", elation: "Allégresse" };
 const cache = new Map();
-function charger(url) {
+export function charger(url) {
   if (!cache.has(url)) cache.set(url, fetch(url).then((r) => {
     if (!r.ok) throw new Error(`${url} : ${r.status}`);
     return r.json();
@@ -64,15 +64,26 @@ function dateCourte(d) {
   return d ? d.slice(0, 10).split("-").reverse().join("/") : "?";
 }
 
-async function rendreModes(ctx, corps) {
+/** Saisons, étages et ennemis d'un seul mode (page du mode, depuis l'accueil). */
+export function rendreSaison(ctx, corps, modeId) {
+  if (etat.mode !== modeId) {
+    etat.mode = modeId;
+    etat.saison = null;
+    etat.etage = null;
+  }
+  corps.append(h("p", { class: "aide" }, "Chargement…"));
+  return rendreModes(ctx, corps, modeId).catch((e) => vider(corps).append(h("p", { class: "alerte" }, `Impossible de charger les données : ${e.message}`)));
+}
+
+async function rendreModes(ctx, corps, fixe = null) {
   const index = await charger("data/modes/index.json");
   const [ennemis] = await Promise.all([charger("data/modes/ennemis.json")]);
   vider(corps);
-  const mode = index.modes.find((m) => m.id === etat.mode) || index.modes[0];
+  const mode = index.modes.find((m) => m.id === (fixe || etat.mode)) || index.modes[0];
   etat.mode = mode.id;
   const data = await charger(`data/modes/${mode.fichier}`);
   const sel = h("div", { class: "options" },
-    h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Mode"),
+    fixe ? null : h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Mode"),
       h("select", { onchange: (e) => { etat.mode = e.target.value; etat.saison = null; etat.etage = null; ctx.rafraichir(); } },
         index.modes.map((m) => h("option", { value: m.id, selected: m.id === mode.id }, m.nom)))));
   corps.append(h("section", { class: "bloc" }, sel));

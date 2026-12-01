@@ -20,6 +20,7 @@
 import { DEFAUTS, KITS_SIMULES } from "./battle.js";
 import { lireConfig, effetsConfig, statsConfig, VIT_BASE } from "./sets.js";
 import { trouverCone, coneParId, aS } from "./catalogue-cones.js";
+import { CROISSANCE_PERSOS, CROISSANCE_CONES } from "./croissance-jeu.js";
 import { KITS_AUTO } from "./kits-auto.js";
 import { TRACES_JEU } from "./traces-jeu.js";
 import { ID_KIT } from "./eidolons.js";
@@ -161,6 +162,100 @@ function plat(perso, stat) {
     return v;
   }
   return { hp: 705.6, atk: 352.8, def: 0 }[stat] || 0;
+}
+
+/* ------------------- niveau, élévation, cône (progression) ------------------- */
+
+/** Niveaux où l'on élève un perso ou un cône (le niveau max passe de 20 à 30, etc.). */
+export const SEUILS_ELEVATION = [20, 30, 40, 50, 60, 70];
+/** Élévation par défaut d'un niveau (au palier, on suppose l'élévation faite : 20/30 plutôt que 20/20). */
+export function elevationPour(niveau) {
+  return SEUILS_ELEVATION.filter((x) => niveau >= x).length;
+}
+/** Bornes de l'élévation possible pour un niveau donné. */
+export function elevationsPossibles(niveau) {
+  const min = SEUILS_ELEVATION.filter((x) => niveau > x).length;
+  return { min, max: SEUILS_ELEVATION.includes(niveau) ? min + 1 : min };
+}
+export const NIVEAU_MAX_ELEVATION = [20, 30, 40, 50, 60, 70, 80];
+
+const normNom = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+let INDEX_CONES = null;
+/** Croissance d'un cône d'après son nom (français ou anglais) ou son identifiant du jeu. */
+export function croissanceCone(c) {
+  if (!c) return null;
+  if (!INDEX_CONES) {
+    INDEX_CONES = new Map();
+    for (const [id, x] of Object.entries(CROISSANCE_CONES)) {
+      INDEX_CONES.set(id, x);
+      INDEX_CONES.set(normNom(x.nom), x);
+      if (x.nomEn) INDEX_CONES.set(normNom(x.nomEn), x);
+    }
+  }
+  const cat = c.id ? coneParId(c.id) : null;
+  return INDEX_CONES.get(String(c.idJeu || "")) || INDEX_CONES.get(normNom(c.nom)) || (cat && (INDEX_CONES.get(normNom(cat.nom)) || INDEX_CONES.get(normNom(cat.fr)))) || null;
+}
+function basesA(cr, niveau, elevation) {
+  const v = cr[Math.max(0, Math.min(6, elevation))];
+  const n = Math.max(1, Math.min(80, niveau)) - 1;
+  return { hp: v[0] + v[1] * n, atk: v[2] + v[3] * n, def: v[4] + v[5] * n };
+}
+/** État de progression utile aux stats : niveau et élévation du perso, cône (nom, S, niveau, élévation). */
+export function progression(perso) {
+  const niveau = Number(perso.niveau) || 80;
+  const c = perso.cone;
+  return {
+    niveau,
+    elevation: Number.isFinite(perso.elevation) ? perso.elevation : elevationPour(niveau),
+    cone: c ? { id: c.id || null, nom: c.nom || "", s: c.s || 1, niveau: Number(c.niveau) || 80, elevation: Number.isFinite(c.elevation) ? c.elevation : elevationPour(Number(c.niveau) || 80) } : null,
+  };
+}
+/** PV / ATQ / DÉF de base (perso + cône) pour un état de progression ; null si la croissance est inconnue. */
+export function basesProgression(perso, pr) {
+  const cp = CROISSANCE_PERSOS[String(perso.gameId || ID_KIT[perso.kit || kitPour(perso)] || "")];
+  if (!cp) return null;
+  const b = basesA(cp, pr.niveau, pr.elevation);
+  if (pr.cone) {
+    const cc = croissanceCone(pr.cone);
+    if (!cc) return null;
+    const bc = basesA(cc.c, pr.cone.niveau, pr.cone.elevation);
+    for (const k of ["hp", "atk", "def"]) b[k] += bc[k];
+  }
+  return b;
+}
+
+/**
+ * Le panneau du jeu correspond à `perso.panneau` (niveau, élévation et cône relevés à l'import, ou
+ * avant la première modification dans la fiche). Si la fiche change le niveau, l'élévation, le cône
+ * ou sa superposition, on recalcule le panneau : PV / ATQ / DÉF = base × (1 + % du panneau) + plats
+ * des reliques, avec les % du cône remplacés ; les autres stats du cône (CRIT, DGT…) aussi.
+ */
+export function panneauCourant(perso) {
+  const pan = perso.panneau;
+  if (!pan || !aDesStats(perso)) return perso;
+  const avant = progression({ niveau: pan.niveau, elevation: pan.elevation, cone: pan.cone });
+  const apres = progression(perso);
+  if (JSON.stringify(avant) === JSON.stringify(apres)) return perso;
+  const bA = basesProgression(perso, avant);
+  const bN = basesProgression(perso, apres);
+  const cA = avant.cone ? { cat: (avant.cone.id && coneParId(avant.cone.id)) || trouverCone(avant.cone.nom), s: avant.cone.s } : null;
+  const cN = apres.cone ? { cat: (apres.cone.id && coneParId(apres.cone.id)) || trouverCone(apres.cone.nom), s: apres.cone.s } : null;
+  const d = {};
+  ajouter(d, statsCone(cN));
+  ajouter(d, statsCone(cA), -1);
+  const s0 = perso.stats || {};
+  const stats = { ...s0 };
+  const base = { ...(perso.base || {}) };
+  for (const [k, pk] of [["hp", "hp_pct"], ["atk", "atk_pct"], ["def", "def_pct"]]) {
+    if (!bA || !bN) continue;
+    const f = plat(perso, k);
+    const pct = ((s0[k] || 0) - f) / bA[k] - 1 + (d[pk] || 0) / 100;
+    stats[k] = bN[k] * (1 + pct) + f;
+    base[k] = bN[k];
+  }
+  for (const k of ["cr", "cd", "dmg", "brk", "err", "res", "heal", "ehr"]) if (d[k] && Number.isFinite(s0[k])) stats[k] = s0[k] + d[k];
+  if (d.spd_pct && Number.isFinite(s0.spd)) stats.spd = s0.spd + (baseDe(perso, "spd").v * d.spd_pct) / 100;
+  return { ...perso, stats, base };
 }
 
 /* ------------------------ équipement hypothétique ------------------------ */
@@ -366,7 +461,8 @@ export function equipementHypothetique(perso, hypo = {}) {
  * @param {object} [hypo]  équipement hypothétique { sets?, cone? }
  * @returns {object|null}  stats du simulateur, ou null si le perso n'est pas simulé
  */
-export function statsPourSim(perso, delta = {}, hypo = null, opts = {}) {
+export function statsPourSim(perso0, delta = {}, hypo = null, opts = {}) {
+  const perso = panneauCourant(perso0); // niveau / élévation / cône changés dans la fiche
   let kit = perso.kit || kitPour(perso);
   let auto = null;
   if (!kitSimule(kit)) {

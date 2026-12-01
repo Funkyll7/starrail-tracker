@@ -85,6 +85,12 @@ def niveau80(valeurs):
     return {k: round(x["base"] + x["step"] * 79, 1) for k, x in v.items() if k in ("hp", "atk", "def", "spd", "taunt")}
 
 
+def croissance(valeurs):
+    """Par élévation (0 à 6) : [PV base, PV pas, ATQ base, ATQ pas, DÉF base, DÉF pas] ; stat au niveau
+    N = base + pas × (N − 1)."""
+    return [[round(v[k][c], 4) for k in ("hp", "atk", "def") for c in ("base", "step")] for v in valeurs]
+
+
 def competence(sid):
     s = FR["character_skills"][sid]
     t = s.get("type")
@@ -136,6 +142,7 @@ def persos():
             "id": cid, "nom": c["name"], "nomEn": en.get("name"), "rarete": c["rarity"], "voie": c["path"],
             "element": c["element"], "energie": c.get("max_sp"),
             "base80": niveau80(FR["character_promotions"][cid]["values"]) if cid in FR["character_promotions"] else None,
+            "croissance": croissance(FR["character_promotions"][cid]["values"]) if cid in FR["character_promotions"] else None,
             "competences": comp, "traces": traces, "statsTraces": stats_traces, "noeudsTraces": noeuds, "eidolons": eidolons,
         }
     return out
@@ -150,6 +157,7 @@ def cones():
         out[lid] = {
             "id": lid, "nom": l["name"], "nomEn": en.get("name"), "rarete": l["rarity"], "voie": l["path"],
             "base80": niveau80(FR["light_cone_promotions"][lid]["values"]) if lid in FR["light_cone_promotions"] else None,
+            "croissance": croissance(FR["light_cone_promotions"][lid]["values"]) if lid in FR["light_cone_promotions"] else None,
             "passif": rk.get("skill"),
             "textes": [rendre(rk.get("desc", ""), p) for p in params],
             "params": params,

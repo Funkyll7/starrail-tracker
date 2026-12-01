@@ -20,7 +20,7 @@ assets/css/style.css        toute la mise en forme (thème sombre or / bleu nuit
 assets/img/                 favicon.svg, icônes PNG (générées par PIL, cf. §8)
 assets/js/
   config.js                 dépôt, clés localStorage, UID par défaut, URL Mihomo, boss
-  main.js                   démarrage, onglets, lien compte ↔ synchro
+  main.js                   démarrage, menu du haut (Accueil, Personnages, Base, Réglages), pages des modes, lien compte ↔ synchro
   core/dom.js               h() / remplir() / dialogue / toast / formats FR
   core/maj.js               mises à jour du site : version.json + service worker en attente
   ui/maj.js                 bandeau « Mettre à jour », fenêtre des nouveautés, mot d'accueil
@@ -43,11 +43,13 @@ assets/js/
       worker.js             exécute battle/palier/optimiseur hors du fil principal
   ui/
     commun.js               éléments, bonus, badges, champs, histogramme, barre de progression
-    persos.js               onglet Compte (import UID, fiches, édition)
-    equipes.js              onglet Équipes (simulation, comparaison, combat détaillé)
-    runs.js                 onglet Runs (bilan, comparaison au simulateur)
-    palier.js               onglet Palier (optimiseur, liste de farm)
-    top3.js                 onglet Top 3 (les 3 meilleures possibilités du compte)
+    accueil.js              accueil (3 modes + Arbitrage d'anomalie en « boss final ») et page de chaque mode
+    personnages.js          onglet Personnages (persos / cônes) et fiche plein écran façon jeu
+    persos.js               blocs réutilisés : import UID, cônes possédés, saisie du panneau, reliques, traces
+    equipes.js              Fantômes de l'apocalypse > Équipes (simulation, comparaison, combat détaillé)
+    runs.js                 Fantômes de l'apocalypse > Runs (bilan, comparaison au simulateur)
+    palier.js               Fantômes de l'apocalypse > Palier (optimiseur, liste de farm)
+    top3.js                 Fantômes de l'apocalypse > Top 3 (les 3 meilleures possibilités du compte)
     reglages.js             onglet Réglages (jeton, sauvegardes, calage)
 data/
   compte.json               LE COMPTE (écrit par le site)
@@ -466,6 +468,20 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   « Mes cônes », optimiseur « tout essayer », principe delta (§5 bis), garde-fous
   fragile / timing. Luocha : caverne 2p ATQ + 2p VIT (dit par le joueur), planaire et
   cône à renseigner.
+
+- **2026-12-02** — version 1.21.0 : refonte de la navigation d'après les maquettes Figma
+  (Accueil, Personnages, Fiche perso). Accueil : Mémoire du chaos, Fiction pure, Fantômes de
+  l'apocalypse, puis l'Arbitrage d'anomalie en dessous comme boss final (emblèmes originaux, pas
+  les logos du jeu ; saison en cours et temps restant d'après data/modes, heure du serveur
+  Europe). Menu du haut : Accueil, Personnages, Base, Réglages ; Équipes / Palier / Top 3 / Runs
+  passent dans la page des Fantômes de l'apocalypse (les anciennes adresses ?onglet=equipes…
+  redirigent). Personnages : tuiles persos / cônes, filtres par élément, fiche plein écran avec
+  onglets Détails (niveau 1-80, élévation), Cône (changer, niveau, élévation, S1-S5, effet au
+  rang choisi), Reliques, Traces, Eidolons (constellation). Simulation : `panneauCourant`
+  recalcule le panneau quand niveau, élévation ou cône changent (croissance des stats de base
+  du jeu : data/reference + domain/sim/croissance-jeu.js ; l'import relève l'élévation et fige
+  `panneau`). Vérifié : la base recalculée de Castorice niv. 80 tombe sur celle de l'import
+  (2900 PV).
 
 - **2026-12-01 (nuit)** — **Objectif atteint** : Nœud 2 à 2849 (Castorice / Pionnier Souvenir /
   Tribbie / Luocha, Force, boss vaincu, AV 1151) + Nœud 1 à 3752 = 6601 ≥ 6600, 3 étoiles (12/12).

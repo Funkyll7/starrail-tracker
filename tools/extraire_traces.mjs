@@ -31,3 +31,15 @@ for (const [id, p] of Object.entries(R)) {
 const js = `/** traces-jeu.js — GÉNÉRÉ par tools/extraire_traces.mjs : ne pas éditer. */\nexport const TRACES_JEU = ${JSON.stringify(out)};\n`;
 writeFileSync(new URL("../assets/js/domain/sim/traces-jeu.js", import.meta.url), js);
 console.log(`${Object.keys(out).length} persos → traces-jeu.js (${Math.round(js.length / 1024)} Ko)`);
+
+// Croissance des stats de base (perso et cône) par élévation : assets/js/domain/sim/croissance-jeu.js.
+{
+  const C = JSON.parse(readFileSync(new URL("../data/reference/cones.json", import.meta.url))).cones;
+  const persos = {};
+  for (const [id, p] of Object.entries(R)) if (p.croissance) persos[id] = p.croissance;
+  const cones = {};
+  for (const [id, c] of Object.entries(C)) if (c.croissance) cones[id] = { nom: c.nom, nomEn: c.nomEn, r: c.rarete, c: c.croissance };
+  const js2 = `/** croissance-jeu.js — GÉNÉRÉ par tools/extraire_traces.mjs : ne pas éditer.\n * Par élévation 0 à 6 : [PV base, PV pas, ATQ base, ATQ pas, DÉF base, DÉF pas] ; stat au niveau N = base + pas × (N − 1). */\nexport const CROISSANCE_PERSOS = ${JSON.stringify(persos)};\nexport const CROISSANCE_CONES = ${JSON.stringify(cones)};\n`;
+  writeFileSync(new URL("../assets/js/domain/sim/croissance-jeu.js", import.meta.url), js2);
+  console.log(`croissance-jeu.js (${Math.round(js2.length / 1024)} Ko)`);
+}

@@ -145,8 +145,9 @@ export function convertirPerso(c) {
     voie: sansArticle(c.path?.name),
     rarete: Number(c.rarity) || null,
     niveau: Number(c.level) || null,
+    elevation: Number.isFinite(Number(c.promotion)) ? Number(c.promotion) : undefined,
     eidolon: Number.isFinite(Number(c.rank)) ? Number(c.rank) : null,
-    cone: c.light_cone ? { nom: c.light_cone.name, s: Number(c.light_cone.rank) || 1, niveau: Number(c.light_cone.level) || null } : null,
+    cone: c.light_cone ? { nom: c.light_cone.name, idJeu: c.light_cone.id ? String(c.light_cone.id) : undefined, s: Number(c.light_cone.rank) || 1, niveau: Number(c.light_cone.level) || null, elevation: Number.isFinite(Number(c.light_cone.promotion)) ? Number(c.light_cone.promotion) : undefined } : null,
     sets: [...sets].map(([nom, n]) => ({ nom, n })),
     stats,
     base: {
@@ -158,6 +159,8 @@ export function convertirPerso(c) {
     reliques,
     // Traces réellement débloquées en jeu : le panneau importé les inclut déjà (tracesPanneau).
     ...(traces ? { traces, tracesPanneau: { ...traces } } : {}),
+    // Niveau, élévation et cône auxquels correspond le panneau importé (la fiche peut ensuite les changer).
+    panneau: null,
     source: "uid",
   };
 }
@@ -224,7 +227,20 @@ export async function importerUid(uid) {
  * Fusionne un perso importé avec l'existant : les données de jeu sont
  * remplacées, ce que l'utilisateur a écrit (notes, kit forcé) est gardé.
  */
+/** Instantané de progression (niveau, élévation, cône) d'un perso importé. */
+function figerPanneau(p) {
+  const niv = Number(p.niveau) || 80;
+  const elev = (n, e) => (Number.isFinite(e) ? e : [20, 30, 40, 50, 60, 70].filter((x) => n >= x).length);
+  const c = p.cone;
+  return {
+    niveau: niv,
+    elevation: elev(niv, p.elevation),
+    cone: c ? { id: c.id || null, nom: c.nom || "", s: c.s || 1, niveau: Number(c.niveau) || 80, elevation: elev(Number(c.niveau) || 80, c.elevation) } : null,
+  };
+}
+
 export function fusionImport(existant, importe, date) {
+  importe = { ...importe, panneau: figerPanneau(importe) };
   if (!existant) return { ...importe, notes: "", importeLe: date };
   return {
     ...existant,

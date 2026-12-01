@@ -9,7 +9,7 @@ import { couvertureDe } from "./scenario.js";
 import { h, vider, remplir, toast, nb, dialogue, maintenant, pluriel } from "../core/dom.js";
 import { CONFIG } from "../config.js";
 import { importerUid, lireReponse, fusionImport, retrouver, NOM_STAT, NOM_SLOT, STAT_EN_PCT } from "../domain/mihomo.js";
-import { NOM_KIT, cle, kitAutoDe } from "../domain/sim/profils.js";
+import { NOM_KIT, cle, kitAutoDe, progression } from "../domain/sim/profils.js";
 import { rollsActuels } from "../domain/sim/palier.js";
 import { CONES, trouverCone, seulementS1 } from "../domain/sim/catalogue-cones.js";
 import { ELEMENTS, pastilleElement, etoiles, badgeSim, badgeSource, champ, genre, libelleMineure } from "./commun.js";
@@ -28,7 +28,7 @@ export function rendrePersos(ctx, racine) {
  * que le calculateur propose des cônes, il faut savoir ceux qu'on possède.
  * Seuls les cônes du catalogue (effets vérifiés) sont listés.
  */
-function blocCones(ctx) {
+export function blocCones(ctx) {
   const { compte } = ctx;
   const possedes = new Map((compte.data.cones || []).map((c) => [c.id, c]));
   const etatLocal = new Map([...possedes].map(([k, v]) => [k, { ...v }]));
@@ -65,7 +65,7 @@ function blocCones(ctx) {
 
 /* ------------------------------ import UID ------------------------------ */
 
-function blocImport(ctx) {
+export function blocImport(ctx) {
   const { compte } = ctx;
   const uid = h("input", { type: "text", inputmode: "numeric", value: compte.data.joueur.uid || CONFIG.uidParDefaut, size: 11, "aria-label": "UID" });
   const msg = h("p", { class: "aide" }, etat.message);
@@ -274,7 +274,7 @@ const CHAMPS_STATS = [
   ["brk", "Effet de Rupture %", 1], ["err", "Régén. énergie %", 1], ["ehr", "Chances d'app. %", 1], ["res", "RÉS effets %", 1],
 ];
 
-function editerPerso(ctx, id) {
+export function editerPerso(ctx, id) {
   const { compte } = ctx;
   const p = id ? structuredClone(compte.personnages[id]) : { id: "", nom: "", kit: null, stats: {}, sets: [], source: "manuel", rarete: 5, eidolon: 0 };
   const val = (k, def = "") => (p[k] === null || p[k] === undefined ? def : p[k]);
@@ -374,6 +374,8 @@ function editerPerso(ctx, id) {
       notes: f.notes.value,
       source: p.source === "uid" && !modifieStats(p.stats, stats) ? "uid" : p.source === "uid" ? "uid+manuel" : p.source || "manuel",
     };
+    // Stats tapées à la main : elles valent pour la progression actuelle (niveau, élévation, cône).
+    if (modifieStats(p.stats, stats) || !v.panneau) v.panneau = progression(v);
     compte.enregistrerPerso(v);
     d.close();
     toast(`${nom} enregistré.`, "ok");
@@ -400,7 +402,7 @@ function modifieStats(a = {}, b = {}) {
   return false;
 }
 
-function blocReliques(p) {
+export function blocReliques(p) {
   const rolls = rollsActuels(p);
   const fmt = (k, v) => `${NOM_STAT[k] || k} ${nb(v, STAT_EN_PCT(k) ? 1 : 0)}${STAT_EN_PCT(k) ? " %" : ""}`;
   return h(
@@ -424,13 +426,13 @@ function blocReliques(p) {
 /* ------------------------- kit officiel (jeu 4.7) ------------------------- */
 
 let donneesJeu = null;
-async function chargerDonneesJeu() {
+export async function chargerDonneesJeu() {
   if (!donneesJeu) donneesJeu = fetch("data/reference/persos.json").then((r) => r.json());
   return donneesJeu;
 }
 
 /** Compétences, traces et eidolons tels que le jeu les décrit, avec les valeurs au niveau max. */
-function blocKitOfficiel(p) {
+export function blocKitOfficiel(p) {
   const auto = p.id ? kitAutoDe(p) : null;
   const id = (p.gameId && String(p.gameId)) || (auto && auto.id);
   if (!id) return null;
@@ -472,7 +474,7 @@ function blocKitOfficiel(p) {
  * Cocher un nœud coche ce dont il dépend, décocher un nœud décoche ce qui en dépend (comme en jeu).
  * Un import par UID coche exactement ce qui est débloqué en jeu.
  */
-function blocTraces(p, id, g = genre) {
+export function blocTraces(p, id, g = genre) {
   const tj = TRACES_JEU[id] || {};
   const noeuds = tj.noeuds || [];
   if (p.traces && p.traces.mineures === false) { // ancien réglage « toutes les mineures décochées »

@@ -44,18 +44,23 @@
   <link rel="modulepreload" href="assets/js/core/maj.js">
   <link rel="modulepreload" href="assets/js/ui/maj.js">
   <link rel="modulepreload" href="assets/js/ui/images.js">
+  <link rel="modulepreload" href="assets/js/ui/accueil.js">
+  <link rel="modulepreload" href="assets/js/ui/personnages.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/croissance-jeu.js">
 </head>
 <body>
   <header class="entete">
-    <div class="marque">
-      <img src="assets/img/favicon.svg" alt="" width="28" height="28">
-      <div>
-        <h1>FunkyllRail</h1>
-        <p>Ombre apocalyptique · Nœud 2 simulé</p>
-      </div>
+    <div class="entete-ligne">
+      <button class="marque" type="button" id="marque" aria-label="Accueil">
+        <img src="assets/img/favicon.svg" alt="" width="28" height="28">
+        <span>
+          <span class="marque-nom">FunkyllRail</span>
+          <span class="marque-sous">Compte, modes de jeu et simulation</span>
+        </span>
+      </button>
+      <nav class="onglets" aria-label="Menu"></nav>
       <button id="sync" class="pastille-sync" type="button" data-statut="off">local</button>
     </div>
-    <nav class="onglets" aria-label="Sections"></nav>
   </header>
   <main id="vue" class="vue">
     <p class="aide">Chargement…</p>

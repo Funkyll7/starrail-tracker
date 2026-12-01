@@ -7,25 +7,26 @@ import { CONFIG } from "./config.js";
 import { $, h, vider, toast } from "./core/dom.js";
 import { Compte } from "./domain/compte.js";
 import { GitHubSync } from "./domain/sync.js";
-import { rendrePersos } from "./ui/persos.js";
-import { rendreEquipes, oublierResultats } from "./ui/equipes.js";
-import { rendreRuns, oublierPredictions } from "./ui/runs.js";
-import { rendrePalier, choisirEquipe } from "./ui/palier.js";
+import { rendrePersonnages } from "./ui/personnages.js";
+import { oublierResultats } from "./ui/equipes.js";
+import { oublierPredictions } from "./ui/runs.js";
+import { choisirEquipe } from "./ui/palier.js";
 import { rendreReglages } from "./ui/reglages.js";
-import { rendreTop3 } from "./ui/top3.js";
 import { rendreBase } from "./ui/base.js";
+import { rendreAccueil, rendreMode, MODES } from "./ui/accueil.js";
 import { miseAJour } from "./core/maj.js";
 import { installerBandeau, accueillirNouvelleVersion } from "./ui/maj.js";
 
+/** Menu du haut (comme le menu du jeu). Les pages des modes s'ouvrent depuis l'accueil. */
 const ONGLETS = {
-  compte: { titre: "Compte", rendre: rendrePersos },
-  equipes: { titre: "Équipes", rendre: rendreEquipes },
-  runs: { titre: "Runs", rendre: rendreRuns },
-  palier: { titre: "Palier", rendre: rendrePalier },
-  top3: { titre: "Top 3", rendre: rendreTop3 },
+  accueil: { titre: "Accueil", rendre: rendreAccueil },
+  personnages: { titre: "Personnages", rendre: rendrePersonnages },
   base: { titre: "Base", rendre: rendreBase },
   reglages: { titre: "Réglages", rendre: rendreReglages },
 };
+const PAGES_MODES = Object.fromEntries(MODES.map((m) => [`mode-${m.id}`, m.id]));
+/** Anciennes adresses (?onglet=equipes…) → nouvelles pages. */
+const ANCIENS = { compte: ["personnages"], equipes: ["mode-ombre", "equipes"], runs: ["mode-ombre", "runs"], palier: ["mode-ombre", "palier"], top3: ["mode-ombre", "top3"] };
 
 const compte = new Compte();
 const sync = new GitHubSync(compte);
@@ -33,34 +34,50 @@ const ctx = {
   compte,
   sync,
   boss: null,
-  onglet: lireOnglet(),
+  ...lireOnglet(),
   aller(onglet, opts = {}) {
-    if (onglet === "palier" && opts.equipe) choisirEquipe(opts.equipe);
+    if (ANCIENS[onglet]) {
+      opts = { ...opts, sous: opts.sous || ANCIENS[onglet][1] };
+      onglet = ANCIENS[onglet][0];
+    }
+    if (opts.sous === "palier" && opts.equipe) choisirEquipe(opts.equipe);
     ctx.onglet = onglet;
+    ctx.sous = opts.sous || null;
     try {
-      localStorage.setItem(CONFIG.storage.onglet, onglet);
+      localStorage.setItem(CONFIG.storage.onglet, JSON.stringify({ onglet, sous: ctx.sous }));
     } catch {
       /* rien */
     }
-    history.replaceState(null, "", `?onglet=${onglet}`);
+    history.replaceState(null, "", `?onglet=${onglet}${ctx.sous ? `&sous=${ctx.sous}` : ""}`);
     ctx.rafraichir();
     window.scrollTo({ top: 0 });
   },
   rafraichir() {
-    const o = ONGLETS[ctx.onglet] ? ctx.onglet : "compte";
-    for (const b of document.querySelectorAll(".onglets button")) b.setAttribute("aria-current", b.dataset.onglet === o ? "page" : "false");
-    ONGLETS[o].rendre(ctx, vider($("#vue")));
+    const o = ONGLETS[ctx.onglet] || PAGES_MODES[ctx.onglet] ? ctx.onglet : "accueil";
+    const menu = PAGES_MODES[o] ? "accueil" : o;
+    for (const b of document.querySelectorAll(".onglets button")) b.setAttribute("aria-current", b.dataset.onglet === menu ? "page" : "false");
+    const vue = vider($("#vue"));
+    vue.dataset.page = o;
+    if (PAGES_MODES[o]) rendreMode(ctx, vue, PAGES_MODES[o]);
+    else ONGLETS[o].rendre(ctx, vue);
   },
 };
 
 function lireOnglet() {
-  const p = new URLSearchParams(location.search).get("onglet");
-  if (p && ONGLETS[p]) return p;
-  try {
-    return localStorage.getItem(CONFIG.storage.onglet) || "compte";
-  } catch {
-    return "compte";
+  const q = new URLSearchParams(location.search);
+  let onglet = q.get("onglet");
+  let sous = q.get("sous");
+  if (!onglet) {
+    try {
+      const m = JSON.parse(localStorage.getItem(CONFIG.storage.onglet) || "null");
+      if (m && typeof m === "object") ({ onglet, sous } = m);
+    } catch {
+      /* ancienne valeur (simple texte) : on repart de l'accueil */
+    }
   }
+  if (ANCIENS[onglet]) [onglet, sous] = [ANCIENS[onglet][0], sous || ANCIENS[onglet][1] || null];
+  if (!ONGLETS[onglet] && !PAGES_MODES[onglet]) onglet = "accueil";
+  return { onglet, sous: sous || null };
 }
 
 function construireEntete() {
@@ -78,6 +95,7 @@ function construireEntete() {
     if (e.statut === "error") toast(e.message, "erreur", 6000);
   });
   pastille.addEventListener("click", () => ctx.aller("reglages"));
+  $("#marque").addEventListener("click", () => ctx.aller("accueil"));
 }
 
 async function demarrer() {
