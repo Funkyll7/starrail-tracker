@@ -1032,6 +1032,9 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 
 `tools/extraire_figures.py` : cristal (ChallengeTierceUpdatePicture), oiseau de papier (ChallengeStoryTierceUpdatePicture, + pixels clairs) et cavalier (ChallengePeakPanelBanner) détourés par OpenCV GrabCut → `assets/img/decors/figure_*.webp` (~60 Ko), référencés dans `data/decors.json.figures`. `salle.js` : `figure()` (image officielle, SVG en repli). CSS : cristal teinté bleu pour la Mémoire du chaos (hue-rotate) avec rotations par étage, oiseaux inclinés, Échec et mat = cavalier teinté bleu et plus grand. Mobile : plateau de l'Arbitrage en 3 colonnes, Échec et mat centré au-dessus.
 
+### 1.55.3
+- Mémoires de Xianzhou / Belobog : les étages n'ont pas de champ « etage » ; le numéro vient désormais de « Niv. N » (cristaux, tri, titre). 1.55.2 avait été publiée sans le correctif.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,
