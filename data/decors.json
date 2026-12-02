@@ -135,5 +135,11 @@
   "fiction": "assets/img/decors/IconChallengeStory.webp",
   "ombre": "assets/img/decors/ChallengeBossIcon_3017.webp",
   "arbitrage": "assets/img/decors/ChallengePeakIcon_4007.webp"
+ },
+ "figures": {
+  "cristal": "assets/img/decors/figure_cristal_violet.webp",
+  "oiseau": "assets/img/decors/figure_oiseau.webp",
+  "cavalier": "assets/img/decors/figure_cavalier.webp",
+  "source": "détourées (OpenCV GrabCut) dans ChallengeTierceUpdatePicture, ChallengeStoryTierceUpdatePicture et ChallengePeakPanelBanner (tools/extraire_figures.py)"
  }
 }

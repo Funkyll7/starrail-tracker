@@ -1,10 +1,19 @@
 {
-  "version": "1.54.0",
+  "version": "1.55.0",
   "date": "2026-12-02",
   "notes": [
-    "Écrans des modes avec les vrais décors du jeu : fond de la saison de la Mémoire du chaos (et ceux de Xianzhou et Belobog), affiche de la Fiction pure, échiquier rouge de l'Arbitrage, icônes officielles des mémoires et des modes."
+    "Cristaux, oiseaux de papier et pièces d'échecs officiels (détourés dans des images du jeu) à la place des dessins simplifiés ; Échec et mat en pièce bleue lumineuse.",
+    "Téléphone : à l'Arbitrage, les trois Cavaliers sont alignés sur une ligne sous Échec et mat, centré."
   ],
   "historique": [
+    {
+      "version": "1.55.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Cristaux, oiseaux de papier et pièces d'échecs officiels (détourés dans des images du jeu) à la place des dessins simplifiés ; Échec et mat en pièce bleue lumineuse.",
+        "Téléphone : à l'Arbitrage, les trois Cavaliers sont alignés sur une ligne sous Échec et mat, centré."
+      ]
+    },
     {
       "version": "1.54.0",
       "date": "2026-12-02",

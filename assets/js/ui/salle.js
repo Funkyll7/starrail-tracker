@@ -65,6 +65,14 @@ function iconeJeu(D, cle, cls = "icone-jeu") {
   return url ? h("img", { class: cls, src: url, alt: "", loading: "lazy" }) : null;
 }
 
+/** Figure officielle détourée (cristal, oiseau, cavalier), sinon le dessin SVG de repli. */
+let FIGURES = null;
+function figure(cle, html, cls) {
+  const url = FIGURES && FIGURES[cle];
+  if (!url) return svg(html, cls);
+  return h("span", { class: `${cls} figure-jeu figure-${cle}`, "aria-hidden": "true" }, h("img", { src: url, alt: "", loading: "lazy", decoding: "async" }));
+}
+
 function svg(html, cls) {
   const sp = h("span", { class: cls, "aria-hidden": "true" });
   sp.innerHTML = html; // chaînes constantes du site
@@ -83,6 +91,7 @@ const cleEtage = (saison, etage) => `${saison.id}|${etage.id}`;
 
 async function donnees() {
   const [chaos, ennemis, decors] = await Promise.all([charger(`data/modes/${MODES_JEU[MODE].fichier}`), charger("data/modes/ennemis.json"), charger("data/decors.json").catch(() => null)]);
+  FIGURES = decors && decors.figures;
   return { chaos, ennemis, decors };
 }
 
@@ -176,7 +185,7 @@ function cristal(saison, etage, i, ouvrir) {
   const r = etat.res[cleEtage(saison, etage)];
   const oiseau = MODES_JEU[MODE].forme === "oiseau";
   return h("button", { type: "button", class: `cristal ${oiseau ? "oiseau" : ""} cristal-${i % 3}`, style: `--i:${i}`, onclick: ouvrir, "aria-label": `Étage ${num}, ${et.filter(Boolean).length} étoile(s)` },
-    svg(oiseau ? SVG_OISEAU : SVG_CRISTAL[i % 3], "cristal-forme"),
+    oiseau ? figure("oiseau", SVG_OISEAU, "cristal-forme") : figure("cristal", SVG_CRISTAL[i % 3], "cristal-forme"),
     h("span", { class: "cristal-num" }, oiseau ? h("span", { class: "fanion", "aria-hidden": "true" }) : null, num),
     h("span", { class: "cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦"))),
     oiseau && r ? h("span", { class: "oiseau-score" }, `Score : ${Math.round(r.total).toLocaleString("fr-FR")}`) : null);
@@ -385,7 +394,7 @@ function dessinerArbitrage(ctx, corps, D) {
   const piece = (n, i) => {
     const et = etoilesEtage(saison, n);
     return h("button", { type: "button", class: `piece ${n.boss ? "piece-roi" : "piece-cavalier"}`, style: `--i:${i}`, onclick: () => { etat.etage = n.id; redessiner(); } },
-      svg(n.boss ? SVG_ROI : SVG_CAVALIER, "piece-forme"),
+      figure("cavalier", n.boss ? SVG_ROI : SVG_CAVALIER, "piece-forme"),
       h("span", { class: "piece-etoiles cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦"))),
       h("span", { class: "piece-nom" }, n.boss ? "" : h("small", {}, String(i + 1)), " ", n.nom));
   };

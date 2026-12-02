@@ -1028,6 +1028,10 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 
 `tools/extraire_decors.py` : chemins lus dans les tables du jeu (ChallengeMazeGroupExtra / ChallengeGroupConfig pour la Mémoire du chaos, ChallengeStoryGroupExtra pour la Fiction pure, ChallengeBossGroupConfig pour l'Ombre, ChallengePeakGroupConfig pour l'Arbitrage) et images de umaichanuwu/StarRailTextures (spriteoutput), réduites en WebP dans `assets/img/decors/` (67 images, 4,9 Mo) ; `data/decors.json` = saison → image. Le dépôt de textures est plus ancien que le jeu 4.7 : sans l'image exacte d'une saison, la plus récente du même genre (ex. bannière d'Arbitrage 4007 pour la saison 11). `salle.js` : `fondJeu()` en fond de scène (voile sombre pour la lisibilité), `iconeJeu()` dans la navigation (Mémoire du chaos / Xianzhou / Belobog, Fiction pure) et en emblème (Ombre, Arbitrage). Les décors CSS/SVG restent en repli sans image.
 
+### 1.55.0 — Figures officielles (2026-12-03)
+
+`tools/extraire_figures.py` : cristal (ChallengeTierceUpdatePicture), oiseau de papier (ChallengeStoryTierceUpdatePicture, + pixels clairs) et cavalier (ChallengePeakPanelBanner) détourés par OpenCV GrabCut → `assets/img/decors/figure_*.webp` (~60 Ko), référencés dans `data/decors.json.figures`. `salle.js` : `figure()` (image officielle, SVG en repli). CSS : cristal teinté bleu pour la Mémoire du chaos (hue-rotate) avec rotations par étage, oiseaux inclinés, Échec et mat = cavalier teinté bleu et plus grand. Mobile : plateau de l'Arbitrage en 3 colonnes, Échec et mat centré au-dessus.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,
