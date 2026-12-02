@@ -722,6 +722,7 @@ export class Battle {
     const g = this.g;
     const owner = a.mem ? a.owner : a;
     this.dernierAttaquant = a;
+    if (this.enc && this.enc.cfg.fever && attack && !dot && this.acteur === a) feverAttaque(this, a, kind);
     let cr = a.cr + cr_bonus;
     let vulnProie = 0;
     let cd = a.cd + cd_bonus;
@@ -1096,7 +1097,7 @@ export class Battle {
       const crit = !dot && this.rand() < cr ? 1 + cd : 1;
       if (crit > 1 && attack) a.lcCritAction = true;
       if (this.enc) {
-        total += encCoup(this, { tgt, m, tg, crit, base, dmg, ign, pen, vuln, over, tru, extra_mult, owner, elem, brkEff, ignore_weak, o, kind, ela });
+        total += encCoup(this, { tgt, m, tg, crit, base, dmg, ign, pen, vuln, over, tru, extra_mult, owner, elem, brkEff, ignore_weak, o, kind, ela, mem: !!a.mem });
         continue;
       }
       const resm = 1 - RES[elem] + pen;
@@ -8604,6 +8605,7 @@ function tickCB(s, u) {
 
 /** Panache gagné par l'équipe. */
 function gainPanache(s, n) {
+  if (s.enc && s.enc.cfg.fever && n > 0) feverJauge(s, 2); // « À chaque obtention de Panache : +2 valeur de combat »
   if (!s.elation || !s.elation.length || !(n > 0)) return;
   s.panache += n;
   const sw = s.get("sw999");
@@ -10090,6 +10092,7 @@ class Rencontre {
     // Règle du jeu : le perso qui élimine un ennemi régénère 10 points d'énergie.
     const tueur = this.s.dernierAttaquant && (this.s.dernierAttaquant.mem ? this.s.dernierAttaquant.owner : this.s.dernierAttaquant);
     if (tueur && this.s.allies.includes(tueur) && tueur.alive) this.s.gain(tueur, 10);
+    if (this.cfg.fever) gainPanache(this.s, 1); // Trêve des combats : 1 Panache par ennemi éliminé
     this.morts += 1;
     this.mortsVague += 1;
     const s = this.s;
@@ -10209,7 +10212,14 @@ function encCoup(s, x) {
   const mitig = (enc.cfg.armure && e.armure > 0 ? 1 - 0.15 * e.armure : 1);
   const bonusMode = (enc.cfg.bonusElem && enc.cfg.bonusElem[x.elem]) || 0; // bénédiction de l'étage (Turbulence mémorielle…)
   let d = x.base * x.m * (x.dmg + (x.ela ? 0 : bonusMode)) * x.crit * defm * resm * x.vuln * brm * x.over * x.tru * x.extra_mult * (x.o.extra2 || 1) * mitig;
-  if (enc.surge > 0) d *= 1.5;
+  if (enc.surge > 0) {
+    // Ferveur combative (Fiction pure « Fever ») : DGT subis +50 %, bonus de la bénédiction choisie.
+    d *= 1.5;
+    const bf = enc.cfg.fever && enc.cfg.fever.buff;
+    if (bf === "fan" && x.mem) d *= 1.5;
+    if (bf === "delire" && !x.mem) d *= 1.5;
+    if (bf === "euphorie" && x.ela) d *= 1.3;
+  }
   d *= facteurEnnemi(enc, e);
   // Robustesse et Rupture.
   if (x.tg > 0) {
@@ -10393,6 +10403,7 @@ function runRencontre(s, CAP, limiteAV) {
     const cyc = enc.cycle(Math.max(0.001, s.t + dt));
     if (cyc > enc.cycleVu) {
       enc.cycleVu = cyc;
+      if (enc.surge > 0 && !s.aha && enc.surgeCycle < cyc) feverFin(s);
       if (enc.ahaCycle && s.aha) { s.acteur = s.aha; ahaInstant(s, enc.ahaCycle); s.acteur = null; }
     }
     s.t += dt;
@@ -10404,6 +10415,7 @@ function runRencontre(s, CAP, limiteAV) {
       if (u.alive) u.av = 10000 / u.spd + Math.max(0, u.av);
     } else if (u === s.aha) {
       s.acteur = u;
+      if (enc.surge > 0) feverFin(s); // la Ferveur dure jusqu'au Moment d'Aha suivant
       ahaInstant(s);
       s.acteur = null;
       if (u.av <= 0) u.av = 10000 / u.spd;
@@ -10516,4 +10528,39 @@ function passifsEnnemi(enc, e, caps) {
       e.invocTour = () => enc.invoquer(noms[Math.floor(enc.s.rand() * noms.length)], e);
     }
   }
+}
+
+
+/* Fiction pure de type « Fever » (4.7 « Fiction devenue réalité ») : jauge de valeur de combat
+ * (+2 par obtention de Panache ; 1 Panache par ennemi éliminé), Ferveur combative à 100 :
+ * tour d'Aha à 20 Panache fixes, DGT subis par les ennemis +50 %, VIT d'Aha +40 ; dure jusqu'au
+ * Moment d'Aha suivant (ou au cycle suivant sans perso de l'Allégresse). Seuil de 100 et durée :
+ * règles des saisons précédentes (Grit), la saison 4.7 ne les chiffre pas. */
+function feverJauge(s, n) {
+  const enc = s.enc;
+  if (enc.surge > 0) return;
+  enc.valeur = (enc.valeur || 0) + n;
+  if (enc.valeur >= 100) {
+    enc.valeur = 0;
+    enc.surge = 1;
+    enc.surgeCycle = enc.cycle(Math.max(0.001, s.t));
+    s.say("Ferveur combative");
+    if (s.aha) {
+      s.ahaVitBonus = (s.ahaVitBonus || 0) + 40 + (enc.cfg.fever.buff === "euphorie" ? 20 : 0);
+      ahaVit(s);
+      const ac = s.acteur;
+      s.acteur = s.aha;
+      ahaInstant(s, 20);
+      s.acteur = ac;
+    }
+  }
+}
+function feverFin(s) {
+  s.enc.surge = 0;
+  if (s.aha) { s.ahaVitBonus = 0; ahaVit(s); }
+}
+function feverAttaque(s, a, kind) {
+  const bf = s.enc.cfg.fever.buff;
+  if (bf === "fan" && a.mem) gainPanache(s, 2);
+  else if (bf === "delire" && !a.mem && (kind === "basic" || kind === "skill")) gainPanache(s, 1);
 }

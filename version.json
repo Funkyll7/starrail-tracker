@@ -1,12 +1,17 @@
 {
-  "version": "1.25.0",
+  "version": "1.25.1",
   "date": "2026-12-02",
   "notes": [
-    "Simulation des modes calée sur tes résultats réels (MdC ×25, Fiction pure ×12, Ombre ×42)",
-    "Invocations des boss, actions supplémentaires, contre-coups « agit immédiatement », réduction hors Rupture",
-    "Fiction pure : Agrégat fictif intouchable en vague 1 ; mode stellaire fidèle au jeu"
+    "Fiction pure : Ferveur combative et bénédictions (Fan de devinettes, Délire, Euphorie), calage sur tes équipes réelles (×6)"
   ],
   "historique": [
+    {
+      "version": "1.25.1",
+      "date": "2026-12-02",
+      "notes": [
+        "Fiction pure : Ferveur combative et bénédictions (Fan de devinettes, Délire, Euphorie), calage sur tes équipes réelles (×6)"
+      ]
+    },
     {
       "version": "1.25.0",
       "date": "2026-12-02",

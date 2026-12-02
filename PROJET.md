@@ -643,6 +643,16 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
     (1er paramètre). Élites : pas de règle générale « 2 actions » (rien dans les données ; leur
     VIT médiane de 158 au niv. 90+ les fait déjà agir plus souvent).
 
+- **2026-12-02** — version 1.25.1 : Fiction pure « Fever » (4.7) et calage sur les équipes réelles.
+  * Ferveur combative : jauge de valeur de combat (+2 par obtention de Panache, 1 Panache par
+    ennemi éliminé), à 100 : tour d'Aha à 20 Panache fixes, DGT subis +50 %, VIT d'Aha +40,
+    jusqu'au Moment d'Aha suivant ; bénédictions Fan de devinettes (mnémesprits : +2 Panache par
+    attaque, +50 % en Ferveur), Délire (+1 Panache par ATQ normale / compétence, +50 %),
+    Euphorie (+30 % comidégâts, VIT d'Aha +20). Seuil 100 et durée : règles des saisons
+    précédentes (non chiffrées pour 4.7). Choix automatique : Fan si l'équipe a un mnémesprit.
+  * Calage Fiction pure ×6 sur les équipes réelles du joueur : 23 180 / 22 370 / 40 000 simulés
+    pour 21 520 / 30 120 / 40 000 réels.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

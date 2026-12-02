@@ -54,6 +54,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1) 
     inebranlable: mode === "ombre",
     facteur: (DATA.calage && ((DATA.calage.parMode || {})[mode] || DATA.calage.facteurDegats)) || 1,
     elitesSeules: /Sous bonne garde/.test(parts),
+    fever: niv.fever ? { buff: niv.fever.buff || buffFever(team) } : null,
   };
   const res = [];
   for (let i = 0; i < n; i++) {
@@ -118,12 +119,19 @@ export function noteMoitie(mode, r) {
   return r.victoire >= 0.5 ? 1000 + cyc * 1000 : r.victoire * 500 + r.progres.med * 500;
 }
 
+const MNEMESPRITS = new Set(["rmc", "castorice", "aglaea", "hyacine", "cyrene", "evernight", "mcrem", "danhengpt"]);
+/** Bénédiction de Fiction pure « Fever » choisie pour une équipe : mnémesprits → Fan de devinettes, sinon Délire. */
+export function buffFever(team) {
+  return team.some((m) => MNEMESPRITS.has(m.kit)) ? "fan" : "delire";
+}
+
 /** Moitiés jouées pour une difficulté : Normale (moitiés de l'étage) ou Stellaire (+ nœud supplémentaire). */
 export function moitiesDe(mode, saison, niv, difficulte = "normal") {
   if (mode === "arbitrage") {
     if (difficulte === "stellaire" && niv.difficile) return [{ niv: { ...niv, ...niv.difficile, objectifs: niv.difficile.objectifs }, moitie: { vagues: niv.difficile.vagues } }];
     return [{ niv, moitie: { vagues: niv.vagues } }];
   }
+  if (mode === "fiction" && saison.type === "Fever") niv = { ...niv, fever: { buffs: saison.buffsAuChoix } };
   const sup = difficulte === "stellaire" ? (saison.etages || []).find((e) => e.etage === 99) : null;
   if (!sup) return (niv.moities || []).map((m) => ({ niv, moitie: m }));
   // Mode stellaire : les deux moitiés de l'étage + le nœud supplémentaire, avec la bénédiction de
@@ -131,7 +139,7 @@ export function moitiesDe(mode, saison, niv, difficulte = "normal") {
   // et ses objectifs (« au moins 33 cycles restants »…).
   const commun = { cycles: sup.cycles || niv.cycles, tours: sup.tours || niv.tours, buff: niv.buff || sup.buff, objectifs: sup.objectifs, stellaire: true };
   const l = (niv.moities || []).map((m) => ({ niv: { ...niv, ...commun }, moitie: m }));
-  for (const m of sup.moities || []) l.push({ niv: { ...sup, ...commun, particularites: sup.particularites }, moitie: m, supplementaire: true });
+  for (const m of sup.moities || []) l.push({ niv: { ...sup, ...commun, fever: niv.fever, particularites: sup.particularites }, moitie: m, supplementaire: true });
   return l;
 }
 
@@ -221,7 +229,8 @@ export function meilleuresEquipes({ mode, saison, niv, difficulte = "normal", pe
   // Simulation finale, plus de combats.
   const equipes = best.equipes.map((c, k) => {
     const f = evaluer(c.membres, k, nFinal);
-    return { membres: c.membres, moitie: k + 1, supplementaire: !!parties[k].supplementaire, resultat: f.r };
+    const fever = parties[k].niv.fever ? buffFever(equipePourSim(c.membres, personnages).team) : null;
+    return { membres: c.membres, moitie: k + 1, supplementaire: !!parties[k].supplementaire, resultat: f.r, buffPF: fever };
   });
   onProgress({ fait: total, total });
   return { parties: parties.length, equipes, total: totalMode(mode, equipes), stellaire: difficulte === "stellaire", objectifs: objectifsDe(mode, parties[0].niv) };
