@@ -1,11 +1,19 @@
 {
-  "version": "1.37.0",
+  "version": "1.38.0",
   "date": "2026-12-02",
   "notes": [
-    "DGT répartis entre tous les ennemis et coups sur cible aléatoire : plus de DGT perdus quand il y a moins de 3 ennemis.",
-    "Formule des DGT et des comidégâts vérifiée ; multiplicateurs de calage réduits (MdC ×8, Fiction ×4, Arbitrage ×4)."
+    "Durée des cycles selon le mode : nouvelle vague = cycle remis à 150 VA en Mémoire du chaos, 1er cycle de 300 VA en Arbitrage.",
+    "Multiplicateurs de calage réduits : Mémoire du chaos ×6, Arbitrage ×3, Fiction pure ×4."
   ],
   "historique": [
+    {
+      "version": "1.38.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Durée des cycles selon le mode : nouvelle vague = cycle remis à 150 VA en Mémoire du chaos, 1er cycle de 300 VA en Arbitrage.",
+        "Multiplicateurs de calage réduits : Mémoire du chaos ×6, Arbitrage ×3, Fiction pure ×4."
+      ]
+    },
     {
       "version": "1.37.0",
       "date": "2026-12-02",

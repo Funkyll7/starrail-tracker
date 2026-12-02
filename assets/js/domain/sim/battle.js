@@ -10108,6 +10108,11 @@ class Rencontre {
     const mA = /début de chaque cycle, Aha obtient immédiatement 1 tour supplémentaire, avec un nombre fixe de (\d+)/i.exec(bt);
     this.ahaCycle = mA ? Number(mA[1]) : 0;
     this.cycleVu = 0;
+    // Cycles : 1er cycle de 150 VA (Arbitrage d'anomalie : 300 VA, gardés d'une vague à l'autre),
+    // puis 100 VA. Mémoire du chaos : un changement de vague remet le cycle en cours à 150 VA
+    // (sans changer son numéro) ; pas en Fiction pure (guides icy-veins / HSR Quartz).
+    this.nCycle = 1;
+    this.finCycle = this.mode === "arbitrage" ? 300 : 150;
     // Bénédiction du Roi (Arbitrage, Échec et mat) choisie avant le combat.
     const roi = cfg.buffRoi || "";
     this.roi = /^Joie suprême/.test(roi) ? "joie" : /^Baiser de fin/.test(roi) ? "baiser" : /^Le Marteau/.test(roi) ? "marteau" : "";
@@ -10118,6 +10123,10 @@ class Rencontre {
   nouvelleVague() {
     this.iVague += 1;
     this.mortsVague = 0;
+    if (this.mode === "chaos" && this.iVague > 0 && this.iVague < this.vagues.length) {
+      this.avancerCycles(this.s.t);
+      this.finCycle = this.s.t + 150; // nouvelle vague : le cycle en cours repart à 150 VA
+    }
     if (this.iVague >= this.vagues.length) {
       this.finie = true;
       return;
@@ -10490,7 +10499,20 @@ class Rencontre {
 
   /** Cycle en cours (1er cycle = 150 AV, puis 100 AV). */
   cycle(t = this.s.t) {
-    return t <= 150 ? 1 : 1 + Math.ceil((t - 150) / 100);
+    let n = this.nCycle;
+    let f = this.finCycle;
+    while (t > f) { n += 1; f += 100; }
+    return n;
+  }
+
+  /** Fait avancer le compteur de cycles jusqu'à l'instant t. */
+  avancerCycles(t) {
+    while (t > this.finCycle) { this.nCycle += 1; this.finCycle += 100; }
+  }
+
+  /** Instant où la limite de cycles du mode est atteinte (fin du dernier cycle autorisé). */
+  limite(max) {
+    return this.finCycle + 100 * (max - this.nCycle);
   }
 }
 
@@ -11077,7 +11099,8 @@ function canalOK(e, c) {
 function runRencontre(s, CAP, limiteAV) {
   const enc = s.enc;
   let it = 0;
-  while (!enc.finie && s.t < limiteAV && it < 40000) {
+  const lim = () => (enc.mode === "ombre" || !enc.cfg.cycles ? limiteAV : enc.limite(enc.cfg.cycles));
+  while (!enc.finie && s.t < lim() && it < 40000) {
     it += 1;
     const units = [];
     for (const a of s.allies) if (a.alive && !a.parti) units.push(a);
@@ -11090,7 +11113,7 @@ function runRencontre(s, CAP, limiteAV) {
     let u = units[0];
     for (const x of units) if (x.av < u.av) u = x;
     const dt = Math.max(0, u.av);
-    if (s.t + dt > limiteAV) { s.t = limiteAV; break; }
+    if (s.t + dt > lim()) { s.t = lim(); break; }
     // Début de cycle : bénédiction « Aha obtient 1 tour supplémentaire » (avant les actions du cycle).
     const cyc = enc.cycle(Math.max(0.001, s.t + dt));
     if (cyc > enc.cycleVu) {
@@ -11105,6 +11128,7 @@ function runRencontre(s, CAP, limiteAV) {
       }
     }
     s.t += dt;
+    enc.avancerCycles(s.t);
     for (const x of units) x.av -= dt;
     finPostOp(s);
     if (u.galaDe) {

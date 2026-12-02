@@ -859,6 +859,14 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
     unique tirés vers un emplacement vide (rebonds, cibles aléatoires) étaient perdus.
   * Multiplicateurs recalés : Mémoire du chaos ×13 → ×8, Fiction pure ×6 → ×4, Arbitrage ×8 → ×4.
 
+- **2026-12-02** — version 1.38.0 : durée des cycles selon le mode.
+  * Mémoire du chaos : 150 VA puis 100 VA, et chaque nouvelle vague remet le cycle en cours à 150 VA
+    (sans changer son numéro). Fiction pure : 150 puis 100, sans remise à zéro. Arbitrage d'anomalie :
+    1er cycle de 300 VA, gardé d'une vague à l'autre, puis 100 VA. Avant, tous les modes comptaient
+    150 puis 100 en continu : le simulateur comptait trop de cycles en Mémoire du chaos et en Arbitrage.
+  * Limite de cycles suivie cycle par cycle (plus d'AV fixe).
+  * Multiplicateurs recalés : Mémoire du chaos ×6, Arbitrage ×3, Fiction pure ×4.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,
