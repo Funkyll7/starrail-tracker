@@ -161,6 +161,13 @@ function plat(perso, stat) {
     }
     return v;
   }
+  // Pièces relevées sur captures (stats principales seulement) : PV / ATQ plats de la tête et des mains,
+  // pièces manquantes ou peu montées comprises.
+  if (Array.isArray(perso.piecesRelevees) && (perso.piecesRelevees.length || perso.sansReliques)) {
+    let v = 0;
+    for (const r of perso.piecesRelevees) if (r.main && r.main.k === stat) v += r.main.v;
+    return v;
+  }
   return { hp: 705.6, atk: 352.8, def: 0 }[stat] || 0;
 }
 

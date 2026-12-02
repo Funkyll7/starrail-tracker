@@ -951,6 +951,19 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
     finirMode) ; même résultat sur un seul fil quand les workers manquent. attribuerCones est conservée.
   * Le calage (parMode) date d'avant l'optimisation d'équipement et les vraies stats : à refaire.
 
+- **2026-12-02** — version 1.43.0 : sets de reliques relevés sur les captures HoYoLAB.
+  * HoYoLAB n'affiche pas le nom des sets : chaque pièce (6 emplacements, 58 fiches) est comparée aux
+    images du jeu (StarRailRes icon/relic, écart quadratique sur le masque de l'icône, petite recherche
+    d'échelle et de décalage ; emplacements vides repérés par la couleur du bandeau). Écart net entre
+    1re et 2e correspondance ; contrôles : les 6 persos importés par UID (Aha, Dan Heng • PT, Kafka,
+    Ruan Mei, Feixiao, March 7th) et 8 persos déjà saisis retombent sur les mêmes sets ; bonus de DGT
+    du panneau cohérents (Herta +10 % glace du Chasseur 2p…). Deux cas revus à l'œil (Sampo pieds
+    = Championne de boxe, Natasha corde = Station de scellement).
+  * compte.json : `sets` (bonus actifs, 2p dès 2 pièces, 4p dès 4) et `piecesRelevees` (set, stat
+    principale, niveau, rareté ; sous-stats non relevées). `sansReliques` pour les 9 persos sans pièce.
+  * plat() lit les stats principales relevées (tête manquante = 0 PV plat, pièces +0…).
+  * equipement.js : les sets sont essayés dès que les pièces sont relevées, même sans bonus actif.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

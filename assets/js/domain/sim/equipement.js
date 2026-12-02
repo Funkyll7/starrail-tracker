@@ -39,8 +39,10 @@ const coneActuel = (p) => {
 export function candidatsMembre(p, inventaire) {
   const cfg = lireConfig(p.sets || []);
   const kit = p.kit || kitPour(p);
-  const caverneConnue = Boolean(cfg.caverne) && !cfg.inconnus.length;
-  const planaireConnu = Boolean(cfg.planaire);
+  // Pièces relevées (captures) : on sait aussi quand AUCUN bonus de set n'est actif.
+  const releve = Array.isArray(p.piecesRelevees);
+  const caverneConnue = (Boolean(cfg.caverne) || releve) && !cfg.inconnus.length;
+  const planaireConnu = Boolean(cfg.planaire) || releve;
   const cavernes = caverneConnue ? candidatsCaverne(kit).filter((c) => !memeCaverne(c, cfg.caverne)) : [];
   const planaires = planaireConnu ? PLANAIRES.map((x) => x.id).filter((x) => x !== cfg.planaire) : [];
   const actuel = coneActuel(p);

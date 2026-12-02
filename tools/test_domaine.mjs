@@ -141,7 +141,8 @@ ok2("équipement actuel passé en hypothèse = mêmes stats et mêmes effets que
 });
 
 ok2("sets génériques et noms du jeu reconnus", () => {
-  assert.deepEqual(lireConfig(P.luocha.sets), { caverne: { deux: ["atk", "spd"] }, planaire: null, inconnus: [] });
+  assert.deepEqual(lireConfig([{ nom: "2p ATQ +12 %", n: 2 }, { nom: "2p VIT +6 %", n: 2 }]), { caverne: { deux: ["atk", "spd"] }, planaire: null, inconnus: [] });
+  assert.deepEqual(lireConfig(P.luocha.sets), { caverne: { deux: ["atk", "spd"] }, planaire: "keel", inconnus: [] }); // Mousquetaire 2 + Supplice 2 + Quille brisée
   const c = lireConfig(P.castorice.sets);
   assert.equal(c.caverne.quatre, "poet");
   assert.equal(c.planaire, "bone");

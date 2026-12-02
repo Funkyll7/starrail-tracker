@@ -477,6 +477,12 @@ function ongletBuilds(ctx, p, el, changer) {
 function ongletReliques(ctx, p, el) {
   el.append(h("h3", {}, "Reliques"));
   if (p.reliques && p.reliques.length) el.append(blocReliques(p));
+  else if (Array.isArray(p.piecesRelevees) && p.piecesRelevees.length) {
+    const EMPL = ["Tête", "Mains", "Corps", "Pieds", "Sphère planaire", "Corde de liaison"];
+    el.append(h("p", { class: "aide" }, "Relevées sur captures HoYoLAB (set reconnu par l'image de la pièce, stat principale ; sous-stats non relevées)."),
+      h("div", { class: "fiche-stats" }, p.piecesRelevees.map((r) => h("div", { class: "fiche-stat" },
+        h("span", {}, `${EMPL[r.slot - 1]} · ${r.set}`), h("b", {}, `${r.main.k} ${nb(r.main.v, 1)} · +${r.niveau}${r.rarete && r.rarete < 5 ? ` · ${r.rarete}★` : ""}`)))));
+  } else if (p.sansReliques) el.append(h("p", { class: "aide" }, "Aucune relique équipée (captures HoYoLAB)."));
   else el.append(h("p", { class: "aide" }, "Aucune relique importée : place le perso dans la vitrine du jeu, puis importe-la."));
   if (p.sets && p.sets.length) el.append(h("p", {}, h("b", {}, "Sets : "), p.sets.map((s) => `${s.nom} ${s.n}p`).join(" · ")));
 }

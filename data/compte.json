@@ -1,6 +1,6 @@
 {
  "version": 1,
- "maj": "2026-12-02T14:55:00.000Z",
+ "maj": "2026-12-02T19:20:00.000Z",
  "source": "préremplissage (captures HoYoLAB + import UID du 2026-12-02)",
  "joueur": {
   "uid": "716650153",
@@ -25,11 +25,11 @@
    },
    "sets": [
     {
-     "nom": "Poétesse du deuil effondré",
+     "nom": "Poétesse du déclin funèbre",
      "n": 4
     },
     {
-     "nom": "Demeure des os",
+     "nom": "Tranquille demeure des os",
      "n": 2
     }
    ],
@@ -55,14 +55,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Corde PV% ; sphère PV%. Traces max.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Corde PV% ; sphère PV%. Traces max. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 4,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Poétesse du déclin funèbre",
+     "setId": "124",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Poétesse du déclin funèbre",
+     "setId": "124",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Poétesse du déclin funèbre",
+     "setId": "124",
+     "main": {
+      "k": "cd",
+      "v": 64.8
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Poétesse du déclin funèbre",
+     "setId": "124",
+     "main": {
+      "k": "hp_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Tranquille demeure des os",
+     "setId": "319",
+     "main": {
+      "k": "hp_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Tranquille demeure des os",
+     "setId": "319",
+     "main": {
+      "k": "hp_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "rmc": {
    "id": "rmc",
@@ -111,8 +177,74 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. « Funkyll », trace finale Amphoreus.",
-   "maj": "2026-12-02T14:55:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. « Funkyll », trace finale Amphoreus. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Héros de la chanson triomphale",
+     "setId": "123",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Héros de la chanson triomphale",
+     "setId": "123",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Héros de la chanson triomphale",
+     "setId": "123",
+     "main": {
+      "k": "cd",
+      "v": 64.8
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Héros de la chanson triomphale",
+     "setId": "123",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Lushaka, les mers englouties",
+     "setId": "317",
+     "main": {
+      "k": "dmg_physical",
+      "v": 38.88
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Lushaka, les mers englouties",
+     "setId": "317",
+     "main": {
+      "k": "err",
+      "v": 19.44
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "tribbie": {
    "id": "tribbie",
@@ -131,11 +263,11 @@
    },
    "sets": [
     {
-     "nom": "Poétesse du deuil effondré",
+     "nom": "Poétesse du déclin funèbre",
      "n": 4
     },
     {
-     "nom": "Demeure des os",
+     "nom": "Tranquille demeure des os",
      "n": 2
     }
    ],
@@ -161,14 +293,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Poétesse du déclin funèbre",
+     "setId": "124",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Poétesse du déclin funèbre",
+     "setId": "124",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Poétesse du déclin funèbre",
+     "setId": "124",
+     "main": {
+      "k": "cd",
+      "v": 64.8
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Poétesse du déclin funèbre",
+     "setId": "124",
+     "main": {
+      "k": "hp_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Tranquille demeure des os",
+     "setId": "319",
+     "main": {
+      "k": "hp_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Tranquille demeure des os",
+     "setId": "319",
+     "main": {
+      "k": "err",
+      "v": 19.44
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "luocha": {
    "id": "luocha",
@@ -187,11 +385,15 @@
    },
    "sets": [
     {
-     "nom": "2p ATQ +12 %",
+     "nom": "Mousquetaire du blé sauvage",
      "n": 2
     },
     {
-     "nom": "2p VIT +6 %",
+     "nom": "Supplice du prêtre",
+     "n": 2
+    },
+    {
+     "nom": "Quille brisée",
      "n": 2
     }
    ],
@@ -218,14 +420,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Caverne : 2p ATQ % + 2p VIT +6 % (dit le 2026-11-29). Planaire à renseigner.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Caverne : 2p ATQ % + 2p VIT +6 % (dit le 2026-11-29). Planaire à renseigner. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Mousquetaire du blé sauvage",
+     "setId": "102",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Supplice du prêtre",
+     "setId": "121",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Mousquetaire du blé sauvage",
+     "setId": "102",
+     "main": {
+      "k": "heal",
+      "v": 34.56
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Supplice du prêtre",
+     "setId": "121",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Quille brisée",
+     "setId": "310",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Quille brisée",
+     "setId": "310",
+     "main": {
+      "k": "err",
+      "v": 19.44
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "sunday": {
    "id": "sunday",
@@ -274,14 +542,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Captures du 2026-12-02 : cône A Grounded Ascent S1, Supplice du prêtre + Lushaka.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Captures du 2026-12-02 : cône A Grounded Ascent S1, Supplice du prêtre + Lushaka. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 5,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Supplice du prêtre",
+     "setId": "121",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Supplice du prêtre",
+     "setId": "121",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Supplice du prêtre",
+     "setId": "121",
+     "main": {
+      "k": "cd",
+      "v": 64.8
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Supplice du prêtre",
+     "setId": "121",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Lushaka, les mers englouties",
+     "setId": "317",
+     "main": {
+      "k": "hp_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Lushaka, les mers englouties",
+     "setId": "317",
+     "main": {
+      "k": "err",
+      "v": 19.44
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "ruanmei": {
    "id": "ruanmei",
@@ -635,14 +969,80 @@
    },
    "reliques": [],
    "source": "uid",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Vaillance du guerrier du vent",
+     "setId": "120",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Vaillance du guerrier du vent",
+     "setId": "120",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Lushaka, les mers englouties",
+     "setId": "317",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Lushaka, les mers englouties",
+     "setId": "317",
+     "main": {
+      "k": "err",
+      "v": 19.44
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "aventurine": {
    "id": "aventurine",
@@ -659,7 +1059,16 @@
     "s": 5,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Chevalier du palais de la pureté",
+     "n": 4
+    },
+    {
+     "nom": "Quille brisée",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 3622,
     "atk": 1337,
@@ -682,14 +1091,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Chevalier du palais de la pureté",
+     "setId": "103",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Chevalier du palais de la pureté",
+     "setId": "103",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Chevalier du palais de la pureté",
+     "setId": "103",
+     "main": {
+      "k": "def_pct",
+      "v": 54
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Chevalier du palais de la pureté",
+     "setId": "103",
+     "main": {
+      "k": "def_pct",
+      "v": 54
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Quille brisée",
+     "setId": "310",
+     "main": {
+      "k": "def_pct",
+      "v": 54
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Quille brisée",
+     "setId": "310",
+     "main": {
+      "k": "def_pct",
+      "v": 54
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "gallagher": {
    "id": "gallagher",
@@ -706,7 +1181,20 @@
     "s": 5,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Voleur de météorite filante",
+     "n": 2
+    },
+    {
+     "nom": "Horloger, maître des machinations oniriques",
+     "n": 2
+    },
+    {
+     "nom": "Arbre géant des réflexions profondes",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 4587,
     "atk": 1414,
@@ -730,14 +1218,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 5,
     "BPSkill": 10,
     "Ultra": 8,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Voleur de météorite filante",
+     "setId": "111",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Horloger, maître des machinations oniriques",
+     "setId": "118",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Horloger, maître des machinations oniriques",
+     "setId": "118",
+     "main": {
+      "k": "heal",
+      "v": 34.56
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Voleur de météorite filante",
+     "setId": "111",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Arbre géant des réflexions profondes",
+     "setId": "320",
+     "main": {
+      "k": "hp_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Arbre géant des réflexions profondes",
+     "setId": "320",
+     "main": {
+      "k": "brk",
+      "v": 64.8
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "feixiao": {
    "id": "feixiao",
@@ -1061,7 +1615,7 @@
      "n": 4
     },
     {
-     "nom": "Izumo, la ville du bouleversement",
+     "nom": "Vie présente d'Izumo et royaume divin de Takama",
      "n": 2
     }
    ],
@@ -1082,14 +1636,80 @@
    "base": null,
    "reliques": [],
    "source": "uid",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Exploratrice des abîmes",
+     "setId": "117",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Exploratrice des abîmes",
+     "setId": "117",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Exploratrice des abîmes",
+     "setId": "117",
+     "main": {
+      "k": "cd",
+      "v": 64.8
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Exploratrice des abîmes",
+     "setId": "117",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Vie présente d'Izumo et royaume divin de Takama",
+     "setId": "314",
+     "main": {
+      "k": "dmg_lightning",
+      "v": 38.88
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Vie présente d'Izumo et royaume divin de Takama",
+     "setId": "314",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "jiaoqiu": {
    "id": "jiaoqiu",
@@ -1106,7 +1726,16 @@
     "s": 1,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Prisonnier enchaîné",
+     "n": 4
+    },
+    {
+     "nom": "La vie sur Vonwacq",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 3753,
     "atk": 1894,
@@ -1129,14 +1758,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "ehr",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "La vie sur Vonwacq",
+     "setId": "308",
+     "main": {
+      "k": "dmg_fire",
+      "v": 38.88
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "La vie sur Vonwacq",
+     "setId": "308",
+     "main": {
+      "k": "err",
+      "v": 19.44
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "blackswan": {
    "id": "blackswan",
@@ -1185,14 +1880,80 @@
    },
    "reliques": [],
    "source": "uid",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "ehr",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Entreprise commerciale intersidérale",
+     "setId": "303",
+     "main": {
+      "k": "dmg_wind",
+      "v": 38.88
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Entreprise commerciale intersidérale",
+     "setId": "303",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "pela": {
    "id": "pela",
@@ -1209,7 +1970,16 @@
     "s": 5,
     "niveau": 70
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Aigle de la frontière du crépuscule",
+     "n": 4
+    },
+    {
+     "nom": "Quille brisée",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 3196,
     "atk": 1361,
@@ -1232,14 +2002,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Stats non relevées : le simulateur utilise des valeurs par défaut.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Stats non relevées : le simulateur utilise des valeurs par défaut. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 3,
     "BPSkill": 4,
     "Ultra": 7,
     "Talent": 5
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Aigle de la frontière du crépuscule",
+     "setId": "110",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Aigle de la frontière du crépuscule",
+     "setId": "110",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Aigle de la frontière du crépuscule",
+     "setId": "110",
+     "main": {
+      "k": "ehr",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Aigle de la frontière du crépuscule",
+     "setId": "110",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Quille brisée",
+     "setId": "310",
+     "main": {
+      "k": "atk_pct",
+      "v": 6.9
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Quille brisée",
+     "setId": "310",
+     "main": {
+      "k": "hp_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "moze": {
    "id": "moze",
@@ -1275,13 +2111,15 @@
    "reliques": [],
    "source": "captures",
    "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Stats non relevées : le simulateur utilise des valeurs par défaut.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 1,
     "BPSkill": 2,
     "Ultra": 2,
     "Talent": 2
-   }
+   },
+   "piecesRelevees": [],
+   "sansReliques": true
   },
   "theherta": {
    "id": "theherta",
@@ -1298,7 +2136,16 @@
     "s": 1,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Perdition dans l'Érudition",
+     "n": 4
+    },
+    {
+     "nom": "Vie présente d'Izumo et royaume divin de Takama",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 3613,
     "atk": 3251,
@@ -1321,14 +2168,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Perdition dans l'Érudition",
+     "setId": "122",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Perdition dans l'Érudition",
+     "setId": "122",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Perdition dans l'Érudition",
+     "setId": "122",
+     "main": {
+      "k": "cd",
+      "v": 64.8
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Perdition dans l'Érudition",
+     "setId": "122",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Vie présente d'Izumo et royaume divin de Takama",
+     "setId": "314",
+     "main": {
+      "k": "dmg_ice",
+      "v": 38.88
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Vie présente d'Izumo et royaume divin de Takama",
+     "setId": "314",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "himeko": {
    "id": "himeko",
@@ -1345,7 +2258,16 @@
     "s": 5,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Prisonnier enchaîné",
+     "n": 2
+    },
+    {
+     "nom": "Duran, dynastie des loups",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 3122,
     "atk": 4047,
@@ -1368,14 +2290,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Vaillance du guerrier du vent",
+     "setId": "120",
+     "main": {
+      "k": "cd",
+      "v": 64.8
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Duran, dynastie des loups",
+     "setId": "315",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Duran, dynastie des loups",
+     "setId": "315",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "aha": {
    "id": "aha",
@@ -1727,14 +2715,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Captures du 2026-12-02 : cône Thus Burns the Dawn S1, Capitaine des mers déchaînées (4 pièces supposées, même modèle sur les 4) + Arène rutilante. Base = perso niv. 80 + cône.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Captures du 2026-12-02 : cône Thus Burns the Dawn S1, Capitaine des mers déchaînées (4 pièces supposées, même modèle sur les 4) + Arène rutilante. Base = perso niv. 80 + cône. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Capitaine des mers déchaînées",
+     "setId": "126",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Capitaine des mers déchaînées",
+     "setId": "126",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Capitaine des mers déchaînées",
+     "setId": "126",
+     "main": {
+      "k": "cd",
+      "v": 64.8
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Capitaine des mers déchaînées",
+     "setId": "126",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Arène rutilante",
+     "setId": "309",
+     "main": {
+      "k": "dmg_physical",
+      "v": 38.88
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Arène rutilante",
+     "setId": "309",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "kafka": {
    "id": "kafka",
@@ -2380,14 +3434,80 @@
    "base": null,
    "reliques": [],
    "source": "uid",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Brigade de fer à l'assaut du fléau",
+     "setId": "119",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Brigade de fer à l'assaut du fléau",
+     "setId": "119",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Brigade de fer à l'assaut du fléau",
+     "setId": "119",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Brigade de fer à l'assaut du fléau",
+     "setId": "119",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Forge de la lanterne Kalpagni",
+     "setId": "316",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Forge de la lanterne Kalpagni",
+     "setId": "316",
+     "main": {
+      "k": "brk",
+      "v": 64.8
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "gepard": {
    "id": "gepard",
@@ -2404,7 +3524,20 @@
     "s": 5,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Chevalier du palais de la pureté",
+     "n": 2
+    },
+    {
+     "nom": "Exploratrice des abîmes",
+     "n": 2
+    },
+    {
+     "nom": "Belobog des Architectes",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 3766,
     "atk": 1481,
@@ -2427,14 +3560,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 4,
     "BPSkill": 9,
     "Ultra": 9,
     "Talent": 7
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Chevalier du palais de la pureté",
+     "setId": "103",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Chevalier du palais de la pureté",
+     "setId": "103",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Exploratrice des abîmes",
+     "setId": "117",
+     "main": {
+      "k": "cr",
+      "v": 32.4
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Exploratrice des abîmes",
+     "setId": "117",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Belobog des Architectes",
+     "setId": "304",
+     "main": {
+      "k": "def_pct",
+      "v": 54
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Belobog des Architectes",
+     "setId": "304",
+     "main": {
+      "k": "err",
+      "v": 19.44
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "seele": {
    "id": "seele",
@@ -2470,13 +3669,15 @@
    "reliques": [],
    "source": "captures",
    "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Aucun cône ni relique équipés. Non montée.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [],
+   "sansReliques": true
   },
   "archer": {
    "id": "archer",
@@ -2493,7 +3694,16 @@
     "s": 1,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Perdition dans l'Érudition",
+     "n": 4
+    },
+    {
+     "nom": "Arène rutilante",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 2717,
     "atk": 3590,
@@ -2516,14 +3726,81 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Perdition dans l'Érudition",
+     "setId": "122",
+     "main": {
+      "k": "hp",
+      "v": 112
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 2,
+     "set": "Perdition dans l'Érudition",
+     "setId": "122",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Perdition dans l'Érudition",
+     "setId": "122",
+     "main": {
+      "k": "cr",
+      "v": 5.1
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Perdition dans l'Érudition",
+     "setId": "122",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Arène rutilante",
+     "setId": "309",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Arène rutilante",
+     "setId": "309",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "bailu": {
    "id": "bailu",
@@ -2540,7 +3817,12 @@
     "s": 5,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Quille brisée",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 3194,
     "atk": 1557,
@@ -2564,14 +3846,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Niveau 70.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Niveau 70. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 1,
     "BPSkill": 1,
     "Ultra": 1,
     "Talent": 1
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Vaillance du guerrier du vent",
+     "setId": "120",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Héros de la chanson triomphale",
+     "setId": "123",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Poétesse du déclin funèbre",
+     "setId": "124",
+     "main": {
+      "k": "heal",
+      "v": 5.5
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Brigade de fer à l'assaut du fléau",
+     "setId": "119",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Quille brisée",
+     "setId": "310",
+     "main": {
+      "k": "dmg_quantum",
+      "v": 6.2
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Quille brisée",
+     "setId": "310",
+     "main": {
+      "k": "hp_pct",
+      "v": 6.9
+     },
+     "niveau": 0,
+     "rarete": 5
+    }
+   ]
   },
   "luka": {
    "id": "luka",
@@ -2588,7 +3936,16 @@
     "s": 5,
     "niveau": 70
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Prisonnier enchaîné",
+     "n": 2
+    },
+    {
+     "nom": "Station de scellement spatial",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 2085,
     "atk": 2003,
@@ -2611,14 +3968,81 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 5,
     "BPSkill": 7,
     "Ultra": 6,
     "Talent": 6
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "hp",
+      "v": 231
+     },
+     "niveau": 3,
+     "rarete": 5
+    },
+    {
+     "slot": 2,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Messager du hackerspace",
+     "setId": "114",
+     "main": {
+      "k": "cr",
+      "v": 32.4
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "spd",
+      "v": 8
+     },
+     "niveau": 3,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Station de scellement spatial",
+     "setId": "301",
+     "main": {
+      "k": "dmg_physical",
+      "v": 38.88
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Station de scellement spatial",
+     "setId": "301",
+     "main": {
+      "k": "brk",
+      "v": 10.3
+     },
+     "niveau": 0,
+     "rarete": 5
+    }
+   ]
   },
   "hanya": {
    "id": "hanya",
@@ -2654,13 +4078,15 @@
    "reliques": [],
    "source": "captures",
    "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Niveau 70.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 1,
     "BPSkill": 1,
     "Ultra": 1,
     "Talent": 1
-   }
+   },
+   "piecesRelevees": [],
+   "sansReliques": true
   },
   "natasha": {
    "id": "natasha",
@@ -2831,8 +4257,8 @@
     }
    ],
    "source": "uid",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Niveau 70.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Niveau 70. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "gameId": 1105,
    "elevation": 6,
    "traces": {
@@ -2877,7 +4303,64 @@
     "cone": null
    },
    "kitForce": false,
-   "importeLe": "2026-12-02T13:12:16.280Z"
+   "importeLe": "2026-12-02T13:12:16.280Z",
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Mousquetaire du blé sauvage",
+     "setId": "102",
+     "main": {
+      "k": "hp",
+      "v": 90
+     },
+     "niveau": 0,
+     "rarete": 4
+    },
+    {
+     "slot": 2,
+     "set": "Mousquetaire du blé sauvage",
+     "setId": "102",
+     "main": {
+      "k": "atk",
+      "v": 45
+     },
+     "niveau": 0,
+     "rarete": 4
+    },
+    {
+     "slot": 4,
+     "set": "Mousquetaire du blé sauvage",
+     "setId": "102",
+     "main": {
+      "k": "def_pct",
+      "v": 6.9
+     },
+     "niveau": 0,
+     "rarete": 4
+    },
+    {
+     "slot": 5,
+     "set": "Flotte de l'éternel",
+     "setId": "302",
+     "main": {
+      "k": "atk_pct",
+      "v": 5.5
+     },
+     "niveau": 0,
+     "rarete": 4
+    },
+    {
+     "slot": 6,
+     "set": "Station de scellement spatial",
+     "setId": "301",
+     "main": {
+      "k": "hp_pct",
+      "v": 6.9
+     },
+     "niveau": 0,
+     "rarete": 5
+    }
+   ]
   },
   "hook": {
    "id": "hook",
@@ -2913,7 +4396,7 @@
    "reliques": [],
    "source": "uid",
    "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Niveau 70.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "maj": "2026-12-02T19:20:00.000Z",
    "gameId": 1109,
    "elevation": 6,
    "traces": {
@@ -2958,7 +4441,9 @@
     "cone": null
    },
    "kitForce": false,
-   "importeLe": "2026-12-02T13:12:16.280Z"
+   "importeLe": "2026-12-02T13:12:16.280Z",
+   "piecesRelevees": [],
+   "sansReliques": true
   },
   "fuxuan": {
    "id": "fuxuan",
@@ -2975,7 +4460,20 @@
     "s": 5,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Disciple longévive",
+     "n": 2
+    },
+    {
+     "nom": "Garde des neiges hurlantes",
+     "n": 2
+    },
+    {
+     "nom": "Flotte de l'éternel",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 6923,
     "atk": 1487,
@@ -2998,14 +4496,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 5,
     "BPSkill": 10,
     "Ultra": 9,
     "Talent": 9
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Disciple longévive",
+     "setId": "113",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Garde des neiges hurlantes",
+     "setId": "106",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Disciple longévive",
+     "setId": "113",
+     "main": {
+      "k": "hp_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Garde des neiges hurlantes",
+     "setId": "106",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Flotte de l'éternel",
+     "setId": "302",
+     "main": {
+      "k": "hp_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Flotte de l'éternel",
+     "setId": "302",
+     "main": {
+      "k": "err",
+      "v": 19.44
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "hysilens": {
    "id": "hysilens",
@@ -3022,7 +4586,16 @@
     "s": 1,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Prisonnier enchaîné",
+     "n": 4
+    },
+    {
+     "nom": "Rives enivrantes",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 2895,
     "atk": 3285,
@@ -3045,14 +4618,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "ehr",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Rives enivrantes",
+     "setId": "322",
+     "main": {
+      "k": "dmg_physical",
+      "v": 38.88
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Rives enivrantes",
+     "setId": "322",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "clara": {
    "id": "clara",
@@ -3069,7 +4708,16 @@
     "s": 1,
     "niveau": 50
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Grand duc incandescendre",
+     "n": 2
+    },
+    {
+     "nom": "Duran, dynastie des loups",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 3007,
     "atk": 3254,
@@ -3092,14 +4740,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Grand duc incandescendre",
+     "setId": "115",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Grand duc incandescendre",
+     "setId": "115",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "cd",
+      "v": 64.8
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Mousquetaire du blé sauvage",
+     "setId": "102",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Duran, dynastie des loups",
+     "setId": "315",
+     "main": {
+      "k": "dmg_physical",
+      "v": 38.88
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Duran, dynastie des loups",
+     "setId": "315",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "bronya": {
    "id": "bronya",
@@ -3116,7 +4830,16 @@
     "s": 5,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Messager du hackerspace",
+     "n": 4
+    },
+    {
+     "nom": "Quille brisée",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 4682,
     "atk": 1829,
@@ -3139,14 +4862,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Messager du hackerspace",
+     "setId": "114",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Messager du hackerspace",
+     "setId": "114",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Messager du hackerspace",
+     "setId": "114",
+     "main": {
+      "k": "cd",
+      "v": 64.8
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Messager du hackerspace",
+     "setId": "114",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Quille brisée",
+     "setId": "310",
+     "main": {
+      "k": "hp_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Quille brisée",
+     "setId": "310",
+     "main": {
+      "k": "err",
+      "v": 19.44
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "silverwolflv999": {
    "id": "silverwolflv999",
@@ -3163,7 +4952,16 @@
     "s": 1,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Illustre magical girl",
+     "n": 4
+    },
+    {
+     "nom": "Punklorde : niveau zéro",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 4951,
     "atk": 1314,
@@ -3186,14 +4984,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 7,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Illustre magical girl",
+     "setId": "129",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Illustre magical girl",
+     "setId": "129",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Illustre magical girl",
+     "setId": "129",
+     "main": {
+      "k": "cr",
+      "v": 32.4
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Illustre magical girl",
+     "setId": "129",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Punklorde : niveau zéro",
+     "setId": "325",
+     "main": {
+      "k": "hp_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Punklorde : niveau zéro",
+     "setId": "325",
+     "main": {
+      "k": "hp_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "welt": {
    "id": "welt",
@@ -3210,7 +5074,16 @@
     "s": 1,
     "niveau": 70
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Aigle de la frontière du crépuscule",
+     "n": 4
+    },
+    {
+     "nom": "La vie sur Vonwacq",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 2882,
     "atk": 2011,
@@ -3233,14 +5106,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Seulement 2 traces majeures sur 3. Possédé ; stats pas encore relevées.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Seulement 2 traces majeures sur 3. Possédé ; stats pas encore relevées. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 2,
     "BPSkill": 3,
     "Ultra": 3,
     "Talent": 3
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Aigle de la frontière du crépuscule",
+     "setId": "110",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Aigle de la frontière du crépuscule",
+     "setId": "110",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Aigle de la frontière du crépuscule",
+     "setId": "110",
+     "main": {
+      "k": "ehr",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Aigle de la frontière du crépuscule",
+     "setId": "110",
+     "main": {
+      "k": "atk_pct",
+      "v": 6.9
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "La vie sur Vonwacq",
+     "setId": "308",
+     "main": {
+      "k": "dmg_imaginary",
+      "v": 38.88
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "La vie sur Vonwacq",
+     "setId": "308",
+     "main": {
+      "k": "atk_pct",
+      "v": 6.9
+     },
+     "niveau": 0,
+     "rarete": 5
+    }
+   ]
   },
   "aglaea": {
    "id": "aglaea",
@@ -3257,7 +5196,16 @@
     "s": 1,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Prisonnier enchaîné",
+     "n": 2
+    },
+    {
+     "nom": "Parc de bananattractions",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 2300,
     "atk": 2629,
@@ -3280,14 +5228,70 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 2,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Héros de la chanson triomphale",
+     "setId": "123",
+     "main": {
+      "k": "cr",
+      "v": 32.4
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Parc de bananattractions",
+     "setId": "318",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Parc de bananattractions",
+     "setId": "318",
+     "main": {
+      "k": "err",
+      "v": 19.44
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "danhengimbibitorlunae": {
    "id": "danhengimbibitorlunae",
@@ -3345,14 +5349,27 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 1,
     "BPSkill": 2,
     "Ultra": 2,
     "Talent": 2
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 6,
+     "set": "Duran, dynastie des loups",
+     "setId": "315",
+     "main": {
+      "k": "def_pct",
+      "v": 54
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "yaoguang": {
    "id": "yaoguang",
@@ -3369,7 +5386,16 @@
     "s": 5,
     "niveau": 70
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Oracle des horizons lointains",
+     "n": 4
+    },
+    {
+     "nom": "Lushaka, les mers englouties",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 3925,
     "atk": 1367,
@@ -3392,14 +5418,80 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Oracle des horizons lointains",
+     "setId": "130",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Oracle des horizons lointains",
+     "setId": "130",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Oracle des horizons lointains",
+     "setId": "130",
+     "main": {
+      "k": "cd",
+      "v": 64.8
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Oracle des horizons lointains",
+     "setId": "130",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Lushaka, les mers englouties",
+     "setId": "317",
+     "main": {
+      "k": "hp_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Lushaka, les mers englouties",
+     "setId": "317",
+     "main": {
+      "k": "err",
+      "v": 19.44
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "guinaifen": {
    "id": "guinaifen",
@@ -3411,7 +5503,16 @@
    "niveau": 80,
    "eidolon": 6,
    "cone": null,
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Prisonnier enchaîné",
+     "n": 2
+    },
+    {
+     "nom": "Glamoth, ligne de front du firmament",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 1820,
     "atk": 1813,
@@ -3434,14 +5535,69 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 4,
     "BPSkill": 7,
     "Ultra": 7,
     "Talent": 7
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Glamoth, ligne de front du firmament",
+     "setId": "311",
+     "main": {
+      "k": "dmg_fire",
+      "v": 38.88
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Glamoth, ligne de front du firmament",
+     "setId": "311",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "asta": {
    "id": "asta",
@@ -3453,7 +5609,16 @@
    "niveau": 80,
    "eidolon": 6,
    "cone": null,
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Messager du hackerspace",
+     "n": 4
+    },
+    {
+     "nom": "Flotte de l'éternel",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 1453,
     "atk": 606,
@@ -3476,14 +5641,82 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 4,
     "BPSkill": 7,
     "Ultra": 7,
     "Talent": 9
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Messager du hackerspace",
+     "setId": "114",
+     "main": {
+      "k": "hp",
+      "v": 112
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 2,
+     "set": "Messager du hackerspace",
+     "setId": "114",
+     "main": {
+      "k": "atk",
+      "v": 56
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 3,
+     "set": "Messager du hackerspace",
+     "setId": "114",
+     "main": {
+      "k": "cr",
+      "v": 5.1
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Messager du hackerspace",
+     "setId": "114",
+     "main": {
+      "k": "def_pct",
+      "v": 8.6
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Flotte de l'éternel",
+     "setId": "302",
+     "main": {
+      "k": "hp_pct",
+      "v": 6.9
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Flotte de l'éternel",
+     "setId": "302",
+     "main": {
+      "k": "err",
+      "v": 3.1
+     },
+     "niveau": 0,
+     "rarete": 5
+    }
+   ]
   },
   "lynx": {
    "id": "lynx",
@@ -3500,7 +5733,16 @@
     "s": 5,
     "niveau": 70
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Messager du hackerspace",
+     "n": 4
+    },
+    {
+     "nom": "Quille brisée",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 3521,
     "atk": 1043,
@@ -3523,14 +5765,81 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 4,
     "BPSkill": 6,
     "Ultra": 6,
     "Talent": 6
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Messager du hackerspace",
+     "setId": "114",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Messager du hackerspace",
+     "setId": "114",
+     "main": {
+      "k": "atk",
+      "v": 56
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 3,
+     "set": "Messager du hackerspace",
+     "setId": "114",
+     "main": {
+      "k": "atk_pct",
+      "v": 6.9
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Messager du hackerspace",
+     "setId": "114",
+     "main": {
+      "k": "atk_pct",
+      "v": 6.9
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Quille brisée",
+     "setId": "310",
+     "main": {
+      "k": "dmg_quantum",
+      "v": 6.2
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Quille brisée",
+     "setId": "310",
+     "main": {
+      "k": "hp_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "tingyun": {
    "id": "tingyun",
@@ -3542,7 +5851,12 @@
    "niveau": 80,
    "eidolon": 6,
    "cone": null,
-   "sets": [],
+   "sets": [
+    {
+     "nom": "La vie sur Vonwacq",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 1179,
     "atk": 1275,
@@ -3565,14 +5879,59 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 5,
     "BPSkill": 9,
     "Ultra": 10,
     "Talent": 8
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 2,
+     "set": "Messager du hackerspace",
+     "setId": "114",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 4,
+     "set": "Horloger, maître des machinations oniriques",
+     "setId": "118",
+     "main": {
+      "k": "def_pct",
+      "v": 54
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "La vie sur Vonwacq",
+     "setId": "308",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "La vie sur Vonwacq",
+     "setId": "308",
+     "main": {
+      "k": "err",
+      "v": 19.44
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "sampo": {
    "id": "sampo",
@@ -3589,7 +5948,16 @@
     "s": 5,
     "niveau": 70
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Prisonnier enchaîné",
+     "n": 2
+    },
+    {
+     "nom": "Station de scellement spatial",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 2432,
     "atk": 2530,
@@ -3612,14 +5980,81 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 4,
     "BPSkill": 7,
     "Ultra": 8,
     "Talent": 7
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "hp",
+      "v": 349
+     },
+     "niveau": 6,
+     "rarete": 5
+    },
+    {
+     "slot": 2,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "cr",
+      "v": 10.6
+     },
+     "niveau": 3,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Championne de boxe de rue",
+     "setId": "105",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Station de scellement spatial",
+     "setId": "301",
+     "main": {
+      "k": "dmg_wind",
+      "v": 6.2
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Station de scellement spatial",
+     "setId": "301",
+     "main": {
+      "k": "err",
+      "v": 3.1
+     },
+     "niveau": 0,
+     "rarete": 5
+    }
+   ]
   },
   "march7thimaginaire": {
    "id": "march7thimaginaire",
@@ -3931,7 +6366,16 @@
    "niveau": 77,
    "eidolon": 6,
    "cone": null,
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Vaillance du guerrier du vent",
+     "n": 2
+    },
+    {
+     "nom": "Prisonnier enchaîné",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 1784,
     "atk": 1010,
@@ -3954,14 +6398,59 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Aucune trace majeure débloquée. Possédé ; stats pas encore relevées.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Aucune trace majeure débloquée. Possédé ; stats pas encore relevées. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 1,
     "BPSkill": 1,
     "Ultra": 1,
     "Talent": 1
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Vaillance du guerrier du vent",
+     "setId": "120",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Vaillance du guerrier du vent",
+     "setId": "120",
+     "main": {
+      "k": "atk",
+      "v": 56
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 3,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "cr",
+      "v": 32.4
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "sushang": {
    "id": "sushang",
@@ -3997,13 +6486,15 @@
    "reliques": [],
    "source": "captures",
    "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 1,
     "BPSkill": 1,
     "Ultra": 1,
     "Talent": 1
-   }
+   },
+   "piecesRelevees": [],
+   "sansReliques": true
   },
   "serval": {
    "id": "serval",
@@ -4020,7 +6511,12 @@
     "s": 5,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Tonnerre grésillant",
+     "n": 4
+    }
+   ],
    "stats": {
     "hp": 1814,
     "atk": 1215,
@@ -4043,14 +6539,60 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 1,
     "BPSkill": 1,
     "Ultra": 1,
     "Talent": 1
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Tonnerre grésillant",
+     "setId": "109",
+     "main": {
+      "k": "hp",
+      "v": 112
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 2,
+     "set": "Tonnerre grésillant",
+     "setId": "109",
+     "main": {
+      "k": "atk",
+      "v": 56
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 3,
+     "set": "Tonnerre grésillant",
+     "setId": "109",
+     "main": {
+      "k": "cr",
+      "v": 5.1
+     },
+     "niveau": 0,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Tonnerre grésillant",
+     "setId": "109",
+     "main": {
+      "k": "atk_pct",
+      "v": 6.9
+     },
+     "niveau": 0,
+     "rarete": 5
+    }
+   ]
   },
   "arlan": {
    "id": "arlan",
@@ -4086,13 +6628,15 @@
    "reliques": [],
    "source": "captures",
    "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 1,
     "BPSkill": 1,
     "Ultra": 1,
     "Talent": 1
-   }
+   },
+   "piecesRelevees": [],
+   "sansReliques": true
   },
   "danheng": {
    "id": "danheng",
@@ -4128,13 +6672,15 @@
    "reliques": [],
    "source": "captures",
    "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 1,
     "BPSkill": 2,
     "Ultra": 2,
     "Talent": 2
-   }
+   },
+   "piecesRelevees": [],
+   "sansReliques": true
   },
   "xueyi": {
    "id": "xueyi",
@@ -4170,13 +6716,15 @@
    "reliques": [],
    "source": "captures",
    "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "maj": "2026-12-02T19:20:00.000Z",
    "niveauxComp": {
     "Normal": 1,
     "BPSkill": 1,
     "Ultra": 1,
     "Talent": 1
-   }
+   },
+   "piecesRelevees": [],
+   "sansReliques": true
   },
   "cerydra": {
    "id": "cerydra",
@@ -4193,7 +6741,16 @@
     "s": 1,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Supplice du prêtre",
+     "n": 4
+    },
+    {
+     "nom": "Lushaka, les mers englouties",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 3815,
     "atk": 2922,
@@ -4216,15 +6773,81 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "gameId": 1412,
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Supplice du prêtre",
+     "setId": "121",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Supplice du prêtre",
+     "setId": "121",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Supplice du prêtre",
+     "setId": "121",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Supplice du prêtre",
+     "setId": "121",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Lushaka, les mers englouties",
+     "setId": "317",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Lushaka, les mers englouties",
+     "setId": "317",
+     "main": {
+      "k": "err",
+      "v": 19.44
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "jade": {
    "id": "jade",
@@ -4241,7 +6864,16 @@
     "s": 5,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Grand duc incandescendre",
+     "n": 4
+    },
+    {
+     "nom": "Duran, dynastie des loups",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 3169,
     "atk": 3058,
@@ -4264,15 +6896,81 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "gameId": 1314,
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Grand duc incandescendre",
+     "setId": "115",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Grand duc incandescendre",
+     "setId": "115",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Grand duc incandescendre",
+     "setId": "115",
+     "main": {
+      "k": "cr",
+      "v": 32.4
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Grand duc incandescendre",
+     "setId": "115",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Duran, dynastie des loups",
+     "setId": "315",
+     "main": {
+      "k": "dmg_quantum",
+      "v": 38.88
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Duran, dynastie des loups",
+     "setId": "315",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "drratio": {
    "id": "drratio",
@@ -4289,7 +6987,16 @@
     "s": 5,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Mousquetaire du blé sauvage",
+     "n": 2
+    },
+    {
+     "nom": "Duran, dynastie des loups",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 3059,
     "atk": 3430,
@@ -4312,15 +7019,82 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "gameId": 1305,
    "niveauxComp": {
     "Normal": 4,
     "BPSkill": 6,
     "Ultra": 6,
     "Talent": 8
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Grand duc incandescendre",
+     "setId": "115",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Mousquetaire du blé sauvage",
+     "setId": "102",
+     "main": {
+      "k": "atk",
+      "v": 293
+     },
+     "niveau": 12,
+     "rarete": 5
+    },
+    {
+     "slot": 3,
+     "set": "Mousquetaire du blé sauvage",
+     "setId": "102",
+     "main": {
+      "k": "atk_pct",
+      "v": 14.1
+     },
+     "niveau": 3,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Vaillance du guerrier du vent",
+     "setId": "120",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Duran, dynastie des loups",
+     "setId": "315",
+     "main": {
+      "k": "dmg_imaginary",
+      "v": 38.88
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Duran, dynastie des loups",
+     "setId": "315",
+     "main": {
+      "k": "atk_pct",
+      "v": 6.9
+     },
+     "niveau": 0,
+     "rarete": 5
+    }
+   ]
   },
   "fugue": {
    "id": "fugue",
@@ -4337,7 +7111,16 @@
     "s": 5,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Brigade de fer à l'assaut du fléau",
+     "n": 4
+    },
+    {
+     "nom": "Forge de la lanterne Kalpagni",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 3638,
     "atk": 1780,
@@ -4360,15 +7143,81 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "gameId": 1225,
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 9,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Brigade de fer à l'assaut du fléau",
+     "setId": "119",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Brigade de fer à l'assaut du fléau",
+     "setId": "119",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Brigade de fer à l'assaut du fléau",
+     "setId": "119",
+     "main": {
+      "k": "ehr",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Brigade de fer à l'assaut du fléau",
+     "setId": "119",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Forge de la lanterne Kalpagni",
+     "setId": "316",
+     "main": {
+      "k": "def_pct",
+      "v": 54
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Forge de la lanterne Kalpagni",
+     "setId": "316",
+     "main": {
+      "k": "brk",
+      "v": 64.8
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "herta": {
    "id": "herta",
@@ -4385,7 +7234,20 @@
     "s": 5,
     "niveau": 80
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Chasseur de la forêt glaciaire",
+     "n": 2
+    },
+    {
+     "nom": "Prisonnier enchaîné",
+     "n": 2
+    },
+    {
+     "nom": "Salsotto inerte",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 2847,
     "atk": 2992,
@@ -4408,15 +7270,81 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "gameId": 1013,
    "niveauxComp": {
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
     "Talent": 10
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Chasseur de la forêt glaciaire",
+     "setId": "104",
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 2,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "niveau": 15
+    },
+    {
+     "slot": 3,
+     "set": "Prisonnier enchaîné",
+     "setId": "116",
+     "main": {
+      "k": "cd",
+      "v": 64.8
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 4,
+     "set": "Chasseur de la forêt glaciaire",
+     "setId": "104",
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 5,
+     "set": "Salsotto inerte",
+     "setId": "306",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    },
+    {
+     "slot": 6,
+     "set": "Salsotto inerte",
+     "setId": "306",
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "niveau": 15,
+     "rarete": 5
+    }
+   ]
   },
   "misha": {
    "id": "misha",
@@ -4452,14 +7380,16 @@
    "reliques": [],
    "source": "captures",
    "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "maj": "2026-12-02T19:20:00.000Z",
    "gameId": 1312,
    "niveauxComp": {
     "Normal": 1,
     "BPSkill": 1,
     "Ultra": 1,
     "Talent": 1
-   }
+   },
+   "piecesRelevees": [],
+   "sansReliques": true
   },
   "yukong": {
    "id": "yukong",
@@ -4494,15 +7424,39 @@
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
-   "maj": "2026-12-02T14:55:00.000Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Sets reconnus par comparaison des images des pièces HoYoLAB avec celles du jeu (2026-12-02).",
+   "maj": "2026-12-02T19:20:00.000Z",
    "gameId": 1207,
    "niveauxComp": {
     "Normal": 3,
     "BPSkill": 5,
     "Ultra": 5,
     "Talent": 4
-   }
+   },
+   "piecesRelevees": [
+    {
+     "slot": 1,
+     "set": "Exploratrice des abîmes",
+     "setId": "117",
+     "main": {
+      "k": "hp",
+      "v": 90
+     },
+     "niveau": 0,
+     "rarete": 4
+    },
+    {
+     "slot": 4,
+     "set": "Voleur de météorite filante",
+     "setId": "111",
+     "main": {
+      "k": "spd",
+      "v": 3
+     },
+     "niveau": 0,
+     "rarete": 4
+    }
+   ]
   }
  },
  "equipes": [

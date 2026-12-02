@@ -1,11 +1,19 @@
 {
-  "version": "1.42.0",
+  "version": "1.43.0",
   "date": "2026-12-02",
   "notes": [
-    "Simulations des modes : sets de reliques (4 pièces et 2+2), ornements planaires et cônes possédés essayés sur chaque perso, 5 meilleurs croisés, un exemplaire de cône par perso.",
-    "Calcul réparti sur les cœurs du processeur, plafonné à 25 s ; l'équipement proposé et le gain s'affichent sous chaque équipe."
+    "Reliques : sets de 49 persos reconnus sur les captures HoYoLAB (image de chaque pièce comparée à celles du jeu), stats principales des pièces.",
+    "Les sets sont maintenant essayés sur tous ces persos dans les simulations."
   ],
   "historique": [
+    {
+      "version": "1.43.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Reliques : sets de 49 persos reconnus sur les captures HoYoLAB (image de chaque pièce comparée à celles du jeu), stats principales des pièces.",
+        "Les sets sont maintenant essayés sur tous ces persos dans les simulations."
+      ]
+    },
     {
       "version": "1.42.0",
       "date": "2026-12-02",
