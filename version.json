@@ -1,11 +1,19 @@
 {
-  "version": "1.28.0",
+  "version": "1.29.0",
   "date": "2026-12-02",
   "notes": [
-    "Cônes de lumière : écran à part où l'on coche ses cônes ; plus attachés aux persos, chaque perso essaie tous les cônes cochés de sa Voie en simulation",
-    "Diminution (Arbitrage) complète"
+    "Mécaniques des boss de la saison : barrière de Yabuli, Rancune enflammée de Murata, représentants et Gala du Personnel bananacadémique",
+    "Le surplus de dégâts ne passe plus à la phase suivante ; Écailles : un cumul par attaque"
   ],
   "historique": [
+    {
+      "version": "1.29.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Mécaniques des boss de la saison : barrière de Yabuli, Rancune enflammée de Murata, représentants et Gala du Personnel bananacadémique",
+        "Le surplus de dégâts ne passe plus à la phase suivante ; Écailles : un cumul par attaque"
+      ]
+    },
     {
       "version": "1.28.0",
       "date": "2026-12-02",

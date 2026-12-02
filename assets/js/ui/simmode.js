@@ -48,13 +48,13 @@ export function blocSimulation(ctx, modeId, saison, etage) {
     prog.el.hidden = false;
     prog.maj(0, "Chargement des ennemis…");
     try {
-      const [ennemis, capacites, calage, corruption] = await Promise.all([
+      const [ennemis, capacites, calage, corruption, boss] = await Promise.all([
         chargerJSON("data/modes/ennemis.json"), chargerJSON("data/modes/capacites.json"), chargerJSON("data/modes/calage.json"),
-        chargerJSON("data/modes/corruption.json"),
+        chargerJSON("data/modes/corruption.json"), chargerJSON("data/modes/boss.json"),
       ]);
       const res = await calculer("mode", {
         mode: modeId, saison, niv: etage, difficulte: etat.difficulte,
-        personnages: persosPourCalcul(ctx.compte), DATA: { ennemis, capacites, calage, corruption },
+        personnages: persosPourCalcul(ctx.compte), DATA: { ennemis, capacites, calage, corruption, boss },
         inventaire: ctx.compte.inventaireCones(trouverCone),
       }, (p) => prog.maj(p.total ? p.fait / p.total : 0, `${p.fait || 0} / ${p.total || "?"} essais`));
       etat.res[cleRes(modeId, saison, etage, etat.difficulte)] = { ...res, calage };

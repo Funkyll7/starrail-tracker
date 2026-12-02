@@ -186,6 +186,14 @@ def ennemi(mid, niveau, hlg, elite):
         "icone": base_icone(tp.get("RoundIconPath") or tp.get("IconPath")),
         "figure": base_icone(tp.get("ImagePath")),
     }
+    # Invocations possibles (SummonIDList), aux mêmes niveau / difficulté / élite que l'invocateur.
+    inv = []
+    for sid in m.get("SummonIDList") or []:
+        k = ennemi(sid, niveau, hlg, elite)
+        if k and k != cle:
+            inv.append(k)
+    if inv:
+        ENNEMIS[cle]["invocations"] = inv
     return cle
 
 

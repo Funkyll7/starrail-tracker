@@ -692,6 +692,32 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   * Attention calage : les facteurs ont été calés alors que seuls 9 persos avaient un cône connu ;
     une fois l'inventaire coché, il faudra recaler avec les mêmes résultats réels.
 
+- **2026-12-02** — version 1.29.0 : mécaniques propres aux boss de la saison (data/modes/boss.json,
+  chaque valeur avec sa source ; ce que le jeu ne chiffre pas est marqué « hypothèse »).
+  * Yabuli (Cavalier I, MdC 1036) : Barrière hémato-encéphalique sous 70 % des PV (guide
+    hsrtierlist), DGT subis −98 % et barrière = 20 % des PV max (paramètres 0,98 / 0,2 du jeu ; sens
+    de 0,2 supposé), robustesse figée ; dissipée → Rupture immédiate (wiki) ; les comidégâts ne sont
+    pas réduits (le jeu dit « efficacité considérablement accrue », sans chiffre). Phase 2 : PV
+    max +100 % (wiki). Ses Germes sont maintenant dans ennemis.json (SummonIDList).
+  * Murata Graphia (Cavalier II) : Rancune enflammée — DGT de feu au début du tour ; si un PC est
+    dispo, Extinction des feux (1 PC, 33 % de dissiper, sinon DGT de feu, le tour continue), sinon
+    Résilience (tour passé). 0,3 × ATQ, 33 % et 2 tours = lecture des paramètres (hypothèse).
+  * Personnel bananacadémique (Cavalier III) : entre avec ses 4 représentants (SummonIDList), PV
+    partagés, noyau non ciblable (hypothèse : noyau « TheaterCore » sans robustesse) ; Canal de
+    cours / de récréation (bascule quand un représentant est attaqué, capacités réservées à un canal,
+    retour en cours) ; phase 2 : Gala de fin d'année (VIT 100, retardé de 15 % par Rupture d'un
+    représentant — paramètres 100 / 0,15, hypothèse) qui dissipe Ruptures et contrôles, repasse tout
+    en cours et lance le Rapport (−1 PC, vol d'énergie).
+  * Vol d'énergie / de PC des capacités ennemies (« réduit leur énergie » : montant entier du jeu,
+    ex. 15 ; sinon 10 % de l'énergie d'ultime, hypothèse).
+  * Changement de phase : le surplus de l'action en cours est perdu (pas reporté sur la nouvelle
+    barre).
+  * Écailles, Perfectionnement, Brise-élan, Provocation : un cumul par attaque, plus par coup.
+  * extraire_modes.py : champ `invocations` (SummonIDList) pour chaque ennemi (2842 → 4073 fiches).
+  * Résultats réels : MdC 2 / 3 / 8 (réel 2 / 3 / 7), Fiction pure inchangée, Arbitrage
+    Cav I 2 (réel ≤ 2), Cav II 3 (5-6), Cav III 1 (5-6), Échec et mat 3 (2). Cav II / III restent
+    trop rapides : à revoir après le recalage avec les cônes cochés.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

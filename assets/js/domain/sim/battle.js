@@ -10000,6 +10000,9 @@ class Rencontre {
     e.phases = Math.max(1, ...(e.d.competences || []).map((id) => Math.max(1, ...((CAP[id] && CAP[id].phases) || [1]))));
     passifsEnnemi(this, e, (e.d.competences || []).map((id) => CAP[id]).filter(Boolean));
     if (this.pa) { e.armure = this.pa.armure || 0; e.ecailles = this.pa.ecailles ? this.pa.ecailles.n : 0; }
+    const bd = this.cfg.boss && this.cfg.boss[e.nom];
+    if (bd) e.bossData = bd;
+    if (bd && bd.pvPartages && !this.partage) this.partage = e; // PV partagés avec les autres ennemis
     const co = this.cfg.corruption;
     e.maxOrig = e.max;
     if (co && co.regle && !e.invocation) {
@@ -10032,7 +10035,34 @@ class Rencontre {
       const e = this.file.shift();
       e.av = (10000 / e.spd) * (e.d.delaiInitial || 1);
       this.champ.push(e);
+      if (e.bossData && e.bossData.membres && e.d.invocations) this.membres(e);
     }
+  }
+
+  /**
+   * Boss « noyau » (Personnel bananacadémique) : il entre avec ses représentants (SummonIDList du jeu),
+   * qui partagent ses PV. Le noyau, sans robustesse, n'est pas ciblable ; les coups sur les membres
+   * vont dans la barre commune.
+   */
+  membres(e) {
+    e.intouchable = true;
+    for (const cle of e.d.invocations) {
+      const d = this.cfg.ennemis[cle];
+      if (!d) continue;
+      const m = this.creer({ d, cle });
+      m.invocation = true;
+      m.partageAvec = e;
+      m.canal = "cours";
+      const CAP = this.cfg.capacites || {};
+      m.interruption = (d.competences || []).some((id) => CAP[id] && /Canal de cours à l'état Canal de récréation après avoir été attaqué/i.test(CAP[id].texte || ""));
+      m.av = (10000 / m.spd) * (d.delaiInitial || 1);
+      this.champ.push(m);
+    }
+    if (e.bossData.gala) {
+      // Gala de fin d'année : unité de l'ordre d'action (phase 2), voir galaFinAnnee.
+      e.gala = { spd: e.bossData.gala.vit, av: Infinity, galaDe: e };
+    }
+    this.s.say(`${e.nom} : ${e.d.invocations.length} représentants entrent`);
   }
 
   vivants() {
@@ -10080,6 +10110,30 @@ class Rencontre {
   blesser(e, d, sansPoints = false, interne = false, ela = false) {
     if (!e.alive || !(d > 0)) return;
     if (e.intouchable && !interne) return;
+    // Changement de phase : le surplus de l'action en cours est perdu (la nouvelle barre arrive après l'action).
+    if (e.transition && e.transition === this.cleAction()) return;
+    if (this.partage && e !== this.partage && e.nom === this.partage.nom && this.partage.alive) { this.blesser(this.partage, d, sansPoints, interne, ela); return; }
+    if (e.partageAvec && e.partageAvec.alive) { this.blesser(e.partageAvec, d, sansPoints, true, ela); return; }
+    const bar = e.bossData && e.bossData.barriere;
+    if (bar) {
+      if (!e.barriere && !e.barriereFaite && e.hp - d <= e.max * bar.seuil) {
+        e.hp = e.max * bar.seuil;
+        e.barriere = e.max * bar.pool; // Barrière hémato-encéphalique
+        e.barriereFaite = true;
+        this.s.say(`${e.nom} : Barrière hémato-encéphalique`);
+        return;
+      }
+      if (e.barriere > 0) {
+        const vs = ela ? d : d * (1 - bar.reduc);
+        e.barriere -= vs;
+        if (e.barriere <= 0) {
+          e.barriere = 0;
+          if (bar.rupture && !e.broken) this.casser(e, null, null); // dissipée → Rupture immédiate
+          this.s.say(`${e.nom} : barrière dissipée`);
+        }
+        return;
+      }
+    }
     const avant = e.hp;
     if (e.etatVorace) {
       // Corrosion de la Voracité : PV −200 % des DGT, PV max −50 % de cette perte (doublé pour l'Allégresse).
@@ -10105,6 +10159,12 @@ class Rencontre {
     this.pointsVague[this.iVague] = Math.min(cap, (this.pointsVague[this.iVague] || 0) + p);
   }
 
+  /** Clé de l'action en cours (instant + acteur) : sert à ne pas reporter le surplus sur la phase suivante. */
+  cleAction() {
+    const a = this.s.acteur;
+    return `${this.s.t}|${a ? a.name : ""}`;
+  }
+
   mort(e) {
     if (e.vorace && !e.etatVorace && e.phase >= e.phases) {
       // Premier coup fatal d'un ennemi corrompu : il revient avec des PV max ajustés.
@@ -10118,7 +10178,12 @@ class Rencontre {
     if (e.phase < e.phases) {
       // Boss à plusieurs phases : nouvelle barre de PV pleine, robustesse rétablie, sortie de Rupture.
       e.phase += 1;
+      e.transition = this.cleAction();
+      if (e.gala && e.phase === 2) e.gala.av = 10000 / e.gala.spd;
+      if (e.bossData && e.bossData.pvPhase2 && e.phase === 2) e.max *= e.bossData.pvPhase2.v;
       e.hp = e.max;
+      e.barriere = null;
+      e.barriereFaite = false;
       e.broken = false;
       e.tough = e.toughMax;
       e.iSeq = 0;
@@ -10137,6 +10202,12 @@ class Rencontre {
     const s = this.s;
     for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === e) delete s.dots[k];
     s.say(`${e.nom} vaincu`);
+    if (this.partage === e) {
+      // PV partagés : tous les représentants tombent ensemble.
+      for (const x of this.champ) if (x !== e && x.alive && x.nom === e.nom) { x.alive = false; x.hp = 0; this.morts += 1; this.mortsVague += 1; }
+      this.partage = null;
+    }
+    for (const x of this.champ) if (x.partageAvec === e && x.alive) { x.alive = false; x.hp = 0; this.morts += 1; this.mortsVague += 1; }
     if (s.ennemiVaincu) s.ennemiVaincu(s.dernierAttaquant || s.acteur || null);
     if (this.mode === "fiction" && this.lie && e !== this.lie && this.lie.alive) {
       // Vague 1 : l'Agrégat fictif perd 5 % par ennemi vaincu ; vagues 2 / 3 : 3 % des PV max en DGT réels.
@@ -10166,6 +10237,8 @@ class Rencontre {
   /** Rupture de faiblesse d'un ennemi : retard de 25 %, DGT de rupture et effet de l'élément. */
   casser(e, par, elem) {
     const s = this.s;
+    const g = e.partageAvec && e.partageAvec.gala;
+    if (g && g.av < Infinity) g.av += (e.partageAvec.bossData.gala.retard * 10000) / g.spd; // Gala légèrement retardé
     e.broken = true;
     e.tough = 0;
     if (e.armure > 0) e.armure -= 1; // Armure tenace : 1 cumul perdu à chaque robustesse à 0
@@ -10264,7 +10337,8 @@ function encCoup(s, x) {
   d *= facteurEnnemi(enc, e);
   if (enc.pa) d = paDegatsSubis(s, e, x, d);
   // Robustesse et Rupture.
-  if (x.tg > 0 && !(enc.pa && enc.pa.inebranlable)) {
+  if (x.attack && e.interruption && e.canal === "cours") { e.canal = "recreation"; s.say(`${e.nom} : Canal de récréation`); }
+  if (x.tg > 0 && !(enc.pa && enc.pa.inebranlable) && !(e.barriere > 0)) {
     const faible = x.ignore_weak || s.hasWeak(e, x.elem) || x.o.faible;
     if (e.broken) {
       const sb = (x.owner.superRupture > 0 ? x.owner.superRupture : 0) + (s.has("fugue") ? 1 : 0) + (s.g.soutienScene > 0 ? 1 : 0)
@@ -10365,11 +10439,27 @@ function tourEnnemi(s, e, CAP) {
  */
 const VERROU = /verrouill/i;
 function iaEnnemi(s, e, CAP) {
+  const sansDgt = (c) => e.canal && /(Bascule de l'état Canal de récréation à l'état Canal de cours|Fait passer [^.]*en état de Canal de cours)/i.test(c.texte || "");
   const caps = (e.d.sequence && e.d.sequence.length ? e.d.sequence : e.d.competences || []).map((id) => CAP[id])
-    .filter((c) => c && (!c.phases || !c.phases.length || c.phases.includes(e.phase)) && ((c.elem && c.params && c.params[0] > 0) || VERROU.test(c.texte || "")));
+    .filter((c) => c && (!c.phases || !c.phases.length || c.phases.includes(e.phase)) && canalOK(e, c) && ((c.elem && c.params && c.params[0] > 0) || VERROU.test(c.texte || "") || sansDgt(c)));
   if (!caps.length) return;
   const c = caps[e.iSeq % caps.length];
   e.iSeq += 1;
+  if (sansDgt(c)) {
+    // Retour au Canal de cours (le Ôdiapason y entraîne aussi un autre représentant).
+    e.canal = "cours";
+    if (/une unité de son équipe aléatoire/i.test(c.texte)) {
+      const autres = s.enc.champ.filter((x) => x.alive && x !== e && x.canal === "recreation");
+      if (autres.length) autres[Math.floor(s.rand() * autres.length)].canal = "cours";
+    }
+    s.say(`${e.nom} : ${c.nom} (Canal de cours)`);
+    return;
+  }
+  attaqueEnnemie(s, e, c);
+}
+
+/** Une capacité offensive ennemie (ciblage, DGT, malus, vol d'énergie / de PC). */
+function attaqueEnnemie(s, e, c) {
   const live = s.cibles();
   if (!live.length) return;
   if (s.g.verrouTous && s.g.verrouTous.src === e) s.g.verrouTous = null; // fin du verrouillage commun
@@ -10396,6 +10486,11 @@ function iaEnnemi(s, e, CAP) {
   const atrophie = /atrophie/i.test(texte);
   const reparti = /répartis/i.test(texte);
   const malus = malusDeCapacite(c);
+  // « réduit leur énergie » : le paramètre entier (ex. 15) est un montant fixe ; sinon, hypothèse
+  // 10 % de l'énergie d'ultime. « points de compétence » : −1 PC (le texte ne chiffre pas).
+  const vol = /réduit (leur|son|l')énergie|Réduit les points d'énergie/i.test(texte)
+    ? { fixe: (c.params || []).slice(1).find((v) => Number.isInteger(v) && v >= 5 && v <= 60) || 0, part: 0.1, pc: /points de compétence|points d'énergie et de compétence/i.test(texte) ? 1 : 0 }
+    : null;
   const coup = (a, mult, nb = 1) => {
     const m = reparti ? mult / Math.max(1, nb) : mult;
     if (malus && a.alive && !a.mem) poserMalusEnnemi(s, e, a, malus);
@@ -10408,8 +10503,10 @@ function iaEnnemi(s, e, CAP) {
       s.lose(a, e.atq * m * defm * resm * fA * perfo * s.reducSubie(a, "ennemi") * (s.enc.pa && s.enc.pa.stabiliteSubis ? 1 - s.enc.pa.stabiliteSubis : 1));
     }
     s.gain(a, c.energie || 5);
+    if (vol && a.energy !== null && a.energy !== undefined && !a.mem) a.energy = Math.max(0, a.energy - (vol.fixe || (a.ecost || 100) * vol.part));
     if (s.enc.pa) paAllieTouche(s, e, a);
   };
+  if (vol && vol.pc) s.sp = Math.max(0, s.sp - vol.pc);
   let cibles = [];
   if (c.cible === "tous") {
     cibles = live;
@@ -10432,6 +10529,32 @@ function iaEnnemi(s, e, CAP) {
   s.apresAttaqueEnnemie("boss", cibles);
 }
 
+/**
+ * Gala de fin d'année (Personnel bananacadémique, phase 2) : dissipe contrôles et Ruptures des
+ * représentants, les repasse en Canal de cours, puis « Rapport bananacadémique à l'attention du Docteur ».
+ */
+function galaFinAnnee(s, e, CAP) {
+  if (!e.alive) return;
+  for (const m of s.enc.champ) {
+    if (m.partageAvec !== e || !m.alive) continue;
+    m.canal = "cours";
+    if (m.broken) { m.broken = false; m.tough = m.toughMax; }
+    m.gele = 0; m.empris = 0; m.entrave = 0;
+  }
+  const rapport = (e.d.competences || []).map((id) => CAP[id]).find((c) => c && /^Rapport bananacadémique/.test(c.nom || ""));
+  if (rapport) attaqueEnnemie(s, e, rapport);
+  s.say(`${e.nom} : Gala de fin d'année`);
+}
+
+/** Canal de cours / de récréation (représentants bananacadémiques) : capacité utilisable dans l'état actuel ? */
+function canalOK(e, c) {
+  if (!e.canal) return true;
+  const t = c.texte || "";
+  if (/que dans l'état Canal de cours/i.test(t)) return e.canal === "cours";
+  if (/(que dans l'état|uniquement en état de) Canal de récréation/i.test(t)) return e.canal === "recreation";
+  return true;
+}
+
 /** Déroule une rencontre (une moitié). Renvoie { av, cycles, vaincu, points, morts, ko }. */
 function runRencontre(s, CAP, limiteAV) {
   const enc = s.enc;
@@ -10443,6 +10566,7 @@ function runRencontre(s, CAP, limiteAV) {
     for (const x of s.extra) if (x.alive) units.push(x);
     const ennemis = enc.vivants();
     units.push(...ennemis);
+    for (const x of enc.champ) if (x.alive && x.gala && x.gala.av < Infinity) units.push(x.gala);
     if (!s.allies.some((a) => a.alive)) break;
     let u = units[0];
     for (const x of units) if (x.av < u.av) u = x;
@@ -10457,7 +10581,11 @@ function runRencontre(s, CAP, limiteAV) {
     }
     s.t += dt;
     for (const x of units) x.av -= dt;
-    if (u instanceof Ennemi) {
+    if (u.galaDe) {
+      s.acteur = null;
+      galaFinAnnee(s, u.galaDe, CAP);
+      u.av = 10000 / u.spd;
+    } else if (u instanceof Ennemi) {
       s.acteur = null;
       if (s.g.tech) for (const m of s.g.tech) if (u === enc.slot("boss")) m.n -= 1;
       tourEnnemi(s, u, CAP);
@@ -10494,6 +10622,8 @@ const MALUS_ENNEMIS = [
   ["saign", /(appliquer|infliger|avec)[^.]*saignement/i, "phys", false],
   ["brulure", /(appliquer|infliger|avec)[^.]*brûlure/i, "fire", false],
   ["choc", /(appliquer|infliger|avec)[^.]*stupéfaction/i, "light", false],
+  // Murata Graphia : Rancune enflammée (contrôle du jeu, liste des contrôles) — voir malusDebutTour.
+  ["rancune", /(appliquer|infliger|avec)[^.]*rancune enflammée/i, "fire", true],
 ];
 function malusDeCapacite(c) {
   const t = c.texte || "";
@@ -10507,13 +10637,14 @@ function malusDeCapacite(c) {
   const tours = reste.slice(iC + 1).find((v) => Number.isInteger(v) && v >= 1 && v <= 5) || (controle ? 1 : 2);
   const iT = reste.indexOf(tours);
   const v = reste.slice(Math.max(iC, iT) + 1).find((x) => x > 0 && x < 5) || 0;
+  if (type === "rancune") return { type, elem, controle, chance: 1, tours: 2, v: 0.3, extinction: 0.33 };
   return { type, elem, controle, chance, tours, v };
 }
 function poserMalusEnnemi(s, e, a, m) {
   const pose = s.malusAllie(a, { nom: m.type, chance: m.chance, controle: m.controle, dot: !m.controle, dissipable: true });
   if (!pose) return;
   const l = a.malus[a.malus.length - 1];
-  Object.assign(l, { type: m.type, tours: m.tours, src: e, v: m.v, elem: m.elem });
+  Object.assign(l, { type: m.type, tours: m.tours, src: e, v: m.v, elem: m.elem, extinction: m.extinction });
   if (m.type === "empris") { a.av += (0.3 * 10000) / a.spd; changerVit(a, -0.1 * a.vitBase); l.vit = 0.1 * a.vitBase; }
   if (m.type === "entrave") a.av += (0.2 * 10000) / a.spd;
   s.say(`${a.name} subit ${m.type} (${e.nom})`);
@@ -10531,12 +10662,30 @@ function malusDebutTour(s, u) {
       s.lose(u, brut * s.reducSubie(u, "ennemi"));
     }
     if (m.type === "gel") perdu = true;
+    if (m.type === "rancune") {
+      // Rancune enflammée : DGT de feu au début du tour, puis choix imposé.
+      //  - Extinction des feux (1 PC) : chance de dissiper, DGT de feu en cas d'échec, le tour continue ;
+      //  - Résilience des flammes (sans PC) : le tour est passé.
+      // Hypothèse : 0,3 × ATQ de Murata par coup de feu et 33 % de réussite (paramètres 0,3 / 0,33 de
+      // « Rancune éternelle »), durée 2 tours (paramètre 2 des Estampes) — le jeu ne chiffre pas ces effets.
+      const df = dfEff(u);
+      const coup = () => s.lose(u, (e ? e.atq : 0) * (m.v || 0.3) * (1 - df / (df + 200 + 10 * ((e && e.niv) || 80))) * s.reducSubie(u, "ennemi"));
+      coup();
+      if (s.sp >= 1) {
+        s.sp -= 1;
+        if (s.rand() < (m.extinction || 0.33)) { u.malus.splice(u.malus.indexOf(m), 1); s.say(`${u.name} : Rancune enflammée dissipée`); continue; }
+        coup();
+      } else {
+        perdu = "rancune";
+      }
+    }
     if (--m.tours <= 0) {
       u.malus.splice(u.malus.indexOf(m), 1);
       if (m.vit) changerVit(u, m.vit);
     }
   }
-  if (perdu) {
+  if (perdu === "rancune") s.say(`${u.name} : Résilience des flammes, tour passé`);
+  else if (perdu) {
     u.av = (0.5 * 10000) / u.spd; // dégel : action avancée de 50 % ensuite
     s.say(`${u.name} gelé : tour perdu`);
   }
@@ -10725,8 +10874,11 @@ function paDegatsSubis(s, e, x, d) {
   if (pa.temperament) cdRed += pa.temperament * 100 * (1 - e.hp / e.max);
   if (pa.affutage && u && u.affutage > 0) cdRed += pa.affutage.v * u.affutage;
   if (cd > 0 && cdRed > 0) d *= (1 + Math.max(0, cd - cdRed)) / (1 + cd);
-  if (x.attack) {
-    // Cumuls posés par l'attaque (après le calcul de ce coup).
+  const cleAttaque = `${s.t}|${(u && u.name) || ""}|${x.kind || ""}`;
+  if (x.attack && e.derniereAttaque !== cleAttaque) {
+    // Cumuls posés par l'attaque (après le calcul de ce coup) : une fois par attaque, pas par coup
+    // (« chaque fois qu'elles sont attaquées »).
+    e.derniereAttaque = cleAttaque;
     if (pa.ecailles && e.ecailles > 0) e.ecailles -= 1;
     if (pa.perfection && !e.broken) e.perfection = Math.min(10, (e.perfection || 0) + 1);
     if (pa.briseElan) e.briseElan = x.kind === "fua" ? Math.max(0, (e.briseElan || 0) - 5) : Math.min(10, (e.briseElan || 0) + 1);

@@ -1,0 +1,31 @@
+{
+ "_note": "Mécaniques propres aux boss, avec la source de chaque valeur. « jeu » = paramètres de la capacité dans les fichiers du jeu (le sens est déduit du texte), « wiki » = wiki HSR, « guide » = guides 4.6 / 4.7.",
+ "Yabuli, sang de la déchéance divine": {
+  "pvPhase2": {
+   "v": 2,
+   "source": "wiki : « During Phase 2, the Max HP … increases by 100% »"
+  },
+  "barriere": {
+   "seuil": 0.7,
+   "reduc": 0.98,
+   "pool": 0.2,
+   "rupture": true,
+   "source": "guide hsrtierlist 4.6 : barrière sous 70 % des PV ; jeu (Barrière hémato-encéphalique, paramètres 0,3 / 0,2 / 0,98) : DGT subis −98 %, barrière = 20 % des PV max (hypothèse sur le sens de 0,2) ; wiki : dissipée → Rupture de faiblesse immédiate. Comidégâts (Allégresse) : non réduits contre la barrière (le jeu dit « efficacité considérablement accrue », sans chiffre)."
+  }
+ },
+ "Personnel bananacadémique de la Forêt des merveilles": {
+  "pvPartages": {
+   "v": true,
+   "source": "jeu : « partage ses PV avec tous les représentants bananacadémiques »"
+  },
+  "membres": {
+   "v": true,
+   "source": "jeu : SummonIDList du Personnel (Ôdiapason, Fortune, Bananassistant, Tisserêve) ; MonsterType TheaterCore sans robustesse → noyau non ciblable (hypothèse), les coups sur les représentants entament la barre commune."
+  },
+  "gala": {
+   "vit": 100,
+   "retard": 0.15,
+   "source": "jeu : Programme bananacadémique (phase 2), paramètres 100 / 0,15 / 0,75 → hypothèse : VIT 100 du Gala, retard de 15 % par Rupture d'un représentant. Canaux de cours / récréation : textes des capacités des représentants ; Game8 4.7 conseille de faire basculer les Bananassistants pour éviter le vol d'énergie."
+  }
+ }
+}

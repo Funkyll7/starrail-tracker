@@ -52,6 +52,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1) 
     buffTexte: (niv.buff && niv.buff.texte) || "",
     particularites: niv.particularites || [],
     corruption: corruptionDe(DATA.corruption, mode, niv),
+    boss: DATA.boss || null,
     inebranlable: mode === "ombre",
     facteur: (DATA.calage && ((DATA.calage.parMode || {})[mode] || DATA.calage.facteurDegats)) || 1,
     elitesSeules: /Sous bonne garde/.test(parts),
