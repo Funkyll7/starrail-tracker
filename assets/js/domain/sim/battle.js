@@ -1165,7 +1165,13 @@ export class Battle {
       // DGT additionnels de la zone : 12 % des PV max de Tribbie PAR cible touchée.
       // E2 : 120 % des DGT initiaux et 1 instance de plus. E1 : DGT réels = 24 % de l'attaque.
       const fois = E(tb, 2) ? 2 * 1.2 : 1;
-      total += fois * targets.length * tb.max * nv(tb, 0.12, "Ultra") * (1 + tb.cr * tb.cd) * 1.1 * defm * (this.broken ? 2 : 0.5) * vuln;
+      if (this.enc) {
+        // Rencontre : DGT additionnels de quantique sur chaque cible touchée, formule des vrais ennemis.
+        for (const [tgt] of targets) {
+          const d = encCoup(this, { tgt, m: 1, tg: 0, crit: 1 + Math.min(1, tb.cr) * tb.cd, base: fois * tb.max * nv(tb, 0.12, "Ultra"), dmg: 1 + (tb.dmg || 0), ign: 0, pen: 0, vuln, over: 1, tru: 1, extra_mult: 1, owner: tb, elem: "quantum", brkEff: 1, ignore_weak: false, o: {}, kind: "other", ela: false, mem: false, attack: false, a: tb });
+          total += d; totalBoucle += d;
+        }
+      } else total += fois * targets.length * tb.max * nv(tb, 0.12, "Ultra") * (1 + tb.cr * tb.cd) * 1.1 * defm * (this.broken ? 2 : 0.5) * vuln;
       if (E(tb, 1)) total *= 1.24;
     }
     if (attack && g.conc > 0 && a.name !== "robin" && rb) {
@@ -1177,7 +1183,11 @@ export class Battle {
         g.robinE6 -= 1;
       }
       const penR = (E(rb, 1) ? 0.24 : 0) + (g.luoE6 > 0 ? 0.2 : 0) + (g.avE2 > 0 ? 0.12 : 0);
-      total += rb.atk * nv(rb, 1.2, "Ultra") * critR * defm * (0.8 + penR) * (this.broken ? 2 : 0.5) * vuln;
+      if (this.enc) {
+        // Rencontre : DGT additionnels physiques sur la cible principale, formule des vrais ennemis.
+        const d = encCoup(this, { tgt: targets[0][0], m: 1, tg: 0, crit: critR, base: rb.atk * nv(rb, 1.2, "Ultra"), dmg: 1 + (rb.dmg || 0), ign: 0, pen: penR, vuln, over: 1, tru: 1, extra_mult: 1, owner: rb, elem: "phys", brkEff: 1, ignore_weak: false, o: {}, kind: "other", ela: false, mem: false, attack: false, a: rb });
+        total += d; totalBoucle += d;
+      } else total += rb.atk * nv(rb, 1.2, "Ultra") * critR * defm * (0.8 + penR) * (this.broken ? 2 : 0.5) * vuln;
     }
     if (this.cipherCompte && this.has("cipher")) {
       const ci = this.get("cipher");
@@ -1964,7 +1974,7 @@ export class Battle {
       it += 1;
       const units = [];
       for (const a of this.allies) if (a.alive && !a.parti) units.push(a);
-      for (const x of this.extra) if (x.alive) units.push(x);
+      for (const x of this.extra) if (x.alive && !(x.owner && x.owner.parti)) units.push(x); // invocations d'un allié en Retrait : pas d'action
       units.push(this.boss, this.armu);
       let u = units[0];
       for (const x of units) if (x.av < u.av) u = x;
@@ -2921,6 +2931,7 @@ function galUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     s.g.besot = E(a, 4) ? 3 : 2;
     s.hit(a, a.atk * nv(a, 1.5, "Ultra"), "fire", AOE(20), { kind: "ult" });
+    reveAcheron(s); // Ivresse
     a.fouet = true;
     if (T(a, 2)) a.av = 0; // trace « Levure de bière »
     mom(s, a);
@@ -2947,6 +2958,7 @@ KITS.gallagher = {
       a.lastSkill = true;
     } else {
       s.hit(a, a.atk * (a.fouet ? nv(a, 2.5, "Normal") : nv(a, 1, "Normal")), "fire", [["boss", 1, a.fouet ? 30 : 10]], { kind: "basic" });
+      if (a.fouet) reveAcheron(s); // Coup de fouet : ATQ de la cible réduite
       a.fouet = false;
       s.gagnePC();
       s.gain(a, 20);
@@ -3174,16 +3186,31 @@ function achUlt(s, a, free = false) {
     if (!free) a.stacks = 0;
     a.buffs.ult = 1;
     const mult = abime(s, a);
-    const lame = nv(a, 0.24, "Ultra") + nv(a, 0.15, "Ultra") * 3;
-    // Trace « Âme de tonnerre » : +30 % DGT par cumul (3 cumuls), et 6 frappes de 25 % ATQ en plus.
+    // Lame de pluie × 3 : 24 % sur la cible, puis Étreinte écarlate retirée → 60 % au maximum sur TOUS
+    // les ennemis (total du jeu : 372 % sur la cible, 300 % sur les autres avec Vengeance du Styx).
+    // Trace « Âme de tonnerre » : +30 % DGT par Lame de pluie sur une cible sous Étreinte (3 cumuls),
+    // et 6 frappes de 25 % ATQ sur des ennemis aléatoires.
+    const alea = () => (s.enc ? s.choice(s.enc.vivants()) || "boss" : s.choice(["boss", "L", "R"]));
+    for (let i = 0; i < 3; i++) {
+      const tonnerre = T(a, 3) ? 0.3 * (i + 1) : 0;
+      s.hit(a, a.atk * nv(a, 0.24, "Ultra"), "light", [["boss", 1, 5]], { kind: "ult", ignore_weak: true, extra_mult: mult, dmg_bonus: tonnerre, attack: i === 0 });
+      s.hit(a, a.atk * nv(a, 0.6, "Ultra"), "light", AOE(0), { kind: "ult", ignore_weak: true, extra_mult: mult, dmg_bonus: tonnerre, attack: false });
+    }
     const tonnerre = T(a, 3) ? 0.9 : 0;
-    for (let i = 0; i < 3; i++) s.hit(a, a.atk * lame, "light", [["boss", 1, 5]], { kind: "ult", ignore_weak: true, extra_mult: mult, dmg_bonus: tonnerre, attack: i === 0 });
     s.hit(a, a.atk * nv(a, 1.2, "Ultra"), "light", AOE(5), { kind: "ult", ignore_weak: true, extra_mult: mult, dmg_bonus: tonnerre, attack: false });
-    if (T(a, 3)) for (let i = 0; i < 6; i++) s.hit(a, a.atk * 0.25, "light", [[s.choice(["boss", "L", "R"]), 1, 0]], { kind: "ult", extra_mult: mult, dmg_bonus: tonnerre, attack: false });
+    if (T(a, 3)) for (let i = 0; i < 6; i++) s.hit(a, a.atk * 0.25, "light", [[alea(), 1, 0]], { kind: "ult", extra_mult: mult, dmg_bonus: tonnerre, attack: false });
     mom(s, a);
     tribbieFua(s, a);
     s.say("Acheron ultime");
   }
+}
+/**
+ * Talent d'Achéron : quand une unité applique un malus à un ennemi avec une de ses capacités, Achéron
+ * gagne 1 Rêve flétri (1 fois par capacité utilisée).
+ */
+function reveAcheron(s) {
+  const ac = s.get("acheron");
+  if (ac && ac.alive) ac.stacks = Math.min(9, (ac.stacks || 0) + 1);
 }
 /** Trace « Abîme » : 1 ou 2 persos de la Nihilité en plus → ×1,15 / ×1,6 (E2 : un de moins requis). */
 function abime(s, a) {
@@ -3288,6 +3315,7 @@ function stupefier(s, k, cibles) {
 function kafkaSuivi(s, k) {
   s.hit(k, k.atk * nv(k, 1.4, "Talent"), "light", [["boss", 1, 10]], { kind: "fua" });
   stupefier(s, k, ["boss"]);
+  reveAcheron(s); // Stupéfaction appliquée
   if (T(k, 3)) s.detoner(0.8); // trace « Épines » : l'ATQ de suivi fait exploser les DoT à 80 %
   if (E(k, 1)) s.g.kafkaE1 = 2;
   s.gain(k, 10);
@@ -3297,6 +3325,7 @@ function kafkaUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     s.hit(a, a.atk * nv(a, 0.8, "Ultra"), "light", AOE(20), { kind: "ult" });
     stupefier(s, a, ["boss", "L", "R"]);
+    reveAcheron(s);
     s.detoner(1.2);
     a.fua = Math.min(2, a.fua + 1);
     mom(s, a);
@@ -3365,6 +3394,7 @@ function bsUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     s.g.epiphanie = 2;
     s.g.bsE4 = false;
+    reveAcheron(s); // Épiphanie
     s.hit(a, a.atk * nv(a, 1.2, "Ultra"), "wind", AOE(20), { kind: "ult" });
     if (T(a, 2)) s.g.bsDef = 3; // trace « Marc de café » : aussi après l'ultime
     mom(s, a);
@@ -3388,11 +3418,13 @@ KITS.blackswan = {
       s.depensePC();
       s.hit(a, a.atk * nv(a, 0.9, "BPSkill"), "wind", AOE(10), { kind: "skill" });
       s.g.bsDef = 3;
+      reveAcheron(s); // Arcanes et DÉF réduite
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
       s.hit(a, a.atk * nv(a, 0.6, "Normal"), "wind", [[!s.arms.L.br ? "L" : "boss", 1, 10]], { kind: "basic" });
       if (T(a, 2)) s.g.bsDef = 3; // trace « Marc de café » : aussi après l'ATQ normale
+      reveAcheron(s); // Arcanes
       s.gagnePC();
       s.gain(a, 20);
       a.lastBasic = true;
@@ -3981,7 +4013,7 @@ function phUlt(s, a, free = false) {
   for (const x of s.allies) if (x !== a) x.parti = true;
   // La transformation dure « un tour » à 60 % de la VIT de base (E1 : 66 %), découpé en
   // 8 tours supplémentaires d'1/8 chacun (lecture de Prydwen) : compte à rebours 8 fois plus rapide.
-  const c = new U({ name: "comptekh", elem: "phys", hp: 1, spd: 8 * (E(a, 1) ? 0.66 : nv(a, 0.6, "Ultra")) * a.vitBase, energy: null, owner: a });
+  const c = new U({ name: "comptekh", elem: "phys", hp: 1, spd: 8 * (E(a, 1) ? Math.min(0.84, 0.66 + 0.015 * ((s.enc && s.enc.morts) || 0)) : nv(a, 0.6, "Ultra")) * a.vitBase, energy: null, owner: a });
   c.av = 0; // le premier tour supplémentaire est immédiat
   s.compteKh = c;
   s.extra.push(c);
@@ -4024,7 +4056,7 @@ function phFin(s, a, restants = 0) {
 function phCalcinContre(s, a) {
   const k = 1 + 0.2 * s.g.calcin;
   s.hit(a, a.atk * nv(a, 0.4, "BPSkill") * k, "phys", AOE(10), { kind: "skill" });
-  for (let i = 0; i < 4; i++) s.hit(a, a.atk * nv(a, 0.3, "BPSkill") * k, "phys", [[s.choice(["boss", "L", "R"]), 1, 5]], { kind: "skill", attack: false });
+  for (let i = 0; i < 4; i++) s.hit(a, a.atk * nv(a, 0.3, "BPSkill") * k, "phys", [[s.enc ? s.choice(s.enc.vivants()) || "boss" : s.choice(["boss", "L", "R"]), 1, 5]], { kind: "skill", attack: false });
   s.g.calcin = 0;
 }
 function khaslanaTour(s, a) {
@@ -4036,12 +4068,29 @@ function khaslanaTour(s, a) {
     const n = Math.min(4, a.fleaux);
     a.fleaux -= n;
     const p0 = s.pool;
-    for (let i = 0; i < 4 * n; i++) s.hit(a, a.atk * nv(a, 0.45, "BPSkill"), "phys", [[s.choice(["boss", "L", "R"]), 1, 3]], { kind: "skill", attack: i === 0 });
+    const alea = () => (s.enc ? s.choice(s.enc.vivants()) || "boss" : s.choice(["boss", "L", "R"])); // cible aléatoire parmi tous les ennemis
+    for (let i = 0; i < 4 * n; i++) s.hit(a, a.atk * nv(a, 0.45, "BPSkill"), "phys", [[alea(), 1, 3]], { kind: "skill", attack: i === 0 });
     if (n === 4) s.hit(a, (a.atk * nv(a, 4.5, "BPSkill")) / 3, "phys", AOE(10), { kind: "skill", attack: false });
     if (E(a, 6)) s.pool -= 0.36 * (p0 - s.pool);
     if (n === 4 && E(a, 2)) a.toursKh -= 1; // E2 : 1 tour supplémentaire
   } else if (a.fleaux <= 2) {
-    // Calamité : Décret calcinâme — tous les ennemis agissent tout de suite.
+    // Calamité : Décret calcinâme — Fléaux = nombre d'ennemis, tous les ennemis agissent tout de suite
+    // (+1 Calcinâme par ennemi qui agit), puis contre.
+    if (s.enc) {
+      const ennemis = s.enc.vivants();
+      a.fleaux = Math.min(7, a.fleaux + ennemis.length);
+      s.g.calcin = 1 + (E(a, 4) ? 4 : 0);
+      const CAP = s.enc.cfg.capacites || {};
+      for (const e of ennemis) {
+        if (!e.alive || !a.khaslana) continue;
+        tourEnnemi(s, e, CAP);
+        if (e.alive) e.av = 10000 / e.spd;
+        s.g.calcin += 1;
+      }
+      if (a.khaslana) phCalcinContre(s, a);
+      if (a.khaslana) s.heal(a, a.max * 0.2);
+      return;
+    }
     a.fleaux += 3;
     s.g.calcin = 1 + (E(a, 4) ? 4 : 0);
     s.bossTurn();
@@ -4061,7 +4110,7 @@ function khaslanaTour(s, a) {
 KITS.phainon = {
   make: (s, st) => {
     const u = unit("phainon", "phys", st, { energy: null, aura: 1 });
-    u.flammes = (E(u, 6) ? 5 : 0) + (T(u, 1) ? 1 : 0); // trace « Marche vers l'apocalypse » : 1 Flamme divine au départ
+    u.flammes = (E(u, 6) ? 6 : 0) + (T(u, 1) ? 1 : 0); // trace « Marche vers l'apocalypse » : 1 Flamme divine au départ
     if (T(u, 3)) u.atk += 0.5 * u.batk; // trace « Aura héroïque » (entrée en combat)
     u.hpBase = Number.isFinite(st.bhp) ? st.bhp : 1435.9;
     return u;
@@ -9812,7 +9861,7 @@ export const TECHNIQUES = {
   bladem: { g: "engage", prio: 62, f(s, u) { s.g.provoc = { cible: u.name, n: 1 }; u.buffs.techReduc = 2; } },
   blade: { g: "engage", prio: 58, f(s, u) {
     const p = Math.min(u.hp - 1, 0.2 * u.max); s.lose(u, p, true); techDgt(s, u, 0.4, "wind", TOUT(), { surPV: true }); } },
-  kafka: { g: "engage", prio: 56, f(s, u) { techDgt(s, u, 0.5, "light", TOUT()); stupefier(s, u, ["boss", "L", "R"]); } },
+  kafka: { g: "engage", prio: 56, f(s, u) { techDgt(s, u, 0.5, "light", TOUT()); stupefier(s, u, ["boss", "L", "R"]); reveAcheron(s); } },
   sushang: { g: "engage", prio: 50, f(s, u) { techDgt(s, u, 0.8, "phys", TOUT()); } },
   xueyi: { g: "engage", prio: 50, f(s, u) { techDgt(s, u, 0.8, "quantum", TOUT()); } },
   arlan: { g: "engage", prio: 48, f(s, u) { techDgt(s, u, 0.8, "light", TOUT()); } },
@@ -11020,7 +11069,7 @@ function runRencontre(s, CAP, limiteAV) {
     it += 1;
     const units = [];
     for (const a of s.allies) if (a.alive && !a.parti) units.push(a);
-    for (const x of s.extra) if (x.alive) units.push(x);
+    for (const x of s.extra) if (x.alive && !(x.owner && x.owner.parti)) units.push(x); // invocations d'un allié en Retrait : pas d'action
     const ennemis = enc.vivants();
     units.push(...ennemis);
     for (const x of enc.champ) if (x.alive && x.gala && x.gala.av < Infinity) units.push(x.gala);

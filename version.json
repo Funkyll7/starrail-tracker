@@ -1,12 +1,19 @@
 {
-  "version": "1.35.0",
+  "version": "1.36.0",
   "date": "2026-12-02",
   "notes": [
-    "Arbitrage : Murata (Rancune enflammée, Peinture, Royaume supra-humain) et Rejetons (Dévoration) selon le jeu.",
-    "Personnel bananacadémique : 5 représentants, canaux de cours / récréation, Gala et Rapport chiffrés.",
-    "Cavalier III : Matriarche de la tempête et Serpentes volans ; Chaos en milieu de partie (+50 % de DGT par cycle dès le cycle 3)."
+    "Kits vérifiés (Phaénon, Dan Heng • PT, Robin, Sunday, Achéron, Kafka, Gallagher, Cygne noir) : Draco immobile pendant Khaslana, Calamité avec les vrais ennemis, Rêve flétri d'Achéron chargé par les malus des alliés, Lames de pluie sur tous les ennemis.",
+    "DGT additionnels de Robin et de Tribbie calculés sur les vrais ennemis."
   ],
   "historique": [
+    {
+      "version": "1.36.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Kits vérifiés (Phaénon, Dan Heng • PT, Robin, Sunday, Achéron, Kafka, Gallagher, Cygne noir) : Draco immobile pendant Khaslana, Calamité avec les vrais ennemis, Rêve flétri d'Achéron chargé par les malus des alliés, Lames de pluie sur tous les ennemis.",
+        "DGT additionnels de Robin et de Tribbie calculés sur les vrais ennemis."
+      ]
+    },
     {
       "version": "1.35.0",
       "date": "2026-12-02",

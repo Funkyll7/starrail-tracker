@@ -823,6 +823,28 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   * Résultats réels inchangés à ×8 : Cav I 1 (≤ 2), Échec et mat 2 (2), Cav II 3 (5-6), Cav III 1
     (5-6). Les mécaniques ne suffisent pas : l'écart est propre aux équipes (voir calage.json).
 
+- **2026-12-02** — version 1.36.0 : vérification des kits des équipes de Phaénon et d'Achéron.
+  * Ciblage des ennemis par Voie : déjà en place (aggro des fichiers du jeu, 75 Chasse / Érudition,
+    100 Harmonie / Nihilité / Abondance, 125 Destruction, 150 Préservation), tirage au prorata.
+  * Phaénon (textes du jeu) : pendant Khaslana, le Draco spiritus de Dan Heng • PT n'agit plus (les
+    invocations d'un allié en Retrait n'ont plus de tour ; avant, il continuait à attaquer).
+    Calamité en mode rencontre : les vrais ennemis du terrain agissent (avant, le modèle de boss
+    générique de l'Ombre jouait à leur place et remettait la cible hors Rupture avec 800 de
+    robustesse), Fléaux = nombre d'ennemis, +1 Calcinâme par ennemi. Frappes aléatoires de Fondation
+    et du contre sur tous les ennemis du terrain. E1 : +1,5 % de VIT héritée par ennemi vaincu (84 %
+    max). E6 : 6 Flammes divines au départ (+1 de la trace).
+  * Achéron : Rêve flétri gagné à chaque capacité d'un allié qui applique un malus (Stupéfaction de
+    Kafka, Arcanes / Épiphanie / DÉF réduite de Cygne noir, Ivresse et Coup de fouet de Gallagher) —
+    avant, seuls sa compétence et Pela / Jiaoqiu le chargeaient. Ultime : chaque Lame de pluie touche
+    aussi tous les ennemis (60 %), comme le total du jeu (372 % sur la cible, 300 % sur les autres) ;
+    Âme de tonnerre +30 % / +60 % / +90 % lame après lame.
+  * DGT additionnels de Robin (Concerto) et de la zone de Tribbie en mode rencontre : formule des
+    vrais ennemis (RÉS, Rupture, calage). Avant, la formule du boss de l'Ombre (×0,5 hors Rupture,
+    sans calage) les rendait presque nuls.
+  * Conséquence : les équipes de Phaénon et d'Achéron sont plus fortes qu'avant dans tous les modes
+    (MdC Phaénon 3 cycles pour 7 réels, Fiction pure Achéron 40 000 pour 30 120). L'ancien calage
+    tenait en partie grâce aux bugs ; recalage à faire avec l'inventaire de cônes.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,
