@@ -16,26 +16,46 @@ import { blocSimulation } from "./simmode.js";
 import { moitiesDe, objectifsDe, simulerMoitie } from "../domain/sim/modes.js";
 import { equipePourSim, niveauSim } from "../domain/sim/profils.js";
 
-const MEMOIRES = [
-  { id: "chaos", nom: "Mémoire du chaos" },
-  { id: "xianzhou", nom: "Mémoire de Xianzhou", saison: 900, lieu: "Xianzhou Luofu" },
-  { id: "belobog", nom: "Mémoire de Belobog", saison: 100, lieu: "Belobog" },
-];
+/** Les deux écrans façon jeu : Salle de l'oubli (cristaux) et Fiction pure (oiseaux de papier). */
+const MODES_JEU = {
+  chaos: {
+    fichier: "chaos.json", lieu: "Salle de l'oubli", forme: "cristal",
+    sections: [
+      { id: "chaos", nom: "Mémoire du chaos", icone: "✦", saisons: true },
+      { id: "xianzhou", nom: "Mémoire de Xianzhou", icone: "❖", saison: 900, lieu: "Xianzhou Luofu" },
+      { id: "belobog", nom: "Mémoire de Belobog", icone: "❄", saison: 100, lieu: "Belobog" },
+    ],
+  },
+  fiction: {
+    fichier: "fiction.json", lieu: "Fiction pure", forme: "oiseau",
+    sections: [
+      { id: "fiction", nom: "Fiction pure", icone: "✔", saisons: true, aide: "Les 4 étages de la saison (6 semaines)." },
+      { id: "stellaire", nom: "Nœud stellaire", icone: "⏱", saisons: true, noeud99: true, aide: "Nœud supplémentaire de la saison, à remettre en jeu chaque semaine." },
+    ],
+  },
+};
+let MODE = "chaos";
+let MEMOIRES = MODES_JEU.chaos.sections;
 const RANG = { BigBoss: 3, LittleBoss: 2, Elite: 1 };
 const ELEM_SITE = (e) => (e === "light" ? "lightning" : e);
 
-const etat = { memoire: "chaos", saison: null, etage: null, menu: false, equipes: {}, res: {}, place: null };
+const ETATS = {};
+let etat = null;
 
 const maintenant = () => new Date().toISOString().replace("T", " ");
 const date = (d) => (d ? d.slice(0, 10).split("-").reverse().join("/") : "");
 const cleEtage = (saison, etage) => `${saison.id}|${etage.id}`;
 
 async function donnees() {
-  const [chaos, ennemis] = await Promise.all([charger("data/modes/chaos.json"), charger("data/modes/ennemis.json")]);
+  const [chaos, ennemis] = await Promise.all([charger(`data/modes/${MODES_JEU[MODE].fichier}`), charger("data/modes/ennemis.json")]);
   return { chaos, ennemis };
 }
 
-export async function rendreSalle(ctx, corps) {
+/** modeId : « chaos » (Salle de l'oubli) ou « fiction » (Fiction pure). */
+export async function rendreSalle(ctx, corps, modeId = "chaos") {
+  MODE = modeId;
+  MEMOIRES = MODES_JEU[MODE].sections;
+  etat = ETATS[MODE] ||= { memoire: MEMOIRES[0].id, saison: null, etage: null, menu: false, equipes: {}, res: {}, place: null };
   vider(corps).append(h("p", { class: "aide" }, "Chargement…"));
   let D;
   try {
@@ -54,6 +74,7 @@ function saisonsChaos(chaos) {
 function saisonCourante(D) {
   const m = MEMOIRES.find((x) => x.id === etat.memoire);
   if (m.saison) return D.chaos.find((s) => s.id === m.saison);
+  if (!m.saisons) return null;
   const liste = saisonsChaos(D.chaos);
   const t = maintenant();
   return liste.find((s) => s.id === etat.saison) || liste.find((s) => s.dates.debut <= t && t < s.dates.fin) || liste[0];
@@ -62,28 +83,29 @@ function saisonCourante(D) {
 function dessiner(ctx, corps, D) {
   const redessiner = () => dessiner(ctx, corps, D);
   const saison = saisonCourante(D);
-  if (etat.memoire === "chaos") etat.saison = saison.id;
   const m = MEMOIRES.find((x) => x.id === etat.memoire);
-  const etages = (saison.etages || []).filter((e) => e.etage !== 99).sort((a, b) => a.etage - b.etage);
+  if (m.saisons) etat.saison = saison.id;
+  const etages = (saison.etages || []).filter((e) => (m.noeud99 ? e.etage === 99 : e.etage !== 99)).sort((a, b) => a.etage - b.etage);
 
   const nav = h("nav", { class: "salle-nav", "aria-label": "Mémoires" }, MEMOIRES.map((x) =>
     h("button", { type: "button", class: "salle-nav-btn", "aria-current": x.id === etat.memoire ? "page" : "false", title: x.nom,
       onclick: () => { etat.memoire = x.id; etat.etage = null; etat.menu = false; redessiner(); } },
-      h("span", { class: "salle-nav-icone", "aria-hidden": "true" }, x.id === "chaos" ? "✦" : x.id === "xianzhou" ? "❖" : "❄"),
+      h("span", { class: "salle-nav-icone", "aria-hidden": "true" }, x.icone),
       h("span", { class: "salle-nav-nom" }, x.nom))));
 
   const total = etages.reduce((t, e) => t + etoilesEtage(saison, e).filter(Boolean).length, 0);
   const entete = h("div", { class: "salle-entete" },
-    h("p", { class: "salle-surtitre" }, "Salle de l'oubli · ", m.nom),
+    h("p", { class: "salle-surtitre" }, MODES_JEU[MODE].lieu === m.nom ? m.nom : `${MODES_JEU[MODE].lieu} · ${m.nom}`),
     h("h2", { class: "salle-titre" }, saison.nom),
     m.lieu ? h("span", { class: "salle-lieu" }, m.lieu) : saison.dates ? h("span", { class: "salle-lieu" }, `${date(saison.dates.debut)} → ${date(saison.dates.fin)}`) : null,
-    etat.memoire === "chaos" ? menuSaisons(D, saison, redessiner) : null);
+    m.saisons ? menuSaisons(D, saison, redessiner) : null,
+    m.aide ? h("p", { class: "aide salle-aide" }, m.aide) : null);
 
-  const chemin = h("div", { class: "salle-chemin" }, etages.map((e, i) => cristal(saison, e, i, () => { etat.etage = e.id; redessiner(); })));
+  const chemin = h("div", { class: `salle-chemin chemin-${MODES_JEU[MODE].forme}` }, etages.map((e, i) => cristal(saison, e, i, () => { etat.etage = e.id; redessiner(); })));
   const bas = h("div", { class: "salle-bas" }, h("span", { class: "salle-total" }, "✦ ", String(total), h("small", {}, `/${etages.length * 3}`)),
     h("span", { class: "aide" }, "Étoiles : celles visées par ta dernière simulation de chaque étage."));
 
-  const scene = h("section", { class: "salle" }, nav, h("div", { class: "salle-centre" }, entete, chemin, bas));
+  const scene = h("section", { class: `salle salle-${MODE}` }, nav, h("div", { class: "salle-centre" }, entete, chemin, bas));
   vider(corps).append(scene);
   const etage = etages.find((e) => e.id === etat.etage);
   if (etage) corps.append(fiche(ctx, D, saison, etage, redessiner));
@@ -109,11 +131,14 @@ function etoilesEtage(saison, etage) {
 
 function cristal(saison, etage, i, ouvrir) {
   const et = etoilesEtage(saison, etage);
-  const num = String(etage.etage).padStart(2, "0");
-  return h("button", { type: "button", class: `cristal cristal-${i % 3}`, style: `--i:${i}`, onclick: ouvrir, "aria-label": `Étage ${num}, ${et.filter(Boolean).length} étoile(s)` },
+  const num = etage.etage === 99 ? "★" : String(etage.etage).padStart(2, "0");
+  const r = etat.res[cleEtage(saison, etage)];
+  const oiseau = MODES_JEU[MODE].forme === "oiseau";
+  return h("button", { type: "button", class: `cristal ${oiseau ? "oiseau" : ""} cristal-${i % 3}`, style: `--i:${i}`, onclick: ouvrir, "aria-label": `Étage ${num}, ${et.filter(Boolean).length} étoile(s)` },
     h("span", { class: "cristal-forme", "aria-hidden": "true" }),
-    h("span", { class: "cristal-num" }, num),
-    h("span", { class: "cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦"))));
+    h("span", { class: "cristal-num" }, oiseau ? h("span", { class: "fanion", "aria-hidden": "true" }) : null, num),
+    h("span", { class: "cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦"))),
+    oiseau && r ? h("span", { class: "oiseau-score" }, `Score : ${Math.round(r.total).toLocaleString("fr-FR")}`) : null);
 }
 
 /** Ennemi mis en avant pour une moitié : le boss, sinon l'élite, sinon le premier. */
@@ -133,7 +158,7 @@ function portrait(e) {
 /** Fiche d'un étage, comme l'écran du jeu. */
 function fiche(ctx, D, saison, etage, redessiner) {
   const fermer = () => { etat.etage = null; etat.place = null; redessiner(); };
-  const parties = moitiesDe("chaos", saison, etage, "normal");
+  const parties = moitiesDe(MODE, saison, etage, "normal");
   const cle = cleEtage(saison, etage);
   const eq = (etat.equipes[cle] ||= parties.map(() => [null, null, null, null]));
   const compte = ctx.compte;
@@ -191,10 +216,10 @@ function fiche(ctx, D, saison, etage, redessiner) {
     redessiner();
   };
 
-  const objectifs = objectifsDe("chaos", etage);
+  const objectifs = objectifsDe(MODE, etage);
   const et = etoilesEtage(saison, etage);
   const panneau = h("div", { class: "salle-panneau" },
-    h("h3", {}, `${saison.nom} — étage ${etage.etage}`),
+    h("h3", {}, etage.etage === 99 ? `${saison.nom} — nœud stellaire` : `${saison.nom} — étage ${etage.etage}`),
     etage.buff ? h("p", { class: "fiche-buff" }, etage.buff.texte) : saison.buff ? h("p", { class: "fiche-buff" }, saison.buff.texte) : null,
     h("h4", {}, "Objectifs"),
     h("ul", { class: "fiche-objectifs" }, objectifs.map((o, i) => h("li", { class: et[i] ? "atteint" : "" }, h("span", { class: "obj-etoile" }, "✦"), o.texte))),
@@ -202,8 +227,8 @@ function fiche(ctx, D, saison, etage, redessiner) {
       h("label", { class: "fiche-stats" }, h("span", {}, "Stats : "), selectStats(() => { etat.res = {}; redessiner(); }))),
     lignes,
     h("div", { class: "fiche-actions" }, btnSim,
-      res ? h("span", { class: "fiche-total" }, `Total : ${res.total} cycle(s) · ${res.etoiles.filter(Boolean).length} ✦`) : null),
-    compte ? h("details", { class: "fiche-auto" }, h("summary", {}, "Chercher les meilleures équipes du compte"), blocSimulation(ctx, "chaos", saison, etage)) : null);
+      res ? h("span", { class: "fiche-total" }, `Total : ${MODE === "fiction" ? `${Math.round(res.total).toLocaleString("fr-FR")} points` : `${res.total} cycle(s)`} · ${res.etoiles.filter(Boolean).length} ✦`) : null),
+    compte && etage.etage !== 99 ? h("details", { class: "fiche-auto" }, h("summary", {}, "Chercher les meilleures équipes du compte"), blocSimulation(ctx, MODE, saison, etage)) : null);
 
   return h("div", { class: "fiche-voile", role: "dialog", "aria-modal": "true", "aria-label": `Étage ${etage.etage}`, onclick: (e) => { if (e.target === e.currentTarget) fermer(); } },
     h("div", { class: "fiche-jeu" },
@@ -213,6 +238,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
 
 function resumeMoitie(r) {
   if (!r) return "";
+  if (MODE === "fiction") return `${Math.round(r.points.med).toLocaleString("fr-FR")} points (de ${Math.round(r.points.p10).toLocaleString("fr-FR")} à ${Math.round(r.points.p90).toLocaleString("fr-FR")})${r.ko ? ` · ${r.ko} à terre` : ""}`;
   const v = Math.round(r.victoire * 100);
   return `${r.cycles.med} cycle(s) écoulé(s) (de ${r.cycles.p10} à ${r.cycles.p90}) · victoire ${v} %${r.ko ? ` · ${r.ko} à terre` : ""}`;
 }
@@ -224,11 +250,12 @@ async function simulerEquipes(ctx, saison, etage, parties, eq) {
   const persos = persosPourCalcul(ctx.compte);
   const equipes = parties.map((p, k) => {
     const { team } = equipePourSim(eq[k], persos);
-    return simulerMoitie(team, "chaos", p.niv, p.moitie, DATA, 12, 7 + k * 101);
+    return simulerMoitie(team, MODE, p.niv, p.moitie, DATA, 12, 7 + k * 101);
   });
-  const total = equipes.reduce((t, r) => t + r.cycles.med, 0);
+  const total = MODE === "fiction" ? equipes.reduce((t, r) => t + r.points.med, 0) : equipes.reduce((t, r) => t + r.cycles.med, 0);
   const cyclesMax = equipes[0].cyclesMax * equipes.length;
-  const etoiles = objectifsDe("chaos", etage).map((o) => {
+  const etoiles = objectifsDe(MODE, etage).map((o) => {
+    if (o.type === "points") return total >= o.valeur;
     if (o.type === "restants") return equipes.every((r) => r.victoire >= 0.5) && cyclesMax - total >= o.valeur;
     if (o.type === "ko") return equipes.every((r) => r.ko === 0 && r.victoire >= 0.5);
     return false;

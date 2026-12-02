@@ -716,3 +716,19 @@ img, svg, video { max-width: 100%; }
 .place { position: relative; }
 .place img, .roster-perso img { position: relative; z-index: 1; }
 .place-nom, .roster-nom { position: absolute; inset: 0; display: grid; place-items: center; font-size: .62rem; color: #fff; text-align: center; padding: 2px; line-height: 1.1; }
+/* Fiction pure : scène dorée, oiseaux de papier */
+.salle-fiction { background: radial-gradient(circle at 62% 46%, #1a1d2a 0 23%, transparent 23.4%), radial-gradient(ellipse at 40% 100%, rgba(255, 170, 70, .85), rgba(160, 60, 20, .5) 30%, transparent 60%), radial-gradient(circle at 50% 40%, #2a2218 0%, #120d0a 60%, #07060a 100%); }
+.salle-fiction .salle-lieu { background: #c8572e; }
+.salle-fiction .salle-nav-icone { background: radial-gradient(circle, #3a3a44, #15151b); color: #f0e6d8; }
+.salle-aide { flex-basis: 100%; margin: 2px 0 0; }
+.chemin-oiseau { gap: 18px; }
+.oiseau { width: 150px; height: 190px; }
+.oiseau .cristal-forme { left: 6px; top: 4px; width: 130px; height: 92px; transform: rotate(-6deg); filter: drop-shadow(0 4px 8px rgba(0,0,0,.6));
+  clip-path: polygon(0 52%, 34% 40%, 46% 0, 58% 38%, 100% 18%, 66% 62%, 74% 100%, 46% 72%, 22% 78%);
+  background: linear-gradient(160deg, #ffffff 0%, #f1ebe2 40%, #d9cfc3 55%, #c8553a 56%, #e9e2d8 62%, #bfb4a6 100%); }
+.oiseau.cristal-1 .cristal-forme { transform: rotate(8deg) scaleX(-1); }
+.oiseau.cristal-2 .cristal-forme { transform: rotate(-14deg); }
+.oiseau .cristal-num { left: 18px; top: 104px; font-size: 1.4rem; display: flex; align-items: center; gap: 6px; }
+.fanion { display: inline-block; width: 16px; height: 24px; background: #d9643a; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+.oiseau .cristal-etoiles { left: 40px; top: 136px; }
+.oiseau-score { position: absolute; left: 22px; top: 158px; font-size: .78rem; color: #f3e2c2; text-shadow: 0 1px 3px #000; white-space: nowrap; }

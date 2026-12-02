@@ -1,11 +1,17 @@
 {
-  "version": "1.48.0",
+  "version": "1.49.0",
   "date": "2026-12-02",
   "notes": [
-    "Salle de l'oubli façon jeu : Mémoire du chaos, Mémoire de Xianzhou et Mémoire de Belobog à gauche, menu déroulant des anciennes saisons, cristaux numérotés avec leurs étoiles.",
-    "Clic sur un cristal : fiche de l'étage comme en jeu (effet, objectifs, tête de l'élite ou du boss de chaque moitié, types recommandés), tes persos à placer, choix des stats et simulation de tes équipes ou des meilleures du compte."
+    "Fiction pure façon jeu : oiseaux de papier à la place des cristaux (numéro, étoiles, score de ta dernière simulation), menu des anciennes saisons, à gauche la Fiction pure de la saison et le nœud stellaire à refaire chaque semaine ; même fiche d'étage avec tes persos à placer."
   ],
   "historique": [
+    {
+      "version": "1.49.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Fiction pure façon jeu : oiseaux de papier à la place des cristaux (numéro, étoiles, score de ta dernière simulation), menu des anciennes saisons, à gauche la Fiction pure de la saison et le nœud stellaire à refaire chaque semaine ; même fiche d'étage avec tes persos à placer."
+      ]
+    },
     {
       "version": "1.48.0",
       "date": "2026-12-02",
