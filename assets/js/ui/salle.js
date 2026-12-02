@@ -88,6 +88,7 @@ let etat = null;
 const maintenant = () => new Date().toISOString().replace("T", " ");
 const date = (d) => (d ? d.slice(0, 10).split("-").reverse().join("/") : "");
 const cleEtage = (saison, etage) => `${saison.id}|${etage.id}`;
+const numEtage = (e) => e.etage ?? Number((/Niv\. ?(\d+)/.exec(e.nom || "") || [])[1] || e.id);
 
 async function donnees() {
   const [chaos, ennemis, decors] = await Promise.all([charger(`data/modes/${MODES_JEU[MODE].fichier}`), charger("data/modes/ennemis.json"), charger("data/decors.json").catch(() => null)]);
@@ -131,7 +132,7 @@ function dessiner(ctx, corps, D) {
   const saison = saisonCourante(D);
   const m = MEMOIRES.find((x) => x.id === etat.memoire);
   if (m.saisons) etat.saison = saison.id;
-  const etages = (saison.etages || []).filter((e) => (m.noeud99 ? e.etage === 99 : e.etage !== 99)).sort((a, b) => a.etage - b.etage);
+  const etages = (saison.etages || []).filter((e) => (m.noeud99 ? e.etage === 99 : e.etage !== 99)).sort((a, b) => numEtage(a) - numEtage(b));
 
   const nav = h("nav", { class: "salle-nav", "aria-label": "Mémoires" }, MEMOIRES.map((x) =>
     h("button", { type: "button", class: "salle-nav-btn", "aria-current": x.id === etat.memoire ? "page" : "false", title: x.nom,
@@ -181,7 +182,7 @@ function etoilesEtage(saison, etage) {
 
 function cristal(saison, etage, i, ouvrir) {
   const et = etoilesEtage(saison, etage);
-  const num = etage.etage === 99 ? "★" : String(etage.etage).padStart(2, "0");
+  const num = etage.etage === 99 ? "★" : String(numEtage(etage)).padStart(2, "0");
   const r = etat.res[cleEtage(saison, etage)];
   const oiseau = MODES_JEU[MODE].forme === "oiseau";
   return h("button", { type: "button", class: `cristal ${oiseau ? "oiseau" : ""} cristal-${i % 3}`, style: `--i:${i}`, onclick: ouvrir, "aria-label": `Étage ${num}, ${et.filter(Boolean).length} étoile(s)` },
@@ -282,7 +283,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
   const objectifs = objectifsDe(MODE, etage);
   const et = etoilesEtage(saison, etage);
   const panneau = h("div", { class: "salle-panneau" },
-    h("h3", {}, etage.etage === 99 ? `${saison.nom} — nœud stellaire` : MODE === "ombre" || MODE === "arbitrage" ? `${saison.nom} — ${etage.nom}` : `${saison.nom} — étage ${etage.etage}`),
+    h("h3", {}, etage.etage === 99 ? `${saison.nom} — nœud stellaire` : MODE === "ombre" || MODE === "arbitrage" ? `${saison.nom} — ${etage.nom}` : `${saison.nom} — étage ${numEtage(etage)}`),
     ...(etage.particularites || []).map((x) => h("p", { class: "fiche-buff" }, h("b", {}, `${x.nom} : `), x.texte)),
     etage.buff ? h("p", { class: "fiche-buff" }, etage.buff.texte) : saison.buff ? h("p", { class: "fiche-buff" }, saison.buff.texte) : null,
     h("h4", {}, "Objectifs"),
@@ -294,7 +295,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
       res ? h("span", { class: "fiche-total" }, `Total : ${MODE === "fiction" || MODE === "ombre" ? `${Math.round(res.total).toLocaleString("fr-FR")} points` : `${res.total} cycle(s)`} · ${res.etoiles.filter(Boolean).length} ✦`) : null),
     compte && etage.etage !== 99 ? h("details", { class: "fiche-auto" }, h("summary", {}, "Chercher les meilleures équipes du compte"), blocSimulation(ctx, MODE, saison, etage)) : null);
 
-  return h("div", { class: "fiche-voile", role: "dialog", "aria-modal": "true", "aria-label": `Étage ${etage.etage}`, onclick: (e) => { if (e.target === e.currentTarget) fermer(); } },
+  return h("div", { class: "fiche-voile", role: "dialog", "aria-modal": "true", "aria-label": `Étage ${numEtage(etage)}`, onclick: (e) => { if (e.target === e.currentTarget) fermer(); } },
     h("div", { class: "fiche-jeu" },
       h("button", { type: "button", class: "fiche-fermer", "aria-label": "Fermer", onclick: fermer }, "✕"),
       roster, panneau));
@@ -343,7 +344,7 @@ function dessinerOmbre(ctx, corps, D) {
   const redessiner = () => dessiner(ctx, corps, D);
   const saison = saisonCourante(D);
   etat.saison = saison.id;
-  const etages = (saison.etages || []).filter((e) => e.etage !== 99).sort((a, b) => a.etage - b.etage);
+  const etages = (saison.etages || []).filter((e) => e.etage !== 99).sort((a, b) => numEtage(a) - numEtage(b));
   const etage = etages.find((e) => e.id === etat.diff) || etages[etages.length - 1];
   etat.diff = etage.id;
   const parties = moitiesDe("ombre", saison, etage, "normal");
