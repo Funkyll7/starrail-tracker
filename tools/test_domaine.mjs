@@ -170,7 +170,7 @@ ok2("cônes reconnus par leur nom FR ou EN", () => {
   assert.equal(trouverCone("Lumières nocturnes").auto, true); // tous les cônes du jeu sont au catalogue (générés)
 });
 
-const { statsSansSets, appliquerBuild, persosAvecBuilds, copierBuild, listeBuilds } = await import("../assets/js/domain/sim/builds.js");
+const { statsSansSets, appliquerBuild, persosAvecBuilds, copierBuild, listeBuilds, buildGuide } = await import("../assets/js/domain/sim/builds.js");
 ok2("builds : sans bonus de sets, build perso appliqué, source « reliques » = compte tel quel", () => {
   const ph = P.phainon; // Capitaine des mers déchaînées 4p (2p DGT CRIT +16) + Arène rutilante (CRIT +8)
   const sans = statsSansSets(ph);
@@ -186,6 +186,22 @@ ok2("builds : sans bonus de sets, build perso appliqué, source « reliques » =
   const avec = persosAvecBuilds({ ...P, phainon: { ...ph, builds: [b], buildChoisi: b.id } }, "choisis");
   assert.equal(avec.phainon.stats.atk, 3200);
   assert.equal(avec.kafka, P.kafka, "sans build choisi : panneau réel");
+});
+const { lireCible } = await import("./generer_guides.mjs");
+ok2("guides : lecture des stats visées (« 2800+ », « 80% - 100% », « Base SPD or 137 », « In Combat »)", () => {
+  assert.equal(lireCible("2800+"), 2800);
+  assert.equal(lireCible("80% -100%"), 90);
+  assert.equal(lireCible("3650-3750+"), 3700);
+  assert.equal(lireCible("Base SPD or 137"), 137);
+  assert.equal(lireCible("Base SPD"), null);
+  assert.equal(lireCible("134/143"), 134);
+  assert.equal(lireCible("4000+ (In Combat)"), null);
+  assert.equal(lireCible("75%/100%"), 75);
+});
+ok2("guide de Kafka ramené à son cône réel (Juste de la patience)", () => {
+  const g = buildGuide(P.kafka);
+  assert.equal(g.cone.nom, P.kafka.cone.nom);
+  assert.ok(g.stats.dmg > 60, `DGT ${g.stats.dmg}`); // +24 % DGT du cône
 });
 console.log(`${m} tests d'équipement passés`);
 

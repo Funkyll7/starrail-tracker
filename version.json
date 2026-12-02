@@ -1,12 +1,17 @@
 {
-  "version": "1.40.0",
+  "version": "1.41.0",
   "date": "2026-12-02",
   "notes": [
-    "Builds : plusieurs équipements enregistrables et modifiables par perso (onglet Builds de la fiche), stats avec et sans bonus de sets.",
-    "Simulations : choix des stats (mes reliques, guides, build choisi sur chaque fiche).",
-    "Cônes : un exemplaire par perso qui le porte, noms français reconnus."
+    "Guides : build « Guide » de 47 persos (sets, cône et stats visées d'Icy Veins, stats manquantes calculées), ramené au cône que tu portes."
   ],
   "historique": [
+    {
+      "version": "1.41.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Guides : build « Guide » de 47 persos (sets, cône et stats visées d'Icy Veins, stats manquantes calculées), ramené au cône que tu portes."
+      ]
+    },
     {
       "version": "1.40.0",
       "date": "2026-12-02",

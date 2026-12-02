@@ -68,7 +68,8 @@ export function buildGuide(perso) {
   const avecConeGuide = appliquerBuild(perso, { id: "guide", nom: "Guide", stats: g.stats, sets: g.sets, cone: g.cone, base: g.base });
   let stats = avecConeGuide.stats;
   let cone = g.cone;
-  if (perso.cone && (!g.cone || (perso.cone.nom !== g.cone.nom && perso.cone.id !== g.cone.id))) {
+  const memeCone = (a, b) => Boolean(a && b) && ((a.idJeu && b.idJeu && String(a.idJeu) === String(b.idJeu)) || (a.id && b.id && a.id === b.id) || (a.nom && a.nom === b.nom));
+  if (perso.cone && !memeCone(perso.cone, g.cone)) {
     stats = equipementHypothetique(avecConeGuide, { cone: conePour(perso.cone) }).stats;
     cone = { ...perso.cone };
   }

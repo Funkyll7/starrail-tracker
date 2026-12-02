@@ -922,6 +922,19 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   * Correction de 1.39.0 : avec les vraies stats, Castorice / Sunday / Pionnier·ère / Luocha est simulée
     trop VITE (AV ≈ 1320 contre 1632 en vrai), pas trop lentement.
 
+- **2026-12-02** — version 1.41.0 : builds « Guide » (47 persos).
+  * data/reference/guides.json : pour chaque perso, premier set de reliques, planaire et cône du guide
+    Icy Veins (« Best Builds »), première stat principale de chaque emplacement, et le tableau
+    « Recommended Endgame Stats » recopié tel quel. tools/generer_guides.mjs en tire guides.js :
+    base perso + cône (niv. 80), traces mineures, stats principales 5★ +15, bonus de panneau des sets
+    et du cône ; une stat visée par le guide vaut max(calcul, cible). Règles de lecture dans le fichier.
+  * Build « Guide » ramené au cône que le perso porte (base et bonus du cône échangés) : Kafka avec
+    Juste de la patience au lieu d'Avant que le tutoriel ne commence.
+  * Lectures douteuses marquées « à vérifier » (affichées sur la fiche) : Achéron, Arlan, Dan Heng,
+    Robin, Sushang.
+  * Pas encore de guide (pages Icy Veins refusées pendant la collecte) : Aha, Dan Heng • IL, Herta,
+    Himeko, March 7th (Chasse), Micha, Pela, Ruan Mei, Serval, Tingyun, Xueyi, Pionnier·ère Souvenir.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,
