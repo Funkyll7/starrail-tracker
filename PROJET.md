@@ -990,6 +990,12 @@ L'IA générique faisait tourner toutes ses capacités offensives, dont Grillade
 
 Cause trouvée d'une grosse part de l'écart de l'Ombre : en mode rencontre, la bénédiction choisie par nœud n'était jamais appliquée (`installerRencontre` remettait `s.buff` à `cfg.buff`, jamais rempli). `moitiesDe` attache `buffsNoeud` (liste n° du nœud dans `saison.buffsAuChoix`) ; `simulerMoitie` essaie chaque bénédiction simulée et garde la meilleure (`r.buffOmbre`). Ajouts au moteur : « chute » (DGT de compétence et d'ultime +50 %, +10 Panache par ultime) et « heure » (Allégresse +10/20/30/60 % selon le nombre de persos de l'Allégresse). Nœud 1 à ×1 : 982 → 2 429 points (réel 3 752 ; ~×2,5 suffirait). Nœud 2 (Guide de la putréfaction) : l'équipe Castorice meurt vers 340 VA en mode rencontre (le boss n'y a pas son modèle : Rêve de mort, Bulle, Parfum) → calage Ombre ×42 gardé tant que ce nœud n'est pas fait.
 
+### 1.46.0 — Ombre nœud 2 sans multiplicateur (2026-12-02)
+
+`simulerMoitie` (ombre) : si la moitié contient le Guide de la putréfaction, `ombreGuide()` joue le modèle dédié du moteur (`simulate`, mode boss) avec H = PV du jeu (29 696 933), K = 5 (dernier paramètre de « Rêve de mort imminente », hypothèse), Hh = 5 % (non publié). Wiki Fandom vérifié : réduction 90 %, Bulle 0,2 % par 1 % de PV perdu, sortie du Parfum = 15 % PV max, bras −3 %. Résultat à ×1 : Castorice / Mem / Tribbie / Luocha 2 418 (réel 2 745-2 849, records), Castorice / Sunday / Mem / Luocha 2 337 (réel 2 368). Calage Ombre ×42 → ×2,5 (ne joue plus que sur le nœud 1).
+
+Piste ouverte : le modèle boss est juste à ×1, alors que le mode rencontre demande ×2 à ×3 partout (MdC 2, Fiction 2, Arbitrage 3, Ombre nœud 1 2,5) → chercher un écart propre au mode rencontre.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

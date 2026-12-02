@@ -1,10 +1,19 @@
 {
-  "version": "1.45.0",
+  "version": "1.46.0",
   "date": "2026-12-02",
   "notes": [
-    "Ombre : la bénédiction de chaque nœud est maintenant simulée (la meilleure des 3 pour l'équipe) : Chute de la cité des démons, Heure magique, Force inarrêtable, Innervation, Force irrésistible. Elles n'étaient jamais appliquées."
+    "Ombre, nœud 2 : le Guide de la putréfaction est joué avec son vrai comportement (Rêve de mort −90 %, Bulle, Parfum de mort, Surcharge, bras) et ses PV du jeu, sans multiplicateur : 2 418 / 2 337 points pour tes 2 745-2 849 / 2 368.",
+    "Multiplicateur de l'Ombre : ×42 → ×2,5 (nœud 1 seulement)."
   ],
   "historique": [
+    {
+      "version": "1.46.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Ombre, nœud 2 : le Guide de la putréfaction est joué avec son vrai comportement (Rêve de mort −90 %, Bulle, Parfum de mort, Surcharge, bras) et ses PV du jeu, sans multiplicateur : 2 418 / 2 337 points pour tes 2 745-2 849 / 2 368.",
+        "Multiplicateur de l'Ombre : ×42 → ×2,5 (nœud 1 seulement)."
+      ]
+    },
     {
       "version": "1.45.0",
       "date": "2026-12-02",

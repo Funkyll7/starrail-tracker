@@ -9,7 +9,7 @@
  * du chaos, Arbitrage),
  * points (Fiction pure, Ombre apocalyptique) et étoiles obtenues.
  */
-import { Battle, runRencontre } from "./battle.js";
+import { Battle, runRencontre, simulate } from "./battle.js";
 
 const ELEM_FR = { physiques: "phys", "de feu": "fire", "de glace": "ice", "de foudre": "light", "de vent": "wind", quantiques: "quantum", imaginaires: "imag" };
 
@@ -41,6 +41,26 @@ const AV_OMBRE = 2000;
  * Joue une moitié n fois. team : [{kit, st}] ; niv : l'étage / le niveau ; mode : chaos | fiction | ombre | arbitrage.
  * Renvoie la distribution des résultats (p10 / médiane / p90).
  */
+/**
+ * Ombre, Guide de la putréfaction : modèle dédié du moteur (Rêve de mort −90 %, Bulle de désespoir,
+ * Parfum de mort, Surcharge, bras), avec les PV du jeu. K (Bulle retirée par attaque pendant le
+ * Parfum, 5) : dernier paramètre de « Rêve de mort imminente » [1, 0,8, 0,2, 1, 0, 5], hypothèse ;
+ * Hh (soin par attaque, 5 %) : non publié, hypothèse.
+ */
+function ombreGuide(team, e, n, seed0, buff) {
+  const r = simulate(team, buff || null, { H: e.pv, K: 5, Hh: 0.05 }, n, seed0);
+  const q = (arr, f) => arr[Math.min(arr.length - 1, Math.floor(f * arr.length))];
+  const sc = r.scores, av = r.av;
+  const z = { p10: 0, med: 0, p90: 0 };
+  return {
+    n, cyclesMax: 4, victoire: av.filter((x) => x < 2000).length / n, cycles: z, ko: 0,
+    points: { p10: q(sc, 0.1), med: q(sc, 0.5), p90: q(sc, 0.9) },
+    progres: { p10: q(sc, 0.1) / 4000, med: q(sc, 0.5) / 4000, p90: q(sc, 0.9) / 4000 },
+    av: { moy: av.reduce((t, x) => t + x, 0) / Math.max(1, n), limite: 2000 },
+    bruts: [],
+  };
+}
+
 /** Bénédictions de l'Ombre simulées (nom du jeu → clé du moteur). */
 const BUFFS_OMBRE = { "Chute de la cité des démons": "chute", "Heure magique": "heure", "Innervation": "innervation", "Force inarrêtable": "force", "Force irrésistible": "momentum" };
 
@@ -55,6 +75,8 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
     }
     return best;
   }
+  const guide = mode === "ombre" && (moitie.vagues || []).flat().find((k) => DATA.ennemis[k] && DATA.ennemis[k].nom === "Guide de la putréfaction");
+  if (guide) return ombreGuide(team, DATA.ennemis[guide], n, seed0, buffOmbre);
   const cycles = niv.cycles || niv.tours || CYCLES_PAR_MODE[mode] || 10;
   const limite = mode === "ombre" ? AV_OMBRE : 150 + 100 * (cycles - 1);
   const vagues = vaguesDe(moitie, DATA.ennemis);
