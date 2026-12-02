@@ -732,3 +732,28 @@ img, svg, video { max-width: 100%; }
 .fanion { display: inline-block; width: 16px; height: 24px; background: #d9643a; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
 .oiseau .cristal-etoiles { left: 40px; top: 136px; }
 .oiseau-score { position: absolute; left: 22px; top: 158px; font-size: .78rem; color: #f3e2c2; text-shadow: 0 1px 3px #000; white-space: nowrap; }
+/* Fantômes de l'apocalypse */
+.salle-ombre { display: flex; flex-direction: column; align-items: center; min-height: 560px; padding: 16px; gap: 14px;
+  background: radial-gradient(circle at 50% 38%, rgba(110, 140, 255, .55), transparent 22%), linear-gradient(100deg, rgba(255,120,60,.25), transparent 30%, transparent 70%, rgba(120,90,255,.3)), radial-gradient(ellipse at 50% 100%, rgba(255, 110, 40, .55), transparent 45%), linear-gradient(180deg, #0b0f2a, #120a1e 70%, #1b0b10); }
+.ombre-boss { position: absolute; top: 40px; width: 34%; height: 70%; opacity: .9; pointer-events: none; }
+.ombre-boss img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 30px rgba(120,120,255,.4)); }
+.ombre-boss-g { left: 0; } .ombre-boss-d { right: 0; }
+.ombre-haut { position: relative; z-index: 3; display: flex; width: 100%; align-items: center; justify-content: space-between; }
+.ombre-centre { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; margin-top: 30px; }
+.ombre-embleme { font-size: 3.6rem; color: #fff; text-shadow: 0 0 24px #8fb0ff; }
+.ombre-temps { color: var(--gold); font-size: .85rem; }
+.ombre-noeuds { position: relative; z-index: 2; display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; margin-top: auto; }
+.ombre-noeud { display: grid; grid-template-columns: 56px 1fr auto; grid-template-rows: auto auto; align-items: center; gap: 0 10px; width: 300px; padding: 0; border: 0; cursor: pointer; background: #f4f4f6; color: #1b1b22; border-radius: 2px; overflow: hidden; text-align: left; }
+.ombre-noeud .tete-ennemi { grid-row: 1; width: 56px; height: 56px; border-radius: 0; border: 0; }
+.ombre-noeud-centre { display: flex; flex-direction: column; gap: 2px; }
+.ombre-noeud-titre { color: #555; font-size: .85rem; }
+.ombre-noeud-equipe { display: flex; gap: 2px; min-height: 18px; }
+.mini-perso { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #c9b7e8; font-size: .55rem; }
+.ombre-noeud-score { padding-right: 12px; font-size: 1.6rem; font-weight: 700; }
+.ombre-noeud-bas { grid-column: 1 / -1; display: flex; justify-content: space-between; padding: 4px 8px; background: #151518; color: #f3e2c2; font-size: .78rem; }
+.ombre-diffs { position: relative; z-index: 2; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.ombre-diff { display: flex; align-items: center; gap: 10px; min-width: 190px; padding: 6px 12px; border: 0; border-bottom: 2px solid rgba(255,255,255,.25); background: none; color: #ddd; cursor: pointer; }
+.ombre-diff b { font-size: 1.4rem; }
+.ombre-diff-score { flex: 1; font-size: 1.2rem; color: #bbb; }
+.ombre-diff[aria-current="true"] { background: linear-gradient(180deg, rgba(227,191,134,.05), rgba(227,191,134,.3)); border-bottom-color: var(--gold); color: #fff; }
+.ombre-diff .cristal-etoiles { position: static; }

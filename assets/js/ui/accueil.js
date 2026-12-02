@@ -131,6 +131,7 @@ export function rendreAccueil(ctx, vue) {
 /* ------------------------------- page d'un mode ------------------------------- */
 
 const SOUS_ONGLETS_OMBRE = {
+  salle: { titre: "Fantômes", rendre: (ctx, corps) => rendreSalle(ctx, corps, "ombre") },
   saison: { titre: "Saison", rendre: (ctx, corps) => rendreSaison(ctx, corps, "ombre") },
   equipes: { titre: "Équipes", rendre: rendreEquipes },
   palier: { titre: "Palier", rendre: rendrePalier },
@@ -144,7 +145,7 @@ export function rendreMode(ctx, vue, id) {
     : m.id === "chaos" ? { salle: { titre: "Salle de l'oubli", rendre: (c, corps) => rendreSalle(c, corps, "chaos") }, saison: { titre: "Données", rendre: (c, corps) => rendreSaison(c, corps, m.id) } }
     : m.id === "fiction" ? { salle: { titre: "Fiction pure", rendre: (c, corps) => rendreSalle(c, corps, "fiction") }, saison: { titre: "Données", rendre: (c, corps) => rendreSaison(c, corps, m.id) } }
     : { saison: { titre: "Saison", rendre: (c, corps) => rendreSaison(c, corps, m.id) } };
-  const actif = sous[ctx.sous] ? ctx.sous : m.simule ? "equipes" : m.id === "chaos" || m.id === "fiction" ? "salle" : "saison";
+  const actif = sous[ctx.sous] ? ctx.sous : m.simule ? "salle" : m.id === "chaos" || m.id === "fiction" ? "salle" : "saison";
   const entete = h("section", { class: "entete-mode" },
     h("button", { type: "button", class: "lien-retour", onclick: () => ctx.aller("accueil") }, "‹ Accueil"),
     emblemeMode(m.id, "embleme embleme-petit"),

@@ -1008,6 +1008,10 @@ Nouveau `assets/js/ui/salle.js` (onglet par défaut du mode « Salle de l'oubli 
 
 `salle.js` généralisé (`MODES_JEU` : chaos → cristaux, fiction → oiseaux de papier en clip-path, scène dorée). Fiction pure : section « Fiction pure » (étages 1-4 de la saison choisie, menu des saisons) et « Nœud stellaire » (étage 99, présenté comme réinitialisé chaque semaine d'après l'utilisateur). Score total sous chaque oiseau, étoiles sur les points (« Obtenir X points »). Onglet par défaut « Fiction pure », ancienne page sous « Données ». Fiction pure et Fantômes de l'apocalypse rangés sous « Trésors de lumière » sur l'accueil.
 
+### 1.50.0 — Fantômes de l'apocalypse façon jeu (2026-12-03)
+
+`salle.js` : `dessinerOmbre()` (portraits des deux boss en grand, emblème, temps restant, cartes de nœud blanches avec score médian simulé et équipe placée, barre des difficultés 01-04 avec score total et étoiles). Clic sur un nœud → `fiche()` commune (2 nœuds, points, bénédiction choisie automatiquement par `simulerMoitie`). Sous-onglet « Fantômes » par défaut du mode.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

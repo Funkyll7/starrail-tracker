@@ -34,6 +34,10 @@ const MODES_JEU = {
     ],
   },
 };
+MODES_JEU.ombre = {
+  fichier: "ombre.json", lieu: "Fantômes de l'apocalypse", forme: "ombre",
+  sections: [{ id: "ombre", nom: "Fantômes de l'apocalypse", saisons: true }],
+};
 let MODE = "chaos";
 let MEMOIRES = MODES_JEU.chaos.sections;
 const RANG = { BigBoss: 3, LittleBoss: 2, Elite: 1 };
@@ -81,6 +85,7 @@ function saisonCourante(D) {
 }
 
 function dessiner(ctx, corps, D) {
+  if (MODE === "ombre") return dessinerOmbre(ctx, corps, D);
   const redessiner = () => dessiner(ctx, corps, D);
   const saison = saisonCourante(D);
   const m = MEMOIRES.find((x) => x.id === etat.memoire);
@@ -219,7 +224,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
   const objectifs = objectifsDe(MODE, etage);
   const et = etoilesEtage(saison, etage);
   const panneau = h("div", { class: "salle-panneau" },
-    h("h3", {}, etage.etage === 99 ? `${saison.nom} — nœud stellaire` : `${saison.nom} — étage ${etage.etage}`),
+    h("h3", {}, etage.etage === 99 ? `${saison.nom} — nœud stellaire` : MODE === "ombre" ? etage.nom : `${saison.nom} — étage ${etage.etage}`),
     etage.buff ? h("p", { class: "fiche-buff" }, etage.buff.texte) : saison.buff ? h("p", { class: "fiche-buff" }, saison.buff.texte) : null,
     h("h4", {}, "Objectifs"),
     h("ul", { class: "fiche-objectifs" }, objectifs.map((o, i) => h("li", { class: et[i] ? "atteint" : "" }, h("span", { class: "obj-etoile" }, "✦"), o.texte))),
@@ -227,7 +232,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
       h("label", { class: "fiche-stats" }, h("span", {}, "Stats : "), selectStats(() => { etat.res = {}; redessiner(); }))),
     lignes,
     h("div", { class: "fiche-actions" }, btnSim,
-      res ? h("span", { class: "fiche-total" }, `Total : ${MODE === "fiction" ? `${Math.round(res.total).toLocaleString("fr-FR")} points` : `${res.total} cycle(s)`} · ${res.etoiles.filter(Boolean).length} ✦`) : null),
+      res ? h("span", { class: "fiche-total" }, `Total : ${MODE === "fiction" || MODE === "ombre" ? `${Math.round(res.total).toLocaleString("fr-FR")} points` : `${res.total} cycle(s)`} · ${res.etoiles.filter(Boolean).length} ✦`) : null),
     compte && etage.etage !== 99 ? h("details", { class: "fiche-auto" }, h("summary", {}, "Chercher les meilleures équipes du compte"), blocSimulation(ctx, MODE, saison, etage)) : null);
 
   return h("div", { class: "fiche-voile", role: "dialog", "aria-modal": "true", "aria-label": `Étage ${etage.etage}`, onclick: (e) => { if (e.target === e.currentTarget) fermer(); } },
@@ -238,7 +243,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
 
 function resumeMoitie(r) {
   if (!r) return "";
-  if (MODE === "fiction") return `${Math.round(r.points.med).toLocaleString("fr-FR")} points (de ${Math.round(r.points.p10).toLocaleString("fr-FR")} à ${Math.round(r.points.p90).toLocaleString("fr-FR")})${r.ko ? ` · ${r.ko} à terre` : ""}`;
+  if (MODE === "fiction" || MODE === "ombre") return `${Math.round(r.points.med).toLocaleString("fr-FR")} points (de ${Math.round(r.points.p10).toLocaleString("fr-FR")} à ${Math.round(r.points.p90).toLocaleString("fr-FR")})${r.ko ? ` · ${r.ko} à terre` : ""}`;
   const v = Math.round(r.victoire * 100);
   return `${r.cycles.med} cycle(s) écoulé(s) (de ${r.cycles.p10} à ${r.cycles.p90}) · victoire ${v} %${r.ko ? ` · ${r.ko} à terre` : ""}`;
 }
@@ -252,7 +257,7 @@ async function simulerEquipes(ctx, saison, etage, parties, eq) {
     const { team } = equipePourSim(eq[k], persos);
     return simulerMoitie(team, MODE, p.niv, p.moitie, DATA, 12, 7 + k * 101);
   });
-  const total = MODE === "fiction" ? equipes.reduce((t, r) => t + r.points.med, 0) : equipes.reduce((t, r) => t + r.cycles.med, 0);
+  const total = MODE === "fiction" || MODE === "ombre" ? equipes.reduce((t, r) => t + r.points.med, 0) : equipes.reduce((t, r) => t + r.cycles.med, 0);
   const cyclesMax = equipes[0].cyclesMax * equipes.length;
   const etoiles = objectifsDe(MODE, etage).map((o) => {
     if (o.type === "points") return total >= o.valeur;
@@ -261,4 +266,60 @@ async function simulerEquipes(ctx, saison, etage, parties, eq) {
     return false;
   });
   return { equipes, total, etoiles };
+}
+
+/* ------------------------- Fantômes de l'apocalypse ------------------------- */
+
+function resteAvant(fin) {
+  const ms = new Date(`${fin.replace(" ", "T")}+01:00`) - new Date();
+  if (ms <= 0) return "terminée";
+  const j = Math.floor(ms / 864e5);
+  return `${j} j ${Math.floor((ms % 864e5) / 36e5)} h`;
+}
+
+/** Écran façon jeu : les deux boss de part et d'autre, la saison au centre, les cartes des nœuds, les difficultés en bas. */
+function dessinerOmbre(ctx, corps, D) {
+  const redessiner = () => dessiner(ctx, corps, D);
+  const saison = saisonCourante(D);
+  etat.saison = saison.id;
+  const etages = (saison.etages || []).filter((e) => e.etage !== 99).sort((a, b) => a.etage - b.etage);
+  const etage = etages.find((e) => e.id === etat.diff) || etages[etages.length - 1];
+  etat.diff = etage.id;
+  const parties = moitiesDe("ombre", saison, etage, "normal");
+  const boss = parties.map((p) => teteMoitie(p.moitie, D.ennemis));
+  const res = etat.res[cleEtage(saison, etage)];
+  const compte = ctx.compte;
+  const eq = etat.equipes[cleEtage(saison, etage)] || [];
+  const grand = (e, cote) => {
+    const src = e && urlMonstre(e.icone);
+    return h("div", { class: `ombre-boss ombre-boss-${cote}` }, src ? h("img", { src, alt: e.nom, referrerpolicy: "no-referrer", onerror: (ev) => ev.currentTarget.remove() }) : null);
+  };
+  const carte = (p, k) => {
+    const e = boss[k];
+    const r = res && res.equipes && res.equipes[k];
+    return h("button", { type: "button", class: "ombre-noeud", onclick: () => { etat.etage = etage.id; redessiner(); } },
+      portrait(e),
+      h("div", { class: "ombre-noeud-centre" },
+        h("span", { class: "ombre-noeud-titre" }, `Nœud ${k + 1}`),
+        h("span", { class: "ombre-noeud-equipe" }, (eq[k] || []).filter(Boolean).map((id) => compte && compte.personnages[id] ? h("span", { class: "mini-perso", title: compte.personnages[id].nom }, compte.personnages[id].nom.slice(0, 2)) : null))),
+      h("span", { class: "ombre-noeud-score" }, r ? String(Math.round(r.points.med)) : "—"),
+      h("span", { class: "ombre-noeud-bas" }, r ? (r.victoire >= 0.5 ? "✔ Vaincu" : "Non vaincu") : "Pas encore simulé", h("span", {}, "Configurer ›")));
+  };
+  const scene = h("section", { class: "salle salle-ombre" },
+    grand(boss[0], "g"), grand(boss[1], "d"),
+    h("div", { class: "ombre-haut" }, h("span", { class: "salle-surtitre" }, "Fantômes de l'apocalypse"), menuSaisons(D, saison, redessiner)),
+    h("div", { class: "ombre-centre" },
+      h("span", { class: "ombre-embleme", "aria-hidden": "true" }, "⧗"),
+      h("h2", { class: "salle-titre" }, saison.nom),
+      saison.dates ? h("span", { class: "ombre-temps" }, `⏱ ${resteAvant(saison.dates.fin)}`) : null),
+    h("div", { class: "ombre-noeuds" }, parties.map(carte)),
+    h("div", { class: "ombre-diffs" }, etages.map((e) => {
+      const r = etat.res[cleEtage(saison, e)];
+      const et = etoilesEtage(saison, e);
+      return h("button", { type: "button", class: "ombre-diff", "aria-current": e.id === etage.id ? "true" : "false", onclick: () => { etat.diff = e.id; redessiner(); } },
+        h("b", {}, String(e.etage).padStart(2, "0")), h("span", { class: "ombre-diff-score" }, r ? String(Math.round(r.total)) : ""),
+        h("span", { class: "cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦"))));
+    })));
+  vider(corps).append(scene);
+  if (etat.etage === etage.id) corps.append(fiche(ctx, D, saison, etage, redessiner));
 }
