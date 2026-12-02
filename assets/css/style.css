@@ -628,3 +628,4 @@ img, svg, video { max-width: 100%; }
 .table-build td.diff { color: var(--accent, #9d7bd8); font-weight: 600; }
 .grille-build { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .4rem; margin: .4rem 0; }
 .form-build { display: grid; gap: .5rem; margin-top: .6rem; }
+.sets-mode { display: block; font-size: .72rem; color: var(--muted); max-width: 11rem; line-height: 1.25; }

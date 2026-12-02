@@ -7,7 +7,7 @@
 import { h, vider, nb, toast } from "../core/dom.js";
 import { imgPerso } from "./images.js";
 import { progression, nomPerso } from "./commun.js";
-import { calculer } from "../domain/calcul.js";
+import { simulerMode } from "../domain/calcul.js";
 import { persosPourCalcul, blocScenario, bandeauScenario } from "./scenario.js";
 import { moitiesDe, objectifsDe } from "../domain/sim/modes.js";
 import { trouverCone, coneParId } from "../domain/sim/catalogue-cones.js";
@@ -52,11 +52,11 @@ export function blocSimulation(ctx, modeId, saison, etage) {
         chargerJSON("data/modes/ennemis.json"), chargerJSON("data/modes/capacites.json"), chargerJSON("data/modes/calage.json"),
         chargerJSON("data/modes/corruption.json"), chargerJSON("data/modes/boss.json"),
       ]);
-      const res = await calculer("mode", {
+      const res = await simulerMode({
         mode: modeId, saison, niv: etage, difficulte: etat.difficulte,
         personnages: persosPourCalcul(ctx.compte), DATA: { ennemis, capacites, calage, corruption, boss },
         inventaire: ctx.compte.inventaireCones(trouverCone),
-      }, (p) => prog.maj(p.total ? p.fait / p.total : 0, `${p.fait || 0} / ${p.total || "?"} essais`));
+      }, (p) => prog.maj(p.total ? p.fait / p.total : 0, `${p.etape ? `${p.etape} : ` : ""}${p.fait || 0} / ${p.total || "?"}`));
       etat.res[cleRes(modeId, saison, etage, etat.difficulte)] = { ...res, calage };
       afficher();
     } catch (e) {
@@ -100,9 +100,14 @@ function rendreResultat(ctx, modeId, etage, r) {
       h("div", { class: "portraits" }, ...e.membres.map((id) => {
         const p = ctx.compte.personnages[id];
         const c = e.cones && e.cones[id] ? coneParId(e.cones[id].id) : null;
+        const eq = e.equipements && e.equipements[id];
+        const sets = eq && eq.sets && eq.sets.length ? eq.sets.map((x) => `${x.nom} ${x.n}p`).join(" + ") : null;
         return h("figure", { class: "portrait-mode" }, imgPerso(p, "icon", "img-perso"), h("figcaption", {}, nomPerso(ctx.compte, id)),
-          c ? h("span", { class: "cone-mode", title: `${c.nom} S${e.cones[id].s}` }, imgCone(c.nom, "icon", "cone-mode-img"), `${c.fr && !c.fr.startsWith("cône") ? c.fr : c.nom} S${e.cones[id].s}`) : h("span", { class: "cone-mode aide" }, "sans cône"));
+          c ? h("span", { class: "cone-mode", title: `${c.nom} S${e.cones[id].s}` }, imgCone(c.nom, "icon", "cone-mode-img"), `${c.nomFr || (c.fr && !c.fr.startsWith("cône") ? c.fr : c.nom)} S${e.cones[id].s}`) : h("span", { class: "cone-mode aide" }, "sans cône"),
+          sets ? h("span", { class: "sets-mode", title: eq.hypo && eq.hypo.sets ? "Sets proposés (différents de ceux enregistrés)" : "Sets enregistrés" }, eq.hypo && eq.hypo.sets ? `→ ${sets}` : sets) : null,
+          eq && !eq.setsEssayes ? h("span", { class: "aide sets-mode", title: "Sets actuels inconnus : leurs bonus ne peuvent pas être retirés du panneau, donc les autres sets ne sont pas essayés." }, "sets non essayés") : null);
       })),
+      e.gain && Math.abs(e.gain.note) >= 1 ? h("p", { class: "aide" }, `Équipement proposé : ${enPoints ? `${e.gain.note > 0 ? "+" : ""}${nb(e.gain.note)} points` : `${e.gain.note > 0 ? "+" : ""}${nb(e.gain.note)} (AV épargnée)`} par rapport à l'équipement enregistré (${enPoints ? `${nb(e.gain.avant.points.med)} points` : `${nb(e.gain.avant.cycles.med)} cycles`} avant).`) : null,
       h("p", { class: "variations" },
         h("span", { title: "1 combat sur 10 fait moins bien" }, `p10 ${nb(v.p10)}`), " · ",
         h("b", {}, `médiane ${nb(v.med)} ${unite}`), " · ",
@@ -115,6 +120,7 @@ function rendreResultat(ctx, modeId, etage, r) {
   }
   const etoiles = etoilesVisees(modeId, objectifs, r);
   if (etoiles) div.append(h("p", { class: "etoiles-mode" }, etoiles));
+  if (r.duree) div.append(h("p", { class: "aide" }, `Calculé en ${nb(r.duree / 1000, 1)} s sur ${r.workers} cœur${r.workers > 1 ? "s" : ""} : équipes, puis sets de reliques, planaires et cônes de chaque perso (5 meilleurs croisés), un exemplaire de cône par perso.`));
   div.append(h("p", { class: "aide" }, `Calage du modèle : ×${r.calage ? r.calage.facteurDegats : "?"} sur les DGT (runs réelles de l'Ombre apocalyptique). ${r.calage ? r.calage.note : ""}`));
   return div;
 }

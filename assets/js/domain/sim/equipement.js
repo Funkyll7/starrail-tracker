@@ -1,0 +1,176 @@
+/**
+ * equipement.js — sets de reliques, ornements planaires et cônes essayés sur chaque perso d'une équipe.
+ *
+ * Pour UN perso (coéquipiers fixés), en rejouant toujours les mêmes combats (graines communes : un
+ * écart vient de l'équipement, pas du hasard) :
+ *   1. TRI      chaque configuration de reliques (4p du set et 2p+2p utiles au kit), chaque planaire,
+ *               chaque cône possédé de sa Voie est essayé seul (le reste = l'équipement actuel), avec
+ *               peu de combats ; on garde les 5 meilleurs de chaque catégorie ;
+ *   2. SETS     les 3 meilleures reliques × les 3 meilleurs planaires → les 5 meilleurs « sets » ;
+ *   3. CROISÉ   5 sets × 5 cônes = 25 équipements, avec plus de combats ; les 5 meilleurs sont rendus.
+ * Puis, pour toute la sélection (resoudre) : un exemplaire de cône ne sert qu'une fois (les persos qui
+ * gagnent le plus choisissent d'abord), et chaque perso revérifie ses 5 équipements avec ceux, finaux,
+ * de ses coéquipiers.
+ *
+ * Les sets ne sont essayés que si les sets actuels du perso sont connus : sinon leurs bonus (inclus
+ * dans le panneau) ne peuvent pas être retirés et le gain serait faux. Les cônes, eux, sont toujours essayés.
+ */
+
+import { kitPour, coneDe } from "./profils.js";
+import { candidatsCaverne, PLANAIRES, lireConfig, configVersSets, libelleConfig, memeCaverne } from "./sets.js";
+import { coneParId } from "./catalogue-cones.js";
+
+export const TOP = 5;
+
+/** Clé courte d'une hypothèse (cache des évaluations). */
+export function cleHypo(h) {
+  if (!h) return "=";
+  const c = h.cone === undefined ? "=" : h.cone ? `${h.cone.id}${h.cone.s}` : "-";
+  const s = h.sets === undefined ? "=" : h.sets.map((x) => `${x.nom}${x.n}`).join("+");
+  return `${c}|${s}`;
+}
+
+const coneActuel = (p) => {
+  const c = coneDe(p);
+  return c && c.cat ? { id: c.cat.id, s: c.s || 1 } : null;
+};
+
+/** Ce qu'on peut essayer sur ce perso. */
+export function candidatsMembre(p, inventaire) {
+  const cfg = lireConfig(p.sets || []);
+  const kit = p.kit || kitPour(p);
+  const caverneConnue = Boolean(cfg.caverne) && !cfg.inconnus.length;
+  const planaireConnu = Boolean(cfg.planaire);
+  const cavernes = caverneConnue ? candidatsCaverne(kit).filter((c) => !memeCaverne(c, cfg.caverne)) : [];
+  const planaires = planaireConnu ? PLANAIRES.map((x) => x.id).filter((x) => x !== cfg.planaire) : [];
+  const actuel = coneActuel(p);
+  const cones = (inventaire || [])
+    .filter((c) => c && c.id && (c.n || 1) > 0)
+    .map((c) => ({ id: c.id, s: c.s || 1, cat: coneParId(c.id) }))
+    .filter((c) => c.cat && (!p.voie || c.cat.voie === p.voie) && !(actuel && actuel.id === c.id && actuel.s === c.s))
+    .map(({ id, s }) => ({ id, s }));
+  return { cfg, cavernes, planaires, cones, actuel, caverneConnue, planaireConnu };
+}
+
+const setsDe = (cfg, caverne, planaire) => configVersSets({ caverne: caverne === undefined ? cfg.caverne : caverne, planaire: planaire === undefined ? cfg.planaire : planaire });
+const meilleurs = (liste, n = TOP) => liste.slice().sort((a, b) => b.note - a.note).slice(0, n);
+
+/**
+ * Optimise UN perso, coéquipiers fixés. `evaluer(membres, k, n, hypos)` → { note } (cache conseillé).
+ * `fin` : horodatage (ms) au-delà duquel le tri s'arrête (le croisement se fait sur ce qui a été trié).
+ * Rend { id, k, base, combos: [{ hypo, note, libelle }], setsEssayes, essais }.
+ */
+export function optimiserMembre({ id, k, membres, personnages, inventaire, evaluer, nTri = 2, nCroise = 3, fin = Infinity, pas = () => {} }) {
+  const p = personnages[id];
+  if (!p) return { id, k, base: null, combos: [], setsEssayes: false, essais: 0 };
+  const c = candidatsMembre(p, inventaire);
+  let essais = 0;
+  const eval_ = (hypo, n) => {
+    essais += 1;
+    pas();
+    return evaluer(membres, k, n, hypo ? { [id]: hypo } : {}).note;
+  };
+  const tempsOk = () => Date.now() < fin;
+  const base = eval_(null, nTri);
+  // 1. Tri.
+  const cav = [{ caverne: c.cfg.caverne, note: base, actuel: true }];
+  for (const x of c.cavernes) if (tempsOk()) cav.push({ caverne: x, note: eval_({ sets: setsDe(c.cfg, x) }, nTri) });
+  const pla = [{ planaire: c.cfg.planaire, note: base, actuel: true }];
+  for (const x of c.planaires) if (tempsOk()) pla.push({ planaire: x, note: eval_({ sets: setsDe(c.cfg, undefined, x) }, nTri) });
+  const con = [{ cone: c.actuel, note: base, actuel: true }];
+  for (const x of c.cones) if (tempsOk()) con.push({ cone: x, note: eval_({ cone: x }, nTri) });
+  // 2. Sets : 3 reliques × 3 planaires.
+  const sets = [];
+  for (const a of meilleurs(cav, 3)) for (const b of meilleurs(pla, 3)) {
+    const actuel = a.actuel && b.actuel;
+    const s = actuel ? undefined : setsDe(c.cfg, a.caverne, b.planaire);
+    sets.push({ sets: s, note: actuel ? eval_(null, nCroise) : eval_({ sets: s }, nCroise) });
+  }
+  // 3. Croisement 5 sets × 5 cônes.
+  const combos = [];
+  for (const s of meilleurs(sets)) for (const x of meilleurs(con)) {
+    const hypo = {};
+    if (s.sets) hypo.sets = s.sets;
+    if (!x.actuel) hypo.cone = x.cone;
+    const vide = !hypo.sets && hypo.cone === undefined;
+    combos.push({ hypo: vide ? null : hypo, note: vide ? eval_(null, nCroise) : eval_(hypo, nCroise) });
+  }
+  const baseCroise = eval_(null, nCroise);
+  return {
+    id, k, base: baseCroise,
+    combos: meilleurs(combos).map((x) => ({ ...x, libelle: libelleHypo(p, x.hypo) })),
+    setsEssayes: c.caverneConnue || c.planaireConnu,
+    essais,
+  };
+}
+
+export function libelleHypo(p, hypo) {
+  const morceaux = [];
+  if (hypo && hypo.sets) morceaux.push(libelleConfig(lireConfig(hypo.sets)));
+  if (hypo && hypo.cone !== undefined) {
+    const cat = hypo.cone ? coneParId(hypo.cone.id) : null;
+    morceaux.push(cat ? `${cat.nomFr || cat.fr || cat.nom} S${hypo.cone.s}` : "sans cône");
+  }
+  return morceaux.length ? morceaux.join(" · ") : "équipement actuel";
+}
+
+/**
+ * Choix final pour toutes les équipes. `choix` : résultats de optimiserMembre. Les cônes sont
+ * attribués par gain décroissant (un exemplaire par perso), puis chaque perso revérifie ses
+ * équipements avec ceux de ses coéquipiers. Rend, par équipe, { idPerso: hypo }.
+ */
+export function resoudre({ equipes, choix, personnages, inventaire, evaluer, nCroise = 3 }) {
+  const reserve = new Map();
+  for (const c of inventaire || []) if (c && c.id) reserve.set(c.id, (reserve.get(c.id) || 0) + (c.n || 1));
+  const coneDeHypo = (id, h) => (h && h.cone !== undefined ? h.cone : coneActuel(personnages[id]));
+  const prend = (cone) => {
+    if (!cone) return true;
+    const n = reserve.get(cone.id) || 0;
+    if (n <= 0) return false;
+    reserve.set(cone.id, n - 1);
+    return true;
+  };
+  const rend = (cone) => { if (cone) reserve.set(cone.id, (reserve.get(cone.id) || 0) + 1); };
+  const hypos = equipes.map(() => ({}));
+  const tri = choix.filter((x) => x && x.combos && x.combos.length)
+    .sort((a, b) => (b.combos[0].note - b.base) - (a.combos[0].note - a.base));
+  const pris = new Set();
+  for (const x of tri) {
+    for (const cb of x.combos) {
+      if (cb.note < x.base) break; // jamais pire que l'équipement actuel
+      if (!prend(coneDeHypo(x.id, cb.hypo))) continue;
+      if (cb.hypo) hypos[x.k][x.id] = cb.hypo;
+      pris.add(`${x.k}|${x.id}`);
+      break;
+    }
+    if (!pris.has(`${x.k}|${x.id}`) && !prend(coneDeHypo(x.id, null))) hypos[x.k][x.id] = { cone: null };
+  }
+  // Revérification avec les équipements finaux des coéquipiers.
+  for (const x of tri) {
+    const eq = equipes[x.k];
+    const actuel = hypos[x.k][x.id] || null;
+    let mieux = { hypo: actuel, note: evaluer(eq.membres, x.k, nCroise, hypos[x.k]).note };
+    for (const cb of [{ hypo: null }, ...x.combos]) {
+      if (cleHypo(cb.hypo) === cleHypo(actuel)) continue;
+      const cAvant = coneDeHypo(x.id, mieux.hypo);
+      const cApres = coneDeHypo(x.id, cb.hypo);
+      rend(cAvant);
+      if (!prend(cApres)) {
+        prend(cAvant);
+        continue;
+      }
+      const essai = { ...hypos[x.k] };
+      if (cb.hypo) essai[x.id] = cb.hypo;
+      else delete essai[x.id];
+      const note = evaluer(eq.membres, x.k, nCroise, essai).note;
+      if (note > mieux.note) mieux = { hypo: cb.hypo, note };
+      else {
+        rend(cApres);
+        prend(cAvant);
+      }
+    }
+    if (mieux.hypo) hypos[x.k][x.id] = mieux.hypo;
+    else delete hypos[x.k][x.id];
+  }
+  return hypos;
+}

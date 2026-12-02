@@ -97,7 +97,8 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1) 
  * sans perso en double. Montée de colline à partir d'une équipe par DPS, puis meilleure
  * combinaison d'équipes disjointes, puis simulation finale (p10 / médiane / p90).
  * ------------------------------------------------------------------------------------------ */
-import { equipePourSim } from "./profils.js";
+import { equipePourSim, coneDe } from "./profils.js";
+import { optimiserMembre, resoudre, cleHypo, libelleHypo, candidatsMembre } from "./equipement.js";
 import { vivier } from "./recherche.js";
 import { CONES, VOIE_KIT, coneParId } from "./catalogue-cones.js";
 
@@ -180,14 +181,17 @@ export function moitiesDe(mode, saison, niv, difficulte = "normal") {
   return l;
 }
 
-export function meilleuresEquipes({ mode, saison, niv, difficulte = "normal", personnages, DATA, exclus = [], nRecherche = 3, nFinal = 24, budget = 260, inventaire = null, onProgress = () => {} }) {
+/**
+ * Contexte d'un calcul de mode : vivier, parties et `evaluer(membres, k, n, hypos)` avec cache.
+ * Mêmes graines pour une partie donnée (7 + k × 101) : deux équipements se comparent sur les mêmes combats.
+ */
+function contexteMode({ mode, saison, niv, difficulte = "normal", personnages, DATA, exclus = [], onProgress = () => {} }, total = 0) {
   const ids = vivier(personnages, exclus);
   const parties = moitiesDe(mode, saison, niv, difficulte);
   const cache = new Map();
-  let faits = 0;
-  const total = budget * parties.length;
-  const evaluer = (membres, k, n = nRecherche, hypos = {}) => {
-    const hk = Object.entries(hypos).map(([i, h]) => `${i}:${h.cone ? h.cone.id + h.cone.s : "-"}`).sort().join(";");
+  const ctx = { ids, parties, faits: 0, total };
+  ctx.evaluer = (membres, k, n = 3, hypos = {}) => {
+    const hk = Object.entries(hypos).map(([i, h]) => `${i}:${cleHypo(h)}`).sort().join(";");
     const cle = `${k}|${n}|${membres.slice().sort().join(",")}|${hk}`;
     if (!cache.has(cle)) {
       const { team } = equipePourSim(membres, personnages, {}, hypos);
@@ -195,39 +199,63 @@ export function meilleuresEquipes({ mode, saison, niv, difficulte = "normal", pe
       const r = simulerMoitie(team, mode, p.niv, p.moitie, DATA, n, 7 + k * 101);
       delete r.bruts;
       cache.set(cle, { membres: membres.slice(), r, note: noteMoitie(mode, r) });
-      faits += 1;
-      if (faits % 5 === 0) onProgress({ fait: Math.min(faits, total), total });
+      ctx.faits += 1;
+      if (ctx.faits % 5 === 0) onProgress({ fait: Math.min(ctx.faits, ctx.total || ctx.faits), total: ctx.total || ctx.faits });
     }
     return cache.get(cle);
   };
-  const chercher = (k, idsK, budgetK) => {
-    const visites = new Map();
-    let evals = 0;
-    const ids = idsK;
-    for (const dep of departsDivers(idsK)) {
-      if (evals >= budgetK) break;
-      let cour = evaluer(dep, k);
-      evals += 1;
-      visites.set(dep.slice().sort().join(","), cour);
-      for (let pas = 0; pas < 4 && evals < budgetK; pas++) {
-        let mieux = null;
-        for (let i = 0; i < 4 && evals < budgetK; i++) for (const c of ids) {
-          if (cour.membres.includes(c) || evals >= budgetK) continue;
-          const essai = cour.membres.slice();
-          essai[i] = c;
-          const r = evaluer(essai, k);
-          evals += 1;
-          visites.set(essai.slice().sort().join(","), r);
-          if (r.note > (mieux ? mieux.note : cour.note)) mieux = r;
-        }
-        if (!mieux) break;
-        cour = mieux;
+  return ctx;
+}
+
+/**
+ * Étape 1 : les meilleures équipes (une par partie, sans perso en double), équipement actuel.
+ * Rend { parties, equipes: [{ membres, note }] } ou { parties, equipes: [], message }.
+ */
+export function chercherEquipesMode(args) {
+  const parties = moitiesDe(args.mode, args.saison, args.niv, args.difficulte);
+  return combinerEquipesMode(args, parties.map((_, k) => chercherPartieMode(args, k)));
+}
+
+/**
+ * Étape 1a (parallélisable, une partie par worker) : recherche locale des équipes d'UNE partie.
+ * Rend les 40 meilleures équipes visitées [{ membres, note }].
+ */
+export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
+  const { nRecherche = 3, budget = 260 } = args;
+  const C = contexteMode(args, budgetK || budget);
+  const evaluer = (m, n = nRecherche) => C.evaluer(m, k, n, {});
+  const ids = idsK || C.ids;
+  const b = budgetK || budget;
+  const visites = new Map();
+  let evals = 0;
+  for (const dep of departsDivers(ids)) {
+    if (evals >= b) break;
+    let cour = evaluer(dep);
+    evals += 1;
+    visites.set(dep.slice().sort().join(","), cour);
+    for (let pas = 0; pas < 4 && evals < b; pas++) {
+      let mieux = null;
+      for (let i = 0; i < 4 && evals < b; i++) for (const c of ids) {
+        if (cour.membres.includes(c) || evals >= b) continue;
+        const essai = cour.membres.slice();
+        essai[i] = c;
+        const r = evaluer(essai);
+        evals += 1;
+        visites.set(essai.slice().sort().join(","), r);
+        if (r.note > (mieux ? mieux.note : cour.note)) mieux = r;
       }
+      if (!mieux) break;
+      cour = mieux;
     }
-    return [...visites.values()].sort((a, b) => b.note - a.note).slice(0, 40);
-  };
-  const candidats = parties.map((_, k) => chercher(k, ids, budget));
-  // Meilleure combinaison d'équipes sans perso en double.
+  }
+  return [...visites.values()].sort((a, b2) => b2.note - a.note).slice(0, 40).map((x) => ({ membres: x.membres, note: x.note }));
+}
+
+/** Étape 1b : meilleure combinaison d'équipes sans perso en double, à partir des candidats de chaque partie. */
+export function combinerEquipesMode(args, candidats) {
+  const parties = moitiesDe(args.mode, args.saison, args.niv, args.difficulte);
+  const ids = vivier(args.personnages, args.exclus || []);
+  const budget = args.budget || 260;
   let best = null;
   const rec = (k, pris, acc, note) => {
     if (k === parties.length) {
@@ -254,7 +282,7 @@ export function meilleuresEquipes({ mode, saison, niv, difficulte = "normal", pe
       if (!c) {
         const reste = ids.filter((x) => !pris.has(x));
         if (reste.length < 4) break;
-        c = chercher(k, reste, Math.max(20, Math.round(budget / 2)))[0];
+        c = chercherPartieMode(args, k, reste, Math.max(20, Math.round(budget / 2)))[0];
       }
       if (!c) break;
       for (const m of c.membres) pris.add(m);
@@ -264,18 +292,69 @@ export function meilleuresEquipes({ mode, saison, niv, difficulte = "normal", pe
     if (acc.length === parties.length) best = { note, equipes: acc };
   }
   if (!best) return { parties: parties.length, equipes: [], message: "Pas assez de persos simulables pour former des équipes distinctes." };
-  // Cônes : chaque perso essaie les cônes cochés de sa Voie (un exemplaire ne sert qu'une fois).
-  const cones = inventaire ? attribuerCones(best.equipes, personnages, inventaire, (m, k, h) => evaluer(m, k, nRecherche, h)) : best.equipes.map(() => ({}));
-  // Simulation finale, plus de combats.
-  const equipes = best.equipes.map((c, k) => {
-    const f = evaluer(c.membres, k, nFinal, cones[k]);
+  return { parties: parties.length, equipes: best.equipes.map((c) => ({ membres: c.membres, note: c.note })) };
+}
+
+/** Étape 2 (parallélisable) : équipement d'UN perso d'une équipe trouvée, coéquipiers fixés. */
+export function optimiserMembreMode(args, { k, id, membres, fin = Infinity, nTri = 2, nCroise = 3 }) {
+  const C = contexteMode(args);
+  return optimiserMembre({ id, k, membres, personnages: args.personnages, inventaire: args.inventaire, evaluer: C.evaluer, nTri, nCroise, fin, pas: () => {} });
+}
+
+/** Nombre d'évaluations du tri + du croisement pour un perso (pour la barre de progression). */
+export function essaisMembre(p, inventaire) {
+  const c = candidatsMembre(p, inventaire);
+  return 1 + c.cavernes.length + c.planaires.length + c.cones.length + 9 + 25 + 1;
+}
+
+/**
+ * Étape 3 : cônes par exemplaire, revérification croisée, simulation finale (plus de combats).
+ * `choix` : résultats de optimiserMembreMode (vide = équipement actuel).
+ */
+export function finirMode(args, equipesTrouvees, choix = []) {
+  const { mode, personnages, inventaire = null, nFinal = 24, onProgress = () => {} } = args;
+  const C = contexteMode(args);
+  const { parties } = C;
+  const equipes0 = equipesTrouvees.equipes;
+  const hypos = choix.length ? resoudre({ equipes: equipes0, choix, personnages, inventaire, evaluer: C.evaluer }) : equipes0.map(() => ({}));
+  const coneDe_ = (id, h) => (h && h.cone !== undefined ? h.cone : personnages[id] && personnages[id].cone ? { id: personnages[id].cone.id || (coneDe(personnages[id]) || { cat: {} }).cat.id, s: personnages[id].cone.s || 1 } : null);
+  const equipes = equipes0.map((c, k) => {
+    const f = C.evaluer(c.membres, k, nFinal, hypos[k]);
+    const base = choix.length ? C.evaluer(c.membres, k, nFinal, {}) : f;
     const fever = parties[k].niv.fever ? buffFever(equipePourSim(c.membres, personnages).team) : null;
-    const conesEq = Object.fromEntries(c.membres.map((id) => [id, cones[k][id] ? cones[k][id].cone : (personnages[id] && personnages[id].cone ? { id: personnages[id].cone.id, s: personnages[id].cone.s || 1 } : null)]));
+    const conesEq = Object.fromEntries(c.membres.map((id) => [id, coneDe_(id, hypos[k][id])]));
+    const equipements = Object.fromEntries(c.membres.map((id) => {
+      const x = choix.find((y) => y.k === k && y.id === id);
+      return [id, {
+        hypo: hypos[k][id] || null,
+        libelle: libelleHypo(personnages[id], hypos[k][id] || null),
+        setsEssayes: x ? x.setsEssayes : false,
+        essais: x ? x.essais : 0,
+        sets: (hypos[k][id] && hypos[k][id].sets) || (personnages[id] && personnages[id].sets) || [],
+      }];
+    }));
     const roi = parties[k].niv.buffsRoi ? buffRoi(equipePourSim(c.membres, personnages).team, parties[k].niv.buffsRoi) : "";
-    return { membres: c.membres, moitie: k + 1, supplementaire: !!parties[k].supplementaire, resultat: f.r, buffPF: fever, buffRoi: roi, cones: conesEq };
+    return {
+      membres: c.membres, moitie: k + 1, supplementaire: !!parties[k].supplementaire, resultat: f.r, buffPF: fever, buffRoi: roi,
+      cones: conesEq, equipements, gain: choix.length ? { note: f.note - base.note, avant: base.r } : null,
+    };
   });
-  onProgress({ fait: total, total });
-  return { parties: parties.length, equipes, total: totalMode(mode, equipes), stellaire: difficulte === "stellaire", objectifs: objectifsDe(mode, parties[0].niv) };
+  onProgress({ fait: 1, total: 1 });
+  return { parties: parties.length, equipes, total: totalMode(mode, equipes), stellaire: args.difficulte === "stellaire", objectifs: objectifsDe(mode, parties[0].niv) };
+}
+
+/**
+ * Tout en un (repli sans workers, tests) : équipes, puis — si un inventaire de cônes est fourni —
+ * sets et cônes de chaque perso, puis simulation finale.
+ */
+export function meilleuresEquipes(args) {
+  const trouvees = chercherEquipesMode(args);
+  if (!trouvees.equipes.length) return trouvees;
+  const choix = [];
+  if (args.inventaire) {
+    for (const [k, e] of trouvees.equipes.entries()) for (const id of e.membres) choix.push(optimiserMembreMode(args, { k, id, membres: e.membres, fin: args.fin ?? Infinity }));
+  }
+  return finirMode(args, trouvees, choix);
 }
 
 /** Total de l'étage (points ou cycles) aux trois repères p10 / médiane / p90. */

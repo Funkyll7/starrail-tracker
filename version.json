@@ -1,10 +1,19 @@
 {
-  "version": "1.41.0",
+  "version": "1.42.0",
   "date": "2026-12-02",
   "notes": [
-    "Guides : build « Guide » de 47 persos (sets, cône et stats visées d'Icy Veins, stats manquantes calculées), ramené au cône que tu portes."
+    "Simulations des modes : sets de reliques (4 pièces et 2+2), ornements planaires et cônes possédés essayés sur chaque perso, 5 meilleurs croisés, un exemplaire de cône par perso.",
+    "Calcul réparti sur les cœurs du processeur, plafonné à 25 s ; l'équipement proposé et le gain s'affichent sous chaque équipe."
   ],
   "historique": [
+    {
+      "version": "1.42.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Simulations des modes : sets de reliques (4 pièces et 2+2), ornements planaires et cônes possédés essayés sur chaque perso, 5 meilleurs croisés, un exemplaire de cône par perso.",
+        "Calcul réparti sur les cœurs du processeur, plafonné à 25 s ; l'équipement proposé et le gain s'affichent sous chaque équipe."
+      ]
+    },
     {
       "version": "1.41.0",
       "date": "2026-12-02",

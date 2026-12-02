@@ -203,6 +203,20 @@ ok2("guide de Kafka ramené à son cône réel (Juste de la patience)", () => {
   assert.equal(g.cone.nom, P.kafka.cone.nom);
   assert.ok(g.stats.dmg > 60, `DGT ${g.stats.dmg}`); // +24 % DGT du cône
 });
+const { resoudre } = await import("../assets/js/domain/sim/equipement.js");
+ok2("équipement : un exemplaire de cône par perso, jamais pire que l'équipement actuel", () => {
+  // Deux persos veulent le même cône (1 exemplaire) : le plus gros gain le prend, l'autre garde le sien.
+  const Q = { a: { id: "a", voie: "Chasse", cone: null }, b: { id: "b", voie: "Chasse", cone: null } };
+  const cone = { id: "x", s: 1 };
+  const choix = [
+    { id: "a", k: 0, base: 100, combos: [{ hypo: { cone }, note: 150 }] },
+    { id: "b", k: 0, base: 100, combos: [{ hypo: { cone }, note: 120 }, { hypo: { cone: null }, note: 90 }] },
+  ];
+  const notes = (h) => 100 + (h.a && h.a.cone ? 50 : 0) + (h.b && h.b.cone ? 20 : 0) - (h.a && h.a.cone && h.b && h.b.cone ? 1000 : 0);
+  const [h] = resoudre({ equipes: [{ membres: ["a", "b"] }], choix, personnages: Q, inventaire: [{ id: "x", s: 1, n: 1 }], evaluer: (m, k, n, hy) => ({ note: notes(hy) }) });
+  assert.deepEqual(h.a, { cone });
+  assert.equal(h.b, undefined);
+});
 console.log(`${m} tests d'équipement passés`);
 
 /* ------------------------------ eidolons ------------------------------ */

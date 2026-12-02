@@ -2,7 +2,7 @@
  * worker.js — les calculs lourds hors du fil principal, pour que la page reste
  * fluide pendant l'optimisation (quelques milliers de combats).
  *
- * Messages : { id, type: "simuler" | "optimiser" | "combat", data }.
+ * Messages : { id, type: "simuler" | "optimiser" | "combat" | "mode" | "mode-partie" | "mode-membre" | "mode-finir", data }.
  * Réponses : { id, type: "progres" | "fin" | "erreur", … }.
  */
 
@@ -11,7 +11,7 @@ import { equipePourSim, globauxDuCompte } from "./profils.js";
 import { optimiser } from "./palier.js";
 import { optimiserTout } from "./optimiseur.js";
 import { criblerMorceau, finir, rechercheLocale, completerBuffs } from "./recherche.js";
-import { meilleuresEquipes } from "./modes.js";
+import { meilleuresEquipes, chercherPartieMode, optimiserMembreMode, finirMode } from "./modes.js";
 
 self.onmessage = (e) => {
   const { id, type, data } = e.data;
@@ -33,6 +33,12 @@ self.onmessage = (e) => {
       res = criblerMorceau(data);
     } else if (type === "finir") {
       res = finir({ ...data, onProgress: (p) => self.postMessage({ id, type: "progres", p }) });
+    } else if (type === "mode-partie") {
+      res = chercherPartieMode(data, data.k);
+    } else if (type === "mode-membre") {
+      res = optimiserMembreMode(data, data.tache);
+    } else if (type === "mode-finir") {
+      res = finirMode({ ...data, onProgress: () => {} }, data.trouvees, data.choix || []);
     } else if (type === "mode") {
       res = meilleuresEquipes({ ...data, onProgress: (p) => self.postMessage({ id, type: "progres", p }) });
     } else if (type === "tout") {

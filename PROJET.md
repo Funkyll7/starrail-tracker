@@ -935,6 +935,22 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   * Pas encore de guide (pages Icy Veins refusées pendant la collecte) : Aha, Dan Heng • IL, Herta,
     Himeko, March 7th (Chasse), Micha, Pela, Ruan Mei, Serval, Tingyun, Xueyi, Pionnier·ère Souvenir.
 
+- **2026-12-02** — version 1.42.0 : sets, planaires et cônes essayés dans chaque simulation de mode.
+  * domain/sim/equipement.js : pour chaque perso d'une équipe trouvée (coéquipiers fixés, mêmes combats) :
+    tri de chaque configuration de reliques (4p des sets utiles au kit, 2p+2p des bonus utiles), de
+    chaque planaire et de chaque cône possédé de sa Voie (2 combats) → 3 reliques × 3 planaires → 5 sets
+    × 5 meilleurs cônes = 25 équipements (3 combats) → 5 gardés. Puis : cônes attribués par gain
+    décroissant, un exemplaire par perso ; chaque perso revérifie ses 5 équipements avec ceux de ses
+    coéquipiers ; jamais pire que l'équipement enregistré. Simulation finale à 24 combats.
+  * Sets essayés seulement si les sets actuels sont connus (sinon leurs bonus, déjà dans le panneau, ne
+    peuvent pas être retirés) : « sets non essayés » sous le perso. Les cônes sont toujours essayés.
+  * calcul.js : simulerMode répartit les parties (1 worker chacune), puis les persos (1 tâche chacun)
+    sur min(8, cœurs − 1) workers ; le tri s'arrête à 25 s (BUDGET_MODE_MS). Mesuré ici sur 1 cœur :
+    Mémoire du chaos ≈ 7 à 11 s, Fiction ≈ 6 s, Ombre ≈ 4 s, Arbitrage ≈ 7 s, Chaos stellaire ≈ 18 s.
+  * modes.js : meilleuresEquipes découpée (chercherPartieMode, combinerEquipesMode, optimiserMembreMode,
+    finirMode) ; même résultat sur un seul fil quand les workers manquent. attribuerCones est conservée.
+  * Le calage (parMode) date d'avant l'optimisation d'équipement et les vraies stats : à refaire.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

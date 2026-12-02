@@ -10,7 +10,7 @@ import { equipePourSim, globauxDuCompte } from "./sim/profils.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
-import { meilleuresEquipes } from "./sim/modes.js";
+import { meilleuresEquipes, moitiesDe, combinerEquipesMode } from "./sim/modes.js";
 
 let worker = null;
 let compteur = 0;
@@ -190,3 +190,87 @@ async function rechercheLocaleParallele(propre, ids, progres) {
   const r = await calculer("finir", { ...propre, crible }, progres);
   return { ...r, mode: "locale", vivier: ids };
 }
+
+/* ------------------------- simulation d'un niveau de mode ------------------------- */
+
+/** Temps maximal visé pour une simulation de mode (le tri des équipements s'arrête au-delà). */
+export const BUDGET_MODE_MS = 25000;
+
+/** Exécute des tâches { type, data } sur un groupe de workers ; rend les résultats dans l'ordre. */
+function executerSur(pool, taches, surUne = () => {}) {
+  return new Promise((ok, ko) => {
+    const res = new Array(taches.length);
+    let suivant = 0;
+    let finies = 0;
+    let echec = false;
+    if (!taches.length) {
+      ok(res);
+      return;
+    }
+    const lancer = (w) => {
+      if (echec || suivant >= taches.length) return;
+      const i = suivant++;
+      w.onmessage = (e) => {
+        if (e.data.type === "progres") return;
+        if (e.data.type === "erreur") {
+          echec = true;
+          ko(new Error(e.data.message));
+          return;
+        }
+        res[i] = e.data.res;
+        finies += 1;
+        surUne(finies, taches.length);
+        if (finies === taches.length) ok(res);
+        else lancer(w);
+      };
+      w.onerror = (err) => {
+        echec = true;
+        ko(err instanceof Error ? err : new Error("worker en erreur"));
+      };
+      w.postMessage({ id: i, type: taches[i].type, data: taches[i].data });
+    };
+    for (const w of pool) lancer(w);
+  });
+}
+
+/**
+ * Simulation d'un niveau de mode, répartie sur plusieurs workers :
+ *   1. les équipes de chaque partie (une partie par worker), combinées sans perso en double ;
+ *   2. sets de reliques, planaires et cônes de chaque perso (un perso par tâche, coéquipiers fixés) ;
+ *   3. cônes par exemplaire, revérification croisée et simulation finale (un worker).
+ * Sans workers : tout sur un seul fil (calculer("mode")).
+ */
+export async function simulerMode(data, progres = () => {}) {
+  const propre = JSON.parse(JSON.stringify(data));
+  const t0 = Date.now();
+  const parties = moitiesDe(propre.mode, propre.saison, propre.niv, propre.difficulte);
+  const coeurs = (typeof navigator !== "undefined" && navigator.hardwareConcurrency) || 2;
+  const nbW = Math.max(1, Math.min(8, coeurs - 1));
+  let pool = [];
+  try {
+    pool = Array.from({ length: nbW }, () => new Worker(new URL("./sim/worker.js", import.meta.url), { type: "module" }));
+  } catch {
+    pool = [];
+  }
+  if (!pool.length) return calculer("mode", { ...data, fin: t0 + BUDGET_MODE_MS }, progres);
+  try {
+    progres({ etape: "équipes", fait: 0, total: parties.length });
+    const candidats = await executerSur(pool, parties.map((_, k) => ({ type: "mode-partie", data: { ...propre, k } })),
+      (f, t) => progres({ etape: "équipes", fait: f, total: t }));
+    definirGlobaux(globauxDuCompte(propre.personnages)); // repli glouton éventuel sur ce fil
+    const trouvees = combinerEquipesMode(propre, candidats);
+    if (!trouvees.equipes.length) return trouvees;
+    let choix = [];
+    if (propre.inventaire) {
+      const fin = t0 + BUDGET_MODE_MS;
+      const taches = trouvees.equipes.flatMap((e, k) => e.membres.map((id) => ({ type: "mode-membre", data: { ...propre, tache: { k, id, membres: e.membres, fin } } })));
+      choix = await executerSur(pool, taches, (f, t) => progres({ etape: "équipement", fait: f, total: t }));
+    }
+    progres({ etape: "simulation finale", fait: 0, total: 1 });
+    const [res] = await executerSur(pool.slice(0, 1), [{ type: "mode-finir", data: { ...propre, trouvees, choix } }]);
+    return { ...res, duree: Date.now() - t0, workers: pool.length };
+  } finally {
+    for (const w of pool) w.terminate();
+  }
+}
+

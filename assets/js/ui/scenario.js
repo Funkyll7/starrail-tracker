@@ -128,7 +128,7 @@ export function blocScenario(ctx, surChange) {
       " · ", lib ? h("span", { class: "badge badge-fragile" }, `eidolons « ${lib} »`) : "eidolons du compte"),
     h("p", { class: "aide" },
       "Stats : ton panneau réel, celles des guides (sets et cône recommandés, ramenées au cône que tu portes), ou le build choisi sur chaque fiche (onglet Builds). ",
-      "Dans tous les cas, tes autres cônes de la même Voie sont ensuite essayés."),
+      "Dans les simulations des modes, les autres sets de reliques, les planaires et tes cônes sont ensuite essayés sur chaque perso."),
     h("div", { class: "ligne" }, h("label", {}, "Stats : ", source)),
     h("p", { class: "aide" },
       "Chaque eidolon change la simulation : les E3 / E5 relèvent les niveaux de compétence (valeurs exactes du jeu), ",
