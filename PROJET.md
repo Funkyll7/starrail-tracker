@@ -1024,6 +1024,10 @@ Bloc `@media (max-width: 760px)` en fin de style.css, ordinateur inchangé. Capt
 
 Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facettes, `SVG_OISEAU` origami, `SVG_CAVALIER` pièce cornue aux yeux rouges, `SVG_ROI` à halo, `SVG_CAGE`), insérés par `svg()` (chaînes constantes). Décors CSS : `.moc-tunnel` (anneaux + conic-gradient en rotation lente, coupée si « réduire les animations »), `.pf-planete` (planète + orbite) et cage dorée en Fiction pure, lueurs rouge/bleue en Arbitrage. Tailles réduites sous 760 px.
 
+### 1.54.0 — Décors du jeu (2026-12-03)
+
+`tools/extraire_decors.py` : chemins lus dans les tables du jeu (ChallengeMazeGroupExtra / ChallengeGroupConfig pour la Mémoire du chaos, ChallengeStoryGroupExtra pour la Fiction pure, ChallengeBossGroupConfig pour l'Ombre, ChallengePeakGroupConfig pour l'Arbitrage) et images de umaichanuwu/StarRailTextures (spriteoutput), réduites en WebP dans `assets/img/decors/` (67 images, 4,9 Mo) ; `data/decors.json` = saison → image. Le dépôt de textures est plus ancien que le jeu 4.7 : sans l'image exacte d'une saison, la plus récente du même genre (ex. bannière d'Arbitrage 4007 pour la saison 11). `salle.js` : `fondJeu()` en fond de scène (voile sombre pour la lisibilité), `iconeJeu()` dans la navigation (Mémoire du chaos / Xianzhou / Belobog, Fiction pure) et en emblème (Ombre, Arbitrage). Les décors CSS/SVG restent en repli sans image.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

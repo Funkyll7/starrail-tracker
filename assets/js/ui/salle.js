@@ -55,6 +55,16 @@ const SVG_CAVALIER = '<svg viewBox="0 0 100 150" aria-hidden="true"><ellipse cx=
 const SVG_ROI = '<svg viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="60" cy="142" rx="50" ry="8" fill="#0d0d12"/><path d="M16 140 L104 140 L96 120 L24 120 Z" fill="#23243a"/><path d="M30 120 L90 120 L84 104 L36 104 Z" fill="#2e3050"/><path d="M40 104 C36 80 34 64 44 52 L76 52 C86 64 84 80 80 104 Z" fill="#2a2c48"/><circle cx="60" cy="40" r="16" fill="#cfe0ff"/><circle cx="60" cy="40" r="30" fill="url(#halo)"/><defs><radialGradient id="halo"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#7fa8ff" stop-opacity="0"/></radialGradient></defs></svg>';
 const SVG_CAGE = '<svg viewBox="0 0 120 160" aria-hidden="true"><path d="M60 4 C56 4 54 10 58 12" stroke="#d8cbb8" stroke-width="2" fill="none"/><path d="M14 44 L60 16 L106 44 Z" fill="#c4553a"/><path d="M10 44 L110 44 L104 52 L16 52 Z" fill="#e9e1d4"/><rect x="18" y="52" width="84" height="88" fill="rgba(255,190,90,.35)"/><g stroke="#efe6d8" stroke-width="3">' + [24, 38, 52, 66, 80, 94].map((x) => `<line x1="${x}" y1="52" x2="${x}" y2="140"/>`).join("") + '</g><path d="M12 140 L108 140 L102 152 L18 152 Z" fill="#c4553a"/><circle cx="60" cy="98" r="18" fill="#ffd28a" opacity=".9"/></svg>';
 
+/** Fond tiré du jeu (data/decors.json, tools/extraire_decors.py), assombri pour la lisibilité. */
+function fondJeu(D, saisonId, voile = "rgba(4,8,24,.25), rgba(4,8,24,.55)") {
+  const url = D.decors && D.decors[MODE] && D.decors[MODE][saisonId];
+  return url ? `background-image: linear-gradient(180deg, ${voile}), url("${url}"); background-size: cover; background-position: center;` : "";
+}
+function iconeJeu(D, cle, cls = "icone-jeu") {
+  const url = D.decors && D.decors.icones && D.decors.icones[cle];
+  return url ? h("img", { class: cls, src: url, alt: "", loading: "lazy" }) : null;
+}
+
 function svg(html, cls) {
   const sp = h("span", { class: cls, "aria-hidden": "true" });
   sp.innerHTML = html; // chaînes constantes du site
@@ -72,8 +82,8 @@ const date = (d) => (d ? d.slice(0, 10).split("-").reverse().join("/") : "");
 const cleEtage = (saison, etage) => `${saison.id}|${etage.id}`;
 
 async function donnees() {
-  const [chaos, ennemis] = await Promise.all([charger(`data/modes/${MODES_JEU[MODE].fichier}`), charger("data/modes/ennemis.json")]);
-  return { chaos, ennemis };
+  const [chaos, ennemis, decors] = await Promise.all([charger(`data/modes/${MODES_JEU[MODE].fichier}`), charger("data/modes/ennemis.json"), charger("data/decors.json").catch(() => null)]);
+  return { chaos, ennemis, decors };
 }
 
 /** modeId : « chaos » (Salle de l'oubli) ou « fiction » (Fiction pure). */
@@ -117,7 +127,7 @@ function dessiner(ctx, corps, D) {
   const nav = h("nav", { class: "salle-nav", "aria-label": "Mémoires" }, MEMOIRES.map((x) =>
     h("button", { type: "button", class: "salle-nav-btn", "aria-current": x.id === etat.memoire ? "page" : "false", title: x.nom,
       onclick: () => { etat.memoire = x.id; etat.etage = null; etat.menu = false; redessiner(); } },
-      h("span", { class: "salle-nav-icone", "aria-hidden": "true" }, x.icone),
+      h("span", { class: "salle-nav-icone", "aria-hidden": "true" }, iconeJeu(D, x.id === "stellaire" ? "fiction" : x.id) || x.icone),
       h("span", { class: "salle-nav-nom" }, x.nom))));
 
   const total = etages.reduce((t, e) => t + etoilesEtage(saison, e).filter(Boolean).length, 0);
@@ -135,7 +145,8 @@ function dessiner(ctx, corps, D) {
   const decor = MODE === "fiction"
     ? [h("span", { class: "pf-planete", "aria-hidden": "true" }), svg(SVG_CAGE, "pf-cage")]
     : [h("span", { class: "moc-tunnel", "aria-hidden": "true" })];
-  const scene = h("section", { class: `salle salle-${MODE}` }, ...decor, nav, h("div", { class: "salle-centre" }, entete, chemin, bas));
+  const fond = m.saison ? fondJeu(D, m.saison) : fondJeu(D, saison.id, MODE === "fiction" ? "rgba(10,6,4,.15), rgba(10,6,4,.6)" : undefined);
+  const scene = h("section", { class: `salle salle-${MODE}${fond ? " avec-fond" : ""}`, style: fond }, ...(fond ? [] : decor), nav, h("div", { class: "salle-centre" }, entete, chemin, bas));
   vider(corps).append(scene);
   const etage = etages.find((e) => e.id === etat.etage);
   if (etage) corps.append(fiche(ctx, D, saison, etage, redessiner));
@@ -342,7 +353,7 @@ function dessinerOmbre(ctx, corps, D) {
     grand(boss[0], "g"), grand(boss[1], "d"),
     h("div", { class: "ombre-haut" }, h("span", { class: "salle-surtitre" }, "Fantômes de l'apocalypse"), menuSaisons(D, saison, redessiner)),
     h("div", { class: "ombre-centre" },
-      h("span", { class: "ombre-embleme", "aria-hidden": "true" }, "⧗"),
+      iconeJeu(D, "ombre", "ombre-embleme-img") || h("span", { class: "ombre-embleme", "aria-hidden": "true" }, "⧗"),
       h("h2", { class: "salle-titre" }, saison.nom),
       saison.dates ? h("span", { class: "ombre-temps" }, `⏱ ${resteAvant(saison.dates.fin)}`) : null),
     h("div", { class: "ombre-noeuds" }, parties.map(carte)),
@@ -379,10 +390,11 @@ function dessinerArbitrage(ctx, corps, D) {
       h("span", { class: "piece-nom" }, n.boss ? "" : h("small", {}, String(i + 1)), " ", n.nom));
   };
   const cav = niveaux.filter((n) => !n.boss);
-  const scene = h("section", { class: "salle salle-arbitrage" },
+  const fondA = fondJeu(D, saison.id, "rgba(4,4,20,.1), rgba(4,4,20,.55)");
+  const scene = h("section", { class: `salle salle-arbitrage${fondA ? " avec-fond" : ""}`, style: fondA },
     src ? h("div", { class: "arb-fond" }, h("img", { src, alt: teteRoi.nom, referrerpolicy: "no-referrer", onerror: (ev) => ev.currentTarget.remove() })) : null,
     h("div", { class: "arb-entete" },
-      h("p", { class: "salle-surtitre" }, "Arbitrage d'anomalie"),
+      h("p", { class: "salle-surtitre" }, iconeJeu(D, "arbitrage", "icone-titre"), "Arbitrage d'anomalie"),
       h("h2", { class: "salle-titre" }, saison.nom),
       saison.dates ? h("span", { class: "ombre-temps" }, `⏱ ${resteAvant(saison.dates.fin)}`) : null,
       menuSaisons(D, saison, redessiner)),

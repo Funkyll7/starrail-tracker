@@ -1,10 +1,17 @@
 {
-  "version": "1.53.0",
+  "version": "1.54.0",
   "date": "2026-12-02",
   "notes": [
-    "Graphismes reconnaissables pour chaque mode, sur ordinateur et téléphone : Salle de l'oubli avec le tunnel bleu tourbillonnant et des cristaux taillés à facettes ; Fiction pure avec la planète sombre, le couchant doré, la cage à oiseau et de vrais oiseaux de papier plié ; Arbitrage avec des pièces d'échecs cornues aux yeux rouges et Échec et mat éclairé."
+    "Écrans des modes avec les vrais décors du jeu : fond de la saison de la Mémoire du chaos (et ceux de Xianzhou et Belobog), affiche de la Fiction pure, échiquier rouge de l'Arbitrage, icônes officielles des mémoires et des modes."
   ],
   "historique": [
+    {
+      "version": "1.54.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Écrans des modes avec les vrais décors du jeu : fond de la saison de la Mémoire du chaos (et ceux de Xianzhou et Belobog), affiche de la Fiction pure, échiquier rouge de l'Arbitrage, icônes officielles des mémoires et des modes."
+      ]
+    },
     {
       "version": "1.53.0",
       "date": "2026-12-02",
