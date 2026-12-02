@@ -900,11 +900,27 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
     ne sont pas écrits.
   * Import Mihomo : la foudre s'appelle « thunder_dmg » chez Mihomo ; elle n'était pas lue (Kafka
     passe de 24 % à 62,9 % de DGT foudre, comme sur son panneau).
-  * Écart connu (test_sim) : Castorice / Sunday / Pionnier·ère / Luocha en Ombre (nœud 2) passe de
-    1544 à 1397 en médiane pour 1632 en vrai. Cause : la régén. d'énergie du Pionnier·ère (+24,4 %) et
-    les soins de Luocha (+34,5 %), désormais connus, décalent l'ultime de Castorice et le soutien de Mem
-    (effet de palier, −72 points). Le modèle lance chaque ultime dès qu'il est prêt ; à revoir.
+  * Écart connu (test_sim) : Castorice / Sunday / Pionnier·ère / Luocha en Ombre (nœud 2) : AV médiane
+    simulée 1544 → 1397 pour 1632 en vrai, donc le simulateur devient trop OPTIMISTE (AV plus basse =
+    meilleur ; corrigé en 1.40.0, la première rédaction disait l'inverse). Cause : la régén. d'énergie
+    du Pionnier·ère (+24,4 %) et les soins de Luocha (+34,5 %), désormais connus, accélèrent l'équipe.
   * Les sets de reliques ne figurent pas sur les captures : ceux enregistrés restent inchangés.
+
+- **2026-12-02** — version 1.40.0 : builds par perso, source des stats simulées.
+  * domain/sim/builds.js : « Mes reliques » (panneau réel), « Guide » (guides.js, généré ; vide pour
+    l'instant) et builds perso (perso.builds, perso.buildChoisi). Un build = stats du panneau AVEC ses
+    sets + sets + cône ; « sans bonus de sets » = panneau − bonus de panneau des sets (base sur laquelle
+    les autres sets sont essayés). Le build « Guide » est ramené au cône que le perso porte vraiment.
+  * Fiche perso, onglet Builds : choisir, copier, modifier (stats, 4p ou 2p+2p, planaire, cône parmi les
+    siens), supprimer ; tableau avec / sans bonus de sets mis à jour pendant la saisie.
+  * Bloc « Simulé avec » (Équipes, Palier, Top 3 et simulations des modes) : stats « mes reliques »,
+    « guides » ou « build choisi sur chaque fiche », en plus des eidolons simulées. Rien n'est écrit
+    dans le compte : seule la copie envoyée au calcul change.
+  * Inventaire de cônes : un exemplaire par perso qui le porte (L'Odyssée de Champi sur Aha et Yao Guang
+    = 2). Cônes vérifiés reconnus par leur nom français (Victoire éclair, Timing parfait…) et par
+    l'identifiant du jeu : six cônes portés n'étaient pas reconnus (leurs effets n'étaient pas simulés).
+  * Correction de 1.39.0 : avec les vraies stats, Castorice / Sunday / Pionnier·ère / Luocha est simulée
+    trop VITE (AV ≈ 1320 contre 1632 en vrai), pas trop lentement.
 
 ## 9. Limites connues
 

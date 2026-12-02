@@ -618,3 +618,13 @@ img, svg, video { max-width: 100%; }
 /* Niveaux de compétence (fiche perso, onglet Traces) */
 .bloc-niveaux { display: grid; gap: .5rem; margin-bottom: 1rem; }
 .grille-niveaux { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: .5rem .8rem; }
+
+/* Builds (fiche perso) */
+.build { padding: .7rem .8rem; margin: .6rem 0; }
+.build-choisi { outline: 2px solid var(--accent, #9d7bd8); }
+.table-build { width: 100%; border-collapse: collapse; font-size: .85rem; margin: .4rem 0; }
+.table-build th, .table-build td { padding: .2rem .4rem; text-align: right; }
+.table-build th:first-child, .table-build td:first-child { text-align: left; color: var(--muted); }
+.table-build td.diff { color: var(--accent, #9d7bd8); font-weight: 600; }
+.grille-build { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .4rem; margin: .4rem 0; }
+.form-build { display: grid; gap: .5rem; margin-top: .6rem; }

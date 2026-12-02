@@ -170,6 +170,23 @@ ok2("cônes reconnus par leur nom FR ou EN", () => {
   assert.equal(trouverCone("Lumières nocturnes").auto, true); // tous les cônes du jeu sont au catalogue (générés)
 });
 
+const { statsSansSets, appliquerBuild, persosAvecBuilds, copierBuild, listeBuilds } = await import("../assets/js/domain/sim/builds.js");
+ok2("builds : sans bonus de sets, build perso appliqué, source « reliques » = compte tel quel", () => {
+  const ph = P.phainon; // Capitaine des mers déchaînées 4p (2p DGT CRIT +16) + Arène rutilante (CRIT +8)
+  const sans = statsSansSets(ph);
+  assert.equal(Number((ph.stats.cr - sans.cr).toFixed(1)), 8);
+  assert.equal(Number((ph.stats.cd - sans.cd).toFixed(1)), 16);
+  assert.equal(Math.round(sans.atk), Math.round(ph.stats.atk));
+  const b = copierBuild(listeBuilds(ph)[0], "test");
+  b.stats.atk = 3200;
+  const q = appliquerBuild(ph, b);
+  assert.equal(q.stats.atk, 3200);
+  assert.equal(ph.stats.atk, 2955, "le compte n'est pas modifié");
+  assert.equal(persosAvecBuilds(P, "reliques"), P);
+  const avec = persosAvecBuilds({ ...P, phainon: { ...ph, builds: [b], buildChoisi: b.id } }, "choisis");
+  assert.equal(avec.phainon.stats.atk, 3200);
+  assert.equal(avec.kafka, P.kafka, "sans build choisi : panneau réel");
+});
 console.log(`${m} tests d'équipement passés`);
 
 /* ------------------------------ eidolons ------------------------------ */

@@ -8,7 +8,7 @@ import { h, vider, nb, toast } from "../core/dom.js";
 import { imgPerso } from "./images.js";
 import { progression, nomPerso } from "./commun.js";
 import { calculer } from "../domain/calcul.js";
-import { persosPourCalcul } from "./scenario.js";
+import { persosPourCalcul, blocScenario, bandeauScenario } from "./scenario.js";
 import { moitiesDe, objectifsDe } from "../domain/sim/modes.js";
 import { trouverCone, coneParId } from "../domain/sim/catalogue-cones.js";
 import { imgCone } from "./images.js";
@@ -69,11 +69,12 @@ export function blocSimulation(ctx, modeId, saison, etage) {
   const afficher = () => {
     vider(resultat);
     const r = etat.res[cleRes(modeId, saison, etage, etat.difficulte)];
-    if (r) resultat.append(rendreResultat(ctx, modeId, etage, r));
+    if (r) resultat.append(...[bandeauScenario(ctx.compte), rendreResultat(ctx, modeId, etage, r)].filter(Boolean));
   };
   sec.append(
     h("h3", {}, "Simulation"),
     h("p", { class: "aide" }, `${parties.length} équipe${parties.length > 1 ? "s" : ""} nécessaire${parties.length > 1 ? "s" : ""} (une par ${modeId === "arbitrage" ? "combat" : "moitié"}${etat.difficulte === "stellaire" && modeId !== "arbitrage" ? ", nœud supplémentaire compris" : ""}), sans perso en double. Techniques lancées, points de compétence façon combat auto.`),
+    blocScenario(ctx, () => { etat.res = {}; ctx.rafraichir(); }),
     h("div", { class: "options" }, diff, lancer), prog.el, resultat);
   afficher();
   return sec;

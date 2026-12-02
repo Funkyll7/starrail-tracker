@@ -19,7 +19,7 @@
 
 import { DEFAUTS, KITS_SIMULES } from "./battle.js";
 import { lireConfig, effetsConfig, statsConfig, VIT_BASE } from "./sets.js";
-import { trouverCone, coneParId, aS } from "./catalogue-cones.js";
+import { trouverCone, coneParId, coneParIdJeu, aS } from "./catalogue-cones.js";
 import { CROISSANCE_PERSOS, CROISSANCE_CONES } from "./croissance-jeu.js";
 import { KITS_AUTO } from "./kits-auto.js";
 import { TRACES_JEU } from "./traces-jeu.js";
@@ -127,8 +127,8 @@ export function bonusPoetesse(spd) {
 /** Cône porté : { cat (entrée du catalogue ou null), s } ou null si aucun renseigné. */
 export function coneDe(perso) {
   const c = perso.cone;
-  if (!c || !(c.nom || c.id)) return null;
-  return { cat: (c.id && coneParId(c.id)) || trouverCone(c.nom), s: c.s || 1, nom: c.nom || "" };
+  if (!c || !(c.nom || c.id || c.idJeu)) return null;
+  return { cat: (c.id && coneParId(c.id)) || (c.idJeu && coneParIdJeu(c.idJeu)) || trouverCone(c.nom), s: c.s || 1, nom: c.nom || "" };
 }
 
 /* ---------------------- base, flat et conversions ---------------------- */

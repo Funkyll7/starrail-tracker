@@ -222,11 +222,23 @@ export class Compte {
    */
   inventaireCones(trouver) {
     const inv = (this.data.cones || []).map((c) => ({ ...c }));
+    // Cônes portés : un exemplaire par perso qui le porte (L'Odyssée de Champi sur Aha ET sur
+    // Yao Guang = 2 exemplaires), au moins autant que la liste cochée.
+    const portes = new Map();
     for (const p of Object.values(this.personnages)) {
       const c = p.cone;
       if (!c) continue;
-      const id = c.id || (trouver && (trouver(c.nom) || {}).id);
-      if (id && !inv.some((x) => x.id === id)) inv.push({ id, s: c.s || 1, n: 1, porte: true });
+      const id = c.id || (trouver && (trouver(c.nom) || {}).id) || (c.idJeu ? `j${c.idJeu}` : null);
+      if (!id) continue;
+      const x = portes.get(id) || { id, s: c.s || 1, n: 0 };
+      x.n += 1;
+      x.s = Math.max(x.s, c.s || 1);
+      portes.set(id, x);
+    }
+    for (const x of portes.values()) {
+      const e = inv.find((y) => y.id === x.id);
+      if (!e) inv.push({ ...x, porte: true });
+      else if ((e.n || 1) < x.n) e.n = x.n;
     }
     return inv;
   }

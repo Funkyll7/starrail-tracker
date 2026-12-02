@@ -1,11 +1,21 @@
 {
-  "version": "1.39.0",
+  "version": "1.40.0",
   "date": "2026-12-02",
   "notes": [
-    "Fiches HoYoLAB : eidolon, cône, stats et niveaux de compétence de 59 persos (7 nouveaux).",
-    "Import UID : les DGT de foudre (« thunder ») sont maintenant lus."
+    "Builds : plusieurs équipements enregistrables et modifiables par perso (onglet Builds de la fiche), stats avec et sans bonus de sets.",
+    "Simulations : choix des stats (mes reliques, guides, build choisi sur chaque fiche).",
+    "Cônes : un exemplaire par perso qui le porte, noms français reconnus."
   ],
   "historique": [
+    {
+      "version": "1.40.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Builds : plusieurs équipements enregistrables et modifiables par perso (onglet Builds de la fiche), stats avec et sans bonus de sets.",
+        "Simulations : choix des stats (mes reliques, guides, build choisi sur chaque fiche).",
+        "Cônes : un exemplaire par perso qui le porte, noms français reconnus."
+      ]
+    },
     {
       "version": "1.39.0",
       "date": "2026-12-02",

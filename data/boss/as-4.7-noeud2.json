@@ -95,7 +95,7 @@
    "score": 2368,
    "av": 1632,
    "p1": 908,
-   "ecartConnu": "Depuis les fiches HoYoLAB du 2026-12-02 (régén. d’énergie du Pionnier·ère +24,4 %, soins de Luocha +34,5 %), le simulateur sous-estime cette équipe d’environ 14 % : décalage de l’ultime de Castorice et du soutien de Mem (ultimes lancés dès qu’ils sont prêts). À corriger dans le modèle, pas dans les données."
+   "ecartConnu": "Depuis les fiches HoYoLAB du 2026-12-02 (régén. d’énergie du Pionnier·ère et de Sunday, soins de Luocha, cônes du Pionnier·ère et de Luocha reconnus), le simulateur est trop OPTIMISTE pour cette équipe : AV médiane ≈ 1320 contre 1632 en vrai. Les autres équipes de Castorice (sans Sunday) restent justes : piste Sunday ou calage du boss (fait avec les anciennes stats incomplètes). À corriger dans le modèle, pas dans les données."
   },
   {
    "date": "2026-11-29",

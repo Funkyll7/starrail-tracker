@@ -1,5 +1,9 @@
 /**
- * scenario.js — « Et si… » sur les eidolons, commun aux onglets Équipes, Palier et Top 3.
+ * scenario.js — « Et si… » sur les eidolons et la source des stats, commun aux onglets Équipes,
+ * Palier, Top 3 et aux simulations des modes.
+ *
+ * Stats : panneau réel (« mes reliques »), build des guides, ou build choisi sur chaque fiche
+ * (domain/sim/builds.js).
  *
  * Par défaut chaque perso est simulé avec l'eidolon enregistrée sur le compte. Le
  * scénario permet de tout simuler à E0 (sans eidolon), à un même rang pour tous, ou
@@ -10,9 +14,11 @@
 import { h } from "../core/dom.js";
 import { niveauSim, kitPour, kitAutoDe } from "../domain/sim/profils.js";
 import { couvertureEidolons, ID_KIT } from "../domain/sim/eidolons.js";
+import { persosAvecBuilds, SOURCES_STATS } from "../domain/sim/builds.js";
 
 const CLE = "srt.scenario-eidolons";
-const VIDE = () => ({ mode: "compte", tous: 0, parPerso: {} });
+// stats : « reliques » (panneau réel), « guides » (build des guides), « choisis » (build de chaque fiche).
+const VIDE = () => ({ mode: "compte", tous: 0, parPerso: {}, stats: "reliques" });
 
 export function lireScenario() {
   try {
@@ -41,13 +47,21 @@ export function eidolonSimulee(s, id) {
 /** Copie des persos du compte avec les eidolons du scénario (le compte n'est pas touché). */
 export function persosPourCalcul(compte) {
   const s = lireScenario();
-  if (s.mode === "compte") return compte.personnages;
+  const equipes = persosAvecBuilds(compte.personnages, s.stats);
+  if (s.mode === "compte") return equipes;
   const out = {};
-  for (const [id, p] of Object.entries(compte.personnages)) {
+  for (const [id, p] of Object.entries(equipes)) {
     const e = eidolonSimulee(s, id);
     out[id] = e === null ? p : { ...p, eidolon: e };
   }
   return out;
+}
+
+/** Libellé de la source des stats, ou null pour le panneau réel. */
+export function libelleStats() {
+  const s = lireScenario();
+  if (!s.stats || s.stats === "reliques") return null;
+  return (SOURCES_STATS.find(([k]) => k === s.stats) || [null, s.stats])[1];
 }
 
 /** Résumé court du scénario actif, ou null s'il s'agit des eidolons du compte. */
@@ -106,8 +120,16 @@ export function blocScenario(ctx, surChange) {
       }))
     : null;
   const lib = libelleScenario(compte);
-  return h("details", { class: "carte scenario", open: s.mode !== "compte" },
-    h("summary", {}, h("b", {}, "Eidolons simulées : "), lib ? h("span", { class: "badge badge-fragile" }, `scénario « ${lib} »`) : "celles du compte"),
+  const libS = libelleStats();
+  const source = h("select", { onchange: (e) => maj((n) => (n.stats = e.target.value)) },
+    SOURCES_STATS.map(([v, t]) => h("option", { value: v, selected: (s.stats || "reliques") === v }, t)));
+  return h("details", { class: "carte scenario", open: s.mode !== "compte" || Boolean(libS) },
+    h("summary", {}, h("b", {}, "Simulé avec : "), libS ? h("span", { class: "badge badge-fragile" }, `stats « ${libS} »`) : "mes reliques",
+      " · ", lib ? h("span", { class: "badge badge-fragile" }, `eidolons « ${lib} »`) : "eidolons du compte"),
+    h("p", { class: "aide" },
+      "Stats : ton panneau réel, celles des guides (sets et cône recommandés, ramenées au cône que tu portes), ou le build choisi sur chaque fiche (onglet Builds). ",
+      "Dans tous les cas, tes autres cônes de la même Voie sont ensuite essayés."),
+    h("div", { class: "ligne" }, h("label", {}, "Stats : ", source)),
     h("p", { class: "aide" },
       "Chaque eidolon change la simulation : les E3 / E5 relèvent les niveaux de compétence (valeurs exactes du jeu), ",
       "les E1, E2, E4, E6 sont écrites à la main pour les kits détaillés (✓) et lues dans les textes pour les kits génériques (≈, conditions supposées remplies). ",
@@ -119,5 +141,7 @@ export function blocScenario(ctx, surChange) {
 /** Bandeau rappelant le scénario actif au-dessus d'un résultat. */
 export function bandeauScenario(compte) {
   const lib = libelleScenario(compte);
-  return lib ? h("p", { class: "alerte" }, `Calculé avec le scénario d'eidolons « ${lib} » (pas celles du compte).`) : null;
+  const libS = libelleStats();
+  const morceaux = [libS ? `stats « ${libS} »` : null, lib ? `eidolons « ${lib} »` : null].filter(Boolean);
+  return morceaux.length ? h("p", { class: "alerte" }, `Calculé avec ${morceaux.join(" et ")} (pas le compte tel quel).`) : null;
 }

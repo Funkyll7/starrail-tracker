@@ -224,12 +224,13 @@ for (const [id, c] of Object.entries(CONES_JEU)) {
   if (deja) {
     // Stats du panneau et base : celles du jeu, à chaque superposition (exactes).
     deja.idJeu = id;
+    deja.nomFr = c.nom; // nom français du jeu (les entrées vérifiées sont écrites avec le nom anglais)
     if (c.base) deja.base = c.base;
     deja.stats = c.stats;
     continue;
   }
   CONES.push({
-    id: `j${id}`, idJeu: id, voie: c.voie, r: c.r, nom: c.nomEn, fr: c.nom,
+    id: `j${id}`, idJeu: id, voie: c.voie, r: c.r, nom: c.nomEn, fr: c.nom, nomFr: c.nom,
     motif: new RegExp(`^(${echapper(c.nomEn)}|${echapper(c.nom)})$`),
     base: c.base, stats: c.stats, effets: c.effets, auto: true,
     texte: c.textes[0], approx: "effet lu dans le texte du jeu, conditions supposées remplies",
@@ -285,7 +286,13 @@ function normal(t) {
 export function trouverCone(nom) {
   if (!nom) return null;
   const n = normal(nom);
-  return CONES.find((c) => c.motif.test(n) || normal(c.nom) === n || (c.fr && normal(c.fr) === n)) || null;
+  return CONES.find((c) => c.motif.test(n) || normal(c.nom) === n || (c.fr && normal(c.fr) === n) || (c.nomFr && normal(c.nomFr) === n)) || null;
+}
+
+/** Cône par son identifiant du jeu (« 23044 »). */
+export function coneParIdJeu(idJeu) {
+  if (!idJeu) return null;
+  return CONES.find((c) => String(c.idJeu) === String(idJeu)) || null;
 }
 
 export function coneParId(id) {

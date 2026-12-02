@@ -8,6 +8,7 @@
  *     Reliques  reliques importées et rolls
  *     Traces    A2 / A4 / A6 / spéciale et les 10 traces mineures (cocher = débloqué)
  *     Eidolons  constellation : toucher un rang pour le choisir, textes du jeu et couverture simulée
+ *     Builds    mes reliques, build du guide, builds enregistrés (modifiables) ; stats avec / sans sets
  *
  * Les changements de niveau, d'élévation ou de cône recalculent le panneau pour la simulation
  * (profils.panneauCourant) : base × (1 + % du panneau) + plats des reliques.
@@ -21,6 +22,8 @@ import { couvertureDe } from "./scenario.js";
 import { NOM_KIT, cle, aDesStats, progression, panneauCourant, ajusterMineures, elevationsPossibles, elevationPour, NIVEAU_MAX_ELEVATION, croissanceCone } from "../domain/sim/profils.js";
 import { trouverCone, CONES, coneParId } from "../domain/sim/catalogue-cones.js";
 import { competencesNiveaux, NIVEAU_MAX_COMP } from "../domain/sim/eidolons.js";
+import { listeBuilds, statsSansSets, copierBuild, CHAMPS_BUILD } from "../domain/sim/builds.js";
+import { CAVERNES, PLANAIRES, TYPES_2P, lireConfig, configVersSets, libelleConfig } from "../domain/sim/sets.js";
 const etat = { vue: "persos", filtre: "", element: "", importOuvert: false, voieCone: "", possedes: false };
 
 let conesJeu = null;
@@ -161,6 +164,7 @@ const ONGLETS = [
   ["reliques", "Reliques", "M12 3l8 5v8l-8 5-8-5V8z"],
   ["traces", "Traces", "M12 3l3 6 6 1-4.5 4 1 6L12 17l-5.5 3 1-6L3 10l6-1z"],
   ["eidolons", "Eidolons", "M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"],
+  ["builds", "Builds", "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM15 15h4M17 13v4"],
 ];
 
 export function ouvrirFiche(ctx, id, onglet = "details", ordre = null) {
@@ -230,7 +234,7 @@ export function ouvrirFiche(ctx, id, onglet = "details", ordre = null) {
   };
   const majContenu = () => {
     vider(contenu);
-    const rendu = { details: ongletDetails, cone: ongletCone, reliques: ongletReliques, traces: ongletTraces, eidolons: ongletEidolons }[actif];
+    const rendu = { details: ongletDetails, cone: ongletCone, reliques: ongletReliques, traces: ongletTraces, eidolons: ongletEidolons, builds: ongletBuilds }[actif];
     rendu(ctx, p, contenu, changer, g);
   };
   const pied = h("footer", { class: "fiche-pied" });
@@ -351,6 +355,119 @@ function ongletCone(ctx, p, el) {
       c.n > 1 ? h("span", { class: "inv-ligne" }, `×${c.n}`) : null)))
       : h("p", { class: "vide" }, `Aucun cône coché de la Voie ${voie || "?"}.`),
     p.cone ? h("p", { class: "aide" }, `Cône porté lors de l'import : ${p.cone.nom} (S${p.cone.s || 1}). Il sert seulement de point de départ au calcul des stats du panneau.`) : null);
+}
+
+/* ------------------------------- builds ------------------------------- */
+
+const valeurStat = (v, suffixe) => (Number.isFinite(v) ? `${nb(v, suffixe ? 1 : 0)}${suffixe}` : "—");
+
+/** Tableau « avec sets / sans bonus de sets » d'un build. */
+function tableauBuild(p, b) {
+  let sans = null;
+  try {
+    sans = statsSansSets(p, b.id === "reliques" ? null : b);
+  } catch {
+    sans = null;
+  }
+  const lignes = CHAMPS_BUILD.filter(([k]) => Number.isFinite((b.stats || {})[k]) && ((b.stats || {})[k] !== 0 || ["hp", "atk", "def", "spd", "cr", "cd"].includes(k)));
+  return h("table", { class: "table-build" },
+    h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", {}, "avec ses sets"), h("th", {}, "sans bonus de sets"))),
+    h("tbody", {}, lignes.map(([k, nom, suf]) => h("tr", {}, h("td", {}, nom), h("td", {}, valeurStat(b.stats[k], suf)),
+      h("td", { class: sans && Math.abs((sans[k] || 0) - b.stats[k]) > 0.05 ? "diff" : "" }, valeurStat(sans ? sans[k] : null, suf))))));
+}
+
+/** Formulaire d'un build perso : nom, stats du panneau, reliques (4p ou 2p+2p), planaire, cône. */
+function formulaireBuild(ctx, p, b, changer, fermer) {
+  const nom = h("input", { type: "text", value: b.nom, oninput: (e) => { b.nom = e.target.value; changer(); } });
+  const stats = h("div", { class: "grille-build" }, CHAMPS_BUILD.map(([k, lib, suf]) => h("label", { class: "champ" },
+    h("span", { class: "champ-label" }, `${lib}${suf ? " (%)" : ""}`),
+    h("input", { type: "number", step: suf ? "0.1" : "1", value: Number.isFinite(b.stats[k]) ? b.stats[k] : "",
+      oninput: (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) b.stats[k] = v; else delete b.stats[k]; changer(); } }))));
+  const cfg = lireConfig(b.sets || []);
+  const modeCav = h("select", {}, h("option", { value: "4", selected: !cfg.caverne || Boolean(cfg.caverne.quatre) }, "4 pièces d'un set"), h("option", { value: "2", selected: Boolean(cfg.caverne && cfg.caverne.deux) }, "2 + 2 pièces"));
+  const quatre = h("select", {}, h("option", { value: "" }, "— aucun —"), CAVERNES.map((c) => h("option", { value: c.id, selected: cfg.caverne && cfg.caverne.quatre === c.id }, c.nom)));
+  const deux = [0, 1].map((i) => h("select", {}, Object.entries(TYPES_2P).map(([t, x]) => h("option", { value: t, selected: cfg.caverne && cfg.caverne.deux && cfg.caverne.deux[i] === t }, `2p ${x.nom}`))));
+  const plan = h("select", {}, h("option", { value: "" }, "— aucun —"), PLANAIRES.map((x) => h("option", { value: x.id, selected: cfg.planaire === x.id }, x.nom)));
+  const zoneCav = h("div", { class: "ligne" });
+  const majSets = () => {
+    const c = { caverne: null, planaire: plan.value || null, inconnus: [] };
+    if (modeCav.value === "4" && quatre.value) c.caverne = { quatre: quatre.value };
+    if (modeCav.value === "2") c.caverne = { deux: deux.map((d) => d.value) };
+    b.sets = configVersSets(c);
+    vider(zoneCav).append(...(modeCav.value === "4" ? [quatre] : deux));
+    changer();
+  };
+  for (const x of [modeCav, quatre, plan, ...deux]) x.addEventListener("change", majSets);
+  vider(zoneCav).append(...(modeCav.value === "4" ? [quatre] : deux));
+  const inv = ctx.compte.inventaireCones(trouverCone).map((c) => ({ ...c, cat: coneParId(c.id) })).filter((c) => c.cat && (!p.voie || c.cat.voie === p.voie));
+  const cone = h("select", { onchange: (e) => {
+    const c = inv.find((x) => x.id === e.target.value);
+    b.cone = c ? { id: c.id, nom: c.cat.nomFr || c.cat.fr || c.cat.nom, s: c.s } : null;
+    changer();
+  } }, h("option", { value: "" }, "— aucun —"), inv.map((c) => h("option", { value: c.id, selected: b.cone && (b.cone.id === c.id || b.cone.nom === (c.cat.nomFr || c.cat.nom)) }, `${c.cat.nomFr || c.cat.nom} S${c.s}`)));
+  return h("div", { class: "form-build" },
+    h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Nom du build"), nom),
+    h("p", { class: "aide" }, "Stats du panneau AVEC les sets et le cône de ce build (comme l'écran du jeu)."),
+    stats,
+    h("div", { class: "ligne" }, h("span", { class: "champ-label" }, "Reliques"), modeCav), zoneCav,
+    h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Ornement planaire"), plan),
+    h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Cône (parmi les tiens)"), cone),
+    h("div", { class: "ligne" }, h("button", { type: "button", class: "btn", onclick: fermer }, "Terminer")));
+}
+
+function ongletBuilds(ctx, p, el, changer) {
+  let edition = null;
+  const rendre = () => {
+    vider(el);
+    const choisi = p.buildChoisi || "reliques";
+    const builds = listeBuilds(p);
+    ajout(el,
+      h("h3", {}, "Builds"),
+      h("p", { class: "aide" },
+        "« Mes reliques » = ton panneau réel. « Guide » = stats finales recommandées par un guide, avec ses sets, ramenées au cône que tu portes. ",
+        "Copie l'un ou l'autre pour créer un build à toi et le modifier. Le build « choisi » sert quand la simulation est lancée avec « build choisi sur chaque fiche ». ",
+        "La colonne « sans bonus de sets » est la base sur laquelle les autres sets sont essayés."),
+      builds.map((b) => {
+        const perso = b.id !== "reliques" && b.id !== "guide";
+        const resume = () => [(b.sets || []).length ? libelleConfig(lireConfig(b.sets || [])) : "sets non renseignés", " · ",
+          b.cone ? `${b.cone.nom} S${b.cone.s || 1}` : "sans cône"];
+        const ligneResume = h("p", { class: "aide" }, ...resume());
+        let tab = tableauBuild(p, b);
+        // Pendant la saisie, seuls le résumé et le tableau sont redessinés (le champ garde le focus).
+        const changerBuild = () => {
+          changer();
+          vider(ligneResume).append(...resume());
+          const t = tableauBuild(p, b);
+          tab.replaceWith(t);
+          tab = t;
+        };
+        return h("div", { class: `carte build${choisi === b.id ? " build-choisi" : ""}` },
+          h("div", { class: "ligne" }, h("b", {}, b.nom), choisi === b.id ? h("span", { class: "badge" }, "choisi") : null,
+            b.guide ? h("a", { href: b.guide.source.url, target: "_blank", rel: "noopener" }, "source") : null),
+          ligneResume,
+          tab,
+          h("div", { class: "ligne" },
+            choisi !== b.id ? h("button", { type: "button", class: "btn", onclick: () => { p.buildChoisi = b.id; changer(); rendre(); } }, "Choisir") : null,
+            h("button", { type: "button", class: "btn", onclick: () => {
+              const n = copierBuild(b, b.id === "reliques" ? "Mon build" : null);
+              p.builds = [...(p.builds || []), n];
+              edition = n.id;
+              changer();
+              rendre();
+            } }, "Copier"),
+            perso ? h("button", { type: "button", class: "btn", onclick: () => { edition = edition === b.id ? null : b.id; rendre(); } }, edition === b.id ? "Fermer" : "Modifier") : null,
+            perso ? h("button", { type: "button", class: "btn", onclick: () => {
+              if (!confirm(`Supprimer le build « ${b.nom} » ?`)) return;
+              p.builds = (p.builds || []).filter((x) => x.id !== b.id);
+              if (p.buildChoisi === b.id) p.buildChoisi = "reliques";
+              changer();
+              rendre();
+            } }, "Supprimer") : null),
+          perso && edition === b.id ? formulaireBuild(ctx, p, b, changerBuild, () => { edition = null; rendre(); }) : null);
+      }),
+      builds.some((b) => b.id === "guide") ? null : h("p", { class: "aide" }, "Pas encore de guide enregistré pour ce perso."));
+  };
+  rendre();
 }
 
 function ongletReliques(ctx, p, el) {
