@@ -1,0 +1,237 @@
+/**
+ * salle.js — Salle de l'oubli (Forgotten Hall), présentée comme dans le jeu :
+ *   - à gauche : Mémoire du chaos (saison en cours ou ancienne), Mémoire de Xianzhou, Mémoire de Belobog ;
+ *   - en haut (Mémoire du chaos) : menu déroulant des saisons, façon menus du jeu ;
+ *   - au centre : les cristaux des étages, numérotés, avec leurs étoiles (celles visées par ta
+ *     dernière simulation de l'étage), cliquables ;
+ *   - clic sur un cristal : fiche de l'étage comme en jeu (effet, objectifs, configuration des
+ *     équipes avec la tête de l'élite / du boss de chaque moitié, Types recommandés, 4 places).
+ *     Tu peux y placer tes persos et simuler ces équipes, ou lancer la recherche des meilleures.
+ */
+import { h, vider, toast } from "../core/dom.js";
+import { charger } from "./base.js";
+import { imgPerso, imgElement, urlMonstre } from "./images.js";
+import { persosPourCalcul, selectStats } from "./scenario.js";
+import { blocSimulation } from "./simmode.js";
+import { moitiesDe, objectifsDe, simulerMoitie } from "../domain/sim/modes.js";
+import { equipePourSim, niveauSim } from "../domain/sim/profils.js";
+
+const MEMOIRES = [
+  { id: "chaos", nom: "Mémoire du chaos" },
+  { id: "xianzhou", nom: "Mémoire de Xianzhou", saison: 900, lieu: "Xianzhou Luofu" },
+  { id: "belobog", nom: "Mémoire de Belobog", saison: 100, lieu: "Belobog" },
+];
+const RANG = { BigBoss: 3, LittleBoss: 2, Elite: 1 };
+const ELEM_SITE = (e) => (e === "light" ? "lightning" : e);
+
+const etat = { memoire: "chaos", saison: null, etage: null, menu: false, equipes: {}, res: {}, place: null };
+
+const maintenant = () => new Date().toISOString().replace("T", " ");
+const date = (d) => (d ? d.slice(0, 10).split("-").reverse().join("/") : "");
+const cleEtage = (saison, etage) => `${saison.id}|${etage.id}`;
+
+async function donnees() {
+  const [chaos, ennemis] = await Promise.all([charger("data/modes/chaos.json"), charger("data/modes/ennemis.json")]);
+  return { chaos, ennemis };
+}
+
+export async function rendreSalle(ctx, corps) {
+  vider(corps).append(h("p", { class: "aide" }, "Chargement…"));
+  let D;
+  try {
+    D = await donnees();
+  } catch (e) {
+    vider(corps).append(h("p", { class: "alerte" }, `Impossible de charger les données : ${e.message}`));
+    return;
+  }
+  dessiner(ctx, corps, D);
+}
+
+function saisonsChaos(chaos) {
+  return chaos.filter((s) => s.dates).sort((a, b) => b.dates.debut.localeCompare(a.dates.debut));
+}
+
+function saisonCourante(D) {
+  const m = MEMOIRES.find((x) => x.id === etat.memoire);
+  if (m.saison) return D.chaos.find((s) => s.id === m.saison);
+  const liste = saisonsChaos(D.chaos);
+  const t = maintenant();
+  return liste.find((s) => s.id === etat.saison) || liste.find((s) => s.dates.debut <= t && t < s.dates.fin) || liste[0];
+}
+
+function dessiner(ctx, corps, D) {
+  const redessiner = () => dessiner(ctx, corps, D);
+  const saison = saisonCourante(D);
+  if (etat.memoire === "chaos") etat.saison = saison.id;
+  const m = MEMOIRES.find((x) => x.id === etat.memoire);
+  const etages = (saison.etages || []).filter((e) => e.etage !== 99).sort((a, b) => a.etage - b.etage);
+
+  const nav = h("nav", { class: "salle-nav", "aria-label": "Mémoires" }, MEMOIRES.map((x) =>
+    h("button", { type: "button", class: "salle-nav-btn", "aria-current": x.id === etat.memoire ? "page" : "false", title: x.nom,
+      onclick: () => { etat.memoire = x.id; etat.etage = null; etat.menu = false; redessiner(); } },
+      h("span", { class: "salle-nav-icone", "aria-hidden": "true" }, x.id === "chaos" ? "✦" : x.id === "xianzhou" ? "❖" : "❄"),
+      h("span", { class: "salle-nav-nom" }, x.nom))));
+
+  const total = etages.reduce((t, e) => t + etoilesEtage(saison, e).filter(Boolean).length, 0);
+  const entete = h("div", { class: "salle-entete" },
+    h("p", { class: "salle-surtitre" }, "Salle de l'oubli · ", m.nom),
+    h("h2", { class: "salle-titre" }, saison.nom),
+    m.lieu ? h("span", { class: "salle-lieu" }, m.lieu) : saison.dates ? h("span", { class: "salle-lieu" }, `${date(saison.dates.debut)} → ${date(saison.dates.fin)}`) : null,
+    etat.memoire === "chaos" ? menuSaisons(D, saison, redessiner) : null);
+
+  const chemin = h("div", { class: "salle-chemin" }, etages.map((e, i) => cristal(saison, e, i, () => { etat.etage = e.id; redessiner(); })));
+  const bas = h("div", { class: "salle-bas" }, h("span", { class: "salle-total" }, "✦ ", String(total), h("small", {}, `/${etages.length * 3}`)),
+    h("span", { class: "aide" }, "Étoiles : celles visées par ta dernière simulation de chaque étage."));
+
+  const scene = h("section", { class: "salle" }, nav, h("div", { class: "salle-centre" }, entete, chemin, bas));
+  vider(corps).append(scene);
+  const etage = etages.find((e) => e.id === etat.etage);
+  if (etage) corps.append(fiche(ctx, D, saison, etage, redessiner));
+}
+
+/** Menu déroulant des saisons, façon jeu (bouton doré, liste qui se déplie). */
+function menuSaisons(D, saison, redessiner) {
+  const liste = saisonsChaos(D.chaos);
+  const t = maintenant();
+  return h("div", { class: "menu-jeu" },
+    h("button", { type: "button", class: "menu-jeu-btn", "aria-expanded": String(etat.menu), onclick: () => { etat.menu = !etat.menu; redessiner(); } },
+      h("span", {}, saison.nom), h("small", {}, saison.dates ? ` ${date(saison.dates.debut)}` : ""), h("span", { class: "menu-jeu-fleche", "aria-hidden": "true" }, etat.menu ? "▴" : "▾")),
+    etat.menu ? h("ul", { class: "menu-jeu-liste", role: "listbox" }, liste.map((s) =>
+      h("li", {}, h("button", { type: "button", role: "option", "aria-selected": String(s.id === saison.id),
+        onclick: () => { etat.saison = s.id; etat.etage = null; etat.menu = false; redessiner(); } },
+        h("span", {}, s.nom), h("small", {}, `${date(s.dates.debut)} → ${date(s.dates.fin)}${s.dates.debut <= t && t < s.dates.fin ? " · en cours" : ""}`))))) : null);
+}
+
+function etoilesEtage(saison, etage) {
+  const r = etat.res[cleEtage(saison, etage)];
+  return [0, 1, 2].map((i) => !!(r && r.etoiles && r.etoiles[i]));
+}
+
+function cristal(saison, etage, i, ouvrir) {
+  const et = etoilesEtage(saison, etage);
+  const num = String(etage.etage).padStart(2, "0");
+  return h("button", { type: "button", class: `cristal cristal-${i % 3}`, style: `--i:${i}`, onclick: ouvrir, "aria-label": `Étage ${num}, ${et.filter(Boolean).length} étoile(s)` },
+    h("span", { class: "cristal-forme", "aria-hidden": "true" }),
+    h("span", { class: "cristal-num" }, num),
+    h("span", { class: "cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦"))));
+}
+
+/** Ennemi mis en avant pour une moitié : le boss, sinon l'élite, sinon le premier. */
+function teteMoitie(moitie, ennemis) {
+  const liste = (moitie.vagues || []).flat().map((k) => ennemis[k]).filter(Boolean);
+  return liste.sort((a, b) => (RANG[b.rang] || 0) - (RANG[a.rang] || 0) || b.pv - a.pv)[0] || null;
+}
+
+function portrait(e) {
+  const p = h("div", { class: "tete-ennemi" });
+  const src = e && urlMonstre(e.icone);
+  if (src) p.append(h("img", { src, alt: e.nom, loading: "lazy", referrerpolicy: "no-referrer", onerror: (ev) => ev.currentTarget.remove() }));
+  else p.append(h("span", {}, e ? e.nom.slice(0, 1) : "?"));
+  return p;
+}
+
+/** Fiche d'un étage, comme l'écran du jeu. */
+function fiche(ctx, D, saison, etage, redessiner) {
+  const fermer = () => { etat.etage = null; etat.place = null; redessiner(); };
+  const parties = moitiesDe("chaos", saison, etage, "normal");
+  const cle = cleEtage(saison, etage);
+  const eq = (etat.equipes[cle] ||= parties.map(() => [null, null, null, null]));
+  const compte = ctx.compte;
+  const persos = compte ? compte.listePersos().filter((p) => niveauSim(p)) : [];
+  const pris = new Set(eq.flat().filter(Boolean));
+
+  const choisir = (id) => {
+    if (!etat.place) {
+      // Pas de place sélectionnée : première place libre.
+      for (let k = 0; k < eq.length && !etat.place; k++) for (let j = 0; j < 4; j++) if (!eq[k][j]) { etat.place = [k, j]; break; }
+      if (!etat.place) return toast("Toutes les places sont prises : clique sur une place pour la libérer.");
+    }
+    for (const r of eq) for (let j = 0; j < 4; j++) if (r[j] === id) r[j] = null; // un perso par place
+    const [k, j] = etat.place;
+    eq[k][j] = id;
+    etat.place = null;
+    redessiner();
+  };
+
+  const roster = h("div", { class: "fiche-roster" }, persos.map((p) => h("button", {
+    type: "button", class: `roster-perso rarete-${p.rarete || 4}${pris.has(p.id) ? " pris" : ""}`, title: p.nom, onclick: () => choisir(p.id),
+  }, h("span", { class: "roster-nom" }, p.nom), imgPerso(p), h("span", { class: "roster-niv" }, `Niv. ${p.niveau || 80}`))));
+
+  const res = etat.res[cle];
+  const lignes = parties.map((p, k) => {
+    const tete = teteMoitie(p.moitie, D.ennemis);
+    return h("div", { class: "ligne-equipe" },
+      h("span", { class: "ligne-num" }, String(k + 1)),
+      portrait(tete),
+      h("div", { class: "ligne-infos" },
+        h("span", { class: "ligne-niv" }, `Niv. ${p.moitie.niveau || etage.niveau || "?"}`),
+        h("small", { class: "aide" }, tete ? tete.nom : "")),
+      h("div", { class: "ligne-types" }, h("small", {}, "Types recommandés"),
+        h("div", {}, (p.moitie.faiblesses || []).map((x) => imgElement(ELEM_SITE(x), "img-icone")))),
+      h("div", { class: "ligne-places" }, eq[k].map((id, j) => {
+        const pp = id && compte.personnages[id];
+        const sel = etat.place && etat.place[0] === k && etat.place[1] === j;
+        return h("button", { type: "button", class: `place${sel ? " place-sel" : ""}${pp ? " place-pleine" : ""}`, title: pp ? `${pp.nom} (cliquer pour retirer)` : "Choisir cette place",
+          onclick: () => { if (pp) eq[k][j] = null; else etat.place = sel ? null : [k, j]; redessiner(); } },
+          pp ? [h("span", { class: "place-nom" }, pp.nom.slice(0, 3)), imgPerso(pp)] : h("span", { "aria-hidden": "true" }, "+"));
+      })),
+      res && res.equipes && res.equipes[k] ? h("p", { class: "ligne-res" }, resumeMoitie(res.equipes[k])) : null);
+  });
+
+  const complet = eq.every((r) => r.every(Boolean));
+  const btnSim = h("button", { type: "button", class: "btn btn-primaire", disabled: !complet || !compte }, "Simuler mes équipes");
+  btnSim.onclick = async () => {
+    btnSim.disabled = true;
+    btnSim.textContent = "Simulation…";
+    try {
+      etat.res[cle] = await simulerEquipes(ctx, saison, etage, parties, eq);
+    } catch (e) {
+      toast(`Simulation impossible : ${e.message}`);
+    }
+    redessiner();
+  };
+
+  const objectifs = objectifsDe("chaos", etage);
+  const et = etoilesEtage(saison, etage);
+  const panneau = h("div", { class: "salle-panneau" },
+    h("h3", {}, `${saison.nom} — étage ${etage.etage}`),
+    etage.buff ? h("p", { class: "fiche-buff" }, etage.buff.texte) : saison.buff ? h("p", { class: "fiche-buff" }, saison.buff.texte) : null,
+    h("h4", {}, "Objectifs"),
+    h("ul", { class: "fiche-objectifs" }, objectifs.map((o, i) => h("li", { class: et[i] ? "atteint" : "" }, h("span", { class: "obj-etoile" }, "✦"), o.texte))),
+    h("div", { class: "fiche-config" }, h("h4", {}, "Configuration de l'équipe"),
+      h("label", { class: "fiche-stats" }, h("span", {}, "Stats : "), selectStats(() => { etat.res = {}; redessiner(); }))),
+    lignes,
+    h("div", { class: "fiche-actions" }, btnSim,
+      res ? h("span", { class: "fiche-total" }, `Total : ${res.total} cycle(s) · ${res.etoiles.filter(Boolean).length} ✦`) : null),
+    compte ? h("details", { class: "fiche-auto" }, h("summary", {}, "Chercher les meilleures équipes du compte"), blocSimulation(ctx, "chaos", saison, etage)) : null);
+
+  return h("div", { class: "fiche-voile", role: "dialog", "aria-modal": "true", "aria-label": `Étage ${etage.etage}`, onclick: (e) => { if (e.target === e.currentTarget) fermer(); } },
+    h("div", { class: "fiche-jeu" },
+      h("button", { type: "button", class: "fiche-fermer", "aria-label": "Fermer", onclick: fermer }, "✕"),
+      roster, panneau));
+}
+
+function resumeMoitie(r) {
+  if (!r) return "";
+  const v = Math.round(r.victoire * 100);
+  return `${r.cycles.med} cycle(s) écoulé(s) (de ${r.cycles.p10} à ${r.cycles.p90}) · victoire ${v} %${r.ko ? ` · ${r.ko} à terre` : ""}`;
+}
+
+/** Simule les équipes placées par le joueur (12 combats par moitié) et calcule les étoiles. */
+async function simulerEquipes(ctx, saison, etage, parties, eq) {
+  const [ennemis, capacites, calage, corruption, boss] = await Promise.all(["ennemis", "capacites", "calage", "corruption", "boss"].map((f) => charger(`data/modes/${f}.json`)));
+  const DATA = { ennemis, capacites, calage, corruption, boss };
+  const persos = persosPourCalcul(ctx.compte);
+  const equipes = parties.map((p, k) => {
+    const { team } = equipePourSim(eq[k], persos);
+    return simulerMoitie(team, "chaos", p.niv, p.moitie, DATA, 12, 7 + k * 101);
+  });
+  const total = equipes.reduce((t, r) => t + r.cycles.med, 0);
+  const cyclesMax = equipes[0].cyclesMax * equipes.length;
+  const etoiles = objectifsDe("chaos", etage).map((o) => {
+    if (o.type === "restants") return equipes.every((r) => r.victoire >= 0.5) && cyclesMax - total >= o.valeur;
+    if (o.type === "ko") return equipes.every((r) => r.ko === 0 && r.victoire >= 0.5);
+    return false;
+  });
+  return { equipes, total, etoiles };
+}

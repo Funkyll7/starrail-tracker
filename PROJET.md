@@ -1000,6 +1000,10 @@ Piste ouverte : le modèle boss est juste à ×1, alors que le mode rencontre de
 
 Demande : « va jusqu'au bout pour trouver la meilleure des meilleures teams ». `BUDGET_MODE_MS` = Infinity, `chercherPartieMode` sans budget d'évaluations ni limite de pas (montée jusqu'à l'optimum local de chaque départ), 100 candidats par partie (40 avant), `TOP` = Infinity (tous les sets et cônes retenus au tri croisés). Durée mesurée sur 1 cœur (Mémoire du chaos) : ~7 min (avant ~17 s) ; divisée par le nombre de cœurs dans le navigateur.
 
+### 1.48.0 — Salle de l'oubli façon jeu (2026-12-03)
+
+Nouveau `assets/js/ui/salle.js` (onglet par défaut du mode « Salle de l'oubli », ex-Mémoire du chaos ; l'ancienne page reste sous « Données ») : navigation verticale Mémoire du chaos / Xianzhou (saison 900) / Belobog (saison 100), menu déroulant doré des saisons datées, chemin de cristaux (CSS clip-path, hauteur en sinus) avec numéro et 3 étoiles = objectifs atteints par la dernière simulation de l'étage. Fiche d'étage en voile plein écran : roster du compte (clic = place sélectionnée ou première libre), effet, objectifs, « Configuration de l'équipe » avec `selectStats()` (nouveau dans scenario.js), une ligne par moitié (tête du boss > élite > plus gros PV, niveau, Types recommandés, 4 places), « Simuler mes équipes » (`simulerMoitie`, 12 combats par moitié) et la recherche automatique existante (`blocSimulation`) repliée. Le message « la simulation de ce mode n'existe pas encore » (faux) est retiré.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

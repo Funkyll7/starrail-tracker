@@ -138,6 +138,13 @@ export function blocScenario(ctx, surChange) {
     grille);
 }
 
+/** Menu « stats simulées » seul (mes reliques / guides / builds choisis), pour la Salle de l'oubli. */
+export function selectStats(surChange) {
+  const s = lireScenario();
+  return h("select", { class: "select-jeu", "aria-label": "Stats simulées", onchange: (e) => { const n = lireScenario(); n.stats = e.target.value; ecrire(n); surChange(); } },
+    SOURCES_STATS.map(([v, t]) => h("option", { value: v, selected: (s.stats || "reliques") === v }, t)));
+}
+
 /** Bandeau rappelant le scénario actif au-dessus d'un résultat. */
 export function bandeauScenario(compte) {
   const lib = libelleScenario(compte);

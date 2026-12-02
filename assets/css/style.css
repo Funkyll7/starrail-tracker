@@ -629,3 +629,90 @@ img, svg, video { max-width: 100%; }
 .grille-build { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .4rem; margin: .4rem 0; }
 .form-build { display: grid; gap: .5rem; margin-top: .6rem; }
 .sets-mode { display: block; font-size: .72rem; color: var(--muted); max-width: 11rem; line-height: 1.25; }
+
+/* ===================== Salle de l'oubli (façon jeu) ===================== */
+.salle { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 12px; min-height: 460px; border-radius: 18px; overflow: hidden;
+  background: radial-gradient(ellipse at 55% 35%, rgba(120, 170, 255, .35), transparent 55%), radial-gradient(circle at 50% 40%, #1d3a7a 0%, #0c1638 45%, #070b1c 100%); border: 1px solid var(--line); }
+.salle::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: radial-gradient(1px 1px at 12% 20%, #fff, transparent), radial-gradient(1px 1px at 70% 15%, #cfe3ff, transparent), radial-gradient(1.5px 1.5px at 85% 70%, #fff, transparent), radial-gradient(1px 1px at 30% 80%, #bcd, transparent), radial-gradient(1px 1px at 55% 60%, #fff, transparent); }
+.salle-nav { display: flex; flex-direction: column; gap: 10px; padding: 14px 8px; background: rgba(5, 8, 22, .55); z-index: 1; }
+.salle-nav-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 78px; padding: 8px 4px; border-radius: 14px; border: 1px solid transparent; background: none; color: var(--muted); cursor: pointer; font-size: .7rem; text-align: center; }
+.salle-nav-icone { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-size: 1.3rem; background: radial-gradient(circle, #6a4fb8, #2a1f55); color: #e9ddff; box-shadow: 0 0 0 2px rgba(255,255,255,.12); }
+.salle-nav-btn[aria-current="page"] { color: var(--gold-2); border-color: rgba(227, 191, 134, .5); background: rgba(227, 191, 134, .08); }
+.salle-nav-btn[aria-current="page"] .salle-nav-icone { box-shadow: 0 0 0 2px var(--gold), 0 0 14px rgba(227,191,134,.5); }
+.salle-centre { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 16px 16px 12px 4px; min-width: 0; }
+.salle-surtitre { margin: 0; color: var(--gold); font-size: .8rem; letter-spacing: .04em; }
+.salle-titre { margin: 2px 0 4px; font-size: 1.5rem; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.salle-lieu { display: inline-block; padding: 2px 10px; background: #3b7be0; color: #fff; font-size: .78rem; border-radius: 2px; }
+.salle-entete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.salle-entete .salle-surtitre, .salle-entete .salle-titre { flex-basis: 100%; }
+.menu-jeu { position: relative; margin-left: auto; z-index: 3; }
+.menu-jeu-btn { display: flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(227,191,134,.6); background: linear-gradient(180deg, rgba(40,36,30,.95), rgba(20,18,16,.95)); color: var(--gold-2); cursor: pointer; font-weight: 600; }
+.menu-jeu-btn small { color: var(--muted); font-weight: 400; }
+.menu-jeu-liste { position: absolute; right: 0; top: calc(100% + 6px); width: min(360px, 80vw); max-height: 320px; overflow-y: auto; margin: 0; padding: 6px; list-style: none; border-radius: 14px; background: rgba(18, 18, 22, .97); border: 1px solid rgba(227,191,134,.4); box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+.menu-jeu-liste button { display: flex; flex-direction: column; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.menu-jeu-liste button:hover, .menu-jeu-liste button[aria-selected="true"] { background: rgba(227,191,134,.14); color: var(--gold-2); }
+.menu-jeu-liste small { color: var(--muted); }
+.salle-chemin { display: flex; align-items: center; gap: 4px; overflow-x: auto; padding: 30px 6px 14px; flex: 1; scroll-snap-type: x proximity; }
+.cristal { position: relative; flex: 0 0 auto; width: 120px; height: 190px; border: 0; background: none; cursor: pointer; scroll-snap-align: center; transform: translateY(calc(sin(var(--i) * 1.3rad) * 26px)); transition: transform .2s; }
+.cristal:hover, .cristal:focus-visible { transform: translateY(calc(sin(var(--i) * 1.3rad) * 26px - 6px)) scale(1.05); }
+.cristal-forme { position: absolute; left: 12px; top: 0; width: 76px; height: 128px; clip-path: polygon(38% 0, 88% 14%, 100% 46%, 70% 100%, 22% 88%, 0 40%); filter: drop-shadow(0 0 12px rgba(120, 180, 255, .55));
+  background: linear-gradient(135deg, #e9f4ff 0%, #79b7ff 22%, #2860d8 48%, #9cd0ff 62%, #1a3c9a 82%, #0b1f5e 100%); }
+.cristal-1 .cristal-forme { clip-path: polygon(30% 0, 100% 10%, 84% 62%, 52% 100%, 8% 72%, 0 22%); transform: rotate(-8deg); }
+.cristal-2 .cristal-forme { clip-path: polygon(50% 0, 92% 30%, 80% 100%, 26% 92%, 4% 48%, 20% 12%); transform: rotate(10deg); }
+.cristal-num { position: absolute; left: 52px; top: 108px; font-size: 1.9rem; font-weight: 700; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.7); }
+.cristal-etoiles { position: absolute; left: 50px; top: 150px; display: flex; gap: 3px; font-size: 1.05rem; }
+.cristal-etoiles .on { color: var(--gold); text-shadow: 0 0 6px rgba(227,191,134,.8); }
+.cristal-etoiles .off { color: rgba(255,255,255,.25); }
+.salle-bas { display: flex; align-items: center; gap: 14px; justify-content: flex-end; }
+.salle-total { font-size: 1.5rem; color: var(--gold-2); font-weight: 700; }
+.salle-total small { font-size: .9rem; color: var(--muted); }
+/* Fiche d'un étage */
+.fiche-voile { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 12px; background: rgba(3, 6, 18, .72); backdrop-filter: blur(3px); }
+.fiche-jeu { position: relative; display: grid; grid-template-columns: minmax(220px, 380px) minmax(0, 1fr); width: min(1100px, 100%); max-height: 92vh; overflow: hidden; border-radius: 16px; border: 1px solid var(--line-fort);
+  background: linear-gradient(90deg, rgba(12, 18, 40, .97), rgba(16, 26, 58, .97)); box-shadow: 0 20px 60px rgba(0,0,0,.7); }
+.fiche-fermer { position: absolute; right: 10px; top: 8px; z-index: 2; width: 36px; height: 36px; border: 0; background: none; color: #fff; font-size: 1.4rem; cursor: pointer; }
+.fiche-roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; align-content: start; padding: 14px; overflow-y: auto; background: rgba(0,0,0,.25); }
+.roster-perso { position: relative; padding: 0; aspect-ratio: 1; border-radius: 8px; overflow: hidden; border: 2px solid transparent; cursor: pointer; background: linear-gradient(180deg, var(--r4-haut), var(--r4-bas)); }
+.roster-perso.rarete-5 { background: linear-gradient(180deg, var(--r5-haut), var(--r5-bas)); }
+.roster-perso img { width: 100%; height: 100%; object-fit: cover; }
+.roster-perso.pris { border-color: var(--gold); opacity: .55; }
+.roster-niv { position: absolute; left: 0; right: 0; bottom: 0; font-size: .6rem; background: rgba(0,0,0,.6); color: #fff; }
+.salle-panneau { padding: 18px 20px; overflow-y: auto; min-width: 0; max-width: none; width: auto; }
+.salle-panneau h3 { margin: 0 30px 8px 0; }
+.fiche-buff { color: var(--text); line-height: 1.45; }
+.fiche-objectifs { list-style: none; padding: 0; margin: 4px 0 10px; }
+.fiche-objectifs li { display: flex; gap: 8px; padding: 6px 10px; margin-bottom: 4px; border-radius: 6px; background: rgba(255,255,255,.05); }
+.obj-etoile { color: rgba(255,255,255,.3); }
+.fiche-objectifs li.atteint .obj-etoile { color: var(--gold); }
+.fiche-config { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .85rem; }
+.select-jeu { padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(227,191,134,.5); background: #15161c; color: var(--gold-2); }
+.ligne-equipe { display: grid; grid-template-columns: 28px 58px minmax(90px, 1fr) auto auto; align-items: center; gap: 10px; padding: 8px 10px; margin: 6px 0; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.04); }
+.ligne-num { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.1); font-weight: 700; }
+.tete-ennemi { width: 56px; height: 56px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: radial-gradient(circle, #3b2a5a, #151022); border: 2px solid rgba(227,191,134,.5); }
+.tete-ennemi img { width: 100%; height: 100%; object-fit: cover; }
+.ligne-infos { display: flex; flex-direction: column; }
+.ligne-niv { font-weight: 700; }
+.ligne-types small { color: var(--muted); font-size: .7rem; }
+.ligne-types div { display: flex; gap: 2px; }
+.ligne-places { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.place { width: 50px; height: 50px; padding: 0; border-radius: 50%; overflow: hidden; border: 2px dashed rgba(255,255,255,.3); background: rgba(255,255,255,.06); color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+.place img { width: 100%; height: 100%; object-fit: cover; }
+.place-pleine { border-style: solid; border-color: var(--gold); }
+.place-sel { border-color: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.ligne-res { grid-column: 1 / -1; margin: 2px 0 0; font-size: .82rem; color: var(--accent); }
+.fiche-actions { display: flex; align-items: center; gap: 12px; margin: 10px 0; flex-wrap: wrap; }
+.fiche-total { color: var(--gold-2); }
+.fiche-auto summary { cursor: pointer; color: var(--gold); margin: 6px 0; }
+@media (max-width: 760px) {
+  .salle { grid-template-columns: 1fr; }
+  .salle-nav { flex-direction: row; justify-content: center; }
+  .fiche-jeu { grid-template-columns: 1fr; }
+  .fiche-roster { max-height: 34vh; }
+  .ligne-equipe { grid-template-columns: 26px 48px 1fr; }
+  .ligne-types, .ligne-places { grid-column: 1 / -1; justify-content: flex-start; }
+}
+.place { position: relative; }
+.place img, .roster-perso img { position: relative; z-index: 1; }
+.place-nom, .roster-nom { position: absolute; inset: 0; display: grid; place-items: center; font-size: .62rem; color: #fff; text-align: center; padding: 2px; line-height: 1.1; }

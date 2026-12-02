@@ -16,6 +16,7 @@ import { rendreEquipes } from "./equipes.js";
 import { rendrePalier } from "./palier.js";
 import { rendreTop3 } from "./top3.js";
 import { rendreRuns } from "./runs.js";
+import { rendreSalle } from "./salle.js";
 
 /** Emblèmes originaux (traits dorés), un par mode. */
 const EMBLEMES = {
@@ -27,7 +28,7 @@ const EMBLEMES = {
 
 /** Les modes, dans l'ordre de l'accueil. `id` = clé de data/modes/index.json. */
 export const MODES = [
-  { id: "chaos", nom: "Mémoire du chaos", lieu: "Salle de l'oubli", resume: "12 salles · 2 équipes · victoire en peu de cycles" },
+  { id: "chaos", nom: "Salle de l'oubli", lieu: "Mémoire du chaos · Xianzhou · Belobog", resume: "Mémoire du chaos (12 étages, 2 équipes) et les mémoires de Xianzhou et de Belobog" },
   { id: "fiction", nom: "Fiction pure", lieu: "Salle de l'oubli", resume: "4 niveaux · 2 équipes · score par vagues d'ennemis" },
   { id: "ombre", nom: "Fantômes de l'apocalypse", lieu: "Salle de l'oubli", resume: "4 niveaux · 2 nœuds · score contre un boss", simule: true },
   { id: "arbitrage", nom: "Arbitrage d'anomalie", lieu: "Défi ultime", resume: "3 Cavaliers puis le Roi en échec · ennemis niv. 95", boss: true },
@@ -139,8 +140,10 @@ const SOUS_ONGLETS_OMBRE = {
 
 export function rendreMode(ctx, vue, id) {
   const m = MODES.find((x) => x.id === id) || MODES[2];
-  const sous = m.simule ? SOUS_ONGLETS_OMBRE : { saison: { titre: "Saison", rendre: (c, corps) => rendreSaison(c, corps, m.id) } };
-  const actif = sous[ctx.sous] ? ctx.sous : m.simule ? "equipes" : "saison";
+  const sous = m.simule ? SOUS_ONGLETS_OMBRE
+    : m.id === "chaos" ? { salle: { titre: "Salle de l'oubli", rendre: rendreSalle }, saison: { titre: "Données", rendre: (c, corps) => rendreSaison(c, corps, m.id) } }
+    : { saison: { titre: "Saison", rendre: (c, corps) => rendreSaison(c, corps, m.id) } };
+  const actif = sous[ctx.sous] ? ctx.sous : m.simule ? "equipes" : m.id === "chaos" ? "salle" : "saison";
   const entete = h("section", { class: "entete-mode" },
     h("button", { type: "button", class: "lien-retour", onclick: () => ctx.aller("accueil") }, "‹ Accueil"),
     emblemeMode(m.id, "embleme embleme-petit"),
@@ -152,6 +155,5 @@ export function rendreMode(ctx, vue, id) {
       Object.entries(sous).map(([k, o]) => h("button", { type: "button", "aria-current": k === actif ? "page" : "false", onclick: () => ctx.aller(`mode-${m.id}`, { sous: k }) }, o.titre))));
   const corps = h("div", { class: "corps-mode" });
   vue.append(entete, corps);
-  if (!m.simule) corps.append(h("p", { class: "aide bloc" }, "La simulation de ce mode n'existe pas encore : tu y trouves la saison, ses étages, ses effets et les stats des ennemis (données du jeu 4.7)."));
   sous[actif].rendre(ctx, corps);
 }
