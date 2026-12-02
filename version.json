@@ -1,10 +1,17 @@
 {
-  "version": "1.44.1",
+  "version": "1.44.2",
   "date": "2026-12-02",
   "notes": [
-    "Arbitrage, Cavalier II : le Brasérosaure suit le jeu (Chauffage du four à chaque attaque ou DoT subi ; à 6 cumuls, Accident de cuisine sur sa propre équipe au lieu de Grillade sur la tienne). L'équipe Achéron / Kafka ne meurt plus."
+    "Ombre, nœud 1 : Lavage vapeur du conducteur martyr (DGT +30 %, 2 / 4 cumuls d'Antibactérien à −44 % / −22 %) et Pommy allié (80 Panache → −1 cumul ; sortie du Lavage = 10 % des PV max), chiffres du wiki."
   ],
   "historique": [
+    {
+      "version": "1.44.2",
+      "date": "2026-12-02",
+      "notes": [
+        "Ombre, nœud 1 : Lavage vapeur du conducteur martyr (DGT +30 %, 2 / 4 cumuls d'Antibactérien à −44 % / −22 %) et Pommy allié (80 Panache → −1 cumul ; sortie du Lavage = 10 % des PV max), chiffres du wiki."
+      ]
+    },
     {
       "version": "1.44.1",
       "date": "2026-12-02",

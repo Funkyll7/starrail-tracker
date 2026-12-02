@@ -203,11 +203,45 @@
   ]
  },
  "Le conducteur martyr": {
-  "simule": "non (Ombre)",
+  "simule": "partiel (Lavage vapeur, Pommy ; Escadron Aurora et Faiblesse protégée non simulés)",
   "mecanique": "Lavage vapeur : DGT infligés +, cumuls d'Antibactérien durable (DGT subis −, robustesse figée) ; Pommy en alliage allié (1 charge par Panache gagné, 80 charges → ATQ renforcée qui retire 1 cumul) ; Escadron Aurora : immunité du même type que le membre, Faiblesse protégée.",
   "aRelever": [
    "Nombre de cumuls d'Antibactérien et réduction par cumul"
-  ]
+  ],
+  "ia": {
+   "1": [
+    "Mode stérilisation haute température",
+    "Cisailles de la rectification psychique",
+    "Purge sans angle mort"
+   ],
+   "2": [
+    "Mode stérilisation haute température",
+    "Cisailles de la rectification psychique",
+    "Puissance du savon",
+    "Préparation du service...",
+    "Nettoyage saturé"
+   ],
+   "source": "hypothèse : Lavage vapeur en 1re action de chaque phase, puis à chaque tour de rotation"
+  },
+  "lavage": {
+   "dgt": 0.3,
+   "cumuls": {
+    "1": 2,
+    "2": 4
+   },
+   "reduc": {
+    "1": 0.44,
+    "2": 0.22
+   },
+   "sortie": 0.1,
+   "charges": 80,
+   "panache": {
+    "Purge sans angle mort": 1,
+    "Nettoyage saturé": 1,
+    "Puissance du savon": 1
+   },
+   "source": "wiki Fandom (The Long-Suffering Conductor) : Lavage vapeur DGT infligés +30 %, 2 / 4 cumuls d'Antibactérien à −44 % / −22 % de DGT subis chacun en phase 1 / 2, sortie = 10 % des PV max ; Pommy allié : 80 charges (1 par Panache gagné) → ATQ renforcée qui retire 1 cumul. allthings.how : Purge / Savon / Nettoyage accordent 1 Panache. ATQ normale du Pommy et Escadron Aurora non simulés."
+  }
  },
  "Chevalier d'argent de la galanterie vertueuse": {
   "simule": "non (Ombre)",

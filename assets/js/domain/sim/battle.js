@@ -8847,11 +8847,26 @@ function tickCB(s, u) {
   u.cb = garde;
 }
 
+/** Pommy allié (Le conducteur martyr) : 1 charge par Panache ; 80 charges → −1 Antibactérien ; plus aucun → sortie du Lavage, 10 % PV max. */
+function pommyCharge(s, n) {
+  for (const e of s.enc.champ) {
+    const lv = e.alive && e.lavage > 0 && e.bossData && e.bossData.lavage;
+    if (!lv) continue;
+    e.pommy = (e.pommy || 0) + n;
+    while (e.lavage > 0 && e.pommy >= lv.charges) {
+      e.pommy -= lv.charges;
+      e.lavage -= 1;
+      if (e.lavage === 0) { s.enc.blesser(e, e.max * lv.sortie); s.say(`${e.nom} quitte le Lavage vapeur`); }
+    }
+  }
+}
+
 /** Panache gagné par l'équipe. */
 function gainPanache(s, n) {
   if (s.enc && s.enc.cfg.fever && n > 0) feverJauge(s, 2); // « À chaque obtention de Panache : +2 valeur de combat »
   if (!s.elation || !s.elation.length || !(n > 0)) return;
   s.panache += n;
+  if (s.enc) pommyCharge(s, n);
   const sw = s.get("sw999");
   if (sw) swScore(s, sw, n);
   const ai = s.get("aion");
@@ -10744,6 +10759,7 @@ function facteurEnnemi(enc, e) {
   if (e.ruptureSpeciale && e.broken) f *= 1 + e.ruptureSpeciale.vuln;
   if (e.reducCumuls > 0 && e.bossData && e.bossData.reducCumuls) f *= 1 - e.bossData.reducCumuls.v * e.reducCumuls;
   if (e.frenesieOn) f *= 1 - e.bossData.frenesie.reduc; // Frénésie de reproduction : DGT subis réduits
+  if (e.lavage > 0) f *= Math.max(0, 1 - (e.bossData.lavage.reduc[e.phase] || e.bossData.lavage.reduc["1"]) * e.lavage); // Antibactérien durable
   return f;
 }
 
@@ -10882,7 +10898,7 @@ function attaqueEnnemie(s, e, c) {
     : null;
   // ATQ de l'ennemi : Rapport bananacadémique (+20 %, 1 tour), Royaume supra-humain (DGT +10 % par cumul).
   const pe = e.invocateur && e.invocateur.bossData && e.invocateur.bossData.peinture;
-  const atqE = e.atq * (1 + ((e.buffs.rapportAtq || 0) > 0 ? e.rapportAtqV || 0 : 0)) * (1 + (pe ? pe.dgt * (e.royaume || 0) : 0));
+  const atqE = e.atq * (1 + ((e.buffs.rapportAtq || 0) > 0 ? e.rapportAtqV || 0 : 0)) * (1 + (pe ? pe.dgt * (e.royaume || 0) : 0)) * (e.lavage > 0 ? 1 + e.bossData.lavage.dgt : 1);
   const robBouclier = /Si la cible possède un bouclier, réduit (?:à la place )?sa propre robustesse/i.test(texte) ? (c.params || []).find((x) => x >= 30) / 3 : 0;
   const coup = (a, mult, nb = 1) => {
     const m = reparti ? mult / Math.max(1, nb) : mult;
@@ -11026,6 +11042,8 @@ function iaNommee(s, e, CAP) {
   e.iSeq += 1;
   const c = capNommee(e, CAP, nom);
   if (!c) return;
+  if (nom === "Mode stérilisation haute température" && bd.lavage) { e.lavage = bd.lavage.cumuls[e.phase] || bd.lavage.cumuls["1"]; s.say(`${e.nom} : Lavage vapeur (${e.lavage} Antibactérien)`); return; }
+  if (bd.lavage && bd.lavage.panache[nom]) { attaqueEnnemie(s, e, c); gainPanache(s, bd.lavage.panache[nom]); return; }
   if (nom === "Allumage du four" && bd.four) { e.fourCharge = true; s.say(`${e.nom} : Allumage du four`); return; }
   if (nom === "Peinture d'horreurs oniriques" && bd.peinture) return peinture(s, e, CAP);
   if (nom === "Festin sacrificiel" && bd.devoration) return festin(s, e);

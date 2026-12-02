@@ -982,6 +982,10 @@ Résultats à ×1 → nouveau calage (`calage.json`) : Mémoire du chaos ×6 →
 
 L'IA générique faisait tourner toutes ses capacités offensives, dont Grillade (620 % sur toute l'équipe) **et** Accident de cuisine (600 %, qui frappe en jeu sa propre équipe) : l'équipe DoT du Cavalier II mourait vers 440 VA. `boss.json` : entrée `four` (seuil 6) ; `encCoup` : +1 Chauffage par attaque subie (une fois par action) ou DoT subi, action immédiate (Allumage) au seuil hors charge ; `iaNommee` : fin de charge = Grillade si < 6 cumuls, sinon Accident de cuisine sur sa propre équipe. Cavalier II à ×3 : plus aucun allié à terre, avancement 15 % → 81 % (perd encore aux cycles, Murata 2 phases non atteint à temps). DÉF −30 % de l'Accident non simulée.
 
+### 1.44.2 — Ombre nœud 1 : Lavage vapeur et Pommy (2026-12-02)
+
+`boss.json` « Le conducteur martyr » : `lavage` (wiki Fandom : +30 % de DGT, 2 / 4 cumuls à −44 % / −22 % en phase 1 / 2, sortie 10 % PV max ; Pommy 80 charges, 1 par Panache) ; `pommyCharge()` appelé par `gainPanache()`. Lavage en 1re action de rotation (hypothèse : le wiki dit seulement « périodiquement »). Non simulés : ATQ normale du Pommy (Panache), Escadron Aurora (immunités, Faiblesse protégée). Effet à ×1 faible (870 → 982 points pour 3 752) : calage Ombre ×42 inchangé.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,
