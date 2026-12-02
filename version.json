@@ -1,10 +1,17 @@
 {
-  "version": "1.55.1",
+  "version": "1.55.2",
   "date": "2026-12-02",
   "notes": [
-    "Fiche d'étage : plus de nom écrit derrière les portraits (seulement si l'image ne charge pas) ; niveau sur un bandeau net."
+    "Mémoires de Xianzhou et de Belobog : les cristaux affichent leur numéro (au lieu de « null »)."
   ],
   "historique": [
+    {
+      "version": "1.55.2",
+      "date": "2026-12-02",
+      "notes": [
+        "Mémoires de Xianzhou et de Belobog : les cristaux affichent leur numéro (au lieu de « null »)."
+      ]
+    },
     {
       "version": "1.55.1",
       "date": "2026-12-02",
