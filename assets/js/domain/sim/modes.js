@@ -41,7 +41,20 @@ const AV_OMBRE = 2000;
  * Joue une moitié n fois. team : [{kit, st}] ; niv : l'étage / le niveau ; mode : chaos | fiction | ombre | arbitrage.
  * Renvoie la distribution des résultats (p10 / médiane / p90).
  */
-export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1) {
+/** Bénédictions de l'Ombre simulées (nom du jeu → clé du moteur). */
+const BUFFS_OMBRE = { "Chute de la cité des démons": "chute", "Heure magique": "heure", "Innervation": "innervation", "Force inarrêtable": "force", "Force irrésistible": "momentum" };
+
+export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, buffOmbre = undefined) {
+  if (mode === "ombre" && buffOmbre === undefined && niv.buffsNoeud) {
+    // Ombre : le joueur choisit 1 des 3 bénédictions du nœud → on garde la meilleure pour l'équipe.
+    const cles = niv.buffsNoeud.map((b) => BUFFS_OMBRE[b.nom]).filter(Boolean);
+    let best = null;
+    for (const k of cles.length ? cles : [null]) {
+      const r = simulerMoitie(team, mode, niv, moitie, DATA, n, seed0, k);
+      if (!best || r.points.med > best.points.med) best = { ...r, buffOmbre: k };
+    }
+    return best;
+  }
   const cycles = niv.cycles || niv.tours || CYCLES_PAR_MODE[mode] || 10;
   const limite = mode === "ombre" ? AV_OMBRE : 150 + 100 * (cycles - 1);
   const vagues = vaguesDe(moitie, DATA.ennemis);
@@ -58,11 +71,12 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1) 
     facteur: (DATA.calage && ((DATA.calage.parMode || {})[mode] || DATA.calage.facteurDegats)) || 1,
     elitesSeules: /Sous bonne garde/.test(parts),
     fever: niv.fever ? { buff: niv.fever.buff || buffFever(team) } : null,
+    buffOmbre: buffOmbre || null,
     buffRoi: niv.buffsRoi ? buffRoi(team, niv.buffsRoi) : "",
   };
   const res = [];
   for (let i = 0; i < n; i++) {
-    const b = new Battle(team, null, { rencontre: cfg, ptsTechnique: undefined }, seed0 + i);
+    const b = new Battle(team, cfg.buffOmbre || null, { rencontre: cfg, ptsTechnique: undefined }, seed0 + i);
     const r = runRencontre(b, DATA.capacites, limite);
     let points = r.points;
     if (mode === "ombre") {
@@ -171,13 +185,15 @@ export function moitiesDe(mode, saison, niv, difficulte = "normal") {
   }
   if (mode === "fiction" && saison.type === "Fever") niv = { ...niv, fever: { buffs: saison.buffsAuChoix } };
   const sup = difficulte === "stellaire" ? (saison.etages || []).find((e) => e.etage === 99) : null;
-  if (!sup) return (niv.moities || []).map((m) => ({ niv, moitie: m }));
+  // Ombre : une liste de 3 bénédictions au choix par nœud (nœud 1, nœud 2, nœud supplémentaire).
+  const bn = (i) => (mode === "ombre" && Array.isArray((saison.buffsAuChoix || [])[i]) ? { buffsNoeud: saison.buffsAuChoix[i] } : {});
+  if (!sup) return (niv.moities || []).map((m, i) => ({ niv: { ...niv, ...bn(i) }, moitie: m }));
   // Mode stellaire : les deux moitiés de l'étage + le nœud supplémentaire, avec la bénédiction de
   // l'étage partout, la réserve de cycles du nœud supplémentaire (45 en Mémoire du chaos, partagée)
   // et ses objectifs (« au moins 33 cycles restants »…).
   const commun = { cycles: sup.cycles || niv.cycles, tours: sup.tours || niv.tours, buff: niv.buff || sup.buff, objectifs: sup.objectifs, stellaire: true };
-  const l = (niv.moities || []).map((m) => ({ niv: { ...niv, ...commun }, moitie: m }));
-  for (const m of sup.moities || []) l.push({ niv: { ...sup, ...commun, saisonId: saison.id, fever: niv.fever, particularites: sup.particularites }, moitie: m, supplementaire: true });
+  const l = (niv.moities || []).map((m, i) => ({ niv: { ...niv, ...commun, ...bn(i) }, moitie: m }));
+  for (const m of sup.moities || []) l.push({ niv: { ...sup, ...commun, saisonId: saison.id, fever: niv.fever, particularites: sup.particularites, ...bn(l.length) }, moitie: m, supplementaire: true });
   return l;
 }
 

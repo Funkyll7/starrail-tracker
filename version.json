@@ -1,10 +1,17 @@
 {
-  "version": "1.44.2",
+  "version": "1.45.0",
   "date": "2026-12-02",
   "notes": [
-    "Ombre, nœud 1 : Lavage vapeur du conducteur martyr (DGT +30 %, 2 / 4 cumuls d'Antibactérien à −44 % / −22 %) et Pommy allié (80 Panache → −1 cumul ; sortie du Lavage = 10 % des PV max), chiffres du wiki."
+    "Ombre : la bénédiction de chaque nœud est maintenant simulée (la meilleure des 3 pour l'équipe) : Chute de la cité des démons, Heure magique, Force inarrêtable, Innervation, Force irrésistible. Elles n'étaient jamais appliquées."
   ],
   "historique": [
+    {
+      "version": "1.45.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Ombre : la bénédiction de chaque nœud est maintenant simulée (la meilleure des 3 pour l'équipe) : Chute de la cité des démons, Heure magique, Force inarrêtable, Innervation, Force irrésistible. Elles n'étaient jamais appliquées."
+      ]
+    },
     {
       "version": "1.44.2",
       "date": "2026-12-02",

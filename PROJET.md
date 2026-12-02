@@ -986,6 +986,10 @@ L'IA générique faisait tourner toutes ses capacités offensives, dont Grillade
 
 `boss.json` « Le conducteur martyr » : `lavage` (wiki Fandom : +30 % de DGT, 2 / 4 cumuls à −44 % / −22 % en phase 1 / 2, sortie 10 % PV max ; Pommy 80 charges, 1 par Panache) ; `pommyCharge()` appelé par `gainPanache()`. Lavage en 1re action de rotation (hypothèse : le wiki dit seulement « périodiquement »). Non simulés : ATQ normale du Pommy (Panache), Escadron Aurora (immunités, Faiblesse protégée). Effet à ×1 faible (870 → 982 points pour 3 752) : calage Ombre ×42 inchangé.
 
+### 1.45.0 — Bénédictions de l'Ombre (2026-12-02)
+
+Cause trouvée d'une grosse part de l'écart de l'Ombre : en mode rencontre, la bénédiction choisie par nœud n'était jamais appliquée (`installerRencontre` remettait `s.buff` à `cfg.buff`, jamais rempli). `moitiesDe` attache `buffsNoeud` (liste n° du nœud dans `saison.buffsAuChoix`) ; `simulerMoitie` essaie chaque bénédiction simulée et garde la meilleure (`r.buffOmbre`). Ajouts au moteur : « chute » (DGT de compétence et d'ultime +50 %, +10 Panache par ultime) et « heure » (Allégresse +10/20/30/60 % selon le nombre de persos de l'Allégresse). Nœud 1 à ×1 : 982 → 2 429 points (réel 3 752 ; ~×2,5 suffirait). Nœud 2 (Guide de la putréfaction) : l'équipe Castorice meurt vers 340 VA en mode rencontre (le boss n'y a pas son modèle : Rêve de mort, Bulle, Parfum) → calage Ombre ×42 gardé tant que ce nœud n'est pas fait.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

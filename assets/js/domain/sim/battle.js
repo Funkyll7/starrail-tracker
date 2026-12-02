@@ -485,6 +485,7 @@ export class Battle {
   /** Après l'ultime d'un allié : effets de cône déclenchés par l'ultime. */
   apresUlt(a) {
     if (this.enc && this.enc.panacheUlt && !a.mem) gainPanache(this, this.enc.panacheUlt); // bénédiction de l'étage
+    if (this.buff === "chute" && !a.mem) gainPanache(this, 10); // Chute de la cité des démons : +10 Panache par ultime
     if (this.enc && this.enc.roi === "joie" && !a.mem && !a.joieRoi) { a.joieRoi = true; gainPanache(this, 30); } // Joie suprême (1 fois par perso)
     if (this.enc && this.enc.pa && !a.mem) paUltAllie(this, a);
     if (a.lcSoinUlt) this.heal(a, a.max * a.lcSoinUlt); // Défense
@@ -880,6 +881,7 @@ export class Battle {
     }
     for (const x of this.allies) if (x.lcPsm && (x.buffs.psm || 0) > 0) dmg += x.lcPsm;
     if (kind === "skill" && this.buff === "innervation") dmg += 0.3;
+    if ((kind === "skill" || kind === "ult") && this.buff === "chute") dmg += 0.5; // Ombre : Chute de la cité des démons
     if (this.buff === "momentum" && (a.buffs.mom || 0) > 0) cd += 0.4;
     let vulnEla = 0;
     if (this.elation && this.elation.length) {
@@ -8775,6 +8777,8 @@ function initAllegresse(s) {
   s.elation = el;
   s.facettes = 0;
   if (!el.length) return;
+  // Ombre : Heure magique — Allégresse de tous les alliés +10 / 20 / 30 / 60 % selon 1 / 2 / 3 / 4 persos de l'Allégresse.
+  if (s.buff === "heure") for (const x of s.allies) x.elation = (x.elation || 0) + [0, 0.1, 0.2, 0.3, 0.6][Math.min(4, el.length)];
   for (const u of el) u.cb = [];
   s.panache = el.length;
   const aha = new U({ name: "aha", elem: "quantum", hp: 1, spd: 100, energy: null });
@@ -10635,7 +10639,7 @@ class Rencontre {
 function installerRencontre(s, cfg) {
   const enc = new Rencontre(s, cfg);
   s.enc = enc;
-  s.buff = cfg.buff || null;
+  s.buff = cfg.buff || cfg.buffOmbre || null;
   const def = (k, get, set) => Object.defineProperty(s, k, { get, set: set || (() => {}), configurable: true, enumerable: true });
   def("pool", () => enc.pvTotal(), (v) => { const d = enc.pvTotal() - v; if (d > 0) enc.degats("boss", d); });
   def("H", () => enc.pvMaxTotal());
