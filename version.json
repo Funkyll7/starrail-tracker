@@ -1,13 +1,17 @@
 {
-  "version": "1.44.0",
+  "version": "1.44.1",
   "date": "2026-12-02",
   "notes": [
-    "Multiplicateurs de calage divisés par 2 à 3 : Mémoire du chaos ×6 → ×2, Fiction pure ×4 → ×2.",
-    "DoT en mode rencontre : Arcanes du Cygne noir sur chaque ennemi, zone de Hysilens (8 DGT par ennemi), E1 de Hysilens (2e instance), détonations de Kafka par cible (75 % / 50 %), E2 de Kafka +33 %, Érosion de Juste de la patience, DoT subis comptés en vulnérabilité.",
-    "Arbitrage : vrais PV et ATQ des ennemis (table du jeu manquante : PV ×4 à ×13).",
-    "Soigneurs : soin en urgence sous 50 % de PV, même quand les DPS manquent de points de compétence."
+    "Arbitrage, Cavalier II : le Brasérosaure suit le jeu (Chauffage du four à chaque attaque ou DoT subi ; à 6 cumuls, Accident de cuisine sur sa propre équipe au lieu de Grillade sur la tienne). L'équipe Achéron / Kafka ne meurt plus."
   ],
   "historique": [
+    {
+      "version": "1.44.1",
+      "date": "2026-12-02",
+      "notes": [
+        "Arbitrage, Cavalier II : le Brasérosaure suit le jeu (Chauffage du four à chaque attaque ou DoT subi ; à 6 cumuls, Accident de cuisine sur sa propre équipe au lieu de Grillade sur la tienne). L'équipe Achéron / Kafka ne meurt plus."
+      ]
+    },
     {
       "version": "1.44.0",
       "date": "2026-12-02",

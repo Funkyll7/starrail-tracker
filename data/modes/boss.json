@@ -280,5 +280,21 @@
    "source": "jeu : Avertissement menaçant [5] (5 cumuls de Tourbillon), Vortex [3,5, 0,5, …] (plus de cumuls = plus de DGT : +50 % d'ATQ par cumul, hypothèse), Contre de couple [1,5] à chaque attaque d'un allié (1 fois par allié et par tour), −1 cumul ; Rupture : tous les cumuls perdus. Corrosion (PV perdus non soignables) non simulée."
   },
   "simule": "partiel (Corrosion non simulée)"
+ },
+ "Brasérosaure de la Troupe Chocmar": {
+  "ia": {
+   "1": [
+    "Coup de cuillère à pot",
+    "Flammes du fourneau",
+    "Allumage du four"
+   ],
+   "source": "hypothèse d'ordre"
+  },
+  "four": {
+   "seuil": 6,
+   "accident": 6,
+   "source": "jeu : Four infernal (+1 Chauffage du four à chaque attaque subie ou DoT subi), Cuisine au feu de bois [6] (à 6 cumuls, hors charge : agit immédiatement et utilise Allumage du four), Allumage du four (charge ; à l'action suivante : Grillade [6,2] sur toute l'équipe alliée si moins de 6 cumuls, sinon Accident de cuisine [6] sur toute SON équipe, puis cumuls remis à zéro). DÉF −30 % d'Accident de cuisine non simulée."
+  },
+  "simule": "oui (ordre des capacités en hypothèse)"
  }
 }

@@ -978,6 +978,10 @@ Diagnostic à ×1 (`/tmp/maj/diag.mjs`, DGT par coup et par source) : l'écart n
 
 Résultats à ×1 → nouveau calage (`calage.json`) : Mémoire du chaos ×6 → ×2 (2 / 2 / 8 cycles pour 2 / 3 / 7), Fiction pure ×4 → ×2 (85 135 pour 91 640), Arbitrage ×3 (Cav II perd encore, Cav III 4 pour 5-6), Ombre ×42 inchangé (mécaniques de saison de l'Ombre absentes du mode rencontre).
 
+### 1.44.1 — Brasérosaure de la Troupe Chocmar (2026-12-02)
+
+L'IA générique faisait tourner toutes ses capacités offensives, dont Grillade (620 % sur toute l'équipe) **et** Accident de cuisine (600 %, qui frappe en jeu sa propre équipe) : l'équipe DoT du Cavalier II mourait vers 440 VA. `boss.json` : entrée `four` (seuil 6) ; `encCoup` : +1 Chauffage par attaque subie (une fois par action) ou DoT subi, action immédiate (Allumage) au seuil hors charge ; `iaNommee` : fin de charge = Grillade si < 6 cumuls, sinon Accident de cuisine sur sa propre équipe. Cavalier II à ×3 : plus aucun allié à terre, avancement 15 % → 81 % (perd encore aux cycles, Murata 2 phases non atteint à temps). DÉF −30 % de l'Accident non simulée.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

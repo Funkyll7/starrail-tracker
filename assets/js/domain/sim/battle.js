@@ -10700,6 +10700,17 @@ function encCoup(s, x) {
     e.barrierePleine = false;
   }
   if (x.attack) reactionsAttaque(s, e, x);
+  const four = e.bossData && e.bossData.four;
+  if (four && e.alive && (x.kind === "dot" || x.attack)) {
+    // Brasérosaure : +1 Chauffage du four par attaque subie (une fois par action) ou par DoT subi ;
+    // au seuil, hors charge, il agit immédiatement (Allumage du four).
+    const cle = `${s.t}|${x.owner ? x.owner.name : ""}|${x.kind || ""}`;
+    if (x.kind === "dot" || e.dernierChauffage !== cle) {
+      if (x.attack) e.dernierChauffage = cle;
+      e.chauffage = (e.chauffage || 0) + 1;
+      if (e.chauffage >= four.seuil && !e.fourCharge && !e.fourImmediat) { e.fourImmediat = true; (enc.contres ||= []).push(e); }
+    }
+  }
   // Robustesse et Rupture.
   if (x.attack && e.interruption && e.canal === "cours" && !e.tutorat) { e.canal = "recreation"; s.say(`${e.nom} : Canal de récréation`); }
   if (x.tg > 0 && !(enc.pa && enc.pa.inebranlable) && !(e.barriere > 0)) {
@@ -10996,11 +11007,26 @@ function iaNommee(s, e, CAP) {
     const c = capNommee(e, CAP, "La pluie est née pour tomber");
     if (c) { attaqueEnnemie(s, e, c); return; }
   }
+  if (bd.four && e.fourCharge) {
+    // Fin de la charge : Grillade sur nous, ou Accident de cuisine sur sa propre équipe.
+    e.fourCharge = false;
+    const accident = (e.chauffage || 0) >= bd.four.seuil;
+    e.chauffage = 0;
+    if (accident) {
+      s.say(`${e.nom} : Accident de cuisine`);
+      for (const x of s.enc.champ.filter((y) => y.alive && !y.intouchable)) s.enc.blesser(x, e.atq * bd.four.accident * (1 - x.def / (x.def + 200 + 10 * e.niv)), true);
+    } else {
+      const c = capNommee(e, CAP, "Grillade");
+      if (c) attaqueEnnemie(s, e, c);
+    }
+    return;
+  }
   const liste = bd.ia[e.phase] || bd.ia["1"];
   const nom = liste[e.iSeq % liste.length];
   e.iSeq += 1;
   const c = capNommee(e, CAP, nom);
   if (!c) return;
+  if (nom === "Allumage du four" && bd.four) { e.fourCharge = true; s.say(`${e.nom} : Allumage du four`); return; }
   if (nom === "Peinture d'horreurs oniriques" && bd.peinture) return peinture(s, e, CAP);
   if (nom === "Festin sacrificiel" && bd.devoration) return festin(s, e);
   if (nom === "Gestation de la tempête" && bd.frenesie) return gestation(s, e);
@@ -11276,6 +11302,11 @@ function runRencontre(s, CAP, limiteAV) {
     // Contre-attaques différées (Contre de couple du Serpentes volans) et placement après Incubation.
     while (enc.contres && enc.contres.length && s.allies.some((a) => a.alive)) {
       const e = enc.contres.shift();
+      if (e.fourImmediat) {
+        e.fourImmediat = false;
+        if (e.alive && !e.fourCharge) { e.fourCharge = true; s.say(`${e.nom} : Allumage du four (agit immédiatement)`); }
+        continue;
+      }
       const c = e.alive && e.bossData && e.bossData.tourbillon && capNommee(e, CAP, e.bossData.tourbillon.contre);
       if (c) attaqueEnnemie(s, e, c);
     }
