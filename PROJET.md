@@ -996,6 +996,10 @@ Cause trouvée d'une grosse part de l'écart de l'Ombre : en mode rencontre, la 
 
 Piste ouverte : le modèle boss est juste à ×1, alors que le mode rencontre demande ×2 à ×3 partout (MdC 2, Fiction 2, Arbitrage 3, Ombre nœud 1 2,5) → chercher un écart propre au mode rencontre.
 
+### 1.47.0 — Recherche sans limite (2026-12-03)
+
+Demande : « va jusqu'au bout pour trouver la meilleure des meilleures teams ». `BUDGET_MODE_MS` = Infinity, `chercherPartieMode` sans budget d'évaluations ni limite de pas (montée jusqu'à l'optimum local de chaque départ), 100 candidats par partie (40 avant), `TOP` = Infinity (tous les sets et cônes retenus au tri croisés). Durée mesurée sur 1 cœur (Mémoire du chaos) : ~7 min (avant ~17 s) ; divisée par le nombre de cœurs dans le navigateur.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

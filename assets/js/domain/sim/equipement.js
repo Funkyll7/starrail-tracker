@@ -20,7 +20,7 @@ import { kitPour, coneDe } from "./profils.js";
 import { candidatsCaverne, PLANAIRES, lireConfig, configVersSets, libelleConfig, memeCaverne } from "./sets.js";
 import { coneParId } from "./catalogue-cones.js";
 
-export const TOP = 5;
+export const TOP = Infinity; // tous les sets × tous les cônes retenus au tri sont croisés (plus de coupe à 5)
 
 /** Clé courte d'une hypothèse (cache des évaluations). */
 export function cleHypo(h) {

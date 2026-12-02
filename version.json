@@ -1,11 +1,17 @@
 {
-  "version": "1.46.0",
+  "version": "1.47.0",
   "date": "2026-12-02",
   "notes": [
-    "Ombre, nœud 2 : le Guide de la putréfaction est joué avec son vrai comportement (Rêve de mort −90 %, Bulle, Parfum de mort, Surcharge, bras) et ses PV du jeu, sans multiplicateur : 2 418 / 2 337 points pour tes 2 745-2 849 / 2 368.",
-    "Multiplicateur de l'Ombre : ×42 → ×2,5 (nœud 1 seulement)."
+    "Simulation des modes sans limite : plus de plafond de 25 s ni de nombre d'essais ; chaque recherche d'équipe va jusqu'à ce qu'aucun échange de perso n'améliore, et tous les sets × tous les cônes sont croisés (plus de coupe aux 5 meilleurs). Compter quelques minutes."
   ],
   "historique": [
+    {
+      "version": "1.47.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Simulation des modes sans limite : plus de plafond de 25 s ni de nombre d'essais ; chaque recherche d'équipe va jusqu'à ce qu'aucun échange de perso n'améliore, et tous les sets × tous les cônes sont croisés (plus de coupe aux 5 meilleurs). Compter quelques minutes."
+      ]
+    },
     {
       "version": "1.46.0",
       "date": "2026-12-02",

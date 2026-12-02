@@ -194,7 +194,7 @@ async function rechercheLocaleParallele(propre, ids, progres) {
 /* ------------------------- simulation d'un niveau de mode ------------------------- */
 
 /** Temps maximal visé pour une simulation de mode (le tri des équipements s'arrête au-delà). */
-export const BUDGET_MODE_MS = 25000;
+export const BUDGET_MODE_MS = Infinity; // plus de plafond de temps : la recherche va jusqu'au bout
 
 /** Exécute des tâches { type, data } sur un groupe de workers ; rend les résultats dans l'ordre. */
 function executerSur(pool, taches, surUne = () => {}) {

@@ -259,7 +259,7 @@ export function chercherEquipesMode(args) {
  * Rend les 40 meilleures équipes visitées [{ membres, note }].
  */
 export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
-  const { nRecherche = 3, budget = 260 } = args;
+  const { nRecherche = 3, budget = Infinity } = args; // aucune limite : on va jusqu'à l'optimum local de chaque départ
   const C = contexteMode(args, budgetK || budget);
   const evaluer = (m, n = nRecherche) => C.evaluer(m, k, n, {});
   const ids = idsK || C.ids;
@@ -271,7 +271,7 @@ export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
     let cour = evaluer(dep);
     evals += 1;
     visites.set(dep.slice().sort().join(","), cour);
-    for (let pas = 0; pas < 4 && evals < b; pas++) {
+    for (let pas = 0; evals < b; pas++) {
       let mieux = null;
       for (let i = 0; i < 4 && evals < b; i++) for (const c of ids) {
         if (cour.membres.includes(c) || evals >= b) continue;
@@ -286,14 +286,14 @@ export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
       cour = mieux;
     }
   }
-  return [...visites.values()].sort((a, b2) => b2.note - a.note).slice(0, 40).map((x) => ({ membres: x.membres, note: x.note }));
+  return [...visites.values()].sort((a, b2) => b2.note - a.note).slice(0, 100).map((x) => ({ membres: x.membres, note: x.note }));
 }
 
 /** Étape 1b : meilleure combinaison d'équipes sans perso en double, à partir des candidats de chaque partie. */
 export function combinerEquipesMode(args, candidats) {
   const parties = moitiesDe(args.mode, args.saison, args.niv, args.difficulte);
   const ids = vivier(args.personnages, args.exclus || []);
-  const budget = args.budget || 260;
+  const budget = args.budget || Infinity;
   let best = null;
   const rec = (k, pris, acc, note) => {
     if (k === parties.length) {
