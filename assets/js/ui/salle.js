@@ -192,6 +192,14 @@ function cristal(saison, etage, i, ouvrir) {
 }
 
 /** Ennemi mis en avant pour une moitié : le boss, sinon l'élite, sinon le premier. */
+/** Portrait d'un perso ; le nom n'apparaît (en dessous) que si l'image ne charge pas. */
+function portraitPerso(p) {
+  const im = imgPerso(p);
+  if (!im) return null;
+  im.addEventListener("error", () => { im.parentElement && im.parentElement.classList.add("sans-image"); im.remove(); });
+  return im;
+}
+
 function teteMoitie(moitie, ennemis) {
   const liste = (moitie.vagues || []).flat().map((k) => ennemis[k]).filter(Boolean);
   return liste.sort((a, b) => (RANG[b.rang] || 0) - (RANG[a.rang] || 0) || b.pv - a.pv)[0] || null;
@@ -230,7 +238,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
 
   const roster = h("div", { class: "fiche-roster" }, h("p", { class: "roster-aide" }, etat.place ? `Équipe ${etat.place[0] + 1}, place ${etat.place[1] + 1} : choisis un perso` : "Touche une place puis un perso (ou un perso directement)"), persos.map((p) => h("button", {
     type: "button", class: `roster-perso rarete-${p.rarete || 4}${pris.has(p.id) ? " pris" : ""}`, title: p.nom, onclick: () => choisir(p.id),
-  }, h("span", { class: "roster-nom" }, p.nom), imgPerso(p), h("span", { class: "roster-niv" }, `Niv. ${p.niveau || 80}`))));
+  }, h("span", { class: "roster-nom" }, p.nom), portraitPerso(p), h("span", { class: "roster-niv" }, `Niv. ${p.niveau || 80}`))));
 
   const res = etat.res[cle];
   const lignes = parties.map((p, k) => {
@@ -253,7 +261,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
             // Téléphone : la liste des persos est sous la fiche → on l'amène à l'écran.
             if (etat.place && window.matchMedia("(max-width: 760px)").matches) document.querySelector(".fiche-roster")?.scrollIntoView({ behavior: "smooth", block: "start" });
           } },
-          pp ? [h("span", { class: "place-nom" }, pp.nom.slice(0, 3)), imgPerso(pp)] : h("span", { "aria-hidden": "true" }, "+"));
+          pp ? [h("span", { class: "place-nom" }, pp.nom.slice(0, 3)), portraitPerso(pp)] : h("span", { "aria-hidden": "true" }, "+"));
       })),
       res && res.equipes && res.equipes[k] ? h("p", { class: "ligne-res" }, resumeMoitie(res.equipes[k])) : null);
   });

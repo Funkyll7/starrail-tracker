@@ -1,11 +1,17 @@
 {
-  "version": "1.55.0",
+  "version": "1.55.1",
   "date": "2026-12-02",
   "notes": [
-    "Cristaux, oiseaux de papier et pièces d'échecs officiels (détourés dans des images du jeu) à la place des dessins simplifiés ; Échec et mat en pièce bleue lumineuse.",
-    "Téléphone : à l'Arbitrage, les trois Cavaliers sont alignés sur une ligne sous Échec et mat, centré."
+    "Fiche d'étage : plus de nom écrit derrière les portraits (seulement si l'image ne charge pas) ; niveau sur un bandeau net."
   ],
   "historique": [
+    {
+      "version": "1.55.1",
+      "date": "2026-12-02",
+      "notes": [
+        "Fiche d'étage : plus de nom écrit derrière les portraits (seulement si l'image ne charge pas) ; niveau sur un bandeau net."
+      ]
+    },
     {
       "version": "1.55.0",
       "date": "2026-12-02",

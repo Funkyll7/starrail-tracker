@@ -909,3 +909,7 @@ img, svg, video { max-width: 100%; }
   .piece-nom small { font-size: .9rem; }
   .piece-etoiles { padding: 1px 6px; font-size: .85rem; }
 }
+/* Noms de repli : seulement quand le portrait ne charge pas */
+.roster-nom, .place-nom { display: none; }
+.sans-image > .roster-nom, .sans-image > .place-nom { display: grid; }
+.roster-niv { z-index: 2; background: rgba(0, 0, 0, .72); }
