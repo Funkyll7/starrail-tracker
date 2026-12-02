@@ -1,11 +1,23 @@
 {
-  "version": "1.43.0",
+  "version": "1.44.0",
   "date": "2026-12-02",
   "notes": [
-    "Reliques : sets de 49 persos reconnus sur les captures HoYoLAB (image de chaque pièce comparée à celles du jeu), stats principales des pièces.",
-    "Les sets sont maintenant essayés sur tous ces persos dans les simulations."
+    "Multiplicateurs de calage divisés par 2 à 3 : Mémoire du chaos ×6 → ×2, Fiction pure ×4 → ×2.",
+    "DoT en mode rencontre : Arcanes du Cygne noir sur chaque ennemi, zone de Hysilens (8 DGT par ennemi), E1 de Hysilens (2e instance), détonations de Kafka par cible (75 % / 50 %), E2 de Kafka +33 %, Érosion de Juste de la patience, DoT subis comptés en vulnérabilité.",
+    "Arbitrage : vrais PV et ATQ des ennemis (table du jeu manquante : PV ×4 à ×13).",
+    "Soigneurs : soin en urgence sous 50 % de PV, même quand les DPS manquent de points de compétence."
   ],
   "historique": [
+    {
+      "version": "1.44.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Multiplicateurs de calage divisés par 2 à 3 : Mémoire du chaos ×6 → ×2, Fiction pure ×4 → ×2.",
+        "DoT en mode rencontre : Arcanes du Cygne noir sur chaque ennemi, zone de Hysilens (8 DGT par ennemi), E1 de Hysilens (2e instance), détonations de Kafka par cible (75 % / 50 %), E2 de Kafka +33 %, Érosion de Juste de la patience, DoT subis comptés en vulnérabilité.",
+        "Arbitrage : vrais PV et ATQ des ennemis (table du jeu manquante : PV ×4 à ×13).",
+        "Soigneurs : soin en urgence sous 50 % de PV, même quand les DPS manquent de points de compétence."
+      ]
+    },
     {
       "version": "1.43.0",
       "date": "2026-12-02",

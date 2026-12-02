@@ -119,7 +119,7 @@ CORR = {
     "23002": [("dmg", 3)],
     "23004": [("dmg", 1), ("atkPct", 3)],
     "23005": [("defPct", 3)],
-    "23006": [("spdPct", 3, {"n": 4})],
+    "23006": [("spdPct", 3, {"n": 4}), ("erosion", 1)],  # Érosion : DoT de foudre 60 % ATQ, 1 tour
     "23007": [("cr", 5), ("vuln", 3)],
     "23010": [("dmgSkill", 2), ("dmgUlt", 2), ("dmgFua", 3)],
     "23011": [("dmg", 2, {"equipe": True})],
@@ -150,7 +150,7 @@ CORR = {
     "23044": [("defIgn", 2), ("dmg", 3)],
     "23045": [("atkPct", 6), ("atkPct", 2, {"energieMin": 300})],
     "23046": [("atkPct", 4, {"n": 5})],
-    "23047": [("dmgDot", 4, {"n": 5, "equipe": True}), ("spdPct", 6, {"equipe": True})],
+    "23047": [("vulnDot", 4, {"n": 5, "equipe": True}), ("spdPct", 6, {"equipe": True})],  # Envoûtement : DoT SUBIS +5 % par malus (6 max)
     "23048": [("dmgSkill", 4, {"cible": True})],
     "23050": [("dmgRupture", 2)],
     "23051": [("dmg", 2, {"equipe": True})],

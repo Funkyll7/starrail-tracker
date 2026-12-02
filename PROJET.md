@@ -964,6 +964,20 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   * plat() lit les stats principales relevées (tête manquante = 0 PV plat, pièces +0…).
   * equipement.js : les sets sont essayés dès que les pièces sont relevées, même sans bonus actif.
 
+### 1.44.0 — Multiplicateurs : chasse aux écarts par kit (2026-12-02)
+
+Diagnostic à ×1 (`/tmp/maj/diag.mjs`, DGT par coup et par source) : l'écart n'était pas global mais propre aux équipes. Corrections, toutes tirées des textes du jeu ou des données :
+
+- **DoT en mode rencontre** (`battle.js`) : les clés de DoT « x:boss / x:L / x:R » sont ramenées à l'ennemi réel (Proxy sur `s.dots`), sinon les kits ne retrouvaient jamais leurs DoT (Hysilens posait toujours vent + brûlure, cumuls de Faille perdus). Les DoT frappent l'ennemi où ils sont posés (`d.ennemi`), `detoner(f, cible)` compare par ennemi, `nbDotsSur()` (Prisonnier, nombre de malus).
+- **Cygne noir** : Arcanes propres à chaque ennemi (cumuls, tic à son tour, 180 % aux voisins, cumuls divisés par 2 hors Épiphanie) ; Épiphanie = +25 % de DGT subis pendant le tour de l'ennemi (vulnérabilité), suivie par ennemi (`e.epi`).
+- **Hysilens** : zone limitée à 8 DGT **par ennemi**, compteur remis à zéro au début de son tour et après chaque attaque alliée (avant : 8 au total) ; DGT de zone à 80 % pleins même sur détonation ; E1 = 2e instance du même état (jusqu'à 8 états par ennemi) ; détonation de l'ultime sur tous les ennemis.
+- **Kafka** (kit renforcé, Prydwen) : E2 +33 % ; E1 après chacune de ses attaques, en vulnérabilité ; compétence 75 % sur la cible et 50 % sur les adjacents ; suivi sur sa cible seulement.
+- **Cônes** : Érosion de *Juste de la patience* (DoT de foudre 60 % ATQ) ; Envoûtement du cône de Hysilens en « DoT subis » (vulnérabilité). `vuln_add` ajouté à `hit()`.
+- **Soigneurs** : `reserveSoin(low)` — sous 50 % de PV, le soin prend un PC même si les DPS en manquent (Gallagher ne soignait jamais dans l'équipe DoT).
+- **Arbitrage** : `extraire_modes.py` lit aussi `InfiniteEliteGroup` (absent jusqu'ici) → PV ×4 à ×13 et ATQ ×1,1 des 244 ennemis de l'Arbitrage (avant ×1).
+
+Résultats à ×1 → nouveau calage (`calage.json`) : Mémoire du chaos ×6 → ×2 (2 / 2 / 8 cycles pour 2 / 3 / 7), Fiction pure ×4 → ×2 (85 135 pour 91 640), Arbitrage ×3 (Cav II perd encore, Cav III 4 pour 5-6), Ombre ×42 inchangé (mécaniques de saison de l'Ombre absentes du mode rencontre).
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

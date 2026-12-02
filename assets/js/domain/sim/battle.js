@@ -375,6 +375,8 @@ export class Battle {
           case "prisonnier": u.prisonnier = (u.prisonnier || 0) + v; break;
           case "avanceApresUlt": u.lcAvUlt = (u.lcAvUlt || 0) + v; break;
           case "dotPerso": u.dotPerso = (u.dotPerso || 0) + v; break;
+          case "erosion": u.lcErosion = (u.lcErosion || 0) + v; break; // Juste de la patience : Érosion (DoT de foudre, 1 tour)
+          case "vulnDot": this.g.vulnDotLc = Math.max(this.g.vulnDotLc || 0, v); break; // Envoûtement : DoT subis +X % (vulnérabilité)
           case "cdBouclierEquipe": this.g.recluseCd = (this.g.recluseCd || 0) + v; break;
           case "cavalerie": u.cavalerie = (u.cavalerie || 0) + v; break;
           case "crMemeVoie": if (this.allies.some((x) => x !== u && x.voie && x.voie === u.voie)) u.cr += v; break;
@@ -908,7 +910,7 @@ export class Battle {
     if (a.name === "phainon" && a.khaslana && E(a, 2)) pen += 0.2; // E2 : PÉN de RÉS physique de Khaslana
     if (elem === "quantum" && this.g.archerE2 > 0) pen += 0.2;
     pen += owner.resPen || 0;
-    let vuln = 1 + (g.zone > 0 ? nv(tb, 0.3, "Ultra") : 0) + this.vulnJiaoqiu() + (g.vulnGen || 0) + vulnProie;
+    let vuln = 1 + (g.zone > 0 ? nv(tb, 0.3, "Ultra") : 0) + this.vulnJiaoqiu() + (g.vulnGen || 0) + vulnProie + (o.vuln_add || 0);
     // Braises destructrices (Nœud 2) : DGT de compétence subis +25 %, comidégâts subis +15 % (vulnérabilité).
     if (kind === "skill" && !this.enc) vuln += 0.25;
     if (kind === "elation" && !this.enc) vuln += 0.15;
@@ -1070,7 +1072,7 @@ export class Battle {
     if (g.bsDef > 0) ign += nv(this.get("blackswan"), 0.208, "BPSkill");
     if (owner.name === "castorice" && owner.fleur) ign += 0.3; // cône signature
     // Prisonnier enchaîné 4p : 6 % de DÉF ignorée par DoT sur la cible (3 max).
-    if (owner.prisonnier > 0) ign += 0.06 * Math.min(3, Object.values(this.dots).filter((d) => (d.cible || "boss") === targets[0][0]).length);
+    if (owner.prisonnier > 0) ign += 0.06 * Math.min(3, this.nbDotsSur(targets[0][0]));
     if (g.recluseCd > 0 && (owner.shield || 0) > 0) cd += g.recluseCd; // Ermite des étoiles 4p
     if (a.mem) ign += g.memoIgn || 0;
     if (g.rmult > 0 && E(rmu, 1)) ign += 0.2; // Ruan Mei E1
@@ -1223,9 +1225,14 @@ export class Battle {
       this.gain(a, a.lcEnergieAtt);
       a.lcEnergieAttFait = true;
     }
+    if (attack && owner.lcErosion) {
+      // Juste de la patience : une cible touchée qui n'a pas d'Érosion la reçoit (DoT de foudre
+      // de X % ATQ au début de son tour, 1 tour ; compte comme Stupéfaction).
+      for (const [c] of targets) if (!this.dots[cleDot("erosion", c)]) this.poserDot(cleDot("erosion", c), { src: owner, elem: "light", mult: owner.lcErosion, tours: 1, cible: c });
+    }
     if (attack) {
       this.attacks += 1;
-      this.hysCompteur = 0;
+      this.hysRaz();
       if (hy && hy.alive) hysEtats(this, hy, targets.map((t) => t[0]));
       if (g.alterEgo && owner.name === g.alterEgo) {
         const dh = this.get("danhengpt");
@@ -1261,7 +1268,7 @@ export class Battle {
         }
       }
       // Cygne noir E6 : les attaques des coéquipiers ont 65 % de chances d'ajouter 1 Arcane.
-      if (owner.name !== "blackswan" && E(this.get("blackswan"), 6) && this.rand() < 0.65) ajoutArcanes(this, 1);
+      if (owner.name !== "blackswan" && E(this.get("blackswan"), 6) && this.rand() < 0.65) ajoutArcanes(this, 1, targets.map((t) => t[0]));
       if (this.has("feixiao") && !(a.name === "feixiao" && kind === "ult")) {
         const fx = this.get("feixiao");
         fx.stacks = Math.min(12, fx.stacks + 0.5);
@@ -1286,7 +1293,7 @@ export class Battle {
         this.fuaKafkaEnCours = false;
       }
     }
-    if (attack && a.name === "blackswan" && T(a, 1) && targets.some((t) => t[0] === "boss") && this.rand() < 0.65) ajoutArcanes(this, 5); // trace « Inquiétude viscérale »
+    if (attack && a.name === "blackswan" && T(a, 1) && (this.enc || targets.some((t) => t[0] === "boss")) && this.rand() < 0.65) ajoutArcanes(this, 5, this.enc ? targets.map((t) => t[0]) : ["boss"]); // trace « Inquiétude viscérale »
     // Seele E6 : Volée de papillons → DGT additionnels = 15 % des DGT de son ultime à chaque attaque.
     if (attack && this.g.papillons > 0 && targets.some((t) => t[0] === "boss")) this.pool -= this.g.papillonsDgt || 0;
     if (attack && owner.name !== "seele" && this.has("seele")) {
@@ -1477,7 +1484,7 @@ export class Battle {
     if (g.jq > 0 && E(jq, 6)) pen += 0.03 * this.cumulsJiaoqiu(); // Jiaoqiu E6 : −3 % RÉS par cumul
     // Cygne noir E1 : RÉS au vent (Arcanes = Faille du vent) et à la foudre (Stupéfaction) −25 %.
     if (E(this.get("blackswan"), 1)) {
-      if (elem === "wind" && this.dots.arcanes) pen += 0.25;
+      if (elem === "wind" && (this.dots.arcanes || (this.enc && Object.values(this.dots).some((d) => d.arc)))) pen += 0.25;
       if (elem === "light" && Object.keys(this.dots).some((k) => k.startsWith("choc:"))) pen += 0.25;
       if (elem === "fire" && this.dots.charbons) pen += 0.25;
     }
@@ -1646,7 +1653,8 @@ export class Battle {
 
   /** DGT sur la durée : chaque effet frappe au début du tour du boss. */
   dotsTick(cible = "boss") {
-    this.hysCompteur = 0;
+    this.hysRaz(cible);
+    this.tourEnnemiEnCours = cible;
     for (const [k, d] of Object.entries(this.dots)) {
       if ((d.cible || "boss") !== cible) continue;
       this.dotFrappe(d, 1);
@@ -1654,10 +1662,29 @@ export class Battle {
       d.tours -= 1;
       if (d.tours <= 0) delete this.dots[k];
     }
+    this.tourEnnemiEnCours = null;
+  }
+
+  /** Nombre de DoT sur une cible (emplacement, ou ennemi en mode rencontre). */
+  nbDotsSur(t) {
+    if (this.enc) {
+      const e = this.enc.slot(t);
+      return e ? Object.values(this.dots).filter((d) => d.ennemi === e).length : 0;
+    }
+    return Object.values(this.dots).filter((d) => (d.cible || "boss") === t).length;
+  }
+
+  /** Compteur de la zone de Hysilens (8 DGT au plus par cible) : remis à zéro au début du tour de la cible, ou pour toutes après une attaque alliée. */
+  hysRaz(cle = null) {
+    if (!this.hysCpt || cle === null) this.hysCpt = new Map();
+    else this.hysCpt.delete(cle);
   }
 
   dotFrappe(d, fraction) {
     const src = d.src;
+    // Mode rencontre : le DoT reste sur l'ennemi où il a été posé (les emplacements bougent quand un ennemi tombe).
+    if (this.enc && d.ennemi && !d.ennemi.alive) return;
+    const cible = this.enc && d.ennemi ? this.enc.cleDe(d.ennemi) : d.cible || "boss"; // emplacement actuel de l'ennemi (ou l'ennemi lui-même hors des 3 emplacements)
     const base = (typeof d.mult === "function" ? d.mult(this, d) : d.mult) * src.atk * fraction;
     if (d.choc && E(src, 4)) this.gain(src, 2); // Kafka E4 : +2 énergie à chaque DGT de Stupéfaction
     if (d.guinai && fraction === 1) {
@@ -1666,22 +1693,39 @@ export class Battle {
       this.g.baiserTours = 3;
       if (E(src, 4)) this.gain(src, 2);
     }
-    const bonus = (d.bonus || 0) + (this.g.dotBonus || 0) + (this.g.kafkaE1 > 0 ? 0.3 : 0) + (this.g.epiphanie > 0 ? 0.25 : 0) + (src.dotPerso || 0) + (this.g.dotVuln > 0 ? 0.3 : 0);
+    const bonus = (d.bonus || 0) + (this.g.dotBonus || 0) + (src.dotPerso || 0);
+    // « DoT subis +X % » et « DGT subis pendant leur tour » : vulnérabilité (même catégorie que les
+    // autres DGT subis, additionnée), pas bonus de DGT. Kafka E1 (30 %, après chacune de ses
+    // attaques), Sampo (30 %), Envoûtement du cône de Hysilens (5 % par malus, 30 % max),
+    // Épiphanie du Cygne noir (25 % pendant le tour de l'ennemi).
+    const surCible = this.enc && d.ennemi ? d.ennemi : null;
+    const epi = this.tourEnnemiEnCours && (surCible ? surCible === this.tourEnnemiEnCours && surCible.epi > 0 : this.g.epiphanie > 0);
+    const vulnDot = (this.g.kafkaE1 > 0 ? 0.3 : 0) + (this.g.dotVuln > 0 ? 0.3 : 0) + (this.g.vulnDotLc || 0) + (epi ? 0.25 : 0);
     const e1 = E(this.get("hysilens"), 1) ? 1.16 : 1; // Hysilens E1 : DoT des alliés ×1,16
-    this.hit(src, base, d.elem, [[d.cible || "boss", 1, 0]], { kind: "dot", attack: false, dot: true, dmg_bonus: bonus, def_ign: d.ign ? d.ign(this) : 0, extra_mult: d.rupture ? 1 : e1, rupture: !!d.rupture });
-    // Talent de Cygne noir : chaque instance de DoT a 65 % de chances d'ajouter 1 Arcane.
-    if (this.has("blackswan") && this.rand() < 0.65) ajoutArcanes(this, 1);
-    // Zone de Hysilens : un ennemi qui subit un DoT subit 80 % ATQ de DoT physique en plus.
+    this.hit(src, base, d.elem, [[cible, 1, 0]], { kind: "dot", attack: false, dot: true, dmg_bonus: bonus, vuln_add: vulnDot, def_ign: d.ign ? d.ign(this, d) : 0, extra_mult: d.rupture ? 1 : e1, rupture: !!d.rupture });
+    // Talent de Cygne noir : chaque instance de DoT a 65 % de chances d'ajouter 1 Arcane (à cette cible).
+    if (this.has("blackswan") && !d.arc && this.rand() < 0.65) ajoutArcanes(this, 1, [this.enc ? cible : d.cible || "boss"]);
+    // Zone de Hysilens : chaque DoT subi par un ennemi de la zone → 80 % ATQ de DoT physique sur lui,
+    // 8 fois au plus par cible entre deux remises à zéro (début de son tour, ou attaque d'un allié).
     const hy = this.get("hysilens");
-    if (hy && this.g.hysZone > 0 && !d.hysZone && (this.hysCompteur || 0) < (E(hy, 6) ? 12 : 8)) {
-      this.hysCompteur = (this.hysCompteur || 0) + 1;
-      this.dotFrappe({ src: hy, elem: "phys", mult: nv(hy, 0.8, "Ultra") * (E(hy, 6) ? 1.2 : 1), cible: d.cible || "boss", hysZone: true }, fraction);
+    if (hy && this.g.hysZone > 0 && !d.hysZone) {
+      const cle = surCible || d.cible || "boss";
+      const n = (this.hysCpt && this.hysCpt.get(cle)) || 0;
+      if (n < (E(hy, 6) ? 12 : 8)) {
+        (this.hysCpt ||= new Map()).set(cle, n + 1);
+        this.dotFrappe({ src: hy, elem: "phys", mult: nv(hy, 0.8, "Ultra") * (E(hy, 6) ? 1.2 : 1), cible: d.cible || "boss", ennemi: d.ennemi, hysZone: true }, 1);
+      }
     }
   }
 
-  /** Fait exploser immédiatement les DoT présents (Kafka). */
+  /** Fait exploser immédiatement les DoT présents (tous, ou ceux d'une cible). */
   detoner(fraction, cible = null) {
-    for (const d of Object.values(this.dots)) if (!cible || (d.cible || "boss") === cible) this.dotFrappe(d, fraction);
+    const e = cible && this.enc ? this.enc.slot(cible) : null;
+    if (cible && this.enc && !e) return;
+    for (const d of Object.values(this.dots)) {
+      if (cible && (this.enc ? d.ennemi !== e : (d.cible || "boss") !== cible)) continue;
+      this.dotFrappe(d, fraction);
+    }
   }
 
   poserDot(cle, d) {
@@ -2798,7 +2842,7 @@ KITS.luocha = {
   turn(s, a) {
     luochaUlt(s, a);
     const low = plusBas(s);
-    if (a.cd_skill <= 0 && ((low.hp - low.over) / low.max < 0.5 || low.over > 0) && s.peutPC(1)) {
+    if (a.cd_skill <= 0 && ((low.hp - low.over) / low.max < 0.5 || low.over > 0) && s.peutPC(reserveSoin(low))) {
       s.depensePC();
       const bas = (low.hp - low.over) / low.max < 0.5;
       const soin = (a.atk * nv(a, 0.6, "BPSkill") + nv(a, 800, "BPSkill")) * (1 + a.healB);
@@ -2967,7 +3011,7 @@ KITS.gallagher = {
   turn(s, a) {
     galUlt(s, a);
     const low = plusBas(s);
-    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(1)) {
+    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(reserveSoin(low))) {
       s.depensePC();
       s.heal(low, nv(a, 1600, "BPSkill") * 1.4 * (1 + a.healB));
       s.cibler(a, [low], true);
@@ -3322,7 +3366,8 @@ nihil("pela", "ice", "pela", 1.0);
  * Talent : ATQ de suivi 140 % après l'attaque d'un coéquipier (2 charges, +1 à la fin de
  * son tour, +1 après l'ultime), applique Stupéfaction et fait exploser les DoT à 80 %.
  * Trace : alliés à ≥ 75 % de chances d'app. → ATQ +100 %. E1 : DoT subis +30 % 2 tours
- * après le suivi. E2 : DoT des alliés +25 %.
+ * après chacune de ses attaques (vulnérabilité). E2 : DoT des alliés +33 %. Compétence : DoT de la
+ * cible à 75 %, des adjacents à 50 % ; suivi : DoT de sa cible à 80 % (Prydwen, kit renforcé).
  */
 function stupefier(s, k, cibles) {
   // E6 : multiplicateur +156 %, 1 tour de plus.
@@ -3333,7 +3378,7 @@ function kafkaSuivi(s, k) {
   s.hit(k, k.atk * nv(k, 1.4, "Talent"), "light", [["boss", 1, 10]], { kind: "fua" });
   stupefier(s, k, ["boss"]);
   reveAcheron(s); // Stupéfaction appliquée
-  if (T(k, 3)) s.detoner(0.8); // trace « Épines » : l'ATQ de suivi fait exploser les DoT à 80 %
+  if (T(k, 3)) s.detoner(0.8, "boss"); // trace « Épines » : l'ATQ de suivi fait exploser les DoT de sa cible à 80 %
   if (E(k, 1)) s.g.kafkaE1 = 2;
   s.gain(k, 10);
 }
@@ -3341,6 +3386,7 @@ function kafkaUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
     s.hit(a, a.atk * nv(a, 0.8, "Ultra"), "light", AOE(20), { kind: "ult" });
+    if (E(a, 1)) s.g.kafkaE1 = 2; // E1 : après chacune de ses attaques, DoT subis +30 % 2 tours
     stupefier(s, a, ["boss", "L", "R"]);
     reveAcheron(s);
     s.detoner(1.2);
@@ -3352,7 +3398,7 @@ function kafkaUlt(s, a, free = false) {
 KITS.kafka = {
   make: (s, st) => {
     const u = unit("kafka", "light", st, { energy: 60, ecost: 120, fua: 2 });
-    if (E(u, 2)) s.g.dotBonus = (s.g.dotBonus || 0) + 0.25;
+    if (E(u, 2)) s.g.dotBonus = (s.g.dotBonus || 0) + 0.33; // E2 (version renforcée) : DoT des alliés +33 %
     if (T(u, 1)) s.torture = true; // trace « Torture »
     return u;
   },
@@ -3363,11 +3409,16 @@ KITS.kafka = {
       s.depensePC();
       const m = nv(a, 1.6, "BPSkill");
       s.hit(a, a.atk * m, "light", [["boss", 1, 20], ["L", nv(a, 0.6, "BPSkill") / m, 10], ["R", nv(a, 0.6, "BPSkill") / m, 10]], { kind: "skill" });
-      s.detoner(nv(a, 0.75, "BPSkill"));
+      if (E(a, 1)) s.g.kafkaE1 = 2;
+      // DoT de la cible à 75 %, des cibles adjacentes à 50 %.
+      s.detoner(nv(a, 0.75, "BPSkill"), "boss");
+      s.detoner(nv(a, 0.75, "BPSkill") * (0.5 / 0.75), "L");
+      s.detoner(nv(a, 0.75, "BPSkill") * (0.5 / 0.75), "R");
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
       s.hit(a, a.atk * nv(a, 1, "Normal"), "light", [["boss", 1, 10]], { kind: "basic" });
+      if (E(a, 1)) s.g.kafkaE1 = 2;
       s.gagnePC();
       s.gain(a, 20);
       a.lastBasic = true;
@@ -3385,15 +3436,50 @@ KITS.kafka = {
  * subis pendant le tour ennemi, cumuls non divisés, +1 cumul bonus à 50 %), 120 % zone.
  * Trace : DGT de tous les alliés +60 % de ses chances d'app. (max 72 %).
  */
-function ajoutArcanes(s, n) {
+/** Soigneur : sous 50 % de PV, le soin passe avant les DPS (urgence : pas de réserve de PC). */
+function reserveSoin(low) {
+  return low && (low.hp - (low.over || 0)) / low.max < 0.5 ? 0 : 1;
+}
+
+function ajoutArcanes(s, n, cibles = ["boss"]) {
+  const bs = s.get("blackswan");
+  if (s.enc) {
+    // Mode rencontre : chaque ennemi a ses propres Arcanes (cumuls, tic au début de SON tour).
+    if (!bs) return;
+    for (const c of cibles) {
+      const e = s.enc.slot(c);
+      if (!e) continue;
+      let ajout = n;
+      if (e.epi > 0) for (let i = 0; i < n; i++) if (s.rand() < 0.5) ajout += 1;
+      if (E(bs, 6) && s.rand() < 0.5) ajout += 1; // E6 : 50 % de chances d'1 cumul de plus
+      const cle = `arcanes#${e.id}`;
+      if (!s.dots[cle]) {
+        s.poserDot("arcanes", {
+          src: bs, elem: "wind", tours: 99, cible: s.enc.cleDe(e), ennemi: e, arc: true, n: 0,
+          mult: (b, d) => nv(bs, 2.4, "Talent") + nv(bs, 0.12, "Talent") * Math.min(50, d.n || 0),
+          ign: () => 0.2,
+          tick: (b, d) => {
+            // 180 % ATQ aux ennemis adjacents.
+            const v = b.enc.vivants();
+            const i = v.indexOf(d.ennemi);
+            for (const x of [v[i - 1], v[i + 1]]) if (x && i >= 0) b.hit(bs, bs.atk * nv(bs, 1.8, "Talent"), "wind", [[x, 1, 0]], { kind: "dot", attack: false, dot: true, def_ign: 0.2, dmg_bonus: (b.g.dotBonus || 0) + (bs.dotPerso || 0), vuln_add: (b.g.kafkaE1 > 0 ? 0.3 : 0) + (b.g.dotVuln > 0 ? 0.3 : 0) + (b.g.vulnDotLc || 0), extra_mult: E(b.get("hysilens"), 1) ? 1.16 : 1 });
+            d.n = Math.min(50, d.n || 0);
+            if (!(d.ennemi.epi > 0)) d.n = Math.max(1, Math.floor(d.n / 2));
+          },
+        });
+      }
+      if (s.dots[cle]) s.dots[cle].n = (s.dots[cle].n || 0) + ajout;
+    }
+    s.g.arcanes = Math.max(0, ...Object.values(s.dots).filter((d) => d.arc).map((d) => d.n || 0));
+    return;
+  }
   let ajout = n;
   if (s.g.epiphanie > 0) for (let i = 0; i < n; i++) if (s.rand() < 0.5) ajout += 1;
-  if (E(s.get("blackswan"), 6) && s.rand() < 0.5) ajout += 1; // E6 : 50 % de chances d'1 cumul de plus
+  if (E(bs, 6) && s.rand() < 0.5) ajout += 1; // E6 : 50 % de chances d'1 cumul de plus
   s.g.arcanes = (s.g.arcanes || 0) + ajout;
-  const bs = s.get("blackswan");
   if (bs && !s.dots.arcanes) {
     s.poserDot("arcanes", {
-      src: bs, elem: "wind", tours: 99, cible: "boss",
+      src: bs, elem: "wind", tours: 99, cible: "boss", arc: true,
       mult: (b) => nv(bs, 2.4, "Talent") + nv(bs, 0.12, "Talent") * Math.min(50, b.g.arcanes || 0),
       ign: () => 0.2,
       tick: (b) => {
@@ -3411,6 +3497,7 @@ function bsUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     s.g.epiphanie = 2;
     s.g.bsE4 = false;
+    if (s.enc) for (const e of s.enc.vivants()) e.epi = 2; // Épiphanie sur tous les ennemis, 2 de leurs tours
     reveAcheron(s); // Épiphanie
     s.hit(a, a.atk * nv(a, 1.2, "Ultra"), "wind", AOE(20), { kind: "ult" });
     if (T(a, 2)) s.g.bsDef = 3; // trace « Marc de café » : aussi après l'ultime
@@ -3430,6 +3517,7 @@ KITS.blackswan = {
   },
   ult: bsUlt,
   turn(s, a) {
+    if (s.enc && s.g.epiphanie > 0) s.g.epiphanie -= 1; // mode rencontre : Épiphanie suivie par ennemi (e.epi)
     bsUlt(s, a);
     if (s.peutPC()) {
       s.depensePC();
@@ -3834,11 +3922,17 @@ KITS.archer = {
  * E2 Violon pour toute l'équipe dans la zone ; E4 RÉS −20 % dans la zone.
  */
 const ETATS_HYS = [["vent", "wind"], ["brulure", "fire"], ["choc", "light"], ["saign", "phys"]];
+/** Clé de DoT d'une cible : emplacement (« hys:vent:L ») ou ennemi donné directement (« hys:vent#12 »). */
+const cleDot = (base, c) => (c && typeof c === "object" ? `${base}#${c.id}` : `${base}:${c}`);
 function hysEtats(s, hy, cibles) {
+  // Un état par ennemi touché, en priorité un état qu'il n'a pas ; E1 : une 2e instance du même
+  // état, qui coexiste avec la première (texte du jeu) → jusqu'à 8 instances par ennemi.
   for (const c of cibles) {
-    const libres = ETATS_HYS.filter(([k]) => !s.dots[`hys:${k}:${c}`]);
-    const pris = (libres.length ? libres : ETATS_HYS).slice(0, E(hy, 1) ? 2 : 1);
-    for (const [k, el] of pris) s.poserDot(`hys:${k}:${c}`, { src: hy, elem: el, mult: nv(hy, 0.25, "Talent"), tours: 2, cible: c, etat: k });
+    const libres = ETATS_HYS.filter(([k]) => !s.dots[cleDot(`hys:${k}`, c)]);
+    const [k, el] = libres.length ? libres[0] : ETATS_HYS[(s.hysTour = ((s.hysTour || 0) + 1) % 4)];
+    const d = { src: hy, elem: el, mult: nv(hy, 0.25, "Talent"), tours: 2, cible: c, etat: k };
+    s.poserDot(cleDot(`hys:${k}`, c), { ...d });
+    if (E(hy, 1)) s.poserDot(cleDot(`hys:${k}2`, c), { ...d });
   }
 }
 function hysZone(s, a) {
@@ -3850,7 +3944,7 @@ function hysUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     hysZone(s, a);
     s.hit(a, a.atk * nv(a, 2, "Ultra"), "phys", AOE(20), { kind: "ult" });
-    if (T(a, 2)) s.detoner(1.5, "boss"); // trace « Bulles des banquets »
+    if (T(a, 2)) s.detoner(1.5); // trace « Bulles des banquets » : chaque ennemi touché par l'ultime (zone)
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -4316,7 +4410,7 @@ KITS.bailu = {
     }
     bailuUlt(s, a);
     const low = plusBas(s);
-    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(1)) {
+    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(reserveSoin(low))) {
       s.depensePC();
       let f = 1;
       bailuSoin(s, a, low, nv(a, 0.117, "BPSkill"), nv(a, 312, "BPSkill"), f);
@@ -4532,7 +4626,7 @@ KITS.natasha = {
   turn(s, a) {
     natUlt(s, a);
     const low = plusBas(s);
-    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(1)) {
+    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(reserveSoin(low))) {
       s.depensePC();
       natSoin(s, a, low, nv(a, 0.105, "BPSkill"), nv(a, 280, "BPSkill"));
       if (T(a, 1)) s.dissiper(low); // « Apaisement »
@@ -4857,7 +4951,7 @@ KITS.lynx = {
     }
     lynxUlt(s, a);
     const low = plusBas(s);
-    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(1)) {
+    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(reserveSoin(low))) {
       s.depensePC();
       if (!low.instinct) {
         low.instinct = a.max * (nv(a, 0.075, "BPSkill") + (E(a, 6) ? 0.06 : 0)) + nv(a, 200, "BPSkill");
@@ -6066,7 +6160,7 @@ KITS.huohuo = {
     if (a.divine > 0) a.divine -= 1;
     huoUlt(s, a);
     const low = plusBas(s);
-    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0 || !(a.divine > 0)) && s.peutPC(1)) {
+    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0 || !(a.divine > 0)) && s.peutPC(reserveSoin(low))) {
       s.depensePC();
       const r = a.renforce;
       huoSoin(s, a, low, r ? nv(a, 0.24, "BPSkill") : nv(a, 0.21, "BPSkill"), r ? nv(a, 640, "BPSkill") : nv(a, 560, "BPSkill"));
@@ -6224,7 +6318,7 @@ KITS.fuyuan = {
 /* Nombre de malus portés par le boss (Dr Ratio, Pioneer…) : DoT + états posés par les kits. */
 function nbMalus(s) {
   const g = s.g;
-  let n = Object.values(s.dots).filter((d) => (d.cible || "boss") === "boss").length;
+  let n = s.nbDotsSur("boss");
   for (const k of ["pela", "jq", "bsDef", "lukaVuln", "lent", "apesanteur", "fugueDef", "weltVuln", "prison", "hysVuln", "baiserTours", "luoE6", "avE2", "epiphanie", "embrume", "ratioMalus"]) if (g[k] > 0) n += 1;
   if (g.couture === "boss") n += 1;
   for (const m of g.tech || []) if (m.n > 0) n += 1;
@@ -7121,7 +7215,7 @@ KITS.hyacine = {
     if (a.petrichor > 0 && --a.petrichor === 0) hyaPetrichor(s, a, false);
     hyaUlt(s, a);
     const low = plusBas(s);
-    if ((!s.ica || (low.hp - low.over) / low.max < 0.6) && s.peutPC(1)) {
+    if ((!s.ica || (low.hp - low.over) / low.max < 0.6) && s.peutPC(reserveSoin(low))) {
       s.depensePC();
       hyaIca(s, a);
       for (const x of s.allies) hyaSoin(s, a, x, nv(a, 0.08, "BPSkill"), nv(a, 160, "BPSkill"));
@@ -8289,7 +8383,8 @@ function defReduite(s) {
 
 /** Un DoT d'un de ces types sur la cible ? (Arcanes du Cygne noir : comptent pour les quatre.) */
 function dotSur(s, cible, elems) {
-  return Object.entries(s.dots).some(([k, d]) => (d.cible || "boss") === cible && (k === "arcanes" || elems.includes(d.elem)));
+  const e = s.enc ? s.enc.slot(cible) : null;
+  return Object.entries(s.dots).some(([k, d]) => (s.enc ? e && d.ennemi === e : (d.cible || "boss") === cible) && (k === "arcanes" || d.arc || elems.includes(d.elem)));
 }
 
 /** Multiplicateur d'une condition : 0 (fausse), 1 (vraie), ou un nombre (par bouclier, par Faiblesse). */
@@ -10540,11 +10635,30 @@ function installerRencontre(s, cfg) {
   s.fracPV = () => { let c = enc.slot("boss"); if (c && c.partageAvec) c = c.partageAvec; return c ? c.hp / c.max : 0; };
   s.check = () => {};
   s.dette = () => 0;
+  // DoT par ennemi : les kits écrivent « choc:boss », « hys:vent:L »… ; la clé est ramenée à
+  // l'ennemi qui occupe l'emplacement (« choc#12 »), pour la pose comme pour la lecture, sinon
+  // un kit ne retrouve jamais le DoT qu'il a posé (états de Hysilens, cumuls de Faille du vent).
+  const traduire = (k) => {
+    if (typeof k !== "string") return k;
+    const m = /^(.*):(boss|L|R)$/.exec(k);
+    if (!m) return k;
+    const e = enc.slot(m[2]);
+    return `${m[1]}#${e ? e.id : "-"}`;
+  };
+  const brut = s.dots;
+  s.dots = new Proxy(brut, {
+    get: (t, k) => t[traduire(k)],
+    set: (t, k, v) => { t[traduire(k)] = v; return true; },
+    deleteProperty: (t, k) => { delete t[traduire(k)]; return true; },
+    has: (t, k) => traduire(k) in t,
+  });
   const poser = s.poserDot.bind(s);
   s.poserDot = (cle, d) => {
     if (!d.ennemi) d.ennemi = enc.slot(d.cible || "boss");
     if (!d.ennemi) return;
-    poser(`${cle}#${d.ennemi.id}`, d);
+    if (cle.includes("#")) { poser(cle, d); return; }
+    const m = /^(.*):(boss|L|R)$/.exec(cle);
+    poser(`${m ? m[1] : cle}#${d.ennemi.id}`, d);
   };
   return enc;
 }
@@ -10645,7 +10759,9 @@ function encRupture(s, u, elem, robMax, tgt, facteur) {
 /** Tour d'un ennemi : sortie de Rupture, DoT, gel, puis la capacité suivante de sa séquence d'IA. */
 function tourEnnemi(s, e, CAP) {
   const enc = s.enc;
-  // DoT au début du tour de l'ennemi.
+  // DoT au début du tour de l'ennemi (pendant son tour : Épiphanie du Cygne noir).
+  s.hysRaz(e);
+  s.tourEnnemiEnCours = e;
   for (const [k, d] of Object.entries(s.dots)) {
     if (d.ennemi !== e) continue;
     const slot = enc.cleDe(e);
@@ -10654,8 +10770,10 @@ function tourEnnemi(s, e, CAP) {
     if (d.tick) d.tick(s, d);
     d.tours -= 1;
     if (d.tours <= 0) delete s.dots[k];
-    if (!e.alive) return;
+    if (!e.alive) { s.tourEnnemiEnCours = null; return; }
   }
+  s.tourEnnemiEnCours = null;
+  if (e.epi > 0) e.epi -= 1;
   if (e.intrication) {
     const it = e.intrication;
     enc.blesser(e, it.v * Math.min(5, it.n));

@@ -137,6 +137,11 @@ def base_icone(p):
     return os.path.splitext(os.path.basename(p))[0] if p else None
 MC = {m["MonsterID"]: m for m in charger("MonsterConfig")}
 EG = {e["EliteGroup"]: e for e in charger("EliteGroup")}
+# Groupes d'élite des rencontres « infinies » (Arbitrage, Fiction pure…) : table à part dans le jeu
+# (InfiniteEliteGroup), sans recouvrement d'identifiants avec EliteGroup. Sans elle, ces ennemis
+# gardaient PV et ATQ ×1 (Cavaliers de l'Arbitrage : PV ×8,6 à ×13 et ATQ ×1,1 en réalité).
+for e in charger("InfiniteEliteGroup"):
+    EG.setdefault(e["EliteGroup"], e)
 HL = {(h["HardLevelGroup"], h["Level"]): h for h in charger("HardLevelGroup")}
 ST = {s["StageID"]: s for s in charger("StageConfig")}
 MB = {}
