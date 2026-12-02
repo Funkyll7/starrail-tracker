@@ -874,6 +874,14 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   * DoT posés par la Rupture (Saignement, Brûlure, Stupéfaction, Faille du vent) : ce sont des DGT de
     rupture, sans les bonus de DGT du perso (avant : multipliés par ses +X % DGT, jusqu'à ×3).
 
+- **2026-12-02** — version 1.38.2 : stats de l'équipe de Phaénon relevées sur les captures.
+  * Phaénon : Capitaine des mers déchaînées (4 pièces supposées) + Arène rutilante, base exacte
+    (perso + cône : ATQ 1270, VIT 106). Sunday : Supplice du prêtre + Lushaka, base exacte. Robin VIT 120.
+    Stats affichées identiques à celles déjà enregistrées (ATQ, CRIT, VIT).
+  * Le set « Supplice du prêtre » (nom français) est reconnu comme Épreuve revécue du sacerdos.
+  * Sans multiplicateur, l'équipe de Phaénon (données complètes) met 15 cycles en Mémoire du chaos
+    pour 7 en vrai : écart ×2 environ, contre ×6 pour les équipes dont les cônes / eidolons manquent.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

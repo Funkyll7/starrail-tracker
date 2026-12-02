@@ -1,11 +1,17 @@
 {
-  "version": "1.38.1",
+  "version": "1.38.2",
   "date": "2026-12-02",
   "notes": [
-    "Phaénon et Sunday : cônes signatures S1 enregistrés ; VIT de base du cône comptée pour Khaslana, Soleil ardent seulement pendant la transformation.",
-    "DoT de Rupture sans les bonus de DGT du perso (formule du jeu)."
+    "Équipe de Phaénon : sets et stats de base relevés sur les captures ; « Supplice du prêtre » reconnu."
   ],
   "historique": [
+    {
+      "version": "1.38.2",
+      "date": "2026-12-02",
+      "notes": [
+        "Équipe de Phaénon : sets et stats de base relevés sur les captures ; « Supplice du prêtre » reconnu."
+      ]
+    },
     {
       "version": "1.38.1",
       "date": "2026-12-02",

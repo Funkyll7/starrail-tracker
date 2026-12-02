@@ -63,7 +63,7 @@ export const CAVERNES = [
   { id: "messenger", nom: "Messager du hackerspace", motif: /messag|hackerspace/, deux: "spd",
     quatre: { effets: [{ t: "messager" }] }, pour: ["sunday", "luocha", "ruanmei", "rmc", "tribbie", "robin", "gallagher"],
     aide: "ultime SUR UN ALLIÉ : +12 % VIT à l'équipe 1 tour (Sunday oui ; Luocha, Ruan Mei, Tribbie non)" },
-  { id: "sacerdos", nom: "Épreuve revécue du sacerdos", motif: /sacerdos/, deux: "spd",
+  { id: "sacerdos", nom: "Épreuve revécue du sacerdos", motif: /sacerdos|supplice du pr/, deux: "spd",
     quatre: { effets: [{ t: "sacerdos" }] }, pour: ["sunday"],
     aide: "compétence/ultime sur un allié : +18 % DGT CRIT ×2 à cet allié" },
   { id: "musketeer", nom: "Mousquetaire du blé sauvage", motif: /mousquet|musketeer/, deux: "atk",

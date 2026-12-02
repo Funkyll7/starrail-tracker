@@ -1,6 +1,6 @@
 {
  "version": 1,
- "maj": "2026-12-02T12:55:11.000Z",
+ "maj": "2026-12-02T13:01:40.000Z",
  "source": "préremplissage (captures + import UID du 2026-11-29)",
  "joueur": {
   "uid": "716650153",
@@ -172,7 +172,16 @@
     "nom": "A Grounded Ascent",
     "s": 1
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Supplice du prêtre",
+     "n": 4
+    },
+    {
+     "nom": "Lushaka, les mers englouties",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 4541,
     "atk": 1784,
@@ -181,11 +190,16 @@
     "cr": 10.1,
     "cd": 207.8
    },
-   "base": null,
+   "base": {
+    "hp": 2405.9,
+    "atk": 1116.4,
+    "def": 1062.8,
+    "spd": 96
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "",
-   "maj": "2026-12-02T12:55:11.000Z"
+   "notes": "Captures du 2026-12-02 : cône A Grounded Ascent S1, Supplice du prêtre + Lushaka.",
+   "maj": "2026-12-02T13:01:40.000Z"
   },
   "ruanmei": {
    "id": "ruanmei",
@@ -263,7 +277,7 @@
     "hp": 3795,
     "atk": 4208,
     "def": 1237,
-    "spd": 120.8,
+    "spd": 120,
     "cr": 5.0,
     "cd": 68.1,
     "err": 24.4,
@@ -280,7 +294,7 @@
    "reliques": [],
    "source": "uid",
    "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "maj": "2026-12-02T13:01:40.000Z"
   },
   "aventurine": {
    "id": "aventurine",
@@ -591,7 +605,16 @@
     "nom": "Thus Burns the Dawn",
     "s": 1
    },
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Capitaine des mers déchaînées",
+     "n": 4
+    },
+    {
+     "nom": "Arène rutilante",
+     "n": 2
+    }
+   ],
    "stats": {
     "hp": 3406,
     "atk": 2955,
@@ -600,11 +623,16 @@
     "cr": 66.4,
     "cd": 190.1
    },
-   "base": null,
+   "base": {
+    "hp": 2387.6,
+    "atk": 1270,
+    "def": 1099.9,
+    "spd": 106
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "",
-   "maj": "2026-12-02T12:55:11.000Z"
+   "notes": "Captures du 2026-12-02 : cône Thus Burns the Dawn S1, Capitaine des mers déchaînées (4 pièces supposées, même modèle sur les 4) + Arène rutilante. Base = perso niv. 80 + cône.",
+   "maj": "2026-12-02T13:01:40.000Z"
   },
   "kafka": {
    "id": "kafka",
