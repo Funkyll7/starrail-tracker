@@ -1,10 +1,17 @@
 {
-  "version": "1.38.2",
+  "version": "1.38.3",
   "date": "2026-12-02",
   "notes": [
-    "Équipe de Phaénon : sets et stats de base relevés sur les captures ; « Supplice du prêtre » reconnu."
+    "Vitrine du profil importée : Aha (E1, L'Odyssée de Champi S5), Feixiao, Ruan Mei, Kafka, Dan Heng • PT, Hook, Natasha, March 7th à jour."
   ],
   "historique": [
+    {
+      "version": "1.38.3",
+      "date": "2026-12-02",
+      "notes": [
+        "Vitrine du profil importée : Aha (E1, L'Odyssée de Champi S5), Feixiao, Ruan Mei, Kafka, Dan Heng • PT, Hook, Natasha, March 7th à jour."
+      ]
+    },
     {
       "version": "1.38.2",
       "date": "2026-12-02",

@@ -882,6 +882,14 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   * Sans multiplicateur, l'équipe de Phaénon (données complètes) met 15 cycles en Mémoire du chaos
     pour 7 en vrai : écart ×2 environ, contre ×6 pour les équipes dont les cônes / eidolons manquent.
 
+- **2026-12-02** — version 1.38.3 : import de la vitrine (UID 716650153) par GitHub Actions.
+  * 8 persos mis à jour depuis Mihomo : Kafka, Ruan Mei (Messager 4 pièces), Dan Heng • PT, Feixiao
+    (E0, Exploration de la mer stellaire S5), Aha (E1, L'Odyssée de Champi S5, Actrice des songes
+    étoilés 4 pièces), Hook, Natasha, March 7th (Imaginaire). Aha et March 7th rattachés à leur fiche
+    existante (pas de doublon).
+  * Le lien HoYoLAB (carnet de combat) ne se lit pas sans session HoYoLAB : à la place, faire tourner
+    les persos dans la vitrine du profil (8 à la fois) puis relancer l'import UID.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

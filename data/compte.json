@@ -1,6 +1,6 @@
 {
  "version": 1,
- "maj": "2026-12-02T13:01:40.000Z",
+ "maj": "2026-12-02T13:12:16.280Z",
  "source": "préremplissage (captures + import UID du 2026-11-29)",
  "joueur": {
   "uid": "716650153",
@@ -212,13 +212,15 @@
    "eidolon": 2,
    "cone": {
     "nom": "Reflet du passé",
+    "idJeu": "23019",
     "s": 1,
-    "id": "psim"
+    "niveau": 80,
+    "elevation": 6
    },
    "sets": [
     {
      "nom": "Messager du hackerspace",
-     "n": 2
+     "n": 4
     },
     {
      "nom": "Forge de la lanterne Kalpagni",
@@ -232,19 +234,273 @@
     "spd": 162.3,
     "cr": 10.8,
     "cd": 62.3,
+    "dmg": 0,
     "brk": 219.1,
-    "res": 28.0
+    "err": 0,
+    "ehr": 0,
+    "res": 28.1,
+    "elation": 0
    },
    "base": {
-    "hp": 2145.0,
-    "atk": 1188.9,
+    "hp": 2145.02,
+    "atk": 1188.94,
     "def": 1014.3,
     "spd": 104
    },
-   "reliques": [],
+   "reliques": [
+    {
+     "slot": 1,
+     "nom": "Holoviseur de messager",
+     "set": "Messager du hackerspace",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "subs": [
+      {
+       "k": "hp_pct",
+       "v": 11.66,
+       "n": 3
+      },
+      {
+       "k": "def_pct",
+       "v": 5.4,
+       "n": 1
+      },
+      {
+       "k": "spd",
+       "v": 2.6,
+       "n": 1
+      },
+      {
+       "k": "brk",
+       "v": 18.14,
+       "n": 3
+      }
+     ]
+    },
+    {
+     "slot": 2,
+     "nom": "Bras modifié de messager",
+     "set": "Messager du hackerspace",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 71.97,
+       "n": 2
+      },
+      {
+       "k": "spd",
+       "v": 10.6,
+       "n": 5
+      },
+      {
+       "k": "res",
+       "v": 3.46,
+       "n": 1
+      },
+      {
+       "k": "brk",
+       "v": 5.18,
+       "n": 1
+      }
+     ]
+    },
+    {
+     "slot": 3,
+     "nom": "Sacoche secrète de messager",
+     "set": "Messager du hackerspace",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "def_pct",
+      "v": 54
+     },
+     "subs": [
+      {
+       "k": "def",
+       "v": 16.94,
+       "n": 1
+      },
+      {
+       "k": "spd",
+       "v": 2.6,
+       "n": 1
+      },
+      {
+       "k": "res",
+       "v": 10.37,
+       "n": 3
+      },
+      {
+       "k": "brk",
+       "v": 16.85,
+       "n": 3
+      }
+     ]
+    },
+    {
+     "slot": 4,
+     "nom": "Baskets de par-cool de messager",
+     "set": "Messager du hackerspace",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 71.97,
+       "n": 2
+      },
+      {
+       "k": "def_pct",
+       "v": 5.4,
+       "n": 1
+      },
+      {
+       "k": "res",
+       "v": 14.26,
+       "n": 4
+      },
+      {
+       "k": "brk",
+       "v": 5.18,
+       "n": 1
+      }
+     ]
+    },
+    {
+     "slot": 5,
+     "nom": "Mèche de lanterne-lotus de la forge",
+     "set": "Forge de la lanterne Kalpagni",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "hp_pct",
+      "v": 43.2
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 80.44,
+       "n": 2
+      },
+      {
+       "k": "cr",
+       "v": 5.83,
+       "n": 2
+      },
+      {
+       "k": "cd",
+       "v": 12.31,
+       "n": 2
+      },
+      {
+       "k": "brk",
+       "v": 11.66,
+       "n": 2
+      }
+     ]
+    },
+    {
+     "slot": 6,
+     "nom": "Soie divine du disque enflammé de la forge",
+     "set": "Forge de la lanterne Kalpagni",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "brk",
+      "v": 64.8
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 76.21,
+       "n": 2
+      },
+      {
+       "k": "hp_pct",
+       "v": 4.32,
+       "n": 1
+      },
+      {
+       "k": "atk_pct",
+       "v": 11.23,
+       "n": 3
+      },
+      {
+       "k": "def_pct",
+       "v": 14.04,
+       "n": 3
+      }
+     ]
+    }
+   ],
    "source": "uid",
    "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "maj": "2026-12-02T13:12:16.280Z",
+   "gameId": 1303,
+   "elevation": 6,
+   "traces": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "m201": true,
+    "m202": true,
+    "m203": true,
+    "m204": true,
+    "m205": true,
+    "m206": true,
+    "m207": true,
+    "m208": true,
+    "m209": true,
+    "m210": true
+   },
+   "tracesPanneau": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "m201": true,
+    "m202": true,
+    "m203": true,
+    "m204": true,
+    "m205": true,
+    "m206": true,
+    "m207": true,
+    "m208": true,
+    "m209": true,
+    "m210": true
+   },
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   },
+   "panneau": {
+    "niveau": 80,
+    "elevation": 6,
+    "cone": {
+     "id": null,
+     "nom": "Reflet du passé",
+     "s": 1,
+     "niveau": 80,
+     "elevation": 6
+    }
+   },
+   "kitForce": false,
+   "importeLe": "2026-12-02T13:12:16.280Z"
   },
   "robin": {
    "id": "robin",
@@ -278,11 +534,11 @@
     "atk": 4208,
     "def": 1237,
     "spd": 120,
-    "cr": 5.0,
+    "cr": 5,
     "cd": 68.1,
     "err": 24.4,
     "brk": 43.4,
-    "ehr": 12.0,
+    "ehr": 12,
     "res": 19.4
    },
    "base": {
@@ -354,22 +610,298 @@
    "voie": "Chasse",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
-   "cone": null,
-   "sets": [],
-   "stats": {
-    "hp": 3160,
-    "atk": 2638,
-    "def": 1121,
-    "spd": 137,
-    "cr": 82,
-    "cd": 169.2
+   "eidolon": 0,
+   "cone": {
+    "nom": "Exploration de la mer stellaire",
+    "idJeu": "24001",
+    "s": 5,
+    "niveau": 80,
+    "elevation": 6
    },
-   "base": null,
-   "reliques": [],
-   "source": "captures",
+   "sets": [
+    {
+     "nom": "Vaillance du guerrier du vent",
+     "n": 4
+    },
+    {
+     "nom": "Duran, dynastie des loups",
+     "n": 2
+    }
+   ],
+   "stats": {
+    "hp": 3160.7,
+    "atk": 2638.9,
+    "def": 1121.8,
+    "spd": 137,
+    "cr": 82.1,
+    "cd": 169.2,
+    "dmg": 38.9,
+    "brk": 22.7,
+    "err": 0,
+    "ehr": 13,
+    "res": 8.6,
+    "elation": 0
+   },
+   "base": {
+    "hp": 2000.38,
+    "atk": 1130.72,
+    "def": 851.13,
+    "spd": 112
+   },
+   "reliques": [
+    {
+     "slot": 1,
+     "nom": "Masque de vaillance des cieux éternels",
+     "set": "Vaillance du guerrier du vent",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "subs": [
+      {
+       "k": "cr",
+       "v": 5.18,
+       "n": 2
+      },
+      {
+       "k": "cd",
+       "v": 5.83,
+       "n": 1
+      },
+      {
+       "k": "ehr",
+       "v": 12.96,
+       "n": 3
+      },
+      {
+       "k": "brk",
+       "v": 11.02,
+       "n": 2
+      }
+     ]
+    },
+    {
+     "slot": 2,
+     "nom": "Griffes de vaillance",
+     "set": "Vaillance du guerrier du vent",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "subs": [
+      {
+       "k": "def",
+       "v": 40.22,
+       "n": 2
+      },
+      {
+       "k": "cr",
+       "v": 3.24,
+       "n": 1
+      },
+      {
+       "k": "cd",
+       "v": 30.46,
+       "n": 5
+      },
+      {
+       "k": "res",
+       "v": 4.32,
+       "n": 1
+      }
+     ]
+    },
+    {
+     "slot": 3,
+     "nom": "Plaque de vaillance de l'envol",
+     "set": "Vaillance du guerrier du vent",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "cd",
+      "v": 64.8
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 38.1,
+       "n": 1
+      },
+      {
+       "k": "atk",
+       "v": 33.87,
+       "n": 2
+      },
+      {
+       "k": "hp_pct",
+       "v": 6.91,
+       "n": 2
+      },
+      {
+       "k": "cr",
+       "v": 11.02,
+       "n": 4
+      }
+     ]
+    },
+    {
+     "slot": 4,
+     "nom": "Grèves de vaillance de la chasse",
+     "set": "Vaillance du guerrier du vent",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "subs": [
+      {
+       "k": "hp_pct",
+       "v": 3.46,
+       "n": 1
+      },
+      {
+       "k": "atk_pct",
+       "v": 8.64,
+       "n": 2
+      },
+      {
+       "k": "def_pct",
+       "v": 14.58,
+       "n": 3
+      },
+      {
+       "k": "cr",
+       "v": 9.07,
+       "n": 3
+      }
+     ]
+    },
+    {
+     "slot": 5,
+     "nom": "Tente du ciel doré de Duran",
+     "set": "Duran, dynastie des loups",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "dmg_wind",
+      "v": 38.88
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 38.1,
+       "n": 1
+      },
+      {
+       "k": "atk_pct",
+       "v": 7.34,
+       "n": 2
+      },
+      {
+       "k": "cr",
+       "v": 14.58,
+       "n": 5
+      },
+      {
+       "k": "res",
+       "v": 4.32,
+       "n": 1
+      }
+     ]
+    },
+    {
+     "slot": 6,
+     "nom": "Bride de bête mécanique de Duran",
+     "set": "Duran, dynastie des loups",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 84.68,
+       "n": 2
+      },
+      {
+       "k": "hp_pct",
+       "v": 4.32,
+       "n": 1
+      },
+      {
+       "k": "cd",
+       "v": 18.14,
+       "n": 3
+      },
+      {
+       "k": "brk",
+       "v": 11.66,
+       "n": 2
+      }
+     ]
+    }
+   ],
+   "source": "uid",
    "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "maj": "2026-12-02T13:12:16.280Z",
+   "gameId": 1220,
+   "elevation": 6,
+   "traces": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "m201": true,
+    "m202": true,
+    "m203": true,
+    "m204": true,
+    "m205": true,
+    "m206": true,
+    "m207": true,
+    "m208": true,
+    "m209": true,
+    "m210": true
+   },
+   "tracesPanneau": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "m201": true,
+    "m202": true,
+    "m203": true,
+    "m204": true,
+    "m205": true,
+    "m206": true,
+    "m207": true,
+    "m208": true,
+    "m209": true,
+    "m210": true
+   },
+   "niveauxComp": {
+    "Normal": 5,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   },
+   "panneau": {
+    "niveau": 80,
+    "elevation": 6,
+    "cone": {
+     "id": null,
+     "nom": "Exploration de la mer stellaire",
+     "s": 5,
+     "niveau": 80,
+     "elevation": 6
+    }
+   },
+   "kitForce": false,
+   "importeLe": "2026-12-02T13:12:16.280Z"
   },
   "acheron": {
    "id": "acheron",
@@ -464,7 +996,7 @@
     "def": 947.1,
     "spd": 146.3,
     "cr": 14.3,
-    "cd": 50.0,
+    "cd": 50,
     "dmg": 53.2,
     "ehr": 129.1,
     "brk": 22.6,
@@ -472,7 +1004,7 @@
    },
    "base": {
     "hp": 2039.2,
-    "atk": 1136.0,
+    "atk": 1136,
     "def": 815.9,
     "spd": 102
    },
@@ -570,27 +1102,305 @@
   "aha": {
    "id": "aha",
    "nom": "Aha",
-   "kit": null,
-   "element": "imag",
+   "kit": "aion",
+   "element": "quantum",
    "voie": "Allégresse",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
-   "cone": null,
-   "sets": [],
-   "stats": {
-    "hp": 3128,
-    "atk": 1599,
-    "def": 2084,
-    "spd": 149,
-    "cr": 61,
-    "cd": 194.2
+   "eidolon": 1,
+   "cone": {
+    "nom": "L'Odyssée de Champi",
+    "idJeu": "21064",
+    "s": 5,
+    "niveau": 80,
+    "elevation": 6
    },
-   "base": null,
-   "reliques": [],
-   "source": "captures",
+   "sets": [
+    {
+     "nom": "Actrice des songes étoilés",
+     "n": 4
+    },
+    {
+     "nom": "Moment d'allégresse divin",
+     "n": 2
+    }
+   ],
+   "stats": {
+    "hp": 3779.8,
+    "atk": 1599.2,
+    "def": 1603.4,
+    "spd": 160.6,
+    "cr": 51,
+    "cd": 198.1,
+    "dmg": 0,
+    "brk": 0,
+    "err": 0,
+    "ehr": 8.6,
+    "res": 7.8,
+    "elation": 20
+   },
+   "base": {
+    "hp": 1894.54,
+    "atk": 1155.42,
+    "def": 906.26,
+    "spd": 94
+   },
+   "reliques": [
+    {
+     "slot": 1,
+     "nom": "Masque triste de l'actrice",
+     "set": "Actrice des songes étoilés",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "subs": [
+      {
+       "k": "hp_pct",
+       "v": 7.34,
+       "n": 2
+      },
+      {
+       "k": "cr",
+       "v": 12.64,
+       "n": 4
+      },
+      {
+       "k": "cd",
+       "v": 6.48,
+       "n": 1
+      },
+      {
+       "k": "res",
+       "v": 7.78,
+       "n": 2
+      }
+     ]
+    },
+    {
+     "slot": 2,
+     "nom": "Éventail coloré de l'actrice",
+     "set": "Actrice des songes étoilés",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "subs": [
+      {
+       "k": "def_pct",
+       "v": 5.4,
+       "n": 1
+      },
+      {
+       "k": "spd",
+       "v": 6.9,
+       "n": 3
+      },
+      {
+       "k": "cd",
+       "v": 12.31,
+       "n": 2
+      },
+      {
+       "k": "ehr",
+       "v": 8.64,
+       "n": 2
+      }
+     ]
+    },
+    {
+     "slot": 3,
+     "nom": "Apparat comique de l'actrice",
+     "set": "Actrice des songes étoilés",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "cd",
+      "v": 64.8
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 80.44,
+       "n": 2
+      },
+      {
+       "k": "def_pct",
+       "v": 15.66,
+       "n": 3
+      },
+      {
+       "k": "spd",
+       "v": 7.2,
+       "n": 3
+      },
+      {
+       "k": "cr",
+       "v": 3.24,
+       "n": 1
+      }
+     ]
+    },
+    {
+     "slot": 4,
+     "nom": "Bottes de danse en croissant de l'actrice",
+     "set": "Actrice des songes étoilés",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "subs": [
+      {
+       "k": "atk",
+       "v": 21.17,
+       "n": 1
+      },
+      {
+       "k": "hp_pct",
+       "v": 3.46,
+       "n": 1
+      },
+      {
+       "k": "cr",
+       "v": 9.07,
+       "n": 3
+      },
+      {
+       "k": "cd",
+       "v": 16.85,
+       "n": 3
+      }
+     ]
+    },
+    {
+     "slot": 5,
+     "nom": "Scène éternelle du Moment d'allégresse",
+     "set": "Moment d'allégresse divin",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "def_pct",
+      "v": 54
+     },
+     "subs": [
+      {
+       "k": "atk",
+       "v": 52.92,
+       "n": 3
+      },
+      {
+       "k": "def",
+       "v": 16.94,
+       "n": 1
+      },
+      {
+       "k": "spd",
+       "v": 6.6,
+       "n": 3
+      },
+      {
+       "k": "cd",
+       "v": 10.37,
+       "n": 2
+      }
+     ]
+    },
+    {
+     "slot": 6,
+     "nom": "Accessoire magique du Moment d'allégresse",
+     "set": "Moment d'allégresse divin",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "hp_pct",
+      "v": 43.2
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 76.21,
+       "n": 2
+      },
+      {
+       "k": "atk",
+       "v": 16.94,
+       "n": 1
+      },
+      {
+       "k": "spd",
+       "v": 4.6,
+       "n": 2
+      },
+      {
+       "k": "cr",
+       "v": 9.07,
+       "n": 3
+      }
+     ]
+    }
+   ],
+   "source": "uid",
    "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "maj": "2026-12-02T13:12:16.280Z",
+   "gameId": 1511,
+   "elevation": 6,
+   "traces": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "m201": true,
+    "m202": true,
+    "m203": true,
+    "m204": true,
+    "m205": true,
+    "m206": true,
+    "m207": true,
+    "m208": true,
+    "m209": true,
+    "m210": true
+   },
+   "tracesPanneau": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "m201": true,
+    "m202": true,
+    "m203": true,
+    "m204": true,
+    "m205": true,
+    "m206": true,
+    "m207": true,
+    "m208": true,
+    "m209": true,
+    "m210": true
+   },
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 1,
+    "ElationDamage": 10
+   },
+   "panneau": {
+    "niveau": 80,
+    "elevation": 6,
+    "cone": {
+     "id": null,
+     "nom": "L'Odyssée de Champi",
+     "s": 5,
+     "niveau": 80,
+     "elevation": 6
+    }
+   },
+   "importeLe": "2026-12-02T13:12:16.280Z"
   },
   "phainon": {
    "id": "phainon",
@@ -645,7 +1455,10 @@
    "eidolon": 2,
    "cone": {
     "nom": "Juste de la patience",
-    "s": 1
+    "idJeu": "23006",
+    "s": 1,
+    "niveau": 80,
+    "elevation": 6
    },
    "sets": [
     {
@@ -663,27 +1476,279 @@
     "def": 1078.4,
     "spd": 149.4,
     "cr": 10.8,
-    "cd": 50.0,
-    "dmg": 62.8,
-    "ehr": 77.1,
+    "cd": 50,
+    "dmg": 24,
     "brk": 16.8,
-    "res": 3.4
+    "err": 0,
+    "ehr": 77.2,
+    "res": 3.5,
+    "elation": 0
    },
    "base": {
-    "hp": 2145.0,
-    "atk": 1261.3,
-    "def": 948.2,
+    "hp": 2145.02,
+    "atk": 1261.26,
+    "def": 948.15,
     "spd": 100
    },
-   "reliques": [],
+   "reliques": [
+    {
+     "slot": 1,
+     "nom": "Casque à bec d'aigle",
+     "set": "Aigle de la frontière du crépuscule",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "subs": [
+      {
+       "k": "hp_pct",
+       "v": 7.34,
+       "n": 2
+      },
+      {
+       "k": "atk_pct",
+       "v": 7.34,
+       "n": 2
+      },
+      {
+       "k": "spd",
+       "v": 4.3,
+       "n": 2
+      },
+      {
+       "k": "ehr",
+       "v": 7.78,
+       "n": 2
+      }
+     ]
+    },
+    {
+     "slot": 2,
+     "nom": "Anneau d'envol de l'aigle",
+     "set": "Aigle de la frontière du crépuscule",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "subs": [
+      {
+       "k": "def_pct",
+       "v": 9.72,
+       "n": 2
+      },
+      {
+       "k": "spd",
+       "v": 4.9,
+       "n": 2
+      },
+      {
+       "k": "cr",
+       "v": 5.83,
+       "n": 2
+      },
+      {
+       "k": "ehr",
+       "v": 8.21,
+       "n": 2
+      }
+     ]
+    },
+    {
+     "slot": 3,
+     "nom": "Harnais de costume d'aigle",
+     "set": "Aigle de la frontière du crépuscule",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 76.21,
+       "n": 2
+      },
+      {
+       "k": "hp_pct",
+       "v": 4.32,
+       "n": 1
+      },
+      {
+       "k": "spd",
+       "v": 4.3,
+       "n": 2
+      },
+      {
+       "k": "ehr",
+       "v": 11.66,
+       "n": 3
+      }
+     ]
+    },
+    {
+     "slot": 4,
+     "nom": "Guêtres duveteuses de l'aigle",
+     "set": "Aigle de la frontière du crépuscule",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "subs": [
+      {
+       "k": "def",
+       "v": 19.05,
+       "n": 1
+      },
+      {
+       "k": "atk_pct",
+       "v": 8.64,
+       "n": 2
+      },
+      {
+       "k": "ehr",
+       "v": 15.55,
+       "n": 4
+      },
+      {
+       "k": "res",
+       "v": 3.46,
+       "n": 1
+      }
+     ]
+    },
+    {
+     "slot": 5,
+     "nom": "Phare flamboyant des rivages chantants",
+     "set": "Rives enivrantes",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "dmg_thunder",
+      "v": 38.88
+     },
+     "subs": [
+      {
+       "k": "atk",
+       "v": 61.39,
+       "n": 3
+      },
+      {
+       "k": "def",
+       "v": 19.05,
+       "n": 1
+      },
+      {
+       "k": "spd",
+       "v": 4.3,
+       "n": 2
+      },
+      {
+       "k": "ehr",
+       "v": 11.66,
+       "n": 3
+      }
+     ]
+    },
+    {
+     "slot": 6,
+     "nom": "Sentier des cantiques des rivages chantants",
+     "set": "Rives enivrantes",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 76.21,
+       "n": 2
+      },
+      {
+       "k": "spd",
+       "v": 6.6,
+       "n": 3
+      },
+      {
+       "k": "ehr",
+       "v": 4.32,
+       "n": 1
+      },
+      {
+       "k": "brk",
+       "v": 16.85,
+       "n": 3
+      }
+     ]
+    }
+   ],
    "source": "uid",
    "notes": "",
-   "maj": "2026-11-29T18:20:00.000Z"
+   "maj": "2026-12-02T13:12:16.280Z",
+   "gameId": 1005,
+   "elevation": 6,
+   "traces": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "m201": true,
+    "m202": true,
+    "m203": true,
+    "m204": true,
+    "m205": true,
+    "m206": true,
+    "m207": true,
+    "m208": true,
+    "m209": true,
+    "m210": true
+   },
+   "tracesPanneau": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "m201": true,
+    "m202": true,
+    "m203": true,
+    "m204": true,
+    "m205": true,
+    "m206": true,
+    "m207": true,
+    "m208": true,
+    "m209": true,
+    "m210": true
+   },
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   },
+   "panneau": {
+    "niveau": 80,
+    "elevation": 6,
+    "cone": {
+     "id": null,
+     "nom": "Juste de la patience",
+     "s": 1,
+     "niveau": 80,
+     "elevation": 6
+    }
+   },
+   "kitForce": false,
+   "importeLe": "2026-12-02T13:12:16.280Z"
   },
   "danhengpermansorterrae": {
    "id": "danhengpermansorterrae",
    "nom": "Dan Heng • Permansor Terrae",
-   "kit": null,
+   "kit": "danhengpt",
    "element": "phys",
    "voie": "Préservation",
    "rarete": 5,
@@ -691,7 +1756,10 @@
    "eidolon": 0,
    "cone": {
     "nom": "Une route à jamais paisible",
-    "s": 2
+    "idJeu": "21053",
+    "s": 2,
+    "niveau": 80,
+    "elevation": 6
    },
    "sets": [
     {
@@ -705,25 +1773,278 @@
    ],
    "stats": {
     "hp": 2926.1,
-    "atk": 3037.0,
+    "atk": 3037,
     "def": 1900.9,
     "spd": 149.4,
-    "cr": 11.1,
-    "cd": 119.9,
-    "brk": 29.1,
-    "err": 5.0,
-    "res": 8.2
+    "cr": 11.2,
+    "cd": 120,
+    "dmg": 0,
+    "brk": 29.2,
+    "err": 5,
+    "ehr": 0,
+    "res": 8.2,
+    "elation": 0
    },
    "base": {
-    "hp": 2106.2,
-    "atk": 952.6,
-    "def": 1305.4,
+    "hp": 2106.22,
+    "atk": 952.56,
+    "def": 1305.36,
     "spd": 97
    },
-   "reliques": [],
+   "reliques": [
+    {
+     "slot": 1,
+     "nom": "Fédora à large bord de l'ermite",
+     "set": "Ermite des étoiles",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "subs": [
+      {
+       "k": "atk_pct",
+       "v": 8.21,
+       "n": 2
+      },
+      {
+       "k": "spd",
+       "v": 6.6,
+       "n": 3
+      },
+      {
+       "k": "res",
+       "v": 8.21,
+       "n": 2
+      },
+      {
+       "k": "brk",
+       "v": 5.18,
+       "n": 1
+      }
+     ]
+    },
+    {
+     "slot": 2,
+     "nom": "Montre élégante de l'ermite",
+     "set": "Ermite des étoiles",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "subs": [
+      {
+       "k": "atk_pct",
+       "v": 7.34,
+       "n": 2
+      },
+      {
+       "k": "spd",
+       "v": 2,
+       "n": 1
+      },
+      {
+       "k": "cd",
+       "v": 22.68,
+       "n": 4
+      },
+      {
+       "k": "brk",
+       "v": 6.48,
+       "n": 1
+      }
+     ]
+    },
+    {
+     "slot": 3,
+     "nom": "Manteau brun de l'ermite",
+     "set": "Ermite des étoiles",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 38.1,
+       "n": 1
+      },
+      {
+       "k": "def",
+       "v": 59.27,
+       "n": 3
+      },
+      {
+       "k": "spd",
+       "v": 6.9,
+       "n": 3
+      },
+      {
+       "k": "cr",
+       "v": 2.92,
+       "n": 1
+      }
+     ]
+    },
+    {
+     "slot": 4,
+     "nom": "Bottes en cuir souples de l'ermite",
+     "set": "Ermite des étoiles",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "subs": [
+      {
+       "k": "def",
+       "v": 80.44,
+       "n": 4
+      },
+      {
+       "k": "atk_pct",
+       "v": 8.64,
+       "n": 2
+      },
+      {
+       "k": "cr",
+       "v": 3.24,
+       "n": 1
+      },
+      {
+       "k": "cd",
+       "v": 12.31,
+       "n": 2
+      }
+     ]
+    },
+    {
+     "slot": 5,
+     "nom": "Royaume aquatique de Lushaka",
+     "set": "Lushaka, les mers englouties",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "subs": [
+      {
+       "k": "def",
+       "v": 42.34,
+       "n": 2
+      },
+      {
+       "k": "spd",
+       "v": 2.3,
+       "n": 1
+      },
+      {
+       "k": "cd",
+       "v": 16.85,
+       "n": 3
+      },
+      {
+       "k": "brk",
+       "v": 17.5,
+       "n": 3
+      }
+     ]
+    },
+    {
+     "slot": 6,
+     "nom": "Routes maritimes jumelles de Lushaka",
+     "set": "Lushaka, les mers englouties",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 76.21,
+       "n": 2
+      },
+      {
+       "k": "def_pct",
+       "v": 9.18,
+       "n": 2
+      },
+      {
+       "k": "spd",
+       "v": 4.6,
+       "n": 2
+      },
+      {
+       "k": "cd",
+       "v": 18.14,
+       "n": 3
+      }
+     ]
+    }
+   ],
    "source": "uid",
    "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "maj": "2026-12-02T13:12:16.280Z",
+   "gameId": 1414,
+   "elevation": 6,
+   "traces": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "m201": true,
+    "m202": true,
+    "m203": true,
+    "m204": true,
+    "m205": true,
+    "m206": true,
+    "m207": true,
+    "m208": true,
+    "m209": true,
+    "m210": true
+   },
+   "tracesPanneau": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "m201": true,
+    "m202": true,
+    "m203": true,
+    "m204": true,
+    "m205": true,
+    "m206": true,
+    "m207": true,
+    "m208": true,
+    "m209": true,
+    "m210": true
+   },
+   "niveauxComp": {
+    "Normal": 1,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   },
+   "panneau": {
+    "niveau": 80,
+    "elevation": 6,
+    "cone": {
+     "id": null,
+     "nom": "Une route à jamais paisible",
+     "s": 2,
+     "niveau": 80,
+     "elevation": 6
+    }
+   },
+   "kitForce": false,
+   "importeLe": "2026-12-02T13:12:16.280Z"
   },
   "luciole": {
    "id": "luciole",
@@ -754,8 +2075,8 @@
     "def": 1549.1,
     "spd": 164.5,
     "cr": 7.9,
-    "cd": 50.0,
-    "brk": 177.0,
+    "cd": 50,
+    "brk": 177,
     "ehr": 16.8,
     "res": 21.4
    },
@@ -918,52 +2239,300 @@
   "natasha": {
    "id": "natasha",
    "nom": "Natasha",
-   "kit": null,
+   "kit": "natasha",
    "element": "phys",
    "voie": "Abondance",
    "rarete": 4,
-   "niveau": 80,
+   "niveau": 70,
    "eidolon": 6,
    "cone": null,
-   "sets": [],
+   "sets": [
+    {
+     "nom": "Mousquetaire du blé sauvage",
+     "n": 2
+    }
+   ],
    "stats": {
-    "hp": 1352,
-    "atk": 595,
-    "def": 555,
+    "hp": 1352.2,
+    "atk": 596,
+    "def": 555.5,
     "spd": 98,
     "cr": 10.8,
-    "cd": 54.1
+    "cd": 54.1,
+    "dmg": 0,
+    "brk": 4.1,
+    "err": 0,
+    "ehr": 4.3,
+    "res": 0,
+    "elation": 0
    },
-   "base": null,
-   "reliques": [],
-   "source": "captures",
+   "base": {
+    "hp": 1085.04,
+    "atk": 443.88,
+    "def": 472.65,
+    "spd": 98
+   },
+   "reliques": [
+    {
+     "slot": 1,
+     "nom": "Chapeau en feutre orné de blé de mousquetaire",
+     "set": "Mousquetaire du blé sauvage",
+     "niveau": 0,
+     "rarete": 4,
+     "main": {
+      "k": "hp",
+      "v": 90.32
+     },
+     "subs": [
+      {
+       "k": "def_pct",
+       "v": 3.46,
+       "n": 1
+      },
+      {
+       "k": "brk",
+       "v": 4.15,
+       "n": 1
+      }
+     ]
+    },
+    {
+     "slot": 2,
+     "nom": "Gants en cuir grossier de mousquetaire",
+     "set": "Mousquetaire du blé sauvage",
+     "niveau": 0,
+     "rarete": 4,
+     "main": {
+      "k": "atk",
+      "v": 45.16
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 30.48,
+       "n": 1
+      },
+      {
+       "k": "atk_pct",
+       "v": 3.11,
+       "n": 1
+      }
+     ]
+    },
+    {
+     "slot": 4,
+     "nom": "Santiags à rivets de mousquetaire",
+     "set": "Mousquetaire du blé sauvage",
+     "niveau": 0,
+     "rarete": 4,
+     "main": {
+      "k": "def_pct",
+      "v": 6.91
+     },
+     "subs": [
+      {
+       "k": "def",
+       "v": 16.94,
+       "n": 1
+      },
+      {
+       "k": "cd",
+       "v": 4.15,
+       "n": 1
+      }
+     ]
+    },
+    {
+     "slot": 5,
+     "nom": "Arche céleste du Luofu de Xianzhou",
+     "set": "Flotte de l'éternel",
+     "niveau": 0,
+     "rarete": 4,
+     "main": {
+      "k": "atk_pct",
+      "v": 5.53
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 33.87,
+       "n": 1
+      },
+      {
+       "k": "hp_pct",
+       "v": 3.46,
+       "n": 1
+      },
+      {
+       "k": "cr",
+       "v": 2.59,
+       "n": 1
+      }
+     ]
+    },
+    {
+     "slot": 6,
+     "nom": "Errances de Herta",
+     "set": "Station de scellement spatial",
+     "niveau": 0,
+     "rarete": 5,
+     "main": {
+      "k": "hp_pct",
+      "v": 6.91
+     },
+     "subs": [
+      {
+       "k": "def",
+       "v": 16.94,
+       "n": 1
+      },
+      {
+       "k": "atk_pct",
+       "v": 3.46,
+       "n": 1
+      },
+      {
+       "k": "cr",
+       "v": 3.24,
+       "n": 1
+      },
+      {
+       "k": "ehr",
+       "v": 4.32,
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "source": "uid",
    "notes": "Niveau 70.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "maj": "2026-12-02T13:12:16.280Z",
+   "gameId": 1105,
+   "elevation": 6,
+   "traces": {
+    "1": false,
+    "2": false,
+    "3": false,
+    "m201": false,
+    "m202": false,
+    "m203": false,
+    "m204": false,
+    "m205": false,
+    "m206": false,
+    "m207": false,
+    "m208": false,
+    "m209": false,
+    "m210": false
+   },
+   "tracesPanneau": {
+    "1": false,
+    "2": false,
+    "3": false,
+    "m201": false,
+    "m202": false,
+    "m203": false,
+    "m204": false,
+    "m205": false,
+    "m206": false,
+    "m207": false,
+    "m208": false,
+    "m209": false,
+    "m210": false
+   },
+   "niveauxComp": {
+    "Normal": 1,
+    "BPSkill": 1,
+    "Ultra": 1,
+    "Talent": 1
+   },
+   "panneau": {
+    "niveau": 70,
+    "elevation": 6,
+    "cone": null
+   },
+   "kitForce": false,
+   "importeLe": "2026-12-02T13:12:16.280Z"
   },
   "hook": {
    "id": "hook",
    "nom": "Hook",
-   "kit": null,
+   "kit": "hook",
    "element": "fire",
    "voie": "Destruction",
    "rarete": 4,
-   "niveau": 80,
+   "niveau": 70,
    "eidolon": 6,
    "cone": null,
    "sets": [],
    "stats": {
-    "hp": 1249,
-    "atk": 575,
-    "def": 328,
+    "hp": 1249.4,
+    "atk": 575.4,
+    "def": 328.8,
     "spd": 94,
     "cr": 5,
-    "cd": 50
+    "cd": 50,
+    "dmg": 0,
+    "brk": 0,
+    "err": 0,
+    "ehr": 0,
+    "res": 0,
+    "elation": 0
    },
-   "base": null,
+   "base": {
+    "hp": 1249.44,
+    "atk": 575.4,
+    "def": 328.8,
+    "spd": 94
+   },
    "reliques": [],
-   "source": "captures",
+   "source": "uid",
    "notes": "Niveau 70.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "maj": "2026-12-02T13:12:16.280Z",
+   "gameId": 1109,
+   "elevation": 6,
+   "traces": {
+    "1": false,
+    "2": false,
+    "3": false,
+    "m201": false,
+    "m202": false,
+    "m203": false,
+    "m204": false,
+    "m205": false,
+    "m206": false,
+    "m207": false,
+    "m208": false,
+    "m209": false,
+    "m210": false
+   },
+   "tracesPanneau": {
+    "1": false,
+    "2": false,
+    "3": false,
+    "m201": false,
+    "m202": false,
+    "m203": false,
+    "m204": false,
+    "m205": false,
+    "m206": false,
+    "m207": false,
+    "m208": false,
+    "m209": false,
+    "m210": false
+   },
+   "niveauxComp": {
+    "Normal": 1,
+    "BPSkill": 1,
+    "Ultra": 1,
+    "Talent": 1
+   },
+   "panneau": {
+    "niveau": 70,
+    "elevation": 6,
+    "cone": null
+   },
+   "kitForce": false,
+   "importeLe": "2026-12-02T13:12:16.280Z"
   },
   "fuxuan": {
    "id": "fuxuan",
@@ -1266,20 +2835,302 @@
   "march7thimaginaire": {
    "id": "march7thimaginaire",
    "nom": "March 7th (Imaginaire)",
-   "kit": null,
+   "kit": "march",
    "element": "imag",
    "voie": "Chasse",
    "rarete": 4,
    "niveau": 80,
    "eidolon": 6,
-   "cone": null,
-   "sets": [],
-   "stats": {},
-   "base": null,
-   "reliques": [],
-   "source": "liste",
+   "cone": {
+    "nom": "Jeu d'épée",
+    "idJeu": "21010",
+    "s": 5,
+    "niveau": 80,
+    "elevation": 6
+   },
+   "sets": [
+    {
+     "nom": "Héros de la chanson triomphale",
+     "n": 4
+    },
+    {
+     "nom": "Vie présente d'Izumo et royaume divin de Takama",
+     "n": 2
+    }
+   ],
+   "stats": {
+    "hp": 3432.6,
+    "atk": 2483.9,
+    "def": 1039.3,
+    "spd": 133.3,
+    "cr": 40.3,
+    "cd": 173.8,
+    "dmg": 38.9,
+    "brk": 18.1,
+    "err": 0,
+    "ehr": 8.2,
+    "res": 8.6,
+    "elation": 0
+   },
+   "base": {
+    "hp": 2010.96,
+    "atk": 1040.76,
+    "def": 771.75,
+    "spd": 102
+   },
+   "reliques": [
+    {
+     "slot": 1,
+     "nom": "Couronne triomphale du héros",
+     "set": "Héros de la chanson triomphale",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "hp",
+      "v": 705.6
+     },
+     "subs": [
+      {
+       "k": "def",
+       "v": 16.94,
+       "n": 1
+      },
+      {
+       "k": "hp_pct",
+       "v": 11.23,
+       "n": 3
+      },
+      {
+       "k": "spd",
+       "v": 2,
+       "n": 1
+      },
+      {
+       "k": "cr",
+       "v": 11.99,
+       "n": 4
+      }
+     ]
+    },
+    {
+     "slot": 2,
+     "nom": "Brassards dorés du héros",
+     "set": "Héros de la chanson triomphale",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "atk",
+      "v": 352.8
+     },
+     "subs": [
+      {
+       "k": "hp_pct",
+       "v": 7.34,
+       "n": 2
+      },
+      {
+       "k": "spd",
+       "v": 4.3,
+       "n": 2
+      },
+      {
+       "k": "cr",
+       "v": 5.83,
+       "n": 2
+      },
+      {
+       "k": "ehr",
+       "v": 8.21,
+       "n": 2
+      }
+     ]
+    },
+    {
+     "slot": 3,
+     "nom": "Armure d'or du héros vaillant",
+     "set": "Héros de la chanson triomphale",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "cd",
+      "v": 64.8
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 76.21,
+       "n": 2
+      },
+      {
+       "k": "hp_pct",
+       "v": 7.34,
+       "n": 2
+      },
+      {
+       "k": "res",
+       "v": 8.64,
+       "n": 2
+      },
+      {
+       "k": "brk",
+       "v": 12.96,
+       "n": 2
+      }
+     ]
+    },
+    {
+     "slot": 4,
+     "nom": "Grèves de chasseflamme du héros",
+     "set": "Héros de la chanson triomphale",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "spd",
+      "v": 25.03
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 38.1,
+       "n": 1
+      },
+      {
+       "k": "atk",
+       "v": 63.51,
+       "n": 3
+      },
+      {
+       "k": "cr",
+       "v": 8.75,
+       "n": 3
+      },
+      {
+       "k": "cd",
+       "v": 12.31,
+       "n": 2
+      }
+     ]
+    },
+    {
+     "slot": 5,
+     "nom": "Désastre des kami d'Izumo",
+     "set": "Vie présente d'Izumo et royaume divin de Takama",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "dmg_imaginary",
+      "v": 38.88
+     },
+     "subs": [
+      {
+       "k": "def_pct",
+       "v": 9.72,
+       "n": 2
+      },
+      {
+       "k": "cr",
+       "v": 8.75,
+       "n": 3
+      },
+      {
+       "k": "cd",
+       "v": 11.66,
+       "n": 2
+      },
+      {
+       "k": "brk",
+       "v": 5.18,
+       "n": 1
+      }
+     ]
+    },
+    {
+     "slot": 6,
+     "nom": "Izumo, lames de fin et de commencement",
+     "set": "Vie présente d'Izumo et royaume divin de Takama",
+     "niveau": 15,
+     "rarete": 5,
+     "main": {
+      "k": "atk_pct",
+      "v": 43.2
+     },
+     "subs": [
+      {
+       "k": "hp",
+       "v": 80.44,
+       "n": 2
+      },
+      {
+       "k": "atk",
+       "v": 35.99,
+       "n": 2
+      },
+      {
+       "k": "def_pct",
+       "v": 10.26,
+       "n": 2
+      },
+      {
+       "k": "cd",
+       "v": 11.02,
+       "n": 2
+      }
+     ]
+    }
+   ],
+   "source": "uid",
    "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "maj": "2026-12-02T13:12:16.280Z",
+   "gameId": 1224,
+   "elevation": 6,
+   "traces": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "m201": true,
+    "m202": true,
+    "m203": true,
+    "m204": true,
+    "m205": true,
+    "m206": true,
+    "m207": true,
+    "m208": true,
+    "m209": true,
+    "m210": true
+   },
+   "tracesPanneau": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "m201": true,
+    "m202": true,
+    "m203": true,
+    "m204": true,
+    "m205": true,
+    "m206": true,
+    "m207": true,
+    "m208": true,
+    "m209": true,
+    "m210": true
+   },
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 9,
+    "Ultra": 9,
+    "Talent": 9
+   },
+   "panneau": {
+    "niveau": 80,
+    "elevation": 6,
+    "cone": {
+     "id": null,
+     "nom": "Jeu d'épée",
+     "s": 5,
+     "niveau": 80,
+     "elevation": 6
+    }
+   },
+   "importeLe": "2026-12-02T13:12:16.280Z"
   },
   "qingque": {
    "id": "qingque",
