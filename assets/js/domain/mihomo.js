@@ -45,7 +45,8 @@ const CHAMP_DGT = {
   wind: "wind_dmg",
   fire: "fire_dmg",
   phys: "physical_dmg",
-  lightning: "lightning_dmg",
+  // Mihomo nomme la foudre « thunder_dmg » (vu sur la vitrine du 2026-12-02) : on lit les deux.
+  lightning: ["lightning_dmg", "thunder_dmg"],
 };
 
 /** Champ Mihomo → clé de stat du site (sous-stats et stats principales). */
@@ -110,7 +111,7 @@ export function convertirPerso(c) {
     spd: tot("spd"),
     cr: tot("crit_rate") * 100,
     cd: tot("crit_dmg") * 100,
-    dmg: ((champDgt ? tot(champDgt) : 0) + tot("all_dmg")) * 100,
+    dmg: ([].concat(champDgt || []).reduce((t, f) => t + tot(f), 0) + tot("all_dmg")) * 100,
     brk: tot("break_dmg") * 100,
     err: tot("sp_rate") * 100,
     ehr: tot("effect_hit") * 100,

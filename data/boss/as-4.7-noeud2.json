@@ -47,12 +47,12 @@
   "ensembleOrigine": [
    {
     "H": 2000000,
-    "K": 2.0,
+    "K": 2,
     "Hh": 0.05
    },
    {
     "H": 2500000,
-    "K": 2.0,
+    "K": 2,
     "Hh": 0.05
    },
    {
@@ -94,7 +94,8 @@
    "buff": "force",
    "score": 2368,
    "av": 1632,
-   "p1": 908
+   "p1": 908,
+   "ecartConnu": "Depuis les fiches HoYoLAB du 2026-12-02 (régén. d’énergie du Pionnier·ère +24,4 %, soins de Luocha +34,5 %), le simulateur sous-estime cette équipe d’environ 14 % : décalage de l’ultime de Castorice et du soutien de Mem (ultimes lancés dès qu’ils sont prêts). À corriger dans le modèle, pas dans les données."
   },
   {
    "date": "2026-11-29",

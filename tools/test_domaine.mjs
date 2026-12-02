@@ -148,11 +148,11 @@ ok2("sets génériques et noms du jeu reconnus", () => {
   assert.deepEqual(lireConfig(configVersSets(c)), c);
 });
 
-ok2("Luocha 2p ATQ+VIT → 2p Soins×2 : −12 % ATQ de base, −6 % VIT de base, +20 % soins", () => {
+ok2("Luocha 2p ATQ+VIT → 2p Soins×2 : −12 % ATQ de base, −6 % VIT de base, +20 % soins (en plus de ceux du panneau)", () => {
   const e = equipementHypothetique(P.luocha, { sets: [{ nom: "2p Soins +10 %", n: 2 }, { nom: "2p Soins +10 %", n: 2 }] });
   assert.equal(Number((P.luocha.stats.spd - e.stats.spd).toFixed(2)), Number((101 * 0.06).toFixed(2)));
   assert.ok(e.stats.atk < P.luocha.stats.atk);
-  assert.equal(e.stats.heal, 20);
+  assert.equal(Number(e.stats.heal.toFixed(1)), Number(((P.luocha.stats.heal || 0) + 20).toFixed(1))); // soins du panneau + 20
 });
 
 ok2("Castorice sans son cône signature : PV recalculés, plus de DÉF ignorée", () => {

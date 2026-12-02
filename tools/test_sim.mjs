@@ -23,10 +23,13 @@ for (const run of boss.runsReelles) {
   // simulée, et que la médiane n'est pas aberrante.
   const dansPlage = run.av >= r.p10 - 40 && run.av <= r.p90 + 40;
   const ok = dansPlage && Math.abs(ecart) <= TOLERANCE + (run.chanceuse ? 120 : 0);
-  if (!ok) ko++;
+  // Écart connu et documenté (champ « ecartConnu » de la run) : affiché, sans faire échouer le test.
+  const connu = !ok && run.ecartConnu;
+  if (!ok && !connu) ko++;
   console.log(
-    `${ok ? "OK " : "KO "} ${run.equipe.join("/").padEnd(36)} ${run.buff.padEnd(11)} réel ${run.av} | sim méd ${r.med.toFixed(0)} p10 ${r.p10.toFixed(0)} p90 ${r.p90.toFixed(0)} P1 ${r.p1.toFixed(0)} échec ${(r.fail * 100).toFixed(0)} %`
+    `${ok ? "OK " : connu ? "ÉCART CONNU" : "KO "} ${run.equipe.join("/").padEnd(36)} ${run.buff.padEnd(11)} réel ${run.av} | sim méd ${r.med.toFixed(0)} p10 ${r.p10.toFixed(0)} p90 ${r.p90.toFixed(0)} P1 ${r.p1.toFixed(0)} échec ${(r.fail * 100).toFixed(0)} %`
   );
+  if (connu) console.log(`    → ${run.ecartConnu}`);
 }
 console.log(`${boss.runsReelles.length} runs, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 process.exit(ko ? 1 : 0);

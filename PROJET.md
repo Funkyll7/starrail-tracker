@@ -890,6 +890,22 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   * Le lien HoYoLAB (carnet de combat) ne se lit pas sans session HoYoLAB : à la place, faire tourner
     les persos dans la vitrine du profil (8 à la fois) puis relancer l'import UID.
 
+- **2026-12-02** — version 1.39.0 : fiches HoYoLAB du compte (77 captures).
+  * Eidolons et niveaux de toute la liste « Mes personnages » ; cône (superposition, niveau), stats du
+    panneau et base (perso + cône) pour 52 fiches détaillées. 7 persos ajoutés : Cérydra, Jade, Dr Ratio,
+    Pérégrine (Fugue), Herta, Micha, Yukong. Sunday E0, Louve d'argent Niv. 999 E2, Yao Guang E1.
+  * Niveaux de compétence relevés puis ramenés SANS les bonus d'eidolon (le simulateur les rajoute) :
+    Louve d'argent Niv. 999 compétence 7, Gallagher ultime 8, Welt 2/3/3/3, Dr Ratio 4/6/6/8, Bailu 1/1/1/1…
+    Le Pionnier·ère Souvenir (rmc) n'a pas d'identifiant de jeu dans la fiche : ses niveaux (tous au max)
+    ne sont pas écrits.
+  * Import Mihomo : la foudre s'appelle « thunder_dmg » chez Mihomo ; elle n'était pas lue (Kafka
+    passe de 24 % à 62,9 % de DGT foudre, comme sur son panneau).
+  * Écart connu (test_sim) : Castorice / Sunday / Pionnier·ère / Luocha en Ombre (nœud 2) passe de
+    1544 à 1397 en médiane pour 1632 en vrai. Cause : la régén. d'énergie du Pionnier·ère (+24,4 %) et
+    les soins de Luocha (+34,5 %), désormais connus, décalent l'ultime de Castorice et le soutien de Mem
+    (effet de palier, −72 points). Le modèle lance chaque ultime dès qu'il est prêt ; à revoir.
+  * Les sets de reliques ne figurent pas sur les captures : ceux enregistrés restent inchangés.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

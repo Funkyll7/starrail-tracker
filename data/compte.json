@@ -1,7 +1,7 @@
 {
  "version": 1,
- "maj": "2026-12-02T13:12:16.280Z",
- "source": "préremplissage (captures + import UID du 2026-11-29)",
+ "maj": "2026-12-02T14:55:00.000Z",
+ "source": "préremplissage (captures HoYoLAB + import UID du 2026-12-02)",
  "joueur": {
   "uid": "716650153",
   "pseudo": "Funkyll",
@@ -40,16 +40,29 @@
     "spd": 91,
     "cr": 51.5,
     "cd": 185.1,
-    "dmg": 24.4
+    "dmg": 24.4,
+    "brk": 33.6,
+    "err": 0,
+    "ehr": 0,
+    "res": 3.8,
+    "elation": 0
    },
    "base": {
     "hp": 2900,
+    "atk": 1053,
+    "def": 882,
     "spd": 95
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Corde PV% ; sphère PV%. Traces max.",
-   "maj": "2026-11-29T16:10:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Corde PV% ; sphère PV%. Traces max.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 4,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "rmc": {
    "id": "rmc",
@@ -60,7 +73,12 @@
    "rarete": 5,
    "niveau": 80,
    "eidolon": 6,
-   "cone": null,
+   "cone": {
+    "nom": "Victoire éclair",
+    "idJeu": "21050",
+    "s": 5,
+    "niveau": 80
+   },
    "sets": [
     {
      "nom": "Héros de la chanson triomphale",
@@ -72,18 +90,29 @@
     }
    ],
    "stats": {
-    "hp": 2733,
-    "atk": 1490,
-    "def": 983,
-    "spd": 146,
-    "cr": 23.1,
-    "cd": 221.4
+    "hp": 3413,
+    "atk": 1887,
+    "def": 1237,
+    "spd": 144,
+    "cr": 14.3,
+    "cd": 232.4,
+    "dmg": 0,
+    "brk": 17.4,
+    "err": 24.4,
+    "ehr": 18.1,
+    "res": 0,
+    "elation": 0
    },
-   "base": null,
+   "base": {
+    "hp": 1894,
+    "atk": 1019,
+    "def": 1027,
+    "spd": 103
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "« Funkyll », trace finale Amphoreus.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. « Funkyll », trace finale Amphoreus.",
+   "maj": "2026-12-02T14:55:00.000Z"
   },
   "tribbie": {
    "id": "tribbie",
@@ -117,13 +146,29 @@
     "spd": 93,
     "cr": 55.2,
     "cd": 176.7,
-    "dmg": 10
+    "dmg": 10,
+    "brk": 0,
+    "err": 19.4,
+    "ehr": 22.4,
+    "res": 3.8,
+    "elation": 0
    },
-   "base": null,
+   "base": {
+    "hp": 2000,
+    "atk": 947,
+    "def": 1124,
+    "spd": 96
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "luocha": {
    "id": "luocha",
@@ -133,8 +178,13 @@
    "voie": "Abondance",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
-   "cone": null,
+   "eidolon": 0,
+   "cone": {
+    "nom": "Timing parfait",
+    "idJeu": "21014",
+    "s": 5,
+    "niveau": 80
+   },
    "sets": [
     {
      "nom": "2p ATQ +12 %",
@@ -151,13 +201,31 @@
     "def": 934,
     "spd": 143,
     "cr": 20.5,
-    "cd": 84.9
+    "cd": 84.9,
+    "dmg": 0,
+    "brk": 18.7,
+    "err": 19.4,
+    "ehr": 26.7,
+    "res": 64.8,
+    "elation": 0,
+    "heal": 34.5
    },
-   "base": null,
+   "base": {
+    "hp": 2233,
+    "atk": 1180,
+    "def": 760,
+    "spd": 101
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "Caverne : 2p ATQ % + 2p VIT +6 % (dit le 2026-11-29). Planaire à renseigner.",
-   "maj": "2026-11-29T16:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Caverne : 2p ATQ % + 2p VIT +6 % (dit le 2026-11-29). Planaire à renseigner.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "sunday": {
    "id": "sunday",
@@ -167,10 +235,12 @@
    "voie": "Harmonie",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
+   "eidolon": 0,
    "cone": {
-    "nom": "A Grounded Ascent",
-    "s": 1
+    "nom": "Ascension terrestre",
+    "idJeu": "23034",
+    "s": 1,
+    "niveau": 80
    },
    "sets": [
     {
@@ -188,18 +258,30 @@
     "def": 1564,
     "spd": 136,
     "cr": 10.1,
-    "cd": 207.8
+    "cd": 207.8,
+    "dmg": 0,
+    "brk": 5.1,
+    "err": 24.4,
+    "ehr": 30.6,
+    "res": 26.2,
+    "elation": 0
    },
    "base": {
-    "hp": 2405.9,
-    "atk": 1116.4,
-    "def": 1062.8,
+    "hp": 2406,
+    "atk": 1116,
+    "def": 1062,
     "spd": 96
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Captures du 2026-12-02 : cône A Grounded Ascent S1, Supplice du prêtre + Lushaka.",
-   "maj": "2026-12-02T13:01:40.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Captures du 2026-12-02 : cône A Grounded Ascent S1, Supplice du prêtre + Lushaka.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 5,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "ruanmei": {
    "id": "ruanmei",
@@ -448,8 +530,8 @@
     }
    ],
    "source": "uid",
-   "notes": "",
-   "maj": "2026-12-02T13:12:16.280Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
    "gameId": 1303,
    "elevation": 6,
    "traces": {
@@ -513,7 +595,9 @@
    "eidolon": 2,
    "cone": {
     "nom": "Lumières nocturnes",
-    "s": 1
+    "idJeu": "23026",
+    "s": 1,
+    "niveau": 80
    },
    "sets": [
     {
@@ -539,7 +623,9 @@
     "err": 24.4,
     "brk": 43.4,
     "ehr": 12,
-    "res": 19.4
+    "res": 19.4,
+    "dmg": 0,
+    "elation": 0
    },
    "base": {
     "hp": 2233,
@@ -549,8 +635,14 @@
    },
    "reliques": [],
    "source": "uid",
-   "notes": "",
-   "maj": "2026-12-02T13:01:40.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "aventurine": {
    "id": "aventurine",
@@ -560,8 +652,13 @@
    "voie": "Préservation",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
-   "cone": null,
+   "eidolon": 0,
+   "cone": {
+    "nom": "Tendance du marché cosmique",
+    "idJeu": "21016",
+    "s": 5,
+    "niveau": 80
+   },
    "sets": [],
    "stats": {
     "hp": 3622,
@@ -569,13 +666,30 @@
     "def": 4344,
     "spd": 114,
     "cr": 22.4,
-    "cd": 86.9
+    "cd": 86.9,
+    "dmg": 14.4,
+    "brk": 0,
+    "err": 0,
+    "ehr": 8.2,
+    "res": 52.8,
+    "elation": 0
    },
-   "base": null,
+   "base": {
+    "hp": 2261,
+    "atk": 816,
+    "def": 1051,
+    "spd": 106
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "gallagher": {
    "id": "gallagher",
@@ -586,7 +700,12 @@
    "rarete": 4,
    "niveau": 80,
    "eidolon": 6,
-   "cone": null,
+   "cone": {
+    "nom": "Réalité et faux-semblants",
+    "idJeu": "21035",
+    "s": 5,
+    "niveau": 80
+   },
    "sets": [],
    "stats": {
     "hp": 4587,
@@ -594,13 +713,31 @@
     "def": 987,
     "spd": 149,
     "cr": 13.4,
-    "cd": 114.1
+    "cd": 114.1,
+    "dmg": 0,
+    "brk": 205.4,
+    "err": 0,
+    "ehr": 7.7,
+    "res": 27.7,
+    "elation": 0,
+    "heal": 34.5
    },
-   "base": null,
+   "base": {
+    "hp": 2363,
+    "atk": 952,
+    "def": 771,
+    "spd": 98
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 5,
+    "BPSkill": 10,
+    "Ultra": 8,
+    "Talent": 10
+   }
   },
   "feixiao": {
    "id": "feixiao",
@@ -849,8 +986,8 @@
     }
    ],
    "source": "uid",
-   "notes": "",
-   "maj": "2026-12-02T13:12:16.280Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
    "gameId": 1220,
    "elevation": 6,
    "traces": {
@@ -914,7 +1051,9 @@
    "eidolon": 1,
    "cone": {
     "nom": "Le long de la rive",
-    "s": 1
+    "idJeu": "23024",
+    "s": 1,
+    "niveau": 80
    },
    "sets": [
     {
@@ -929,18 +1068,28 @@
    "stats": {
     "hp": 2965.6,
     "atk": 3600.1,
-    "def": 1160.9,
+    "def": 1160,
     "spd": 103.6,
     "cr": 51.4,
     "cd": 240.2,
     "dmg": 46.8,
-    "brk": 11.6
+    "brk": 11.6,
+    "err": 0,
+    "ehr": 0,
+    "res": 0,
+    "elation": 0
    },
    "base": null,
    "reliques": [],
    "source": "uid",
-   "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "jiaoqiu": {
    "id": "jiaoqiu",
@@ -950,8 +1099,13 @@
    "voie": "Nihilité",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
-   "cone": null,
+   "eidolon": 0,
+   "cone": {
+    "nom": "Le temps du printemps",
+    "idJeu": "23029",
+    "s": 1,
+    "niveau": 80
+   },
    "sets": [],
    "stats": {
     "hp": 3753,
@@ -959,13 +1113,30 @@
     "def": 1145,
     "spd": 139,
     "cr": 10.8,
-    "cd": 102.4
+    "cd": 102.4,
+    "dmg": 53.2,
+    "brk": 24.6,
+    "err": 24.4,
+    "ehr": 166.6,
+    "res": 7.7,
+    "elation": 0
    },
-   "base": null,
+   "base": {
+    "hp": 2310,
+    "atk": 1183,
+    "def": 1038,
+    "spd": 98
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "blackswan": {
    "id": "blackswan",
@@ -978,7 +1149,9 @@
    "eidolon": 0,
    "cone": {
     "nom": "Les yeux de la proie",
-    "s": 5
+    "idJeu": "21008",
+    "s": 5,
+    "niveau": 80
    },
    "sets": [
     {
@@ -992,7 +1165,7 @@
    ],
    "stats": {
     "hp": 3096.6,
-    "atk": 2763.7,
+    "atk": 2763,
     "def": 947.1,
     "spd": 146.3,
     "cr": 14.3,
@@ -1000,7 +1173,9 @@
     "dmg": 53.2,
     "ehr": 129.1,
     "brk": 22.6,
-    "res": 19.4
+    "res": 19.4,
+    "err": 0,
+    "elation": 0
    },
    "base": {
     "hp": 2039.2,
@@ -1010,8 +1185,14 @@
    },
    "reliques": [],
    "source": "uid",
-   "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "pela": {
    "id": "pela",
@@ -1022,14 +1203,43 @@
    "rarete": 4,
    "niveau": 80,
    "eidolon": 6,
-   "cone": null,
+   "cone": {
+    "nom": "Néant",
+    "idJeu": "20004",
+    "s": 5,
+    "niveau": 70
+   },
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 3196,
+    "atk": 1361,
+    "def": 847,
+    "spd": 144,
+    "cr": 28.6,
+    "cd": 92.1,
+    "dmg": 11.2,
+    "brk": 60.2,
+    "err": 0,
+    "ehr": 58.4,
+    "res": 10,
+    "elation": 0
+   },
+   "base": {
+    "hp": 1715,
+    "atk": 819,
+    "def": 690,
+    "spd": 105
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "Stats non relevées : le simulateur utilise des valeurs par défaut.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Stats non relevées : le simulateur utilise des valeurs par défaut.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 3,
+    "BPSkill": 4,
+    "Ultra": 7,
+    "Talent": 5
+   }
   },
   "moze": {
    "id": "moze",
@@ -1038,16 +1248,40 @@
    "element": "lightning",
    "voie": "Chasse",
    "rarete": 4,
-   "niveau": 80,
+   "niveau": 70,
    "eidolon": 6,
    "cone": null,
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 756,
+    "atk": 558,
+    "def": 328,
+    "spd": 111,
+    "cr": 5,
+    "cd": 55.3,
+    "dmg": 0,
+    "brk": 0,
+    "err": 0,
+    "ehr": 0,
+    "res": 0,
+    "elation": 0
+   },
+   "base": {
+    "hp": 756,
+    "atk": 558,
+    "def": 328,
+    "spd": 111
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "Stats non relevées : le simulateur utilise des valeurs par défaut.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Stats non relevées : le simulateur utilise des valeurs par défaut.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 1,
+    "BPSkill": 2,
+    "Ultra": 2,
+    "Talent": 2
+   }
   },
   "theherta": {
    "id": "theherta",
@@ -1058,7 +1292,12 @@
    "rarete": 5,
    "niveau": 80,
    "eidolon": 0,
-   "cone": null,
+   "cone": {
+    "nom": "Nuit sur la voie lactée",
+    "idJeu": "23000",
+    "s": 1,
+    "niveau": 80
+   },
    "sets": [],
    "stats": {
     "hp": 3613,
@@ -1066,13 +1305,30 @@
     "def": 1160,
     "spd": 108,
     "cr": 46,
-    "cd": 193.8
+    "cd": 193.8,
+    "dmg": 61.2,
+    "brk": 0,
+    "err": 0,
+    "ehr": 0,
+    "res": 15.5,
+    "elation": 0
    },
-   "base": null,
+   "base": {
+    "hp": 2328,
+    "atk": 1261,
+    "def": 882,
+    "spd": 99
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "himeko": {
    "id": "himeko",
@@ -1082,8 +1338,13 @@
    "voie": "Érudition",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
-   "cone": null,
+   "eidolon": 4,
+   "cone": {
+    "nom": "Repos des génies",
+    "idJeu": "21020",
+    "s": 5,
+    "niveau": 80
+   },
    "sets": [],
    "stats": {
     "hp": 3122,
@@ -1091,13 +1352,30 @@
     "def": 1033,
     "spd": 98,
     "cr": 25,
-    "cd": 174.4
+    "cd": 174.4,
+    "dmg": 22.4,
+    "brk": 40.8,
+    "err": 0,
+    "ehr": 7.7,
+    "res": 20.8,
+    "elation": 0
    },
-   "base": null,
+   "base": {
+    "hp": 1894,
+    "atk": 1233,
+    "def": 833,
+    "spd": 96
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "aha": {
    "id": "aha",
@@ -1346,8 +1624,8 @@
     }
    ],
    "source": "uid",
-   "notes": "",
-   "maj": "2026-12-02T13:12:16.280Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
    "gameId": 1511,
    "elevation": 6,
    "traces": {
@@ -1386,7 +1664,7 @@
     "Normal": 6,
     "BPSkill": 10,
     "Ultra": 10,
-    "Talent": 1,
+    "Talent": 10,
     "ElationDamage": 10
    },
    "panneau": {
@@ -1412,8 +1690,10 @@
    "niveau": 80,
    "eidolon": 1,
    "cone": {
-    "nom": "Thus Burns the Dawn",
-    "s": 1
+    "nom": "Ainsi s'embrase l'aurore",
+    "idJeu": "23044",
+    "s": 1,
+    "niveau": 80
    },
    "sets": [
     {
@@ -1431,18 +1711,30 @@
     "def": 1324,
     "spd": 136,
     "cr": 66.4,
-    "cd": 190.1
+    "cd": 190.1,
+    "dmg": 38.8,
+    "brk": 5.1,
+    "err": 0,
+    "ehr": 0,
+    "res": 8.2,
+    "elation": 0
    },
    "base": {
-    "hp": 2387.6,
+    "hp": 2388,
     "atk": 1270,
-    "def": 1099.9,
+    "def": 1100,
     "spd": 106
    },
    "reliques": [],
    "source": "captures",
-   "notes": "Captures du 2026-12-02 : cône Thus Burns the Dawn S1, Capitaine des mers déchaînées (4 pièces supposées, même modèle sur les 4) + Arène rutilante. Base = perso niv. 80 + cône.",
-   "maj": "2026-12-02T13:01:40.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Captures du 2026-12-02 : cône Thus Burns the Dawn S1, Capitaine des mers déchaînées (4 pièces supposées, même modèle sur les 4) + Arène rutilante. Base = perso niv. 80 + cône.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "kafka": {
    "id": "kafka",
@@ -1477,7 +1769,7 @@
     "spd": 149.4,
     "cr": 10.8,
     "cd": 50,
-    "dmg": 24,
+    "dmg": 62.9,
     "brk": 16.8,
     "err": 0,
     "ehr": 77.2,
@@ -1691,8 +1983,8 @@
     }
    ],
    "source": "uid",
-   "notes": "",
-   "maj": "2026-12-02T13:12:16.280Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
    "gameId": 1005,
    "elevation": 6,
    "traces": {
@@ -1992,8 +2284,8 @@
     }
    ],
    "source": "uid",
-   "notes": "",
-   "maj": "2026-12-02T13:12:16.280Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
    "gameId": 1414,
    "elevation": 6,
    "traces": {
@@ -2057,7 +2349,9 @@
    "eidolon": 0,
    "cone": {
     "nom": "La chute d'un Aiôn",
-    "s": 5
+    "idJeu": "24000",
+    "s": 5,
+    "niveau": 80
    },
    "sets": [
     {
@@ -2078,13 +2372,22 @@
     "cd": 50,
     "brk": 177,
     "ehr": 16.8,
-    "res": 21.4
+    "res": 21.4,
+    "dmg": 0,
+    "err": 0,
+    "elation": 0
    },
    "base": null,
    "reliques": [],
    "source": "uid",
-   "notes": "",
-   "maj": "2026-11-29T17:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "gepard": {
    "id": "gepard",
@@ -2094,8 +2397,13 @@
    "voie": "Préservation",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
-   "cone": null,
+   "eidolon": 2,
+   "cone": {
+    "nom": "Le choix de Landau",
+    "idJeu": "21009",
+    "s": 5,
+    "niveau": 80
+   },
    "sets": [],
    "stats": {
     "hp": 3766,
@@ -2103,13 +2411,30 @@
     "def": 2338,
     "spd": 117,
     "cr": 46.1,
-    "cd": 96.6
+    "cd": 96.6,
+    "dmg": 22.4,
+    "brk": 0,
+    "err": 19.4,
+    "ehr": 41.9,
+    "res": 18,
+    "elation": 0
    },
-   "base": null,
+   "base": {
+    "hp": 2349,
+    "atk": 966,
+    "def": 1051,
+    "spd": 92
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 4,
+    "BPSkill": 9,
+    "Ultra": 9,
+    "Talent": 7
+   }
   },
   "seele": {
    "id": "seele",
@@ -2119,7 +2444,7 @@
    "voie": "Chasse",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
+   "eidolon": 0,
    "cone": null,
    "sets": [],
    "stats": {
@@ -2128,13 +2453,30 @@
     "def": 409,
     "spd": 115,
     "cr": 5,
-    "cd": 74
+    "cd": 74,
+    "dmg": 0,
+    "brk": 0,
+    "err": 0,
+    "ehr": 0,
+    "res": 0,
+    "elation": 0
    },
-   "base": null,
+   "base": {
+    "hp": 931,
+    "atk": 640,
+    "def": 363,
+    "spd": 115
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "Non montée.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Aucun cône ni relique équipés. Non montée.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "archer": {
    "id": "archer",
@@ -2144,8 +2486,13 @@
    "voie": "Chasse",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
-   "cone": null,
+   "eidolon": 0,
+   "cone": {
+    "nom": "L'Enfer où brûlent les idéaux",
+    "idJeu": "23046",
+    "s": 1,
+    "niveau": 80
+   },
    "sets": [],
    "stats": {
     "hp": 2717,
@@ -2153,13 +2500,30 @@
     "def": 1132,
     "spd": 105,
     "cr": 63.4,
-    "cd": 97.3
+    "cd": 97.3,
+    "dmg": 22.4,
+    "brk": 17.4,
+    "err": 0,
+    "ehr": 0,
+    "res": 7.3,
+    "elation": 0
    },
-   "base": null,
+   "base": {
+    "hp": 2116,
+    "atk": 1203,
+    "def": 1014,
+    "spd": 105
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "bailu": {
    "id": "bailu",
@@ -2168,9 +2532,14 @@
    "element": "lightning",
    "voie": "Abondance",
    "rarete": 5,
-   "niveau": 80,
-   "eidolon": null,
-   "cone": null,
+   "niveau": 70,
+   "eidolon": 1,
+   "cone": {
+    "nom": "Conversation post-opératoire",
+    "idJeu": "21000",
+    "s": 5,
+    "niveau": 80
+   },
    "sets": [],
    "stats": {
     "hp": 3194,
@@ -2178,13 +2547,31 @@
     "def": 901,
     "spd": 123,
     "cr": 19.9,
-    "cd": 78.5
+    "cd": 78.5,
+    "dmg": 0,
+    "brk": 11,
+    "err": 16,
+    "ehr": 11.6,
+    "res": 32.4,
+    "elation": 0,
+    "heal": 5.5
    },
-   "base": null,
+   "base": {
+    "hp": 2288,
+    "atk": 947,
+    "def": 782,
+    "spd": 98
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "Niveau 70.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Niveau 70.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 1,
+    "BPSkill": 1,
+    "Ultra": 1,
+    "Talent": 1
+   }
   },
   "luka": {
    "id": "luka",
@@ -2195,7 +2582,12 @@
    "rarete": 4,
    "niveau": 80,
    "eidolon": 6,
-   "cone": null,
+   "cone": {
+    "nom": "Bonne nuit et dors bien",
+    "idJeu": "21001",
+    "s": 5,
+    "niveau": 70
+   },
    "sets": [],
    "stats": {
     "hp": 2085,
@@ -2203,13 +2595,30 @@
     "def": 1050,
     "spd": 113,
     "cr": 43.5,
-    "cd": 50
+    "cd": 50,
+    "dmg": 38.8,
+    "brk": 16.8,
+    "err": 0,
+    "ehr": 49.3,
+    "res": 7.7,
+    "elation": 0
    },
-   "base": null,
+   "base": {
+    "hp": 1735,
+    "atk": 991,
+    "def": 769,
+    "spd": 103
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 5,
+    "BPSkill": 7,
+    "Ultra": 6,
+    "Talent": 6
+   }
   },
   "hanya": {
    "id": "hanya",
@@ -2218,7 +2627,7 @@
    "element": "phys",
    "voie": "Harmonie",
    "rarete": 4,
-   "niveau": 80,
+   "niveau": 70,
    "eidolon": 6,
    "cone": null,
    "sets": [],
@@ -2228,13 +2637,30 @@
     "def": 328,
     "spd": 110,
     "cr": 5,
-    "cd": 50
+    "cd": 50,
+    "dmg": 0,
+    "brk": 0,
+    "err": 0,
+    "ehr": 0,
+    "res": 0,
+    "elation": 0
    },
-   "base": null,
+   "base": {
+    "hp": 854,
+    "atk": 526,
+    "def": 328,
+    "spd": 110
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "Niveau 70.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Niveau 70.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 1,
+    "BPSkill": 1,
+    "Ultra": 1,
+    "Talent": 1
+   }
   },
   "natasha": {
    "id": "natasha",
@@ -2254,7 +2680,7 @@
    ],
    "stats": {
     "hp": 1352.2,
-    "atk": 596,
+    "atk": 595,
     "def": 555.5,
     "spd": 98,
     "cr": 10.8,
@@ -2405,8 +2831,8 @@
     }
    ],
    "source": "uid",
-   "notes": "Niveau 70.",
-   "maj": "2026-12-02T13:12:16.280Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Niveau 70.",
+   "maj": "2026-12-02T14:55:00.000Z",
    "gameId": 1105,
    "elevation": 6,
    "traces": {
@@ -2467,7 +2893,7 @@
    "stats": {
     "hp": 1249.4,
     "atk": 575.4,
-    "def": 328.8,
+    "def": 328,
     "spd": 94,
     "cr": 5,
     "cd": 50,
@@ -2486,8 +2912,8 @@
    },
    "reliques": [],
    "source": "uid",
-   "notes": "Niveau 70.",
-   "maj": "2026-12-02T13:12:16.280Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Niveau 70.",
+   "maj": "2026-12-02T14:55:00.000Z",
    "gameId": 1109,
    "elevation": 6,
    "traces": {
@@ -2542,8 +2968,13 @@
    "voie": "Préservation",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
-   "cone": null,
+   "eidolon": 1,
+   "cone": {
+    "nom": "Texture des Mémoires",
+    "idJeu": "24002",
+    "s": 5,
+    "niveau": 80
+   },
    "sets": [],
    "stats": {
     "hp": 6923,
@@ -2551,13 +2982,30 @@
     "def": 1551,
     "spd": 135,
     "cr": 39.9,
-    "cd": 61.6
+    "cd": 61.6,
+    "dmg": 0,
+    "brk": 10.3,
+    "err": 19.4,
+    "ehr": 35.8,
+    "res": 42.8,
+    "elation": 0
    },
-   "base": null,
+   "base": {
+    "hp": 2533,
+    "atk": 889,
+    "def": 1135,
+    "spd": 100
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 5,
+    "BPSkill": 10,
+    "Ultra": 9,
+    "Talent": 9
+   }
   },
   "hysilens": {
    "id": "hysilens",
@@ -2567,8 +3015,13 @@
    "voie": "Nihilité",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
-   "cone": null,
+   "eidolon": 1,
+   "cone": {
+    "nom": "Ce pourquoi chantent les océans",
+    "idJeu": "23047",
+    "s": 1,
+    "niveau": 80
+   },
    "sets": [],
    "stats": {
     "hp": 2895,
@@ -2576,13 +3029,30 @@
     "def": 1150,
     "spd": 163,
     "cr": 7.9,
-    "cd": 55.1
+    "cd": 55.1,
+    "dmg": 38.8,
+    "brk": 5.1,
+    "err": 0,
+    "ehr": 127.3,
+    "res": 19.8,
+    "elation": 0
    },
-   "base": null,
+   "base": {
+    "hp": 2155,
+    "atk": 1236,
+    "def": 948,
+    "spd": 102
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "clara": {
    "id": "clara",
@@ -2592,8 +3062,13 @@
    "voie": "Destruction",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
-   "cone": null,
+   "eidolon": 4,
+   "cone": {
+    "nom": "Quelque chose d'irremplaçable",
+    "idJeu": "23002",
+    "s": 1,
+    "niveau": 50
+   },
    "sets": [],
    "stats": {
     "hp": 3007,
@@ -2601,13 +3076,30 @@
     "def": 919,
     "spd": 95,
     "cr": 26.3,
-    "cd": 170.5
+    "cd": 170.5,
+    "dmg": 53.2,
+    "brk": 23.3,
+    "err": 0,
+    "ehr": 19.4,
+    "res": 0,
+    "elation": 0
    },
-   "base": null,
+   "base": {
+    "hp": 1915,
+    "atk": 1073,
+    "def": 714,
+    "spd": 90
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "bronya": {
    "id": "bronya",
@@ -2617,8 +3109,13 @@
    "voie": "Harmonie",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
-   "cone": null,
+   "eidolon": 1,
+   "cone": {
+    "nom": "Au nom du voyage de demain",
+    "idJeu": "22002",
+    "s": 5,
+    "niveau": 80
+   },
    "sets": [],
    "stats": {
     "hp": 4682,
@@ -2626,31 +3123,77 @@
     "def": 1077,
     "spd": 131,
     "cr": 13.7,
-    "cd": 184.8
+    "cd": 184.8,
+    "dmg": 22.4,
+    "brk": 43.4,
+    "err": 19.4,
+    "ehr": 20.3,
+    "res": 35.1,
+    "elation": 0
    },
-   "base": null,
+   "base": {
+    "hp": 2194,
+    "atk": 1058,
+    "def": 864,
+    "spd": 99
+   },
    "reliques": [],
    "source": "captures",
-   "notes": "",
-   "maj": "2026-11-29T17:00:00.000Z"
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "silverwolflv999": {
    "id": "silverwolflv999",
    "nom": "Silver Wolf LV.999",
    "kit": null,
-   "element": null,
-   "voie": null,
+   "element": "imag",
+   "voie": "Allégresse",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
-   "cone": null,
+   "eidolon": 2,
+   "cone": {
+    "nom": "Terrain de jeu universel",
+    "idJeu": "23057",
+    "s": 1,
+    "niveau": 80
+   },
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 4951,
+    "atk": 1314,
+    "def": 1375,
+    "spd": 191,
+    "cr": 77.4,
+    "cd": 145.7,
+    "dmg": 0,
+    "brk": 0,
+    "err": 0,
+    "ehr": 12,
+    "res": 7.3,
+    "elation": 18
+   },
+   "base": {
+    "hp": 2212,
+    "atk": 864,
+    "def": 1184,
+    "spd": 110
+   },
    "reliques": [],
-   "source": "liste",
-   "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 7,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "welt": {
    "id": "welt",
@@ -2660,15 +3203,44 @@
    "voie": "Nihilité",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
-   "cone": null,
+   "eidolon": 0,
+   "cone": {
+    "nom": "Au nom du monde",
+    "idJeu": "23004",
+    "s": 1,
+    "niveau": 70
+   },
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 2882,
+    "atk": 2011,
+    "def": 1026,
+    "spd": 108,
+    "cr": 25.4,
+    "cd": 50,
+    "dmg": 42,
+    "brk": 45.3,
+    "err": 5,
+    "ehr": 54.9,
+    "res": 6.9,
+    "elation": 0
+   },
+   "base": {
+    "hp": 2035,
+    "atk": 1121,
+    "def": 907,
+    "spd": 102
+   },
    "reliques": [],
-   "source": "liste",
-   "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Seulement 2 traces majeures sur 3. Possédé ; stats pas encore relevées.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 2,
+    "BPSkill": 3,
+    "Ultra": 3,
+    "Talent": 3
+   }
   },
   "aglaea": {
    "id": "aglaea",
@@ -2678,15 +3250,44 @@
    "voie": "Souvenir",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
-   "cone": null,
+   "eidolon": 0,
+   "cone": {
+    "nom": "Doré est le fil du temps",
+    "idJeu": "23036",
+    "s": 1,
+    "niveau": 80
+   },
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 2300,
+    "atk": 2629,
+    "def": 1507,
+    "spd": 146,
+    "cr": 58.4,
+    "cd": 112,
+    "dmg": 22.4,
+    "brk": 12.9,
+    "err": 19.4,
+    "ehr": 8.2,
+    "res": 0,
+    "elation": 0
+   },
+   "base": {
+    "hp": 2300,
+    "atk": 1333,
+    "def": 882,
+    "spd": 114
+   },
    "reliques": [],
-   "source": "liste",
-   "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "danhengimbibitorlunae": {
    "id": "danhengimbibitorlunae",
@@ -2713,34 +3314,92 @@
    "element": "ice",
    "voie": "Chasse",
    "rarete": 5,
-   "niveau": 80,
-   "eidolon": null,
-   "cone": null,
+   "niveau": 70,
+   "eidolon": 0,
+   "cone": {
+    "nom": "Flèches",
+    "idJeu": "20000",
+    "s": 5,
+    "niveau": 30
+   },
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 1125,
+    "atk": 756,
+    "def": 712,
+    "spd": 109,
+    "cr": 16.9,
+    "cd": 56.4,
+    "dmg": 0,
+    "brk": 0,
+    "err": 0,
+    "ehr": 7.3,
+    "res": 0,
+    "elation": 0
+   },
+   "base": {
+    "hp": 1083,
+    "atk": 727,
+    "def": 462,
+    "spd": 109
+   },
    "reliques": [],
-   "source": "liste",
-   "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 1,
+    "BPSkill": 2,
+    "Ultra": 2,
+    "Talent": 2
+   }
   },
   "yaoguang": {
    "id": "yaoguang",
    "nom": "Yao Guang",
    "kit": null,
-   "element": null,
-   "voie": null,
+   "element": "phys",
+   "voie": "Allégresse",
    "rarete": 5,
    "niveau": 80,
-   "eidolon": null,
-   "cone": null,
+   "eidolon": 1,
+   "cone": {
+    "nom": "L'Odyssée de Champi",
+    "idJeu": "21064",
+    "s": 5,
+    "niveau": 70
+   },
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 3925,
+    "atk": 1367,
+    "def": 1060,
+    "spd": 160,
+    "cr": 78.4,
+    "cd": 125.1,
+    "dmg": 0,
+    "brk": 31.1,
+    "err": 24.4,
+    "ehr": 3.4,
+    "res": 3.4,
+    "elation": 30
+   },
+   "base": {
+    "hp": 1969,
+    "atk": 875,
+    "def": 995,
+    "spd": 101
+   },
    "reliques": [],
-   "source": "liste",
-   "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
   },
   "guinaifen": {
    "id": "guinaifen",
@@ -2753,12 +3412,36 @@
    "eidolon": 6,
    "cone": null,
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 1820,
+    "atk": 1813,
+    "def": 571,
+    "spd": 108,
+    "cr": 5,
+    "cd": 89.5,
+    "dmg": 54.8,
+    "brk": 24.9,
+    "err": 0,
+    "ehr": 24.3,
+    "res": 15.1,
+    "elation": 0
+   },
+   "base": {
+    "hp": 882,
+    "atk": 582,
+    "def": 441,
+    "spd": 106
+   },
    "reliques": [],
-   "source": "liste",
-   "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 4,
+    "BPSkill": 7,
+    "Ultra": 7,
+    "Talent": 7
+   }
   },
   "asta": {
    "id": "asta",
@@ -2771,12 +3454,36 @@
    "eidolon": 6,
    "cone": null,
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 1453,
+    "atk": 606,
+    "def": 647,
+    "spd": 112,
+    "cr": 22.7,
+    "cd": 56.4,
+    "dmg": 16,
+    "brk": 17.4,
+    "err": 3.1,
+    "ehr": 0,
+    "res": 10.8,
+    "elation": 0
+   },
+   "base": {
+    "hp": 1023,
+    "atk": 511,
+    "def": 463,
+    "spd": 106
+   },
    "reliques": [],
-   "source": "liste",
-   "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 4,
+    "BPSkill": 7,
+    "Ultra": 7,
+    "Talent": 9
+   }
   },
   "lynx": {
    "id": "lynx",
@@ -2785,16 +3492,45 @@
    "element": "quantum",
    "voie": "Abondance",
    "rarete": 4,
-   "niveau": 80,
+   "niveau": 70,
    "eidolon": 6,
-   "cone": null,
+   "cone": {
+    "nom": "Échange de bons procédés",
+    "idJeu": "21021",
+    "s": 5,
+    "niveau": 70
+   },
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 3521,
+    "atk": 1043,
+    "def": 914,
+    "spd": 106,
+    "cr": 23.7,
+    "cd": 73.9,
+    "dmg": 6.2,
+    "brk": 25.2,
+    "err": 0,
+    "ehr": 19.8,
+    "res": 25.9,
+    "elation": 0
+   },
+   "base": {
+    "hp": 1805,
+    "atk": 824,
+    "def": 854,
+    "spd": 100
+   },
    "reliques": [],
-   "source": "liste",
-   "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 4,
+    "BPSkill": 6,
+    "Ultra": 6,
+    "Talent": 6
+   }
   },
   "tingyun": {
    "id": "tingyun",
@@ -2807,12 +3543,36 @@
    "eidolon": 6,
    "cone": null,
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 1179,
+    "atk": 1275,
+    "def": 828,
+    "spd": 116,
+    "cr": 14.3,
+    "cd": 69.4,
+    "dmg": 8,
+    "brk": 29.1,
+    "err": 24.4,
+    "ehr": 3.4,
+    "res": 11.2,
+    "elation": 0
+   },
+   "base": {
+    "hp": 846,
+    "atk": 529,
+    "def": 396,
+    "spd": 112
+   },
    "reliques": [],
-   "source": "liste",
-   "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 5,
+    "BPSkill": 9,
+    "Ultra": 10,
+    "Talent": 8
+   }
   },
   "sampo": {
    "id": "sampo",
@@ -2823,14 +3583,43 @@
    "rarete": 4,
    "niveau": 80,
    "eidolon": 6,
-   "cone": null,
+   "cone": {
+    "nom": "Point d'orgue",
+    "idJeu": "21022",
+    "s": 5,
+    "niveau": 70
+   },
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 2432,
+    "atk": 2530,
+    "def": 785,
+    "spd": 106,
+    "cr": 38.9,
+    "cd": 60.3,
+    "dmg": 6.2,
+    "brk": 61.1,
+    "err": 3.1,
+    "ehr": 10,
+    "res": 8.3,
+    "elation": 0
+   },
+   "base": {
+    "hp": 1841,
+    "atk": 1026,
+    "def": 681,
+    "spd": 102
+   },
    "reliques": [],
-   "source": "liste",
-   "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 4,
+    "BPSkill": 7,
+    "Ultra": 8,
+    "Talent": 7
+   }
   },
   "march7thimaginaire": {
    "id": "march7thimaginaire",
@@ -3079,8 +3868,8 @@
     }
    ],
    "source": "uid",
-   "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-12-02T13:12:16.280Z",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
+   "maj": "2026-12-02T14:55:00.000Z",
    "gameId": 1224,
    "elevation": 6,
    "traces": {
@@ -3139,16 +3928,40 @@
    "element": "quantum",
    "voie": "Érudition",
    "rarete": 4,
-   "niveau": 80,
+   "niveau": 77,
    "eidolon": 6,
    "cone": null,
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 1784,
+    "atk": 1010,
+    "def": 469,
+    "spd": 123,
+    "cr": 63.6,
+    "cd": 66.2,
+    "dmg": 0,
+    "brk": 23.9,
+    "err": 0,
+    "ehr": 0,
+    "res": 0,
+    "elation": 0
+   },
+   "base": {
+    "hp": 1002,
+    "atk": 639,
+    "def": 432,
+    "spd": 98
+   },
    "reliques": [],
-   "source": "liste",
-   "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Aucune trace majeure débloquée. Possédé ; stats pas encore relevées.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 1,
+    "BPSkill": 1,
+    "Ultra": 1,
+    "Talent": 1
+   }
   },
   "sushang": {
    "id": "sushang",
@@ -3157,16 +3970,40 @@
    "element": "phys",
    "voie": "Chasse",
    "rarete": 4,
-   "niveau": 80,
+   "niveau": 70,
    "eidolon": 6,
    "cone": null,
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 854,
+    "atk": 526,
+    "def": 390,
+    "spd": 107,
+    "cr": 5,
+    "cd": 50,
+    "dmg": 0,
+    "brk": 0,
+    "err": 0,
+    "ehr": 0,
+    "res": 0,
+    "elation": 0
+   },
+   "base": {
+    "hp": 854,
+    "atk": 526,
+    "def": 390,
+    "spd": 107
+   },
    "reliques": [],
-   "source": "liste",
-   "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 1,
+    "BPSkill": 1,
+    "Ultra": 1,
+    "Talent": 1
+   }
   },
   "serval": {
    "id": "serval",
@@ -3175,16 +4012,45 @@
    "element": "lightning",
    "voie": "Érudition",
    "rarete": 4,
-   "niveau": 80,
+   "niveau": 70,
    "eidolon": 6,
-   "cone": null,
+   "cone": {
+    "nom": "Le petit-déjeuner, c'est sacré",
+    "idJeu": "21027",
+    "s": 5,
+    "niveau": 80
+   },
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 1814,
+    "atk": 1215,
+    "def": 763,
+    "spd": 108,
+    "cr": 16,
+    "cd": 61,
+    "dmg": 34,
+    "brk": 6.4,
+    "err": 0,
+    "ehr": 11.6,
+    "res": 3.8,
+    "elation": 0
+   },
+   "base": {
+    "hp": 1701,
+    "atk": 1084,
+    "def": 746,
+    "spd": 104
+   },
    "reliques": [],
-   "source": "liste",
-   "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 1,
+    "BPSkill": 1,
+    "Ultra": 1,
+    "Talent": 1
+   }
   },
   "arlan": {
    "id": "arlan",
@@ -3193,16 +4059,40 @@
    "element": "lightning",
    "voie": "Destruction",
    "rarete": 4,
-   "niveau": 80,
+   "niveau": 70,
    "eidolon": 6,
    "cone": null,
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 1117,
+    "atk": 558,
+    "def": 308,
+    "spd": 102,
+    "cr": 5,
+    "cd": 50,
+    "dmg": 0,
+    "brk": 0,
+    "err": 0,
+    "ehr": 0,
+    "res": 0,
+    "elation": 0
+   },
+   "base": {
+    "hp": 1117,
+    "atk": 558,
+    "def": 308,
+    "spd": 102
+   },
    "reliques": [],
-   "source": "liste",
-   "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 1,
+    "BPSkill": 1,
+    "Ultra": 1,
+    "Talent": 1
+   }
   },
   "danheng": {
    "id": "danheng",
@@ -3211,16 +4101,40 @@
    "element": "wind",
    "voie": "Chasse",
    "rarete": 4,
-   "niveau": 80,
+   "niveau": 70,
    "eidolon": 6,
    "cone": null,
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 822,
+    "atk": 509,
+    "def": 369,
+    "spd": 110,
+    "cr": 5,
+    "cd": 50,
+    "dmg": 3.2,
+    "brk": 0,
+    "err": 0,
+    "ehr": 0,
+    "res": 0,
+    "elation": 0
+   },
+   "base": {
+    "hp": 822,
+    "atk": 509,
+    "def": 369,
+    "spd": 110
+   },
    "reliques": [],
-   "source": "liste",
-   "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 1,
+    "BPSkill": 2,
+    "Ultra": 2,
+    "Talent": 2
+   }
   },
   "xueyi": {
    "id": "xueyi",
@@ -3229,16 +4143,366 @@
    "element": "quantum",
    "voie": "Destruction",
    "rarete": 4,
-   "niveau": 80,
+   "niveau": 70,
    "eidolon": 6,
    "cone": null,
    "sets": [],
-   "stats": {},
-   "base": null,
+   "stats": {
+    "hp": 986,
+    "atk": 558,
+    "def": 369,
+    "spd": 103,
+    "cr": 5,
+    "cd": 50,
+    "dmg": 0,
+    "brk": 0,
+    "err": 0,
+    "ehr": 0,
+    "res": 0,
+    "elation": 0
+   },
+   "base": {
+    "hp": 986,
+    "atk": 558,
+    "def": 369,
+    "spd": 103
+   },
    "reliques": [],
-   "source": "liste",
-   "notes": "Possédé ; stats pas encore relevées.",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence. Possédé ; stats pas encore relevées.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "niveauxComp": {
+    "Normal": 1,
+    "BPSkill": 1,
+    "Ultra": 1,
+    "Talent": 1
+   }
+  },
+  "cerydra": {
+   "id": "cerydra",
+   "nom": "Cérydra",
+   "kit": null,
+   "element": "wind",
+   "voie": "Harmonie",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": 0,
+   "cone": {
+    "nom": "Le combat n'est pas terminé",
+    "idJeu": "23003",
+    "s": 1,
+    "niveau": 80
+   },
+   "sets": [],
+   "stats": {
+    "hp": 3815,
+    "atk": 2922,
+    "def": 1134,
+    "spd": 148,
+    "cr": 8.2,
+    "cd": 129,
+    "dmg": 22.4,
+    "brk": 29.8,
+    "err": 34.4,
+    "ehr": 3.4,
+    "res": 3.8,
+    "elation": 0
+   },
+   "base": {
+    "hp": 2522,
+    "atk": 1150,
+    "def": 948,
+    "spd": 99
+   },
+   "reliques": [],
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "gameId": 1412,
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
+  },
+  "jade": {
+   "id": "jade",
+   "nom": "Jade",
+   "kit": null,
+   "element": "quantum",
+   "voie": "Érudition",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": 0,
+   "cone": {
+    "nom": "Calcul éternel",
+    "idJeu": "24004",
+    "s": 5,
+    "niveau": 80
+   },
+   "sets": [],
+   "stats": {
+    "hp": 3169,
+    "atk": 3058,
+    "def": 981,
+    "spd": 111,
+    "cr": 66.2,
+    "cd": 138.1,
+    "dmg": 61.2,
+    "brk": 18.1,
+    "err": 0,
+    "ehr": 8.2,
+    "res": 17.7,
+    "elation": 0
+   },
+   "base": {
+    "hp": 2145,
+    "atk": 1188,
+    "def": 906,
+    "spd": 103
+   },
+   "reliques": [],
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "gameId": 1314,
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
+  },
+  "drratio": {
+   "id": "drratio",
+   "nom": "Dr Ratio",
+   "kit": null,
+   "element": "imag",
+   "voie": "Chasse",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": 0,
+   "cone": {
+    "nom": "Seul le silence subsiste",
+    "idJeu": "21003",
+    "s": 5,
+    "niveau": 80
+   },
+   "sets": [],
+   "stats": {
+    "hp": 3059,
+    "atk": 3430,
+    "def": 967,
+    "spd": 109,
+    "cr": 37,
+    "cd": 84.9,
+    "dmg": 38.8,
+    "brk": 5.1,
+    "err": 0,
+    "ehr": 11.2,
+    "res": 11.2,
+    "elation": 0
+   },
+   "base": {
+    "hp": 2000,
+    "atk": 1252,
+    "def": 791,
+    "spd": 103
+   },
+   "reliques": [],
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "gameId": 1305,
+   "niveauxComp": {
+    "Normal": 4,
+    "BPSkill": 6,
+    "Ultra": 6,
+    "Talent": 8
+   }
+  },
+  "fugue": {
+   "id": "fugue",
+   "nom": "Pérégrine",
+   "kit": null,
+   "element": "fire",
+   "voie": "Nihilité",
+   "rarete": 5,
+   "niveau": 80,
+   "eidolon": 0,
+   "cone": {
+    "nom": "Remède à la solitude",
+    "idJeu": "24003",
+    "s": 5,
+    "niveau": 80
+   },
+   "sets": [],
+   "stats": {
+    "hp": 3638,
+    "atk": 1780,
+    "def": 1680,
+    "spd": 161,
+    "cr": 7.5,
+    "cd": 84.3,
+    "dmg": 0,
+    "brk": 173.9,
+    "err": 0,
+    "ehr": 54.8,
+    "res": 7.7,
+    "elation": 0
+   },
+   "base": {
+    "hp": 2183,
+    "atk": 1111,
+    "def": 954,
+    "spd": 102
+   },
+   "reliques": [],
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "gameId": 1225,
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 9,
+    "Talent": 10
+   }
+  },
+  "herta": {
+   "id": "herta",
+   "nom": "Herta",
+   "kit": null,
+   "element": "ice",
+   "voie": "Érudition",
+   "rarete": 4,
+   "niveau": 80,
+   "eidolon": 6,
+   "cone": {
+    "nom": "Le jour de l'effondrement du cosmos",
+    "idJeu": "21040",
+    "s": 5,
+    "niveau": 80
+   },
+   "sets": [],
+   "stats": {
+    "hp": 2847,
+    "atk": 2992,
+    "def": 963,
+    "spd": 125,
+    "cr": 64.4,
+    "cd": 153,
+    "dmg": 32.4,
+    "brk": 18.1,
+    "err": 0,
+    "ehr": 11.6,
+    "res": 20.3,
+    "elation": 0
+   },
+   "base": {
+    "hp": 1905,
+    "atk": 1058,
+    "def": 727,
+    "spd": 100
+   },
+   "reliques": [],
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "gameId": 1013,
+   "niveauxComp": {
+    "Normal": 6,
+    "BPSkill": 10,
+    "Ultra": 10,
+    "Talent": 10
+   }
+  },
+  "misha": {
+   "id": "misha",
+   "nom": "Micha",
+   "kit": null,
+   "element": "ice",
+   "voie": "Destruction",
+   "rarete": 4,
+   "niveau": 70,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 1183,
+    "atk": 558,
+    "def": 369,
+    "spd": 96,
+    "cr": 5,
+    "cd": 50,
+    "dmg": 0,
+    "brk": 0,
+    "err": 0,
+    "ehr": 0,
+    "res": 0,
+    "elation": 0
+   },
+   "base": {
+    "hp": 1183,
+    "atk": 558,
+    "def": 369,
+    "spd": 96
+   },
+   "reliques": [],
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "gameId": 1312,
+   "niveauxComp": {
+    "Normal": 1,
+    "BPSkill": 1,
+    "Ultra": 1,
+    "Talent": 1
+   }
+  },
+  "yukong": {
+   "id": "yukong",
+   "nom": "Yukong",
+   "kit": null,
+   "element": "imag",
+   "voie": "Harmonie",
+   "rarete": 4,
+   "niveau": 70,
+   "eidolon": 6,
+   "cone": null,
+   "sets": [],
+   "stats": {
+    "hp": 975,
+    "atk": 581,
+    "def": 349,
+    "spd": 110,
+    "cr": 7.3,
+    "cd": 50,
+    "dmg": 3.2,
+    "brk": 4.6,
+    "err": 0,
+    "ehr": 3.4,
+    "res": 0,
+    "elation": 0
+   },
+   "base": {
+    "hp": 854,
+    "atk": 558,
+    "def": 349,
+    "spd": 107
+   },
+   "reliques": [],
+   "source": "captures",
+   "notes": "Fiche HoYoLAB du 2026-12-02 (captures) : eidolon, cône, stats du panneau, niveaux de compétence.",
+   "maj": "2026-12-02T14:55:00.000Z",
+   "gameId": 1207,
+   "niveauxComp": {
+    "Normal": 3,
+    "BPSkill": 5,
+    "Ultra": 5,
+    "Talent": 4
+   }
   }
  },
  "equipes": [

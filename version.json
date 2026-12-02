@@ -1,10 +1,19 @@
 {
-  "version": "1.38.3",
+  "version": "1.39.0",
   "date": "2026-12-02",
   "notes": [
-    "Vitrine du profil importée : Aha (E1, L'Odyssée de Champi S5), Feixiao, Ruan Mei, Kafka, Dan Heng • PT, Hook, Natasha, March 7th à jour."
+    "Fiches HoYoLAB : eidolon, cône, stats et niveaux de compétence de 59 persos (7 nouveaux).",
+    "Import UID : les DGT de foudre (« thunder ») sont maintenant lus."
   ],
   "historique": [
+    {
+      "version": "1.39.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Fiches HoYoLAB : eidolon, cône, stats et niveaux de compétence de 59 persos (7 nouveaux).",
+        "Import UID : les DGT de foudre (« thunder ») sont maintenant lus."
+      ]
+    },
     {
       "version": "1.38.3",
       "date": "2026-12-02",
