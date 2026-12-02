@@ -49,6 +49,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1) 
   const cfg = {
     mode, vagues, cycles, capacites: DATA.capacites,
     bonusElem: bonusElementaire(niv.buff && niv.buff.texte),
+    buffTexte: (niv.buff && niv.buff.texte) || "",
     armure: /Armure tenace/.test(parts),
     inebranlable: mode === "ombre",
     facteur: (DATA.calage && ((DATA.calage.parMode || {})[mode] || DATA.calage.facteurDegats)) || 1,
@@ -123,11 +124,14 @@ export function moitiesDe(mode, saison, niv, difficulte = "normal") {
     if (difficulte === "stellaire" && niv.difficile) return [{ niv: { ...niv, ...niv.difficile, objectifs: niv.difficile.objectifs }, moitie: { vagues: niv.difficile.vagues } }];
     return [{ niv, moitie: { vagues: niv.vagues } }];
   }
-  const l = (niv.moities || []).map((m) => ({ niv, moitie: m }));
-  if (difficulte === "stellaire") {
-    const sup = (saison.etages || []).find((e) => e.etage === 99);
-    if (sup) for (const m of sup.moities || []) l.push({ niv: { ...sup, cycles: sup.cycles || niv.cycles, tours: sup.tours || niv.tours }, moitie: m, supplementaire: true });
-  }
+  const sup = difficulte === "stellaire" ? (saison.etages || []).find((e) => e.etage === 99) : null;
+  if (!sup) return (niv.moities || []).map((m) => ({ niv, moitie: m }));
+  // Mode stellaire : les deux moitiés de l'étage + le nœud supplémentaire, avec la bénédiction de
+  // l'étage partout, la réserve de cycles du nœud supplémentaire (45 en Mémoire du chaos, partagée)
+  // et ses objectifs (« au moins 33 cycles restants »…).
+  const commun = { cycles: sup.cycles || niv.cycles, tours: sup.tours || niv.tours, buff: niv.buff || sup.buff, objectifs: sup.objectifs, stellaire: true };
+  const l = (niv.moities || []).map((m) => ({ niv: { ...niv, ...commun }, moitie: m }));
+  for (const m of sup.moities || []) l.push({ niv: { ...sup, ...commun, particularites: sup.particularites }, moitie: m, supplementaire: true });
   return l;
 }
 
@@ -220,7 +224,7 @@ export function meilleuresEquipes({ mode, saison, niv, difficulte = "normal", pe
     return { membres: c.membres, moitie: k + 1, supplementaire: !!parties[k].supplementaire, resultat: f.r };
   });
   onProgress({ fait: total, total });
-  return { parties: parties.length, equipes, total: totalMode(mode, equipes) };
+  return { parties: parties.length, equipes, total: totalMode(mode, equipes), stellaire: difficulte === "stellaire", objectifs: objectifsDe(mode, parties[0].niv) };
 }
 
 /** Total de l'étage (points ou cycles) aux trois repères p10 / médiane / p90. */

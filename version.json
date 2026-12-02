@@ -1,12 +1,19 @@
 {
-  "version": "1.24.0",
-  "date": "2026-12-01",
+  "version": "1.24.1",
+  "date": "2026-12-02",
   "notes": [
-    "Portraits des ennemis du jeu dans les vagues",
-    "Boss à plusieurs phases, malus ennemis (Gel, Emprisonnement, Entrave, DoT), énergie d'élimination",
-    "Calage de l'Ombre refait (×42)"
+    "Mode stellaire : bénédiction de l'étage sur les 3 nœuds, réserve de cycles partagée (45) et objectifs du nœud supplémentaire",
+    "Bénédiction « Loi du plus fort » : +5 Panache à chaque ultime, tour d'Aha à 20 Panache au début de chaque cycle"
   ],
   "historique": [
+    {
+      "version": "1.24.1",
+      "date": "2026-12-02",
+      "notes": [
+        "Mode stellaire : bénédiction de l'étage sur les 3 nœuds, réserve de cycles partagée (45) et objectifs du nœud supplémentaire",
+        "Bénédiction « Loi du plus fort » : +5 Panache à chaque ultime, tour d'Aha à 20 Panache au début de chaque cycle"
+      ]
+    },
     {
       "version": "1.24.0",
       "date": "2026-12-01",

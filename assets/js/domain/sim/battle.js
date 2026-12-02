@@ -478,6 +478,7 @@ export class Battle {
 
   /** Après l'ultime d'un allié : effets de cône déclenchés par l'ultime. */
   apresUlt(a) {
+    if (this.enc && this.enc.panacheUlt && !a.mem) gainPanache(this, this.enc.panacheUlt); // bénédiction de l'étage
     if (a.lcSoinUlt) this.heal(a, a.max * a.lcSoinUlt); // Défense
     if (a.lcSolitaire) a.buffs.lcSolitaire = 2; // Guérison solitaire : DoT +x % 2 tours
     a.lcMoiCibles = null; // C'est moi ! : un nouvel ultime, de nouvelles cibles
@@ -9950,6 +9951,13 @@ class Rencontre {
     this.finie = false;
     this.cible = null;
     this.vide = { name: "vide", av: 1e9, spd: 1, alive: false, hp: 0, max: 1, buffs: {} };
+    // Bénédictions d'étage reconnues dans le texte du jeu (Mémoire du chaos « Loi du plus fort »…).
+    const bt = cfg.buffTexte || "";
+    const mU = /utilise son ultime, elle obtient (\d+) point\(s\) de Panache/i.exec(bt);
+    this.panacheUlt = mU ? Number(mU[1]) : 0;
+    const mA = /début de chaque cycle, Aha obtient immédiatement 1 tour supplémentaire, avec un nombre fixe de (\d+)/i.exec(bt);
+    this.ahaCycle = mA ? Number(mA[1]) : 0;
+    this.cycleVu = 0;
     this.nouvelleVague();
   }
 
@@ -10349,6 +10357,12 @@ function runRencontre(s, CAP, limiteAV) {
     for (const x of units) if (x.av < u.av) u = x;
     const dt = Math.max(0, u.av);
     if (s.t + dt > limiteAV) { s.t = limiteAV; break; }
+    // Début de cycle : bénédiction « Aha obtient 1 tour supplémentaire » (avant les actions du cycle).
+    const cyc = enc.cycle(Math.max(0.001, s.t + dt));
+    if (cyc > enc.cycleVu) {
+      enc.cycleVu = cyc;
+      if (enc.ahaCycle && s.aha) { s.acteur = s.aha; ahaInstant(s, enc.ahaCycle); s.acteur = null; }
+    }
     s.t += dt;
     for (const x of units) x.av -= dt;
     if (u instanceof Ennemi) {
