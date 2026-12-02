@@ -5,8 +5,8 @@
  * calcule sur le fil principal : plus lent à l'écran, même résultat.
  */
 
-import { simulateEnsemble, combatDetaille } from "./sim/battle.js";
-import { equipePourSim } from "./sim/profils.js";
+import { simulateEnsemble, combatDetaille, definirGlobaux } from "./sim/battle.js";
+import { equipePourSim, globauxDuCompte } from "./sim/profils.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
@@ -44,6 +44,7 @@ function obtenirWorker() {
 }
 
 function surPlace(type, data, progres) {
+  if (data && data.personnages) definirGlobaux(globauxDuCompte(data.personnages)); // effets exclusifs du compte
   if (type === "simuler") {
     const { team, manquants } = equipePourSim(data.membres, data.personnages);
     return { ...simulateEnsemble(team, data.buff, data.ensemble, data.n || 60, data.seed0 || 1000), manquants, simules: team.length };

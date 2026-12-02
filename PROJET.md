@@ -718,6 +718,27 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
     Cav I 2 (réel ≤ 2), Cav II 3 (5-6), Cav III 1 (5-6), Échec et mat 3 (2). Cav II / III restent
     trop rapides : à revoir après le recalage avec les cônes cochés.
 
+- **2026-12-02** — version 1.30.0 : effets exclusifs « au compte » et alliés à terre.
+  * Le jeu n'en compte que trois (recherche du motif « Après avoir obtenu X ou lorsque X est dans
+    l'équipe » dans les textes FR) : Castorice, Aiôn ★ Aha, Louve d'argent Niv. 999. Ils sont
+    actifs dès que le perso est sur le compte (`globauxDuCompte`, fixé à chaque calcul par le
+    worker), même hors de l'équipe.
+    - Castorice — Cocon lunaire : une fois par combat, les alliés qui subissent un coup fatal
+      pendant cette action ne tombent pas ; au début de leur tour suivant, ils tombent si leurs PV
+      n'ont pas augmenté et qu'ils n'ont pas reçu de bouclier. Hypothèse : en Cocon, un nouveau coup
+      ne les met pas à terre avant ce jugement.
+    - Aiôn ★ Aha : la VIT de base du Moment d'Aha passe de 80 à 94 (VIT de base d'Aiôn).
+    - Louve d'argent Niv. 999 — Pare-feu : après un contrôle ennemi sur un allié, tous les alliés
+      sont immunisés aux contrôles ennemis pendant 1 tour, une fois par vague.
+  * Mode rencontre : les alliés peuvent maintenant tomber à terre (avant : PV bloqués à 1 et
+    surcharge, hérité du modèle de l'Ombre). Aile du néant garde son effet ; le Bain de sang passe
+    par le Cocon lunaire. L'objectif « aucun personnage à terre » devient réellement simulé.
+  * Traces innées de l'Allégresse : d'après les textes du jeu, elles s'activent pendant l'Ascension
+    de l'Allégresse (ultime d'Aiôn ★ Aha en combat), pas à la simple possession d'Aiôn ; c'est déjà
+    simulé (`s.facettes`).
+  * Résultats réels inchangés (MdC 2 / 3 / 8, FP 23180 / 22367 / 40000, Arbitrage 2 / 3 / 1 / 3),
+    aucun allié à terre sur les équipes du joueur, comme en jeu.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

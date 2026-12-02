@@ -555,3 +555,17 @@ export function equipePourSim(membres, personnages, deltas = {}, hypos = {}, eid
 
 /** Pour l'onglet Base : kit de chaque ID de perso du jeu. */
 export const KIT_PAR_ID_PUBLIC = KIT_PAR_ID;
+
+/**
+ * Effets exclusifs actifs pour tout le compte (même hors de l'équipe) : Castorice (Cocon lunaire),
+ * Aiôn ★ Aha (il mène le Moment d'Aha) et Louve d'argent Niv. 999 (Pare-feu). `personnages` : la table du compte.
+ */
+export function globauxDuCompte(personnages) {
+  const kits = new Set();
+  for (const [id, p] of Object.entries(personnages || {})) {
+    const k = (p && p.kit) || kitPour({ nom: (p && p.nom) || id, gameId: (p && p.gameId) || ALIAS_JEU[cle(id)] }) || KIT_PAR_NOM[cle(id)];
+    if (k) kits.add(k);
+    if (ALIAS_JEU[cle(id)] === "1511") kits.add("aion");
+  }
+  return { castorice: kits.has("castorice"), aion: kits.has("aion"), sw999: kits.has("sw999") };
+}

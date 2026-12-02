@@ -6,8 +6,8 @@
  * Réponses : { id, type: "progres" | "fin" | "erreur", … }.
  */
 
-import { simulateEnsemble, combatDetaille } from "./battle.js";
-import { equipePourSim } from "./profils.js";
+import { simulateEnsemble, combatDetaille, definirGlobaux } from "./battle.js";
+import { equipePourSim, globauxDuCompte } from "./profils.js";
 import { optimiser } from "./palier.js";
 import { optimiserTout } from "./optimiseur.js";
 import { criblerMorceau, finir, rechercheLocale, completerBuffs } from "./recherche.js";
@@ -16,6 +16,7 @@ import { meilleuresEquipes } from "./modes.js";
 self.onmessage = (e) => {
   const { id, type, data } = e.data;
   try {
+    if (data && data.personnages) definirGlobaux(globauxDuCompte(data.personnages)); // effets exclusifs du compte
     let res;
     if (type === "simuler") {
       const { team, manquants } = equipePourSim(data.membres, data.personnages);

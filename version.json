@@ -1,11 +1,19 @@
 {
-  "version": "1.29.0",
+  "version": "1.30.0",
   "date": "2026-12-02",
   "notes": [
-    "Mécaniques des boss de la saison : barrière de Yabuli, Rancune enflammée de Murata, représentants et Gala du Personnel bananacadémique",
-    "Le surplus de dégâts ne passe plus à la phase suivante ; Écailles : un cumul par attaque"
+    "Effets exclusifs au compte : Cocon lunaire de Castorice, Moment d'Aha mené par Aiôn (VIT 94), Pare-feu de Louve d'argent Niv. 999",
+    "Les alliés peuvent tomber à terre dans les modes"
   ],
   "historique": [
+    {
+      "version": "1.30.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Effets exclusifs au compte : Cocon lunaire de Castorice, Moment d'Aha mené par Aiôn (VIT 94), Pare-feu de Louve d'argent Niv. 999",
+        "Les alliés peuvent tomber à terre dans les modes"
+      ]
+    },
     {
       "version": "1.29.0",
       "date": "2026-12-02",

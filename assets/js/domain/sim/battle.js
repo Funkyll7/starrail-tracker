@@ -74,6 +74,7 @@ export class Battle {
   constructor(team, buff, P, seed = 0, log = false) {
     this.rand = rng(seed);
     this.P = P;
+    this.globaux = (P && P.globaux) || GLOBAUX;
     this.buff = buff;
     this.log = log ? [] : null;
     this.t = 0;
@@ -565,8 +566,11 @@ export class Battle {
     }
     // (Khaslana, « coup fatal → frappe finale » : sans objet ici, personne ne tombe à terre
     // sur ce boss ; l'excédent de DGT devient de la Surcharge, cf. ci-dessous.)
-    const real = Math.min(amt, a.hp - 1);
+    // Mode rencontre : un allié peut tomber à terre (sauf Aile du néant / Cocon lunaire, ci-dessous).
+    const fatal = this.enc && !a.mem && !consume && amt >= a.hp && !(this.nw && a !== this.nw);
+    const real = fatal ? a.hp : Math.min(amt, a.hp - 1);
     a.hp -= real;
+    if (fatal) this.coupFatal(a);
     // Aile du néant, « Enveloppe du Cocon lunaire » : tant qu'il est là, les alliés ne
     // descendent pas sous 1 PV ; l'excédent est retiré à Aile du néant à 500 %.
     if (amt > real && this.nw && a !== this.nw) {
@@ -2008,12 +2012,42 @@ export class Battle {
   }
 
   /** Tour d'un allié (ou d'un mnémesprit / d'une invocation) : début de tour, kit, buffs, fin de tour. */
+  /**
+   * Coup fatal sur un allié (mode rencontre). Effet exclusif de Castorice (compte ou équipe) : une fois
+   * par combat, tous les alliés qui subissent un coup fatal pendant cette action passent en Cocon
+   * lunaire ; ils continuent d'agir et tombent au début de leur prochain tour si leurs PV n'ont pas
+   * augmenté et qu'ils n'ont pas reçu de bouclier entre-temps (texte du jeu).
+   */
+  coupFatal(a) {
+    if (a.cocon) { a.hp = 1; a.cocon.hp = 1; return; } // déjà en Cocon lunaire : jugé au début de son tour
+    const cle = `${this.t}|${this.acteur ? this.acteur.name : ""}|${this.nActions || 0}`;
+    const castorice = (this.globaux && this.globaux.castorice) || this.has("castorice");
+    if (castorice && (!this.coconFait || this.coconFait === cle)) {
+      this.coconFait = cle;
+      a.hp = 1;
+      a.cocon = { hp: 1, shield: a.shield || 0 };
+      this.say(`${a.name} : Cocon lunaire (effet exclusif de Castorice)`);
+      return;
+    }
+    a.hp = 0;
+    a.alive = false;
+    a.cocon = null;
+    this.say(`${a.name} à terre`);
+  }
+
   tourAllie(u) {
+    if (u.cocon) {
+      const sauve = u.hp > u.cocon.hp || (u.shield || 0) > u.cocon.shield;
+      u.cocon = null;
+      if (!sauve) { u.hp = 0; u.alive = false; this.say(`${u.name} à terre (Cocon lunaire)`); return; }
+      this.say(`${u.name} : Cocon lunaire dissipé`);
+    }
     if (this.enc && this.enc.pa) { paDebutTourAllie(this, u); if (!u.alive) return; }
     if (u.malus && u.malus.length && malusDebutTour(this, u)) return; // gelé : le tour est perdu
     if (this.buff === "innervation" && !u.mem && u.hp <= u.max * 0.01) this.heal(u, u.max * 0.15);
     this.debutTour(u);
     this.acteur = u;
+    this.nActions = (this.nActions || 0) + 1;
     this.pcAction = false;
     if (!hnAllie(this, u)) KITS[u.name].turn(this, u);
     this.acteur = null;
@@ -8533,6 +8567,19 @@ const ALEA = (s) => [[s.choice(["boss", "L", "R"]), 1, 0]];
 const PARTAGE = (tg = 0) => [["boss", 1 / 3, tg], ["L", 1 / 3, tg], ["R", 1 / 3, tg]];
 const nbElation = (s) => (s.elation ? s.elation.length : 0);
 
+/**
+ * Effets exclusifs « au compte » (actifs dès que le perso est obtenu, même hors de l'équipe) :
+ *  - Castorice : Cocon lunaire (voir Battle.coupFatal) ;
+ *  - Aiôn ★ Aha : il mène le Moment d'Aha, dont la VIT de base passe de 80 à la sienne (94) ;
+ *  - Louve d'argent Niv. 999 : Pare-feu (voir poserMalusEnnemi).
+ * Fixés par definirGlobaux (le compte du joueur) ; sinon, seulement si le perso est dans l'équipe.
+ */
+let GLOBAUX = { castorice: false, aion: false, sw999: false };
+function definirGlobaux(g) {
+  GLOBAUX = { castorice: !!(g && g.castorice), aion: !!(g && g.aion), sw999: !!(g && g.sw999) };
+}
+const VIT_BASE_AION = 94;
+
 function initAllegresse(s) {
   const el = s.allies.filter((x) => PID_ELATION[x.name]).sort((a, b) => PID_ELATION[a.name] - PID_ELATION[b.name]);
   s.elation = el;
@@ -8552,7 +8599,8 @@ function initAllegresse(s) {
 function ahaVit(s) {
   if (!s.aha) return;
   const v = s.elation.filter((x) => x.alive).map((x) => x.spd).sort((a, b) => b - a);
-  const spd = 80 + (v[0] || 0) / 5 + (v[1] || 0) / 10 + (v[2] || 0) / 20 + (v[3] || 0) / 40 + (s.ahaVitBonus || 0);
+  const base = (s.globaux && s.globaux.aion) || s.has("aion") ? VIT_BASE_AION : 80; // effet exclusif d'Aiôn ★ Aha
+  const spd = base + (v[0] || 0) / 5 + (v[1] || 0) / 10 + (v[2] || 0) / 20 + (v[3] || 0) / 40 + (s.ahaVitBonus || 0);
   changerVit(s.aha, spd - s.aha.spd);
 }
 
@@ -10604,7 +10652,7 @@ function runRencontre(s, CAP, limiteAV) {
   return { av: s.t, cycles: enc.cycle(Math.max(0.001, s.t)), vaincu: enc.finie, morts: enc.morts, ko, progres, points: enc.pointsVague.reduce((t, v) => t + (v || 0), 0) };
 }
 
-export { Ennemi, Rencontre, runRencontre };
+export { Ennemi, Rencontre, runRencontre, definirGlobaux };
 
 
 /* ------------------------------------------------------------------------------------------
@@ -10641,6 +10689,7 @@ function malusDeCapacite(c) {
   return { type, elem, controle, chance, tours, v };
 }
 function poserMalusEnnemi(s, e, a, m) {
+  if (m.controle && (a.buffs.pareFeu || 0) > 0) { s.say(`${a.name} : Pare-feu (contrôle bloqué)`); return; }
   const pose = s.malusAllie(a, { nom: m.type, chance: m.chance, controle: m.controle, dot: !m.controle, dissipable: true });
   if (!pose) return;
   const l = a.malus[a.malus.length - 1];
@@ -10648,6 +10697,14 @@ function poserMalusEnnemi(s, e, a, m) {
   if (m.type === "empris") { a.av += (0.3 * 10000) / a.spd; changerVit(a, -0.1 * a.vitBase); l.vit = 0.1 * a.vitBase; }
   if (m.type === "entrave") a.av += (0.2 * 10000) / a.spd;
   s.say(`${a.name} subit ${m.type} (${e.nom})`);
+  // Effet exclusif de Louve d'argent Niv. 999 (compte ou équipe) : après un contrôle ennemi sur un
+  // allié, tous les alliés obtiennent Pare-feu (immunité aux contrôles ennemis, 1 tour) ; 1 fois par vague.
+  const sw = (s.globaux && s.globaux.sw999) || s.has("sw999");
+  if (m.controle && sw && s.enc && s.enc.pareFeuVague !== s.enc.iVague) {
+    s.enc.pareFeuVague = s.enc.iVague;
+    for (const x of s.allies) if (x.alive) x.buffs.pareFeu = Math.max(x.buffs.pareFeu || 0, 1);
+    s.say("Pare-feu (effet exclusif de Louve d'argent Niv. 999)");
+  }
 }
 /** Début du tour d'un allié : DoT et contrôles ennemis. Renvoie vrai si le tour est perdu (Gel). */
 function malusDebutTour(s, u) {
@@ -10831,7 +10888,7 @@ function paDebutTourAllie(s, u) {
   u.blocage = 0;
   if (pa.bainDeSang) {
     u.hp -= pa.bainDeSang; // peut infliger un coup fatal
-    if (u.hp <= 0) { u.hp = 0; u.alive = false; s.say(`${u.name} à terre (Bain de sang)`); }
+    if (u.hp <= 0) s.coupFatal(u);
   }
 }
 function paAttaqueAllie(s, a) {
