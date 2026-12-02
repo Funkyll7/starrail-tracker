@@ -1,11 +1,17 @@
 {
-  "version": "1.52.0",
+  "version": "1.53.0",
   "date": "2026-12-02",
   "notes": [
-    "Téléphone : fiche d'étage en plein écran (fiche d'abord, tes persos en dessous, la liste vient à l'écran quand tu touches une place), places et boutons plus grands, sous-onglets qui défilent sur une ligne.",
-    "Téléphone : cristaux et oiseaux plus compacts, Fantômes avec les nœuds en pleine largeur et les difficultés en grille, Arbitrage avec Échec et mat au-dessus et les Cavaliers en dessous (plus rien ne dépasse de l'écran)."
+    "Graphismes reconnaissables pour chaque mode, sur ordinateur et téléphone : Salle de l'oubli avec le tunnel bleu tourbillonnant et des cristaux taillés à facettes ; Fiction pure avec la planète sombre, le couchant doré, la cage à oiseau et de vrais oiseaux de papier plié ; Arbitrage avec des pièces d'échecs cornues aux yeux rouges et Échec et mat éclairé."
   ],
   "historique": [
+    {
+      "version": "1.53.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Graphismes reconnaissables pour chaque mode, sur ordinateur et téléphone : Salle de l'oubli avec le tunnel bleu tourbillonnant et des cristaux taillés à facettes ; Fiction pure avec la planète sombre, le couchant doré, la cage à oiseau et de vrais oiseaux de papier plié ; Arbitrage avec des pièces d'échecs cornues aux yeux rouges et Échec et mat éclairé."
+      ]
+    },
     {
       "version": "1.52.0",
       "date": "2026-12-02",

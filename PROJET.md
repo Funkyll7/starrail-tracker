@@ -1020,6 +1020,10 @@ Nouveau `assets/js/ui/salle.js` (onglet par défaut du mode « Salle de l'oubli 
 
 Bloc `@media (max-width: 760px)` en fin de style.css, ordinateur inchangé. Captures 390 × 844 vérifiées (Salle de l'oubli, Fiction pure, Fantômes, Arbitrage, fiche d'étage). Fiche : `.fiche-jeu` en colonne plein écran (100dvh, défilement unique), panneau en premier, roster ensuite (`scrollIntoView` quand une place est choisie), aide « Touche une place puis un perso » en tête du roster, places 58 px, bouton Simuler pleine largeur ≥ 44 px. Sous-onglets sur une ligne défilante. Arbitrage en grille 2 colonnes (roi en haut), fond du boss atténué ; Fantômes : boss atténués, cartes pleine largeur, difficultés 2 × 2.
 
+### 1.53.0 — Graphismes des modes (2026-12-03)
+
+Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facettes, `SVG_OISEAU` origami, `SVG_CAVALIER` pièce cornue aux yeux rouges, `SVG_ROI` à halo, `SVG_CAGE`), insérés par `svg()` (chaînes constantes). Décors CSS : `.moc-tunnel` (anneaux + conic-gradient en rotation lente, coupée si « réduire les animations »), `.pf-planete` (planète + orbite) et cage dorée en Fiction pure, lueurs rouge/bleue en Arbitrage. Tailles réduites sous 760 px.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

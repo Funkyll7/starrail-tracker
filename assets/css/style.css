@@ -833,3 +833,41 @@ img, svg, video { max-width: 100%; }
   .piece-nom { font-size: .95rem; }
   .arb-bas { margin-top: 14px; }
 }
+/* ---------- Dessins des modes (SVG) ---------- */
+.cristal-forme { clip-path: none !important; background: none !important; }
+.cristal-forme svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cristal:not(.oiseau) .cristal-forme { filter: drop-shadow(0 0 14px rgba(120, 190, 255, .75)) drop-shadow(0 0 3px #cfe6ff); }
+.cristal:not(.oiseau):hover .cristal-forme { filter: drop-shadow(0 0 22px rgba(160, 210, 255, .95)) drop-shadow(0 0 4px #fff); }
+.oiseau .cristal-forme { filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); }
+/* Salle de l'oubli : tunnel tourbillonnant bleu */
+.salle-chaos { background: radial-gradient(circle at 58% 42%, #eaf4ff 0, #9cc8ff 3%, #3a6fd8 9%, #1b3a8c 22%, #0b1840 48%, #060a1c 100%); }
+.moc-tunnel { position: absolute; left: 58%; top: 42%; width: 1400px; height: 1400px; transform: translate(-50%, -50%); pointer-events: none; z-index: 0; opacity: .55;
+  background: repeating-radial-gradient(circle, transparent 0 34px, rgba(140, 190, 255, .16) 36px, transparent 46px), conic-gradient(from 0deg, rgba(90,140,255,.0), rgba(120,170,255,.25), rgba(40,80,200,0), rgba(150,200,255,.22), rgba(40,80,200,0), rgba(110,160,255,.2), rgba(90,140,255,0));
+  border-radius: 50%; animation: tunnel 90s linear infinite; }
+@keyframes tunnel { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .moc-tunnel { animation: none; } }
+.salle-chaos .salle-nav, .salle-chaos .salle-centre { position: relative; z-index: 1; }
+/* Fiction pure : planète sombre, couchant doré, cage d'oiseau */
+.salle-fiction { background: radial-gradient(ellipse at 45% 105%, #ffd27a 0, #f08a2c 14%, rgba(150, 50, 20, .7) 32%, transparent 55%), radial-gradient(circle at 80% 15%, rgba(255,200,140,.15), transparent 30%), linear-gradient(180deg, #120c14 0%, #1d1218 55%, #2a1410 100%); }
+.pf-planete { position: absolute; left: 50%; top: 10%; width: 300px; height: 300px; border-radius: 50%; z-index: 0; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #3a3e52, #161925 55%, #07080d 75%); box-shadow: 0 0 0 1px rgba(255,200,140,.25), 0 0 60px rgba(255,150,60,.35), inset -30px -20px 60px rgba(0,0,0,.8); }
+.pf-planete::after { content: ""; position: absolute; inset: -40px -120px; border-radius: 50%; border: 1px solid rgba(255, 200, 140, .3); transform: rotate(-12deg); }
+.pf-cage { position: absolute; left: 90px; bottom: 10px; width: 120px; height: 160px; z-index: 0; opacity: .95; filter: drop-shadow(0 0 22px rgba(255, 170, 80, .6)); pointer-events: none; }
+.pf-cage svg { width: 100%; height: 100%; }
+.salle-fiction .salle-nav, .salle-fiction .salle-centre { position: relative; z-index: 1; }
+.salle-fiction .salle-nav { background: rgba(10, 6, 6, .45); }
+/* Arbitrage : pièces dessinées */
+.piece-forme svg { display: block; width: 110px; height: 165px; filter: drop-shadow(0 10px 14px rgba(0,0,0,.7)); }
+.piece-roi .piece-forme svg { width: 140px; height: 175px; filter: drop-shadow(0 0 26px rgba(130, 170, 255, .7)); }
+.piece:hover .piece-forme svg { filter: drop-shadow(0 0 18px rgba(255, 60, 60, .65)); }
+.piece-forme { font-size: 0 !important; text-shadow: none !important; }
+.salle-arbitrage { background: radial-gradient(ellipse at 65% 30%, rgba(110, 150, 255, .5), transparent 42%), radial-gradient(ellipse at 20% 40%, rgba(200, 30, 60, .25), transparent 40%), linear-gradient(180deg, #08091f 0%, #121444 55%, #1c1f6a 100%); }
+@media (max-width: 760px) {
+  .moc-tunnel { width: 900px; height: 900px; }
+  .pf-planete { width: 170px; height: 170px; left: 48%; top: 20%; }
+  .pf-cage { left: 6px; bottom: 6px; width: 64px; height: 86px; }
+  .piece-forme svg { width: 72px; height: 108px; }
+  .piece-roi .piece-forme svg { width: 96px; height: 120px; }
+}
+.salle-fiction .chemin-oiseau { padding-left: 170px; }
+@media (max-width: 760px) { .salle-fiction .chemin-oiseau { padding-left: 6px; } .pf-cage { opacity: .6; } }

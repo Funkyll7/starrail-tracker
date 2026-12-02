@@ -44,6 +44,23 @@ MODES_JEU.arbitrage = {
 };
 let MODE = "chaos";
 let MEMOIRES = MODES_JEU.chaos.sections;
+/* Dessins originaux (SVG) inspirés de chaque écran du jeu. */
+const SVG_CRISTAL = [
+  '<svg viewBox="0 0 80 130" aria-hidden="true"><polygon points="30,0 70,18 80,58 56,130 18,112 0,50" fill="#2b5fd6"/><polygon points="30,0 46,52 0,50" fill="#cfe6ff"/><polygon points="30,0 70,18 46,52" fill="#86bdff"/><polygon points="70,18 80,58 46,52" fill="#3f7ef0"/><polygon points="0,50 46,52 18,112" fill="#5f9df7"/><polygon points="46,52 80,58 56,130" fill="#173c9e"/><polygon points="46,52 56,130 18,112" fill="#2a63d9"/><polyline points="30,0 46,52 56,130" stroke="#e9f4ff" stroke-width="1" fill="none" opacity=".6"/></svg>',
+  '<svg viewBox="0 0 80 130" aria-hidden="true"><polygon points="22,0 80,10 70,80 40,130 6,96 0,30" fill="#2459c9"/><polygon points="22,0 80,10 44,48" fill="#b8dbff"/><polygon points="22,0 44,48 0,30" fill="#e6f2ff"/><polygon points="80,10 70,80 44,48" fill="#3b78ea"/><polygon points="0,30 44,48 6,96" fill="#6aa8f8"/><polygon points="44,48 70,80 40,130" fill="#12318a"/><polygon points="44,48 40,130 6,96" fill="#2d67dd"/></svg>',
+  '<svg viewBox="0 0 80 130" aria-hidden="true"><polygon points="40,0 76,34 66,130 18,120 0,60 12,14" fill="#2a5fd2"/><polygon points="40,0 12,14 34,58" fill="#dcedff"/><polygon points="40,0 76,34 34,58" fill="#8fc3ff"/><polygon points="12,14 0,60 34,58" fill="#5c9bf6"/><polygon points="76,34 66,130 34,58" fill="#1a40a3"/><polygon points="0,60 34,58 18,120" fill="#3f80ee"/><polygon points="34,58 66,130 18,120" fill="#2558cc"/></svg>',
+];
+const SVG_OISEAU = '<svg viewBox="0 0 140 100" aria-hidden="true"><polygon points="0,58 48,46 70,62 30,74" fill="#efe9df"/><polygon points="48,46 64,0 76,44 70,62" fill="#ffffff"/><polygon points="64,0 76,44 86,40" fill="#d8cfc2"/><polygon points="76,44 140,20 96,60 70,62" fill="#f6f1ea"/><polygon points="96,60 140,20 118,70" fill="#c9bfb1"/><polygon points="70,62 96,60 104,100 82,84" fill="#e5ddd1"/><polygon points="30,74 70,62 82,84 52,86" fill="#d9cfc2"/><polygon points="0,58 8,52 20,56" fill="#c4553a"/><polyline points="48,46 70,62 96,60" stroke="#c4553a" stroke-width="3" fill="none"/><polyline points="20,64 50,58 74,70" stroke="#c4553a" stroke-width="2" fill="none" opacity=".8"/><circle cx="14" cy="56" r="1.6" fill="#2a2a2a"/></svg>';
+const SVG_CAVALIER = '<svg viewBox="0 0 100 150" aria-hidden="true"><ellipse cx="50" cy="142" rx="40" ry="7" fill="#0d0d12"/><path d="M14 140 L86 140 L80 124 L20 124 Z" fill="#26262e"/><path d="M24 124 L76 124 L70 112 L30 112 Z" fill="#31313a"/><path d="M34 112 C30 92 26 78 34 62 C24 58 18 50 22 40 L30 26 L26 6 L40 20 L50 14 L60 20 L74 6 L70 26 L78 40 C82 52 76 60 66 62 C74 78 70 92 66 112 Z" fill="#2c2c35"/><path d="M50 14 L60 20 L74 6 L70 26 L78 40 C82 52 76 60 66 62 C74 78 70 92 66 112 L50 112 Z" fill="#3a3a45"/><path d="M34 42 L44 46 L40 50 Z" fill="#ff3030"/><path d="M66 42 L56 46 L60 50 Z" fill="#ff3030"/><path d="M34 42 L44 46 L40 50 Z M66 42 L56 46 L60 50 Z" fill="none" stroke="#ff7070" stroke-width=".6"/></svg>';
+const SVG_ROI = '<svg viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="60" cy="142" rx="50" ry="8" fill="#0d0d12"/><path d="M16 140 L104 140 L96 120 L24 120 Z" fill="#23243a"/><path d="M30 120 L90 120 L84 104 L36 104 Z" fill="#2e3050"/><path d="M40 104 C36 80 34 64 44 52 L76 52 C86 64 84 80 80 104 Z" fill="#2a2c48"/><circle cx="60" cy="40" r="16" fill="#cfe0ff"/><circle cx="60" cy="40" r="30" fill="url(#halo)"/><defs><radialGradient id="halo"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#7fa8ff" stop-opacity="0"/></radialGradient></defs></svg>';
+const SVG_CAGE = '<svg viewBox="0 0 120 160" aria-hidden="true"><path d="M60 4 C56 4 54 10 58 12" stroke="#d8cbb8" stroke-width="2" fill="none"/><path d="M14 44 L60 16 L106 44 Z" fill="#c4553a"/><path d="M10 44 L110 44 L104 52 L16 52 Z" fill="#e9e1d4"/><rect x="18" y="52" width="84" height="88" fill="rgba(255,190,90,.35)"/><g stroke="#efe6d8" stroke-width="3">' + [24, 38, 52, 66, 80, 94].map((x) => `<line x1="${x}" y1="52" x2="${x}" y2="140"/>`).join("") + '</g><path d="M12 140 L108 140 L102 152 L18 152 Z" fill="#c4553a"/><circle cx="60" cy="98" r="18" fill="#ffd28a" opacity=".9"/></svg>';
+
+function svg(html, cls) {
+  const sp = h("span", { class: cls, "aria-hidden": "true" });
+  sp.innerHTML = html; // chaînes constantes du site
+  return sp;
+}
+
 const RANG = { BigBoss: 3, LittleBoss: 2, Elite: 1 };
 const ELEM_SITE = (e) => (e === "light" ? "lightning" : e);
 
@@ -115,7 +132,10 @@ function dessiner(ctx, corps, D) {
   const bas = h("div", { class: "salle-bas" }, h("span", { class: "salle-total" }, "✦ ", String(total), h("small", {}, `/${etages.length * 3}`)),
     h("span", { class: "aide" }, "Étoiles : celles visées par ta dernière simulation de chaque étage."));
 
-  const scene = h("section", { class: `salle salle-${MODE}` }, nav, h("div", { class: "salle-centre" }, entete, chemin, bas));
+  const decor = MODE === "fiction"
+    ? [h("span", { class: "pf-planete", "aria-hidden": "true" }), svg(SVG_CAGE, "pf-cage")]
+    : [h("span", { class: "moc-tunnel", "aria-hidden": "true" })];
+  const scene = h("section", { class: `salle salle-${MODE}` }, ...decor, nav, h("div", { class: "salle-centre" }, entete, chemin, bas));
   vider(corps).append(scene);
   const etage = etages.find((e) => e.id === etat.etage);
   if (etage) corps.append(fiche(ctx, D, saison, etage, redessiner));
@@ -145,7 +165,7 @@ function cristal(saison, etage, i, ouvrir) {
   const r = etat.res[cleEtage(saison, etage)];
   const oiseau = MODES_JEU[MODE].forme === "oiseau";
   return h("button", { type: "button", class: `cristal ${oiseau ? "oiseau" : ""} cristal-${i % 3}`, style: `--i:${i}`, onclick: ouvrir, "aria-label": `Étage ${num}, ${et.filter(Boolean).length} étoile(s)` },
-    h("span", { class: "cristal-forme", "aria-hidden": "true" }),
+    svg(oiseau ? SVG_OISEAU : SVG_CRISTAL[i % 3], "cristal-forme"),
     h("span", { class: "cristal-num" }, oiseau ? h("span", { class: "fanion", "aria-hidden": "true" }) : null, num),
     h("span", { class: "cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦"))),
     oiseau && r ? h("span", { class: "oiseau-score" }, `Score : ${Math.round(r.total).toLocaleString("fr-FR")}`) : null);
@@ -354,7 +374,7 @@ function dessinerArbitrage(ctx, corps, D) {
   const piece = (n, i) => {
     const et = etoilesEtage(saison, n);
     return h("button", { type: "button", class: `piece ${n.boss ? "piece-roi" : "piece-cavalier"}`, style: `--i:${i}`, onclick: () => { etat.etage = n.id; redessiner(); } },
-      h("span", { class: "piece-forme", "aria-hidden": "true" }, n.boss ? "♚" : "♞"),
+      svg(n.boss ? SVG_ROI : SVG_CAVALIER, "piece-forme"),
       h("span", { class: "piece-etoiles cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦"))),
       h("span", { class: "piece-nom" }, n.boss ? "" : h("small", {}, String(i + 1)), " ", n.nom));
   };
