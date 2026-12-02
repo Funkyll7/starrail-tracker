@@ -658,6 +658,15 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   Robin / Sunday / Dan Heng • PT) : ×12 donne 2 / 3 / 7 cycles en médiane, exactement le réel.
   Arbitrage provisoirement ×12 (même logique de cycles).
 
+- **2026-12-02** — version 1.26.0 : particularités d'Arbitrage d'anomalie, avec leurs chiffres lus dans
+  le texte du jeu (`lireParticularites`) : Bain de sang, Restes corrompus, Écailles,
+  Inébranlable, Anéantissement, Interférence, Confinement, Enrager, Blocage, Perforation,
+  Ténacité, Stabilité, Inversion, Absorption d'énergie, Armure tenace, L'union fait la force,
+  Provocation, Équilibre, Diminution (énergie seulement), Fracture, Perfectionnement éternel,
+  Brise-élan, Tempérament, Affûtage. Calage Arbitrage ×12 sur les captures « Niveau caché » :
+  Cavalier I et Échec et mat justes, Cavalier II / III trop faciles (niveau de corruption 4 absent
+  des données, mécaniques propres des boss).
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

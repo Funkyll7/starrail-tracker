@@ -1,10 +1,19 @@
 {
-  "version": "1.25.2",
+  "version": "1.26.0",
   "date": "2026-12-02",
   "notes": [
-    "Mémoire du chaos calée sur tes équipes réelles (×12 : 2 / 3 / 7 cycles, comme en jeu)"
+    "Arbitrage : 24 particularités du jeu simulées avec leurs vrais chiffres (Bain de sang, Écailles, Inébranlable, Anéantissement, Interférence…)",
+    "Calage de l'Arbitrage sur tes résultats réels"
   ],
   "historique": [
+    {
+      "version": "1.26.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Arbitrage : 24 particularités du jeu simulées avec leurs vrais chiffres (Bain de sang, Écailles, Inébranlable, Anéantissement, Interférence…)",
+        "Calage de l'Arbitrage sur tes résultats réels"
+      ]
+    },
     {
       "version": "1.25.2",
       "date": "2026-12-02",
