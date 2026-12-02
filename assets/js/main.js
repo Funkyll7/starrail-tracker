@@ -50,16 +50,23 @@ const ctx = {
     }
     history.replaceState(null, "", `?onglet=${onglet}${ctx.sous ? `&sous=${ctx.sous}` : ""}`);
     ctx.rafraichir();
-    window.scrollTo({ top: 0 });
+    window.scrollTo(0, 0);
   },
   rafraichir() {
     const o = ONGLETS[ctx.onglet] || PAGES_MODES[ctx.onglet] ? ctx.onglet : "accueil";
     const menu = PAGES_MODES[o] ? "accueil" : o;
     for (const b of document.querySelectorAll(".onglets button")) b.setAttribute("aria-current", b.dataset.onglet === menu ? "page" : "false");
-    const vue = vider($("#vue"));
+    // Garder la position de lecture : un nouveau rendu (synchro, fermeture d'une fiche…) ne doit pas
+    // ramener en haut de la page. Seul un changement d'onglet (aller) y remonte.
+    const y = window.scrollY;
+    const vue = $("#vue");
+    vue.style.minHeight = `${vue.offsetHeight}px`; // évite que la page rétrécisse pendant le rendu
+    vider(vue);
     vue.dataset.page = o;
     if (PAGES_MODES[o]) rendreMode(ctx, vue, PAGES_MODES[o]);
     else ONGLETS[o].rendre(ctx, vue);
+    window.scrollTo(0, y);
+    requestAnimationFrame(() => { vue.style.minHeight = ""; window.scrollTo(0, y); });
   },
 };
 

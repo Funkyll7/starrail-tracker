@@ -8580,6 +8580,18 @@ function definirGlobaux(g) {
 }
 const VIT_BASE_AION = 94;
 
+/**
+ * Traces innées des persos de l'Allégresse : actives pendant les Facettes de l'Allégresse d'Aiôn ★
+ * Aha (Ascension), et en permanence tant qu'Aiôn est sur le terrain s'il est E2 ou plus (texte du
+ * jeu « Lorsqu'Aiôn ★ Aha est sur le champ de bataille, active les Traces innées de tous les
+ * personnages Allégresse » ; rattaché à l'E2 d'après les fuites de l'E2, hypothèse).
+ */
+function innees(s) {
+  if (s.facettes > 0) return true;
+  const ai = s.get("aion");
+  return !!(ai && ai.alive && E(ai, 2));
+}
+
 function initAllegresse(s) {
   const el = s.allies.filter((x) => PID_ELATION[x.name]).sort((a, b) => PID_ELATION[a.name] - PID_ELATION[b.name]);
   s.elation = el;
@@ -8613,7 +8625,7 @@ function gainCB(s, u, amt, src = null) {
   if (!u || !u.cb || !(amt > 0)) return;
   if (u.name === "perle") {
     // Talent : Banger absolu permanent, 50 max (75 en Ascension de l'Allégresse).
-    amt = Math.min(amt, (s.facettes > 0 ? 75 : 50) - cbTotal(u));
+    amt = Math.min(amt, (innees(s) ? 75 : 50) - cbTotal(u));
     if (amt <= 0) return;
     u.cb.push({ amt, t: Infinity });
   } else {
@@ -8720,7 +8732,7 @@ function modsAllegresse(s, a, owner, kind, o) {
   if (sp) {
     if (T(sp, 3)) r.cd += Math.min(0.8, 0.08 * s.panache); // trace « Nuancier de l'imposture »
     if (E(sp, 1)) r.pen += Math.min(0.15, 0.015 * s.panache);
-    if (s.facettes > 0) r.ign += 0.2;
+    if (innees(s)) r.ign += 0.2;
   }
   if ((owner.buffs.ygPen || 0) > 0) r.pen += nv(s.get("yaoguang"), 0.2, "Ultra");
   if (g.murmure > 0) r.vuln += 0.16;
@@ -8743,9 +8755,9 @@ function modsAllegresse(s, a, owner, kind, o) {
     const crA = Math.min(0.004 * sc, manque);
     r.cr += crA;
     r.cd += 0.008 * (sc - crA / 0.004);
-    if (s.facettes > 0) r.cd += 0.4;
+    if (innees(s)) r.cd += 0.4;
   }
-  if (owner.name === "evanescia" && s.facettes > 0) r.ign += 0.24;
+  if (owner.name === "evanescia" && innees(s)) r.ign += 0.24;
   if (owner.name === "aion" && (owner.facettes || 0) > 0) { r.cr += 0.2; r.ign += 0.6; }
   if (owner.name === "mcelation" && (owner.buffs.mcE6 || 0) > 0) r.cd += 1;
   return r;
@@ -8765,7 +8777,7 @@ function apresAttaqueAllegresse(s, a, owner, kind, targets) {
   if (yg && cbTotal(yg) > 0) {
     const n = 1 + (s.pcAction && s.acteur === owner ? 1 : 0);
     const al = Math.max(allegresse(s, owner), allegresse(s, yg));
-    const m = nv(yg, 0.2, "Talent") * (s.facettes > 0 ? 1.4 : 1);
+    const m = nv(yg, 0.2, "Talent") * (innees(s) ? 1.4 : 1);
     for (let i = 0; i < n; i++) hitEla(s, owner, m, owner.elem, cible(), cbTotal(yg), { allegresse: al });
   }
   if (owner.perleBonus > 0) {
@@ -8930,7 +8942,7 @@ KITS.sparxie = {
     }
   },
   elation(s, a, P) {
-    const f = s.facettes > 0 ? 2.2 : 1;
+    const f = innees(s) ? 2.2 : 1;
     hitEla(s, a, 0.25 * f, "fire", AOE(10), P, { attack: true });
     const n = 20 + (E(a, 6) ? Math.min(40, Math.floor(P)) : 0);
     for (let i = 0; i < n; i++) hitEla(s, a, 0.125 * f, "fire", ALEA(s), P);
@@ -8962,7 +8974,7 @@ function ygUlt(s, a, free = false) {
     s.g.ygE4Tour = E(a, 4);
     ahaInstant(s, E(a, 1) ? 40 : 20);
     s.g.ygE4Tour = false;
-    if (s.facettes > 0) {
+    if (innees(s)) {
       a.energy += 30;
       gainPanache(s, 10);
     }
@@ -9048,7 +9060,7 @@ function perleUlt(s, a, free = false) {
         temp = 60 * k;
         gainPanache(s, temp);
       }, () => {
-        s.panache = Math.max(0, s.panache - temp * (s.facettes > 0 ? 0.8 : 1));
+        s.panache = Math.max(0, s.panache - temp * (innees(s) ? 0.8 : 1));
       });
     }
   }
@@ -9191,7 +9203,7 @@ KITS.evanescia = {
  * tour supplémentaire et une ATQ renforcée de plus par 120 de Score gagnés en MVP ; E6 s'égaient
  * +50 % (renforcée), Faiblesse à tous les types et RÉS de base à 0. Ascension : DGT CRIT +40 %. */
 function swScore(s, a, n) {
-  a.score = Math.min(60 + (s.facettes > 0 ? 999 : 240), a.score + n);
+  a.score = Math.min(60 + (innees(s) ? 999 : 240), a.score + n);
   if (a.mvp && E(a, 2)) {
     a.gainMvp = (a.gainMvp || 0) + n;
     while (a.gainMvp >= 120 * ((a.e2N || 0) + 1)) {
@@ -9383,8 +9395,8 @@ function mcElaUlt(s, a, free = false) {
     gainPanache(s, nv(a, 5, "Ultra"));
     const autres = s.allies.filter((x) => x !== a && x.alive);
     const t = autres.filter((x) => PID_ELATION[x.name]).sort((x, y) => y.atk - x.atk)[0] || sundayTarget(s, a);
-    const cdV = nv(a, 0.5, "Ultra") + (s.facettes > 0 ? 0.3 : 0);
-    for (const x of s.facettes > 0 ? s.allies : [t]) if (x) { x.buffs.mcCd = 3; x.mcCdV = cdV; }
+    const cdV = nv(a, 0.5, "Ultra") + (innees(s) ? 0.3 : 0);
+    for (const x of innees(s) ? s.allies : [t]) if (x) { x.buffs.mcCd = 3; x.mcCdV = cdV; }
     if (t) {
       if (E(a, 2)) t.buffs.mcE2 = 2;
       s.cibler(a, [t]);
@@ -10089,11 +10101,10 @@ class Rencontre {
 
   /**
    * Boss « noyau » (Personnel bananacadémique) : il entre avec ses représentants (SummonIDList du jeu),
-   * qui partagent ses PV. Le noyau, sans robustesse, n'est pas ciblable ; les coups sur les membres
-   * vont dans la barre commune.
+   * qui partagent ses PV : les coups sur les membres vont dans la barre commune. Les 5 sont ciblables
+   * (confirmé en jeu par le joueur).
    */
   membres(e) {
-    e.intouchable = true;
     for (const cle of e.d.invocations) {
       const d = this.cfg.ennemis[cle];
       if (!d) continue;

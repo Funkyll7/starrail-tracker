@@ -589,3 +589,28 @@ body.fiche-ouverte { overflow: hidden; }
 .inv-reglages select, .inv-reglages input { font-size: .75rem; padding: .05rem .2rem; width: auto; max-width: 3.4rem; }
 .cone-mode { display: flex; align-items: center; gap: .25rem; justify-content: center; font-size: .68rem; opacity: .9; margin-top: .15rem; line-height: 1.1; }
 .cone-mode-img { width: 22px; height: 22px; object-fit: contain; }
+
+/* ---- Téléphone : rien ne doit dépasser la largeur de l'écran (pas de défilement horizontal) ---- */
+.vue { grid-template-columns: minmax(0, 1fr); }
+.vue > *, .corps-mode > *, .bloc, .champ { min-width: 0; }
+select, input, textarea { max-width: 100%; }
+img, svg, video { max-width: 100%; }
+.segment { flex-wrap: wrap; max-width: 100%; }
+.outils-persos { flex-wrap: wrap; min-width: 0; }
+.table { display: block; max-width: 100%; overflow-x: auto; }
+@media (max-width: 560px) {
+  .vue { padding-left: max(.6rem, env(safe-area-inset-left)); padding-right: max(.6rem, env(safe-area-inset-right)); }
+  .grille-tuiles { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .5rem; }
+  .grille-cones, .besoins, .base-grille { grid-template-columns: minmax(0, 1fr); }
+  .segment button { padding: .35rem .7rem; }
+  .sous-onglets { flex-wrap: wrap; }
+  .entete-mode { grid-template-columns: 1fr auto; }
+  .entete-mode .lien-retour { grid-column: 1; grid-row: 1; justify-self: start; }
+  .entete-mode .embleme { grid-column: 2; grid-row: 1; }
+  .entete-mode > div, .entete-mode .sous-onglets { grid-column: 1 / -1; }
+  .segment { display: flex; width: 100%; }
+  .segment button { flex: 1 1 0; white-space: normal; font-size: .82rem; line-height: 1.2; }
+  .onglets button { padding-left: .6rem; padding-right: .6rem; }
+  .outils-persos .espace { display: none; }
+  .outils-persos input[type="search"] { flex: 1 1 100%; }
+}

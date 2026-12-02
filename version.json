@@ -1,11 +1,19 @@
 {
-  "version": "1.30.0",
+  "version": "1.31.0",
   "date": "2026-12-02",
   "notes": [
-    "Effets exclusifs au compte : Cocon lunaire de Castorice, Moment d'Aha mené par Aiôn (VIT 94), Pare-feu de Louve d'argent Niv. 999",
-    "Les alliés peuvent tomber à terre dans les modes"
+    "Téléphone : plus de défilement de gauche à droite",
+    "Cocher un cône ne ramène plus en haut de la page"
   ],
   "historique": [
+    {
+      "version": "1.31.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Téléphone : plus de défilement de gauche à droite",
+        "Cocher un cône ne ramène plus en haut de la page"
+      ]
+    },
     {
       "version": "1.30.0",
       "date": "2026-12-02",

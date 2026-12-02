@@ -101,10 +101,12 @@ export class Compte {
 
   /** Remplace par la fusion avec un état venu d'ailleurs (dépôt, autre appareil). */
   adopter(distant) {
-    const avant = JSON.stringify(this.data);
+    // Comparaison sur la forme fusionnée (même ordre de clés) : sinon un simple réordonnancement
+    // passait pour un changement et redessinait toute la page après chaque envoi.
+    const avant = JSON.stringify(fusionner(this.data, this.data));
     this.data = fusionner(this.data, distant);
     this.enregistrerLocal();
-    const change = avant !== JSON.stringify(this.data);
+    const change = avant !== JSON.stringify(fusionner(this.data, this.data));
     if (change) this.emettre("distant");
     return change;
   }

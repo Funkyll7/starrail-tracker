@@ -739,6 +739,20 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   * Résultats réels inchangés (MdC 2 / 3 / 8, FP 23180 / 22367 / 40000, Arbitrage 2 / 3 / 1 / 3),
     aucun allié à terre sur les équipes du joueur, comme en jeu.
 
+- **2026-12-02** — version 1.31.0 : téléphone et défilement.
+  * Plus de défilement horizontal sur téléphone : la grille de la page (`.vue`) ne s'élargit plus
+    sur un contenu large (colonne `minmax(0, 1fr)`), segments et sous-onglets passent à la ligne,
+    listes déroulantes et tableaux bornés à l'écran, tuiles plus petites sous 560 px. Vérifié à
+    360 px de large (Chrome sans interface) sur toutes les pages, la fiche perso et l'écran des cônes.
+  * Cocher ou régler un cône ne ramène plus en haut : un nouveau rendu de page (synchro, fermeture
+    de fiche) garde la position ; et la relecture du dépôt après un envoi ne redessine plus la page
+    pour un simple changement d'ordre des clés (`Compte.adopter`).
+  * Traces innées de l'Allégresse : actives pendant les Facettes d'Aiôn ★ Aha, et en permanence si
+    Aiôn est sur le terrain et E2 ou plus (hypothèse, d'après le texte « active les Traces innées de
+    tous les personnages Allégresse » et les fuites de l'E2). Ex. : Score caché de Louve d'argent
+    Niv. 999 au-delà de la limite.
+  * Personnel bananacadémique : les 5 ennemis sont ciblables (confirmé par le joueur).
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

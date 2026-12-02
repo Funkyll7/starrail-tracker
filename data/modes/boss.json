@@ -20,7 +20,7 @@
   },
   "membres": {
    "v": true,
-   "source": "jeu : SummonIDList du Personnel (Ôdiapason, Fortune, Bananassistant, Tisserêve) ; MonsterType TheaterCore sans robustesse → noyau non ciblable (hypothèse), les coups sur les représentants entament la barre commune."
+   "source": "jeu : SummonIDList du Personnel (Ôdiapason, Fortune, Bananassistant, Tisserêve) ; les 5 ennemis sont ciblables (confirmé en jeu). Paramètres 0,1 / 0,4 / 0,7 de « Fierté de la troupe de singes » non interprétés."
   },
   "gala": {
    "vit": 100,
