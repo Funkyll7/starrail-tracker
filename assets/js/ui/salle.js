@@ -30,7 +30,6 @@ const MODES_JEU = {
     fichier: "fiction.json", lieu: "Fiction pure", forme: "oiseau",
     sections: [
       { id: "fiction", nom: "Fiction pure", icone: "✔", saisons: true, aide: "Les 4 étages de la saison (6 semaines)." },
-      { id: "stellaire", nom: "Nœud stellaire", icone: "⏱", saisons: true, noeud99: true, aide: "Nœud supplémentaire de la saison, à remettre en jeu chaque semaine." },
     ],
   },
 };
@@ -132,7 +131,7 @@ function dessiner(ctx, corps, D) {
   const saison = saisonCourante(D);
   const m = MEMOIRES.find((x) => x.id === etat.memoire);
   if (m.saisons) etat.saison = saison.id;
-  const etages = (saison.etages || []).filter((e) => (m.noeud99 ? e.etage === 99 : e.etage !== 99)).sort((a, b) => numEtage(a) - numEtage(b));
+  const etages = (saison.etages || []).filter((e) => e.etage !== 99).sort((a, b) => numEtage(a) - numEtage(b));
 
   const nav = h("nav", { class: "salle-nav", "aria-label": "Mémoires" }, MEMOIRES.map((x) =>
     h("button", { type: "button", class: "salle-nav-btn", "aria-current": x.id === etat.memoire ? "page" : "false", title: x.nom,
@@ -217,8 +216,12 @@ function portrait(e) {
 /** Fiche d'un étage, comme l'écran du jeu. */
 function fiche(ctx, D, saison, etage, redessiner) {
   const fermer = () => { etat.etage = null; etat.place = null; redessiner(); };
-  const parties = moitiesDe(MODE, saison, etage, "normal");
-  const cle = cleEtage(saison, etage);
+  // Nœud stellaire : difficulté renforcée du dernier étage (MoC, Fiction pure, Fantômes), activée par un curseur.
+  const sup = (saison.etages || []).find((e) => e.etage === 99);
+  const dernier = sup && (sup.apres === etage.id || (!sup.apres && etage.id === Math.max(...saison.etages.filter((e) => e.etage !== 99).map((e) => e.id))));
+  const stell = !!(dernier && etat.stellaire);
+  const parties = moitiesDe(MODE, saison, etage, stell ? "stellaire" : "normal");
+  const cle = cleEtage(saison, etage) + (stell ? "|s" : "");
   const eq = (etat.equipes[cle] ||= parties.map(() => [null, null, null, null]));
   const compte = ctx.compte;
   const persos = compte ? compte.listePersos().filter((p) => niveauSim(p)) : [];
@@ -273,23 +276,25 @@ function fiche(ctx, D, saison, etage, redessiner) {
     btnSim.disabled = true;
     btnSim.textContent = "Simulation…";
     try {
-      etat.res[cle] = await simulerEquipes(ctx, saison, etage, parties, eq);
+      etat.res[cle] = await simulerEquipes(ctx, saison, etage, parties, eq, objectifs);
     } catch (e) {
       toast(`Simulation impossible : ${e.message}`);
     }
     redessiner();
   };
 
-  const objectifs = objectifsDe(MODE, etage);
-  const et = etoilesEtage(saison, etage);
+  const objectifs = objectifsDe(MODE, stell ? parties[0].niv : etage);
+  const et = res ? res.etoiles : [false, false, false];
   const panneau = h("div", { class: "salle-panneau" },
-    h("h3", {}, etage.etage === 99 ? `${saison.nom} — nœud stellaire` : MODE === "ombre" || MODE === "arbitrage" ? `${saison.nom} — ${etage.nom}` : `${saison.nom} — étage ${numEtage(etage)}`),
+    h("h3", {}, etage.etage === 99 ? `${saison.nom} — nœud stellaire` : MODE === "ombre" || MODE === "arbitrage" ? `${saison.nom} — ${etage.nom}` : `${saison.nom} — étage ${numEtage(etage)}` + (stell ? " · nœud stellaire" : "")),
     ...(etage.particularites || []).map((x) => h("p", { class: "fiche-buff" }, h("b", {}, `${x.nom} : `), x.texte)),
     etage.buff ? h("p", { class: "fiche-buff" }, etage.buff.texte) : saison.buff ? h("p", { class: "fiche-buff" }, saison.buff.texte) : null,
     h("h4", {}, "Objectifs"),
     h("ul", { class: "fiche-objectifs" }, objectifs.map((o, i) => h("li", { class: et[i] ? "atteint" : "" }, h("span", { class: "obj-etoile" }, "✦"), o.texte))),
     h("div", { class: "fiche-config" }, h("h4", {}, "Configuration de l'équipe"),
-      h("label", { class: "fiche-stats" }, h("span", {}, "Stats : "), selectStats(() => { etat.res = {}; redessiner(); }))),
+      h("label", { class: "fiche-stats" }, h("span", {}, "Stats : "), selectStats(() => { etat.res = {}; redessiner(); })),
+      dernier ? h("label", { class: "interrupteur fiche-stellaire" }, h("input", { type: "checkbox", role: "switch", checked: stell,
+        onchange: (e) => { etat.stellaire = e.target.checked; etat.place = null; redessiner(); } }), h("span", {}, "Nœud stellaire")) : null),
     lignes,
     h("div", { class: "fiche-actions" }, btnSim,
       res ? h("span", { class: "fiche-total" }, `Total : ${MODE === "fiction" || MODE === "ombre" ? `${Math.round(res.total).toLocaleString("fr-FR")} points` : `${res.total} cycle(s)`} · ${res.etoiles.filter(Boolean).length} ✦`) : null),
@@ -309,7 +314,7 @@ function resumeMoitie(r) {
 }
 
 /** Simule les équipes placées par le joueur (12 combats par moitié) et calcule les étoiles. */
-async function simulerEquipes(ctx, saison, etage, parties, eq) {
+async function simulerEquipes(ctx, saison, etage, parties, eq, objectifs = objectifsDe(MODE, etage)) {
   const [ennemis, capacites, calage, corruption, boss] = await Promise.all(["ennemis", "capacites", "calage", "corruption", "boss"].map((f) => charger(`data/modes/${f}.json`)));
   const DATA = { ennemis, capacites, calage, corruption, boss };
   const persos = persosPourCalcul(ctx.compte);
@@ -320,7 +325,7 @@ async function simulerEquipes(ctx, saison, etage, parties, eq) {
   const total = MODE === "fiction" || MODE === "ombre" ? equipes.reduce((t, r) => t + r.points.med, 0) : equipes.reduce((t, r) => t + r.cycles.med, 0);
   const gagne = equipes.every((r) => r.victoire >= 0.5);
   const cyclesMax = equipes[0].cyclesMax * equipes.length;
-  const etoiles = objectifsDe(MODE, etage).map((o) => {
+  const etoiles = objectifs.map((o) => {
     if (o.type === "points") return total >= o.valeur;
     if (o.type === "auPlus") return gagne && equipes.every((r) => r.cycles.med <= o.valeur);
     if (o.type === "restants") return equipes.every((r) => r.victoire >= 0.5) && cyclesMax - total >= o.valeur;

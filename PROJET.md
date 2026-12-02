@@ -1035,6 +1035,9 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 ### 1.55.3
 - Mémoires de Xianzhou / Belobog : les étages n'ont pas de champ « etage » ; le numéro vient désormais de « Niv. N » (cristaux, tri, titre). 1.55.2 avait été publiée sans le correctif.
 
+### 1.56.0
+- Nœud stellaire = difficulté renforcée du dernier étage, pas un mode à part : section « Nœud stellaire » retirée de la Fiction pure, cristal ★ retiré partout ; curseur « Nœud stellaire » dans la fiche du dernier étage (MoC, PF, AS). Activé, la fiche utilise moitiesDe(…, "stellaire") : objectifs, réserve de cycles/points et moitié supplémentaire du nœud ; résultats rangés sous une clé distincte (|s).
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,
