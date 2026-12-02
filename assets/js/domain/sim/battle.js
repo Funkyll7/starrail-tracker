@@ -9976,6 +9976,8 @@ class Rencontre {
     this.choisirCible();
     // Vague de Fiction pure : l'élite « liée » (Agrégat fictif, élite de vague 2 / 3) donne les points.
     this.lie = this.mode === "fiction" ? this.champ.find((e) => e.elite) || null : null;
+    // Vague 1 de Fiction pure : l'Agrégat fictif ne se frappe pas, il perd 5 % par ennemi vaincu.
+    if (this.lie && this.iVague === 0) this.lie.intouchable = true;
     if (this.s.techVagues && this.iVague > 0) for (const f of this.s.techVagues) f(); // techniques « au début de chaque vague »
   }
 
@@ -9996,7 +9998,7 @@ class Rencontre {
   }
 
   vivants() {
-    return this.champ.filter((e) => e.alive);
+    return this.champ.filter((e) => e.alive && !e.intouchable);
   }
 
   choisirCible() {
@@ -10037,8 +10039,9 @@ class Rencontre {
     this.blesser(e, d);
   }
 
-  blesser(e, d, sansPoints = false) {
+  blesser(e, d, sansPoints = false, interne = false) {
     if (!e.alive || !(d > 0)) return;
+    if (e.intouchable && !interne) return;
     const avant = e.hp;
     e.hp = Math.max(0, e.hp - d);
     if (this.mode === "fiction" && e === this.lie && !sansPoints) this.pointsLie(avant - e.hp);
@@ -10076,7 +10079,7 @@ class Rencontre {
     if (s.ennemiVaincu) s.ennemiVaincu(s.dernierAttaquant || s.acteur || null);
     if (this.mode === "fiction" && this.lie && e !== this.lie && this.lie.alive) {
       // Vague 1 : l'Agrégat fictif perd 5 % par ennemi vaincu ; vagues 2 / 3 : 3 % des PV max en DGT réels.
-      this.blesser(this.lie, this.lie.max * (this.iVague === 0 ? 0.05 : 0.03));
+      this.blesser(this.lie, this.lie.max * (this.iVague === 0 ? 0.05 : 0.03), false, true);
     }
     if (this.mode === "fiction" && this.lie === e) {
       // L'ennemi lié tombe : la vague se termine (les autres partent avec lui).
@@ -10093,7 +10096,7 @@ class Rencontre {
     }
     this.remplir();
     if (this.cible === e) this.cible = null;
-    if (!this.vivants().length && !this.file.length) this.nouvelleVague();
+    if (!this.champ.some((x) => x.alive) && !this.file.length) this.nouvelleVague();
     else this.choisirCible();
   }
 
