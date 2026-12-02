@@ -480,6 +480,7 @@ export class Battle {
   /** Après l'ultime d'un allié : effets de cône déclenchés par l'ultime. */
   apresUlt(a) {
     if (this.enc && this.enc.panacheUlt && !a.mem) gainPanache(this, this.enc.panacheUlt); // bénédiction de l'étage
+    if (this.enc && this.enc.roi === "joie" && !a.mem && !a.joieRoi) { a.joieRoi = true; gainPanache(this, 30); } // Joie suprême (1 fois par perso)
     if (this.enc && this.enc.pa && !a.mem) paUltAllie(this, a);
     if (a.lcSoinUlt) this.heal(a, a.max * a.lcSoinUlt); // Défense
     if (a.lcSolitaire) a.buffs.lcSolitaire = 2; // Guérison solitaire : DoT +x % 2 tours
@@ -2036,6 +2037,11 @@ export class Battle {
   }
 
   tourAllie(u) {
+    if (this.enc && this.enc.roi === "baiser" && !this.enc.baiserFait && !u.mem) {
+      // Baiser de fin : au début du 1er tour d'un allié, tous les alliés régénèrent 25 % d'énergie (1 fois).
+      this.enc.baiserFait = true;
+      for (const a of this.allies) if (a.alive && a.energy !== null && a.energy !== undefined) a.energy += 0.25 * (a.ecost || 100);
+    }
     if (u.cocon) {
       const sauve = u.hp > u.cocon.hp || (u.shield || 0) > u.cocon.shield;
       u.cocon = null;
@@ -10026,6 +10032,9 @@ class Rencontre {
     const mA = /début de chaque cycle, Aha obtient immédiatement 1 tour supplémentaire, avec un nombre fixe de (\d+)/i.exec(bt);
     this.ahaCycle = mA ? Number(mA[1]) : 0;
     this.cycleVu = 0;
+    // Bénédiction du Roi (Arbitrage, Échec et mat) choisie avant le combat.
+    const roi = cfg.buffRoi || "";
+    this.roi = /^Joie suprême/.test(roi) ? "joie" : /^Baiser de fin/.test(roi) ? "baiser" : /^Le Marteau/.test(roi) ? "marteau" : "";
     this.pa = lireParticularites(cfg.particularites || []);
     this.nouvelleVague();
   }
@@ -10062,6 +10071,7 @@ class Rencontre {
     if (this.pa) { e.armure = this.pa.armure || 0; e.ecailles = this.pa.ecailles ? this.pa.ecailles.n : 0; }
     const bd = this.cfg.boss && this.cfg.boss[e.nom];
     if (bd) e.bossData = bd;
+    if (bd && bd.reducCumuls) e.reducCumuls = bd.reducCumuls.n;
     if (bd && bd.pvPartages && !this.partage) this.partage = e; // PV partagés avec les autres ennemis
     const co = this.cfg.corruption;
     e.maxOrig = e.max;
@@ -10083,6 +10093,7 @@ class Rencontre {
     const [, cle] = l.reduce((m, x) => (Math.abs(x[0] - par.niv) < Math.abs(m[0] - par.niv) ? x : m));
     const e = this.creer({ d: this.cfg.ennemis[cle], cle });
     e.invocation = true;
+    e.invocateur = par;
     e.av = 10000 / e.spd;
     if (this.champ.filter((x) => x.alive).length < CHAMP_MAX) this.champ.push(e);
     else return null; // terrain plein : l'invocation échoue
@@ -10261,6 +10272,16 @@ class Rencontre {
     const s = this.s;
     for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === e) delete s.dots[k];
     s.say(`${e.nom} vaincu`);
+    const inv = e.invocateur;
+    if (inv && inv.alive) {
+      if (inv.robParInvocation && !inv.broken && inv.tough > 0) {
+        inv.tough = Math.max(0, inv.tough - inv.robParInvocation);
+        if (inv.tough <= 0) this.casser(inv, null, null); // Rupture sans élément (pas de DGT de rupture)
+      }
+      if (inv.reducCumuls > 0 && inv.bossData && inv.bossData.reducCumuls && inv.bossData.reducCumuls.perte === e.nom) {
+        inv.reducCumuls -= 1; // Voleur de flammes : 1 cumul de réduction de DGT perdu par Réceptacle éliminé
+      }
+    }
     if (this.partage === e) {
       // PV partagés : tous les représentants tombent ensemble.
       for (const x of this.champ) if (x !== e && x.alive && x.nom === e.nom) { x.alive = false; x.hp = 0; this.morts += 1; this.mortsVague += 1; }
@@ -10326,6 +10347,11 @@ class Rencontre {
       }
     }
     s.say(`Rupture : ${e.nom} (${elem})`);
+    if (e.ruptureSpeciale) {
+      // Action retardée davantage et DGT à soi-même (Juge de l'Oubli).
+      e.av += (e.ruptureSpeciale.retard * 10000) / e.spd;
+      this.blesser(e, e.max * e.ruptureSpeciale.pvMax, false, true);
+    }
     if (s.surRupture) s.surRupture(par);
     if (this.cfg.inebranlable && estBoss(e)) {
       // Braises destructrices : Rupture d'un ennemi avec Protection inébranlable → tous les ultimes partent.
@@ -10384,7 +10410,8 @@ function encCoup(s, x) {
   const brm = e.broken ? 1 : 0.9;
   const mitig = 1; // Armure tenace : voir paDegatsSubis
   const bonusMode = (enc.cfg.bonusElem && enc.cfg.bonusElem[x.elem]) || 0; // bénédiction de l'étage (Turbulence mémorielle…)
-  let d = x.base * x.m * (x.dmg + (x.ela ? 0 : bonusMode)) * x.crit * defm * resm * x.vuln * brm * x.over * x.tru * x.extra_mult * (x.o.extra2 || 1) * mitig;
+  const bonusRoi = enc.roi === "baiser" && !x.ela && (x.kind === "skill" || x.kind === "ult") ? 0.4 : 0; // Baiser de fin
+  let d = x.base * x.m * (x.dmg + (x.ela ? 0 : bonusMode) + bonusRoi) * x.crit * defm * resm * x.vuln * brm * x.over * x.tru * x.extra_mult * (x.o.extra2 || 1) * mitig;
   if (enc.surge > 0) {
     // Ferveur combative (Fiction pure « Fever ») : DGT subis +50 %, bonus de la bénédiction choisie.
     d *= 1.5;
@@ -10395,6 +10422,14 @@ function encCoup(s, x) {
   }
   d *= facteurEnnemi(enc, e);
   if (enc.pa) d = paDegatsSubis(s, e, x, d);
+  if (e.barrierePleine && x.attack) {
+    // Barrière (Gepard, « Champ d'aura de la garnison ») : annule tous les DGT sauf ceux sur la durée,
+    // jusqu'à ce que l'unité soit attaquée — les DGT de cette attaque sont annulés aussi.
+    const cle = `${s.t}|${x.owner ? x.owner.name : ""}|${x.kind || ""}`;
+    if (e.barrierePleine === true) e.barrierePleine = cle;
+    if (e.barrierePleine === cle) return 0;
+    e.barrierePleine = false;
+  }
   // Robustesse et Rupture.
   if (x.attack && e.interruption && e.canal === "cours") { e.canal = "recreation"; s.say(`${e.nom} : Canal de récréation`); }
   if (x.tg > 0 && !(enc.pa && enc.pa.inebranlable) && !(e.barriere > 0)) {
@@ -10425,6 +10460,8 @@ function facteurEnnemi(enc, e) {
   let f = enc.cfg.facteur || 1;
   if (enc.cfg.inebranlable && estBoss(e)) f *= e.broken ? 2 : 0.5;
   if (e.reducHorsRupture && !e.broken) f *= 1 - e.reducHorsRupture;
+  if (e.ruptureSpeciale && e.broken) f *= 1 + e.ruptureSpeciale.vuln;
+  if (e.reducCumuls > 0 && e.bossData && e.bossData.reducCumuls) f *= 1 - e.bossData.reducCumuls.v * e.reducCumuls;
   return f;
 }
 
@@ -10500,10 +10537,15 @@ const VERROU = /verrouill/i;
 function iaEnnemi(s, e, CAP) {
   const sansDgt = (c) => e.canal && /(Bascule de l'état Canal de récréation à l'état Canal de cours|Fait passer [^.]*en état de Canal de cours)/i.test(c.texte || "");
   const caps = (e.d.sequence && e.d.sequence.length ? e.d.sequence : e.d.competences || []).map((id) => CAP[id])
-    .filter((c) => c && (!c.phases || !c.phases.length || c.phases.includes(e.phase)) && canalOK(e, c) && ((c.elem && c.params && c.params[0] > 0) || VERROU.test(c.texte || "") || sansDgt(c)));
+    .filter((c) => c && (!c.phases || !c.phases.length || c.phases.includes(e.phase)) && canalOK(e, c) && ((c.elem && c.params && c.params[0] > 0) || VERROU.test(c.texte || "") || sansDgt(c) || /Accorde une Barrière à une autre unité/i.test(c.texte || "")));
   if (!caps.length) return;
   const c = caps[e.iSeq % caps.length];
   e.iSeq += 1;
+  if (/Accorde une Barrière à une autre unité de son équipe/i.test(c.texte || "")) {
+    const autres = s.enc.champ.filter((x) => x.alive && x !== e && !x.intouchable && !x.barrierePleine);
+    if (autres.length) { const b = autres[Math.floor(s.rand() * autres.length)]; b.barrierePleine = true; s.say(`${e.nom} : Barrière sur ${b.nom}`); }
+    return;
+  }
   if (sansDgt(c)) {
     // Retour au Canal de cours (le Ôdiapason y entraîne aussi un autre représentant).
     e.canal = "cours";
@@ -10550,8 +10592,13 @@ function attaqueEnnemie(s, e, c) {
   const vol = /réduit (leur|son|l')énergie|Réduit les points d'énergie/i.test(texte)
     ? { fixe: (c.params || []).slice(1).find((v) => Number.isInteger(v) && v >= 5 && v <= 60) || 0, part: 0.1, pc: /points de compétence|points d'énergie et de compétence/i.test(texte) ? 1 : 0 }
     : null;
+  const robBouclier = /Si la cible possède un bouclier, réduit (?:à la place )?sa propre robustesse/i.test(texte) ? (c.params || []).find((x) => x >= 30) / 3 : 0;
   const coup = (a, mult, nb = 1) => {
     const m = reparti ? mult / Math.max(1, nb) : mult;
+    if (robBouclier && (a.shield || 0) > 0 && !e.broken) {
+      // Juge de l'Oubli : sur une cible avec bouclier, il réduit sa propre robustesse (pas sous 1).
+      e.tough = Math.max(Math.min(1, e.tough), e.tough - robBouclier);
+    }
     if (malus && a.alive && !a.mem) poserMalusEnnemi(s, e, a, malus);
     if (atrophie) s.lose(a, a.max * Math.min(1.5, m) * fP * s.reducSubie(a, "ennemi"));
     else {
@@ -10586,6 +10633,10 @@ function attaqueEnnemie(s, e, c) {
   }
   s.say(`${e.nom} : ${c.nom || "attaque"} (${c.cible})`);
   s.apresAttaqueEnnemie("boss", cibles);
+  const ia = e.bossData && e.bossData.invocAttaque;
+  if (ia && ia.capacites.includes(c.nom) && !s.enc.champ.some((x) => x.alive && x.invocateur === e && x.nom === ia.nom)) {
+    s.enc.invoquer(ia.nom, e); // Voleur de flammes : Douleur de la séparation
+  }
 }
 
 /**
@@ -10787,6 +10838,18 @@ function passifsEnnemi(enc, e, caps) {
     if (/Réduit les DGT subis lorsque l'unité n'est pas en état de Rupture/i.test(t)) {
       const v = (c.params || []).find((x) => x > 0 && x < 1);
       if (v) e.reducHorsRupture = v;
+      // « Jugement accéléré » (Juge de l'Oubli) : paramètres [réduc. hors Rupture, retard, vuln. en
+      // Rupture, DGT à soi en % des PV max] = [0,5, 2, 0,5, 0,2] — mêmes valeurs que le wiki (DGT −50 %
+      // hors Rupture ; en Rupture : action retardée de 200 %, DGT subis +50 %, 20 % de ses PV max).
+      const p = c.params || [];
+      if (/s'inflige des DGT/i.test(t) && /subit plus de DGT/i.test(t) && p.length >= 4) {
+        e.ruptureSpeciale = { retard: p[1], vuln: p[2], pvMax: p[3] };
+      }
+    }
+    // « Pour chaque invocation vaincue, réduit la robustesse de cette unité » (paramètre en tiers).
+    if (/Pour chaque invocation vaincue, réduit la robustesse de cette unité/i.test(t)) {
+      const v = (c.params || []).find((x) => x >= 30);
+      if (v) e.robParInvocation = v / 3;
     }
     const ordre = /Ajoute [^.]+ à l'ordre d'action\.[^.]*invoque (?:un |une )?([^.]+?)(?: ou (?:un |une )?([^.]+?))?\./i.exec(t);
     if (ordre) {

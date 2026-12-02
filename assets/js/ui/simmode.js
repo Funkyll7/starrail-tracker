@@ -95,7 +95,7 @@ function rendreResultat(ctx, modeId, etage, r) {
     const v = enPoints ? x.points : x.cycles;
     const carte = h("article", { class: "carte-equipe-mode" },
       h("header", {}, h("b", {}, e.supplementaire ? "Nœud supplémentaire" : r.equipes.length > 1 ? `Moitié ${e.moitie}` : "Équipe"),
-        h("span", { class: "aide" }, enPoints ? (e.buffPF ? ` · bénédiction : ${{ fan: "Fan de devinettes", delire: "Délire", euphorie: "Euphorie" }[e.buffPF]}` : "") : ` · victoire ${Math.round(x.victoire * 100)} %`)),
+        h("span", { class: "aide" }, enPoints ? (e.buffPF ? ` · bénédiction : ${{ fan: "Fan de devinettes", delire: "Délire", euphorie: "Euphorie" }[e.buffPF]}` : "") : ` · victoire ${Math.round(x.victoire * 100)} %${e.buffRoi ? ` · bénédiction du Roi : ${e.buffRoi}` : ""}`)),
       h("div", { class: "portraits" }, ...e.membres.map((id) => {
         const p = ctx.compte.personnages[id];
         const c = e.cones && e.cones[id] ? coneParId(e.cones[id].id) : null;

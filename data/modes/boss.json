@@ -1,5 +1,5 @@
 {
- "_note": "Mécaniques propres aux boss, avec la source de chaque valeur. « jeu » = paramètres de la capacité dans les fichiers du jeu (le sens est déduit du texte), « wiki » = wiki HSR, « guide » = guides 4.6 / 4.7.",
+ "_note": "Mécaniques propres aux boss, avec la source de chaque valeur. « jeu » = paramètres de la capacité dans les fichiers du jeu (le sens est déduit du texte), « wiki » = wiki HSR, « guide » = guides 4.6 / 4.7. Chaque boss : « simule » (oui / partiel / non) et « aRelever » (valeurs à lire en jeu dans le statut, appui long sur l'ennemi en combat).",
  "Yabuli, sang de la déchéance divine": {
   "pvPhase2": {
    "v": 2,
@@ -11,7 +11,13 @@
    "pool": 0.2,
    "rupture": true,
    "source": "guide hsrtierlist 4.6 : barrière sous 70 % des PV ; jeu (Barrière hémato-encéphalique, paramètres 0,3 / 0,2 / 0,98) : DGT subis −98 %, barrière = 20 % des PV max (hypothèse sur le sens de 0,2) ; wiki : dissipée → Rupture de faiblesse immédiate. Comidégâts (Allégresse) : non réduits contre la barrière (le jeu dit « efficacité considérablement accrue », sans chiffre)."
-  }
+  },
+  "simule": "partiel",
+  "aRelever": [
+   "Valeur de la Barrière hémato-encéphalique (PV ou %) et réduction de DGT affichées dans son statut",
+   "Seuil exact d'apparition de la barrière (70 % ?)",
+   "VIT de Lysisgénèse et nombre de Germes"
+  ]
  },
  "Personnel bananacadémique de la Forêt des merveilles": {
   "pvPartages": {
@@ -26,6 +32,126 @@
    "vit": 100,
    "retard": 0.15,
    "source": "jeu : Programme bananacadémique (phase 2), paramètres 100 / 0,15 / 0,75 → hypothèse : VIT 100 du Gala, retard de 15 % par Rupture d'un représentant. Canaux de cours / récréation : textes des capacités des représentants ; Game8 4.7 conseille de faire basculer les Bananassistants pour éviter le vol d'énergie."
-  }
+  },
+  "simule": "partiel",
+  "aRelever": [
+   "Fiche « Capacités » complète du Personnel et de ses 4 représentants",
+   "Sens des valeurs 10 / 40 / 70 % de Fierté de la troupe de singes",
+   "VIT du Gala de fin d'année et retard par Rupture"
+  ]
+ },
+ "Voleur de flammes de la lame des ténèbres": {
+  "reducCumuls": {
+   "n": 8,
+   "v": 0.05,
+   "perte": "Réceptacle d'anéantissement",
+   "source": "guide (jovixie, combat d'histoire 3.1) : 8 cumuls de −5 % de DGT subis, 1 perdu par Réceptacle vaincu ; jeu : statut « Réduc. de DGT » (« chaque cumul réduit les DGT subis de #1 % ; consomme 1 cumul à chaque Réceptacle éliminé »). Valeurs de la version d'histoire, à confirmer en jeu."
+  },
+  "invocAttaque": {
+   "capacites": [
+    "Tempête de la mort",
+    "Destin déclinant"
+   ],
+   "nom": "Réceptacle d'anéantissement",
+   "source": "jeu : « Douleur de la séparation » — invoque un Réceptacle à chaque Tempête de la mort / Destin déclinant (le coût en PV, paramètre 16, n'est pas simulé)."
+  },
+  "simule": "partiel",
+  "aRelever": [
+   "Nombre de cumuls de réduction de DGT et valeur par cumul (8 × 5 % dans l'histoire)",
+   "PV consommés pour invoquer un Réceptacle",
+   "DGT subis par le Voleur quand un Réceptacle est éliminé"
+  ]
+ },
+ "Mnémesprit d'ichor : Juge de l'Oubli": {
+  "note": "Lu directement dans les textes du jeu (pas de champ ici) : DGT −50 % hors Rupture ; en Rupture action retardée de 200 %, DGT subis +50 %, 20 % de ses PV max en DGT à soi ; −60 de robustesse par Phasianus vaincu ; −60 quand Broyage / Scie touche une cible avec bouclier. Paramètres du jeu identiques au wiki.",
+  "simule": "oui",
+  "mecanique": "Jugement accéléré −50 % hors Rupture ; en Rupture +50 %, retard 200 %, 20 % PV max à soi ; −60 robustesse par Phasianus vaincu et par coup sur cible avec bouclier (wiki = paramètres du jeu).",
+  "aRelever": [
+   "Nombre de barres de robustesse (les guides parlent de plusieurs)"
+  ]
+ },
+ "Murata Graphia, Architecte de l'œuvre": {
+  "simule": "partiel",
+  "mecanique": "Rancune enflammée (contrôle) : DGT de feu au début du tour ; Extinction des feux (1 PC, chance de dissiper, DGT si échec, le tour continue) ou Résilience des flammes (tour passé, DGT subis réduits 1 tour). Peinture d'horreurs oniriques : invoque un Rejeton du théophage, Royaume supra-humain (PV max et DGT +, quand il s'éteint : DGT de feu à Murata et PC rendus). Paysage magistral : AoE + Rancune.",
+  "aRelever": [
+   "DGT de Rancune enflammée par tour et chance de réussite d'Extinction (le jeu dit qu'elle baisse quand les PV sont bas)",
+   "Réduction de DGT de Résilience (#1 %)",
+   "Effets chiffrés de Royaume supra-humain",
+   "Fréquence de Peinture d'horreurs oniriques"
+  ]
+ },
+ "Mukhtar guerrier borissien Hoolay": {
+  "simule": "non (IA générique)",
+  "mecanique": "Folie lunaire : chaque attaque de son camp donne 1 Soif de sang (partagée) ; au seuil, Folie lunaire (VIT +, compte à rebours dans l'ordre d'action). En Folie : Colère +1 par attaque de son camp (+1 si c'est Hoolay), −1 par attaque d'un perso ; au seuil, Reflet sanglant de la chasse lupine (DGT massifs + Emprise de la peur) ; Colère à 0 par les persos → robustesse réduite (paramètre 180 = 60) et Colère remise à un nombre fixe. Phase 2 : Ravage de la terre (retarde tout le monde). Invocation de la meute dans l'ordre d'action (Loup-soldat), VIT + par loup ; retardée quand un ennemi entre en Folie lunaire. Paramètres du jeu : [0,4, 4, 6, 0,8], [8, 3, 180, 4, 0,25], [0, 0,15, 0,33].",
+  "aRelever": [
+   "Soif de sang nécessaire pour la Folie lunaire",
+   "Colère initiale, seuil de Reflet sanglant et valeur de remise à zéro",
+   "Bonus de VIT en Folie lunaire et par loup",
+   "VIT de « Invocation de la meute»"
+  ]
+ },
+ "Messager de la mort : Cauchemar de l'Essaim": {
+  "simule": "non (IA générique)",
+  "mecanique": "Carapace tumultueuse : une partie des PV perdus devient Corrosion, rendue quand il lance Marée primordiale. Réplication (après Déchirer, Putréfier, Engorger) : VIT +, invoque un Aiguillon juvénile (Évolution rapide), un perso devient Némésis (effet de Rupture +, agit immédiatement), les autres ne peuvent pas faire de coups critiques sur les cibles en Évolution rapide ; terrain en Combustion ; Réplication dissipée quand tous les Aiguillons sont éliminés → Corrosion dissipée et DGT supplémentaires subis. Instinct de mort : +1 par attaque d'Aiguillon, au seuil il agit immédiatement (Marée primordiale). Paramètres : [0,01, 0,1, 0,15], [1, 5, 0,75, 0,25].",
+  "aRelever": [
+   "Part des PV convertie en Corrosion",
+   "Seuil d'Instinct de mort",
+   "DGT subis quand la Réplication se dissipe",
+   "Réduction de DGT tant que l'essaim est en vie (guide allthings)"
+  ]
+ },
+ "Aiguillon cinglant de l'Essaim": {
+  "simule": "non (IA générique)",
+  "mecanique": "Transmission de phéromone : +1 cumul de DGT (8 % ?) par Aiguillon cinglant sur le terrain. Phase 2 : Assaut de l'Essaim (dissipe contrôles et Ruptures des Aiguillons, Faille du vent à chaque coup subi). Élégie de l'entomon : à sa mort, DGT de vent à son camp et vulnérabilité.",
+  "aRelever": [
+   "Valeur du cumul de Transmission de phéromone"
+  ]
+ },
+ "Asat Pramad, Seigneur du Samvartasthâyi": {
+  "simule": "partiel (bénédiction du Roi, IA générique)",
+  "mecanique": "Trois visages (Formation, Existence, Décadence) avec chacun sa capacité ; phase 3 : PV partagés, Formation et Existence non ciblables. Scud : 4 cumuls posés, quand le perso utilise Scud → DGT massifs à toute l'équipe, Forte réverbération (retard, ne peut pas agir), Siphon du prana sans bouclier/barrière. Duel des destinées convergentes : dés, un effet pour l'équipe, les autres pour les ennemis (dont Mise au tapis : DGT subis +). Que le spectacle commence (ordre d'action) : dissipe contrôles et Rupture d'Asat, lance son attaque de phase. Entrée en scène : invoque un Comédiologue. Paramètres : Incarnation [1, 1,1, 1,9, 1,7, 0, 0,35], Première partie [0,35, 0,25, 0,15, 0,3].",
+  "aRelever": [
+   "Effets et valeurs de chaque dé du Duel (Mise au tapis, Barrière, Affaiblissement, Saignement…)",
+   "PV de chaque phase / visage",
+   "VIT de « Que le spectacle commence » et d'« Entrée en scène »",
+   "Bénédiction du Roi que tu choisis en général"
+  ]
+ },
+ "Béatitude suprême inversée : Archilotus malfaisant": {
+  "simule": "non (IA générique)",
+  "mecanique": "Bonheur (cumuls sur les persos, au seuil : Marionnette du bonheur, ne peut pas agir) ; Siphon de malheur (vole des PV) ; Fini de rire après N ennemis éliminés : DGT subis + pour tout son camp et Sourire malicieux dissipé ; Étreinte euphorique (phase 2).",
+  "aRelever": [
+   "Seuil de Bonheur et cumuls par tour",
+   "Nombre d'éliminations pour Fini de rire et vulnérabilité donnée"
+  ]
+ },
+ "Cocolia": {
+  "simule": "oui (IA générique : charge, Gel, Lances de glace)"
+ },
+ "Gepard": {
+  "simule": "oui (Barrière sur un allié : annule tous les DGT sauf DoT jusqu'à la prochaine attaque reçue)"
+ },
+ "Guide de la putréfaction": {
+  "simule": "non (Ombre : modèle du boss d'Ombre)",
+  "mecanique": "PV partagés avec les 2 Longs bras ; Rêve de mort : réduction des DGT initiaux et Protection de robustesse ; Bulle de désespoir (+ quand les persos perdent des PV) → Parfum de mort (VIT +, réduction levée) ; quand Parfum de mort se dissipe, Rupture directe. Surcharge (PV ≥ 1, Râle d'agonie : DGT et efficacité de Rupture réduits, coup fatal après N tours). Longs bras en Rupture : leur faiblesse s'ajoute à tous.",
+  "aRelever": [
+   "Réduction des DGT dans Rêve de mort",
+   "Bulle de désespoir max"
+  ]
+ },
+ "Le conducteur martyr": {
+  "simule": "non (Ombre)",
+  "mecanique": "Lavage vapeur : DGT infligés +, cumuls d'Antibactérien durable (DGT subis −, robustesse figée) ; Pommy en alliage allié (1 charge par Panache gagné, 80 charges → ATQ renforcée qui retire 1 cumul) ; Escadron Aurora : immunité du même type que le membre, Faiblesse protégée.",
+  "aRelever": [
+   "Nombre de cumuls d'Antibactérien et réduction par cumul"
+  ]
+ },
+ "Chevalier d'argent de la galanterie vertueuse": {
+  "simule": "non (Ombre)",
+  "mecanique": "Postures (Fureur chevaleresque : DGT subis −, 4 statues de la Lance → Protection ; Moisson dorée : DGT et VIT + ; Médaille d'élégance : non sélectionnable jusqu'à ce que les statues tombent, puis Destin inéluctable). Égide stellaire : par ennemi hors Chevalier, DGT + 5 % et DGT subis − 3 % (paramètres 0,05 / 0,03).",
+  "aRelever": [
+   "Réduction de DGT de Fureur chevaleresque",
+   "Bonus de Moisson dorée"
+  ]
  }
 }

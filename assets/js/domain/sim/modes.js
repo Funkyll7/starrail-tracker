@@ -57,6 +57,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1) 
     facteur: (DATA.calage && ((DATA.calage.parMode || {})[mode] || DATA.calage.facteurDegats)) || 1,
     elitesSeules: /Sous bonne garde/.test(parts),
     fever: niv.fever ? { buff: niv.fever.buff || buffFever(team) } : null,
+    buffRoi: niv.buffsRoi ? buffRoi(team, niv.buffsRoi) : "",
   };
   const res = [];
   for (let i = 0; i < n; i++) {
@@ -137,6 +138,18 @@ export function corruptionDe(C, mode, niv) {
 
 const MNEMESPRITS = new Set(["rmc", "castorice", "aglaea", "hyacine", "cyrene", "evernight", "mcrem", "danhengpt"]);
 /** Bénédiction de Fiction pure « Fever » choisie pour une équipe : mnémesprits → Fan de devinettes, sinon Délire. */
+/**
+ * Bénédiction du Roi (Arbitrage, Échec et mat) : Joie suprême pour une équipe de l'Allégresse (≥ 2
+ * persos), sinon Baiser de fin. « Le Marteau et l'Enclume » n'est pas encore simulé.
+ */
+export function buffRoi(team, buffs) {
+  const noms = (buffs || []).map((b) => b.nom);
+  const ela = team.filter((m) => MNEMESPRITS_ELA.has(m.kit)).length;
+  if (ela >= 2 && noms.includes("Joie suprême")) return "Joie suprême";
+  return noms.includes("Baiser de fin") ? "Baiser de fin" : noms[0] || "";
+}
+const MNEMESPRITS_ELA = new Set(["sparxie", "yaoguang", "perle", "evanescia", "sw999", "aion", "avw", "mcelation"]);
+
 export function buffFever(team) {
   return team.some((m) => MNEMESPRITS.has(m.kit)) ? "fan" : "delire";
 }
@@ -145,6 +158,9 @@ export function buffFever(team) {
 export function moitiesDe(mode, saison, niv, difficulte = "normal") {
   niv = { ...niv, saisonId: saison.id };
   if (mode === "arbitrage") {
+    // Bénédictions du Roi : proposées pour Échec et mat comme pour Désespérance (hsrtierlist 4.7 ;
+    // les fichiers du jeu ne les rattachent qu'à la version difficile).
+    if (niv.difficile && niv.difficile.buffsAuChoix) niv.buffsRoi = niv.difficile.buffsAuChoix;
     if (difficulte === "stellaire" && niv.difficile) return [{ niv: { ...niv, ...niv.difficile, saisonId: saison.id, objectifs: niv.difficile.objectifs }, moitie: { vagues: niv.difficile.vagues } }];
     return [{ niv, moitie: { vagues: niv.vagues } }];
   }
@@ -251,7 +267,8 @@ export function meilleuresEquipes({ mode, saison, niv, difficulte = "normal", pe
     const f = evaluer(c.membres, k, nFinal, cones[k]);
     const fever = parties[k].niv.fever ? buffFever(equipePourSim(c.membres, personnages).team) : null;
     const conesEq = Object.fromEntries(c.membres.map((id) => [id, cones[k][id] ? cones[k][id].cone : (personnages[id] && personnages[id].cone ? { id: personnages[id].cone.id, s: personnages[id].cone.s || 1 } : null)]));
-    return { membres: c.membres, moitie: k + 1, supplementaire: !!parties[k].supplementaire, resultat: f.r, buffPF: fever, cones: conesEq };
+    const roi = parties[k].niv.buffsRoi ? buffRoi(equipePourSim(c.membres, personnages).team, parties[k].niv.buffsRoi) : "";
+    return { membres: c.membres, moitie: k + 1, supplementaire: !!parties[k].supplementaire, resultat: f.r, buffPF: fever, buffRoi: roi, cones: conesEq };
   });
   onProgress({ fait: total, total });
   return { parties: parties.length, equipes, total: totalMode(mode, equipes), stellaire: difficulte === "stellaire", objectifs: objectifsDe(mode, parties[0].niv) };

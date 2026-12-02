@@ -753,6 +753,27 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
     Niv. 999 au-delà de la limite.
   * Personnel bananacadémique : les 5 ennemis sont ciblables (confirmé par le joueur).
 
+- **2026-12-02** — version 1.32.0 : fiche de tous les boss de la saison et nouvelles mécaniques.
+  * Sources : textes et paramètres du jeu (MonsterSkillConfig), statuts ennemis du jeu
+    (MonsterStatusConfig, récupéré du dépôt de données), wiki HSR, guides (game8, allthings, icy-veins,
+    jovixie, hsrtierlist). Constat utile : quand le wiki chiffre un effet, il reprend exactement les
+    paramètres du jeu (ex. Juge de l'Oubli [0,5, 2, 0,5, 0,2]) ; les paramètres non documentés restent
+    des hypothèses.
+  * data/modes/boss.json : une fiche par boss actuel (MdC 1036, Fiction pure 2028, Ombre 3022,
+    Arbitrage) : mécanique résumée, « simule » (oui / partiel / non) et « aRelever » (valeurs à lire
+    en jeu).
+  * Juge de l'Oubli (lu dans le texte du jeu) : en Rupture, DGT subis +50 %, action retardée de
+    200 %, 20 % de ses PV max en DGT à lui-même ; −60 de robustesse par Phasianus vaincu et quand
+    Broyage / Scie touche une cible avec bouclier.
+  * Voleur de flammes : 8 cumuls de −5 % de DGT subis, −1 par Réceptacle vaincu ; invoque un
+    Réceptacle à chaque Tempête de la mort / Destin déclinant.
+  * Gepard : Barrière sur un allié (annule tous les DGT sauf DoT jusqu'à la prochaine attaque reçue).
+  * Arbitrage, Échec et mat : bénédiction du Roi aussi en Normal (hsrtierlist) — Joie suprême
+    (+30 Panache au 1er ultime de chaque perso) pour une équipe de l'Allégresse, sinon Baiser de fin
+    (+25 % d'énergie à tous au 1er tour, DGT de compétence et d'ultime +40 %). Affichée sur la carte.
+  * Résultats réels : MdC 2 / 3 / 7 (réel 2 / 3 / 7, exact), Fiction pure inchangée, Arbitrage
+    Cav I 2 (≤ 2), Échec et mat 2 (2) ; Cav II 3 et Cav III 1 restent trop rapides (5-6 en vrai).
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,
