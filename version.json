@@ -1,11 +1,17 @@
 {
-  "version": "1.36.0",
+  "version": "1.36.1",
   "date": "2026-12-02",
   "notes": [
-    "Kits vérifiés (Phaénon, Dan Heng • PT, Robin, Sunday, Achéron, Kafka, Gallagher, Cygne noir) : Draco immobile pendant Khaslana, Calamité avec les vrais ennemis, Rêve flétri d'Achéron chargé par les malus des alliés, Lames de pluie sur tous les ennemis.",
-    "DGT additionnels de Robin et de Tribbie calculés sur les vrais ennemis."
+    "Le dragon de Dan Heng • PT agit de nouveau pendant l'ultime de Phaénon (confirmé en jeu)."
   ],
   "historique": [
+    {
+      "version": "1.36.1",
+      "date": "2026-12-02",
+      "notes": [
+        "Le dragon de Dan Heng • PT agit de nouveau pendant l'ultime de Phaénon (confirmé en jeu)."
+      ]
+    },
     {
       "version": "1.36.0",
       "date": "2026-12-02",

@@ -1974,7 +1974,7 @@ export class Battle {
       it += 1;
       const units = [];
       for (const a of this.allies) if (a.alive && !a.parti) units.push(a);
-      for (const x of this.extra) if (x.alive && !(x.owner && x.owner.parti)) units.push(x); // invocations d'un allié en Retrait : pas d'action
+      for (const x of this.extra) if (x.alive) units.push(x); // le Draco spiritus de Dan Heng • PT agit aussi pendant Khaslana (confirmé en jeu)
       units.push(this.boss, this.armu);
       let u = units[0];
       for (const x of units) if (x.av < u.av) u = x;
@@ -11069,7 +11069,7 @@ function runRencontre(s, CAP, limiteAV) {
     it += 1;
     const units = [];
     for (const a of s.allies) if (a.alive && !a.parti) units.push(a);
-    for (const x of s.extra) if (x.alive && !(x.owner && x.owner.parti)) units.push(x); // invocations d'un allié en Retrait : pas d'action
+    for (const x of s.extra) if (x.alive) units.push(x); // le Draco spiritus de Dan Heng • PT agit aussi pendant Khaslana (confirmé en jeu)
     const ennemis = enc.vivants();
     units.push(...ennemis);
     for (const x of enc.champ) if (x.alive && x.gala && x.gala.av < Infinity) units.push(x.gala);

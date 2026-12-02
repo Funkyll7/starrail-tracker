@@ -826,9 +826,7 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
 - **2026-12-02** — version 1.36.0 : vérification des kits des équipes de Phaénon et d'Achéron.
   * Ciblage des ennemis par Voie : déjà en place (aggro des fichiers du jeu, 75 Chasse / Érudition,
     100 Harmonie / Nihilité / Abondance, 125 Destruction, 150 Préservation), tirage au prorata.
-  * Phaénon (textes du jeu) : pendant Khaslana, le Draco spiritus de Dan Heng • PT n'agit plus (les
-    invocations d'un allié en Retrait n'ont plus de tour ; avant, il continuait à attaquer).
-    Calamité en mode rencontre : les vrais ennemis du terrain agissent (avant, le modèle de boss
+  * Phaénon (textes du jeu) : Calamité en mode rencontre : les vrais ennemis du terrain agissent (avant, le modèle de boss
     générique de l'Ombre jouait à leur place et remettait la cible hors Rupture avec 800 de
     robustesse), Fléaux = nombre d'ennemis, +1 Calcinâme par ennemi. Frappes aléatoires de Fondation
     et du contre sur tous les ennemis du terrain. E1 : +1,5 % de VIT héritée par ennemi vaincu (84 %
@@ -844,6 +842,9 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   * Conséquence : les équipes de Phaénon et d'Achéron sont plus fortes qu'avant dans tous les modes
     (MdC Phaénon 3 cycles pour 7 réels, Fiction pure Achéron 40 000 pour 30 120). L'ancien calage
     tenait en partie grâce aux bugs ; recalage à faire avec l'inventaire de cônes.
+
+- **2026-12-02** — version 1.36.1 : le Draco spiritus de Dan Heng • PT agit bien pendant Khaslana
+  (confirmé en jeu par le joueur) : retour au comportement d'avant la 1.36.0.
 
 ## 9. Limites connues
 
