@@ -1,10 +1,19 @@
 {
-  "version": "1.51.0",
+  "version": "1.52.0",
   "date": "2026-12-02",
   "notes": [
-    "Arbitrage d'anomalie façon jeu : échiquier avec le boss d'Échec et mat en fond, les trois Cavaliers en pièces d'échecs et Échec et mat au centre, étoiles de chacun, menu des saisons ; clic sur une pièce = même fiche avec tes persos à placer et les particularités du niveau."
+    "Téléphone : fiche d'étage en plein écran (fiche d'abord, tes persos en dessous, la liste vient à l'écran quand tu touches une place), places et boutons plus grands, sous-onglets qui défilent sur une ligne.",
+    "Téléphone : cristaux et oiseaux plus compacts, Fantômes avec les nœuds en pleine largeur et les difficultés en grille, Arbitrage avec Échec et mat au-dessus et les Cavaliers en dessous (plus rien ne dépasse de l'écran)."
   ],
   "historique": [
+    {
+      "version": "1.52.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Téléphone : fiche d'étage en plein écran (fiche d'abord, tes persos en dessous, la liste vient à l'écran quand tu touches une place), places et boutons plus grands, sous-onglets qui défilent sur une ligne.",
+        "Téléphone : cristaux et oiseaux plus compacts, Fantômes avec les nœuds en pleine largeur et les difficultés en grille, Arbitrage avec Échec et mat au-dessus et les Cavaliers en dessous (plus rien ne dépasse de l'écran)."
+      ]
+    },
     {
       "version": "1.51.0",
       "date": "2026-12-02",

@@ -777,3 +777,59 @@ img, svg, video { max-width: 100%; }
 .piece-nom small { font-size: 1.3rem; color: #aab; margin-right: 4px; }
 .arb-bas { position: relative; z-index: 2; display: flex; gap: 18px; margin-top: 10px; }
 .arb-roi { color: #f0a8e8; }
+.roster-aide { grid-column: 1 / -1; margin: 0 0 4px; font-size: .78rem; color: var(--gold); }
+/* ---------- Téléphone : prise en main ---------- */
+@media (max-width: 760px) {
+  .sous-onglets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .sous-onglets > button { flex: 0 0 auto; }
+  /* Salle de l'oubli / Fiction pure */
+  .salle-centre { padding: 12px; }
+  .salle-titre { font-size: 1.25rem; }
+  .menu-jeu { margin-left: 0; }
+  .salle-chemin { padding-top: 22px; }
+  .cristal { width: 96px; height: 170px; }
+  .cristal-forme { left: 8px; width: 64px; height: 108px; }
+  .cristal-num { left: 40px; top: 94px; font-size: 1.6rem; }
+  .cristal-etoiles { left: 36px; top: 132px; }
+  .oiseau { width: 124px; }
+  .oiseau .cristal-forme { width: 108px; height: 78px; }
+  .oiseau .cristal-num { left: 12px; top: 90px; }
+  .oiseau .cristal-etoiles { left: 30px; top: 122px; }
+  .oiseau-score { top: 142px; left: 12px; }
+  .salle-bas { flex-direction: column; align-items: flex-end; gap: 2px; }
+  .salle-bas .aide { font-size: .72rem; text-align: right; }
+  .salle-nav-btn { width: 72px; }
+  /* Fiche d'un étage : plein écran, fiche d'abord, persos en dessous */
+  .fiche-voile { padding: 0; place-items: stretch; }
+  .fiche-jeu { display: flex; flex-direction: column; width: 100%; height: 100dvh; max-height: none; border-radius: 0; overflow-y: auto; }
+  .fiche-fermer { position: sticky; top: 0; align-self: flex-end; margin-bottom: -36px; background: rgba(10,14,32,.85); border-radius: 50%; }
+  .salle-panneau { order: 1; overflow: visible; padding: 14px; }
+  .fiche-roster { order: 2; max-height: none; overflow: visible; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); scroll-margin-top: 40px; }
+  .ligne-equipe { grid-template-columns: 26px 48px 1fr; gap: 6px 8px; }
+  .tete-ennemi { width: 46px; height: 46px; }
+  .ligne-types { grid-column: 2 / -1; display: flex; align-items: center; gap: 6px; }
+  .ligne-places { grid-column: 1 / -1; justify-content: space-between; }
+  .place { width: 58px; height: 58px; }
+  .fiche-actions .btn { flex: 1; min-height: 44px; }
+  /* Fantômes de l'apocalypse */
+  .salle-ombre { min-height: 0; padding: 12px; }
+  .ombre-boss { opacity: .35; width: 50%; height: 45%; }
+  .ombre-haut { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .ombre-centre { margin-top: 6px; }
+  .ombre-embleme { font-size: 2.6rem; }
+  .ombre-noeuds { width: 100%; gap: 10px; }
+  .ombre-noeud { width: 100%; }
+  .ombre-diffs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ombre-diff { min-width: 0; padding: 8px; }
+  /* Arbitrage : pièces plus petites, plateau qui défile */
+  .salle-arbitrage { min-height: 0; padding: 12px; }
+  .arb-entete { max-width: 100%; }
+  .arb-fond { width: 90%; height: 55%; right: -10%; opacity: .45; }
+  .arb-plateau { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 6px; margin-top: 24px; justify-items: center; }
+  .piece { transform: none; }
+  .piece-roi { grid-column: 1 / -1; grid-row: 1; }
+  .piece-forme { font-size: 4.6rem; }
+  .piece-roi .piece-forme { font-size: 5.6rem; }
+  .piece-nom { font-size: .95rem; }
+  .arb-bas { margin-top: 14px; }
+}

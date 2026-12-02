@@ -1016,6 +1016,10 @@ Nouveau `assets/js/ui/salle.js` (onglet par défaut du mode « Salle de l'oubli 
 
 `salle.js` : `dessinerArbitrage()` (sol en damier en perspective CSS, portrait du boss d'Échec et mat en fond, Cavaliers ♞ et Échec et mat ♚ cliquables avec leurs étoiles, totaux ✦ /9 et ✧ /3). Saisons sans dates dans les données : la plus récente (id max) par défaut. Fiche commune : particularités du niveau affichées, étoiles « en X cycles ou moins » (`auPlus`). Sous-onglet « Échiquier » par défaut.
 
+### 1.52.0 — Prise en main sur téléphone (2026-12-03)
+
+Bloc `@media (max-width: 760px)` en fin de style.css, ordinateur inchangé. Captures 390 × 844 vérifiées (Salle de l'oubli, Fiction pure, Fantômes, Arbitrage, fiche d'étage). Fiche : `.fiche-jeu` en colonne plein écran (100dvh, défilement unique), panneau en premier, roster ensuite (`scrollIntoView` quand une place est choisie), aide « Touche une place puis un perso » en tête du roster, places 58 px, bouton Simuler pleine largeur ≥ 44 px. Sous-onglets sur une ligne défilante. Arbitrage en grille 2 colonnes (roi en haut), fond du boss atténué ; Fantômes : boss atténués, cartes pleine largeur, difficultés 2 × 2.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

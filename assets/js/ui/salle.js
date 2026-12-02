@@ -188,7 +188,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
     redessiner();
   };
 
-  const roster = h("div", { class: "fiche-roster" }, persos.map((p) => h("button", {
+  const roster = h("div", { class: "fiche-roster" }, h("p", { class: "roster-aide" }, etat.place ? `Équipe ${etat.place[0] + 1}, place ${etat.place[1] + 1} : choisis un perso` : "Touche une place puis un perso (ou un perso directement)"), persos.map((p) => h("button", {
     type: "button", class: `roster-perso rarete-${p.rarete || 4}${pris.has(p.id) ? " pris" : ""}`, title: p.nom, onclick: () => choisir(p.id),
   }, h("span", { class: "roster-nom" }, p.nom), imgPerso(p), h("span", { class: "roster-niv" }, `Niv. ${p.niveau || 80}`))));
 
@@ -207,7 +207,12 @@ function fiche(ctx, D, saison, etage, redessiner) {
         const pp = id && compte.personnages[id];
         const sel = etat.place && etat.place[0] === k && etat.place[1] === j;
         return h("button", { type: "button", class: `place${sel ? " place-sel" : ""}${pp ? " place-pleine" : ""}`, title: pp ? `${pp.nom} (cliquer pour retirer)` : "Choisir cette place",
-          onclick: () => { if (pp) eq[k][j] = null; else etat.place = sel ? null : [k, j]; redessiner(); } },
+          onclick: () => {
+            if (pp) eq[k][j] = null; else etat.place = sel ? null : [k, j];
+            redessiner();
+            // Téléphone : la liste des persos est sous la fiche → on l'amène à l'écran.
+            if (etat.place && window.matchMedia("(max-width: 760px)").matches) document.querySelector(".fiche-roster")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          } },
           pp ? [h("span", { class: "place-nom" }, pp.nom.slice(0, 3)), imgPerso(pp)] : h("span", { "aria-hidden": "true" }, "+"));
       })),
       res && res.equipes && res.equipes[k] ? h("p", { class: "ligne-res" }, resumeMoitie(res.equipes[k])) : null);
