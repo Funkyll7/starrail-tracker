@@ -626,6 +626,23 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   (Protoplasme de Rampant des profondeurs ×3, Comédiologue, Sentinelle d'Astropolis, Agrégat
   fictif, 8015030, 8033020) gardent la silhouette.
 
+- **2026-12-02** — version 1.25.0 : calage sur les résultats réels et passifs lisibles.
+  * **Captures du joueur** (mode stellaire) : Mémoire du chaos « Loi du plus fort » 2 / 3 / 7
+    cycles (33 restants sur 45), Fiction pure « Fiction devenue réalité » 21 520 / 30 120 / 40 000.
+    Équipes jouées non connues : calage avec les meilleures équipes trouvées par la recherche.
+    Facteurs : MdC ×25, Fiction pure ×12, Ombre ×42, Arbitrage ×25 (en attendant un résultat).
+  * **Mode stellaire** : bénédiction de l'étage sur les 3 nœuds, réserve de 45 cycles partagée,
+    objectifs du nœud supplémentaire. Bénédiction « +5 Panache à chaque ultime / tour d'Aha à
+    20 Panache au début de chaque cycle » appliquée.
+  * **Fiction pure** : l'Agrégat fictif (vague 1) ne se frappe pas, il perd 5 % par ennemi vaincu.
+  * **Invocations** : capacités « Invoque X » et passifs « Ajoute X à l'ordre d'action … invoque
+    A ou B » (une invocation au tour du boss) ; l'invocation prend le niveau le plus proche de
+    l'invocateur dans les données, terrain limité à 5.
+  * **Passifs lisibles** : « action supplémentaire à chaque tour » (2 actions), « agit
+    immédiatement » quand un allié de son équipe tombe, « réduit les DGT subis hors Rupture »
+    (1er paramètre). Élites : pas de règle générale « 2 actions » (rien dans les données ; leur
+    VIT médiane de 158 au niv. 90+ les fait déjà agir plus souvent).
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

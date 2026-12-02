@@ -1,12 +1,12 @@
 {
- "facteurDegats": 21,
+ "facteurDegats": 25,
  "date": "2026-12-02",
  "source": "Runs réelles de l'Ombre apocalyptique 4.7 (difficulté 4) : nœud 1 3752 (Aha / Louve d'argent Niv. 999 / Yao Guang / Dan Heng • PT), nœud 2 2849, 2745 (Castorice / Mem / Tribbie / Luocha) et 2368 (Castorice / Sunday / Mem / Luocha). Mémoire du chaos « Loi du plus fort » stellaire : 2 / 3 / 7 cycles (12) ; Fiction pure « Fiction devenue réalité » stellaire : 21 520 / 30 120 / 40 000 points (captures du 2026-12-02).",
- "note": "Multiplicateur appliqué aux DGT des alliés dans le mode « rencontre » (vrais ennemis du jeu), calé mode par mode sur des résultats réels. Les équipes réelles n'étant pas connues, le calage prend les meilleures équipes trouvées par la recherche (on suppose que ce sont celles jouées). Mémoire du chaos ×21 (simulé 11 à 14 cycles selon le facteur, réel 12), Fiction pure ×12 (simulé ≈ 87 600, réel 91 640), Ombre ×42 (4 runs, écart moyen ≈ 210 points), Arbitrage ×21 (pas encore de résultat réel : valeur de la Mémoire du chaos). Le facteur absorbe ce que le modèle ne connaît pas (mécaniques propres aux boss, Ferveur combative, buffs de combat non relevés).",
+ "note": "Multiplicateur appliqué aux DGT des alliés dans le mode « rencontre » (vrais ennemis du jeu), calé mode par mode sur des résultats réels. Les équipes réelles n'étant pas connues, le calage prend les meilleures équipes trouvées par la recherche (on suppose que ce sont celles jouées). Mémoire du chaos ×25 (simulé 3 + 3 + 6 = 12 cycles, réel 2 + 3 + 7 = 12 ; invocations du boss comprises), Fiction pure ×12 (simulé ≈ 87 600, réel 91 640), Ombre ×42 (4 runs, écart moyen ≈ 210 points), Arbitrage ×25 (pas encore de résultat réel : valeur de la Mémoire du chaos). Le facteur absorbe ce que le modèle ne connaît pas (mécaniques propres aux boss, Ferveur combative, buffs de combat non relevés).",
  "parMode": {
   "ombre": 42,
-  "chaos": 21,
+  "chaos": 25,
   "fiction": 12,
-  "arbitrage": 21
+  "arbitrage": 25
  }
 }

@@ -1,11 +1,21 @@
 {
-  "version": "1.24.1",
+  "version": "1.25.0",
   "date": "2026-12-02",
   "notes": [
-    "Mode stellaire : bénédiction de l'étage sur les 3 nœuds, réserve de cycles partagée (45) et objectifs du nœud supplémentaire",
-    "Bénédiction « Loi du plus fort » : +5 Panache à chaque ultime, tour d'Aha à 20 Panache au début de chaque cycle"
+    "Simulation des modes calée sur tes résultats réels (MdC ×25, Fiction pure ×12, Ombre ×42)",
+    "Invocations des boss, actions supplémentaires, contre-coups « agit immédiatement », réduction hors Rupture",
+    "Fiction pure : Agrégat fictif intouchable en vague 1 ; mode stellaire fidèle au jeu"
   ],
   "historique": [
+    {
+      "version": "1.25.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Simulation des modes calée sur tes résultats réels (MdC ×25, Fiction pure ×12, Ombre ×42)",
+        "Invocations des boss, actions supplémentaires, contre-coups « agit immédiatement », réduction hors Rupture",
+        "Fiction pure : Agrégat fictif intouchable en vague 1 ; mode stellaire fidèle au jeu"
+      ]
+    },
     {
       "version": "1.24.1",
       "date": "2026-12-02",

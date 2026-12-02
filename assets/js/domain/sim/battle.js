@@ -9981,11 +9981,30 @@ class Rencontre {
     if (this.s.techVagues && this.iVague > 0) for (const f of this.s.techVagues) f(); // techniques « au début de chaque vague »
   }
 
-  /** Nouvel ennemi ; nombre de phases = la plus haute phase de ses capacités (PhaseList du jeu). */
+  /**
+   * Nouvel ennemi ; nombre de phases = la plus haute phase de ses capacités (PhaseList du jeu).
+   * Passifs reconnus dans les textes de ses capacités (cf. passifsEnnemi).
+   */
   creer(d) {
     const e = new Ennemi(d.d || d, d.cle);
     const CAP = this.cfg.capacites || {};
     e.phases = Math.max(1, ...(e.d.competences || []).map((id) => Math.max(1, ...((CAP[id] && CAP[id].phases) || [1]))));
+    passifsEnnemi(this, e, (e.d.competences || []).map((id) => CAP[id]).filter(Boolean));
+    return e;
+  }
+
+  /** Invocation d'un ennemi par son nom (niveau le plus proche de celui de l'invocateur). */
+  invoquer(nom, par) {
+    const idx = this.indexNoms || (this.indexNoms = indexerNoms(this.cfg.ennemis || {}));
+    const l = idx.get(nom.toLowerCase());
+    if (!l || !l.length) return null;
+    const [, cle] = l.reduce((m, x) => (Math.abs(x[0] - par.niv) < Math.abs(m[0] - par.niv) ? x : m));
+    const e = this.creer({ d: this.cfg.ennemis[cle], cle });
+    e.invocation = true;
+    e.av = 10000 / e.spd;
+    if (this.champ.filter((x) => x.alive).length < CHAMP_MAX) this.champ.push(e);
+    else return null; // terrain plein : l'invocation échoue
+    this.s.say(`${par.nom} invoque ${e.nom}`);
     return e;
   }
 
@@ -10090,6 +10109,8 @@ class Rencontre {
       this.file = [];
     }
     this.champ = this.champ.filter((x) => x.alive);
+    // « Lorsqu'une autre unité de son équipe est vaincue, cette unité agit immédiatement ».
+    for (const x of this.champ) if (x.alive && x.vengeance && x !== e) iaEnnemi(this.s, x, this.cfg.capacites || {});
     if (this.mode === "fiction" && this.file.length === 0 && this.lie && this.lie.alive) {
       // Renforts continus : la liste de la vague recommence.
       this.file = this.vagues[this.iVague].filter((d) => !RANGS_ELITE.has((d.d || d).rang)).map((d) => this.creer(d));
@@ -10218,6 +10239,7 @@ const estBoss = (e) => e.d.rang === "LittleBoss" || e.d.rang === "BigBoss";
 function facteurEnnemi(enc, e) {
   let f = enc.cfg.facteur || 1;
   if (enc.cfg.inebranlable && estBoss(e)) f *= e.broken ? 2 : 0.5;
+  if (e.reducHorsRupture && !e.broken) f *= 1 - e.reducHorsRupture;
   return f;
 }
 
@@ -10275,6 +10297,8 @@ function tourEnnemi(s, e, CAP) {
   }
   for (const k of Object.keys(e.buffs)) if (--e.buffs[k] <= 0) delete e.buffs[k];
   iaEnnemi(s, e, CAP);
+  for (let i = 1; i < (e.actions || 1) && e.alive && s.allies.some((a) => a.alive); i++) iaEnnemi(s, e, CAP); // action supplémentaire
+  if (e.invocTour && e.alive) e.invocTour(); // unité d'invocation dans l'ordre d'action (approchée au tour du boss)
 }
 
 /**
@@ -10294,6 +10318,11 @@ function iaEnnemi(s, e, CAP) {
   if (s.g.verrouTous && s.g.verrouTous.src === e) s.g.verrouTous = null; // fin du verrouillage commun
   // Verrouillage (« Lock On ») : la prochaine action vise la cible verrouillée, quelle que soit l'aggro.
   const verrouillee = (e.verrou && live.includes(e.verrou) && e.verrou) || (s.g.verrouTous && live.includes(s.g.verrouTous.u) && s.g.verrouTous.u) || null;
+  const inv = /Invoque (?:un |une |des |le |la )?([^.,;]+)/i.exec(c.texte || "");
+  if (inv && !(c.elem && c.params && c.params[0] > 0)) {
+    s.enc.invoquer(inv[1].trim(), e);
+    return;
+  }
   if (VERROU.test(c.texte || "")) {
     const u = /aléatoire/i.test(c.texte) ? live[Math.floor(s.rand() * live.length)] : s.cibleBoss(live);
     if (/tous les ennemis/i.test(c.texte)) s.g.verrouTous = { u, src: e };
@@ -10451,4 +10480,40 @@ function malusDebutTour(s, u) {
     s.say(`${u.name} gelé : tour perdu`);
   }
   return perdu || !u.alive;
+}
+
+
+function indexerNoms(ENNEMIS) {
+  const m = new Map();
+  for (const [cle, d] of Object.entries(ENNEMIS)) {
+    const k = d.nom.toLowerCase();
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push([d.niveau, cle]);
+  }
+  return m;
+}
+
+/**
+ * Passifs d'ennemis lisibles dans les textes du jeu (le reste, propre à chaque boss, n'a pas de
+ * valeur chiffrée dans le texte) :
+ *  - « action supplémentaire à chaque tour » : 2 actions par tour ;
+ *  - « Lorsqu'une autre unité de son équipe est vaincue, cette unité agit immédiatement » ;
+ *  - « Réduit les DGT subis lorsque l'unité n'est pas en état de Rupture » : 1er paramètre ;
+ *  - « Ajoute X à l'ordre d'action … invoque un A ou un B » : une invocation à chaque tour du boss.
+ */
+function passifsEnnemi(enc, e, caps) {
+  for (const c of caps) {
+    const t = c.texte || "";
+    if (/action supplémentaire à chaque tour/i.test(t) && !/désigne/i.test(t)) e.actions = 2;
+    if (/autre unité de son équipe est vaincue, cette unité agit immédiatement/i.test(t)) e.vengeance = true;
+    if (/Réduit les DGT subis lorsque l'unité n'est pas en état de Rupture/i.test(t)) {
+      const v = (c.params || []).find((x) => x > 0 && x < 1);
+      if (v) e.reducHorsRupture = v;
+    }
+    const ordre = /Ajoute [^.]+ à l'ordre d'action\.[^.]*invoque (?:un |une )?([^.]+?)(?: ou (?:un |une )?([^.]+?))?\./i.exec(t);
+    if (ordre) {
+      const noms = [ordre[1], ordre[2]].filter(Boolean).map((x) => x.trim());
+      e.invocTour = () => enc.invoquer(noms[Math.floor(enc.s.rand() * noms.length)], e);
+    }
+  }
 }
