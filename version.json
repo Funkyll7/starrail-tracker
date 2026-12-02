@@ -1,10 +1,17 @@
 {
-  "version": "1.25.1",
+  "version": "1.25.2",
   "date": "2026-12-02",
   "notes": [
-    "Fiction pure : Ferveur combative et bénédictions (Fan de devinettes, Délire, Euphorie), calage sur tes équipes réelles (×6)"
+    "Mémoire du chaos calée sur tes équipes réelles (×12 : 2 / 3 / 7 cycles, comme en jeu)"
   ],
   "historique": [
+    {
+      "version": "1.25.2",
+      "date": "2026-12-02",
+      "notes": [
+        "Mémoire du chaos calée sur tes équipes réelles (×12 : 2 / 3 / 7 cycles, comme en jeu)"
+      ]
+    },
     {
       "version": "1.25.1",
       "date": "2026-12-02",

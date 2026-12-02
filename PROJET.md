@@ -653,6 +653,11 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   * Calage Fiction pure ×6 sur les équipes réelles du joueur : 23 180 / 22 370 / 40 000 simulés
     pour 21 520 / 30 120 / 40 000 réels.
 
+- **2026-12-02** — version 1.25.2 : Mémoire du chaos calée sur les équipes réelles (Kafka / Hysilens /
+  Black Swan / Gallagher ; Louve d'argent Niv. 999 / Aha / Yao Guang / Aventurine ; Phaénon /
+  Robin / Sunday / Dan Heng • PT) : ×12 donne 2 / 3 / 7 cycles en médiane, exactement le réel.
+  Arbitrage provisoirement ×12 (même logique de cycles).
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

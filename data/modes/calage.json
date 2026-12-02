@@ -1,12 +1,12 @@
 {
- "facteurDegats": 25,
+ "facteurDegats": 12,
  "date": "2026-12-02",
- "source": "Runs réelles de l'Ombre apocalyptique 4.7 (difficulté 4) : nœud 1 3752 (Aha / Louve d'argent Niv. 999 / Yao Guang / Dan Heng • PT), nœud 2 2849, 2745 (Castorice / Mem / Tribbie / Luocha) et 2368 (Castorice / Sunday / Mem / Luocha). Mémoire du chaos « Loi du plus fort » stellaire : 2 / 3 / 7 cycles (12) ; Fiction pure « Fiction devenue réalité » stellaire : 21 520 / 30 120 / 40 000 points (captures du 2026-12-02). Équipes réelles de la Fiction pure : Castorice / Mem / Tribbie / Luocha (bénédiction Fan de devinettes), Achéron / Hysilens / Kafka / Robin, Louve d'argent Niv. 999 / Aha / Yao Guang / Dan Heng • PT.",
- "note": "Multiplicateur appliqué aux DGT des alliés dans le mode « rencontre » (vrais ennemis du jeu), calé mode par mode sur des résultats réels. Les équipes réelles n'étant pas connues, le calage prend les meilleures équipes trouvées par la recherche (on suppose que ce sont celles jouées). Mémoire du chaos ×25 (simulé 3 + 3 + 6 = 12 cycles, réel 2 + 3 + 7 = 12 ; invocations du boss comprises), Fiction pure ×6 avec les équipes réelles et la Ferveur combative (simulé 23 180 / 22 370 / 40 000, réel 21 520 / 30 120 / 40 000), Ombre ×42 (4 runs, écart moyen ≈ 210 points), Arbitrage ×25 (pas encore de résultat réel : valeur de la Mémoire du chaos). Le facteur absorbe ce que le modèle ne connaît pas (mécaniques propres aux boss, Ferveur combative, buffs de combat non relevés).",
+ "source": "Runs réelles de l'Ombre apocalyptique 4.7 (difficulté 4) : nœud 1 3752 (Aha / Louve d'argent Niv. 999 / Yao Guang / Dan Heng • PT), nœud 2 2849, 2745 (Castorice / Mem / Tribbie / Luocha) et 2368 (Castorice / Sunday / Mem / Luocha). Mémoire du chaos « Loi du plus fort » stellaire : 2 / 3 / 7 cycles (12) ; Fiction pure « Fiction devenue réalité » stellaire : 21 520 / 30 120 / 40 000 points (captures du 2026-12-02). Équipes réelles de la Fiction pure : Castorice / Mem / Tribbie / Luocha (bénédiction Fan de devinettes), Achéron / Hysilens / Kafka / Robin, Louve d'argent Niv. 999 / Aha / Yao Guang / Dan Heng • PT. Équipes réelles de la Mémoire du chaos : Kafka / Hysilens / Black Swan / Gallagher, Louve d'argent Niv. 999 / Aha / Yao Guang / Aventurine, Phaénon / Robin / Sunday / Dan Heng • PT.",
+ "note": "Multiplicateur appliqué aux DGT des alliés dans le mode « rencontre » (vrais ennemis du jeu), calé mode par mode sur des résultats réels. Mémoire du chaos ×12 avec les équipes réelles (simulé 2 / 3 / 7 cycles en médiane, réel 2 / 3 / 7), Fiction pure ×6 avec les équipes réelles et la Ferveur combative (simulé 23 180 / 22 370 / 40 000, réel 21 520 / 30 120 / 40 000), Ombre ×42 (4 runs, écart moyen ≈ 210 points), Arbitrage ×12 (pas encore de résultat réel : valeur de la Mémoire du chaos). Le facteur absorbe ce que le modèle ne connaît pas (mécaniques propres aux boss, Ferveur combative, buffs de combat non relevés).",
  "parMode": {
   "ombre": 42,
-  "chaos": 25,
+  "chaos": 12,
   "fiction": 6,
-  "arbitrage": 25
+  "arbitrage": 12
  }
 }
