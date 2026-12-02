@@ -88,7 +88,7 @@ function rendreResultat(ctx, modeId, etage, r) {
     return div;
   }
   const enPoints = modeId === "fiction" || modeId === "ombre";
-  const unite = enPoints ? "points" : "cycles";
+  const unite = enPoints ? "points" : "cycles écoulés"; // comme en jeu : finir dans le 1er cycle = 0
   const objectifs = r.objectifs || objectifsDe(modeId, etage);
   for (const e of r.equipes) {
     const x = e.resultat;

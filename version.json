@@ -1,11 +1,19 @@
 {
-  "version": "1.33.0",
+  "version": "1.34.0",
   "date": "2026-12-02",
   "notes": [
-    "Niveaux de compétence réglables de 1 à 10 dans l'onglet Traces (et lus à l'import)",
-    "Cônes Conversation post-opératoire et Retour aux ténèbres simulés"
+    "Cycles comptés comme en jeu : cycles écoulés (finir dans le 1er cycle = 0)",
+    "Recalage de la Mémoire du chaos et de l'Arbitrage"
   ],
   "historique": [
+    {
+      "version": "1.34.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Cycles comptés comme en jeu : cycles écoulés (finir dans le 1er cycle = 0)",
+        "Recalage de la Mémoire du chaos et de l'Arbitrage"
+      ]
+    },
     {
       "version": "1.33.0",
       "date": "2026-12-02",

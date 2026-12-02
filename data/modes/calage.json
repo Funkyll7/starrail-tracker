@@ -2,11 +2,11 @@
  "facteurDegats": 16,
  "date": "2026-12-02",
  "source": "Runs réelles de l'Ombre apocalyptique 4.7 (difficulté 4) : nœud 1 3752 (Aha / Louve d'argent Niv. 999 / Yao Guang / Dan Heng • PT), nœud 2 2849, 2745 (Castorice / Mem / Tribbie / Luocha) et 2368 (Castorice / Sunday / Mem / Luocha). Mémoire du chaos « Loi du plus fort » stellaire : 2 / 3 / 7 cycles (12) ; Fiction pure « Fiction devenue réalité » stellaire : 21 520 / 30 120 / 40 000 points (captures du 2026-12-02). Équipes réelles de la Fiction pure : Castorice / Mem / Tribbie / Luocha (bénédiction Fan de devinettes), Achéron / Hysilens / Kafka / Robin, Louve d'argent Niv. 999 / Aha / Yao Guang / Dan Heng • PT. Équipes réelles de la Mémoire du chaos : Kafka / Hysilens / Black Swan / Gallagher, Louve d'argent Niv. 999 / Aha / Yao Guang / Aventurine, Phaénon / Robin / Sunday / Dan Heng • PT. Arbitrage « Niveau caché » : Cavalier I ≤ 2 cycles (Aha / Louve d'argent Niv. 999 / Yao Guang / Aventurine), Cavalier II 5-6 cycles avec corruption 4 (Achéron / Kafka / Gallagher / Black Swan), Cavalier III 5-6 cycles (Phaénon / Dan Heng • PT / Robin / Sunday), Échec et mat niv. 100 corruption 4 : 2 cycles (Louve d'argent Niv. 999 / Aha / Yao Guang / Dan Heng • PT).",
- "note": "Multiplicateur appliqué aux DGT des alliés dans le mode « rencontre » (vrais ennemis du jeu), calé mode par mode sur des résultats réels. Mémoire du chaos ×16 avec les équipes réelles et la corruption niv. 3 du nœud supplémentaire (simulé ≈ 2 / 2-3 / 7-8 cycles, réel 2 / 3 / 7), Fiction pure ×6 avec les équipes réelles et la Ferveur combative (simulé 23 180 / 22 370 / 40 000, réel 21 520 / 30 120 / 40 000), Ombre ×42 (4 runs, écart moyen ≈ 210 points), Arbitrage ×15 avec la corruption niv. 4 (Cavalier II, Échec et mat) : Cavalier I 1 cycle (≤ 2 réel), Échec et mat 2 (2), Cavalier II 3 (5-6), Cavalier III 1-2 (5-6) — mécaniques propres de leurs boss (PV partagés, Gala de fin d'année, Rancune enflammée) non modélisées. Le facteur absorbe ce que le modèle ne connaît pas (mécaniques propres aux boss, Ferveur combative, buffs de combat non relevés).",
+ "note": "Multiplicateur appliqué aux DGT des alliés dans le mode « rencontre » (vrais ennemis du jeu), calé mode par mode sur des résultats réels. Cycles comptés comme en jeu : cycles ÉCOULÉS (finir pendant le 1er cycle = 0). Mémoire du chaos ×13 (simulé 2 / 3 / 7, réel 2 / 3 / 7), Fiction pure ×6 (simulé 23 180 / 22 370 / 40 000, réel 21 520 / 30 120 / 40 000), Ombre ×42 (4 runs, écart moyen ≈ 210 points), Arbitrage ×8 : Cavalier I 1 (≤ 2 réel), Échec et mat 2 (2), Cavalier II 3 (5-6), Cavalier III 1 (5-6) — mécaniques chiffrées de Murata et du Personnel bananacadémique encore inconnues. Recalé le 2026-12-02 après correction du comptage des cycles ; à refaire quand l'inventaire de cônes sera coché.",
  "parMode": {
   "ombre": 42,
-  "chaos": 16,
+  "chaos": 13,
   "fiction": 6,
-  "arbitrage": 15
+  "arbitrage": 8
  }
 }

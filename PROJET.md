@@ -790,6 +790,14 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
     vérifiées) avec les stats et capacités de chaque ennemi, de base, élite et boss (4073 fiches,
     2 sans capacité dans les données du jeu).
 
+- **2026-12-02** — version 1.34.0 : cycles écoulés.
+  * Les cycles affichés sont maintenant ceux du jeu : cycles ÉCOULÉS (finir pendant le 1er cycle =
+    0 cycle), confirmé par le joueur. Avant, le simulateur comptait le cycle en cours (1 pour le
+    1er), d'où un calage trop généreux d'un cycle. Une défaite compte toute la limite.
+  * Recalage avec les mêmes résultats réels : Mémoire du chaos ×13 (2 / 3 / 7, exact), Arbitrage ×8
+    (Cavalier I 1 pour ≤ 2, Échec et mat 2 pour 2 ; Cavaliers II et III encore trop rapides).
+    Fiction pure et Ombre (en points) inchangées.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

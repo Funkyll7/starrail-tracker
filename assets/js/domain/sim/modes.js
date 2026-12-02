@@ -5,7 +5,8 @@
  * Désespérance »).
  *
  * Chaque moitié est jouée par une équipe avec le moteur de combat (battle.js, mode « rencontre ») ;
- * le résultat est exprimé comme dans le jeu : cycles utilisés (Mémoire du chaos, Arbitrage),
+ * le résultat est exprimé comme dans le jeu : cycles écoulés (finir dans le 1er cycle = 0 ; Mémoire
+ * du chaos, Arbitrage),
  * points (Fiction pure, Ombre apocalyptique) et étoiles obtenues.
  */
 import { Battle, runRencontre } from "./battle.js";
@@ -70,7 +71,10 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1) 
       const fr = r.vaincu ? 1 : 1 - Math.min(1, enc.pvTotal() / Math.max(1, enc.pvMaxTotal()));
       points = Math.round(2000 * fr + (r.vaincu ? Math.max(0, AV_OMBRE - r.av) : 0)); // 1 000 par phase
     }
-    res.push({ ...r, points: Math.round(points), cyclesMax: cycles });
+    // Cycles comptés comme en jeu : cycles ÉCOULÉS (finir pendant le 1er cycle = 0 cycle) ; une
+    // défaite compte toute la limite.
+    const ecoules = r.vaincu ? Math.max(0, r.cycles - 1) : cycles;
+    res.push({ ...r, cycles: ecoules, points: Math.round(points), cyclesMax: cycles });
   }
   const tri = (k) => res.map((x) => x[k]).sort((a, b) => a - b);
   const q = (arr, f) => arr[Math.min(arr.length - 1, Math.floor(f * arr.length))];
