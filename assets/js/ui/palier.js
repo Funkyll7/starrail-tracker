@@ -7,6 +7,7 @@
  * sous-stats, et sort le plan le plus efficace.
  */
 
+import { trouverCone } from "../domain/sim/catalogue-cones.js";
 import { h, vider, remplir, toast, nb, pct } from "../core/dom.js";
 import { calculer } from "../domain/calcul.js";
 import { ROLLS, UTILES, rollsActuels } from "../domain/sim/palier.js";
@@ -88,7 +89,7 @@ export function rendrePalier(ctx, racine) {
         {
           membres: e.membres,
           personnages: persosPourCalcul(compte),
-          inventaire: compte.data.cones || [],
+          inventaire: compte.inventaireCones(trouverCone),
           buff: e.buff,
           ensemble: ctx.boss.calage.ensemble,
           cible: c,

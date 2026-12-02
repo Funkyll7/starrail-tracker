@@ -1,11 +1,19 @@
 {
-  "version": "1.27.0",
+  "version": "1.28.0",
   "date": "2026-12-02",
   "notes": [
-    "Niveaux de corruption (Corrosion de la Voracité) simulés : résurrections, PV max réduits par les DGT, seuils par niveau",
-    "Recalage : Mémoire du chaos ×16, Arbitrage ×15"
+    "Cônes de lumière : écran à part où l'on coche ses cônes ; plus attachés aux persos, chaque perso essaie tous les cônes cochés de sa Voie en simulation",
+    "Diminution (Arbitrage) complète"
   ],
   "historique": [
+    {
+      "version": "1.28.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Cônes de lumière : écran à part où l'on coche ses cônes ; plus attachés aux persos, chaque perso essaie tous les cônes cochés de sa Voie en simulation",
+        "Diminution (Arbitrage) complète"
+      ]
+    },
     {
       "version": "1.27.0",
       "date": "2026-12-02",

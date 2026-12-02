@@ -72,7 +72,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1) 
   }
   const tri = (k) => res.map((x) => x[k]).sort((a, b) => a - b);
   const q = (arr, f) => arr[Math.min(arr.length - 1, Math.floor(f * arr.length))];
-  const cyc = tri("cycles"), pts = tri("points"), pro = tri("progres");
+  const cyc = tri("cycles"), pts = tri("points"), pro = tri("progres"), avs = tri("av");
   return {
     n, cyclesMax: cycles,
     victoire: res.filter((x) => x.vaincu).length / n,
@@ -80,6 +80,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1) 
     points: { p10: q(pts, 0.1), med: q(pts, 0.5), p90: q(pts, 0.9) },
     ko: q(tri("ko"), 0.5),
     progres: { p10: q(pro, 0.1), med: q(pro, 0.5), p90: q(pro, 0.9) },
+    av: { moy: avs.reduce((t, x) => t + x, 0) / Math.max(1, avs.length), limite },
     bruts: res,
   };
 }
@@ -92,6 +93,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1) 
  * ------------------------------------------------------------------------------------------ */
 import { equipePourSim } from "./profils.js";
 import { vivier } from "./recherche.js";
+import { CONES, VOIE_KIT, coneParId } from "./catalogue-cones.js";
 
 const SOUTIENS = ["tribbie", "rmc", "sunday", "robin", "ruanmei", "bronya", "sparkle", "cyrene", "cerydra", "hyacine", "pela", "jiaoqiu", "silverwolf", "tingyun", "asta", "yukong", "hanya", "harmonie", "mcharmo"];
 const SURVIE = ["luocha", "gallagher", "aventurine", "fuxuan", "bailu", "natasha", "gepard", "danhengpermansorterrae", "lynx", "huohuo", "lingsha", "hyacine", "march7th", "mcpreserv"];
@@ -116,8 +118,9 @@ export function departsDivers(ids) {
 /** Note à maximiser : points (Fiction, Ombre) ou cycles épargnés (Mémoire du chaos, Arbitrage). */
 export function noteMoitie(mode, r) {
   if (mode === "fiction" || mode === "ombre") return r.points.med;
-  const cyc = r.cyclesMax + 1 - r.cycles.med;
-  return r.victoire >= 0.5 ? 1000 + cyc * 1000 : r.victoire * 500 + r.progres.med * 500;
+  // Victoire : 1 000 + AV épargnée (moyenne, plus fine que les cycles entiers) ; sinon l'avancée.
+  if (r.victoire >= 0.5) return 1000 + (r.av ? r.av.limite - r.av.moy : (r.cyclesMax + 1 - r.cycles.med) * 100);
+  return r.victoire * 500 + r.progres.med * 500;
 }
 
 /** Niveau de corruption (Corrosion de la Voracité) du niveau, avec ses règles ; null sinon. */
@@ -156,16 +159,17 @@ export function moitiesDe(mode, saison, niv, difficulte = "normal") {
   return l;
 }
 
-export function meilleuresEquipes({ mode, saison, niv, difficulte = "normal", personnages, DATA, exclus = [], nRecherche = 3, nFinal = 24, budget = 260, onProgress = () => {} }) {
+export function meilleuresEquipes({ mode, saison, niv, difficulte = "normal", personnages, DATA, exclus = [], nRecherche = 3, nFinal = 24, budget = 260, inventaire = null, onProgress = () => {} }) {
   const ids = vivier(personnages, exclus);
   const parties = moitiesDe(mode, saison, niv, difficulte);
   const cache = new Map();
   let faits = 0;
   const total = budget * parties.length;
-  const evaluer = (membres, k, n = nRecherche) => {
-    const cle = `${k}|${n}|${membres.slice().sort().join(",")}`;
+  const evaluer = (membres, k, n = nRecherche, hypos = {}) => {
+    const hk = Object.entries(hypos).map(([i, h]) => `${i}:${h.cone ? h.cone.id + h.cone.s : "-"}`).sort().join(";");
+    const cle = `${k}|${n}|${membres.slice().sort().join(",")}|${hk}`;
     if (!cache.has(cle)) {
-      const { team } = equipePourSim(membres, personnages);
+      const { team } = equipePourSim(membres, personnages, {}, hypos);
       const p = parties[k];
       const r = simulerMoitie(team, mode, p.niv, p.moitie, DATA, n, 7 + k * 101);
       delete r.bruts;
@@ -239,11 +243,14 @@ export function meilleuresEquipes({ mode, saison, niv, difficulte = "normal", pe
     if (acc.length === parties.length) best = { note, equipes: acc };
   }
   if (!best) return { parties: parties.length, equipes: [], message: "Pas assez de persos simulables pour former des équipes distinctes." };
+  // Cônes : chaque perso essaie les cônes cochés de sa Voie (un exemplaire ne sert qu'une fois).
+  const cones = inventaire ? attribuerCones(best.equipes, personnages, inventaire, (m, k, h) => evaluer(m, k, nRecherche, h)) : best.equipes.map(() => ({}));
   // Simulation finale, plus de combats.
   const equipes = best.equipes.map((c, k) => {
-    const f = evaluer(c.membres, k, nFinal);
+    const f = evaluer(c.membres, k, nFinal, cones[k]);
     const fever = parties[k].niv.fever ? buffFever(equipePourSim(c.membres, personnages).team) : null;
-    return { membres: c.membres, moitie: k + 1, supplementaire: !!parties[k].supplementaire, resultat: f.r, buffPF: fever };
+    const conesEq = Object.fromEntries(c.membres.map((id) => [id, cones[k][id] ? cones[k][id].cone : (personnages[id] && personnages[id].cone ? { id: personnages[id].cone.id, s: personnages[id].cone.s || 1 } : null)]));
+    return { membres: c.membres, moitie: k + 1, supplementaire: !!parties[k].supplementaire, resultat: f.r, buffPF: fever, cones: conesEq };
   });
   onProgress({ fait: total, total });
   return { parties: parties.length, equipes, total: totalMode(mode, equipes), stellaire: difficulte === "stellaire", objectifs: objectifsDe(mode, parties[0].niv) };
@@ -254,4 +261,36 @@ function totalMode(mode, equipes) {
   const somme = (k, cle) => equipes.reduce((t, e) => t + e.resultat[cle][k], 0);
   const cle = mode === "fiction" || mode === "ombre" ? "points" : "cycles";
   return { cle, p10: somme("p10", cle), med: somme("med", cle), p90: somme("p90", cle) };
+}
+
+
+const VOIE_FR_JEU = { Abondance: "Abondance", Allégresse: "Allégresse", Chasse: "Chasse", Destruction: "Destruction", Harmonie: "Harmonie", Nihilité: "Nihilité", Préservation: "Préservation", Souvenir: "Souvenir", Érudition: "Érudition" };
+
+/**
+ * Cônes testés indépendamment des persos : réserve = cônes cochés (inventaire, avec superposition
+ * et nombre d'exemplaires). Équipe par équipe, chaque perso essaie tous les cônes disponibles de
+ * sa Voie (et « aucun ») ; le meilleur est gardé et retiré de la réserve.
+ * Rend, par équipe, { idPerso: { cone: { id, s } | null } } (hypothèses pour equipePourSim).
+ */
+export function attribuerCones(equipes, personnages, inventaire, evaluer) {
+  const reserve = new Map();
+  for (const c of inventaire || []) if (c && c.id && (c.n || 1) > 0) reserve.set(c.id, { id: c.id, s: c.s || 1, n: c.n || 1 });
+  return equipes.map((eq, k) => {
+    const hypos = {};
+    for (const id of eq.membres) {
+      const p = personnages[id];
+      if (!p) continue;
+      const voie = VOIE_FR_JEU[p.voie] || VOIE_KIT[p.kit];
+      const essais = [...reserve.values()].filter((c) => c.n > 0 && (!voie || (coneParId(c.id) || {}).voie === voie));
+      let mieux = null;
+      let noteMieux = evaluer(eq.membres, k, { ...hypos, [id]: { cone: null } }).note;
+      for (const c of essais) {
+        const r = evaluer(eq.membres, k, { ...hypos, [id]: { cone: { id: c.id, s: c.s } } });
+        if (r.note > noteMieux) { noteMieux = r.note; mieux = c; }
+      }
+      hypos[id] = { cone: mieux ? { id: mieux.id, s: mieux.s } : null };
+      if (mieux) mieux.n -= 1;
+    }
+    return hypos;
+  });
 }

@@ -16,12 +16,11 @@
 import { h, vider, nb, toast } from "../core/dom.js";
 import { imgPerso, imgCone, imgElement, imgVoie, rarete } from "./images.js";
 import { ELEMENTS, pastilleElement, etoiles, genre } from "./commun.js";
-import { blocImport, blocCones, blocReliques, blocTraces, editerPerso, chargerDonneesJeu } from "./persos.js";
+import { blocImport, blocReliques, blocTraces, editerPerso, chargerDonneesJeu } from "./persos.js";
 import { couvertureDe } from "./scenario.js";
 import { NOM_KIT, cle, aDesStats, progression, panneauCourant, ajusterMineures, elevationsPossibles, elevationPour, NIVEAU_MAX_ELEVATION, croissanceCone } from "../domain/sim/profils.js";
-import { trouverCone } from "../domain/sim/catalogue-cones.js";
-
-const etat = { vue: "persos", filtre: "", element: "", importOuvert: false };
+import { trouverCone, CONES, coneParId } from "../domain/sim/catalogue-cones.js";
+const etat = { vue: "persos", filtre: "", element: "", importOuvert: false, voieCone: "", possedes: false };
 
 let conesJeu = null;
 function chargerCones() {
@@ -46,9 +45,9 @@ function coneDuJeu(cones, c) {
 export function rendrePersonnages(ctx, vue) {
   const { compte } = ctx;
   const persos = compte.listePersos();
-  const equipes = persos.filter((p) => p.cone && p.cone.nom);
+  const inv = compte.inventaireCones(trouverCone);
   const seg = h("div", { class: "segment", role: "tablist" },
-    [["persos", `Personnages (${persos.length})`], ["cones", `Cônes de lumière (${equipes.length + (compte.data.cones || []).length})`]].map(([k, t]) =>
+    [["persos", `Personnages (${persos.length})`], ["cones", `Cônes de lumière (${inv.length} possédés)`]].map(([k, t]) =>
       h("button", { type: "button", role: "tab", "aria-selected": String(etat.vue === k), onclick: () => { etat.vue = k; ctx.rafraichir(); } }, t)));
   const filtresEl = h("div", { class: "filtres-elements" },
     h("button", { type: "button", class: `filtre-el tous${etat.element ? "" : " actif"}`, title: "Tous", onclick: () => { etat.element = ""; remplir(); majFiltres(); } }, "Tous"),
@@ -57,32 +56,90 @@ export function rendrePersonnages(ctx, vue) {
   const recherche = h("input", { type: "search", placeholder: etat.vue === "persos" ? "Chercher un perso…" : "Chercher un cône…", value: etat.filtre, "aria-label": "Chercher" });
   recherche.addEventListener("input", () => { etat.filtre = recherche.value; remplir(); });
   const zoneImport = h("div", { class: "zone-import", hidden: !etat.importOuvert }, blocImport(ctx));
+  if (etat.vue === "cones") {
+    // Écran à part : l'inventaire des cônes, sans lien avec les persos.
+    ajout(vue, h("section", { class: "outils-persos" }, seg), inventaireCones(ctx));
+    return;
+  }
   const outils = h("section", { class: "outils-persos" }, seg, filtresEl, h("span", { class: "espace" }), recherche,
     h("button", { type: "button", class: "btn btn-primaire", onclick: () => { etat.importOuvert = !etat.importOuvert; zoneImport.hidden = !etat.importOuvert; } }, "Importer la vitrine"),
-    etat.vue === "persos" ? h("button", { type: "button", class: "btn", onclick: () => editerPerso(ctx, null) }, "+ Ajouter") : null);
+    h("button", { type: "button", class: "btn", onclick: () => editerPerso(ctx, null) }, "+ Ajouter"));
   const grille = h("div", { class: "grille-tuiles" });
   const remplir = () => {
     vider(grille);
     const f = cle(etat.filtre);
-    if (etat.vue === "persos") {
-      const liste = persos.filter((p) => (!f || cle(p.nom).includes(f)) && (!etat.element || p.element === etat.element));
-      if (!liste.length) grille.append(h("p", { class: "vide" }, "Aucun perso ne correspond."));
-      for (const p of liste) grille.append(tuilePerso(ctx, p, liste));
-    } else {
-      const liste = equipes.filter((p) => (!f || cle(p.cone.nom).includes(f)) && (!etat.element || p.element === etat.element));
-      for (const p of liste) grille.append(tuileCone(ctx, p, liste));
-      if (!liste.length) grille.append(h("p", { class: "vide" }, "Aucun cône équipé ne correspond."));
-    }
+    const liste = persos.filter((p) => (!f || cle(p.nom).includes(f)) && (!etat.element || p.element === etat.element));
+    if (!liste.length) grille.append(h("p", { class: "vide" }, "Aucun perso ne correspond."));
+    for (const p of liste) grille.append(tuilePerso(ctx, p, liste));
   };
   remplir();
   ajout(vue, outils, zoneImport, grille);
-  if (etat.vue === "cones") {
-    vue.append(h("p", { class: "aide" }, "Les cônes ci-dessus sont ceux que portent tes persos (touche-en un pour ouvrir la fiche de son porteur sur l'onglet Cône). Ceux que tu possèdes sans les équiper se cochent ici :"));
-    const inv = blocCones(ctx);
-    inv.open = true;
-    vue.append(inv);
-  }
 }
+
+const VOIES_CONES = ["Destruction", "Chasse", "Érudition", "Harmonie", "Nihilité", "Préservation", "Abondance", "Souvenir", "Allégresse"];
+
+/**
+ * Inventaire des cônes de lumière, façon écran « Cônes » du jeu : tous les cônes, on coche ceux
+ * qu'on possède (superposition, nombre d'exemplaires). Aucun n'est attaché à un perso : les
+ * simulations font essayer à chaque perso tous les cônes cochés de sa Voie.
+ */
+function inventaireCones(ctx) {
+  const { compte } = ctx;
+  const inv = new Map(compte.inventaireCones(trouverCone).map((c) => [c.id, c]));
+  const sauver = () => compte.enregistrerCones([...inv.values()].filter((c) => c.n > 0).map(({ id, s, n }) => ({ id, s, n })));
+  const recherche = h("input", { type: "search", placeholder: "Chercher un cône…", value: etat.filtre, "aria-label": "Chercher un cône" });
+  const voies = h("div", { class: "filtres-voies" },
+    h("button", { type: "button", class: `filtre-el tous${etat.voieCone ? "" : " actif"}`, onclick: () => { etat.voieCone = ""; maj(); } }, "Toutes"),
+    VOIES_CONES.map((v) => h("button", { type: "button", class: `filtre-el${etat.voieCone === v ? " actif" : ""}`, title: v, dataset: { voie: v }, onclick: () => { etat.voieCone = etat.voieCone === v ? "" : v; maj(); } }, imgVoie(v) || v)));
+  const seulement = h("label", { class: "interrupteur" }, h("input", { type: "checkbox", checked: etat.possedes, onchange: (e) => { etat.possedes = e.target.checked; maj(); } }), " Possédés seulement");
+  const compteur = h("span", { class: "aide" });
+  const grille = h("div", { class: "grille-tuiles grille-inventaire" });
+  const tuile = (c) => {
+    const e = inv.get(c.id);
+    const possede = !!(e && e.n > 0);
+    const sup = h("select", { class: "inv-sup", "aria-label": "Superposition", onclick: (ev) => ev.stopPropagation() },
+      [1, 2, 3, 4, 5].map((k) => h("option", { value: k, selected: possede && k === e.s }, `S${k}`)));
+    const nbx = h("input", { class: "inv-nb", type: "number", min: 1, max: 9, value: possede ? e.n : 1, "aria-label": "Exemplaires", onclick: (ev) => ev.stopPropagation() });
+    const t = h("div", { class: `tuile tuile-cone inv-cone r${c.r}${possede ? " possede" : ""}`, role: "checkbox", tabindex: 0, "aria-checked": String(possede), title: c.texte || c.nom },
+      h("span", { class: "tuile-portrait" },
+        imgCone(c.nom, "preview", "tuile-img"),
+        h("span", { class: "inv-coche" }, possede ? "✓" : ""),
+        possede ? h("span", { class: "tuile-badge" }, `S${e.s}`) : null),
+      h("span", { class: "tuile-nom" }, c.fr && !c.fr.startsWith("cône") ? c.fr : c.nom),
+      h("span", { class: "inv-ligne" }, h("span", { class: `etoiles r${c.r}` }, "★".repeat(c.r)), " ", c.voie),
+      possede ? h("span", { class: "inv-reglages" }, sup, h("span", {}, "×"), nbx) : null);
+    const basculer = () => {
+      if (possede) inv.set(c.id, { ...e, n: 0 });
+      else inv.set(c.id, { id: c.id, s: (e && e.s) || 1, n: 1 });
+      sauver();
+      maj();
+    };
+    t.addEventListener("click", basculer);
+    t.addEventListener("keydown", (ev) => { if (ev.target === t && (ev.key === " " || ev.key === "Enter")) { ev.preventDefault(); basculer(); } });
+    sup.addEventListener("change", () => { inv.set(c.id, { ...inv.get(c.id), s: Number(sup.value) }); sauver(); maj(); });
+    nbx.addEventListener("change", () => { inv.set(c.id, { ...inv.get(c.id), n: Math.max(1, Number(nbx.value) || 1) }); sauver(); });
+    return t;
+  };
+  const maj = () => {
+    vider(grille);
+    for (const b of voies.querySelectorAll(".filtre-el")) b.classList.toggle("actif", (b.dataset.voie || "") === etat.voieCone);
+    const f = cle(etat.filtre);
+    const liste = CONES.filter((c) => (!etat.voieCone || c.voie === etat.voieCone)
+      && (!f || cle(c.nom).includes(f) || cle(c.fr || "").includes(f))
+      && (!etat.possedes || (inv.get(c.id) && inv.get(c.id).n > 0)))
+      .sort((a, b) => (b.r - a.r) || (a.fr || a.nom).localeCompare(b.fr || b.nom, "fr"));
+    for (const c of liste) grille.append(tuile(c));
+    if (!liste.length) grille.append(h("p", { class: "vide" }, "Aucun cône ne correspond."));
+    compteur.textContent = `${[...inv.values()].filter((c) => c.n > 0).length} cônes possédés`;
+  };
+  recherche.addEventListener("input", () => { etat.filtre = recherche.value; maj(); });
+  maj();
+  return h("section", { class: "inventaire-cones" },
+    h("p", { class: "aide" }, "Touche une carte pour cocher un cône que tu possèdes, puis règle sa superposition et le nombre d'exemplaires. Les cônes ne sont attachés à aucun perso : dans les simulations, chaque perso essaie tous les cônes cochés de sa Voie, et un exemplaire ne sert qu'une fois par combat. Les cônes portés lors de l'import sont cochés d'office."),
+    h("div", { class: "outils-persos" }, voies, h("span", { class: "espace" }), seulement, recherche, compteur),
+    grille);
+}
+
 
 function tuilePerso(ctx, p, liste) {
   return h("button", { type: "button", class: `tuile ${rarete(p.rarete)}`, onclick: () => ouvrirFiche(ctx, p.id, "details", liste.map((x) => x.id)), title: p.nom },
@@ -94,16 +151,6 @@ function tuilePerso(ctx, p, liste) {
     h("span", { class: "tuile-nom" }, p.nom));
 }
 
-function tuileCone(ctx, p, liste) {
-  const c = p.cone;
-  return h("button", { type: "button", class: "tuile tuile-cone r5", onclick: () => ouvrirFiche(ctx, p.id, "cone", liste.map((x) => x.id)), title: `${c.nom} — porté par ${p.nom}` },
-    h("span", { class: "tuile-portrait" },
-      imgCone(c.idJeu || c.nom, "preview", "tuile-img"),
-      h("span", { class: "tuile-badge" }, `S${c.s || 1}`),
-      h("span", { class: "tuile-niv" }, `Niv. ${c.niveau || 80}`)),
-    h("span", { class: "tuile-nom" }, c.nom),
-    h("span", { class: "tuile-porteur" }, imgPerso(p, "icon", "tuile-porteur-img"), p.nom));
-}
 
 /* ------------------------------- fiche ------------------------------- */
 
@@ -288,66 +335,21 @@ function ongletDetails(ctx, p, el, changer) {
     h("div", { class: "ligne" }, h("button", { type: "button", class: "btn", onclick: () => editerPerso(ctx, p.id) }, "Saisir le panneau à la main…")));
 }
 
-function ongletCone(ctx, p, el, changer) {
-  el.append(h("h3", {}, "Cône de lumière"), h("p", { class: "aide" }, "Chargement…"));
-  chargerCones().then((cones) => {
-    vider(el);
-    const jeu = coneDuJeu(cones, p.cone);
-    const liste = h("datalist", { id: "cones-jeu" }, Object.values(cones).sort((a, b) => b.rarete - a.rarete || a.nom.localeCompare(b.nom, "fr")).map((c) => h("option", { value: c.nom }, `${"★".repeat(c.rarete)} ${VOIE_FR[c.voie] || c.voie}`)));
-    const choix = h("input", { type: "text", list: "cones-jeu", value: p.cone ? p.cone.nom : "", placeholder: "Nom du cône…", "aria-label": "Cône équipé" });
-    choix.addEventListener("change", () => {
-      const v = choix.value.trim();
-      if (!v) {
-        p.cone = null;
-      } else {
-        const c = Object.values(cones).find((x) => x.nom === v || x.nomEn === v);
-        if (!c) {
-          toast("Choisis un cône dans la liste.", "erreur");
-          return;
-        }
-        const cat = trouverCone(c.nom) || trouverCone(c.nomEn);
-        p.cone = { id: cat ? cat.id : null, nom: c.nom, idJeu: c.id, s: 1, niveau: 80, elevation: 6 };
-      }
-      changer();
-      ongletCone(ctx, p, vider(el), changer);
-    });
-    ajout(el, h("h3", {}, "Cône de lumière"), liste,
-      h("div", { class: "cone-tete" },
-        p.cone ? imgCone(p.cone.idJeu || p.cone.nom, "preview", "cone-art") : h("span", { class: "cone-art vide" }),
-        h("div", {},
-          h("p", {}, h("b", {}, p.cone ? p.cone.nom : "Aucun cône")),
-          jeu ? h("p", { class: "aide" }, `${"★".repeat(jeu.rarete)} · ${VOIE_FR[jeu.voie] || jeu.voie}${jeu.voie && p.voie && norm(VOIE_FR[jeu.voie] || jeu.voie) !== norm(p.voie) ? " (autre voie : passif inactif)" : ""}`) : null,
-          h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Changer de cône"), choix))));
-    if (!p.cone) return;
-    const c = p.cone;
-    const elev = h("div");
-    const majElev = () => vider(elev).append(losanges(c.niveau || 80, Number.isFinite(c.elevation) ? c.elevation : elevationPour(c.niveau || 80), (k) => { c.elevation = k; majElev(); changer(); }));
-    majElev();
-    const sup = h("div", { class: "superpositions", role: "group", "aria-label": "Superposition" });
-    const effet = h("p", { class: "cone-effet" });
-    const majSup = () => {
-      vider(sup).append(...[1, 2, 3, 4, 5].map((k) => h("button", { type: "button", class: `sup${k === (c.s || 1) ? " on" : ""}`, "aria-pressed": String(k === (c.s || 1)), onclick: () => { c.s = k; majSup(); changer(); } }, `S${k}`)));
-      effet.textContent = jeu && jeu.textes && jeu.textes[(c.s || 1) - 1] ? jeu.textes[(c.s || 1) - 1] : "";
-    };
-    majSup();
-    const simule = trouverCone(c.nom) || (c.id && trouverCone(c.id));
-    ajout(el,
-      curseurNiveau("Niveau du cône", c.niveau || 80, (v) => {
-        c.niveau = v;
-        const { min, max } = elevationsPossibles(v);
-        if (!Number.isFinite(c.elevation) || c.elevation < min || c.elevation > max) c.elevation = max;
-        majElev();
-        changer();
-      }),
-      elev,
-      h("h4", {}, "Superposition"), sup,
-      jeu && jeu.passif ? h("h4", {}, jeu.passif) : null,
-      effet,
-      h("p", { class: "aide" }, [
-        simule ? "Effet simulé (catalogue vérifié)." : "Ce cône n'est pas dans le catalogue des effets vérifiés : seules ses stats de base comptent dans la simulation.",
-        croissanceCone(c) ? "" : " Stats de base du cône inconnues : le niveau du cône n'est pas recalculé.",
-      ].join("")));
-  });
+function ongletCone(ctx, p, el) {
+  // Les cônes ne sont pas attachés au perso : on montre ceux qu'il essaiera en simulation.
+  const inv = ctx.compte.inventaireCones(trouverCone);
+  const voie = p.voie;
+  const siens = inv.map((c) => ({ ...c, cat: coneParId(c.id) })).filter((c) => c.cat && c.n > 0 && (!voie || c.cat.voie === voie))
+    .sort((a, b) => b.cat.r - a.cat.r || b.s - a.s);
+  ajout(el,
+    h("h3", {}, "Cônes essayés en simulation"),
+    h("p", { class: "aide" }, `Le cône n'est pas lié au perso. Dans chaque simulation, ${p.nom} essaie tous tes cônes cochés de la Voie ${voie || "?"} (et aucun) et garde le meilleur ; un exemplaire ne sert qu'une fois par combat. Les cônes se cochent dans Personnages → Cônes de lumière.`),
+    siens.length ? h("div", { class: "grille-tuiles" }, siens.map((c) => h("div", { class: `tuile tuile-cone r${c.cat.r}`, title: c.cat.texte || c.cat.nom },
+      h("span", { class: "tuile-portrait" }, imgCone(c.cat.nom, "preview", "tuile-img"), h("span", { class: "tuile-badge" }, `S${c.s}`)),
+      h("span", { class: "tuile-nom" }, c.cat.fr && !c.cat.fr.startsWith("cône") ? c.cat.fr : c.cat.nom),
+      c.n > 1 ? h("span", { class: "inv-ligne" }, `×${c.n}`) : null)))
+      : h("p", { class: "vide" }, `Aucun cône coché de la Voie ${voie || "?"}.`),
+    p.cone ? h("p", { class: "aide" }, `Cône porté lors de l'import : ${p.cone.nom} (S${p.cone.s || 1}). Il sert seulement de point de départ au calcul des stats du panneau.`) : null);
 }
 
 function ongletReliques(ctx, p, el) {

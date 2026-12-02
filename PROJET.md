@@ -676,6 +676,22 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   « Niveau caché » Cavalier II et Échec et mat niv. 4. Les fichiers du jeu donnent les buffs
   « GluttonyAbility » LV1-5 mais pas quels niveaux ils touchent. Recalage MdC ×16, Arbitrage ×15.
 
+- **2026-12-02** — version 1.28.0 : cônes indépendants des persos.
+  * Personnages → « Cônes de lumière » devient un écran à part : les 172 cônes, on touche une
+    carte pour la cocher (possédé), superposition S1-S5 et nombre d'exemplaires ; filtres par
+    Voie, « possédés seulement », recherche. Les cônes portés lors de l'import sont cochés d'office
+    (`Compte.inventaireCones`).
+  * Fiche perso, onglet Cône : plus d'association ; il liste les cônes cochés de sa Voie qu'il
+    essaiera en simulation (le cône de l'import reste la base de calcul des stats du panneau).
+  * Simuler (modes) : après le choix des équipes, chaque perso essaie tous les cônes cochés de sa
+    Voie et « aucun », garde le meilleur ; un exemplaire ne sert qu'une fois par combat
+    (`attribuerCones`). Le cône retenu s'affiche sous chaque portrait. Ombre (top 3, palier) :
+    même inventaire.
+  * Note de recherche plus fine (AV épargnée en moyenne au lieu des cycles entiers).
+  * Diminution (Arbitrage) : régénération d'énergie hors de son tour réduite pendant 2 tours.
+  * Attention calage : les facteurs ont été calés alors que seuls 9 persos avaient un cône connu ;
+    une fois l'inventaire coché, il faudra recaler avec les mêmes résultats réels.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

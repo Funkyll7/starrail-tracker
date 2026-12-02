@@ -684,7 +684,9 @@ export class Battle {
 
   gain(a, x) {
     if (a.energy === null) return;
-    const e = x * (1 + (a.err || 0));
+    let e = x * (1 + (a.err || 0));
+    // Diminution (Arbitrage) : régénération d'énergie réduite hors de son tour pendant 2 tours.
+    if (this.enc && this.enc.pa && this.enc.pa.diminution && (a.buffs.diminution || 0) > 0 && this.acteur !== a) e *= 1 - this.enc.pa.diminution;
     if (a.name === "evanescia" && !a.miroir) {
       evaEnergie(this, a, e, true); // énergie régénérée → autant de Banger absolu
       return;

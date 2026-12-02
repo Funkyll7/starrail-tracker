@@ -6,6 +6,7 @@
  * les points. Calcul réparti sur plusieurs workers (domain/calcul.js › chercherTop3).
  */
 
+import { trouverCone } from "../domain/sim/catalogue-cones.js";
 import { imgPerso, imgElement, rarete } from "./images.js";
 import { h, vider, remplir, toast, nb, pct, uid } from "../core/dom.js";
 import { chercherTop3 } from "../domain/calcul.js";
@@ -55,7 +56,7 @@ export function rendreTop3(ctx, racine) {
     const t0 = Date.now();
     try {
       const r = await chercherTop3(
-        { personnages: persosPourCalcul(compte), inventaire: compte.data.cones || [], ensemble: ctx.boss.calage.ensemble, cible: etat.cible, exclus: etat.exclus, equipes: compte.equipes },
+        { personnages: persosPourCalcul(compte), inventaire: compte.inventaireCones(trouverCone), ensemble: ctx.boss.calage.ensemble, cible: etat.cible, exclus: etat.exclus, equipes: compte.equipes },
         (p) => {
           const f = p.etape === "crible" || p.etape === "recherche" ? 0.7 * (p.fait / (p.total || 1)) : p.etape === "bonus" ? 0.7 : p.etape === "affinage" ? 0.7 + 0.05 * (p.fait / p.total) : 0.75 + 0.25 * Math.min(1, (p.fait || 0) / (p.total || 1));
           prog.maj(f, `${p.etape} · ${nb(p.fait)}/${nb(p.total)} · ${Math.round((Date.now() - t0) / 1000)} s`);

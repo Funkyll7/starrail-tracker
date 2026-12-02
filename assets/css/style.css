@@ -575,3 +575,17 @@ body.fiche-ouverte { overflow: hidden; }
 .barre-pv { position: absolute; inset: 0; background: linear-gradient(90deg, #e2504a, #f08a5d); }
 .barre-rob { position: absolute; left: 0; bottom: 0; height: 2px; background: #f4f4f4; }
 .chiffres-ennemi { margin: 0; font-size: .7rem; opacity: .75; font-variant-numeric: tabular-nums; }
+
+/* Inventaire des cônes (écran à part, cocher ce qu'on possède) */
+.inventaire-cones .filtres-voies { display: flex; flex-wrap: wrap; gap: .3rem; }
+.inventaire-cones .filtres-voies img { width: 22px; height: 22px; }
+.grille-inventaire .inv-cone { cursor: pointer; position: relative; opacity: .55; filter: grayscale(.6); transition: opacity .15s, filter .15s, transform .15s; }
+.grille-inventaire .inv-cone:hover { opacity: .85; transform: translateY(-2px); }
+.grille-inventaire .inv-cone.possede { opacity: 1; filter: none; box-shadow: 0 0 0 2px #f0c35a, 0 6px 16px #0007; }
+.inv-coche { position: absolute; top: .35rem; left: .35rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; display: grid; place-items: center;
+  background: #000a; border: 1px solid #ffffff55; font-weight: 800; color: #f0c35a; }
+.inv-ligne { display: block; font-size: .72rem; opacity: .8; }
+.inv-reglages { display: flex; gap: .25rem; align-items: center; justify-content: center; margin-top: .25rem; font-size: .75rem; }
+.inv-reglages select, .inv-reglages input { font-size: .75rem; padding: .05rem .2rem; width: auto; max-width: 3.4rem; }
+.cone-mode { display: flex; align-items: center; gap: .25rem; justify-content: center; font-size: .68rem; opacity: .9; margin-top: .15rem; line-height: 1.1; }
+.cone-mode-img { width: 22px; height: 22px; object-fit: contain; }

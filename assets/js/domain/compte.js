@@ -214,6 +214,21 @@ export class Compte {
     this.modifier("palier");
   }
 
+  /**
+   * Inventaire de cônes (indépendant des persos) : cônes cochés + ceux portés à l'import
+   * (comptés comme possédés s'ils ne sont pas déjà cochés). [{ id, s, n }]
+   */
+  inventaireCones(trouver) {
+    const inv = (this.data.cones || []).map((c) => ({ ...c }));
+    for (const p of Object.values(this.personnages)) {
+      const c = p.cone;
+      if (!c) continue;
+      const id = c.id || (trouver && (trouver(c.nom) || {}).id);
+      if (id && !inv.some((x) => x.id === id)) inv.push({ id, s: c.s || 1, n: 1, porte: true });
+    }
+    return inv;
+  }
+
   enregistrerCones(liste) {
     this.data.cones = liste;
     this.data.conesMaj = maintenant();

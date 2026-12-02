@@ -10,6 +10,8 @@ import { progression, nomPerso } from "./commun.js";
 import { calculer } from "../domain/calcul.js";
 import { persosPourCalcul } from "./scenario.js";
 import { moitiesDe, objectifsDe } from "../domain/sim/modes.js";
+import { trouverCone, coneParId } from "../domain/sim/catalogue-cones.js";
+import { imgCone } from "./images.js";
 
 const etat = { difficulte: "normal", res: {} };
 const cleRes = (modeId, saison, etage, d) => `${modeId}|${saison.id}|${etage.id}|${d}`;
@@ -53,6 +55,7 @@ export function blocSimulation(ctx, modeId, saison, etage) {
       const res = await calculer("mode", {
         mode: modeId, saison, niv: etage, difficulte: etat.difficulte,
         personnages: persosPourCalcul(ctx.compte), DATA: { ennemis, capacites, calage, corruption },
+        inventaire: ctx.compte.inventaireCones(trouverCone),
       }, (p) => prog.maj(p.total ? p.fait / p.total : 0, `${p.fait || 0} / ${p.total || "?"} essais`));
       etat.res[cleRes(modeId, saison, etage, etat.difficulte)] = { ...res, calage };
       afficher();
@@ -95,7 +98,9 @@ function rendreResultat(ctx, modeId, etage, r) {
         h("span", { class: "aide" }, enPoints ? (e.buffPF ? ` · bénédiction : ${{ fan: "Fan de devinettes", delire: "Délire", euphorie: "Euphorie" }[e.buffPF]}` : "") : ` · victoire ${Math.round(x.victoire * 100)} %`)),
       h("div", { class: "portraits" }, ...e.membres.map((id) => {
         const p = ctx.compte.personnages[id];
-        return h("figure", { class: "portrait-mode" }, imgPerso(p, "icon", "img-perso"), h("figcaption", {}, nomPerso(ctx.compte, id)));
+        const c = e.cones && e.cones[id] ? coneParId(e.cones[id].id) : null;
+        return h("figure", { class: "portrait-mode" }, imgPerso(p, "icon", "img-perso"), h("figcaption", {}, nomPerso(ctx.compte, id)),
+          c ? h("span", { class: "cone-mode", title: `${c.nom} S${e.cones[id].s}` }, imgCone(c.nom, "icon", "cone-mode-img"), `${c.fr && !c.fr.startsWith("cône") ? c.fr : c.nom} S${e.cones[id].s}`) : h("span", { class: "cone-mode aide" }, "sans cône"));
       })),
       h("p", { class: "variations" },
         h("span", { title: "1 combat sur 10 fait moins bien" }, `p10 ${nb(v.p10)}`), " · ",
