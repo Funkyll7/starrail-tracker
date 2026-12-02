@@ -7,7 +7,7 @@
  *   ce nombre, `version` + une entrée `historique` dans version.json, et
  *   VERSION dans sw.js (`funkyllrail-<version>`). npm test vérifie qu'ils concordent.
  */
-export const APP_VERSION = "1.50.0";
+export const APP_VERSION = "1.51.0";
 
 export const CONFIG = {
   /** Dépôt où le site enregistre le compte (même principe que Funkylldex). */

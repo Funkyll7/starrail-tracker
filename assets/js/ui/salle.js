@@ -38,6 +38,10 @@ MODES_JEU.ombre = {
   fichier: "ombre.json", lieu: "Fantômes de l'apocalypse", forme: "ombre",
   sections: [{ id: "ombre", nom: "Fantômes de l'apocalypse", saisons: true }],
 };
+MODES_JEU.arbitrage = {
+  fichier: "arbitrage.json", lieu: "Arbitrage d'anomalie", forme: "arbitrage",
+  sections: [{ id: "arbitrage", nom: "Arbitrage d'anomalie", saisons: true }],
+};
 let MODE = "chaos";
 let MEMOIRES = MODES_JEU.chaos.sections;
 const RANG = { BigBoss: 3, LittleBoss: 2, Elite: 1 };
@@ -86,6 +90,7 @@ function saisonCourante(D) {
 
 function dessiner(ctx, corps, D) {
   if (MODE === "ombre") return dessinerOmbre(ctx, corps, D);
+  if (MODE === "arbitrage") return dessinerArbitrage(ctx, corps, D);
   const redessiner = () => dessiner(ctx, corps, D);
   const saison = saisonCourante(D);
   const m = MEMOIRES.find((x) => x.id === etat.memoire);
@@ -118,7 +123,7 @@ function dessiner(ctx, corps, D) {
 
 /** Menu déroulant des saisons, façon jeu (bouton doré, liste qui se déplie). */
 function menuSaisons(D, saison, redessiner) {
-  const liste = saisonsChaos(D.chaos);
+  const liste = MODE === "arbitrage" ? D.chaos.slice().sort((a, b) => b.id - a.id) : saisonsChaos(D.chaos);
   const t = maintenant();
   return h("div", { class: "menu-jeu" },
     h("button", { type: "button", class: "menu-jeu-btn", "aria-expanded": String(etat.menu), onclick: () => { etat.menu = !etat.menu; redessiner(); } },
@@ -126,7 +131,7 @@ function menuSaisons(D, saison, redessiner) {
     etat.menu ? h("ul", { class: "menu-jeu-liste", role: "listbox" }, liste.map((s) =>
       h("li", {}, h("button", { type: "button", role: "option", "aria-selected": String(s.id === saison.id),
         onclick: () => { etat.saison = s.id; etat.etage = null; etat.menu = false; redessiner(); } },
-        h("span", {}, s.nom), h("small", {}, `${date(s.dates.debut)} → ${date(s.dates.fin)}${s.dates.debut <= t && t < s.dates.fin ? " · en cours" : ""}`))))) : null);
+        h("span", {}, s.nom), h("small", {}, s.dates ? `${date(s.dates.debut)} → ${date(s.dates.fin)}${s.dates.debut <= t && t < s.dates.fin ? " · en cours" : ""}` : `saison ${s.id}`))))) : null);
 }
 
 function etoilesEtage(saison, etage) {
@@ -224,7 +229,8 @@ function fiche(ctx, D, saison, etage, redessiner) {
   const objectifs = objectifsDe(MODE, etage);
   const et = etoilesEtage(saison, etage);
   const panneau = h("div", { class: "salle-panneau" },
-    h("h3", {}, etage.etage === 99 ? `${saison.nom} — nœud stellaire` : MODE === "ombre" ? etage.nom : `${saison.nom} — étage ${etage.etage}`),
+    h("h3", {}, etage.etage === 99 ? `${saison.nom} — nœud stellaire` : MODE === "ombre" || MODE === "arbitrage" ? `${saison.nom} — ${etage.nom}` : `${saison.nom} — étage ${etage.etage}`),
+    ...(etage.particularites || []).map((x) => h("p", { class: "fiche-buff" }, h("b", {}, `${x.nom} : `), x.texte)),
     etage.buff ? h("p", { class: "fiche-buff" }, etage.buff.texte) : saison.buff ? h("p", { class: "fiche-buff" }, saison.buff.texte) : null,
     h("h4", {}, "Objectifs"),
     h("ul", { class: "fiche-objectifs" }, objectifs.map((o, i) => h("li", { class: et[i] ? "atteint" : "" }, h("span", { class: "obj-etoile" }, "✦"), o.texte))),
@@ -258,9 +264,11 @@ async function simulerEquipes(ctx, saison, etage, parties, eq) {
     return simulerMoitie(team, MODE, p.niv, p.moitie, DATA, 12, 7 + k * 101);
   });
   const total = MODE === "fiction" || MODE === "ombre" ? equipes.reduce((t, r) => t + r.points.med, 0) : equipes.reduce((t, r) => t + r.cycles.med, 0);
+  const gagne = equipes.every((r) => r.victoire >= 0.5);
   const cyclesMax = equipes[0].cyclesMax * equipes.length;
   const etoiles = objectifsDe(MODE, etage).map((o) => {
     if (o.type === "points") return total >= o.valeur;
+    if (o.type === "auPlus") return gagne && equipes.every((r) => r.cycles.med <= o.valeur);
     if (o.type === "restants") return equipes.every((r) => r.victoire >= 0.5) && cyclesMax - total >= o.valeur;
     if (o.type === "ko") return equipes.every((r) => r.ko === 0 && r.victoire >= 0.5);
     return false;
@@ -322,4 +330,44 @@ function dessinerOmbre(ctx, corps, D) {
     })));
   vider(corps).append(scene);
   if (etat.etage === etage.id) corps.append(fiche(ctx, D, saison, etage, redessiner));
+}
+
+/* ------------------------------ Arbitrage d'anomalie ------------------------------ */
+
+/** Échiquier façon jeu : le boss d'Échec et mat en fond, trois Cavaliers en pièces d'échecs, Échec et mat au centre. */
+function dessinerArbitrage(ctx, corps, D) {
+  const redessiner = () => dessiner(ctx, corps, D);
+  // Saisons de l'Arbitrage sans dates dans les données du jeu : la plus récente (id le plus grand) par défaut.
+  const liste = D.chaos.slice().sort((a, b) => b.id - a.id);
+  const saison = liste.find((s) => s.id === etat.saison) || liste[0];
+  etat.saison = saison.id;
+  const niveaux = saison.niveaux || [];
+  const roi = niveaux.find((n) => n.boss) || niveaux[niveaux.length - 1];
+  const teteRoi = roi && teteMoitie({ vagues: roi.vagues }, D.ennemis);
+  const src = teteRoi && urlMonstre(teteRoi.icone);
+  const total = niveaux.filter((n) => !n.boss).reduce((s2, n) => s2 + etoilesEtage(saison, n).filter(Boolean).length, 0);
+  const piece = (n, i) => {
+    const et = etoilesEtage(saison, n);
+    return h("button", { type: "button", class: `piece ${n.boss ? "piece-roi" : "piece-cavalier"}`, style: `--i:${i}`, onclick: () => { etat.etage = n.id; redessiner(); } },
+      h("span", { class: "piece-forme", "aria-hidden": "true" }, n.boss ? "♚" : "♞"),
+      h("span", { class: "piece-etoiles cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦"))),
+      h("span", { class: "piece-nom" }, n.boss ? "" : h("small", {}, String(i + 1)), " ", n.nom));
+  };
+  const cav = niveaux.filter((n) => !n.boss);
+  const scene = h("section", { class: "salle salle-arbitrage" },
+    src ? h("div", { class: "arb-fond" }, h("img", { src, alt: teteRoi.nom, referrerpolicy: "no-referrer", onerror: (ev) => ev.currentTarget.remove() })) : null,
+    h("div", { class: "arb-entete" },
+      h("p", { class: "salle-surtitre" }, "Arbitrage d'anomalie"),
+      h("h2", { class: "salle-titre" }, saison.nom),
+      saison.dates ? h("span", { class: "ombre-temps" }, `⏱ ${resteAvant(saison.dates.fin)}`) : null,
+      menuSaisons(D, saison, redessiner)),
+    h("div", { class: "arb-plateau" },
+      cav[0] ? piece(cav[0], 0) : null, cav[1] ? piece(cav[1], 1) : null,
+      roi ? piece(roi, 3) : null,
+      cav[2] ? piece(cav[2], 2) : null),
+    h("div", { class: "arb-bas" }, h("span", { class: "salle-total" }, "✦ ", String(total), h("small", {}, `/${cav.length * 3}`)),
+      roi ? h("span", { class: "salle-total arb-roi" }, "✧ ", String(etoilesEtage(saison, roi).filter(Boolean).length), h("small", {}, "/3")) : null));
+  vider(corps).append(scene);
+  const n = niveaux.find((x) => x.id === etat.etage);
+  if (n) corps.append(fiche(ctx, D, saison, n, redessiner));
 }

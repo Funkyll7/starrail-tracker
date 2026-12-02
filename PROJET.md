@@ -1012,6 +1012,10 @@ Nouveau `assets/js/ui/salle.js` (onglet par défaut du mode « Salle de l'oubli 
 
 `salle.js` : `dessinerOmbre()` (portraits des deux boss en grand, emblème, temps restant, cartes de nœud blanches avec score médian simulé et équipe placée, barre des difficultés 01-04 avec score total et étoiles). Clic sur un nœud → `fiche()` commune (2 nœuds, points, bénédiction choisie automatiquement par `simulerMoitie`). Sous-onglet « Fantômes » par défaut du mode.
 
+### 1.51.0 — Arbitrage d'anomalie façon jeu (2026-12-03)
+
+`salle.js` : `dessinerArbitrage()` (sol en damier en perspective CSS, portrait du boss d'Échec et mat en fond, Cavaliers ♞ et Échec et mat ♚ cliquables avec leurs étoiles, totaux ✦ /9 et ✧ /3). Saisons sans dates dans les données : la plus récente (id max) par défaut. Fiche commune : particularités du niveau affichées, étoiles « en X cycles ou moins » (`auPlus`). Sous-onglet « Échiquier » par défaut.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

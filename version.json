@@ -1,10 +1,17 @@
 {
-  "version": "1.50.0",
+  "version": "1.51.0",
   "date": "2026-12-02",
   "notes": [
-    "Fantômes de l'apocalypse façon jeu : les deux boss de part et d'autre, la saison et le temps restant au centre, les cartes Nœud 1 / Nœud 2 (score, équipe, vaincu) et les difficultés 01 à 04 en bas avec leurs étoiles ; clic sur un nœud = même fiche avec tes persos à placer."
+    "Arbitrage d'anomalie façon jeu : échiquier avec le boss d'Échec et mat en fond, les trois Cavaliers en pièces d'échecs et Échec et mat au centre, étoiles de chacun, menu des saisons ; clic sur une pièce = même fiche avec tes persos à placer et les particularités du niveau."
   ],
   "historique": [
+    {
+      "version": "1.51.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Arbitrage d'anomalie façon jeu : échiquier avec le boss d'Échec et mat en fond, les trois Cavaliers en pièces d'échecs et Échec et mat au centre, étoiles de chacun, menu des saisons ; clic sur une pièce = même fiche avec tes persos à placer et les particularités du niveau."
+      ]
+    },
     {
       "version": "1.50.0",
       "date": "2026-12-02",

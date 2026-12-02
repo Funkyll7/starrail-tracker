@@ -143,9 +143,10 @@ export function rendreMode(ctx, vue, id) {
   const m = MODES.find((x) => x.id === id) || MODES[2];
   const sous = m.simule ? SOUS_ONGLETS_OMBRE
     : m.id === "chaos" ? { salle: { titre: "Salle de l'oubli", rendre: (c, corps) => rendreSalle(c, corps, "chaos") }, saison: { titre: "Données", rendre: (c, corps) => rendreSaison(c, corps, m.id) } }
+    : m.id === "arbitrage" ? { salle: { titre: "Échiquier", rendre: (c, corps) => rendreSalle(c, corps, "arbitrage") }, saison: { titre: "Données", rendre: (c, corps) => rendreSaison(c, corps, m.id) } }
     : m.id === "fiction" ? { salle: { titre: "Fiction pure", rendre: (c, corps) => rendreSalle(c, corps, "fiction") }, saison: { titre: "Données", rendre: (c, corps) => rendreSaison(c, corps, m.id) } }
     : { saison: { titre: "Saison", rendre: (c, corps) => rendreSaison(c, corps, m.id) } };
-  const actif = sous[ctx.sous] ? ctx.sous : m.simule ? "salle" : m.id === "chaos" || m.id === "fiction" ? "salle" : "saison";
+  const actif = sous[ctx.sous] ? ctx.sous : m.simule ? "salle" : ["chaos", "fiction", "arbitrage"].includes(m.id) ? "salle" : "saison";
   const entete = h("section", { class: "entete-mode" },
     h("button", { type: "button", class: "lien-retour", onclick: () => ctx.aller("accueil") }, "‹ Accueil"),
     emblemeMode(m.id, "embleme embleme-petit"),

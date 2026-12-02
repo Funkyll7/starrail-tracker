@@ -757,3 +757,23 @@ img, svg, video { max-width: 100%; }
 .ombre-diff-score { flex: 1; font-size: 1.2rem; color: #bbb; }
 .ombre-diff[aria-current="true"] { background: linear-gradient(180deg, rgba(227,191,134,.05), rgba(227,191,134,.3)); border-bottom-color: var(--gold); color: #fff; }
 .ombre-diff .cristal-etoiles { position: static; }
+/* Arbitrage d'anomalie : échiquier */
+.salle-arbitrage { display: flex; flex-direction: column; min-height: 560px; padding: 16px; perspective: 900px;
+  background: linear-gradient(180deg, transparent 55%, rgba(10, 14, 50, .2) 55%), radial-gradient(ellipse at 55% 30%, rgba(90, 120, 255, .45), transparent 45%), linear-gradient(180deg, #08091f 0%, #121444 55%, #1c1f6a 100%); }
+.salle-arbitrage::after { content: ""; position: absolute; left: -20%; right: -20%; bottom: -10%; height: 50%; z-index: 0; transform: rotateX(62deg); transform-origin: bottom;
+  background: repeating-conic-gradient(#1a2470 0 25%, #2f3fa8 0 50%) 0 0 / 120px 120px; opacity: .75; }
+.arb-fond { position: absolute; right: 4%; top: 0; width: 55%; height: 78%; z-index: 0; opacity: .85; }
+.arb-fond img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 40px rgba(110,160,255,.6)); }
+.arb-entete { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; max-width: 60%; }
+.arb-entete .salle-surtitre, .arb-entete .salle-titre { flex-basis: 100%; }
+.arb-entete .menu-jeu { margin-left: 0; }
+.arb-plateau { position: relative; z-index: 2; display: flex; justify-content: space-around; align-items: flex-end; margin-top: auto; padding: 0 10px; }
+.piece { position: relative; display: flex; flex-direction: column; align-items: center; border: 0; background: none; color: #fff; cursor: pointer; transform: translateY(calc(sin(var(--i) * 1.7rad) * 18px)); }
+.piece-forme { font-size: 7.5rem; line-height: 1; color: #1b1c24; text-shadow: 0 0 2px #555, 0 6px 18px rgba(0,0,0,.8), 0 0 30px rgba(255,40,40,.25); }
+.piece-roi .piece-forme { font-size: 9rem; color: #22243a; text-shadow: 0 0 30px rgba(140,180,255,.8); }
+.piece:hover .piece-forme { text-shadow: 0 0 2px #888, 0 0 24px rgba(255, 70, 70, .7); }
+.piece-etoiles { position: static; margin-top: -6px; padding: 2px 10px; border-radius: 999px; background: rgba(0,0,0,.55); }
+.piece-nom { margin-top: 4px; font-size: 1.15rem; font-weight: 700; text-shadow: 0 2px 6px #000; white-space: nowrap; }
+.piece-nom small { font-size: 1.3rem; color: #aab; margin-right: 4px; }
+.arb-bas { position: relative; z-index: 2; display: flex; gap: 18px; margin-top: 10px; }
+.arb-roi { color: #f0a8e8; }
