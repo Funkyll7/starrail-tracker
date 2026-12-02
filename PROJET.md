@@ -774,6 +774,22 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   * Résultats réels : MdC 2 / 3 / 7 (réel 2 / 3 / 7, exact), Fiction pure inchangée, Arbitrage
     Cav I 2 (≤ 2), Échec et mat 2 (2) ; Cav II 3 et Cav III 1 restent trop rapides (5-6 en vrai).
 
+- **2026-12-02** — version 1.33.0 : niveaux de compétence réglables et cônes en attente.
+  * Fiche perso → Traces : niveau de l'ATQ normale (1-6), de la compétence, de l'ultime, du talent et
+    de la comicompétence (1-10), du mnémesprit (1-6), avec le bonus des eidolons 3 / 5 affiché. Avant,
+    la simulation supposait toujours le niveau max. L'import par UID remplit ces niveaux (`skills` de
+    Mihomo, bonus des eidolons retiré).
+  * tools/extraire_niveaux_comp.py → domain/sim/niveaux-comp.js : paramètres de chaque compétence à
+    tous les niveaux (StarRailRes). `nv()` rend la valeur au niveau choisi (+ eidolons) ; la
+    comicompétence est mise à l'échelle par le rapport de son 1er paramètre (les kits de l'Allégresse
+    écrivent leurs multiplicateurs en dur).
+  * Conversation post-opératoire : soins prodigués +12-24 % pendant l'ultime. Retour aux ténèbres :
+    après un coup critique, chance fixe de dissiper un bonus ennemi (la Barrière de Gepard est le seul
+    bonus ennemi dissipable simulé).
+  * Salle de l'oubli : les 15 niveaux de Belobog et les 6 du Xianzhou se simulent (95 moitiés
+    vérifiées) avec les stats et capacités de chaque ennemi, de base, élite et boss (4073 fiches,
+    2 sans capacité dans les données du jeu).
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

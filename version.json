@@ -1,11 +1,19 @@
 {
-  "version": "1.32.0",
+  "version": "1.33.0",
   "date": "2026-12-02",
   "notes": [
-    "Fiche détaillée de tous les boss de la saison (mécaniques, sources, ce qu'il reste à relever)",
-    "Juge de l'Oubli, Voleur de flammes, Gepard et bénédiction du Roi simulés"
+    "Niveaux de compétence réglables de 1 à 10 dans l'onglet Traces (et lus à l'import)",
+    "Cônes Conversation post-opératoire et Retour aux ténèbres simulés"
   ],
   "historique": [
+    {
+      "version": "1.33.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Niveaux de compétence réglables de 1 à 10 dans l'onglet Traces (et lus à l'import)",
+        "Cônes Conversation post-opératoire et Retour aux ténèbres simulés"
+      ]
+    },
     {
       "version": "1.32.0",
       "date": "2026-12-02",

@@ -20,6 +20,7 @@ import { blocImport, blocReliques, blocTraces, editerPerso, chargerDonneesJeu } 
 import { couvertureDe } from "./scenario.js";
 import { NOM_KIT, cle, aDesStats, progression, panneauCourant, ajusterMineures, elevationsPossibles, elevationPour, NIVEAU_MAX_ELEVATION, croissanceCone } from "../domain/sim/profils.js";
 import { trouverCone, CONES, coneParId } from "../domain/sim/catalogue-cones.js";
+import { competencesNiveaux, NIVEAU_MAX_COMP } from "../domain/sim/eidolons.js";
 const etat = { vue: "persos", filtre: "", element: "", importOuvert: false, voieCone: "", possedes: false };
 
 let conesJeu = null;
@@ -368,6 +369,7 @@ function ongletTraces(ctx, p, el, changer, g) {
       el.append(h("p", { class: "aide" }, "Perso introuvable dans les données du jeu."));
       return;
     }
+    el.append(blocNiveauxComp(p, id, data.persos[id], changer, g));
     const bloc = blocTraces(p, id, g);
     bloc.addEventListener("change", changer);
     bloc.addEventListener("click", (e) => { if (e.target.closest("button")) changer(); });
@@ -375,6 +377,43 @@ function ongletTraces(ctx, p, el, changer, g) {
     const tech = (data.persos[id].competences || []).find((c) => c.type === "Maze");
     if (tech) el.append(blocTechnique(p, id, tech, changer, g));
   });
+}
+
+const NOMS_TYPES = { Normal: "ATQ normale", BPSkill: "Compétence", Ultra: "Ultime", Talent: "Talent", ElationDamage: "Comicompétence", MemospriteSkill: "Compétence de mnémesprit", MemospriteTalent: "Talent de mnémesprit" };
+
+/**
+ * Niveaux de compétence (traces de compétence du jeu) : ATQ normale 1-6, compétence / ultime / talent /
+ * comicompétence 1-10, mnémesprit 1-6. Les eidolons 3 / 5 ajoutent leur bonus par-dessus.
+ */
+function blocNiveauxComp(p, id, perso, changer, g) {
+  const sec = h("section", { class: "bloc-niveaux" }, h("h3", {}, "Niveaux de compétence"),
+    h("p", { class: "aide" }, "Niveau de chaque compétence sans le bonus des eidolons (comme sur l'écran Traces du jeu). Par défaut : niveau max. L'import par UID les remplit tout seul."));
+  const types = [];
+  for (const c of competencesNiveaux(id)) if (!types.some((t) => t.type === c.type)) types.push(c);
+  if (!types.length) { sec.append(h("p", { class: "aide" }, "Pas de table de niveaux pour ce perso.")); return sec; }
+  const grille = h("div", { class: "grille-niveaux" });
+  for (const c of types) {
+    const max = NIVEAU_MAX_COMP[c.type] || 10;
+    const nom = ((perso && perso.competences) || []).find((x) => String(x.id) === String(c.id));
+    const val = p.niveauxComp && Number.isFinite(p.niveauxComp[c.type]) ? p.niveauxComp[c.type] : max;
+    const bonus = c.e && (p.eidolon || 0) >= c.e ? c.n || 0 : 0;
+    const sel = h("select", { "aria-label": NOMS_TYPES[c.type] || c.type },
+      Array.from({ length: max }, (_, i) => h("option", { value: i + 1, selected: i + 1 === val }, `Niv. ${i + 1}${bonus ? ` (+${bonus} → ${i + 1 + bonus})` : ""}`)));
+    sel.addEventListener("change", () => {
+      p.niveauxComp = { ...(p.niveauxComp || {}), [c.type]: Number(sel.value) };
+      changer();
+    });
+    grille.append(h("label", { class: "champ" }, h("span", { class: "champ-label" }, NOMS_TYPES[c.type] || c.type, nom ? h("small", { class: "aide" }, ` — ${g(nom.nom)}`) : null), sel));
+  }
+  const tout = (v) => {
+    const n = {};
+    for (const c of types) n[c.type] = v === "max" ? NIVEAU_MAX_COMP[c.type] || 10 : Math.min(v, NIVEAU_MAX_COMP[c.type] || 10);
+    p.niveauxComp = n;
+    for (const [i, c] of types.entries()) grille.children[i].querySelector("select").value = String(n[c.type]);
+    changer();
+  };
+  sec.append(grille, h("div", { class: "ligne" }, h("button", { type: "button", class: "btn", onclick: () => tout("max") }, "Tout au max")));
+  return sec;
 }
 
 const GROUPES_TECH = {

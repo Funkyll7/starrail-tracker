@@ -27,7 +27,7 @@
  *   Surcharge : DGT au-delà des PV → surcharge (−90 % DGT infligés).
  */
 
-import { nv, E, tableNiveaux, effetsGeneriques, ID_KIT } from "./eidolons.js";
+import { nv, E, tableNiveaux, effetsGeneriques, ID_KIT, rapportNiveau } from "./eidolons.js";
 import { AGGRO, KITS_AUTO } from "./kits-auto.js";
 
 export const RES = { phys: 0.2, fire: 0.2, ice: 0, light: 0.2, wind: 0, quantum: 0, imag: 0 };
@@ -407,6 +407,8 @@ export class Battle {
           case "dotApresUlt": u.lcSolitaire = (u.lcSolitaire || 0) + v; break;
           case "soinEquipeBasComp": u.lcChaleur = (u.lcChaleur || 0) + v; break;
           case "soinBasique": u.lcReel = (u.lcReel || 0) + v; break;
+          case "soinsUlt": u.lcPostOp = (u.lcPostOp || 0) + v; break;
+          case "dissipeBonusCrit": u.lcTenebres = (u.lcTenebres || 0) + v; break;
           case "tempsAdd": u.lcTemps = (u.lcTemps || 0) + v; u.lcTempsRec = 0; break;
           // Sets à condition suivie en combat (relus le 2026-11-30).
           case "pcDebut": this.g.pcDebut = (this.g.pcDebut || 0) + v; break;
@@ -1968,6 +1970,7 @@ export class Battle {
       const dt = Math.max(0, u.av);
       this.t += dt;
       for (const x of units) x.av -= dt;
+      finPostOp(this);
       const reB = this.has("robinest") ? this.allies.map((x) => x.shield || 0).concat(this.gaz ? [this.gaz.shield || 0] : []) : null;
       if (reB) this.g.reSoinTour = this.g.reEntrainTour = this.g.reE2Tour = false; // « durant le tour de n'importe quelle unité »
       if (u === this.boss) {
@@ -2364,9 +2367,10 @@ function unit(name, elem, st, extra = {}) {
   if (!extra.voie && idJeu && KITS_AUTO[idJeu]) extra.voie = KITS_AUTO[idJeu].voie;
   const renforce = st.renforce !== false;
   const traces = st.traces || null; // { 1: false, … } : traces majeures désactivées (A2 = 1, A4 = 2, A6 = 3)
+  const lvComp = st.niveauxComp && Object.keys(st.niveauxComp).length ? { ...st.niveauxComp } : null; // niveaux de compétence réglés
   const bhp = Number.isFinite(st.bhp) ? st.bhp : v.hp * 0.45;
   const bdef = Number.isFinite(st.bdef) ? st.bdef : v.df * 0.45;
-  return new U({ name, elem, ...v, cr, hp0: v.hp, batk, bhp, bdef, healB, sacerdos, fleur, vitBase, scaleAtk, eid, idJeu, niv, aggro, renforce, traces, ...extra });
+  return new U({ name, elem, ...v, cr, hp0: v.hp, batk, bhp, bdef, healB, sacerdos, fleur, vitBase, scaleAtk, eid, idJeu, niv, lvComp, aggro, renforce, traces, ...extra });
 }
 
 /** Change la VIT d'une unité en conservant la part de jauge déjà parcourue. */
@@ -2402,8 +2406,14 @@ function tribbieFua(s, auteur = null) {
   t.buffs.agneau = 3;
 }
 
+/** Conversation post-opératoire : soins prodigués + x % pendant l'ultime (jusqu'à l'action suivante). */
+function finPostOp(s) {
+  for (const a of s.allies) if (a.postOpActif) { a.healB -= a.postOpActif; a.postOpActif = 0; }
+}
+
 /** Appelée par chaque ultime qui part : bonus Élan, puis effets de cônes « après l'ultime ». */
 function mom(s, a) {
+  if (a.lcPostOp && !a.postOpActif) { a.postOpActif = a.lcPostOp; a.healB += a.lcPostOp; }
   if (s.buff === "momentum") a.buffs.mom = 3;
   const gi = s.get("gilgamesh");
   if (gi && a !== gi) {
@@ -8770,6 +8780,7 @@ function modsAllegresse(s, a, owner, kind, o) {
 }
 
 function hitEla(s, a, mult, elem, targets, P, o = {}) {
+  if (s.rapportComi && s.rapportComi !== 1) mult *= s.rapportComi;
   return s.hit(a, NIV80_ELATION * mult, elem, targets, { kind: "elation", attack: false, ...o, elation: P });
 }
 
@@ -8815,7 +8826,10 @@ function comiComp(s, u, P) {
   if (!u || !u.alive || !KITS[u.name].elation) return;
   const prev = s.acteur;
   s.acteur = null;
+  const r0 = s.rapportComi;
+  s.rapportComi = rapportNiveau(u, "ElationDamage"); // niveau de comicompétence choisi
   KITS[u.name].elation(s, u, P);
+  s.rapportComi = r0;
   s.acteur = prev;
   const mc = s.get("mcelation");
   if (mc && T(mc, 3)) mc.bonusComp = (mc.bonusComp || 0) + 1; // trace « Aha, attaque ! » : +2 Banger à la prochaine compétence
@@ -10422,6 +10436,10 @@ function encCoup(s, x) {
   }
   d *= facteurEnnemi(enc, e);
   if (enc.pa) d = paDegatsSubis(s, e, x, d);
+  if (e.barrierePleine && x.attack && x.owner && x.owner.lcTenebres && s.rand() < Math.min(1, x.owner.cr || 0) * x.owner.lcTenebres) {
+    e.barrierePleine = false; // Retour aux ténèbres : un coup critique a une chance fixe de dissiper 1 bonus
+    s.say(`${x.owner.name} dissipe la Barrière de ${e.nom}`);
+  }
   if (e.barrierePleine && x.attack) {
     // Barrière (Gepard, « Champ d'aura de la garnison ») : annule tous les DGT sauf ceux sur la durée,
     // jusqu'à ce que l'unité soit attaquée — les DGT de cette attaque sont annulés aussi.
@@ -10691,6 +10709,7 @@ function runRencontre(s, CAP, limiteAV) {
     }
     s.t += dt;
     for (const x of units) x.av -= dt;
+    finPostOp(s);
     if (u.galaDe) {
       s.acteur = null;
       galaFinAnnee(s, u.galaDe, CAP);

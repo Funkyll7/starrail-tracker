@@ -25,6 +25,7 @@
 import { CONFIG } from "../config.js";
 import { cle, kitPour, NOM_KIT } from "./sim/profils.js";
 import { TRACES_JEU } from "./sim/traces-jeu.js";
+import { competencesNiveaux, NIVEAU_MAX_COMP } from "./sim/eidolons.js";
 
 const ELEMENTS = {
   quantum: "quantum",
@@ -135,6 +136,7 @@ export function convertirPerso(c) {
   }));
 
   const traces = tracesImportees(gameId, c.skill_trees);
+  const niveauxComp = niveauxImportes(gameId, c.skills, Number(c.rank) || 0);
   const nomAffiche = kit === "rmc" ? NOM_KIT.rmc : c.name;
   return {
     id: kit || cle(nomAffiche),
@@ -159,6 +161,7 @@ export function convertirPerso(c) {
     reliques,
     // Traces réellement débloquées en jeu : le panneau importé les inclut déjà (tracesPanneau).
     ...(traces ? { traces, tracesPanneau: { ...traces } } : {}),
+    ...(niveauxComp ? { niveauxComp } : {}),
     // Niveau, élévation et cône auxquels correspond le panneau importé (la fiche peut ensuite les changer).
     panneau: null,
     source: "uid",
@@ -182,6 +185,25 @@ export function tracesImportees(gameId, arbre) {
   for (const [n, t] of Object.entries(tj.majeures || {})) if (t.id) traces[n] = debloques.has(String(t.id).slice(-3));
   for (const nd of tj.noeuds || []) traces["m" + nd.cle] = debloques.has(nd.cle);
   return traces;
+}
+
+/**
+ * Niveaux de compétence importés (`skills` : id, level). Le niveau affiché inclut le bonus des
+ * eidolons 3 / 5 : on le retire pour garder le niveau « de trace » (1 à 6 ou 1 à 10).
+ */
+export function niveauxImportes(gameId, skills, eid) {
+  if (!Array.isArray(skills) || !skills.length) return null;
+  const liste = competencesNiveaux(gameId);
+  const out = {};
+  for (const sk of skills) {
+    const c = liste.find((x) => String(x.id) === String(sk.id));
+    if (!c || !Number.isFinite(Number(sk.level))) continue;
+    const max = NIVEAU_MAX_COMP[c.type] || 10;
+    let n = Number(sk.level);
+    if (c.e && eid >= c.e) n -= c.n || 0;
+    out[c.type] = Math.max(1, Math.min(max, n));
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 function arrondi(v) {

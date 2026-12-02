@@ -505,6 +505,9 @@ export function statsPourSim(perso0, delta = {}, hypo = null, opts = {}) {
   // Eidolon : celle du compte, sauf simulation « et si j'avais E… » (opts.eidolon).
   st.renforce = perso.renforce !== false; // version renforcée du kit quand elle existe
   st.technique = perso.technique !== false; // technique lancée hors combat avant l'entrée en combat
+  // Niveaux de compétence (ATQ normale, compétence, ultime, talent, comicompétence, mnémesprit) ;
+  // absents = niveau max (la simulation l'a toujours supposé).
+  if (perso.niveauxComp && Object.keys(perso.niveauxComp).length) st.niveauxComp = { ...perso.niveauxComp };
   st.eidolon = Number.isFinite(opts.eidolon) ? opts.eidolon : Number.isFinite(perso.eidolon) ? perso.eidolon : 0;
   st.bdef = perso.base && perso.base.def > 0 ? perso.base.def : undefined;
   st.bhp = perso.base && perso.base.hp > 0 ? perso.base.hp : undefined;

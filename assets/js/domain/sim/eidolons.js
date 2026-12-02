@@ -10,6 +10,57 @@
  *    kits génériques, `effetsGeneriques` applique les effets chiffrés lus dans les textes.
  */
 import { NIVEAUX, EFFETS_GENERIQUES } from "./eidolons-jeu.js";
+import { NIVEAUX_COMP } from "./niveaux-comp.js";
+
+/** Niveau max réglable sans eidolon, par type de compétence (traces du jeu). */
+export const NIVEAU_MAX_COMP = { Normal: 6, BPSkill: 10, Ultra: 10, Talent: 10, ElationDamage: 10, MemospriteSkill: 6, MemospriteTalent: 6 };
+
+/** Compétences d'un perso du jeu, avec leurs paramètres à chaque niveau. */
+export function competencesNiveaux(id) {
+  return NIVEAUX_COMP[String(id)] || [];
+}
+
+/**
+ * Valeur d'un paramètre au niveau de compétence choisi pour l'unité (fiche « Traces ») et aux
+ * eidolons 3 / 5. `v` = valeur au niveau max sans eidolon. null si le paramètre n'est pas trouvé.
+ */
+function auNiveau(u, v, type) {
+  const liste = NIVEAUX_COMP[String(u.idJeu)] || [];
+  if (!liste.length) return null;
+  let best = null;
+  for (const sk of liste) {
+    if (type && sk.type !== type) continue;
+    const iMax = Math.min(NIVEAU_MAX_COMP[sk.type] || 10, sk.p.length) - 1;
+    const base = sk.p[iMax] || [];
+    for (let j = 0; j < base.length; j++) {
+      const b = base[j];
+      if (!b) continue;
+      const d = Math.abs(b - v) / Math.abs(b);
+      if (d < (best ? best.d : 0.03)) best = { sk, j, d, iMax, b };
+    }
+    if (best && best.d < PROCHE) break;
+  }
+  if (!best) return null;
+  const { sk, j, iMax, b } = best;
+  const choisi = u.lvComp && Number.isFinite(u.lvComp[sk.type]) ? Math.max(1, Math.min(iMax + 1, u.lvComp[sk.type])) : iMax + 1;
+  const bonus = sk.e && (u.eid || 0) >= sk.e ? sk.n || 0 : 0;
+  const i = Math.min(sk.p.length, choisi + bonus) - 1;
+  const val = sk.p[i][j];
+  return best.d < PROCHE ? val : (v * val) / b;
+}
+
+/** Rapport « valeur au niveau choisi / valeur au niveau max » du 1er paramètre d'une compétence. */
+export function rapportNiveau(a, type) {
+  const u = a && a.mem ? a.owner : a;
+  if (!u || !u.idJeu) return 1;
+  const sk = (NIVEAUX_COMP[String(u.idJeu)] || []).find((x) => x.type === type);
+  if (!sk) return 1;
+  const iMax = Math.min(NIVEAU_MAX_COMP[type] || 10, sk.p.length) - 1;
+  const choisi = u.lvComp && Number.isFinite(u.lvComp[type]) ? Math.max(1, Math.min(iMax + 1, u.lvComp[type])) : iMax + 1;
+  const bonus = sk.e && (u.eid || 0) >= sk.e ? sk.n || 0 : 0;
+  const i = Math.min(sk.p.length, choisi + bonus) - 1;
+  return sk.p[iMax][0] ? sk.p[i][0] / sk.p[iMax][0] : 1;
+}
 
 /** Identifiant du jeu de chaque kit écrit à la main. */
 export const ID_KIT = {
@@ -41,10 +92,21 @@ const PROCHE = 1e-6;
  */
 export function nv(a, v, type = null) {
   const u = a && a.mem ? a.owner : a;
-  if (!u || !u.niv || !(u.eid > 0)) return v;
+  if (!u) return v;
+  const reglee = u.lvComp && Object.keys(u.lvComp).length;
+  if (!reglee && (!u.niv || !(u.eid > 0))) return v;
   const cle = `${type}|${v}`;
   const cache = (u.nivCache ||= new Map());
   if (cache.has(cle)) return cache.get(cle);
+  const fin = auNiveau(u, v, type);
+  if (fin != null) {
+    cache.set(cle, fin);
+    return fin;
+  }
+  if (!u.niv || !(u.eid > 0)) {
+    cache.set(cle, v);
+    return v;
+  }
   let res = v;
   let ecart = 0.03;
   const types = type ? [type] : Object.keys(u.niv);

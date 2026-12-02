@@ -166,8 +166,8 @@ export const CONES = [
   },
   {
     id: "postop", voie: "Abondance", r: 4, nom: "Post-Op Conversation", motif: /post.?op/,
-    base: { hp: 1058, atk: 423, def: 330 }, stats: { err: [8, 10, 12, 14, 16] }, effets: [],
-    texte: "RÉG +8–16 % ; soins de l'ultime (Luocha n'en profite pas)",
+    base: { hp: 1058, atk: 423, def: 330 }, stats: { err: [8, 10, 12, 14, 16] }, effets: [{ t: "soinsUlt", v: [0.12, 0.15, 0.18, 0.21, 0.24] }],
+    texte: "RÉG +8–16 % ; soins prodigués +12–24 % pendant l'ultime",
   },
   {
     id: "quid", voie: "Abondance", r: 4, nom: "Quid Pro Quo", motif: /quid pro quo/,
@@ -240,6 +240,13 @@ for (const [id, c] of Object.entries(CONES_JEU)) {
  * Cônes dont l'effet se déclenche en éliminant un ennemi (textes du jeu, valeurs S1 → S5) :
  * actifs dans les rencontres à plusieurs ennemis (modes de fin de jeu), sans effet sur un boss seul.
  */
+/* Retour aux ténèbres : après un coup critique, chance fixe de dissiper 1 bonus de la cible (texte du jeu). */
+const t21031 = CONES.find((c) => c.idJeu === "21031");
+if (t21031) {
+  t21031.effets = [...(t21031.effets || []), { t: "dissipeBonusCrit", v: [0.16, 0.2, 0.24, 0.28, 0.32] }];
+  t21031.approx = "bonus ennemis simulés dissipables : Barrière (Gepard) ; chance = taux critique × chance fixe";
+}
+
 const EFFETS_ELIMINATION = {
   20007: [{ t: "atkPct", v: [0.24, 0.3, 0.36, 0.42, 0.48], tue: true, tours: 3 }], // Flèche plongeante
   20014: [{ t: "spdPct", v: [0.1, 0.12, 0.14, 0.16, 0.18], tue: true, tours: 2 }], // Résistance
