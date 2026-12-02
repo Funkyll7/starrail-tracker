@@ -798,6 +798,31 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
     (Cavalier I 1 pour ≤ 2, Échec et mat 2 pour 2 ; Cavaliers II et III encore trop rapides).
     Fiction pure et Ombre (en points) inchangées.
 
+- **2026-12-02** — version 1.35.0 : Arbitrage, mécaniques de Murata et du Personnel bananacadémique.
+  * Murata Graphia : Rancune enflammée selon le jeu (chance de base 200 %, 1 tour, 200 % ATQ de feu
+    au début du tour ; Extinction des feux 1 PC, 33 % puis +30 % par échec ; sans PC, Résilience des
+    flammes : tour passé, DGT subis −70 %). Avant, un tour passé redonnait un tour immédiat (bug).
+    Peinture d'horreurs oniriques : 2 Rejetons, Royaume supra-humain (PV max +5 %, DGT +10 % par
+    cumul, à 2 cumuls l'invocation agit tout de suite ; à l'extinction, 1 % des PV max de Murata et
+    +1 PC). Ordre d'IA par phase (hypothèse). Ses invocations tombent avec elle et n'ont plus la
+    Corrosion de la Voracité.
+  * Rejeton du théophage : Festin sacrificiel (vole 50 % de l'ATQ, plafond 1000), 1/6 rendu par
+    attaque reçue, dissipé après 6 attaques, une Rupture ou sa mort ; celui qui dissipe gagne 50 % de
+    l'ATQ volée pendant 3 tours.
+  * Personnel bananacadémique : hors du terrain, 5 représentants dans l'ordre du wiki (2
+    Bananassistants), Ôdiapason avancé de 60 %. Canal de cours / récréation de chaque représentant
+    (énergie, PC, avance d'action, ATQ, Soutien scolaire, Ralenti). Gala de fin d'année à la VIT du
+    Personnel ; Rapport chiffré par le wiki (ATQ des singes +20 %, énergie −20 %, −1 PC, 200 % + 200 %,
+    Ralenti, Brûlure). Les PV partagés ne comptent plus deux fois dans la barre totale.
+  * Cavalier III, vague 1 : Matriarche (Gestation, Incubation, Frénésie −50 % de DGT subis, jusqu'à 4
+    Enfants du vide avec Œil du Maelström, La pluie est née pour tomber tant qu'ils vivent, DGT aux
+    voisins à la mort d'un Enfant) ; Serpentes volans (5 Tourbillons, Contre de couple à chaque
+    attaque d'un perso, Vortex renforcé par les cumuls restants).
+  * Chaos en milieu de partie (événement de combat de l'Arbitrage) : à partir du cycle 3, DGT finaux
+    de l'équipe +50 % par cycle, cumulable.
+  * Résultats réels inchangés à ×8 : Cav I 1 (≤ 2), Échec et mat 2 (2), Cav II 3 (5-6), Cav III 1
+    (5-6). Les mécaniques ne suffisent pas : l'écart est propre aux équipes (voir calage.json).
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

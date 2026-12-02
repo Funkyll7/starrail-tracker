@@ -1879,6 +1879,7 @@ export class Battle {
     // Cônes : DGT subis réduits (Choix de Landau, Texture des souvenirs sous bouclier), RÉS de type de
     // toute l'équipe (Premier jour de ma nouvelle vie), Nous sommes le feu (5 premiers tours).
     if (a.lcDgtSubis) f *= 1 - a.lcDgtSubis;
+    if ((a.buffs.resilience || 0) > 0) f *= 1 - (a.resilienceV || 0.7); // Résilience (Rancune enflammée, Murata)
     if (a.lcTextureReduc && (a.shield || 0) > 0) f *= 1 - a.lcTextureReduc;
     if (this.g.lcRes) f *= 1 - this.g.lcRes;
     if (this.g.lcWildfire && (a.toursJoues || 0) < this.g.lcWildfire.fin) f *= 1 - this.g.lcWildfire.v;
@@ -10077,8 +10078,9 @@ class Rencontre {
    * Nouvel ennemi ; nombre de phases = la plus haute phase de ses capacités (PhaseList du jeu).
    * Passifs reconnus dans les textes de ses capacités (cf. passifsEnnemi).
    */
-  creer(d) {
+  creer(d, invocation = false) {
     const e = new Ennemi(d.d || d, d.cle);
+    if (invocation) e.invocation = true;
     const CAP = this.cfg.capacites || {};
     e.phases = Math.max(1, ...(e.d.competences || []).map((id) => Math.max(1, ...((CAP[id] && CAP[id].phases) || [1]))));
     passifsEnnemi(this, e, (e.d.competences || []).map((id) => CAP[id]).filter(Boolean));
@@ -10105,12 +10107,24 @@ class Rencontre {
     const l = idx.get(nom.toLowerCase());
     if (!l || !l.length) return null;
     const [, cle] = l.reduce((m, x) => (Math.abs(x[0] - par.niv) < Math.abs(m[0] - par.niv) ? x : m));
-    const e = this.creer({ d: this.cfg.ennemis[cle], cle });
-    e.invocation = true;
+    const e = this.creer({ d: this.cfg.ennemis[cle], cle }, true);
     e.invocateur = par;
     e.av = 10000 / e.spd;
     if (this.champ.filter((x) => x.alive).length < CHAMP_MAX) this.champ.push(e);
     else return null; // terrain plein : l'invocation échoue
+    this.s.say(`${par.nom} invoque ${e.nom}`);
+    return e;
+  }
+
+  /** Invocation par clé de données (SummonIDList du jeu : même niveau et même groupe que l'invocateur). */
+  invoquerCle(cle, par) {
+    const d = this.cfg.ennemis && this.cfg.ennemis[cle];
+    if (!d) return null;
+    if (this.champ.filter((x) => x.alive).length >= CHAMP_MAX) return null; // terrain plein
+    const e = this.creer({ d, cle }, true);
+    e.invocateur = par;
+    e.av = 10000 / e.spd;
+    this.champ.push(e);
     this.s.say(`${par.nom} invoque ${e.nom}`);
     return e;
   }
@@ -10130,23 +10144,33 @@ class Rencontre {
    * (confirmé en jeu par le joueur).
    */
   membres(e) {
-    for (const cle of e.d.invocations) {
+    const CAP = this.cfg.capacites || {};
+    const mb = e.bossData.membres;
+    // Ordre de gauche à droite (wiki) : un représentant peut apparaître deux fois (2 Bananassistants).
+    let cles = e.d.invocations.slice();
+    if (mb.ordre) {
+      const parNom = (n) => e.d.invocations.find((c) => this.cfg.ennemis[c] && this.cfg.ennemis[c].nom.includes(n));
+      cles = mb.ordre.map(parNom).filter(Boolean);
+    }
+    if (mb.horsChamp) e.intouchable = true; // le Personnel n'est pas sur le terrain : seuls ses représentants sont ciblables
+    for (const cle of cles) {
       const d = this.cfg.ennemis[cle];
       if (!d) continue;
-      const m = this.creer({ d, cle });
-      m.invocation = true;
+      const m = this.creer({ d, cle }, true);
+      m.membre = true;
       m.partageAvec = e;
       m.canal = "cours";
-      const CAP = this.cfg.capacites || {};
       m.interruption = (d.competences || []).some((id) => CAP[id] && /Canal de cours à l'état Canal de récréation après avoir été attaqué/i.test(CAP[id].texte || ""));
       m.av = (10000 / m.spd) * (d.delaiInitial || 1);
+      const av = mb.avance && Object.entries(mb.avance).find(([n]) => m.nom.includes(n));
+      if (av) m.av *= 1 - av[1]; // Ôdiapason : action avancée de 60 % au début du combat
       this.champ.push(m);
     }
     if (e.bossData.gala) {
-      // Gala de fin d'année : unité de l'ordre d'action (phase 2), voir galaFinAnnee.
-      e.gala = { spd: e.bossData.gala.vit, av: Infinity, galaDe: e };
+      // Gala de fin d'année : unité de l'ordre d'action (phase 2), même VIT de base que le Personnel.
+      e.gala = { spd: e.bossData.gala.vit || e.vitBase, av: Infinity, galaDe: e };
     }
-    this.s.say(`${e.nom} : ${e.d.invocations.length} représentants entrent`);
+    this.s.say(`${e.nom} : ${cles.length} représentants entrent`);
   }
 
   vivants() {
@@ -10174,13 +10198,18 @@ class Rencontre {
     return null;
   }
 
+  /** Unités dont les PV comptent : les représentants à PV partagés ne comptent pas (la barre est celle du noyau). */
+  comptes() {
+    return this.champ.filter((e) => e.alive && !e.partageAvec && (!e.intouchable || (e.bossData && e.bossData.membres)));
+  }
+
   pvTotal() {
     const pv = (e) => e.hp + e.max * (e.phases - e.phase);
-    return this.vivants().reduce((t, e) => t + pv(e), 0) + this.file.reduce((t, e) => t + pv(e), 0);
+    return this.comptes().reduce((t, e) => t + pv(e), 0) + this.file.reduce((t, e) => t + pv(e), 0);
   }
 
   pvMaxTotal() {
-    return Math.max(1, this.vivants().reduce((t, e) => t + e.max * e.phases, 0) + this.file.reduce((t, e) => t + e.max * e.phases, 0));
+    return Math.max(1, this.comptes().reduce((t, e) => t + e.max * e.phases, 0) + this.file.reduce((t, e) => t + e.max * e.phases, 0));
   }
 
   /** DGT déjà calculés appliqués à un ennemi (ou à la cible principale). */
@@ -10295,6 +10324,20 @@ class Rencontre {
       if (inv.reducCumuls > 0 && inv.bossData && inv.bossData.reducCumuls && inv.bossData.reducCumuls.perte === e.nom) {
         inv.reducCumuls -= 1; // Voleur de flammes : 1 cumul de réduction de DGT perdu par Réceptacle éliminé
       }
+      const pe = inv.bossData && inv.bossData.peinture;
+      if (pe && e.royaume > 0) {
+        // Royaume supra-humain qui s'éteint : DGT de feu à Murata (1 % de ses PV max) et +1 PC pour l'équipe.
+        s.sp = Math.min(s.spMax || 5, s.sp + pe.pc);
+        this.blesser(inv, inv.max * pe.pvMurata, false, true);
+        s.say(`Royaume supra-humain éteint : ${inv.nom} −${Math.round(pe.pvMurata * 100)} % PV max, +${pe.pc} PC`);
+      }
+    }
+    if (e.devore) finDevoration(s, e, tueur && s.allies.includes(tueur) ? tueur : null);
+    const bu = e.bossData && e.bossData.bulles;
+    if (bu) {
+      // Enfant du vide, « Tel est le destin des bulles » : au coup fatal, DGT aux unités voisines de son camp.
+      const i = this.champ.indexOf(e);
+      for (const x of [this.champ[i - 1], this.champ[i + 1]]) if (x && x.alive && !x.partageAvec) this.blesser(x, e.max * bu.v, true, true);
     }
     if (this.partage === e) {
       // PV partagés : tous les représentants tombent ensemble.
@@ -10302,6 +10345,10 @@ class Rencontre {
       this.partage = null;
     }
     for (const x of this.champ) if (x.partageAvec === e && x.alive) { x.alive = false; x.hp = 0; this.morts += 1; this.mortsVague += 1; }
+    // Un boss vaincu emporte ses invocations (Rejetons de Murata, Enfants du vide…).
+    if (estBoss(e) || (e.bossData && (e.bossData.peinture || e.bossData.frenesie))) {
+      for (const x of this.champ) if (x.invocateur === e && x.alive) { x.alive = false; x.hp = 0; if (x.devore) finDevoration(s, x, null); }
+    }
     if (s.ennemiVaincu) s.ennemiVaincu(s.dernierAttaquant || s.acteur || null);
     if (this.mode === "fiction" && this.lie && e !== this.lie && this.lie.alive) {
       // Vague 1 : l'Agrégat fictif perd 5 % par ennemi vaincu ; vagues 2 / 3 : 3 % des PV max en DGT réels.
@@ -10335,6 +10382,8 @@ class Rencontre {
     if (g && g.av < Infinity) g.av += (e.partageAvec.bossData.gala.retard * 10000) / g.spd; // Gala légèrement retardé
     e.broken = true;
     e.tough = 0;
+    if (e.devore) finDevoration(s, e, par); // Régurgitation sacrée : Dévoration dissipée par la Rupture
+    if (e.tourbillon > 0) { e.tourbillon = 0; e.chargeVortex = false; } // Tourbillon : tous les cumuls perdus en Rupture
     if (e.armure > 0) e.armure -= 1; // Armure tenace : 1 cumul perdu à chaque robustesse à 0
     e.perfection = 0;
     const be = 1 + (par ? par.brk || 0 : 0);
@@ -10400,7 +10449,7 @@ function installerRencontre(s, cfg) {
   def("bubble", () => 0);
   const bras = (k) => ({ get br() { return !enc.slot(k); }, set br(v) {}, get t() { const e = enc.slot(k); return e ? e.tough : 0; }, set t(v) { const e = enc.slot(k); if (e && !e.broken) e.tough = v; } });
   s.arms = { L: bras("L"), R: bras("R") };
-  s.fracPV = () => { const c = enc.slot("boss"); return c ? c.hp / c.max : 0; };
+  s.fracPV = () => { let c = enc.slot("boss"); if (c && c.partageAvec) c = c.partageAvec; return c ? c.hp / c.max : 0; };
   s.check = () => {};
   s.dette = () => 0;
   const poser = s.poserDot.bind(s);
@@ -10448,8 +10497,9 @@ function encCoup(s, x) {
     if (e.barrierePleine === cle) return 0;
     e.barrierePleine = false;
   }
+  if (x.attack) reactionsAttaque(s, e, x);
   // Robustesse et Rupture.
-  if (x.attack && e.interruption && e.canal === "cours") { e.canal = "recreation"; s.say(`${e.nom} : Canal de récréation`); }
+  if (x.attack && e.interruption && e.canal === "cours" && !e.tutorat) { e.canal = "recreation"; s.say(`${e.nom} : Canal de récréation`); }
   if (x.tg > 0 && !(enc.pa && enc.pa.inebranlable) && !(e.barriere > 0)) {
     const faible = x.ignore_weak || s.hasWeak(e, x.elem) || x.o.faible;
     if (e.broken) {
@@ -10475,11 +10525,12 @@ const estBoss = (e) => e.d.rang === "LittleBoss" || e.d.rang === "BigBoss";
  * en Ombre apocalyptique, Protection inébranlable du boss (−50 % hors Rupture, +100 % en Rupture).
  */
 function facteurEnnemi(enc, e) {
-  let f = enc.cfg.facteur || 1;
+  let f = (enc.cfg.facteur || 1) * (1 + 0.5 * (enc.mayhem || 0)); // Chaos en milieu de partie (Arbitrage)
   if (enc.cfg.inebranlable && estBoss(e)) f *= e.broken ? 2 : 0.5;
   if (e.reducHorsRupture && !e.broken) f *= 1 - e.reducHorsRupture;
   if (e.ruptureSpeciale && e.broken) f *= 1 + e.ruptureSpeciale.vuln;
   if (e.reducCumuls > 0 && e.bossData && e.bossData.reducCumuls) f *= 1 - e.bossData.reducCumuls.v * e.reducCumuls;
+  if (e.frenesieOn) f *= 1 - e.bossData.frenesie.reduc; // Frénésie de reproduction : DGT subis réduits
   return f;
 }
 
@@ -10553,6 +10604,8 @@ function tourEnnemi(s, e, CAP) {
  */
 const VERROU = /verrouill/i;
 function iaEnnemi(s, e, CAP) {
+  if (e.membre) return membreBanane(s, e, CAP);
+  if (e.bossData && e.bossData.ia) return iaNommee(s, e, CAP);
   const sansDgt = (c) => e.canal && /(Bascule de l'état Canal de récréation à l'état Canal de cours|Fait passer [^.]*en état de Canal de cours)/i.test(c.texte || "");
   const caps = (e.d.sequence && e.d.sequence.length ? e.d.sequence : e.d.competences || []).map((id) => CAP[id])
     .filter((c) => c && (!c.phases || !c.phases.length || c.phases.includes(e.phase)) && canalOK(e, c) && ((c.elem && c.params && c.params[0] > 0) || VERROU.test(c.texte || "") || sansDgt(c) || /Accorde une Barrière à une autre unité/i.test(c.texte || "")));
@@ -10610,6 +10663,9 @@ function attaqueEnnemie(s, e, c) {
   const vol = /réduit (leur|son|l')énergie|Réduit les points d'énergie/i.test(texte)
     ? { fixe: (c.params || []).slice(1).find((v) => Number.isInteger(v) && v >= 5 && v <= 60) || 0, part: 0.1, pc: /points de compétence|points d'énergie et de compétence/i.test(texte) ? 1 : 0 }
     : null;
+  // ATQ de l'ennemi : Rapport bananacadémique (+20 %, 1 tour), Royaume supra-humain (DGT +10 % par cumul).
+  const pe = e.invocateur && e.invocateur.bossData && e.invocateur.bossData.peinture;
+  const atqE = e.atq * (1 + ((e.buffs.rapportAtq || 0) > 0 ? e.rapportAtqV || 0 : 0)) * (1 + (pe ? pe.dgt * (e.royaume || 0) : 0));
   const robBouclier = /Si la cible possède un bouclier, réduit (?:à la place )?sa propre robustesse/i.test(texte) ? (c.params || []).find((x) => x >= 30) / 3 : 0;
   const coup = (a, mult, nb = 1) => {
     const m = reparti ? mult / Math.max(1, nb) : mult;
@@ -10624,7 +10680,7 @@ function attaqueEnnemie(s, e, c) {
       const defm = 1 - df / (df + 200 + 10 * e.niv);
       const resm = 1 - ((a.resElem && a.resElem[c.elem]) || 0);
       const perfo = s.enc.pa && s.enc.pa.perforation && (a.shield || 0) > 0 ? 1 + s.enc.pa.perforation : 1;
-      s.lose(a, e.atq * m * defm * resm * fA * perfo * s.reducSubie(a, "ennemi") * (s.enc.pa && s.enc.pa.stabiliteSubis ? 1 - s.enc.pa.stabiliteSubis : 1));
+      s.lose(a, atqE * m * defm * resm * fA * perfo * s.reducSubie(a, "ennemi") * (s.enc.pa && s.enc.pa.stabiliteSubis ? 1 - s.enc.pa.stabiliteSubis : 1));
     }
     s.gain(a, c.energie || 5);
     if (vol && a.energy !== null && a.energy !== undefined && !a.mem) a.energy = Math.max(0, a.energy - (vol.fixe || (a.ecost || 100) * vol.part));
@@ -10644,6 +10700,12 @@ function attaqueEnnemie(s, e, c) {
   } else if (c.cible === "aleatoire") {
     const n = Math.max(1, Math.round(c.params[1] || 3));
     for (let i = 0; i < n; i++) { const a = live[Math.floor(s.rand() * live.length)]; cibles.push(a); coup(a, m0); }
+  } else if (/à 2 personnages cibles/i.test(texte) && live.length > 1) {
+    // « 2 personnages cibles désignés » (Estampe sanglante infernale : encre sublime).
+    const a = verrouillee || s.cibleBoss(live);
+    const autres = live.filter((x) => x !== a);
+    cibles = [a, s.cibleBoss(autres)];
+    for (const x of cibles) coup(x, m0);
   } else {
     const a = verrouillee || s.cibleBoss(live);
     cibles = [a];
@@ -10655,23 +10717,290 @@ function attaqueEnnemie(s, e, c) {
   if (ia && ia.capacites.includes(c.nom) && !s.enc.champ.some((x) => x.alive && x.invocateur === e && x.nom === ia.nom)) {
     s.enc.invoquer(ia.nom, e); // Voleur de flammes : Douleur de la séparation
   }
+  return cibles;
 }
 
 /**
  * Gala de fin d'année (Personnel bananacadémique, phase 2) : dissipe contrôles et Ruptures des
- * représentants, les repasse en Canal de cours, puis « Rapport bananacadémique à l'attention du Docteur ».
+ * représentants, les repasse en Canal de cours, puis « Rapport bananacadémique à l'attention du
+ * Docteur » (wiki) : ATQ des singes +20 % (1 tour), énergie −20 % et −1 PC pour l'équipe, DGT
+ * quantiques 200 % ATQ et DGT de feu 200 % ATQ à toute l'équipe, Ralenti (VIT −20 %, 2 tours) et Brûlure.
  */
 function galaFinAnnee(s, e, CAP) {
   if (!e.alive) return;
-  for (const m of s.enc.champ) {
-    if (m.partageAvec !== e || !m.alive) continue;
+  const R = e.bossData.rapport || {};
+  const membres = s.enc.champ.filter((m) => m.partageAvec === e && m.alive);
+  for (const m of membres) {
     m.canal = "cours";
+    m.tutorat = false;
     if (m.broken) { m.broken = false; m.tough = m.toughMax; }
-    m.gele = 0; m.empris = 0; m.entrave = 0;
+    m.gel = 0; m.prison = 0;
+    if (R.atq) { m.buffs.rapportAtq = (R.toursAtq || 1) + 1; m.rapportAtqV = R.atq; }
   }
-  const rapport = (e.d.competences || []).map((id) => CAP[id]).find((c) => c && /^Rapport bananacadémique/.test(c.nom || ""));
-  if (rapport) attaqueEnnemie(s, e, rapport);
+  if (R.atq) { e.buffs.rapportAtq = 2; e.rapportAtqV = R.atq; }
   s.say(`${e.nom} : Gala de fin d'année`);
+  const live = s.cibles();
+  if (!live.length) return;
+  s.sp = Math.max(0, s.sp - (R.pc || 0));
+  for (const a of live) if (a.energy !== null && a.energy !== undefined && !a.mem) a.energy = Math.max(0, a.energy - (R.energie || 0) * (a.ecost || 100));
+  const nom = "Rapport bananacadémique à l'attention du Docteur";
+  attaqueEnnemie(s, e, { nom: `${nom} (quantique)`, cible: "tous", elem: "quantum", params: [R.quantique || 2], texte: "", energie: 5 });
+  const cibles = attaqueEnnemie(s, e, { nom: `${nom} (feu)`, cible: "tous", elem: "fire", params: [R.feu || 2], texte: R.brulure ? "avec de fortes chances d'appliquer Brûlure" : "", energie: 5 }) || [];
+  if (R.ralenti) for (const a of cibles) poserRalenti(s, e, a, R.ralenti, R.toursRalenti || 2, R.chanceRalenti ?? 0.5);
+}
+
+/** Ralenti infligé à un allié (VIT −v, `tours` tours, chance de base). */
+function poserRalenti(s, e, a, v, tours, chance) {
+  if (!a || !a.alive || a.mem || !a.vitBase) return;
+  if (!s.malusAllie(a, { nom: "ralenti", chance, controle: false, dot: false, dissipable: true })) return;
+  const l = a.malus[a.malus.length - 1];
+  Object.assign(l, { type: "ralenti", tours, src: e, vit: v * a.vitBase });
+  changerVit(a, -v * a.vitBase);
+  s.say(`${a.name} : Ralenti (${e.nom})`);
+}
+
+/** Capacité d'un ennemi par son nom (texte du jeu). */
+function capNommee(e, CAP, nom) {
+  return (e.d.competences || []).map((id) => CAP[id]).find((c) => c && c.nom === nom) || null;
+}
+
+/**
+ * IA à ordre fixe (boss.json « ia ») et capacités propres aux boss d'Arbitrage d'anomalie 4.7 :
+ * Murata Graphia (Peinture d'horreurs oniriques), Rejeton du théophage (Festin sacrificiel),
+ * Matriarche de la tempête (Gestation de la tempête, La pluie est née pour tomber),
+ * Serpentes volans (Avertissement menaçant → Vortex de sang impur).
+ */
+function iaNommee(s, e, CAP) {
+  const bd = e.bossData;
+  const tb = bd.tourbillon;
+  if (tb && e.chargeVortex) {
+    // Charge du Serpentes volans : s'il a encore du Tourbillon, Vortex de sang impur (plus de cumuls, plus de DGT).
+    e.chargeVortex = false;
+    const c = capNommee(e, CAP, "Vortex de sang impur");
+    if (c && e.tourbillon > 0) {
+      const m = tb.vortex + tb.parCumul * e.tourbillon;
+      e.tourbillon = 0;
+      attaqueEnnemie(s, e, { ...c, params: [m, ...(c.params || []).slice(1)] });
+      return;
+    }
+    e.tourbillon = 0;
+  }
+  if (bd.frenesie && s.enc.champ.some((x) => x.alive && x.invocateur === e)) {
+    // Tant qu'un Enfant du vide est en vie, la Matriarche lance La pluie est née pour tomber.
+    const c = capNommee(e, CAP, "La pluie est née pour tomber");
+    if (c) { attaqueEnnemie(s, e, c); return; }
+  }
+  const liste = bd.ia[e.phase] || bd.ia["1"];
+  const nom = liste[e.iSeq % liste.length];
+  e.iSeq += 1;
+  const c = capNommee(e, CAP, nom);
+  if (!c) return;
+  if (nom === "Peinture d'horreurs oniriques" && bd.peinture) return peinture(s, e, CAP);
+  if (nom === "Festin sacrificiel" && bd.devoration) return festin(s, e);
+  if (nom === "Gestation de la tempête" && bd.frenesie) return gestation(s, e);
+  if (nom === "Avertissement menaçant" && tb) {
+    e.tourbillon = tb.n;
+    e.chargeVortex = true;
+    e.contreVus = new Set();
+    s.say(`${e.nom} : Avertissement menaçant (Tourbillon ${tb.n})`);
+    return;
+  }
+  attaqueEnnemie(s, e, c);
+}
+
+/** Murata : invoque des Rejetons, +1 Royaume supra-humain à toutes ses invocations ; à 2 cumuls ou plus, elles agissent tout de suite. */
+function peinture(s, e, CAP) {
+  const pe = e.bossData.peinture;
+  const cle = (e.d.invocations || [])[0];
+  if (cle) for (let i = 0; i < pe.n; i++) s.enc.invoquerCle(cle, e);
+  const inv = s.enc.champ.filter((x) => x.alive && x.invocateur === e);
+  for (const x of inv) {
+    x.royaume = (x.royaume || 0) + 1;
+    x.maxRoy0 = x.maxRoy0 || x.max;
+    const d = x.maxRoy0 * pe.pv;
+    x.max += d;
+    x.hp += d;
+  }
+  s.say(`${e.nom} : Peinture d'horreurs oniriques (${inv.length} invocation(s), Royaume supra-humain)`);
+  for (const x of inv) if (x.alive && x.royaume >= 2 && s.allies.some((a) => a.alive)) iaEnnemi(s, x, CAP);
+}
+
+/** Rejeton : Festin sacrificiel — vole 50 % de l'ATQ (plafond 1000) du perso le plus fort. */
+function festin(s, e) {
+  const dv = e.bossData.devoration;
+  if (e.devore) return;
+  const live = s.cibles().filter((a) => !a.mem && !a.devorePar && a.atk > 0);
+  if (!live.length) return;
+  const a = live.reduce((m, x) => (x.atk > m.atk ? x : m));
+  const vol = Math.min(dv.plafond, a.atk * dv.vol);
+  a.atk -= vol;
+  a.devorePar = e;
+  e.atq += vol;
+  e.devore = { a, vol, rendu: 0, n: 0, cles: new Set() };
+  s.say(`${e.nom} : Festin sacrificiel, Dévoration sur ${a.name} (ATQ −${Math.round(vol)})`);
+}
+
+/** Fin de la Dévoration : l'ATQ restante revient au perso ; celui qui l'a dissipée gagne 50 % de l'ATQ volée (3 tours). */
+function finDevoration(s, e, par) {
+  const d = e.devore;
+  if (!d) return;
+  const dv = e.bossData.devoration;
+  const reste = d.vol - d.rendu;
+  d.a.atk += reste;
+  e.atq -= reste;
+  d.a.devorePar = null;
+  e.devore = null;
+  const q = par && (par.mem || par.owner && !s.allies.includes(par) ? par.owner : par);
+  if (q && q.alive && q.batk) techTempo(s, q, "atkPct", (dv.bonus * d.vol) / q.batk, dv.tours);
+  s.say(`${e.nom} : Dévoration dissipée${q ? ` (${q.name} ATQ +${Math.round(dv.bonus * d.vol)})` : ""}`);
+}
+
+/** Matriarche : Gestation de la tempête — Incubation dans l'ordre d'action, Frénésie de reproduction. */
+function gestation(s, e) {
+  const fr = e.bossData.frenesie;
+  e.frenesieOn = true;
+  e.coupsRecus = 0;
+  e.incub = { spd: e.spd, av: (fr.incubation * 10000) / e.spd, incubDe: e, nom: "Incubation" };
+  e.av = e.incub.av + 0.01; // son action suivante est placée juste après Incubation
+  e.placeApresIncub = true;
+  s.say(`${e.nom} : Gestation de la tempête (Frénésie de reproduction)`);
+}
+
+/** Incubation agit : Parturition des marées, jusqu'à 4 Enfants du vide avec Œil du Maelström. */
+function parturition(s, e) {
+  const fr = e.bossData.frenesie;
+  e.incub = null;
+  e.frenesieOn = false;
+  e.placeApresIncub = false;
+  const cle = (e.d.invocations || [])[0];
+  let n = s.enc.champ.filter((x) => x.alive && x.invocateur === e).length;
+  while (cle && n < fr.max) {
+    const k = s.enc.invoquerCle(cle, e);
+    if (!k) break;
+    k.barrierePleine = true; // Œil du Maelström : immunité à tous les DGT sauf DoT, dissipé après une attaque
+    n += 1;
+  }
+  s.say(`${e.nom} : Parturition des marées (${n} Enfant(s) du vide)`);
+}
+
+/**
+ * Réactions d'un ennemi à une attaque d'un perso (une fois par action) : Régurgitation sacrée (Rejeton),
+ * Repos au bord des eaux (Matriarche), Charge en spirale (Serpentes volans : Contre de couple).
+ */
+function reactionsAttaque(s, e, x) {
+  const enc = s.enc;
+  const o = x.owner ? (x.owner.mem ? x.owner.owner || x.owner : x.owner) : null;
+  const cle = `${s.t}|${x.owner ? x.owner.name : ""}|${x.kind || ""}`;
+  if (e.derniereAttaque === cle) return;
+  e.derniereAttaque = cle;
+  const d = e.devore;
+  if (d) {
+    const dv = e.bossData.devoration;
+    d.n += 1;
+    const r = d.vol / dv.attaques;
+    d.a.atk += r; d.rendu += r; e.atq -= r;
+    if (d.n >= dv.attaques) finDevoration(s, e, o);
+  }
+  const fr = e.bossData && e.bossData.frenesie;
+  if (fr && ["basic", "skill", "ult"].includes(x.kind)) {
+    e.coupsRecus = (e.coupsRecus || 0) + 1;
+    if (e.coupsRecus >= fr.attaques) {
+      e.coupsRecus = 0;
+      if (e.frenesieOn && e.incub) {
+        // En Frénésie : l'avance consomme des PV, invoque un Enfant du vide et retarde Incubation.
+        const cleK = (e.d.invocations || [])[0];
+        if (cleK && enc.champ.filter((k) => k.alive && k.invocateur === e).length < fr.max) {
+          const k = enc.invoquerCle(cleK, e);
+          if (k) k.barrierePleine = true;
+        }
+        enc.blesser(e, e.max * fr.pv, true, true);
+        e.incub.av += (fr.retard * 10000) / e.incub.spd;
+      } else {
+        e.av = Math.max(0, e.av - (0.25 * 10000) / e.spd); // Repos au bord des eaux : action avancée
+      }
+    }
+  }
+  if (e.tourbillon > 0 && o) {
+    const k = `${o.name}|${o.toursJoues || 0}`;
+    e.contreVus = e.contreVus || new Set();
+    if (!e.contreVus.has(k)) {
+      e.contreVus.add(k);
+      e.tourbillon -= 1;
+      (enc.contres ||= []).push(e);
+      if (e.tourbillon <= 0) e.chargeVortex = false; // Chargement dissipé
+    }
+  }
+}
+
+/**
+ * Représentants bananacadémiques (Canal de cours / de récréation, textes du jeu et wiki) :
+ * Bananassistant — cours : Semestre cauchebananardesque (DGT quantiques, énergie −15) ;
+ *   récréation : énergie +50 % à un perso, puis retour en cours.
+ * Fortune — cours : −1 PC ; récréation : +2 PC, puis retour en cours.
+ * Tisserêve — cours : avance de 50 % de l'action des singes ; récréation : avance de 50 % de toute l'équipe.
+ * Ôdiapason — cours : Bananapunition (diffusion puis AoE, Brûlure), Ralenti possible ;
+ *   récréation : « Oui aux singeries » (ATQ de l'équipe +20 %, 2 tours) puis « Pas de singeries »
+ *   (lui et un autre représentant repassent en cours avec Soutien scolaire).
+ */
+function membreBanane(s, e, CAP) {
+  const R = (e.partageAvec && e.partageAvec.bossData && e.partageAvec.bossData.recreation) || {};
+  const rec = e.canal === "recreation";
+  const n = e.nom;
+  const cap = (re) => (e.d.competences || []).map((id) => CAP[id]).find((c) => c && re.test(c.nom || ""));
+  const enCours = () => { e.canal = "cours"; s.say(`${n} : retour en Canal de cours`); };
+  if (/Bananassistant/.test(n)) {
+    if (rec) {
+      const l = s.cibles().filter((a) => !a.mem && a.energy !== null && a.energy !== undefined && a.ecost);
+      if (l.length) {
+        const a = l.reduce((m, x) => (x.energy / x.ecost < m.energy / m.ecost ? x : m));
+        a.energy = Math.min(a.ecost, a.energy + (R.energie || 0.5) * a.ecost);
+        s.say(`${n} : Passez de bananes vacances (${a.name} énergie +${Math.round((R.energie || 0.5) * 100)} %)`);
+      }
+      return enCours();
+    }
+    const c = cap(/^Semestre/);
+    if (c) attaqueEnnemie(s, e, c);
+    return;
+  }
+  if (/Fortune/.test(n)) {
+    if (rec) { s.sp = Math.min(s.spMax || 5, s.sp + (R.pc || 2)); s.say(`${n} : Les bons singes ont 20/20 (+${R.pc || 2} PC)`); return enCours(); }
+    s.sp = Math.max(0, s.sp - 1);
+    s.say(`${n} : Les méchants singes ont 0/20 (−1 PC)`);
+    return;
+  }
+  if (/Tisserêve/.test(n)) {
+    const v = R.avance || 0.5;
+    if (rec) {
+      for (const a of s.allies) if (a.alive && !a.parti) fwd(s, a, v);
+      s.say(`${n} : C'est la récré ! Chargez ! (équipe avancée de ${Math.round(v * 100)} %)`);
+      return enCours();
+    }
+    for (const x of s.enc.champ) if (x.alive && x.membre && x !== e) x.av = Math.max(0, x.av - (v * 10000) / x.spd);
+    s.say(`${n} : La cloche retentit ! (singes avancés de ${Math.round(v * 100)} %)`);
+    return;
+  }
+  if (/Ôdiapason/.test(n)) {
+    e.iRec = (e.iRec || 0) + 1;
+    if (rec) {
+      if (e.iRec % 2 === 1) {
+        for (const a of s.allies) if (a.alive && !a.parti && a.batk) techTempo(s, a, "atkPct", R.atq || 0.2, R.toursAtq || 2);
+        s.say(`${n} : Oui aux singeries ! (ATQ de l'équipe +${Math.round((R.atq || 0.2) * 100)} %)`);
+        return;
+      }
+      const autres = s.enc.champ.filter((x) => x.alive && x.membre && x !== e && x.canal === "recreation");
+      const b = autres.length ? autres[Math.floor(s.rand() * autres.length)] : null;
+      e.canal = "cours";
+      if (b) { b.canal = "cours"; b.tutorat = true; }
+      s.say(`${n} : Pas de singeries ! (Canal de cours${b ? `, Soutien scolaire sur ${b.nom}` : ""})`);
+      return;
+    }
+    const c = cap(e.iRec % 2 === 1 ? /^Bananapunition physique/ : /^Bananapunition collective/) || cap(/^Bananapunition/);
+    if (!c) return;
+    const cibles = attaqueEnnemie(s, e, c) || [];
+    const lecon = cap(/^Bananaleçon/);
+    const p = (lecon && lecon.params) || [0, 0.5, 0.2, 2];
+    for (const a of cibles) poserRalenti(s, e, a, p[2], p[3], p[1]);
+  }
 }
 
 /** Canal de cours / de récréation (représentants bananacadémiques) : capacité utilisable dans l'état actuel ? */
@@ -10695,6 +11024,7 @@ function runRencontre(s, CAP, limiteAV) {
     const ennemis = enc.vivants();
     units.push(...ennemis);
     for (const x of enc.champ) if (x.alive && x.gala && x.gala.av < Infinity) units.push(x.gala);
+    for (const x of enc.champ) if (x.alive && x.incub) units.push(x.incub);
     if (!s.allies.some((a) => a.alive)) break;
     let u = units[0];
     for (const x of units) if (x.av < u.av) u = x;
@@ -10706,6 +11036,12 @@ function runRencontre(s, CAP, limiteAV) {
       enc.cycleVu = cyc;
       if (enc.surge > 0 && !s.aha && enc.surgeCycle < cyc) feverFin(s);
       if (enc.ahaCycle && s.aha) { s.acteur = s.aha; ahaInstant(s, enc.ahaCycle); s.acteur = null; }
+      if (enc.mode === "arbitrage" && cyc >= 3) {
+        // Chaos en milieu de partie (événement de combat 30502 / 30503, wiki « Middlegame Mayhem ») : à partir
+        // du cycle 3, au début de chaque cycle, DGT finaux de l'équipe +50 % (cumulable).
+        enc.mayhem = (enc.mayhem || 0) + 1;
+        s.say(`Chaos en milieu de partie (${enc.mayhem} cumul(s), DGT finaux +${enc.mayhem * 50} %)`);
+      }
     }
     s.t += dt;
     for (const x of units) x.av -= dt;
@@ -10714,6 +11050,9 @@ function runRencontre(s, CAP, limiteAV) {
       s.acteur = null;
       galaFinAnnee(s, u.galaDe, CAP);
       u.av = 10000 / u.spd;
+    } else if (u.incubDe) {
+      s.acteur = null;
+      parturition(s, u.incubDe);
     } else if (u instanceof Ennemi) {
       s.acteur = null;
       if (s.g.tech) for (const m of s.g.tech) if (u === enc.slot("boss")) m.n -= 1;
@@ -10726,6 +11065,13 @@ function runRencontre(s, CAP, limiteAV) {
       s.acteur = null;
       if (u.av <= 0) u.av = 10000 / u.spd;
     } else s.tourAllie(u);
+    // Contre-attaques différées (Contre de couple du Serpentes volans) et placement après Incubation.
+    while (enc.contres && enc.contres.length && s.allies.some((a) => a.alive)) {
+      const e = enc.contres.shift();
+      const c = e.alive && e.bossData && e.bossData.tourbillon && capNommee(e, CAP, e.bossData.tourbillon.contre);
+      if (c) attaqueEnnemie(s, e, c);
+    }
+    for (const x of enc.champ) if (x.alive && x.placeApresIncub && x.incub) x.av = x.incub.av + 0.01;
   }
   const ko = s.allies.filter((a) => !a.alive).length;
   const nv = enc.vagues.length;
@@ -10766,15 +11112,18 @@ function malusDeCapacite(c) {
   const tours = reste.slice(iC + 1).find((v) => Number.isInteger(v) && v >= 1 && v <= 5) || (controle ? 1 : 2);
   const iT = reste.indexOf(tours);
   const v = reste.slice(Math.max(iC, iT) + 1).find((x) => x > 0 && x < 5) || 0;
-  if (type === "rancune") return { type, elem, controle, chance: 1, tours: 2, v: 0.3, extinction: 0.33 };
+  if (type === "rancune") return { type, elem, controle, chance: 2, tours: 1, v: 2, extinction: 0.33, hausse: 0.3, resilience: 0.7 };
   return { type, elem, controle, chance, tours, v };
 }
 function poserMalusEnnemi(s, e, a, m) {
   if (m.controle && (a.buffs.pareFeu || 0) > 0) { s.say(`${a.name} : Pare-feu (contrôle bloqué)`); return; }
-  const pose = s.malusAllie(a, { nom: m.type, chance: m.chance, controle: m.controle, dot: !m.controle, dissipable: true });
+  const chance = m.type === "rancune" && e.bossData && e.bossData.rancune ? e.bossData.rancune.chance : m.chance;
+  const pose = s.malusAllie(a, { nom: m.type, chance, controle: m.controle, dot: !m.controle, dissipable: true });
   if (!pose) return;
   const l = a.malus[a.malus.length - 1];
-  Object.assign(l, { type: m.type, tours: m.tours, src: e, v: m.v, elem: m.elem, extinction: m.extinction });
+  Object.assign(l, { type: m.type, tours: m.tours, src: e, v: m.v, elem: m.elem, extinction: m.extinction, hausse: m.hausse, resilience: m.resilience });
+  const rc = m.type === "rancune" && e.bossData && e.bossData.rancune;
+  if (rc) Object.assign(l, { tours: rc.tours, v: rc.v, extinction: rc.extinction, hausse: rc.hausse, resilience: rc.resilience });
   if (m.type === "empris") { a.av += (0.3 * 10000) / a.spd; changerVit(a, -0.1 * a.vitBase); l.vit = 0.1 * a.vitBase; }
   if (m.type === "entrave") a.av += (0.2 * 10000) / a.spd;
   s.say(`${a.name} subit ${m.type} (${e.nom})`);
@@ -10793,7 +11142,7 @@ function malusDebutTour(s, u) {
   for (const m of u.malus.slice()) {
     if (!m.type) continue;
     const e = m.src;
-    if (!m.controle) {
+    if (!m.controle && m.type !== "ralenti") {
       // DoT ennemi : Saignement en % des PV max, les autres en ATQ de l'ennemi (DÉF de l'allié).
       const df = dfEff(u);
       const brut = m.type === "saign" && m.v > 0 && m.v <= 0.3 ? u.max * m.v : (e ? e.atq : 0) * (m.v || 0.5) * (1 - df / (df + 200 + 10 * ((e && e.niv) || 80)));
@@ -10801,20 +11150,25 @@ function malusDebutTour(s, u) {
     }
     if (m.type === "gel") perdu = true;
     if (m.type === "rancune") {
-      // Rancune enflammée : DGT de feu au début du tour, puis choix imposé.
-      //  - Extinction des feux (1 PC) : chance de dissiper, DGT de feu en cas d'échec, le tour continue ;
-      //  - Résilience des flammes (sans PC) : le tour est passé.
-      // Hypothèse : 0,3 × ATQ de Murata par coup de feu et 33 % de réussite (paramètres 0,3 / 0,33 de
-      // « Rancune éternelle »), durée 2 tours (paramètre 2 des Estampes) — le jeu ne chiffre pas ces effets.
+      // Rancune enflammée (statut du jeu + wiki) : DGT de feu au début du tour (200 % ATQ de Murata), puis :
+      //  - Extinction des feux (1 PC) : chance de dissiper (33 %, +30 % par échec : hypothèse), DGT de feu
+      //    en cas d'échec ; le tour continue quel que soit le résultat ;
+      //  - Résilience des flammes (sans PC) : le tour est passé, DGT subis −70 % (Résilience) 1 tour.
       const df = dfEff(u);
-      const coup = () => s.lose(u, (e ? e.atq : 0) * (m.v || 0.3) * (1 - df / (df + 200 + 10 * ((e && e.niv) || 80))) * s.reducSubie(u, "ennemi"));
+      const coup = () => s.lose(u, (e ? e.atq : 0) * (m.v || 2) * (1 - df / (df + 200 + 10 * ((e && e.niv) || 80))) * s.reducSubie(u, "ennemi"));
       coup();
+      if (!u.alive) break;
       if (s.sp >= 1) {
         s.sp -= 1;
-        if (s.rand() < (m.extinction || 0.33)) { u.malus.splice(u.malus.indexOf(m), 1); s.say(`${u.name} : Rancune enflammée dissipée`); continue; }
+        const ch = (m.extinction || 0.33) + (m.hausse || 0) * (m.echecs || 0);
+        if (s.rand() < ch) { u.malus.splice(u.malus.indexOf(m), 1); s.say(`${u.name} : Extinction des feux, Rancune enflammée dissipée`); continue; }
+        m.echecs = (m.echecs || 0) + 1;
         coup();
+        s.say(`${u.name} : Extinction des feux ratée`);
       } else {
         perdu = "rancune";
+        u.buffs.resilience = 1;
+        u.resilienceV = m.resilience || 0.7;
       }
     }
     if (--m.tours <= 0) {
@@ -10822,7 +11176,7 @@ function malusDebutTour(s, u) {
       if (m.vit) changerVit(u, m.vit);
     }
   }
-  if (perdu === "rancune") s.say(`${u.name} : Résilience des flammes, tour passé`);
+  if (perdu === "rancune") { u.av = 10000 / u.spd; s.say(`${u.name} : Résilience des flammes, tour passé`); }
   else if (perdu) {
     u.av = (0.5 * 10000) / u.spd; // dégel : action avancée de 50 % ensuite
     s.say(`${u.name} gelé : tour perdu`);

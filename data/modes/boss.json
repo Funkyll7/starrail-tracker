@@ -26,19 +26,51 @@
   },
   "membres": {
    "v": true,
-   "source": "jeu : SummonIDList du Personnel (Ôdiapason, Fortune, Bananassistant, Tisserêve) ; les 5 ennemis sont ciblables (confirmé en jeu). Paramètres 0,1 / 0,4 / 0,7 de « Fierté de la troupe de singes » non interprétés."
+   "horsChamp": true,
+   "ordre": [
+    "Tisserêve",
+    "Bananassistant",
+    "Ôdiapason",
+    "Bananassistant",
+    "Fortune"
+   ],
+   "avance": {
+    "Ôdiapason": 0.6
+   },
+   "source": "wiki (page du boss, Arbitrage d'anomalie) : PV partagés avec 5 représentants de gauche à droite — Tisserêve, Bananassistant, Ôdiapason, Bananassistant, Fortune ; au début du combat, l'action de l'Ôdiapason est avancée de 60 %. Le Personnel lui-même n'est pas sur le terrain. Les PV du Personnel (1 396 631) = somme des PV des 5 représentants (837 979 + 4 × 139 663), cohérent avec les PV partagés."
   },
   "gala": {
-   "vit": 100,
+   "vit": null,
    "retard": 0.15,
-   "source": "jeu : Programme bananacadémique (phase 2), paramètres 100 / 0,15 / 0,75 → hypothèse : VIT 100 du Gala, retard de 15 % par Rupture d'un représentant. Canaux de cours / récréation : textes des capacités des représentants ; Game8 4.7 conseille de faire basculer les Bananassistants pour éviter le vol d'énergie."
+   "source": "wiki : « End-of-Semester Dinner » a la même VIT de base que le Personnel (105,6) ; retardé de 15 % à chaque Rupture d'un représentant (impossible en Cavalier III, Inébranlable)."
   },
-  "simule": "partiel",
+  "simule": "oui (valeurs du wiki, quelques hypothèses signalées)",
   "aRelever": [
-   "Fiche « Capacités » complète du Personnel et de ses 4 représentants",
-   "Sens des valeurs 10 / 40 / 70 % de Fierté de la troupe de singes",
-   "VIT du Gala de fin d'année et retard par Rupture"
-  ]
+   "Effet exact de « Oui aux singeries ! » (ATQ +20 % ?)",
+   "Durée de Soutien scolaire",
+   "Position du Gala de fin d'année au début de la phase 2"
+  ],
+  "rapport": {
+   "atq": 0.2,
+   "toursAtq": 1,
+   "energie": 0.2,
+   "pc": 1,
+   "quantique": 2.0,
+   "feu": 2.0,
+   "ralenti": 0.2,
+   "toursRalenti": 2,
+   "chanceRalenti": 0.5,
+   "brulure": true,
+   "source": "wiki : To the Doctor: Banacademic Report — ATQ de toutes les unités ennemies +20 % (1 tour), énergie −20 %, −1 PC, DGT quantiques 200 % ATQ + DGT de feu 200 % ATQ à toute l'équipe, chance de Ralenti (VIT −20 %, 2 tours) et fortes chances de Brûlure. Chance de base du Ralenti : 50 % (hypothèse, le wiki dit « une chance »)."
+  },
+  "recreation": {
+   "energie": 0.5,
+   "pc": 2,
+   "avance": 0.5,
+   "atq": 0.2,
+   "toursAtq": 2,
+   "source": "jeu (textes et paramètres des représentants) : Bananassistant en récréation, énergie +50 % (paramètre 0,5) à un perso ; Fortune en récréation +2 PC, en cours −1 PC ; Tisserêve en récréation avance l'action de toute l'équipe de 50 %, en cours celle des singes de 50 % ; Ôdiapason en récréation « Oui aux singeries » ATQ de l'équipe +20 % 2 tours (valeur des guides, paramètres du jeu [2, 0,1, 2] non interprétés) ou « Pas de singeries » (lui et un autre représentant repassent en cours, Soutien scolaire : ne bascule plus quand il est attaqué)."
+  }
  },
  "Voleur de flammes de la lame des ténèbres": {
   "reducCumuls": {
@@ -71,14 +103,45 @@
   ]
  },
  "Murata Graphia, Architecte de l'œuvre": {
-  "simule": "partiel",
+  "simule": "oui (ordre d'IA en hypothèse)",
   "mecanique": "Rancune enflammée (contrôle) : DGT de feu au début du tour ; Extinction des feux (1 PC, chance de dissiper, DGT si échec, le tour continue) ou Résilience des flammes (tour passé, DGT subis réduits 1 tour). Peinture d'horreurs oniriques : invoque un Rejeton du théophage, Royaume supra-humain (PV max et DGT +, quand il s'éteint : DGT de feu à Murata et PC rendus). Paysage magistral : AoE + Rancune.",
   "aRelever": [
    "DGT de Rancune enflammée par tour et chance de réussite d'Extinction (le jeu dit qu'elle baisse quand les PV sont bas)",
    "Réduction de DGT de Résilience (#1 %)",
    "Effets chiffrés de Royaume supra-humain",
    "Fréquence de Peinture d'horreurs oniriques"
-  ]
+  ],
+  "ia": {
+   "1": [
+    "Estampe de cendres écarlates",
+    "Estampe sanglante infernale",
+    "Peinture d'horreurs oniriques"
+   ],
+   "2": [
+    "Estampe sanglante infernale : encre sublime",
+    "Peinture d'horreurs oniriques",
+    "Paysage magistral : Murata dévorant le ciel",
+    "Estampe de cendres écarlates"
+   ],
+   "source": "ordre d'IA non publié : hypothèse (chaque capacité de la phase une fois par cycle d'IA)."
+  },
+  "peinture": {
+   "n": 2,
+   "pv": 0.05,
+   "dgt": 0.1,
+   "pvMurata": 0.01,
+   "pc": 1,
+   "source": "jeu (paramètres 0 / 0,5 / 0,01 / 0,05 / 1 / 0,1) + wiki : Royaume supra-humain, PV max +5 % et DGT +10 % par cumul ; à l'extinction d'une invocation, DGT de feu à Murata (1 % de ses PV max) et +1 PC ; invocations à 2 cumuls ou plus : agissent immédiatement. Nombre de Rejetons invoqués : 2 (guide)."
+  },
+  "rancune": {
+   "chance": 2,
+   "tours": 1,
+   "v": 2,
+   "extinction": 0.33,
+   "hausse": 0.3,
+   "resilience": 0.7,
+   "source": "jeu : Estampe sanglante [4, 2, 1] (DGT 400 %, chance de base 200 %, 1 tour) ; Rancune éternelle [0,7, 0,3, 0,33, 2, 0,3] ; wiki : Résilience (Fortitude) DGT subis −70 %. DGT de Rancune au début du tour 200 % ATQ, réussite d'Extinction 33 % (+30 % par échec : hypothèse)."
+  }
  },
  "Mukhtar guerrier borissien Hoolay": {
   "simule": "non (IA générique)",
@@ -153,5 +216,69 @@
    "Réduction de DGT de Fureur chevaleresque",
    "Bonus de Moisson dorée"
   ]
+ },
+ "Rejeton du théophage": {
+  "ia": {
+   "1": [
+    "Rite de la dévoration",
+    "Festin sacrificiel",
+    "Banquet des bêtes"
+   ],
+   "source": "hypothèse d'ordre"
+  },
+  "devoration": {
+   "vol": 0.5,
+   "plafond": 1000,
+   "attaques": 6,
+   "bonus": 0.5,
+   "tours": 3,
+   "source": "jeu : Festin sacrificiel [0,5, 1, 1000, 6, 0,5] (vole 50 % de l'ATQ, plafond 1000, dissipé après 6 attaques reçues ou une Rupture) ; Rite de l'expiation [0,5, 3] : l'allié qui dissipe gagne 50 % de l'ATQ volée pendant 3 tours ; Régurgitation : chaque attaque reçue rend 1/6 de l'ATQ volée."
+  },
+  "simule": "oui (ordre d'IA en hypothèse)"
+ },
+ "Matriarche de la tempête de l'Essaim": {
+  "ia": {
+   "1": [
+    "Rejet de l'ombre abyssale",
+    "Gestation de la tempête",
+    "Pleurs sur le rivage"
+   ],
+   "source": "hypothèse d'ordre"
+  },
+  "frenesie": {
+   "reduc": 0.5,
+   "attaques": 4,
+   "retard": 0.1,
+   "max": 4,
+   "pv": 0.05,
+   "incubation": 1.5,
+   "source": "jeu : Gestation de la tempête [0,25, 0,5, 0,1, 4, 0,05, 0,3, 0,3], Repos au bord des eaux [4, 2] ; wiki : Incubation a la VIT de la Matriarche, placée à 150 % de sa VA de base, la Matriarche agit juste après ; Parturition invoque jusqu'à 4 Enfants du vide avec Œil du Maelström (immunité à tous les DGT sauf DoT, dissipée après une attaque) ; tant qu'un Enfant est en vie, elle lance La pluie est née pour tomber. Réduction de DGT de Frénésie 50 %, PV consommés 5 %, retard d'Incubation 10 % : hypothèses sur le sens des paramètres."
+  },
+  "simule": "oui (sens de certains paramètres en hypothèse)"
+ },
+ "Enfant du vide": {
+  "bulles": {
+   "v": 0.2,
+   "source": "jeu : Tel est le destin des bulles [0,2, 30] — DGT quantiques aux voisins au coup fatal (20 % de ses PV max : hypothèse)."
+  },
+  "simule": "oui"
+ },
+ "Mnémesprit d'ichor : Serpentes volans": {
+  "ia": {
+   "1": [
+    "Fouet de sang impur",
+    "Crachat de sang impur",
+    "Avertissement menaçant"
+   ],
+   "source": "hypothèse d'ordre"
+  },
+  "tourbillon": {
+   "n": 5,
+   "vortex": 3.5,
+   "parCumul": 0.5,
+   "contre": "Contre de couple",
+   "source": "jeu : Avertissement menaçant [5] (5 cumuls de Tourbillon), Vortex [3,5, 0,5, …] (plus de cumuls = plus de DGT : +50 % d'ATQ par cumul, hypothèse), Contre de couple [1,5] à chaque attaque d'un allié (1 fois par allié et par tour), −1 cumul ; Rupture : tous les cumuls perdus. Corrosion (PV perdus non soignables) non simulée."
+  },
+  "simule": "partiel (Corrosion non simulée)"
  }
 }
