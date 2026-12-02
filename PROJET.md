@@ -846,6 +846,19 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
 - **2026-12-02** — version 1.36.1 : le Draco spiritus de Dan Heng • PT agit bien pendant Khaslana
   (confirmé en jeu par le joueur) : retour au comportement d'avant la 1.36.0.
 
+- **2026-12-02** — version 1.37.0 : vérification de l'empilement des bonus, DGT perdus avec moins de 3 ennemis.
+  * Formule vérifiée (wiki HSR « Damage » et « Elation DMG ») : base × multiplicateur × CRIT ×
+    (1 + somme des bonus de DGT) × DÉF (réductions et DÉF ignorée additionnées) × RÉS (PÉN
+    additionnées) × (1 + somme des vulnérabilités) × réductions de DGT (multipliées entre elles) ×
+    0,9 hors Rupture. Comidégâts : 7 535 au niv. 80 × multiplicateur × CRIT × (1 + Allégresse) ×
+    (1 + 5 × Panache / (Panache + 240)) × (1 + s'égaient) × DÉF × RÉS × vulnérabilité, sans bonus de
+    DGT ni ATQ. Le simulateur suit déjà cet ordre : rien à changer dans l'empilement.
+  * Deux vraies erreurs trouvées en mode rencontre : les DGT « répartis de manière équitable entre
+    tous les ennemis » étaient coupés en 3 parts même avec 1 ou 2 ennemis (1/3 ou 2/3 perdus :
+    Louve d'argent Niv. 999, Dahlia, frappe finale et Fondation de Khaslana…) ; les coups à cible
+    unique tirés vers un emplacement vide (rebonds, cibles aléatoires) étaient perdus.
+  * Multiplicateurs recalés : Mémoire du chaos ×13 → ×8, Fiction pure ×6 → ×4, Arbitrage ×8 → ×4.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

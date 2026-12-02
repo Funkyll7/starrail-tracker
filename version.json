@@ -1,10 +1,19 @@
 {
-  "version": "1.36.1",
+  "version": "1.37.0",
   "date": "2026-12-02",
   "notes": [
-    "Le dragon de Dan Heng • PT agit de nouveau pendant l'ultime de Phaénon (confirmé en jeu)."
+    "DGT répartis entre tous les ennemis et coups sur cible aléatoire : plus de DGT perdus quand il y a moins de 3 ennemis.",
+    "Formule des DGT et des comidégâts vérifiée ; multiplicateurs de calage réduits (MdC ×8, Fiction ×4, Arbitrage ×4)."
   ],
   "historique": [
+    {
+      "version": "1.37.0",
+      "date": "2026-12-02",
+      "notes": [
+        "DGT répartis entre tous les ennemis et coups sur cible aléatoire : plus de DGT perdus quand il y a moins de 3 ennemis.",
+        "Formule des DGT et des comidégâts vérifiée ; multiplicateurs de calage réduits (MdC ×8, Fiction ×4, Arbitrage ×4)."
+      ]
+    },
     {
       "version": "1.36.1",
       "date": "2026-12-02",

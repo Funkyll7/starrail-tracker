@@ -724,6 +724,18 @@ export class Battle {
    */
   hit(a, base, elem, targets, o = {}) {
     o = { ...o };
+    if (this.enc && targets.length === 1 && !this.enc.slot(targets[0][0])) {
+      // Cible unique vers un emplacement vide (rebond ou cible aléatoire « L » / « R » avec 1 ou 2
+      // ennemis) : le coup part sur un ennemi présent au lieu d'être perdu.
+      const v = this.enc.vivants();
+      if (v.length) targets = [[this.choice(v), targets[0][1], targets[0][2]]];
+    }
+    if (this.enc && o.reparti) {
+      // DGT « répartis de manière équitable entre tous les ennemis » : le total est partagé entre les
+      // ennemis présents (le modèle à 3 emplacements perdait 1/3 ou 2/3 avec 1 ou 2 ennemis).
+      const n = targets.filter(([t]) => this.enc.slot(t)).length;
+      if (n > 0 && n < targets.length) targets = targets.map(([t, m, tg]) => [t, (m * targets.length) / n, tg]);
+    }
     const ela = o.elation != null; // comidégâts (Voie de l'Allégresse)
     const base0 = base;
     const {
@@ -4024,7 +4036,7 @@ function phUlt(s, a, free = false) {
 function phFin(s, a, restants = 0) {
   if (!a.khaslana) return;
   const m = nv(a, 9.6, "Ultra") * (1 - 0.125 * restants);
-  s.hit(a, (a.atk * m) / 3, "phys", AOE(10), { kind: "ult" });
+  s.hit(a, (a.atk * m) / 3, "phys", AOE(10), { kind: "ult", reparti: true });
   a.khaslana = false;
   if (a.cdOde) {
     a.cd -= a.cdOde;
@@ -4070,7 +4082,7 @@ function khaslanaTour(s, a) {
     const p0 = s.pool;
     const alea = () => (s.enc ? s.choice(s.enc.vivants()) || "boss" : s.choice(["boss", "L", "R"])); // cible aléatoire parmi tous les ennemis
     for (let i = 0; i < 4 * n; i++) s.hit(a, a.atk * nv(a, 0.45, "BPSkill"), "phys", [[alea(), 1, 3]], { kind: "skill", attack: i === 0 });
-    if (n === 4) s.hit(a, (a.atk * nv(a, 4.5, "BPSkill")) / 3, "phys", AOE(10), { kind: "skill", attack: false });
+    if (n === 4) s.hit(a, (a.atk * nv(a, 4.5, "BPSkill")) / 3, "phys", AOE(10), { kind: "skill", attack: false, reparti: true });
     if (E(a, 6)) s.pool -= 0.36 * (p0 - s.pool);
     if (n === 4 && E(a, 2)) a.toursKh -= 1; // E2 : 1 tour supplémentaire
   } else if (a.fleaux <= 2) {
@@ -6791,7 +6803,7 @@ function dahliaUlt(s, a, free = false) {
     s.g.fletri = 4;
     const p = s.get(s.g.partenaire);
     if (p) implanter(s, "boss", p.elem, 4);
-    s.hit(a, (a.atk * nv(a, 3, "Ultra")) / 3, "fire", AOE(20), { kind: "ult" });
+    s.hit(a, (a.atk * nv(a, 3, "Ultra")) / 3, "fire", AOE(20), { kind: "ult", reparti: true });
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -9285,7 +9297,7 @@ function swScore(s, a, n) {
 }
 function swButin(s, a) {
   const cb = cbTotal(a);
-  const d = hitEla(s, a, nv(a, 0.9, "Ultra"), "imag", PARTAGE(), cb) || 0;
+  const d = hitEla(s, a, nv(a, 0.9, "Ultra"), "imag", PARTAGE(), cb, { reparti: true }) || 0;
   const r = s.rand();
   if (r < 1 / 3) s.pool -= 0.2 * d;
   else if (r < 2 / 3) s.gagnePC(2);
@@ -9511,7 +9523,7 @@ KITS.mcelation = {
   },
   elation(s, a, P) {
     for (let i = 0; i < 8; i++) hitEla(s, a, 0.1, "light", ALEA(s), P, { attack: i === 0 });
-    hitEla(s, a, 0.3, "light", PARTAGE(5), P);
+    hitEla(s, a, 0.3, "light", PARTAGE(5), P, { reparti: true });
     if (E(a, 4)) s.g.mcVuln = 2;
     if (E(a, 6)) a.buffs.mcE6 = 3;
   },
