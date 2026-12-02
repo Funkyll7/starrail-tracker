@@ -339,6 +339,7 @@ export class Battle {
           case "cd": u.cd += v; break;
           case "cr": u.cr += v; break;
           case "dmg": u.dmg += v; break;
+          case "dmgKhaslana": u.lcSoleil = (u.lcSoleil || 0) + v; break; // Thus Burns the Dawn : DGT + pendant Khaslana
           case "heal": u.healB += v; break;
           case "spd": u.spd += v; u.av = 10000 / u.spd; break;
           case "atkAbs": u.atk += v; break;
@@ -806,6 +807,7 @@ export class Battle {
       if ((a.buffs.phCd || 0) > 0) cd += nv(a, 0.3, "Talent");
       if ((a.buffs.feuInterne || 0) > 0) dmg += 0.45; // Phaénon, trace « Feu interne »
       if ((a.buffs.phE1 || 0) > 0) cd += 0.5;
+      if (a.khaslana && a.lcSoleil) dmg += a.lcSoleil; // Thus Burns the Dawn, Soleil ardent
     }
     // Hanya : ultime ATQ +60 % ; talent +30 % DGT (E6 +10 %) après avoir frappé la cible sous Fardeau.
     if ((a.buffs.hanyaUlt || 0) > 0) base *= 1 + (nv(this.get("hanya"), 0.6, "Ultra") * a.batk) / Math.max(1, a.atk);
@@ -1107,6 +1109,9 @@ export class Battle {
     if (owner.dmgKind && o.commeFua && kind !== "fua") dmg += owner.dmgKind.fua || 0; // compte aussi comme ATQ de suivi (Moze)
     // … ni des bonus de DGT : (1 + Allégresse) × Panache × (1 + « s'égaient »).
     if (ela) dmg = (1 + (o.allegresse ?? allegresse(this, owner))) * plMult(o.elation) * (1 + egaie(this, owner, o) + ((owner.dmgKind && owner.dmgKind.elation) || 0));
+    // DoT de Rupture (Saignement, Brûlure… posés par la Rupture) : ce sont des DGT de rupture, sans bonus de
+    // DGT (formule du wiki : base × (1 + effet de Rupture, déjà compté) × DÉF × RÉS × vulnérabilité × réduction).
+    if (o.rupture) dmg = 1 + ((owner.dmgKind && owner.dmgKind.rupture) || 0);
     let total = 0;
     let totalBoucle = 0;
     // Soutien de Mem : DGT réels = 28 % des DGT infligés (+6 % à l'E4 du Pionnier).
@@ -1663,7 +1668,7 @@ export class Battle {
     }
     const bonus = (d.bonus || 0) + (this.g.dotBonus || 0) + (this.g.kafkaE1 > 0 ? 0.3 : 0) + (this.g.epiphanie > 0 ? 0.25 : 0) + (src.dotPerso || 0) + (this.g.dotVuln > 0 ? 0.3 : 0);
     const e1 = E(this.get("hysilens"), 1) ? 1.16 : 1; // Hysilens E1 : DoT des alliés ×1,16
-    this.hit(src, base, d.elem, [[d.cible || "boss", 1, 0]], { kind: "dot", attack: false, dot: true, dmg_bonus: bonus, def_ign: d.ign ? d.ign(this) : 0, extra_mult: e1 });
+    this.hit(src, base, d.elem, [[d.cible || "boss", 1, 0]], { kind: "dot", attack: false, dot: true, dmg_bonus: bonus, def_ign: d.ign ? d.ign(this) : 0, extra_mult: d.rupture ? 1 : e1, rupture: !!d.rupture });
     // Talent de Cygne noir : chaque instance de DoT a 65 % de chances d'ajouter 1 Arcane.
     if (this.has("blackswan") && this.rand() < 0.65) ajoutArcanes(this, 1);
     // Zone de Hysilens : un ennemi qui subit un DoT subit 80 % ATQ de DoT physique en plus.

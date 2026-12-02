@@ -867,6 +867,13 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   * Limite de cycles suivie cycle par cycle (plus d'AV fixe).
   * Multiplicateurs recalés : Mémoire du chaos ×6, Arbitrage ×3, Fiction pure ×4.
 
+- **2026-12-02** — version 1.38.1 : cônes de Phaénon et de Sunday, DoT de Rupture.
+  * Compte : Phaénon porte Thus Burns the Dawn S1 et Sunday A Grounded Ascent S1 (confirmé par le joueur).
+  * VIT de BASE augmentée par le cône (Thus Burns the Dawn +12) : 106 pour Phaénon, ce qui raccourcit
+    la transformation en Khaslana. Soleil ardent (DGT +60 %) seulement pendant Khaslana, plus en permanence.
+  * DoT posés par la Rupture (Saignement, Brûlure, Stupéfaction, Faille du vent) : ce sont des DGT de
+    rupture, sans les bonus de DGT du perso (avant : multipliés par ses +X % DGT, jusqu'à ×3).
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

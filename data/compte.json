@@ -1,6 +1,6 @@
 {
  "version": 1,
- "maj": "2026-12-01T22:10:00.000Z",
+ "maj": "2026-12-02T12:55:11.000Z",
  "source": "préremplissage (captures + import UID du 2026-11-29)",
  "joueur": {
   "uid": "716650153",
@@ -168,7 +168,10 @@
    "rarete": 5,
    "niveau": 80,
    "eidolon": null,
-   "cone": null,
+   "cone": {
+    "nom": "A Grounded Ascent",
+    "s": 1
+   },
    "sets": [],
    "stats": {
     "hp": 4541,
@@ -182,7 +185,7 @@
    "reliques": [],
    "source": "captures",
    "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "maj": "2026-12-02T12:55:11.000Z"
   },
   "ruanmei": {
    "id": "ruanmei",
@@ -584,7 +587,10 @@
    "rarete": 5,
    "niveau": 80,
    "eidolon": 1,
-   "cone": null,
+   "cone": {
+    "nom": "Thus Burns the Dawn",
+    "s": 1
+   },
    "sets": [],
    "stats": {
     "hp": 3406,
@@ -598,7 +604,7 @@
    "reliques": [],
    "source": "captures",
    "notes": "",
-   "maj": "2026-11-29T15:00:00.000Z"
+   "maj": "2026-12-02T12:55:11.000Z"
   },
   "kafka": {
    "id": "kafka",

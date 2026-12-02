@@ -247,6 +247,14 @@ if (t21031) {
   t21031.approx = "bonus ennemis simulés dissipables : Barrière (Gepard) ; chance = taux critique × chance fixe";
 }
 
+/* Thus Burns the Dawn (Phaénon) : « Soleil ardent » (DGT +60 % S1) seulement après l'ultime, pendant
+ * la transformation en Khaslana (texte du jeu) — pas en permanence. */
+const t23044 = CONES.find((c) => c.id === "j23044");
+if (t23044) {
+  t23044.effets = (t23044.effets || []).map((e) => (e.t === "dmg" ? { ...e, t: "dmgKhaslana" } : e));
+  t23044.approx = "Soleil ardent : DGT + pendant Khaslana uniquement";
+}
+
 const EFFETS_ELIMINATION = {
   20007: [{ t: "atkPct", v: [0.24, 0.3, 0.36, 0.42, 0.48], tue: true, tours: 3 }], // Flèche plongeante
   20014: [{ t: "spdPct", v: [0.1, 0.12, 0.14, 0.16, 0.18], tue: true, tours: 2 }], // Résistance

@@ -522,6 +522,9 @@ export function statsPourSim(perso0, delta = {}, hypo = null, opts = {}) {
   if (kit === "acheron") st.crCond = 0.18; // Izumo + Exploratrice (repris du calage Python)
   if (kit === "sunday") st.sacerdos = connus ? aEffet("sacerdos") : true;
   const cone = eq ? eq.cone : coneDe(perso);
+  // VIT de BASE augmentée par le cône (Thus Burns the Dawn : +12 au S1) : compte pour les effets
+  // calculés sur la VIT de base (tours supplémentaires de Khaslana…).
+  if (!auto && !(perso.base && perso.base.spd > 0) && cone && cone.cat && cone.cat.stats && cone.cat.stats.spd) st.vitBase += aS(cone.cat.stats.spd, cone.s);
   if (kit === "tribbie") st.danse = cone ? (cone.cat && cone.cat.id === "dance" ? cone.s : 0) : def.danse;
   if (kit === "castorice") st.fleur = cone ? Boolean(cone.cat && cone.cat.id === "mfmb") : true;
 
