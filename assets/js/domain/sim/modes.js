@@ -51,6 +51,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1) 
     bonusElem: bonusElementaire(niv.buff && niv.buff.texte),
     buffTexte: (niv.buff && niv.buff.texte) || "",
     particularites: niv.particularites || [],
+    corruption: corruptionDe(DATA.corruption, mode, niv),
     inebranlable: mode === "ombre",
     facteur: (DATA.calage && ((DATA.calage.parMode || {})[mode] || DATA.calage.facteurDegats)) || 1,
     elitesSeules: /Sous bonne garde/.test(parts),
@@ -119,6 +120,17 @@ export function noteMoitie(mode, r) {
   return r.victoire >= 0.5 ? 1000 + cyc * 1000 : r.victoire * 500 + r.progres.med * 500;
 }
 
+/** Niveau de corruption (Corrosion de la Voracité) du niveau, avec ses règles ; null sinon. */
+export function corruptionDe(C, mode, niv) {
+  if (!C || !niv.saisonId) return null;
+  const parSaison = (C[mode] || {})[niv.saisonId];
+  if (!parSaison) return null;
+  const e = parSaison[mode === "arbitrage" ? niv.nom : niv.etage];
+  if (!e) return null;
+  const regle = C.regles && C.regles.niveaux[e.niveau];
+  return regle ? { ...e, regle } : null;
+}
+
 const MNEMESPRITS = new Set(["rmc", "castorice", "aglaea", "hyacine", "cyrene", "evernight", "mcrem", "danhengpt"]);
 /** Bénédiction de Fiction pure « Fever » choisie pour une équipe : mnémesprits → Fan de devinettes, sinon Délire. */
 export function buffFever(team) {
@@ -127,8 +139,9 @@ export function buffFever(team) {
 
 /** Moitiés jouées pour une difficulté : Normale (moitiés de l'étage) ou Stellaire (+ nœud supplémentaire). */
 export function moitiesDe(mode, saison, niv, difficulte = "normal") {
+  niv = { ...niv, saisonId: saison.id };
   if (mode === "arbitrage") {
-    if (difficulte === "stellaire" && niv.difficile) return [{ niv: { ...niv, ...niv.difficile, objectifs: niv.difficile.objectifs }, moitie: { vagues: niv.difficile.vagues } }];
+    if (difficulte === "stellaire" && niv.difficile) return [{ niv: { ...niv, ...niv.difficile, saisonId: saison.id, objectifs: niv.difficile.objectifs }, moitie: { vagues: niv.difficile.vagues } }];
     return [{ niv, moitie: { vagues: niv.vagues } }];
   }
   if (mode === "fiction" && saison.type === "Fever") niv = { ...niv, fever: { buffs: saison.buffsAuChoix } };
@@ -139,7 +152,7 @@ export function moitiesDe(mode, saison, niv, difficulte = "normal") {
   // et ses objectifs (« au moins 33 cycles restants »…).
   const commun = { cycles: sup.cycles || niv.cycles, tours: sup.tours || niv.tours, buff: niv.buff || sup.buff, objectifs: sup.objectifs, stellaire: true };
   const l = (niv.moities || []).map((m) => ({ niv: { ...niv, ...commun }, moitie: m }));
-  for (const m of sup.moities || []) l.push({ niv: { ...sup, ...commun, fever: niv.fever, particularites: sup.particularites }, moitie: m, supplementaire: true });
+  for (const m of sup.moities || []) l.push({ niv: { ...sup, ...commun, saisonId: saison.id, fever: niv.fever, particularites: sup.particularites }, moitie: m, supplementaire: true });
   return l;
 }
 

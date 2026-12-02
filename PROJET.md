@@ -667,6 +667,15 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   Cavalier I et Échec et mat justes, Cavalier II / III trop faciles (niveau de corruption 4 absent
   des données, mécaniques propres des boss).
 
+- **2026-12-02** — version 1.27.0 : Corrosion de la Voracité (niveaux de corruption 1 à 4),
+  data/modes/corruption.json : règles du wiki HSR (résurrection au 1er coup fatal avec PV max
+  ajustés, DGT −200 % sur les PV, PV max −50 % de la perte, seuils 60 / 30 / 40 %, résurrections
+  répétées aux niveaux 3-4 ; niveau 3 interpolé ; Allégresse ×2 sur la réduction, hypothèse) et
+  niveaux corrompus relevés (captures + guides) : MdC 1036 nœud supplémentaire niv. 3, Fiction
+  pure 2028 nœud supplémentaire niv. 3 (un Agent K-N1 / Comédiologue sur deux), Arbitrage
+  « Niveau caché » Cavalier II et Échec et mat niv. 4. Les fichiers du jeu donnent les buffs
+  « GluttonyAbility » LV1-5 mais pas quels niveaux ils touchent. Recalage MdC ×16, Arbitrage ×15.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

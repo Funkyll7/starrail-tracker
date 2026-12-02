@@ -1,11 +1,19 @@
 {
-  "version": "1.26.0",
+  "version": "1.27.0",
   "date": "2026-12-02",
   "notes": [
-    "Arbitrage : 24 particularités du jeu simulées avec leurs vrais chiffres (Bain de sang, Écailles, Inébranlable, Anéantissement, Interférence…)",
-    "Calage de l'Arbitrage sur tes résultats réels"
+    "Niveaux de corruption (Corrosion de la Voracité) simulés : résurrections, PV max réduits par les DGT, seuils par niveau",
+    "Recalage : Mémoire du chaos ×16, Arbitrage ×15"
   ],
   "historique": [
+    {
+      "version": "1.27.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Niveaux de corruption (Corrosion de la Voracité) simulés : résurrections, PV max réduits par les DGT, seuils par niveau",
+        "Recalage : Mémoire du chaos ×16, Arbitrage ×15"
+      ]
+    },
     {
       "version": "1.26.0",
       "date": "2026-12-02",

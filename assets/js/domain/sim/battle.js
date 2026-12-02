@@ -9998,6 +9998,15 @@ class Rencontre {
     e.phases = Math.max(1, ...(e.d.competences || []).map((id) => Math.max(1, ...((CAP[id] && CAP[id].phases) || [1]))));
     passifsEnnemi(this, e, (e.d.competences || []).map((id) => CAP[id]).filter(Boolean));
     if (this.pa) { e.armure = this.pa.armure || 0; e.ecailles = this.pa.ecailles ? this.pa.ecailles.n : 0; }
+    const co = this.cfg.corruption;
+    e.maxOrig = e.max;
+    if (co && co.regle && !e.invocation) {
+      const vise = !co.noms || co.noms.includes(e.nom);
+      if (vise) {
+        this.nbVises = (this.nbVises || 0) + 1;
+        if (!co.unSurDeux || this.nbVises % 2 === 0) e.vorace = co;
+      }
+    }
     return e;
   }
 
@@ -10066,10 +10075,22 @@ class Rencontre {
     this.blesser(e, d);
   }
 
-  blesser(e, d, sansPoints = false, interne = false) {
+  blesser(e, d, sansPoints = false, interne = false, ela = false) {
     if (!e.alive || !(d > 0)) return;
     if (e.intouchable && !interne) return;
     const avant = e.hp;
+    if (e.etatVorace) {
+      // Corrosion de la Voracité : PV −200 % des DGT, PV max −50 % de cette perte (doublé pour l'Allégresse).
+      e.hp = Math.max(0, e.hp - 2 * d);
+      e.max = Math.max(1, e.max - d * (ela ? 2 : 1));
+      if (e.hp <= 0 && e.vorace.regle.repetees && e.max > e.vorace.regle.seuil * e.maxVorace0) {
+        e.hp = e.max; // nouvelle résurrection (niveaux 3 et 4)
+        this.s.say(`${e.nom} : la Voracité le relève (PV max ${Math.round(e.max)})`);
+      }
+      if (this.mode === "fiction" && e === this.lie && !sansPoints) this.pointsLie(Math.max(0, avant - e.hp) / 2);
+      if (e.hp <= 0) this.mort(e);
+      return;
+    }
     e.hp = Math.max(0, e.hp - d);
     if (this.mode === "fiction" && e === this.lie && !sansPoints) this.pointsLie(avant - e.hp);
     if (e.hp <= 0) this.mort(e);
@@ -10083,6 +10104,15 @@ class Rencontre {
   }
 
   mort(e) {
+    if (e.vorace && !e.etatVorace && e.phase >= e.phases) {
+      // Premier coup fatal d'un ennemi corrompu : il revient avec des PV max ajustés.
+      e.etatVorace = true;
+      e.maxVorace0 = e.maxOrig * (estBoss(e) ? e.vorace.regle.pvBoss : e.vorace.regle.pv);
+      e.max = e.maxVorace0;
+      e.hp = e.max;
+      this.s.say(`${e.nom} : Corrosion de la Voracité niv. ${e.vorace.niveau} (PV ${Math.round(e.max)})`);
+      return;
+    }
     if (e.phase < e.phases) {
       // Boss à plusieurs phases : nouvelle barre de PV pleine, robustesse rétablie, sortie de Rupture.
       e.phase += 1;
@@ -10241,13 +10271,13 @@ function encCoup(s, x) {
     } else if (faible) {
       e.tough -= x.tg * x.brkEff;
       if (e.tough <= 0) {
-        enc.blesser(e, d);
+        enc.blesser(e, d, false, false, !!x.ela);
         if (e.alive) enc.casser(e, x.owner, x.elem);
         return d;
       }
     }
   }
-  enc.blesser(e, d);
+  enc.blesser(e, d, false, false, !!x.ela);
   return d;
 }
 

@@ -1,0 +1,15 @@
+{
+ "_note": "Niveaux de corruption (Corrosion de la Voracité) par niveau de mode, relevés sur les captures du joueur (2026-12-02) et les guides (hsrtierlist.net 4.7 : Cavalier II et Échec et mat niv. 4 ; timesaver.gg : Fiction pure nœud 3 niv. 3, un Agent K-N1 / Comédiologue sur deux). Les fichiers du jeu extraits ne disent pas quels niveaux sont corrompus.",
+ "regles": {
+  "source": "Wiki HSR « Voracity Corrosion » : au premier coup fatal, l'ennemi revient avec des PV max ajustés (niveau 1 : 20 % des PV d'origine ; 2 : 40 % / boss 72 % ; 4 : 120 % / boss 180 %) ; dans cet état, les DGT retirent 200 % de leur valeur aux PV et réduisent les PV max de 50 % de cette perte ; sous le seuil, plus de résurrection ; niveaux 3 et 4 : résurrections répétées tant que le seuil n'est pas atteint. Seuils : 60 % (niv. 1-2, wiki), 30 % (niv. 3) et 40 % (niv. 4) (« Voracity HP », guides 4.6 / 4.7). Niveau 3 (PV) : valeur interpolée, absente du wiki. DGT d'Allégresse : réduction des PV max doublée (hypothèse : « effet de suppression encore plus important », sans chiffre).",
+  "niveaux": {
+   "1": { "pv": 0.2, "pvBoss": 0.36, "seuil": 0.6, "repetees": false },
+   "2": { "pv": 0.4, "pvBoss": 0.72, "seuil": 0.6, "repetees": false },
+   "3": { "pv": 0.8, "pvBoss": 1.26, "seuil": 0.3, "repetees": true },
+   "4": { "pv": 1.2, "pvBoss": 1.8, "seuil": 0.4, "repetees": true }
+  }
+ },
+ "chaos": { "1036": { "99": { "niveau": 3 } } },
+ "fiction": { "2028": { "99": { "niveau": 3, "noms": ["Agent K-N1", "Comédiologue"], "unSurDeux": true } } },
+ "arbitrage": { "11": { "Cavalier (II)": { "niveau": 4 }, "Échec et mat": { "niveau": 4 }, "Échec et mat : Désespérance": { "niveau": 4 } } }
+}
