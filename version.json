@@ -1,12 +1,19 @@
 {
-  "version": "1.61.5",
+  "version": "1.62.0",
   "date": "2026-12-03",
   "notes": [
-    "Hoolay : les loups invoqués jouent presque tout de suite (avance de 85 % / 77 %), 2 loups en phase 2.",
-    "Louve d'argent Niv. 999 (effet de compte) : le contrôle qui vient d'être posé est dissipé avec Pare-feu.",
-    "Correctif : DGT de rupture NaN quand la Colère de Hoolay tombe à 0."
+    "Mémoire du chaos (Loi du plus fort) : sans perso de l'Allégresse, Aha joue quand même à chaque cycle (« Que le rire soit », 5 coups).",
+    "Hoolay : +5 % de VIT par loup présent (fuite 2.5, à confirmer en jeu)."
   ],
   "historique": [
+    {
+      "version": "1.62.0",
+      "date": "2026-12-03",
+      "notes": [
+        "Mémoire du chaos (Loi du plus fort) : sans perso de l'Allégresse, Aha joue quand même à chaque cycle (« Que le rire soit », 5 coups).",
+        "Hoolay : +5 % de VIT par loup présent (fuite 2.5, à confirmer en jeu)."
+      ]
+    },
     {
       "version": "1.61.5",
       "date": "2026-12-03",

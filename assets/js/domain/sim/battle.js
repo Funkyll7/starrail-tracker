@@ -9074,6 +9074,25 @@ function comiComp(s, u, P) {
 }
 
 /** Moment d'Aha. `fixe` = Panache comptabilisé fixe (tour supplémentaire d'Aha), sans consommation. */
+/**
+ * Moment d'Aha sans perso de l'Allégresse (bénédiction de la Mémoire du chaos « Aha obtient 1 tour
+ * supplémentaire ») : « If there are no units capable of using Elation Skills when Aha takes action,
+ * Aha will use "Let There Be Laughter" » (wiki fandom, Aha Instant). Vidéo du joueur : 5 coups de
+ * 29 368 sur des ennemis aléatoires, sans déclencher les réactions d'attaque (total = 5 × 29 368).
+ * Multiplicateur par coup non publié : 635 %, MESURÉ sur la vidéo (29 368 par coup sur la vague 1, RÉS
+ * quantique 20 %, hors Rupture, niv. 95 ; le simulateur donne 2 777 à 60 %). À remplacer par la valeur
+ * du jeu si elle est publiée.
+ */
+function rireSansAllegresse(s, P) {
+  const u = s.ahaRire || (s.ahaRire = new U({ name: "aha", elem: "quantum", hp: 1, spd: 80, energy: null }));
+  const v = s.enc.vivants().filter((e) => !e.intouchable);
+  if (!v.length) return;
+  for (let i = 0; i < 5; i++) {
+    const vv = s.enc.vivants().filter((e) => !e.intouchable);
+    if (!vv.length) break;
+    hitEla(s, u, 6.35, "quantum", [[vv[Math.floor(s.rand() * vv.length)], 1, 0]], P);
+  }
+}
 function ahaInstant(s, fixe = null) {
   if (!s.elation || !s.elation.length) return;
   const P = fixe ?? s.panache;
@@ -10241,9 +10260,18 @@ function folieVit(e, m) {
   e.spd = (e.vitBase || e.spd) * m;
   if (e.av > 0 && avant > 0) e.av = (e.av * avant) / e.spd;
 }
+/** VIT de Hoolay : Folie lunaire (+40 %) et +5 % par loup présent (fuite 2.5 HomDGCat relayée par Dexerto
+ * et Game Rant ; le jeu dit seulement « légèrement » — à confirmer en jeu). */
+function hoolayVit(s) {
+  const f = s.enc.folie;
+  if (!f || !f.chef.alive) return;
+  const loups = s.enc.champ.filter((x) => x.alive && x !== f.chef && x.capableFolie).length;
+  folieVit(f.chef, 1 + (f.chef.folieOn ? f.cfg.vitChef : 0) + (f.cfg.vitParLoup || 0) * loups);
+}
 function folieDebut(s) {
   const f = s.enc.folie, c = f.cfg;
   for (const x of s.enc.champ) if (x.alive && x.capableFolie && !x.folieOn) { x.folieOn = true; folieVit(x, 1 + (x === f.chef ? c.vitChef : c.vitLoups)); }
+  hoolayVit(s);
   f.soif = 0;
   if (f.chef.folieOn) f.colere = c.colereDepart;
   f.compte = { jeton: true, nom: "Compte à rebours de la Folie lunaire", spd: c.vitCompte, av: 10000 / c.vitCompte, actif: () => !!f.compte, agir: () => folieFin(s) };
@@ -10256,6 +10284,7 @@ function folieDebut(s) {
 function folieFin(s) {
   const f = s.enc.folie;
   for (const x of s.enc.champ) if (x.folieOn) { x.folieOn = false; folieVit(x, 1); }
+  hoolayVit(s);
   s.enc.jetons = (s.enc.jetons || []).filter((j) => j !== f.compte);
   f.compte = null;
   s.say("Fin de la Folie lunaire");
@@ -10729,6 +10758,7 @@ class Rencontre {
     const tueur = this.s.dernierAttaquant && (this.s.dernierAttaquant.mem ? this.s.dernierAttaquant.owner : this.s.dernierAttaquant);
     if (tueur && this.s.allies.includes(tueur) && tueur.alive) this.s.gain(tueur, 10);
     if (this.cfg.fever) gainPanache(this.s, 1); // Trêve des combats : 1 Panache par ennemi éliminé
+    if (this.folie && e.capableFolie && e !== this.folie.chef) { e.alive = false; hoolayVit(this.s); } // un loup de moins
     this.morts += 1;
     this.mortsVague += 1;
     const s = this.s;
@@ -10796,7 +10826,7 @@ class Rencontre {
 
   /** Rupture de faiblesse d'un ennemi : retard de 25 %, DGT de rupture et effet de l'élément. */
   casser(e, par, elem) {
-    if (this.folie && e === this.folie.chef && e.folieOn) { e.folieOn = false; folieVit(e, 1); } // Hoolay quitte la Folie lunaire en Rupture
+    if (this.folie && e === this.folie.chef && e.folieOn) { e.folieOn = false; hoolayVit(this.s); } // Hoolay quitte la Folie lunaire en Rupture
     const s = this.s;
     const g = e.partageAvec && e.partageAvec.gala;
     if (g && g.av < Infinity) g.av += (e.partageAvec.bossData.gala.retard * 10000) / g.spd; // Gala légèrement retardé
@@ -11530,6 +11560,7 @@ function runRencontre(s, CAP, limiteAV) {
       enc.cycleVu = cyc;
       if (enc.surge > 0 && !s.aha && enc.surgeCycle < cyc) feverFin(s);
       if (enc.ahaCycle && s.aha) { s.acteur = s.aha; ahaInstant(s, enc.ahaCycle); s.acteur = null; }
+      else if (enc.ahaCycle) rireSansAllegresse(s, enc.ahaCycle);
       if (enc.turb || enc.tempete) benedictionCycle(s);
       if (enc.mode === "arbitrage" && cyc >= 3) {
         // Chaos en milieu de partie (événement de combat 30502 / 30503, wiki « Middlegame Mayhem ») : à partir
@@ -11753,6 +11784,7 @@ function passifsEnnemi(enc, e, caps) {
               const l = enc.invoquer(noms[Math.floor(enc.s.rand() * noms.length)], e);
               if (l) l.av = (10000 / l.spd) * (1 - av[Math.min(i, av.length - 1)]);
             }
+            if (enc.folie) hoolayVit(enc.s);
           } };
         enc.jetons.push(j);
         e.jetonMeute = j;

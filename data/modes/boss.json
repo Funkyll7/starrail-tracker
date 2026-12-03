@@ -172,7 +172,8 @@
    "ravage": null,
    "soinNom": "Loup-soldat Dévore-lune",
    "soin": 0.4,
-   "source": "jeu : Folie lunaire [0,4, 4, 6, 0,8] (VIT +40 %, 6 cumuls), Hurlement à la lune [8, 3, 180, 4, 0,25] (seuil 8, départ 3, robustesse 180/3 = 60, remise 4) ; wiki fandom : seuil 6, Colère 3 / 8 / 4, robustesse 60, VIT de Hoolay +40 % et des loups +30 % (Status Effect), compte à rebours VIT fixe 105 (Howling Casket : « from 105 to 60 »), loups en Folie : action supplémentaire chaque tour pendant la Folie de Hoolay, Eclipse (Dévore-lune) soigne 40 % de ses PV max. Non chiffré, non modélisé : légère hausse de VIT de Hoolay par loup présent."
+   "source": "jeu : Folie lunaire [0,4, 4, 6, 0,8] (VIT +40 %, 6 cumuls), Hurlement à la lune [8, 3, 180, 4, 0,25] (seuil 8, départ 3, robustesse 180/3 = 60, remise 4) ; wiki fandom : seuil 6, Colère 3 / 8 / 4, robustesse 60, VIT de Hoolay +40 % et des loups +30 % (Status Effect), compte à rebours VIT fixe 105 (Howling Casket : « from 105 to 60 »), loups en Folie : action supplémentaire chaque tour pendant la Folie de Hoolay, Eclipse (Dévore-lune) soigne 40 % de ses PV max. Non chiffré, non modélisé : légère hausse de VIT de Hoolay par loup présent.",
+   "vitParLoup": 0.05
   }
  },
  "Messager de la mort : Cauchemar de l'Essaim": {

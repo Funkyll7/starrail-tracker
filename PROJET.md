@@ -1106,6 +1106,11 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Bug corrigé : Colère de Hoolay ramenée à 0 → casser(e, a, null) → DGT de rupture NaN. Élément de l'attaquant transmis.
 - Comparaison vidéo (Kafka · Hysilens · Black Swan · Gallagher, nœud 1 stellaire) : vague 1 — mêmes nombres de tours alliés (Kafka 3, Hysilens 2, Black Swan 2, Gallagher 3) et d'ennemis (~7), même débit (≈ 50 k DGT / AV en jeu, 49 k simulé). Phase 2 de Hoolay ≈ 170 AV des deux côtés. L'écart restant est la phase 1 de Hoolay : ≈ 150 AV en jeu (53 k / AV) contre ≈ 200 AV simulés (35 k / AV) — en jeu, Hoolay perd 39 % de PV dans les ~70 premières AV et entre en Folie lunaire plus tôt (≈ 85 AV après le début de la vague contre ≈ 115).
 
+### 1.62.0 — Aha sans Allégresse, VIT de Hoolay par loup
+- Bénédiction 1036 « Aha obtient 1 tour supplémentaire au début de chaque cycle » : le simulateur ne créait Aha que si l'équipe avait un perso de l'Allégresse. Wiki fandom (Aha Instant) : « If there are no units capable of using Elation Skills when Aha takes action, Aha will use "Let There Be Laughter" ». rireSansAllegresse() : 5 coups de comidégâts quantiques sur des ennemis aléatoires, Panache fixe 20, sans réactions d'attaque (vidéo : total = 5 × 29 368). Multiplicateur par coup non publié → 635 %, MESURÉ sur la vidéo (le simulateur redonne 29 385 sur la même cible). À remplacer si la valeur est publiée.
+- Hoolay : VIT +5 % par loup présent (fuite HomDGCat de la 2.5 relayée par Dexerto et Game Rant ; le jeu dit « légèrement ») — boss.json folie.vitParLoup, hoolayVit() recalcule à chaque invocation, mort de loup, entrée / sortie de Folie et Rupture. À confirmer en jeu.
+- À F = 1 : équipe Kafka 3 cycles (= la run typique de la vidéo ; record 2), Louve 999 5 (réel 3), Phaénon 10 (réel 7). Prochaine cible : équipes Louve 999 et Phaénon.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,
