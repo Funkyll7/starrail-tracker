@@ -1,11 +1,19 @@
 {
-  "version": "1.60.1",
+  "version": "1.60.2",
   "date": "2026-12-03",
   "notes": [
-    "Calage réduit : Mémoire du chaos et Fiction pure passent de ×2 à ×1,5 grâce au correctif des ultimes.",
-    "Yabuli (Arbitrage) : la barrière encaisse les dégâts normalement."
+    "Black Swan : les cumuls d'Arcanes au-delà de 50 comptent dans les dégâts (version renforcée).",
+    "Fiction pure : calage ×1,5 → ×1,25."
   ],
   "historique": [
+    {
+      "version": "1.60.2",
+      "date": "2026-12-03",
+      "notes": [
+        "Black Swan : les cumuls d'Arcanes au-delà de 50 comptent dans les dégâts (version renforcée).",
+        "Fiction pure : calage ×1,5 → ×1,25."
+      ]
+    },
     {
       "version": "1.60.1",
       "date": "2026-12-03",

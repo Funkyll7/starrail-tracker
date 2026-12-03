@@ -3466,7 +3466,7 @@ KITS.kafka = {
 };
 
 /* --- Cygne noir (version renforcée, E0 — données du jeu 4.7) ---
- * Arcanes : DoT de vent 240 % ATQ + 12 % par cumul (50 max), ignore 20 % DÉF, 180 % ATQ
+ * Arcanes : DoT de vent 240 % ATQ + 12 % par cumul (50, excédent compté au tic puis dissipé), ignore 20 % DÉF, 180 % ATQ
  * aux adjacents (les bras), puis cumuls divisés par 2 (sauf Épiphanie). +1 cumul (65 %)
  * à chaque instance de DoT ; +5 cumuls (65 %) quand elle attaque ; 1 au départ.
  * Compétence 90 % éventail, DÉF −20,8 % 3 tours. Ultime : Épiphanie 2 tours (+25 % DGT
@@ -3493,7 +3493,8 @@ function ajoutArcanes(s, n, cibles = ["boss"]) {
       if (!s.dots[cle]) {
         s.poserDot("arcanes", {
           src: bs, elem: "wind", tours: 99, cible: s.enc.cleDe(e), ennemi: e, arc: true, n: 0,
-          mult: (b, d) => nv(bs, 2.4, "Talent") + nv(bs, 0.12, "Talent") * Math.min(50, d.n || 0),
+          // Version renforcée : les cumuls peuvent dépasser 50 ; l'excédent compte pour ce tic puis se dissipe.
+          mult: (b, d) => nv(bs, 2.4, "Talent") + nv(bs, 0.12, "Talent") * (d.n || 0),
           ign: () => 0.2,
           tick: (b, d) => {
             // 180 % ATQ aux ennemis adjacents.
@@ -3517,7 +3518,7 @@ function ajoutArcanes(s, n, cibles = ["boss"]) {
   if (bs && !s.dots.arcanes) {
     s.poserDot("arcanes", {
       src: bs, elem: "wind", tours: 99, cible: "boss", arc: true,
-      mult: (b) => nv(bs, 2.4, "Talent") + nv(bs, 0.12, "Talent") * Math.min(50, b.g.arcanes || 0),
+      mult: (b) => nv(bs, 2.4, "Talent") + nv(bs, 0.12, "Talent") * (b.g.arcanes || 0), // excédent > 50 compté puis dissipé
       ign: () => 0.2,
       tick: (b) => {
         // 180 % aux cibles adjacentes (les deux bras, PV partagés).

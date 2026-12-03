@@ -1074,6 +1074,11 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Yabuli : la jauge de Barrière hémato-encéphalique (20 % des PV max, hypothèse) encaisse les DGT normalement ; la réduction de 98 % protège les PV derrière elle. Avant, la jauge était réduite de 98 % (≈ ×50 de PV effectifs).
 - Pistes restantes : AS n1 (Aha · Louve Niv. 999 · Yao Guang · Dan Heng PT), Arbitrage (phase 2 de Yabuli « PV max +100 % » à confirmer sur les Cavaliers, Germes, survie), Castorice en PF (12 k contre 21,5 k réel).
 
+### 1.60.2
+- Vidéo de victoire (MoC 1036 nœud 1 stellaire, 2 cycles) : Hoolay porte « Arcanes ×99 ». Texte de la version renforcée : Arcanes « peut excéder la limite de cumuls ; les cumuls en excédent sont dissipés après avoir infligé des DGT ». Le multiplicateur compte maintenant tous les cumuls (le plafond 50 n'est appliqué qu'après le tic), en rencontre et dans le modèle boss.
+- Kafka · Hysilens · Black Swan · Gallagher : 577 → ~520 AV ; à F = 1 : 4 cycles (réel 2). La phase Hoolay reste ~2× plus lente qu'en jeu (Hoolay a une IA générique : Folie lunaire, Colère, meute à modéliser).
+- calage : fiction 1,5 → 1,25 (91 257 ≈ 91 640 ; mais Achéron plafonne à 40 000 contre 30 120 réel et Castorice fait 11 k contre 21,5 k : erreurs par équipe qui se compensent). chaos reste 1,5.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

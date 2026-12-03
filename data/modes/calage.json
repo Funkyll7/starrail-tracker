@@ -6,7 +6,7 @@
  "parMode": {
   "ombre": 2.5,
   "chaos": 1.5,
-  "fiction": 1.5,
+  "fiction": 1.25,
   "arbitrage": 3
  },
  "historique": [
@@ -15,6 +15,11 @@
    "chaos": "2 → 1,5",
    "fiction": "2 → 1,5",
    "raison": "ultimes lancés dès qu'ils sont chargés (1.60.0) : à ×1,5, MoC 12 cycles (réel 12), PF 92 027 points (réel 91 640) ; AS nœud 1 et Arbitrage inchangés"
+  },
+  {
+   "date": "2026-12-03",
+   "fiction": "1,5 → 1,25",
+   "raison": "Arcanes de Black Swan (version renforcée) : les cumuls au-delà de 50 comptent au tic (vidéo : Arcanes ×99). PF à ×1,25 : 91 257 (réel 91 640) ; MoC reste à ×1,5 (12 cycles = réel 12, Kafka 2 = réel 2)."
   }
  ]
 }
