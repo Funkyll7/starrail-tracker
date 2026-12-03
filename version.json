@@ -1,10 +1,17 @@
 {
-  "version": "1.56.0",
-  "date": "2026-12-02",
+  "version": "1.56.1",
+  "date": "2026-12-03",
   "notes": [
-    "Nœud stellaire : ce n'est plus une section à part, mais un curseur dans la fiche du dernier étage (Salle de l'oubli, Fiction pure, Fantômes de l'apocalypse)."
+    "Fiche d'étage sur PC : le panneau et la liste des persos défilent à la molette (options, simulation)."
   ],
   "historique": [
+    {
+      "version": "1.56.1",
+      "date": "2026-12-03",
+      "notes": [
+        "Fiche d'étage sur PC : le panneau et la liste des persos défilent à la molette (options, simulation)."
+      ]
+    },
     {
       "version": "1.56.0",
       "date": "2026-12-02",

@@ -1038,6 +1038,9 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 ### 1.56.0
 - Nœud stellaire = difficulté renforcée du dernier étage, pas un mode à part : section « Nœud stellaire » retirée de la Fiction pure, cristal ★ retiré partout ; curseur « Nœud stellaire » dans la fiche du dernier étage (MoC, PF, AS). Activé, la fiche utilise moitiesDe(…, "stellaire") : objectifs, réserve de cycles/points et moitié supplémentaire du nœud ; résultats rangés sous une clé distincte (|s).
 
+### 1.56.1
+- Fiche d'étage (PC) : la grille ne bornait pas la hauteur de ses colonnes, donc ni le panneau ni la liste ne défilaient. max-height 92vh + min-height 0 sur .fiche-roster et .salle-panneau ; grid-auto-rows max-content pour garder les portraits carrés.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,
