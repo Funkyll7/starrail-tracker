@@ -474,6 +474,26 @@ export function blocKitOfficiel(p) {
  * Cocher un nœud coche ce dont il dépend, décocher un nœud décoche ce qui en dépend (comme en jeu).
  * Un import par UID coche exactement ce qui est débloqué en jeu.
  */
+/**
+ * Règle des traces (comme en jeu) : cocher un nœud coche ce dont il dépend, décocher un nœud
+ * décoche ce qui en dépend. Clés : "1".."4" traces majeures, "m201".."m210" traces mineures.
+ */
+export function regleTraces(p, id, apres = () => {}) {
+  const noeuds = (TRACES_JEU[id] || {}).noeuds || [];
+  const parent = Object.fromEntries(noeuds.map((n) => ["m" + n.cle, n.parent ? (/^\d$/.test(n.parent) ? n.parent : "m" + n.parent) : null]));
+  const actif = (k) => !(p.traces && p.traces[k] === false);
+  const poser = (k, v) => {
+    p.traces = { ...(p.traces || {}), [k]: v };
+    apres(k, v);
+  };
+  const cocher = (k) => { for (let x = k; x; x = parent[x]) poser(x, true); };
+  const decocher = (k) => {
+    poser(k, false);
+    for (const [e, par] of Object.entries(parent)) if (par === k) decocher(e);
+  };
+  return { parent, actif, poser, cocher, decocher };
+}
+
 export function blocTraces(p, id, g = genre) {
   const tj = TRACES_JEU[id] || {};
   const noeuds = tj.noeuds || [];
@@ -484,17 +504,7 @@ export function blocTraces(p, id, g = genre) {
     p.traces = t;
   }
   const cases = {};
-  const parent = Object.fromEntries(noeuds.map((n) => ["m" + n.cle, n.parent ? (/^\d$/.test(n.parent) ? n.parent : "m" + n.parent) : null]));
-  const actif = (k) => !(p.traces && p.traces[k] === false);
-  const poser = (k, v) => {
-    p.traces = { ...(p.traces || {}), [k]: v };
-    if (cases[k]) cases[k].checked = v;
-  };
-  const cocher = (k) => { for (let x = k; x; x = parent[x]) poser(x, true); };
-  const decocher = (k) => {
-    poser(k, false);
-    for (const [e, par] of Object.entries(parent)) if (par === k) decocher(e);
-  };
+  const { actif, poser, cocher, decocher } = regleTraces(p, id, (k, v) => { if (cases[k]) cases[k].checked = v; });
   const caseDe = (k) => (cases[k] = h("input", { type: "checkbox", checked: actif(k), onchange: (e) => (e.target.checked ? cocher(k) : decocher(k)) }));
   const nomMaj = { 1: "A2", 2: "A4", 3: "A6", 4: "Spéciale" };
   const tout = (v) => {

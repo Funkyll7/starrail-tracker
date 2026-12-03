@@ -15,10 +15,11 @@
  */
 
 import { h, vider, nb, toast } from "../core/dom.js";
-import { imgPerso, imgCone, imgElement, imgVoie, rarete } from "./images.js";
+import { imgPerso, imgCone, imgElement, imgVoie, rarete, urlJeu } from "./images.js";
 import { ELEMENTS, pastilleElement, etoiles, genre } from "./commun.js";
 import { blocImport, blocReliques, blocTraces, editerPerso, chargerDonneesJeu } from "./persos.js";
 import { couvertureDe } from "./scenario.js";
+import { arbreTraces, chargerArbres, eclatsEidolons } from "./arbre-traces.js";
 import { NOM_KIT, cle, aDesStats, progression, panneauCourant, ajusterMineures, elevationsPossibles, elevationPour, NIVEAU_MAX_ELEVATION, croissanceCone } from "../domain/sim/profils.js";
 import { trouverCone, CONES, coneParId } from "../domain/sim/catalogue-cones.js";
 import { competencesNiveaux, NIVEAU_MAX_COMP } from "../domain/sim/eidolons.js";
@@ -489,20 +490,34 @@ function ongletReliques(ctx, p, el) {
 
 function ongletTraces(ctx, p, el, changer, g) {
   el.append(h("h3", {}, "Traces"), h("p", { class: "aide" }, "Chargement…"));
-  chargerDonneesJeu().then((data) => {
+  Promise.all([chargerDonneesJeu(), chargerArbres()]).then(([data, arbres]) => {
     const id = String(p.gameId || "") || Object.keys(data.persos).find((k) => norm(data.persos[k].nom) === norm(p.nom));
     vider(el).append(h("h3", {}, "Traces"));
     if (!id) {
       el.append(h("p", { class: "aide" }, "Perso introuvable dans les données du jeu."));
       return;
     }
-    el.append(blocNiveauxComp(p, id, data.persos[id], changer, g));
-    const bloc = blocTraces(p, id, g);
-    bloc.addEventListener("change", changer);
-    bloc.addEventListener("click", (e) => { if (e.target.closest("button")) changer(); });
-    el.append(bloc);
-    const tech = (data.persos[id].competences || []).find((c) => c.type === "Maze");
-    if (tech) el.append(blocTechnique(p, id, tech, changer, g));
+    const etat = { choix: null };
+    const zoneArbre = h("div", {});
+    const zoneListe = h("div", {});
+    const liste = h("details", { class: "liste-traces-detail" }, h("summary", {}, "Liste détaillée (niveaux, traces, technique)"), zoneListe);
+    const rendreArbre = () => {
+      if (!arbres[id]) return;
+      vider(zoneArbre).append(arbreTraces({ p, id, perso: data.persos[id], pts: arbres[id], g, etat, apres: () => { changer(); rendreArbre(); rendreListe(); } }));
+    };
+    const rendreListe = () => {
+      vider(zoneListe).append(blocNiveauxComp(p, id, data.persos[id], () => { changer(); rendreArbre(); }, g));
+      const bloc = blocTraces(p, id, g);
+      bloc.addEventListener("change", () => { changer(); rendreArbre(); });
+      bloc.addEventListener("click", (e) => { if (e.target.closest("button")) { changer(); rendreArbre(); } });
+      zoneListe.append(bloc);
+      const tech = (data.persos[id].competences || []).find((c) => c.type === "Maze");
+      if (tech) zoneListe.append(blocTechnique(p, id, tech, () => { changer(); rendreArbre(); }, g));
+    };
+    rendreArbre();
+    rendreListe();
+    if (!arbres[id]) liste.open = true;
+    el.append(zoneArbre, liste);
   });
 }
 
@@ -578,21 +593,21 @@ function ongletEidolons(ctx, p, el, changer, g) {
     const id = String(p.gameId || "") || Object.keys(data.persos).find((k) => norm(data.persos[k].nom) === norm(p.nom));
     const c = id ? data.persos[id] : null;
     const couv = couvertureDe(p);
-    const ciel = h("div", { class: "constellation", role: "group", "aria-label": "Rang d'eidolon" });
+    const ciel = h("div", { class: "eclats-boite" });
     const textes = h("ol", { class: "liste-eidolons" });
     const maj = () => {
       const r = p.eidolon ?? 0;
-      vider(ciel).append(...[1, 2, 3, 4, 5, 6].map((k) => h("button", {
-        type: "button", class: `etoile-eido e${k}${k <= r ? " on" : ""}`, "aria-pressed": String(k <= r), title: `E${k}`,
-        onclick: () => { p.eidolon = k <= r ? k - 1 : k; maj(); changer(); },
-      }, `E${k}`)));
+      vider(ciel).append(eclatsEidolons({ p, id, perso: c, g, apres: () => { maj(); changer(); } }));
+      const rangActuel = el.querySelector(".rang-actuel");
+      if (rangActuel) rangActuel.textContent = `E${r}`;
       vider(textes).append(...(c ? c.eidolons : []).map((e) => h("li", { class: e.rang <= r ? "actif" : "" },
         h("span", { class: `couv couv-${couv[e.rang] === "exact" ? "ok" : couv[e.rang] === "approché" ? "app" : "non"}`, title: couv[e.rang] }, { exact: "✓", approché: "≈", "non modélisé": "–" }[couv[e.rang]] || "–"),
-        " ", h("b", {}, `E${e.rang} ${g(e.nom)}`), " : ", g(e.texte))));
+        " ", id ? h("img", { class: "eido-icone", src: urlJeu(`icon/skill/${id}_rank${e.rang}.png`), alt: "", loading: "lazy", referrerpolicy: "no-referrer", onerror: (ev) => ev.currentTarget.remove() }) : null,
+        h("b", {}, `E${e.rang} ${g(e.nom)}`), " : ", g(e.texte))));
     };
     maj();
     vider(el).append(h("h3", {}, "Eidolons"),
-      h("p", { class: "aide" }, `Rang actuel : E${p.eidolon ?? 0}. Touche une étoile pour choisir le rang.`),
+      h("p", { class: "aide" }, "Rang actuel : ", h("b", { class: "rang-actuel" }, `E${p.eidolon ?? 0}`), ". Touche un éclat pour choisir le rang (re-touche le dernier pour le retirer)."),
       ciel,
       h("p", { class: "aide" }, "Dans la simulation : ✓ effet exact · ≈ effet chiffré lu dans le texte · – non modélisé."),
       textes);

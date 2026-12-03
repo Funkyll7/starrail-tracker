@@ -1,11 +1,19 @@
 {
-  "version": "1.62.0",
+  "version": "1.63.0",
   "date": "2026-12-03",
   "notes": [
-    "Mémoire du chaos (Loi du plus fort) : sans perso de l'Allégresse, Aha joue quand même à chaque cycle (« Que le rire soit », 5 coups).",
-    "Hoolay : +5 % de VIT par loup présent (fuite 2.5, à confirmer en jeu)."
+    "Traces : arbre façon jeu (emblème de voie, couronne de compétences x/max, traces majeures et mineures reliées, touche pour débloquer)",
+    "Eidolons : six éclats en losange taillés dans l'illustration, numérotés 1 à 6"
   ],
   "historique": [
+    {
+      "version": "1.63.0",
+      "date": "2026-12-03",
+      "notes": [
+        "Traces : arbre façon jeu (emblème de voie, couronne de compétences x/max, traces majeures et mineures reliées, touche pour débloquer)",
+        "Eidolons : six éclats en losange taillés dans l'illustration, numérotés 1 à 6"
+      ]
+    },
     {
       "version": "1.62.0",
       "date": "2026-12-03",

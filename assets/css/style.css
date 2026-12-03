@@ -246,7 +246,7 @@ h2.inline { display: inline; }
 .eq-membres { display: grid; grid-template-columns: repeat(4, minmax(0, 76px)); gap: .5rem; }
 .membre { display: grid; justify-items: center; align-content: start; gap: .25rem; min-width: 0; text-align: center; }
 .membre .avatar { width: min(52px, 100%); height: auto; aspect-ratio: 1; }
-.membre-nom { font-size: .74rem; color: var(--muted); line-height: 1.2; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.membre-nom { font-size: .74rem; color: var(--muted); line-height: 1.2; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; hyphens: auto; }
 .non-simule { opacity: .55; font-style: italic; }
 .resultat { display: grid; gap: .5rem; }
 .chiffres, .bilan { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .5rem; }
@@ -964,3 +964,62 @@ img, svg, video { max-width: 100%; }
 /* Accueil : cartes sur l'image officielle de la saison */
 .carte-mode.avec-fond, .carte-boss.avec-fond { text-shadow: 0 1px 3px rgba(0,0,0,.7); }
 .carte-mode.avec-fond .embleme { filter: drop-shadow(0 2px 8px rgba(0,0,0,.6)); }
+
+/* ---------- Écran Traces façon jeu (arbre-traces.js) ---------- */
+.arbre-resume { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; margin-bottom: .6rem; }
+.arbre-cadre { display: grid; grid-template-columns: 1fr; gap: .8rem; container-type: inline-size; }
+@container (min-width: 860px) { .arbre-cadre { grid-template-columns: minmax(0, 560px) 1fr; align-items: start; } }
+.arbre-scene { position: relative; aspect-ratio: 1; width: 100%; max-width: 560px; justify-self: center; container-type: inline-size; border-radius: 18px; overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, rgba(227, 191, 134, .16), transparent 34%), radial-gradient(circle at 50% 50%, #1b1c26 0%, #0c0d12 72%);
+  border: 1px solid rgba(227, 191, 134, .22); box-shadow: inset 0 0 60px rgba(0, 0, 0, .7); }
+.arbre-fond { position: absolute; inset: -6%; background: center 20% / cover no-repeat; opacity: .13; filter: grayscale(.4) blur(1px); mask-image: radial-gradient(circle, #000 30%, transparent 72%); -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 72%); }
+.arbre-svg, .arbre-svg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.arbre-svg .orbite { fill: none; stroke: rgba(227, 191, 134, .16); stroke-width: .35; stroke-dasharray: .8 1.2; }
+.arbre-svg .orbite.fine { stroke: rgba(255, 255, 255, .06); stroke-dasharray: none; }
+.arbre-svg line { stroke: rgba(160, 162, 175, .32); stroke-width: .55; }
+.arbre-svg line.on { stroke: var(--gold); stroke-width: .7; filter: drop-shadow(0 0 .6px rgba(243, 226, 194, .9)); }
+.arbre-svg line.vers-centre { stroke-dasharray: 1 1; stroke-width: .4; }
+.arbre-embleme { position: absolute; left: 50%; top: 50%; width: 19%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  display: grid; place-items: center; background: radial-gradient(circle, rgba(227, 191, 134, .28), rgba(227, 191, 134, .04) 70%); border: 1px solid rgba(227, 191, 134, .45); box-shadow: 0 0 28px rgba(227, 191, 134, .25); }
+.arbre-embleme img { width: 74%; height: 74%; object-fit: contain; filter: drop-shadow(0 0 6px rgba(243, 226, 194, .7)); }
+.arbre-noeud { position: absolute; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; cursor: pointer; display: grid; justify-items: center; color: var(--text); font: inherit; }
+.arbre-noeud .noeud-cercle { display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #2c2d38, #121219); border: 1.5px solid rgba(160, 162, 175, .45); transition: box-shadow .15s, border-color .15s, filter .15s; }
+.arbre-noeud img { width: 78%; height: 78%; object-fit: contain; }
+.arbre-noeud.comp .noeud-cercle { width: 11cqw; aspect-ratio: 1; border: 2px solid var(--gold); box-shadow: 0 0 12px rgba(227, 191, 134, .35), inset 0 0 10px rgba(227, 191, 134, .25); }
+.arbre-noeud.majeure .noeud-cercle { width: 9.5cqw; aspect-ratio: 1; border-width: 2px; }
+.arbre-noeud.mineure .noeud-cercle { width: 6.4cqw; aspect-ratio: 1; }
+.arbre-noeud.mineure img { width: 66%; height: 66%; }
+.arbre-noeud:not(.on) .noeud-cercle { filter: grayscale(1) brightness(.55); border-style: dashed; }
+.arbre-noeud.on.majeure .noeud-cercle, .arbre-noeud.on.mineure .noeud-cercle { border-color: var(--gold); box-shadow: 0 0 10px rgba(227, 191, 134, .45); background: radial-gradient(circle at 50% 35%, #4a3e2c, #17151a); }
+.arbre-noeud.choisi .noeud-cercle { outline: 2px solid var(--gold-2); outline-offset: 3px; }
+.arbre-noeud:hover .noeud-cercle, .arbre-noeud:focus-visible .noeud-cercle { box-shadow: 0 0 16px rgba(243, 226, 194, .7); }
+.noeud-niveau { position: absolute; top: 100%; margin-top: 2px; font-size: max(.6rem, 2.6cqw); font-weight: 700; line-height: 1; padding: .12rem .35rem; border-radius: 99px; background: rgba(10, 10, 14, .85); border: 1px solid rgba(227, 191, 134, .5); color: var(--gold-2); white-space: nowrap; }
+.noeud-niveau small { color: var(--muted); font-weight: 500; }
+.arbre-detail { border: 1px solid var(--line); border-radius: 12px; background: var(--bg-raised); padding: .8rem .9rem; display: grid; gap: .5rem; font-size: .88rem; }
+.arbre-detail p { margin: 0; }
+.detail-tete { display: flex; gap: .7rem; align-items: center; }
+.detail-tete small { display: block; color: var(--gold); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; }
+.detail-icone { width: 46px; height: 46px; object-fit: contain; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #34343f, #131318); border: 1.5px solid var(--gold); padding: 4px; flex-shrink: 0; }
+.liste-traces-detail { margin-top: 1rem; }
+.liste-traces-detail > summary { cursor: pointer; color: var(--gold); font-weight: 600; }
+
+/* ---------- Écran Eidolons : éclats en losange ---------- */
+.eclats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem .4rem; padding: .8rem .5rem 1rem; border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 40%, rgba(227, 191, 134, .12), transparent 70%), linear-gradient(#14151c, #0c0d12); border: 1px solid rgba(227, 191, 134, .18); }
+.eclat { display: grid; justify-items: center; align-content: start; gap: .25rem; padding: 0; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; min-width: 0; }
+.eclats-boite { container-type: inline-size; }
+.eclat:nth-child(3n+2) { margin-top: 1.4rem; }
+@container (min-width: 620px) { .eclats { grid-template-columns: repeat(6, 1fr); } .eclat:nth-child(3n+2) { margin-top: 0; } .eclat:nth-child(even) { margin-top: 2rem; } }
+.eclat-losange { position: relative; width: min(100%, 128px); aspect-ratio: 1; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: linear-gradient(135deg, #8a7550, #3a3226); transition: transform .15s; }
+.eclat.on .eclat-losange { background: linear-gradient(135deg, var(--gold-2), var(--gold) 45%, #8a6a3a); }
+.eclat-art { position: absolute; inset: 3px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background-color: #1d1e28; background-size: 250% auto; background-repeat: no-repeat; }
+.eclat:not(.on) .eclat-art { filter: grayscale(1) brightness(.4); }
+.eclat:hover .eclat-losange, .eclat:focus-visible .eclat-losange { transform: scale(1.05); }
+.eclat-verrou { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: clamp(.8rem, 3vw, 1.2rem); opacity: .8; }
+.eclat-num { margin-top: -1rem; position: relative; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: #4a4030; font-weight: 700; font-size: .78rem; }
+.eclat-num { color: var(--gold-2); }
+.eclat.on .eclat-num { background: var(--gold); color: #1b1a17; }
+.eclat-nom { font-size: clamp(.62rem, 2.2vw, .8rem); text-align: center; line-height: 1.2; color: var(--muted); max-width: 100%; hyphens: auto; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding: 0 .1rem; }
+.eclat.on .eclat-nom { color: var(--text); }
+.eido-icone { width: 22px; height: 22px; vertical-align: middle; margin-right: .3rem; border-radius: 50%; background: #1a1a22; }

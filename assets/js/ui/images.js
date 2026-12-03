@@ -45,6 +45,10 @@ export function idPerso(p) {
 }
 
 const url = (chemin) => (T && chemin ? T.base + chemin : null);
+/** URL d'une image StarRailRes à partir de son chemin (icon/skill/…, image/…). */
+export const urlJeu = url;
+/** URL de l'icône de voie (clé du jeu « Warlock » ou nom du site). */
+export const urlVoie = (voie) => (T ? url(T.voies[VOIE_JEU[norm(voie)] || voie] || T.voies[norm(voie)]) : null);
 
 /** <img> qui s'efface si l'image ne charge pas. */
 function img(src, cls, alt = "") {

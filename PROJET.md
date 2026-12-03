@@ -1111,6 +1111,10 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Hoolay : VIT +5 % par loup présent (fuite HomDGCat de la 2.5 relayée par Dexerto et Game Rant ; le jeu dit « légèrement ») — boss.json folie.vitParLoup, hoolayVit() recalcule à chaque invocation, mort de loup, entrée / sortie de Folie et Rupture. À confirmer en jeu.
 - À F = 1 : équipe Kafka 3 cycles (= la run typique de la vidéo ; record 2), Louve 999 5 (réel 3), Phaénon 10 (réel 7). Prochaine cible : équipes Louve 999 et Phaénon.
 
+### 1.63.0 — Traces et eidolons façon jeu
+- Onglet Traces : arbre dessiné comme l'écran du jeu. Emblème de la voie au centre sur l'illustration du perso, compétences en couronne avec leur niveau x/max (bonus d'eidolon compris), traces majeures sur l'anneau du milieu et les 10 mineures sur l'orbite extérieure, reliées à leur prérequis (lignes dorées si débloquées). Forme lue dans le jeu : tools/extraire_arbres.py → data/reference/arbres.json (ancres PointNN, prérequis, icônes StarRailRes). Toucher une trace la coche / décoche avec la même règle que la liste (regleTraces() dans persos.js) ; toucher une compétence affiche son texte et son sélecteur de niveau, la technique sa case « lancée avant le combat ». La liste détaillée d'avant reste dessous (repliable), synchronisée dans les deux sens.
+- Onglet Eidolons : six éclats en losange taillés dans l'illustration, numérotés 1 à 6 avec leur nom, verrouillés en gris (3 × 2 sur téléphone, 6 en ligne en zigzag sur grand écran). Même règle de clic qu'avant ; la liste des textes garde ses marques de couverture et gagne l'icône de chaque eidolon.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,
