@@ -1,10 +1,17 @@
 {
-  "version": "1.56.1",
+  "version": "1.56.2",
   "date": "2026-12-03",
   "notes": [
-    "Fiche d'étage sur PC : le panneau et la liste des persos défilent à la molette (options, simulation)."
+    "Recherche des meilleures équipes dans la fiche : plus de choix Normale/Stellaire, elle suit le curseur « Nœud stellaire »."
   ],
   "historique": [
+    {
+      "version": "1.56.2",
+      "date": "2026-12-03",
+      "notes": [
+        "Recherche des meilleures équipes dans la fiche : plus de choix Normale/Stellaire, elle suit le curseur « Nœud stellaire »."
+      ]
+    },
     {
       "version": "1.56.1",
       "date": "2026-12-03",

@@ -28,10 +28,12 @@ export function aStellaire(modeId, saison, etage) {
   return (saison.etages || []).some((e) => e.etage === 99) && etage.etage !== 99;
 }
 
-export function blocSimulation(ctx, modeId, saison, etage) {
+/** `forcee` : difficulté imposée par l'appelant (curseur « Nœud stellaire » de la fiche) ; le choix Normale/Stellaire est alors masqué. */
+export function blocSimulation(ctx, modeId, saison, etage, forcee = null) {
   const sec = h("section", { class: "bloc sim-mode" });
   const stellaire = aStellaire(modeId, saison, etage);
   if (!stellaire) etat.difficulte = "normal";
+  if (forcee) etat.difficulte = stellaire ? forcee : "normal";
   const resultat = h("div", { class: "sim-mode-res" });
   const prog = progression();
   prog.el.hidden = true;
@@ -75,7 +77,7 @@ export function blocSimulation(ctx, modeId, saison, etage) {
     h("h3", {}, "Simulation"),
     h("p", { class: "aide" }, `${parties.length} équipe${parties.length > 1 ? "s" : ""} nécessaire${parties.length > 1 ? "s" : ""} (une par ${modeId === "arbitrage" ? "combat" : "moitié"}${etat.difficulte === "stellaire" && modeId !== "arbitrage" ? ", nœud supplémentaire compris" : ""}), sans perso en double. Techniques lancées, points de compétence façon combat auto.`),
     blocScenario(ctx, () => { etat.res = {}; ctx.rafraichir(); }),
-    h("div", { class: "options" }, diff, lancer), prog.el, resultat);
+    h("div", { class: "options" }, forcee ? null : diff, lancer), prog.el, resultat);
   afficher();
   return sec;
 }

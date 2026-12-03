@@ -298,7 +298,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
     lignes,
     h("div", { class: "fiche-actions" }, btnSim,
       res ? h("span", { class: "fiche-total" }, `Total : ${MODE === "fiction" || MODE === "ombre" ? `${Math.round(res.total).toLocaleString("fr-FR")} points` : `${res.total} cycle(s)`} · ${res.etoiles.filter(Boolean).length} ✦`) : null),
-    compte && etage.etage !== 99 ? h("details", { class: "fiche-auto" }, h("summary", {}, "Chercher les meilleures équipes du compte"), blocSimulation(ctx, MODE, saison, etage)) : null);
+    compte && etage.etage !== 99 ? h("details", { class: "fiche-auto" }, h("summary", {}, "Chercher les meilleures équipes du compte"), blocSimulation(ctx, MODE, saison, etage, stell ? "stellaire" : "normal")) : null);
 
   return h("div", { class: "fiche-voile", role: "dialog", "aria-modal": "true", "aria-label": `Étage ${numEtage(etage)}`, onclick: (e) => { if (e.target === e.currentTarget) fermer(); } },
     h("div", { class: "fiche-jeu" },
