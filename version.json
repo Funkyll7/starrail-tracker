@@ -1,10 +1,23 @@
 {
-  "version": "1.57.1",
+  "version": "1.58.0",
   "date": "2026-12-03",
   "notes": [
-    "Téléphone : la liste des persos ne recouvre plus la zone de simulation de la fiche."
+    "Bénédictions de la Mémoire du chaos lues (Turbulence mémorielle, DGT par type d'attaque, Tempête purificatrice, Tourbillon euphorique).",
+    "Fantômes : 4 bénédictions ajoutées ; Arbitrage : bénédiction du Roi et Fiction pure : bénédiction Fever choisies par simulation.",
+    "RÉS aux effets réelle de chaque ennemi ; arcanes de Black Swan en chance de base ; énergie non fixe multipliée par la régénération d'énergie.",
+    "Fiction pure : à 40 000 points, l'équipe la plus rapide l'emporte."
   ],
   "historique": [
+    {
+      "version": "1.58.0",
+      "date": "2026-12-03",
+      "notes": [
+        "Bénédictions de la Mémoire du chaos lues (Turbulence mémorielle, DGT par type d'attaque, Tempête purificatrice, Tourbillon euphorique).",
+        "Fantômes : 4 bénédictions ajoutées ; Arbitrage : bénédiction du Roi et Fiction pure : bénédiction Fever choisies par simulation.",
+        "RÉS aux effets réelle de chaque ennemi ; arcanes de Black Swan en chance de base ; énergie non fixe multipliée par la régénération d'énergie.",
+        "Fiction pure : à 40 000 points, l'équipe la plus rapide l'emporte."
+      ]
+    },
     {
       "version": "1.57.1",
       "date": "2026-12-03",

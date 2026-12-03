@@ -1050,6 +1050,14 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 ### 1.57.1
 - Régression de 1.56.1 sur mobile : min-height 0 laissait le panneau (flex colonne) rétrécir à 400 px, la liste des persos recouvrait « Simuler ». flex-shrink 0 sur .salle-panneau et .fiche-roster dans le bloc mobile.
 
+### 1.58.0 — corrections de la revue des kits
+- MoC (Rencontre.lireBenediction) : DGT +x % par type d'attaque (basic/ult/fua), DGT CRIT de l'ultime (1032), Turbulence mémorielle (frappes ajoutées par action du bon type, cumul max, DGT réels au début de chaque cycle sur un ennemi aléatoire en % des PV max ; % [sbire, élite, boss] = [0,12 ; 0,02 ; 0,012] tirés de MazeBuff ParamList 3030145/46/50, ordre des rangs supposé), Tempête purificatrice (1034 : Chasse/Érudition aléatoire avancée de 100 % et DGT +80 % 1 tour), Tourbillon euphorique (1035 : comidégâts 100 % du perso en position 1 pendant le Moment d'Aha, s'il n'est pas de l'Allégresse). cfg.buffId transmis.
+- Ombre : Empire de la richesse, Terre de fertilité, Génie littéraire, Félicité rayonnante.
+- Arbitrage : Le Marteau et l'Enclume codé (soin/bouclier d'un allié → DGT subis −25 %, PÉN +20 % 2 tours ; bouclier détecté quand il grossit) ; la bénédiction du Roi est choisie par simulation (Joie suprême seulement avec l'Allégresse).
+- Fiction pure Fever : bénédiction choisie par simulation (Fan seulement avec mnémesprit, Euphorie seulement avec l'Allégresse). Note : départage par AV restante quand une moitié plafonne à 40 000.
+- appliqueSi(s, src, base, cible) : RÉS aux effets réelle de la cible en rencontre (données du jeu), 40 % seulement pour le boss du modèle simple. Arcanes de Black Swan (talent, trace, E6) : chance de base par cible.
+- Énergie non fixe × (1 + régén.) : Gallagher E1, Moze E1, Jiaoqiu trace, Tribbie (départ + 1,5/cible), Robin talent, Sunday départ, Dahlia talent. Commentaire Luciole corrigé.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

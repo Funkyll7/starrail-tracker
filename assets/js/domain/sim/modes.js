@@ -62,7 +62,8 @@ function ombreGuide(team, e, n, seed0, buff) {
 }
 
 /** Bénédictions de l'Ombre simulées (nom du jeu → clé du moteur). */
-const BUFFS_OMBRE = { "Chute de la cité des démons": "chute", "Heure magique": "heure", "Innervation": "innervation", "Force inarrêtable": "force", "Force irrésistible": "momentum" };
+const BUFFS_OMBRE = { "Chute de la cité des démons": "chute", "Heure magique": "heure", "Innervation": "innervation", "Force inarrêtable": "force", "Force irrésistible": "momentum",
+  "Empire de la richesse": "richesse", "Terre de fertilité": "fertilite", "Génie littéraire": "genie", "Félicité rayonnante": "felicite" };
 
 export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, buffOmbre = undefined) {
   if (mode === "ombre" && buffOmbre === undefined && niv.buffsNoeud) {
@@ -72,6 +73,28 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
     for (const k of cles.length ? cles : [null]) {
       const r = simulerMoitie(team, mode, niv, moitie, DATA, n, seed0, k);
       if (!best || r.points.med > best.points.med) best = { ...r, buffOmbre: k };
+    }
+    return best;
+  }
+  if (mode === "fiction" && niv.fever && !niv.fever.buff) {
+    // Fever : le joueur choisit 1 des 3 bénédictions → on garde la meilleure pour l'équipe.
+    const CLES = { "Euphorie": "euphorie", "Délire": "delire", "Fan de devinettes": "fan" };
+    const cles = [...new Set((niv.fever.buffs || []).map((b) => CLES[b.nom]).filter(Boolean))];
+    let best = null;
+    // Inutile d'essayer « Fan » sans mnémesprit ni « Euphorie » sans perso de l'Allégresse (comidégâts).
+    const utile = (k) => k === "delire" || (k === "fan" ? team.some((m) => MNEMESPRITS.has(m.kit)) : team.some((m) => MNEMESPRITS_ELA.has(m.kit)));
+    for (const k of (cles.length ? cles : ["fan", "delire", "euphorie"]).filter(utile)) {
+      const r = simulerMoitie(team, mode, { ...niv, fever: { ...niv.fever, buff: k } }, moitie, DATA, n, seed0, buffOmbre);
+      if (!best || noteMoitie(mode, r) > noteMoitie(mode, best)) best = { ...r, feverBuff: k };
+    }
+    return best;
+  }
+  if (mode === "arbitrage" && niv.buffsRoi && niv.roiChoisi === undefined && niv.buffsRoi.length > 1) {
+    // Échec et mat : le joueur choisit 1 bénédiction du Roi → on garde la meilleure pour l'équipe.
+    let best = null;
+    for (const b of niv.buffsRoi.filter((b) => b.nom !== "Joie suprême" || team.some((m) => MNEMESPRITS_ELA.has(m.kit)))) {
+      const r = simulerMoitie(team, mode, { ...niv, roiChoisi: b.nom }, moitie, DATA, n, seed0, buffOmbre);
+      if (!best || noteMoitie(mode, r) > noteMoitie(mode, best)) best = { ...r, buffRoi: b.nom };
     }
     return best;
   }
@@ -86,6 +109,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
     mode, vagues, cycles, capacites: DATA.capacites, ennemis: DATA.ennemis,
     bonusElem: bonusElementaire(niv.buff && niv.buff.texte),
     buffTexte: (niv.buff && niv.buff.texte) || "",
+    buffId: niv.buff && niv.buff.id,
     particularites: niv.particularites || [],
     corruption: corruptionDe(DATA.corruption, mode, niv),
     boss: DATA.boss || null,
@@ -94,7 +118,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
     elitesSeules: /Sous bonne garde/.test(parts),
     fever: niv.fever ? { buff: niv.fever.buff || buffFever(team) } : null,
     buffOmbre: buffOmbre || null,
-    buffRoi: niv.buffsRoi ? buffRoi(team, niv.buffsRoi) : "",
+    buffRoi: niv.roiChoisi !== undefined ? niv.roiChoisi : niv.buffsRoi ? buffRoi(team, niv.buffsRoi) : "",
   };
   const res = [];
   for (let i = 0; i < n; i++) {
@@ -160,7 +184,10 @@ export function departsDivers(ids) {
 
 /** Note à maximiser : points (Fiction, Ombre) ou cycles épargnés (Mémoire du chaos, Arbitrage). */
 export function noteMoitie(mode, r) {
-  if (mode === "fiction" || mode === "ombre") return r.points.med;
+  // Fiction pure : une moitié plafonne à 40 000 points ; à score égal, la plus rapide l'emporte
+  // (départage < 1 point, l'AV moyenne restante).
+  if (mode === "fiction") return r.points.med + (r.av && r.av.limite ? Math.max(0, r.av.limite - r.av.moy) / r.av.limite : 0);
+  if (mode === "ombre") return r.points.med;
   // Victoire : 1 000 + AV épargnée (moyenne, plus fine que les cycles entiers) ; sinon l'avancée.
   if (r.victoire >= 0.5) return 1000 + (r.av ? r.av.limite - r.av.moy : (r.cyclesMax + 1 - r.cycles.med) * 100);
   return r.victoire * 500 + r.progres.med * 500;
@@ -359,7 +386,7 @@ export function finirMode(args, equipesTrouvees, choix = []) {
   const equipes = equipes0.map((c, k) => {
     const f = C.evaluer(c.membres, k, nFinal, hypos[k]);
     const base = choix.length ? C.evaluer(c.membres, k, nFinal, {}) : f;
-    const fever = parties[k].niv.fever ? buffFever(equipePourSim(c.membres, personnages).team) : null;
+    const fever = parties[k].niv.fever ? (f.r && f.r.feverBuff) || buffFever(equipePourSim(c.membres, personnages).team) : null;
     const conesEq = Object.fromEntries(c.membres.map((id) => [id, coneDe_(id, hypos[k][id])]));
     const equipements = Object.fromEntries(c.membres.map((id) => {
       const x = choix.find((y) => y.k === k && y.id === id);
@@ -371,7 +398,7 @@ export function finirMode(args, equipesTrouvees, choix = []) {
         sets: (hypos[k][id] && hypos[k][id].sets) || (personnages[id] && personnages[id].sets) || [],
       }];
     }));
-    const roi = parties[k].niv.buffsRoi ? buffRoi(equipePourSim(c.membres, personnages).team, parties[k].niv.buffsRoi) : "";
+    const roi = (f.r && f.r.buffRoi) || (parties[k].niv.buffsRoi ? buffRoi(equipePourSim(c.membres, personnages).team, parties[k].niv.buffsRoi) : "");
     return {
       membres: c.membres, moitie: k + 1, supplementaire: !!parties[k].supplementaire, resultat: f.r, buffPF: fever, buffRoi: roi,
       cones: conesEq, equipements, gain: choix.length ? { note: f.note - base.note, avant: base.r } : null,
