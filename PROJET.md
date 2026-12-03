@@ -1100,6 +1100,12 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Wiki fandom (Forgotten Hall) : « the Action Value elapsed will be reset to its initial value upon the start of a new wave or battle » ; HoYoLAB : le 1er cycle de chaque vague dure 150 AV. Le simulateur redonnait déjà 150 AV au cycle en cours, mais laissait les alliés à leur AV du moment : ils repartent maintenant d'un tour complet (10000 / VIT), sauf le Moment d'Aha (wiki « Aha Instant ») et Khaslana.
 - Run vidéo (Kafka) : vague 1 ≈ 150–160 AV, vague 2 ≈ 320 AV (150 + 100 + ~70) → 3 cycles utilisés. Simulateur F = 1 : vague 1 ≈ 175–185, vague 2 ≈ 370 → 4 cycles. Écart ≈ ×1,15 sur cette run. Équipe Phaénon (nœud 3) : 12 cycles simulés à F = 1 contre 7 réels → prochaine cible.
 
+### 1.61.5 — Hoolay (suite), Louve Niv. 999, analyse de la vague 1
+- Meute (wiki fandom Hoolay) : « one summoned Wolftrooper has their action advanced forward by 85% (Phase 1 & 2), and the other … by 77% (Phase 2) » → 1 loup avancé de 85 % en phase 1, 2 loups (85 % / 77 %) en phase 2 (boss.json meute.avance).
+- Louve Niv. 999 (effet de compte) : la vidéo montre « Malus dissipé : Emprisonnement » avec Pare-feu → le contrôle qui vient d'être posé est retiré (VIT rendue).
+- Bug corrigé : Colère de Hoolay ramenée à 0 → casser(e, a, null) → DGT de rupture NaN. Élément de l'attaquant transmis.
+- Comparaison vidéo (Kafka · Hysilens · Black Swan · Gallagher, nœud 1 stellaire) : vague 1 — mêmes nombres de tours alliés (Kafka 3, Hysilens 2, Black Swan 2, Gallagher 3) et d'ennemis (~7), même débit (≈ 50 k DGT / AV en jeu, 49 k simulé). Phase 2 de Hoolay ≈ 170 AV des deux côtés. L'écart restant est la phase 1 de Hoolay : ≈ 150 AV en jeu (53 k / AV) contre ≈ 200 AV simulés (35 k / AV) — en jeu, Hoolay perd 39 % de PV dans les ~70 premières AV et entre en Folie lunaire plus tôt (≈ 85 AV après le début de la vague contre ≈ 115).
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

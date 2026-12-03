@@ -1,10 +1,21 @@
 {
-  "version": "1.61.4",
+  "version": "1.61.5",
   "date": "2026-12-03",
   "notes": [
-    "Salle de l'oubli : au début d'une nouvelle vague, chaque allié repart d'un tour complet (AV remise à zéro, règle du jeu)."
+    "Hoolay : les loups invoqués jouent presque tout de suite (avance de 85 % / 77 %), 2 loups en phase 2.",
+    "Louve d'argent Niv. 999 (effet de compte) : le contrôle qui vient d'être posé est dissipé avec Pare-feu.",
+    "Correctif : DGT de rupture NaN quand la Colère de Hoolay tombe à 0."
   ],
   "historique": [
+    {
+      "version": "1.61.5",
+      "date": "2026-12-03",
+      "notes": [
+        "Hoolay : les loups invoqués jouent presque tout de suite (avance de 85 % / 77 %), 2 loups en phase 2.",
+        "Louve d'argent Niv. 999 (effet de compte) : le contrôle qui vient d'être posé est dissipé avec Pare-feu.",
+        "Correctif : DGT de rupture NaN quand la Colère de Hoolay tombe à 0."
+      ]
+    },
     {
       "version": "1.61.4",
       "date": "2026-12-03",

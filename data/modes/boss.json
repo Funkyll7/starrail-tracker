@@ -149,7 +149,11 @@
   "meute": {
    "vit": 105,
    "immediat": true,
-   "source": "wiki fandom « Borisin Warhead: Hoolay » : Summon the Pack acts at a fixed 105 SPD, and it immediately takes action when Hoolay spawns ; AV remise à sa base quand Hoolay entre en Folie lunaire"
+   "source": "wiki fandom « Borisin Warhead: Hoolay » : Summon the Pack acts at a fixed 105 SPD, and it immediately takes action when Hoolay spawns ; AV remise à sa base quand Hoolay entre en Folie lunaire ; « one summoned Wolftrooper has their action advanced forward by 85% (Phase 1 & 2), and the other summoned Wolftrooper … by 77% (Phase 2) »",
+   "avance": [
+    0.85,
+    0.77
+   ]
   },
   "folie": {
    "capables": [

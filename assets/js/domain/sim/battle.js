@@ -10297,7 +10297,7 @@ function folieAttaqueAllie(s, a, kind) {
     f.colere = f.cfg.colereRemise;
     if (!e.broken) {
       e.tough = Math.max(0, e.tough - f.cfg.robColere);
-      if (e.tough <= 0) s.enc.casser(e, a, null);
+      if (e.tough <= 0) s.enc.casser(e, a, (a.owner || a).elem); // élément de l'attaquant (sinon DGT de rupture NaN)
     }
   }
 }
@@ -11640,6 +11640,10 @@ function poserMalusEnnemi(s, e, a, m) {
   if (m.controle && sw && s.enc && s.enc.pareFeuVague !== s.enc.iVague) {
     s.enc.pareFeuVague = s.enc.iVague;
     for (const x of s.allies) if (x.alive) x.buffs.pareFeu = Math.max(x.buffs.pareFeu || 0, 1);
+    // Vidéo du joueur : « Malus dissipé : Emprisonnement » en même temps que Pare-feu → le contrôle qui
+    // vient d'être posé est retiré (VIT rendue ; le recul d'action déjà subi reste).
+    const i = (a.malus || []).indexOf(l);
+    if (i >= 0) { a.malus.splice(i, 1); if (l.vit) changerVit(a, l.vit); }
     s.say("Pare-feu (effet exclusif de Louve d'argent Niv. 999)");
   }
 }
@@ -11740,7 +11744,16 @@ function passifsEnnemi(enc, e, caps) {
         // and it immediately takes action when Hoolay spawns »).
         enc.jetons = enc.jetons || [];
         const j = { jeton: true, nom: "Invocation de la meute", spd: meute.vit, av: meute.immediat ? 0 : 10000 / meute.vit, de: e,
-          actif: () => e.alive, agir: () => enc.invoquer(noms[Math.floor(enc.s.rand() * noms.length)], e) };
+          actif: () => e.alive, agir: () => {
+            // Wiki fandom (Hoolay) : à chaque action de la meute, un loup avance de 85 % (phases 1 et 2),
+            // un 2e loup est invoqué en phase 2 et avance de 77 %.
+            const av = meute.avance || [0.85];
+            const n = e.phase >= 2 && av.length > 1 ? 2 : 1;
+            for (let i = 0; i < n; i++) {
+              const l = enc.invoquer(noms[Math.floor(enc.s.rand() * noms.length)], e);
+              if (l) l.av = (10000 / l.spd) * (1 - av[Math.min(i, av.length - 1)]);
+            }
+          } };
         enc.jetons.push(j);
         e.jetonMeute = j;
       } else e.invocTour = () => enc.invoquer(noms[Math.floor(enc.s.rand() * noms.length)], e);
