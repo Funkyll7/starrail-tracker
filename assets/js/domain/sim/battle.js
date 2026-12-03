@@ -10251,6 +10251,7 @@ function folieDebut(s) {
   s.enc.jetons.push(f.compte);
   if (f.chef.jetonMeute) f.chef.jetonMeute.av = 10000 / f.chef.jetonMeute.spd; // meute retardée
   s.say("Folie lunaire");
+  f.actionImmediate = f.chef.folieOn && f.chef.alive;
 }
 function folieFin(s) {
   const f = s.enc.folie;
@@ -10266,6 +10267,13 @@ function folieApresAttaque(s, e, CAP) {
   if (!f.compte) {
     f.soif += 1;
     if (f.soif >= c.seuilSoif) folieDebut(s);
+    // Entrée en Folie lunaire : Hoolay agit immédiatement (bannière « Action supplémentaire » sur la vidéo
+    // du joueur ; wiki, version (Complete) : « When Hoolay enters the Moon Rage state, he will immediately take action »).
+    if (f.actionImmediate && s.allies.some((a) => a.alive)) {
+      f.actionImmediate = false;
+      iaEnnemi(s, f.chef, CAP);
+      folieApresAttaque(s, f.chef, CAP);
+    }
     return;
   }
   if (!f.chef.folieOn || !f.chef.alive) return;
@@ -10459,6 +10467,11 @@ class Rencontre {
 
   /** Invocation d'un ennemi par son nom (niveau le plus proche de celui de l'invocateur). */
   invoquer(nom, par) {
+    // D'abord les invocations propres à l'invocateur (SummonIDList du jeu : même niveau, même difficulté,
+    // même groupe d'élite) ; sinon, le même nom au niveau le plus proche (stats d'une autre rencontre).
+    const propres = (par && par.d && par.d.invocations) || [];
+    const k = propres.find((c) => this.cfg.ennemis[c] && this.cfg.ennemis[c].nom.toLowerCase() === nom.toLowerCase());
+    if (k) return this.invoquerCle(k, par);
     const idx = this.indexNoms || (this.indexNoms = indexerNoms(this.cfg.ennemis || {}));
     const l = idx.get(nom.toLowerCase());
     if (!l || !l.length) return null;

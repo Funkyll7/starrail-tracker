@@ -1091,6 +1091,11 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 ### 1.61.2
 - Vidéo (Hoolay, passage phase 1 → 2) : avant, Arcanes ×61 + 11 autres malus (Stupéfaction, Faille du vent, Brûlure, Saignement…) ; juste après, Arcanes ×25 seulement. Rencontre : au changement de phase, DoT et malus de la cible supprimés (Kafka E1, Épiphanie compris), Arcanes ramenées à floor(min(50, n) / 2). Avant, tous les DoT restaient. Kafka · Hysilens · Black Swan · Gallagher : ~560 → ~590 AV à F = 1.
 
+### 1.61.3 — invocations et lecture de la vidéo de victoire
+- Rencontre.invoquer(nom, par) : d'abord les invocations propres à l'invocateur (SummonIDList extrait au même niveau / difficulté / élite) ; avant, le même nom au niveau le plus proche, n'importe quelle rencontre (Dévore-lune à 90 781 PV d'une autre rencontre au lieu de 453 905).
+- Folie lunaire : Hoolay agit immédiatement à l'entrée (bannière « Action supplémentaire » et deux icônes de Hoolay en tête de l'ordre d'action sur la vidéo ; wiki, version (Complete)).
+- Lecture des repères de cycle de la vidéo de victoire (sablier 34 → 33 → 32 dans l'ordre d'action) : la vague 1 finit vers la fin du cycle 1 (≈ 150 AV) et le combat se termine dans le 4e cycle (≈ 420 AV). L'écran de fin affiche « Nœud 1 : Cycle 2 », qui est le RECORD du nœud (total 45 − 2 − 3 − 7 = 33 restants), pas cette run. Le simulateur à F = 1 donne 4 cycles (537–575 AV) : il colle à cette run typique. Le calage MoC/PF est fait sur des records (meilleures runs), d'où une partie du multiplicateur : à revoir avec des runs typiques.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,
