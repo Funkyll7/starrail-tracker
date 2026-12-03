@@ -1,10 +1,17 @@
 {
-  "version": "1.61.0",
+  "version": "1.61.1",
   "date": "2026-12-03",
   "notes": [
-    "Hoolay codé : Soif de sang, Folie lunaire, Colère et Reflet sanglant, Invocation de la meute à VIT fixe 105 (valeurs du jeu et du wiki)."
+    "Kafka : l'attaque de suivi frappe la cible attaquée par le coéquipier (et y fait exploser ses DoT à 80 % sans les retirer) ; E1 posé par cible."
   ],
   "historique": [
+    {
+      "version": "1.61.1",
+      "date": "2026-12-03",
+      "notes": [
+        "Kafka : l'attaque de suivi frappe la cible attaquée par le coéquipier (et y fait exploser ses DoT à 80 % sans les retirer) ; E1 posé par cible."
+      ]
+    },
     {
       "version": "1.61.0",
       "date": "2026-12-03",

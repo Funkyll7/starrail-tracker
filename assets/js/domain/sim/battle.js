@@ -1304,7 +1304,7 @@ export class Battle {
       if (k.fua > 0 && !this.fuaKafkaEnCours) {
         this.fuaKafkaEnCours = true;
         k.fua -= 1;
-        kafkaSuivi(this, k);
+        kafkaSuivi(this, k, targets[0] && targets[0][0]);
         this.fuaKafkaEnCours = false;
       }
     }
@@ -1715,7 +1715,7 @@ export class Battle {
     // Épiphanie du Cygne noir (25 % pendant le tour de l'ennemi).
     const surCible = this.enc && d.ennemi ? d.ennemi : null;
     const epi = this.tourEnnemiEnCours && (surCible ? surCible === this.tourEnnemiEnCours && surCible.epi > 0 : this.g.epiphanie > 0);
-    const vulnDot = (this.g.kafkaE1 > 0 ? 0.3 : 0) + (this.g.dotVuln > 0 ? 0.3 : 0) + (this.g.vulnDotLc || 0) + (epi ? 0.25 : 0);
+    const vulnDot = ((surCible ? surCible.kafkaE1 > 0 : this.g.kafkaE1 > 0) ? 0.3 : 0) + (this.g.dotVuln > 0 ? 0.3 : 0) + (this.g.vulnDotLc || 0) + (epi ? 0.25 : 0);
     const e1 = E(this.get("hysilens"), 1) ? 1.16 : 1; // Hysilens E1 : DoT des alliés ×1,16
     this.hit(src, base, d.elem, [[cible, 1, 0]], { kind: "dot", attack: false, dot: true, dmg_bonus: bonus, vuln_add: vulnDot, def_ign: d.ign ? d.ign(this, d) : 0, extra_mult: d.rupture ? 1 : e1, rupture: !!d.rupture });
     // Talent de Cygne noir : chaque instance de DoT a 65 % de chances d'ajouter 1 Arcane (à cette cible).
@@ -3412,19 +3412,27 @@ function stupefier(s, k, cibles) {
   const mult = nv(k, 2.9, "Ultra") + (E(k, 6) ? 1.56 : 0);
   for (const c of cibles) s.poserDot(`choc:${c}`, { src: k, elem: "light", mult, tours: E(k, 6) ? 3 : 2, cible: c, choc: true });
 }
-function kafkaSuivi(s, k) {
-  s.hit(k, k.atk * nv(k, 1.4, "Talent"), "light", [["boss", 1, 10]], { kind: "fua" });
-  stupefier(s, k, ["boss"]);
+/** Kafka E1 : DoT subis +30 % pendant 2 tours — sur les cibles touchées (par ennemi en rencontre). */
+function kafkaE1Pose(s, k, cibles) {
+  if (!E(k, 1)) return;
+  // Version renforcée (Prydwen) : « When using an attack, 100% base chance… target takes 30% more DoT for 2 turns ».
+  if (s.enc) { for (const c of cibles) { const e = s.enc.slot(c); if (e && appliqueSi(s, k, 1, c)) e.kafkaE1 = 2; } } else s.g.kafkaE1 = 2;
+}
+/** ATQ de suivi du talent : sur la cible principale de l'attaque du coéquipier (texte du jeu). */
+function kafkaSuivi(s, k, cible = "boss") {
+  if (s.enc && !s.enc.slot(cible)) cible = "boss";
+  s.hit(k, k.atk * nv(k, 1.4, "Talent"), "light", [[cible, 1, 10]], { kind: "fua" });
+  stupefier(s, k, [cible]);
   reveAcheron(s); // Stupéfaction appliquée
-  if (T(k, 3)) s.detoner(0.8, "boss"); // trace « Épines » : l'ATQ de suivi fait exploser les DoT de sa cible à 80 %
-  if (E(k, 1)) s.g.kafkaE1 = 2;
+  kafkaE1Pose(s, k, [cible]);
+  if (T(k, 3)) s.detoner(0.8, cible); // trace « Épines » : DoT de la cible à 80 %, sans les retirer
   s.gain(k, 10);
 }
 function kafkaUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
     s.hit(a, a.atk * nv(a, 0.8, "Ultra"), "light", AOE(20), { kind: "ult" });
-    if (E(a, 1)) s.g.kafkaE1 = 2; // E1 : après chacune de ses attaques, DoT subis +30 % 2 tours
+    kafkaE1Pose(s, a, ["boss", "L", "R"]); // E1 : après chacune de ses attaques, DoT subis +30 % 2 tours
     stupefier(s, a, ["boss", "L", "R"]);
     reveAcheron(s);
     s.detoner(1.2);
@@ -3447,7 +3455,7 @@ KITS.kafka = {
       s.depensePC();
       const m = nv(a, 1.6, "BPSkill");
       s.hit(a, a.atk * m, "light", [["boss", 1, 20], ["L", nv(a, 0.6, "BPSkill") / m, 10], ["R", nv(a, 0.6, "BPSkill") / m, 10]], { kind: "skill" });
-      if (E(a, 1)) s.g.kafkaE1 = 2;
+      kafkaE1Pose(s, a, ["boss", "L", "R"]);
       // DoT de la cible à 75 %, des cibles adjacentes à 50 %.
       s.detoner(nv(a, 0.75, "BPSkill"), "boss");
       s.detoner(nv(a, 0.75, "BPSkill") * (0.5 / 0.75), "L");
@@ -3456,7 +3464,7 @@ KITS.kafka = {
       a.lastSkill = true;
     } else {
       s.hit(a, a.atk * nv(a, 1, "Normal"), "light", [["boss", 1, 10]], { kind: "basic" });
-      if (E(a, 1)) s.g.kafkaE1 = 2;
+      kafkaE1Pose(s, a, ["boss"]);
       s.gagnePC();
       s.gain(a, 20);
       a.lastBasic = true;
@@ -11004,6 +11012,7 @@ function tourEnnemi(s, e, CAP) {
   }
   s.tourEnnemiEnCours = null;
   if (e.epi > 0) e.epi -= 1;
+  if (e.kafkaE1 > 0) e.kafkaE1 -= 1; // Kafka E1 : 2 tours de la cible
   if (e.intrication) {
     const it = e.intrication;
     enc.blesser(e, it.v * Math.min(5, it.n));

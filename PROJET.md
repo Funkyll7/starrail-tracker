@@ -1084,6 +1084,10 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Moteur : jetons d'ordre d'action (enc.jetons) ; bossData lu avant les passifs ; VIT en Folie conservée après Emprisonnement / Enrager.
 - Vidéo de victoire (relevé des compteurs « Dégâts totaux ») : phase 1 de Hoolay ≈ 8 M cumulés (Hoolay + loups) en ~1 cycle, 13 événements > 370 k. Simulateur : mêmes ordres de grandeur par événement (350 k–1,2 M), mais ~2× moins d'événements par AV sur la vague 2 → Kafka 4 cycles à F = 1 (réel 2). Piste : fréquence des tours (VIT réelle des persos / des ennemis, actions supplémentaires) sur la vague 2.
 
+### 1.61.1 — Kafka
+- Talent (texte du jeu, version renforcée) : l'ATQ de suivi vise « la cible principale » de l'attaque du coéquipier ; avant, toujours l'ennemi central (« boss »). Trace « Épines » : DoT de CETTE cible déclenchés à 80 % sans être retirés (detoner). Stupéfaction posée sur cette cible.
+- E1 (Prydwen, version renforcée : « When using an attack, 100% base chance… target takes 30% more DoT for 2 turns ») : appliqué par ennemi touché (chance de base contre la RÉS aux effets), décompté au tour de la cible ; avant, un drapeau global valable pour tous les ennemis. Kafka · Hysilens · Black Swan · Gallagher : ~520 → ~560 AV à F = 1 (le global surestimait).
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,
