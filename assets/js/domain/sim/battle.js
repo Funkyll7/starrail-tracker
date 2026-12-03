@@ -10418,6 +10418,10 @@ class Rencontre {
     if (this.mode === "chaos" && this.iVague > 0 && this.iVague < this.vagues.length) {
       this.avancerCycles(this.s.t);
       this.finCycle = this.s.t + 150; // nouvelle vague : le cycle en cours repart à 150 VA
+      // Salle de l'oubli : « l'AV écoulée est remise à sa valeur initiale au début d'une nouvelle vague »
+      // (wiki fandom, Forgotten Hall) → chaque allié repart d'un tour complet. Exceptions documentées :
+      // le Moment d'Aha (wiki « Aha Instant ») et le compte à rebours de Khaslana ne sont pas remis à zéro.
+      for (const x of [...this.s.allies, ...(this.s.extra || [])]) if (x.alive && !x.parti && x !== this.s.aha && !x.khaslana) x.av = 10000 / x.spd;
     }
     if (this.iVague >= this.vagues.length) {
       this.finie = true;

@@ -1096,6 +1096,10 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Folie lunaire : Hoolay agit immédiatement à l'entrée (bannière « Action supplémentaire » et deux icônes de Hoolay en tête de l'ordre d'action sur la vidéo ; wiki, version (Complete)).
 - Lecture des repères de cycle de la vidéo de victoire (sablier 34 → 33 → 32 dans l'ordre d'action) : la vague 1 finit vers la fin du cycle 1 (≈ 150 AV) et le combat se termine dans le 4e cycle (≈ 420 AV). L'écran de fin affiche « Nœud 1 : Cycle 2 », qui est le RECORD du nœud (total 45 − 2 − 3 − 7 = 33 restants), pas cette run. Le jeu compte les cycles UTILISÉS (finir dans le 4e = 3) : cette run = 3 cycles (≈ 420 AV). Le simulateur compte de la même façon (cycles écoulés) et donne 4 à F = 1 (537–575 AV, fin dans le 5e cycle) : écart ≈ ×1,3 sur cette run typique (×2 sur le record). Le calage MoC/PF est fait sur des records (meilleures runs), d'où une partie du multiplicateur : à revoir avec des runs typiques.
 
+### 1.61.4 — nouvelle vague en Salle de l'oubli
+- Wiki fandom (Forgotten Hall) : « the Action Value elapsed will be reset to its initial value upon the start of a new wave or battle » ; HoYoLAB : le 1er cycle de chaque vague dure 150 AV. Le simulateur redonnait déjà 150 AV au cycle en cours, mais laissait les alliés à leur AV du moment : ils repartent maintenant d'un tour complet (10000 / VIT), sauf le Moment d'Aha (wiki « Aha Instant ») et Khaslana.
+- Run vidéo (Kafka) : vague 1 ≈ 150–160 AV, vague 2 ≈ 320 AV (150 + 100 + ~70) → 3 cycles utilisés. Simulateur F = 1 : vague 1 ≈ 175–185, vague 2 ≈ 370 → 4 cycles. Écart ≈ ×1,15 sur cette run. Équipe Phaénon (nœud 3) : 12 cycles simulés à F = 1 contre 7 réels → prochaine cible.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

@@ -1,11 +1,17 @@
 {
-  "version": "1.61.3",
+  "version": "1.61.4",
   "date": "2026-12-03",
   "notes": [
-    "Invocations : les loups de Hoolay ont les stats de la rencontre (454 k PV au lieu de 91 k).",
-    "Hoolay agit immédiatement en entrant en Folie lunaire."
+    "Salle de l'oubli : au début d'une nouvelle vague, chaque allié repart d'un tour complet (AV remise à zéro, règle du jeu)."
   ],
   "historique": [
+    {
+      "version": "1.61.4",
+      "date": "2026-12-03",
+      "notes": [
+        "Salle de l'oubli : au début d'une nouvelle vague, chaque allié repart d'un tour complet (AV remise à zéro, règle du jeu)."
+      ]
+    },
     {
       "version": "1.61.3",
       "date": "2026-12-03",
