@@ -83,7 +83,7 @@ async function rendreModes(ctx, corps, fixe = null) {
   const mode = index.modes.find((m) => m.id === (fixe || etat.mode)) || index.modes[0];
   etat.mode = mode.id;
   const data = await charger(`data/modes/${mode.fichier}`);
-  const sel = h("div", { class: "options" },
+  const sel = h("div", { class: "options base-selecteurs" },
     fixe ? null : h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Mode"),
       h("select", { onchange: (e) => { etat.mode = e.target.value; etat.saison = null; etat.etage = null; ctx.rafraichir(); } },
         index.modes.map((m) => h("option", { value: m.id, selected: m.id === mode.id }, m.nom)))));
@@ -103,7 +103,8 @@ async function rendreModes(ctx, corps, fixe = null) {
         `${s.nom}${s.dates ? ` (${dateCourte(s.dates.debut)} → ${dateCourte(s.dates.fin)})` : ""}${s === actuelle ? " — en cours" : ""}`)))));
 
   const etages = saison.etages || saison.niveaux || [];
-  const etage = etages.find((e) => e.id === etat.etage) || etages[etages.length - 1];
+  // Par défaut : le dernier étage « normal » (pas le nœud supplémentaire).
+  const etage = etages.find((e) => e.id === etat.etage) || etages.filter((e) => e.etage !== 99).pop() || etages[etages.length - 1];
   if (etage) etat.etage = etage.id;
   sel.append(h("label", { class: "champ" }, h("span", { class: "champ-label" }, mode.id === "arbitrage" ? "Niveau" : "Étage"),
     h("select", { onchange: (e) => { etat.etage = Number(e.target.value); ctx.rafraichir(); } },
@@ -117,20 +118,26 @@ async function rendreModes(ctx, corps, fixe = null) {
   }
   if (saison.buffsSecondaires && saison.buffsSecondaires.length) s.append(h("h4", {}, "Effets secondaires"), h("ul", { class: "liste-kit" }, saison.buffsSecondaires.map((b) => h("li", {}, h("b", {}, b.nom), " : ", b.texte))));
   if (etage) {
-    s.append(h("h3", {}, etage.nom));
-    const infos = [];
-    if (etage.cycles) infos.push(`${etage.cycles} cycles`);
-    if (etage.tours) infos.push(`${etage.tours} tours`);
-    if (etage.score) infos.push(`score de réussite ${nb(etage.score)}`);
-    if (etage.niveau) infos.push(`ennemis niv. ${etage.niveau}`);
-    if (infos.length) s.append(h("p", { class: "aide" }, infos.join(" · ")));
-    if (etage.objectifs && etage.objectifs.length) s.append(h("p", {}, h("b", {}, "Objectifs : "), etage.objectifs.join(" · ")));
-    if (etage.objectifSpecial) s.append(h("p", {}, h("b", {}, "Objectif spécial : "), etage.objectifSpecial));
-    if (etage.apres) s.append(h("p", { class: "aide" }, "Se débloque après le dernier étage de la saison."));
+    const niv = etage.niveau || ((etage.moities || [])[0] || {}).niveau;
+    s.append(h("div", { class: "donnees-entete" },
+      h("h3", {}, etage.nom),
+      h("div", { class: "donnees-puces" },
+        etage.cycles ? h("span", { class: "puce", title: "Limite de cycles pour l'étage" }, `⏱ ${etage.cycles} cycles max`) : null,
+        etage.tours ? h("span", { class: "puce" }, `⏱ ${etage.tours} tours`) : null,
+        etage.score ? h("span", { class: "puce", title: "Points à atteindre" }, `◎ ${nb(etage.score)} pts`) : null,
+        niv ? h("span", { class: "puce" }, `Ennemis niv. ${niv}`) : null,
+        etage.apres ? h("span", { class: "puce puce-or", title: "Se débloque après le dernier étage de la saison" }, "✦ Nœud supplémentaire") : null)));
+    if ((etage.objectifs && etage.objectifs.length) || etage.objectifSpecial) {
+      const lisible = (o) => String(o).replace(/Pas plus de 0 personnage à terre/, "Aucun personnage à terre");
+      s.append(h("ul", { class: "donnees-objectifs", "aria-label": "Objectifs" },
+        (etage.objectifs || []).map((o) => h("li", {}, h("span", { class: "obj-etoile", "aria-hidden": "true" }, "★"), lisible(o))),
+        etage.objectifSpecial ? h("li", { class: "obj-special" }, h("span", { class: "obj-etoile", "aria-hidden": "true" }, "✦"), lisible(etage.objectifSpecial)) : null));
+    }
     if (etage.buff && etage.buff.texte && etage.buff.texte !== (saison.buff && saison.buff.texte)) s.append(blocBuff("Effet de l'étage", etage.buff));
     for (const p of etage.particularites || []) s.append(blocBuff("Particularité", p));
-    (etage.moities || [{ faiblesses: etage.faiblesses, vagues: etage.vagues, niveau: etage.niveau }]).forEach((m, i, l) =>
-      s.append(blocMoitie(l.length > 1 ? `Moitié ${i + 1}` : "Ennemis", m, ennemis)));
+    const moities = etage.moities || [{ faiblesses: etage.faiblesses, vagues: etage.vagues, niveau: etage.niveau }];
+    s.append(h("div", { class: `donnees-moities${moities.length > 1 ? " deux" : ""}` },
+      moities.map((m, i, l) => blocMoitie(l.length > 1 ? `Équipe ${i + 1} — moitié ${i + 1}` : "Ennemis", m, ennemis))));
     if (etage.difficile) {
       const d = etage.difficile;
       s.append(h("h3", {}, d.nom || "Difficulté supérieure"));
@@ -150,9 +157,9 @@ function blocBuff(titre, b) {
 }
 
 function blocMoitie(titre, m, ennemis) {
-  const f = (m.faiblesses || []).map((e) => pastilleElement(elemSite(e)));
+  const f = (m.faiblesses || []).map((e) => imgElement(elemSite(e), "img-icone") || pastilleElement(elemSite(e)));
   return h("div", { class: "base-moitie" },
-    h("h4", {}, titre, f.length ? h("span", { class: "aide" }, "  faiblesses conseillées ", f) : null),
+    h("h4", { class: "moitie-titre" }, h("span", {}, titre), f.length ? h("span", { class: "moitie-faibles", title: "Éléments conseillés par le jeu" }, h("small", {}, "Faiblesses conseillées"), f) : null),
     (m.vagues || []).map((v, i, l) => h("div", { class: "vague-jeu" },
       h("p", { class: "vague-titre" }, l.length > 1 ? `Vague ${i + 1}` : "Ennemis", h("span", {}, `${v.length} ennemi${v.length > 1 ? "s" : ""}`)),
       rangeeEnnemis(compter(v), ennemis),

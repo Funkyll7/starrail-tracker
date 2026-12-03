@@ -1058,6 +1058,11 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - appliqueSi(s, src, base, cible) : RÉS aux effets réelle de la cible en rencontre (données du jeu), 40 % seulement pour le boss du modèle simple. Arcanes de Black Swan (talent, trace, E6) : chance de base par cible.
 - Énergie non fixe × (1 + régén.) : Gallagher E1, Moze E1, Jiaoqiu trace, Tribbie (départ + 1,5/cible), Robin talent, Sunday départ, Dahlia talent. Commentaire Luciole corrigé.
 
+### 1.59.0
+- UI : base.js (Données des modes + Base) : .base-selecteurs en grille, .donnees-entete (nom + pastilles cycles / points / niveau / nœud supplémentaire), .donnees-objectifs (★, ✦ pour l'objectif spécial, « Pas plus de 0 personnage à terre » → « Aucun personnage à terre »), moitiés côte à côte (.donnees-moities.deux), faiblesses conseillées en icônes, étage par défaut = dernier étage hors nœud 99. Réglages : .reglages-grille + pastille d'état GitHub + aide des sauvegardes. Accueil : cartes sur l'image de la saison (data/decors.json, repli = dernière image du mode). Menu des saisons ancré à gauche (Arbitrage, mobile).
+- Gallagher : soin du talent (Ivresse) × (1 + bonus de soins) ; compétence 1600 × (1 + bonus de soins) sans le ×1,4 hérité de la toute première version (il doublait le bonus de soins).
+- Calage, état F = 1 après 1.58 : MoC 30 cycles vs 12 réels (Kafka : morts en vague 1), PF 54 400 vs 91 640, AA aucune victoire (Cavalier I : vague 1 en 230 AV, puis Yabuli bloque l'équipe), AS n1 2429 vs 3752. Déficit de DGT global ×2–3 en mode rencontre : il faut l'écran « Statistiques de combat » (DGT par perso) d'un combat réel pour le localiser.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

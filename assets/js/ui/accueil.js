@@ -88,7 +88,13 @@ export function rendreAccueil(ctx, vue) {
       h("div", { class: "separateur-boss" }, h("span", {}, "Défi ultime")),
       boss)
   );
-  const index = { modes: [] };
+  const index = { modes: [], decors: null };
+  // Image officielle de la saison en cours (data/decors.json), sous un voile pour garder le texte lisible.
+  const fond = (m, s, voile) => {
+    const d = index.decors && index.decors[m.id];
+    const url = d && ((s && d[s.id]) || Object.values(d).filter((v) => typeof v === "string").pop());
+    return url ? `background-image: linear-gradient(180deg, ${voile}), url("${url}"); background-size: cover; background-position: center;` : "";
+  };
   const remplir = () => {
     vider(principaux);
     vider(boss);
@@ -101,7 +107,7 @@ export function rendreAccueil(ctx, vue) {
       ];
       const aller = () => ctx.aller(`mode-${m.id}`);
       if (m.boss) {
-        boss.append(h("button", { type: "button", class: "carte-boss", onclick: aller },
+        boss.append(h("button", { type: "button", class: "carte-boss avec-fond", style: fond(m, s, "rgba(20,12,6,.72), rgba(20,12,6,.88)"), onclick: aller },
           emblemeMode(m.id, "embleme embleme-boss"),
           h("div", { class: "carte-boss-textes" },
             h("p", { class: "surtitre" }, "Boss final"),
@@ -110,7 +116,7 @@ export function rendreAccueil(ctx, vue) {
             h("div", { class: "puces" }, puce("Se débloque après 3★ partout"), puce("Récompenses cosmétiques"))),
           h("span", { class: "btn btn-or" }, "Affronter")));
       } else {
-        principaux.append(h("button", { type: "button", class: "carte-mode", onclick: aller },
+        principaux.append(h("button", { type: "button", class: "carte-mode avec-fond", style: fond(m, s, "rgba(10,12,22,.55), rgba(10,12,22,.92)"), onclick: aller },
           emblemeMode(m.id),
           h("h3", {}, m.nom),
           h("p", { class: "carte-mode-saison" }, s ? s.nom : "—"),
@@ -124,6 +130,10 @@ export function rendreAccueil(ctx, vue) {
   remplir();
   charger("data/modes/index.json").then((d) => {
     index.modes = d.modes;
+    remplir();
+  }).catch(() => {});
+  charger("data/decors.json").then((d) => {
+    index.decors = d;
     remplir();
   }).catch(() => {});
 }

@@ -921,3 +921,46 @@ img, svg, video { max-width: 100%; }
 .fiche-stellaire input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #e9e4d6; transition: left .2s; }
 .fiche-stellaire input:checked { background: #c9a24a; }
 .fiche-stellaire input:checked::after { left: 20px; }
+/* Menu des saisons : ancré à gauche quand le bouton est à gauche (Arbitrage, mobile), jamais hors écran */
+.arb-entete .menu-jeu-liste { left: 0; right: auto; }
+@media (max-width: 760px) {
+  .menu-jeu-liste { left: 0; right: auto; width: min(360px, calc(100vw - 40px)); }
+}
+
+/* ===== Données des modes / Base : lisibilité ===== */
+.base-selecteurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 14px; align-items: end; }
+.base-selecteurs .champ { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.donnees-entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 12px 14px; margin: 4px 0 10px;
+  border: 1px solid rgba(227,191,134,.25); border-radius: 12px; background: linear-gradient(135deg, rgba(227,191,134,.08), rgba(0,0,0,.15)); }
+.donnees-entete h3 { margin: 0; font-size: 1.15rem; }
+.donnees-puces { display: flex; flex-wrap: wrap; gap: 6px; }
+.donnees-puces .puce { font-size: .8rem; color: var(--text); }
+.puce-or { border-color: rgba(227,191,134,.6); color: var(--gold-2, #f3d98b) !important; }
+.donnees-objectifs { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 4px; }
+.donnees-objectifs li { display: flex; gap: 10px; align-items: center; padding: 7px 12px; border-radius: 8px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.05); }
+.donnees-objectifs .obj-etoile { color: #f3c35b; font-size: 1rem; }
+.donnees-objectifs .obj-special { background: linear-gradient(90deg, rgba(150,110,255,.22), rgba(150,110,255,.05)); border-color: rgba(170,140,255,.35); }
+.donnees-objectifs .obj-special .obj-etoile { color: #c9b6ff; }
+.base-buff { border-left-color: #e3bf86; padding: .5rem .8rem; border-radius: 0 10px 10px 0; }
+.base-buff h4 { color: var(--gold-2, #f3d98b); font-size: .92rem; }
+.base-buff .base-texte { margin: .2rem 0; line-height: 1.45; }
+.donnees-moities { display: grid; gap: 14px; }
+.donnees-moities.deux { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+.donnees-moities .base-moitie { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.06); }
+.moitie-titre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin: 0 0 6px; }
+.moitie-faibles { display: inline-flex; align-items: center; gap: 4px; }
+.moitie-faibles small { color: var(--muted); font-weight: 400; margin-right: 4px; }
+.moitie-faibles .img-icone { width: 22px; height: 22px; }
+@media (max-width: 760px) { .donnees-moities.deux { grid-template-columns: 1fr; } .donnees-entete { padding: 10px; } }
+
+/* ===== Réglages : grille ===== */
+.reglages-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; align-items: start; }
+.reglages-grille > .carte { margin: 0; }
+.reglages-grille > .carte-large { grid-column: 1 / -1; }
+.reglages-grille h2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.etat-pastille { font-size: .72rem; font-weight: 500; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.etat-pastille.ok { border-color: rgba(110,200,140,.6); color: #8fe0a8; }
+@media (max-width: 760px) { .reglages-grille { grid-template-columns: 1fr; } }
+/* Accueil : cartes sur l'image officielle de la saison */
+.carte-mode.avec-fond, .carte-boss.avec-fond { text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.carte-mode.avec-fond .embleme { filter: drop-shadow(0 2px 8px rgba(0,0,0,.6)); }

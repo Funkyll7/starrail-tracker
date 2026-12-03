@@ -1,13 +1,23 @@
 {
-  "version": "1.58.0",
+  "version": "1.59.0",
   "date": "2026-12-03",
   "notes": [
-    "Bénédictions de la Mémoire du chaos lues (Turbulence mémorielle, DGT par type d'attaque, Tempête purificatrice, Tourbillon euphorique).",
-    "Fantômes : 4 bénédictions ajoutées ; Arbitrage : bénédiction du Roi et Fiction pure : bénédiction Fever choisies par simulation.",
-    "RÉS aux effets réelle de chaque ennemi ; arcanes de Black Swan en chance de base ; énergie non fixe multipliée par la régénération d'énergie.",
-    "Fiction pure : à 40 000 points, l'équipe la plus rapide l'emporte."
+    "Données des modes et Base : en-tête d'étage avec pastilles, objectifs en liste, moitiés côte à côte, dernier étage choisi par défaut.",
+    "Réglages en grille avec état de connexion ; accueil sur les images officielles des saisons.",
+    "Arbitrage sur mobile : le menu des saisons ne sort plus de l'écran.",
+    "Gallagher : soins de talent avec son bonus de soins, ×1,4 injustifié retiré de sa compétence."
   ],
   "historique": [
+    {
+      "version": "1.59.0",
+      "date": "2026-12-03",
+      "notes": [
+        "Données des modes et Base : en-tête d'étage avec pastilles, objectifs en liste, moitiés côte à côte, dernier étage choisi par défaut.",
+        "Réglages en grille avec état de connexion ; accueil sur les images officielles des saisons.",
+        "Arbitrage sur mobile : le menu des saisons ne sort plus de l'écran.",
+        "Gallagher : soins de talent avec son bonus de soins, ×1,4 injustifié retiré de sa compétence."
+      ]
+    },
     {
       "version": "1.58.0",
       "date": "2026-12-03",

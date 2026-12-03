@@ -1263,9 +1263,9 @@ export class Battle {
       if (rb && owner.name !== "robin") this.gain(rb, E(rb, 2) ? 3 : 2); // talent de Robin (E2 : +1), non fixe
       if (g.besot > 0) {
         const ga = this.get("gallagher");
-        this.heal(owner, nv(ga, 640, "Talent"));
+        this.heal(owner, nv(ga, 640, "Talent") * (1 + (ga.healB || 0))); // bonus de soins de Gallagher (texte : soin de Gallagher)
         // Trace « Santé ! » : Coup de fouet sur un ennemi ivre → le soin du talent s'applique aussi aux coéquipiers.
-        if (owner === ga && ga.fouet && kind === "basic" && T(ga, 3)) for (const x of this.allies) if (x !== ga) this.heal(x, nv(ga, 640, "Talent"));
+        if (owner === ga && ga.fouet && kind === "basic" && T(ga, 3)) for (const x of this.allies) if (x !== ga) this.heal(x, nv(ga, 640, "Talent") * (1 + (ga.healB || 0)));
       }
       if (lu && (lu.buffs.field || 0) > 0) {
         this.heal(owner, (lu.atk * nv(lu, 0.18, "Talent") + nv(lu, 240, "Talent")) * (1 + lu.healB));
@@ -3031,7 +3031,7 @@ KITS.gallagher = {
     const low = plusBas(s);
     if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(reserveSoin(low))) {
       s.depensePC();
-      s.heal(low, nv(a, 1600, "BPSkill") * 1.4 * (1 + a.healB));
+      s.heal(low, nv(a, 1600, "BPSkill") * (1 + a.healB));
       s.cibler(a, [low], true);
       s.gain(a, 30);
       a.lastSkill = true;

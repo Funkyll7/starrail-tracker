@@ -101,9 +101,9 @@ export function rendreReglages(ctx, racine) {
     location.reload();
   };
 
-  remplir(racine, 
+  remplir(racine, h("div", { class: "reglages-grille" },
     h("section", { class: "carte" },
-      h("h2", {}, "Enregistrement sur GitHub"),
+      h("h2", {}, "Enregistrement sur GitHub", h("span", { class: `etat-pastille ${sync.configure ? "ok" : ""}` }, sync.configure ? "Connecté" : "Local seulement")),
       h("p", { class: "aide" },
         `Le compte est écrit dans ${owner}/${repo} (${branch}) → ${path}. Sans jeton, tout reste dans ce navigateur (et l'export ci-dessous).`),
       sync.configure
@@ -122,11 +122,13 @@ export function rendreReglages(ctx, racine) {
             h("div", { class: "ligne" }, jeton, h("button", { class: "btn btn-primaire", type: "button", onclick: connecter }, "Connecter")))),
     h("section", { class: "carte" },
       h("h2", {}, "Sauvegardes"),
+      h("p", { class: "aide" }, "Télécharger : copie de ton compte. Fusionner : ajoute un compte.json exporté à celui-ci. Oublier : efface la copie gardée dans ce navigateur (rien n'est supprimé sur GitHub)."),
       h("div", { class: "ligne" },
         h("button", { class: "btn", type: "button", onclick: exporter }, "Télécharger compte.json"),
         h("label", { class: "btn" }, "Fusionner un fichier…", h("input", { type: "file", accept: "application/json,.json", hidden: true, onchange: importer })),
         h("button", { class: "btn btn-danger", type: "button", onclick: viderCache }, "Oublier la copie locale"))),
-    h("section", { class: "carte" },
+    carteVersion(),
+    h("section", { class: "carte carte-large" },
       h("h2", {}, `Boss simulé : ${boss.boss}`),
       h("p", { class: "aide" }, `${boss.mode} · ${boss.cycle} · Nœud ${boss.noeud}, difficulté ${boss.difficulte}. Score : ${boss.score.formule}.`),
       h("details", {}, h("summary", {}, "Mécaniques modélisées"), h("ul", {}, boss.mecaniques.map((m) => h("li", {}, m)))),
@@ -137,7 +139,7 @@ export function rendreReglages(ctx, racine) {
           h("thead", {}, h("tr", {}, ["Date", "Équipe", "Bonus", "Score", "AV", "Note"].map((t) => h("th", {}, t)))),
           h("tbody", {}, boss.runsReelles.map((r) =>
             h("tr", {}, h("td", {}, r.date), h("td", {}, r.equipe.join(" · ")), h("td", {}, BUFFS[r.buff]), h("td", {}, nb(r.score)), h("td", {}, nb(r.av)), h("td", {}, r.note || ""))))))),
-    carteVersion(),
+  ),
     h("p", { class: "aide pied" }, "Données de jeu : API Mihomo (vitrine publique du profil). Site non officiel, sans lien avec HoYoverse.")
   );
 }
