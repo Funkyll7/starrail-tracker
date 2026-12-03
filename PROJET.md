@@ -1088,6 +1088,9 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Talent (texte du jeu, version renforcée) : l'ATQ de suivi vise « la cible principale » de l'attaque du coéquipier ; avant, toujours l'ennemi central (« boss »). Trace « Épines » : DoT de CETTE cible déclenchés à 80 % sans être retirés (detoner). Stupéfaction posée sur cette cible.
 - E1 (Prydwen, version renforcée : « When using an attack, 100% base chance… target takes 30% more DoT for 2 turns ») : appliqué par ennemi touché (chance de base contre la RÉS aux effets), décompté au tour de la cible ; avant, un drapeau global valable pour tous les ennemis. Kafka · Hysilens · Black Swan · Gallagher : ~520 → ~560 AV à F = 1 (le global surestimait).
 
+### 1.61.2
+- Vidéo (Hoolay, passage phase 1 → 2) : avant, Arcanes ×61 + 11 autres malus (Stupéfaction, Faille du vent, Brûlure, Saignement…) ; juste après, Arcanes ×25 seulement. Rencontre : au changement de phase, DoT et malus de la cible supprimés (Kafka E1, Épiphanie compris), Arcanes ramenées à floor(min(50, n) / 2). Avant, tous les DoT restaient. Kafka · Hysilens · Black Swan · Gallagher : ~560 → ~590 AV à F = 1.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

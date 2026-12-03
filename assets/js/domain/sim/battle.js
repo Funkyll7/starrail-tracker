@@ -10692,6 +10692,16 @@ class Rencontre {
       e.broken = false;
       e.tough = e.toughMax;
       e.iSeq = 0;
+      // Changement de phase : les malus de la cible sont dissipés (vidéo du joueur, Hoolay 1036 : 12 icônes
+      // de malus avant, seules les Arcanes restent après). Arcanes : excédent au-delà de 50 dissipé puis
+      // cumuls divisés par 2 (61 → 25 sur la vidéo), comme après un tic.
+      for (const [k, d] of Object.entries(this.s.dots)) {
+        if (d.ennemi !== e) continue;
+        if (d.arc) d.n = Math.max(1, Math.floor(Math.min(50, d.n || 0) / 2));
+        else delete this.s.dots[k];
+      }
+      e.kafkaE1 = 0;
+      e.epi = 0;
       if (this.pa && this.pa.ecailles) e.ecailles = this.pa.ecailles.n; // Écailles réinitialisées au changement de phase
       this.s.say(`${e.nom} : phase ${e.phase}`);
       return;
