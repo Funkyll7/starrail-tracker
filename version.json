@@ -1,11 +1,17 @@
 {
-  "version": "1.60.2",
+  "version": "1.61.0",
   "date": "2026-12-03",
   "notes": [
-    "Black Swan : les cumuls d'Arcanes au-delà de 50 comptent dans les dégâts (version renforcée).",
-    "Fiction pure : calage ×1,5 → ×1,25."
+    "Hoolay codé : Soif de sang, Folie lunaire, Colère et Reflet sanglant, Invocation de la meute à VIT fixe 105 (valeurs du jeu et du wiki)."
   ],
   "historique": [
+    {
+      "version": "1.61.0",
+      "date": "2026-12-03",
+      "notes": [
+        "Hoolay codé : Soif de sang, Folie lunaire, Colère et Reflet sanglant, Invocation de la meute à VIT fixe 105 (valeurs du jeu et du wiki)."
+      ]
+    },
     {
       "version": "1.60.2",
       "date": "2026-12-03",

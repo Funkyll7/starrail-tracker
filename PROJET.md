@@ -1079,6 +1079,11 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Kafka · Hysilens · Black Swan · Gallagher : 577 → ~520 AV ; à F = 1 : 4 cycles (réel 2). La phase Hoolay reste ~2× plus lente qu'en jeu (Hoolay a une IA générique : Folie lunaire, Colère, meute à modéliser).
 - calage : fiction 1,5 → 1,25 (91 257 ≈ 91 640 ; mais Achéron plafonne à 40 000 contre 30 120 réel et Castorice fait 11 k contre 21,5 k : erreurs par équipe qui se compensent). chaos reste 1,5.
 
+### 1.61.0 — Hoolay
+- boss.json « Mukhtar guerrier borissien Hoolay » : meute (VIT fixe 105, agit dès l'apparition ; avant : un loup invoqué à CHAQUE tour de Hoolay, VIT 264) et folie (Soif de sang partagée, Folie lunaire à 6 : VIT +40 % Hoolay / +30 % loups, compte à rebours VIT fixe 105, meute retardée ; Colère 3 → 8 = Reflet sanglant, ramenée à 0 par les persos = robustesse −60 et Colère 4 ; Hoolay quitte la Folie en Rupture ; loups en Folie : 2 actions par tour pendant la Folie de Hoolay ; Dévore-lune en Folie : soin 40 % PV max). Sources : paramètres du jeu (Folie lunaire [0,4, 4, 6, 0,8], Hurlement à la lune [8, 3, 180, 4, 0,25]) recoupés avec le wiki fandom (Hoolay, Status Effect, Howling Casket). Reflet sanglant retiré de la rotation (uniquement par la Colère). Non chiffré, non modélisé : légère hausse de VIT de Hoolay par loup.
+- Moteur : jetons d'ordre d'action (enc.jetons) ; bossData lu avant les passifs ; VIT en Folie conservée après Emprisonnement / Enrager.
+- Vidéo de victoire (relevé des compteurs « Dégâts totaux ») : phase 1 de Hoolay ≈ 8 M cumulés (Hoolay + loups) en ~1 cycle, 13 événements > 370 k. Simulateur : mêmes ordres de grandeur par événement (350 k–1,2 M), mais ~2× moins d'événements par AV sur la vague 2 → Kafka 4 cycles à F = 1 (réel 2). Piste : fréquence des tours (VIT réelle des persos / des ennemis, actions supplémentaires) sur la vague 2.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

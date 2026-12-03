@@ -760,6 +760,7 @@ export class Battle {
     if (this.enc && this.enc.cfg.fever && attack && !dot && this.acteur === a) feverAttaque(this, a, kind);
     if (this.enc && this.enc.pa && attack && !dot) paAttaqueAllie(this, a);
     if (this.enc && this.enc.turb && attack && !dot && !a.mem) turbAction(this, a, kind);
+    if (this.enc && this.enc.folie && attack && !dot) folieAttaqueAllie(this, a, kind);
     let cr = a.cr + cr_bonus;
     let vulnProie = 0;
     let cd = a.cd + cd_bonus;
@@ -10218,6 +10219,73 @@ const RANGS_ELITE = new Set(["Elite", "LittleBoss", "BigBoss"]);
 /** Turbulence mémorielle : DGT réels par frappe en % des PV max [sbire, élite, boss] (MazeBuff ParamList). */
 const TURBULENCE_PCT = { 3030145: [0.12, 0.02, 0.012], 3030146: [0.12, 0.02, 0.012], 3030150: [0.12, 0.02, 0.012], defaut: [0.12, 0.02, 0.012] };
 
+/* --- Folie lunaire (Hoolay et Loups-soldats) — textes du jeu + wiki (fandom « Borisin Warhead: Hoolay »,
+ * « Status Effect ») : Soif de sang partagée (+1 par attaque de leur camp), Folie lunaire à 6 cumuls
+ * (Hoolay VIT +40 %, loups +30 %), compte à rebours à VIT fixe 105 qui la dissipe, Invocation de la meute
+ * retardée (AV remise à sa valeur de base). En Folie, Colère : 3 au départ, +1 par attaque de son camp
+ * (+1 de plus si c'est Hoolay), −1 par attaque d'un perso ; à 8 → Reflet sanglant de la chasse lupine ;
+ * ramenée à 0 par les persos → robustesse −60 et Colère à 4. Hoolay quitte la Folie quand il est en Rupture.
+ * Pendant la Folie de Hoolay, les loups en Folie agissent 2 fois par tour (Majesté du seigneur lupin) ;
+ * le Dévore-lune en Folie se soigne de 40 % de ses PV max après avoir attaqué. */
+function folieVit(e, m) {
+  const avant = e.spd;
+  e.folieMult = m;
+  e.spd = (e.vitBase || e.spd) * m;
+  if (e.av > 0 && avant > 0) e.av = (e.av * avant) / e.spd;
+}
+function folieDebut(s) {
+  const f = s.enc.folie, c = f.cfg;
+  for (const x of s.enc.champ) if (x.alive && x.capableFolie && !x.folieOn) { x.folieOn = true; folieVit(x, 1 + (x === f.chef ? c.vitChef : c.vitLoups)); }
+  f.soif = 0;
+  if (f.chef.folieOn) f.colere = c.colereDepart;
+  f.compte = { jeton: true, nom: "Compte à rebours de la Folie lunaire", spd: c.vitCompte, av: 10000 / c.vitCompte, actif: () => !!f.compte, agir: () => folieFin(s) };
+  s.enc.jetons = s.enc.jetons || [];
+  s.enc.jetons.push(f.compte);
+  if (f.chef.jetonMeute) f.chef.jetonMeute.av = 10000 / f.chef.jetonMeute.spd; // meute retardée
+  s.say("Folie lunaire");
+}
+function folieFin(s) {
+  const f = s.enc.folie;
+  for (const x of s.enc.champ) if (x.folieOn) { x.folieOn = false; folieVit(x, 1); }
+  s.enc.jetons = (s.enc.jetons || []).filter((j) => j !== f.compte);
+  f.compte = null;
+  s.say("Fin de la Folie lunaire");
+}
+function folieApresAttaque(s, e, CAP) {
+  const f = s.enc.folie, c = f.cfg;
+  if (!f.chef.alive && !s.enc.champ.some((x) => x.alive && x.capableFolie)) { f.soif = 0; return; }
+  if (e.folieOn && e.nom.startsWith(c.soinNom || "\u0000") && e.alive) e.hp = Math.min(e.max, e.hp + e.max * c.soin);
+  if (!f.compte) {
+    f.soif += 1;
+    if (f.soif >= c.seuilSoif) folieDebut(s);
+    return;
+  }
+  if (!f.chef.folieOn || !f.chef.alive) return;
+  f.colere += e === f.chef ? 2 : 1;
+  if (f.colere >= c.seuilColere) {
+    f.colere = 0;
+    const cap = CAP[c.coupColere];
+    if (cap && s.allies.some((a) => a.alive)) attaqueEnnemie(s, f.chef, cap);
+  }
+}
+function folieAttaqueAllie(s, a, kind) {
+  const f = s.enc.folie;
+  if (!f.compte || !f.chef.folieOn || !f.chef.alive) return;
+  const cle = `${s.t}|${a.name}|${kind}`;
+  if (f.vue === cle) return;
+  f.vue = cle;
+  if (f.colere <= 0) return;
+  f.colere -= 1;
+  if (f.colere === 0) {
+    const e = f.chef;
+    f.colere = f.cfg.colereRemise;
+    if (!e.broken) {
+      e.tough = Math.max(0, e.tough - f.cfg.robColere);
+      if (e.tough <= 0) s.enc.casser(e, a, null);
+    }
+  }
+}
+
 /** Turbulence mémorielle : une action du bon type ajoute des frappes (1 fois par action). */
 function turbAction(s, a, kind) {
   const tu = s.enc.turb;
@@ -10361,10 +10429,12 @@ class Rencontre {
     if (invocation) e.invocation = true;
     const CAP = this.cfg.capacites || {};
     e.phases = Math.max(1, ...(e.d.competences || []).map((id) => Math.max(1, ...((CAP[id] && CAP[id].phases) || [1]))));
+    const bd = this.cfg.boss && this.cfg.boss[e.nom];
+    if (bd) e.bossData = bd; // avant les passifs (ex. Invocation de la meute à VIT fixe)
     passifsEnnemi(this, e, (e.d.competences || []).map((id) => CAP[id]).filter(Boolean));
     if (this.pa) { e.armure = this.pa.armure || 0; e.ecailles = this.pa.ecailles ? this.pa.ecailles.n : 0; }
-    const bd = this.cfg.boss && this.cfg.boss[e.nom];
-    if (bd) e.bossData = bd;
+    if (bd && bd.folie) this.folie = { chef: e, cfg: bd.folie, soif: 0, colere: 0, compte: null };
+    if (this.folie && this.folie.cfg.capables.some((n) => e.nom.startsWith(n))) e.capableFolie = true;
     if (bd && bd.reducCumuls) e.reducCumuls = bd.reducCumuls.n;
     if (bd && bd.pvPartages && !this.partage) this.partage = e; // PV partagés avec les autres ennemis
     const co = this.cfg.corruption;
@@ -10691,6 +10761,7 @@ class Rencontre {
 
   /** Rupture de faiblesse d'un ennemi : retard de 25 %, DGT de rupture et effet de l'élément. */
   casser(e, par, elem) {
+    if (this.folie && e === this.folie.chef && e.folieOn) { e.folieOn = false; folieVit(e, 1); } // Hoolay quitte la Folie lunaire en Rupture
     const s = this.s;
     const g = e.partageAvec && e.partageAvec.gala;
     if (g && g.av < Infinity) g.av += (e.partageAvec.bossData.gala.retard * 10000) / g.spd; // Gala légèrement retardé
@@ -10939,7 +11010,7 @@ function tourEnnemi(s, e, CAP) {
     e.intrication = 0;
     if (!e.alive) return;
   }
-  if (e.prison) { e.prison = 0; e.spd = e.vitBase; }
+  if (e.prison) { e.prison = 0; e.spd = e.vitBase * (e.folieMult || 1); }
   if (e.broken) {
     e.broken = false;
     e.tough = e.toughMax; // sortie de Rupture : robustesse rétablie, puis l'ennemi agit
@@ -10953,12 +11024,14 @@ function tourEnnemi(s, e, CAP) {
   }
   for (const k of Object.keys(e.buffs)) if (--e.buffs[k] <= 0) delete e.buffs[k];
   if (enc.pa) {
-    if (e.enrage) { e.spd = e.vitBase; e.enrage = 0; } // Enrager : cumuls dissipés au début du tour
+    if (e.enrage) { e.spd = e.vitBase * (e.folieMult || 1); e.enrage = 0; } // Enrager : cumuls dissipés au début du tour
     e.perfection = 0;
     e.attaquesSubies = 0;
   }
   iaEnnemi(s, e, CAP);
-  for (let i = 1; i < (e.actions || 1) && e.alive && s.allies.some((a) => a.alive); i++) iaEnnemi(s, e, CAP); // action supplémentaire
+  if (s.enc.folie) folieApresAttaque(s, e, CAP);
+  const extra = (e.actions || 1) - 1 + (s.enc.folie && e.folieOn && e !== s.enc.folie.chef && s.enc.folie.chef.folieOn ? 1 : 0); // Majesté du seigneur lupin
+  for (let i = 0; i < extra && e.alive && s.allies.some((a) => a.alive); i++) { iaEnnemi(s, e, CAP); if (s.enc.folie) folieApresAttaque(s, e, CAP); } // action supplémentaire
   if (e.invocTour && e.alive) e.invocTour(); // unité d'invocation dans l'ordre d'action (approchée au tour du boss)
 }
 
@@ -10974,8 +11047,9 @@ function iaEnnemi(s, e, CAP) {
   const sansDgt = (c) => e.canal && /(Bascule de l'état Canal de récréation à l'état Canal de cours|Fait passer [^.]*en état de Canal de cours)/i.test(c.texte || "");
   const caps = (e.d.sequence && e.d.sequence.length ? e.d.sequence : e.d.competences || []).map((id) => CAP[id])
     .filter((c) => c && (!c.phases || !c.phases.length || c.phases.includes(e.phase)) && canalOK(e, c) && ((c.elem && c.params && c.params[0] > 0) || VERROU.test(c.texte || "") || sansDgt(c) || /Accorde une Barrière à une autre unité/i.test(c.texte || "")));
-  if (!caps.length) return;
-  const c = caps[e.iSeq % caps.length];
+  const capsOk = e.bossData && e.bossData.folie ? caps.filter((c) => c.id !== e.bossData.folie.coupColere && c.id !== e.bossData.folie.ravage) : caps;
+  if (!capsOk.length) return;
+  const c = capsOk[e.iSeq % capsOk.length];
   e.iSeq += 1;
   if (/Accorde une Barrière à une autre unité de son équipe/i.test(c.texte || "")) {
     const autres = s.enc.champ.filter((x) => x.alive && x !== e && !x.intouchable && !x.barrierePleine);
@@ -11408,6 +11482,7 @@ function runRencontre(s, CAP, limiteAV) {
     units.push(...ennemis);
     for (const x of enc.champ) if (x.alive && x.gala && x.gala.av < Infinity) units.push(x.gala);
     for (const x of enc.champ) if (x.alive && x.incub) units.push(x.incub);
+    for (const j of enc.jetons || []) if (j.actif()) units.push(j);
     if (!s.allies.some((a) => a.alive)) break;
     let u = units[0];
     for (const x of units) if (x.av < u.av) u = x;
@@ -11435,6 +11510,11 @@ function runRencontre(s, CAP, limiteAV) {
       s.acteur = null;
       galaFinAnnee(s, u.galaDe, CAP);
       u.av = 10000 / u.spd;
+    } else if (u.jeton) {
+      s.acteur = null;
+      u.av = 10000 / u.spd;
+      u.agir();
+      s.ultsPrets();
     } else if (u.incubDe) {
       s.acteur = null;
       parturition(s, u.incubDe);
@@ -11618,7 +11698,16 @@ function passifsEnnemi(enc, e, caps) {
     const ordre = /Ajoute [^.]+ à l'ordre d'action\.[^.]*invoque (?:un |une )?([^.]+?)(?: ou (?:un |une )?([^.]+?))?\./i.exec(t);
     if (ordre) {
       const noms = [ordre[1], ordre[2]].filter(Boolean).map((x) => x.trim());
-      e.invocTour = () => enc.invoquer(noms[Math.floor(enc.s.rand() * noms.length)], e);
+      const meute = e.bossData && e.bossData.meute;
+      if (meute) {
+        // Unité à part dans l'ordre d'action, VIT fixe (wiki : « Summon the Pack acts at a fixed 105 SPD,
+        // and it immediately takes action when Hoolay spawns »).
+        enc.jetons = enc.jetons || [];
+        const j = { jeton: true, nom: "Invocation de la meute", spd: meute.vit, av: meute.immediat ? 0 : 10000 / meute.vit, de: e,
+          actif: () => e.alive, agir: () => enc.invoquer(noms[Math.floor(enc.s.rand() * noms.length)], e) };
+        enc.jetons.push(j);
+        e.jetonMeute = j;
+      } else e.invocTour = () => enc.invoquer(noms[Math.floor(enc.s.rand() * noms.length)], e);
     }
   }
 }

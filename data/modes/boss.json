@@ -144,14 +144,32 @@
   }
  },
  "Mukhtar guerrier borissien Hoolay": {
-  "simule": "non (IA générique)",
+  "simule": "oui (Folie lunaire, Colère, meute)",
   "mecanique": "Folie lunaire : chaque attaque de son camp donne 1 Soif de sang (partagée) ; au seuil, Folie lunaire (VIT +, compte à rebours dans l'ordre d'action). En Folie : Colère +1 par attaque de son camp (+1 si c'est Hoolay), −1 par attaque d'un perso ; au seuil, Reflet sanglant de la chasse lupine (DGT massifs + Emprise de la peur) ; Colère à 0 par les persos → robustesse réduite (paramètre 180 = 60) et Colère remise à un nombre fixe. Phase 2 : Ravage de la terre (retarde tout le monde). Invocation de la meute dans l'ordre d'action (Loup-soldat), VIT + par loup ; retardée quand un ennemi entre en Folie lunaire. Paramètres du jeu : [0,4, 4, 6, 0,8], [8, 3, 180, 4, 0,25], [0, 0,15, 0,33].",
-  "aRelever": [
-   "Soif de sang nécessaire pour la Folie lunaire",
-   "Colère initiale, seuil de Reflet sanglant et valeur de remise à zéro",
-   "Bonus de VIT en Folie lunaire et par loup",
-   "VIT de « Invocation de la meute»"
-  ]
+  "meute": {
+   "vit": 105,
+   "immediat": true,
+   "source": "wiki fandom « Borisin Warhead: Hoolay » : Summon the Pack acts at a fixed 105 SPD, and it immediately takes action when Hoolay spawns ; AV remise à sa base quand Hoolay entre en Folie lunaire"
+  },
+  "folie": {
+   "capables": [
+    "Mukhtar guerrier borissien Hoolay",
+    "Loup-soldat"
+   ],
+   "seuilSoif": 6,
+   "vitChef": 0.4,
+   "vitLoups": 0.3,
+   "vitCompte": 105,
+   "colereDepart": 3,
+   "seuilColere": 8,
+   "colereRemise": 4,
+   "robColere": 60,
+   "coupColere": 203401005,
+   "ravage": null,
+   "soinNom": "Loup-soldat Dévore-lune",
+   "soin": 0.4,
+   "source": "jeu : Folie lunaire [0,4, 4, 6, 0,8] (VIT +40 %, 6 cumuls), Hurlement à la lune [8, 3, 180, 4, 0,25] (seuil 8, départ 3, robustesse 180/3 = 60, remise 4) ; wiki fandom : seuil 6, Colère 3 / 8 / 4, robustesse 60, VIT de Hoolay +40 % et des loups +30 % (Status Effect), compte à rebours VIT fixe 105 (Howling Casket : « from 105 to 60 »), loups en Folie : action supplémentaire chaque tour pendant la Folie de Hoolay, Eclipse (Dévore-lune) soigne 40 % de ses PV max. Non chiffré, non modélisé : légère hausse de VIT de Hoolay par loup présent."
+  }
  },
  "Messager de la mort : Cauchemar de l'Essaim": {
   "simule": "non (IA générique)",
