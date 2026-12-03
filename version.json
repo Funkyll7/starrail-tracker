@@ -1,13 +1,19 @@
 {
-  "version": "1.59.0",
+  "version": "1.60.0",
   "date": "2026-12-03",
   "notes": [
-    "Données des modes et Base : en-tête d'étage avec pastilles, objectifs en liste, moitiés côte à côte, dernier étage choisi par défaut.",
-    "Réglages en grille avec état de connexion ; accueil sur les images officielles des saisons.",
-    "Arbitrage sur mobile : le menu des saisons ne sort plus de l'écran.",
-    "Gallagher : soins de talent avec son bonus de soins, ×1,4 injustifié retiré de sa compétence."
+    "Simulation : les ultimes partent dès qu'ils sont chargés, après n'importe quelle action (comme le combat auto), au lieu d'attendre le tour de leur propriétaire.",
+    "Boss du nœud 2 de l'Apocalypse recalé en conséquence."
   ],
   "historique": [
+    {
+      "version": "1.60.0",
+      "date": "2026-12-03",
+      "notes": [
+        "Simulation : les ultimes partent dès qu'ils sont chargés, après n'importe quelle action (comme le combat auto), au lieu d'attendre le tour de leur propriétaire.",
+        "Boss du nœud 2 de l'Apocalypse recalé en conséquence."
+      ]
+    },
     {
       "version": "1.59.0",
       "date": "2026-12-03",

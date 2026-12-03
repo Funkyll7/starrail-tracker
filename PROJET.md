@@ -1063,6 +1063,12 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Gallagher : soin du talent (Ivresse) × (1 + bonus de soins) ; compétence 1600 × (1 + bonus de soins) sans le ×1,4 hérité de la toute première version (il doublait le bonus de soins).
 - Calage, état F = 1 après 1.58 : MoC 30 cycles vs 12 réels (Kafka : morts en vague 1), PF 54 400 vs 91 640, AA aucune victoire (Cavalier I : vague 1 en 230 AV, puis Yabuli bloque l'équipe), AS n1 2429 vs 3752. Déficit de DGT global ×2–3 en mode rencontre : il faut l'écran « Statistiques de combat » (DGT par perso) d'un combat réel pour le localiser.
 
+### 1.60.0 — ultimes « dès que prêts »
+- Trouvé grâce à la vidéo du joueur (MoC 1036 nœud 1 stellaire, Kafka · Hysilens · Black Swan · Gallagher) : en jeu, l'ultime de Hysilens part ~10 s après sa compétence et celui de Kafka juste après, pendant le tour ennemi ; le simulateur ne lançait un ultime qu'au tour de son propriétaire (énergie pleine à 63 AV, ultime à 115 AV). Battle.ultsPrets() : après chaque action (alliée, ennemie, boss), tout allié à énergie pleine lance son ultime (les conditions propres à chaque kit restent dans ult()).
+- Relevés vidéo, vague 1 (≈ 1 cycle en jeu) : ≈ 7,75 M de DGT cumulés (Hysilens compétence 452 k, ultime 1,01 M ; Kafka ultime 982 k, compétences 232–574 k ; tours ennemis avec DoT 276–570 k). Simulateur après correctif : 7,05 M à 143 AV, vague 1 finie entre 143 et 187 AV.
+- Écarts à F = 1 : MoC 30 → 21 cycles (réel 12 ; Kafka 12 → 4, réel 2), PF 54 400 → 60 989 (réel 91 640), AS n1 2429 → 2711 (réel 3752), AA toujours aucune victoire.
+- Boss AS nœud 2 (modèle simplifié) recalé : H × 4,5, K × 1,5 par rapport à ensembleOrigine (erreur 181, records dans la plage).
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

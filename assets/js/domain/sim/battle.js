@@ -2062,6 +2062,7 @@ export class Battle {
       if (u === this.boss) {
         this.bossTurn();
         this.boss.av = 10000 / this.boss.spd;
+        this.ultsPrets();
       } else if (u === this.armu) {
         this.armTurn();
         this.armu.av = 10000 / this.armu.spd;
@@ -2070,7 +2071,7 @@ export class Battle {
         ahaInstant(this);
         this.acteur = null;
         if (u.av <= 0) u.av = 10000 / u.spd;
-      } else this.tourAllie(u);
+      } else { this.tourAllie(u); this.ultsPrets(); }
       if (reB && !this.g.reSoinTour) {
         // Premier bouclier accordé pendant ce tour → +1 d'entrain (et Rythme s'il protège Robin / les Gazouilleurs).
         const apres = this.allies.map((x) => x.shield || 0).concat(this.gaz ? [this.gaz.shield || 0] : []);
@@ -2251,6 +2252,24 @@ export class Battle {
       const c = this.allies.filter((x) => x !== u && x.energy !== null && x.ecost && x.energy < 0.5 * x.ecost);
       if (c.length) this.choice(c).energy += u.lcQuid;
     }
+  }
+
+  /**
+   * Combat auto du jeu : un ultime chargé part dès qu'une action se termine (alliée ou ennemie),
+   * sans attendre le tour de son propriétaire. Chaque kit garde ses propres conditions dans ult().
+   */
+  ultsPrets() {
+    if (this.enUlts) return;
+    this.enUlts = true;
+    for (const x of this.allies) {
+      if (!x.alive || x.parti || x.mem || !KITS[x.name] || typeof KITS[x.name].ult !== "function") continue;
+      if (x.energy === null || x.energy === undefined || !x.ecost || x.energy < x.ecost) continue;
+      const av = this.acteur;
+      this.acteur = x;
+      KITS[x.name].ult(this, x);
+      this.acteur = av;
+    }
+    this.enUlts = false;
   }
 
   finTour(u) {
@@ -11421,13 +11440,14 @@ function runRencontre(s, CAP, limiteAV) {
       if (s.g.tech) for (const m of s.g.tech) if (u === enc.slot("boss")) m.n -= 1;
       tourEnnemi(s, u, CAP);
       if (u.alive) u.av = 10000 / u.spd + Math.max(0, u.av);
+      s.ultsPrets();
     } else if (u === s.aha) {
       s.acteur = u;
       if (enc.surge > 0) feverFin(s); // la Ferveur dure jusqu'au Moment d'Aha suivant
       ahaInstant(s);
       s.acteur = null;
       if (u.av <= 0) u.av = 10000 / u.spd;
-    } else s.tourAllie(u);
+    } else { s.tourAllie(u); s.ultsPrets(); }
     // Contre-attaques différées (Contre de couple du Serpentes volans) et placement après Incubation.
     while (enc.contres && enc.contres.length && s.allies.some((a) => a.alive)) {
       const e = enc.contres.shift();

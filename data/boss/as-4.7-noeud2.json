@@ -29,18 +29,18 @@
   "note": "PV effectifs du boss par phase (H), cumuls de bulle retirés par attaque (K) et soin du Parfum (Hh) ne sont pas publiés : ils sont calés sur les runs réelles ci-dessous (tools/calibrate.mjs). On simule avec les trois jeux et on regroupe. `ensembleOrigine` = calage avant la correction des kits, multiplié par `facteurs`.",
   "ensemble": [
    {
-    "H": 8200000,
-    "K": 4.5,
+    "H": 9000000,
+    "K": 3.0,
     "Hh": 0.05
    },
    {
-    "H": 10250000,
-    "K": 4.5,
+    "H": 11250000,
+    "K": 3.0,
     "Hh": 0.05
    },
    {
-    "H": 6150000,
-    "K": 3.375,
+    "H": 6750000,
+    "K": 2.25,
     "Hh": 0.05
    }
   ],
@@ -62,10 +62,10 @@
    }
   ],
   "facteurs": {
-   "H": 4.1,
-   "K": 2.25,
-   "date": "2026-12-01",
-   "raison": "points de compétence façon combat auto (DPS d'abord) ; erreur 181 (avant 213 avec H×4) — H×4,2 K×2,1 fait 148 mais sort les deux records de la plage"
+   "H": 4.5,
+   "K": 1.5,
+   "date": "2026-12-03",
+   "raison": "ultimes lancés dès qu'ils sont chargés (combat auto) : erreur 181, les deux records restent dans la plage p10–p90 ; H×6 K×1,75 fait 37 mais sort les records"
   }
  },
  "runsReelles": [
