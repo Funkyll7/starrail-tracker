@@ -1044,6 +1044,9 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 ### 1.56.2
 - blocSimulation(ctx, mode, saison, etage, forcee) : avec forcee, le segment Normale/Stellaire est masqué et la difficulté imposée ; la fiche d'étage passe celle du curseur « Nœud stellaire ». L'onglet Données garde le segment.
 
+### 1.57.0
+- equipement.js TOP = 3 : croisement final 3 meilleurs sets × 3 meilleurs cônes (au lieu de 9 sets × tous les cônes). Mesure Fiction pure (compte de data/compte.json, équipes fixées) : 733 → 520 évaluations pour 8 persos, ~3,7 s → ~2,9 s ; la recherche d'équipes (~134 s) reste l'essentiel du temps.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

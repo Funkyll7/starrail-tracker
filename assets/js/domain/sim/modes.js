@@ -134,7 +134,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
  * combinaison d'équipes disjointes, puis simulation finale (p10 / médiane / p90).
  * ------------------------------------------------------------------------------------------ */
 import { equipePourSim, coneDe } from "./profils.js";
-import { optimiserMembre, resoudre, cleHypo, libelleHypo, candidatsMembre } from "./equipement.js";
+import { optimiserMembre, resoudre, cleHypo, libelleHypo, candidatsMembre, TOP } from "./equipement.js";
 import { vivier } from "./recherche.js";
 import { CONES, VOIE_KIT, coneParId } from "./catalogue-cones.js";
 
@@ -342,7 +342,7 @@ export function optimiserMembreMode(args, { k, id, membres, fin = Infinity, nTri
 /** Nombre d'évaluations du tri + du croisement pour un perso (pour la barre de progression). */
 export function essaisMembre(p, inventaire) {
   const c = candidatsMembre(p, inventaire);
-  return 1 + c.cavernes.length + c.planaires.length + c.cones.length + 9 + 25 + 1;
+  return 1 + c.cavernes.length + c.planaires.length + c.cones.length + 9 + TOP * TOP + 1;
 }
 
 /**

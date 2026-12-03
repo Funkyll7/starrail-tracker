@@ -20,7 +20,7 @@ import { kitPour, coneDe } from "./profils.js";
 import { candidatsCaverne, PLANAIRES, lireConfig, configVersSets, libelleConfig, memeCaverne } from "./sets.js";
 import { coneParId } from "./catalogue-cones.js";
 
-export const TOP = Infinity; // tous les sets × tous les cônes retenus au tri sont croisés (plus de coupe à 5)
+export const TOP = 3; // croisement final : les 3 meilleurs sets × les 3 meilleurs cônes de chaque perso
 
 /** Clé courte d'une hypothèse (cache des évaluations). */
 export function cleHypo(h) {
@@ -88,7 +88,7 @@ export function optimiserMembre({ id, k, membres, personnages, inventaire, evalu
     const s = actuel ? undefined : setsDe(c.cfg, a.caverne, b.planaire);
     sets.push({ sets: s, note: actuel ? eval_(null, nCroise) : eval_({ sets: s }, nCroise) });
   }
-  // 3. Croisement 5 sets × 5 cônes.
+  // 3. Croisement : 3 meilleurs sets × 3 meilleurs cônes.
   const combos = [];
   for (const s of meilleurs(sets)) for (const x of meilleurs(con)) {
     const hypo = {};

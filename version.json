@@ -1,10 +1,17 @@
 {
-  "version": "1.56.2",
+  "version": "1.57.0",
   "date": "2026-12-03",
   "notes": [
-    "Recherche des meilleures équipes dans la fiche : plus de choix Normale/Stellaire, elle suit le curseur « Nœud stellaire »."
+    "Simulation au maximum : pour chaque perso, seuls les 3 meilleurs sets et les 3 meilleurs cônes sont croisés."
   ],
   "historique": [
+    {
+      "version": "1.57.0",
+      "date": "2026-12-03",
+      "notes": [
+        "Simulation au maximum : pour chaque perso, seuls les 3 meilleurs sets et les 3 meilleurs cônes sont croisés."
+      ]
+    },
     {
       "version": "1.56.2",
       "date": "2026-12-03",
