@@ -1047,6 +1047,9 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 ### 1.57.0
 - equipement.js TOP = 3 : croisement final 3 meilleurs sets × 3 meilleurs cônes (au lieu de 9 sets × tous les cônes). Mesure Fiction pure (compte de data/compte.json, équipes fixées) : 733 → 520 évaluations pour 8 persos, ~3,7 s → ~2,9 s ; la recherche d'équipes (~134 s) reste l'essentiel du temps.
 
+### 1.57.1
+- Régression de 1.56.1 sur mobile : min-height 0 laissait le panneau (flex colonne) rétrécir à 400 px, la liste des persos recouvrait « Simuler ». flex-shrink 0 sur .salle-panneau et .fiche-roster dans le bloc mobile.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

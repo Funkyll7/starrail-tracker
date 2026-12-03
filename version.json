@@ -1,10 +1,17 @@
 {
-  "version": "1.57.0",
+  "version": "1.57.1",
   "date": "2026-12-03",
   "notes": [
-    "Simulation au maximum : pour chaque perso, seuls les 3 meilleurs sets et les 3 meilleurs cônes sont croisés."
+    "Téléphone : la liste des persos ne recouvre plus la zone de simulation de la fiche."
   ],
   "historique": [
+    {
+      "version": "1.57.1",
+      "date": "2026-12-03",
+      "notes": [
+        "Téléphone : la liste des persos ne recouvre plus la zone de simulation de la fiche."
+      ]
+    },
     {
       "version": "1.57.0",
       "date": "2026-12-03",
