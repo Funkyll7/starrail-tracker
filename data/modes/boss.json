@@ -10,7 +10,7 @@
    "reduc": 0.98,
    "pool": 0.2,
    "rupture": true,
-   "source": "guide hsrtierlist 4.6 : barrière sous 70 % des PV ; jeu (Barrière hémato-encéphalique, paramètres 0,3 / 0,2 / 0,98) : DGT subis −98 %, barrière = 20 % des PV max (hypothèse sur le sens de 0,2) ; wiki : dissipée → Rupture de faiblesse immédiate. Comidégâts (Allégresse) : non réduits contre la barrière (le jeu dit « efficacité considérablement accrue », sans chiffre)."
+   "source": "guide hsrtierlist 4.6 : barrière sous 70 % des PV ; jeu (Barrière hémato-encéphalique, paramètres 0,3 / 0,2 / 0,98) : DGT subis −98 %, barrière = 20 % des PV max (hypothèse sur le sens de 0,2) ; wiki : dissipée → Rupture de faiblesse immédiate. Comidégâts (Allégresse) : non réduits contre la barrière (le jeu dit « efficacité considérablement accrue », sans chiffre). — 1.60.1 : la jauge encaisse les DGT normalement (la réduction de 98 % protège les PV derrière elle) ; avant, la jauge était elle-même réduite de 98 %, ce qui rendait Yabuli quasi invulnérable."
   },
   "simule": "partiel",
   "aRelever": [

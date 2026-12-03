@@ -1069,6 +1069,11 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Écarts à F = 1 : MoC 30 → 21 cycles (réel 12 ; Kafka 12 → 4, réel 2), PF 54 400 → 60 989 (réel 91 640), AS n1 2429 → 2711 (réel 3752), AA toujours aucune victoire.
 - Boss AS nœud 2 (modèle simplifié) recalé : H × 4,5, K × 1,5 par rapport à ensembleOrigine (erreur 181, records dans la plage).
 
+### 1.60.1
+- calage.json parMode : chaos 2 → 1,5 et fiction 2 → 1,5 (à ×1,5 : MoC 12 cycles = réel 12 ; PF 92 027 ≈ réel 91 640). Ombre (nœud 1) 2,5 et Arbitrage 3 inchangés : AS n1 3147 à ×2 (réel 3752) ; Arbitrage aucune victoire même sans plafond (Cavalier I : morts en phase Yabuli, ~8 M de DGT / 250 AV contre 11–16 M en jeu).
+- Yabuli : la jauge de Barrière hémato-encéphalique (20 % des PV max, hypothèse) encaisse les DGT normalement ; la réduction de 98 % protège les PV derrière elle. Avant, la jauge était réduite de 98 % (≈ ×50 de PV effectifs).
+- Pistes restantes : AS n1 (Aha · Louve Niv. 999 · Yao Guang · Dan Heng PT), Arbitrage (phase 2 de Yabuli « PV max +100 % » à confirmer sur les Cavaliers, Germes, survie), Castorice en PF (12 k contre 21,5 k réel).
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

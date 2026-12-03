@@ -1,12 +1,20 @@
 {
  "facteurDegats": 16,
- "date": "2026-12-02",
+ "date": "2026-12-03",
  "source": "Runs réelles de l'Ombre apocalyptique 4.7 (difficulté 4) : nœud 1 3752 (Aha / Louve d'argent Niv. 999 / Yao Guang / Dan Heng • PT), nœud 2 2849, 2745 (Castorice / Mem / Tribbie / Luocha) et 2368 (Castorice / Sunday / Mem / Luocha). Mémoire du chaos « Loi du plus fort » stellaire : 2 / 3 / 7 cycles (12) ; Fiction pure « Fiction devenue réalité » stellaire : 21 520 / 30 120 / 40 000 points (captures du 2026-12-02). Équipes réelles de la Fiction pure : Castorice / Mem / Tribbie / Luocha (bénédiction Fan de devinettes), Achéron / Hysilens / Kafka / Robin, Louve d'argent Niv. 999 / Aha / Yao Guang / Dan Heng • PT. Équipes réelles de la Mémoire du chaos : Kafka / Hysilens / Black Swan / Gallagher, Louve d'argent Niv. 999 / Aha / Yao Guang / Aventurine, Phaénon / Robin / Sunday / Dan Heng • PT. Arbitrage « Niveau caché » : Cavalier I ≤ 2 cycles (Aha / Louve d'argent Niv. 999 / Yao Guang / Aventurine), Cavalier II 5-6 cycles avec corruption 4 (Achéron / Kafka / Gallagher / Black Swan), Cavalier III 5-6 cycles (Phaénon / Dan Heng • PT / Robin / Sunday), Échec et mat niv. 100 corruption 4 : 2 cycles (Louve d'argent Niv. 999 / Aha / Yao Guang / Dan Heng • PT).",
  "note": "Multiplicateur appliqué aux DGT des alliés dans le mode « rencontre » (vrais ennemis du jeu). Il ne devrait pas exister : il compense un écart encore inexpliqué entre nos DGT et le jeu (la formule elle-même suit celle du jeu, vérifiée le 2026-12-02 : bonus additionnés dans chaque catégorie, catégories multipliées entre elles). Recalé le 2026-12-02 (v1.38.0) avec la vraie durée des cycles (Mémoire du chaos : le cycle en cours repart à 150 VA à chaque nouvelle vague ; Arbitrage : 1er cycle de 300 VA, gardé entre les vagues ; Fiction pure : 150 puis 100, sans remise à zéro) : Mémoire du chaos ×6 (2 / 4 / 4 pour 2 / 3 / 7), Fiction pure ×4 (21 050 / 40 000 / 40 000 pour 21 520 / 30 120 / 40 000), Arbitrage ×3 (Cav I 1 pour ≤ 2, Cav II 6 avec défaites pour 5-6, Cav III 0 pour 5-6, Échec et mat 2 pour 2), Ombre ×42 (modèle de boss à part). Historique : ×13 / ×6 / ×8 (v1.36), ×8 / ×4 / ×4 (v1.37). Recalé le 2026-12-02 (v1.44.0) après corrections de kits et de données : DoT par ennemi en mode rencontre (Arcanes du Cygne noir, zone de Hysilens 8 DGT par cible, 2e instance d'état de Hysilens E1, détonations de Kafka par cible, Érosion de Juste de la patience, « DoT subis » en vulnérabilité), soigneurs qui soignent en urgence sous 50 % de PV, PV et ATQ des ennemis de l'Arbitrage (table InfiniteEliteGroup du jeu : PV ×4 à ×13, ATQ ×1,1, auparavant ×1). À ×1 : Mémoire du chaos 6 / 5 / 13 cycles (réel 2 / 3 / 7), Fiction pure 54 000 (réel 91 640). Nouveau calage : Mémoire du chaos ×2 (2 / 2 / 8 pour 2 / 3 / 7), Fiction pure ×2 (11 885 / 33 250 / 40 000 pour 21 520 / 30 120 / 40 000), Arbitrage ×3 (Cav I 2 pour ≤ 2, Cav III 4 pour 5-6, Échec et mat 3 pour 2 ; Cav II perd encore : l'équipe d'Achéron meurt sous les DGT de Murata), Ombre ×42 inchangé (mécaniques de saison de l'Ombre pas encore en mode rencontre). v1.46.0 : Ombre nœud 2 (Guide de la putréfaction) joué par le modèle dédié du boss avec ses PV du jeu (29,7 M), sans aucun multiplicateur : 2 418 / 2 337 points pour 2 745-2 849 / 2 368 réels. Nœud 1 (bénédictions maintenant appliquées) : ×2,5 (2 429 points à ×1 pour 3 752).",
  "parMode": {
   "ombre": 2.5,
-  "chaos": 2,
-  "fiction": 2,
+  "chaos": 1.5,
+  "fiction": 1.5,
   "arbitrage": 3
- }
+ },
+ "historique": [
+  {
+   "date": "2026-12-03",
+   "chaos": "2 → 1,5",
+   "fiction": "2 → 1,5",
+   "raison": "ultimes lancés dès qu'ils sont chargés (1.60.0) : à ×1,5, MoC 12 cycles (réel 12), PF 92 027 points (réel 91 640) ; AS nœud 1 et Arbitrage inchangés"
+  }
+ ]
 }

@@ -1,11 +1,19 @@
 {
-  "version": "1.60.0",
+  "version": "1.60.1",
   "date": "2026-12-03",
   "notes": [
-    "Simulation : les ultimes partent dès qu'ils sont chargés, après n'importe quelle action (comme le combat auto), au lieu d'attendre le tour de leur propriétaire.",
-    "Boss du nœud 2 de l'Apocalypse recalé en conséquence."
+    "Calage réduit : Mémoire du chaos et Fiction pure passent de ×2 à ×1,5 grâce au correctif des ultimes.",
+    "Yabuli (Arbitrage) : la barrière encaisse les dégâts normalement."
   ],
   "historique": [
+    {
+      "version": "1.60.1",
+      "date": "2026-12-03",
+      "notes": [
+        "Calage réduit : Mémoire du chaos et Fiction pure passent de ×2 à ×1,5 grâce au correctif des ultimes.",
+        "Yabuli (Arbitrage) : la barrière encaisse les dégâts normalement."
+      ]
+    },
     {
       "version": "1.60.0",
       "date": "2026-12-03",

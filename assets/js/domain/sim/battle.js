@@ -10514,7 +10514,9 @@ class Rencontre {
         return;
       }
       if (e.barriere > 0) {
-        const vs = ela ? d : d * (1 - bar.reduc);
+        // La barrière est une jauge (20 % des PV max) qui encaisse les DGT ; c'est derrière elle que les PV
+        // ne subissent presque rien (−98 %). Ancienne lecture (jauge elle-même réduite de 98 %) : ×50 de PV effectifs.
+        const vs = d;
         e.barriere -= vs;
         if (e.barriere <= 0) {
           e.barriere = 0;
