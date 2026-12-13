@@ -1299,6 +1299,7 @@ export class Battle {
       }
     }
     this.check();
+    if (attack && owner.name !== "acheron" && this.has("acheron")) acheronEx(this, targets.map((t) => t[0]));
     if (attack && owner.name !== "kafka" && this.has("kafka") && !a.dotEnCours) {
       const k = this.get("kafka");
       if (k.fua > 0 && !this.fuaKafkaEnCours) {
@@ -2472,11 +2473,12 @@ function unit(name, elem, st, extra = {}) {
   const aggro = Number.isFinite(st.aggro) ? st.aggro : (idJeu && AGGRO[idJeu]) || 100;
   if (!extra.voie && idJeu && KITS_AUTO[idJeu]) extra.voie = KITS_AUTO[idJeu].voie;
   const renforce = st.renforce !== false;
+  const ex = st.exEidolon === true; // eidolon d'affinité « Ex » (Achéron, Jing Yuan, Dan Heng • IL)
   const traces = st.traces || null; // { 1: false, … } : traces majeures désactivées (A2 = 1, A4 = 2, A6 = 3)
   const lvComp = st.niveauxComp && Object.keys(st.niveauxComp).length ? { ...st.niveauxComp } : null; // niveaux de compétence réglés
   const bhp = Number.isFinite(st.bhp) ? st.bhp : v.hp * 0.45;
   const bdef = Number.isFinite(st.bdef) ? st.bdef : v.df * 0.45;
-  return new U({ name, elem, ...v, cr, hp0: v.hp, batk, bhp, bdef, healB, sacerdos, fleur, vitBase, scaleAtk, eid, idJeu, niv, lvComp, aggro, renforce, traces, ...extra });
+  return new U({ name, elem, ...v, cr, hp0: v.hp, batk, bhp, bdef, healB, sacerdos, fleur, vitBase, scaleAtk, eid, idJeu, niv, lvComp, aggro, renforce, ex, traces, ...extra });
 }
 
 /** Change la VIT d'une unité en conservant la part de jauge déjà parcourue. */
@@ -3311,6 +3313,30 @@ function reveAcheron(s) {
   const ac = s.get("acheron");
   if (ac && ac.alive) ac.stacks = Math.min(9, (ac.stacks || 0) + 1);
 }
+/**
+ * Eidolon d'affinité d'Achéron « Regard omniscient » (jeu 4.7, AvatarExRankConfig 130801, params 3 / 1 / 1 / 0,8) :
+ * après qu'un coéquipier a attaqué une cible sous Étreinte écarlate, ATQ de suivi 300 % ATQ sur tous les
+ * ennemis puis 6 frappes de 80 % sur des ennemis aléatoires ; +1 Rêve flétri et +1 Étreinte écarlate.
+ * Ses DGT sont considérés comme des DGT d'ultime (bonus d'ultime, E4, Abîme), pas comme des DGT d'ATQ de
+ * suivi. 1 fois par tour, compteur remis à zéro au début du tour d'Achéron.
+ * Étreinte écarlate : le simulateur ne suit pas les cumuls ennemi par ennemi ; la cible principale en
+ * porte tant qu'Achéron a des points de Rêve flétri (chaque point gagné en pose un, l'ultime les retire).
+ * Robustesse retirée par cette attaque : non publiée, 10 sur chaque ennemi supposés.
+ */
+function acheronEx(s, cibles) {
+  const ac = s.get("acheron");
+  if (!ac || !ac.alive || !ac.ex || ac.exFait || s.exAchEnCours) return;
+  if (!(ac.stacks > 0) || !cibles.includes("boss")) return;
+  s.exAchEnCours = true;
+  ac.exFait = true;
+  const mult = abime(s, ac);
+  const alea = () => (s.enc ? s.choice(s.enc.vivants()) || "boss" : s.choice(["boss", "L", "R"]));
+  s.hit(ac, ac.atk * 3, "light", AOE(10), { kind: "ult", extra_mult: mult, attack: true });
+  for (let i = 0; i < 6; i++) s.hit(ac, ac.atk * 0.8, "light", [[alea(), 1, 0]], { kind: "ult", extra_mult: mult, attack: false });
+  ac.stacks = Math.min(9, ac.stacks + 1);
+  s.say("Achéron ATQ de suivi (eidolon d'affinité)");
+  s.exAchEnCours = false;
+}
 /** Trace « Abîme » : 1 ou 2 persos de la Nihilité en plus → ×1,15 / ×1,6 (E2 : un de moins requis). */
 function abime(s, a) {
   if (!T(a, 2)) return 1;
@@ -3321,6 +3347,7 @@ KITS.acheron = {
   make: (s, st) => unit("acheron", "light", st, { energy: null, stacks: st.traces && st.traces[1] === false ? 0 : 5 }), // trace « Démon écarlate »
   ult: achUlt,
   turn(s, a) {
+    a.exFait = false; // eidolon d'affinité : compteur remis à zéro au début de son tour
     achUlt(s, a);
     if (!s.peutPC()) {
       s.hit(a, a.atk * nv(a, 1, "Normal"), "light", [["boss", 1, 10]], { kind: "basic", extra_mult: abime(s, a), commeUlt: E(a, 6), ignore_weak: E(a, 6) });

@@ -1023,3 +1023,19 @@ img, svg, video { max-width: 100%; }
 .eclat-nom { font-size: clamp(.62rem, 2.2vw, .8rem); text-align: center; line-height: 1.2; color: var(--muted); max-width: 100%; hyphens: auto; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding: 0 .1rem; }
 .eclat.on .eclat-nom { color: var(--text); }
 .eido-icone { width: 22px; height: 22px; vertical-align: middle; margin-right: .3rem; border-radius: 50%; background: #1a1a22; }
+/* éclats d'eidolon du jeu (illustrations propres à chaque eidolon) */
+.eclat-vrai { position: relative; display: block; width: min(100%, 140px); aspect-ratio: 1; }
+.eclat-vrai .eclat-verrou { z-index: 1; }
+.eclat-num, .eclat-nom { position: relative; z-index: 1; }
+.eclat-vrai img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: transform .15s, filter .15s;
+  filter: grayscale(1) brightness(.35) drop-shadow(0 0 1px rgba(160, 162, 175, .6)); }
+.eclat.on .eclat-vrai img { filter: drop-shadow(0 0 1.5px var(--gold-2)) drop-shadow(0 0 8px rgba(227, 191, 134, .45)); }
+.eclat:hover .eclat-vrai img, .eclat:focus-visible .eclat-vrai img { transform: scale(1.05); }
+.eclat.vrai .eclat-num { margin-top: -.4rem; }
+.eclat-art { background-size: 200% auto; }
+.eclat.ex .eclat-losange { background: linear-gradient(135deg, #b9a4ff, #5b4bb0); }
+.eclat.ex.on .eclat-losange { background: linear-gradient(135deg, #efe4ff, #9b7bff 45%, #4a3a9a); box-shadow: 0 0 14px #9b7bff; }
+.eclat.ex .eclat-num { background: #3c3170; color: #e9ddff; font-size: .7rem; }
+.eclat.ex.on .eclat-num { background: #b9a4ff; color: #1b1630; }
+@container (min-width: 620px) { .eclats.avec-ex { grid-template-columns: repeat(7, 1fr); } }
+.liste-eidolons li.ex b { color: #c8b6ff; }

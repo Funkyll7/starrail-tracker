@@ -173,20 +173,45 @@ export function arbreTraces({ p, id, perso, pts, g, etat, apres }) {
     h("div", { class: "arbre-cadre" }, scene, detail));
 }
 
-/** Écran Eidolons : six éclats en losange ; toucher l'éclat k règle le rang (re-toucher le rang actuel le retire). */
-export function eclatsEidolons({ p, id, perso, g, apres }) {
+let imgsEido = null;
+/** Persos dont on a les vraies illustrations d'éclats (tools/extraire_eidolons.py). */
+export function chargerImgsEidolons() {
+  if (!imgsEido) imgsEido = fetch("data/eidolons-img.json").then((r) => (r.ok ? r.json() : [])).then((l) => new Set(l.map(String))).catch(() => new Set());
+  return imgsEido;
+}
+let exEido = null;
+/** Eidolons d'affinité « Ex » (jeu 4.7) : data/reference/ex-eidolons.json (tools/extraire_ex.py). */
+export function chargerEx() {
+  if (!exEido) exEido = fetch("data/reference/ex-eidolons.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  return exEido;
+}
+
+/**
+ * Écran Eidolons : les six éclats du jeu (illustration propre à chaque eidolon, forme d'éclat
+ * comprise), en zigzag comme en jeu ; à défaut, un losange taillé dans le portrait, centré sur le
+ * visage. Toucher l'éclat k règle le rang (re-toucher le rang actuel le retire). Les persos qui ont
+ * un eidolon d'affinité (Ex) ont un 7e éclat qui se coche à part.
+ */
+export function eclatsEidolons({ p, id, perso, g, apres, vrais, ex }) {
   const r = p.eidolon ?? 0;
-  const art = urlJeu(`image/character_portrait/${id}.png`);
+  const portrait = urlJeu(`image/character_portrait/${id}.png`);
   const eids = (perso && perso.eidolons) || [];
-  return h("div", { class: "eclats", role: "group", "aria-label": "Rang d'eidolon" },
-    [1, 2, 3, 4, 5, 6].map((k) => {
-      const e = eids.find((x) => x.rang === k) || {};
-      return h("button", {
-        type: "button", class: `eclat e${k}${k <= r ? " on" : ""}`, "aria-pressed": String(k <= r), title: `E${k}${e.nom ? " — " + g(e.nom) : ""}`,
-        onclick: () => { p.eidolon = k <= r ? k - 1 : k; apres(); },
-      }, h("span", { class: "eclat-losange" }, h("span", { class: "eclat-art", style: { backgroundImage: `url("${art}")`, backgroundPosition: `${22 + (k - 1) * 11}% ${k % 2 ? 18 : 32}%` } }),
-        k <= r ? null : h("span", { class: "eclat-verrou" }, "🔒")),
-      h("span", { class: "eclat-num" }, String(k)),
-      h("span", { class: "eclat-nom" }, e.nom ? g(e.nom) : `E${k}`));
-    }));
+  const eclat = ({ cle, on, titre, num, nom, img, pos, clic, cls = "" }) => h("button", {
+    type: "button", class: `eclat ${cls}${on ? " on" : ""}${img ? " vrai" : ""}`, "aria-pressed": String(on), title: titre, onclick: clic, "data-k": cle,
+  }, img
+    ? h("span", { class: "eclat-vrai" }, h("img", { src: img, alt: "", loading: "lazy", decoding: "async" }), on ? null : h("span", { class: "eclat-verrou" }, "🔒"))
+    : h("span", { class: "eclat-losange" }, h("span", { class: "eclat-art", style: { backgroundImage: `url("${portrait}")`, backgroundPosition: pos } }), on ? null : h("span", { class: "eclat-verrou" }, "🔒")),
+  h("span", { class: "eclat-num" }, num),
+  h("span", { class: "eclat-nom" }, nom));
+  // sans illustration : six cadrages autour du visage (haut du portrait, centré)
+  const POS = ["38% 14%", "62% 14%", "50% 24%", "34% 30%", "66% 30%", "50% 8%"];
+  const liste = [1, 2, 3, 4, 5, 6].map((k) => {
+    const e = eids.find((x) => x.rang === k) || {};
+    return eclat({ cle: k, on: k <= r, titre: `E${k}${e.nom ? " — " + g(e.nom) : ""}`, num: String(k), nom: e.nom ? g(e.nom) : `E${k}`,
+      img: vrais && vrais.has(String(id)) ? `assets/img/eidolons/${id}_${k}.webp` : null, pos: POS[k - 1],
+      clic: () => { p.eidolon = k <= r ? k - 1 : k; apres(); } });
+  });
+  if (ex) liste.push(eclat({ cle: "ex", on: p.exEidolon === true, titre: `Eidolon d'affinité — ${ex.nom}`, num: "Ex", nom: ex.nom, pos: "50% 18%", cls: "ex",
+    clic: () => { p.exEidolon = !(p.exEidolon === true); apres(); } }));
+  return h("div", { class: `eclats${ex ? " avec-ex" : ""}`, role: "group", "aria-label": "Rang d'eidolon" }, liste);
 }

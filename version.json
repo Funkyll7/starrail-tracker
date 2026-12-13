@@ -1,11 +1,21 @@
 {
-  "version": "1.63.0",
-  "date": "2026-12-03",
+  "version": "1.64.0",
+  "date": "2026-12-13",
   "notes": [
-    "Traces : arbre façon jeu (emblème de voie, couronne de compétences x/max, traces majeures et mineures reliées, touche pour débloquer)",
-    "Eidolons : six éclats en losange taillés dans l'illustration, numérotés 1 à 6"
+    "Eidolons : les vrais éclats du jeu (illustration propre à chaque eidolon) pour 92 persos ; portrait recentré sur le visage sinon",
+    "Eidolon d'affinité (Ex) : 7e éclat pour Achéron, Jing Yuan, Dan Heng • IL ; ATQ de suivi d'Achéron simulée (DGT d'ultime)",
+    "Fiche perso : bouton Retirer pour enlever un perso du compte"
   ],
   "historique": [
+    {
+      "version": "1.64.0",
+      "date": "2026-12-13",
+      "notes": [
+        "Eidolons : les vrais éclats du jeu (illustration propre à chaque eidolon) pour 92 persos ; portrait recentré sur le visage sinon",
+        "Eidolon d'affinité (Ex) : 7e éclat pour Achéron, Jing Yuan, Dan Heng • IL ; ATQ de suivi d'Achéron simulée (DGT d'ultime)",
+        "Fiche perso : bouton Retirer pour enlever un perso du compte"
+      ]
+    },
     {
       "version": "1.63.0",
       "date": "2026-12-03",

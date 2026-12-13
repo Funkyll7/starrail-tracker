@@ -19,7 +19,7 @@ import { imgPerso, imgCone, imgElement, imgVoie, rarete, urlJeu } from "./images
 import { ELEMENTS, pastilleElement, etoiles, genre } from "./commun.js";
 import { blocImport, blocReliques, blocTraces, editerPerso, chargerDonneesJeu } from "./persos.js";
 import { couvertureDe } from "./scenario.js";
-import { arbreTraces, chargerArbres, eclatsEidolons } from "./arbre-traces.js";
+import { arbreTraces, chargerArbres, chargerEx, chargerImgsEidolons, eclatsEidolons } from "./arbre-traces.js";
 import { NOM_KIT, cle, aDesStats, progression, panneauCourant, ajusterMineures, elevationsPossibles, elevationPour, NIVEAU_MAX_ELEVATION, croissanceCone } from "../domain/sim/profils.js";
 import { trouverCone, CONES, coneParId } from "../domain/sim/catalogue-cones.js";
 import { competencesNiveaux, NIVEAU_MAX_COMP } from "../domain/sim/eidolons.js";
@@ -197,6 +197,13 @@ export function ouvrirFiche(ctx, id, onglet = "details", ordre = null) {
     toast(`${p.nom} enregistré.`, "ok");
     majPied();
   };
+  const retirer = () => {
+    if (!confirm(`Retirer ${p.nom} du compte ? Il disparaît de la liste, des équipes proposées et des simulations. (Récupérable dans l'historique du dépôt, ou en le réimportant.)`)) return;
+    compte.supprimerPerso(id);
+    toast(`${p.nom} retiré du compte.`, "ok");
+    sauve = true;
+    fermer(true);
+  };
   const voisin = (d) => {
     const i = ids.indexOf(id);
     const j = ids[(i + d + ids.length) % ids.length];
@@ -241,6 +248,7 @@ export function ouvrirFiche(ctx, id, onglet = "details", ordre = null) {
   const pied = h("footer", { class: "fiche-pied" });
   const majPied = () => {
     vider(pied).append(
+      h("button", { type: "button", class: "btn btn-danger", title: "Retirer ce perso du compte (tu ne l'as pas)", onclick: retirer }, "Retirer"),
       h("span", { class: "aide" }, modifie ? "Modifications non enregistrées" : "À jour"),
       h("span", { class: "espace" }),
       h("button", { type: "button", class: "btn", onclick: () => fermer() }, "Fermer"),
@@ -589,21 +597,25 @@ function blocTechnique(p, id, tech, changer, g) {
 
 function ongletEidolons(ctx, p, el, changer, g) {
   el.append(h("h3", {}, "Eidolons"), h("p", { class: "aide" }, "Chargement…"));
-  chargerDonneesJeu().then((data) => {
+  Promise.all([chargerDonneesJeu(), chargerImgsEidolons(), chargerEx()]).then(([data, vrais, exs]) => {
     const id = String(p.gameId || "") || Object.keys(data.persos).find((k) => norm(data.persos[k].nom) === norm(p.nom));
     const c = id ? data.persos[id] : null;
+    const ex = id ? exs[id] : null;
     const couv = couvertureDe(p);
     const ciel = h("div", { class: "eclats-boite" });
     const textes = h("ol", { class: "liste-eidolons" });
     const maj = () => {
       const r = p.eidolon ?? 0;
-      vider(ciel).append(eclatsEidolons({ p, id, perso: c, g, apres: () => { maj(); changer(); } }));
+      vider(ciel).append(eclatsEidolons({ p, id, perso: c, g, vrais, ex, apres: () => { maj(); changer(); } }));
       const rangActuel = el.querySelector(".rang-actuel");
       if (rangActuel) rangActuel.textContent = `E${r}`;
       vider(textes).append(...(c ? c.eidolons : []).map((e) => h("li", { class: e.rang <= r ? "actif" : "" },
         h("span", { class: `couv couv-${couv[e.rang] === "exact" ? "ok" : couv[e.rang] === "approché" ? "app" : "non"}`, title: couv[e.rang] }, { exact: "✓", approché: "≈", "non modélisé": "–" }[couv[e.rang]] || "–"),
         " ", id ? h("img", { class: "eido-icone", src: urlJeu(`icon/skill/${id}_rank${e.rang}.png`), alt: "", loading: "lazy", referrerpolicy: "no-referrer", onerror: (ev) => ev.currentTarget.remove() }) : null,
         h("b", {}, `E${e.rang} ${g(e.nom)}`), " : ", g(e.texte))));
+      if (ex) textes.append(h("li", { class: `ex${p.exEidolon === true ? " actif" : ""}` },
+        h("span", { class: `couv couv-${id === "1308" ? "ok" : "non"}`, title: id === "1308" ? "exact" : "non modélisé" }, id === "1308" ? "✓" : "–"),
+        " ", h("b", {}, `Ex ${ex.nom}`), " (eidolon d'affinité, à part du rang) : ", ex.texte));
     };
     maj();
     vider(el).append(h("h3", {}, "Eidolons"),
