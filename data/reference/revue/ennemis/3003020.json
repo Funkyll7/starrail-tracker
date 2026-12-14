@@ -1,0 +1,106 @@
+{
+ "id": "3003020",
+ "nom": "Limogorille de la Troupe Chocmar",
+ "groupe": "Mémoire du chaos — saison actuelle",
+ "sous": "Mémoire du chaos « Écho des ténèbres » : étage 1 (68) moitié 2 vague 2",
+ "maj": "2026-12-14",
+ "resume": "Élite (niveau 68) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Frappe simienne » → « Frappe simienne ». Bilan de la fiche : 1 exact, 2 approché, 5 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). niveau 68 : PV 144 859, ATQ 416,3, DÉF 880, VIT 158,4, robustesse 100, RÉS aux effets 27,2 %. Faiblesses : physique, feu, imaginaire. RÉS élémentaires (hors faiblesses) : glace 20 %, foudre 20 %, vent 20 %, quantique 20 %.",
+   "sim": "Le code lit directement ces valeurs (Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial) — battle.js class Ennemi (l.10399). Il n'utilise PAS la DÉF du fichier : il la recalcule avec le niveau (DÉF = 200 + 10 × niveau), ce qui redonne exactement la valeur du jeu pour tous les niveaux listés. Les DGT reçus sont multipliés par le calage global du mode (calage.json : chaos ×1,5 ; fiction ×1,25 ; arbitrage ×3), noté dans calage.json « ne devrait pas exister ».",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W2_Beast02_01_AI.json. Séquence d'IA (AISkillSequence) : « Frappe simienne » → « Frappe simienne » (en boucle). Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01 (score 0.5) — si AIFlag = 1 : utilise « Soda en édition limitée » || UseSkill05 (score 0.5) — si (AIFlag = 2) : si nombre d'unités (son équipe) ≤ 3 alors [utilise « Félicitâme à gogo »] sinon [utilise « Soda en édition limitée »] || UseSkill02 (score 0.5) — si AIFlag = 3 : utilise « Soda en édition limitée » || UseSkill03 (score 0.5) — si AIFlag = 4 : utilise « Fontaine de célébration » || UseSkill04 (score 0.5) — si (AIFlag = 5) : AIFlag := 1 ; utilise « Boissons à volonté » || UseSkill05 (score 0.5) — si (AIFlag = 6) : si nombre d'unités (son équipe) ≤ 3 alors [AIFlag := 4 ; utilise « Félicitâme à gogo »] sinon [AIFlag := 4 ; utilise « Soda en édition limitée »]",
+   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste « sequence » du jeu, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Frappe simienne » → « Frappe simienne ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
+   "statut": "approche",
+   "source": "Config/ConfigAI/Monster_W2_Beast02_01_AI.json + data/modes/ennemis.json",
+   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+  },
+  {
+   "cle": "coup-300302001",
+   "groupe": "Coups",
+   "titre": "Soda en édition limitée",
+   "jeu": "« Soda en édition limitée » — Inflige des DGT de glace à une cible unique. Si la cible a un bouclier, elle inflige en plus des DGT de glace à cette unité avec de fortes chances de réduire sa DÉF. Élément : glace. Cible (donnée du jeu) : unique. Paramètres du jeu : [3,8, 0,08, 1,5, 0,2, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
+   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
+   "statut": "absent",
+   "source": "data/modes/capacites.json",
+   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+  },
+  {
+   "cle": "coup-300302002",
+   "groupe": "Coups",
+   "titre": "Boissons à volonté",
+   "jeu": "« Boissons à volonté » — Inflige 4 frappes de DGT de glace à une cible unique aléatoire. Si la cible a un bouclier, elle s'inflige en plus des DGT de glace avec de fortes chances de réduire sa DÉF. Élément : glace. Cible (donnée du jeu) : unique. Paramètres du jeu : [3,6, 0,08, 1,5, 0,2, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
+   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
+   "statut": "absent",
+   "source": "data/modes/capacites.json",
+   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+  },
+  {
+   "cle": "coup-300302003",
+   "groupe": "Coups",
+   "titre": "Félicitâme à gogo",
+   "jeu": "« Félicitâme à gogo » — Invoque 2 Chiens-bulles. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,25, 0,75] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
+   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
+   "statut": "absent",
+   "source": "data/modes/capacites.json",
+   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+  },
+  {
+   "cle": "coup-300302004",
+   "groupe": "Coups",
+   "titre": "Fontaine de célébration",
+   "jeu": "« Fontaine de célébration » — Entre en état de charge et gagne Protection de robustesse. Utilise Boissons à volonté lors de la prochaine action. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
+   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
+   "statut": "absent",
+   "source": "data/modes/capacites.json",
+   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+  },
+  {
+   "cle": "apparition",
+   "groupe": "Particularités",
+   "titre": "Où il apparaît (saisons actuelles)",
+   "jeu": "Mémoire du chaos « Écho des ténèbres » : étage 1 (68) moitié 2 vague 2.",
+   "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
+   "statut": "info",
+   "source": "data/modes/*.json"
+  },
+  {
+   "cle": "turbulence",
+   "groupe": "Particularités",
+   "titre": "Turbulence mémorielle (bénédiction de l'étage, Chaos)",
+   "jeu": "La bénédiction « Turbulence mémorielle » inflige, au début de chaque cycle, des DGT réels à une cible ennemie aléatoire par frappe accumulée (max 15). Les données du jeu n'indiquent pas ici la part des PV retirée par frappe.",
+   "sim": "Le code (benedictionCycle, battle.js l.10369 ; TURBULENCE_PCT l.10274) retire par frappe 2 % des PV max à cet ennemi (élite ; barème du code : sbire 12 %, élite 2 %, boss 1,2 %).",
+   "statut": "approche",
+   "note": "les pourcentages 12 % / 2 % / 1,2 % sont des valeurs du code dont la source n'est pas citée dans ce dossier ; à confirmer",
+   "source": "battle.js TURBULENCE_PCT"
+  },
+  {
+   "cle": "cible-elite",
+   "groupe": "Particularités",
+   "titre": "Priorité de ciblage et PV total",
+   "jeu": "Les ennemis du jeu sont ciblés par le joueur librement ; aucune règle de priorité dans les données.",
+   "sim": "Le simulateur choisit la cible principale : les élites d'abord, puis le plus de PV (choisirCible, battle.js l.10609).",
+   "statut": "info",
+   "source": "battle.js"
+  },
+  {
+   "cle": "invocations",
+   "groupe": "Particularités",
+   "titre": "Unités invocables (SummonIDList)",
+   "jeu": "Le jeu lie à cet ennemi : Chien-bulle de la Troupe Chocmar (niveau de la rencontre).",
+   "sim": "Le code n'invoque rien depuis ces capacités : il ne joue que les capacités à DGT. Les invocations n'existent que pour les boss de boss.json.",
+   "statut": "absent",
+   "source": "data/modes/ennemis.json"
+  }
+ ]
+}

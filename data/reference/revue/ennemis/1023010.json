@@ -1,0 +1,106 @@
+{
+ "id": "1023010",
+ "nom": "Rôdeur brûlant",
+ "groupe": "Mémoire du chaos — saison actuelle",
+ "sous": "Mémoire du chaos « Écho des ténèbres » : étage 10 (90) moitié 2 vague 1, étage 2 (70) moitié 2 vague 2",
+ "maj": "2026-12-14",
+ "resume": "Élite (niveaux 70, 90) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Lame cramoisie » → « Lame de combustion ». Bilan de la fiche : 1 exact, 4 approché, 3 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). niveau 70 : PV 97 172, ATQ 435,8, DÉF 900, VIT 110, robustesse 100, RÉS aux effets 28 % | niveau 90 : PV 385 453, ATQ 610,1, DÉF 1 100, VIT 132, robustesse 100, RÉS aux effets 30 %. Faiblesses : glace, foudre, imaginaire. RÉS élémentaires (hors faiblesses) : physique 20 %, feu 40 %, vent 20 %, quantique 20 %. RÉS aux contrôles du jeu : {\"STAT_DOT_Burn\": 1}.",
+   "sim": "Le code lit directement ces valeurs (Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial) — battle.js class Ennemi (l.10399). Il n'utilise PAS la DÉF du fichier : il la recalcule avec le niveau (DÉF = 200 + 10 × niveau), ce qui redonne exactement la valeur du jeu pour tous les niveaux listés. Les DGT reçus sont multipliés par le calage global du mode (calage.json : chaos ×1,5 ; fiction ×1,25 ; arbitrage ×3), noté dans calage.json « ne devrait pas exister ».",
+   "statut": "approche",
+   "note": "les RÉS aux contrôles du jeu ne sont pas lues par le code",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W1_Mecha04_01_AI.json. Séquence d'IA (AISkillSequence) : « Lame cramoisie » → « Lame de combustion » (en boucle). Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill06 (score 0.5) — si (Monster_W1_Mecha_Fire_AICounter_01 = 1 OU Monster_W1_Mecha_Fire_AICounter_01 = 4) : si Monster_W1_Mecha_Fire_AICounter_01 = 1 alors [Monster_W1_Mecha_Fire_AICounter_01 := 2] sinon [Monster_W1_Mecha_Fire_AICounter_01 := 3] ; utilise « Lame cramoisie » || UseSkill07 (score 0.5) — si (Monster_W1_Mecha_Fire_AICounter_01 = 2 OU (lui-même a l'effet Monster_W1_Mecha_Fire_Burning ET Monster_W1_Mecha_Fire_AICounter_01 = 3)) : si Monster_W1_Mecha_Fire_AICounter_01 = 2 alors [Monster_W1_Mecha_Fire_AICounter_01 := 3] sinon [Monster_W1_Mecha_Fire_AICounter_01 := 4] ; choisit la cible de « Lame de combustion » (MCommon_DOT_Burn) ; utilise « Lame de combustion » || UseSkill01 (score 1) — si (lui-même a l'effet Monster_W1_Mecha_Fire_Burning ET lui-même a l'effet Monster_W1_Mecha_Fire_Burning_CD ET (Monster_W1_Mecha_Fire_AICounter_01 = 3 OU Monster_W1_Mecha_Fire_AICounter_01 = 4)) : utilise « Opération à haute température » || UseSkill02 (score 0.5) — si ((lui-même a l'effet Monster_W1_Mecha_Fire_Burning ET Monster_W1_Mecha_Fire_AICounter_01 = 3)) : Monster_W1_Mecha_Fire_AICounter_01 := 4 ; utilise « Cendres dansantes »",
+   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste « sequence » du jeu, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Lame cramoisie » → « Lame de combustion ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
+   "statut": "approche",
+   "source": "Config/ConfigAI/Monster_W1_Mecha04_01_AI.json + data/modes/ennemis.json",
+   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+  },
+  {
+   "cle": "coup-102301001",
+   "groupe": "Coups",
+   "titre": "Lame cramoisie",
+   "jeu": "« Lame cramoisie » — Inflige des DGT de feu à une cible unique, avec de fortes chances de lui infliger l'effet Brûlure. Élément : feu. Cible (donnée du jeu) : unique. Paramètres du jeu : [3, 0,5, 3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
+   "sim": "Jouée dans le cycle simulé (position 1/2). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 3 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (feu) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10 ; Brûlure : chance de base 50 %, 3 tour(s), DGT de 50 % de l'ATQ de l'ennemi au début du tour de l'allié (paramètre non trouvé : le code prend 50 % par défaut)",
+   "statut": "exact",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166"
+  },
+  {
+   "cle": "coup-102301002",
+   "groupe": "Coups",
+   "titre": "Lame de combustion",
+   "jeu": "« Lame de combustion » — Inflige des DGT de feu à un ennemi unique et aux unités adjacentes. Cette attaque touche en priorité les cibles affectées par l'état Brûlure. Élément : feu. Cible (donnée du jeu) : diffusion. Paramètres du jeu : [4, 2,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
+   "sim": "Jouée dans le cycle simulé (position 2/2). Cible principale tirée selon l'aggro : ATQ de l'ennemi × 4 ; voisins directs : × 2,5 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (feu) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "approche",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
+   "note": "effets du texte non simulés : « Cette attaque touche en priorité les cibles affectées par l'état Brûlure »"
+  },
+  {
+   "cle": "passif-102301003",
+   "groupe": "Passifs et phases",
+   "titre": "Passif — Fusion",
+   "jeu": "« Fusion » — Gagne un bonus de DGT après avoir attaqué une cible touchée par Brûlure. Cible (donnée du jeu) : unique. Paramètres du jeu : [0,06, 3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
+   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
+   "statut": "absent",
+   "source": "data/modes/capacites.json"
+  },
+  {
+   "cle": "coup-102301004",
+   "groupe": "Coups",
+   "titre": "Opération à haute température",
+   "jeu": "« Opération à haute température » — Augmente légèrement l'ATQ et fortement la VIT. Ce bonus est dissipé en cas de Rupture de faiblesse. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,2, 100] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
+   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
+   "statut": "absent",
+   "source": "data/modes/capacites.json",
+   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+  },
+  {
+   "cle": "coup-102301005",
+   "groupe": "Coups",
+   "titre": "Cendres dansantes",
+   "jeu": "« Cendres dansantes » — Inflige des DGT de feu à toutes les cibles. Les cibles qui souffrent de l'état Brûlure subissent des DGT de feu supplémentaires et voient cet état supprimé. Élément : feu. Cible (donnée du jeu) : tous. Paramètres du jeu : [3, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
+   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
+   "statut": "absent",
+   "source": "data/modes/capacites.json",
+   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+  },
+  {
+   "cle": "apparition",
+   "groupe": "Particularités",
+   "titre": "Où il apparaît (saisons actuelles)",
+   "jeu": "Mémoire du chaos « Écho des ténèbres » : étage 10 (90) moitié 2 vague 1, étage 2 (70) moitié 2 vague 2.",
+   "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
+   "statut": "info",
+   "source": "data/modes/*.json"
+  },
+  {
+   "cle": "turbulence",
+   "groupe": "Particularités",
+   "titre": "Turbulence mémorielle (bénédiction de l'étage, Chaos)",
+   "jeu": "La bénédiction « Turbulence mémorielle » inflige, au début de chaque cycle, des DGT réels à une cible ennemie aléatoire par frappe accumulée (max 15). Les données du jeu n'indiquent pas ici la part des PV retirée par frappe.",
+   "sim": "Le code (benedictionCycle, battle.js l.10369 ; TURBULENCE_PCT l.10274) retire par frappe 2 % des PV max à cet ennemi (élite ; barème du code : sbire 12 %, élite 2 %, boss 1,2 %).",
+   "statut": "approche",
+   "note": "les pourcentages 12 % / 2 % / 1,2 % sont des valeurs du code dont la source n'est pas citée dans ce dossier ; à confirmer",
+   "source": "battle.js TURBULENCE_PCT"
+  },
+  {
+   "cle": "cible-elite",
+   "groupe": "Particularités",
+   "titre": "Priorité de ciblage et PV total",
+   "jeu": "Les ennemis du jeu sont ciblés par le joueur librement ; aucune règle de priorité dans les données.",
+   "sim": "Le simulateur choisit la cible principale : les élites d'abord, puis le plus de PV (choisirCible, battle.js l.10609).",
+   "statut": "info",
+   "source": "battle.js"
+  }
+ ]
+}

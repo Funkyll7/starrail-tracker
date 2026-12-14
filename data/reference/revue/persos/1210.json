@@ -1,0 +1,177 @@
+{
+  "id": "1210",
+  "nom": "Guinaifen",
+  "cleSim": "guinaifen",
+  "maj": "2026-12-14",
+  "resume": "Sous-DPS feu (Nihilité) basé sur les dégâts sur la durée : Brûlure (compétence, ATQ normale), explosion à l'ultime, Baiser enflammé (vulnérabilité). Le simulateur couvre bien le cœur du kit. Écarts : E1 absent, Brûlure de la compétence toujours appliquée (aucun jet), Baiser et énergie E4 non déclenchés par l'explosion de l'ultime.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Ovation du public",
+      "jeu": "DGT de feu = 100% de l'ATQ sur un ennemi (niv. 6). Énergie +20, robustesse 10, +1 PC.",
+      "sim": "battle.js KITS.guinaifen.turn (else) : 1 coup nv(1, Normal), robustesse 10, +1 PC, +20 énergie.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 121001 (SPBase 20, robustesse 10)"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Accueil enflammé",
+      "jeu": "DGT de feu 120% sur la cible, 40% sur les adjacents ; 100% de chances de base d'infliger Brûlure à la cible et aux adjacents : DGT de feu sur la durée de 218% de l'ATQ au début de chaque tour, 2 tours. Énergie +30, robustesse 20 (10 aux adjacents). Coûte 1 PC.",
+      "sim": "turn : 120 % + 40 % adjacents ; Brûlure posée sur chaque cible dont le jet (100 % de base, RÉS aux effets) réussit.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : jet d'application par cible.",
+      "source": "texte du jeu + AvatarSkillConfig 121002"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Attention les yeux",
+      "jeu": "Coût 120. DGT de feu 120% de l'ATQ sur tous les ennemis. Les cibles sous Brûlure subissent immédiatement 92% des DGT initiaux de Brûlure. Énergie +5, robustesse 20.",
+      "sim": "battle.js guinaiUlt : énergie remise à 5, AOE 120% (robustesse 20), puis dotFrappe(d, 0,92) pour chaque Brûlure de Guinaifen. +20% (A6) si le boss brûle.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 121003"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Chapeau l'artiste (Baiser enflammé)",
+      "jeu": "Après que la Brûlure a infligé des DGT à un ennemi : 100% de chances de base de lui poser Baiser enflammé : DGT subis +7%, 3 tours, cumulable 3 fois.",
+      "sim": "battle.js dotFrappe (1710) : à chaque tic complet d'une Brûlure de Guinaifen, g.baiser +1 (3 max, 4 avec E6), g.baiserTours = 3 ; vulnérabilité +7% x cumuls (~1067). Pas de jet de chance.",
+      "statut": "approche",
+      "note": "Un seul compteur pour tout le terrain (pas par ennemi). Ni le Baiser ni l'énergie E4 ne sont déclenchés par l'explosion de l'ultime (fraction 0,92 ≠ 1) : le jeu parle de « DGT infligés par la Brûlure » sans exclure l'explosion (à confirmer). Aucun jet d'application (100% de base x EHR x RÉS).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Démonstration de talent",
+      "jeu": "Engage le combat. 4 coups de 50% de l'ATQ sur une cible aléatoire, chacun avec 100% de chances de base de poser Baiser enflammé.",
+      "sim": "battle.js ~10127 : 4 x techDgt 50% sur une cible aléatoire (robustesse 5), +1 cumul de Baiser si la cible est le boss, baiserTours >= 3. Pas de jet de chance.",
+      "statut": "approche",
+      "source": "texte du jeu (robustesse du jeu : 20 au total, non répartie)"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Sans filet",
+      "jeu": "L'ATQ normale a 80% de chances de base d'infliger une Brûlure comme la compétence.",
+      "sim": "KITS.guinaifen.turn : si T(1) et appliqueSi(0,8) (EHR et RÉS aux effets pris en compte), Brûlure sur la cible seule.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Cerceau lame",
+      "jeu": "L'action de Guinaifen est avancée de 25% en début de combat.",
+      "sim": "make : u.av x 0,75 si T(2).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Marche sur le feu",
+      "jeu": "+20% de DGT contre les ennemis brûlés.",
+      "sim": "dmg_bonus +0,2 sur l'ATQ normale, la compétence et l'ultime si le boss a une Brûlure de Guinaifen.",
+      "statut": "approche",
+      "note": "Les DGT des Brûlures elles-mêmes ne reçoivent pas ce bonus dans le code (à confirmer si le jeu l'applique aux DoT : prydwen le traite comme un bonus de DGT général).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "Total : DGT de feu +22,4%, Rupture +24%, EHR +10%.",
+      "sim": "profils.js ajusterMineures : DGT feu sur 'dmg', brk, ehr en direct ; valeurs de traces-jeu.js conformes.",
+      "statut": "exact",
+      "source": "TRACES_JEU[1210]"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Manger des nouilles en équilibre",
+      "jeu": "Compétence : 100% de chances de base de baisser la RÉS aux effets de la cible de 10% pendant 2 tours.",
+      "sim": "KITS.guinaifen.turn : si E1 et jet réussi sur le boss, g.guinaiE1 = 2 (tours du boss) ; resEffetsDe() retire 0,1 tant qu'actif.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : E1 codé.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Se brosser les dents en sifflant",
+      "jeu": "ATQ normale et compétence : +40% au multiplicateur de la Brûlure sur les cibles déjà brûlées.",
+      "sim": "guinaiBrule : mult + 0,4 si E2 et Brûlure déjà présente (valeur absolue ajoutée au 218%).",
+      "statut": "approche",
+      "note": "Ambiguïté : « +40% » est ajouté en points (2,58) ; une lecture relative donnerait 2,18 x 1,4 = 3,05.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Casser des briques sur son torse",
+      "jeu": "Compétence +2 (max 15), ATQ normale +1 (max 10).",
+      "sim": "nv() sur 1,2 / 0,4 / 2,18 (BPSkill) et ATQ normale.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Bloquer des projectiles avec la tête",
+      "jeu": "+2 énergie à chaque fois que ses Brûlures infligent des DGT.",
+      "sim": "dotFrappe : +2 énergie par tic complet (fraction 1) d'une Brûlure de Guinaifen.",
+      "statut": "approche",
+      "note": "Pas d'énergie pour l'explosion de l'ultime (voir talent).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Avaler une épée jusqu'à la garde",
+      "jeu": "Ultime +2 (max 15), talent +2 (max 15).",
+      "sim": "nv() sur 1,2 / 0,92 (Ultra) et 0,07 (Talent).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Attraper des balles à mains nues",
+      "jeu": "Cumuls maximum de Baiser enflammé +1 (4).",
+      "sim": "min(E(6) ? 4 : 3, …) dans dotFrappe et la technique.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Max 120. ATQ normale +20, compétence +30, ultime +5. E4 +2 par tic de Brûlure.",
+      "sim": "Départ 60 (50%). +20 / +30 / ultime remis à 5. Gain en recevant un coup : +10 par attaque ennemie (règle commune).",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 12100x"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 106.",
+      "sim": "VIT_ATQ.guinaifen = [106, true].",
+      "statut": "exact",
+      "source": "persos.json"
+    },
+    {
+      "cle": "dot",
+      "groupe": "Particularités",
+      "titre": "Brûlure (cumul et durée)",
+      "jeu": "DoT 2 tours, tic au début du tour de la cible. Une nouvelle Brûlure remplace/rafraîchit.",
+      "sim": "Une clé par cible (brul:guinai:<cible>) : reposer écrase la précédente et remet 2 tours. Tic via dotsTick au tour du boss.",
+      "statut": "exact",
+      "source": "code"
+    }
+  ]
+}

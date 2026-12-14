@@ -1,0 +1,192 @@
+{
+  "id": "1008",
+  "nom": "Arlan",
+  "cleSim": "arlan",
+  "maj": "2026-12-14",
+  "resume": "Arlan (Destruction, foudre) est un DPS qui sacrifie ses PV : sa compétence consomme 15 % de ses PV max et son talent augmente ses DGT jusqu'à +72 % selon les PV manquants. Le simulateur reproduit bien ce cycle. Écarts : la robustesse de l'ultime sur la cible principale (30 au lieu de 20) et la partie « adjacents » d'E6 ; les effets défensifs (E2, E4, A6) ne sont pas codés.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Ruée éclair",
+      "jeu": "DGT de foudre = 100 % de l'ATQ (110 % avec E3) sur un ennemi. Rend 1 PC. Énergie gagnée 20, robustesse 10 (30 en affichage du jeu).",
+      "sim": "KITS.arlan.turn, branche sans PC : s.hit(a.atk × nv(a, 1, \"Normal\"), foudre, boss, robustesse 10, dmg_bonus = arlanBonus), gagnePC(), énergie +20.",
+      "statut": "exact",
+      "note": "Le code ne joue l'ATQ normale que s'il n'y a plus de PC.",
+      "source": "AvatarSkillConfig 100801 (SPBase 20, StanceDamageDisplay 10)"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Briseur de chaînes",
+      "jeu": "Consomme 15 % des PV max d'Arlan (ses PV tombent à 1 au plus bas) pour infliger 240 % de l'ATQ en DGT de foudre (264 % avec E3) à un ennemi. Coûte 1 PC, énergie +30, robustesse 20 (60 en affichage du jeu).",
+      "sim": "turn : dépense 1 PC, s.lose(a, max × nv(a, 0.15, \"BPSkill\"), true) (plancher 1 PV, remplit la bulle comme Castorice), puis coup nv(a, 2.4, \"BPSkill\"), robustesse 20, dmg_bonus = talent + 10 % (E1, si PV <= 50 %). Énergie +30.",
+      "statut": "exact",
+      "note": "La perte de PV est faite avant le coup : le bonus du talent tient compte des PV déjà perdus par la compétence.",
+      "source": "AvatarSkillConfig 100802 (params [0.15, 2.4], SPBase 30)"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Châtiment frénétique",
+      "jeu": "DGT de foudre = 320 % de l'ATQ (345,6 % avec E5) sur la cible et 160 % (172,8 %) sur les adjacents. Coût 110, énergie rendue 5. Robustesse : 20 sur la cible et 20 sur les adjacents (60 et 60 en affichage du jeu).",
+      "sim": "arlanUlt : 320 % sur la cible (robustesse 20), 160 % aux adjacents (robustesse 20) ; énergie = énergie − coût + 5.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : robustesse 20 sur la cible ; surplus d'énergie conservé.",
+      "source": "AvatarSkillConfig 100803 (StanceDamageDisplay 20, ShowStanceList [60, 0, 60], SPBase 5)"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Douleur et colère",
+      "jeu": "Bonus de DGT selon le pourcentage de PV actuels manquants, jusqu'à +72 % (79,2 % avec E5).",
+      "sim": "arlanBonus = nv(a, 0.72, \"Talent\") × (1 − PV / PV max), borné à [0, 1], passé en dmg_bonus à l'ATQ normale, la compétence et l'ultime.",
+      "statut": "exact",
+      "note": "Proportionnel aux PV manquants (le texte ne donne pas la formule exacte ; le maximum est atteint à 0 PV).",
+      "source": "AvatarSkillConfig 100804 ; texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Moisson rapide",
+      "jeu": "Engage le combat : DGT de foudre = 80 % de l'ATQ à tous les ennemis en entrant au combat. Robustesse 20.",
+      "sim": "TECHNIQUES.arlan : techDgt(0,8, foudre, TOUT()) (AOE de 20), catégorie « engage ».",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 100807 (stance 20) ; texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Second souffle",
+      "jeu": "Si ses PV sont à 30 % ou moins quand il élimine un ennemi, restaure 20 % de ses PV max.",
+      "sim": "Ligne ~1934 : à la mort d'un ennemi tué par Arlan, si T(tueur, 1) et PV <= 30 % : heal(20 % PV max).",
+      "statut": "exact",
+      "note": "Sans effet sur le boss unique : aucun ennemi n'est vaincu avant la fin du combat (modes avec plusieurs ennemis seulement).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Endurance",
+      "jeu": "Les chances de résister aux malus de DGT sur la durée +50 %.",
+      "sim": "Ligne ~132 : x.resDot = 0,5 si T(x, 2).",
+      "statut": "approche",
+      "note": "Posée, mais le boss n'a pas de DoT à chance d'application connue : effet nul en pratique.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Protection",
+      "jeu": "S'il entre en combat à 50 % de PV ou moins, annule les DGT subis (sauf DoT) jusqu'à être attaqué.",
+      "sim": "Non codé.",
+      "statut": "absent",
+      "note": "Défensif, et Arlan entre en combat à plus de 50 % de PV : sans effet sur le score.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "ATQ +28 % (4 + 4 + 6 + 6 + 8), RÉS aux effets +18 % (4 + 6 + 8), PV +10 % (4 + 6).",
+      "sim": "Pas dans battle.js : appliquées au panneau du perso par ui/persos.js (cases m201 à m210). Données : traces-jeu.js TRACES_JEU[1008].",
+      "statut": "exact",
+      "source": "traces-jeu.js, persos.json statsTraces"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Jusqu'au-boutiste",
+      "jeu": "À 50 % de PV max ou moins, DGT de la compétence +10 %.",
+      "sim": "Compétence : dmg_bonus +0,1 si E(a, 1) et PV <= 50 % (après la perte de PV de la compétence).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Libération",
+      "jeu": "La compétence ou l'ultime supprime 1 malus d'Arlan.",
+      "sim": "Non codé (Arlan ne reçoit aucun malus dans le simulateur).",
+      "statut": "absent",
+      "note": "Sans effet sur les DGT.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Dépassement de soi",
+      "jeu": "Compétence +2 niveaux (max 15), ATQ normale +1 niveau (max 10).",
+      "sim": "nv() : compétence 264 %, ATQ normale 110 %. Le coût en PV reste 15 % (le paramètre ne change pas).",
+      "statut": "exact",
+      "source": "niveaux-comp.js 100802 / 100801"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Retournement de situation",
+      "jeu": "Sur un coup fatal, au lieu de tomber, Arlan restaure 25 % de ses PV max (une fois, ou 2 tours).",
+      "sim": "Non codé.",
+      "statut": "absent",
+      "note": "Défensif ; n'a d'effet que dans les modes où Arlan peut tomber (rencontres).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Corps et âme",
+      "jeu": "Ultime +2 niveaux (max 15), talent +2 niveaux (max 15).",
+      "sim": "nv(a, 3.2, \"Ultra\") → 345,6 % ; adjacents 172,8 % ; talent nv(a, 0.72, \"Talent\") → 79,2 %.",
+      "statut": "exact",
+      "source": "niveaux-comp.js 100803 / 100804"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Abnégation",
+      "jeu": "À 50 % de PV ou moins, l'ultime inflige +20 % de DGT, et le multiplicateur de la cible principale s'applique aussi aux adjacents (les adjacents prennent 320 % au lieu de 160 %).",
+      "sim": "arlanUlt : à ≤ 50 % PV, +20 % de DGT et les adjacents reçoivent le multiplicateur de la cible (320 %).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : adjacents au multiplicateur de la cible.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ex",
+      "groupe": "Eidolons",
+      "titre": "Eidolon d'affinité Ex",
+      "jeu": "Aucun eidolon d'affinité Ex pour ce perso (ex-eidolons.json ne couvre que 1204, 1213 et 1308).",
+      "sim": "Sans objet.",
+      "statut": "info",
+      "source": "ex-eidolons.json"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 110. Gains : ATQ normale 20, compétence 30, ultime 5.",
+      "sim": "ecost 110, départ 55 (règle commune 50 %). Gains 20 / 30 / 5 comme le jeu. Aucun gain en recevant un coup n'est codé.",
+      "statut": "approche",
+      "note": "Pas d'énergie en étant frappé (Arlan s'inflige des PV mais ne gagne rien) ; surplus perdu à l'ultime.",
+      "source": "AvatarConfig 1008 ; AvatarSkillConfig (SPBase)"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse de base",
+      "jeu": "VIT de base 102.",
+      "sim": "VIT_ATQ.arlan = [102, true].",
+      "statut": "exact",
+      "source": "persos.json base80.spd"
+    },
+    {
+      "cle": "pv",
+      "groupe": "Particularités",
+      "titre": "Perte de PV et bulle",
+      "jeu": "La compétence retire des PV à Arlan ; ses PV ne descendent pas sous 1.",
+      "sim": "s.lose(consume = true) : plancher à 1 PV ; les PV perdus d'Arlan alimentent la bulle du boss de la même façon que pour Castorice (mécanique propre au mode de combat). Pas de soin sauf A2.",
+      "statut": "info",
+      "note": "Arlan n'est jamais soigné par l'équipe dans le sim simple : ses PV baissent et le bonus du talent monte au fil du combat.",
+      "source": "battle.js lose()"
+    }
+  ]
+}

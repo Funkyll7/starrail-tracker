@@ -1,0 +1,112 @@
+{
+ "id": "3003040",
+ "nom": "« Futur harmonieux »",
+ "groupe": "Mémoire du chaos — saison actuelle",
+ "sous": "Mémoire du chaos « Écho des ténèbres » : étage 7 (82) moitié 1 vague 1, étage 7 (82) moitié 1 vague 2",
+ "maj": "2026-12-14",
+ "resume": "Élite (niveau 82) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Lumière radieuse » → « Grâce rédemptrice » → « Skill07 ». Bilan de la fiche : 3 exact, 2 approché, 3 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). niveau 82 : PV 232 887, ATQ 563,4, DÉF 1 020, VIT 120, robustesse 100, RÉS aux effets 30 %. Faiblesses : physique, feu, foudre. RÉS élémentaires (hors faiblesses) : glace 20 %, vent 20 %, quantique 20 %, imaginaire 20 %.",
+   "sim": "Le code lit directement ces valeurs (Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial) — battle.js class Ennemi (l.10399). Il n'utilise PAS la DÉF du fichier : il la recalcule avec le niveau (DÉF = 200 + 10 × niveau), ce qui redonne exactement la valeur du jeu pour tous les niveaux listés. Les DGT reçus sont multipliés par le calage global du mode (calage.json : chaos ×1,5 ; fiction ×1,25 ; arbitrage ×3), noté dans calage.json « ne devrait pas exister ».",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W3_Figure_00_AI_Solo.json. Aucune séquence fixe dans les données : le choix des capacités est décrit par l'IA ci-dessous. Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01 (score 1) — si (AIFlag = 1) : AIFlag := 2 ; choisit la cible de « Lumière radieuse » (MCommon_CTRL_Sleep) ; utilise « Lumière radieuse » || UseSkill01 (score 1) — si (AIFlag = 2) : AIFlag := 3 ; choisit la cible de « Ténèbres infinies » (MCommon_CTRL_Sleep) ; utilise « Ténèbres infinies » || UseSkill01 (score 1) — si (AIFlag = 3) : AIFlag := 4 ; choisit la cible de « Grâce rédemptrice » (MCommon_CTRL_Sleep) ; utilise « Grâce rédemptrice » || UseSkill01 (score 1) — si (AIFlag = 4) : AIFlag := 5 ; utilise « Nuit sacrée » || UseSkill01 (score 1) — si (AIFlag = 5) : AIFlag := 6 ; utilise « Douce tranquillité céleste » || UseSkill01 (score 1) — si (AIFlag = 6) : AIFlag := 1 ; choisit la cible de « Lumière radieuse » (MCommon_CTRL_Sleep) ; utilise « Lumière radieuse »",
+   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste des capacités du jeu dans l'ordre des identifiants, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Lumière radieuse » → « Grâce rédemptrice » → « Skill07 ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
+   "statut": "approche",
+   "source": "Config/ConfigAI/Monster_W3_Figure_00_AI_Solo.json + data/modes/ennemis.json",
+   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+  },
+  {
+   "cle": "coup-300304001",
+   "groupe": "Coups",
+   "titre": "Lumière radieuse",
+   "jeu": "« Lumière radieuse » — Inflige des DGT imaginaires à une cible unique. Élément : imaginaire. Cible (donnée du jeu) : unique. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 5.",
+   "sim": "Jouée dans le cycle simulé (position 1/3). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 3 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (imaginaire) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
+   "statut": "exact",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166"
+  },
+  {
+   "cle": "coup-300304002",
+   "groupe": "Coups",
+   "titre": "Ténèbres infinies",
+   "jeu": "« Ténèbres infinies » — Fortes chances d'appliquer Rêve étrange à une cible unique. Cible (donnée du jeu) : unique. Paramètres du jeu : [1,2, 2, 0,5, 0,35] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
+   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
+   "statut": "absent",
+   "source": "data/modes/capacites.json"
+  },
+  {
+   "cle": "coup-300304003",
+   "groupe": "Coups",
+   "titre": "Grâce rédemptrice",
+   "jeu": "« Grâce rédemptrice » — Inflige des DGT imaginaires à une cible unique. Élément : imaginaire. Cible (donnée du jeu) : unique. Paramètres du jeu : [4,2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
+   "sim": "Jouée dans le cycle simulé (position 2/3). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 4,2 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (imaginaire) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "exact",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166"
+  },
+  {
+   "cle": "coup-300304004",
+   "groupe": "Coups",
+   "titre": "Nuit sacrée",
+   "jeu": "« Nuit sacrée » — Entre en état de charge. Utilise Douce tranquillité céleste lors de la prochaine action. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 10.",
+   "sim": "Ignorée : capacité sans DGT (tour de préparation). Le code passe directement aux capacités à DGT : le tour de charge n'existe pas.",
+   "statut": "absent",
+   "source": "data/modes/capacites.json",
+   "note": "le tour passé à se préparer n'est pas simulé : l'ennemi attaque plus souvent que dans le jeu"
+  },
+  {
+   "cle": "coup-300304005",
+   "groupe": "Coups",
+   "titre": "Douce tranquillité céleste",
+   "jeu": "« Douce tranquillité céleste » — Fortes chances d'appliquer Rêve étrange à toutes les cibles. Cible (donnée du jeu) : tous. Paramètres du jeu : [0,5, 0,5, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
+   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
+   "statut": "absent",
+   "source": "data/modes/capacites.json"
+  },
+  {
+   "cle": "internes",
+   "groupe": "Particularités",
+   "titre": "Capacités internes sans nom ni texte",
+   "jeu": "Le jeu définit aussi des capacités techniques sans texte : 300304006 (PassiveSkillInitiate, élément imaginaire, paramètres [], énergie 0), 300304007 (Skill07, élément imaginaire, paramètres [0,5, 2], énergie 15).",
+   "sim": "Le code les traite comme n'importe quelle capacité : il ne joue que celles qui ont un élément et un 1er paramètre > 0 et qui figurent dans la séquence/liste ; sinon elles sont ignorées.",
+   "statut": "info",
+   "source": "data/modes/capacites.json"
+  },
+  {
+   "cle": "apparition",
+   "groupe": "Particularités",
+   "titre": "Où il apparaît (saisons actuelles)",
+   "jeu": "Mémoire du chaos « Écho des ténèbres » : étage 7 (82) moitié 1 vague 1, étage 7 (82) moitié 1 vague 2.",
+   "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
+   "statut": "info",
+   "source": "data/modes/*.json"
+  },
+  {
+   "cle": "turbulence",
+   "groupe": "Particularités",
+   "titre": "Turbulence mémorielle (bénédiction de l'étage, Chaos)",
+   "jeu": "La bénédiction « Turbulence mémorielle » inflige, au début de chaque cycle, des DGT réels à une cible ennemie aléatoire par frappe accumulée (max 15). Les données du jeu n'indiquent pas ici la part des PV retirée par frappe.",
+   "sim": "Le code (benedictionCycle, battle.js l.10369 ; TURBULENCE_PCT l.10274) retire par frappe 2 % des PV max à cet ennemi (élite ; barème du code : sbire 12 %, élite 2 %, boss 1,2 %).",
+   "statut": "approche",
+   "note": "les pourcentages 12 % / 2 % / 1,2 % sont des valeurs du code dont la source n'est pas citée dans ce dossier ; à confirmer",
+   "source": "battle.js TURBULENCE_PCT"
+  },
+  {
+   "cle": "cible-elite",
+   "groupe": "Particularités",
+   "titre": "Priorité de ciblage et PV total",
+   "jeu": "Les ennemis du jeu sont ciblés par le joueur librement ; aucune règle de priorité dans les données.",
+   "sim": "Le simulateur choisit la cible principale : les élites d'abord, puis le plus de PV (choisirCible, battle.js l.10609).",
+   "statut": "info",
+   "source": "battle.js"
+  }
+ ]
+}

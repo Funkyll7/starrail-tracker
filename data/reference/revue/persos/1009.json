@@ -1,0 +1,167 @@
+{
+  "id": "1009",
+  "nom": "Asta",
+  "cleSim": "asta",
+  "maj": "2026-12-14",
+  "resume": "Soutien feu (Harmonie) : Chargement qui donne de l'ATQ à toute l'équipe, ultime de VIT, DGT de feu +18%. Le simulateur modélise bien Chargement, l'ATQ d'équipe, la VIT, A2, A6 et les eidolons. Écart principal : la compétence donne +30 énergie au lieu de +6.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Rayon spectral",
+      "jeu": "DGT de feu = 100% de l'ATQ sur un ennemi (niv. 6). Énergie +20, robustesse 10, +1 PC.",
+      "sim": "battle.js KITS.asta.turn (else) : 1 coup nv(1, Normal), robustesse 10, +1 PC, +20 énergie, Chargement via astaCharge, Brûlure A2.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 100901"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Tempête de météores",
+      "jeu": "DGT de feu 50% de l'ATQ sur un ennemi, puis 4 instances supplémentaires de 50% sur des ennemis aléatoires. Énergie +6. Robustesse affichée : 10. Coûte 1 PC.",
+      "sim": "KITS.asta.turn : 5 coups de nv(0,5, BPSkill) (le 1er sur le boss, les autres sur boss / gauche / droite au hasard), robustesse 5 par coup, +30 énergie, puis Chargement.",
+      "statut": "faux",
+      "note": "Énergie : +30 dans le code, +6 dans le jeu (SPBase 6). Robustesse : 5 par coup (25 au total) contre 10 affichés par le jeu (à confirmer coup par coup).",
+      "source": "AvatarSkillConfig 100902 (SPBase 6, StanceDamageDisplay 10)"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Bénédiction astrale",
+      "jeu": "Coût 120. VIT de tous les alliés +50 pendant 2 tours. Énergie +5.",
+      "sim": "battle.js astaUlt : énergie remise à 5 ; changerVit +50 à chaque allié (une seule fois), s.g.astaVit = 2 ; retiré au 2e tour d'Asta suivant.",
+      "statut": "approche",
+      "note": "La durée est comptée en tours d'Asta, pas en tours de chaque allié.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Astrométrie (Chargement)",
+      "jeu": "1 cumul de Chargement par ennemi différent touché, +1 si l'ennemi est faible au feu. Par cumul : ATQ de tous les alliés +14% (5 cumuls max). Dès son 2e tour, −3 cumuls au début de chaque tour.",
+      "sim": "astaCharge (4924) : +1 par cible distincte, +1 si hasWeak(feu), max 5. battle.js ~1071 : ATQ +14% x cumuls de l'ATQ de base de chaque allié. astaTurn : −3 cumuls à partir du 2e tour.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Coup de génie",
+      "jeu": "Engage le combat. 50% de l'ATQ en feu sur tous les ennemis (robustesse 20).",
+      "sim": "battle.js ~10144 : techDgt 50% sur tous (TOUT(20)).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Étincelles",
+      "jeu": "ATQ normale : 80% de chances de base de brûler une cible 3 tours ; DoT de feu = 50% des DGT de l'ATQ normale au début de chaque tour.",
+      "sim": "KITS.asta.turn : Brûlure 3 tours après l'ATQ normale (80 % de chances), DoT = 0,5 × multiplicateur de l'ATQ normale au niveau (nv).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : DoT lié au niveau de l'ATQ normale.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Mettre le feu aux poudres",
+      "jeu": "Quand Asta est sur le terrain, DGT de feu de tous les alliés +18%.",
+      "sim": "battle.js ~1070 : dmg +0,18 pour tout coup de feu si T(2).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Constellation",
+      "jeu": "DÉF d'Asta +6% par cumul de Chargement.",
+      "sim": "battle.js ~8471 : df = DÉF + 0,06 x cumuls x DÉF de base.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "Total : DGT de feu +22,4%, DÉF +22,5%, taux de CC +6,7%.",
+      "sim": "profils.js ajusterMineures ; valeurs traces-jeu.js conformes.",
+      "statut": "exact",
+      "source": "TRACES_JEU[1009]"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Chanson d'une étoile sans parole",
+      "jeu": "Compétence : 1 instance de DGT supplémentaire sur un ennemi aléatoire.",
+      "sim": "5 + 1 = 6 coups.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Aléas des cycles de la lune",
+      "jeu": "Après l'ultime, les cumuls de Chargement ne diminuent pas au tour suivant.",
+      "sim": "a.e2Garde = true à l'ultime ; saute la baisse au tour suivant.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Pluie de météores à volonté",
+      "jeu": "Compétence +2 (max 15), talent +2 (max 15).",
+      "sim": "nv(0,5, BPSkill) et nv(0,14, Talent).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Manifestation de l'aurore",
+      "jeu": "Régénération d'énergie +15% avec 2 cumuls ou plus.",
+      "sim": "a.err = errBase + 0,15 si charge >= 2, recalculé au début du tour d'Asta.",
+      "statut": "approche",
+      "note": "Le taux n'est mis à jour qu'au début de son tour (le jeu : en continu).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Nébuleuse de runes et de mystères",
+      "jeu": "Ultime +2 (max 15), ATQ normale +1 (max 10).",
+      "sim": "nv(50, Ultra) et nv(1, Normal).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Repos de la voie lactée",
+      "jeu": "Cumuls perdus par tour : −1 (donc 2 au lieu de 3).",
+      "sim": "baisse de 2 si E6.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Max 120. ATQ normale +20, compétence +6, ultime +5.",
+      "sim": "Départ 60. +20 / +30 (erreur) / ultime remis à 5. +10 par attaque ennemie (règle commune).",
+      "statut": "faux",
+      "note": "Compétence +30 au lieu de +6 : Asta lance son ultime bien trop souvent.",
+      "source": "AvatarSkillConfig 10090x"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 106.",
+      "sim": "VIT_ATQ.asta = [106, true].",
+      "statut": "exact",
+      "source": "persos.json"
+    }
+  ]
+}

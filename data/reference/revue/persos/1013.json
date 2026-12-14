@@ -1,0 +1,166 @@
+{
+  "id": "1013",
+  "nom": "Herta",
+  "cleSim": "herta",
+  "maj": "2026-12-14",
+  "resume": "Érudition de glace (4 étoiles) : attaques de zone, plus fortes sur un ennemi en bonne santé, et ATQ de suivi quand un ennemi passe sous 50 % de PV. Le simulateur couvre tout le kit. Seule approximation de fond : le suivi part une fois par phase du boss (le jeu : une fois par ennemi), et il ne rend pas l'énergie du jeu (à vérifier).",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Qu'est-ce que tu regardes ?",
+      "jeu": "DGT de glace de 100 % de l'ATQ (niveau 6) sur un ennemi. Énergie +20. Robustesse 10.",
+      "sim": "battle.js KITS.herta.turn : nv(a, 1, « Normal ») × ATQ sur le boss (robustesse 10), +20 énergie, +1 PC.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 101301 (SPBase 20, robustesse 10)"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Une offre à ne pas manquer",
+      "jeu": "DGT de glace de 100 % de l'ATQ à tous les ennemis. Contre un ennemi à 50 % de PV ou plus : DGT +20 % (+25 % de plus avec la trace). Énergie +30, robustesse 10 sur chaque ennemi, coût 1 PC.",
+      "sim": "battle.js turn : 100 % × ATQ sur AOE(10) ; bonus de DGT = nv(a, 0.2, « BPSkill ») (+0,25 avec A2) si s.fracPV() ≥ 0,5 (PV du boss) ; +30 énergie.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 101302"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — La magie, c'est exquis",
+      "jeu": "DGT de glace de 200 % de l'ATQ à tous les ennemis. Coût 110 énergie, rend 5. Robustesse 20 sur chaque ennemi.",
+      "sim": "battle.js hertaUlt13 : nv(a, 2, « Ultra ») × ATQ sur AOE(20), énergie à 5 ; +20 % de DGT si la cible est gelée (A6).",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 101303"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — La chance a tourné !",
+      "jeu": "Quand l'attaque d'un allié fait passer les PV d'un ennemi à 50 % ou moins : ATQ de suivi de 40 % de l'ATQ de Herta sur tous les ennemis. Robustesse 5 par ennemi, énergie +5 (SPBase 5).",
+      "sim": "battle.js hertaTalent (appelée à chaque attaque alliée, l.~1370) : si les PV du boss ≤ 50 % et pas encore fait dans cette phase : nv(h, 0.4, « Talent ») × ATQ sur AOE(5).",
+      "statut": "approche",
+      "note": "Une seule fois par phase du boss (le jeu : une fois par ennemi qui franchit 50 %). Pas d'énergie pour le suivi (SPBase 5 : peut être par coup ou par action, total en jeu non vérifié).",
+      "source": "texte du jeu + AvatarSkillConfig 101304"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Il y a de la marge de progression",
+      "jeu": "Au début du combat suivant : ATQ de Herta +40 % pendant 3 tours.",
+      "sim": "battle.js tableau des techniques, herta : techTempo(s, u, « atkPct », 0,4, 3).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Efficacité",
+      "jeu": "Le bonus de DGT de la compétence contre un ennemi à ≥ 50 % PV est majoré de 25 %.",
+      "sim": "battle.js turn : + 0,25 si T(a, 1).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Marionnette",
+      "jeu": "Résistance aux malus de contrôle +35 %.",
+      "sim": "Aucun effet dans le simulateur (le boss ne contrôle pas les alliés).",
+      "statut": "info",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Glaçage",
+      "jeu": "L'ultime inflige 20 % de DGT en plus aux ennemis gelés.",
+      "sim": "battle.js hertaUlt13 : dmg_bonus 0,2 si s.g.gel et T(a, 3). g.gel est posé par les alliés qui gèlent (autres kits).",
+      "statut": "exact",
+      "note": "Dépend d'un allié qui gèle le boss.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "DGT de glace +22,4 % (3,2 + 3,2 + 4,8 + 4,8 + 6,4), DÉF +22,5 % (5 + 7,5 + 10), CRIT +6,7 % (2,7 + 4).",
+      "sim": "profils.js ajusterMineures : applique nœud par nœud l'écart entre le panneau du jeu et les cases cochées (ATQ/PV/DÉF % sur la base du perso, DGT élémentaires du type du perso, VIT, RUP, etc.). Données : traces-jeu.js.",
+      "statut": "exact",
+      "source": "traces-jeu.js TRACES_JEU[1013]"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Tu en veux encore ?",
+      "jeu": "ATQ normale : si l'ennemi ciblé est à 50 % de PV ou moins, DGT additionnels de glace de 40 % de l'ATQ.",
+      "sim": "battle.js turn : coup de 0,4 × ATQ (robustesse 0) si E(a, 1) et PV du boss ≤ 50 %.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — On ne s'arrête pas",
+      "jeu": "À chaque déclenchement du talent : CRIT +3 %, cumulable 5 fois.",
+      "sim": "battle.js hertaTalent : h.cr += 0,03, 5 fois au plus.",
+      "statut": "exact",
+      "note": "Le suivi n'a lieu qu'une fois par phase : les cumuls montent plus lentement qu'en jeu.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Je suis comme ça",
+      "jeu": "Compétence +2 niveaux (max 15), ATQ normale +1 niveau (max 10).",
+      "sim": "nv() (niveaux-comp.js).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — On frappe là où ça fait mal",
+      "jeu": "DGT +10 % quand le talent se déclenche.",
+      "sim": "battle.js hertaTalent : dmg_bonus 0,1 sur le suivi si E(h, 4).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — C'est tout ou rien",
+      "jeu": "Ultime +2 niveaux, talent +2 niveaux (max 15).",
+      "sim": "nv() sur « Ultra » et « Talent ».",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — On ne me trahit pas",
+      "jeu": "ATQ de Herta +25 % pendant 1 tour après l'ultime.",
+      "sim": "battle.js hertaUlt13 : buffs.hertaE6 = 2 ; hit() l.1064 : ATQ × (1 + 0,25 × ATQ de base / ATQ).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 110. ATQ normale +20, compétence +30, ultime +5, suivi +5.",
+      "sim": "unit() : démarre à 55, coût 110. +20 / +30 / ultime remet à 5. Alliés vivants +10 chaque fois que le boss attaque (~l.1837).",
+      "statut": "approche",
+      "note": "Suivi : énergie non comptée (voir « talent »). Gain en recevant un coup : forfait de 10.",
+      "source": "AvatarConfig 1013 / AvatarSkillConfig"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse de base",
+      "jeu": "VIT 100.",
+      "sim": "battle.js VIT_ATQ : herta: [100, true].",
+      "statut": "exact",
+      "source": "persos.json base80"
+    }
+  ]
+}

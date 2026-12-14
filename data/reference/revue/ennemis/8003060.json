@@ -1,0 +1,67 @@
+{
+ "id": "8003060",
+ "nom": "Agrégat fictif",
+ "groupe": "Fiction pure — saison actuelle",
+ "sous": "Fiction pure « Fiction devenue réalité » : nœud supplémentaire (stellaire) (85) moitié 1 vague 1 (1 dans la liste de renforts), étage 1 (55) moitié 1 vague 1 (1 dans la liste de renforts), étage 1 (55) moitié 2 vague 1 (1 dans la liste de renforts), étage 2 (65) moitié 1 vague 1 (1 dans la liste de renforts), étage 2 (65) moitié 2 vague 1 (1 dans la liste de renforts), étage 3 (75) moitié 1 vague 1 (1 dans la liste de renforts)…",
+ "maj": "2026-12-14",
+ "resume": "Élite (niveaux 55, 65, 75, 85) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : (rien : aucune capacité jouable). Bilan de la fiche : 1 exact, 2 approché, 0 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). niveau 55 : PV 17 406, ATQ 143,1, DÉF 750, VIT 83, robustesse 0, RÉS aux effets 2 % | niveau 65 : PV 34 343, ATQ 232,2, DÉF 850, VIT 83, robustesse 0, RÉS aux effets 6 % | niveau 75 : PV 56 497, ATQ 345,8, DÉF 950, VIT 91,3, robustesse 0, RÉS aux effets 10 % | niveau 85 : PV 87 543, ATQ 425,3, DÉF 1 050, VIT 99,6, robustesse 0, RÉS aux effets 10 %. Faiblesses : aucune. RÉS élémentaires (hors faiblesses) : physique 20 %, feu 20 %, glace 20 %, foudre 20 %, vent 20 %, quantique 20 %, imaginaire 20 %.",
+   "sim": "Le code lit directement ces valeurs (Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial) — battle.js class Ennemi (l.10399). Il n'utilise PAS la DÉF du fichier : il la recalcule avec le niveau (DÉF = 200 + 10 × niveau), ce qui redonne exactement la valeur du jeu pour tous les niveaux listés. Les DGT reçus sont multipliés par le calage global du mode (calage.json : chaos ×1,5 ; fiction ×1,25 ; arbitrage ×3), noté dans calage.json « ne devrait pas exister ».",
+   "statut": "exact",
+   "note": "robustesse 0 : l'ennemi ne peut pas être mis en Rupture",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_Common_SequenceThree_AI.json. Séquence d'IA (AISkillSequence) : « 800306001 » (en boucle). IA « séquence » : l'ennemi joue ces capacités dans l'ordre, une par action.",
+   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste « sequence » du jeu, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : (aucune capacité jouable : l'ennemi n'attaque jamais). Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
+   "statut": "approche",
+   "source": "Config/ConfigAI/Monster_Common_SequenceThree_AI.json + data/modes/ennemis.json",
+   "note": "sa seule capacité est vide dans les données (aucun paramètre) : le code ne la joue pas, l'Agrégat n'attaque jamais ; le comportement réel du jeu n'est pas décrit par les données"
+  },
+  {
+   "cle": "internes",
+   "groupe": "Particularités",
+   "titre": "Capacités internes sans nom ni texte",
+   "jeu": "Le jeu définit aussi des capacités techniques sans texte : 800306001 (Skill01, élément feu, paramètres [], énergie 10).",
+   "sim": "Le code les traite comme n'importe quelle capacité : il ne joue que celles qui ont un élément et un 1er paramètre > 0 et qui figurent dans la séquence/liste ; sinon elles sont ignorées.",
+   "statut": "info",
+   "source": "data/modes/capacites.json"
+  },
+  {
+   "cle": "apparition",
+   "groupe": "Particularités",
+   "titre": "Où il apparaît (saisons actuelles)",
+   "jeu": "Fiction pure « Fiction devenue réalité » : nœud supplémentaire (stellaire) (85) moitié 1 vague 1 (1 dans la liste de renforts), étage 1 (55) moitié 1 vague 1 (1 dans la liste de renforts), étage 1 (55) moitié 2 vague 1 (1 dans la liste de renforts), étage 2 (65) moitié 1 vague 1 (1 dans la liste de renforts), étage 2 (65) moitié 2 vague 1 (1 dans la liste de renforts), étage 3 (75) moitié 1 vague 1 (1 dans la liste de renforts)….",
+   "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
+   "statut": "info",
+   "source": "data/modes/*.json"
+  },
+  {
+   "cle": "fiction-agrege",
+   "groupe": "Particularités",
+   "titre": "Rôle en Fiction pure (ennemi « lié » de la vague 1)",
+   "jeu": "Vague 1 : l'Agrégat fictif ouvre la liste de la vague, avec 0 de robustesse et sans faiblesse. Les règles de points (8 000 en vague 1) ne figurent pas dans les données.",
+   "sim": "Vague 1 : l'Agrégat est « intouchable » (aucun DGT direct) et perd 5 % de ses PV max par ennemi vaincu ; les points de vague viennent de cette perte (cap 8 000). Renforts illimités tant qu'il vit (battle.js nouvelleVague l.10471, mort l.10746).",
+   "statut": "approche",
+   "note": "règle déduite du comportement du jeu par le code (commentaires : guides) ; non vérifiable dans les données extraites",
+   "source": "battle.js"
+  },
+  {
+   "cle": "cible-elite",
+   "groupe": "Particularités",
+   "titre": "Priorité de ciblage et PV total",
+   "jeu": "Les ennemis du jeu sont ciblés par le joueur librement ; aucune règle de priorité dans les données.",
+   "sim": "Le simulateur choisit la cible principale : les élites d'abord, puis le plus de PV (choisirCible, battle.js l.10609).",
+   "statut": "info",
+   "source": "battle.js"
+  }
+ ]
+}

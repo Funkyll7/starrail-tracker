@@ -1,0 +1,65 @@
+{
+ "id": "5012030",
+ "nom": "Lectueuse",
+ "groupe": "Fiction pure — saison actuelle",
+ "sous": "Fiction pure « Fiction devenue réalité » : nœud supplémentaire (stellaire) (85) moitié 1 vague 2 (20 dans la liste de renforts), étage 4 (85) moitié 1 vague 1 (14 dans la liste de renforts)",
+ "maj": "2026-12-14",
+ "resume": "Sbire (niveau 85) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Lis ou meurs ! ». Bilan de la fiche : 3 exact, 1 approché, 1 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : MinionLv2 (sbire). niveau 85 : PV 43 771, ATQ 425,3, DÉF 1 050, VIT 120, robustesse 30, RÉS aux effets 20 %. Faiblesses : physique, feu, foudre. RÉS élémentaires (hors faiblesses) : glace 20 %, vent 20 %, quantique 20 %, imaginaire 20 %.",
+   "sim": "Le code lit directement ces valeurs (Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial) — battle.js class Ennemi (l.10399). Il n'utilise PAS la DÉF du fichier : il la recalcule avec le niveau (DÉF = 200 + 10 × niveau), ce qui redonne exactement la valeur du jeu pour tous les niveaux listés. Les DGT reçus sont multipliés par le calage global du mode (calage.json : chaos ×1,5 ; fiction ×1,25 ; arbitrage ×3), noté dans calage.json « ne devrait pas exister ».",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_Common_SequenceThree_AI.json. Séquence d'IA (AISkillSequence) : « Lis ou meurs ! » (en boucle). IA « séquence » : l'ennemi joue ces capacités dans l'ordre, une par action.",
+   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste « sequence » du jeu, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Lis ou meurs ! ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_Common_SequenceThree_AI.json + data/modes/ennemis.json"
+  },
+  {
+   "cle": "coup-501203001",
+   "groupe": "Coups",
+   "titre": "Lis ou meurs !",
+   "jeu": "« Lis ou meurs ! » — Inflige des DGT physiques mineurs à une cible désignée. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [2,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
+   "sim": "Jouée dans le cycle simulé (position 1/1). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,5 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166"
+  },
+  {
+   "cle": "passif-501203002",
+   "groupe": "Passifs et phases",
+   "titre": "Passif — Malédiction du savoir",
+   "jeu": "« Malédiction du savoir » — Au début du combat, si l'état Rat de bibliothèque est appliqué, augmente les DGT infligés et réduit les DGT subis. L'état Rat de bibliothèque se dissipe après avoir subi des comidégâts ou que les alliés atteignent un certain montant de Panache. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,5, 0,5, 20] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
+   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
+   "statut": "absent",
+   "source": "data/modes/capacites.json"
+  },
+  {
+   "cle": "apparition",
+   "groupe": "Particularités",
+   "titre": "Où il apparaît (saisons actuelles)",
+   "jeu": "Fiction pure « Fiction devenue réalité » : nœud supplémentaire (stellaire) (85) moitié 1 vague 2 (20 dans la liste de renforts), étage 4 (85) moitié 1 vague 1 (14 dans la liste de renforts).",
+   "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
+   "statut": "info",
+   "source": "data/modes/*.json"
+  },
+  {
+   "cle": "fiction-renfort",
+   "groupe": "Particularités",
+   "titre": "Rôle en Fiction pure (renfort)",
+   "jeu": "Ce sbire figure dans une longue liste de renforts (30 à 119 unités par vague) qui entrent 5 par 5 sur le terrain tant que l'élite lié n'est pas vaincu.",
+   "sim": "Le code remplit le terrain avec 5 unités et fait entrer la suivante à chaque mort (remplir, battle.js l.10561) ; la liste recommence quand elle est vide (battle.js mort l.10844).",
+   "statut": "approche",
+   "note": "le nombre exact de renforts du jeu n'est pas vérifié ici ; le code relit la liste du fichier de saison",
+   "source": "data/modes/fiction.json"
+  }
+ ]
+}

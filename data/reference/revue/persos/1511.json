@@ -18,9 +18,9 @@
       "groupe": "Compétences",
       "titre": "Compétence — Émanateur signé Aha™",
       "jeu": "1 PC. Accorde le rôle d'Émanateur de l'Allégresse à un allié (pas elle-même), puis ATQ de suivi de 50 % de comidégâts quantiques à tous (niv. 10 ; 62,5 % au niv. 15). L'Émanateur : Allégresse +20 % ; au début de son tour, +1 Souhaissence pour Aha. Dure jusqu'au prochain choix. +1 Souhaissence.",
-      "sim": "battle.js KITS.aion.turn : seulement si aucun Émanateur n'est en vie : cible = allié de l'Allégresse à l'ATQ la plus haute (sinon sundayTarget) ; s.g.emanateur ; hitEla(0,5, tous, rob. 10, kind \"fua\"). +1 Souhaissence.",
-      "statut": "approche",
-      "note": "Le simulateur ne redésigne jamais un autre Émanateur tant que le premier est en vie ; le jeu permet de rechoisir à chaque compétence (et le suivi de 50 % est alors relancé).",
+      "sim": "KITS.aion.turn : la compétence est utilisable dès que les PC le permettent, même avec un Émanateur existant (il est redésigné) ; suivi de 50 % et +1 PC (A2).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : compétence non bloquée par un Émanateur déjà désigné.",
       "source": "texte du jeu"
     },
     {
@@ -38,9 +38,9 @@
       "groupe": "Compétences",
       "titre": "Comicompétence — Pleine lune sur le trône occupé",
       "jeu": "Toujours lancée à la fin du Moment d'Aha. 30 % de comidégâts quantiques à tous, puis DGT réels = 20 % du total des DGT infligés par les alliés pendant ce Moment d'Aha (hors DGT réels), répartis entre tous les ennemis. (+1 niveau avec E3 et +1 avec E5.)",
-      "sim": "KITS.aion.elation : hitEla(0,3, tous) puis s.pool -= 0,2 × (E4 ? 1,25 : 1) × s.ahaDegats ; appelée en dernier dans ahaInstant (comiComp d'Aha après les autres).",
-      "statut": "approche",
-      "note": "Multiplicateurs 0,3 / 0,2 en dur : les niveaux supplémentaires de E3 / E5 pour la comicompétence ne sont pas pris en compte. DGT réels retirés directement des PV.",
+      "sim": "KITS.aion.elation : hitEla 0,6 (niveau max 10 ; la fiche du jeu donne 0,3 au niveau 1) sur tous, mis à l'échelle de rapportComi (E3 / E5 : niveau +1 chacun), puis DGT réels 20 % (E4 ×1,25) des DGT alliés du Moment d'Aha.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : multiplicateur du niveau max 10 (0,6 au lieu de 0,3) ; niveaux E3 / E5 pris en compte par rapportComi.",
       "source": "texte du jeu"
     },
     {
@@ -142,9 +142,10 @@
       "groupe": "Eidolons",
       "titre": "E3 — Jeu de chagrins et de joies",
       "jeu": "Ultime +2 niveaux, ATQ normale +1, comicompétence +1.",
-      "sim": "nv() : ultime 200 → 240 %, normale 50 → 55 %. Comicompétence : non relevée.",
-      "statut": "approche",
-      "source": "texte du jeu"
+      "sim": "ultime +2, ATQ normale +1 (nv) ; comicompétence +1 niveau via rapportComi.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "note": "Corrigé le 2026-12-14 : niveau de comicompétence pris en compte."
     },
     {
       "cle": "e4",
@@ -160,9 +161,9 @@
       "groupe": "Eidolons",
       "titre": "E5 — Celle que je suis et ne suis pas",
       "jeu": "Compétence +2, talent +2, comicompétence +1.",
-      "sim": "nv() : 50 → 62,5 % (niv. 15), talent 40 → …",
-      "statut": "approche",
-      "note": "Comicompétence non relevée.",
+      "sim": "compétence +2, talent +2 (nv) ; comicompétence +1 niveau via rapportComi.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : niveau de comicompétence pris en compte.",
       "source": "texte du jeu"
     },
     {

@@ -1,0 +1,65 @@
+{
+ "id": "2022040",
+ "nom": "Limier doré de l'Abondance",
+ "groupe": "Fiction pure — saison actuelle",
+ "sous": "Fiction pure « Fiction devenue réalité » : étage 3 (75) moitié 1 vague 2 (20 dans la liste de renforts)",
+ "maj": "2026-12-14",
+ "resume": "Sbire (niveau 75) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Coup de corne ». Bilan de la fiche : 3 exact, 1 approché, 1 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : MinionLv2 (sbire). niveau 75 : PV 18 079, ATQ 345,8, DÉF 950, VIT 129,8, robustesse 30, RÉS aux effets 20 %. Faiblesses : glace, foudre, quantique. RÉS élémentaires (hors faiblesses) : physique 20 %, feu 20 %, vent 20 %, imaginaire 20 %.",
+   "sim": "Le code lit directement ces valeurs (Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial) — battle.js class Ennemi (l.10399). Il n'utilise PAS la DÉF du fichier : il la recalcule avec le niveau (DÉF = 200 + 10 × niveau), ce qui redonne exactement la valeur du jeu pour tous les niveaux listés. Les DGT reçus sont multipliés par le calage global du mode (calage.json : chaos ×1,5 ; fiction ×1,25 ; arbitrage ×3), noté dans calage.json « ne devrait pas exister ».",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_Common_SequenceThree_AI.json. Séquence d'IA (AISkillSequence) : « Coup de corne » (en boucle). IA « séquence » : l'ennemi joue ces capacités dans l'ordre, une par action.",
+   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste « sequence » du jeu, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Coup de corne ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_Common_SequenceThree_AI.json + data/modes/ennemis.json"
+  },
+  {
+   "cle": "coup-202204001",
+   "groupe": "Coups",
+   "titre": "Coup de corne",
+   "jeu": "« Coup de corne » — Inflige des DGT de vent à une cible unique. Élément : vent. Cible (donnée du jeu) : unique. Paramètres du jeu : [2,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
+   "sim": "Jouée dans le cycle simulé (position 1/1). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,5 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (vent) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166"
+  },
+  {
+   "cle": "passif-202204002",
+   "groupe": "Passifs et phases",
+   "titre": "Passif — Hallali",
+   "jeu": "« Hallali » — En cas de coup fatal, avance l'action des unités alliées adjacentes. Cible (donnée du jeu) : diffusion. énergie donnée à l'allié touché : 0.",
+   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
+   "statut": "absent",
+   "source": "data/modes/capacites.json"
+  },
+  {
+   "cle": "apparition",
+   "groupe": "Particularités",
+   "titre": "Où il apparaît (saisons actuelles)",
+   "jeu": "Fiction pure « Fiction devenue réalité » : étage 3 (75) moitié 1 vague 2 (20 dans la liste de renforts).",
+   "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
+   "statut": "info",
+   "source": "data/modes/*.json"
+  },
+  {
+   "cle": "fiction-renfort",
+   "groupe": "Particularités",
+   "titre": "Rôle en Fiction pure (renfort)",
+   "jeu": "Ce sbire figure dans une longue liste de renforts (30 à 119 unités par vague) qui entrent 5 par 5 sur le terrain tant que l'élite lié n'est pas vaincu.",
+   "sim": "Le code remplit le terrain avec 5 unités et fait entrer la suivante à chaque mort (remplir, battle.js l.10561) ; la liste recommence quand elle est vide (battle.js mort l.10844).",
+   "statut": "approche",
+   "note": "le nombre exact de renforts du jeu n'est pas vérifié ici ; le code relit la liste du fichier de saison",
+   "source": "data/modes/fiction.json"
+  }
+ ]
+}

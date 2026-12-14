@@ -106,6 +106,10 @@ def cible_de(texte):
     t = (texte or "").lower()
     if "tous les" in t or "toutes les" in t:
         return "tous"
+    # Balayage : « touche 3 cibles consécutives » (de la gauche ou de la droite de l'équipe) ; sans cette
+    # règle ces coups tombaient dans « autre » et le simulateur les frappait comme une cible unique.
+    if re.search(r"3 cibles (?:alliées )?consécutives|balayage qui touche 3 cibles", t):
+        return "balayage"
     if "adjacent" in t:
         return "diffusion"
     if "cible unique" in t or "une cible" in t or "un allié" in t:

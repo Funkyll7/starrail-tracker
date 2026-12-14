@@ -1,0 +1,180 @@
+{
+  "id": "1004",
+  "nom": "Welt",
+  "cleSim": "welt",
+  "maj": "2026-12-14",
+  "resume": "DPS/contrôle de l'Érudition (imaginaire), version renforcée 4.7 par défaut (Apesanteur). Le simulateur gère les deux versions (st.renforce). Écarts : cumuls d'Acharnement partagés et jamais remis à zéro, retard de 4 % d'Apesanteur absent, DGT additionnels de la trace Jugement possiblement surévalués, talent limité aux ralentissements de sa compétence.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Suppression de la gravité",
+      "jeu": "100 % de l'ATQ (110 % à E3) imaginaire sur un ennemi. +20 énergie, robustesse 10.",
+      "sim": "turn sans PC : hit 100 %, robustesse 10, talent, trace Jugement (80 % du multiplicateur), +1 PC, +20 énergie.",
+      "statut": "exact",
+      "source": "texte du jeu 1100401"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence renforcée — Frontière du vide",
+      "jeu": "72 % de l'ATQ (79,2 % à E3) sur la cible puis 4 frappes de 72 % sur des ennemis au hasard (5 au total ; 6 avec E6). Chaque frappe : 75 % de chances de base de réduire la VIT de 10 % pendant 2 tours (E4 : +35 %). Énergie : 6 par frappe dans les données (30 pour 5 frappes). Robustesse 10 sur la 1re frappe ; autres non trouvées. Version d'origine : 3 frappes.",
+      "sim": "turn : n = 5 (3 si version d'origine) + 1 (E6) frappes de 72 %, robustesse 10 puis 5 ; ralentissement g.lent = 2 sur le boss seulement (appliqueSi 0,75 + 0,35 à E4) ; talent à chaque frappe sur le boss ; +30 énergie.",
+      "statut": "approche",
+      "note": "Énergie fixée à 30 quelle que soit E6 (6e frappe : +6 possible, non vérifié). Ralentissement et talent suivis seulement sur le boss. Robustesse des frappes suivantes non confirmée.",
+      "source": "texte du jeu 1100402 + AvatarSkillConfig"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime renforcé — Trou noir synthétique",
+      "jeu": "150 % de l'ATQ (162 % à E5) sur tous, 100 % de chances de base d'Emprisonnement 1 tour (action retardée de 12 %, VIT −10 %). Ensuite Apesanteur sur tous 2 tours : chaque attaque subie retarde l'action de 4 % (8 fois par cible et par tour max). Énergie 120, +5 (+5 par A6). Robustesse 20 chacun. Version d'origine : retard 40 %.",
+      "sim": "weltUlt : 150 % sur tous, Emprisonnement (retard 12 %), Apesanteur 2 tours : DÉF −40 %, VIT −5 %, et chaque attaque sur le boss retarde son action de 4 % (8 fois par tour de boss au plus : g.apesRetards).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : retard de 4 % par attaque en Apesanteur ajouté.",
+      "source": "texte du jeu 1100403"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent renforcé — Distorsion temporelle",
+      "jeu": "Apesanteur : DÉF −40 %, VIT −5 %. Quand Welt frappe un ennemi ralenti : 1 instance de 100 % de l'ATQ (110 % à E5) en DGT additionnels. Version d'origine : 60 %.",
+      "sim": "weltTalent : DGT additionnels si le boss est ralenti (bossRalenti : Ralentissement, Emprisonnement, Apesanteur, bugVit) ; renforcé : 100 % (nv niveau).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : tous les ralentissements testés ; niveau du talent renforcé.",
+      "source": "texte du jeu 1100404"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Emprisonnement gravitationnel",
+      "jeu": "Dimension 15 s ; Emprisonnement 1 tour (100 % de base) à l'entrée : action retardée de 20 %, VIT −10 %.",
+      "sim": "Technique welt : g.prison = 1, boss.av + 20 %.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Acharnement (renforcé)",
+      "jeu": "Quand un allié attaque un ennemi sous Apesanteur, ses DGT +10 % par cumul (10 max), 2 tours. +30 énergie en début de combat.",
+      "sim": "hit() : owner.apesN +1 par attaque de cet allié sur le boss en Apesanteur (10 max), +10 % DGT par cumul pour cet allié ; remis à 0 à la fin de l'Apesanteur (bossTurn).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : cumuls par allié et remise à zéro (avant : compteur global jamais remis à zéro).",
+      "source": "traces-jeu.js 1004101"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Jugement (renforcé)",
+      "jeu": "ATQ normale ou compétence : 1 instance de DGT additionnels, 80 % du multiplicateur de l'ATQ normale / 120 % du multiplicateur de la compétence.",
+      "sim": "add() : 1 hit de ATQ × 0,8 × 1 (normale) ; ATQ × 1,2 × (0,72 × nb de frappes) (compétence).",
+      "statut": "approche",
+      "note": "Pour la compétence le code prend le multiplicateur TOTAL (5 × 72 % = 360 %, soit 432 % ajoutés). Si le texte vise le multiplicateur d'une frappe (72 %), l'ajout serait de 86 %. À confirmer en jeu. Voir écarts 4.",
+      "source": "traces-jeu.js 1004102"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Châtiment (renforcé)",
+      "jeu": "Efficacité des effets > 40 % : ATQ +20 % par tranche de 10 % au-delà, 80 % max. À l'ultime : +5 énergie.",
+      "sim": "make : atk += min(0,8, floor((EHR − 0,4) × 10) × 0,2) × ATQ de base ; ultime +5.",
+      "statut": "exact",
+      "source": "traces-jeu.js 1004103"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "Efficacité des effets +28 % (4+4+6+6+8), DGT imaginaires +14,4 %, RÉS aux effets +10 %.",
+      "sim": "Stats du panneau du compte ; ajusterMineures corrige les nœuds décochés (ehr, dmg, res).",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Héritage d'honneur",
+      "jeu": "Après l'ultime, les 2 prochaines ATQ normales / compétences infligent 1 instance additionnelle : 50 % du multiplicateur de l'ATQ normale / 80 % de celui de la compétence.",
+      "sim": "e1Renf = 2 ; add() : ATQ × mult × (0,5 ou 0,8).",
+      "statut": "approche",
+      "note": "Même question de multiplicateur total que A4 pour la compétence.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Confluence des étoiles",
+      "jeu": "Talent déclenché : +3 énergie.",
+      "sim": "weltTalent : +3 énergie.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Prière de paix",
+      "jeu": "Compétence +2 (15), ATQ normale +1 (10).",
+      "sim": "nv().",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Au nom de la justice",
+      "jeu": "Chances de base de ralentir de la compétence +35 %.",
+      "sim": "0,75 + 0,35 = 1,10 (additif).",
+      "statut": "approche",
+      "note": "Lecture additive ; une lecture multiplicative donnerait 1,0125. Sans effet de plafond.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Pouvoir de la bonté",
+      "jeu": "Ultime +2 (15), talent +2 (15).",
+      "sim": "Ultime via nv() ; talent renforcé fixe à 100 %.",
+      "statut": "approche",
+      "note": "Talent renforcé non relevé (110 %).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Perspective de gloire",
+      "jeu": "Compétence : 1 frappe de plus sur un ennemi au hasard.",
+      "sim": "n = 6 frappes.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Max 120. Normale +20, compétence 30 (5 × 6), ultime +5.",
+      "sim": "ecost 120, départ 60 (+30 avec A2) ; gains identiques.",
+      "statut": "exact",
+      "source": "AvatarConfig"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "102.",
+      "sim": "Stats du compte (défaut 122).",
+      "statut": "info",
+      "source": "persos.json"
+    },
+    {
+      "cle": "origine",
+      "groupe": "Particularités",
+      "titre": "Version d'origine (renforce = faux)",
+      "jeu": "Compétence 3 frappes, ultime retard 40 %, talent 60 %. Traces d'origine non présentes dans persos.json (non trouvé).",
+      "sim": "Chemins du code pour renforce === faux : 3 frappes, retard 40 %, DGT subis +12 % 2 tours, +10 énergie à l'ultime, talent 60 %.",
+      "statut": "info",
+      "note": "Traces d'origine non vérifiables ici.",
+      "source": "battle.js KITS.welt"
+    }
+  ]
+}

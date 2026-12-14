@@ -1,0 +1,103 @@
+{
+ "id": "100301035",
+ "nom": "Lieutenant de la crinière d'argent",
+ "groupe": "Fiction pure — saison actuelle",
+ "sous": "Fiction pure « Fiction devenue réalité » : étage 1 (55) moitié 1 vague 2 (1 dans la liste de renforts)",
+ "maj": "2026-12-14",
+ "resume": "Élite (niveau 55) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Assaut » → « Transperçage ». Bilan de la fiche : 3 exact, 2 approché, 3 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). niveau 55 : PV 287 198, ATQ 143,1, DÉF 750, VIT 120, robustesse 80, RÉS aux effets 22 %. Faiblesses : physique, glace, quantique. RÉS élémentaires (hors faiblesses) : feu 20 %, foudre 20 %, vent 20 %, imaginaire 20 %.",
+   "sim": "Le code lit directement ces valeurs (Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial) — battle.js class Ennemi (l.10399). Il n'utilise PAS la DÉF du fichier : il la recalcule avec le niveau (DÉF = 200 + 10 × niveau), ce qui redonne exactement la valeur du jeu pour tous les niveaux listés. Les DGT reçus sont multipliés par le calage global du mode (calage.json : chaos ×1,5 ; fiction ×1,25 ; arbitrage ×3), noté dans calage.json « ne devrait pas exister ».",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W1_Soldier03_00_AI_Pingshu.json. Aucune séquence fixe dans les données : le choix des capacités est décrit par l'IA ci-dessous. Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01 (score 1) — si W1_Soldier03_00_AICounter = 1 : W1_Soldier03_00_AICounter := 2 ; utilise « Assaut » || UseSkill08_IF (score 1) — si W1_Soldier03_00_AICounter = 2 : W1_Soldier03_00_AICounter := 3 ; utilise « Bouclier réfléchissant » || UseSkill06 (score 1) — si W1_Soldier03_00_AICounter = 3 : choisit la cible de « Transperçage » (MMonster_W1_Soldier03_00_ReturnAttackTarget) ; W1_Soldier03_00_AICounter := 2 ; utilise « Transperçage »",
+   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste des capacités du jeu dans l'ordre des identifiants, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Assaut » → « Transperçage ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
+   "statut": "approche",
+   "source": "Config/ConfigAI/Monster_W1_Soldier03_00_AI_Pingshu.json + data/modes/ennemis.json",
+   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+  },
+  {
+   "cle": "coup-100301001",
+   "groupe": "Coups",
+   "titre": "Assaut",
+   "jeu": "« Assaut » — Inflige des DGT physiques à une cible unique. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
+   "sim": "Jouée dans le cycle simulé (position 1/2). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 3 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166"
+  },
+  {
+   "cle": "coup-100301002",
+   "groupe": "Coups",
+   "titre": "Transperçage",
+   "jeu": "« Transperçage » — Inflige des DGT physiques massifs à une cible unique. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [6,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 20.",
+   "sim": "Jouée dans le cycle simulé (position 2/2). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 6,5 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 20",
+   "statut": "exact",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166"
+  },
+  {
+   "cle": "coup-100301003",
+   "groupe": "Coups",
+   "titre": "Bouclier réfléchissant",
+   "jeu": "« Bouclier réfléchissant » — Entre en état de contre. Lorsqu'il est attaqué par un personnage unique, agit immédiatement et lance Transperçage sur l'assaillant. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
+   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
+   "statut": "absent",
+   "source": "data/modes/capacites.json"
+  },
+  {
+   "cle": "coup-100301004",
+   "groupe": "Coups",
+   "titre": "Renforts",
+   "jeu": "« Renforts » — Invoque des Soldats de la crinière d'argent ou des Tireurs de la crinière d'argent. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
+   "sim": "Ignorée : la capacité n'a pas de multiplicateur de DGT, le code ne la joue pas (le filtre de iaEnnemi ne garde que les capacités à DGT, les verrouillages et les barrières accordées à un autre). Aucune invocation n'est produite.",
+   "statut": "absent",
+   "source": "data/modes/capacites.json",
+   "note": "aucune invocation depuis cette capacité"
+  },
+  {
+   "cle": "apparition",
+   "groupe": "Particularités",
+   "titre": "Où il apparaît (saisons actuelles)",
+   "jeu": "Fiction pure « Fiction devenue réalité » : étage 1 (55) moitié 1 vague 2 (1 dans la liste de renforts).",
+   "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
+   "statut": "info",
+   "source": "data/modes/*.json"
+  },
+  {
+   "cle": "fiction-lie",
+   "groupe": "Particularités",
+   "titre": "Rôle en Fiction pure (élite « liée » des vagues 2 et 3)",
+   "jeu": "Vagues 2 et 3 : cet élite est placé en 3e position de la liste ; les renforts de sbires défilent tant qu'il est en vie. Les données du jeu ne détaillent pas les points.",
+   "sim": "Le code prend le premier élite du terrain comme ennemi « lié » : ses PV retirés donnent les points (16 000 max en vagues 2/3), il perd 3 % de ses PV max à chaque autre ennemi vaincu, et sa mort termine la vague (battle.js pointsLie l.10700, mort l.10746).",
+   "statut": "approche",
+   "note": "règles de points déduites par le code, non présentes dans les données extraites",
+   "source": "battle.js"
+  },
+  {
+   "cle": "cible-elite",
+   "groupe": "Particularités",
+   "titre": "Priorité de ciblage et PV total",
+   "jeu": "Les ennemis du jeu sont ciblés par le joueur librement ; aucune règle de priorité dans les données.",
+   "sim": "Le simulateur choisit la cible principale : les élites d'abord, puis le plus de PV (choisirCible, battle.js l.10609).",
+   "statut": "info",
+   "source": "battle.js"
+  },
+  {
+   "cle": "invocations",
+   "groupe": "Particularités",
+   "titre": "Unités invocables (SummonIDList)",
+   "jeu": "Le jeu lie à cet ennemi : Soldat de la crinière d'argent, Soldat de la crinière d'argent (niveau de la rencontre).",
+   "sim": "Le code n'invoque rien depuis ces capacités : il ne joue que les capacités à DGT. Les invocations n'existent que pour les boss de boss.json.",
+   "statut": "absent",
+   "source": "data/modes/ennemis.json"
+  }
+ ]
+}

@@ -1,0 +1,167 @@
+{
+  "id": "1105",
+  "nom": "Natasha",
+  "cleSim": "natasha",
+  "maj": "2026-12-14",
+  "resume": "Rôle : soigneuse. Le simulateur modélise bien la compétence et son soin continu, l'ultime, le talent, les traces et E1-E4 ; écarts mineurs sur le niveau du talent (E5) et E6.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Derrière la bonté",
+      "jeu": "100 % de l'ATQ en DGT physiques à un ennemi (niv. 6/6). Robustesse : 10. Énergie : 20. (E6 : +40 % des PV max en DGT physiques supplémentaires.)",
+      "sim": "battle.js KITS.natasha / natSoin / natUlt.turn : ATQ × nv(1) (+ 40 % des PV max en E6, dans le même coup), 10 de robustesse, +20 énergie ; utilisée si l'allié le plus bas a ≥ 60 % de PV ou s'il n'y a pas de PC.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 110501"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Aimer, guérir et choisir",
+      "jeu": "Soigne un allié de 10,5 % des PV max de Natasha + 280, puis de 7,2 % + 192 au début de chaque tour de l'allié pendant 2 tours (niv. 10/10). Énergie : 30. Coûte 1 PC.",
+      "sim": "natSoin(nv(0,105), nv(280)) sur l'allié le plus bas, puis low.hot = 7,2 % + 192 sur 2 tours (3 avec A6) appliqué au début du tour de l'allié (l. ~2210). +30 énergie, 1 PC.",
+      "statut": "exact",
+      "note": "Un seul soin continu par allié : l'ultime en E2 remplace celui de la compétence.",
+      "source": "texte du jeu + AvatarSkillConfig 110502"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Cadeau de la renaissance",
+      "jeu": "Énergie max 90. Soigne tous les alliés de 13,8 % des PV max de Natasha + 368 (niv. 10/10). Énergie après ultime : +5.",
+      "sim": "natUlt : natSoin(nv(0,138), nv(368)) pour tous, énergie remise à 5.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 110503"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Innervation",
+      "jeu": "Les soins de Natasha augmentent de 50 % pour les alliés à 30 % de PV ou moins (soins continus compris) (niv. 10/10).",
+      "sim": "natSoin : × 1,5 si PV de la cible ≤ 30 % (soins continus par le même appel).",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 110504"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Recherche sur l'hypnose",
+      "jeu": "Engage le combat : 80 % de l'ATQ en DGT physiques à un ennemi au hasard et affaiblit tous les ennemis (100 % de chances de base) : −30 % de DGT infligés aux alliés pendant 1 tour.",
+      "sim": "TECHNIQUES.natasha (l. 10143) : techDgt 80 % ATQ (20 de robustesse), techMalus « dgt » 30 % 1 tour.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Apaisement",
+      "jeu": "La compétence supprime 1 malus de l'allié ciblé.",
+      "sim": "turn() : s.dissiper(low). Sans effet sur ce boss (aucun malus dissipable, R_DISS).",
+      "statut": "approche",
+      "note": "Codée, aucun effet dans le combat du boss.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Guérisseuse",
+      "jeu": "Soins de Natasha +10 %.",
+      "sim": "natSoin : + 0,1 au bonus de soins.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Convalescence",
+      "jeu": "Le soin continu de la compétence dure 1 tour de plus.",
+      "sim": "hot.tours = 3 au lieu de 2.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "PV +28 % (4 + 4 + 6 + 6 + 8), RÉS aux effets +18 % (4 + 6 + 8), DÉF +12,5 % (5 + 7,5).",
+      "sim": "Appliquées par profils.js (ajusterMineures).",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Expertise en pharmacologie",
+      "jeu": "Après une attaque subie, à 30 % de PV ou moins : se soigne de 15 % de ses PV max + 400 (1 fois par combat).",
+      "sim": "apresAttaqueEnnemie (l. 2033-2037) : soin 0,15 × PV max + 400, 1 fois.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Recherche clinique",
+      "jeu": "Après l'ultime, soins continus aux alliés à ≤ 30 % de PV pendant 1 tour : 6 % des PV max de Natasha + 160 au début de leur tour.",
+      "sim": "natUlt : x.hot = 6 % + 160, 1 tour, pour les alliés ≤ 30 %.",
+      "statut": "approche",
+      "note": "Le soin continu de l'ultime écrase celui de la compétence sur le même allié (un seul emplacement).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Le bon remède",
+      "jeu": "Compétence +2 niveaux, ATQ normale +1 (max 15 / 10).",
+      "sim": "nv() : 11,2 % + 311,5 ; 7,68 % + 213,6.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Remède miracle",
+      "jeu": "+5 énergie après avoir été attaquée.",
+      "sim": "apresAttaqueEnnemie : gain(Natasha, 5) en plus du gain commun.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Traitement préventif",
+      "jeu": "Ultime +2 niveaux, talent +2 niveaux (max 15).",
+      "sim": "natSoin : bonus de soin à ≤ 30 % PV = 1 + nv(0,5 ; Talent) (55 % au niveau 12).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : bonus du talent selon le niveau.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Grâce du docteur",
+      "jeu": "L'ATQ normale inflige 40 % des PV max en DGT physiques supplémentaires.",
+      "sim": "Ajoutés au multiplicateur de l'ATQ normale (même coup, donc même CRIT et mêmes bonus).",
+      "statut": "approche",
+      "note": "Le jeu inflige des DGT supplémentaires distincts ; leur sensibilité aux bonus (CRIT, ATQ) peut différer.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 90. Départ 50 %. ATQ normale +20, compétence +30, ultime +5.",
+      "sim": "ecost 90, départ 45, mêmes valeurs ; coup subi : gain commun des ennemis (+5 en E4).",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 1105"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 98.",
+      "sim": "VIT_ATQ.natasha = [98, false] (soins sur les PV).",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    }
+  ]
+}

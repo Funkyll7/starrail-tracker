@@ -1,0 +1,175 @@
+{
+  "id": "1202",
+  "nom": "Tingyun",
+  "cleSim": "tingyun",
+  "maj": "2026-12-14",
+  "resume": "Soutien foudre (Harmonie) : bénédiction sur le DPS (ATQ plafonnée, DGT additionnels), énergie et DGT +50% à l'ultime. Le simulateur code bien toutes les valeurs. Seuls écarts : durée de la bénédiction comptée en tours de Tingyun, E2 non codé (sans effet sur un boss unique).",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Expulsion",
+      "jeu": "DGT de foudre = 100% de l'ATQ sur un ennemi (niv. 6). Énergie +20, robustesse 10, +1 PC.",
+      "sim": "KITS.tingyun.turn (else) : nv(1, Normal), robustesse 10, +1 PC, +20 énergie ; talent : le béni frappe avec 60% de son ATQ.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 120201"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Mélodie apaisante",
+      "jeu": "Bénédiction sur un allié : ATQ +50% (limité à 25% de l'ATQ actuelle de Tingyun) ; quand il attaque, 1 fois des DGT de foudre additionnels de 40% de sa propre ATQ. Dure 3 tours, seulement sur le dernier allié béni. Coûte 1 PC, énergie +30.",
+      "sim": "KITS.tingyun.turn : g.beni / g.benedit = 3 ; durée décomptée à la fin de chaque tour du béni (tourAllie).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : durée comptée en tours du béni.",
+      "source": "texte du jeu + AvatarSkillConfig 120202 (SPBase 30)"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Bienveillance des nuages",
+      "jeu": "Coût 130. Régénère 50 énergie à un allié et augmente ses DGT de 50% pendant 2 tours. Énergie +5.",
+      "sim": "tingUlt : énergie remise à 5 ; +50 énergie à la cible (divisé par 1 + RÉG pour ne pas être amplifié), buffs.tingUlt = 2 : DGT +50% (~1074).",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 120203"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Déluge d'étincelles pourpres",
+      "jeu": "Quand Tingyun attaque un ennemi, l'allié béni inflige aussitôt 60% de sa propre ATQ en DGT de foudre additionnels au même ennemi.",
+      "sim": "KITS.tingyun.turn (else) : si g.benedit > 0, hit du béni 60% (nv Talent) sur le boss, attack:false.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Douce brise",
+      "jeu": "Régénère immédiatement 50 énergie à Tingyun.",
+      "sim": "battle.js ~10221 : s.gain(u, 50).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Jovialité nourrie",
+      "jeu": "VIT +20% pendant 1 tour après la compétence.",
+      "sim": "vitTrace = 0,2 x VIT de base, retirée au début du tour suivant.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Subjugation de la peine",
+      "jeu": "DGT de l'ATQ normale +40%.",
+      "sim": "dmg_bonus 0,4 sur l'ATQ normale.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Passage jubilatoire",
+      "jeu": "+5 énergie au début de son tour.",
+      "sim": "s.gain(a, 5) au début de turn().",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "Total : ATQ +28%, DÉF +22,5%, DGT de foudre +8%.",
+      "sim": "profils.js ajusterMineures ; valeurs traces-jeu.js conformes.",
+      "statut": "exact",
+      "source": "TRACES_JEU[1202]"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Bénédiction de vivacité",
+      "jeu": "VIT de l'allié béni +20% pendant 1 tour après l'ultime.",
+      "sim": "tingUlt : VIT +20% de la base, buffs.tingE1 = 2, retirée à un tour de Tingyun suivant.",
+      "statut": "approche",
+      "note": "Retrait compté au tour de Tingyun et pas du béni.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Généreuse donatrice",
+      "jeu": "L'allié béni régénère 5 énergie après avoir éliminé un ennemi (1 fois par tour).",
+      "sim": "Non codé.",
+      "statut": "absent",
+      "note": "Sans effet sur un combat contre un boss seul.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Héritage des jours bénis",
+      "jeu": "Ultime +2 (max 15), ATQ normale +1 (max 10).",
+      "sim": "nv(50 / 0,5, Ultra) et nv(1, Normal).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Versatilité joviale",
+      "jeu": "Le multiplicateur de DGT de la bénédiction +20%.",
+      "sim": "DGT additionnels de la bénédiction : 0,4 + 0,2 = 60% de l'ATQ du béni (~1348).",
+      "statut": "approche",
+      "note": "Lecture « +20 points » (40% → 60%). Le texte pourrait aussi viser le bonus d'ATQ (50% → 70%) : non tranché.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Passante coquette",
+      "jeu": "Compétence +2 (max 15), talent +2 (max 15).",
+      "sim": "nv(0,4 / 0,5, BPSkill) et nv(0,6, Talent).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Paix et richesse pour tous",
+      "jeu": "L'ultime donne +10 énergie de plus à la cible.",
+      "sim": "tingUlt : +10 (divisé par 1 + RÉG).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Max 130. ATQ normale +20, compétence +30, ultime +5, technique +50, A6 +5 au début du tour.",
+      "sim": "Départ 65. +20 / +30 / ultime remis à 5 / +50 technique / +5 A6.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 12020x"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 112.",
+      "sim": "VIT_ATQ.tingyun = [112, true].",
+      "statut": "exact",
+      "source": "persos.json"
+    },
+    {
+      "cle": "cible",
+      "groupe": "Particularités",
+      "titre": "Choix du béni",
+      "jeu": "Choix du joueur.",
+      "sim": "sundayTarget : premier DPS selon PRIORITE_DPS, sinon un allié de rôle dps.",
+      "statut": "info",
+      "source": "code"
+    }
+  ]
+}

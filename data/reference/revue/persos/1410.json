@@ -1,0 +1,177 @@
+{
+  "id": "1410",
+  "nom": "Hysilens",
+  "cleSim": "hysilens",
+  "maj": "2026-12-14",
+  "resume": "DPS de DoT de l'Érudition (physique) : son talent pose des DoT à chaque attaque alliée, sa zone ajoute des DoT physiques et réduit DÉF. Bien modélisée (états, zone, compteur de 8, traces, E1-E6). Points faibles : durée de la vulnérabilité de la compétence, DoT de saignement supposé plafonné, E6 « +20 % » interprété en ×1,2.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Écho des eaux calmes",
+      "jeu": "100 % de l'ATQ (110 % à E3) physique sur un ennemi. +20 énergie, robustesse 10.",
+      "sim": "turn : hit 100 %, robustesse 10, +1 PC, +20 énergie.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Aria par-delà les courants",
+      "jeu": "100 % de chances de base : DGT subis +20 % (22 % à E5) pour tous les ennemis, 3 tours ; 140 % de l'ATQ (154 %) sur tous. +30 énergie, robustesse 10 chacun.",
+      "sim": "turn : g.hysVuln = 3 ; décrémenté à chaque tour du boss (bossTurn), plus à la fin du tour de Hysilens ; +20 % DGT subis.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : durée comptée en tours de l'ennemi.",
+      "source": "texte du jeu 141002"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Rhapsodie du maelström",
+      "jeu": "Zone 3 tours : ATQ ennemie −15 %, DÉF −25 % ; 200 % de l'ATQ (216 % à E3) sur tous. Quand un ennemi de la zone subit un DoT, Hysilens lui inflige 80 % de l'ATQ (88 %) de DoT physique, déclenché au début de chaque tour ou après une attaque alliée, 8 fois au plus, sans réaction en chaîne. La zone baisse de 1 au début du tour de Hysilens. Énergie 110, +5, robustesse 20.",
+      "sim": "hysUlt : zone = 3, +1 PC (trace), hit 200 % AOE(20). dotFrappe : si zone active et compteur < 8 (12 à E6) : DoT physique 80 % (nv Ultra). Compteur remis à zéro (hysRaz) au tour de la cible ou après une attaque alliée. DÉF −25 % en DÉF ignorée, ATQ ennemie −15 %.",
+      "statut": "exact",
+      "source": "texte du jeu 141003"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Sérénade des sirènes",
+      "jeu": "Quand un allié attaque : 100 % de chances de base d'appliquer Faille du vent, Saignement, Brûlure ou Stupéfaction aux ennemis touchés (priorité aux états différents), 2 tours. Vent / feu / foudre : 25 % de l'ATQ (27,5 % à E5) au début de chaque tour. Saignement : 20 % des PV max, plafond 25 % de l'ATQ.",
+      "sim": "hysEtats : Saignement = min(0,25 × ATQ, 20 % PV max de l'ennemi) ; état supplémentaire d'E1 sur le talent seulement.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : plafond du Saignement (20 % PV max) ; E1 non appliqué par la technique.",
+      "source": "texte du jeu 141004"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Foyer océanique",
+      "jeu": "Dimension 20 s, ennemis fascinés ; à l'entrée en combat, chaque ennemi reçoit 2 des 4 états du talent.",
+      "sim": "TECHNIQUES.hysilens : 2 états via hysEtats(…, technique = true) : pas d'état supplémentaire d'E1.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : E1 exclu de la technique.",
+      "source": "texte du jeu 141007"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Gladiorum de la conquête",
+      "jeu": "Au début du combat, zone comme l'ultime 3 tours ; déployer une zone rend 1 PC.",
+      "sim": "zoneDepartHys → hysZone : zone 3, +1 PC.",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Bulles des banquets",
+      "jeu": "À l'ultime, si la cible est sous DoT, tous les DoT en cours infligent aussitôt 150 % de leurs DGT initiaux.",
+      "sim": "hysUlt : T(a,2) → s.detoner(1,5) sur tous les DoT de tous les ennemis (déclenche aussi la zone).",
+      "statut": "exact",
+      "note": "Compte les DoT de tous les ennemis (ultime de zone).",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Violon des perles",
+      "jeu": "Si les chances d'appliquer des effets > 60 % : +15 % de DGT par tranche de 10 % au-delà, 90 % max.",
+      "sim": "make : violon = min(0,9, floor((EHR − 0,6) × 10) × 0,15), ajouté à u.dmg.",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "VIT +14 (2+2+3+3+4), ATQ +18 % (4+6+8), efficacité des effets +10 % (4+6).",
+      "sim": "Stats du panneau du compte ; ajusterMineures corrige les nœuds décochés.",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Vous demandez pourquoi mon cœur souffre",
+      "jeu": "Tant qu'elle est sur le terrain, les DoT des alliés valent 116 %. Un état supplémentaire (parmi les 4) coexiste avec l'état du talent.",
+      "sim": "dotFrappe : extra_mult 1,16 sur tout DoT ; hysEtats pose une 2e instance du MÊME état (clé « k2 »).",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : état supplémentaire exclu de la technique. Reste : E1 DoT alliés ×1,16 inchangé.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Dites-moi pourquoi les vagues grondent",
+      "jeu": "Zone active : le bonus de DGT de A6 s'applique à tous les alliés.",
+      "sim": "hit : si zone et E2 : dmg += hy.violon pour les autres alliés.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Pourquoi les lumières disparaissent",
+      "jeu": "Ultime +2 (15), ATQ normale +1 (10).",
+      "sim": "nv().",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Observez pourquoi le temps s'écoule",
+      "jeu": "Zone active : toutes les RÉS des ennemis −20 %.",
+      "sim": "penEquipe : pen +0,2 si zone et E4.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Je murmure pendant les ablutions",
+      "jeu": "Compétence +2 (15), talent +2 (15).",
+      "sim": "nv().",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Quand reviendras-tu de ton lit abyssal",
+      "jeu": "Zone active : le maximum de déclenchements du DoT de zone passe à 12 et le multiplicateur de DGT infligés augmente de 20 %.",
+      "sim": "Limite 12, mult 80 % × 1,2 = 96 %.",
+      "statut": "approche",
+      "note": "« +20 % » lu comme ×1,2 (96 %) ; si c'est +20 points (100 %), le code sous-estime de 4 %. Non confirmé.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Max 110. +20 / +30 / +5.",
+      "sim": "ecost 110, départ 55 ; gains identiques.",
+      "statut": "exact",
+      "source": "AvatarConfig"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "102.",
+      "sim": "Stats du compte (défaut 163).",
+      "statut": "info",
+      "source": "persos.json"
+    },
+    {
+      "cle": "zone",
+      "groupe": "Particularités",
+      "titre": "Zone : DoT de zone et compteur",
+      "jeu": "8 déclenchements au plus par cible entre deux remises à zéro.",
+      "sim": "hysCpt par cible, remis à zéro au tour de la cible ou après une attaque alliée.",
+      "statut": "exact",
+      "source": "battle.js dotFrappe"
+    }
+  ]
+}

@@ -66,9 +66,9 @@
       "groupe": "Traces",
       "titre": "A4 — Exubérance",
       "jeu": "Début du combat : action de DHPT avancée de 40 %. Quand l'Alter ego attaque : +6 énergie à DHPT et action du Draco avancée de 15 %.",
-      "sim": "make : av × 0,6 si T(2). battle.js hit() (≈ l.1252) : si attack et owner = Alter ego : gain(dh, 6) et fwd(draco, 0,15) — sans test de la trace.",
-      "statut": "faux",
-      "note": "L'énergie et l'avance du Draco sont accordées même si la trace A4 est décochée (hit() ne teste pas T(dh, 2)). Se déclenche par appel de hit() (multi-coups : plusieurs fois par action).",
+      "sim": "Énergie +6 et avance du Draco de 15 % seulement avec la trace A4, une fois par action de l'Alter ego (marqueur nActions).",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : trace A4 exigée et déclenchement par action et non par coup.",
       "source": "texte du jeu"
     },
     {
@@ -76,9 +76,9 @@
       "groupe": "Traces",
       "titre": "A6 — Magnificence",
       "jeu": "Quand le Draco agit : bouclier 5 % ATQ + 100 à l'allié au plus petit bouclier. Boucliers cumulables jusqu'à 300 %. Draco renforcé : +1 instance de DGT additionnels = 40 % ATQ de l'Alter ego (son type) sur la cible aux PV les plus élevés.",
-      "sim": "KITS.draco.turn : bouclier au plus bas si T(3) ; DGT additionnels 0,4 × ATQ de l'Alter ego sur le boss quand renforcé — SANS test de T(3).",
-      "statut": "faux",
-      "note": "Les 40 % supplémentaires sont infligés même si la trace est décochée ; la cible aux PV les plus élevés = « boss ».",
+      "sim": "KITS.draco.turn : DGT additionnels 0,4 × ATQ de l'Alter ego sur le boss (cible aux PV les plus élevés) seulement si la trace A6 est active.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : test T(3) ajouté. Reste : cible = boss en dur.",
       "source": "texte du jeu"
     },
     {
@@ -141,9 +141,9 @@
       "groupe": "Eidolons",
       "titre": "E6 — Rêve d'une nature absolue",
       "jeu": "Avec un Alter ego : DGT subis par les ennemis +20 % ; DÉF de l'Alter ego ignorée 12 % ; ultime : DGT additionnels de l'Alter ego 330 % ATQ à tous.",
-      "sim": "make : g.vulnGen +0,2 ; hit() l.1110 : ign +0,12 pour l'Alter ego ; dhUlt : hit 3,3 × ATQ de l'Alter ego, AOE rob. 0.",
-      "statut": "approche",
-      "note": "Vulnérabilité +20 % appliquée dès le début du combat, même sans Alter ego désigné.",
+      "sim": "dhAlter : g.vulnGen +0,2 posé une seule fois quand l'Alter ego est désigné (plus au make) ; hit() : ign +0,12 pour l'Alter ego ; dhUlt : 3,3 × ATQ de l'Alter ego sur tous.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : vulnérabilité +20 % posée à la désignation de l'Alter ego et non au début du combat.",
       "source": "texte du jeu"
     },
     {

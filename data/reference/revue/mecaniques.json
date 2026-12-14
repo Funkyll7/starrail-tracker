@@ -161,7 +161,7 @@
    "groupe": "Cycles et modes",
    "titre": "Arbitrage d'anomalie",
    "jeu": "Mode à ennemis d'élite (PV ×4 à ×13 d'après InfiniteEliteGroup). Un seul groupe de vagues, limite en cycles. Une bénédiction du Roi au choix en Échec et mat. À partir du cycle 3 : Chaos en milieu de partie.",
-   "sim": "Premier cycle 300 AV, gardé entre vagues. PV et ATQ lus dans les données (table d'élite). Chaos en milieu de partie : à partir du cycle 3, DGT finaux des ennemis… de l'équipe +50 % cumulable (enc.mayhem). Bénédiction du Roi : Joie suprême, Baiser de fin, Le Marteau et l'Enclume (partiel).",
+   "sim": "Premier cycle 300 AV, gardé entre vagues. PV et ATQ lus dans les données (table d'élite). Chaos en milieu de partie : à partir du cycle 3, +50 % cumulable (enc.mayhem) appliqué aux DGT des alliés. Bénédiction du Roi : Joie suprême, Baiser de fin, Le Marteau et l'Enclume (partiel).",
    "statut": "approche",
    "source": "données du jeu 4.7 (ExcelOutput, dépôt tbgd) ; wiki « Middlegame Mayhem » cité dans le code",
    "note": "Le code applique le Chaos en milieu de partie comme +50 % aux DGT des alliés (facteurEnnemi). Sens à confirmer en jeu. Calage ×3."
@@ -475,9 +475,9 @@
    "titre": "Rupture quantique : Intrication",
    "jeu": "Intrication 1 tour. +1 cumul par coup reçu, 5 max. DGT = 0,6 × base × coefficient de robustesse × cumuls, au début du tour de la cible.",
    "sim": "e.intrication = {n:1, v: 0,6 × 3767,55 × be × toughM} ; au tour : v × min(5, n).",
-   "statut": "approche",
+   "statut": "faux",
    "source": "https://honkai-star-rail.fandom.com/wiki/Toughness ; https://www.hoyolab.com/article/18525394",
-   "note": "Le cumul ne monte qu'à 1 dans casser() ; le +1 par coup reçu n'a pas été retrouvé dans encCoup (à vérifier)."
+   "note": "Le cumul n (fixé à 1 dans casser()) n'est jamais incrémenté : le +1 par coup reçu manque, donc DGT d'Intrication sous-estimés jusqu'à ×5."
   },
   {
    "cle": "rupture-imaginaire",

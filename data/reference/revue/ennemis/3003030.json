@@ -1,0 +1,104 @@
+{
+ "id": "3003030",
+ "nom": "« Passé enchaîné »",
+ "groupe": "Mémoire du chaos — saison actuelle",
+ "sous": "Mémoire du chaos « Écho des ténèbres » : étage 8 (85) moitié 2 vague 1, étage 8 (85) moitié 2 vague 2",
+ "maj": "2026-12-14",
+ "resume": "Élite (niveau 85) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Flagellation purificatrice » → « Réprimande des masses » → « Messagère porteuse de chaînes » → « Évangile de la cage ». Bilan de la fiche : 4 exact, 3 approché, 0 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). niveau 85 : PV 273 466, ATQ 580,5, DÉF 1 050, VIT 120, robustesse 100, RÉS aux effets 30 %. Faiblesses : feu, foudre, imaginaire. RÉS élémentaires (hors faiblesses) : physique 20 %, glace 20 %, vent 20 %, quantique 20 %.",
+   "sim": "Le code lit directement ces valeurs (Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial) — battle.js class Ennemi (l.10399). Il n'utilise PAS la DÉF du fichier : il la recalcule avec le niveau (DÉF = 200 + 10 × niveau), ce qui redonne exactement la valeur du jeu pour tous les niveaux listés. Les DGT reçus sont multipliés par le calage global du mode (calage.json : chaos ×1,5 ; fiction ×1,25 ; arbitrage ×3), noté dans calage.json « ne devrait pas exister ».",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W3_Figure_02_AI_Solo.json. Séquence d'IA (AISkillSequence) : « Flagellation purificatrice » → « Réprimande des masses » → « Messagère porteuse de chaînes » → « Évangile de la cage » → « 300303005 » (en boucle). Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01 (score 1) — si (AIFlag = 1) : AIFlag := 2 ; utilise « Flagellation purificatrice » || UseSkill01 (score 1) — si (AIFlag = 2) : AIFlag := 3 ; utilise « Réprimande des masses » || UseSkill01 (score 1) — si (AIFlag = 3) : AIFlag := 4 ; utilise « Réprimande des masses » || UseSkill01 (score 1) — si (AIFlag = 4) : si lui-même a l'effet OneMore alors [AIFlag := 4 ; utilise « Réprimande des masses »] sinon [AIFlag := 5 ; utilise « Messagère porteuse de chaînes »] || UseSkill01 (score 1) — si (AIFlag = 5) : AIFlag := 6 ; utilise « Évangile de la cage » || UseSkill01 (score 1) — si (AIFlag = 6) : AIFlag := 1 ; utilise « Flagellation purificatrice » || UseSkill01 (score 1) — si (AIFlag = 7) : AIFlag := 6 ; utilise « Réprimande des masses » || UseSkill01 (score 1) — si (AIFlag = 10) : AIFlag := 1 ; utilise « Skill07 »",
+   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste « sequence » du jeu, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Flagellation purificatrice » → « Réprimande des masses » → « Messagère porteuse de chaînes » → « Évangile de la cage ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
+   "statut": "approche",
+   "source": "Config/ConfigAI/Monster_W3_Figure_02_AI_Solo.json + data/modes/ennemis.json",
+   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+  },
+  {
+   "cle": "coup-300303001",
+   "groupe": "Coups",
+   "titre": "Flagellation purificatrice",
+   "jeu": "« Flagellation purificatrice » — Inflige des DGT physiques à une cible unique. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [3,6, 0] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
+   "sim": "Jouée dans le cycle simulé (position 1/4). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 3,6 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166"
+  },
+  {
+   "cle": "coup-300303002",
+   "groupe": "Coups",
+   "titre": "Réprimande des masses",
+   "jeu": "« Réprimande des masses » — Inflige des DGT physiques mineurs à une cible désignée et aux cibles adjacentes. Élément : physique. Cible (donnée du jeu) : diffusion. Paramètres du jeu : [3, 0] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
+   "sim": "Jouée dans le cycle simulé (position 2/4). Cible principale tirée selon l'aggro : ATQ de l'ennemi × 3 ; voisins directs : × 1,5 (50 % du multiplicateur : valeur supposée par le code, le paramètre 2 n'est pas inférieur au 1er) ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
+   "note": "le multiplicateur des voisins est une hypothèse du code (moitié du principal)"
+  },
+  {
+   "cle": "coup-300303003",
+   "groupe": "Coups",
+   "titre": "Messagère porteuse de chaînes",
+   "jeu": "« Messagère porteuse de chaînes » — Verrouille une cible et entre en état de charge. Utilise Évangile de la cage lors de l'action suivante. Lorsque cette unité est en état de charge, si elle est attaquée par une autre cible, elle verrouille également l'assaillant. Retarde l'action de cette unité lorsqu'elle subit Rupture de faiblesse en état de charge. Élément : physique. Cible (donnée du jeu) : unique. énergie donnée à l'allié touché : 0.",
+   "sim": "Jouée dans le cycle simulé (position 3/4) : le code verrouille une cible tirée selon l'aggro ; la prochaine attaque de l'ennemi vise cette cible. Aucun autre effet de la capacité n'est modélisé.",
+   "statut": "approche",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
+   "note": "seul le verrouillage est simulé ; l'état de charge / le reste du texte ne l'est pas"
+  },
+  {
+   "cle": "coup-300303004",
+   "groupe": "Coups",
+   "titre": "Évangile de la cage",
+   "jeu": "« Évangile de la cage » — Inflige des DGT physiques massifs à une cible verrouillée. Les DGT sont répartis de manière équitable entre toutes les cibles. Élément : physique. Cible (donnée du jeu) : tous. Paramètres du jeu : [15] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
+   "sim": "Jouée dans le cycle simulé (position 4/4). Touche toute l'équipe ; multiplicateur 15 réparti entre les cibles (÷ nombre de cibles en vie), soit ATQ de l'ennemi × 15 ÷ N par cible ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 15 ; verrouille aussi une cible (le code choisit une cible au hasard selon l'aggro et lui réserve la prochaine attaque)",
+   "statut": "exact",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166"
+  },
+  {
+   "cle": "internes",
+   "groupe": "Particularités",
+   "titre": "Capacités internes sans nom ni texte",
+   "jeu": "Le jeu définit aussi des capacités techniques sans texte : 300303005 (PassiveSkillInitiate, élément aucun, paramètres [], énergie 0), 300303006 (Skill06, élément aucun, paramètres [], énergie 0), 300303007 (Skill07, élément physique, paramètres [3], énergie 15).",
+   "sim": "Le code les traite comme n'importe quelle capacité : il ne joue que celles qui ont un élément et un 1er paramètre > 0 et qui figurent dans la séquence/liste ; sinon elles sont ignorées.",
+   "statut": "info",
+   "source": "data/modes/capacites.json"
+  },
+  {
+   "cle": "apparition",
+   "groupe": "Particularités",
+   "titre": "Où il apparaît (saisons actuelles)",
+   "jeu": "Mémoire du chaos « Écho des ténèbres » : étage 8 (85) moitié 2 vague 1, étage 8 (85) moitié 2 vague 2.",
+   "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
+   "statut": "info",
+   "source": "data/modes/*.json"
+  },
+  {
+   "cle": "turbulence",
+   "groupe": "Particularités",
+   "titre": "Turbulence mémorielle (bénédiction de l'étage, Chaos)",
+   "jeu": "La bénédiction « Turbulence mémorielle » inflige, au début de chaque cycle, des DGT réels à une cible ennemie aléatoire par frappe accumulée (max 15). Les données du jeu n'indiquent pas ici la part des PV retirée par frappe.",
+   "sim": "Le code (benedictionCycle, battle.js l.10369 ; TURBULENCE_PCT l.10274) retire par frappe 2 % des PV max à cet ennemi (élite ; barème du code : sbire 12 %, élite 2 %, boss 1,2 %).",
+   "statut": "approche",
+   "note": "les pourcentages 12 % / 2 % / 1,2 % sont des valeurs du code dont la source n'est pas citée dans ce dossier ; à confirmer",
+   "source": "battle.js TURBULENCE_PCT"
+  },
+  {
+   "cle": "cible-elite",
+   "groupe": "Particularités",
+   "titre": "Priorité de ciblage et PV total",
+   "jeu": "Les ennemis du jeu sont ciblés par le joueur librement ; aucune règle de priorité dans les données.",
+   "sim": "Le simulateur choisit la cible principale : les élites d'abord, puis le plus de PV (choisirCible, battle.js l.10609).",
+   "statut": "info",
+   "source": "battle.js"
+  }
+ ]
+}

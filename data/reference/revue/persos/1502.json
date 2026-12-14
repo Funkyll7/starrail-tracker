@@ -1,0 +1,185 @@
+{
+  "id": "1502",
+  "nom": "Yao Guang",
+  "cleSim": "yaoguang",
+  "maj": "2026-12-14",
+  "resume": "Soutien de l'Allégresse (Elation, physique) : zone qui augmente l'Allégresse de l'équipe, Panache pour Aha, Belle aubaine (comidégâts après chaque attaque alliée sous Banger absolu) et comicompétence. Le moteur est complet ; l'écart principal est que la comicompétence utilise les multiplicateurs du niveau 1 (50% et 5 x 10%) au lieu du niveau 10 (100% et 5 x 20%).",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Chant de joie des plumes",
+      "jeu": "DGT physiques = 90% de l'ATQ sur la cible et 30% sur les adjacents (niv. 6). L'énergie régénérée par l'ATQ normale passe à 30. Robustesse 10 (5 sur les adjacents). +1 PC. Après l'avoir utilisée : +3 Panache.",
+      "sim": "battle.js KITS.yaoguang.turn (else) : 90% / 30% adjacents, robustesse 10 / 5, +1 PC, +30 énergie, gainPanache(3).",
+      "statut": "exact",
+      "note": "Le gain de 3 Panache est donné même sans zone active. Le texte FR le place après la phrase sur la zone ; prydwen ne le conditionne pas à la zone.",
+      "source": "texte du jeu + AvatarSkillConfig 150201 (SPBase 30), https://www.prydwen.gg/star-rail/characters/yao-guang"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Rayonnement d'omniscience",
+      "jeu": "Déploie une zone 3 tours (la durée baisse de 1 au début de chaque tour de Yao Guang). Zone active : Allégresse de tous les alliés +20% de l'Allégresse de Yao Guang. Après ATQ normale ou compétence : +3 Panache. Coûte 1 PC. Énergie +30.",
+      "sim": "battle.js ygZone (9270) : a.zone = 3, décrémentée au début de son tour ; allegresse() (~8986) ajoute 0,2 x Allégresse de Yao Guang à chaque unité. Recast seulement quand la zone est finie et qu'il reste un PC ; sinon ATQ normale. +3 Panache, +30 énergie.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 150202 (SPBase 30)"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Plumes auspicieuses",
+      "jeu": "Coût 180, énergie +5. +5 Panache. Aha obtient 1 tour supplémentaire à 20 Panache fixes comptabilisés, sans consommer de Panache ; PÉN de RÉS à tous les types +20% pour tous les alliés pendant 3 tours.",
+      "sim": "battle.js ygUlt (9275) : énergie remise à 5, +5 Panache, buffs.ygPen = 3 pour tous (PÉN +20% via modsAllegresse), ahaInstant(s, 20) (40 avec E1), pas de consommation de Panache.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 150203"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Belle aubaine (sous Banger absolu)",
+      "jeu": "Sous Banger absolu : après qu'un allié a attaqué, 1 instance de 20% de comidégâts du type de l'attaquant sur une cible touchée au hasard ; une fois de plus si des PC ont été consommés. Si l'Allégresse de l'attaquant est inférieure à celle de Yao Guang, on prend celle de Yao Guang. Pas considéré comme une attaque.",
+      "sim": "battle.js apresAttaqueAllegresse (9053) : si cbTotal(yg) > 0 : 1 instance (+1 si s.pcAction et l'acteur est l'attaquant) de nv(0,2, Talent), cible tirée parmi les cibles touchées, Allégresse = max(attaquant, Yao Guang), attack:false.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "comicomp",
+      "groupe": "Compétences",
+      "titre": "Comicompétence — Que ta fortune s'embrase",
+      "jeu": "Applique Murmure de l'étoile funeste 3 tours (DGT subis +16%). Niv. 10 : 100% de comidégâts physiques sur tous les ennemis, puis 5 instances de 20% sur un ennemi aléatoire (niv. 1 : 50% et 10%). Énergie +5. Robustesse 20 (20 aussi aux adjacents d'après prydwen).",
+      "sim": "KITS.yaoguang.elation : Murmure 3 tours (+16 % DGT subis), hitEla 1,0 (niveau max 10) sur tous (robustesse 20), puis 5 × 0,2 aléatoires ; ×2 avec E6 ; A4 : +1 PC ; +5 énergie.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : multiplicateurs du niveau max 10 (1,0 / 0,2 au lieu de 0,5 / 0,1), robustesse 20, énergie +5.",
+      "source": "AvatarSkillConfig 150220 (ParamList, SPBase 5, robustesse 20), prydwen"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Éclat fédérateur",
+      "jeu": "Après la technique, déclenche automatiquement la compétence 1 fois au début du prochain combat, sans PC.",
+      "sim": "battle.js ~10165 : ygZone(on), +3 Panache, +30 énergie, sans PC.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Salutation de grâce",
+      "jeu": "VIT >= 120 : Allégresse +30%, puis +1% par point de VIT en plus (200 points comptés au max).",
+      "sim": "battle.js allegresse() : si spd >= 120 et T(1) : 0,3 + 0,01 x min(200, floor(spd - 120)).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Exaltation paisible",
+      "jeu": "DGT critiques +60%. Après une comicompétence : +1 PC pour l'équipe.",
+      "sim": "KITS.yaoguang.make : cd +0,6 ; elation() : s.gagnePC() après la comicompétence.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Fortune réunie",
+      "jeu": "Banger absolu obtenu : durée +1 tour.",
+      "sim": "battle.js gainCB (8892) : durée 2 +1 si T(3).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "Total : taux de CC +18,7%, VIT +9, Allégresse +10% (4 + 6).",
+      "sim": "profils.js ajusterMineures : CC et VIT en direct, Allégresse (ElationDamageAddedRatioBase x 100) sur le champ elation. Valeurs de traces-jeu.js conformes.",
+      "statut": "exact",
+      "source": "TRACES_JEU[1502]"
+    },
+    {
+      "cle": "ascension",
+      "groupe": "Traces",
+      "titre": "Facettes de l'Allégresse — Télépathie",
+      "jeu": "En Ascension de l'Allégresse : Belle aubaine +40% de sa valeur ; après l'ultime : +30 énergie et +10 Béatitude.",
+      "sim": "innees(s) : Belle aubaine x1,4 ; ygUlt : +30 énergie, +10 Panache/Béatitude.",
+      "statut": "approche",
+      "note": "Prydwen cite +12 énergie au lieu de 30 (texte FR : 30, retenu).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — L'éclat de rire du jade",
+      "jeu": "Tour supplémentaire d'Aha de l'ultime : 40 Panache fixes. Les comidégâts de tous ignorent 20% de la DÉF.",
+      "sim": "ygUlt : ahaInstant(40) ; battle.js ~1082 : def_ign2 +0,2 sur tout coup d'Allégresse.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Vol d'une flèche aveugle",
+      "jeu": "Zone active : VIT de tous les alliés +12%, Allégresse +16% en plus.",
+      "sim": "ygZone : changerVit +12% de la VIT de base de chaque allié ; allegresse() : +0,16.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Le cosmos reflété dans les signes",
+      "jeu": "Compétence +2 (max 15), ATQ normale +1 (max 10), comicompétence +1 (max 15).",
+      "sim": "nv() pour ATQ normale / talent ; comicompétence via rapportComi.",
+      "statut": "approche",
+      "note": "Voir l'écart de base de la comicompétence.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Plume de couleurs du destin soyeux",
+      "jeu": "Pendant le tour supplémentaire d'Aha de l'ultime, comidégâts des comicompétences de tous = 150%.",
+      "sim": "ygUlt : g.ygE4Tour = E(a,4) ; hit : extra2 x1,5 pendant ahaInstant.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Parée de grâce",
+      "jeu": "Ultime +2 (max 15), talent +2 (max 15), comicompétence +1 (max 15).",
+      "sim": "nv() sur l'ultime (0,2 PÉN) et le talent.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Traversée sur l'arc irisé",
+      "jeu": "Comidégâts de tous « s'égaient » +25%. Multiplicateur de la comicompétence de Yao Guang +100% de sa valeur initiale.",
+      "sim": "egaie() : +0,25 ; elation() : f = 2.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Max 180. ATQ normale +30, compétence +30, ultime +5, comicompétence +5 ; ascension : +30 après l'ultime.",
+      "sim": "Départ 90. Normale +30, compétence +30, ultime remis à 5. Comicompétence : 0.",
+      "statut": "faux",
+      "note": "+5 par comicompétence absent.",
+      "source": "AvatarSkillConfig 15020x/150220"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 101.",
+      "sim": "VIT_ATQ.yaoguang = [101, true].",
+      "statut": "exact",
+      "source": "persos.json"
+    }
+  ]
+}

@@ -28,9 +28,9 @@
       "groupe": "Compétences",
       "titre": "Ultime — Éclat céleste",
       "jeu": "Feu 230 % ATQ à tous (niv. 10 ; 248,4 % avec E5). +5 énergie par ennemi vaincu. Coût 120, énergie rendue 5. Robustesse 60 par ennemi (20).",
-      "sim": "himekoUlt : énergie → 5, hit nv(2,3) × ATQ, AOE rob. 20, Brûlure sur les 3 cibles, E6, mom(). L'énergie par ennemi vaincu n'est pas codée.",
-      "statut": "approche",
-      "note": "+5 énergie par ennemi vaincu absent (l'ultime tue rarement ici). Pas de tribbieFua (Tribbie) après l'ultime.",
+      "sim": "himekoUlt : 230 % sur tous, Brûlure, E6 par hit(), mom(), tribbieFua().",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : tribbieFua ajouté après l'ultime.",
       "source": "texte du jeu"
     },
     {
@@ -38,9 +38,9 @@
       "groupe": "Compétences",
       "titre": "Talent — Ruée vers la victoire",
       "jeu": "Quand un ennemi subit une Rupture, +1 Charge (3 max) ; Charge max quand un allié attaque : suivi feu 140 % ATQ à tous (niv. 10 ; 154 % avec E5), consomme toute la Charge. +1 Charge en début de combat. Énergie +10. Robustesse 30 (10 par ennemi).",
-      "sim": "battle.js surRupture (≈ l.1575) : charge +1 (+1 E4 si sa compétence a brisé), à 3 : hit nv(1,4) × ATQ AOE rob. 10 (kind \"fua\"), charge = 0 ; E1 : VIT +20 % (buffs.e1Vit = 3). Charge de départ 1 (make).",
-      "statut": "approche",
-      "note": "Le suivi part dès que la 3e Charge est atteinte, pas à la prochaine attaque alliée ; +10 énergie du suivi absent.",
+      "sim": "Battle.breakArm : +1 Charge ; Battle.himekoSuivi (appelé dans hit() après toute attaque alliée) : si Charge = 3, ATQ de suivi 140 % sur tous, +10 énergie, Brûlure (A2), E1 : VIT +20 %.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : suivi lancé à la prochaine attaque alliée, énergie +10, Brûlure appliquée par le suivi. Reste : énergie de l'ultime (+5 par ennemi vaincu) sans objet : aucun ennemi vaincu avant la fin.",
       "source": "texte du jeu"
     },
     {
@@ -57,9 +57,9 @@
       "groupe": "Traces",
       "titre": "A2 — Feu d'étoile",
       "jeu": "50 % de chances de base d'infliger Brûlure 2 tours après une attaque ; Brûlure : DoT feu 30 % ATQ au début de chaque tour.",
-      "sim": "himekoBrulure : appliqueSi(0,5) puis poserDot 0,3 × ATQ, 2 tours, après base / compétence / ultime (pas après le suivi).",
-      "statut": "approche",
-      "note": "Le suivi du talent n'applique pas la Brûlure.",
+      "sim": "himekoBrulure appelée après l'ATQ normale, la compétence, l'ultime et le suivi du talent.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : Brûlure aussi après le suivi.",
       "source": "texte du jeu"
     },
     {
@@ -121,9 +121,9 @@
       "groupe": "Eidolons",
       "titre": "E4 — Dévouement",
       "jeu": "Si sa compétence provoque une Rupture : +1 Charge de plus.",
-      "sim": "surRupture : +1 si E4 && par === himeko && himeko.lastSkill. lastSkill n'est jamais posé dans KITS.himeko.turn.",
-      "statut": "faux",
-      "note": "L'E4 est sans effet : a.lastSkill reste faux (réinitialisé au début du tour, jamais mis à vrai). Voir ecarts/1003.md. Le compte a E4.",
+      "sim": "KITS.himeko.turn : a.lastSkill = true posé avant le coup de la compétence ; breakArm (talent) lit hm.lastSkill pour accorder +1 Charge quand la compétence casse.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : lastSkill / lastBasic posés (E4 et effets de cônes qui lisent ces drapeaux fonctionnent).",
       "source": "texte du jeu"
     },
     {
@@ -140,9 +140,9 @@
       "groupe": "Eidolons",
       "titre": "E6 — En avant !",
       "jeu": "L'ultime inflige 2 instances de 40 % des DGT initiaux à un ennemi aléatoire.",
-      "sim": "himekoUlt : s.pool -= 2 × 0,4 × (d / 3) (DGT d'un seul ennemi, sans crit ni vulnérabilité recalculés).",
-      "statut": "approche",
-      "note": "Les 80 % sont retirés directement des PV sans passer par hit() ; pas d'effet de cible aléatoire.",
+      "sim": "himekoUlt : 2 hit() (kind ult, attack false) de 40 % des DGT initiaux sur un ennemi aléatoire.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : E6 par hit() (bonus de DGT, CRIT) et non par retrait direct des PV.",
       "source": "texte du jeu"
     },
     {

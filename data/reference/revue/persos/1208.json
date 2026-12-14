@@ -1,52 +1,178 @@
 {
-  "id": "1208", "nom": "Fu Xuan", "cleSim": "fuxuan", "maj": "2026-12-14",
+  "id": "1208",
+  "nom": "Fu Xuan",
+  "cleSim": "fuxuan",
+  "maj": "2026-12-14",
   "resume": "Soutien de la Préservation (quantique) : Matrice de prémonition (65 % des DGT transférés, PV max et CRIT donnés), réduction de DGT d'équipe, ultime sur les PV max. Bien modélisée pour les DGT et la Matrice. Écarts : elle-même ne reçoit pas Connaissance, E6 jamais remis à zéro et compte les PV perdus hors Matrice, A6 jamais réinitialisée, E2 absent.",
   "capacites": [
-    { "cle": "atq", "groupe": "Compétences", "titre": "ATQ normale — Frappe stellaire",
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Frappe stellaire",
       "jeu": "DGT quantiques = 50 % des PV max de Fu Xuan (55 % à E5) sur un ennemi. +20 énergie, robustesse 10.",
-      "sim": "turn : hit max × nv(Normal 0,5), robustesse 10, +1 PC, +20 énergie.", "statut": "exact", "source": "texte du jeu" },
-    { "cle": "comp", "groupe": "Compétences", "titre": "Compétence — Merveille des étoiles",
+      "sim": "turn : hit max × nv(Normal 0,5), robustesse 10, +1 PC, +20 énergie.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Merveille des étoiles",
       "jeu": "Active Matrice de prémonition 3 tours : les coéquipiers lui transfèrent 65 % des DGT subis (avant boucliers). Connaissance sur tous les alliés : PV max +6 % des PV max de Fu Xuan (6,6 % à E3) et CRIT +12 % (13,2 %). Se dissipe si Fu Xuan tombe. +30 énergie.",
-      "sim": "turn : g.matrice = 3, fxConnaissance, +30 énergie ; Battle.lose transfère 65 % à Fu Xuan. Elle relance quand il reste ≤ 1 tour.",
-      "statut": "faux", "note": "fxConnaissance saute Fu Xuan (`if (x === f) continue`) : elle ne reçoit pas PV max +6 % ni CRIT +12 % (ni DGT CRIT E1) alors que le jeu cible toutes les cibles alliées. Voir écarts 1.", "source": "texte du jeu 120802" },
-    { "cle": "ult", "groupe": "Compétences", "titre": "Ultime — Évolution ultime",
+      "sim": "fxConnaissance : tous les alliés, Fu Xuan comprise, reçoivent PV max +6 % de ses PV max (mémorisés avant la boucle), CRIT +12 % (E1 : DGT CRIT +30 %).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : Connaissance aussi sur Fu Xuan.",
+      "source": "texte du jeu 120802"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Évolution ultime",
       "jeu": "100 % des PV max (108 % à E5) sur tous les ennemis, +1 charge de restauration de PV du talent. Énergie 135, +5 énergie, robustesse 20 chacun.",
-      "sim": "fuxuanUlt : hit max × nv(Ultra) (+ E6), AOE(20), soins +1 (2 max), A4 soin des autres, énergie = 5.", "statut": "exact", "source": "texte du jeu 120803" },
-    { "cle": "talent", "groupe": "Compétences", "titre": "Talent — Coup du sort",
+      "sim": "fuxuanUlt : hit max × nv(Ultra) (+ E6), AOE(20), soins +1 (2 max), A4 soin des autres, énergie = 5.",
+      "statut": "exact",
+      "source": "texte du jeu 120803"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Coup du sort",
       "jeu": "Tant qu'elle n'est pas à terre : DGT subis −18 % pour toute l'équipe (19,6 % à E5). Restauration : à ≤ 50 % de PV, récupère 90 % de ses PV manquants (92 % à E5), pas sur un coup fatal ; 1 charge, 2 max.",
       "sim": "Battle.reducSubie : ×(1 − nv 0,18) si Fu Xuan en vie. lose() : si soins > 0 et hp ≤ 50 % : heal 90 % des PV manquants, soins −1.",
-      "statut": "exact", "note": "Le « pas sur un coup fatal » n'est pas distingué (personne ne tombe sur ce boss).", "source": "texte du jeu 120804" },
-    { "cle": "technique", "groupe": "Compétences", "titre": "Technique — De la chance au destin",
+      "statut": "exact",
+      "note": "Le « pas sur un coup fatal » n'est pas distingué (personne ne tombe sur ce boss).",
+      "source": "texte du jeu 120804"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — De la chance au destin",
       "jeu": "Barrière 20 s ; à l'entrée en combat, Matrice de prémonition active 2 tours.",
-      "sim": "Technique fuxuan (prio 76) : matrice = 2 et Connaissance.", "statut": "exact", "source": "texte du jeu" },
-    { "cle": "a2", "groupe": "Traces", "titre": "A2 — Taiyi et le macrocospique",
+      "sim": "Technique fuxuan (prio 76) : matrice = 2 et Connaissance.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Taiyi et le macrocospique",
       "jeu": "Matrice active : +20 énergie en plus en utilisant la compétence.",
-      "sim": "turn : si matrice > 0 et T(a,1) → +20 énergie.", "statut": "exact", "source": "traces-jeu.js" },
-    { "cle": "a4", "groupe": "Traces", "titre": "A4 — Dunjia et la métaphysique",
-      "jeu": "À l'ultime, soigne tous les autres alliés de 5 % des PV max + 133.", "sim": "fuxuanUlt : heal max×0,05+133 aux autres.", "statut": "exact", "source": "traces-jeu.js" },
-    { "cle": "a6", "groupe": "Traces", "titre": "A6 — Liu Ren et le cycle sexagésimal",
+      "sim": "turn : si matrice > 0 et T(a,1) → +20 énergie.",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Dunjia et la métaphysique",
+      "jeu": "À l'ultime, soigne tous les autres alliés de 5 % des PV max + 133.",
+      "sim": "fuxuanUlt : heal max×0,05+133 aux autres.",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Liu Ren et le cycle sexagésimal",
       "jeu": "Si un ennemi applique un contrôle pendant la Matrice, tous les alliés résistent à tous ses contrôles pendant l'action en cours. 1 déclenchement, remis à zéro à chaque nouvelle activation de la Matrice.",
-      "sim": "malusAllie : drapeau g.fxCtrlVu posé au 1er contrôle, tous les suivants refusés.",
-      "statut": "faux", "note": "Le drapeau n'est jamais remis à zéro (ni à la compétence ni après l'action) : tous les contrôles suivants du combat seraient résistés. Sans effet sur ce boss (aucun contrôle). Voir écarts 3.", "source": "traces-jeu.js" },
-    { "cle": "mineures", "groupe": "Traces", "titre": "Traces mineures (10)",
+      "sim": "malusAllie : un contrôle subi sous Matrice déclenche la résistance ; g.fxCtrlVu remis à faux à chaque activation de la Matrice et à la fin de l'action ennemie (bossTurn).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : réinitialisation de l'effet.",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
       "jeu": "CRIT +18,7 % (2,7+2,7+4+4+5,3), PV +18 % (4+6+8), RÉS aux effets +10 % (4+6).",
-      "sim": "Stats du panneau du compte ; ajusterMineures corrige les nœuds décochés (cr, hp_pct, res).", "statut": "exact", "source": "traces-jeu.js" },
-    { "cle": "e1", "groupe": "Eidolons", "titre": "E1 — Dominus Pacis",
-      "jeu": "Connaissance : DGT CRIT +30 %.", "sim": "fxConnaissance : x.cd += 0,3 (alliés autres que Fu Xuan).", "statut": "approche", "note": "Pas pour Fu Xuan elle-même.", "source": "texte du jeu" },
-    { "cle": "e2", "groupe": "Eidolons", "titre": "E2 — Optimus Felix",
+      "sim": "Stats du panneau du compte ; ajusterMineures corrige les nœuds décochés (cr, hp_pct, res).",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Dominus Pacis",
+      "jeu": "Connaissance : DGT CRIT +30 %.",
+      "sim": "fxConnaissance : x.cd += 0,3 (alliés autres que Fu Xuan).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : DGT CRIT +30 % aussi sur Fu Xuan (Connaissance).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Optimus Felix",
       "jeu": "Sous Matrice, un allié frappé par un coup fatal ne tombe pas et récupère 70 % de ses PV max (1 fois par combat).",
-      "sim": "Aucun test E(fx,2) dans coupFatal ni lose().", "statut": "absent", "note": "Utile surtout en mode rencontre. Voir écarts 4.", "source": "texte du jeu" },
-    { "cle": "e3", "groupe": "Eidolons", "titre": "E3 — Apex Nexus", "jeu": "Compétence +2 (15), talent +2 (15).", "sim": "nv().", "statut": "exact", "source": "texte du jeu" },
-    { "cle": "e4", "groupe": "Eidolons", "titre": "E4 — Fortuna Stellaris",
+      "sim": "coupFatal : si Matrice active, E2 et pas encore utilisé dans le combat : l'allié frappé reste à 70 % de ses PV max (tous ceux frappés pendant la même action).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : E2 codé (mode rencontre).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Apex Nexus",
+      "jeu": "Compétence +2 (15), talent +2 (15).",
+      "sim": "nv().",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Fortuna Stellaris",
       "jeu": "Quand d'autres alliés sous Matrice sont attaqués, +5 énergie.",
-      "sim": "apresAttaqueEnnemie : +5 énergie par attaque ennemie touchant un autre allié sous Matrice.", "statut": "exact", "note": "Une fois par attaque, pas par allié touché.", "source": "texte du jeu" },
-    { "cle": "e5", "groupe": "Eidolons", "titre": "E5 — Arbiter Primus", "jeu": "Ultime +2 (15), ATQ normale +1 (10).", "sim": "nv().", "statut": "exact", "source": "texte du jeu" },
-    { "cle": "e6", "groupe": "Eidolons", "titre": "E6 — Omnia Vita",
+      "sim": "apresAttaqueEnnemie : +5 énergie par attaque ennemie touchant un autre allié sous Matrice.",
+      "statut": "exact",
+      "note": "Une fois par attaque, pas par allié touché.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Arbiter Primus",
+      "jeu": "Ultime +2 (15), ATQ normale +1 (10).",
+      "sim": "nv().",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Omnia Vita",
       "jeu": "Dès l'activation de la Matrice, on enregistre le total des PV perdus par l'équipe. L'ultime gagne 200 % de ce total en DGT, plafonné à 120 % des PV max de Fu Xuan. Remis à zéro après l'ultime.",
-      "sim": "fuxuanUlt : min(1,2 × max, 2 × s.pvPerdus) ajouté à la base. pvPerdus s'accumule dès le début du combat.",
-      "statut": "faux", "note": "pvPerdus n'est jamais remis à zéro après l'ultime et compte aussi les PV perdus avant/hors Matrice : le plafond est atteint dès le 2e ultime. Voir écarts 2.", "source": "texte du jeu" },
-    { "cle": "energie", "groupe": "Particularités", "titre": "Énergie", "jeu": "Max 135. Normale +20, compétence +30, ultime +5.", "sim": "ecost 135, départ 67 ; gains identiques.", "statut": "exact", "source": "AvatarConfig" },
-    { "cle": "vitesse", "groupe": "Particularités", "titre": "VIT de base", "jeu": "100.", "sim": "Stats du compte (défaut 120).", "statut": "info", "source": "persos.json" },
-    { "cle": "relance", "groupe": "Particularités", "titre": "Relance de la Matrice", "jeu": "Choix du joueur.", "sim": "Relance dès qu'il reste ≤ 1 tour et qu'un PC est disponible, sinon ATQ normale.", "statut": "approche", "source": "battle.js KITS.fuxuan.turn" }
+      "sim": "battle.js blesser : s.pvPerdus ne compte que si g.matrice > 0 ; fuxuanUlt : +200 % (plafond 120 % PV max) puis s.pvPerdus = 0.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : total enregistré sous Matrice seulement et remis à zéro après l'ultime. Reste : pas de remise à zéro à chaque nouvelle activation (texte ambigu).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Max 135. Normale +20, compétence +30, ultime +5.",
+      "sim": "ecost 135, départ 67 ; gains identiques.",
+      "statut": "exact",
+      "source": "AvatarConfig"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "100.",
+      "sim": "Stats du compte (défaut 120).",
+      "statut": "info",
+      "source": "persos.json"
+    },
+    {
+      "cle": "relance",
+      "groupe": "Particularités",
+      "titre": "Relance de la Matrice",
+      "jeu": "Choix du joueur.",
+      "sim": "Relance dès qu'il reste ≤ 1 tour et qu'un PC est disponible, sinon ATQ normale.",
+      "statut": "approche",
+      "source": "battle.js KITS.fuxuan.turn"
+    }
   ]
 }

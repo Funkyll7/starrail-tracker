@@ -1,0 +1,164 @@
+{
+  "id": "1110",
+  "nom": "Lynx",
+  "cleSim": "lynx",
+  "maj": "2026-12-14",
+  "resume": "Soigneuse quantique (Abondance) : Instinct de survie (PV max + soin), soins continus du talent, soin d'équipe à l'ultime. Le simulateur code correctement les soins et les valeurs. Écarts : E4 (ATQ de la cible d'Instinct) absent bien que cité dans l'en-tête du kit, aggro d'Instinct et dissipation non modélisées.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Attaque au pic à glace",
+      "jeu": "DGT quantiques = 50% des PV max de Lynx sur un ennemi (niv. 6). Énergie +20, robustesse 10, +1 PC.",
+      "sim": "KITS.lynx.turn (else) : a.max x nv(0,5, Normal), robustesse 10, +1 PC, +20 énergie.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 111001"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Sardines en conserve",
+      "jeu": "Applique Instinct de survie (2 tours) à un allié : PV max +7,5% des PV max de Lynx + 200 ; si Destruction ou Préservation, aggro considérablement augmentée. Soigne la cible de 12% des PV max de Lynx + 320. Coûte 1 PC, énergie +30.",
+      "sim": "KITS.lynx.turn : cible = allié le plus bas (< 60% PV ou bouclier) ; PV max + 0,075 x PV max de Lynx + 200 (E6 + 0,06), buffs.instinct = 2, soin 12% + 320, soin continu, +30 énergie. Cible choisie par la rotation, pas par le joueur.",
+      "statut": "approche",
+      "note": "Aggro de Destruction/Préservation : non modélisée (s.cibler générique). Les PV max ajoutés sont retirés au début du tour suivant de Lynx, pas à l'expiration exacte.",
+      "source": "texte du jeu + AvatarSkillConfig 111002 (SPBase 30)"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Plan de secours des Plaines des neiges",
+      "jeu": "Coût 100. Dissipe 1 malus de tous les alliés et leur rend 13,5% des PV max de Lynx + 360. Énergie +5.",
+      "sim": "battle.js lynxUlt : énergie remise à 5 ; soin 13,5% + 360 à tous (E1 + healB) et soins continus du talent à tous. Dissipation non codée (aucun malus à dissiper).",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 111003"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Expérience de survie en pleine nature",
+      "jeu": "Compétence ou ultime : soins continus 2 tours sur les alliés affectés : 3,6% des PV max de Lynx + 96 au début de chaque tour, +4,5% + 120 pour ceux sous Instinct de survie.",
+      "sim": "lynxHot : x.hot = {tours 2 (3 avec A6), fn: soin 3,6% + 96 et, si instinct, +4,5% + 120}. Posé sur la cible (compétence) ou tous (ultime, technique).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Barre énergétique chocolatée",
+      "jeu": "Tous les alliés reçoivent les soins continus du talent 2 tours au début du combat.",
+      "sim": "battle.js ~10221 : lynxHot sur tous les alliés (durée 3 tours avec A6).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Connaissance du terrain",
+      "jeu": "Quand une cible sous Instinct de survie est touchée, Lynx régénère 2 énergie.",
+      "sim": "battle.js ~2030 : +2 énergie pour chaque cible sous Instinct touchée par l'attaque ennemie.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Techniques d'exploration",
+      "jeu": "RÉS aux malus de contrôle +35%.",
+      "sim": "Sans effet : le boss n'applique pas de contrôle (TRACES_SANS_EFFET).",
+      "statut": "info",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Survie en conditions extrêmes",
+      "jeu": "Soins continus du talent +1 tour.",
+      "sim": "lynxHot : tours = 3 si T(3).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "Total : PV +28%, DÉF +22,5%, RÉS aux effets +10%.",
+      "sim": "profils.js ajusterMineures (PV % / DÉF % sur la base, res direct) ; valeurs conformes.",
+      "statut": "exact",
+      "source": "TRACES_JEU[1110]"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Randonnée des neiges matinale",
+      "jeu": "Soins de Lynx +20% sur les alliés à 50% de PV ou moins, y compris soins continus.",
+      "sim": "lynxSoin : x1,2 si E1 et PV (hors bouclier) <= 50%.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Réchaud portatif du midi",
+      "jeu": "Les cibles sous Instinct de survie résistent à 1 malus.",
+      "sim": "Non codé (sans effet : aucun malus sur le boss).",
+      "statut": "info",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Détecteur d'avalanche de l'après-midi",
+      "jeu": "Compétence +2 (max 15), ATQ normale +1 (max 10).",
+      "sim": "nv() sur 0,075 / 200 / 0,12 / 320 et 0,5.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Feu de camp du soir",
+      "jeu": "Les cibles sous Instinct de survie gagnent ATQ +3% des PV max de Lynx pendant 1 tour.",
+      "sim": "KITS.lynx.turn : à l'application d'Instinct, si E4 : atk += 0,03 × PV max de Lynx (buffs.lynxE4 = 1), retiré dans lcFinTour.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : E4 codé.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Thé de l'aurore de minuit",
+      "jeu": "Ultime +2 (max 15), talent +2 (max 15).",
+      "sim": "nv() sur 0,135 / 360 (Ultra) et 0,036 / 96 / 0,045 / 120 (Talent).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Aube des explorateurs",
+      "jeu": "Bonus de PV max d'Instinct de survie +6% des PV max de Lynx. RÉS aux effets +30%.",
+      "sim": "instinct = PV max de Lynx x (0,075 + 0,06) + 200. RÉS aux effets : sans effet.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Max 100. ATQ normale +20, compétence +30, ultime +5.",
+      "sim": "Départ 50. +20 / +30 / ultime remis à 5. +2 par A2.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 11100x"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 100.",
+      "sim": "VIT_ATQ.lynx = [100, false].",
+      "statut": "exact",
+      "source": "persos.json"
+    }
+  ]
+}

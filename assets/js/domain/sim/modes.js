@@ -106,7 +106,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
   // Ombre : le boss a ses phases (PhaseList du jeu), gérées par le moteur.
   const parts = (niv.particularites || []).map((p) => p.texte).join(" ");
   const cfg = {
-    mode, vagues, cycles, capacites: DATA.capacites, ennemis: DATA.ennemis,
+    mode, vagues, cycles, capacites: DATA.capacites, ennemis: DATA.ennemis, ia: DATA.ia || null,
     bonusElem: bonusElementaire(niv.buff && niv.buff.texte),
     buffTexte: (niv.buff && niv.buff.texte) || "",
     buffId: niv.buff && niv.buff.id,

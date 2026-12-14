@@ -1,0 +1,57 @@
+{
+ "id": "2002030",
+ "nom": "Gardienne spectrale",
+ "groupe": "Fiction pure — saison actuelle",
+ "sous": "Fiction pure « Fiction devenue réalité » : étage 1 (55) moitié 1 vague 2 (20 dans la liste de renforts)",
+ "maj": "2026-12-14",
+ "resume": "Sbire (niveau 55) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Trancheuse du mal ». Bilan de la fiche : 2 exact, 2 approché, 0 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : MinionLv2 (sbire). niveau 55 : PV 5 222, ATQ 143,1, DÉF 750, VIT 120, robustesse 20, RÉS aux effets 12 %. Faiblesses : physique, glace, vent. RÉS élémentaires (hors faiblesses) : feu 20 %, foudre 20 %, quantique 20 %, imaginaire 20 %.",
+   "sim": "Le code lit directement ces valeurs (Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial) — battle.js class Ennemi (l.10399). Il n'utilise PAS la DÉF du fichier : il la recalcule avec le niveau (DÉF = 200 + 10 × niveau), ce qui redonne exactement la valeur du jeu pour tous les niveaux listés. Les DGT reçus sont multipliés par le calage global du mode (calage.json : chaos ×1,5 ; fiction ×1,25 ; arbitrage ×3), noté dans calage.json « ne devrait pas exister ».",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_Common_SequenceThree_AI.json. Séquence d'IA (AISkillSequence) : « Trancheuse du mal » (en boucle). IA « séquence » : l'ennemi joue ces capacités dans l'ordre, une par action.",
+   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste « sequence » du jeu, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Trancheuse du mal ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_Common_SequenceThree_AI.json + data/modes/ennemis.json"
+  },
+  {
+   "cle": "coup-200203001",
+   "groupe": "Coups",
+   "titre": "Trancheuse du mal",
+   "jeu": "« Trancheuse du mal » — Inflige des DGT physiques mineurs à une cible unique, et a de fortes chances de lui infliger Réverbération. Quand les cibles affectées par Réverbération subissent une attaque, elles entrent dans l'état Forte réverbération et l'état Réverbération est dissipé. Les cibles affectées par Forte réverbération ne peuvent pas agir. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [2,5, 0,35, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
+   "sim": "Jouée dans le cycle simulé (position 1/1). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,5 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "approche",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
+   "note": "effets du texte non simulés : « et a de fortes chances de lui infliger Réverbération » | « Quand les cibles affectées par Réverbération subissent une attaque, elles entrent dans l'état Forte réverbération et l'état Réverbération est dissipé » | « Les cibles affectées par Forte réverbération ne peuvent pas agir »"
+  },
+  {
+   "cle": "apparition",
+   "groupe": "Particularités",
+   "titre": "Où il apparaît (saisons actuelles)",
+   "jeu": "Fiction pure « Fiction devenue réalité » : étage 1 (55) moitié 1 vague 2 (20 dans la liste de renforts).",
+   "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
+   "statut": "info",
+   "source": "data/modes/*.json"
+  },
+  {
+   "cle": "fiction-renfort",
+   "groupe": "Particularités",
+   "titre": "Rôle en Fiction pure (renfort)",
+   "jeu": "Ce sbire figure dans une longue liste de renforts (30 à 119 unités par vague) qui entrent 5 par 5 sur le terrain tant que l'élite lié n'est pas vaincu.",
+   "sim": "Le code remplit le terrain avec 5 unités et fait entrer la suivante à chaque mort (remplir, battle.js l.10561) ; la liste recommence quand elle est vide (battle.js mort l.10844).",
+   "statut": "approche",
+   "note": "le nombre exact de renforts du jeu n'est pas vérifié ici ; le code relit la liste du fichier de saison",
+   "source": "data/modes/fiction.json"
+  }
+ ]
+}

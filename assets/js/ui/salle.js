@@ -315,8 +315,8 @@ function resumeMoitie(r) {
 
 /** Simule les équipes placées par le joueur (12 combats par moitié) et calcule les étoiles. */
 async function simulerEquipes(ctx, saison, etage, parties, eq, objectifs = objectifsDe(MODE, etage)) {
-  const [ennemis, capacites, calage, corruption, boss] = await Promise.all(["ennemis", "capacites", "calage", "corruption", "boss"].map((f) => charger(`data/modes/${f}.json`)));
-  const DATA = { ennemis, capacites, calage, corruption, boss };
+  const [ennemis, capacites, calage, corruption, boss, ia] = await Promise.all(["ennemis", "capacites", "calage", "corruption", "boss", "ia"].map((f) => charger(`data/modes/${f}.json`)));
+  const DATA = { ennemis, capacites, calage, corruption, boss, ia };
   const persos = persosPourCalcul(ctx.compte);
   const equipes = parties.map((p, k) => {
     const { team } = equipePourSim(eq[k], persos);

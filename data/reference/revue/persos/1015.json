@@ -1,189 +1,189 @@
 {
- "id": "1015",
- "nom": "Archer",
- "cleSim": "archer",
- "maj": "2026-12-14",
- "resume": "Rôle : attaquant unique quantique qui dépense beaucoup de PC. Le simulateur modélise bien la Connexion de circuits (5 compétences, cumuls), les charges du talent, les traces et tous les eidolons ; le point à vérifier est le coût en PC de la compétence.",
- "capacites": [
-  {
-   "cle": "atq",
-   "groupe": "Compétences",
-   "titre": "ATQ normale — Kanshou et Bakuya",
-   "jeu": "Inflige 100 % de l'ATQ en DGT quantiques à un ennemi (niv. 6/6). Robustesse : 10. Énergie : 20.",
-   "sim": "battle.js KITS.archer.turn : ATQ × nv(1), 10 de robustesse, +20 énergie, uniquement quand il n'y a aucun PC (bras R puis boss).",
-   "statut": "exact",
-   "note": "Seuil : le code lance la compétence dès qu'il reste 1 PC, voir « cout-comp ».",
-   "source": "texte du jeu + prydwen.gg (énergie / robustesse)"
-  },
-  {
-   "cle": "comp",
-   "groupe": "Compétences",
-   "titre": "Compétence — Caladbolg II : Épée spirale factice",
-   "jeu": "Entre dans l'état Connexion de circuits. Inflige 360 % de l'ATQ en DGT quantiques (niv. 10/10). Dans l'état, la compétence ne termine pas le tour et ses DGT augmentent de 100 % par utilisation précédente (2 cumuls max, 3 en E6). L'état se dissipe après 5 compétences, quand il manque des PC, ou quand une vague est vidée. Robustesse : 20. Énergie : 30 par compétence.",
-   "sim": "battle.js KITS.archer.turn : boucle jusqu'à 5 compétences tant que s.peutPC() ; chaque coup : ATQ × nv(3,6), 20 de robustesse, +30 énergie, cumul de circuit (+nv(1) de DGT par cumul, 2 max, 3 en E6, l. 813-816), E1 si la 3e compétence, E6 ignore 20 % de DÉF. 1 PC dépensé par compétence.",
-   "statut": "approche",
-   "note": "Le coût en PC par compétence est de 1 dans le code (le texte du jeu ne le donne pas ; les guides parlent d'une « consommation massive de PC », valeur de 2 PC non confirmée : à vérifier).",
-   "source": "texte du jeu + prydwen.gg"
-  },
-  {
-   "cle": "ult",
-   "groupe": "Compétences",
-   "titre": "Ultime — Unlimited Blade Works",
-   "jeu": "Énergie max 220. Inflige 1000 % de l'ATQ en DGT quantiques à un ennemi (niv. 10/10) et gagne 2 charges (4 max). Robustesse : 30. Énergie après ultime : +5.",
-   "sim": "archerUlt : ATQ × nv(10), 30 de robustesse, énergie remise à 5, charges = min(4, +2), E2 posée, mom()/tribbieFua().",
-   "statut": "exact",
-   "source": "texte du jeu + prydwen.gg"
-  },
-  {
-   "cle": "talent",
-   "groupe": "Compétences",
-   "titre": "Talent — Œil de l'esprit (véritable)",
-   "jeu": "Après l'attaque d'un coéquipier sur un ennemi, Archer consomme 1 charge et lance une ATQ de suivi de 200 % de l'ATQ sur la cible principale, et récupère 1 PC (niv. 10/10). Robustesse : 10. Énergie : +5. Si la cible est vaincue avant, la cible est aléatoire.",
-   "sim": "hit() l. 1325-1334 : chaque attaque d'un autre allié, si charges > 0 : 1 charge consommée, ATQ × nv(2) en suivi sur la cible de l'attaque, 10 de robustesse, +1 PC (gagnePC). Pas de +5 d'énergie.",
-   "statut": "approche",
-   "note": "Manquent : +5 d'énergie par ATQ de suivi (prydwen.gg).",
-   "source": "texte du jeu + prydwen.gg"
-  },
-  {
-   "cle": "technique",
-   "groupe": "Compétences",
-   "titre": "Technique — Clairvoyance",
-   "jeu": "Engage le combat : 200 % de l'ATQ en DGT quantiques à tous les ennemis ; 1 charge en entrant au combat.",
-   "sim": "TECHNIQUES.archer (l. 10083) : techDgt 200 % ATQ quantique sur tous (20 de robustesse), charges + 1.",
-   "statut": "exact",
-   "note": "La robustesse de la technique (20) n'a pas été retrouvée dans les données.",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "a2",
-   "groupe": "Traces",
-   "titre": "A2 — Magie de projection",
-   "jeu": "Tant qu'Archer est sur le champ de bataille, la limite de PC augmente de 2.",
-   "sim": "l. 101 : spMax = 7 si Archer est dans l'équipe et la trace n'est pas décochée (sinon 5).",
-   "statut": "exact",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "a4",
-   "groupe": "Traces",
-   "titre": "A4 — Héros justicier",
-   "jeu": "Archer gagne 1 charge en entrant au combat.",
-   "sim": "make() : charges = 1 (0 si la trace est décochée).",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "a6",
-   "groupe": "Traces",
-   "titre": "A6 — Gardien",
-   "jeu": "Quand un allié gagne un PC et qu'il y a au moins 4 PC, les DGT CRIT d'Archer augmentent de 120 % pendant 1 tour.",
-   "sim": "gagnePC() (l. 273-279) : si PC ≥ 4 après gain, buffs.gardien = 1 ; hit() : +1,2 de DGT CRIT tant que le buff dure.",
-   "statut": "approche",
-   "note": "Durée « 1 tour » comptée par le système de buffs (Archer). Le gain de PC par les PC de départ ou ceux d'Archer lui-même compte aussi.",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "mineures",
-   "groupe": "Traces",
-   "titre": "Traces mineures (10)",
-   "jeu": "DGT quantiques +22,4 % (3,2 + 3,2 + 4,8 + 4,8 + 6,4), ATQ +18 % (4 + 6 + 8), CRIT +6,7 % (2,7 + 4).",
-   "sim": "Appliquées par profils.js (ajusterMineures) d'après le panneau et les nœuds cochés (clés 201–210).",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "e1",
-   "groupe": "Eidolons",
-   "titre": "E1 — Idéal jamais effleuré",
-   "jeu": "Les alliés récupèrent 2 PC si la compétence est utilisée 3 fois en un tour.",
-   "sim": "Boucle de la compétence : si n === 3 et E1, gagnePC(2).",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "e2",
-   "groupe": "Eidolons",
-   "titre": "E2 — Bonheur inassouvi",
-   "jeu": "L'ultime réduit la RÉS quantique de la cible de 20 % et lui applique une Faiblesse quantique 2 tours.",
-   "sim": "archerUlt : s.g.archerE2 = 2 (tours du boss) ; hasWeak (l. 728) et pen +0,2 (l. 925) pour le quantique.",
-   "statut": "exact",
-   "note": "L'effet s'applique au boss entier (pas par cible).",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e3",
-   "groupe": "Eidolons",
-   "titre": "E3 — Volonté sauvage",
-   "jeu": "Compétence +2 niveaux, ATQ normale +1 (max 15 / 10).",
-   "sim": "nv() : compétence 396 % et cumul 108 % au niveau 12 ; ATQ normale 110 %.",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "e4",
-   "groupe": "Eidolons",
-   "titre": "E4 — Héroïsme ambigu",
-   "jeu": "DGT d'ultime +150 %.",
-   "sim": "hit() l. 816 : dmg +1,5 pour kind ult.",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "e5",
-   "groupe": "Eidolons",
-   "titre": "E5 — Gardien inconnu",
-   "jeu": "Ultime +2 niveaux, talent +2 niveaux (max 15).",
-   "sim": "nv() : ultime 1080 %, suivi 220 %.",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "e6",
-   "groupe": "Eidolons",
-   "titre": "E6 — Pèlerinage sans fin",
-   "jeu": "+1 PC au début du tour. Limite de cumuls de la compétence +1. La compétence ignore 20 % de la DÉF.",
-   "sim": "l. 2229 : gagnePC() au début du tour ; maxCumuls = 3 ; def_ign 0,2 sur la compétence.",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "energie",
-   "groupe": "Particularités",
-   "titre": "Énergie",
-   "jeu": "Énergie max 220. Départ à 50 %. ATQ normale +20, compétence +30 (chaque), ultime +5, ATQ de suivi du talent +5.",
-   "sim": "ecost 220, départ 110. +20 / +30 chaque compétence / ultime remet à 5. Talent : pas de +5.",
-   "statut": "approche",
-   "note": "Manque : +5 par suivi du talent.",
-   "source": "prydwen.gg"
-  },
-  {
-   "cle": "vitesse",
-   "groupe": "Particularités",
-   "titre": "Vitesse",
-   "jeu": "VIT de base 105.",
-   "sim": "VIT_ATQ.archer = 105.",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "cout-comp",
-   "groupe": "Particularités",
-   "titre": "Coût en PC de la compétence",
-   "jeu": "Non indiqué dans le texte du jeu ; les guides parlent d'une consommation importante de PC (valeur de 2 PC non confirmée).",
-   "sim": "depensePC() une fois par compétence (1 PC).",
-   "statut": "approche",
-   "note": "À vérifier : si le coût est de 2 PC, la boucle de 5 compétences, l'ordre des tours et la limite de PC (7) changent beaucoup.",
-   "source": "prydwen.gg (« massive SP consumption »)"
-  },
-  {
-   "cle": "rin",
-   "groupe": "Particularités",
-   "titre": "Interaction avec Rin",
-   "jeu": "Non décrite dans le texte d'Archer.",
-   "sim": "hit() l. 938-939 et 1362 : avec Rin, PÉN de RÉS +15 % et ATQ +150 % de la base (1 fois) ; la 1re compétence à ≤ 3 PC déclenche une attaque conjointe 300 % ATQ chacun sur tous et +4 PC.",
-   "statut": "info",
-   "note": "Voir la fiche de Rin ; non vérifié ici.",
-   "source": "texte du jeu (persos.json)"
-  }
- ]
+  "id": "1015",
+  "nom": "Archer",
+  "cleSim": "archer",
+  "maj": "2026-12-14",
+  "resume": "Rôle : attaquant unique quantique qui dépense beaucoup de PC. Le simulateur modélise bien la Connexion de circuits (5 compétences, cumuls), les charges du talent, les traces et tous les eidolons ; le point à vérifier est le coût en PC de la compétence.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Kanshou et Bakuya",
+      "jeu": "Inflige 100 % de l'ATQ en DGT quantiques à un ennemi (niv. 6/6). Robustesse : 10. Énergie : 20.",
+      "sim": "battle.js KITS.archer.turn : ATQ × nv(1), 10 de robustesse, +20 énergie, uniquement quand il n'y a aucun PC (bras R puis boss).",
+      "statut": "exact",
+      "note": "Seuil : le code lance la compétence dès qu'il reste 1 PC, voir « cout-comp ».",
+      "source": "texte du jeu + prydwen.gg (énergie / robustesse)"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Caladbolg II : Épée spirale factice",
+      "jeu": "Entre dans l'état Connexion de circuits. Inflige 360 % de l'ATQ en DGT quantiques (niv. 10/10). Dans l'état, la compétence ne termine pas le tour et ses DGT augmentent de 100 % par utilisation précédente (2 cumuls max, 3 en E6). L'état se dissipe après 5 compétences, quand il manque des PC, ou quand une vague est vidée. Robustesse : 20. Énergie : 30 par compétence.",
+      "sim": "battle.js KITS.archer.turn : boucle jusqu'à 5 compétences tant que s.peutPC() ; chaque coup : ATQ × nv(3,6), 20 de robustesse, +30 énergie, cumul de circuit (+nv(1) de DGT par cumul, 2 max, 3 en E6, l. 813-816), E1 si la 3e compétence, E6 ignore 20 % de DÉF. 1 PC dépensé par compétence.",
+      "statut": "approche",
+      "note": "Le coût en PC par compétence est de 1 dans le code (le texte du jeu ne le donne pas ; les guides parlent d'une « consommation massive de PC », valeur de 2 PC non confirmée : à vérifier).",
+      "source": "texte du jeu + prydwen.gg"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Unlimited Blade Works",
+      "jeu": "Énergie max 220. Inflige 1000 % de l'ATQ en DGT quantiques à un ennemi (niv. 10/10) et gagne 2 charges (4 max). Robustesse : 30. Énergie après ultime : +5.",
+      "sim": "archerUlt : ATQ × nv(10), 30 de robustesse, énergie remise à 5, charges = min(4, +2), E2 posée, mom()/tribbieFua().",
+      "statut": "exact",
+      "source": "texte du jeu + prydwen.gg"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Œil de l'esprit (véritable)",
+      "jeu": "Après l'attaque d'un coéquipier sur un ennemi, Archer consomme 1 charge et lance une ATQ de suivi de 200 % de l'ATQ sur la cible principale, et récupère 1 PC (niv. 10/10). Robustesse : 10. Énergie : +5. Si la cible est vaincue avant, la cible est aléatoire.",
+      "sim": "hit() : ATQ de suivi 200 % ATQ sur la cible principale, +1 PC, +5 énergie (prydwen.gg).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : +5 énergie par suivi ajouté. Reste : énergie issue de prydwen.gg, absente du texte FR.",
+      "source": "texte du jeu + prydwen.gg"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Clairvoyance",
+      "jeu": "Engage le combat : 200 % de l'ATQ en DGT quantiques à tous les ennemis ; 1 charge en entrant au combat.",
+      "sim": "TECHNIQUES.archer (l. 10083) : techDgt 200 % ATQ quantique sur tous (20 de robustesse), charges + 1.",
+      "statut": "exact",
+      "note": "La robustesse de la technique (20) n'a pas été retrouvée dans les données.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Magie de projection",
+      "jeu": "Tant qu'Archer est sur le champ de bataille, la limite de PC augmente de 2.",
+      "sim": "l. 101 : spMax = 7 si Archer est dans l'équipe et la trace n'est pas décochée (sinon 5).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Héros justicier",
+      "jeu": "Archer gagne 1 charge en entrant au combat.",
+      "sim": "make() : charges = 1 (0 si la trace est décochée).",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Gardien",
+      "jeu": "Quand un allié gagne un PC et qu'il y a au moins 4 PC, les DGT CRIT d'Archer augmentent de 120 % pendant 1 tour.",
+      "sim": "gagnePC() (l. 273-279) : si PC ≥ 4 après gain, buffs.gardien = 1 ; hit() : +1,2 de DGT CRIT tant que le buff dure.",
+      "statut": "approche",
+      "note": "Durée « 1 tour » comptée par le système de buffs (Archer). Le gain de PC par les PC de départ ou ceux d'Archer lui-même compte aussi.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "DGT quantiques +22,4 % (3,2 + 3,2 + 4,8 + 4,8 + 6,4), ATQ +18 % (4 + 6 + 8), CRIT +6,7 % (2,7 + 4).",
+      "sim": "Appliquées par profils.js (ajusterMineures) d'après le panneau et les nœuds cochés (clés 201–210).",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Idéal jamais effleuré",
+      "jeu": "Les alliés récupèrent 2 PC si la compétence est utilisée 3 fois en un tour.",
+      "sim": "Boucle de la compétence : si n === 3 et E1, gagnePC(2).",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Bonheur inassouvi",
+      "jeu": "L'ultime réduit la RÉS quantique de la cible de 20 % et lui applique une Faiblesse quantique 2 tours.",
+      "sim": "archerUlt : s.g.archerE2 = 2 (tours du boss) ; hasWeak (l. 728) et pen +0,2 (l. 925) pour le quantique.",
+      "statut": "exact",
+      "note": "L'effet s'applique au boss entier (pas par cible).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Volonté sauvage",
+      "jeu": "Compétence +2 niveaux, ATQ normale +1 (max 15 / 10).",
+      "sim": "nv() : compétence 396 % et cumul 108 % au niveau 12 ; ATQ normale 110 %.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Héroïsme ambigu",
+      "jeu": "DGT d'ultime +150 %.",
+      "sim": "hit() l. 816 : dmg +1,5 pour kind ult.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Gardien inconnu",
+      "jeu": "Ultime +2 niveaux, talent +2 niveaux (max 15).",
+      "sim": "nv() : ultime 1080 %, suivi 220 %.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Pèlerinage sans fin",
+      "jeu": "+1 PC au début du tour. Limite de cumuls de la compétence +1. La compétence ignore 20 % de la DÉF.",
+      "sim": "l. 2229 : gagnePC() au début du tour ; maxCumuls = 3 ; def_ign 0,2 sur la compétence.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 220. Départ à 50 %. ATQ normale +20, compétence +30 (chaque), ultime +5, ATQ de suivi du talent +5.",
+      "sim": "ecost 220, départ 110. +20 / +30 chaque compétence / ultime remet à 5. Talent : pas de +5.",
+      "statut": "approche",
+      "note": "Manque : +5 par suivi du talent.",
+      "source": "prydwen.gg"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 105.",
+      "sim": "VIT_ATQ.archer = 105.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "cout-comp",
+      "groupe": "Particularités",
+      "titre": "Coût en PC de la compétence",
+      "jeu": "Non indiqué dans le texte du jeu ; les guides parlent d'une consommation importante de PC (valeur de 2 PC non confirmée).",
+      "sim": "depensePC() une fois par compétence (1 PC).",
+      "statut": "approche",
+      "note": "À vérifier : si le coût est de 2 PC, la boucle de 5 compétences, l'ordre des tours et la limite de PC (7) changent beaucoup.",
+      "source": "prydwen.gg (« massive SP consumption »)"
+    },
+    {
+      "cle": "rin",
+      "groupe": "Particularités",
+      "titre": "Interaction avec Rin",
+      "jeu": "Non décrite dans le texte d'Archer.",
+      "sim": "hit() l. 938-939 et 1362 : avec Rin, PÉN de RÉS +15 % et ATQ +150 % de la base (1 fois) ; la 1re compétence à ≤ 3 PC déclenche une attaque conjointe 300 % ATQ chacun sur tous et +4 PC.",
+      "statut": "info",
+      "note": "Voir la fiche de Rin ; non vérifié ici.",
+      "source": "texte du jeu (persos.json)"
+    }
+  ]
 }

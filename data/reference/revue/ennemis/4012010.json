@@ -1,0 +1,67 @@
+{
+ "id": "4012010",
+ "nom": "Hoplite de la fureur divine",
+ "groupe": "Fiction pure — saison actuelle",
+ "sous": "Fiction pure « Fiction devenue réalité » : étage 3 (75) moitié 1 vague 1 (14 dans la liste de renforts), étage 4 (85) moitié 1 vague 1 (13 dans la liste de renforts)",
+ "maj": "2026-12-14",
+ "resume": "Sbire (niveaux 75, 85) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Collision de la troisième orbite ». Bilan de la fiche : 1 exact, 3 approché, 1 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : MinionLv2 (sbire). niveau 75 : PV 29 378, ATQ 345,8, DÉF 950, VIT 110, robustesse 30, RÉS aux effets 30 % | niveau 85 : PV 45 522, ATQ 425,3, DÉF 1 050, VIT 120, robustesse 30, RÉS aux effets 30 %. Faiblesses : foudre, quantique, imaginaire. RÉS élémentaires (hors faiblesses) : physique 20 %, feu 20 %, glace 20 %, vent 20 %.",
+   "sim": "Le code lit directement ces valeurs (Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial) — battle.js class Ennemi (l.10399). Il n'utilise PAS la DÉF du fichier : il la recalcule avec le niveau (DÉF = 200 + 10 × niveau), ce qui redonne exactement la valeur du jeu pour tous les niveaux listés. Les DGT reçus sont multipliés par le calage global du mode (calage.json : chaos ×1,5 ; fiction ×1,25 ; arbitrage ×3), noté dans calage.json « ne devrait pas exister ».",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W4_Strongman_00_AI.json. Aucune séquence fixe dans les données : le choix des capacités est décrit par l'IA ci-dessous. Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01 (score 0.1) — si Skill01 utilisable (délai initial 1, recharge 1) : utilise « Collision de la troisième orbite »",
+   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste des capacités du jeu dans l'ordre des identifiants, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Collision de la troisième orbite ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
+   "statut": "approche",
+   "source": "Config/ConfigAI/Monster_W4_Strongman_00_AI.json + data/modes/ennemis.json",
+   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+  },
+  {
+   "cle": "coup-401201001",
+   "groupe": "Coups",
+   "titre": "Collision de la troisième orbite",
+   "jeu": "« Collision de la troisième orbite » — Inflige des DGT physiques à une cible désignée. Tant que le nombre de cumuls d'Armure de guerre de cette unité n'est pas 0, elle a une chance d'appliquer Réverbération à la cible. Lorsque son nombre de cumuls d'Armure de guerre est de 0, c'est elle qui subit Réverbération. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [3, 0,4, 1, 0,4] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
+   "sim": "Jouée dans le cycle simulé (position 1/1). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 3 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "approche",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
+   "note": "effets du texte non simulés : « Tant que le nombre de cumuls d'Armure de guerre de cette unité n'est pas 0, elle a une chance d'appliquer Réverbération à la cible » | « Lorsque son nombre de cumuls d'Armure de guerre est de 0, c'est elle qui subit Réverbération »"
+  },
+  {
+   "cle": "passif-401201002",
+   "groupe": "Passifs et phases",
+   "titre": "Passif — Protection de la cité",
+   "jeu": "« Protection de la cité » — Réduit les DGT que cette unité subit lorsqu'elle bénéficie d'un certain nombre de cumuls d'Armure de guerre. Perd 1 cumul d'Armure de guerre lorsque cette unité est attaquée. L'Armure de guerre est détruite lorsque les cumuls tombent à 0, ce qui inflige des DGT imaginaires massifs à cette unité et retarde son action. La cible qui a détruit l'Armure de guerre régénère de l'énergie. Après la destruction de l'Armure de guerre, cette unité subit également des DGT imaginaires mineurs supplémentaires lorsqu'elle est attaquée. Armure de guerre est restaurée au nombre de cumuls maximum à la fin du tour de cette unité. Cible (donnée du jeu) : autre. Paramètres du jeu : [3, 0,3, 0,1, 0,1, 0,06, 0,3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
+   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
+   "statut": "absent",
+   "source": "data/modes/capacites.json"
+  },
+  {
+   "cle": "apparition",
+   "groupe": "Particularités",
+   "titre": "Où il apparaît (saisons actuelles)",
+   "jeu": "Fiction pure « Fiction devenue réalité » : étage 3 (75) moitié 1 vague 1 (14 dans la liste de renforts), étage 4 (85) moitié 1 vague 1 (13 dans la liste de renforts).",
+   "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
+   "statut": "info",
+   "source": "data/modes/*.json"
+  },
+  {
+   "cle": "fiction-renfort",
+   "groupe": "Particularités",
+   "titre": "Rôle en Fiction pure (renfort)",
+   "jeu": "Ce sbire figure dans une longue liste de renforts (30 à 119 unités par vague) qui entrent 5 par 5 sur le terrain tant que l'élite lié n'est pas vaincu.",
+   "sim": "Le code remplit le terrain avec 5 unités et fait entrer la suivante à chaque mort (remplir, battle.js l.10561) ; la liste recommence quand elle est vide (battle.js mort l.10844).",
+   "statut": "approche",
+   "note": "le nombre exact de renforts du jeu n'est pas vérifié ici ; le code relit la liste du fichier de saison",
+   "source": "data/modes/fiction.json"
+  }
+ ]
+}

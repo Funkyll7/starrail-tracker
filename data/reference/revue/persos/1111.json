@@ -1,0 +1,188 @@
+{
+  "id": "1111",
+  "nom": "Luka",
+  "cleSim": "luka",
+  "maj": "2026-12-14",
+  "resume": "Rôle : attaquant physique à Saignement. Le simulateur gère bien la Soif de combat, le Saignement, l'ATQ renforcée, les traces et E1-E5 ; l'E6 du compte est sous-estimée (8 % en tout au lieu de 8 % par coup).",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Direct du droit",
+      "jeu": "100 % de l'ATQ en DGT physiques à un ennemi (niv. 6/6). Robustesse : 10. Énergie : 20. Donne 1 cumul de Soif de combat.",
+      "sim": "battle.js KITS.luka.turn (branche finale) : ATQ × nv(1), 10 de robustesse, +20 énergie, +1 Soif. Utilisée quand Luka a < 2 cumuls et que le boss saigne déjà ou qu'il n'y a pas de PC.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 111101"
+    },
+    {
+      "cle": "atq-renforcee",
+      "groupe": "Compétences",
+      "titre": "ATQ normale renforcée — Poing destructeur d'étoiles",
+      "jeu": "À 2 cumuls de Soif : les consomme. 3 coups de Direct du droit à 20 % de l'ATQ, puis l'Uppercut à 80 % (niv. 6/6). Robustesse totale : 20. Énergie : 20. Si l'Uppercut touche une cible qui saigne : le Saignement inflige aussitôt 85 % de ses DGT initiaux, 1 fois.",
+      "sim": "turn() : soif −= 2 ; 3 coups à nv(0,2) ATQ (robustesse 3 chacun), Uppercut nv(0,8) (robustesse 8), puis dotFrappe(saignement, 0,85 + E6). +20 énergie, +1 PC. Pas de cumul de Soif gagné.",
+      "statut": "approche",
+      "note": "Robustesse totale du code : 3 × 3 + 8 = 17 (+3 par coup supplémentaire) au lieu de 20 ; répartition par coup non trouvée dans les données.",
+      "source": "texte du jeu + AvatarSkillConfig 111108"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Poing lacérateur",
+      "jeu": "120 % de l'ATQ en DGT physiques, 100 % de chances de base d'infliger Saignement 3 tours : 24 % des PV max de la cible au début de son tour, plafonné à 338 % de l'ATQ de Luka (niv. 10/10). Robustesse : 20. Énergie : 30. +1 Soif.",
+      "sim": "turn() : si le boss ne saigne pas et PC dispo : ATQ × nv(1,2), 20 de robustesse, Saignement posé en s.dots (mult nv(3,38) × ATQ, 3 tours : le plafond est supposé atteint sur le boss), +1 Soif (+1 en E2 si Faiblesse physique), +30 énergie.",
+      "statut": "approche",
+      "note": "Le saignement est toujours posé (100 % de chances, sans test de RÉS aux effets) ; la compétence n'est relancée que quand le saignement est terminé.",
+      "source": "texte du jeu + AvatarSkillConfig 111102"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Coup de grâce",
+      "jeu": "Énergie max 130. Accorde 2 cumuls de Soif, 100 % de chances de base d'augmenter de 20 % les DGT subis par la cible pendant 3 tours, puis inflige 330 % de l'ATQ en DGT physiques (niv. 10/10). Robustesse : 30. Énergie après ultime : +5.",
+      "sim": "lukaUlt : +2 Soif, g.lukaVuln = 3 (vulnérabilité +nv(0,2) sur le boss), ATQ × nv(3,3), 30 de robustesse, énergie remise à 5.",
+      "statut": "approche",
+      "note": "La vulnérabilité dure 3 tours de Luka (décomptés à son tour) et non 3 tours de la cible ; sans test de chance.",
+      "source": "texte du jeu + AvatarSkillConfig 111103"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Étincelles volantes",
+      "jeu": "+1 Soif après ATQ normale ou compétence (4 max). À 2 cumuls l'ATQ normale devient renforcée. L'Uppercut sur une cible qui saigne déclenche 85 % du Saignement. 1 cumul au début du combat.",
+      "sim": "soif = 1 au départ, max 4 (lukaSoif), renforcée à ≥ 2 cumuls, 85 % via dotFrappe(nv(0,85)).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Anticipation",
+      "jeu": "Engage le combat : 50 % de l'ATQ en DGT physiques à un ennemi au hasard, 100 % de chances de Saignement, puis +1 cumul de Soif.",
+      "sim": "TECHNIQUES.luka (l. 10136) : techDgt 50 % ATQ sur le boss (20 de robustesse), Saignement posé, +1 Soif.",
+      "statut": "approche",
+      "note": "Le jeu vise un ennemi au hasard ; le code vise le boss.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Surcharge cinétique",
+      "jeu": "La compétence dissipe 1 bonus de la cible.",
+      "sim": "Non codé : les états du boss ne sont pas des bonus dissipables (TRACES_SANS_EFFET.luka).",
+      "statut": "absent",
+      "note": "Sans effet sur ce boss.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Freinage cyclique",
+      "jeu": "+3 énergie pour chaque cumul de Soif obtenu.",
+      "sim": "lukaSoif : gain(a, 3 × cumuls réellement gagnés) (RTE appliquée).",
+      "statut": "approche",
+      "note": "Le jeu donne +3 par cumul obtenu ; le code ne compte que ceux qui ne dépassent pas le maximum de 4. À vérifier : le texte ne précise pas ce cas.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Soif de combat écrasante",
+      "jeu": "Avec l'ATQ renforcée, chaque Direct du droit a 50 % de chances fixes de lancer 1 coup de plus (pas de récursion).",
+      "sim": "turn() : 3 tirages à 50 % ajoutent chacun un coup de 20 % ATQ.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "ATQ +28 % (4 + 4 + 6 + 6 + 8), EHR +18 % (4 + 6 + 8), DÉF +12,5 % (5 + 7,5).",
+      "sim": "Appliquées par profils.js (ajusterMineures).",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Lutte sans fin",
+      "jeu": "Quand Luka entre en action et que la cible saigne : DGT +15 % pendant 2 tours.",
+      "sim": "turn() : buffs.lukaE1 = 2 si le boss saigne ; +15 % de DGT (l. 1076).",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — L'ennemi est faible, je suis fort",
+      "jeu": "+1 cumul de Soif quand la compétence touche un ennemi à Faiblesse physique.",
+      "sim": "lukaSoif(1 + 1) si hasWeak(boss, phys).",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Né pour l'arène",
+      "jeu": "Compétence +2 niveaux, talent +2 niveaux (max 15).",
+      "sim": "nv() : compétence 132 %, saignement 371,8 %, talent 88,4 %.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Sans jamais se retourner",
+      "jeu": "ATQ +5 % par cumul de Soif (4 max).",
+      "sim": "hit() l. 1077 : ATQ de base × 5 % × cumuls actuels.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — L'esprit des Feux sauvages",
+      "jeu": "Ultime +2 niveaux, ATQ normale +1 (max 15 / 10).",
+      "sim": "nv() : ultime 356,4 %, normale 110 %.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Un champion acclamé",
+      "jeu": "Quand l'Uppercut touche une cible qui saigne, elle subit en plus 8 % des DGT de Saignement initiaux pour chaque Direct du droit lancé pendant cette ATQ renforcée.",
+      "sim": "KITS.luka.turn : s.dotFrappe(d, nv(0,85) + 0,08 × coups) à l'ATQ renforcée (3 coups, jusqu'à 6 avec A6).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : +8 % par Direct du droit (et non +8 % une seule fois).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 130. Départ 50 %. ATQ normale (aussi renforcée) +20, compétence +30, ultime +5, +3 par cumul (A4).",
+      "sim": "ecost 130, départ 65, mêmes valeurs.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 1111"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 103.",
+      "sim": "VIT_ATQ.luka = 103.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "choix",
+      "groupe": "Particularités",
+      "titre": "Choix de l'action",
+      "jeu": "—",
+      "sim": "Renforcée dès 2 cumuls ; compétence seulement si le boss ne saigne pas ; sinon ATQ normale.",
+      "statut": "approche",
+      "note": "Choix de l'IA du simulateur (pas du jeu).",
+      "source": "code"
+    }
+  ]
+}

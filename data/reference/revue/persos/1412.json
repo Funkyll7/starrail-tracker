@@ -1,193 +1,25 @@
 {
-  "id": "1412",
-  "nom": "Cérydra",
-  "cleSim": "cerydra",
-  "maj": "2026-12-14",
+  "id": "1412", "nom": "Cérydra", "cleSim": "cerydra", "maj": "2026-12-14",
   "resume": "Soutien du Vent (5 étoiles, Harmonie) : donne la Décoration militaire à un allié (ATQ +24 % de la sienne, DÉF/PÉN, DGT additionnels) et gagne de la charge pour faire évoluer la Décoration en Noblesse. Le simulateur modélise la Décoration, la charge, le talent, l'ultime et les traces. Écart majeur : le « Coup de main » (compétence jouée deux fois par le décoré sous Noblesse) n'est pas modélisé, et l'E2 / E6 de Cérydra sont incomplets.",
   "capacites": [
-    {
-      "cle": "atq",
-      "groupe": "Compétences",
-      "titre": "ATQ normale — Grand roque",
-      "jeu": "DGT de vent de 100 % de l'ATQ (niveau 6) sur un ennemi. Énergie +20. Robustesse 10.",
-      "sim": "battle.js KITS.cerydra.turn : s.hit sur le boss, nv(a, 1, « Normal ») × ATQ, robustesse 10, +20 énergie, +1 PC. E2 : dmg_bonus +1,6 si un allié a la Décoration.",
-      "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 141201 (SPBase 20, robustesse 10)"
-    },
-    {
-      "cle": "comp",
-      "groupe": "Compétences",
-      "titre": "Compétence — Promotion en reine",
-      "jeu": "Accorde Décoration militaire à un allié (Cérydra gagne 1 charge, 8 max). À 6 charges la Décoration devient Noblesse (les contrôles sont dissipés) : le porteur gagne DGT CRIT de compétence +72 % et PÉN de RÉS +10 %, et sa compétence sur un ennemi déclenche un Coup de main. Après le Coup de main : −6 charges, retour en Décoration. Énergie +30. Coût 1 PC.",
-      "sim": "battle.js cerComp : s.g.deco = cible, ATQ du décoré +24 % de l'ATQ de Cérydra (g.decoAtk), +1 charge (cerCharge, 8 max, ≥ 6 = g.noblesse), charge remise à 0 si la cible change, +30 énergie. Noblesse : battle.js l.995, la compétence du décoré a DGT CRIT +72 % et PÉN +10 % ; l.1423 −6 charges après cette compétence.",
-      "statut": "approche",
-      "note": "La Décoration, la charge et la Noblesse sont corrects. Le Coup de main (la compétence du décoré est copiée et jouée deux fois) est absent : une seule frappe par compétence sous Noblesse. Les contrôles dissipés n'existent pas dans le simulateur.",
-      "source": "texte du jeu + AvatarSkillConfig 141202"
-    },
-    {
-      "cle": "coup-de-main",
-      "groupe": "Particularités",
-      "titre": "Coup de main (Noblesse)",
-      "jeu": "Sous Noblesse, quand le décoré utilise sa compétence sur un ennemi, il la copie et la lance immédiatement, puis lance la compétence d'origine (« copie et utilise immédiatement la capacité sur le point d'être utilisée, puis utilise la capacité d'origine »). Cérydra ne gagne pas de charge pendant le Coup de main. Source : prydwen.gg/star-rail/characters/cerydra.",
-      "sim": "Aucune copie : battle.js l.1423 retire seulement 6 charges et rend la Décoration. Les 72 % de DGT CRIT et 10 % de PÉN s'appliquent à l'unique compétence.",
-      "statut": "absent",
-      "note": "La 2e frappe de compétence du décoré est perdue (gros bonus pour un DPS). Voir ecarts/1412.md. Les gains de PC / d'énergie / de robustesse de la copie sont non trouvés (source silencieuse).",
-      "source": "https://www.prydwen.gg/star-rail/characters/cerydra"
-    },
-    {
-      "cle": "ult",
-      "groupe": "Compétences",
-      "titre": "Ultime — Coup du berger",
-      "jeu": "Gagne 2 charges. DGT de vent de 240 % de l'ATQ à tous les ennemis. Si personne n'a la Décoration, elle va au personnage en position 1 de l'équipe. Coût 130 énergie, rend 5. Robustesse 20 sur chaque ennemi.",
-      "sim": "battle.js cerUlt : +2 charges, réinitialise addN à 20, 240 % × ATQ (E4 : + 240 %) sur AOE(20), énergie à 5. Si aucun décoré : le premier allié qui n'est pas Cérydra.",
-      "statut": "exact",
-      "note": "Si la Décoration est donnée par l'ultime (aucune compétence avant), g.decoAtk reste à 0 : le décoré n'a pas le bonus d'ATQ du talent.",
-      "source": "texte du jeu + AvatarSkillConfig 141203"
-    },
-    {
-      "cle": "talent",
-      "groupe": "Compétences",
-      "titre": "Talent — Ave Imperator",
-      "jeu": "L'ATQ du décoré augmente de 24 % de l'ATQ de Cérydra. Quand le décoré lance une ATQ normale ou une compétence, Cérydra gagne 1 charge (pas pendant le Coup de main). Après chaque attaque du décoré, Cérydra inflige des DGT de vent additionnels de 60 % de son ATQ (20 fois, remis à 20 par son ultime). La Décoration ne s'applique qu'à la dernière cible : la charge passe à 0 si la cible change.",
-      "sim": "battle.js ~l.1417 : après une attaque du décoré, +1 charge (ATQ normale / compétence, sauf compétence sous Noblesse), +5 énergie à Cérydra (trace A6), puis une frappe de nv(ce, 0.6, « Talent ») × ATQ de Cérydra sur la cible, robustesse 0, 20 fois par ultime. ATQ +24 % : battle.js l.994.",
-      "statut": "exact",
-      "note": "Le bonus d'ATQ ne s'applique qu'aux unités qui montent sur l'ATQ (scaleAtk).",
-      "source": "texte du jeu + AvatarSkillConfig 141204"
-    },
-    {
-      "cle": "technique",
-      "groupe": "Compétences",
-      "titre": "Technique — Initiative",
-      "jeu": "Donne la Décoration à l'utilisation. Quand le personnage actif change, la Décoration passe au nouveau. Au début du combat : une compétence gratuite (sans PC) sur le décoré.",
-      "sim": "battle.js tableau des techniques, cerydra : cerComp(s, u, sundayTarget(s, u)) au début du combat (groupe « soutien »).",
-      "statut": "exact",
-      "note": "Le décoré est le DPS choisi par sundayTarget (priorité aux DPS), pas le « personnage actif ».",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "a2",
-      "groupe": "Traces",
-      "titre": "A2 — Veni",
-      "jeu": "Si l'ATQ de Cérydra dépasse 2000 : DGT CRIT +18 % par tranche de 100 d'ATQ au-delà, 360 % au plus.",
-      "sim": "battle.js KITS.cerydra.make : cd += min(3,6 ; floor((atk − 2000)/100) × 0,18).",
-      "statut": "exact",
-      "note": "Calculé une fois à la création de l'unité (ATQ d'entrée en combat).",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "a4",
-      "groupe": "Traces",
-      "titre": "A4 — Vidi",
-      "jeu": "CRIT +100 %. Quand la limite de charge n'est pas atteinte, +1 charge la première fois que le décoré lance son ultime (une fois par combat).",
-      "sim": "make : cr += 1 (T(u, 2)). Le +1 charge sur l'ultime du décoré n'est pas codé.",
-      "statut": "approche",
-      "note": "+1 charge unique : absent, effet faible (une charge, une fois).",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "a6",
-      "groupe": "Traces",
-      "titre": "A6 — Vici",
-      "jeu": "Compétence de Cérydra : VIT +20 pour elle et pour le décoré pendant 3 tours. Quand le décoré lance une ATQ normale ou une compétence : Cérydra régénère 5 énergie.",
-      "sim": "battle.js cerComp : changerVit +20 (Cérydra et la cible), buffs.cerVit = 4 puis retrait à la fin de son 4e tour ; +5 énergie à chaque ATQ normale / compétence du décoré (l.1421).",
-      "statut": "approche",
-      "note": "La durée de la VIT est peut-être trop longue d'un tour (buff mis à 4 puis décrémenté en fin de tour, retrait quand il vaut 1) : à vérifier en jeu.",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "mineures",
-      "groupe": "Traces",
-      "titre": "Traces mineures (10 nœuds)",
-      "jeu": "DGT de vent +22,4 % (3,2 + 3,2 + 4,8 + 4,8 + 6,4), ATQ +18 % (4 + 6 + 8), PV +10 % (4 + 6).",
-      "sim": "profils.js ajusterMineures : applique nœud par nœud l'écart entre le panneau du jeu et les cases cochées (ATQ/PV/DÉF % sur la base du perso, DGT élémentaires du type du perso, VIT, RUP, etc.). Données : traces-jeu.js.",
-      "statut": "exact",
-      "source": "traces-jeu.js TRACES_JEU[1412]"
-    },
-    {
-      "cle": "e1",
-      "groupe": "Eidolons",
-      "titre": "E1 — Monopole du pouvoir",
-      "jeu": "Les DGT du décoré ignorent 16 % de la DÉF de la cible ; en Noblesse, +20 % pour ses DGT de compétence. Quand Cérydra lance sa compétence, la cible alliée regagne 2 énergie.",
-      "sim": "battle.js l.996 : def_ign2 +0,16 (+0,20 si Noblesse et compétence) pour le décoré. Les 2 énergie à l'allié ne sont pas codées (cerComp ne donne rien à la cible).",
-      "statut": "approche",
-      "note": "Énergie de l'allié : absente (faible).",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "e2",
-      "groupe": "Eidolons",
-      "titre": "E2 — Rêves d'un peuple à forger",
-      "jeu": "Le décoré inflige 40 % de DGT en plus. Tant qu'un coéquipier est décoré, les DGT de Cérydra augmentent de 160 %.",
-      "sim": "l.998 : le décoré a +0,4 de DGT. Cérydra : dmg_bonus 1,6 sur son ATQ normale et son ultime seulement.",
-      "statut": "approche",
-      "note": "Le +160 % n'est pas appliqué aux DGT additionnels du talent : à vérifier en jeu (le texte parle de « DGT de Cérydra » ; prydwen précise que le DGT additionnel du talent « n'est pas considéré comme une attaque »).",
-      "source": "texte du jeu + prydwen.gg"
-    },
-    {
-      "cle": "e3",
-      "groupe": "Eidolons",
-      "titre": "E3 — Brûlent les lois du passé",
-      "jeu": "Compétence +2 niveaux (max 15), ATQ normale +1 niveau (max 10).",
-      "sim": "Appliqué par nv() (niveaux-comp.js).",
-      "statut": "exact",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "e4",
-      "groupe": "Eidolons",
-      "titre": "E4 — Royaumes des mortels reforgés",
-      "jeu": "Le multiplicateur de DGT de l'ultime augmente de 240 %.",
-      "sim": "battle.js cerUlt : (nv(a, 2.4, « Ultra ») + 2,4) si E(a, 4) → 480 % de l'ATQ.",
-      "statut": "exact",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "e5",
-      "groupe": "Eidolons",
-      "titre": "E5 — Faveurs et affronts rendus",
-      "jeu": "Ultime +2 niveaux (max 15), talent +2 niveaux (max 15).",
-      "sim": "Appliqué par nv() (types « Ultra » et « Talent »).",
-      "statut": "exact",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "e6",
-      "groupe": "Eidolons",
-      "titre": "E6 — Un voyage nous menant vers les étoiles",
-      "jeu": "Le décoré gagne PÉN de RÉS +20 % et le multiplicateur des DGT additionnels du talent augmente de 300 %. Quand un coéquipier est décoré, la PÉN de RÉS de Cérydra augmente de 20 %.",
-      "sim": "l.999 : PÉN +0,2 pour le décoré ; talent : 0,6 + 3 = 360 % ATQ (l.1431). La PÉN de RÉS +20 % de Cérydra elle-même n'est pas codée.",
-      "statut": "approche",
-      "note": "PÉN de Cérydra absente : s'applique à ses DGT additionnels et à son ultime (impact moyen avec E6).",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "energie",
-      "groupe": "Particularités",
-      "titre": "Énergie",
-      "jeu": "Énergie max 130. ATQ normale +20, compétence +30, ultime +5. Talent : +5 (A6) quand le décoré lance une ATQ normale ou une compétence.",
-      "sim": "unit() : démarre à 65, coût 130. +20 / +30 / ultime remet à 5. Alliés vivants +10 chaque fois que le boss attaque (battle.js ~l.1837).",
-      "statut": "approche",
-      "note": "Gain en recevant un coup : valeur unique de 10 pour tous (le jeu varie par attaque ennemie).",
-      "source": "AvatarConfig 1412 / AvatarSkillConfig"
-    },
-    {
-      "cle": "vitesse",
-      "groupe": "Particularités",
-      "titre": "Vitesse de base",
-      "jeu": "VIT 99.",
-      "sim": "battle.js VIT_ATQ (cerydra) : 99 ; DEFAUTS.cerydra : 135 pour le calcul des stats si aucun profil.",
-      "statut": "exact",
-      "source": "persos.json base80"
-    },
-    {
-      "cle": "deco-cible",
-      "groupe": "Particularités",
-      "titre": "Choix du porteur de la Décoration",
-      "jeu": "Le joueur choisit l'allié. Charge à 0 si la cible change.",
-      "sim": "sundayTarget(s, a) : liste de priorité des DPS (PRIORITE_DPS), sinon le premier allié DPS. Le porteur ne change pas en cours de combat.",
-      "statut": "approche",
-      "note": "Comportement du joueur modélisé, pas une règle du jeu.",
-      "source": "battle.js sundayTarget"
-    }
+    {"cle": "atq", "groupe": "Compétences", "titre": "ATQ normale — Grand roque", "jeu": "DGT de vent de 100 % de l'ATQ (niveau 6) sur un ennemi. Énergie +20. Robustesse 10.", "sim": "battle.js KITS.cerydra.turn : s.hit sur le boss, nv(a, 1, « Normal ») × ATQ, robustesse 10, +20 énergie, +1 PC. E2 : dmg_bonus +1,6 si un allié a la Décoration.", "statut": "exact", "source": "texte du jeu + AvatarSkillConfig 141201 (SPBase 20, robustesse 10)"},
+    {"cle": "comp", "groupe": "Compétences", "titre": "Compétence — Promotion en reine", "jeu": "Accorde Décoration militaire à un allié (Cérydra gagne 1 charge, 8 max). À 6 charges la Décoration devient Noblesse (les contrôles sont dissipés) : le porteur gagne DGT CRIT de compétence +72 % et PÉN de RÉS +10 %, et sa compétence sur un ennemi déclenche un Coup de main. Après le Coup de main : −6 charges, retour en Décoration. Énergie +30. Coût 1 PC.", "sim": "battle.js cerComp : s.g.deco = cible, ATQ du décoré +24 % de l'ATQ de Cérydra (g.decoAtk), +1 charge (cerCharge, 8 max, ≥ 6 = g.noblesse), charge remise à 0 si la cible change, +30 énergie. Noblesse : battle.js l.995, la compétence du décoré a DGT CRIT +72 % et PÉN +10 % ; l.1423 −6 charges après cette compétence.", "statut": "approche", "note": "La Décoration, la charge et la Noblesse sont corrects. Le Coup de main (la compétence du décoré est copiée et jouée deux fois) est absent : une seule frappe par compétence sous Noblesse. Les contrôles dissipés n'existent pas dans le simulateur.", "source": "texte du jeu + AvatarSkillConfig 141202"},
+    {"cle": "coup-de-main", "groupe": "Particularités", "titre": "Coup de main (Noblesse)", "jeu": "Sous Noblesse, quand le décoré utilise sa compétence sur un ennemi, il la copie et la lance immédiatement, puis lance la compétence d'origine (« copie et utilise immédiatement la capacité sur le point d'être utilisée, puis utilise la capacité d'origine »). Cérydra ne gagne pas de charge pendant le Coup de main. Source : prydwen.gg/star-rail/characters/cerydra.", "sim": "hit() : sous Noblesse, la compétence du décoré est rejouée une fois (cerCopie, mêmes options, sans charge ni énergie pour Cérydra), puis −6 charges.", "statut": "approche", "note": "Corrigé le 2026-12-14 : Coup de main ajouté ; la copie rejoue aussi les effets du coup (à confirmer : PC / énergie du décoré).", "source": "https://www.prydwen.gg/star-rail/characters/cerydra"},
+    {"cle": "ult", "groupe": "Compétences", "titre": "Ultime — Coup du berger", "jeu": "Gagne 2 charges. DGT de vent de 240 % de l'ATQ à tous les ennemis. Si personne n'a la Décoration, elle va au personnage en position 1 de l'équipe. Coût 130 énergie, rend 5. Robustesse 20 sur chaque ennemi.", "sim": "battle.js cerUlt : +2 charges, réinitialise addN à 20, 240 % × ATQ (E4 : + 240 %) sur AOE(20), énergie à 5. Si aucun décoré : le premier allié qui n'est pas Cérydra.", "statut": "exact", "note": "Si la Décoration est donnée par l'ultime (aucune compétence avant), g.decoAtk reste à 0 : le décoré n'a pas le bonus d'ATQ du talent.", "source": "texte du jeu + AvatarSkillConfig 141203"},
+    {"cle": "talent", "groupe": "Compétences", "titre": "Talent — Ave Imperator", "jeu": "L'ATQ du décoré augmente de 24 % de l'ATQ de Cérydra. Quand le décoré lance une ATQ normale ou une compétence, Cérydra gagne 1 charge (pas pendant le Coup de main). Après chaque attaque du décoré, Cérydra inflige des DGT de vent additionnels de 60 % de son ATQ (20 fois, remis à 20 par son ultime). La Décoration ne s'applique qu'à la dernière cible : la charge passe à 0 si la cible change.", "sim": "battle.js ~l.1417 : après une attaque du décoré, +1 charge (ATQ normale / compétence, sauf compétence sous Noblesse), +5 énergie à Cérydra (trace A6), puis une frappe de nv(ce, 0.6, « Talent ») × ATQ de Cérydra sur la cible, robustesse 0, 20 fois par ultime. ATQ +24 % : battle.js l.994.", "statut": "exact", "note": "Le bonus d'ATQ ne s'applique qu'aux unités qui montent sur l'ATQ (scaleAtk).", "source": "texte du jeu + AvatarSkillConfig 141204"},
+    {"cle": "technique", "groupe": "Compétences", "titre": "Technique — Initiative", "jeu": "Donne la Décoration à l'utilisation. Quand le personnage actif change, la Décoration passe au nouveau. Au début du combat : une compétence gratuite (sans PC) sur le décoré.", "sim": "battle.js tableau des techniques, cerydra : cerComp(s, u, sundayTarget(s, u)) au début du combat (groupe « soutien »).", "statut": "exact", "note": "Le décoré est le DPS choisi par sundayTarget (priorité aux DPS), pas le « personnage actif ».", "source": "texte du jeu"},
+    {"cle": "a2", "groupe": "Traces", "titre": "A2 — Veni", "jeu": "Si l'ATQ de Cérydra dépasse 2000 : DGT CRIT +18 % par tranche de 100 d'ATQ au-delà, 360 % au plus.", "sim": "battle.js KITS.cerydra.make : cd += min(3,6 ; floor((atk − 2000)/100) × 0,18).", "statut": "exact", "note": "Calculé une fois à la création de l'unité (ATQ d'entrée en combat).", "source": "texte du jeu"},
+    {"cle": "a4", "groupe": "Traces", "titre": "A4 — Vidi", "jeu": "CRIT +100 %. Quand la limite de charge n'est pas atteinte, +1 charge la première fois que le décoré lance son ultime (une fois par combat).", "sim": "make : cr += 1 (T(u, 2)). Le +1 charge sur l'ultime du décoré n'est pas codé.", "statut": "approche", "note": "+1 charge unique : absent, effet faible (une charge, une fois).", "source": "texte du jeu"},
+    {"cle": "a6", "groupe": "Traces", "titre": "A6 — Vici", "jeu": "Compétence de Cérydra : VIT +20 pour elle et pour le décoré pendant 3 tours. Quand le décoré lance une ATQ normale ou une compétence : Cérydra régénère 5 énergie.", "sim": "battle.js cerComp : changerVit +20 (Cérydra et la cible), buffs.cerVit = 4 puis retrait à la fin de son 4e tour ; +5 énergie à chaque ATQ normale / compétence du décoré (l.1421).", "statut": "approche", "note": "La durée de la VIT est peut-être trop longue d'un tour (buff mis à 4 puis décrémenté en fin de tour, retrait quand il vaut 1) : à vérifier en jeu.", "source": "texte du jeu"},
+    {"cle": "mineures", "groupe": "Traces", "titre": "Traces mineures (10 nœuds)", "jeu": "DGT de vent +22,4 % (3,2 + 3,2 + 4,8 + 4,8 + 6,4), ATQ +18 % (4 + 6 + 8), PV +10 % (4 + 6).", "sim": "profils.js ajusterMineures : applique nœud par nœud l'écart entre le panneau du jeu et les cases cochées (ATQ/PV/DÉF % sur la base du perso, DGT élémentaires du type du perso, VIT, RUP, etc.). Données : traces-jeu.js.", "statut": "exact", "source": "traces-jeu.js TRACES_JEU[1412]"},
+    {"cle": "e1", "groupe": "Eidolons", "titre": "E1 — Monopole du pouvoir", "jeu": "Les DGT du décoré ignorent 16 % de la DÉF de la cible ; en Noblesse, +20 % pour ses DGT de compétence. Quand Cérydra lance sa compétence, la cible alliée regagne 2 énergie.", "sim": "DGT ignorent 16 % de DÉF (+20 % sous Noblesse) ; cerComp : gain(allié désigné, 2).", "statut": "exact", "note": "Corrigé le 2026-12-14 : énergie +2 de l'allié ajoutée.", "source": "texte du jeu"},
+    {"cle": "e2", "groupe": "Eidolons", "titre": "E2 — Rêves d'un peuple à forger", "jeu": "Le décoré inflige 40 % de DGT en plus. Tant qu'un coéquipier est décoré, les DGT de Cérydra augmentent de 160 %.", "sim": "l.998 : le décoré a +0,4 de DGT. Cérydra : dmg_bonus 1,6 sur son ATQ normale et son ultime seulement.", "statut": "approche", "note": "Le +160 % n'est pas appliqué aux DGT additionnels du talent : à vérifier en jeu (le texte parle de « DGT de Cérydra » ; prydwen précise que le DGT additionnel du talent « n'est pas considéré comme une attaque »).", "source": "texte du jeu + prydwen.gg"},
+    {"cle": "e3", "groupe": "Eidolons", "titre": "E3 — Brûlent les lois du passé", "jeu": "Compétence +2 niveaux (max 15), ATQ normale +1 niveau (max 10).", "sim": "Appliqué par nv() (niveaux-comp.js).", "statut": "exact", "source": "texte du jeu"},
+    {"cle": "e4", "groupe": "Eidolons", "titre": "E4 — Royaumes des mortels reforgés", "jeu": "Le multiplicateur de DGT de l'ultime augmente de 240 %.", "sim": "battle.js cerUlt : (nv(a, 2.4, « Ultra ») + 2,4) si E(a, 4) → 480 % de l'ATQ.", "statut": "exact", "source": "texte du jeu"},
+    {"cle": "e5", "groupe": "Eidolons", "titre": "E5 — Faveurs et affronts rendus", "jeu": "Ultime +2 niveaux (max 15), talent +2 niveaux (max 15).", "sim": "Appliqué par nv() (types « Ultra » et « Talent »).", "statut": "exact", "source": "texte du jeu"},
+    {"cle": "e6", "groupe": "Eidolons", "titre": "E6 — Un voyage nous menant vers les étoiles", "jeu": "Le décoré gagne PÉN de RÉS +20 % et le multiplicateur des DGT additionnels du talent augmente de 300 %. Quand un coéquipier est décoré, la PÉN de RÉS de Cérydra augmente de 20 %.", "sim": "hit() : PÉN +20 % du décoré et, pour Cérydra, +20 % quand un coéquipier est décoré (res_pen). Multiplicateur du DGT additionnel +300 % déjà présent.", "statut": "approche", "note": "Corrigé le 2026-12-14 : PÉN de Cérydra ajoutée.", "source": "texte du jeu"},
+    {"cle": "energie", "groupe": "Particularités", "titre": "Énergie", "jeu": "Énergie max 130. ATQ normale +20, compétence +30, ultime +5. Talent : +5 (A6) quand le décoré lance une ATQ normale ou une compétence.", "sim": "unit() : démarre à 65, coût 130. +20 / +30 / ultime remet à 5. Alliés vivants +10 chaque fois que le boss attaque (battle.js ~l.1837).", "statut": "approche", "note": "Gain en recevant un coup : valeur unique de 10 pour tous (le jeu varie par attaque ennemie).", "source": "AvatarConfig 1412 / AvatarSkillConfig"},
+    {"cle": "vitesse", "groupe": "Particularités", "titre": "Vitesse de base", "jeu": "VIT 99.", "sim": "battle.js VIT_ATQ (cerydra) : 99 ; DEFAUTS.cerydra : 135 pour le calcul des stats si aucun profil.", "statut": "exact", "source": "persos.json base80"},
+    {"cle": "deco-cible", "groupe": "Particularités", "titre": "Choix du porteur de la Décoration", "jeu": "Le joueur choisit l'allié. Charge à 0 si la cible change.", "sim": "cerComp et cerUlt fixent g.decoAtk (ATQ du décoré +24 % de l'ATQ de Cérydra).", "statut": "approche", "note": "Corrigé le 2026-12-14 : bonus d'ATQ aussi quand la Décoration vient de l'ultime.", "source": "battle.js sundayTarget"}
   ]
 }

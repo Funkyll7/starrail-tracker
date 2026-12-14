@@ -1,65 +1,177 @@
 {
-  "id": "1109", "nom": "Hook", "cleSim": "hook", "maj": "2026-12-14",
+  "id": "1109",
+  "nom": "Hook",
+  "cleSim": "hook",
+  "maj": "2026-12-14",
   "resume": "DPS 4 étoiles de feu, centré sur la Brûlure et une compétence renforcée après l'ultime. Le simulateur reproduit les multiplicateurs et E1-E6. Écarts : la Brûlure de la technique est une autre clé que celle de la compétence (talent et E6 ne la voient pas, double dégât possible), la compétence renforcée pose la Brûlure à tous au lieu de la cible seule, E6 n'agit pas sur la Brûlure.",
   "capacites": [
-    { "cle": "atq", "groupe": "Compétences", "titre": "ATQ normale — Héhé ! Attention, ça brûle !",
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Héhé ! Attention, ça brûle !",
       "jeu": "DGT de feu = 100 % de l'ATQ (110 % à E3) sur un ennemi. +20 énergie, robustesse 10.",
       "sim": "KITS.hook.turn, sans PC : hit 100 % (nv Normal), robustesse 10, +1 PC, +20 énergie ; talent avant le coup.",
-      "statut": "exact", "source": "texte du jeu + AvatarSkillConfig 110901" },
-    { "cle": "comp", "groupe": "Compétences", "titre": "Compétence — Hé ! Tu te souviens de moi ?",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 110901"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Hé ! Tu te souviens de moi ?",
       "jeu": "240 % de l'ATQ (264 % à E3) sur un ennemi, 100 % de chances de base d'infliger Brûlure 2 tours : DoT de feu de 65 % de l'ATQ (71,5 % à E3) au début de chaque tour. +30 énergie, robustesse 20.",
       "sim": "turn : hit 240 % robustesse 20, hookBrule (65 %, 2 tours, 3 avec E2), +30 énergie. Le talent est testé AVANT le coup.",
-      "statut": "approche", "note": "Le talent n'agit que si la Brûlure existait avant le coup. En jeu l'ordre exact (Brûlure posée puis talent) n'est pas confirmé. Brûlure posée sans test de résistance aux effets.", "source": "texte du jeu + AvatarSkillConfig 110902" },
-    { "cle": "comp-renforcee", "groupe": "Compétences", "titre": "Compétence renforcée",
+      "statut": "approche",
+      "note": "Le talent n'agit que si la Brûlure existait avant le coup. En jeu l'ordre exact (Brûlure posée puis talent) n'est pas confirmé. Brûlure posée sans test de résistance aux effets.",
+      "source": "texte du jeu + AvatarSkillConfig 110902"
+    },
+    {
+      "cle": "comp-renforcee",
+      "groupe": "Compétences",
+      "titre": "Compétence renforcée",
       "jeu": "Après l'ultime, la prochaine compétence : 280 % (308 % à E3) sur la cible, 80 % (88 %) sur les ennemis adjacents, Brûlure sur la cible seulement. Robustesse 20 cible, 10 adjacents.",
-      "sim": "a.renf : hit 280 % robustesse 20 + L/R à 80 % robustesse 10, puis hookBrule sur boss, L et R.",
-      "statut": "faux", "note": "La Brûlure est posée aussi sur les adjacents ; le jeu ne la pose que sur la cible (les adjacents ne l'ont qu'avec E4 via le talent). Surévalue les DoT avant E4. Voir écarts 3.", "source": "texte du jeu 110909" },
-    { "cle": "ult", "groupe": "Compétences", "titre": "Ultime — Boom ! Ça prend feu !",
+      "sim": "turn : 280 % sur la cible + 80 % adjacents ; hookBrule sur la cible seulement (les adjacents via le talent à E4).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : Brûlure limitée à la cible principale.",
+      "source": "texte du jeu 110909"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Boom ! Ça prend feu !",
       "jeu": "400 % de l'ATQ (432 % à E5) sur un ennemi, robustesse 30, énergie 120, +5 énergie. La prochaine compétence est renforcée.",
       "sim": "hookUlt : énergie = 5, talent sur le boss, hit 400 % robustesse 30, a.renf = vrai, trace A6 (avance 20 % + 5 énergie).",
-      "statut": "exact", "source": "texte du jeu + AvatarConfig" },
-    { "cle": "talent", "groupe": "Compétences", "titre": "Talent — Ha ! De l'huile sur le feu !",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarConfig"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Ha ! De l'huile sur le feu !",
       "jeu": "Quand Hook attaque une cible sous Brûlure : DGT de feu additionnels 100 % de l'ATQ (110 % à E5) et +5 énergie.",
       "sim": "hookTalent : si s.dots[`brul:hook:${c}`] existe, hit 100 % (nv Talent), +5 énergie, A2 soin 5 %, E4 Brûlure aux adjacents. Seule la cible boss est testée (hors ultime : « boss »).",
-      "statut": "approche", "note": "La Brûlure de la technique (clé brul:hookT) n'est pas reconnue. Un seul déclenchement par action, sur le boss.", "source": "texte du jeu 110904" },
-    { "cle": "technique", "groupe": "Compétences", "titre": "Technique — Aïe ! Regarde-moi ce bazar !",
+      "statut": "approche",
+      "note": "La Brûlure de la technique (clé brul:hookT) n'est pas reconnue. Un seul déclenchement par action, sur le boss.",
+      "source": "texte du jeu 110904"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Aïe ! Regarde-moi ce bazar !",
       "jeu": "Engage le combat : 50 % de l'ATQ sur un ennemi au hasard, puis Brûlure 3 tours à tous (DoT 50 % de l'ATQ).",
-      "sim": "Table techniques : techDgt 50 % puis poserDot `brul:hookT:*` 50 %, 3 tours, sur boss/L/R.",
-      "statut": "faux", "note": "Clé différente de `brul:hook:*` : talent et E6 ne voient pas cette Brûlure ; si la compétence en repose une, les deux DoT tiquent (double dégât) alors que le jeu garde une seule Brûlure. Voir écarts 1.", "source": "texte du jeu 110907" },
-    { "cle": "a2", "groupe": "Traces", "titre": "A2 — Innocence",
+      "sim": "TECHNIQUES.hook : Brûlure 50 % ATQ, 3 tours, clé brul:hook:* (la même que la compétence, qui la remplace), bonus E6.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : clé de DoT alignée (plus de DoT en double).",
+      "source": "texte du jeu 110907"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Innocence",
       "jeu": "Quand le talent se déclenche, Hook récupère 5 % de ses PV max.",
-      "sim": "hookTalent : si T(a,1), heal 5 % PV max.", "statut": "exact", "source": "traces-jeu.js" },
-    { "cle": "a4", "groupe": "Traces", "titre": "A4 — Naïveté",
+      "sim": "hookTalent : si T(a,1), heal 5 % PV max.",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Naïveté",
       "jeu": "RÉS aux contrôles +35 %.",
       "sim": "Codée (RC.hook = [2, 0.35], battle.js ~l.129) mais sans effet : le boss n'inflige aucun contrôle.",
-      "statut": "info", "source": "RAISON_SANS_EFFET" },
-    { "cle": "a6", "groupe": "Traces", "titre": "A6 — Jouer avec le feu",
+      "statut": "info",
+      "source": "RAISON_SANS_EFFET"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Jouer avec le feu",
       "jeu": "Après l'ultime, l'action de Hook est avancée de 20 % et elle récupère 5 énergie en plus.",
-      "sim": "hookUlt : T(a,3) → fwd 0,2 et +5 énergie.", "statut": "exact", "source": "traces-jeu.js" },
-    { "cle": "mineures", "groupe": "Traces", "titre": "Traces mineures (10)",
+      "sim": "hookUlt : T(a,3) → fwd 0,2 et +5 énergie.",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
       "jeu": "ATQ +28 % (4+4+6+6+8), PV +18 % (4+6+8), DGT CRIT +13,3 % (5,3+8).",
       "sim": "Stats du panneau du compte ; ajusterMineures ne corrige que les nœuds décochés (atk_pct, hp_pct, cd).",
-      "statut": "exact", "source": "traces-jeu.js" },
-    { "cle": "e1", "groupe": "Eidolons", "titre": "E1 — Couche-tôt, lève-tôt",
-      "jeu": "DGT de la compétence renforcée +20 %.", "sim": "dmg_bonus +0,2 sur la compétence renforcée.", "statut": "exact", "source": "texte du jeu" },
-    { "cle": "e2", "groupe": "Eidolons", "titre": "E2 — Quand l'appétit va, tout va",
-      "jeu": "Brûlure de la compétence +1 tour.", "sim": "hookBrule : tours = 3 si E2.", "statut": "exact", "source": "texte du jeu" },
-    { "cle": "e3", "groupe": "Eidolons", "titre": "E3 — Pas la peine de faire la fine bouche",
-      "jeu": "Compétence +2 (15), ATQ normale +1 (10).", "sim": "nv().", "statut": "exact", "source": "texte du jeu" },
-    { "cle": "e4", "groupe": "Eidolons", "titre": "E4 — C'est normal de ne pas savoir",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Couche-tôt, lève-tôt",
+      "jeu": "DGT de la compétence renforcée +20 %.",
+      "sim": "dmg_bonus +0,2 sur la compétence renforcée.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Quand l'appétit va, tout va",
+      "jeu": "Brûlure de la compétence +1 tour.",
+      "sim": "hookBrule : tours = 3 si E2.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Pas la peine de faire la fine bouche",
+      "jeu": "Compétence +2 (15), ATQ normale +1 (10).",
+      "sim": "nv().",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — C'est normal de ne pas savoir",
       "jeu": "Quand le talent se déclenche : 100 % de chances de base de poser la Brûlure de la compétence aux ennemis adjacents.",
       "sim": "hookTalent : si E4, hookBrule sur les deux autres emplacements (sans test d'efficacité).",
-      "statut": "exact", "note": "Chance de base traitée comme 100 % certain.", "source": "texte du jeu" },
-    { "cle": "e5", "groupe": "Eidolons", "titre": "E5 — Gloire aux Taupes",
-      "jeu": "Ultime +2 (15), talent +2 (15).", "sim": "nv(Ultra) ok ; talent : nv(Talent) utilisé.", "statut": "exact", "source": "texte du jeu" },
-    { "cle": "e6", "groupe": "Eidolons", "titre": "E6 — Toujours prête à en découdre",
+      "statut": "exact",
+      "note": "Chance de base traitée comme 100 % certain.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Gloire aux Taupes",
+      "jeu": "Ultime +2 (15), talent +2 (15).",
+      "sim": "nv(Ultra) ok ; talent : nv(Talent) utilisé.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Toujours prête à en découdre",
       "jeu": "DGT de Hook +20 % sur les ennemis sous Brûlure.",
-      "sim": "dmg_bonus +0,2 sur ATQ normale, compétence, ultime et talent si Brûlure sur le boss (testé avant le coup).",
-      "statut": "approche", "note": "Les DoT de Brûlure eux-mêmes ne reçoivent pas les +20 % (hookBrule ne passe pas de bonus) ; la Brûlure de la technique n'est pas vue. Voir écarts 2.", "source": "texte du jeu" },
-    { "cle": "energie", "groupe": "Particularités", "titre": "Énergie",
+      "sim": "hit() : DGT +20 % sur ennemi brûlé ; hookBrule : bonus 0,2 sur le DoT (poserDot bonus).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : +20 % aussi sur le DoT de Brûlure.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
       "jeu": "Max 120. ATQ normale +20, compétence +30, ultime +5, talent +5.",
-      "sim": "ecost 120, départ 60 ; gains identiques.", "statut": "exact", "source": "AvatarConfig + AvatarSkillConfig" },
-    { "cle": "vitesse", "groupe": "Particularités", "titre": "VIT de base",
-      "jeu": "94.", "sim": "Stats du compte (défaut sans compte : PV 1249, ATQ 575, VIT 94).", "statut": "info", "source": "persos.json" }
+      "sim": "ecost 120, départ 60 ; gains identiques.",
+      "statut": "exact",
+      "source": "AvatarConfig + AvatarSkillConfig"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "94.",
+      "sim": "Stats du compte (défaut sans compte : PV 1249, ATQ 575, VIT 94).",
+      "statut": "info",
+      "source": "persos.json"
+    }
   ]
 }

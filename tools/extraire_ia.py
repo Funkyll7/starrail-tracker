@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""
+extraire_ia.py — fichiers d'IA des ennemis (Config/ConfigAI) sous forme compacte et interprétable.
+
+    python3 tools/extraire_ia.py [/chemin/vers/depot-git-du-jeu]
+
+Lit data/modes/ennemis.json (champ « ia » = nom du fichier d'IA), récupère chaque fichier distinct
+par `git show HEAD:Config/ConfigAI/<nom>` et écrit data/modes/ia.json. L'interpréteur est
+assets/js/domain/sim/ia-ennemi.js ; les valeurs initiales des variables sont devinées par lui
+(les fichiers d'IA ne les contiennent pas : le jeu les pose dans les capacités passives, cf.
+« vars » ci-dessous) puis écrites dans le fichier (étape finale : appel de node).
+
+Format (clés courtes, tout est du JSON simple) :
+  ia[nom] = { "vars": {clé: valeur initiale}, "decisions": [D...], "etat": "complet"|"approx"|"partiel",
+              "inconnus": [types non gérés] }
+  D = décision  { "nom", "axes": [A...], "taches": [T...] }
+    | groupe    { "groupe", "axes": [A...], "decisions": [décision...] }     (AIStepperDecisionGroupConfig)
+  A = { "p": P, "s": score }                          CheckPredicateAxis
+    | { "cd": "Skill02", "ini": InitialCD, "rech": CD, "s": CheckScore }   CheckSkillUsabilityAxis
+  P = { "et": [P] } | { "ou": [P] } | { "non": P }
+    | { "var": clé, "op": "==", "v": n }            ByCompareDynamicValue (clé préfixée « Cible: » si hors Caster)
+    | { "phase": "==", "v": n }                      ByCompareMonsterPhase
+    | { "nb": alias, "op": ">=", "v": n, "filtre": true }   ByCompareCharacterNumber / ByCompareTargetCount
+    | { "mod": nom, "cible": alias }                 ByIsContainModifier
+    | { "drap": drapeau, "cible": alias }            ByContainBehaviorFlag (« non » si Inverse)
+    | { "alea": p } | { "pc": "<=", "v": n }         ByRandomChance / ByCompareBP
+    | { "inconnu": type, "defaut": bool }            non évalué : valeur par défaut documentée
+  T = { "def": clé, "v": n }   DefineDynamicValue avec ResetValue (affecte)
+    | { "decl": clé }          DefineDynamicValue sans valeur (déclare)
+    | { "set": clé, "v": n } | { "add": clé, "v": n, "min": n, "max": n }
+    | { "compte": clé, "alias": a } | { "copie": de, "vers": clé }
+    | { "use": "Skill01" }
+    | { "si": P, "alors": [T], "sinon": [T] } | { "cas": clé|null, "cas": [[v, [T]]], "defaut": [T] }
+    | { "modAj": nom, "cible": a } | { "modRet": nom, "cible": a }
+    | { "seq": 1 }             UseSequencedSkill (ordre de la liste de compétences, non interprété)
+Valeurs par défaut des prédicats non évalués (champ « defaut ») : modificateur absent, drapeau
+absent, tirage non évalué = faux ; ByCompareSkillUsageLimit = vrai (limite non atteinte).
+"""
+import json
+import os
+import subprocess
+import sys
+
+RACINE_JEU = sys.argv[1] if len(sys.argv) > 1 else "/home/claude/data-jeu/tbgd/repo"
+ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOSSIER = os.path.join(ICI, "data", "modes")
+
+OPS = {"Equal": "==", "NotEqual": "!=", "Greater": ">", "GreaterEqual": ">=", "Less": "<", "LessEqual": "<="}
+INCONNUS = set()
+
+
+def court(t):
+    return t.get("$type", "").split(".")[-1]
+
+
+def val(x):
+    """Valeur fixe d'un champ (dict IsDynamic / Value) ou None si dynamique."""
+    if x is None:
+        return None
+    if isinstance(x, dict):
+        if "IsDynamic" in x:
+            return None if x["IsDynamic"] else (x.get("FixedValue") or {}).get("Value")
+        if "Value" in x:
+            return x["Value"]
+        return None
+    return x
+
+
+def alias(t):
+    if not t:
+        return "Caster"
+    T = court(t)
+    if T == "TargetAlias":
+        return t.get("Alias", "Caster")
+    if T == "TargetSequence":
+        return ">".join(alias(x) for x in t.get("Sequence", []))
+    return T
+
+
+def cle_var(nom, cible=None):
+    """Variable dynamique : celles du lanceur sont « nom », les autres « Cible:nom »."""
+    c = alias(cible) if cible is not None else "Caster"
+    return nom if c in ("Caster", "") else f"{c}:{nom}"
+
+
+def vers_pred(p):
+    T = court(p)
+    if T in ("ByAnd", "ByAny"):
+        r = {("et" if T == "ByAnd" else "ou"): [vers_pred(x) for x in p.get("PredicateList", [])]}
+        return {"non": r} if p.get("Inverse") else r
+    if T == "ByNot":
+        return {"non": vers_pred(p["Predicate"])}
+    if T == "ByCompareDynamicValue":
+        return {"var": cle_var(val(p["DynamicKey"]), p.get("TargetType")), "op": OPS[p["CompareType"]], "v": val(p.get("CompareValue"))}
+    if T == "ByCompareMonsterPhase":
+        return {"phase": OPS[p["CompareType"]], "v": val(p.get("CompareValue"))}
+    if T == "ByCompareCharacterNumber":
+        r = {"nb": alias(p["TargetType"]), "op": OPS[p["CompareType"]], "v": val(p.get("CompareNumber"))}
+        if p.get("Predicate"):
+            r["filtre"] = True
+        return r
+    if T == "ByCompareTargetCount":
+        return {"nb": alias(p["TargetType"]), "op": OPS[p["CompareType"]], "v": val(p.get("Number")), "filtre": True}
+    if T == "ByCompareAliveEnemyNumber":
+        return {"nb": "AllEnemy", "op": OPS[p["CompareType"]], "v": val(p.get("CompareValue"))}
+    if T == "ByIsContainModifier":
+        return {"mod": val(p["ModifierName"]), "cible": alias(p.get("TargetType"))}
+    if T == "ByContainBehaviorFlag":
+        r = {"drap": p.get("Flag") or "|".join(p.get("Flags") or []), "cible": alias(p.get("TargetType"))}
+        return {"non": r} if p.get("Inverse") else r
+    if T == "ByRandomChance":
+        return {"alea": val(p.get("Chance"))}
+    if T == "ByCompareBP":
+        return {"pc": OPS[p["CompareType"]], "v": val(p.get("CompareValue"))}
+    if T == "ByCompareSkillUsageLimit":
+        INCONNUS.add(T)
+        return {"inconnu": T, "defaut": True}
+    INCONNUS.add(T)
+    r = {"inconnu": T, "defaut": False}
+    if p.get("Inverse"):
+        r = {"non": r}
+    return r
+
+
+def vers_taches(liste):
+    out = []
+    for t in liste or []:
+        T = court(t)
+        if T == "SequenceConfig":
+            out += vers_taches(t.get("TaskList"))
+        elif T == "UseSkill":
+            out.append({"use": t["SkillName"]})
+        elif T == "DefineDynamicValue":
+            k = cle_var(val(t["DynamicKey"]), t.get("TargetType"))
+            if "ResetValue" in t:
+                out.append({"def": k, "v": val(t["ResetValue"])})
+            else:
+                out.append({"decl": k})
+        elif T == "SetDynamicValue":
+            out.append({"set": cle_var(val(t["DynamicKey"]), t.get("TargetType")), "v": val(t["Value"])})
+        elif T == "SetDynamicValueByAddValue":
+            out.append({"add": cle_var(val(t["Key"]), t.get("TargetType")), "v": val(t["AddValue"]),
+                        "min": val(t.get("Min")), "max": val(t.get("Max"))})
+        elif T == "SetDynamicValueByCharacterCount":
+            out.append({"compte": cle_var(t["DynamicKey"]), "alias": alias(t.get("ReadTargetType"))})
+        elif T == "SetDynamicValueByCopying":
+            out.append({"copie": cle_var(val(t["FromDynamicKey"]) if isinstance(t["FromDynamicKey"], dict) else t["FromDynamicKey"]),
+                        "vers": cle_var(val(t["ToDynamicKey"]) if isinstance(t["ToDynamicKey"], dict) else t["ToDynamicKey"])})
+        elif T == "PredicateTaskList":
+            r = {"si": vers_pred(t["Predicate"]), "alors": vers_taches(t.get("SuccessTaskList"))}
+            if t.get("FailedTaskList"):
+                r["sinon"] = vers_taches(t["FailedTaskList"])
+            out.append(r)
+        elif T == "SwitchCaseByDynamicValue":
+            # La clé lue est donnée par un hachage que l'on ne sait pas résoudre : non interprété.
+            INCONNUS.add(T)
+        elif T == "Retarget":
+            # Nouveau choix de cibles puis tâches : le choix de cible reste au simulateur, on garde les tâches.
+            out += vers_taches(t.get("TaskList"))
+        elif T == "AddModifier":
+            out.append({"modAj": val(t["ModifierName"]), "cible": alias(t.get("TargetType"))})
+        elif T == "RemoveModifier":
+            out.append({"modRet": val(t["ModifierName"]), "cible": alias(t.get("TargetType"))})
+        elif T == "UseSequencedSkill":
+            out.append({"seq": 1})
+        elif T in ("SelectAISkillTarget", "DebugLog"):
+            pass  # le choix de la cible reste au simulateur
+        else:
+            INCONNUS.add(T)
+    return out
+
+
+def vers_axes(liste):
+    out = []
+    for a in liste or []:
+        T = court(a)
+        if T == "CheckPredicateAxis":
+            out.append({"p": vers_pred(a["Predicate"]), "s": val(a.get("SuccessScore"))})
+        elif T == "CheckSkillUsabilityAxis":
+            out.append({"cd": a["SkillName"], "ini": a.get("InitialCD", 0), "rech": a.get("CD", 0), "s": val(a.get("CheckScore"))})
+        elif T == "ChoseSequencedSkillAxis":
+            out.append({"p": {"et": []}, "s": val(a.get("CheckScore"))})
+        else:
+            INCONNUS.add(T)
+    return out
+
+
+def vers_decision(d):
+    T = court(d)
+    if T == "AIStepperDecisionGroupConfig":
+        return {"groupe": d.get("DecisionGroupName"), "axes": vers_axes(d.get("ConsiderAxisList")),
+                "decisions": [vers_decision(x) for x in d.get("DecisionList", [])]}
+    return {"nom": d.get("DecisionName"), "axes": vers_axes(d.get("ConsiderAxisList")), "taches": vers_taches([d.get("RootTask")])}
+
+
+def convertir(brut):
+    INCONNUS.clear()
+    decisions = [vers_decision(d) for d in brut.get("DecisionList", [])]
+    inc = sorted(INCONNUS)
+    return {"vars": {}, "decisions": decisions, "inconnus": inc}
+
+
+def etat_de(ia):
+    """complet : tout est évalué ; approx : modificateurs/drapeaux/comptes à valeurs par défaut ; partiel : tâches non gérées."""
+    graves = [t for t in ia["inconnus"] if t in ("SwitchCaseByDynamicValue",) or not t.startswith("By")]
+    if graves or json.dumps(ia["decisions"]).count('"seq"'):
+        return "partiel"
+    txt = json.dumps(ia["decisions"], ensure_ascii=False)
+    if ia["inconnus"] or any(f'"{c}"' in txt for c in ("mod", "drap", "alea", "filtre")):
+        return "approx"
+    return "complet"
+
+
+def main():
+    ennemis = json.load(open(os.path.join(DOSSIER, "ennemis.json"), encoding="utf-8"))
+    noms = sorted({v["ia"] for v in ennemis.values() if v.get("ia")})
+    sortie = {}
+    for n in noms:
+        r = subprocess.run(["git", "-C", RACINE_JEU, "show", f"HEAD:Config/ConfigAI/{n}"], capture_output=True)
+        if r.returncode or not r.stdout:
+            print("introuvable :", n, file=sys.stderr)
+            continue
+        ia = convertir(json.loads(r.stdout.decode("utf-8-sig")))
+        ia["etat"] = etat_de(ia)
+        sortie[n] = ia
+    chemin = os.path.join(DOSSIER, "ia.json")
+    with open(chemin, "w", encoding="utf-8") as f:
+        json.dump(sortie, f, ensure_ascii=False, separators=(",", ":"))
+    # Valeurs initiales : devinées par l'interpréteur (les fichiers d'IA ne les contiennent pas).
+    sub = subprocess.run(["node", os.path.join(ICI, "tools", "ia_initiales.mjs")], capture_output=True, text=True)
+    print(sub.stdout.strip(), sub.stderr.strip())
+    comptes = {}
+    for ia in json.load(open(chemin, encoding="utf-8")).values():
+        comptes[ia["etat"]] = comptes.get(ia["etat"], 0) + 1
+    print(len(sortie), "fichiers d'IA :", comptes)
+
+
+if __name__ == "__main__":
+    main()

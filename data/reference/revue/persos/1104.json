@@ -1,181 +1,181 @@
 {
- "id": "1104",
- "nom": "Gepard",
- "cleSim": "gepard",
- "maj": "2026-12-14",
- "resume": "Rôle : protecteur (bouclier d'équipe) avec un peu de contrôle. Le simulateur gère bien le bouclier d'ultime, le gel et l'ATQ de la trace A6 ; manquent le talent, E2, E4, E6 et la durée des boucliers.",
- "capacites": [
-  {
-   "cle": "atq",
-   "groupe": "Compétences",
-   "titre": "ATQ normale — Poing de la conviction",
-   "jeu": "Inflige 100 % de l'ATQ en DGT de glace à un ennemi (niv. 6/6). Robustesse : 10. Énergie : 20.",
-   "sim": "battle.js KITS.gepard.turn : ATQ × nv(1) en glace, 10 de robustesse, +20 énergie. Utilisée seulement quand il n'y a plus de PC.",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "comp",
-   "groupe": "Compétences",
-   "titre": "Compétence — Frappe intimidante",
-   "jeu": "Inflige 200 % de l'ATQ en DGT de glace (niv. 10/10) avec 65 % de chances de base de geler 1 tour. Un ennemi gelé ne peut pas agir et subit 60 % de l'ATQ en DGT de glace supplémentaires au début de son tour. Robustesse : 20. Énergie : 30.",
-   "sim": "battle.js KITS.gepard.turn : ATQ × nv(2), 20 de robustesse, +30 énergie. Chance de gel = (0,65 + 0,35 en E1) × (1 + EHR) × (1 − 40 %) (RÉS aux effets du boss supposée à 40 %). Si réussi : s.g.gel ; au tour du boss (bossTurn) : coup de glace 60 % ATQ, puis tour perdu.",
-   "statut": "approche",
-   "note": "La RÉS aux effets du boss est une hypothèse (40 %). Un seul gel à la fois. Le gel dure exactement le prochain tour du boss.",
-   "source": "texte du jeu + AvatarSkillConfig 110402"
-  },
-  {
-   "cle": "ult",
-   "groupe": "Compétences",
-   "titre": "Ultime — Rempart d'endurance",
-   "jeu": "Énergie max 100. Bouclier à tous les alliés : 45 % de la DÉF de Gepard + 600, 3 tours (niv. 10/10). Énergie après ultime : +5.",
-   "sim": "gepardUlt : bouclier = DÉF × nv(0,45) + nv(600) à chaque allié (garde le plus grand), énergie remise à 5, mom() et tribbieFua() appelés. Lancé dès que l'énergie est pleine.",
-   "statut": "approche",
-   "note": "Le bouclier n'expire pas au bout de 3 tours : il reste jusqu'à ce qu'il soit consommé.",
-   "source": "texte du jeu + AvatarSkillConfig 110403"
-  },
-  {
-   "cle": "talent",
-   "groupe": "Compétences",
-   "titre": "Talent — Volonté inflexible",
-   "jeu": "Au lieu de tomber à terre sur un coup fatal, Gepard restaure 50 % de ses PV max (1 fois par combat).",
-   "sim": "Non codé (commentaire du kit : « talent coup fatal sans objet ici »).",
-   "statut": "absent",
-   "note": "Sans effet sur le boss seul ; en mode rencontre, Gepard peut tomber (coupFatal) sans que son talent se déclenche.",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "technique",
-   "groupe": "Compétences",
-   "titre": "Technique — Camaraderie",
-   "jeu": "Après la technique, tous les alliés ont un bouclier de 24 % de la DÉF de Gepard + 150 pendant 2 tours au début du combat suivant.",
-   "sim": "TECHNIQUES.gepard (~l. 10194) : x.shield = max(shield, 0,24 × DÉF + 150) pour tous les alliés.",
-   "statut": "approche",
-   "note": "Durée de 2 tours non simulée (le bouclier reste jusqu'à usure).",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "a2",
-   "groupe": "Traces",
-   "titre": "A2 — Intégrité",
-   "jeu": "Gepard a plus de chances d'être attaqué.",
-   "sim": "battle.js ~l. 126 : aggro × 3 (convention du code pour « augmentée »), base 150 (Préservation).",
-   "statut": "approche",
-   "note": "Le facteur ×3 est une convention du simulateur ; la valeur du jeu n'est pas dans le texte (non trouvé).",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "a4",
-   "groupe": "Traces",
-   "titre": "A4 — Commandant",
-   "jeu": "Quand Volonté inflexible se déclenche, Gepard régénère toute son énergie.",
-   "sim": "Non codé (dépend du talent).",
-   "statut": "absent",
-   "note": "Sans effet tant que le talent n'est pas simulé. Déclarée « sans effet » dans TRACES_SANS_EFFET.",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "a6",
-   "groupe": "Traces",
-   "titre": "A6 — Esprit combatif",
-   "jeu": "L'ATQ de Gepard augmente de 35 % de sa DÉF actuelle, actualisé au début de chaque tour.",
-   "sim": "make() : atk += 0,35 × DÉF (calculé une fois à la création avec la DÉF du panneau).",
-   "statut": "approche",
-   "note": "Pas d'actualisation en combat : les buffs de DÉF ne comptent pas.",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "mineures",
-   "groupe": "Traces",
-   "titre": "Traces mineures (10)",
-   "jeu": "DGT de glace +22,4 % (3,2 + 3,2 + 4,8 + 4,8 + 6,4), RÉS aux effets +18 % (4 + 6 + 8), DÉF +12,5 % (5 + 7,5).",
-   "sim": "Appliquées par profils.js (ajusterMineures) d'après le panneau et les nœuds cochés (clés 201–210).",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "e1",
-   "groupe": "Eidolons",
-   "titre": "E1 — Devoir de diligence",
-   "jeu": "Chances de base de gel de la compétence +35 %.",
-   "sim": "Chance de gel (0,65 + 0,35) × (1 + EHR) × (1 − RÉS boss).",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "e2",
-   "groupe": "Eidolons",
-   "titre": "E2 — Froid persistant",
-   "jeu": "Quand un ennemi gelé par la compétence est dégelé, sa VIT baisse de 20 % pendant 1 tour.",
-   "sim": "Non codé (bossTurn : le boss perd son tour, sa VIT n'est pas modifiée).",
-   "statut": "absent",
-   "note": "Le compte est en E2 : le boss devrait être ralenti de 20 % pour son tour suivant le gel.",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e3",
-   "groupe": "Eidolons",
-   "titre": "E3 — Sans reddition",
-   "jeu": "Ultime +2 niveaux (max 15), talent +2 niveaux (max 15).",
-   "sim": "nv() : bouclier 48 % DÉF + 667,5 au niveau 12.",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "e4",
-   "groupe": "Eidolons",
-   "titre": "E4 — La foi déplace les montagnes",
-   "jeu": "Tant que Gepard combat, RÉS aux effets de tous les alliés +20 %.",
-   "sim": "Non codé (aucun resEff +0,2 pour Gepard).",
-   "statut": "absent",
-   "note": "Sans effet sur ce boss (aucun malus subi) ; compte en mode rencontre.",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e5",
-   "groupe": "Eidolons",
-   "titre": "E5 — Poing de fer froid",
-   "jeu": "Compétence +2 niveaux (max 15), ATQ normale +1 (max 10).",
-   "sim": "nv() : multiplicateurs de la compétence (220 %) et de l'ATQ normale (110 %).",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "e6",
-   "groupe": "Eidolons",
-   "titre": "E6 — Détermination sans faille",
-   "jeu": "Quand son talent se déclenche, Gepard agit immédiatement et restaure 50 % de PV max en plus.",
-   "sim": "Non codé (dépend du talent).",
-   "statut": "absent",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "energie",
-   "groupe": "Particularités",
-   "titre": "Énergie",
-   "jeu": "Énergie max 100. Départ 50 %. ATQ normale +20, compétence +30, ultime +5.",
-   "sim": "ecost 100, départ 50. Valeurs identiques ; ultime remet l'énergie à 5.",
-   "statut": "exact",
-   "source": "AvatarSkillConfig 1104"
-  },
-  {
-   "cle": "vitesse",
-   "groupe": "Particularités",
-   "titre": "Vitesse",
-   "jeu": "VIT de base 92.",
-   "sim": "VIT_ATQ.gepard = 92.",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "gel",
-   "groupe": "Particularités",
-   "titre": "Gel du boss",
-   "jeu": "Gelé : ne peut pas agir, subit 60 % ATQ de glace au début de son tour ; la chance dépend de l'EHR et de la RÉS aux effets.",
-   "sim": "bossTurn() : coup 60 % ATQ (nv), tour perdu ; un seul gel actif (s.g.gel). RES_EFFETS_BOSS = 0,4.",
-   "statut": "approche",
-   "note": "Valeur de RÉS aux effets du boss supposée.",
-   "source": "texte du jeu"
-  }
- ]
+  "id": "1104",
+  "nom": "Gepard",
+  "cleSim": "gepard",
+  "maj": "2026-12-14",
+  "resume": "Rôle : protecteur (bouclier d'équipe) avec un peu de contrôle. Le simulateur gère bien le bouclier d'ultime, le gel et l'ATQ de la trace A6 ; manquent le talent, E2, E4, E6 et la durée des boucliers.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Poing de la conviction",
+      "jeu": "Inflige 100 % de l'ATQ en DGT de glace à un ennemi (niv. 6/6). Robustesse : 10. Énergie : 20.",
+      "sim": "battle.js KITS.gepard.turn : ATQ × nv(1) en glace, 10 de robustesse, +20 énergie. Utilisée seulement quand il n'y a plus de PC.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Frappe intimidante",
+      "jeu": "Inflige 200 % de l'ATQ en DGT de glace (niv. 10/10) avec 65 % de chances de base de geler 1 tour. Un ennemi gelé ne peut pas agir et subit 60 % de l'ATQ en DGT de glace supplémentaires au début de son tour. Robustesse : 20. Énergie : 30.",
+      "sim": "battle.js KITS.gepard.turn : ATQ × nv(2), 20 de robustesse, +30 énergie. Chance de gel = (0,65 + 0,35 en E1) × (1 + EHR) × (1 − 40 %) (RÉS aux effets du boss supposée à 40 %). Si réussi : s.g.gel ; au tour du boss (bossTurn) : coup de glace 60 % ATQ, puis tour perdu.",
+      "statut": "approche",
+      "note": "La RÉS aux effets du boss est une hypothèse (40 %). Un seul gel à la fois. Le gel dure exactement le prochain tour du boss.",
+      "source": "texte du jeu + AvatarSkillConfig 110402"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Rempart d'endurance",
+      "jeu": "Énergie max 100. Bouclier à tous les alliés : 45 % de la DÉF de Gepard + 600, 3 tours (niv. 10/10). Énergie après ultime : +5.",
+      "sim": "gepardUlt : bouclier 45 % DÉF + 600 à tous, retiré après 3 tours de chaque allié (x.shFin, lcFinTour).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : durée de 3 tours.",
+      "source": "texte du jeu + AvatarSkillConfig 110403"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Volonté inflexible",
+      "jeu": "Au lieu de tomber à terre sur un coup fatal, Gepard restaure 50 % de ses PV max (1 fois par combat).",
+      "sim": "Non codé (commentaire du kit : « talent coup fatal sans objet ici »).",
+      "statut": "absent",
+      "note": "Sans effet sur le boss seul ; en mode rencontre, Gepard peut tomber (coupFatal) sans que son talent se déclenche.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Camaraderie",
+      "jeu": "Après la technique, tous les alliés ont un bouclier de 24 % de la DÉF de Gepard + 150 pendant 2 tours au début du combat suivant.",
+      "sim": "TECHNIQUES.gepard : bouclier 24 % DÉF + 150 à tous, retiré après 2 tours de chaque allié.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : durée de 2 tours.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Intégrité",
+      "jeu": "Gepard a plus de chances d'être attaqué.",
+      "sim": "battle.js ~l. 126 : aggro × 3 (convention du code pour « augmentée »), base 150 (Préservation).",
+      "statut": "approche",
+      "note": "Le facteur ×3 est une convention du simulateur ; la valeur du jeu n'est pas dans le texte (non trouvé).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Commandant",
+      "jeu": "Quand Volonté inflexible se déclenche, Gepard régénère toute son énergie.",
+      "sim": "Non codé (dépend du talent).",
+      "statut": "absent",
+      "note": "Sans effet tant que le talent n'est pas simulé. Déclarée « sans effet » dans TRACES_SANS_EFFET.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Esprit combatif",
+      "jeu": "L'ATQ de Gepard augmente de 35 % de sa DÉF actuelle, actualisé au début de chaque tour.",
+      "sim": "make() : atk += 0,35 × DÉF (calculé une fois à la création avec la DÉF du panneau).",
+      "statut": "approche",
+      "note": "Pas d'actualisation en combat : les buffs de DÉF ne comptent pas.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "DGT de glace +22,4 % (3,2 + 3,2 + 4,8 + 4,8 + 6,4), RÉS aux effets +18 % (4 + 6 + 8), DÉF +12,5 % (5 + 7,5).",
+      "sim": "Appliquées par profils.js (ajusterMineures) d'après le panneau et les nœuds cochés (clés 201–210).",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Devoir de diligence",
+      "jeu": "Chances de base de gel de la compétence +35 %.",
+      "sim": "Chance de gel (0,65 + 0,35) × (1 + EHR) × (1 − RÉS boss).",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Froid persistant",
+      "jeu": "Quand un ennemi gelé par la compétence est dégelé, sa VIT baisse de 20 % pendant 1 tour.",
+      "sim": "bossTurn, branche gel : si Gepard E2, boss.spd × 0,8 après le dégel (l'intervalle suivant est allongé ; la VIT est recalculée ensuite).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : Froid persistant codé.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Sans reddition",
+      "jeu": "Ultime +2 niveaux (max 15), talent +2 niveaux (max 15).",
+      "sim": "nv() : bouclier 48 % DÉF + 667,5 au niveau 12.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — La foi déplace les montagnes",
+      "jeu": "Tant que Gepard combat, RÉS aux effets de tous les alliés +20 %.",
+      "sim": "Battle (constructeur) : resEff +0,2 pour tous les alliés si Gepard E4.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : RÉS aux effets +20 % codée.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Poing de fer froid",
+      "jeu": "Compétence +2 niveaux (max 15), ATQ normale +1 (max 10).",
+      "sim": "nv() : multiplicateurs de la compétence (220 %) et de l'ATQ normale (110 %).",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Détermination sans faille",
+      "jeu": "Quand son talent se déclenche, Gepard agit immédiatement et restaure 50 % de PV max en plus.",
+      "sim": "Non codé (dépend du talent).",
+      "statut": "absent",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 100. Départ 50 %. ATQ normale +20, compétence +30, ultime +5.",
+      "sim": "ecost 100, départ 50. Valeurs identiques ; ultime remet l'énergie à 5.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 1104"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 92.",
+      "sim": "VIT_ATQ.gepard = 92.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "gel",
+      "groupe": "Particularités",
+      "titre": "Gel du boss",
+      "jeu": "Gelé : ne peut pas agir, subit 60 % ATQ de glace au début de son tour ; la chance dépend de l'EHR et de la RÉS aux effets.",
+      "sim": "bossTurn() : coup 60 % ATQ (nv), tour perdu ; un seul gel actif (s.g.gel). RES_EFFETS_BOSS = 0,4.",
+      "statut": "approche",
+      "note": "Valeur de RÉS aux effets du boss supposée.",
+      "source": "texte du jeu"
+    }
+  ]
 }

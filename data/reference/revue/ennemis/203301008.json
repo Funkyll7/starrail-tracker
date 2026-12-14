@@ -1,0 +1,113 @@
+{
+ "id": "203301008",
+ "nom": "Cercueil hurlant",
+ "groupe": "Fiction pure — saison actuelle",
+ "sous": "Fiction pure « Fiction devenue réalité » : étage 2 (65) moitié 1 vague 2 (1 dans la liste de renforts)",
+ "maj": "2026-12-14",
+ "resume": "Élite (niveau 65) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Griffes bioniques » → « Rugissement tonitruant » → « Synthèse de lupitoxine » → « Algorithme du massacre ». Bilan de la fiche : 3 exact, 4 approché, 2 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). niveau 65 : PV 566 658, ATQ 232,2, DÉF 850, VIT 120, robustesse 120, RÉS aux effets 26 %. Faiblesses : foudre, vent, imaginaire. RÉS élémentaires (hors faiblesses) : physique 20 %, feu 20 %, glace 20 %, quantique 20 %.",
+   "sim": "Le code lit directement ces valeurs (Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial) — battle.js class Ennemi (l.10399). Il n'utilise PAS la DÉF du fichier : il la recalcule avec le niveau (DÉF = 200 + 10 × niveau), ce qui redonne exactement la valeur du jeu pour tous les niveaux listés. Les DGT reçus sont multipliés par le calage global du mode (calage.json : chaos ×1,5 ; fiction ×1,25 ; arbitrage ×3), noté dans calage.json « ne devrait pas exister ».",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W2_LycanMecha_00_AI.json. Aucune séquence fixe dans les données : le choix des capacités est décrit par l'IA ci-dessous. Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01 (score 0.5) — si (AIFlag = 1 ET Phase_Flag = 1) : AIFlag := 2 ; utilise « Griffes bioniques » || UseSkill02 (score 0.5) — si (AIFlag = 2 ET Phase_Flag = 1) : AIFlag := 1 ; utilise « Rugissement tonitruant » || UseSkill04 (score 0.5) — si (AIFlag = 4 ET Phase_Flag = 2) : AIFlag := 5 ; utilise « Synthèse de lupitoxine » || UseSkill05 (score 0.5) — si (AIFlag = 5 ET Phase_Flag = 2) : AIFlag := 4 ; utilise « Algorithme du massacre »",
+   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste des capacités du jeu dans l'ordre des identifiants, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Griffes bioniques » → « Rugissement tonitruant » → « Synthèse de lupitoxine » → « Algorithme du massacre ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
+   "statut": "approche",
+   "source": "Config/ConfigAI/Monster_W2_LycanMecha_00_AI.json + data/modes/ennemis.json",
+   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+  },
+  {
+   "cle": "coup-203301001",
+   "groupe": "Coups",
+   "titre": "Griffes bioniques",
+   "jeu": "« Griffes bioniques » — Inflige des DGT physiques à une cible unique. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [3,2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
+   "sim": "Jouée dans le cycle simulé (position 1/4). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 3,2 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166"
+  },
+  {
+   "cle": "coup-203301002",
+   "groupe": "Coups",
+   "titre": "Rugissement tonitruant",
+   "jeu": "« Rugissement tonitruant » — Inflige des DGT physiques mineurs à une cible unique et aux unités adjacentes. Élément : physique. Cible (donnée du jeu) : diffusion. Paramètres du jeu : [2,6, 1,8] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
+   "sim": "Jouée dans le cycle simulé (position 2/4). Cible principale tirée selon l'aggro : ATQ de l'ennemi × 2,6 ; voisins directs : × 1,8 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166"
+  },
+  {
+   "cle": "coup-203301003",
+   "groupe": "Coups",
+   "titre": "Imitation de la folie lunaire",
+   "jeu": "« Imitation de la folie lunaire » — Entre en état de Folie lunaire. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,3, 4] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
+   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
+   "statut": "absent",
+   "source": "data/modes/capacites.json"
+  },
+  {
+   "cle": "coup-203301004",
+   "groupe": "Coups",
+   "titre": "Synthèse de lupitoxine",
+   "jeu": "« Synthèse de lupitoxine » — Inflige des DGT physiques mineurs à toutes les cibles, avec de fortes chances d'appliquer Emprise de la peur à tous les alliés. Élément : physique. Cible (donnée du jeu) : tous. Paramètres du jeu : [1, 0, 0, 1,2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 20.",
+   "sim": "Jouée dans le cycle simulé (position 3/4). Touche chaque allié en vie : ATQ de l'ennemi × 1 sur chacun ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 20",
+   "statut": "approche",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
+   "note": "effets du texte non simulés : « avec de fortes chances d'appliquer Emprise de la peur à tous les alliés »"
+  },
+  {
+   "cle": "coup-203301005",
+   "groupe": "Coups",
+   "titre": "Algorithme du massacre",
+   "jeu": "« Algorithme du massacre » — Inflige des DGT physiques à une cible unique et aux unités adjacentes. Inflige des DGT supplémentaires lorsque la cible entre dans l'état Emprise de la peur ou Terrifié. Élément : physique. Cible (donnée du jeu) : diffusion. Paramètres du jeu : [3,2, 1,8, 1,8] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
+   "sim": "Jouée dans le cycle simulé (position 4/4). Cible principale tirée selon l'aggro : ATQ de l'ennemi × 3,2 ; voisins directs : × 1,8 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "approche",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
+   "note": "effets du texte non simulés : « Inflige des DGT supplémentaires lorsque la cible entre dans l'état Emprise de la peur ou Terrifié »"
+  },
+  {
+   "cle": "passif-203301006",
+   "groupe": "Passifs et phases",
+   "titre": "Passif — Instinct borissien",
+   "jeu": "« Instinct borissien » — Réduit le nombre de cumuls de Soif de sang nécessaires pour entrer dans l'état Folie lunaire. Lorsqu'une unité de son équipe lance une attaque, applique 1 cumul de Soif de sang aux unités de son équipe pouvant entrer en Folie lunaire. Lorsque Soif de sang atteint un certain nombre de cumuls, les unités entrent en état de Folie lunaire.\\nUn compte à rebours pour Folie lunaire apparaît alors dans l'ordre d'action. Toutes les unités de l'équipe quittent l'état Folie lunaire au début du tour du compte à rebours. Cible (donnée du jeu) : tous. Paramètres du jeu : [6, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
+   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
+   "statut": "absent",
+   "source": "data/modes/capacites.json"
+  },
+  {
+   "cle": "apparition",
+   "groupe": "Particularités",
+   "titre": "Où il apparaît (saisons actuelles)",
+   "jeu": "Fiction pure « Fiction devenue réalité » : étage 2 (65) moitié 1 vague 2 (1 dans la liste de renforts).",
+   "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
+   "statut": "info",
+   "source": "data/modes/*.json"
+  },
+  {
+   "cle": "fiction-lie",
+   "groupe": "Particularités",
+   "titre": "Rôle en Fiction pure (élite « liée » des vagues 2 et 3)",
+   "jeu": "Vagues 2 et 3 : cet élite est placé en 3e position de la liste ; les renforts de sbires défilent tant qu'il est en vie. Les données du jeu ne détaillent pas les points.",
+   "sim": "Le code prend le premier élite du terrain comme ennemi « lié » : ses PV retirés donnent les points (16 000 max en vagues 2/3), il perd 3 % de ses PV max à chaque autre ennemi vaincu, et sa mort termine la vague (battle.js pointsLie l.10700, mort l.10746).",
+   "statut": "approche",
+   "note": "règles de points déduites par le code, non présentes dans les données extraites",
+   "source": "battle.js"
+  },
+  {
+   "cle": "cible-elite",
+   "groupe": "Particularités",
+   "titre": "Priorité de ciblage et PV total",
+   "jeu": "Les ennemis du jeu sont ciblés par le joueur librement ; aucune règle de priorité dans les données.",
+   "sim": "Le simulateur choisit la cible principale : les élites d'abord, puis le plus de PV (choisirCible, battle.js l.10609).",
+   "statut": "info",
+   "source": "battle.js"
+  }
+ ]
+}

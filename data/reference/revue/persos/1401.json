@@ -20,7 +20,7 @@
       "jeu": "Glace 70 % ATQ sur la cible + 1 cumul d'Interprétation ; puis 70 % sur les cibles touchées et leurs adjacentes, répété 2 fois (niv. 10 ; 77 % avec E3). 1 PC. Énergie +30. Robustesse 45 / 30 (15 / 10).",
       "sim": "battle.js KITS.theherta.turn (sans renforcement) : un seul hit 0,7 × ATQ : cible R (rob. 20), L à 50 %, boss à 50 % ; +30 énergie. Pas de cumul d'Interprétation ni de répétition ×2.",
       "statut": "approche",
-      "note": "Les 2 répétitions de 70 % sur cibles touchées + adjacentes sont remplacées par un seul coup avec 2 adjacents à 50 % ; robustesse 20 au lieu de 15 sur la cible.",
+      "note": "Corrigé le 2026-12-14 : robustesse de la cible principale 15 (au lieu de 20). Reste : répétition ×2 des 70 % non reprise.",
       "source": "texte du jeu"
     },
     {
@@ -28,9 +28,9 @@
       "groupe": "Compétences",
       "titre": "Compétence renforcée — Écoutez bien",
       "jeu": "Consomme 1 Inspiration. Glace 80 % ATQ sur la cible + 1 cumul d'Interprétation ; 80 % répété 2 fois sur cibles touchées + adjacentes ; puis 40 % à tous. Talent : multiplicateur +8 % (cible) / +4 % (autres) par cumul d'Interprétation, +8 % / +4 % de plus avec ≥ 2 persos d'Érudition ; après l'attaque la cible repasse à 1 cumul (E1 : 15). 1 PC. Énergie +30. Robustesse 60 / 30 + 20 à tous.",
-      "sim": "battle.js KITS.theherta.turn si buffs.enh > 0 : cumuls fixes = 25 (E1 : 37) ; hit (0,8 + 0,08 × cumuls) × ATQ sur boss (rob. 15) et L / R à 80 % (rob. 10) ; hit 0,4 × ATQ × cumuls / 10 sur tous (rob. 5) ; +30 énergie ; E2 : fwd(0,35). Honnêteté : DGT +50 % si T(1).",
+      "sim": "KITS.theherta.turn : si a.inspi > 0 (−1 par usage) : 80 % + 8 % (16 % avec 2 Érudits) par cumul d'Interprétation de la cible principale (rob. 20), 2 × 80 % sur boss + bras, puis 40 % + 4 % (8 %) par cumul à tous ; cumuls de la cible principale réinitialisés à 1 (E1 : 15) ; +1 cumul appliqué par la compétence.",
       "statut": "approche",
-      "note": "Cumuls constants (25 ou 37) au lieu de ceux réellement posés par les attaques alliées ; la répétition ×2 et le bonus d'Érudition (+8 / +4 % par cumul) ne sont pas codés ; la consommation d'Inspiration n'existe pas (voir particularités) ; robustesse 15 au lieu de 20 sur la cible.",
+      "note": "Corrigé le 2026-12-14 : répétition ×2, bonus d'Érudition, cumuls réels par ennemi, A2 (42 cumuls), E1 (50 % du plus chargé), robustesse. Reste : répétition de la compétence de base inchangée ; géométrie des adjacents (boss au centre) supposée.",
       "source": "texte du jeu"
     },
     {
@@ -38,9 +38,9 @@
       "groupe": "Compétences",
       "titre": "Ultime — Je t'avais bien dit que c'était de la magie",
       "jeu": "Réorganise les cumuls d'Interprétation entre les ennemis, puis glace 200 % ATQ à tous (niv. 10 ; 216 % avec E5). ATQ +80 % pendant 3 tours. Agit immédiatement, +1 Inspiration (4 max). Coût 220, énergie rendue 5. Robustesse 60 par ennemi (20). A6 : +1 % de DGT d'ultime par cumul de Réponse. E6 : +140 % / 250 % / 400 % du multiplicateur selon 3+ / 2 / 1 ennemis.",
-      "sim": "battle.js hertaUlt : énergie → 5 ; hit (2,0 + 1,4 si E6) × ATQ, AOE rob. 20, dmg_bonus +0,4 (+0,8 avec Himeko) si T(3), res_pen 0,2 si E6 ; buffs.enh = 2 ; fwd(1,0) (action immédiate) ; mom ; tribbieFua.",
-      "statut": "faux",
-      "note": "Le bonus ATQ +80 % (3 tours) n'est PAS appliqué. Réorganisation des cumuls absente. Voir ecarts/1401.md.",
+      "sim": "hertaUlt : techTempo ATQ +80 % (niv.) 3 tours avant le hit ; 200 % (E6 +140 %), DGT +1 % par cumul de Réponse (décompte réel, 99 max ; 40/80 en mode rencontre) ; +1 Inspiration (4 max) ; avance 100 %.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : ATQ +80 % 3 tours ajouté ; Inspiration ; A6 sur Réponse réelle.",
       "source": "texte du jeu"
     },
     {
@@ -48,9 +48,9 @@
       "groupe": "Compétences",
       "titre": "Talent — Donne-moi ça",
       "jeu": "Applique 1 cumul d'Interprétation aux ennemis qui entrent en combat ; 25 cumuls à un ennemi aléatoire (élite en priorité) à chaque vague. Voir bonus de la compétence renforcée ; 42 cumuls max ; cumuls transférés à la mort / départ d'un ennemi. Énergie +30 (talent). (niv. 10 ; 8 % → 9,2 % avec E3).",
-      "sim": "Aucune pose de cumuls : la compétence renforcée prend 25 cumuls constants ; cumuls à 42 non plafonnés.",
+      "sim": "hertaInterp / hertaAttaque : compteurs par ennemi (boss, bras L, R) : +1 à l'entrée, +25 sur le boss au début, +1 par attaque alliée sur chaque cible touchée, plafond 42, reset à 1 (E1 : 15).",
       "statut": "approche",
-      "note": "Non simulé : pose par vague, transfert à la mort, plafond 42, Interprétation par attaque des alliés.",
+      "note": "Corrigé le 2026-12-14 : cumuls dynamiques au lieu de 25/37 constants. Reste : mode rencontre : estimation 25/37 conservée ; transferts à la défaite d'un ennemi absents.",
       "source": "texte du jeu"
     },
     {
@@ -68,9 +68,9 @@
       "groupe": "Traces",
       "titre": "A2 — Honnêteté indifférente",
       "jeu": "Quand un allié attaque : 1 cumul d'Interprétation par cible touchée ; Herta récupère 3 énergie par cible touchée (5 max). Compétence renforcée avec 42 cumuls sur la cible : DGT de glace +50 %.",
-      "sim": "hertaUlt/turn : dmg_bonus 0,5 sur la compétence renforcée si T(1), même avec 25 / 37 cumuls (le palier 42 n'est pas testé). L'énergie +3 par cible n'est pas codée.",
-      "statut": "faux",
-      "note": "Le +50 % est appliqué sans avoir 42 cumuls (25 / 37 < 42) ; l'énergie gagnée par attaque alliée est absente.",
+      "sim": "hertaAttaque : +1 Interprétation par cible touchée et +3 énergie par cible (5 max) à chaque attaque alliée ; +50 % DGT de glace seulement avec 42 cumuls sur la cible principale.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : 50 % conditionné à 42 cumuls ; énergie par attaque alliée ajoutée.",
       "source": "texte du jeu"
     },
     {
@@ -78,9 +78,9 @@
       "groupe": "Traces",
       "titre": "A4 — Message aux confins du savoir",
       "jeu": "DGT CRIT +80 % de tous les alliés en début de combat avec ≥ 2 persos d'Érudition ; au moins 3 cibles comptées pour A2 ; +1 cumul (+2 si Érudition) sur la cible la plus chargée après une attaque.",
-      "sim": "Constructeur Battle (l.145) : cd +0,8 à tous si ≥ 2 persos « Mage ». Les cumuls supplémentaires et le compte de cibles ne sont pas codés.",
-      "statut": "approche",
-      "note": "Seule la partie +80 % DGT CRIT est codée ; durée supposée permanente.",
+      "sim": "hertaAttaque : +1 cumul sur la cible la plus chargée (+2 si l'assaillant est de l'Érudition) ; au moins 3 cibles comptées pour l'énergie ; CRIT +80 % si 2 Érudits (constructeur).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : cumuls A4 et énergie minimale de 3 cibles.",
       "source": "texte du jeu"
     },
     {
@@ -88,9 +88,9 @@
       "groupe": "Traces",
       "titre": "A6 — Paysage de la théorie des cordes",
       "jeu": "Chaque cumul d'Interprétation appliqué donne 1 Réponse (99 max) ; à l'ultime, +1 % du multiplicateur par Réponse.",
-      "sim": "hertaUlt : dmg_bonus 0,4 seule, 0,8 si Himeko dans l'équipe (valeurs estimées).",
-      "statut": "approche",
-      "note": "Estimation fixe au lieu du décompte réel des cumuls.",
+      "sim": "hertaUlt : +1 % de DGT de l'ultime par cumul de Réponse (+1 par cumul d'Interprétation appliqué, 99 max).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : décompte réel de la Réponse (en combat de boss). Reste : mode rencontre : estimation 40/80 %.",
       "source": "texte du jeu"
     },
     {
@@ -107,9 +107,9 @@
       "groupe": "Eidolons",
       "titre": "E1 — Nuit des étoiles déchues",
       "jeu": "Compétence renforcée : prend aussi 50 % des cumuls de la cible la plus chargée parmi cible + adjacentes ; la réinitialisation ramène à 15.",
-      "sim": "turn : cumuls = 37 au lieu de 25 (25 + 50 % de 25).",
-      "statut": "approche",
-      "note": "37 cumuls retenus ; pas de ramener à 15.",
+      "sim": "turn : cumuls = principale + 50 % de la plus chargée parmi la cible principale et ses adjacents (42 max) ; reset à 15 après la renforcée.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : E1 calculé sur les cumuls réels.",
       "source": "texte du jeu"
     },
     {
@@ -117,9 +117,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Clé des vents",
       "jeu": "+1 Inspiration à l'entrée en combat et après l'ultime ; après la compétence renforcée, prochaine action avancée de 35 %.",
-      "sim": "turn : fwd(0,35) après la renforcée. +1 Inspiration non codée.",
-      "statut": "approche",
-      "source": "texte du jeu"
+      "sim": "make : a.inspi = 1 en entrant en combat ; ultime : +1 ; renforcée : avance de 35 %.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "note": "Corrigé le 2026-12-14 : 1 Inspiration à l'entrée en combat."
     },
     {
       "cle": "e3",
@@ -173,9 +174,9 @@
       "groupe": "Particularités",
       "titre": "Inspiration",
       "jeu": "1 Inspiration après l'ultime (4 max), 1 consommée par compétence renforcée ; E2 : +1 au départ.",
-      "sim": "buffs.enh = 2 : « renforcé 2 tours » décompté par tour de Herta (basique comprise), jamais consommé.",
-      "statut": "faux",
-      "note": "À E0 : 1 seule renforcée après l'ultime dans le jeu, 2 tours renforcés dans le simulateur (et perdus si pas de PC). À corriger avec un compteur a.inspiration.",
+      "sim": "a.inspi (0-4) : +1 à l'ultime (E2 : +1 au départ), −1 par compétence renforcée ; la compétence est renforcée tant que a.inspi > 0.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : Inspiration modélisée (plus de buffs.enh = 2).",
       "source": "texte du jeu"
     },
     {

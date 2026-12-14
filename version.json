@@ -1,14 +1,25 @@
 {
-  "version": "1.65.0",
+  "version": "1.66.0",
   "date": "2026-12-14",
   "notes": [
-    "Page Savoir : mécaniques du jeu, bestiaire, kits des persos et mes croix ✗ (revue jeu / simulateur capacité par capacité)",
-    "Fiche perso : onglet Kit avec la revue et les croix ✗",
-    "Ennemis : élément lu dans le texte quand la table du jeu l'omet (38 coups dont les attaques physiques du Voleur de flammes, jamais lancées avant)",
-    "Hoolay : ordre des coups du jeu par phase et Ravage de la terre (retard 20 %)",
-    "Kafka : 1 ATQ de suivi par attaque d'un coéquipier, A6 conditionnée ; Luciole : rupture extrême de la version renforcée"
+    "Revue complète : 58 kits, 96 ennemis, 75 règles ; corrections appliquées sur la plupart des persos (durées, déclencheurs, énergie, niveaux)",
+    "Ennemis : ils jouent leurs coups selon les fichiers d'IA du jeu (2 153 entrées sur 4 073), balayages sur 3 cibles",
+    "Corrosion de la Voracité : valeurs du jeu (StageMonsterInvasionParam)",
+    "Allégresse : comicompétences au niveau max (×2, elles étaient au niveau 1)",
+    "Calage Mémoire du chaos 1,5 → 1,25"
   ],
   "historique": [
+    {
+      "version": "1.66.0",
+      "date": "2026-12-14",
+      "notes": [
+        "Revue complète : 58 kits, 96 ennemis, 75 règles ; corrections appliquées sur la plupart des persos (durées, déclencheurs, énergie, niveaux)",
+        "Ennemis : ils jouent leurs coups selon les fichiers d'IA du jeu (2 153 entrées sur 4 073), balayages sur 3 cibles",
+        "Corrosion de la Voracité : valeurs du jeu (StageMonsterInvasionParam)",
+        "Allégresse : comicompétences au niveau max (×2, elles étaient au niveau 1)",
+        "Calage Mémoire du chaos 1,5 → 1,25"
+      ]
+    },
     {
       "version": "1.65.0",
       "date": "2026-12-14",

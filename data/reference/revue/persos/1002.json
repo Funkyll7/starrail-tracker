@@ -1,0 +1,191 @@
+{
+  "id": "1002",
+  "nom": "Dan Heng",
+  "cleSim": "danheng",
+  "maj": "2026-12-14",
+  "resume": "Dan Heng (Chasse, vent) est un DPS à cible unique : compétence qui ralentit sur coup critique, ultime renforcée contre un ennemi ralenti, talent de PÉN de RÉS. Le simulateur reproduit ces effets. Principal écart : la trace A4 (VIT +20 %) peut perdre de la VIT de façon permanente à cause de la gestion de sa durée ; le ralentissement vaut 10 % au lieu de 12 %.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Lance perce-nuages : Vent du nord",
+      "jeu": "DGT de vent = 100 % de l'ATQ (110 % avec E3) sur un ennemi. Rend 1 PC. Énergie gagnée 20, robustesse 10 (30 en affichage du jeu).",
+      "sim": "KITS.danheng.turn, branche sans PC : s.hit(a.atk × nv(a, 1, \"Normal\"), vent, boss, robustesse 10), PÉN de RÉS du talent si prête, CRIT +12 % (E1), DGT +40 % si boss ralenti (A6), gagnePC(), énergie +20.",
+      "statut": "exact",
+      "note": "Le code ne joue l'ATQ normale que s'il n'y a plus de PC.",
+      "source": "AvatarSkillConfig 100201 (SPBase 20, StanceDamageDisplay 10)"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Lance perce-nuages : Torrent",
+      "jeu": "DGT de vent = 260 % de l'ATQ (286 % avec E3) sur un ennemi. Si le coup est critique, 100 % de chances de base de réduire la VIT de la cible de 12 % pendant 2 tours. Coûte 1 PC, énergie +30, robustesse 20 (60 en affichage du jeu).",
+      "sim": "turn : dépense 1 PC, coup nv(a, 2.6, \"BPSkill\"), robustesse 20, puis tirage s.rand() < taux CRIT (+12 % si E1) → s.g.lent = 2. Le ralentissement fait baisser la VIT du boss de 10 % (+8 % avec E6) pendant 2 tours du boss (battle.js ligne ~1812).",
+      "statut": "approche",
+      "note": "(1) Le ralentissement vaut 10 % dans le code, 12 % dans le jeu (params [2.6, 0.12, 2, 1]). (2) Le tirage de CRIT du ralentissement est indépendant du CRIT réel du coup (même probabilité, pas la même issue). (3) Le même état g.lent sert à Welt : l'E6 de Dan Heng (+8 %) s'applique aussi aux ralentissements de Welt.",
+      "source": "AvatarSkillConfig 100202 ; texte du jeu"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Rêve éthéré",
+      "jeu": "DGT de vent = 400 % de l'ATQ (432 % avec E5) sur un ennemi ; si l'ennemi est ralenti, le multiplicateur augmente de 120 % (129,6 % avec E5). Coût 100, énergie rendue 5, robustesse 30 (90 en affichage du jeu).",
+      "sim": "dhUltSimple : énergie = 5, coup nv(a, 4, \"Ultra\") + nv(a, 1.2, \"Ultra\") si g.lent > 0 (donc 520 % au total), robustesse 30, PÉN de RÉS du talent, CRIT +12 % (E1), mom(), tribbieFua().",
+      "statut": "exact",
+      "note": "Le +120 % est ajouté au multiplicateur (400 % + 120 % = 520 %). Le surplus d'énergie est perdu (energy = 5).",
+      "source": "AvatarSkillConfig 100203 (params [4, 1.2])"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Portée supérieure",
+      "jeu": "Quand Dan Heng est la cible de la capacité d'un allié, la PÉN de RÉS de vent de sa prochaine attaque +36 % (39,6 % avec E5). Peut se redéclencher après 2 tours (1 avec E2).",
+      "sim": "battle.js cibler() (ligne ~1954) : si l'allié ciblé est Dan Heng (et pas lui-même) et cdTalent = 0 : penPrete = true, cdTalent = 2 (1 avec E2) ; décompté à chaque tour de Dan Heng. dhPen consomme la PÉN nv(a, 0.36, \"Talent\") à la prochaine attaque.",
+      "statut": "exact",
+      "note": "Ne joue que si un allié le cible (Sunday, Bronya, etc.).",
+      "source": "AvatarSkillConfig 100204 ; texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Pointe affûtée",
+      "jeu": "Après la technique, ATQ +40 % pendant 3 tours au début du combat suivant.",
+      "sim": "TECHNIQUES.danheng : techTempo(s, u, \"atkPct\", 0.4, 3).",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 100207 (params [0.4, 3])"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Dragon caché",
+      "jeu": "Réduit les chances d'être attaqué quand ses PV sont à 50 % ou moins.",
+      "sim": "Ligne 127 : aggroBas = true ; poids d'aggro ×0,5 si PV <= 50 % (ligne ~1952).",
+      "statut": "approche",
+      "note": "Facteur exact non trouvé ; convention ×0,5 du simulateur. Sans effet quand le boss ne l'attaque pas.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Plus rapide que la lumière",
+      "jeu": "50 % de chances fixes de gagner VIT +20 % pendant 2 tours après une attaque.",
+      "sim": "KITS.danheng.turn : VIT +20 % (50 % de chances après une attaque), clé buffs.dhVit supprimée après le retrait ; durée 2 tours.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : plus de perte permanente de VIT.",
+      "source": "texte du jeu ; battle.js KITS.danheng.turn"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Bourrasque",
+      "jeu": "L'ATQ normale inflige 40 % de DGT supplémentaires aux ennemis ralentis.",
+      "sim": "Branche ATQ normale : dmg_bonus 0,4 si g.lent > 0 et T(a, 3).",
+      "statut": "exact",
+      "note": "g.lent compte aussi les ralentissements d'autres sources (Welt).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "DGT de vent +22,4 % (3,2 + 3,2 + 4,8 + 4,8 + 6,4), ATQ +18 % (4 + 6 + 8), DÉF +12,5 % (5 + 7,5).",
+      "sim": "Pas dans battle.js : appliquées au panneau du perso par ui/persos.js (cases m201 à m210). Données : traces-jeu.js TRACES_JEU[1002].",
+      "statut": "exact",
+      "source": "traces-jeu.js, persos.json statsTraces"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Plus dure sera la chute",
+      "jeu": "Quand les PV actuels de la cible sont à 50 % ou plus, taux CRIT +12 %.",
+      "sim": "cr_bonus 0,12 si E(a, 1) et fracPV() >= 0,5 sur l'ATQ normale, la compétence et l'ultime ; le tirage de ralentissement l'inclut.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Faire taire le poison et étouffer les flammes",
+      "jeu": "Recharge du talent −1 tour.",
+      "sim": "cibler() : cdTalent = 1 au lieu de 2 si E(x, 2).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Visible et invisible",
+      "jeu": "Compétence +2 niveaux (max 15), ATQ normale +1 niveau (max 10).",
+      "sim": "nv() : compétence 286 %, ATQ normale 110 %. Le ralentissement (0,12) n'est pas lu.",
+      "statut": "exact",
+      "source": "niveaux-comp.js 100202 / 100201"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Dragon rugissant et soleil fulgurant",
+      "jeu": "Quand Dan Heng élimine un ennemi avec son ultime, il agit immédiatement à nouveau.",
+      "sim": "Non codé.",
+      "statut": "absent",
+      "note": "Le boss unique n'est jamais éliminé avant la fin du combat : sans effet dans le simulateur actuel.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Une goutte de pluie nourrit un torrent",
+      "jeu": "Ultime +2 niveaux (max 15), talent +2 niveaux (max 15).",
+      "sim": "nv(a, 4, \"Ultra\") → 432 % et nv(a, 1.2, \"Ultra\") → 129,6 % ; talent nv(a, 0.36, \"Talent\") → 39,6 %.",
+      "statut": "exact",
+      "source": "niveaux-comp.js 100203 / 100204"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — L'âme troublée attend",
+      "jeu": "Le ralentissement de la compétence réduit la VIT de 8 % de plus (20 % au total).",
+      "sim": "battle.js ligne ~1812 : ralentissement = 0,1 + 0,08 si E(Dan Heng, 6).",
+      "statut": "approche",
+      "note": "Total codé 18 % au lieu de 20 % (base 10 % au lieu de 12 %).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ex",
+      "groupe": "Eidolons",
+      "titre": "Eidolon d'affinité Ex",
+      "jeu": "Aucun eidolon d'affinité Ex pour ce perso (ex-eidolons.json ne couvre que 1204, 1213 et 1308).",
+      "sim": "Sans objet.",
+      "statut": "info",
+      "source": "ex-eidolons.json"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 100. Gains : ATQ normale 20, compétence 30, ultime 5.",
+      "sim": "ecost 100, départ 50. Gains 20 / 30 / 5 comme le jeu. Aucun gain en recevant un coup n'est codé dans le combat simple.",
+      "statut": "approche",
+      "note": "Pas d'énergie en étant frappé ; surplus perdu à l'ultime.",
+      "source": "AvatarConfig 1002 ; AvatarSkillConfig (SPBase)"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse de base",
+      "jeu": "VIT de base 110.",
+      "sim": "VIT_ATQ.danheng = [110, true].",
+      "statut": "exact",
+      "source": "persos.json base80.spd"
+    },
+    {
+      "cle": "ralentissement",
+      "groupe": "Particularités",
+      "titre": "Ralentissement du boss",
+      "jeu": "VIT de la cible −12 % pendant 2 tours (100 % de chances de base).",
+      "sim": "g.lentV = 0,12 (E6 : 0,20) posé par la compétence de Dan Heng, 0,1 par Welt ; bossTurn lit g.lentV.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : ralentissement de 12 % (20 % à E6) pour Dan Heng, 10 % pour Welt sans l'E6 de Dan Heng. Reste : jet de CRIT du ralentissement indépendant.",
+      "source": "battle.js bossTurn"
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "id": "1107",
+  "nom": "Clara",
+  "cleSim": "clara",
+  "maj": "2026-12-14",
+  "resume": "DPS de la Destruction (physique) basée sur les contres de Svarog quand elle est attaquée. Le simulateur modélise contres, marques, ultime renforcé, E1-E6 et la réduction de DGT. Écarts mineurs : robustesse des adjacents, E4 appliqué après le premier coup.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Je veux aider",
+      "jeu": "100 % de l'ATQ (110 % à E3) physique sur un ennemi. +20 énergie, robustesse 10.",
+      "sim": "turn : hit 100 %, robustesse 10, +1 PC, +20 énergie.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Svarog veille sur toi",
+      "jeu": "120 % de l'ATQ (132 % à E3) sur tous les ennemis, +120 % supplémentaires sur les ennemis marqués d'une Marque de contre ; marques supprimées après usage (sauf E1). +30 énergie, robustesse 10.",
+      "sim": "turn : si PC et au moins une marque : hit 120 % AOE(10), puis 120 % sur les marqués (sans robustesse), marques effacées sauf E1.",
+      "statut": "approche",
+      "note": "Le code n'utilise la compétence que s'il existe une marque ; sinon ATQ normale (choix de jeu, pas une règle).",
+      "source": "texte du jeu 110702"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — C'est une promesse, pas un ordre",
+      "jeu": "2 tours : DGT subis −25 % de plus (27 % à E5), chances d'être attaquée très augmentées (+500 %). Le contre de Svarog est renforcé : quand un allié est attaqué, contre immédiat à +160 % de multiplicateur (172,8 % à E5), 50 % aux adjacents, 2 fois (3 avec E6). Énergie 110, +5.",
+      "sim": "claraUlt : buffs.claraUlt = 2, aggroMult = 6, contreRenf = 2 (3 à E6). apresAttaqueEnnemie : contre renforcé pour toute attaque sur un allié.",
+      "statut": "exact",
+      "source": "texte du jeu 110703"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Parce qu'on est une famille",
+      "jeu": "DGT subis −10 %. Quand Clara est touchée, Svarog marque l'attaquant et contre : 160 % de l'ATQ (176 % à E5), +5 énergie, robustesse 10.",
+      "sim": "claraContre : hit 160 % (nv Talent), kind « fua », marque la source, +5 énergie ; réduction ×0,9 permanente.",
+      "statut": "exact",
+      "source": "texte du jeu 110704"
+    },
+    {
+      "cle": "contre-renforce",
+      "groupe": "Compétences",
+      "titre": "Contre renforcé (adjacents)",
+      "jeu": "Cible principale 160 % + 160 %, ennemis adjacents 50 % des DGT. Données : robustesse de la capacité [30, 0, 30] soit 10 sur la cible et 10 sur les adjacents.",
+      "sim": "claraContre : contre renforcé 160 % + 160 % sur la cible, 50 % aux adjacents avec robustesse 10.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : robustesse des adjacents 10 au lieu de 5.",
+      "source": "AvatarSkillConfig 110704"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Le prix de la victoire",
+      "jeu": "Engage le combat ; chances d'être attaquée accrues 2 tours à l'entrée.",
+      "sim": "Technique clara : aggroLc +5 pendant 2 tours.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Une vraie famille",
+      "jeu": "Quand elle est attaquée : 35 % de chances fixes de retirer 1 malus.",
+      "sim": "reducSubie : 35 % → dissiper.",
+      "statut": "info",
+      "note": "Sans effet : le boss n'inflige pas de malus dissipable.",
+      "source": "RAISON_SANS_EFFET"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Sous bonne garde",
+      "jeu": "RÉS aux contrôles +35 %.",
+      "sim": "RC.clara = [2, 0,35].",
+      "statut": "info",
+      "note": "Sans effet (aucun contrôle).",
+      "source": "RAISON_SANS_EFFET"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Vengeance",
+      "jeu": "DGT du contre de Svarog +30 %.",
+      "sim": "claraContre : dmg_bonus +0,3 si T(cl,3).",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "ATQ +28 %, DGT physiques +14,4 % (3,2+4,8+6,4), PV +10 %.",
+      "sim": "Stats du panneau du compte ; ajusterMineures corrige les nœuds décochés.",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Une silhouette imposante",
+      "jeu": "La compétence ne supprime plus les Marques de contre.",
+      "sim": "marques non effacées si E1.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Une étreinte intense",
+      "jeu": "ATQ +30 % 2 tours après l'ultime.",
+      "sim": "claraE2 = 2 ; ATQ de base ×(1 + 0,3 × ATQ base / ATQ).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Armure d'acier froid",
+      "jeu": "Compétence +2 (15), ATQ normale +1 (10).",
+      "sim": "nv().",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Chaleur familiale",
+      "jeu": "Quand Clara est touchée, DGT subis −30 % jusqu'au début de son prochain tour.",
+      "sim": "apresAttaqueEnnemie : e4Garde = vrai après le coup, appliqué aux coups suivants.",
+      "statut": "approche",
+      "note": "Le coup qui déclenche l'effet n'en profite pas dans le code ; le jeu ne dit pas clairement s'il en profite.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Une petite promesse",
+      "jeu": "Ultime +2 (15), talent +2 (15).",
+      "sim": "nv().",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Compagnons de longue date",
+      "jeu": "Quand un autre allié est attaqué, Svarog a 50 % de chances fixes de contrer l'attaquant et de le marquer. +1 contre renforcé.",
+      "sim": "apresAttaqueEnnemie : 50 % de claraContre simple ; contreRenf +1.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Max 110. Normale +20, compétence +30, ultime +5, contre +5.",
+      "sim": "ecost 110, départ 55 ; gains identiques.",
+      "statut": "exact",
+      "source": "AvatarConfig"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "90.",
+      "sim": "Stats du compte (défaut 95).",
+      "statut": "info",
+      "source": "persos.json"
+    },
+    {
+      "cle": "aggro",
+      "groupe": "Particularités",
+      "titre": "Chances d'être attaquée",
+      "jeu": "Ultime : +500 % (paramètre 5) pendant 2 tours ; technique : même ordre de grandeur.",
+      "sim": "aggroMult = 6 (×(1+5)).",
+      "statut": "exact",
+      "source": "params ultime"
+    }
+  ]
+}

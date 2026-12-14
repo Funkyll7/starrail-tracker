@@ -1,0 +1,190 @@
+{
+  "id": "1103",
+  "nom": "Serval",
+  "cleSim": "serval",
+  "maj": "2026-12-14",
+  "resume": "Serval (Érudition, foudre) est une DPS de zone qui pose Stupéfaction (DGT sur la durée) et déclenche un DGT additionnel sur chaque ennemi stupéfié après ses attaques. Le simulateur modélise bien la compétence, l'ultime, le talent et les eidolons. Écarts mineurs : E6 ne s'applique pas aux DGT de la Stupéfaction ni à l'écho d'E1, la technique pose une Stupéfaction à part, et la trace A2 s'applique aux adjacents.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Coup de tonnerre rugissant",
+      "jeu": "DGT de foudre = 100 % de l'ATQ (110 % avec E3) sur un ennemi. Rend 1 PC. Énergie gagnée 20, robustesse 10 (30 en affichage du jeu).",
+      "sim": "KITS.serval.turn, branche sans PC : s.hit(a.atk × nv(a, 1, \"Normal\"), foudre, boss, robustesse 10), gagnePC(), énergie +20. DGT +30 % si E6 et boss stupéfié. Puis servalTalent.",
+      "statut": "exact",
+      "note": "Comme les autres DPS, le code ne joue l'ATQ normale que s'il n'y a plus de PC.",
+      "source": "AvatarSkillConfig 110301 (SPBase 20, StanceDamageDisplay 10)"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Éclair rapide",
+      "jeu": "DGT de foudre = 140 % de l'ATQ (154 % avec E3) sur la cible et 60 % (66 %) sur les adjacents ; 80 % de chances de base de stupéfier les ennemis touchés pendant 2 tours. La Stupéfaction inflige 104 % de l'ATQ (114,4 %) de DGT de foudre sur la durée au début de chaque tour de l'ennemi. Coûte 1 PC, énergie +30, robustesse 20 sur la cible et 10 sur les adjacents.",
+      "sim": "turn : dépense 1 PC, coup nv(a, 1.4, \"BPSkill\") sur boss (rob. 20) et L / R à nv(0.6)/m (rob. 10) ; pour chacun des 3 emplacements, appliqueSi(chance nv(a, 0.8, \"BPSkill\") + 0,2 avec A2) puis servalChoc : DoT foudre nv(a, 1.04, \"BPSkill\") × ATQ, 2 tours, tic au début du tour de l'ennemi (dotsTick). Énergie +30.",
+      "statut": "exact",
+      "note": "La durée est remise à 2 si la Stupéfaction existe déjà (poserDot écrase les tours).",
+      "source": "AvatarSkillConfig 110302 (SPBase 30) ; texte du jeu"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Fièvre mécanique",
+      "jeu": "DGT de foudre = 180 % de l'ATQ (194,4 % avec E5) sur tous les ennemis. Allonge de 2 tours la Stupéfaction des ennemis qui la portent. Coût 100, énergie rendue 5, robustesse 20 par ennemi (60 en affichage du jeu).",
+      "sim": "servalUlt : énergie = 5, AOE(20) à nv(a, 1.8, \"Ultra\"), puis +2 tours à chaque Stupéfaction existante (E4 : pose la Stupéfaction sur les autres, à 100 % de chances de base), puis servalTalent, mom(), tribbieFua().",
+      "statut": "exact",
+      "note": "Le surplus d'énergie au-delà de 100 est perdu (energy = 5).",
+      "source": "AvatarSkillConfig 110303 ; texte du jeu"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Accords galvaniques",
+      "jeu": "Après avoir attaqué, DGT de foudre additionnels = 72 % de l'ATQ (79,2 % avec E5) sur tous les ennemis stupéfiés.",
+      "sim": "servalTalent : pour chaque emplacement portant « choc:serval », coup nv(a, 0.72, \"Talent\") × ATQ, kind other, sans robustesse. Appelé à la fin de l'ATQ normale, de la compétence et de l'ultime.",
+      "statut": "approche",
+      "note": "Ne reconnaît que la Stupéfaction de sa compétence (« choc:serval ») : la Stupéfaction posée par la technique (« choc:servalT ») ne déclenche pas le talent.",
+      "source": "AvatarSkillConfig 110304 ; texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Bonsoir Belobog",
+      "jeu": "Engage le combat. DGT de foudre = 50 % de l'ATQ sur un ennemi aléatoire, et Stupéfaction de 3 tours sur tous les ennemis (100 % de chances de base), 50 % de l'ATQ de DGT au début de chaque tour. Robustesse 20.",
+      "sim": "TECHNIQUES.serval : Stupéfaction 50 % ATQ, 3 tours, clé choc:serval:* (même clé que la compétence).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : clé unifiée (plus de DoT en double).",
+      "source": "AvatarSkillConfig 110307 (params [1, 0.5, 3, 0.5], robustesse 20)"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Rock 'n' roll",
+      "jeu": "+20 % de chances de base de stupéfier la cible ennemie attaquée avec la compétence.",
+      "sim": "KITS.serval.turn : chances de la compétence +20 % (trace) sur la cible attaquée seulement.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : bonus limité à la cible principale.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Vibration des cordes",
+      "jeu": "Régénère 15 d'énergie au début du combat.",
+      "sim": "make : énergie de départ 65 (50 % de 100 + 15), ou 50 si la trace est décochée.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Maniaque",
+      "jeu": "ATQ +20 % pendant 2 tours après avoir vaincu un ennemi.",
+      "sim": "À la mort d'un ennemi tué par Serval : buffs.servalManiaque = 2 ; hit() ajoute +20 % d'ATQ de base tant que le buff dure.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "Taux CRIT +18,7 % (2,7 + 2,7 + 4 + 4 + 5,3), Effet de résistance (EHR) +18 % (4 + 6 + 8), RÉS aux effets +10 % (4 + 6).",
+      "sim": "Pas dans battle.js : appliquées au panneau du perso par ui/persos.js (cases m201 à m210). Données : traces-jeu.js TRACES_JEU[1103].",
+      "statut": "exact",
+      "source": "traces-jeu.js, persos.json statsTraces"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Écho",
+      "jeu": "L'ATQ normale inflige 60 % de ses DGT à un ennemi adjacent aléatoire de la cible.",
+      "sim": "Branche ATQ normale : coup supplémentaire nv(a, 1, \"Normal\") × 0,6 sur L ou R, kind other, robustesse 0.",
+      "statut": "approche",
+      "note": "Le coup d'écho ne reçoit pas le +30 % DGT d'E6 et sa robustesse (0) n'est pas vérifiée.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Encore !",
+      "jeu": "Chaque déclenchement du talent régénère 4 d'énergie.",
+      "sim": "servalTalent : +4 d'énergie pour chaque ennemi stupéfié touché.",
+      "statut": "approche",
+      "note": "Le code compte 4 par ennemi touché (jusqu'à 12 avec 3 ennemis) ; le jeu peut compter 4 par déclenchement du talent. À vérifier.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Battements mécaniques",
+      "jeu": "Compétence +2 niveaux (max 15), ATQ normale +1 niveau (max 10).",
+      "sim": "nv() : compétence 154 % / 66 %, Stupéfaction 114,4 % ; ATQ normale 110 %.",
+      "statut": "exact",
+      "source": "niveaux-comp.js 110302 / 110301"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Faites du bruit !",
+      "jeu": "L'ultime a 100 % de chances de base de stupéfier un ennemi qui ne l'est pas déjà, comme la compétence.",
+      "sim": "servalUlt : si E(a, 4) et pas de Stupéfaction, appliqueSi(chance 1) puis servalChoc.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Le plus gros son de Belobog !",
+      "jeu": "Ultime +2 niveaux (max 15), talent +2 niveaux (max 15).",
+      "sim": "nv(a, 1.8, \"Ultra\") → 194,4 % ; nv(a, 0.72, \"Talent\") → 79,2 %.",
+      "statut": "exact",
+      "source": "niveaux-comp.js 110303 / 110304"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Une chanson qui envoie du lourd !",
+      "jeu": "Les DGT de Serval +30 % sur les ennemis stupéfiés.",
+      "sim": "servalChoc : DoT de Stupéfaction ×1,3 si E6 ; servalTalent : +30 % ; écho d'E1 : dmg_bonus 0,3 si l'ennemi touché est stupéfié.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : E6 appliqué aux DoT et à l'écho.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ex",
+      "groupe": "Eidolons",
+      "titre": "Eidolon d'affinité Ex",
+      "jeu": "Aucun eidolon d'affinité Ex pour ce perso (ex-eidolons.json ne couvre que 1204, 1213 et 1308).",
+      "sim": "Sans objet.",
+      "statut": "info",
+      "source": "ex-eidolons.json"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 100. Gains : ATQ normale 20, compétence 30, ultime 5. A4 : +15 au début du combat. E2 : +4 par déclenchement du talent.",
+      "sim": "ecost 100, départ 65. Gains 20 / 30 / 5 comme le jeu. Aucun gain en recevant un coup n'est codé dans le combat simple.",
+      "statut": "approche",
+      "note": "Pas d'énergie en étant frappée ; surplus perdu à l'ultime.",
+      "source": "AvatarConfig 1103 ; AvatarSkillConfig (SPBase)"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse de base",
+      "jeu": "VIT de base 104.",
+      "sim": "VIT_ATQ.serval = [104, true].",
+      "statut": "exact",
+      "source": "persos.json base80.spd"
+    },
+    {
+      "cle": "stupefaction",
+      "groupe": "Particularités",
+      "titre": "Stupéfaction (DoT de foudre)",
+      "jeu": "2 tours, DGT au début de chaque tour de l'ennemi ; chance de base 80 % (résistée par l'ennemi) ; l'ultime allonge de 2 tours.",
+      "sim": "DoT « choc:serval:<emplacement> » (dots), tic via dotsTick au début du tour du boss, tours -1 à chaque tic ; réapplication = remise à 2 tours.",
+      "statut": "exact",
+      "source": "texte du jeu ; battle.js dotsTick"
+    }
+  ]
+}

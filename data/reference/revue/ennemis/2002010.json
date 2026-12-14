@@ -1,0 +1,66 @@
+{
+ "id": "2002010",
+ "nom": "Patrouilleur des Chevaliers des nuages",
+ "groupe": "Fiction pure — saison actuelle",
+ "sous": "Fiction pure « Fiction devenue réalité » : étage 1 (55) moitié 2 vague 2 (20 dans la liste de renforts), étage 3 (75) moitié 2 vague 2 (59 dans la liste de renforts)",
+ "maj": "2026-12-14",
+ "resume": "Sbire (niveaux 55, 75) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Lame des nuages ». Bilan de la fiche : 2 exact, 2 approché, 0 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : MinionLv2 (sbire). niveau 55 : PV 5 570, ATQ 143,1, DÉF 750, VIT 120, robustesse 20, RÉS aux effets 12 % | niveau 75 : PV 18 079, ATQ 345,8, DÉF 950, VIT 132, robustesse 20, RÉS aux effets 20 %. Faiblesses : feu, vent, imaginaire. RÉS élémentaires (hors faiblesses) : physique 20 %, glace 20 %, foudre 20 %, quantique 20 %.",
+   "sim": "Le code lit directement ces valeurs (Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial) — battle.js class Ennemi (l.10399). Il n'utilise PAS la DÉF du fichier : il la recalcule avec le niveau (DÉF = 200 + 10 × niveau), ce qui redonne exactement la valeur du jeu pour tous les niveaux listés. Les DGT reçus sont multipliés par le calage global du mode (calage.json : chaos ×1,5 ; fiction ×1,25 ; arbitrage ×3), noté dans calage.json « ne devrait pas exister ».",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_Common_SequenceThree_AI.json. Séquence d'IA (AISkillSequence) : « Lame des nuages » (en boucle). IA « séquence » : l'ennemi joue ces capacités dans l'ordre, une par action.",
+   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste « sequence » du jeu, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Lame des nuages ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_Common_SequenceThree_AI.json + data/modes/ennemis.json"
+  },
+  {
+   "cle": "coup-200201001",
+   "groupe": "Coups",
+   "titre": "Lame des nuages",
+   "jeu": "« Lame des nuages » — Inflige des DGT de vent mineurs à une cible unique avec de fortes chances d'augmenter légèrement les DGT qu'elle subit. Élément : vent. Cible (donnée du jeu) : unique. Paramètres du jeu : [2,5, 1, 2, 0,25] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
+   "sim": "Jouée dans le cycle simulé (position 1/1). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,5 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (vent) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "approche",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
+   "note": "effets du texte non simulés : « avec de fortes chances d'augmenter légèrement les DGT qu'elle subit »"
+  },
+  {
+   "cle": "internes",
+   "groupe": "Particularités",
+   "titre": "Capacités internes sans nom ni texte",
+   "jeu": "Le jeu définit aussi des capacités techniques sans texte : 200201002 (Skill02, élément aucun, paramètres [0,36], énergie 0), 200201003 (PassiveSkill01, élément aucun, paramètres [], énergie 0), 200201004 (Skill03, élément physique, paramètres [3,5], énergie 15).",
+   "sim": "Le code les traite comme n'importe quelle capacité : il ne joue que celles qui ont un élément et un 1er paramètre > 0 et qui figurent dans la séquence/liste ; sinon elles sont ignorées.",
+   "statut": "info",
+   "source": "data/modes/capacites.json"
+  },
+  {
+   "cle": "apparition",
+   "groupe": "Particularités",
+   "titre": "Où il apparaît (saisons actuelles)",
+   "jeu": "Fiction pure « Fiction devenue réalité » : étage 1 (55) moitié 2 vague 2 (20 dans la liste de renforts), étage 3 (75) moitié 2 vague 2 (59 dans la liste de renforts).",
+   "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
+   "statut": "info",
+   "source": "data/modes/*.json"
+  },
+  {
+   "cle": "fiction-renfort",
+   "groupe": "Particularités",
+   "titre": "Rôle en Fiction pure (renfort)",
+   "jeu": "Ce sbire figure dans une longue liste de renforts (30 à 119 unités par vague) qui entrent 5 par 5 sur le terrain tant que l'élite lié n'est pas vaincu.",
+   "sim": "Le code remplit le terrain avec 5 unités et fait entrer la suivante à chaque mort (remplir, battle.js l.10561) ; la liste recommence quand elle est vide (battle.js mort l.10844).",
+   "statut": "approche",
+   "note": "le nombre exact de renforts du jeu n'est pas vérifié ici ; le code relit la liste du fichier de saison",
+   "source": "data/modes/fiction.json"
+  }
+ ]
+}

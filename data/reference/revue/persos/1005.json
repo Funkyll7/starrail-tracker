@@ -38,9 +38,9 @@
       "groupe": "Compétences",
       "titre": "Talent — Douce mais cruelle",
       "jeu": "Quand un coéquipier attaque une cible ennemie, Kafka lance tout de suite 1 ATQ de suivi : foudre 140 % ATQ sur la cible principale (159,6 % au niv. 12), 100 % de chances de base d'appliquer Stupéfaction 2 tours. Jusqu'à 2 déclenchements ; 1 charge rendue à la fin du tour de Kafka. Énergie +10. Robustesse 30 (10 simulateur).",
-      "sim": "battle.js hit() (≈ l.1303) : après toute attaque d'un autre perso (hors DoT), si k.fua > 0 : k.fua -= 1 et kafkaSuivi(cible principale) = hit 1,4 ATQ (kind \"fua\", rob. 10) + stupefier + E1 + (A6) detoner(0,8) sur la cible + 10 énergie. Départ : 2 charges ; +1 (max 2) à la fin de chaque tour de Kafka et après chaque ultime.",
-      "statut": "approche",
-      "note": "Le déclenchement se fait à chaque appel de hit() d'un allié avec attack=true, pas une fois par action : une attaque alliée à plusieurs coups (plusieurs appels de hit) peut consommer les 2 charges d'un coup. À vérifier selon les kits des alliés. Le suivi sur « un coéquipier attaque » inclut bien les ATQ de suivi des autres.",
+      "sim": "ATQ de suivi 140 % sur la cible principale, 2 activations max, 1 rendue en fin de tour de Kafka ; une seule par attaque d'un coéquipier, même si l'attaque touche en plusieurs coups (clé d'action).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 (1.66.0) : avant, chaque coup d'une attaque en plusieurs coups consommait une activation.",
       "source": "texte du jeu"
     },
     {
@@ -78,9 +78,9 @@
       "groupe": "Traces",
       "titre": "A6 — Épines",
       "jeu": "Après un ultime, récupère 1 charge de l'ATQ de suivi du talent. De plus, l'ATQ de suivi explose tout de suite 80 % des DGT initiaux des DoT de la cible.",
-      "sim": "battle.js kafkaSuivi : si T(kafka,3), detoner(0,8, cible) après la pose de Stupéfaction. kafkaUlt : a.fua = min(2, a.fua+1) SANS vérifier la trace.",
-      "statut": "faux",
-      "note": "La charge rendue après l'ultime ne dépend pas de la trace A6 : décochée, Kafka la reçoit quand même (battle.js l.3459). Correctif dans ecarts/1005.md.",
+      "sim": "Après l'ultime, 1 activation d'ATQ de suivi rendue seulement si la trace A6 est débloquée (kafkaUlt).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 (1.66.0).",
       "source": "texte du jeu"
     },
     {

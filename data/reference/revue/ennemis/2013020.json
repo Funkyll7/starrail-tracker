@@ -1,0 +1,115 @@
+{
+ "id": "2013020",
+ "nom": "Envoyée spectrale aurumaton",
+ "groupe": "Mémoire du chaos — saison actuelle",
+ "sous": "Mémoire du chaos « Écho des ténèbres » : étage 1 (68) moitié 2 vague 1, étage 1 (68) moitié 2 vague 2, étage 4 (75) moitié 2 vague 1, étage 4 (75) moitié 2 vague 2",
+ "maj": "2026-12-14",
+ "resume": "Élite (niveaux 68, 75) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Analyse et jugement ». Bilan de la fiche : 2 exact, 2 approché, 5 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). niveau 68 : PV 96 573, ATQ 416,3, DÉF 880, VIT 132, robustesse 100, RÉS aux effets 27,2 % | niveau 75 : PV 147 981, ATQ 494,1, DÉF 950, VIT 132, robustesse 100, RÉS aux effets 30 %. Faiblesses : physique, foudre, imaginaire. RÉS élémentaires (hors faiblesses) : feu 20 %, glace 20 %, vent 20 %, quantique 20 %.",
+   "sim": "Le code lit directement ces valeurs (Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial) — battle.js class Ennemi (l.10399). Il n'utilise PAS la DÉF du fichier : il la recalcule avec le niveau (DÉF = 200 + 10 × niveau), ce qui redonne exactement la valeur du jeu pour tous les niveaux listés. Les DGT reçus sont multipliés par le calage global du mode (calage.json : chaos ×1,5 ; fiction ×1,25 ; arbitrage ×3), noté dans calage.json « ne devrait pas exister ».",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W2_Valkyrie02_00_AI.json. Séquence d'IA (AISkillSequence) : « Analyse et jugement » (en boucle). Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01 (score 0.5) — si (W2_Valkyrie02_00_AICounter = 1) : utilise « Analyse et jugement » || UseSkill02 (score 0.5) — si (W2_Valkyrie02_00_AICounter = 2) : choisit la cible de « Mandat divin » (MCommon_Shake) ; utilise « Conjuration » || UseSkill02-2 (score 0.5) — si (W2_Valkyrie02_00_AICounter = 3) : utilise « Conjuration » || UseSkill03 (score 0.5) — si (W2_Valkyrie02_00_AICounter = 4) : W2_Valkyrie02_00_AICounter := 1 ; utilise « Yin Yang inversés » || UseSkill04 (score 0.75) — si (lui-même a l'effet MMonster_W2_Valkyrie02_00_DynamicAI_ToastAndEffect) : choisit la cible de « Mandat divin » (MMonster_W2_Valkyrie02_00_Skill04_Target) ; si W2_Valkyrie02_00_Skill04_Target a l'effet MCommon_Shake alors [utilise « Mandat divin »] sinon [utilise « Mandat divin »]",
+   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste « sequence » du jeu, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Analyse et jugement ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
+   "statut": "approche",
+   "source": "Config/ConfigAI/Monster_W2_Valkyrie02_00_AI.json + data/modes/ennemis.json",
+   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+  },
+  {
+   "cle": "coup-201302001",
+   "groupe": "Coups",
+   "titre": "Analyse et jugement",
+   "jeu": "« Analyse et jugement » — Inflige des DGT physiques à une cible unique. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
+   "sim": "Jouée dans le cycle simulé (position 1/1). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 3 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166"
+  },
+  {
+   "cle": "coup-201302002",
+   "groupe": "Coups",
+   "titre": "Conjuration",
+   "jeu": "« Conjuration » — Inflige des DGT physiques à une cible unique, et a de fortes chances de lui infliger Réverbération. Quand les cibles affectées par Réverbération subissent une attaque, elles entrent en Forte réverbération et l'état Réverbération est dissipé. Les cibles affectées par Forte réverbération ne peuvent pas agir. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [3,6, 0,7, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
+   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
+   "statut": "absent",
+   "source": "data/modes/capacites.json",
+   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+  },
+  {
+   "cle": "coup-201302003",
+   "groupe": "Coups",
+   "titre": "Yin Yang inversés",
+   "jeu": "« Yin Yang inversés » — Inflige des DGT physiques à toutes les cibles, avec des chances de leur infliger Réverbération. Élément : physique. Cible (donnée du jeu) : tous. Paramètres du jeu : [3, 0,35, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
+   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
+   "statut": "absent",
+   "source": "data/modes/capacites.json",
+   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+  },
+  {
+   "cle": "coup-201302004",
+   "groupe": "Coups",
+   "titre": "Mandat divin",
+   "jeu": "« Mandat divin » — Inflige des DGT physiques massifs à un allié unique. Si la cible est affectée par Forte réverbération, elle subit des DGT physiques supplémentaires, et l'état Forte réverbération est dissipé. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [4, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 20.",
+   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
+   "statut": "absent",
+   "source": "data/modes/capacites.json",
+   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+  },
+  {
+   "cle": "passif-201302005",
+   "groupe": "Passifs et phases",
+   "titre": "Passif — Mandat spirituel",
+   "jeu": "« Mandat spirituel » — Lorsqu'il y a des cibles affectées par Forte réverbération sur le champ de bataille, verrouille ces cibles et utilise Mandat divin sur elles lors de la prochaine action. Élément : physique. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
+   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
+   "statut": "absent",
+   "source": "data/modes/capacites.json"
+  },
+  {
+   "cle": "coup-201302006",
+   "groupe": "Coups",
+   "titre": "Mandat divin",
+   "jeu": "« Mandat divin » — Inflige des DGT physiques massifs à un allié unique. Si la cible est affectée par Forte réverbération, elle subit des DGT physiques supplémentaires, et l'état Forte réverbération est dissipé. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [4] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
+   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
+   "statut": "absent",
+   "source": "data/modes/capacites.json",
+   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+  },
+  {
+   "cle": "apparition",
+   "groupe": "Particularités",
+   "titre": "Où il apparaît (saisons actuelles)",
+   "jeu": "Mémoire du chaos « Écho des ténèbres » : étage 1 (68) moitié 2 vague 1, étage 1 (68) moitié 2 vague 2, étage 4 (75) moitié 2 vague 1, étage 4 (75) moitié 2 vague 2.",
+   "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
+   "statut": "info",
+   "source": "data/modes/*.json"
+  },
+  {
+   "cle": "turbulence",
+   "groupe": "Particularités",
+   "titre": "Turbulence mémorielle (bénédiction de l'étage, Chaos)",
+   "jeu": "La bénédiction « Turbulence mémorielle » inflige, au début de chaque cycle, des DGT réels à une cible ennemie aléatoire par frappe accumulée (max 15). Les données du jeu n'indiquent pas ici la part des PV retirée par frappe.",
+   "sim": "Le code (benedictionCycle, battle.js l.10369 ; TURBULENCE_PCT l.10274) retire par frappe 2 % des PV max à cet ennemi (élite ; barème du code : sbire 12 %, élite 2 %, boss 1,2 %).",
+   "statut": "approche",
+   "note": "les pourcentages 12 % / 2 % / 1,2 % sont des valeurs du code dont la source n'est pas citée dans ce dossier ; à confirmer",
+   "source": "battle.js TURBULENCE_PCT"
+  },
+  {
+   "cle": "cible-elite",
+   "groupe": "Particularités",
+   "titre": "Priorité de ciblage et PV total",
+   "jeu": "Les ennemis du jeu sont ciblés par le joueur librement ; aucune règle de priorité dans les données.",
+   "sim": "Le simulateur choisit la cible principale : les élites d'abord, puis le plus de PV (choisirCible, battle.js l.10609).",
+   "statut": "info",
+   "source": "battle.js"
+  }
+ ]
+}

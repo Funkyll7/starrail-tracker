@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie } from "../assets/js/domain/sim/modes.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
-const DATA = { ennemis: D("ennemis"), capacites: D("capacites"), calage: D("calage") };
+const DATA = { ennemis: D("ennemis"), capacites: D("capacites"), calage: D("calage"), ia: D("ia") };
 const compte = JSON.parse(readFileSync(`${R}data/compte.json`));
 let ko = 0;
 const verif = (ok, msg) => { console.log(`${ok ? "ok " : "KO "} ${msg}`); if (!ok) ko += 1; };

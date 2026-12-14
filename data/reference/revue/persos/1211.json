@@ -1,0 +1,170 @@
+{
+  "id": "1211",
+  "nom": "Bailu",
+  "cleSim": "bailu",
+  "maj": "2026-12-14",
+  "resume": "Rôle : soigneuse. Le simulateur modélise bien les soins de la compétence et de l'ultime, la Revigoration et ses soins de talent, les traces et E1-E4 ; le sauvetage au coup fatal (talent, E6) est absent.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Diagnostic musclé",
+      "jeu": "100 % de l'ATQ en DGT de foudre à un ennemi (niv. 6/6). Robustesse : 10. Énergie : 20.",
+      "sim": "battle.js KITS.bailu / bailuSoin / bailuUlt.turn : ATQ × nv(1) en foudre (lumière dans le code), 10 de robustesse, +20 énergie, si le soin n'est pas jugé utile.",
+      "statut": "exact",
+      "note": "Choisie quand l'allié le plus bas a ≥ 60 % de PV ou s'il n'y a pas de PC.",
+      "source": "texte du jeu + AvatarSkillConfig 121101"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Chanter parmi les nuages",
+      "jeu": "Soigne un allié de 11,7 % des PV max de Bailu + 312, puis soigne 2 fois des alliés au hasard ; chaque soin suivant diminue de 15 % (niv. 10/10). Énergie : 30. Coûte 1 PC.",
+      "sim": "Soin de l'allié le plus bas, puis 2 soins sur des alliés au hasard, facteur ×0,85 à chaque étape (donc 100 %, 85 %, 72 %), soins × (1 + bonus de soins + E2). +30 énergie, 1 PC.",
+      "statut": "exact",
+      "note": "Lancée seulement si l'allié le plus bas est < 60 % de PV (ou en surplus de PV) ; sinon ATQ normale.",
+      "source": "texte du jeu + AvatarSkillConfig 121102"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Foudroyés par la félicité",
+      "jeu": "Énergie max 100. Soigne tous les alliés de 13,5 % des PV max de Bailu + 360. Accorde Revigoration aux alliés qui n'en ont pas, prolonge d'1 tour les autres (2 tours max, non cumulable) (niv. 10/10). Énergie après ultime : +5.",
+      "sim": "bailuUlt : soin nv(0,135)+nv(360) à tous, revig = min(2, revig + 2), revigN = 2 (3 avec A4), E2 posée, énergie remise à 5.",
+      "statut": "approche",
+      "note": "Le code donne 2 tours de Revigoration même à ceux qui en ont déjà (le texte : +1 tour, plafond 2). Le compte à rebours est tenu aux tours de Bailu, pas à ceux de chaque allié.",
+      "source": "texte du jeu + AvatarSkillConfig 121103"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Gourde d'élixir",
+      "jeu": "Un allié revigoré qui est touché récupère 5,4 % des PV max de Bailu + 144 (2 fois max). Quand un allié subit un coup fatal, il ne tombe pas : Bailu le soigne de 18 % de ses PV max + 480 (1 fois par combat).",
+      "sim": "coupFatal : un coéquipier frappé d'un coup fatal est soigné de 18 % des PV max de Bailu + 480 (nv) au lieu de tomber, 1 fois par combat (E6 : 2) ; Revigoration : soin 5,4 % + 144, 2 fois.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : sauvetage au coup fatal (mode rencontre).",
+      "source": "texte du jeu + AvatarSkillConfig 121104"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Flânerie sous la pluie",
+      "jeu": "Tous les alliés sont revigorés 2 tours au début du combat.",
+      "sim": "TECHNIQUES.bailu (l. 10214) : revig = 2 et revigN pour tous.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Analectes du Qihuang",
+      "jeu": "Un soin au-delà des PV max : PV max de la cible +10 % pendant 2 tours.",
+      "sim": "bailuSoin : x.max += 10 % 2 tours quand le soin dépasse les PV manquants (retiré en fin de durée, l. 8770).",
+      "statut": "approche",
+      "note": "Condition « soin supérieur aux PV manquants » : le jeu parle de soin au-delà du maximum (sur-soin) ; équivalent.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Ichor vidyadharien",
+      "jeu": "Revigoration peut se déclencher 1 fois de plus.",
+      "sim": "revigN = 3 au lieu de 2.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Bénédiction aquatique",
+      "jeu": "Les personnages revigorés subissent 10 % de DGT en moins.",
+      "sim": "reducSubie (l. 1981) : ×0,9 si revig > 0.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "PV +28 % (4 + 4 + 6 + 6 + 8), DÉF +22,5 % (5 + 7,5 + 10), RÉS aux effets +10 % (4 + 6).",
+      "sim": "Appliquées par profils.js (ajusterMineures).",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Eau d'ambroisie",
+      "jeu": "Si l'allié est à PV max quand Revigoration se termine, il récupère 8 d'énergie.",
+      "sim": "turn() : à la fin de revig, si PV pleins, gain(x, 8) (avec RTE de l'allié).",
+      "statut": "approche",
+      "note": "Évalué aux tours de Bailu, pas à la fin réelle de l'effet chez l'allié.",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Repos sylphique",
+      "jeu": "Après l'ultime, soins de Bailu +15 % pendant 2 tours.",
+      "sim": "buffs.bailuE2 = 2 (tours de Bailu) ; +0,15 dans bailuSoin.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Opulence omnisciente",
+      "jeu": "Compétence +2 niveaux, talent +2 niveaux (max 15).",
+      "sim": "nv() : soin de la compétence et du talent aux niveaux 12.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Suppression du mal",
+      "jeu": "Les soins de la compétence donnent +10 % de DGT au bénéficiaire, 2 tours, 3 cumuls max.",
+      "sim": "KITS.bailu.turn : chaque bénéficiaire des 3 soins de la compétence reçoit DGT +10 % 2 tours, 3 cumuls.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : bonus donné à chaque bénéficiaire.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Inquiétudes oubliées",
+      "jeu": "Ultime +2 niveaux, ATQ normale +1 (max 15 / 10).",
+      "sim": "nv() : ultime 14,4 % + 400,5 ; ATQ normale 110 %.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Mucus de divinité draconique",
+      "jeu": "Le talent de sauvetage peut se déclencher 1 fois de plus par combat.",
+      "sim": "coupFatal : 2 sauvetages par combat avec E6.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)",
+      "note": "Corrigé le 2026-12-14 : E6 codé (mode rencontre)."
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 100, départ 50 %. ATQ normale +20, compétence +30, ultime +5.",
+      "sim": "ecost 100, départ 50, mêmes gains.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 1211"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 98.",
+      "sim": "VIT_ATQ.bailu = [98, false] (ses soins dépendent des PV).",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    }
+  ]
+}

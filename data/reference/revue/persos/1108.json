@@ -1,0 +1,169 @@
+{
+  "id": "1108",
+  "nom": "Sampo",
+  "cleSim": "sampo",
+  "maj": "2026-12-14",
+  "resume": "Sous-DPS vent (Nihilité) à dégâts sur la durée : Faille du vent (5 cumuls, 52% de l'ATQ par cumul), compétence rebondissante, ultime qui augmente les DoT subis. Le simulateur code bien les valeurs. Écarts : énergie de la compétence (+30 au lieu de +6), E2 absent, E4 appliqué une seule fois, vulnérabilité d'ultime non liée au niveau.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Lames éblouissantes",
+      "jeu": "DGT de vent = 100% de l'ATQ sur un ennemi (niv. 6). Énergie +20, robustesse 10, +1 PC.",
+      "sim": "KITS.sampo.turn (else) : nv(1, Normal), robustesse 10, +1 PC, +20 énergie, jet de Faille du vent.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 110801"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Amour rebondissant",
+      "jeu": "DGT de vent 56% de l'ATQ sur un ennemi, puis 4 instances supplémentaires de 56% sur des ennemis aléatoires. Énergie +6. Robustesse affichée 10. Coûte 1 PC.",
+      "sim": "KITS.sampo.turn : 5 coups de nv(0,56, BPSkill) (le 1er sur le boss), robustesse 5 par coup, jet de Faille à chaque coup, +30 énergie.",
+      "statut": "faux",
+      "note": "Énergie : +30 dans le code, +6 dans le jeu (SPBase 6). Robustesse : 25 au total contre 10 affichés (à confirmer coup par coup).",
+      "source": "AvatarSkillConfig 110802 (SPBase 6, StanceDamageDisplay 10)"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Cadeau surprise",
+      "jeu": "Coût 120. DGT de vent 160% de l'ATQ sur tous les ennemis, avec 100% de chances de base d'augmenter de 30% les DGT sur la durée subis, 2 tours. Énergie +5. Robustesse 20.",
+      "sim": "sampoUlt : 160 % sur tous ; jet appliqueSi (100 % de base) pour « DoT subis +nv(30 %) » 2 tours (g.dotVuln, g.dotVulnV) ; Faille sur tous.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : jet d'application et niveau de la vulnérabilité.",
+      "source": "texte du jeu + AvatarSkillConfig 110803"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Dague de bourrasque (Faille du vent)",
+      "jeu": "Chaque attaque a 65% de chances de base de poser Faille du vent 3 tours : DGT de vent sur la durée de 52% de l'ATQ au début de chaque tour, cumulable 5 fois.",
+      "sim": "sampoFaille : jet appliqueSi(0,65) par coup et par cible ; DoT 'faille:sampo:<cible>' avec cumuls (5 max), DGT = cumuls x 0,52 x ATQ (+0,15 E6), 3 tours (4 avec A2). Un nouveau cumul rafraîchit la durée.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Éblouissement",
+      "jeu": "Aveugle les ennemis de la zone ; en entrant en combat contre un ennemi aveuglé : action de tous les ennemis retardée de 25% (100% fixe).",
+      "sim": "battle.js ~10194 : action du boss et de l'armure retardée de 25%.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Piège",
+      "jeu": "Durée de Faille du vent +1 tour.",
+      "sim": "tours = 4 si T(1).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Position défensive",
+      "jeu": "+10 énergie supplémentaires à l'utilisation de l'ultime.",
+      "sim": "sampoUlt : s.gain(a, 10) si T(2).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Pimenter les choses",
+      "jeu": "Les ennemis sous Faille du vent infligent 15% de DGT en moins à Sampo.",
+      "sim": "battle.js ~1996 : DGT subis x0,85 si le boss a une Faille.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "Total : ATQ +28%, EHR +18%, RÉS aux effets +10%.",
+      "sim": "profils.js ajusterMineures (atk_pct sur la base, ehr, res) ; valeurs conformes. Les DGT de vent ne figurent pas dans les nœuds.",
+      "statut": "exact",
+      "source": "TRACES_JEU[1108]"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Amour grandissant",
+      "jeu": "Compétence : 1 instance de DGT supplémentaire sur un ennemi aléatoire.",
+      "sim": "6 coups avec E1.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Enthousiasme contagieux",
+      "jeu": "Vaincre un ennemi sous Faille du vent : 100% de chances de base de poser 1 cumul de Faille à tous les ennemis.",
+      "sim": "Non codé.",
+      "statut": "absent",
+      "note": "Sans effet contre un boss seul ; utile avec adds.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Joli cachet !",
+      "jeu": "Compétence +2 (max 15), ATQ normale +1 (max 10).",
+      "sim": "nv(0,56, BPSkill), nv(1, Normal).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Amour, gloire et... haine",
+      "jeu": "Quand la compétence touche un ennemi ayant 5 cumuls de Faille, il subit aussitôt 8% des DGT de Faille actuels.",
+      "sim": "KITS.sampo.turn : à chaque coup de la compétence sur un ennemi à 5 cumuls de Faille, dotFrappe(Faille, 0,08).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : E4 appliqué à chaque coup.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — TRÈS gros cachet !",
+      "jeu": "Ultime +2 (max 15), talent +2 (max 15).",
+      "sim": "nv(1,6, Ultra), nv(0,65 / 0,52, Talent). La vulnérabilité aux DoT de l'ultime reste à 0,3.",
+      "statut": "approche",
+      "note": "0,3 en dur (0,35 au niv. 15).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Envol des dépenses",
+      "jeu": "Multiplicateur de Faille du vent +15%.",
+      "sim": "mult par cumul = 0,52 + 0,15.",
+      "statut": "approche",
+      "note": "Ajouté en points (+15 points) ; une lecture relative donnerait 0,52 x 1,15.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Max 120. ATQ normale +20, compétence +6, ultime +5 (+10 avec A4).",
+      "sim": "Départ 60. +20 / +30 (erreur) / ultime remis à 5 (+10 A4).",
+      "statut": "faux",
+      "note": "Compétence +30 au lieu de +6.",
+      "source": "AvatarSkillConfig 11080x"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 102.",
+      "sim": "VIT_ATQ.sampo = [102, true].",
+      "statut": "exact",
+      "source": "persos.json"
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+ "id": "402302001",
+ "nom": "Pégase sélène",
+ "groupe": "Mémoire du chaos — saison actuelle",
+ "sous": "Mémoire du chaos « Écho des ténèbres » : étage 1 (68) moitié 1 vague 2",
+ "maj": "2026-12-14",
+ "resume": "Élite (niveau 68) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Création de l'éclat lunaire » → « Triple croissant de lune » → « Double premier croissant » → « Six pleines lunes ». Bilan de la fiche : 2 exact, 3 approché, 0 absent, 2 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). niveau 68 : PV 128 763, ATQ 416,3, DÉF 880, VIT 110, robustesse 160, RÉS aux effets 27,2 %. Faiblesses : feu, quantique, imaginaire. RÉS élémentaires (hors faiblesses) : physique 20 %, glace 20 %, foudre 20 %, vent 20 %.",
+   "sim": "Le code lit directement ces valeurs (Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial) — battle.js class Ennemi (l.10399). Il n'utilise PAS la DÉF du fichier : il la recalcule avec le niveau (DÉF = 200 + 10 × niveau), ce qui redonne exactement la valeur du jeu pour tous les niveaux listés. Les DGT reçus sont multipliés par le calage global du mode (calage.json : chaos ×1,5 ; fiction ×1,25 ; arbitrage ×3), noté dans calage.json « ne devrait pas exister ».",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W4_Unicorn_00_AI.json. Aucune séquence fixe dans les données : le choix des capacités est décrit par l'IA ci-dessous. Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : Decision01 (score 0.5) — si (AIFlag = 1) : AIFlag := 2 ; utilise « Création de l'éclat lunaire » || Decision05 (score 0.5) — si (AIFlag = 5) : AIFlag := 1 ; utilise « Triple croissant de lune » || Decision04 (score 0.5) — si (AIFlag = 4) : AIFlag := 5 ; utilise « Création de l'éclat lunaire » || Decision02 (score 0.5) — si (AIFlag = 2) : AIFlag := 3 ; utilise « Double premier croissant » || Decision03 (score 0.5) — si (AIFlag = 3) : choisit la cible de « Six pleines lunes » (MMonster_W4_Unicorn_00_SignOnAvatar) ; AIFlag := 4 ; utilise « Six pleines lunes »",
+   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste des capacités du jeu dans l'ordre des identifiants, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Création de l'éclat lunaire » → « Triple croissant de lune » → « Double premier croissant » → « Six pleines lunes ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
+   "statut": "approche",
+   "source": "Config/ConfigAI/Monster_W4_Unicorn_00_AI.json + data/modes/ennemis.json",
+   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+  },
+  {
+   "cle": "coup-402302001",
+   "groupe": "Coups",
+   "titre": "Création de l'éclat lunaire",
+   "jeu": "« Création de l'éclat lunaire » — Inflige des DGT quantiques mineurs à une cible désignée. Élément : quantique. Cible (donnée du jeu) : unique. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 5.",
+   "sim": "Jouée dans le cycle simulé (position 1/4). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 3 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (quantique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
+   "statut": "exact",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166"
+  },
+  {
+   "cle": "coup-402302002",
+   "groupe": "Coups",
+   "titre": "Triple croissant de lune",
+   "jeu": "« Triple croissant de lune » — Inflige des DGT quantiques mineurs à 3 cibles consécutives, en commençant par la droite de l'équipe, et applique la Marque d'Oronyx aux cibles touchées. Élément : quantique. Cible (donnée du jeu) : autre. Paramètres du jeu : [2,6] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
+   "sim": "Jouée dans le cycle simulé (position 2/4). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,6 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (quantique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "faux",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
+   "note": "le jeu touche 3 cibles consécutives (balayage depuis la gauche ou la droite) ; le code frappe UNE cible tirée selon l'aggro ; effets du texte non simulés : « en commençant par la droite de l'équipe, et applique la Marque d'Oronyx aux cibles touchées »"
+  },
+  {
+   "cle": "coup-402302003",
+   "groupe": "Coups",
+   "titre": "Double premier croissant",
+   "jeu": "« Double premier croissant » — Verrouille 2 cibles et entre dans l'état Double premier croissant. La capacité Six pleines lunes est utilisée lors de la prochaine action. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
+   "sim": "Jouée dans le cycle simulé (position 3/4) : le code verrouille une cible tirée selon l'aggro ; la prochaine attaque de l'ennemi vise cette cible. Aucun autre effet de la capacité n'est modélisé.",
+   "statut": "approche",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
+   "note": "seul le verrouillage est simulé ; l'état de charge / le reste du texte ne l'est pas"
+  },
+  {
+   "cle": "coup-402302004",
+   "groupe": "Coups",
+   "titre": "Six pleines lunes",
+   "jeu": "« Six pleines lunes » — Inflige des DGT quantiques aux cibles verrouillées et applique la Marque d'Oronyx aux cibles touchées. Élément : quantique. Cible (donnée du jeu) : autre. Paramètres du jeu : [4,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 20.",
+   "sim": "Jouée dans le cycle simulé (position 4/4). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 4,5 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (quantique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 20 ; verrouille aussi une cible (le code choisit une cible au hasard selon l'aggro et lui réserve la prochaine attaque)",
+   "statut": "faux",
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
+   "note": "le jeu vise des cibles précises (verrouillées / affectées) ; le code frappe une seule cible tirée au hasard selon l'aggro ; effets du texte non simulés : « et applique la Marque d'Oronyx aux cibles touchées »"
+  },
+  {
+   "cle": "internes",
+   "groupe": "Particularités",
+   "titre": "Capacités internes sans nom ni texte",
+   "jeu": "Le jeu définit aussi des capacités techniques sans texte : 402302005 (PassiveSkill01, élément aucun, paramètres [40, 1,5, 0,25], énergie 0), 402302006 (PassiveSkill02, élément aucun, paramètres [1,2, 1, 0,4, 1, 1,5], énergie 0).",
+   "sim": "Le code les traite comme n'importe quelle capacité : il ne joue que celles qui ont un élément et un 1er paramètre > 0 et qui figurent dans la séquence/liste ; sinon elles sont ignorées.",
+   "statut": "info",
+   "source": "data/modes/capacites.json"
+  },
+  {
+   "cle": "apparition",
+   "groupe": "Particularités",
+   "titre": "Où il apparaît (saisons actuelles)",
+   "jeu": "Mémoire du chaos « Écho des ténèbres » : étage 1 (68) moitié 1 vague 2.",
+   "sim": "Le simulateur charge ces vagues depuis chaos.json / fiction.json / arbitrage.json (Rencontre, battle.js l.10432).",
+   "statut": "info",
+   "source": "data/modes/*.json"
+  },
+  {
+   "cle": "turbulence",
+   "groupe": "Particularités",
+   "titre": "Turbulence mémorielle (bénédiction de l'étage, Chaos)",
+   "jeu": "La bénédiction « Turbulence mémorielle » inflige, au début de chaque cycle, des DGT réels à une cible ennemie aléatoire par frappe accumulée (max 15). Les données du jeu n'indiquent pas ici la part des PV retirée par frappe.",
+   "sim": "Le code (benedictionCycle, battle.js l.10369 ; TURBULENCE_PCT l.10274) retire par frappe 2 % des PV max à cet ennemi (élite ; barème du code : sbire 12 %, élite 2 %, boss 1,2 %).",
+   "statut": "approche",
+   "note": "les pourcentages 12 % / 2 % / 1,2 % sont des valeurs du code dont la source n'est pas citée dans ce dossier ; à confirmer",
+   "source": "battle.js TURBULENCE_PCT"
+  },
+  {
+   "cle": "cible-elite",
+   "groupe": "Particularités",
+   "titre": "Priorité de ciblage et PV total",
+   "jeu": "Les ennemis du jeu sont ciblés par le joueur librement ; aucune règle de priorité dans les données.",
+   "sim": "Le simulateur choisit la cible principale : les élites d'abord, puis le plus de PV (choisirCible, battle.js l.10609).",
+   "statut": "info",
+   "source": "battle.js"
+  }
+ ]
+}
