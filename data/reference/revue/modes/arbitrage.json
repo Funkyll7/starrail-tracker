@@ -1,0 +1,305 @@
+{
+ "id": "arbitrage",
+ "nom": "Arbitrage d'anomalie",
+ "maj": "2026-12-14",
+ "resume": "Arbitrage d'anomalie (saison 11 « Niveau caché », 10 « Retour aux sources »). Règles vérifiées sur les tables du jeu : 6 cycles (2 en Désespérance), 1er cycle de 300 AV, Chaos en milieu de partie à partir du cycle 3, PV / VIT / ATQ des ennemis (HardLevelGroup 3 × InfiniteEliteGroup), particularités et Corrosion niv. 4. Rien dans les règles n'explique un facteur ×2 : à F = 1, le simulateur perd les trois Cavaliers de la saison 11 et finit Échec et mat en 5 cycles (réel : ≤ 2 / 5-6 / 5-6 / 2).",
+ "capacites": [
+  {
+   "cle": "limite-cycles",
+   "groupe": "Règles du mode",
+   "titre": "Limite de cycles",
+   "jeu": "6 cycles pour un Cavalier (I à III) et pour Échec et mat ; 2 cycles pour Échec et mat : Désespérance (stellaire). Constantes ChallengePeak_Mob_Turn_Limit = 6, ChallengePeak_Boss_Turn_Limit = 6, ChallengePeak_HardBoss_Turn_Limit = 2.",
+   "sim": "modes.js simulerMoitie : cycles = niv.cycles (6 ou 2) ; limite en AV = fin du 1er cycle (300) + 100 × (cycles − 1) = 800 AV (6 cycles) ou 400 AV (2 cycles).",
+   "statut": "exact",
+   "source": "ExcelOutput/ChallengePeakCommonConst.json"
+  },
+  {
+   "cle": "premier-cycle",
+   "groupe": "Règles du mode",
+   "titre": "Premier cycle de 300 AV",
+   "jeu": "Le 1er cycle dure 300 AV (150 en Mémoire du chaos), puis 100 AV par cycle. Les AV ne sont pas remises à zéro quand une nouvelle vague arrive : ce qui reste du premier cycle est gardé pour la vague suivante.",
+   "sim": "battle.js Rencontre : finCycle = 300 en mode arbitrage, cycle suivant +100 ; nouvelleVague() ne touche pas au compteur pour l'arbitrage (seul le chaos remet 150).",
+   "statut": "exact",
+   "source": "wiki fandom Anomaly Arbitration ; icy-veins Anomaly Arbitration (4.6)"
+  },
+  {
+   "cle": "vagues",
+   "groupe": "Règles du mode",
+   "titre": "Vagues",
+   "jeu": "Un Cavalier a 2 vagues (2 élites, puis un demi-boss). Échec et mat de la saison 11 n'a qu'une vague (le boss seul, 3 phases) ; en saison 10 il en avait 2. Aucun remplacement des PV ni de l'énergie entre les vagues.",
+   "sim": "data/modes/arbitrage.json : vagues lues dans StageInfiniteGroup / StageInfiniteWaveConfig / StageInfiniteMonsterGroup (extraire_modes.py) ; le moteur enchaîne les vagues sans remise à zéro.",
+   "statut": "exact",
+   "source": "tables du jeu 4.7 (ChallengePeak*, StageConfig, StageInfinite*, InfiniteEliteGroup, HardLevelGroup)"
+  },
+  {
+   "cle": "comptage-cycles",
+   "groupe": "Règles du mode",
+   "titre": "Comptage des cycles d'une victoire",
+   "jeu": "« Remporter la victoire en N cycles ou moins ». Gagner pendant le 1er cycle compte 0 cycle écoulé (cadre rare « 0 cycle »).",
+   "sim": "modes.js : cycles écoulés = numéro du cycle de la victoire − 1 (0 si gagné dans le 1er cycle) ; une défaite compte toute la limite (6). Les cycles du joueur (≤ 2, 5-6, 2) sont comparés à cette valeur.",
+   "statut": "approche",
+   "note": "Convention cohérente avec le calage du joueur (Échec et mat : 2 pour 2) mais non confirmée par le jeu sur les valeurs limites (gagner juste après 300 AV = 1 ou 2 ?).",
+   "source": "icy-veins (0 cycle) ; résultats du joueur"
+  },
+  {
+   "cle": "chaos-milieu",
+   "groupe": "Règles du mode",
+   "titre": "Chaos en milieu de partie (événement de combat 30502 / 30503)",
+   "jeu": "À partir du cycle 3, au début de chaque cycle, tous les alliés gagnent un cumul de « Chaos en milieu de partie » : DGT finaux infligés +50 % par cumul. Paramètres de l'événement : [0,5 ; 7 ; 4 ; 0,5] (0,5 = bonus par cumul ; 7 = compte à rebours de 6 cycles + 1 ; 4 = seuil, atteint au cycle 3). Désespérance (30504) : [0,5 ; 3 ; 0 ; 0], donc jamais déclenché en 2 cycles.",
+   "sim": "battle.js runRencontre : au début des cycles ≥ 3, enc.mayhem += 1 ; encCoup/facteurEnnemi : DGT × (1 + 0,5 × mayhem). Le calage F s'applique en plus.",
+   "statut": "exact",
+   "note": "Lecture du seuil (compte à rebours 7, seuil 4) faite sur l'expression de BattleEventAbility_ChallengePeakBattle_CountDown ; elle donne bien le cycle 3 et rejoint le texte du jeu et le wiki.",
+   "source": "BattleEventConfig 30502 / 30503 / 30504 ; BattleEventAbility_ChallengePeakBattle.json ; wiki"
+  },
+  {
+   "cle": "niveau-ennemis",
+   "groupe": "Règles du mode",
+   "titre": "Niveau des ennemis et multiplicateurs de stage",
+   "jeu": "Cavaliers : niveau 95. Échec et mat : niveau 100. Échec et mat : Désespérance : niveau 120. HardLevelGroup 3 pour tous les combats (niv. 95 : ATQ ×34,75, DÉF ×5,476, PV ×375,44, VIT ×1,32 ; niv. 100 : ATQ ×35,63, DÉF ×5,714, PV ×484,69, VIT ×1,32 ; niv. 120 : ATQ ×49,88, DÉF ×5,714, PV ×1 938,76, VIT ×1,5).",
+   "sim": "extraire_modes.py : stats = base du modèle × ratio du monstre × HardLevelGroup(groupe du stage, niveau) × InfiniteEliteGroup. Vérifié à la main sur Ascendante de la joie : PV 558 × 375,44 × 7,2 = 1 508 362 ; ATQ 18 × 34,75 × 1,1 = 688,1 ; DÉF 210 × 5,476 = 1 150.",
+   "statut": "exact",
+   "source": "tables du jeu 4.7 (ChallengePeak*, StageConfig, StageInfinite*, InfiniteEliteGroup, HardLevelGroup)"
+  },
+  {
+   "cle": "pv-ennemis",
+   "groupe": "Règles du mode",
+   "titre": "PV des ennemis",
+   "jeu": "PV = PV de base × modificateur du monstre × HardLevelGroup × ratio du groupe d'élite de la vague (InfiniteEliteGroup, par exemple ×7,2 et ×8 (Cavalier I), ×6,2 (Échec et mat), ×5,8 (Désespérance) ; ATQ ×1,1 sauf le boss de Désespérance). Les demi-boss et le boss ont plusieurs phases, chacune avec une barre de PV pleine.",
+   "sim": "pvMaxTotal() compte PV max × nombre de phases ; la Corrosion de la Voracité (niv. 4) ajoute son retour à 120 % (élite) / 180 % (boss) des PV d'origine, voir corruption.json.",
+   "statut": "exact",
+   "note": "Une inconnue : le jeu ne dit pas si la phase 2 de Yabuli a +100 % de PV max (hypothèse « wiki » de boss.json pvPhase2 = 2, absente des tables). À F = 1, avec ×1 au lieu de ×2, le Cavalier I de la saison 11 est gagné en 1 cycle à F = 1,5 au lieu de perdu.",
+   "source": "tables du jeu 4.7 (ChallengePeak*, StageConfig, StageInfinite*, InfiniteEliteGroup, HardLevelGroup) ; boss.json"
+  },
+  {
+   "cle": "vitesse-ennemis",
+   "groupe": "Règles du mode",
+   "titre": "Vitesse des ennemis",
+   "jeu": "VIT = VIT de base × modificateur × ratio HardLevelGroup (×1,32 niv. 95 et 100, ×1,5 niv. 120). Ex. Ascendante de la joie 190,1 ; Yabuli 237,6 ; Asat Pramad 184,8 (210 en Désespérance).",
+   "sim": "data/modes/ennemis.json (champ vit) ; le moteur les range par AV = 10 000 / VIT, avec le délai initial du modèle.",
+   "statut": "exact",
+   "source": "tables du jeu 4.7 (ChallengePeak*, StageConfig, StageInfinite*, InfiniteEliteGroup, HardLevelGroup)"
+  },
+  {
+   "cle": "degats-ennemis",
+   "groupe": "Règles du mode",
+   "titre": "Dégâts infligés aux persos",
+   "jeu": "DGT d'un ennemi = ATQ × multiplicateur de la capacité × facteur de DÉF (DÉF / (DÉF + 200 + 10 × niv ennemi)) × RÉS ; un ennemi ne fait pas de coup critique. Les boucliers absorbent ; Bain de sang, Restes corrompus et Fracture retirent des PV sans passer par le bouclier.",
+   "sim": "battle.js attaqueEnnemie() : mêmes termes ; Perforation (×3 ou ×5 si la cible a un bouclier), Stabilité, Interférence et Fracture lus par lireParticularites().",
+   "statut": "exact",
+   "note": "La formule est la bonne ; les écarts viennent du nombre d'actions des boss (IA lue dans les fichiers du jeu, mais ordre d'IA par phase et actions bonus des boss non vérifiés)."
+  },
+  {
+   "cle": "ko",
+   "groupe": "Règles du mode",
+   "titre": "KO des persos (réalisme)",
+   "jeu": "Bain de sang (Cavaliers I) : −500 PV (1 000 en Désespérance) au début de chaque tour allié, coup fatal possible. Sans soigneur, un perso à 3 600 – 4 900 PV tient 6 à 8 tours.",
+   "sim": "À F = 1, le Cavalier I de la saison 11 (Aha / Louve Niv. 999 / Yao Guang / Aventurine) dure 700 AV et les 4 persos tombent (KO 4). Sans Bain de sang, la même équipe gagne en 561 AV sans KO ; à F = 2 elle gagne en 322 AV sans KO. Les KO du simulateur viennent donc surtout d'un combat trop long, pas d'un excès de dégâts reçus.",
+   "statut": "approche",
+   "note": "À F = 1 les DGT alliés sont ~2× trop bas (voir « ecart-global »). Les KO du Cavalier I sont un effet de seuil du Bain de sang : ils disparaissent dès que le combat finit avant ~450 AV. Les Cavaliers II et III et Échec et mat font 0 KO."
+  },
+  {
+   "cle": "ecart-global",
+   "groupe": "Règles du mode",
+   "titre": "Écart restant avec les vrais résultats (F = 1)",
+   "jeu": "Résultats réels du joueur, saison 11 : Cavalier I ≤ 2 cycles, Cavalier II 5-6, Cavalier III 5-6, Échec et mat 2.",
+   "sim": "À F = 1 : Cavalier I 6 (défaite, KO 4), II 6 (défaite), III 6 (défaite), Échec et mat 5 (victoire 83 %). À F = 2 : 1 / 6 / 5 / 2 (Cavalier II reste perdu, équipe Achéron / Kafka / Gallagher / Black Swan : 11,6 M de DGT en 800 AV seulement). À F = 3 (calage actuel) : 0 / 6 / 4 / 1.",
+   "statut": "info",
+   "note": "Aucune règle de mode ne manque qui explique un facteur ×2 : le retard est dans les kits (DGT d'Allégresse et de DoT) et dans des boss simplifiés (Yabuli, Asat Pramad). Pistes chiffrées dans ecarts/mode-arbitrage.md."
+  },
+  {
+   "cle": "s11-presentation",
+   "groupe": "Saison actuelle",
+   "titre": "Saison 11 « Niveau caché » (4.7)",
+   "jeu": "3 Cavaliers (niv. 95) puis Échec et mat (niv. 100). Chaque étage a ses particularités ; seuls Échec et mat propose 3 bénédictions du Roi. Corrosion de la Voracité niv. 4 sur le Cavalier II et sur Échec et mat (guides hsrtierlist 4.7).",
+   "sim": "data/modes/arbitrage.json id 11 ; corruption.json « 11 » : Cavalier (II) niv. 4, Échec et mat niv. 4, Désespérance niv. 4.",
+   "statut": "exact",
+   "note": "Les tables du jeu ne disent pas quels étages sont corrompus ; niveau 4 pour Désespérance non confirmé par les guides (ils ne le citent que pour Cavalier II et Échec et mat).",
+   "source": "hsrtierlist.net/anomaly-arbitration/4-7 ; game8 4.7"
+  },
+  {
+   "cle": "s11-diminution",
+   "groupe": "Saison actuelle",
+   "titre": "Diminution (non présente en saison 11)",
+   "jeu": "Diminution (saison 3, Échec et mat ; saison 4 Cavalier II ; saison 5 Cavalier II) : à l'entrée en combat, énergie des alliés −50 % (−100 % pour Diminution++) et régénération d'énergie hors de leur tour −50 % pendant 2 tours.",
+   "sim": "battle.js lireParticularites / paDepart : énergie × (1 − 50 %), compteur buffs.diminution = 2, gain d'énergie × (1 − 50 %) hors de son tour.",
+   "statut": "exact",
+   "note": "Appliqué au 1er tour allié (pas à l'instant 0) ; sans effet pratique. Sans objet en saisons 10 et 11."
+  },
+  {
+   "cle": "s11-bain-sang",
+   "groupe": "Saison actuelle",
+   "titre": "Bain de sang (Cavalier I)",
+   "jeu": "Lorsqu'une cible alliée débute son tour, elle perd 500 PV. Cet effet peut infliger un coup fatal. (Désespérance : 1 000 PV.)",
+   "sim": "paDebutTourAllie : u.hp −= 500, coup fatal si ≤ 0 ; ignoré pour les mnémesprits et invocations (u.mem).",
+   "statut": "approche",
+   "note": "« Cible alliée » inclut peut-être les mnémesprits (non vérifié dans le jeu) ; seule l'équipe du joueur n'a pas de mnémesprit en Cavalier I."
+  },
+  {
+   "cle": "s11-ecailles",
+   "groupe": "Saison actuelle",
+   "titre": "Écailles (Cavalier II)",
+   "jeu": "Les ennemis commencent avec 20 cumuls ; chaque cumul réduit les DGT subis de 2 % ; −1 cumul à chaque fois qu'ils sont attaqués ; remis à 20 à chaque changement de phase d'un boss.",
+   "sim": "paDegatsSubis : d × (1 − 2 % × cumuls) ; −1 par attaque (une fois par action et par cible, pas par coup) ; remise à 20 dans Rencontre.mort() au changement de phase.",
+   "statut": "exact"
+  },
+  {
+   "cle": "s11-inebranlable",
+   "groupe": "Saison actuelle",
+   "titre": "Inébranlable + Anéantissement (Cavalier III)",
+   "jeu": "Inébranlable : la robustesse ne peut pas être réduite, DGT de rupture subis −50 %. Anéantissement : soins prodigués par les alliés −70 %.",
+   "sim": "encCoup : pas de dégât de robustesse si pa.inebranlable ; encRupture : × 0,5 ; Battle.heal : × (1 − 70 %).",
+   "statut": "exact"
+  },
+  {
+   "cle": "s11-restes",
+   "groupe": "Saison actuelle",
+   "titre": "Restes corrompus + Interférence (Échec et mat)",
+   "jeu": "Début de combat : tous les alliés perdent 50 % de leurs PV max (70 % en Désespérance). Interférence : après qu'un ennemi a attaqué, la cible attaquée subit un délai d'action de 5 % ou 10 % au hasard (5 % ou 20 % en Désespérance).",
+   "sim": "paDepart : hp −= 50 % des PV max (minimum 1) au premier tour allié ; paAllieTouche : av += 5 % ou 10 % de 10 000 / VIT, tirage 50/50, à chaque touche.",
+   "statut": "approche",
+   "note": "Restes corrompus est appliqué au premier tour allié, pas à l'instant 0 (aucun ennemi n'agit avant). Interférence est appliquée à chaque coup reçu, pas une fois par attaque (écart faible, seulement sur les attaques à plusieurs coups sur la même cible)."
+  },
+  {
+   "cle": "s11-corrosion",
+   "groupe": "Saison actuelle",
+   "titre": "Corrosion de la Voracité niv. 4",
+   "jeu": "Au premier coup fatal l'ennemi revient avec des PV max ajustés (120 % des PV d'origine pour une élite, 180 % pour un boss) ; dans cet état les DGT retirent 200 % de leur valeur aux PV et 50 % de cette perte aux PV max ; sous 23 % des PV max d'origine il ne revient plus ; jusqu'à 3 retours.",
+   "sim": "battle.js Rencontre.mort() (étatVorace) avec corruption.json (regles.niveaux[4] : pv 1,2 ; pvBoss 1,8 ; seuil 0,23 ; relevesMax 3). Total à infliger après le coup fatal ≈ 1,05 × PV (élite) et 1,575 × PV (boss).",
+   "statut": "exact",
+   "note": "Un guide (hsrtierlist) écrit « revient à 40 % des PV max » pour le niveau 4 ; les tables du jeu donnent 120 % / 180 %, c'est ce qui est codé.",
+   "source": "ExcelOutput/StageMonsterInvasionParam.json (InvasionID 4 : 0,77 / 1,2 / 1 / 3 / 1,8)"
+  },
+  {
+   "cle": "s11-desespoir",
+   "groupe": "Saison actuelle",
+   "titre": "Échec et mat : Désespérance (stellaire)",
+   "jeu": "2 cycles maximum, 1 objectif (≤ 2 cycles). Boss niv. 120 : PV 86,55 M (×1 938,76 × 5,8), VIT 210, ATQ 898 ; Restes corrompus+ (−70 % PV), Interférence+ ; mêmes 3 bénédictions du Roi.",
+   "sim": "moitiesDe() : stellaire = niv.difficile (vagues, particularités, objectifs) ; limite 400 AV ; pas de Chaos en milieu de partie.",
+   "statut": "exact"
+  },
+  {
+   "cle": "e-cav1",
+   "groupe": "Étages / nœuds",
+   "titre": "Cavalier I — faiblesses quantique / imaginaire",
+   "jeu": "Faiblesses quantique, imaginaire. Vague 1 : Ascendante de la joie (PV 1,51 M, VIT 190,1, robustesse 140) + Protoplasme de Rampant des profondeurs (4,53 M, VIT 178,2, rob. 200). Vague 2 : Yabuli, sang de la déchéance divine (6,28 M, VIT 237,6, rob. 360, 2 phases, invoque des Germes). Particularité : Bain de sang.",
+   "sim": "Données du jeu telles quelles ; Yabuli : boss.json (barrière sous 70 % des PV = 20 % des PV max, −98 % de DGT, phase 2 à PV ×2).",
+   "statut": "approche",
+   "note": "Yabuli est simulé en partie (la charge de Déséquilibre homéostasique et l'augmentation des DGT de Macroécosystème ne sont pas modélisées)."
+  },
+  {
+   "cle": "e-cav2",
+   "groupe": "Étages / nœuds",
+   "titre": "Cavalier II — feu / foudre",
+   "jeu": "Vague 1 : Rejeton du théophage (2,63 M, VIT 158,4) + Brasérosaure de la Troupe Chocmar (2,95 M, VIT 132). Vague 2 : Murata Graphia (4,54 M, VIT 158,4, rob. 360). Écailles ; Corrosion niv. 4.",
+   "sim": "Murata, Rejeton et Brasérosaure ont leurs mécaniques dans boss.json (Rite de la dévoration, Allumage du four…).",
+   "statut": "approche"
+  },
+  {
+   "cle": "e-cav3",
+   "groupe": "Étages / nœuds",
+   "titre": "Cavalier III — feu / glace",
+   "jeu": "Vague 1 : Matriarche de la tempête de l'Essaim (4,50 M, VIT 217,8) + Serpentes volans (4,80 M, VIT 158,4). Vague 2 : Personnel bananacadémique de la Forêt des merveilles (18,16 M, VIT 105,6, pas de robustesse). Inébranlable + Anéantissement.",
+   "sim": "Matriarche et Serpentes (Frénésie, Enfants du vide, Tourbillon), Personnel bananacadémique (5 représentants, Gala de fin d'année) : boss.json.",
+   "statut": "approche"
+  },
+  {
+   "cle": "e-roi",
+   "groupe": "Étages / nœuds",
+   "titre": "Échec et mat — faiblesses feu / vent / imaginaire",
+   "jeu": "Boss Asat Pramad, Seigneur du Samvartasthâyi : niv. 100, PV 16,77 M par phase (3 phases : Formation, Existence, Décadence), VIT 184,8, rob. 400, ATQ 705. Invoque un Comédiologue à chaque tour. Corrosion niv. 4 (retour à 180 % = 30,2 M).",
+   "sim": "ia.json (Monster_W5_AsatPramad_00_AI) pour l'ordre des capacités ; 3 phases à PV pleins ; boss.json : Scud, Duel des destinées, Comédiologue.",
+   "statut": "approche",
+   "note": "Total à infliger à F = 1 : 3 × 16,77 M + 1,575 × 16,77 M ≈ 77 M. Le joueur finit en 2 cycles (≤ 400 AV) : il faut ≈ 190 000 DGT par AV, le simulateur en fait ≈ 110 000 (83 M sur 755 AV, dont Louve Niv. 999 61 M)."
+  },
+  {
+   "cle": "e-saison10",
+   "groupe": "Étages / nœuds",
+   "titre": "Saison 10 « Retour aux sources » (précédente)",
+   "jeu": "Cavalier I : Bain de sang (Ascendante + Escadron Aurora : Cobaltitude ; Roi Pom-Pom en alliage). Cavalier II : Confinement + (2 cumuls, −20 % de DGT chacun, −1 par ultime) et Enrager (+30 % de VIT ennemie par ultime allié, 4 max, dissipé au tour de l'ennemi) ; Escadron Aurora ×2 puis Pollux. Cavalier III : Blocage (6 attaques → Emprisonnement 1 tour + −30 % d'énergie) ; Matriarche + Singe maléfique, puis Cauchemar de l'Essaim. Échec et mat : Bain de sang + Perforation (DGT +200 % sur une cible avec bouclier, +400 % en Désespérance) ; Pégase sélène + Phare, puis Yabuli ; Désespérance : Ténacité (bouclier ennemi 1 % des PV max à chaque attaque subie).",
+   "sim": "lireParticularites lit chaque texte (Confinement, Enrager, Blocage, Perforation, Ténacité…) ; paDebutTourAllie / paAttaqueAllie / paUltAllie les appliquent. Aucune corruption en saison 10.",
+   "statut": "exact",
+   "note": "Les 3 bénédictions de la saison 10 (Nuit d'extase, Serment du navigateur, Endocytose) n'étaient pas simulées : Nuit d'extase et Serment ajoutés (voir « b-s10 »). Aucun résultat réel du joueur pour la saison 10."
+  },
+  {
+   "cle": "b-joie",
+   "groupe": "Bonus à choisir",
+   "titre": "Joie suprême (saison 11)",
+   "jeu": "Quand un perso utilise son ultime il gagne 30 points de Panache (1 fois par perso). Après une attaque d'un allié de l'Allégresse, le Mécanoïde épéiste : Entaille du néant régénère 2 % d'énergie.",
+   "sim": "battle.js apresUlt : +30 Panache une fois par perso (roi = joie). Le Mécanoïde épéiste (une compétence ultime de 180 de robustesse, imaginaire, 100 d'énergie) n'est pas simulé.",
+   "statut": "approche",
+   "note": "Le Mécanoïde se recharge de 2 % par attaque de l'Allégresse : ~50 attaques par ultime, effet faible.",
+   "source": "MazeBuff 3033095 (ParamList 30 ; 0,02) ; BattleEventSkillConfig 6004401"
+  },
+  {
+   "cle": "b-baiser",
+   "groupe": "Bonus à choisir",
+   "titre": "Baiser de fin (saison 11)",
+   "jeu": "Début du tour de n'importe quel allié : tous régénèrent 25 % d'énergie (1 fois par combat). DGT de compétence et d'ultime de tous les alliés +40 %.",
+   "sim": "tourAllie : +25 % de l'énergie max à tous au 1er tour allié (1 fois) ; encCoup : +40 % dans le bloc DGT pour compétence et ultime non-Allégresse.",
+   "statut": "exact"
+  },
+  {
+   "cle": "b-marteau",
+   "groupe": "Bonus à choisir",
+   "titre": "Le Marteau et l'Enclume (saisons 1, 10 et 11)",
+   "jeu": "Après avoir reçu un bouclier ou des soins d'un allié (autre que soi) : DGT subis −25 % et PÉN de RÉS +20 % pendant 2 tours.",
+   "sim": "lose() / heal() : état marteau 2 tours (bouclier détecté quand il grossit), DGT subis ×0,75 ; hit() : PÉN +20 %.",
+   "statut": "approche",
+   "note": "Pas de bouclier ni de soin d'un allié → aucun effet. Le simulateur choisit la meilleure bénédiction par simulation (modes.js)."
+  },
+  {
+   "cle": "b-s10",
+   "groupe": "Bonus à choisir",
+   "titre": "Nuit d'extase / Serment du navigateur / Endocytose (saison 10)",
+   "jeu": "Nuit d'extase : comidégâts du perso en position 1 +50 %. Serment du navigateur : PÉN de RÉS (tous types) des DGT de compétence et d'ultime du perso en position 1 +50 %. Endocytose : DGT du Déséquilibre homéostasique à la Barrière hémato-encéphalique +50 %.",
+   "sim": "AJOUTÉ : Nuit d'extase (encCoup, +0,5 sur les comidégâts du perso en position 1 = allies[0]) et Serment (hit(), +0,5 de PÉN pour compétence et ultime du perso en position 1). Endocytose : sans effet (le Déséquilibre homéostasique de Yabuli n'est pas simulé).",
+   "statut": "approche",
+   "source": "MazeBuff 3033082 / 3033083 / 3033084 (ChallengePeakBossConfig 1004)"
+  },
+  {
+   "cle": "b-autres",
+   "groupe": "Bonus à choisir",
+   "titre": "Bénédictions des autres saisons",
+   "jeu": "Saison 2 : Vitalité sanguine, Surtension, Vive traversée (liées à Arc-en-ciel de la guérison). Saison 3 : Règne des Ruptures, Esprits passionnés, Carpe Diem. Saison 4 : Moment comique, Des larmes derrière les sourires, Délice palpitant. Saison 1 : Nouvelle approche, Infanterie et cavalerie.",
+   "sim": "Texte lu, aucun effet simulé en dehors des 3 bénédictions communes ci-dessus.",
+   "statut": "absent",
+   "note": "Saisons anciennes, sans résultat du joueur : sans effet sur le calage."
+  },
+  {
+   "cle": "score",
+   "groupe": "Score / étoiles",
+   "titre": "Objectifs et étoiles",
+   "jeu": "Cavaliers : ≤ 4 cycles, ≤ 2 cycles, aucun perso à terre (3 étoiles possibles par Cavalier). Échec et mat : ≤ 6, ≤ 4, ≤ 2 cycles. Désespérance : ≤ 2 cycles. BattleTargetConfig 3000 à 3007.",
+   "sim": "modes.js objectifsDe : type auPlus / ko lus dans le texte ; le simulateur note la moitié par les cycles épargnés (noteMoitie).",
+   "statut": "exact",
+   "source": "ExcelOutput/BattleTargetConfig.json ; ChallengePeakConfig"
+  },
+  {
+   "cle": "n-yabuli",
+   "groupe": "Ennemis",
+   "titre": "Yabuli, sang de la déchéance divine",
+   "jeu": "Demi-boss à 2 phases. Phase 1 : cérémonie, Lysisgénèse invoque des Germes de la bête déchaînée. À PV bas : Barrière hémato-encéphalique (robustesse bloquée, DGT subis très réduits, Déséquilibre homéostasique à l'action qui frappe la barrière ; dissipée = DGT massifs subis). Phase 2 : Marque de la prédation, Hurlement de la faim (tous), Macroécosystème, Tous sont en moi (massif).",
+   "sim": "boss.json « Yabuli » : seuil 70 %, réduction 98 %, barrière 20 % des PV max (hypothèse), phase 2 à PV ×2 (wiki). Déséquilibre homéostasique et Endocytose absents.",
+   "statut": "approche",
+   "note": "Valeurs sur la barrière et les PV de la phase 2 non confirmées : à relever en jeu (statut)."
+  },
+  {
+   "cle": "n-asat",
+   "groupe": "Ennemis",
+   "titre": "Asat Pramad, Seigneur du Samvartasthâyi",
+   "jeu": "Boss d'Échec et mat (saison 11), 3 phases à 3 visages ; Comédiologue à chaque Farce / Regard ; Scud : 4 cumuls, dégâts massifs à l'équipe ; Duel des destinées convergentes ; « Que le spectacle commence » : dissipe contrôles et Rupture.",
+   "sim": "IA de Monster_W5_AsatPramad_00_AI.json (flags d'action) et capacités du jeu ; Scud et Duel : partiellement (boss.json).",
+   "statut": "approche",
+   "note": "Nombre d'actions par tour et actions bonus en changement de phase non vérifiés ; dans la simulation, les attaques font peu de DGT aux alliés (boucliers), donc 0 KO."
+  },
+  {
+   "cle": "n-invocations",
+   "groupe": "Ennemis",
+   "titre": "Invocations de boss (Germes, Comédiologues, Enfants du vide)",
+   "jeu": "Chaque boss invoque ses sbires (Germe : DGT quantiques aux persos ; Comédiologue : analyse du Panache ; Enfants du vide : PV partagés avec la Matriarche).",
+   "sim": "boss.json / passifsEnnemi : invocation, PV et actions des invocations ; les alliés les ciblent selon leur règle de ciblage (AoE d'abord).",
+   "statut": "approche",
+   "note": "Une part des DGT alliés part sur les invocations : valeur non vérifiée contre le jeu."
+  }
+ ]
+}

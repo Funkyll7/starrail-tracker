@@ -26,21 +26,21 @@
   "momentum": "Élan inarrêtable — après un ultime : +40 % DGT CRIT et +100 % efficacité de Rupture pendant 3 tours"
  },
  "calage": {
-  "note": "PV effectifs du boss par phase (H), cumuls de bulle retirés par attaque (K) et soin du Parfum (Hh) ne sont pas publiés : ils sont calés sur les runs réelles ci-dessous (tools/calibrate.mjs). On simule avec les trois jeux et on regroupe. `ensembleOrigine` = calage avant la correction des kits, multiplié par `facteurs`.",
+  "note": "H = vrais PV du boss par phase (10 998 864 × 2,7 = 29 696 933, tables du jeu 4.7) ; K (cumuls de Bulle retirés par attaque, non publié) calé sur les runs réelles : 10 / 12 / 14 (revue du mode Ombre, 2026-12-14). Plus aucun facteur de calage sur ce boss. Les deux records (1151 et 1255 AV) sont des tirages chanceux : tolérance élargie (chanceuse).",
   "ensemble": [
    {
-    "H": 9000000,
-    "K": 3.0,
+    "H": 29696933,
+    "K": 10,
     "Hh": 0.05
    },
    {
-    "H": 11250000,
-    "K": 3.0,
+    "H": 29696933,
+    "K": 12,
     "Hh": 0.05
    },
    {
-    "H": 6750000,
-    "K": 2.25,
+    "H": 29696933,
+    "K": 14,
     "Hh": 0.05
    }
   ],
@@ -61,12 +61,23 @@
     "Hh": 0.05
    }
   ],
-  "facteurs": {
-   "H": 4.5,
-   "K": 1.5,
-   "date": "2026-12-03",
-   "raison": "ultimes lancés dès qu'ils sont chargés (combat auto) : erreur 181, les deux records restent dans la plage p10–p90 ; H×6 K×1,75 fait 37 mais sort les records"
-  }
+  "ensembleAvant": [
+   {
+    "H": 9000000,
+    "K": 3.0,
+    "Hh": 0.05
+   },
+   {
+    "H": 11250000,
+    "K": 3.0,
+    "Hh": 0.05
+   },
+   {
+    "H": 6750000,
+    "K": 2.25,
+    "Hh": 0.05
+   }
+  ]
  },
  "runsReelles": [
   {

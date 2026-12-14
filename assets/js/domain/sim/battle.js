@@ -601,12 +601,7 @@ export class Battle {
       const L = this.get("luocha");
       if (L.cdAuto <= 0 && (a.hp - a.over) / a.max <= 0.5) {
         L.cdAuto = 2;
-        this.heal(a, (L.atk * nv(L, 0.6, "BPSkill") + nv(L, 800, "BPSkill")) * (1 + L.healB));
-        L.stacks += 1;
-        if (L.stacks >= 2) {
-          L.stacks = 0;
-          L.buffs.field = 3;
-        }
+        luoSoin(this, L, a, true); // texte du jeu : l'effet complet de la compétence (E2, A2, cumuls de Fleur) se déclenche tout seul
       }
     }
     if (real > 0 && !a.mem && this.g.matrice > 0) this.pvPerdus = (this.pvPerdus || 0) + real; // E6 de Fu Xuan : PV perdus enregistrés tant que la Matrice est active
@@ -764,7 +759,7 @@ export class Battle {
     const g = this.g;
     const owner = a.mem ? a.owner : a;
     this.dernierAttaquant = a;
-    if (this.enc && this.enc.cfg.fever && attack && !dot && this.acteur === a) feverAttaque(this, a, kind);
+    if (this.enc && this.enc.cfg.fever && attack && !dot && this.acteur === a) feverAttaque(this, a, kind, targets);
     if (this.enc && this.enc.pa && attack && !dot) paAttaqueAllie(this, a);
     if (this.enc && this.enc.turb && attack && !dot && !a.mem) turbAction(this, a, kind);
     if (this.enc && this.enc.folie && attack && !dot) folieAttaqueAllie(this, a, kind);
@@ -920,7 +915,8 @@ export class Battle {
     const tb = this.get("tribbie");
     // PÉN de RÉS : celle de l'équipe ici ; celle de `o.res_pen` (option du coup + bonus ajoutés
     // plus bas par les kits) est ajoutée juste avant le calcul (cf. « pen += o.res_pen »).
-    let pen = this.penEquipe(elem) + (this.enc && this.enc.roi === "marteau" && (owner.buffs.marteau || 0) > 0 ? 0.2 : 0);
+    let pen = this.penEquipe(elem) + (this.enc && this.enc.roi === "marteau" && (owner.buffs.marteau || 0) > 0 ? 0.2 : 0)
+      + (this.enc && this.enc.roi === "serment" && owner === this.allies[0] && (kind === "skill" || kind === "ult") ? 0.5 : 0); // Serment du navigateur (saison 10) : PÉN de RÉS +50 % (compétence, ultime) du perso en position 1
     if (this.buff === "genie" && (elem === "wind" || elem === "light")) pen += 0.4; // Ombre : Génie littéraire (RÉS vent / foudre −40 %)
     if (a.name === "yanqing" && E(a, 4) && a.hp >= 0.8 * a.max) pen += 0.12;
     if (owner.name === "castorice" && E(owner, 6)) pen += 0.2; // Castorice E6 : PÉN de RÉS quantique +20 %
@@ -934,8 +930,14 @@ export class Battle {
     let vuln = 1 + (this.buff === "felicite" && kind === "elation" ? 0.3 : 0) + (g.zone > 0 ? nv(tb, 0.3, "Ultra") : 0) + this.vulnJiaoqiu() + (g.vulnGen || 0) + vulnProie + (o.vuln_add || 0);
     if (commeUlt && g.jqZone > 0 && this.has("jiaoqiu")) vuln += nv(this.get("jiaoqiu"), 0.15, "Ultra"); // Jiaoqiu, zone d'ultime : +15 % de DGT d'ultime subis (texte du jeu)
     // Braises destructrices (Nœud 2) : DGT de compétence subis +25 %, comidégâts subis +15 % (vulnérabilité).
-    if (kind === "skill" && !this.enc) vuln += 0.25;
-    if (kind === "elation" && !this.enc) vuln += 0.15;
+    // Rencontre (Ombre) : valeurs lues dans le texte de la bénédiction de l'étage (saison 3022 : compétence +25 %, comidégâts +15 % ;
+    // saison 3021 : ultime +25 %, comidégâts +15 %).
+    const br = this.enc ? this.enc.braises : { skill: 0.25, ult: 0, comi: 0.15 };
+    if (br) {
+      if (kind === "skill") vuln += br.skill;
+      if (kind === "ult") vuln += br.ult;
+      if (kind === "elation") vuln += br.comi;
+    }
     const hy = this.get("hysilens");
     if (g.hysVuln > 0) vuln += nv(hy, 0.2, "BPSkill");
     if (g.lukaVuln > 0 && targets[0][0] === "boss") vuln += nv(this.get("luka"), 0.2, "Ultra");
@@ -1162,7 +1164,7 @@ export class Battle {
       const resm = 1 - RES[elem] + pen;
       const nw = tgt === "boss" ? this.nweak() : 2;
       let bossm = (this.broken ? 2.0 : 0.5) * (0.8 + 0.05 * nw) * (this.broken ? 1.0 : 0.9);
-      if (tgt === "boss" && !this.frag && !this.broken) bossm *= 0.1;
+      if (tgt === "boss" && !this.frag && !this.broken) bossm *= this.P.reve ?? 0.1; // Rêve de mort : −90 % (wiki)
       total += base * m * dmg * crit * defm * resm * vuln * bossm * over * tru * extra_mult * (o.extra2 || 1);
       // Super-rupture (Luciole en Combustion…) : la robustesse « retirée » à une cible
       // déjà en Rupture devient des DGT de super-rupture.
@@ -1173,7 +1175,7 @@ export class Battle {
         const dah = this.get("dahlia");
         if (this.broken) {
           sb += owner.superRupture > 0 ? owner.superRupture : 0;
-          if (this.has("fugue")) sb += 1;
+          if (this.has("fugue")) sb += nv(this.get("fugue"), 1, "Talent"); // texte du jeu : rupture extrême 100 % du talent (110 % à E5, niveau 12)
           if (owner.name === "rappa" && owner.sceau && T(owner, 2)) sb += 0.6; // trace « Résonance des mers »
           if (g.soutienScene > 0) sb += 1 + (T(this.get("mcharmo"), 1) ? 0.4 : 0); // Pionnier (Harmonie) : rupture extrême ; trace « Danse avec moi » +40 % (3 ennemis)
           if (dah && (g.partenaire === owner.name || E(dah, 1))) sb += 0.6 * (E(dah, 1) && g.partenaire === owner.name ? 1.4 : 1);
@@ -1218,7 +1220,15 @@ export class Battle {
           const d = encCoup(this, { tgt, m: 1, tg: 0, crit: 1 + Math.min(1, tb.cr) * tb.cd, base: fois * tb.max * nv(tb, 0.12, "Ultra"), dmg: 1 + (tb.dmg || 0), ign: 0, pen: 0, vuln, over: 1, tru: 1, extra_mult: 1, owner: tb, elem: "quantum", brkEff: 1, ignore_weak: false, o: {}, kind: "other", ela: false, mem: false, attack: false, a: tb });
           total += d; totalBoucle += d;
         }
-      } else total += fois * targets.length * tb.max * nv(tb, 0.12, "Ultra") * (1 + tb.cr * tb.cd) * 1.1 * defm * (this.broken ? 2 : 0.5) * vuln;
+      } else {
+        // texte du jeu : DGT additionnels quantiques de Tribbie → formule complète (bonus de DGT de Tribbie, RÉS quantique et PÉN d'équipe,
+        // multiplicateur du boss comme dans la boucle principale) à la place de la constante 1,1 ; CRIT en espérance.
+        const nwT = this.nweak();
+        let bossT = (this.broken ? 2.0 : 0.5) * (0.8 + 0.05 * nwT) * (this.broken ? 1.0 : 0.9);
+        if (!this.frag && !this.broken) bossT *= this.P.reve ?? 0.1;
+        const resT = 1 - RES.quantum + this.penEquipe("quantum");
+        total += fois * targets.length * tb.max * nv(tb, 0.12, "Ultra") * (1 + Math.min(1, tb.cr) * tb.cd) * (1 + (tb.dmg || 0)) * defm * resT * vuln * bossT;
+      }
       if (E(tb, 1)) total *= 1.24;
     }
     if (attack && g.conc > 0 && a.name !== "robin" && rb) {
@@ -1322,7 +1332,7 @@ export class Battle {
       const k = this.get("kafka");
       // une seule ATQ de suivi par attaque (action) d'un coéquipier, même si l'attaque touche en plusieurs coups
       const cleAtq = `${this.nActions || 0}|${owner.name}|${o.kind || ""}`;
-      if (k.fua > 0 && !this.fuaKafkaEnCours && k.derniereAtq !== cleAtq) {
+      if (k.fua > 0 && !k.parti && !this.fuaKafkaEnCours && k.derniereAtq !== cleAtq) { // texte du jeu : un allié en Retrait (Khaslana) ne déclenche pas de suivi
         k.derniereAtq = cleAtq;
         this.fuaKafkaEnCours = true;
         k.fua -= 1;
@@ -1555,9 +1565,13 @@ export class Battle {
     if (g.jq > 0 && E(jq, 6)) pen += 0.03 * (this.g.jqN || 0); // Jiaoqiu E6 : −3 % RÉS par cumul
     // Cygne noir E1 : RÉS au vent (Arcanes = Faille du vent) et à la foudre (Stupéfaction) −25 %.
     if (E(this.get("blackswan"), 1)) {
-      if (elem === "wind" && (this.dots.arcanes || (this.enc && Object.values(this.dots).some((d) => d.arc)))) pen += 0.25;
-      if (elem === "light" && Object.keys(this.dots).some((k) => k.startsWith("choc:"))) pen += 0.25;
-      if (elem === "fire" && this.dots.charbons) pen += 0.25;
+      // texte du jeu : Arcanes compte comme Faille du vent, Saignement, Brûlure et Stupéfaction → −25 % de RÉS vent, physique, feu ET foudre
+      const arc = this.dots.arcanes || (this.enc && Object.values(this.dots).some((d) => d.arc));
+      if (arc && (elem === "wind" || elem === "phys" || elem === "fire" || elem === "light")) pen += 0.25;
+      else {
+        if (elem === "light" && Object.keys(this.dots).some((k) => k.startsWith("choc:"))) pen += 0.25;
+        if (elem === "fire" && this.dots.charbons) pen += 0.25;
+      }
     }
     return pen;
   }
@@ -1689,7 +1703,7 @@ export class Battle {
       const nw = tgt === "boss" ? this.nweak() : 2;
       const bossm = (this.broken ? 2.0 : 0.5) * (0.8 + 0.05 * nw) * (this.broken ? 1.0 : 0.9);
       const fu = this.get("fugue");
-      const bonusFu = (fu ? (this.estBeni(x.name) ? nv(fu, 0.3, "BPSkill") : 0) + ((x.buffs && x.buffs.fugueBrk) > 0 && T(fu, 3) ? (fu.brk >= 2.2 ? 0.12 : 0.06) : 0) : 0)
+      const bonusFu = (fu ? (this.estBeni(x.name) ? nv(fu, 0.3, "BPSkill") : 0) + ((x.buffs && x.buffs.fugueBrk) > 0 && T(fu, 3) ? (fu.brk >= 2.2 ? 0.12 : 0.06) * Math.min(2, x.fugueN || 1) : 0) : 0)
         + ((x.buffs && x.buffs.dahBrk) > 0 ? this.g.dahBrkV || 0 : 0)
         + (this.g.soutienScene > 0 ? 0.3 : 0) + (E(this.get("mcharmo"), 4) && x.name !== "mcharmo" ? 0.15 * this.get("mcharmo").brk : 0);
       const ignE = Math.min(1, (x.defIgn || 0) + ignC + ((x.defIgnKind && x.defIgnKind.rupture) || 0));
@@ -1723,7 +1737,10 @@ export class Battle {
       this.g.marque = this.g.marqueMax || 320;
       if (T(fug, 1)) this.boss.av += (0.15 * 10000) / this.boss.spd; // trace « Renaissance de Verdoyaume »
       if (E(fug, 2)) this.gain(fug, 3);
-      for (const x of this.allies) if (x !== fug) x.buffs.fugueBrk = 3;
+      for (const x of this.allies) if (x !== fug) {
+        x.fugueN = (x.buffs.fugueBrk || 0) > 0 ? Math.min(2, (x.fugueN || 1) + 1) : 1; // texte du jeu (A6) : cumulable 2 fois
+        x.buffs.fugueBrk = 3;
+      }
     }
     this.casseur = null;
     this.bubble = 0;
@@ -2011,6 +2028,10 @@ export class Battle {
         x.penPrete = true;
         x.cdTalent = E(x, 2) ? 1 : 2;
       }
+      if (x.name === "aion" && soinOuBouclier && T(x, 2) && x !== src && !x.soinSouh) {
+        x.soinSouh = true; // texte du jeu (A4) : soin OU bouclier d'un coéquipier → +1 Souhaissence (1 fois, remis à zéro à l'ultime)
+        x.souh = Math.min(10, x.souh + 1);
+      }
       if (x.name !== "phainon" || x === src || x.khaslana) continue;
       phFlammes(this, x, 1);
       x.buffs.phCd = 3;
@@ -2023,7 +2044,9 @@ export class Battle {
 
   /** Unités que les ennemis peuvent viser : alliés présents et Mem (mnémesprit sur le terrain). */
   cibles() {
-    const l = this.allies.filter((a) => a.alive && !a.parti);
+    let l = this.allies.filter((a) => a.alive && !a.parti);
+    const sansMoze = l.filter((a) => !(a.name === "moze" && this.g.proie > 0)); // texte du jeu : Moze en Retrait ne peut pas être ciblé
+    if (sansMoze.length) l = sansMoze;
     if (this.memU && this.memU.alive) l.push(this.memU);
     for (const x of this.extra) if (x.ciblable && x.alive && x !== this.memU) l.push(x);
     return l;
@@ -2258,6 +2281,7 @@ export class Battle {
     // Sunday, texte du jeu : compétence (et E1) durent 2 tours de la cible → décompte générique à la fin de son tour.
     if (this.g.sun > 0 && u.name === this.g.sun_t) this.g.sun -= 1;
     if (this.g.sunIgn > 0 && u.name === this.g.sun_t) this.g.sunIgn -= 1;
+    if (this.g.sunCr > 0 && u.name === this.g.sun_t) this.g.sunCr -= 1;
     if (this.g.benedit > 0 && u.name === this.g.beni) this.g.benedit -= 1; // Tingyun : Bénédiction, 3 tours du béni (texte du jeu)
     if (u.mem && u.name !== "mem" && this.allies.includes(u.owner)) { // Pionnier E2, texte du jeu : +8 énergie quand un mnémesprit allié (hors Mem) agit, 1 fois par tour du Pionnier
       const rmcE2 = this.get("rmc");
@@ -2271,6 +2295,8 @@ export class Battle {
         delete u.buffs[k];
         // Bouclier de March 7th (Préservation) arrivé à expiration : ce qu'il en reste disparaît.
         if (k === "yukE1") changerVit(u, -0.1 * u.vitBase); // fin de l'E1 de Yukong
+        if (k === "avE4") { u.df -= u.avE4Df || 0; u.avE4Df = 0; } // fin de la DÉF +40 % de l'E4 d'Aventurine
+        if (k === "fxVit") changerVit(u, -0.08 * u.vitBase); // texte du jeu : VIT +8 % de l'E4 pendant 2 tours de Feixiao (retirée à l'expiration)
         if (k === "xyE4") { u.brk -= 0.4; u.dmg -= u.xyE4Dmg || 0; u.xyE4Dmg = 0; } // fin de l'E4 de Xueyi
         if (k === "m7pBouclier") u.shield = Math.max(0, (u.shield || 0) - (u.m7pSh || 0));
         if (k === "claraTech") u.aggroLc = (u.aggroLc || 0) - (u.claraTechAggro || 0); // fin de la technique de Clara
@@ -2808,7 +2834,7 @@ KITS.netherwing = {
     const rebonds = nv(c, 6, "MemospriteSkill") + (e6 ? 3 : 0);
     for (let i = 0; i < rebonds; i++) tgts.push(s.choice(["boss", "L", "R"]));
     for (const t of tgts) {
-      s.hit(w, c.max * nv(c, 0.4, "MemospriteSkill"), "quantum", [[t, 1, 5]], { kind: "mem", dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, attack: false, extra_mult: e1 * (w.odeMult || 1), ignore_weak: e6 });
+      s.hit(w, c.max * nv(c, 0.4, "MemospriteTalent"), "quantum", [[t, 1, 5]], { kind: "mem", dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, attack: false, extra_mult: e1 * (w.odeMult || 1), ignore_weak: e6 });
     }
     s.attacks += 1;
     if (s.frag) s.bubble -= s.P.K;
@@ -2956,7 +2982,11 @@ function tribbieUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     s.g.zone = 2;
     a.fuaDeja.clear();
-    if (T(a, 2)) a.max = a.hp0 + 0.09 * s.allies.filter((x) => x !== a).reduce((t, x) => t + x.max, 0); // trace « Boule de cristal ailée »
+    if (T(a, 2)) { // trace « Boule de cristal ailée » : PV max +9 % de la somme des PV max alliés ; texte du jeu : les PV actuels augmentent du même montant
+      const max0 = a.max;
+      a.max = a.hp0 + 0.09 * s.allies.filter((x) => x !== a).reduce((t, x) => t + x.max, 0);
+      if (a.max > max0) a.hp += a.max - max0;
+    }
     s.hit(a, a.max * nv(a, 0.3, "Ultra"), "quantum", AOE(20), { kind: "ult" });
     if (E(a, 6)) tribbieFua(s); // E6 : ATQ de suivi du talent après son ultime
     // « Ça n'arrête pas de danser ! » : avance de 16 % (S1) à 24 % (S5).
@@ -3014,22 +3044,30 @@ function plusBas(s) {
   for (const x of s.allies) if (r(x) < r(low)) low = x;
   return low;
 }
+/** Effet de la compétence de Luocha (manuelle ou automatique) : soin (E2 : +30 % sous 50 % de PV, sinon bouclier), dissipation (A2), cumul de Fleur de l'abîme. */
+function luoSoin(s, L, cible, auto) {
+  const bas = (cible.hp - cible.over) / cible.max <= 0.5 || auto;
+  const soin = (L.atk * nv(L, 0.6, "BPSkill") + nv(L, 800, "BPSkill")) * (1 + L.healB);
+  s.heal(cible, soin * (E(L, 2) && bas ? 1.3 : 1));
+  if (T(L, 1)) s.dissiper(cible); // « Renouveau de purification »
+  s.cibler(L, [cible], true);
+  if (E(L, 2) && !bas) cible.shield = Math.max(cible.shield || 0, L.atk * 0.18 + 240); // E2 : bouclier
+  L.stacks += 1;
+  if (L.stacks >= 2) {
+    L.stacks = 0;
+    L.buffs.field = 3;
+  }
+}
 KITS.luocha = {
   make: (s, st) => unit("luocha", "imag", st, { energy: 50, ecost: 100, cdAuto: 0 }),
   ult: luochaUlt,
   turn(s, a) {
     luochaUlt(s, a);
     const low = plusBas(s);
-    if (a.cd_skill <= 0 && ((low.hp - low.over) / low.max < 0.5 || low.over > 0) && s.peutPC(reserveSoin(low))) {
+    // texte du jeu : seul le déclenchement AUTOMATIQUE a 2 tours de recharge (cdAuto) ; la compétence manuelle n'en a pas.
+    if (((low.hp - low.over) / low.max < 0.5 || low.over > 0) && s.peutPC(reserveSoin(low))) {
       s.depensePC();
-      const bas = (low.hp - low.over) / low.max < 0.5;
-      const soin = (a.atk * nv(a, 0.6, "BPSkill") + nv(a, 800, "BPSkill")) * (1 + a.healB);
-      s.heal(low, soin * (E(a, 2) && bas ? 1.3 : 1));
-      if (T(a, 1)) s.dissiper(low); // « Renouveau de purification »
-      s.cibler(a, [low], true);
-      if (E(a, 2) && !bas) low.shield = Math.max(low.shield || 0, a.atk * 0.18 + 240); // E2 : bouclier
-      a.cd_skill = 2;
-      a.stacks += 1;
+      luoSoin(s, a, low, false);
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
@@ -3103,7 +3141,6 @@ KITS.sunday = {
       s.gagnePC();
       s.gain(a, 20);
       if (s.g.beat > 0) s.g.beat -= 1;
-      if (s.g.sunCr > 0) s.g.sunCr -= 1;
       a.lastBasic = true;
       return;
     }
@@ -3114,8 +3151,7 @@ KITS.sunday = {
     s.g.sun_t = t.name;
     s.g.sun = 2;
     if (a.techSun) { a.techSun = false; techTempo(s, t, "dmg", 0.5, 2); } // technique : +50 % DGT 2 tours
-    if (s.g.sunCr > 0) s.g.sunCr -= 1;
-    sundayTalent(s, a);
+    sundayTalent(s, a); // CRIT : décompté à la fin des tours de la cible (tourAllie), texte du jeu : 3 tours de la cible
     if (E(a, 1)) s.g.sunIgn = 2; // E1 : la cible ignore 16 % de DÉF (invocations 40 %), 2 tours (décompté dans tourAllie, tour de la cible)
     if (a.sacerdos) s.g.sac = 2;
     s.gain(a, 30);
@@ -3238,11 +3274,13 @@ function avParis(s, a, n) {
 }
 /** ATQ de suivi d'Aventurine : 7 rebonds de 25 % DÉF (E4 : +3 rebonds, DÉF +40 %). */
 function avContre(s, a) {
-  const df0 = a.df;
-  if (E(a, 4)) a.df += 0.4 * (a.dfBase || a.df / 2.5);
+  if (E(a, 4)) {
+    // texte du jeu (E4) : DÉF +40 % (de la DÉF de base) pendant 2 tours d'Aventurine, retirée à l'expiration (tourAllie)
+    if (!((a.buffs.avE4 || 0) > 0)) { a.avE4Df = 0.4 * (a.dfBase || a.df / 2.5); a.df += a.avE4Df; }
+    a.buffs.avE4 = 2;
+  }
   const n = 7 + (E(a, 4) ? 3 : 0);
   for (let i = 0; i < n; i++) s.hit(a, a.df * nv(a, 0.25, "Talent"), "imag", [[s.choice(["boss", "L", "R"]), 1, 3]], { kind: "fua", attack: false });
-  a.df = df0;
   s.attacks += 1;
   if (T(a, 3)) { // trace « Bingo ! » : Mise renforcée de 7 % DÉF + 96 à tous, et autant au plus faible
     const v = a.df * 0.07 + 96;
@@ -3376,7 +3414,6 @@ KITS.feixiao = {
   turn(s, a) {
     fxUlt(s, a);
     const tgt = !s.arms.L.br ? "L" : "boss";
-    if ((a.buffs.fxVit || 0) === 1) changerVit(a, -0.08 * a.vitBase); // fin de la VIT de l'E4
     if (!s.peutPC()) {
       s.hit(a, atkFx(a) * nv(a, 1, "Normal"), "wind", [[tgt, 1, 10]], { kind: "basic" });
       s.gagnePC();
@@ -3488,6 +3525,7 @@ function achUlt(s, a, free = false) {
     mom(s, a);
     tribbieFua(s, a);
     delete a.buffs.ult; // texte du jeu : RÉS −20 % seulement jusqu'à la fin de l'ultime (E6 : normale/compétence via commeUlt)
+    if (a.chemin) a.stacks = Math.min(9, a.stacks + 1); // Chemin de la réalisation : +1 Rêve flétri (et +1 Étreinte) après l'ultime
     s.say("Acheron ultime");
   }
 }
@@ -3511,7 +3549,7 @@ function reveAcheron(s) {
  */
 function acheronEx(s, cibles) {
   const ac = s.get("acheron");
-  if (!ac || !ac.alive || !ac.ex || ac.exFait || s.exAchEnCours) return;
+  if (!ac || !ac.alive || ac.parti || !ac.ex || ac.exFait || s.exAchEnCours) return;
   if (!(ac.stacks > 0) || !cibles.includes("boss")) return;
   s.exAchEnCours = true;
   ac.exFait = true;
@@ -5012,7 +5050,7 @@ function appliqueSi(s, src, base, cible = "boss") {
 /** RÉS aux effets réelle de la cible (données du jeu) en mode rencontre ; 40 % pour le boss du modèle simple. */
 function resEffetsDe(s, cible = "boss") {
   const e = s.enc && s.enc.slot ? s.enc.slot(cible) || s.enc.slot("boss") : null;
-  const e1 = s.g.guinaiE1 > 0 ? 0.1 : 0; // Guinaifen E1 : RÉS aux effets de la cible −10 % pendant 2 tours
+  const e1 = (s.g.guinaiE1 > 0 ? 0.1 : 0) + (s.g.epiphanie > 0 && E(s.get("blackswan"), 4) ? 0.1 : 0); // Guinaifen E1 : −10 % ; Cygne noir E4 (texte du jeu) : −10 % sous Épiphanie
   return e ? Math.max(0, (e.resEff || 0) - e1) : Math.max(0, RES_EFFETS_BOSS - e1);
 }
 
@@ -9206,7 +9244,19 @@ function initAllegresse(s) {
   const el = s.allies.filter((x) => PID_ELATION[x.name]).sort((a, b) => PID_ELATION[a.name] - PID_ELATION[b.name]);
   s.elation = el;
   s.facettes = 0;
-  if (!el.length) return;
+  if (!el.length) {
+    // Fiction pure « Fever » : Aha est sur la frise même sans perso de l'Allégresse (VIT 80, +40 en Ferveur
+    // combative) ; son Moment d'Aha lance la comicompétence spéciale du niveau (Trêve des combats).
+    if (s.enc && s.enc.cfg.fever) {
+      const aha = new U({ name: "aha", elem: "quantum", hp: 1, spd: 80, energy: null });
+      s.aha = aha;
+      s.panache = 0;
+      s.extra.push(aha);
+      ahaVit(s);
+      aha.av = 10000 / aha.spd;
+    }
+    return;
+  }
   // Ombre : Heure magique — Allégresse de tous les alliés +10 / 20 / 30 / 60 % selon 1 / 2 / 3 / 4 persos de l'Allégresse.
   if (s.buff === "heure") for (const x of s.allies) x.elation = (x.elation || 0) + [0, 0.1, 0.2, 0.3, 0.6][Math.min(4, el.length)];
   for (const u of el) u.cb = [];
@@ -9298,7 +9348,8 @@ function pommyCharge(s, n) {
 /** Panache gagné par l'équipe. */
 function gainPanache(s, n) {
   if (s.enc && s.enc.cfg.fever && n > 0) feverJauge(s, 2); // « À chaque obtention de Panache : +2 valeur de combat »
-  if (!s.elation || !s.elation.length || !(n > 0)) return;
+  if (!(n > 0)) return;
+  if (!s.elation || !s.elation.length) { if (s.aha) s.panache = (s.panache || 0) + n; return; } // Fever sans Allégresse : Panache de l'escouade
   s.panache += n;
   if (s.enc) pommyCharge(s, n);
   const sw = s.get("sw999");
@@ -9394,6 +9445,7 @@ function modsAllegresse(s, a, owner, kind, o) {
 
 function hitEla(s, a, mult, elem, targets, P, o = {}) {
   if (s.rapportComi && s.rapportComi !== 1) mult *= s.rapportComi;
+  if (s.feverTourSup) mult *= 0.5; // Ferveur combative : tour supplémentaire d'Aha, comidégâts à 50 % (MazeBuff 3031224, ParamList[1])
   return s.hit(a, NIV80_ELATION * mult, elem, targets, { kind: "elation", attack: false, ...o, elation: P });
 }
 
@@ -9473,8 +9525,30 @@ function rireSansAllegresse(s, P) {
     hitEla(s, u, 6.35, "quantum", [[vv[Math.floor(s.rand() * vv.length)], 1, 0]], P);
   }
 }
+/**
+ * Fiction pure « Fever », Trêve des combats (MazeBuff 3031223, ParamList [15, 3,5, 1]) : au Moment d'Aha,
+ * 15 instances de comidégâts imaginaires sur une cible ennemie aléatoire. Le texte n'emploie que #1 (15)
+ * et #3 (1 Panache par ennemi éliminé) : #2 = 3,5 est lu comme le multiplicateur de chaque instance (hypothèse).
+ */
+const TREVE_MULT = 3.5;
+function feverTreve(s, P) {
+  const u = s.ahaRire || (s.ahaRire = new U({ name: "aha", elem: "imaginary", hp: 1, spd: 80, energy: null }));
+  let cible = null;
+  for (let i = 0; i < 15; i++) {
+    if (!cible || !cible.alive) {
+      const vv = s.enc.vivants().filter((e) => !e.intouchable);
+      if (!vv.length) break;
+      cible = vv[Math.floor(s.rand() * vv.length)];
+    }
+    hitEla(s, u, TREVE_MULT, "imaginary", [[cible, 1, 0]], P);
+  }
+}
 function ahaInstant(s, fixe = null) {
-  if (!s.elation || !s.elation.length) return;
+  if (s.enc && s.enc.cfg.fever && s.aha) feverTreve(s, fixe ?? s.panache ?? 0);
+  if (!s.elation || !s.elation.length) {
+    if (fixe == null) s.panache = 0; // Panache converti
+    return;
+  }
   const P = fixe ?? s.panache;
   s.enAha = true;
   s.ahaDegats = 0;
@@ -10433,7 +10507,8 @@ export const TECHNIQUES = {
   himekonova: { g: "engage", prio: 94, cout: 2, deja: true },
   acheron: { g: "engage", prio: 90, f(s, u) {
     techDgt(s, u, 2, "light", TOUT(), { ignore_weak: true });
-    u.stacks = Math.min(9, (u.stacks || 0) + 1); } },
+    u.stacks = Math.min(9, (u.stacks || 0) + 1);
+    u.chemin = true; } }, // texte du jeu : Chemin de la réalisation (début de vague) → +1 Rêve flétri après l'ultime
   feixiao: { g: "engage", prio: 88, f(s, u) {
     techDgt(s, u, 2 + 1 * 2, "wind", TOUT(), { cr_bonus: 1 }); // 3 ennemis attirés : +100 % par ennemi en plus
     u.stacks = (u.stacks || 0) + 1; } },
@@ -10819,6 +10894,15 @@ class Rencontre {
     const mA = /début de chaque cycle, Aha obtient immédiatement 1 tour supplémentaire, avec un nombre fixe de (\d+)/i.exec(bt);
     this.ahaCycle = mA ? Number(mA[1]) : 0;
     this.lireBenediction(bt, cfg.buffId);
+    // Ombre apocalyptique, « Braises destructrices » (MazeBuff 3110017 / 3110018) : à la Rupture du boss à Protection inébranlable,
+    // tous les ultimes partent (3022) ou Aha obtient un tour supplémentaire de 10 Panache (3021) ; DGT subis majorés.
+    this.braises = cfg.mode === "ombre" && /Braises destructrices|Protection inébranlable/.test(bt) ? {
+      skill: Number((/DGT de compétence subis par toutes les cibles ennemies de (\d+)\s?%/.exec(bt) || [0, 0])[1]) / 100,
+      ult: Number((/DGT d'ultime infligés à tous les ennemis de (\d+)\s?%/.exec(bt) || [0, 0])[1]) / 100,
+      comi: Number((/comidégâts(?: subis)? de (\d+)\s?%/.exec(bt) || [0, 0])[1]) / 100,
+      ults: /active leur ultime/.test(bt),
+      ahaTour: /tour supplémentaire/.test(bt) ? Number((/(\d+) points? de Panache/.exec(bt) || [0, 10])[1]) : 0,
+    } : null;
     this.cycleVu = 0;
     // Cycles : 1er cycle de 150 VA (Arbitrage d'anomalie : 300 VA, gardés d'une vague à l'autre),
     // puis 100 VA. Mémoire du chaos : un changement de vague remet le cycle en cours à 150 VA
@@ -10827,7 +10911,8 @@ class Rencontre {
     this.finCycle = this.mode === "arbitrage" ? 300 : 150;
     // Bénédiction du Roi (Arbitrage, Échec et mat) choisie avant le combat.
     const roi = cfg.buffRoi || "";
-    this.roi = /^Joie suprême/.test(roi) ? "joie" : /^Baiser de fin/.test(roi) ? "baiser" : /^Le Marteau/.test(roi) ? "marteau" : "";
+    this.roi = /^Joie suprême/.test(roi) ? "joie" : /^Baiser de fin/.test(roi) ? "baiser" : /^Le Marteau/.test(roi) ? "marteau"
+      : /^Nuit d'extase/.test(roi) ? "extase" : /^Serment du navigateur/.test(roi) ? "serment" : "";
     this.pa = lireParticularites(cfg.particularites || []);
     this.nouvelleVague();
   }
@@ -11260,7 +11345,9 @@ class Rencontre {
     if (s.surRupture) s.surRupture(par);
     if (this.cfg.inebranlable && estBoss(e)) {
       // Braises destructrices : Rupture d'un ennemi avec Protection inébranlable → tous les ultimes partent.
-      for (const a of s.allies) if (a.alive && !a.parti) KITS[a.name].ult(s, a, true);
+      const br = this.braises;
+      if (!br || br.ults) for (const a of s.allies) if (a.alive && !a.parti) KITS[a.name].ult(s, a, true);
+      if (br && br.ahaTour && s.aha) { const ac = s.acteur; s.acteur = s.aha; ahaInstant(s, br.ahaTour); s.acteur = ac; }
     }
   }
 
@@ -11349,20 +11436,22 @@ function encCoup(s, x) {
   const mitig = 1; // Armure tenace : voir paDegatsSubis
   const bonusMode = (enc.cfg.bonusElem && enc.cfg.bonusElem[x.elem]) || 0; // bénédiction de l'étage (Turbulence mémorielle…)
   const bonusRoi = (enc.roi === "baiser" && !x.ela && (x.kind === "skill" || x.kind === "ult") ? 0.4 : 0) // Baiser de fin
+    + (enc.roi === "extase" && x.ela && x.owner && x.owner === s.allies[0] ? 0.5 : 0) // Nuit d'extase (saison 10) : comidégâts du perso en position 1 +50 %
     + (enc.bonusType && !x.ela ? enc.bonusType[x.kind] || 0 : 0) // bénédiction de l'étage : DGT d'un type d'attaque
     + (enc.tempete && x.owner && x.owner.buffs && x.owner.buffs.tempete > 0 ? enc.tempete : 0); // Tempête purificatrice
   if (enc.cdUlt && x.kind === "ult" && x.crit > 1) x = { ...x, crit: x.crit + enc.cdUlt }; // DGT CRIT de l'ultime
   // Épiphanie du Cygne noir (version renforcée) : DGT subis +25 % par l'ennemi qui la porte, tous les DGT.
   const bsR = s.bsEpiTous && e.epi > 0 ? 0.25 : 0;
-  let d = x.base * x.m * (x.dmg + (x.ela ? 0 : bonusMode) + bonusRoi) * x.crit * defm * resm * (x.vuln + bsR) * brm * x.over * x.tru * x.extra_mult * (x.o.extra2 || 1) * mitig;
+  // Ferveur combative (Fiction pure « Fever ») : DGT subis +50 % (catégorie « vulnérabilité », additive avec les autres) ;
+  // Délire / Fan de devinettes : DGT infligés +50 % (catégorie « bonus de DGT », additive, sans effet sur les comidégâts) ;
+  // Euphorie : comidégâts subis +30 % (vulnérabilité).
+  let dFev = 0, vFev = 0;
   if (enc.surge > 0) {
-    // Ferveur combative (Fiction pure « Fever ») : DGT subis +50 %, bonus de la bénédiction choisie.
-    d *= 1.5;
     const bf = enc.cfg.fever && enc.cfg.fever.buff;
-    if (bf === "fan" && x.mem) d *= 1.5;
-    if (bf === "delire" && !x.mem) d *= 1.5;
-    if (bf === "euphorie" && x.ela) d *= 1.3;
+    vFev = 0.5 + (bf === "euphorie" && x.ela ? 0.3 : 0);
+    if (!x.ela && ((bf === "fan" && x.mem) || (bf === "delire" && !x.mem))) dFev = 0.5;
   }
+  let d = x.base * x.m * (x.dmg + (x.ela ? 0 : bonusMode) + bonusRoi + dFev) * x.crit * defm * resm * (x.vuln + bsR + vFev) * brm * x.over * x.tru * x.extra_mult * (x.o.extra2 || 1) * mitig;
   d *= facteurEnnemi(enc, e);
   if (enc.pa) d = paDegatsSubis(s, e, x, d);
   if (e.barrierePleine && x.attack && x.owner && x.owner.lcTenebres && s.rand() < Math.min(1, x.owner.cr || 0) * x.owner.lcTenebres) {
@@ -11394,7 +11483,7 @@ function encCoup(s, x) {
   if (x.tg > 0 && !(enc.pa && enc.pa.inebranlable) && !(e.barriere > 0)) {
     const faible = x.ignore_weak || s.hasWeak(e, x.elem) || x.o.faible;
     if (e.broken) {
-      const sb = (x.owner.superRupture > 0 ? x.owner.superRupture : 0) + (s.has("fugue") ? 1 : 0) + (s.g.soutienScene > 0 ? 1 : 0)
+      const sb = (x.owner.superRupture > 0 ? x.owner.superRupture : 0) + (s.has("fugue") ? nv(s.get("fugue"), 1, "Talent") : 0) + (s.g.soutienScene > 0 ? 1 : 0)
         + (x.owner.name === "rappa" && x.owner.sceau && T(x.owner, 2) ? 0.6 : 0) + (s.has("dahlia") && s.g.partenaire === x.owner.name ? 0.6 : 0);
       if (sb) d += NIV80 * ((x.tg * x.brkEff) / 10) * (1 + x.owner.brk) * sb * defm * resm * x.vuln;
     } else if (faible) {
@@ -11492,7 +11581,7 @@ function tourEnnemi(s, e, CAP) {
   iaEnnemi(s, e, CAP);
   if (s.enc.folie) folieApresAttaque(s, e, CAP);
   const extra = (e.actions || 1) - 1 + (s.enc.folie && e.folieOn && e !== s.enc.folie.chef && s.enc.folie.chef.folieOn ? 1 : 0); // Majesté du seigneur lupin
-  for (let i = 0; i < extra && e.alive && s.allies.some((a) => a.alive); i++) { iaEnnemi(s, e, CAP); if (s.enc.folie) folieApresAttaque(s, e, CAP); } // action supplémentaire
+  for (let i = 0; i < extra && e.alive && s.allies.some((a) => a.alive); i++) { e.actionSupp = true; iaEnnemi(s, e, CAP); e.actionSupp = false; if (s.enc.folie) folieApresAttaque(s, e, CAP); } // action supplémentaire (modificateur « OneMore » des IA du jeu)
   if (e.invocTour && e.alive) e.invocTour(); // unité d'invocation dans l'ordre d'action (approchée au tour du boss)
 }
 
@@ -11538,6 +11627,7 @@ function iaDuJeu(s, e, CAP) {
       if (a === "CasterSummonedMinions") return vivants.filter((x) => x.invocateur === e).length;
       return undefined;
     },
+    modificateur: (cible, nom) => (cible === "Caster" && nom === "OneMore" ? !!e.actionSupp : undefined), // OneMore = action supplémentaire
     drapeau: (cible, d) => {
       if (d !== "Break") return undefined;
       if (cible === "Caster") return !!e.broken;
@@ -12270,7 +12360,9 @@ function feverJauge(s, n) {
       ahaVit(s);
       const ac = s.acteur;
       s.acteur = s.aha;
+      s.feverTourSup = true;
       ahaInstant(s, 20);
+      s.feverTourSup = false;
       s.acteur = ac;
     }
   }
@@ -12279,10 +12371,22 @@ function feverFin(s) {
   s.enc.surge = 0;
   if (s.aha) { s.ahaVitBonus = 0; ahaVit(s); }
 }
-function feverAttaque(s, a, kind) {
+function feverAttaque(s, a, kind, targets) {
   const bf = s.enc.cfg.fever.buff;
-  if (bf === "fan" && a.mem) gainPanache(s, 2);
-  else if (bf === "delire" && !a.mem && (kind === "basic" || kind === "skill")) gainPanache(s, 1);
+  const fan = bf === "fan" && a.mem;
+  const delire = bf === "delire" && !a.mem && (kind === "basic" || kind === "skill");
+  if (fan) gainPanache(s, 2);
+  else if (delire) gainPanache(s, 1);
+  // Texte court des bénédictions du jeu (MazeBuff 3031354 / 3031366, ParamList[2] = 3) : « pour chaque cible
+  // ennemie touchée, l'escouade accumule 3 points de valeur de combat supplémentaires » (une fois par ennemi et par attaque).
+  if ((fan || delire) && targets) {
+    const cle = s.enc.cleAction() + "|" + a.name;
+    if (s.feverCle !== cle) { s.feverCle = cle; s.feverVus = new Set(); }
+    for (const [t] of targets) {
+      const e = s.enc.slot(t);
+      if (e && !s.feverVus.has(e)) { s.feverVus.add(e); feverJauge(s, 3); }
+    }
+  }
 }
 
 

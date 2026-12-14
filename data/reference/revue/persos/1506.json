@@ -211,9 +211,9 @@
       "groupe": "Particularités",
       "titre": "Ordre d'action et fréquence d'ultime",
       "jeu": "L'ultime peut être lancé dès 60 Score, à tout moment ; elle agit ensuite immédiatement (avance 100 %).",
-      "sim": "Test Score ≥ 60 seulement au début de turn() ; aussi forcé gratuitement lors des « ultimes de Rupture » (ult(free)).",
-      "statut": "faux",
-      "note": "Voir écarts 1.",
+      "sim": "ultsPrets() : sw999 lance son ultime dès 60 Score, à tout moment, puis fwd(1) (avance 100 %).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : ultime au Score possible à tout moment (corrigé par ailleurs).",
       "source": "battle.js turn / ultsPrets"
     },
     {

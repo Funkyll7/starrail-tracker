@@ -19,9 +19,9 @@
       "groupe": "Compétences",
       "titre": "Compétence — Prière de la Fleur de l'abîme",
       "jeu": "Soigne une cible alliée de 60 % de l'ATQ de Luocha + 800 et donne 1 cumul de Fleur de l'abîme à Luocha. Quand un allié passe à 50 % de PV ou moins, l'effet se déclenche tout seul (sans point de compétence), à nouveau possible après 2 tours. Énergie +30, coûte 1 point de compétence.",
-      "sim": "turn : si cd_skill ≤ 0, que l'allié le plus bas a < 50 % de PV (ou du surplus) et que peutPC(reserve) : depensePC(), heal(ATQ × 0,6 + 800, × (1 + soins)), E2, A2, stacks +1, gain(30), cd_skill = 2. Sinon ATQ normale. Soin automatique : lose() (l.596-606) : heal identique, cdAuto = 2, stacks +1.",
+      "sim": "turn : si l'allié le plus bas < 50 % PV (ou surplus) et PC dispo : depensePC(), luoSoin() (soin, E2, A2, cumul de Fleur), +30 énergie, sans recharge manuelle. Soin automatique : lose() → luoSoin() (même effet, recharge cdAuto = 2).",
       "statut": "approche",
-      "note": "La compétence manuelle est limitée à 1 tour sur 2 (cd_skill) alors que le jeu n'a pas de recharge manuelle. Le soin automatique n'applique ni l'E2 (+30 % / bouclier), ni la dissipation de la trace A2, ni l'énergie. Ciblage : le plus bas en PV.",
+      "note": "Corrigé le 2026-12-14 : luoSoin() factorisée (E2 ×1,3 / bouclier, A2 dissipation, cible visée pour Phainon) utilisée par la compétence manuelle et le soin automatique ; recharge cd_skill manuelle supprimée (seul le déclenchement automatique a 2 tours de recharge). Reste : énergie du soin automatique (non confirmée) et choix du moment (politique).",
       "source": "texte du jeu + AvatarSkillConfig 120302"
     },
     {
@@ -59,9 +59,9 @@
       "groupe": "Traces",
       "titre": "A2 — Renouveau de purification",
       "jeu": "Supprime 1 malus d'un allié désigné quand l'effet de la compétence se déclenche.",
-      "sim": "turn : dissiper(cible) si trace 1. Pas dans le soin automatique.",
-      "statut": "approche",
-      "note": "Sans effet tant que le boss ne pose pas de malus ; absent du soin automatique.",
+      "sim": "luoSoin() : dissiper(cible) si trace, pour la compétence manuelle et le soin automatique.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : A2 appliquée aussi au soin automatique.",
       "source": "texte du jeu"
     },
     {

@@ -20,9 +20,10 @@ const lire = (dossier) => (existsSync(new URL(dossier + "/", R)) ? readdirSync(n
 });
 const persos = lire("persos").map((x) => ({ id: String(x.id), nom: x.nom, cleSim: x.cleSim || null, n: x.capacites.length }));
 const ennemis = lire("ennemis").map((x) => ({ id: String(x.id), nom: x.nom, groupe: x.groupe || null, sous: x.sous || null, n: x.capacites.length }));
+const modes = lire("modes").map((x) => ({ id: String(x.id), nom: x.nom, n: x.capacites.length }));
 const mecaniques = existsSync(new URL("mecaniques.json", R));
 if (mecaniques) verifier("mecaniques.json", JSON.parse(readFileSync(new URL("mecaniques.json", R))));
 persos.sort((a, b) => a.nom.localeCompare(b.nom));
-writeFileSync(new URL("index.json", R), JSON.stringify({ persos, ennemis, mecaniques }, null, 0));
-console.log(`${persos.length} persos, ${ennemis.length} ennemis, mécaniques ${mecaniques ? "oui" : "non"}${erreurs ? `, ${erreurs} ERREUR(S)` : ""}`);
+writeFileSync(new URL("index.json", R), JSON.stringify({ persos, ennemis, modes, mecaniques }, null, 0));
+console.log(`${persos.length} persos, ${ennemis.length} ennemis, ${modes.length} modes, mécaniques ${mecaniques ? "oui" : "non"}${erreurs ? `, ${erreurs} ERREUR(S)` : ""}`);
 process.exit(erreurs ? 1 : 0);

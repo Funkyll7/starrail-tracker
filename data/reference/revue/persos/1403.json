@@ -1,25 +1,191 @@
 {
-  "id": "1403", "nom": "Tribbie", "cleSim": "tribbie", "maj": "2026-12-14",
+  "id": "1403",
+  "nom": "Tribbie",
+  "cleSim": "tribbie",
+  "maj": "2026-12-14",
   "resume": "Soutien quantique : PÉN de RÉS d'équipe (compétence), zone de vulnérabilité et de DGT additionnels (ultime), ATQ de suivi quand un allié lance son ultime. Corrigé le 2026-12-14 : énergie +5 de l'ATQ de suivi, ATQ de suivi déclenchée par tous les ultimes alliés (appel dans mom()), PÉN 24 % relevée avec le niveau partout. Restent approchés : DGT additionnels de la zone en formule simplifiée, E1 appliquée à toute l'attaque, A4 sans PV actuels.",
   "capacites": [
-    {"cle": "atq", "groupe": "Compétences", "titre": "ATQ normale — Fusée des étoiles", "jeu": "DGT quantiques = 30 % des PV max de Tribbie sur la cible, 15 % sur les adjacents (niveau 6/6). Énergie +20, robustesse 10 sur la cible et 5 sur les adjacents, +1 point de compétence.", "sim": "KITS.tribbie.turn : hit(PV max × 0,3, cible R ou boss robustesse 10, deux autres emplacements à ×0,5 robustesse 5), gagnePC(), gain(20).", "statut": "approche", "note": "Toujours 2 adjacents (un ennemi au bord n'en a qu'un). Jouée seulement quand la compétence n'est pas nécessaire.", "source": "texte du jeu + AvatarSkillConfig 140301"},
-    {"cle": "comp", "groupe": "Compétences", "titre": "Compétence — En avant les cadeaux", "jeu": "Tribbie gagne Révélation 3 tours (−1 au début de chacun de ses tours). Pendant Révélation : PÉN de RÉS de tous types +24 % pour tous les alliés. Énergie +30, 1 point de compétence.", "sim": "Si g.numi ≤ 1 et un PC est disponible : depensePC(), g.numi = 3, gain(30). g.numi baisse de 1 à la fin de chaque tour de Tribbie. PÉN +nv(0,24, « BPSkill ») dans penEquipe(), degatsRupture() et encRupture().", "statut": "exact", "note": "Corrigé le 2026-12-14 : PÉN 24 % relevée avec le niveau (E5) aussi dans degatsRupture et encRupture.", "source": "texte du jeu"},
-    {"cle": "ult", "groupe": "Compétences", "titre": "Ultime — Ça va déménager", "jeu": "Active une zone (2 tours, −1 au début de chaque tour de Tribbie) et inflige 30 % des PV max à tous les ennemis. Dans la zone, les ennemis subissent +30 % de DGT. Quand un allié attaque, la cible la plus riche en PV parmi les cibles touchées subit des DGT additionnels quantiques de 12 % des PV max de Tribbie par cible touchée. Coût 120, +5 énergie, robustesse 20.", "sim": "tribbieUlt() : g.zone = 2, fuaDeja vidé, trace A4 (PV max), hit(PV max × 0,3, AOE 20), E6, mom(). hit() : vuln +0,3 (nv Ultra) si zone ; DGT additionnels : fois × nb de cibles × PV max × 0,12 × (1 + CRIT×DGT CRIT) × 1,1 × DÉF × état de Rupture × vulnérabilité.", "statut": "approche", "note": "DGT additionnels en formule simplifiée : constante 1,1, pas de DGT élémentaires de Tribbie, pas de PÉN de RÉS, pas de CRIT aléatoire (hors mode rencontre). Les attaques de Tribbie elle-même ne déclenchent pas la zone (a.name !== 'tribbie'). Durée comptée à la fin du tour de Tribbie.", "source": "texte du jeu + AvatarSkillConfig 140303"},
-    {"cle": "talent", "groupe": "Compétences", "titre": "Talent — Tribbie à la rescousse", "jeu": "Après l'ultime d'un autre allié, ATQ de suivi : 18 % des PV max de Tribbie à tous les ennemis. 1 fois par personnage, remis à zéro quand Tribbie lance son ultime. Si la cible est vaincue, relancée sur les nouveaux ennemis. Robustesse 5, énergie +5.", "sim": "tribbieFua(s, auteur) appelée dans mom() (donc après tout ultime d'un allié) et dans les kits : hit(PV max × 0,18, AOE robustesse 5, kind fua), gain(5). Limité par t.fuaDeja (appel double sans effet). Trace A2 : +1 cumul d'agneau (3 max, 3 tours).", "statut": "exact", "note": "Corrigé le 2026-12-14 : énergie +5 ajoutée ; tous les ultimes (Sunday, Robin, Himeko, Aventurine, Jiaoqiu, Phaénon, Cyrène…) déclenchent l'ATQ de suivi via mom().", "source": "texte du jeu + AvatarSkillConfig 140304"},
-    {"cle": "technique", "groupe": "Compétences", "titre": "Technique — Si tu es heureux tape dans tes mains", "jeu": "Révélation pendant 3 tours après la technique et l'entrée en combat.", "sim": "TECHNIQUES.tribbie (soutien, cumulable) : g.numi = 3 au début du combat.", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "a2", "groupe": "Traces", "titre": "A2 — Agneau égaré", "jeu": "Après l'ATQ de suivi du talent, DGT de Tribbie +72 %, cumulable 3 fois, 3 tours.", "sim": "tribbieFua : agneau +1 (max 3), buffs.agneau = 3 ; hit() : dmg += 0,72 × agneau pour Tribbie.", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "a4", "groupe": "Traces", "titre": "A4 — Boule de cristal ailée", "jeu": "Pendant la zone, PV max de Tribbie +9 % de la somme des PV max de tous les alliés.", "sim": "tribbieUlt : a.max = hp0 + 0,09 × Σ PV max des autres alliés ; retour à hp0 quand la zone finit.", "statut": "approche", "note": "Les PV actuels n'augmentent pas avec le PV max (le jeu le fait en général). La somme exclut Tribbie.", "source": "texte du jeu"},
-    {"cle": "a6", "groupe": "Traces", "titre": "A6 — Galet à la croisée", "jeu": "+30 énergie en début de combat. Après l'attaque d'un autre allié : +1,5 énergie par cible touchée.", "sim": "make() : energy += 30 × (1 + ERR). hit() : gain(1,5 × nb de cibles) si un autre que Tribbie attaque.", "statut": "approche", "note": "Le nombre de cibles est celui de la liste de cibles du coup (3 pour une zone, même si un emplacement est vide).", "source": "texte du jeu"},
-    {"cle": "mineures", "groupe": "Traces", "titre": "Traces mineures (10 nœuds)", "jeu": "DGT CRIT +37,3 %, CRIT +12 %, PV +10 %.", "sim": "profils.js ajusterMineures() : stats du compte déjà incluses, écart des nœuds décochés ajouté/retiré.", "statut": "exact", "source": "traces-jeu.js"},
-    {"cle": "e1", "groupe": "Eidolons", "titre": "E1 — Fête de la cuillère à sucre", "jeu": "Zone active, après l'attaque d'un allié : DGT réels = 24 % du total des DGT de l'attaque, sur les cibles qui ont subi des DGT additionnels.", "sim": "hit() : total × 1,24 quand la zone a déclenché.", "statut": "approche", "note": "Les 24 % s'appliquent à toute l'attaque (toutes les cibles), pas seulement à la cible touchée par la zone.", "source": "texte du jeu"},
-    {"cle": "e2", "groupe": "Eidolons", "titre": "E2 — Guide d'exploration des rêves", "jeu": "DGT additionnels de la zone à 120 % des DGT initiaux, +1 instance.", "sim": "fois = 2 × 1,2.", "statut": "approche", "note": "Lecture « 120 % » = ×1,2 par instance, 2 instances.", "source": "texte du jeu"},
-    {"cle": "e3", "groupe": "Eidolons", "titre": "E3 — Trésor de l'aube stellaire", "jeu": "Ultime +2 (max 15), ATQ normale +1 (max 10).", "sim": "nv() sur Ultra et Normal.", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "e4", "groupe": "Eidolons", "titre": "E4 — Paix de l'harmonie des cœurs", "jeu": "Pendant Révélation, les DGT de tous les alliés ignorent 18 % de la DÉF.", "sim": "hit() : ign += 0,18 si g.numi > 0 et E4.", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "e5", "groupe": "Eidolons", "titre": "E5 — Horloge des merveilles", "jeu": "Compétence +2 (max 15), talent +2 (max 15).", "sim": "nv() : talent relevé ; PÉN de la compétence relevée partout (penEquipe, degatsRupture, encRupture).", "statut": "exact", "note": "Corrigé le 2026-12-14 : relevé de niveau aux trois endroits.", "source": "texte du jeu"},
-    {"cle": "e6", "groupe": "Eidolons", "titre": "E6 — Lendemain baigné d'étoiles", "jeu": "Après son ultime, Tribbie lance l'ATQ de suivi sur tous les ennemis. DGT de l'ATQ de suivi +729 %.", "sim": "tribbieUlt : tribbieFua(s) sans auteur ; dmg_bonus 7,29 sur toute ATQ de suivi.", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "ex", "groupe": "Eidolons", "titre": "Eidolon d'affinité Ex", "jeu": "Aucun pour ce perso.", "sim": "Sans objet.", "statut": "info", "source": "ex-eidolons.json"},
-    {"cle": "energie", "groupe": "Particularités", "titre": "Énergie", "jeu": "Ultime 120. ATQ +20, compétence +30, ultime +5, ATQ de suivi +5.", "sim": "ecost 120, départ 60 + 30 (trace). +10 par attaque ennemie reçue (valeur commune). ATQ de suivi : +5.", "statut": "approche", "note": "Corrigé le 2026-12-14 : énergie de l'ATQ de suivi ajoutée ; énergie de départ à 50 % et +10 par coup reçu non vérifiés.", "source": "AvatarSkillConfig SPBase"},
-    {"cle": "vitesse", "groupe": "Particularités", "titre": "VIT de base", "jeu": "96.", "sim": "VIT_ATQ.tribbie = 96.", "statut": "exact", "source": "persos.json base80"},
-    {"cle": "signature", "groupe": "Particularités", "titre": "Cône signature (Ça n'arrête pas de danser)", "jeu": "Cône de Tribbie : avance l'action de l'équipe après l'ultime (selon la superposition).", "sim": "tribbieUlt : fwd(tous, 0,14 + 0,02 × danse) ; danse = 5 par défaut.", "statut": "info", "note": "Texte du cône non relu ici.", "source": "battle.js"}
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Fusée des étoiles",
+      "jeu": "DGT quantiques = 30 % des PV max de Tribbie sur la cible, 15 % sur les adjacents (niveau 6/6). Énergie +20, robustesse 10 sur la cible et 5 sur les adjacents, +1 point de compétence.",
+      "sim": "KITS.tribbie.turn : hit(PV max × 0,3, cible R ou boss robustesse 10, deux autres emplacements à ×0,5 robustesse 5), gagnePC(), gain(20).",
+      "statut": "approche",
+      "note": "Toujours 2 adjacents (un ennemi au bord n'en a qu'un). Jouée seulement quand la compétence n'est pas nécessaire.",
+      "source": "texte du jeu + AvatarSkillConfig 140301"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — En avant les cadeaux",
+      "jeu": "Tribbie gagne Révélation 3 tours (−1 au début de chacun de ses tours). Pendant Révélation : PÉN de RÉS de tous types +24 % pour tous les alliés. Énergie +30, 1 point de compétence.",
+      "sim": "Si g.numi ≤ 1 et un PC est disponible : depensePC(), g.numi = 3, gain(30). g.numi baisse de 1 à la fin de chaque tour de Tribbie. PÉN +nv(0,24, « BPSkill ») dans penEquipe(), degatsRupture() et encRupture().",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : PÉN 24 % relevée avec le niveau (E5) aussi dans degatsRupture et encRupture.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Ça va déménager",
+      "jeu": "Active une zone (2 tours, −1 au début de chaque tour de Tribbie) et inflige 30 % des PV max à tous les ennemis. Dans la zone, les ennemis subissent +30 % de DGT. Quand un allié attaque, la cible la plus riche en PV parmi les cibles touchées subit des DGT additionnels quantiques de 12 % des PV max de Tribbie par cible touchée. Coût 120, +5 énergie, robustesse 20.",
+      "sim": "tribbieUlt : g.zone = 2, trace A4 (PV max et PV actuels), hit(PV max × 0,3, AOE 20), E6, mom(). hit() : DGT additionnels = fois × cibles × PV max × 12 % × (1 + CRIT espéré × DGT CRIT) × (1 + DGT de Tribbie) × DÉF × RÉS quantique et PÉN d'équipe × vulnérabilité × multiplicateur du boss (Rupture / faiblesses / Rêve de mort).",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : formule des DGT additionnels de la zone alignée sur la boucle principale (au lieu de la constante 1,1 et du seul facteur de Rupture). Reste : DÉF du coup déclencheur (pas celle de Tribbie), CRIT en espérance.",
+      "source": "texte du jeu + AvatarSkillConfig 140303"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Tribbie à la rescousse",
+      "jeu": "Après l'ultime d'un autre allié, ATQ de suivi : 18 % des PV max de Tribbie à tous les ennemis. 1 fois par personnage, remis à zéro quand Tribbie lance son ultime. Si la cible est vaincue, relancée sur les nouveaux ennemis. Robustesse 5, énergie +5.",
+      "sim": "tribbieFua(s, auteur) appelée dans mom() (donc après tout ultime d'un allié) et dans les kits : hit(PV max × 0,18, AOE robustesse 5, kind fua), gain(5). Limité par t.fuaDeja (appel double sans effet). Trace A2 : +1 cumul d'agneau (3 max, 3 tours).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : énergie +5 ajoutée ; tous les ultimes (Sunday, Robin, Himeko, Aventurine, Jiaoqiu, Phaénon, Cyrène…) déclenchent l'ATQ de suivi via mom().",
+      "source": "texte du jeu + AvatarSkillConfig 140304"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Si tu es heureux tape dans tes mains",
+      "jeu": "Révélation pendant 3 tours après la technique et l'entrée en combat.",
+      "sim": "TECHNIQUES.tribbie (soutien, cumulable) : g.numi = 3 au début du combat.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Agneau égaré",
+      "jeu": "Après l'ATQ de suivi du talent, DGT de Tribbie +72 %, cumulable 3 fois, 3 tours.",
+      "sim": "tribbieFua : agneau +1 (max 3), buffs.agneau = 3 ; hit() : dmg += 0,72 × agneau pour Tribbie.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Boule de cristal ailée",
+      "jeu": "Pendant la zone, PV max de Tribbie +9 % de la somme des PV max de tous les alliés.",
+      "sim": "tribbieUlt : a.max = PV de base + 9 % de la somme des PV max des alliés ; les PV actuels augmentent du même montant ; retour à la base quand la zone finit.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : PV actuels augmentés avec les PV max.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Galet à la croisée",
+      "jeu": "+30 énergie en début de combat. Après l'attaque d'un autre allié : +1,5 énergie par cible touchée.",
+      "sim": "make() : energy += 30 × (1 + ERR). hit() : gain(1,5 × nb de cibles) si un autre que Tribbie attaque.",
+      "statut": "approche",
+      "note": "Le nombre de cibles est celui de la liste de cibles du coup (3 pour une zone, même si un emplacement est vide).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "DGT CRIT +37,3 %, CRIT +12 %, PV +10 %.",
+      "sim": "profils.js ajusterMineures() : stats du compte déjà incluses, écart des nœuds décochés ajouté/retiré.",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Fête de la cuillère à sucre",
+      "jeu": "Zone active, après l'attaque d'un allié : DGT réels = 24 % du total des DGT de l'attaque, sur les cibles qui ont subi des DGT additionnels.",
+      "sim": "hit() : total × 1,24 quand la zone a déclenché.",
+      "statut": "approche",
+      "note": "Les 24 % s'appliquent à toute l'attaque (toutes les cibles), pas seulement à la cible touchée par la zone.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Guide d'exploration des rêves",
+      "jeu": "DGT additionnels de la zone à 120 % des DGT initiaux, +1 instance.",
+      "sim": "fois = 2 × 1,2.",
+      "statut": "approche",
+      "note": "Lecture « 120 % » = ×1,2 par instance, 2 instances.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Trésor de l'aube stellaire",
+      "jeu": "Ultime +2 (max 15), ATQ normale +1 (max 10).",
+      "sim": "nv() sur Ultra et Normal.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Paix de l'harmonie des cœurs",
+      "jeu": "Pendant Révélation, les DGT de tous les alliés ignorent 18 % de la DÉF.",
+      "sim": "hit() : ign += 0,18 si g.numi > 0 et E4.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Horloge des merveilles",
+      "jeu": "Compétence +2 (max 15), talent +2 (max 15).",
+      "sim": "nv() : talent relevé ; PÉN de la compétence relevée partout (penEquipe, degatsRupture, encRupture).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : relevé de niveau aux trois endroits.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Lendemain baigné d'étoiles",
+      "jeu": "Après son ultime, Tribbie lance l'ATQ de suivi sur tous les ennemis. DGT de l'ATQ de suivi +729 %.",
+      "sim": "tribbieUlt : tribbieFua(s) sans auteur ; dmg_bonus 7,29 sur toute ATQ de suivi.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ex",
+      "groupe": "Eidolons",
+      "titre": "Eidolon d'affinité Ex",
+      "jeu": "Aucun pour ce perso.",
+      "sim": "Sans objet.",
+      "statut": "info",
+      "source": "ex-eidolons.json"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Ultime 120. ATQ +20, compétence +30, ultime +5, ATQ de suivi +5.",
+      "sim": "ecost 120, départ 60 + 30 (trace). +10 par attaque ennemie reçue (valeur commune). ATQ de suivi : +5.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : énergie de l'ATQ de suivi ajoutée ; énergie de départ à 50 % et +10 par coup reçu non vérifiés.",
+      "source": "AvatarSkillConfig SPBase"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "96.",
+      "sim": "VIT_ATQ.tribbie = 96.",
+      "statut": "exact",
+      "source": "persos.json base80"
+    },
+    {
+      "cle": "signature",
+      "groupe": "Particularités",
+      "titre": "Cône signature (Ça n'arrête pas de danser)",
+      "jeu": "Cône de Tribbie : avance l'action de l'équipe après l'ultime (selon la superposition).",
+      "sim": "tribbieUlt : fwd(tous, 0,14 + 0,02 × danse) ; danse = 5 par défaut.",
+      "statut": "info",
+      "note": "Texte du cône non relu ici.",
+      "source": "battle.js"
+    }
   ]
 }

@@ -44,11 +44,12 @@ const AV_OMBRE = 2000;
 /**
  * Ombre, Guide de la putréfaction : modèle dédié du moteur (Rêve de mort −90 %, Bulle de désespoir,
  * Parfum de mort, Surcharge, bras), avec les PV du jeu. K (Bulle retirée par attaque pendant le
- * Parfum, 5) : dernier paramètre de « Rêve de mort imminente » [1, 0,8, 0,2, 1, 0, 5], hypothèse ;
+ * Parfum) : le dernier paramètre de « Rêve de mort imminente » [1, 0,8, 0,2, 1, 0, 5] vaut 5, mais seul K ≈ 12 reproduit les
+ * runs réelles (1632 / 1385 AV) avec les PV du jeu (K = 5 : +300 AV) ;
  * Hh (soin par attaque, 5 %) : non publié, hypothèse.
  */
 function ombreGuide(team, e, n, seed0, buff) {
-  const r = simulate(team, buff || null, { H: e.pv, K: 5, Hh: 0.05 }, n, seed0);
+  const r = simulate(team, buff || null, { H: e.pv, K: 12, Hh: 0.05 }, n, seed0); // K calé sur les runs réelles avec les PV du jeu (voir revue Ombre)
   const q = (arr, f) => arr[Math.min(arr.length - 1, Math.floor(f * arr.length))];
   const sc = r.scores, av = r.av;
   const z = { p10: 0, med: 0, p90: 0 };
@@ -208,7 +209,9 @@ const MNEMESPRITS = new Set(["rmc", "castorice", "aglaea", "hyacine", "cyrene", 
 /** Bénédiction de Fiction pure « Fever » choisie pour une équipe : mnémesprits → Fan de devinettes, sinon Délire. */
 /**
  * Bénédiction du Roi (Arbitrage, Échec et mat) : Joie suprême pour une équipe de l'Allégresse (≥ 2
- * persos), sinon Baiser de fin. « Le Marteau et l'Enclume » n'est pas encore simulé.
+ * persos), sinon Baiser de fin. Valeur par défaut seulement : simulerMoitie essaie toutes les
+ * bénédictions simulées (Joie suprême, Baiser de fin, Le Marteau et l'Enclume ; saison 10 : Nuit d'extase,
+ * Serment du navigateur ; Endocytose n'a pas d'effet : le Déséquilibre homéostasique n'est pas simulé).
  */
 export function buffRoi(team, buffs) {
   const noms = (buffs || []).map((b) => b.nom);

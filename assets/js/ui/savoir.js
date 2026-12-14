@@ -5,10 +5,10 @@
  */
 
 import { h, vider } from "../core/dom.js";
-import { blocRevue, chargerFicheEnnemi, chargerFichePerso, chargerIndexRevue, chargerMecaniques, nbCroix } from "./revue.js";
+import { blocRevue, chargerFicheEnnemi, chargerFicheMode, chargerFichePerso, chargerIndexRevue, chargerMecaniques, nbCroix } from "./revue.js";
 import { imgPerso } from "./images.js";
 
-const SOUS = [["mecaniques", "Mécaniques du jeu"], ["bestiaire", "Bestiaire"], ["kits", "Kits des persos"], ["croix", "Mes croix ✗"]];
+const SOUS = [["mecaniques", "Mécaniques du jeu"], ["modes", "Modes de jeu"], ["bestiaire", "Bestiaire"], ["kits", "Kits des persos"], ["croix", "Mes croix ✗"]];
 
 export function rendreSavoir(ctx, vue) {
   const sous = SOUS.some(([k]) => k === ctx.sous) ? ctx.sous : "mecaniques";
@@ -22,6 +22,10 @@ export function rendreSavoir(ctx, vue) {
   chargerIndexRevue().then((idx) => {
     vider(corps);
     if (sous === "mecaniques") return chargerMecaniques().then((f) => corps.append(blocRevue(ctx, f, "meca:")));
+    if (sous === "modes") {
+      corps.append(h("p", { class: "aide" }, "Règles de chaque mode (saison actuelle et précédente) : cycles, score, buffs de saison, bonus à choisir, ennemis."));
+      return liste(ctx, corps, idx.modes || [], chargerFicheMode, "mode:");
+    }
     if (sous === "bestiaire") return bestiaire(ctx, corps, idx);
     if (sous === "kits") return kits(ctx, corps, idx);
     return croix(ctx, corps, idx);
@@ -79,6 +83,7 @@ function croix(ctx, corps, idx) {
   const nom = (cle) => {
     const [type, id] = cle.split(":");
     if (type === "perso") return (idx.persos.find((p) => String(p.id) === id) || {}).nom || id;
+    if (type === "mode") return ((idx.modes || []).find((p) => p.id === id) || {}).nom || id;
     if (type === "ennemi") return (idx.ennemis.find((p) => String(p.id) === id) || {}).nom || id;
     return "Mécaniques";
   };

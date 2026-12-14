@@ -6,9 +6,10 @@ extraire_ia.py — fichiers d'IA des ennemis (Config/ConfigAI) sous forme compac
 
 Lit data/modes/ennemis.json (champ « ia » = nom du fichier d'IA), récupère chaque fichier distinct
 par `git show HEAD:Config/ConfigAI/<nom>` et écrit data/modes/ia.json. L'interpréteur est
-assets/js/domain/sim/ia-ennemi.js ; les valeurs initiales des variables sont devinées par lui
-(les fichiers d'IA ne les contiennent pas : le jeu les pose dans les capacités passives, cf.
-« vars » ci-dessous) puis écrites dans le fichier (étape finale : appel de node).
+assets/js/domain/sim/ia-ennemi.js. Valeurs initiales des variables (champs « vars » et « sources ») :
+CustomValues du Config du monstre, puis OnStart des capacités passives (voir valeurs_initiales) ;
+variable introuvable = 0, ou valeur devinée par ia-ennemi.js si cela évite un blocage (tools/ia_initiales.mjs).
+Les modificateurs avec Inverse sont gérés (« non »).
 
 Format (clés courtes, tout est du JSON simple) :
   ia[nom] = { "vars": {clé: valeur initiale}, "decisions": [D...], "etat": "complet"|"approx"|"partiel",
@@ -36,10 +37,14 @@ Format (clés courtes, tout est du JSON simple) :
 Valeurs par défaut des prédicats non évalués (champ « defaut ») : modificateur absent, drapeau
 absent, tirage non évalué = faux ; ByCompareSkillUsageLimit = vrai (limite non atteinte).
 """
+import collections
+import glob
 import json
 import os
+import re
 import subprocess
 import sys
+import tempfile
 
 RACINE_JEU = sys.argv[1] if len(sys.argv) > 1 else "/home/claude/data-jeu/tbgd/repo"
 ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -104,7 +109,8 @@ def vers_pred(p):
     if T == "ByCompareAliveEnemyNumber":
         return {"nb": "AllEnemy", "op": OPS[p["CompareType"]], "v": val(p.get("CompareValue"))}
     if T == "ByIsContainModifier":
-        return {"mod": val(p["ModifierName"]), "cible": alias(p.get("TargetType"))}
+        r = {"mod": val(p["ModifierName"]), "cible": alias(p.get("TargetType"))}
+        return {"non": r} if p.get("Inverse") else r
     if T == "ByContainBehaviorFlag":
         r = {"drap": p.get("Flag") or "|".join(p.get("Flags") or []), "cible": alias(p.get("TargetType"))}
         return {"non": r} if p.get("Inverse") else r
@@ -211,6 +217,109 @@ def etat_de(ia):
     return "complet"
 
 
+# ───────────── Valeurs initiales : sources réelles du jeu ─────────────
+# 1. CustomValues du fichier Config/ConfigCharacter/Monster/<monstre>_Config.json (JsonConfig du
+#    MonsterTemplateConfig) ; 2. DefineDynamicValue/SetDynamicValue à valeur fixe dans l'OnStart
+#    d'une capacité passive du monstre (Config/ConfigAbility/Monster, hors capacités de compétence),
+#    qui prime car il s'exécute au début du combat. Sinon : 0 (variable non définie).
+EXCEL = os.path.join(RACINE_JEU, "ExcelOutput")
+
+
+def cache_config():
+    """Extrait Config/ConfigAbility/Monster et ConfigCharacter/Monster du dépôt (git archive, lent) dans un cache."""
+    d = os.environ.get("IA_CACHE") or os.path.join(tempfile.gettempdir(), "ia_config_cache")
+    if not os.path.isdir(os.path.join(d, "Config", "ConfigAbility", "Monster")):
+        os.makedirs(d, exist_ok=True)
+        ar = subprocess.run(["git", "-C", RACINE_JEU, "archive", "HEAD", "Config/ConfigAbility/Monster", "Config/ConfigCharacter/Monster"], capture_output=True)
+        subprocess.run(["tar", "-x", "-C", d], input=ar.stdout)
+    return d
+
+
+def valeur_fixe(x):
+    if isinstance(x, dict) and "IsDynamic" in x:
+        return None if x["IsDynamic"] else (x.get("FixedValue") or {}).get("Value")
+    return x
+
+
+def ecritures_onstart(corps, cles):
+    """(clé, valeur) des Define/Set à valeur fixe placés directement dans l'OnStart de la capacité."""
+    out = []
+
+    def w(o, dans):
+        if isinstance(o, dict):
+            T = court(o)
+            if dans and T in ("DefineDynamicValue", "SetDynamicValue"):
+                k = o.get("DynamicKey", {}).get("Value")
+                v = valeur_fixe(o.get("ResetValue") if T == "DefineDynamicValue" else o.get("Value"))
+                if k in cles and v is not None:
+                    out.append((k, v))
+            for kk, v in o.items():
+                if kk in ("SuccessTaskList", "FailedTaskList", "CaseTaskList", "Modifiers"):
+                    continue  # conditionnel ou dépendant d'un événement : pas une valeur de départ
+                w(v, dans or kk == "OnStart")
+        elif isinstance(o, list):
+            for v in o:
+                w(v, dans)
+    w(corps, False)
+    return out
+
+
+def valeurs_initiales(ia_par_nom):
+    d = cache_config()
+    ens = json.load(open(os.path.join(DOSSIER, "ennemis.json"), encoding="utf-8"))
+    mc = {x["MonsterID"]: x for x in json.load(open(os.path.join(EXCEL, "MonsterConfig.json"), encoding="utf-8"))}
+    tp = {x["MonsterTemplateID"]: x for x in json.load(open(os.path.join(EXCEL, "MonsterTemplateConfig.json"), encoding="utf-8"))}
+    abil = {}
+    for f in glob.glob(os.path.join(d, "Config", "ConfigAbility", "**", "*.json"), recursive=True):
+        if f.endswith(".layout.json"):
+            continue
+        try:
+            j = json.load(open(f, encoding="utf-8-sig"))
+        except Exception:
+            continue
+        for a in (j.get("AbilityList") or []) if isinstance(j, dict) else []:
+            if isinstance(a, dict) and a.get("Name"):
+                abil.setdefault(a["Name"], []).append((os.path.basename(f), a))
+    cfg_cache = {}
+
+    def cfg(jc):
+        if jc not in cfg_cache:
+            p = os.path.join(d, jc)
+            cfg_cache[jc] = json.load(open(p, encoding="utf-8-sig")) if os.path.exists(p) else {}
+        return cfg_cache[jc]
+    par_ia = collections.defaultdict(list)
+    for v in ens.values():
+        m = mc.get(v["id"])
+        t = m and tp.get(m["MonsterTemplateID"])
+        if v.get("ia") and t:
+            par_ia[v["ia"]].append((m, t))
+    for nom, ia in ia_par_nom.items():
+        cles = set(re.findall(r'"(?:var|def|set|add|compte|vers)": ?"([^"]+)"', json.dumps(ia["decisions"], ensure_ascii=False)))
+        vals, src = {}, {}
+        vus = set()
+        for m, t in par_ia[nom]:
+            if t["JsonConfig"] in vus:
+                continue
+            vus.add(t["JsonConfig"])
+            c = cfg(t["JsonConfig"])
+            for k, v in (c.get("CustomValues") or {}).items():
+                if k in cles and k not in vals:
+                    vals[k], src[k] = v, "CustomValues de " + os.path.basename(t["JsonConfig"])
+            noms = list(m["AbilityNameList"]) + list(c.get("AbilityList", []))
+            for sa in c.get("SkillAbilityList", []):
+                if not str(sa.get("Skill", "")).startswith("Skill"):
+                    noms += sa.get("AbilityList", [])
+            for n in noms:
+                for f, corps in abil.get(n, []):
+                    for k, v in ecritures_onstart(corps, cles):
+                        vals[k], src[k] = v, f"OnStart de la capacité {n} ({f})"
+        for k in sorted(cles):
+            if k not in vals:
+                src[k] = "non définie dans les données : 0"
+        ia["vars"] = {k: vals[k] for k in vals}
+        ia["sources"] = src
+
+
 def main():
     ennemis = json.load(open(os.path.join(DOSSIER, "ennemis.json"), encoding="utf-8"))
     noms = sorted({v["ia"] for v in ennemis.values() if v.get("ia")})
@@ -226,7 +335,10 @@ def main():
     chemin = os.path.join(DOSSIER, "ia.json")
     with open(chemin, "w", encoding="utf-8") as f:
         json.dump(sortie, f, ensure_ascii=False, separators=(",", ":"))
-    # Valeurs initiales : devinées par l'interpréteur (les fichiers d'IA ne les contiennent pas).
+    valeurs_initiales(sortie)
+    with open(chemin, "w", encoding="utf-8") as f:
+        json.dump(sortie, f, ensure_ascii=False, separators=(",", ":"))
+    # Test de jouabilité par l'interpréteur (les fichiers d'IA ne les contiennent pas).
     sub = subprocess.run(["node", os.path.join(ICI, "tools", "ia_initiales.mjs")], capture_output=True, text=True)
     print(sub.stdout.strip(), sub.stderr.strip())
     comptes = {}

@@ -1,0 +1,224 @@
+{
+ "id": "ombre",
+ "nom": "Ombre apocalyptique (Fantômes de l'apocalypse)",
+ "maj": "2026-12-14",
+ "resume": "Saisons 3022 (actuelle) et 3021. Le score d'un nœud vaut 4 000 − AV écoulée quand le boss tombe (vérifié sur 4 runs réelles). Le nœud 2 (Guide de la putréfaction) a son modèle dédié, qui reproduit les runs réelles avec les PV du jeu à condition de prendre K ≈ 12 pour la Bulle retirée par attaque ; le nœud 1 est une rencontre ordinaire (−12 % de points à F = 1). Le nœud supplémentaire (Chevalier d'argent) n'a aucune de ses mécaniques.",
+ "capacites": [
+  {
+   "cle": "regle-cadre",
+   "groupe": "Règles du mode",
+   "titre": "Cadre du mode",
+   "jeu": "Deux nœuds par difficulté (moitié 1 et moitié 2), un boss chacun, chaque boss a 2 phases. Pas de limite de cycles : une jauge d'AV décompte les tours de tous. Étage 4 = difficulté 4 (niveau 90). Mode stellaire : nœud supplémentaire (étage 99) avec un 3e boss. Trois bénédictions au choix par nœud, une seule à prendre.",
+   "sim": "modes.js : jauge de 2 000 AV (AV_OMBRE), 2 moitiés par étage, +1 en stellaire (moitiesDe), une liste de 3 bénédictions par nœud (buffsAuChoix[i]) ; le simulateur essaie les 3 et garde la meilleure.",
+   "statut": "exact",
+   "source": "ChallengeBossMazeConfig / ChallengeBossGroupExtra (BuffList), icy-veins, prydwen"
+  },
+  {
+   "cle": "regle-av",
+   "groupe": "Règles du mode",
+   "titre": "Jauge d'AV (2 000)",
+   "jeu": "Les points restants dépendent de l'AV restante après la mort du boss. Le nombre exact de la jauge n'est pas écrit dans les tables lues ; il se déduit des runs réelles : points + AV écoulée = 4 000 dans les 4 runs du nœud 2 (2745 + 1255, 2368 + 1632, 2615 + 1385, 2849 + 1151).",
+   "sim": "AV_OMBRE = 2000 ; points = 4000 − AV écoulée si le boss tombe.",
+   "statut": "exact",
+   "source": "runs réelles du joueur (data/boss/as-4.7-noeud2.json)",
+   "note": "Valeur déduite, pas lue dans une table."
+  },
+  {
+   "cle": "regle-pv",
+   "groupe": "Règles du mode",
+   "titre": "PV des boss et barres",
+   "jeu": "PV du boss = PV de base du niveau 90 × multiplicateur du nœud (Guide de la putréfaction 29 696 933 = 10 998 864 × 2,7 ; Conducteur martyr 19 357 998 ; Chevalier d'argent 13 198 637). Chaque phase a une barre pleine : le boss meurt, change de phase, repart avec toute sa barre et sa robustesse.",
+   "sim": "ennemis.json lit les PV du jeu ; Rencontre.mort() relance une barre pleine à chaque phase (PhaseList des capacités) ; le Guide utilise le modèle dédié du moteur (H = 29,7 M par phase).",
+   "statut": "approche",
+   "source": "MonsterConfig, wiki fandom (PV niv. 90)",
+   "note": "Rien ne dit que la phase 2 ait les mêmes PV max que la phase 1 (le wiki n'a pas de PV par phase) ; hypothèse : identiques."
+  },
+  {
+   "cle": "saison-3022",
+   "groupe": "Saison actuelle",
+   "titre": "Saison 3022 « Brouillard du néant du navigateur » (16/11 → 28/12/2026)",
+   "jeu": "Moitié 1 : Le conducteur martyr (niv. 90, faiblesses phys/feu/quantique/imag). Moitié 2 : Guide de la putréfaction (glace/vent/quantique/imag). Nœud supplémentaire : Chevalier d'argent de la galanterie vertueuse.",
+   "sim": "data/modes/ombre.json, saison 3022, étages 1-4 et 99.",
+   "statut": "exact",
+   "source": "ChallengeBossGroupConfig 3022"
+  },
+  {
+   "cle": "braises-3022",
+   "groupe": "Saison actuelle",
+   "titre": "Braises destructrices (3110018)",
+   "jeu": "Quand un ennemi à Protection inébranlable subit une Rupture : dissipe les malus de contrôle de l'équipe et active l'ultime de tous les alliés. DGT de compétence subis par les ennemis +25 %, comidégâts subis +15 % (ParamList 0,25 / 0,15).",
+   "sim": "Nœud 2 (modèle dédié) : ultimes + vulnérabilité 25 % compétence / 15 % comidégâts, codés en dur. Nœud 1 et nœud supplémentaire (rencontre) : lus dans le texte de la bénédiction (Rencontre.braises), appliqués à tous les ennemis.",
+   "statut": "exact",
+   "source": "MazeBuff 3110018 + TextMapFR",
+   "note": "CORRIGÉ : avant la revue, la vulnérabilité (+25 % / +15 %) n'était pas appliquée en mode rencontre (condition « !this.enc »)."
+  },
+  {
+   "cle": "braises-3021",
+   "groupe": "Saison actuelle",
+   "titre": "Saison 3021 (précédente) : Braises destructrices (3110017)",
+   "jeu": "Dissipe les malus de contrôle, avance l'action et donne à Aha un tour supplémentaire à 10 Panache fixes. DGT d'ultime infligés +25 %, comidégâts +15 % (ParamList 0,25 / 0,15 / 10).",
+   "sim": "Rencontre.braises : ultime +25 %, comidégâts +15 %, tour d'Aha à 10 Panache (ahaInstant) ; les ultimes ne partent plus à la Rupture.",
+   "statut": "approche",
+   "source": "MazeBuff 3110017",
+   "note": "CORRIGÉ : avant, la Rupture déclenchait tous les ultimes quelle que soit la saison. « Avance l'action » (de qui ?) non modélisé."
+  },
+  {
+   "cle": "noeud1",
+   "groupe": "Étages / nœuds",
+   "titre": "Nœud 1 — Le conducteur martyr (étage 4)",
+   "jeu": "PV 19,36 M par phase, robustesse 400, VIT 176,9. Lavage vapeur, Pommy en alliage, Escadron Aurora, Faiblesse protégée.",
+   "sim": "Joué comme un ennemi de rencontre (IA du jeu). Lavage vapeur et Pommy simulés ; Escadron Aurora et Faiblesse protégée non simulés (boss.json).",
+   "statut": "approche",
+   "source": "fichiers du jeu",
+   "note": "À F = 1 : 3 298 points (médiane) pour 3 752 réels (−12 %). Facteur ombre 2,5 dans calage.json le compense."
+  },
+  {
+   "cle": "noeud2",
+   "groupe": "Étages / nœuds",
+   "titre": "Nœud 2 — Guide de la putréfaction (étage 4)",
+   "jeu": "Rêve de mort (DGT subis −90 %, robustesse protégée) jusqu'à ce que la Bulle de désespoir (0,2 % par 1 % de PV max perdus) soit pleine ; alors Parfum de mort (atrophie 120 % PV max à l'équipe, VIT +10 % puis +5 %/tour). Chaque attaque pendant le Parfum retire de la Bulle et soigne l'équipe. Bulle vide ou robustesse 0 : −15 % PV, Rupture, tous les ultimes. Longs bras (60 de robustesse, PV partagés) : en casser un = −70 robustesse, −3 % PV. Surcharge (PV ne descendent pas sous 1) et Râle d'agonie.",
+   "sim": "Modèle dédié du moteur (Battle sans rencontre), portage de tools/battle.py. Paramètres : H = PV du jeu, K = Bulle retirée par attaque, Hh = soin par attaque (5 %).",
+   "statut": "approche",
+   "source": "capacites 401403607 [1, 0,8, 0,2, 1, 0, 5], wiki fandom",
+   "note": "K n'est pas publié : le dernier paramètre de « Rêve de mort imminente » vaut 5, mais seul K ≈ 12 reproduit les runs réelles avec les vrais PV (voir écart nœud 2). Rêve de mort : le paramètre vaut 0,8 dans le fichier, le wiki dit −90 % ; sans effet mesurable sur le score (×0,1 ou ×0,3 donnent le même AV)."
+  },
+  {
+   "cle": "noeud99",
+   "groupe": "Étages / nœuds",
+   "titre": "Nœud supplémentaire (stellaire) — Chevalier d'argent",
+   "jeu": "PV 13,2 M, robustesse 270, VIT 138,6. Postures : Fureur chevaleresque, Moisson dorée, 4 statues, Médaille d'élégance. Objectifs 6 000 / 7 800 / 9 900, étoile spéciale 10 200.",
+   "sim": "Rencontre de base ; mécaniques du boss non simulées (boss.json « simule : non »). Bénédictions : Terre de fertilité, Génie littéraire, Félicité rayonnante.",
+   "statut": "absent",
+   "source": "fichiers du jeu",
+   "note": "Le sim traite le Chevalier comme un ennemi ordinaire sans postures ni statues."
+  },
+  {
+   "cle": "buff-heure",
+   "groupe": "Bonus à choisir",
+   "titre": "Nœud 1 : Heure magique (3111094)",
+   "jeu": "Allégresse de tous +10/20/30/60 % selon 1/2/3/4 persos de l'Allégresse. Valeurs relues dans MazeBuff (ParamList) : identiques au texte.",
+   "sim": "battle.js (hit, encCoup, kits) : valeurs conformes, voir clé du moteur « heure ».",
+   "statut": "exact",
+   "source": "MazeBuff + TextMapFR"
+  },
+  {
+   "cle": "buff-richesse",
+   "groupe": "Bonus à choisir",
+   "titre": "Nœud 1 : Empire de la richesse (3111095)",
+   "jeu": "Position 1 : après une comicompétence, +20 % d'Allégresse et +10 Panache. Valeurs relues dans MazeBuff (ParamList) : identiques au texte.",
+   "sim": "battle.js (hit, encCoup, kits) : valeurs conformes, voir clé du moteur « richesse ».",
+   "statut": "exact",
+   "source": "MazeBuff + TextMapFR"
+  },
+  {
+   "cle": "buff-chute",
+   "groupe": "Bonus à choisir",
+   "titre": "Nœud 1 : Chute de la cité des démons (3111096)",
+   "jeu": "DGT de compétence et d'ultime +50 % ; +10 Panache à chaque ultime. Valeurs relues dans MazeBuff (ParamList) : identiques au texte.",
+   "sim": "battle.js (hit, encCoup, kits) : valeurs conformes, voir clé du moteur « chute ».",
+   "statut": "exact",
+   "source": "MazeBuff + TextMapFR"
+  },
+  {
+   "cle": "buff-force",
+   "groupe": "Bonus à choisir",
+   "titre": "Nœud 2 : Force inarrêtable (3111065)",
+   "jeu": "Les DGT des mnémesprits ignorent 20 % de DÉF. Valeurs relues dans MazeBuff (ParamList) : identiques au texte.",
+   "sim": "battle.js (hit, encCoup, kits) : valeurs conformes, voir clé du moteur « force ».",
+   "statut": "exact",
+   "source": "MazeBuff + TextMapFR"
+  },
+  {
+   "cle": "buff-innervation",
+   "groupe": "Bonus à choisir",
+   "titre": "Nœud 2 : Innervation (3111066)",
+   "jeu": "DGT de compétence +30 % ; au début du tour, PV ≤ 1 % → soin de 15 % des PV max. Valeurs relues dans MazeBuff (ParamList) : identiques au texte.",
+   "sim": "battle.js (hit, encCoup, kits) : valeurs conformes, voir clé du moteur « innervation ».",
+   "statut": "exact",
+   "source": "MazeBuff + TextMapFR"
+  },
+  {
+   "cle": "buff-momentum",
+   "groupe": "Bonus à choisir",
+   "titre": "Nœud 2 : Force irrésistible (3111067)",
+   "jeu": "Après un ultime : efficacité de Rupture +100 %, DGT CRIT +40 %, 3 tours. Valeurs relues dans MazeBuff (ParamList) : identiques au texte.",
+   "sim": "battle.js (hit, encCoup, kits) : valeurs conformes, voir clé du moteur « momentum ».",
+   "statut": "exact",
+   "source": "MazeBuff + TextMapFR"
+  },
+  {
+   "cle": "buff-fertilite",
+   "groupe": "Bonus à choisir",
+   "titre": "Nœud supplémentaire : Terre de fertilité (3111092)",
+   "jeu": "DGT de compétence et d'ultime +30 % pour tous, +30 % de plus pour la position 1. Valeurs relues dans MazeBuff (ParamList) : identiques au texte.",
+   "sim": "battle.js (hit, encCoup, kits) : valeurs conformes, voir clé du moteur « fertilite ».",
+   "statut": "exact",
+   "source": "MazeBuff + TextMapFR"
+  },
+  {
+   "cle": "buff-genie",
+   "groupe": "Bonus à choisir",
+   "titre": "Nœud supplémentaire : Génie littéraire (3111093)",
+   "jeu": "RÉS vent et foudre des ennemis −40 %. Valeurs relues dans MazeBuff (ParamList) : identiques au texte.",
+   "sim": "battle.js (hit, encCoup, kits) : valeurs conformes, voir clé du moteur « genie ».",
+   "statut": "exact",
+   "source": "MazeBuff + TextMapFR"
+  },
+  {
+   "cle": "buff-felicite",
+   "groupe": "Bonus à choisir",
+   "titre": "Nœud supplémentaire : Félicité rayonnante (3111089)",
+   "jeu": "Comidégâts subis +30 % ; avec un perso de l'Allégresse, efficacité de Rupture +50 % pour tous. Valeurs relues dans MazeBuff (ParamList) : identiques au texte.",
+   "sim": "battle.js (hit, encCoup, kits) : valeurs conformes, voir clé du moteur « felicite ».",
+   "statut": "exact",
+   "source": "MazeBuff + TextMapFR"
+  },
+  {
+   "cle": "buff-choix",
+   "groupe": "Bonus à choisir",
+   "titre": "Choix de la bénédiction",
+   "jeu": "Le joueur choisit 1 sur 3 par nœud. Le joueur a joué « Force inarrêtable » (nœud 2) et « Chute de la cité des démons » (nœud 1).",
+   "sim": "Le simulateur prend la meilleure des 3 pour l'équipe, pas celle du joueur.",
+   "statut": "approche",
+   "source": "fichiers du jeu",
+   "note": "Au nœud 2 la meilleure du simulateur est Force irrésistible, que le joueur n'a pas prise : le simulateur est donc plus optimiste que la run réelle (comparer à même bénédiction : voir corrections)."
+  },
+  {
+   "cle": "score-formule",
+   "groupe": "Score / étoiles",
+   "titre": "Formule du score",
+   "jeu": "Boss vaincu : 4 000 − AV écoulée (déduit des 4 runs réelles). Boss non vaincu : points d'après les PV retirés, au maximum 2 000 (1 000 par phase) ; la règle exacte n'est pas publiée.",
+   "sim": "scoreDe : 4000 − AV si le boss tombe (< 2000), sinon 2000 × avancement (PV retirés sur les 2 phases). modes.js : 2000 × fraction de PV retirée, + AV restante si vaincu.",
+   "statut": "exact",
+   "source": "runs réelles ; ChallengeBossTargetConfig",
+   "note": "Plafond d'un nœud : 4 000 (AV écoulée 0). Les cycles n'existent pas ici : seule la jauge d'AV compte."
+  },
+  {
+   "cle": "score-etoiles",
+   "groupe": "Score / étoiles",
+   "titre": "Étoiles",
+   "jeu": "3 objectifs TOTAL_SCORE : 4 000 / 5 200 / 6 600 (somme des 2 nœuds). Stellaire : 6 000 / 7 800 / 9 900, étoile spéciale 10 200 (somme des 3 nœuds).",
+   "sim": "objectifsDe() lit les nombres dans les textes ; stellaire = 3 moitiés.",
+   "statut": "exact",
+   "source": "ChallengeBossTargetConfig, ombre.json"
+  },
+  {
+   "cle": "ennemi-guide",
+   "groupe": "Ennemis",
+   "titre": "Guide de la putréfaction",
+   "jeu": "niv. 90, PV 29 696 933, robustesse 800, VIT 190,08, ATQ 662,8, DÉF 1100, RÉS 20 % phys/feu/foudre, RÉS effets 40 %. Pas de faiblesse propre ; celles des bras s'ajoutent à la Rupture d'un bras.",
+   "sim": "ennemis.json : mêmes valeurs ; modèle dédié avec constantes BOSS_ATK 663, RES.",
+   "statut": "exact",
+   "source": "MonsterConfig"
+  },
+  {
+   "cle": "ennemi-conducteur",
+   "groupe": "Ennemis",
+   "titre": "Le conducteur martyr",
+   "jeu": "niv. 90, PV 19 357 998, robustesse 400, VIT 176,88, RÉS 60 % glace/foudre/vent.",
+   "sim": "ennemis.json : mêmes valeurs.",
+   "statut": "exact",
+   "source": "MonsterConfig"
+  }
+ ]
+}

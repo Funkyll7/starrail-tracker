@@ -134,7 +134,7 @@ function etoilesVisees(modeId, objectifs, r) {
   const cyclesMax = r.equipes[0].resultat.cyclesMax;
   const ok = objectifs.map((o) => {
     if (o.type === "points") return tot >= o.valeur;
-    if (o.type === "restants") return r.equipes.every((e) => e.resultat.victoire >= 0.5) && ((r.stellaire ? cyclesMax : cyclesMax * r.equipes.length) - tot) >= o.valeur;
+    if (o.type === "restants") return r.equipes.every((e) => e.resultat.victoire >= 0.5) && (cyclesMax - tot) >= o.valeur;
     if (o.type === "auPlus") return r.equipes.every((e) => e.resultat.victoire >= 0.5 && e.resultat.cycles.med <= o.valeur);
     if (o.type === "ko") return r.equipes.every((e) => e.resultat.ko === 0);
     return null;

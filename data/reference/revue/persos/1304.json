@@ -1,24 +1,186 @@
 {
-  "id": "1304", "nom": "Aventurine", "cleSim": "aventurine", "maj": "2026-12-14",
+  "id": "1304",
+  "nom": "Aventurine",
+  "cleSim": "aventurine",
+  "maj": "2026-12-14",
   "resume": "Protecteur de la voie Préservation (imaginaire, DÉF) : boucliers « Mise renforcée » pour toute l'équipe, ATQ de suivi de 7 frappes quand ses Paris aveugles sont pleins, et bonus de DGT critiques via l'ultime. Le simulateur modélise bien boucliers, ultime, ATQ de suivi et eidolons chiffrés. Les écarts viennent des Paris aveugles (gain forfaitaire de 3 par tour, rien à l'ultime), de la durée des boucliers (jamais expirés) et du malus « Sur les nerfs » appliqué à toutes les cibles.",
   "capacites": [
-    {"cle": "atq", "groupe": "Compétences", "titre": "ATQ normale — Pari direct", "jeu": "Inflige des DGT imaginaires égaux à 100 % de la DÉF d'Aventurine à un ennemi (niv. 6/6 ; 140 % au niv. 10 avec E3). Énergie gagnée : 20. Robustesse retirée : 10 (30 affichés en jeu). Redonne 1 point de compétence.", "sim": "battle.js KITS.aventurine.turn : s.hit(a, DÉF × nv(1, Normal), imaginaire, cible bras gauche tant qu'il n'est pas brisé sinon le boss, 10 de robustesse), puis +1 point de compétence et +20 énergie. Utilisée quand aucun point n'est disponible (peutPC(1)).", "statut": "exact", "note": "Choix de la cible (bras gauche en priorité) et règle d'emploi de la compétence : décisions du simulateur, pas du jeu.", "source": "texte du jeu + AvatarSkillConfig 130401"},
-    {"cle": "comp", "groupe": "Compétences", "titre": "Compétence — Pierre angulaire de la prospérité", "jeu": "Accorde à tous les alliés un bouclier « Mise renforcée » qui bloque 24 % de la DÉF d'Aventurine + 320 DGT, pendant 3 tours (niv. 10/10 ; 28 % + 410 au niv. 15 avec E5). Cumul possible jusqu'à 200 % du bouclier de la compétence actuelle. Coûte 1 point de compétence. Énergie gagnée : 30.", "sim": "turn : depensePC(), avBouclier(x, bouclierAv) à tous (cumul max 2 × la valeur, durée 3 tours de l'allié : avT/avSh, expiration dans tourAllie), gain(30).", "statut": "exact", "note": "Corrigé le 2026-12-14 : Mise renforcée expire après 3 tours.", "source": "texte du jeu + AvatarSkillConfig 130402"},
-    {"cle": "ult", "groupe": "Compétences", "titre": "Ultime — Roi de la roulette", "jeu": "Récupère entre 1 et 7 Paris aveugles au hasard et applique « Sur les nerfs » à un ennemi pendant 3 tours. Inflige 270 % de la DÉF en DGT imaginaires à la cible (niv. 10/10 ; 324 % au niv. 15 avec E3). Quand un allié touche une cible sous « Sur les nerfs », ses DGT critiques augmentent de 15 % (18 % au niv. 15). Coût : 110 énergie ; énergie rendue après l'ultime : 5. Robustesse retirée : 30 (90 affichés).", "sim": "avUlt : g.nerfs = 3 (décompté dans bossTurn), hit(DÉF × 2,7), E1 bouclier, avParis(1 + rand × 7) : 1 à 7 Paris aveugles.", "statut": "approche", "note": "Corrigé le 2026-12-14 : Paris aveugles gagnés ; « Sur les nerfs » décompté en tours du boss.", "source": "texte du jeu + AvatarSkillConfig 130403"},
-    {"cle": "talent", "groupe": "Compétences", "titre": "Talent — Visé juste (ATQ de suivi)", "jeu": "Tout allié sous Mise renforcée gagne 50 % de RÉS aux effets ; chaque fois qu'il est attaqué, Aventurine gagne 1 Pari aveugle. Sous Mise renforcée, Aventurine résiste à un contrôle tous les 2 tours et gagne 1 Pari de plus quand il est attaqué. À 7 Paris, il les dépense tous et lance une ATQ de suivi de 7 frappes de 25 % de sa DÉF (niv. 10/10 ; 31,25 % au niv. 15 avec E5) sur un ennemi au hasard à chaque frappe. Maximum 10 Paris. Énergie : 1. Robustesse : 3 par frappe.", "sim": "apresAttaqueEnnemie : +1 Pari par attaque subie par un allié sous Mise renforcée (+2 pour Aventurine) ; ATQ de suivi (avContre) dès 7, plafond 10, surplus conservé. Forfait +3 par tour supprimé.", "statut": "approche", "note": "Corrigé le 2026-12-14 : rythme basé sur les attaques subies.", "source": "texte du jeu + AvatarSkillConfig 130404"},
-    {"cle": "technique", "groupe": "Compétences", "titre": "Technique — Rouge ou noir", "jeu": "Avant le combat suivant, la DÉF de tous les alliés augmente pendant 3 tours : 24 % (probable), 36 % (très probable) ou 60 % (peu probable). En cas de réutilisation, on garde la valeur la plus haute.", "sim": "battle.js table des techniques : aventurine → techTempo(allié, defPct, 0,36, 3 tours) pour chaque allié.", "statut": "approche", "note": "Valeur fixe de 36 % au lieu du tirage 24/36/60 %. La DÉF gagnée n'est pas recomptée dans le bonus de CRIT « Par ricochet » (calculé une seule fois à la création).", "source": "texte du jeu"},
-    {"cle": "a2", "groupe": "Traces", "titre": "Trace A2 — Par ricochet", "jeu": "+2 % de chances de coup critique par tranche de 100 de DÉF au-dessus de 1600, jusqu'à +48 %.", "sim": "KITS.aventurine.make : cr += min(0,48, floor((DÉF − 1600) / 100) × 0,02), avec la DÉF du panneau du compte.", "statut": "approche", "note": "Calculé une fois au début du combat : les hausses de DÉF en cours de combat (technique, E4 +40 % de DÉF de base) ne font pas monter le CRIT.", "source": "texte du jeu"},
-    {"cle": "a4", "groupe": "Traces", "titre": "Trace A4 — En veine", "jeu": "Au début du combat, accorde à tous les alliés un bouclier de Mise renforcée égal à 100 % de celui de la compétence, pendant 3 tours.", "sim": "make : s.boucliersDepart = bouclierAv(u), posé sur chaque allié à l'ouverture du combat (battle.js ligne 115).", "statut": "approche", "note": "Même écart que la compétence : durée de 3 tours non modélisée.", "source": "texte du jeu"},
-    {"cle": "a6", "groupe": "Traces", "titre": "Trace A6 — Bingo !", "jeu": "Aventurine gagne 1 Pari aveugle chaque fois qu'un allié sous Mise renforcée lance une ATQ de suivi (3 fois max, compteur remis à zéro au début de son tour). Quand il déclenche l'ATQ de suivi de son talent, tous les alliés reçoivent un bouclier de 7 % de sa DÉF + 96, et l'allié au bouclier le plus faible en reçoit un second identique, 3 tours.", "sim": "battle.js hit() (ligne ~1386) : ATQ de suivi d'un allié ayant un bouclier → bingo +1 et stacks +1 (max 3 ; bingo remis à 0 en fin de tour d'Aventurine). Dans turn : après l'ATQ de suivi, +7 % DÉF + 96 de bouclier à tous (plafond 2 × bouclier de la compétence) et autant au plus faible.", "statut": "exact", "note": "Seule la durée de 3 tours manque (cf. compétence).", "source": "texte du jeu"},
-    {"cle": "mineures", "groupe": "Traces", "titre": "Traces mineures (10)", "jeu": "DÉF +35 % au total (5 + 5 + 7,5 + 7,5 + 10), DGT imaginaires +14,4 % (3,2 + 4,8 + 6,4), RÉS aux effets +10 % (4 + 6).", "sim": "Les bonus sont ceux du panneau du compte ; profils.js ajusterMineures() ne corrige que les nœuds cochés/décochés par rapport au panneau importé (DÉF % sur la DÉF de base, DGT élémentaire du perso).", "statut": "exact", "note": "La RÉS aux effets n'a aucun effet en simulation.", "source": "traces-jeu.js"},
-    {"cle": "e1", "groupe": "Eidolons", "titre": "E1 — Dilemme du prisonnier", "jeu": "+20 % de DGT critiques pour les alliés sous Mise renforcée. Après l'ultime, tous les alliés reçoivent un bouclier de Mise renforcée égal à 100 % de celui de la compétence, 3 tours.", "sim": "battle.js ligne ~794 : +0,20 de DGT critiques si l'attaquant a un bouclier > 0 ; avUlt : bouclier de bouclierAv à tous après l'ultime (plafond 2×).", "statut": "exact", "note": "Bouclier sans durée (cf. compétence).", "source": "texte du jeu"},
-    {"cle": "e2", "groupe": "Eidolons", "titre": "E2 — Rationalité limitée", "jeu": "Quand il utilise l'ATQ normale, réduit de 12 % toutes les RÉS de la cible pendant 3 tours.", "sim": "ATQ normale : s.g.avE2 = 3 ; pendant ce temps, la PÉN de RÉS des coups alliés augmente de 12 % (lignes ~1219 et ~1493). Le compteur baisse de 1 à chaque tour d'Aventurine.", "statut": "approche", "note": "Durée décomptée sur ses tours (3 − 1 dès la fin de l'action) au lieu des tours de l'ennemi. Le malus s'applique à tous les coups, pas seulement à la cible.", "source": "texte du jeu"},
-    {"cle": "e3", "groupe": "Eidolons", "titre": "E3 — Rendement maximal", "jeu": "Niv. de l'ultime +2 (max 15) ; niv. de l'ATQ normale +1 (max 10).", "sim": "nv() lit niveaux-comp.js (Ultra e3, +2 ; Normal e3, +1) et applique les valeurs de niveau supérieur.", "statut": "exact", "source": "texte du jeu + niveaux-comp.js"},
-    {"cle": "e4", "groupe": "Eidolons", "titre": "E4 — Paradoxe inattendu", "jeu": "Au déclenchement de l'ATQ de suivi du talent, la DÉF d'Aventurine augmente de 40 % pendant 2 tours et l'ATQ de suivi frappe 3 fois de plus (10 frappes).", "sim": "turn : +3 frappes (10) ; a.df += 0,4 × DÉF de base pendant les frappes seulement, puis restaurée.", "statut": "approche", "note": "Le jeu garde +40 % de DÉF 2 tours (compétence, ultime, boucliers, normale, CRIT « Par ricochet » en profitent). Le simulateur ne l'applique qu'à l'ATQ de suivi. Impact faible.", "source": "texte du jeu"},
-    {"cle": "e5", "groupe": "Eidolons", "titre": "E5 — Aversion à l'incertitude", "jeu": "Niv. de la compétence +2 (max 15) ; niv. du talent +2 (max 15).", "sim": "nv() : BPSkill e5 et Talent e5, +2 niveaux.", "statut": "exact", "source": "texte du jeu + niveaux-comp.js"},
-    {"cle": "e6", "groupe": "Eidolons", "titre": "E6 — Jeu de chasse", "jeu": "Les DGT d'Aventurine augmentent de 50 % par coéquipier qui a un bouclier, jusqu'à +150 %.", "sim": "battle.js ligne ~795 : si l'attaquant est Aventurine, DGT + min(1,5 ; 0,5 × nombre d'autres alliés avec bouclier > 0).", "statut": "approche", "note": "Comme les boucliers n'expirent pas, le +150 % est presque toujours actif. Surestimé par rapport au jeu (bouclier de 3 tours).", "source": "texte du jeu"},
-    {"cle": "energie", "groupe": "Particularités", "titre": "Énergie", "jeu": "Énergie max 110. Gains : ATQ normale 20, compétence 30, ultime 5 (rendu après usage), ATQ de suivi 1. Pas d'énergie gagnée en étant attaqué (il gagne des Paris à la place).", "sim": "ecost 110, énergie de départ 55. +20 / +30 / reste à 5 après l'ultime. Aucun gain pour l'ATQ de suivi (1).", "statut": "approche", "note": "Énergie de l'ATQ de suivi (1) non comptée : effet négligeable.", "source": "AvatarConfig 1304 ; AvatarSkillConfig 1304"},
-    {"cle": "vitesse", "groupe": "Particularités", "titre": "Vitesse", "jeu": "VIT de base 106 ; provocation 150 (cible plus souvent des attaques).", "sim": "VIT_ATQ aventurine = [106, false] (base 106, bonus du panneau ajouté) ; aggro 150 (kits-auto.js).", "statut": "exact", "source": "persos.json base80 ; kits-auto AGGRO"},
-    {"cle": "paris", "groupe": "Particularités", "titre": "Paris aveugles : gain par coups reçus", "jeu": "+1 Pari par attaque subie par un allié sous Mise renforcée (+2 pour Aventurine lui-même), +1 par ATQ de suivi d'un allié sous bouclier (3 par tour), 1 à 7 à l'ultime. Plafond 10.", "sim": "avParis() / avContre() : compteur a.stacks (10 max), ATQ de suivi dès 7 Paris.", "statut": "approche", "note": "Corrigé le 2026-12-14 : forfait supprimé ; Paris par attaques subies.", "source": "texte du jeu"}
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Pari direct",
+      "jeu": "Inflige des DGT imaginaires égaux à 100 % de la DÉF d'Aventurine à un ennemi (niv. 6/6 ; 140 % au niv. 10 avec E3). Énergie gagnée : 20. Robustesse retirée : 10 (30 affichés en jeu). Redonne 1 point de compétence.",
+      "sim": "battle.js KITS.aventurine.turn : s.hit(a, DÉF × nv(1, Normal), imaginaire, cible bras gauche tant qu'il n'est pas brisé sinon le boss, 10 de robustesse), puis +1 point de compétence et +20 énergie. Utilisée quand aucun point n'est disponible (peutPC(1)).",
+      "statut": "exact",
+      "note": "Choix de la cible (bras gauche en priorité) et règle d'emploi de la compétence : décisions du simulateur, pas du jeu.",
+      "source": "texte du jeu + AvatarSkillConfig 130401"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Pierre angulaire de la prospérité",
+      "jeu": "Accorde à tous les alliés un bouclier « Mise renforcée » qui bloque 24 % de la DÉF d'Aventurine + 320 DGT, pendant 3 tours (niv. 10/10 ; 28 % + 410 au niv. 15 avec E5). Cumul possible jusqu'à 200 % du bouclier de la compétence actuelle. Coûte 1 point de compétence. Énergie gagnée : 30.",
+      "sim": "turn : depensePC(), avBouclier(x, bouclierAv) à tous (cumul max 2 × la valeur, durée 3 tours de l'allié : avT/avSh, expiration dans tourAllie), gain(30).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : Mise renforcée expire après 3 tours.",
+      "source": "texte du jeu + AvatarSkillConfig 130402"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Roi de la roulette",
+      "jeu": "Récupère entre 1 et 7 Paris aveugles au hasard et applique « Sur les nerfs » à un ennemi pendant 3 tours. Inflige 270 % de la DÉF en DGT imaginaires à la cible (niv. 10/10 ; 324 % au niv. 15 avec E3). Quand un allié touche une cible sous « Sur les nerfs », ses DGT critiques augmentent de 15 % (18 % au niv. 15). Coût : 110 énergie ; énergie rendue après l'ultime : 5. Robustesse retirée : 30 (90 affichés).",
+      "sim": "avUlt : g.nerfs = 3 (décompté dans bossTurn), hit(DÉF × 2,7), E1 bouclier, avParis(1 + rand × 7) : 1 à 7 Paris aveugles.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : Paris aveugles gagnés ; « Sur les nerfs » décompté en tours du boss.",
+      "source": "texte du jeu + AvatarSkillConfig 130403"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Visé juste (ATQ de suivi)",
+      "jeu": "Tout allié sous Mise renforcée gagne 50 % de RÉS aux effets ; chaque fois qu'il est attaqué, Aventurine gagne 1 Pari aveugle. Sous Mise renforcée, Aventurine résiste à un contrôle tous les 2 tours et gagne 1 Pari de plus quand il est attaqué. À 7 Paris, il les dépense tous et lance une ATQ de suivi de 7 frappes de 25 % de sa DÉF (niv. 10/10 ; 31,25 % au niv. 15 avec E5) sur un ennemi au hasard à chaque frappe. Maximum 10 Paris. Énergie : 1. Robustesse : 3 par frappe.",
+      "sim": "apresAttaqueEnnemie : +1 Pari par attaque subie par un allié sous Mise renforcée (+2 pour Aventurine) ; ATQ de suivi (avContre) dès 7, plafond 10, surplus conservé. Forfait +3 par tour supprimé.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : rythme basé sur les attaques subies.",
+      "source": "texte du jeu + AvatarSkillConfig 130404"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Rouge ou noir",
+      "jeu": "Avant le combat suivant, la DÉF de tous les alliés augmente pendant 3 tours : 24 % (probable), 36 % (très probable) ou 60 % (peu probable). En cas de réutilisation, on garde la valeur la plus haute.",
+      "sim": "battle.js table des techniques : aventurine → techTempo(allié, defPct, 0,36, 3 tours) pour chaque allié.",
+      "statut": "approche",
+      "note": "Valeur fixe de 36 % au lieu du tirage 24/36/60 %. La DÉF gagnée n'est pas recomptée dans le bonus de CRIT « Par ricochet » (calculé une seule fois à la création).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "Trace A2 — Par ricochet",
+      "jeu": "+2 % de chances de coup critique par tranche de 100 de DÉF au-dessus de 1600, jusqu'à +48 %.",
+      "sim": "KITS.aventurine.make : cr += min(0,48, floor((DÉF − 1600) / 100) × 0,02), avec la DÉF du panneau du compte.",
+      "statut": "approche",
+      "note": "Calculé une fois au début du combat : les hausses de DÉF en cours de combat (technique, E4 +40 % de DÉF de base) ne font pas monter le CRIT.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "Trace A4 — En veine",
+      "jeu": "Au début du combat, accorde à tous les alliés un bouclier de Mise renforcée égal à 100 % de celui de la compétence, pendant 3 tours.",
+      "sim": "make : s.boucliersDepart = bouclierAv(u), posé sur chaque allié à l'ouverture du combat (battle.js ligne 115).",
+      "statut": "approche",
+      "note": "Même écart que la compétence : durée de 3 tours non modélisée.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "Trace A6 — Bingo !",
+      "jeu": "Aventurine gagne 1 Pari aveugle chaque fois qu'un allié sous Mise renforcée lance une ATQ de suivi (3 fois max, compteur remis à zéro au début de son tour). Quand il déclenche l'ATQ de suivi de son talent, tous les alliés reçoivent un bouclier de 7 % de sa DÉF + 96, et l'allié au bouclier le plus faible en reçoit un second identique, 3 tours.",
+      "sim": "battle.js hit() (ligne ~1386) : ATQ de suivi d'un allié ayant un bouclier → bingo +1 et stacks +1 (max 3 ; bingo remis à 0 en fin de tour d'Aventurine). Dans turn : après l'ATQ de suivi, +7 % DÉF + 96 de bouclier à tous (plafond 2 × bouclier de la compétence) et autant au plus faible.",
+      "statut": "exact",
+      "note": "Seule la durée de 3 tours manque (cf. compétence).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "DÉF +35 % au total (5 + 5 + 7,5 + 7,5 + 10), DGT imaginaires +14,4 % (3,2 + 4,8 + 6,4), RÉS aux effets +10 % (4 + 6).",
+      "sim": "Les bonus sont ceux du panneau du compte ; profils.js ajusterMineures() ne corrige que les nœuds cochés/décochés par rapport au panneau importé (DÉF % sur la DÉF de base, DGT élémentaire du perso).",
+      "statut": "exact",
+      "note": "La RÉS aux effets n'a aucun effet en simulation.",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Dilemme du prisonnier",
+      "jeu": "+20 % de DGT critiques pour les alliés sous Mise renforcée. Après l'ultime, tous les alliés reçoivent un bouclier de Mise renforcée égal à 100 % de celui de la compétence, 3 tours.",
+      "sim": "battle.js ligne ~794 : +0,20 de DGT critiques si l'attaquant a un bouclier > 0 ; avUlt : bouclier de bouclierAv à tous après l'ultime (plafond 2×).",
+      "statut": "exact",
+      "note": "Bouclier sans durée (cf. compétence).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Rationalité limitée",
+      "jeu": "Quand il utilise l'ATQ normale, réduit de 12 % toutes les RÉS de la cible pendant 3 tours.",
+      "sim": "ATQ normale : s.g.avE2 = 3 ; pendant ce temps, la PÉN de RÉS des coups alliés augmente de 12 % (lignes ~1219 et ~1493). Le compteur baisse de 1 à chaque tour d'Aventurine.",
+      "statut": "approche",
+      "note": "Durée décomptée sur ses tours (3 − 1 dès la fin de l'action) au lieu des tours de l'ennemi. Le malus s'applique à tous les coups, pas seulement à la cible.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Rendement maximal",
+      "jeu": "Niv. de l'ultime +2 (max 15) ; niv. de l'ATQ normale +1 (max 10).",
+      "sim": "nv() lit niveaux-comp.js (Ultra e3, +2 ; Normal e3, +1) et applique les valeurs de niveau supérieur.",
+      "statut": "exact",
+      "source": "texte du jeu + niveaux-comp.js"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Paradoxe inattendu",
+      "jeu": "Au déclenchement de l'ATQ de suivi du talent, la DÉF d'Aventurine augmente de 40 % pendant 2 tours et l'ATQ de suivi frappe 3 fois de plus (10 frappes).",
+      "sim": "avContre : DÉF +40 % de la DÉF de base posée (buffs.avE4 = 2), retirée à l'expiration après 2 tours d'Aventurine ; vaut pour les boucliers, l'ultime et l'ATQ normale.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : DÉF +40 % durable 2 tours (avant : seulement pendant l'ATQ de suivi). Reste : CRIT de l'A2 calculé au départ.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Aversion à l'incertitude",
+      "jeu": "Niv. de la compétence +2 (max 15) ; niv. du talent +2 (max 15).",
+      "sim": "nv() : BPSkill e5 et Talent e5, +2 niveaux.",
+      "statut": "exact",
+      "source": "texte du jeu + niveaux-comp.js"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Jeu de chasse",
+      "jeu": "Les DGT d'Aventurine augmentent de 50 % par coéquipier qui a un bouclier, jusqu'à +150 %.",
+      "sim": "battle.js ligne ~795 : si l'attaquant est Aventurine, DGT + min(1,5 ; 0,5 × nombre d'autres alliés avec bouclier > 0).",
+      "statut": "approche",
+      "note": "Comme les boucliers n'expirent pas, le +150 % est presque toujours actif. Surestimé par rapport au jeu (bouclier de 3 tours).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 110. Gains : ATQ normale 20, compétence 30, ultime 5 (rendu après usage), ATQ de suivi 1. Pas d'énergie gagnée en étant attaqué (il gagne des Paris à la place).",
+      "sim": "ecost 110, énergie de départ 55. +20 / +30 / reste à 5 après l'ultime. Aucun gain pour l'ATQ de suivi (1).",
+      "statut": "approche",
+      "note": "Énergie de l'ATQ de suivi (1) non comptée : effet négligeable.",
+      "source": "AvatarConfig 1304 ; AvatarSkillConfig 1304"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 106 ; provocation 150 (cible plus souvent des attaques).",
+      "sim": "VIT_ATQ aventurine = [106, false] (base 106, bonus du panneau ajouté) ; aggro 150 (kits-auto.js).",
+      "statut": "exact",
+      "source": "persos.json base80 ; kits-auto AGGRO"
+    },
+    {
+      "cle": "paris",
+      "groupe": "Particularités",
+      "titre": "Paris aveugles : gain par coups reçus",
+      "jeu": "+1 Pari par attaque subie par un allié sous Mise renforcée (+2 pour Aventurine lui-même), +1 par ATQ de suivi d'un allié sous bouclier (3 par tour), 1 à 7 à l'ultime. Plafond 10.",
+      "sim": "avParis() / avContre() : compteur a.stacks (10 max), ATQ de suivi dès 7 Paris.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : forfait supprimé ; Paris par attaques subies.",
+      "source": "texte du jeu"
+    }
   ]
 }

@@ -1,24 +1,182 @@
 {
-  "id": "1220", "nom": "Feixiao", "cleSim": "feixiao", "maj": "2026-12-14",
+  "id": "1220",
+  "nom": "Feixiao",
+  "cleSim": "feixiao",
+  "maj": "2026-12-14",
   "resume": "DPS de la voie Chasse (vent) qui n'utilise pas d'énergie : elle gagne 1 point de Chimère volante toutes les 2 attaques alliées, lance une ATQ de suivi après chaque coéquipier et un ultime à 6 points. Le simulateur reprend les multiplicateurs, la gestion des points, l'E1 et l'E6. Écarts : son ultime ne compte pas comme une ATQ de suivi pour les bonus de suivi (trace A4), la robustesse de l'ultime est trop forte et l'ultime n'est lancé que pendant son propre tour.",
   "capacites": [
-    {"cle": "atq", "groupe": "Compétences", "titre": "ATQ normale — Éclair tonitruant", "jeu": "Inflige 100 % de l'ATQ de Feixiao en DGT de vent à un ennemi (niv. 6/6 ; 110 % avec E3). Pas d'énergie. Robustesse retirée : 10 (30 affichés). Redonne 1 point de compétence.", "sim": "battle.js KITS.feixiao.turn : s.hit(atkFx × nv(1, Normal), vent, bras gauche tant qu'il n'est pas brisé sinon boss, 10 de robustesse), +1 point de compétence. Employée quand il n'y a pas de point à dépenser.", "statut": "exact", "note": "Cible choisie par le simulateur (bras gauche d'abord).", "source": "texte du jeu + AvatarSkillConfig 122001"},
-    {"cle": "comp", "groupe": "Compétences", "titre": "Compétence — Hache de guerre", "jeu": "Inflige 200 % de l'ATQ en DGT de vent à un ennemi (niv. 10/10 ; 250 % au niv. 15 avec E5), puis lance immédiatement 1 instance supplémentaire de l'ATQ de suivi du talent sur la cible. Coûte 1 point de compétence. Robustesse retirée : 20 (60 affichés). Pas d'énergie.", "sim": "turn : dépense 1 point, hit(atkFx × nv(2, BPSkill), vent, 20 de robustesse), puis fxSuivi (ATQ de suivi) sur la même cible, et ATQ +48 % (A6) posée après la frappe de la compétence.", "statut": "exact", "source": "texte du jeu + AvatarSkillConfig 122002"},
-    {"cle": "ult", "groupe": "Compétences", "titre": "Ultime — Fracture du monde", "jeu": "Utilisable à partir de 6 points de Chimère volante. Inflige 700 % de l'ATQ au total à un ennemi (niv. 10/10) : 6 frappes d'Éclair tonitruant des étoiles ou de Hache de guerre céleste (60 % + 30 % de plus selon que la cible est brisée ou non, soit 90 % par frappe), puis une frappe de 160 %. Ignore les faiblesses pour réduire la robustesse ; si la cible n'est pas brisée, efficacité de Rupture +100 %. Robustesse : 5 par frappe, soit 30 au total (pas de valeur séparée pour la frappe finale). Pas d'énergie.", "sim": "fxUlt : 6 frappes + frappe finale (robustesse 0 : 30 au total), commeFua si A4. ultsPrets() lance l'ultime dès 6 points de Chimère volante, à tout moment.", "statut": "approche", "note": "Corrigé le 2026-12-14 : robustesse 30 au lieu de 40 ; ultime hors de son tour.", "source": "texte du jeu + AvatarSkillConfig 122003 / 122008 / 122009 + prydwen.gg/star-rail/characters/feixiao"},
-    {"cle": "talent", "groupe": "Compétences", "titre": "Talent — Traque-tonnerre", "jeu": "Ultime possible à 6 points de Chimère volante (max 12). 1 point toutes les 2 attaques d'un allié, ultime de Feixiao exclu. Après l'attaque d'un coéquipier, ATQ de suivi immédiate de 110 % de l'ATQ en DGT de vent sur la cible principale (ennemi au hasard s'il n'y en a pas), 1 fois par tour (compteur remis à zéro au début du tour de Feixiao) ; les DGT de Feixiao augmentent de 60 % pendant 2 tours (niv. 10/10 ; 132 % ATQ à E5). Robustesse : 5 (15 affichés). Pas d'énergie.", "sim": "hit() l. 1287 : chaque attaque (sauf son ultime) ajoute 0,5 point (plafond 12) ; la première attaque d'un coéquipier par tour de Feixiao déclenche fxSuivi : hit(atkFx × nv(1,1, Talent), vent, 5 de robustesse) sur la cible touchée, puis buffs.fxdmg = 2 (+60 % de DGT, valeur de niveau). Compteur fuaFaite remis à faux au début de son tour.", "statut": "exact", "note": "Le +60 % de DGT est posé après l'ATQ de suivi : il ne profite pas à celle-ci (ordre non trouvé dans le jeu).", "source": "texte du jeu + AvatarSkillConfig 122004"},
-    {"cle": "technique", "groupe": "Compétences", "titre": "Technique — Manifestation de tempête", "jeu": "Charge intrépide 20 s. Entrée en combat : +1 point de Chimère volante. Début de chaque vague : 200 % de l'ATQ en DGT de vent à tous les ennemis (critique garanti), +100 % par ennemi attiré en plus (max 1000 %).", "sim": "Table des techniques (l. 10078) : 400 % ATQ (3 ennemis supposés) en vent sur boss, bras gauche et bras droit, critique garanti, +1 point.", "statut": "approche", "note": "Le nombre d'ennemis attirés est fixé à 3 (200 % + 2 × 100 %).", "source": "texte du jeu"},
-    {"cle": "a2", "groupe": "Traces", "titre": "Trace A2 — Connexion céleste", "jeu": "3 points de Chimère volante au début du combat. Si l'ATQ de suivi du talent n'a pas été déclenchée au tour précédent, une attaque de plus est comptée au début du tour pour gagner 1 point.", "sim": "debutTour : +0,5 point de Chimère si pas d'ATQ de suivi au tour précédent (trace).", "statut": "approche", "note": "Corrigé le 2026-12-14 : attaque supplémentaire de début de tour ajoutée.", "source": "texte du jeu"},
-    {"cle": "a4", "groupe": "Traces", "titre": "Trace A4 — Transcendance spirituelle", "jeu": "Les ultimes qui infligent des DGT à une cible ennemie comptent comme des ATQ de suivi. DGT critiques des ATQ de suivi +36 %.", "sim": "fxUlt : commeFua: T(a,2) → bonus de suivi (dmgKind.fua, defIgnKind.fua, Robin A4, Topaz, Moze) et +36 % DGT CRIT.", "statut": "exact", "note": "Corrigé le 2026-12-14 : l'ultime compte comme ATQ de suivi.", "source": "texte du jeu"},
-    {"cle": "a6", "groupe": "Traces", "titre": "Trace A6 — Fulgurance de la foudre", "jeu": "Quand la compétence est utilisée, ATQ +48 % pendant 3 tours.", "sim": "buffs.fxatk = 3 après la frappe de la compétence ; atkFx = ATQ + 48 % de l'ATQ de base (l. 3193). La frappe de la compétence elle-même n'en profite pas, son ATQ de suivi si.", "statut": "exact", "note": "Moment d'application (avant ou après la frappe de la compétence) non trouvé dans le jeu.", "source": "texte du jeu"},
-    {"cle": "mineures", "groupe": "Traces", "titre": "Traces mineures (10)", "jeu": "ATQ +28 % (4 + 4 + 6 + 6 + 8), CRIT +12 % (2,7 + 4 + 5,3), DÉF +12,5 % (5 + 7,5).", "sim": "Bonus lus dans le panneau du compte ; profils.js ajusterMineures corrige les nœuds cochés en plus ou en moins (ATQ % sur l'ATQ de base).", "statut": "exact", "source": "traces-jeu.js"},
-    {"cle": "e1", "groupe": "Eidolons", "titre": "E1 — Apaisement des cieux", "jeu": "Après chaque Éclair tonitruant ou Hache de guerre céleste, les DGT d'ultime de Feixiao augmentent de 10 % des DGT initiaux, cumul jusqu'à 5 fois, jusqu'à la fin de l'ultime.", "sim": "fxUlt : frappe n° i (0 à 5) multipliée par 1 + 0,1 × min(i, 5) ; frappe finale × 1,5.", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "e2", "groupe": "Eidolons", "titre": "E2 — Prière à la Lune", "jeu": "Chaque fois qu'un allié déclenche une instance d'ATQ de suivi, Feixiao gagne 1 point de Chimère volante (6 fois par tour max).", "sim": "hit() l. 1278 : +1 point à chaque coup de type suivi (de tout allié, y compris Feixiao), 6 par tour, compteur e2Tour remis à zéro au début de son tour.", "statut": "exact", "note": "Les ATQ de suivi de Feixiao comptent aussi (le texte dit « une cible alliée » : ambigu).", "source": "texte du jeu"},
-    {"cle": "e3", "groupe": "Eidolons", "titre": "E3 — Étoile de prospérité", "jeu": "Niv. de l'ultime +2 (max 15) ; niv. de l'ATQ normale +1 (max 10).", "sim": "nv() : Ultra e3 (+2) et Normal e3 (+1) via niveaux-comp.js.", "statut": "exact", "source": "texte du jeu + niveaux-comp.js"},
-    {"cle": "e4", "groupe": "Eidolons", "titre": "E4 — Chant de la tempête", "jeu": "La réduction de robustesse de l'ATQ de suivi du talent augmente de 100 % (5 → 10) et la VIT de Feixiao augmente de 8 % pendant 2 tours à chaque déclenchement.", "sim": "fxSuivi : 10 de robustesse avec E4 ; VIT +8 % de la VIT de base, durée 2 (décrémentée à chaque fin de son tour, retirée au début de son tour quand le compteur vaut 1).", "statut": "approche", "note": "La VIT retombe après un seul de ses tours au lieu de deux.", "source": "texte du jeu"},
-    {"cle": "e5", "groupe": "Eidolons", "titre": "E5 — Ascension céleste", "jeu": "Niv. de la compétence +2 (max 15) ; niv. du talent +2 (max 15).", "sim": "nv() : BPSkill e5 et Talent e5.", "statut": "exact", "source": "texte du jeu + niveaux-comp.js"},
-    {"cle": "e6", "groupe": "Eidolons", "titre": "E6 — Retour à la terre ancestrale", "jeu": "PÉN de RÉS +20 % (tous types) aux DGT d'ultime de Feixiao. L'ATQ de suivi du talent compte aussi comme DGT d'ultime et son multiplicateur augmente de 140 % (110 % → 250 %).", "sim": "fxSuivi : commeUlt → PÉN +20 %, dmgKind.ult et defIgnKind.ult ajoutés.", "statut": "approche", "note": "Corrigé le 2026-12-14 : bonus d'ultime copiés sur l'ATQ de suivi.", "source": "texte du jeu"},
-    {"cle": "energie", "groupe": "Particularités", "titre": "Énergie / Chimère volante", "jeu": "N'utilise pas d'énergie (valeur 12 = maximum de points de Chimère volante). Aucune énergie par compétence. Ultime à 6 points.", "sim": "energy = null ; stacks = points de Chimère volante (0,5 par attaque alliée, 12 max).", "statut": "exact", "source": "AvatarConfig 1220 ; persos.json"},
-    {"cle": "vitesse", "groupe": "Particularités", "titre": "Vitesse", "jeu": "VIT de base 112 ; provocation 75.", "sim": "VIT_ATQ feixiao = [112, true] ; aggro 75.", "statut": "exact", "source": "persos.json base80 ; kits-auto.js"},
-    {"cle": "rythme", "groupe": "Particularités", "titre": "Moment de l'ultime", "jeu": "L'ultime se lance à tout moment dès 6 points, y compris pendant le tour d'un autre allié.", "sim": "ultsPrets() : Feixiao lance l'ultime dès 6 points (hors tour ennemi) ; aussi dans turn().", "statut": "exact", "note": "Corrigé le 2026-12-14 : ultime non décalé jusqu'à son tour.", "source": "battle.js l. 2263 et 3221"}
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Éclair tonitruant",
+      "jeu": "Inflige 100 % de l'ATQ de Feixiao en DGT de vent à un ennemi (niv. 6/6 ; 110 % avec E3). Pas d'énergie. Robustesse retirée : 10 (30 affichés). Redonne 1 point de compétence.",
+      "sim": "battle.js KITS.feixiao.turn : s.hit(atkFx × nv(1, Normal), vent, bras gauche tant qu'il n'est pas brisé sinon boss, 10 de robustesse), +1 point de compétence. Employée quand il n'y a pas de point à dépenser.",
+      "statut": "exact",
+      "note": "Cible choisie par le simulateur (bras gauche d'abord).",
+      "source": "texte du jeu + AvatarSkillConfig 122001"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Hache de guerre",
+      "jeu": "Inflige 200 % de l'ATQ en DGT de vent à un ennemi (niv. 10/10 ; 250 % au niv. 15 avec E5), puis lance immédiatement 1 instance supplémentaire de l'ATQ de suivi du talent sur la cible. Coûte 1 point de compétence. Robustesse retirée : 20 (60 affichés). Pas d'énergie.",
+      "sim": "turn : dépense 1 point, hit(atkFx × nv(2, BPSkill), vent, 20 de robustesse), puis fxSuivi (ATQ de suivi) sur la même cible, et ATQ +48 % (A6) posée après la frappe de la compétence.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 122002"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Fracture du monde",
+      "jeu": "Utilisable à partir de 6 points de Chimère volante. Inflige 700 % de l'ATQ au total à un ennemi (niv. 10/10) : 6 frappes d'Éclair tonitruant des étoiles ou de Hache de guerre céleste (60 % + 30 % de plus selon que la cible est brisée ou non, soit 90 % par frappe), puis une frappe de 160 %. Ignore les faiblesses pour réduire la robustesse ; si la cible n'est pas brisée, efficacité de Rupture +100 %. Robustesse : 5 par frappe, soit 30 au total (pas de valeur séparée pour la frappe finale). Pas d'énergie.",
+      "sim": "fxUlt : 6 frappes + frappe finale (robustesse 0 : 30 au total), commeFua si A4. ultsPrets() lance l'ultime dès 6 points de Chimère volante, à tout moment.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : robustesse 30 au lieu de 40 ; ultime hors de son tour.",
+      "source": "texte du jeu + AvatarSkillConfig 122003 / 122008 / 122009 + prydwen.gg/star-rail/characters/feixiao"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Traque-tonnerre",
+      "jeu": "Ultime possible à 6 points de Chimère volante (max 12). 1 point toutes les 2 attaques d'un allié, ultime de Feixiao exclu. Après l'attaque d'un coéquipier, ATQ de suivi immédiate de 110 % de l'ATQ en DGT de vent sur la cible principale (ennemi au hasard s'il n'y en a pas), 1 fois par tour (compteur remis à zéro au début du tour de Feixiao) ; les DGT de Feixiao augmentent de 60 % pendant 2 tours (niv. 10/10 ; 132 % ATQ à E5). Robustesse : 5 (15 affichés). Pas d'énergie.",
+      "sim": "hit() l. 1287 : chaque attaque (sauf son ultime) ajoute 0,5 point (plafond 12) ; la première attaque d'un coéquipier par tour de Feixiao déclenche fxSuivi : hit(atkFx × nv(1,1, Talent), vent, 5 de robustesse) sur la cible touchée, puis buffs.fxdmg = 2 (+60 % de DGT, valeur de niveau). Compteur fuaFaite remis à faux au début de son tour.",
+      "statut": "exact",
+      "note": "Le +60 % de DGT est posé après l'ATQ de suivi : il ne profite pas à celle-ci (ordre non trouvé dans le jeu).",
+      "source": "texte du jeu + AvatarSkillConfig 122004"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Manifestation de tempête",
+      "jeu": "Charge intrépide 20 s. Entrée en combat : +1 point de Chimère volante. Début de chaque vague : 200 % de l'ATQ en DGT de vent à tous les ennemis (critique garanti), +100 % par ennemi attiré en plus (max 1000 %).",
+      "sim": "Table des techniques (l. 10078) : 400 % ATQ (3 ennemis supposés) en vent sur boss, bras gauche et bras droit, critique garanti, +1 point.",
+      "statut": "approche",
+      "note": "Le nombre d'ennemis attirés est fixé à 3 (200 % + 2 × 100 %).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "Trace A2 — Connexion céleste",
+      "jeu": "3 points de Chimère volante au début du combat. Si l'ATQ de suivi du talent n'a pas été déclenchée au tour précédent, une attaque de plus est comptée au début du tour pour gagner 1 point.",
+      "sim": "debutTour : +0,5 point de Chimère si pas d'ATQ de suivi au tour précédent (trace).",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : attaque supplémentaire de début de tour ajoutée.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "Trace A4 — Transcendance spirituelle",
+      "jeu": "Les ultimes qui infligent des DGT à une cible ennemie comptent comme des ATQ de suivi. DGT critiques des ATQ de suivi +36 %.",
+      "sim": "fxUlt : commeFua: T(a,2) → bonus de suivi (dmgKind.fua, defIgnKind.fua, Robin A4, Topaz, Moze) et +36 % DGT CRIT.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : l'ultime compte comme ATQ de suivi.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "Trace A6 — Fulgurance de la foudre",
+      "jeu": "Quand la compétence est utilisée, ATQ +48 % pendant 3 tours.",
+      "sim": "buffs.fxatk = 3 après la frappe de la compétence ; atkFx = ATQ + 48 % de l'ATQ de base (l. 3193). La frappe de la compétence elle-même n'en profite pas, son ATQ de suivi si.",
+      "statut": "exact",
+      "note": "Moment d'application (avant ou après la frappe de la compétence) non trouvé dans le jeu.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "ATQ +28 % (4 + 4 + 6 + 6 + 8), CRIT +12 % (2,7 + 4 + 5,3), DÉF +12,5 % (5 + 7,5).",
+      "sim": "Bonus lus dans le panneau du compte ; profils.js ajusterMineures corrige les nœuds cochés en plus ou en moins (ATQ % sur l'ATQ de base).",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Apaisement des cieux",
+      "jeu": "Après chaque Éclair tonitruant ou Hache de guerre céleste, les DGT d'ultime de Feixiao augmentent de 10 % des DGT initiaux, cumul jusqu'à 5 fois, jusqu'à la fin de l'ultime.",
+      "sim": "fxUlt : frappe n° i (0 à 5) multipliée par 1 + 0,1 × min(i, 5) ; frappe finale × 1,5.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Prière à la Lune",
+      "jeu": "Chaque fois qu'un allié déclenche une instance d'ATQ de suivi, Feixiao gagne 1 point de Chimère volante (6 fois par tour max).",
+      "sim": "hit() l. 1278 : +1 point à chaque coup de type suivi (de tout allié, y compris Feixiao), 6 par tour, compteur e2Tour remis à zéro au début de son tour.",
+      "statut": "exact",
+      "note": "Les ATQ de suivi de Feixiao comptent aussi (le texte dit « une cible alliée » : ambigu).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Étoile de prospérité",
+      "jeu": "Niv. de l'ultime +2 (max 15) ; niv. de l'ATQ normale +1 (max 10).",
+      "sim": "nv() : Ultra e3 (+2) et Normal e3 (+1) via niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu + niveaux-comp.js"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Chant de la tempête",
+      "jeu": "La réduction de robustesse de l'ATQ de suivi du talent augmente de 100 % (5 → 10) et la VIT de Feixiao augmente de 8 % pendant 2 tours à chaque déclenchement.",
+      "sim": "fxSuivi : changerVit(+8 % VIT de base), buffs.fxVit = 2, retirée à l'expiration (tourAllie) après 2 tours de Feixiao.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : VIT +8 % conservée 2 tours (avant : retirée au tour suivant).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Ascension céleste",
+      "jeu": "Niv. de la compétence +2 (max 15) ; niv. du talent +2 (max 15).",
+      "sim": "nv() : BPSkill e5 et Talent e5.",
+      "statut": "exact",
+      "source": "texte du jeu + niveaux-comp.js"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Retour à la terre ancestrale",
+      "jeu": "PÉN de RÉS +20 % (tous types) aux DGT d'ultime de Feixiao. L'ATQ de suivi du talent compte aussi comme DGT d'ultime et son multiplicateur augmente de 140 % (110 % → 250 %).",
+      "sim": "fxSuivi : commeUlt → PÉN +20 %, dmgKind.ult et defIgnKind.ult ajoutés.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : bonus d'ultime copiés sur l'ATQ de suivi.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie / Chimère volante",
+      "jeu": "N'utilise pas d'énergie (valeur 12 = maximum de points de Chimère volante). Aucune énergie par compétence. Ultime à 6 points.",
+      "sim": "energy = null ; stacks = points de Chimère volante (0,5 par attaque alliée, 12 max).",
+      "statut": "exact",
+      "source": "AvatarConfig 1220 ; persos.json"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 112 ; provocation 75.",
+      "sim": "VIT_ATQ feixiao = [112, true] ; aggro 75.",
+      "statut": "exact",
+      "source": "persos.json base80 ; kits-auto.js"
+    },
+    {
+      "cle": "rythme",
+      "groupe": "Particularités",
+      "titre": "Moment de l'ultime",
+      "jeu": "L'ultime se lance à tout moment dès 6 points, y compris pendant le tour d'un autre allié.",
+      "sim": "ultsPrets() : Feixiao lance l'ultime dès 6 points (hors tour ennemi) ; aussi dans turn().",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : ultime non décalé jusqu'à son tour.",
+      "source": "battle.js l. 2263 et 3221"
+    }
   ]
 }

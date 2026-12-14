@@ -57,9 +57,9 @@
       "groupe": "Compétences",
       "titre": "Talent — La véritable histoire d'Aha (Dette d'Allégresse)",
       "jeu": "Quand Aha ou ses coéquipiers infligent des DGT, la cible reçoit une Dette d'Allégresse = 25 % des PV perdus ; conservée au changement de phase (10 % des PV max au plus).",
-      "sim": "Non codée.",
-      "statut": "absent",
-      "note": "Le jeu applique cette dette aux ennemis ; le simulateur n'en tient pas compte (PROJET : effet non décrit). Impact à confirmer en jeu.",
+      "sim": "Battle.dette() : report conservé à la phase 2 (10 % max) + 25 % des PV perdus ; elle compte dans la fin de phase (pool − dette ≤ 0) et progress().",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : Codée en mode boss (trouvée dans Battle.dette()) ; mode rencontre : s.dette = () => 0 (non simulée).",
       "source": "texte du jeu"
     },
     {
@@ -85,9 +85,9 @@
       "groupe": "Traces",
       "titre": "A4 — Carnaval tout en fantaisie",
       "jeu": "Quand Aha reçoit un soin ou un bouclier d'un coéquipier : +1 Souhaissence (1 fois, compteur remis à zéro à l'ultime).",
-      "sim": "battle.js heal() (l.685) : +1 Souhaissence au 1er soin d'un coéquipier ; a.soinSouh remis à faux à l'ultime.",
-      "statut": "approche",
-      "note": "Les boucliers ne sont pas pris en compte (soin seulement).",
+      "sim": "cibler(…, soin ou bouclier) et heal() : +1 Souhaissence au premier soin ou bouclier d'un coéquipier (soinSouh, remis à zéro à l'ultime).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : boucliers pris en compte.",
       "source": "texte du jeu"
     },
     {
@@ -104,9 +104,10 @@
       "groupe": "Traces",
       "titre": "Trace spéciale — La véritable histoire d'Aha",
       "jeu": "Identique au talent « Dette d'Allégresse ».",
-      "sim": "Non codée.",
-      "statut": "absent",
-      "source": "texte du jeu"
+      "sim": "Battle.dette() (voir talent).",
+      "statut": "approche",
+      "source": "texte du jeu",
+      "note": "Corrigé le 2026-12-14 : Même remarque que le talent."
     },
     {
       "cle": "mineures",
@@ -172,8 +173,8 @@
       "titre": "E6 — Aha a dit : tu seras l'Allégresse",
       "jeu": "Dette d'Allégresse continue (≥ 20 % PV max). Après le 1er ultime : Aha avance de 100 % et +100 Panache.",
       "sim": "aionUlt : fwd(aha, 1) + gainPanache(100) au 1er ultime. Dette absente.",
-      "statut": "approche",
-      "note": "Seule la 2e partie est codée.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : Dette d'Allégresse continue (≥ 20 % des PV max) : Battle.dette() (boss) ; 1er ultime : avance 100 % et +100 Panache : codés.",
       "source": "texte du jeu"
     },
     {

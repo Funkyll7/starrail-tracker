@@ -1145,6 +1145,16 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 ### 1.66.2 — Valeurs retenues pour les points à vérifier
 - Jade : +10 énergie par ATQ de suivi ; Herta : +5. Fiches « Savoir » des points incertains passées en « approché » avec la valeur retenue.
 
+### 1.67.0 — Revue des 4 modes, IA ennemie passe 2, écarts lourds
+- Savoir : sous-onglet « Modes de jeu » (data/reference/revue/modes/{chaos,fiction,ombre,arbitrage}.json, clé « mode:<id>:<capacité> » pour les croix).
+- Mémoire du chaos (1036 / 1037) : règles vérifiées sur les tables (cycles 150 puis 100, 30 / 45 au stellaire, vagues, niveaux, PV, buffs). 1036 « Loi du plus fort » : +5 Panache par ultime, tour d'Aha à chaque cycle (pas de bonus d'ATQ normale) ; 1037 « Écho des ténèbres » : ATQ normale +50 %, frappes, DGT réels par cycle (12 / 2 / 1,2 % à confirmer). Corrosion ciblée selon StageInvasionConfig (étage 11 et stellaire 1037 ajoutés, Envoyée spectrale non corrompue). Étoiles « cycles restants » : réserve commune moins la somme des moitiés (salle.js, simmode.js).
+- Fiction pure (2028 Fever) : points conformes (400 / ennemi en vague 1, 40 par 0,25 % de la cible liée, 40 000 par nœud). Corrigé : +3 jauge par ennemi touché (Délire, Fan), Aha et Trêve des combats (15 comidégâts imaginaires à chaque Moment d'Aha, multiplicateur 3,5 lu dans ParamList à vérifier) pour toute équipe Fever, comidégâts du tour supplémentaire à 50 %, bonus de Ferveur dans les catégories additives. Facteur 1,25 → 1.
+- Ombre (3022) : score = 4 000 − AV (vérifié sur les 4 runs). Nœud 2 : vrais PV (29 696 933 par phase) et Bulle K 10 / 12 / 14 → plus aucun facteur propre au boss (records marqués « chanceuse » dans le test). Braises destructrices appliquées en mode rencontre. Facteur 2,5 → 1,1 (nœud 1 : Escadron Aurora et Faiblesse protégée non simulés).
+- Arbitrage : règles conformes (6 cycles, 1er de 300, Chaos au cycle 3, saison 11, Corrosion niv. 4) ; saison 10 : Nuit d'extase et Serment du navigateur ajoutés. L'écart (×2-3) n'est pas dans les règles : PV de phase 2 de Yabuli (×2 venu du wiki) et actions par tour d'Asat Pramad à relever en jeu. Facteur 3 inchangé.
+- IA des ennemis, passe 2 : champ Inverse de ByIsContainModifier lu (123 cas), valeurs initiales réelles (CustomValues du monstre, OnStart des passifs), OneMore = action supplémentaire ; 170 fichiers sur 185 jouables, 2 506 entrées sur 4 073 pilotées.
+- Écarts lourds corrigés : Cygne noir E1 (Arcanes = RÉS −25 %) et E4, Achéron (Chemin de la réalisation), Castorice (rebonds des Ailes, E3), Tribbie (formule de la zone, A4), Luocha (soin auto avec A2 / E2), Sunday (CRIT en tours de la cible), Pérégrine, Feixiao E4, Aventurine E4, Moze non ciblable, Aha A4 ; pas de suivi pendant le Retrait.
+- Mesures à F = 1 : MdC 1036 stellaire Kafka 4 / Louve 3 / Phaénon 13 (réel 2-3 / 3 / 7) ; Fiction 2028 : 112 065 (réel 91 640 ; Castorice 32 065 pour 21 520, Achéron 40 000 pour 30 120) — la Trêve à 3,5 est probablement trop forte ; Ombre : nœud 1 3 298 (3 752), nœud 2 2 681 (2 849 / 2 745).
+
 ## 9. Limites connues
 ### À vérifier en jeu (valeurs retenues le 2026-12-14, sources contradictoires)
 - Énergie de la compétence d'Asta et de Sampo : 30 au total (6 par coup × 5) gardé.
@@ -1154,6 +1164,9 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Luocha : zone 2 tours pleins après la pose (buffs.field 3 décompté au début de son tour).
 - Welt : trace Jugement 5 × 72 % ou 72 % ; Castorice : ultime à 50 % de Nouvelle pousse pendant une Rupture ; Aha : Dette d'Allégresse, E2.
 - Archer : coût en PC de la compétence (1 gardé).
+- Corrosion de la Voracité (observation du joueur, à vérifier) : retour à ~50 % de vie, puis ~25 % au retour suivant ; DÉF réduite pendant la Corrosion ? Le modèle (données du jeu) : retour avec PV max = 80 % des PV d'origine (niv. 3), PV −200 % des DGT donc ≈ 40 % de PV « effectifs », PV max −50 % de la perte → retour suivant à la moitié. Aucune baisse de DÉF dans les textes du jeu (MazeBuff), non simulée.
+- Arbitrage : PV de la phase 2 de Yabuli (×2 du wiki ?) ; nombre d'actions par tour d'Asat Pramad.
+- Trêve des combats (Fiction pure Fever) : multiplicateur d'une instance (3,5 lu dans ParamList, non légendé) — relever un coup en jeu.
 
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

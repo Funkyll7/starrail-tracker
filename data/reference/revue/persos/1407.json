@@ -1,34 +1,279 @@
 {
-  "id": "1407", "nom": "Castorice", "cleSim": "castorice", "maj": "2026-12-14",
+  "id": "1407",
+  "nom": "Castorice",
+  "cleSim": "castorice",
+  "maj": "2026-12-14",
   "resume": "DPS quantique (mnémesprit Aile du néant) qui se charge en perdant des PV d'équipe. Corrigé le 2026-12-14 : talent en cumuls progressifs (3 max) avec durée de 3 tours de Castorice, trace de VIT +40 % dès le début du combat (jauge conservée), RÉS −20 % du territoire relevée avec le niveau. Restent : ultime possible à 50 % de Nouvelle pousse à la Rupture (règle du mode, à confirmer), Nouvelle pousse max fixe, rebonds des Ailes lus avec la mauvaise table, technique « invoquée » non simulée.",
   "capacites": [
-    {"cle": "atq", "groupe": "Compétences", "titre": "ATQ normale — Oscillations de la mer du néant", "jeu": "Inflige des DGT quantiques égaux à 50 % des PV max de Castorice à un ennemi (niveau 6/6). Énergie : aucune (pas de barre d'énergie). Robustesse retirée : 10. Rapporte 1 point de compétence.", "sim": "battle.js KITS.castorice.turn : utilisée seulement quand il n'y a plus de point de compétence. hit(PV max × 0,5 (nv « Normal »), quantique, 1 cible, robustesse 10), puis gagnePC(). Cible : l'ennemi R tant qu'il n'est pas en Rupture, sinon le boss.", "statut": "exact", "note": "Le choix de la cible (R puis boss) est une règle du simulateur.", "source": "texte du jeu + AvatarSkillConfig 140701"},
-    {"cle": "comp", "groupe": "Compétences", "titre": "Compétence — Caresse du papillon", "jeu": "Consomme 30 % des PV actuels de tous les alliés. Inflige des DGT quantiques égaux à 50 % des PV max de Castorice à la cible et 30 % de ses PV max aux cibles adjacentes. Si les PV sont insuffisants, ils tombent à 1. Remplacée par Étreinte du dragon funeste quand Aile du néant est présent. Robustesse : 20 sur la cible, 10 sur les adjacents. Coûte 1 point de compétence, pas d'énergie.", "sim": "KITS.castorice.turn, branche sans Aile du néant : depensePC(), lose(x, PV actuels × 0,3, consommation) pour tous les alliés (Castorice comprise). hit(PV max × 0,5, robustesse 20) sur la cible (R ou boss) et × 0,6 (= 30 %/50 %) sur les deux autres emplacements, robustesse 10.", "statut": "approche", "note": "Le simulateur frappe toujours les 2 autres emplacements comme « adjacents ». Dans le jeu, un ennemi au bord n'a qu'un voisin. Les PV perdus alimentent Nouvelle pousse (talent), voir plus bas.", "source": "texte du jeu"},
-    {"cle": "comp-renforcee", "groupe": "Compétences", "titre": "Compétence renforcée — Étreinte du dragon funeste", "jeu": "Consomme 40 % des PV actuels de tous les alliés (sauf Aile du néant). Castorice et Aile du néant lancent une ATQ conjointe : DGT quantiques de 30 % (Castorice) et 50 % (Aile du néant) des PV max de Castorice à TOUS les ennemis. PV insuffisants : tombent à 1. Robustesse : 20 à tous (10 chacun). Coûte 1 point de compétence.", "sim": "KITS.castorice.turn, branche s.nw !== null : depensePC(), lose(x, PV × 0,4) pour tous les alliés sauf Aile du néant, puis deux hit sur AOE(10) : Castorice × 0,3 et Aile du néant × 0,5 (attack:false), avec le facteur E1 et l'E6 (ignore la faiblesse pour la part d'Aile du néant). E2 : voir plus bas.", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "ult", "groupe": "Compétences", "titre": "Ultime — Rugissement de l'apocalypse", "jeu": "Invoque Aile du néant (VIT initiale 165, PV max = 100 % du max de Nouvelle pousse), avance son action de 100 % et déploie le territoire Royaume du néant : RÉS de tous types de tous les ennemis −20 % (−22 % à E3, niveau 12). Le bonus de DGT du talent s'applique aussi à Aile du néant. Dure 3 tours ou jusqu'à 0 PV. Se déclenche quand Nouvelle pousse est au maximum. Pas d'énergie. PV de départ d'Aile du néant par l'ultime : non trouvé (50 % du max pour la technique).", "sim": "castoriceUlt() : inchangé (Nouvelle pousse ≥ 34 000, ou ≥ 17 000 quand l'ultime part à la Rupture). Territoire : penEquipe() / degatsRupture() : + nv(castorice, 0,2, « Ultra ») tant que Aile du néant existe.", "statut": "approche", "note": "Corrigé le 2026-12-14 : RÉS −20 % relevée avec le niveau de l'ultime (E3 : 22 %). Reste : ultime à 50 % de Nouvelle pousse à la Rupture (règle du mode « tous les ultimes partent », à confirmer en jeu) ; PV de départ et Nouvelle pousse max non vérifiés.", "source": "texte du jeu + AvatarSkillConfig 140703"},
-    {"cle": "talent", "groupe": "Compétences", "titre": "Talent — Désolation des paumes", "jeu": "Le max de Nouvelle pousse dépend des niveaux des persos en combat. Chaque PV perdu par un allié donne 1 point de Nouvelle pousse à Castorice ; au max, l'ultime se déclenche. Quand un allié perd des PV, les DGT de Castorice et d'Aile du néant augmentent de 20 % (cumulable 3 fois, 3 tours). Avec Aile du néant : plus de points de Nouvelle pousse, et chaque PV perdu par les alliés (sauf Aile du néant) devient 1 PV pour Aile du néant.", "sim": "lose() : chaque perte réelle ajoute `real` à g.newbud (plafond 34 000, ou 102 000 avec la bénédiction de Cyrène) ou à nw.hp ; elle ajoute 1 cumul de g.talent (3 max) et remet g.talentT = 3. tourAllie : g.talentT −1 à la fin de chaque tour de Castorice, à 0 g.talent = 0. hit() : dmg += nv(0,2) × g.talent pour Castorice et Aile du néant.", "statut": "exact", "note": "Corrigé le 2026-12-14 : cumuls progressifs (+20 % par perte de PV, 3 max) et expiration au bout de 3 tours de Castorice ; avant : 3 cumuls d'un coup, permanents.", "source": "texte du jeu"},
-    {"cle": "technique", "groupe": "Compétences", "titre": "Technique — Prélude à la mort", "jeu": "Brouillard du néant 20 s. Attaquer engage le combat, invoque Aile du néant (avance 100 %, territoire) avec des PV = 50 % du max de Nouvelle pousse, et consomme 40 % des PV actuels de tous les alliés. Si Aile du néant n'est pas invoqué, Castorice obtient 30 % du max de Nouvelle pousse.", "sim": "battle.js ~l.189 : si la technique est activée, g.newbud = 30 % de 34 000 et tous les alliés perdent 40 % de leurs PV actuels (qui s'ajoutent aussi à Nouvelle pousse).", "statut": "approche", "note": "Seule la branche « sans invocation » est simulée. La branche qui invoque Aile du néant dès le début n'existe pas. La perte de 40 % ajoute de la Nouvelle pousse en plus des 30 % (à confirmer dans le jeu).", "source": "texte du jeu"},
-    {"cle": "memo-comp-griffe", "groupe": "Compétences", "titre": "Mnémesprit — Griffe lacérante de ténèbres", "jeu": "Inflige des DGT quantiques égaux à 40 % des PV max de Castorice à tous les ennemis (niveau 6). Robustesse : 10.", "sim": "netherwing.turn : aux 2 premiers tours (sauf « rafale »), hit(PV max Castorice × 0,4, AOE(10)), extra_mult E1, ignore_weak E6.", "statut": "exact", "note": "Le choix de l'utiliser aux tours 1-2 plutôt que Souffle est une règle du simulateur (voir Particularités).", "source": "texte du jeu"},
-    {"cle": "memo-comp-souffle", "groupe": "Compétences", "titre": "Mnémesprit — Souffle des ombres", "jeu": "Consomme 25 % des PV max d'Aile du néant et inflige 24 % des PV max de Castorice à tous les ennemis, sans finir le tour. Répété : multiplicateur 28 % puis 34 % (plafond). À ≤ 25 % de PV, l'utilisation fait tomber les PV à 1 et déclenche Ailes ravageuses de ruines. Robustesse : 10 (valeur issue d'un wiki).", "sim": "netherwing.turn, boucle while (w.hp > 0, 8 max) : hit(PV max Castorice × [0,24 ; 0,28 ; 0,34][min(k,2)], AOE(10), E1, E6, trace A6) puis w.hp −= 8 500 (25 % de 34 000) ou consomme 1 Ardeur (E2).", "statut": "exact", "note": "Nombre de Souffles identique au jeu en partant de 34 000 PV (4 Souffles). La fin de boucle quand hp ≤ 0 équivaut au « PV à 1 + Ailes ».", "source": "texte du jeu"},
-    {"cle": "memo-talent-cocon", "groupe": "Compétences", "titre": "Mnémesprit — Enveloppe du Cocon lunaire", "jeu": "Aile du néant sert de réserve de PV : quand les alliés subissent des DGT ou consomment des PV, leurs PV ne descendent pas sous 1 et le surplus est transféré à Aile du néant à 500 % de la valeur initiale (niveau 6).", "sim": "lose() : real = min(montant, PV−1) ; si montant > real et Aile du néant existe, nw.hp −= 5 × (montant − real).", "statut": "exact", "note": "Lecture du simulateur : le surplus est RETIRÉ aux PV d'Aile du néant ×5 (prydwen : « Netherwing consumes 500 % »). Si Aile du néant tombe à 0 PV, il ne disparaît qu'à son prochain tour (le jeu le fait disparaître tout de suite).", "source": "texte du jeu + prydwen.gg/star-rail/characters/castorice"},
-    {"cle": "memo-talent-hurlement", "groupe": "Compétences", "titre": "Mnémesprit — Hurlement du royaume de la désolation", "jeu": "Quand Aile du néant est invoqué, les DGT de tous les alliés augmentent de 10 % pendant 3 tours.", "sim": "castoriceUlt() : g.nwEquipe = 3 ; hit() : dmg += 0,1 si g.nwEquipe > 0. Décrémenté à chaque tour de Castorice (turn : nwEquipe −= 1).", "statut": "approche", "note": "Le compteur baisse à chaque tour de Castorice seulement (pas des alliés), donc la durée réelle dépend de sa VIT.", "source": "texte du jeu"},
-    {"cle": "memo-talent-ailes", "groupe": "Compétences", "titre": "Mnémesprit — Ailes ravageuses de ruines", "jeu": "À la disparition d'Aile du néant : 6 instances de DGT quantiques de 40 % des PV max de Castorice sur des ennemis aléatoires (+3 rebonds à E6), et soin de 6 % des PV max de Castorice + 800 à tous les alliés. Robustesse : 5 par instance.", "sim": "netherwing.turn : 6 (+3 E6) hit(PV max × 0,4, 1 cible aléatoire, robustesse 5, attack:false, E1, bonus A6, ode de Cyrène), puis heal(tous, PV max × 0,06 + 800), Aile du néant retiré.", "statut": "approche", "note": "nv(c, 0.4, \"MemospriteSkill\") lit le niveau de la Griffe (relevé à E5) au lieu du niveau du talent du mnémesprit (E3) : à E3-E4 les rebonds restent à 40 % au lieu de 44 %. Fin sur 0 PV différée au tour suivant.", "source": "texte du jeu"},
-    {"cle": "a2", "groupe": "Traces", "titre": "A2 — Marée noire confinée", "jeu": "Quand un allié (sauf Aile du néant) est soigné, 100 % du soin devient Nouvelle pousse (ou PV d'Aile du néant s'il est là). Maximum par cible : 12 % du max de Nouvelle pousse, remis à zéro après chaque action d'un allié.", "sim": "heal() : si trace A2, conv = min(soin réellement reçu, 4 080) (= 12 % de 34 000) ajouté à g.newbud ou nw.hp.", "statut": "approche", "note": "Le plafond de 4 080 s'applique par soin, pas cumulé par cible entre deux actions. Seul le soin réellement reçu compte (le jeu parle de la valeur du soin).", "source": "texte du jeu"},
-    {"cle": "a4", "groupe": "Traces", "titre": "A4 — Torche inversée", "jeu": "PV de Castorice ≥ 50 % : VIT +40 %. Quand Aile du néant inflige un coup fatal à tous les ennemis (ou les réduit au maximum), sa VIT +100 % pendant 1 tour.", "sim": "make() : changerVit(+0,4 × VIT de base) dès le début ; fin de tour de Castorice : changerVit vers spd0 + 0,4 × VIT de base si PV ≥ 50 %, sinon spd0 (jauge conservée). Ruan Mei ajoute son bonus à spd0. Le volet Aile du néant (+100 % VIT) reste absent (faible).", "statut": "exact", "note": "Corrigé le 2026-12-14 : VIT +40 % appliquée au début du combat (avant : seulement en fin du 1er tour).", "source": "texte du jeu"},
-    {"cle": "a6", "groupe": "Traces", "titre": "A6 — Aux confins du vent d'ouest", "jeu": "Chaque fois qu'Aile du néant utilise Souffle des ombres, ses DGT augmentent de 30 %. Cumulable 6 fois, jusqu'à la fin du tour.", "sim": "netherwing.turn : dmg_bonus = 0,3 × min(k, 6) sur le Souffle numéro k (le 1er sans bonus) et sur les rebonds des Ailes (avec k Souffles).", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "mineures", "groupe": "Traces", "titre": "Traces mineures (10 nœuds)", "jeu": "Total : CRIT +18,7 %, DGT quantiques +14,4 %, DGT CRIT +13,3 % (nœuds 1407201 à 1407210).", "sim": "profils.js ajusterMineures() : les stats du compte contiennent déjà les traces cochées ; le simulateur ajoute/retire seulement le bonus des nœuds décochés par rapport au panneau (CRIT, DGT CRIT, DGT élémentaires du perso).", "statut": "exact", "source": "traces-jeu.js / persos.json"},
-    {"cle": "e1", "groupe": "Eidolons", "titre": "E1 — Demoiselle des terres glacées", "jeu": "Si les PV actuels de la cible ennemie sont ≤ 80 % / ≤ 50 % du max, les DGT d'Étreinte du dragon funeste, Griffe, Souffle et Ailes ravageuses valent 120 % / 140 %.", "sim": "castoriceE1() : ×1,2 si PV du boss ≤ 80 %, ×1,4 si ≤ 50 % ; passé en extra_mult aux 4 capacités concernées.", "statut": "approche", "note": "Le calcul utilise le pourcentage de PV du boss entier (pas de chaque ennemi / bras).", "source": "texte du jeu"},
-    {"cle": "e2", "groupe": "Eidolons", "titre": "E2 — Couronne des ailes battantes", "jeu": "Après l'invocation d'Aile du néant, 2 cumuls d'Ardeur des flammes (max 2) : chacun paie le coût en PV d'un Souffle des ombres et avance l'action de Castorice de 100 %. La prochaine compétence renforcée donne 30 % du max de Nouvelle pousse.", "sim": "castoriceUlt() : w.ardeur = 2 et g.casE2 = true. Souffle : si ardeur > 0, −1 cumul, pas de perte de PV et fwd(Castorice, 100 %). Compétence renforcée : newbud += 30 % de 34 000 (une fois).", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "e3", "groupe": "Eidolons", "titre": "E3 — Pèlerinage au royaume des morts", "jeu": "Ultime +2 niveaux (max 15), ATQ normale +1 (max 10), talent du mnémesprit +1 (max 10).", "sim": "nv() relève les paramètres via niveaux-comp.js (ATQ normale, Ailes ravageuses : soin et rebonds, RÉS du territoire de l'ultime).", "statut": "approche", "note": "Corrigé le 2026-12-14 : RÉS du territoire relevée. Reste : rebonds des Ailes lus avec la table E5 (non corrigé, impact faible).", "source": "texte du jeu"},
-    {"cle": "e4", "groupe": "Eidolons", "titre": "E4 — Repos de l'élégie", "jeu": "Castorice sur le terrain : les PV restaurés par les soins reçus des alliés +20 %.", "sim": "heal() : amt × 1,2 pour tous si E4 de Castorice dans l'équipe.", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "e5", "groupe": "Eidolons", "titre": "E5 — Nouveau chapitre de la prophétie", "jeu": "Compétence +2 niveaux (max 15), talent +2 (max 15), compétence du mnémesprit +1 (max 10).", "sim": "nv() : compétence, talent (+2 niveaux : 20 % → 22 % de DGT par cumul), Griffe et Souffle relevés.", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "e6", "groupe": "Eidolons", "titre": "E6 — Déferlement du temps", "jeu": "Quand Castorice ou Aile du néant infligent des DGT, PÉN de RÉS quantique +20 %. Aile du néant peut ignorer la faiblesse pour réduire la robustesse ; sa Rupture déclenche l'effet de Rupture quantique ; Ailes ravageuses +3 rebonds.", "sim": "hit() : pen += 0,2 pour Castorice/Aile du néant. ignore_weak = E6 sur les coups d'Aile du néant. Rebonds 6 + 3.", "statut": "approche", "note": "L'effet de Rupture quantique déclenché par Aile du néant (Intrication) n'est pas simulé : seul le retrait de robustesse l'est. Impact faible.", "source": "texte du jeu"},
-    {"cle": "ex", "groupe": "Eidolons", "titre": "Eidolon d'affinité Ex", "jeu": "Aucun eidolon Ex pour Castorice (ex-eidolons.json ne la contient pas).", "sim": "Sans objet.", "statut": "info", "source": "ex-eidolons.json"},
-    {"cle": "energie", "groupe": "Particularités", "titre": "Énergie", "jeu": "Pas de barre d'énergie : toutes ses capacités donnent 0. L'ultime vient de Nouvelle pousse.", "sim": "unit(..., { energy: null }) : aucun gain, aucun coût.", "statut": "exact", "source": "prydwen.gg/star-rail/characters/castorice"},
-    {"cle": "vitesse", "groupe": "Particularités", "titre": "VIT de base", "jeu": "Castorice : 95 (AvatarPromotionConfig). Aile du néant : 165.", "sim": "VIT_ATQ.castorice = 95 ; w.spd = 165 pour Aile du néant ; stats réelles venant du compte.", "statut": "exact", "source": "AvatarPromotionConfig 1407"},
-    {"cle": "newbud", "groupe": "Particularités", "titre": "Maximum de Nouvelle pousse", "jeu": "Dépend des niveaux de tous les persos en combat (valeur exacte non fournie par les textes).", "sim": "Constante NW_MAX = 34 000. Avec la bénédiction de Cyrène (Ode à la Vie et à la Mort), le plafond de stockage passe à 3 × 34 000.", "statut": "approche", "note": "Un groupe de niveau 80 donne bien un maximum de cet ordre ; un groupe de niveaux différents changerait le rythme des ultimes.", "source": "texte du jeu"},
-    {"cle": "politique-netherwing", "groupe": "Particularités", "titre": "Choix des actions d'Aile du néant", "jeu": "Le joueur choisit entre Griffe et Souffle à chaque action ; Aile du néant dure 3 tours.", "sim": "netherwing.turn : Griffe aux tours 1 et 2, puis « rafale » (Souffles + Ailes) au tour 3, ou plus tôt si le boss est en Rupture, en bulle brisée avec faiblesse quantique, sous Sunday, ou si la robustesse restante est < 250.", "statut": "approche", "note": "Politique d'optimisation du simulateur, pas une règle du jeu.", "source": "battle.js KITS.netherwing"},
-    {"cle": "interactions", "groupe": "Particularités", "titre": "Interactions avec d'autres persos du simulateur", "jeu": "Soins, boucliers et pertes de PV de l'équipe alimentent Nouvelle pousse ; Aile du néant est un mnémesprit.", "sim": "Tribbie : tribbieFua() après l'ultime ; Sunday : « Béatifié » consommé à chaque tour de Castorice ; Pionnier Souvenir E2 : +8 énergie à chaque action d'Aile du néant (1 fois par tour) ; Pionnier E4 : +3 % de charge de Mem quand Castorice agit ; Cyrène : l'excédent de Nouvelle pousse renforce Ailes ravageuses (odeMult).", "statut": "info", "source": "battle.js"},
-    {"cle": "cocon", "groupe": "Particularités", "titre": "Cocon lunaire (mode rencontre)", "jeu": "Texte du jeu non fourni dans persos.json (effet de Castorice sur les coups fatals).", "sim": "coupFatal() : une fois par combat, les alliés frappés à mort passent à 1 PV en Cocon lunaire et tombent au début de leur tour si leurs PV ou leur bouclier n'ont pas augmenté.", "statut": "info", "note": "Texte du jeu non trouvé dans la référence : la règle n'est pas vérifiable ici.", "source": "battle.js coupFatal"}
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Oscillations de la mer du néant",
+      "jeu": "Inflige des DGT quantiques égaux à 50 % des PV max de Castorice à un ennemi (niveau 6/6). Énergie : aucune (pas de barre d'énergie). Robustesse retirée : 10. Rapporte 1 point de compétence.",
+      "sim": "battle.js KITS.castorice.turn : utilisée seulement quand il n'y a plus de point de compétence. hit(PV max × 0,5 (nv « Normal »), quantique, 1 cible, robustesse 10), puis gagnePC(). Cible : l'ennemi R tant qu'il n'est pas en Rupture, sinon le boss.",
+      "statut": "exact",
+      "note": "Le choix de la cible (R puis boss) est une règle du simulateur.",
+      "source": "texte du jeu + AvatarSkillConfig 140701"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Caresse du papillon",
+      "jeu": "Consomme 30 % des PV actuels de tous les alliés. Inflige des DGT quantiques égaux à 50 % des PV max de Castorice à la cible et 30 % de ses PV max aux cibles adjacentes. Si les PV sont insuffisants, ils tombent à 1. Remplacée par Étreinte du dragon funeste quand Aile du néant est présent. Robustesse : 20 sur la cible, 10 sur les adjacents. Coûte 1 point de compétence, pas d'énergie.",
+      "sim": "KITS.castorice.turn, branche sans Aile du néant : depensePC(), lose(x, PV actuels × 0,3, consommation) pour tous les alliés (Castorice comprise). hit(PV max × 0,5, robustesse 20) sur la cible (R ou boss) et × 0,6 (= 30 %/50 %) sur les deux autres emplacements, robustesse 10.",
+      "statut": "approche",
+      "note": "Le simulateur frappe toujours les 2 autres emplacements comme « adjacents ». Dans le jeu, un ennemi au bord n'a qu'un voisin. Les PV perdus alimentent Nouvelle pousse (talent), voir plus bas.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "comp-renforcee",
+      "groupe": "Compétences",
+      "titre": "Compétence renforcée — Étreinte du dragon funeste",
+      "jeu": "Consomme 40 % des PV actuels de tous les alliés (sauf Aile du néant). Castorice et Aile du néant lancent une ATQ conjointe : DGT quantiques de 30 % (Castorice) et 50 % (Aile du néant) des PV max de Castorice à TOUS les ennemis. PV insuffisants : tombent à 1. Robustesse : 20 à tous (10 chacun). Coûte 1 point de compétence.",
+      "sim": "KITS.castorice.turn, branche s.nw !== null : depensePC(), lose(x, PV × 0,4) pour tous les alliés sauf Aile du néant, puis deux hit sur AOE(10) : Castorice × 0,3 et Aile du néant × 0,5 (attack:false), avec le facteur E1 et l'E6 (ignore la faiblesse pour la part d'Aile du néant). E2 : voir plus bas.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Rugissement de l'apocalypse",
+      "jeu": "Invoque Aile du néant (VIT initiale 165, PV max = 100 % du max de Nouvelle pousse), avance son action de 100 % et déploie le territoire Royaume du néant : RÉS de tous types de tous les ennemis −20 % (−22 % à E3, niveau 12). Le bonus de DGT du talent s'applique aussi à Aile du néant. Dure 3 tours ou jusqu'à 0 PV. Se déclenche quand Nouvelle pousse est au maximum. Pas d'énergie. PV de départ d'Aile du néant par l'ultime : non trouvé (50 % du max pour la technique).",
+      "sim": "castoriceUlt() : inchangé (Nouvelle pousse ≥ 34 000, ou ≥ 17 000 quand l'ultime part à la Rupture). Territoire : penEquipe() / degatsRupture() : + nv(castorice, 0,2, « Ultra ») tant que Aile du néant existe.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : RÉS −20 % relevée avec le niveau de l'ultime (E3 : 22 %). Reste : ultime à 50 % de Nouvelle pousse à la Rupture (règle du mode « tous les ultimes partent », à confirmer en jeu) ; PV de départ et Nouvelle pousse max non vérifiés.",
+      "source": "texte du jeu + AvatarSkillConfig 140703"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Désolation des paumes",
+      "jeu": "Le max de Nouvelle pousse dépend des niveaux des persos en combat. Chaque PV perdu par un allié donne 1 point de Nouvelle pousse à Castorice ; au max, l'ultime se déclenche. Quand un allié perd des PV, les DGT de Castorice et d'Aile du néant augmentent de 20 % (cumulable 3 fois, 3 tours). Avec Aile du néant : plus de points de Nouvelle pousse, et chaque PV perdu par les alliés (sauf Aile du néant) devient 1 PV pour Aile du néant.",
+      "sim": "lose() : chaque perte réelle ajoute `real` à g.newbud (plafond 34 000, ou 102 000 avec la bénédiction de Cyrène) ou à nw.hp ; elle ajoute 1 cumul de g.talent (3 max) et remet g.talentT = 3. tourAllie : g.talentT −1 à la fin de chaque tour de Castorice, à 0 g.talent = 0. hit() : dmg += nv(0,2) × g.talent pour Castorice et Aile du néant.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : cumuls progressifs (+20 % par perte de PV, 3 max) et expiration au bout de 3 tours de Castorice ; avant : 3 cumuls d'un coup, permanents.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Prélude à la mort",
+      "jeu": "Brouillard du néant 20 s. Attaquer engage le combat, invoque Aile du néant (avance 100 %, territoire) avec des PV = 50 % du max de Nouvelle pousse, et consomme 40 % des PV actuels de tous les alliés. Si Aile du néant n'est pas invoqué, Castorice obtient 30 % du max de Nouvelle pousse.",
+      "sim": "battle.js ~l.189 : si la technique est activée, g.newbud = 30 % de 34 000 et tous les alliés perdent 40 % de leurs PV actuels (qui s'ajoutent aussi à Nouvelle pousse).",
+      "statut": "approche",
+      "note": "Seule la branche « sans invocation » est simulée. La branche qui invoque Aile du néant dès le début n'existe pas. La perte de 40 % ajoute de la Nouvelle pousse en plus des 30 % (à confirmer dans le jeu).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "memo-comp-griffe",
+      "groupe": "Compétences",
+      "titre": "Mnémesprit — Griffe lacérante de ténèbres",
+      "jeu": "Inflige des DGT quantiques égaux à 40 % des PV max de Castorice à tous les ennemis (niveau 6). Robustesse : 10.",
+      "sim": "netherwing.turn : aux 2 premiers tours (sauf « rafale »), hit(PV max Castorice × 0,4, AOE(10)), extra_mult E1, ignore_weak E6.",
+      "statut": "exact",
+      "note": "Le choix de l'utiliser aux tours 1-2 plutôt que Souffle est une règle du simulateur (voir Particularités).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "memo-comp-souffle",
+      "groupe": "Compétences",
+      "titre": "Mnémesprit — Souffle des ombres",
+      "jeu": "Consomme 25 % des PV max d'Aile du néant et inflige 24 % des PV max de Castorice à tous les ennemis, sans finir le tour. Répété : multiplicateur 28 % puis 34 % (plafond). À ≤ 25 % de PV, l'utilisation fait tomber les PV à 1 et déclenche Ailes ravageuses de ruines. Robustesse : 10 (valeur issue d'un wiki).",
+      "sim": "netherwing.turn, boucle while (w.hp > 0, 8 max) : hit(PV max Castorice × [0,24 ; 0,28 ; 0,34][min(k,2)], AOE(10), E1, E6, trace A6) puis w.hp −= 8 500 (25 % de 34 000) ou consomme 1 Ardeur (E2).",
+      "statut": "exact",
+      "note": "Nombre de Souffles identique au jeu en partant de 34 000 PV (4 Souffles). La fin de boucle quand hp ≤ 0 équivaut au « PV à 1 + Ailes ».",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "memo-talent-cocon",
+      "groupe": "Compétences",
+      "titre": "Mnémesprit — Enveloppe du Cocon lunaire",
+      "jeu": "Aile du néant sert de réserve de PV : quand les alliés subissent des DGT ou consomment des PV, leurs PV ne descendent pas sous 1 et le surplus est transféré à Aile du néant à 500 % de la valeur initiale (niveau 6).",
+      "sim": "lose() : real = min(montant, PV−1) ; si montant > real et Aile du néant existe, nw.hp −= 5 × (montant − real).",
+      "statut": "exact",
+      "note": "Lecture du simulateur : le surplus est RETIRÉ aux PV d'Aile du néant ×5 (prydwen : « Netherwing consumes 500 % »). Si Aile du néant tombe à 0 PV, il ne disparaît qu'à son prochain tour (le jeu le fait disparaître tout de suite).",
+      "source": "texte du jeu + prydwen.gg/star-rail/characters/castorice"
+    },
+    {
+      "cle": "memo-talent-hurlement",
+      "groupe": "Compétences",
+      "titre": "Mnémesprit — Hurlement du royaume de la désolation",
+      "jeu": "Quand Aile du néant est invoqué, les DGT de tous les alliés augmentent de 10 % pendant 3 tours.",
+      "sim": "castoriceUlt() : g.nwEquipe = 3 ; hit() : dmg += 0,1 si g.nwEquipe > 0. Décrémenté à chaque tour de Castorice (turn : nwEquipe −= 1).",
+      "statut": "approche",
+      "note": "Le compteur baisse à chaque tour de Castorice seulement (pas des alliés), donc la durée réelle dépend de sa VIT.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "memo-talent-ailes",
+      "groupe": "Compétences",
+      "titre": "Mnémesprit — Ailes ravageuses de ruines",
+      "jeu": "À la disparition d'Aile du néant : 6 instances de DGT quantiques de 40 % des PV max de Castorice sur des ennemis aléatoires (+3 rebonds à E6), et soin de 6 % des PV max de Castorice + 800 à tous les alliés. Robustesse : 5 par instance.",
+      "sim": "netherwing.turn : 6 (+3 E6) hit(PV max × nv(0,4, « MemospriteTalent »), cible aléatoire, robustesse 5, attack:false, E1, A6, ode), puis soin de tous (6 % + 800, niveaux du mnémesprit) ; Aile du néant retiré.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : rebonds lus dans la table du talent du mnémesprit (relevé à E3 : 44 %) et non plus celle de la Griffe (E5).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Marée noire confinée",
+      "jeu": "Quand un allié (sauf Aile du néant) est soigné, 100 % du soin devient Nouvelle pousse (ou PV d'Aile du néant s'il est là). Maximum par cible : 12 % du max de Nouvelle pousse, remis à zéro après chaque action d'un allié.",
+      "sim": "heal() : si trace A2, conv = min(soin réellement reçu, 4 080) (= 12 % de 34 000) ajouté à g.newbud ou nw.hp.",
+      "statut": "approche",
+      "note": "Le plafond de 4 080 s'applique par soin, pas cumulé par cible entre deux actions. Seul le soin réellement reçu compte (le jeu parle de la valeur du soin).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Torche inversée",
+      "jeu": "PV de Castorice ≥ 50 % : VIT +40 %. Quand Aile du néant inflige un coup fatal à tous les ennemis (ou les réduit au maximum), sa VIT +100 % pendant 1 tour.",
+      "sim": "make() : changerVit(+0,4 × VIT de base) dès le début ; fin de tour de Castorice : changerVit vers spd0 + 0,4 × VIT de base si PV ≥ 50 %, sinon spd0 (jauge conservée). Ruan Mei ajoute son bonus à spd0. Le volet Aile du néant (+100 % VIT) reste absent (faible).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : VIT +40 % appliquée au début du combat (avant : seulement en fin du 1er tour).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Aux confins du vent d'ouest",
+      "jeu": "Chaque fois qu'Aile du néant utilise Souffle des ombres, ses DGT augmentent de 30 %. Cumulable 6 fois, jusqu'à la fin du tour.",
+      "sim": "netherwing.turn : dmg_bonus = 0,3 × min(k, 6) sur le Souffle numéro k (le 1er sans bonus) et sur les rebonds des Ailes (avec k Souffles).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "Total : CRIT +18,7 %, DGT quantiques +14,4 %, DGT CRIT +13,3 % (nœuds 1407201 à 1407210).",
+      "sim": "profils.js ajusterMineures() : les stats du compte contiennent déjà les traces cochées ; le simulateur ajoute/retire seulement le bonus des nœuds décochés par rapport au panneau (CRIT, DGT CRIT, DGT élémentaires du perso).",
+      "statut": "exact",
+      "source": "traces-jeu.js / persos.json"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Demoiselle des terres glacées",
+      "jeu": "Si les PV actuels de la cible ennemie sont ≤ 80 % / ≤ 50 % du max, les DGT d'Étreinte du dragon funeste, Griffe, Souffle et Ailes ravageuses valent 120 % / 140 %.",
+      "sim": "castoriceE1() : ×1,2 si PV du boss ≤ 80 %, ×1,4 si ≤ 50 % ; passé en extra_mult aux 4 capacités concernées.",
+      "statut": "approche",
+      "note": "Le calcul utilise le pourcentage de PV du boss entier (pas de chaque ennemi / bras).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Couronne des ailes battantes",
+      "jeu": "Après l'invocation d'Aile du néant, 2 cumuls d'Ardeur des flammes (max 2) : chacun paie le coût en PV d'un Souffle des ombres et avance l'action de Castorice de 100 %. La prochaine compétence renforcée donne 30 % du max de Nouvelle pousse.",
+      "sim": "castoriceUlt() : w.ardeur = 2 et g.casE2 = true. Souffle : si ardeur > 0, −1 cumul, pas de perte de PV et fwd(Castorice, 100 %). Compétence renforcée : newbud += 30 % de 34 000 (une fois).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Pèlerinage au royaume des morts",
+      "jeu": "Ultime +2 niveaux (max 15), ATQ normale +1 (max 10), talent du mnémesprit +1 (max 10).",
+      "sim": "nv() relève les paramètres via niveaux-comp.js (ATQ normale, Ailes ravageuses : soin et rebonds, RÉS du territoire de l'ultime).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : rebonds des Ailes relevés à E3 (table MemospriteTalent).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Repos de l'élégie",
+      "jeu": "Castorice sur le terrain : les PV restaurés par les soins reçus des alliés +20 %.",
+      "sim": "heal() : amt × 1,2 pour tous si E4 de Castorice dans l'équipe.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Nouveau chapitre de la prophétie",
+      "jeu": "Compétence +2 niveaux (max 15), talent +2 (max 15), compétence du mnémesprit +1 (max 10).",
+      "sim": "nv() : compétence, talent (+2 niveaux : 20 % → 22 % de DGT par cumul), Griffe et Souffle relevés.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Déferlement du temps",
+      "jeu": "Quand Castorice ou Aile du néant infligent des DGT, PÉN de RÉS quantique +20 %. Aile du néant peut ignorer la faiblesse pour réduire la robustesse ; sa Rupture déclenche l'effet de Rupture quantique ; Ailes ravageuses +3 rebonds.",
+      "sim": "hit() : pen += 0,2 pour Castorice/Aile du néant. ignore_weak = E6 sur les coups d'Aile du néant. Rebonds 6 + 3.",
+      "statut": "approche",
+      "note": "L'effet de Rupture quantique déclenché par Aile du néant (Intrication) n'est pas simulé : seul le retrait de robustesse l'est. Impact faible.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ex",
+      "groupe": "Eidolons",
+      "titre": "Eidolon d'affinité Ex",
+      "jeu": "Aucun eidolon Ex pour Castorice (ex-eidolons.json ne la contient pas).",
+      "sim": "Sans objet.",
+      "statut": "info",
+      "source": "ex-eidolons.json"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Pas de barre d'énergie : toutes ses capacités donnent 0. L'ultime vient de Nouvelle pousse.",
+      "sim": "unit(..., { energy: null }) : aucun gain, aucun coût.",
+      "statut": "exact",
+      "source": "prydwen.gg/star-rail/characters/castorice"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "Castorice : 95 (AvatarPromotionConfig). Aile du néant : 165.",
+      "sim": "VIT_ATQ.castorice = 95 ; w.spd = 165 pour Aile du néant ; stats réelles venant du compte.",
+      "statut": "exact",
+      "source": "AvatarPromotionConfig 1407"
+    },
+    {
+      "cle": "newbud",
+      "groupe": "Particularités",
+      "titre": "Maximum de Nouvelle pousse",
+      "jeu": "Dépend des niveaux de tous les persos en combat (valeur exacte non fournie par les textes).",
+      "sim": "Constante NW_MAX = 34 000. Avec la bénédiction de Cyrène (Ode à la Vie et à la Mort), le plafond de stockage passe à 3 × 34 000.",
+      "statut": "approche",
+      "note": "Un groupe de niveau 80 donne bien un maximum de cet ordre ; un groupe de niveaux différents changerait le rythme des ultimes.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "politique-netherwing",
+      "groupe": "Particularités",
+      "titre": "Choix des actions d'Aile du néant",
+      "jeu": "Le joueur choisit entre Griffe et Souffle à chaque action ; Aile du néant dure 3 tours.",
+      "sim": "netherwing.turn : Griffe aux tours 1 et 2, puis « rafale » (Souffles + Ailes) au tour 3, ou plus tôt si le boss est en Rupture, en bulle brisée avec faiblesse quantique, sous Sunday, ou si la robustesse restante est < 250.",
+      "statut": "approche",
+      "note": "Politique d'optimisation du simulateur, pas une règle du jeu.",
+      "source": "battle.js KITS.netherwing"
+    },
+    {
+      "cle": "interactions",
+      "groupe": "Particularités",
+      "titre": "Interactions avec d'autres persos du simulateur",
+      "jeu": "Soins, boucliers et pertes de PV de l'équipe alimentent Nouvelle pousse ; Aile du néant est un mnémesprit.",
+      "sim": "Tribbie : tribbieFua() après l'ultime ; Sunday : « Béatifié » consommé à chaque tour de Castorice ; Pionnier Souvenir E2 : +8 énergie à chaque action d'Aile du néant (1 fois par tour) ; Pionnier E4 : +3 % de charge de Mem quand Castorice agit ; Cyrène : l'excédent de Nouvelle pousse renforce Ailes ravageuses (odeMult).",
+      "statut": "info",
+      "source": "battle.js"
+    },
+    {
+      "cle": "cocon",
+      "groupe": "Particularités",
+      "titre": "Cocon lunaire (mode rencontre)",
+      "jeu": "Texte du jeu non fourni dans persos.json (effet de Castorice sur les coups fatals).",
+      "sim": "coupFatal() : une fois par combat, les alliés frappés à mort passent à 1 PV en Cocon lunaire et tombent au début de leur tour si leurs PV ou leur bouclier n'ont pas augmenté.",
+      "statut": "info",
+      "note": "Texte du jeu non trouvé dans la référence : la règle n'est pas vérifiable ici.",
+      "source": "battle.js coupFatal"
+    }
   ]
 }

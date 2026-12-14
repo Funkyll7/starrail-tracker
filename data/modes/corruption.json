@@ -36,8 +36,23 @@
  },
  "chaos": {
   "1036": {
+   "11": {
+    "niveau": 2,
+    "noms": ["Aiguillon cinglant de l'Essaim"]
+   },
    "99": {
-    "niveau": 3
+    "niveau": 3,
+    "noms": ["Mnémesprit d'ichor : Juge de l'Oubli", "Mnémesprit d'ichor : Serpentes volans"]
+   }
+  },
+  "1037": {
+   "11": {
+    "niveau": 2,
+    "noms": ["Lieutenant de la crinière d'argent", "Voleur de flammes de la lame des ténèbres"]
+   },
+   "99": {
+    "niveau": 3,
+    "noms": ["Roi Pom-Pom en alliage"]
    }
   }
  },

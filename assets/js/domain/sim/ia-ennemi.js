@@ -203,7 +203,7 @@ function variables(ia) {
 }
 
 /** Joue n tours depuis un état ; renvoie { ok, etats } (clé d'état à chaque tour). */
-function essai(ia, vars, n, phase) {
+export function essai(ia, vars, n, phase) {
   const st = creerEtat(ia);
   st.vars = { ...vars };
   const ctx = ctxNeutre(phase);

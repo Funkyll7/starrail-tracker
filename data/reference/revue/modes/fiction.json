@@ -1,0 +1,222 @@
+{
+ "id": "fiction",
+ "nom": "Fiction pure",
+ "maj": "2026-12-14",
+ "resume": "Fiction pure « Fiction devenue réalité » (2028, type Fever, nœud 4 stellaire = 3 nœuds de 40 000 points au plus, 4 cycles chacun). Points, plafonds, PV et vagues du simulateur sont conformes au jeu (vérifié sur les scores réels du joueur : paliers de 0,25 %). La revue a corrigé la jauge de valeur de combat (+3 par ennemi touché), les 50 % des comidégâts du tour d'Aha en Ferveur, les catégories de bonus (additives) et l'absence d'Aha pour les équipes sans Allégresse ; la Trêve des combats (15 instances) reste à valeur incertaine (3,5 lu comme multiplicateur).",
+ "capacites": [
+  {
+   "cle": "cycles",
+   "groupe": "Règles du mode",
+   "titre": "Cycles et valeur d'action (AV)",
+   "jeu": "Étages 1 et 2 : 5 cycles ; étages 3 et 4 et nœud supplémentaire : 4 cycles (TurnLimit de ChallengeStoryMazeExtra : 20281-20282 = 5, 20283-20284 = 4 ; le nœud 20285 n'a pas de ligne propre, 4 cycles selon allthings.how). 1er cycle de 150 AV, puis 100 AV par cycle : 450 AV au maximum pour 4 cycles. L'AV ne se remet pas à zéro au changement de vague.",
+   "sim": "modes.js simulerMoitie : limite = 150 + 100 × (cycles − 1) ; nœud supplémentaire : cycles = ceux de l'étage 4 (4). Rencontre : pas de remise à zéro entre vagues en Fiction pure (seulement en Mémoire du chaos).",
+   "statut": "exact",
+   "source": "ChallengeStoryMazeExtra ; allthings.how (Domain Genesis IV)"
+  },
+  {
+   "cle": "vagues",
+   "groupe": "Règles du mode",
+   "titre": "Trois vagues par moitié",
+   "jeu": "Chaque moitié a 3 vagues. Vague 1 : 20 ennemis à vaincre face à l'« Agrégat fictif » (ne se frappe pas : −5 % de ses PV par ennemi vaincu). Vague 2 : une élite porte l'« Obligation de liaison » ; vague 3 : le boss la porte. Seuls les dégâts sur cette cible donnent des points. L'élite / le boss vaincu termine la vague.",
+   "sim": "Rencontre.nouvelleVague : lié = 1re élite du champ ; vague 1 : lié intouchable ; mort du lié → toutes les autres unités de la vague disparaissent.",
+   "statut": "approche",
+   "note": "« la mort du lié termine la vague » : déduit de la description des guides, non vérifié en jeu.",
+   "source": "allthings.how ; icy-veins"
+  },
+  {
+   "cle": "renforts",
+   "groupe": "Règles du mode",
+   "titre": "Renforts continus (vagues « infinies »)",
+   "jeu": "Les ennemis apparaissent en continu tant que la cible liée est vivante (listes de 30 / 41 / 41 entrées dans les données du jeu : 1 lié + 14 + 13 + 2 en vague 1 ; 20 + 20 + 1 en vagues 2 et 3). Nombre d'ennemis sur le terrain : non trouvé dans les tables.",
+   "sim": "Rencontre.remplir : 5 ennemis maximum sur le terrain ; la file est refaite (sans élite) quand elle est vide. Aucun PV supplémentaire pour les renforts.",
+   "statut": "approche",
+   "note": "Les 5 emplacements et les intervalles d'apparition ne sont pas documentés ; les attaques de zone du simulateur ne touchent que 3 emplacements (boss / L / R).",
+   "source": "data/modes/fiction.json (vagues)"
+  },
+  {
+   "cle": "niveau",
+   "groupe": "Règles du mode",
+   "titre": "Niveau et PV des ennemis",
+   "jeu": "Niveau 85 pour les 3 nœuds du nœud 4 stellaire (allthings : tous les ennemis stellaires niv. 85). PV = base du monstre × HPModifyRatio × HardLevelGroup 1 niv. 85 (PV ×188,26 ; ATQ ×33,75 ; DÉF ×5 ; VIT ×1,2) × groupe d'élite 57 (PV ×1, ATQ ×0,7). Exemples : Lectueuse 43 771, Hoplite 45 522, Pandarooporter 105 051, Agrégat fictif 87 543, élites et boss 1 444 452.",
+   "sim": "Lu tel quel dans data/modes/ennemis.json (extraire_modes.py). Pas de multiplicateur propre à la Fiction pure.",
+   "statut": "exact",
+   "source": "HardLevelGroup, EliteGroup 57, StageConfig"
+  },
+  {
+   "cle": "calage",
+   "groupe": "Règles du mode",
+   "titre": "Multiplicateur de calage (F)",
+   "jeu": "Aucun dans le jeu.",
+   "sim": "calage.json : fiction 1,25 (non modifié). À F = 1 avant revue : 71 048 points pour 91 640 réels ; après revue : voir ecarts/mode-fiction.md.",
+   "statut": "info",
+   "note": "Le calage n'est plus cohérent avec les nouvelles règles : voir corrections/mode-fiction.md."
+  },
+  {
+   "cle": "saison-nom",
+   "groupe": "Saison actuelle",
+   "titre": "Fiction devenue réalité (2028, type Fever)",
+   "jeu": "30 nov. 2026 – 11 janv. 2027. Buff de saison (MazeBuff 3031220) : sans texte, il lance les 3 effets secondaires ci-dessous (Obtention de Panache, Trêve des combats, Ferveur combative). 3 bonus au choix, 1 par équipe avant le combat.",
+   "sim": "Saison lue dans data/modes/fiction.json ; moitiesDe() ajoute fever : { buffs } pour le type Fever.",
+   "statut": "exact",
+   "source": "ChallengeStoryGroupExtra 2028, MazeBuff"
+  },
+  {
+   "cle": "panache-valeur",
+   "groupe": "Saison actuelle",
+   "titre": "Obtention de Panache : +2 valeur de combat",
+   "jeu": "« À chaque obtention de Panache, les alliés accumulent également 2 points de valeur de combat supplémentaires » (ParamList [2]). Les sources de Panache : bonus choisi, ennemi éliminé (+1), kits.",
+   "sim": "gainPanache() appelle feverJauge(s, 2) une fois par gain, quel que soit le nombre de points de Panache gagnés.",
+   "statut": "approche",
+   "note": "Ambigu : « par obtention » (une fois par gain) ou « par point » (icy-veins : « each time Punchline is gained » ; gamemarket : « gaining one Punchline contributes 2 »). Lecture « par gain » gardée ; la lecture « par point » ne change pas le résultat de Castorice (7 600 → 6 800-9 246 à F = 1).",
+   "source": "MazeBuff 3031222 ; icy-veins"
+  },
+  {
+   "cle": "treve",
+   "groupe": "Saison actuelle",
+   "titre": "Trêve des combats",
+   "jeu": "« Ce niveau comprend une comicompétence spéciale. Lorsque le Moment d'Aha se déclenche, inflige 15 instances de comidégâts imaginaires à une cible ennemie aléatoire. Lorsqu'une cible ennemie est éliminée, accorde 1 point de Panache. » ParamList [15, 3,5, 1] : 15 instances, 3,5 (non cité dans le texte), 1 Panache.",
+   "sim": "CORRIGÉ : Aha est maintenant sur la frise même sans perso de l'Allégresse (VIT 80, +40 en Ferveur) ; chaque Moment d'Aha lance feverTreve() : 15 coups de 3,5 × la base de comidégâts (7 535 niv. 80) sur une cible aléatoire (une autre si elle meurt). +1 Panache par ennemi éliminé (existait déjà). Avant : aucun Moment d'Aha pour une équipe sans Allégresse, et pas de Trêve pour les autres.",
+   "statut": "approche",
+   "note": "Le multiplicateur 3,5 est lu comme le multiplicateur de chaque instance : HYPOTHÈSE (le texte ne l'emploie pas). C'est le point le plus sensible : à 3,5, Castorice passe de 7 600 à 36 000 points à F = 1 ; sans Trêve, 9 900. À confirmer par une vidéo / les dégâts réels d'une instance. Cible : une seule cible aléatoire pour les 15 instances (lecture littérale du texte ; analogue « Que le rire soit » mesuré sur des cibles différentes à chaque coup).",
+   "source": "MazeBuff 3031223 + TextMapFR"
+  },
+  {
+   "cle": "ferveur",
+   "groupe": "Saison actuelle",
+   "titre": "Ferveur combative (entrée, effets)",
+   "jeu": "À l'entrée : Aha obtient immédiatement un tour supplémentaire qui compte 20 points de Panache fixes ; durant ce tour, aucun Panache n'est consommé et les comidégâts valent 50 % des DGT initiaux. Pendant la Ferveur : DGT subis par les ennemis +50 %, VIT d'Aha +40 (ParamList [20, 0,5, 0,5, 40]).",
+   "sim": "Tour supplémentaire d'Aha à 20 Panache fixes (existait). CORRIGÉ : comidégâts à 50 % pendant ce tour (feverTourSup dans hitEla ; avant : 100 %). CORRIGÉ : +50 % DGT subis est maintenant additif avec les autres vulnérabilités (x.vuln + 0,5) au lieu d'un facteur ×1,5 final. VIT d'Aha +40 (existait).",
+   "statut": "exact",
+   "source": "MazeBuff 3031224"
+  },
+  {
+   "cle": "ferveur-seuil",
+   "groupe": "Saison actuelle",
+   "titre": "Ferveur combative : seuil de la jauge et durée",
+   "jeu": "Seuil : 100 points de valeur de combat selon gamemarket.gg (« Surging Grit at 100 Grit ») ; non présent dans les tables du jeu (colonnes à noms illisibles). Durée : non trouvée (aucun guide ne la donne).",
+   "sim": "Seuil 100 ; la jauge ne monte pas pendant la Ferveur ; fin au Moment d'Aha suivant, ou au cycle suivant sans Aha (cas de la Mémoire du chaos).",
+   "statut": "approche",
+   "note": "Seuil sourcé par un seul guide ; durée = hypothèse héritée des saisons précédentes (Grit). Avec Aha maintenant présent dans toutes les équipes Fever, la Ferveur dure jusqu'au prochain Moment d'Aha (≈ 80 AV à VIT 120).",
+   "source": "gamemarket.gg"
+  },
+  {
+   "cle": "euphorie",
+   "groupe": "Bonus à choisir",
+   "titre": "Euphorie",
+   "jeu": "« Lorsque Ferveur combative est active, les comidégâts subis par les cibles ennemies augmentent de 30 % et la VIT du Moment d'Aha augmente de 20 points supplémentaires. » (ParamList [0,3, 20, 0] : aucune valeur de combat par touche.)",
+   "sim": "vFev +0,3 pour les comidégâts pendant la Ferveur (additif avec la vulnérabilité) ; VIT d'Aha +20 en plus des +40. Proposée seulement si l'équipe a un perso de l'Allégresse.",
+   "statut": "exact",
+   "source": "MazeBuff 3031353"
+  },
+  {
+   "cle": "delire",
+   "groupe": "Bonus à choisir",
+   "titre": "Délire",
+   "jeu": "« Après qu'une cible alliée utilise son ATQ normale ou sa compétence, obtient 1 point de Panache. Pendant la Ferveur, DGT infligés de la cible alliée +50 %. » Texte court : « pour chaque cible ennemie touchée par une ATQ normale ou une compétence, l'escouade accumule 3 points de valeur de combat supplémentaires » (ParamList [0,5, 1, 3]).",
+   "sim": "+1 Panache par ATQ normale / compétence d'un allié (existait) ; CORRIGÉ : +3 valeur de combat par ennemi touché (une fois par ennemi et par attaque, feverAttaque) ; avant : absent. +50 % de DGT infligés : CORRIGÉ en bonus de DGT additif, et sans effet sur les comidégâts (avant : ×1,5 final sur tout).",
+   "statut": "exact",
+   "note": "Le comptage « par cible touchée » utilise les 3 emplacements de cible du moteur (boss / L / R) : sous-estime les attaques de zone sur 5 ennemis.",
+   "source": "MazeBuff 3031354 + TextMapFR (BuffSimpleDesc)"
+  },
+  {
+   "cle": "fan",
+   "groupe": "Bonus à choisir",
+   "titre": "Fan de devinettes",
+   "jeu": "« Lorsqu'un mnémesprit allié utilise une attaque, obtient 2 points de Panache. Pendant la Ferveur, DGT infligés par les mnémesprits +50 %. » Texte court : chaque cible ennemie touchée après l'attaque d'un mnémesprit : 3 points de valeur de combat supplémentaires (ParamList [0,5, 2, 3]).",
+   "sim": "+2 Panache par attaque de mnémesprit (existait) ; CORRIGÉ : +3 valeur de combat par ennemi touché ; +50 % de DGT des mnémesprits en bonus additif (sans effet sur les comidégâts).",
+   "statut": "exact",
+   "source": "MazeBuff 3031366 + TextMapFR"
+  },
+  {
+   "cle": "choix",
+   "groupe": "Bonus à choisir",
+   "titre": "Choix de la bénédiction",
+   "jeu": "Le joueur choisit 1 des 3 par équipe avant chaque combat (réel du joueur : Fan de devinettes pour Castorice / Mem / Tribbie / Luocha ; Délire pour les deux autres).",
+   "sim": "simulerMoitie essaie les bénédictions utiles et garde la meilleure ; /tmp/pfreel.mjs impose les choix réels.",
+   "statut": "exact",
+   "source": "calage.json"
+  },
+  {
+   "cle": "score-v1",
+   "groupe": "Score / étoiles",
+   "titre": "Points de la vague 1",
+   "jeu": "20 ennemis vaincus × 400 = 8 000 points maximum (chaque ennemi vaincu retire 5 % à l'Agrégat fictif).",
+   "sim": "pointsLie : 5 % des PV max de l'Agrégat par ennemi vaincu × 8 000 = 400 par ennemi.",
+   "statut": "exact",
+   "source": "allthings.how"
+  },
+  {
+   "cle": "score-v23",
+   "groupe": "Score / étoiles",
+   "titre": "Points des vagues 2 et 3",
+   "jeu": "40 points par 0,25 % des PV max de la cible liée retirés : 16 000 par vague au maximum. Chaque ennemi vaincu inflige des DGT réels égaux à 3 % des PV max de la cible liée. Vérifié sur les scores du joueur : 21 520 = 8 000 + 13 520 (338 paliers de 0,25 %) ; 30 120 = 8 000 + 16 000 + 6 120 (153 paliers).",
+   "sim": "pointsLie : points = PV retirés / PV max × 16 000 ; 3 % de PV max par ennemi vaincu (blesser interne).",
+   "statut": "exact",
+   "source": "allthings.how ; scores du joueur"
+  },
+  {
+   "cle": "plafond",
+   "groupe": "Score / étoiles",
+   "titre": "Plafond par nœud",
+   "jeu": "8 000 + 16 000 + 16 000 = 40 000 points par nœud ; 80 000 par étage normal, 120 000 en stellaire.",
+   "sim": "Plafond par vague (8 000 / 16 000) donc 40 000 par moitié. noteMoitie départage à 40 000 par l'AV restante.",
+   "statut": "exact",
+   "source": "icy-veins ; allthings.how"
+  },
+  {
+   "cle": "etoiles",
+   "groupe": "Score / étoiles",
+   "titre": "Objectifs et étoiles",
+   "jeu": "Étages normaux : 30 000 pour réussir, 40 000 / 50 000 / 60 000 pour 1-3 étoiles. Stellaire (nœud supplémentaire) : réussir 45 000, 60 000 / 75 000 / 90 000 pour 1-3 étoiles, étoile prismatique à 99 000 (total des 3 nœuds).",
+   "sim": "Lus dans fiction.json (objectifs, score, objectifSpecial) ; totalMode additionne les moitiés.",
+   "statut": "exact",
+   "source": "ChallengeStoryTargetConfig, ChallengeStoryMazeTierce"
+  },
+  {
+   "cle": "noeuds",
+   "groupe": "Étages / nœuds",
+   "titre": "Nœud 4 stellaire : 3 nœuds",
+   "jeu": "Nœud 1 (étage 4, moitié 1) : faiblesses Physique / Foudre, élite Envoyée spectrale aurumaton, boss Gepard. Nœud 2 (moitié 2) : Feu / Quantique, élite Pégase sélène, boss Cocolia. Nœud 3 (nœud supplémentaire 20285) : Physique / Imaginaire, élite Griffon du zénith, boss Archilotus malfaisant. Même bénédiction partout.",
+   "sim": "moitiesDe(…, \"stellaire\") : les 2 moitiés de l'étage 4 + moitiés du nœud 99, avec fever sur les 3.",
+   "statut": "exact",
+   "source": "fiction.json ; timesaver.gg / topuplive"
+  },
+  {
+   "cle": "saison-prec",
+   "groupe": "Étages / nœuds",
+   "titre": "Saison précédente : Mots imaginaires (2027)",
+   "jeu": "19 oct. – 30 nov. 2026, type Fever. Valeur de combat : Application de malus (+1 par malus, 10 fois par cible) ; Trêve : RÉS aux effets −30 %, +20 % DGT subis à 4 malus ; Ferveur : DGT fixes par malus, +50 % DGT subis, Découragement (−1 % RÉS par cumul, 20 max). Bénédictions : Toccata (DGT d'ultime et de suivi +40 %, Découragement ×2, 50 cumuls), Rythme enjoué (Indulgence +15 % 2 tours, +40 Panache à l'entrée), Fugato (400 % d'un DoT actuel).",
+   "sim": "Non simulée : les bénédictions 2027 n'ont pas de clé (CLES de simulerMoitie ne connaît que Euphorie / Délire / Fan) ; la saison 2027 jouée aujourd'hui recevrait les règles 2028.",
+   "statut": "absent",
+   "note": "Pas de mesure possible (le joueur n'a pas de résultats 2027 dans calage.json).",
+   "source": "MazeBuff 3031225-3031229, 3031359-3031362"
+  },
+  {
+   "cle": "ennemis-n1",
+   "groupe": "Ennemis",
+   "titre": "Nœud 1 (Gepard)",
+   "jeu": "Vague 1 : Agrégat fictif (87 543 PV, intouchable) + 14 Lectueuse (43 771) + 13 Hoplite de la fureur divine (45 522) + 2 Pandarooporter (105 051). Vague 2 : 20 Poisson-dragon illuminé (26 263) + 20 Servante des marées (56 903) + Envoyée spectrale aurumaton (1 444 452, robustesse 100). Vague 3 : 20 Canonnier de la crinière d'argent (36 768) + 20 Assistant graffitiste (43 771) + Gepard (1 444 452, robustesse 100).",
+   "sim": "Lus tels quels (fiction.json + ennemis.json), IA du jeu.",
+   "statut": "exact",
+   "source": "fiction.json"
+  },
+  {
+   "cle": "ennemis-n2",
+   "groupe": "Ennemis",
+   "titre": "Nœud 2 (Cocolia)",
+   "jeu": "Vague 1 : 14 Philosophe de la fureur divine (45 522) + 13 Aigle météorique (52 526) + 2 Pandarooporter. Vague 2 : 20 Créature mémorielle « Crève-cœur » (24 512) + 20 Aiguillon juvénile (39 394) + Pégase sélène (1 444 452, rob. 160). Vague 3 : 20 Marcheur de l'ombre (26 263) + 20 Hache corrodée de la Marée noire (59 529) + Cocolia (1 444 453, rob. 120).",
+   "sim": "Idem.",
+   "statut": "exact",
+   "source": "fiction.json"
+  },
+  {
+   "cle": "ennemis-n3",
+   "groupe": "Ennemis",
+   "titre": "Nœud 3 (nœud supplémentaire)",
+   "jeu": "Vague 1 : 14 Magicoïde (43 771) + 13 Agent K-N1 (39 394) + 2 Pandarooporter. Vague 2 : 20 Lectueuse + 20 Loup sylvestre de l'Abondance (35 017) + Griffon du zénith (1 444 453, rob. 160). Vague 3 : 20 Lotus malfaisant (63 031) + 20 Comédiologue (52 526) + Archilotus malfaisant (1 444 452, rob. 200).",
+   "sim": "Idem.",
+   "statut": "exact",
+   "source": "fiction.json"
+  }
+ ]
+}

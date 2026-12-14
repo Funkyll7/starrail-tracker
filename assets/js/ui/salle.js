@@ -324,7 +324,9 @@ async function simulerEquipes(ctx, saison, etage, parties, eq, objectifs = objec
   });
   const total = MODE === "fiction" || MODE === "ombre" ? equipes.reduce((t, r) => t + r.points.med, 0) : equipes.reduce((t, r) => t + r.cycles.med, 0);
   const gagne = equipes.every((r) => r.victoire >= 0.5);
-  const cyclesMax = equipes[0].cyclesMax * equipes.length;
+  // Mémoire du chaos : la réserve de cycles (30 ; 45 au nœud stellaire) est commune aux moitiés (données : un seul
+  // ChallengeCountDown par étage ; run réelle stellaire 2 + 3 + 7 = 12 → « 33 cycles restants » sur 45).
+  const cyclesMax = equipes[0].cyclesMax;
   const etoiles = objectifs.map((o) => {
     if (o.type === "points") return total >= o.valeur;
     if (o.type === "auPlus") return gagne && equipes.every((r) => r.cycles.med <= o.valeur);

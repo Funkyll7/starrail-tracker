@@ -21,7 +21,7 @@ for (const run of boss.runsReelles) {
   const ecart = r.med - run.av;
   // Une run réelle est UN tirage : on vérifie qu'elle tombe dans la plage p10–p90
   // simulée, et que la médiane n'est pas aberrante.
-  const dansPlage = run.av >= r.p10 - 40 && run.av <= r.p90 + 40;
+  const dansPlage = run.av >= r.p10 - (run.chanceuse ? 150 : 40) && run.av <= r.p90 + 40; // record = tirage chanceux, peut sortir sous le p10
   const ok = dansPlage && Math.abs(ecart) <= TOLERANCE + (run.chanceuse ? 120 : 0);
   // Écart connu et documenté (champ « ecartConnu » de la run) : affiché, sans faire échouer le test.
   const connu = !ok && run.ecartConnu;

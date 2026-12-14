@@ -1,0 +1,387 @@
+{
+ "id": "chaos",
+ "nom": "Mémoire du chaos",
+ "maj": "2026-12-14",
+ "resume": "Mémoire du chaos : 12 étages de 30 cycles (cycle 0 = 150 AV puis 100 AV, remise à 150 AV à chaque nouvelle vague), 3 étoiles par étage (10 et 20 cycles restants, aucun perso à terre), nœud stellaire de 45 cycles pour les trois combats. Saison 1036 (jusqu'au 14/12) : Panache à l'ultime et tour d'Aha à chaque cycle. Saison 1037 (depuis le 14/12) : +50 % de DGT d'ATQ normale et frappes de DGT réels à chaque cycle. Vérifié sur les tables du jeu : cycles, vagues, niveaux, PV, buffs. Écarts trouvés et corrigés : Corrosion de la Voracité mal ciblée (étage 11 et saison 1037 absents, tous les ennemis du nœud 99 corrompus au lieu de trois), réserve de cycles des étoiles comptée par moitié. Reste : à F = 1 le simulateur donne 4 / 3 / 12 cycles pour 2 / 3 / 7 réels.",
+ "capacites": [
+  {
+   "cle": "cycle-av",
+   "groupe": "Règles du mode",
+   "titre": "Cycles : 150 AV puis 100 AV",
+   "jeu": "Le premier cycle (cycle 0) dure 150 AV, les suivants 100 AV. Limite d'un étage : 30 cycles (ChallengeCountDown = 30 pour les 12 étages des saisons 1036 et 1037), 45 pour le nœud supplémentaire stellaire (ChallengeMazeTierce, GNOOAGPBNLD = 45).",
+   "sim": "Rencontre.nCycle / finCycle : 1er cycle 150, puis +100 (avancerCycles). Limite d'AV = 150 + 100 × (cycles − 1) (modes.js simulerMoitie). Cycles lus dans data/modes/chaos.json (30 ; 45 au nœud 99).",
+   "statut": "exact",
+   "source": "ExcelOutput/ChallengeMazeConfig.json, ChallengeMazeTierce.json ; https://hsrquartz.pages.dev/02.-Essential-Guides/Turn-based-Combat"
+  },
+  {
+   "cle": "cycles-comptes",
+   "groupe": "Règles du mode",
+   "titre": "Comptage des cycles utilisés",
+   "jeu": "Le jeu compte les cycles écoulés : finir pendant le premier cycle = 0 cycle utilisé. Une défaite compte toute la limite.",
+   "sim": "modes.js : ecoules = vaincu ? max(0, cycles − 1) : cycles.",
+   "statut": "exact",
+   "source": "runs réelles du joueur (calage.json)"
+  },
+  {
+   "cle": "vague-reset",
+   "groupe": "Règles du mode",
+   "titre": "Nouvelle vague : le cycle repart à 150 AV",
+   "jeu": "Passer à la vague suivante remet l'AV du cycle en cours à 150 (sans changer son numéro). Pas en Fiction pure. Les AV des personnages sont remises à leur valeur de départ.",
+   "sim": "Rencontre.nouvelleVague (mode chaos) : avancerCycles puis finCycle = t + 150 ; chaque allié vivant sauf Aha et Khaslana repart à 10000 / VIT.",
+   "statut": "exact",
+   "note": "Exceptions Aha et Khaslana : choix du code d'après le wiki, non vérifié en jeu. On ne sait pas si le début de cycle (Aha, frappes de Turbulence) se rejoue à la nouvelle vague : le code dit non.",
+   "source": "https://hsrquartz.pages.dev/02.-Essential-Guides/Turn-based-Combat (« resets the current cycle's action value and makes its max 150 again »)"
+  },
+  {
+   "cle": "cycles-partages",
+   "groupe": "Règles du mode",
+   "titre": "Réserve de cycles commune aux moitiés",
+   "jeu": "Un seul compteur de cycles par étage : 30 cycles pour les deux moitiés ensemble (un seul ChallengeCountDown par étage) ; 45 cycles pour les trois combats du mode stellaire (2 moitiés + nœud 99). Run réelle 1036 étage 12 stellaire : 2 + 3 + 7 = 12 cycles utilisés → 33 restants, ce qui donne exactement l'objectif spécial « 33 cycles ou plus restants ».",
+   "sim": "Chaque moitié est simulée seule avec la limite entière (30 ou 45). Le total des cycles est la somme des moitiés. Les objectifs « cycles restants » (UI salle.js / simmode.js) calculaient 30 × 2 = 60 (45 × 3 = 135 dans salle.js au stellaire) : corrigé en réserve commune (cyclesMax − total).",
+   "statut": "approche",
+   "note": "Corrigé dans l'interface le 2026-12-14. Pour les étages normaux, la réserve commune de 30 est déduite des données (un seul compteur, objectifs 10 et 20 restants) et du stellaire ; pas de source externe trouvée. Le moteur ne réduit pas la limite de la 2e moitié du cycles déjà utilisés (sans effet tant que les équipes finissent bien avant la limite).",
+   "source": "ChallengeMazeConfig.json, ChallengeMazeTierce.json ; run réelle du joueur"
+  },
+  {
+   "cle": "niveau-ennemis",
+   "groupe": "Règles du mode",
+   "titre": "Niveau et PV des ennemis",
+   "jeu": "Niveau des ennemis : 68 (étage 1) à 95 (étage 12 et nœud 99), +2 ou +3 par étage ; HardLevelGroup 3. PV = PV du modèle × ratio du monstre × ratio du niveau (HardLevelGroup 3, niv. 95 : ×375,44) × ratio du groupe d'élite (étage 12 de la saison 1036 : groupe 164, ×6,5 ; nœud 99 : groupe 168, ×7,7 ; saison 1037 : groupe 166, ×7,1 à l'étage 12 et groupe 175, ×12,5 et ATQ ×1,2, au nœud 99 ; étage 11 : groupe 266, ×2).",
+   "sim": "data/modes/ennemis.json (extraire_modes.py : formule du jeu). Vérifié : les 50 moitiés des saisons 1036 et 1037 (niveau, groupe d'élite, monstres de chaque vague, faiblesses) sont identiques aux tables StageConfig / ChallengeMazeConfig / ChallengeMazeTierce.",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json, EliteGroup.json, HardLevelGroup.json"
+  },
+  {
+   "cle": "vagues",
+   "groupe": "Règles du mode",
+   "titre": "Vagues",
+   "jeu": "Chaque moitié a 2 vagues (étages 1-9 : 3 ou 2 ennemis puis 2 ou 3 ; étages 10-12 : 2 ennemis puis 1 boss). Le nœud 99 a aussi 2 vagues. Cinq ennemis au plus sur le terrain.",
+   "sim": "vaguesDe / Rencontre.nouvelleVague : les vagues de chaque moitié sont jouées à la suite avec le même groupe d'élite.",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json (MonsterList)"
+  },
+  {
+   "cle": "corrosion-regles",
+   "groupe": "Règles du mode",
+   "titre": "Corrosion de la Voracité : règles",
+   "jeu": "Un ennemi corrompu n'est pas tué au premier coup fatal : il revient avec des PV ajustés. Niveau 2 : retour à 40 % des PV d'origine (boss et ennemis à plusieurs barres : 72 %), 1 retour, seuil 60 %. Niveau 3 : 80 % (boss 144 %), jusqu'à 3 retours, seuil 40 %. Dans cet état, les DGT retirent 200 % de leur valeur aux PV et 50 % de cette perte aux PV max.",
+   "sim": "Rencontre.mort / blesser : etatVorace, maxVorace0 = PV d'origine × (pv ou pvBoss), hp −2d, max −d, résurrections répétées aux niveaux 3-4 (relevesMax). corruption.json, règles : table StageMonsterInvasionParam. Les DGT d'Allégresse retirent le double aux PV max (hypothèse du dépôt).",
+   "statut": "exact",
+   "note": "Le texte du jeu ne donne aucun chiffre (« un certain pourcentage »). La table MazeBuff 3034001-3034004 (StageInvasionBuff) donne d'autres chiffres [0,4 ; 0,1 ; …] : non retenue, car StageMonsterInvasionParam correspond au wiki et au chiffre relevé en jeu (+60 % de PV au niveau 3 pour une barre unique).",
+   "source": "ExcelOutput/StageMonsterInvasionParam.json, StageInvasionConfig.json"
+  },
+  {
+   "cle": "corrosion-ou",
+   "groupe": "Règles du mode",
+   "titre": "Corrosion de la Voracité : quels ennemis",
+   "jeu": "StageInvasionConfig (table du jeu) liste les ennemis corrompus par combat. Saison 1036 : étage 11, 2e moitié, niveau 2 : Aiguillon cinglant de l'Essaim (802401106) ; nœud 99, niveau 3 : Mnémesprit d'ichor : Juge de l'Oubli, Phasianus (invocation du Juge) et Serpentes volans. L'Envoyée spectrale aurumaton du nœud 99 n'est PAS corrompue. Saison 1037 : étage 11, 2e moitié, niveau 2 : Lieutenant de la crinière d'argent et Voleur de flammes de la lame des ténèbres ; nœud 99, niveau 3 : Roi Pom-Pom en alliage et Pommy en alliage. Icy Veins (4.7) confirme « Corrosion Level 3 » sur le Serpentes volans et le Juge de l'Oubli, pas sur l'Envoyée.",
+   "sim": "corruption.json, chaos : 1036 étage 11 (niv. 2, noms Aiguillon cinglant de l'Essaim), 1036 nœud 99 (niv. 3, noms Juge de l'Oubli + Serpentes volans), 1037 étage 11 (niv. 2) et 1037 nœud 99 (niv. 3, Roi Pom-Pom). Ajoutés le 2026-12-14 : avant, seul le nœud 99 de 1036 était corrompu et TOUS ses ennemis l'étaient (dont l'Envoyée), l'étage 11 des deux saisons ne l'était pas.",
+   "statut": "approche",
+   "note": "Les invocations (Phasianus, Pommy en alliage) figurent dans la liste du jeu avec un indicateur [1,0] mais le code ne corrompt jamais les invocations (Rencontre.creer) : non modélisé. Effet probablement faible (ennemis mineurs ; à confirmer).",
+   "source": "ExcelOutput/StageInvasionConfig.json (StageID 30126112, 30126123, 30127112, 30127123) ; https://www.icy-veins.com/honkai-star-rail/memory-of-chaos-stage-12"
+  },
+  {
+   "cle": "dates",
+   "groupe": "Saison actuelle",
+   "titre": "Saisons 1036 et 1037",
+   "jeu": "1036 « Loi du plus fort » : du 2026-11-02 04:00 au 2026-12-14 04:00. 1037 « Écho des ténèbres » : du 2026-12-14 04:00 au 2027-01-25 04:00 (commence aujourd'hui). Les résultats réels du joueur sont sur la 1036, étage 12 stellaire.",
+   "sim": "data/modes/chaos.json (id 1036, 1037) et index.json.",
+   "statut": "exact",
+   "source": "ExcelOutput/ScheduleDataChallengeMaze.json"
+  },
+  {
+   "cle": "buff-1036",
+   "groupe": "Saison actuelle",
+   "titre": "Saison 1036 : Turbulence mémorielle (Panache / Aha)",
+   "jeu": "MazeBuff 3030149, ParamList [5, 20] : « Lorsqu'une cible alliée utilise son ultime, elle obtient 5 points de Panache. Au début de chaque cycle, Aha obtient immédiatement 1 tour supplémentaire, avec un nombre fixe de 20 points de Panache comptabilisés. Ce tour ne consomme pas de Panache. » Aucun bonus de DGT d'ATQ normale dans cette saison.",
+   "sim": "Rencontre : panacheUlt = 5 lu dans le texte (gainPanache à chaque ultime d'un perso, pas des mnémesprits) ; ahaCycle = 20 : à chaque début de cycle (y compris le cycle 0), ahaInstant(s, 20) sans consommation de Panache. Sans perso de l'Allégresse : rireSansAllegresse (5 coups d'Aha, 635 % chacun, mesuré sur la vidéo du joueur).",
+   "statut": "exact",
+   "note": "Sans perso de l'Allégresse le multiplicateur de « Que le rire soit » (635 %) est une mesure, pas une valeur du jeu : à remplacer si publiée. Effet faible (≈ 147 000 DGT par cycle).",
+   "source": "ExcelOutput/MazeBuff.json (3030149) ; TextMapFR"
+  },
+  {
+   "cle": "buff-1037",
+   "groupe": "Saison actuelle",
+   "titre": "Saison 1037 : Turbulence mémorielle (ATQ normale + frappes)",
+   "jeu": "MazeBuff 3030150, ParamList [0,5 ; 1 ; 15 ; 0,12 ; 0,02 ; 0,012] : « Augmente les DGT d'ATQ normale infligés par les cibles alliées de 50 %. Après qu'un personnage allié a utilisé une ATQ normale, ajoute 1 frappe par action à la Turbulence mémorielle, jusqu'à un maximum de 15 frappes. Au début de chaque cycle, chaque frappe de la Turbulence mémorielle inflige 1 fois des DGT réels à une cible ennemie aléatoire. » Le texte ne dit pas la valeur des DGT réels.",
+   "sim": "lireBenediction : bonusType.basic = 0,5 (additif dans la catégorie « DGT infligés », hors comidégâts) ; turb : 1 frappe par action d'ATQ normale (une fois par action, pas pour les mnémesprits), plafond 15, les frappes restent d'un cycle à l'autre ; au début de chaque cycle, chaque frappe inflige des DGT réels = 12 % (sbire) / 2 % (élite) / 1,2 % (boss) des PV max d'une cible aléatoire (TURBULENCE_PCT[3030150]).",
+   "statut": "approche",
+   "note": "Le bonus +50 % et les frappes sont exacts. Les pourcentages de PV max sont une lecture des trois derniers paramètres de la ParamList (même ordre que 3030145) : à confirmer en jeu. À 15 frappes, ils pèsent beaucoup : 15 × 2 % = 30 % des PV max d'une élite par cycle. Non vérifié sur une run réelle (la saison commence aujourd'hui).",
+   "source": "ExcelOutput/MazeBuff.json (3030150) ; TextMapFR"
+  },
+  {
+   "cle": "etoiles-chaos",
+   "groupe": "Score / étoiles",
+   "titre": "Étoiles d'un étage",
+   "jeu": "3 étoiles par étage : (1) gagner avec au moins 10 cycles restants, (2) au moins 20 cycles restants, (3) aucun personnage à terre (cibles 251, 252, 253). 12 étages = 36 étoiles. Il n'y a pas de score en points.",
+   "sim": "objectifsDe lit les textes du jeu (type restants / ko) ; l'interface calcule « restants = réserve − somme des cycles des moitiés » (corrigé) et « ko = 0 pour toutes les équipes ».",
+   "statut": "exact",
+   "source": "ExcelOutput/ChallengeTargetConfig.json (251, 252, 253)"
+  },
+  {
+   "cle": "etoiles-stellaire",
+   "groupe": "Score / étoiles",
+   "titre": "Nœud stellaire (nœud 99)",
+   "jeu": "Débloqué après l'étage 12. 45 cycles pour les trois combats. Objectifs : au moins 15 cycles restants, au moins 30 cycles restants, aucun personnage à terre (cibles 601, 602, 603), plus l'objectif spécial « Obtenir 3 étoiles et gagner avec 33 cycles ou plus restants » (cible 600). Même buff de saison que l'étage ; ennemis corrompus au niveau 3.",
+   "sim": "moitiesDe (stellaire) : les deux moitiés de l'étage 12 + le nœud 99, buff de l'étage partout, 45 cycles, objectifs du nœud. L'objectif spécial n'est pas calculé par l'interface (affiché seulement).",
+   "statut": "approche",
+   "note": "Objectif spécial non évalué par l'interface.",
+   "source": "ExcelOutput/ChallengeMazeTierce.json, ChallengeTargetConfig.json"
+  },
+  {
+   "cle": "choix",
+   "groupe": "Bonus à choisir",
+   "titre": "Bonus à choisir avant le combat",
+   "jeu": "Aucun : la Mémoire du chaos n'a ni bénédiction à choisir ni carte (contrairement à la Fiction pure, l'Ombre et l'Arbitrage).",
+   "sim": "Aucun choix simulé.",
+   "statut": "info"
+  },
+  {
+   "cle": "calage",
+   "groupe": "Score / étoiles",
+   "titre": "Calage de DGT",
+   "jeu": "Sans objet.",
+   "sim": "Mémoire du chaos : calage.json parMode.chaos = ×1,25 (réel 2 / 3 / 7 cycles ; sim 2 / 2 / 10-11 à ×1,25, 4 / 3 / 12 à ×1 après cette revue).",
+   "statut": "info",
+   "note": "L'écart restant à ×1 vient surtout de l'équipe de Phaénon (nœud 99) : 12 cycles simulés pour 7 réels. Sans la Corrosion le nœud donne 8 cycles : la Corrosion pèse 4 cycles dans le modèle ; le jeu ne la rend pas aussi lourde, ou Phaénon est sous-évalué. Causes non tranchées."
+  },
+  {
+   "cle": "e1036-1",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 1 — saison 1036",
+   "jeu": "Moitié 1 (niv. 68, faiblesses quantique) : Éliminateur des Rangers du néant + Escadron Aurora : Lumiaurore + Éliminateur des Rangers du néant puis Escadron Aurora : Lumiaurore + Escadron Aurora : Anthracendre ; Moitié 2 (niv. 68, faiblesses physique, imaginaire) : Reaver des Rangers du néant + Envoyée spectrale aurumaton + Reaver des Rangers du néant puis Envoyée spectrale aurumaton + Envoyée spectrale aurumaton. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1036-2",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 2 — saison 1036",
+   "jeu": "Moitié 1 (niv. 70, faiblesses physique, feu) : Éliminateur des Rangers du néant + « Futur harmonieux » + Éliminateur des Rangers du néant puis « Futur harmonieux » + Demoiselle des vagues déchaînées ; Moitié 2 (niv. 70, faiblesses glace, vent) : Éliminateur des Rangers du néant + Singe maléfique de l'Abondance + Éliminateur des Rangers du néant puis Singe maléfique de l'Abondance + Singe maléfique de l'Abondance. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1036-3",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 3 — saison 1036",
+   "jeu": "Moitié 1 (niv. 73, faiblesses feu, glace) : Éliminateur des Rangers du néant + Mnémesprit d'ichor : Serpentes volans + Éliminateur des Rangers du néant puis Mnémesprit d'ichor : Serpentes volans + Matriarche de la tempête de l'Essaim ; Moitié 2 (niv. 73, faiblesses feu) : Reaver des Rangers du néant + Rockeur rebelle + Reaver des Rangers du néant puis Rockeur rebelle + Demoiselle des vagues déchaînées. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1036-4",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 4 — saison 1036",
+   "jeu": "Moitié 1 (niv. 75, faiblesses vent) : Loup-soldat Dévore-lune + Cercueil hurlant + Loup-soldat Dévore-lune puis Cercueil hurlant + Glace tombée du ciel ; Moitié 2 (niv. 75, faiblesses foudre, imaginaire) : Distorseur des Rangers du néant + Envoyée spectrale aurumaton + Distorseur des Rangers du néant puis Envoyée spectrale aurumaton + Créature mémorielle « Carapace de colère réprimée ». 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1036-5",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 5 — saison 1036",
+   "jeu": "Moitié 1 (niv. 78, faiblesses vent) : Loup-soldat Dévore-lune + Cercueil hurlant + Loup-soldat Dévore-lune puis Cercueil hurlant + Glace tombée du ciel ; Moitié 2 (niv. 78, faiblesses physique, glace) : Éliminateur des Rangers du néant + Mnémesprit d'ichor : Serpentes volans + Éliminateur des Rangers du néant puis Mnémesprit d'ichor : Serpentes volans + Rejeton du théophage. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1036-6",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 6 — saison 1036",
+   "jeu": "Moitié 1 (niv. 80, faiblesses quantique) : Éliminateur des Rangers du néant + Escadron Aurora : Lumiaurore + Éliminateur des Rangers du néant puis Escadron Aurora : Lumiaurore + Escadron Aurora : Anthracendre ; Moitié 2 (niv. 80, faiblesses physique, imaginaire) : Reaver des Rangers du néant + Envoyée spectrale aurumaton + Reaver des Rangers du néant puis Envoyée spectrale aurumaton + Envoyée spectrale aurumaton. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1036-7",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 7 — saison 1036",
+   "jeu": "Moitié 1 (niv. 82, faiblesses physique, feu) : Éliminateur des Rangers du néant + « Futur harmonieux » + Éliminateur des Rangers du néant puis « Futur harmonieux » + Griffon de l'étoile noire ; Moitié 2 (niv. 82, faiblesses glace, vent) : Éliminateur des Rangers du néant + Singe maléfique de l'Abondance + Éliminateur des Rangers du néant puis Singe maléfique de l'Abondance + Singe maléfique de l'Abondance. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1036-8",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 8 — saison 1036",
+   "jeu": "Moitié 1 (niv. 85, faiblesses feu, glace) : Éliminateur des Rangers du néant + Mnémesprit d'ichor : Serpentes volans + Éliminateur des Rangers du néant puis Mnémesprit d'ichor : Serpentes volans + Matriarche de la tempête de l'Essaim ; Moitié 2 (niv. 85, faiblesses feu) : Reaver des Rangers du néant + Rockeur rebelle + Reaver des Rangers du néant puis Rockeur rebelle + Demoiselle des vagues déchaînées. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1036-9",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 9 — saison 1036",
+   "jeu": "Moitié 1 (niv. 88, faiblesses vent) : Loup-soldat Dévore-lune + Cercueil hurlant + Loup-soldat Dévore-lune puis Cercueil hurlant + Rockeur rebelle ; Moitié 2 (niv. 88, faiblesses foudre, imaginaire) : Distorseur des Rangers du néant + Envoyée spectrale aurumaton + Distorseur des Rangers du néant puis Envoyée spectrale aurumaton + Créature mémorielle « Carapace de colère réprimée ». 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1036-10",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 10 — saison 1036",
+   "jeu": "Moitié 1 (niv. 90, faiblesses feu, imaginaire) : « Passé enchaîné » + « Présent ivre de la fête » puis Personnel bananacadémique de la Forêt des merveilles ; Moitié 2 (niv. 90, faiblesses glace, foudre) : Automate loup + Rôdeur brûlant puis Voleur de flammes de la lame des ténèbres. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1036-11",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 11 — saison 1036",
+   "jeu": "Moitié 1 (niv. 92, faiblesses physique, vent) : Rockeur rebelle + Rockeur rebelle puis Messager de la mort : Cauchemar de l'Essaim ; Moitié 2 (niv. 92, faiblesses glace, quantique) : Rejeton du théophage + Brasier tombé du ciel puis Aiguillon cinglant de l'Essaim. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "note": "Corrosion niveau 2 sur la 2e moitié (voir corrosion-ou).",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1036-12",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 12 — saison 1036",
+   "jeu": "Moitié 1 (niv. 95, faiblesses feu, vent) : Rockeur rebelle + Ombre en décomposition puis Mukhtar guerrier borissien Hoolay ; Moitié 2 (niv. 95, faiblesses quantique, imaginaire) : Pégase sélène + Griffon du zénith puis Yabuli, sang de la déchéance divine. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1036-99",
+   "groupe": "Étages / nœuds",
+   "titre": "Nœud supplémentaire (stellaire) — saison 1036",
+   "jeu": "Combat (niv. 95, faiblesses physique) : Mnémesprit d'ichor : Serpentes volans + Envoyée spectrale aurumaton puis Mnémesprit d'ichor : Juge de l'Oubli. 45 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "note": "Corrosion niveau 3 (voir corrosion-ou).",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1037-1",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 1 — saison 1037",
+   "jeu": "Moitié 1 (niv. 68, faiblesses quantique) : Soldat de la crinière d'argent + Lieutenant de la crinière d'argent + Soldat de la crinière d'argent puis Lieutenant de la crinière d'argent + Pégase sélène ; Moitié 2 (niv. 68, faiblesses physique, imaginaire) : Canonnier de la crinière d'argent + Envoyée spectrale aurumaton + Canonnier de la crinière d'argent puis Envoyée spectrale aurumaton + Limogorille de la Troupe Chocmar. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1037-2",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 2 — saison 1037",
+   "jeu": "Moitié 1 (niv. 70, faiblesses physique, feu) : Marcheur de l'ombre de l'Hiver éternel + Demoiselle des vagues déchaînées + Marcheur de l'ombre de l'Hiver éternel puis Demoiselle des vagues déchaînées + Mnémesprit d'ichor : Serpentes volans ; Moitié 2 (niv. 70, faiblesses glace, foudre) : Automate chien + Automate loup + Automate chien puis Automate loup + Rôdeur brûlant. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1037-3",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 3 — saison 1037",
+   "jeu": "Moitié 1 (niv. 73, faiblesses feu, glace) : Soldat frappé par le mara + Matriarche de la tempête de l'Essaim + Soldat frappé par le mara puis Matriarche de la tempête de l'Essaim + Mnémesprit d'ichor : Serpentes volans ; Moitié 2 (niv. 73, faiblesses feu) : Distributeur de chance de la Troupe Chocmar + Ascendante de la joie + Distributeur de chance de la Troupe Chocmar puis Ascendante de la joie + Glace tombée du ciel. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1037-4",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 4 — saison 1037",
+   "jeu": "Moitié 1 (niv. 75, faiblesses vent) : Soldat de la crinière d'argent + Cercueil hurlant + Soldat de la crinière d'argent puis Cercueil hurlant + Brasérosaure de la Troupe Chocmar ; Moitié 2 (niv. 75, faiblesses foudre, imaginaire) : Automate chien + Envoyée spectrale aurumaton + Automate chien puis Envoyée spectrale aurumaton + Cercueil hurlant. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1037-5",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 5 — saison 1037",
+   "jeu": "Moitié 1 (niv. 78, faiblesses physique, vent) : Soldat de la crinière d'argent + Démon corrodé de la Marée noire + Soldat de la crinière d'argent puis Démon corrodé de la Marée noire + Champion de la Marée noire ; Moitié 2 (niv. 78, faiblesses physique, glace) : Tireur de la crinière d'argent + Lieutenant de la crinière d'argent + Tireur de la crinière d'argent puis Lieutenant de la crinière d'argent + Entité transcendantale. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1037-6",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 6 — saison 1037",
+   "jeu": "Moitié 1 (niv. 80, faiblesses quantique) : Soldat de la crinière d'argent + Créature mémorielle « Carapace de colère réprimée » + Soldat de la crinière d'argent puis Créature mémorielle « Carapace de colère réprimée » + Avant-garde de la fureur divine ; Moitié 2 (niv. 80, faiblesses physique, imaginaire) : Canonnier de la crinière d'argent + « Présent ivre de la fête » + Canonnier de la crinière d'argent puis « Présent ivre de la fête » + Griffon du zénith. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1037-7",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 7 — saison 1037",
+   "jeu": "Moitié 1 (niv. 82, faiblesses physique, feu) : Marcheur de l'ombre de l'Hiver éternel + « Futur harmonieux » + Marcheur de l'ombre de l'Hiver éternel puis « Futur harmonieux » + Rockeur rebelle ; Moitié 2 (niv. 82, faiblesses glace, foudre) : Automate chien + Matriarche de la tempête de l'Essaim + Automate chien puis Matriarche de la tempête de l'Essaim + Phare. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1037-8",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 8 — saison 1037",
+   "jeu": "Moitié 1 (niv. 85, faiblesses feu, glace) : Soldat frappé par le mara + Rejeton du théophage + Soldat frappé par le mara puis Rejeton du théophage + Portefoudre ; Moitié 2 (niv. 85, faiblesses feu) : Distributeur de chance de la Troupe Chocmar + « Passé enchaîné » + Distributeur de chance de la Troupe Chocmar puis « Passé enchaîné » + Ombre en décomposition. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1037-9",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 9 — saison 1037",
+   "jeu": "Moitié 1 (niv. 88, faiblesses vent) : Soldat de la crinière d'argent + Singe maléfique de l'Abondance + Soldat de la crinière d'argent puis Singe maléfique de l'Abondance + Rockeur rebelle ; Moitié 2 (niv. 88, faiblesses foudre, imaginaire) : Automate chien + Créature mémorielle « Carapace de colère réprimée » + Automate chien puis Créature mémorielle « Carapace de colère réprimée » + Ascendante de la joie. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1037-10",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 10 — saison 1037",
+   "jeu": "Moitié 1 (niv. 90, faiblesses feu, vent) : Rockeur rebelle + Ombre en décomposition puis Créature mémorielle « Projection de la mort » ; Moitié 2 (niv. 90, faiblesses foudre, imaginaire) : Automate loup + Rôdeur brûlant puis Sam, le Chasseur de Stellaron. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1037-11",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 11 — saison 1037",
+   "jeu": "Moitié 1 (niv. 92, faiblesses physique, vent) : Démon corrodé de la Marée noire + Champion de la Marée noire puis Premier génie, Entéléchie, Zandar ; Moitié 2 (niv. 92, faiblesses glace, quantique) : Lieutenant de la crinière d'argent + Avant-garde de la fureur divine puis Voleur de flammes de la lame des ténèbres. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "note": "Corrosion niveau 2 sur la 2e moitié (voir corrosion-ou).",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1037-12",
+   "groupe": "Étages / nœuds",
+   "titre": "Étage 12 — saison 1037",
+   "jeu": "Moitié 1 (niv. 95, faiblesses physique, feu) : Rockeur rebelle + Griffon de l'étoile noire puis Messager de la mort : Cauchemar de l'Essaim ; Moitié 2 (niv. 95, faiblesses glace, foudre) : Avant-garde de la fureur divine + Rejeton du théophage puis Le Donateur, capitaine des Légions, Lance de la Fureur. 30 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageConfig.json"
+  },
+  {
+   "cle": "e1037-99",
+   "groupe": "Étages / nœuds",
+   "titre": "Nœud supplémentaire (stellaire) — saison 1037",
+   "jeu": "Combat (niv. 95, faiblesses feu, imaginaire) : Ascendante de la joie + « Présent ivre de la fête » puis Roi Pom-Pom en alliage. 45 cycles.",
+   "sim": "Données data/modes/chaos.json, identiques aux tables du jeu (50 moitiés contrôlées).",
+   "statut": "exact",
+   "note": "Corrosion niveau 3 (voir corrosion-ou).",
+   "source": "ExcelOutput/StageConfig.json"
+  }
+ ]
+}

@@ -224,7 +224,7 @@
       "jeu": "Pendant la transformation, les coéquipiers ne peuvent pas agir ni être visés.",
       "sim": "parti = true : exclus des tours, de cibles() (l.1942) et des ultimes forcés ; rendus à la fin.",
       "statut": "approche",
-      "note": "Un allié en Retrait peut encore déclencher ses suivis dans le simulateur (ex. le suivi de Kafka dans hit() ne teste pas « parti »).",
+      "note": "Corrigé le 2026-12-14 : Les suivis de Kafka et d'Achéron (ex) ne partent plus quand l'allié est en Retrait (parti).",
       "source": "texte du jeu"
     }
   ],

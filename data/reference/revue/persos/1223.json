@@ -107,7 +107,7 @@
       "jeu": "DGT CRIT +40 % quand tous les alliés infligent des DGT à la Proie.",
       "sim": "hit() l.798 : cd +0,4 si g.proie > 0, pour tous les coups.",
       "statut": "approche",
-      "note": "Appliqué à tous les alliés dès que la Proie existe ; la condition « tous les alliés » n'est pas vérifiée.",
+      "note": "Corrigé le 2026-12-14 : Retrait : Moze n'est plus ciblable par les attaques ennemies tant que la Proie existe (cibles()). E2 « tous les alliés » : non vérifié.",
       "source": "texte du jeu"
     },
     {

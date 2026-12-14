@@ -167,9 +167,9 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Max 180. ATQ normale +30, compétence +30, ultime +5, comicompétence +5 ; ascension : +30 après l'ultime.",
-      "sim": "Départ 90. Normale +30, compétence +30, ultime remis à 5. Comicompétence : 0.",
-      "statut": "faux",
-      "note": "+5 par comicompétence absent.",
+      "sim": "Départ 90. Normale +30, compétence +30, ultime remis à 5. Comicompétence : +5 (elation()).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : +5 par comicompétence déjà codé.",
       "source": "AvatarSkillConfig 15020x/150220"
     },
     {

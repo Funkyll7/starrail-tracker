@@ -96,9 +96,9 @@
       "groupe": "Eidolons",
       "titre": "E1 — Les sept piliers de la sagesse",
       "jeu": "Tant que Cygne noir est en état de combattre, la RÉS au vent, physique, feu ou foudre des ennemis sous Faille du vent, Saignement, Brûlure ou Stupéfaction respectivement baisse de 25 % (Arcanes les compte tous, version renforcée).",
-      "sim": "l. 1505 : −25 % de RÉS au vent si Arcanes ; foudre si DoT « choc » ; feu si Charbons ardents.",
-      "statut": "approche",
-      "note": "Avec Arcanes, le jeu (version renforcée) donne aussi −25 % de RÉS physique, feu et foudre ; le simulateur ne le fait que pour le vent.",
+      "sim": "hit() / penEquipe : −25 % de RÉS (PÉN +0,25) au vent, physique, feu ET foudre dès qu'Arcanes est présent (compte pour les quatre DoT) ; Stupéfaction et Charbons ardents gardent leur propre règle.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : Arcanes compte désormais pour les quatre éléments (avant : vent seulement), ce qui profite à Achéron / Kafka (foudre).",
       "source": "texte du jeu"
     },
     {
@@ -127,7 +127,7 @@
       "jeu": "RÉS aux effets des ennemis sous Épiphanie −10 %. Cygne noir récupère 8 d'énergie au début de leur tour et à leur élimination (1 fois par Épiphanie).",
       "sim": "bossTurn l. 1836 : +8 énergie, une fois par Épiphanie (g.bsE4).",
       "statut": "approche",
-      "note": "La baisse de 10 % de RÉS aux effets du boss (qui améliore ses tirages d'Arcanes) n'est pas appliquée ; l'énergie à l'élimination n'est pas codée (aucun ennemi n'est éliminé pendant l'Épiphanie).",
+      "note": "Corrigé le 2026-12-14 : RÉS aux effets −10 % sous Épiphanie appliquée dans resEffetsDe() (chances d'Arcanes). Reste : énergie à l'élimination (aucun ennemi vaincu en boss).",
       "source": "texte du jeu"
     },
     {

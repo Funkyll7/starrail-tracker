@@ -21,6 +21,7 @@ function charger(chemin) {
 export const chargerIndexRevue = () => charger("data/reference/revue/index.json").then((x) => x || { persos: [], ennemis: [], mecaniques: false });
 export const chargerFichePerso = (id) => charger(`data/reference/revue/persos/${id}.json`);
 export const chargerFicheEnnemi = (id) => charger(`data/reference/revue/ennemis/${id}.json`);
+export const chargerFicheMode = (id) => charger(`data/reference/revue/modes/${id}.json`);
 export const chargerMecaniques = () => charger("data/reference/revue/mecaniques.json");
 
 const STATUTS = {
