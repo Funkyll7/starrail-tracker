@@ -1139,6 +1139,9 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Calage : Mémoire du chaos 1,5 → 1,25. MdC 1036 stellaire : à F = 1 Kafka 4 / Louve Niv. 999 3 / Phaénon 13 (réel 3 / 3 / 7) ; à 1,25 : 2 / 2 / 11. Fiction pure 2028 nœud 4 à F = 1 : Castorice 7 600 pts (réel 21 520), Achéron 23 448 (30 120), Louve 40 000 (40 000). Ombre à F = 1 (nœud 1) : Aha 3 271 (3 752). Arbitrage : encore loin (6 cycles contre ≤ 2).
 - Pistes pour les multiplicateurs restants : voir § 9 et la page Savoir (écarts « approché » restants). L'écart est maintenant concentré sur deux équipes (Phaénon / Sunday / Robin, Castorice / Pionnier / Tribbie) et sur l'arbitrage : à comparer coup par coup avec une vidéo, comme pour Kafka.
 
+### 1.66.1 — Correctif d'affichage des fiches
+- revue.js : les morceaux absents (note, source, champ de note) étaient passés à Element.append(), qui écrit « null » ; filtrés.
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

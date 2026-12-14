@@ -1,14 +1,17 @@
 {
-  "version": "1.66.0",
+  "version": "1.66.1",
   "date": "2026-12-14",
   "notes": [
-    "Revue complète : 58 kits, 96 ennemis, 75 règles ; corrections appliquées sur la plupart des persos (durées, déclencheurs, énergie, niveaux)",
-    "Ennemis : ils jouent leurs coups selon les fichiers d'IA du jeu (2 153 entrées sur 4 073), balayages sur 3 cibles",
-    "Corrosion de la Voracité : valeurs du jeu (StageMonsterInvasionParam)",
-    "Allégresse : comicompétences au niveau max (×2, elles étaient au niveau 1)",
-    "Calage Mémoire du chaos 1,5 → 1,25"
+    "Savoir : plus de « null » affiché dans les fiches"
   ],
   "historique": [
+    {
+      "version": "1.66.1",
+      "date": "2026-12-14",
+      "notes": [
+        "Savoir : plus de « null » affiché dans les fiches"
+      ]
+    },
     {
       "version": "1.66.0",
       "date": "2026-12-14",

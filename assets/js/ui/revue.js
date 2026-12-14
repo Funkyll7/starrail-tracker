@@ -46,7 +46,7 @@ function carte(ctx, c, prefixe) {
     el.classList.toggle("signale", !!sig);
     const note = h("textarea", { class: "revue-note", rows: 2, placeholder: "Ce qui est différent dans le jeu (facultatif)…" }, sig ? sig.note || "" : "");
     note.addEventListener("change", () => ctx.compte.signaler(cle, true, note.value));
-    vider(el).append(
+    vider(el).append(...[
       h("header", { class: "revue-tete" },
         h("button", {
           type: "button", class: `revue-croix${sig ? " on" : ""}`, "aria-pressed": String(!!sig),
@@ -60,7 +60,7 @@ function carte(ctx, c, prefixe) {
         c.sim ? h("div", {}, h("small", {}, "Dans le simulateur"), h("p", {}, c.sim)) : null),
       c.note ? h("p", { class: "revue-remarque" }, c.note) : null,
       c.source ? h("p", { class: "revue-source" }, "Source : ", /^https?:/.test(c.source) ? h("a", { href: c.source, target: "_blank", rel: "noopener" }, c.source.replace(/^https?:\/\//, "").slice(0, 60)) : c.source) : null,
-      sig ? note : null);
+      sig ? note : null].filter(Boolean)); // append() écrirait « null »
   };
   rendre();
   return el;
