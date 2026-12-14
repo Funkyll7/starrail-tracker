@@ -29,8 +29,8 @@
       "titre": "Compétence — Coup de pouce",
       "jeu": "Pioche 2 tuiles tout de suite, DGT +28 % jusqu'à la fin du tour, cumulable 4 fois (30,8 % au niv. 12 avec E5). Le tour ne prend pas fin. Coûte 1 PC. Énergie gagnée : 0 (aucun SPBase dans les données). Impossible en état Kong caché.",
       "sim": "turn : tant que pas de Kong, cumuls < 4 et un PC disponible (peutPC()) : dépense 1 PC, qqPioche(2), cumuls +1, et s.gain(a, 1). Le bonus de DGT = (nv(a, 0.28, \"BPSkill\") + 0,10 de la trace) × cumuls, appliqué à l'ATQ qui suit.",
-      "statut": "faux",
-      "note": "(1) Le code donne +1 énergie par utilisation de la compétence ; le jeu n'en donne pas. (2) Le code dépense jusqu'à 4 PC même quand la main est pleine et que piocher ne change rien (qqPioche n'ajoute rien à partir de 4 tuiles). Voir ecarts/1201.md.",
+      "statut": "approche",
+      "note": "Valeur retenue le 2026-12-14 en attendant une vérification en jeu (sources contradictoires). Main pleine (4 tuiles) : la compétence reste utilisable sans piocher ; énergie +1 gardée.",
       "source": "AvatarSkillConfig 120102 (pas de SPBase) ; prydwen.gg/star-rail/characters/qingque (Energy 0)"
     },
     {

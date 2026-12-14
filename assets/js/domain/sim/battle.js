@@ -6127,6 +6127,7 @@ function hertaTalent(s) {
   s.hertaPhase = s.phase;
   s.hertaEnCours = true;
   s.hit(h, h.atk * nv(h, 0.4, "Talent"), "ice", AOE(5), { kind: "fua", dmg_bonus: E(h, 4) ? 0.1 : 0 });
+  s.gain(h, 5); // énergie de l'ATQ de suivi : 5 retenu (à confirmer en jeu)
   if (E(h, 2)) h.cr += h.e2N < 5 ? 0.03 : 0, (h.e2N = (h.e2N || 0) + 1);
   s.hertaEnCours = false;
 }
@@ -7009,6 +7010,7 @@ function jadeCharge(s, a, n) {
     s.jadeEnCours = true;
     s.hit(a, a.atk * (nv(a, 1.2, "Talent") + (a.renfSuivi > 0 ? nv(a, 0.8, "Ultra") : 0)), "quantum", AOE(10), { kind: "fua", ...jadeOpts(s, a), dmg_bonus: E(a, 1) ? 0.32 : 0 });
     if (a.renfSuivi > 0) a.renfSuivi -= 1;
+    s.gain(a, 10); // énergie de l'ATQ de suivi : 10 retenu (à confirmer en jeu, SPBase possiblement par coup)
     jadeBien(a, 5);
     s.jadeEnCours = false;
   }

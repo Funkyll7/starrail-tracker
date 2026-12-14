@@ -1,24 +1,182 @@
 {
-  "id": "1312", "nom": "Micha", "cleSim": "micha", "maj": "2026-12-14",
+  "id": "1312",
+  "nom": "Micha",
+  "cleSim": "micha",
+  "maj": "2026-12-14",
   "resume": "Destruction de glace (5 étoiles) : son ultime fait 3 frappes de base (10 au plus) qui peuvent geler ; chaque compétence et chaque point de compétence dépensé par un allié ajoute une frappe. Le simulateur modélise frappes, gel, traces et eidolons. Points douteux : sa propre compétence ajoute probablement 2 frappes au lieu d'1, la robustesse par frappe (5) n'est pas confirmée, et E1 est fixé à +3 frappes.",
   "capacites": [
-    {"cle": "atq", "groupe": "Compétences", "titre": "ATQ normale — P—Pardon de vous déranger !", "jeu": "DGT de glace de 100 % de l'ATQ (niveau 6) sur un ennemi. Énergie +20. Robustesse 10.", "sim": "battle.js KITS.micha.turn : nv(a, 1, « Normal ») × ATQ sur le boss (robustesse 10), +20 énergie, +1 PC.", "statut": "exact", "source": "texte du jeu + AvatarSkillConfig 131201 (SPBase 20, robustesse 10)"},
-    {"cle": "comp", "groupe": "Compétences", "titre": "Compétence — À votre service !", "jeu": "+1 frappe par action pour le prochain ultime. DGT de glace de 200 % de l'ATQ sur un ennemi et 80 % sur les adjacents. Énergie +30, robustesse 20 (10 sur les adjacents), coût 1 PC.", "sim": "battle.js turn : a.frappes + 1 (10 max), 200 % sur le boss (robustesse 20), 80 % sur L et R (robustesse 10), +30 énergie, 1 PC. E6 : +1 PC rendu à la prochaine compétence.", "statut": "approche", "note": "La compétence appelle depensePC(), qui déclenche aussi le talent (+1 frappe, +2 énergie) : sa compétence donne +2 frappes et +2 énergie au lieu de +1 frappe. Le texte du talent dit « des alliés » : à vérifier si Micha en fait partie. Voir ecarts/1312.md.", "source": "texte du jeu + AvatarSkillConfig 131202"},
-    {"cle": "ult", "groupe": "Compétences", "titre": "Ultime — J—Je vais être en retard !", "jeu": "3 frappes par action par défaut (10 au plus). 1re frappe : 60 % de l'ATQ sur un ennemi désigné ; les autres : 60 % chacune sur un ennemi aléatoire. 20 % de chances de base de geler la cible 1 tour avant chaque frappe. Un ennemi gelé ne peut pas agir et subit 30 % de l'ATQ en DGT de glace additionnels au début de son tour. Le nombre de frappes revient à 3 après l'ultime. Coût 100 énergie, rend 5.", "sim": "battle.js michaUlt : n = min(10, frappes + E1) frappes de nv(a, 0.6, « Ultra ») × ATQ (+0,06 E4), 1re sur le boss puis cible au hasard, robustesse 5 par frappe. Chaque frappe : appliqueSi(0,2) → s.g.gel = {mult 0,3}. Au début du tour du boss gelé : 30 % ATQ de glace, tour perdu. Frappes remises à 3, énergie à 5.", "statut": "approche", "note": "Robustesse par frappe : le code met 5 ; AvatarSkillConfig 131203 indique 10 et prydwen.gg « 10 pour l'ultime entière » : total par frappe non confirmé. Le gel est un état unique du boss (pas par ennemi).", "source": "https://www.prydwen.gg/star-rail/characters/misha + AvatarSkillConfig 131203"},
-    {"cle": "talent", "groupe": "Compétences", "titre": "Talent — Échappée minutée", "jeu": "Chaque PC utilisé par des alliés : le prochain ultime de Micha gagne 1 frappe par action et elle régénère 2 énergie.", "sim": "battle.js depensePC() ~l.250 : à chaque PC dépensé, frappes + 1 (10 max) et +2 énergie.", "statut": "exact", "note": "Voir « comp » : le PC dépensé par Micha elle-même compte aussi.", "source": "texte du jeu"},
-    {"cle": "technique", "groupe": "Compétences", "titre": "Technique — Pas si vite !", "jeu": "Dimension de 15 s : Prison onirique, les ennemis arrêtent d'agir. Le prochain ultime de Micha gagne 2 frappes à l'entrée en combat contre des ennemis sous Prison onirique.", "sim": "battle.js tableau des techniques, micha : u.frappes = min(12, frappes + 2).", "statut": "approche", "note": "La Prison onirique (ennemis immobiles) n'est pas modélisée ; le plafond de 12 frappes est ramené à 10 à l'ultime.", "source": "texte du jeu"},
-    {"cle": "a2", "groupe": "Traces", "titre": "A2 — Libération", "jeu": "+80 % de chances de base de geler la cible avant la première frappe de l'ultime.", "sim": "battle.js michaUlt : 0,2 + 0,8 pour i = 0 si T(a, 1).", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "a4", "groupe": "Traces", "titre": "A4 — Verrouillage", "jeu": "À l'ultime : +60 % de chances d'appliquer des effets jusqu'à la fin de l'action de l'ultime.", "sim": "battle.js michaUlt : a.ehr + 0,6 pendant l'ultime (si T(a, 2)).", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "a6", "groupe": "Traces", "titre": "A6 — Transmission", "jeu": "DGT CRIT +30 % contre les ennemis gelés.", "sim": "battle.js michaUlt : cd_bonus 0,3 si s.g.gel (T(a, 3)). Seulement pour les frappes de l'ultime.", "statut": "approche", "note": "Ne s'applique qu'à l'ultime ; ses autres coups (ATQ normale, compétence) n'ont pas le bonus.", "source": "texte du jeu"},
-    {"cle": "mineures", "groupe": "Traces", "titre": "Traces mineures (10 nœuds)", "jeu": "DGT de glace +22,4 % (3,2 + 3,2 + 4,8 + 4,8 + 6,4), DÉF +22,5 % (5 + 7,5 + 10), CRIT +6,7 % (2,7 + 4).", "sim": "profils.js ajusterMineures : applique nœud par nœud l'écart entre le panneau du jeu et les cases cochées (ATQ/PV/DÉF % sur la base du perso, DGT élémentaires du type du perso, VIT, RUP, etc.). Données : traces-jeu.js.", "statut": "exact", "source": "traces-jeu.js TRACES_JEU[1312]"},
-    {"cle": "e1", "groupe": "Eidolons", "titre": "E1 — Rêverie insaisissable", "jeu": "À l'ultime : +1 frappe par ennemi sur le champ de bataille, +5 au plus.", "sim": "michaUlt : frappes = min(10, frappes + min(5, nombre d'ennemis présents)) à E1.", "statut": "exact", "note": "Corrigé le 2026-12-14 : +1 frappe par ennemi (5 max) au lieu de +3 fixe.", "source": "texte du jeu"},
-    {"cle": "e2", "groupe": "Eidolons", "titre": "E2 — Mélancolie de la jeunesse", "jeu": "Avant chaque frappe : 24 % de chances de base de baisser la DÉF de la cible de 16 % pendant 3 tours.", "sim": "michaUlt : 24 % de chances avant chaque frappe → g.michaDef = 3 ; hit() : DÉF ignorée +16 % ; décompté dans bossTurn ; compte comme malus (nbMalus).", "statut": "exact", "note": "Corrigé le 2026-12-14 : DÉF −16 % (et non −18 %).", "source": "texte du jeu"},
-    {"cle": "e3", "groupe": "Eidolons", "titre": "E3 — Vestiges du bonheur", "jeu": "Ultime +2 niveaux (max 15), ATQ normale +1 niveau (max 10).", "sim": "nv().", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "e4", "groupe": "Eidolons", "titre": "E4 — Présence bienveillante", "jeu": "Le multiplicateur de DGT de chaque frappe de l'ultime +6 %.", "sim": "battle.js michaUlt : 0,6 + 0,06 par frappe.", "statut": "exact", "note": "Interprété comme +6 points de pourcentage (66 %).", "source": "texte du jeu"},
-    {"cle": "e5", "groupe": "Eidolons", "titre": "E5 — Genèse du premier amour", "jeu": "Compétence +2 niveaux, talent +2 niveaux (max 15).", "sim": "nv() sur « BPSkill ». Le talent n'a pas de valeur chiffrée à monter dans le code (énergie 2 fixe : 2,2 au niveau 12).", "statut": "approche", "note": "Énergie du talent figée à 2 (2,2 avec E5).", "source": "texte du jeu"},
-    {"cle": "e6", "groupe": "Eidolons", "titre": "E6 — Distanciation du rêve", "jeu": "À l'ultime : DGT +30 % jusqu'à la fin du tour. Régénère 1 PC pour l'équipe à la prochaine compétence.", "sim": "battle.js michaUlt : dmg_bonus 0,3 sur les frappes ; a.e6 = true puis turn : s.gagnePC() à la compétence suivante.", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "energie", "groupe": "Particularités", "titre": "Énergie", "jeu": "Énergie max 100. ATQ normale +20, compétence +30, ultime +5, talent +2 par PC dépensé.", "sim": "unit() : démarre à 50, coût 100. +20 / +30 / ultime remet à 5 ; +2 par PC (voir « comp »). Alliés vivants +10 chaque fois que le boss attaque (~l.1837).", "statut": "approche", "note": "Gain en recevant un coup : forfait de 10.", "source": "AvatarConfig 1312 / AvatarSkillConfig"},
-    {"cle": "vitesse", "groupe": "Particularités", "titre": "Vitesse de base", "jeu": "VIT 96.", "sim": "battle.js VIT_ATQ : micha: [96, true].", "statut": "exact", "source": "persos.json base80"},
-    {"cle": "gel", "groupe": "Particularités", "titre": "Gel du boss", "jeu": "Un ennemi gelé ne peut pas agir ; il subit 30 % ATQ au début de son tour.", "sim": "battle.js bossTurn : g.gel posé ; au tour du boss : DGT de glace puis le tour est perdu (return).", "statut": "approche", "note": "Le gel dure jusqu'au prochain tour du boss ; ennemi unique.", "source": "battle.js bossTurn"}
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — P—Pardon de vous déranger !",
+      "jeu": "DGT de glace de 100 % de l'ATQ (niveau 6) sur un ennemi. Énergie +20. Robustesse 10.",
+      "sim": "battle.js KITS.micha.turn : nv(a, 1, « Normal ») × ATQ sur le boss (robustesse 10), +20 énergie, +1 PC.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 131201 (SPBase 20, robustesse 10)"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — À votre service !",
+      "jeu": "+1 frappe par action pour le prochain ultime. DGT de glace de 200 % de l'ATQ sur un ennemi et 80 % sur les adjacents. Énergie +30, robustesse 20 (10 sur les adjacents), coût 1 PC.",
+      "sim": "battle.js turn : a.frappes + 1 (10 max), 200 % sur le boss (robustesse 20), 80 % sur L et R (robustesse 10), +30 énergie, 1 PC. E6 : +1 PC rendu à la prochaine compétence.",
+      "statut": "approche",
+      "note": "Valeur retenue le 2026-12-14 en attendant une vérification en jeu (sources contradictoires). Compétence : +1 frappe et +1 énergie d'ultime par PC (le cumul via depensePC est gardé tel quel).",
+      "source": "texte du jeu + AvatarSkillConfig 131202"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — J—Je vais être en retard !",
+      "jeu": "3 frappes par action par défaut (10 au plus). 1re frappe : 60 % de l'ATQ sur un ennemi désigné ; les autres : 60 % chacune sur un ennemi aléatoire. 20 % de chances de base de geler la cible 1 tour avant chaque frappe. Un ennemi gelé ne peut pas agir et subit 30 % de l'ATQ en DGT de glace additionnels au début de son tour. Le nombre de frappes revient à 3 après l'ultime. Coût 100 énergie, rend 5.",
+      "sim": "battle.js michaUlt : n = min(10, frappes + E1) frappes de nv(a, 0.6, « Ultra ») × ATQ (+0,06 E4), 1re sur le boss puis cible au hasard, robustesse 5 par frappe. Chaque frappe : appliqueSi(0,2) → s.g.gel = {mult 0,3}. Au début du tour du boss gelé : 30 % ATQ de glace, tour perdu. Frappes remises à 3, énergie à 5.",
+      "statut": "approche",
+      "note": "Robustesse par frappe : le code met 5 ; AvatarSkillConfig 131203 indique 10 et prydwen.gg « 10 pour l'ultime entière » : total par frappe non confirmé. Le gel est un état unique du boss (pas par ennemi).",
+      "source": "https://www.prydwen.gg/star-rail/characters/misha + AvatarSkillConfig 131203"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Échappée minutée",
+      "jeu": "Chaque PC utilisé par des alliés : le prochain ultime de Micha gagne 1 frappe par action et elle régénère 2 énergie.",
+      "sim": "battle.js depensePC() ~l.250 : à chaque PC dépensé, frappes + 1 (10 max) et +2 énergie.",
+      "statut": "exact",
+      "note": "Voir « comp » : le PC dépensé par Micha elle-même compte aussi.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Pas si vite !",
+      "jeu": "Dimension de 15 s : Prison onirique, les ennemis arrêtent d'agir. Le prochain ultime de Micha gagne 2 frappes à l'entrée en combat contre des ennemis sous Prison onirique.",
+      "sim": "battle.js tableau des techniques, micha : u.frappes = min(12, frappes + 2).",
+      "statut": "approche",
+      "note": "La Prison onirique (ennemis immobiles) n'est pas modélisée ; le plafond de 12 frappes est ramené à 10 à l'ultime.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Libération",
+      "jeu": "+80 % de chances de base de geler la cible avant la première frappe de l'ultime.",
+      "sim": "battle.js michaUlt : 0,2 + 0,8 pour i = 0 si T(a, 1).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Verrouillage",
+      "jeu": "À l'ultime : +60 % de chances d'appliquer des effets jusqu'à la fin de l'action de l'ultime.",
+      "sim": "battle.js michaUlt : a.ehr + 0,6 pendant l'ultime (si T(a, 2)).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Transmission",
+      "jeu": "DGT CRIT +30 % contre les ennemis gelés.",
+      "sim": "battle.js michaUlt : cd_bonus 0,3 si s.g.gel (T(a, 3)). Seulement pour les frappes de l'ultime.",
+      "statut": "approche",
+      "note": "Ne s'applique qu'à l'ultime ; ses autres coups (ATQ normale, compétence) n'ont pas le bonus.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "DGT de glace +22,4 % (3,2 + 3,2 + 4,8 + 4,8 + 6,4), DÉF +22,5 % (5 + 7,5 + 10), CRIT +6,7 % (2,7 + 4).",
+      "sim": "profils.js ajusterMineures : applique nœud par nœud l'écart entre le panneau du jeu et les cases cochées (ATQ/PV/DÉF % sur la base du perso, DGT élémentaires du type du perso, VIT, RUP, etc.). Données : traces-jeu.js.",
+      "statut": "exact",
+      "source": "traces-jeu.js TRACES_JEU[1312]"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Rêverie insaisissable",
+      "jeu": "À l'ultime : +1 frappe par ennemi sur le champ de bataille, +5 au plus.",
+      "sim": "michaUlt : frappes = min(10, frappes + min(5, nombre d'ennemis présents)) à E1.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : +1 frappe par ennemi (5 max) au lieu de +3 fixe.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Mélancolie de la jeunesse",
+      "jeu": "Avant chaque frappe : 24 % de chances de base de baisser la DÉF de la cible de 16 % pendant 3 tours.",
+      "sim": "michaUlt : 24 % de chances avant chaque frappe → g.michaDef = 3 ; hit() : DÉF ignorée +16 % ; décompté dans bossTurn ; compte comme malus (nbMalus).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : DÉF −16 % (et non −18 %).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Vestiges du bonheur",
+      "jeu": "Ultime +2 niveaux (max 15), ATQ normale +1 niveau (max 10).",
+      "sim": "nv().",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Présence bienveillante",
+      "jeu": "Le multiplicateur de DGT de chaque frappe de l'ultime +6 %.",
+      "sim": "battle.js michaUlt : 0,6 + 0,06 par frappe.",
+      "statut": "exact",
+      "note": "Interprété comme +6 points de pourcentage (66 %).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Genèse du premier amour",
+      "jeu": "Compétence +2 niveaux, talent +2 niveaux (max 15).",
+      "sim": "nv() sur « BPSkill ». Le talent n'a pas de valeur chiffrée à monter dans le code (énergie 2 fixe : 2,2 au niveau 12).",
+      "statut": "approche",
+      "note": "Énergie du talent figée à 2 (2,2 avec E5).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Distanciation du rêve",
+      "jeu": "À l'ultime : DGT +30 % jusqu'à la fin du tour. Régénère 1 PC pour l'équipe à la prochaine compétence.",
+      "sim": "battle.js michaUlt : dmg_bonus 0,3 sur les frappes ; a.e6 = true puis turn : s.gagnePC() à la compétence suivante.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 100. ATQ normale +20, compétence +30, ultime +5, talent +2 par PC dépensé.",
+      "sim": "unit() : démarre à 50, coût 100. +20 / +30 / ultime remet à 5 ; +2 par PC (voir « comp »). Alliés vivants +10 chaque fois que le boss attaque (~l.1837).",
+      "statut": "approche",
+      "note": "Gain en recevant un coup : forfait de 10.",
+      "source": "AvatarConfig 1312 / AvatarSkillConfig"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse de base",
+      "jeu": "VIT 96.",
+      "sim": "battle.js VIT_ATQ : micha: [96, true].",
+      "statut": "exact",
+      "source": "persos.json base80"
+    },
+    {
+      "cle": "gel",
+      "groupe": "Particularités",
+      "titre": "Gel du boss",
+      "jeu": "Un ennemi gelé ne peut pas agir ; il subit 30 % ATQ au début de son tour.",
+      "sim": "battle.js bossTurn : g.gel posé ; au tour du boss : DGT de glace puis le tour est perdu (return).",
+      "statut": "approche",
+      "note": "Le gel dure jusqu'au prochain tour du boss ; ennemi unique.",
+      "source": "battle.js bossTurn"
+    }
   ]
 }

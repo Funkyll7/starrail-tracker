@@ -1,10 +1,17 @@
 {
-  "version": "1.66.1",
+  "version": "1.66.2",
   "date": "2026-12-14",
   "notes": [
-    "Savoir : plus de « null » affiché dans les fiches"
+    "Points incertains : valeurs retenues (énergie des suivis de Jade et Herta, etc.), liste « à vérifier en jeu » dans PROJET.md et sur les fiches"
   ],
   "historique": [
+    {
+      "version": "1.66.2",
+      "date": "2026-12-14",
+      "notes": [
+        "Points incertains : valeurs retenues (énergie des suivis de Jade et Herta, etc.), liste « à vérifier en jeu » dans PROJET.md et sur les fiches"
+      ]
+    },
     {
       "version": "1.66.1",
       "date": "2026-12-14",

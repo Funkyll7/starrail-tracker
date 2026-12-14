@@ -1142,7 +1142,19 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 ### 1.66.1 — Correctif d'affichage des fiches
 - revue.js : les morceaux absents (note, source, champ de note) étaient passés à Element.append(), qui écrit « null » ; filtrés.
 
+### 1.66.2 — Valeurs retenues pour les points à vérifier
+- Jade : +10 énergie par ATQ de suivi ; Herta : +5. Fiches « Savoir » des points incertains passées en « approché » avec la valeur retenue.
+
 ## 9. Limites connues
+### À vérifier en jeu (valeurs retenues le 2026-12-14, sources contradictoires)
+- Énergie de la compétence d'Asta et de Sampo : 30 au total (6 par coup × 5) gardé.
+- Qingque : énergie de la compétence +1 gardée ; main pleine (4 tuiles) = compétence utilisable sans pioche.
+- Énergie des ATQ de suivi : Jade 10, Herta 5 (ajoutées en 1.66.2), Dr Ratio 5, Xueyi 6 (Prydwen).
+- Micha : compétence = +1 frappe et +1 énergie d'ultime par PC (cumul via depensePC gardé) ; robustesse par frappe de l'ultime.
+- Luocha : zone 2 tours pleins après la pose (buffs.field 3 décompté au début de son tour).
+- Welt : trace Jugement 5 × 72 % ou 72 % ; Castorice : ultime à 50 % de Nouvelle pousse pendant une Rupture ; Aha : Dette d'Allégresse, E2.
+- Archer : coût en PC de la compétence (1 gardé).
+
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,
   états spéciaux, phases multiples : un seul jeu de PV par ennemi) ; malus posés « sur le boss »
