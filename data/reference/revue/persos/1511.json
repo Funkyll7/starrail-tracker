@@ -1,0 +1,198 @@
+{
+  "id": "1511",
+  "nom": "Aiôn ★ Aha",
+  "cleSim": "aion",
+  "resume": "Soutien de l'Allégresse (quantique) : pas d'énergie, Souhaissence (8 pour l'ultime, 10 max), désigne un Émanateur et déclenche le Moment d'Aha. Le simulateur le joue avec le moteur d'Allégresse commun (Panache, comicompétences, Ascension via Facettes). Non simulés : Dette d'Allégresse (talent + E6), Taquinerie, texte de l'E2, niveaux de comicompétence par E3 / E5.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Astro-cornetto, au boulot !",
+      "jeu": "50 % de comidégâts quantiques sur 1 ennemi (niv. 6 ; 55 % avec E3). +1 Souhaissence. Robustesse 30 (10).",
+      "sim": "battle.js KITS.aion.turn (branche sinon) : hitEla(0,5 × nv, quantique, boss, P) ; +1 PC ; souh +1 (max 10).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Émanateur signé Aha™",
+      "jeu": "1 PC. Accorde le rôle d'Émanateur de l'Allégresse à un allié (pas elle-même), puis ATQ de suivi de 50 % de comidégâts quantiques à tous (niv. 10 ; 62,5 % au niv. 15). L'Émanateur : Allégresse +20 % ; au début de son tour, +1 Souhaissence pour Aha. Dure jusqu'au prochain choix. +1 Souhaissence.",
+      "sim": "battle.js KITS.aion.turn : seulement si aucun Émanateur n'est en vie : cible = allié de l'Allégresse à l'ATQ la plus haute (sinon sundayTarget) ; s.g.emanateur ; hitEla(0,5, tous, rob. 10, kind \"fua\"). +1 Souhaissence.",
+      "statut": "approche",
+      "note": "Le simulateur ne redésigne jamais un autre Émanateur tant que le premier est en vie ; le jeu permet de rechoisir à chaque compétence (et le suivi de 50 % est alors relancé).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Aha ! Que la rigolade soit !",
+      "jeu": "Coût : 8 Souhaissence (10 max). Avance l'action d'Aha de 20 %. Facettes de l'Allégresse 3 tours (−1 au début de chaque tour d'Aha). 200 % de comidégâts quantiques à tous, puis 5 instances de 60 % sur ennemis aléatoires (niv. 10 ; 240 % / 72 % au niv. 12).",
+      "sim": "aionUlt : souh −= 8 ; fwd(aha, 0,2) ; facettes = 3 ; hitEla 2,0 × nv AOE rob. 20 puis 5 × hitEla 0,6 sur cibles aléatoires ; E6 (1re fois) : fwd(aha, 1) et gainPanache(100). Facettes : CRIT +20 %, DÉF ignorée 60 % (l.9040) et Ascension.",
+      "statut": "exact",
+      "note": "Souhaissence : le jeu autorise l'ultime à 8 ; l'excédent jusqu'à 10 est conservé (min(10)). L'ultime est lancé via aionUlt en début de tour d'Aha (pas hors tour).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "comicomp",
+      "groupe": "Compétences",
+      "titre": "Comicompétence — Pleine lune sur le trône occupé",
+      "jeu": "Toujours lancée à la fin du Moment d'Aha. 30 % de comidégâts quantiques à tous, puis DGT réels = 20 % du total des DGT infligés par les alliés pendant ce Moment d'Aha (hors DGT réels), répartis entre tous les ennemis. (+1 niveau avec E3 et +1 avec E5.)",
+      "sim": "KITS.aion.elation : hitEla(0,3, tous) puis s.pool -= 0,2 × (E4 ? 1,25 : 1) × s.ahaDegats ; appelée en dernier dans ahaInstant (comiComp d'Aha après les autres).",
+      "statut": "approche",
+      "note": "Multiplicateurs 0,3 / 0,2 en dur : les niveaux supplémentaires de E3 / E5 pour la comicompétence ne sont pas pris en compte. DGT réels retirés directement des PV.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Merveille divine",
+      "jeu": "Ultime à 8 Souhaissence (10 max). +1 Souhaissence après ATQ normale, compétence ou comicompétence. 1re fois que le Panache des alliés atteint 40 : +1 Souhaissence et DGT CRIT de tous +40 % 3 tours (renouvelable après le tour d'Aha).",
+      "sim": "gainPanache (l.8957) : au 1er passage à 40 Panache : souh +1, buffs.aionCd = 3 (cd +0,4 via lcCond l.9018) ; g.aion40 remis à faux à la fin du Moment d'Aha. Souhaissence : +1 après base / compétence / comicompétence / début du tour de l'Émanateur.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "talent-dette",
+      "groupe": "Compétences",
+      "titre": "Talent — La véritable histoire d'Aha (Dette d'Allégresse)",
+      "jeu": "Quand Aha ou ses coéquipiers infligent des DGT, la cible reçoit une Dette d'Allégresse = 25 % des PV perdus ; conservée au changement de phase (10 % des PV max au plus).",
+      "sim": "Non codée.",
+      "statut": "absent",
+      "note": "Le jeu applique cette dette aux ennemis ; le simulateur n'en tient pas compte (PROJET : effet non décrit). Impact à confirmer en jeu.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — ABRACADABRA !",
+      "jeu": "Dimension 20 s ; après l'entrée en combat, Aha obtient 1 tour supplémentaire à 20 Panache fixes, sans consommer de Panache.",
+      "sim": "TECHNIQUES.aion : ahaInstant(s, 20).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Tromper les Aiôns",
+      "jeu": "L'ATQ de suivi de la compétence inflige +20 % de comidégâts du type de l'Émanateur (non attaque) et accorde 1 PC.",
+      "sim": "turn : hitEla(0,2, élément de l'Émanateur, AOE rob. 0, P) ; gagnePC().",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Carnaval tout en fantaisie",
+      "jeu": "Quand Aha reçoit un soin ou un bouclier d'un coéquipier : +1 Souhaissence (1 fois, compteur remis à zéro à l'ultime).",
+      "sim": "battle.js heal() (l.685) : +1 Souhaissence au 1er soin d'un coéquipier ; a.soinSouh remis à faux à l'ultime.",
+      "statut": "approche",
+      "note": "Les boucliers ne sont pas pris en compte (soin seulement).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Boîte à tout",
+      "jeu": "VIT ≥ 125 / 150 : Allégresse +120 % / +150 % ; entrée en combat : action avancée de 30 %.",
+      "sim": "allegresse() l.8977 : +1,2 / +1,5 ; make : av × 0,7.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a-dette",
+      "groupe": "Traces",
+      "titre": "Trace spéciale — La véritable histoire d'Aha",
+      "jeu": "Identique au talent « Dette d'Allégresse ».",
+      "sim": "Non codée.",
+      "statut": "absent",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "DGT CRIT +37,3 %, CRIT +12 %, VIT +5.",
+      "sim": "profils.js ajusterMineures ; TRACES_JEU : cd 37,3 / cr 12 / spd 5.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Qui rit dans le silence primitif ?",
+      "jeu": "+5 Souhaissence à l'entrée en combat ; comidégâts de tous les alliés +15 % (« s'égaient »).",
+      "sim": "make : souh = 5 ; egaie() +0,15.",
+      "statut": "exact",
+      "note": "Le compte est E1 : actif.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Entre son regard et le vôtre",
+      "jeu": "Renforce l'Ascension de l'Allégresse (texte du jeu non résolu : renvoie à la trace 151129 niv. 2 : 10 % de Béatitude, 60 % DÉF ignorée, +20 % CRIT).",
+      "sim": "Non codé.",
+      "statut": "absent",
+      "note": "Texte de l'effet non résolu dans les données ; non simulé (PROJET).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Jeu de chagrins et de joies",
+      "jeu": "Ultime +2 niveaux, ATQ normale +1, comicompétence +1.",
+      "sim": "nv() : ultime 200 → 240 %, normale 50 → 55 %. Comicompétence : non relevée.",
+      "statut": "approche",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Le destin d'une blague enfermée dans le noir",
+      "jeu": "DGT réels de la comicompétence +25 % du multiplicateur ; ses comidégâts comptent 100 % de plus du Banger absolu de ses coéquipiers.",
+      "sim": "aionP : Panache + somme des cbTotal des alliés ; elation : ×1,25.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Celle que je suis et ne suis pas",
+      "jeu": "Compétence +2, talent +2, comicompétence +1.",
+      "sim": "nv() : 50 → 62,5 % (niv. 15), talent 40 → …",
+      "statut": "approche",
+      "note": "Comicompétence non relevée.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Aha a dit : tu seras l'Allégresse",
+      "jeu": "Dette d'Allégresse continue (≥ 20 % PV max). Après le 1er ultime : Aha avance de 100 % et +100 Panache.",
+      "sim": "aionUlt : fwd(aha, 1) + gainPanache(100) au 1er ultime. Dette absente.",
+      "statut": "approche",
+      "note": "Seule la 2e partie est codée.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Pas d'énergie (energie 8 = Souhaissence).",
+      "sim": "energy null ; souh 0 à 10.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 94.",
+      "sim": "VIT_ATQ.aion = 94 ; Aha (Instant) VIT_BASE_AION.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    }
+  ],
+  "maj": "2026-12-14"
+}

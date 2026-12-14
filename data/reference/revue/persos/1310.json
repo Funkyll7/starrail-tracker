@@ -1,0 +1,225 @@
+{
+ "id": "1310",
+ "nom": "Luciole",
+ "cleSim": "luciole",
+ "maj": "2026-12-14",
+ "resume": "Rôle : attaquante de Rupture. Le simulateur modélise bien le cycle compétence (PV → énergie) / ultime / Combustion complète, mais la rupture extrême (A4 et efficacité de Rupture) est mal calculée, ce qui sous-estime le gros des DGT.",
+ "capacites": [
+  {
+   "cle": "atq",
+   "groupe": "Compétences",
+   "titre": "ATQ normale — Manœuvre de propulsion éclair",
+   "jeu": "Inflige 100 % de l'ATQ en DGT de feu à un ennemi (niv. 6/6). Robustesse retirée : 10. Énergie gagnée : 20.",
+   "sim": "Utilisée seulement quand il n'y a plus de point de compétence et hors Combustion (battle.js KITS.luciole.turn) : ATQ × nv(1) en feu, 10 de robustesse, +20 énergie.",
+   "statut": "exact",
+   "note": "Le simulateur ne la choisit que s'il n'y a aucun point de compétence ; sinon il lance la compétence (qui coûte 40 % des PV).",
+   "source": "texte du jeu + AvatarSkillConfig 131001"
+  },
+  {
+   "cle": "atq-renforcee",
+   "groupe": "Compétences",
+   "titre": "ATQ normale renforcée — Décimation pyrogénique de Lampyroptère type IV",
+   "jeu": "Disponible en Combustion complète. Soigne 20 % des PV max et inflige 200 % de l'ATQ en DGT de feu à un ennemi (niv. 6/6). Robustesse : 15. Énergie gagnée : 0. Efficacité de Rupture +50 % et DGT de rupture +20 % jusqu'à la fin de l'attaque.",
+   "sim": "battle.js KITS.luciole.turn : soin de 20 % des PV max, ATQ × nv(2) en feu, 15 de robustesse, brk_bonus 0,5 (+0,5 en E6), pas d'énergie. Le +20 % de DGT de rupture n'existe pas dans le code. Le bonus d'efficacité de Rupture est ignoré quand le boss est déjà en Rupture (hit(), « if (o.brk_bonus && !this.broken) »), donc absent de la rupture extrême.",
+   "statut": "approche",
+   "note": "Chiffres de base exacts, mais deux effets de rupture manquent (voir fiche Particularités : « efficacite-rupture » et « dgt-rupture-ult »).",
+   "source": "texte du jeu + AvatarSkillConfig 131008"
+  },
+  {
+   "cle": "comp",
+   "groupe": "Compétences",
+   "titre": "Compétence — Manœuvre de frappe aérienne",
+   "jeu": "Consomme 40 % des PV max (jamais sous 1 PV) pour régénérer 60 % de l'énergie max (montant fixe). Inflige 200 % de l'ATQ en DGT de feu à un ennemi (niv. 10/10). Avance la prochaine action de 25 %. Coûte 1 point de compétence. Robustesse : 20.",
+   "sim": "battle.js KITS.luciole.turn (branche hors Combustion) : lose(40 % PV max, sans bouclier, plancher 1 PV), énergie +0,6 × 240 = 144 direct (pas d'ERR), ATQ × nv(2) en feu, 20 de robustesse, 1 PC dépensé. Aucune avance d'action de 25 %.",
+   "statut": "faux",
+   "note": "L'avance de 25 % de la prochaine action n'est pas codée. Le gain d'énergie est figé à 60 % (62 % si compétence niv. 12 par E3).",
+   "source": "texte du jeu + AvatarSkillConfig 131002"
+  },
+  {
+   "cle": "comp-renforcee",
+   "groupe": "Compétences",
+   "titre": "Compétence renforcée — Surcharge de l'étoile mourante de Lampyroptère type IV",
+   "jeu": "Soigne 25 % des PV max. Applique Faiblesse au feu 2 tours à la cible. Inflige (0,2 × effet de Rupture + 200 %) de l'ATQ à la cible et (0,1 × effet de Rupture + 100 %) aux cibles adjacentes (effet de Rupture plafonné à 360 %) (niv. 10/10). Robustesse : 30 sur la cible, 15 sur les adjacents. Efficacité de Rupture +50 %, DGT de rupture +20 %. Coûte 1 PC.",
+   "sim": "battle.js KITS.luciole.turn (branche cc) : soin 25 %, s.g.feuFaible = 2 (compté en actions de Luciole), cible : ATQ × (nv(0,2) × min(3,6 ; brk) + nv(2)), adjacents L/R : ATQ × (0,1 × min(3,6 ; brk) + nv(1)), 30 / 15 de robustesse, brk_bonus 0,5 (+0,5 E6). Coûte 1 PC (0 en E1). Le +20 % de DGT de rupture manque ; l'efficacité de Rupture est perdue quand le boss est déjà en Rupture.",
+   "statut": "approche",
+   "note": "La formule d'ATQ et les robustesses sont exactes. Faiblesse au feu : le jeu compte 2 tours de la cible, le code compte 2 actions de Luciole. Voir « efficacite-rupture » et « dgt-rupture-ult ».",
+   "source": "texte du jeu + AvatarSkillConfig 131009"
+  },
+  {
+   "cle": "ult",
+   "groupe": "Compétences",
+   "titre": "Ultime — Combustion complète de Lampyroptère type IV",
+   "jeu": "Énergie max 240. Entre en Combustion complète : avance l'action de 100 %, l'ATQ normale et la compétence deviennent renforcées. VIT +60, efficacité de Rupture +50 % et DGT de rupture +20 % pendant les attaques renforcées. Un compte à rebours de VIT 70 met fin à l'état. Ultime impossible dans l'état. Énergie gagnée : 5.",
+   "sim": "battle.js KITS.luciole.ult = lucioleUlt : énergie remise à 0 (le +5 manque), état cc, fin à s.t + 10000/70, VIT + nv(60), av = 0 (tour immédiat), pas relançable en cc. Ultime lancé automatiquement dès que l'énergie est pleine (ultsPrets).",
+   "statut": "approche",
+   "note": "Manquent : +5 d'énergie après l'ultime, +20 % de DGT de rupture. Le compte à rebours n'est testé qu'au début du tour de Luciole.",
+   "source": "texte du jeu + AvatarSkillConfig 131003"
+  },
+  {
+   "cle": "talent",
+   "groupe": "Compétences",
+   "titre": "Talent — Cœur en feu de la chrysalide",
+   "jeu": "DGT subis réduits quand les PV baissent, jusqu'à −40 % à 20 % de PV ou moins (toujours −40 % en Combustion). RÉS aux effets +30 % en Combustion. Début de combat : énergie remontée à 50 % si inférieure. À énergie max, dissipe tous les malus.",
+   "sim": "Dans le code : énergie de départ 120/240 (règle commune, « unit() »). Réduction de DGT, RÉS aux effets et dissipation : rien (aucune mention de luciole dans reducSubie / malusAllie).",
+   "statut": "absent",
+   "note": "Seul le départ à 50 % d'énergie est simulé. Sans effet sur le boss seul, mais en mode rencontre la réduction de −40 % et la RÉS comptent.",
+   "source": "texte du jeu + AvatarSkillConfig 131004"
+  },
+  {
+   "cle": "technique",
+   "groupe": "Compétences",
+   "titre": "Technique — Δ Manœuvre d'incinération météoritique",
+   "jeu": "Vol libre 5 s puis plongeon : applique Faiblesse au feu 2 tours aux ennemis au début de chaque vague, puis inflige 200 % de l'ATQ en DGT de feu à tous les ennemis (20 de robustesse).",
+   "sim": "TECHNIQUES.luciole (battle.js, ~l. 10084) : Faiblesse au feu 2 tours posée sur boss/L/R une seule fois, puis techDgt 200 % ATQ de feu sur tous, 20 de robustesse.",
+   "statut": "approche",
+   "note": "La Faiblesse est posée une fois au début du combat, pas à chaque vague.",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "a2",
+   "groupe": "Traces",
+   "titre": "A2 — Explosion à retardement du module α",
+   "jeu": "En Combustion, effet de Rupture +25 %. Quand l'ATQ normale ou la compétence renforcée provoque une Rupture, le compte à rebours est retardé de 10 % (3 fois max par état).",
+   "sim": "lucioleUlt : brk +0,25 au début de l'état, retiré à la fin. Le retard de 10 % du compte à rebours (3 fois) n'est pas codé : la fin reste à s.t + 142,9.",
+   "statut": "approche",
+   "note": "Il manque jusqu'à 3 × 10 % de compte à rebours (≈ 43 d'AV en plus, soit 1 à 2 actions renforcées de plus).",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "a4",
+   "groupe": "Traces",
+   "titre": "A4 — Armure auto-réactive du module β",
+   "jeu": "En Combustion avec un effet de Rupture ≥ 150 % / 300 %, attaquer une cible en Rupture convertit la robustesse retirée en 1 coup de 100 % / 150 % de DGT de rupture extrême.",
+   "sim": "lucioleUlt : superRupture = brk ≥ 3 ? 0,5 : brk ≥ 1,5 ? 0,35 : 0, lu une fois au lancement de l'ultime, appliqué dans hit() (battle.js l. 1162) sur la cible principale seulement.",
+   "statut": "faux",
+   "note": "Seuils exacts, mais coefficients faux : 0,35 / 0,5 au lieu de 1,0 / 1,5 (confirmé par prydwen.gg). Évalué une seule fois au lancement de l'ultime, pas à chaque attaque.",
+   "source": "texte du jeu + https://www.prydwen.gg/star-rail/characters/firefly"
+  },
+  {
+   "cle": "a6",
+   "groupe": "Traces",
+   "titre": "A6 — Noyau de surcharge du module γ",
+   "jeu": "Effet de Rupture +0,8 % par tranche de 10 d'ATQ au-dessus de 1800.",
+   "sim": "make() : brk += floor((ATQ − 1800)/10) × 0,008, calculé une seule fois à la création avec l'ATQ du panneau.",
+   "statut": "approche",
+   "note": "L'ATQ n'est pas relu en combat (buffs d'ATQ d'équipe non comptés).",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "mineures",
+   "groupe": "Traces",
+   "titre": "Traces mineures (10)",
+   "jeu": "Effet de Rupture +37,3 % (5,3 + 5,3 + 8 + 8 + 10,7), RÉS aux effets +18 % (4 + 6 + 8), VIT +5 (2 + 3).",
+   "sim": "Appliquées par profils.js (ajusterMineures) d'après le panneau importé et les nœuds cochés ; clés 201–210 identiques à TRACES_JEU[1310].",
+   "statut": "exact",
+   "source": "texte du jeu (persos.json)"
+  },
+  {
+   "cle": "e1",
+   "groupe": "Eidolons",
+   "titre": "E1 — Repos de la chrysalide écarlate",
+   "jeu": "Compétence renforcée : ignore 15 % de la DÉF de la cible et ne consomme pas de PC.",
+   "sim": "def_ign 0,15 sur la cible et les adjacents de la compétence renforcée ; depensePC sauté. Mais le choix « ATQ normale renforcée » est fait quand il n'y a pas de PC, avant le test E1.",
+   "statut": "approche",
+   "note": "Avec E1, le simulateur lance l'ATQ normale renforcée à 0 PC alors que la compétence renforcée serait gratuite.",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e2",
+   "groupe": "Eidolons",
+   "titre": "E2 — Chute des cieux fracturés",
+   "jeu": "En Combustion, une attaque renforcée qui tue ou provoque une Rupture donne 1 tour supplémentaire immédiat (de nouveau possible après 1 tour).",
+   "sim": "lucioleE2 : si robustesse > 0 avant et boss en Rupture après, av = 0 et e2Cd = 2.",
+   "statut": "approche",
+   "note": "Le délai est compté en actions (2) et non en tours ; les morts ne sont pas simulées.",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e3",
+   "groupe": "Eidolons",
+   "titre": "E3 — Sommeil au milieu de la galaxie silencieuse",
+   "jeu": "Compétence +2 niveaux (max 15), ATQ normale +1 (max 10).",
+   "sim": "Géré par nv() (niveaux-comp.js) pour les multiplicateurs. Le gain d'énergie de la compétence reste à 60 % au lieu de 62 %.",
+   "statut": "approche",
+   "note": "Écart de 2 % d'énergie à E3 et plus (négligeable).",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e4",
+   "groupe": "Eidolons",
+   "titre": "E4 — Regard sur la flamme de luciole",
+   "jeu": "RÉS aux effets +50 % en Combustion.",
+   "sim": "Rien.",
+   "statut": "absent",
+   "note": "Même cause que le talent : la RÉS aux effets de Luciole n'est pas modélisée.",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e5",
+   "groupe": "Eidolons",
+   "titre": "E5 — Lueur dans la nuit sans rêve",
+   "jeu": "Ultime +2 niveaux (max 15), talent +2 niveaux (max 15).",
+   "sim": "nv() pour la VIT +66 (et 22 % de DGT de rupture, non codés). Talent absent.",
+   "statut": "approche",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e6",
+   "groupe": "Eidolons",
+   "titre": "E6 — Métamorphose de l'ultime lendemain",
+   "jeu": "En Combustion, PÉN de RÉS au feu +20 %. Efficacité de Rupture +50 % de plus avec les attaques renforcées.",
+   "sim": "hit() l. 922 : pen +0,2 en cc. brk_bonus 1,0 au lieu de 0,5 sur les attaques renforcées.",
+   "statut": "approche",
+   "note": "Même défaut que « efficacite-rupture » : ce +50 % est ignoré contre un boss déjà en Rupture.",
+   "source": "texte du jeu (persos.json)"
+  },
+  {
+   "cle": "energie",
+   "groupe": "Particularités",
+   "titre": "Énergie",
+   "jeu": "Énergie max 240. Début de combat : remontée à 50 %. ATQ normale +20, compétence 0 (mais +144 par la compétence), renforcées 0, ultime +5. Coup reçu : gain commun des ennemis.",
+   "sim": "ecost 240, énergie de départ 120. ATQ normale +20 (s.gain), compétence +144 direct, renforcées 0. Ultime : remise à 0 sans le +5.",
+   "statut": "approche",
+   "note": "Le +5 de l'ultime manque.",
+   "source": "AvatarConfig 1310 + AvatarSkillConfig"
+  },
+  {
+   "cle": "vitesse",
+   "groupe": "Particularités",
+   "titre": "Vitesse",
+   "jeu": "VIT de base 104 (niv. 80), +60 en Combustion (+66 à E5), +5 de traces mineures.",
+   "sim": "VIT_ATQ.luciole = 104 ; ult : spd += nv(60).",
+   "statut": "exact",
+   "source": "texte du jeu (persos.json)"
+  },
+  {
+   "cle": "efficacite-rupture",
+   "groupe": "Particularités",
+   "titre": "Efficacité de Rupture (+50 %, +50 % à E6) et rupture extrême",
+   "jeu": "L'efficacité de Rupture de faiblesse augmente la robustesse retirée ; elle agit donc aussi sur la rupture extrême (robustesse retirée × facteur).",
+   "sim": "hit() : « if (o.brk_bonus && !this.broken) brkEff += o.brk_bonus » ; la rupture extrême se calcule seulement quand this.broken, donc sans le bonus.",
+   "statut": "faux",
+   "note": "Sous-estime la rupture extrême de ×1,5 (×2 à E6) pour toutes les attaques renforcées.",
+   "source": "texte du jeu + battle.js l. 1123 / 1162"
+  },
+  {
+   "cle": "dgt-rupture-ult",
+   "groupe": "Particularités",
+   "titre": "DGT de rupture +20 % (ultime, niv. 10 ; +22 % à E5)",
+   "jeu": "Pendant l'attaque renforcée, les DGT de rupture de Luciole (rupture, rupture extrême) augmentent de 20 %.",
+   "sim": "Aucun code : le paramètre 0,2 de l'ultime n'est lu nulle part pour les DGT de rupture.",
+   "statut": "absent",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "etat-combustion",
+   "groupe": "Particularités",
+   "titre": "Compte à rebours de la Combustion",
+   "jeu": "Compte à rebours de VIT 70 dans l'ordre d'action ; la fin arrive à son tour.",
+   "sim": "ccFin = s.t + 10000/70 ; testé seulement au début du tour de Luciole.",
+   "statut": "approche",
+   "note": "La VIT de Luciole reste augmentée jusqu'à son tour même si le compte à rebours est passé avant.",
+   "source": "texte du jeu"
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+/**
+ * revue.js — fiches de revue : ce que fait le jeu, ce que fait le simulateur, capacité par capacité.
+ *
+ * Trois familles de fiches (data/reference/revue/) :
+ *   persos/{idJeu}.json   kit de chaque perso (compétences, traces, eidolons, particularités)
+ *   ennemis/{id}.json     bestiaire (capacités des boss et ennemis des modes)
+ *   mecaniques.json       règles générales du jeu (AV, énergie, robustesse, formules…)
+ * index.json liste les fiches disponibles (tools/index_revue.mjs).
+ *
+ * Chaque capacité porte une case « ✗ » : la cocher pose une croix rouge = « faux, différent du
+ * jeu, à corriger ». Les croix sont enregistrées dans le compte (signalements) et synchronisées.
+ */
+
+import { h, vider } from "../core/dom.js";
+
+const cache = new Map();
+function charger(chemin) {
+  if (!cache.has(chemin)) cache.set(chemin, fetch(chemin, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+  return cache.get(chemin);
+}
+export const chargerIndexRevue = () => charger("data/reference/revue/index.json").then((x) => x || { persos: [], ennemis: [], mecaniques: false });
+export const chargerFichePerso = (id) => charger(`data/reference/revue/persos/${id}.json`);
+export const chargerFicheEnnemi = (id) => charger(`data/reference/revue/ennemis/${id}.json`);
+export const chargerMecaniques = () => charger("data/reference/revue/mecaniques.json");
+
+const STATUTS = {
+  exact: ["exact", "Reproduit comme dans le jeu"],
+  approche: ["approché", "Reproduit avec une approximation (voir la note)"],
+  absent: ["absent", "Pas reproduit par le simulateur"],
+  faux: ["écart", "Écart repéré pendant la revue, pas encore corrigé"],
+  info: ["info", "Règle ou donnée, pas une capacité à simuler"],
+};
+
+/** Nombre de croix posées sous un préfixe (« perso:1005: »). */
+export function nbCroix(compte, prefixe) {
+  return compte.listeSignalements().filter((s) => s.cle.startsWith(prefixe)).length;
+}
+
+/** Une carte de capacité avec sa case ✗. */
+function carte(ctx, c, prefixe) {
+  const cle = prefixe + c.cle;
+  const el = h("article", { class: "revue-carte", id: "rv-" + cle.replace(/[^\w-]/g, "_") });
+  const rendre = () => {
+    const sig = ctx.compte.signalement(cle);
+    const st = STATUTS[c.statut] || STATUTS.info;
+    el.classList.toggle("signale", !!sig);
+    const note = h("textarea", { class: "revue-note", rows: 2, placeholder: "Ce qui est différent dans le jeu (facultatif)…" }, sig ? sig.note || "" : "");
+    note.addEventListener("change", () => ctx.compte.signaler(cle, true, note.value));
+    vider(el).append(
+      h("header", { class: "revue-tete" },
+        h("button", {
+          type: "button", class: `revue-croix${sig ? " on" : ""}`, "aria-pressed": String(!!sig),
+          title: sig ? "Retirer la croix (c'est juste finalement)" : "Marquer comme FAUX : différent du jeu, à corriger",
+          onclick: () => { ctx.compte.signaler(cle, !sig, sig ? "" : ""); rendre(); },
+        }, sig ? "✗" : ""),
+        h("div", { class: "revue-titre" }, c.groupe ? h("small", {}, c.groupe) : null, h("b", {}, c.titre)),
+        h("span", { class: `revue-statut st-${c.statut || "info"}`, title: st[1] }, st[0])),
+      h("div", { class: "revue-cols" },
+        c.jeu ? h("div", {}, h("small", {}, "Dans le jeu"), h("p", {}, c.jeu)) : null,
+        c.sim ? h("div", {}, h("small", {}, "Dans le simulateur"), h("p", {}, c.sim)) : null),
+      c.note ? h("p", { class: "revue-remarque" }, c.note) : null,
+      c.source ? h("p", { class: "revue-source" }, "Source : ", /^https?:/.test(c.source) ? h("a", { href: c.source, target: "_blank", rel: "noopener" }, c.source.replace(/^https?:\/\//, "").slice(0, 60)) : c.source) : null,
+      sig ? note : null);
+  };
+  rendre();
+  return el;
+}
+
+/** Fiche complète : résumé, filtre, capacités groupées. */
+export function blocRevue(ctx, fiche, prefixe) {
+  if (!fiche) return h("p", { class: "aide" }, "Fiche pas encore écrite.");
+  const caps = fiche.capacites || [];
+  const zone = h("div", { class: "revue-liste" });
+  let filtre = "tout";
+  const rendre = () => {
+    vider(zone);
+    const vues = caps.filter((c) => filtre === "tout" || (filtre === "croix" ? ctx.compte.signalement(prefixe + c.cle) : filtre === "ecarts" ? ["absent", "faux", "approche"].includes(c.statut) : true));
+    let groupe = null;
+    for (const c of vues) {
+      if (c.groupe !== groupe) {
+        groupe = c.groupe;
+        zone.append(h("h4", { class: "revue-groupe" }, groupe || ""));
+      }
+      zone.append(carte(ctx, { ...c, groupe: null }, prefixe));
+    }
+    if (!vues.length) zone.append(h("p", { class: "aide" }, "Rien à montrer avec ce filtre."));
+  };
+  const compte = (st) => caps.filter((c) => c.statut === st).length;
+  const filtres = h("div", { class: "segment revue-filtres", role: "group" },
+    [["tout", "Tout"], ["ecarts", "Approché / absent / écart"], ["croix", "Mes croix ✗"]].map(([k, t]) => h("button", { type: "button", "aria-selected": String(k === filtre), onclick: (e) => { filtre = k; for (const b of filtres.children) b.setAttribute("aria-selected", String(b === e.currentTarget)); rendre(); } }, t)));
+  rendre();
+  return h("div", { class: "revue" },
+    fiche.resume ? h("p", { class: "revue-resume" }, fiche.resume) : null,
+    h("p", { class: "revue-compteurs" },
+      ...["exact", "approche", "absent", "faux"].map((st) => h("span", { class: `revue-statut st-${st}` }, `${STATUTS[st][0]} ${compte(st)}`)),
+      h("span", { class: "aide" }, ` · revue du ${fiche.maj || "?"}`)),
+    h("p", { class: "aide" }, "Touche la case à gauche d'une capacité pour y mettre une croix rouge ✗ si le simulateur se trompe par rapport au jeu (tu peux préciser en dessous)."),
+    filtres, zone);
+}

@@ -1,0 +1,83 @@
+{
+ "id": "5014030",
+ "nom": "Murata Graphia, Architecte de l'œuvre",
+ "groupe": "Arbitrage — saison actuelle (Niveau caché)",
+ "sous": "niv. 100/120 : 501403002",
+ "maj": "2026-12-14",
+ "resume": "Murata Graphia, Architecte de l'œuvre : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Niv. 95 (5014030@95.3.350) : PV 4539051, ATQ 688.1, DÉF 1150, VIT 158.4, robustesse 360, faiblesses fire, light, quantum, RÉS élémentaires {\"phys\": 0.4, \"ice\": 0.4, \"wind\": 0.4, \"imag\": 0.4}, RÉS effets 40 %, RÉS contrôles {\"STAT_CTRL\": 0.5}. 2 phase(s) d'après PhaseList.",
+   "sim": "Lues telles quelles dans ennemis.json (classe Ennemi, battle.js ~10399) ; PV × calage par mode (calage.json) ; chaque phase = barre pleine de même PV.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-501403001",
+   "groupe": "Coups",
+   "titre": "Estampe de cendres écarlates",
+   "jeu": "Inflige des DGT de feu mineurs à une cible désignée. Paramètres du jeu [3] ; élément fire ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 3 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-501403002",
+   "groupe": "Coups",
+   "titre": "Estampe sanglante infernale",
+   "jeu": "Inflige des DGT de feu à un personnage cible désigné, avec de fortes chances de lui appliquer Rancune enflammée. Paramètres du jeu [4, 2, 1] ; élément fire ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 15.",
+   "sim": "attaqueEnnemie : ATQ × 4 × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-501403003",
+   "groupe": "Coups",
+   "titre": "Estampe sanglante infernale : encre sublime",
+   "jeu": "Inflige des DGT de feu à 2 personnages cibles désignés, avec de fortes chances de leur appliquer Rancune enflammée. Paramètres du jeu [4, 2, 1] ; élément fire ; cible autre ; phases [2] ; énergie donnée par coup touché (SPHitBase) 15.",
+   "sim": "attaqueEnnemie : ATQ × 4 × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-501403005",
+   "groupe": "Passifs et phases",
+   "titre": "Peinture d'horreurs oniriques",
+   "jeu": "Invoque Rejeton du théophage et applique Royaume supra-humain à toutes les invocations, puis permet aux invocations avec au moins 2 cumuls de Royaume supra-humain d'agir immédiatement. Paramètres du jeu [0, 0.5, 0.01, 0.05, 1, 0.1] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-501403006",
+   "groupe": "Coups",
+   "titre": "Paysage magistral : Murata dévorant le ciel",
+   "jeu": "Inflige des DGT de feu à toutes les cibles avec de fortes chances d'appliquer Rancune enflammée aux personnages attaqués. Paramètres du jeu [4, 2, 1, 2, 0] ; élément fire ; cible tous ; phases [2] ; énergie donnée par coup touché (SPHitBase) 15.",
+   "sim": "attaqueEnnemie : ATQ × 4 × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée.",
+   "statut": "exact"
+  },
+  {
+   "cle": "passif-501403007",
+   "groupe": "Passifs et phases",
+   "titre": "Rancune éternelle",
+   "jeu": "Certaines capacités de cette unité appliquent Rancune enflammée aux personnages cibles attaqués. Paramètres du jeu [0.7, 0.3, 0.33, 2, 0.3] ; élément aucun ; cible autre ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "IA / ordre des coups",
+   "jeu": "Fichier d'IA Monster_W5_Painter_00_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP Monster_W5_Painter_00_DecisionGroup_Phase01\nDECISION UseSkill01 | and(mod:OneMore, AIFlag Equal 1)\n  USE Skill01\nDECISION UseSkill02 | and(NOT mod:OneMore, AIFlag Equal 1)\n  SET AIFlag = 2\n  USE Skill02\nDECISION UseSkill05 | and(mod:OneMore, AIFlag Equal 2)\n  USE Skill05\nDECISION UseSkill01_2 | and(NOT mod:OneMore, AIFlag Equal 2)\n  SET AIFlag = 1\n  USE Skill01\nGROUP Monster_W5_Painter_00_DecisionGroup_Phase02\nDECISION UseSkill05 | and(mod:OneMore, any(AIFlag Equal 1, AIFlag Equal 3))\n  USE Skill05\nDECISION UseSkill01_2 | and(NOT mod:OneMore, any(AIFlag Equal 1, AIFlag Equal 3))\n  SetDynamicValueByAddValue {\"ContextScope\": \"TargetEntity\"}\n  USE Skill01\nDECISION UseSkill01 | and(mod:OneMore, AIFlag Equal 2)\n  USE Skill01\nDECISION UseSkill03 | and(NOT mod:OneMore, AIFlag Equal 2)\n  SET AIFlag = 3\n  USE Skill03\nDECISION UseSkill06 | and(AIFlag Equal 4, mod:MMonster_W5_Painter_00_Skill06Ready)\n  SET AIFlag = 1\n  USE Skill06\nDECISION UseSkill05_Main | and(AIFlag Equal 5, mod:MMonster_W5_Painter_00_Main_SpecialSkill)\n  SET AIFlag = 4\n  USE Skill05\n",
+   "sim": "boss.json « ia » (ordre en hypothèse) : {\"1\": [\"Estampe de cendres écarlates\", \"Estampe sanglante infernale\", \"Peinture d'horreurs oniriques\"], \"2\": [\"Estampe sanglante infernale : encre sublime\", \"Peinture d'horreurs oniriques\", \"Paysage magistral : Murata dévorant le ciel\", \"Estampe de cendres écarlates\"], \"source\": \"ordre d'IA non publié : hypothèse (chaque capacité de la phase une fois par cycle d'IA).\"}",
+   "statut": "approche",
+   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+  },
+  {
+   "cle": "boss-json",
+   "groupe": "Particularités",
+   "titre": "Mécaniques modélisées à la main (boss.json)",
+   "jeu": "Rancune enflammée (contrôle) : DGT de feu au début du tour ; Extinction des feux (1 PC, chance de dissiper, DGT si échec, le tour continue) ou Résilience des flammes (tour passé, DGT subis réduits 1 tour). Peinture d'horreurs oniriques : invoque un Rejeton du théophage, Royaume supra-humain (PV max et DGT +, quand il s'éteint : DGT de feu à Murata et PC rendus). Paysage magistral : AoE + Rancune.",
+   "sim": "Champs boss.json : simule, ia, peinture, rancune. simule = oui (ordre d'IA en hypothèse)",
+   "statut": "approche"
+  }
+ ]
+}

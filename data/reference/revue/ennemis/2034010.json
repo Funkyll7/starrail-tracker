@@ -1,0 +1,116 @@
+{
+ "id": "2034010",
+ "nom": "Mukhtar guerrier borissien Hoolay",
+ "groupe": "Mémoire du chaos — saison 1036 (précédente)",
+ "sous": "aussi Fiction 2026, saisons chaos antérieures",
+ "maj": "2026-12-14",
+ "resume": "Boss à 2 phases. Le simulateur modélise Folie lunaire, Colère et meute (boss.json), mais pas l'ordre d'IA du jeu (cycle de 3 coups au lieu de 4 en phase 1 et 6 en phase 2) et pas Ravage de la terre.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Niv. 95 (2034010@95.3.346) : PV 3360644, ATQ 688.1, DÉF 1150, VIT 264.0, robustesse 240, faiblesses phys, fire, wind, RÉS élémentaires {\"ice\": 0.2, \"light\": 0.2, \"quantum\": 0.2, \"imag\": 0.2}, RÉS effets 30 %, RÉS contrôles {\"STAT_CTRL_Frozen\": 0.75, \"STAT_Confine\": 0.75, \"STAT_Entangle\": 0.75}. 2 phase(s) d'après PhaseList.",
+   "sim": "Lues telles quelles dans ennemis.json (classe Ennemi, battle.js ~10399) ; PV × calage par mode (calage.json) ; chaque phase = barre pleine de même PV.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-203401001",
+   "groupe": "Coups",
+   "titre": "Lame du croc brisé",
+   "jeu": "Inflige des DGT de foudre à une cible unique. Paramètres du jeu [2] ; élément light ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 2 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-203401002",
+   "groupe": "Coups",
+   "titre": "Tranchant de la griffe de fer",
+   "jeu": "Inflige des DGT de foudre à une cible unique et aux unités adjacentes. Paramètres du jeu [1.8, 1.5] ; élément light ; cible diffusion ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 15.",
+   "sim": "attaqueEnnemie : ATQ × 1.8 (voisins ×1.5) × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-203401003",
+   "groupe": "Passifs et phases",
+   "titre": "Ravage de la terre",
+   "jeu": "Retarde l'action de toutes les cibles (à l'exception de cette unité) et inflige des DGT de foudre mineurs. Paramètres du jeu [0.2, 0.3, 0.5, 1000] ; élément aucun ; cible tous ; phases [2] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-203401004",
+   "groupe": "Coups",
+   "titre": "Décimation des tempêtes rugissantes",
+   "jeu": "Inflige des DGT de foudre à toutes les cibles. Paramètres du jeu [2] ; élément light ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 15.",
+   "sim": "attaqueEnnemie : ATQ × 2 × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-203401005",
+   "groupe": "Coups",
+   "titre": "Reflet sanglant de la chasse lupine",
+   "jeu": "Inflige des DGT de foudre massifs à une cible unique, avec de fortes chances de lui appliquer Emprise de la peur. Paramètres du jeu [5, 1, 60] ; élément light ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 15.",
+   "sim": "attaqueEnnemie : ATQ × 5 × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "passif-203401006",
+   "groupe": "Passifs et phases",
+   "titre": "Folie lunaire du Mukhtar guerrier",
+   "jeu": "Lorsqu'une unité de son équipe lance une attaque, applique 1 cumul de Soif de sang aux unités de son équipe capables d'entrer en état de Folie lunaire. Lorsque Soif de sang atteint un certain nombre de cumuls, les unités entrent en état de Folie lunaire. Un compte à rebours pour Folie lunaire apparaît alors dans l'ordre d'action. Toutes les unités de l'équipe quittent l'état Folie lunaire au début du tour du compte à rebours. Paramètres du jeu [0.4, 4, 6, 0.8] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "passif-203401007",
+   "groupe": "Passifs et phases",
+   "titre": "Hurlement à la lune",
+   "jeu": "Quand Hoolay est dans l'état Folie lunaire, il obtient 1 cumul de Colère après chaque attaque lancée par une unité de son équipe. Si l'attaque vient de Hoolay, il obtient 1 cumul de Colère supplémentaire. Chaque fois qu'une unité cible lance une attaque, réduit le nombre de cumuls de Colère de 1. Colère possède un nombre initial de cumuls. Lorsqu'il atteint un certain nombre de cumuls de Colère, Hoolay déclenche Reflet sanglant de la chasse lupine et supprime tous les cumuls de Colère. Chaque fois que les cumuls de Colère sont réduits à 0 suite aux attaques des personnages du joueur, la robustesse de Hoolay est diminuée et les cumuls de Colère sont réinitialisés à un nombre défini. Paramètres du jeu [8, 3, 180, 4, 0.25] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "passif-203401008",
+   "groupe": "Passifs et phases",
+   "titre": "Ralliement de la meute au hurlement solitaire",
+   "jeu": "Ajoute Invocation de la meute à l'ordre d'action. À chaque action d'Invocation de la meute, invoque un Loup-soldat Griffe-obscure ou un Loup-soldat Dévore-lune. Lorsqu'un ennemi entre en état de Folie lunaire, l'action d'Invocation de la meute est retardée. Paramètres du jeu [0, 0.15, 0.33] ; élément aucun ; cible autre ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "IA / ordre des coups",
+   "jeu": "Fichier d'IA Monster_W2_LycanKing_00_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nDECISION Decision1-1 | and(AIFlag Equal 1)\n  SET AIFlag = 2\n  USE Skill01\nDECISION Decision1-2 | and(AIFlag Equal 2)\n  SET AIFlag = 3\n  USE Skill02\nDECISION Decision1-3 | and(AIFlag Equal 3)\n  SET AIFlag = 4\n  USE Skill01\nDECISION Decision1-4 | and(AIFlag Equal 4)\n  SET AIFlag = 1\n  USE Skill03\nDECISION Decision1-4 | and(AIFlag Equal 11)\n  SET AIFlag = 1\n  USE Skill01\nDECISION Decision2-1 | any(AIFlag Equal 5)\n  SET AIFlag = 6\n  USE Skill04\nDECISION Decision2-2 | and(AIFlag Equal 6)\n  SET AIFlag = 7\n  USE Skill02\nDECISION Decision2-3 | and(AIFlag Equal 7)\n  SET AIFlag = 8\n  USE Skill01\nDECISION Decision2-4 | and(AIFlag Equal 8)\n  SET AIFlag = 9\n  USE Skill02\nDECISION Decision2-5 | and(AIFlag Equal 9)\n  SET AIFlag = 10\n  USE Skill01\nDECISION Decision2-5 | and(AIFlag Equal 10)\n  SET AIFlag = 5\n  USE Skill03\nDECISION Decision1-4 | and(AIFlag Equal 12)\n  SET AIFlag = 5\n  USE Skill01\n",
+   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
+   "statut": "faux",
+   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+  },
+  {
+   "cle": "boss-json",
+   "groupe": "Particularités",
+   "titre": "Mécaniques modélisées à la main (boss.json)",
+   "jeu": "Folie lunaire : chaque attaque de son camp donne 1 Soif de sang (partagée) ; au seuil, Folie lunaire (VIT +, compte à rebours dans l'ordre d'action). En Folie : Colère +1 par attaque de son camp (+1 si c'est Hoolay), −1 par attaque d'un perso ; au seuil, Reflet sanglant de la chasse lupine (DGT massifs + Emprise de la peur) ; Colère à 0 par les persos → robustesse réduite (paramètre 180 = 60) et Colère remise à un nombre fixe. Phase 2 : Ravage de la terre (retarde tout le monde). Invocation de la meute dans l'ordre d'action (Loup-soldat), VIT + par loup ; retardée quand un ennemi entre en Folie lunaire. Paramètres du jeu : [0,4, 4, 6, 0,8], [8, 3, 180, 4, 0,25], [0, 0,15, 0,33].",
+   "sim": "Champs boss.json : simule, meute, folie. simule = oui (Folie lunaire, Colère, meute)",
+   "statut": "approche"
+  },
+  {
+   "cle": "ordre-phases",
+   "groupe": "Comportement",
+   "titre": "Ordre des coups phase 1 / phase 2",
+   "jeu": "IA du jeu. Phase 1 : Lame du croc brisé, Tranchant de la griffe de fer, Lame, Décimation des tempêtes rugissantes, puis boucle. Phase 2 : Ravage de la terre, Tranchant, Lame, Tranchant, Lame, Décimation, puis boucle.",
+   "sim": "Cycle Lame, Tranchant, Décimation dans les deux phases ; Ravage de la terre exclu (pas d'élément) et Reflet sanglant géré à part par la Colère.",
+   "statut": "faux",
+   "note": "Source : Monster_W2_LycanKing_00_AI.json (Config/ConfigAI)."
+  },
+  {
+   "cle": "ravage",
+   "groupe": "Passifs et phases",
+   "titre": "Ravage de la terre (phase 2)",
+   "jeu": "Retarde l'action de tous les autres de 20 % (paramètres 0,2 / 0,3 / 0,5 / 1000) et inflige des DGT de foudre mineurs.",
+   "sim": "Non lancé (boss.json folie.ravage = null).",
+   "statut": "absent"
+  }
+ ]
+}

@@ -1039,3 +1039,36 @@ img, svg, video { max-width: 100%; }
 .eclat.ex.on .eclat-num { background: #b9a4ff; color: #1b1630; }
 @container (min-width: 620px) { .eclats.avec-ex { grid-template-columns: repeat(7, 1fr); } }
 .liste-eidolons li.ex b { color: #c8b6ff; }
+
+/* ---------- Revue jeu / simulateur (revue.js, savoir.js) ---------- */
+.savoir-sous { margin: .4rem 0 1rem; flex-wrap: wrap; }
+.savoir-recherche { width: 100%; max-width: 420px; margin-bottom: .6rem; }
+.savoir-groupe { margin: 1rem 0 .4rem; font-size: .95rem; color: var(--gold); }
+.savoir-entree { border: 1px solid var(--line); border-radius: 10px; margin-bottom: .4rem; background: var(--bg-raised); }
+.savoir-entree > summary { cursor: pointer; padding: .55rem .8rem; display: flex; align-items: center; gap: .5rem; }
+.savoir-entree[open] > summary { border-bottom: 1px solid var(--line); }
+.savoir-entree > .revue { padding: .6rem .8rem .8rem; }
+.savoir-vignette { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+.revue-nb-croix { margin-left: auto; color: #ff6b6b; font-weight: 700; }
+.revue-resume { font-size: .92rem; }
+.revue-compteurs { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.revue-filtres { margin: .5rem 0; flex-wrap: wrap; }
+.revue-groupe { margin: .9rem 0 .35rem; color: var(--gold); font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; }
+.revue-carte { border: 1px solid var(--line); border-radius: 10px; padding: .55rem .7rem; margin-bottom: .45rem; background: rgba(255, 255, 255, .015); }
+.revue-carte.signale { border-color: #e5484d; background: rgba(229, 72, 77, .07); }
+.revue-tete { display: flex; gap: .6rem; align-items: flex-start; }
+.revue-titre { flex: 1; min-width: 0; }
+.revue-titre small { display: block; color: var(--muted); font-size: .72rem; }
+.revue-croix { flex-shrink: 0; width: 1.7rem; height: 1.7rem; border-radius: 6px; border: 2px solid var(--muted); background: transparent; color: #ff4d4f; font-size: 1.35rem; font-weight: 900; line-height: 1; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.revue-croix.on { border-color: #e5484d; background: rgba(229, 72, 77, .15); }
+.revue-statut { font-size: .7rem; padding: .1rem .45rem; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
+.st-exact { color: #46c08a; } .st-approche { color: #e3bf86; } .st-absent { color: #9aa0b4; } .st-faux { color: #ff8a3d; } .st-info { color: #7aa7ff; }
+.revue-cols { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .4rem; font-size: .86rem; }
+.revue-cols small { color: var(--muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+.revue-cols p, .revue-remarque, .revue-source { margin: .1rem 0 0; }
+.revue-remarque { font-size: .83rem; color: #e3bf86; margin-top: .35rem; }
+.revue-source { font-size: .72rem; color: var(--muted); }
+.revue-note { width: 100%; margin-top: .4rem; font: inherit; font-size: .85rem; }
+.savoir-croix { list-style: none; padding: 0; display: grid; gap: .35rem; }
+.savoir-croix .revue-croix { display: inline-grid; width: 1.3rem; height: 1.3rem; font-size: 1rem; vertical-align: middle; }
+@media (max-width: 640px) { .revue-cols { grid-template-columns: 1fr; } }

@@ -13,6 +13,7 @@ import { oublierPredictions } from "./ui/runs.js";
 import { choisirEquipe } from "./ui/palier.js";
 import { rendreReglages } from "./ui/reglages.js";
 import { rendreBase } from "./ui/base.js";
+import { rendreSavoir } from "./ui/savoir.js";
 import { rendreAccueil, rendreMode, MODES } from "./ui/accueil.js";
 import { miseAJour } from "./core/maj.js";
 import { installerBandeau, accueillirNouvelleVersion } from "./ui/maj.js";
@@ -22,6 +23,7 @@ const ONGLETS = {
   accueil: { titre: "Accueil", rendre: rendreAccueil },
   personnages: { titre: "Personnages", rendre: rendrePersonnages },
   base: { titre: "Base", rendre: rendreBase },
+  savoir: { titre: "Savoir", rendre: rendreSavoir },
   reglages: { titre: "Réglages", rendre: rendreReglages },
 };
 const PAGES_MODES = Object.fromEntries(MODES.map((m) => [`mode-${m.id}`, m.id]));

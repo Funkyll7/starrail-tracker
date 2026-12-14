@@ -174,6 +174,28 @@
    "soin": 0.4,
    "source": "jeu : Folie lunaire [0,4, 4, 6, 0,8] (VIT +40 %, 6 cumuls), Hurlement à la lune [8, 3, 180, 4, 0,25] (seuil 8, départ 3, robustesse 180/3 = 60, remise 4) ; wiki fandom : seuil 6, Colère 3 / 8 / 4, robustesse 60, VIT de Hoolay +40 % et des loups +30 % (Status Effect), compte à rebours VIT fixe 105 (Howling Casket : « from 105 to 60 »), loups en Folie : action supplémentaire chaque tour pendant la Folie de Hoolay, Eclipse (Dévore-lune) soigne 40 % de ses PV max. Non chiffré, non modélisé : légère hausse de VIT de Hoolay par loup présent.",
    "vitParLoup": 0.05
+  },
+  "ia": {
+   "1": [
+    "Lame du croc brisé",
+    "Tranchant de la griffe de fer",
+    "Lame du croc brisé",
+    "Décimation des tempêtes rugissantes"
+   ],
+   "2": [
+    "Ravage de la terre",
+    "Tranchant de la griffe de fer",
+    "Lame du croc brisé",
+    "Tranchant de la griffe de fer",
+    "Lame du croc brisé",
+    "Décimation des tempêtes rugissantes"
+   ],
+   "source": "jeu 4.7 : Config/ConfigAI/Monster_W2_LycanKing_00_AI.json (drapeau AIFlag : phase 1 Skill01, Skill02, Skill01, Skill03 ; phase 2 Skill04, Skill02, Skill01, Skill02, Skill01, Skill03)"
+  },
+  "ravage": {
+   "retard": 0.2,
+   "dgt": 0.3,
+   "source": "capacité 203401003 « Ravage de la terre » params [0,2 ; 0,3 ; 0,5] : retarde l'action de toutes les cibles (20 %) et DGT de foudre mineurs (30 % ATQ)"
   }
  },
  "Messager de la mort : Cauchemar de l'Essaim": {

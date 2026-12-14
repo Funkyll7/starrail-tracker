@@ -1,0 +1,75 @@
+{
+ "id": "4053020",
+ "nom": "Matriarche de la tempête de l'Essaim",
+ "groupe": "Mémoire du chaos — saison actuelle 1037",
+ "sous": "aussi Arbitrage (Niveau caché)",
+ "maj": "2026-12-14",
+ "resume": "Matriarche de la tempête de l'Essaim : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Niv. 95 (4053020@95.3.370) : PV 4504136, ATQ 688.1, DÉF 1150, VIT 217.8, robustesse 160, faiblesses fire, ice, light, RÉS élémentaires {\"phys\": 0.2, \"wind\": 0.2, \"quantum\": 0.2, \"imag\": 0.2}, RÉS effets 30 %, RÉS contrôles {}. 1 phase(s) d'après PhaseList.",
+   "sim": "Lues telles quelles dans ennemis.json (classe Ennemi, battle.js ~10399) ; PV × calage par mode (calage.json) ; chaque phase = barre pleine de même PV.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-405302001",
+   "groupe": "Coups",
+   "titre": "Rejet de l'ombre abyssale",
+   "jeu": "Inflige des DGT quantiques mineurs à une cible désignée. Paramètres du jeu [3.5] ; élément quantum ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 3.5 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-405302002",
+   "groupe": "Coups",
+   "titre": "Pleurs sur le rivage",
+   "jeu": "Inflige des DGT quantiques mineurs à une cible unique et aux unités adjacentes. Paramètres du jeu [3] ; élément quantum ; cible diffusion ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 3 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-405302003",
+   "groupe": "Passifs et phases",
+   "titre": "Gestation de la tempête",
+   "jeu": "Ajoute Incubation à l'ordre d'action et applique Frénésie de reproduction à cette unité. Lorsqu'Incubation agit, utilise Parturition des marées. Paramètres du jeu [0.25, 0.5, 0.1, 4, 0.05, 0.3, 0.3] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-405302004",
+   "groupe": "Coups",
+   "titre": "La pluie est née pour tomber",
+   "jeu": "Inflige des DGT quantiques massifs à toutes les cibles. Paramètres du jeu [4.2] ; élément quantum ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 4.2 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-405302005",
+   "groupe": "Passifs et phases",
+   "titre": "Parturition des marées",
+   "jeu": "Invoque un Enfant du vide et lui applique Œil du Maelström. Si un Enfant du vide est sur le champ de bataille, la Matriarche de la tempête de l'Essaim utilise continuellement La pluie est née pour tomber jusqu'à ce que tous les Enfants du vide soient vaincus. Paramètres du jeu [] ; élément aucun ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "passif-405302006",
+   "groupe": "Passifs et phases",
+   "titre": "Repos au bord des eaux",
+   "jeu": "Avance l'action après avoir subi un certain nombre d'attaques provenant d'ATQ normale, de compétence, d'ultime ou de compétence du mnémesprit. Dans l'état Délectation de la Destruction, le nombre d'attaques nécessaires pour avancer l'action est réduit. Paramètres du jeu [4, 2] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "IA / ordre des coups",
+   "jeu": "Fichier d'IA Monster_W4_Unicorn_01_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP new phase\nDECISION Decision01 | AIFlag Equal 1\n  SET AIFlag = 2\n  USE Skill01\nDECISION Decision01 | AIFlag Equal 2\n  SET AIFlag = 3\n  USE Skill02\nDECISION Decision01 | AIFlag Equal 3\n  SET AIFlag = 4\n  USE Skill01\nDECISION Decision01 | AIFlag Equal 4\n  IF mod:OneMore\n   THEN\n      SET AIFlag = 4\n      USE Skill01\n   ELSE\n      SET AIFlag = 5\n      USE Skill03\nDECISION Decision01 | AIFlag Equal 5\n  SET AIFlag = 5\n  USE Skill05\nDECISION Decision01 | AIFlag Equal 6\n  SET AIFlag = 6\n  USE Skill04\n",
+   "sim": "boss.json « ia » (ordre en hypothèse) : {\"1\": [\"Rejet de l'ombre abyssale\", \"Gestation de la tempête\", \"Pleurs sur le rivage\"], \"source\": \"hypothèse d'ordre\"}",
+   "statut": "approche",
+   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+  }
+ ]
+}

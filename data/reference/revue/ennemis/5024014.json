@@ -1,0 +1,91 @@
+{
+ "id": "5024014",
+ "nom": "Béatitude suprême inversée : Archilotus malfaisant",
+ "groupe": "Fiction pure — saison actuelle 2028",
+ "sous": "aussi chaos 1034, Arbitrage (5024010)",
+ "maj": "2026-12-14",
+ "resume": "Béatitude suprême inversée : Archilotus malfaisant : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Niv. 85 (5024014@85.1.57) : PV 1444452, ATQ 425.3, DÉF 1050, VIT 172.8, robustesse 200, faiblesses phys, light, imag, RÉS élémentaires {\"fire\": 0.4, \"ice\": 0.4, \"wind\": 0.4, \"quantum\": 0.4}, RÉS effets 40 %, RÉS contrôles {\"STAT_CTRL\": 0.5}. 1 phase(s) d'après PhaseList.",
+   "sim": "Lues telles quelles dans ennemis.json (classe Ennemi, battle.js ~10399) ; PV × calage par mode (calage.json) ; chaque phase = barre pleine de même PV.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-502401401",
+   "groupe": "Coups",
+   "titre": "Pistil de faille",
+   "jeu": "Inflige des DGT de foudre à une cible désignée. Paramètres du jeu [4] ; élément light ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 15.",
+   "sim": "attaqueEnnemie : ATQ × 4 × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-502401403",
+   "groupe": "Coups",
+   "titre": "Siphon de malheur",
+   "jeu": "Absorbe les PV de toutes les cibles affectées par Bonheur ou Marionnette du bonheur et les convertit en PV pour cette unité. Paramètres du jeu [0.2, 0.005] ; élément light ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 0.2 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-502401404",
+   "groupe": "Coups",
+   "titre": "Dispersion malfaisante",
+   "jeu": "Inflige des DGT de foudre à plusieurs personnages alliés aléatoires et applique l'effet Bonheur. Lorsque le nombre de cumuls de Bonheur atteint #2[i] à la fin d'un tour, la cible devient une Marionnette du bonheur. Si le nombre de cumuls de Bonheur tombe à 0, dissipe l'effet et le remplace par Scission inversée. Paramètres du jeu [2, 6, 3, 2, 2, 0.25, 0.75, 0.8, 2, 2] ; élément light ; cible aleatoire ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 2 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-502401405",
+   "groupe": "Passifs et phases",
+   "titre": "Éclosion imminente",
+   "jeu": "Entre en état de charge. Utilise Étreinte euphorique au tour suivant. Paramètres du jeu [] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-502401406",
+   "groupe": "Coups",
+   "titre": "Étreinte euphorique",
+   "jeu": "Inflige des DGT de foudre massifs à tous les personnages cibles. Si cette unité est dans l'état Sourire malicieux, applique l'état Marionnette du bonheur à toutes les cibles. Paramètres du jeu [6, 1, 2, 2, 0.1, 10] ; élément light ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 20.",
+   "sim": "attaqueEnnemie : ATQ × 6 × DÉF/RÉS de l'allié ; énergie donnée 20 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "passif-502401407",
+   "groupe": "Passifs et phases",
+   "titre": "Fini de rire",
+   "jeu": "Après avoir éliminé un certain nombre de cibles ennemies, déclenche Fini de rire, ce qui augmente les DGT subis par toutes les cibles ennemies et dissipe l'effet Sourire malicieux de Béatitude suprême inversée : Archilotus malfaisant. Paramètres du jeu [6, 0.2, 5, 0.1, 10, 2] ; élément aucun ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "passif-502401408",
+   "groupe": "Passifs et phases",
+   "titre": "Capacité 502401408 (sans nom dans le jeu)",
+   "jeu": " Paramètres du jeu [0.5, 3, 2, 0.5, 1.5, 9] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "IA / ordre des coups",
+   "jeu": "Fichier d'IA Monster_W5_Ripper_00_AI_FantasticStory.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP new phase\nDECISION Decision01 | AIFlag Equal 1\n  SET AIFlag = 2\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllLightTeam\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByAny\", \"PredicateList\": [{\"$type\": \"RPG.Gam\n   THEN\n      USE Skill03\n   ELSE\n      USE Skill01\nDECISION Decision01 | AIFlag Equal 2\n  SET AIFlag = 3\n  USE Skill04\nDECISION Decision01 | AIFlag Equal 3\n  SET AIFlag = 4\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllLightTeam\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByAny\", \"PredicateList\": [{\"$type\": \"RPG.Gam\n   THEN\n      USE Skill03\n   ELSE\n      USE Skill01\nDECISION Decision01 | AIFlag Equal 4\n  IF mod:OneMore\n   THEN\n      SET AIFlag = 4\n      USE Skill01\n   ELSE\n      SET AIFlag = 5\n      USE Skill05\nDECISION Decision01 | AIFlag Equal 5\n  SET AIFlag = 1\n  USE Skill06\nDECISION Decision01 | AIFlag Equal 6\n  SET AIFlag = 4\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllLightTeam\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByAny\", \"PredicateList\": [{\"$type\": \"RPG.Gam\n   THEN\n      USE Skill03\n   ELSE\n      USE Skill04\n",
+   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
+   "statut": "faux",
+   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+  },
+  {
+   "cle": "boss-json",
+   "groupe": "Particularités",
+   "titre": "Mécaniques modélisées à la main (boss.json)",
+   "jeu": "Bonheur (cumuls sur les persos, au seuil : Marionnette du bonheur, ne peut pas agir) ; Siphon de malheur (vole des PV) ; Fini de rire après N ennemis éliminés : DGT subis + pour tout son camp et Sourire malicieux dissipé ; Étreinte euphorique (phase 2).",
+   "sim": "Champs boss.json : simule. simule = non (IA générique)",
+   "statut": "absent"
+  }
+ ]
+}

@@ -19,6 +19,7 @@ import { imgPerso, imgCone, imgElement, imgVoie, rarete, urlJeu } from "./images
 import { ELEMENTS, pastilleElement, etoiles, genre } from "./commun.js";
 import { blocImport, blocReliques, blocTraces, editerPerso, chargerDonneesJeu } from "./persos.js";
 import { couvertureDe } from "./scenario.js";
+import { blocRevue, chargerFichePerso } from "./revue.js";
 import { arbreTraces, chargerArbres, chargerEx, chargerImgsEidolons, eclatsEidolons } from "./arbre-traces.js";
 import { NOM_KIT, cle, aDesStats, progression, panneauCourant, ajusterMineures, elevationsPossibles, elevationPour, NIVEAU_MAX_ELEVATION, croissanceCone } from "../domain/sim/profils.js";
 import { trouverCone, CONES, coneParId } from "../domain/sim/catalogue-cones.js";
@@ -166,6 +167,7 @@ const ONGLETS = [
   ["traces", "Traces", "M12 3l3 6 6 1-4.5 4 1 6L12 17l-5.5 3 1-6L3 10l6-1z"],
   ["eidolons", "Eidolons", "M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"],
   ["builds", "Builds", "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM15 15h4M17 13v4"],
+  ["kit", "Kit", "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"],
 ];
 
 export function ouvrirFiche(ctx, id, onglet = "details", ordre = null) {
@@ -242,7 +244,7 @@ export function ouvrirFiche(ctx, id, onglet = "details", ordre = null) {
   };
   const majContenu = () => {
     vider(contenu);
-    const rendu = { details: ongletDetails, cone: ongletCone, reliques: ongletReliques, traces: ongletTraces, eidolons: ongletEidolons, builds: ongletBuilds }[actif];
+    const rendu = { details: ongletDetails, cone: ongletCone, reliques: ongletReliques, traces: ongletTraces, eidolons: ongletEidolons, builds: ongletBuilds, kit: ongletKit }[actif];
     rendu(ctx, p, contenu, changer, g);
   };
   const pied = h("footer", { class: "fiche-pied" });
@@ -593,6 +595,17 @@ function blocTechnique(p, id, tech, changer, g) {
     ligne.textContent = `${nomG} · ${cout} point${cout > 1 ? "s" : ""} de technique · ${regle}.${t.note ? " " + t.note + "." : ""}`;
   }).catch(() => { ligne.textContent = ""; });
   return sec;
+}
+
+/** Kit : la revue capacité par capacité (jeu / simulateur) avec les croix ✗. */
+function ongletKit(ctx, p, el) {
+  el.append(h("h3", {}, "Kit — jeu et simulateur"), h("p", { class: "aide" }, "Chargement…"));
+  chargerDonneesJeu().then((data) => {
+    const id = String(p.gameId || "") || Object.keys(data.persos).find((k) => norm(data.persos[k].nom) === norm(p.nom));
+    return chargerFichePerso(id).then((f) => {
+      vider(el).append(h("h3", {}, "Kit — jeu et simulateur"), blocRevue(ctx, f, `perso:${id}:`));
+    });
+  });
 }
 
 function ongletEidolons(ctx, p, el, changer, g) {

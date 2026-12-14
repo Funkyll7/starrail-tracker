@@ -26,6 +26,8 @@ export const VIDE = () => ({
   /** Cônes possédés : [{ id (catalogue), s, n }]. Une seule liste, datée en bloc. */
   cones: [],
   conesMaj: "1970-01-01T00:00:00.000Z",
+  /** Signalements « ✗ faux, différent du jeu » posés sur les fiches (kits, mécaniques, bestiaire) : clé → { faux, note, maj }. */
+  signalements: {},
 });
 
 const plusRecent = (a, b) => (String(a?.maj || "") >= String(b?.maj || "") ? a : b);
@@ -55,6 +57,9 @@ export function fusionner(a, b) {
       m.set(e.id, d ? plusRecent(d, e) : e);
     }
     out[coll] = [...m.values()].map((e) => structuredClone(e));
+  }
+  for (const [k, v] of [...Object.entries(a.signalements || {}), ...Object.entries(b.signalements || {})]) {
+    out.signalements[k] = structuredClone(out.signalements[k] ? plusRecent(out.signalements[k], v) : v);
   }
   out.runs.sort((x, y) => String(y.date || "").localeCompare(String(x.date || "")));
   return out;
@@ -167,6 +172,22 @@ export class Compte {
   enregistrerPerso(p) {
     this.data.personnages[p.id] = { ...p, maj: maintenant() };
     this.modifier(`perso ${p.nom}`);
+  }
+
+  /** Signalement posé sur une capacité (clé « perso:1005:ult », « meca:av », « ennemi:3024011:coup1 »…). */
+  signalement(cle) {
+    const s = (this.data.signalements || {})[cle];
+    return s && s.faux ? s : null;
+  }
+
+  listeSignalements() {
+    return Object.entries(this.data.signalements || {}).filter(([, s]) => s.faux).map(([cle, s]) => ({ cle, ...s }));
+  }
+
+  signaler(cle, faux, note = "") {
+    this.data.signalements = this.data.signalements || {};
+    this.data.signalements[cle] = { faux: !!faux, note: note || "", maj: maintenant() };
+    this.modifier(`${faux ? "signalement" : "retrait signalement"} ${cle}`);
   }
 
   supprimerPerso(id) {

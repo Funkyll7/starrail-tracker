@@ -1,0 +1,201 @@
+{
+  "id": "1225",
+  "nom": "Pérégrine",
+  "cleSim": "fugue",
+  "maj": "2026-12-14",
+  "resume": "Harmonie de feu (5 étoiles, Rupture) : donne Prière foxienne à un allié (effet de Rupture +30 %, robustesse sans faiblesse, DÉF de la cible −18 %), ajoute une Marque de feu de 40 % de robustesse et convertit la robustesse retirée après Rupture en DGT de rupture extrême. Le simulateur modélise bien la Prière, la Marque et la rupture extrême. Écarts : E1 et E6 incomplets, bonus de niveau (E3, E5) non appliqués, A6 sans cumuls.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Radiance dardante",
+      "jeu": "DGT de feu de 100 % de l'ATQ (niveau 6) sur un ennemi. Énergie +20. Robustesse 10.",
+      "sim": "battle.js KITS.fugue.turn (hors Brûlure ardente) : nv(a, 1, « Normal ») × ATQ sur le boss, robustesse 10, +20 énergie, +1 PC. E6 : brk_bonus +0,5.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 122501"
+    },
+    {
+      "cle": "atq-renforcee",
+      "groupe": "Compétences",
+      "titre": "ATQ normale renforcée — Caresses de flammes",
+      "jeu": "En Brûlure ardente : DGT de feu de 100 % de l'ATQ sur un ennemi et 50 % sur les adjacents. Énergie +20. Robustesse 10 (5 sur les adjacents).",
+      "sim": "battle.js turn : si a.ardente > 0, coups sur boss (100 %, robustesse 10), L et R (50 %, robustesse 5).",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 122508"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Félicité méritée",
+      "jeu": "Donne Prière foxienne à un allié et met Pérégrine en Brûlure ardente 3 tours (−1 au début de chaque tour de Pérégrine). Prière : effet de Rupture de l'allié +30 % ; il peut retirer 50 % de la robustesse normale à un ennemi sans la faiblesse correspondante (pas cumulable avec une autre réduction qui ignore les faiblesses) ; quand il attaque, 100 % de chances de base de baisser la DÉF de la cible de 18 % pendant 2 tours. Prière sur la cible la plus récente seulement. Énergie +30, coût 1 PC.",
+      "sim": "battle.js turn : g.priere = sundayTarget, a.ardente = 3, +30 énergie, 1 PC. Effet de Rupture +0,3 pour la cible (battle.js ~l.1624, DGT de rupture seulement). Robustesse sans faiblesse : 50 % (l.1178). DÉF −18 % 2 tours à chaque attaque du béni (l.1435 puis def_ign2 0,18, l.1048). Pas de relance de la compétence tant que Brûlure ardente dure.",
+      "statut": "approche",
+      "note": "Valeurs figées au niveau 10 : à E3 (compétence niveau 12) l'effet de Rupture passe à 33 % et la DÉF à −20 %, non appliqué. L'effet de Rupture +30 % n'entre que dans les DGT de rupture, pas dans la rupture extrême (qui lit seulement la stat de Rupture).",
+      "source": "texte du jeu + AvatarSkillConfig 122502"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Splendeur solaire éblouissante",
+      "jeu": "DGT de feu de 200 % de l'ATQ à tous les ennemis. Ignore les types de faiblesse, réduit la robustesse de tous, effet de Rupture de feu en cas de Rupture. Coût 130 énergie, rend 5. Robustesse 20 sur chaque ennemi.",
+      "sim": "battle.js fugueUlt : nv(a, 2, « Ultra ») × ATQ sur AOE(20), ignore_weak, énergie à 5. E6 : brk_bonus +0,5. E2 : tous les alliés avancés de 24 %.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 122503"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Vertu mère de fortune (Marque de feu)",
+      "jeu": "Les ennemis reçoivent une Marque de feu des nuages égale à 40 % de leur robustesse max. Quand la robustesse initiale tombe à 0, la Marque peut continuer à être réduite à 0 : l'ennemi subit alors de nouveau des DGT de rupture de faiblesse.",
+      "sim": "battle.js pop() : g.marque = marqueMax (320 = 40 % de 800) à chaque Rupture ; battle.js l.1174 : après la Rupture, chaque robustesse retirée réduit la Marque ; à 0 : degatsRupture(owner, elem, 800).",
+      "statut": "approche",
+      "note": "La seconde Rupture ne fait que les DGT de rupture : pas de retard de l'ennemi (A2), pas de +3 énergie (E2), pas de bonus d'A6 ni d'effet de feu (brûlure). La réduction de la Marque ne vérifie pas la faiblesse du coup (à vérifier en jeu).",
+      "source": "texte du jeu + AvatarSkillConfig 122504"
+    },
+    {
+      "cle": "rupture-extreme",
+      "groupe": "Compétences",
+      "titre": "Talent — DGT de rupture extrême",
+      "jeu": "Quand des alliés attaquent des ennemis en Rupture, la robustesse retirée par l'attaque est convertie en 1 instance de 100 % de DGT de rupture extrême.",
+      "sim": "battle.js hit() ~l.1163 : si le boss est en Rupture et que Pérégrine est dans l'équipe, sb += 1 (100 %) pour toute attaque qui retire de la robustesse : DGT de rupture extrême = niveau × (robustesse × efficacité / 10) × (1 + effet de Rupture de l'attaquant) × sb.",
+      "statut": "approche",
+      "note": "Le talent au niveau 12 (E5) donne 110 % : le code garde 100 %. L'effet de Rupture +30 % de Prière n'est pas ajouté ici.",
+      "source": "texte du jeu + AvatarSkillConfig 122504"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Éclat étourdissant",
+      "jeu": "Hébète les ennemis ; à l'engagement : l'action de Pérégrine avance de 40 % et 100 % de chances de base de baisser la DÉF de chaque ennemi comme la compétence, 2 tours.",
+      "sim": "battle.js tableau des techniques, fugue : fwd(s, u, 0.4) et g.fugueDef = 2.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Renaissance de Verdoyaume",
+      "jeu": "Quand un allié inflige une Rupture : l'action de l'ennemi est retardée de 15 % de plus.",
+      "sim": "battle.js pop() : boss.av += 0,15 si T(fug, 1).",
+      "statut": "approche",
+      "note": "Seulement à la Rupture initiale du boss ; pas à la seconde Rupture de la Marque ni à la Rupture des bras.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Mystères de l'esprit du renard",
+      "jeu": "Effet de Rupture de Pérégrine +30 %. Récupère 1 PC à la première utilisation de sa compétence.",
+      "sim": "battle.js make : u.brk += 0,3 ; turn : a.pcRendu → s.gagnePC() une seule fois.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Étoile primordiale",
+      "jeu": "Quand un ennemi subit une Rupture : effet de Rupture des alliés (sauf Pérégrine) +6 % (+12 % si son effet de Rupture ≥ 220 %), 2 tours, cumulable 2 fois.",
+      "sim": "battle.js pop() : x.buffs.fugueBrk = 3 pour les alliés ; bonus 0,06 ou 0,12 selon fu.brk ≥ 2,2 (l.1624), sans cumul.",
+      "statut": "approche",
+      "note": "Pas de second cumul (jusqu'à 12 % / 24 %) : une seule valeur ; et seulement dans les DGT de rupture. Le bonus n'est pas posé par la seconde Rupture (Marque).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "VIT +14 (2 + 2 + 3 + 3 + 4), effet de Rupture +24 % (5,3 + 8 + 10,7), PV +10 % (4 + 6).",
+      "sim": "profils.js ajusterMineures : applique nœud par nœud l'écart entre le panneau du jeu et les cases cochées (ATQ/PV/DÉF % sur la base du perso, DGT élémentaires du type du perso, VIT, RUP, etc.). Données : traces-jeu.js.",
+      "statut": "exact",
+      "source": "traces-jeu.js TRACES_JEU[1225]"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Mortalité envolée et départ annoncé",
+      "jeu": "L'efficacité de Rupture de l'allié qui a Prière foxienne +50 %.",
+      "sim": "battle.js l.1176 : la Marque est réduite ×1,5 pour le béni.",
+      "statut": "approche",
+      "note": "Le +50 % n'agit que sur la Marque. Il manque sur la réduction de robustesse initiale et sur la rupture extrême (brkEff, l.1118 : pas de bonus d'efficacité du béni). Voir ecarts/1225.md.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Présage synonyme de vertu",
+      "jeu": "+3 énergie quand un ennemi subit une Rupture. Après l'ultime : les actions de tous les alliés avancent de 24 %.",
+      "sim": "battle.js pop() : s.gain(fug, 3) ; fugueUlt : fwd(s, x, 0,24) pour tous les alliés.",
+      "statut": "approche",
+      "note": "+3 énergie seulement à la Rupture du boss (pas à celle des bras ni de la Marque).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Esprit protégé par la vérité",
+      "jeu": "Compétence +2 niveaux (max 15), ATQ normale +1 niveau (max 10).",
+      "sim": "nv() sur l'ATQ normale ; les valeurs de la compétence (33 % d'effet de Rupture, −20 % DÉF) sont figées à 30 % / 18 %.",
+      "statut": "approche",
+      "note": "Écart d'E3 : voir « comp ».",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Transcendance de l'enveloppe charnelle",
+      "jeu": "DGT de rupture de l'allié qui a Prière foxienne +20 %.",
+      "sim": "battle.js l.1631 : ×1,2 aux DGT de rupture si x.name === g.priere.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Nuages colorés annonciateurs de fortune",
+      "jeu": "Ultime +2 niveaux, talent +2 niveaux (max 15).",
+      "sim": "nv() sur l'ultime. Talent : voir « rupture-extreme » (110 %, 44 % de Marque non appliqués).",
+      "statut": "approche",
+      "note": "Talent non monté (rupture extrême 110 %).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Vision prophétique de la prospérité et du déclin",
+      "jeu": "Efficacité de Rupture de Pérégrine +50 %. En Brûlure ardente, Prière foxienne s'applique à tous les alliés.",
+      "sim": "battle.js : brk_bonus +0,5 sur son ATQ normale et son ultime ; la Marque / la robustesse sans faiblesse tiennent compte de « ardente » pour tous (l.1173).",
+      "statut": "approche",
+      "note": "Prière à tous les alliés incomplète : l'effet de Rupture +30 %, E4 (+20 %) et la baisse de DÉF restent réservés à g.priere. Voir ecarts/1225.md.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 130. ATQ normale +20, compétence +30, ultime +5.",
+      "sim": "unit() : démarre à 65, coût 130. +20 / +30 / ultime remet à 5. Alliés vivants +10 chaque fois que le boss attaque (~l.1837).",
+      "statut": "approche",
+      "note": "Gain en recevant un coup : forfait de 10 pour tous.",
+      "source": "AvatarConfig 1225 / AvatarSkillConfig"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse de base",
+      "jeu": "VIT 102.",
+      "sim": "battle.js VIT_ATQ : fugue: [102, true].",
+      "statut": "exact",
+      "source": "persos.json base80"
+    },
+    {
+      "cle": "beni",
+      "groupe": "Particularités",
+      "titre": "Choix du béni",
+      "jeu": "Le joueur choisit l'allié.",
+      "sim": "sundayTarget(s, a) : priorité aux DPS. La compétence n'est relancée qu'une fois la Brûlure ardente finie (3 tours).",
+      "statut": "approche",
+      "note": "Politique du simulateur.",
+      "source": "battle.js KITS.fugue.turn"
+    }
+  ]
+}

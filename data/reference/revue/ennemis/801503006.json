@@ -1,0 +1,147 @@
+{
+ "id": "801503006",
+ "nom": "Asat Pramad, Seigneur du Samvartasthâyi",
+ "groupe": "Arbitrage — saison actuelle (Niveau caché)",
+ "sous": "niv. 120 : 801503006@120.3.169",
+ "maj": "2026-12-14",
+ "resume": "Asat Pramad, Seigneur du Samvartasthâyi : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Niv. 100 (801503006@100.3.369) : PV 16768365, ATQ 705.4, DÉF 1200, VIT 184.8, robustesse 400, faiblesses fire, wind, imag, RÉS élémentaires {\"phys\": 0.2, \"ice\": 0.2, \"light\": 0.2, \"quantum\": 0.2}, RÉS effets 10 %, RÉS contrôles {\"STAT_CTRL\": 1}. 3 phase(s) d'après PhaseList.",
+   "sim": "Lues telles quelles dans ennemis.json (classe Ennemi, battle.js ~10399) ; PV × calage par mode (calage.json) ; chaque phase = barre pleine de même PV.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-801503001",
+   "groupe": "Passifs et phases",
+   "titre": "Farce existentielle",
+   "jeu": "Inflige des DGT à toutes les cibles. Paramètres du jeu [2.5] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-801503002",
+   "groupe": "Passifs et phases",
+   "titre": "Regard sarcastique",
+   "jeu": "Inflige des DGT quantiques à une cible désignée. Paramètres du jeu [3.5] ; élément aucun ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-801503003",
+   "groupe": "Passifs et phases",
+   "titre": "Joie de la nihilité",
+   "jeu": "Inflige des DGT à toutes les cibles. Paramètres du jeu [2.5] ; élément aucun ; cible tous ; phases [3] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-801503004",
+   "groupe": "Passifs et phases",
+   "titre": "Triple mépris",
+   "jeu": "Inflige des DGT à toutes les cibles. Paramètres du jeu [3.5] ; élément aucun ; cible tous ; phases [3] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-801503005",
+   "groupe": "Coups",
+   "titre": "Préparation du Scud",
+   "jeu": "Entre en état de charge. Applique 4 cumuls de Scud aux personnages cibles. Paramètres du jeu [3, 0.15, 5, 0.6, 0, 0] ; élément quantum ; cible autre ; phases [1, 2, 3] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 3 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-801503006",
+   "groupe": "Coups",
+   "titre": "Carnaval des Scuds",
+   "jeu": "Fait exploser tous les Scuds. Paramètres du jeu [5.6] ; élément quantum ; cible tous ; phases [1, 2, 3] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 5.6 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-801503007",
+   "groupe": "Coups",
+   "titre": "Duel des destinées convergentes",
+   "jeu": "Lance plusieurs dés, en sélectionne un pour appliquer son effet sur les alliés, tandis que les effets restants s'appliquent sur les ennemis. Paramètres du jeu [] ; élément quantum ; cible autre ; phases [2, 3] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "attaqueEnnemie : ATQ × 0 × DÉF/RÉS de l'allié ; énergie donnée 5 (valeur par défaut `|| 5`) par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu. Écart : énergie 0 dans le jeu.",
+   "statut": "faux"
+  },
+  {
+   "cle": "coup-801503008",
+   "groupe": "Coups",
+   "titre": "Jeu, set et match",
+   "jeu": "Inflige des DGT imaginaires à toutes les cibles alliées, avec de fortes chances d'appliquer Forte réverbération à une cible aléatoire. Paramètres du jeu [3, 0.6] ; élément imag ; cible tous ; phases [3] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 3 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-801503009",
+   "groupe": "Coups",
+   "titre": "Que ce voyage nous mène vers la Destruction",
+   "jeu": "Inflige des DGT quantiques massifs à toutes les cibles. Paramètres du jeu [5.6] ; élément quantum ; cible tous ; phases [2] ; énergie donnée par coup touché (SPHitBase) 20.",
+   "sim": "attaqueEnnemie : ATQ × 5.6 × DÉF/RÉS de l'allié ; énergie donnée 20 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-801503010",
+   "groupe": "Coups",
+   "titre": "Que l'Allégresse retourne au silence",
+   "jeu": "Inflige des DGT quantiques massifs à toutes les cibles. Paramètres du jeu [5.6, 0.35] ; élément quantum ; cible tous ; phases [3] ; énergie donnée par coup touché (SPHitBase) 20.",
+   "sim": "attaqueEnnemie : ATQ × 5.6 × DÉF/RÉS de l'allié ; énergie donnée 20 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "passif-801503011",
+   "groupe": "Passifs et phases",
+   "titre": "Incarnation aux trois visages",
+   "jeu": "Dans ce combat, Asat Pramad, Seigneur du Samvartasthâyi porte trois visages : Formation, Existence et Décadence. Chaque visage dispose de sa propre capacité unique. Paramètres du jeu [1, 1.1, 1.9, 1.7, 0, 0.35] ; élément quantum ; cible autre ; phases [1, 2, 3] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "passif-801503012",
+   "groupe": "Passifs et phases",
+   "titre": "Blagues infernales",
+   "jeu": "Ajoute Que le spectacle commence à l'ordre d'action. Chaque fois que Que le spectacle commence agit, dissipe les malus de contrôle et l'état de Rupture de faiblesse d'Asat Pramad, Seigneur du Samvartasthâyi et utilise Que ce voyage nous mène vers la Destruction. Paramètres du jeu [] ; élément quantum ; cible autre ; phases [2] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "passif-801503013",
+   "groupe": "Passifs et phases",
+   "titre": "Trois visages en un",
+   "jeu": "Durant cette phase, Formation, Existence et Décadence partagent leurs PV, et les faces Formation et Existence ne peuvent pas être ciblées. Chaque fois que l'unité Que le spectacle commence agit, dissipe les malus de contrôle et l'état de Rupture de faiblesse d'Asat Pramad, Seigneur du Samvartasthâyi et utilise Que l'Allégresse retourne au silence. Paramètres du jeu [] ; élément quantum ; cible autre ; phases [3] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "passif-801503014",
+   "groupe": "Passifs et phases",
+   "titre": "Première partie",
+   "jeu": "Ajoute Entrée en scène à l'ordre d'action. Chaque fois qu'Entrée en scène agit, invoque un Comédiologue. Paramètres du jeu [0.35, 0.25, 0.15, 0.3] ; élément quantum ; cible autre ; phases [1, 2, 3] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "IA / ordre des coups",
+   "jeu": "Fichier d'IA Monster_W5_AsatPramad_00_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP Phase01\nDECISION 单攻 | AIFlag Equal 4\n  SET AIFlag = 1\n  USE Skill02\nDECISION AOE | AIFlag Equal 1\n  SET AIFlag = 2\n  USE Skill01\nDECISION 起爆准备 | AIFlag Equal 2\n  SET AIFlag = 3\n  USE Skill03\nDECISION 起爆 | AIFlag Equal 3\n  SET AIFlag = 4\n  USE Skill04\nDECISION 单攻 | AIFlag Equal 6\n  SET AIFlag = 7\n  USE Skill02\nDECISION AOE | AIFlag Equal 5\n  SET AIFlag = 6\n  USE Skill01\nDECISION 起爆准备 | AIFlag Equal 7\n  SET AIFlag = 8\n  USE Skill03\nDECISION 起爆 | AIFlag Equal 8\n  SET AIFlag = 9\n  USE Skill04\nDECISION 单攻 | AIFlag Equal 11\n  SET AIFlag = 12\n  USE Skill02\nDECISION AOE | AIFlag Equal 10\n  SET AIFlag = 11\n  USE Skill01\nDECISION 起爆准备 | AIFlag Equal 12\n  SET AIFlag = 10\n  USE Skill05\nDECISION 起爆 | AIFlag Equal 9\n  SET AIFlag = 5\n  USE Skill07\nDECISION 单攻 | AIFlag Equal 14\n  SET AIFlag = 15\n  USE Skill02\nDECISION AOE | AIFlag Equal 13\n  SET AIFlag = 14\n  USE Skill01\nDECISION 起爆准备 | AIFlag Equal 15\n  SET AIFlag = 16\n  USE Skill06\nDECISION 起爆 | AIFlag Equal 16\n  SET AIFlag = 13\n  USE Skill08\nDECISION 单攻 | AIFlag Equal 20\n  SET AIFlag = 21\n  USE Skill02\nDECISION AOE | AIFlag Equal 21\n  SET AIFlag = 1\n  USE Skill01\nGROUP Phase02\nDECISION 起爆准备 | AIFlag Equal 2\n  SET AIFlag = 3\n  USE Skill03\nDECISION 单攻 | AIFlag Equal 1",
+   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
+   "statut": "faux",
+   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+  },
+  {
+   "cle": "boss-json",
+   "groupe": "Particularités",
+   "titre": "Mécaniques modélisées à la main (boss.json)",
+   "jeu": "Trois visages (Formation, Existence, Décadence) avec chacun sa capacité ; phase 3 : PV partagés, Formation et Existence non ciblables. Scud : 4 cumuls posés, quand le perso utilise Scud → DGT massifs à toute l'équipe, Forte réverbération (retard, ne peut pas agir), Siphon du prana sans bouclier/barrière. Duel des destinées convergentes : dés, un effet pour l'équipe, les autres pour les ennemis (dont Mise au tapis : DGT subis +). Que le spectacle commence (ordre d'action) : dissipe contrôles et Rupture d'Asat, lance son attaque de phase. Entrée en scène : invoque un Comédiologue. Paramètres : Incarnation [1, 1,1, 1,9, 1,7, 0, 0,35], Première partie [0,35, 0,25, 0,15, 0,3].",
+   "sim": "Champs boss.json : simule. simule = partiel (bénédiction du Roi, IA générique)",
+   "statut": "approche"
+  }
+ ]
+}

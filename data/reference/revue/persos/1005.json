@@ -1,0 +1,191 @@
+{
+  "id": "1005",
+  "nom": "Kafka",
+  "cleSim": "kafka",
+  "resume": "Chasseuse de DoT (Nihilité, foudre). Le simulateur utilise la version renforcée (kit 4.7 : 2 charges de suivi, compétence qui fait exploser les DoT à 75 % / 50 %, ultime qui fait exploser tous les DoT à 120 %). Modélisation complète et chiffrée ; points fragiles : déclenchement du suivi par appel de coup (pas par action), durée de l'E1 en mode boss, énergie non multipliée par la RÉG sur l'ultime, A6 non conditionnant la charge rendue.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Tumulte de minuit",
+      "jeu": "Foudre, 100 % ATQ de Kafka sur 1 ennemi (niv. 6/6 ; 110 % avec E3). Énergie gagnée : 20. Robustesse retirée : 30 (10 en unité du simulateur).",
+      "sim": "battle.js KITS.kafka.turn : si aucun PC n'est disponible, hit(atk × 1,00, foudre, boss, robustesse 10, kind \"basic\") puis pose de l'E1, +1 PC, +20 énergie (s.gain, multiplié par la RÉG), +1 charge de suivi (max 2).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Caresse du clair de lune",
+      "jeu": "Foudre : 160 % ATQ sur la cible, 60 % ATQ sur les ennemis adjacents (niv. 10/10 ; 176 % / 66 % au niv. 12 avec E3). Si la cible porte des DoT, chacun produit tout de suite 75 % de ses DGT initiaux ; pour les adjacents, 50 % (niv. 12 : 0,78 / 0,52 selon le tableau du jeu). Coûte 1 PC. Énergie +30. Robustesse : 60 sur la cible, 30 sur les adjacents (20 / 10 dans le simulateur).",
+      "sim": "battle.js KITS.kafka.turn : 1 PC dépensé ; hit sur boss (×1, rob. 20) + L et R (×0,6/1,6, rob. 10), kind \"skill\" ; pose de l'E1 ; puis detoner(0,75) sur le boss et detoner(0,75×0,5/0,75) sur L et R ; +30 énergie ; +1 charge de suivi. Les valeurs suivent le niveau via nv().",
+      "statut": "exact",
+      "note": "Ordre : DGT directs, puis E1 (+30 % de DoT subis), puis explosion des DoT : les DoT qui explosent profitent donc de l'E1 dans le simulateur. Le jeu ne précise pas l'ordre (non trouvé) ; sans ce point, l'écart serait de ~30 % sur ces explosions.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Trille crépusculaire",
+      "jeu": "Foudre : 80 % ATQ sur tous les ennemis (niv. 10 ; 86,4 % au niv. 12). Chaque ennemi touché : 100 % de chances de base d'être stupéfié 2 tours et de subir tout de suite 120 % des DGT initiaux de tous les DoT qu'il porte (Stupéfaction comprise). Stupéfaction : DoT de foudre 290 % ATQ au début de chaque tour de la cible (318,3 % au niv. 12). Coût 120 énergie ; énergie rendue 5. Robustesse : 60 par ennemi (20 dans le simulateur).",
+      "sim": "battle.js KITS.kafka.ult = kafkaUlt : hit 0,8 ATQ sur les 3 emplacements (rob. 20, kind \"ult\") → pose de l'E1 → stupefier() (poserDot \"choc:<cible>\", 290 %, 2 tours, 3 avec E6) → detoner(1,2) sur tous les DoT → énergie remise à 5 (pas multipliée par la RÉG) → +1 charge de suivi → mom() / tribbieFua().",
+      "statut": "exact",
+      "note": "Energie : l'ultime laisse 5 énergie sans multiplier par la RÉG ; le jeu ne dit pas si la RÉG s'applique à ces 5 points (non trouvé). Stupéfaction : l'ordre est bien « touche → pose → explosion à 120 % » comme le texte.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Douce mais cruelle",
+      "jeu": "Quand un coéquipier attaque une cible ennemie, Kafka lance tout de suite 1 ATQ de suivi : foudre 140 % ATQ sur la cible principale (159,6 % au niv. 12), 100 % de chances de base d'appliquer Stupéfaction 2 tours. Jusqu'à 2 déclenchements ; 1 charge rendue à la fin du tour de Kafka. Énergie +10. Robustesse 30 (10 simulateur).",
+      "sim": "battle.js hit() (≈ l.1303) : après toute attaque d'un autre perso (hors DoT), si k.fua > 0 : k.fua -= 1 et kafkaSuivi(cible principale) = hit 1,4 ATQ (kind \"fua\", rob. 10) + stupefier + E1 + (A6) detoner(0,8) sur la cible + 10 énergie. Départ : 2 charges ; +1 (max 2) à la fin de chaque tour de Kafka et après chaque ultime.",
+      "statut": "approche",
+      "note": "Le déclenchement se fait à chaque appel de hit() d'un allié avec attack=true, pas une fois par action : une attaque alliée à plusieurs coups (plusieurs appels de hit) peut consommer les 2 charges d'un coup. À vérifier selon les kits des alliés. Le suivi sur « un coéquipier attaque » inclut bien les ATQ de suivi des autres.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — La pitié n'est pas un pardon",
+      "jeu": "Attaque tous les ennemis dans la zone : foudre 50 % ATQ à tous en entrant en combat, 100 % de chances de base d'appliquer Stupéfaction 2 tours. Pas d'énergie.",
+      "sim": "battle.js TECHNIQUES.kafka (≈ l.10100) : techDgt(0,5, foudre, tous) puis stupefier() sur les 3 emplacements (E6 : 3 tours, +156 %). Utilisée si la technique est cochée dans l'équipe.",
+      "statut": "exact",
+      "note": "L'E1 n'est pas posée après la technique (le jeu dit « quand Kafka attaque » : non tranché). Aucune explosion de DoT à la technique, conforme au texte.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Torture",
+      "jeu": "Quand les chances d'appliquer des effets d'un allié sont ≥ 75 %, Kafka augmente l'ATQ de cet allié de 100 %.",
+      "sim": "battle.js Battle constructeur (l.135) : si T(kafka,1), pour chaque allié avec ehr ≥ 0,75 au départ : atk += batk (ATQ de base).",
+      "statut": "approche",
+      "note": "Condition lue une seule fois au début du combat sur les chances d'app. du panneau ; l'ATQ ajoutée est « batk » (ATQ de base du panneau, estimée à 45 % de l'ATQ si absente). Les chances d'app. gagnées en combat ne rouvrent pas la condition. Inclut Kafka elle-même.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Pillage",
+      "jeu": "Quand un ennemi sous Stupéfaction est vaincu, Kafka régénère 5 énergie en plus.",
+      "sim": "battle.js ennemiVaincu() : si T(kafka,2) et qu'un DoT de Stupéfaction existe n'importe où, +5 énergie.",
+      "statut": "approche",
+      "note": "Ne vérifie pas que l'ennemi vaincu portait lui-même la Stupéfaction. Peu d'effet : n'est appelée que pour la mort du boss / des ennemis en rencontre.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Épines",
+      "jeu": "Après un ultime, récupère 1 charge de l'ATQ de suivi du talent. De plus, l'ATQ de suivi explose tout de suite 80 % des DGT initiaux des DoT de la cible.",
+      "sim": "battle.js kafkaSuivi : si T(kafka,3), detoner(0,8, cible) après la pose de Stupéfaction. kafkaUlt : a.fua = min(2, a.fua+1) SANS vérifier la trace.",
+      "statut": "faux",
+      "note": "La charge rendue après l'ultime ne dépend pas de la trace A6 : décochée, Kafka la reçoit quand même (battle.js l.3459). Correctif dans ecarts/1005.md.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "ATQ +28 % (4+4+6+6+8), chances d'app. +18 % (4+6+8), PV +10 % (4+6).",
+      "sim": "profils.js ajusterMineures : chaque nœud coché / décoché par rapport au panneau importé ajoute / retire son bonus (ATQ et PV en % de la base du perso). Les totaux du TRACES_JEU correspondent : 28 / 18 / 10.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Da capo",
+      "jeu": "Quand Kafka attaque, 100 % de chances de base que la cible subisse 30 % de DGT sur la durée en plus pendant 2 tours.",
+      "sim": "battle.js kafkaE1Pose : après chacune de ses attaques (base, compétence, ultime, suivi), pose par ennemi touché (chance de base contre la RÉS aux effets, appliqueSi) e.kafkaE1 = 2, utilisé comme vulnérabilité DoT +30 % dans dotFrappe(). Décompté à chaque tour de l'ennemi (battle.js l.11099).",
+      "statut": "approche",
+      "note": "Mode boss seul (sans rencontre) : le drapeau global s.g.kafkaE1 est décompté à CHAQUE tour de Kafka, pas à chaque tour de la cible : la durée réelle diffère un peu. Posée avant l'explosion des DoT de la même action (voir compétence).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Fortississimo",
+      "jeu": "Tant que Kafka est sur le terrain, les DGT sur la durée de tous les alliés +33 % (version renforcée ; 25 % dans la version de base).",
+      "sim": "battle.js KITS.kafka.make : s.g.dotBonus += 0,33 si E2. Appliqué à tous les DoT dans dotFrappe (bonus de DGT, additif).",
+      "statut": "exact",
+      "note": "Le compte a E2 : actif.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Capriccio",
+      "jeu": "Compétence +2 niveaux (max 15), ATQ normale +1 niveau (max 10).",
+      "sim": "nv() / niveaux-comp.js : compétence 160 → 176 % (adjacents 60 → 66 %), ATQ normale 100 → 110 %.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Recitativo",
+      "jeu": "Quand un ennemi subit des DGT de Stupéfaction infligés par Kafka, elle régénère 2 énergie en plus.",
+      "sim": "battle.js dotFrappe : si d.choc et E(src,4) : gain(src, 2) à chaque instance de DGT de Stupéfaction, tics ET explosions comprises (ultime, compétence, suivi A6), par ennemi.",
+      "statut": "approche",
+      "note": "Le gain passe par gain() donc multiplié par la RÉG de Kafka. Le jeu ne dit pas si la RÉG s'applique à ce gain (non trouvé).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Doloroso",
+      "jeu": "Ultime +2 niveaux (max 15), talent +2 niveaux (max 15).",
+      "sim": "nv() : ultime 80 → 86,4 %, Stupéfaction 290 → 318,3 %, explosion 120 → 124 % ; talent 140 → 159,6 %.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Leggiero",
+      "jeu": "Le multiplicateur de Stupéfaction de l'ultime, de la technique et du suivi du talent augmente de 156 % et l'effet dure 1 tour de plus.",
+      "sim": "battle.js stupefier : mult = 2,9 (niveau) + 1,56, tours 3, pour ultime, technique et suivi (même fonction).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 120. Gains : ATQ normale 20, compétence 30, suivi 10, ultime 5 (SPBase de AvatarSkillConfig). Gain en recevant un coup : non trouvé dans les données lues.",
+      "sim": "unit(…, {energy:60, ecost:120}) : départ à 50 %, 120 pour l'ultime ; gains 20 / 30 / 10 par s.gain ; ultime remet l'énergie à 5. Aucun gain quand elle est frappée (non modélisé).",
+      "statut": "approche",
+      "note": "Gain en étant frappée absent (Kafka est rarement ciblée). Départ à 50 % : hypothèse du simulateur, non vérifiée dans les données.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 100.",
+      "sim": "VIT_ATQ.kafka = 100 ; la VIT finale vient du panneau du compte.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ult-hors-tour",
+      "groupe": "Particularités",
+      "titre": "Ultime lancé dès que l'énergie est pleine",
+      "jeu": "Kafka lance son ultime dès que l'énergie est pleine, y compris pendant un tour ennemi (constaté en vidéo : l'ultime part juste après la compétence de l'allié).",
+      "sim": "Battle.ultsPrets() : après chaque action, tout allié à énergie pleine lance son ultime ; kafkaUlt est aussi appelé au début du tour de Kafka.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "cible-suivi",
+      "groupe": "Particularités",
+      "titre": "Cible du suivi",
+      "jeu": "Le suivi vise la cible principale de l'attaque du coéquipier.",
+      "sim": "kafkaSuivi(s,k,targets[0][0]) : cible principale ; si l'emplacement est vide → boss.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    }
+  ],
+  "maj": "2026-12-14"
+}

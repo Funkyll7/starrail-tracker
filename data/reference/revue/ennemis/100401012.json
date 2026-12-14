@@ -1,0 +1,75 @@
+{
+ "id": "100401012",
+ "nom": "Cocolia",
+ "groupe": "Fiction pure — saison actuelle 2028",
+ "sous": "aussi chaos, Arbitrage (Le retour de la légion)",
+ "maj": "2026-12-14",
+ "resume": "Cocolia : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Niv. 85 (100401012@85.1.57) : PV 1444453, ATQ 425.3, DÉF 1050, VIT 144.0, robustesse 120, faiblesses fire, light, quantum, RÉS élémentaires {\"phys\": 0.4, \"ice\": 0.6, \"wind\": 0.4, \"imag\": 0.2}, RÉS effets 40 %, RÉS contrôles {\"STAT_CTRL_Frozen\": 1, \"STAT_CTRL\": 0.5}. 1 phase(s) d'après PhaseList.",
+   "sim": "Lues telles quelles dans ennemis.json (classe Ennemi, battle.js ~10399) ; PV × calage par mode (calage.json) ; chaque phase = barre pleine de même PV.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-100401001",
+   "groupe": "Coups",
+   "titre": "Gel de la coagulation des os percés",
+   "jeu": "Inflige des DGT de glace à une cible unique. Paramètres du jeu [3] ; élément ice ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 3 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-100401002",
+   "groupe": "Passifs et phases",
+   "titre": "Présage du Gel éternel",
+   "jeu": "Invoque des Lances de glace. Paramètres du jeu [] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-100401003",
+   "groupe": "Coups",
+   "titre": "Châtiment de l'hiver sans fin",
+   "jeu": "Inflige des DGT de glace massifs à toutes les cibles. Paramètres du jeu [5, 0] ; élément ice ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 20.",
+   "sim": "attaqueEnnemie : ATQ × 5 × DÉF/RÉS de l'allié ; énergie donnée 20 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-100401004",
+   "groupe": "Coups",
+   "titre": "Gel blanc de l'isolement éternel",
+   "jeu": "Inflige des DGT de glace mineurs à une cible unique, avec de fortes chances de lui infliger l'effet Gelé. Paramètres du jeu [1.5, 2, 1.5] ; élément ice ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 1.5 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-100401005",
+   "groupe": "Passifs et phases",
+   "titre": "Colère des saints des terres d'hiver",
+   "jeu": "Entre en état de charge. La prochaine action lance « Châtiment de l'hiver sans fin » sur toutes les cibles. Paramètres du jeu [0.25] ; élément aucun ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-100401006",
+   "groupe": "Passifs et phases",
+   "titre": "Capacité 100401006 (sans nom dans le jeu)",
+   "jeu": " Paramètres du jeu [] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "IA / ordre des coups",
+   "jeu": "Fichier d'IA Monster_W1_CocoliaP1_00_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nDECISION UseSkill01 | any(and(Phase_Flag Equal 1, AIFlag Equal 1))\n  SET AIFlag = 2\n  USE Skill06\nDECISION UseSkill02 | any(and(Phase_Flag Equal 1, AIFlag Equal 2))\n  SET AIFlag = 3\n  USE Skill06\nDECISION UseSkill03 | any(and(Phase_Flag Equal 1, AIFlag Equal 3, ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllTeammate\"}, \"CompareType\": \"Less\", \"CompareNumber\": 1}))\n  SET AIFlag = 4\n  USE Skill02\nDECISION UseSkill03_2 | any(and(Phase_Flag Equal 1, AIFlag Equal 3, ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllTeammate\"}, \"CompareType\": \"GreaterEqual\", \"CompareNumber\": 1}))\n  SET AIFlag = 4\n  USE Skill06\nDECISION UseSkill04 | any(and(Phase_Flag Equal 1, AIFlag Equal 4))\n  SET AIFlag = 5\n  USE Skill04\nDECISION UseSkill05 | any(and(Phase_Flag Equal 1, AIFlag Equal 5))\n  SET AIFlag = 6\n  USE Skill05\nDECISION UseSkill06 | any(and(Phase_Flag Equal 1, AIFlag Equal 6))\n  SET AIFlag = 1\n  USE Skill03\n",
+   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
+   "statut": "faux",
+   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+  }
+ ]
+}

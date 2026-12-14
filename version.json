@@ -1,12 +1,25 @@
 {
-  "version": "1.64.0",
-  "date": "2026-12-13",
+  "version": "1.65.0",
+  "date": "2026-12-14",
   "notes": [
-    "Eidolons : les vrais éclats du jeu (illustration propre à chaque eidolon) pour 92 persos ; portrait recentré sur le visage sinon",
-    "Eidolon d'affinité (Ex) : 7e éclat pour Achéron, Jing Yuan, Dan Heng • IL ; ATQ de suivi d'Achéron simulée (DGT d'ultime)",
-    "Fiche perso : bouton Retirer pour enlever un perso du compte"
+    "Page Savoir : mécaniques du jeu, bestiaire, kits des persos et mes croix ✗ (revue jeu / simulateur capacité par capacité)",
+    "Fiche perso : onglet Kit avec la revue et les croix ✗",
+    "Ennemis : élément lu dans le texte quand la table du jeu l'omet (38 coups dont les attaques physiques du Voleur de flammes, jamais lancées avant)",
+    "Hoolay : ordre des coups du jeu par phase et Ravage de la terre (retard 20 %)",
+    "Kafka : 1 ATQ de suivi par attaque d'un coéquipier, A6 conditionnée ; Luciole : rupture extrême de la version renforcée"
   ],
   "historique": [
+    {
+      "version": "1.65.0",
+      "date": "2026-12-14",
+      "notes": [
+        "Page Savoir : mécaniques du jeu, bestiaire, kits des persos et mes croix ✗ (revue jeu / simulateur capacité par capacité)",
+        "Fiche perso : onglet Kit avec la revue et les croix ✗",
+        "Ennemis : élément lu dans le texte quand la table du jeu l'omet (38 coups dont les attaques physiques du Voleur de flammes, jamais lancées avant)",
+        "Hoolay : ordre des coups du jeu par phase et Ravage de la terre (retard 20 %)",
+        "Kafka : 1 ATQ de suivi par attaque d'un coéquipier, A6 conditionnée ; Luciole : rupture extrême de la version renforcée"
+      ]
+    },
     {
       "version": "1.64.0",
       "date": "2026-12-13",

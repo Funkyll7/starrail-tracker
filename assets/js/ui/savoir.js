@@ -1,0 +1,90 @@
+/**
+ * savoir.js — page « Savoir » : tout ce que le site sait du jeu, vérifiable ligne par ligne.
+ * Sous-onglets : Mécaniques (règles générales), Bestiaire (boss et ennemis), Kits (persos),
+ * Mes croix (tout ce qui a été marqué ✗ faux).
+ */
+
+import { h, vider } from "../core/dom.js";
+import { blocRevue, chargerFicheEnnemi, chargerFichePerso, chargerIndexRevue, chargerMecaniques, nbCroix } from "./revue.js";
+import { imgPerso } from "./images.js";
+
+const SOUS = [["mecaniques", "Mécaniques du jeu"], ["bestiaire", "Bestiaire"], ["kits", "Kits des persos"], ["croix", "Mes croix ✗"]];
+
+export function rendreSavoir(ctx, vue) {
+  const sous = SOUS.some(([k]) => k === ctx.sous) ? ctx.sous : "mecaniques";
+  const corps = h("div", { class: "savoir-corps" });
+  vue.append(
+    h("div", { class: "page-entete" }, h("h2", {}, "Savoir"),
+      h("p", { class: "aide" }, "Ce que le jeu fait, ce que le simulateur fait. Une croix ✗ sur une ligne = c'est faux, à corriger.")),
+    h("div", { class: "segment savoir-sous", role: "tablist" }, SOUS.map(([k, t]) => h("button", { type: "button", "aria-selected": String(k === sous), onclick: () => ctx.aller("savoir", { sous: k }) }, t))),
+    corps);
+  corps.append(h("p", { class: "aide" }, "Chargement…"));
+  chargerIndexRevue().then((idx) => {
+    vider(corps);
+    if (sous === "mecaniques") return chargerMecaniques().then((f) => corps.append(blocRevue(ctx, f, "meca:")));
+    if (sous === "bestiaire") return bestiaire(ctx, corps, idx);
+    if (sous === "kits") return kits(ctx, corps, idx);
+    return croix(ctx, corps, idx);
+  });
+}
+
+/** Liste dépliable : chaque entrée ouvre sa fiche sur place. */
+function liste(ctx, corps, entrees, chargerFiche, prefixe, vignette) {
+  const recherche = h("input", { type: "search", placeholder: "Chercher…", class: "savoir-recherche" });
+  const zone = h("div", { class: "savoir-liste" });
+  const rendre = () => {
+    const q = recherche.value.trim().toLowerCase();
+    vider(zone);
+    let groupe = null;
+    for (const e of entrees.filter((x) => !q || (x.nom + " " + (x.groupe || "")).toLowerCase().includes(q))) {
+      if (e.groupe && e.groupe !== groupe) zone.append(h("h3", { class: "savoir-groupe" }, (groupe = e.groupe)));
+      const n = nbCroix(ctx.compte, `${prefixe}${e.id}:`);
+      const det = h("details", { class: "savoir-entree" },
+        h("summary", {}, vignette ? vignette(e) : null, h("b", {}, e.nom), e.sous ? h("small", { class: "aide" }, " " + e.sous) : null,
+          n ? h("span", { class: "revue-nb-croix" }, `✗ ${n}`) : null));
+      det.addEventListener("toggle", () => {
+        if (!det.open || det.dataset.charge) return;
+        det.dataset.charge = "1";
+        chargerFiche(e.id).then((f) => det.append(blocRevue(ctx, f, `${prefixe}${e.id}:`)));
+      });
+      zone.append(det);
+    }
+  };
+  recherche.addEventListener("input", rendre);
+  rendre();
+  corps.append(recherche, zone);
+}
+
+function bestiaire(ctx, corps, idx) {
+  corps.append(h("p", { class: "aide" }, "Boss et ennemis des modes (saisons en cours et récentes) : chaque capacité telle que le jeu la décrit, et ce que le simulateur en fait."));
+  liste(ctx, corps, idx.ennemis || [], chargerFicheEnnemi, "ennemi:");
+}
+
+function kits(ctx, corps, idx) {
+  const possedes = new Set(ctx.compte.listePersos().map((p) => String(p.gameId || "")));
+  const entrees = (idx.persos || []).map((p) => ({ ...p, groupe: possedes.has(String(p.id)) ? "Dans ton compte" : "Autres" }))
+    .sort((a, b) => (a.groupe === b.groupe ? a.nom.localeCompare(b.nom) : a.groupe === "Dans ton compte" ? -1 : 1));
+  liste(ctx, corps, entrees, chargerFichePerso, "perso:", (e) => {
+    const p = ctx.compte.listePersos().find((x) => String(x.gameId) === String(e.id));
+    return p ? imgPerso(p, "icon", "savoir-vignette") : null;
+  });
+}
+
+function croix(ctx, corps, idx) {
+  const toutes = ctx.compte.listeSignalements();
+  if (!toutes.length) {
+    corps.append(h("p", { class: "aide" }, "Aucune croix pour l'instant."));
+    return;
+  }
+  const nom = (cle) => {
+    const [type, id] = cle.split(":");
+    if (type === "perso") return (idx.persos.find((p) => String(p.id) === id) || {}).nom || id;
+    if (type === "ennemi") return (idx.ennemis.find((p) => String(p.id) === id) || {}).nom || id;
+    return "Mécaniques";
+  };
+  corps.append(h("p", { class: "aide" }, `${toutes.length} ligne(s) marquée(s) fausse(s). Je les reprends une par une pour corriger le simulateur.`),
+    h("ul", { class: "savoir-croix" }, toutes.sort((a, b) => a.cle.localeCompare(b.cle)).map((s) => h("li", {},
+      h("span", { class: "revue-croix on" }, "✗"), " ", h("b", {}, nom(s.cle)), " — ", h("code", {}, s.cle.split(":").slice(-1)[0]),
+      s.note ? h("span", {}, " : " + s.note) : null,
+      h("button", { type: "button", class: "btn-mini", onclick: () => { ctx.compte.signaler(s.cle, false); ctx.aller("savoir", { sous: "croix" }); } }, "retirer")))));
+}

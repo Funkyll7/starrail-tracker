@@ -1,0 +1,67 @@
+{
+ "id": "100402014",
+ "nom": "Gepard",
+ "groupe": "Fiction pure — saison actuelle 2028",
+ "sous": "aussi chaos, Apocalypse 3018",
+ "maj": "2026-12-14",
+ "resume": "Gepard : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Niv. 85 (100402014@85.1.57) : PV 1444452, ATQ 425.3, DÉF 1050, VIT 144.0, robustesse 100, faiblesses phys, light, imag, RÉS élémentaires {\"fire\": 0.2, \"ice\": 0.4, \"wind\": 0.2, \"quantum\": 0.2}, RÉS effets 30 %, RÉS contrôles {\"STAT_CTRL\": 0.5}. 1 phase(s) d'après PhaseList.",
+   "sim": "Lues telles quelles dans ennemis.json (classe Ennemi, battle.js ~10399) ; PV × calage par mode (calage.json) ; chaque phase = barre pleine de même PV.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-100402001",
+   "groupe": "Coups",
+   "titre": "Poing de la conviction",
+   "jeu": "Inflige des DGT de glace mineurs à une cible unique. Paramètres du jeu [3] ; élément ice ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 3 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-100402002",
+   "groupe": "Coups",
+   "titre": "Frappe de givre",
+   "jeu": "Inflige des DGT de glace à une cible unique. Paramètres du jeu [4.5] ; élément ice ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 15.",
+   "sim": "attaqueEnnemie : ATQ × 4.5 × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-100402003",
+   "groupe": "Passifs et phases",
+   "titre": "Champ d'aura de la garnison",
+   "jeu": "Accorde une Barrière à une autre unité de son équipe. La Barrière annule tous les DGT subis à l'exception des dégâts sur la durée jusqu'à ce que l'unité soit attaquée (les DGT de l'attaque étant annulés). Paramètres du jeu [] ; élément aucun ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-100402004",
+   "groupe": "Coups",
+   "titre": "Chute d'eau glacée",
+   "jeu": "Inflige des DGT de glace à toutes les cibles. Paramètres du jeu [3.5] ; élément ice ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 15.",
+   "sim": "attaqueEnnemie : ATQ × 3.5 × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-100402005",
+   "groupe": "Passifs et phases",
+   "titre": "Soutien de siège",
+   "jeu": "Invoque des Tireurs de la crinière d'argent ou des Canonniers de la crinière d'argent et verrouille une cible unique pour toutes les attaques. Paramètres du jeu [2] ; élément aucun ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "IA / ordre des coups",
+   "jeu": "Fichier d'IA Monster_Common_SequenceThree_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nDECISION UseSequenceSkill | \n  UseSequencedSkill {}\n",
+   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
+   "statut": "faux",
+   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+  }
+ ]
+}

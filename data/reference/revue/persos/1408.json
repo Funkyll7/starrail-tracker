@@ -1,0 +1,232 @@
+{
+  "id": "1408",
+  "nom": "Phaénon",
+  "cleSim": "phainon",
+  "resume": "DPS physique (Destruction). Pas d'énergie : l'ultime se déclenche à 12 Flammes divines, puis Khaslana joue 8 tours supplémentaires pendant que les coéquipiers sont en Retrait. Le simulateur le modélise en détail (Fléaux, Calcinâme, Fondation, frappe finale) mais avec plusieurs écarts importants pour le calage : l'ultime ne part qu'au tour de Phaénon, les attaques ennemies ne donnent pas de Flamme, la technique donne des Flammes au lieu de Fléaux, et la durée des 8 tours est une lecture non confirmée.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Libération en marche",
+      "jeu": "Physique : 100 % ATQ de Phaénon sur 1 ennemi (niv. 6/6 ; 110 % avec E3). Énergie / Flammes : 0. Robustesse retirée : 30 (10 dans le simulateur).",
+      "sim": "battle.js KITS.phainon.turn : sans PC disponible, hit(atk × nv(1,00), phys, boss, rob. 10, kind \"basic\") puis +1 PC.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Que la lumière soit",
+      "jeu": "Obtient 2 Flammes divines, puis physique : 300 % ATQ sur la cible et 120 % aux adjacents (niv. 10 ; 330 % / 132 % avec E5). Coûte 1 PC. Robustesse : 60 / 30 (20 / 10 dans le simulateur). Énergie : 0.",
+      "sim": "battle.js KITS.phainon.turn : depensePC ; phFlammes(+2) AVANT le coup (max 15 ; E6 : sans limite) ; hit 3,0 × ATQ sur boss (rob. 20) et L / R à 1,2/3,0 (rob. 10), kind \"skill\".",
+      "statut": "exact",
+      "note": "Si les Flammes passent à 12 ou plus, l'ultime est testé tout de suite après l'action (phUlt en fin de turn).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Qui portera le monde brûlera",
+      "jeu": "Coût : 12 Flammes divines (SPNeed 12). Se transforme en Khaslana et déploie le Tombeau de fer : coéquipiers en Retrait (ne peuvent pas agir), Faiblesse physique à tous les ennemis. Khaslana ne joue pas de tour normal : 8 tours supplémentaires à VIT fixe = 60 % de sa VIT de base (E1 : 66 % + 1,5 % par ennemi éliminé, max 84 %). Au début du dernier tour supplémentaire : frappe finale, DGT d'ultime physiques 960 % ATQ de Khaslana répartis équitablement entre tous les ennemis (1056 % au niv. 12). Fin de transformation : VIT +15 % à tous les alliés 1 tour.",
+      "sim": "battle.js KITS.phainon.ult = phUlt (consomme 12 Flammes, l'excédent reste), crée l'unité « comptekh » (VIT = 8 × 0,6 × VIT de base, donc les 8 tours tiennent dans la durée d'un tour à 60 %), allié.parti = true, s.g.tombeau = true (faiblesse physique). phFin : hit (ATQ × 9,6 × (1 − 0,125 × tours restants)) / 3 sur 3 emplacements, reparti, rob. 10, kind \"ult\" ; fwd(0,15/1,15) pour les alliés.",
+      "statut": "approche",
+      "note": "(1) Le découpage « 8 tours = 1 tour à 60 % » est une lecture de Prydwen non confirmée : les sources lues (Prydwen, Fandom, Icy Veins) disent seulement « VIT fixée à 60 % de la VIT de base » pour chaque tour supplémentaire, sans durée totale. (2) L'ultime n'est lancé qu'au tour de Phaénon (turn()) ; l'énergie étant nulle, Battle.ultsPrets() l'ignore : il ne part pas dès que le 12e cumul est atteint pendant un tour allié ou ennemi, contrairement au jeu (voir écarts). (3) Après la transformation, a.av = tour complet : non vérifié.",
+      "source": "texte du jeu + prydwen.gg/star-rail/characters/phainon"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent (Phaénon) — Corps ardent",
+      "jeu": "Cumuler 12 Flammes divines active l'ultime. Jusqu'à 3 Flammes en excédent ; à la fin de la transformation, Phaénon obtient des Flammes selon l'excédent. Quand Phaénon est la cible d'une capacité d'une AUTRE UNITÉ, il obtient 1 Flamme divine ; si c'est un coéquipier, DGT CRIT +30 % pendant 3 tours (33 % au niv. 12).",
+      "sim": "battle.js Battle.cibler() (≈ l.1920) : appelé par les kits alliés qui visent un allié (buff, soin, bouclier) : phFlammes(+1) et buffs.phCd = 3 (DGT CRIT +30 % dans hit(), l.819). Excédent : conservé tel quel dans a.flammes (min(15, …)).",
+      "statut": "faux",
+      "note": "Les capacités ENNEMIES qui visent Phaénon ne lui donnent pas de Flamme dans le simulateur (apresAttaqueEnnemie n'appelle pas phFlammes). Le texte dit « d'une autre unité » : les ennemis comptent. Voir ecarts/1408.md.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "khaslana-talent",
+      "groupe": "Compétences",
+      "titre": "Talent (Khaslana) — Destin : Corps divin",
+      "jeu": "À la transformation : 4 Fléaux. Si la transformation se fait pendant le tour d'un allié, tous les bonus de cet allié durent 1 tour de plus et son tour prend fin. Immunisé au contrôle ; 1 ATQ normale renforcée et 2 compétences renforcées ; pas d'ultime. ATQ +80 %, PV max +270 % (88 % / 297 % au niv. 12), restaure 20 % des PV max après chaque attaque. Coup fatal : ne tombe pas, restaure 25 % des PV max puis frappe finale (multiplicateur −12,5 % du multiplicateur initial par tour supplémentaire restant). Fin : VIT +15 % à tous les alliés 1 tour.",
+      "sim": "phUlt : a.fleaux = 4 ; atk += nv(0,8) × ATQ de base ; max/hp += nv(2,7) × PV de base (1435,9 si inconnu) ; heal 20 % PV max après chaque action de Khaslana (khaslanaTour) ; phFin : retrait de ces bonus, VIT +15 % ≈ avance de 13 % pour les alliés. Contrôle : ce boss n'en inflige pas. Coup fatal : non modélisé (coupFatal tue l'unité).",
+      "statut": "approche",
+      "note": "Non modélisés : bonus de l'allié prolongés / tour de l'allié interrompu si la transformation arrive pendant son tour ; protection contre le coup fatal (PV +25 % + frappe finale réduite). Le premier est dans l'ordre des effets ; le second est rare (PV +270 %). Les Fléaux de la technique sont écrasés par « fleaux = 4 » (voir technique).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "atq-renforcee",
+      "groupe": "Compétences",
+      "titre": "ATQ normale renforcée (Khaslana) — Création : Traversée des épines sanglantes",
+      "jeu": "Obtient 2 Fléaux. Physique : 250 % ATQ de Khaslana sur la cible et 75 % aux adjacents (niv. 6 ; 275 % / 82,5 % au niv. 7). Robustesse : 90 sur la cible, 60 sur les adjacents (30 / 20 dans l'unité du simulateur).",
+      "sim": "battle.js khaslanaTour (branche else, fleaux = 3) : fleaux += 2 ; hit 2,5 × ATQ sur boss (rob. 20) et L / R à 0,75/2,5 (rob. 10), kind \"basic\" ; +20 % PV après l'attaque.",
+      "statut": "approche",
+      "note": "Robustesse du simulateur : 20 / 10 au lieu de 30 / 20 (AvatarSkillConfig 140808 : ShowStanceList 90 / 60). Pas de gain de PC / énergie (conforme).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "comp-calamite",
+      "groupe": "Compétences",
+      "titre": "Compétence renforcée (Khaslana) — Calamité : Décret calcinâme",
+      "jeu": "Obtient 1 cumul de Calcinâme et autant de Fléaux que de cibles ennemies, puis toutes les cibles ennemies agissent immédiatement. Calcinâme : DGT subis par Khaslana −75 %, +1 cumul à chaque attaque / action d'un ennemi. Après leurs actions : contre physique 40 % ATQ à tous + 4 instances de 30 % ATQ sur des cibles aléatoires ; +20 % du multiplicateur initial par cumul (niv. 10 ; 44 % / 33 % au niv. 12). Considérés comme DGT de compétence. Calcinâme encore actif au début d'un tour supplémentaire : contre immédiat. E4 : +4 cumuls.",
+      "sim": "battle.js khaslanaTour (fleaux ≤ 2) : fleaux += nombre d'ennemis (3 en mode boss) ; s.g.calcin = 1 (E4 : 5) ; bossTurn() puis armTurn() (les 2 bras) avec +1 cumul par acteur ; phCalcinContre : hit 0,4 × ATQ × (1 + 0,2 × cumuls) sur tous (kind \"skill\", rob. 10), 4 × 0,3 sur ennemis aléatoires (rob. 5, attack:false) ; calcin remis à 0 ; réduction −75 % dans reducSubie (l.1973).",
+      "statut": "exact",
+      "note": "Le choix d'action (Fondation si ≥ 4 Fléaux, Calamité si ≤ 2, sinon ATQ renforcée) est une règle du simulateur, pas décrite par le jeu. Les actions ennemies immédiates passent par bossTurn() complet (tics de DoT, décomptes de durée) : le jeu ne dit pas si une action « immédiate » compte comme un vrai tour.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "comp-fondation",
+      "groupe": "Compétences",
+      "titre": "Compétence renforcée (Khaslana) — Fondation : Jugement de la mort stellaire",
+      "jeu": "Dissipe les malus de Khaslana, puis physique : pour chaque Fléau consommé (4 max), 4 instances de 45 % ATQ de Khaslana sur une cible aléatoire ; à 4 Fléaux consommés, 450 % ATQ supplémentaires répartis équitablement entre tous les ennemis ; total max 1170 % (495 % / 4950 % = 1287 % au niv. 12). Robustesse : 10 par instance, 60 sur la partie répartie (3 / 20 par ennemi).",
+      "sim": "battle.js khaslanaTour (fleaux ≥ 4) : consomme 4 Fléaux ; 16 × hit(0,45 × ATQ, rob. 3, cible aléatoire, kind \"skill\", attack seulement pour la 1re) ; puis hit(4,5 × ATQ / 3, AOE rob. 10, reparti, attack:false). E2 : toursKh −= 1. E6 : 36 % des DGT infligés (pool avant / après) retirés en plus.",
+      "statut": "approche",
+      "note": "Robustesse de la partie répartie : 10 par ennemi dans le simulateur, 20 d'après ShowStanceList (60 / 3), à confirmer. Malus de Khaslana non dissipés (aucun malus ici).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Le début de la fin",
+      "jeu": "Augmente la limite de PT de 3. Consomme 2 PT et attaque tous les ennemis de la zone. Après l'entrée en combat : régénère 25 énergie des alliés, Phaénon obtient 2 FLÉAUX et récupère 1 PC. 200 % ATQ à tous les ennemis au début de chaque vague. Un ennemi normal touché est éliminé sans combat.",
+      "sim": "battle.js TECHNIQUES.phainon (≈ l.10071) : cout 2 PT, limite de PT +3 (l.10038), gain(25) à tous les alliés, +1 PC, techDgt(2 × ATQ, tous) — mais « u.flammes += 2 » (Flammes divines) au lieu de 2 Fléaux.",
+      "statut": "faux",
+      "note": "Le simulateur donne 2 Flammes divines (qui rapprochent l'ultime) au lieu de 2 Fléaux. Les Fléaux de la technique devraient être conservés jusqu'à la transformation (Prydwen : plafond 7, conservés avant la transformation) ; phUlt les écrase avec fleaux = 4. Les 200 % « à chaque vague » ne sont comptés qu'une fois. Voir ecarts/1408.md.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Marche vers l'apocalypse",
+      "jeu": "1 Flamme divine au début du combat ; 3 Flammes divines à la fin de la transformation.",
+      "sim": "KITS.phainon.make : flammes = (E6 ? 6 : 0) + (T(1) ? 1 : 0). phFin : si T(1), phFlammes(+3).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Feu interne",
+      "jeu": "Après avoir reçu un soin ou un bouclier d'un coéquipier : DGT +45 % 4 tours (pas de répétition dans le même tour). Quand il bénéficie de la régénération d'énergie d'une compétence d'un coéquipier : +1 Flamme divine.",
+      "sim": "battle.js cibler(src, cibles, soinOuBouclier) : si T(2) et pas déjà fait ce tour (x.feuFait, remis à faux au début du tour de Phaénon) : buffs.feuInterne = 4 → dmg +0,45 dans hit() (l.821). La Flamme pour l'énergie reçue n'est pas codée.",
+      "statut": "approche",
+      "note": "Première partie modélisée ; seconde partie (+1 Flamme quand un coéquipier lui régénère de l'énergie) absente : seule la Flamme « ciblé par une capacité » est comptée.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Aura héroïque",
+      "jeu": "ATQ +50 % à l'entrée en combat et à la fin de la transformation, jusqu'à 2 cumuls.",
+      "sim": "make : atk += 0,5 × batk (aura = 1). phFin : si aura < 2, +0,5 × batk.",
+      "statut": "exact",
+      "note": "L'ATQ ajoutée est calculée sur l'ATQ de base du panneau (batk).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "DGT CRIT +37,3 % (5,3 + 5,3 + 8 + 8 + 10,7), CRIT +12 % (2,7 + 4 + 5,3), VIT +5 (2 + 3).",
+      "sim": "profils.js ajusterMineures : chaque nœud ajoute / retire son bonus par rapport au panneau importé. Totaux de TRACES_JEU : cd 37,3 / cr 12 / vit 5.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Feu et lumière sont vice et vertu",
+      "jeu": "Le pourcentage hérité de la VIT de base pour le tour supplémentaire passe à 66 % ; +1,5 % par ennemi éliminé dans le combat, max 84 %. L'ultime augmente les DGT CRIT de 50 % pendant 3 tours.",
+      "sim": "phUlt : VIT du compte à rebours = 8 × min(0,84, 0,66 + 0,015 × morts) × VIT de base (morts = ennemis éliminés en rencontre ; 0 en mode boss). buffs.phE1 = 3 → cd +0,5 dans hit() (l.822).",
+      "statut": "approche",
+      "note": "Dépend de l'interprétation de la durée (voir ultime). Le compte du compte est E1 : actif.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Ciel et terre, écume du monde mortel",
+      "jeu": "PÉN de RÉS physique de Khaslana +20 %. Si Khaslana consomme 4 Fléaux avec Fondation : 1 tour supplémentaire.",
+      "sim": "hit() (l.924) : pen += 0,2 si khaslana et E2. khaslanaTour : si 4 Fléaux consommés, toursKh -= 1 (un tour de plus).",
+      "statut": "exact",
+      "note": "Le tour supplémentaire est ajouté à la file des 8 plutôt que joué immédiatement : même nombre d'actions.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Quiétude ensevelie",
+      "jeu": "Ultime +2 niveaux (max 15), ATQ normale +1 niveau (max 10).",
+      "sim": "nv() : frappe finale 960 → 1056 %, ATQ normale 100 → 110 %.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Titans balayés par le temps",
+      "jeu": "Calamité accorde 4 cumuls de Calcinâme de plus.",
+      "sim": "khaslanaTour : s.g.calcin = 1 + (E4 ? 4 : 0).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Cycle éternel",
+      "jeu": "Compétence +2 niveaux (max 15), talent +2 niveaux (max 15).",
+      "sim": "nv() : compétence 300 → 330 %, talent CRIT +30 → 33 %, Khaslana ATQ +80 → 88 %, PV +270 → 297 %, Calamité 40 → 44 %, Fondation 45 → 49,5 %.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Les braises d'antan brûlent encore",
+      "jeu": "Plus de limite aux Flammes en excédent. 6 Flammes au début du combat. Après Fondation : DGT réels +36 % des DGT totaux de l'attaque sur la cible aux PV les plus élevés.",
+      "sim": "make : flammes = 6 (+1 A2). phFlammes : plafond 999. khaslanaTour : s.pool -= 0,36 × (DGT de la Fondation), appliqué au boss (en rencontre, via enc.degats sur « boss »).",
+      "statut": "approche",
+      "note": "Pas de sélection de la cible aux PV les plus élevés (le « boss »). Pas d'effet de DGT réels sur les bonus (conforme).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie / Flammes divines",
+      "jeu": "Pas d'énergie utile (ultime = 12, gains ATQ / comp / ult = 0). Flammes : +1 de départ (A2), +2 par compétence, +1 par capacité qui le vise (allié ou ennemi), +1 si un coéquipier lui régénère de l'énergie (A4), +3 fin de transformation (A2). Les alliés reçoivent 25 énergie de sa technique.",
+      "sim": "unit(…, {energy: null}) : gain() ignoré. Flammes comptées dans a.flammes (voir lignes précédentes).",
+      "statut": "approche",
+      "note": "Manquent : Flamme des attaques ennemies, Flamme par énergie reçue (A4).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ordre",
+      "groupe": "Particularités",
+      "titre": "Ordre des effets et file d'actions",
+      "jeu": "Transformation : coéquipiers en Retrait, Faiblesse physique, 4 Fléaux, 8 tours supplémentaires ; frappe finale au début du dernier ; fin : VIT +15 % aux alliés (1 tour), +3 Flammes (A2), ATQ +50 % (A6) puis Phaénon reprend son tour.",
+      "sim": "phUlt crée comptekh (c.av = 0 : premier tour immédiat) et met a.av = 99999. khaslanaTour est appelé à chaque tour de comptekh ; phFin supprime comptekh, fwd(alliés, 0,13), a.av = 10000 / VIT.",
+      "statut": "approche",
+      "note": "Le premier tour de Khaslana est joué tout de suite après l'ultime ; la VIT +15 % est rendue par une avance de 13 % de tour ; Phaénon repart à AV pleine. Aucun de ces trois points n'est confirmé par les données lues.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 94 (taunt 125).",
+      "sim": "VIT_ATQ.phainon = 94 ; aggro 125 (kits-auto.js AGGRO[1408]).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "retrait",
+      "groupe": "Particularités",
+      "titre": "Coéquipiers en Retrait",
+      "jeu": "Pendant la transformation, les coéquipiers ne peuvent pas agir ni être visés.",
+      "sim": "parti = true : exclus des tours, de cibles() (l.1942) et des ultimes forcés ; rendus à la fin.",
+      "statut": "approche",
+      "note": "Un allié en Retrait peut encore déclencher ses suivis dans le simulateur (ex. le suivi de Kafka dans hit() ne teste pas « parti »).",
+      "source": "texte du jeu"
+    }
+  ],
+  "maj": "2026-12-14"
+}

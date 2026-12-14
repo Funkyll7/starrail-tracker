@@ -1,0 +1,169 @@
+{
+  "id": "1003",
+  "nom": "Himeko",
+  "cleSim": "himeko",
+  "resume": "DPS feu (Érudition) basé sur la Charge par Rupture et un suivi de zone. Le simulateur code les chiffres de base, la Brûlure, l'E2, l'E6 et la Charge ; mais le drapeau « a utilisé sa compétence » n'est jamais posé : l'E4 du compte (Charge en plus quand sa compétence brise) ne fait donc rien. Le suivi part dès que la Charge atteint 3, et ne donne pas son énergie.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Accordage de la lame de scie",
+      "jeu": "Feu 100 % ATQ sur 1 ennemi (niv. 6 ; 110 % avec E3). Énergie +20. Robustesse 30 (10).",
+      "sim": "battle.js KITS.himeko.turn : sans PC, hit(1,0 × ATQ, rob. 10, kind \"basic\") + Brûlure (A2) + 1 PC + 20 énergie. a.lastBasic n'est pas posé.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Détonation en fusion",
+      "jeu": "Feu 200 % ATQ sur la cible, 80 % sur les adjacents (niv. 10 ; 220 % / 88 % avec E3). 1 PC. Énergie +30. Robustesse 60 / 30 (20 / 10).",
+      "sim": "battle.js KITS.himeko.turn : hit nv(2,0) × ATQ sur boss (rob. 20), L / R à 0,8/2,0 (rob. 10), kind \"skill\", Magma +20 % si le boss brûle, Brûlure ; +30 énergie. a.lastSkill n'est pas posé.",
+      "statut": "exact",
+      "note": "Voir E4 : lastSkill manquant.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Éclat céleste",
+      "jeu": "Feu 230 % ATQ à tous (niv. 10 ; 248,4 % avec E5). +5 énergie par ennemi vaincu. Coût 120, énergie rendue 5. Robustesse 60 par ennemi (20).",
+      "sim": "himekoUlt : énergie → 5, hit nv(2,3) × ATQ, AOE rob. 20, Brûlure sur les 3 cibles, E6, mom(). L'énergie par ennemi vaincu n'est pas codée.",
+      "statut": "approche",
+      "note": "+5 énergie par ennemi vaincu absent (l'ultime tue rarement ici). Pas de tribbieFua (Tribbie) après l'ultime.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Ruée vers la victoire",
+      "jeu": "Quand un ennemi subit une Rupture, +1 Charge (3 max) ; Charge max quand un allié attaque : suivi feu 140 % ATQ à tous (niv. 10 ; 154 % avec E5), consomme toute la Charge. +1 Charge en début de combat. Énergie +10. Robustesse 30 (10 par ennemi).",
+      "sim": "battle.js surRupture (≈ l.1575) : charge +1 (+1 E4 si sa compétence a brisé), à 3 : hit nv(1,4) × ATQ AOE rob. 10 (kind \"fua\"), charge = 0 ; E1 : VIT +20 % (buffs.e1Vit = 3). Charge de départ 1 (make).",
+      "statut": "approche",
+      "note": "Le suivi part dès que la 3e Charge est atteinte, pas à la prochaine attaque alliée ; +10 énergie du suivi absent.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Combustion incomplète",
+      "jeu": "Dimension de 15 s : 100 % de chances de base de faire subir +10 % de DGT de feu aux ennemis 2 tours.",
+      "sim": "TECHNIQUES.himeko : techMalus(vuln 0,1, 2 tours, feu).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Feu d'étoile",
+      "jeu": "50 % de chances de base d'infliger Brûlure 2 tours après une attaque ; Brûlure : DoT feu 30 % ATQ au début de chaque tour.",
+      "sim": "himekoBrulure : appliqueSi(0,5) puis poserDot 0,3 × ATQ, 2 tours, après base / compétence / ultime (pas après le suivi).",
+      "statut": "approche",
+      "note": "Le suivi du talent n'applique pas la Brûlure.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Magma",
+      "jeu": "La compétence inflige +20 % de DGT aux ennemis en Brûlure.",
+      "sim": "turn : dmg_bonus 0,2 si T(2) et dotSur(boss, feu).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Repère",
+      "jeu": "CRIT +15 % tant que les PV ≥ 80 %.",
+      "sim": "make : lcCond cr +0,15 si pvPorteurHaut80.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "DGT de feu +22,4 %, ATQ +18 %, RÉS aux effets +10 %.",
+      "sim": "profils.js ajusterMineures ; TRACES_JEU : dmg_fire 22,4 / atk 18 / res 10.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Enfance",
+      "jeu": "Après le suivi, VIT +20 % pendant 2 tours.",
+      "sim": "surRupture : changerVit(+0,2 × VIT de base), buffs.e1Vit = 3 ; retirée au tour correspondant.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Convergence",
+      "jeu": "+15 % de DGT contre les ennemis à ≤ 50 % de PV.",
+      "sim": "hit() l.806 : dmg +0,15 si fracPV ≤ 0,5.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Assurance",
+      "jeu": "Compétence +2 niveaux, ATQ normale +1 niveau.",
+      "sim": "nv() : 200 → 220 %, 80 → 88 %, 100 → 110 %.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Dévouement",
+      "jeu": "Si sa compétence provoque une Rupture : +1 Charge de plus.",
+      "sim": "surRupture : +1 si E4 && par === himeko && himeko.lastSkill. lastSkill n'est jamais posé dans KITS.himeko.turn.",
+      "statut": "faux",
+      "note": "L'E4 est sans effet : a.lastSkill reste faux (réinitialisé au début du tour, jamais mis à vrai). Voir ecarts/1003.md. Le compte a E4.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Aspiration",
+      "jeu": "Ultime +2 niveaux, talent +2 niveaux.",
+      "sim": "nv() : 230 → 248,4 %, 140 → 154 %.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — En avant !",
+      "jeu": "L'ultime inflige 2 instances de 40 % des DGT initiaux à un ennemi aléatoire.",
+      "sim": "himekoUlt : s.pool -= 2 × 0,4 × (d / 3) (DGT d'un seul ennemi, sans crit ni vulnérabilité recalculés).",
+      "statut": "approche",
+      "note": "Les 80 % sont retirés directement des PV sans passer par hit() ; pas d'effet de cible aléatoire.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Max 120. ATQ +20, compétence +30, suivi +10, ultime +5, +5 par ennemi vaincu par l'ultime.",
+      "sim": "energy 60 au départ ; +20 / +30 ; ultime → 5 ; suivi +10 absent.",
+      "statut": "approche",
+      "note": "Suivi +10 et ultime +5 par kill absents.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 96.",
+      "sim": "VIT_ATQ.himeko = 96.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    }
+  ],
+  "maj": "2026-12-14"
+}

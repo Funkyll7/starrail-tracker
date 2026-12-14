@@ -1,0 +1,75 @@
+{
+ "id": "4063010",
+ "nom": "Mnémesprit d'ichor : Serpentes volans",
+ "groupe": "Mémoire du chaos — saison actuelle 1037",
+ "sous": "aussi Arbitrage, Fiction",
+ "maj": "2026-12-14",
+ "resume": "Mnémesprit d'ichor : Serpentes volans : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Niv. 95 (4063010@95.3.370) : PV 4804411, ATQ 688.1, DÉF 1150, VIT 158.4, robustesse 160, faiblesses phys, fire, ice, RÉS élémentaires {\"light\": 0.2, \"wind\": 0.2, \"quantum\": 0.2, \"imag\": 0.2}, RÉS effets 30 %, RÉS contrôles {}. 1 phase(s) d'après PhaseList.",
+   "sim": "Lues telles quelles dans ennemis.json (classe Ennemi, battle.js ~10399) ; PV × calage par mode (calage.json) ; chaque phase = barre pleine de même PV.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-406301001",
+   "groupe": "Coups",
+   "titre": "Fouet de sang impur",
+   "jeu": "Inflige des DGT imaginaires à une cible désignée. Paramètres du jeu [3.5] ; élément imag ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 3.5 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-406301002",
+   "groupe": "Coups",
+   "titre": "Crachat de sang impur",
+   "jeu": "Inflige des DGT imaginaires à une cible désignée et aux cibles adjacentes. Paramètres du jeu [3, 2.5] ; élément imag ; cible diffusion ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 3 (voisins ×2.5) × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-406301003",
+   "groupe": "Passifs et phases",
+   "titre": "Avertissement menaçant",
+   "jeu": "Entre en état de charge et obtient Tourbillon. Si Tourbillon est toujours en possession lors de la prochaine action, utilise Vortex de sang impur. Paramètres du jeu [5] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-406301004",
+   "groupe": "Coups",
+   "titre": "Vortex de sang impur",
+   "jeu": "Inflige des DGT imaginaires à tous les alliés et convertit une partie des PV perdus en Corrosion. Plus il y a de cumuls de Tourbillon, plus les dégâts sont importants. Ensuite, perd tous les cumuls de Tourbillon. Paramètres du jeu [3.5, 0.5, 0.2, 0.5, 2] ; élément imag ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 3.5 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-406301005",
+   "groupe": "Coups",
+   "titre": "Contre de couple",
+   "jeu": "Inflige des DGT à tous les alliés et convertit une partie des PV perdus en Corrosion. Paramètres du jeu [1.5, 0.5, 0.2, 0.5] ; élément imag ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 5.",
+   "sim": "attaqueEnnemie : ATQ × 1.5 × DÉF/RÉS de l'allié ; énergie donnée 5 par cible touchée.",
+   "statut": "exact"
+  },
+  {
+   "cle": "passif-406301006",
+   "groupe": "Passifs et phases",
+   "titre": "Charge en spirale",
+   "jeu": "Lorsque l'unité subit des attaques d'alliés, si les cumuls de Tourbillon ne sont pas à 0, utilise Contre de couple et perd 1 cumul de Tourbillon. Chaque allié peut activer cet effet une seule fois par tour. Lorsque les cumuls de Tourbillon atteignent 0, l'état de Chargement se dissipe. Paramètres du jeu [] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "IA / ordre des coups",
+   "jeu": "Fichier d'IA Monster_W4_Serpent_00_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP new phase\nDECISION 弹射 | AIFlag Equal 1\n  SET AIFlag = 2\n  USE Skill02\nDECISION 蓄力1 | AIFlag Equal 2\n  IF mod:OneMore\n   THEN\n      SET AIFlag = 2\n      USE Skill01\n   ELSE\n      SET AIFlag = 3\n      USE Skill03\nDECISION 大招 | AIFlag Equal 3\n  SET AIFlag = 4\n  USE Skill04\nDECISION 单攻 | AIFlag Equal 4\n  SET AIFlag = 5\n  USE Skill01\nDECISION 蓄力 | AIFlag Equal 5\n  IF mod:OneMore\n   THEN\n      SET AIFlag = 5\n      USE Skill02\n   ELSE\n      SET AIFlag = 6\n      USE Skill03\nDECISION 大招 | AIFlag Equal 6\n  SET AIFlag = 1\n  USE Skill04\n",
+   "sim": "boss.json « ia » (ordre en hypothèse) : {\"1\": [\"Fouet de sang impur\", \"Crachat de sang impur\", \"Avertissement menaçant\"], \"source\": \"hypothèse d'ordre\"}",
+   "statut": "approche",
+   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+  }
+ ]
+}

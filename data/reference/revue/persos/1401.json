@@ -1,0 +1,192 @@
+{
+  "id": "1401",
+  "nom": "La Grande Herta",
+  "cleSim": "theherta",
+  "resume": "DPS glace (Érudition, énergie 220). Le jeu : cumuls d'Interprétation répartis par ses alliés, ultime qui avance son action et ouvre des compétences renforcées (Inspiration). Le simulateur la réduit à un modèle à cumuls constants (25 / 37) et à 2 tours renforcés après l'ultime ; l'ATQ +80 % de l'ultime, l'énergie des traces et le décompte réel des cumuls ne sont pas simulés.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Ça rentre dans le crâne ?",
+      "jeu": "Glace 100 % ATQ sur 1 ennemi (niv. 6 ; 110 % avec E5). Énergie +20. Robustesse 30 (10 simulateur).",
+      "sim": "battle.js KITS.theherta.turn : sans PC, hit(1,00 × ATQ, rob. 10) sur le bras R (ou boss), +1 PC, +20 énergie.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Aux portes de la connaissance",
+      "jeu": "Glace 70 % ATQ sur la cible + 1 cumul d'Interprétation ; puis 70 % sur les cibles touchées et leurs adjacentes, répété 2 fois (niv. 10 ; 77 % avec E3). 1 PC. Énergie +30. Robustesse 45 / 30 (15 / 10).",
+      "sim": "battle.js KITS.theherta.turn (sans renforcement) : un seul hit 0,7 × ATQ : cible R (rob. 20), L à 50 %, boss à 50 % ; +30 énergie. Pas de cumul d'Interprétation ni de répétition ×2.",
+      "statut": "approche",
+      "note": "Les 2 répétitions de 70 % sur cibles touchées + adjacentes sont remplacées par un seul coup avec 2 adjacents à 50 % ; robustesse 20 au lieu de 15 sur la cible.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "comp-renforcee",
+      "groupe": "Compétences",
+      "titre": "Compétence renforcée — Écoutez bien",
+      "jeu": "Consomme 1 Inspiration. Glace 80 % ATQ sur la cible + 1 cumul d'Interprétation ; 80 % répété 2 fois sur cibles touchées + adjacentes ; puis 40 % à tous. Talent : multiplicateur +8 % (cible) / +4 % (autres) par cumul d'Interprétation, +8 % / +4 % de plus avec ≥ 2 persos d'Érudition ; après l'attaque la cible repasse à 1 cumul (E1 : 15). 1 PC. Énergie +30. Robustesse 60 / 30 + 20 à tous.",
+      "sim": "battle.js KITS.theherta.turn si buffs.enh > 0 : cumuls fixes = 25 (E1 : 37) ; hit (0,8 + 0,08 × cumuls) × ATQ sur boss (rob. 15) et L / R à 80 % (rob. 10) ; hit 0,4 × ATQ × cumuls / 10 sur tous (rob. 5) ; +30 énergie ; E2 : fwd(0,35). Honnêteté : DGT +50 % si T(1).",
+      "statut": "approche",
+      "note": "Cumuls constants (25 ou 37) au lieu de ceux réellement posés par les attaques alliées ; la répétition ×2 et le bonus d'Érudition (+8 / +4 % par cumul) ne sont pas codés ; la consommation d'Inspiration n'existe pas (voir particularités) ; robustesse 15 au lieu de 20 sur la cible.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Je t'avais bien dit que c'était de la magie",
+      "jeu": "Réorganise les cumuls d'Interprétation entre les ennemis, puis glace 200 % ATQ à tous (niv. 10 ; 216 % avec E5). ATQ +80 % pendant 3 tours. Agit immédiatement, +1 Inspiration (4 max). Coût 220, énergie rendue 5. Robustesse 60 par ennemi (20). A6 : +1 % de DGT d'ultime par cumul de Réponse. E6 : +140 % / 250 % / 400 % du multiplicateur selon 3+ / 2 / 1 ennemis.",
+      "sim": "battle.js hertaUlt : énergie → 5 ; hit (2,0 + 1,4 si E6) × ATQ, AOE rob. 20, dmg_bonus +0,4 (+0,8 avec Himeko) si T(3), res_pen 0,2 si E6 ; buffs.enh = 2 ; fwd(1,0) (action immédiate) ; mom ; tribbieFua.",
+      "statut": "faux",
+      "note": "Le bonus ATQ +80 % (3 tours) n'est PAS appliqué. Réorganisation des cumuls absente. Voir ecarts/1401.md.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Donne-moi ça",
+      "jeu": "Applique 1 cumul d'Interprétation aux ennemis qui entrent en combat ; 25 cumuls à un ennemi aléatoire (élite en priorité) à chaque vague. Voir bonus de la compétence renforcée ; 42 cumuls max ; cumuls transférés à la mort / départ d'un ennemi. Énergie +30 (talent). (niv. 10 ; 8 % → 9,2 % avec E3).",
+      "sim": "Aucune pose de cumuls : la compétence renforcée prend 25 cumuls constants ; cumuls à 42 non plafonnés.",
+      "statut": "approche",
+      "note": "Non simulé : pose par vague, transfert à la mort, plafond 42, Interprétation par attaque des alliés.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Voyons voir ce qu'il y a de beau",
+      "jeu": "ATQ +60 % pendant 2 tours au début du prochain combat. (Univers simulé : DGT réels 99 % / 30 % PV max.)",
+      "sim": "TECHNIQUES.theherta : techTempo(atkPct 0,6, 2 tours).",
+      "statut": "exact",
+      "note": "Effets d'exploration / Univers simulé sans objet.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Honnêteté indifférente",
+      "jeu": "Quand un allié attaque : 1 cumul d'Interprétation par cible touchée ; Herta récupère 3 énergie par cible touchée (5 max). Compétence renforcée avec 42 cumuls sur la cible : DGT de glace +50 %.",
+      "sim": "hertaUlt/turn : dmg_bonus 0,5 sur la compétence renforcée si T(1), même avec 25 / 37 cumuls (le palier 42 n'est pas testé). L'énergie +3 par cible n'est pas codée.",
+      "statut": "faux",
+      "note": "Le +50 % est appliqué sans avoir 42 cumuls (25 / 37 < 42) ; l'énergie gagnée par attaque alliée est absente.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Message aux confins du savoir",
+      "jeu": "DGT CRIT +80 % de tous les alliés en début de combat avec ≥ 2 persos d'Érudition ; au moins 3 cibles comptées pour A2 ; +1 cumul (+2 si Érudition) sur la cible la plus chargée après une attaque.",
+      "sim": "Constructeur Battle (l.145) : cd +0,8 à tous si ≥ 2 persos « Mage ». Les cumuls supplémentaires et le compte de cibles ne sont pas codés.",
+      "statut": "approche",
+      "note": "Seule la partie +80 % DGT CRIT est codée ; durée supposée permanente.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Paysage de la théorie des cordes",
+      "jeu": "Chaque cumul d'Interprétation appliqué donne 1 Réponse (99 max) ; à l'ultime, +1 % du multiplicateur par Réponse.",
+      "sim": "hertaUlt : dmg_bonus 0,4 seule, 0,8 si Himeko dans l'équipe (valeurs estimées).",
+      "statut": "approche",
+      "note": "Estimation fixe au lieu du décompte réel des cumuls.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "DGT de glace +22,4 %, ATQ +18 %, VIT +5.",
+      "sim": "profils.js ajusterMineures ; TRACES_JEU : dmg_ice 22,4 / atk 18 / spd 5.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Nuit des étoiles déchues",
+      "jeu": "Compétence renforcée : prend aussi 50 % des cumuls de la cible la plus chargée parmi cible + adjacentes ; la réinitialisation ramène à 15.",
+      "sim": "turn : cumuls = 37 au lieu de 25 (25 + 50 % de 25).",
+      "statut": "approche",
+      "note": "37 cumuls retenus ; pas de ramener à 15.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Clé des vents",
+      "jeu": "+1 Inspiration à l'entrée en combat et après l'ultime ; après la compétence renforcée, prochaine action avancée de 35 %.",
+      "sim": "turn : fwd(0,35) après la renforcée. +1 Inspiration non codée.",
+      "statut": "approche",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Porte vers l'été",
+      "jeu": "Compétence +2 niveaux, talent +2 niveaux (15 max).",
+      "sim": "nv() : 70 → 77 %, 80 → 88 %, talent 8 → 8,8 %…",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Seizième clé",
+      "jeu": "VIT des persos d'Érudition de l'équipe +12 %.",
+      "sim": "hertaE4 : changerVit(+0,12 × VIT de base) pour tous les « Mage » au départ.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Pilule de vérité amère",
+      "jeu": "Ultime +2 niveaux, ATQ normale +1 niveau.",
+      "sim": "nv() : 200 → 216 %, 100 → 110 %.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Appât de la réponse",
+      "jeu": "PÉN de RÉS glace +20 % ; ultime +140 % / 250 % / 400 % selon 3+ / 2 / 1 ennemis.",
+      "sim": "hertaUlt : +1,4 au multiplicateur (cas 3 ennemis) et res_pen 0,2.",
+      "statut": "approche",
+      "note": "Toujours +140 % (cas 3 ennemis) ; pas de +250 % / +400 % quand il reste 2 / 1 ennemi.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Max 220. ATQ +20, compétence +30, renforcée +30, ultime +5. Gains par traces : +3 par cible touchée.",
+      "sim": "energy 110 au départ (50 %) ; +20 / +30 / +30 ; ultime → 5.",
+      "statut": "approche",
+      "note": "Énergie des attaques alliées (A2) absente : l'ultime est plus lent que dans le jeu.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "inspiration",
+      "groupe": "Particularités",
+      "titre": "Inspiration",
+      "jeu": "1 Inspiration après l'ultime (4 max), 1 consommée par compétence renforcée ; E2 : +1 au départ.",
+      "sim": "buffs.enh = 2 : « renforcé 2 tours » décompté par tour de Herta (basique comprise), jamais consommé.",
+      "statut": "faux",
+      "note": "À E0 : 1 seule renforcée après l'ultime dans le jeu, 2 tours renforcés dans le simulateur (et perdus si pas de PC). À corriger avec un compteur a.inspiration.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 99.",
+      "sim": "VIT_ATQ.theherta = 99.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    }
+  ],
+  "maj": "2026-12-14"
+}

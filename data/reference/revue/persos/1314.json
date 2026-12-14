@@ -1,0 +1,184 @@
+{
+  "id": "1314",
+  "nom": "Jade",
+  "cleSim": "jade",
+  "maj": "2026-12-14",
+  "resume": "Chasse quantique (5 étoiles) : fait d'un allié un Agent de recouvrement de dettes dont chaque attaque donne des charges à Jade et ajoute un coup ; à 8 charges, ATQ de suivi sur tous, qui fait monter ses DGT CRIT (Bien hypothéqué). Le simulateur modélise toute la boucle, mais le coup additionnel de l'Agent ne profite ni du Bien hypothéqué ni des CRIT / DÉF / PÉN de Jade, et le talent n'est pas monté par E3.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Revers de fortune",
+      "jeu": "DGT quantiques de 90 % de l'ATQ (niveau 6) sur un ennemi et 30 % sur les adjacents. Énergie +20. Robustesse : 10 sur la cible, 5 sur chaque adjacent. Jade gagne 1 charge par ennemi touché.",
+      "sim": "battle.js KITS.jade.turn : 90 % sur le boss (robustesse 10) et 30 % (1/3) sur L et R (robustesse 5), jadeOpts (DGT CRIT +2,4 %/cumul, CRIT E2, DÉF E4, PÉN E6), +3 charges fixes (jadeCharge(s, a, 3)), +20 énergie, +1 PC.",
+      "statut": "approche",
+      "note": "Le nombre de charges est fixé à 3 quel que soit le nombre d'ennemis réellement touchés (exact face à 3 emplacements).",
+      "source": "texte du jeu + AvatarSkillConfig 131401 (SPBase 20, robustesse 10 / 5)"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Contrat d'acquisition",
+      "jeu": "Transforme un allié en Agent de recouvrement de dettes : VIT +30 pendant 3 tours. Quand l'Agent attaque : 1 coup additionnel quantique de 25 % de l'ATQ de Jade sur chaque ennemi touché, et il perd 2 % de ses PV max (1 PV minimum). Jade ne reçoit pas la VIT ni la perte de PV si elle est Agent. Jade ne peut pas utiliser sa compétence tant qu'un Agent existe. La durée baisse de 1 au début de chaque tour de Jade. Énergie +30, coût 1 PC.",
+      "sim": "battle.js KITS.jade.turn : Agent = sundayTarget (le DPS), g.agentT = 3, VIT +nv(a, 30), +30 énergie, 1 PC ; interdit tant que g.agent existe ; durée −1 au début de chaque tour de Jade. battle.js ~l.1440 : à chaque attaque de l'Agent, un seul coup de 25 % × nombre de cibles sur la 1re cible, −2 % de ses PV max, +1 charge par cible.",
+      "statut": "faux",
+      "note": "Le coup additionnel est lancé sans jadeOpts : il n'a pas les DGT CRIT du Bien hypothéqué (+2,4 %/cumul), ni E2 (CRIT), E4 (DÉF ignorée), E6 (PÉN). Voir ecarts/1314.md. Le reste (VIT, durée, perte de PV, blocage) est exact.",
+      "source": "texte du jeu + AvatarSkillConfig 131402"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Pacte de l'abîme",
+      "jeu": "DGT quantiques de 240 % de l'ATQ à tous les ennemis. Renforce le suivi du talent : multiplicateur +80 %, 2 fois. Énergie : coût 140, rend 5. Robustesse 20 sur chaque ennemi.",
+      "sim": "battle.js jadeUlt : 240 % sur AOE(20) avec jadeOpts, +3 charges, renfSuivi = 2 (suivi 120 % + 80 %), E4 : buffs.jadeE4 = 4, énergie remise à 5.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 131403"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Crocs ravageurs",
+      "jeu": "1 charge par ennemi touché par une attaque de Jade ou de l'Agent. À 8 charges : consomme 8 charges et lance une ATQ de suivi de 120 % de l'ATQ sur tous les ennemis (sans charge). Jade gagne alors 5 Bien hypothéqué (DGT CRIT +2,4 % chacun, 50 cumuls max). Énergie +10 et robustesse 10 par ennemi.",
+      "sim": "battle.js jadeCharge : à ≥ 8 charges, retire 8 et lance nv(a, 1.2, « Talent ») (+80 % si renforcé) sur AOE(10) avec jadeOpts, puis +5 Bien (jadeBien, 50 max). Bien : DGT CRIT +0,024 × cumuls (valeur fixe dans jadeOpts).",
+      "statut": "approche",
+      "note": "Le suivi ne rend pas les 10 énergie du jeu (SPBase 10, AvatarSkillConfig 131404). Le 2,4 % par cumul est figé : avec E3 (talent niveau 12) il passe à 2,64 %, que le code n'applique pas.",
+      "source": "texte du jeu + AvatarSkillConfig 131404"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Vision de prédateur",
+      "jeu": "Obéissance aveugle sur les ennemis proches ; à l'entrée en combat : DGT quantiques de 50 % de l'ATQ à tous les ennemis, et Jade gagne 15 Bien hypothéqué.",
+      "sim": "battle.js tableau des techniques, jade : techDgt 0,5 sur tous, u.bien += 15 (50 max).",
+      "statut": "exact",
+      "note": "Les 15 cumuls sont ajoutés directement (sans le bonus d'ATQ de A6), cohérent avec le texte A6 (« via le talent »).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Accord de rachat",
+      "jeu": "+1 Bien hypothéqué quand un ennemi entre en combat. +3 Bien hypothéqué au début du tour de l'Agent.",
+      "sim": "battle.js make : jadeBien(u, 3) (3 ennemis) ; debutTour ~l.2212 : +3 au début du tour de l'Agent.",
+      "statut": "approche",
+      "note": "Ces cumuls passent par jadeBien, donc donnent aussi l'ATQ de A6 alors que le texte dit « obtenu via le talent » : léger excès d'ATQ.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Dépôt de garantie",
+      "jeu": "L'action de Jade est avancée de 50 % en début de combat.",
+      "sim": "battle.js make : u.av *= 0,5.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Gage d'exception",
+      "jeu": "Chaque cumul de Bien hypothéqué obtenu via le talent donne +0,5 % d'ATQ à Jade.",
+      "sim": "battle.js jadeBien : a.atk += 0,005 × cumuls gagnés × ATQ de base.",
+      "statut": "approche",
+      "note": "S'applique aussi aux cumuls de A2 (voir ci-dessus) ; à vérifier si ces cumuls comptent « via le talent » en jeu.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "DGT quantiques +22,4 % (3,2 + 3,2 + 4,8 + 4,8 + 6,4), ATQ +18 % (4 + 6 + 8), RÉS aux effets +10 % (4 + 6).",
+      "sim": "profils.js ajusterMineures : applique nœud par nœud l'écart entre le panneau du jeu et les cases cochées (ATQ/PV/DÉF % sur la base du perso, DGT élémentaires du type du perso, VIT, RUP, etc.). Données : traces-jeu.js.",
+      "statut": "exact",
+      "source": "traces-jeu.js TRACES_JEU[1314]"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Altruisme négociable",
+      "jeu": "DGT du suivi du talent +32 %. Quand l'Agent attaque et touche 1 ou 2 ennemis : Jade gagne 1 ou 2 charges de plus.",
+      "sim": "battle.js jadeCharge : dmg_bonus 0,32 si E(a, 1). Les charges supplémentaires de l'Agent ne sont pas codées.",
+      "statut": "approche",
+      "note": "Charges supplémentaires absentes : le suivi se déclenche moins vite (impact moyen).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Moralité sous caution",
+      "jeu": "CRIT de Jade +18 % à 15 cumuls de Bien hypothéqué ou plus.",
+      "sim": "battle.js jadeOpts : cr_bonus 0,18 si E(a, 2) et bien ≥ 15, sur ATQ normale, ultime, suivi (pas sur le coup additionnel de l'Agent).",
+      "statut": "approche",
+      "note": "Manque sur le coup additionnel de l'Agent.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Honnêteté hypothéquée",
+      "jeu": "Compétence +2 niveaux et talent +2 niveaux (max 15).",
+      "sim": "nv() sur les multiplicateurs (25 % de l'Agent, 120 % du suivi, VIT). Le bonus de DGT CRIT par cumul (2,4 %) n'est pas monté (2,64 % attendu).",
+      "statut": "approche",
+      "note": "Voir « talent ». Impact faible à moyen à E3+.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Acompte décisif",
+      "jeu": "Après l'ultime : les DGT de Jade ignorent 12 % de la DÉF pendant 3 tours.",
+      "sim": "battle.js jadeUlt : buffs.jadeE4 = 4 ; jadeOpts : def_ign 0,12. Non appliqué au coup additionnel de l'Agent.",
+      "statut": "approche",
+      "note": "Voir ecarts/1314.md (même cause que pour la compétence).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Abolition de l'espoir",
+      "jeu": "Ultime +2 niveaux, ATQ normale +1 niveau (max 15 / 10).",
+      "sim": "nv() (types « Ultra » et « Normal »).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Équité sous condition",
+      "jeu": "PÉN de RÉS quantique +20 % quand un Agent est sur le terrain. Jade bénéficie elle-même de l'effet Agent.",
+      "sim": "battle.js jadeOpts : res_pen 0,2 si E(a, 6) et g.agent. Jade n'est jamais Agent : pas de coup additionnel ni de charges par ses propres attaques (hook l.1442 : réservé à g.agent).",
+      "statut": "approche",
+      "note": "Jade-Agent absent (E6 seulement) ; la PÉN est ok pour ses coups directs, pas pour le coup additionnel de l'Agent.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 140. ATQ normale +20, compétence +30, ultime +5, suivi du talent +10.",
+      "sim": "unit() : démarre à 70, coût 140. +20 / +30 / ultime remet à 5. Alliés vivants +10 chaque fois que le boss attaque (battle.js ~l.1837). Le suivi ne rend pas d'énergie.",
+      "statut": "approche",
+      "note": "Énergie du suivi absente (impact moyen : 10 par suivi). Gain en recevant un coup : forfait de 10 pour tous.",
+      "source": "AvatarConfig 1314 / AvatarSkillConfig"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse de base",
+      "jeu": "VIT 103.",
+      "sim": "battle.js VIT_ATQ : jade: [103, true].",
+      "statut": "exact",
+      "source": "persos.json base80"
+    },
+    {
+      "cle": "agent",
+      "groupe": "Particularités",
+      "titre": "Choix de l'Agent",
+      "jeu": "Le joueur choisit l'allié.",
+      "sim": "sundayTarget(s, a) : priorité aux DPS (PRIORITE_DPS). Jade relance la compétence dès que l'Agent a expiré et qu'il y a un PC.",
+      "statut": "approche",
+      "note": "Politique du simulateur, pas une règle du jeu.",
+      "source": "battle.js KITS.jade.turn"
+    }
+  ]
+}

@@ -81,6 +81,23 @@ def remplir(texte, params):
 
 ELEM = {"Physical": "phys", "Fire": "fire", "Ice": "ice", "Thunder": "light", "Wind": "wind", "Quantum": "quantum", "Imaginary": "imag"}
 
+# Le jeu omet DamageType sur une partie des coups (valeur par défaut non écrite) : l'élément est alors
+# lu dans le texte, seulement pour les coups actifs (« Inflige des DGT … », « Retarde … et inflige … »).
+ELEM_TEXTE = [("physiques", "phys"), ("de feu", "fire"), ("de glace", "ice"), ("de foudre", "light"), ("de vent", "wind"), ("quantiques", "quantum"), ("imaginaires", "imag")]
+
+
+def elem_du_texte(texte):
+    t = texte or ""
+    if re.search(r"en cas de coup fatal", t):
+        return None
+    if not re.match(r"(Inflige(nt)? (immédiatement )?des DGT|Retarde l'action[^.]*inflige|Tous les Échos[^.]*infligent)", t):
+        return None
+    for mot, el in ELEM_TEXTE:
+        if re.search(r"DGT " + mot, t):
+            return el
+    return None
+
+
 MT = {m["MonsterTemplateID"]: m for m in charger("MonsterTemplateConfig")}
 SKM = {k["SkillID"]: k for k in charger("MonsterSkillConfig")}
 
@@ -107,7 +124,7 @@ def competence(sid):
     return {
         "id": sid,
         "nom": txt(k.get("SkillName")),
-        "elem": ELEM.get(k.get("DamageType"), k.get("DamageType")),
+        "elem": ELEM.get(k.get("DamageType"), k.get("DamageType")) or elem_du_texte(texte),
         "params": [round(V(x), 4) for x in k.get("ParamList", [])],
         "energie": V(k.get("SPHitBase")) or 0,
         "retard": V(k.get("DelayRatio")) or 1,

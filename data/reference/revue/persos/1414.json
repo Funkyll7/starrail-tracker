@@ -1,0 +1,180 @@
+{
+  "id": "1414",
+  "nom": "Dan Heng • Permansor Terrae",
+  "cleSim": "danhengpt",
+  "resume": "Soutien-bouclier (Préservation, physique) : désigne un Alter ego (le DPS) et invoque le Draco spiritus (VIT 165) qui protège et, après l'ultime, attaque. Modélisé finement (cumul de boucliers plafonné à 300 %, Draco comme vraie unité, eidolons E1 à E6). Écarts : l'avance et l'énergie de l'A4 et les 40 % supplémentaires de l'A6 ne dépendent pas de leur trace ; le choix de redésigner l'Alter ego est simplifié.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Aegis Vitae",
+      "jeu": "Physique 100 % ATQ sur 1 ennemi (niv. 6 ; 110 % avec E3). Énergie +20. Robustesse 30 (10).",
+      "sim": "battle.js KITS.danhengpt.turn : sans compétence jouée, hit(1,0 × ATQ, rob. 10, \"basic\"), +1 PC, +20 énergie.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Terre, mère de vie",
+      "jeu": "1 PC. Désigne l'Alter ego (dernière cible) et accorde à tous un bouclier de 20 % ATQ + 400 pendant 3 tours (niv. 10 ; 23 % + 512,5 au niv. 12) ; les boucliers de DHPT se cumulent jusqu'à 300 % du bouclier de la compétence. Énergie +30. Pas de robustesse.",
+      "sim": "dhComp : dhAlter (Alter ego = sundayTarget : le DPS prioritaire ; crée Draco VIT 165), dhBouclier(0,2 × ATQ + 400) à tous, plafond 3 × bouclier de compétence, cibler(…), +30 énergie. turn : compétence seulement si pas d'Alter ego ou si le plus petit bouclier < 20 % ATQ + 400, sinon ATQ normale.",
+      "statut": "approche",
+      "note": "Durée des boucliers (3 tours) non décomptée : ils sont rafraîchis en continu. Le choix de l'Alter ego et le moment de la compétence sont des règles du simulateur.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Lumière absolue du dragon",
+      "jeu": "Physique 300 % ATQ à tous (niv. 10 ; 330 % avec E3) + bouclier 20 % ATQ + 400 à tous. Renforce le Draco : quand il agit, ATQ de suivi 80 % ATQ de DHPT sur tous + DGT additionnels du type de l'Alter ego = 80 % ATQ de l'Alter ego sur tous ; fin après 2 actions du Draco. Coût 135, énergie rendue 5. Robustesse 60 (20).",
+      "sim": "dhUlt : énergie → 5, hit 3,0 × ATQ AOE rob. 20 (\"ult\"), boucliers, dracoRenf = 2 (E2 : 4), E1 : +1 PC et g.dhE1 = 3, E6 : hit 3,3 × ATQ de l'Alter ego sur tous, mom(), tribbieFua().",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Formes de vertu manifestes",
+      "jeu": "Quand un allié devient Alter ego, invoque le Draco spiritus (VIT initiale 165). Quand le Draco agit : dissipe 1 malus de chaque allié, bouclier 10 % ATQ + 200 pendant 3 tours à tous (cumul ≤ 300 % de celui de la compétence). Disparaît si DHPT ou l'Alter ego tombe. (niv. 10 ; 11,5 % + 256,25 au niv. 12).",
+      "sim": "unité « draco » (KITS.draco) : VIT 165, dhBouclier(0,1 × ATQ + 200) à tous à chaque action ; Draco avance de 15 % quand l'Alter ego attaque.",
+      "statut": "approche",
+      "note": "Dissipation de malus et disparition non simulées (aucun malus allié ici). Draco n'a pas de VIT modifiée par les buffs.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Fissures terrestres",
+      "jeu": "Devient l'Alter ego, étourdit les ennemis 10 s ; au début du combat, utilise une fois la compétence sur l'Alter ego sans PC.",
+      "sim": "TECHNIQUES.danhengpt : dhComp(s, u) (bouclier, Alter ego, Draco, +30 énergie).",
+      "statut": "exact",
+      "note": "Le +30 énergie de cette compétence gratuite n'est pas confirmé.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Élégance",
+      "jeu": "ATQ de l'Alter ego +15 % de l'ATQ de DHPT à l'utilisation de la compétence.",
+      "sim": "dhAlter : ae.atk += 0,15 × ATQ de DHPT (une seule fois, retiré au changement d'Alter ego).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Exubérance",
+      "jeu": "Début du combat : action de DHPT avancée de 40 %. Quand l'Alter ego attaque : +6 énergie à DHPT et action du Draco avancée de 15 %.",
+      "sim": "make : av × 0,6 si T(2). battle.js hit() (≈ l.1252) : si attack et owner = Alter ego : gain(dh, 6) et fwd(draco, 0,15) — sans test de la trace.",
+      "statut": "faux",
+      "note": "L'énergie et l'avance du Draco sont accordées même si la trace A4 est décochée (hit() ne teste pas T(dh, 2)). Se déclenche par appel de hit() (multi-coups : plusieurs fois par action).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Magnificence",
+      "jeu": "Quand le Draco agit : bouclier 5 % ATQ + 100 à l'allié au plus petit bouclier. Boucliers cumulables jusqu'à 300 %. Draco renforcé : +1 instance de DGT additionnels = 40 % ATQ de l'Alter ego (son type) sur la cible aux PV les plus élevés.",
+      "sim": "KITS.draco.turn : bouclier au plus bas si T(3) ; DGT additionnels 0,4 × ATQ de l'Alter ego sur le boss quand renforcé — SANS test de T(3).",
+      "statut": "faux",
+      "note": "Les 40 % supplémentaires sont infligés même si la trace est décochée ; la cible aux PV les plus élevés = « boss ».",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "ATQ +28 %, DÉF +22,5 %, VIT +5.",
+      "sim": "profils.js ajusterMineures ; TRACES_JEU : atk 28 / def 22,5 / spd 5.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Mue des écailles antiques",
+      "jeu": "Ultime : +1 PC et PÉN de RÉS (tous types) de l'Alter ego +18 % 3 tours.",
+      "sim": "dhUlt : gagnePC ; g.dhE1 = 3 ; hit() l.1109 : pen +0,18 pour l'Alter ego ; décompté à chaque tour de DHPT.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Garde des pionniers",
+      "jeu": "Draco renforcé : 2 actions de plus (4) ; après l'ultime, action du Draco avancée de 100 % ; DGT additionnels de l'Alter ego et boucliers du Draco renforcé à 200 %.",
+      "sim": "dhUlt : dracoRenf = 4, draco.av = 0 ; KITS.draco : fois = 2 (boucliers et DGT additionnels de 80 %).",
+      "statut": "approche",
+      "note": "Le doublement n'est pas appliqué aux 40 % de l'A6 (le texte parle de « DGT additionnels » en général : à confirmer).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Berceau des mondes",
+      "jeu": "Ultime +2 niveaux, ATQ normale +1.",
+      "sim": "nv() : 300 → 330 %, 100 → 110 %.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Votre refuge, je serai",
+      "jeu": "DGT subis par l'Alter ego −20 %.",
+      "sim": "reducSubie l.1977 : ×0,8 si Alter ego et E4.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Longue est la Voie de la Permanence",
+      "jeu": "Compétence +2 niveaux, talent +2 niveaux.",
+      "sim": "nv() : bouclier 20 % + 400 → 23 % + 512,5 ; Draco 10 % + 200 → 11,5 % + 256,25.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Rêve d'une nature absolue",
+      "jeu": "Avec un Alter ego : DGT subis par les ennemis +20 % ; DÉF de l'Alter ego ignorée 12 % ; ultime : DGT additionnels de l'Alter ego 330 % ATQ à tous.",
+      "sim": "make : g.vulnGen +0,2 ; hit() l.1110 : ign +0,12 pour l'Alter ego ; dhUlt : hit 3,3 × ATQ de l'Alter ego, AOE rob. 0.",
+      "statut": "approche",
+      "note": "Vulnérabilité +20 % appliquée dès le début du combat, même sans Alter ego désigné.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Max 135. ATQ +20, compétence +30, ultime +5 ; +6 par attaque de l'Alter ego (A4).",
+      "sim": "energy 67 (50 %) ; +20 / +30 ; ultime → 5 ; +6 via hit().",
+      "statut": "approche",
+      "note": "Voir A4 (trace non testée).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 97 ; Draco VIT 165.",
+      "sim": "VIT_ATQ.danhengpt = 97 ; Draco spd 165.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ordre",
+      "groupe": "Particularités",
+      "titre": "Ordre des actions Draco / ultime",
+      "jeu": "Après l'ultime (E2), le Draco avance de 100 % ; Draco avancé de 15 % à chaque attaque de l'Alter ego.",
+      "sim": "dhUlt : draco.av = 0 (E2). fwd(draco, 0,15) par appel de hit() de l'Alter ego.",
+      "statut": "approche",
+      "note": "L'avance de 15 % est appliquée par appel de hit() et non par action de l'Alter ego.",
+      "source": "texte du jeu"
+    }
+  ],
+  "maj": "2026-12-14"
+}

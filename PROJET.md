@@ -1121,6 +1121,15 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Simulation, Achéron Ex « Regard omniscient » (params 3 / 1 / 1 / 0,8) : après l'attaque d'un coéquipier sur la cible principale tant qu'Achéron a du Rêve flétri (Étreinte écarlate non suivie cible par cible), ATQ de suivi 300 % à tous + 6 × 80 % aléatoires, comptée comme DGT d'ultime (pas d'ATQ de suivi), trace Abîme comprise ; +1 Rêve flétri ; 1 fois par tour, remise à zéro au début du tour d'Achéron. Robustesse retirée non publiée : 10 par ennemi supposés. Mesure AS nœud 2, Achéron/Jiaoqiu/Pela/Aventurine : score médian 193 → 263. Jing Yuan et Dan Heng • IL Ex : texte seulement, non simulés.
 - Fiche perso : bouton « Retirer » (pied de fiche, avec confirmation) qui enlève le perso du compte (pierre tombale, comme l'ancien éditeur).
 
+### 1.65.0 — Page Savoir (revue jeu / simulateur) et premières corrections
+- Page « Savoir » (assets/js/ui/savoir.js) : Mécaniques du jeu, Bestiaire, Kits des persos, Mes croix ✗. Chaque fiche (data/reference/revue/{persos,ennemis}/<id>.json, mecaniques.json, index par tools/index_revue.mjs qui vérifie aussi la forme) liste les capacités : texte du jeu, ce que fait le simulateur, statut (exact / approché / absent / écart / info), note, source. Rendu commun dans revue.js ; onglet « Kit » dans la fiche perso. Une case par capacité pose une croix rouge ✗ « faux, différent du jeu » avec une note facultative : stockée dans le compte (signalements, clé « perso:<id>:<capacité> », « ennemi:… », « meca:… »), fusionnée par date comme le reste.
+- Fiches écrites par des relectures parallèles (modèle Sonnet) qui lisent le texte du jeu, les tables brutes, le code et le web ; écarts détaillés hors dépôt, corrigés au fur et à mesure.
+- Ennemis : la table MonsterSkillConfig omet DamageType sur une partie des coups ; extraire_modes.py lit alors l'élément dans le texte des coups actifs (« Inflige des DGT physiques… »). 38 coups corrigés, dont les attaques physiques du Voleur de flammes (Mémoire du chaos 1037) et d'Asat Pramad que le simulateur écartait (elem null).
+- Hoolay : ordre des coups du fichier d'IA du jeu (phase 1 Lame, Tranchant, Lame, Décimation ; phase 2 Ravage, Tranchant, Lame, Tranchant, Lame, Décimation) et Ravage de la terre (retard de 20 % de tous les persos + 30 % ATQ foudre à tous).
+- Kafka : une seule ATQ de suivi par attaque d'un coéquipier (avant : une par coup, une attaque en plusieurs coups vidait les 2 activations) ; activation rendue après l'ultime seulement avec la trace A6.
+- Luciole (version renforcée) : rupture extrême 100 % / 150 % aux seuils 150 % / 300 % (avant 35 % / 50 %) ; l'efficacité de Rupture de l'attaque renforcée compte aussi contre une cible en Rupture.
+- Mesure Mémoire du chaos 1036 stellaire à F = 1 : Kafka 4 cycles (réel 3), Louve Niv. 999 5 (réel 3), Phaénon 10 (réel 7).
+
 ## 9. Limites connues
 
 - Mode rencontre : mécaniques propres à chaque boss non modélisées (invocations comme les bras,

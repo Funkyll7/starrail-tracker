@@ -1,0 +1,163 @@
+{
+ "id": "401403604",
+ "nom": "Guide de la putréfaction",
+ "groupe": "Apocalypse — saison actuelle 3022",
+ "sous": "nœud 2",
+ "maj": "2026-12-14",
+ "resume": "Guide de la putréfaction : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Niv. 90 (401403604@90.1.97) : PV 29696933, ATQ 662.8, DÉF 1100, VIT 190.08, robustesse 800, faiblesses ice, wind, quantum, imag, RÉS élémentaires {\"phys\": 0.2, \"fire\": 0.2, \"light\": 0.2}, RÉS effets 40 %, RÉS contrôles {\"STAT_CTRL\": 0.5}. 2 phase(s) d'après PhaseList.",
+   "sim": "Lues telles quelles dans ennemis.json (classe Ennemi, battle.js ~10399) ; PV × calage par mode (calage.json) ; chaque phase = barre pleine de même PV.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-401403601",
+   "groupe": "Coups",
+   "titre": "Poigne des déchus",
+   "jeu": "Inflige des DGT quantiques à une cible alliée. Si le Guide de la putréfaction est dans l'état Parfum de mort, inflige également des DGT d'atrophie quantiques. Paramètres du jeu [4, 0.15] ; élément quantum ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 5.",
+   "sim": "attaqueEnnemie : ATQ × 4 × DÉF/RÉS de l'allié ; énergie donnée 5 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-401403602",
+   "groupe": "Coups",
+   "titre": "Repos des âmes éternel",
+   "jeu": "Inflige des DGT quantiques massifs à toutes les cibles, avec les dégâts répartis de manière équitable entre toutes les unités cibles. Si le Guide de la putréfaction est dans l'état Parfum de mort, inflige également des DGT d'atrophie quantiques à chaque cible. Paramètres du jeu [12, 0.15] ; élément quantum ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 5.",
+   "sim": "attaqueEnnemie : ATQ × 12 × DÉF/RÉS de l'allié ; énergie donnée 5 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-401403603",
+   "groupe": "Coups",
+   "titre": "Adieu aux défunts",
+   "jeu": "Inflige des DGT d'atrophie quantiques à 3 cibles aléatoires. Paramètres du jeu [0.3] ; élément quantum ; cible aleatoire ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 5.",
+   "sim": "attaqueEnnemie : ATQ × 0.3 × DÉF/RÉS de l'allié ; énergie donnée 5 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-401403604",
+   "groupe": "Passifs et phases",
+   "titre": "Amertume de la mort tardive",
+   "jeu": "Dissipe la Rupture de faiblesse de tous les Longs bras de la miséricorde en Rupture de faiblesse, restaure toute leur robustesse et les fait agir immédiatement. Paramètres du jeu [] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 5.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-401403605",
+   "groupe": "Coups",
+   "titre": "Mort dans la souffrance",
+   "jeu": "Entre dans l'état Parfum de mort et inflige des DGT d'atrophie quantiques massifs à tous les personnages ciblés. Paramètres du jeu [0.05, 1.2, 2, 5] ; élément quantum ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 5.",
+   "sim": "attaqueEnnemie : ATQ × 0.05 × DÉF/RÉS de l'allié ; énergie donnée 5 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "coup-401403606",
+   "groupe": "Coups",
+   "titre": "Morts sans fin",
+   "jeu": "Inflige des DGT d'atrophie quantiques à toutes les cibles. Inflige des dégâts fatals aux cibles dans l'état Râle d'agonie. Paramètres du jeu [0.8] ; élément quantum ; cible tous ; phases [2] ; énergie donnée par coup touché (SPHitBase) 5.",
+   "sim": "attaqueEnnemie : ATQ × 0.8 × DÉF/RÉS de l'allié ; énergie donnée 5 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "statut": "approche"
+  },
+  {
+   "cle": "passif-401403607",
+   "groupe": "Passifs et phases",
+   "titre": "Rêve de mort imminente",
+   "jeu": "Réduit les DGT initiaux subis par cette unité, et fait entrer dans l'état Protection de robustesse. Chaque fois qu'une cible perd des PV, elle accumule de la Bulle de désespoir. Lorsque la Bulle de désespoir atteint sa limite maximum, cette unité entre dans l'état Parfum de mort. Dans cet état, supprime l'état Réduction de DGT subis et l'état Protection de robustesse de cette unité. Quand l'effet Parfum de mort est dissipé, cette unité subit des DGT et tombe directement en état de Rupture de faiblesse. Paramètres du jeu [1, 0.8, 0.2, 1, 0, 5] ; élément aucun ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "passif-401403608",
+   "groupe": "Passifs et phases",
+   "titre": "Tu ne peux t'arrêter devant la mort",
+   "jeu": "Lorsque le Guide de la putréfaction ou le Long bras de la miséricorde touche une cible alliée avec une capacité, applique à la cible un état de dégâts sur la durée qui ne peut pas être dissipé. Dans cet état, plus le pourcentage de PV de la cible est élevé, plus elle subit de DGT. Paramètres du jeu [0.3, 0.3, 0, 0.15, 0.9] ; élément aucun ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-401403609",
+   "groupe": "Passifs et phases",
+   "titre": "Capacité 401403609 (sans nom dans le jeu)",
+   "jeu": " Paramètres du jeu [0.5, 1, 1.5] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-401403610",
+   "groupe": "Passifs et phases",
+   "titre": "Capacité 401403610 (sans nom dans le jeu)",
+   "jeu": " Paramètres du jeu [] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-401403611",
+   "groupe": "Passifs et phases",
+   "titre": "Capacité 401403611 (sans nom dans le jeu)",
+   "jeu": " Paramètres du jeu [] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-401403612",
+   "groupe": "Passifs et phases",
+   "titre": "Capacité 401403612 (sans nom dans le jeu)",
+   "jeu": " Paramètres du jeu [0.2, 0.05] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-401403613",
+   "groupe": "Passifs et phases",
+   "titre": "Capacité 401403613 (sans nom dans le jeu)",
+   "jeu": " Paramètres du jeu [40, 20, 4, 0.1] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "passif-401403614",
+   "groupe": "Passifs et phases",
+   "titre": "Combat à mort",
+   "jeu": "Applique l'état Surcharge à toutes les cibles en combat. Réduit considérablement l'efficacité de Rupture de faiblesse et les DGT infligés par les cibles dans l'état Râle d'agonie. De plus, Si les cibles demeurent dans l'état Râle d'agonie pendant un certain nombre de tours consécutifs, elles subissent un coup fatal. Paramètres du jeu [2, 0.9, 0.5] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "passif-401403615",
+   "groupe": "Passifs et phases",
+   "titre": "Représailles de flétrissure",
+   "jeu": "Lorsque le Guide de la putréfaction est dans l'état Rêve de mort, accorde Représailles corrosives au Long bras de la miséricorde. Paramètres du jeu [600] ; élément aucun ; cible autre ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "passif-401403616",
+   "groupe": "Passifs et phases",
+   "titre": "Abîme dévoreur d'éclat",
+   "jeu": "Le Guide de la putréfaction n'a aucune faiblesse. Lorsque le Long bras de la miséricorde est en état de Rupture de faiblesse, sa faiblesse initiale est ajoutée à toutes les autres cibles ennemies jusqu'à ce que le Long bras de la miséricorde quitte l'état de Rupture de faiblesse. Paramètres du jeu [] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "IA / ordre des coups",
+   "jeu": "Fichier d'IA Monster_W4_Pollux_00_IF_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP Monster_W4_Pollux_00_IF_DecisionGroup_Phase1_Normal\nDECISION UseSkill01 | mod:OneMore\n  USE Skill01\nDECISION UseSkill03 | and(NOT mod:OneMore, AIFlag Equal 1)\n  SetDynamicValue {}\n  USE Skill03\nDECISION UseSkill02 | and(NOT mod:OneMore, AIFlag Equal 2)\n  SetDynamicValue {}\n  USE Skill02\nGROUP Monster_W4_Pollux_00_IF_DecisionGroup_Phase1_Strengthen\nDECISION UseSkill01 | mod:OneMore\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"CasterSummonedMinions\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByContainBehaviorFlag\", \"TargetType\n   THEN\n      IF AIFlagSkill04 Equal 0\n       THEN\n          SetDynamicValue {}\n          USE Skill04\n       ELSE\n          SetDynamicValue {}\n          USE Skill01\n   ELSE\n      SetDynamicValue {}\n      USE Skill01\nDECISION UseSkill03 | and(NOT mod:OneMore, AIFlag Equal 1)\n  SetDynamicValue {}\n  USE Skill03\nDECISION UseSkill02 | and(NOT mod:OneMore, AIFlag Equal 2)\n  SetDynamicValue {}\n  USE Skill02\nGROUP Monster_W4_Pollux_00_IF_DecisionGroup_Phase2_Normal\nDECISION UseSkill01 | mod:OneMore\n  USE Skill01\nDECISION UseSkill03 | and(NOT mod:OneMore, AIFlag Equal 1)\n  SetDynamicValue {}\n  USE Skill03\nDECISION UseSkill02 | and(NOT mod:OneMore, AIFlag Equal 2)\n  SetDynamicValue {}\n  USE Skill02\nGROUP Monster_W4_Pollux_00_IF_DecisionGroup_Phase2_Strengthen\nDECISION UseSkill06 | AIFlag Equal 3\n  IF mod:MMonster_W4_Pollux_00_IF_UltraReadyMark\n   THEN\n      SetDynamicValue {}\n      USE Skill01\n   ELSE\n      SetDynamicValue {}\n      USE Skill06\nDECISION UseSkill01 | mod:OneMore\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"CasterSummonedMinions\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByContainBehaviorFlag\", \"TargetType\n   THEN\n      IF AIFlagSkill04 Equal 0\n       THEN\n          SetDynamicValue {}\n          USE Skill04\n       ELSE\n          SetDynamicValue {}\n          USE Skill01\n   ELSE\n      SetDynamicValue {}\n      USE Skill01",
+   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
+   "statut": "faux",
+   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+  },
+  {
+   "cle": "boss-json",
+   "groupe": "Particularités",
+   "titre": "Mécaniques modélisées à la main (boss.json)",
+   "jeu": "PV partagés avec les 2 Longs bras ; Rêve de mort : réduction des DGT initiaux et Protection de robustesse ; Bulle de désespoir (+ quand les persos perdent des PV) → Parfum de mort (VIT +, réduction levée) ; quand Parfum de mort se dissipe, Rupture directe. Surcharge (PV ≥ 1, Râle d'agonie : DGT et efficacité de Rupture réduits, coup fatal après N tours). Longs bras en Rupture : leur faiblesse s'ajoute à tous.",
+   "sim": "Champs boss.json : simule. simule = non (Ombre : modèle du boss d'Ombre)",
+   "statut": "absent"
+  }
+ ]
+}

@@ -1,0 +1,171 @@
+{
+  "id": "1223",
+  "nom": "Moze",
+  "cleSim": "moze",
+  "resume": "DPS foudre (Chasse) en état Retrait : il marque une Proie et attaque quand les alliés la frappent. Le simulateur le simplifie fortement : la compétence lance directement 2 suivis de 160 % et pose une Proie de 3 tours ; les DGT additionnels de 30 % par attaque alliée, la charge, le Retrait et le suivi de l'ultime ne sont pas simulés.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Dague volante",
+      "jeu": "Foudre 100 % ATQ sur 1 ennemi (niv. 6 ; 110 % avec E5). Énergie +20. Robustesse 30 (10 simulateur).",
+      "sim": "battle.js KITS.moze.turn : sans PC, hit(1,00 × ATQ, rob. 10, kind \"basic\"), +1 PC, +20 énergie.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Frappe de l'aigle",
+      "jeu": "Désigne une Proie (cible unique) : foudre 150 % ATQ (niv. 10 ; 165 % avec E5) ; gagne 9 points de charge. Impossible si aucun autre perso n'est en état de combattre (la Proie est dissipée). 1 PC. Énergie +30. Robustesse 60 (20 simulateur).",
+      "sim": "battle.js KITS.moze.turn : depensePC ; hit 1,5 × ATQ (rob. 20, kind \"skill\") ; s.g.proie = 3 (3 de ses tours) ; +30 énergie ; puis 2 suivis immédiats (voir talent). La charge (9) n'existe pas.",
+      "statut": "approche",
+      "note": "La Proie dure 3 tours de Moze au lieu de « jusqu'à charge 0 » ; pas de charge. Ne gère pas « seul sur le terrain ».",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Perforation des ténèbres",
+      "jeu": "Foudre 270 % ATQ sur 1 ennemi (niv. 10 ; 291,6 % avec E3) et déclenche l'ATQ de suivi du talent sur cette cible (relancée sur un ennemi aléatoire si la cible est vaincue). Coût 120, énergie rendue 5. Robustesse 90 (30 simulateur).",
+      "sim": "battle.js KITS.moze.ult = mozeUlt : énergie remise à 5, hit 2,7 × ATQ sur le boss (rob. 30, kind \"ult\", commeFua si A6), buffs.mozeE4 (E4). L'ATQ de suivi du talent n'est PAS lancée.",
+      "statut": "faux",
+      "note": "L'ultime ne déclenche pas le suivi de 160 % (+25 % E6). Voir ecarts/1223.md.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Assaut des plumes",
+      "jeu": "Moze est en Retrait tant qu'une Proie existe. Quand un allié attaque la Proie : 1 instance de DGT additionnels foudre 30 % ATQ (33 % au niv. 12) et −1 charge. Tous les 3 points de charge consommés : ATQ de suivi foudre 160 % ATQ (176 %) sur la Proie, sans consommer de charge. Proie dissipée à charge 0. Énergie +10 par suivi.",
+      "sim": "battle.js KITS.moze.turn : après la compétence, 2 hit(1,6 × ATQ × (E6 ? 1,25 : 1), kind \"fua\") immédiats ; E1 : +2 énergie par suivi. Aucun DGT additionnel d'allié, aucun gain de 10 énergie.",
+      "statut": "approche",
+      "note": "Simplification : 2 suivis par compétence (le jeu : jusqu'à 3 par 9 charges, étalés sur les attaques alliées) ; les 30 % additionnels par attaque alliée sont absents ; +10 énergie par suivi absent ; Retrait absent (Moze n'est pas ciblé en jeu, il l'est ici selon l'aggro).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Vol obscur",
+      "jeu": "Furtivité 20 s ; s'il engage le combat en attaquant des ennemis furtifs, DGT +30 % pendant 2 tours.",
+      "sim": "TECHNIQUES.moze : techTempo(dmg +0,3, 2 tours).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Plume nocturne",
+      "jeu": "Récupère 1 PC après l'ATQ de suivi du talent ; de nouveau possible après 1 tour.",
+      "sim": "battle.js KITS.moze.turn : si T(1) et plumeCd = 0 : gagnePC().",
+      "statut": "approche",
+      "note": "Déclenché une fois par compétence, pas par suivi réel.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Pointe de dague",
+      "jeu": "Quand Moze dissipe son Retrait : action avancée de 20 %. Début de vague : avancée de 30 %.",
+      "sim": "make : av × 0,7 si T(2). L'avance de 20 % à la dissipation du Retrait n'est pas codée.",
+      "statut": "approche",
+      "note": "Seule l'avance de début de vague est codée.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Vengeance",
+      "jeu": "L'ultime compte comme une ATQ de suivi. La Proie subit +25 % de DGT des ATQ de suivi.",
+      "sim": "mozeUlt : commeFua = T(3) ; hit() l.799 : vulnProie 0,25 pour kind fua / commeFua quand g.proie > 0.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "DGT CRIT +37,3 %, ATQ +18 %, PV +10 %.",
+      "sim": "profils.js ajusterMineures ; totaux TRACES_JEU : cd 37,3 / atk 18 / hp 10.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Gardien du serment",
+      "jeu": "+20 énergie à l'entrée en combat ; +2 énergie à chaque DGT additionnel du talent.",
+      "sim": "make : energy += 20 × (1 + RÉG) ; +2 par suivi simulé (à la place des DGT additionnels).",
+      "statut": "approche",
+      "note": "Le +2 est donné par suivi de 160 %, non par DGT additionnel de 30 %.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Héraut du châtiment",
+      "jeu": "DGT CRIT +40 % quand tous les alliés infligent des DGT à la Proie.",
+      "sim": "hit() l.798 : cd +0,4 si g.proie > 0, pour tous les coups.",
+      "statut": "approche",
+      "note": "Appliqué à tous les alliés dès que la Proie existe ; la condition « tous les alliés » n'est pas vérifiée.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Justicier implacable",
+      "jeu": "Ultime +2 niveaux, talent +2 niveaux (15 max).",
+      "sim": "nv() : ultime 270 → 291,6 %, suivi 160 → 176 %.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Rôdeur des ombres",
+      "jeu": "DGT de Moze +30 % 2 tours à l'utilisation de l'ultime.",
+      "sim": "mozeUlt : buffs.mozeE4 = 2 ; hit() l.800.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Manipulateur de vérité",
+      "jeu": "Compétence +2 niveaux, ATQ normale +1 niveau.",
+      "sim": "nv() : 150 → 165 %, 100 → 110 %.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Rassembleur de loyauté",
+      "jeu": "Multiplicateur de l'ATQ de suivi +25 %.",
+      "sim": "turn : suivi × 1,25 si E6 (et 160 % niveau).",
+      "statut": "approche",
+      "note": "Interprété comme ×1,25 ; le jeu dit « +25 % » du multiplicateur (même chose). N'est pas appliqué au suivi de l'ultime (absent).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Max 120 ; ATQ 20, compétence 30, suivi 10, ultime 5.",
+      "sim": "energy 60 au départ (50 %) ; +20 / +30 codés ; +10 par suivi absent ; ultime → 5.",
+      "statut": "approche",
+      "note": "Gain de 10 par suivi manquant.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 111.",
+      "sim": "VIT_ATQ.moze = 111.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    }
+  ],
+  "maj": "2026-12-14"
+}

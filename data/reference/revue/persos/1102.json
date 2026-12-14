@@ -1,0 +1,203 @@
+{
+ "id": "1102",
+ "nom": "Seele",
+ "cleSim": "seele",
+ "maj": "2026-12-14",
+ "resume": "Rôle : attaquante unique quantique. Le simulateur utilise par défaut la version renforcée (compétence 360 %, ultime 720 %, compétence automatique à ≤ 50 % PV) ; points faibles : multiplicateurs en dur (E3/E5), pas de coup de technique, pas de talent par élimination.",
+ "capacites": [
+  {
+   "cle": "atq",
+   "groupe": "Compétences",
+   "titre": "ATQ normale — Représailles",
+   "jeu": "Inflige 100 % de l'ATQ en DGT quantiques à un ennemi (niv. 6/6). Robustesse : 10. Énergie : 20. Trace A6 : l'action suivante est avancée de 20 %.",
+   "sim": "battle.js KITS.seele / seeleCompetence / seeleUlt.turn : ATQ × nv(1) en quantique sur le bras R (ou le boss si R est brisé), 10 de robustesse, +20 énergie, avanceBasique = 0,2 (trace A6).",
+   "statut": "exact",
+   "note": "Choisie seulement quand il n'y a plus de point de compétence.",
+   "source": "texte du jeu + AvatarSkillConfig 110201"
+  },
+  {
+   "cle": "comp",
+   "groupe": "Compétences",
+   "titre": "Compétence (version renforcée, utilisée par défaut) — Lame rengainée",
+   "jeu": "VIT +25 % pendant 3 tours. Inflige 360 % de l'ATQ en DGT quantiques à un ennemi (niv. 10/10). Après l'attaque d'un allié sur une cible à 50 % de PV ou moins, Seele lance automatiquement sa compétence (sans PC ni énergie, 1 fois par tour, remis à zéro au début de son tour). Robustesse : 20. Énergie : 30.",
+   "sim": "seeleCompetence : ATQ × 3,6 (valeur écrite en dur), 20 de robustesse, VIT +25 % de la VIT de base 3 tours (2 cumuls en E2), +30 énergie. Déclenchement automatique : hit() (l. 1315-1322), quand un autre allié attaque et que le boss est à ≤ 50 % de PV, 1 fois par tour de Seele (autoFait remis à faux au début de son tour), sans énergie ni PC.",
+   "statut": "approche",
+   "note": "Multiplicateur 3,6 fixé en dur : ne suit pas le niveau de la compétence (E3 : 3,96). La cible de l'automatique est le bras R puis le boss, pas « l'ennemi au plus bas PV ».",
+   "source": "texte du jeu (compétence 1110202)"
+  },
+  {
+   "cle": "comp-origine",
+   "groupe": "Compétences",
+   "titre": "Compétence (version d'origine, renforce = faux) — Lame rengainée",
+   "jeu": "VIT +25 % pendant 2 tours. Inflige 220 % de l'ATQ en DGT quantiques (niv. 10/10). Robustesse 20. Énergie 30.",
+   "sim": "seeleCompetence avec nv(2,2) et seeleVit = 2.",
+   "statut": "exact",
+   "note": "Utilisée seulement si le compte désactive la version renforcée.",
+   "source": "texte du jeu (compétence 110202)"
+  },
+  {
+   "cle": "ult",
+   "groupe": "Compétences",
+   "titre": "Ultime (version renforcée) — Volée de papillons",
+   "jeu": "Énergie max 120. Entre immédiatement dans l'état renforcé et inflige 720 % de l'ATQ en DGT quantiques à un ennemi (niv. 10/10). Robustesse : 30. Énergie après ultime : +5.",
+   "sim": "seeleUlt : renf = 3 tours, ATQ × 7,2 (en dur), 30 de robustesse, énergie remise à 5, mom() et tribbieFua() appelés. Version d'origine : 425 %, état 1 tour.",
+   "statut": "approche",
+   "note": "7,2 écrit en dur : ne suit pas le niveau (E5 : 7,92).",
+   "source": "texte du jeu (ultime 1110203)"
+  },
+  {
+   "cle": "talent",
+   "groupe": "Compétences",
+   "titre": "Talent (version renforcée) — Résurgence",
+   "jeu": "Quand elle élimine un ennemi avec son ATQ normale, sa compétence ou son ultime, Seele passe en état renforcé et joue un tour supplémentaire. Dans l'état renforcé, ses DGT augmentent de 80 % pendant 3 tours (niv. 10/10). Une élimination pendant le tour supplémentaire ne le redéclenche pas.",
+   "sim": "Bonus +80 % de DGT (nv Talent) lu dans le calcul de dégâts (l. 808-810) tant que buffs.renf > 0. Élimination, état renforcé par élimination et tour supplémentaire : non simulés (seul le boss est tué, à la fin).",
+   "statut": "approche",
+   "note": "Le bonus de DGT existe via l'ultime et la technique ; le déclenchement par élimination n'existe pas (aucun ennemi n'est éliminé avant la fin du combat).",
+   "source": "texte du jeu (talent 1110204)"
+  },
+  {
+   "cle": "technique",
+   "groupe": "Compétences",
+   "titre": "Technique — Illusion fantôme",
+   "jeu": "Furtive 20 s. Si Seele entre en combat en attaquant, elle passe tout de suite en état renforcé et (version renforcée) inflige 1 coup de DGT quantiques égal à la compétence (360 % de l'ATQ) à un ennemi au hasard, coup critique garanti.",
+   "sim": "TECHNIQUES.seele (l. 10124) : buffs.renf = 3 (1 version d'origine). Aucun coup de 360 %.",
+   "statut": "approche",
+   "note": "Le coup critique garanti à 360 % de la version renforcée manque ; l'état renforcé est bien donné.",
+   "source": "texte du jeu (technique 1110207)"
+  },
+  {
+   "cle": "a2",
+   "groupe": "Traces",
+   "titre": "A2 — Ombre dans la nuit",
+   "jeu": "Éliminer un ennemi augmente les DGT de 50 %, cumulable 3 fois, 3 tours.",
+   "sim": "kill() (l. 1906) : 3 cumuls à +50 % de DGT. Sans effet en pratique : aucun ennemi n'est éliminé avant la fin.",
+   "statut": "approche",
+   "note": "Codée mais jamais déclenchée (RAISON_SANS_EFFET.seele).",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "a4",
+   "groupe": "Traces",
+   "titre": "A4 — Lacération",
+   "jeu": "PÉN de RÉS quantique +25 % dans l'état renforcé.",
+   "sim": "hit() l. 923 : +0,25 si renforcée, +0,20 sinon, tant que buffs.renf > 0.",
+   "statut": "exact",
+   "note": "Version d'origine du code : 20 % (le texte actuel dit 25 %).",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "a6",
+   "groupe": "Traces",
+   "titre": "A6 — Vagues ondulantes",
+   "jeu": "Après l'ATQ normale, l'action suivante de Seele est avancée de 20 %.",
+   "sim": "avanceBasique = 0,2 → av −20 % après l'ATQ normale (l. 2305).",
+   "statut": "exact",
+   "source": "texte du jeu (persos.json)"
+  },
+  {
+   "cle": "mineures",
+   "groupe": "Traces",
+   "titre": "Traces mineures (10)",
+   "jeu": "ATQ +28 % (4 + 4 + 6 + 6 + 8), DGT CRIT +24 % (5,3 + 8 + 10,7), DÉF +12,5 % (5 + 7,5).",
+   "sim": "Appliquées par profils.js (ajusterMineures) d'après le panneau et les nœuds cochés (clés 201–210). Les stats par défaut (DEFAUTS.seele) sont celles d'un personnage très peu monté (PV 931, ATQ 819), à remplacer par l'import.",
+   "statut": "exact",
+   "source": "texte du jeu (persos.json)"
+  },
+  {
+   "cle": "e1",
+   "groupe": "Eidolons",
+   "titre": "E1 — Coup tranchant",
+   "jeu": "Chances de coup critique +15 % contre un ennemi à 80 % de PV ou moins.",
+   "sim": "hit() l. 810 : cr +0,15 si les PV du boss ≤ 80 %.",
+   "statut": "exact",
+   "source": "texte du jeu (persos.json)"
+  },
+  {
+   "cle": "e2",
+   "groupe": "Eidolons",
+   "titre": "E2 — Papillon dansant",
+   "jeu": "Le bonus de VIT de la compétence se cumule jusqu'à 2 fois.",
+   "sim": "seeleCompetence : max 2 cumuls de +25 % de la VIT de base.",
+   "statut": "exact",
+   "source": "texte du jeu (persos.json)"
+  },
+  {
+   "cle": "e3",
+   "groupe": "Eidolons",
+   "titre": "E3 — Tumulte éblouissant",
+   "jeu": "Compétence +2 niveaux, talent +2 niveaux (max 15).",
+   "sim": "Talent via nv() (88 %). Compétence renforcée : 3,6 en dur, donc 360 % au lieu de 396 %.",
+   "statut": "faux",
+   "note": "Écart de 10 % sur la compétence renforcée (pour le compte en E0 : sans effet).",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e4",
+   "groupe": "Eidolons",
+   "titre": "E4 — Phantasme d'un instant",
+   "jeu": "Seele régénère 15 énergie en éliminant un ennemi.",
+   "sim": "Non codé (aucune élimination avant la fin).",
+   "statut": "absent",
+   "note": "Impact nul sur le boss seul.",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e5",
+   "groupe": "Eidolons",
+   "titre": "E5 — Éclats perçants",
+   "jeu": "Ultime +2 niveaux, ATQ normale +1 niveau (max 15 / 10).",
+   "sim": "ATQ normale via nv() (110 %). Ultime renforcée : 7,2 en dur (792 % au niveau 12).",
+   "statut": "faux",
+   "note": "Écart de 10 % sur l'ultime (sans effet pour E0).",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e6",
+   "groupe": "Eidolons",
+   "titre": "E6 — Ébranlements éclatants",
+   "jeu": "Après l'ultime, applique Volée de papillons 1 tour à la cible : chaque attaque subie ajoute des DGT quantiques de 15 % des DGT de l'ultime (le talent ne se déclenche pas sur ces DGT).",
+   "sim": "s.g.papillons = 1 après l'ultime, papillonsDgt = 15 % des DGT de l'ultime ; chaque attaque sur le boss en retire autant (l. 1313-1314) ; compte à rebours à chaque tour du boss.",
+   "statut": "approche",
+   "note": "Les DGT ajoutés sont retirés du total tels quels (sans crit ni bonus de l'allié).",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "energie",
+   "groupe": "Particularités",
+   "titre": "Énergie",
+   "jeu": "Énergie max 120. Départ à 50 %. ATQ normale +20, compétence +30 (pas pour l'automatique), ultime +5, E4 +15 par élimination.",
+   "sim": "ecost 120, départ 60. +20 / +30 / ultime remet à 5 ; élimination : non simulée.",
+   "statut": "exact",
+   "source": "AvatarSkillConfig 1102"
+  },
+  {
+   "cle": "vitesse",
+   "groupe": "Particularités",
+   "titre": "Vitesse",
+   "jeu": "VIT de base 115 ; la compétence ajoute +25 % de la VIT de base (3 tours).",
+   "sim": "VIT_ATQ.seele = 115 ; changerVit(+0,25 × vitBase).",
+   "statut": "exact",
+   "source": "texte du jeu (persos.json)"
+  },
+  {
+   "cle": "version-renforcee",
+   "groupe": "Particularités",
+   "titre": "Deux versions du kit",
+   "jeu": "Le jeu 4.7 propose la version d'origine (compétence 220 %, ultime 425 %) et la version renforcée (360 % / 720 %, compétence automatique, état 3 tours).",
+   "sim": "perso.renforce !== false → version renforcée par défaut (st.renforce).",
+   "statut": "info",
+   "note": "Vérifier que le compte utilise bien la version renforcée.",
+   "source": "texte du jeu (compétences 1102xx / 11102xx)"
+  },
+  {
+   "cle": "cible",
+   "groupe": "Particularités",
+   "titre": "Cible : bras du boss",
+   "jeu": "Le jeu cible un ennemi désigné.",
+   "sim": "La compétence, l'ATQ normale visent le bras R tant qu'il n'est pas brisé, sinon le boss (battle.js l. 3843).",
+   "statut": "approche",
+   "note": "Choix propre au boss à bras du simulateur.",
+   "source": "code"
+  }
+ ]
+}

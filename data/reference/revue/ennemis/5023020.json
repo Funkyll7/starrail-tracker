@@ -1,0 +1,67 @@
+{
+ "id": "5023020",
+ "nom": "Rejeton du théophage",
+ "groupe": "Mémoire du chaos — saison actuelle 1037",
+ "sous": "aussi Arbitrage (Niveau caché) ; variante 502302001 = invocation de Murata",
+ "maj": "2026-12-14",
+ "resume": "Rejeton du théophage : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Niv. 95 (5023020@95.3.352) : PV 2625667, ATQ 688.1, DÉF 1150, VIT 158.4, robustesse 180, faiblesses fire, light, imag, RÉS élémentaires {\"phys\": 0.2, \"ice\": 0.2, \"wind\": 0.2, \"quantum\": 0.2}, RÉS effets 30 %, RÉS contrôles {}. 1 phase(s) d'après PhaseList.",
+   "sim": "Lues telles quelles dans ennemis.json (classe Ennemi, battle.js ~10399) ; PV × calage par mode (calage.json) ; chaque phase = barre pleine de même PV.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-502302001",
+   "groupe": "Coups",
+   "titre": "Rite de la dévoration",
+   "jeu": "Inflige des DGT de feu mineurs à une cible désignée, avec de fortes chances de réduire la DÉF de la cible attaquée. Paramètres du jeu [2, 0.8, 0.2, 1] ; élément fire ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 2 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-502302002",
+   "groupe": "Passifs et phases",
+   "titre": "Festin sacrificiel",
+   "jeu": "Fait entrer un personnage cible désigné dans l'état Dévoration, réduisant ses PV max pouvant être restaurés et volant un certain pourcentage de l'ATQ du personnage. Paramètres du jeu [0.5, 1, 1000, 6, 0.5] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-502302003",
+   "groupe": "Passifs et phases",
+   "titre": "Rite de l'expiation",
+   "jeu": "Lorsque l'état Dévoration appliqué par cette unité est dissipé, augmente l'ATQ de l'unité alliée qui a dissipé l'état Dévoration. Paramètres du jeu [0.5, 3] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "coup-502302004",
+   "groupe": "Coups",
+   "titre": "Banquet des bêtes",
+   "jeu": "Inflige des DGT de feu mineurs à toutes les cibles. Paramètres du jeu [2.4] ; élément fire ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 5.",
+   "sim": "attaqueEnnemie : ATQ × 2.4 × DÉF/RÉS de l'allié ; énergie donnée 5 par cible touchée.",
+   "statut": "exact"
+  },
+  {
+   "cle": "passif-502302005",
+   "groupe": "Passifs et phases",
+   "titre": "Régurgitation sacrée",
+   "jeu": "Chaque fois que cette unité est attaquée par une unité alliée, augmente le maximum de PV pouvant être restaurés du personnage allié affecté de l'état Dévoration par cette unité, et rend un certain pourcentage d'ATQ. Après avoir reçu un certain nombre d'attaques des unités alliées, ou lorsqu'elle subit une Rupture de faiblesse, dissipe l'état Dévoration appliqué par cette unité. Paramètres du jeu [] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "IA / ordre des coups",
+   "jeu": "Fichier d'IA Monster_W5_Eater_00_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP new phase\nDECISION Skill01 | AIFlag Equal 1\n  SET AIFlag = 2\n  USE Skill01\nDECISION Skill02/Skill04 | AIFlag Equal 2\n  IF mod:MMonster_W5_Eater_00_Skill02_Eater\n   THEN\n      SET AIFlag = 1\n      USE Skill04\n   ELSE\n      SET AIFlag = 1\n      IF ByContainBehaviorFlag{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"Caster\"}, \"Flags\": [\"Taunt\"]}\n       THEN\n          IF ByTargetListAny{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"TauntOrAggroEnemy.RemoveServant\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByIsContainModifier\", \"Ta\n           THEN\n              SelectAISkillTarget {\"SkillName\": \"Skill02\"}\n                AIModifierNameSelector {\"ModifierName\": \"MMonster_W5_Eater_00_Skill02_Ate\", \"InverseResultFlag\": true}\n              USE Skill02\n           ELSE\n              USE Skill04\n       ELSE\n          IF ByTargetListAny{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllLightTeam.RemoveServant\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByIsContainModifier\", \"TargetT\n           THEN\n              SelectAISkillTarget {\"SkillName\": \"Skill02\"}\n                AIModifierNameSelector {\"ModifierName\": \"MMonster_W5_Eater_00_Skill02_Ate\", \"InverseResultFlag\": true}\n              USE Skill02\n           ELSE\n              USE Skill04\n",
+   "sim": "boss.json « ia » (ordre en hypothèse) : {\"1\": [\"Rite de la dévoration\", \"Festin sacrificiel\", \"Banquet des bêtes\"], \"source\": \"hypothèse d'ordre\"}",
+   "statut": "approche",
+   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+  }
+ ]
+}

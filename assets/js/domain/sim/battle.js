@@ -1120,7 +1120,7 @@ export class Battle {
     if (g.dahZone > 0) brkEff += 0.5;
     if (this.buff === "felicite" && this.allies.some((x) => x.voie === "Elation")) brkEff += 0.5; // Ombre : Félicité rayonnante
     if (owner.name === "rappa" && owner.sceau) brkEff += 0.5;
-    if (o.brk_bonus && !this.broken) brkEff += o.brk_bonus;
+    if (o.brk_bonus) brkEff += o.brk_bonus; // compte aussi pour la conversion en rupture extrême contre une cible en Rupture
     if (owner.over > 0) brkEff *= 0.5;
     if (owner.dmgKind) dmg += owner.dmgKind[o.dot ? "dot" : kind] || 0; // bonus par type de capacité (équipement)
     if (owner.dmgKind && o.commeFua && kind !== "fua") dmg += owner.dmgKind.fua || 0; // compte aussi comme ATQ de suivi (Moze)
@@ -1302,7 +1302,10 @@ export class Battle {
     if (attack && owner.name !== "acheron" && this.has("acheron")) acheronEx(this, targets.map((t) => t[0]));
     if (attack && owner.name !== "kafka" && this.has("kafka") && !a.dotEnCours) {
       const k = this.get("kafka");
-      if (k.fua > 0 && !this.fuaKafkaEnCours) {
+      // une seule ATQ de suivi par attaque (action) d'un coéquipier, même si l'attaque touche en plusieurs coups
+      const cleAtq = `${this.nActions || 0}|${owner.name}|${o.kind || ""}`;
+      if (k.fua > 0 && !this.fuaKafkaEnCours && k.derniereAtq !== cleAtq) {
+        k.derniereAtq = cleAtq;
         this.fuaKafkaEnCours = true;
         k.fua -= 1;
         kafkaSuivi(this, k, targets[0] && targets[0][0]);
@@ -3463,7 +3466,7 @@ function kafkaUlt(s, a, free = false) {
     stupefier(s, a, ["boss", "L", "R"]);
     reveAcheron(s);
     s.detoner(1.2);
-    a.fua = Math.min(2, a.fua + 1);
+    if (T(a, 3)) a.fua = Math.min(2, a.fua + 1); // A6 « Épines » : 1 activation de suivi rendue après l'ultime
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -3764,7 +3767,7 @@ function lucioleUlt(s, a, free = false) {
     a.ccFin = s.t + 10000 / 70;
     if (T(a, 1)) a.brk += 0.25; // trace « Explosion à retardement du module α » : Rupture +25 % en Combustion
     // Trace « Armure auto-réactive du module β » : super-rupture selon l'effet de Rupture.
-    a.superRupture = !T(a, 2) ? 0 : a.brk >= 3 ? 0.5 : a.brk >= 1.5 ? 0.35 : 0;
+    a.superRupture = !T(a, 2) ? 0 : a.brk >= 3 ? 1.5 : a.brk >= 1.5 ? 1 : 0; // version renforcée (texte 4.7) : ≥150 % → 100 %, ≥300 % → 150 %
     a.spd += nv(a, 60, "Ultra");
     a.av = 0;
     mom(s, a);
@@ -11343,6 +11346,12 @@ function iaNommee(s, e, CAP) {
   if (!c) return;
   if (nom === "Mode stérilisation haute température" && bd.lavage) { e.lavage = bd.lavage.cumuls[e.phase] || bd.lavage.cumuls["1"]; s.say(`${e.nom} : Lavage vapeur (${e.lavage} Antibactérien)`); return; }
   if (bd.lavage && bd.lavage.panache[nom]) { attaqueEnnemie(s, e, c); gainPanache(s, bd.lavage.panache[nom]); return; }
+  if (nom === "Ravage de la terre" && bd.ravage) {
+    // Hoolay phase 2 : retarde l'action de tous les persos (mnémesprits compris), puis DGT de foudre à tous.
+    for (const u of s.allies) if (u.alive && Number.isFinite(u.av)) u.av += (bd.ravage.retard * 10000) / u.spd;
+    attaqueEnnemie(s, e, { ...c, elem: c.elem || "light", cible: "tous", params: [bd.ravage.dgt, ...(c.params || []).slice(1)] });
+    return;
+  }
   if (nom === "Allumage du four" && bd.four) { e.fourCharge = true; s.say(`${e.nom} : Allumage du four`); return; }
   if (nom === "Peinture d'horreurs oniriques" && bd.peinture) return peinture(s, e, CAP);
   if (nom === "Festin sacrificiel" && bd.devoration) return festin(s, e);

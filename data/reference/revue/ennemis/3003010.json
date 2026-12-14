@@ -1,0 +1,83 @@
+{
+ "id": "3003010",
+ "nom": "Brasérosaure de la Troupe Chocmar",
+ "groupe": "Mémoire du chaos — saison actuelle 1037",
+ "sous": "aussi Arbitrage, Fiction",
+ "maj": "2026-12-14",
+ "resume": "Brasérosaure de la Troupe Chocmar : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Niv. 95 (3003010@95.3.352) : PV 2953875, ATQ 688.1, DÉF 1150, VIT 132.0, robustesse 160, faiblesses fire, light, wind, RÉS élémentaires {\"phys\": 0.2, \"ice\": 0.2, \"quantum\": 0.2, \"imag\": 0.2}, RÉS effets 30 %, RÉS contrôles {}. 1 phase(s) d'après PhaseList.",
+   "sim": "Lues telles quelles dans ennemis.json (classe Ennemi, battle.js ~10399) ; PV × calage par mode (calage.json) ; chaque phase = barre pleine de même PV.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-300301001",
+   "groupe": "Coups",
+   "titre": "Coup de cuillère à pot",
+   "jeu": "Inflige des DGT de feu à une cible unique. Paramètres du jeu [3.2] ; élément fire ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 3.2 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-300301002",
+   "groupe": "Coups",
+   "titre": "Flammes du fourneau",
+   "jeu": "Inflige des DGT de feu mineurs à une cible unique et aux cibles adjacentes. Paramètres du jeu [2.8, 2.2] ; élément fire ; cible diffusion ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
+   "sim": "attaqueEnnemie : ATQ × 2.8 (voisins ×2.2) × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-300301003",
+   "groupe": "Coups",
+   "titre": "Allumage du four",
+   "jeu": "Entre en état de charge. Utilise Grillade lors de l'action suivante si Chauffage du four n'a pas atteint un certain nombre de cumuls, puis supprime tous les cumuls de Chauffage du four. Paramètres du jeu [1] ; élément fire ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "attaqueEnnemie : ATQ × 1 × DÉF/RÉS de l'allié ; énergie donnée 5 (valeur par défaut `|| 5`) par cible touchée. Écart : énergie 0 dans le jeu.",
+   "statut": "faux"
+  },
+  {
+   "cle": "coup-300301004",
+   "groupe": "Coups",
+   "titre": "Grillade",
+   "jeu": "Inflige des DGT de feu massifs à toutes les cibles. Paramètres du jeu [6.2] ; élément fire ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 20.",
+   "sim": "attaqueEnnemie : ATQ × 6.2 × DÉF/RÉS de l'allié ; énergie donnée 20 par cible touchée.",
+   "statut": "exact"
+  },
+  {
+   "cle": "coup-300301005",
+   "groupe": "Coups",
+   "titre": "Accident de cuisine",
+   "jeu": "Après être entré en état de charge, inflige des DGT de feu massifs à toutes les unités de son équipe et réduit la DÉF de cette unité une fois que Chauffage du four a atteint un certain nombre de cumuls. Puis, supprime tous les cumuls de Chauffage du four. Paramètres du jeu [6, 0.3, 0.05, 0.5] ; élément fire ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "attaqueEnnemie : ATQ × 6 × DÉF/RÉS de l'allié ; énergie donnée 5 (valeur par défaut `|| 5`) par cible touchée. Écart : énergie 0 dans le jeu.",
+   "statut": "faux"
+  },
+  {
+   "cle": "coup-300301006",
+   "groupe": "Passifs et phases",
+   "titre": "Cuisine au feu de bois",
+   "jeu": "Lorsque cette unité n'est pas en état de charge, elle agit immédiatement lorsque Chauffage du four atteint un certain nombre de cumuls, et utilise Allumage du four. Paramètres du jeu [6] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "passif-300301007",
+   "groupe": "Passifs et phases",
+   "titre": "Four infernal",
+   "jeu": "Lorsqu'elle attaque, cette unité a une chance de ralentir la cible. Lorsque cette unité est attaquée ou subit des dégâts sur la durée, elle gagne 1 cumul de Chauffage du four. Paramètres du jeu [0, 0.5, 0.2, 2] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
+   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "statut": "absent"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "IA / ordre des coups",
+   "jeu": "Fichier d'IA Monster_W3_Dinosaur_00_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nDECISION UseSkill01 | AIFlag Equal 1\n  SET AIFlag = 2\n  USE Skill01\nDECISION UseSkill02 | AIFlag Equal 2\n  SET AIFlag = 3\n  USE Skill02\nDECISION UseSkill02 | AIFlag Equal 3\n  SET AIFlag = 4\n  USE Skill02\nDECISION UseSkill01 | AIFlag Equal 4\n  SET AIFlag = 1\n  USE Skill01\nDECISION UseSkill02 | AIFlag Equal 5\n  SET AIFlag = 7\n  USE Skill02\nDECISION UseSkill02 | AIFlag Equal 7\n  SET AIFlag = 8\n  USE Skill06\nDECISION UseSkill05 | AIFlag Equal 6\n  SET AIFlag = 1\n  USE Skill05\nDECISION UseSkill04 | AIFlag Equal 8\n  SET AIFlag = 1\n  USE Skill04\n",
+   "sim": "boss.json « ia » (ordre en hypothèse) : {\"1\": [\"Coup de cuillère à pot\", \"Flammes du fourneau\", \"Allumage du four\"], \"source\": \"hypothèse d'ordre\"}",
+   "statut": "approche",
+   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+  }
+ ]
+}
