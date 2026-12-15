@@ -17,6 +17,7 @@
  * Castorice, cône « Ça n'arrête pas de danser ! » de Tribbie.
  */
 
+import { appliquerStats } from "./regles-joueur.js";
 import { DEFAUTS, KITS_SIMULES } from "./battle.js";
 import { lireConfig, effetsConfig, statsConfig, VIT_BASE } from "./sets.js";
 import { trouverCone, coneParId, coneParIdJeu, aS } from "./catalogue-cones.js";
@@ -512,6 +513,7 @@ export function statsPourSim(perso0, delta = {}, hypo = null, opts = {}) {
   // Eidolon : celle du compte, sauf simulation « et si j'avais E… » (opts.eidolon).
   st.renforce = perso.renforce !== false; // version renforcée du kit quand elle existe
   st.technique = perso.technique !== false; // technique lancée hors combat avant l'entrée en combat
+  if (perso0.surcharge) { st.surcharge = perso0.surcharge; appliquerStats(st, perso0.surcharge); } // réglages du joueur (regles-joueur.js)
   st.exEidolon = perso.exEidolon === true || opts.exEidolon === true; // eidolon d'affinité (Ex, jeu 4.7)
   // Niveaux de compétence (ATQ normale, compétence, ultime, talent, comicompétence, mnémesprit) ;
   // absents = niveau max (la simulation l'a toujours supposé).

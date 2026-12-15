@@ -29,6 +29,7 @@
 
 import { nv, E, tableNiveaux, effetsGeneriques, ID_KIT, rapportNiveau } from "./eidolons.js";
 import { AGGRO, KITS_AUTO } from "./kits-auto.js";
+import { bonusRegles, declencher as declencherRegles, decompter as decompterRegles, multJoueur } from "./regles-joueur.js";
 import { creerEtat as creerEtatIA, prochaine as prochaineIA, preparer as preparerIA } from "./ia-ennemi.js";
 
 export const RES = { phys: 0.2, fire: 0.2, ice: 0, light: 0.2, wind: 0, quantum: 0, imag: 0 };
@@ -759,6 +760,18 @@ export class Battle {
     const g = this.g;
     const owner = a.mem ? a.owner : a;
     this.dernierAttaquant = a;
+    // Réglages du joueur (regles-joueur.js) : multiplicateur par type de DGT, règles « après … »
+    if (owner.surcharge) base *= multJoueur(owner, kind, o);
+    if (attack && !dot && this.acteur === a && !this.reglesAtq) {
+      const cle = `${this.nActions || 0}|${a.name}|${kind}`;
+      if (a.derAtqRegle !== cle) {
+        a.derAtqRegle = cle;
+        this.reglesAtq = true;
+        if (kind === "skill") declencherRegles(this, "apresCompetence", owner, apiRegles(this));
+        for (const x of this.allies) if (x !== owner && !x.mem && x.surcharge) declencherRegles(this, "apresAttaqueAllie", x, apiRegles(this));
+        this.reglesAtq = false;
+      }
+    }
     if (this.enc && this.enc.cfg.fever && attack && !dot && this.acteur === a) feverAttaque(this, a, kind, targets);
     if (this.enc && this.enc.pa && attack && !dot) paAttaqueAllie(this, a);
     if (this.enc && this.enc.turb && attack && !dot && !a.mem) turbAction(this, a, kind);
@@ -767,6 +780,8 @@ export class Battle {
     let vulnProie = 0;
     let cd = a.cd + cd_bonus;
     let dmg = 1 + a.dmg + dmg_bonus;
+    const bReg = this.allies.some((x) => x.reglesTemp && x.reglesTemp.length) ? bonusRegles(this, owner) : null;
+    if (bReg) { dmg += bReg.dmg; o.def_ign2 = (o.def_ign2 || 0) + bReg.ign; }
     const rb = this.get("robin");
     // Concerto de Robin : ATQ + 22,8 % de l'ATQ de Robin + 200, pour les coups calculés sur l'ATQ.
     if (g.conc > 0 && owner.scaleAtk && owner.name !== "robin" && rb) {
@@ -2103,6 +2118,7 @@ export class Battle {
 
   /** Après une attaque ennemie (src = boss | L | R) : contres (Clara). */
   apresAttaqueEnnemie(src, cibles) {
+    for (const x of cibles) if (x && x.surcharge && !x.mem) declencherRegles(this, "touche", x, apiRegles(this));
     for (const x of cibles) lcAttaque(this, x, src);
     const ph = this.get("phainon");
     if (ph && ph.alive && !ph.khaslana && cibles.includes(ph)) phFlammes(this, ph, 1); // talent : ciblé par la capacité d'une autre unité
@@ -2273,6 +2289,8 @@ export class Battle {
     if (u.malus && u.malus.length && malusDebutTour(this, u)) return; // gelé : le tour est perdu
     if (this.buff === "innervation" && !u.mem && u.hp <= u.max * 0.01) this.heal(u, u.max * 0.15);
     this.debutTour(u);
+    if (!this.reglesDebutFait) { this.reglesDebutFait = true; declencherRegles(this, "debutCombat", null, apiRegles(this)); }
+    if (u.surcharge || u.reglesTemp) { decompterRegles(this, u, apiRegles(this)); declencherRegles(this, "debutTour", u, apiRegles(this)); }
     this.acteur = u;
     this.nActions = (this.nActions || 0) + 1;
     this.pcAction = false;
@@ -2643,7 +2661,7 @@ function unit(name, elem, st, extra = {}) {
   const lvComp = st.niveauxComp && Object.keys(st.niveauxComp).length ? { ...st.niveauxComp } : null; // niveaux de compétence réglés
   const bhp = Number.isFinite(st.bhp) ? st.bhp : v.hp * 0.45;
   const bdef = Number.isFinite(st.bdef) ? st.bdef : v.df * 0.45;
-  return new U({ name, elem, ...v, cr, hp0: v.hp, batk, bhp, bdef, healB, sacerdos, fleur, vitBase, scaleAtk, eid, idJeu, niv, lvComp, aggro, renforce, ex, traces, ...extra });
+  return new U({ name, elem, ...v, cr, hp0: v.hp, batk, bhp, bdef, healB, sacerdos, fleur, vitBase, scaleAtk, eid, idJeu, niv, lvComp, aggro, renforce, ex, traces, surcharge: st.surcharge || null, ...extra });
 }
 
 /** Change la VIT d'une unité en conservant la part de jauge déjà parcourue. */
@@ -2686,7 +2704,19 @@ function finPostOp(s) {
 }
 
 /** Appelée par chaque ultime qui part : bonus Élan, puis effets de cônes « après l'ultime ». */
+/** Actions que les règles du joueur peuvent déclencher. */
+function apiRegles(s) {
+  return {
+    gain: (x, v) => s.gain(x, v),
+    avance: (x, p) => fwd(s, x, p),
+    pc: () => s.gagnePC(),
+    vit: (x, p) => changerVit(x, p * (x.vitBase || x.spd)),
+    dgtAdd: (x, p) => s.hit(x, x.atk * p, x.elem, [["boss", 1, 0]], { kind: "other", attack: false }),
+  };
+}
+
 function mom(s, a) {
+  if (a && a.surcharge && !a.mem) declencherRegles(s, "apresUltime", a, apiRegles(s));
   if (a.lcPostOp && !a.postOpActif) { a.postOpActif = a.lcPostOp; a.healB += a.lcPostOp; }
   if (s.buff === "momentum") a.buffs.mom = 3;
   const gi = s.get("gilgamesh");
@@ -10919,6 +10949,7 @@ class Rencontre {
 
   nouvelleVague() {
     this.iVague += 1;
+    if (this.iVague > 0) declencherRegles(this.s, "debutVague", null, apiRegles(this.s));
     this.mortsVague = 0;
     if (this.mode === "chaos" && this.iVague > 0 && this.iVague < this.vagues.length) {
       this.avancerCycles(this.s.t);

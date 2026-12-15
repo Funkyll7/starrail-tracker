@@ -1072,3 +1072,17 @@ img, svg, video { max-width: 100%; }
 .savoir-croix { list-style: none; padding: 0; display: grid; gap: .35rem; }
 .savoir-croix .revue-croix { display: inline-grid; width: 1.3rem; height: 1.3rem; font-size: 1rem; vertical-align: middle; }
 @media (max-width: 640px) { .revue-cols { grid-template-columns: 1fr; } }
+
+/* ---------- Mes réglages du simulateur (reglages-joueur.js) ---------- */
+.reglages-joueur { border: 1px solid rgba(227, 191, 134, .35); border-radius: 12px; padding: .5rem .8rem; margin: .4rem 0 1rem; background: rgba(227, 191, 134, .04); }
+.reglages-joueur > summary { cursor: pointer; font-weight: 600; color: var(--gold); }
+.rj-corps h4 { margin: .8rem 0 .4rem; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.rj-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: .4rem .8rem; }
+.rj-champ { display: flex; align-items: center; gap: .35rem; font-size: .85rem; }
+.rj-champ span { flex: 1; }
+.rj-nombre { width: 4.4rem; min-width: 0; }
+.rj-court { width: 3.4rem; }
+.rj-regle { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .45rem .5rem; border: 1px solid var(--line); border-radius: 8px; margin-bottom: .35rem; font-size: .86rem; }
+.rj-regle select { max-width: 13rem; }
+.rj-note { flex: 1 1 10rem; min-width: 8rem; }
+.rj-tout { margin-left: .5rem; }

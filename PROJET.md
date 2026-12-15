@@ -1155,6 +1155,11 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Écarts lourds corrigés : Cygne noir E1 (Arcanes = RÉS −25 %) et E4, Achéron (Chemin de la réalisation), Castorice (rebonds des Ailes, E3), Tribbie (formule de la zone, A4), Luocha (soin auto avec A2 / E2), Sunday (CRIT en tours de la cible), Pérégrine, Feixiao E4, Aventurine E4, Moze non ciblable, Aha A4 ; pas de suivi pendant le Retrait.
 - Mesures à F = 1 : MdC 1036 stellaire Kafka 4 / Louve 3 / Phaénon 13 (réel 2-3 / 3 / 7) ; Fiction 2028 : 112 065 (réel 91 640 ; Castorice 32 065 pour 21 520, Achéron 40 000 pour 30 120) — la Trêve à 3,5 est probablement trop forte ; Ombre : nœud 1 3 298 (3 752), nœud 2 2 681 (2 849 / 2 745).
 
+### 1.68.0 — Réglages du joueur (multiplicateurs, stats, règles)
+- Onglet Kit de la fiche perso : panneau « Mes réglages du simulateur » (assets/js/ui/reglages-joueur.js), stocké dans p.surcharge et enregistré avec la fiche (donc synchronisé). Trois blocs : multiplicateur de DGT par type (ATQ normale, compétence, ultime, ATQ de suivi, DoT, comidégâts, tous) ; stats ajoutées (ATQ %, VIT, taux / DGT CRIT, bonus DGT, régén. d'énergie, effet de Rupture, chance d'application) ; règles « quand … alors … ».
+- Moteur : assets/js/domain/sim/regles-joueur.js. Déclencheurs : début du combat (au premier tour allié), début de son tour, après son ultime (mom()), après sa compétence, après l'attaque d'un allié (une fois par action), quand un ennemi le touche (apresAttaqueEnnemie), début de chaque vague. Effets : énergie, avance d'action %, DGT infligés + % (k tours), VIT + % (k tours, retirée à l'expiration), DGT additionnels % ATQ sur la cible principale, DÉF ennemie − % (k tours, toute l'équipe), PC. Durées comptées au début des tours du porteur ; garde anti-boucle (5 niveaux). Stats appliquées dans profils.js (appliquerStats), multiplicateur dans hit() (multJoueur), bonus temporaires dans hit() (bonusRegles).
+- Prochaine étape prévue : rendre modifiables les chiffres propres à chaque capacité (% ATQ, énergie, robustesse, durée) depuis les fiches Savoir, kit par kit.
+
 ## 9. Limites connues
 ### À vérifier en jeu (valeurs retenues le 2026-12-14, sources contradictoires)
 - Énergie de la compétence d'Asta et de Sampo : 30 au total (6 par coup × 5) gardé.

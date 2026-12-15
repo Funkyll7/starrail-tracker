@@ -20,6 +20,7 @@ import { ELEMENTS, pastilleElement, etoiles, genre } from "./commun.js";
 import { blocImport, blocReliques, blocTraces, editerPerso, chargerDonneesJeu } from "./persos.js";
 import { couvertureDe } from "./scenario.js";
 import { blocRevue, chargerFichePerso } from "./revue.js";
+import { panneauReglages } from "./reglages-joueur.js";
 import { arbreTraces, chargerArbres, chargerEx, chargerImgsEidolons, eclatsEidolons } from "./arbre-traces.js";
 import { NOM_KIT, cle, aDesStats, progression, panneauCourant, ajusterMineures, elevationsPossibles, elevationPour, NIVEAU_MAX_ELEVATION, croissanceCone } from "../domain/sim/profils.js";
 import { trouverCone, CONES, coneParId } from "../domain/sim/catalogue-cones.js";
@@ -598,12 +599,13 @@ function blocTechnique(p, id, tech, changer, g) {
 }
 
 /** Kit : la revue capacité par capacité (jeu / simulateur) avec les croix ✗. */
-function ongletKit(ctx, p, el) {
-  el.append(h("h3", {}, "Kit — jeu et simulateur"), h("p", { class: "aide" }, "Chargement…"));
+function ongletKit(ctx, p, el, changer) {
+  const reglages = panneauReglages(p, changer);
+  el.append(h("h3", {}, "Kit — jeu et simulateur"), reglages, h("p", { class: "aide" }, "Chargement…"));
   chargerDonneesJeu().then((data) => {
     const id = String(p.gameId || "") || Object.keys(data.persos).find((k) => norm(data.persos[k].nom) === norm(p.nom));
     return chargerFichePerso(id).then((f) => {
-      vider(el).append(h("h3", {}, "Kit — jeu et simulateur"), blocRevue(ctx, f, `perso:${id}:`));
+      vider(el).append(h("h3", {}, "Kit — jeu et simulateur"), reglages, blocRevue(ctx, f, `perso:${id}:`));
     });
   });
 }

@@ -1,14 +1,17 @@
 {
-  "version": "1.67.0",
-  "date": "2026-12-14",
+  "version": "1.68.0",
+  "date": "2026-12-15",
   "notes": [
-    "Savoir : onglet Modes de jeu (règles vérifiées de la Mémoire du chaos, Fiction pure, Ombre, Arbitrage)",
-    "Ombre : vrais PV du boss du nœud 2 et Bulle K 10-14 (plus de calage propre), Braises destructrices en mode rencontre ; facteur 2,5 → 1,1",
-    "Fiction pure : +3 jauge par ennemi touché (Délire / Fan), Aha et Trêve des combats pour toutes les équipes Fever ; facteur 1,25 → 1",
-    "Chaos : Corrosion ciblée selon la table du jeu, étoiles « cycles restants » sur une réserve commune",
-    "IA des ennemis : 2 506 entrées pilotées, valeurs initiales réelles ; écarts lourds des kits corrigés (Cygne noir E1/E4, Tribbie, Luocha, Castorice…)"
+    "Fiche perso, onglet Kit : « Mes réglages du simulateur » — multiplicateur de DGT par type, stats ajoutées et règles « quand … alors … » appliqués à toutes les simulations"
   ],
   "historique": [
+    {
+      "version": "1.68.0",
+      "date": "2026-12-15",
+      "notes": [
+        "Fiche perso, onglet Kit : « Mes réglages du simulateur » — multiplicateur de DGT par type, stats ajoutées et règles « quand … alors … » appliqués à toutes les simulations"
+      ]
+    },
     {
       "version": "1.67.0",
       "date": "2026-12-14",
