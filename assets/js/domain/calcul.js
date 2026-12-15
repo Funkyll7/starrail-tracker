@@ -10,7 +10,7 @@ import { equipePourSim, globauxDuCompte } from "./sim/profils.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
-import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats } from "./sim/modes.js";
+import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet } from "./sim/modes.js";
 
 let worker = null;
 let compteur = 0;
@@ -302,9 +302,10 @@ export async function simulerMode(data, progres = () => {}) {
         (f, t) => progres({ etape: "répartition entre nœuds", fait: f, total: t }));
       sous.forEach(({ t }, i) => fusionnerCandidats(candidats, t.k, res[i]));
       const avant = trouvees.equipes.filter((e) => e.gagne).length;
+      const etoilesAvant = trouvees.etoiles || 0;
       trouvees = combinerEquipesMode(propre, candidats, { absents: true });
-      if (trouvees.equipes.filter((e) => e.gagne).length > avant) reparti = true;
-      if (trouvees.equipes.every((e) => e.gagne)) break;
+      if (trouvees.equipes.filter((e) => e.gagne).length > avant || (trouvees.etoiles || 0) > etoilesAvant) reparti = true;
+      if (complet(trouvees)) break;
     }
     if (trouvees.equipes.some((e) => e.absent)) trouvees = combinerEquipesMode(propre, candidats); // dernier recours : repli glouton
     if (!trouvees.equipes.length) return trouvees;

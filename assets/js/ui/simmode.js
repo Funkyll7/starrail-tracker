@@ -141,7 +141,14 @@ function rendreResultat(ctx, modeId, etage, r) {
   }
   const etoiles = etoilesVisees(modeId, objectifs, r);
   if (etoiles) div.append(h("p", { class: "etoiles-mode" }, etoiles));
-  if (r.reparti) div.append(h("p", { class: "aide" }, "✔ Persos redistribués entre les nœuds : un nœud restait perdu parce qu'un autre lui prenait ses persos clés. Priorité : gagner partout, puis le meilleur score."));
+  if (Array.isArray(r.etoiles)) {
+    const n = r.etoiles.filter(Boolean).length;
+    div.append(h("p", { class: n === r.etoiles.length ? "total-mode" : "aide" }, n === r.etoiles.length
+      ? `${ETOILE.repeat(n)} Toutes les étoiles (${n}/${n}) avec les persos du compte.`
+      : `${n}/${r.etoiles.length} étoiles : le maximum n'est pas atteint, voici la meilleure répartition possible avec les persos du compte (priorité : étoiles, puis nœuds gagnés, puis score).`));
+  }
+  if (r.ameliorations) div.append(blocAmeliorations(ctx, modeId, r.ameliorations));
+  if (r.reparti) div.append(h("p", { class: "aide" }, "✔ Persos redistribués entre les nœuds : un nœud restait perdu ou une étoile manquait parce qu'un autre nœud prenait des persos clés. Priorité : le maximum d'étoiles, puis gagner partout, puis le meilleur score."));
   else if (r.equipes && r.equipes.some((e) => e.resultat && e.resultat.victoire < 0.5)) div.append(h("p", { class: "aide" }, "Un nœud reste perdu : aucune répartition des persos du compte ne le gagne en simulation."));
   if (r.duree) {
     const ph = r.phases ? ` (équipes ${nb(r.phases.equipes / 1000, 1)} s${r.phases.repartition > 50 ? `, répartition entre nœuds ${nb(r.phases.repartition / 1000, 1)} s` : ""}${r.phases.autre > 300 ? `, divers ${nb(r.phases.autre / 1000, 1)} s` : ""}, équipement ${nb(r.phases.equipement / 1000, 1)} s, simulation finale ${nb(r.phases.finale / 1000, 1)} s)` : "";
@@ -154,8 +161,29 @@ function rendreResultat(ctx, modeId, etage, r) {
   return div;
 }
 
+/** Améliorations proposées sans nouveau perso (modes.js ameliorerEtage). */
+function blocAmeliorations(ctx, modeId, a) {
+  const enPoints = modeId === "fiction" || modeId === "ombre";
+  if (a.erreur) return h("p", { class: "aide" }, `Améliorations : calcul impossible (${a.erreur}).`);
+  const titre = a.atteint
+    ? `Pour obtenir ${a.etoilesMax} étoiles sans nouveau perso, dans cet ordre :`
+    : a.etapes.length
+      ? `Améliorations sans nouveau perso (${a.etoilesAvant} → ${a.etoiles} étoile${a.etoiles > 1 ? "s" : ""} sur ${a.etoilesMax}) :`
+      : "Aucune amélioration testée (niveaux, traces, compétences, sous-stats de reliques) ne fait gagner d'étoile ni de cycle à ces équipes.";
+  return h("section", { class: "ameliorations-mode" },
+    h("h4", {}, titre),
+    a.etapes.length ? h("ol", {}, a.etapes.map((x) => h("li", {},
+      h("b", {}, `Nœud ${x.noeud} : `), x.libelle,
+      h("span", { class: "aide" }, ` → ${x.etoiles}/${a.etoilesMax} ${ETOILE} · ${enPoints ? `${nb(Math.round(x.totalPoints))} points au total` : `${nb(x.totalCycles)} cycles au total`}`)))) : null,
+    !a.atteint && a.etapes.length ? h("p", { class: "aide" }, a.limite
+      ? `Maximum d'étoiles pas encore atteint après ${a.etapes.length} améliorations (limite du calcul) : la recherche approfondie va plus loin.`
+      : "Plus aucune de ces améliorations ne fait progresser : le maximum d'étoiles demanderait d'autres persos, eidolons ou cônes.") : null,
+    h("p", { class: "aide" }, `Chaque pas est le plus rentable parmi : niveau 80 (perso et cône), traces majeures, niveaux de compétence au max, +5 jets d'une sous-stat de relique (taux CRIT, DGT CRIT, ATQ, PV, DÉF, VIT, Rupture, chances d'app.), essayés sur chaque perso des équipes trouvées (${a.mesure ? a.mesure.n : 8} combats par essai).`));
+}
+
 /** Étoiles atteintes à la médiane, d'après les objectifs du jeu. */
 function etoilesVisees(modeId, objectifs, r) {
+  if (Array.isArray(r.etoiles) && r.etoiles.length === objectifs.length) return objectifs.map((o, i) => `${r.etoiles[i] ? ETOILE : "☆"} ${o.texte}`).join("  ·  ");
   if (!objectifs.length || !r.total) return null;
   const tot = r.total.med;
   const cyclesMax = r.equipes[0].resultat.cyclesMax;

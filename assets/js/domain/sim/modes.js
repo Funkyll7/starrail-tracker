@@ -28,6 +28,49 @@ export function objectifsDe(mode, niv) {
   return o.map((t) => ({ texte: t, valeur: nb(t), type: /restants/.test(t) ? "restants" : /cycles ou moins/.test(t) ? "auPlus" : /points/.test(t) ? "points" : /terre/.test(t) ? "ko" : "autre" }));
 }
 
+/**
+ * Objectifs (étoiles) de l'étage tel qu'il est joué : 3 en Normale ; en Stellaire, les 3 du nœud supplémentaire
+ * (qui portent sur les 3 nœuds) + l'objectif spécial = 4e étoile.
+ */
+export function objectifsEtage(mode, parties) {
+  const l = objectifsDe(mode, parties[0].niv);
+  const sp = parties.find((p) => p.supplementaire && p.niv.objectifSpecial);
+  if (sp) {
+    const t = sp.niv.objectifSpecial;
+    const cyc = /(\d+)\s*cycles?[^.]*restants/.exec(t);
+    const pts = /(\d[\d\s]*)\s*points/.exec(t);
+    l.push(cyc ? { texte: t, valeur: Number(cyc[1]), type: "restants", special: true }
+      : pts ? { texte: t, valeur: Number(pts[1].replace(/\s/g, "")), type: "points", special: true }
+      : { texte: t, valeur: null, type: "autre", special: true });
+  }
+  return l;
+}
+
+/** Ce qu'il faut d'un nœud pour compter les étoiles : victoire, cycles écoulés, points, persos à terre (médianes). */
+export function estDe(r) {
+  if (!r) return null;
+  return { victoire: r.victoire, cycles: r.cycles ? r.cycles.med : 0, points: r.points ? r.points.med : 0, ko: r.ko || 0, av: r.av ? r.av.moy : 0 };
+}
+
+/**
+ * Étoiles obtenues par l'étage, d'après l'estimation de chaque nœud (estDe). Les cycles sont partagés entre les
+ * nœuds (réserve commune : 30 en Normale, 45 en Stellaire) ; les points s'additionnent.
+ */
+export function etoilesDe(objectifs, noeuds, cyclesMax) {
+  if (!noeuds.length || noeuds.some((x) => !x)) return objectifs.map(() => false);
+  const gagne = noeuds.every((x) => x.victoire >= 0.5);
+  const cycles = noeuds.reduce((t, x) => t + x.cycles, 0);
+  const points = noeuds.reduce((t, x) => t + x.points, 0);
+  return objectifs.map((o) => {
+    if (o.type === "points") return points >= o.valeur;
+    if (o.type === "restants") return gagne && cyclesMax - cycles >= o.valeur;
+    if (o.type === "auPlus") return gagne && noeuds.every((x) => x.cycles <= o.valeur);
+    if (o.type === "ko") return gagne && noeuds.every((x) => x.ko === 0);
+    return false;
+  });
+}
+export const nbEtoiles = (e) => e.filter(Boolean).length;
+
 /** Construit les vagues d'une moitié avec les données d'ennemis. */
 export function vaguesDe(moitie, ENNEMIS) {
   return (moitie.vagues || []).map((v) => v.map((cle) => ({ cle, d: ENNEMIS[cle] })).filter((x) => x.d));
@@ -209,7 +252,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
  * sans perso en double. Montée de colline à partir d'une équipe par DPS, puis meilleure
  * combinaison d'équipes disjointes, puis simulation finale (p10 / médiane / p90).
  * ------------------------------------------------------------------------------------------ */
-import { equipePourSim, coneDe } from "./profils.js";
+import { equipePourSim, coneDe, progression } from "./profils.js";
 import { optimiserMembre, resoudre, cleHypo, libelleHypo, candidatsMembre, TOP } from "./equipement.js";
 import { vivier } from "./recherche.js";
 import { CONES, VOIE_KIT, coneParId } from "./catalogue-cones.js";
@@ -344,7 +387,7 @@ export function chercherEquipesMode(args) {
     for (const t of taches) fusionnerCandidats(candidats, t.k, chercherPartieMode({ ...args, exclus: [...(args.exclus || []), ...t.exclus], amorces: t.amorces }, t.k));
     const avant = trouvees.equipes.filter((e) => e.gagne).length;
     trouvees = combinerEquipesMode(args, candidats);
-    if (trouvees.equipes.every((e) => e.gagne)) break;
+    if (complet(trouvees)) break;
     void avant;
   }
   return trouvees;
@@ -373,6 +416,9 @@ export function reequilibrages(mode, candidats, trouvees, tour = 0) {
     const amorces = (candidats[k] || []).filter((c) => !c.membres.some((x) => exS.has(x))).slice(0, 8).map((c) => c.membres);
     taches.push({ k, exclus: ex, amorces });
   };
+  // Étoiles manquantes alors que tout est gagné : chaque nœud cherche mieux avec les persos laissés par les autres.
+  const manque = trouvees && trouvees.etoilesMax && trouvees.etoiles != null && trouvees.etoiles < trouvees.etoilesMax;
+  if (manque && tour === 0) eqs.forEach((e, k) => ajouter(k, eqs.flatMap((x, j) => (j === k ? [] : x.membres))));
   eqs.forEach((e, k) => {
     if (e.absent) { if (tour === 0) ajouter(k, eqs.flatMap((x, j) => (j === k ? [] : x.membres))); return; }
     if (gagneNote(mode, e.note)) return;
@@ -386,6 +432,13 @@ export function reequilibrages(mode, candidats, trouvees, tour = 0) {
     });
   });
   return taches;
+}
+
+/** Rien à améliorer : toutes les étoiles (ou, sans objectifs connus, tous les nœuds gagnés). */
+export function complet(tr) {
+  if (!tr || !tr.equipes || !tr.equipes.length) return false;
+  if (tr.etoilesMax) return tr.etoiles != null && tr.etoiles >= tr.etoilesMax;
+  return tr.equipes.every((e) => e.gagne);
 }
 
 /** Ajoute les équipes trouvées aux candidats d'un nœud (sans doublon, la meilleure note gardée). */
@@ -476,7 +529,7 @@ export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
   const top = [...visites.values()].sort((x, y) => y.note - x.note).slice(0, 100);
   const conf = top.slice(0, 12).map((x) => C.evaluer(x.membres, k, nConfirme, {}));
   const reste = top.slice(12);
-  return [...conf, ...reste].sort((x, y) => y.note - x.note).map((x) => ({ membres: x.membres, note: x.note }));
+  return [...conf, ...reste].sort((x, y) => y.note - x.note).map((x) => ({ membres: x.membres, note: x.note, est: estDe(x.r) }));
 }
 
 /** Étape 1b : meilleure combinaison d'équipes sans perso en double, à partir des candidats de chaque partie. */
@@ -487,12 +540,23 @@ export function combinerEquipesMode(args, candidats, { absents = false } = {}) {
   let best = null;
   // Gagner partout d'abord : chaque nœud gagné vaut plus que n'importe quel écart de note (valeur()), puis la
   // somme des notes départage. Séparation et évaluation : on coupe une branche qui ne peut plus dépasser la meilleure.
-  const tries = candidats.map((l) => (l || []).slice().sort((a, b) => valeur(args.mode, b.note) - valeur(args.mode, a.note)));
+  // Priorité 1 : le maximum d'étoiles (3 en Normale, 4 en Stellaire), calculé sur l'étage entier (cycles partagés,
+  // points additionnés). Priorité 2 : le nombre de nœuds gagnés. Priorité 3 : la somme des notes.
+  const objectifs = objectifsEtage(args.mode, parties);
+  const cyclesMax = parties[0].niv.cycles || 0;
+  const E = 1e9; // une étoile vaut plus que tout le reste
+  const nMax = parties.length > 2 ? 60 : 100; // 3 nœuds : 60³ combinaisons au plus
+  const tries = candidats.map((l) => (l || []).slice().sort((a, b) => valeur(args.mode, b.note) - valeur(args.mode, a.note)).slice(0, nMax));
   const maxReste = new Array(parties.length + 1).fill(0);
   for (let k = parties.length - 1; k >= 0; k--) maxReste[k] = maxReste[k + 1] + (tries[k][0] ? valeur(args.mode, tries[k][0].note) : 0);
-  const rec = (k, pris, acc, score) => {
+  const etoilesMax = objectifs.length;
+  const rec = (k, pris, acc, score0) => {
+    const score = score0 + etoilesMax * E; // borne : toutes les étoiles encore possibles
     if (k === parties.length) {
-      if (!best || score > best.score) best = { score, note: acc.reduce((t, c) => t + c.note, 0), equipes: acc.slice() };
+      const absent = acc.some((c) => c === ABSENT);
+      const et = absent ? 0 : nbEtoiles(etoilesDe(objectifs, acc.map((c) => c.est || null), cyclesMax));
+      const s = score0 + et * E;
+      if (!best || s > best.score) best = { score: s, etoiles: et, note: acc.reduce((t, c) => t + c.note, 0), equipes: acc.slice() };
       return;
     }
     if (best && score + maxReste[k] <= best.score) return;
@@ -501,7 +565,7 @@ export function combinerEquipesMode(args, candidats, { absents = false } = {}) {
       if (c.membres.some((x) => pris.has(x))) continue;
       for (const x of c.membres) pris.add(x);
       acc.push(c);
-      rec(k + 1, pris, acc, score + valeur(args.mode, c.note));
+      rec(k + 1, pris, acc, score0 + valeur(args.mode, c.note));
       acc.pop();
       for (const x of c.membres) pris.delete(x);
     }
@@ -509,13 +573,13 @@ export function combinerEquipesMode(args, candidats, { absents = false } = {}) {
     // dans les workers, au lieu du repli glouton sur le fil principal (qui bloquait la page).
     if (absents) {
       acc.push(ABSENT);
-      rec(k + 1, pris, acc, score - 1e9);
+      rec(k + 1, pris, acc, score0 - 1e8);
       acc.pop();
     }
   };
   rec(0, new Set(), [], 0);
   if (best && best.equipes.some((c) => c === ABSENT)) {
-    return { parties: parties.length, equipes: best.equipes.map((c) => (c === ABSENT ? { membres: [], note: -Infinity, gagne: false, absent: true } : { membres: c.membres, note: c.note, gagne: gagneNote(args.mode, c.note) })) };
+    return { parties: parties.length, etoiles: 0, etoilesMax, equipes: best.equipes.map((c) => (c === ABSENT ? { membres: [], note: -Infinity, gagne: false, absent: true } : { membres: c.membres, note: c.note, est: c.est, gagne: gagneNote(args.mode, c.note) })) };
   }
   if (!best) {
     // Repli glouton : la moitié 1 prend sa meilleure équipe, les suivantes cherchent parmi les persos restants.
@@ -537,7 +601,7 @@ export function combinerEquipesMode(args, candidats, { absents = false } = {}) {
     if (acc.length === parties.length) best = { note, equipes: acc };
   }
   if (!best) return { parties: parties.length, equipes: [], message: "Pas assez de persos simulables pour former des équipes distinctes." };
-  return { parties: parties.length, equipes: best.equipes.map((c) => ({ membres: c.membres, note: c.note, gagne: gagneNote(args.mode, c.note) })) };
+  return { parties: parties.length, etoiles: best.etoiles ?? null, etoilesMax, equipes: best.equipes.map((c) => ({ membres: c.membres, note: c.note, est: c.est, gagne: gagneNote(args.mode, c.note) })) };
 }
 
 /** Le nœud est-il gagné, d'après la note de noteMoitie() ? Chaos / Arbitrage : victoire ; Ombre : boss vaincu
@@ -600,7 +664,130 @@ export function finirMode(args, equipesTrouvees, choix = []) {
     };
   });
   onProgress({ fait: 1, total: 1 });
-  return { parties: parties.length, equipes, total: totalMode(mode, equipes), stellaire: args.difficulte === "stellaire", objectifs: objectifsDe(mode, parties[0].niv) };
+  const objectifs = objectifsEtage(mode, parties);
+  const etoiles = etoilesDe(objectifs, equipes.map((e) => estDe(e.resultat)), parties[0].niv.cycles || 0);
+  return { parties: parties.length, equipes, total: totalMode(mode, equipes), stellaire: args.difficulte === "stellaire", objectifs, etoiles, hypos };
+}
+
+/* ----------------------- améliorations sans nouveau perso ----------------------- */
+
+// Valeur moyenne d'un jet de sous-stat de relique 5★ (jeu : 3 paliers par jet, moyenne du milieu).
+const JET = { cr: 2.916, cd: 5.832, atk_pct: 3.888, hp_pct: 3.888, def_pct: 4.86, spd: 2.3, brk: 5.832, ehr: 3.888 };
+const LIB_STAT = { cr: "taux CRIT", cd: "DGT CRIT", atk_pct: "ATQ", hp_pct: "PV", def_pct: "DÉF", spd: "VIT", brk: "effet de Rupture", ehr: "chances d'app. des effets" };
+const JETS_PAR_PAS = 5; // une pièce bien relancée ≈ 5 jets dans la bonne stat
+const PAS_MAX_PAR_STAT = 2;
+
+/** Leviers possibles pour un perso du compte, sans nouveau perso ni nouvel eidolon. */
+function leviersPerso(p) {
+  const l = [];
+  const pr = progression(p);
+  if (pr.niveau < 80 || (pr.cone && pr.cone.niveau < 80)) l.push({ type: "niveau", lib: `monter ${p.nom} au niveau 80${pr.cone && pr.cone.niveau < 80 ? " (et son cône)" : ""}` });
+  if (p.traces && Object.values(p.traces).some((v) => v === false)) l.push({ type: "traces", lib: `débloquer toutes les traces majeures de ${p.nom}` });
+  const nc = p.niveauxComp || {};
+  const MAXC = { Normal: 6, BPSkill: 10, Ultra: 10, Talent: 10, MemospriteSkill: 6, MemospriteTalent: 6 };
+  const bas = Object.entries(nc).filter(([k, v]) => MAXC[k] && v < MAXC[k]);
+  if (bas.length) l.push({ type: "competences", lib: `monter les compétences de ${p.nom} au max (${bas.map(([k, v]) => `${{ Normal: "ATQ normale", BPSkill: "compétence", Ultra: "ultime", Talent: "talent", MemospriteSkill: "comp. du mnémesprit", MemospriteTalent: "talent du mnémesprit" }[k]} ${v}→${MAXC[k]}`).join(", ")})` });
+  for (const st of Object.keys(JET)) l.push({ type: "stat", stat: st, lib: `+${JETS_PAR_PAS} jets de ${LIB_STAT[st]} sur les reliques de ${p.nom}` });
+  return l;
+}
+
+/** Applique un levier : perso modifié (clone) et/ou deltas de stats (unités de statsPourSim). */
+function appliquerLevier(p, lev, delta) {
+  if (lev.type === "niveau") {
+    const pr = progression(p);
+    return { p: { ...p, panneau: p.panneau || { niveau: pr.niveau, elevation: pr.elevation, cone: p.cone }, niveau: 80, elevation: 6, cone: p.cone ? { ...p.cone, niveau: 80, elevation: 6 } : p.cone }, delta };
+  }
+  if (lev.type === "traces") return { p: { ...p, traces: Object.fromEntries(Object.keys(p.traces).map((k) => [k, true])) }, delta };
+  if (lev.type === "competences") { const q = { ...p }; delete q.niveauxComp; return { p: q, delta }; }
+  const d = { ...delta };
+  const v = JET[lev.stat] * JETS_PAR_PAS;
+  const base = p.base || {};
+  if (lev.stat === "atk_pct") d.atk = (d.atk || 0) + ((base.atk || 0) * v) / 100;
+  else if (lev.stat === "hp_pct") d.hp = (d.hp || 0) + ((base.hp || 0) * v) / 100;
+  else if (lev.stat === "def_pct") d.def = (d.def || 0) + ((base.def || 0) * v) / 100;
+  else d[lev.stat] = (d[lev.stat] || 0) + v;
+  return { p, delta: d };
+}
+
+/**
+ * Chemin d'améliorations vers le maximum d'étoiles, avec les persos du compte (équipes et équipement trouvés
+ * fixés) : à chaque pas, on essaie chaque levier sur chaque perso de chaque nœud et on garde celui qui rapporte le
+ * plus (étoiles, puis cycles gagnés / points). Jusqu’à 10 pas, arrêt au maximum d'étoiles ou sans progrès.
+ * Leviers : niveau 80 (perso et cône), traces majeures, niveaux de compétence, +5 jets d'une sous-stat.
+ */
+export function ameliorerEtage(args, fini, { n = 8, pasMax = 10 } = {}) {
+  const { mode, DATA } = args;
+  const parties = moitiesDe(mode, args.saison, args.niv, args.difficulte);
+  const objectifs = objectifsEtage(mode, parties);
+  const cyclesMax = parties[0].niv.cycles || 0;
+  const nMax = objectifs.length;
+  if (!nMax || !fini.equipes || !fini.equipes.length) return null;
+  const persos = { ...args.personnages };
+  const deltas = {};
+  const usage = {};
+  const temps = mode !== "fiction" && mode !== "ombre";
+  const evalNoeud = (k, p2 = persos, d2 = deltas, nn = n) => {
+    const e = fini.equipes[k];
+    const { team } = equipePourSim(e.membres, p2, d2, (fini.hypos && fini.hypos[k]) || {});
+    const p = parties[k];
+    // Coupure : un essai nettement plus lent que l'état actuel du nœud ne sert à rien (modes au temps seulement).
+    const ref = ests && ests[k];
+    poserCoupure(temps && ref && ref.victoire >= 0.5 ? ref.av * 1.3 + 50 : Infinity);
+    try { return estDe(simulerMoitie(team, mode, p.niv, p.moitie, DATA, nn, 7 + k * 101)); } finally { poserCoupure(Infinity); }
+  };
+  // Mesure fine : étoiles d'abord, puis cycles restants (chaos, arbitrage) ou points.
+  const mesure = (ests) => {
+    const et = nbEtoiles(etoilesDe(objectifs, ests, cyclesMax));
+    const gagnes = ests.filter((x) => x.victoire >= 0.5).length;
+    // Départage fin : cycles, puis AV moyenne (un gain de quelques AV finit par faire gagner un cycle).
+    const fin = mode === "fiction" || mode === "ombre" ? ests.reduce((t, x) => t + x.points, 0) / 1e5 : -ests.reduce((t, x) => t + x.cycles + x.av / 1e4, 0) / 100;
+    return { et, v: et * 100 + gagnes * 10 + fin };
+  };
+  const t0 = Date.now();
+  let ests = null;
+  ests = fini.equipes.map((_, k) => evalNoeud(k));
+  const depart = mesure(ests);
+  const etapes = [];
+  let cour = depart;
+  for (let pas = 0; pas < pasMax && cour.et < nMax; pas++) {
+    // Deux temps : tous les leviers en 2 combats (tri), puis les 6 meilleurs en n combats (décision).
+    const essais = [];
+    fini.equipes.forEach((e, k) => {
+      for (const id of e.membres) {
+        const p = persos[id];
+        if (!p) continue;
+        for (const lev of leviersPerso(p)) {
+          const cle = `${id}|${lev.type}|${lev.stat || ""}`;
+          if ((usage[cle] || 0) >= (lev.type === "stat" ? PAS_MAX_PAR_STAT : 1)) continue;
+          const a = appliquerLevier(p, lev, deltas[id] || {});
+          const est = evalNoeud(k, { ...persos, [id]: a.p }, { ...deltas, [id]: a.delta }, 2);
+          const e2 = ests.slice(); e2[k] = est;
+          essais.push({ k, id, lev, a, v: mesure(e2).v });
+        }
+      }
+    });
+    essais.sort((x, y) => y.v - x.v);
+    let mieux = null;
+    for (const x of essais.slice(0, 6)) {
+      const est = evalNoeud(x.k, { ...persos, [x.id]: x.a.p }, { ...deltas, [x.id]: x.a.delta });
+      const e2 = ests.slice(); e2[x.k] = est;
+      const m = mesure(e2);
+      // Progrès réel exigé : une étoile, un cycle, ou ≥ 1,5 % d'AV sur ce nœud (≥ 1 % des points) — pas du bruit.
+      const av0 = ests[x.k].av, av1 = est.av;
+      const reel = m.et > cour.et || (temps ? est.cycles < ests[x.k].cycles || (est.victoire >= ests[x.k].victoire && av1 <= av0 * 0.985)
+        : est.points >= ests[x.k].points * 1.01 + 1);
+      if (reel && m.v > cour.v + 1e-9 && (!mieux || m.v > mieux.m.v)) mieux = { ...x, est, m };
+    }
+    if (!mieux) break;
+    persos[mieux.id] = mieux.a.p;
+    deltas[mieux.id] = mieux.a.delta;
+    const cle = `${mieux.id}|${mieux.lev.type}|${mieux.lev.stat || ""}`;
+    usage[cle] = (usage[cle] || 0) + 1;
+    ests = ests.slice(); ests[mieux.k] = mieux.est;
+    etapes.push({ noeud: mieux.k + 1, perso: mieux.id, libelle: mieux.lev.lib, etoiles: mieux.m.et, est: mieux.est, totalCycles: ests.reduce((t, x) => t + x.cycles, 0), totalPoints: ests.reduce((t, x) => t + x.points, 0) });
+    cour = mieux.m;
+  }
+  return { etoilesAvant: depart.et, etoiles: cour.et, etoilesMax: nMax, atteint: cour.et >= nMax, etapes, mesure: { n }, limite: etapes.length >= pasMax, duree: Date.now() - t0 };
 }
 
 /**
@@ -614,7 +801,10 @@ export function meilleuresEquipes(args) {
   if (args.inventaire) {
     for (const [k, e] of trouvees.equipes.entries()) for (const id of e.membres) choix.push(optimiserMembreMode(args, { k, id, membres: e.membres, fin: args.fin ?? Infinity }));
   }
-  return finirMode(args, trouvees, choix);
+  const res = finirMode(args, trouvees, choix);
+  if (res.etoiles && res.etoiles.some((x) => !x)) res.ameliorations = ameliorerEtage(args, res);
+  delete res.hypos;
+  return res;
 }
 
 /** Total de l'étage (points ou cycles) aux trois repères p10 / médiane / p90. */

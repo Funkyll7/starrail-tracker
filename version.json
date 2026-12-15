@@ -1,11 +1,19 @@
 {
-  "version": "1.76.0",
+  "version": "1.77.0",
   "date": "2026-12-15",
   "notes": [
-    "Gagner partout d'abord : répartition des persos entre les nœuds (recherches ciblées avec exclusions)",
-    "Stellaire = les 2 nœuds + le nœud supplémentaire, partout (Données, Fantômes) ; le nœud supplémentaire n'est plus un étage à part"
+    "Victoire = toutes les étoiles (3 en Normale, 4 en Stellaire) ; sinon la meilleure répartition possible",
+    "Améliorations proposées sans nouveau perso : niveaux, traces, compétences, sous-stats de reliques"
   ],
   "historique": [
+    {
+      "version": "1.77.0",
+      "date": "2026-12-15",
+      "notes": [
+        "Victoire = toutes les étoiles (3 en Normale, 4 en Stellaire) ; sinon la meilleure répartition possible",
+        "Améliorations proposées sans nouveau perso : niveaux, traces, compétences, sous-stats de reliques"
+      ]
+    },
     {
       "version": "1.76.0",
       "date": "2026-12-15",

@@ -1224,6 +1224,24 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
   - Libellés : « Nœud n » au lieu de « Moitié n ».
 - La durée de la répartition entre nœuds s'affiche avec les autres phases.
 
+### 1.77.0 — objectif : toutes les étoiles, et comment y arriver sans nouveau perso
+- **Étoiles de l'étage** (modes.js `objectifsEtage`, `etoilesDe`) :
+  - Normale : 3 objectifs.
+  - Stellaire : les 3 du nœud supplémentaire, qui portent sur les 3 nœuds, + l'objectif spécial (4e étoile), lu dans `objectifSpecial`. Par exemple « 33 cycles ou plus restants » (chaos), « 99 000 points » (fiction), « 10 200 points » (ombre).
+  - Cycles partagés (réserve 30 / 45) et points additionnés. Les candidats gardent leur estimation (`est` : victoire, cycles, points, KO, AV).
+- **Combinaison** : on maximise d'abord le nombre d'étoiles de l'étage, puis les nœuds gagnés, puis la somme des notes. La recherche est exhaustive sur les 60 meilleurs candidats par nœud quand il y en a 3. S'il manque une étoile, la répartition relance chaque nœud sans les persos des autres (tour 0), puis libère les persos clés des nœuds perdus (tours 1-2). Arrêt dès toutes les étoiles (`complet`).
+- **Améliorations sans nouveau perso** (`ameliorerEtage`, lancé dans le worker de la simulation finale quand une étoile manque) :
+  - Équipes et équipement trouvés fixés. À chaque pas, chaque levier est essayé sur chaque perso de chaque nœud : niveau 80 (perso et cône), traces majeures, compétences au max, +5 jets d'une sous-stat de relique (jet moyen 5★ : CRIT 2,916 %, DGT CRIT 5,832 %, ATQ / PV 3,888 %, DÉF 4,86 %, VIT 2,3, Rupture 5,832 %, chances 3,888 %), au plus 2 fois par stat et par perso.
+  - Tri en 2 combats, puis les 6 meilleurs en n combats. Un pas doit rapporter une étoile, un cycle, ≥ 1,5 % d'AV sur le nœud ou ≥ 1 % de points.
+  - Rapide : n = 4, 6 pas ; approfondie : n = 8, 10 pas.
+- Exemple Chaos 1037 Stellaire (rapide, 2 cœurs) : 2/4 étoiles avec le compte, 27 → 24 cycles avec 6 améliorations, toujours 2/4 ; le simulateur l'affiche.
+- Simulation rapide plus longue quand une étoile manque (≈ 27 s au lieu de 18 s : répartition + améliorations).
+
+## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
+- **Comptes Supabase** (modèle : dépôt Funkyll7/tournoi-2v2, `db.js`, `supabase-discord.sql`) : connexion Discord (`signInWithOAuth`), table `comptes (user_id uuid pk → auth.users, data jsonb, maj timestamptz)` en RLS `user_id = auth.uid()`, mode local inchangé sans connexion. Remplace la synchro GitHub (jeton en localStorage, `data/compte.json` lisible dans un dépôt public). Question ouverte : nouveau projet Supabase ou celui du tournoi.
+- **HoYoLAB** (d'après genshin.py, seriaati, 2026-12-14) : `https://bbs-api-os.hoyolab.com/game_record/hkrpg/api/` + `avatar/info?need_wiki=true` (tous les persos : niveau, eidolons, traces, cône, 6 reliques et sous-stats), `challenge` (MoC), `challenge_story` (PF), `challenge_boss` (Ombre), `challenge_peak` (Arbitrage) ; paramètres `role_id`, `server` ; en-tête DS (sel international `6s25p5ox5y14umn1p61aqyyvbvvl3lrt`, md5 de `salt=…&t=…&r=…`) ; cookies `ltoken_v2` + `ltuid_v2`. Pas d'appel direct depuis le navigateur (CORS, cookies) → fonction Edge Supabase qui garde les cookies chiffrés. Risques : API non officielle, captcha (retcode 1034) possible depuis un serveur. Non testé (réseau du bac à sable sans accès à hoyolab.com). Garder Mihomo en secours.
+- Ordre convenu : 1. comptes Supabase + migration ; 2. fonction HoYoLAB + « Lier mon compte » ; 3. import auto des persos et des runs réelles (comparaison sim / jeu).
+
 ## 9. Limites connues
 ### À vérifier en jeu (valeurs retenues le 2026-12-14, sources contradictoires)
 - Énergie de la compétence d'Asta et de Sampo : 30 au total (6 par coup × 5) gardé.
