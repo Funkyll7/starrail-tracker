@@ -1,0 +1,358 @@
+{
+ "id": "1222",
+ "nom": "Lingsha",
+ "cleSim": "lingsha",
+ "maj": "2026-12-15",
+ "resume": "Soigneuse de l'Abondance (feu) à Fuyuan : compétence de zone + soin, Fuyuan frappe et soigne en ATQ de suivi, ultime qui pose Embrumé (+25 % de DGT de rupture). Corrigé le 2026-12-15 : dissipation d'un malus par Fuyuan, robustesse des instances de l'E6 (5). Restent absents : E1 (efficacité de Rupture +50 %, DÉF −20 % à la Rupture) ; approchés : priorité de ciblage de Fuyuan, soin de l'E4 sans bonus de soin.",
+ "capacites": [
+  {
+   "cle": "atq",
+   "groupe": "Compétences",
+   "titre": "ATQ normale — Encens sacré",
+   "jeu": "DGT de feu de 100 % de l'ATQ (140 % niv. 10) sur 1 ennemi. +20 énergie (+10 avec A4), robustesse 10.",
+   "sim": "KITS.lingsha.turn : 100 % ATQ, robustesse 10, +20 énergie (+10 trace), +1 PC.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 122201",
+   "params": [
+    {
+     "cle": "atq.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1.0,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "atq.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 20,
+     "unite": "énergie"
+    },
+    {
+     "cle": "atq.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 10,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "comp",
+   "groupe": "Compétences",
+   "titre": "Compétence — Vapeurs incandescentes",
+   "jeu": "80 % de l'ATQ sur tous les ennemis (100 % niv. 15), soin de 14 % de l'ATQ + 420 à tous les alliés ; l'action de Fuyuan avance de 20 %. Invoque Fuyuan (VIT 90, 3 actions) ou lui donne +3 actions. Coûte 1 PC, +30 énergie, robustesse 10.",
+   "sim": "KITS.lingsha.turn : 80 % AOE robustesse 10, soin 14 % + 420, Fuyuan +3 actions (5 max), avance 20 %, +30 énergie ; lancée si Fuyuan a ≤ 2 actions.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 122202",
+   "params": [
+    {
+     "cle": "comp.mult",
+     "lib": "Multiplicateur",
+     "defaut": 0.8,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "comp.valeur",
+     "lib": "Soin (part de l'ATQ)",
+     "defaut": 0.14,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "comp.valeur2",
+     "lib": "Soin (fixe)",
+     "defaut": 420,
+     "unite": "PV"
+    },
+    {
+     "cle": "comp.cumuls",
+     "lib": "Actions de Fuyuan en plus",
+     "defaut": 3,
+     "unite": "actions"
+    },
+    {
+     "cle": "comp.avance",
+     "lib": "Avance de Fuyuan",
+     "defaut": 0.2,
+     "unite": "fraction"
+    },
+    {
+     "cle": "comp.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 30,
+     "unite": "énergie"
+    },
+    {
+     "cle": "comp.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 10,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "ult",
+   "groupe": "Compétences",
+   "titre": "Ultime — Voile des brumes évanescentes",
+   "jeu": "Embrumé sur tous les ennemis : DGT de rupture subis +25 % pendant 2 tours. 150 % de l'ATQ sur tous (180 % niv. 15), soin de 12 % de l'ATQ + 360 à tous les alliés ; l'action de Fuyuan avance de 100 %. Coût 110 énergie, +5, robustesse 20.",
+   "sim": "lingUlt : embrume = 2 (+25 % de DGT de rupture), 150 % AOE robustesse 20, soin 12 % + 360, Fuyuan av = 0, énergie à 5.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 122203",
+   "params": [
+    {
+     "cle": "ult.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1.5,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "ult.valeur",
+     "lib": "Soin (part de l'ATQ)",
+     "defaut": 0.12,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "ult.valeur2",
+     "lib": "Soin (fixe)",
+     "defaut": 360,
+     "unite": "PV"
+    },
+    {
+     "cle": "ult.duree",
+     "lib": "Durée d'Embrumé",
+     "defaut": 2,
+     "unite": "tours"
+    },
+    {
+     "cle": "ult.energie",
+     "lib": "Énergie après l'ultime",
+     "defaut": 5,
+     "unite": "énergie"
+    },
+    {
+     "cle": "ult.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 20,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "talent",
+   "groupe": "Compétences",
+   "titre": "Talent — Danse nébuleuse",
+   "jeu": "Invoque Fuyuan à la compétence : VIT 90, 3 actions (5 max). À son action : ATQ de suivi de 75 % de l'ATQ sur tous (93,75 % niv. 15) + 75 % sur 1 ennemi (priorité à la robustesse > 0 et Faiblesse au feu) ; dissipe 1 malus de tous les alliés ; soin 12 % + 360. Disparaît à 0 action. Robustesse 10 (zone).",
+   "sim": "fuyuanAttaque : 75 % AOE robustesse 10 + 75 % sur un ennemi aléatoire (robustesse 5), soin à tous, dissipation (corrigé). Actions −1 à chaque tour, fin à 0.",
+   "statut": "approche",
+   "note": "La cible du coup unique est aléatoire (pas de priorité à la Faiblesse au feu). Corrigé le 2026-12-15 : dissipation d'un malus ajoutée.",
+   "source": "texte du jeu ; AvatarSkillConfig 122204",
+   "params": [
+    {
+     "cle": "talent.mult",
+     "lib": "Multiplicateur (zone)",
+     "defaut": 0.75,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "talent.mult2",
+     "lib": "Multiplicateur (cible unique)",
+     "defaut": 0.75,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "talent.valeur",
+     "lib": "Soin (part de l'ATQ)",
+     "defaut": 0.12,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "talent.valeur2",
+     "lib": "Soin (fixe)",
+     "defaut": 360,
+     "unite": "PV"
+    },
+    {
+     "cle": "talent.cumuls",
+     "lib": "Actions max de Fuyuan",
+     "defaut": 5,
+     "unite": "actions"
+    },
+    {
+     "cle": "talent.robustesse",
+     "lib": "Robustesse (zone)",
+     "defaut": 10,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "technique",
+   "groupe": "Compétences",
+   "titre": "Technique — Effluves de l'aurore",
+   "jeu": "Invoque Fuyuan au début du combat et inflige Embrumé à tous les ennemis pendant 2 tours.",
+   "sim": "Table des techniques : Fuyuan +3 actions, Embrumé 2 tours.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "technique.cumuls",
+     "lib": "Actions de Fuyuan",
+     "defaut": 3,
+     "unite": "actions"
+    },
+    {
+     "cle": "technique.duree",
+     "lib": "Durée d'Embrumé",
+     "defaut": 2,
+     "unite": "tours"
+    }
+   ]
+  },
+  {
+   "cle": "a2",
+   "groupe": "Traces",
+   "titre": "Trace A2 — Fumée écarlate",
+   "jeu": "ATQ +25 % de l'effet de Rupture (50 % max) ; soins +10 % de l'effet de Rupture (20 % max).",
+   "sim": "make : ATQ + min(50 %, 25 % × Rupture) de l'ATQ de base ; soins min(20 %, 10 % × Rupture).",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "a4",
+   "groupe": "Traces",
+   "titre": "Trace A4 — Brume d'orchidée",
+   "jeu": "+10 énergie avec l'ATQ normale.",
+   "sim": "+10 énergie (T(a,2)).",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "a4.energie",
+     "lib": "Énergie en plus",
+     "defaut": 10,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "a6",
+   "groupe": "Traces",
+   "titre": "Trace A6 — Écho des cendres",
+   "jeu": "Fuyuan présent : quand un allié subit des DGT ou consomme des PV et que quelqu'un est à ≤ 60 % PV, Fuyuan lance son ATQ de suivi gratuitement (sans consommer d'action), 1 fois tous les 2 tours.",
+   "sim": "lose() : fuyuanAttaque gratuit, compte à rebours cdUrg de 2 tours de Lingsha.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "mineures",
+   "groupe": "Traces",
+   "titre": "Traces mineures (10)",
+   "jeu": "Effet de Rupture +37,3 %, PV +18 %, ATQ +10 %.",
+   "sim": "Panneau de stats (profils.js ajusterMineures).",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e1",
+   "groupe": "Eidolons",
+   "titre": "E1 — Fumée destructrice",
+   "jeu": "Efficacité de Rupture de Lingsha +50 %. Un ennemi brisé a sa DÉF réduite de 20 %.",
+   "sim": "Aucun effet.",
+   "statut": "absent",
+   "note": "Non codé : durée de la baisse de DÉF absente du texte. Impact moyen sur les équipes de Rupture.",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e2",
+   "groupe": "Eidolons",
+   "titre": "E2 — Volutes écarlates",
+   "jeu": "À l'ultime : effet de Rupture de tous les alliés +40 % pendant 3 tours.",
+   "sim": "lingE2 : +40 % dans la formule des DGT de rupture, 3 tours.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e2.duree",
+     "lib": "Durée",
+     "defaut": 3,
+     "unite": "tours"
+    }
+   ]
+  },
+  {
+   "cle": "e3",
+   "groupe": "Eidolons",
+   "titre": "E3 — Mèche parfumée",
+   "jeu": "Ultime +2 niveaux, talent +2 niveaux.",
+   "sim": "nv() avec niveaux relevés.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e4",
+   "groupe": "Eidolons",
+   "titre": "E4 — Senteurs feutrées",
+   "jeu": "À l'action de Fuyuan : soin de 40 % de l'ATQ à l'allié aux PV les plus bas.",
+   "sim": "s.heal(plusBas, 40 % ATQ).",
+   "statut": "approche",
+   "note": "Les bonus de soin de Lingsha et sa trace A2 ne sont pas appliqués à ce soin.",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e4.valeur",
+     "lib": "Soin (part de l'ATQ)",
+     "defaut": 0.4,
+     "unite": "× ATQ"
+    }
+   ]
+  },
+  {
+   "cle": "e5",
+   "groupe": "Eidolons",
+   "titre": "E5 — Plénitude intérieure",
+   "jeu": "Compétence +2 niveaux, ATQ normale +1.",
+   "sim": "nv() avec niveaux relevés.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e6",
+   "groupe": "Eidolons",
+   "titre": "E6 — Paradis de l'isolement",
+   "jeu": "Fuyuan présent : toutes les RÉS des ennemis −20 %. Fuyuan inflige 4 instances de 50 % de l'ATQ, chacune retire 5 de robustesse à un ennemi aléatoire.",
+   "sim": "res_pen +20 % ; 4 × 50 % ATQ, robustesse 5 (corrigé : 3 auparavant).",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : robustesse 3 → 5.",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e6.cumuls",
+     "lib": "Instances",
+     "defaut": 4,
+     "unite": "instances"
+    },
+    {
+     "cle": "e6.mult",
+     "lib": "Multiplicateur par instance",
+     "defaut": 0.5,
+     "unite": "× ATQ"
+    }
+   ]
+  },
+  {
+   "cle": "energie",
+   "groupe": "Particularités",
+   "titre": "Énergie",
+   "jeu": "Énergie max 110. ATQ +20 (+10), compétence +30, ultime +5.",
+   "sim": "ecost 110, départ 55.",
+   "statut": "exact",
+   "source": "AvatarConfig ; AvatarSkillConfig"
+  },
+  {
+   "cle": "vitesse",
+   "groupe": "Particularités",
+   "titre": "Vitesse",
+   "jeu": "VIT de Lingsha 98, de Fuyuan 90.",
+   "sim": "VIT_ATQ lingsha ; Fuyuan spd 90.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  }
+ ]
+}

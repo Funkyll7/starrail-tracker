@@ -1181,6 +1181,12 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Persos hors compte : 23 fiches de plus à ce stade (relecture + corrections + PJ), travail en cours.
 - Mesures inchangées (MdC 20 cycles pour 12 réels, Fiction 112 032 pour 91 640).
 
+### 1.72.0 — Persos hors compte (lots 1 et 3)
+- Relecture + corrections + chiffres modifiables (PJ) : March 7th, Louve d'argent, Saber, Topaz et Compti, Jing Yuan, Blade, Jingliu, Dan Heng • IL, Huohuo, Yunli, Lingsha ; Sparxie, Perle, Ashveil, Evanescia, Blade Mortenax, Rin Tohsaka, Gilgamesh, Himeko • Nova, Robin • Estivaria, Aventurine • Croisette, Pionniers Destruction / Préservation / Harmonie / Allégresse (fiches des ids impairs = copies des pairs). Journal : /home/claude/revue/corrections/<id>.md (hors dépôt).
+- Eidolons d'affinité simulés (st.exEidolon) : Jing Yuan (plafond 30 frappes, +6 / +12 conservées 4 tours, +240 % DGT des frappes du Seigneur) et Dan Heng • IL (5 PC alliés → attaque de 6 frappes à 500 %, +240 % DGT 3 tours, +1 Écaille, plafond 4). À vérifier en jeu (voir § À vérifier).
+- Restent : Argenti, Sparkle, Le Fossoyeur, Rappa, Le Dahlia, Mydei, Anaxa, Cipher, Hyacine, Nocterna, Cyrène (lot bloqué sur une autorisation d'accès web).
+- Mesure MdC inchangée (4 / 3 / 13 à F = 1).
+
 ## 9. Limites connues
 ### À vérifier en jeu (valeurs retenues le 2026-12-14, sources contradictoires)
 - Énergie de la compétence d'Asta et de Sampo : 30 au total (6 par coup × 5) gardé.
@@ -1190,6 +1196,7 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Luocha : zone 2 tours pleins après la pose (buffs.field 3 décompté au début de son tour).
 - Welt : trace Jugement 5 × 72 % ou 72 % ; Castorice : ultime à 50 % de Nouvelle pousse pendant une Rupture ; Aha : Dette d'Allégresse, E2.
 - Archer : coût en PC de la compétence (1 gardé).
+- Ex de Jing Yuan (+240 % aux seules frappes du Seigneur ?) ; Ex de Dan Heng • IL (robustesse 30 supposée) ; Rin (E1, E6) ; Himeko • Nova A6 ; Gilgamesh E1 ; Perle E1 ; Evanescia (énergie en excès) ; Sparxie (PC de la compétence) ; A6 du Pionnier Allégresse.
 - Corrosion de la Voracité (observation du joueur, à vérifier) : retour à ~50 % de vie, puis ~25 % au retour suivant ; DÉF réduite pendant la Corrosion ? Le modèle (données du jeu) : retour avec PV max = 80 % des PV d'origine (niv. 3), PV −200 % des DGT donc ≈ 40 % de PV « effectifs », PV max −50 % de la perte → retour suivant à la moitié. Aucune baisse de DÉF dans les textes du jeu (MazeBuff), non simulée.
 - Arbitrage : PV de la phase 2 de Yabuli (×2 du wiki ?) ; nombre d'actions par tour d'Asat Pramad.
 - Trêve des combats (Fiction pure Fever) : multiplicateur d'une instance (3,5 lu dans ParamList, non légendé) — relever un coup en jeu.

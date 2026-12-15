@@ -1,0 +1,388 @@
+{
+  "id": "8007",
+  "nom": "Pionnier·ère Souvenir",
+  "cleSim": "rmc",
+  "maj": "2026-12-14",
+  "resume": "Soutien glace avec le mnémesprit Mem : Mem se charge avec l'énergie de l'équipe, puis avance le DPS de 100 % et lui donne des DGT réels. Corrigé le 2026-12-14 : E4 limité aux cibles à 0 d'énergie max (charge +3 % pour tout allié sans énergie), énergie de l'ATQ renforcée (30), technique sans retrait de robustesse, E2 pour tout mnémesprit allié, +40 % de charge de A2 soumis à la trace. Restent : répartition de la robustesse de l'ATQ renforcée et du « Du balai les méchants ! ».",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Je m'en charge !",
+      "jeu": "DGT de glace = 100 % de l'ATQ à un ennemi (niveau 6/6). Énergie +20, robustesse 10, +1 point de compétence.",
+      "sim": "KITS.rmc.turn, dernière branche : hit(ATQ × nv 1,0, glace, 1 cible, robustesse 10), gagnePC(), gain(20).",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 800801",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "atq-renforcee",
+      "groupe": "Compétences",
+      "titre": "ATQ normale renforcée — Ensemble, traçons demain !",
+      "jeu": "Consomme 1 cumul d'Épopée, dissipe les malus de contrôle de Mem. Le Pionnier et Mem lancent une ATQ conjointe : 120 % de l'ATQ du Pionnier et 120 % de l'ATQ de Mem à tous les ennemis, puis Mem gagne 10 % de charge. Énergie +30 (SPBase 30), robustesse 10, +1 point de compétence.",
+      "sim": "Branche `m && a.epopee > 0` : epopee −1 ; hit(ATQ Pionnier × 1,2, AOE robustesse 10) + hit(ATQ Mem × 1,2, AOE robustesse 5) ; memCharge(0,1) ; gagnePC() ; gain(a, 30). Cyrène (Ode à la Création) : Menuet en plus.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : énergie 30 (SPBase 800808). Reste : robustesse 10 + 5 au lieu de 10 (répartition non trouvée, non corrigé).",
+      "source": "AvatarSkillConfig 800808",
+      "params": [
+        {
+          "cle": "atq-renforcee.mult",
+          "lib": "Multiplicateur (Pionnier et Mem)",
+          "defaut": 1.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.charge",
+          "lib": "Charge de Mem gagnée",
+          "defaut": 0.1,
+          "unite": "charge (1 = 100 %)"
+        },
+        {
+          "cle": "atq-renforcee.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Je te choisis !",
+      "jeu": "Invoque Mem. Si Mem est déjà là, il récupère 60 % de ses PV max et gagne 10 % de charge. Énergie +30, coûte 1 point de compétence, pas de robustesse.",
+      "sim": "Branche 1 : sans Mem et PC dispo → depensePC(), invoquerMem(), gain(30). Branche 2 : Mem sous 50 % de PV et peutPC(1) → heal(Mem, 60 % PV max), memCharge(0,1), gain(30).",
+      "statut": "approche",
+      "note": "Le soin de Mem n'est joué que si Mem est sous 50 % de PV (règle du simulateur).",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comp.soin",
+          "lib": "Soin de Mem",
+          "defaut": 0.6,
+          "unite": "× PV max de Mem"
+        },
+        {
+          "cle": "comp.charge",
+          "lib": "Charge de Mem gagnée",
+          "defaut": 0.1,
+          "unite": "charge (1 = 100 %)"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — En avant, Mem !",
+      "jeu": "Invoque Mem, lui donne 40 % de charge, puis Mem inflige 240 % de son ATQ à tous les ennemis (niveau 10). Coût 160 d'énergie, +5 d'énergie, robustesse 20.",
+      "sim": "rmcUlt() : invoquerMem(), memCharge(0,4), hit(Mem ATQ × 2,4, glace, AOE 20, kind ult, cr_bonus 1 à E6), +1 Épopée (trace 4, max 2), mom(), tribbieFua(). Énergie remise à 5.",
+      "statut": "exact",
+      "note": "Reste d'énergie perdu (énergie = 5 au lieu de reste + 5), convention commune des kits.",
+      "source": "texte du jeu + AvatarSkillConfig 800803",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur (Mem)",
+          "defaut": 2.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.charge",
+          "lib": "Charge de Mem gagnée",
+          "defaut": 0.4,
+          "unite": "charge (1 = 100 %)"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Compagnon tout-puissant",
+      "jeu": "Mem : VIT initiale 130, PV max = 80 % des PV max du Pionnier + 640. Mem gagne 1 % de charge pour 10 points d'énergie régénérés par tous les alliés.",
+      "sim": "invoquerMem() : PV = nv(0,8) × PV max + 640 (E3 relevé), VIT 130, ATQ/CRIT/DGT CRIT du Pionnier recopiés à chaque tour de Mem. gain() : memCharge(énergie / 1000).",
+      "statut": "approche",
+      "note": "Mem recopie l'ATQ et les CRIT du Pionnier : règle du simulateur non vérifiée (non écrite dans le texte). Les gains d'énergie qui passent hors de gain() (ex. énergie ajoutée directement) ne chargent pas Mem.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.pv",
+          "lib": "PV de Mem (part des PV max du Pionnier)",
+          "defaut": 0.8,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "talent.pv-plat",
+          "lib": "PV de Mem (valeur fixe)",
+          "defaut": 640,
+          "unite": "PV"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Réveil des souvenirs",
+      "jeu": "Dimension 10 s (Temps figé). En entrant en combat : action de tous les ennemis retardée de 50 %, puis 100 % de l'ATQ en glace à tous. Pas de robustesse (prydwen).",
+      "sim": "TECHNIQUES.rmc : boss.av et armu.av +50 % de retard, techDgt(ATQ × 1, glace, TOUT(0) = sans robustesse). Groupe exclusif « dimension ».",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : robustesse retirée supprimée.",
+      "source": "texte du jeu + prydwen.gg/star-rail/characters/trailblazer-remembrance"
+    },
+    {
+      "cle": "memo-comp",
+      "groupe": "Compétences",
+      "titre": "Mem — Du balai les méchants !",
+      "jeu": "Texte FR non fourni. Table du jeu (niveau 6) : 4 instances de 36 % de l'ATQ de Mem sur des ennemis aléatoires, puis 90 % sur tous. Robustesse totale affichée 15 (répartition non trouvée).",
+      "sim": "KITS.mem.turn : 4 × hit(ATQ Mem × 0,36, 1 cible aléatoire, robustesse 5) puis hit(× 0,9, AOE 10). Trace A4 : +5 % de charge.",
+      "statut": "approche",
+      "note": "Robustesse simulée 20 + 10 = 30, valeur du jeu 15 : à vérifier.",
+      "source": "AvatarServantSkillConfig 1800701",
+      "params": [
+        {
+          "cle": "memo-comp.mult",
+          "lib": "4 coups aléatoires",
+          "defaut": 0.36,
+          "unite": "× ATQ de Mem"
+        },
+        {
+          "cle": "memo-comp.mult2",
+          "lib": "Coup sur tous",
+          "defaut": 0.9,
+          "unite": "× ATQ de Mem"
+        }
+      ]
+    },
+    {
+      "cle": "memo-soutien",
+      "groupe": "Compétences",
+      "titre": "Mem — Laisse-moi t'aider !",
+      "jeu": "Avance l'action d'un allié de 100 % (pas Mem) et lui donne Soutien de Mem 3 tours : chaque instance de DGT de la cible ajoute des DGT réels = 28 % des DGT d'origine (niveau 6).",
+      "sim": "Tour de Mem à 100 % de charge : DPS (liste de priorité sundayTarget) av = 0, g.mem = 3 (−1 à chaque tour de la cible), DGT × (1 + 0,28 + E4 + magnétisme) dans hit().",
+      "statut": "exact",
+      "note": "La cible est choisie par la liste de priorité du simulateur.",
+      "source": "AvatarServantSkillConfig 1800707",
+      "params": [
+        {
+          "cle": "memo-soutien.valeur",
+          "lib": "DGT réels ajoutés",
+          "defaut": 0.28,
+          "unite": "× DGT d'origine"
+        }
+      ]
+    },
+    {
+      "cle": "memo-talent-amis",
+      "groupe": "Compétences",
+      "titre": "Mem — Amis pour la vie !",
+      "jeu": "Tous les alliés gagnent 12 % des DGT CRIT de Mem + 24 % de DGT CRIT. Sous 100 % de charge, Mem joue Du balai ; à 100 %, il agit tout de suite puis peut jouer Laisse-moi t'aider.",
+      "sim": "hit() : cd += 0,12 × cd(Mem) + 0,24 pour tout coup tant que Mem vit. Charge 100 % → m.av = 0.",
+      "statut": "exact",
+      "source": "AvatarServantSkillConfig 1800703",
+      "params": [
+        {
+          "cle": "memo-talent-amis.mult",
+          "lib": "DGT CRIT alliés (part des DGT CRIT de Mem)",
+          "defaut": 0.12,
+          "unite": "× DGT CRIT"
+        },
+        {
+          "cle": "memo-talent-amis.valeur",
+          "lib": "DGT CRIT alliés (fixe)",
+          "defaut": 0.24,
+          "unite": "DGT CRIT"
+        }
+      ]
+    },
+    {
+      "cle": "memo-talent-go",
+      "groupe": "Compétences",
+      "titre": "Mem — Allez, Mem, en avant !",
+      "jeu": "Mem gagne 50 % de charge à l'invocation.",
+      "sim": "invoquerMem() : memCharge(0,5 + 0,4 à la 1re invocation).",
+      "statut": "exact",
+      "source": "AvatarServantSkillConfig 1800705",
+      "params": [
+        {
+          "cle": "memo-talent-go.valeur",
+          "lib": "Charge à l'invocation",
+          "defaut": 0.5,
+          "unite": "charge (1 = 100 %)"
+        }
+      ]
+    },
+    {
+      "cle": "memo-talent-regret",
+      "groupe": "Compétences",
+      "titre": "Mem — Aucun... regret",
+      "jeu": "Quand Mem quitte le terrain, l'action du Pionnier avance de 25 %.",
+      "sim": "memDisparait() : fwd(Pionnier, 0,25).",
+      "statut": "exact",
+      "source": "AvatarServantSkillConfig 1800706",
+      "params": [
+        {
+          "cle": "memo-talent-regret.avance",
+          "lib": "Avance du Pionnier",
+          "defaut": 0.25,
+          "unite": "avance (1 = 100 %)"
+        }
+      ]
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Sceptre de la mémoire",
+      "jeu": "Action du Pionnier avancée de 30 % au début du combat. Mem gagne 40 % de charge à sa première invocation.",
+      "sim": "make() : av × 0,7 si trace. invoquerMem() : +0,4 de charge à la 1re invocation seulement si la trace est active (T(p, 1)).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : condition de trace ajoutée.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Petite parabole",
+      "jeu": "Mem gagne 5 % de charge à chaque utilisation de Du balai les méchants !",
+      "sim": "KITS.mem.turn : si T(p,2), memCharge(0,05).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Magnétisme et longue chaîne",
+      "jeu": "Pour une cible sous Soutien de Mem dont l'énergie max dépasse 100 : +2 % de multiplicateur de DGT réels par tranche de 10 en excès, max +20 %.",
+      "sim": "hit() : magn = min(0,2, floor((ecost − 100)/10) × 0,02) si T(rmc,3).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "trace4",
+      "groupe": "Traces",
+      "titre": "Épilogue à écrire",
+      "jeu": "Après un ultime : 1 cumul d'Épopée (max 2). Avec Épopée et Mem sur le terrain, l'ATQ normale devient Ensemble, traçons demain !",
+      "sim": "rmcUlt : epopee = min(2, +1) si T(a,4). turn : branche renforcée si Mem vit et epopee > 0.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "DGT CRIT +37,3 %, ATQ +14 %, PV +14 %.",
+      "sim": "profils.js ajusterMineures() : stats du compte déjà incluses ; seul l'écart de nœuds décochés est ajouté/retiré (cd, atk %, hp %).",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Narration du présent",
+      "jeu": "Chances de CRIT +10 % pour la cible sous Soutien de Mem (et son mnémesprit). Non cumulable.",
+      "sim": "hit() : cr += 0,1 si g.mem > 0, E1 et owner = cible.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Récupération des vestiges du passé",
+      "jeu": "+8 énergie au Pionnier quand un mnémesprit allié (autre que Mem) agit, 1 fois par tour.",
+      "sim": "tourAllie : après le tour de tout mnémesprit allié (mem, hors Mem) : gain(rmc, 8) si E2 et e2Fait faux ; e2Fait remis à faux au début du tour du Pionnier (debutTour).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : déclenchement générique (Castorice, Hyacine, Aglaé, Cyrène…) et plus seulement Aile du néant.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Hymne au futur",
+      "jeu": "Compétence +2 (max 15), talent +2 (max 15), talent du mnémesprit +1 (max 10).",
+      "sim": "nv() via eidolons-jeu.js : soin de Mem 66 %, PV de Mem 86 % + 688 (valeurs de la table), DGT CRIT de Mem 13,2 % + 26,4 %.",
+      "statut": "exact",
+      "source": "eidolons-jeu.js"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Danse des Muses",
+      "jeu": "Quand un allié à 0 d'énergie max utilise activement une capacité, Mem gagne 3 % de charge. Les DGT réels de Soutien de Mem sur cette cible augmentent de 6 % supplémentaires.",
+      "sim": "hit() : tru += 0,06 seulement si la cible soutenue a 0 d'énergie max (!owner.ecost). tourAllie : memCharge(0,03) pour tout allié à 0 énergie max (Castorice, Feixiao, Acheron, Phainon…) qui agit.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : +6 % limité aux cibles sans énergie ; charge +3 % généralisée.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Art des messages décousus",
+      "jeu": "Ultime +2 (max 15), ATQ normale +1 (max 10), compétence du mnémesprit +1 (max 10).",
+      "sim": "nv() : ultime 264 %, ATQ 110 %, renforcée 132 %, Du balai 39,6 % / 99 %, Soutien 30 %.",
+      "statut": "exact",
+      "source": "eidolons-jeu.js"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Transmission de l'inspiration divine",
+      "jeu": "Chances de CRIT de l'ultime fixées à 100 %.",
+      "sim": "rmcUlt : cr_bonus = 1 si E6 (cr plafonné à 1).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ex",
+      "groupe": "Eidolons",
+      "titre": "Eidolon d'affinité Ex",
+      "jeu": "Aucun pour ce perso.",
+      "sim": "Sans objet.",
+      "statut": "info",
+      "source": "ex-eidolons.json"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Ultime 160. ATQ +20, compétence +30, ATQ renforcée +30, ultime +5. Gain quand le Pionnier est touché : non trouvé.",
+      "sim": "ecost 160, départ 80 (50 %, valeur du simulateur). +10 par attaque ennemie reçue (apresAttaqueEnnemie, valeur commune à tous). ATQ renforcée : +30.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : énergie de l'ATQ renforcée corrigée ; énergie de départ et gain en étant touché non vérifiés.",
+      "source": "AvatarSkillConfig SPBase"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "Pionnier 103 ; Mem 130 au départ.",
+      "sim": "VIT_ATQ.rmc = 103 ; Mem spd 130.",
+      "statut": "exact",
+      "source": "persos.json base80"
+    },
+    {
+      "cle": "charge",
+      "groupe": "Particularités",
+      "titre": "Charge de Mem",
+      "jeu": "Charge : +1 % par 10 d'énergie régénérée par l'équipe, +50 % à l'invocation, +40 % ultime, +10 % compétence (soin) et ATQ renforcée, +5 % Du balai (A4).",
+      "sim": "memCharge() cumulé dans g.memc (max 1). À 100 % : memPret et Mem agit tout de suite ; remise à 0 après Soutien.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    }
+  ]
+}

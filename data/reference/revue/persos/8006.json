@@ -1,0 +1,300 @@
+{
+  "id": "8006",
+  "nom": "Pionnier·ère Harmonie",
+  "cleSim": "mcharmo",
+  "maj": "2026-12-15",
+  "resume": "Soutien de Rupture : Soutien sur scène augmente l'effet de Rupture et convertit la robustesse retirée en DGT de rupture extrême. Corrigé : bonus de A2 selon le nombre d'ennemis (fixe avant), E2 absent.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Coup de chapeau",
+      "jeu": "100 % de l'ATQ (niveau 6) sur un ennemi. Énergie +20, robustesse 30 (10).",
+      "sim": "hit(ATQ × 1, robustesse 10), +1 PC, énergie +20.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 800601",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Pluie d'applaudissements",
+      "jeu": "50 % de l'ATQ sur un ennemi désigné, puis 4 instances de 50 % sur des ennemis aléatoires. A4 : robustesse de la 1re instance +100 %. Énergie : SPBase 6 par instance (30 au total pour 5 instances), robustesse 30 (10).",
+      "sim": "5 × hit(ATQ × 0,5), 1re sur la cible (robustesse 10, 20 avec A4), les autres aléatoires (robustesse 5) ; énergie +30 ; E1 : +1 PC la 1re fois ; E6 : +2 instances.",
+      "statut": "approche",
+      "note": "Énergie : SPBase 6 dans la table (probablement par instance) : le simulateur donne 30 au total sans compter les 2 instances de l'E6. Robustesse des instances suivantes (5) non vérifiée.",
+      "source": "AvatarSkillConfig 800602",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur d'une instance",
+          "defaut": 0.5,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.instances",
+          "lib": "Instances supplémentaires",
+          "defaut": 4,
+          "unite": "instances"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse de la 1re instance",
+          "defaut": 10,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "comp.robustesse2",
+          "lib": "Robustesse des autres instances",
+          "defaut": 5,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Performance sur scène",
+      "jeu": "Soutien sur scène sur tous les alliés (3 tours, −1 au début de chaque tour du Pionnier) : effet de Rupture +30 %. Quand ils attaquent un ennemi en Rupture, la robustesse retirée est convertie 1 fois en DGT de rupture extrême. Énergie max 140.",
+      "sim": "mchUlt : g.soutienScene = 3 ; effet de Rupture +0,3 pour tous ; hit() : DGT de rupture extrême (× 1 + A2) sur un ennemi en Rupture.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le bonus de la trace « Danse avec moi » varie selon le nombre d'ennemis (20 à 60 %) ; avant : fixe à +40 % et absent en mode rencontre.",
+      "source": "AvatarSkillConfig 800603",
+      "params": [
+        {
+          "cle": "ult.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "Effet de Rupture en plus",
+          "defaut": 0.3,
+          "unite": "× effet de Rupture"
+        },
+        {
+          "cle": "ult.valeur2",
+          "lib": "Multiplicateur de rupture extrême",
+          "defaut": 1.0,
+          "unite": "× rupture extrême"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Ballet aérien",
+      "jeu": "+10 énergie quand un ennemi subit une Rupture de faiblesse.",
+      "sim": "surRupture : énergie +10.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 800604",
+      "params": [
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 10,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Entrée fracassante",
+      "jeu": "Au début du prochain combat : effet de Rupture de tous +30 % pendant 2 tours.",
+      "sim": "TECHNIQUES.mcharmo : techTempo(brkPct 0,3, 2 tours).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Danse avec moi",
+      "jeu": "DGT de rupture extrême du Soutien sur scène +20 / 30 / 40 / 50 / 60 % avec 5+ / 4 / 3 / 2 / 1 ennemis.",
+      "sim": "mchSuper() : 1 + [0,2 ; 0,3 ; 0,4 ; 0,5 ; 0,6] selon le nombre d'ennemis vivants.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : valeur variable selon le nombre d'ennemis.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "Bonus (selon le nombre d'ennemis)",
+          "defaut": 0.4,
+          "unite": "× rupture extrême"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Ovation",
+      "jeu": "Robustesse de la 1re instance de la compétence +100 %.",
+      "sim": "robustesse 10 → 20.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "Robustesse en plus",
+          "defaut": 1.0,
+          "unite": "× robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Chapeau bas",
+      "jeu": "Quand un allié inflige une Rupture, l'action de l'ennemi est retardée de 30 % de plus.",
+      "sim": "surRupture : boss.av + 30 %.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "Retard d'action",
+          "defaut": 0.3,
+          "unite": "× action"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "Effet de Rupture +37,3 %, DGT imaginaires +14,4 %, RÉS aux effets +10 %.",
+      "sim": "Stats du profil.",
+      "statut": "info",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Premières loges",
+      "jeu": "+1 PC après la première compétence du combat.",
+      "sim": "pcRendu : +1 PC la 1re fois.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Charleston endiablé",
+      "jeu": "Régénération d'énergie +25 % pendant 3 tours en début de combat.",
+      "sim": "make : err +0,25 retiré après 3 tours du Pionnier.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : E2 ajouté (absent).",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "RÉG en plus",
+          "defaut": 0.25,
+          "unite": "× RÉG"
+        },
+        {
+          "cle": "e2.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Note finale",
+      "jeu": "Compétence +2 (15), talent +2 (15).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Chapeau l'artiste",
+      "jeu": "L'effet de Rupture des alliés (hors Pionnier) augmente de 15 % de celui du Pionnier.",
+      "sim": "brkPct += 0,15 × effet de Rupture du Pionnier.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "Part de l'effet de Rupture",
+          "defaut": 0.15,
+          "unite": "× effet de Rupture"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Rythmes anciens",
+      "jeu": "Ultime +2 (15), ATQ normale +1 (10).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Sous les feux de la rampe",
+      "jeu": "La compétence inflige 2 frappes supplémentaires.",
+      "sim": "n = 5 + 2 instances.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Instances en plus",
+          "defaut": 2,
+          "unite": "instances"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 140. +20 ATQ normale, +30 compétence, +10 par Rupture, 5 après l'ultime.",
+      "sim": "départ 70, ecost 140.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "105.",
+      "sim": "Table des VIT : 105.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    }
+  ]
+}

@@ -1,0 +1,380 @@
+{
+  "id": "8010",
+  "nom": "Pionnier·ère Allégresse",
+  "cleSim": "mcelation",
+  "maj": "2026-12-15",
+  "resume": "Soutien d'Allégresse : ultime donne Panache et Banger, DGT CRIT et comicompétence à l'allié. Corrigé : robustesse de la compétence et du coup réparti (10/5 → 20), énergie de la comicompétence (+5).",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Coup de chapeau",
+      "jeu": "100 % de l'ATQ (niveau 6) sur un ennemi. Énergie +20, robustesse 30 (10).",
+      "sim": "hit(ATQ × 1, robustesse 10), +1 PC, énergie +20.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 801001",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Compétence d'allégresse",
+      "jeu": "60 % de l'ATQ sur tous les ennemis (robustesse 60, affichage 20), puis un coup d'allégresse (talent) si le Pionnier a du Banger, puis +20 Banger. Énergie +30.",
+      "sim": "hit(ATQ × 0,6, AOE robustesse 20), hitEla talent 30 %, gainCB 20 (+2 par comicompétence alliée, A6), énergie +30.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-15 : robustesse de la compétence 10 → 20 (texte du jeu : 60). Cumul de A6 « +2 par comicompétence alliée » à confirmer en jeu (le texte parle d'un seul +2).",
+      "source": "AvatarSkillConfig 801002",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.cumuls",
+          "lib": "Banger gagné",
+          "defaut": 20,
+          "unite": "Banger"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur du coup d'allégresse",
+          "defaut": 0.3,
+          "unite": "× ATQ"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Final en beauté",
+      "jeu": "Gagne du Panache, accorde à l'allié d'Allégresse le plus fort (ou avance l'action d'un autre allié de 50 %) +Banger, DGT CRIT +50 % pendant 3 tours, puis lui fait lancer une comicompétence. Énergie max 160.",
+      "sim": "mcElaUlt : Panache, mcCd 3 tours, gainCB, comiComp(20) ou fwd 0,5, A2 : +1 PC.",
+      "statut": "exact",
+      "note": "Ascension : +30 % de DGT CRIT sur tous les alliés. Corrigé le 2026-12-15 : valeurs passées en paramètres.",
+      "source": "AvatarSkillConfig 801003",
+      "params": [
+        {
+          "cle": "ult.cumuls",
+          "lib": "Panache gagné",
+          "defaut": 5,
+          "unite": "Panache"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "DGT CRIT en plus",
+          "defaut": 0.5,
+          "unite": "× DGT CRIT"
+        },
+        {
+          "cle": "ult.cumuls2",
+          "lib": "Banger accordé",
+          "defaut": 10,
+          "unite": "Banger"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.panache",
+          "lib": "Panache de la comicompétence",
+          "defaut": 20,
+          "unite": "Panache"
+        },
+        {
+          "cle": "ult.avance",
+          "lib": "Avance d'action (allié non Allégresse)",
+          "defaut": 0.5,
+          "unite": "× action"
+        },
+        {
+          "cle": "ascension.valeur",
+          "lib": "DGT CRIT en plus (Ascension)",
+          "defaut": 0.3,
+          "unite": "× DGT CRIT"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Applaudissements",
+      "jeu": "Après une attaque : +10 énergie et +3 Panache.",
+      "sim": "hit() : énergie +10, gainPanache 3.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 801004",
+      "params": [
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 10,
+          "unite": "énergie"
+        },
+        {
+          "cle": "talent.cumuls",
+          "lib": "Panache gagné",
+          "defaut": 3,
+          "unite": "Panache"
+        }
+      ]
+    },
+    {
+      "cle": "comicomp",
+      "groupe": "Compétences",
+      "titre": "Comicompétence — Final en beauté",
+      "jeu": "8 instances de 20 % sur des ennemis aléatoires puis 60 % réparti (robustesse 60, affichage 20). Énergie +5.",
+      "sim": "8 × hitEla(0,2) aléatoire + hitEla(0,6) partagé (robustesse 20) ; énergie +5.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : énergie +5 ajoutée (absente), robustesse du coup réparti 5 → 20.",
+      "source": "AvatarSkillConfig 801020",
+      "params": [
+        {
+          "cle": "comicomp.instances",
+          "lib": "Instances",
+          "defaut": 8,
+          "unite": "instances"
+        },
+        {
+          "cle": "comicomp.mult",
+          "lib": "Multiplicateur d'une instance",
+          "defaut": 0.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comicomp.mult2",
+          "lib": "Multiplicateur du coup réparti",
+          "defaut": 0.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comicomp.robustesse",
+          "lib": "Robustesse du coup réparti",
+          "defaut": 20,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "comicomp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Premier rang",
+      "jeu": "Taux CRIT du Pionnier +15 % (Allégresse).",
+      "sim": "modsAllegresse : crit.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.cr",
+          "lib": "Taux CRIT en plus",
+          "defaut": 0.15,
+          "unite": "× CRIT"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Rappel",
+      "jeu": "Banger supplémentaire pour la comicompétence.",
+      "sim": "gainCB +2.",
+      "statut": "approche",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Aha, attaque !",
+      "jeu": "Chaque comicompétence alliée donne +2 Banger à la prochaine compétence.",
+      "sim": "bonusComp : cumul par comicompétence.",
+      "statut": "approche",
+      "note": "Le texte parle d'un seul +2 ; le simulateur cumule. À confirmer en jeu.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "Banger par comicompétence",
+          "defaut": 2,
+          "unite": "Banger"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "Stats du profil.",
+      "sim": "Stats du profil.",
+      "statut": "info",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Écho",
+      "jeu": "La compétence donne un cumul qui ajoute du Banger à l'ultime.",
+      "sim": "a.e1 jusqu'à 3, +2 Banger par cumul.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.cumuls",
+          "lib": "Cumuls maximum",
+          "defaut": 3,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "e1.valeur",
+          "lib": "Banger par cumul",
+          "defaut": 2,
+          "unite": "Banger"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Bis",
+      "jeu": "L'allié ciblé par l'ultime gagne +12 % de DGT d'Allégresse pendant 2 tours.",
+      "sim": "buffs.mcE2 = 2 tours, +0,12.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        },
+        {
+          "cle": "e2.valeur",
+          "lib": "DGT d'Allégresse en plus",
+          "defaut": 0.12,
+          "unite": "× DGT"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Niveaux",
+      "jeu": "Compétence +2, talent +2.",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Vulnérabilité",
+      "jeu": "Après la comicompétence, les ennemis subissent +10 % de DGT 2 tours.",
+      "sim": "g.mcVuln 2 tours.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        },
+        {
+          "cle": "e4.valeur",
+          "lib": "DGT subis en plus",
+          "defaut": 0.1,
+          "unite": "× DGT"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Niveaux",
+      "jeu": "Ultime +2, ATQ normale +1.",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Au pari",
+      "jeu": "Après la comicompétence : DGT CRIT +100 % pendant 3 tours.",
+      "sim": "buffs.mcE6 3 tours.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "e6.valeur",
+          "lib": "DGT CRIT en plus",
+          "defaut": 1.0,
+          "unite": "× DGT CRIT"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 160. +20 ATQ normale, +30 compétence, +10 talent, +5 comicompétence.",
+      "sim": "départ 80, ecost 160.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "106.",
+      "sim": "Table des VIT : 106.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    }
+  ]
+}

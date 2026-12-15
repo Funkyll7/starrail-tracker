@@ -1,0 +1,369 @@
+{
+  "id": "8003",
+  "nom": "Pionnier·ère Préservation",
+  "cleSim": "mcpreserv",
+  "maj": "2026-12-15",
+  "resume": "Tank de feu : accumule de la Volonté du magma en encaissant, ATQ renforcée sur DÉF, boucliers pour toute l'équipe. Corrigé : A6 (ATQ +15 %) et E6 (DÉF +10 % par cumul) étaient absents.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Feu fendeur de glace",
+      "jeu": "100 % de l'ATQ (niveau 6) sur un ennemi, +1 Volonté du magma. E1 : +25 % de la DÉF en DGT de feu supplémentaires. Énergie +20, robustesse 30 (10).",
+      "sim": "hit(ATQ × 1 + 0,25 × DÉF à E1, robustesse 10), +1 Volonté du magma, +1 PC, énergie +20 ; bouclier du talent.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 800401",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "atq-renforcee",
+      "groupe": "Compétences",
+      "titre": "ATQ normale renforcée — Feu fendeur de glace",
+      "jeu": "À ≥ 4 Volonté du magma (en consomme 4) : 135 % de l'ATQ (niveau 6) sur la cible et 54 % sur les adjacents. E1 : +50 % de la DÉF. Énergie +30, robustesse 60 / 30 (20 / 10).",
+      "sim": "hit(ATQ × 1,35, adjacents 0,54, robustesse 20 / 10) + 0,5 × DÉF (E1), −4 Volonté (ou gratuit après l'ultime), A4 : soin 5 % PV max, E6 : DÉF +10 %, énergie +30.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : E6 (DÉF +10 % par cumul, 3 max) ajouté.",
+      "source": "AvatarSkillConfig 800408",
+      "params": [
+        {
+          "cle": "atq-renforcee.mult",
+          "lib": "Multiplicateur (cible)",
+          "defaut": 1.35,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 0.54,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq-renforcee.robustesse",
+          "lib": "Robustesse retirée (cible)",
+          "defaut": 20,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "talent.cumuls2",
+          "lib": "Volonté du magma consommée",
+          "defaut": 4,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Ambre incandescent",
+      "jeu": "Réduction de DGT +50 %, +1 Volonté du magma, provoque tous les ennemis 1 tour (100 % de chance). A2 : DGT subis de tous −15 % 1 tour. Énergie +30.",
+      "sim": "Utilisée si un PC est disponible et PV < 70 % : −1 PC, magma +1, aggro ×1000, DGT subis ×0,5 (2 tours), mcpReduc 2 (A2) ; énergie +30.",
+      "statut": "approche",
+      "note": "Le moment d'utilisation (PV < 70 %) est une heuristique du simulateur.",
+      "source": "AvatarSkillConfig 800402",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "Réduction de DGT",
+          "defaut": 0.5,
+          "unite": "× DGT"
+        },
+        {
+          "cle": "comp.cumuls",
+          "lib": "Volonté du magma gagnée",
+          "defaut": 1,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Lance de guerre enflammée",
+      "jeu": "100 % de l'ATQ + 150 % de la DÉF sur tous (niveau 10). L'ATQ normale suivante est renforcée et gratuite. Énergie max 120, robustesse 60 (20).",
+      "sim": "mcpUlt : hit(ATQ × 1 + DÉF × 1,5, AOE 20) ; gratuit = true ; bouclier du talent ; E6 : DÉF +10 %.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : E6 ajouté.",
+      "source": "AvatarSkillConfig 800403",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Part de l'ATQ",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult2",
+          "lib": "Part de la DÉF",
+          "defaut": 1.5,
+          "unite": "× DÉF"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée (tous)",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Trésor des Architectes",
+      "jeu": "+1 Volonté du magma à chaque coup reçu (8 max). À ≥ 4 : ATQ normale renforcée. ATQ normale / compétence / ultime : bouclier de 6 % de la DÉF + 80 à tous les alliés (2 tours).",
+      "sim": "lose() : magma +1 ; mcpBouclier : bouclier (DÉF × 0,06 + 80) à tous, cumulable jusqu'à 3 fois.",
+      "statut": "approche",
+      "note": "Durée du bouclier (2 tours) et plafond cumulé (3×) simplifiés : le bouclier n'expire pas par durée dans le simulateur.",
+      "source": "AvatarSkillConfig 800404",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Bouclier : part de la DÉF",
+          "defaut": 0.06,
+          "unite": "× DÉF"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "Bouclier : montant fixe",
+          "defaut": 80,
+          "unite": "PV de bouclier"
+        },
+        {
+          "cle": "talent.cumuls",
+          "lib": "Volonté du magma maximale",
+          "defaut": 8,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Appel de la Gardienne",
+      "jeu": "Au début du combat suivant : bouclier de 30 % de la DÉF + 384 pendant 1 tour.",
+      "sim": "TECHNIQUES.mcpreserv : shield = 0,3 × DÉF + 384.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Le fort défend le faible",
+      "jeu": "DGT subis de tous les alliés −15 % pendant 1 tour après la compétence.",
+      "sim": "g.mcpReduc = 2 ; lose() : × 0,85.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "Réduction de DGT",
+          "defaut": 0.15,
+          "unite": "× DGT"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Bravoure inébranlable",
+      "jeu": "L'ATQ normale renforcée restaure 5 % des PV max.",
+      "sim": "heal(5 % PV max) après l'ATQ renforcée.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "Soin",
+          "defaut": 0.05,
+          "unite": "× PV max"
+        }
+      ]
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Il vaut toujours mieux agir",
+      "jeu": "Bouclier au début du tour : ATQ +15 % jusqu'à la fin de l'action et +5 énergie.",
+      "sim": "debut du tour : énergie +5 ; atk +15 % de l'ATQ de base jusqu'à la fin du tour.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : l'ATQ +15 % était absente (seule l'énergie était donnée).",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "ATQ en plus",
+          "defaut": 0.15,
+          "unite": "× ATQ de base"
+        },
+        {
+          "cle": "a6.valeur2",
+          "lib": "Énergie gagnée",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "DÉF +35 %, ATQ +18 %, PV +10 %.",
+      "sim": "Stats du profil.",
+      "statut": "info",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Déflagration du cœur en fusion",
+      "jeu": "ATQ normale : +25 % de la DÉF en DGT de feu ; ATQ renforcée : +50 %.",
+      "sim": "hit : ATQ × m + 0,25 / 0,5 × DÉF.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DÉF en plus (ATQ normale)",
+          "defaut": 0.25,
+          "unite": "× DÉF"
+        },
+        {
+          "cle": "e1.valeur2",
+          "lib": "DÉF en plus (ATQ renforcée)",
+          "defaut": 0.5,
+          "unite": "× DÉF"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Ténacité sans faille",
+      "jeu": "Bouclier du talent +2 % de la DÉF + 27.",
+      "sim": "mcpBouclier : + 0,02 × DÉF + 27.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "Part de la DÉF en plus",
+          "defaut": 0.02,
+          "unite": "× DÉF"
+        },
+        {
+          "cle": "e2.valeur2",
+          "lib": "Montant fixe en plus",
+          "defaut": 27,
+          "unite": "PV de bouclier"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Tout feu, tout flamme",
+      "jeu": "Compétence +2 (15), talent +2 (15).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Serment de survie de la civilisation",
+      "jeu": "+4 Volonté du magma au début du combat.",
+      "sim": "magma = 4 au 1er tour.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.cumuls",
+          "lib": "Volonté du magma de départ",
+          "defaut": 4,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Flamme d'inspiration",
+      "jeu": "Ultime +2 (15), ATQ normale +1 (10).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Remparts de la cité éblouissante",
+      "jeu": "Après l'ATQ renforcée ou l'ultime : DÉF +10 %, 3 cumuls.",
+      "sim": "mcpE6 : df + 0,1 × DÉF de base, 3 fois max.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : E6 ajouté (absent).",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "DÉF par cumul",
+          "defaut": 0.1,
+          "unite": "× DÉF de base"
+        },
+        {
+          "cle": "e6.cumuls",
+          "lib": "Cumuls maximum",
+          "defaut": 3,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 120. +20 ATQ normale, +30 compétence et ATQ renforcée, 5 après l'ultime.",
+      "sim": "départ 60, ecost 120.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "95.",
+      "sim": "Table des VIT : 95.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    }
+  ]
+}

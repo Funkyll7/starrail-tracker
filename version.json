@@ -1,12 +1,17 @@
 {
-  "version": "1.71.0",
+  "version": "1.72.0",
   "date": "2026-12-15",
   "notes": [
-    "Bestiaire complet : 666 ennemis du jeu",
-    "Ennemis : effets non-DGT lus dans le texte (retard, DÉF −, ralenti, soins, ATQ +), séquences de coups du jeu (172 IA sur 185)",
-    "Persos hors compte : fiches, corrections et chiffres modifiables en cours (81 fiches)"
+    "Persos hors compte : 33 de plus relus, corrigés et modifiables (91 fiches sur 99) ; Ex de Jing Yuan et de Dan Heng • IL simulés"
   ],
   "historique": [
+    {
+      "version": "1.72.0",
+      "date": "2026-12-15",
+      "notes": [
+        "Persos hors compte : 33 de plus relus, corrigés et modifiables (91 fiches sur 99) ; Ex de Jing Yuan et de Dan Heng • IL simulés"
+      ]
+    },
     {
       "version": "1.71.0",
       "date": "2026-12-15",
