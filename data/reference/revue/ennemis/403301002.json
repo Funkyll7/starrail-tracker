@@ -1,0 +1,100 @@
+{
+ "id": "403301002",
+ "nom": "Démon corrodé de la Marée noire",
+ "groupe": "Fiction pure — Mots imaginaires",
+ "sous": "Apparaît dans : Fiction pure « Structure en trois actes » ; Fiction pure « Quand le mensonge devient vérité » ; Fiction pure « Affaire fictive » ; Fiction pure « Genèse des zones » ; Fiction pure « Mots imaginaires » ….",
+ "maj": "2026-12-15",
+ "resume": "élite (niveaux 55, 65, 75, 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_XP_Elite01_02_AI.json). 7 capacités. Bilan de la fiche : 1 exact, 4 approché, 4 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). Niveaux 55, 65, 75, 85 (valeurs données pour le niveau 85) : PV 1 444 452, ATQ 425,3, DÉF 1050, VIT 144, robustesse 160, RÉS aux effets 30 %. Faiblesses : physique, vent, quantique. RÉS élémentaires (hors faiblesses) : feu 20 %, glace 20 %, foudre 20 %, imaginaire 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_XP_Elite01_02_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : UseSkill01 (score 0.5) — (AIFlag == 1) : utilise « Effondrement corrompu » || UseSkill02 (score 0.5) — (AIFlag == 2) : utilise « Déclin de la corruption » || UseSkill03 (score 0.5) — (AIFlag == 3) : si nombre d'unités (AllEnemy) > 0 : utilise « Absorption de souillures » sinon utilise « Absorption de souillures » || UseSkill04 (score 0.5) — (AIFlag == 4) : si modificateur « MMonster_XP_Elite01_02_Charge_Complete » présent (Caster) : si modificateur « OneMore » présent (Caster) : utilise « Effondrement corrompu » sinon utilise « Déchéance » sinon utilise « Déclin de la corruption » || UseSkill05 (score 0.5) — (AIFlag == 5) : utilise « Déferlement de corrosion »",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "approche",
+   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_XP_Elite01_02_AI.json"
+  },
+  {
+   "cle": "coup-403301001",
+   "groupe": "Coups",
+   "titre": "Effondrement corrompu",
+   "jeu": "« Effondrement corrompu » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à une cible désignée. Convertit une partie des PV perdus par la cible attaquée en Corrosion. Élément : physique. Cible : une cible. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Convertit une partie des PV perdus par la cible attaquée en Corrosion. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-403301002",
+   "groupe": "Coups",
+   "titre": "Déclin de la corruption",
+   "jeu": "« Déclin de la corruption » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques successifs à un allié aléatoire. Convertit une partie des PV perdus par la cible attaquée en Corrosion. Élément : physique. Cible : une cible. Paramètres du jeu : [2.4, 4] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2,4, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Convertit une partie des PV perdus par la cible attaquée en Corrosion. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-403301003",
+   "groupe": "Passifs et phases",
+   "titre": "Absorption de souillures",
+   "jeu": "« Absorption de souillures » (Skill03, phase 1, recharge 1, délai initial 1) — Absorbe l'état Corrosion de la cible. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Absorbe l'état Corrosion de la cible. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-403301004",
+   "groupe": "Passifs et phases",
+   "titre": "Déchéance",
+   "jeu": "« Déchéance » (Skill04, phase 1, recharge 1, délai initial 1) — Entre dans l'état Dégénérescence sinistre. Utilise Déferlement de corrosion lors de la prochaine action. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Entre dans l'état Dégénérescence sinistre. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Déferlement de corrosion lors de la prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-403301005",
+   "groupe": "Coups",
+   "titre": "Déferlement de corrosion",
+   "jeu": "« Déferlement de corrosion » (Skill05, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à toutes les cibles et convertit directement un pourcentage des PV max de toutes les cibles en Corrosion. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [4.5, 0.2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 4,5, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | NON appliqué : « Inflige des DGT physiques à toutes les cibles et convertit directement un pourcentage des PV max de toutes les cibles en Corrosion. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-403301006",
+   "groupe": "Coups",
+   "titre": "Contamination",
+   "jeu": "« Contamination » (SkillP01, phase 1, recharge 1, délai initial 1) — À chaque absorption de la Corrosion d'une cible, applique 1 cumul de Souillure au Démon corrodé de la Marée noire. Lorsque Souillure atteint un certain nombre de cumuls, le Démon corrodé de la Marée noire utilise Déchéance lors de sa prochaine action et supprime tous les cumuls de Souillure. Paramètres du jeu : [3, 0.5, 0.2, 0, 0.5].",
+   "sim": "NON appliqué : « À chaque absorption de la Corrosion d'une cible, applique 1 cumul de Souillure au Démon corrodé de la Marée noire. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque Souillure atteint un certain nombre de cumuls, le Démon corrodé de la Marée noire utilise Déchéance lors de sa prochaine action et supprime tous les cumuls de Souillure. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-403301007",
+   "groupe": "Passifs et phases",
+   "titre": "Absorption de souillures",
+   "jeu": "« Absorption de souillures » (Skill06, recharge 1, délai initial 1) — Échec de l'absorption de l'état Corrosion de la cible. La DÉF de cette unité est réduite. Paramètres du jeu : [0.3, 1].",
+   "sim": "NON appliqué : « Échec de l'absorption de l'état Corrosion de la cible. » (effet non interprété (valeur ou portée ambiguë)) ; « La DÉF de cette unité est réduite. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

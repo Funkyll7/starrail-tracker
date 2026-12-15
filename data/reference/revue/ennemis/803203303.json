@@ -1,0 +1,60 @@
+{
+ "id": "803203303",
+ "nom": "« Tout ou rien »",
+ "groupe": "Autres ennemis (mondes)",
+ "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
+ "maj": "2026-12-15",
+ "resume": "sbire (niveaux 80) hors modes (monde / donjon). Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 3 capacités. Bilan de la fiche : 1 exact, 1 approché, 1 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : MinionLv2 (sbire). Niveaux 80 (valeurs données pour le niveau 80) : PV 37 166, ATQ 579,9, DÉF 1000, VIT 120, robustesse 30, RÉS aux effets 10 %. Faiblesses : physique, glace, foudre, vent. RÉS élémentaires (hors faiblesses) : feu 20 %, quantique 20 %, imaginaire 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_Common_SequenceThree_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Il joue la liste de capacités de l'ennemi dans l'ordre, en boucle (Pari).",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « partiel », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour. UseSequencedSkill : capacités de la liste en boucle, en sautant celles d'une autre phase ; « Utilise X lors de l'action suivante » enchaîne X.",
+   "statut": "approche",
+   "note": "Interprétation « partiel » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_Common_SequenceThree_AI.json"
+  },
+  {
+   "cle": "passif-803203301",
+   "groupe": "Passifs et phases",
+   "titre": "Pari",
+   "jeu": "« Pari » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Après avoir été vaincue, les points de cette unité seront ajoutés aux cibles. D'autre part, réduit la robustesse du Parieur décadent, et lui fait perdre un certain montant de PV. Paramètres du jeu : [60, 0.03].",
+   "sim": "NON appliqué : « Après avoir été vaincue, les points de cette unité seront ajoutés aux cibles. » (effet conditionnel ou propre au boss : non interprété) ; « D'autre part, réduit la robustesse du Parieur décadent, et lui fait perdre un certain montant de PV. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-803203302",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX03",
+   "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 0.45].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-803203303",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX04",
+   "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.01].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

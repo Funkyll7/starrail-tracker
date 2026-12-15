@@ -1,0 +1,134 @@
+{
+ "id": "3003015",
+ "nom": "Bananadministrateur bananacadémique Ôdiapason",
+ "groupe": "Autres ennemis (mondes)",
+ "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
+ "maj": "2026-12-15",
+ "resume": "élite (niveaux 60, 70, 80, 90) hors modes (monde / donjon). Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 11 capacités. Bilan de la fiche : 1 exact, 4 approché, 3 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). Niveaux 60, 70, 80, 90 (valeurs données pour le niveau 90) : PV 21 447 785, ATQ 662,8, DÉF 1100, VIT 158,4, robustesse 300, RÉS aux effets 40 %, RÉS aux contrôles STAT_CTRL 100 %. Faiblesses : feu, glace, foudre, imaginaire. RÉS élémentaires (hors faiblesses) : physique 40 %, vent 40 %, quantique 40 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W3_Dinosaur_00_Boss_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Règles : Skill07 (score 0.5) — FlopSide == 1 : utilise « Pas de banane ! Examen surprise ! » || Skill02 (score 0.5) — NON (modificateur « OneMore » présent (Caster)) ET FlopSide == -1 : utilise « Bananapunition physique ! Prenez ça ! » || Skill04 (score 0.5) — modificateur « OneMore » présent (Caster) ET AIFlag == 1 ET FlopSide == -1 : utilise « Bananapunition collective ! Prenez ça ! »",
+   "sim": "Le fichier d'IA est lu mais ne tourne pas seul (0/40 tours jouables : variable posée par le jeu ou action supplémentaire « OneMore » non reproduite). Repli : ancienne boucle, les capacités à DGT de la liste, une par tour, dans l'ordre.",
+   "statut": "approche",
+   "note": "IA non rejouée : l'ordre réel des capacités peut différer.",
+   "source": "Config/ConfigAI/Monster_W3_Dinosaur_00_Boss_AI_IF.json"
+  },
+  {
+   "cle": "coup-300301501",
+   "groupe": "Coups",
+   "titre": "Bananapunition physique ! Prenez ça !",
+   "jeu": "« Bananapunition physique ! Prenez ça ! » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT de feu mineurs à une unité cible et aux cibles adjacentes, avec de fortes chances de leur appliquer Brûlure. Cette capacité ne peut être utilisée que dans l'état Canal de cours. Élément : feu. Cible : une cible et ses voisines. Paramètres du jeu : [1.5, 1, 0.8] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 1,5, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT de feu mineurs à une unité cible et aux cibles adjacentes, avec de fortes chances de leur appliquer Brûlure. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Cette capacité ne peut être utilisée que dans l'état Canal de cours. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-300301502",
+   "groupe": "Coups",
+   "titre": "Bananapunition collective ! Prenez ça !",
+   "jeu": "« Bananapunition collective ! Prenez ça ! » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT de feu mineurs à toutes les unités cibles, avec de fortes chances de leur appliquer Brûlure. Ne peut être utilisé que dans l'état Canal de cours. Élément : feu. Cible : toute l'équipe. Paramètres du jeu : [2.6, 1, 0.5, 2, 3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
+   "sim": "DGT : ATQ de l'ennemi × 2,6, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | « Inflige des DGT de feu mineurs à toutes les unités cibles, avec de fortes chances de leur appliquer Brûlure. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Ne peut être utilisé que dans l'état Canal de cours. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300301503",
+   "groupe": "Passifs et phases",
+   "titre": "Pas de banane ! Examen surprise !",
+   "jeu": "« Pas de banane ! Examen surprise ! » (Skill07, phase 1, recharge 1, délai initial 1) — Bascule de l'état Canal de récréation à l'état Canal de cours. Paramètres du jeu : [0.05, 0.12]. Énergie donnée à l'allié touché : 5.",
+   "sim": "NON appliqué : « Bascule de l'état Canal de récréation à l'état Canal de cours. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-300301504",
+   "groupe": "Coups",
+   "titre": "C'est l'heure d'une ouistipause !",
+   "jeu": "« C'est l'heure d'une ouistipause ! » (Skill09, phase 1, recharge 1, délai initial 1) — Augmente l'ATQ de tous les alliés lors du basculement entre l'état Canal de cours et Canal de récréation. Paramètres du jeu : [3, 0.1, 3, 0.5]. Énergie donnée à l'allié touché : 10.",
+   "sim": "NON appliqué : « Augmente l'ATQ de tous les alliés lors du basculement entre l'état Canal de cours et Canal de récréation. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300301505",
+   "groupe": "Passifs et phases",
+   "titre": "Incident bananacadémique",
+   "jeu": "« Incident bananacadémique » (SkillP01, phase 1, recharge 1, délai initial 1) — Passe du Canal de cours au Canal de récréation et entre en état de Rupture de faiblesse après avoir été attaqué un certain nombre de fois. Paramètres du jeu : [8, 1].",
+   "sim": "NON appliqué : « Passe du Canal de cours au Canal de récréation et entre en état de Rupture de faiblesse après avoir été attaqué un certain nombre de fois. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300301506",
+   "groupe": "Passifs et phases",
+   "titre": "Bananaleçon pour les singes",
+   "jeu": "« Bananaleçon pour les singes » (PassiveSkillInitiate, phase 1, recharge 1, délai initial 1) — Lorsqu'elle attaque, cette unité a une chance d'appliquer l'état Ralenti à la cible. Paramètres du jeu : [0, 1, 0.15, 2].",
+   "sim": "« Lorsqu'elle attaque, cette unité a une chance d'appliquer l'état Ralenti à la cible. » → à chaque attaque : chance de base 100 % (réduite par la RÉS aux effets), VIT −15 %, 2 tours de la cible",
+   "statut": "approche",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300301507",
+   "groupe": "Passifs et phases",
+   "titre": "Skill08",
+   "jeu": "« Skill08 » (Skill08, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [2, 1, 0.2].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300301508",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX01",
+   "jeu": "« SkillEX01 » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1, 1.5].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300301509",
+   "groupe": "Passifs et phases",
+   "titre": "Skill10",
+   "jeu": "« Skill10 » (Skill10, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300301510",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX02",
+   "jeu": "« SkillEX02 » (SkillEX02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [15, 0.2].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300301511",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX04",
+   "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [30, 0.3].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

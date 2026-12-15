@@ -1,0 +1,59 @@
+{
+ "id": "801204002",
+ "nom": "Comédiologue",
+ "groupe": "Autres ennemis (mondes)",
+ "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
+ "maj": "2026-12-15",
+ "resume": "sbire (niveaux 100, 120) hors modes (monde / donjon). Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 1 approché, 2 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : MinionLv2 (sbire). Niveaux 100, 120 (valeurs données pour le niveau 120) : PV 7 933 418, ATQ 897,8, DÉF 1200, VIT 250,5, robustesse 30, RÉS aux effets 30 %. Faiblesses : physique, feu, imaginaire. RÉS élémentaires (hors faiblesses) : glace 20 %, foudre 20 %, vent 20 %, quantique 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_Common_SequenceThree_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Il joue la liste de capacités de l'ennemi dans l'ordre, en boucle (Analyse du Panache).",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « partiel », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour. UseSequencedSkill : capacités de la liste en boucle, en sautant celles d'une autre phase ; « Utilise X lors de l'action suivante » enchaîne X.",
+   "statut": "approche",
+   "note": "Interprétation « partiel » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_Common_SequenceThree_AI.json"
+  },
+  {
+   "cle": "coup-801204001",
+   "groupe": "Coups",
+   "titre": "Analyse du Panache",
+   "jeu": "« Analyse du Panache » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT quantiques mineurs à une cible désignée. Élément : quantique. Cible : une cible. Paramètres du jeu : [2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
+   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-801204002",
+   "groupe": "Passifs et phases",
+   "titre": "Dernier rideau",
+   "jeu": "« Dernier rideau » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Applique Noyau tragique aux cibles en cas de coup fatal. Paramètres du jeu : [1.5].",
+   "sim": "NON appliqué : « Applique Noyau tragique aux cibles en cas de coup fatal. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801204003",
+   "groupe": "Coups",
+   "titre": "Florilège de comiques",
+   "jeu": "« Florilège de comiques » (Skill01Multi, phase 1, recharge 1, délai initial 1) — Ajoute Florilège de comiques à l'ordre d'action. Chaque fois que Florilège de comiques passe à l'action, tous les Comédiologues attaquent simultanément. Paramètres du jeu : []. Énergie donnée à l'allié touché : 5.",
+   "sim": "NON appliqué : « Chaque fois que Florilège de comiques passe à l'action, tous les Comédiologues attaquent simultanément. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

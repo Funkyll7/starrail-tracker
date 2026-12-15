@@ -1,0 +1,96 @@
+{
+ "id": "800304010",
+ "nom": "Ombre en décomposition",
+ "groupe": "Fiction pure — Moulin aux rumeurs",
+ "sous": "Apparaît dans : Fiction pure « Chaos perfide » ; Fiction pure « Prose fictive » ; Fiction pure « Néologisme nébuleux » ; Fiction pure « Moulin aux rumeurs ».",
+ "maj": "2026-12-15",
+ "resume": "élite (niveaux 65, 75, 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_XP_Elite02_01_AI.json). 7 capacités. Bilan de la fiche : 3 exact, 3 approché, 1 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). Niveaux 65, 75, 85 (valeurs données pour le niveau 85) : PV 96 297, ATQ 425,3, DÉF 1050, VIT 178,4 (fixe), robustesse 100, RÉS aux effets 30 %. Faiblesses : feu, foudre, vent. RÉS élémentaires (hors faiblesses) : physique 20 %, glace 20 %, quantique 20 %, imaginaire 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_XP_Elite02_01_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : Monster_XP_Elite02_01_AIFlag, Monster_XP_Elite02_01_AIFlag_02). Règles : Decision01 (score 0.5) — Monster_XP_Elite02_01_AIFlag == 0 : utilise « Skill01 » || Decision01 (score 0.5) — Monster_XP_Elite02_01_AIFlag == 1 : utilise « Pointes dorées éphémères » || Decision02 (score 0.5) — Monster_XP_Elite02_01_AIFlag == 2 : utilise « Pointes dorées éphémères » || Decision03 (score 0.5) — Monster_XP_Elite02_01_AIFlag == 3 : utilise « Châtiment éphémère » || Decision04 (score 0.5) — Monster_XP_Elite02_01_AIFlag == 4 : utilise « Reliure de l'âge d'or » || Decision05 (score 0.5) — Monster_XP_Elite02_01_AIFlag == 5 : si EnergyLayer == 0 : utilise « Libération de l'âge d'or » sinon utilise « Libération de l'âge d'or » || Decision06 (score 0.5) — Monster_XP_Elite02_01_AIFlag == 6 : utilise « Châtiment éphémère » || Decision07 (score 0.5) — Monster_XP_Elite02_01_AIFlag == 7 : si modificateur « Monster_XP_Elite02_01_Battle_02 » présent (Caster) : si modificateur « Monster_XP_Elite02_01_Accelerate » présent (Caster) : si condition « ByCompareModifierValue » (non évaluée) : utilise « Pointes dorées éphémères » sinon si condition « ByCompareModifierValue » (non évaluée) : si Monster_XP_Elite02_01_AIFlag_02 == 0 : utilise « Châtiment éphémère » sinon utilise « Pointes dorées éphémères » sinon utilise « Libération de l'âge d'or » sinon utilise « Pointes dorées éphémères » sinon utilise « Skill01 »",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "approche",
+   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_XP_Elite02_01_AI.json"
+  },
+  {
+   "cle": "passif-800304001",
+   "groupe": "Passifs et phases",
+   "titre": "Skill01",
+   "jeu": "« Skill01 » (Skill01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-800304002",
+   "groupe": "Coups",
+   "titre": "Pointes dorées éphémères",
+   "jeu": "« Pointes dorées éphémères » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires à une cible unique. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-800304003",
+   "groupe": "Coups",
+   "titre": "Châtiment éphémère",
+   "jeu": "« Châtiment éphémère » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires massifs à une cible unique. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-800304004",
+   "groupe": "Passifs et phases",
+   "titre": "Reliure de l'âge d'or",
+   "jeu": "« Reliure de l'âge d'or » (Skill05, phase 1, recharge 1, délai initial 1) — Entre en état de charge et bénéficie de 9 cumuls de Jauge de Réminiscence. Lance Libération de l'âge d'or lors de la prochaine action. Chaque fois que cette unité est attaquée, elle perd 1 cumul de Jauge de Réminiscence. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Entre en état de charge et bénéficie de 9 cumuls de Jauge de Réminiscence. » (effet non interprété (valeur ou portée ambiguë)) ; « Chaque fois que cette unité est attaquée, elle perd 1 cumul de Jauge de Réminiscence. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-800304005",
+   "groupe": "Coups",
+   "titre": "Libération de l'âge d'or",
+   "jeu": "« Libération de l'âge d'or » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires successifs mineurs à une cible aléatoire. Le nombre d'attaques est égal au nombre de cumuls restants de « Jauge de Réminiscence ». S'il n'en reste plus, cette capacité échoue. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [2.25] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
+   "sim": "DGT : ATQ de l'ennemi × 2,3, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Le nombre d'attaques est égal au nombre de cumuls restants de « Jauge de Réminiscence ». » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-800304006",
+   "groupe": "Passifs et phases",
+   "titre": "Voile éphémère",
+   "jeu": "« Voile éphémère » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Réduit légèrement les DGT d'ATQ normale, de compétence, d'ultime et d'ATQ de suivi subis par cette unité, et a une faible chance d'infliger l'effet Emprisonnement à la cible attaquée par l'Ombre en décomposition. Paramètres du jeu : [0.1, 0.2, 0.5].",
+   "sim": "« Réduit légèrement les DGT d'ATQ normale, de compétence, d'ultime et d'ATQ de suivi subis par cette unité, et a une faible chance d'infliger l'effet Emprisonnement à la cible attaquée par l'Ombre en décomposition. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-800304007",
+   "groupe": "Passifs et phases",
+   "titre": "Libération de l'âge d'or",
+   "jeu": "« Libération de l'âge d'or » (Skill06, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

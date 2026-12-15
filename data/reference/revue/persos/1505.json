@@ -1,0 +1,393 @@
+{
+  "id": "1505",
+  "nom": "Evanescia",
+  "cleSim": "evanescia",
+  "maj": "2026-12-15",
+  "resume": "DPS physique de l'Allégresse dont l'énergie et le Banger absolu se reflètent ; Maître renard attaque tous les 240 points d'énergie. Corrigé : rebonds de l'ultime, E6 répété, conversion de A2, robustesse et énergie de la comicompétence.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Contrôle : Interro surprise",
+      "jeu": "100 % de l'ATQ (niveau 6) sur un ennemi. Énergie +20, robustesse 30 (10).",
+      "sim": "hit(ATQ × 1, robustesse 10), +1 PC, énergie +20.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 150501",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Discipline : Verdict final",
+      "jeu": "300 % de l'ATQ sur la cible, 150 % aux adjacents, +10 Panache. Sous Banger : +16 % de comidégâts sur la cible. Énergie +30, robustesse 60 / 30 (affichage 20 / 10).",
+      "sim": "hit(ATQ × 3, cible 20, adjacents × 0,5 à 10) ; +10 Panache ; si Banger : hitEla(0,16, cible, robustesse 0) ; énergie +30.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 150502",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur (cible)",
+          "defaut": 3.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 1.5,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.cumuls",
+          "lib": "Panache gagné",
+          "defaut": 10,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse retirée (cible)",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Chante-lame : Absolution refusée",
+      "jeu": "160 % de l'ATQ sur tous, puis 5 instances de 120 % sur des ennemis aléatoires. A2 : +1 / +2 / +4 instances avec 3+ / 2 / 1 ennemis. Sous Banger : 24 % de comidégâts sur tous, 28 % sur une cible touchée (Banger comptabilisé ≥ énergie max). Énergie max 480, robustesse 60 (20).",
+      "sim": "evaUlt : hit(ATQ × 1,6, AOE 20), puis 5 (+1 / +2 / +4 avec A2) coups de 1,2 sur cible aléatoire (robustesse 5), comidégâts 0,24 (tous) et 0,28 (une cible) avec Banger ≥ 480 ; énergie à 0 puis +5 ; E6 : +120 énergie au 1er ultime puis tous les 4.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : nombre de rebonds selon A2 et le nombre d'ennemis (avant : toujours 6) ; E6 : +120 énergie au 1er ultime puis tous les 4 ultimes (avant : une seule fois par combat).",
+      "source": "AvatarSkillConfig 150503",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur (tous)",
+          "defaut": 1.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult2",
+          "lib": "Multiplicateur de chaque instance",
+          "defaut": 1.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.instances",
+          "lib": "Instances de base",
+          "defaut": 5,
+          "unite": "instances"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée (tous)",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Jouvence : Sérénité éternelle (Maître renard)",
+      "jeu": "Allégresse +20 % de ses DGT CRIT. L'énergie régénérée donne autant de Banger absolu (100 max par fois) et inversement. À chaque tranche de 240 énergie régénérée : Maître renard inflige 100 % de l'ATQ à tous, +10 énergie, et 25 % de comidégâts sous Banger. Compétence +16 %, ultime +24 % / +28 % de comidégâts sous Banger.",
+      "sim": "gain() → evaEnergie : énergie et Banger se reflètent (100 max par fois) ; acc += min(240, e) ; à 240 : hit(ATQ × 1, AOE 10), +vulnérabilité 12 % (A4), hitEla(0,25), E1 : comicompétence, +10 énergie.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Comidégâts de la compétence",
+          "defaut": 0.16,
+          "unite": "× comidégâts"
+        },
+        {
+          "cle": "talent.mult2",
+          "lib": "Comidégâts de l'ultime (tous)",
+          "defaut": 0.24,
+          "unite": "× comidégâts"
+        },
+        {
+          "cle": "talent.mult3",
+          "lib": "Comidégâts de l'ultime (une cible)",
+          "defaut": 0.28,
+          "unite": "× comidégâts"
+        },
+        {
+          "cle": "talent.mult4",
+          "lib": "Comidégâts de Maître renard",
+          "defaut": 0.25,
+          "unite": "× comidégâts"
+        },
+        {
+          "cle": "talent.seuil",
+          "lib": "Énergie pour déclencher Maître renard",
+          "defaut": 240,
+          "unite": "énergie"
+        },
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie rendue par Maître renard",
+          "defaut": 10,
+          "unite": "énergie"
+        },
+        {
+          "cle": "talent.robustesse",
+          "lib": "Robustesse retirée par Maître renard",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comicomp",
+      "groupe": "Compétences",
+      "titre": "Comicompétence — Écarlate : Allégresse ou exécution",
+      "jeu": "55 % de comidégâts (niveau 1 ; 110 % au niveau 10) sur tous, +5 Banger. Énergie +5, robustesse 60 (20).",
+      "sim": "hitEla(1,1, AOE 20, attaque) ; Banger +5 (+10 à E1) ; énergie +5.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : robustesse 10 → 20 et énergie +5 ajoutée (AvatarSkillConfig 150520).",
+      "source": "AvatarSkillConfig 150520",
+      "params": [
+        {
+          "cle": "comicomp.mult",
+          "lib": "Comidégâts (tous)",
+          "defaut": 1.1,
+          "unite": "× comidégâts"
+        },
+        {
+          "cle": "comicomp.cumuls",
+          "lib": "Banger absolu gagné",
+          "defaut": 5,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "comicomp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comicomp.robustesse",
+          "lib": "Robustesse retirée (tous)",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Pluie de pétales : Souvenirs floraux",
+      "jeu": "Attaque immédiate : à l'entrée en combat, 100 % de l'ATQ à tous et +20 Banger.",
+      "sim": "TECHNIQUES.evanescia : techDgt(ATQ × 1, TOUT) et gainCB(20).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Exultation partagée",
+      "jeu": "CRIT +30 %. Rebonds de l'ultime +1 / +2 / +4 avec 3+ / 2 / 1 ennemis. 50 % du Banger gagné par un coéquipier d'ID de comicompétence inférieur est converti en Banger d'Evanescia.",
+      "sim": "make : cr +0,3 ; rebonds (voir ultime) ; gainCB : 50 % du Banger des alliés d'ID inférieur (E2 : ×1,5).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : la conversion n'est active que si la trace est débloquée.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "Part de Banger convertie",
+          "defaut": 0.5,
+          "unite": "× Banger"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Jugement final",
+      "jeu": "Maître renard applique Vulnérabilité (DGT subis +12 %, 3 tours).",
+      "sim": "s.g.foxVuln = 3 ; modsAllegresse : vuln +0,12.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "DGT subis en plus",
+          "defaut": 0.12,
+          "unite": "× DGT"
+        },
+        {
+          "cle": "a4.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Meilleures floraisons",
+      "jeu": "Quand le Banger d'un coéquipier prend fin, 50 % est converti en Banger d'Evanescia.",
+      "sim": "tickCB : gainCB(Evanescia, 50 % × montant expiré), E2 ×2.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "Part de Banger convertie",
+          "defaut": 0.5,
+          "unite": "× Banger"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "CRIT +18,7 %, Allégresse +18 %, VIT +5.",
+      "sim": "Stats du profil.",
+      "statut": "info",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Terre natale : Une prière dansée",
+      "jeu": "PÉN de RÉS +20 %. Après Maître renard : 1 comicompétence en plus. La comicompétence donne +10 Banger.",
+      "sim": "make : resPen +0,2 ; evaEnergie : comiComp(Evanescia) ; elation : +10 Banger.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.cumuls",
+          "lib": "Banger en plus à la comicompétence",
+          "defaut": 10,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Voyage : Vœu d'une route fleurie",
+      "jeu": "DGT CRIT +36 %. Les conversions de A2 / A6 accordent en plus 50 % / 100 % du Banger obtenu.",
+      "sim": "make : cd +0,36 ; A2 : ×1,5 ; A6 : ×2.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "Bonus de la conversion de A2",
+          "defaut": 0.5,
+          "unite": "× Banger"
+        },
+        {
+          "cle": "e2.valeur2",
+          "lib": "Bonus de la conversion de A6",
+          "defaut": 1.0,
+          "unite": "× Banger"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Lame : Dévoration des démons",
+      "jeu": "Ultime +2 (15), ATQ normale +1 (10), comicompétence +1 (15).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Prairie : Ravage par le mal",
+      "jeu": "DÉF ignorée +15 % pour tous les DGT d'Evanescia.",
+      "sim": "make : defIgn +0,15.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Arcadia : Un aperçu des destins",
+      "jeu": "Compétence +2 (15), talent +2 (15), comicompétence +1 (15).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Demoiselle : Un pas dans les rêves",
+      "jeu": "Banger +1 tour. Comidégâts s'égaient de 15 %, +2 % par 100 Banger (1000 max). Au 1er ultime après l'entrée en combat : +120 énergie fixes, 1 fois tous les 4 ultimes.",
+      "sim": "gainCB : durée +1 ; egaie() : 0,15 + 0,02 × min(10, floor(Banger / 100)) ; evaUlt : +120 énergie (1er ultime puis tous les 4).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le +120 énergie revient tous les 4 ultimes (avant : une seule fois).",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.energie",
+          "lib": "Énergie fixe regagnée",
+          "defaut": 120,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "ascension",
+      "groupe": "Particularités",
+      "titre": "Ascension de l'Allégresse (Facettes)",
+      "jeu": "Jusqu'à 240 énergie excédentaires accumulées, rendues après l'ultime ; DÉF ignorée +24 % ; +150 % du multiplicateur de l'ultime par tranche de 480 de Taquinerie.",
+      "sim": "DÉF ignorée +24 % (modsAllegresse). Énergie excédentaire et bonus de l'ultime non modélisés.",
+      "statut": "approche",
+      "note": "Absent : énergie excédentaire (240) et bonus de multiplicateur de l'ultime.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 480. +20 ATQ normale, +30 compétence, +5 comicompétence, +10 par Maître renard, 0 après l'ultime (+5).",
+      "sim": "départ 240, ecost 480 ; chaque gain d'énergie donne autant de Banger.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "104.",
+      "sim": "Table des VIT : 104.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+ "id": "300304002",
+ "nom": "« Futur harmonieux »",
+ "groupe": "Fiction pure — Analyse narrative",
+ "sous": "Apparaît dans : Fiction pure « Analyse narrative ».",
+ "maj": "2026-12-15",
+ "resume": "élite (niveaux 55, 75) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W3_Figure_00_AI_Solo.json). 7 capacités. Bilan de la fiche : 4 exact, 1 approché, 3 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). Niveaux 55, 75 (valeurs données pour le niveau 75) : PV 932 202, ATQ 345,8, DÉF 950, VIT 110, robustesse 100, RÉS aux effets 30 %. Faiblesses : physique, feu, foudre. RÉS élémentaires (hors faiblesses) : glace 20 %, vent 20 %, quantique 20 %, imaginaire 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W3_Figure_00_AI_Solo.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : UseSkill01 (score 1) — AIFlag == 1 : utilise « Lumière radieuse » || UseSkill01 (score 1) — AIFlag == 2 : utilise « Ténèbres infinies » || UseSkill01 (score 1) — AIFlag == 3 : utilise « Grâce rédemptrice » || UseSkill01 (score 1) — AIFlag == 4 : utilise « Nuit sacrée » || UseSkill01 (score 1) — AIFlag == 5 : utilise « Douce tranquillité céleste » || UseSkill01 (score 1) — AIFlag == 6 : utilise « Lumière radieuse »",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « complet », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W3_Figure_00_AI_Solo.json"
+  },
+  {
+   "cle": "coup-300304001",
+   "groupe": "Coups",
+   "titre": "Lumière radieuse",
+   "jeu": "« Lumière radieuse » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires à une cible unique. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-300304002",
+   "groupe": "Coups",
+   "titre": "Ténèbres infinies",
+   "jeu": "« Ténèbres infinies » (Skill02, phase 1, recharge 1, délai initial 1) — Fortes chances d'appliquer Rêve étrange à une cible unique. Paramètres du jeu : [1.2, 2, 0.5, 0.35]. Énergie donnée à l'allié touché : 10.",
+   "sim": "NON appliqué : « Fortes chances d'appliquer Rêve étrange à une cible unique. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-300304003",
+   "groupe": "Coups",
+   "titre": "Grâce rédemptrice",
+   "jeu": "« Grâce rédemptrice » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires à une cible unique. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [4.2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 4,2, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300304004",
+   "groupe": "Passifs et phases",
+   "titre": "Nuit sacrée",
+   "jeu": "« Nuit sacrée » (Skill04, phase 1, recharge 1, délai initial 1) — Entre en état de charge. Utilise Douce tranquillité céleste lors de la prochaine action. Paramètres du jeu : []. Énergie donnée à l'allié touché : 10.",
+   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Douce tranquillité céleste lors de la prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-300304005",
+   "groupe": "Coups",
+   "titre": "Douce tranquillité céleste",
+   "jeu": "« Douce tranquillité céleste » (Skill05, phase 1, recharge 1, délai initial 1) — Fortes chances d'appliquer Rêve étrange à toutes les cibles. Paramètres du jeu : [0.5, 0.5, 2]. Énergie donnée à l'allié touché : 15.",
+   "sim": "NON appliqué : « Fortes chances d'appliquer Rêve étrange à toutes les cibles. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300304006",
+   "groupe": "Passifs et phases",
+   "titre": "PassiveSkillInitiate",
+   "jeu": "« PassiveSkillInitiate » (PassiveSkillInitiate, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-300304007",
+   "groupe": "Coups",
+   "titre": "Skill07",
+   "jeu": "« Skill07 » (Skill07, recharge 1, délai initial 1) — (pas de texte) Élément : imaginaire. Cible : —. Paramètres du jeu : [0.5, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 0,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "approche",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

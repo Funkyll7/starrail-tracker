@@ -1,0 +1,87 @@
+{
+ "id": "403206001",
+ "nom": "Mythos emprisonné",
+ "groupe": "Autres ennemis (mondes)",
+ "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
+ "maj": "2026-12-15",
+ "resume": "sbire (niveaux 100, 120) hors modes (monde / donjon). Joue ses capacités selon son fichier d'IA (Monster_W4_IronTombCorePart_00_AI.json). 6 capacités. Bilan de la fiche : 2 exact, 3 approché, 3 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : MinionLv2 (sbire). Niveaux 100, 120 (valeurs données pour le niveau 120) : PV 11 269 062, ATQ 897,8, DÉF 1200, VIT 210 (fixe), robustesse 0, RÉS aux effets 50 %, RÉS aux contrôles STAT_CTRL 100 %. Faiblesses : aucune. RÉS élémentaires (hors faiblesses) : aucune.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W4_IronTombCorePart_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Decision02 (score 1) — AIFlag == 2 : utilise « Malédiction blasphématoire » || Decision03 (score 1) — AIFlag == 3 : utilise « Provocation de la frénésie » || Decision01 (score 1) — AIFlag == 1 : utilise « Provocation de la frénésie » || Decision04 (score 1) — AIFlag == 99 : utilise « PassiveSkill03 » || Decision01 (score 1) — AIFlag == 1 : utilise « Échos de la tragédie » || Decision02 (score 1) — AIFlag == 2 : utilise « Malheur éternel en feu » || Decision03 (score 1) — AIFlag == 3 : utilise « Échos de la tragédie » || Decision05 (score 1) — AIFlag == 99 : utilise « PassiveSkill03 » || Decision01 (score 1) — AIFlag == 4 : utilise « Échos de la tragédie » || Decision01 (score 1) — AIFlag == 11 : utilise « Échos de la tragédie » || Decision01 (score 1) — AIFlag == 12 : utilise « Échos de la tragédie » || Decision01 (score 1) — AIFlag == 13 : utilise « Échos de la tragédie » || … (11 autres décisions)",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « complet », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W4_IronTombCorePart_00_AI.json"
+  },
+  {
+   "cle": "coup-403206001",
+   "groupe": "Coups",
+   "titre": "Provocation de la frénésie",
+   "jeu": "« Provocation de la frénésie » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires à une cible unique et retarde son action. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [3, 0.25, 0.05] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT imaginaires à une cible unique et retarde son action. » → retard d'action de la cible : 25 % (2e paramètre)",
+   "statut": "approche",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-403206002",
+   "groupe": "Passifs et phases",
+   "titre": "Malédiction blasphématoire",
+   "jeu": "« Malédiction blasphématoire » (Skill02, phase 1, recharge 1, délai initial 1) — Verrouille 1 cible alliée, entre dans l'état Libération du soulagement et l'Anti-créateur utilise Périr hors des cavernes lors de sa prochaine action. Paramètres du jeu : [].",
+   "sim": "« Verrouille 1 cible alliée, entre dans l'état Libération du soulagement et l'Anti-créateur utilise Périr hors des cavernes lors de sa prochaine action. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-403206003",
+   "groupe": "Coups",
+   "titre": "Échos de la tragédie",
+   "jeu": "« Échos de la tragédie » (Skill03, phases 2/3, recharge 1, délai initial 1) — Inflige des DGT imaginaires à une cible unique et retarde son action. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [3, 0.25, 0.05] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT imaginaires à une cible unique et retarde son action. » → retard d'action de la cible : 25 % (2e paramètre)",
+   "statut": "approche",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-403206004",
+   "groupe": "Passifs et phases",
+   "titre": "Malheur éternel en feu",
+   "jeu": "« Malheur éternel en feu » (Skill022, phases 2/3, recharge 1, délai initial 1) — Verrouille 2 cibles et entre dans l'état Libération du soulagement. L'Anti-créateur utilise Incinération de la prison de l'esprit lors de sa prochaine action. Paramètres du jeu : [].",
+   "sim": "« Verrouille 2 cibles et entre dans l'état Libération du soulagement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « L'Anti-créateur utilise Incinération de la prison de l'esprit lors de sa prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-403206005",
+   "groupe": "Passifs et phases",
+   "titre": "Récurrence éternelle",
+   "jeu": "« Récurrence éternelle » (PassiveSkill01, phases 2/3, recharge 1, délai initial 1) — Lorsque cette unité entre dans l'état Blessure béante, restaure tous les PV et dissipe l'état Blessure béante lors de sa prochaine action. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Lorsque cette unité entre dans l'état Blessure béante, restaure tous les PV et dissipe l'état Blessure béante lors de sa prochaine action. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-403206006",
+   "groupe": "Passifs et phases",
+   "titre": "Immortel",
+   "jeu": "« Immortel » (PassiveSkill02, phases 1/2/3, recharge 1, délai initial 1) — Immunisé contre les effets d'altération de la barre d'action, à l'exception de ceux de l'Anti-créateur. Mythos ne peut pas être éliminé. En cas de coup fatal, cette unité entre dans l'état Blessure béante, ce qui fait avancer les actions de tous les alliés et dissipe l'état Immobilité. Paramètres du jeu : [0.2].",
+   "sim": "NON appliqué : « Immunisé contre les effets d'altération de la barre d'action, à l'exception de ceux de l'Anti-créateur. » (effet non interprété (valeur ou portée ambiguë)) ; « En cas de coup fatal, cette unité entre dans l'état Blessure béante, ce qui fait avancer les actions de tous les alliés et dissipe l'état Immobilité. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

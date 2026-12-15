@@ -1,0 +1,390 @@
+{
+ "id": "1205",
+ "nom": "Blade",
+ "cleSim": "blade",
+ "maj": "2026-12-15",
+ "resume": "DPS de la Destruction (vent) qui frappe avec ses PV max : Vue de l'enfer, Forêt de lames, ultime à PV perdus, suivi à 5 charges. Version renforcée par défaut. Corrigé le 2026-12-15 : E4 (PV max +20 % ×2) absent, énergie de l'ATQ de suivi (+10, et trace A6 aussi hors renforcée), robustesse de l'ultime (20), niveau de l'ultime (E3). Restent : conversion des soins en PV perdus et limite d'1 charge par attaque non vérifiées.",
+ "capacites": [
+  {
+   "cle": "atq",
+   "groupe": "Compétences",
+   "titre": "ATQ normale — Lame d'éclat",
+   "jeu": "Version renforcée : 50 % des PV max (70 % niv. 10) sur 1 ennemi. Version d'origine : 100 % ATQ. +20 énergie, robustesse 10. Remplacée par Forêt de lames en état Vue de l'enfer.",
+   "sim": "battle.js KITS.blade / bladeUlt / bladeCharge.turn : 50 % PV max (ATQ en version d'origine), robustesse 10, +20 énergie, +1 PC.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 120501",
+   "params": [
+    {
+     "cle": "atq.mult",
+     "lib": "Part des PV max",
+     "defaut": 0.5,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "atq.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 20,
+     "unite": "énergie"
+    },
+    {
+     "cle": "atq.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 10,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "atq-renforcee",
+   "groupe": "Compétences",
+   "titre": "ATQ normale renforcée — Forêt de lames",
+   "jeu": "Consomme 10 % des PV max (tombe à 1 PV si insuffisants). 130 % des PV max sur 1 ennemi, 52 % sur les adjacents (niv. 6). +30 énergie, robustesse 20 / 10. Ne rend pas de PC.",
+   "sim": "battle.js KITS.blade / bladeUlt / bladeCharge.turn : −10 % PV max, 130 % PV max + 52 % adjacents, robustesse 20 / 10, +30 énergie, pas de PC.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 120508",
+   "params": [
+    {
+     "cle": "atq-renforcee.valeur",
+     "lib": "PV consommés",
+     "defaut": 0.1,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "atq-renforcee.mult",
+     "lib": "Cible principale",
+     "defaut": 1.3,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "atq-renforcee.mult2",
+     "lib": "Adjacents",
+     "defaut": 0.52,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "atq-renforcee.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 30,
+     "unite": "énergie"
+    },
+    {
+     "cle": "atq-renforcee.robustesse",
+     "lib": "Robustesse (cible)",
+     "defaut": 20,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "comp",
+   "groupe": "Compétences",
+   "titre": "Compétence — Vue de l'enfer",
+   "jeu": "Consomme 30 % des PV max (tombe à 1 PV si insuffisants) : état Vue de l'enfer 3 tours, DGT +40 % (54 % niv. 15), l'ennemi le vise beaucoup plus, ATQ normale remplacée par Forêt de lames. Ne se relance pas dans l'état. Ne rend pas d'énergie, ne met pas fin au tour. Coûte 1 PC.",
+   "sim": "battle.js KITS.blade / bladeUlt / bladeCharge.turn : −30 % PV, buff enfer 3 tours (4 de décompte), DGT +40 %, aggro ×3, E2 CRIT +15 %, le tour continue.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 120502",
+   "params": [
+    {
+     "cle": "comp.valeur",
+     "lib": "PV consommés",
+     "defaut": 0.3,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "comp.duree",
+     "lib": "Durée",
+     "defaut": 3,
+     "unite": "tours"
+    },
+    {
+     "cle": "comp.mult",
+     "lib": "DGT en plus",
+     "defaut": 0.4,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "ult",
+   "groupe": "Compétences",
+   "titre": "Ultime — Condamnation à mort",
+   "jeu": "PV ramenés à 50 %. 150 % des PV max + 120 % des PV perdus (90 % PV max au plus) sur 1 ennemi, 60 % PV max + 60 % PV perdus sur les adjacents (version renforcée). Le compteur repart à 0. Coût 130 énergie, +5, robustesse 20.",
+   "sim": "bladeUlt : PV à 50 % (lose / heal), 150 % PV max + 120 % perdus, adjacents 60 % + 60 %, ×ratio du niveau d'ultime, robustesse 20 (corrigé), énergie à 5, compteur à 0 (50 % avec A2).",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : robustesse de la cible principale 30 → 20 ; niveau de l'ultime (E3 : +2) maintenant pris en compte.",
+   "source": "texte du jeu ; AvatarSkillConfig 120503",
+   "params": [
+    {
+     "cle": "ult.mult",
+     "lib": "Cible principale (PV max)",
+     "defaut": 1.5,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "ult.mult2",
+     "lib": "Cible principale (PV perdus)",
+     "defaut": 1.2,
+     "unite": "× PV perdus"
+    },
+    {
+     "cle": "ult.mult3",
+     "lib": "Adjacents (PV max)",
+     "defaut": 0.6,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "ult.mult4",
+     "lib": "Adjacents (PV perdus)",
+     "defaut": 0.6,
+     "unite": "× PV perdus"
+    },
+    {
+     "cle": "ult.plafond",
+     "lib": "Plafond des PV perdus",
+     "defaut": 0.9,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "ult.energie",
+     "lib": "Énergie après l'ultime",
+     "defaut": 5,
+     "unite": "énergie"
+    },
+    {
+     "cle": "ult.robustesse",
+     "lib": "Robustesse (cible)",
+     "defaut": 20,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "talent",
+   "groupe": "Compétences",
+   "titre": "Talent — Don de Shuhu",
+   "jeu": "+1 charge quand Blade subit des DGT ou consomme des PV (1 par attaque subie, 5 max). À 5 charges : ATQ de suivi de 130 % des PV max sur tous (version renforcée), soin de 25 % des PV max, charges consommées. +10 énergie, robustesse 10.",
+   "sim": "bladeCharge : 5 charges (4 avec E6), AOE 130 % PV max, robustesse 10, soin 25 %, +10 énergie (corrigé) ; le gain de charge est dans lose().",
+   "statut": "approche",
+   "note": "Corrigé le 2026-12-15 : +10 énergie ajouté. La limite « 1 charge par attaque subie » n'est pas vérifiée dans lose().",
+   "source": "texte du jeu ; AvatarSkillConfig 120504",
+   "params": [
+    {
+     "cle": "talent.cumuls",
+     "lib": "Charges nécessaires",
+     "defaut": 5,
+     "unite": "charges"
+    },
+    {
+     "cle": "talent.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1.3,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "talent.valeur",
+     "lib": "Soin",
+     "defaut": 0.25,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "talent.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 10,
+     "unite": "énergie"
+    },
+    {
+     "cle": "talent.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 10,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "technique",
+   "groupe": "Compétences",
+   "titre": "Technique — Vent de karma",
+   "jeu": "Engage le combat : consomme 20 % des PV max (1 PV minimum) et inflige 40 % des PV max à tous les ennemis (robustesse 20).",
+   "sim": "Table des techniques : −20 % PV, techDgt 40 % PV max sur tous.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 120507"
+  },
+  {
+   "cle": "a2",
+   "groupe": "Traces",
+   "titre": "Trace A2 — Ad vitam æternam",
+   "jeu": "Après l'ultime, le total de PV perdus est ramené à 50 % au lieu de 0.",
+   "sim": "a.perdu = 50 % du total (T(a,1)), version renforcée seulement.",
+   "statut": "approche",
+   "note": "Le texte dit « passe à 50 % » sans préciser de quoi : lu comme 50 % du total accumulé. Non appliqué en version d'origine.",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "a2.valeur",
+     "lib": "Part conservée du compteur",
+     "defaut": 0.5,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "a4",
+   "groupe": "Traces",
+   "titre": "Trace A4 — Morts sans fin",
+   "jeu": "Soins reçus +20 %. 25 % des soins reçus sont ajoutés au total de PV perdus.",
+   "sim": "heal() : ×1,2 puis 25 % ajoutés au compteur perdu.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "a6",
+   "groupe": "Traces",
+   "titre": "Trace A6 — Cyclone de destruction",
+   "jeu": "DGT de l'ATQ de suivi du talent +20 %. +15 énergie en plus.",
+   "sim": "dmg_bonus +20 % ; +15 énergie en plus de la base (corrigé : aussi hors version renforcée).",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "a6.valeur",
+     "lib": "DGT de l'ATQ de suivi en plus",
+     "defaut": 0.2,
+     "unite": "fraction"
+    },
+    {
+     "cle": "a6.energie",
+     "lib": "Énergie en plus",
+     "defaut": 15,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "mineures",
+   "groupe": "Traces",
+   "titre": "Traces mineures (10)",
+   "jeu": "PV +28 %, taux CRIT +12 %, RÉS aux effets +10 %.",
+   "sim": "Panneau de stats (profils.js ajusterMineures).",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e1",
+   "groupe": "Eidolons",
+   "titre": "E1 — Les lames s'affûtent en enfer",
+   "jeu": "L'ultime inflige en plus 150 % du total de PV perdus (90 % PV max au plus).",
+   "sim": "+1,5 × PV perdus sur la cible principale.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e1.valeur",
+     "lib": "DGT en plus",
+     "defaut": 1.5,
+     "unite": "× PV perdus"
+    }
+   ]
+  },
+  {
+   "cle": "e2",
+   "groupe": "Eidolons",
+   "titre": "E2 — Dix mille souffrances pour un rêve brisé",
+   "jeu": "Taux CRIT +15 % dans l'état Vue de l'enfer.",
+   "sim": "cr +15 % si enfer.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e2.valeur",
+     "lib": "Taux CRIT en plus",
+     "defaut": 0.15,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "e3",
+   "groupe": "Eidolons",
+   "titre": "E3 — Le sang est froid sur les lames endurcies",
+   "jeu": "Ultime +2 niveaux, talent +2 niveaux.",
+   "sim": "nv() ; corrigé : le niveau d'ultime n'était pas pris en compte.",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : les coefficients de l'ultime étaient fixes.",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e4",
+   "groupe": "Eidolons",
+   "titre": "E4 — Rejeté par la mort, infecté par la vie",
+   "jeu": "PV ≤ 50 % : PV max +20 %, cumulable 2 fois.",
+   "sim": "Corrigé : dans lose(), chaque fois que les PV passent à ≤ 50 %, +20 % de PV max de base (PV actuels montent d'autant), 2 cumuls, sans durée.",
+   "statut": "approche",
+   "note": "Corrigé le 2026-12-15 : E4 absent. Le texte ne donne pas de durée : les cumuls sont gardés jusqu'à la fin du combat.",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e4.valeur",
+     "lib": "PV max en plus par cumul",
+     "defaut": 0.2,
+     "unite": "fraction"
+    },
+    {
+     "cle": "e4.cumuls",
+     "lib": "Cumuls max",
+     "defaut": 2,
+     "unite": "cumuls"
+    }
+   ]
+  },
+  {
+   "cle": "e5",
+   "groupe": "Eidolons",
+   "titre": "E5 — Regard mortel des Dix seigneurs",
+   "jeu": "Compétence +2 niveaux, ATQ normale +1.",
+   "sim": "nv() avec niveaux relevés.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e6",
+   "groupe": "Eidolons",
+   "titre": "E6 — Revenu dans une coquille vide",
+   "jeu": "Charges max réduites à 4. L'ATQ de suivi inflige en plus 50 % des PV max.",
+   "sim": "Seuil de charges 4 ; +0,5 × PV max au suivi.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e6.cumuls",
+     "lib": "Charges nécessaires",
+     "defaut": 4,
+     "unite": "charges"
+    },
+    {
+     "cle": "e6.valeur",
+     "lib": "DGT en plus",
+     "defaut": 0.5,
+     "unite": "× PV max"
+    }
+   ]
+  },
+  {
+   "cle": "energie",
+   "groupe": "Particularités",
+   "titre": "Énergie",
+   "jeu": "Énergie max 130. ATQ normale +20, Forêt de lames +30, compétence 0, suivi +10, ultime +5.",
+   "sim": "ecost 130, départ 65.",
+   "statut": "exact",
+   "source": "AvatarSkillConfig ; AvatarConfig"
+  },
+  {
+   "cle": "vitesse",
+   "groupe": "Particularités",
+   "titre": "Vitesse",
+   "jeu": "VIT de base 97.",
+   "sim": "VIT_ATQ blade.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  }
+ ]
+}

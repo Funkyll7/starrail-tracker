@@ -1,0 +1,117 @@
+{
+ "id": "803401004",
+ "nom": "Aventurine du Stratagème (Dix cœurs de pierre)",
+ "groupe": "Mémoire du chaos — Brèche dans la digue",
+ "sous": "Apparaît dans : Mémoire du chaos « Dilemme du parieur » ; Mémoire du chaos « Erreur de catégorie » ; Mémoire du chaos « Brèche dans la digue ».",
+ "maj": "2026-12-15",
+ "resume": "petit boss (niveaux 90, 92, 95) présent dans Mémoire du chaos. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 9 capacités. Bilan de la fiche : 3 exact, 4 approché, 3 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : LittleBoss (petit boss). Niveaux 90, 92, 95 (valeurs données pour le niveau 95) : PV 2 360 306, ATQ 719,3, DÉF 1150, VIT 158,4, robustesse 150, RÉS aux effets 40 %, RÉS aux contrôles STAT_CTRL 50 %. Faiblesses : physique, glace, foudre. RÉS élémentaires (hors faiblesses) : vent 20 %, quantique 20 %, imaginaire 40 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W3_Aventurine_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Decision01 (score 0.5) — phase == 1 ET AIFlag == 1 : utilise « Mise importante » || Decision01 (score 0.5) — phase == 1 ET AIFlag == 2 : utilise « Fontaine de points » || Decision01 (score 0.5) — phase == 1 ET AIFlag == 3 : utilise « Diversification des investissements » || Decision01 (score 0.5) — phase == 1 ET AIFlag == 4 : si modificateur « OneMore » présent (Caster) : utilise « Mise importante » sinon utilise « Les paris sont ouverts » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 1 : utilise « Diversification des investissements » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 2 : utilise « Mise importante » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 3 : utilise « Fontaine de points » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 4 : si modificateur « OneMore » présent (Caster) : utilise « Diversification des investissements » sinon utilise « Fête des parieurs » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 5 : si nombre d'unités (Monster_W3_Aventurine_00_Skill07_Target) > 0 : utilise « Le vainqueur remporte la mise » sinon utilise « Mise importante » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 6 : utilise « Diversification des investissements » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 7 : utilise « Diversification des investissements »",
+   "sim": "Le fichier d'IA est lu mais ne tourne pas seul (0/40 tours jouables : variable posée par le jeu ou action supplémentaire « OneMore » non reproduite). Repli : ancienne boucle, les capacités à DGT de la liste, une par tour, dans l'ordre.",
+   "statut": "approche",
+   "note": "IA non rejouée : l'ordre réel des capacités peut différer.",
+   "source": "Config/ConfigAI/Monster_W3_Aventurine_00_AI.json"
+  },
+  {
+   "cle": "coup-803401001",
+   "groupe": "Coups",
+   "titre": "Mise importante",
+   "jeu": "« Mise importante » (Skill01, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT imaginaires à une cible unique. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [3.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-803401002",
+   "groupe": "Coups",
+   "titre": "Diversification des investissements",
+   "jeu": "« Diversification des investissements » (Skill02, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT imaginaires mineurs successifs à des cibles aléatoires. Élément : imaginaire. Cible : 5 coups sur des cibles tirées au hasard. Paramètres du jeu : [1.1, 5, 8] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
+   "sim": "DGT : ATQ de l'ennemi × 1,1, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-803401003",
+   "groupe": "Coups",
+   "titre": "Fontaine de points",
+   "jeu": "« Fontaine de points » (Skill03, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT imaginaires mineurs à toutes les cibles et réduit leur énergie. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [2.5, 10] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
+   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Inflige des DGT imaginaires mineurs à toutes les cibles et réduit leur énergie. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-803401004",
+   "groupe": "Coups",
+   "titre": "Les paris sont ouverts",
+   "jeu": "« Les paris sont ouverts » (Skill04, phase 1, recharge 1, délai initial 1) — Invoque « Tout ou rien » et fait participer une cible unique au pari. Chaque fois qu'un Tout ou rien est attaqué par une cible qui participe au pari, la cible se voit attribuer un chiffre aléatoire entre 1 et 6. Lorsqu'une cible qui participe au pari a terminé son tour, les cibles dont le chiffre est inférieur à celui d'Aventurine du Stratagème sont considérées comme ayant perdu le pari et sont attaquées, tandis que celles dont le chiffre est supérieur à celui d'Aventurine du Stratagème sont considérées comme ayant remporté le pari et leur ultime est activé. D'autre part, les cibles qui n'ont pas participé au pari sont affectées par l'effet « Observateur silencieux » qui se dissipe à la fin du pari. Paramètres du jeu : [1.5, 0].",
+   "sim": "« Invoque « Tout ou rien » et fait participer une cible unique au pari. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Chaque fois qu'un Tout ou rien est attaqué par une cible qui participe au pari, la cible se voit attribuer un chiffre aléatoire entre 1 et 6. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsqu'une cible qui participe au pari a terminé son tour, les cibles dont le chiffre est inférieur à celui d'Aventurine du Stratagème sont considérées comme ayant perdu le pari et sont attaquées, tandis que celles dont le chiffre est supérieur à celui d'Aventurine du Stratagème sont considérées comme ayant remporté le pari et leur ultime est activé. » (effet conditionnel ou propre au boss : non interprété) ; « D'autre part, les cibles qui n'ont pas participé au pari sont affectées par l'effet « Observateur silencieux » qui se dissipe à la fin du pari. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-803401005",
+   "groupe": "Coups",
+   "titre": "Fête des parieurs",
+   "jeu": "« Fête des parieurs » (Skill05, phase 2, recharge 1, délai initial 1) — Invoque Tout ou rien et fait participer toutes les cibles au pari. Chaque fois qu'un Tout ou rien est attaqué, la cible qui a lancé l'attaque se voit attribuer un chiffre aléatoire entre 1 et 6. Lors du prochain tour d'Aventurine du Stratagème, les cibles dont le chiffre est inférieur à celui d'Aventurine du Stratagème sont considérées comme ayant perdu le pari et sont attaquées, tandis que celles dont le chiffre est supérieur à celui d'Aventurine du Stratagème sont considérées comme ayant gagné le pari et leur ultime est activé. Paramètres du jeu : [0.5, 0.2, 2, 2].",
+   "sim": "« Invoque Tout ou rien et fait participer toutes les cibles au pari. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Chaque fois qu'un Tout ou rien est attaqué, la cible qui a lancé l'attaque se voit attribuer un chiffre aléatoire entre 1 et 6. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-803401006",
+   "groupe": "Coups",
+   "titre": "Fin de la partie",
+   "jeu": "« Fin de la partie » (Skill06, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires à la cible qui a perdu le pari, avec de fortes chances de lui appliquer Emprisonnement. Élément : imaginaire. Cible : —. Paramètres du jeu : [5.7, 1, 0.3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
+   "sim": "DGT : ATQ de l'ennemi × 5,7, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | « Inflige des DGT imaginaires à la cible qui a perdu le pari, avec de fortes chances de lui appliquer Emprisonnement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-803401007",
+   "groupe": "Coups",
+   "titre": "Le vainqueur remporte la mise",
+   "jeu": "« Le vainqueur remporte la mise » (Skill07, phase 2, recharge 1, délai initial 1) — Inflige des DGT imaginaires à toutes les cibles qui ont perdu le pari, avec de fortes chances d'appliquer Emprisonnement aux cibles attaquées. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [5.7, 1, 0.3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
+   "sim": "DGT : ATQ de l'ennemi × 5,7, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | « Inflige des DGT imaginaires à toutes les cibles qui ont perdu le pari, avec de fortes chances d'appliquer Emprisonnement aux cibles attaquées. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-803401008",
+   "groupe": "Coups",
+   "titre": "Stratégie des paris",
+   "jeu": "« Stratégie des paris » (Skill08, phases 1/2, recharge 1, délai initial 1) — Chaque fois qu'une cible remporte le pari, elle bénéficie de l'effet Coup de chance, ce qui augmente les DGT infligés. Chaque fois qu'une cible perd le pari, elle se voit appliquer l'effet Pas de chance, ce qui augmente les DGT qu'elle subit. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Chaque fois qu'une cible remporte le pari, elle bénéficie de l'effet Coup de chance, ce qui augmente les DGT infligés. » (effet conditionnel ou propre au boss : non interprété) ; « Chaque fois qu'une cible perd le pari, elle se voit appliquer l'effet Pas de chance, ce qui augmente les DGT qu'elle subit. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-803401009",
+   "groupe": "Passifs et phases",
+   "titre": "PassiveSkillInitiate",
+   "jeu": "« PassiveSkillInitiate » (PassiveSkillInitiate, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

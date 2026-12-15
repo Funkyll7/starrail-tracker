@@ -1,0 +1,384 @@
+{
+  "id": "1513",
+  "nom": "Aventurine • Croisette",
+  "cleSim": "avw",
+  "maj": "2026-12-15",
+  "resume": "DPS quantique de l'Allégresse : la Ferveur déclenche À la santé d'un bel été, puis Au pari d'un bel été dans le Moment d'Aha ; bonus de DGT CRIT d'équipe et VIT gonflée par l'ultime. Corrigé : énergie de la comicompétence, E2 (+4 Ferveur), E6 (Au pari permanent), robustesse de Au pari.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Torrent droit au cœur",
+      "jeu": "100 % de l'ATQ (niveau 6) sur un ennemi. Énergie +20, robustesse 30 (10).",
+      "sim": "hit(ATQ × 1, robustesse 10), +1 PC, énergie +20.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 151301",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Exécution des sables ardents",
+      "jeu": "240 % de l'ATQ sur tous. +4 Panache, +4 Ferveur. Sous Banger : +40 % de comidégâts sur tous. Énergie +30, robustesse 30 (10).",
+      "sim": "hit(ATQ × 2,4, AOE 10) ; si Banger : hitEla(0,4) ; +4 Panache ; Ferveur +4 ; E4 : DÉF ignorée 18 % pour tous 3 tours ; compteur A6 remis à 6 ; énergie +30.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 151302",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.cumuls",
+          "lib": "Panache gagné",
+          "defaut": 4,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "comp.ferveur",
+          "lib": "Ferveur gagnée",
+          "defaut": 4,
+          "unite": "Ferveur"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse retirée (tous)",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Vague de la victoire",
+      "jeu": "400 % de l'ATQ sur tous. +6 Panache, +8 Ferveur. VIT +30 % pendant 4 tours. Sous Banger : +72 % de comidégâts sur tous. Énergie max 130, robustesse 60 (20).",
+      "sim": "avwUlt : hit(ATQ × 4, AOE 20) ; Banger : hitEla(0,72) ; Panache +6 ; VIT +30 % (4 tours) ; Ferveur +8.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 151303",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 4.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.cumuls",
+          "lib": "Panache gagné",
+          "defaut": 6,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "ult.ferveur",
+          "lib": "Ferveur gagnée",
+          "defaut": 8,
+          "unite": "Ferveur"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "VIT en plus",
+          "defaut": 0.3,
+          "unite": "× VIT de base"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée de la VIT",
+          "defaut": 4,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée (tous)",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Un pari au son des abysses",
+      "jeu": "Banger +1 tour. Après l'attaque d'un coéquipier : +1 Ferveur, +1 Panache (30 max). À 10 Ferveur : À la santé d'un bel été (comicompétence à 20 Panache fixes), puis la prochaine comicompétence du Moment d'Aha devient Au pari d'un bel été. Compétence : +40 % de comidégâts sous Banger, ultime : +72 %.",
+      "sim": "avwFerveur : seuil 10 (E1 : 20, 30 ; E2 : 40, 50) → comiComp(20 Panache) ; apresAttaqueAllegresse : +1 Panache et +1 Ferveur.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le seuil suivant est fixé avant le lancer de la comicompétence (nécessaire à l'E2).",
+      "source": "AvatarSkillConfig 151304",
+      "params": [
+        {
+          "cle": "talent.seuil",
+          "lib": "Ferveur pour À la santé d'un bel été",
+          "defaut": 10,
+          "unite": "Ferveur"
+        },
+        {
+          "cle": "talent.cumuls",
+          "lib": "Ferveur maximale",
+          "defaut": 30,
+          "unite": "Ferveur"
+        },
+        {
+          "cle": "talent.panache",
+          "lib": "Panache fixe de À la santé",
+          "defaut": 20,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "talent.mult",
+          "lib": "Comidégâts de la compétence (Banger)",
+          "defaut": 0.4,
+          "unite": "× comidégâts"
+        },
+        {
+          "cle": "talent.mult2",
+          "lib": "Comidégâts de l'ultime (Banger)",
+          "defaut": 0.72,
+          "unite": "× comidégâts"
+        }
+      ]
+    },
+    {
+      "cle": "comicomp",
+      "groupe": "Compétences",
+      "titre": "Comicompétence — À la santé d'un bel été / Au pari d'un bel été",
+      "jeu": "À la santé : 30 % de comidégâts (niveau 1 ; 60 % au niveau 10) sur tous + 10 instances de 9 % (18 %). Au pari : en plus, consomme toute la Ferveur : 1 instance de 10,5 % (21 %) sur un ennemi aléatoire par point. Énergie +5, robustesse 30 / 60 (10 / 20).",
+      "sim": "elation : hitEla(0,6, AOE 10 ou 20 si Au pari) + gain 5 + 10 × hitEla(0,18) ; Au pari (Moment d'Aha et pari actif) : floor(Ferveur) × hitEla(0,21), Ferveur remise à 0 ; E2 : +4 Ferveur ; ATQ de suivi si seul de l'Allégresse (A4).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : énergie +5 ajoutée, robustesse de Au pari 20, E2 (+4 Ferveur après toute comicompétence) et E6 (Au pari permanent) ajoutés.",
+      "source": "AvatarSkillConfig 151320 / 151321",
+      "params": [
+        {
+          "cle": "comicomp.mult",
+          "lib": "Comidégâts du 1er coup (tous)",
+          "defaut": 0.6,
+          "unite": "× comidégâts"
+        },
+        {
+          "cle": "comicomp.mult2",
+          "lib": "Comidégâts de chaque instance",
+          "defaut": 0.18,
+          "unite": "× comidégâts"
+        },
+        {
+          "cle": "comicomp.instances",
+          "lib": "Instances",
+          "defaut": 10,
+          "unite": "instances"
+        },
+        {
+          "cle": "comicomp.mult3",
+          "lib": "Comidégâts par point de Ferveur (Au pari)",
+          "defaut": 0.21,
+          "unite": "× comidégâts"
+        },
+        {
+          "cle": "comicomp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comicomp.robustesse",
+          "lib": "Robustesse retirée (À la santé)",
+          "defaut": 10,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "comicomp.robustesse2",
+          "lib": "Robustesse retirée (Au pari)",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Trouble en eaux calmes",
+      "jeu": "Fonce sur les ennemis (bloque les attaques). Entrée en combat : 100 % de l'ATQ à tous, +2 Ferveur et +20 Banger.",
+      "sim": "TECHNIQUES.avw : techDgt(ATQ × 1, TOUT), Ferveur +2, Banger +20.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Fête euphorique",
+      "jeu": "VIT ≥ 140 : Allégresse +30 %, +1 % par point de VIT au-delà (200 max).",
+      "sim": "allegresse() : 0,3 + 0,01 × min(200, VIT − 140).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Délectation des marées",
+      "jeu": "Avec d'autres persos de l'Allégresse : Allégresse de tous +20 %, la sienne +80 % de plus. Seul : sa comicompétence est une ATQ de suivi ; après l'attaque d'un coéquipier : +2 Banger, +1 Panache, VIT d'Aha +25.",
+      "sim": "debut : g.avwEquipe ; allegresse() +0,8 (lui) / +0,2 (tous) ; seul : kind « fua », +2 Banger, +1 Panache, ahaVitBonus 25.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Orpailleur des souvenirs",
+      "jeu": "DGT CRIT +48 %. Après une ATQ normale / compétence / suivi / ultime d'un coéquipier : DGT CRIT de tous +48 % 3 tours et +2 Ferveur (6 fois, remis à zéro par sa compétence).",
+      "sim": "make : cd +0,48 ; apresAttaqueAllegresse : sift 6 → Ferveur +2 et avwCd.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT CRIT d'Aventurine",
+          "defaut": 0.48,
+          "unite": "× DGT CRIT"
+        },
+        {
+          "cle": "a6.cumuls",
+          "lib": "Déclenchements avant remise à zéro",
+          "defaut": 6,
+          "unite": "fois"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "CRIT +18,7 %, VIT +9, comidégâts +10 %.",
+      "sim": "Stats du profil.",
+      "statut": "info",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Congés en jeu",
+      "jeu": "PÉN de RÉS +24 %. Quand la Ferveur atteint 10, 20 ou 30 : À la santé d'un bel été.",
+      "sim": "make : resPen +0,24 ; seuils 10 / 20 / 30.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "PÉN de RÉS",
+          "defaut": 0.24,
+          "unite": "× PÉN"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Flots de l'oisiveté",
+      "jeu": "Ferveur max 50 ; à 40 / 50 : À la santé d'un bel été. Après toute comicompétence : +4 Ferveur.",
+      "sim": "avwFerveur : cap 50 ; elation : avwFerveur(+4).",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.cumuls",
+          "lib": "Ferveur maximale",
+          "defaut": 50,
+          "unite": "Ferveur"
+        },
+        {
+          "cle": "e2.valeur",
+          "lib": "Ferveur après une comicompétence",
+          "defaut": 4,
+          "unite": "Ferveur"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Rendez-vous tout frais",
+      "jeu": "Compétence +2 (15), talent +2 (15), comicompétence +1 (15).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Pas de négociation avec le soleil",
+      "jeu": "À la compétence : DGT de tous les alliés ignorent 18 % de la DÉF 3 tours.",
+      "sim": "buffs.avwDef = 3 pour tous ; modsAllegresse : def_ign2 +0,18.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Au cœur d'un jackpot",
+      "jeu": "Ultime +2 (15), ATQ normale +1 (10), comicompétence +1 (15).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Faire du passé une folle chevauchée",
+      "jeu": "Comidégâts +25 %. Après 2 comicompétences : toutes deviennent Au pari d'un bel été ; la Ferveur n'est plus consommée hors du Moment d'Aha.",
+      "sim": "egaie() +0,25 ; elation : nbComi > 2 → Au pari ; la Ferveur n'est remise à 0 que pendant le Moment d'Aha.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : Au pari permanent après 2 comicompétences (absent).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 130. +20 ATQ normale, +30 compétence, +5 comicompétence, 5 après l'ultime.",
+      "sim": "départ 65, ecost 130.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "107.",
+      "sim": "Table des VIT : 107.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    }
+  ]
+}

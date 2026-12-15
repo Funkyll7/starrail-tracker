@@ -1,0 +1,100 @@
+{
+ "id": "300301401",
+ "nom": "Brasérosaure de la Troupe Chocmar",
+ "groupe": "Autres ennemis (mondes)",
+ "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
+ "maj": "2026-12-15",
+ "resume": "élite (niveaux 60, 70, 80, 90) hors modes (monde / donjon). Modélisé à la main dans boss.json. 7 capacités. Bilan de la fiche : 1 exact, 8 approché, 0 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). Niveaux 60, 70, 80, 90 (valeurs données pour le niveau 90) : PV 1 561 839, ATQ 662,8, DÉF 1100, VIT 158,4, robustesse 100, RÉS aux effets 30 %. Faiblesses : aucune. RÉS élémentaires (hors faiblesses) : feu 20 %, glace 40 %, foudre 40 %, vent 20 %, quantique 40 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W3_Dinosaur_00_AI_IF.json.",
+   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : ia, four, simule) ; l'IA lue dans le jeu ne le pilote pas.",
+   "statut": "approche",
+   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
+   "source": "data/modes/boss.json"
+  },
+  {
+   "cle": "coup-300301401",
+   "groupe": "Coups",
+   "titre": "Coup de cuillère à pot",
+   "jeu": "« Coup de cuillère à pot » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT de feu à une cible unique. Élément : feu. Cible : une cible. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-300301402",
+   "groupe": "Coups",
+   "titre": "Flammes du fourneau",
+   "jeu": "« Flammes du fourneau » (Skill02, recharge 1, délai initial 1) — Inflige des DGT de feu mineurs à une cible unique et aux cibles adjacentes. Élément : feu. Cible : une cible et ses voisines. Paramètres du jeu : [2.4, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2,4, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-300301403",
+   "groupe": "Coups",
+   "titre": "Four à combustion",
+   "jeu": "« Four à combustion » (Skill06, phase 1, recharge 1, délai initial 1) — Entre en état de charge. Cette unité utilise Grillade à chaque tour jusqu'à atteindre un certain nombre de cumuls de Chauffage du four. Si l'unité est déjà en état de charge, réduit le nombre de cumuls actuel de Chauffage du four. Élément : feu. Cible : —. Paramètres du jeu : [1.4, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
+   "sim": "DGT : ATQ de l'ennemi × 1,4, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « Cette unité utilise Grillade à chaque tour jusqu'à atteindre un certain nombre de cumuls de Chauffage du four. » (effet non interprété (valeur ou portée ambiguë)) ; « Si l'unité est déjà en état de charge, réduit le nombre de cumuls actuel de Chauffage du four. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-300301404",
+   "groupe": "Coups",
+   "titre": "Grillade",
+   "jeu": "« Grillade » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT de feu massifs à toutes les cibles. Élément : feu. Cible : toute l'équipe. Paramètres du jeu : [4.2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
+   "sim": "DGT : ATQ de l'ennemi × 4,2, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-300301405",
+   "groupe": "Coups",
+   "titre": "Accident de cuisine",
+   "jeu": "« Accident de cuisine » (Skill05, phase 1, recharge 1, délai initial 1) — Après être entré en état de charge, inflige des DGT de feu massifs à toutes les unités de son équipe et réduit la DÉF de cette unité une fois que Chauffage du four a atteint un certain nombre de cumuls. Puis, supprime tous les cumuls de Chauffage du four. Élément : feu. Cible : toute l'équipe. Paramètres du jeu : [6, 0.2, 0.2, 0.5, 3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
+   "sim": "DGT : ATQ de l'ennemi × 6, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Après être entré en état de charge, inflige des DGT de feu massifs à toutes les unités de son équipe et réduit la DÉF de cette unité une fois que Chauffage du four a atteint un certain nombre de cumuls. » (effet conditionnel ou propre au boss : non interprété) ; « Puis, supprime tous les cumuls de Chauffage du four. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300301406",
+   "groupe": "Passifs et phases",
+   "titre": "Cuisine au feu de bois",
+   "jeu": "« Cuisine au feu de bois » (Skill03, phase 1, recharge 1, délai initial 1) — Lorsque cette unité n'est pas en état de charge, elle agit immédiatement lorsque Chauffage du four atteint un certain nombre de cumuls, et utilise Four à combustion. Paramètres du jeu : [6].",
+   "sim": "NON appliqué : « Lorsque cette unité n'est pas en état de charge, elle agit immédiatement lorsque Chauffage du four atteint un certain nombre de cumuls, et utilise Four à combustion. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300301407",
+   "groupe": "Passifs et phases",
+   "titre": "Four infernal",
+   "jeu": "« Four infernal » (PassiveSkillInitiate, phase 1, recharge 1, délai initial 1) — Lorsqu'elle attaque, cette unité a de fortes chances de ralentir la cible. Lorsque cette unité est attaquée ou subit des dégâts sur la durée, elle gagne 1 cumul de Chauffage du four. Paramètres du jeu : [0, 1, 0.1, 2].",
+   "sim": "« Lorsqu'elle attaque, cette unité a de fortes chances de ralentir la cible. » → à chaque attaque : chance de base 100 % (réduite par la RÉS aux effets), VIT −10 %, 2 tours de la cible | NON appliqué : « Lorsque cette unité est attaquée ou subit des dégâts sur la durée, elle gagne 1 cumul de Chauffage du four. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

@@ -1,0 +1,70 @@
+{
+ "id": "101302032",
+ "nom": "Automate loup",
+ "groupe": "Fiction pure — Mots imaginaires",
+ "sous": "Apparaît dans : Fiction pure « Prophétie autoréalisatrice » ; Fiction pure « Quand le mensonge devient vérité » ; Fiction pure « Affaire fictive » ; Fiction pure « Genèse des zones » ; Fiction pure « Mots imaginaires » ….",
+ "maj": "2026-12-15",
+ "resume": "élite (niveaux 55, 65, 75, 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W1_Mecha04_00_AI.json). 4 capacités. Bilan de la fiche : 1 exact, 5 approché, 0 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). Niveaux 55, 65, 75, 85 (valeurs données pour le niveau 85) : PV 1 444 452, ATQ 425,3, DÉF 1050, VIT 172,8, robustesse 100, RÉS aux effets 30 %. Faiblesses : glace, foudre, imaginaire. RÉS élémentaires (hors faiblesses) : physique 20 %, feu 20 %, vent 20 %, quantique 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W1_Mecha04_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : WMonster_W1_Mecha_02_AIFlag_P2, Monster_W1_Mecha04_00_InsertFlag). Règles : UseSkill11 (score 0.5) — (Monster_W1_Mecha04_00_InsertFlag == 1) : utilise « Démantèlement » || UseSkill07 (score 0.5) — WMonster_W1_Mecha_02_AIFlag_P2 == 2 : si modificateur « OneMore » présent (Caster) : utilise « Ordre de désintégration » sinon utilise « Verrouillage de la cible » || UseSkill06 (score 0.5) — (WMonster_W1_Mecha_02_AIFlag_P2 == 3) : utilise « Ordre d'abattage » || UseSkill09 (score 0.5) — (WMonster_W1_Mecha_02_AIFlag_P2 == 1) : utilise « Ordre de désintégration »",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "approche",
+   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_W1_Mecha04_00_AI.json"
+  },
+  {
+   "cle": "coup-101302001",
+   "groupe": "Coups",
+   "titre": "Ordre d'abattage",
+   "jeu": "« Ordre d'abattage » (Skill06, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques massifs à une cible unique, avec une chance de lui infliger Saignement. Si la cible touchée n'est pas protégée par un bouclier, un de ses alliés aléatoires subit « Démantèlement » 1 fois. Élément : physique. Cible : une cible. Paramètres du jeu : [0.5, 0.05, 4, 10] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
+   "sim": "DGT : ATQ de l'ennemi × 0,5, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | « Inflige des DGT physiques massifs à une cible unique, avec une chance de lui infliger Saignement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Si la cible touchée n'est pas protégée par un bouclier, un de ses alliés aléatoires subit « Démantèlement » 1 fois. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-101302002",
+   "groupe": "Coups",
+   "titre": "Verrouillage de la cible",
+   "jeu": "« Verrouillage de la cible » (Skill07, phase 1, recharge 1, délai initial 1) — Verrouille une cible unique et lance Ordre d'abattage sur cette cible lors de sa prochaine action. Paramètres du jeu : [].",
+   "sim": "« Verrouille une cible unique et lance Ordre d'abattage sur cette cible lors de sa prochaine action. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-101302003",
+   "groupe": "Coups",
+   "titre": "Ordre de désintégration",
+   "jeu": "« Ordre de désintégration » (Skill09, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques mineurs à une cible unique, avec de fortes chances d'appliquer 1 cumul de l'effet Saignement. Élément : physique. Cible : une cible. Paramètres du jeu : [2.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT physiques mineurs à une cible unique, avec de fortes chances d'appliquer 1 cumul de l'effet Saignement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-101302004",
+   "groupe": "Coups",
+   "titre": "Démantèlement",
+   "jeu": "« Démantèlement » (Skill11, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques mineurs à une cible unique, avec de fortes chances d'appliquer 1 cumul de l'effet Saignement. Élément : physique. Cible : une cible. Paramètres du jeu : [2.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT physiques mineurs à une cible unique, avec de fortes chances d'appliquer 1 cumul de l'effet Saignement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

@@ -1,0 +1,357 @@
+{
+ "id": "1212",
+ "nom": "Jingliu",
+ "cleSim": "jingliu",
+ "maj": "2026-12-15",
+ "resume": "DPS de la Destruction (glace), version renforcée par défaut : Syzygie, Migration spectrale (action avancée, CRIT +50 %), compétence renforcée gratuite, PV des coéquipiers consommés et Clair de lune. Corrigé le 2026-12-15 : énergie d'Éclair transcendant (20 et non 30), robustesse de l'ultime (20), gel de la technique en PV max. Restent : E1 (DGT supplémentaires sur cible unique) absent, E4 de la version d'origine non simulé.",
+ "capacites": [
+  {
+   "cle": "atq",
+   "groupe": "Compétences",
+   "titre": "ATQ normale — Lueur sélénite",
+   "jeu": "Version renforcée : 50 % des PV max (70 % niv. 10) sur 1 ennemi ; version d'origine : 100 % ATQ. +20 énergie, robustesse 10.",
+   "sim": "battle.js KITS.jingliu / jlUlt / jlSyz.turn : 50 % PV max (ATQ en version d'origine), robustesse 10, +20 énergie, +1 PC.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 121201",
+   "params": [
+    {
+     "cle": "atq.mult",
+     "lib": "Part des PV max",
+     "defaut": 0.5,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "atq.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 20,
+     "unite": "énergie"
+    },
+    {
+     "cle": "atq.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 10,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "comp",
+   "groupe": "Compétences",
+   "titre": "Compétence — Éclair transcendant",
+   "jeu": "150 % des PV max (200 % ATQ en version d'origine) sur 1 ennemi, +1 Syzygie. Coûte 1 PC. +20 énergie, robustesse 20. Remplacée par Reflet de lune en Migration spectrale.",
+   "sim": "battle.js KITS.jingliu / jlUlt / jlSyz.turn : 150 % PV max (niv. via nv), robustesse 20, +1 Syzygie, énergie 20 (corrigé) + 15 (A4).",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : l'énergie de base était 30 au lieu de 20.",
+   "source": "texte du jeu ; AvatarSkillConfig 121202",
+   "params": [
+    {
+     "cle": "comp.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1.5,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "comp.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 20,
+     "unite": "énergie"
+    },
+    {
+     "cle": "comp.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 20,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "comp-renforcee",
+   "groupe": "Compétences",
+   "titre": "Compétence renforcée — Reflet de lune sur rivière glacée",
+   "jeu": "150 % des PV max sur 1 ennemi, 75 % sur les adjacents (250 % / 125 % ATQ en version d'origine). Consomme 1 Syzygie, ne coûte pas de PC. +30 énergie, robustesse 20 / 10. Seule capacité utilisable en Migration spectrale.",
+   "sim": "battle.js KITS.jingliu / jlUlt / jlSyz.turn (branche migration) : jlConsomme (−5 % PV max des coéquipiers), 150 % PV max + 50 % adjacents, E2 +80 %, −1 Syzygie, +30 énergie (+8 avec A4), sortie de Migration à 0 Syzygie.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 121209",
+   "params": [
+    {
+     "cle": "comp-renforcee.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1.5,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "comp-renforcee.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 30,
+     "unite": "énergie"
+    },
+    {
+     "cle": "comp-renforcee.robustesse",
+     "lib": "Robustesse (cible)",
+     "defaut": 20,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "ult",
+   "groupe": "Compétences",
+   "titre": "Ultime — Rêves floréphémères",
+   "jeu": "180 % des PV max sur 1 ennemi, 90 % sur les adjacents (300 % / 150 % ATQ en version d'origine), +1 Syzygie après l'attaque. Coût 140 énergie, +5, robustesse 20.",
+   "sim": "jlUlt : consomme les PV des coéquipiers en Migration, 180 % PV max (+ niveau), adjacents 50 %, robustesse 20 (corrigé), +1 Syzygie ; A2 +20 % en Migration ; énergie à 5.",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : robustesse de la cible principale 30 → 20.",
+   "source": "texte du jeu ; AvatarSkillConfig 121203",
+   "params": [
+    {
+     "cle": "ult.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1.8,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "ult.energie",
+     "lib": "Énergie après l'ultime",
+     "defaut": 5,
+     "unite": "énergie"
+    },
+    {
+     "cle": "ult.robustesse",
+     "lib": "Robustesse (cible)",
+     "defaut": 20,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "talent",
+   "groupe": "Compétences",
+   "titre": "Talent — Migration du croissant",
+   "jeu": "À 2 Syzygies : Migration spectrale (+1 Syzygie, action avancée de 100 %, CRIT +50 %). Syzygie 4 max. Chaque attaque en Migration consomme 5 % des PV max de chaque coéquipier (1 PV minimum). Clair de lune : +1 cumul quand un allié subit des DGT ou consomme des PV, DGT CRIT +44 % par cumul (5 max). 20 pertes de PV alliées = +1 Syzygie. Fin à 0 Syzygie.",
+   "sim": "jlSyz / jlConsomme / lose() : mêmes valeurs ; Migration à ≥ 2 Syzygies (+1, av = 0).",
+   "statut": "approche",
+   "note": "Les conditions « 1 fois par attaque subie et par cible » ne sont pas vérifiées. En version d'origine, la hausse d'ATQ liée aux PV consommés (540 %, plafond 180 % de l'ATQ de base) n'est pas simulée.",
+   "source": "texte du jeu ; AvatarSkillConfig 121204",
+   "params": [
+    {
+     "cle": "talent.plafond",
+     "lib": "Syzygie max",
+     "defaut": 4,
+     "unite": "cumuls"
+    },
+    {
+     "cle": "talent.valeur",
+     "lib": "Taux CRIT en Migration",
+     "defaut": 0.5,
+     "unite": "fraction"
+    },
+    {
+     "cle": "talent.valeur2",
+     "lib": "DGT CRIT par Clair de lune",
+     "defaut": 0.44,
+     "unite": "fraction"
+    },
+    {
+     "cle": "talent.valeur3",
+     "lib": "PV max consommés par coéquipier",
+     "defaut": 0.05,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "technique",
+   "groupe": "Compétences",
+   "titre": "Technique — Éclat de la vérité",
+   "jeu": "Dimension : ennemis gelés 100 % de chance de base 1 tour, 80 % des PV max de Jingliu de DGT au début de leur tour. +15 énergie, +1 Syzygie.",
+   "sim": "Table des techniques : +15 énergie, +1 Syzygie, gel 80 % (PV max en version renforcée, corrigé).",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : le gel utilisait l'ATQ au lieu des PV max.",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "technique.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 15,
+     "unite": "énergie"
+    },
+    {
+     "cle": "technique.mult",
+     "lib": "DGT du gel",
+     "defaut": 0.8,
+     "unite": "× PV max"
+    }
+   ]
+  },
+  {
+   "cle": "a2",
+   "groupe": "Traces",
+   "titre": "Trace A2 — Royaume des morts",
+   "jeu": "En Migration spectrale : RÉS aux effets +35 %, DGT de l'ultime +20 %.",
+   "sim": "dmg_bonus +20 % sur l'ultime en Migration. RÉS aux effets non simulée.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "a2.valeur",
+     "lib": "DGT d'ultime en plus",
+     "defaut": 0.2,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "a4",
+   "groupe": "Traces",
+   "titre": "Trace A4 — Championne de l'épée",
+   "jeu": "+15 énergie après Éclair transcendant, +8 après Reflet de lune.",
+   "sim": "T(a,2) : +15 / +8 (version renforcée seulement).",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "a4.valeur",
+     "lib": "Énergie après Éclair",
+     "defaut": 15,
+     "unite": "énergie"
+    },
+    {
+     "cle": "a4.valeur2",
+     "lib": "Énergie après Reflet",
+     "defaut": 8,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "a6",
+   "groupe": "Traces",
+   "titre": "Trace A6 — Spectre du froid",
+   "jeu": "Quand la limite de Syzygie est atteinte, la prochaine attaque ignore 25 % de la DÉF.",
+   "sim": "ignProchaine : def_ign +25 % sur la prochaine attaque.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "a6.valeur",
+     "lib": "DÉF ignorée",
+     "defaut": 0.25,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "mineures",
+   "groupe": "Traces",
+   "titre": "Traces mineures (10)",
+   "jeu": "DGT CRIT +37,3 %, VIT +9, PV +10 %.",
+   "sim": "Panneau de stats (profils.js ajusterMineures).",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e1",
+   "groupe": "Eidolons",
+   "titre": "E1 — Assaut des portes stellaires",
+   "jeu": "DGT CRIT +24 % pendant 1 tour après l'ultime ou la compétence renforcée. Si elle n'attaque qu'une cible : +100 % de l'ATQ en DGT de glace supplémentaires.",
+   "sim": "jlE1 : DGT CRIT +24 % 1 tour (ultime et compétence renforcée).",
+   "statut": "approche",
+   "note": "Les DGT supplémentaires sur cible unique (100 % ATQ) sont absents : non corrigé (contre un boss entouré de deux bras, la condition « une seule cible » dépend de la rencontre).",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e1.valeur",
+     "lib": "DGT CRIT en plus",
+     "defaut": 0.24,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "e2",
+   "groupe": "Eidolons",
+   "titre": "E2 — Ombre du croissant",
+   "jeu": "DGT de la prochaine compétence renforcée +80 % après l'ultime.",
+   "sim": "a.e2 : +80 % sur Reflet de lune après l'ultime.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e2.valeur",
+     "lib": "DGT en plus",
+     "defaut": 0.8,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "e3",
+   "groupe": "Eidolons",
+   "titre": "E3 — Demi-lune dans la brume",
+   "jeu": "Ultime +2 niveaux, talent +2 niveaux.",
+   "sim": "nv() avec niveaux relevés.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e4",
+   "groupe": "Eidolons",
+   "titre": "E4 — Lueur de la lance lunaire",
+   "jeu": "Version d'origine : en Migration, la hausse d'ATQ obtenue par les PV consommés est majorée de 90 % du total de PV consommés, plafond +30 %.",
+   "sim": "Aucun effet (la version renforcée n'a pas de hausse d'ATQ).",
+   "statut": "absent",
+   "note": "Texte de la version d'origine ; le texte de la version renforcée n'est pas fourni. Non codé.",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e5",
+   "groupe": "Eidolons",
+   "titre": "E5 — Éclat nocturne des astres",
+   "jeu": "Compétence +2 niveaux, ATQ normale +1.",
+   "sim": "nv() avec niveaux relevés.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e6",
+   "groupe": "Eidolons",
+   "titre": "E6 — Vide de l'éclipse",
+   "jeu": "En entrant en Migration : +1 Syzygie et limite +1. DGT CRIT +50 % en Migration.",
+   "sim": "jlSyz : +1 Syzygie et limite +1 ; cd_bonus +50 % en Migration.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e6.valeur",
+     "lib": "DGT CRIT en plus",
+     "defaut": 0.5,
+     "unite": "fraction"
+    },
+    {
+     "cle": "e6.valeur2",
+     "lib": "Limite de Syzygie en plus",
+     "defaut": 1,
+     "unite": "cumuls"
+    }
+   ]
+  },
+  {
+   "cle": "energie",
+   "groupe": "Particularités",
+   "titre": "Énergie",
+   "jeu": "Énergie max 140. ATQ +20, Éclair +20, Reflet +30, ultime +5.",
+   "sim": "ecost 140, départ 70.",
+   "statut": "exact",
+   "source": "AvatarConfig ; AvatarSkillConfig"
+  },
+  {
+   "cle": "vitesse",
+   "groupe": "Particularités",
+   "titre": "Vitesse",
+   "jeu": "VIT de base 96.",
+   "sim": "VIT_ATQ jingliu.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  }
+ ]
+}

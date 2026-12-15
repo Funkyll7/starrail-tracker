@@ -1,0 +1,128 @@
+{
+ "id": "1005012",
+ "nom": "Cocolia, mère de la tromperie",
+ "groupe": "Autres ennemis (mondes)",
+ "sous": "Apparaît dans : Donjons (échos, boss de monde) « Écho de la guerre de la Fin du Gel éternel ».",
+ "maj": "2026-12-15",
+ "resume": "boss (niveau 82) présent dans Donjons (échos, boss de monde). Joue ses capacités selon son fichier d'IA (Monster_W1_CocoliaP2_00_AI.json). 10 capacités. Bilan de la fiche : 3 exact, 6 approché, 3 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : BigBoss (boss). Niveau 82 : PV 288 446, ATQ 574,4, DÉF 1020, VIT 144, robustesse 180, RÉS aux effets 10 %, RÉS aux contrôles STAT_CTRL_Frozen 100 %, STAT_Confine 100 %. Faiblesses : feu, foudre, quantique. RÉS élémentaires (hors faiblesses) : physique 40 %, glace 60 %, vent 40 %, imaginaire 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W1_CocoliaP2_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : Cocolia_AICounter). Règles : UseSkill01 (score 1) — phase == 1 ET (Cocolia_AICounter == 1 OU Cocolia_AICounter == 5 OU Cocolia_AICounter == 6 OU Cocolia_AICounter == 7) : utilise « Froid brise-os » || UseSkill02 (score 1) — phase == 1 ET (Cocolia_AICounter == 4 OU Cocolia_AICounter == 10) : utilise « Appel de l'annihilateur sans cœur » || UseSkill06 (score 1) — phase == 1 ET (Cocolia_AICounter == 3 OU Cocolia_AICounter == 9) : utilise « Courant glaçant du déchirement d'âme » || UseSkill10 (score 1) — phase == 1 ET (Cocolia_AICounter == 2 OU Cocolia_AICounter == 8) : utilise « Héraut de l'anéantissement » || UseSkill07 (score 1) — phase == 2 ET Cocolia_AICounter == 1 : utilise « Accord de genèse » || UseSkill08 (score 1) — phase == 2 ET Cocolia_AICounter == 2 : utilise « Prélude du créateur » || UseSkill09 (score 1) — phase == 2 ET Cocolia_AICounter == 3 : utilise « Dernier chœur de la genèse »",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "approche",
+   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_W1_CocoliaP2_00_AI.json"
+  },
+  {
+   "cle": "coup-100501201",
+   "groupe": "Coups",
+   "titre": "Froid brise-os",
+   "jeu": "« Froid brise-os » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace à une cible unique. Élément : glace. Cible : une cible. Paramètres du jeu : [3.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100501202",
+   "groupe": "Coups",
+   "titre": "Courant glaçant du déchirement d'âme",
+   "jeu": "« Courant glaçant du déchirement d'âme » (Skill06, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace massifs à une cible unique, avec de fortes chances de lui infliger l'effet Gelé. Élément : glace. Cible : une cible. Paramètres du jeu : [6.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 6,5, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT de glace massifs à une cible unique, avec de fortes chances de lui infliger l'effet Gelé. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100501203",
+   "groupe": "Coups",
+   "titre": "Pluie glacée de l'annihilation",
+   "jeu": "« Pluie glacée de l'annihilation » (Skill04, recharge 1, délai initial 1) — Inflige des DGT de glace à toutes les cibles. Élément : glace. Cible : toute l'équipe. Paramètres du jeu : [2.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "approche",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-100501204",
+   "groupe": "Passifs et phases",
+   "titre": "Appel de l'annihilateur sans cœur",
+   "jeu": "« Appel de l'annihilateur sans cœur » (Skill02, phase 1, recharge 1, délai initial 1) — Invoque des Lances du Gel éternel. Paramètres du jeu : [0.3, 0.8].",
+   "sim": "« Invoque des Lances du Gel éternel. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100501205",
+   "groupe": "Coups",
+   "titre": "Accord de genèse",
+   "jeu": "« Accord de genèse » (Skill07, phase 2, recharge 1, délai initial 1) — Inflige des DGT imaginaires à une cible unique, avec de fortes chances de provoquer Emprisonnement. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [3, 1, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT imaginaires à une cible unique, avec de fortes chances de provoquer Emprisonnement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100501206",
+   "groupe": "Coups",
+   "titre": "Prélude du créateur",
+   "jeu": "« Prélude du créateur » (Skill08, phase 2, recharge 1, délai initial 1) — Entre en état de charge. La prochaine action utilise « Dernier chœur de la genèse » sur toutes les cibles. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « La prochaine action utilise « Dernier chœur de la genèse » sur toutes les cibles. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100501207",
+   "groupe": "Coups",
+   "titre": "Dernier chœur de la genèse",
+   "jeu": "« Dernier chœur de la genèse » (Skill09, phase 2, recharge 1, délai initial 1) — Inflige des DGT imaginaires massifs à toutes les cibles. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [6.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
+   "sim": "DGT : ATQ de l'ennemi × 6,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100501208",
+   "groupe": "Coups",
+   "titre": "Héraut de l'anéantissement",
+   "jeu": "« Héraut de l'anéantissement » (Skill10, phase 1, recharge 1, délai initial 1) — Verrouille une cible unique. Utilise « Courant glaçant du déchirement d'âme » lors de l'action suivante. Paramètres du jeu : [].",
+   "sim": "« Verrouille une cible unique. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Utilise « Courant glaçant du déchirement d'âme » lors de l'action suivante. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100501209",
+   "groupe": "Coups",
+   "titre": "Résolution du héraut",
+   "jeu": "« Résolution du héraut » (SkillP02, recharge 1, délai initial 1) — Utilise Courant glaçant du déchirement d'âme sur une cible unique, avec une forte chance de lui infliger l'effet Gelé. Élément : glace. Cible : une cible. Paramètres du jeu : [1, 1, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
+   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | « Utilise Courant glaçant du déchirement d'âme sur une cible unique, avec une forte chance de lui infliger l'effet Gelé. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-100501210",
+   "groupe": "Passifs et phases",
+   "titre": "Détermination du créateur",
+   "jeu": "« Détermination du créateur » (SkillP01, phase 1, recharge 1, délai initial 1) — Augmente la VIT et inflige des DGT imaginaires lors des attaques après avoir changé de phase. Paramètres du jeu : [0.75, 0.888, 40].",
+   "sim": "NON appliqué : « Augmente la VIT et inflige des DGT imaginaires lors des attaques après avoir changé de phase. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

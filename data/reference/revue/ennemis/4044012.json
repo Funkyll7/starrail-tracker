@@ -1,0 +1,154 @@
+{
+ "id": "4044012",
+ "nom": "Premier génie, Entéléchie, Zandar",
+ "groupe": "Fiction pure — Quand le mensonge devient vérité",
+ "sous": "Apparaît dans : Fiction pure « Règle de syntaxe » ; Fiction pure « Quand le mensonge devient vérité ».",
+ "maj": "2026-12-15",
+ "resume": "petit boss (niveau 85) présent dans Fiction pure. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 13 capacités. Bilan de la fiche : 5 exact, 4 approché, 4 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : LittleBoss (petit boss). Niveau 85 : PV 2 101 022, ATQ 425,3, DÉF 1050, VIT 192, robustesse 200, RÉS aux effets 40 %, RÉS aux contrôles STAT_CTRL 50 %. Faiblesses : physique, glace, vent. RÉS élémentaires (hors faiblesses) : feu 20 %, foudre 20 %, quantique 20 %, imaginaire 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W4_Theoroi_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Decision01 (score 0.5) — AIFlag == 1 ET modificateur « Monster_W4_Theoroi_00_Phase1 » présent (Caster) : utilise « Théorie du déplacement céleste » || Decision01 (score 0.5) — AIFlag == 2 ET modificateur « Monster_W4_Theoroi_00_Phase1 » présent (Caster) : si nombre d'unités (AllTeammate) < 1 : utilise « Méthode d'inférence de géométrie imaginaire » sinon utilise « Conjecture d'une illumination potentielle » || Decision01 (score 0.5) — AIFlag == 3 ET modificateur « Monster_W4_Theoroi_00_Phase1 » présent (Caster) : utilise « Méthode d'inférence de géométrie imaginaire » || Decision01 (score 0.5) — AIFlag == 4 ET modificateur « Monster_W4_Theoroi_00_Phase1 » présent (Caster) : si modificateur « OneMore » présent (Caster) : utilise « Théorie du déplacement céleste » sinon utilise « Antinomie de l'Érudition » || Decision01 (score 0.5) — AIFlag == 1 ET modificateur « Monster_W4_Theoroi_00_Phase2 » présent (Caster) : utilise « DEFRAG Optimisation_de_la_vie » || Decision01 (score 0.5) — AIFlag == 2 ET modificateur « Monster_W4_Theoroi_00_Phase2 » présent (Caster) : si modificateur « OneMore » présent (Caster) : utilise « FORMAT Zone_défectueuse » sinon utilise « Création && Destruction » || Decision01 (score 0.5) — AIFlag == 3 ET modificateur « Monster_W4_Theoroi_00_Phase2 » présent (Caster) : utilise « DEL Intrusion_de_variable » || Decision01 (score 0.5) — AIFlag == 4 ET modificateur « Monster_W4_Theoroi_00_Phase2 » présent (Caster) : utilise « FORMAT Zone_défectueuse » || Decision01 (score 0.5) — AIFlag == 5 ET modificateur « Monster_W4_Theoroi_00_Phase2 » présent (Caster) : utilise « DEL Intrusion_de_variable » || Decision01 (score 0.5) — AIFlag == 6 ET modificateur « Monster_W4_Theoroi_00_Phase2 » présent (Caster) : utilise « Création && Destruction »",
+   "sim": "Le fichier d'IA est lu mais ne tourne pas seul (0/40 tours jouables : variable posée par le jeu ou action supplémentaire « OneMore » non reproduite). Repli : ancienne boucle, les capacités à DGT de la liste, une par tour, dans l'ordre.",
+   "statut": "approche",
+   "note": "IA non rejouée : l'ordre réel des capacités peut différer.",
+   "source": "Config/ConfigAI/Monster_W4_Theoroi_00_AI.json"
+  },
+  {
+   "cle": "coup-404401201",
+   "groupe": "Coups",
+   "titre": "Théorie du déplacement céleste",
+   "jeu": "« Théorie du déplacement céleste » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT quantiques mineurs à une cible unique et aux unités adjacentes. Élément : quantique. Cible : une cible et ses voisines. Paramètres du jeu : [2, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-404401202",
+   "groupe": "Passifs et phases",
+   "titre": "Conjecture d'une illumination potentielle",
+   "jeu": "« Conjecture d'une illumination potentielle » (Skill02, phase 1, recharge 1, délai initial 1) — Accorde l'effet Illumination potentielle à une unité de son équipe désignée et la fait agir immédiatement. Paramètres du jeu : [0.3, 0.5].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-404401203",
+   "groupe": "Coups",
+   "titre": "Antinomie de l'Érudition",
+   "jeu": "« Antinomie de l'Érudition » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT quantiques mineurs à une cible désignée, avance son action et dissipe les malus de contrôle dont elle est affectée. D'autre part, lui applique Antinomie. Élément : quantique. Cible : une cible. Paramètres du jeu : [2, 1, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Inflige des DGT quantiques mineurs à une cible désignée, avance son action et dissipe les malus de contrôle dont elle est affectée. » (effet non interprété (valeur ou portée ambiguë)) ; « D'autre part, lui applique Antinomie. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-404401204",
+   "groupe": "Coups",
+   "titre": "Méthode d'inférence de géométrie imaginaire",
+   "jeu": "« Méthode d'inférence de géométrie imaginaire » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT quantiques mineurs successifs à une cible aléatoire. Élément : quantique. Cible : une cible. Paramètres du jeu : [0.48] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
+   "sim": "DGT : ATQ de l'ennemi × 0,5, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-404401205",
+   "groupe": "Passifs et phases",
+   "titre": "SET Méthode_de_démonstration=Marée_noire",
+   "jeu": "« SET Méthode_de_démonstration=Marée_noire » (Skill05, phase 1, recharge 1, délai initial 1) — Prend la Forme argumentative. Paramètres du jeu : [].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-404401206",
+   "groupe": "Coups",
+   "titre": "DEL Intrusion_de_variable",
+   "jeu": "« DEL Intrusion_de_variable » (Skill11, phase 2, recharge 1, délai initial 1) — Inflige des DGT quantiques mineurs à une cible unique et aux unités adjacentes. Élément : quantique. Cible : une cible et ses voisines. Paramètres du jeu : [2.5, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-404401207",
+   "groupe": "Coups",
+   "titre": "DEFRAG Optimisation_de_la_vie",
+   "jeu": "« DEFRAG Optimisation_de_la_vie » (Skill12, phase 2, recharge 1, délai initial 1) — Lorsque cette unité est en Forme argumentative, accorde de façon permanente les effets Chevauche-tempête et Châtiment de la Loi à toutes les unités ennemies (à l'exception de cette unité). Paramètres du jeu : [0.2].",
+   "sim": "NON appliqué : « Lorsque cette unité est en Forme argumentative, accorde de façon permanente les effets Chevauche-tempête et Châtiment de la Loi à toutes les unités ennemies (à l'exception de cette unité). » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-404401208",
+   "groupe": "Coups",
+   "titre": "Création && Destruction",
+   "jeu": "« Création && Destruction » (Skill13, phase 2, recharge 1, délai initial 1) — Inflige des DGT quantiques mineurs à 2 cibles, avance leur action et dissipe les malus de contrôle dont elles sont affectées. D'autre part, leur applique l'effet Antinomie. Élément : quantique. Cible : —. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Inflige des DGT quantiques mineurs à 2 cibles, avance leur action et dissipe les malus de contrôle dont elles sont affectées. » (effet non interprété (valeur ou portée ambiguë)) ; « D'autre part, leur applique l'effet Antinomie. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-404401209",
+   "groupe": "Coups",
+   "titre": "FORMAT Zone_défectueuse",
+   "jeu": "« FORMAT Zone_défectueuse » (Skill14, phase 2, recharge 1, délai initial 1) — Inflige des DGT quantiques mineurs successifs à une cible aléatoire. Élément : quantique. Cible : une cible. Paramètres du jeu : [0.6] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
+   "sim": "DGT : ATQ de l'ennemi × 0,6, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-404401210",
+   "groupe": "Coups",
+   "titre": "Solution : Résultante du moteur premier",
+   "jeu": "« Solution : Résultante du moteur premier » (Skill16, phase 2, recharge 1, délai initial 1) — Inflige des DGT quantiques massifs répartis de manière équitable entre toutes les cibles. Les DGT augmentent en fonction du nombre de renforcements, et ont de fortes chances d'infliger Enchevêtrement aux cibles selon le nombre de renforcements. D'autre part, prend la Forme évolutive. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [18, 0.1, 1, 0.5, 0.6, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 18 (réparti entre les cibles), réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Les DGT augmentent en fonction du nombre de renforcements, et ont de fortes chances d'infliger Enchevêtrement aux cibles selon le nombre de renforcements. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-404401211",
+   "groupe": "Passifs et phases",
+   "titre": "Axiome Mythos",
+   "jeu": "« Axiome Mythos » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Actuellement en Forme évolutive. Après la génération d'un certain nombre d'unités de son équipe sur le champ de bataille ou l'invocation des mnémesprits cibles, Zandar utilisera SET Méthode_de_démonstration=Marée_noire. Paramètres du jeu : [6, 0.7].",
+   "sim": "NON appliqué : « Après la génération d'un certain nombre d'unités de son équipe sur le champ de bataille ou l'invocation des mnémesprits cibles, Zandar utilisera SET Méthode_de_démonstration=Marée_noire. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-404401212",
+   "groupe": "Passifs et phases",
+   "titre": "Logos ALG",
+   "jeu": "« Logos ALG » (PassiveSkill02, phase 2, recharge 1, délai initial 1) — Actuellement en Forme argumentative. CALL Théorème_de_la_Destruction sera généré dans l'ordre d'action. Chaque fois que CALL Théorème_de_la_Destruction agit, il renforce la prochaine Solution : Résultante du moteur premier de Zandar. Zandar utilisera Solution : Résultante du moteur premier après une série d'éliminations d'unités de son équipe, de mises à terre de personnages ou de disparition de mnémesprits. Paramètres du jeu : [0.4, 10, 10, 1].",
+   "sim": "NON appliqué : « Chaque fois que CALL Théorème_de_la_Destruction agit, il renforce la prochaine Solution : Résultante du moteur premier de Zandar. » (effet conditionnel ou propre au boss : non interprété) ; « Zandar utilisera Solution : Résultante du moteur premier après une série d'éliminations d'unités de son équipe, de mises à terre de personnages ou de disparition de mnémesprits. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-404401213",
+   "groupe": "Passifs et phases",
+   "titre": "Formule de transfiguration",
+   "jeu": "« Formule de transfiguration » (PassiveSkill03, phases 1/2, recharge 1, délai initial 1) — Chaque changement de forme augmente les DGT subis pas cette unité. Paramètres du jeu : [0.4, 0, 0.5, 1, 1.5, 5].",
+   "sim": "NON appliqué : « Chaque changement de forme augmente les DGT subis pas cette unité. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

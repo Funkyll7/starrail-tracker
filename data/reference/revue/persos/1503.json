@@ -1,0 +1,404 @@
+{
+  "id": "1503",
+  "nom": "Perle",
+  "cleSim": "perle",
+  "maj": "2026-12-15",
+  "resume": "Soutien de DÉF de l'Allégresse : soins, Banger absolu qui bloque les DGT, ultime qui désigne un Canon esthétique (avance d'action, tour supplémentaire, comidégâts), comicompétence qui donne des comidégâts à tous les alliés. Corrigé : robustesse de l'ATQ renforcée, condition du +15 % de comidégâts, énergie de la comicompétence.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Trait des flots divisés",
+      "jeu": "Inflige 90 % de la DÉF (niveau 6) à un ennemi. Énergie +20, robustesse 30 (affichage 10).",
+      "sim": "hit(DÉF × 0,9, robustesse 10), +1 PC, énergie +20 (hors Apprentissage profond et hors compétence).",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 150301",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.9,
+          "unite": "× DÉF"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Lueur de la restauration",
+      "jeu": "+15 Banger absolu. Soigne tous les alliés de 12 % de la DÉF + 240 et le plus blessé du même montant en plus. Énergie +30.",
+      "sim": "Utilisée si un allié a < 60 % PV ou si Banger < 30 (et un PC dispo) : −1 PC, +15 Banger, soin (DÉF × 0,12 + 240) × (1 + soins + 0,2 × Allégresse) à tous et au plus blessé, énergie +30.",
+      "statut": "approche",
+      "note": "Le choix « compétence ou ATQ normale » est une heuristique du simulateur (blessé ou Banger < 30).",
+      "source": "AvatarSkillConfig 150302",
+      "params": [
+        {
+          "cle": "comp.cumuls",
+          "lib": "Banger absolu gagné",
+          "defaut": 15,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "comp.soin",
+          "lib": "Soin (part de la DÉF)",
+          "defaut": 0.12,
+          "unite": "× DÉF"
+        },
+        {
+          "cle": "comp.soin2",
+          "lib": "Soin (montant fixe)",
+          "defaut": 240,
+          "unite": "PV"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "atq-renforcee",
+      "groupe": "Compétences",
+      "titre": "ATQ renforcée — Trait de l'ultime vague / du ciel nocturne imagénéré",
+      "jeu": "Sous Apprentissage profond (3 charges) : 100 % de la DÉF à tous les ennemis (niveau 6), soins 8 % DÉF + 160 à tous et au plus blessé. Si le Canon esthétique est de l'Allégresse : Perle inflige 15 % de comidégâts (si Banger) et le Canon 60 % de comidégâts avec ses stats. Énergie +30, robustesse 90 (affichage 30).",
+      "sim": "hit(DÉF × 1, AOE robustesse 30) ; si le Canon est de l'Allégresse : hitEla(0,15) de Perle (si Banger) et hitEla(0,6) du Canon (E6 : + 2,4) ; soin 8 % + 160 ; −1 charge, +1 PC, énergie +30.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : robustesse 10 → 30 (ShowStanceList 90) et le +15 % de comidégâts de Perle n'est donné que si le Canon est de l'Allégresse (texte du Trait du ciel nocturne).",
+      "source": "AvatarSkillConfig 150308 / 150310",
+      "params": [
+        {
+          "cle": "atq-renforcee.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× DÉF"
+        },
+        {
+          "cle": "atq-renforcee.mult2",
+          "lib": "Comidégâts de Perle (sous Banger)",
+          "defaut": 0.15,
+          "unite": "× comidégâts"
+        },
+        {
+          "cle": "atq-renforcee.soin",
+          "lib": "Soin (part de la DÉF)",
+          "defaut": 0.08,
+          "unite": "× DÉF"
+        },
+        {
+          "cle": "atq-renforcee.soin2",
+          "lib": "Soin (montant fixe)",
+          "defaut": 160,
+          "unite": "PV"
+        },
+        {
+          "cle": "atq-renforcee.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq-renforcee.robustesse",
+          "lib": "Robustesse retirée (tous)",
+          "defaut": 30,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Miroir des nuances de l'âme",
+      "jeu": "+20 Banger. Apprentissage profond (3 charges) sur un allié (Canon esthétique). Avec 1 / 2 / 3+ persos de l'Allégresse, avance l'action du Canon de 10 / 15 / 30 %. Avec 4+ : tour supplémentaire du Canon avec +30 Banger et +60 Panache temporaires. Le Canon a 60 % de comidégâts sur l'ATQ renforcée.",
+      "sim": "perleUlt : Banger +20, deep = 3, Canon = allié de l'Allégresse à l'ATQ la plus haute (sinon cible de Dimanche), avance 10 / 15 / 30 %, E2 : avance aussi les autres persos de l'Allégresse ; 4+ persos : tourSup(Canon) avec Banger +30 et Panache +60 (×2 à E2), retirés après.",
+      "statut": "approche",
+      "note": "Ascension (Facettes) : le jeu conserve 20 % du Banger et du Panache à la fin du tour supplémentaire ; le simulateur ne conserve que 20 % du Panache (le Banger du Canon n'est pas retiré).",
+      "source": "AvatarSkillConfig 150303",
+      "params": [
+        {
+          "cle": "ult.cumuls",
+          "lib": "Banger absolu gagné",
+          "defaut": 20,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "ult.charges",
+          "lib": "Charges d'Apprentissage profond",
+          "defaut": 3,
+          "unite": "charges"
+        },
+        {
+          "cle": "ult.avance1",
+          "lib": "Avance de l'action (1 perso de l'Allégresse)",
+          "defaut": 0.1,
+          "unite": "%"
+        },
+        {
+          "cle": "ult.avance2",
+          "lib": "Avance de l'action (2 persos)",
+          "defaut": 0.15,
+          "unite": "%"
+        },
+        {
+          "cle": "ult.avance3",
+          "lib": "Avance de l'action (3+ persos)",
+          "defaut": 0.3,
+          "unite": "%"
+        },
+        {
+          "cle": "ult.cumuls2",
+          "lib": "Banger du tour supplémentaire",
+          "defaut": 30,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "ult.panache",
+          "lib": "Panache du tour supplémentaire",
+          "defaut": 60,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "ult.mult",
+          "lib": "Comidégâts du Canon",
+          "defaut": 0.6,
+          "unite": "× comidégâts"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Grâce née du combat",
+      "jeu": "Banger absolu permanent (50 max). 1 Banger = 200 de Répulsion qui bloque 60 % des DGT subis par un allié. Allié à ≤ 50 % PV : DGT subis −30 %.",
+      "sim": "battle.js lose() : bloque min(60 % × DGT, 200 × Banger) et consomme le Banger ; réduction de 30 % sous 50 % PV (ligne « f *= 1 − … »).",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "Part des DGT bloquée",
+          "defaut": 0.6,
+          "unite": "× DGT"
+        },
+        {
+          "cle": "talent.repulsion",
+          "lib": "Répulsion par point de Banger",
+          "defaut": 200,
+          "unite": "PV"
+        },
+        {
+          "cle": "talent.valeur2",
+          "lib": "Réduction de DGT sous 50 % PV",
+          "defaut": 0.3,
+          "unite": "× DGT"
+        }
+      ]
+    },
+    {
+      "cle": "comicomp",
+      "groupe": "Compétences",
+      "titre": "Comicompétence — Teinter la raison, déconstruire l'Allégresse",
+      "jeu": "Avec 1 / 2 / 3 / 4+ persos de l'Allégresse : les alliés infligent, après leur prochaine attaque, 5 / 7,5 / 10 / 20 % (niveau 1 ; 10 / 15 / 20 / 40 % au niveau 10) de comidégâts du type correspondant. Énergie +5.",
+      "sim": "elation : s.gain(+5) ; chaque allié reçoit perleBonus = [0 ; 0,1 ; 0,15 ; 0,2 ; 0,4] × rapport de niveau × (2 à E4), consommé après sa prochaine attaque (apresAttaqueAllegresse).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : énergie +5 ajoutée (SPBase 5). Robustesse : aucune dans le jeu.",
+      "source": "AvatarSkillConfig 150320",
+      "params": [
+        {
+          "cle": "comicomp.mult1",
+          "lib": "Comidégâts (1 perso de l'Allégresse)",
+          "defaut": 0.1,
+          "unite": "× comidégâts"
+        },
+        {
+          "cle": "comicomp.mult2",
+          "lib": "Comidégâts (2 persos)",
+          "defaut": 0.15,
+          "unite": "× comidégâts"
+        },
+        {
+          "cle": "comicomp.mult3",
+          "lib": "Comidégâts (3 persos)",
+          "defaut": 0.2,
+          "unite": "× comidégâts"
+        },
+        {
+          "cle": "comicomp.mult4",
+          "lib": "Comidégâts (4+ persos)",
+          "defaut": 0.4,
+          "unite": "× comidégâts"
+        },
+        {
+          "cle": "comicomp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Condensation nacrée, reproduction d'un magnum opus",
+      "jeu": "Désigne un Canon esthétique. Au début du combat : +20 Banger et Apprentissage profond (2 charges) sur le Canon.",
+      "sim": "TECHNIQUES.perle : gainCB(20), deep = max(deep, 2).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Vision panoptique",
+      "jeu": "DÉF ≥ 2400 : Allégresse +32 %, +3 % par 100 de DÉF en excès (3600 max). Soins prodigués +20 % de l'Allégresse.",
+      "sim": "allegresse() : 0,32 + 0,03 × min(36, floor((DÉF − 2400) / 100)) ; perleSoin : + 0,2 × Allégresse.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Latitude sensorielle",
+      "jeu": "Sous Banger : RÉS aux effets des alliés +50 %. +5 Banger au début du tour d'un allié (50 max par tour de Perle). ATQ renforcée / compétence : dissipe 1 malus de tous les alliés.",
+      "sim": "debutTour : Banger +5 (cbTour max 50) pour chaque allié autre que Perle.",
+      "statut": "approche",
+      "note": "RÉS aux effets +50 % et dissipation non modélisés (sans effet dans les modes simulés).",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "Banger par tour d'allié",
+          "defaut": 5,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Pare-feu esthétique",
+      "jeu": "Après l'entrée en combat et l'ultime : +90 énergie fixes la prochaine fois que le Canon (de l'Allégresse) lance son ultime.",
+      "sim": "a.firewall ; mom() : pe.energy += 90 quand l'ultime est celui du Canon.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "Énergie rendue",
+          "defaut": 90,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "DÉF +22,5 %, VIT +9, RÉS aux effets +10 %, Allégresse +10 %.",
+      "sim": "Stats du profil (profils.js).",
+      "statut": "info",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Perle cachée dans une mer sans encre",
+      "jeu": "Avec 2 / 3 / 4+ persos de l'Allégresse : Allégresse de tous +10 / 20 / 60 %. Coup fatal : l'allié survit et récupère 50 % de ses PV max (2 fois par combat).",
+      "sim": "allegresse() : +[0 ; 0 ; 0,1 ; 0,2 ; 0,6]. La survie au coup fatal n'est pas modélisée.",
+      "statut": "approche",
+      "note": "Absent : survie au coup fatal (2 par combat). Sans effet sur les modes sans chute d'allié.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "Allégresse (4+ persos)",
+          "defaut": 0.6,
+          "unite": "× Allégresse"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Capturer les lueurs matinales",
+      "jeu": "Comidégâts de tous les alliés +15 % (s'égaient). Ultime : les autres persos de l'Allégresse avancent aussi, Banger et Panache du tour supplémentaire ×2.",
+      "sim": "egaie() +0,15 ; perleUlt : avance des autres persos de l'Allégresse, k = 2.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Croquis d'une vague suspendue",
+      "jeu": "Ultime +2 (15), ATQ normale +1 (10), comicompétence +1 (15).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Étude d'un sourire ambigu",
+      "jeu": "Le multiplicateur de comidégâts de la comicompétence +100 % de la valeur initiale.",
+      "sim": "perleBonus × 2.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Image d'un tourbillon stellaire",
+      "jeu": "Compétence +2 (15), talent +2 (15), comicompétence +1 (15).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Calcul d'une vie dans un écrin mortel",
+      "jeu": "Sous Apprentissage profond : PÉN de RÉS +20 % à tous. L'ATQ renforcée inflige aussi 240 % de comidégâts (stats du Canon).",
+      "sim": "modsAllegresse : pen +0,2 tant que deep > 0 ; ATQ renforcée : hitEla(Canon, 2,4).",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.mult",
+          "lib": "Comidégâts supplémentaires",
+          "defaut": 2.4,
+          "unite": "× comidégâts"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 180. +20 ATQ normale, +30 compétence et ATQ renforcée, +5 comicompétence, 5 après l'ultime.",
+      "sim": "départ 90, ecost 180.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "99.",
+      "sim": "Table des VIT : 99.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    }
+  ]
+}

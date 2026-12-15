@@ -1,0 +1,352 @@
+{
+ "id": "1001",
+ "nom": "March 7th",
+ "cleSim": "march7p",
+ "maj": "2026-12-15",
+ "resume": "Support de la Préservation (glace) : bouclier sur l'allié le plus exposé, contres quand un allié sous bouclier est attaqué, ultime de zone qui gèle. Corrigé le 2026-12-15 : E2 et E6 (absents), énergie du contre. Restent approchés : choix de la cible du bouclier, chance de gel de la technique.",
+ "capacites": [
+  {
+   "cle": "atq",
+   "groupe": "Compétences",
+   "titre": "ATQ normale — Flèche du froid glacial",
+   "jeu": "DGT de glace de 100 % de l'ATQ (140 % au niv. 10 avec E3) sur 1 ennemi. +20 énergie, robustesse 10.",
+   "sim": "battle.js KITS.march7p.turn : 100 % ATQ via nv(a,1,'Normal') sur le boss, robustesse 10, +20 énergie, +1 PC.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 100101",
+   "params": [
+    {
+     "cle": "atq.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1.0,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "atq.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 20,
+     "unite": "énergie"
+    },
+    {
+     "cle": "atq.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 10,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "comp",
+   "groupe": "Compétences",
+   "titre": "Compétence — Par le pouvoir de la mignonnerie",
+   "jeu": "Bouclier sur 1 allié : 57 % de la DÉF de March 7th + 760, 3 tours (66,5 % + 973,75 au niv. 15). Si l'allié a ≥ 30 % de PV, les ennemis le visent beaucoup plus. Coûte 1 PC, +30 énergie.",
+   "sim": "battle.js KITS.march7p.turn : si aucun bouclier de March n'est actif sur la cible (choix par sundayTarget) et 1 PC dispo : bouclier = DÉF × mult + valeur, durée 3 tours (+1 avec A4), aggro ×5 si ≥ 30 % PV, A2 dissipe 1 malus, +30 énergie.",
+   "statut": "approche",
+   "note": "Le choix de la cible (sundayTarget) est une heuristique : le joueur choisit en jeu. Le bouclier n'est pas relancé tant que le précédent dure.",
+   "source": "texte du jeu ; AvatarSkillConfig 100102",
+   "params": [
+    {
+     "cle": "comp.mult",
+     "lib": "Bouclier (part de la DÉF)",
+     "defaut": 0.57,
+     "unite": "× DÉF"
+    },
+    {
+     "cle": "comp.valeur",
+     "lib": "Bouclier (valeur fixe)",
+     "defaut": 760,
+     "unite": "PV de bouclier"
+    },
+    {
+     "cle": "comp.duree",
+     "lib": "Durée du bouclier",
+     "defaut": 3,
+     "unite": "tours"
+    },
+    {
+     "cle": "comp.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 30,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "ult",
+   "groupe": "Compétences",
+   "titre": "Ultime — Cascade glaciale",
+   "jeu": "DGT de glace de 150 % de l'ATQ sur tous les ennemis (180 % niv. 15). 50 % de chances de base de geler 1 tour ; un ennemi gelé ne peut pas agir et subit 60 % de l'ATQ de DGT de glace au début de son tour. Coût 120 énergie, +5 énergie, robustesse 20.",
+   "sim": "m7pUlt : 150 % AOE, robustesse 20, chance de gel 50 % (+15 % A6) via appliqueSi ; si gelé : s.g.gel = 60 % ATQ ; E1 +6 énergie par gel ; énergie remise à 5.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 100103",
+   "params": [
+    {
+     "cle": "ult.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1.5,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "ult.chance",
+     "lib": "Chance de base de gel",
+     "defaut": 0.5,
+     "unite": "fraction"
+    },
+    {
+     "cle": "ult.valeur",
+     "lib": "DGT du gel au début du tour",
+     "defaut": 0.6,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "ult.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 20,
+     "unite": "points"
+    },
+    {
+     "cle": "ult.energie",
+     "lib": "Énergie après l'ultime",
+     "defaut": 5,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "talent",
+   "groupe": "Compétences",
+   "titre": "Talent — Girl Power",
+   "jeu": "Quand un allié protégé par un bouclier est attaqué, March 7th contre : 100 % de l'ATQ (125 % niv. 15), 2 fois par tour. +10 énergie par contre, robustesse 10.",
+   "sim": "apresAttaqueEnnemie (l. 2136) : pour chaque cible avec bouclier, contre 100 % ATQ sur l'attaquant, plafonné à 2 par tour (3 avec E4), compteur remis à 0 à son tour. Corrigé : +10 énergie par contre.",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : le gain de 10 énergie par contre manquait.",
+   "source": "texte du jeu ; AvatarSkillConfig 100104",
+   "params": [
+    {
+     "cle": "talent.mult",
+     "lib": "Multiplicateur du contre",
+     "defaut": 1.0,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "talent.cumuls",
+     "lib": "Contres par tour",
+     "defaut": 2,
+     "unite": "contres"
+    },
+    {
+     "cle": "talent.energie",
+     "lib": "Énergie par contre",
+     "defaut": 10,
+     "unite": "énergie"
+    },
+    {
+     "cle": "talent.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 10,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "technique",
+   "groupe": "Compétences",
+   "titre": "Technique — Beauté glacée",
+   "jeu": "Engage le combat. 100 % de chances de base de geler 1 ennemi aléatoire 1 tour ; il subit 50 % de l'ATQ de DGT de glace au début de son tour.",
+   "sim": "Table des techniques : 1 chance sur 3 de poser le gel (50 % ATQ) sur la cible si aucun gel n'est déjà actif.",
+   "statut": "approche",
+   "note": "La chance 1/3 représente « un ennemi au hasard parmi 3 » ; le gel d'un ennemi unique n'est pas suivi individuellement.",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "technique.chance",
+     "lib": "Chance de geler la cible simulée",
+     "defaut": 0.3333,
+     "unite": "fraction"
+    },
+    {
+     "cle": "technique.mult",
+     "lib": "DGT du gel",
+     "defaut": 0.5,
+     "unite": "× ATQ"
+    }
+   ]
+  },
+  {
+   "cle": "a2",
+   "groupe": "Traces",
+   "titre": "Trace A2 — Purification",
+   "jeu": "Supprime 1 malus de l'allié visé par la compétence.",
+   "sim": "T(a,1) : s.dissiper(cible) à chaque compétence.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "a4",
+   "groupe": "Traces",
+   "titre": "Trace A4 — Renforcement",
+   "jeu": "La durée du bouclier de la compétence est prolongée d'1 tour.",
+   "sim": "T(a,2) : durée +1 tour.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "a4.duree",
+     "lib": "Tours en plus",
+     "defaut": 1,
+     "unite": "tours"
+    }
+   ]
+  },
+  {
+   "cle": "a6",
+   "groupe": "Traces",
+   "titre": "Trace A6 — Sortilège de glace",
+   "jeu": "+15 % de chances de base de geler avec l'ultime.",
+   "sim": "T(a,3) : +0,15 à la chance de gel de l'ultime.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "a6.valeur",
+     "lib": "Chance en plus",
+     "defaut": 0.15,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "mineures",
+   "groupe": "Traces",
+   "titre": "Traces mineures (10)",
+   "jeu": "Bonus : DGT de glace +22,4 %, DÉF +22,5 %, RÉS aux effets +10 %.",
+   "sim": "Appliquées par le panneau de stats (profils.js ajusterMineures) : DGT glace et DÉF vérifiés ; la RÉS aux effets n'est utilisée que contre les contrôles ennemis.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e1",
+   "groupe": "Eidolons",
+   "titre": "E1 — Souvenir de toi",
+   "jeu": "Chaque fois que l'ultime gèle une cible, March 7th regagne 6 énergie.",
+   "sim": "m7pUlt : +6 énergie quand le gel réussit (une fois, pas par cible).",
+   "statut": "approche",
+   "note": "Une seule fois par ultime au lieu d'une fois par cible gelée (le simulateur ne suit pas les ennemis un à un).",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e1.energie",
+     "lib": "Énergie par gel",
+     "defaut": 6,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "e2",
+   "groupe": "Eidolons",
+   "titre": "E2 — Souvenir de ça",
+   "jeu": "En entrant en combat, bouclier de 24 % de la DÉF + 320 sur l'allié aux PV% les plus bas, 3 tours.",
+   "sim": "Corrigé : au début du combat (battle.js, boucle de départ), bouclier 24 % DÉF + 320 sur plusBas(), 3 tours, retiré à l'expiration.",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : le drapeau m7pDepart était posé mais jamais lu (E2 absent).",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e2.valeur",
+     "lib": "Bouclier (part de la DÉF)",
+     "defaut": 0.24,
+     "unite": "× DÉF"
+    },
+    {
+     "cle": "e2.valeur2",
+     "lib": "Bouclier (valeur fixe)",
+     "defaut": 320,
+     "unite": "PV de bouclier"
+    },
+    {
+     "cle": "e2.duree",
+     "lib": "Durée",
+     "defaut": 3,
+     "unite": "tours"
+    }
+   ]
+  },
+  {
+   "cle": "e3",
+   "groupe": "Eidolons",
+   "titre": "E3 — Souvenir de tout",
+   "jeu": "Ultime +2 niveaux (15 max), ATQ normale +1 (10 max).",
+   "sim": "Niveaux relevés par tableNiveaux / nv() (eidolons.js, niveaux-comp.js).",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e4",
+   "groupe": "Eidolons",
+   "titre": "E4 — Ne plus jamais abandonner",
+   "jeu": "Le contre du talent peut se déclencher 1 fois de plus par tour ; ses DGT augmentent de 30 % de la DÉF de March 7th.",
+   "sim": "Plafond 3 contres par tour ; DGT du contre + 0,3 × DÉF (avant bonus de DGT).",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e4.valeur",
+     "lib": "DGT en plus (part de la DÉF)",
+     "defaut": 0.3,
+     "unite": "× DÉF"
+    }
+   ]
+  },
+  {
+   "cle": "e5",
+   "groupe": "Eidolons",
+   "titre": "E5 — Ne plus jamais oublier",
+   "jeu": "Compétence +2 niveaux, talent +2 niveaux (15 max).",
+   "sim": "nv() avec niveaux relevés.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e6",
+   "groupe": "Eidolons",
+   "titre": "E6 — Ça se passe comme ça...",
+   "jeu": "Les alliés protégés par le bouclier de la compétence récupèrent 4 % de leurs PV max + 106 au début de chaque tour.",
+   "sim": "Corrigé : debutTour soigne l'allié qui a encore le bouclier de la compétence (buffs.m7pBouclier) de 4 % PV max + 106.",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : E6 absent.",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e6.valeur",
+     "lib": "Soin (part des PV max)",
+     "defaut": 0.04,
+     "unite": "fraction"
+    },
+    {
+     "cle": "e6.valeur2",
+     "lib": "Soin (valeur fixe)",
+     "defaut": 106,
+     "unite": "PV"
+    }
+   ]
+  },
+  {
+   "cle": "energie",
+   "groupe": "Particularités",
+   "titre": "Énergie",
+   "jeu": "Énergie max 120. ATQ normale +20, compétence +30, ultime +5, contre +10, coup reçu selon l'ennemi.",
+   "sim": "unit(energy 60, ecost 120) ; gains par action ci-dessus ; énergie de départ 50 %.",
+   "statut": "exact",
+   "source": "AvatarSkillConfig ; AvatarConfig"
+  },
+  {
+   "cle": "vitesse",
+   "groupe": "Particularités",
+   "titre": "Vitesse",
+   "jeu": "VIT de base 101.",
+   "sim": "VIT_ATQ march7p : 101.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  }
+ ]
+}

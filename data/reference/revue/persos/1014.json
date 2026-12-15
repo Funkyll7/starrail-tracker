@@ -1,0 +1,387 @@
+{
+ "id": "1014",
+ "nom": "Saber",
+ "cleSim": "saber",
+ "maj": "2026-12-15",
+ "resume": "DPS de la Chasse (vent) à énergie 360 : Résonance cardinale, compétence qui se recharge en consommant, ultime en rafale puis ATQ normale renforcée de zone. Corrigé le 2026-12-15 : E2 (+7 % de multiplicateur de compétence par point) et E6 (+300 énergie) manquaient. Restent approchés : robustesse et énergie non retrouvées, ennemis restants de la Libération.",
+ "capacites": [
+  {
+   "cle": "atq",
+   "groupe": "Compétences",
+   "titre": "ATQ normale — Invisible Air : Barrière du roi des vents",
+   "jeu": "DGT de vent de 100 % de l'ATQ (140 % niv. 10 avec E3) sur 1 ennemi. Remplacée par Libération du sceptre doré après l'ultime.",
+   "sim": "battle.js KITS.saber.turn : 100 % ATQ, robustesse 10, +20 énergie, +1 PC ; E1 : +1 Résonance.",
+   "statut": "approche",
+   "note": "Énergie gagnée et robustesse non trouvées (données du jeu absentes pour Saber) : 20 / 10 supposés.",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "atq.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1.0,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "atq.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 20,
+     "unite": "énergie"
+    },
+    {
+     "cle": "atq.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 10,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "atq-renforcee",
+   "groupe": "Compétences",
+   "titre": "ATQ normale renforcée — Libération du sceptre doré",
+   "jeu": "Après l'ultime, seule cette attaque est possible : +2 Résonance cardinale, 150 % de l'ATQ sur tous les ennemis ; s'il reste 2 / 1 ennemis : +150 % / +220 % de l'ATQ sur tous.",
+   "sim": "battle.js KITS.saber.turn : 150 % AOE, +2 Résonance, rend le Déluge de magie, +20 énergie.",
+   "statut": "approche",
+   "note": "Le supplément à 2 / 1 ennemis n'est pas simulé (3 ennemis supposés). Énergie, robustesse et gain éventuel de PC non trouvés (aucun PC n'est rendu par le code).",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "atq-renforcee.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1.5,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "atq-renforcee.cumuls",
+     "lib": "Résonance gagnée",
+     "defaut": 2,
+     "unite": "points"
+    },
+    {
+     "cle": "atq-renforcee.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 20,
+     "unite": "énergie"
+    },
+    {
+     "cle": "atq-renforcee.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 20,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "comp",
+   "groupe": "Compétences",
+   "titre": "Compétence — Strike Air : Marteau du roi des vents",
+   "jeu": "150 % de l'ATQ sur 1 ennemi, 75 % sur les adjacents. Si Saber a de la Résonance cardinale et peut remplir son énergie en la consommant : +14 % de multiplicateur par point, consomme toute la Résonance (8 énergie par point). Sinon : +3 Résonance. Coûte 1 PC.",
+   "sim": "battle.js KITS.saber.turn : « remplit » si énergie + résonance × 8 ≥ 360 ; multiplicateur 150 % + (14 % + 7 % avec E2) × Résonance ; énergie rendue = Résonance × 8 ; sinon +3 Résonance ; +30 énergie ; Déluge de magie → +1 PC et action immédiate.",
+   "statut": "approche",
+   "note": "Robustesse (20 / 10) et énergie (30) non trouvées. Corrigé le 2026-12-15 : E2 (+7 % par point) ajouté.",
+   "source": "texte du jeu ; AvatarSkillConfig absent",
+   "params": [
+    {
+     "cle": "comp.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1.5,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "comp.valeur",
+     "lib": "Bonus par point de Résonance",
+     "defaut": 0.14,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "comp.cumuls",
+     "lib": "Résonance gagnée sans consommation",
+     "defaut": 3,
+     "unite": "points"
+    },
+    {
+     "cle": "comp.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 30,
+     "unite": "énergie"
+    },
+    {
+     "cle": "comp.robustesse",
+     "lib": "Robustesse (cible)",
+     "defaut": 20,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "ult",
+   "groupe": "Compétences",
+   "titre": "Ultime — Excalibur",
+   "jeu": "280 % de l'ATQ sur tous les ennemis puis 10 instances de 110 % sur un ennemi aléatoire (niv. 10). L'ATQ normale suivante devient Libération du sceptre doré. Coût 360 énergie.",
+   "sim": "saberUlt : 280 % AOE robustesse 20, puis 10 × 110 % sur un ennemi aléatoire (robustesse 3), énergie = excédent (120 max, 200 avec E6) + 5, puis ATQ normale renforcée.",
+   "statut": "approche",
+   "note": "Robustesse non trouvée. Énergie : l'excédent conservé est limité à 120 mais l'énergie n'est pas plafonnée à l'accumulation.",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "ult.mult",
+     "lib": "Multiplicateur de zone",
+     "defaut": 2.8,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "ult.mult2",
+     "lib": "Multiplicateur par instance",
+     "defaut": 1.1,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "ult.cumuls",
+     "lib": "Nombre d'instances",
+     "defaut": 10,
+     "unite": "instances"
+    },
+    {
+     "cle": "ult.energie",
+     "lib": "Énergie après l'ultime",
+     "defaut": 5,
+     "unite": "énergie"
+    },
+    {
+     "cle": "ult.robustesse",
+     "lib": "Robustesse (zone)",
+     "defaut": 20,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "talent",
+   "groupe": "Compétences",
+   "titre": "Talent — Noyau du réacteur dragon",
+   "jeu": "1 Résonance cardinale en début de combat. Quand un allié lance son ultime : DGT de Saber +60 % pendant 2 tours et +3 Résonance. Chaque point consommé rend 8 énergie.",
+   "sim": "cibler / ultime allié (l. 2756) : +3 Résonance, DGT +60 % (buff saberUlt 3 = 2 tours), départ avec 1 point ; 8 énergie par point à la consommation.",
+   "statut": "approche",
+   "note": "Le point de départ ne compte pas dans les points « obtenus au cours du combat » (E2, A6) : à confirmer en jeu. L'ultime de Saber elle-même ne déclenche pas le talent.",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "talent.valeur",
+     "lib": "Bonus de DGT",
+     "defaut": 0.6,
+     "unite": "fraction"
+    },
+    {
+     "cle": "talent.duree",
+     "lib": "Durée du bonus",
+     "defaut": 2,
+     "unite": "tours"
+    },
+    {
+     "cle": "talent.cumuls",
+     "lib": "Résonance par ultime allié",
+     "defaut": 3,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "technique",
+   "groupe": "Compétences",
+   "titre": "Technique — Le Roi des chevaliers est là",
+   "jeu": "ATQ +35 % pendant 2 tours ; +2 Résonance au début du prochain combat.",
+   "sim": "Table des techniques : techTempo ATQ +35 % 2 tours, +2 Résonance.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "a2",
+   "groupe": "Traces",
+   "titre": "Trace A2 — Chevalier du dragon",
+   "jeu": "CRIT +20 %. Déluge de magie au début du combat ou après l'ATQ normale renforcée ; si la compétence remplit l'énergie en consommant la Résonance : consomme le Déluge, +1 PC et action immédiate.",
+   "sim": "make : taux CRIT +20 % ; Déluge activé au départ et après la renforcée ; compétence qui remplit : +1 PC et av = 0.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "a4",
+   "groupe": "Traces",
+   "titre": "Trace A4 — Bénédiction du lac",
+   "jeu": "Excédent d'énergie jusqu'à 120. Après l'ultime l'excédent est converti. Énergie à 60 % minimum au début du combat.",
+   "sim": "Énergie de départ 216 (60 %) ; excédent conservé après l'ultime plafonné à 120 (200 avec E6).",
+   "statut": "approche",
+   "note": "Pas de plafond à l'accumulation.",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "a4.plafond",
+     "lib": "Excédent conservé",
+     "defaut": 120,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "a6",
+   "groupe": "Traces",
+   "titre": "Trace A6 — Couronne de l'étoile",
+   "jeu": "DGT CRIT +50 % pendant 2 tours après la compétence ; +4 % par Résonance obtenue (8 max).",
+   "sim": "cdTrace : 4 % × min(8, points obtenus) + 50 % si la compétence date de moins de 2 tours.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "a6.valeur",
+     "lib": "DGT CRIT après compétence",
+     "defaut": 0.5,
+     "unite": "fraction"
+    },
+    {
+     "cle": "a6.valeur2",
+     "lib": "DGT CRIT par point",
+     "defaut": 0.04,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "mineures",
+   "groupe": "Traces",
+   "titre": "Traces mineures (10)",
+   "jeu": "DGT de vent +22,4 %, taux CRIT +12 %, PV +10 %.",
+   "sim": "Panneau de stats (profils.js ajusterMineures).",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e1",
+   "groupe": "Eidolons",
+   "titre": "E1 — Les murs blancs disparus",
+   "jeu": "DGT d'ultime +60 %. +1 Résonance après une ATQ normale ou une compétence.",
+   "sim": "opt.dmg_bonus +60 % sur l'ultime ; +1 Résonance après ATQ normale / compétence.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e1.valeur",
+     "lib": "DGT d'ultime en plus",
+     "defaut": 0.6,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "e2",
+   "groupe": "Eidolons",
+   "titre": "E2 — Le serment perdu de la Table ronde",
+   "jeu": "Par Résonance obtenue : DÉF ignorée +1 % (15 max). Le bonus de multiplicateur de la compétence passe de 14 % à 21 % par point (+7 %).",
+   "sim": "def_ign 1 % × points (15 max) ; corrigé : compétence +7 % par point consommé.",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : le +7 % était absent.",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e2.valeur",
+     "lib": "DÉF ignorée par point",
+     "defaut": 0.01,
+     "unite": "fraction"
+    },
+    {
+     "cle": "e2.valeur2",
+     "lib": "Bonus de la compétence par point",
+     "defaut": 0.07,
+     "unite": "× ATQ"
+    }
+   ]
+  },
+  {
+   "cle": "e3",
+   "groupe": "Eidolons",
+   "titre": "E3 — Un vœu vieux de quinze siècles",
+   "jeu": "Ultime +2 niveaux (15 max), ATQ normale +1.",
+   "sim": "nv() avec niveaux relevés.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e4",
+   "groupe": "Eidolons",
+   "titre": "E4 — Épopée des seize jours d'hiver",
+   "jeu": "PÉN RÉS vent +8 % ; après l'ultime +4 % (3 cumuls max).",
+   "sim": "res_pen 8 % + 4 % × cumuls d'ultime (ultime lui-même non boosté).",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e4.valeur",
+     "lib": "PÉN de base",
+     "defaut": 0.08,
+     "unite": "fraction"
+    },
+    {
+     "cle": "e4.valeur2",
+     "lib": "PÉN par ultime",
+     "defaut": 0.04,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "e5",
+   "groupe": "Eidolons",
+   "titre": "E5 — Rêve d'une aube utopique",
+   "jeu": "Compétence +2 niveaux, talent +2 niveaux.",
+   "sim": "nv() avec niveaux relevés.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e6",
+   "groupe": "Eidolons",
+   "titre": "E6 — Longue nuit destinée",
+   "jeu": "PÉN RÉS vent de l'ultime +20 %, excédent d'énergie 200. Au 1er ultime du combat, +300 énergie fixes, puis 1 fois tous les 3 ultimes.",
+   "sim": "PÉN +20 % sur l'ultime, plafond 200 ; corrigé : +300 énergie au 1er ultime puis tous les 3 ultimes (compteur ultsE6).",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : les +300 énergie étaient absents.",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e6.valeur",
+     "lib": "PÉN de l'ultime",
+     "defaut": 0.2,
+     "unite": "fraction"
+    },
+    {
+     "cle": "e6.energie",
+     "lib": "Énergie fixe",
+     "defaut": 300,
+     "unite": "énergie"
+    },
+    {
+     "cle": "e6.plafond",
+     "lib": "Excédent maximal",
+     "defaut": 200,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "energie",
+   "groupe": "Particularités",
+   "titre": "Énergie",
+   "jeu": "Énergie max 360 ; excédent 120 (200 E6).",
+   "sim": "ecost 360, départ 216.",
+   "statut": "exact",
+   "source": "AvatarConfig"
+  },
+  {
+   "cle": "vitesse",
+   "groupe": "Particularités",
+   "titre": "Vitesse",
+   "jeu": "VIT de base 101.",
+   "sim": "VIT_ATQ saber.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "id": "200401009",
+ "nom": "Kafka, la Chasseuse de Stellaron",
+ "groupe": "Fiction pure — Quand le mensonge devient vérité",
+ "sous": "Apparaît dans : Fiction pure « Régularité structurelle » ; Fiction pure « Quand le mensonge devient vérité ».",
+ "maj": "2026-12-15",
+ "resume": "petit boss (niveau 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 6 capacités. Bilan de la fiche : 1 exact, 5 approché, 2 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : LittleBoss (petit boss). Niveau 85 : PV 1 444 452, ATQ 425,3, DÉF 1050, VIT 142,8, robustesse 150, RÉS aux effets 30 %, RÉS aux contrôles STAT_CTRL_Frozen 50 %. Faiblesses : physique, vent, imaginaire. RÉS élémentaires (hors faiblesses) : feu 20 %, glace 20 %, foudre 40 %, quantique 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_Common_SequenceThree_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Il joue la liste de capacités de l'ennemi dans l'ordre, en boucle (Tumulte de minuit).",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « partiel », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour. UseSequencedSkill : capacités de la liste en boucle, en sautant celles d'une autre phase ; « Utilise X lors de l'action suivante » enchaîne X.",
+   "statut": "approche",
+   "note": "Interprétation « partiel » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_Common_SequenceThree_AI.json"
+  },
+  {
+   "cle": "coup-200401001",
+   "groupe": "Coups",
+   "titre": "Tumulte de minuit",
+   "jeu": "« Tumulte de minuit » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT de foudre mineurs à une cible unique, avec de fortes chances de lui infliger l'effet Stupéfaction. Élément : foudre. Cible : une cible. Paramètres du jeu : [2.5, 1, 3, 0.75] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT de foudre mineurs à une cible unique, avec de fortes chances de lui infliger l'effet Stupéfaction. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-200401002",
+   "groupe": "Coups",
+   "titre": "Caresse du clair de lune",
+   "jeu": "« Caresse du clair de lune » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT de foudre à une cible unique et aux unités adjacentes. Si la cible principale est sous l'effet Stupéfaction, inflige Stupéfaction aux unités adjacentes. Élément : foudre. Cible : une cible et ses voisines. Paramètres du jeu : [3, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Si la cible principale est sous l'effet Stupéfaction, inflige Stupéfaction aux unités adjacentes. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "approche",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-200401003",
+   "groupe": "Coups",
+   "titre": "Moquerie silencieuse et acérée",
+   "jeu": "« Moquerie silencieuse et acérée » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT de foudre mineurs à toutes les cibles. Élément : foudre. Cible : toute l'équipe. Paramètres du jeu : [2.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "approche",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-200401004",
+   "groupe": "Coups",
+   "titre": "Chuchotement de l'esprit",
+   "jeu": "« Chuchotement de l'esprit » (Skill05, phase 1, recharge 1, délai initial 1) — A de fortes chances de dominer une cible unique et d'avancer son action pour attaquer immédiatement un de ses alliés au hasard. Paramètres du jeu : [2, 2, 1.5, 0.5, 1.2]. Énergie donnée à l'allié touché : 15.",
+   "sim": "NON appliqué : « A de fortes chances de dominer une cible unique et d'avancer son action pour attaquer immédiatement un de ses alliés au hasard. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-200401005",
+   "groupe": "Passifs et phases",
+   "titre": "Tremblement",
+   "jeu": "« Tremblement » (Skill04, phase 1, recharge 1, délai initial 1) — Si la cible est sous l'effet Stupéfaction, lui inflige des DGT de Stupéfaction 1 fois. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Si la cible est sous l'effet Stupéfaction, lui inflige des DGT de Stupéfaction 1 fois. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-200401006",
+   "groupe": "Coups",
+   "titre": "Cruauté",
+   "jeu": "« Cruauté » (Skill06, phase 1, recharge 1, délai initial 1) — Lorsque des unités de son équipe (à l'exception de Kafka) ou des cibles dominées attaquent la cible principale stupéfiée, lance une attaque de foudre supplémentaire. Cet effet ne peut être déclenché qu'1 fois par tour. Élément : foudre. Cible : —. Paramètres du jeu : [1, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Lorsque des unités de son équipe (à l'exception de Kafka) ou des cibles dominées attaquent la cible principale stupéfiée, lance une attaque de foudre supplémentaire. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "approche",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

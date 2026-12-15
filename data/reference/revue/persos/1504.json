@@ -1,0 +1,405 @@
+{
+  "id": "1504",
+  "nom": "Ashveil",
+  "cleSim": "ashveil",
+  "maj": "2026-12-15",
+  "resume": "DPS foudre de la Voie du Voyou basé sur un Appât : réduit la DÉF des ennemis, déclenche une ATQ de suivi à chaque attaque alliée sur l'Appât et gonfle les DGT CRIT de l'équipe. Corrigé : robustesse du suivi, E2 (restitution) et E6 (+4 % sur tous les DGT).",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Griffes sorties, la bienséance est sauve",
+      "jeu": "100 % de l'ATQ (niveau 6) sur un ennemi. Énergie +20, robustesse 30 (affichage 10).",
+      "sim": "hit(ATQ × 1, robustesse 10), +1 PC, énergie +20 (quand pas de PC pour la compétence).",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 150401",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Fouet du châtiment",
+      "jeu": "Marque la cible comme Appât, 200 % de l'ATQ. Si elle l'était déjà : +100 % et +1 PC. Avec un Appât, DÉF de tous les ennemis −40 %. Sans Appât, marque l'ennemi aux PV les plus bas. Énergie +30, robustesse 60 (affichage 20).",
+      "sim": "Utilisée dès qu'un PC est disponible : g.appat = true ; hit(ATQ × (2 + 1 si déjà Appât), robustesse 20) ; +1 PC si déjà Appât ; +1 Gourmandise (A2) ; énergie +30. DÉF −40 % via def_ign2 tant que g.appat.",
+      "statut": "approche",
+      "note": "Le simulateur marque toujours le boss / la cible principale (pas la cible aux PV les plus bas) ; l'Appât ne disparaît jamais tant que le boss vit.",
+      "source": "AvatarSkillConfig 150402",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.mult2",
+          "lib": "Multiplicateur en plus si déjà Appât",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "DÉF des ennemis réduite (Appât)",
+          "defaut": 0.4,
+          "unite": "× DÉF"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Banquet de l'insatiable appétit",
+      "jeu": "Marque l'Appât, 400 % de l'ATQ, puis 1 ATQ de suivi renforcée gratuite (sans charge) : avec ≥ 4 Gourmandise, en consomme 4 pour 200 % de l'ATQ, et continue sur un nouvel Appât tant qu'un coup fatal est infligé et que ≥ 4 Gourmandise restent. +3 charges. Énergie max 150, robustesse 90 (affichage 30).",
+      "sim": "ashUlt : hit(ATQ × 4, robustesse 30), A2 : +2 Gourmandise, ashSuivi(renforcée) = ATQ de suivi 200 % + (si ≥ 4 Gourmandise : −4, E2 : +35 % rendus, 200 %), charges +3 (3 max), E4 ATQ +40 %.",
+      "statut": "approche",
+      "note": "Pas d'enchaînement sur un nouvel Appât après un coup fatal (une seule instance de 200 % par ultime). Coups fatals et Gourmandise de A2 non modélisés.",
+      "source": "AvatarSkillConfig 150403",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 4.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult3",
+          "lib": "Instance de la Gourmandise",
+          "defaut": 2.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.cumuls",
+          "lib": "Gourmandise consommée",
+          "defaut": 4,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "ult.charges",
+          "lib": "Charges gagnées",
+          "defaut": 3,
+          "unite": "charges"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 30,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Rancœur des représailles (ATQ de suivi)",
+      "jeu": "Commence avec 2 charges (3 max). Quand un autre allié attaque l'Appât : +8 énergie fixes, −1 charge, ATQ de suivi 200 % de l'ATQ, +2 Gourmandise (12 max). Énergie SPBase 5, robustesse 15 (affichage 5).",
+      "sim": "apresAttaque (battle.js ~l.1493) : si g.appat et un allié (≠ Ashveil) touche le boss : énergie +8 (nette de la RER), −1 charge, ashSuivi(), +2 Gourmandise (cap 12 / 18 à E2).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : robustesse 10 → 5 (ShowStanceList 15). Le +5 d'énergie propre à l'ATQ de suivi (SPBase 5) n'est pas ajouté : non confirmé en jeu.",
+      "source": "AvatarSkillConfig 150404",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur de l'ATQ de suivi",
+          "defaut": 2.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie fixe gagnée",
+          "defaut": 8,
+          "unite": "énergie"
+        },
+        {
+          "cle": "talent.cumuls",
+          "lib": "Gourmandise maximale",
+          "defaut": 12,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "talent.cumuls2",
+          "lib": "Gourmandise gagnée par suivi",
+          "defaut": 2,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "talent.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 5,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Main abjecte, nourris-toi",
+      "jeu": "Hébète les ennemis de la zone 10 s. Engager le combat après les avoir attaqués : 100 % de l'ATQ à tous et +1 charge.",
+      "sim": "TECHNIQUES.ashveil : techDgt(ATQ × 1, TOUT) et charges +1 (3 max).",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "technique.charges",
+          "lib": "Charges gagnées",
+          "defaut": 1,
+          "unite": "charges"
+        }
+      ]
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Voie de la damnation",
+      "jeu": "Compétence / ultime : +1 / +2 Gourmandise. ATQ de suivi : +1 Gourmandise par ennemi qui subit un coup fatal.",
+      "sim": "ashGour(1) à la compétence, ashGour(2) à l'ultime. Gourmandise par coup fatal non modélisée.",
+      "statut": "approche",
+      "note": "Coups fatals non comptés.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "Gourmandise de la compétence",
+          "defaut": 1,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "a2.valeur2",
+          "lib": "Gourmandise de l'ultime",
+          "defaut": 2,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Membre fantôme",
+      "jeu": "DGT de l'ATQ de suivi +80 %, +10 % par Gourmandise.",
+      "sim": "ashSuivi : dmg_bonus = 0,8 + 0,1 × Gourmandise.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "Bonus fixe de l'ATQ de suivi",
+          "defaut": 0.8,
+          "unite": "× DGT"
+        },
+        {
+          "cle": "a4.valeur2",
+          "lib": "Bonus par Gourmandise",
+          "defaut": 0.1,
+          "unite": "× DGT"
+        }
+      ]
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Alpha",
+      "jeu": "DGT CRIT des alliés +40 %, des ATQ de suivi alliées +80 % de plus (Ashveil sur le terrain).",
+      "sim": "hit() : cd += 0,4 (+0,8 si ATQ de suivi) pour tous les alliés.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT CRIT de tous les alliés",
+          "defaut": 0.4,
+          "unite": "× DGT CRIT"
+        },
+        {
+          "cle": "a6.valeur2",
+          "lib": "DGT CRIT en plus pour les ATQ de suivi",
+          "defaut": 0.8,
+          "unite": "× DGT CRIT"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "DGT CRIT +37,3 %, DGT de foudre +14,4 %, ATQ +10 %.",
+      "sim": "Stats du profil (profils.js).",
+      "statut": "info",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Attention : ne sors pas à la pleine lune",
+      "jeu": "DGT subis par tous les ennemis +24 % (36 % si ≤ 50 % PV).",
+      "sim": "hit() : vuln += 0,24 ou 0,36 selon la fraction de PV de la cible.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DGT subis en plus",
+          "defaut": 0.24,
+          "unite": "× DGT"
+        },
+        {
+          "cle": "e1.valeur2",
+          "lib": "DGT subis en plus (≤ 50 % PV)",
+          "defaut": 0.36,
+          "unite": "× DGT"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Coup : l'écho des rires",
+      "jeu": "Gourmandise max 18. L'ATQ de suivi renforcée restitue 35 % des cumuls supprimés.",
+      "sim": "ashGour : max 18 ; ashSuivi (renforcée) : +0,35 × 4 Gourmandise rendues.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : restitution de 35 % ajoutée (1,4 cumul rendu ; l'arrondi du jeu n'est pas connu).",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.cumuls",
+          "lib": "Gourmandise maximale",
+          "defaut": 18,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "e2.valeur",
+          "lib": "Part restituée",
+          "defaut": 0.35,
+          "unite": "× cumuls supprimés"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Silence : inquiétudes entre amis",
+      "jeu": "Ultime +2 (15), ATQ normale +1 (10).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Note : avale toute la vérité",
+      "jeu": "À l'ultime : ATQ +40 % 3 tours.",
+      "sim": "buffs.ashE4 = 4 (3 tours + le tour en cours) ; ATQ de base +40 % dans hit().",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "ATQ en plus",
+          "defaut": 0.4,
+          "unite": "× ATQ de base"
+        },
+        {
+          "cle": "e4.duree",
+          "lib": "Durée (3 tours + tour en cours)",
+          "defaut": 4,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Rappel : le dédective devient le tueur",
+      "jeu": "Compétence +2 (15), talent +2 (15).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Final : il n'en resta aucun",
+      "jeu": "Avec un Appât : RÉS de tous les ennemis −20 %. Les DGT d'Ashveil +4 % par Gourmandise obtenue (30 comptabilisées max).",
+      "sim": "hit() : res_pen +0,2 (Appât) ; dmg += 0,04 × gourTot pour tous les DGT d'Ashveil.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le +4 % par Gourmandise ne s'appliquait qu'à l'ATQ de suivi, il s'applique maintenant à tous les DGT d'Ashveil.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "RÉS ennemies réduites",
+          "defaut": 0.2,
+          "unite": "× RÉS"
+        },
+        {
+          "cle": "e6.valeur2",
+          "lib": "DGT par Gourmandise obtenue",
+          "defaut": 0.04,
+          "unite": "× DGT"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 150. +20 ATQ normale, +30 compétence, 8 fixes par suivi, 5 après l'ultime.",
+      "sim": "départ 75, ecost 150.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "106.",
+      "sim": "Table des VIT : 106.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "gourmandise",
+      "groupe": "Particularités",
+      "titre": "Gourmandise et charges",
+      "jeu": "Gourmandise : 12 max (18 à E2). Charges : 2 au départ, 3 max.",
+      "sim": "a.gour, a.charges, a.gourTot (30 max pour l'E6).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+ "id": "3002022",
+ "nom": "Bananadministrateur bananacadémique de la Fortune",
+ "groupe": "Autres ennemis (mondes)",
+ "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
+ "maj": "2026-12-15",
+ "resume": "sbire (niveaux 60, 70, 80, 90) hors modes (monde / donjon). Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 7 capacités. Bilan de la fiche : 1 exact, 2 approché, 4 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : MinionLv2 (sbire). Niveaux 60, 70, 80, 90 (valeurs données pour le niveau 90) : PV 2 144 778, ATQ 662,8, DÉF 1100, VIT 211,2, robustesse 120, RÉS aux effets 30 %. Faiblesses : feu, foudre, imaginaire. RÉS élémentaires (hors faiblesses) : physique 40 %, glace 40 %, vent 40 %, quantique 40 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W1_Mecha01_03_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Règles : Skill04 (score 1) — AIFlag == 1 ET FlopSide == -1 : utilise « Appel » || Skill02 (score 1) — AIFlag == 2 ET FlopSide == -1 : utilise « Les méchants singes ont 0/20 » || Skill03 (score 1) — FlopSide == 1 : utilise « Modification du bananaprogramme »",
+   "sim": "Le fichier d'IA est lu mais ne tourne pas seul (0/40 tours jouables : variable posée par le jeu ou action supplémentaire « OneMore » non reproduite). Repli : ancienne boucle, les capacités à DGT de la liste, une par tour, dans l'ordre.",
+   "statut": "approche",
+   "note": "IA non rejouée : l'ordre réel des capacités peut différer.",
+   "source": "Config/ConfigAI/Monster_W1_Mecha01_03_AI_IF.json"
+  },
+  {
+   "cle": "passif-300202201",
+   "groupe": "Passifs et phases",
+   "titre": "Singe savant",
+   "jeu": "« Singe savant » (Skill01, phase 1, recharge 1, délai initial 1) — Les cibles récupèrent des points de compétence lors du passage de Canal de cours à Canal de récréation. Paramètres du jeu : [2].",
+   "sim": "NON appliqué : « Les cibles récupèrent des points de compétence lors du passage de Canal de cours à Canal de récréation. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300202202",
+   "groupe": "Passifs et phases",
+   "titre": "Les méchants singes ont 0/20",
+   "jeu": "« Les méchants singes ont 0/20 » (Skill02, phase 1, recharge 1, délai initial 1) — Réduit les points de compétence des alliés. Cette capacité ne peut être utilisée que dans l'état Canal de cours. Paramètres du jeu : [1].",
+   "sim": "NON appliqué : « Réduit les points de compétence des alliés. » (effet non interprété (valeur ou portée ambiguë)) ; « Cette capacité ne peut être utilisée que dans l'état Canal de cours. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300202203",
+   "groupe": "Passifs et phases",
+   "titre": "Modification du bananaprogramme",
+   "jeu": "« Modification du bananaprogramme » (Skill03, phase 1, recharge 1, délai initial 1) — Bascule de l'état Canal de récréation à l'état Canal de cours. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Bascule de l'état Canal de récréation à l'état Canal de cours. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300202204",
+   "groupe": "Passifs et phases",
+   "titre": "Incident bananacadémique",
+   "jeu": "« Incident bananacadémique » (SkillP01, phase 1, recharge 1, délai initial 1) — Bascule de l'état Canal de cours à l'état Canal de récréation et entre en état de Rupture de faiblesse après avoir été attaqué un certain nombre de fois. Paramètres du jeu : [4, 1].",
+   "sim": "NON appliqué : « Bascule de l'état Canal de cours à l'état Canal de récréation et entre en état de Rupture de faiblesse après avoir été attaqué un certain nombre de fois. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300202205",
+   "groupe": "Passifs et phases",
+   "titre": "Skill08",
+   "jeu": "« Skill08 » (Skill08, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [1].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300202206",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX01",
+   "jeu": "« SkillEX01 » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1, 1.5].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-300202207",
+   "groupe": "Coups",
+   "titre": "Appel",
+   "jeu": "« Appel » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à une cible désignée. Élément : physique. Cible : une cible. Paramètres du jeu : [2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "approche",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

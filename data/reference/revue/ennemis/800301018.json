@@ -1,0 +1,70 @@
+{
+ "id": "800301018",
+ "nom": "Glace tombée du ciel",
+ "groupe": "Fiction pure — Volubilité",
+ "sous": "Apparaît dans : Fiction pure « Volubilité ».",
+ "maj": "2026-12-15",
+ "resume": "élite (niveaux 55, 75) présent dans Fiction pure. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 4 capacités. Bilan de la fiche : 1 exact, 4 approché, 1 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). Niveaux 55, 75 (valeurs données pour le niveau 75) : PV 67 796, ATQ 345,8, DÉF 950, VIT 110, robustesse 100, RÉS aux effets 30 %, RÉS aux contrôles STAT_CTRL_Frozen 100 %. Faiblesses : feu, vent, quantique. RÉS élémentaires (hors faiblesses) : physique 20 %, glace 40 %, foudre 20 %, imaginaire 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_XP_Elite01_01_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : Monster_XP_Elite01_01_AIFlag, Phase_Flag). Règles : UseSkill01 (score 0.5) — Monster_XP_Elite01_01_AIFlag == 1 ET Phase_Flag == 1 : utilise « Lamentation glaciale » || UseSkill02 (score 1) — Monster_XP_Elite01_01_AIFlag == 2 ET Phase_Flag == 1 : utilise « Absorption du givre » || UseSkill03 (score 0.5) — Monster_XP_Elite01_01_AIFlag == 3 ET Phase_Flag == 2 : utilise « Pluie de l'Hiver éternel » || UseSkill01 (score 0.5) — Monster_XP_Elite01_01_AIFlag == 1 ET Phase_Flag == 2 : utilise « Lamentation glaciale »",
+   "sim": "Le fichier d'IA est lu mais ne tourne pas seul (2/40 tours jouables : variable posée par le jeu ou action supplémentaire « OneMore » non reproduite). Repli : ancienne boucle, les capacités à DGT de la liste, une par tour, dans l'ordre.",
+   "statut": "approche",
+   "note": "IA non rejouée : l'ordre réel des capacités peut différer.",
+   "source": "Config/ConfigAI/Monster_XP_Elite01_01_AI.json"
+  },
+  {
+   "cle": "coup-800301001",
+   "groupe": "Coups",
+   "titre": "Lamentation glaciale",
+   "jeu": "« Lamentation glaciale » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace mineurs à une cible unique. Lorsque la cible est déjà gelée et que cette unité est dans l'état Point de congélation, inflige des DGT de glace supplémentaires. Élément : glace. Cible : une cible. Paramètres du jeu : [2.5, 2.5, 1, 0, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Lorsque la cible est déjà gelée et que cette unité est dans l'état Point de congélation, inflige des DGT de glace supplémentaires. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-800301002",
+   "groupe": "Passifs et phases",
+   "titre": "Absorption du givre",
+   "jeu": "« Absorption du givre » (Skill02, phase 1, recharge 1, délai initial 1) — Entre dans l'état Point de congélation. Pluie de l'Hiver éternel peut être utilisée lors des attaques suivantes. Paramètres du jeu : [0, 0, 120].",
+   "sim": "NON appliqué : « Entre dans l'état Point de congélation. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-800301003",
+   "groupe": "Coups",
+   "titre": "Pluie de l'Hiver éternel",
+   "jeu": "« Pluie de l'Hiver éternel » (Skill03, phase 1, recharge 1, délai initial 1) — Cette capacité n'est disponible que lorsque l'état Point de congélation est actif. Inflige des DGT de glace mineurs à toutes les cibles, avec une chance de les geler. Élément : glace. Cible : toute l'équipe. Paramètres du jeu : [2, 2, 0.6, 1, 1, 120] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT de glace mineurs à toutes les cibles, avec une chance de les geler. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Cette capacité n'est disponible que lorsque l'état Point de congélation est actif. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-800301004",
+   "groupe": "Coups",
+   "titre": "Lamentation glaciale",
+   "jeu": "« Lamentation glaciale » (Skill04, recharge 1, délai initial 1) — Inflige des DGT de glace à une cible unique. Il y a une chance de lui infliger l'effet Gelé si l'utilisateur est dans l'état Point de congélation. Élément : glace. Cible : une cible. Paramètres du jeu : [2.5, 3, 1, 1, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Il y a une chance de lui infliger l'effet Gelé si l'utilisateur est dans l'état Point de congélation. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

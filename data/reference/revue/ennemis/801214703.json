@@ -1,0 +1,89 @@
+{
+ "id": "801214703",
+ "nom": "Main gauche de l'aube",
+ "groupe": "Autres ennemis (mondes)",
+ "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
+ "maj": "2026-12-15",
+ "resume": "sbire (niveaux 80) hors modes (monde / donjon). Joue ses capacités selon son fichier d'IA (Monster_AML_Boss_00_Part3_AI_IF.json). 6 capacités. Bilan de la fiche : 2 exact, 3 approché, 3 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : MinionLv2 (sbire). Niveaux 80 (valeurs données pour le niveau 80) : PV 222 993, ATQ 552,3, DÉF 1000, VIT 108, robustesse 100, RÉS aux effets 30 %, RÉS aux contrôles STAT_CTRL 100 %. Faiblesses : physique, feu, vent. RÉS élémentaires (hors faiblesses) : glace 20 %, foudre 40 %, quantique 60 %, imaginaire 40 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_AML_Boss_00_Part3_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Règles : UseSkill04 (score 1) — NON (modificateur « MMonster_AML_Boss_00_Part2_IF_Enhancement » présent (Caster)) : utilise « Marteau de la forge déchue » || UseSkill05 (score 1) — condition « ByCompareModifierValue » (non évaluée) : utilise « Visite de l'étoile déchue » || UseSkill06 (score 1) — condition « ByCompareModifierValue » (non évaluée) : utilise « Quand l'aube est sombre »",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "approche",
+   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_AML_Boss_00_Part3_AI_IF.json"
+  },
+  {
+   "cle": "coup-801214701",
+   "groupe": "Coups",
+   "titre": "Marteau de la forge déchue",
+   "jeu": "« Marteau de la forge déchue » (Skill04, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT quantiques mineurs à une cible unique. Élément : quantique. Cible : une cible. Paramètres du jeu : [4.4] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 4,4, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801214702",
+   "groupe": "Coups",
+   "titre": "Visite de l'étoile déchue",
+   "jeu": "« Visite de l'étoile déchue » (Skill05, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT quantiques et applique Fusion quantique à une cible unique. Élément : quantique. Cible : une cible. Paramètres du jeu : [4.8] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
+   "sim": "DGT : ATQ de l'ennemi × 4,8, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | NON appliqué : « Inflige des DGT quantiques et applique Fusion quantique à une cible unique. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801214703",
+   "groupe": "Coups",
+   "titre": "Quand l'aube est sombre",
+   "jeu": "« Quand l'aube est sombre » (Skill06, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT quantiques massifs et applique Fusion quantique à une cible unique. Élément : quantique. Cible : une cible. Paramètres du jeu : [4.8] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
+   "sim": "DGT : ATQ de l'ennemi × 4,8, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | NON appliqué : « Inflige des DGT quantiques massifs et applique Fusion quantique à une cible unique. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801214704",
+   "groupe": "Coups",
+   "titre": "Collision oblitératrice",
+   "jeu": "« Collision oblitératrice » (SkillP01, phases 1/2, recharge 1, délai initial 1) — Lorsque cette unité utilise sa capacité et qu'une cible est affectée par Fusion quantique et Fusion imaginaire en même temps, dissipe ces deux effets et inflige des DGT quantiques et imaginaires mineurs avec de fortes chances d'appliquer Emprisonnement enchevêtré à la cible. Paramètres du jeu : [1.2, 1, 0.1, 0.3, 0.6, 0.5]. Énergie donnée à l'allié touché : 15.",
+   "sim": "NON appliqué : « Lorsque cette unité utilise sa capacité et qu'une cible est affectée par Fusion quantique et Fusion imaginaire en même temps, dissipe ces deux effets et inflige des DGT quantiques et imaginaires mineurs avec de fortes chances d'appliquer Emprisonnement enchevêtré à la cible. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-801214705",
+   "groupe": "Passifs et phases",
+   "titre": "Mort simulée",
+   "jeu": "« Mort simulée » (SkillP02, phases 1/2, recharge 1, délai initial 1) — Entre dans l'état Mort simulée après avoir subi un coup fatal. Paramètres du jeu : []. Énergie donnée à l'allié touché : 15.",
+   "sim": "NON appliqué : « Entre dans l'état Mort simulée après avoir subi un coup fatal. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-801214706",
+   "groupe": "Passifs et phases",
+   "titre": "Sauvegarde",
+   "jeu": "« Sauvegarde » (SkillP03, phases 1/2, recharge 1, délai initial 1) — Entre dans l'état Sauvegarde. Réduit les DGT subis lorsque cette unité ne souffre pas de Rupture de faiblesse. Si l'unité subit une Rupture de faiblesse, son action est retardée et les DGT qu'elle subit augmentent. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Entre dans l'état Sauvegarde. » (effet non interprété (valeur ou portée ambiguë)) ; « Réduit les DGT subis lorsque cette unité ne souffre pas de Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë)) ; « Si l'unité subit une Rupture de faiblesse, son action est retardée et les DGT qu'elle subit augmentent. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

@@ -1,0 +1,359 @@
+{
+ "id": "1217",
+ "nom": "Huohuo",
+ "cleSim": "huohuo",
+ "maj": "2026-12-15",
+ "resume": "Soigneuse de l'Abondance (vent), version renforcée par défaut : soin sur PV max, Intervention divine (soins automatiques au début du tour et à l'ultime des alliés), ultime qui rend de l'énergie et donne ATQ +40 %. Corrigé le 2026-12-15 : E1 (VIT +12 %), E2 (coup fatal annulé), E4 (soins accrus selon les PV manquants), dissipation d'un malus par soin. Restent approchés : soin des alliés adjacents (moitié de la valeur pour tous), progression de l'E4.",
+ "capacites": [
+  {
+   "cle": "atq",
+   "groupe": "Compétences",
+   "titre": "ATQ normale — Bannière de tempête",
+   "jeu": "DGT de vent de 50 % des PV max de Huohuo (70 % niv. 10) sur 1 ennemi. +20 énergie, robustesse 10.",
+   "sim": "battle.js KITS.huohuo / huoSoin / huoDivine / huoUlt : 50 % PV max, robustesse 10, +20 énergie, +1 PC.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 121701",
+   "params": [
+    {
+     "cle": "atq.mult",
+     "lib": "Part des PV max",
+     "defaut": 0.5,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "atq.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 20,
+     "unite": "énergie"
+    },
+    {
+     "cle": "atq.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 10,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "comp",
+   "groupe": "Compétences",
+   "titre": "Compétence — Talisman de protection",
+   "jeu": "Dissipe 1 malus d'un allié et lui rend 24 % des PV max de Huohuo + 640 (21 % + 560 en version d'origine) ; alliés adjacents : 19,2 % + 512. Coûte 1 PC, +30 énergie. Active Intervention divine.",
+   "sim": "battle.js KITS.huohuo / huoSoin / huoDivine / huoUlt.turn : soin de l'allié le plus bas (24 % + 640), dissipation d'un malus, autres alliés à la moitié de 19,2 % + 512 (approximation de « adjacents »), Intervention divine, +30 énergie.",
+   "statut": "approche",
+   "note": "Tous les alliés autres que la cible reçoivent la moitié du soin des adjacents au lieu de seulement les voisins. Corrigé le 2026-12-15 : dissipation d'un malus ajoutée.",
+   "source": "texte du jeu ; AvatarSkillConfig 121702",
+   "params": [
+    {
+     "cle": "comp.mult",
+     "lib": "Soin de la cible (PV max)",
+     "defaut": 0.24,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "comp.valeur",
+     "lib": "Soin de la cible (fixe)",
+     "defaut": 640,
+     "unite": "PV"
+    },
+    {
+     "cle": "comp.mult2",
+     "lib": "Soin des adjacents (PV max)",
+     "defaut": 0.192,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "comp.valeur2",
+     "lib": "Soin des adjacents (fixe)",
+     "defaut": 512,
+     "unite": "PV"
+    },
+    {
+     "cle": "comp.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 30,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "ult",
+   "groupe": "Compétences",
+   "titre": "Ultime — Domination spirituelle de Plumeau",
+   "jeu": "Rend 20 % de l'énergie max à chaque coéquipier et leur donne ATQ +40 % pendant 2 tours ; Huohuo obtient Intervention divine (version renforcée). Coût 140 énergie, +5.",
+   "sim": "huoUlt : énergie +20 % de l'énergie max de chaque allié, ATQ +40 % 2 tours, Intervention divine, énergie à 5.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 121703",
+   "params": [
+    {
+     "cle": "ult.mult",
+     "lib": "Énergie rendue (part de l'énergie max)",
+     "defaut": 0.2,
+     "unite": "fraction"
+    },
+    {
+     "cle": "ult.valeur",
+     "lib": "ATQ en plus",
+     "defaut": 0.4,
+     "unite": "fraction"
+    },
+    {
+     "cle": "ult.duree",
+     "lib": "Durée",
+     "defaut": 2,
+     "unite": "tours"
+    },
+    {
+     "cle": "ult.energie",
+     "lib": "Énergie après l'ultime",
+     "defaut": 5,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "talent",
+   "groupe": "Compétences",
+   "titre": "Talent — Connexion métaphysique éthérée",
+   "jeu": "Après la compétence ou l'ultime : Intervention divine 3 tours (diminue de 1 au début du tour de Huohuo). Au début du tour d'un allié ou à son ultime : soigne cet allié et l'allié le plus bas de 4,5 % des PV max + 120 (5,25 % + 153,75 niv. 15), puis une fois chaque allié à ≤ 50 % PV ; dissipe 1 malus de chaque soigné. 6 déclenchements.",
+   "sim": "huoDivine : mêmes soins (4,5 % + 120 par cible), 6 déclenchements, +1 énergie (A6), dissipation (corrigé).",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : dissipation d'un malus par soin ajoutée.",
+   "source": "texte du jeu ; AvatarSkillConfig 121704",
+   "params": [
+    {
+     "cle": "talent.mult",
+     "lib": "Soin (PV max)",
+     "defaut": 0.045,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "talent.valeur",
+     "lib": "Soin (fixe)",
+     "defaut": 120,
+     "unite": "PV"
+    },
+    {
+     "cle": "talent.duree",
+     "lib": "Durée d'Intervention divine",
+     "defaut": 3,
+     "unite": "tours"
+    },
+    {
+     "cle": "talent.cumuls",
+     "lib": "Déclenchements",
+     "defaut": 6,
+     "unite": "cumuls"
+    }
+   ]
+  },
+  {
+   "cle": "technique",
+   "groupe": "Compétences",
+   "titre": "Technique — Répression du mal",
+   "jeu": "Les ennemis fuient ; 100 % de chances de base de réduire leur ATQ de 25 % pendant 2 tours après l'entrée en combat.",
+   "sim": "Table des techniques : ATQ des ennemis −25 % 2 tours.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "technique.valeur",
+     "lib": "ATQ ennemie en moins",
+     "defaut": 0.25,
+     "unite": "fraction"
+    },
+    {
+     "cle": "technique.duree",
+     "lib": "Durée",
+     "defaut": 2,
+     "unite": "tours"
+    }
+   ]
+  },
+  {
+   "cle": "a2",
+   "groupe": "Traces",
+   "titre": "Trace A2 — Paralysée",
+   "jeu": "Début du combat : +30 énergie et Intervention divine 2 tours.",
+   "sim": "make : +30 énergie, Intervention divine 2 tours.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "a2.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 30,
+     "unite": "énergie"
+    },
+    {
+     "cle": "a2.duree",
+     "lib": "Durée d'Intervention divine",
+     "defaut": 2,
+     "unite": "tours"
+    }
+   ]
+  },
+  {
+   "cle": "a4",
+   "groupe": "Traces",
+   "titre": "Trace A4 — Maudite",
+   "jeu": "RÉS aux contrôles +35 %. À l'ultime, ATQ +24 % en plus pour un allié d'énergie max ≥ 160.",
+   "sim": "RC 35 % ; ATQ +24 % en plus si énergie max ≥ 160.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "a4.valeur",
+     "lib": "ATQ en plus",
+     "defaut": 0.24,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "a6",
+   "groupe": "Traces",
+   "titre": "Trace A6 — Stressée",
+   "jeu": "Quand le talent soigne des alliés, +1 énergie.",
+   "sim": "+1 énergie à chaque déclenchement.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "a6.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 1,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "mineures",
+   "groupe": "Traces",
+   "titre": "Traces mineures (10)",
+   "jeu": "PV +28 %, RÉS aux effets +18 %, VIT +5.",
+   "sim": "Panneau de stats (profils.js ajusterMineures).",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e1",
+   "groupe": "Eidolons",
+   "titre": "E1 — Abri maudit possédé",
+   "jeu": "Intervention divine +1 tour. Tant qu'elle est active : VIT de tous les alliés +12 %.",
+   "sim": "Corrigé : durée +1 ; huoVit() ajoute 12 % de la VIT de base à tous les alliés tant que l'Intervention divine dure (départ compris).",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : la VIT +12 % était absente.",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e1.duree",
+     "lib": "Durée en plus",
+     "defaut": 1,
+     "unite": "tours"
+    },
+    {
+     "cle": "e1.valeur",
+     "lib": "VIT en plus",
+     "defaut": 0.12,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "e2",
+   "groupe": "Eidolons",
+   "titre": "E2 — Queue de l'esprit scellée",
+   "jeu": "Sous Intervention divine, un allié frappé d'un coup fatal ne tombe pas et récupère 50 % de ses PV max ; −1 tour d'Intervention. 2 fois par combat.",
+   "sim": "Corrigé : coupFatal() annule le coup fatal (mode rencontre), PV à 50 %, Intervention −1 tour, 2 fois.",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : E2 absent (sans effet hors mode rencontre, où personne ne tombe).",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e2.valeur",
+     "lib": "PV rendus",
+     "defaut": 0.5,
+     "unite": "× PV max"
+    },
+    {
+     "cle": "e2.cumuls",
+     "lib": "Fois par combat",
+     "defaut": 2,
+     "unite": "fois"
+    }
+   ]
+  },
+  {
+   "cle": "e3",
+   "groupe": "Eidolons",
+   "titre": "E3 — Malédiction à laquelle les papillons ont cédé",
+   "jeu": "Ultime +2 niveaux, talent +2 niveaux.",
+   "sim": "nv() avec niveaux relevés.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e4",
+   "groupe": "Eidolons",
+   "titre": "E4 — Cœurs qui s'emballent mais pourtant liés",
+   "jeu": "Les soins de la compétence et du talent augmentent avec les PV manquants de la cible, jusqu'à +80 %.",
+   "sim": "Corrigé : efficacité des soins + 80 % × PV manquants (progression linéaire supposée).",
+   "statut": "approche",
+   "note": "Corrigé le 2026-12-15 : E4 absent. La courbe exacte n'est pas donnée par le texte.",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e4.valeur",
+     "lib": "Bonus de soin maximal",
+     "defaut": 0.8,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "e5",
+   "groupe": "Eidolons",
+   "titre": "E5 — Mandatée par décret, maux évincés",
+   "jeu": "Compétence +2 niveaux, ATQ normale +1.",
+   "sim": "nv() avec niveaux relevés.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e6",
+   "groupe": "Eidolons",
+   "titre": "E6 — Destins en osmose à jamais",
+   "jeu": "Quand Huohuo soigne un allié, ses DGT +50 % pendant 2 tours.",
+   "sim": "huoSoin : buff huoE6 2 tours (+50 % DGT).",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e6.duree",
+     "lib": "Durée",
+     "defaut": 2,
+     "unite": "tours"
+    }
+   ]
+  },
+  {
+   "cle": "energie",
+   "groupe": "Particularités",
+   "titre": "Énergie",
+   "jeu": "Énergie max 140. ATQ +20, compétence +30, ultime +5.",
+   "sim": "ecost 140, départ 70 (+30 avec A2).",
+   "statut": "exact",
+   "source": "AvatarConfig ; AvatarSkillConfig"
+  },
+  {
+   "cle": "vitesse",
+   "groupe": "Particularités",
+   "titre": "Vitesse",
+   "jeu": "VIT de base 98.",
+   "sim": "VIT_ATQ huohuo.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  }
+ ]
+}

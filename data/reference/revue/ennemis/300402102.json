@@ -1,0 +1,128 @@
+{
+ "id": "300402102",
+ "nom": "Singe bananenflammé",
+ "groupe": "Ombre apocalyptique — Cavalier primate",
+ "sous": "Apparaît dans : Ombre apocalyptique « Primate de Hurlevent » ; Ombre apocalyptique « Primate parieur » ; Ombre apocalyptique « Cavalier primate ».",
+ "maj": "2026-12-15",
+ "resume": "petit boss (niveaux 70) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W3_FigureBoss_00_AI.json). 10 capacités. Bilan de la fiche : 2 exact, 0 approché, 3 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : LittleBoss (petit boss). Niveaux 70 (valeurs données pour le niveau 70) : PV 1 669 589, ATQ 435,8, DÉF 900, VIT 55, robustesse 130, RÉS aux effets 28 %, RÉS aux contrôles STAT_CTRL 100 %. Faiblesses : aucune. RÉS élémentaires (hors faiblesses) : aucune.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W3_FigureBoss_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : EnhanceLevel, AIFlag). Règles : UseSkill01 (score 1) — EnhanceLevel <= 1 ET AIFlag == 1 : utilise « Programme bananacadémique » || UseSkill07 (score 1) — EnhanceLevel <= 1 ET AIFlag == 2 : utilise « Skill01 » || UseSkill01 (score 1) — EnhanceLevel >= 2 ET AIFlag == 1 : utilise « Programme bananacadémique » || UseSkill07 (score 1) — EnhanceLevel >= 2 ET AIFlag == 2 : utilise « Skill07 » || UseSkill06 (score 1) — EnhanceLevel >= 2 ET AIFlag == 3 : utilise « Skill06 » || UseSkill08 (score 1) — EnhanceLevel >= 2 ET AIFlag == 4 : utilise « Skill01 »",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « complet », 40 tours d'essai sans blocage, une valeur initiale devinée) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W3_FigureBoss_00_AI.json"
+  },
+  {
+   "cle": "coup-300402101",
+   "groupe": "Coups",
+   "titre": "Fierté de la troupe de singes",
+   "jeu": "« Fierté de la troupe de singes » (Skill04, phases 1/2, recharge 1, délai initial 1) — Au cours de ce combat, le Singe bananenflammé partage ses PV avec tous les représentants bananacadémiques. Paramètres du jeu : [0.1, 0.4, 0.7].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-300402102",
+   "groupe": "Coups",
+   "titre": "Programme bananacadémique",
+   "jeu": "« Programme bananacadémique » (Skill02, phase 2, recharge 1, délai initial 1) — Ajoute Gala de fin d'année à l'ordre d'action. À chacune de ses actions, dissipe tous les malus de contrôle et les états de Rupture de faiblesse sur tous les représentants bananacadémiques présents sur le champ de bataille, fait passer tous les représentants bananacadémiques présents sur le champ de bataille du Canal de récréation au Canal de cours et déclenche « Rapport bananacadémique à l'attention du Docteur ». Paramètres du jeu : [100, 0.1, 0.75].",
+   "sim": "NON appliqué : « À chacune de ses actions, dissipe tous les malus de contrôle et les états de Rupture de faiblesse sur tous les représentants bananacadémiques présents sur le champ de bataille, fait passer tous les représentants bananacadémiques présents sur le champ de bataille du Canal de récréation au Canal de cours et déclenche « Rapport bananacadémique à l'attention du Docteur ». » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-300402103",
+   "groupe": "Coups",
+   "titre": "Rapport bananacadémique à l'attention du Docteur",
+   "jeu": "« Rapport bananacadémique à l'attention du Docteur » (Skill08, phase 2, recharge 1, délai initial 1) — Augmente l'ATQ de toutes les unités de son équipe. Réduit les points d'énergie et points de compétence de toutes les unités cibles, et inflige des DGT quantiques et des DGT de feu à toutes les unités cibles, avec une chance de leur appliquer Ralenti et de fortes chances de leur appliquer Brûlure. Paramètres du jeu : [1.5, 0, 1, 0.5, 2, 0.15].",
+   "sim": "« Réduit les points d'énergie et points de compétence de toutes les unités cibles, et inflige des DGT quantiques et des DGT de feu à toutes les unités cibles, avec une chance de leur appliquer Ralenti et de fortes chances de leur appliquer Brûlure. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Augmente l'ATQ de toutes les unités de son équipe. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300402104",
+   "groupe": "Passifs et phases",
+   "titre": "Skill01",
+   "jeu": "« Skill01 » (Skill01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0, 0, 0, 0].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300402105",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX01",
+   "jeu": "« SkillEX01 » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1, 1.5, 1].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300402106",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX02",
+   "jeu": "« SkillEX02 » (SkillEX02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [15, 0.2].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300402107",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX03",
+   "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300402108",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX04",
+   "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [45, 0.3].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300402109",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX05",
+   "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-300402110",
+   "groupe": "Coups",
+   "titre": "Examen de routine",
+   "jeu": "« Examen de routine » (SkillP01, phases 1/2, recharge 1, délai initial 1) — La robustesse du Singe bananenflammé est réduite lorsqu'une unité ennemie dans l'état Canal de cours bascule dans l'état Canal de récréation après avoir subi une Rupture de faiblesse ou après avoir accumulé suffisamment de points de changement. La réduction de robustesse du Singe bananenflammé est plus importante si vous attaquez une cible ennemie alors que toutes les unités ennemies sont dans l'état Canal de récréation. Lorsque le Singe bananenflammé subit une Rupture de faiblesse, tous les ennemis en subissent une aussi, et le Singe bananenflammé entre dans l'état Défense brisée. Paramètres du jeu : [56, 56, 56, 56, 6, 0].",
+   "sim": "NON appliqué : « La robustesse du Singe bananenflammé est réduite lorsqu'une unité ennemie dans l'état Canal de cours bascule dans l'état Canal de récréation après avoir subi une Rupture de faiblesse ou après avoir accumulé suffisamment de points de changement. » (effet non interprété (valeur ou portée ambiguë)) ; « La réduction de robustesse du Singe bananenflammé est plus importante si vous attaquez une cible ennemie alors que toutes les unités ennemies sont dans l'état Canal de récréation. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque le Singe bananenflammé subit une Rupture de faiblesse, tous les ennemis en subissent une aussi, et le Singe bananenflammé entre dans l'état Défense brisée. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

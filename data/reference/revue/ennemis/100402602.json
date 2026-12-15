@@ -1,0 +1,80 @@
+{
+ "id": "100402602",
+ "nom": "Gepard",
+ "groupe": "Ombre apocalyptique — Tempête de l'oubli",
+ "sous": "Apparaît dans : Ombre apocalyptique « Chevaliers cyclone » ; Ombre apocalyptique « Primate de Hurlevent » ; Ombre apocalyptique « Mistral glacial » ; Ombre apocalyptique « Tempête du brouillard du néant » ; Ombre apocalyptique « Tempête de l'oubli ».",
+ "maj": "2026-12-15",
+ "resume": "petit boss (niveaux 70) présent dans Ombre apocalyptique. Modélisé à la main dans boss.json. 5 capacités. Bilan de la fiche : 1 exact, 6 approché, 0 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : LittleBoss (petit boss). Niveaux 70 (valeurs données pour le niveau 70) : PV 212 011, ATQ 370,4, DÉF 900, VIT 137,5, robustesse 200, RÉS aux effets 28 %, RÉS aux contrôles STAT_CTRL 100 %. Faiblesses : foudre, quantique, imaginaire. RÉS élémentaires (hors faiblesses) : physique 20 %, feu 20 %, glace 20 %, vent 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W1_Gepard_00_IF_04_AI.json.",
+   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : simule) ; l'IA lue dans le jeu ne le pilote pas.",
+   "statut": "approche",
+   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
+   "source": "data/modes/boss.json"
+  },
+  {
+   "cle": "coup-100402601",
+   "groupe": "Coups",
+   "titre": "Poing de la conviction",
+   "jeu": "« Poing de la conviction » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace mineurs à une cible unique. Élément : glace. Cible : une cible. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100402602",
+   "groupe": "Coups",
+   "titre": "Frappe de givre",
+   "jeu": "« Frappe de givre » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace à une cible unique. Élément : glace. Cible : une cible. Paramètres du jeu : [3.6] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 3,6, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100402603",
+   "groupe": "Coups",
+   "titre": "Champ d'aura de la garnison",
+   "jeu": "« Champ d'aura de la garnison » (Skill03, phase 1, recharge 1, délai initial 1) — Déclenche un bouclier collectif qui absorbe les DGT subis par toutes les unités de son équipe, tout en protégeant toutes les unités de son équipe (à l'exception de cette unité) contre la réduction de robustesse. Paramètres du jeu : [1, 0.48, 0.3, 0.5, 1.1].",
+   "sim": "NON appliqué : « Déclenche un bouclier collectif qui absorbe les DGT subis par toutes les unités de son équipe, tout en protégeant toutes les unités de son équipe (à l'exception de cette unité) contre la réduction de robustesse. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100402607",
+   "groupe": "Coups",
+   "titre": "Skill07",
+   "jeu": "« Skill07 » (Skill07, recharge 1, délai initial 1) — (pas de texte) Élément : glace. Cible : —. Paramètres du jeu : [4.2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 4,2, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100402608",
+   "groupe": "Coups",
+   "titre": "La loi du talion",
+   "jeu": "« La loi du talion » (Skill08, phase 1, recharge 1, délai initial 1) — Entre en état de contre pendant 1 tour. Si une cible l'attaque pendant cet état, utilise immédiatement la Frappe de givre sur l'assaillant. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Entre en état de contre pendant 1 tour. » (effet non interprété (valeur ou portée ambiguë)) ; « Si une cible l'attaque pendant cet état, utilise immédiatement la Frappe de givre sur l'assaillant. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

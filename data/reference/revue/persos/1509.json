@@ -1,0 +1,410 @@
+{
+  "id": "1509",
+  "nom": "Gilgamesh",
+  "cleSim": "gilgamesh",
+  "maj": "2026-12-15",
+  "resume": "DPS foudre de la Voie de la Destruction qui monte en VIT avec l'Intérêt, entre en Curiosité (compétence seule) et augmente ATQ et DGT CRIT de toute l'équipe ; ATQ conjointe avec Saber. Corrigé : E1, E2, E6 (Règle d'or) et ultime doublé de Saber.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Coup indifférent",
+      "jeu": "100 % de l'ATQ (niveau 6) sur une cible, lancée automatiquement au début de son tour tant que la Curiosité n'est pas atteinte.",
+      "sim": "hit(ATQ × 1, robustesse 10), +1 PC, énergie +20 (avant la Curiosité).",
+      "statut": "exact",
+      "note": "Énergie et robustesse : table de compétences absente pour 1509, valeurs standard.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Gate of Babylon",
+      "jeu": "Reconnaissance du roi : DÉF ignorée +30 % 3 tours. 280 % de l'ATQ sur la cible, 140 % sur les adjacents. Seule compétence utilisable en Curiosité ; remet l'Intérêt à 0.",
+      "sim": "En Curiosité (avec PC) : −1 PC, buffs.roi = 3 (+1), hit(ATQ × 2,8, adjacents × 0,5, DÉF −30 %), Intérêt remis à 0 (VIT retirée), énergie +30 (+40 à E1).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : E2 (multiplicateur +100 % / +50 %) et E1 (+40 énergie, ATQ +60 %) ajoutés.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur (cible)",
+          "defaut": 2.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 1.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "DÉF ignorée (Reconnaissance du roi)",
+          "defaut": 0.3,
+          "unite": "× DÉF"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée de Reconnaissance du roi",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse retirée (cible)",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Enuma Elish",
+      "jeu": "400 % de l'ATQ sur tous, puis 10 instances de 100 % sur un ennemi aléatoire. Énergie max 360.",
+      "sim": "gilUlt : hit(ATQ × 4, AOE 30) + 10 × hit(ATQ × (1 + 0,8 à E6), aléatoire, robustesse 3) ; A2 : +2 Intérêt ; E2 : +5 Intérêt ; E6 : DGT CRIT +100 % par Règle d'or.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : E6 « Règle d'or » ajoutée (voir E6).",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur (tous)",
+          "defaut": 4.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult2",
+          "lib": "Multiplicateur de chaque instance",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.instances",
+          "lib": "Instances",
+          "defaut": 10,
+          "unite": "instances"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée (tous)",
+          "defaut": 30,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "ult.robustesse2",
+          "lib": "Robustesse par instance",
+          "defaut": 3,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — « Dévoue-toi et divertis-moi »",
+      "jeu": "Ultime d'un coéquipier : Fardeau du roi (DGT d'ultime +40 %, 3 tours). ATQ normale automatique au départ. Un autre allié agit : +1 Intérêt (VIT +10 % par point). À 10 Intérêts : Curiosité jusqu'à la fin (compétence seule), Intérêt remis à 0 après la compétence.",
+      "sim": "mom() : buffs.gilUlt ; début du tour d'un autre allié : gilInteret(+1) (VIT +10 %, DGT CRIT A4) ; interet ≥ 10 → curiosite = true.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "DGT d'ultime en plus",
+          "defaut": 0.4,
+          "unite": "× DGT"
+        },
+        {
+          "cle": "talent.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "talent2",
+      "groupe": "Compétences",
+      "titre": "Talent — « Je t'autorise à frapper » (ATQ conjointe avec Saber)",
+      "jeu": "Les attaques de Gilgamesh ou de Saber font monter un compteur ; à 8 : ATQ conjointe sur tous : 400 % de l'ATQ de Gilgamesh (foudre) et 600 % de celle de Saber (vent). +3 Intérêt, Saber +120 énergie, et son prochain ultime inflige 200 % des DGT.",
+      "sim": "gilJointe : hit(Gilgamesh × 4, AOE 20) + hit(Saber × 6, vent) ; Saber +120 énergie ; Intérêt +3 ; Saber ultX2 (prochain ultime ×2).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : l'ultime suivant de Saber à 200 % était absent. Seulement avec Saber dans l'équipe.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent2.mult",
+          "lib": "Multiplicateur de Gilgamesh",
+          "defaut": 4.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent2.mult2",
+          "lib": "Multiplicateur de Saber",
+          "defaut": 6.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent2.energie",
+          "lib": "Énergie rendue à Saber",
+          "defaut": 120,
+          "unite": "énergie"
+        },
+        {
+          "cle": "talent2.interet",
+          "lib": "Intérêt gagné",
+          "defaut": 3,
+          "unite": "Intérêt"
+        },
+        {
+          "cle": "talent2.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Enkidu",
+      "jeu": "Dimension spéciale 10 s. Engager le combat après l'avoir attaquée : 200 % de l'ATQ à tous et +3 Intérêt.",
+      "sim": "TECHNIQUES.gilgamesh : techDgt(ATQ × 2, TOUT), gilInteret(3).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Incipit épique",
+      "jeu": "À l'ultime de Gilgamesh : +2 Intérêt. Ultime d'un autre allié : +2 Intérêt et énergie = 30 % de l'énergie dépensée.",
+      "sim": "gilUlt : gilInteret(2) ; mom() : +2 Intérêt et gain(0,3 × énergie max de l'allié).",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "Intérêt à son ultime",
+          "defaut": 2,
+          "unite": "Intérêt"
+        },
+        {
+          "cle": "a2.valeur2",
+          "lib": "Intérêt à l'ultime d'un allié",
+          "defaut": 2,
+          "unite": "Intérêt"
+        },
+        {
+          "cle": "a2.valeur3",
+          "lib": "Part de l'énergie rendue",
+          "defaut": 0.3,
+          "unite": "× énergie"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Orgueil du héros",
+      "jeu": "Chaque Intérêt gagné : DGT CRIT +25 % (6 cumuls max).",
+      "sim": "cd_bonus = 0,25 × min(6, Intérêt gagné).",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "DGT CRIT par Intérêt",
+          "defaut": 0.25,
+          "unite": "× DGT CRIT"
+        }
+      ]
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Dispute pour l'hégémonie",
+      "jeu": "ATQ et DGT CRIT de tous +20 %, +1 % par point d'énergie max au-delà de 140 (100 % max).",
+      "sim": "hit() : ATQ de base × (0,2 + sup) et DGT CRIT + (0,2 + sup), sup = min(1, (énergie max − 140) / 100).",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "ATQ et DGT CRIT de base",
+          "defaut": 0.2,
+          "unite": "× ATQ / DGT CRIT"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "CRIT +18,7 %, ATQ +18 %, DGT de foudre +8 %.",
+      "sim": "Stats du profil.",
+      "statut": "info",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Celui qui vit les profondeurs",
+      "jeu": "Reconnaissance du roi : DÉF ignorée aussi pour les alliés, et ATQ de Gilgamesh +60 %. +40 énergie avec la compétence.",
+      "sim": "hit() : def_ign2 +0,3 pour les alliés ; ATQ de base +60 % pour Gilgamesh ; énergie +40 à la compétence.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : ATQ +60 % et énergie +40 ajoutées (le +40 s'ajoute aux 30 de base : lecture à confirmer).",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "ATQ de Gilgamesh en plus",
+          "defaut": 0.6,
+          "unite": "× ATQ de base"
+        },
+        {
+          "cle": "e1.energie",
+          "lib": "Énergie en plus",
+          "defaut": 40,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Une sagesse qui comprenait tout",
+      "jeu": "À l'entrée en combat : +5 Intérêt ; +5 à l'ultime. Gate of Babylon +100 % (cible) et +50 % (adjacents).",
+      "sim": "s.gilDepart : +5 Intérêt ; ultime +5 ; compétence : mult + 1 (cible), + 0,5 (adjacents).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le bonus de multiplicateur de la compétence était absent.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "Intérêt à l'ultime",
+          "defaut": 5,
+          "unite": "Intérêt"
+        },
+        {
+          "cle": "e2.valeur2",
+          "lib": "Multiplicateur en plus (cible)",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "e2.valeur3",
+          "lib": "Multiplicateur en plus (adjacents)",
+          "defaut": 0.5,
+          "unite": "× ATQ"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Un voyage aux confins du monde",
+      "jeu": "Compétence +2 (15), ATQ normale +1 (10).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Souverain suprême",
+      "jeu": "Régénération d'énergie +20 %.",
+      "sim": "make : err +0,2.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — L'épée qui sépara le divin de l'humain",
+      "jeu": "Ultime +2 (15), talent +2 (15).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — L'âme qui porta l'amitié",
+      "jeu": "Rebonds de l'ultime +80 %. PÉN de RÉS +20 % à tous les alliés. Règle d'or +1 par ultime allié (3 max), consommée à son ultime : +100 % de DGT CRIT par point sur les DGT d'ultime.",
+      "sim": "Rebonds × (1 + 0,8) ; res_pen +0,2 ; mom() : regle +1 (3 max) ; gilUlt : cd_bonus + règle × 1.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : Règle d'or ajoutée (absente).",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Multiplicateur en plus des rebonds",
+          "defaut": 0.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "e6.valeur2",
+          "lib": "DGT CRIT par Règle d'or",
+          "defaut": 1.0,
+          "unite": "× DGT CRIT"
+        },
+        {
+          "cle": "e6.valeur3",
+          "lib": "PÉN de RÉS des alliés",
+          "defaut": 0.2,
+          "unite": "× PÉN"
+        },
+        {
+          "cle": "e6.cumuls",
+          "lib": "Règle d'or maximale",
+          "defaut": 3,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 360. +20 ATQ normale, +30 compétence (+40 à E1), 5 après l'ultime.",
+      "sim": "départ 180, ecost 360.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "97.",
+      "sim": "Table des VIT : 97.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+ "id": "503401002",
+ "nom": "Yabuli, sang de la déchéance divine",
+ "groupe": "Arbitrage d'anomalie — Retour aux sources",
+ "sous": "Apparaît dans : Arbitrage d'anomalie « Retour aux sources ».",
+ "maj": "2026-12-15",
+ "resume": "petit boss (niveaux 100, 120) présent dans Arbitrage d'anomalie. Modélisé à la main dans boss.json. 8 capacités. Bilan de la fiche : 1 exact, 9 approché, 0 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : LittleBoss (petit boss). Niveaux 100, 120 (valeurs données pour le niveau 120) : PV 23 529 802, ATQ 897,8, DÉF 1200, VIT 270, robustesse 360, RÉS aux effets 50 %, RÉS aux contrôles STAT_CTRL 100 %. Faiblesses : glace, quantique, imaginaire. RÉS élémentaires (hors faiblesses) : physique 20 %, feu 20 %, foudre 20 %, vent 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W5_Fallen_00_AI.json.",
+   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : pvPhase2, barriere, simule, aRelever) ; l'IA lue dans le jeu ne le pilote pas.",
+   "statut": "approche",
+   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
+   "source": "data/modes/boss.json"
+  },
+  {
+   "cle": "coup-503401001",
+   "groupe": "Coups",
+   "titre": "Marque de la prédation",
+   "jeu": "« Marque de la prédation » (Skill01, phase 2, recharge 1, délai initial 1) — Inflige des DGT quantiques mineurs à un personnage cible désigné, et lui applique 1 cumul de Décomposition de la divinité déchue. Élément : quantique. Cible : —. Paramètres du jeu : [5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 5, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Inflige des DGT quantiques mineurs à un personnage cible désigné, et lui applique 1 cumul de Décomposition de la divinité déchue. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-503401002",
+   "groupe": "Coups",
+   "titre": "Hurlement de la faim",
+   "jeu": "« Hurlement de la faim » (Skill02, phase 2, recharge 1, délai initial 1) — Inflige des DGT quantiques à toutes les cibles. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [1.8] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 1,8, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-503401003",
+   "groupe": "Passifs et phases",
+   "titre": "Macroécosystème",
+   "jeu": "« Macroécosystème » (Skill03, phase 2, recharge 1, délai initial 1) — Dévore le Germe de la bête déchaînée pour augmenter les DGT infligés par cette unité et restaurer ses PV. Paramètres du jeu : [0.1, 2, 0.04, 5].",
+   "sim": "NON appliqué : « Dévore le Germe de la bête déchaînée pour augmenter les DGT infligés par cette unité et restaurer ses PV. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-503401004",
+   "groupe": "Coups",
+   "titre": "Tous sont en moi",
+   "jeu": "« Tous sont en moi » (Skill04, phase 2, recharge 1, délai initial 1) — Inflige des DGT quantiques massifs à toutes les cibles avec de fortes chances de leur appliquer Dévoration d'essence. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [5, 0.1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
+   "sim": "DGT : ATQ de l'ennemi × 5, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | NON appliqué : « Inflige des DGT quantiques massifs à toutes les cibles avec de fortes chances de leur appliquer Dévoration d'essence. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-503401005",
+   "groupe": "Passifs et phases",
+   "titre": "Réponse collective au stress",
+   "jeu": "« Réponse collective au stress » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Lorsque cette unité est attaquée pendant la cérémonie, avance l'action de tous les Germes de la bête déchaînée, et Sang de la déchéance divine n'est pas affecté par les effets d'avance d'action. Paramètres du jeu : [0.08, 0.7, 0.65, 0.75, 0.35, 2, 0.3, 0.1, 0.05, 66].",
+   "sim": "NON appliqué : « Lorsque cette unité est attaquée pendant la cérémonie, avance l'action de tous les Germes de la bête déchaînée, et Sang de la déchéance divine n'est pas affecté par les effets d'avance d'action. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-503401006",
+   "groupe": "Passifs et phases",
+   "titre": "Mille facettes de l'œil de la bête",
+   "jeu": "« Mille facettes de l'œil de la bête » (PassiveSkill02, phase 2, recharge 1, délai initial 1) — Obtient 1 Œil de la Voracité après chaque action. À la fin du tour, si le nombre d'Yeux de la Voracité atteint un certain seuil, utilise immédiatement Tous sont en moi. Lors de l'obtention de Barrière hémato-encéphalique, la VIT augmente considérablement. Paramètres du jeu : [0.7, 0.65, 0.75, 0.35, 1, 0.5, 0.3, 0.05, 0.025, 40].",
+   "sim": "NON appliqué : « À la fin du tour, si le nombre d'Yeux de la Voracité atteint un certain seuil, utilise immédiatement Tous sont en moi. » (effet non interprété (valeur ou portée ambiguë)) ; « Lors de l'obtention de Barrière hémato-encéphalique, la VIT augmente considérablement. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-503401007",
+   "groupe": "Passifs et phases",
+   "titre": "Rêve d'embryons",
+   "jeu": "« Rêve d'embryons » (PassiveSkill03, phases 1/2, recharge 1, délai initial 1) — Ajoute Lysisgénèse à l'ordre d'action. Chaque fois que Lysisgénèse agit, invoque un Germe de la bête déchaînée. Lorsque Sang de la déchéance divine est sur le champ de bataille, les attaques du Germe de la bête déchaînée appliquent également Décomposition de la divinité déchue et Dévoration d'essence. Lorsque le Germe de la bête déchaînée est éliminé, les PV de Sang de la déchéance divine diminuent. Lorsqu'il est attaqué, force le Germe de la bête déchaînée à concentrer ses attaques sur le personnage assaillant. Lorsque tous les personnages cibles sont dans l'état Illusion fantôme, le combat est perdu. Paramètres du jeu : [3, 2, 3, 0.02].",
+   "sim": "NON appliqué : « Chaque fois que Lysisgénèse agit, invoque un Germe de la bête déchaînée. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque Sang de la déchéance divine est sur le champ de bataille, les attaques du Germe de la bête déchaînée appliquent également Décomposition de la divinité déchue et Dévoration d'essence. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque le Germe de la bête déchaînée est éliminé, les PV de Sang de la déchéance divine diminuent. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsqu'il est attaqué, force le Germe de la bête déchaînée à concentrer ses attaques sur le personnage assaillant. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque tous les personnages cibles sont dans l'état Illusion fantôme, le combat est perdu. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-503401008",
+   "groupe": "Passifs et phases",
+   "titre": "Barrière hémato-encéphalique",
+   "jeu": "« Barrière hémato-encéphalique » (PassiveSkill04, phases 1/2, recharge 1, délai initial 1) — Lorsque les PV tombent en dessous d'une certaine valeur, cette unité obtient Barrière hémato-encéphalique, la robustesse ne peut plus être réduite et tous les DGT subis sont considérablement réduits. L'efficacité des comidégâts pour dissiper la Barrière hémato-encéphalique augmente considérablement. Lors de l'obtention de Barrière hémato-encéphalique, ajoute Déséquilibre homéostasique à la barre d'action. Éliminer un Germe de la bête déchaînée augmente la charge de Déséquilibre homéostasique. Lorsque Déséquilibre homéostasique agit, inflige des DGT à la Barrière hémato-encéphalique en fonction de la charge accumulée. Lorsque la Barrière hémato-encéphalique est dissipée, cette unité subit une quantité massive de DGT. Paramètres du jeu : [0.3, 0.2, 0.98, 1].",
+   "sim": "NON appliqué : « Lorsque les PV tombent en dessous d'une certaine valeur, cette unité obtient Barrière hémato-encéphalique, la robustesse ne peut plus être réduite et tous les DGT subis sont considérablement réduits. » (effet conditionnel ou propre au boss : non interprété) ; « L'efficacité des comidégâts pour dissiper la Barrière hémato-encéphalique augmente considérablement. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque Déséquilibre homéostasique agit, inflige des DGT à la Barrière hémato-encéphalique en fonction de la charge accumulée. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque la Barrière hémato-encéphalique est dissipée, cette unité subit une quantité massive de DGT. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

@@ -1,0 +1,68 @@
+{
+ "id": "8032040",
+ "nom": "Sentinelle d'Astropolis",
+ "groupe": "Autres ennemis (mondes)",
+ "sous": "Apparaît dans : Donjons (échos, boss de monde) « Caverne de la corrosion : Voie de l'Interprète secret ».",
+ "maj": "2026-12-15",
+ "resume": "sbire (niveaux 82, 95, 100, 120) présent dans Donjons (échos, boss de monde). Joue ses capacités selon son fichier d'IA (Monster_W5_Guardian_00_AI.json). 4 capacités. Bilan de la fiche : 2 exact, 2 approché, 1 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : MinionLv2 (sbire). Niveaux 82, 95, 100, 120 (valeurs données pour le niveau 120) : PV 1 676 836, ATQ 987,6, DÉF 1200, VIT 165, robustesse 30, RÉS aux effets 30 %. Faiblesses : vent, quantique. RÉS élémentaires (hors faiblesses) : physique 20 %, feu 20 %, glace 20 %, foudre 20 %, imaginaire 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W5_Guardian_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Règles : UseSkill01 (score 0.5) — (modificateur « MMonster_W5_Guardian_00_DoubleStrike » présent (Caster) ET modificateur « OneMore » présent (Caster)) : utilise « Tombé du ciel » || UseSkill11 (score 0.5) — (NON (modificateur « MMonster_W5_Guardian_00_DoubleStrike » présent (Caster))) : utilise « Tombé du ciel » || UseSkill02 (score 0.5) — modificateur « MMonster_W5_Guardian_00_DoubleStrike » présent (Caster) ET NON (modificateur « OneMore » présent (Caster)) : utilise « Justice ! Justice ! Justice ! »",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "approche",
+   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_W5_Guardian_00_AI.json"
+  },
+  {
+   "cle": "coup-803204001",
+   "groupe": "Coups",
+   "titre": "Tombé du ciel",
+   "jeu": "« Tombé du ciel » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques mineurs à une cible désignée. Élément : physique. Cible : une cible. Paramètres du jeu : [1.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
+   "sim": "DGT : ATQ de l'ennemi × 1,5, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-803204002",
+   "groupe": "Coups",
+   "titre": "Justice ! Justice ! Justice !",
+   "jeu": "« Justice ! Justice ! Justice ! » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques mineurs à un allié désigné. Utilisable uniquement dans l'état Justice rendue. Élément : physique. Cible : une cible. Paramètres du jeu : [2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Utilisable uniquement dans l'état Justice rendue. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-803204003",
+   "groupe": "Passifs et phases",
+   "titre": "Inflexible et implacable",
+   "jeu": "« Inflexible et implacable » (SkillP01, phase 1, recharge 1, délai initial 1) — Après l'utilisation de Tombé du ciel, si l'unité n'est pas dans l'état Justice rendue, elle entre dans l'état Justice rendue. Si elle est déjà dans cet état, utilise immédiatement Justice  ! Justice  ! Justice  ! sur la même cible. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Après l'utilisation de Tombé du ciel, si l'unité n'est pas dans l'état Justice rendue, elle entre dans l'état Justice rendue. » (effet conditionnel ou propre au boss : non interprété) ; « Si elle est déjà dans cet état, utilise immédiatement Justice  ! » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-803204004",
+   "groupe": "Passifs et phases",
+   "titre": "Tombé du ciel",
+   "jeu": "« Tombé du ciel » (Skill11, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : []. Énergie donnée à l'allié touché : 5.",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

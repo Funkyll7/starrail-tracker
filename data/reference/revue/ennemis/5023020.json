@@ -3,7 +3,7 @@
  "nom": "Rejeton du théophage",
  "groupe": "Mémoire du chaos — saison actuelle 1037",
  "sous": "aussi Arbitrage (Niveau caché) ; variante 502302001 = invocation de Murata",
- "maj": "2026-12-14",
+ "maj": "2026-12-15",
  "resume": "Rejeton du théophage : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -19,8 +19,10 @@
    "groupe": "Coups",
    "titre": "Rite de la dévoration",
    "jeu": "Inflige des DGT de feu mineurs à une cible désignée, avec de fortes chances de réduire la DÉF de la cible attaquée. Paramètres du jeu [2, 0.8, 0.2, 1] ; élément fire ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 2 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée.",
-   "statut": "exact"
+   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT de feu mineurs à une cible désignée, avec de fortes chances de réduire la DÉF de la cible attaquée. » → chance de base 80 % (réduite par la RÉS aux effets), DÉF −20 % de la DÉF de base, 1 tours de la cible (pas de cumul)",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "maj": "2026-12-15"
   },
   {
    "cle": "coup-502302002",

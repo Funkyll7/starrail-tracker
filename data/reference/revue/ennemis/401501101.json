@@ -1,0 +1,264 @@
+{
+ "id": "401501101",
+ "nom": "Avatar du ciel radiant et sublime",
+ "groupe": "Arbitrage d'anomalie — Royaume illusoire du Soleil ardent",
+ "sous": "Apparaît dans : Arbitrage d'anomalie « Royaume illusoire du Soleil ardent ».",
+ "maj": "2026-12-15",
+ "resume": "boss (niveaux 100, 120) présent dans Arbitrage d'anomalie. Joue ses capacités selon son fichier d'IA (Monster_W4_DawnsEye_00_AI.json). 24 capacités. Bilan de la fiche : 6 exact, 7 approché, 9 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : BigBoss (boss). Niveaux 100, 120 (valeurs données pour le niveau 120) : PV 56 345 334, ATQ 897,8, DÉF 1200, VIT 216, robustesse 320, RÉS aux effets 50 %, RÉS aux contrôles STAT_CTRL 100 %. Faiblesses : physique, glace, quantique. RÉS élémentaires (hors faiblesses) : feu 20 %, foudre 20 %, vent 20 %, imaginaire 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W4_DawnsEye_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : 扩散 (score 1) — AIFlag == 1 : utilise « Trois mille lieues sous les flammes » || 扩散 (score 1) — AIFlag == 3 : utilise « Souffle du Mois de l'Éterjournée » || 扩散 (score 1) — AIFlag == 8 : utilise « Splendeur, dessin des nuages célestes » || 扩散 (score 1) — AIFlag == 5 : utilise « Furie, incinération de l'aube et du crépuscule » || 小AOE (score 1) — AIFlag == 2 : si NON (modificateur « OneMore » présent (Caster)) : utilise « Feux atmosphériques » sinon utilise « Feux atmosphériques » || 扩散 (score 1) — AIFlag == 7 : utilise « Trois mille lieues sous les flammes » || 蓄力 (score 1) — AIFlag == 4 : si NON (modificateur « OneMore » présent (Caster)) : utilise « Splendeur, dessin des nuages célestes » sinon utilise « Souffle du Mois de l'Éterjournée » || 扩散 (score 1) — AIFlag == 1 : utilise « Foudre au loin » || 扩散 (score 1) — AIFlag == 3 : utilise « Lumières du Mois des Opportunités » || 扩散 (score 1) — AIFlag == 8 : utilise « Coup de tonnerre, tremblement des éléments » || 扩散 (score 1) — AIFlag == 5 : utilise « Colère, déchirement du ciel éternel » || 小AOE (score 1) — AIFlag == 2 : si NON (modificateur « OneMore » présent (Caster)) : utilise « Perce-tonnerre » sinon utilise « Perce-tonnerre » || … (7 autres décisions)",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "approche",
+   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_W4_DawnsEye_00_AI.json"
+  },
+  {
+   "cle": "coup-401501101",
+   "groupe": "Coups",
+   "titre": "Trois mille lieues sous les flammes",
+   "jeu": "« Trois mille lieues sous les flammes » (Skill01P1, phase 1, recharge 1, délai initial 1) — Augmente la Température. Lance plusieurs attaques en commençant par les cibles alliées situées sur la gauche et en attaquant en priorité tous les membres de l'équipe 1 fois. Les attaques restantes ciblent aléatoirement des unités uniques. Chaque attaque inflige des DGT de feu en fonction de la Température actuelle. D'autre part, guérit la Pousse centoculus. Élément : feu. Cible : toute l'équipe. Paramètres du jeu : [2, 0.03, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
+   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Les attaques restantes ciblent aléatoirement des unités uniques. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-401501102",
+   "groupe": "Coups",
+   "titre": "Feux atmosphériques",
+   "jeu": "« Feux atmosphériques » (Skill02P1, phase 1, recharge 1, délai initial 1) — Augmente la Température, inflige des DGT de feu à toutes les cibles alliées en fonction de la Température actuelle et guérit la Brindille centoculus. Élément : feu. Cible : toute l'équipe. Paramètres du jeu : [2, 0.03, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-401501103",
+   "groupe": "Coups",
+   "titre": "Souffle du Mois de l'Éterjournée",
+   "jeu": "« Souffle du Mois de l'Éterjournée » (Skill03P1, phase 1, recharge 1, délai initial 1) — Augmente la Température, inflige des DGT de feu à toutes les cibles alliées en fonction de la Température actuelle et retarde leur action en fonction de la Température actuelle, et guérit la Pousse centoculus et la Brindille centoculus. Élément : feu. Cible : toute l'équipe. Paramètres du jeu : [2, 0.03, 0.05, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Augmente la Température, inflige des DGT de feu à toutes les cibles alliées en fonction de la Température actuelle et retarde leur action en fonction de la Température actuelle, et guérit la Pousse centoculus et la Brindille centoculus. » → retard d'action de la cible : 3 % (2e paramètre)",
+   "statut": "approche",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-401501104",
+   "groupe": "Coups",
+   "titre": "Splendeur, dessin des nuages célestes",
+   "jeu": "« Splendeur, dessin des nuages célestes » (Skill04P1, phase 1, recharge 1, délai initial 1) — Entre en état de charge et utilise Furie, incinération de l'aube et du crépuscule lors de la prochaine action. Applique Flash de l'hélium à cette unité et invoque le Corbeau d'orage diurne. Dans cet état, après qu'une cible alliée a attaqué, réduit Flash de l'hélium en fonction du nombre d'unités de son équipe touchées par l'attaque. Paramètres du jeu : [40, 1, 10, 12, 1.2].",
+   "sim": "« Applique Flash de l'hélium à cette unité et invoque le Corbeau d'orage diurne. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Entre en état de charge et utilise Furie, incinération de l'aube et du crépuscule lors de la prochaine action. » (effet non interprété (valeur ou portée ambiguë)) ; « Dans cet état, après qu'une cible alliée a attaqué, réduit Flash de l'hélium en fonction du nombre d'unités de son équipe touchées par l'attaque. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-401501105",
+   "groupe": "Coups",
+   "titre": "Furie, incinération de l'aube et du crépuscule",
+   "jeu": "« Furie, incinération de l'aube et du crépuscule » (Skill05P1, phase 1, recharge 1, délai initial 1) — Inflige des DGT de feu massifs à toutes les cibles alliées en fonction du Flash de l'hélium actuel de cette unité. Les DGT sont répartis de manière équitable entre les cibles. Augmente la Température en fonction du Flash de l'hélium actuel et guérit la Pousse centoculus et la Brindille centoculus. Élément : feu. Cible : toute l'équipe. Paramètres du jeu : [1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 1 (réparti entre les cibles), réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-401501106",
+   "groupe": "Coups",
+   "titre": "Foudre au loin",
+   "jeu": "« Foudre au loin » (Skill01P2, phase 2, recharge 1, délai initial 1) — Augmente les cumuls de Nuage orageux. Lance plusieurs attaques en commençant par les cibles alliées situées sur la gauche et en attaquant en priorité tous les membres de l'équipe 1 fois. Les attaques restantes ciblent aléatoirement des cibles alliées individuelles. Chaque attaque inflige des DGT de foudre. D'autre part, guérit la Pousse centoculus. Élément : foudre. Cible : toute l'équipe. Paramètres du jeu : [2, 5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
+   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Augmente les cumuls de Nuage orageux. » (effet non interprété (valeur ou portée ambiguë)) ; « Les attaques restantes ciblent aléatoirement des cibles alliées individuelles. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-401501107",
+   "groupe": "Coups",
+   "titre": "Perce-tonnerre",
+   "jeu": "« Perce-tonnerre » (Skill02P2, phase 2, recharge 1, délai initial 1) — Augmente le cumul de Nuage orageux, inflige des DGT de foudre à toutes les cibles alliées et guérit la Brindille centoculus. Élément : foudre. Cible : toute l'équipe. Paramètres du jeu : [2.5, 5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Augmente le cumul de Nuage orageux, inflige des DGT de foudre à toutes les cibles alliées et guérit la Brindille centoculus. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-401501108",
+   "groupe": "Coups",
+   "titre": "Lumières du Mois des Opportunités",
+   "jeu": "« Lumières du Mois des Opportunités » (Skill03P2, phase 2, recharge 1, délai initial 1) — Augmente le cumul de Nuage orageux, inflige des DGT de foudre à toutes les cibles alliées et guérit la Pousse centoculus et la Brindille centoculus. Élément : foudre. Cible : toute l'équipe. Paramètres du jeu : [2.5, 5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Augmente le cumul de Nuage orageux, inflige des DGT de foudre à toutes les cibles alliées et guérit la Pousse centoculus et la Brindille centoculus. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-401501109",
+   "groupe": "Coups",
+   "titre": "Coup de tonnerre, tremblement des éléments",
+   "jeu": "« Coup de tonnerre, tremblement des éléments » (Skill04P2, phase 2, recharge 1, délai initial 1) — Augmente le cumul de Nuage orageux et entre en état de charge. Utilise Colère, déchirement du ciel éternel lors de la prochaine action. Applique Ionisation à cette unité et invoque le Corbeau d'orage diurne. Dans cet état, après qu'une cible attaque, saisit des cumuls de Nuage orageux en fonction du nombre d'unités de son équipe touchées par l'attaque. Lorsque le Corbeau d'orage diurne, la Pousse centoculus ou la Brindille centoculus subit un coup fatal, les alliés saisissent un certain nombre de cumuls de Nuage orageux. Si tous les cumuls de Nuage orageux sont saisis par les cibles alliées, cette unité subit une Rupture de faiblesse. Si cette unité subit une Rupture de faiblesse, elle perd tous les cumuls de Nuage orageux et subit des DGT de foudre mineurs autant de fois qu'il y avait de cumuls. Paramètres du jeu : [20].",
+   "sim": "« Applique Ionisation à cette unité et invoque le Corbeau d'orage diurne. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Augmente le cumul de Nuage orageux et entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Colère, déchirement du ciel éternel lors de la prochaine action. » (effet non interprété (valeur ou portée ambiguë)) ; « Dans cet état, après qu'une cible attaque, saisit des cumuls de Nuage orageux en fonction du nombre d'unités de son équipe touchées par l'attaque. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque le Corbeau d'orage diurne, la Pousse centoculus ou la Brindille centoculus subit un coup fatal, les alliés saisissent un certain nombre de cumuls de Nuage orageux. » (effet conditionnel ou propre au boss : non interprété) ; « Si tous les cumuls de Nuage orageux sont saisis par les cibles alliées, cette unité subit une Rupture de faiblesse. » (effet conditionnel ou propre au boss : non interprété) ; « Si cette unité subit une Rupture de faiblesse, elle perd tous les cumuls de Nuage orageux et subit des DGT de foudre mineurs autant de fois qu'il y avait de cumuls. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-401501110",
+   "groupe": "Coups",
+   "titre": "Colère, déchirement du ciel éternel",
+   "jeu": "« Colère, déchirement du ciel éternel » (Skill05P2, phase 2, recharge 1, délai initial 1) — Inflige des DGT de foudre à toutes les cibles alliées et consomme un certain nombre de cumuls de Nuage orageux. Inflige des DGT de foudre mineurs à une cible alliée aléatoire autant de fois qu'il y a de cumuls consommés et guérit la Pousse centoculus et la Brindille centoculus. Ensuite, cette unité subit des DGT de foudre mineurs additionnels autant de fois qu'il y a de Nuages orageux saisis par les alliés. Élément : foudre. Cible : toute l'équipe. Paramètres du jeu : [3, 20] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-401501111",
+   "groupe": "Passifs et phases",
+   "titre": "Centoculus",
+   "jeu": "« Centoculus » (SkillP01, phases 1/2, recharge 1, délai initial 1) — Pendant ce combat, lorsque des DGT sont infligés au Corbeau d'orage diurne, à la Pousse centoculus ou à la Brindille centoculus, l'Avatar du ciel radiant et sublime perd un montant équivalent de PV. Lorsque le Corbeau d'orage diurne, la Pousse centoculus ou la Brindille centoculus subit un coup fatal, l'Avatar du ciel radiant et sublime subit des DGT de robustesse, tandis que la Pousse centoculus et la Brindille centoculus restaurent leurs PV et deviennent impossibles à cibler. Paramètres du jeu : [1.4, 1.2, 0.2, 5, 0.8, 120].",
+   "sim": "NON appliqué : « Pendant ce combat, lorsque des DGT sont infligés au Corbeau d'orage diurne, à la Pousse centoculus ou à la Brindille centoculus, l'Avatar du ciel radiant et sublime perd un montant équivalent de PV. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque le Corbeau d'orage diurne, la Pousse centoculus ou la Brindille centoculus subit un coup fatal, l'Avatar du ciel radiant et sublime subit des DGT de robustesse, tandis que la Pousse centoculus et la Brindille centoculus restaurent leurs PV et deviennent impossibles à cibler. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-401501112",
+   "groupe": "Passifs et phases",
+   "titre": "Tempête déchaînée",
+   "jeu": "« Tempête déchaînée » (SkillP02, phase 2, recharge 1, délai initial 1) — Lorsque la tempête fait rage, des Nuages orageux couvrent le champ de bataille. Lorsque le Corbeau d'orage diurne, la Pousse centoculus ou la Brindille centoculus subit un coup fatal alors que l'Avatar du ciel radiant et sublime n'est pas dans l'état Ionisation, réduit un certain nombre de cumuls de Nuage orageux et inflige des DGT de foudre mineurs à l'Avatar du ciel radiant et sublime. Paramètres du jeu : [0.75, 0.005, 1, 3, 5].",
+   "sim": "NON appliqué : « Lorsque la tempête fait rage, des Nuages orageux couvrent le champ de bataille. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque le Corbeau d'orage diurne, la Pousse centoculus ou la Brindille centoculus subit un coup fatal alors que l'Avatar du ciel radiant et sublime n'est pas dans l'état Ionisation, réduit un certain nombre de cumuls de Nuage orageux et inflige des DGT de foudre mineurs à l'Avatar du ciel radiant et sublime. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-401501113",
+   "groupe": "Passifs et phases",
+   "titre": "SkillP03",
+   "jeu": "« SkillP03 » (SkillP03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.75, 1.25, 0.25, 0.75].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-401501114",
+   "groupe": "Coups",
+   "titre": "Soleil inflexible",
+   "jeu": "« Soleil inflexible » (SkillP04, phase 1, recharge 1, délai initial 1) — Lorsque le soleil brille, le champ de bataille est affecté par la Température. La Température augmente au début du tour de chaque unité. Les DGT infligés par les cibles alliées augmentent en fonction de la Température. Applique l'état Éruption solaire à toutes les cibles. Au début de leur tour, les cibles subissent des DGT de feu en fonction de la Température, ces DGT sont non mortels. La Température diminue lorsque le Corbeau d'orage diurne, la Pousse centoculus ou la Brindille centoculus subit un coup fatal. Paramètres du jeu : [0.05, 1, 0.01].",
+   "sim": "NON appliqué : « Lorsque le soleil brille, le champ de bataille est affecté par la Température. » (effet conditionnel ou propre au boss : non interprété) ; « Les DGT infligés par les cibles alliées augmentent en fonction de la Température. » (effet non interprété (valeur ou portée ambiguë)) ; « Applique l'état Éruption solaire à toutes les cibles. » (effet non interprété (valeur ou portée ambiguë)) ; « Au début de leur tour, les cibles subissent des DGT de feu en fonction de la Température, ces DGT sont non mortels. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-401501115",
+   "groupe": "Passifs et phases",
+   "titre": "SkillP05",
+   "jeu": "« SkillP05 » (SkillP05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0, 40, 0.3, 1].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-401501116",
+   "groupe": "Coups",
+   "titre": "Cendres des rives opposées",
+   "jeu": "« Cendres des rives opposées » (Skill01P3, phase 3, recharge 1, délai initial 1) — Guérit l'Os ethmoïde languide et inflige un montant fixe de DGT imaginaires massifs à une cible alliée désignée, puis lui applique Putréfaction. Putréfaction est cumulable. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [1, 500, 600, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Guérit l'Os ethmoïde languide et inflige un montant fixe de DGT imaginaires massifs à une cible alliée désignée, puis lui applique Putréfaction. » (effet non interprété (valeur ou portée ambiguë)) ; « Putréfaction est cumulable. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-401501117",
+   "groupe": "Coups",
+   "titre": "Extinction de l'étoile déchaînée",
+   "jeu": "« Extinction de l'étoile déchaînée » (Skill02P3, phase 3, recharge 1, délai initial 1) — Guérit l'Os lacrymal séché et inflige un montant fixe de DGT imaginaires massifs à toutes les cibles. Les DGT sont répartis de manière équitable entre les cibles. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [2, 3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2 (réparti entre les cibles), réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-401501118",
+   "groupe": "Passifs et phases",
+   "titre": "Œil de la Terreur",
+   "jeu": "« Œil de la Terreur » (Skill03P3, phase 3, recharge 1, délai initial 1) — Entre dans l'état Viennent les marées noires. Utilise Cendres destructrices de la chute des dieux lors de la prochaine action et guérit l'Os ethmoïde languide et l'Os lacrymal séché. Paramètres du jeu : [0.5].",
+   "sim": "NON appliqué : « Entre dans l'état Viennent les marées noires. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Cendres destructrices de la chute des dieux lors de la prochaine action et guérit l'Os ethmoïde languide et l'Os lacrymal séché. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-401501119",
+   "groupe": "Coups",
+   "titre": "Cendres destructrices de la chute des dieux",
+   "jeu": "« Cendres destructrices de la chute des dieux » (Skill04P3, phase 3, recharge 1, délai initial 1) — Inflige un montant fixe de DGT imaginaires massifs à toutes les cibles et guérit l'Os ethmoïde languide et l'Os lacrymal séché. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-401501120",
+   "groupe": "Passifs et phases",
+   "titre": "Vestiges",
+   "jeu": "« Vestiges » (SkillP06, phase 3, recharge 1, délai initial 1) — Au cours de ce combat, après avoir infligé des DGT à l'Os ethmoïde languide ou à l'Os lacrymal séché, Le Décimateur, Karma d'orage diurne, Œil du crépuscule perd un montant équivalent de PV. Lorsque l'Os ethmoïde languide ou l'Os lacrymal séché subit un coup fatal, Le Décimateur, Karma d'orage diurne, Œil du crépuscule subit des DGT de robustesse, tandis que l'Os ethmoïde languide ou l'Os lacrymal séché restaure ses PV et devient impossible à cibler. Paramètres du jeu : [2, 1.2, 120, 1.4, 1.4].",
+   "sim": "NON appliqué : « Lorsque l'Os ethmoïde languide ou l'Os lacrymal séché subit un coup fatal, Le Décimateur, Karma d'orage diurne, Œil du crépuscule subit des DGT de robustesse, tandis que l'Os ethmoïde languide ou l'Os lacrymal séché restaure ses PV et devient impossible à cibler. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-401501121",
+   "groupe": "Coups",
+   "titre": "Marée noire",
+   "jeu": "« Marée noire » (SkillP07, phase 3, recharge 1, délai initial 1) — Ajoute la Marée noire à l'ordre d'action. Chaque fois que la Marée noire agit, applique Putréfaction à toutes les cibles. La valeur de Putréfaction est cumulable. Lorsqu'une cible subit un coup fatal, elle entre dans l'état Corrosion des marées. Lorsque toutes les cibles sont dans l'état Corrosion des marées ou à terre, le combat se termine par une défaite. Paramètres du jeu : [300, 1, 30, 0.8, 130, 150].",
+   "sim": "NON appliqué : « Chaque fois que la Marée noire agit, applique Putréfaction à toutes les cibles. » (effet conditionnel ou propre au boss : non interprété) ; « La valeur de Putréfaction est cumulable. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsqu'une cible subit un coup fatal, elle entre dans l'état Corrosion des marées. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque toutes les cibles sont dans l'état Corrosion des marées ou à terre, le combat se termine par une défaite. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-401501122",
+   "groupe": "Coups",
+   "titre": "Marées profondes",
+   "jeu": "« Marées profondes » (SkillP09, phase 3, recharge 1, délai initial 1) — Pendant ce combat, tous les DGT infligés par Le Décimateur, Karma d'orage diurne, Œil du crépuscule infligent des DGT fixes en fonction du taux de synchronisation de la Marée noire. Après qu'une cible alliée attaque, inflige des DGT réels en fonction du taux de synchronisation de la Marée noire, ces DGT sont non mortels. Lorsque Le Décimateur, Karma d'orage diurne, Œil du crépuscule et la Marée noire agissent, le taux de synchronisation de la Marée noire augmente. Lorsque l'Os ethmoïde languide ou l'Os lacrymal séché est éliminé, le taux de synchronisation de la Marée noire diminue. Paramètres du jeu : [2.8, 16, 0.6, 1, 0.0007, 1].",
+   "sim": "NON appliqué : « Pendant ce combat, tous les DGT infligés par Le Décimateur, Karma d'orage diurne, Œil du crépuscule infligent des DGT fixes en fonction du taux de synchronisation de la Marée noire. » (effet conditionnel ou propre au boss : non interprété) ; « Après qu'une cible alliée attaque, inflige des DGT réels en fonction du taux de synchronisation de la Marée noire, ces DGT sont non mortels. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque Le Décimateur, Karma d'orage diurne, Œil du crépuscule et la Marée noire agissent, le taux de synchronisation de la Marée noire augmente. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque l'Os ethmoïde languide ou l'Os lacrymal séché est éliminé, le taux de synchronisation de la Marée noire diminue. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-401501123",
+   "groupe": "Passifs et phases",
+   "titre": "SkillP08",
+   "jeu": "« SkillP08 » (SkillP08, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [4, 1, 2, 0, 0, 4].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-401501124",
+   "groupe": "Passifs et phases",
+   "titre": "SkillP10",
+   "jeu": "« SkillP10 » (SkillP10, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 0.5, 20, 0, 0, 40].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

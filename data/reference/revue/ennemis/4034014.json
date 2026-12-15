@@ -1,0 +1,130 @@
+{
+ "id": "4034014",
+ "nom": "Voleur de flammes de la lame des ténèbres",
+ "groupe": "Fiction pure — Fiction devenue réalité",
+ "sous": "Apparaît dans : Fiction pure « Régularité structurelle » ; Fiction pure « Récit subjectif » ; Fiction pure « Mots imaginaires » ; Fiction pure « Fiction devenue réalité ».",
+ "maj": "2026-12-15",
+ "resume": "petit boss (niveaux 75, 85) présent dans Fiction pure. Modélisé à la main dans boss.json. 10 capacités. Bilan de la fiche : 1 exact, 11 approché, 0 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : LittleBoss (petit boss). Niveaux 75, 85 (valeurs données pour le niveau 85) : PV 1 444 452, ATQ 425,3, DÉF 1050, VIT 158,4, robustesse 240, RÉS aux effets 40 %, RÉS aux contrôles STAT_CTRL_Frozen 75 %, STAT_Confine 75 %, STAT_Entangle 75 %. Faiblesses : glace, foudre, quantique. RÉS élémentaires (hors faiblesses) : physique 20 %, feu 20 %, vent 20 %, imaginaire 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W4_FireProwler_00_AI_FantasticStory.json.",
+   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : reducCumuls, invocAttaque, simule, aRelever) ; l'IA lue dans le jeu ne le pilote pas.",
+   "statut": "approche",
+   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
+   "source": "data/modes/boss.json"
+  },
+  {
+   "cle": "coup-403401401",
+   "groupe": "Coups",
+   "titre": "Tempête de la mort",
+   "jeu": "« Tempête de la mort » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à une cible désignée et aux cibles adjacentes. Élément : physique. Cible : une cible et ses voisines. Paramètres du jeu : [4, 2, 0, 8, 0.05] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-403401402",
+   "groupe": "Coups",
+   "titre": "Destin déclinant",
+   "jeu": "« Destin déclinant » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à toutes les cibles. Convertit une partie des PV réduits des cibles attaquées en Corrosion. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Convertit une partie des PV réduits des cibles attaquées en Corrosion. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-403401403",
+   "groupe": "Passifs et phases",
+   "titre": "Croisée des chemins",
+   "jeu": "« Croisée des chemins » (Skill03, recharge 1, délai initial 1) — Fait entrer le Réceptacle d'anéantissement dans l'état Rituel partagé. Utilise Lamentation des ténèbres dans un certain nombre de tours. Paramètres du jeu : [0].",
+   "sim": "NON appliqué : « Fait entrer le Réceptacle d'anéantissement dans l'état Rituel partagé. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Lamentation des ténèbres dans un certain nombre de tours. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-403401404",
+   "groupe": "Passifs et phases",
+   "titre": "Lamentation des ténèbres",
+   "jeu": "« Lamentation des ténèbres » (Skill06, recharge 1, délai initial 1) — Lance Tempête de la mort ou Destin déclinant en synchronisation avec les Réceptacles d'anéantissement au cours d'une ATQ conjointe. Puis, absorbe les Réceptacles d'anéantissement, ce qui soigne cette unité et lui accorde de la Puissance de la calamité. Paramètres du jeu : []. Énergie donnée à l'allié touché : 10.",
+   "sim": "NON appliqué : « Lance Tempête de la mort ou Destin déclinant en synchronisation avec les Réceptacles d'anéantissement au cours d'une ATQ conjointe. » (effet non interprété (valeur ou portée ambiguë)) ; « Puis, absorbe les Réceptacles d'anéantissement, ce qui soigne cette unité et lui accorde de la Puissance de la calamité. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-403401405",
+   "groupe": "Passifs et phases",
+   "titre": "Lamentation silencieuse",
+   "jeu": "« Lamentation silencieuse » (Skill04, phase 1, recharge 1, délai initial 1) — Obtient de la Puissance de la calamité et entre dans l'état Lamentation silencieuse. Utilise Départ sans larmes lors de la prochaine action. Paramètres du jeu : [8, 0, 1.5]. Énergie donnée à l'allié touché : 15.",
+   "sim": "NON appliqué : « Obtient de la Puissance de la calamité et entre dans l'état Lamentation silencieuse. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Départ sans larmes lors de la prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-403401406",
+   "groupe": "Coups",
+   "titre": "Souffrance inévitable",
+   "jeu": "« Souffrance inévitable » (Skill05, recharge 1, délai initial 1) — Consomme tous les cumuls de Puissance de la calamité et inflige plusieurs instances de DGT physiques mineurs à toutes les cibles, puis des DGT physiques mineurs à toutes les cibles. Paramètres du jeu : [1, 1, 3]. Énergie donnée à l'allié touché : 15.",
+   "sim": "NON appliqué : « Consomme tous les cumuls de Puissance de la calamité et inflige plusieurs instances de DGT physiques mineurs à toutes les cibles, puis des DGT physiques mineurs à toutes les cibles. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-403401407",
+   "groupe": "Coups",
+   "titre": "Départ sans larmes",
+   "jeu": "« Départ sans larmes » (Skill07, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à toutes les cibles et consomme tous les cumuls de Puissance de la calamité pour infliger plusieurs instances de DGT physiques mineurs supplémentaires. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [1, 0.4, 3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-403401408",
+   "groupe": "Passifs et phases",
+   "titre": "Douleur de la séparation",
+   "jeu": "« Douleur de la séparation » (PassiveSkill01, recharge 1, délai initial 1) — Lors de l'utilisation de Tempête de la mort ou de Destin déclinant, consomme des PV pour invoquer un Réceptacle d'anéantissement et convertit les PV consommés en Tourment enchaîné. Si le Réceptacle d'anéantissement invoqué par cette attaque est éliminé, inflige des DGT physiques supplémentaires à cette unité. Lorsque cette unité utilise à nouveau Tempête de la mort ou Destin déclinant, le Réceptacle d'anéantissement invoqué par cette capacité attaque en même temps que cette unité. Puis, cette unité absorbe le Réceptacle d'anéantissement, ce qui restaure les PV convertis en Tourment enchaîné et accorde de la Puissance de la calamité à cette unité. Paramètres du jeu : [100, 16].",
+   "sim": "« Lors de l'utilisation de Tempête de la mort ou de Destin déclinant, consomme des PV pour invoquer un Réceptacle d'anéantissement et convertit les PV consommés en Tourment enchaîné. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Si le Réceptacle d'anéantissement invoqué par cette attaque est éliminé, inflige des DGT physiques supplémentaires à cette unité. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque cette unité utilise à nouveau Tempête de la mort ou Destin déclinant, le Réceptacle d'anéantissement invoqué par cette capacité attaque en même temps que cette unité. » (effet conditionnel ou propre au boss : non interprété) ; « Puis, cette unité absorbe le Réceptacle d'anéantissement, ce qui restaure les PV convertis en Tourment enchaîné et accorde de la Puissance de la calamité à cette unité. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-403401409",
+   "groupe": "Passifs et phases",
+   "titre": "Sacrifice perdu",
+   "jeu": "« Sacrifice perdu » (PassiveSkill02, phase 1, recharge 1, délai initial 1) — Lorsque le nombre de cumuls de Puissance de la calamité n'est pas de 0, si un Réceptacle d'anéantissement subit un coup fatal, consomme immédiatement 1 cumul de Puissance de la calamité. Paramètres du jeu : [0.6, 0.8, 0.3, 1, 0.2].",
+   "sim": "NON appliqué : « Lorsque le nombre de cumuls de Puissance de la calamité n'est pas de 0, si un Réceptacle d'anéantissement subit un coup fatal, consomme immédiatement 1 cumul de Puissance de la calamité. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-403401410",
+   "groupe": "Passifs et phases",
+   "titre": "Irrévocabilité des adieux",
+   "jeu": "« Irrévocabilité des adieux » (PassiveSkill03, recharge 1, délai initial 1) — Reçoit un certain nombre de cumuls de réduction de DGT, ce qui réduit les DGT subis par cette unité. Perd 1 cumul après la défaite d'1 Réceptacle d'anéantissement. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Reçoit un certain nombre de cumuls de réduction de DGT, ce qui réduit les DGT subis par cette unité. » (effet non interprété (valeur ou portée ambiguë)) ; « Perd 1 cumul après la défaite d'1 Réceptacle d'anéantissement. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

@@ -1,0 +1,268 @@
+{
+  "id": "8002",
+  "nom": "Pionnier·ère Destruction",
+  "cleSim": "mcdestru",
+  "maj": "2026-12-15",
+  "resume": "DPS physique à Rupture : l'ATQ monte à chaque Rupture (2 cumuls), compétence et ultime en zone. Corrigé : adjacents de la compétence (125 %), robustesse de l'ultime et DÉF de A4 en double. Mode de l'ultime figé sur Home run final.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Coup d'adieu",
+      "jeu": "100 % de l'ATQ (niveau 6) sur un ennemi. Énergie +20, robustesse 30 (10).",
+      "sim": "hit(ATQ × 1, robustesse 10), +1 PC, énergie +20 ; E4 : CRIT +25 % sur un ennemi en Rupture.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 800201",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Home run final",
+      "jeu": "125 % de l'ATQ sur l'ennemi désigné et sur les adjacents (même valeur). A6 : +25 % sur la cible principale. Énergie +30, robustesse 60 / 30 (20 / 10).",
+      "sim": "hit(ATQ × 1,25 × 1,25, adjacents × 1,25, robustesse 20 / 10), énergie +30.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : les adjacents recevaient 100 % de l'ATQ au lieu de 125 %.",
+      "source": "AvatarSkillConfig 800202",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.25,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse retirée (cible)",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Lançeur·se de poussière d'étoile",
+      "jeu": "Au choix : Frappe écrasante : Coup d'adieu, 450 % de l'ATQ sur un ennemi (robustesse 90, affichage 30) ; ou Home run final, 270 % sur la cible et 162 % sur les adjacents (robustesse 60 / 60, affichage 20 / 20). A6 : +25 % sur la cible principale du Home run. Énergie max 120.",
+      "sim": "mcdUlt : toujours Home run final : hit(ATQ × 2,7 × 1,25, adjacents 1,62), robustesse 20 / 20 / 20, énergie remise à 5.",
+      "statut": "approche",
+      "note": "Le mode est figé sur Home run final : sur une cible unique, Coup d'adieu (450 %) serait plus fort que le Home run (270 % × 1,25 = 337 %). Corrigé le 2026-12-15 : robustesse de la cible 30 → 20.",
+      "source": "AvatarSkillConfig 800203 / 800208 / 800209",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur de la cible (Home run)",
+          "defaut": 2.7,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult2",
+          "lib": "Multiplicateur des adjacents",
+          "defaut": 1.62,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée (tous)",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Pickoff parfait",
+      "jeu": "ATQ +20 % à chaque Rupture de faiblesse infligée, 2 cumuls max.",
+      "sim": "surRupture : ruptN +1 (2 max) ; ATQ de base × (1 + 0,2 × ruptN).",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "ATQ par cumul",
+          "defaut": 0.2,
+          "unite": "× ATQ de base"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Troisième prise immortelle",
+      "jeu": "Soigne tous les alliés de 15 % de leurs PV max.",
+      "sim": "TECHNIQUES.mcdestru : heal(15 % PV max) à tous.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Élan de la bataille",
+      "jeu": "+15 énergie au début du combat.",
+      "sim": "make : energy 60 + 15.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "Énergie de départ gagnée",
+          "defaut": 15,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Ténacité",
+      "jeu": "Chaque cumul du talent : DÉF +10 %.",
+      "sim": "surRupture : df +0,1 × DÉF de base par cumul.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le bonus s'appliquait aussi sans la trace (ligne en double) ; il n'est plus donné qu'avec la trace.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "DÉF par cumul",
+          "defaut": 0.1,
+          "unite": "× DÉF de base"
+        }
+      ]
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Soif d'en découdre",
+      "jeu": "DGT sur la cible principale +25 % avec la compétence ou l'ultime Home run final.",
+      "sim": "soif = 1,25 sur compétence et ultime (cible principale).",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "Multiplicateur sur la cible principale",
+          "defaut": 1.25,
+          "unite": "×"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "ATQ +28 %, PV +18 %, DÉF +12,5 %.",
+      "sim": "Stats du profil.",
+      "statut": "info",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Étoile tombée du ciel",
+      "jeu": "Ennemis vaincus par l'ultime : +10 énergie (1 fois par attaque).",
+      "sim": "Absent (les ennemis vaincus par l'ultime ne sont pas suivis).",
+      "statut": "absent",
+      "note": "Effet faible : l'énergie de l'ultime est remise à 5 puis gagnée par les attaques.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — À son corps défendant",
+      "jeu": "Attaquer des ennemis à faiblesse physique : restaure 5 % de l'ATQ en PV.",
+      "sim": "Absent.",
+      "statut": "absent",
+      "note": "Soin faible, sans effet sur les DGT.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Un chuchotement pour seul guide",
+      "jeu": "Compétence +2 (15), talent +2 (15).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Regard destructeur",
+      "jeu": "CRIT +25 % contre un ennemi en Rupture.",
+      "sim": "cr_bonus +0,25 si s.broken.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "CRIT en plus",
+          "defaut": 0.25,
+          "unite": "× CRIT"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Un espoir de survie",
+      "jeu": "Ultime +2 (15), ATQ normale +1 (10).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Une volonté de pionnier",
+      "jeu": "Le talent se déclenche aussi quand il élimine un ennemi.",
+      "sim": "Absent (aucun ennemi n'est suivi comme éliminé).",
+      "statut": "absent",
+      "note": "Effet faible : une seule cible principale dans le simulateur.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 120. +20 ATQ normale, +30 compétence, 5 après l'ultime.",
+      "sim": "départ 75 (60 + 15), ecost 120.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "100.",
+      "sim": "Table des VIT : 100.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    }
+  ]
+}

@@ -1,0 +1,449 @@
+{
+  "id": "1508",
+  "nom": "Rin Tohsaka",
+  "cleSim": "rin",
+  "maj": "2026-12-15",
+  "resume": "Mage quantique qui accumule de la Puissance minérale à chaque PC dépensé ou gagné et la libère en compétence renforcée ; augmente la limite de PC et les DGT CRIT des alliés. Corrigé : E1 (Gemmes), E4 (cumul), E6 (PÉN) et énergie / durées exposées.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Bajiquan",
+      "jeu": "100 % de l'ATQ (niveau 6) sur un ennemi.",
+      "sim": "hit(ATQ × 1, robustesse 10), +1 PC, énergie +20.",
+      "statut": "exact",
+      "note": "Énergie et robustesse : table de compétences du jeu absente pour Rin, valeurs standard utilisées.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Épée ornée Zelretch",
+      "jeu": "180 % de l'ATQ (niveau 10) sur un ennemi.",
+      "sim": "Utilisée quand il y a des PC et que la version renforcée n'est pas possible : hit(ATQ × 1,8, robustesse 20), +30 % DGT à E2, énergie +30.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp-renforcee",
+      "groupe": "Compétences",
+      "titre": "Compétence renforcée — Seconde expérience magique",
+      "jeu": "90 % de l'ATQ sur tous, puis consomme 3 Puissance minérale pour 90 % sur un ennemi aléatoire, jusqu'à 33 fois. Si les PC > 2 : les consomme jusqu'à 2, +2 Puissance par PC. Conditions : Puissance ≥ 15 ou PC ≥ 7.",
+      "sim": "hit(ATQ × 0,9, AOE 20) ; conversion PC > 2 en Puissance (+2) ; boucle 3 Puissance → 0,9 × ATQ (aléatoire, robustesse 2), 33 max ; énergie +30 ; A4 : VIT +20 %.",
+      "statut": "exact",
+      "note": "Énergie et robustesse supposées (30 / 20 / 2) : valeurs non trouvées dans la table du jeu. Les 4 PC gagnés par Rin à la technique ne sont pas concernés.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comp-renforcee.mult",
+          "lib": "Multiplicateur (tous)",
+          "defaut": 0.9,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp-renforcee.mult2",
+          "lib": "Multiplicateur de chaque instance",
+          "defaut": 0.9,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp-renforcee.cout",
+          "lib": "Puissance par instance",
+          "defaut": 3,
+          "unite": "Puissance"
+        },
+        {
+          "cle": "comp-renforcee.instances",
+          "lib": "Instances maximales",
+          "defaut": 33,
+          "unite": "instances"
+        },
+        {
+          "cle": "comp-renforcee.conversion",
+          "lib": "Puissance gagnée par PC converti",
+          "defaut": 2,
+          "unite": "Puissance"
+        },
+        {
+          "cle": "comp-renforcee.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp-renforcee.robustesse",
+          "lib": "Robustesse retirée (tous)",
+          "defaut": 20,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "comp-renforcee.robustesse2",
+          "lib": "Robustesse par instance",
+          "defaut": 2,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — An Gal Ta Ki Gal Šè",
+      "jeu": "600 % de l'ATQ sur un ennemi, 200 % sur les autres. +1 PC pour les alliés. DGT subis par tous les ennemis +20 % pendant 3 tours.",
+      "sim": "rinUlt : hit(ATQ × 6, adjacents × 2 / 6), +1 PC, g.rinVuln = 3 (vulnérabilité 20 %), A6 : +12 Puissance (E6 : 24), E6 : tour supplémentaire (av = 0).",
+      "statut": "approche",
+      "note": "À E6 le texte donne « 24 Puissance » en plus de A6 (12) : le simulateur remplace 12 par 24 (lecture à confirmer en jeu).",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur (cible)",
+          "defaut": 6.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult2",
+          "lib": "Multiplicateur (autres)",
+          "defaut": 2.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "DGT subis par les ennemis",
+          "defaut": 0.2,
+          "unite": "× DGT"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée de la vulnérabilité",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée (cible)",
+          "defaut": 30,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "ult.robustesse2",
+          "lib": "Robustesse retirée (autres)",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Magie minérale",
+      "jeu": "20 Puissance minérale à l'entrée en combat. Un allié qui consomme ou récupère des PC : DGT CRIT +70 % 2 tours ; Rin gagne 1 Puissance par PC. Puissance ≥ 15 ou PC ≥ 7 : compétence renforcée.",
+      "sim": "rinPC() : +1 Puissance et buff rinCd ; hit() : DGT CRIT +0,7 × cumuls ; départ pm = 20.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.depart",
+          "lib": "Puissance au départ",
+          "defaut": 20,
+          "unite": "Puissance"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "DGT CRIT de l'allié",
+          "defaut": 0.7,
+          "unite": "× DGT CRIT"
+        },
+        {
+          "cle": "talent.duree",
+          "lib": "Durée du bonus",
+          "defaut": 2,
+          "unite": "tours"
+        },
+        {
+          "cle": "talent.valeur2",
+          "lib": "Puissance par PC",
+          "defaut": 1,
+          "unite": "Puissance"
+        },
+        {
+          "cle": "talent.seuil",
+          "lib": "Puissance pour la compétence renforcée",
+          "defaut": 15,
+          "unite": "Puissance"
+        },
+        {
+          "cle": "talent.seuil2",
+          "lib": "PC pour la compétence renforcée",
+          "defaut": 7,
+          "unite": "PC"
+        }
+      ]
+    },
+    {
+      "cle": "talent2",
+      "groupe": "Compétences",
+      "titre": "Talent — Style Tohsaka libre",
+      "jeu": "Après la compétence d'Archer (Caladbolg II) : s'il reste ≤ 3 PC (ou 5 lancers pendant Connexion de circuits), Rin et Archer lancent une ATQ conjointe sur tous : 300 % chacun, +4 PC. 1 fois par tour de Rin.",
+      "sim": "hit() : si Archer lance sa compétence avec PC ≤ 3 et que la conjointe n'a pas été faite : hit(Rin × 3) + hit(Archer × 3) AOE 20, +4 PC.",
+      "statut": "approche",
+      "note": "La condition « 5 lancers actifs de Caladbolg II pendant Connexion de circuits » n'est pas modélisée.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur de Rin",
+          "defaut": 3.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.mult2",
+          "lib": "Multiplicateur d'Archer",
+          "defaut": 3.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.pc",
+          "lib": "PC accordés",
+          "defaut": 4,
+          "unite": "PC"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Conversion de charge",
+      "jeu": "+10 Puissance minérale au début du prochain combat.",
+      "sim": "TECHNIQUES.rin : pm +10.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.valeur",
+          "lib": "Puissance gagnée",
+          "defaut": 10,
+          "unite": "Puissance"
+        }
+      ]
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Prestance élégante",
+      "jeu": "Limite de PC +2. À l'entrée en combat : ATQ de Rin +150 %, PÉN quantique +15 % (Archer aussi s'il est dans l'équipe).",
+      "sim": "make : atk +1,5 × ATQ de base, spMax +2 ; hit() : res_pen +0,15 pour Rin et Archer ; Archer : ATQ +150 % à son 1er coup.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "PÉN quantique",
+          "defaut": 0.15,
+          "unite": "× PÉN"
+        },
+        {
+          "cle": "a2.valeur2",
+          "lib": "ATQ gagnée à l'entrée",
+          "defaut": 1.5,
+          "unite": "× ATQ de base"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Grâce féminine",
+      "jeu": "À l'entrée en combat et après la compétence renforcée : VIT +20 % pendant 3 tours.",
+      "sim": "changerVit(+20 %) au départ et après chaque compétence renforcée, 3 tours.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "VIT en plus",
+          "defaut": 0.2,
+          "unite": "× VIT de base"
+        }
+      ]
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Prospérité et abondance",
+      "jeu": "À l'ultime : +12 Puissance minérale.",
+      "sim": "rinUlt : pm +12 (24 à E6).",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "Puissance gagnée",
+          "defaut": 12,
+          "unite": "Puissance"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "DGT CRIT +37,3 %, ATQ +18 %, DGT quantiques +8 %.",
+      "sim": "Stats du profil.",
+      "statut": "info",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Apprentie de Zelretch",
+      "jeu": "Si une compétence renforcée consomme ≥ 30 Puissance : gagne autant de Gemmes obscures. Avec des Gemmes : compétence renforcée sans condition, qui consomme toutes les Gemmes, sans conversion de PC ni Puissance consommée.",
+      "sim": "À E1 : si Puissance consommée ≥ 30 → a.gemmes ; au tour suivant, compétence renforcée avec les Gemmes comme réserve (instances = Gemmes / 3), sans conversion de PC ni baisse de Puissance.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-15 : E1 ajouté. Lecture à confirmer en jeu : les Gemmes sont utilisées comme réserve pour les instances (le texte ne précise pas le nombre d'instances).",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.seuil",
+          "lib": "Puissance consommée minimale",
+          "defaut": 30,
+          "unite": "Puissance"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Voyageuse dimensionnelle",
+      "jeu": "DGT de compétence de Rin +30 %. DGT de compétence de tous les alliés à 130 %.",
+      "sim": "dmg_bonus +0,3 sur les compétences de Rin ; hit() : extra2 × 1,3 pour les compétences des autres alliés.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "DGT de compétence en plus",
+          "defaut": 0.3,
+          "unite": "× DGT"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Guerre du Saint Graal : Monument de la victoire",
+      "jeu": "Compétence +2 (15), ATQ normale +1 (10).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Démon rouge : Triple vitesse",
+      "jeu": "Le bonus de DGT CRIT du talent se cumule jusqu'à 2 fois.",
+      "sim": "rinPC : rinCdN jusqu'à 2 ; hit() : DGT CRIT 0,7 × rinCdN.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le cumul à 2 n'existait pas (bonus toujours simple).",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.cumuls",
+          "lib": "Cumuls maximum",
+          "defaut": 2,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Faveur de la déesse de Vénus",
+      "jeu": "Ultime +2 (15), talent +2 (15).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Enfin réussi !",
+      "jeu": "PÉN de RÉS tous types de Rin +20 %. À l'ultime : 24 Puissance minérale et 1 tour supplémentaire.",
+      "sim": "make : resPen +0,2 ; rinUlt : Puissance +24, a.av = 0 (tour supplémentaire).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : PÉN +20 % ajoutée (absente).",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Puissance à l'ultime",
+          "defaut": 24,
+          "unite": "Puissance"
+        },
+        {
+          "cle": "e6.valeur2",
+          "lib": "PÉN de RÉS",
+          "defaut": 0.2,
+          "unite": "× PÉN"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 160. +20 ATQ normale, +30 compétence, 5 après l'ultime.",
+      "sim": "départ 80, ecost 160.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "102.",
+      "sim": "Table des VIT : 102.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+ "id": "801314504",
+ "nom": "Moteur d'antimatière",
+ "groupe": "Autres ennemis (mondes)",
+ "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
+ "maj": "2026-12-15",
+ "resume": "élite (niveaux 90) hors modes (monde / donjon). Joue ses capacités selon son fichier d'IA (Monster_AML_Boss_00_Part2_AI_IF.json). 10 capacités. Bilan de la fiche : 3 exact, 2 approché, 7 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). Niveaux 90 (valeurs données pour le niveau 90) : PV 831 514, ATQ 729,1, DÉF 1100, VIT 118,8, robustesse 140, RÉS aux effets 30 %, RÉS aux contrôles STAT_CTRL 100 %. Faiblesses : physique, feu, glace, vent. RÉS élémentaires (hors faiblesses) : foudre 40 %, quantique 60 %, imaginaire 60 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_AML_Boss_00_Part2_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag, PartEntity0:_Part1_Alive, PartEntity0:_Part3_Alive, PartEntity1:AML_Boss_00_Part_EnhancementLevel, PartEntity3:AML_Boss_00_Part_EnhancementLevel). Règles : UseSkill08 (score 0.5) — AIFlag == 1 ET PartEntity0:_Part3_Alive == 1 ET NON (drapeau Break (PartEntity3)) ET PartEntity3:AML_Boss_00_Part_EnhancementLevel <= 1 : utilise « Frappe de calamité » || UseSkill08_2 (score 0.5) — AIFlag == 1 ET (PartEntity0:_Part3_Alive == 0 OU drapeau Break (PartEntity3) OU PartEntity3:AML_Boss_00_Part_EnhancementLevel == 2) : utilise « Annihilation totale » || UseSkill13 (score 0.5) — (AIFlag == 2 OU AIFlag == 4 OU AIFlag == 6) : utilise « Malédiction du jugement dernier » || UseSkill07 (score 0.5) — AIFlag == 3 ET PartEntity0:_Part1_Alive == 1 ET NON (drapeau Break (PartEntity1)) ET PartEntity1:AML_Boss_00_Part_EnhancementLevel <= 1 : utilise « Fission du vide » || UseSkill07_2 (score 0.5) — AIFlag == 3 ET (PartEntity0:_Part1_Alive == 0 OU drapeau Break (PartEntity1) OU PartEntity1:AML_Boss_00_Part_EnhancementLevel == 2) : utilise « Annihilation totale » || UseSkill10 (score 0.5) — (AIFlag == 5) : utilise « Annihilation totale » || UseSkill09 (score 0.5) — AIFlag == 1 ET PartEntity0:_Part1_Alive == 1 ET NON (drapeau Break (PartEntity1)) ET PartEntity1:AML_Boss_00_Part_EnhancementLevel <= 1 ET PartEntity0:_Part3_Alive == 1 ET NON (drapeau Break (PartEntity3)) ET PartEntity3:AML_Boss_00_Part_EnhancementLevel <= 1 : utilise « Boost du moteur » || UseSkill09_1 (score 0.5) — AIFlag == 1 ET PartEntity0:_Part1_Alive == 1 ET NON (drapeau Break (PartEntity1)) ET PartEntity1:AML_Boss_00_Part_EnhancementLevel <= 1 ET (PartEntity0:_Part3_Alive == 0 OU drapeau Break (PartEntity3) OU PartEntity3:AML_Boss_00_Part_EnhancementLevel == 2) : utilise « Fission du vide » || UseSkill09_2 (score 0.5) — AIFlag == 1 ET PartEntity0:_Part3_Alive == 1 ET NON (drapeau Break (PartEntity3)) ET PartEntity3:AML_Boss_00_Part_EnhancementLevel <= 1 ET (PartEntity0:_Part1_Alive == 0 OU drapeau Break (PartEntity1) OU PartEntity1:AML_Boss_00_Part_EnhancementLevel == 2) : utilise « Frappe de calamité » || UseSkill09_3 (score 0.5) — AIFlag == 1 ET (PartEntity0:_Part1_Alive == 0 OU drapeau Break (PartEntity1) OU PartEntity1:AML_Boss_00_Part_EnhancementLevel == 2) ET (PartEntity0:_Part3_Alive == 0 OU drapeau Break (PartEntity3) OU PartEntity3:AML_Boss_00_Part_EnhancementLevel == 2) : utilise « Annihilation totale » || UseSkill10 (score 0.5) — (AIFlag == 2) : utilise « Annihilation totale » || UseSkill13 (score 0.5) — (AIFlag == 3 OU AIFlag == 5) : utilise « Malédiction du jugement dernier » || … (3 autres décisions)",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage, une valeur initiale devinée) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "approche",
+   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_AML_Boss_00_Part2_AI_IF.json"
+  },
+  {
+   "cle": "passif-801314501",
+   "groupe": "Passifs et phases",
+   "titre": "Fission du vide",
+   "jeu": "« Fission du vide » (Skill07, phases 1/2, recharge 1, délai initial 1) — Applique l'état amélioré à la Main droite du désastre, augmentant son niveau de renforcement de 1. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Applique l'état amélioré à la Main droite du désastre, augmentant son niveau de renforcement de 1. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-801314502",
+   "groupe": "Passifs et phases",
+   "titre": "Frappe de calamité",
+   "jeu": "« Frappe de calamité » (Skill08, phases 1/2, recharge 1, délai initial 1) — Applique l'état amélioré à la Main gauche de l'aube, augmentant son niveau de renforcement de 1. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Applique l'état amélioré à la Main gauche de l'aube, augmentant son niveau de renforcement de 1. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801314503",
+   "groupe": "Coups",
+   "titre": "Boost du moteur",
+   "jeu": "« Boost du moteur » (Skill09, phase 2, recharge 1, délai initial 1) — Applique l'état amélioré à toutes les unités de son équipe (à l'exception de cette unité), augmentant leur niveau de renforcement de 1. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Applique l'état amélioré à toutes les unités de son équipe (à l'exception de cette unité), augmentant leur niveau de renforcement de 1. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801314504",
+   "groupe": "Coups",
+   "titre": "Annihilation totale",
+   "jeu": "« Annihilation totale » (Skill10, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT quantiques et des DGT imaginaires à une cible unique. Élément : quantique. Cible : une cible. Paramètres du jeu : [4.4] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
+   "sim": "DGT : ATQ de l'ennemi × 4,4, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801314505",
+   "groupe": "Coups",
+   "titre": "Précurseur de cataclysme",
+   "jeu": "« Précurseur de cataclysme » (Skill11, phase 2, recharge 1, délai initial 1) — Entre en état de charge. La prochaine action utilise « Apocalypse imminente » sur toutes les cibles. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « La prochaine action utilise « Apocalypse imminente » sur toutes les cibles. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801314506",
+   "groupe": "Coups",
+   "titre": "Apocalypse imminente",
+   "jeu": "« Apocalypse imminente » (Skill12, phase 2, recharge 1, délai initial 1) — Inflige des DGT quantiques et des DGT imaginaires à toutes les cibles. Après avoir attaqué, inflige aléatoirement une Fusion quantique ou imaginaire à toutes les cibles. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [5.6] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 5,6, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | NON appliqué : « Après avoir attaqué, inflige aléatoirement une Fusion quantique ou imaginaire à toutes les cibles. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801314507",
+   "groupe": "Coups",
+   "titre": "Malédiction du jugement dernier",
+   "jeu": "« Malédiction du jugement dernier » (Skill13, phases 1/2, recharge 1, délai initial 1) — Applique aléatoirement une Fusion quantique ou imaginaire à toutes les cibles. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Applique aléatoirement une Fusion quantique ou imaginaire à toutes les cibles. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801314508",
+   "groupe": "Coups",
+   "titre": "Infection de masse",
+   "jeu": "« Infection de masse » (Skill14, phase 2, recharge 1, délai initial 1) — Inflige des DGT quantiques et des DGT imaginaires à toutes les cibles. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [3.6] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 3,6, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801314509",
+   "groupe": "Coups",
+   "titre": "Collision oblitératrice",
+   "jeu": "« Collision oblitératrice » (SkillP01, phases 1/2, recharge 1, délai initial 1) — Lorsque cette unité utilise sa capacité et qu'une cible est affectée par Fusion quantique et Fusion imaginaire en même temps, dissipe ces deux effets et inflige des DGT quantiques et imaginaires mineurs avec de fortes chances d'appliquer Emprisonnement enchevêtré à la cible. Paramètres du jeu : [1.2, 1, 0.1, 0.3, 0.6, 0.5].",
+   "sim": "NON appliqué : « Lorsque cette unité utilise sa capacité et qu'une cible est affectée par Fusion quantique et Fusion imaginaire en même temps, dissipe ces deux effets et inflige des DGT quantiques et imaginaires mineurs avec de fortes chances d'appliquer Emprisonnement enchevêtré à la cible. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-801314510",
+   "groupe": "Passifs et phases",
+   "titre": "Mort simulée",
+   "jeu": "« Mort simulée » (SkillP02, phases 1/2, recharge 1, délai initial 1) — Entre dans l'état Mort simulée après avoir subi un coup fatal. Paramètres du jeu : []. Énergie donnée à l'allié touché : 15.",
+   "sim": "NON appliqué : « Entre dans l'état Mort simulée après avoir subi un coup fatal. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

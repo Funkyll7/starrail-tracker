@@ -1174,6 +1174,13 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
   - equipement.js optimiserMembre : tri à tour de rôle cône / relique / planaire ; temps écoulé → pas de croisement, meilleur de chaque liste ; chaque perso reçoit une tranche du temps restant (optimiserMembreMode `tranche`).
 - Profil (node --cpu-prof) : hit() ≈ 22 % du temps propre, le reste éparpillé ; pas d'optimisation locale faite (fichier modifié en parallèle).
 
+### 1.71.0 — Bestiaire complet, effets des ennemis
+- tools/generer_bestiaire.mjs : 570 fiches générées (666 ennemis distincts dans le bestiaire, 245 « Autres ennemis (mondes) »), les 96 relues à la main gardées.
+- assets/js/domain/sim/effets-ennemi.js : effets non-DGT des capacités ennemies lus dans le texte FR + params (MonsterSkillConfig n'a pas de champ structuré ; ConfigAbility a des valeurs hachées non décodées) : retard d'action (15 capacités), DÉF − (3), ralenti en passif (4), soin d'équipe (3), ATQ + sur soi (3) / un allié (1), Enchevêtrement = entrave ; chance × (1 − RÉS aux effets), durées en tours de la cible. ≈ 1 260 phrases d'effets non appliquées (indiquées dans les fiches).
+- IA : UseSequencedSkill interprété (1 407 entrées d'ennemis), FigureBoss (AIFlag 1 deviné) : 172 IA sur 185.
+- Persos hors compte : 23 fiches de plus à ce stade (relecture + corrections + PJ), travail en cours.
+- Mesures inchangées (MdC 20 cycles pour 12 réels, Fiction 112 032 pour 91 640).
+
 ## 9. Limites connues
 ### À vérifier en jeu (valeurs retenues le 2026-12-14, sources contradictoires)
 - Énergie de la compétence d'Asta et de Sampo : 30 au total (6 par coup × 5) gardé.

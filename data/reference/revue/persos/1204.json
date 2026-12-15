@@ -1,0 +1,365 @@
+{
+ "id": "1204",
+ "nom": "Jing Yuan",
+ "cleSim": "jingyuan",
+ "maj": "2026-12-15",
+ "resume": "DPS de suivi de l'Érudition (foudre) : le Seigneur de la foudre (VIT 60) frappe 3 fois par action, +2 / +3 frappes avec la compétence / l'ultime. Corrigé le 2026-12-15 : la technique donne maintenant aussi la VIT (+10 par frappe) et l'eidolon d'affinité Ex est codé (plafond 30 frappes, +6 / +12 sur 4 tours, +240 % de DGT sur les frappes du Seigneur). L'interprétation de l'Ex est à confirmer en jeu.",
+ "capacites": [
+  {
+   "cle": "atq",
+   "groupe": "Compétences",
+   "titre": "ATQ normale — Feux de la lumière",
+   "jeu": "DGT de foudre de 100 % de l'ATQ (140 % niv. 10 avec E3) sur 1 ennemi. +20 énergie, robustesse 10.",
+   "sim": "battle.js KITS.jingyuan / KITS.seigneur : 100 % ATQ, robustesse 10, +20 énergie, +1 PC ; E2 : DGT +20 % si actif.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 120401",
+   "params": [
+    {
+     "cle": "atq.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1.0,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "atq.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 20,
+     "unite": "énergie"
+    },
+    {
+     "cle": "atq.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 10,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "comp",
+   "groupe": "Compétences",
+   "titre": "Compétence — Zénith tonitruant",
+   "jeu": "100 % de l'ATQ sur tous les ennemis (125 % niv. 15) ; frappes du Seigneur +2 pour le tour suivant. Coûte 1 PC, +30 énergie, robustesse 10 par cible.",
+   "sim": "KITS.jingyuan.turn : 100 % AOE robustesse 10, seigneurFrappes(+2) (+6 en Ex), CRIT +10 % 2 tours (A6), +30 énergie.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 120402",
+   "params": [
+    {
+     "cle": "comp.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1.0,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "comp.cumuls",
+     "lib": "Frappes en plus du Seigneur",
+     "defaut": 2,
+     "unite": "frappes"
+    },
+    {
+     "cle": "comp.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 30,
+     "unite": "énergie"
+    },
+    {
+     "cle": "comp.robustesse",
+     "lib": "Robustesse par cible",
+     "defaut": 10,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "ult",
+   "groupe": "Compétences",
+   "titre": "Ultime — Porteur de lumière",
+   "jeu": "200 % de l'ATQ sur tous les ennemis (240 % niv. 15) ; frappes du Seigneur +3 pour le tour suivant. Coût 130 énergie, +5, robustesse 20 par cible.",
+   "sim": "jyUlt : 200 % AOE robustesse 20, seigneurFrappes(+3) (+12 en Ex), énergie remise à 5.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 120403",
+   "params": [
+    {
+     "cle": "ult.mult",
+     "lib": "Multiplicateur",
+     "defaut": 2.0,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "ult.cumuls",
+     "lib": "Frappes en plus du Seigneur",
+     "defaut": 3,
+     "unite": "frappes"
+    },
+    {
+     "cle": "ult.energie",
+     "lib": "Énergie après l'ultime",
+     "defaut": 5,
+     "unite": "énergie"
+    },
+    {
+     "cle": "ult.robustesse",
+     "lib": "Robustesse par cible",
+     "defaut": 20,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "talent",
+   "groupe": "Compétences",
+   "titre": "Talent — Annihilation du prana",
+   "jeu": "Invoque le Seigneur de la foudre en début de combat : VIT 60, 3 frappes par action (10 max). Chaque frappe (ATQ de suivi) : 66 % de l'ATQ (82,5 % niv. 15) sur un ennemi aléatoire, 25 % sur les adjacents. +1 frappe = +10 VIT ; après son action, VIT et frappes reviennent à la base. Il disparaît si Jing Yuan tombe.",
+   "sim": "KITS.seigneur.turn : n frappes de 66 % sur une cible aléatoire + 25 % aux autres (50 % avec E1), robustesse 5 ; VIT 60 + 10 par frappe au-delà de 3 ; retour à 3 frappes après l'action.",
+   "statut": "exact",
+   "note": "Les 3 cibles du modèle sont toujours présentes (ennemis restants non suivis).",
+   "source": "texte du jeu ; AvatarSkillConfig 120404",
+   "params": [
+    {
+     "cle": "talent.mult",
+     "lib": "Multiplicateur par frappe",
+     "defaut": 0.66,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "talent.valeur",
+     "lib": "Part sur les adjacents",
+     "defaut": 0.25,
+     "unite": "fraction"
+    },
+    {
+     "cle": "talent.plafond",
+     "lib": "Frappes max",
+     "defaut": 10,
+     "unite": "frappes"
+    },
+    {
+     "cle": "talent.vit",
+     "lib": "VIT par frappe en plus",
+     "defaut": 10,
+     "unite": "VIT"
+    },
+    {
+     "cle": "talent.robustesse",
+     "lib": "Robustesse par frappe",
+     "defaut": 5,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "technique",
+   "groupe": "Compétences",
+   "titre": "Technique — Invocation d'esprit",
+   "jeu": "Les frappes du Seigneur augmentent de 3 au début du combat suivant.",
+   "sim": "Table des techniques : seigneurFrappes(+3), VIT du Seigneur +30 (corrigé).",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : les frappes étaient ajoutées sans la VIT (+10 par frappe), puis la VIT tombait à 30 après la première action.",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "technique.cumuls",
+     "lib": "Frappes en plus",
+     "defaut": 3,
+     "unite": "frappes"
+    }
+   ]
+  },
+  {
+   "cle": "a2",
+   "groupe": "Traces",
+   "titre": "Trace A2 — Choc de la bataille",
+   "jeu": "Si le Seigneur a ≥ 6 frappes pour son prochain tour : DGT CRIT +25 % à ce tour.",
+   "sim": "cd_bonus +25 % si n ≥ 6 (T(j,1)).",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "a2.valeur",
+     "lib": "DGT CRIT en plus",
+     "defaut": 0.25,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "a4",
+   "groupe": "Traces",
+   "titre": "Trace A4 — Savante providence",
+   "jeu": "+15 énergie au début du combat.",
+   "sim": "Énergie de départ 80 (65 + 15).",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "a6",
+   "groupe": "Traces",
+   "titre": "Trace A6 — Maréchal de guerre",
+   "jeu": "Taux CRIT +10 % pendant 2 tours après la compétence.",
+   "sim": "cr_bonus +10 % pendant 2 tours (jyCr).",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "a6.valeur",
+     "lib": "Taux CRIT en plus",
+     "defaut": 0.1,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "mineures",
+   "groupe": "Traces",
+   "titre": "Traces mineures (10)",
+   "jeu": "ATQ +28 %, taux CRIT +12 %, DÉF +12,5 %.",
+   "sim": "Panneau de stats (profils.js ajusterMineures).",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e1",
+   "groupe": "Eidolons",
+   "titre": "E1 — Entaille clivante",
+   "jeu": "Sur les adjacents, le multiplicateur du Seigneur augmente de 25 % du multiplicateur de la cible principale.",
+   "sim": "adj = 25 % + 25 % = 50 % de la frappe.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e1.valeur",
+     "lib": "Part en plus sur les adjacents",
+     "defaut": 0.25,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "e2",
+   "groupe": "Eidolons",
+   "titre": "E2 — Écrasement céleste",
+   "jeu": "Après l'action du Seigneur : DGT de l'ATQ normale, de la compétence et de l'ultime +20 % pendant 2 tours.",
+   "sim": "jyE2 = 3 après l'action ; dmg_bonus +20 % sur les 3 capacités de Jing Yuan.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e2.valeur",
+     "lib": "DGT en plus",
+     "defaut": 0.2,
+     "unite": "fraction"
+    },
+    {
+     "cle": "e2.duree",
+     "lib": "Durée",
+     "defaut": 2,
+     "unite": "tours"
+    }
+   ]
+  },
+  {
+   "cle": "e3",
+   "groupe": "Eidolons",
+   "titre": "E3 — Soumission solaire",
+   "jeu": "Ultime +2 niveaux, ATQ normale +1.",
+   "sim": "nv() avec niveaux relevés.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e4",
+   "groupe": "Eidolons",
+   "titre": "E4 — Siège des étoiles",
+   "jeu": "+2 énergie par frappe du Seigneur.",
+   "sim": "+2 énergie à chaque frappe.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e4.energie",
+     "lib": "Énergie par frappe",
+     "defaut": 2,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "e5",
+   "groupe": "Eidolons",
+   "titre": "E5 — Trésors de guerre",
+   "jeu": "Compétence +2 niveaux, talent +2 niveaux.",
+   "sim": "nv() avec niveaux relevés.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e6",
+   "groupe": "Eidolons",
+   "titre": "E6 — Moisson des âmes perdues",
+   "jeu": "Chaque frappe rend la cible vulnérable : DGT subis +12 % jusqu'à la fin du tour du Seigneur, 3 cumuls.",
+   "sim": "g.jyE6 = min(3, rang de la frappe) : +12 % par cumul au fil des frappes.",
+   "statut": "approche",
+   "note": "Les cumuls sont comptés par frappe sur toutes les cibles au lieu de l'être par ennemi.",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "ex",
+   "groupe": "Eidolons",
+   "titre": "Eidolon d'affinité — Coupe d'un grondement silencieux",
+   "jeu": "La limite de frappes du Seigneur augmente de 20 (30). Quand elle est atteinte, il agit immédiatement. Au début du combat et à chaque action du Seigneur, il se renforce : DGT de Jing Yuan +240 %. Compétence / ultime : frappes du Seigneur +6 / +12 pendant 4 tours.",
+   "sim": "Corrigé / codé le 2026-12-15 (seigneurFrappes, seigneurExpire, KITS.seigneur.turn) : plafond 30 ; compétence +6, ultime +12 (au lieu de +2 / +3), conservés 4 tours de Jing Yuan, y compris après les actions du Seigneur ; atteindre 30 fait agir le Seigneur tout de suite ; +240 % de DGT sur chaque frappe du Seigneur.",
+   "statut": "approche",
+   "note": "Interprétation : le texte ne dit pas si le +240 % touche aussi l'ATQ normale / compétence / ultime de Jing Yuan (non appliqué ici) ni ce que « pendant 4 tours » désigne exactement (ici : les frappes en plus restent 4 tours de Jing Yuan sans retomber à chaque action). À confirmer en jeu : impact fort.",
+   "source": "data/reference/ex-eidolons.json",
+   "params": [
+    {
+     "cle": "ex.valeur",
+     "lib": "DGT en plus (frappes du Seigneur)",
+     "defaut": 2.4,
+     "unite": "fraction"
+    },
+    {
+     "cle": "ex.valeur2",
+     "lib": "Frappes en plus (compétence)",
+     "defaut": 6,
+     "unite": "frappes"
+    },
+    {
+     "cle": "ex.valeur3",
+     "lib": "Frappes en plus (ultime)",
+     "defaut": 12,
+     "unite": "frappes"
+    },
+    {
+     "cle": "ex.duree",
+     "lib": "Durée des frappes en plus",
+     "defaut": 4,
+     "unite": "tours"
+    },
+    {
+     "cle": "ex.plafond",
+     "lib": "Limite de frappes",
+     "defaut": 30,
+     "unite": "frappes"
+    }
+   ]
+  },
+  {
+   "cle": "energie",
+   "groupe": "Particularités",
+   "titre": "Énergie",
+   "jeu": "Énergie max 130. ATQ normale +20, compétence +30, ultime +5.",
+   "sim": "ecost 130, départ 80.",
+   "statut": "exact",
+   "source": "AvatarSkillConfig ; AvatarConfig"
+  },
+  {
+   "cle": "vitesse",
+   "groupe": "Particularités",
+   "titre": "Vitesse",
+   "jeu": "VIT de Jing Yuan 99, VIT du Seigneur 60.",
+   "sim": "VIT_ATQ jingyuan ; Seigneur spd 60.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  }
+ ]
+}

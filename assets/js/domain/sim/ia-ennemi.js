@@ -147,7 +147,7 @@ export function prochaine(ia, st, ctx) {
   const res = { use: null, utilisees: [] };
   executer(b.d.taches, st, ctx, res);
   for (const u of res.utilisees) st.dernier[u] = st.tour;
-  if (!res.use) return null;
+  if (!res.use) return res.seq ? { seq: true, decision: b.d.nom } : null; // UseSequencedSkill : la capacité suivante de la liste de l'ennemi (battle.js)
   return { cle: res.use, decision: b.d.nom };
 }
 

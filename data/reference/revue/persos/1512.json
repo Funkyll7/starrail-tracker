@@ -1,0 +1,514 @@
+{
+  "id": "1512",
+  "nom": "Robin • Estivaria",
+  "cleSim": "robinest",
+  "maj": "2026-12-15",
+  "resume": "Soutien du vent à mnémesprits (Gazouilleurs) : l'entrain monte à chaque attaque alliée, déclenche Liesse (DÉF ignorée, DGT, vulnérabilité) et rend les Gazouilleurs offensifs ; l'ultime donne une action immédiate à un allié. Pas d'écart avec le jeu relevé ; chiffres exposés.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Ton de la brise marine",
+      "jeu": "50 % des PV max (niveau 6) sur un ennemi. Énergie +20, robustesse 30 (10).",
+      "sim": "hit(PV max × 0,5, robustesse 10), +1 PC, énergie +20.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 151201",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.5,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Âme inondée de soleil",
+      "jeu": "Invoque le mnémesprit Bassie. Si un Gazouilleur est déjà là : restaure 100 % de leurs PV max et +6 entrain. Énergie +30.",
+      "sim": "Utilisée sans Gazouilleurs ou s'ils ont < 50 % PV (1 PC) : reInvoque ; soin 100 % et +6 entrain si déjà invoqués ; énergie +30.",
+      "statut": "approche",
+      "note": "Le moment d'utilisation de la compétence (aucun Gazouilleur ou < 50 % PV) est une heuristique du simulateur.",
+      "source": "AvatarSkillConfig 151202",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "PV restaurés (part des PV max)",
+          "defaut": 1.0,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "comp.cumuls",
+          "lib": "Entrain gagné",
+          "defaut": 6,
+          "unite": "entrain"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Immersion d'une rhapsodie bleue",
+      "jeu": "Avance l'action d'un allié de 100 % (sauf Robin), lui rend 20 % de son énergie max et lui donne Invité d'honneur (2 tours) : ses attaques (et celles de son mnémesprit) donnent +2 entrain à Robin. Utilisable aussi pendant la Liesse. E6 : jusqu'à 2 cumuls pendant la Liesse.",
+      "sim": "reUlt : allié (sundayTarget) av = 0, énergie + 0,2 × énergie max, g.invite, inviteT = 2 ; +2 entrain par attaque de l'invité.",
+      "statut": "approche",
+      "note": "E6 : cumul de l'ultime (2 fois) pendant la Liesse non simulé.",
+      "source": "AvatarSkillConfig 151203",
+      "params": [
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue à l'allié",
+          "defaut": 0.2,
+          "unite": "× énergie max"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée d'Invité d'honneur",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Survol des cieux",
+      "jeu": "Gazouilleurs : PV max 70 % de ceux de Robin, VIT 180 % de la sienne. +1 entrain quand un allié attaque ou la 1re fois qu'un allié soigne / protège durant un tour (50 max). Avec Bassie : entrain ≥ 6 → Battrie, ≥ 12 → Paddie. Les trois sur scène : Liesse (immunité aux contrôles, zone : DÉF ignorée 15 % + 0,5 % par entrain, Robin ne joue plus).",
+      "sim": "reEntrain / reInvoque / reSoin : entrain (cap 50, 70 à E2), gaz.n 1→3, énergie +20 par invocation, Liesse : av 99999, DÉF ignorée 0,15 + 0,005 × entrain.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 151204",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "DÉF ignorée de base (Liesse)",
+          "defaut": 0.15,
+          "unite": "× DÉF"
+        },
+        {
+          "cle": "talent.valeur2",
+          "lib": "DÉF ignorée par entrain",
+          "defaut": 0.005,
+          "unite": "× DÉF"
+        },
+        {
+          "cle": "talent.valeur3",
+          "lib": "PV max des Gazouilleurs (part de Robin)",
+          "defaut": 0.7,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "talent.valeur4",
+          "lib": "VIT des Gazouilleurs (part de Robin)",
+          "defaut": 1.8,
+          "unite": "× VIT"
+        },
+        {
+          "cle": "talent.cumuls",
+          "lib": "Entrain maximal",
+          "defaut": 50,
+          "unite": "entrain"
+        },
+        {
+          "cle": "talent.seuil",
+          "lib": "Entrain pour Battrie",
+          "defaut": 6,
+          "unite": "entrain"
+        },
+        {
+          "cle": "talent.seuil2",
+          "lib": "Entrain pour Paddie",
+          "defaut": 12,
+          "unite": "entrain"
+        }
+      ]
+    },
+    {
+      "cle": "memo-comp",
+      "groupe": "Compétences",
+      "titre": "Mnémesprit — Quatuor gazouillant",
+      "jeu": "Inflige 150 % des PV max des Gazouilleurs à tous les ennemis, au début de leur tour (Liesse).",
+      "sim": "gazouilleurs.turn : hit(PV max × 1,5 (× 2 à E6), AOE 10) ; E1 : DGT réels enregistrés.",
+      "statut": "approche",
+      "note": "Robustesse (10) supposée : valeur non trouvée.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "memo-comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.5,
+          "unite": "× PV max des Gazouilleurs"
+        },
+        {
+          "cle": "memo-comp.robustesse",
+          "lib": "Robustesse retirée (tous)",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "memo-talent",
+      "groupe": "Compétences",
+      "titre": "Mnémesprit — Harmonie virevoltante",
+      "jeu": "En Liesse : DGT de Robin et des Gazouilleurs +60 % + 2 % par entrain. Compte à rebours VIT 140 : −50 % de l'entrain (12 min.) ; à 0 : fin de la Liesse. Tant qu'ils sont là : DGT subis par les ennemis +8 / 12 / 16 % selon leur nombre.",
+      "sim": "hit() : dmg +0,6 + 0,02 × entrain ; vuln +[0,08 ; 0,12 ; 0,16] ; comptere : entrain −max(12, 50 %) ; reFin à 0.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "memo-talent.valeur",
+          "lib": "DGT en Liesse",
+          "defaut": 0.6,
+          "unite": "× DGT"
+        },
+        {
+          "cle": "memo-talent.valeur2",
+          "lib": "DGT par entrain",
+          "defaut": 0.02,
+          "unite": "× DGT"
+        },
+        {
+          "cle": "memo-talent.vuln1",
+          "lib": "Vulnérabilité (1 membre)",
+          "defaut": 0.08,
+          "unite": "× DGT subis"
+        },
+        {
+          "cle": "memo-talent.vuln2",
+          "lib": "Vulnérabilité (2 membres)",
+          "defaut": 0.12,
+          "unite": "× DGT subis"
+        },
+        {
+          "cle": "memo-talent.vuln3",
+          "lib": "Vulnérabilité (3 membres)",
+          "defaut": 0.16,
+          "unite": "× DGT subis"
+        },
+        {
+          "cle": "memo-talent.vit",
+          "lib": "VIT du compte à rebours",
+          "defaut": 140,
+          "unite": "VIT"
+        },
+        {
+          "cle": "memo-talent.cumuls",
+          "lib": "Entrain minimum retiré",
+          "defaut": 12,
+          "unite": "entrain"
+        },
+        {
+          "cle": "memo-talent.valeur3",
+          "lib": "Part de l'entrain retirée",
+          "defaut": 0.5,
+          "unite": "× entrain"
+        }
+      ]
+    },
+    {
+      "cle": "memo-talent2",
+      "groupe": "Compétences",
+      "titre": "Mnémesprit — Au cœur des battements de la mer",
+      "jeu": "Quand un Gazouilleur est invoqué : Robin régénère 20 énergie.",
+      "sim": "reInvoque / reEntrain : énergie +20 par membre invoqué.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "memo-talent2.energie",
+          "lib": "Énergie rendue",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "memo-talent3",
+      "groupe": "Compétences",
+      "titre": "Mnémesprit — Chevauchée du vent nocturne estival",
+      "jeu": "Quand un Gazouilleur disparaît : avance l'action de Robin de 50 %.",
+      "sim": "reFin : fwd(Robin, 0,5).",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "memo-talent3.avance",
+          "lib": "Avance d'action",
+          "defaut": 0.5,
+          "unite": "× action"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Notre union est une mélodie",
+      "jeu": "Au début du combat : avance de 20 %, +6 entrain, DGT de tous les alliés +30 % pendant 2 tours.",
+      "sim": "Début du combat : av × 0,8, entrain = 6, buffs.reTech = 2 (dmg +0,3).",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.avance",
+          "lib": "Avance d'action",
+          "defaut": 0.2,
+          "unite": "× action"
+        },
+        {
+          "cle": "technique.cumuls",
+          "lib": "Entrain gagné",
+          "defaut": 6,
+          "unite": "entrain"
+        },
+        {
+          "cle": "technique.valeur",
+          "lib": "DGT de tous les alliés",
+          "defaut": 0.3,
+          "unite": "× DGT"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Accord d'emprunt",
+      "jeu": "L'allié qui fait gagner de l'entrain : si son ATQ > celle de Robin : ATQ + (16 % + 0,4 % par entrain) des PV max de Robin ; sinon DGT CRIT + (40 % + 1,5 % par entrain). 2 tours.",
+      "sim": "reEntrain : reAtkV ou reCdV selon l'ATQ, 3 (2 + 1) tours.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "ATQ : part de base",
+          "defaut": 0.16,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "a2.valeur2",
+          "lib": "ATQ : part par entrain",
+          "defaut": 0.004,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "a2.valeur3",
+          "lib": "DGT CRIT de base",
+          "defaut": 0.4,
+          "unite": "× DGT CRIT"
+        },
+        {
+          "cle": "a2.valeur4",
+          "lib": "DGT CRIT par entrain",
+          "defaut": 0.015,
+          "unite": "× DGT CRIT"
+        },
+        {
+          "cle": "a2.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Impro blues",
+      "jeu": "Soin / bouclier d'un coéquipier sur Robin ou un Gazouilleur : 12 Rythme. À la 1re entrée d'entrain d'un tour : −1 Rythme, +3 énergie fixes.",
+      "sim": "reSoin : rythme = 12 ; reEntrain : −1 et énergie +3 (1 fois par tour).",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur2",
+          "lib": "Énergie fixe rendue",
+          "defaut": 3,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Harmonie reconstruite",
+      "jeu": "CRIT de Robin et des Gazouilleurs +50 %.",
+      "sim": "make : cr +0,5 (les Gazouilleurs copient le CRIT de Robin).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "VIT +14, PV +18 %, CRIT +6,7 %.",
+      "sim": "Stats du profil.",
+      "statut": "info",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Oiselle estivale et solitaire",
+      "jeu": "Les Gazouilleurs enregistrent 100 % des DGT des alliés (hors DGT réels). À la compétence du mnémesprit : DGT réels (11 % + 0,1 % par entrain) du total sur la cible aux PV les plus hauts, puis −50 % de la valeur enregistrée.",
+      "sim": "hit() : re.e1Rec += total ; gazouilleurs.turn : s.pool −= (0,11 + 0,001 × entrain) × e1Rec ; e1Rec × 0,5.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "Part restituée (base)",
+          "defaut": 0.11,
+          "unite": "× DGT enregistrés"
+        },
+        {
+          "cle": "e1.valeur2",
+          "lib": "Part par entrain",
+          "defaut": 0.001,
+          "unite": "× DGT enregistrés"
+        },
+        {
+          "cle": "e1.valeur3",
+          "lib": "Part de l'enregistrement retirée",
+          "defaut": 0.5,
+          "unite": "× enregistrés"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Cœur d'une eau calme",
+      "jeu": "PÉN de RÉS +18 % à tous les alliés. Entrain max +20. 1re fois par tour : +2 entrain.",
+      "sim": "reEntrain : plafond 70, +2 au premier gain du tour ; PÉN de RÉS +18 %.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.cumuls",
+          "lib": "Entrain maximal en plus",
+          "defaut": 20,
+          "unite": "entrain"
+        },
+        {
+          "cle": "e2.valeur2",
+          "lib": "Entrain en plus (1re fois du tour)",
+          "defaut": 2,
+          "unite": "entrain"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Rive des échos",
+      "jeu": "Compétence +2 (15), talent +2 (15), talent du mnémesprit +1 (10).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Variations mélodiques",
+      "jeu": "À l'entrée en Liesse : +12 entrain, VIT des Gazouilleurs + (20 % + 0,5 % par entrain).",
+      "sim": "reEntrain : entrain +12, changerVit(gaz, (0,2 + 0,005 × entrain) × 1,8 × VIT de base).",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.cumuls",
+          "lib": "Entrain gagné",
+          "defaut": 12,
+          "unite": "entrain"
+        },
+        {
+          "cle": "e4.valeur",
+          "lib": "VIT en plus (base)",
+          "defaut": 0.2,
+          "unite": "× VIT"
+        },
+        {
+          "cle": "e4.valeur2",
+          "lib": "VIT en plus par entrain",
+          "defaut": 0.005,
+          "unite": "× VIT"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Vers une aube nouvelle",
+      "jeu": "Ultime +2 (15), ATQ normale +1 (10), compétence du mnémesprit +1 (10).",
+      "sim": "niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Chanson sans titre",
+      "jeu": "Compétence du mnémesprit +100 %. L'ultime se cumule 2 fois pendant la Liesse. +140 énergie fixes à la 1re Liesse et à chaque tour du compte à rebours.",
+      "sim": "Gazouilleurs ×2 ; +140 énergie à l'entrée en Liesse (1 fois) et au compte à rebours. Cumul de l'ultime non simulé.",
+      "statut": "approche",
+      "note": "Absent : 2 cumuls de l'ultime en Liesse.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Multiplicateur en plus du mnémesprit",
+          "defaut": 1.0,
+          "unite": "× valeur initiale"
+        },
+        {
+          "cle": "e6.energie",
+          "lib": "Énergie fixe regagnée",
+          "defaut": 140,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 140. +20 ATQ normale, +30 compétence, +20 par Gazouilleur invoqué, +3 (A4), +140 (E6), 5 après l'ultime.",
+      "sim": "départ 70, ecost 140.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "95.",
+      "sim": "Table des VIT : 95.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    }
+  ]
+}

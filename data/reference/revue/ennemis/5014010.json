@@ -1,0 +1,118 @@
+{
+ "id": "5014010",
+ "nom": "@SparxmaniaOfficiel",
+ "groupe": "Mémoire du chaos — Histoire de fantômes de l'académie",
+ "sous": "Apparaît dans : Arbitrage d'anomalie « Le retour de la légion » ; Mémoire du chaos « Traversée de l'au-delà » ; Mémoire du chaos « Cybermystère » ; Mémoire du chaos « Grande finale » ; Mémoire du chaos « Histoire de fantômes de l'académie » ….",
+ "maj": "2026-12-15",
+ "resume": "petit boss (niveaux 92, 95, 100) présent dans Arbitrage d'anomalie, Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W5_Vtuber_00_AI.json). 9 capacités. Bilan de la fiche : 3 exact, 3 approché, 5 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : LittleBoss (petit boss). Niveaux 92, 95, 100 (valeurs données pour le niveau 100) : PV 10 728 147, ATQ 705,4, DÉF 1200, VIT 158,4, robustesse 320, RÉS aux effets 40 %, RÉS aux contrôles STAT_CTRL 50 %. Faiblesses : feu, quantique, imaginaire. RÉS élémentaires (hors faiblesses) : physique 20 %, glace 20 %, foudre 20 %, vent 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W5_Vtuber_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Skill02/03 (score 1) — AIFlag == 2 : si modificateur « OneMore » présent (Caster) : utilise « Rythme endiablé » sinon utilise « À vos micros ! » || Skill01 (score 1) — AIFlag == 1 : utilise « Combat en ligne ! » || Skill01 (score 1) — AIFlag == -1 : utilise « Combat en ligne ! » || Skill02 (score 1) — AIFlag == 0 : utilise « Rythme endiablé » || Skill04 (score 1) — AIFlag == 3 : utilise « Partagez ! » || Skill02 (score 1) — AIFlag == 1 : utilise « Rythme endiablé » || Skill03 (score 1) — AIFlag == 2 : si modificateur « OneMore » présent (Caster) : utilise « Combat en ligne ! » sinon utilise « À vos micros ! » || Skill02 (score 1) — AIFlag == -1 : utilise « Rythme endiablé » || Skill01 (score 1) — AIFlag == 0 : utilise « Combat en ligne ! » || Skill04 (score 1) — AIFlag == 3 : utilise « Partagez ! »",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "approche",
+   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_W5_Vtuber_00_AI.json"
+  },
+  {
+   "cle": "coup-501401006",
+   "groupe": "Coups",
+   "titre": "À vos claviers !",
+   "jeu": "« À vos claviers ! » (Skill06, phase 1, recharge 1, délai initial 1) — Lorsque le Battle Boost prend fin, si toutes les unités de son équipe sur le terrain secondaire sont éliminées, augmente les DGT subis par toutes les cibles de son équipe, retarde leur action, accorde des points de compétence, et permet à Aha d'obtenir immédiatement 1 tour supplémentaire où une quantité fixe de Panache est comptabilisée. Ce tour supplémentaire ne consomme pas de Panache. Si toutes les unités de son équipe du terrain secondaire ne sont pas éliminées lorsque le Battle Boost prend fin, inflige des DGT quantiques considérables aux personnages cibles sur le terrain secondaire et leur applique l'état Enchevêtrement. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [1, 2, 6, 1, 20, 6, 0.5, 0.5, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Lorsque le Battle Boost prend fin, si toutes les unités de son équipe sur le terrain secondaire sont éliminées, augmente les DGT subis par toutes les cibles de son équipe, retarde leur action, accorde des points de compétence, et permet à Aha d'obtenir immédiatement 1 tour supplémentaire où une quantité fixe de Panache est comptabilisée. » (effet conditionnel ou propre au boss : non interprété) ; « Si toutes les unités de son équipe du terrain secondaire ne sont pas éliminées lorsque le Battle Boost prend fin, inflige des DGT quantiques considérables aux personnages cibles sur le terrain secondaire et leur applique l'état Enchevêtrement. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "approche",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-501401007",
+   "groupe": "Coups",
+   "titre": "À vos claviers !",
+   "jeu": "« À vos claviers ! » (Skill062, phase 2, recharge 1, délai initial 1) — Lorsque le Battle Boost prend fin, si tous les ennemis de son équipe sur le terrain secondaire sont éliminés, augmente les DGT subis par toutes les unités de son équipe, retarde leur action, accorde des points de compétence, et accorde à Aha 1 tour supplémentaire où une quantité fixe de Panache est prise en compte. Ce tour ne consomme pas de Panache. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Lorsque le Battle Boost prend fin, si tous les ennemis de son équipe sur le terrain secondaire sont éliminés, augmente les DGT subis par toutes les unités de son équipe, retarde leur action, accorde des points de compétence, et accorde à Aha 1 tour supplémentaire où une quantité fixe de Panache est prise en compte. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-501401008",
+   "groupe": "Coups",
+   "titre": "Armée des commentaires !",
+   "jeu": "« Armée des commentaires ! » (Skill07, phase 2, recharge 1, délai initial 1) — Lorsque le Battle Boost prend fin, si les unités de son équipe sur le terrain secondaire ne sont pas éliminées, inflige des DGT quantiques à toutes les cibles et a une chance d'appliquer des pénalités aléatoires de l'Armée des commentaires. Plus le pourcentage de PV restant des unités de son équipe sur le terrain secondaire est élevé, plus les DGT infligés et la probabilité d'application de pénalité sont importants. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [12, 2, 0.1, 2, 1.2, 1, 0.5, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 12, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Lorsque le Battle Boost prend fin, si les unités de son équipe sur le terrain secondaire ne sont pas éliminées, inflige des DGT quantiques à toutes les cibles et a une chance d'appliquer des pénalités aléatoires de l'Armée des commentaires. » (effet conditionnel ou propre au boss : non interprété) ; « Plus le pourcentage de PV restant des unités de son équipe sur le terrain secondaire est élevé, plus les DGT infligés et la probabilité d'application de pénalité sont importants. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-501401001",
+   "groupe": "Coups",
+   "titre": "Combat en ligne !",
+   "jeu": "« Combat en ligne ! » (Skill01, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT quantiques à une cible désignée. Élément : quantique. Cible : une cible. Paramètres du jeu : [3.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-501401002",
+   "groupe": "Coups",
+   "titre": "Rythme endiablé",
+   "jeu": "« Rythme endiablé » (Skill02, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT quantiques à toutes les cibles. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [3.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-501401003",
+   "groupe": "Coups",
+   "titre": "À vos micros !",
+   "jeu": "« À vos micros ! » (Skill03, phases 1/2, recharge 1, délai initial 1) — Commence un Battle Boost, et sélectionne un personnage cible qui entre dans le terrain secondaire tandis que les autres personnages restent dans le terrain principal pour apporter leur soutien. Pendant le Battle Boost, les comicompétences ne peuvent cibler que les unités de son équipe dans le terrain secondaire. Un compte à rebours du Battle Boost apparaît dans l'ordre d'action.\\nLe Battle Boost se dissipe lorsque l'une de ces conditions est remplie : le compte à rebours se termine, le personnage cible dans le terrain secondaire subit un coup fatal, toutes les unités de son équipe dans le terrain secondaire sont éliminées, ou aucun personnage cible ne peut combattre dans le terrain secondaire. Paramètres du jeu : [0.6, 0, 4, 0.3, 0.6, 0.3].",
+   "sim": "NON appliqué : « Commence un Battle Boost, et sélectionne un personnage cible qui entre dans le terrain secondaire tandis que les autres personnages restent dans le terrain principal pour apporter leur soutien. » (effet non interprété (valeur ou portée ambiguë)) ; « Pendant le Battle Boost, les comicompétences ne peuvent cibler que les unités de son équipe dans le terrain secondaire. » (effet conditionnel ou propre au boss : non interprété) ; « Un compte à rebours du Battle Boost apparaît dans l'ordre d'action.\\nLe Battle Boost se dissipe lorsque l'une de ces conditions est remplie : le compte à rebours se termine, le personnage cible dans le terrain secondaire subit un coup fatal, toutes les unités de son équipe dans le terrain secondaire sont éliminées, ou aucun personnage cible ne peut combattre dans le terrain secondaire. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-501401004",
+   "groupe": "Passifs et phases",
+   "titre": "Partagez !",
+   "jeu": "« Partagez ! » (Skill04, phases 1/2, recharge 1, délai initial 1) — Applique l'état Pic de viewers aux unités de son équipe sur le terrain secondaire, ce qui avance leur action et augmente leurs chances de coup critique. Paramètres du jeu : [0.25, 0.25, 1].",
+   "sim": "NON appliqué : « Applique l'état Pic de viewers aux unités de son équipe sur le terrain secondaire, ce qui avance leur action et augmente leurs chances de coup critique. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-501401009",
+   "groupe": "Passifs et phases",
+   "titre": "Ajustement du niveau d'affinité",
+   "jeu": "« Ajustement du niveau d'affinité » (PassiveSkill01, phases 1/2, recharge 1, délai initial 1) — Une fois le Battle Boost activé, attaquer le Port de sortie 1 augmente la Popularité alliée, tandis qu'attaquer le Port de sortie 2 diminue la Popularité ennemie. Lorsque la Popularité alliée augmente, avance l'action du Port de sortie 1, et lorsque la Popularité ennemie diminue, avance l'action du Port de sortie 2. Paramètres du jeu : [4, 0.2, 0.4].",
+   "sim": "NON appliqué : « Une fois le Battle Boost activé, attaquer le Port de sortie 1 augmente la Popularité alliée, tandis qu'attaquer le Port de sortie 2 diminue la Popularité ennemie. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque la Popularité alliée augmente, avance l'action du Port de sortie 1, et lorsque la Popularité ennemie diminue, avance l'action du Port de sortie 2. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-501401010",
+   "groupe": "Passifs et phases",
+   "titre": "Fans en délire",
+   "jeu": "« Fans en délire » (PassiveSkill02, phases 1/2, recharge 1, délai initial 1) — Une fois le Battle Boost activé, réduit les DGT subis par les unités de son équipe sur le terrain principal et les rend immunisées contre les malus de contrôle. Lorsque le Battle Boost prend fin, si toutes les unités de son équipe à sur le terrain secondaire sont éliminées, supprime cet effet. Sinon, en fonction du pourcentage de PV restant des unités de son équipe sur le terrain secondaire, une partie de l'effet de réduction de DGT est conservée jusqu'à la prochaine activation du Battle Boost. Si les PV de cette unité tombent à un certain pourcentage sans avoir encore activé de Battle Boost, avance son action. Paramètres du jeu : [0.75].",
+   "sim": "NON appliqué : « Une fois le Battle Boost activé, réduit les DGT subis par les unités de son équipe sur le terrain principal et les rend immunisées contre les malus de contrôle. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque le Battle Boost prend fin, si toutes les unités de son équipe à sur le terrain secondaire sont éliminées, supprime cet effet. » (effet conditionnel ou propre au boss : non interprété) ; « Si les PV de cette unité tombent à un certain pourcentage sans avoir encore activé de Battle Boost, avance son action. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

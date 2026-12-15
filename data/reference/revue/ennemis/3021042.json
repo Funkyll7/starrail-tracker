@@ -1,0 +1,50 @@
+{
+ "id": "3021042",
+ "nom": "Le Bouclier",
+ "groupe": "Autres ennemis (mondes)",
+ "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
+ "maj": "2026-12-15",
+ "resume": "sbire (niveaux 60, 70, 80, 90) hors modes (monde / donjon). Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 2 capacités. Bilan de la fiche : 1 exact, 1 approché, 2 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Minion (sbire). Niveaux 60, 70, 80, 90 (valeurs données pour le niveau 90) : PV 950 302, ATQ 662,8, DÉF 1100, VIT 118,8, robustesse 30, RÉS aux effets 40 %. Faiblesses : aucune. RÉS élémentaires (hors faiblesses) : physique 20 %, feu 20 %, glace 20 %, foudre 20 %, vent 20 %, quantique 20 %, imaginaire 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_Common_SequenceThree_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Il joue la liste de capacités de l'ennemi dans l'ordre, en boucle (Diadème de protection).",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « partiel », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour. UseSequencedSkill : capacités de la liste en boucle, en sautant celles d'une autre phase ; « Utilise X lors de l'action suivante » enchaîne X.",
+   "statut": "approche",
+   "note": "Interprétation « partiel » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_Common_SequenceThree_AI.json"
+  },
+  {
+   "cle": "passif-302104201",
+   "groupe": "Passifs et phases",
+   "titre": "Diadème de protection",
+   "jeu": "« Diadème de protection » (Skill01, phase 1, recharge 1, délai initial 1) — Applique un bouclier à cette unité. La valeur de bouclier augmente lorsqu'elle est dans l'état Âme libérée. Paramètres du jeu : [0.15, 0.25, 0.5].",
+   "sim": "NON appliqué : « Applique un bouclier à cette unité. » (effet non interprété (valeur ou portée ambiguë)) ; « La valeur de bouclier augmente lorsqu'elle est dans l'état Âme libérée. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-302104202",
+   "groupe": "Coups",
+   "titre": "Imitation de désir insatiable",
+   "jeu": "« Imitation de désir insatiable » (SkillP01, phase 1, recharge 1, délai initial 1) — Accorde à toutes les cibles un bouclier cumulable en cas de coup fatal. Paramètres du jeu : [0.1].",
+   "sim": "NON appliqué : « Accorde à toutes les cibles un bouclier cumulable en cas de coup fatal. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

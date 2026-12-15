@@ -3,7 +3,7 @@
  "nom": "Marcheur de l'ombre de l'Hiver éternel",
  "groupe": "Mémoire du chaos — saison actuelle",
  "sous": "Mémoire du chaos « Écho des ténèbres » : étage 2 (70) moitié 1 vague 1, étage 7 (82) moitié 1 vague 1 ; Fiction pure « Fiction devenue réalité » : étage 1 (55) moitié 1 vague 1 (13 dans la liste de renforts), étage 4 (85) moitié 2 vague 3 (20 dans la liste de renforts)",
- "maj": "2026-12-14",
+ "maj": "2026-12-15",
  "resume": "Sbire (niveaux 55, 70, 82, 85) présent dans : Mémoire du chaos « Écho des ténèbres », Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Écrasement givrant ». Bilan de la fiche : 1 exact, 4 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -21,19 +21,21 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_Common_SequenceThree_AI.json. Séquence d'IA (AISkillSequence) : « Écrasement givrant » (en boucle). IA « séquence » : l'ennemi joue ces capacités dans l'ordre, une par action.",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste « sequence » du jeu, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Écrasement givrant ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "exact",
-   "source": "Config/ConfigAI/Monster_Common_SequenceThree_AI.json + data/modes/ennemis.json"
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « partiel », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour. UseSequencedSkill : capacités de la liste en boucle, en sautant celles d'une autre phase ; « Utilise X lors de l'action suivante » enchaîne X.",
+   "statut": "approche",
+   "source": "Config/ConfigAI/Monster_Common_SequenceThree_AI.json + data/modes/ennemis.json",
+   "note": "Interprétation « partiel » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "maj": "2026-12-15"
   },
   {
    "cle": "coup-102201001",
    "groupe": "Coups",
    "titre": "Écrasement givrant",
    "jeu": "« Écrasement givrant » — Inflige des DGT de glace à une cible unique et retarde son action. Élément : glace. Cible (donnée du jeu) : unique. Paramètres du jeu : [3, 0,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
-   "sim": "Jouée dans le cycle simulé (position 1/1). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 3 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (glace) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT de glace à une cible unique et retarde son action. » → retard d'action de la cible : 50 % (2e paramètre)",
    "statut": "approche",
    "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « et retarde son action »"
+   "maj": "2026-12-15"
   },
   {
    "cle": "apparition",

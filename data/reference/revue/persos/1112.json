@@ -1,0 +1,313 @@
+{
+ "id": "1112",
+ "nom": "Topaz et Compti",
+ "cleSim": "topaz",
+ "maj": "2026-12-15",
+ "resume": "DPS de suivi de la Chasse (feu) : Reconnaissance de dette (+50 % DGT de suivi), Compti invoqué (VIT 80) qui attaque sur la cible et avance quand un suivi allié frappe. Corrigé le 2026-12-15 : E1 (Débiteur) profite maintenant à toutes les ATQ de suivi, pas seulement à Compti. Restent à confirmer : l'avance de Compti pendant l'attaque de la compétence.",
+ "capacites": [
+  {
+   "cle": "atq",
+   "groupe": "Compétences",
+   "titre": "ATQ normale — Déficit",
+   "jeu": "DGT de feu de 100 % de l'ATQ (140 % niv. 10 avec E3) sur 1 ennemi. +20 énergie, robustesse 10. Avec A2, compte comme une ATQ de suivi.",
+   "sim": "battle.js KITS.topaz / KITS.compti / comptiFrappe : 100 % ATQ, robustesse 10, +20 énergie, +1 PC ; compte comme ATQ de suivi si A2, +15 % contre Faiblesse au feu (A4).",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 111201",
+   "params": [
+    {
+     "cle": "atq.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1.0,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "atq.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 20,
+     "unite": "énergie"
+    },
+    {
+     "cle": "atq.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 10,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "comp",
+   "groupe": "Compétences",
+   "titre": "Compétence — Des difficultés de paiement ?",
+   "jeu": "Applique Reconnaissance de dette à 1 ennemi (DGT d'ATQ de suivi subis +50 %, uniquement sur la dernière cible) ; sans cible affectée au début d'un tour, elle s'applique à un ennemi aléatoire. Compti inflige 150 % de l'ATQ de Topaz à la cible (compte comme ATQ de suivi). +30 énergie, robustesse 20.",
+   "sim": "s.g.dette = true (la dette existe dès le départ) ; Compti frappe via comptiFrappe(), DGT de suivi +50 % sur le boss, +30 énergie, 1 PC.",
+   "statut": "approche",
+   "note": "Cible unique du modèle : la dette reste toujours sur le boss. L'attaque de Compti déclenchée par la compétence avance Compti de 50 % dans le code (comptiTour faux) : à confirmer en jeu.",
+   "source": "texte du jeu ; AvatarSkillConfig 111202",
+   "params": [
+    {
+     "cle": "comp.valeur",
+     "lib": "DGT de suivi subis en plus",
+     "defaut": 0.5,
+     "unite": "fraction"
+    },
+    {
+     "cle": "comp.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 30,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "ult",
+   "groupe": "Compétences",
+   "titre": "Ultime — Pertes et profits",
+   "jeu": "Compti entre dans l'état Inflation exponentielle : multiplicateur +150 %, DGT CRIT +25 %, et son action avance de 50 % quand un ennemi endetté est touché par l'ATQ normale / compétence / ultime d'un allié. Il en sort après 2 attaques. Coût 130 énergie, +5.",
+   "sim": "topazUlt : inflation = 2 attaques (3 avec E6), énergie remise à 5 ; comptiFrappe : multiplicateur +150 %, DGT CRIT +25 %.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 111203",
+   "params": [
+    {
+     "cle": "ult.mult",
+     "lib": "Multiplicateur en plus",
+     "defaut": 1.5,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "ult.valeur",
+     "lib": "DGT CRIT en plus",
+     "defaut": 0.25,
+     "unite": "fraction"
+    },
+    {
+     "cle": "ult.cumuls",
+     "lib": "Attaques de Compti",
+     "defaut": 2,
+     "unite": "attaques"
+    },
+    {
+     "cle": "ult.energie",
+     "lib": "Énergie après l'ultime",
+     "defaut": 5,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "talent",
+   "groupe": "Compétences",
+   "titre": "Talent — Magoret porteur",
+   "jeu": "Invoque Compti en début de combat (VIT 80). À son action, Compti lance une ATQ de suivi de 150 % de l'ATQ de Topaz sur la cible de la dette (robustesse 20). Son action avance de 50 % quand les alliés lancent une ATQ de suivi sur l'ennemi endetté (jamais pendant son propre tour). Disparaît si Topaz tombe.",
+   "sim": "KITS.compti.turn : comptiFrappe, 150 %, robustesse 20 ; hit() : fwd(compti, 50 %) pour tout suivi allié sur le boss hors tour de Compti.",
+   "statut": "exact",
+   "source": "texte du jeu ; AvatarSkillConfig 111204",
+   "params": [
+    {
+     "cle": "talent.mult",
+     "lib": "Multiplicateur de Compti",
+     "defaut": 1.5,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "talent.avance",
+     "lib": "Avance de l'action de Compti",
+     "defaut": 0.5,
+     "unite": "fraction"
+    },
+    {
+     "cle": "talent.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 20,
+     "unite": "points"
+    }
+   ]
+  },
+  {
+   "cle": "technique",
+   "groupe": "Compétences",
+   "titre": "Technique — Subvention explicite",
+   "jeu": "Après la première attaque de Compti du combat suivant, Topaz regagne 60 énergie.",
+   "sim": "u.techEnergie = 60, rendu à la 1re attaque de Compti.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "technique.energie",
+     "lib": "Énergie rendue",
+     "defaut": 60,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "a2",
+   "groupe": "Traces",
+   "titre": "Trace A2 — Décroissance",
+   "jeu": "L'ATQ normale de Topaz compte comme une ATQ de suivi.",
+   "sim": "kind « fua » pour l'ATQ normale (T(a,1)).",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "a4",
+   "groupe": "Traces",
+   "titre": "Trace A4 — Turbulences financières",
+   "jeu": "DGT de Topaz et de Compti +15 % contre une cible à Faiblesse au feu.",
+   "sim": "dmg_bonus +15 % si Faiblesse au feu (ATQ normale et attaque de Compti).",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "a4.valeur",
+     "lib": "DGT en plus",
+     "defaut": 0.15,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "a6",
+   "groupe": "Traces",
+   "titre": "Trace A6 — Loi du marché",
+   "jeu": "Quand Compti attaque en Inflation exponentielle, Topaz regagne 10 énergie en plus.",
+   "sim": "comptiFrappe : +10 énergie si inflation > 0.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "a6.energie",
+     "lib": "Énergie rendue",
+     "defaut": 10,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "mineures",
+   "groupe": "Traces",
+   "titre": "Traces mineures (10)",
+   "jeu": "DGT de feu +22,4 %, taux CRIT +12 %, PV +10 %.",
+   "sim": "Panneau de stats (profils.js ajusterMineures).",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e1",
+   "groupe": "Eidolons",
+   "titre": "E1 — Marché à terme",
+   "jeu": "Quand un ennemi endetté subit une ATQ de suivi, il passe à l'état Débiteur (1 fois par attaque) : DGT CRIT des ATQ de suivi sur lui +25 % par cumul, 2 cumuls max ; se dissipe avec la dette.",
+   "sim": "hit() : +25 % DGT CRIT × cumuls (g.debiteur, 2 max) pour toute ATQ de suivi sur le boss ; cumul ajouté par apresHit.",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : le bonus ne s'appliquait qu'aux attaques de Compti ; il s'applique maintenant à toutes les ATQ de suivi alliées.",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e1.valeur",
+     "lib": "DGT CRIT par cumul",
+     "defaut": 0.25,
+     "unite": "fraction"
+    },
+    {
+     "cle": "e1.cumuls",
+     "lib": "Cumuls max",
+     "defaut": 2,
+     "unite": "cumuls"
+    }
+   ]
+  },
+  {
+   "cle": "e2",
+   "groupe": "Eidolons",
+   "titre": "E2 — Acquisition de bonne foi",
+   "jeu": "Topaz regagne 5 énergie après chaque attaque de Compti.",
+   "sim": "KITS.compti.turn : +5 énergie.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e2.energie",
+     "lib": "Énergie rendue",
+     "defaut": 5,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "e3",
+   "groupe": "Eidolons",
+   "titre": "E3 — Affaire à saisir",
+   "jeu": "Compétence +2 niveaux, ATQ normale +1.",
+   "sim": "nv() avec niveaux relevés.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e4",
+   "groupe": "Eidolons",
+   "titre": "E4 — Transaction rapide",
+   "jeu": "L'action de Topaz avance de 20 % après le début du tour de Compti.",
+   "sim": "KITS.compti.turn : fwd(Topaz, 20 %).",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e4.avance",
+     "lib": "Avance de Topaz",
+     "defaut": 0.2,
+     "unite": "fraction"
+    }
+   ]
+  },
+  {
+   "cle": "e5",
+   "groupe": "Eidolons",
+   "titre": "E5 — Loi de l'offre et de la demande",
+   "jeu": "Ultime +2 niveaux, talent +2 niveaux.",
+   "sim": "nv() avec niveaux relevés.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e6",
+   "groupe": "Eidolons",
+   "titre": "E6 — Prime d'intéressement",
+   "jeu": "Compti a 1 attaque de plus en Inflation exponentielle ; PÉN RÉS au feu +10 % quand il attaque.",
+   "sim": "inflation 3 attaques ; res_pen +10 % sur l'attaque de Compti en Inflation.",
+   "statut": "approche",
+   "note": "Le texte ne limite pas la PÉN à l'état Inflation ; le code ne l'applique qu'en Inflation (à confirmer en jeu).",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e6.valeur",
+     "lib": "PÉN RÉS feu",
+     "defaut": 0.1,
+     "unite": "fraction"
+    },
+    {
+     "cle": "e6.valeur2",
+     "lib": "Attaques en plus",
+     "defaut": 1,
+     "unite": "attaques"
+    }
+   ]
+  },
+  {
+   "cle": "energie",
+   "groupe": "Particularités",
+   "titre": "Énergie",
+   "jeu": "Énergie max 130. ATQ normale +20, compétence +30, ultime +5.",
+   "sim": "ecost 130, départ 65.",
+   "statut": "exact",
+   "source": "AvatarConfig ; AvatarSkillConfig"
+  },
+  {
+   "cle": "vitesse",
+   "groupe": "Particularités",
+   "titre": "Vitesse",
+   "jeu": "VIT de Topaz 110, VIT de Compti 80.",
+   "sim": "VIT_ATQ topaz ; Compti spd 80.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  }
+ ]
+}

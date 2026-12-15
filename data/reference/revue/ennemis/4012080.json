@@ -1,0 +1,59 @@
+{
+ "id": "4012080",
+ "nom": "Corbeau d'orage diurne",
+ "groupe": "Autres ennemis (mondes)",
+ "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
+ "maj": "2026-12-15",
+ "resume": "sbire (niveaux 82, 100, 120) hors modes (monde / donjon). Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 3 capacités. Bilan de la fiche : 2 exact, 1 approché, 2 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : MinionLv2 (sbire). Niveaux 82, 100, 120 (valeurs données pour le niveau 120) : PV 6 761 437, ATQ 897,8, DÉF 1200, VIT 180, robustesse 60, RÉS aux effets 30 %, RÉS aux contrôles STAT_CTRL 100 %. Faiblesses : physique, vent, quantique. RÉS élémentaires (hors faiblesses) : feu 20 %, glace 20 %, foudre 20 %, imaginaire 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W4_DawnsEyePart_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Règles : UseSkill01 (score 1) — modificateur « Modifier_Monster_W4_DawnsEye_00_WheaterRain » présent (AllDarkTeam>TargetFilter) ET NON (modificateur « Modifier_Monster_W4_DawnsEye_00_WheaterMarkSkill04 » présent (AllDarkTeam>TargetFilter)) : utilise « Décharge électrique » || UseSkill01 (score 1) — modificateur « Modifier_Monster_W4_DawnsEye_00_WheaterSunny » présent (AllDarkTeam>TargetFilter) : utilise « Allumons le feu » || UseSkill01 (score 1) — modificateur « Modifier_Monster_W4_DawnsEye_00_WheaterRain » présent (AllDarkTeam>TargetFilter) ET modificateur « Modifier_Monster_W4_DawnsEye_00_WheaterMarkSkill04 » présent (AllDarkTeam>TargetFilter) : utilise « Polarisation »",
+   "sim": "Le fichier d'IA est lu mais ne tourne pas seul (0/40 tours jouables : variable posée par le jeu ou action supplémentaire « OneMore » non reproduite). Repli : ancienne boucle, les capacités à DGT de la liste, une par tour, dans l'ordre.",
+   "statut": "approche",
+   "note": "IA non rejouée : l'ordre réel des capacités peut différer.",
+   "source": "Config/ConfigAI/Monster_W4_DawnsEyePart_00_AI.json"
+  },
+  {
+   "cle": "coup-401208001",
+   "groupe": "Coups",
+   "titre": "Décharge électrique",
+   "jeu": "« Décharge électrique » (Skill01, phase 2, recharge 1, délai initial 1) — Inflige des DGT de foudre mineurs à une cible désignée. Élément : foudre. Cible : une cible. Paramètres du jeu : [2.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-401208002",
+   "groupe": "Passifs et phases",
+   "titre": "Allumons le feu",
+   "jeu": "« Allumons le feu » (Skill02, phase 1, recharge 1, délai initial 1) — Augmente la Température actuelle. Lorsque cette unité subit une Rupture de faiblesse, la Température actuelle diminue. Paramètres du jeu : [10, 10, 0.1, 10, 10, 0.3].",
+   "sim": "NON appliqué : « Lorsque cette unité subit une Rupture de faiblesse, la Température actuelle diminue. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-401208003",
+   "groupe": "Passifs et phases",
+   "titre": "Polarisation",
+   "jeu": "« Polarisation » (Skill02P2, phase 2, recharge 1, délai initial 1) — Augmente le nombre de Nuages orageux. Réduit le nombre de Nuages orageux lorsque cette unité subit une Rupture de faiblesse. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Réduit le nombre de Nuages orageux lorsque cette unité subit une Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

@@ -1,0 +1,88 @@
+{
+ "id": "201302006",
+ "nom": "Envoyée spectrale aurumaton",
+ "groupe": "Fiction pure — Volubilité",
+ "sous": "Apparaît dans : Fiction pure « Chaos perfide » ; Fiction pure « Volubilité ».",
+ "maj": "2026-12-15",
+ "resume": "élite (niveaux 55, 75) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W2_Valkyrie02_00_AI.json). 6 capacités. Bilan de la fiche : 3 exact, 4 approché, 1 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). Niveaux 55, 75 (valeurs données pour le niveau 75) : PV 62 147, ATQ 345,8, DÉF 950, VIT 132, robustesse 100, RÉS aux effets 30 %. Faiblesses : physique, foudre, imaginaire. RÉS élémentaires (hors faiblesses) : feu 20 %, glace 20 %, vent 20 %, quantique 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W2_Valkyrie02_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : W2_Valkyrie02_00_AICounter). Règles : UseSkill01 (score 0.5) — (W2_Valkyrie02_00_AICounter == 1) : utilise « Analyse et jugement » || UseSkill02 (score 0.5) — (W2_Valkyrie02_00_AICounter == 2) : utilise « Conjuration » || UseSkill02-2 (score 0.5) — (W2_Valkyrie02_00_AICounter == 3) : utilise « Conjuration » || UseSkill03 (score 0.5) — (W2_Valkyrie02_00_AICounter == 4) : utilise « Yin Yang inversés » || UseSkill04 (score 0.75) — (modificateur « MMonster_W2_Valkyrie02_00_DynamicAI_ToastAndEffect » présent (Caster)) : si modificateur « MCommon_Shake » présent (W2_Valkyrie02_00_Skill04_Target) : utilise « Mandat divin » sinon utilise « Mandat divin »",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "approche",
+   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_W2_Valkyrie02_00_AI.json"
+  },
+  {
+   "cle": "coup-201302001",
+   "groupe": "Coups",
+   "titre": "Analyse et jugement",
+   "jeu": "« Analyse et jugement » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à une cible unique. Élément : physique. Cible : une cible. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-201302002",
+   "groupe": "Coups",
+   "titre": "Conjuration",
+   "jeu": "« Conjuration » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à une cible unique, et a de fortes chances de lui infliger Réverbération. Quand les cibles affectées par Réverbération subissent une attaque, elles entrent en Forte réverbération et l'état Réverbération est dissipé. Les cibles affectées par Forte réverbération ne peuvent pas agir. Élément : physique. Cible : une cible. Paramètres du jeu : [3.6, 0.7, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3,6, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Quand les cibles affectées par Réverbération subissent une attaque, elles entrent en Forte réverbération et l'état Réverbération est dissipé. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-201302003",
+   "groupe": "Coups",
+   "titre": "Yin Yang inversés",
+   "jeu": "« Yin Yang inversés » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à toutes les cibles, avec des chances de leur infliger Réverbération. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [3, 0.35, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-201302004",
+   "groupe": "Coups",
+   "titre": "Mandat divin",
+   "jeu": "« Mandat divin » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques massifs à un allié unique. Si la cible est affectée par Forte réverbération, elle subit des DGT physiques supplémentaires, et l'état Forte réverbération est dissipé. Élément : physique. Cible : une cible. Paramètres du jeu : [4, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
+   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | NON appliqué : « Si la cible est affectée par Forte réverbération, elle subit des DGT physiques supplémentaires, et l'état Forte réverbération est dissipé. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-201302005",
+   "groupe": "Passifs et phases",
+   "titre": "Mandat spirituel",
+   "jeu": "« Mandat spirituel » (SkillP01, phase 1, recharge 1, délai initial 1) — Lorsqu'il y a des cibles affectées par Forte réverbération sur le champ de bataille, verrouille ces cibles et utilise Mandat divin sur elles lors de la prochaine action. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Lorsqu'il y a des cibles affectées par Forte réverbération sur le champ de bataille, verrouille ces cibles et utilise Mandat divin sur elles lors de la prochaine action. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-201302006",
+   "groupe": "Coups",
+   "titre": "Mandat divin",
+   "jeu": "« Mandat divin » (Skill06, recharge 1, délai initial 1) — Inflige des DGT physiques massifs à un allié unique. Si la cible est affectée par Forte réverbération, elle subit des DGT physiques supplémentaires, et l'état Forte réverbération est dissipé. Élément : physique. Cible : une cible. Paramètres du jeu : [4] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Si la cible est affectée par Forte réverbération, elle subit des DGT physiques supplémentaires, et l'état Forte réverbération est dissipé. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

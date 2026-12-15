@@ -1,0 +1,420 @@
+{
+  "id": "1315",
+  "nom": "Le Fossoyeur",
+  "cleSim": "boothill",
+  "maj": "2026-12-15",
+  "resume": "Le Fossoyeur (Chasse, physique) est un DPS de Rupture : sa compétence l'enferme en Confrontation avec un ennemi, son ATQ normale renforcée frappe fort et inflige des DGT de rupture supplémentaires sur un ennemi déjà en Rupture, grâce aux cumuls d'Avantage en poche. Le simulateur reproduit la Confrontation (2 tours, provocation, +30 % / +15 %), les cumuls, les DGT de rupture du talent et les eidolons. Corrigé le 2026-12-15 : E4 (réduction de 12 % et non majoration), E6 (40 % du multiplicateur, 70 % sur les adjacents), E2 (effet de Rupture +30 %), E1 (DÉF ignorée aussi sur les DGT de rupture) et Rupture de la cible par un allié.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Coup de talon brise-crâne",
+      "jeu": "DGT physiques = 100 % de l'ATQ sur un ennemi. Énergie 20, robustesse 10. Rend 1 PC.",
+      "sim": "battle.js KITS.boothill.turn, branche hors Confrontation : s.hit(a.atk × PJ(atq.mult, nv 1.0), phys, boss, robustesse 10), +1 PC, énergie 20.",
+      "statut": "exact",
+      "source": "persos.json ; AvatarSkillConfig 131501 (SPBase 20, stance 10)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "atq-renforcee",
+      "groupe": "Compétences",
+      "titre": "ATQ normale renforcée — Tir en rafale",
+      "jeu": "DGT physiques = 220 % de l'ATQ sur l'ennemi en Confrontation uniquement. Ne rend pas de PC. Énergie 30, robustesse 20, +50 % par cumul d'Avantage en poche (3 max). Si la cible est en Rupture : DGT de rupture physiques en plus (talent).",
+      "sim": "battle.js KITS.boothill.turn, si s.g.confront > 0 : s.hit(a.atk × PJ(atq-renforcee.mult, nv 2.2), phys, boss, robustesse 20 × (1 + 50 % × cumuls)), énergie 30 ; pas de PC.",
+      "statut": "exact",
+      "source": "persos.json ; AvatarSkillConfig 131508 (SPBase 30, stance 20)",
+      "params": [
+        {
+          "cle": "atq-renforcee.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq-renforcee.robustesse",
+          "lib": "Robustesse de base",
+          "defaut": 20,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "atq-renforcee.valeur",
+          "lib": "Robustesse en plus par cumul",
+          "defaut": 0.5,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Tango endiablé",
+      "jeu": "Entre en Confrontation avec un ennemi 2 tours (durée −1 au début de chaque tour du Fossoyeur) : ATQ normale renforcée, compétence impossible. La cible est provoquée et subit +30 % de DGT du Fossoyeur ; le Fossoyeur subit +15 % de la cible. Rupture ou mort de la cible : +1 Avantage en poche et fin de la Confrontation. Ne rend pas d'énergie. Le tour ne se termine pas.",
+      "sim": "battle.js KITS.boothill.turn : si pas en Confrontation et PC dispo → dépense 1 PC, s.g.confront = PJ(comp.duree, 2), provocation (aggroMult 1000), +PJ(comp.valeur, 30 %) de DGT sur la cible (dmg_bonus), +PJ(comp.valeur2, 15 %) de DGT subis (reducSubie) ; Rupture de la cible (par n'importe qui, via surRupture) → bhPoche.",
+      "statut": "approche",
+      "note": "La mort de la cible (qui donne aussi un cumul dans le jeu) n'est pas gérée : seule la Rupture compte. Une seule cible (le boss) est prise pour la Confrontation. Corrigé le 2026-12-15 : une Rupture causée par un allié met maintenant fin à la Confrontation et donne le cumul (avant : seulement la Rupture causée par le Fossoyeur).",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "comp.duree",
+          "lib": "Durée de la Confrontation",
+          "defaut": 2,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "DGT subis par la cible",
+          "defaut": 0.3,
+          "unite": "DGT"
+        },
+        {
+          "cle": "comp.valeur2",
+          "lib": "DGT subis par le Fossoyeur",
+          "defaut": 0.15,
+          "unite": "DGT"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Crépuscule des plaines du sud",
+      "jeu": "Énergie 115. Applique une Faiblesse physique 2 tours, DGT physiques = 400 % de l'ATQ à la cible, retarde son action de 40 %. Rend 5 d'énergie. Robustesse 30.",
+      "sim": "battle.js KITS.boothill.bhUlt : implanter(boss, phys, PJ(ult.duree, 2)), s.hit(a.atk × PJ(ult.mult, nv 4.0), phys, boss, robustesse 30), boss.av += 40 % de jauge ; énergie remise à 5.",
+      "statut": "exact",
+      "source": "persos.json ; AvatarSkillConfig 131503 (SPBase 5, stance 30)",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 30,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "ult.avance",
+          "lib": "Retard de l'action ennemie",
+          "defaut": 0.4,
+          "unite": "fraction de jauge"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée de la Faiblesse",
+          "defaut": 2,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Barillet plein",
+      "jeu": "Chaque cumul d'Avantage en poche : robustesse de l'ATQ renforcée +50 % (3 cumuls max). Si la cible est en Rupture pendant l'ATQ renforcée : DGT de rupture physiques de 70 % / 120 % / 170 % (selon 1 / 2 / 3 cumuls), robustesse prise en compte au plus 16 × celle de l'ATQ normale. Les cumuls sont conservés au combat suivant.",
+      "sim": "battle.js KITS.boothill.turn : si la cible était en Rupture avant l'attaque : s.degatsRupture(phys, robustesse min(800, PJ(talent.robmax, 16) × 10), multiplicateur PJ(talent.mult / mult2 / mult3)) ; cumuls max PJ(talent.cumuls, 3).",
+      "statut": "exact",
+      "source": "persos.json (niv. 10 : 0,7 ; 1,2 ; 1,7 ; 0,5 ; 3 ; 16)",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "DGT de rupture, 1 cumul",
+          "defaut": 0.7,
+          "unite": "× DGT de rupture"
+        },
+        {
+          "cle": "talent.mult2",
+          "lib": "DGT de rupture, 2 cumuls",
+          "defaut": 1.2,
+          "unite": "× DGT de rupture"
+        },
+        {
+          "cle": "talent.mult3",
+          "lib": "DGT de rupture, 3 cumuls",
+          "defaut": 1.7,
+          "unite": "× DGT de rupture"
+        },
+        {
+          "cle": "talent.cumuls",
+          "lib": "Cumuls maximum",
+          "defaut": 3,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "talent.robmax",
+          "lib": "Plafond de robustesse (× ATQ normale)",
+          "defaut": 16,
+          "unite": "×"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Sourire carnassier",
+      "jeu": "À la première compétence du prochain combat : Faiblesse physique 2 tours sur la cible.",
+      "sim": "battle.js KITS.boothill.turn : si a.techFaiblesse (posé par la technique), la première compétence applique implanter(boss, phys, PJ(technique.duree, 2)).",
+      "statut": "exact",
+      "source": "persos.json (Maze)",
+      "params": [
+        {
+          "cle": "technique.duree",
+          "lib": "Durée de la Faiblesse",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Recharge fantôme",
+      "jeu": "Taux CRIT +10 % et DGT CRIT +50 % de l'effet de Rupture (max +30 % et +150 %).",
+      "sim": "battle.js KITS.boothill.make : cr += min(PJ(a2.max, 30 %), PJ(a2.valeur, 10 %) × effet de Rupture) ; cd idem 50 % / 150 %.",
+      "statut": "approche",
+      "note": "Calculé une seule fois à la création avec l'effet de Rupture du moment : l'effet de Rupture +30 % de l'E2 ne fait pas monter ce CRIT / DGT CRIT.",
+      "source": "traces-jeu.js 1315101",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "Taux CRIT par point d'effet de Rupture",
+          "defaut": 0.1,
+          "unite": "×"
+        },
+        {
+          "cle": "a2.max",
+          "lib": "Taux CRIT maximum",
+          "defaut": 0.3,
+          "unite": "taux CRIT"
+        },
+        {
+          "cle": "a2.valeur2",
+          "lib": "DGT CRIT par point d'effet de Rupture",
+          "defaut": 0.5,
+          "unite": "×"
+        },
+        {
+          "cle": "a2.max2",
+          "lib": "DGT CRIT maximum",
+          "defaut": 1.5,
+          "unite": "DGT CRIT"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Panier de crabes",
+      "jeu": "En Confrontation : DGT subis des cibles hors Confrontation −30 %.",
+      "sim": "battle.js reducSubie : × (1 − PJ(a4.valeur, 30 %)) si en Confrontation et source ≠ boss (les bras).",
+      "statut": "exact",
+      "source": "traces-jeu.js 1315102",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "Réduction des DGT subis",
+          "defaut": 0.3,
+          "unite": "DGT"
+        }
+      ]
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — À bout portant",
+      "jeu": "Quand le Fossoyeur gagne un Avantage en poche en Confrontation : +10 d'énergie (même au-delà du maximum de cumuls).",
+      "sim": "battle.js KITS.boothill.bhPoche : s.gain(a, PJ(a6.energie, 10)).",
+      "statut": "exact",
+      "source": "traces-jeu.js 1315103",
+      "params": [
+        {
+          "cle": "a6.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 10,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures",
+      "jeu": "Effet de Rupture +37,3 % (5,3 + 5,3 + 8 + 8 + 10,7), ATQ +18 % (4 + 6 + 8), PV +10 % (4 + 6).",
+      "sim": "Appliquées par profils.js à partir de TRACES_JEU.",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Sillage de l'étoile solitaire",
+      "jeu": "1 cumul d'Avantage en poche au début du combat. Les DGT du Fossoyeur ignorent 16 % de la DÉF.",
+      "sim": "battle.js KITS.boothill.make : poche = PJ(e1.cumuls, 1) ; defIgn += PJ(e1.valeur, 16 %) (aussi appliqué aux DGT de rupture).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : la DÉF ignorée ne comptait que pour les attaques directes, pas pour les DGT de rupture du talent.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e1.cumuls",
+          "lib": "Cumuls de départ",
+          "defaut": 1,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "e1.valeur",
+          "lib": "DÉF ignorée",
+          "defaut": 0.16,
+          "unite": "DÉF"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Baroudeur",
+      "jeu": "Quand il gagne un Avantage en poche en Confrontation : +1 PC et effet de Rupture +30 % 2 tours ; ne se déclenche qu'une fois par tour (même au-delà du maximum de cumuls).",
+      "sim": "battle.js KITS.boothill.bhPoche : s.gagnePC(PJ(e2.pc, 1)), brk += PJ(e2.valeur, 30 %) pendant PJ(e2.duree, 2) tours, une fois par tour.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : seul le PC était donné ; l'effet de Rupture +30 % manquait.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e2.pc",
+          "lib": "PC rendus",
+          "defaut": 1,
+          "unite": "PC"
+        },
+        {
+          "cle": "e2.valeur",
+          "lib": "Effet de Rupture en plus",
+          "defaut": 0.3,
+          "unite": "effet de Rupture"
+        },
+        {
+          "cle": "e2.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Gardien du verger de marbre",
+      "jeu": "Ultime +2 niveaux, ATQ normale +1 niveau.",
+      "sim": "nv(a, …, \"Ultra\" / \"Normal\").",
+      "statut": "exact",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Spécialiste de la viande froide",
+      "jeu": "La cible en Confrontation subit 12 % de DGT en plus du Fossoyeur ; le Fossoyeur subit 12 % de moins (l'augmentation de DGT subis passe de 15 % à 3 %).",
+      "sim": "bhOpts : +PJ(e4.valeur, 12 %) de DGT sur la cible ; reducSubie : 1 + 15 % − PJ(e4.valeur2, 12 %).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le code AJOUTAIT 12 % aux DGT subis par le Fossoyeur (15 % → 27 %) au lieu de les réduire (→ 3 %).",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "DGT subis par la cible en plus",
+          "defaut": 0.12,
+          "unite": "DGT"
+        },
+        {
+          "cle": "e4.valeur2",
+          "lib": "Réduction des DGT subis par le Fossoyeur",
+          "defaut": 0.12,
+          "unite": "DGT"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Discours de la souche",
+      "jeu": "Compétence +2 niveaux, talent +2 niveaux.",
+      "sim": "Niveaux : nv(a, …).",
+      "statut": "approche",
+      "note": "La compétence a des valeurs fixes (30 % / 15 %) qui ne suivent pas le niveau ; les multiplicateurs du talent (70 / 120 / 170 %) non plus. Valeurs de niveau 12 non codées.",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Raton laveur du Motel Pied-de-biche",
+      "jeu": "Le talent inflige en plus 40 % du multiplicateur initial de DGT de rupture à la cible, et 70 % de ce multiplicateur aux cibles adjacentes.",
+      "sim": "battle.js KITS.boothill.turn : cible = m0 × (1 + PJ(e6.valeur, 40 %)), L et R = m0 × PJ(e6.valeur2, 70 %).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le code ajoutait +0,4 (fixe) au multiplicateur au lieu de 40 % de celui-ci, et ignorait les adjacents.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Part en plus sur la cible",
+          "defaut": 0.4,
+          "unite": "× multiplicateur"
+        },
+        {
+          "cle": "e6.valeur2",
+          "lib": "Part sur les cibles adjacentes",
+          "defaut": 0.7,
+          "unite": "× multiplicateur"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 115. ATQ 20, ATQ renforcée 30, compétence 0, ultime 5, Avantage en poche + A6 : +10.",
+      "sim": "Énergie de départ 57 (moitié).",
+      "statut": "exact",
+      "source": "AvatarConfig 1315"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 107.",
+      "sim": "battle.js VIT_ATQ.boothill = 107.",
+      "statut": "exact",
+      "source": "AvatarConfig 1315"
+    }
+  ]
+}

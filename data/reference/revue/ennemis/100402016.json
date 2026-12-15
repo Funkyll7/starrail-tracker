@@ -1,0 +1,80 @@
+{
+ "id": "100402016",
+ "nom": "Gepard",
+ "groupe": "Mémoire du chaos — Singeries",
+ "sous": "Apparaît dans : Mémoire du chaos « Pilier de la genèse » ; Mémoire du chaos « Singeries ».",
+ "maj": "2026-12-15",
+ "resume": "petit boss (niveaux 92, 95) présent dans Mémoire du chaos. Modélisé à la main dans boss.json. 5 capacités. Bilan de la fiche : 1 exact, 6 approché, 0 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : LittleBoss (petit boss). Niveaux 92, 95 (valeurs données pour le niveau 95) : PV 2 346 340, ATQ 688,1, DÉF 1150, VIT 170,4 (fixe), robustesse 100, RÉS aux effets 30 %, RÉS aux contrôles STAT_CTRL 50 %. Faiblesses : physique, foudre, imaginaire. RÉS élémentaires (hors faiblesses) : feu 20 %, glace 40 %, vent 20 %, quantique 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_Common_SequenceThree_AI.json.",
+   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : simule) ; l'IA lue dans le jeu ne le pilote pas.",
+   "statut": "approche",
+   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
+   "source": "data/modes/boss.json"
+  },
+  {
+   "cle": "coup-100402001",
+   "groupe": "Coups",
+   "titre": "Poing de la conviction",
+   "jeu": "« Poing de la conviction » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace mineurs à une cible unique. Élément : glace. Cible : une cible. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100402002",
+   "groupe": "Coups",
+   "titre": "Frappe de givre",
+   "jeu": "« Frappe de givre » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace à une cible unique. Élément : glace. Cible : une cible. Paramètres du jeu : [4.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 4,5, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100402003",
+   "groupe": "Coups",
+   "titre": "Champ d'aura de la garnison",
+   "jeu": "« Champ d'aura de la garnison » (Skill03, phase 1, recharge 1, délai initial 1) — Accorde une Barrière à une autre unité de son équipe. La Barrière annule tous les DGT subis à l'exception des dégâts sur la durée jusqu'à ce que l'unité soit attaquée (les DGT de l'attaque étant annulés). Paramètres du jeu : [].",
+   "sim": "NON appliqué : « La Barrière annule tous les DGT subis à l'exception des dégâts sur la durée jusqu'à ce que l'unité soit attaquée (les DGT de l'attaque étant annulés). » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100402004",
+   "groupe": "Coups",
+   "titre": "Chute d'eau glacée",
+   "jeu": "« Chute d'eau glacée » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace à toutes les cibles. Élément : glace. Cible : toute l'équipe. Paramètres du jeu : [3.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100402005",
+   "groupe": "Coups",
+   "titre": "Soutien de siège",
+   "jeu": "« Soutien de siège » (Skill12, phase 1, recharge 1, délai initial 1) — Invoque des Tireurs de la crinière d'argent ou des Canonniers de la crinière d'argent et verrouille une cible unique pour toutes les attaques. Paramètres du jeu : [2].",
+   "sim": "« Invoque des Tireurs de la crinière d'argent ou des Canonniers de la crinière d'argent et verrouille une cible unique pour toutes les attaques. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

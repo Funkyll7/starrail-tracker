@@ -1,0 +1,90 @@
+{
+ "id": "501403002",
+ "nom": "Murata Graphia, Architecte de l'œuvre",
+ "groupe": "Arbitrage d'anomalie — Dans le monde des mortels",
+ "sous": "Apparaît dans : Arbitrage d'anomalie « Dans le monde des mortels ».",
+ "maj": "2026-12-15",
+ "resume": "petit boss (niveaux 100, 120) présent dans Arbitrage d'anomalie. Modélisé à la main dans boss.json. 6 capacités. Bilan de la fiche : 1 exact, 7 approché, 0 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : LittleBoss (petit boss). Niveaux 100, 120 (valeurs données pour le niveau 120) : PV 63 467 351, ATQ 942,7, DÉF 1200, VIT 195 (fixe), robustesse 360, RÉS aux effets 50 %, RÉS aux contrôles STAT_CTRL 50 %. Faiblesses : feu, foudre, quantique. RÉS élémentaires (hors faiblesses) : physique 40 %, glace 40 %, vent 40 %, imaginaire 40 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W5_Painter_00_AI.json.",
+   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : simule, mecanique, aRelever, ia, peinture, rancune) ; l'IA lue dans le jeu ne le pilote pas.",
+   "statut": "approche",
+   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
+   "source": "data/modes/boss.json"
+  },
+  {
+   "cle": "coup-501403001",
+   "groupe": "Coups",
+   "titre": "Estampe de cendres écarlates",
+   "jeu": "« Estampe de cendres écarlates » (Skill01, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT de feu mineurs à une cible désignée. Élément : feu. Cible : une cible. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-501403002",
+   "groupe": "Coups",
+   "titre": "Estampe sanglante infernale",
+   "jeu": "« Estampe sanglante infernale » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT de feu à un personnage cible désigné, avec de fortes chances de lui appliquer Rancune enflammée. Élément : feu. Cible : —. Paramètres du jeu : [4, 2, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT de feu à un personnage cible désigné, avec de fortes chances de lui appliquer Rancune enflammée. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-501403003",
+   "groupe": "Coups",
+   "titre": "Estampe sanglante infernale : encre sublime",
+   "jeu": "« Estampe sanglante infernale : encre sublime » (Skill03, phase 2, recharge 1, délai initial 1) — Inflige des DGT de feu à 2 personnages cibles désignés, avec de fortes chances de leur appliquer Rancune enflammée. Élément : feu. Cible : —. Paramètres du jeu : [4, 2, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT de feu à 2 personnages cibles désignés, avec de fortes chances de leur appliquer Rancune enflammée. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-501403005",
+   "groupe": "Coups",
+   "titre": "Peinture d'horreurs oniriques",
+   "jeu": "« Peinture d'horreurs oniriques » (Skill05, phases 1/2, recharge 1, délai initial 1) — Invoque Rejeton du théophage et applique Royaume supra-humain à toutes les invocations, puis permet aux invocations avec au moins 2 cumuls de Royaume supra-humain d'agir immédiatement. Paramètres du jeu : [0, 0.5, 0.01, 0.05, 1, 0.1].",
+   "sim": "« Invoque Rejeton du théophage et applique Royaume supra-humain à toutes les invocations, puis permet aux invocations avec au moins 2 cumuls de Royaume supra-humain d'agir immédiatement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-501403006",
+   "groupe": "Coups",
+   "titre": "Paysage magistral : Murata dévorant le ciel",
+   "jeu": "« Paysage magistral : Murata dévorant le ciel » (Skill06, phase 2, recharge 1, délai initial 1) — Inflige des DGT de feu à toutes les cibles avec de fortes chances d'appliquer Rancune enflammée aux personnages attaqués. Élément : feu. Cible : toute l'équipe. Paramètres du jeu : [4, 2, 1, 2, 0] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT de feu à toutes les cibles avec de fortes chances d'appliquer Rancune enflammée aux personnages attaqués. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-501403007",
+   "groupe": "Passifs et phases",
+   "titre": "Rancune éternelle",
+   "jeu": "« Rancune éternelle » (SkillP01, phases 1/2, recharge 1, délai initial 1) — Certaines capacités de cette unité appliquent Rancune enflammée aux personnages cibles attaqués. Paramètres du jeu : [0.7, 0.3, 0.33, 2, 0.3].",
+   "sim": "« Certaines capacités de cette unité appliquent Rancune enflammée aux personnages cibles attaqués. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

@@ -3,7 +3,7 @@
  "nom": "Demoiselle des vagues déchaînées",
  "groupe": "Mémoire du chaos — saison actuelle",
  "sous": "Mémoire du chaos « Écho des ténèbres » : étage 2 (70) moitié 1 vague 1, étage 2 (70) moitié 1 vague 2",
- "maj": "2026-12-14",
+ "maj": "2026-12-15",
  "resume": "Élite (niveau 70) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Corruption enivrée » → « Pluie d'hydromel stellaire » → « Étreinte maritime ». Bilan de la fiche : 2 exact, 4 approché, 4 absent, 0 faux.",
  "capacites": [
   {
@@ -39,10 +39,10 @@
    "groupe": "Coups",
    "titre": "Pluie d'hydromel stellaire",
    "jeu": "« Pluie d'hydromel stellaire » — Inflige des DGT de glace mineurs à toutes les cibles. A de fortes chances de réduire la DÉF des cibles et toutes leurs RÉS de type. Élément : glace. Cible (donnée du jeu) : tous. Paramètres du jeu : [2, 1, 0,15, 2, 0,15] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 2/3). Touche chaque allié en vie : ATQ de l'ennemi × 2 sur chacun ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (glace) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « A de fortes chances de réduire la DÉF des cibles et toutes leurs RÉS de type. » → chance de base 100 % (réduite par la RÉS aux effets), DÉF −15 % de la DÉF de base, 2 tours de la cible (pas de cumul)",
    "statut": "approche",
    "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « A de fortes chances de réduire la DÉF des cibles et toutes leurs RÉS de type »"
+   "maj": "2026-12-15"
   },
   {
    "cle": "coup-405301003",

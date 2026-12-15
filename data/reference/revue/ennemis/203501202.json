@@ -1,0 +1,188 @@
+{
+ "id": "203501202",
+ "nom": "Sombre générale du karma",
+ "groupe": "Ombre apocalyptique — Loup céleste",
+ "sous": "Apparaît dans : Ombre apocalyptique « Mukhtar guerrier lupin » ; Ombre apocalyptique « Loup guerrier » ; Ombre apocalyptique « Loup céleste ».",
+ "maj": "2026-12-15",
+ "resume": "boss (niveau 70) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W2_Feixiao_00_AI_IF.json). 16 capacités. Bilan de la fiche : 2 exact, 4 approché, 2 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : BigBoss (boss). Niveau 70 : PV 1 700 508, ATQ 435,8, DÉF 900, VIT 158,4, robustesse 280, RÉS aux effets 38 %, RÉS aux contrôles STAT_CTRL 100 %. Faiblesses : physique, feu, foudre, quantique. RÉS élémentaires (hors faiblesses) : glace 40 %, vent 40 %, imaginaire 40 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W2_Feixiao_00_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Decision01 (score 0.5) — phase == 1 ET AIFlag == 1 : si modificateur « Monster_W2_Feixiao_00_IF_Skill09_Prepare » présent (Caster) : utilise « Malédiction fragmentâme » sinon utilise « Lame à projectile : Dent de sabre » || Decision01 (score 0.5) — phase == 1 ET AIFlag == 2 : utilise « Étreinte divine » || Decision01 (score 0.5) — phase == 1 ET AIFlag == 3 : si modificateur « Monster_W2_Feixiao_00_IF_Skill09_Prepare » présent (Caster) : utilise « Malédiction fragmentâme » sinon utilise « Lame à projectile : Dent de sabre » || Decision01 (score 0.5) — phase == 1 ET AIFlag == 4 : utilise « Grande hache : Griffe de fer » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 1 : si modificateur « Monster_W2_Feixiao_00_IF_Skill09_Prepare » présent (Caster) : utilise « Malédiction fragmentâme » sinon utilise « Grande hache : Griffe de fer » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 2 : utilise « Étreinte divine » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 3 : si modificateur « Monster_W2_Feixiao_00_IF_Skill09_Prepare » présent (Caster) : utilise « Malédiction fragmentâme » sinon utilise « Lame à projectile : Dent de sabre » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 4 : si modificateur « OneMore » présent (Caster) : utilise « Lame à projectile : Dent de sabre » sinon utilise « Linceul de tempête » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 5 : utilise « Balayage des cieux et gouffre de la terre » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 6 : si modificateur « Monster_W2_Feixiao_00_IF_Skill09_Prepare » présent (Caster) : utilise « Malédiction fragmentâme » sinon utilise « Lame à projectile : Dent de sabre »",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "approche",
+   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_W2_Feixiao_00_AI_IF.json"
+  },
+  {
+   "cle": "coup-203501201",
+   "groupe": "Coups",
+   "titre": "Lame à projectile : Dent de sabre",
+   "jeu": "« Lame à projectile : Dent de sabre » (Skill01, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT de vent à une cible désignée. Élément : vent. Cible : une cible. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-203501202",
+   "groupe": "Coups",
+   "titre": "Grande hache : Griffe de fer",
+   "jeu": "« Grande hache : Griffe de fer » (Skill02, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT de vent à une cible désignée, avec de fortes chances de lui appliquer Affaiblissement. Élément : vent. Cible : une cible. Paramètres du jeu : [4, 0.2, 1, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Inflige des DGT de vent à une cible désignée, avec de fortes chances de lui appliquer Affaiblissement. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-203501203",
+   "groupe": "Passifs et phases",
+   "titre": "Étreinte divine",
+   "jeu": "« Étreinte divine » (Skill03, phases 1/2, recharge 1, délai initial 1) — Se renforce pour obtenir une action supplémentaire. Paramètres du jeu : [2.5, 5, 3.8, 0.25, 1, 1].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-203501204",
+   "groupe": "Coups",
+   "titre": "Linceul de tempête",
+   "jeu": "« Linceul de tempête » (Skill07, phase 2, recharge 1, délai initial 1) — Entre en résonance avec toutes les parties de la Bête intérieure de l'Éclipse et dissipe leur état de Rupture de faiblesse. Cette unité ne peut pas être attaquée avant sa prochaine action. Elle utilise Balayage des cieux et gouffre de la terre sur toutes les cibles lors de sa prochaine action. Paramètres du jeu : [2].",
+   "sim": "NON appliqué : « Entre en résonance avec toutes les parties de la Bête intérieure de l'Éclipse et dissipe leur état de Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë)) ; « Elle utilise Balayage des cieux et gouffre de la terre sur toutes les cibles lors de sa prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-203501205",
+   "groupe": "Coups",
+   "titre": "Balayage des cieux et gouffre de la terre",
+   "jeu": "« Balayage des cieux et gouffre de la terre » (Skill08, phase 2, recharge 1, délai initial 1) — Inflige des DGT de vent massifs à toutes les cibles et renforce cette unité en fonction des parties qui ne sont pas en état de Rupture de faiblesse. Chaque partie qui ne subit pas une Rupture de faiblesse augmente les DGT infligés via cette capacité, et cette capacité renforce les parties qui ne subissent pas de Rupture de faiblesse. Élément : vent. Cible : toute l'équipe. Paramètres du jeu : [3.5, 1.5, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
+   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | NON appliqué : « Chaque partie qui ne subit pas une Rupture de faiblesse augmente les DGT infligés via cette capacité, et cette capacité renforce les parties qui ne subissent pas de Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-203501206",
+   "groupe": "Coups",
+   "titre": "Malédiction fragmentâme",
+   "jeu": "« Malédiction fragmentâme » (Skill09, phases 1/2, recharge 1, délai initial 1) — Les alliés peuvent sélectionner un personnage. Inflige ensuite des DGT de vent au personnage sélectionné et lui applique l'état Malédiction. Dans l'état Malédiction, le personnage allié et son invocation sont en Retrait. D'autre part, invoque le Loup sanguinolent pour remplacer le personnage en retrait au combat. Le Loup sanguinolent est considéré comme un personnage cible. Élément : vent. Cible : —. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « D'autre part, invoque le Loup sanguinolent pour remplacer le personnage en retrait au combat. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Inflige ensuite des DGT de vent au personnage sélectionné et lui applique l'état Malédiction. » (effet non interprété (valeur ou portée ambiguë)) ; « Dans l'état Malédiction, le personnage allié et son invocation sont en Retrait. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-203501207",
+   "groupe": "Passifs et phases",
+   "titre": "Connivence",
+   "jeu": "« Connivence » (PassiveSkill01, phases 1/2, recharge 1, délai initial 1) — Le tour supplémentaire de la Sombre générale du karma entre en résonance avec les membres de la Bête impitoyable corrompue. La Résonance dissipe l'état de Rupture de faiblesse des membres et renforce leur prochaine action. La Résonance de la Gueule dévore-nuages a de fortes chances de faire entrer tous les alliés dans l'état Indignation. La Résonance des Griffes de fracture dimensionnelle augmente considérablement les DGT. La Résonance de la Queue purificatrice de monde a de fortes chances de faire entrer tous les alliés dans l'état Affaiblissement. Paramètres du jeu : [120, 0.1].",
+   "sim": "NON appliqué : « La Résonance dissipe l'état de Rupture de faiblesse des membres et renforce leur prochaine action. » (effet non interprété (valeur ou portée ambiguë)) ; « La Résonance de la Gueule dévore-nuages a de fortes chances de faire entrer tous les alliés dans l'état Indignation. » (effet non interprété (valeur ou portée ambiguë)) ; « La Résonance de la Queue purificatrice de monde a de fortes chances de faire entrer tous les alliés dans l'état Affaiblissement. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-203501208",
+   "groupe": "Passifs et phases",
+   "titre": "PassiveSkill02",
+   "jeu": "« PassiveSkill02 » (PassiveSkill02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0, 0, 0, 1.3, 1, 0.35].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-203501209",
+   "groupe": "Passifs et phases",
+   "titre": "PassiveSkill03",
+   "jeu": "« PassiveSkill03 » (PassiveSkill03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0, 1, 2, 2, 2, 0].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-203501210",
+   "groupe": "Passifs et phases",
+   "titre": "PassiveSkill04",
+   "jeu": "« PassiveSkill04 » (PassiveSkill04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0, 40].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-203501211",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX01",
+   "jeu": "« SkillEX01 » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-203501212",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX02",
+   "jeu": "« SkillEX02 » (SkillEX02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-203501213",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX03",
+   "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-203501214",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX04",
+   "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [1].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-203501215",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX05",
+   "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-203501216",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX06",
+   "jeu": "« SkillEX06 » (SkillEX06, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [1.8, 1.7, 1.5, 1.6].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

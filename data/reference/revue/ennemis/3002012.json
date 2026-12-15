@@ -1,0 +1,88 @@
+{
+ "id": "3002012",
+ "nom": "Bananassistant bananacadémique",
+ "groupe": "Autres ennemis (mondes)",
+ "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
+ "maj": "2026-12-15",
+ "resume": "sbire (niveaux 60, 70, 80, 90) hors modes (monde / donjon). Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 6 capacités. Bilan de la fiche : 2 exact, 2 approché, 3 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : MinionLv2 (sbire). Niveaux 60, 70, 80, 90 (valeurs données pour le niveau 90) : PV 2 144 778, ATQ 662,8, DÉF 1100, VIT 145,2, robustesse 150, RÉS aux effets 30 %. Faiblesses : glace, foudre, imaginaire. RÉS élémentaires (hors faiblesses) : physique 40 %, feu 40 %, vent 40 %, quantique 40 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W3_TV_02_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Règles : Skill02 (score 1) — FlopSide == -1 : utilise « Semestre cauchebananardesque » || Skill03 (score 1) — FlopSide == 1 : utilise « Modification du bananaprogramme »",
+   "sim": "Le fichier d'IA est lu mais ne tourne pas seul (0/40 tours jouables : variable posée par le jeu ou action supplémentaire « OneMore » non reproduite). Repli : ancienne boucle, les capacités à DGT de la liste, une par tour, dans l'ordre.",
+   "statut": "approche",
+   "note": "IA non rejouée : l'ordre réel des capacités peut différer.",
+   "source": "Config/ConfigAI/Monster_W3_TV_02_AI_IF.json"
+  },
+  {
+   "cle": "coup-300201201",
+   "groupe": "Coups",
+   "titre": "Bananenseignement approprié",
+   "jeu": "« Bananenseignement approprié » (Skill01, phase 1, recharge 1, délai initial 1) — Un allié aléatoire régénère de l'énergie lors du passage de Canal de cours à Canal de récréation. Paramètres du jeu : [0.2].",
+   "sim": "NON appliqué : « Un allié aléatoire régénère de l'énergie lors du passage de Canal de cours à Canal de récréation. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-300201202",
+   "groupe": "Coups",
+   "titre": "Semestre cauchebananardesque",
+   "jeu": "« Semestre cauchebananardesque » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT quantiques mineurs à toutes les cibles et réduit leur énergie. Ne peut être utilisé que dans l'état Canal de cours. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [1, 5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
+   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Inflige des DGT quantiques mineurs à toutes les cibles et réduit leur énergie. » (effet non interprété (valeur ou portée ambiguë)) ; « Ne peut être utilisé que dans l'état Canal de cours. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300201203",
+   "groupe": "Passifs et phases",
+   "titre": "Modification du bananaprogramme",
+   "jeu": "« Modification du bananaprogramme » (Skill03, phase 1, recharge 1, délai initial 1) — Bascule de l'état Canal de récréation à l'état Canal de cours. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Bascule de l'état Canal de récréation à l'état Canal de cours. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300201204",
+   "groupe": "Passifs et phases",
+   "titre": "Incident bananacadémique",
+   "jeu": "« Incident bananacadémique » (SkillP01, phase 1, recharge 1, délai initial 1) — Passe du Canal de cours au Canal de récréation et entre en état de Rupture de faiblesse après avoir été attaqué un certain nombre de fois. Paramètres du jeu : [5, 1].",
+   "sim": "NON appliqué : « Passe du Canal de cours au Canal de récréation et entre en état de Rupture de faiblesse après avoir été attaqué un certain nombre de fois. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-300201205",
+   "groupe": "Coups",
+   "titre": "Skill08",
+   "jeu": "« Skill08 » (Skill08, recharge 1, délai initial 1) — (pas de texte) Élément : quantique. Cible : —. Paramètres du jeu : [5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
+   "sim": "DGT : ATQ de l'ennemi × 5, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-300201206",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX01",
+   "jeu": "« SkillEX01 » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1, 1.5].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

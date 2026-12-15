@@ -1,0 +1,96 @@
+{
+ "id": "2004020",
+ "nom": "Lieutenant des Chevaliers des nuages : Yanqing",
+ "groupe": "Mémoire du chaos — Lumière du renouveau",
+ "sous": "Apparaît dans : Mémoire du chaos « Traces du Sanctus Medicus » ; Mémoire du chaos « Les Catastrophes de la vie et des flammes » ; Mémoire du chaos « L'arrivée de l'Arbre d'ambroisie » ; Mémoire du chaos « La suppression des racines divines » ; Mémoire du chaos « Lumière du renouveau » ….",
+ "maj": "2026-12-15",
+ "resume": "petit boss (niveaux 60, 73, 80, 85) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Yanqing_00_AI.json). 7 capacités. Bilan de la fiche : 5 exact, 2 approché, 1 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : LittleBoss (petit boss). Niveaux 60, 73, 80, 85 (valeurs données pour le niveau 85) : PV 310 757, ATQ 580,5, DÉF 1050, VIT 144, robustesse 160, RÉS aux effets 30 %, RÉS aux contrôles STAT_CTRL_Frozen 50 %, STAT_Confine 50 %, STAT_Entangle 50 %. Faiblesses : foudre, vent, imaginaire. RÉS élémentaires (hors faiblesses) : physique 20 %, feu 20 %, glace 40 %, quantique 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W2_Yanqing_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : W2_Yanqing_00_AICounter, W2_Yanqing_00_AIPhase). Règles : UseSkill01 (score 0.4) — W2_Yanqing_00_AIPhase == 1 ET (W2_Yanqing_00_AICounter == 1 OU W2_Yanqing_00_AICounter == 4 OU W2_Yanqing_00_AICounter == 7) : utilise « Vent euphorique » || UseSkill03 (score 0.4) — W2_Yanqing_00_AIPhase == 1 ET (W2_Yanqing_00_AICounter == 6) : utilise « Épine de fer » || UseSkill04 (score 0.4) — W2_Yanqing_00_AIPhase == 1 ET (W2_Yanqing_00_AICounter == 3 OU W2_Yanqing_00_AICounter == 5) : utilise « Ballade du briseur de formation » || UseSkill02 (score 0.4) — W2_Yanqing_00_AIPhase == 1 ET (W2_Yanqing_00_AICounter == 2) : si nombre d'unités (AllTeamMember) >= 3 : utilise « Épine de fer » sinon utilise « Retour de l'hirondelle » || UseSkill05 (score 0.4) — W2_Yanqing_00_AIPhase == 1 ET (W2_Yanqing_00_AICounter == 8) : utilise « Progression du qi » || UseSkill06 (score 0.4) — W2_Yanqing_00_AIPhase == 1 ET (W2_Yanqing_00_AICounter == 9) : utilise « Lacération en cascade »",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « complet », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W2_Yanqing_00_AI.json"
+  },
+  {
+   "cle": "coup-200402001",
+   "groupe": "Coups",
+   "titre": "Vent euphorique",
+   "jeu": "« Vent euphorique » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace à une cible unique. Élément : glace. Cible : une cible. Paramètres du jeu : [3.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-200402002",
+   "groupe": "Passifs et phases",
+   "titre": "Retour de l'hirondelle",
+   "jeu": "« Retour de l'hirondelle » (Skill02, phase 1, recharge 1, délai initial 1) — Invoque 4 Épées volantes et obtient l'effet Formation d'épée : augmente la VIT de Yanqing et confère Noyau de formation aux Épées volantes. Paramètres du jeu : [50, 0.1]. Énergie donnée à l'allié touché : 10.",
+   "sim": "« Invoque 4 Épées volantes et obtient l'effet Formation d'épée : augmente la VIT de Yanqing et confère Noyau de formation aux Épées volantes. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-200402003",
+   "groupe": "Coups",
+   "titre": "Épine de fer",
+   "jeu": "« Épine de fer » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace à une cible unique, avec de fortes chances de lui infliger l'effet Gelé. Élément : glace. Cible : une cible. Paramètres du jeu : [4, 1, 1, 1.2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT de glace à une cible unique, avec de fortes chances de lui infliger l'effet Gelé. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-200402004",
+   "groupe": "Coups",
+   "titre": "Ballade du briseur de formation",
+   "jeu": "« Ballade du briseur de formation » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace à une cible unique et aux unités adjacentes. Élément : glace. Cible : une cible et ses voisines. Paramètres du jeu : [4, 2.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-200402005",
+   "groupe": "Coups",
+   "titre": "Progression du qi",
+   "jeu": "« Progression du qi » (Skill05, phase 1, recharge 1, délai initial 1) — Entre en état de charge. Lance Lacération en cascade sur toutes les cibles lors de l'action suivante. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-200402006",
+   "groupe": "Coups",
+   "titre": "Lacération en cascade",
+   "jeu": "« Lacération en cascade » (Skill06, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace massifs à toutes les cibles. Élément : glace. Cible : toute l'équipe. Paramètres du jeu : [6.25] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 6,3, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-200402007",
+   "groupe": "Passifs et phases",
+   "titre": "SkillP01",
+   "jeu": "« SkillP01 » (SkillP01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [1.5].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

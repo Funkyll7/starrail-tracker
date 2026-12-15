@@ -1,0 +1,90 @@
+{
+ "id": "100401003",
+ "nom": "Cocolia",
+ "groupe": "Fiction pure — Mensonges et supercheries",
+ "sous": "Apparaît dans : Fiction pure « Mensonges et supercheries ».",
+ "maj": "2026-12-15",
+ "resume": "petit boss (niveau 85) présent dans Fiction pure. Modélisé à la main dans boss.json. 6 capacités. Bilan de la fiche : 1 exact, 7 approché, 0 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : LittleBoss (petit boss). Niveau 85 : PV 656 569, ATQ 425,3, DÉF 1050, VIT 144, robustesse 120, RÉS aux effets 40 %, RÉS aux contrôles STAT_CTRL_Frozen 100 %, STAT_CTRL 50 %. Faiblesses : feu, foudre, quantique. RÉS élémentaires (hors faiblesses) : physique 40 %, glace 60 %, vent 40 %, imaginaire 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W1_CocoliaP1_00_AI_Pingshu.json.",
+   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : simule) ; l'IA lue dans le jeu ne le pilote pas.",
+   "statut": "approche",
+   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
+   "source": "data/modes/boss.json"
+  },
+  {
+   "cle": "coup-100401001",
+   "groupe": "Coups",
+   "titre": "Gel de la coagulation des os percés",
+   "jeu": "« Gel de la coagulation des os percés » (Skill06, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace à une cible unique. Élément : glace. Cible : une cible. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-100401002",
+   "groupe": "Passifs et phases",
+   "titre": "Présage du Gel éternel",
+   "jeu": "« Présage du Gel éternel » (Skill02, phase 1, recharge 1, délai initial 1) — Invoque des Lances de glace. Paramètres du jeu : [].",
+   "sim": "« Invoque des Lances de glace. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100401003",
+   "groupe": "Coups",
+   "titre": "Châtiment de l'hiver sans fin",
+   "jeu": "« Châtiment de l'hiver sans fin » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace massifs à toutes les cibles. Élément : glace. Cible : toute l'équipe. Paramètres du jeu : [5, 0] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
+   "sim": "DGT : ATQ de l'ennemi × 5, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100401004",
+   "groupe": "Coups",
+   "titre": "Gel blanc de l'isolement éternel",
+   "jeu": "« Gel blanc de l'isolement éternel » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace mineurs à une cible unique, avec de fortes chances de lui infliger l'effet Gelé. Élément : glace. Cible : une cible. Paramètres du jeu : [1.5, 2, 1.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 1,5, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT de glace mineurs à une cible unique, avec de fortes chances de lui infliger l'effet Gelé. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-100401005",
+   "groupe": "Coups",
+   "titre": "Colère des saints des terres d'hiver",
+   "jeu": "« Colère des saints des terres d'hiver » (Skill05, phase 1, recharge 1, délai initial 1) — Entre en état de charge. La prochaine action lance « Châtiment de l'hiver sans fin » sur toutes les cibles. Paramètres du jeu : [0.25].",
+   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-100401006",
+   "groupe": "Passifs et phases",
+   "titre": "Skill07",
+   "jeu": "« Skill07 » (Skill07, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "approche",
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

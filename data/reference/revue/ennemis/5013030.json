@@ -1,0 +1,95 @@
+{
+ "id": "5013030",
+ "nom": "Pictopaon",
+ "groupe": "Mémoire du chaos — Histoire de fantômes de l'académie",
+ "sous": "Apparaît dans : Donjons (échos, boss de monde) « Caverne de la corrosion : Voie de la Possession » ; Mémoire du chaos « Cybermystère » ; Mémoire du chaos « Grande finale » ; Mémoire du chaos « Le devoir d'agir » ; Mémoire du chaos « Histoire de fantômes de l'académie » ….",
+ "maj": "2026-12-15",
+ "resume": "élite (niveaux 78, 82, 90, 92, 95) présent dans Arbitrage d'anomalie, Donjons (échos, boss de monde), Mémoire du chaos. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 7 capacités. Bilan de la fiche : 5 exact, 1 approché, 2 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). Niveaux 78, 82, 90, 92, 95 (valeurs données pour le niveau 95) : PV 4 022 298, ATQ 688,1, DÉF 1150, VIT 190,1, robustesse 120, RÉS aux effets 30 %. Faiblesses : aucune. RÉS élémentaires (hors faiblesses) : aucune.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W5_Peacock_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Règles : UseSkill01 (score 0.5) — modificateur « MMonster_W5_Peacock_00_SkillP01_Colorless » présent (Caster) : utilise « Coup chroma » || UseSkill03 (score 0.5) — modificateur « MMonster_W5_Peacock_00_SkillP01_Colorful » présent (Caster) ET modificateur « OneMore » présent (Caster) : utilise « Balayage de teintes » || UseSkill04 (score 0.5) — modificateur « MMonster_W5_Peacock_00_SkillP01_Colorful » présent (Caster) ET NON (modificateur « OneMore » présent (Caster)) ET AIFlag == 1 : utilise « Danse de splendeurs » || UseSkill05 (score 0.5) — modificateur « MMonster_W5_Peacock_00_SkillP01_Colorful » présent (Caster) ET NON (modificateur « OneMore » présent (Caster)) ET AIFlag == 2 : utilise « Fusion des palettes »",
+   "sim": "Le fichier d'IA est lu mais ne tourne pas seul (0/40 tours jouables : variable posée par le jeu ou action supplémentaire « OneMore » non reproduite). Repli : ancienne boucle, les capacités à DGT de la liste, une par tour, dans l'ordre.",
+   "statut": "approche",
+   "note": "IA non rejouée : l'ordre réel des capacités peut différer.",
+   "source": "Config/ConfigAI/Monster_W5_Peacock_00_AI.json"
+  },
+  {
+   "cle": "coup-501303001",
+   "groupe": "Coups",
+   "titre": "Coup chroma",
+   "jeu": "« Coup chroma » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à une cible désignée. Élément : physique. Cible : une cible. Paramètres du jeu : [2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-501303002",
+   "groupe": "Coups",
+   "titre": "Balayage de teintes",
+   "jeu": "« Balayage de teintes » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à une cible désignée et consomme 1 Peinture pour infliger des DGT additionnels du type correspondant. Élément : physique. Cible : une cible. Paramètres du jeu : [2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-501303003",
+   "groupe": "Coups",
+   "titre": "Danse de splendeurs",
+   "jeu": "« Danse de splendeurs » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à toutes les cibles et consomme 1 Peinture pour infliger des DGT additionnels du type correspondant. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [2.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-501303004",
+   "groupe": "Coups",
+   "titre": "Fusion des palettes",
+   "jeu": "« Fusion des palettes » (Skill05, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à toutes les cibles et consomme tous les points de Peinture restants pour infliger des DGT additionnels du type correspondant. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-501303005",
+   "groupe": "Coups",
+   "titre": "Tétra-teintes",
+   "jeu": "« Tétra-teintes » (SkillP01, phase 1, recharge 1, délai initial 1) — Après que cette unité a subi une attaque d'une cible alliée dans l'état Incolore, accorde 1 point de Peinture correspondant au type de l'assaillant. Si l'attaque inflige des comidégâts, accorde une certaine quantité de Peinture supplémentaire.\\nBascule dans l'état Chroma après avoir cumulé 6 points de Peinture.\\nDans l'état Incolore, la robustesse ne peut pas descendre en dessous de 1 point.\\nAugmente toutes les RÉS de type. Subir une Rupture de faiblesse dissipe cet effet et sortir de l'état de Rupture de faiblesse l'applique à nouveau. Paramètres du jeu : [0.4, 0.6, 1, 0.03, 0.5, 1, 2, 5].",
+   "sim": "NON appliqué : « Après que cette unité a subi une attaque d'une cible alliée dans l'état Incolore, accorde 1 point de Peinture correspondant au type de l'assaillant. » (effet conditionnel ou propre au boss : non interprété) ; « Si l'attaque inflige des comidégâts, accorde une certaine quantité de Peinture supplémentaire.\\nBascule dans l'état Chroma après avoir cumulé 6 points de Peinture.\\nDans l'état Incolore, la robustesse ne peut pas descendre en dessous de 1 point.\\nAugmente toutes les RÉS de type. » (effet conditionnel ou propre au boss : non interprété) ; « Subir une Rupture de faiblesse dissipe cet effet et sortir de l'état de Rupture de faiblesse l'applique à nouveau. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-501303006",
+   "groupe": "Coups",
+   "titre": "Seuil chromatique",
+   "jeu": "« Seuil chromatique » (SkillP02, phase 1, recharge 1, délai initial 1) — Lors de la consommation de Peinture pour infliger des DGT additionnels à une cible alliée, si le type de la cible diffère du type des DGT additionnels, ces DGT sont augmentés. Paramètres du jeu : [].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-501303007",
+   "groupe": "Passifs et phases",
+   "titre": "L'Art de la couleur",
+   "jeu": "« L'Art de la couleur » (SkillP03, phase 1, recharge 1, délai initial 1) — Lors de l'entrée en état Chroma, accorde un nombre fixe de points de Panache aux alliés selon le type de Peinture présent en majorité. Ensuite, selon le type de Peinture, obtient la Faiblesse de type correspondante et réduit la RÉS au type correspondant.\\nÀ la fin du tour dans l'état Chroma, si toute la Peinture a été consommée, bascule dans l'état Incolore. Paramètres du jeu : [].",
+   "sim": "NON appliqué : « Lors de l'entrée en état Chroma, accorde un nombre fixe de points de Panache aux alliés selon le type de Peinture présent en majorité. » (effet non interprété (valeur ou portée ambiguë)) ; « Ensuite, selon le type de Peinture, obtient la Faiblesse de type correspondante et réduit la RÉS au type correspondant.\\nÀ la fin du tour dans l'état Chroma, si toute la Peinture a été consommée, bascule dans l'état Incolore. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

@@ -1,0 +1,366 @@
+{
+  "id": "1302",
+  "nom": "Argenti",
+  "cleSim": "argenti",
+  "maj": "2026-12-15",
+  "resume": "Argenti (Érudition, physique) est un DPS de zone : ses attaques nourrissent un talent de cumuls de CRIT et de recharge d'énergie, et son ultime renforcée (180 d'énergie) frappe tous les ennemis puis 6 fois un ennemi au hasard. Le simulateur reproduit tout ça (version renforcée par défaut, 3 ennemis supposés). Corrigé le 2026-12-15 : le bonus d'ATQ de l'E2 dure maintenant jusqu'à la fin du tour d'Argenti, le CRIT par cumul suit le niveau du talent (E3) et l'ultime rend bien ses 5 d'énergie de base.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Fragrance fugace",
+      "jeu": "DGT physiques = 100 % de l'ATQ d'Argenti sur un ennemi. Énergie gagnée 20 (+3 par ennemi touché, talent). Robustesse 10. Rend 1 PC.",
+      "sim": "battle.js KITS.argenti.turn, branche sans PC : s.hit(argAtk(a) × PJ(atq.mult, nv 1.0), phys, boss, robustesse 10), +1 cumul d'Ascension, +1 PC, énergie 20 + 3.",
+      "statut": "exact",
+      "source": "persos.json ; AvatarSkillConfig 130201 (SPBase 20, StanceDamageDisplay 10)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Épines de la justice",
+      "jeu": "Coûte 1 PC. DGT physiques = 120 % de l'ATQ sur tous les ennemis. Énergie gagnée 30 (+3 par ennemi touché). Robustesse 10 par ennemi.",
+      "sim": "battle.js KITS.argenti.turn : dépense 1 PC, s.hit(argAtk(a) × PJ(comp.mult, nv 1.2), phys, 3 cibles, robustesse 10), +3 cumuls, énergie 30 + 3 × 3.",
+      "statut": "exact",
+      "source": "persos.json ; AvatarSkillConfig 130202 (SPBase 30, StanceDamageDisplay 10)",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Beauté infinie du jardin des roses (90 d'énergie)",
+      "jeu": "Consomme 90 d'énergie. DGT physiques = 160 % de l'ATQ sur tous les ennemis. Rend 5 d'énergie (+3 par ennemi touché). Robustesse 20.",
+      "sim": "battle.js KITS.argenti.argUlt (non renforcée, a.renforce faux) : coût 90, s.hit(argAtk × PJ(ult.mult, nv 1.6), phys, 3 cibles, robustesse 20), +3 cumuls, énergie 5 + 9.",
+      "statut": "exact",
+      "note": "Par défaut le simulateur joue la version renforcée (180) ; cette version à 90 n'est utilisée que si « renforcé » est désactivé. Corrigé le 2026-12-15 : les 5 d'énergie de base de l'ultime n'étaient pas comptés (seuls les 9 du talent l'étaient).",
+      "source": "AvatarSkillConfig 130203 (SPBase 5, StanceDamageDisplay 20)",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "ult-renforcee",
+      "groupe": "Compétences",
+      "titre": "Ultime renforcée — En mon propre jardin (180 d'énergie)",
+      "jeu": "Consomme 180 d'énergie. DGT physiques = 280 % de l'ATQ sur tous les ennemis, puis 6 coups supplémentaires sur un ennemi aléatoire, chacun = 95 % de l'ATQ. Rend 5 d'énergie (+3 par ennemi touché). Robustesse 25 affichée.",
+      "sim": "battle.js KITS.argenti.argUlt (a.renforce, énergie ≥ 180) : s.hit(argAtk × PJ(ult-renforcee.mult, nv 2.8), phys, 3 cibles, robustesse 20) puis 6 × s.hit(argAtk × PJ(ult-renforcee.mult2, nv 0.95), cible au hasard parmi boss/gauche/droite, robustesse 5). +3 cumuls, énergie 5 + 9.",
+      "statut": "approche",
+      "note": "Robustesse : le jeu affiche 25 pour l'ensemble ; le simulateur retire 20 sur tous puis 5 par coup aléatoire (jusqu'à 50 au total sur une cible). Écart non vérifié en jeu. Les 6 coups ne donnent pas de cumul d'Ascension supplémentaire (seule la frappe de zone en donne 3), ce qui correspond au texte (« chaque ennemi touché » compte l'ATQ de zone).",
+      "source": "AvatarSkillConfig 130214 (SPBase 5, StanceDamageDisplay 25)",
+      "params": [
+        {
+          "cle": "ult-renforcee.mult",
+          "lib": "Multiplicateur zone",
+          "defaut": 2.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult-renforcee.mult2",
+          "lib": "Multiplicateur de chaque coup aléatoire",
+          "defaut": 0.95,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult-renforcee.nb",
+          "lib": "Nombre de coups aléatoires",
+          "defaut": 6,
+          "unite": "coups"
+        },
+        {
+          "cle": "ult-renforcee.robustesse",
+          "lib": "Robustesse zone",
+          "defaut": 20,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "ult-renforcee.robustesse2",
+          "lib": "Robustesse par coup aléatoire",
+          "defaut": 5,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Objet de convoitise",
+      "jeu": "Quand Argenti utilise son ATQ normale, sa compétence ou son ultime, chaque ennemi touché lui rend 3 d'énergie et lui donne 1 cumul d'Ascension (CRIT +2,5 % par cumul, 10 cumuls max).",
+      "sim": "battle.js KITS.argenti.argAsc / argOpts : ATQ normale +1 cumul, compétence +3, ultime +3 (3 ennemis supposés) ; cr_bonus = PJ(talent.valeur, nv 2,5 %) × cumuls ; énergie 3 par ennemi.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le CRIT par cumul était figé à 2,5 % ; il suit maintenant le niveau du talent (2,8 % au niv. 12 avec E3).",
+      "source": "persos.json ; AvatarSkillConfig 130204 (niv. 12 : 0,028)",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "CRIT par cumul",
+          "defaut": 0.025,
+          "unite": "taux CRIT"
+        },
+        {
+          "cle": "talent.cumuls",
+          "lib": "Cumuls maximum",
+          "defaut": 10,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie par ennemi touché",
+          "defaut": 3,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Manifeste de la vertu",
+      "jeu": "Après la technique, les ennemis proches sont hébétés 10 s. Attaquer un ennemi hébété inflige 80 % de l'ATQ à tous les ennemis et rend 15 d'énergie.",
+      "sim": "battle.js, table des techniques : argenti → DGT physiques 80 % de l'ATQ sur 3 cibles puis énergie +15.",
+      "statut": "exact",
+      "source": "persos.json (Maze)",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "technique.energie",
+          "lib": "Énergie rendue",
+          "defaut": 15,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Piété",
+      "jeu": "Obtient 1 cumul d'Ascension au début de son tour.",
+      "sim": "battle.js KITS.argenti.turn : argAsc(+1) à chaque début de tour si la trace est active.",
+      "statut": "exact",
+      "source": "traces-jeu.js 1302101",
+      "params": [
+        {
+          "cle": "a2.cumuls",
+          "lib": "Cumuls gagnés",
+          "defaut": 1,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Générosité",
+      "jeu": "Rend 2 d'énergie quand des ennemis entrent en combat.",
+      "sim": "battle.js KITS.argenti.make : énergie de départ 90 + 2 × 3 ennemis (96).",
+      "statut": "approche",
+      "note": "L'énergie de départ à 90 (moitié de l'ultime 180) est une convention du simulateur ; la trace compte 3 ennemis par vague seulement à l'entrée du combat, pas à chaque vague.",
+      "source": "traces-jeu.js 1302102",
+      "params": [
+        {
+          "cle": "a4.energie",
+          "lib": "Énergie par ennemi",
+          "defaut": 2,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Courage",
+      "jeu": "Inflige 15 % de DGT supplémentaires aux ennemis dont les PV sont à 50 % ou moins.",
+      "sim": "battle.js KITS.argenti.argOpts : dmg_bonus +15 % si s.fracPV() ≤ 0,5 (PV de la cible principale).",
+      "statut": "exact",
+      "source": "traces-jeu.js 1302103",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "Bonus de DGT",
+          "defaut": 0.15,
+          "unite": "DGT"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures",
+      "jeu": "ATQ +28 % (4 + 4 + 6 + 6 + 8), DGT physiques +14,4 % (3,2 + 4,8 + 6,4), PV +10 % (4 + 6).",
+      "sim": "Appliquées par profils.js à partir de TRACES_JEU (noeuds).",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Imperfection au royaume de l'esthétisme",
+      "jeu": "Chaque cumul d'Ascension augmente les DGT CRIT de 4 %.",
+      "sim": "battle.js KITS.argenti.argOpts : cd_bonus = PJ(e1.valeur, 4 %) × cumuls.",
+      "statut": "exact",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DGT CRIT par cumul",
+          "defaut": 0.04,
+          "unite": "DGT CRIT"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Humilité de l'agate",
+      "jeu": "ATQ +40 % pendant 1 tour quand l'ultime est utilisé avec 3 ennemis ou plus.",
+      "sim": "battle.js KITS.argenti.argUlt : a.e2on = vrai si ≥ 3 ennemis vivants ; argAtk(a) ajoute PJ(e2.valeur, 40 %) × ATQ de base à l'ultime puis à l'ATQ/compétence suivante ; retiré à la fin du tour d'Argenti.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le bonus ne profitait qu'à l'ultime ; il couvre maintenant la compétence ou l'ATQ jouée dans le même tour (ou au tour suivant si l'ultime est lancée hors de son tour).",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "ATQ en bonus",
+          "defaut": 0.4,
+          "unite": "× ATQ de base"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Gloire du chemin d'épines",
+      "jeu": "Compétence +2 niveaux, talent +2 niveaux (max 15).",
+      "sim": "nv(a, …, \"BPSkill\" / \"Talent\") applique les niveaux ; le CRIT par cumul passe à 2,8 %.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le niveau du talent n'était pas pris en compte.",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Dévotion des trompettes de la guerre",
+      "jeu": "2 cumuls d'Ascension au début du combat ; cumuls maximum +2.",
+      "sim": "battle.js KITS.argenti.make : asc = 2 ; argAsc : maximum 12.",
+      "statut": "exact",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e4.cumuls",
+          "lib": "Cumuls de départ",
+          "defaut": 2,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "e4.cumuls2",
+          "lib": "Cumuls maximum en plus",
+          "defaut": 2,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Merveille de l'univers",
+      "jeu": "Ultime +2 niveaux, ATQ normale +1 niveau.",
+      "sim": "nv(a, …, \"Ultra\" / \"Normal\").",
+      "statut": "exact",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Resplendissance",
+      "jeu": "L'ultime ignore 30 % de la DÉF des ennemis.",
+      "sim": "battle.js KITS.argenti.argOpts : def_ign PJ(e6.valeur, 30 %) pour les coups d'ultime.",
+      "statut": "exact",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "DÉF ignorée",
+          "defaut": 0.3,
+          "unite": "DÉF"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 180 (ultime renforcée) ou 90 (ultime simple). Gains : ATQ 20, compétence 30, ultime 5, +3 par ennemi touché.",
+      "sim": "Énergie de départ 90 (+6 avec A4) ; gains ci-dessus ; la recharge en recevant un coup n'est pas modélisée.",
+      "statut": "exact",
+      "note": "Le jeu ne donne pas d'énergie à Argenti quand il est touché (hors équipement).",
+      "source": "AvatarConfig 1302"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 103.",
+      "sim": "battle.js VIT_ATQ.argenti = 103.",
+      "statut": "exact",
+      "source": "AvatarConfig 1302"
+    }
+  ]
+}

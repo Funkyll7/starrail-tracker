@@ -1,0 +1,50 @@
+{
+ "id": "503201002",
+ "nom": "Germe de la bête déchaînée",
+ "groupe": "Autres ennemis (mondes)",
+ "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
+ "maj": "2026-12-15",
+ "resume": "sbire (niveaux 95, 100, 120) hors modes (monde / donjon). Joue ses capacités selon son fichier d'IA (Monster_W5_Witch_00_AI.json). 2 capacités. Bilan de la fiche : 1 exact, 2 approché, 1 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : MinionLv2 (sbire). Niveaux 95, 100, 120 (valeurs données pour le niveau 120) : PV 6 274 614, ATQ 897,8, DÉF 1200, VIT 210 (fixe), robustesse 30, RÉS aux effets 30 %. Faiblesses : feu, vent, imaginaire. RÉS élémentaires (hors faiblesses) : physique 20 %, glace 20 %, foudre 20 %, quantique 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W5_Witch_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Decision01 (score 0.5) — AIFlag == 1 ET nombre d'unités (Monster_W5_Fallen_00_Self) >= 1 ET phase == 1 : utilise « Contrôle de couplage préliminaire » || Decision01 (score 0.5) — AIFlag == 2 ET nombre d'unités (Monster_W5_Fallen_00_Self) >= 1 ET phase == 1 : si nombre d'unités (AllLightTeam) > 0 : utilise « Mort dans l'œuf » sinon utilise « Contrôle de couplage préliminaire » || Decision01 (score 0.5) — AIFlag == 1 ET nombre d'unités (Monster_W5_Fallen_00_Self) >= 1 ET phase >= 2 : utilise « Contrôle de couplage préliminaire » || Decision01 (score 0.5) — AIFlag == 2 ET nombre d'unités (Monster_W5_Fallen_00_Self) >= 1 ET phase >= 2 : si nombre d'unités (AllLightTeam) > 0 : utilise « Mort dans l'œuf » sinon utilise « Contrôle de couplage préliminaire » || Decision01 (score 0.5) — AIFlag == 1 : si nombre d'unités (AllTeammate) >= 1 : utilise « Contrôle de couplage préliminaire » sinon utilise « Mort dans l'œuf » || Decision01 (score 0.5) — AIFlag == 2 : utilise « Mort dans l'œuf »",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "approche",
+   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_W5_Witch_00_AI.json"
+  },
+  {
+   "cle": "coup-503201001",
+   "groupe": "Coups",
+   "titre": "Mort dans l'œuf",
+   "jeu": "« Mort dans l'œuf » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT quantiques mineurs à un personnage cible désigné et lui applique 1 cumul de Décadence. Élément : quantique. Cible : —. Paramètres du jeu : [2.2, 3, 2, 3, 0.1, 0.1, 3, 5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2,2, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Inflige des DGT quantiques mineurs à un personnage cible désigné et lui applique 1 cumul de Décadence. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-503201002",
+   "groupe": "Passifs et phases",
+   "titre": "Contrôle de couplage préliminaire",
+   "jeu": "« Contrôle de couplage préliminaire » (Skill02, phase 1, recharge 1, délai initial 1) — Restaure les PV d'une unité de son équipe désignée et augmente ses DGT infligés. Paramètres du jeu : [0.02, 0.1, 2, 5].",
+   "sim": "NON appliqué : « Restaure les PV d'une unité de son équipe désignée et augmente ses DGT infligés. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

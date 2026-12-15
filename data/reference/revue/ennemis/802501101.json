@@ -1,0 +1,186 @@
+{
+ "id": "802501101",
+ "nom": "Essaim de dévoreurs d'étoiles couvre-cieux",
+ "groupe": "Ombre apocalyptique — Idole des locustes",
+ "sous": "Apparaît dans : Ombre apocalyptique « Nuée de locustes » ; Ombre apocalyptique « Seigneur de guerre des sauterelles » ; Ombre apocalyptique « Idole des locustes ».",
+ "maj": "2026-12-15",
+ "resume": "boss (niveaux 60) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_SW_Boss_01_AI_IF.json). 16 capacités. Bilan de la fiche : 4 exact, 3 approché, 2 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : BigBoss (boss). Niveaux 60 (valeurs données pour le niveau 60) : PV 235 361, ATQ 338,3, DÉF 800, VIT 120, robustesse 200, RÉS aux effets 34 %, RÉS aux contrôles STAT_Entangle 100 %. Faiblesses : physique, glace, quantique, imaginaire. RÉS élémentaires (hors faiblesses) : feu 40 %, foudre 40 %, vent 40 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_SW_Boss_01_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : UseSkill07 (score 0.5) — (AIFlag == 1 OU AIFlag == 4) : si modificateur « MMonster_SW_Boss_01_IF_SwarmArmor » présent (Caster) : utilise « Cannibalisme » sinon si AIFlag == 1 : utilise « Canon du Roi de l'Essaim » sinon utilise « Faisceau de la mort par pyrolyse » || UseSkill01 (score 0.5) — AIFlag == 2 : utilise « Canon du Roi de l'Essaim » || UseSkill02 (score 0.5) — (AIFlag == 3 OU AIFlag == 6) : utilise « Poison irradiant » || UseSkill07 (score 0.5) — AIFlag == 5 : utilise « Faisceau de la mort par pyrolyse » || UseSkill07 (score 0.5) — (AIFlag == 1 OU AIFlag == 4 OU AIFlag == 7) : si modificateur « MMonster_SW_Boss_01_IF_SwarmArmor » présent (Caster) : utilise « Cannibalisme » sinon si AIFlag == 1 : utilise « Canon du Roi de l'Essaim » sinon si AIFlag == 4 : utilise « Faisceau de la mort par pyrolyse » sinon utilise « Œuf d'effondrement stellaire » || UseSkill01 (score 0.5) — AIFlag == 2 : utilise « Canon du Roi de l'Essaim » || UseSkill02 (score 0.5) — (AIFlag == 3) : utilise « Poison irradiant » || UseSkill07 (score 0.5) — AIFlag == 5 : utilise « Faisceau de la mort par pyrolyse » || UseSkill05 (score 0.5) — AIFlag == 6 : si modificateur « OneMore » présent (Caster) : si condition « ByCompareModifierValue » (non évaluée) : si modificateur « MMonster_SW_Boss_01_IF_SwarmArmor » présent (Caster) : utilise « Cannibalisme » sinon utilise « Canon du Roi de l'Essaim » sinon utilise « Faisceau de la mort par pyrolyse » sinon utilise « Nid d'incubation » || UseSkill06 (score 0.5) — AIFlag == 8 : utilise « Œuf d'effondrement stellaire »",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage, une valeur initiale devinée) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "approche",
+   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_SW_Boss_01_AI_IF.json"
+  },
+  {
+   "cle": "coup-802501101",
+   "groupe": "Coups",
+   "titre": "Canon du Roi de l'Essaim",
+   "jeu": "« Canon du Roi de l'Essaim » (Skill01, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT quantiques à une cible désignée. Élément : quantique. Cible : une cible. Paramètres du jeu : [3.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-802501102",
+   "groupe": "Coups",
+   "titre": "Poison irradiant",
+   "jeu": "« Poison irradiant » (Skill02, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT quantiques à une cible désignée unique, avec de fortes chances de lui infliger Enchevêtrement. Invoque également 1 Aiguillon perforant. Élément : quantique. Cible : une cible. Paramètres du jeu : [3, 0.5, 0.6, 1, 0] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT quantiques à une cible désignée unique, avec de fortes chances de lui infliger Enchevêtrement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | « Invoque également 1 Aiguillon perforant. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-802501103",
+   "groupe": "Coups",
+   "titre": "Faisceau de la mort par pyrolyse",
+   "jeu": "« Faisceau de la mort par pyrolyse » (Skill03, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT quantiques à une cible désignée et aux cibles adjacentes. Élément : quantique. Cible : une cible et ses voisines. Paramètres du jeu : [4.5, 3.5, 0.5, 1.2, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 4,5, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-802501104",
+   "groupe": "Passifs et phases",
+   "titre": "Cannibalisme",
+   "jeu": "« Cannibalisme » (Skill07, phases 1/2, recharge 1, délai initial 1) — Consomme œuf d'insecte pour renforcer les invocations de l'Essaim. Paramètres du jeu : [0.4].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-802501105",
+   "groupe": "Passifs et phases",
+   "titre": "Skill04",
+   "jeu": "« Skill04 » (Skill04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0, 3, 0.1, 3, 10, 60].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-802501106",
+   "groupe": "Coups",
+   "titre": "Œuf d'effondrement stellaire",
+   "jeu": "« Œuf d'effondrement stellaire » (Skill06, phase 2, recharge 1, délai initial 1) — Inflige des DGT quantiques massifs à toutes les cibles. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [6] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
+   "sim": "DGT : ATQ de l'ennemi × 6, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-802501107",
+   "groupe": "Coups",
+   "titre": "Nid d'incubation",
+   "jeu": "« Nid d'incubation » (Skill05, phase 2, recharge 1, délai initial 1) — Entre en état de charge. Obtient Protection de robustesse et un certain nombre d'Œuf d'insecte jusqu'à la prochaine action. Lance Œuf d'effondrement stellaire sur toutes les cibles lors de la prochaine action. Paramètres du jeu : [0, 0.05].",
+   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « Obtient Protection de robustesse et un certain nombre d'Œuf d'insecte jusqu'à la prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-802501108",
+   "groupe": "Passifs et phases",
+   "titre": "Skill08",
+   "jeu": "« Skill08 » (Skill08, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [1].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-802501109",
+   "groupe": "Passifs et phases",
+   "titre": "PassiveSkill01",
+   "jeu": "« PassiveSkill01 » (PassiveSkill01, recharge 1, délai initial 1) — (pas de texte) Élément : quantique. Cible : —. Paramètres du jeu : [0.15, 1, 0.1, 3, 10, 60] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
+   "sim": "DGT : ATQ de l'ennemi × 0,2, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
+   "statut": "approche",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-802501110",
+   "groupe": "Coups",
+   "titre": "Dévoré par l'Essaim",
+   "jeu": "« Dévoré par l'Essaim » (SkillP01, phases 1/2, recharge 1, délai initial 1) — Fait appel à des invocations de l'Essaim après avoir été attaqué. Lorsque cette unité subit une Rupture de faiblesse, elle inflige des DGT quantiques à toutes les unités de son équipe, augmente les DGT subis par les unités de son équipe (à l'exception de cette unité) et les fait passer en état de Rupture de faiblesse. Paramètres du jeu : [0.5, 0.8, 1.1, 0.6].",
+   "sim": "NON appliqué : « Lorsque cette unité subit une Rupture de faiblesse, elle inflige des DGT quantiques à toutes les unités de son équipe, augmente les DGT subis par les unités de son équipe (à l'exception de cette unité) et les fait passer en état de Rupture de faiblesse. » (effet conditionnel ou propre au boss : non interprété)",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-802501111",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX01",
+   "jeu": "« SkillEX01 » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1, 1.5].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-802501112",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX02",
+   "jeu": "« SkillEX02 » (SkillEX02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-802501113",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX03",
+   "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [2].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-802501114",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX04",
+   "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [1, 3].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-802501115",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX05",
+   "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-802501116",
+   "groupe": "Passifs et phases",
+   "titre": "Propagation infinie",
+   "jeu": "« Propagation infinie » (SkillP02, phases 1/2, recharge 1, délai initial 1) — Gagne un montant fixe d'œuf d'insecte à la fin de chaque tour. Perd 1 œuf d'insecte lorsque cette unité subit une attaque d'Élégie de l'entomon ou d'Élégie de la décomposition. Paramètres du jeu : [3, 0, 0, 7, 3, 150].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

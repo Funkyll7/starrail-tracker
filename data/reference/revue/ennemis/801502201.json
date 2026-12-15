@@ -1,0 +1,250 @@
+{
+ "id": "801502201",
+ "nom": "Provocatrice rusée",
+ "groupe": "Ombre apocalyptique — Nuée de locustes",
+ "sous": "Apparaît dans : Ombre apocalyptique « Incitation au jeu » ; Ombre apocalyptique « Nuée de locustes ».",
+ "maj": "2026-12-15",
+ "resume": "boss (niveaux 60) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W2_Huanlong_00_AI_IF.json). 23 capacités. Bilan de la fiche : 8 exact, 7 approché, 1 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : BigBoss (boss). Niveaux 60 (valeurs données pour le niveau 60) : PV 156 907, ATQ 451,1, DÉF 800, VIT 120, robustesse 380, RÉS aux effets 34 %, RÉS aux contrôles STAT_CTRL 75 %. Faiblesses : feu, foudre, vent, imaginaire. RÉS élémentaires (hors faiblesses) : physique 40 %, glace 40 %, quantique 40 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W2_Huanlong_00_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag, Phase_Flag, SummonTimes). Règles : Decision00 (score 0.5) — AIFlag == 0 ET phase == 1 : utilise « Lien jumeau » || Decision01 (score 0.5) — AIFlag == 1 ET phase == 1 ET Phase_Flag == 1 : utilise « Claquement de doigts : Formation éolienne » || Decision03 (score 0.5) — AIFlag == 2 ET phase == 1 ET Phase_Flag == 1 : utilise « Balayage de purification » || Decision01 (score 0.5) — AIFlag == 3 ET phase == 1 ET Phase_Flag == 1 : utilise « Claquement de doigts : Formation éolienne » || Decision02 (score 0.5) — AIFlag == 4 ET phase == 1 ET Phase_Flag == 1 : utilise « Racines enchevêtrées : Puissance de l'Abondance » || Decision01 (score 0.5) — AIFlag == 5 ET phase == 1 ET Phase_Flag == 1 : utilise « Chute d'étoile, larme de lune : Puissance de la Destruction » || Decision00 (score 0.5) — AIFlag == 0 ET phase == 1 : utilise « Lien jumeau » || Decision02 (score 0.5) — AIFlag == 1 ET phase == 1 ET Phase_Flag == 2 : utilise « Claquement de doigts : Tonnerre rugissant » || Decision03 (score 0.5) — AIFlag == 2 ET phase == 1 ET Phase_Flag == 2 : utilise « Racines enchevêtrées : Pouvoir du ravage » || Decision02 (score 0.5) — AIFlag == 3 ET phase == 1 ET Phase_Flag == 2 : utilise « Claquement de doigts : Tonnerre rugissant » || Decision03 (score 0.5) — AIFlag == 4 ET phase == 1 ET Phase_Flag == 2 : utilise « Racines enchevêtrées : Pouvoir du ravage » || Decision01 (score 0.5) — AIFlag == 5 ET phase == 1 ET Phase_Flag == 2 : utilise « Chute d'étoile, larme de lune : Puissance de l'Abondance » || … (6 autres décisions)",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage, une valeur initiale devinée) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "approche",
+   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_W2_Huanlong_00_AI_IF.json"
+  },
+  {
+   "cle": "coup-801502201",
+   "groupe": "Coups",
+   "titre": "Claquement de doigts : Formation éolienne",
+   "jeu": "« Claquement de doigts : Formation éolienne » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent à une cible unique. Élément : vent. Cible : une cible. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801502202",
+   "groupe": "Coups",
+   "titre": "Balayage de purification",
+   "jeu": "« Balayage de purification » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent mineurs à toutes les cibles. Élément : vent. Cible : toute l'équipe. Paramètres du jeu : [1.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 1,5, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801502203",
+   "groupe": "Coups",
+   "titre": "Racines enchevêtrées : Puissance de l'Abondance",
+   "jeu": "« Racines enchevêtrées : Puissance de l'Abondance » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent à une cible unique et retarde son action. D'autre part, fait attaquer tous les Lotus de l'Abondance sur le champ de bataille en mesure d'agir. Élément : vent. Cible : toute l'équipe. Paramètres du jeu : [3, 0.1, 5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | « Inflige des DGT de vent à une cible unique et retarde son action. » → retard d'action de la cible : 10 % (2e paramètre)",
+   "statut": "approche",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801502204",
+   "groupe": "Coups",
+   "titre": "Racines enchevêtrées : Pouvoir du ravage",
+   "jeu": "« Racines enchevêtrées : Pouvoir du ravage » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT de foudre à une cible unique et retarde son action. D'autre part, permet à tous les Lotus de la Destruction sur le champ de bataille en mesure d'agir de lancer une attaque. Élément : foudre. Cible : toute l'équipe. Paramètres du jeu : [3, 0.1, 0.25, 2, 1.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT de foudre à une cible unique et retarde son action. » → retard d'action de la cible : 10 % (2e paramètre)",
+   "statut": "approche",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801502205",
+   "groupe": "Coups",
+   "titre": "Claquement de doigts : Tonnerre rugissant",
+   "jeu": "« Claquement de doigts : Tonnerre rugissant » (Skill05, phase 1, recharge 1, délai initial 1) — Inflige des DGT de foudre à une cible unique. Élément : foudre. Cible : une cible. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801502206",
+   "groupe": "Coups",
+   "titre": "Chute d'étoile, larme de lune : Puissance de l'Abondance",
+   "jeu": "« Chute d'étoile, larme de lune : Puissance de l'Abondance » (Skill06, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent à toutes les cibles et passe dans la forme de l'Abondance. Élément : vent. Cible : toute l'équipe. Paramètres du jeu : [3.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801502207",
+   "groupe": "Coups",
+   "titre": "Chute d'étoile, larme de lune : Puissance de la Destruction",
+   "jeu": "« Chute d'étoile, larme de lune : Puissance de la Destruction » (Skill07, phase 1, recharge 1, délai initial 1) — Inflige des DGT de foudre à toutes les cibles et passe dans la forme de la Destruction. Élément : foudre. Cible : toute l'équipe. Paramètres du jeu : [4] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-801502208",
+   "groupe": "Passifs et phases",
+   "titre": "Lien jumeau",
+   "jeu": "« Lien jumeau » (Skill08, phase 1, recharge 1, délai initial 1) — Invoque le Lotus de l'Abondance et le Lotus de la Destruction. Paramètres du jeu : [].",
+   "sim": "« Invoque le Lotus de l'Abondance et le Lotus de la Destruction. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801502209",
+   "groupe": "Coups",
+   "titre": "Fureur",
+   "jeu": "« Fureur » (Skill09, phase 2, recharge 1, délai initial 1) — Inflige des DGT imaginaires à une cible unique et aux cibles adjacentes. Élément : imaginaire. Cible : une cible et ses voisines. Paramètres du jeu : [2.5, 1.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801502210",
+   "groupe": "Coups",
+   "titre": "Apothéose de l'Arbre",
+   "jeu": "« Apothéose de l'Arbre » (Skill10, phase 2, recharge 1, délai initial 1) — Inflige des DGT imaginaires à toutes les cibles. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [2.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-801502211",
+   "groupe": "Passifs et phases",
+   "titre": "Lien jumeau",
+   "jeu": "« Lien jumeau » (Skill11, phase 2, recharge 1, délai initial 1) — Invoque le Lotus de l'Abondance et le Lotus de la Destruction. Paramètres du jeu : [].",
+   "sim": "« Invoque le Lotus de l'Abondance et le Lotus de la Destruction. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801502212",
+   "groupe": "Coups",
+   "titre": "Racines enchevêtrées : Douleur primordiale",
+   "jeu": "« Racines enchevêtrées : Douleur primordiale » (Skill12, phase 2, recharge 1, délai initial 1) — Inflige des DGT imaginaires à toutes les cibles et retarde leur action. D'autre part, permet à tous les Lotus sur le champ de bataille en mesure d'agir de lancer une attaque. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [2.5, 0.1, 5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
+   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | « Inflige des DGT imaginaires à toutes les cibles et retarde leur action. » → retard d'action de la cible : 10 % (2e paramètre)",
+   "statut": "approche",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801502213",
+   "groupe": "Coups",
+   "titre": "Néant",
+   "jeu": "« Néant » (Skill13, phase 2, recharge 1, délai initial 1) — Verrouille toutes les cibles. Tous les Lotus utilisent Condamnation éternelle lors de la prochaine action. Paramètres du jeu : [2].",
+   "sim": "« Verrouille toutes les cibles. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Tous les Lotus utilisent Condamnation éternelle lors de la prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-801502214",
+   "groupe": "Coups",
+   "titre": "Condamnation éternelle",
+   "jeu": "« Condamnation éternelle » (Skill14, phase 2, recharge 1, délai initial 1) — Inflige des DGT imaginaires aux cibles verrouillées. Les DGT augmentent en fonction du nombre de cibles verrouillées. Élément : imaginaire. Cible : —. Paramètres du jeu : [5.5, 5.5, 6, 6] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 30.",
+   "sim": "DGT : ATQ de l'ennemi × 5,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 30 | « Les DGT augmentent en fonction du nombre de cibles verrouillées. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-801502215",
+   "groupe": "Passifs et phases",
+   "titre": "PassiveSkill05",
+   "jeu": "« PassiveSkill05 » (PassiveSkill05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [2, 2, 2, 2].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-801502216",
+   "groupe": "Passifs et phases",
+   "titre": "Bonus de la Destruction",
+   "jeu": "« Bonus de la Destruction » (PassiveSkill02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.25, 8].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-801502217",
+   "groupe": "Passifs et phases",
+   "titre": "Bonus de l'Abondance",
+   "jeu": "« Bonus de l'Abondance » (PassiveSkill03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.2, 8].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-801502218",
+   "groupe": "Passifs et phases",
+   "titre": "Protection inébranlable",
+   "jeu": "« Protection inébranlable » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1, 1.5].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-801502219",
+   "groupe": "Passifs et phases",
+   "titre": "Fleur sous un autre nom",
+   "jeu": "« Fleur sous un autre nom » (SkillEX02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-801502220",
+   "groupe": "Passifs et phases",
+   "titre": "Résurrection de l'arbre flétri",
+   "jeu": "« Résurrection de l'arbre flétri » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.2, 0.25].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-801502221",
+   "groupe": "Passifs et phases",
+   "titre": "Brasier de florabsence",
+   "jeu": "« Brasier de florabsence » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-801502222",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX05",
+   "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-801502223",
+   "groupe": "Passifs et phases",
+   "titre": "PassiveSkill04",
+   "jeu": "« PassiveSkill04 » (PassiveSkill04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [2, 1.5, 1, 0.5].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

@@ -1,0 +1,80 @@
+{
+ "id": "202303204",
+ "nom": "Demoiselle immortelle",
+ "groupe": "Autres ennemis (mondes)",
+ "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
+ "maj": "2026-12-15",
+ "resume": "élite (niveau 90) hors modes (monde / donjon). Joue ses capacités selon son fichier d'IA (Monster_XP_Elite02_02_AI_IF.json). 5 capacités. Bilan de la fiche : 1 exact, 5 approché, 1 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Elite (élite). Niveau 90 : PV 2 903 700, ATQ 662,8, DÉF 1100, VIT 132, robustesse 200, RÉS aux effets 30 %. Faiblesses : glace, quantique. RÉS élémentaires (hors faiblesses) : physique 20 %, feu 20 %, foudre 40 %, vent 40 %, imaginaire 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_XP_Elite02_02_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : UseSkill03 (score 0.5) — (modificateur « OneMore » présent (Caster)) : utilise « Épines arborescentes » || UseSkill05 (score 0.5) — NON (modificateur « OneMore » présent (Caster)) ET (AIFlag == 1) : utilise « Piège de prana noir » || UseSkill02 (score 0.5) — NON (modificateur « OneMore » présent (Caster)) ET (AIFlag == 2) : utilise « Guidée par Vulturnus » || UseSkill01 (score 0.5) — NON (modificateur « OneMore » présent (Caster)) ET (AIFlag == 3) : utilise « Rite de la métamorphose »",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "approche",
+   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
+   "source": "Config/ConfigAI/Monster_XP_Elite02_02_AI_IF.json"
+  },
+  {
+   "cle": "coup-202303201",
+   "groupe": "Coups",
+   "titre": "Rite de la métamorphose",
+   "jeu": "« Rite de la métamorphose » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent en continu à une cible aléatoire, avec de fortes chances d'appliquer Faille du vent aux cibles touchées. Élément : vent. Cible : une cible. Paramètres du jeu : [1, 1, 3, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
+   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | « Inflige des DGT de vent en continu à une cible aléatoire, avec de fortes chances d'appliquer Faille du vent aux cibles touchées. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-202303202",
+   "groupe": "Coups",
+   "titre": "Guidée par Vulturnus",
+   "jeu": "« Guidée par Vulturnus » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent à une cible désignée et aux cibles adjacentes, avec de fortes chances de leur appliquer Faille du vent. Élément : vent. Cible : une cible et ses voisines. Paramètres du jeu : [1.5, 1, 3, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 1,5, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT de vent à une cible désignée et aux cibles adjacentes, avec de fortes chances de leur appliquer Faille du vent. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-202303203",
+   "groupe": "Coups",
+   "titre": "Épines arborescentes",
+   "jeu": "« Épines arborescentes » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent à une cible désignée, avec de fortes chances d'appliquer Faille du vent aux cibles attaquées. Élément : vent. Cible : une cible. Paramètres du jeu : [3, 1, 3, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT de vent à une cible désignée, avec de fortes chances d'appliquer Faille du vent aux cibles attaquées. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "statut": "approche",
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-202303204",
+   "groupe": "Coups",
+   "titre": "Piège de prana noir",
+   "jeu": "« Piège de prana noir » (Skill05, phase 1, recharge 1, délai initial 1) — Fortes chances d'appliquer Siphon du prana à toutes les cibles. Élément : vent. Cible : toute l'équipe. Paramètres du jeu : [0.2, 2, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 0,2, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | NON appliqué : « Fortes chances d'appliquer Siphon du prana à toutes les cibles. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "approche",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-202303205",
+   "groupe": "Coups",
+   "titre": "Drainage des points vitaux",
+   "jeu": "« Drainage des points vitaux » (SkillP01, phase 1, recharge 1, délai initial 1) — Lorsque toutes les unités de son équipe se trouvent dans l'état Siphon du prana, les DGT infligés par cette attaque sont convertis en réduction de PV max et réinitialisent la durée de Siphon du prana. Siphon du prana peut réduire les PV max pouvant être restaurés jusqu'à 99 %. Paramètres du jeu : [0.99].",
+   "sim": "NON appliqué : « Lorsque toutes les unités de son équipe se trouvent dans l'état Siphon du prana, les DGT infligés par cette attaque sont convertis en réduction de PV max et réinitialisent la durée de Siphon du prana. » (effet conditionnel ou propre au boss : non interprété) ; « Siphon du prana peut réduire les PV max pouvant être restaurés jusqu'à 99 %. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

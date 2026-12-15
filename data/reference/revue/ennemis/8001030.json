@@ -1,0 +1,58 @@
+{
+ "id": "8001030",
+ "nom": "Masque de l'absence de pensée",
+ "groupe": "Mémoire du chaos — Épreuves de l'Hiver éternel",
+ "sous": "Apparaît dans : Mémoire du chaos « Lutte de la pluie de larmes » ; Mémoire du chaos « Traces du Sanctus Medicus » ; Fiction pure « Expression d'éloquence » ; Mémoire du chaos « Chroniques des nuits blanches » ; Mémoire du chaos « Marées de l'abysse écailleux » ….",
+ "maj": "2026-12-15",
+ "resume": "sbire (niveaux 65, 68, 70, 73, 80, 82, 88, 90) présent dans Donjons (échos, boss de monde), Mémoire du chaos, Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_XP_Minion03_00_AI.json). 3 capacités. Bilan de la fiche : 3 exact, 0 approché, 2 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : Minion (sbire). Niveaux 65, 68, 70, 73, 80, 82, 88, 90 (valeurs données pour le niveau 90) : PV 21 998, ATQ 662,8, DÉF 1100, VIT 132, robustesse 10, RÉS aux effets 10 %. Faiblesses : feu, quantique. RÉS élémentaires (hors faiblesses) : physique 20 %, glace 20 %, foudre 20 %, vent 20 %, imaginaire 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_XP_Minion03_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : Monster_XP_Minion03_00_AIFlag). Règles : Decision01 (score 0.5) — Monster_XP_Minion03_00_AIFlag == 1 : si nombre d'unités (AllTeamMember) <= 1 : utilise « Faisceau iridescent » sinon utilise « Charge concentrée » || Decision02 (score 0.5) — Monster_XP_Minion03_00_AIFlag == 2 : utilise « Faisceau iridescent »",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « complet », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_XP_Minion03_00_AI.json"
+  },
+  {
+   "cle": "coup-800103001",
+   "groupe": "Coups",
+   "titre": "Faisceau iridescent",
+   "jeu": "« Faisceau iridescent » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires mineurs à une cible unique. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [2.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-800103002",
+   "groupe": "Coups",
+   "titre": "Charge concentrée",
+   "jeu": "« Charge concentrée » (Skill02, phase 1, recharge 1, délai initial 1) — Augmente l'ATQ de toutes les unités de son équipe. Paramètres du jeu : [0.3, 2].",
+   "sim": "NON appliqué : « Augmente l'ATQ de toutes les unités de son équipe. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-800103003",
+   "groupe": "Passifs et phases",
+   "titre": "Explosion d'énergie",
+   "jeu": "« Explosion d'énergie » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Régénère l'énergie de toutes les cibles lorsque cette unité subit un coup fatal. Paramètres du jeu : [15].",
+   "sim": "NON appliqué : « Régénère l'énergie de toutes les cibles lorsque cette unité subit un coup fatal. » (effet non interprété (valeur ou portée ambiguë))",
+   "statut": "absent",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

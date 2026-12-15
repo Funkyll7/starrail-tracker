@@ -12,7 +12,7 @@ let jouables = 0;
 for (const ia of Object.values(tout)) {
   preparer(ia);
   let r = essai(ia, ia.vars, 40, 1);
-  const manquantes = Object.keys(ia.sources || {}).filter((k) => ia.sources[k].startsWith("non définie"));
+  const manquantes = Object.keys(ia.sources || {}).filter((k) => ia.sources[k].startsWith("non définie") || /BattleEventAbility/.test(ia.sources[k]));
   if (r.ok < 40 && manquantes.length) {
     // Variables sans aucune source dans les données du jeu : valeur devinée (cf. deviner()), uniquement pour elles.
     const g = deviner(ia).vars;
