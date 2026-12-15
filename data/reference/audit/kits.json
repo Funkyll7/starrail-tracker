@@ -1,0 +1,2352 @@
+{
+ "1001": {
+  "nom": "March 7th",
+  "cleSim": "march7p",
+  "ok": 26,
+  "ecarts": [
+   {
+    "cle": "technique.chance",
+    "sim": 0.3333,
+    "lib": "Chance de geler la cible simulée",
+    "source": "technique",
+    "jeu": [
+     {
+      "id": 100106,
+      "p": [],
+      "rob": [
+       10.0,
+       0.0,
+       0.0
+      ],
+      "sp": null,
+      "pc": -1
+     },
+     {
+      "id": 100107,
+      "p": [
+       1,
+       1,
+       0.5
+      ],
+      "rob": [
+       20.0,
+       0.0,
+       0.0
+      ],
+      "sp": null,
+      "pc": -1
+     }
+    ]
+   }
+  ]
+ },
+ "1002": {
+  "nom": "Dan Heng",
+  "cleSim": "danheng",
+  "ok": 16,
+  "ecarts": []
+ },
+ "1003": {
+  "nom": "Himeko",
+  "cleSim": "himeko",
+  "ok": 23,
+  "ecarts": []
+ },
+ "1004": {
+  "nom": "Welt",
+  "cleSim": "welt",
+  "ok": 22,
+  "ecarts": [
+   {
+    "cle": "comp.coups",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1005": {
+  "nom": "Kafka",
+  "cleSim": "kafka",
+  "ok": 15,
+  "ecarts": []
+ },
+ "1006": {
+  "nom": "Louve d'argent",
+  "cleSim": "silverwolf",
+  "ok": 27,
+  "ecarts": []
+ },
+ "1008": {
+  "nom": "Arlan",
+  "cleSim": "arlan",
+  "ok": 16,
+  "ecarts": []
+ },
+ "1009": {
+  "nom": "Asta",
+  "cleSim": "asta",
+  "ok": 18,
+  "ecarts": [
+   {
+    "cle": "comp.coups",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comp.robustesse",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1013": {
+  "nom": "Herta",
+  "cleSim": "herta",
+  "ok": 21,
+  "ecarts": []
+ },
+ "1014": {
+  "nom": "Saber",
+  "cleSim": "saber",
+  "ok": 31,
+  "ecarts": []
+ },
+ "1015": {
+  "nom": "Archer",
+  "cleSim": "archer",
+  "ok": 20,
+  "ecarts": [
+   {
+    "cle": "talent.pc",
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1101": {
+  "nom": "Bronya",
+  "cleSim": "bronya",
+  "ok": 14,
+  "ecarts": []
+ },
+ "1102": {
+  "nom": "Seele",
+  "cleSim": "seele",
+  "ok": 17,
+  "ecarts": [
+   {
+    "cle": "ult.duree",
+    "sim": 3,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "technique.mult",
+    "sim": 3.6,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1103": {
+  "nom": "Serval",
+  "cleSim": "serval",
+  "ok": 17,
+  "ecarts": [
+   {
+    "cle": "e6.valeur2",
+    "sim": 1.3,
+    "lib": "DGT de la Stupéfaction",
+    "source": "e6",
+    "jeu": [
+     {
+      "id": 110306,
+      "p": [
+       0.3
+      ],
+      "rob": null,
+      "sp": null,
+      "pc": null
+     }
+    ]
+   }
+  ]
+ },
+ "1104": {
+  "nom": "Gepard",
+  "cleSim": "gepard",
+  "ok": 18,
+  "ecarts": []
+ },
+ "1105": {
+  "nom": "Natasha",
+  "cleSim": "natasha",
+  "ok": 22,
+  "ecarts": []
+ },
+ "1106": {
+  "nom": "Pela",
+  "cleSim": "pela",
+  "ok": 15,
+  "ecarts": []
+ },
+ "1107": {
+  "nom": "Clara",
+  "cleSim": "clara",
+  "ok": 23,
+  "ecarts": [
+   {
+    "cle": "contre-renforce.mult",
+    "sim": 1.6,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "contre-renforce.mult2",
+    "sim": 0.5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1108": {
+  "nom": "Sampo",
+  "cleSim": "sampo",
+  "ok": 16,
+  "ecarts": [
+   {
+    "cle": "comp.coups",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "a6.valeur",
+    "sim": 0.85,
+    "lib": "DGT subis (cible avec Faille)",
+    "source": "a6",
+    "jeu": [
+     {
+      "id": 1108103,
+      "p": [
+       0.15
+      ],
+      "rob": null,
+      "sp": null,
+      "pc": null
+     }
+    ]
+   }
+  ]
+ },
+ "1109": {
+  "nom": "Hook",
+  "cleSim": "hook",
+  "ok": 22,
+  "ecarts": []
+ },
+ "1110": {
+  "nom": "Lynx",
+  "cleSim": "lynx",
+  "ok": 18,
+  "ecarts": [
+   {
+    "cle": "a6.duree",
+    "sim": 3,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "e1.valeur",
+    "sim": 1.2,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1111": {
+  "nom": "Luka",
+  "cleSim": "luka",
+  "ok": 21,
+  "ecarts": [
+   {
+    "cle": "atq-renforcee.valeur",
+    "sim": 0.85,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1112": {
+  "nom": "Topaz et Compti",
+  "cleSim": "topaz",
+  "ok": 21,
+  "ecarts": []
+ },
+ "1201": {
+  "nom": "Qingque",
+  "cleSim": "qingque",
+  "ok": 16,
+  "ecarts": [
+   {
+    "cle": "atq-renforcee.valeur",
+    "sim": 0.72,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comp.energie",
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1202": {
+  "nom": "Tingyun",
+  "cleSim": "tingyun",
+  "ok": 17,
+  "ecarts": []
+ },
+ "1203": {
+  "nom": "Luocha",
+  "cleSim": "luocha",
+  "ok": 11,
+  "ecarts": []
+ },
+ "1204": {
+  "nom": "Jing Yuan",
+  "cleSim": "jingyuan",
+  "ok": 25,
+  "ecarts": [
+   {
+    "cle": "ex.valeur",
+    "sim": 2.4,
+    "lib": "DGT en plus (frappes du Seigneur)",
+    "source": "ex",
+    "jeu": []
+   },
+   {
+    "cle": "ex.valeur2",
+    "sim": 6,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ex.valeur3",
+    "sim": 12,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ex.duree",
+    "sim": 4,
+    "lib": "Durée des frappes en plus",
+    "source": "ex",
+    "jeu": []
+   },
+   {
+    "cle": "ex.plafond",
+    "sim": 30,
+    "lib": "Limite de frappes",
+    "source": "ex",
+    "jeu": []
+   }
+  ]
+ },
+ "1205": {
+  "nom": "Blade",
+  "cleSim": "blade",
+  "ok": 31,
+  "ecarts": [
+   {
+    "cle": "talent.cumuls",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "e6.cumuls",
+    "sim": 4,
+    "lib": "Charges nécessaires",
+    "source": "e6",
+    "jeu": [
+     {
+      "id": 120506,
+      "p": [
+       0.5
+      ],
+      "rob": null,
+      "sp": null,
+      "pc": null
+     },
+     {
+      "id": 1120506,
+      "p": [
+       0.5
+      ],
+      "rob": null,
+      "sp": null,
+      "pc": null
+     }
+    ]
+   }
+  ]
+ },
+ "1206": {
+  "nom": "Sushang",
+  "cleSim": "sushang",
+  "ok": 17,
+  "ecarts": [
+   {
+    "cle": "a4.valeur",
+    "sim": 0.02,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1207": {
+  "nom": "Yukong",
+  "cleSim": "yukong",
+  "ok": 16,
+  "ecarts": []
+ },
+ "1208": {
+  "nom": "Fu Xuan",
+  "cleSim": "fuxuan",
+  "ok": 21,
+  "ecarts": []
+ },
+ "1209": {
+  "nom": "Yanqing",
+  "cleSim": "yanqing",
+  "ok": 23,
+  "ecarts": [
+   {
+    "cle": "ult.duree",
+    "sim": 2,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "a6.chance",
+    "sim": 0.2,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1210": {
+  "nom": "Guinaifen",
+  "cleSim": "guinaifen",
+  "ok": 23,
+  "ecarts": [
+   {
+    "cle": "a4.valeur",
+    "sim": 0.75,
+    "lib": "Facteur de l'AV de départ",
+    "source": "a4",
+    "jeu": [
+     {
+      "id": 1210102,
+      "p": [
+       0.25
+      ],
+      "rob": null,
+      "sp": null,
+      "pc": null
+     }
+    ]
+   },
+   {
+    "cle": "dot.mult",
+    "sim": 2.18,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "dot.duree",
+    "sim": 2,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1211": {
+  "nom": "Bailu",
+  "cleSim": "bailu",
+  "ok": 20,
+  "ecarts": [
+   {
+    "cle": "comp.decroissance",
+    "sim": 0.85,
+    "lib": "Facteur par soin suivant",
+    "source": "comp",
+    "jeu": [
+     {
+      "id": 121102,
+      "p": [
+       0.117,
+       312,
+       0.15,
+       2
+      ],
+      "rob": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "sp": 30,
+      "pc": 1
+     }
+    ]
+   }
+  ]
+ },
+ "1212": {
+  "nom": "Jingliu",
+  "cleSim": "jingliu",
+  "ok": 26,
+  "ecarts": []
+ },
+ "1213": {
+  "nom": "Dan Heng • Imbibitor Lunae",
+  "cleSim": "dhil",
+  "ok": 35,
+  "ecarts": [
+   {
+    "cle": "e1.cumuls",
+    "sim": 10,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "e2.valeur2",
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ex.cumuls",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ex.valeur",
+    "sim": 2.4,
+    "lib": "DGT en plus",
+    "source": "ex",
+    "jeu": []
+   },
+   {
+    "cle": "ex.duree",
+    "sim": 3,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ex.mult",
+    "sim": 5.0,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ex.valeur2",
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ex.valeur3",
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ex.robustesse",
+    "sim": 30,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1214": {
+  "nom": "Xueyi",
+  "cleSim": "xueyi",
+  "ok": 17,
+  "ecarts": [
+   {
+    "cle": "talent.coups",
+    "sim": 3,
+    "lib": "Coups du suivi",
+    "source": "talent",
+    "jeu": [
+     {
+      "id": 121404,
+      "p": [
+       8,
+       0.9,
+       1
+      ],
+      "rob": [
+       5.0,
+       0.0,
+       0.0
+      ],
+      "sp": 2,
+      "pc": -1
+     }
+    ]
+   }
+  ]
+ },
+ "1215": {
+  "nom": "Hanya",
+  "cleSim": "hanya",
+  "ok": 17,
+  "ecarts": []
+ },
+ "1217": {
+  "nom": "Huohuo",
+  "cleSim": "huohuo",
+  "ok": 28,
+  "ecarts": []
+ },
+ "1218": {
+  "nom": "Jiaoqiu",
+  "cleSim": "jiaoqiu",
+  "ok": 15,
+  "ecarts": []
+ },
+ "1220": {
+  "nom": "Feixiao",
+  "cleSim": "feixiao",
+  "ok": 20,
+  "ecarts": []
+ },
+ "1221": {
+  "nom": "Yunli",
+  "cleSim": "yunli",
+  "ok": 25,
+  "ecarts": []
+ },
+ "1222": {
+  "nom": "Lingsha",
+  "cleSim": "lingsha",
+  "ok": 29,
+  "ecarts": [
+   {
+    "cle": "comp.cumuls",
+    "sim": 3,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "technique.cumuls",
+    "sim": 3,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1223": {
+  "nom": "Moze",
+  "cleSim": "moze",
+  "ok": 20,
+  "ecarts": [
+   {
+    "cle": "e6.valeur",
+    "sim": 1.25,
+    "lib": "Multiplicateur de l'ATQ de suivi",
+    "source": "e6",
+    "jeu": [
+     {
+      "id": 122306,
+      "p": [
+       0.25
+      ],
+      "rob": null,
+      "sp": null,
+      "pc": null
+     }
+    ]
+   }
+  ]
+ },
+ "1224": {
+  "nom": "March 7th (Imaginaire)",
+  "cleSim": "march",
+  "ok": 22,
+  "ecarts": []
+ },
+ "1225": {
+  "nom": "Pérégrine",
+  "cleSim": "fugue",
+  "ok": 22,
+  "ecarts": [
+   {
+    "cle": "e4.valeur",
+    "sim": 1.2,
+    "lib": "DGT de rupture du béni",
+    "source": "e4",
+    "jeu": [
+     {
+      "id": 122504,
+      "p": [
+       0.2
+      ],
+      "rob": null,
+      "sp": null,
+      "pc": null
+     }
+    ]
+   }
+  ]
+ },
+ "1301": {
+  "nom": "Gallagher",
+  "cleSim": "gallagher",
+  "ok": 16,
+  "ecarts": [
+   {
+    "cle": "a4.avance",
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1302": {
+  "nom": "Argenti",
+  "cleSim": "argenti",
+  "ok": 27,
+  "ecarts": []
+ },
+ "1303": {
+  "nom": "Ruan Mei",
+  "cleSim": "ruanmei",
+  "ok": 10,
+  "ecarts": []
+ },
+ "1304": {
+  "nom": "Aventurine",
+  "cleSim": "aventurine",
+  "ok": 18,
+  "ecarts": [
+   {
+    "cle": "a6.valeur",
+    "sim": 0.07,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1305": {
+  "nom": "Dr Ratio",
+  "cleSim": "ratio",
+  "ok": 25,
+  "ecarts": []
+ },
+ "1306": {
+  "nom": "Sparkle",
+  "cleSim": "sparkle",
+  "ok": 28,
+  "ecarts": [
+   {
+    "cle": "e1.duree",
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "e4.pc",
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "e4.pc2",
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1307": {
+  "nom": "Cygne noir",
+  "cleSim": "blackswan",
+  "ok": 15,
+  "ecarts": []
+ },
+ "1308": {
+  "nom": "Achéron",
+  "cleSim": "acheron",
+  "ok": 11,
+  "ecarts": []
+ },
+ "1309": {
+  "nom": "Robin",
+  "cleSim": "robin",
+  "ok": 11,
+  "ecarts": []
+ },
+ "1310": {
+  "nom": "Luciole",
+  "cleSim": "luciole",
+  "ok": 26,
+  "ecarts": [
+   {
+    "cle": "efficacite-rupture.valeur",
+    "sim": 0.5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "dgt-rupture-ult.valeur",
+    "sim": 0.2,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1312": {
+  "nom": "Micha",
+  "cleSim": "micha",
+  "ok": 18,
+  "ecarts": []
+ },
+ "1313": {
+  "nom": "Sunday",
+  "cleSim": "sunday",
+  "ok": 12,
+  "ecarts": []
+ },
+ "1314": {
+  "nom": "Jade",
+  "cleSim": "jade",
+  "ok": 23,
+  "ecarts": []
+ },
+ "1315": {
+  "nom": "Le Fossoyeur",
+  "cleSim": "boothill",
+  "ok": 36,
+  "ecarts": [
+   {
+    "cle": "atq-renforcee.valeur",
+    "sim": 0.5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "e1.cumuls",
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1317": {
+  "nom": "Rappa",
+  "cleSim": "rappa",
+  "ok": 38,
+  "ecarts": []
+ },
+ "1321": {
+  "nom": "Le Dahlia",
+  "cleSim": "dahlia",
+  "ok": 38,
+  "ecarts": [
+   {
+    "cle": "comp.robustesse",
+    "sim": 20,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "a4.pc",
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1401": {
+  "nom": "La Grande Herta",
+  "cleSim": "theherta",
+  "ok": 27,
+  "ecarts": [
+   {
+    "cle": "comp-renforcee.valeur",
+    "sim": 0.08,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comp-renforcee.valeur2",
+    "sim": 0.04,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "a2.cumuls",
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1402": {
+  "nom": "Aglaé",
+  "cleSim": "aglaea",
+  "ok": 29,
+  "ecarts": [
+   {
+    "cle": "memo-comp.mult",
+    "sim": 1.1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-comp.mult2",
+    "sim": 0.66,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-comp.robustesse",
+    "sim": 10,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent.valeur",
+    "sim": 55,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent.cumuls",
+    "sim": 6,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent.energie",
+    "sim": 20,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1403": {
+  "nom": "Tribbie",
+  "cleSim": "tribbie",
+  "ok": 12,
+  "ecarts": []
+ },
+ "1404": {
+  "nom": "Mydei",
+  "cleSim": "mydei",
+  "ok": 45,
+  "ecarts": [
+   {
+    "cle": "ult.robustesse",
+    "sim": 30,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "talent.max",
+    "sim": 200,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "talent.seuil",
+    "sim": 100,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1405": {
+  "nom": "Anaxa",
+  "cleSim": "anaxa",
+  "ok": 28,
+  "ecarts": [
+   {
+    "cle": "comp.nb",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comp.robustesse",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "a6.max",
+    "sim": 7,
+    "lib": "Types comptés au maximum",
+    "source": "a6",
+    "jeu": [
+     {
+      "id": 1405103,
+      "p": [
+       0.04
+      ],
+      "rob": null,
+      "sp": null,
+      "pc": null
+     }
+    ]
+   }
+  ]
+ },
+ "1406": {
+  "nom": "Cipher",
+  "cleSim": "cipher",
+  "ok": 36,
+  "ecarts": []
+ },
+ "1407": {
+  "nom": "Castorice",
+  "cleSim": "castorice",
+  "ok": 17,
+  "ecarts": [
+   {
+    "cle": "memo-comp-griffe.mult",
+    "sim": 0.4,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-comp-souffle.mult",
+    "sim": 0.24,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-comp-souffle.mult2",
+    "sim": 0.28,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-comp-souffle.mult3",
+    "sim": 0.34,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent-hurlement.valeur",
+    "sim": 0.1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent-ailes.mult",
+    "sim": 0.4,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent-ailes.cumuls",
+    "sim": 6,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent-ailes.soin",
+    "sim": 0.06,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent-ailes.soin-plat",
+    "sim": 800,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1408": {
+  "nom": "Phaénon",
+  "cleSim": "phainon",
+  "ok": 14,
+  "ecarts": [
+   {
+    "cle": "khaslana-talent.atq",
+    "sim": 0.8,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "khaslana-talent.pv",
+    "sim": 2.7,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1409": {
+  "nom": "Hyacine",
+  "cleSim": "hyacine",
+  "ok": 40,
+  "ecarts": [
+   {
+    "cle": "ica.mult",
+    "sim": 0.2,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ica.valeur",
+    "sim": 0.5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ica.robustesse",
+    "sim": 10,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ica.pv",
+    "sim": 0.04,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ica.soin",
+    "sim": 0.02,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ica.soin2",
+    "sim": 20,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ica.energie",
+    "sim": 15,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ica.energie2",
+    "sim": 30,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1410": {
+  "nom": "Hysilens",
+  "cleSim": "hysilens",
+  "ok": 17,
+  "ecarts": [
+   {
+    "cle": "e6.valeur",
+    "sim": 1.2,
+    "lib": "Multiplicateur du DoT de zone",
+    "source": "e6",
+    "jeu": [
+     {
+      "id": 141006,
+      "p": [
+       12,
+       0.2
+      ],
+      "rob": null,
+      "sp": null,
+      "pc": null
+     }
+    ]
+   }
+  ]
+ },
+ "1412": {
+  "nom": "Cérydra",
+  "cleSim": "cerydra",
+  "ok": 10,
+  "ecarts": [
+   {
+    "cle": "coup-de-main.valeur",
+    "sim": 0.72,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "talent.energie",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1413": {
+  "nom": "Nocterna",
+  "cleSim": "nocterna",
+  "ok": 42,
+  "ecarts": [
+   {
+    "cle": "talentmem.valeur",
+    "sim": 0.5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "pluie.mult",
+    "sim": 0.5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "pluie.valeur",
+    "sim": 0.1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "pluie.palier",
+    "sim": 4,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "pluie.vestiges",
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "pluie.robustesse",
+    "sim": 10,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "evanouissement.valeur",
+    "sim": 0.12,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "evanouissement.valeur2",
+    "sim": 0.06,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "adieu.valeur",
+    "sim": 0.1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "adieu.valeur2",
+    "sim": 0.01,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "adieu.max",
+    "sim": 40,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1414": {
+  "nom": "Dan Heng • Permansor Terrae",
+  "cleSim": "danhengpt",
+  "ok": 20,
+  "ecarts": []
+ },
+ "1415": {
+  "nom": "Cyrène",
+  "cleSim": "cyrene",
+  "ok": 36,
+  "ecarts": [
+   {
+    "cle": "atqr.mult",
+    "sim": 0.3,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "atqr.mult2",
+    "sim": 0.3,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "atqr.robustesse",
+    "sim": 10,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "atqr.robustesse2",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "atqr.remi",
+    "sim": 3,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "menuet.mult",
+    "sim": 0.6,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "menuet.robustesse",
+    "sim": 10,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "poeme.valeur",
+    "sim": 0.4,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "poeme.duree",
+    "sim": 2,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ego.mult",
+    "sim": 0.6,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ego.robustesse",
+    "sim": 3,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "demiurge.pv",
+    "sim": 0.24,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1501": {
+  "nom": "Sparxie",
+  "cleSim": "sparxie",
+  "ok": 27,
+  "ecarts": [
+   {
+    "cle": "comp.chance",
+    "sim": 0.5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.mult",
+    "sim": 0.5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.mult2",
+    "sim": 0.25,
+    "lib": "Comidégâts de chaque instance",
+    "source": "comicomp",
+    "jeu": []
+   },
+   {
+    "cle": "comicomp.instances",
+    "sim": 20,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.energie",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.frisson",
+    "sim": 2,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.robustesse",
+    "sim": 6,
+    "lib": "Robustesse retirée (tous)",
+    "source": "comicomp",
+    "jeu": []
+   }
+  ]
+ },
+ "1502": {
+  "nom": "Yao Guang",
+  "cleSim": "yaoguang",
+  "ok": 21,
+  "ecarts": [
+   {
+    "cle": "atq.cumuls",
+    "sim": 3,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.mult",
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.mult2",
+    "sim": 0.2,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.energie",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ascension.energie",
+    "sim": 30,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ascension.cumuls",
+    "sim": 10,
+    "lib": "Béatitude après l'ultime",
+    "source": "ascension",
+    "jeu": []
+   }
+  ]
+ },
+ "1503": {
+  "nom": "Perle",
+  "cleSim": "perle",
+  "ok": 32,
+  "ecarts": [
+   {
+    "cle": "comicomp.mult1",
+    "sim": 0.1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.mult2",
+    "sim": 0.15,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.mult3",
+    "sim": 0.2,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.mult4",
+    "sim": 0.4,
+    "lib": "Comidégâts (4+ persos)",
+    "source": "comicomp",
+    "jeu": []
+   },
+   {
+    "cle": "comicomp.energie",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1504": {
+  "nom": "Ashveil",
+  "cleSim": "ashveil",
+  "ok": 34,
+  "ecarts": [
+   {
+    "cle": "e4.duree",
+    "sim": 4,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1505": {
+  "nom": "Evanescia",
+  "cleSim": "evanescia",
+  "ok": 30,
+  "ecarts": [
+   {
+    "cle": "comicomp.mult",
+    "sim": 1.1,
+    "lib": "Comidégâts (tous)",
+    "source": "comicomp",
+    "jeu": []
+   },
+   {
+    "cle": "comicomp.cumuls",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.energie",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.robustesse",
+    "sim": 20,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1506": {
+  "nom": "Louve d'argent Niv. 999",
+  "cleSim": "sw999",
+  "ok": 14,
+  "ecarts": [
+   {
+    "cle": "comicomp.mult",
+    "sim": 0.9,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.valeur",
+    "sim": 15,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1507": {
+  "nom": "Blade Mortenax",
+  "cleSim": "bladem",
+  "ok": 30,
+  "ecarts": [
+   {
+    "cle": "ult2.mult",
+    "sim": 3.5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ult2.robustesse",
+    "sim": 20,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1508": {
+  "nom": "Rin Tohsaka",
+  "cleSim": "rin",
+  "ok": 39,
+  "ecarts": [
+   {
+    "cle": "talent.valeur2",
+    "sim": 1,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1509": {
+  "nom": "Gilgamesh",
+  "cleSim": "gilgamesh",
+  "ok": 35,
+  "ecarts": [
+   {
+    "cle": "ult.robustesse",
+    "sim": 30,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ult.robustesse2",
+    "sim": 3,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "talent2.mult",
+    "sim": 4.0,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "talent2.mult2",
+    "sim": 6.0,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "talent2.energie",
+    "sim": 120,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "talent2.interet",
+    "sim": 3,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "talent2.robustesse",
+    "sim": 20,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1510": {
+  "nom": "Himeko • Nova",
+  "cleSim": "himekonova",
+  "ok": 30,
+  "ecarts": [
+   {
+    "cle": "soutien.mult",
+    "sim": 0.8,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "soutien.mult3",
+    "sim": 0.12,
+    "lib": "Multiplicateur d'une instance (allié)",
+    "source": "soutien",
+    "jeu": []
+   },
+   {
+    "cle": "soutien.instances",
+    "sim": 3,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "soutien.mult2",
+    "sim": 1.0,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "soutien.mult4",
+    "sim": 0.18,
+    "lib": "Multiplicateur d'une instance (Himeko)",
+    "source": "soutien",
+    "jeu": []
+   },
+   {
+    "cle": "soutien.instances2",
+    "sim": 4,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "soutien.energie",
+    "sim": 18,
+    "lib": "Énergie gagnée par Himeko",
+    "source": "soutien",
+    "jeu": []
+   },
+   {
+    "cle": "soutien.robustesse",
+    "sim": 10,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "soutien.robustesse2",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ult.rayons",
+    "sim": 6,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "ult.mult2",
+    "sim": 6.72,
+    "lib": "Multiplicateur de l'Impulsion (cible)",
+    "source": "ult",
+    "jeu": [
+     {
+      "id": 151003,
+      "p": [
+       0.32,
+       1,
+       0.2,
+       1,
+       0.3,
+       3,
+       0.8,
+       3,
+       7.62,
+       2.52
+      ],
+      "rob": [
+       0.0,
+       48.0,
+       0.0
+      ],
+      "sp": 5,
+      "pc": -1
+     },
+     {
+      "id": 151014,
+      "p": [
+       3,
+       0.8
+      ],
+      "rob": [
+       4.0,
+       0.0,
+       0.0
+      ],
+      "sp": null,
+      "pc": -1
+     },
+     {
+      "id": 151008,
+      "p": [
+       0.32,
+       1,
+       3
+      ],
+      "rob": [
+       0.0,
+       2.0,
+       0.0
+      ],
+      "sp": null,
+      "pc": -1
+     },
+     {
+      "id": 151009,
+      "p": [
+       0.2,
+       1,
+       0.3
+      ],
+      "rob": [
+       2.0,
+       2.0,
+       0.0
+      ],
+      "sp": null,
+      "pc": -1
+     }
+    ]
+   },
+   {
+    "cle": "verdict.valeur",
+    "sim": 0.5,
+    "lib": "DGT de Himeko",
+    "source": "verdict",
+    "jeu": []
+   },
+   {
+    "cle": "verdict.valeur2",
+    "sim": 0.5,
+    "lib": "DGT d'ultime en plus",
+    "source": "verdict",
+    "jeu": []
+   },
+   {
+    "cle": "aneant.valeur",
+    "sim": 0.5,
+    "lib": "DGT CRIT de tous",
+    "source": "aneant",
+    "jeu": []
+   },
+   {
+    "cle": "aneant.valeur2",
+    "sim": 0.5,
+    "lib": "DGT CRIT des compétences en plus",
+    "source": "aneant",
+    "jeu": []
+   },
+   {
+    "cle": "a6.valeur",
+    "sim": 0.6,
+    "lib": "Multiplicateur d'un coup aléatoire (avec A6)",
+    "source": "a6",
+    "jeu": [
+     {
+      "id": 1510103,
+      "p": [
+       3,
+       3,
+       0.3
+      ],
+      "rob": null,
+      "sp": null,
+      "pc": null
+     }
+    ]
+   },
+   {
+    "cle": "e2.valeur",
+    "sim": 0.3,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1511": {
+  "nom": "Aiôn ★ Aha",
+  "cleSim": "aion",
+  "ok": 14,
+  "ecarts": [
+   {
+    "cle": "comicomp.mult",
+    "sim": 0.6,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.valeur",
+    "sim": 0.2,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "e4.valeur",
+    "sim": 1.25,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1512": {
+  "nom": "Robin • Estivaria",
+  "cleSim": "robinest",
+  "ok": 47,
+  "ecarts": [
+   {
+    "cle": "memo-comp.mult",
+    "sim": 1.5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-comp.robustesse",
+    "sim": 10,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent.valeur",
+    "sim": 0.6,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent.valeur2",
+    "sim": 0.02,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent.vuln1",
+    "sim": 0.08,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent.vuln2",
+    "sim": 0.12,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent.vuln3",
+    "sim": 0.16,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent.vit",
+    "sim": 140,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent.cumuls",
+    "sim": 12,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent.valeur3",
+    "sim": 0.5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent2.energie",
+    "sim": 20,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent3.avance",
+    "sim": 0.5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "technique.duree",
+    "sim": 2,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "1513": {
+  "nom": "Aventurine • Croisette",
+  "cleSim": "avw",
+  "ok": 30,
+  "ecarts": [
+   {
+    "cle": "comicomp.mult",
+    "sim": 0.6,
+    "lib": "Comidégâts du 1er coup (tous)",
+    "source": "comicomp",
+    "jeu": []
+   },
+   {
+    "cle": "comicomp.mult2",
+    "sim": 0.18,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.instances",
+    "sim": 10,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.mult3",
+    "sim": 0.21,
+    "lib": "Comidégâts par point de Ferveur (Au pari)",
+    "source": "comicomp",
+    "jeu": []
+   },
+   {
+    "cle": "comicomp.energie",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.robustesse",
+    "sim": 10,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.robustesse2",
+    "sim": 20,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "8001": {
+  "nom": "Pionnier·ère Destruction",
+  "cleSim": "mcdestru",
+  "ok": 14,
+  "ecarts": [
+   {
+    "cle": "a6.valeur",
+    "sim": 1.25,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "8002": {
+  "nom": "Pionnier·ère Destruction",
+  "cleSim": "mcdestru",
+  "ok": 14,
+  "ecarts": [
+   {
+    "cle": "a6.valeur",
+    "sim": 1.25,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "8003": {
+  "nom": "Pionnier·ère Préservation",
+  "cleSim": "mcpreserv",
+  "ok": 28,
+  "ecarts": [
+   {
+    "cle": "talent.cumuls2",
+    "sim": 4,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "8004": {
+  "nom": "Pionnier·ère Préservation",
+  "cleSim": "mcpreserv",
+  "ok": 28,
+  "ecarts": [
+   {
+    "cle": "talent.cumuls2",
+    "sim": 4,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "8005": {
+  "nom": "Pionnier·ère Harmonie",
+  "cleSim": "mcharmo",
+  "ok": 17,
+  "ecarts": [
+   {
+    "cle": "comp.instances",
+    "sim": 4,
+    "lib": "Instances supplémentaires",
+    "source": "comp",
+    "jeu": [
+     {
+      "id": 800502,
+      "p": [
+       0.5,
+       2
+      ],
+      "rob": [
+       10.0,
+       0.0,
+       10.0
+      ],
+      "sp": 6,
+      "pc": 1
+     }
+    ]
+   },
+   {
+    "cle": "comp.robustesse2",
+    "sim": 5,
+    "lib": "Robustesse des autres instances",
+    "source": "comp",
+    "jeu": [
+     {
+      "id": 800502,
+      "p": [
+       0.5,
+       2
+      ],
+      "rob": [
+       10.0,
+       0.0,
+       10.0
+      ],
+      "sp": 6,
+      "pc": 1
+     }
+    ]
+   }
+  ]
+ },
+ "8006": {
+  "nom": "Pionnier·ère Harmonie",
+  "cleSim": "mcharmo",
+  "ok": 17,
+  "ecarts": [
+   {
+    "cle": "comp.instances",
+    "sim": 4,
+    "lib": "Instances supplémentaires",
+    "source": "comp",
+    "jeu": [
+     {
+      "id": 800602,
+      "p": [
+       0.5,
+       2
+      ],
+      "rob": [
+       10.0,
+       0.0,
+       10.0
+      ],
+      "sp": 6,
+      "pc": 1
+     }
+    ]
+   },
+   {
+    "cle": "comp.robustesse2",
+    "sim": 5,
+    "lib": "Robustesse des autres instances",
+    "source": "comp",
+    "jeu": [
+     {
+      "id": 800602,
+      "p": [
+       0.5,
+       2
+      ],
+      "rob": [
+       10.0,
+       0.0,
+       10.0
+      ],
+      "sp": 6,
+      "pc": 1
+     }
+    ]
+   }
+  ]
+ },
+ "8007": {
+  "nom": "Pionnier·ère Souvenir",
+  "cleSim": "rmc",
+  "ok": 19,
+  "ecarts": [
+   {
+    "cle": "memo-comp.mult",
+    "sim": 0.36,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-comp.mult2",
+    "sim": 0.9,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-soutien.valeur",
+    "sim": 0.28,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent-amis.mult",
+    "sim": 0.12,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent-amis.valeur",
+    "sim": 0.24,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent-go.valeur",
+    "sim": 0.5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent-regret.avance",
+    "sim": 0.25,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "8008": {
+  "nom": "Pionnier·ère Souvenir",
+  "cleSim": "rmc",
+  "ok": 13,
+  "ecarts": [
+   {
+    "cle": "memo-comp.mult",
+    "sim": 0.36,
+    "lib": "4 coups aléatoires",
+    "source": "memo",
+    "jeu": []
+   },
+   {
+    "cle": "memo-comp.mult2",
+    "sim": 0.9,
+    "lib": "Coup sur tous",
+    "source": "memo",
+    "jeu": []
+   },
+   {
+    "cle": "memo-soutien.valeur",
+    "sim": 0.28,
+    "lib": "DGT réels ajoutés",
+    "source": "memo",
+    "jeu": []
+   },
+   {
+    "cle": "memo-talent-amis.mult",
+    "sim": 0.12,
+    "lib": "DGT CRIT alliés (part des DGT CRIT de Mem)",
+    "source": "memo",
+    "jeu": []
+   },
+   {
+    "cle": "memo-talent-amis.valeur",
+    "sim": 0.24,
+    "lib": "DGT CRIT alliés (fixe)",
+    "source": "memo",
+    "jeu": []
+   },
+   {
+    "cle": "memo-talent-go.valeur",
+    "sim": 0.5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "memo-talent-regret.avance",
+    "sim": 0.25,
+    "lib": "Avance du Pionnier",
+    "source": "memo",
+    "jeu": []
+   }
+  ]
+ },
+ "8009": {
+  "nom": "Pionnier·ère Allégresse",
+  "cleSim": "mcelation",
+  "ok": 31,
+  "ecarts": [
+   {
+    "cle": "ascension.valeur",
+    "sim": 0.3,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.instances",
+    "sim": 8,
+    "lib": "Instances",
+    "source": "comicomp",
+    "jeu": []
+   },
+   {
+    "cle": "comicomp.mult",
+    "sim": 0.2,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.mult2",
+    "sim": 0.6,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.robustesse",
+    "sim": 20,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.energie",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "a2.cr",
+    "sim": 0.15,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ },
+ "8010": {
+  "nom": "Pionnier·ère Allégresse",
+  "cleSim": "mcelation",
+  "ok": 31,
+  "ecarts": [
+   {
+    "cle": "ascension.valeur",
+    "sim": 0.3,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.instances",
+    "sim": 8,
+    "lib": "Instances",
+    "source": "comicomp",
+    "jeu": []
+   },
+   {
+    "cle": "comicomp.mult",
+    "sim": 0.2,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.mult2",
+    "sim": 0.6,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.robustesse",
+    "sim": 20,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "comicomp.energie",
+    "sim": 5,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
+   {
+    "cle": "a2.cr",
+    "sim": 0.15,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   }
+  ]
+ }
+}
