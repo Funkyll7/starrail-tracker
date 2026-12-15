@@ -120,3 +120,14 @@ export function aDesReglages(p) {
   if (!s) return false;
   return Object.values(s.mult || {}).some((v) => Number.isFinite(v) && v !== 1) || Object.values(s.stats || {}).some((v) => Number.isFinite(v) && v !== 0) || (s.regles || []).some((r) => r.actif !== false);
 }
+
+/**
+ * Chiffre d'une capacité, modifiable par le joueur depuis la fiche Savoir / Kit (p.surcharge.params).
+ * Dans un kit : `P(a, "ult.mult", 3.0)` au lieu de `3.0`. Le mnémesprit lit ceux de son invocateur.
+ * Les clés sont listées dans la fiche de revue du perso (capacites[].params).
+ */
+export function P(u, cle, defaut) {
+  const x = u && u.mem ? u.owner : u;
+  const v = x && x.surcharge && x.surcharge.params ? x.surcharge.params[cle] : undefined;
+  return Number.isFinite(v) ? v : defaut;
+}

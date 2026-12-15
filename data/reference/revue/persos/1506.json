@@ -12,7 +12,15 @@
       "jeu": "DGT imaginaires de 100 % de l'ATQ (niv. 6, 110 % avec E3) sur un ennemi. Sous Banger absolu : en plus 40 % de comidégâts imaginaires sur la cible (talent). Gagne 1 point de compétence. Robustesse 10.",
       "sim": "battle.js KITS.sw999.turn, branche sans PC : hit 100 % ATQ sur le boss (robustesse 10), +1 PC, puis comidégâts 40 % (hitEla, nv Talent) si Banger > 0.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 150601"
+      "source": "texte du jeu + AvatarSkillConfig 150601",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -21,7 +29,21 @@
       "jeu": "Accorde 5 points de Panache et inflige 160 % de l'ATQ en DGT imaginaires à tous les ennemis (niv. 10 ; 176 % à E3). Sous Banger absolu : 40 % de comidégâts sur la cible attaquée. Coûte 1 PC, robustesse 10 sur chaque ennemi.",
       "sim": "turn : dépense 1 PC, gainPanache(5), hit 160 % AOE(10), puis 40 % de comidégâts sur les 3 emplacements si Banger > 0. Le Panache donne du Score (swScore dans gainPanache).",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 150602"
+      "source": "texte du jeu + AvatarSkillConfig 150602",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.cumuls",
+          "lib": "Panache accordé",
+          "defaut": 5,
+          "unite": "Panache"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -31,7 +53,21 @@
       "sim": "Ultime dès 60 de Score caché, à tout moment (ultsPrets), puis avance de 100 % : elle rejoue tout de suite.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 (1.66.0) : avant, seulement au début de son tour et sans avance.",
-      "source": "texte du jeu + battle.js KITS.sw999.turn"
+      "source": "texte du jeu + battle.js KITS.sw999.turn",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Butin légendaire : comidégâts",
+          "defaut": 0.9,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.cumuls",
+          "lib": "Utilisations d'ATQ renforcée",
+          "defaut": 3,
+          "unite": "utilisations"
+        }
+      ]
     },
     {
       "cle": "atq-renforcee",
@@ -41,7 +77,21 @@
       "sim": "turn() en MVP : 240 % (÷3 sur AOE) et 100 % avec reparti:true (total partagé entre les ennemis présents en mode rencontre).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : répartition en mode rencontre.",
-      "source": "texte du jeu + AvatarSkillConfig 150608"
+      "source": "texte du jeu + AvatarSkillConfig 150608",
+      "params": [
+        {
+          "cle": "atq-renforcee.mult",
+          "lib": "Multiplicateur (rebonds)",
+          "defaut": 2.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.mult2",
+          "lib": "Multiplicateur (frappe finale)",
+          "defaut": 1,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -51,7 +101,15 @@
       "sim": "swScore / modsAllegresse : CRIT +nv(0,004)/Score puis DGT CRIT +nv(0,008)/Score (niveau du talent, E5).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : niveau du talent (E5) pris en compte.",
-      "source": "texte du jeu + battle.js modsAllegresse"
+      "source": "texte du jeu + battle.js modsAllegresse",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Comidégâts sous Banger absolu",
+          "defaut": 0.4,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "comicomp",
@@ -61,7 +119,21 @@
       "sim": "KITS.sw999.elation : en MVP 6 × hitEla 0,9 (niveau max 10) sur ALEA avec Panache comptabilisé ×5 si E4 ; sinon +15 Score ; seuils A4 sur le Panache comptabilisé (×5 en MVP à E4).",
       "statut": "exact",
       "source": "texte du jeu 150620/150621",
-      "note": "Corrigé le 2026-12-14 : multiplicateur du niveau max (0,9 au lieu de 0,45) et E4."
+      "note": "Corrigé le 2026-12-14 : multiplicateur du niveau max (0,9 au lieu de 0,45) et E4.",
+      "params": [
+        {
+          "cle": "comicomp.mult",
+          "lib": "Multiplicateur par instance",
+          "defaut": 0.9,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comicomp.valeur",
+          "lib": "Score gagné hors MVP",
+          "defaut": 15,
+          "unite": "Score"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -71,7 +143,15 @@
       "sim": "TECHNIQUES.sw999 : swButin(s, u, 99) (Butin légendaire avec Panache comptabilisé 99).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : Butin à 99 Banger.",
-      "source": "texte du jeu 150607 + battle.js ligne ~10179"
+      "source": "texte du jeu 150607 + battle.js ligne ~10179",
+      "params": [
+        {
+          "cle": "technique.valeur",
+          "lib": "Banger absolu du Butin",
+          "defaut": 99,
+          "unite": "Banger"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -90,7 +170,15 @@
       "sim": "elation() : P ≥ 20 → swScore +20, P ≥ 40 → +20 (T(a,2)), en MVP comme hors MVP.",
       "statut": "exact",
       "note": "Avec E4 (×5 Panache pour Honkai Impact) les seuils devraient se tester sur la valeur multipliée ; E4 n'est pas codé.",
-      "source": "traces-jeu.js 1506102"
+      "source": "traces-jeu.js 1506102",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "Score par palier de Panache",
+          "defaut": 20,
+          "unite": "Score"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -99,7 +187,15 @@
       "jeu": "Entrer en MVP incontestée accorde 20 Score caché.",
       "sim": "swMvp : si T(a,3), swScore +20.",
       "statut": "exact",
-      "source": "traces-jeu.js 1506103"
+      "source": "traces-jeu.js 1506103",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "Score à l'entrée en MVP",
+          "defaut": 20,
+          "unite": "Score"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -127,7 +223,15 @@
       "jeu": "Les ennemis de la zone subissent 20 % de DGT en plus. En sortant du MVP, 20 % du Score est conservé.",
       "sim": "modsAllegresse : vuln +0,2 si sw.mvp et E1 (pour tous les coups alliés). swMvp sortie : score = 0,2 × score.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "Score conservé en sortant du MVP",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e2",

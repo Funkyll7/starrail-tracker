@@ -33,7 +33,7 @@ export function rendreSavoir(ctx, vue) {
 }
 
 /** Liste dépliable : chaque entrée ouvre sa fiche sur place. */
-function liste(ctx, corps, entrees, chargerFiche, prefixe, vignette) {
+function liste(ctx, corps, entrees, chargerFiche, prefixe, vignette, editDe = null) {
   const recherche = h("input", { type: "search", placeholder: "Chercher…", class: "savoir-recherche" });
   const zone = h("div", { class: "savoir-liste" });
   const rendre = () => {
@@ -49,7 +49,7 @@ function liste(ctx, corps, entrees, chargerFiche, prefixe, vignette) {
       det.addEventListener("toggle", () => {
         if (!det.open || det.dataset.charge) return;
         det.dataset.charge = "1";
-        chargerFiche(e.id).then((f) => det.append(blocRevue(ctx, f, `${prefixe}${e.id}:`)));
+        chargerFiche(e.id).then((f) => det.append(blocRevue(ctx, f, `${prefixe}${e.id}:`, editDe ? editDe(e) : null)));
       });
       zone.append(det);
     }
@@ -64,13 +64,22 @@ function bestiaire(ctx, corps, idx) {
   liste(ctx, corps, idx.ennemis || [], chargerFicheEnnemi, "ennemi:");
 }
 
+const norm = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+/** Perso du compte qui correspond à une fiche (id du jeu, sinon nom). */
+function persoDe(ctx, e) {
+  const l = ctx.compte.listePersos();
+  return l.find((x) => String(x.gameId) === String(e.id)) || l.find((x) => norm(x.nom) === norm(e.nom)) || null;
+}
+
 function kits(ctx, corps, idx) {
-  const possedes = new Set(ctx.compte.listePersos().map((p) => String(p.gameId || "")));
-  const entrees = (idx.persos || []).map((p) => ({ ...p, groupe: possedes.has(String(p.id)) ? "Dans ton compte" : "Autres" }))
+  const entrees = (idx.persos || []).map((p) => ({ ...p, groupe: persoDe(ctx, p) ? "Dans ton compte" : "Autres" }))
     .sort((a, b) => (a.groupe === b.groupe ? a.nom.localeCompare(b.nom) : a.groupe === "Dans ton compte" ? -1 : 1));
   liste(ctx, corps, entrees, chargerFichePerso, "perso:", (e) => {
-    const p = ctx.compte.listePersos().find((x) => String(x.gameId) === String(e.id));
+    const p = persoDe(ctx, e);
     return p ? imgPerso(p, "icon", "savoir-vignette") : null;
+  }, (e) => {
+    const p = persoDe(ctx, e);
+    return p ? { perso: p, sauver: () => ctx.compte.enregistrerPerso(p) } : null;
   });
 }
 

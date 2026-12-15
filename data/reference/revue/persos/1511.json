@@ -11,7 +11,15 @@
       "jeu": "50 % de comidégâts quantiques sur 1 ennemi (niv. 6 ; 55 % avec E3). +1 Souhaissence. Robustesse 30 (10).",
       "sim": "battle.js KITS.aion.turn (branche sinon) : hitEla(0,5 × nv, quantique, boss, P) ; +1 PC ; souh +1 (max 10).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Comidégâts",
+          "defaut": 0.5,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -21,7 +29,15 @@
       "sim": "KITS.aion.turn : la compétence est utilisable dès que les PC le permettent, même avec un Émanateur existant (il est redésigné) ; suivi de 50 % et +1 PC (A2).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : compétence non bloquée par un Émanateur déjà désigné.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Comidégâts du suivi",
+          "defaut": 0.5,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -31,7 +47,33 @@
       "sim": "aionUlt : souh −= 8 ; fwd(aha, 0,2) ; facettes = 3 ; hitEla 2,0 × nv AOE rob. 20 puis 5 × hitEla 0,6 sur cibles aléatoires ; E6 (1re fois) : fwd(aha, 1) et gainPanache(100). Facettes : CRIT +20 %, DÉF ignorée 60 % (l.9040) et Ascension.",
       "statut": "exact",
       "note": "Souhaissence : le jeu autorise l'ultime à 8 ; l'excédent jusqu'à 10 est conservé (min(10)). L'ultime est lancé via aionUlt en début de tour d'Aha (pas hors tour).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Comidégâts (tous)",
+          "defaut": 2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult2",
+          "lib": "Comidégâts (5 instances)",
+          "defaut": 0.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.avance",
+          "lib": "Avance d'action",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée des Facettes",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "comicomp",
@@ -41,7 +83,21 @@
       "sim": "KITS.aion.elation : hitEla 0,6 (niveau max 10 ; la fiche du jeu donne 0,3 au niveau 1) sur tous, mis à l'échelle de rapportComi (E3 / E5 : niveau +1 chacun), puis DGT réels 20 % (E4 ×1,25) des DGT alliés du Moment d'Aha.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : multiplicateur du niveau max 10 (0,6 au lieu de 0,3) ; niveaux E3 / E5 pris en compte par rapportComi.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comicomp.mult",
+          "lib": "Comidégâts",
+          "defaut": 0.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comicomp.valeur",
+          "lib": "DGT réels (part des DGT du Moment)",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -69,7 +125,15 @@
       "jeu": "Dimension 20 s ; après l'entrée en combat, Aha obtient 1 tour supplémentaire à 20 Panache fixes, sans consommer de Panache.",
       "sim": "TECHNIQUES.aion : ahaInstant(s, 20).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.valeur",
+          "lib": "Panache fixe du tour supplémentaire",
+          "defaut": 20,
+          "unite": "Panache"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -78,7 +142,15 @@
       "jeu": "L'ATQ de suivi de la compétence inflige +20 % de comidégâts du type de l'Émanateur (non attaque) et accorde 1 PC.",
       "sim": "turn : hitEla(0,2, élément de l'Émanateur, AOE rob. 0, P) ; gagnePC().",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.mult",
+          "lib": "Comidégâts de l'Émanateur",
+          "defaut": 0.2,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -97,7 +169,15 @@
       "jeu": "VIT ≥ 125 / 150 : Allégresse +120 % / +150 % ; entrée en combat : action avancée de 30 %.",
       "sim": "allegresse() l.8977 : +1,2 / +1,5 ; make : av × 0,7.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.avance",
+          "lib": "Avance d'action à l'entrée en combat",
+          "defaut": 0.3,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a-dette",
@@ -155,7 +235,15 @@
       "jeu": "DGT réels de la comicompétence +25 % du multiplicateur ; ses comidégâts comptent 100 % de plus du Banger absolu de ses coéquipiers.",
       "sim": "aionP : Panache + somme des cbTotal des alliés ; elation : ×1,25.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "Multiplicateur des DGT réels",
+          "defaut": 1.25,
+          "unite": "×"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -175,7 +263,21 @@
       "sim": "aionUlt : fwd(aha, 1) + gainPanache(100) au 1er ultime. Dette absente.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : Dette d'Allégresse continue (≥ 20 % des PV max) : Battle.dette() (boss) ; 1er ultime : avance 100 % et +100 Panache : codés.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.avance",
+          "lib": "Avance d'action après le 1er ultime",
+          "defaut": 1,
+          "unite": "fraction"
+        },
+        {
+          "cle": "e6.valeur",
+          "lib": "Panache gagné",
+          "defaut": 100,
+          "unite": "Panache"
+        }
+      ]
     },
     {
       "cle": "energie",

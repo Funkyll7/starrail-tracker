@@ -1,10 +1,17 @@
 {
-  "version": "1.68.0",
+  "version": "1.69.0",
   "date": "2026-12-15",
   "notes": [
-    "Fiche perso, onglet Kit : « Mes réglages du simulateur » — multiplicateur de DGT par type, stats ajoutées et règles « quand … alors … » appliqués à toutes les simulations"
+    "Fiches Kit / Savoir : chiffres de chaque capacité modifiables (291 paramètres sur 20 persos des équipes principales)"
   ],
   "historique": [
+    {
+      "version": "1.69.0",
+      "date": "2026-12-15",
+      "notes": [
+        "Fiches Kit / Savoir : chiffres de chaque capacité modifiables (291 paramètres sur 20 persos des équipes principales)"
+      ]
+    },
     {
       "version": "1.68.0",
       "date": "2026-12-15",

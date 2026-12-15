@@ -605,7 +605,7 @@ function ongletKit(ctx, p, el, changer) {
   chargerDonneesJeu().then((data) => {
     const id = String(p.gameId || "") || Object.keys(data.persos).find((k) => norm(data.persos[k].nom) === norm(p.nom));
     return chargerFichePerso(id).then((f) => {
-      vider(el).append(h("h3", {}, "Kit — jeu et simulateur"), reglages, blocRevue(ctx, f, `perso:${id}:`));
+      vider(el).append(h("h3", {}, "Kit — jeu et simulateur"), reglages, blocRevue(ctx, f, `perso:${id}:`, { perso: p, sauver: changer }));
     });
   });
 }

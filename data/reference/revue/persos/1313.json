@@ -12,7 +12,21 @@
       "jeu": "DGT imaginaires = 100 % de l'ATQ à un ennemi (niveau 6/6). Énergie +20, robustesse 10, +1 point de compétence.",
       "sim": "KITS.sunday.turn : jouée seulement s'il n'y a plus de PC : hit(ATQ × nv 1, imaginaire, cible L ou boss, robustesse 10), gagnePC(), gain(20), puis décompte de Béatifié et du CRIT du talent.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 131301"
+      "source": "texte du jeu + AvatarSkillConfig 131301",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +36,33 @@
       "sim": "turn : depensePC(), gagnePC() si Béatifié actif, dissiper (A6), g.sun_t = cible, g.sun = 2, talent (CRIT), E1, gain(30), cible.av = 0. hit() : dmg += 0,3 (+0,5 si invoc) pour la cible. tourAllie : g.sun −1 à la fin de chaque tour de la cible (tous les DPS).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : g.sun n'était décompté que pour Castorice ; décompte désormais générique dans tourAllie (fin du tour de la cible), +30 % (+50 %) dure 2 tours pour tous.",
-      "source": "texte du jeu + AvatarSkillConfig 131302"
+      "source": "texte du jeu + AvatarSkillConfig 131302",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "DGT de la cible",
+          "defaut": 0.3,
+          "unite": "DGT"
+        },
+        {
+          "cle": "comp.valeur2",
+          "lib": "DGT en plus pour l'invocation",
+          "defaut": 0.5,
+          "unite": "DGT"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -32,7 +72,33 @@
       "sim": "sundayUlt : cible = sundayTarget, g.beat = 3, énergie cible + max(20 % max, 40 si A2), E2 (2 PC), E6, tribbieFua(), mom(). hit() : cd += 0,3 × DGT CRIT de Sunday + 0,12 pour la cible.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : sundayUlt appelle maintenant tribbieFua() : l'ATQ de suivi de Tribbie part après l'ultime.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "ult.valeur",
+          "lib": "DGT CRIT (part de ceux de Sunday)",
+          "defaut": 0.3,
+          "unite": "× DGT CRIT"
+        },
+        {
+          "cle": "ult.valeur2",
+          "lib": "DGT CRIT (fixe)",
+          "defaut": 0.12,
+          "unite": "DGT CRIT"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée du Béatifié",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue à la cible",
+          "defaut": 0.2,
+          "unite": "× énergie max"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -42,7 +108,21 @@
       "sim": "sundayTalent : g.sunCr = 3 (E6 : 4, 3 cumuls) ; décompté à la fin de chaque tour de la cible (tourAllie) ; hit() : CRIT +20 % × cumuls pour la cible.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : décompte en tours de la cible (avant : tours de Sunday).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "CRIT de la cible",
+          "defaut": 0.2,
+          "unite": "CRIT"
+        },
+        {
+          "cle": "talent.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "technique",

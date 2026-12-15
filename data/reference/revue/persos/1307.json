@@ -13,7 +13,21 @@
       "sim": "Version renforcée : 100 % ATQ (1130701) ; version d'origine : 60 %.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 (1.66.0).",
-      "source": "texte du jeu (Normal 130701 et 1130701) + AvatarSkillConfig 130701"
+      "source": "texte du jeu (Normal 130701 et 1130701) + AvatarSkillConfig 130701",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -23,7 +37,33 @@
       "sim": "hit(ATQ × nv(0,9, BPSkill), vent, boss + bras gauche + bras droit à 100 %, 10 de robustesse chacun), +30 énergie, g.bsDef = 3 : DÉF du boss −20,8 % (traitée comme PÉN de DÉF, l. 1086), Rêve flétri +1 pour Achéron.",
       "statut": "approche",
       "note": "La cible principale perd 10 de robustesse au lieu de 20. La DÉF réduite est comptée en tours de Cygne noir (décrément à chaque fin de son tour), pas en tours de l'ennemi. Réussite supposée à 100 % (RÉS aux effets non testée).",
-      "source": "texte du jeu + AvatarSkillConfig 130702"
+      "source": "texte du jeu + AvatarSkillConfig 130702",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.9,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "Réduction de DÉF",
+          "defaut": 0.208,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée de la réduction de DÉF",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -33,7 +73,21 @@
       "sim": "Épiphanie 2 tours : version renforcée, +25 % de tous les DGT subis par les ennemis qui la portent (vulnérabilité, par ennemi en mode rencontre) ; version d'origine, seulement pendant leur tour. 120 % ATQ vent à tous.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 (1.66.0) : avant, seulement les DoT pendant le tour ennemi.",
-      "source": "texte du jeu (Ultra 130703) + AvatarSkillConfig 130703"
+      "source": "texte du jeu (Ultra 130703) + AvatarSkillConfig 130703",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée d'Épiphanie",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -43,7 +97,27 @@
       "sim": "ajoutArcanes() : cumuls g.arcanes (par ennemi en mode rencontre), DoT 240 % + 12 % × cumuls, def_ign 0,2, 180 % ATQ sur les bras gauche et droit, cumuls ÷ 2 (min 1) sauf Épiphanie, plafond 50 appliqué après le coup. +1 cumul (65 %, avec chance d'application et RÉS aux effets du boss) à chaque autre instance de DoT (l. 1726).",
       "statut": "approche",
       "note": "Arcanes n'est pas compté comme les quatre malus de DoT pour les persos qui y réagissent, sauf le cas de l'E1 du vent. L'arrondi de la division par 2 (floor) et le fait que le DoT d'Arcanes lui-même donne ou non un cumul : non trouvés.",
-      "source": "texte du jeu + AvatarSkillConfig 130704"
+      "source": "texte du jeu + AvatarSkillConfig 130704",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "DoT d'Arcanes (base)",
+          "defaut": 2.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "DoT d'Arcanes par cumul",
+          "defaut": 0.12,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.mult2",
+          "lib": "DGT aux adjacents",
+          "defaut": 1.8,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -52,7 +126,15 @@
       "jeu": "150 % de chances de base d'appliquer 1 cumul d'Arcanes à chaque ennemi au début du combat suivant ; après chaque réussite, un autre cumul avec une chance divisée par 2.",
       "sim": "Table des techniques (l. 10201) : boucle de tirages à p = 1,5, puis p × 0,5 (appliqueSi avec EHR du perso et RÉS aux effets du boss) ; ajoutArcanes(n).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.chance",
+          "lib": "Chance de base du 1er cumul",
+          "defaut": 1.5,
+          "unite": "× (1,5 = 150 %)"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -61,7 +143,15 @@
       "jeu": "Quand Cygne noir attaque une cible ennemie, 65 % de chances de base de lui appliquer 5 cumuls d'Arcanes.",
       "sim": "hit() l. 1315 : si T1, une attaque de Cygne noir fait un tirage appliqueSi(0,65) par cible et ajoute 5 cumuls.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.cumuls",
+          "lib": "Cumuls d'Arcanes appliqués",
+          "defaut": 5,
+          "unite": "cumuls"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -80,7 +170,21 @@
       "jeu": "Les DGT de tous les alliés augmentent de 60 % des chances d'appliquer des effets de Cygne noir, jusqu'à +72 %.",
       "sim": "make : g.bsEquipe = min(0,72 ; 0,6 × EHR) ; ajouté aux DGT de tous les coups (l. 845).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "Part des chances d'app. en DGT",
+          "defaut": 0.6,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a6.max",
+          "lib": "Plafond de DGT",
+          "defaut": 0.72,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "mineures",

@@ -13,7 +13,21 @@
       "sim": "battle.js KITS.aventurine.turn : s.hit(a, DÉF × nv(1, Normal), imaginaire, cible bras gauche tant qu'il n'est pas brisé sinon le boss, 10 de robustesse), puis +1 point de compétence et +20 énergie. Utilisée quand aucun point n'est disponible (peutPC(1)).",
       "statut": "exact",
       "note": "Choix de la cible (bras gauche en priorité) et règle d'emploi de la compétence : décisions du simulateur, pas du jeu.",
-      "source": "texte du jeu + AvatarSkillConfig 130401"
+      "source": "texte du jeu + AvatarSkillConfig 130401",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× DÉF"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -23,7 +37,27 @@
       "sim": "turn : depensePC(), avBouclier(x, bouclierAv) à tous (cumul max 2 × la valeur, durée 3 tours de l'allié : avT/avSh, expiration dans tourAllie), gain(30).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : Mise renforcée expire après 3 tours.",
-      "source": "texte du jeu + AvatarSkillConfig 130402"
+      "source": "texte du jeu + AvatarSkillConfig 130402",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "Bouclier (part de la DÉF)",
+          "defaut": 0.24,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.valeur2",
+          "lib": "Bouclier (valeur fixe)",
+          "defaut": 320,
+          "unite": "PV"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -33,7 +67,27 @@
       "sim": "avUlt : g.nerfs = 3 (décompté dans bossTurn), hit(DÉF × 2,7), E1 bouclier, avParis(1 + rand × 7) : 1 à 7 Paris aveugles.",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : Paris aveugles gagnés ; « Sur les nerfs » décompté en tours du boss.",
-      "source": "texte du jeu + AvatarSkillConfig 130403"
+      "source": "texte du jeu + AvatarSkillConfig 130403",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2.7,
+          "unite": "× DÉF"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "DGT CRIT des alliés (Sur les nerfs)",
+          "defaut": 0.15,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée de Sur les nerfs",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -43,7 +97,21 @@
       "sim": "apresAttaqueEnnemie : +1 Pari par attaque subie par un allié sous Mise renforcée (+2 pour Aventurine) ; ATQ de suivi (avContre) dès 7, plafond 10, surplus conservé. Forfait +3 par tour supprimé.",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : rythme basé sur les attaques subies.",
-      "source": "texte du jeu + AvatarSkillConfig 130404"
+      "source": "texte du jeu + AvatarSkillConfig 130404",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur par rebond",
+          "defaut": 0.25,
+          "unite": "× DÉF"
+        },
+        {
+          "cle": "talent.coups",
+          "lib": "Nombre de rebonds",
+          "defaut": 7,
+          "unite": "coups"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -53,7 +121,21 @@
       "sim": "battle.js table des techniques : aventurine → techTempo(allié, defPct, 0,36, 3 tours) pour chaque allié.",
       "statut": "approche",
       "note": "Valeur fixe de 36 % au lieu du tirage 24/36/60 %. La DÉF gagnée n'est pas recomptée dans le bonus de CRIT « Par ricochet » (calculé une seule fois à la création).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.valeur",
+          "lib": "DÉF des alliés",
+          "defaut": 0.36,
+          "unite": "fraction"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -63,7 +145,21 @@
       "sim": "KITS.aventurine.make : cr += min(0,48, floor((DÉF − 1600) / 100) × 0,02), avec la DÉF du panneau du compte.",
       "statut": "approche",
       "note": "Calculé une fois au début du combat : les hausses de DÉF en cours de combat (technique, E4 +40 % de DÉF de base) ne font pas monter le CRIT.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "CRIT par tranche de 100 DÉF",
+          "defaut": 0.02,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a2.max",
+          "lib": "Plafond de CRIT",
+          "defaut": 0.48,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -83,7 +179,21 @@
       "sim": "battle.js hit() (ligne ~1386) : ATQ de suivi d'un allié ayant un bouclier → bingo +1 et stacks +1 (max 3 ; bingo remis à 0 en fin de tour d'Aventurine). Dans turn : après l'ATQ de suivi, +7 % DÉF + 96 de bouclier à tous (plafond 2 × bouclier de la compétence) et autant au plus faible.",
       "statut": "exact",
       "note": "Seule la durée de 3 tours manque (cf. compétence).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "Bouclier (part de la DÉF)",
+          "defaut": 0.07,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a6.valeur2",
+          "lib": "Bouclier (valeur fixe)",
+          "defaut": 96,
+          "unite": "PV"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -113,7 +223,21 @@
       "sim": "ATQ normale : s.g.avE2 = 3 ; pendant ce temps, la PÉN de RÉS des coups alliés augmente de 12 % (lignes ~1219 et ~1493). Le compteur baisse de 1 à chaque tour d'Aventurine.",
       "statut": "approche",
       "note": "Durée décomptée sur ses tours (3 − 1 dès la fin de l'action) au lieu des tours de l'ennemi. Le malus s'applique à tous les coups, pas seulement à la cible.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "Réduction de RÉS",
+          "defaut": 0.12,
+          "unite": "fraction"
+        },
+        {
+          "cle": "e2.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "e3",

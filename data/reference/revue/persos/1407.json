@@ -13,7 +13,15 @@
       "sim": "battle.js KITS.castorice.turn : utilisée seulement quand il n'y a plus de point de compétence. hit(PV max × 0,5 (nv « Normal »), quantique, 1 cible, robustesse 10), puis gagnePC(). Cible : l'ennemi R tant qu'il n'est pas en Rupture, sinon le boss.",
       "statut": "exact",
       "note": "Le choix de la cible (R puis boss) est une règle du simulateur.",
-      "source": "texte du jeu + AvatarSkillConfig 140701"
+      "source": "texte du jeu + AvatarSkillConfig 140701",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.5,
+          "unite": "× PV max"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -23,7 +31,27 @@
       "sim": "KITS.castorice.turn, branche sans Aile du néant : depensePC(), lose(x, PV actuels × 0,3, consommation) pour tous les alliés (Castorice comprise). hit(PV max × 0,5, robustesse 20) sur la cible (R ou boss) et × 0,6 (= 30 %/50 %) sur les deux autres emplacements, robustesse 10.",
       "statut": "approche",
       "note": "Le simulateur frappe toujours les 2 autres emplacements comme « adjacents ». Dans le jeu, un ennemi au bord n'a qu'un voisin. Les PV perdus alimentent Nouvelle pousse (talent), voir plus bas.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur (cible)",
+          "defaut": 0.5,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "comp.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 0.3,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "comp.pv",
+          "lib": "PV actuels consommés",
+          "defaut": 0.3,
+          "unite": "× PV actuels"
+        }
+      ]
     },
     {
       "cle": "comp-renforcee",
@@ -32,7 +60,27 @@
       "jeu": "Consomme 40 % des PV actuels de tous les alliés (sauf Aile du néant). Castorice et Aile du néant lancent une ATQ conjointe : DGT quantiques de 30 % (Castorice) et 50 % (Aile du néant) des PV max de Castorice à TOUS les ennemis. PV insuffisants : tombent à 1. Robustesse : 20 à tous (10 chacun). Coûte 1 point de compétence.",
       "sim": "KITS.castorice.turn, branche s.nw !== null : depensePC(), lose(x, PV × 0,4) pour tous les alliés sauf Aile du néant, puis deux hit sur AOE(10) : Castorice × 0,3 et Aile du néant × 0,5 (attack:false), avec le facteur E1 et l'E6 (ignore la faiblesse pour la part d'Aile du néant). E2 : voir plus bas.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comp-renforcee.mult",
+          "lib": "Multiplicateur Castorice",
+          "defaut": 0.3,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "comp-renforcee.mult2",
+          "lib": "Multiplicateur Aile du néant",
+          "defaut": 0.5,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "comp-renforcee.pv",
+          "lib": "PV actuels consommés",
+          "defaut": 0.4,
+          "unite": "× PV actuels"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -52,7 +100,15 @@
       "sim": "lose() : chaque perte réelle ajoute `real` à g.newbud (plafond 34 000, ou 102 000 avec la bénédiction de Cyrène) ou à nw.hp ; elle ajoute 1 cumul de g.talent (3 max) et remet g.talentT = 3. tourAllie : g.talentT −1 à la fin de chaque tour de Castorice, à 0 g.talent = 0. hit() : dmg += nv(0,2) × g.talent pour Castorice et Aile du néant.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : cumuls progressifs (+20 % par perte de PV, 3 max) et expiration au bout de 3 tours de Castorice ; avant : 3 cumuls d'un coup, permanents.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "DGT par cumul",
+          "defaut": 0.2,
+          "unite": "DGT (par cumul)"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -72,7 +128,15 @@
       "sim": "netherwing.turn : aux 2 premiers tours (sauf « rafale »), hit(PV max Castorice × 0,4, AOE(10)), extra_mult E1, ignore_weak E6.",
       "statut": "exact",
       "note": "Le choix de l'utiliser aux tours 1-2 plutôt que Souffle est une règle du simulateur (voir Particularités).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "memo-comp-griffe.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.4,
+          "unite": "× PV max de Castorice"
+        }
+      ]
     },
     {
       "cle": "memo-comp-souffle",
@@ -82,7 +146,27 @@
       "sim": "netherwing.turn, boucle while (w.hp > 0, 8 max) : hit(PV max Castorice × [0,24 ; 0,28 ; 0,34][min(k,2)], AOE(10), E1, E6, trace A6) puis w.hp −= 8 500 (25 % de 34 000) ou consomme 1 Ardeur (E2).",
       "statut": "exact",
       "note": "Nombre de Souffles identique au jeu en partant de 34 000 PV (4 Souffles). La fin de boucle quand hp ≤ 0 équivaut au « PV à 1 + Ailes ».",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "memo-comp-souffle.mult",
+          "lib": "1er Souffle",
+          "defaut": 0.24,
+          "unite": "× PV max de Castorice"
+        },
+        {
+          "cle": "memo-comp-souffle.mult2",
+          "lib": "2e Souffle",
+          "defaut": 0.28,
+          "unite": "× PV max de Castorice"
+        },
+        {
+          "cle": "memo-comp-souffle.mult3",
+          "lib": "3e Souffle et suivants",
+          "defaut": 0.34,
+          "unite": "× PV max de Castorice"
+        }
+      ]
     },
     {
       "cle": "memo-talent-cocon",
@@ -102,7 +186,15 @@
       "sim": "castoriceUlt() : g.nwEquipe = 3 ; hit() : dmg += 0,1 si g.nwEquipe > 0. Décrémenté à chaque tour de Castorice (turn : nwEquipe −= 1).",
       "statut": "approche",
       "note": "Le compteur baisse à chaque tour de Castorice seulement (pas des alliés), donc la durée réelle dépend de sa VIT.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "memo-talent-hurlement.valeur",
+          "lib": "DGT de l'équipe",
+          "defaut": 0.1,
+          "unite": "DGT"
+        }
+      ]
     },
     {
       "cle": "memo-talent-ailes",
@@ -112,7 +204,33 @@
       "sim": "netherwing.turn : 6 (+3 E6) hit(PV max × nv(0,4, « MemospriteTalent »), cible aléatoire, robustesse 5, attack:false, E1, A6, ode), puis soin de tous (6 % + 800, niveaux du mnémesprit) ; Aile du néant retiré.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : rebonds lus dans la table du talent du mnémesprit (relevé à E3 : 44 %) et non plus celle de la Griffe (E5).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "memo-talent-ailes.mult",
+          "lib": "Multiplicateur par rebond",
+          "defaut": 0.4,
+          "unite": "× PV max de Castorice"
+        },
+        {
+          "cle": "memo-talent-ailes.cumuls",
+          "lib": "Nombre de rebonds",
+          "defaut": 6,
+          "unite": "coups"
+        },
+        {
+          "cle": "memo-talent-ailes.soin",
+          "lib": "Soin (part des PV max)",
+          "defaut": 0.06,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "memo-talent-ailes.soin-plat",
+          "lib": "Soin (valeur fixe)",
+          "defaut": 800,
+          "unite": "PV"
+        }
+      ]
     },
     {
       "cle": "a2",

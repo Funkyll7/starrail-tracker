@@ -1,24 +1,247 @@
 {
-  "id": "1303", "nom": "Ruan Mei", "cleSim": "ruanmei", "maj": "2026-12-14",
+  "id": "1303",
+  "nom": "Ruan Mei",
+  "cleSim": "ruanmei",
+  "maj": "2026-12-14",
   "resume": "Soutien de glace orienté Rupture : +32 % de DGT d'équipe et +50 % d'efficacité de Rupture (compétence), zone de PÉN de RÉS (ultime), VIT +10 % d'équipe et DGT de rupture à chaque Rupture (talent). Corrigé le 2026-12-14 : Floraison incomplète modélisée (boss seul), VIT d'équipe sans effacer l'avance d'action, PÉN et VIT relevées avec le niveau. Reste : A6 calculé une seule fois, Floraison absente en rencontre.",
   "capacites": [
-    {"cle": "atq", "groupe": "Compétences", "titre": "ATQ normale — Parfum entêtant", "jeu": "DGT de glace = 100 % de l'ATQ à un ennemi (niveau 6/6). Énergie +20, robustesse 10, +1 point de compétence.", "sim": "KITS.ruanmei.turn : hit(ATQ × nv 1, glace, cible R ou boss, robustesse 10), gagnePC(), gain(20).", "statut": "exact", "source": "texte du jeu + AvatarSkillConfig 130301"},
-    {"cle": "comp", "groupe": "Compétences", "titre": "Compétence — Chant lancinant des cordes", "jeu": "Tonalité 3 tours (−1 au début de chaque tour de Ruan Mei). Pendant Tonalité : DGT de tous les alliés +32 % et efficacité de Rupture +50 %. Énergie +30, coûte 1 point de compétence.", "sim": "turn : si g.rm ≤ 1 et peutPC() : depensePC(), g.rm = 3, gain(30). g.rm −1 à la fin de chaque tour. hit() : dmg += nv(0,32) + rmBonus (A6) ; brkEff += nv(0,5).", "statut": "exact", "note": "Recast quand il reste ≤ 1 tour : règle du simulateur.", "source": "texte du jeu + AvatarSkillConfig 130302"},
-    {"cle": "ult", "groupe": "Compétences", "titre": "Ultime — Ondée de pétales", "jeu": "Zone de 2 tours (−1 au début de son tour) : PÉN de RÉS de tous types +25 % pour les alliés dans la zone, et leurs attaques appliquent Floraison incomplète : quand l'ennemi tente de se remettre d'une Rupture, son état de Rupture est prolongé et son action retardée de 20 % de l'effet de Rupture de Ruan Mei + 10 %, avec des DGT de rupture de 50 % de ses DGT de rupture de glace. Une seule fois par Rupture. Coût 130, +5 énergie.", "sim": "rmUlt : g.rmult = 2 (3 à E6), mom(), tribbieFua(). penEquipe() : +nv(0,25) tant que rmult > 0 (aussi dans degatsRupture / encRupture, plus en dur). bossTurn(true) : à la sortie de Rupture du boss, si la zone est active et Floraison pas encore déclenchée : Rupture prolongée (le boss n'agit pas), action retardée de (0,2 × effet de Rupture + 0,1) × intervalle, DGT de rupture de glace de Ruan Mei × 0,5 (sans le talent), une fois par Rupture.", "statut": "approche", "note": "Corrigé le 2026-12-14 : Floraison incomplète ajoutée pour le boss (non-rencontre) ; approximation : suppose l'ennemi marqué dès que la zone est active à sa tentative de sortie ; absente dans le mode rencontres. PÉN relevée avec le niveau (E3).", "source": "texte du jeu + AvatarSkillConfig 130303"},
-    {"cle": "talent", "groupe": "Compétences", "titre": "Talent — Spirale fractale", "jeu": "VIT de tous les coéquipiers +10 % (sauf Ruan Mei). Quand un allié inflige une Rupture, Ruan Mei inflige 120 % de ses DGT de rupture de glace à la cible.", "sim": "appliquerEffets : changerVit(x, nv(0,1,Talent) × VIT de base) pour chaque allié ≠ Ruan Mei (l'avance d'action est conservée). degatsRupture() : + nv(1,2) × DGT de rupture de glace de Ruan Mei à chaque Rupture.", "statut": "exact", "note": "Corrigé le 2026-12-14 : VIT relevée avec le niveau du talent ; plus d'écrasement de l'avance d'action de départ (Pionnier A2, Robin A2).", "source": "texte du jeu"},
-    {"cle": "technique", "groupe": "Compétences", "titre": "Technique — Sérénade de soie", "jeu": "Déclenche la compétence sans point de compétence, 1 fois au début du prochain combat. (Effets de l'Univers simulé : sans objet.)", "sim": "TECHNIQUES.ruanmei (soutien, cumulable) : g.rm = 3 et gain(30).", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "a2", "groupe": "Traces", "titre": "A2 — Respiration inerte", "jeu": "Effet de Rupture de tous les alliés +20 %.", "sim": "appliquerEffets : x.brk += 0,2 pour tous les alliés (Ruan Mei comprise).", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "a4", "groupe": "Traces", "titre": "A4 — Rêveries du temps qui passe", "jeu": "+5 énergie au début du tour de Ruan Mei.", "sim": "turn : gain(5) si trace 2 (multiplié par 1 + ERR).", "statut": "approche", "note": "L'ERR s'applique au gain dans gain() ; le jeu peut le traiter comme fixe.", "source": "texte du jeu"},
-    {"cle": "a6", "groupe": "Traces", "titre": "A6 — Bougie sur les flots", "jeu": "Pour chaque 10 % d'effet de Rupture de Ruan Mei au-delà de 120 %, la compétence donne +6 % de DGT d'équipe en plus (max +36 %).", "sim": "make() : g.rmBonus = min(0,36, floor((brk − 1,2) × 10) × 0,06), ajouté aux DGT pendant Tonalité.", "statut": "approche", "note": "Calculé une seule fois au début du combat avec l'effet de Rupture du panneau (avant A2 +20 % et avant l'E4).", "source": "texte du jeu"},
-    {"cle": "mineures", "groupe": "Traces", "titre": "Traces mineures (10 nœuds)", "jeu": "Effet de Rupture +37,3 %, DÉF +22,5 %, VIT +5.", "sim": "profils.js ajusterMineures() : stats du compte déjà incluses, écart des nœuds décochés ajouté/retiré (brk, def %, spd).", "statut": "exact", "source": "traces-jeu.js"},
-    {"cle": "e1", "groupe": "Eidolons", "titre": "E1 — Schéma neuronal", "jeu": "Quand la zone de l'ultime est déployée, les DGT de tous les alliés ignorent 20 % de la DÉF.", "sim": "hit() : ign += 0,2 si g.rmult > 0 et E1.", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "e2", "groupe": "Eidolons", "titre": "E2 — Promenade au bord des roseaux", "jeu": "ATQ de tous les alliés +40 % quand ils frappent un ennemi en Rupture.", "sim": "hit() : base × (1 + 0,4 × ATQ de base / ATQ) si le boss est en Rupture, pour les coups qui dépendent de l'ATQ.", "statut": "approche", "note": "Ne s'applique pas aux coups sur les bras brisés.", "source": "texte du jeu"},
-    {"cle": "e3", "groupe": "Eidolons", "titre": "E3 — Virevolte viridescente", "jeu": "Ultime +2 (max 15), talent +2 (max 15).", "sim": "nv() : PÉN 25 % → relevé (aussi en dur supprimé) ; talent 120 % et VIT +10 % relevés.", "statut": "exact", "note": "Corrigé le 2026-12-14 : PÉN et VIT du talent relevées avec le niveau.", "source": "texte du jeu"},
-    {"cle": "e4", "groupe": "Eidolons", "titre": "E4 — Éclat chatoyant", "jeu": "Effet de Rupture de Ruan Mei +100 % pendant 3 tours après une Rupture.", "sim": "surRupture : buffs.rmE4 = 3 ; degatsRupture : brk +1 pour le calcul du talent.", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "e5", "groupe": "Eidolons", "titre": "E5 — Barrette de languissement", "jeu": "Compétence +2 (max 15), ATQ normale +1 (max 10).", "sim": "nv() : DGT 32 % et efficacité 50 % relevées.", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "e6", "groupe": "Eidolons", "titre": "E6 — Cascade de rubans", "jeu": "Zone de l'ultime +1 tour. Multiplicateur de DGT de rupture du talent +200 %.", "sim": "rmult = 3 ; talent : nv(1,2) + 2.", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "ex", "groupe": "Eidolons", "titre": "Eidolon d'affinité Ex", "jeu": "Aucun pour ce perso.", "sim": "Sans objet.", "statut": "info", "source": "ex-eidolons.json"},
-    {"cle": "energie", "groupe": "Particularités", "titre": "Énergie", "jeu": "Ultime 130. ATQ +20, compétence +30, ultime +5.", "sim": "ecost 130, départ 65 (50 %). +10 par attaque ennemie reçue (valeur commune).", "statut": "approche", "note": "Énergie de départ et gain en étant touché non vérifiés.", "source": "AvatarSkillConfig SPBase"},
-    {"cle": "vitesse", "groupe": "Particularités", "titre": "VIT de base", "jeu": "104.", "sim": "VIT_ATQ.ruanmei = 104 ; Ruan Mei ne reçoit pas son propre +10 %.", "statut": "exact", "source": "persos.json"}
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Parfum entêtant",
+      "jeu": "DGT de glace = 100 % de l'ATQ à un ennemi (niveau 6/6). Énergie +20, robustesse 10, +1 point de compétence.",
+      "sim": "KITS.ruanmei.turn : hit(ATQ × nv 1, glace, cible R ou boss, robustesse 10), gagnePC(), gain(20).",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 130301",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Chant lancinant des cordes",
+      "jeu": "Tonalité 3 tours (−1 au début de chaque tour de Ruan Mei). Pendant Tonalité : DGT de tous les alliés +32 % et efficacité de Rupture +50 %. Énergie +30, coûte 1 point de compétence.",
+      "sim": "turn : si g.rm ≤ 1 et peutPC() : depensePC(), g.rm = 3, gain(30). g.rm −1 à la fin de chaque tour. hit() : dmg += nv(0,32) + rmBonus (A6) ; brkEff += nv(0,5).",
+      "statut": "exact",
+      "note": "Recast quand il reste ≤ 1 tour : règle du simulateur.",
+      "source": "texte du jeu + AvatarSkillConfig 130302",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "DGT de l'équipe",
+          "defaut": 0.32,
+          "unite": "DGT"
+        },
+        {
+          "cle": "comp.valeur2",
+          "lib": "Efficacité de Rupture",
+          "defaut": 0.5,
+          "unite": "efficacité de Rupture"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée de Tonalité",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Ondée de pétales",
+      "jeu": "Zone de 2 tours (−1 au début de son tour) : PÉN de RÉS de tous types +25 % pour les alliés dans la zone, et leurs attaques appliquent Floraison incomplète : quand l'ennemi tente de se remettre d'une Rupture, son état de Rupture est prolongé et son action retardée de 20 % de l'effet de Rupture de Ruan Mei + 10 %, avec des DGT de rupture de 50 % de ses DGT de rupture de glace. Une seule fois par Rupture. Coût 130, +5 énergie.",
+      "sim": "rmUlt : g.rmult = 2 (3 à E6), mom(), tribbieFua(). penEquipe() : +nv(0,25) tant que rmult > 0 (aussi dans degatsRupture / encRupture, plus en dur). bossTurn(true) : à la sortie de Rupture du boss, si la zone est active et Floraison pas encore déclenchée : Rupture prolongée (le boss n'agit pas), action retardée de (0,2 × effet de Rupture + 0,1) × intervalle, DGT de rupture de glace de Ruan Mei × 0,5 (sans le talent), une fois par Rupture.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : Floraison incomplète ajoutée pour le boss (non-rencontre) ; approximation : suppose l'ennemi marqué dès que la zone est active à sa tentative de sortie ; absente dans le mode rencontres. PÉN relevée avec le niveau (E3).",
+      "source": "texte du jeu + AvatarSkillConfig 130303",
+      "params": [
+        {
+          "cle": "ult.valeur",
+          "lib": "PÉN de RÉS de la zone",
+          "defaut": 0.25,
+          "unite": "PÉN de RÉS"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée de la zone",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Spirale fractale",
+      "jeu": "VIT de tous les coéquipiers +10 % (sauf Ruan Mei). Quand un allié inflige une Rupture, Ruan Mei inflige 120 % de ses DGT de rupture de glace à la cible.",
+      "sim": "appliquerEffets : changerVit(x, nv(0,1,Talent) × VIT de base) pour chaque allié ≠ Ruan Mei (l'avance d'action est conservée). degatsRupture() : + nv(1,2) × DGT de rupture de glace de Ruan Mei à chaque Rupture.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : VIT relevée avec le niveau du talent ; plus d'écrasement de l'avance d'action de départ (Pionnier A2, Robin A2).",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "VIT des coéquipiers",
+          "defaut": 0.1,
+          "unite": "× VIT de base"
+        },
+        {
+          "cle": "talent.mult",
+          "lib": "DGT de rupture de glace",
+          "defaut": 1.2,
+          "unite": "× DGT de rupture"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Sérénade de soie",
+      "jeu": "Déclenche la compétence sans point de compétence, 1 fois au début du prochain combat. (Effets de l'Univers simulé : sans objet.)",
+      "sim": "TECHNIQUES.ruanmei (soutien, cumulable) : g.rm = 3 et gain(30).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Respiration inerte",
+      "jeu": "Effet de Rupture de tous les alliés +20 %.",
+      "sim": "appliquerEffets : x.brk += 0,2 pour tous les alliés (Ruan Mei comprise).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Rêveries du temps qui passe",
+      "jeu": "+5 énergie au début du tour de Ruan Mei.",
+      "sim": "turn : gain(5) si trace 2 (multiplié par 1 + ERR).",
+      "statut": "approche",
+      "note": "L'ERR s'applique au gain dans gain() ; le jeu peut le traiter comme fixe.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Bougie sur les flots",
+      "jeu": "Pour chaque 10 % d'effet de Rupture de Ruan Mei au-delà de 120 %, la compétence donne +6 % de DGT d'équipe en plus (max +36 %).",
+      "sim": "make() : g.rmBonus = min(0,36, floor((brk − 1,2) × 10) × 0,06), ajouté aux DGT pendant Tonalité.",
+      "statut": "approche",
+      "note": "Calculé une seule fois au début du combat avec l'effet de Rupture du panneau (avant A2 +20 % et avant l'E4).",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "Effet de Rupture +37,3 %, DÉF +22,5 %, VIT +5.",
+      "sim": "profils.js ajusterMineures() : stats du compte déjà incluses, écart des nœuds décochés ajouté/retiré (brk, def %, spd).",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Schéma neuronal",
+      "jeu": "Quand la zone de l'ultime est déployée, les DGT de tous les alliés ignorent 20 % de la DÉF.",
+      "sim": "hit() : ign += 0,2 si g.rmult > 0 et E1.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Promenade au bord des roseaux",
+      "jeu": "ATQ de tous les alliés +40 % quand ils frappent un ennemi en Rupture.",
+      "sim": "hit() : base × (1 + 0,4 × ATQ de base / ATQ) si le boss est en Rupture, pour les coups qui dépendent de l'ATQ.",
+      "statut": "approche",
+      "note": "Ne s'applique pas aux coups sur les bras brisés.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Virevolte viridescente",
+      "jeu": "Ultime +2 (max 15), talent +2 (max 15).",
+      "sim": "nv() : PÉN 25 % → relevé (aussi en dur supprimé) ; talent 120 % et VIT +10 % relevés.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : PÉN et VIT du talent relevées avec le niveau.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Éclat chatoyant",
+      "jeu": "Effet de Rupture de Ruan Mei +100 % pendant 3 tours après une Rupture.",
+      "sim": "surRupture : buffs.rmE4 = 3 ; degatsRupture : brk +1 pour le calcul du talent.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Barrette de languissement",
+      "jeu": "Compétence +2 (max 15), ATQ normale +1 (max 10).",
+      "sim": "nv() : DGT 32 % et efficacité 50 % relevées.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Cascade de rubans",
+      "jeu": "Zone de l'ultime +1 tour. Multiplicateur de DGT de rupture du talent +200 %.",
+      "sim": "rmult = 3 ; talent : nv(1,2) + 2.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "ex",
+      "groupe": "Eidolons",
+      "titre": "Eidolon d'affinité Ex",
+      "jeu": "Aucun pour ce perso.",
+      "sim": "Sans objet.",
+      "statut": "info",
+      "source": "ex-eidolons.json"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Ultime 130. ATQ +20, compétence +30, ultime +5.",
+      "sim": "ecost 130, départ 65 (50 %). +10 par attaque ennemie reçue (valeur commune).",
+      "statut": "approche",
+      "note": "Énergie de départ et gain en étant touché non vérifiés.",
+      "source": "AvatarSkillConfig SPBase"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "104.",
+      "sim": "VIT_ATQ.ruanmei = 104 ; Ruan Mei ne reçoit pas son propre +10 %.",
+      "statut": "exact",
+      "source": "persos.json"
+    }
   ]
 }

@@ -11,7 +11,21 @@
       "jeu": "Foudre, 100 % ATQ de Kafka sur 1 ennemi (niv. 6/6 ; 110 % avec E3). Énergie gagnée : 20. Robustesse retirée : 30 (10 en unité du simulateur).",
       "sim": "battle.js KITS.kafka.turn : si aucun PC n'est disponible, hit(atk × 1,00, foudre, boss, robustesse 10, kind \"basic\") puis pose de l'E1, +1 PC, +20 énergie (s.gain, multiplié par la RÉG), +1 charge de suivi (max 2).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -21,7 +35,33 @@
       "sim": "battle.js KITS.kafka.turn : 1 PC dépensé ; hit sur boss (×1, rob. 20) + L et R (×0,6/1,6, rob. 10), kind \"skill\" ; pose de l'E1 ; puis detoner(0,75) sur le boss et detoner(0,75×0,5/0,75) sur L et R ; +30 énergie ; +1 charge de suivi. Les valeurs suivent le niveau via nv().",
       "statut": "exact",
       "note": "Ordre : DGT directs, puis E1 (+30 % de DoT subis), puis explosion des DoT : les DoT qui explosent profitent donc de l'E1 dans le simulateur. Le jeu ne précise pas l'ordre (non trouvé) ; sans ce point, l'écart serait de ~30 % sur ces explosions.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur (cible)",
+          "defaut": 1.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 0.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "Explosion des DoT de la cible",
+          "defaut": 0.75,
+          "unite": "× DGT initiaux"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -31,7 +71,33 @@
       "sim": "battle.js KITS.kafka.ult = kafkaUlt : hit 0,8 ATQ sur les 3 emplacements (rob. 20, kind \"ult\") → pose de l'E1 → stupefier() (poserDot \"choc:<cible>\", 290 %, 2 tours, 3 avec E6) → detoner(1,2) sur tous les DoT → énergie remise à 5 (pas multipliée par la RÉG) → +1 charge de suivi → mom() / tribbieFua().",
       "statut": "exact",
       "note": "Energie : l'ultime laisse 5 énergie sans multiplier par la RÉG ; le jeu ne dit pas si la RÉG s'applique à ces 5 points (non trouvé). Stupéfaction : l'ordre est bien « touche → pose → explosion à 120 % » comme le texte.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.choc",
+          "lib": "Stupéfaction par tour",
+          "defaut": 2.9,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée de la Stupéfaction",
+          "defaut": 2,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "Explosion des DoT",
+          "defaut": 1.2,
+          "unite": "× DGT initiaux"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -41,7 +107,21 @@
       "sim": "ATQ de suivi 140 % sur la cible principale, 2 activations max, 1 rendue en fin de tour de Kafka ; une seule par attaque d'un coéquipier, même si l'attaque touche en plusieurs coups (clé d'action).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 (1.66.0) : avant, chaque coup d'une attaque en plusieurs coups consommait une activation.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur du suivi",
+          "defaut": 1.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 10,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -51,7 +131,15 @@
       "sim": "battle.js TECHNIQUES.kafka (≈ l.10100) : techDgt(0,5, foudre, tous) puis stupefier() sur les 3 emplacements (E6 : 3 tours, +156 %). Utilisée si la technique est cochée dans l'équipe.",
       "statut": "exact",
       "note": "L'E1 n'est pas posée après la technique (le jeu dit « quand Kafka attaque » : non tranché). Aucune explosion de DoT à la technique, conforme au texte.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.5,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -81,7 +169,15 @@
       "sim": "Après l'ultime, 1 activation d'ATQ de suivi rendue seulement si la trace A6 est débloquée (kafkaUlt).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 (1.66.0).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "Explosion des DoT par le suivi",
+          "defaut": 0.8,
+          "unite": "× DGT initiaux"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -110,7 +206,15 @@
       "sim": "battle.js KITS.kafka.make : s.g.dotBonus += 0,33 si E2. Appliqué à tous les DoT dans dotFrappe (bonus de DGT, additif).",
       "statut": "exact",
       "note": "Le compte a E2 : actif.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "DGT sur la durée des alliés",
+          "defaut": 0.33,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e3",

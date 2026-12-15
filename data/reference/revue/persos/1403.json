@@ -13,7 +13,27 @@
       "sim": "KITS.tribbie.turn : hit(PV max × 0,3, cible R ou boss robustesse 10, deux autres emplacements à ×0,5 robustesse 5), gagnePC(), gain(20).",
       "statut": "approche",
       "note": "Toujours 2 adjacents (un ennemi au bord n'en a qu'un). Jouée seulement quand la compétence n'est pas nécessaire.",
-      "source": "texte du jeu + AvatarSkillConfig 140301"
+      "source": "texte du jeu + AvatarSkillConfig 140301",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur (cible)",
+          "defaut": 0.3,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "atq.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 0.15,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -23,7 +43,27 @@
       "sim": "Si g.numi ≤ 1 et un PC est disponible : depensePC(), g.numi = 3, gain(30). g.numi baisse de 1 à la fin de chaque tour de Tribbie. PÉN +nv(0,24, « BPSkill ») dans penEquipe(), degatsRupture() et encRupture().",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : PÉN 24 % relevée avec le niveau (E5) aussi dans degatsRupture et encRupture.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "PÉN de RÉS (Révélation)",
+          "defaut": 0.24,
+          "unite": "PÉN de RÉS"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée de Révélation",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -33,7 +73,33 @@
       "sim": "tribbieUlt : g.zone = 2, trace A4 (PV max et PV actuels), hit(PV max × 0,3, AOE 20), E6, mom(). hit() : DGT additionnels = fois × cibles × PV max × 12 % × (1 + CRIT espéré × DGT CRIT) × (1 + DGT de Tribbie) × DÉF × RÉS quantique et PÉN d'équipe × vulnérabilité × multiplicateur du boss (Rupture / faiblesses / Rêve de mort).",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : formule des DGT additionnels de la zone alignée sur la boucle principale (au lieu de la constante 1,1 et du seul facteur de Rupture). Reste : DÉF du coup déclencheur (pas celle de Tribbie), CRIT en espérance.",
-      "source": "texte du jeu + AvatarSkillConfig 140303"
+      "source": "texte du jeu + AvatarSkillConfig 140303",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.3,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "Vulnérabilité de la zone",
+          "defaut": 0.3,
+          "unite": "DGT subis"
+        },
+        {
+          "cle": "ult.mult2",
+          "lib": "DGT additionnels par cible",
+          "defaut": 0.12,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée de la zone",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -43,7 +109,21 @@
       "sim": "tribbieFua(s, auteur) appelée dans mom() (donc après tout ultime d'un allié) et dans les kits : hit(PV max × 0,18, AOE robustesse 5, kind fua), gain(5). Limité par t.fuaDeja (appel double sans effet). Trace A2 : +1 cumul d'agneau (3 max, 3 tours).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : énergie +5 ajoutée ; tous les ultimes (Sunday, Robin, Himeko, Aventurine, Jiaoqiu, Phaénon, Cyrène…) déclenchent l'ATQ de suivi via mom().",
-      "source": "texte du jeu + AvatarSkillConfig 140304"
+      "source": "texte du jeu + AvatarSkillConfig 140304",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "ATQ de suivi",
+          "defaut": 0.18,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "technique",

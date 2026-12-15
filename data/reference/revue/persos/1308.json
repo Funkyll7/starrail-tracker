@@ -12,7 +12,15 @@
       "jeu": "Inflige 100 % de l'ATQ en DGT de foudre à un ennemi (niv. 6/6 ; 110 % avec E3). Robustesse : 10 (30 affichés). Redonne 1 point de compétence. Pas d'énergie.",
       "sim": "KITS.acheron.turn : s.hit(ATQ × nv(1, Normal), foudre, boss, 10 de robustesse, extra_mult Abîme), +1 point de compétence. Employée sans point disponible.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 130801"
+      "source": "texte du jeu + AvatarSkillConfig 130801",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +30,21 @@
       "sim": "hit(ATQ × nv(1,6, BPSkill), foudre, boss 20, bras gauche et droit 10 avec le rapport 0,6 / 1,6, Abîme), stacks (Rêve) +1.",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : Suivi de l'Étreinte écarlate ennemi par ennemi laissé : Étreinte et Rêve montent et descendent ensemble, les Lames retirent 3 + 3 + 3 cumuls à 9 Rêves : écart négligeable (60 % par Lame hors ultime gratuit à moins de 9 cumuls).",
-      "source": "texte du jeu + AvatarSkillConfig 130802"
+      "source": "texte du jeu + AvatarSkillConfig 130802",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur (cible)",
+          "defaut": 1.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 0.6,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -32,7 +54,27 @@
       "sim": "achUlt : 3 × [hit(24 % ATQ, cible) + hit(60 % ATQ, tous)] puis hit(120 % ATQ, tous) ; Abîme, ignore_weak. Rêve remis à 0 ; buffs.ult supprimé à la fin de l'ultime. ultsPrets() lance l'ultime dès 9 Rêves (hors tour ennemi).",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : ultime hors de son tour ; RÉS −20 % seulement pendant l'ultime. Reste : hypothèse haute de 60 % à chaque Lame.",
-      "source": "texte du jeu + AvatarSkillConfig 130803 / 130814-130817"
+      "source": "texte du jeu + AvatarSkillConfig 130803 / 130814-130817",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Lame de pluie (cible)",
+          "defaut": 0.24,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult2",
+          "lib": "Lame de pluie (tous)",
+          "defaut": 0.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult3",
+          "lib": "Vengeance du Styx",
+          "defaut": 1.2,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -52,7 +94,15 @@
       "sim": "Table des techniques : techDgt 200 % ATQ foudre, tous les ennemis, ignore_weak, +1 Rêve ; u.chemin = true → après chaque ultime +1 Rêve (Chemin de la réalisation).",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : +1 Rêve flétri après l'ultime (achUlt) si la technique a été lancée. Reste : l'Étreinte écarlate associée n'est pas suivie.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -72,7 +122,21 @@
       "sim": "abime() : nombre d'alliés vivants de la Nihilité (voie Warlock) autres qu'Achéron (+1 avec E2) → ×1,15 (1) ou ×1,6 (2 et plus).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : liste figée remplacée par la voie du perso.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "Bonus avec 1 perso de la Nihilité",
+          "defaut": 1.15,
+          "unite": "×"
+        },
+        {
+          "cle": "a4.valeur2",
+          "lib": "Bonus avec 2 persos de la Nihilité",
+          "defaut": 1.6,
+          "unite": "×"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -82,7 +146,21 @@
       "sim": "Lame i : dmg_bonus 0,3 × (i+1) ; Vengeance : +0,9 ; 6 frappes de 25 % ATQ sur ennemis aléatoires, 0 de robustesse.",
       "statut": "approche",
       "note": "Le bonus n'existe que pendant l'ultime (le jeu le garde 3 tours pour ses autres actions).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT par Lame de pluie",
+          "defaut": 0.3,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a6.mult",
+          "lib": "Multiplicateur des 6 frappes",
+          "defaut": 0.25,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "mineures",

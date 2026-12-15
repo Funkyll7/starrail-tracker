@@ -13,7 +13,33 @@
       "sim": "battle.js KITS.yaoguang.turn (else) : 90% / 30% adjacents, robustesse 10 / 5, +1 PC, +30 énergie, gainPanache(3).",
       "statut": "exact",
       "note": "Le gain de 3 Panache est donné même sans zone active. Le texte FR le place après la phrase sur la zone ; prydwen ne le conditionne pas à la zone.",
-      "source": "texte du jeu + AvatarSkillConfig 150201 (SPBase 30), https://www.prydwen.gg/star-rail/characters/yao-guang"
+      "source": "texte du jeu + AvatarSkillConfig 150201 (SPBase 30), https://www.prydwen.gg/star-rail/characters/yao-guang",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur (cible)",
+          "defaut": 0.9,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 0.3,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.cumuls",
+          "lib": "Panache gagné",
+          "defaut": 3,
+          "unite": "Panache"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +48,27 @@
       "jeu": "Déploie une zone 3 tours (la durée baisse de 1 au début de chaque tour de Yao Guang). Zone active : Allégresse de tous les alliés +20% de l'Allégresse de Yao Guang. Après ATQ normale ou compétence : +3 Panache. Coûte 1 PC. Énergie +30.",
       "sim": "battle.js ygZone (9270) : a.zone = 3, décrémentée au début de son tour ; allegresse() (~8986) ajoute 0,2 x Allégresse de Yao Guang à chaque unité. Recast seulement quand la zone est finie et qu'il reste un PC ; sinon ATQ normale. +3 Panache, +30 énergie.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 150202 (SPBase 30)"
+      "source": "texte du jeu + AvatarSkillConfig 150202 (SPBase 30)",
+      "params": [
+        {
+          "cle": "comp.duree",
+          "lib": "Durée de la zone",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.cumuls",
+          "lib": "Panache gagné",
+          "defaut": 3,
+          "unite": "Panache"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -31,7 +77,33 @@
       "jeu": "Coût 180, énergie +5. +5 Panache. Aha obtient 1 tour supplémentaire à 20 Panache fixes comptabilisés, sans consommer de Panache ; PÉN de RÉS à tous les types +20% pour tous les alliés pendant 3 tours.",
       "sim": "battle.js ygUlt (9275) : énergie remise à 5, +5 Panache, buffs.ygPen = 3 pour tous (PÉN +20% via modsAllegresse), ahaInstant(s, 20) (40 avec E1), pas de consommation de Panache.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 150203"
+      "source": "texte du jeu + AvatarSkillConfig 150203",
+      "params": [
+        {
+          "cle": "ult.cumuls",
+          "lib": "Panache gagné",
+          "defaut": 5,
+          "unite": "Panache"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée du bonus de PÉN",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "PÉN de RÉS",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.valeur2",
+          "lib": "Panache fixe de l'Aha",
+          "defaut": 20,
+          "unite": "Panache"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -50,7 +122,27 @@
       "sim": "KITS.yaoguang.elation : Murmure 3 tours (+16 % DGT subis), hitEla 1,0 (niveau max 10) sur tous (robustesse 20), puis 5 × 0,2 aléatoires ; ×2 avec E6 ; A4 : +1 PC ; +5 énergie.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : multiplicateurs du niveau max 10 (1,0 / 0,2 au lieu de 0,5 / 0,1), robustesse 20, énergie +5.",
-      "source": "AvatarSkillConfig 150220 (ParamList, SPBase 5, robustesse 20), prydwen"
+      "source": "AvatarSkillConfig 150220 (ParamList, SPBase 5, robustesse 20), prydwen",
+      "params": [
+        {
+          "cle": "comicomp.mult",
+          "lib": "Multiplicateur (tous)",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comicomp.mult2",
+          "lib": "Multiplicateur (5 instances)",
+          "defaut": 0.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comicomp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -68,7 +160,21 @@
       "jeu": "VIT >= 120 : Allégresse +30%, puis +1% par point de VIT en plus (200 points comptés au max).",
       "sim": "battle.js allegresse() : si spd >= 120 et T(1) : 0,3 + 0,01 x min(200, floor(spd - 120)).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "Allégresse (base)",
+          "defaut": 0.3,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a2.valeur2",
+          "lib": "Allégresse par point de VIT",
+          "defaut": 0.01,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -77,7 +183,15 @@
       "jeu": "DGT critiques +60%. Après une comicompétence : +1 PC pour l'équipe.",
       "sim": "KITS.yaoguang.make : cd +0,6 ; elation() : s.gagnePC() après la comicompétence.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "DGT CRIT",
+          "defaut": 0.6,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -105,7 +219,21 @@
       "sim": "innees(s) : Belle aubaine x1,4 ; ygUlt : +30 énergie, +10 Panache/Béatitude.",
       "statut": "approche",
       "note": "Prydwen cite +12 énergie au lieu de 30 (texte FR : 30, retenu).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "ascension.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ascension.cumuls",
+          "lib": "Béatitude après l'ultime",
+          "defaut": 10,
+          "unite": "Béatitude"
+        }
+      ]
     },
     {
       "cle": "e1",
@@ -114,7 +242,15 @@
       "jeu": "Tour supplémentaire d'Aha de l'ultime : 40 Panache fixes. Les comidégâts de tous ignorent 20% de la DÉF.",
       "sim": "ygUlt : ahaInstant(40) ; battle.js ~1082 : def_ign2 +0,2 sur tout coup d'Allégresse.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DÉF ignorée par les comidégâts",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -123,7 +259,15 @@
       "jeu": "Zone active : VIT de tous les alliés +12%, Allégresse +16% en plus.",
       "sim": "ygZone : changerVit +12% de la VIT de base de chaque allié ; allegresse() : +0,16.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "VIT des alliés",
+          "defaut": 0.12,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -160,7 +304,15 @@
       "jeu": "Comidégâts de tous « s'égaient » +25%. Multiplicateur de la comicompétence de Yao Guang +100% de sa valeur initiale.",
       "sim": "egaie() : +0,25 ; elation() : f = 2.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Comidégâts « égaient »",
+          "defaut": 0.25,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "energie",

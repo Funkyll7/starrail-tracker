@@ -11,7 +11,21 @@
       "jeu": "Physique 100 % ATQ sur 1 ennemi (niv. 6 ; 110 % avec E3). Énergie +20. Robustesse 30 (10).",
       "sim": "battle.js KITS.danhengpt.turn : sans compétence jouée, hit(1,0 × ATQ, rob. 10, \"basic\"), +1 PC, +20 énergie.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -21,7 +35,27 @@
       "sim": "dhComp : dhAlter (Alter ego = sundayTarget : le DPS prioritaire ; crée Draco VIT 165), dhBouclier(0,2 × ATQ + 400) à tous, plafond 3 × bouclier de compétence, cibler(…), +30 énergie. turn : compétence seulement si pas d'Alter ego ou si le plus petit bouclier < 20 % ATQ + 400, sinon ATQ normale.",
       "statut": "approche",
       "note": "Durée des boucliers (3 tours) non décomptée : ils sont rafraîchis en continu. Le choix de l'Alter ego et le moment de la compétence sont des règles du simulateur.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Bouclier (part de l'ATQ)",
+          "defaut": 0.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "Bouclier (valeur fixe)",
+          "defaut": 400,
+          "unite": "PV de bouclier"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -30,7 +64,45 @@
       "jeu": "Physique 300 % ATQ à tous (niv. 10 ; 330 % avec E3) + bouclier 20 % ATQ + 400 à tous. Renforce le Draco : quand il agit, ATQ de suivi 80 % ATQ de DHPT sur tous + DGT additionnels du type de l'Alter ego = 80 % ATQ de l'Alter ego sur tous ; fin après 2 actions du Draco. Coût 135, énergie rendue 5. Robustesse 60 (20).",
       "sim": "dhUlt : énergie → 5, hit 3,0 × ATQ AOE rob. 20 (\"ult\"), boucliers, dracoRenf = 2 (E2 : 4), E1 : +1 PC et g.dhE1 = 3, E6 : hit 3,3 × ATQ de l'Alter ego sur tous, mom(), tribbieFua().",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 3.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult2",
+          "lib": "Bouclier (part de l'ATQ)",
+          "defaut": 0.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "Bouclier (valeur fixe)",
+          "defaut": 400,
+          "unite": "PV de bouclier"
+        },
+        {
+          "cle": "ult.cumuls",
+          "lib": "Actions du Draco renforcé",
+          "defaut": 2,
+          "unite": "actions"
+        },
+        {
+          "cle": "ult.mult3",
+          "lib": "ATQ de suivi du Draco",
+          "defaut": 0.8,
+          "unite": "× ATQ de Dan Heng"
+        },
+        {
+          "cle": "ult.mult4",
+          "lib": "DGT additionnels de l'Alter ego",
+          "defaut": 0.8,
+          "unite": "× ATQ de l'Alter ego"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -40,7 +112,21 @@
       "sim": "unité « draco » (KITS.draco) : VIT 165, dhBouclier(0,1 × ATQ + 200) à tous à chaque action ; Draco avance de 15 % quand l'Alter ego attaque.",
       "statut": "approche",
       "note": "Dissipation de malus et disparition non simulées (aucun malus allié ici). Draco n'a pas de VIT modifiée par les buffs.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Bouclier du Draco (part de l'ATQ)",
+          "defaut": 0.1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "Bouclier du Draco (valeur fixe)",
+          "defaut": 200,
+          "unite": "PV de bouclier"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -59,7 +145,15 @@
       "jeu": "ATQ de l'Alter ego +15 % de l'ATQ de DHPT à l'utilisation de la compétence.",
       "sim": "dhAlter : ae.atk += 0,15 × ATQ de DHPT (une seule fois, retiré au changement d'Alter ego).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "ATQ de l'Alter ego",
+          "defaut": 0.15,
+          "unite": "× ATQ de Dan Heng"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -69,7 +163,21 @@
       "sim": "Énergie +6 et avance du Draco de 15 % seulement avec la trace A4, une fois par action de l'Alter ego (marqueur nActions).",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : trace A4 exigée et déclenchement par action et non par coup.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.energie",
+          "lib": "Énergie quand l'Alter ego attaque",
+          "defaut": 6,
+          "unite": "énergie"
+        },
+        {
+          "cle": "a4.avance",
+          "lib": "Avance du Draco",
+          "defaut": 0.15,
+          "unite": "avance (1 = 100 %)"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -79,7 +187,27 @@
       "sim": "KITS.draco.turn : DGT additionnels 0,4 × ATQ de l'Alter ego sur le boss (cible aux PV les plus élevés) seulement si la trace A6 est active.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : test T(3) ajouté. Reste : cible = boss en dur.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.mult",
+          "lib": "Bouclier du plus faible (part de l'ATQ)",
+          "defaut": 0.05,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "a6.valeur",
+          "lib": "Bouclier du plus faible (valeur fixe)",
+          "defaut": 100,
+          "unite": "PV de bouclier"
+        },
+        {
+          "cle": "a6.mult2",
+          "lib": "Instance supplémentaire",
+          "defaut": 0.4,
+          "unite": "× ATQ de l'Alter ego"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -144,7 +272,15 @@
       "sim": "dhAlter : g.vulnGen +0,2 posé une seule fois quand l'Alter ego est désigné (plus au make) ; hit() : ign +0,12 pour l'Alter ego ; dhUlt : 3,3 × ATQ de l'Alter ego sur tous.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : vulnérabilité +20 % posée à la désignation de l'Alter ego et non au début du combat.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.mult",
+          "lib": "DGT additionnels de l'ultime",
+          "defaut": 3.3,
+          "unite": "× ATQ de l'Alter ego"
+        }
+      ]
     },
     {
       "cle": "energie",

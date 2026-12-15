@@ -37,8 +37,31 @@ export function nbCroix(compte, prefixe) {
   return compte.listeSignalements().filter((s) => s.cle.startsWith(prefixe)).length;
 }
 
+/**
+ * Chiffres modifiables d'une capacité (c.params : [{ cle, lib, defaut, unite }]) : la valeur du joueur
+ * va dans perso.surcharge.params[cle] (lue par P() dans le kit). `edit` = { perso, sauver }.
+ */
+function blocParams(c, edit) {
+  if (!edit || !edit.perso || !Array.isArray(c.params) || !c.params.length) return null;
+  const p = edit.perso;
+  return h("div", { class: "revue-params" }, h("small", {}, "Chiffres utilisés par le simulateur (modifiables)"),
+    ...c.params.map((x) => {
+      const val = p.surcharge && p.surcharge.params ? p.surcharge.params[x.cle] : undefined;
+      const i = h("input", { type: "number", step: "any", class: "rj-nombre" + (Number.isFinite(val) ? " modifie" : ""), value: Number.isFinite(val) ? val : "", placeholder: String(x.defaut) });
+      i.addEventListener("change", () => {
+        p.surcharge = p.surcharge || {};
+        p.surcharge.params = p.surcharge.params || {};
+        if (i.value === "" || Number(i.value) === x.defaut) delete p.surcharge.params[x.cle];
+        else p.surcharge.params[x.cle] = Number(i.value);
+        i.classList.toggle("modifie", x.cle in p.surcharge.params);
+        edit.sauver();
+      });
+      return h("label", { class: "rj-champ", title: `jeu / défaut : ${x.defaut}${x.unite ? " " + x.unite : ""}` }, h("span", {}, x.lib), i, h("small", {}, x.unite || ""));
+    }));
+}
+
 /** Une carte de capacité avec sa case ✗. */
-function carte(ctx, c, prefixe) {
+function carte(ctx, c, prefixe, edit) {
   const cle = prefixe + c.cle;
   const el = h("article", { class: "revue-carte", id: "rv-" + cle.replace(/[^\w-]/g, "_") });
   const rendre = () => {
@@ -60,6 +83,7 @@ function carte(ctx, c, prefixe) {
         c.jeu ? h("div", {}, h("small", {}, "Dans le jeu"), h("p", {}, c.jeu)) : null,
         c.sim ? h("div", {}, h("small", {}, "Dans le simulateur"), h("p", {}, c.sim)) : null),
       c.note ? h("p", { class: "revue-remarque" }, c.note) : null,
+      blocParams(c, edit),
       c.source ? h("p", { class: "revue-source" }, "Source : ", /^https?:/.test(c.source) ? h("a", { href: c.source, target: "_blank", rel: "noopener" }, c.source.replace(/^https?:\/\//, "").slice(0, 60)) : c.source) : null,
       sig ? note : null].filter(Boolean)); // append() écrirait « null »
   };
@@ -68,7 +92,7 @@ function carte(ctx, c, prefixe) {
 }
 
 /** Fiche complète : résumé, filtre, capacités groupées. */
-export function blocRevue(ctx, fiche, prefixe) {
+export function blocRevue(ctx, fiche, prefixe, edit = null) {
   if (!fiche) return h("p", { class: "aide" }, "Fiche pas encore écrite.");
   const caps = fiche.capacites || [];
   const zone = h("div", { class: "revue-liste" });
@@ -82,7 +106,7 @@ export function blocRevue(ctx, fiche, prefixe) {
         groupe = c.groupe;
         zone.append(h("h4", { class: "revue-groupe" }, groupe || ""));
       }
-      zone.append(carte(ctx, { ...c, groupe: null }, prefixe));
+      zone.append(carte(ctx, { ...c, groupe: null }, prefixe, edit));
     }
     if (!vues.length) zone.append(h("p", { class: "aide" }, "Rien à montrer avec ce filtre."));
   };

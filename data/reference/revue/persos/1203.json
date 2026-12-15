@@ -12,7 +12,21 @@
       "jeu": "DGT imaginaires = 100 % de l'ATQ à un ennemi (niveau 6/6). Énergie +20, robustesse 10, +1 point de compétence.",
       "sim": "KITS.luocha.turn : hit(ATQ × nv 1,0, imaginaire, cible L ou boss, robustesse 10), gain(20), gagnePC().",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 120301"
+      "source": "texte du jeu + AvatarSkillConfig 120301",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +36,27 @@
       "sim": "turn : si l'allié le plus bas < 50 % PV (ou surplus) et PC dispo : depensePC(), luoSoin() (soin, E2, A2, cumul de Fleur), +30 énergie, sans recharge manuelle. Soin automatique : lose() → luoSoin() (même effet, recharge cdAuto = 2).",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : luoSoin() factorisée (E2 ×1,3 / bouclier, A2 dissipation, cible visée pour Phainon) utilisée par la compétence manuelle et le soin automatique ; recharge cd_skill manuelle supprimée (seul le déclenchement automatique a 2 tours de recharge). Reste : énergie du soin automatique (non confirmée) et choix du moment (politique).",
-      "source": "texte du jeu + AvatarSkillConfig 120302"
+      "source": "texte du jeu + AvatarSkillConfig 120302",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Soin (part de l'ATQ)",
+          "defaut": 0.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "Soin (valeur fixe)",
+          "defaut": 800,
+          "unite": "PV"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -32,7 +66,15 @@
       "sim": "luochaUlt : hit(ATQ × nv 2, imaginaire, AOE 20, kind ult), E6, stacks +1, mom(), tribbieFua().",
       "statut": "exact",
       "note": "La suppression d'un bonus ennemi n'est pas simulée (sans effet sur le boss). Énergie remise à 5 (reste perdu), convention commune.",
-      "source": "texte du jeu + AvatarSkillConfig 120303"
+      "source": "texte du jeu + AvatarSkillConfig 120303",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2.0,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -42,7 +84,27 @@
       "sim": "stacks ≥ 2 → stacks = 0, buffs.field = 3. hit() (~l.1271) : heal(attaquant, (ATQ × 0,18 + 240) × (1 + soins)) à chaque attaque alliée tant que field > 0.",
       "statut": "approche",
       "note": "Valeur retenue le 2026-12-14 en attendant une vérification en jeu (sources contradictoires). Zone : buffs.field = 3 décompté au début de son tour = 2 tours pleins de Luocha après la pose.",
-      "source": "texte du jeu + AvatarSkillConfig 120304"
+      "source": "texte du jeu + AvatarSkillConfig 120304",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Soin de la zone (part de l'ATQ)",
+          "defaut": 0.18,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "Soin de la zone (valeur fixe)",
+          "defaut": 240,
+          "unite": "PV"
+        },
+        {
+          "cle": "talent.duree",
+          "lib": "Durée de la zone (décompte inclus)",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -72,7 +134,21 @@
       "sim": "hit() : `if (T(lu, 2)) for (x ≠ attaquant) heal(ATQ × 0,07 + 93)` seulement ; la boucle sans condition a été supprimée.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : soin appliqué une seule fois et seulement avec la trace.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.mult",
+          "lib": "Soin des autres alliés (part de l'ATQ)",
+          "defaut": 0.07,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "a4.valeur",
+          "lib": "Soin des autres alliés (valeur fixe)",
+          "defaut": 93,
+          "unite": "PV"
+        }
+      ]
     },
     {
       "cle": "a6",

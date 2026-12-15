@@ -11,7 +11,15 @@
       "jeu": "Physique : 100 % ATQ de Phaénon sur 1 ennemi (niv. 6/6 ; 110 % avec E3). Énergie / Flammes : 0. Robustesse retirée : 30 (10 dans le simulateur).",
       "sim": "battle.js KITS.phainon.turn : sans PC disponible, hit(atk × nv(1,00), phys, boss, rob. 10, kind \"basic\") puis +1 PC.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -21,7 +29,27 @@
       "sim": "battle.js KITS.phainon.turn : depensePC ; phFlammes(+2) AVANT le coup (max 15 ; E6 : sans limite) ; hit 3,0 × ATQ sur boss (rob. 20) et L / R à 1,2/3,0 (rob. 10), kind \"skill\".",
       "statut": "exact",
       "note": "Si les Flammes passent à 12 ou plus, l'ultime est testé tout de suite après l'action (phUlt en fin de turn).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur (cible)",
+          "defaut": 3.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 1.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.flammes",
+          "lib": "Flammes divines gagnées",
+          "defaut": 2,
+          "unite": "Flammes"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -31,7 +59,21 @@
       "sim": "battle.js KITS.phainon.ult = phUlt (consomme 12 Flammes, l'excédent reste), crée l'unité « comptekh » (VIT = 8 × 0,6 × VIT de base, donc les 8 tours tiennent dans la durée d'un tour à 60 %), allié.parti = true, s.g.tombeau = true (faiblesse physique). phFin : hit (ATQ × 9,6 × (1 − 0,125 × tours restants)) / 3 sur 3 emplacements, reparti, rob. 10, kind \"ult\" ; fwd(0,15/1,15) pour les alliés.",
       "statut": "approche",
       "note": "(1) Le découpage « 8 tours = 1 tour à 60 % » est une lecture de Prydwen non confirmée : les sources lues (Prydwen, Fandom, Icy Veins) disent seulement « VIT fixée à 60 % de la VIT de base » pour chaque tour supplémentaire, sans durée totale. (2) L'ultime n'est lancé qu'au tour de Phaénon (turn()) ; l'énergie étant nulle, Battle.ultsPrets() l'ignore : il ne part pas dès que le 12e cumul est atteint pendant un tour allié ou ennemi, contrairement au jeu (voir écarts). (3) Après la transformation, a.av = tour complet : non vérifié.",
-      "source": "texte du jeu + prydwen.gg/star-rail/characters/phainon"
+      "source": "texte du jeu + prydwen.gg/star-rail/characters/phainon",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Frappe finale (répartie)",
+          "defaut": 9.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.vitesse",
+          "lib": "VIT du tour supplémentaire",
+          "defaut": 0.6,
+          "unite": "× VIT de base"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -51,7 +93,21 @@
       "sim": "phUlt : a.fleaux = 4 ; atk += nv(0,8) × ATQ de base ; max/hp += nv(2,7) × PV de base (1435,9 si inconnu) ; heal 20 % PV max après chaque action de Khaslana (khaslanaTour) ; phFin : retrait de ces bonus, VIT +15 % ≈ avance de 13 % pour les alliés. Contrôle : ce boss n'en inflige pas. Coup fatal : non modélisé (coupFatal tue l'unité).",
       "statut": "approche",
       "note": "Non modélisés : bonus de l'allié prolongés / tour de l'allié interrompu si la transformation arrive pendant son tour ; protection contre le coup fatal (PV +25 % + frappe finale réduite). Le premier est dans l'ordre des effets ; le second est rare (PV +270 %). Les Fléaux de la technique sont écrasés par « fleaux = 4 » (voir technique).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "khaslana-talent.atq",
+          "lib": "ATQ gagnée en Khaslana",
+          "defaut": 0.8,
+          "unite": "× ATQ de base"
+        },
+        {
+          "cle": "khaslana-talent.pv",
+          "lib": "PV max gagnés en Khaslana",
+          "defaut": 2.7,
+          "unite": "× PV de base"
+        }
+      ]
     },
     {
       "cle": "atq-renforcee",
@@ -61,7 +117,21 @@
       "sim": "battle.js khaslanaTour (branche else, fleaux = 3) : fleaux += 2 ; hit 2,5 × ATQ sur boss (rob. 20) et L / R à 0,75/2,5 (rob. 10), kind \"basic\" ; +20 % PV après l'attaque.",
       "statut": "approche",
       "note": "Robustesse du simulateur : 20 / 10 au lieu de 30 / 20 (AvatarSkillConfig 140808 : ShowStanceList 90 / 60). Pas de gain de PC / énergie (conforme).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "atq-renforcee.mult",
+          "lib": "Multiplicateur (cible)",
+          "defaut": 2.5,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 0.75,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "comp-calamite",
@@ -71,7 +141,21 @@
       "sim": "battle.js khaslanaTour (fleaux ≤ 2) : fleaux += nombre d'ennemis (3 en mode boss) ; s.g.calcin = 1 (E4 : 5) ; bossTurn() puis armTurn() (les 2 bras) avec +1 cumul par acteur ; phCalcinContre : hit 0,4 × ATQ × (1 + 0,2 × cumuls) sur tous (kind \"skill\", rob. 10), 4 × 0,3 sur ennemis aléatoires (rob. 5, attack:false) ; calcin remis à 0 ; réduction −75 % dans reducSubie (l.1973).",
       "statut": "exact",
       "note": "Le choix d'action (Fondation si ≥ 4 Fléaux, Calamité si ≤ 2, sinon ATQ renforcée) est une règle du simulateur, pas décrite par le jeu. Les actions ennemies immédiates passent par bossTurn() complet (tics de DoT, décomptes de durée) : le jeu ne dit pas si une action « immédiate » compte comme un vrai tour.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comp-calamite.mult",
+          "lib": "Contre (tous)",
+          "defaut": 0.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp-calamite.mult2",
+          "lib": "Contre (4 coups)",
+          "defaut": 0.3,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "comp-fondation",
@@ -81,7 +165,21 @@
       "sim": "battle.js khaslanaTour (fleaux ≥ 4) : consomme 4 Fléaux ; 16 × hit(0,45 × ATQ, rob. 3, cible aléatoire, kind \"skill\", attack seulement pour la 1re) ; puis hit(4,5 × ATQ / 3, AOE rob. 10, reparti, attack:false). E2 : toursKh −= 1. E6 : 36 % des DGT infligés (pool avant / après) retirés en plus.",
       "statut": "approche",
       "note": "Robustesse de la partie répartie : 10 par ennemi dans le simulateur, 20 d'après ShowStanceList (60 / 3), à confirmer. Malus de Khaslana non dissipés (aucun malus ici).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comp-fondation.mult",
+          "lib": "Coup (×4 par Fléau)",
+          "defaut": 0.45,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp-fondation.mult2",
+          "lib": "Partie répartie (4 Fléaux)",
+          "defaut": 4.5,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "technique",

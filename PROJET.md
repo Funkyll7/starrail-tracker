@@ -1160,6 +1160,12 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Moteur : assets/js/domain/sim/regles-joueur.js. Déclencheurs : début du combat (au premier tour allié), début de son tour, après son ultime (mom()), après sa compétence, après l'attaque d'un allié (une fois par action), quand un ennemi le touche (apresAttaqueEnnemie), début de chaque vague. Effets : énergie, avance d'action %, DGT infligés + % (k tours), VIT + % (k tours, retirée à l'expiration), DGT additionnels % ATQ sur la cible principale, DÉF ennemie − % (k tours, toute l'équipe), PC. Durées comptées au début des tours du porteur ; garde anti-boucle (5 niveaux). Stats appliquées dans profils.js (appliquerStats), multiplicateur dans hit() (multJoueur), bonus temporaires dans hit() (bonusRegles).
 - Prochaine étape prévue : rendre modifiables les chiffres propres à chaque capacité (% ATQ, énergie, robustesse, durée) depuis les fiches Savoir, kit par kit.
 
+### 1.69.0 — Chiffres des capacités modifiables (niveau 1 des réglages)
+- regles-joueur.js : PJ(a, "cle", défaut) (importé dans battle.js sous ce nom, P étant déjà pris par les paramètres d'Allégresse) renvoie p.surcharge.params[cle] si le joueur l'a réglé, sinon le défaut (l'expression d'origine, donc rien ne change tant qu'on ne touche à rien ; un mnémesprit lit les réglages de son invocateur).
+- Fiches de revue : capacites[].params = [{ cle, lib, defaut, unite }] ; revue.js affiche un champ par paramètre (valeur du joueur en doré, vide = défaut), dans l'onglet Kit (enregistré avec la fiche) et dans Savoir > Kits (enregistré tout de suite dans le compte ; perso retrouvé par id du jeu ou par nom).
+- 291 paramètres exposés : Kafka, Cygne noir, Achéron, Pela, Jiaoqiu, Gallagher, Aventurine, Louve Niv. 999, Aha, Yao Guang (155) ; Phaénon / Khaslana, Sunday, Robin, DHPT, Castorice / Aile du néant, Pionnier Souvenir / Mem, Tribbie, Luocha, Ruan Mei, Cérydra (136). Clés « <capacité>.<mult|energie|duree|avance|valeur…> ». Défaut affiché = chiffre de base du code (niveau max sans eidolon) : la simulation, elle, garde le calcul par niveau tant que le champ est vide.
+- Mesure inchangée (MdC 1036 à F = 1 : 4 / 3 / 13), tests propres.
+
 ## 9. Limites connues
 ### À vérifier en jeu (valeurs retenues le 2026-12-14, sources contradictoires)
 - Énergie de la compétence d'Asta et de Sampo : 30 au total (6 par coup × 5) gardé.
