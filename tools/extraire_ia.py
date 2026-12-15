@@ -118,6 +118,23 @@ def vers_pred(p):
         return {"alea": val(p.get("Chance"))}
     if T == "ByCompareBP":
         return {"pc": OPS[p["CompareType"]], "v": val(p.get("CompareValue"))}
+    if T == "ByTargetAliveState":
+        # [AllLightTeam, TargetSortByFormation(HighestFirst ?), TargetIndex(n)] : l'allié à la place n de la formation est-il en vie ?
+        t = p.get("TargetType") or {}
+        seq = t.get("Sequence") or []
+        base = alias(seq[0]) if seq else alias(t)
+        desc = any(court(x) == "TargetSortByFormation" and x.get("HighestFirst") for x in seq)
+        idx = next((val(x.get("IndexValue")) or 0 for x in seq if court(x) == "TargetIndex"), 0)
+        r = {"vivant": base, "place": idx, "inverse": bool(desc)}
+        return {"non": r} if p.get("Inverse") else r
+    if T == "ByCompareModifierValue":
+        r = {"couches": val(p.get("ModifierName")), "cible": alias(p.get("TargetType")), "op": OPS[p["CompareType"]], "v": val(p.get("CompareValue"))}
+        return {"non": r} if p.get("Inverse") else r
+    if T == "ByTargetListAny":
+        q = p.get("Predicate") or {}
+        if court(q) == "ByIsContainModifier":
+            r = {"liste": alias(p.get("TargetType")), "listeMod": val(q.get("ModifierName")), "sans": bool(q.get("Inverse"))}
+            return {"non": r} if p.get("Inverse") else r
     if T == "ByCompareSkillUsageLimit":
         INCONNUS.add(T)
         return {"inconnu": T, "defaut": True}

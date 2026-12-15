@@ -11782,6 +11782,7 @@ class Rencontre {
     if (g && g.av < Infinity) g.av += (e.partageAvec.bossData.gala.retard * 10000) / g.spd; // Gala légèrement retardé
     e.broken = true;
     e.tough = 0;
+    etatsIARupture(e);
     if (e.devore) finDevoration(s, e, par); // Régurgitation sacrée : Dévoration dissipée par la Rupture
     if (e.tourbillon > 0) { e.tourbillon = 0; e.chargeVortex = false; } // Tourbillon : tous les cumuls perdus en Rupture
     if (e.armure > 0) e.armure -= 1; // Armure tenace : 1 cumul perdu à chaque robustesse à 0
@@ -12087,6 +12088,63 @@ function iaEnnemi(s, e, CAP) {
  * Seulement pour les ennemis dont l'IA n'est pas modélisée à la main (boss.json sans « ia ») ; si
  * l'interpréteur ne renvoie rien ou que la capacité n'existe pas, l'appelant garde l'ancienne boucle.
  */
+/**
+ * Modificateurs testés par l'IA du jeu sur le lanceur, ramenés à l'état du simulateur (recherche des fichiers
+ * ConfigAbility, 2026-12-15). Absent ici : le prédicat garde sa valeur par défaut (faux).
+ */
+const MODS_IA = {};
+/**
+ * Modificateurs d'état posés / retirés par les compétences elles-mêmes (ConfigAbility), suivis dans e.iaMods :
+ *   ajout : clés de compétence qui le posent ; phase : posé à l'entrée dans cette phase ; retrait : clés qui le
+ *   retirent ; rupture : retiré par la Rupture ; puisCD : modificateur posé quand il disparaît par Rupture ;
+ *   unCoup : retiré à la compétence suivante du lanceur (temps de recharge d'une attaque).
+ */
+const ETATS_IA = {
+  // Sam : « Combustion secondaire » (Skill04) jusqu'à la Rupture (l'épuisement de l'énergie de fusion n'est pas suivi).
+  Monster_W3_Sam_00_Enhance: { ajout: ["Skill04"], rupture: true },
+  // Murata Graphia : Skill06 chargé à l'entrée en phase 2, consommé par Skill06, annulé par la Rupture.
+  MMonster_W5_Painter_00_Skill06Ready: { phase: 2, retrait: ["Skill06"], rupture: true },
+  // Rôdeur brûlant : Opération à haute température (Skill01) jusqu'à la Rupture, puis recharge d'une attaque.
+  Monster_W1_Mecha_Fire_Burning: { ajout: ["Skill01"], rupture: true, puisCD: "Monster_W1_Mecha_Fire_Burning_CD" },
+  Monster_W1_Mecha_Fire_Burning_CD: { unCoup: true },
+  // Rockeur rebelle : Répétitions (Skill03, charge) marque le niveau jusqu'à Tout casser ! (Skill04) ou la Rupture.
+  MModifier_Monster_W4_Claymore_02_Skill03_Mark: { ajout: ["Skill03"], retrait: ["Skill04"], rupture: true, niveau: true },
+  // Démon corrodé de la Marée noire : 3 Absorptions (Skill03) → charge complète, consommée par Déferlement (Skill05).
+  MMonster_XP_Elite01_02_Charge_Complete: { compte: "Skill03", seuil: 3, retrait: ["Skill05"] },
+  // Projection de la mort : Crépuscule (Skill04) jusqu'au coup fatal (Skill05) ou la Rupture.
+  Modifier_W3_Death_00_HuntingMode: { ajout: ["Skill04"], retrait: ["Skill05"], rupture: true },
+};
+// Lus dans l'état du simulateur.
+MODS_IA.MMonster_W5_Eater_00_Skill02_Eater = (s, e) => !!e.devore; // Rejeton : Dévoration en cours
+function etatsIAApresCompetence(e, cle) {
+  const m = (e.iaMods ||= new Set());
+  for (const nom of [...m]) if (ETATS_IA[nom] && ((ETATS_IA[nom].retrait || []).includes(cle) || ETATS_IA[nom].unCoup)) {
+    m.delete(nom);
+    if (ETATS_IA[nom].compte && e.iaCompte) e.iaCompte[nom] = 0;
+  }
+  for (const [nom, r] of Object.entries(ETATS_IA)) {
+    if ((r.ajout || []).includes(cle)) m.add(nom);
+    if (r.compte === cle) {
+      const c = (e.iaCompte ||= {});
+      c[nom] = (c[nom] || 0) + 1;
+      if (c[nom] >= r.seuil) m.add(nom);
+    }
+  }
+}
+function etatsIAPhase(e) {
+  const m = (e.iaMods ||= new Set());
+  if ((e.iaPhaseVue || 1) === (e.phase || 1)) return;
+  e.iaPhaseVue = e.phase || 1;
+  for (const [nom, r] of Object.entries(ETATS_IA)) if (r.phase === e.iaPhaseVue) m.add(nom);
+}
+function etatsIARupture(e) {
+  if (!e.iaMods) return;
+  for (const nom of [...e.iaMods]) if (ETATS_IA[nom] && ETATS_IA[nom].rupture) {
+    e.iaMods.delete(nom);
+    if (ETATS_IA[nom].puisCD) e.iaMods.add(ETATS_IA[nom].puisCD);
+  }
+}
+
 function iaDuJeu(s, e, CAP) {
   const base = s.enc.cfg.ia && e.d.ia && s.enc.cfg.ia[e.d.ia];
   if (!base || e.canal || (e.bossData && e.bossData.folie)) return false;
@@ -12104,7 +12162,30 @@ function iaDuJeu(s, e, CAP) {
       if (a === "CasterSummonedMinions") return vivants.filter((x) => x.invocateur === e).length;
       return undefined;
     },
-    modificateur: (cible, nom) => (cible === "Caster" && nom === "OneMore" ? !!e.actionSupp : undefined), // OneMore = action supplémentaire
+    modificateur: (cible, nom) => {
+      const moi = cible === "Caster" || cible === "ModifierOwnerEntity";
+      if (moi && nom === "OneMore") return !!e.actionSupp; // OneMore = action supplémentaire
+      if (moi && e.iaMods && e.iaMods.has(nom)) return true; // posés par le simulateur (MODS_IA)
+      const ph = moi && /_Phase(\d+)$/.exec(nom || "");
+      if (ph) return (e.phase || 1) === Number(ph[1]); // Monster_…_Phase1 / _Phase2 : marqueur de phase
+      if (moi && MODS_IA[nom]) return !!MODS_IA[nom](s, e);
+      if (cible === "LevelEntity" && ETATS_IA[nom] && ETATS_IA[nom].niveau) return enc.champ.some((x) => x.alive && x.iaMods && x.iaMods.has(nom));
+      return undefined;
+    },
+    vivant: (alias, place, inverse) => {
+      if (!/^AllLightTeam/.test(alias)) return undefined;
+      const f = s.allies.filter((a) => !a.mem && !a.parti); // ordre de la formation
+      const l = inverse ? f.slice().reverse() : f;
+      return !!(l[place] && l[place].alive);
+    },
+    couches: (cible, nom) => (cible === "Caster" || !cible ? (e.couchesIA && e.couchesIA[nom]) : undefined),
+    listeMod: (alias, nom, sans) => {
+      if (!/^(AllLightTeam|TauntOrAggroEnemy)/.test(alias)) return undefined;
+      const l = s.cibles().filter((a) => !a.mem);
+      const a_ = (a) => (/_Ate$/.test(nom || "") ? !!a.devorePar : undefined);
+      if (l.some((a) => a_(a) === undefined)) return undefined;
+      return sans ? l.some((a) => !a_(a)) : l.some((a) => a_(a));
+    },
     drapeau: (cible, d) => {
       if (d !== "Break") return undefined;
       if (cible === "Caster") return !!e.broken;
@@ -12114,7 +12195,9 @@ function iaDuJeu(s, e, CAP) {
   };
   // « Utilise X lors de l'action suivante » (charge) : la capacité nommée est jouée à l'action d'après.
   if (e.apres && !e.actionSupp) { const c = e.apres; e.apres = null; if (e.alive) { jouerCapacite(s, e, c); return true; } }
+  etatsIAPhase(e);
   const r = prochaineIA(base, e.iaEtat, ctx);
+  if (r && r.cle) etatsIAApresCompetence(e, r.cle);
   if (!r) return false;
   if (r.seq) {
     // UseSequencedSkill (Monster_Common_SequenceThree) : les capacités de « sequence », en boucle, y compris

@@ -54,6 +54,21 @@ function evaluerP(p, st, ctx) {
   }
   if (p.alea !== undefined) return ctx.rand ? ctx.rand() < (num(p.alea) ? p.alea : 0) : false;
   if (p.pc !== undefined) return num(ctx.pc) && num(p.v) ? OPS[p.pc](ctx.pc, p.v) : false;
+  if (p.vivant !== undefined) {
+    // Allié à la place n de la formation (ordre inverse si HighestFirst) : en vie ? Inconnu → oui.
+    const r = ctx.vivant ? ctx.vivant(p.vivant, p.place || 0, !!p.inverse) : undefined;
+    return r === undefined ? true : !!r;
+  }
+  if (p.couches !== undefined) {
+    // Cumuls d'un modificateur (ByCompareModifierValue, Layer) : suivis par le simulateur, sinon 0.
+    const n = (ctx.couches ? ctx.couches(p.cible, p.couches) : undefined) ?? ((st.couches && st.couches[p.couches]) || 0);
+    return num(p.v) ? OPS[p.op](n, p.v) : false;
+  }
+  if (p.liste !== undefined) {
+    // Au moins une cible de la liste (sans) / avec le modificateur. Inconnu : personne ne l'a.
+    const r = ctx.listeMod ? ctx.listeMod(p.liste, p.listeMod, !!p.sans) : undefined;
+    return r === undefined ? !!p.sans : !!r;
+  }
   if (p.inconnu !== undefined) return !!p.defaut;
   return false;
 }
@@ -230,7 +245,7 @@ export function candidats(ia) {
   for (const d of feuilles(ia.decisions)) {
     // « pure » : axes ne lisant que des variables que l'IA écrit (pas de modificateur, de variable du jeu…)
     let pure = true;
-    for (const a of d.axes || []) if (a.p) parcourirP(a.p, (q) => { if (q.var !== undefined ? !ecrites.has(q.var) : (q.mod !== undefined || q.drap !== undefined || q.nb !== undefined || q.inconnu !== undefined || q.alea !== undefined || q.phase !== undefined || q.pc !== undefined)) pure = false; });
+    for (const a of d.axes || []) if (a.p) parcourirP(a.p, (q) => { if (q.var !== undefined ? !ecrites.has(q.var) : (q.mod !== undefined || q.drap !== undefined || q.nb !== undefined || q.inconnu !== undefined || q.alea !== undefined || q.phase !== undefined || q.pc !== undefined || q.vivant !== undefined || q.couches !== undefined || q.liste !== undefined)) pure = false; });
     for (const a of d.axes || []) {
       if (!a.p) continue;
       for (const alt of alternatives(a.p, ecrites)) {

@@ -1237,6 +1237,34 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Exemple Chaos 1037 Stellaire (rapide, 2 cœurs) : 2/4 étoiles avec le compte, 27 → 24 cycles avec 6 améliorations, toujours 2/4 ; le simulateur l'affiche.
 - Simulation rapide plus longue quand une étoile manque (≈ 27 s au lieu de 18 s : répartition + améliorations).
 
+### 1.78.0 — IA des boss : ce qui manquait
+- **Audit** : sur les ennemis des saisons en cours (chaos 1037, fiction 2028, ombre 3023, arbitrage), tous ont un fichier d'IA, mais 14 IA de boss / élites testaient des prédicats que l'interpréteur ne savait pas évaluer (valeur par défaut). Deux agents ont lu les ConfigAbility du jeu pour savoir qui pose / retire chaque modificateur.
+- **Extraction** (tools/extraire_ia.py) de 3 prédicats jusque-là « inconnus » :
+  - `ByTargetAliveState` → `{vivant, place, inverse}` : l'allié à la place n de la formation, comptée depuis la gauche, ou depuis la droite si HighestFirst. Sert aux balayages gauche / droit du Rockeur rebelle et de l'Avant-garde.
+  - `ByCompareModifierValue` → `{couches}`.
+  - `ByTargetListAny` → `{liste, listeMod, sans}`.
+- **Interpréteur** (ia-ennemi.js) : évalue ces trois prédicats, avec ctx.vivant / couches / listeMod.
+- **Contexte du simulateur** (battle.js iaDuJeu) :
+  - marqueurs de phase `…_Phase1/2` lus sur e.phase (Zandar) ;
+  - OneMore aussi sur ModifierOwnerEntity (Demoiselle des vagues) ;
+  - Dévoration en cours (Rejeton) ;
+  - victimes « Ate » (devorePar).
+- **États posés par les compétences** (`ETATS_IA`) :
+  - Sam : Combustion secondaire, de Skill04 jusqu'à la Rupture ;
+  - Murata : Skill06 chargé à l'entrée en phase 2, consommé par Skill06 ou annulé par la Rupture ;
+  - Rôdeur brûlant : Skill01 jusqu'à la Rupture, puis une attaque de recharge ;
+  - Rockeur rebelle : marque de niveau, de Skill03 jusqu'à Skill04 ou la Rupture ;
+  - Démon corrodé : charge complète après 3 Skill03, consommée par Skill05 ;
+  - Projection de la mort : Crépuscule, de Skill04 jusqu'à Skill05 ou la Rupture.
+- **Laissés à faux, et pourquoi** :
+  - Ombre en décomposition : la branche « Accelerate » est du code mort (AIFlag 7 jamais posé).
+  - Entité transcendantale : MuteDirtyHP n'est posé par aucune configuration.
+  - Avant-garde : 314070 est un crochet propre à Castorice.
+  - Envoyée spectrale : Mandat en attente, qui dépend de l'état Réverbération / Forte réverbération, non simulé.
+  - Guide de la putréfaction : joué par son modèle dédié.
+- **Incertains** : seuil de passage de phase de Zandar (valeur dynamique non résolue) ; Sam qui perd la Combustion aux drapeaux 3-4 ; énergie de fusion de Sam non suivie.
+- Mémoire du chaos du 14 décembre (1037 « Écho des ténèbres », jusqu'au 25 janvier) : déjà extraite. Le dernier dépôt de données du jeu (1er décembre) ne change que BattleTargetConfig.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 - **Comptes Supabase** (modèle : dépôt Funkyll7/tournoi-2v2, `db.js`, `supabase-discord.sql`) : connexion Discord (`signInWithOAuth`), table `comptes (user_id uuid pk → auth.users, data jsonb, maj timestamptz)` en RLS `user_id = auth.uid()`, mode local inchangé sans connexion. Remplace la synchro GitHub (jeton en localStorage, `data/compte.json` lisible dans un dépôt public). Question ouverte : nouveau projet Supabase ou celui du tournoi.
 - **HoYoLAB** (d'après genshin.py, seriaati, 2026-12-14) : `https://bbs-api-os.hoyolab.com/game_record/hkrpg/api/` + `avatar/info?need_wiki=true` (tous les persos : niveau, eidolons, traces, cône, 6 reliques et sous-stats), `challenge` (MoC), `challenge_story` (PF), `challenge_boss` (Ombre), `challenge_peak` (Arbitrage) ; paramètres `role_id`, `server` ; en-tête DS (sel international `6s25p5ox5y14umn1p61aqyyvbvvl3lrt`, md5 de `salt=…&t=…&r=…`) ; cookies `ltoken_v2` + `ltuid_v2`. Pas d'appel direct depuis le navigateur (CORS, cookies) → fonction Edge Supabase qui garde les cookies chiffrés. Risques : API non officielle, captcha (retcode 1034) possible depuis un serveur. Non testé (réseau du bac à sable sans accès à hoyolab.com). Garder Mihomo en secours.

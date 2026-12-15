@@ -1,11 +1,17 @@
 {
-  "version": "1.77.0",
+  "version": "1.78.0",
   "date": "2026-12-15",
   "notes": [
-    "Victoire = toutes les étoiles (3 en Normale, 4 en Stellaire) ; sinon la meilleure répartition possible",
-    "Améliorations proposées sans nouveau perso : niveaux, traces, compétences, sous-stats de reliques"
+    "IA des boss : prédicats du jeu manquants (place dans la formation, cumuls, listes de cibles, modificateurs d'état)"
   ],
   "historique": [
+    {
+      "version": "1.78.0",
+      "date": "2026-12-15",
+      "notes": [
+        "IA des boss : prédicats du jeu manquants (place dans la formation, cumuls, listes de cibles, modificateurs d'état)"
+      ]
+    },
     {
       "version": "1.77.0",
       "date": "2026-12-15",
