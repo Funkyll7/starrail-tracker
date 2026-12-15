@@ -286,7 +286,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
   const objectifs = objectifsDe(MODE, stell ? parties[0].niv : etage);
   const et = res ? res.etoiles : [false, false, false];
   const panneau = h("div", { class: "salle-panneau" },
-    h("h3", {}, etage.etage === 99 ? `${saison.nom} — nœud stellaire` : MODE === "ombre" || MODE === "arbitrage" ? `${saison.nom} — ${etage.nom}` : `${saison.nom} — étage ${numEtage(etage)}` + (stell ? " · nœud stellaire" : "")),
+    h("h3", {}, etage.etage === 99 ? `${saison.nom} — nœud stellaire` : MODE === "ombre" || MODE === "arbitrage" ? `${saison.nom} — ${etage.nom}` : `${saison.nom} — étage ${numEtage(etage)}` + (stell ? " · Stellaire (3 nœuds)" : "")),
     ...(etage.particularites || []).map((x) => h("p", { class: "fiche-buff" }, h("b", {}, `${x.nom} : `), x.texte)),
     etage.buff ? h("p", { class: "fiche-buff" }, etage.buff.texte) : saison.buff ? h("p", { class: "fiche-buff" }, saison.buff.texte) : null,
     h("h4", {}, "Objectifs"),
@@ -294,7 +294,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
     h("div", { class: "fiche-config" }, h("h4", {}, "Configuration de l'équipe"),
       h("label", { class: "fiche-stats" }, h("span", {}, "Stats : "), selectStats(() => { etat.res = {}; redessiner(); })),
       dernier ? h("label", { class: "interrupteur fiche-stellaire" }, h("input", { type: "checkbox", role: "switch", checked: stell,
-        onchange: (e) => { etat.stellaire = e.target.checked; etat.place = null; redessiner(); } }), h("span", {}, "Nœud stellaire")) : null),
+        onchange: (e) => { etat.stellaire = e.target.checked; etat.place = null; redessiner(); } }), h("span", {}, "Stellaire (3 nœuds)")) : null),
     lignes,
     h("div", { class: "fiche-actions" }, btnSim,
       res ? h("span", { class: "fiche-total" }, `Total : ${MODE === "fiction" || MODE === "ombre" ? `${Math.round(res.total).toLocaleString("fr-FR")} points` : `${res.total} cycle(s)`} · ${res.etoiles.filter(Boolean).length} ✦`) : null),
@@ -354,11 +354,16 @@ function dessinerOmbre(ctx, corps, D) {
   const etages = (saison.etages || []).filter((e) => e.etage !== 99).sort((a, b) => numEtage(a) - numEtage(b));
   const etage = etages.find((e) => e.id === etat.diff) || etages[etages.length - 1];
   etat.diff = etage.id;
-  const parties = moitiesDe("ombre", saison, etage, "normal");
+  // Difficulté Stellaire : les 2 nœuds restent et le nœud supplémentaire s'ajoute (3 nœuds), comme dans la fiche.
+  const sup = (saison.etages || []).find((e) => e.etage === 99);
+  const dernier = sup && (sup.apres === etage.id || (!sup.apres && etage === etages[etages.length - 1]));
+  const stell = !!(dernier && etat.stellaire);
+  const parties = moitiesDe("ombre", saison, etage, stell ? "stellaire" : "normal");
   const boss = parties.map((p) => teteMoitie(p.moitie, D.ennemis));
-  const res = etat.res[cleEtage(saison, etage)];
+  const cleV = cleEtage(saison, etage) + (stell ? "|s" : "");
+  const res = etat.res[cleV];
   const compte = ctx.compte;
-  const eq = etat.equipes[cleEtage(saison, etage)] || [];
+  const eq = etat.equipes[cleV] || [];
   const grand = (e, cote) => {
     const src = e && urlMonstre(e.icone);
     return h("div", { class: `ombre-boss ombre-boss-${cote}` }, src ? h("img", { src, alt: e.nom, referrerpolicy: "no-referrer", onerror: (ev) => ev.currentTarget.remove() }) : null);
@@ -369,14 +374,16 @@ function dessinerOmbre(ctx, corps, D) {
     return h("button", { type: "button", class: "ombre-noeud", onclick: () => { etat.etage = etage.id; redessiner(); } },
       portrait(e),
       h("div", { class: "ombre-noeud-centre" },
-        h("span", { class: "ombre-noeud-titre" }, `Nœud ${k + 1}`),
+        h("span", { class: "ombre-noeud-titre" }, `Nœud ${k + 1}${p.supplementaire ? " · Stellaire" : ""}`),
         h("span", { class: "ombre-noeud-equipe" }, (eq[k] || []).filter(Boolean).map((id) => compte && compte.personnages[id] ? h("span", { class: "mini-perso", title: compte.personnages[id].nom }, compte.personnages[id].nom.slice(0, 2)) : null))),
       h("span", { class: "ombre-noeud-score" }, r ? String(Math.round(r.points.med)) : "—"),
       h("span", { class: "ombre-noeud-bas" }, r ? (r.victoire >= 0.5 ? "✔ Vaincu" : "Non vaincu") : "Pas encore simulé", h("span", {}, "Configurer ›")));
   };
   const scene = h("section", { class: "salle salle-ombre" },
     grand(boss[0], "g"), grand(boss[1], "d"),
-    h("div", { class: "ombre-haut" }, h("span", { class: "salle-surtitre" }, "Fantômes de l'apocalypse"), menuSaisons(D, saison, redessiner)),
+    h("div", { class: "ombre-haut" }, h("span", { class: "salle-surtitre" }, "Fantômes de l'apocalypse"), menuSaisons(D, saison, redessiner),
+      dernier ? h("label", { class: "interrupteur fiche-stellaire" }, h("input", { type: "checkbox", role: "switch", checked: stell,
+        onchange: (e) => { etat.stellaire = e.target.checked; etat.place = null; redessiner(); } }), h("span", {}, "Stellaire (3 nœuds)")) : null),
     h("div", { class: "ombre-centre" },
       iconeJeu(D, "ombre", "ombre-embleme-img") || h("span", { class: "ombre-embleme", "aria-hidden": "true" }, "⧗"),
       h("h2", { class: "salle-titre" }, saison.nom),

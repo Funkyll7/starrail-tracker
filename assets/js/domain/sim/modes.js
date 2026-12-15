@@ -86,7 +86,7 @@ const ABANDON_RAPPORT = 1 / 3; // abandon sous le tiers ; 1/2 écartait à tort 
  */
 export function poserCoupure(av, ref = null) {
   AV_COUPURE = av;
-  const ok = Number.isFinite(av) && ref && ref.traj && ref.traj.length > 2 && ref.av > 0;
+  const ok = ref && ref.traj && ref.traj.length > 2 && ref.av > 0;
   poserAbandon(ok ? ABANDON_POINTS.map((f) => ({ t: f * ref.av, p: ABANDON_RAPPORT * avanceeA(ref.traj, f * ref.av) })).filter((x) => x.p > 0) : null);
 }
 /** Fiction pure : 40 000 points par moitié au plus ; une fois plafonnée, seule l'AV départage → coupure possible. */
@@ -336,7 +336,66 @@ function contexteMode({ mode, saison, niv, difficulte = "normal", personnages, D
  */
 export function chercherEquipesMode(args) {
   const parties = moitiesDe(args.mode, args.saison, args.niv, args.difficulte);
-  return combinerEquipesMode(args, parties.map((_, k) => chercherPartieMode(args, k)));
+  const candidats = parties.map((_, k) => chercherPartieMode(args, k));
+  let trouvees = combinerEquipesMode(args, candidats);
+  for (let tour = 0; tour < 3; tour++) {
+    const taches = reequilibrages(args.mode, candidats, trouvees, tour);
+    if (!taches.length) break;
+    for (const t of taches) fusionnerCandidats(candidats, t.k, chercherPartieMode({ ...args, exclus: [...(args.exclus || []), ...t.exclus], amorces: t.amorces }, t.k));
+    const avant = trouvees.equipes.filter((e) => e.gagne).length;
+    trouvees = combinerEquipesMode(args, candidats);
+    if (trouvees.equipes.every((e) => e.gagne)) break;
+    void avant;
+  }
+  return trouvees;
+}
+
+/**
+ * Répartition entre nœuds (gagner partout d'abord). Les nœuds cherchent d'abord chacun de leur côté ; si la
+ * combinaison sans doublon laisse un nœud perdu alors qu'il a des équipes gagnantes, ce sont les autres nœuds qui
+ * lui ont pris ses persos clés. Recherches ciblées :
+ *   - le nœud perdu, sans les persos des autres nœuds (sa meilleure équipe avec ce qui reste) ;
+ *   - chaque autre nœud, sans les persos des 2 meilleures équipes gagnantes du nœud perdu (on lui laisse la place).
+ * Renvoie [{ k, exclus }] (vide si tout est gagné ou si le nœud perdu ne gagne avec aucune équipe).
+ */
+export function reequilibrages(mode, candidats, trouvees, tour = 0) {
+  // tour 0 : chaque nœud perdu, sans les persos des autres (souvent suffisant, une seule recherche) ;
+  // tour 1 : les autres nœuds libèrent la meilleure équipe gagnante du nœud perdu ; tour 2 : la suivante.
+  const eqs = (trouvees && trouvees.equipes) || [];
+  const taches = [];
+  const vu = new Set();
+  const ajouter = (k, exclus) => {
+    const ex = [...new Set(exclus)].sort();
+    const cle = `${k}|${ex.join(",")}`;
+    if (vu.has(cle)) return;
+    vu.add(cle);
+    const exS = new Set(ex);
+    const amorces = (candidats[k] || []).filter((c) => !c.membres.some((x) => exS.has(x))).slice(0, 8).map((c) => c.membres);
+    taches.push({ k, exclus: ex, amorces });
+  };
+  eqs.forEach((e, k) => {
+    if (e.absent) { if (tour === 0) ajouter(k, eqs.flatMap((x, j) => (j === k ? [] : x.membres))); return; }
+    if (gagneNote(mode, e.note)) return;
+    // 1er tour : la meilleure équipe gagnante du nœud perdu ; 2e tour : la suivante (persos différents).
+    const toutes = (candidats[k] || []).filter((c) => gagneNote(mode, c.note));
+    if (!toutes.length) return; // ce nœud ne gagne avec aucune équipe : rien à libérer
+    if (tour === 0) return ajouter(k, eqs.flatMap((x, j) => (j === k ? [] : x.membres)));
+    const gagnantes = toutes.slice(tour - 1, tour);
+    for (const g of gagnantes) eqs.forEach((_, j) => {
+      if (j !== k) ajouter(j, [...g.membres, ...eqs.flatMap((x, i) => (i === j || i === k ? [] : x.membres))]);
+    });
+  });
+  return taches;
+}
+
+/** Ajoute les équipes trouvées aux candidats d'un nœud (sans doublon, la meilleure note gardée). */
+export function fusionnerCandidats(candidats, k, nouvelles) {
+  const vus = new Map((candidats[k] || []).map((c) => [c.membres.slice().sort().join(","), c]));
+  for (const c of nouvelles || []) {
+    const cle = c.membres.slice().sort().join(",");
+    if (!vus.has(cle) || vus.get(cle).note < c.note) vus.set(cle, c);
+  }
+  candidats[k] = [...vus.values()].sort((a, b) => b.note - a.note).slice(0, 150);
 }
 
 /**
@@ -350,7 +409,7 @@ export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
   //     prometteurs d'abord, arrêt à la date `fin` (temps limite) ;
   //  3. confirmation : les 12 meilleures équipes rejouées en `nConfirme` combats (la note retenue).
   // `parts` = [i, n] : ce worker ne prend qu'un départ sur n (répartition d'une partie sur plusieurs workers).
-  const { budget = Infinity, largeur = 18, nCrible = 1, nConfirme = 4, fin = Infinity, parts = [0, 1], surMieux = null } = args;
+  const { budget = Infinity, largeur = 18, nCrible = 1, nConfirme = 4, fin = Infinity, parts = [0, 1], surMieux = null, amorces = [] } = args;
   const C = contexteMode(args, budgetK || budget);
   const ids = idsK || C.ids;
   const b = budgetK || budget;
@@ -360,10 +419,16 @@ export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
   // Coupure : 10 % au-delà de l'AV de la meilleure équipe gagnante déjà vue (chaos, arbitrage, ombre).
   let coupure = Infinity;
   let ref = null;
+  let refPerdante = 0;
   const evaluer = (m) => {
     const r = C.evaluer(m, k, nCrible, {}, coupure, ref);
     if (referenceCoupure(args.mode, r.r) && r.r.av.moy * 1.1 + 30 < coupure) {
       coupure = r.r.av.moy * 1.1 + 30;
+      ref = { av: r.r.av.moy, traj: r.r.traj };
+    } else if (!Number.isFinite(coupure) && r.r && r.r.traj && r.r.av && (!refPerdante || r.note > refPerdante)) {
+      // Pas encore de gagnante (nœud très dur, répartition avec exclusions) : la meilleure défaite sert de référence
+      // à l'abandon (pas à la coupure) — un essai sous le tiers de son avancée au même instant ne la dépassera pas.
+      refPerdante = r.note;
       ref = { av: r.r.av.moy, traj: r.r.traj };
     }
     evals += 1;
@@ -372,8 +437,11 @@ export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
   };
   const prior = new Map();
   const noter = (r) => { for (const x of r.membres) if (!prior.has(x) || prior.get(x) < r.note) prior.set(x, r.note); };
-  // 1. criblage des départs
-  const deps = departsDivers(ids).filter((_, i) => i % parts[1] === parts[0]);
+  // 1. criblage des départs. Amorces (répartition entre nœuds) : équipes déjà connues et permises, jouées d'abord
+  // pour fixer tout de suite une référence gagnante (coupure et abandon) au lieu de jouer des défaites complètes.
+  const permis = new Set(ids);
+  const amorcesOk = parts[0] === 0 ? amorces.filter((m) => m.length === 4 && m.every((x) => permis.has(x))) : [];
+  const deps = [...amorcesOk, ...departsDivers(ids).filter((_, i) => i % parts[1] === parts[0])];
   const notes = [];
   for (const dep of deps) {
     if (evals >= b || !temps()) break;
@@ -412,26 +480,43 @@ export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
 }
 
 /** Étape 1b : meilleure combinaison d'équipes sans perso en double, à partir des candidats de chaque partie. */
-export function combinerEquipesMode(args, candidats) {
+export function combinerEquipesMode(args, candidats, { absents = false } = {}) {
   const parties = moitiesDe(args.mode, args.saison, args.niv, args.difficulte);
   const ids = vivier(args.personnages, args.exclus || []);
   const budget = args.budget || Infinity;
   let best = null;
-  const rec = (k, pris, acc, note) => {
+  // Gagner partout d'abord : chaque nœud gagné vaut plus que n'importe quel écart de note (valeur()), puis la
+  // somme des notes départage. Séparation et évaluation : on coupe une branche qui ne peut plus dépasser la meilleure.
+  const tries = candidats.map((l) => (l || []).slice().sort((a, b) => valeur(args.mode, b.note) - valeur(args.mode, a.note)));
+  const maxReste = new Array(parties.length + 1).fill(0);
+  for (let k = parties.length - 1; k >= 0; k--) maxReste[k] = maxReste[k + 1] + (tries[k][0] ? valeur(args.mode, tries[k][0].note) : 0);
+  const rec = (k, pris, acc, score) => {
     if (k === parties.length) {
-      if (!best || note > best.note) best = { note, equipes: acc.slice() };
+      if (!best || score > best.score) best = { score, note: acc.reduce((t, c) => t + c.note, 0), equipes: acc.slice() };
       return;
     }
-    for (const c of candidats[k]) {
+    if (best && score + maxReste[k] <= best.score) return;
+    for (const c of tries[k]) {
+      if (best && score + valeur(args.mode, c.note) + maxReste[k + 1] <= best.score) break; // liste triée : la suite est pire
       if (c.membres.some((x) => pris.has(x))) continue;
-      const p2 = new Set(pris);
-      for (const x of c.membres) p2.add(x);
+      for (const x of c.membres) pris.add(x);
       acc.push(c);
-      rec(k + 1, p2, acc, note + c.note);
+      rec(k + 1, pris, acc, score + valeur(args.mode, c.note));
+      acc.pop();
+      for (const x of c.membres) pris.delete(x);
+    }
+    // absents : un nœud peut rester sans équipe (aucun candidat compatible) ; la répartition le cherchera ensuite
+    // dans les workers, au lieu du repli glouton sur le fil principal (qui bloquait la page).
+    if (absents) {
+      acc.push(ABSENT);
+      rec(k + 1, pris, acc, score - 1e9);
       acc.pop();
     }
   };
   rec(0, new Set(), [], 0);
+  if (best && best.equipes.some((c) => c === ABSENT)) {
+    return { parties: parties.length, equipes: best.equipes.map((c) => (c === ABSENT ? { membres: [], note: -Infinity, gagne: false, absent: true } : { membres: c.membres, note: c.note, gagne: gagneNote(args.mode, c.note) })) };
+  }
   if (!best) {
     // Repli glouton : la moitié 1 prend sa meilleure équipe, les suivantes cherchent parmi les persos restants.
     const pris = new Set();
@@ -452,7 +537,21 @@ export function combinerEquipesMode(args, candidats) {
     if (acc.length === parties.length) best = { note, equipes: acc };
   }
   if (!best) return { parties: parties.length, equipes: [], message: "Pas assez de persos simulables pour former des équipes distinctes." };
-  return { parties: parties.length, equipes: best.equipes.map((c) => ({ membres: c.membres, note: c.note })) };
+  return { parties: parties.length, equipes: best.equipes.map((c) => ({ membres: c.membres, note: c.note, gagne: gagneNote(args.mode, c.note) })) };
+}
+
+/** Le nœud est-il gagné, d'après la note de noteMoitie() ? Chaos / Arbitrage : victoire ; Ombre : boss vaincu
+ * (2 000 points de PV + l'AV restante) ; Fiction pure : 40 000 points atteints. */
+const ABSENT = { membres: [], note: -1e9 };
+
+export function gagneNote(mode, note) {
+  if (mode === "fiction") return note >= PLAFOND_FICTION;
+  if (mode === "ombre") return note > 2000;
+  return note >= 1000;
+}
+/** Valeur d'une équipe pour la répartition : un nœud gagné compte plus que tout écart de note. */
+export function valeur(mode, note) {
+  return (gagneNote(mode, note) ? 1e7 : 0) + note;
 }
 
 /** Étape 2 (parallélisable) : équipement d'UN perso d'une équipe trouvée, coéquipiers fixés. */

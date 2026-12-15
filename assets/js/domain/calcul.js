@@ -10,7 +10,7 @@ import { equipePourSim, globauxDuCompte } from "./sim/profils.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
-import { meilleuresEquipes, moitiesDe, combinerEquipesMode } from "./sim/modes.js";
+import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats } from "./sim/modes.js";
 
 let worker = null;
 let compteur = 0;
@@ -199,7 +199,8 @@ export const BUDGET_MODE_MS = 17500; // recherche « rapide », tout compris
 // seulement contre un blocage). Elle tient en peu de temps grâce à la coupure en AV (modes.js poserCoupure).
 export const BUDGET_APPROFONDI_MS = 180000;
 const LARGEUR_APPROFONDIE = Infinity; // rapide : équipes (≈ 60 % du temps), équipement (≈ 30 %), simulation finale
-const PART_EQUIPES = 0.6;
+const PART_EQUIPES = 0.45; // recherche de chaque nœud (rapide)
+const PART_REEQUILIBRAGE = 0.6; // … puis répartition entre nœuds si l'un reste perdu
 const PART_EQUIPEMENT = 0.9;
 
 /** Exécute des tâches { type, data } sur un groupe de workers ; rend les résultats dans l'ordre. */
@@ -283,8 +284,31 @@ export async function simulerMode(data, progres = () => {}) {
     });
     const tEq = Date.now();
     definirGlobaux(globauxDuCompte(propre.personnages)); // repli glouton éventuel sur ce fil
-    const trouvees = combinerEquipesMode(propre, candidats);
+    let trouvees = combinerEquipesMode(propre, candidats, { absents: true });
+    let reparti = false;
     if (!trouvees.equipes.length) return trouvees;
+    // Gagner partout d'abord : si un nœud reste perdu faute de persos (pris par un autre nœud), recherches ciblées
+    // avec exclusions (modes.js reequilibrages), puis nouvelle combinaison. Deux tours au plus.
+    const finReeq = profond ? t0 + BUDGET : Math.max(t0 + BUDGET * PART_REEQUILIBRAGE, Date.now() + 2500);
+    const tReeq = Date.now();
+    for (let tour = 0; tour < 3 && Date.now() < finReeq; tour++) {
+      const taches = reequilibrages(propre.mode, candidats, trouvees, tour);
+      if (!taches.length) break;
+      progres({ etape: "répartition entre nœuds", fait: 0, total: taches.length });
+      // Chaque recherche ciblée répartie sur plusieurs workers s'il y a plus de cœurs que de recherches.
+      const parT = Math.max(1, Math.floor(pool.length / taches.length));
+      const sous = taches.flatMap((t) => Array.from({ length: parT }, (_, i) => ({ t, i })));
+      const res = await executerSur(pool, sous.map(({ t, i }) => ({ type: "mode-partie", data: { ...propre, k: t.k, exclus: [...(propre.exclus || []), ...t.exclus], amorces: t.amorces, parts: [i, parT], fin: finReeq, ...(profond ? { largeur: LARGEUR_APPROFONDIE } : {}) } })),
+        (f, t) => progres({ etape: "répartition entre nœuds", fait: f, total: t }));
+      sous.forEach(({ t }, i) => fusionnerCandidats(candidats, t.k, res[i]));
+      const avant = trouvees.equipes.filter((e) => e.gagne).length;
+      trouvees = combinerEquipesMode(propre, candidats, { absents: true });
+      if (trouvees.equipes.filter((e) => e.gagne).length > avant) reparti = true;
+      if (trouvees.equipes.every((e) => e.gagne)) break;
+    }
+    if (trouvees.equipes.some((e) => e.absent)) trouvees = combinerEquipesMode(propre, candidats); // dernier recours : repli glouton
+    if (!trouvees.equipes.length) return trouvees;
+    const tEquipDebut = Date.now();
     let choix = [];
     if (propre.inventaire) {
       const fin = profond ? t0 + BUDGET : t0 + BUDGET * PART_EQUIPEMENT;
@@ -297,8 +321,8 @@ export async function simulerMode(data, progres = () => {}) {
     const tEquip = Date.now();
     progres({ etape: "simulation finale", fait: 0, total: 1 });
     const [res] = await executerSur(pool.slice(0, 1), [{ type: "mode-finir", data: { ...propre, trouvees, choix } }]);
-    return { ...res, duree: Date.now() - t0, workers: pool.length, profondeur: profond ? "approfondie" : "rapide",
-      phases: { equipes: tEq - t0, equipement: tEquip - tEq, finale: Date.now() - tEquip } };
+    return { ...res, duree: Date.now() - t0, workers: pool.length, reparti, profondeur: profond ? "approfondie" : "rapide",
+      phases: { equipes: tEq - t0, combinaison: tReeq - tEq, repartition: tEquipDebut - tReeq, equipement: tEquip - tEquipDebut, finale: Date.now() - tEquip, autre: (tReeq - tEq) } };
   } finally {
     for (const w of pool) w.terminate();
   }

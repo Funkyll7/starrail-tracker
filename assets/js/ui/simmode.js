@@ -116,7 +116,7 @@ function rendreResultat(ctx, modeId, etage, r) {
     const x = e.resultat;
     const v = enPoints ? x.points : x.cycles;
     const carte = h("article", { class: "carte-equipe-mode" },
-      h("header", {}, h("b", {}, e.supplementaire ? "Nœud supplémentaire" : r.equipes.length > 1 ? `Moitié ${e.moitie}` : "Équipe"),
+      h("header", {}, h("b", {}, e.supplementaire ? `Nœud ${e.moitie || r.equipes.length} · Stellaire` : r.equipes.length > 1 ? `Nœud ${e.moitie}` : "Équipe"),
         h("span", { class: "aide" }, enPoints ? (e.buffPF ? ` · bénédiction : ${{ fan: "Fan de devinettes", delire: "Délire", euphorie: "Euphorie" }[e.buffPF]}` : "") : ` · victoire ${Math.round(x.victoire * 100)} %${e.buffRoi ? ` · bénédiction du Roi : ${e.buffRoi}` : ""}`)),
       h("div", { class: "portraits" }, ...e.membres.map((id) => {
         const p = ctx.compte.personnages[id];
@@ -141,8 +141,10 @@ function rendreResultat(ctx, modeId, etage, r) {
   }
   const etoiles = etoilesVisees(modeId, objectifs, r);
   if (etoiles) div.append(h("p", { class: "etoiles-mode" }, etoiles));
+  if (r.reparti) div.append(h("p", { class: "aide" }, "✔ Persos redistribués entre les nœuds : un nœud restait perdu parce qu'un autre lui prenait ses persos clés. Priorité : gagner partout, puis le meilleur score."));
+  else if (r.equipes && r.equipes.some((e) => e.resultat && e.resultat.victoire < 0.5)) div.append(h("p", { class: "aide" }, "Un nœud reste perdu : aucune répartition des persos du compte ne le gagne en simulation."));
   if (r.duree) {
-    const ph = r.phases ? ` (équipes ${nb(r.phases.equipes / 1000, 1)} s, équipement ${nb(r.phases.equipement / 1000, 1)} s, simulation finale ${nb(r.phases.finale / 1000, 1)} s)` : "";
+    const ph = r.phases ? ` (équipes ${nb(r.phases.equipes / 1000, 1)} s${r.phases.repartition > 50 ? `, répartition entre nœuds ${nb(r.phases.repartition / 1000, 1)} s` : ""}${r.phases.autre > 300 ? `, divers ${nb(r.phases.autre / 1000, 1)} s` : ""}, équipement ${nb(r.phases.equipement / 1000, 1)} s, simulation finale ${nb(r.phases.finale / 1000, 1)} s)` : "";
     const quoi = r.profondeur === "approfondie"
       ? "recherche approfondie : chaque perso essayé à chaque place, puis tous les sets de reliques, planaires et cônes de chaque perso croisés"
       : "recherche rapide : équipes, puis sets de reliques, planaires et cônes de chaque perso (5 meilleurs croisés)";

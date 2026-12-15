@@ -1214,6 +1214,16 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Page complète en approfondie (2 cœurs) : chaos 21 s, arbitrage 26 s, fiction 36 s, ombre 47 s (équipes 31 s, équipement 12 s, finale 3 s). Le temps se divise avec les cœurs (une partie peut être répartie sur plusieurs workers). La rapide profite aussi de la coupure : Chaos 12 trouve maintenant une équipe à 2 cycles (9 avant).
 - Correction de la note 1.74.0 : les « 41 s sur les 4 modes » étaient 4 mesures du chaos (le script de test ne changeait pas de mode).
 
+### 1.76.0 — gagner partout d'abord, et la Stellaire à 3 nœuds partout
+- **Priorité : gagner tous les nœuds.** La combinaison des équipes sans doublon (combinerEquipesMode) classe d'abord par nombre de nœuds gagnés, puis seulement par la somme des notes. Gagné = victoire (chaos, arbitrage), boss vaincu (ombre, > 2 000 points), 40 000 points (fiction). La recherche est exacte, avec élagage par borne.
+- **Répartition entre nœuds** (modes.js reequilibrages, dans les workers) : si un nœud reste perdu alors qu'il gagne avec certaines équipes, on lance des recherches ciblées. 1er tour : ce nœud sans les persos des autres. 2e tour : les autres nœuds sans les persos de sa meilleure équipe gagnante. 3e tour : idem avec la suivante. Les équipes connues et permises servent d'amorces, pour avoir tout de suite une référence. Quand aucune équipe ne gagne, la meilleure défaite sert de référence à l'abandon. Un nœud sans équipe compatible est cherché ainsi au lieu du repli glouton sur le fil principal, qui bloquait la page 11 s.
+- Exemple, Ombre 3023 Stellaire : avant, nœud 3 perdu (Phainon/Aventurine/Cérydra/Pela). Après : 3 nœuds gagnés, 3 719 / 2 407 / 3 101 points. Approfondie en 83 s sur 2 cœurs (équipes 37 s, répartition 29 s) ; rapide en 18 s.
+- **Stellaire = les 2 nœuds de l'étage + le nœud supplémentaire** (3 équipes) :
+  - Données (Base / page du mode) : l'étage 99 ne figure plus dans la liste des étages. Un choix Normale / « Stellaire (3 nœuds) » affiche les nœuds 1 et 2 puis le nœud 3 (cycles, objectifs, effet, ennemis). La simulation suit ce choix.
+  - Fantômes : interrupteur « Stellaire (3 nœuds) » sur la vue d'ensemble (cartes Nœud 1, 2, 3).
+  - Libellés : « Nœud n » au lieu de « Moitié n ».
+- La durée de la répartition entre nœuds s'affiche avec les autres phases.
+
 ## 9. Limites connues
 ### À vérifier en jeu (valeurs retenues le 2026-12-14, sources contradictoires)
 - Énergie de la compétence d'Asta et de Sampo : 30 au total (6 par coup × 5) gardé.

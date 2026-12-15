@@ -1,13 +1,19 @@
 {
-  "version": "1.75.0",
+  "version": "1.76.0",
   "date": "2026-12-15",
   "notes": [
-    "Approfondie : chaque perso essayé à chaque place, tous les équipements croisés, sans limite de temps",
-    "Coupure en AV réparée en Mémoire du chaos (elle n'agissait pas) et ajoutée à l'Ombre (Guide), à la Fiction (une fois plafonnée) et entre bénédictions",
-    "Abandon progressif : un essai à moins du tiers de l'avancée de la meilleure équipe au même instant s'arrête",
-    "Durée par phase affichée sous le résultat"
+    "Gagner partout d'abord : répartition des persos entre les nœuds (recherches ciblées avec exclusions)",
+    "Stellaire = les 2 nœuds + le nœud supplémentaire, partout (Données, Fantômes) ; le nœud supplémentaire n'est plus un étage à part"
   ],
   "historique": [
+    {
+      "version": "1.76.0",
+      "date": "2026-12-15",
+      "notes": [
+        "Gagner partout d'abord : répartition des persos entre les nœuds (recherches ciblées avec exclusions)",
+        "Stellaire = les 2 nœuds + le nœud supplémentaire, partout (Données, Fantômes) ; le nœud supplémentaire n'est plus un étage à part"
+      ]
+    },
     {
       "version": "1.75.0",
       "date": "2026-12-15",

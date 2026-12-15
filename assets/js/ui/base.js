@@ -102,13 +102,24 @@ async function rendreModes(ctx, corps, fixe = null) {
       saisons.map((s) => h("option", { value: s.id, selected: s.id === saison.id },
         `${s.nom}${s.dates ? ` (${dateCourte(s.dates.debut)} → ${dateCourte(s.dates.fin)})` : ""}${s === actuelle ? " — en cours" : ""}`)))));
 
-  const etages = saison.etages || saison.niveaux || [];
-  // Par défaut : le dernier étage « normal » (pas le nœud supplémentaire).
-  const etage = etages.find((e) => e.id === etat.etage) || etages.filter((e) => e.etage !== 99).pop() || etages[etages.length - 1];
+  // Le nœud supplémentaire (étage 99) n'est pas un étage à part : c'est le 3e nœud de la difficulté Stellaire, qui
+  // garde les deux nœuds de l'étage. Il n'apparaît donc pas dans la liste, seulement via « Stellaire ».
+  const tous = saison.etages || saison.niveaux || [];
+  const sup = mode.id !== "arbitrage" ? tous.find((e) => e.etage === 99) : null;
+  const etages = sup ? tous.filter((e) => e.etage !== 99) : tous;
+  const etage = etages.find((e) => e.id === etat.etage) || etages[etages.length - 1];
+  const stellairePossible = !!(sup && etage && (sup.apres ? sup.apres === etage.id : etage === etages[etages.length - 1]));
+  const stell = stellairePossible && etat.difficulteVue === "stellaire";
   if (etage) etat.etage = etage.id;
   sel.append(h("label", { class: "champ" }, h("span", { class: "champ-label" }, mode.id === "arbitrage" ? "Niveau" : "Étage"),
     h("select", { onchange: (e) => { etat.etage = Number(e.target.value); ctx.rafraichir(); } },
       etages.map((e) => h("option", { value: e.id, selected: e === etage }, e.nom)))));
+  if (stellairePossible) sel.append(h("div", { class: "champ" }, h("span", { class: "champ-label" }, "Difficulté"),
+    h("div", { class: "segment", role: "group", "aria-label": "Difficulté" }, ...["normal", "stellaire"].map((d) => h("button", {
+      type: "button", "aria-selected": String((stell ? "stellaire" : "normal") === d),
+      title: d === "stellaire" ? "Les 2 nœuds de l'étage + le nœud supplémentaire (3 équipes)" : "",
+      onclick: () => { etat.difficulteVue = d; ctx.rafraichir(); },
+    }, d === "normal" ? "Normale" : "Stellaire (3 nœuds)")))));
 
   const s = h("section", { class: "bloc" });
   if (saison.buff) s.append(blocBuff("Buff de la saison", saison.buff));
@@ -137,7 +148,21 @@ async function rendreModes(ctx, corps, fixe = null) {
     for (const p of etage.particularites || []) s.append(blocBuff("Particularité", p));
     const moities = etage.moities || [{ faiblesses: etage.faiblesses, vagues: etage.vagues, niveau: etage.niveau }];
     s.append(h("div", { class: `donnees-moities${moities.length > 1 ? " deux" : ""}` },
-      moities.map((m, i, l) => blocMoitie(l.length > 1 ? `Équipe ${i + 1} — moitié ${i + 1}` : "Ennemis", m, ennemis))));
+      moities.map((m, i, l) => blocMoitie(l.length > 1 ? `Nœud ${i + 1}` : "Ennemis", m, ennemis))));
+    if (stell) {
+      // Difficulté Stellaire : les 2 nœuds ci-dessus restent, le nœud supplémentaire s'ajoute (3 équipes, réserve commune).
+      s.append(h("h3", {}, `Nœud ${moities.length + 1} — nœud supplémentaire (Stellaire)`),
+        h("div", { class: "donnees-puces" },
+          sup.cycles ? h("span", { class: "puce", title: "Réserve de cycles de la difficulté Stellaire" }, `⏱ ${sup.cycles} cycles max (3 nœuds)`) : null,
+          sup.score ? h("span", { class: "puce" }, `◎ ${nb(sup.score)} pts`) : null));
+      if (sup.objectifs && sup.objectifs.length) s.append(h("ul", { class: "donnees-objectifs", "aria-label": "Objectifs Stellaire" },
+        sup.objectifs.map((o) => h("li", {}, h("span", { class: "obj-etoile", "aria-hidden": "true" }, "★"), String(o)))));
+      if (sup.buff && sup.buff.texte) s.append(blocBuff("Effet du nœud supplémentaire", sup.buff));
+      for (const p of sup.particularites || []) s.append(blocBuff("Particularité", p));
+      const ms = sup.moities || [{ faiblesses: sup.faiblesses, vagues: sup.vagues, niveau: sup.niveau }];
+      s.append(h("div", { class: `donnees-moities${ms.length > 1 ? " deux" : ""}` },
+        ms.map((m, i) => blocMoitie(`Nœud ${moities.length + 1 + i}`, m, ennemis))));
+    }
     if (etage.difficile) {
       const d = etage.difficile;
       s.append(h("h3", {}, d.nom || "Difficulté supérieure"));
@@ -149,7 +174,8 @@ async function rendreModes(ctx, corps, fixe = null) {
     }
   }
   corps.append(s);
-  if (etage && ctx.compte) corps.append(blocSimulation(ctx, mode.id, saison, etage));
+  // La simulation suit la difficulté choisie en haut (3 équipes en Stellaire).
+  if (etage && ctx.compte) corps.append(blocSimulation(ctx, mode.id, saison, etage, stellairePossible ? (stell ? "stellaire" : "normal") : null));
 }
 
 function blocBuff(titre, b) {
