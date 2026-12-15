@@ -1187,6 +1187,10 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Restent : Argenti, Sparkle, Le Fossoyeur, Rappa, Le Dahlia, Mydei, Anaxa, Cipher, Hyacine, Nocterna, Cyrène (lot bloqué sur une autorisation d'accès web).
 - Mesure MdC inchangée (4 / 3 / 13 à F = 1).
 
+### 1.73.0 — Derniers persos hors compte (99 / 99)
+- Relecture + corrections + chiffres modifiables : Argenti, Sparkle, Le Fossoyeur, Rappa, Le Dahlia, Mydei, Anaxa, Cipher, Hyacine, Nocterna, Cyrène (≈ 395 paramètres). Tous les persos du jeu ont maintenant leur fiche dans Savoir.
+- À vérifier en jeu (ajouté) : robustesses (Argenti ultime renforcé, Rappa, Mydei, Anaxa, Nocterna 30, Cyrène Menuet), Sparkle (durée de la compétence), Dahlia (E1, partenaire de danse, bouclier A2), Mydei E1, Cipher E6, Hyacine (Ica permanent), Nocterna (E1, E4, technique), Cyrène (E4, DÉF −20 % de l'E6, Odes de Cérydra et DHPT).
+
 ## 9. Limites connues
 ### À vérifier en jeu (valeurs retenues le 2026-12-14, sources contradictoires)
 - Énergie de la compétence d'Asta et de Sampo : 30 au total (6 par coup × 5) gardé.

@@ -1,0 +1,428 @@
+{
+  "id": "1317",
+  "nom": "Rappa",
+  "cleSim": "rappa",
+  "maj": "2026-12-15",
+  "resume": "Rappa (Érudition, imaginaire) est une DPS de Rupture : son ultime l'enferme dans la forme du sceau (3 encres) où son ATQ normale renforcée (3 frappes) accumule des DGT de rupture grâce aux points de charge du talent. Le simulateur modélise la forme du sceau, les 3 frappes, la 3e frappe de rupture, les charges, les traces et les eidolons. Corrigé le 2026-12-15 : l'efficacité de Rupture +50 % était comptée deux fois, la robustesse dépend maintenant de la Faiblesse imaginaire, E1 s'applique aussi aux DGT de rupture.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Ninjutsu : Élévation",
+      "jeu": "DGT imaginaires = 100 % de l'ATQ sur un ennemi. Énergie 20, robustesse 10. Rend 1 PC.",
+      "sim": "battle.js KITS.rappa.turn, hors forme du sceau et sans PC : s.hit(a.atk × PJ(atq.mult, nv 1.0), imag, boss, robustesse 10), +1 PC, énergie 20.",
+      "statut": "exact",
+      "source": "persos.json ; AvatarSkillConfig 131701 (SPBase 20, stance 10)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Frappe ninja : Résolution profonde",
+      "jeu": "Coûte 1 PC. DGT imaginaires = 120 % de l'ATQ sur tous les ennemis. Énergie 30, robustesse 10. Impossible dans la forme du sceau.",
+      "sim": "battle.js KITS.rappa.turn : dépense 1 PC, s.hit(a.atk × PJ(comp.mult, nv 1.2), imag, 3 cibles, robustesse 10), énergie 30.",
+      "statut": "exact",
+      "source": "persos.json ; AvatarSkillConfig 131702 (SPBase 30, stance 10)",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Nindô suprême de l'Amour profond",
+      "jeu": "Énergie 140. Entre dans la forme du sceau, joue un tour supplémentaire, obtient 3 points d'encre, efficacité de Rupture +50 %, effet de Rupture +30 %. En forme du sceau : ATQ normale renforcée (1 encre par utilisation) ; compétence et ultime impossibles ; la forme se termine quand les encres sont épuisées. Rend 5 d'énergie.",
+      "sim": "battle.js KITS.rappa.rappaUlt : sceau = vrai, encre = PJ(ult.cumuls, 3), effet de Rupture + PJ(ult.valeur2, 30 %), efficacité de Rupture + PJ(ult.valeur, 50 %) (dans le calcul de hit, une seule fois), a.av = 0 (tour supplémentaire) ; énergie remise à PJ(ult.energie, 5).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : l'efficacité de Rupture +50 % était comptée deux fois (une fois par la forme du sceau, une fois par l'option brk_bonus de chaque frappe) : +100 % en pratique.",
+      "source": "persos.json ; AvatarSkillConfig 131703 (SPBase 5)",
+      "params": [
+        {
+          "cle": "ult.valeur",
+          "lib": "Efficacité de Rupture",
+          "defaut": 0.5,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.valeur2",
+          "lib": "Effet de Rupture",
+          "defaut": 0.3,
+          "unite": "effet de Rupture"
+        },
+        {
+          "cle": "ult.cumuls",
+          "lib": "Points d'encre",
+          "defaut": 3,
+          "unite": "encres"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "atq-renforcee",
+      "groupe": "Compétences",
+      "titre": "ATQ normale renforcée — Ningu : Lame de pétale d'exorcisme",
+      "jeu": "3 frappes (1 encre). Frappes 1 et 2 : 100 % de l'ATQ sur l'ennemi désigné, 50 % sur les adjacents. Frappe 3 : 100 % sur tous. Ne rend pas de PC. Énergie 20 (5 + 5 + 10). Robustesse : 25 sur la cible et 15 sur les adjacents au total (10 + 10 + 5 ; 50 % de moins sans Faiblesse imaginaire), ×1,5 avec l'efficacité de Rupture. DGT de rupture imaginaires en cas de Rupture.",
+      "sim": "battle.js KITS.rappa.turn en forme du sceau : 2 × s.hit(a.atk × PJ(atq-renforcee.mult), imag, boss robustesse 10 (5 sans Faiblesse imaginaire) × 1,5 si E2, + 50 % sur L et R robustesse 2,5), puis s.hit(100 %, 3 cibles, robustesse 5) ; énergie 20.",
+      "statut": "approche",
+      "note": "Les adjacents (L, R) ne retirent de la robustesse que s'ils sont faibles à l'imaginaire (le sim les traite comme des bras), alors que le jeu en retire 50 % même sans Faiblesse. La 3e frappe reste à 5 même sans Faiblesse (jeu : 2,5). Corrigé le 2026-12-15 : la robustesse de l'ennemi désigné est de 10 par frappe avec Faiblesse imaginaire (avant : 5 fixe).",
+      "source": "persos.json ; prydwen.gg (Rappa : 25 / 15 de robustesse) ; AvatarSkillConfig 131714-131716 (SPBase 5/5/10)",
+      "params": [
+        {
+          "cle": "atq-renforcee.mult",
+          "lib": "Multiplicateur des frappes 1 et 2",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.mult2",
+          "lib": "Part sur les adjacents",
+          "defaut": 0.5,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.mult3",
+          "lib": "Multiplicateur de la frappe 3",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.robustesse",
+          "lib": "Robustesse par frappe (cible)",
+          "defaut": 10,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "atq-renforcee.valeur2",
+          "lib": "Part de robustesse sans Faiblesse",
+          "defaut": 0.5,
+          "unite": "fraction"
+        },
+        {
+          "cle": "atq-renforcee.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Technique ninja : Jauge d'endurance",
+      "jeu": "+1 point de charge à chaque Rupture d'un ennemi (10 max). 3e frappe de l'ATQ renforcée : DGT de rupture = 60 % de ses DGT de rupture imaginaires à tous les ennemis, ignore la Faiblesse, retire 2 de robustesse. Toutes les charges sont consommées. Chaque charge : multiplicateur +50 % et robustesse +1. L'effet de Rupture imaginaire s'applique en cas de Rupture.",
+      "sim": "battle.js KITS.rappa.surRupture : charge + 1 (max PJ(talent.cumuls, 10)) ; turn : s.degatsRupture(imag, boss et L/R, PJ(talent.mult, 60 %) + PJ(talent.valeur, 50 %) × charges), robustesse (PJ(talent.robustesse, 2) + PJ(talent.robustesse2, 1) × charges) × 10 si la cible est vulnérable, charges remises à 0 (5 avec E6).",
+      "statut": "approche",
+      "note": "L'unité de robustesse du retrait de la 3e frappe est celle du simulateur (×10) : à confirmer en jeu.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "talent.cumuls",
+          "lib": "Charges maximum",
+          "defaut": 10,
+          "unite": "charges"
+        },
+        {
+          "cle": "talent.mult",
+          "lib": "DGT de rupture de base",
+          "defaut": 0.6,
+          "unite": "× DGT de rupture"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "Multiplicateur par charge",
+          "defaut": 0.5,
+          "unite": "× DGT de rupture"
+        },
+        {
+          "cle": "talent.robustesse",
+          "lib": "Robustesse de base",
+          "defaut": 2,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "talent.robustesse2",
+          "lib": "Robustesse par charge",
+          "defaut": 1,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Glissade ninja : Boing Boing",
+      "jeu": "État Graffiti 20 s. En engageant : 30 de robustesse quelle que soit la Faiblesse, DGT de rupture = 200 % des DGT de rupture imaginaires de Rappa sur chaque cible et 180 % sur les adjacents. Rappa régénère 10 d'énergie.",
+      "sim": "battle.js, table des techniques : rappa → 30 de robustesse ignorant la Faiblesse, s.degatsRupture(imag, boss, 2) et L/R 1,8 ; énergie +10.",
+      "statut": "exact",
+      "source": "persos.json (Maze)",
+      "params": [
+        {
+          "cle": "technique.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 30,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "technique.mult",
+          "lib": "DGT de rupture, cible",
+          "defaut": 2,
+          "unite": "× DGT de rupture"
+        },
+        {
+          "cle": "technique.mult2",
+          "lib": "DGT de rupture, adjacents",
+          "defaut": 1.8,
+          "unite": "× DGT de rupture"
+        },
+        {
+          "cle": "technique.energie",
+          "lib": "Énergie rendue",
+          "defaut": 10,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Hauteurs célestes",
+      "jeu": "Quand un ennemi élite ou supérieur subit une Rupture : +1 charge de plus et +10 d'énergie.",
+      "sim": "battle.js KITS.rappa / surRupture : charge + PJ(a2.cumuls, 1) et énergie + PJ(a2.energie, 10) (le boss est supposé élite).",
+      "statut": "exact",
+      "source": "traces-jeu.js 1317101",
+      "params": [
+        {
+          "cle": "a2.cumuls",
+          "lib": "Charges en plus",
+          "defaut": 1,
+          "unite": "charges"
+        },
+        {
+          "cle": "a2.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 10,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Résonance des mers",
+      "jeu": "En forme du sceau, l'ATQ renforcée sur une cible en Rupture convertit la robustesse retirée en 1 instance de 60 % de DGT de rupture extrême.",
+      "sim": "battle.js hit : si Rappa en forme du sceau et A4 active et cible en Rupture : rupture extrême + 60 % (sur la robustesse × efficacité de Rupture).",
+      "statut": "exact",
+      "source": "traces-jeu.js 1317102"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Feuille flétrie",
+      "jeu": "Quand un ennemi subit une Rupture : DGT de rupture subis +2 % (+1 % par 100 d'ATQ au-dessus de 2400, +8 % maximum de plus), 2 tours.",
+      "sim": "battle.js surRupture : g.rappaBrk = PJ(a6.duree, 2) ; degatsRupture : vulnérabilité + PJ(a6.valeur, 2 %) + min(PJ(a6.max, 8 %), tranches de 100 d'ATQ au-dessus de PJ(a6.seuil, 2400) × PJ(a6.valeur2, 1 %)).",
+      "statut": "exact",
+      "source": "traces-jeu.js 1317103",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "Bonus fixe",
+          "defaut": 0.02,
+          "unite": "DGT de rupture subis"
+        },
+        {
+          "cle": "a6.valeur2",
+          "lib": "Bonus par 100 d'ATQ",
+          "defaut": 0.01,
+          "unite": "par tranche"
+        },
+        {
+          "cle": "a6.max",
+          "lib": "Bonus maximum en plus",
+          "defaut": 0.08,
+          "unite": "DGT de rupture subis"
+        },
+        {
+          "cle": "a6.seuil",
+          "lib": "Seuil d'ATQ",
+          "defaut": 2400,
+          "unite": "ATQ"
+        },
+        {
+          "cle": "a6.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures",
+      "jeu": "ATQ +28 % (4 + 4 + 6 + 6 + 8), VIT +9 (2 + 3 + 4), effet de Rupture +13,3 % (5,3 + 8).",
+      "sim": "Appliquées par profils.js à partir de TRACES_JEU.",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Retour à sec",
+      "jeu": "En entrant dans la forme du sceau : DGT qui ignorent 15 % de la DÉF. +20 d'énergie en quittant la forme du sceau.",
+      "sim": "battle.js KITS.rappa.rappaUlt : a.defIgn += PJ(e1.valeur, 15 %) (retiré à la sortie) ; turn : +PJ(e1.energie, 20) d'énergie à la sortie.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : la DÉF ignorée ne s'appliquait pas aux DGT de rupture de la 3e frappe.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DÉF ignorée",
+          "defaut": 0.15,
+          "unite": "DÉF"
+        },
+        {
+          "cle": "e1.energie",
+          "lib": "Énergie à la sortie",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Esprit illuminé par les haikus",
+      "jeu": "La robustesse des 2 premières frappes de l'ATQ renforcée sur l'ennemi désigné +50 %.",
+      "sim": "battle.js KITS.rappa.turn : robustesse de l'ennemi désigné × (1 + PJ(e2.valeur, 50 %)) sur les frappes 1 et 2.",
+      "statut": "exact",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "Robustesse en plus",
+          "defaut": 0.5,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Nombreux sont les sanctuaires qui ne repoussent pas l'enfer",
+      "jeu": "Compétence +2 niveaux, talent +2 niveaux.",
+      "sim": "nv(a, …, \"BPSkill\") ; les valeurs du talent (60 %, 50 %) sont fixes.",
+      "statut": "approche",
+      "note": "Les niveaux du talent (60 % / 50 % par charge à 12) ne sont pas appliqués : valeurs du niveau 10 uniquement.",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Nindô perdu dévoré par le temps",
+      "jeu": "En forme du sceau, la VIT de tous les alliés +12 %.",
+      "sim": "battle.js KITS.rappa.rappaUlt : changerVit(+PJ(e4.valeur, 12 %) × VIT de base) pour tous ; retiré à la sortie.",
+      "statut": "exact",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "VIT de l'équipe",
+          "defaut": 0.12,
+          "unite": "× VIT de base"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Volonté inébranlable et flèches infaillibles",
+      "jeu": "Ultime +2 niveaux, ATQ normale +1 niveau.",
+      "sim": "nv(a, …, \"Normal\").",
+      "statut": "exact",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Justice implacable sans merci",
+      "jeu": "Charges initiales +5, limite +5. +5 charges après la 3e frappe.",
+      "sim": "battle.js KITS.rappa.make : charge = PJ(e6.charge, 5) ; surRupture : limite 15 ; turn : charge = PJ(e6.charge, 5) après la 3e frappe.",
+      "statut": "exact",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e6.charge",
+          "lib": "Charges de départ / après la 3e frappe",
+          "defaut": 5,
+          "unite": "charges"
+        },
+        {
+          "cle": "e6.cumuls",
+          "lib": "Limite de charges en plus",
+          "defaut": 5,
+          "unite": "charges"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 140. ATQ 20, compétence 30, ATQ renforcée 20, ultime 5.",
+      "sim": "Énergie de départ 70 (moitié).",
+      "statut": "exact",
+      "source": "AvatarConfig 1317"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 96.",
+      "sim": "battle.js VIT_ATQ.rappa = 96.",
+      "statut": "exact",
+      "source": "AvatarConfig 1317"
+    }
+  ]
+}

@@ -1,0 +1,367 @@
+{
+  "id": "1405",
+  "nom": "Anaxa",
+  "cleSim": "anaxa",
+  "maj": "2026-12-15",
+  "resume": "Anaxa (Érudition, vent) est un DPS multicible : chaque coup implante une Faiblesse aléatoire (3 tours) ; à 5 types ou plus l'ennemi est en Révélation intrinsèque (+30 % de DGT et compétence gratuite en plus). Le simulateur reproduit les 5 coups de la compétence, la Révélation, la Sublimation de l'ultime, les traces et les eidolons. Corrigé le 2026-12-15 : l'ultime profite maintenant de la Révélation (+30 %), de la DÉF ignorée de A6 et des DGT CRIT de A4 ; le +50 % de DGT de A4/E6 n'est plus compté deux fois ; cumul de l'E4 ; E2 (Faiblesse à l'entrée) ; robustesse de l'ATQ normale.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Tourments de la vérité",
+      "jeu": "DGT de vent = 100 % de l'ATQ sur un ennemi (talent : +1 Faiblesse aléatoire 3 tours). Énergie 20 (+10 avec A2). Robustesse 10. Rend 1 PC.",
+      "sim": "battle.js KITS.anaxa.turn, sans PC : anaxaFrappe(a.atk × PJ(atq.mult, nv 1.0), vent, boss, robustesse PJ(atq.robustesse, 10)), +1 PC, énergie 20 (+10 avec A2) ; si la cible est en Révélation : une compétence gratuite.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : la robustesse retirée était de 5 (valeur de la compétence) ; l'ATQ normale retire 10.",
+      "source": "persos.json ; AvatarSkillConfig 140501 (SPBase 20, stance 10)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Fractale de fausses connaissances",
+      "jeu": "Coûte 1 PC. 70 % de l'ATQ sur l'ennemi désigné puis 4 instances de 70 % sur des ennemis aléatoires (en priorité ceux pas encore touchés). DGT de la compétence +20 % par ennemi attaquable présent. Chaque coup : +1 Faiblesse 3 tours. Énergie 6 par instance (30), robustesse 10 affichée.",
+      "sim": "battle.js KITS.anaxa.anaxaCompetence : PJ(comp.nb, 5) coups de a.atk × PJ(comp.mult, nv 0.7), ordre boss / gauche / droite / boss / boss, robustesse PJ(comp.robustesse, 5) par coup, DGT +PJ(comp.valeur, 20 %) × 3 ennemis (3 ennemis supposés), énergie PJ(comp.energie, 30).",
+      "statut": "approche",
+      "note": "3 ennemis supposés pour le +20 % par ennemi (+60 %). Robustesse par coup : 5 (hypothèse) ; le jeu affiche 10 pour l'ensemble de la compétence. À confirmer en jeu.",
+      "source": "persos.json ; AvatarSkillConfig 140502 (SPBase 6, stance 10)",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur par coup",
+          "defaut": 0.7,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.nb",
+          "lib": "Nombre de coups",
+          "defaut": 5,
+          "unite": "coups"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "DGT en plus par ennemi",
+          "defaut": 0.2,
+          "unite": "DGT"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse par coup",
+          "defaut": 5,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Genèse de l'émergence de la vie",
+      "jeu": "Énergie 140. Applique Sublimation à tous les ennemis (les 7 types de Faiblesse jusqu'au début de leur prochain tour ; sans RÉS au contrôle ils ne peuvent pas agir) et inflige 160 % de l'ATQ en vent à tous. Énergie rendue 5, robustesse 20.",
+      "sim": "battle.js KITS.anaxa.anaxaUlt : g.sublime = 1, s.hit(a.atk × PJ(ult.mult, nv 1.6), vent, 3 cibles, robustesse 20, anaxaOpts : Révélation +30 %, A6 DÉF ignorée 28 %, A4) ; énergie remise à 5.",
+      "statut": "approche",
+      "note": "L'impossibilité d'agir (contrôle) n'est pas modélisée (le boss y résiste). Corrigé le 2026-12-15 : l'ultime ne recevait ni la Révélation intrinsèque (+30 %, 7 Faiblesses ≥ 5), ni la DÉF ignorée de A6 (4 % × 7), ni les DGT CRIT +140 % de A4.",
+      "source": "persos.json ; AvatarSkillConfig 140503 (SPBase 5, stance 20)",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Clairvoyance et suprématie",
+      "jeu": "Chaque coup sur un ennemi applique 1 Faiblesse aléatoire 3 tours (en priorité un type absent). Les ennemis avec ≥ 5 types de Faiblesse sont en Révélation intrinsèque : +30 % de DGT d'Anaxa, et l'ATQ normale / la compétence sur eux donne 1 compétence supplémentaire sans PC (pas de déclenchement en chaîne).",
+      "sim": "battle.js KITS.anaxa.anaxaFrappe : implanter(PJ(talent.duree, 3) tours), seuil PJ(talent.seuil, 5), +PJ(talent.valeur, 30 %) de DGT, compétence gratuite via anaxaCompetence (sans retrigger).",
+      "statut": "exact",
+      "source": "persos.json ; AvatarSkillConfig 140504",
+      "params": [
+        {
+          "cle": "talent.duree",
+          "lib": "Durée des Faiblesses",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "talent.seuil",
+          "lib": "Types de Faiblesse requis",
+          "defaut": 5,
+          "unite": "types"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "DGT en plus (Révélation)",
+          "defaut": 0.3,
+          "unite": "DGT"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Prisme de l'éclat de la pupille",
+      "jeu": "Ennemis terrifiés 10 s ; les alliés qui engagent sont considérés comme attaquant une Faiblesse ; Anaxa applique 1 Faiblesse du type de l'assaillant à chaque ennemi pendant 3 tours.",
+      "sim": "battle.js, table des techniques : anaxa → implanter(boss, L, R, élément de l'engageur, PJ(technique.duree, 3)).",
+      "statut": "exact",
+      "source": "persos.json (Maze)",
+      "params": [
+        {
+          "cle": "technique.duree",
+          "lib": "Durée des Faiblesses",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Vagabond signifiant",
+      "jeu": "ATQ normale : +10 d'énergie. Si aucun ennemi n'est en Révélation intrinsèque au début du tour : +30 d'énergie.",
+      "sim": "battle.js KITS.anaxa.turn : +PJ(a2.energie, 30) si < 5 Faiblesses sur le boss ; ATQ normale +PJ(a2.energie2, 10).",
+      "statut": "exact",
+      "source": "traces-jeu.js 1405101",
+      "params": [
+        {
+          "cle": "a2.energie",
+          "lib": "Énergie sans Révélation",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "a2.energie2",
+          "lib": "Énergie en plus à l'ATQ normale",
+          "defaut": 10,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Vide nécessaire",
+      "jeu": "Selon le nombre de personnages de l'Érudition dans l'équipe : 1 → DGT CRIT d'Anaxa +140 % ; 2 ou plus → DGT de tous les alliés +50 %.",
+      "sim": "battle.js KITS.anaxa.anaxaOpts : cd_bonus PJ(a4.valeur, 140 %) si 1 Érudition (ou E6) ; battle.js hit : dmg + PJ(a4.valeur2, 50 %) si ≥ 2 Érudition (ou E6).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : avec E6 et 2 Érudition le +50 % était compté deux fois (+100 %), et l'E6 l'appliquait même sans la trace.",
+      "source": "traces-jeu.js 1405102",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "DGT CRIT d'Anaxa",
+          "defaut": 1.4,
+          "unite": "DGT CRIT"
+        },
+        {
+          "cle": "a4.valeur2",
+          "lib": "DGT de l'équipe",
+          "defaut": 0.5,
+          "unite": "DGT"
+        }
+      ]
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Métamorphose intrinsèque",
+      "jeu": "Les DGT d'Anaxa ignorent 4 % de la DÉF par type de Faiblesse de la cible (7 max).",
+      "sim": "battle.js KITS.anaxa.anaxaOpts : def_ign PJ(a6.valeur, 4 %) × min(PJ(a6.max, 7), types).",
+      "statut": "exact",
+      "source": "traces-jeu.js 1405103",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DÉF ignorée par type",
+          "defaut": 0.04,
+          "unite": "DÉF"
+        },
+        {
+          "cle": "a6.max",
+          "lib": "Types comptés au maximum",
+          "defaut": 7,
+          "unite": "types"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures",
+      "jeu": "DGT de vent +22,4 % (3,2 + 3,2 + 4,8 + 4,8 + 6,4), taux CRIT +12 % (2,7 + 4 + 5,3), PV +10 % (4 + 6).",
+      "sim": "Appliquées par profils.js à partir de TRACES_JEU.",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Magicien isolé par les étoiles",
+      "jeu": "+1 PC après la première compétence. La compétence qui touche réduit la DÉF de la cible de 16 % pendant 2 tours.",
+      "sim": "battle.js KITS.anaxa.turn : s.gagnePC(PJ(e1.pc, 1)) une fois ; g.anaxaDef = PJ(e1.duree, 2), DÉF ignorée PJ(e1.valeur, 16 %) pour toute l'équipe.",
+      "statut": "exact",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e1.pc",
+          "lib": "PC rendus",
+          "defaut": 1,
+          "unite": "PC"
+        },
+        {
+          "cle": "e1.valeur",
+          "lib": "DÉF de la cible −",
+          "defaut": 0.16,
+          "unite": "DÉF"
+        },
+        {
+          "cle": "e1.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Personnage historique authentique",
+      "jeu": "Quand un ennemi entre sur le champ de bataille : l'Implant de Faiblesse se déclenche 1 fois, et ses RÉS de type −20 %.",
+      "sim": "battle.js KITS.anaxa.make / début de combat : implant d'une Faiblesse aléatoire (PJ(talent.duree, 3) tours) sur les ennemis de départ ; battle.js hit : PÉN de RÉS PJ(e2.valeur, 20 %).",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-15 : l'implant à l'entrée n'existait pas. Il ne se produit qu'au début du combat (pas à l'arrivée des vagues suivantes).",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "RÉS de type des ennemis −",
+          "defaut": 0.2,
+          "unite": "RÉS"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Iris incrusté du vide",
+      "jeu": "Ultime +2 niveaux, ATQ normale +1 niveau.",
+      "sim": "nv(a, …, \"Ultra\" / \"Normal\").",
+      "statut": "exact",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Feu éteint de la vallée",
+      "jeu": "À la compétence : ATQ +30 % pendant 2 tours, cumulable 2 fois.",
+      "sim": "battle.js KITS.anaxa.anaxaCompetence : a.e4N + 1 (max PJ(e4.cumuls, 2)) si l'effet est encore actif, sinon 1 ; ATQ + PJ(e4.valeur, 30 %) × cumuls ; durée PJ(e4.duree, 2) tours.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : après expiration le cumul repartait de 2 au lieu de 1.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "ATQ par cumul",
+          "defaut": 0.3,
+          "unite": "× ATQ de base"
+        },
+        {
+          "cle": "e4.cumuls",
+          "lib": "Cumuls maximum",
+          "defaut": 2,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "e4.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Embryon au-delà du vortex centrifuge",
+      "jeu": "Compétence +2 niveaux, talent +2 niveaux.",
+      "sim": "nv(a, …, \"BPSkill\") ; le talent (30 %) est fixe.",
+      "statut": "approche",
+      "note": "Le bonus de Révélation (30 %) ne suit pas le niveau 12 du talent.",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Tout est dans le tout",
+      "jeu": "DGT d'Anaxa = 130 % des DGT initiaux. Les deux effets de la trace A4 s'appliquent toujours, quelle que soit la composition de l'équipe.",
+      "sim": "battle.js KITS.anaxa.anaxaOpts : extra_mult PJ(e6.valeur, 1,3) ; DGT CRIT +140 % et DGT de l'équipe +50 % toujours actifs.",
+      "statut": "exact",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Multiplicateur de DGT",
+          "defaut": 1.3,
+          "unite": "×"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 140. ATQ 20 (30 avec A2), compétence 30 (6 par instance), ultime 5.",
+      "sim": "Énergie de départ 70 (moitié).",
+      "statut": "exact",
+      "source": "AvatarConfig 1405"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 97.",
+      "sim": "battle.js VIT_ATQ.anaxa = 97.",
+      "statut": "exact",
+      "source": "AvatarConfig 1405"
+    }
+  ]
+}

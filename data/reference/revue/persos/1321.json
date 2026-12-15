@@ -1,0 +1,422 @@
+{
+  "id": "1321",
+  "nom": "Le Dahlia",
+  "cleSim": "dahlia",
+  "maj": "2026-12-15",
+  "resume": "Le Dahlia (Harmonie, feu) est un soutien de Rupture : sa compétence déploie une zone (efficacité de Rupture +50 %), son ultime applique Flétrissement (DÉF −18 % et Faiblesses des Partenaires de danse) et son talent la lie à un coéquipier (Partenaire de danse) dont les attaques se convertissent en DGT de rupture extrême ; quand l'autre Partenaire attaque, elle lance une ATQ de suivi de 5 coups. Le simulateur modélise zone, Flétrissement, partenaire et ATQ de suivi. Corrigé le 2026-12-15 : Le Dahlia est elle-même Partenaire (rupture extrême, E6), Faiblesse de feu à l'ultime, E1 (robustesse fixe), E2 (Flétrissement au départ), E6 (avance), A2 (durée 1 tour, 3 tours après un soin), A6 (VIT +30 % retirée à l'expiration).",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Disparation... d'un souvenir fragmenté",
+      "jeu": "DGT de feu = 100 % de l'ATQ sur un ennemi. Énergie 20, robustesse 10. Rend 1 PC.",
+      "sim": "battle.js KITS.dahlia.turn, sans zone à relancer : s.hit(a.atk × PJ(atq.mult, nv 1.0), fire, boss, robustesse 10), +1 PC, énergie 20.",
+      "statut": "exact",
+      "source": "persos.json ; AvatarSkillConfig 132101 (SPBase 20, stance 10)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Lèche... les flammes de la trahison",
+      "jeu": "Coûte 1 PC. Déploie une zone 3 tours (−1 au début de chaque tour du Dahlia) puis DGT de feu = 160 % de l'ATQ sur l'ennemi désigné et ses adjacents. Zone active : efficacité de Rupture +50 % pour tous les alliés ; la robustesse retirée hors Rupture peut aussi être convertie en rupture extrême. Énergie 30. Robustesse 10.",
+      "sim": "battle.js KITS.dahlia.turn : si la zone est finie et un PC dispo : dépense 1 PC, g.dahZone = PJ(comp.duree, 3), s.hit(a.atk × PJ(comp.mult, nv 1.6), fire, boss robustesse PJ(comp.robustesse, 20), L et R robustesse PJ(comp.robustesse2, 10)), énergie 30 ; zone : efficacité de Rupture + PJ(comp.valeur, 50 %) dans hit.",
+      "statut": "approche",
+      "note": "Robustesse : le jeu affiche 10 ; le simulateur retire 20 sur la cible et 10 sur les adjacents (hypothèse de zone). À confirmer en jeu.",
+      "source": "persos.json ; AvatarSkillConfig 132102 (SPBase 30, stance 10)",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée de la zone",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "Efficacité de Rupture en zone",
+          "defaut": 0.5,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse sur la cible",
+          "defaut": 20,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "comp.robustesse2",
+          "lib": "Robustesse sur les adjacents",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Sombre... dans les cendres",
+      "jeu": "Énergie 130. Applique Flétrissement à tous les ennemis 4 tours, puis DGT de feu = 300 % de l'ATQ répartis équitablement. DÉF des ennemis flétris −18 % et ils reçoivent les Faiblesses de tous les Partenaires de danse. Énergie rendue 5. Robustesse 20.",
+      "sim": "battle.js KITS.dahlia.dahliaUlt : g.fletri = PJ(ult.duree, 4), Faiblesse du partenaire ET Faiblesse de feu (Le Dahlia) implantées, s.hit(a.atk × PJ(ult.mult, nv 3.0) / 3 par cible, fire, 3 cibles, robustesse PJ(ult.robustesse, 20), réparti), DÉF −PJ(ult.valeur, nv 18 %) via g.fletri ; énergie remise à 5.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : seule la Faiblesse du coéquipier était appliquée ; la Faiblesse de feu de Le Dahlia (Partenaire) est ajoutée.",
+      "source": "persos.json ; AvatarSkillConfig 132103 (SPBase 5, stance 20)",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur total",
+          "defaut": 3,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée de Flétrissement",
+          "defaut": 4,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "DÉF des ennemis −",
+          "defaut": 0.18,
+          "unite": "DÉF"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Qui craint Constance ?",
+      "jeu": "Au début du combat : +35 d'énergie ; Partenaire de danse avec le coéquipier qui a engagé le combat (ensuite celui qui a le plus d'effet de Rupture). Après qu'un Partenaire attaque une cible en Rupture : la robustesse retirée est convertie en 60 % de DGT de rupture extrême. Quand l'AUTRE Partenaire attaque un ennemi : ATQ de suivi de 5 coups de 30 % sur ennemis aléatoires (robustesse 3 chacun), chaque coup sur ennemi en Rupture convertit la robustesse en 200 % de rupture extrême ; 1 fois par tour.",
+      "sim": "battle.js KITS.dahlia.make : énergie + PJ(talent.energie, 35) ; battle.js hit : sb + PJ(talent.valeur, 60 %) pour le Partenaire (coéquipier à l'effet de Rupture le plus élevé) ET Le Dahlia (hors son suivi) ; dahliaSuivi : PJ(talent.nb, 5) coups de PJ(talent.mult, nv 30 %), 200 % de rupture extrême approchés par une formule fixe, 1 fois par tour de Le Dahlia.",
+      "statut": "approche",
+      "note": "Le coéquipier est choisi au départ comme celui qui a le plus d'effet de Rupture (pas celui qui engage). Pas de changement de Partenaire en cours de combat. La conversion à 200 % du suivi est une formule approchée (× 0,5). Corrigé le 2026-12-15 : Le Dahlia est elle-même Partenaire de danse (60 % de rupture extrême sur ses propres attaques ; E6 +150 %).",
+      "source": "persos.json ; AvatarSkillConfig 132104 (stance 3)",
+      "params": [
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie au début du combat",
+          "defaut": 35,
+          "unite": "énergie"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "Rupture extrême du Partenaire",
+          "defaut": 0.6,
+          "unite": "× rupture extrême"
+        },
+        {
+          "cle": "talent.nb",
+          "lib": "Coups de l'ATQ de suivi",
+          "defaut": 5,
+          "unite": "coups"
+        },
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur par coup",
+          "defaut": 0.3,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.valeur2",
+          "lib": "Rupture extrême par coup du suivi",
+          "defaut": 2,
+          "unite": "× rupture extrême"
+        },
+        {
+          "cle": "talent.robustesse",
+          "lib": "Robustesse par coup",
+          "defaut": 3,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Cœur tombal",
+      "jeu": "Dimension spéciale 20 s ; en engageant dedans, Le Dahlia déploie la zone de sa compétence et convertit la robustesse retirée au début du combat en 60 % de rupture extrême contre les ennemis en Rupture.",
+      "sim": "battle.js, table des techniques : dahlia → g.dahZone = max(…, 3).",
+      "statut": "approche",
+      "note": "La conversion de la robustesse du début de combat en rupture extrême n'est pas modélisée (seule la zone l'est).",
+      "source": "persos.json (Maze)"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Encore des obsèques",
+      "jeu": "Au début du combat : effet de Rupture des autres personnages +24 % de celui du Dahlia + 50 % pendant 1 tour. Quand un coéquipier la soigne ou lui donne un bouclier : réactivé 3 tours (1 fois par tour).",
+      "sim": "battle.js KITS.dahlia / début de combat : x.buffs.dahBrk = PJ(a2.duree, 1), valeur PJ(a2.valeur, 24 %) × effet de Rupture + PJ(a2.valeur2, 50 %) ; heal : réactivé PJ(a2.duree2, 3) tours si un coéquipier la soigne.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-15 : la durée de départ était de 2 tours au lieu de 1 ; la réactivation par un soin est ajoutée. Les boucliers donnés au Dahlia ne réactivent pas l'effet (non modélisé).",
+      "source": "traces-jeu.js 1321101",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "Part de l'effet de Rupture du Dahlia",
+          "defaut": 0.24,
+          "unite": "×"
+        },
+        {
+          "cle": "a2.valeur2",
+          "lib": "Effet de Rupture fixe en plus",
+          "defaut": 0.5,
+          "unite": "effet de Rupture"
+        },
+        {
+          "cle": "a2.duree",
+          "lib": "Durée au début du combat",
+          "defaut": 1,
+          "unite": "tours"
+        },
+        {
+          "cle": "a2.duree2",
+          "lib": "Durée après un soin",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Pleurs, âme éteinte",
+      "jeu": "L'ATQ de suivi du talent rend 1 PC aux alliés, une fois sur deux.",
+      "sim": "battle.js KITS.dahlia.dahliaSuivi : s.gagnePC(PJ(a4.pc, 1)) tous les 2 suivis.",
+      "statut": "exact",
+      "source": "traces-jeu.js 1321102",
+      "params": [
+        {
+          "cle": "a4.pc",
+          "lib": "PC rendus",
+          "defaut": 1,
+          "unite": "PC"
+        }
+      ]
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Changement de cavalier",
+      "jeu": "Quand un allié applique une Faiblesse : VIT +30 % 2 tours. Une attaque d'un allié de feu qui applique une Faiblesse retire en plus 20 de robustesse fixes au feu ; énergie +10 % de l'énergie max (50 % au plus).",
+      "sim": "battle.js KITS.dahlia dahliaImplant : VIT du Dahlia +PJ(a6.valeur, 30 %) × VIT de base pour PJ(a6.duree, 2) tours ; −20 de robustesse et +10 % d'énergie max si l'attaquant est de feu.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-15 : la VIT +30 % ne disparaissait jamais (permanente) ; elle est retirée à l'expiration. Le jeu ne précise pas qui reçoit la VIT (le simulateur la donne au Dahlia).",
+      "source": "traces-jeu.js 1321103",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "VIT en plus",
+          "defaut": 0.3,
+          "unite": "× VIT de base"
+        },
+        {
+          "cle": "a6.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures",
+      "jeu": "Effet de Rupture +37,3 % (5,3 + 5,3 + 8 + 8 + 10,7), RÉS aux effets +18 % (4 + 6 + 8), VIT +5 (2 + 3).",
+      "sim": "Appliquées par profils.js à partir de TRACES_JEU.",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Floraison d'un bourgeon",
+      "jeu": "Le multiplicateur de rupture extrême du talent s'applique à tous les alliés, le Partenaire ayant +40 % de plus. Après l'attaque d'un Partenaire : réduction de robustesse fixe de 25 % de la robustesse max de la cible (10 min, 300 max), 1 fois par ennemi.",
+      "sim": "battle.js KITS.dahlia / battle.js hit : rupture extrême pour tous les alliés, Partenaire × (1 + PJ(e1.valeur, 40 %)) ; réduction fixe PJ(e1.robustesse, 25 %) × robustesse max (min 10, max 300), 1 fois par ennemi.",
+      "statut": "approche",
+      "note": "« Multiplicateur supplémentaire de 40 % » est lu comme 60 % × 1,4 = 84 % ; il pourrait valoir 60 % + 40 % = 100 % : à confirmer en jeu. Corrigé le 2026-12-15 : la réduction de robustesse fixe n'était pas modélisée. Dans le simulateur, la robustesse max du boss vaut 800 (échelle propre).",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "Bonus du Partenaire",
+          "defaut": 0.4,
+          "unite": "fraction"
+        },
+        {
+          "cle": "e1.robustesse",
+          "lib": "Part de la robustesse max",
+          "defaut": 0.25,
+          "unite": "fraction"
+        },
+        {
+          "cle": "e1.min",
+          "lib": "Minimum",
+          "defaut": 10,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "e1.max",
+          "lib": "Maximum",
+          "defaut": 300,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Fraîche, éthérée et bien-aimée",
+      "jeu": "RÉS de type de tous les ennemis −20 % tant que Le Dahlia est présente. Les ennemis qui entrent en combat reçoivent Flétrissement 3 tours.",
+      "sim": "battle.js KITS.dahlia / battle.js hit : PÉN de RÉS + PJ(e2.valeur, 20 %) ; début de combat : g.fletri = PJ(e2.duree, 3) et Faiblesses des Partenaires.",
+      "statut": "approche",
+      "note": "Flétrissement n'est appliqué qu'aux ennemis de départ (pas à ceux des vagues suivantes). Corrigé le 2026-12-15 : Flétrissement de l'E2 manquait.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "RÉS des ennemis −",
+          "defaut": 0.2,
+          "unite": "RÉS"
+        },
+        {
+          "cle": "e2.duree",
+          "lib": "Durée de Flétrissement",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Pauvres pétales délicats",
+      "jeu": "Ultime +2 niveaux, ATQ normale +1 niveau.",
+      "sim": "nv(a, …, \"Ultra\" / \"Normal\").",
+      "statut": "exact",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Pauvre cœur rongé par les vers",
+      "jeu": "L'ATQ de suivi inflige 5 coups de plus. Après usage : DGT subis par tous les ennemis +12 % 2 tours.",
+      "sim": "battle.js KITS.dahlia.dahliaSuivi : PJ(talent.nb, 5) + PJ(e4.nb, 5) coups ; g.dahVuln = PJ(e4.duree, 2) ; vulnérabilité PJ(e4.valeur, 12 %).",
+      "statut": "exact",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e4.nb",
+          "lib": "Coups en plus",
+          "defaut": 5,
+          "unite": "coups"
+        },
+        {
+          "cle": "e4.valeur",
+          "lib": "DGT subis en plus",
+          "defaut": 0.12,
+          "unite": "DGT subis"
+        },
+        {
+          "cle": "e4.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Déchue, décomposée, détestée",
+      "jeu": "Compétence +2 niveaux, talent +2 niveaux.",
+      "sim": "nv(a, …, \"BPSkill\" / \"Talent\") ; la rupture extrême du talent (60 % / 200 %) est fixe.",
+      "statut": "approche",
+      "note": "Les valeurs de rupture extrême du talent ne suivent pas le niveau 12.",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Pourtant toujours d'une beauté fatale",
+      "jeu": "Effet de Rupture des Partenaires +150 %. L'ATQ de suivi avance de 20 % la prochaine action de tous les Partenaires.",
+      "sim": "battle.js KITS.dahlia / battle.js hit : effet de Rupture + PJ(e6.valeur, 150 %) pour les Partenaires (coéquipier et Le Dahlia) ; dahliaSuivi : fwd(Dahlia et coéquipier, PJ(e6.avance, 20 %)).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : l'avance de 20 % manquait et Le Dahlia ne profitait pas des +150 %.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Effet de Rupture des Partenaires",
+          "defaut": 1.5,
+          "unite": "effet de Rupture"
+        },
+        {
+          "cle": "e6.avance",
+          "lib": "Avance d'action",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 130. ATQ 20, compétence 30, ultime 5, +35 en entrant en combat.",
+      "sim": "Énergie de départ 65 + 35.",
+      "statut": "exact",
+      "source": "AvatarConfig 1321"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 96.",
+      "sim": "battle.js VIT_ATQ.dahlia = 96.",
+      "statut": "exact",
+      "source": "AvatarConfig 1321"
+    }
+  ]
+}

@@ -1,0 +1,487 @@
+{
+  "id": "1413",
+  "nom": "Nocterna",
+  "cleSim": "nocterna",
+  "maj": "2026-12-15",
+  "resume": "Nocterna (Souvenir, glace) a des DGT basés sur ses PV max et invoque le mnémesprit Nox, qui accumule des Vestiges puis lance Évanouissement des rêves. Le simulateur modélise Nox, les Vestiges, Énigme sibylline, les traces et les eidolons. Corrigé le 2026-12-15 : E6 (PÉN de RÉS +20 %, 30 % des Vestiges rendus), ultime (robustesse 30, valeurs selon le niveau), Énigme et talent selon le niveau. À confirmer en jeu : E1 (nombre d'ennemis supposé 3), E4, technique.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Porosité du temps",
+      "jeu": "DGT de glace = 50 % des PV max de Nocterna sur un ennemi (niv. 6). Énergie 20, robustesse 10. Rend 1 PC.",
+      "sim": "battle.js KITS.nocterna / KITS.nox.turn : s.hit(a.max × PJ(atq.mult, nv 0.5), glace, boss, robustesse 10), +1 PC, énergie 20, puis coût de capacité.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 141301 (SPBase 20, stance 10)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.5,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Ainsi s'éteint le jour",
+      "jeu": "Consomme 10 % des PV actuels, invoque Nox (ou le soigne de 50 % de ses PV max), DGT CRIT des mnémesprits +24 % de ceux de Nocterna pendant 2 tours, +2 Vestiges (+12 en Énigme sibylline). Énergie 30.",
+      "sim": "battle.js KITS.nocterna / KITS.nox.turn : lose PJ(comp.pv, 10 %), noxInvoque (soin PJ(comp.soin, 50 %)), g.nocMemoCd = PJ(comp.duree, 2), Vestiges PJ(comp.vestiges, 2) (+ PJ(comp.vestiges2, 12) en Énigme), énergie PJ(comp.energie, 30) ; DGT CRIT dans hit : PJ(comp.valeur, nv 0.24) × DGT CRIT de Nocterna.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le pourcentage de DGT CRIT ne montait pas avec le niveau de la compétence (24 % fixe).",
+      "source": "AvatarSkillConfig 141302 (SPBase 30)",
+      "params": [
+        {
+          "cle": "comp.pv",
+          "lib": "PV actuels consommés",
+          "defaut": 0.1,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.soin",
+          "lib": "Soin de Nox déjà là",
+          "defaut": 0.5,
+          "unite": "× PV max de Nox"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "DGT CRIT des mnémesprits",
+          "defaut": 0.24,
+          "unite": "× DGT CRIT de Nocterna"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.vestiges",
+          "lib": "Vestiges gagnés",
+          "defaut": 2,
+          "unite": "Vestiges"
+        },
+        {
+          "cle": "comp.vestiges2",
+          "lib": "Vestiges en plus en Énigme",
+          "defaut": 12,
+          "unite": "Vestiges"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Bonne nuit, monde éveillé",
+      "jeu": "Énergie 240. Invoque Nox, qui inflige 200 % de ses PV max à tous les ennemis (robustesse 30). Énigme sibylline : DGT subis par les ennemis +30 %, DGT de Nocterna et Nox +60 %, 2 charges. Énergie rendue 5.",
+      "sim": "battle.js KITS.nocterna / KITS.nox.nocUlt : s.hit(Nox, PJ(ult.mult, nv 2) × PV max, glace, AOE(PJ(ult.robustesse, 30))), charges PJ(ult.charges, 2) ; hit : vulnérabilité PJ(ult.valeur, nv 0.3), DGT PJ(ult.valeur2, nv 0.6).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : robustesse 20 → 30 ; 30 % et 60 % de l'Énigme suivent maintenant le niveau.",
+      "source": "AvatarSkillConfig 141303 (SPBase 5, stance 30)",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "DGT de Nox",
+          "defaut": 2,
+          "unite": "× PV max de Nox"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "DGT subis par les ennemis en plus",
+          "defaut": 0.3,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.valeur2",
+          "lib": "DGT de Nocterna et Nox en plus",
+          "defaut": 0.6,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.charges",
+          "lib": "Charges d'Énigme",
+          "defaut": 2,
+          "unite": "charges"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 30,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — La nuit et moi",
+      "jeu": "Nox invoquée au début du combat (VIT 160, PV max 50 % de ceux de Nocterna). Quand Nocterna ou Nox perdent des PV : DGT CRIT +60 % 2 tours et +2 Vestiges. À 16 Vestiges, immunité aux contrôles et Nox agit immédiatement.",
+      "sim": "battle.js lose : nocTalent, nocVest(PJ(talent.vestiges, 2)) ; hit : DGT CRIT PJ(talent.valeur, nv 0.6) ; noxInvoque : PV PJ(talent.pv, 50 %) × PV max, VIT PJ(talent.vit, 160) ; nocVest : Nox agit dès 16 Vestiges.",
+      "statut": "approche",
+      "note": "Immunité aux contrôles non modélisée. Le déclenchement « une fois par attaque subie » n'est pas filtré.",
+      "source": "AvatarSkillConfig 141304",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "DGT CRIT gagnés",
+          "defaut": 0.6,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.vestiges",
+          "lib": "Vestiges par perte de PV",
+          "defaut": 2,
+          "unite": "Vestiges"
+        },
+        {
+          "cle": "talent.pv",
+          "lib": "PV de Nox (part des PV max)",
+          "defaut": 0.5,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.vit",
+          "lib": "VIT initiale de Nox",
+          "defaut": 160,
+          "unite": "VIT"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Que tombe la pluie froide",
+      "jeu": "Au début du prochain combat : DGT CRIT des mnémesprits comme la compétence, +1 Vestige.",
+      "sim": "battle.js : Nox invoquée au début du combat (nocDepart) ; l'effet de DGT CRIT de la technique et le Vestige en plus ne sont pas appliqués.",
+      "statut": "absent",
+      "note": "Non corrigé : à confirmer en jeu (impact faible : un tour).",
+      "source": "persos.json (Maze)"
+    },
+    {
+      "cle": "talentmem",
+      "groupe": "Particularités",
+      "titre": "Nox — Solitude obscure à la dérive",
+      "jeu": "Nox est immunisée aux contrôles, attire plus de coups. Quand Nox est présente, Nocterna et Nox infligent +50 % de DGT.",
+      "sim": "battle.js hit : dmg + PJ(talentmem.valeur, 50 %) si Nox est sur le terrain ; aggro Nox 300.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 141308",
+      "params": [
+        {
+          "cle": "talentmem.valeur",
+          "lib": "DGT en plus",
+          "defaut": 0.5,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "pluie",
+      "groupe": "Particularités",
+      "titre": "Nox — Pluie de souvenirs",
+      "jeu": "DGT de glace = 50 % des PV max de Nox + 10 % par tranche de 4 Vestiges, 1 Vestige. Robustesse 10 ; énergie de A4.",
+      "sim": "battle.js KITS.nocterna / KITS.nox.nox turn : s.hit(PJ(pluie.mult, nv 0.5) + PJ(pluie.valeur, 10 %) × ⌊Vestiges / PJ(pluie.palier, 4)⌋) ; Vestiges PJ(pluie.vestiges, 1) + A4.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 141306 (stance 10)",
+      "params": [
+        {
+          "cle": "pluie.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.5,
+          "unite": "× PV max de Nox"
+        },
+        {
+          "cle": "pluie.valeur",
+          "lib": "DGT par tranche de Vestiges",
+          "defaut": 0.1,
+          "unite": "× PV max de Nox"
+        },
+        {
+          "cle": "pluie.palier",
+          "lib": "Vestiges par tranche",
+          "defaut": 4,
+          "unite": "Vestiges"
+        },
+        {
+          "cle": "pluie.vestiges",
+          "lib": "Vestiges gagnés",
+          "defaut": 1,
+          "unite": "Vestiges"
+        },
+        {
+          "cle": "pluie.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "evanouissement",
+      "groupe": "Particularités",
+      "titre": "Nox — Évanouissement des rêves",
+      "jeu": "À 16 Vestiges : 12 % des PV max de Nox par Vestige sur la cible, 6 % sur les autres. Consomme tous les Vestiges, Nox disparaît. Les alliés gagnent 1 PC (A2).",
+      "sim": "battle.js KITS.nocterna / KITS.nox.nox turn : s.hit(PJ(evanouissement.valeur, 12 %) × Vestiges × PV max de Nox, boss ; adjacents PJ(evanouissement.valeur2, 6 %)) ; +1 PC ; Énigme −1 charge.",
+      "statut": "approche",
+      "note": "Robustesse supposée 30 sur la cible et 10 sur les adjacents (non lue). Niveau de la compétence de mnémesprit (E5) non appliqué.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "evanouissement.valeur",
+          "lib": "DGT par Vestige (cible)",
+          "defaut": 0.12,
+          "unite": "× PV max de Nox"
+        },
+        {
+          "cle": "evanouissement.valeur2",
+          "lib": "DGT par Vestige (adjacents)",
+          "defaut": 0.06,
+          "unite": "× PV max de Nox"
+        }
+      ]
+    },
+    {
+      "cle": "adieu",
+      "groupe": "Particularités",
+      "titre": "Nox — Adieu sans borne",
+      "jeu": "Après la disparition de Nox : VIT de Nocterna +10 %, +1 % par Vestige utilisé (40 max), jusqu'au début de son prochain tour.",
+      "sim": "battle.js noxDisparait : PJ(adieu.valeur, 10 %) + PJ(adieu.valeur2, 1 %) × min(PJ(adieu.max, 40), Vestiges) fois VIT de base.",
+      "statut": "exact",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "adieu.valeur",
+          "lib": "VIT de base",
+          "defaut": 0.1,
+          "unite": "× VIT de base"
+        },
+        {
+          "cle": "adieu.valeur2",
+          "lib": "VIT par Vestige",
+          "defaut": 0.01,
+          "unite": "× VIT de base"
+        },
+        {
+          "cle": "adieu.max",
+          "lib": "Vestiges comptés au maximum",
+          "defaut": 40,
+          "unite": "Vestiges"
+        }
+      ]
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Lune sereine dans l'obscurité",
+      "jeu": "Taux CRIT de Nocterna et Nox +35 %. Chaque capacité consomme 5 % des PV actuels : DGT CRIT +15 % 2 tours. Après Évanouissement des rêves : +1 PC.",
+      "sim": "battle.js KITS.nocterna / KITS.nox.make : cr + PJ(a2.cr, 35 %) ; nocCout : lose PJ(a2.pv, 5 %), buff PJ(a2.duree, 2) tours ; hit : cd + PJ(a2.cd, 15 %).",
+      "statut": "approche",
+      "note": "Nox ne consomme pas ses propres PV (seul Nocterna le fait). Le Taux CRIT de Nox est copié de Nocterna.",
+      "source": "traces-jeu.js 1413101",
+      "params": [
+        {
+          "cle": "a2.cr",
+          "lib": "Taux CRIT en plus",
+          "defaut": 0.35,
+          "unite": "taux CRIT"
+        },
+        {
+          "cle": "a2.pv",
+          "lib": "PV actuels consommés",
+          "defaut": 0.05,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a2.cd",
+          "lib": "DGT CRIT en plus",
+          "defaut": 0.15,
+          "unite": "DGT CRIT"
+        },
+        {
+          "cle": "a2.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Flamme allumée, lumière apaisée",
+      "jeu": "Début de combat : +70 énergie et 1 Vestige. À chaque capacité de Nocterna ou d'un mnémesprit : +5 énergie et +1 Vestige.",
+      "sim": "battle.js KITS.nocterna / KITS.nox.make : énergie départ +70, vest = 1 ; nocCout / Nox turn : énergie PJ(a4.energie, 5), Vestiges PJ(a4.vestiges, 1).",
+      "statut": "exact",
+      "source": "traces-jeu.js 1413102",
+      "params": [
+        {
+          "cle": "a4.energie",
+          "lib": "Énergie par capacité",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "a4.vestiges",
+          "lib": "Vestiges par capacité",
+          "defaut": 1,
+          "unite": "Vestiges"
+        }
+      ]
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Averse à l'aube",
+      "jeu": "Avec 1 / 2 / 3 / 4+ persos du Souvenir et la compétence active : DGT CRIT des mnémesprits +5 / 15 / 50 / 65 %.",
+      "sim": "battle.js hit : tableau [0, 5, 15, 50, 65 %] selon le nombre de persos de la voie Souvenir.",
+      "statut": "exact",
+      "source": "traces-jeu.js 1413103"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures",
+      "jeu": "Taux CRIT +18,7 %, PV +18 %, DGT CRIT +13,3 %.",
+      "sim": "Appliquées par profils.js.",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Dors, car une longue nuit de rêves t'attend",
+      "jeu": "Les mnémesprits infligent 120 / 125 / 130 / 150 % de leurs DGT avec 4+ / 3 / 2 / 1 ennemis.",
+      "sim": "battle.js hit : extra2 = PJ(e1.valeur, 1.25) (valeur à 3 ennemis).",
+      "statut": "approche",
+      "note": "Le nombre d'ennemis n'est pas lu : 125 % est appliqué en permanence. À confirmer en jeu.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "Multiplicateur des DGT",
+          "defaut": 1.25,
+          "unite": "×"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Écoute les murmures du sommeil",
+      "jeu": "DGT CRIT de Nocterna et Nox +40 %. Chaque gain de Vestiges +2. 2 charges d'Énigme en plus.",
+      "sim": "battle.js KITS.nocterna / KITS.nox.make : cd + PJ(e2.cd, 40 %) ; nocVest : +2 ; nocUlt : charges + PJ(e2.charges, 2).",
+      "statut": "exact",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e2.cd",
+          "lib": "DGT CRIT en plus",
+          "defaut": 0.4,
+          "unite": "DGT CRIT"
+        },
+        {
+          "cle": "e2.charges",
+          "lib": "Charges d'Énigme en plus",
+          "defaut": 2,
+          "unite": "charges"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Rassure-toi, fini est le cauchemar",
+      "jeu": "Compétence +2, ATQ normale +1, talent de mnémesprit +1 niveau.",
+      "sim": "nv(a, …, \"BPSkill\" / \"Normal\") ; talent de mnémesprit sans niveau.",
+      "statut": "approche",
+      "note": "Niveau du talent de mnémesprit non appliqué.",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Debout, demain t'appartient",
+      "jeu": "Efficacité de Rupture des mnémesprits +25 % (Nox +25 % en plus).",
+      "sim": "Non modélisé.",
+      "statut": "absent",
+      "note": "Non corrigé : à confirmer en jeu (la rupture de Nox n'est pas calibrée).",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Oublie celle qui vit dans les souvenirs",
+      "jeu": "Ultime +2, talent +2, compétence de mnémesprit +1 niveau.",
+      "sim": "nv(a, …, \"Ultra\" / \"Talent\" / \"MemospriteSkill\").",
+      "statut": "approche",
+      "note": "Niveau d'Évanouissement des rêves non appliqué.",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Ainsi, pour toujours",
+      "jeu": "PÉN de RÉS +20 % pour tous les alliés. Après Évanouissement des rêves : Nocterna obtient 30 % des Vestiges consommés.",
+      "sim": "battle.js hit : res_pen + PJ(e6.valeur, 20 %) pour les alliés ; nox turn : Vestiges restants = ⌊PJ(e6.vestiges, 30 %) × Vestiges⌋.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : n'existait pas.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "PÉN de RÉS",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "e6.vestiges",
+          "lib": "Part des Vestiges rendue",
+          "defaut": 0.3,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 240, départ 120 + 70 (A4). ATQ 20, compétence 30, ultime 5, +5 par capacité (A4).",
+      "sim": "Voir les capacités.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 1413"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 99 ; Nox VIT 160.",
+      "sim": "battle.js VIT_ATQ.nocterna = 99.",
+      "statut": "exact",
+      "source": "AvatarConfig 1413"
+    }
+  ]
+}

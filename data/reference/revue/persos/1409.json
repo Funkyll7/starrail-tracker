@@ -1,0 +1,441 @@
+{
+  "id": "1409",
+  "nom": "Hyacine",
+  "cleSim": "hyacine",
+  "maj": "2026-12-15",
+  "resume": "Hyacine (Mémoire, vent) est une soigneuse de zone avec un mnémesprit, Ica : sa compétence et son ultime soignent toute l'équipe, son ultime lance l'état Pétrichor (PV max +30 % + 600) pendant lequel Ica inflige des DGT égaux à 20 % des soins cumulés. Le simulateur modélise soins, Pétrichor, Ica, traces et eidolons. Corrigé le 2026-12-15 : E1 (soin de 8 % après une attaque), E2 (VIT +30 % quand les PV baissent), E4 (DGT CRIT par point de VIT).",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Quand la brise caresse les nuages",
+      "jeu": "DGT de vent = 50 % des PV max de Hyacine sur un ennemi. Énergie 20, robustesse 10. Rend 1 PC.",
+      "sim": "battle.js KITS.hyacine.turn : s.hit(a.max × PJ(atq.mult, nv 0.5), wind, boss, robustesse 10), +1 PC, énergie 20.",
+      "statut": "exact",
+      "source": "persos.json ; AvatarSkillConfig 140901 (SPBase 20, stance 10)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.5,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Amour arc-en-ciel",
+      "jeu": "Coûte 1 PC. Invoque Ica. Soigne tous les alliés (sauf Ica) de 8 % des PV max de Hyacine + 160 ; Ica de 10 % + 200. Dissipe 1 malus (A4). Énergie 30.",
+      "sim": "battle.js KITS.hyacine.turn : hyaIca (invoque Ica, +15 énergie, +30 la 1re fois), hyaSoin(PJ(comp.soin, nv 8 %) × PV max + PJ(comp.soin2, nv 160)) pour tous les alliés, 1 malus dissipé (A4), énergie 30. Choisie quand Ica n'est pas là ou qu'un allié est sous 60 % de PV.",
+      "statut": "exact",
+      "source": "persos.json ; AvatarSkillConfig 140902 (SPBase 30)",
+      "params": [
+        {
+          "cle": "comp.soin",
+          "lib": "Soin (part des PV max)",
+          "defaut": 0.08,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "comp.soin2",
+          "lib": "Soin fixe",
+          "defaut": 160,
+          "unite": "PV"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Nous qui volons vers l'aube",
+      "jeu": "Énergie 140. Invoque Ica ; soigne tous les alliés de 10 % des PV max + 200 (Ica 12 % + 240). Pétrichor 3 tours (−1 à chaque début de tour de Hyacine) : PV max de tous les alliés +30 % + 600. Énergie rendue 5.",
+      "sim": "battle.js KITS.hyacine.hyaUlt : soin PJ(ult.soin, nv 10 %) × PV max + PJ(ult.soin2, nv 200), Pétrichor PJ(ult.duree, 3) tours : PV max + PJ(ult.valeur, 30 %) × PV max + PJ(ult.valeur2, 600) (E1 +50 %), Ica joue (icaAgit) ; énergie remise à 5.",
+      "statut": "exact",
+      "source": "persos.json ; AvatarSkillConfig 140903 (SPBase 5)",
+      "params": [
+        {
+          "cle": "ult.soin",
+          "lib": "Soin (part des PV max)",
+          "defaut": 0.1,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "ult.soin2",
+          "lib": "Soin fixe",
+          "defaut": 200,
+          "unite": "PV"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "PV max en plus (Pétrichor)",
+          "defaut": 0.3,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "ult.valeur2",
+          "lib": "PV max fixes en plus",
+          "defaut": 600,
+          "unite": "PV"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée du Pétrichor",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — L'aube guérit le monde",
+      "jeu": "PV max d'Ica = 50 % de ceux de Hyacine. Quand Hyacine ou Ica soignent : DGT d'Ica +80 % 2 tours (3 cumuls).",
+      "sim": "battle.js KITS.hyacine.hyaSoin / hyaIca : Ica PV max PJ(talent.valeur2, 50 %) × PV max de Hyacine ; chaque soin : cumul de DGT (max PJ(talent.cumuls, 3)), +PJ(talent.valeur, 80 %) par cumul sur les DGT d'Ica, durée PJ(talent.duree, 2).",
+      "statut": "exact",
+      "source": "persos.json ; AvatarSkillConfig 140904",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "DGT d'Ica par cumul",
+          "defaut": 0.8,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.valeur2",
+          "lib": "PV d'Ica (part des PV max de Hyacine)",
+          "defaut": 0.5,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.cumuls",
+          "lib": "Cumuls maximum",
+          "defaut": 3,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "talent.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "ica",
+      "groupe": "Particularités",
+      "titre": "Ica — Fuyez pauvres nuages !, Garde-ciel, Envol solaire",
+      "jeu": "Fuyez pauvres nuages : DGT de vent sur tous = 20 % des soins cumulés de Hyacine et Ica, compteur −50 % (E6 : −12 %) ; joue automatiquement en Pétrichor après chaque capacité de Hyacine. Garde-ciel : quand un allié perd des PV, Ica consomme 4 % de ses PV pour soigner 2 % des PV max de Hyacine + 20 (et tous les alliés en Pétrichor). Envol solaire : +15 énergie à l'invocation (+30 la 1re). Piqué avant ascension : avance de 30 % de Hyacine quand Ica disparaît. VIT 0.",
+      "sim": "battle.js KITS.hyacine.icaAgit : s.hit(PJ(ica.mult, 20 %) × soins cumulés × (1 + 80 % par cumul), wind, 3 cibles), compteur × (1 − PJ(ica.valeur, 50 %)) ; battle.js fin de tour : Garde-ciel (PJ(ica.pv, 4 %) de PV d'Ica, soin PJ(ica.soin, 2 %) + PJ(ica.soin2, 20)) ; hyaIca : énergie PJ(ica.energie, 15) (+PJ(ica.energie2, 30) la 1re).",
+      "statut": "approche",
+      "note": "Ica ne perd jamais assez de PV pour disparaître (pas d'avance de 30 % de Hyacine). Garde-ciel se déclenche une fois par allié blessé, à la fin de son tour.",
+      "source": "persos.json (MemospriteSkill / MemospriteTalent)",
+      "params": [
+        {
+          "cle": "ica.mult",
+          "lib": "DGT d'Ica (part des soins cumulés)",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ica.valeur",
+          "lib": "Part du compteur supprimée",
+          "defaut": 0.5,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ica.robustesse",
+          "lib": "Robustesse retirée par Ica",
+          "defaut": 10,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "ica.pv",
+          "lib": "PV consommés par Garde-ciel",
+          "defaut": 0.04,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ica.soin",
+          "lib": "Soin de Garde-ciel",
+          "defaut": 0.02,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "ica.soin2",
+          "lib": "Soin fixe de Garde-ciel",
+          "defaut": 20,
+          "unite": "PV"
+        },
+        {
+          "cle": "ica.energie",
+          "lib": "Énergie à l'invocation",
+          "defaut": 15,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ica.energie2",
+          "lib": "Énergie en plus à la 1re invocation",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — La vie est belle sous le soleil !",
+      "jeu": "Au début du prochain combat : soigne 30 % des PV max de Hyacine + 600 à tous les alliés et leurs PV max +20 % pendant 2 tours.",
+      "sim": "battle.js, table des techniques : hyacine → heal(PJ(technique.soin, 30 %) × PV max + PJ(technique.soin2, 600)), PV max + PJ(technique.valeur, 20 %) pendant PJ(technique.duree, 2) tours.",
+      "statut": "exact",
+      "source": "persos.json (Maze)",
+      "params": [
+        {
+          "cle": "technique.soin",
+          "lib": "Soin",
+          "defaut": 0.3,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "technique.soin2",
+          "lib": "Soin fixe",
+          "defaut": 600,
+          "unite": "PV"
+        },
+        {
+          "cle": "technique.valeur",
+          "lib": "PV max en plus",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Sourire nébuleux",
+      "jeu": "Taux CRIT de Hyacine et d'Ica +100 %. Soins +25 % sur un allié à 50 % de PV ou moins.",
+      "sim": "battle.js KITS.hyacine.make : cr + PJ(a2.cr, 100 %) ; hyaSoin : + PJ(a2.valeur, 25 %) si la cible est à ≤ 50 % de PV.",
+      "statut": "exact",
+      "source": "traces-jeu.js 1409101",
+      "params": [
+        {
+          "cle": "a2.cr",
+          "lib": "Taux CRIT en plus",
+          "defaut": 1,
+          "unite": "taux CRIT"
+        },
+        {
+          "cle": "a2.valeur",
+          "lib": "Soins en plus (cible ≤ 50 % PV)",
+          "defaut": 0.25,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Caresse tempétueuse",
+      "jeu": "RÉS aux effets +50 %. Dissipe 1 malus de tous les alliés à la compétence et à l'ultime.",
+      "sim": "battle.js début de combat : resEff + 50 % ; hyaUlt / compétence : s.dissiper(x) pour chaque allié.",
+      "statut": "exact",
+      "source": "traces-jeu.js 1409102"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Arrêt tempétueux",
+      "jeu": "VIT > 200 : PV max de Hyacine et d'Ica +20 % ; soins +1 % par point de VIT en excédent (200 points au plus).",
+      "sim": "battle.js KITS.hyacine.make : max × (1 + PJ(a6.valeur, 20 %)) si VIT > PJ(a6.seuil, 200) ; hyaSoin : + PJ(a6.valeur2, 1 %) × points (max PJ(a6.max, 200)).",
+      "statut": "exact",
+      "source": "traces-jeu.js 1409103",
+      "params": [
+        {
+          "cle": "a6.seuil",
+          "lib": "Seuil de VIT",
+          "defaut": 200,
+          "unite": "VIT"
+        },
+        {
+          "cle": "a6.valeur",
+          "lib": "PV max en plus",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a6.valeur2",
+          "lib": "Soins par point de VIT",
+          "defaut": 0.01,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a6.max",
+          "lib": "Points de VIT comptés au maximum",
+          "defaut": 200,
+          "unite": "VIT"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures",
+      "jeu": "VIT +14 (2 + 2 + 3 + 3 + 4), RÉS aux effets +18 % (4 + 6 + 8), PV +10 % (4 + 6).",
+      "sim": "Appliquées par profils.js à partir de TRACES_JEU.",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Protectrice de la flamme nocturne",
+      "jeu": "En Pétrichor : PV max de tous les alliés +50 % en plus, et ils récupèrent 8 % des PV max de Hyacine après avoir attaqué.",
+      "sim": "battle.js KITS.hyacine.hyaPetrichor : + PJ(e1.valeur, 50 %) ; battle.js hit : hyaSoin(PJ(e1.soin, 8 %) × PV max de Hyacine) après chaque attaque d'un allié.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le soin de 8 % après une attaque manquait.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "PV max en plus (Pétrichor)",
+          "defaut": 0.5,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "e1.soin",
+          "lib": "Soin après une attaque",
+          "defaut": 0.08,
+          "unite": "× PV max de Hyacine"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Assieds-toi dans ma cour",
+      "jeu": "Quand les PV d'un allié diminuent : sa VIT +30 % pendant 2 tours.",
+      "sim": "battle.js lose : changerVit(+PJ(e2.valeur, 30 %) × VIT de base) ; retirée à l'expiration (buff hyaE2, PJ(e2.duree, 2) tours).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : n'existait pas.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "VIT en plus",
+          "defaut": 0.3,
+          "unite": "× VIT de base"
+        },
+        {
+          "cle": "e2.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Partons vers le soleil !",
+      "jeu": "Ultime +2 niveaux, ATQ normale +1 niveau, compétence d'Ica +1 niveau.",
+      "sim": "nv(a, …, \"Ultra\" / \"Normal\") ; le niveau de la compétence d'Ica n'est pas utilisé (20 % fixe).",
+      "statut": "approche",
+      "note": "Niveau de la compétence d'Ica non appliqué.",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Je te donne cette ambre éclatante",
+      "jeu": "Renforce A6 : DGT CRIT de Hyacine et d'Ica +2 % par point de VIT en excédent.",
+      "sim": "battle.js KITS.hyacine.make : cd + PJ(e4.valeur, 2 %) × min(PJ(a6.max, 200), VIT − 200) si A6 active et VIT > 200.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-15 : n'existait pas. Le jeu ne précise pas de plafond pour l'E4 ; le plafond de 200 points de A6 est repris.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "DGT CRIT par point de VIT",
+          "defaut": 0.02,
+          "unite": "DGT CRIT"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Satin crépusculaire des marées",
+      "jeu": "Compétence +2 niveaux, talent +2 niveaux, talent d'Ica +1 niveau.",
+      "sim": "nv(a, …, \"BPSkill\").",
+      "statut": "approche",
+      "note": "Les niveaux du talent et du talent d'Ica ne sont pas appliqués (valeurs fixes 80 % / 4 % / 2 %).",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Ciel, entends mes prières",
+      "jeu": "Le compteur de soins supprimé par la compétence d'Ica passe à 12 % (au lieu de 50 %). Tant qu'Ica est là : PÉN de RÉS +20 % pour tous les alliés.",
+      "sim": "battle.js KITS.hyacine.icaAgit : compteur × (1 − PJ(e6.valeur, 12 %)) ; battle.js hit : PÉN de RÉS + 20 % si Ica est présent.",
+      "statut": "exact",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Part du compteur supprimée",
+          "defaut": 0.12,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 140. ATQ 20, compétence 30, ultime 5, +15 à chaque invocation d'Ica (+30 la 1re).",
+      "sim": "Énergie de départ 70 (moitié) ; invocations comme ci-dessus.",
+      "statut": "exact",
+      "source": "AvatarConfig 1409"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 110 (A6 vise une VIT supérieure à 200).",
+      "sim": "battle.js VIT_ATQ.hyacine = 110.",
+      "statut": "exact",
+      "source": "AvatarConfig 1409"
+    }
+  ]
+}

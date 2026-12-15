@@ -1,0 +1,407 @@
+{
+  "id": "1406",
+  "nom": "Cipher",
+  "cleSim": "cipher",
+  "maj": "2026-12-15",
+  "resume": "Cipher (Nihilité, quantique) est une sous-DPS d'équipe : elle désigne le Patron (le boss), lance une ATQ de suivi quand un allié l'attaque, enregistre une partie des DGT alliés et les rend en DGT réels avec son ultime ; ses traces ajoutent +40 % de DGT subis aux ennemis. Le simulateur modélise Patron, suivi, enregistrement, DGT réels, Affaiblissement et eidolons. Corrigé le 2026-12-15 : les DGT réels de l'ultime valent 100 % de l'enregistré (et non 25 % + 25 %), E6 (+16 % enregistré, 20 % restitués), ATQ de suivi (robustesse 20, +5 énergie).",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Je t'aurai un jour",
+      "jeu": "DGT quantiques = 100 % de l'ATQ sur un ennemi. Énergie 20, robustesse 10. Rend 1 PC.",
+      "sim": "battle.js KITS.cipher.turn, sans PC : s.hit(a.atk × PJ(atq.mult, nv 1.0), quantum, boss, robustesse 10), +1 PC, énergie 20.",
+      "statut": "exact",
+      "source": "persos.json ; AvatarSkillConfig 140601 (SPBase 20, stance 10)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Butin en vue !",
+      "jeu": "Coûte 1 PC. 120 % de chances de base d'appliquer Affaiblissement (DGT des ennemis −10 %) à l'ennemi désigné et aux adjacents, ATQ de Cipher +30 % 2 tours. DGT quantiques = 200 % de l'ATQ sur l'ennemi désigné, 100 % sur les adjacents. Énergie 30, robustesse 20 / 10.",
+      "sim": "battle.js KITS.cipher.turn : dépense 1 PC, g.affaibli = PJ(comp.duree, 2) (DGT ennemis × (1 − PJ(comp.valeur2, 10 %))), ATQ + PJ(comp.valeur, 30 %) pendant PJ(comp.duree, 2) tours, s.hit(a.atk × PJ(comp.mult, nv 2.0), adjacents PJ(comp.mult2, nv 1.0)), énergie 30.",
+      "statut": "approche",
+      "note": "Affaiblissement est toujours appliqué (la chance de 120 % × (1 + chance d'application) est supposée réussie).",
+      "source": "persos.json ; AvatarSkillConfig 140602 (SPBase 30, stance 20)",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur cible",
+          "defaut": 2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.mult2",
+          "lib": "Multiplicateur adjacents",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "ATQ en plus",
+          "defaut": 0.3,
+          "unite": "× ATQ de base"
+        },
+        {
+          "cle": "comp.valeur2",
+          "lib": "DGT ennemis −",
+          "defaut": 0.1,
+          "unite": "DGT"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse sur la cible",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Bien à toi, la chatte voleuse fantôme !",
+      "jeu": "Énergie 130. DGT quantiques = 120 % de l'ATQ sur l'ennemi désigné, puis DGT réels = 25 % de la valeur enregistrée sur lui ; puis 40 % de l'ATQ sur lui et ses adjacents et DGT réels = 75 % de la valeur enregistrée, répartis entre toutes les cibles. Le compteur est remis à zéro. Énergie 5, robustesse 30.",
+      "sim": "battle.js KITS.cipher.cipherUlt : s.hit(a.atk × PJ(ult.mult, nv 1.2), boss, robustesse 30) puis s.hit(a.atk × PJ(ult.mult2, nv 0.4), 3 cibles) ; s.pool −= (PJ(ult.valeur, 25 %) + PJ(ult.valeur2, 75 %)) × valeur enregistrée ; compteur = 0 (20 % avec E6) ; énergie remise à 5.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le simulateur ne comptait que 25 % + 75 % / 3 de la valeur enregistrée (les 75 % répartis étaient divisés par 3, alors que tous les DGT de zone sont comptés ailleurs). Total des DGT réels = 100 %.",
+      "source": "persos.json ; AvatarSkillConfig 140603 (SPBase 5, stance 30)",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur cible",
+          "defaut": 1.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult2",
+          "lib": "Multiplicateur zone",
+          "defaut": 0.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "DGT réels sur la cible",
+          "defaut": 0.25,
+          "unite": "× valeur enregistrée"
+        },
+        {
+          "cle": "ult.valeur2",
+          "lib": "DGT réels répartis",
+          "defaut": 0.75,
+          "unite": "× valeur enregistrée"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse sur la cible",
+          "defaut": 30,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — L'Hospitalité à la dolosienne",
+      "jeu": "Si aucun ennemi n'est Patron, Cipher désigne l'ennemi aux PV max les plus élevés. Quand le Patron est attaqué par un autre allié : ATQ de suivi de 150 % de l'ATQ, 1 fois par tour (remis à zéro au début du tour de Cipher). Cipher enregistre 12 % des DGT non réels infligés au Patron (hors débordement). Énergie 5, robustesse 20.",
+      "sim": "battle.js KITS.cipher / battle.js hit : si un allié attaque le boss : s.hit(ci.atk × (PJ(talent.mult, nv 1.5) + E6), boss, robustesse PJ(talent.robustesse, 20), kind suivi) 1 fois par tour, +5 d'énergie ; enregistrement PJ(talent.valeur, 12 %) × (1 + 50 % par palier de VIT) × E1.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le suivi retirait 10 de robustesse et ne rendait pas d'énergie ; la donnée du jeu (140604) donne 20 et 5.",
+      "source": "persos.json ; AvatarSkillConfig 140604 (SPBase 5, stance 20)",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur du suivi",
+          "defaut": 1.5,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "Part enregistrée sur le Patron",
+          "defaut": 0.12,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.robustesse",
+          "lib": "Robustesse du suivi",
+          "defaut": 20,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie du suivi",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Chat botté",
+      "jeu": "Bénédiction de Zagreus 15 s. En engageant : DGT quantiques = 100 % de l'ATQ sur tous les ennemis ; la valeur enregistrée par cette instance +200 %.",
+      "sim": "battle.js, table des techniques : cipher → techDgt(100 % ATQ, 3 cibles), valeur enregistrée × 3 pour cette instance.",
+      "statut": "exact",
+      "source": "persos.json (Maze)",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "technique.valeur",
+          "lib": "Valeur enregistrée en plus",
+          "defaut": 2,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Foulées empyréennes",
+      "jeu": "VIT ≥ 140 : taux CRIT +25 %, valeur enregistrée +50 % ; VIT ≥ 170 : taux CRIT +50 %, valeur enregistrée +100 %.",
+      "sim": "battle.js KITS.cipher.make : cr + PJ(a2.cr, 25 %) / PJ(a2.cr2, 50 %) selon la VIT ; battle.js hit : enregistrement × (1 + PJ(a2.valeur, 50 %) × palier).",
+      "statut": "exact",
+      "source": "traces-jeu.js 1406101",
+      "params": [
+        {
+          "cle": "a2.cr",
+          "lib": "Taux CRIT (VIT ≥ 140)",
+          "defaut": 0.25,
+          "unite": "taux CRIT"
+        },
+        {
+          "cle": "a2.cr2",
+          "lib": "Taux CRIT (VIT ≥ 170)",
+          "defaut": 0.5,
+          "unite": "taux CRIT"
+        },
+        {
+          "cle": "a2.valeur",
+          "lib": "Valeur enregistrée en plus par palier",
+          "defaut": 0.5,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Trois cents roublards",
+      "jeu": "Cipher enregistre 8 % des DGT infligés par les alliés aux ennemis autres que le Patron (hors DGT réels et débordement).",
+      "sim": "battle.js hit : enregistrement PJ(a4.valeur, 8 %) si la cible n'est pas le boss.",
+      "statut": "exact",
+      "source": "traces-jeu.js 1406102",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "Part enregistrée hors Patron",
+          "defaut": 0.08,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Habileté céleste",
+      "jeu": "DGT CRIT de l'ATQ de suivi +100 %. Tant que Cipher est présente : DGT subis par tous les ennemis +40 %.",
+      "sim": "battle.js hit : vulnérabilité + PJ(a6.valeur2, 40 %) ; suivi : cd_bonus PJ(a6.valeur, 100 %).",
+      "statut": "exact",
+      "source": "traces-jeu.js 1406103",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT CRIT du suivi en plus",
+          "defaut": 1,
+          "unite": "DGT CRIT"
+        },
+        {
+          "cle": "a6.valeur2",
+          "lib": "DGT subis par les ennemis",
+          "defaut": 0.4,
+          "unite": "DGT subis"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures",
+      "jeu": "VIT +14 (2 + 2 + 3 + 3 + 4), DGT quantiques +14,4 % (3,2 + 4,8 + 6,4), chance d'application +10 % (4 + 6).",
+      "sim": "Appliquées par profils.js à partir de TRACES_JEU.",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Lire les sourires",
+      "jeu": "Les DGT enregistrés passent à 150 %. Le suivi du talent augmente l'ATQ de 80 % pendant 2 tours.",
+      "sim": "battle.js hit : enregistrement × PJ(e1.valeur, 1,5) ; suivi : a.buffs.cipherE1 = PJ(e1.duree, 2) + 1, ATQ + PJ(e1.valeur2, 80 %).",
+      "statut": "exact",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "Enregistré",
+          "defaut": 1.5,
+          "unite": "×"
+        },
+        {
+          "cle": "e1.valeur2",
+          "lib": "ATQ après le suivi",
+          "defaut": 0.8,
+          "unite": "× ATQ de base"
+        },
+        {
+          "cle": "e1.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Dextérité à toute épreuve",
+      "jeu": "Quand Cipher touche un ennemi : 120 % de chances de base d'augmenter les DGT qu'il subit de 30 % pendant 2 tours.",
+      "sim": "battle.js hit : vulnérabilité + PJ(e2.valeur, 30 %), toujours active.",
+      "statut": "approche",
+      "note": "Le simulateur suppose l'effet toujours appliqué (pas de jet de chance, durée non suivie).",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "DGT subis en plus",
+          "defaut": 0.3,
+          "unite": "DGT subis"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Insaisissable",
+      "jeu": "Ultime +2 niveaux, ATQ normale +1 niveau.",
+      "sim": "nv(a, …, \"Ultra\" / \"Normal\").",
+      "statut": "exact",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Porte de sortie",
+      "jeu": "Après qu'un allié attaque le Patron : DGT quantiques additionnels = 50 % de l'ATQ de Cipher.",
+      "sim": "battle.js hit : s.hit(ci.atk × PJ(e4.valeur, 50 %)) additionnel après chaque attaque alliée sur le boss.",
+      "statut": "exact",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "Multiplicateur",
+          "defaut": 0.5,
+          "unite": "× ATQ"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Rusée et agile tel le goupil",
+      "jeu": "Compétence +2 niveaux, talent +2 niveaux.",
+      "sim": "nv(a, …, \"BPSkill\" / \"Talent\").",
+      "statut": "exact",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — L'inconnue aux pattes de velours",
+      "jeu": "DGT de l'ATQ de suivi +350 %. Enregistre 16 % de plus des DGT de cette attaque. Après la remise à zéro par l'ultime : restitue 20 % de la valeur remise à zéro.",
+      "sim": "battle.js hit : multiplicateur du suivi + PJ(e6.valeur, 3,5) ; enregistrement + PJ(e6.valeur2, 16 %) pour le suivi ; cipherUlt : compteur = PJ(e6.valeur3, 20 %) × valeur.",
+      "statut": "approche",
+      "note": "« +350 % de DGT » est lu comme +350 points de multiplicateur (150 % → 500 %). Il pourrait aussi être un bonus de DGT (zone d'accélération) : à confirmer en jeu. Corrigé le 2026-12-15 : l'enregistrement de 16 % et la restitution de 20 % manquaient.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Multiplicateur du suivi en plus",
+          "defaut": 3.5,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "e6.valeur2",
+          "lib": "Enregistré en plus (suivi)",
+          "defaut": 0.16,
+          "unite": "fraction"
+        },
+        {
+          "cle": "e6.valeur3",
+          "lib": "Valeur restituée après l'ultime",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 130. ATQ 20, compétence 30, ATQ de suivi 5, ultime 5.",
+      "sim": "Énergie de départ 65 (moitié).",
+      "statut": "exact",
+      "source": "AvatarConfig 1406"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 106 (les paliers de A2 se règlent sur 140 / 170).",
+      "sim": "battle.js VIT_ATQ.cipher = 106.",
+      "statut": "exact",
+      "source": "AvatarConfig 1406"
+    }
+  ]
+}

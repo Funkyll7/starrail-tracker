@@ -1,0 +1,454 @@
+{
+  "id": "1415",
+  "nom": "Cyrène",
+  "cleSim": "cyrene",
+  "maj": "2026-12-15",
+  "resume": "Cyrène (Souvenir, glace) accumule des Réminiscences quand ses alliés agissent, déploie une zone de DGT réels, puis invoque le Démiurge (ultime unique) qui lance Menuet de fleurs et de flèches et bénit un allié (Odes). Le simulateur modélise les Réminiscences, la zone, l'ultime, le Démiurge, les Odes principales, les traces et les eidolons. Corrigé le 2026-12-15 : A6 (PÉN de RÉS glace), E1, E2, E4, E6, niveau de la zone. Les Odes des autres Héritiers ne sont pas toutes revues ici.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — L'espoir renaît !",
+      "jeu": "+1 Réminiscence, DGT de glace = 50 % des PV max de Cyrène sur un ennemi. Rend 1 PC.",
+      "sim": "battle.js KITS.cyrene.turn : s.hit(a.max × PJ(atq.mult, nv 0.5), glace, boss, robustesse PJ(atq.robustesse, 10)), Réminiscences PJ(atq.remi, 1), +1 PC.",
+      "statut": "exact",
+      "source": "persos.json ; AvatarSkillConfig 141501",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.5,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "atq.remi",
+          "lib": "Réminiscences gagnées",
+          "defaut": 1,
+          "unite": "Réminiscences"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Floraison, l'Élysée de l'au-delà",
+      "jeu": "+3 Réminiscences. Zone 2 tours (−1 à chaque tour de Cyrène) : chaque instance de DGT alliée inflige 24 % de DGT réels en plus.",
+      "sim": "battle.js KITS.cyrene.turn : g.cyreneZone = PJ(comp.duree, 2), Réminiscences PJ(comp.remi, 3) ; battle.js hit : total × (1 + PJ(comp.valeur, nv 0.24) + E2).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : 24 % fixes, la zone suit maintenant le niveau de la compétence.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "DGT réels en plus par instance",
+          "defaut": 0.24,
+          "unite": "× DGT initiaux"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée de la zone",
+          "defaut": 2,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.remi",
+          "lib": "Réminiscences gagnées",
+          "defaut": 3,
+          "unite": "Réminiscences"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — ◦ de vers, ∞ de vœux",
+      "jeu": "Une fois par combat, à 24 Réminiscences : invoque le Démiurge (PV = 100 % de Cyrène) qui agit tout de suite, déclenche l'ultime de tous les coéquipiers, Vagues de l'histoire (ATQ normale renforcée), CRIT +50 % pour Cyrène et le Démiurge, zone permanente. Ensuite, à 12 Réminiscences, l'ultime redonne un tour au Démiurge.",
+      "sim": "battle.js KITS.cyrene.cyreneUlt : seuil PJ(talent.seuil, 24) puis PJ(ult.seuil2, 12) ; CRIT + PJ(ult.cr, 50 %) ; PV max + PJ(demiurge.pv, 24 %) ; ultimes des coéquipiers (free) ; Démiurge via cyreneDemiurge.",
+      "statut": "exact",
+      "source": "persos.json ; AvatarSkillConfig 141503",
+      "params": [
+        {
+          "cle": "ult.seuil2",
+          "lib": "Réminiscences pour les ultimes suivants",
+          "defaut": 12,
+          "unite": "Réminiscences"
+        },
+        {
+          "cle": "ult.cr",
+          "lib": "Taux CRIT en plus",
+          "defaut": 0.5,
+          "unite": "taux CRIT"
+        }
+      ]
+    },
+    {
+      "cle": "atqr",
+      "groupe": "Compétences",
+      "titre": "ATQ normale renforcée — Vers l'amour et vers demain ♪",
+      "jeu": "+3 Réminiscences, DGT de glace 30 % des PV max sur un ennemi, puis 30 % sur tous. N'accorde pas de PC.",
+      "sim": "battle.js KITS.cyrene.turn (vagues) : s.hit(PJ(atqr.mult, nv 0.3), cible), s.hit(PJ(atqr.mult2, nv 0.3), AOE) ; Réminiscences PJ(atqr.remi, 3).",
+      "statut": "exact",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "atqr.mult",
+          "lib": "Multiplicateur (cible)",
+          "defaut": 0.3,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "atqr.mult2",
+          "lib": "Multiplicateur (tous)",
+          "defaut": 0.3,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "atqr.robustesse",
+          "lib": "Robustesse (cible)",
+          "defaut": 10,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "atqr.robustesse2",
+          "lib": "Robustesse (tous)",
+          "defaut": 5,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "atqr.remi",
+          "lib": "Réminiscences gagnées",
+          "defaut": 3,
+          "unite": "Réminiscences"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Les cœurs s'unissent",
+      "jeu": "Avenir à tous les coéquipiers et mnémesprits au début du combat et après chaque action de Cyrène. Un allié sous Avenir agit : +1 Réminiscence. DGT de tous les alliés +20 %. À 24 Réminiscences l'ultime est disponible (27 au plus).",
+      "sim": "battle.js hit : dmg + PJ(talent.valeur, 20 %) ; fin de tour d'unité : cy.remi + 1 (max PJ(talent.max, 27)) ; cyreneUlt : seuil PJ(talent.seuil, 24).",
+      "statut": "approche",
+      "note": "Le talent ne suit pas le niveau (+20 % fixe). La dissipation des malus à 24 Réminiscences n'est pas modélisée.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "DGT des alliés en plus",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.seuil",
+          "lib": "Réminiscences pour l'ultime",
+          "defaut": 24,
+          "unite": "Réminiscences"
+        },
+        {
+          "cle": "talent.max",
+          "lib": "Réminiscences maximum",
+          "defaut": 27,
+          "unite": "Réminiscences"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Paix à la fin du vent d'ouest",
+      "jeu": "Dimension spéciale 30 s : les ennemis sont immobilisés, VIT de déplacement +50 %. La zone de la compétence est déployée à l'entrée en combat.",
+      "sim": "battle.js, table des techniques : cyrene → g.cyreneZone ≥ 2.",
+      "statut": "exact",
+      "source": "persos.json (Maze)"
+    },
+    {
+      "cle": "menuet",
+      "groupe": "Particularités",
+      "titre": "Démiurge — Menuet de fleurs et de flèches",
+      "jeu": "DGT de glace = 60 % des PV max du Démiurge sur tous les ennemis.",
+      "sim": "battle.js cyreneMenuet : s.hit(a.max × PJ(menuet.mult, nv 0.6), AOE(PJ(menuet.robustesse, 10))).",
+      "statut": "approche",
+      "note": "Robustesse non lue dans les données (10 supposés).",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "menuet.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.6,
+          "unite": "× PV max du Démiurge"
+        },
+        {
+          "cle": "menuet.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "poeme",
+      "groupe": "Particularités",
+      "titre": "Démiurge — Un poème dédié à la vie",
+      "jeu": "Bonus à un allié. Héritier chryséen : bénédiction spéciale ; sinon DGT +40 % 2 tours (aussi pour son mnémesprit).",
+      "sim": "battle.js cyreneDemiurge : buffs.demiurge = PJ(poeme.duree, 2) + 1 ; hit : dmg + PJ(poeme.valeur, 40 %).",
+      "statut": "approche",
+      "note": "Seules certaines Odes sont modélisées (Anaxa, Mydei, Aglaé, Hysilens, Hyacine, Pionnier, Phainon, Tribbie, Cipher, Castorice, Nocterna) ; Cérydra et Dan Heng • Permansor Terrae sont à vérifier.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "poeme.valeur",
+          "lib": "DGT en plus (non Héritier)",
+          "defaut": 0.4,
+          "unite": "fraction"
+        },
+        {
+          "cle": "poeme.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "ego",
+      "groupe": "Particularités",
+      "titre": "Démiurge — Ode à l'Ego",
+      "jeu": "1 rebond de 60 % des PV max du Démiurge par coéquipier ayant donné de la Réminiscence. +1 Histoire à l'invocation et après l'ultime ; à 3, Menuet est relancé immédiatement.",
+      "sim": "battle.js cyreneMenuet / cyreneHistoire : rebonds PJ(ego.mult, 0.6), robustesse PJ(ego.robustesse, 3).",
+      "statut": "approche",
+      "note": "Robustesse des rebonds supposée à 3. Le gain d'Histoire à chaque ultime de Cyrène : une fois par ultime (et non à chaque Menuet).",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "ego.mult",
+          "lib": "Multiplicateur d'un rebond",
+          "defaut": 0.6,
+          "unite": "× PV max du Démiurge"
+        },
+        {
+          "cle": "ego.robustesse",
+          "lib": "Robustesse d'un rebond",
+          "defaut": 3,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "demiurge",
+      "groupe": "Particularités",
+      "titre": "Démiurge — Attendre, quel que soit le passé",
+      "jeu": "Le Démiurge n'entre pas dans l'ordre d'action ; PV max de Cyrène et du Démiurge +24 %.",
+      "sim": "battle.js cyreneUlt : PV max × (1 + PJ(demiurge.pv, 24 %)).",
+      "statut": "exact",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "demiurge.pv",
+          "lib": "PV max en plus",
+          "defaut": 0.24,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Enfant du Souvenir",
+      "jeu": "Un mnémesprit invoqué obtient Avenir ; l'Avenir des mnémesprits n'est pas consommé.",
+      "sim": "battle.js fin de tour d'unité : avenirMemo conservé si T(cy, 1).",
+      "statut": "exact",
+      "source": "traces-jeu.js 1415101"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Vagues du Temps",
+      "jeu": "Avec 1 / 2 / 3 Héritiers chryséens ou persos du Souvenir : +2 / 3 / 6 Réminiscences au début du combat.",
+      "sim": "battle.js début de combat : [0, 2, 3, 6, 6][nombre].",
+      "statut": "exact",
+      "source": "traces-jeu.js 1415102"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Causalité dans la trichotomie",
+      "jeu": "VIT de Cyrène ≥ 180 : DGT de tous les alliés +20 %. PÉN de RÉS à la glace de Cyrène et du Démiurge +2 % par point de VIT en excédent (60 points au plus).",
+      "sim": "battle.js hit : dmg + PJ(a6.valeur, 20 %) si VIT ≥ PJ(a6.seuil, 180) ; res_pen glace + PJ(a6.valeur2, 2 %) × min(PJ(a6.max, 60), VIT − 180).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : la PÉN de RÉS glace manquait.",
+      "source": "traces-jeu.js 1415103",
+      "params": [
+        {
+          "cle": "a6.seuil",
+          "lib": "Seuil de VIT",
+          "defaut": 180,
+          "unite": "VIT"
+        },
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT des alliés en plus",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a6.valeur2",
+          "lib": "PÉN de RÉS glace par point de VIT",
+          "defaut": 0.02,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a6.max",
+          "lib": "Points de VIT comptés au maximum",
+          "defaut": 60,
+          "unite": "VIT"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures",
+      "jeu": "DGT CRIT +37,3 %, VIT +9, PV +10 %.",
+      "sim": "Appliquées par profils.js.",
+      "statut": "exact",
+      "source": "traces-jeu.js"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Épopées nées d'une page blanche",
+      "jeu": "Quand le Démiurge lance Menuet via Ode à l'Ego : +6 Réminiscences et +12 rebonds.",
+      "sim": "battle.js cyreneMenuet : rebonds + PJ(e1.rebonds, 12), Réminiscences + PJ(e1.remi, 6).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : n'existait pas. Appliqué à chaque Menuet (y compris celui de l'Ode à la Création de Pionnier).",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e1.rebonds",
+          "lib": "Rebonds en plus",
+          "defaut": 12,
+          "unite": "rebonds"
+        },
+        {
+          "cle": "e1.remi",
+          "lib": "Réminiscences gagnées",
+          "defaut": 6,
+          "unite": "Réminiscences"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Un lendemain en treize nuances",
+      "jeu": "+12 Réminiscences au début du combat. Par allié différent ayant reçu un bonus du Démiurge : DGT réels de la zone +6 % (24 % au plus).",
+      "sim": "battle.js début de combat : +12 ; hit : zone + min(PJ(e2.max, 24 %), PJ(e2.valeur, 6 %) × nombre d'alliés bénis).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le bonus de zone manquait.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "DGT réels par allié béni",
+          "defaut": 0.06,
+          "unite": "fraction"
+        },
+        {
+          "cle": "e2.max",
+          "lib": "Bonus maximum",
+          "defaut": 0.24,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Grâce à toi, comme je l'ai écrit",
+      "jeu": "Ultime +2, talent +2, compétence de mnémesprit +1 niveau.",
+      "sim": "nv(a, …, \"Ultra\").",
+      "statut": "approche",
+      "note": "Niveaux du talent et de la compétence du mnémesprit non appliqués.",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — S'il te plaît, écris avec le sourire",
+      "jeu": "Après chaque Menuet : +6 % au multiplicateur des rebonds d'Ode à l'Ego, 24 cumuls.",
+      "sim": "battle.js cyreneMenuet : mr = ego.mult + PJ(e4.valeur, 6 %) × min(PJ(e4.cumuls, 24), Menuets − 1).",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-15 : n'existait pas. Lu comme +6 points de multiplicateur par cumul (et non ×1,06) : à confirmer en jeu.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "Multiplicateur en plus par cumul",
+          "defaut": 0.06,
+          "unite": "× PV max du Démiurge"
+        },
+        {
+          "cle": "e4.cumuls",
+          "lib": "Cumuls maximum",
+          "defaut": 24,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Regard imprégné de fleurs d'antan",
+      "jeu": "Compétence +2, ATQ normale +1, talent de mnémesprit +1 niveau.",
+      "sim": "nv(a, …, \"BPSkill\" / \"Normal\").",
+      "statut": "approche",
+      "note": "Niveau du talent de mnémesprit non appliqué.",
+      "source": "persos.json"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Souvenirs chantés par les vagues ♪",
+      "jeu": "1re ultime : action de tous les alliés avancée de 100 %. 1re activation d'Ode à l'Ego : DÉF des ennemis −20 % ; à partir de la 2e : action de tous les alliés avancée de 24 %.",
+      "sim": "battle.js cyreneUlt : fwd(PJ(e6.avance2, 100 %)) ; cyreneMenuet : g.cyE6def (def_ign PJ(e6.valeur, 20 %)) puis fwd(PJ(e6.avance, 24 %)).",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-15 : DÉF −20 % et avance de 24 % manquaient. La DÉF −20 % est supposée permanente après la 1re activation.",
+      "source": "persos.json",
+      "params": [
+        {
+          "cle": "e6.avance2",
+          "lib": "Avance des alliés à l'ultime",
+          "defaut": 1,
+          "unite": "fraction"
+        },
+        {
+          "cle": "e6.valeur",
+          "lib": "DÉF des ennemis en moins",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "e6.avance",
+          "lib": "Avance des alliés par Menuet (2e et suivants)",
+          "defaut": 0.24,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 101 (A6 : seuil 180).",
+      "sim": "battle.js VIT_ATQ.cyrene = 101.",
+      "statut": "exact",
+      "source": "AvatarConfig 1415"
+    }
+  ]
+}
