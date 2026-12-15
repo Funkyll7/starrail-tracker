@@ -1230,6 +1230,7 @@ export class Battle {
     if (owner.name === "gallagher" && E(owner, 6)) brkEff += 0.2;
     if (E(this.get("fugue"), 1) && this.estBeni(owner.name)) brkEff += PJ(this.get("fugue"), "e1.valeur", 0.5); // Pérégrine E1, texte du jeu : efficacité de Rupture +50 % du béni (aussi robustesse initiale et rupture extrême)
     if (g.dahZone > 0) brkEff += PJ(this.get("dahlia"), "comp.valeur", 0.5);
+    { const nc = this.get("nocterna"); if (nc && E(nc, 4) && a.mem) brkEff += PJ(nc, "e4.valeur", 0.25) + (a.name === "nox" ? PJ(nc, "e4.valeur2", 0.25) : 0); } // Nocterna E4 (rang 141304 [0,25, 0,25])
     if (this.buff === "felicite" && this.allies.some((x) => x.voie === "Elation")) brkEff += 0.5; // Ombre : Félicité rayonnante
     if (owner.name === "rappa" && owner.sceau) brkEff += PJ(owner, "ult.valeur", 0.5); // forme du sceau : efficacité de Rupture +50 % (comptée ici une seule fois)
     if (o.brk_bonus) brkEff += o.brk_bonus; // compte aussi pour la conversion en rupture extrême contre une cible en Rupture
@@ -2411,6 +2412,13 @@ export class Battle {
       hh.divine = Math.max(0, hh.divine - 1);
       return;
     }
+    const pe = this.get("perle");
+    if (pe && pe.alive && E(pe, 1) && (pe.e1Sauves || 0) < PJ(pe, "e1.nb", 2)) {
+      // Perle E1 (rang 150301 [.., 0,5, 2] ; Pearl_Rank01_ReviveCount) : un coup fatal est annulé, l'allié revient à 50 % des PV max, 2 fois par combat
+      pe.e1Sauves = (pe.e1Sauves || 0) + 1;
+      a.hp = PJ(pe, "e1.soin", 0.5) * a.max;
+      return;
+    }
     const bl = this.get("bailu");
     if (bl && bl.alive && a !== bl && (bl.sauves || 0) < (E(bl, 6) ? 2 : 1)) {
       // Talent de Bailu : un coéquipier frappé d'un coup fatal est soigné de 18 % des PV max de Bailu + 480 (1 fois par combat, E6 : 2)
@@ -2433,7 +2441,25 @@ export class Battle {
     if (this.enc) zandarElimination(this);
   }
 
+  /**
+   * Le Dahlia, trace « Encore des obsèques » (PointB1 [0,24, 1, 0,5, 3], texte du jeu) : réactivée aussi quand un
+   * coéquipier lui accorde un bouclier. Pas de fonction de bouclier commune : on détecte la hausse de son bouclier
+   * entre deux actions (1 fois par tour, comme pour le soin).
+   */
+  dahliaBouclier() {
+    const a = this.get("dahlia");
+    if (!a || !a.alive || !T(a, 1)) return;
+    const sh = a.shield || 0;
+    if (sh > (a.shVu || 0) + 1e-9 && this.acteurPrec && this.acteurPrec !== a && a.dahA2T !== this.t) {
+      a.dahA2T = this.t;
+      for (const x of this.allies) if (x !== a) x.buffs.dahBrk = PJ(a, "a2.duree2", 3);
+    }
+    a.shVu = sh;
+  }
+
   tourAllie(u) {
+    this.dahliaBouclier();
+    this.acteurPrec = u;
     if (this.enc && this.enc.roi === "baiser" && !this.enc.baiserFait && !u.mem) {
       // Baiser de fin : au début du 1er tour d'un allié, tous les alliés régénèrent 25 % d'énergie (1 fois).
       this.enc.baiserFait = true;
@@ -11130,7 +11156,7 @@ export const TECHNIQUES = {
     let p = PJ(u, "technique.chance", 1.5), n = 0;
     while (n < 50 && appliqueSi(s, u, p)) { n += 1; p *= 0.5; }
     if (n) ajoutArcanes(s, n); } },
-  nocterna: { g: "soutien", prio: 40, deja: true },
+  nocterna: { g: "soutien", prio: 40, f(s, u) { s.g.nocMemoCd = Math.max(s.g.nocMemoCd || 0, PJ(u, "technique.duree", 2)); } }, // technique : buff de DGT CRIT de la compétence aux mnémesprits (2 tours) ; le Vestige de départ est dans make()
   mcdestru: { g: "soutien", prio: 10, f(s) { for (const x of s.allies) s.heal(x, 0.15 * x.max); } },
 };
 

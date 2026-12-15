@@ -1354,6 +1354,13 @@ Méthode : lecture directe du dépôt de données du jeu.
 - Nocterna : E4 et technique.
 - Voracité « ×2,16 » pour les boss à plusieurs phases (Zeta) contre 1,8 dans les données (StageMonsterInvasionParam P5) : non tranché.
 
+### 1.80.1 — derniers points connus codés
+- Perle E1 : coup fatal annulé, l'allié revient à 50 % des PV max, 2 fois par combat.
+- Nocterna :
+  - E4 : efficacité de Rupture des mnémesprits +25 % (Nox +25 % de plus) ;
+  - technique : buff de DGT CRIT de la compétence aux mnémesprits pendant 2 tours.
+- Dahlia A2 : réactivée aussi quand un coéquipier lui accorde un bouclier (détecté par la hausse de son bouclier entre deux actions).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 - **Comptes Supabase** (modèle : dépôt Funkyll7/tournoi-2v2, `db.js`, `supabase-discord.sql`) : connexion Discord (`signInWithOAuth`), table `comptes (user_id uuid pk → auth.users, data jsonb, maj timestamptz)` en RLS `user_id = auth.uid()`, mode local inchangé sans connexion. Remplace la synchro GitHub (jeton en localStorage, `data/compte.json` lisible dans un dépôt public). Question ouverte : nouveau projet Supabase ou celui du tournoi.
 - **HoYoLAB** (d'après genshin.py, seriaati, 2026-12-14) : `https://bbs-api-os.hoyolab.com/game_record/hkrpg/api/` + `avatar/info?need_wiki=true` (tous les persos : niveau, eidolons, traces, cône, 6 reliques et sous-stats), `challenge` (MoC), `challenge_story` (PF), `challenge_boss` (Ombre), `challenge_peak` (Arbitrage) ; paramètres `role_id`, `server` ; en-tête DS (sel international `6s25p5ox5y14umn1p61aqyyvbvvl3lrt`, md5 de `salt=…&t=…&r=…`) ; cookies `ltoken_v2` + `ltuid_v2`. Pas d'appel direct depuis le navigateur (CORS, cookies) → fonction Edge Supabase qui garde les cookies chiffrés. Risques : API non officielle, captcha (retcode 1034) possible depuis un serveur. Non testé (réseau du bac à sable sans accès à hoyolab.com). Garder Mihomo en secours.

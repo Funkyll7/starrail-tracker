@@ -1,10 +1,17 @@
 {
-  "version": "1.80.0",
+  "version": "1.80.1",
   "date": "2026-12-15",
   "notes": [
-    "Valeurs introuvables tranchées dans les fichiers du jeu : Welt Jugement, robustesses (Anaxa, Misha, Nocterna), Rin E6, Pionnier Allégresse A6, Nocterna E1, Qingque main pleine, Zandar (formes), Trêve, Voracité / Allégresse"
+    "Perle E1 (survie), Nocterna E4 et technique, Dahlia A2 réactivée par un bouclier"
   ],
   "historique": [
+    {
+      "version": "1.80.1",
+      "date": "2026-12-15",
+      "notes": [
+        "Perle E1 (survie), Nocterna E4 et technique, Dahlia A2 réactivée par un bouclier"
+      ]
+    },
     {
       "version": "1.80.0",
       "date": "2026-12-15",
