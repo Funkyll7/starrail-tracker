@@ -67,10 +67,13 @@ export function optimiserMembre({ id, k, membres, personnages, inventaire, evalu
   if (!p) return { id, k, base: null, combos: [], setsEssayes: false, essais: 0 };
   const c = candidatsMembre(p, inventaire);
   let essais = 0;
+  let coupure = Infinity; // AV au-delà de laquelle un essai ne peut plus battre l'équipement actuel (+10 %)
   const eval_ = (hypo, n) => {
     essais += 1;
     pas();
-    return evaluer(membres, k, n, hypo ? { [id]: hypo } : {}).note;
+    const r = evaluer(membres, k, n, hypo ? { [id]: hypo } : {}, coupure);
+    if (!hypo && r.r && r.r.victoire >= 0.5 && r.r.av) coupure = r.r.av.moy * 1.1 + 30;
+    return r.note;
   };
   const tempsOk = () => Date.now() < fin;
   const base = eval_(null, nTri);

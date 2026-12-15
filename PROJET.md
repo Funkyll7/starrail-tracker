@@ -1191,6 +1191,11 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Relecture + corrections + chiffres modifiables : Argenti, Sparkle, Le Fossoyeur, Rappa, Le Dahlia, Mydei, Anaxa, Cipher, Hyacine, Nocterna, Cyrène (≈ 395 paramètres). Tous les persos du jeu ont maintenant leur fiche dans Savoir.
 - À vérifier en jeu (ajouté) : robustesses (Argenti ultime renforcé, Rappa, Mydei, Anaxa, Nocterna 30, Cyrène Menuet), Sparkle (durée de la compétence), Dahlia (E1, partenaire de danse, bouclier A2), Mydei E1, Cipher E6, Hyacine (Ica permanent), Nocterna (E1, E4, technique), Cyrène (E4, DÉF −20 % de l'E6, Odes de Cérydra et DHPT).
 
+### 1.74.0 — recherche approfondie en moins d'une minute
+- À côté de « Simuler » : **Rapide (20 s)** ou **Approfondie (≈ 1 min)**. L'approfondie a un budget de 55 s et essaie 30 voisins par membre au lieu de 18.
+- Coupure en AV pendant la recherche (chaos, arbitrage, ombre ; pas fiction) : dès qu'une équipe gagne, un essai qui dépasse son AV moyenne + 10 % + 30 s'arrête (il ne peut plus faire mieux). Idem pour l'équipement, par rapport à l'équipement actuel. Jamais pendant la simulation finale.
+- Mesures (2 cœurs, page comprise) : approfondie ≈ 41 s sur les 4 modes ; rapide ≈ 17 s. Chaos 12 : la rapide trouvait une équipe à 9 cycles, l'approfondie à 1–2.
+
 ## 9. Limites connues
 ### À vérifier en jeu (valeurs retenues le 2026-12-14, sources contradictoires)
 - Énergie de la compétence d'Asta et de Sampo : 30 au total (6 par coup × 5) gardé.

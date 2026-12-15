@@ -1,10 +1,19 @@
 {
-  "version": "1.73.0",
+  "version": "1.74.0",
   "date": "2026-12-15",
   "notes": [
-    "Persos hors compte : les 11 derniers relus, corrigés et modifiables — 99 fiches sur 99"
+    "Simuler : choix Rapide (20 s) / Approfondie (≈ 1 min, voisinage élargi)",
+    "Recherche : coupure en AV (chaos, arbitrage, ombre) — un combat qui ne peut plus battre la meilleure équipe s'arrête"
   ],
   "historique": [
+    {
+      "version": "1.74.0",
+      "date": "2026-12-15",
+      "notes": [
+        "Simuler : choix Rapide (20 s) / Approfondie (≈ 1 min, voisinage élargi)",
+        "Recherche : coupure en AV (chaos, arbitrage, ombre) — un combat qui ne peut plus battre la meilleure équipe s'arrête"
+      ]
+    },
     {
       "version": "1.73.0",
       "date": "2026-12-15",

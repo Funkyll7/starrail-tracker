@@ -45,6 +45,12 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null) {
     }, d === "normal" ? "Normale" : "Stellaire")));
   const parties = moitiesDe(modeId, saison, etage, etat.difficulte);
   const lancer = h("button", { class: "btn btn-primaire", type: "button" }, "Simuler");
+  etat.profondeur = etat.profondeur || "rapide";
+  const choixProfondeur = h("div", { class: "segment", role: "group", "aria-label": "Recherche", title: "Rapide : ≈ 20 s. Approfondie : voisinage plus large, ≈ 1 min." },
+    ...[["rapide", "Rapide (20 s)"], ["approfondie", "Approfondie (1 min)"]].map(([v, lib]) => h("button", {
+      type: "button", "aria-selected": String(etat.profondeur === v),
+      onclick: () => { etat.profondeur = v; ctx.rafraichir(); },
+    }, lib)));
   lancer.onclick = async () => {
     lancer.disabled = true;
     prog.el.hidden = false;
@@ -55,7 +61,7 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null) {
         chargerJSON("data/modes/corruption.json"), chargerJSON("data/modes/boss.json"), chargerJSON("data/modes/ia.json"),
       ]);
       const res = await simulerMode({
-        mode: modeId, saison, niv: etage, difficulte: etat.difficulte,
+        mode: modeId, saison, niv: etage, difficulte: etat.difficulte, profondeur: etat.profondeur,
         personnages: persosPourCalcul(ctx.compte), DATA: { ennemis, capacites, calage, corruption, boss, ia },
         inventaire: ctx.compte.inventaireCones(trouverCone),
       }, (p) => {
@@ -90,7 +96,7 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null) {
     h("h3", {}, "Simulation"),
     h("p", { class: "aide" }, `${parties.length} équipe${parties.length > 1 ? "s" : ""} nécessaire${parties.length > 1 ? "s" : ""} (une par ${modeId === "arbitrage" ? "combat" : "moitié"}${etat.difficulte === "stellaire" && modeId !== "arbitrage" ? ", nœud supplémentaire compris" : ""}), sans perso en double. Techniques lancées, points de compétence façon combat auto.`),
     blocScenario(ctx, () => { etat.res = {}; ctx.rafraichir(); }),
-    h("div", { class: "options" }, forcee ? null : diff, lancer), prog.el, direct, resultat);
+    h("div", { class: "options" }, forcee ? null : diff, choixProfondeur, lancer), prog.el, direct, resultat);
   afficher();
   return sec;
 }

@@ -66,6 +66,14 @@ function ombreGuide(team, e, n, seed0, buff) {
 const BUFFS_OMBRE = { "Chute de la cité des démons": "chute", "Heure magique": "heure", "Innervation": "innervation", "Force inarrêtable": "force", "Force irrésistible": "momentum",
   "Empire de la richesse": "richesse", "Terre de fertilité": "fertilite", "Génie littéraire": "genie", "Félicité rayonnante": "felicite" };
 
+/**
+ * Coupure pendant la recherche (posée par contexteMode) : un combat qui dépasse cette AV ne peut plus battre la
+ * meilleure équipe déjà trouvée → il s'arrête là (compté comme défaite). Seulement pour les modes où le
+ * score est le temps (chaos, arbitrage, ombre) ; jamais pendant la simulation finale.
+ */
+let AV_COUPURE = Infinity;
+export function poserCoupure(av) { AV_COUPURE = av; }
+
 export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, buffOmbre = undefined) {
   if (mode === "ombre" && buffOmbre === undefined && niv.buffsNoeud) {
     // Ombre : le joueur choisit 1 des 3 bénédictions du nœud → on garde la meilleure pour l'équipe.
@@ -124,7 +132,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
   const res = [];
   for (let i = 0; i < n; i++) {
     const b = new Battle(team, cfg.buffOmbre || null, { rencontre: cfg, ptsTechnique: undefined }, seed0 + i);
-    const r = runRencontre(b, DATA.capacites, limite);
+    const r = runRencontre(b, DATA.capacites, mode === "fiction" ? limite : Math.min(limite, AV_COUPURE));
     let points = r.points;
     if (mode === "ombre") {
       // 1 000 points par phase selon les PV retirés, puis l'AV restante si le boss tombe.
@@ -258,15 +266,19 @@ function contexteMode({ mode, saison, niv, difficulte = "normal", personnages, D
   const parties = moitiesDe(mode, saison, niv, difficulte);
   const cache = new Map();
   const ctx = { ids, parties, faits: 0, total };
-  ctx.evaluer = (membres, k, n = 3, hypos = {}) => {
+  // coupure : AV au-delà de laquelle le combat ne peut plus battre la référence (voir poserCoupure).
+  ctx.evaluer = (membres, k, n = 3, hypos = {}, coupure = Infinity) => {
     const hk = Object.entries(hypos).map(([i, h]) => `${i}:${cleHypo(h)}`).sort().join(";");
     const cle = `${k}|${n}|${membres.slice().sort().join(",")}|${hk}`;
-    if (!cache.has(cle)) {
+    const vu = cache.get(cle);
+    if (!vu || (vu.coupe && coupure > vu.coupe)) {
       const { team } = equipePourSim(membres, personnages, {}, hypos);
       const p = parties[k];
-      const r = simulerMoitie(team, mode, p.niv, p.moitie, DATA, n, 7 + k * 101);
+      poserCoupure(mode === "fiction" ? Infinity : coupure);
+      let r;
+      try { r = simulerMoitie(team, mode, p.niv, p.moitie, DATA, n, 7 + k * 101); } finally { poserCoupure(Infinity); }
       delete r.bruts;
-      cache.set(cle, { membres: membres.slice(), r, note: noteMoitie(mode, r) });
+      cache.set(cle, { membres: membres.slice(), r, note: noteMoitie(mode, r), coupe: Number.isFinite(coupure) ? coupure : 0 });
       ctx.faits += 1;
       if (ctx.faits % 5 === 0) onProgress({ fait: Math.min(ctx.faits, ctx.total || ctx.faits), total: ctx.total || ctx.faits });
     }
@@ -302,8 +314,11 @@ export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
   const temps = () => Date.now() < fin;
   const visites = new Map();
   let evals = 0;
+  // Coupure : 10 % au-delà de l'AV de la meilleure équipe gagnante déjà vue (chaos, arbitrage, ombre).
+  let coupure = Infinity;
   const evaluer = (m) => {
-    const r = C.evaluer(m, k, nCrible, {});
+    const r = C.evaluer(m, k, nCrible, {}, coupure);
+    if (r.r && r.r.victoire >= 0.5 && r.r.av) coupure = Math.min(coupure, r.r.av.moy * 1.1 + 30);
     evals += 1;
     visites.set(m.slice().sort().join(","), r);
     return r;
