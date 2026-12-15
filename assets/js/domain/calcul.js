@@ -195,8 +195,10 @@ async function rechercheLocaleParallele(propre, ids, progres) {
 
 /** Temps maximal visé pour une simulation de mode (le tri des équipements s'arrête au-delà). */
 export const BUDGET_MODE_MS = 17500; // recherche « rapide », tout compris
-export const BUDGET_APPROFONDI_MS = 55000; // recherche « approfondie » : voisinage plus large, < 1 min
-const LARGEUR_APPROFONDIE = 30; // voisins essayés par membre (18 en rapide) : équipes (≈ 60 %), équipement (≈ 30 %), simulation finale
+// Recherche « approfondie » : tous les persos essayés à chaque place, sans limite de temps (garde-fou à 3 min
+// seulement contre un blocage). Elle tient en peu de temps grâce à la coupure en AV (modes.js poserCoupure).
+export const BUDGET_APPROFONDI_MS = 180000;
+const LARGEUR_APPROFONDIE = Infinity; // rapide : équipes (≈ 60 % du temps), équipement (≈ 30 %), simulation finale
 const PART_EQUIPES = 0.6;
 const PART_EQUIPEMENT = 0.9;
 
@@ -263,13 +265,13 @@ export async function simulerMode(data, progres = () => {}) {
     // Équipes : chaque partie est répartie sur plusieurs workers (un départ sur n chacun), temps limité ;
     // les meilleures équipes trouvées s'affichent en direct (progres.mieux).
     const parW = Math.max(1, Math.floor(pool.length / parties.length));
-    const finEq = t0 + BUDGET * PART_EQUIPES;
+    const finEq = profond ? t0 + BUDGET : t0 + BUDGET * PART_EQUIPES;
     const tachesEq = parties.flatMap((_, k) => Array.from({ length: parW }, (_, i) => ({ type: "mode-partie", data: { ...propre, k, parts: [i, parW], fin: finEq, ...(profond ? { largeur: LARGEUR_APPROFONDIE } : {}) } })));
     progres({ etape: "équipes", fait: 0, total: tachesEq.length });
     const mieux = {};
     const morceaux = await executerSur(pool, tachesEq, (f, t, p) => {
       if (p && p.mieux && (!mieux[p.mieux.k] || p.mieux.note > mieux[p.mieux.k].note)) mieux[p.mieux.k] = p.mieux;
-      progres({ etape: "équipes", fait: f, total: t, mieux: { ...mieux }, restant: Math.max(0, finEq - Date.now()) });
+      progres({ etape: "équipes", fait: f, total: t, mieux: { ...mieux }, restant: profond ? undefined : Math.max(0, finEq - Date.now()) });
     });
     const candidats = parties.map((_, k) => {
       const vus = new Map();
@@ -279,20 +281,24 @@ export async function simulerMode(data, progres = () => {}) {
       }
       return [...vus.values()].sort((a, b) => b.note - a.note).slice(0, 100);
     });
+    const tEq = Date.now();
     definirGlobaux(globauxDuCompte(propre.personnages)); // repli glouton éventuel sur ce fil
     const trouvees = combinerEquipesMode(propre, candidats);
     if (!trouvees.equipes.length) return trouvees;
     let choix = [];
     if (propre.inventaire) {
-      const fin = t0 + BUDGET * PART_EQUIPEMENT;
+      const fin = profond ? t0 + BUDGET : t0 + BUDGET * PART_EQUIPEMENT;
       const nb = trouvees.equipes.reduce((t, e) => t + e.membres.length, 0);
-      const tranche = Math.max(500, ((fin - Date.now()) * pool.length) / Math.max(1, nb)); // temps juste pour chaque perso
+      // Rapide : temps juste pour chaque perso. Approfondie : chaque perso va au bout (tous les sets, cônes, croisements).
+      const tranche = profond ? Infinity : Math.max(500, ((fin - Date.now()) * pool.length) / Math.max(1, nb));
       const taches = trouvees.equipes.flatMap((e, k) => e.membres.map((id) => ({ type: "mode-membre", data: { ...propre, tache: { k, id, membres: e.membres, fin, tranche } } })));
       choix = await executerSur(pool, taches, (f, t) => progres({ etape: "équipement", fait: f, total: t }));
     }
+    const tEquip = Date.now();
     progres({ etape: "simulation finale", fait: 0, total: 1 });
     const [res] = await executerSur(pool.slice(0, 1), [{ type: "mode-finir", data: { ...propre, trouvees, choix } }]);
-    return { ...res, duree: Date.now() - t0, workers: pool.length };
+    return { ...res, duree: Date.now() - t0, workers: pool.length, profondeur: profond ? "approfondie" : "rapide",
+      phases: { equipes: tEq - t0, equipement: tEquip - tEq, finale: Date.now() - tEquip } };
   } finally {
     for (const w of pool) w.terminate();
   }

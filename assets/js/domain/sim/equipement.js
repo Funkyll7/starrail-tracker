@@ -62,17 +62,18 @@ const meilleurs = (liste, n = TOP) => liste.slice().sort((a, b) => b.note - a.no
  * `fin` : horodatage (ms) au-delà duquel le tri s'arrête (le croisement se fait sur ce qui a été trié).
  * Rend { id, k, base, combos: [{ hypo, note, libelle }], setsEssayes, essais }.
  */
-export function optimiserMembre({ id, k, membres, personnages, inventaire, evaluer, nTri = 2, nCroise = 3, fin = Infinity, pas = () => {} }) {
+export function optimiserMembre({ id, k, membres, personnages, inventaire, evaluer, nTri = 2, nCroise = 3, fin = Infinity, pas = () => {}, reference = (r) => r.victoire >= 0.5 && !!r.av }) {
   const p = personnages[id];
   if (!p) return { id, k, base: null, combos: [], setsEssayes: false, essais: 0 };
   const c = candidatsMembre(p, inventaire);
   let essais = 0;
+  let ref = null; // trajectoire de l'équipement actuel (abandon des essais très en retard)
   let coupure = Infinity; // AV au-delà de laquelle un essai ne peut plus battre l'équipement actuel (+10 %)
   const eval_ = (hypo, n) => {
     essais += 1;
     pas();
-    const r = evaluer(membres, k, n, hypo ? { [id]: hypo } : {}, coupure);
-    if (!hypo && r.r && r.r.victoire >= 0.5 && r.r.av) coupure = r.r.av.moy * 1.1 + 30;
+    const r = evaluer(membres, k, n, hypo ? { [id]: hypo } : {}, coupure, ref);
+    if (!hypo && r.r && reference(r.r)) { coupure = r.r.av.moy * 1.1 + 30; ref = { av: r.r.av.moy, traj: r.r.traj }; }
     return r.note;
   };
   const tempsOk = () => Date.now() < fin;

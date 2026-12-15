@@ -93,18 +93,25 @@ const PROCHE = 1e-6;
 export function nv(a, v, type = null) {
   const u = a && a.mem ? a.owner : a;
   if (!u) return v;
-  const reglee = u.lvComp && Object.keys(u.lvComp).length;
-  if (!reglee && (!u.niv || !(u.eid > 0))) return v;
-  const cle = `${type}|${v}`;
-  const cache = (u.nivCache ||= new Map());
-  if (cache.has(cle)) return cache.get(cle);
+  // Cache à deux niveaux (type → valeur) : appelé des millions de fois par recherche.
+  let parType = u.nivCache2;
+  if (parType === false) return v;
+  if (!parType) {
+    const reglee0 = u.lvComp && Object.keys(u.lvComp).length;
+    parType = u.nivCache2 = (!reglee0 && (!u.niv || !(u.eid > 0))) ? null : new Map();
+    if (!parType) { u.nivCache2 = false; return v; }
+  }
+  let cache = parType.get(type);
+  if (!cache) parType.set(type, (cache = new Map()));
+  const deja = cache.get(v);
+  if (deja !== undefined) return deja;
   const fin = auNiveau(u, v, type);
   if (fin != null) {
-    cache.set(cle, fin);
+    cache.set(v, fin);
     return fin;
   }
   if (!u.niv || !(u.eid > 0)) {
-    cache.set(cle, v);
+    cache.set(v, v);
     return v;
   }
   let res = v;
@@ -127,7 +134,7 @@ export function nv(a, v, type = null) {
       }
     }
   }
-  cache.set(cle, res);
+  cache.set(v, res);
   return res;
 }
 

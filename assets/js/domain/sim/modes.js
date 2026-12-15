@@ -9,7 +9,7 @@
  * du chaos, Arbitrage),
  * points (Fiction pure, Ombre apocalyptique) et étoiles obtenues.
  */
-import { Battle, runRencontre, simulate } from "./battle.js";
+import { Battle, runRencontre, simulate, poserAbandon, derniereTrajectoire, avanceeA } from "./battle.js";
 
 const ELEM_FR = { physiques: "phys", "de feu": "fire", "de glace": "ice", "de foudre": "light", "de vent": "wind", quantiques: "quantum", imaginaires: "imag" };
 
@@ -49,8 +49,9 @@ const AV_OMBRE = 2000;
  * Hh (soin par attaque, 5 %) : non publié, hypothèse.
  */
 function ombreGuide(team, e, n, seed0, buff) {
-  const r = simulate(team, buff || null, { H: e.pv, K: 12, Hh: 0.05 }, n, seed0); // K calé sur les runs réelles avec les PV du jeu (voir revue Ombre)
+  const r = simulate(team, buff || null, { H: e.pv, K: 12, Hh: 0.05 }, n, seed0, Math.min(2000, AV_COUPURE)); // K calé sur les runs réelles avec les PV du jeu (voir revue Ombre)
   const q = (arr, f) => arr[Math.min(arr.length - 1, Math.floor(f * arr.length))];
+  const traj = derniereTrajectoire(); // un des n combats : référence de l'abandon (marge d'un facteur 3)
   const sc = r.scores, av = r.av;
   const z = { p10: 0, med: 0, p90: 0 };
   return {
@@ -58,7 +59,7 @@ function ombreGuide(team, e, n, seed0, buff) {
     points: { p10: q(sc, 0.1), med: q(sc, 0.5), p90: q(sc, 0.9) },
     progres: { p10: q(sc, 0.1) / 4000, med: q(sc, 0.5) / 4000, p90: q(sc, 0.9) / 4000 },
     av: { moy: av.reduce((t, x) => t + x, 0) / Math.max(1, n), limite: 2000 },
-    bruts: [],
+    bruts: [], traj,
   };
 }
 
@@ -72,17 +73,48 @@ const BUFFS_OMBRE = { "Chute de la cité des démons": "chute", "Heure magique":
  * score est le temps (chaos, arbitrage, ombre) ; jamais pendant la simulation finale.
  */
 let AV_COUPURE = Infinity;
-export function poserCoupure(av) { AV_COUPURE = av; }
+const GAINS_BUFF = new Map(); // bénédiction de l'Ombre → nombre de fois où elle a été la meilleure (ordre d'essai)
+// Abandon progressif (recherche seulement) : la meilleure équipe a fini en AV_ref ; à mi-chemin, un essai qui n'a pas
+// retiré 20 % des PV ennemis (45 % aux 4/5) devrait ensuite frapper plus de 3 fois plus fort pour finir avant la
+// coupure → il s'arrête. Marge large : une équipe qui monte en puissance (cumuls, ultimes) n'est pas écartée.
+const ABANDON_POINTS = [0.15, 0.25, 0.4, 0.6, 0.8]; // 0.08 en plus : moins bon en Fiction (testé) // instants (part de l'AV de la référence) où l'on compare
+const ABANDON_RAPPORT = 1 / 3; // abandon sous le tiers ; 1/2 écartait à tort une équipe de l Ombre qui rattrape son retard
+/**
+ * av : coupure en AV ; ref : { av, traj } de la meilleure équipe (trajectoire relevée toutes les TRAJ_PAS d'AV).
+ * La comparaison se fait à la trajectoire de la référence (pas à une droite) : les vagues, les phases et la montée en
+ * puissance sont les mêmes pour tous les essais du même combat.
+ */
+export function poserCoupure(av, ref = null) {
+  AV_COUPURE = av;
+  const ok = Number.isFinite(av) && ref && ref.traj && ref.traj.length > 2 && ref.av > 0;
+  poserAbandon(ok ? ABANDON_POINTS.map((f) => ({ t: f * ref.av, p: ABANDON_RAPPORT * avanceeA(ref.traj, f * ref.av) })).filter((x) => x.p > 0) : null);
+}
+/** Fiction pure : 40 000 points par moitié au plus ; une fois plafonnée, seule l'AV départage → coupure possible. */
+const PLAFOND_FICTION = 40000;
+const plafonne = (r) => r.points && r.points.med >= PLAFOND_FICTION;
+/** La meilleure équipe vue fixe une coupure : elle a gagné (chaos, arbitrage, ombre) ou plafonné (fiction). */
+export function referenceCoupure(mode, r) {
+  if (!r || !r.av) return false;
+  return mode === "fiction" ? plafonne(r) : r.victoire >= 0.5;
+}
 
 export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, buffOmbre = undefined) {
   if (mode === "ombre" && buffOmbre === undefined && niv.buffsNoeud) {
     // Ombre : le joueur choisit 1 des 3 bénédictions du nœud → on garde la meilleure pour l'équipe.
     const cles = niv.buffsNoeud.map((b) => BUFFS_OMBRE[b.nom]).filter(Boolean);
     let best = null;
-    for (const k of cles.length ? cles : [null]) {
-      const r = simulerMoitie(team, mode, niv, moitie, DATA, n, seed0, k);
-      if (!best || r.points.med > best.points.med) best = { ...r, buffOmbre: k };
-    }
+    const coupure0 = AV_COUPURE;
+    try {
+      // La bénédiction qui gagne le plus souvent d'abord : sa coupure resserre tout de suite les deux autres.
+      const ordre = (cles.length ? cles : [null]).slice().sort((x, y) => (GAINS_BUFF.get(y) || 0) - (GAINS_BUFF.get(x) || 0));
+      for (const k of ordre) {
+        const r = simulerMoitie(team, mode, niv, moitie, DATA, n, seed0, k);
+        if (!best || r.points.med > best.points.med) best = { ...r, buffOmbre: k };
+        // Recherche : la bénédiction suivante ne compte que si elle finit plus tôt → même coupure.
+        if (Number.isFinite(coupure0) && best.victoire >= 0.5 && best.av) AV_COUPURE = Math.min(AV_COUPURE, best.av.moy + 1);
+      }
+    } finally { AV_COUPURE = coupure0; }
+    if (best && best.victoire >= 0.5) GAINS_BUFF.set(best.buffOmbre, (GAINS_BUFF.get(best.buffOmbre) || 0) + 1);
     return best;
   }
   if (mode === "fiction" && niv.fever && !niv.fever.buff) {
@@ -92,19 +124,27 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
     let best = null;
     // Inutile d'essayer « Fan » sans mnémesprit ni « Euphorie » sans perso de l'Allégresse (comidégâts).
     const utile = (k) => k === "delire" || (k === "fan" ? team.some((m) => MNEMESPRITS.has(m.kit)) : team.some((m) => MNEMESPRITS_ELA.has(m.kit)));
-    for (const k of (cles.length ? cles : ["fan", "delire", "euphorie"]).filter(utile)) {
-      const r = simulerMoitie(team, mode, { ...niv, fever: { ...niv.fever, buff: k } }, moitie, DATA, n, seed0, buffOmbre);
-      if (!best || noteMoitie(mode, r) > noteMoitie(mode, best)) best = { ...r, feverBuff: k };
-    }
+    const coupure0 = AV_COUPURE;
+    try {
+      for (const k of (cles.length ? cles : ["fan", "delire", "euphorie"]).filter(utile)) {
+        const r = simulerMoitie(team, mode, { ...niv, fever: { ...niv.fever, buff: k } }, moitie, DATA, n, seed0, buffOmbre);
+        if (!best || noteMoitie(mode, r) > noteMoitie(mode, best)) best = { ...r, feverBuff: k };
+        if (Number.isFinite(coupure0) && plafonne(best) && best.av) AV_COUPURE = Math.min(AV_COUPURE, best.av.moy + 1);
+      }
+    } finally { AV_COUPURE = coupure0; }
     return best;
   }
   if (mode === "arbitrage" && niv.buffsRoi && niv.roiChoisi === undefined && niv.buffsRoi.length > 1) {
     // Échec et mat : le joueur choisit 1 bénédiction du Roi → on garde la meilleure pour l'équipe.
     let best = null;
-    for (const b of niv.buffsRoi.filter((b) => b.nom !== "Joie suprême" || team.some((m) => MNEMESPRITS_ELA.has(m.kit)))) {
-      const r = simulerMoitie(team, mode, { ...niv, roiChoisi: b.nom }, moitie, DATA, n, seed0, buffOmbre);
-      if (!best || noteMoitie(mode, r) > noteMoitie(mode, best)) best = { ...r, buffRoi: b.nom };
-    }
+    const coupure0 = AV_COUPURE;
+    try {
+      for (const b of niv.buffsRoi.filter((b) => b.nom !== "Joie suprême" || team.some((m) => MNEMESPRITS_ELA.has(m.kit)))) {
+        const r = simulerMoitie(team, mode, { ...niv, roiChoisi: b.nom }, moitie, DATA, n, seed0, buffOmbre);
+        if (!best || noteMoitie(mode, r) > noteMoitie(mode, best)) best = { ...r, buffRoi: b.nom };
+        if (Number.isFinite(coupure0) && best.victoire >= 0.5 && best.av) AV_COUPURE = Math.min(AV_COUPURE, best.av.moy + 1);
+      }
+    } finally { AV_COUPURE = coupure0; }
     return best;
   }
   const guide = mode === "ombre" && (moitie.vagues || []).flat().find((k) => DATA.ennemis[k] && DATA.ennemis[k].nom === "Guide de la putréfaction");
@@ -130,9 +170,11 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
     buffRoi: niv.roiChoisi !== undefined ? niv.roiChoisi : niv.buffsRoi ? buffRoi(team, niv.buffsRoi) : "",
   };
   const res = [];
+  let traj0 = null;
   for (let i = 0; i < n; i++) {
     const b = new Battle(team, cfg.buffOmbre || null, { rencontre: cfg, ptsTechnique: undefined }, seed0 + i);
-    const r = runRencontre(b, DATA.capacites, mode === "fiction" ? limite : Math.min(limite, AV_COUPURE));
+    const r = runRencontre(b, DATA.capacites, Math.min(limite, AV_COUPURE));
+    if (i === 0) traj0 = derniereTrajectoire();
     let points = r.points;
     if (mode === "ombre") {
       // 1 000 points par phase selon les PV retirés, puis l'AV restante si le boss tombe.
@@ -145,6 +187,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
     const ecoules = r.vaincu ? Math.max(0, r.cycles - 1) : cycles;
     res.push({ ...r, cycles: ecoules, points: Math.round(points), cyclesMax: cycles });
   }
+  const traj = traj0;
   const tri = (k) => res.map((x) => x[k]).sort((a, b) => a - b);
   const q = (arr, f) => arr[Math.min(arr.length - 1, Math.floor(f * arr.length))];
   const cyc = tri("cycles"), pts = tri("points"), pro = tri("progres"), avs = tri("av");
@@ -155,7 +198,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
     points: { p10: q(pts, 0.1), med: q(pts, 0.5), p90: q(pts, 0.9) },
     ko: q(tri("ko"), 0.5),
     progres: { p10: q(pro, 0.1), med: q(pro, 0.5), p90: q(pro, 0.9) },
-    av: { moy: avs.reduce((t, x) => t + x, 0) / Math.max(1, avs.length), limite },
+    av: { moy: avs.reduce((t, x) => t + x, 0) / Math.max(1, avs.length), limite }, traj,
     bruts: res,
   };
 }
@@ -267,14 +310,14 @@ function contexteMode({ mode, saison, niv, difficulte = "normal", personnages, D
   const cache = new Map();
   const ctx = { ids, parties, faits: 0, total };
   // coupure : AV au-delà de laquelle le combat ne peut plus battre la référence (voir poserCoupure).
-  ctx.evaluer = (membres, k, n = 3, hypos = {}, coupure = Infinity) => {
+  ctx.evaluer = (membres, k, n = 3, hypos = {}, coupure = Infinity, ref = null) => {
     const hk = Object.entries(hypos).map(([i, h]) => `${i}:${cleHypo(h)}`).sort().join(";");
     const cle = `${k}|${n}|${membres.slice().sort().join(",")}|${hk}`;
     const vu = cache.get(cle);
     if (!vu || (vu.coupe && coupure > vu.coupe)) {
       const { team } = equipePourSim(membres, personnages, {}, hypos);
       const p = parties[k];
-      poserCoupure(mode === "fiction" ? Infinity : coupure);
+      poserCoupure(coupure, ref);
       let r;
       try { r = simulerMoitie(team, mode, p.niv, p.moitie, DATA, n, 7 + k * 101); } finally { poserCoupure(Infinity); }
       delete r.bruts;
@@ -316,9 +359,13 @@ export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
   let evals = 0;
   // Coupure : 10 % au-delà de l'AV de la meilleure équipe gagnante déjà vue (chaos, arbitrage, ombre).
   let coupure = Infinity;
+  let ref = null;
   const evaluer = (m) => {
-    const r = C.evaluer(m, k, nCrible, {}, coupure);
-    if (r.r && r.r.victoire >= 0.5 && r.r.av) coupure = Math.min(coupure, r.r.av.moy * 1.1 + 30);
+    const r = C.evaluer(m, k, nCrible, {}, coupure, ref);
+    if (referenceCoupure(args.mode, r.r) && r.r.av.moy * 1.1 + 30 < coupure) {
+      coupure = r.r.av.moy * 1.1 + 30;
+      ref = { av: r.r.av.moy, traj: r.r.traj };
+    }
     evals += 1;
     visites.set(m.slice().sort().join(","), r);
     return r;
@@ -412,7 +459,7 @@ export function combinerEquipesMode(args, candidats) {
 export function optimiserMembreMode(args, { k, id, membres, fin: fin0 = Infinity, tranche = Infinity, nTri = 2, nCroise = 3 }) {
   const fin = Math.min(fin0, Date.now() + tranche); // part du temps restant réservée à ce perso
   const C = contexteMode(args);
-  return optimiserMembre({ id, k, membres, personnages: args.personnages, inventaire: args.inventaire, evaluer: C.evaluer, nTri, nCroise, fin, pas: () => {} });
+  return optimiserMembre({ id, k, membres, personnages: args.personnages, inventaire: args.inventaire, evaluer: C.evaluer, nTri, nCroise, fin, pas: () => {}, reference: (r) => referenceCoupure(args.mode, r) });
 }
 
 /** Nombre d'évaluations du tri + du croisement pour un perso (pour la barre de progression). */

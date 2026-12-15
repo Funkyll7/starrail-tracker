@@ -1196,6 +1196,24 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - Coupure en AV pendant la recherche (chaos, arbitrage, ombre ; pas fiction) : dès qu'une équipe gagne, un essai qui dépasse son AV moyenne + 10 % + 30 s'arrête (il ne peut plus faire mieux). Idem pour l'équipement, par rapport à l'équipement actuel. Jamais pendant la simulation finale.
 - Mesures (2 cœurs, page comprise) : approfondie ≈ 41 s sur les 4 modes ; rapide ≈ 17 s. Chaos 12 : la rapide trouvait une équipe à 9 cycles, l'approfondie à 1–2.
 
+### 1.75.0 — recherche approfondie complète, 4 à 14 fois plus rapide
+- **Approfondie = tout tester** : chaque perso du compte essayé à chaque place (plus de voisinage limité), puis tous les sets de reliques, planaires et cônes de chaque perso croisés (plus de tranche de temps). Seul un garde-fou à 3 min reste contre un blocage.
+- **Correction** : la coupure en AV de la 1.74.0 n'agissait pas en Mémoire du chaos (runRencontre prenait la limite des cycles et ignorait limiteAV). Réparée, elle coupe maintenant aussi l'Ombre « Guide de la putréfaction » (moteur `simulate`, nouvelle `limite`), la Fiction pure une fois les 40 000 points atteints (seule l'AV départage alors), et les essais de bénédiction (Ombre, Fever, Roi) : la bénédiction suivante doit finir plus tôt que la meilleure.
+- **Abandon progressif** (recherche seulement, jamais la simulation finale) : chaque combat relève sa trajectoire (avancée = part des PV ennemis retirés, à chaque changement). Aux instants 15, 25, 40, 60 et 80 % de l'AV de la meilleure équipe, un essai sous le tiers de l'avancée de celle-ci au même instant s'arrête. Réglages testés : « moitié » écartait à tort une équipe de l'Ombre qui rattrape son retard ; un point de contrôle à 8 % dégradait la Fiction.
+- Petites optimisations du moteur : cache de `nv()` à deux niveaux, index des persos par nom (`get`), `nbDotsSur` sans tableaux, regex du Proxy des DoT évitée, `choisirCible` sans liste inutile.
+- Mesures, une partie, 1 cœur, tous les persos à chaque place, mêmes meilleures équipes qu'avant :
+
+  | Partie | Avant | Après |
+  |---|---|---|
+  | Chaos 1036 étage 12 | 106 s | 7,5 s |
+  | Chaos 1037 (2 parties) | — | 8 s et 10 s |
+  | Ombre 3023 (2 parties) | 92 s et 230 s | 19 s et 29 s |
+  | Fiction 2028 (2 parties) | — | 21 s et 20 s |
+  | Arbitrage | — | 19 s |
+
+- Page complète en approfondie (2 cœurs) : chaos 21 s, arbitrage 26 s, fiction 36 s, ombre 47 s (équipes 31 s, équipement 12 s, finale 3 s). Le temps se divise avec les cœurs (une partie peut être répartie sur plusieurs workers). La rapide profite aussi de la coupure : Chaos 12 trouve maintenant une équipe à 2 cycles (9 avant).
+- Correction de la note 1.74.0 : les « 41 s sur les 4 modes » étaient 4 mesures du chaos (le script de test ne changeait pas de mode).
+
 ## 9. Limites connues
 ### À vérifier en jeu (valeurs retenues le 2026-12-14, sources contradictoires)
 - Énergie de la compétence d'Asta et de Sampo : 30 au total (6 par coup × 5) gardé.

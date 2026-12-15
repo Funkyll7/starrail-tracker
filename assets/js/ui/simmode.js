@@ -46,8 +46,8 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null) {
   const parties = moitiesDe(modeId, saison, etage, etat.difficulte);
   const lancer = h("button", { class: "btn btn-primaire", type: "button" }, "Simuler");
   etat.profondeur = etat.profondeur || "rapide";
-  const choixProfondeur = h("div", { class: "segment", role: "group", "aria-label": "Recherche", title: "Rapide : ≈ 20 s. Approfondie : voisinage plus large, ≈ 1 min." },
-    ...[["rapide", "Rapide (20 s)"], ["approfondie", "Approfondie (1 min)"]].map(([v, lib]) => h("button", {
+  const choixProfondeur = h("div", { class: "segment", role: "group", "aria-label": "Recherche", title: "Rapide : ≈ 20 s, voisinage limité. Approfondie : tous les persos à chaque place, tous les sets et cônes, sans limite de temps." },
+    ...[["rapide", "Rapide (20 s)"], ["approfondie", "Approfondie (tout tester)"]].map(([v, lib]) => h("button", {
       type: "button", "aria-selected": String(etat.profondeur === v),
       onclick: () => { etat.profondeur = v; ctx.rafraichir(); },
     }, lib)));
@@ -141,7 +141,13 @@ function rendreResultat(ctx, modeId, etage, r) {
   }
   const etoiles = etoilesVisees(modeId, objectifs, r);
   if (etoiles) div.append(h("p", { class: "etoiles-mode" }, etoiles));
-  if (r.duree) div.append(h("p", { class: "aide" }, `Calculé en ${nb(r.duree / 1000, 1)} s sur ${r.workers} cœur${r.workers > 1 ? "s" : ""} : équipes, puis sets de reliques, planaires et cônes de chaque perso (5 meilleurs croisés), un exemplaire de cône par perso.`));
+  if (r.duree) {
+    const ph = r.phases ? ` (équipes ${nb(r.phases.equipes / 1000, 1)} s, équipement ${nb(r.phases.equipement / 1000, 1)} s, simulation finale ${nb(r.phases.finale / 1000, 1)} s)` : "";
+    const quoi = r.profondeur === "approfondie"
+      ? "recherche approfondie : chaque perso essayé à chaque place, puis tous les sets de reliques, planaires et cônes de chaque perso croisés"
+      : "recherche rapide : équipes, puis sets de reliques, planaires et cônes de chaque perso (5 meilleurs croisés)";
+    div.append(h("p", { class: "aide" }, `Calculé en ${nb(r.duree / 1000, 1)} s sur ${r.workers} cœur${r.workers > 1 ? "s" : ""}${ph} : ${quoi}, un exemplaire de cône par perso.`));
+  }
   div.append(h("p", { class: "aide" }, `Calage du modèle : ×${r.calage ? r.calage.facteurDegats : "?"} sur les DGT (runs réelles de l'Ombre apocalyptique). ${r.calage ? r.calage.note : ""}`));
   return div;
 }

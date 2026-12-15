@@ -545,8 +545,14 @@ export class Battle {
   }
 
   get(n) {
-    for (const a of this.allies) if (a.name === n) return a;
-    return null;
+    // Index par nom (appelé des centaines de milliers de fois par recherche) ; reconstruit si la liste change.
+    let ix = this._ixNoms;
+    if (!ix || ix.n !== this.allies.length) {
+      ix = this._ixNoms = { n: this.allies.length, m: new Map() };
+      for (const a of this.allies) if (!ix.m.has(a.name)) ix.m.set(a.name, a);
+    }
+    const a = ix.m.get(n);
+    return a && a.name === n ? a : null;
   }
 
   rand01() {
@@ -1891,9 +1897,15 @@ export class Battle {
   nbDotsSur(t) {
     if (this.enc) {
       const e = this.enc.slot(t);
-      return e ? Object.values(this.dots).filter((d) => d.ennemi === e).length : 0;
+      if (!e) return 0;
+      let n = 0;
+      const D = this.dotsBrut || this.dots;
+      for (const k in D) if (D[k].ennemi === e) n++;
+      return n;
     }
-    return Object.values(this.dots).filter((d) => (d.cible || "boss") === t).length;
+    let n = 0;
+    for (const k in this.dots) if ((this.dots[k].cible || "boss") === t) n++;
+    return n;
   }
 
   /** Compteur de la zone de Hysilens (8 DGT au plus par cible) : remis à zéro au début du tour de la cible, ou pour toutes après une attaque alliée. */
@@ -2290,8 +2302,15 @@ export class Battle {
   /** @returns {number|null} AV au moment de la victoire, ou null si le boss survit. */
   run(limit = 2000) {
     let it = 0;
+    let ci = 0; // points de contrôle de l'abandon (recherche seulement, voir poserAbandon)
+    const traj = (DERNIERE_TRAJ = []);
     while (this.t < limit && it < 20000) {
       it += 1;
+      { const p = this.progress(); if (traj.length === 0 || traj[traj.length - 1] !== p) traj.push(this.t, p); }
+      if (ABANDON && ci < ABANDON.length && this.t >= ABANDON[ci].t) {
+        if (this.progress() < ABANDON[ci].p) break;
+        ci += 1;
+      }
       const units = [];
       for (const a of this.allies) if (a.alive && !a.parti) units.push(a);
       for (const x of this.extra) if (x.alive) units.push(x); // le Draco spiritus de Dan Heng • PT agit aussi pendant Khaslana (confirmé en jeu)
@@ -10850,13 +10869,13 @@ export function scoreDe(av, prog = 1) {
  * Lance n combats. Renvoie la distribution triée des AV (2000 = échec) et des
  * scores, plus les repères usuels.
  */
-export function simulate(team, buff, P, n = 60, seed0 = 0) {
+export function simulate(team, buff, P, n = 60, seed0 = 0, limite = 2000) {
   const av = [];
   const sc = [];
   const p1 = [];
   for (let i = 0; i < n; i++) {
     const b = new Battle(team, buff, P, seed0 + i);
-    const r = b.run();
+    const r = b.run(limite); // limite < 2000 : coupure de la recherche (le combat ne peut plus battre la référence)
     av.push(r ?? 2000);
     sc.push(scoreDe(r, b.progress()));
     p1.push(b.p1 ?? 2000);
@@ -11510,8 +11529,8 @@ class Rencontre {
   }
 
   choisirCible() {
-    const v = this.vivants();
     if (this.cible && this.cible.alive) return this.cible;
+    const v = this.vivants();
     v.sort((a, b) => (b.elite - a.elite) || (b.hp - a.hp));
     this.cible = v[0] || null;
     return this.cible;
@@ -11853,12 +11872,15 @@ function installerRencontre(s, cfg) {
   // un kit ne retrouve jamais le DoT qu'il a posé (états de Hysilens, cumuls de Faille du vent).
   const traduire = (k) => {
     if (typeof k !== "string") return k;
+    const c = k.charCodeAt(k.length - 1); // ‹s› de boss, ‹L›, ‹R› : sinon pas de regex (chemin chaud)
+    if (c !== 115 && c !== 76 && c !== 82) return k;
     const m = /^(.*):(boss|L|R)$/.exec(k);
     if (!m) return k;
     const e = enc.slot(m[2]);
     return `${m[1]}#${e ? e.id : "-"}`;
   };
   const brut = s.dots;
+  s.dotsBrut = brut; // lecture directe (sans Proxy) pour les boucles chaudes
   s.dots = new Proxy(brut, {
     get: (t, k) => t[traduire(k)],
     set: (t, k, v) => { t[traduire(k)] = v; return true; },
@@ -12601,12 +12623,36 @@ function canalOK(e, c) {
 }
 
 /** Déroule une rencontre (une moitié). Renvoie { av, cycles, vaincu, points, morts, ko }. */
+/**
+ * Abandon pendant la recherche : [{ t, p }] — à l'AV t, un combat dont l'avancée (part des PV ennemis retirés) est
+ * sous p s'arrête (il ne peut plus finir avant la meilleure équipe). null hors recherche.
+ */
+let ABANDON = null;
+export function poserAbandon(a) { ABANDON = a && a.length ? a : null; }
+/** Trajectoire du dernier combat : [t0, p0, t1, p1…], l'avancée à chaque changement (référence de l'abandon). */
+export function avanceeA(traj, t) {
+  let p = 0;
+  for (let i = 0; i < traj.length && traj[i] <= t; i += 2) p = traj[i + 1]; // dernier relevé AVANT t : sous-estime, donc prudent
+  return p;
+}
+let DERNIERE_TRAJ = null;
+export function derniereTrajectoire() { return DERNIERE_TRAJ; }
+
 function runRencontre(s, CAP, limiteAV) {
   const enc = s.enc;
   let it = 0;
-  const lim = () => (enc.mode === "ombre" || !enc.cfg.cycles ? limiteAV : enc.limite(enc.cfg.cycles));
+  let ci = 0;
+  const traj = (DERNIERE_TRAJ = []);
+  const avancee = () => (enc.finie ? 1 : Math.min(1, (enc.iVague + 1 - enc.pvTotal() / Math.max(1, enc.pvMaxTotal())) / Math.max(1, enc.vagues.length)));
+  // limiteAV peut être plus courte que la limite du mode (coupure de la recherche, modes.js poserCoupure).
+  const lim = () => (enc.mode === "ombre" || !enc.cfg.cycles ? limiteAV : Math.min(limiteAV, enc.limite(enc.cfg.cycles)));
   while (!enc.finie && s.t < lim() && it < 40000) {
     it += 1;
+    { const p = avancee(); if (traj.length === 0 || traj[traj.length - 1] !== p) traj.push(s.t, p); }
+    if (ABANDON && ci < ABANDON.length && s.t >= ABANDON[ci].t) {
+      if (avancee() < ABANDON[ci].p) break;
+      ci += 1;
+    }
     const units = [];
     for (const a of s.allies) if (a.alive && !a.parti) units.push(a);
     for (const x of s.extra) if (x.alive) units.push(x); // le Draco spiritus de Dan Heng • PT agit aussi pendant Khaslana (confirmé en jeu)
