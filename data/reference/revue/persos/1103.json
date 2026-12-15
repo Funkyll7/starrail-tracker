@@ -13,7 +13,21 @@
       "sim": "KITS.serval.turn, branche sans PC : s.hit(a.atk × nv(a, 1, \"Normal\"), foudre, boss, robustesse 10), gagnePC(), énergie +20. DGT +30 % si E6 et boss stupéfié. Puis servalTalent.",
       "statut": "exact",
       "note": "Comme les autres DPS, le code ne joue l'ATQ normale que s'il n'y a plus de PC.",
-      "source": "AvatarSkillConfig 110301 (SPBase 20, StanceDamageDisplay 10)"
+      "source": "AvatarSkillConfig 110301 (SPBase 20, StanceDamageDisplay 10)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -23,7 +37,33 @@
       "sim": "turn : dépense 1 PC, coup nv(a, 1.4, \"BPSkill\") sur boss (rob. 20) et L / R à nv(0.6)/m (rob. 10) ; pour chacun des 3 emplacements, appliqueSi(chance nv(a, 0.8, \"BPSkill\") + 0,2 avec A2) puis servalChoc : DoT foudre nv(a, 1.04, \"BPSkill\") × ATQ, 2 tours, tic au début du tour de l'ennemi (dotsTick). Énergie +30.",
       "statut": "exact",
       "note": "La durée est remise à 2 si la Stupéfaction existe déjà (poserDot écrase les tours).",
-      "source": "AvatarSkillConfig 110302 (SPBase 30) ; texte du jeu"
+      "source": "AvatarSkillConfig 110302 (SPBase 30) ; texte du jeu",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur (cible principale)",
+          "defaut": 1.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 0.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.chance",
+          "lib": "Chance de Stupéfaction",
+          "defaut": 0.8,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "DGT de la Stupéfaction",
+          "defaut": 1.04,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -33,7 +73,21 @@
       "sim": "servalUlt : énergie = 5, AOE(20) à nv(a, 1.8, \"Ultra\"), puis +2 tours à chaque Stupéfaction existante (E4 : pose la Stupéfaction sur les autres, à 100 % de chances de base), puis servalTalent, mom(), tribbieFua().",
       "statut": "exact",
       "note": "Le surplus d'énergie au-delà de 100 est perdu (energy = 5).",
-      "source": "AvatarSkillConfig 110303 ; texte du jeu"
+      "source": "AvatarSkillConfig 110303 ; texte du jeu",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Prolongation de la Stupéfaction",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -43,7 +97,15 @@
       "sim": "servalTalent : pour chaque emplacement portant « choc:serval », coup nv(a, 0.72, \"Talent\") × ATQ, kind other, sans robustesse. Appelé à la fin de l'ATQ normale, de la compétence et de l'ultime.",
       "statut": "approche",
       "note": "Ne reconnaît que la Stupéfaction de sa compétence (« choc:serval ») : la Stupéfaction posée par la technique (« choc:servalT ») ne déclenche pas le talent.",
-      "source": "AvatarSkillConfig 110304 ; texte du jeu"
+      "source": "AvatarSkillConfig 110304 ; texte du jeu",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.72,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -53,7 +115,27 @@
       "sim": "TECHNIQUES.serval : Stupéfaction 50 % ATQ, 3 tours, clé choc:serval:* (même clé que la compétence).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : clé unifiée (plus de DoT en double).",
-      "source": "AvatarSkillConfig 110307 (params [1, 0.5, 3, 0.5], robustesse 20)"
+      "source": "AvatarSkillConfig 110307 (params [1, 0.5, 3, 0.5], robustesse 20)",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.5,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "technique.valeur",
+          "lib": "DGT de la Stupéfaction",
+          "defaut": 0.5,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée de la Stupéfaction",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -63,7 +145,15 @@
       "sim": "KITS.serval.turn : chances de la compétence +20 % (trace) sur la cible attaquée seulement.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : bonus limité à la cible principale.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.chance",
+          "lib": "Chance de Stupéfaction en plus (cible attaquée)",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -81,7 +171,15 @@
       "jeu": "ATQ +20 % pendant 2 tours après avoir vaincu un ennemi.",
       "sim": "À la mort d'un ennemi tué par Serval : buffs.servalManiaque = 2 ; hit() ajoute +20 % d'ATQ de base tant que le buff dure.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "Bonus d'ATQ après une élimination",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -100,7 +198,15 @@
       "sim": "Branche ATQ normale : coup supplémentaire nv(a, 1, \"Normal\") × 0,6 sur L ou R, kind other, robustesse 0.",
       "statut": "approche",
       "note": "Le coup d'écho ne reçoit pas le +30 % DGT d'E6 et sa robustesse (0) n'est pas vérifiée.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "Multiplicateur de l'attaque sur un adjacent",
+          "defaut": 0.6,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -110,7 +216,15 @@
       "sim": "servalTalent : +4 d'énergie pour chaque ennemi stupéfié touché.",
       "statut": "approche",
       "note": "Le code compte 4 par ennemi touché (jusqu'à 12 avec 3 ennemis) ; le jeu peut compter 4 par déclenchement du talent. À vérifier.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.energie",
+          "lib": "Énergie par ennemi stupéfié touché",
+          "defaut": 4,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -147,7 +261,21 @@
       "sim": "servalChoc : DoT de Stupéfaction ×1,3 si E6 ; servalTalent : +30 % ; écho d'E1 : dmg_bonus 0,3 si l'ennemi touché est stupéfié.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : E6 appliqué aux DoT et à l'écho.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "DGT contre un ennemi stupéfié",
+          "defaut": 0.3,
+          "unite": "fraction"
+        },
+        {
+          "cle": "e6.valeur2",
+          "lib": "DGT de la Stupéfaction",
+          "defaut": 1.3,
+          "unite": "×"
+        }
+      ]
     },
     {
       "cle": "ex",

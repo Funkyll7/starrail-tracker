@@ -12,7 +12,21 @@
       "jeu": "Lance la tuile de la série dont elle a le moins en main : DGT quantiques = 100 % de l'ATQ (110 % avec E5) sur un ennemi. Rend 1 PC. Énergie gagnée 20, robustesse 10 (30 en affichage du jeu).",
       "sim": "KITS.qingque.turn, branche sans Kong : retire 1 tuile de la série la moins fournie (indexOf du minimum > 0), coup quantique nv(a, 1, \"Normal\") sur le boss, robustesse 10, dmg_bonus = cumuls de la compétence, gagnePC(), énergie +20.",
       "statut": "exact",
-      "source": "AvatarSkillConfig 120101 (SPBase 20, StanceDamageDisplay 10) ; texte du jeu"
+      "source": "AvatarSkillConfig 120101 (SPBase 20, StanceDamageDisplay 10) ; texte du jeu",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée (ATQ normale et renforcée)",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "atq-renforcee",
@@ -21,7 +35,27 @@
       "jeu": "Seulement en état Kong caché. DGT quantiques = 240 % de l'ATQ sur l'ennemi ciblé et 100 % sur les adjacents (264 % et 110 % avec E5). Ne rend pas de PC. Énergie gagnée 20. Robustesse : 20 sur la cible, 10 sur les adjacents (60 et 30 en affichage du jeu). L'état Kong caché prend fin après son utilisation.",
       "sim": "turn, branche qqKong : vide la main, ATQ = atk + nv(a, 0.72, \"Talent\") × ATQ de base, coup quantique nv(a, 2.4, \"Normal\") sur boss (rob. 20) et gauche / droite (nv(a, 1, \"Normal\") / m, rob. 10), dmg_bonus = cumuls, pas de PC (E6 : +1 PC), énergie +20.",
       "statut": "exact",
-      "source": "AvatarSkillConfig 120108 (ShowStanceList [60, 0, 30], SPBase 20) ; texte du jeu"
+      "source": "AvatarSkillConfig 120108 (ShowStanceList [60, 0, 30], SPBase 20) ; texte du jeu",
+      "params": [
+        {
+          "cle": "atq-renforcee.mult",
+          "lib": "Multiplicateur (cible principale)",
+          "defaut": 2.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.valeur",
+          "lib": "ATQ en plus",
+          "defaut": 0.72,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -31,7 +65,27 @@
       "sim": "turn : tant que pas de Kong, cumuls < 4 et un PC disponible (peutPC()) : dépense 1 PC, qqPioche(2), cumuls +1, et s.gain(a, 1). Le bonus de DGT = (nv(a, 0.28, \"BPSkill\") + 0,10 de la trace) × cumuls, appliqué à l'ATQ qui suit.",
       "statut": "approche",
       "note": "Valeur retenue le 2026-12-14 en attendant une vérification en jeu (sources contradictoires). Main pleine (4 tuiles) : la compétence reste utilisable sans piocher ; énergie +1 gardée.",
-      "source": "AvatarSkillConfig 120102 (pas de SPBase) ; prydwen.gg/star-rail/characters/qingque (Energy 0)"
+      "source": "AvatarSkillConfig 120102 (pas de SPBase) ; prydwen.gg/star-rail/characters/qingque (Energy 0)",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "DGT par cumul",
+          "defaut": 0.28,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.cumuls",
+          "lib": "Cumuls max",
+          "defaut": 4,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée par utilisation",
+          "defaut": 1,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -41,7 +95,21 @@
       "sim": "qqUlt : si énergie >= 140, énergie = 5, AOE(20) à nv(a, 2, \"Ultra\") (+10 % DGT avec E1), main = [4, 0, 0], mom(), tribbieFua(). Lancé au début de son tour.",
       "statut": "exact",
       "note": "Le surplus d'énergie au-delà de 140 est perdu (energy = 5). Comme l'ultime est lancée au début de son tour, elle entre en Kong caché dans le même tour.",
-      "source": "AvatarSkillConfig 120103 ; texte du jeu"
+      "source": "AvatarSkillConfig 120103 ; texte du jeu",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -60,7 +128,15 @@
       "jeu": "Après la technique, Qingque pioche 2 tuiles au début du combat.",
       "sim": "battle.js TECHNIQUES.qingque : qqPioche(s, u, 2) au début du combat (avec +1 énergie par tuile à partir d'E2).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.cumuls",
+          "lib": "Tuiles piochées",
+          "defaut": 2,
+          "unite": "cumuls"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -78,7 +154,15 @@
       "jeu": "La compétence augmente de 10 % de plus l'effet d'augmentation de DGT (38 % par cumul au lieu de 28 %).",
       "sim": "dmg = nv(a, 0.28, \"BPSkill\") × cumuls + 0,1 × cumuls si T(a, 2).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "DGT par cumul en plus",
+          "defaut": 0.1,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -87,7 +171,15 @@
       "jeu": "VIT +10 % pendant 1 tour après l'ATQ normale renforcée.",
       "sim": "Après « C'est la tuile ! » : vitQq = 0,1 × VIT de base, changerVit ; annulé au début de son tour suivant.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "VIT après l'ATQ renforcée",
+          "defaut": 0.1,
+          "unite": "× VIT de base"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -105,7 +197,15 @@
       "jeu": "DGT de l'ultime +10 %.",
       "sim": "qqUlt : dmg_bonus 0,1 si E(a, 1).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DGT de l'ultime en plus",
+          "defaut": 0.1,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -115,7 +215,15 @@
       "sim": "qqPioche : s.gain(a, 1) à chaque tuile piochée, même si la main est pleine (rien n'est ajouté mais l'énergie est gagnée).",
       "statut": "approche",
       "note": "Gain d'énergie compté aussi pour une tuile non ajoutée à une main pleine : à vérifier.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.energie",
+          "lib": "Énergie par tuile piochée",
+          "defaut": 1,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -134,7 +242,15 @@
       "sim": "KITS.qingque.turn : si Autonome (24 % après chaque compétence), vrai s.hit(kind fua, attack false) de 100 % des DGT de l'ATQ (normale ou renforcée) sur les mêmes cibles.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : suivi par hit() (CRIT, robustesse, effets) au lieu d'une copie des PV retirés.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.chance",
+          "lib": "Chance d'Autonome",
+          "defaut": 0.24,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e5",

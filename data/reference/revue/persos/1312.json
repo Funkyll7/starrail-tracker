@@ -12,7 +12,21 @@
       "jeu": "DGT de glace de 100 % de l'ATQ (niveau 6) sur un ennemi. Énergie +20. Robustesse 10.",
       "sim": "battle.js KITS.micha.turn : nv(a, 1, « Normal ») × ATQ sur le boss (robustesse 10), +20 énergie, +1 PC.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 131201 (SPBase 20, robustesse 10)"
+      "source": "texte du jeu + AvatarSkillConfig 131201 (SPBase 20, robustesse 10)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +36,27 @@
       "sim": "battle.js turn : a.frappes + 1 (10 max), 200 % sur le boss (robustesse 20), 80 % sur L et R (robustesse 10), +30 énergie, 1 PC. E6 : +1 PC rendu à la prochaine compétence.",
       "statut": "approche",
       "note": "Valeur retenue le 2026-12-14 en attendant une vérification en jeu (sources contradictoires). Compétence : +1 frappe et +1 énergie d'ultime par PC (le cumul via depensePC est gardé tel quel).",
-      "source": "texte du jeu + AvatarSkillConfig 131202"
+      "source": "texte du jeu + AvatarSkillConfig 131202",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur (cible principale)",
+          "defaut": 2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 0.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -32,7 +66,33 @@
       "sim": "battle.js michaUlt : n = min(10, frappes + E1) frappes de nv(a, 0.6, « Ultra ») × ATQ (+0,06 E4), 1re sur le boss puis cible au hasard, robustesse 5 par frappe. Chaque frappe : appliqueSi(0,2) → s.g.gel = {mult 0,3}. Au début du tour du boss gelé : 30 % ATQ de glace, tour perdu. Frappes remises à 3, énergie à 5.",
       "statut": "approche",
       "note": "Robustesse par frappe : le code met 5 ; AvatarSkillConfig 131203 indique 10 et prydwen.gg « 10 pour l'ultime entière » : total par frappe non confirmé. Le gel est un état unique du boss (pas par ennemi).",
-      "source": "https://www.prydwen.gg/star-rail/characters/misha + AvatarSkillConfig 131203"
+      "source": "https://www.prydwen.gg/star-rail/characters/misha + AvatarSkillConfig 131203",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur par frappe",
+          "defaut": 0.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.chance",
+          "lib": "Chance de Gel par frappe",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "DGT de glace du Gel",
+          "defaut": 0.3,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -42,7 +102,15 @@
       "sim": "battle.js depensePC() ~l.250 : à chaque PC dépensé, frappes + 1 (10 max) et +2 énergie.",
       "statut": "exact",
       "note": "Voir « comp » : le PC dépensé par Micha elle-même compte aussi.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie par PC dépensé par un allié",
+          "defaut": 2,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -52,7 +120,15 @@
       "sim": "battle.js tableau des techniques, micha : u.frappes = min(12, frappes + 2).",
       "statut": "approche",
       "note": "La Prison onirique (ennemis immobiles) n'est pas modélisée ; le plafond de 12 frappes est ramené à 10 à l'ultime.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.cumuls",
+          "lib": "Frappes gagnées",
+          "defaut": 2,
+          "unite": "coups"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -61,7 +137,15 @@
       "jeu": "+80 % de chances de base de geler la cible avant la première frappe de l'ultime.",
       "sim": "battle.js michaUlt : 0,2 + 0,8 pour i = 0 si T(a, 1).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.chance",
+          "lib": "Chance de Gel de la 1re frappe en plus",
+          "defaut": 0.8,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -70,7 +154,15 @@
       "jeu": "À l'ultime : +60 % de chances d'appliquer des effets jusqu'à la fin de l'action de l'ultime.",
       "sim": "battle.js michaUlt : a.ehr + 0,6 pendant l'ultime (si T(a, 2)).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "Chances d'application en plus (ultime)",
+          "defaut": 0.6,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -80,7 +172,15 @@
       "sim": "battle.js michaUlt : cd_bonus 0,3 si s.g.gel (T(a, 3)). Seulement pour les frappes de l'ultime.",
       "statut": "approche",
       "note": "Ne s'applique qu'à l'ultime ; ses autres coups (ATQ normale, compétence) n'ont pas le bonus.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT CRIT contre un ennemi gelé",
+          "defaut": 0.3,
+          "unite": "DGT CRIT"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -109,7 +209,21 @@
       "sim": "michaUlt : 24 % de chances avant chaque frappe → g.michaDef = 3 ; hit() : DÉF ignorée +16 % ; décompté dans bossTurn ; compte comme malus (nbMalus).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : DÉF −16 % (et non −18 %).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.chance",
+          "lib": "Chance de baisse de DÉF par frappe",
+          "defaut": 0.24,
+          "unite": "fraction"
+        },
+        {
+          "cle": "e2.valeur",
+          "lib": "DÉF ignorée",
+          "defaut": 0.16,
+          "unite": "PÉN de DÉF"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -128,7 +242,15 @@
       "sim": "battle.js michaUlt : 0,6 + 0,06 par frappe.",
       "statut": "exact",
       "note": "Interprété comme +6 points de pourcentage (66 %).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "Multiplicateur par frappe en plus",
+          "defaut": 0.06,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -147,7 +269,15 @@
       "jeu": "À l'ultime : DGT +30 % jusqu'à la fin du tour. Régénère 1 PC pour l'équipe à la prochaine compétence.",
       "sim": "battle.js michaUlt : dmg_bonus 0,3 sur les frappes ; a.e6 = true puis turn : s.gagnePC() à la compétence suivante.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "DGT des frappes en plus",
+          "defaut": 0.3,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "energie",

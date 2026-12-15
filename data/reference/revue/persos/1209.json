@@ -12,7 +12,21 @@
       "jeu": "DGT de glace = 100% de l'ATQ sur un ennemi (niv. 6). Énergie +20. Robustesse 10. +1 point de compétence.",
       "sim": "battle.js KITS.yanqing.turn (else) : 1 coup à nv(1, Normal) = 100%, robustesse 10, +1 PC, +20 énergie, puis DGT additionnels de la trace A2 et ATQ de suivi éventuelle.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 120901 (SPBase 20, robustesse 10)"
+      "source": "texte du jeu + AvatarSkillConfig 120901 (SPBase 20, robustesse 10)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +36,21 @@
       "sim": "battle.js KITS.yanqing.turn (if peutPC) : 1 PC, coup à nv(2,2, BPSkill), robustesse 20, buffs.osmose = 2 (couvre l'action suivante), aggroMult 0,5, +30 énergie, puis trace A2 et ATQ de suivi.",
       "statut": "exact",
       "note": "La baisse d'aggro (« moins susceptible d'être attaqué ») est codée à ×0,5 : valeur du jeu non trouvée.",
-      "source": "texte du jeu + AvatarSkillConfig 120902 (SPBase 30, robustesse 20)"
+      "source": "texte du jeu + AvatarSkillConfig 120902 (SPBase 30, robustesse 20)",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -32,7 +60,33 @@
       "sim": "battle.js yqUlt (5288) : énergie remise à 5, buffs.yqUlt = 2, coup 350% (robustesse 30), CC +60% et DGT CRIT +50% si Osmose (battle.js ~833), trace A2 et ATQ de suivi.",
       "statut": "exact",
       "note": "Le bonus est compté 2 fois comme l'Osmose (couvre l'action en cours et la suivante) : à confirmer en jeu pour une durée de « 1 tour » exacte.",
-      "source": "texte du jeu + AvatarSkillConfig 120903 (SPNeed 140, SPBase 5, robustesse 30)"
+      "source": "texte du jeu + AvatarSkillConfig 120903 (SPNeed 140, SPBase 5, robustesse 30)",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 3.5,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "Taux CRIT en plus",
+          "defaut": 0.6,
+          "unite": "CRIT"
+        },
+        {
+          "cle": "ult.valeur2",
+          "lib": "DGT CRIT en plus (sous Osmose)",
+          "defaut": 0.5,
+          "unite": "DGT CRIT"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "talent-osmose",
@@ -41,7 +95,21 @@
       "jeu": "Sous Osmose avec l'acier : moins attaqué par les ennemis, CC +20%, DGT critiques +30%. L'Osmose disparaît quand Yanqing subit des DGT.",
       "sim": "battle.js ~830 : CC +20% et DGT CRIT +30% si buffs.osmose. battle.js ~555 : l'Osmose est retirée au premier dommage subi (aggroMult remis à 1).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent-osmose.valeur",
+          "lib": "Taux CRIT sous Osmose",
+          "defaut": 0.2,
+          "unite": "CRIT"
+        },
+        {
+          "cle": "talent-osmose.valeur2",
+          "lib": "DGT CRIT sous Osmose",
+          "defaut": 0.3,
+          "unite": "DGT CRIT"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -51,7 +119,33 @@
       "sim": "yqSuivi : 60 % de chances, ATQ de suivi (nv 0,5), robustesse 10, +10 énergie, gel 65 % (DoT 50 %).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : énergie +10 et robustesse 10 (au lieu de 3). Reste : A2 non déclenchée par l'ATQ de suivi : à confirmer.",
-      "source": "texte du jeu + AvatarSkillConfig 120904 (SPBase 10, robustesse 10)"
+      "source": "texte du jeu + AvatarSkillConfig 120904 (SPBase 10, robustesse 10)",
+      "params": [
+        {
+          "cle": "talent.chance",
+          "lib": "Chance de l'ATQ de suivi",
+          "defaut": 0.6,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur du suivi",
+          "defaut": 0.5,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "Chance de Gel",
+          "defaut": 0.65,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie du suivi",
+          "defaut": 10,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -61,7 +155,21 @@
       "sim": "battle.js ~10191 : buffs.yqTech = 2 ; battle.js ~1099 : DGT +30% tant que les PV du boss sont ≥ 50% (testé à chaque coup).",
       "statut": "approche",
       "note": "Le jeu teste la condition au début du combat ; le simulateur la teste à chaque coup (le bonus s'arrête quand le boss passe sous 50%).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.valeur",
+          "lib": "DGT en plus (PV du boss ≥ 50 %)",
+          "defaut": 0.3,
+          "unite": "fraction"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -71,7 +179,15 @@
       "sim": "KITS.yanqing.cerise : 30% de l'ATQ après l'ATQ normale, la compétence et l'ultime, si la cible a la faiblesse glace (T(a,1)).",
       "statut": "approche",
       "note": "Pas déclenché par l'ATQ de suivi du talent (à confirmer : le jeu parle de « quand Yanqing attaque »).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "DGT additionnels (cible faible à la glace)",
+          "defaut": 0.3,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -80,7 +196,15 @@
       "jeu": "Sous Osmose avec l'acier, RÉS aux effets +20%.",
       "sim": "battle.js ~1873 : +20% de résistance aux effets sous Osmose. Sans effet : ce boss n'applique pas de malus (TRACES_SANS_EFFET).",
       "statut": "info",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "RÉS aux effets sous Osmose",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -90,7 +214,21 @@
       "sim": "KITS.yanqing.turn (5326) : un seul jet par action, probabilité min(1, CC + 20%) ; si réussi : VIT +10% de la VIT de base, durée 2 tours (buffs.yqVit = 3, retrait au début du tour suivant).",
       "statut": "approche",
       "note": "Le jet utilise toujours CC+20% même sans Osmose (ATQ normale) et ne compte pas chaque coup (ATQ de suivi, DGT additionnels).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "VIT en plus",
+          "defaut": 0.1,
+          "unite": "× VIT de base"
+        },
+        {
+          "cle": "a6.chance",
+          "lib": "Chance en plus du taux CRIT",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -109,7 +247,15 @@
       "sim": "KITS.yanqing.coupeFranche : avant l'ATQ normale, la compétence et l'ultime, si le boss est gelé : 60 % ATQ de glace additionnels.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : E1 codé.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DGT additionnels (ennemi gelé)",
+          "defaut": 0.6,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -119,7 +265,15 @@
       "sim": "gain() : taux de régénération +10 % tant que Osmose est active.",
       "statut": "exact",
       "source": "texte du jeu",
-      "note": "Corrigé le 2026-12-14 : E2 codé."
+      "note": "Corrigé le 2026-12-14 : E2 codé.",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "Régénération d'énergie sous Osmose",
+          "defaut": 0.1,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -137,7 +291,15 @@
       "jeu": "Si les PV actuels sont ≥ 80%, PÉN de RÉS glace +12%.",
       "sim": "battle.js ~918 : +12% de PÉN si a.hp ≥ 80% de a.max.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "PÉN de RÉS de glace",
+          "defaut": 0.12,
+          "unite": "PÉN de RÉS"
+        }
+      ]
     },
     {
       "cle": "e5",

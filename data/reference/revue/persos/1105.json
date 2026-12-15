@@ -12,7 +12,21 @@
       "jeu": "100 % de l'ATQ en DGT physiques à un ennemi (niv. 6/6). Robustesse : 10. Énergie : 20. (E6 : +40 % des PV max en DGT physiques supplémentaires.)",
       "sim": "battle.js KITS.natasha / natSoin / natUlt.turn : ATQ × nv(1) (+ 40 % des PV max en E6, dans le même coup), 10 de robustesse, +20 énergie ; utilisée si l'allié le plus bas a ≥ 60 % de PV ou s'il n'y a pas de PC.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 110501"
+      "source": "texte du jeu + AvatarSkillConfig 110501",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +36,33 @@
       "sim": "natSoin(nv(0,105), nv(280)) sur l'allié le plus bas, puis low.hot = 7,2 % + 192 sur 2 tours (3 avec A6) appliqué au début du tour de l'allié (l. ~2210). +30 énergie, 1 PC.",
       "statut": "exact",
       "note": "Un seul soin continu par allié : l'ultime en E2 remplace celui de la compétence.",
-      "source": "texte du jeu + AvatarSkillConfig 110502"
+      "source": "texte du jeu + AvatarSkillConfig 110502",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "Soin immédiat (PV max de Natasha)",
+          "defaut": 0.105,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "comp.valeur2",
+          "lib": "Soin immédiat (fixe)",
+          "defaut": 280,
+          "unite": "PV"
+        },
+        {
+          "cle": "comp.mult",
+          "lib": "Soin continu (PV max de Natasha)",
+          "defaut": 0.072,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "comp.mult2",
+          "lib": "Soin continu (fixe)",
+          "defaut": 192,
+          "unite": "PV"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -31,7 +71,27 @@
       "jeu": "Énergie max 90. Soigne tous les alliés de 13,8 % des PV max de Natasha + 368 (niv. 10/10). Énergie après ultime : +5.",
       "sim": "natUlt : natSoin(nv(0,138), nv(368)) pour tous, énergie remise à 5.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 110503"
+      "source": "texte du jeu + AvatarSkillConfig 110503",
+      "params": [
+        {
+          "cle": "ult.valeur",
+          "lib": "Soin (PV max de Natasha)",
+          "defaut": 0.138,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "ult.valeur2",
+          "lib": "Soin (fixe)",
+          "defaut": 368,
+          "unite": "PV"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -40,7 +100,15 @@
       "jeu": "Les soins de Natasha augmentent de 50 % pour les alliés à 30 % de PV ou moins (soins continus compris) (niv. 10/10).",
       "sim": "natSoin : × 1,5 si PV de la cible ≤ 30 % (soins continus par le même appel).",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 110504"
+      "source": "texte du jeu + AvatarSkillConfig 110504",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "Soins en plus sur un allié à 30 % de PV ou moins",
+          "defaut": 0.5,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -49,7 +117,27 @@
       "jeu": "Engage le combat : 80 % de l'ATQ en DGT physiques à un ennemi au hasard et affaiblit tous les ennemis (100 % de chances de base) : −30 % de DGT infligés aux alliés pendant 1 tour.",
       "sim": "TECHNIQUES.natasha (l. 10143) : techDgt 80 % ATQ (20 de robustesse), techMalus « dgt » 30 % 1 tour.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "technique.valeur",
+          "lib": "Réduction des DGT de l'ennemi",
+          "defaut": 0.3,
+          "unite": "fraction"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée",
+          "defaut": 1,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -68,7 +156,15 @@
       "jeu": "Soins de Natasha +10 %.",
       "sim": "natSoin : + 0,1 au bonus de soins.",
       "statut": "exact",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "Bonus de soins",
+          "defaut": 0.1,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -77,7 +173,15 @@
       "jeu": "Le soin continu de la compétence dure 1 tour de plus.",
       "sim": "hot.tours = 3 au lieu de 2.",
       "statut": "exact",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "a6.duree",
+          "lib": "Durée du soin continu",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -95,7 +199,21 @@
       "jeu": "Après une attaque subie, à 30 % de PV ou moins : se soigne de 15 % de ses PV max + 400 (1 fois par combat).",
       "sim": "apresAttaqueEnnemie (l. 2033-2037) : soin 0,15 × PV max + 400, 1 fois.",
       "statut": "exact",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "Soin d'urgence (PV max)",
+          "defaut": 0.15,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "e1.valeur2",
+          "lib": "Soin d'urgence (fixe)",
+          "defaut": 400,
+          "unite": "PV"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -105,7 +223,27 @@
       "sim": "natUlt : x.hot = 6 % + 160, 1 tour, pour les alliés ≤ 30 %.",
       "statut": "approche",
       "note": "Le soin continu de l'ultime écrase celui de la compétence sur le même allié (un seul emplacement).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "Soin continu (PV max)",
+          "defaut": 0.06,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "e2.valeur2",
+          "lib": "Soin continu (fixe)",
+          "defaut": 160,
+          "unite": "PV"
+        },
+        {
+          "cle": "e2.duree",
+          "lib": "Durée",
+          "defaut": 1,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -123,7 +261,15 @@
       "jeu": "+5 énergie après avoir été attaquée.",
       "sim": "apresAttaqueEnnemie : gain(Natasha, 5) en plus du gain commun.",
       "statut": "exact",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "e4.energie",
+          "lib": "Énergie quand elle est attaquée",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -143,7 +289,15 @@
       "sim": "Ajoutés au multiplicateur de l'ATQ normale (même coup, donc même CRIT et mêmes bonus).",
       "statut": "approche",
       "note": "Le jeu inflige des DGT supplémentaires distincts ; leur sensibilité aux bonus (CRIT, ATQ) peut différer.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Bonus de l'ATQ normale (PV max)",
+          "defaut": 0.4,
+          "unite": "× PV max"
+        }
+      ]
     },
     {
       "cle": "energie",

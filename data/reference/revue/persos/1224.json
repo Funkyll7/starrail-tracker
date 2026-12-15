@@ -13,7 +13,21 @@
       "sim": "KITS.march.turn : marchFrappe(…, base = 10) : robustesse 10 (20 si le Maître est un soutien) pour l'ATQ normale ; 5 (10) par frappe de l'ATQ renforcée.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : robustesse de l'ATQ normale 10 au lieu de 5.",
-      "source": "AvatarSkillConfig 122401 (StanceDamageDisplay 10, SPBase 20) ; texte du jeu"
+      "source": "AvatarSkillConfig 122401 (StanceDamageDisplay 10, SPBase 20) ; texte du jeu",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "atq-renforcee",
@@ -23,7 +37,33 @@
       "sim": "KITS.march.turn : si pret et charge >= 7, retire 7 charges ; n = 3 frappes (+2 après l'ultime) à nv(a, 0.8, \"Normal\") avec DGT +80 % du talent (dmg_bonus), puis jusqu'à 3 frappes en chaîne avec probabilité 60 % (80 % après l'ultime), arrêt au premier échec. Énergie +30, pas de PC. Chaque frappe passe par marchFrappe (effet du Maître, robustesse 5 ou 10).",
       "statut": "exact",
       "note": "Le 1er coup seul compte comme « attaque » (attack: i === 0), ce qui est voulu. Le bonus +80 % de DGT n'est pas appliqué à la frappe supplémentaire du Maître (voir talent).",
-      "source": "texte du jeu ; AvatarSkillConfig 122408 (SPBase 30, StanceDamageDisplay 5)"
+      "source": "texte du jeu ; AvatarSkillConfig 122408 (SPBase 30, StanceDamageDisplay 5)",
+      "params": [
+        {
+          "cle": "atq-renforcee.mult",
+          "lib": "Multiplicateur par frappe",
+          "defaut": 0.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.coups",
+          "lib": "Frappes de base",
+          "defaut": 3,
+          "unite": "coups"
+        },
+        {
+          "cle": "atq-renforcee.chance",
+          "lib": "Chance de frappe supplémentaire",
+          "defaut": 0.6,
+          "unite": "fraction"
+        },
+        {
+          "cle": "atq-renforcee.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -33,7 +73,27 @@
       "sim": "KITS.march.turn : si aucun Maître et 1 PC disponible, dépense 1 PC, Maître = sundayTarget (DPS prioritaire de la liste PRIORITE_DPS, puis DPS, puis n'importe quel allié), VIT +0,1 × VIT de base (changerVit), énergie +30. Elle ne s'en sert qu'une fois. marchFrappe : si la Voie du Maître est dans VOIES_DPS (Mage, Warrior, Rogue, Memory, Elation) : coup additionnel 20 % ATQ du type du Maître, sans robustesse ; sinon robustesse ×2.",
       "statut": "approche",
       "note": "Les valeurs 0.1 (VIT) et 0.2 (DGT additionnels) sont écrites en dur : pas de nv(a, …, \"BPSkill\"), donc E3 (niv. 12 : VIT +10,8 % et 22 % de DGT supplémentaires) et le niveau de compétence réglé dans la fiche ne sont pas pris en compte. Elle ne change jamais de Maître et n'en désigne un que si elle a un PC.",
-      "source": "texte du jeu ; AvatarSkillConfig 122402 (params niv. 10 [0.1, 0.2, 1], niv. 15 [0.12, 0.25, 1])"
+      "source": "texte du jeu ; AvatarSkillConfig 122402 (params niv. 10 [0.1, 0.2, 1], niv. 15 [0.12, 0.25, 1])",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "VIT du Maître",
+          "defaut": 0.1,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.mult",
+          "lib": "DGT additionnels du Maître par frappe",
+          "defaut": 0.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -43,7 +103,33 @@
       "sim": "marchUlt : 240 % ATQ, energy = energy − ecost + 5 (surplus conservé), bonusUlt.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : énergie excédentaire conservée.",
-      "source": "texte du jeu ; AvatarSkillConfig 122403"
+      "source": "texte du jeu ; AvatarSkillConfig 122403",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ult.coups",
+          "lib": "Frappes en plus à la prochaine renforcée",
+          "defaut": 2,
+          "unite": "coups"
+        },
+        {
+          "cle": "ult.chance",
+          "lib": "Chance de frappe supplémentaire en plus",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -53,7 +139,15 @@
       "sim": "battle.js ligne 1454 (dans hit) : quand le Maître fait un coup avec attack: true, marchCharge(+1) ; marchCharge plafonne à 10, et à >= 7 met pret = true et av = 0 (agit tout de suite). Le bonus de DGT est nv(a, 0.8, \"Talent\") passé aux frappes renforcées.",
       "statut": "approche",
       "note": "Le +80 % de DGT s'applique aux frappes de March mais pas au coup additionnel du Maître (a.atk × 0.2), qui est aussi un DGT de March : à vérifier en jeu. Les suivis du Maître comptent comme attaques dans le code (tout hit avec attack: true) ; le jeu dit « utilise une attaque ou un ultime ».",
-      "source": "texte du jeu ; AvatarSkillConfig 122404 (params [7, 0.8, 10])"
+      "source": "texte du jeu ; AvatarSkillConfig 122404 (params [7, 0.8, 10])",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "DGT de l'ATQ renforcée en plus",
+          "defaut": 0.8,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -62,7 +156,15 @@
       "jeu": "Quand un coéquipier utilise sa technique, March gagne 1 charge pour le prochain combat (3 max). Quand elle utilise sa technique, elle régénère 30 d'énergie au début du prochain combat.",
       "sim": "battle.js TECHNIQUES.march : s.gain(u, 30) et charge = min(3, charge + autres), où « autres » = nombre de techniques d'équipiers choisies (appliquerTechniques).",
       "statut": "exact",
-      "source": "texte du jeu ; AvatarSkillConfig 122407 (params [3, 30])"
+      "source": "texte du jeu ; AvatarSkillConfig 122407 (params [3, 30])",
+      "params": [
+        {
+          "cle": "technique.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -71,7 +173,15 @@
       "jeu": "L'action de March est avancée de 25 % au début du combat.",
       "sim": "KITS.march.make : si T(u, 1), u.av *= 0.75 (avance de 25 % de la jauge initiale).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.avance",
+          "lib": "Avance d'action en début de combat",
+          "defaut": 0.25,
+          "unite": "avance (1 = 100 %)"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -90,7 +200,21 @@
       "jeu": "Quand March utilise l'ATQ normale renforcée, les DGT CRIT du Maître +60 % et son effet de Rupture +36 % pendant 2 tours.",
       "sim": "Fin de l'ATQ renforcée : si T(a, 3), m.buffs.marchCd = 2 ; hit() ajoute cd +0,6 au Maître tant que marchCd > 0 (ligne 836) ; brk +0,36 une seule fois (marchBrkOn), retiré dans lcFinTour quand le buff tombe. Le buff baisse à la fin de chaque tour du Maître.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT CRIT du Maître en plus",
+          "defaut": 0.6,
+          "unite": "DGT CRIT"
+        },
+        {
+          "cle": "a6.valeur2",
+          "lib": "Effet de Rupture du Maître en plus",
+          "defaut": 0.36,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -109,7 +233,15 @@
       "sim": "À la désignation du Maître : si E(a, 1), changerVit(a, 0.1 × VIT de base).",
       "statut": "exact",
       "note": "La VIT est bien augmentée seulement une fois le Maître désigné.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "VIT de March 7th",
+          "defaut": 0.1,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -119,7 +251,15 @@
       "sim": "battle.js ligne 1457 (dans hit) : si E(mc, 2), kind basic ou skill du Maître, e2Tour faux, pas déjà en cours : marchFrappe(0.6, kind fua, attack: false) puis marchCharge(+1). e2Tour est remis à faux à la fin de chaque tour de March.",
       "statut": "approche",
       "note": "« Une fois par tour » est compté par tour de March, pas par tour du Maître. Robustesse du suivi : 5 ou 10 (valeur du jeu non trouvée).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.mult",
+          "lib": "Multiplicateur du suivi",
+          "defaut": 0.6,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -138,7 +278,15 @@
       "jeu": "Régénère 5 points d'énergie au début du tour.",
       "sim": "KITS.march.turn : if (E(a, 4)) s.gain(a, 5) avant l'ultime.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.energie",
+          "lib": "Énergie par tour",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -157,7 +305,15 @@
       "sim": "KITS.march.turn : cd = 0,5 si E(a, 6) et bonusUlt, passé en cd_bonus à chaque frappe de l'ATQ renforcée (les frappes supplémentaires comprises).",
       "statut": "exact",
       "note": "Le coup additionnel du Maître n'a pas ce bonus.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "DGT CRIT en plus après l'ultime",
+          "defaut": 0.5,
+          "unite": "DGT CRIT"
+        }
+      ]
     },
     {
       "cle": "ex",

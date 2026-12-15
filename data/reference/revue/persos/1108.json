@@ -12,7 +12,21 @@
       "jeu": "DGT de vent = 100% de l'ATQ sur un ennemi (niv. 6). Énergie +20, robustesse 10, +1 PC.",
       "sim": "KITS.sampo.turn (else) : nv(1, Normal), robustesse 10, +1 PC, +20 énergie, jet de Faille du vent.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 110801"
+      "source": "texte du jeu + AvatarSkillConfig 110801",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +36,27 @@
       "sim": "KITS.sampo.turn : 5 coups de nv(0,56, BPSkill) (le 1er sur le boss), robustesse 5 par coup, jet de Faille à chaque coup, +30 énergie.",
       "statut": "faux",
       "note": "Énergie : +30 dans le code, +6 dans le jeu (SPBase 6). Robustesse : 25 au total contre 10 affichés (à confirmer coup par coup).",
-      "source": "AvatarSkillConfig 110802 (SPBase 6, StanceDamageDisplay 10)"
+      "source": "AvatarSkillConfig 110802 (SPBase 6, StanceDamageDisplay 10)",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur par coup",
+          "defaut": 0.56,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.coups",
+          "lib": "Nombre de coups",
+          "defaut": 5,
+          "unite": "coups"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -32,7 +66,27 @@
       "sim": "sampoUlt : 160 % sur tous ; jet appliqueSi (100 % de base) pour « DoT subis +nv(30 %) » 2 tours (g.dotVuln, g.dotVulnV) ; Faille sur tous.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : jet d'application et niveau de la vulnérabilité.",
-      "source": "texte du jeu + AvatarSkillConfig 110803"
+      "source": "texte du jeu + AvatarSkillConfig 110803",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "DGT sur la durée subis en plus",
+          "defaut": 0.3,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -41,7 +95,33 @@
       "jeu": "Chaque attaque a 65% de chances de base de poser Faille du vent 3 tours : DGT de vent sur la durée de 52% de l'ATQ au début de chaque tour, cumulable 5 fois.",
       "sim": "sampoFaille : jet appliqueSi(0,65) par coup et par cible ; DoT 'faille:sampo:<cible>' avec cumuls (5 max), DGT = cumuls x 0,52 x ATQ (+0,15 E6), 3 tours (4 avec A2). Un nouveau cumul rafraîchit la durée.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.chance",
+          "lib": "Chance de poser la Faille",
+          "defaut": 0.65,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "DGT par cumul",
+          "defaut": 0.52,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "talent.cumuls",
+          "lib": "Cumuls max",
+          "defaut": 5,
+          "unite": "cumuls"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -50,7 +130,15 @@
       "jeu": "Aveugle les ennemis de la zone ; en entrant en combat contre un ennemi aveuglé : action de tous les ennemis retardée de 25% (100% fixe).",
       "sim": "battle.js ~10194 : action du boss et de l'armure retardée de 25%.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.avance",
+          "lib": "Retard de l'action des ennemis",
+          "defaut": 0.25,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -68,7 +156,15 @@
       "jeu": "+10 énergie supplémentaires à l'utilisation de l'ultime.",
       "sim": "sampoUlt : s.gain(a, 10) si T(2).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 10,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -77,7 +173,15 @@
       "jeu": "Les ennemis sous Faille du vent infligent 15% de DGT en moins à Sampo.",
       "sim": "battle.js ~1996 : DGT subis x0,85 si le boss a une Faille.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT subis (cible avec Faille)",
+          "defaut": 0.85,
+          "unite": "×"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -124,7 +228,15 @@
       "sim": "KITS.sampo.turn : à chaque coup de la compétence sur un ennemi à 5 cumuls de Faille, dotFrappe(Faille, 0,08).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : E4 appliqué à chaque coup.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "Part des DGT de la Faille",
+          "defaut": 0.08,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -144,7 +256,15 @@
       "sim": "mult par cumul = 0,52 + 0,15.",
       "statut": "approche",
       "note": "Ajouté en points (+15 points) ; une lecture relative donnerait 0,52 x 1,15.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "DGT par cumul en plus",
+          "defaut": 0.15,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "energie",

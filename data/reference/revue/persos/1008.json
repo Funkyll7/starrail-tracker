@@ -13,7 +13,27 @@
       "sim": "KITS.arlan.turn, branche sans PC : s.hit(a.atk × nv(a, 1, \"Normal\"), foudre, boss, robustesse 10, dmg_bonus = arlanBonus), gagnePC(), énergie +20.",
       "statut": "exact",
       "note": "Le code ne joue l'ATQ normale que s'il n'y a plus de PC.",
-      "source": "AvatarSkillConfig 100801 (SPBase 20, StanceDamageDisplay 10)"
+      "source": "AvatarSkillConfig 100801 (SPBase 20, StanceDamageDisplay 10)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -23,7 +43,33 @@
       "sim": "turn : dépense 1 PC, s.lose(a, max × nv(a, 0.15, \"BPSkill\"), true) (plancher 1 PV, remplit la bulle comme Castorice), puis coup nv(a, 2.4, \"BPSkill\"), robustesse 20, dmg_bonus = talent + 10 % (E1, si PV <= 50 %). Énergie +30.",
       "statut": "exact",
       "note": "La perte de PV est faite avant le coup : le bonus du talent tient compte des PV déjà perdus par la compétence.",
-      "source": "AvatarSkillConfig 100802 (params [0.15, 2.4], SPBase 30)"
+      "source": "AvatarSkillConfig 100802 (params [0.15, 2.4], SPBase 30)",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "PV perdus",
+          "defaut": 0.15,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -33,7 +79,33 @@
       "sim": "arlanUlt : 320 % sur la cible (robustesse 20), 160 % aux adjacents (robustesse 20) ; énergie = énergie − coût + 5.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : robustesse 20 sur la cible ; surplus d'énergie conservé.",
-      "source": "AvatarSkillConfig 100803 (StanceDamageDisplay 20, ShowStanceList [60, 0, 60], SPBase 5)"
+      "source": "AvatarSkillConfig 100803 (StanceDamageDisplay 20, ShowStanceList [60, 0, 60], SPBase 5)",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur (cible)",
+          "defaut": 3.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 1.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -43,7 +115,15 @@
       "sim": "arlanBonus = nv(a, 0.72, \"Talent\") × (1 − PV / PV max), borné à [0, 1], passé en dmg_bonus à l'ATQ normale, la compétence et l'ultime.",
       "statut": "exact",
       "note": "Proportionnel aux PV manquants (le texte ne donne pas la formule exacte ; le maximum est atteint à 0 PV).",
-      "source": "AvatarSkillConfig 100804 ; texte du jeu"
+      "source": "AvatarSkillConfig 100804 ; texte du jeu",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "DGT en plus maximum",
+          "defaut": 0.72,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -52,7 +132,15 @@
       "jeu": "Engage le combat : DGT de foudre = 80 % de l'ATQ à tous les ennemis en entrant au combat. Robustesse 20.",
       "sim": "TECHNIQUES.arlan : techDgt(0,8, foudre, TOUT()) (AOE de 20), catégorie « engage ».",
       "statut": "exact",
-      "source": "AvatarSkillConfig 100807 (stance 20) ; texte du jeu"
+      "source": "AvatarSkillConfig 100807 (stance 20) ; texte du jeu",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.8,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -62,7 +150,15 @@
       "sim": "Ligne ~1934 : à la mort d'un ennemi tué par Arlan, si T(tueur, 1) et PV <= 30 % : heal(20 % PV max).",
       "statut": "exact",
       "note": "Sans effet sur le boss unique : aucun ennemi n'est vaincu avant la fin du combat (modes avec plusieurs ennemis seulement).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "Soin",
+          "defaut": 0.2,
+          "unite": "× PV max"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -100,7 +196,15 @@
       "jeu": "À 50 % de PV max ou moins, DGT de la compétence +10 %.",
       "sim": "Compétence : dmg_bonus +0,1 si E(a, 1) et PV <= 50 % (après la perte de PV de la compétence).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DGT de la compétence en plus",
+          "defaut": 0.1,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -148,7 +252,15 @@
       "sim": "arlanUlt : à ≤ 50 % PV, +20 % de DGT et les adjacents reçoivent le multiplicateur de la cible (320 %).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : adjacents au multiplicateur de la cible.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "DGT d'ultime en plus",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "ex",

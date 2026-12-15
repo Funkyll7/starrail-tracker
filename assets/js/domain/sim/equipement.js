@@ -76,11 +76,25 @@ export function optimiserMembre({ id, k, membres, personnages, inventaire, evalu
   const base = eval_(null, nTri);
   // 1. Tri.
   const cav = [{ caverne: c.cfg.caverne, note: base, actuel: true }];
-  for (const x of c.cavernes) if (tempsOk()) cav.push({ caverne: x, note: eval_({ sets: setsDe(c.cfg, x) }, nTri) });
   const pla = [{ planaire: c.cfg.planaire, note: base, actuel: true }];
-  for (const x of c.planaires) if (tempsOk()) pla.push({ planaire: x, note: eval_({ sets: setsDe(c.cfg, undefined, x) }, nTri) });
   const con = [{ cone: c.actuel, note: base, actuel: true }];
-  for (const x of c.cones) if (tempsOk()) con.push({ cone: x, note: eval_({ cone: x }, nTri) });
+  // Tri à tour de rôle (une relique, un planaire, un cône…) : si le temps manque, les trois listes ont été entamées.
+  const n = Math.max(c.cavernes.length, c.planaires.length, c.cones.length);
+  for (let i = 0; i < n && tempsOk(); i++) {
+    if (i < c.cones.length && tempsOk()) con.push({ cone: c.cones[i], note: eval_({ cone: c.cones[i] }, nTri) });
+    if (i < c.cavernes.length && tempsOk()) cav.push({ caverne: c.cavernes[i], note: eval_({ sets: setsDe(c.cfg, c.cavernes[i]) }, nTri) });
+    if (i < c.planaires.length && tempsOk()) pla.push({ planaire: c.planaires[i], note: eval_({ sets: setsDe(c.cfg, undefined, c.planaires[i]) }, nTri) });
+  }
+  if (!tempsOk()) {
+    // Temps écoulé : pas de croisement, on garde le meilleur de chaque liste (notes du tri).
+    const bc = meilleurs(cav, 1)[0], bp = meilleurs(pla, 1)[0], bk = meilleurs(con, 1)[0];
+    const hypo = {};
+    if (!(bc.actuel && bp.actuel)) hypo.sets = setsDe(c.cfg, bc.caverne, bp.planaire);
+    if (!bk.actuel) hypo.cone = bk.cone;
+    const vide = !hypo.sets && hypo.cone === undefined;
+    const note = base + Math.max(0, bc.note - base) + Math.max(0, bp.note - base) + Math.max(0, bk.note - base);
+    return { id, k, base, combos: [{ hypo: vide ? null : hypo, note, libelle: libelleHypo(p, vide ? null : hypo) }], setsEssayes: c.caverneConnue || c.planaireConnu, essais, partiel: true };
+  }
   // 2. Sets : 3 reliques × 3 planaires.
   const sets = [];
   for (const a of meilleurs(cav, 3)) for (const b of meilleurs(pla, 3)) {

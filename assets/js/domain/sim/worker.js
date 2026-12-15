@@ -34,7 +34,7 @@ self.onmessage = (e) => {
     } else if (type === "finir") {
       res = finir({ ...data, onProgress: (p) => self.postMessage({ id, type: "progres", p }) });
     } else if (type === "mode-partie") {
-      res = chercherPartieMode(data, data.k);
+      res = chercherPartieMode({ ...data, surMieux: (m) => self.postMessage({ id, type: "progres", p: { mieux: m } }) }, data.k);
     } else if (type === "mode-membre") {
       res = optimiserMembreMode(data, data.tache);
     } else if (type === "mode-finir") {

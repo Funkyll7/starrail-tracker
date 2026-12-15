@@ -13,7 +13,21 @@
       "sim": "battle.js KITS.feixiao.turn : s.hit(atkFx × nv(1, Normal), vent, bras gauche tant qu'il n'est pas brisé sinon boss, 10 de robustesse), +1 point de compétence. Employée quand il n'y a pas de point à dépenser.",
       "statut": "exact",
       "note": "Cible choisie par le simulateur (bras gauche d'abord).",
-      "source": "texte du jeu + AvatarSkillConfig 122001"
+      "source": "texte du jeu + AvatarSkillConfig 122001",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +36,21 @@
       "jeu": "Inflige 200 % de l'ATQ en DGT de vent à un ennemi (niv. 10/10 ; 250 % au niv. 15 avec E5), puis lance immédiatement 1 instance supplémentaire de l'ATQ de suivi du talent sur la cible. Coûte 1 point de compétence. Robustesse retirée : 20 (60 affichés). Pas d'énergie.",
       "sim": "turn : dépense 1 point, hit(atkFx × nv(2, BPSkill), vent, 20 de robustesse), puis fxSuivi (ATQ de suivi) sur la même cible, et ATQ +48 % (A6) posée après la frappe de la compétence.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 122002"
+      "source": "texte du jeu + AvatarSkillConfig 122002",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -32,7 +60,33 @@
       "sim": "fxUlt : 6 frappes + frappe finale (robustesse 0 : 30 au total), commeFua si A4. ultsPrets() lance l'ultime dès 6 points de Chimère volante, à tout moment.",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : robustesse 30 au lieu de 40 ; ultime hors de son tour.",
-      "source": "texte du jeu + AvatarSkillConfig 122003 / 122008 / 122009 + prydwen.gg/star-rail/characters/feixiao"
+      "source": "texte du jeu + AvatarSkillConfig 122003 / 122008 / 122009 + prydwen.gg/star-rail/characters/feixiao",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur par frappe (base)",
+          "defaut": 0.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult2",
+          "lib": "Multiplicateur par frappe (en plus)",
+          "defaut": 0.3,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "Multiplicateur de la frappe finale",
+          "defaut": 1.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse par frappe",
+          "defaut": 5,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -42,7 +96,33 @@
       "sim": "hit() l. 1287 : chaque attaque (sauf son ultime) ajoute 0,5 point (plafond 12) ; la première attaque d'un coéquipier par tour de Feixiao déclenche fxSuivi : hit(atkFx × nv(1,1, Talent), vent, 5 de robustesse) sur la cible touchée, puis buffs.fxdmg = 2 (+60 % de DGT, valeur de niveau). Compteur fuaFaite remis à faux au début de son tour.",
       "statut": "exact",
       "note": "Le +60 % de DGT est posé après l'ATQ de suivi : il ne profite pas à celle-ci (ordre non trouvé dans le jeu).",
-      "source": "texte du jeu + AvatarSkillConfig 122004"
+      "source": "texte du jeu + AvatarSkillConfig 122004",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur du suivi",
+          "defaut": 1.1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "DGT en plus après le suivi",
+          "defaut": 0.6,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.duree",
+          "lib": "Durée des DGT en plus",
+          "defaut": 2,
+          "unite": "tours"
+        },
+        {
+          "cle": "talent.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 5,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -52,7 +132,15 @@
       "sim": "Table des techniques (l. 10078) : 400 % ATQ (3 ennemis supposés) en vent sur boss, bras gauche et bras droit, critique garanti, +1 point.",
       "statut": "approche",
       "note": "Le nombre d'ennemis attirés est fixé à 3 (200 % + 2 × 100 %).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur de base",
+          "defaut": 2,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -72,7 +160,15 @@
       "sim": "fxUlt : commeFua: T(a,2) → bonus de suivi (dmgKind.fua, defIgnKind.fua, Robin A4, Topaz, Moze) et +36 % DGT CRIT.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : l'ultime compte comme ATQ de suivi.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "DGT CRIT en plus",
+          "defaut": 0.36,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -82,7 +178,21 @@
       "sim": "buffs.fxatk = 3 après la frappe de la compétence ; atkFx = ATQ + 48 % de l'ATQ de base (l. 3193). La frappe de la compétence elle-même n'en profite pas, son ATQ de suivi si.",
       "statut": "exact",
       "note": "Moment d'application (avant ou après la frappe de la compétence) non trouvé dans le jeu.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "ATQ en plus",
+          "defaut": 0.48,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a6.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -100,7 +210,15 @@
       "jeu": "Après chaque Éclair tonitruant ou Hache de guerre céleste, les DGT d'ultime de Feixiao augmentent de 10 % des DGT initiaux, cumul jusqu'à 5 fois, jusqu'à la fin de l'ultime.",
       "sim": "fxUlt : frappe n° i (0 à 5) multipliée par 1 + 0,1 × min(i, 5) ; frappe finale × 1,5.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DGT par frappe en plus",
+          "defaut": 0.1,
+          "unite": "× DGT initiaux"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -110,7 +228,15 @@
       "sim": "hit() l. 1278 : +1 point à chaque coup de type suivi (de tout allié, y compris Feixiao), 6 par tour, compteur e2Tour remis à zéro au début de son tour.",
       "statut": "exact",
       "note": "Les ATQ de suivi de Feixiao comptent aussi (le texte dit « une cible alliée » : ambigu).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.cumuls",
+          "lib": "Points max par tour",
+          "defaut": 6,
+          "unite": "points"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -129,7 +255,15 @@
       "sim": "fxSuivi : changerVit(+8 % VIT de base), buffs.fxVit = 2, retirée à l'expiration (tourAllie) après 2 tours de Feixiao.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : VIT +8 % conservée 2 tours (avant : retirée au tour suivant).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "VIT en plus",
+          "defaut": 0.08,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -148,7 +282,15 @@
       "sim": "fxSuivi : commeUlt → PÉN +20 %, dmgKind.ult et defIgnKind.ult ajoutés.",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : bonus d'ultime copiés sur l'ATQ de suivi.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.mult",
+          "lib": "Multiplicateur du suivi en plus",
+          "defaut": 1.4,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "energie",

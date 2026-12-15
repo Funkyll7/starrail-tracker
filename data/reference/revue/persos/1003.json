@@ -11,7 +11,27 @@
       "jeu": "Feu 100 % ATQ sur 1 ennemi (niv. 6 ; 110 % avec E3). Énergie +20. Robustesse 30 (10).",
       "sim": "battle.js KITS.himeko.turn : sans PC, hit(1,0 × ATQ, rob. 10, kind \"basic\") + Brûlure (A2) + 1 PC + 20 énergie. a.lastBasic n'est pas posé.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -21,7 +41,33 @@
       "sim": "battle.js KITS.himeko.turn : hit nv(2,0) × ATQ sur boss (rob. 20), L / R à 0,8/2,0 (rob. 10), kind \"skill\", Magma +20 % si le boss brûle, Brûlure ; +30 énergie. a.lastSkill n'est pas posé.",
       "statut": "exact",
       "note": "Voir E4 : lastSkill manquant.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur (cible)",
+          "defaut": 2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 0.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -31,7 +77,27 @@
       "sim": "himekoUlt : 230 % sur tous, Brûlure, E6 par hit(), mom(), tribbieFua().",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : tribbieFua ajouté après l'ultime.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2.3,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -41,7 +107,33 @@
       "sim": "Battle.breakArm : +1 Charge ; Battle.himekoSuivi (appelé dans hit() après toute attaque alliée) : si Charge = 3, ATQ de suivi 140 % sur tous, +10 énergie, Brûlure (A2), E1 : VIT +20 %.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : suivi lancé à la prochaine attaque alliée, énergie +10, Brûlure appliquée par le suivi. Reste : énergie de l'ultime (+5 par ennemi vaincu) sans objet : aucun ennemi vaincu avant la fin.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur du suivi",
+          "defaut": 1.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.cumuls",
+          "lib": "Charges nécessaires",
+          "defaut": 3,
+          "unite": "charges"
+        },
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 10,
+          "unite": "énergie"
+        },
+        {
+          "cle": "talent.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -50,7 +142,21 @@
       "jeu": "Dimension de 15 s : 100 % de chances de base de faire subir +10 % de DGT de feu aux ennemis 2 tours.",
       "sim": "TECHNIQUES.himeko : techMalus(vuln 0,1, 2 tours, feu).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.valeur",
+          "lib": "DGT de feu subis en plus",
+          "defaut": 0.1,
+          "unite": "fraction"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -60,7 +166,27 @@
       "sim": "himekoBrulure appelée après l'ATQ normale, la compétence, l'ultime et le suivi du talent.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : Brûlure aussi après le suivi.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.chance",
+          "lib": "Chance de Brûlure",
+          "defaut": 0.5,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a2.mult",
+          "lib": "DoT de Brûlure",
+          "defaut": 0.3,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "a2.duree",
+          "lib": "Durée de la Brûlure",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -69,7 +195,15 @@
       "jeu": "La compétence inflige +20 % de DGT aux ennemis en Brûlure.",
       "sim": "turn : dmg_bonus 0,2 si T(2) et dotSur(boss, feu).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "DGT de compétence en plus (cible qui brûle)",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -96,7 +230,15 @@
       "jeu": "Après le suivi, VIT +20 % pendant 2 tours.",
       "sim": "surRupture : changerVit(+0,2 × VIT de base), buffs.e1Vit = 3 ; retirée au tour correspondant.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "VIT en plus",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -105,7 +247,15 @@
       "jeu": "+15 % de DGT contre les ennemis à ≤ 50 % de PV.",
       "sim": "hit() l.806 : dmg +0,15 si fracPV ≤ 0,5.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "DGT en plus (cible ≤ 50 % PV)",
+          "defaut": 0.15,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -143,7 +293,15 @@
       "sim": "himekoUlt : 2 hit() (kind ult, attack false) de 40 % des DGT initiaux sur un ennemi aléatoire.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : E6 par hit() (bonus de DGT, CRIT) et non par retrait direct des PV.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Part des DGT initiaux (×2)",
+          "defaut": 0.4,
+          "unite": "× DGT initiaux"
+        }
+      ]
     },
     {
       "cle": "energie",

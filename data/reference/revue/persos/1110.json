@@ -12,7 +12,21 @@
       "jeu": "DGT quantiques = 50% des PV max de Lynx sur un ennemi (niv. 6). Énergie +20, robustesse 10, +1 PC.",
       "sim": "KITS.lynx.turn (else) : a.max x nv(0,5, Normal), robustesse 10, +1 PC, +20 énergie.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 111001"
+      "source": "texte du jeu + AvatarSkillConfig 111001",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.5,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +36,33 @@
       "sim": "KITS.lynx.turn : cible = allié le plus bas (< 60% PV ou bouclier) ; PV max + 0,075 x PV max de Lynx + 200 (E6 + 0,06), buffs.instinct = 2, soin 12% + 320, soin continu, +30 énergie. Cible choisie par la rotation, pas par le joueur.",
       "statut": "approche",
       "note": "Aggro de Destruction/Préservation : non modélisée (s.cibler générique). Les PV max ajoutés sont retirés au début du tour suivant de Lynx, pas à l'expiration exacte.",
-      "source": "texte du jeu + AvatarSkillConfig 111002 (SPBase 30)"
+      "source": "texte du jeu + AvatarSkillConfig 111002 (SPBase 30)",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "PV max en plus (PV max de Lynx)",
+          "defaut": 0.075,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "comp.valeur2",
+          "lib": "PV max en plus (fixe)",
+          "defaut": 200,
+          "unite": "PV"
+        },
+        {
+          "cle": "comp.mult",
+          "lib": "Soin (PV max de Lynx)",
+          "defaut": 0.12,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "comp.mult2",
+          "lib": "Soin (fixe)",
+          "defaut": 320,
+          "unite": "PV"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -31,7 +71,27 @@
       "jeu": "Coût 100. Dissipe 1 malus de tous les alliés et leur rend 13,5% des PV max de Lynx + 360. Énergie +5.",
       "sim": "battle.js lynxUlt : énergie remise à 5 ; soin 13,5% + 360 à tous (E1 + healB) et soins continus du talent à tous. Dissipation non codée (aucun malus à dissiper).",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 111003"
+      "source": "texte du jeu + AvatarSkillConfig 111003",
+      "params": [
+        {
+          "cle": "ult.valeur",
+          "lib": "Soin (PV max de Lynx)",
+          "defaut": 0.135,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "ult.valeur2",
+          "lib": "Soin (fixe)",
+          "defaut": 360,
+          "unite": "PV"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -40,7 +100,33 @@
       "jeu": "Compétence ou ultime : soins continus 2 tours sur les alliés affectés : 3,6% des PV max de Lynx + 96 au début de chaque tour, +4,5% + 120 pour ceux sous Instinct de survie.",
       "sim": "lynxHot : x.hot = {tours 2 (3 avec A6), fn: soin 3,6% + 96 et, si instinct, +4,5% + 120}. Posé sur la cible (compétence) ou tous (ultime, technique).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "Soin continu (PV max de Lynx)",
+          "defaut": 0.036,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "talent.valeur2",
+          "lib": "Soin continu (fixe)",
+          "defaut": 96,
+          "unite": "PV"
+        },
+        {
+          "cle": "talent.mult",
+          "lib": "Soin continu sous Instinct (PV max)",
+          "defaut": 0.045,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "talent.mult2",
+          "lib": "Soin continu sous Instinct (fixe)",
+          "defaut": 120,
+          "unite": "PV"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -58,7 +144,15 @@
       "jeu": "Quand une cible sous Instinct de survie est touchée, Lynx régénère 2 énergie.",
       "sim": "battle.js ~2030 : +2 énergie pour chaque cible sous Instinct touchée par l'attaque ennemie.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.energie",
+          "lib": "Énergie par cible sous Instinct touchée",
+          "defaut": 2,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -76,7 +170,15 @@
       "jeu": "Soins continus du talent +1 tour.",
       "sim": "lynxHot : tours = 3 si T(3).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.duree",
+          "lib": "Durée du soin continu",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -94,7 +196,15 @@
       "jeu": "Soins de Lynx +20% sur les alliés à 50% de PV ou moins, y compris soins continus.",
       "sim": "lynxSoin : x1,2 si E1 et PV (hors bouclier) <= 50%.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "Soins sur un allié à 50 % de PV ou moins",
+          "defaut": 1.2,
+          "unite": "×"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -122,7 +232,15 @@
       "sim": "KITS.lynx.turn : à l'application d'Instinct, si E4 : atk += 0,03 × PV max de Lynx (buffs.lynxE4 = 1), retiré dans lcFinTour.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : E4 codé.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "ATQ de la cible sous Instinct (PV max de Lynx)",
+          "defaut": 0.03,
+          "unite": "× PV max"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -140,7 +258,15 @@
       "jeu": "Bonus de PV max d'Instinct de survie +6% des PV max de Lynx. RÉS aux effets +30%.",
       "sim": "instinct = PV max de Lynx x (0,075 + 0,06) + 200. RÉS aux effets : sans effet.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "PV max en plus (PV max de Lynx)",
+          "defaut": 0.06,
+          "unite": "× PV max"
+        }
+      ]
     },
     {
       "cle": "energie",

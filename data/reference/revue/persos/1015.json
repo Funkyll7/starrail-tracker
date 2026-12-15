@@ -13,7 +13,27 @@
       "sim": "battle.js KITS.archer.turn : ATQ × nv(1), 10 de robustesse, +20 énergie, uniquement quand il n'y a aucun PC (bras R puis boss).",
       "statut": "exact",
       "note": "Seuil : le code lance la compétence dès qu'il reste 1 PC, voir « cout-comp ».",
-      "source": "texte du jeu + prydwen.gg (énergie / robustesse)"
+      "source": "texte du jeu + prydwen.gg (énergie / robustesse)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -23,7 +43,33 @@
       "sim": "battle.js KITS.archer.turn : boucle jusqu'à 5 compétences tant que s.peutPC() ; chaque coup : ATQ × nv(3,6), 20 de robustesse, +30 énergie, cumul de circuit (+nv(1) de DGT par cumul, 2 max, 3 en E6, l. 813-816), E1 si la 3e compétence, E6 ignore 20 % de DÉF. 1 PC dépensé par compétence.",
       "statut": "approche",
       "note": "Le coût en PC par compétence est de 1 dans le code (le texte du jeu ne le donne pas ; les guides parlent d'une « consommation massive de PC », valeur de 2 PC non confirmée : à vérifier).",
-      "source": "texte du jeu + prydwen.gg"
+      "source": "texte du jeu + prydwen.gg",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 3.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "DGT en plus par cumul",
+          "defaut": 1,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.cumuls",
+          "lib": "Cumuls max",
+          "defaut": 2,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -32,7 +78,33 @@
       "jeu": "Énergie max 220. Inflige 1000 % de l'ATQ en DGT quantiques à un ennemi (niv. 10/10) et gagne 2 charges (4 max). Robustesse : 30. Énergie après ultime : +5.",
       "sim": "archerUlt : ATQ × nv(10), 30 de robustesse, énergie remise à 5, charges = min(4, +2), E2 posée, mom()/tribbieFua().",
       "statut": "exact",
-      "source": "texte du jeu + prydwen.gg"
+      "source": "texte du jeu + prydwen.gg",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 10,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ult.charges",
+          "lib": "Charges gagnées",
+          "defaut": 2,
+          "unite": "charges"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 30,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -42,7 +114,33 @@
       "sim": "hit() : ATQ de suivi 200 % ATQ sur la cible principale, +1 PC, +5 énergie (prydwen.gg).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : +5 énergie par suivi ajouté. Reste : énergie issue de prydwen.gg, absente du texte FR.",
-      "source": "texte du jeu + prydwen.gg"
+      "source": "texte du jeu + prydwen.gg",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur du suivi",
+          "defaut": 2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "talent.pc",
+          "lib": "PC gagnés",
+          "defaut": 1,
+          "unite": "PC"
+        },
+        {
+          "cle": "talent.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -52,7 +150,15 @@
       "sim": "TECHNIQUES.archer (l. 10083) : techDgt 200 % ATQ quantique sur tous (20 de robustesse), charges + 1.",
       "statut": "exact",
       "note": "La robustesse de la technique (20) n'a pas été retrouvée dans les données.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -80,7 +186,15 @@
       "sim": "gagnePC() (l. 273-279) : si PC ≥ 4 après gain, buffs.gardien = 1 ; hit() : +1,2 de DGT CRIT tant que le buff dure.",
       "statut": "approche",
       "note": "Durée « 1 tour » comptée par le système de buffs (Archer). Le gain de PC par les PC de départ ou ceux d'Archer lui-même compte aussi.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT CRIT en plus",
+          "defaut": 1.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -126,7 +240,15 @@
       "jeu": "DGT d'ultime +150 %.",
       "sim": "hit() l. 816 : dmg +1,5 pour kind ult.",
       "statut": "exact",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "DGT d'ultime en plus",
+          "defaut": 1.5,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -144,7 +266,15 @@
       "jeu": "+1 PC au début du tour. Limite de cumuls de la compétence +1. La compétence ignore 20 % de la DÉF.",
       "sim": "l. 2229 : gagnePC() au début du tour ; maxCumuls = 3 ; def_ign 0,2 sur la compétence.",
       "statut": "exact",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "DÉF ignorée par la compétence",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "energie",

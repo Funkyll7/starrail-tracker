@@ -12,7 +12,27 @@
       "jeu": "100 % de l'ATQ (110 % à E3) physique sur un ennemi. +20 énergie, robustesse 10.",
       "sim": "turn : hit 100 %, robustesse 10, +1 PC, +20 énergie.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +42,33 @@
       "sim": "turn : si PC et au moins une marque : hit 120 % AOE(10), puis 120 % sur les marqués (sans robustesse), marques effacées sauf E1.",
       "statut": "approche",
       "note": "Le code n'utilise la compétence que s'il existe une marque ; sinon ATQ normale (choix de jeu, pas une règle).",
-      "source": "texte du jeu 110702"
+      "source": "texte du jeu 110702",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur (tous)",
+          "defaut": 1.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.mult2",
+          "lib": "Multiplicateur (ennemis marqués)",
+          "defaut": 1.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -31,7 +77,33 @@
       "jeu": "2 tours : DGT subis −25 % de plus (27 % à E5), chances d'être attaquée très augmentées (+500 %). Le contre de Svarog est renforcé : quand un allié est attaqué, contre immédiat à +160 % de multiplicateur (172,8 % à E5), 50 % aux adjacents, 2 fois (3 avec E6). Énergie 110, +5.",
       "sim": "claraUlt : buffs.claraUlt = 2, aggroMult = 6, contreRenf = 2 (3 à E6). apresAttaqueEnnemie : contre renforcé pour toute attaque sur un allié.",
       "statut": "exact",
-      "source": "texte du jeu 110703"
+      "source": "texte du jeu 110703",
+      "params": [
+        {
+          "cle": "ult.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "DGT subis en moins",
+          "defaut": 0.25,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.cumuls",
+          "lib": "Contres renforcés",
+          "defaut": 2,
+          "unite": "contres"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -40,7 +112,33 @@
       "jeu": "DGT subis −10 %. Quand Clara est touchée, Svarog marque l'attaquant et contre : 160 % de l'ATQ (176 % à E5), +5 énergie, robustesse 10.",
       "sim": "claraContre : hit 160 % (nv Talent), kind « fua », marque la source, +5 énergie ; réduction ×0,9 permanente.",
       "statut": "exact",
-      "source": "texte du jeu 110704"
+      "source": "texte du jeu 110704",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur du contre",
+          "defaut": 1.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "talent.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "DGT subis en moins",
+          "defaut": 0.1,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "contre-renforce",
@@ -50,7 +148,21 @@
       "sim": "claraContre : contre renforcé 160 % + 160 % sur la cible, 50 % aux adjacents avec robustesse 10.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : robustesse des adjacents 10 au lieu de 5.",
-      "source": "AvatarSkillConfig 110704"
+      "source": "AvatarSkillConfig 110704",
+      "params": [
+        {
+          "cle": "contre-renforce.mult",
+          "lib": "Multiplicateur en plus",
+          "defaut": 1.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "contre-renforce.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 0.5,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -59,7 +171,21 @@
       "jeu": "Engage le combat ; chances d'être attaquée accrues 2 tours à l'entrée.",
       "sim": "Technique clara : aggroLc +5 pendant 2 tours.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.valeur",
+          "lib": "Aggro en plus",
+          "defaut": 5,
+          "unite": "aggro"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -88,7 +214,15 @@
       "jeu": "DGT du contre de Svarog +30 %.",
       "sim": "claraContre : dmg_bonus +0,3 si T(cl,3).",
       "statut": "exact",
-      "source": "traces-jeu.js"
+      "source": "traces-jeu.js",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT du contre en plus",
+          "defaut": 0.3,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -115,7 +249,15 @@
       "jeu": "ATQ +30 % 2 tours après l'ultime.",
       "sim": "claraE2 = 2 ; ATQ de base ×(1 + 0,3 × ATQ base / ATQ).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "ATQ en plus",
+          "defaut": 0.3,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -134,7 +276,15 @@
       "sim": "apresAttaqueEnnemie : e4Garde = vrai après le coup, appliqué aux coups suivants.",
       "statut": "approche",
       "note": "Le coup qui déclenche l'effet n'en profite pas dans le code ; le jeu ne dit pas clairement s'il en profite.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "DGT subis en moins",
+          "defaut": 0.3,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -152,7 +302,15 @@
       "jeu": "Quand un autre allié est attaqué, Svarog a 50 % de chances fixes de contrer l'attaquant et de le marquer. +1 contre renforcé.",
       "sim": "apresAttaqueEnnemie : 50 % de claraContre simple ; contreRenf +1.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.chance",
+          "lib": "Chance de contrer",
+          "defaut": 0.5,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "energie",

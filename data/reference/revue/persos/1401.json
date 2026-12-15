@@ -11,7 +11,21 @@
       "jeu": "Glace 100 % ATQ sur 1 ennemi (niv. 6 ; 110 % avec E5). Énergie +20. Robustesse 30 (10 simulateur).",
       "sim": "battle.js KITS.theherta.turn : sans PC, hit(1,00 × ATQ, rob. 10) sur le bras R (ou boss), +1 PC, +20 énergie.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -21,7 +35,21 @@
       "sim": "battle.js KITS.theherta.turn (sans renforcement) : un seul hit 0,7 × ATQ : cible R (rob. 20), L à 50 %, boss à 50 % ; +30 énergie. Pas de cumul d'Interprétation ni de répétition ×2.",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : robustesse de la cible principale 15 (au lieu de 20). Reste : répétition ×2 des 70 % non reprise.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.7,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp-renforcee",
@@ -31,7 +59,33 @@
       "sim": "KITS.theherta.turn : si a.inspi > 0 (−1 par usage) : 80 % + 8 % (16 % avec 2 Érudits) par cumul d'Interprétation de la cible principale (rob. 20), 2 × 80 % sur boss + bras, puis 40 % + 4 % (8 %) par cumul à tous ; cumuls de la cible principale réinitialisés à 1 (E1 : 15) ; +1 cumul appliqué par la compétence.",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : répétition ×2, bonus d'Érudition, cumuls réels par ennemi, A2 (42 cumuls), E1 (50 % du plus chargé), robustesse. Reste : répétition de la compétence de base inchangée ; géométrie des adjacents (boss au centre) supposée.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comp-renforcee.mult",
+          "lib": "Multiplicateur (cible et répétitions)",
+          "defaut": 0.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp-renforcee.mult2",
+          "lib": "Multiplicateur (tous les ennemis)",
+          "defaut": 0.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp-renforcee.valeur",
+          "lib": "Bonus par cumul (cible)",
+          "defaut": 0.08,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp-renforcee.valeur2",
+          "lib": "Bonus par cumul (autres)",
+          "defaut": 0.04,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -41,7 +95,33 @@
       "sim": "hertaUlt : techTempo ATQ +80 % (niv.) 3 tours avant le hit ; 200 % (E6 +140 %), DGT +1 % par cumul de Réponse (décompte réel, 99 max ; 40/80 en mode rencontre) ; +1 Inspiration (4 max) ; avance 100 %.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : ATQ +80 % 3 tours ajouté ; Inspiration ; A6 sur Réponse réelle.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "Bonus d'ATQ",
+          "defaut": 0.8,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée du bonus d'ATQ",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -51,7 +131,15 @@
       "sim": "hertaInterp / hertaAttaque : compteurs par ennemi (boss, bras L, R) : +1 à l'entrée, +25 sur le boss au début, +1 par attaque alliée sur chaque cible touchée, plafond 42, reset à 1 (E1 : 15).",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : cumuls dynamiques au lieu de 25/37 constants. Reste : mode rencontre : estimation 25/37 conservée ; transferts à la défaite d'un ennemi absents.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.cumuls",
+          "lib": "Cumuls d'Interprétation initiaux (boss)",
+          "defaut": 25,
+          "unite": "cumuls"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -61,7 +149,21 @@
       "sim": "TECHNIQUES.theherta : techTempo(atkPct 0,6, 2 tours).",
       "statut": "exact",
       "note": "Effets d'exploration / Univers simulé sans objet.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.valeur",
+          "lib": "Bonus d'ATQ",
+          "defaut": 0.6,
+          "unite": "fraction"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -71,7 +173,27 @@
       "sim": "hertaAttaque : +1 Interprétation par cible touchée et +3 énergie par cible (5 max) à chaque attaque alliée ; +50 % DGT de glace seulement avec 42 cumuls sur la cible principale.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : 50 % conditionné à 42 cumuls ; énergie par attaque alliée ajoutée.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.cumuls",
+          "lib": "Cumuls par cible touchée",
+          "defaut": 1,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "a2.energie",
+          "lib": "Énergie par cible touchée",
+          "defaut": 3,
+          "unite": "énergie"
+        },
+        {
+          "cle": "a2.valeur",
+          "lib": "DGT de glace à 42 cumuls",
+          "defaut": 0.5,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -81,7 +203,21 @@
       "sim": "hertaAttaque : +1 cumul sur la cible la plus chargée (+2 si l'assaillant est de l'Érudition) ; au moins 3 cibles comptées pour l'énergie ; CRIT +80 % si 2 Érudits (constructeur).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : cumuls A4 et énergie minimale de 3 cibles.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.cumuls",
+          "lib": "Cumuls sur la cible la plus chargée",
+          "defaut": 1,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "a4.cumuls2",
+          "lib": "Cumuls en plus (assaillant Érudition)",
+          "defaut": 2,
+          "unite": "cumuls"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -91,7 +227,15 @@
       "sim": "hertaUlt : +1 % de DGT de l'ultime par cumul de Réponse (+1 par cumul d'Interprétation appliqué, 99 max).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : décompte réel de la Réponse (en combat de boss). Reste : mode rencontre : estimation 40/80 %.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT d'ultime par cumul de Réponse",
+          "defaut": 1,
+          "unite": "%"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -110,7 +254,21 @@
       "sim": "turn : cumuls = principale + 50 % de la plus chargée parmi la cible principale et ses adjacents (42 max) ; reset à 15 après la renforcée.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : E1 calculé sur les cumuls réels.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "Part des cumuls de la plus chargée",
+          "defaut": 0.5,
+          "unite": "× cumuls"
+        },
+        {
+          "cle": "e1.cumuls",
+          "lib": "Cumuls après la renforcée",
+          "defaut": 15,
+          "unite": "cumuls"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -120,7 +278,15 @@
       "sim": "make : a.inspi = 1 en entrant en combat ; ultime : +1 ; renforcée : avance de 35 %.",
       "statut": "exact",
       "source": "texte du jeu",
-      "note": "Corrigé le 2026-12-14 : 1 Inspiration à l'entrée en combat."
+      "note": "Corrigé le 2026-12-14 : 1 Inspiration à l'entrée en combat.",
+      "params": [
+        {
+          "cle": "e2.avance",
+          "lib": "Avance d'action après la renforcée",
+          "defaut": 0.35,
+          "unite": "avance (1 = 100 %)"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -138,7 +304,15 @@
       "jeu": "VIT des persos d'Érudition de l'équipe +12 %.",
       "sim": "hertaE4 : changerVit(+0,12 × VIT de base) pour tous les « Mage » au départ.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "VIT des persos d'Érudition",
+          "defaut": 0.12,
+          "unite": "× VIT de base"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -157,7 +331,21 @@
       "sim": "hertaUlt : +1,4 au multiplicateur (cas 3 ennemis) et res_pen 0,2.",
       "statut": "approche",
       "note": "Toujours +140 % (cas 3 ennemis) ; pas de +250 % / +400 % quand il reste 2 / 1 ennemi.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Multiplicateur d'ultime en plus",
+          "defaut": 1.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "e6.valeur2",
+          "lib": "Pénétration de RÉS",
+          "defaut": 0.2,
+          "unite": "PÉN de RÉS"
+        }
+      ]
     },
     {
       "cle": "energie",

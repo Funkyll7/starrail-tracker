@@ -289,34 +289,64 @@ export function chercherEquipesMode(args) {
  * Rend les 40 meilleures équipes visitées [{ membres, note }].
  */
 export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
-  const { nRecherche = 3, budget = Infinity } = args; // aucune limite : on va jusqu'à l'optimum local de chaque départ
+  // Recherche rapide en 3 temps (objectif : quelques secondes par partie, au lieu de plusieurs minutes) :
+  //  1. criblage : chaque départ (un par DPS) en 1 seul combat ; un perso gagne la meilleure note des équipes où il passe ;
+  //  2. recherche locale en 1 combat, voisins limités aux `largeur` persos les plus prometteurs, départs les plus
+  //     prometteurs d'abord, arrêt à la date `fin` (temps limite) ;
+  //  3. confirmation : les 12 meilleures équipes rejouées en `nConfirme` combats (la note retenue).
+  // `parts` = [i, n] : ce worker ne prend qu'un départ sur n (répartition d'une partie sur plusieurs workers).
+  const { budget = Infinity, largeur = 18, nCrible = 1, nConfirme = 4, fin = Infinity, parts = [0, 1], surMieux = null } = args;
   const C = contexteMode(args, budgetK || budget);
-  const evaluer = (m, n = nRecherche) => C.evaluer(m, k, n, {});
   const ids = idsK || C.ids;
   const b = budgetK || budget;
+  const temps = () => Date.now() < fin;
   const visites = new Map();
   let evals = 0;
-  for (const dep of departsDivers(ids)) {
-    if (evals >= b) break;
-    let cour = evaluer(dep);
+  const evaluer = (m) => {
+    const r = C.evaluer(m, k, nCrible, {});
     evals += 1;
-    visites.set(dep.slice().sort().join(","), cour);
-    for (let pas = 0; evals < b; pas++) {
+    visites.set(m.slice().sort().join(","), r);
+    return r;
+  };
+  const prior = new Map();
+  const noter = (r) => { for (const x of r.membres) if (!prior.has(x) || prior.get(x) < r.note) prior.set(x, r.note); };
+  // 1. criblage des départs
+  const deps = departsDivers(ids).filter((_, i) => i % parts[1] === parts[0]);
+  const notes = [];
+  for (const dep of deps) {
+    if (evals >= b || !temps()) break;
+    const r = evaluer(dep);
+    noter(r);
+    notes.push(r);
+  }
+  notes.sort((x, y) => y.note - x.note);
+  let meilleure = notes[0] || null;
+  // 2. recherche locale depuis les meilleurs départs
+  for (const dep of notes) {
+    if (evals >= b || !temps()) break;
+    let cour = dep;
+    const voisins = () => ids.slice().sort((x, y) => (prior.get(y) ?? -Infinity) - (prior.get(x) ?? -Infinity)).slice(0, largeur);
+    for (let pas = 0; evals < b && temps(); pas++) {
       let mieux = null;
-      for (let i = 0; i < 4 && evals < b; i++) for (const c of ids) {
-        if (cour.membres.includes(c) || evals >= b) continue;
+      const V = voisins();
+      for (let i = 0; i < 4 && evals < b && temps(); i++) for (const c of V) {
+        if (cour.membres.includes(c) || evals >= b || !temps()) continue;
         const essai = cour.membres.slice();
         essai[i] = c;
         const r = evaluer(essai);
-        evals += 1;
-        visites.set(essai.slice().sort().join(","), r);
+        noter(r);
         if (r.note > (mieux ? mieux.note : cour.note)) mieux = r;
       }
       if (!mieux) break;
       cour = mieux;
+      if (!meilleure || cour.note > meilleure.note) { meilleure = cour; if (surMieux) surMieux({ k, membres: cour.membres, note: cour.note }); }
     }
   }
-  return [...visites.values()].sort((a, b2) => b2.note - a.note).slice(0, 100).map((x) => ({ membres: x.membres, note: x.note }));
+  // 3. confirmation des meilleures en plus de combats
+  const top = [...visites.values()].sort((x, y) => y.note - x.note).slice(0, 100);
+  const conf = top.slice(0, 12).map((x) => C.evaluer(x.membres, k, nConfirme, {}));
+  const reste = top.slice(12);
+  return [...conf, ...reste].sort((x, y) => y.note - x.note).map((x) => ({ membres: x.membres, note: x.note }));
 }
 
 /** Étape 1b : meilleure combinaison d'équipes sans perso en double, à partir des candidats de chaque partie. */
@@ -364,7 +394,8 @@ export function combinerEquipesMode(args, candidats) {
 }
 
 /** Étape 2 (parallélisable) : équipement d'UN perso d'une équipe trouvée, coéquipiers fixés. */
-export function optimiserMembreMode(args, { k, id, membres, fin = Infinity, nTri = 2, nCroise = 3 }) {
+export function optimiserMembreMode(args, { k, id, membres, fin: fin0 = Infinity, tranche = Infinity, nTri = 2, nCroise = 3 }) {
+  const fin = Math.min(fin0, Date.now() + tranche); // part du temps restant réservée à ce perso
   const C = contexteMode(args);
   return optimiserMembre({ id, k, membres, personnages: args.personnages, inventaire: args.inventaire, evaluer: C.evaluer, nTri, nCroise, fin, pas: () => {} });
 }

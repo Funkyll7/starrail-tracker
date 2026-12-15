@@ -12,7 +12,27 @@
       "jeu": "100 % de l'ATQ (110 % à E3) physique sur un ennemi. +20 énergie, robustesse 10.",
       "sim": "turn : hit 100 %, robustesse 10, +1 PC, +20 énergie.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +42,33 @@
       "sim": "turn : g.hysVuln = 3 ; décrémenté à chaque tour du boss (bossTurn), plus à la fin du tour de Hysilens ; +20 % DGT subis.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : durée comptée en tours de l'ennemi.",
-      "source": "texte du jeu 141002"
+      "source": "texte du jeu 141002",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "DGT subis en plus",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -31,7 +77,33 @@
       "jeu": "Zone 3 tours : ATQ ennemie −15 %, DÉF −25 % ; 200 % de l'ATQ (216 % à E3) sur tous. Quand un ennemi de la zone subit un DoT, Hysilens lui inflige 80 % de l'ATQ (88 %) de DoT physique, déclenché au début de chaque tour ou après une attaque alliée, 8 fois au plus, sans réaction en chaîne. La zone baisse de 1 au début du tour de Hysilens. Énergie 110, +5, robustesse 20.",
       "sim": "hysUlt : zone = 3, +1 PC (trace), hit 200 % AOE(20). dotFrappe : si zone active et compteur < 8 (12 à E6) : DoT physique 80 % (nv Ultra). Compteur remis à zéro (hysRaz) au tour de la cible ou après une attaque alliée. DÉF −25 % en DÉF ignorée, ATQ ennemie −15 %.",
       "statut": "exact",
-      "source": "texte du jeu 141003"
+      "source": "texte du jeu 141003",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult2",
+          "lib": "DoT de zone",
+          "defaut": 0.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée de la zone",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -41,7 +113,27 @@
       "sim": "hysEtats : Saignement = min(0,25 × ATQ, 20 % PV max de l'ennemi) ; état supplémentaire d'E1 sur le talent seulement.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : plafond du Saignement (20 % PV max) ; E1 non appliqué par la technique.",
-      "source": "texte du jeu 141004"
+      "source": "texte du jeu 141004",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "DoT des états",
+          "defaut": 0.25,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "Saignement (% des PV max de l'ennemi)",
+          "defaut": 0.2,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "talent.duree",
+          "lib": "Durée des états",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -70,7 +162,15 @@
       "sim": "hysUlt : T(a,2) → s.detoner(1,5) sur tous les DoT de tous les ennemis (déclenche aussi la zone).",
       "statut": "exact",
       "note": "Compte les DoT de tous les ennemis (ultime de zone).",
-      "source": "traces-jeu.js"
+      "source": "traces-jeu.js",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "DoT en cours (fraction des DGT initiaux)",
+          "defaut": 1.5,
+          "unite": "×"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -98,7 +198,15 @@
       "sim": "dotFrappe : extra_mult 1,16 sur tout DoT ; hysEtats pose une 2e instance du MÊME état (clé « k2 »).",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : état supplémentaire exclu de la technique. Reste : E1 DoT alliés ×1,16 inchangé.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "Multiplicateur des DoT alliés",
+          "defaut": 1.16,
+          "unite": "×"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -125,7 +233,15 @@
       "jeu": "Zone active : toutes les RÉS des ennemis −20 %.",
       "sim": "penEquipe : pen +0,2 si zone et E4.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "PÉN de RÉS en plus",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -144,7 +260,15 @@
       "sim": "Limite 12, mult 80 % × 1,2 = 96 %.",
       "statut": "approche",
       "note": "« +20 % » lu comme ×1,2 (96 %) ; si c'est +20 points (100 %), le code sous-estime de 4 %. Non confirmé.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Multiplicateur du DoT de zone",
+          "defaut": 1.2,
+          "unite": "×"
+        }
+      ]
     },
     {
       "cle": "energie",

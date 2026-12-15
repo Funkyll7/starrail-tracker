@@ -12,7 +12,21 @@
       "jeu": "DGT de feu de 100 % de l'ATQ (niveau 6) sur un ennemi. Énergie +20. Robustesse 10.",
       "sim": "battle.js KITS.fugue.turn (hors Brûlure ardente) : nv(a, 1, « Normal ») × ATQ sur le boss, robustesse 10, +20 énergie, +1 PC. E6 : brk_bonus +0,5.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 122501"
+      "source": "texte du jeu + AvatarSkillConfig 122501",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "atq-renforcee",
@@ -21,7 +35,21 @@
       "jeu": "En Brûlure ardente : DGT de feu de 100 % de l'ATQ sur un ennemi et 50 % sur les adjacents. Énergie +20. Robustesse 10 (5 sur les adjacents).",
       "sim": "battle.js turn : si a.ardente > 0, coups sur boss (100 %, robustesse 10), L et R (50 %, robustesse 5).",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 122508"
+      "source": "texte du jeu + AvatarSkillConfig 122508",
+      "params": [
+        {
+          "cle": "atq-renforcee.mult",
+          "lib": "Multiplicateur (cible principale)",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.valeur",
+          "lib": "Part du multiplicateur aux adjacents",
+          "defaut": 0.5,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -31,7 +59,33 @@
       "sim": "battle.js turn : g.priere = sundayTarget, a.ardente = 3, +30 énergie, 1 PC. Effet de Rupture +0,3 pour la cible (battle.js ~l.1624, DGT de rupture seulement). Robustesse sans faiblesse : 50 % (l.1178). DÉF −18 % 2 tours à chaque attaque du béni (l.1435 puis def_ign2 0,18, l.1048). Pas de relance de la compétence tant que Brûlure ardente dure.",
       "statut": "approche",
       "note": "Valeurs figées au niveau 10 : à E3 (compétence niveau 12) l'effet de Rupture passe à 33 % et la DÉF à −20 %, non appliqué. L'effet de Rupture +30 % n'entre que dans les DGT de rupture, pas dans la rupture extrême (qui lit seulement la stat de Rupture).",
-      "source": "texte du jeu + AvatarSkillConfig 122502"
+      "source": "texte du jeu + AvatarSkillConfig 122502",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "Effet de Rupture du béni en plus",
+          "defaut": 0.3,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.valeur2",
+          "lib": "DÉF ignorée par les alliés après une attaque du béni",
+          "defaut": 0.18,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée de la Brûlure ardente",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -40,7 +94,21 @@
       "jeu": "DGT de feu de 200 % de l'ATQ à tous les ennemis. Ignore les types de faiblesse, réduit la robustesse de tous, effet de Rupture de feu en cas de Rupture. Coût 130 énergie, rend 5. Robustesse 20 sur chaque ennemi.",
       "sim": "battle.js fugueUlt : nv(a, 2, « Ultra ») × ATQ sur AOE(20), ignore_weak, énergie à 5. E6 : brk_bonus +0,5. E2 : tous les alliés avancés de 24 %.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 122503"
+      "source": "texte du jeu + AvatarSkillConfig 122503",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -50,7 +118,21 @@
       "sim": "battle.js pop() : g.marque = marqueMax (320 = 40 % de 800) à chaque Rupture ; battle.js l.1174 : après la Rupture, chaque robustesse retirée réduit la Marque ; à 0 : degatsRupture(owner, elem, 800).",
       "statut": "approche",
       "note": "La seconde Rupture ne fait que les DGT de rupture : pas de retard de l'ennemi (A2), pas de +3 énergie (E2), pas de bonus d'A6 ni d'effet de feu (brûlure). La réduction de la Marque ne vérifie pas la faiblesse du coup (à vérifier en jeu).",
-      "source": "texte du jeu + AvatarSkillConfig 122504"
+      "source": "texte du jeu + AvatarSkillConfig 122504",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "Multiplicateur de la rupture extrême",
+          "defaut": 1,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.valeur2",
+          "lib": "Robustesse de la Marque de feu (part de la robustesse max)",
+          "defaut": 0.4,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "rupture-extreme",
@@ -69,7 +151,21 @@
       "jeu": "Hébète les ennemis ; à l'engagement : l'action de Pérégrine avance de 40 % et 100 % de chances de base de baisser la DÉF de chaque ennemi comme la compétence, 2 tours.",
       "sim": "battle.js tableau des techniques, fugue : fwd(s, u, 0.4) et g.fugueDef = 2.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.avance",
+          "lib": "Avance d'action",
+          "defaut": 0.4,
+          "unite": "avance (1 = 100 %)"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée de l'effet de DÉF",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -79,7 +175,15 @@
       "sim": "battle.js pop() : boss.av += 0,15 si T(fug, 1).",
       "statut": "approche",
       "note": "Seulement à la Rupture initiale du boss ; pas à la seconde Rupture de la Marque ni à la Rupture des bras.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.avance",
+          "lib": "Retard de l'action ennemie après une Rupture",
+          "defaut": 0.15,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -88,7 +192,15 @@
       "jeu": "Effet de Rupture de Pérégrine +30 %. Récupère 1 PC à la première utilisation de sa compétence.",
       "sim": "battle.js make : u.brk += 0,3 ; turn : a.pcRendu → s.gagnePC() une seule fois.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "Effet de Rupture en plus",
+          "defaut": 0.3,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -98,7 +210,21 @@
       "sim": "pop() : x.buffs.fugueBrk = 3 et x.fugueN (2 cumuls max) ; bonus 6 % (12 % si effet de Rupture ≥ 220 %) × cumuls, dans les DGT de rupture.",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : deuxième cumul ajouté (12 % / 24 %). Reste : non posé par la seconde Rupture (Marque) ; effets de la seconde Rupture (A2, E2) non appliqués.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "Effet de Rupture des alliés par cumul",
+          "defaut": 0.06,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a6.valeur2",
+          "lib": "Effet de Rupture des alliés par cumul (effet de Rupture ≥ 220 %)",
+          "defaut": 0.12,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -117,7 +243,15 @@
       "sim": "hit() : brkEff +0,5 pour le béni (estBeni) : robustesse initiale, rupture extrême et Marque en profitent ; plus de ×1,5 séparé.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : E1 appliqué à toute l'efficacité de Rupture.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "Efficacité de Rupture du béni en plus",
+          "defaut": 0.5,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -127,7 +261,21 @@
       "sim": "battle.js pop() : s.gain(fug, 3) ; fugueUlt : fwd(s, x, 0,24) pour tous les alliés.",
       "statut": "approche",
       "note": "+3 énergie seulement à la Rupture du boss (pas à celle des bras ni de la Marque).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.energie",
+          "lib": "Énergie par Rupture",
+          "defaut": 3,
+          "unite": "énergie"
+        },
+        {
+          "cle": "e2.avance",
+          "lib": "Avance d'action des alliés après l'ultime",
+          "defaut": 0.24,
+          "unite": "avance (1 = 100 %)"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -146,7 +294,15 @@
       "jeu": "DGT de rupture de l'allié qui a Prière foxienne +20 %.",
       "sim": "battle.js l.1631 : ×1,2 aux DGT de rupture si x.name === g.priere.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "DGT de rupture du béni",
+          "defaut": 1.2,
+          "unite": "×"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -166,7 +322,15 @@
       "sim": "estBeni() : la Prière vaut pour tous les alliés pendant l'état Ardente (+30 % Rupture, E4 +20 %, DÉF −18 %, E1).",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : effets de la Prière étendus à E6.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Efficacité de Rupture en plus",
+          "defaut": 0.5,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "energie",

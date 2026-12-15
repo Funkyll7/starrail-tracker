@@ -13,7 +13,27 @@
       "sim": "battle.js KITS.jade.turn : 90 % sur le boss (robustesse 10) et 30 % (1/3) sur L et R (robustesse 5), jadeOpts (DGT CRIT +2,4 %/cumul, CRIT E2, DÉF E4, PÉN E6), +3 charges fixes (jadeCharge(s, a, 3)), +20 énergie, +1 PC.",
       "statut": "approche",
       "note": "Le nombre de charges est fixé à 3 quel que soit le nombre d'ennemis réellement touchés (exact face à 3 emplacements).",
-      "source": "texte du jeu + AvatarSkillConfig 131401 (SPBase 20, robustesse 10 / 5)"
+      "source": "texte du jeu + AvatarSkillConfig 131401 (SPBase 20, robustesse 10 / 5)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.9,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -23,7 +43,33 @@
       "sim": "hit() : coup additionnel de l'Agent = ATQ de Jade × 25 % × nb de cibles, avec jadeOpts (DGT CRIT du Bien hypothéqué, CRIT E2, DÉF E4, PÉN E6).",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : bonus de Jade appliqués au coup additionnel.",
-      "source": "texte du jeu + AvatarSkillConfig 131402"
+      "source": "texte du jeu + AvatarSkillConfig 131402",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "VIT de l'Agent en plus",
+          "defaut": 30,
+          "unite": "VIT"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.mult",
+          "lib": "Coup additionnel de l'Agent",
+          "defaut": 0.25,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -32,7 +78,33 @@
       "jeu": "DGT quantiques de 240 % de l'ATQ à tous les ennemis. Renforce le suivi du talent : multiplicateur +80 %, 2 fois. Énergie : coût 140, rend 5. Robustesse 20 sur chaque ennemi.",
       "sim": "battle.js jadeUlt : 240 % sur AOE(20) avec jadeOpts, +3 charges, renfSuivi = 2 (suivi 120 % + 80 %), E4 : buffs.jadeE4 = 4, énergie remise à 5.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 131403"
+      "source": "texte du jeu + AvatarSkillConfig 131403",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult2",
+          "lib": "Multiplicateur du suivi renforcé en plus",
+          "defaut": 0.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.cumuls",
+          "lib": "Suivis renforcés",
+          "defaut": 2,
+          "unite": "fois"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -42,7 +114,33 @@
       "sim": "battle.js jadeCharge : à ≥ 8 charges, retire 8 et lance nv(a, 1.2, « Talent ») (+80 % si renforcé) sur AOE(10) avec jadeOpts, puis +5 Bien (jadeBien, 50 max). Bien : DGT CRIT +0,024 × cumuls (valeur fixe dans jadeOpts).",
       "statut": "approche",
       "note": "Le suivi ne rend pas d'énergie ; le jeu a SPBase 10 (AvatarSkillConfig 131404), valeur peut-être par ennemi touché : total affiché en jeu non vérifié. Le 2,4 % par cumul est figé : avec E3 (talent niveau 12) il passe à 2,64 %, que le code n'applique pas.",
-      "source": "texte du jeu + AvatarSkillConfig 131404"
+      "source": "texte du jeu + AvatarSkillConfig 131404",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur du suivi",
+          "defaut": 1.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.cumuls",
+          "lib": "Charges nécessaires",
+          "defaut": 8,
+          "unite": "charges"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "Bien hypothéqué gagné",
+          "defaut": 5,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "talent.valeur2",
+          "lib": "DGT CRIT par cumul de Bien",
+          "defaut": 0.024,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -52,7 +150,21 @@
       "sim": "battle.js tableau des techniques, jade : techDgt 0,5 sur tous, u.bien += 15 (50 max).",
       "statut": "exact",
       "note": "Les 15 cumuls sont ajoutés directement (sans le bonus d'ATQ de A6), cohérent avec le texte A6 (« via le talent »).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.5,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "technique.valeur",
+          "lib": "Bien hypothéqué gagné",
+          "defaut": 15,
+          "unite": "cumuls"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -71,7 +183,15 @@
       "jeu": "L'action de Jade est avancée de 50 % en début de combat.",
       "sim": "battle.js make : u.av *= 0,5.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "Facteur de l'AV de départ",
+          "defaut": 0.5,
+          "unite": "×"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -81,7 +201,15 @@
       "sim": "battle.js jadeBien : a.atk += 0,005 × cumuls gagnés × ATQ de base.",
       "statut": "approche",
       "note": "S'applique aussi aux cumuls de A2 (voir ci-dessus) ; à vérifier si ces cumuls comptent « via le talent » en jeu.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "ATQ par cumul de Bien",
+          "defaut": 0.005,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -100,7 +228,15 @@
       "sim": "jadeCharge : +targets.length (+1 ou 2 supplémentaires avec E1 pour 1 ou 2 cibles).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : charges E1 ajoutées.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DGT du suivi en plus",
+          "defaut": 0.32,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -110,7 +246,15 @@
       "sim": "battle.js jadeOpts : cr_bonus 0,18 si E(a, 2) et bien ≥ 15, sur ATQ normale, ultime, suivi (pas sur le coup additionnel de l'Agent).",
       "statut": "approche",
       "note": "Manque sur le coup additionnel de l'Agent.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "CRIT en plus",
+          "defaut": 0.18,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -130,7 +274,15 @@
       "sim": "battle.js jadeUlt : buffs.jadeE4 = 4 ; jadeOpts : def_ign 0,12. Non appliqué au coup additionnel de l'Agent.",
       "statut": "approche",
       "note": "Voir ecarts/1314.md (même cause que pour la compétence).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "DÉF ignorée",
+          "defaut": 0.12,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -149,7 +301,15 @@
       "sim": "jadeOpts : PÉN +20 % ; Jade est elle-même Agent (coup additionnel et charges, sans perte de PV ni VIT).",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : Jade Agent à E6.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "PÉN de RÉS en plus",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "energie",

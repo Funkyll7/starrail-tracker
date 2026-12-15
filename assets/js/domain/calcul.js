@@ -194,7 +194,9 @@ async function rechercheLocaleParallele(propre, ids, progres) {
 /* ------------------------- simulation d'un niveau de mode ------------------------- */
 
 /** Temps maximal visé pour une simulation de mode (le tri des équipements s'arrête au-delà). */
-export const BUDGET_MODE_MS = Infinity; // plus de plafond de temps : la recherche va jusqu'au bout
+export const BUDGET_MODE_MS = 17500; // tout compris : équipes (≈ 60 %), équipement (≈ 30 %), simulation finale
+const PART_EQUIPES = 0.6;
+const PART_EQUIPEMENT = 0.9;
 
 /** Exécute des tâches { type, data } sur un groupe de workers ; rend les résultats dans l'ordre. */
 function executerSur(pool, taches, surUne = () => {}) {
@@ -211,7 +213,7 @@ function executerSur(pool, taches, surUne = () => {}) {
       if (echec || suivant >= taches.length) return;
       const i = suivant++;
       w.onmessage = (e) => {
-        if (e.data.type === "progres") return;
+        if (e.data.type === "progres") { surUne(finies, taches.length, e.data.p, taches[i]); return; }
         if (e.data.type === "erreur") {
           echec = true;
           ko(new Error(e.data.message));
@@ -245,7 +247,7 @@ export async function simulerMode(data, progres = () => {}) {
   const t0 = Date.now();
   const parties = moitiesDe(propre.mode, propre.saison, propre.niv, propre.difficulte);
   const coeurs = (typeof navigator !== "undefined" && navigator.hardwareConcurrency) || 2;
-  const nbW = Math.max(1, Math.min(8, coeurs - 1));
+  const nbW = Math.max(1, Math.min(12, coeurs)); // le fil principal attend : tous les cœurs calculent
   let pool = [];
   try {
     pool = Array.from({ length: nbW }, () => new Worker(new URL("./sim/worker.js", import.meta.url), { type: "module" }));
@@ -254,16 +256,34 @@ export async function simulerMode(data, progres = () => {}) {
   }
   if (!pool.length) return calculer("mode", { ...data, fin: t0 + BUDGET_MODE_MS }, progres);
   try {
-    progres({ etape: "équipes", fait: 0, total: parties.length });
-    const candidats = await executerSur(pool, parties.map((_, k) => ({ type: "mode-partie", data: { ...propre, k } })),
-      (f, t) => progres({ etape: "équipes", fait: f, total: t }));
+    // Équipes : chaque partie est répartie sur plusieurs workers (un départ sur n chacun), temps limité ;
+    // les meilleures équipes trouvées s'affichent en direct (progres.mieux).
+    const parW = Math.max(1, Math.floor(pool.length / parties.length));
+    const finEq = t0 + BUDGET_MODE_MS * PART_EQUIPES;
+    const tachesEq = parties.flatMap((_, k) => Array.from({ length: parW }, (_, i) => ({ type: "mode-partie", data: { ...propre, k, parts: [i, parW], fin: finEq } })));
+    progres({ etape: "équipes", fait: 0, total: tachesEq.length });
+    const mieux = {};
+    const morceaux = await executerSur(pool, tachesEq, (f, t, p) => {
+      if (p && p.mieux && (!mieux[p.mieux.k] || p.mieux.note > mieux[p.mieux.k].note)) mieux[p.mieux.k] = p.mieux;
+      progres({ etape: "équipes", fait: f, total: t, mieux: { ...mieux }, restant: Math.max(0, finEq - Date.now()) });
+    });
+    const candidats = parties.map((_, k) => {
+      const vus = new Map();
+      for (const [j, t] of tachesEq.entries()) if (t.data.k === k) for (const c of morceaux[j] || []) {
+        const cle = c.membres.slice().sort().join(",");
+        if (!vus.has(cle) || vus.get(cle).note < c.note) vus.set(cle, c);
+      }
+      return [...vus.values()].sort((a, b) => b.note - a.note).slice(0, 100);
+    });
     definirGlobaux(globauxDuCompte(propre.personnages)); // repli glouton éventuel sur ce fil
     const trouvees = combinerEquipesMode(propre, candidats);
     if (!trouvees.equipes.length) return trouvees;
     let choix = [];
     if (propre.inventaire) {
-      const fin = t0 + BUDGET_MODE_MS;
-      const taches = trouvees.equipes.flatMap((e, k) => e.membres.map((id) => ({ type: "mode-membre", data: { ...propre, tache: { k, id, membres: e.membres, fin } } })));
+      const fin = t0 + BUDGET_MODE_MS * PART_EQUIPEMENT;
+      const nb = trouvees.equipes.reduce((t, e) => t + e.membres.length, 0);
+      const tranche = Math.max(500, ((fin - Date.now()) * pool.length) / Math.max(1, nb)); // temps juste pour chaque perso
+      const taches = trouvees.equipes.flatMap((e, k) => e.membres.map((id) => ({ type: "mode-membre", data: { ...propre, tache: { k, id, membres: e.membres, fin, tranche } } })));
       choix = await executerSur(pool, taches, (f, t) => progres({ etape: "équipement", fait: f, total: t }));
     }
     progres({ etape: "simulation finale", fait: 0, total: 1 });

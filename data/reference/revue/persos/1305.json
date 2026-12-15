@@ -1,24 +1,348 @@
 {
-  "id": "1305", "nom": "Dr Ratio", "cleSim": "ratio", "maj": "2026-12-14",
+  "id": "1305",
+  "nom": "Dr Ratio",
+  "cleSim": "ratio",
+  "maj": "2026-12-14",
   "resume": "Chasse imaginaire (5 étoiles) : compétence à 150 % qui peut déclencher un suivi de 270 %, d'autant plus qu'il y a de malus sur la cible ; l'ultime pose Folie du sage (suivi à chaque attaque alliée). Le simulateur couvre tout le kit. Écarts : Synthèse est recalculée à chaque coup (le jeu l'accumule en cumuls permanents), le suivi ne rend pas d'énergie, et le coup additionnel de E2 n'a pas les bonus de CRIT.",
   "capacites": [
-    {"cle": "atq", "groupe": "Compétences", "titre": "ATQ normale — Puissance de l'esprit", "jeu": "DGT imaginaires de 100 % de l'ATQ (niveau 6) sur un ennemi. Énergie +20. Robustesse 10.", "sim": "battle.js KITS.ratio.turn : nv(a, 1, « Normal ») × ATQ sur le boss (robustesse 10), ratioOpts (Synthèse, Déduction), +20 énergie, +1 PC.", "statut": "exact", "source": "texte du jeu + AvatarSkillConfig 130501 (SPBase 20, robustesse 10)"},
-    {"cle": "comp", "groupe": "Compétences", "titre": "Compétence — Déclic intellectuel", "jeu": "DGT imaginaires de 150 % de l'ATQ sur un ennemi. Énergie +30. Robustesse 20. Coût 1 PC. 40 % de chances fixes de déclencher le suivi du talent, +20 % par malus sur la cible.", "sim": "battle.js KITS.ratio.turn : 150 % × ATQ sur le boss (robustesse 20), puis tirage rand() < 0,4 + 0,2 × nbMalus(s) pour lancer ratioSuivi ; +30 énergie, 1 PC. nbMalus compte DoT, malus d'équipe (g.*), techniques, etc.", "statut": "exact", "source": "texte du jeu + AvatarSkillConfig 130502"},
-    {"cle": "ult", "groupe": "Compétences", "titre": "Ultime — Paradoxe du syllogisme", "jeu": "DGT imaginaires de 240 % de l'ATQ sur un ennemi et Folie du sage : quand les alliés attaquent la cible, Dr Ratio lance le suivi du talent. 2 déclenchements, seulement sur la dernière cible de l'ultime, compteur remis à chaque ultime. Coût 140 énergie, rend 5. Robustesse 30.", "sim": "battle.js ratioUlt : 240 % × ATQ sur le boss (robustesse 30), g.folie = 2 (3 avec E6), énergie à 5. battle.js ~l.1436 : chaque attaque alliée sur le boss (hors Ratio) retire 1 à g.folie et lance ratioSuivi.", "statut": "exact", "source": "texte du jeu + AvatarSkillConfig 130503"},
-    {"cle": "talent", "groupe": "Compétences", "titre": "Talent — Cogito, Ergo Sum", "jeu": "40 % de chances fixes de lancer un suivi de 270 % de l'ATQ sur la cible quand il utilise sa compétence, +20 % par malus. Si la cible meurt avant, le suivi part sur un autre ennemi. Énergie +5, robustesse 10.", "sim": "battle.js ratioSuivi : nv(a, 2.7, « Talent ») × ATQ sur le boss (robustesse 10), ratioOpts. Pas d'énergie de base.", "statut": "approche", "note": "Le suivi ne rend pas ses 5 énergie (SPBase 5, AvatarSkillConfig 130504). Les 15 énergie de E4 sont bien comptées.", "source": "texte du jeu + AvatarSkillConfig 130504"},
-    {"cle": "technique", "groupe": "Compétences", "titre": "Technique — Fascination façonnée", "jeu": "Dimension qui provoque les ennemis ; à l'engagement : 100 % de chances de base de réduire la VIT des ennemis de 15 % pendant 2 tours.", "sim": "battle.js tableau des techniques, ratio : techMalus(s, « vit », 0,15, 2) ; compte comme un malus pour le talent.", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "a2", "groupe": "Traces", "titre": "A2 — Synthèse", "jeu": "Quand Dr Ratio utilise sa compétence : CRIT +2,5 % et DGT CRIT +5 % par malus sur la cible, cumulable 6 fois.", "sim": "comp : a.synth = min(6 ou 10, synth + nbMalus) avant le coup ; ratioOpts lit a.synth (CRIT 2,5 % / DGT CRIT 5 % par cumul).", "statut": "approche", "note": "Corrigé le 2026-12-14 : cumuls permanents au lieu de recalculés à chaque coup.", "source": "https://www.prydwen.gg/star-rail/characters/dr-ratio"},
-    {"cle": "a4", "groupe": "Traces", "titre": "A4 — Inférence", "jeu": "Quand la compétence attaque une cible : 100 % de chances de base de baisser sa RÉS aux effets de 10 % pendant 2 tours.", "sim": "battle.js turn : g.ratioMalus = 2 après la compétence (compte comme 1 malus pour le talent et Déduction), décrémenté au début de chaque tour de Ratio.", "statut": "exact", "note": "La baisse de RÉS aux effets n'a pas d'autre effet dans le simulateur ; seule sa présence compte comme malus.", "source": "texte du jeu"},
-    {"cle": "a6", "groupe": "Traces", "titre": "A6 — Déduction", "jeu": "Si la cible a au moins 3 malus : DGT +10 % par malus, 50 % au plus.", "sim": "battle.js ratioOpts : dmg_bonus = min(0,5 ; 0,1 × n) si n ≥ 3.", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "mineures", "groupe": "Traces", "titre": "Traces mineures (10 nœuds)", "jeu": "ATQ +28 % (4 + 4 + 6 + 6 + 8), CRIT +12 % (2,7 + 4 + 5,3), DÉF +12,5 % (5 + 7,5).", "sim": "profils.js ajusterMineures : applique nœud par nœud l'écart entre le panneau du jeu et les cases cochées (ATQ/PV/DÉF % sur la base du perso, DGT élémentaires du type du perso, VIT, RUP, etc.). Données : traces-jeu.js.", "statut": "exact", "source": "traces-jeu.js TRACES_JEU[1305]"},
-    {"cle": "e1", "groupe": "Eidolons", "titre": "E1 — L'arrogance engendre le malheur", "jeu": "Le maximum de cumuls de Synthèse augmente de 4 (10) et il gagne 4 cumuls au début du combat.", "sim": "make : synth = 4 au départ ; plafond 10.", "statut": "approche", "note": "Corrigé le 2026-12-14 : 4 cumuls de départ, conservés.", "source": "texte du jeu"},
-    {"cle": "e2", "groupe": "Eidolons", "titre": "E2 — Le diable est dans les détails", "jeu": "Quand le suivi du talent touche : DGT additionnels imaginaires de 20 % de l'ATQ par malus, 4 fois au maximum.", "sim": "ratioSuivi : coup additionnel 20 % ATQ × malus (4 max) avec ratioOpts (Synthèse, Déduction).", "statut": "approche", "note": "Corrigé le 2026-12-14 : bonus de Ratio ajoutés.", "source": "texte du jeu"},
-    {"cle": "e3", "groupe": "Eidolons", "titre": "E3 — Connais-toi toi-même", "jeu": "Ultime +2 niveaux, ATQ normale +1 niveau (max 15 / 10).", "sim": "nv() (niveaux-comp.js).", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "e4", "groupe": "Eidolons", "titre": "E4 — L'ignorance est aveugle", "jeu": "+15 énergie quand le talent se déclenche.", "sim": "battle.js ratioSuivi : s.gain(a, 15) si E(a, 4).", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "e5", "groupe": "Eidolons", "titre": "E5 — Sic Itur Ad Astra", "jeu": "Compétence +2 niveaux, talent +2 niveaux (max 15).", "sim": "nv() (types « BPSkill » et « Talent »).", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "e6", "groupe": "Eidolons", "titre": "E6 — Vincit Omnia Veritas", "jeu": "Folie du sage : 1 déclenchement de plus. DGT du suivi du talent +50 %.", "sim": "battle.js ratioUlt : g.folie = 3 ; ratioSuivi : dmg_bonus +0,5.", "statut": "exact", "source": "texte du jeu"},
-    {"cle": "energie", "groupe": "Particularités", "titre": "Énergie", "jeu": "Énergie max 140. ATQ normale +20, compétence +30, ultime +5, suivi +5.", "sim": "ratioSuivi : +5 énergie (+15 à E4).", "statut": "approche", "note": "Corrigé le 2026-12-14 : énergie du suivi ajoutée (Prydwen).", "source": "AvatarConfig 1305 / AvatarSkillConfig"},
-    {"cle": "vitesse", "groupe": "Particularités", "titre": "Vitesse de base", "jeu": "VIT 103.", "sim": "battle.js VIT_ATQ : ratio: [103, true].", "statut": "exact", "source": "persos.json base80"},
-    {"cle": "folie", "groupe": "Particularités", "titre": "Folie du sage — condition de déclenchement", "jeu": "Quand un allié attaque la cible marquée, 2 fois au plus ; la cible est la dernière cible de l'ultime.", "sim": "battle.js l.1436 : attaque alliée (attack = true), cible « boss » uniquement, hors Ratio, pas pendant un suivi de Ratio. Le sage ne suit pas une cible précise : tout coup sur le boss compte.", "statut": "approche", "note": "Contre les bras L et R : aucun déclenchement ; avec plusieurs ennemis en mode rencontre, la cible marquée n'est pas suivie.", "source": "battle.js"}
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Puissance de l'esprit",
+      "jeu": "DGT imaginaires de 100 % de l'ATQ (niveau 6) sur un ennemi. Énergie +20. Robustesse 10.",
+      "sim": "battle.js KITS.ratio.turn : nv(a, 1, « Normal ») × ATQ sur le boss (robustesse 10), ratioOpts (Synthèse, Déduction), +20 énergie, +1 PC.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 130501 (SPBase 20, robustesse 10)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Déclic intellectuel",
+      "jeu": "DGT imaginaires de 150 % de l'ATQ sur un ennemi. Énergie +30. Robustesse 20. Coût 1 PC. 40 % de chances fixes de déclencher le suivi du talent, +20 % par malus sur la cible.",
+      "sim": "battle.js KITS.ratio.turn : 150 % × ATQ sur le boss (robustesse 20), puis tirage rand() < 0,4 + 0,2 × nbMalus(s) pour lancer ratioSuivi ; +30 énergie, 1 PC. nbMalus compte DoT, malus d'équipe (g.*), techniques, etc.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 130502",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.5,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Paradoxe du syllogisme",
+      "jeu": "DGT imaginaires de 240 % de l'ATQ sur un ennemi et Folie du sage : quand les alliés attaquent la cible, Dr Ratio lance le suivi du talent. 2 déclenchements, seulement sur la dernière cible de l'ultime, compteur remis à chaque ultime. Coût 140 énergie, rend 5. Robustesse 30.",
+      "sim": "battle.js ratioUlt : 240 % × ATQ sur le boss (robustesse 30), g.folie = 2 (3 avec E6), énergie à 5. battle.js ~l.1436 : chaque attaque alliée sur le boss (hors Ratio) retire 1 à g.folie et lance ratioSuivi.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 130503",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ult.cumuls",
+          "lib": "Déclenchements de la Folie",
+          "defaut": 2,
+          "unite": "fois"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 30,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Cogito, Ergo Sum",
+      "jeu": "40 % de chances fixes de lancer un suivi de 270 % de l'ATQ sur la cible quand il utilise sa compétence, +20 % par malus. Si la cible meurt avant, le suivi part sur un autre ennemi. Énergie +5, robustesse 10.",
+      "sim": "battle.js ratioSuivi : nv(a, 2.7, « Talent ») × ATQ sur le boss (robustesse 10), ratioOpts. Pas d'énergie de base.",
+      "statut": "approche",
+      "note": "Le suivi ne rend pas ses 5 énergie (SPBase 5, AvatarSkillConfig 130504). Les 15 énergie de E4 sont bien comptées.",
+      "source": "texte du jeu + AvatarSkillConfig 130504",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur du suivi",
+          "defaut": 2.7,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.chance",
+          "lib": "Chance de base",
+          "defaut": 0.4,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.chance2",
+          "lib": "Chance par malus",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Fascination façonnée",
+      "jeu": "Dimension qui provoque les ennemis ; à l'engagement : 100 % de chances de base de réduire la VIT des ennemis de 15 % pendant 2 tours.",
+      "sim": "battle.js tableau des techniques, ratio : techMalus(s, « vit », 0,15, 2) ; compte comme un malus pour le talent.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.valeur",
+          "lib": "VIT des ennemis en moins",
+          "defaut": 0.15,
+          "unite": "fraction"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Synthèse",
+      "jeu": "Quand Dr Ratio utilise sa compétence : CRIT +2,5 % et DGT CRIT +5 % par malus sur la cible, cumulable 6 fois.",
+      "sim": "comp : a.synth = min(6 ou 10, synth + nbMalus) avant le coup ; ratioOpts lit a.synth (CRIT 2,5 % / DGT CRIT 5 % par cumul).",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : cumuls permanents au lieu de recalculés à chaque coup.",
+      "source": "https://www.prydwen.gg/star-rail/characters/dr-ratio",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "CRIT par cumul",
+          "defaut": 0.025,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a2.valeur2",
+          "lib": "DGT CRIT par cumul",
+          "defaut": 0.05,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a2.cumuls",
+          "lib": "Cumuls max",
+          "defaut": 6,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Inférence",
+      "jeu": "Quand la compétence attaque une cible : 100 % de chances de base de baisser sa RÉS aux effets de 10 % pendant 2 tours.",
+      "sim": "battle.js turn : g.ratioMalus = 2 après la compétence (compte comme 1 malus pour le talent et Déduction), décrémenté au début de chaque tour de Ratio.",
+      "statut": "exact",
+      "note": "La baisse de RÉS aux effets n'a pas d'autre effet dans le simulateur ; seule sa présence compte comme malus.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Déduction",
+      "jeu": "Si la cible a au moins 3 malus : DGT +10 % par malus, 50 % au plus.",
+      "sim": "battle.js ratioOpts : dmg_bonus = min(0,5 ; 0,1 × n) si n ≥ 3.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT par malus",
+          "defaut": 0.1,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a6.valeur2",
+          "lib": "DGT max",
+          "defaut": 0.5,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10 nœuds)",
+      "jeu": "ATQ +28 % (4 + 4 + 6 + 6 + 8), CRIT +12 % (2,7 + 4 + 5,3), DÉF +12,5 % (5 + 7,5).",
+      "sim": "profils.js ajusterMineures : applique nœud par nœud l'écart entre le panneau du jeu et les cases cochées (ATQ/PV/DÉF % sur la base du perso, DGT élémentaires du type du perso, VIT, RUP, etc.). Données : traces-jeu.js.",
+      "statut": "exact",
+      "source": "traces-jeu.js TRACES_JEU[1305]"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — L'arrogance engendre le malheur",
+      "jeu": "Le maximum de cumuls de Synthèse augmente de 4 (10) et il gagne 4 cumuls au début du combat.",
+      "sim": "make : synth = 4 au départ ; plafond 10.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : 4 cumuls de départ, conservés.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Le diable est dans les détails",
+      "jeu": "Quand le suivi du talent touche : DGT additionnels imaginaires de 20 % de l'ATQ par malus, 4 fois au maximum.",
+      "sim": "ratioSuivi : coup additionnel 20 % ATQ × malus (4 max) avec ratioOpts (Synthèse, Déduction).",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : bonus de Ratio ajoutés.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "DGT additionnels par malus",
+          "defaut": 0.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "e2.cumuls",
+          "lib": "Malus pris en compte",
+          "defaut": 4,
+          "unite": "malus"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Connais-toi toi-même",
+      "jeu": "Ultime +2 niveaux, ATQ normale +1 niveau (max 15 / 10).",
+      "sim": "nv() (niveaux-comp.js).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — L'ignorance est aveugle",
+      "jeu": "+15 énergie quand le talent se déclenche.",
+      "sim": "battle.js ratioSuivi : s.gain(a, 15) si E(a, 4).",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 15,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Sic Itur Ad Astra",
+      "jeu": "Compétence +2 niveaux, talent +2 niveaux (max 15).",
+      "sim": "nv() (types « BPSkill » et « Talent »).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Vincit Omnia Veritas",
+      "jeu": "Folie du sage : 1 déclenchement de plus. DGT du suivi du talent +50 %.",
+      "sim": "battle.js ratioUlt : g.folie = 3 ; ratioSuivi : dmg_bonus +0,5.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "DGT du suivi en plus",
+          "defaut": 0.5,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 140. ATQ normale +20, compétence +30, ultime +5, suivi +5.",
+      "sim": "ratioSuivi : +5 énergie (+15 à E4).",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-14 : énergie du suivi ajoutée (Prydwen).",
+      "source": "AvatarConfig 1305 / AvatarSkillConfig"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse de base",
+      "jeu": "VIT 103.",
+      "sim": "battle.js VIT_ATQ : ratio: [103, true].",
+      "statut": "exact",
+      "source": "persos.json base80"
+    },
+    {
+      "cle": "folie",
+      "groupe": "Particularités",
+      "titre": "Folie du sage — condition de déclenchement",
+      "jeu": "Quand un allié attaque la cible marquée, 2 fois au plus ; la cible est la dernière cible de l'ultime.",
+      "sim": "battle.js l.1436 : attaque alliée (attack = true), cible « boss » uniquement, hors Ratio, pas pendant un suivi de Ratio. Le sage ne suit pas une cible précise : tout coup sur le boss compte.",
+      "statut": "approche",
+      "note": "Contre les bras L et R : aucun déclenchement ; avec plusieurs ennemis en mode rencontre, la cible marquée n'est pas suivie.",
+      "source": "battle.js"
+    }
   ]
 }

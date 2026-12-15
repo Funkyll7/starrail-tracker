@@ -12,7 +12,27 @@
       "jeu": "DGT de feu = 100 % de l'ATQ (110 % à E3) sur un ennemi. +20 énergie, robustesse 10.",
       "sim": "KITS.hook.turn, sans PC : hit 100 % (nv Normal), robustesse 10, +1 PC, +20 énergie ; talent avant le coup.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 110901"
+      "source": "texte du jeu + AvatarSkillConfig 110901",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +42,33 @@
       "sim": "turn : hit 240 % robustesse 20, hookBrule (65 %, 2 tours, 3 avec E2), +30 énergie. Le talent est testé AVANT le coup.",
       "statut": "approche",
       "note": "Le talent n'agit que si la Brûlure existait avant le coup. En jeu l'ordre exact (Brûlure posée puis talent) n'est pas confirmé. Brûlure posée sans test de résistance aux effets.",
-      "source": "texte du jeu + AvatarSkillConfig 110902"
+      "source": "texte du jeu + AvatarSkillConfig 110902",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "DoT de Brûlure",
+          "defaut": 0.65,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée de la Brûlure",
+          "defaut": 2,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp-renforcee",
@@ -32,7 +78,27 @@
       "sim": "turn : 280 % sur la cible + 80 % adjacents ; hookBrule sur la cible seulement (les adjacents via le talent à E4).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : Brûlure limitée à la cible principale.",
-      "source": "texte du jeu 110909"
+      "source": "texte du jeu 110909",
+      "params": [
+        {
+          "cle": "comp-renforcee.mult",
+          "lib": "Multiplicateur (cible)",
+          "defaut": 2.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp-renforcee.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 0.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp-renforcee.robustesse",
+          "lib": "Robustesse retirée (cible)",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -41,7 +107,27 @@
       "jeu": "400 % de l'ATQ (432 % à E5) sur un ennemi, robustesse 30, énergie 120, +5 énergie. La prochaine compétence est renforcée.",
       "sim": "hookUlt : énergie = 5, talent sur le boss, hit 400 % robustesse 30, a.renf = vrai, trace A6 (avance 20 % + 5 énergie).",
       "statut": "exact",
-      "source": "texte du jeu + AvatarConfig"
+      "source": "texte du jeu + AvatarConfig",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 30,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -51,7 +137,21 @@
       "sim": "hookTalent : si s.dots[`brul:hook:${c}`] existe, hit 100 % (nv Talent), +5 énergie, A2 soin 5 %, E4 Brûlure aux adjacents. Seule la cible boss est testée (hors ultime : « boss »).",
       "statut": "approche",
       "note": "La Brûlure de la technique (clé brul:hookT) n'est pas reconnue. Un seul déclenchement par action, sur le boss.",
-      "source": "texte du jeu 110904"
+      "source": "texte du jeu 110904",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur des DGT additionnels",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -61,7 +161,21 @@
       "sim": "TECHNIQUES.hook : Brûlure 50 % ATQ, 3 tours, clé brul:hook:* (la même que la compétence, qui la remplace), bonus E6.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : clé de DoT alignée (plus de DoT en double).",
-      "source": "texte du jeu 110907"
+      "source": "texte du jeu 110907",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "DoT de Brûlure",
+          "defaut": 0.5,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée de la Brûlure",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -70,7 +184,15 @@
       "jeu": "Quand le talent se déclenche, Hook récupère 5 % de ses PV max.",
       "sim": "hookTalent : si T(a,1), heal 5 % PV max.",
       "statut": "exact",
-      "source": "traces-jeu.js"
+      "source": "traces-jeu.js",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "Soin",
+          "defaut": 0.05,
+          "unite": "× PV max"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -88,7 +210,21 @@
       "jeu": "Après l'ultime, l'action de Hook est avancée de 20 % et elle récupère 5 énergie en plus.",
       "sim": "hookUlt : T(a,3) → fwd 0,2 et +5 énergie.",
       "statut": "exact",
-      "source": "traces-jeu.js"
+      "source": "traces-jeu.js",
+      "params": [
+        {
+          "cle": "a6.avance",
+          "lib": "Avance d'action",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a6.energie",
+          "lib": "Énergie en plus",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -106,7 +242,15 @@
       "jeu": "DGT de la compétence renforcée +20 %.",
       "sim": "dmg_bonus +0,2 sur la compétence renforcée.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DGT de la compétence renforcée en plus",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -153,7 +297,15 @@
       "sim": "hit() : DGT +20 % sur ennemi brûlé ; hookBrule : bonus 0,2 sur le DoT (poserDot bonus).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : +20 % aussi sur le DoT de Brûlure.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "DGT en plus (cible brûlée)",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "energie",

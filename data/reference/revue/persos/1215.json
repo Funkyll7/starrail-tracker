@@ -1,177 +1,295 @@
 {
- "id": "1215",
- "nom": "Hanya",
- "cleSim": "hanya",
- "maj": "2026-12-14",
- "resume": "Rôle : soutien qui rend des PC et amplifie un allié. Le simulateur modélise bien Fardeau, l'ultime, les traces et E2-E6 ; seul le moment d'application du bonus du talent est à vérifier.",
- "capacites": [
-  {
-   "cle": "atq",
-   "groupe": "Compétences",
-   "titre": "ATQ normale — Pinceau divin",
-   "jeu": "100 % de l'ATQ en DGT physiques à un ennemi (niv. 6/6). Robustesse : 10. Énergie : 20.",
-   "sim": "battle.js KITS.hanya / hanyaUlt.turn : ATQ × nv(1), 10 de robustesse, +20 énergie ; utilisée quand Fardeau est déjà posé ou qu'il n'y a pas de PC.",
-   "statut": "exact",
-   "source": "texte du jeu + AvatarSkillConfig 121501"
-  },
-  {
-   "cle": "comp",
-   "groupe": "Compétences",
-   "titre": "Compétence — Emprisonnement d'âme",
-   "jeu": "240 % de l'ATQ en DGT physiques à un ennemi et pose Fardeau (niv. 10/10) : les alliés récupèrent 1 PC chaque fois qu'ils lancent 2 ATQ normales / compétences / ultimes sur l'ennemi sous Fardeau ; Fardeau disparaît après 2 déclenchements. Robustesse : 20. Énergie : 30. Coûte 1 PC.",
-   "sim": "turn() : seulement si Fardeau n'est pas actif et PC dispo : ATQ × nv(2,4), 20 de robustesse, g.fardeau = 2 déclenchements, +30 énergie. hit() l. 1350-1360 : compte les coups ATQ/compétence/ultime des alliés sur le boss ; tous les 2 coups : +1 PC.",
-   "statut": "exact",
-   "source": "texte du jeu + AvatarSkillConfig 121502"
-  },
-  {
-   "cle": "ult",
-   "groupe": "Compétences",
-   "titre": "Ultime — Sentence universelle",
-   "jeu": "Énergie max 140. Une cible alliée gagne VIT +20 % de la VIT de Hanya et ATQ +60 % pendant 2 tours (niv. 10/10). Énergie après ultime : +5.",
-   "sim": "hanyaUlt : cible choisie par sundayTarget(), VIT + nv(0,2) × VIT de Hanya, ATQ de base × (1 + 0,6), 2 tours (3 en E4), énergie remise à 5.",
-   "statut": "exact",
-   "note": "La durée est décomptée par le système de buffs de la cible.",
-   "source": "texte du jeu + AvatarSkillConfig 121503"
-  },
-  {
-   "cle": "talent",
-   "groupe": "Compétences",
-   "titre": "Talent — Châtiment",
-   "jeu": "Quand un allié lance une ATQ normale, compétence ou ultime sur un ennemi sous Fardeau, ses DGT augmentent de 30 % pendant 2 tours (niv. 10/10).",
-   "sim": "hit() l. 1352 : buffs.hanyaDgt = 2 après le coup ; DGT +nv(0,3) (+0,1 en E6) tant que le buff dure (l. 827).",
-   "statut": "approche",
-   "note": "Le bonus est posé après le calcul du coup qui le déclenche : la 1re attaque sur Fardeau n'en profite pas. Je n'ai pas pu confirmer si le jeu l'applique à ce même coup (à vérifier).",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "technique",
-   "groupe": "Compétences",
-   "titre": "Technique — Jugement de l'au-delà",
-   "jeu": "Engage le combat et pose Fardeau (comme la compétence) sur un ennemi au hasard.",
-   "sim": "TECHNIQUES.hanya (l. 10145) : 1 chance sur 3 de poser Fardeau (2 déclenchements) sur le boss.",
-   "statut": "approche",
-   "note": "Le hasard « 1 chance sur 3 » représente le tirage entre 3 ennemis ; aucun DGT de technique.",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "a2",
-   "groupe": "Traces",
-   "titre": "A2 — Consignation",
-   "jeu": "L'ATQ des alliés qui déclenchent la récupération de PC de Fardeau augmente de 10 % pendant 1 tour.",
-   "sim": "hit() l. 1358 : buffs.hanyaAtq = 1, ATQ de base × 10 % (l. 828).",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "a4",
-   "groupe": "Traces",
-   "titre": "A4 — Au-delà",
-   "jeu": "+1 PC quand des ennemis sous Fardeau sont éliminés et que la récupération a été déclenchée ≤ 1 fois.",
-   "sim": "ennemiVaincu() l. 1898 (1 fois). Jamais déclenchée : aucun ennemi n'est éliminé avant la fin (R_VAINCU).",
-   "statut": "approche",
-   "note": "Codée, sans effet sur ce boss.",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "a6",
-   "groupe": "Traces",
-   "titre": "A6 — Résurrection",
-   "jeu": "+2 énergie quand la récupération de PC de Fardeau se déclenche.",
-   "sim": "l. 1357 : gain(Hanya, 2).",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "mineures",
-   "groupe": "Traces",
-   "titre": "Traces mineures (10)",
-   "jeu": "ATQ +28 %, VIT +9 (2 + 3 + 4), PV +10 % (4 + 6).",
-   "sim": "Appliquées par profils.js (ajusterMineures).",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "e1",
-   "groupe": "Eidolons",
-   "titre": "E1 — Une seule pensée",
-   "jeu": "Quand l'allié sous l'ultime élimine un ennemi, l'action de Hanya est avancée de 15 % (1 fois par tour).",
-   "sim": "Non codé : aucun ennemi n'est éliminé avant la fin.",
-   "statut": "absent",
-   "note": "Sans effet sur ce boss.",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e2",
-   "groupe": "Eidolons",
-   "titre": "E2 — Deux vérités",
-   "jeu": "VIT +20 % pendant 1 tour après la compétence.",
-   "sim": "turn() : e2Vit = 20 % de la VIT de base après la compétence, retiré au tour suivant.",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "e3",
-   "groupe": "Eidolons",
-   "titre": "E3 — Trois poussières",
-   "jeu": "Compétence +2 niveaux, ATQ normale +1 (max 15 / 10).",
-   "sim": "nv() : compétence 264 %.",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "e4",
-   "groupe": "Eidolons",
-   "titre": "E4 — Quatre vérités",
-   "jeu": "L'ultime dure 1 tour de plus.",
-   "sim": "hanyaUlt : 3 tours au lieu de 2.",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "e5",
-   "groupe": "Eidolons",
-   "titre": "E5 — Cinq skandhas",
-   "jeu": "Ultime +2 niveaux, talent +2 niveaux (max 15).",
-   "sim": "nv() : VIT 21 %, ATQ 64,8 %, talent 33 %.",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "e6",
-   "groupe": "Eidolons",
-   "titre": "E6 — Six destinées",
-   "jeu": "Le bonus de DGT du talent augmente de 10 %.",
-   "sim": "l. 827 : +0,1 en E6 (40 % au total).",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "energie",
-   "groupe": "Particularités",
-   "titre": "Énergie",
-   "jeu": "Énergie max 140. Départ 50 %. ATQ normale +20, compétence +30, ultime +5, +2 par déclenchement de Fardeau (A6).",
-   "sim": "ecost 140, départ 70, mêmes valeurs.",
-   "statut": "exact",
-   "source": "AvatarSkillConfig 1215"
-  },
-  {
-   "cle": "vitesse",
-   "groupe": "Particularités",
-   "titre": "Vitesse",
-   "jeu": "VIT de base 110.",
-   "sim": "VIT_ATQ.hanya = 110.",
-   "statut": "exact",
-   "source": "texte du jeu (persos.json)"
-  },
-  {
-   "cle": "choix-cible",
-   "groupe": "Particularités",
-   "titre": "Cible de l'ultime",
-   "jeu": "Cible alliée au choix du joueur.",
-   "sim": "sundayTarget() : le meilleur allié DPS selon l'IA du simulateur.",
-   "statut": "approche",
-   "note": "Choix du simulateur.",
-   "source": "code"
-  }
- ]
+  "id": "1215",
+  "nom": "Hanya",
+  "cleSim": "hanya",
+  "maj": "2026-12-14",
+  "resume": "Rôle : soutien qui rend des PC et amplifie un allié. Le simulateur modélise bien Fardeau, l'ultime, les traces et E2-E6 ; seul le moment d'application du bonus du talent est à vérifier.",
+  "capacites": [
+    {
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Pinceau divin",
+      "jeu": "100 % de l'ATQ en DGT physiques à un ennemi (niv. 6/6). Robustesse : 10. Énergie : 20.",
+      "sim": "battle.js KITS.hanya / hanyaUlt.turn : ATQ × nv(1), 10 de robustesse, +20 énergie ; utilisée quand Fardeau est déjà posé ou qu'il n'y a pas de PC.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 121501",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Emprisonnement d'âme",
+      "jeu": "240 % de l'ATQ en DGT physiques à un ennemi et pose Fardeau (niv. 10/10) : les alliés récupèrent 1 PC chaque fois qu'ils lancent 2 ATQ normales / compétences / ultimes sur l'ennemi sous Fardeau ; Fardeau disparaît après 2 déclenchements. Robustesse : 20. Énergie : 30. Coûte 1 PC.",
+      "sim": "turn() : seulement si Fardeau n'est pas actif et PC dispo : ATQ × nv(2,4), 20 de robustesse, g.fardeau = 2 déclenchements, +30 énergie. hit() l. 1350-1360 : compte les coups ATQ/compétence/ultime des alliés sur le boss ; tous les 2 coups : +1 PC.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 121502",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.cumuls",
+          "lib": "Déclenchements du Fardeau",
+          "defaut": 2,
+          "unite": "fois"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Sentence universelle",
+      "jeu": "Énergie max 140. Une cible alliée gagne VIT +20 % de la VIT de Hanya et ATQ +60 % pendant 2 tours (niv. 10/10). Énergie après ultime : +5.",
+      "sim": "hanyaUlt : cible choisie par sundayTarget(), VIT + nv(0,2) × VIT de Hanya, ATQ de base × (1 + 0,6), 2 tours (3 en E4), énergie remise à 5.",
+      "statut": "exact",
+      "note": "La durée est décomptée par le système de buffs de la cible.",
+      "source": "texte du jeu + AvatarSkillConfig 121503",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "VIT de l'allié en plus",
+          "defaut": 0.2,
+          "unite": "× VIT de Hanya"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "ATQ de l'allié en plus",
+          "defaut": 0.6,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Châtiment",
+      "jeu": "Quand un allié lance une ATQ normale, compétence ou ultime sur un ennemi sous Fardeau, ses DGT augmentent de 30 % pendant 2 tours (niv. 10/10).",
+      "sim": "hit() l. 1352 : buffs.hanyaDgt = 2 après le coup ; DGT +nv(0,3) (+0,1 en E6) tant que le buff dure (l. 827).",
+      "statut": "approche",
+      "note": "Le bonus est posé après le calcul du coup qui le déclenche : la 1re attaque sur Fardeau n'en profite pas. Je n'ai pas pu confirmer si le jeu l'applique à ce même coup (à vérifier).",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "DGT en plus",
+          "defaut": 0.3,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Jugement de l'au-delà",
+      "jeu": "Engage le combat et pose Fardeau (comme la compétence) sur un ennemi au hasard.",
+      "sim": "TECHNIQUES.hanya (l. 10145) : 1 chance sur 3 de poser Fardeau (2 déclenchements) sur le boss.",
+      "statut": "approche",
+      "note": "Le hasard « 1 chance sur 3 » représente le tirage entre 3 ennemis ; aucun DGT de technique.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Consignation",
+      "jeu": "L'ATQ des alliés qui déclenchent la récupération de PC de Fardeau augmente de 10 % pendant 1 tour.",
+      "sim": "hit() l. 1358 : buffs.hanyaAtq = 1, ATQ de base × 10 % (l. 828).",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "ATQ en plus",
+          "defaut": 0.1,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Au-delà",
+      "jeu": "+1 PC quand des ennemis sous Fardeau sont éliminés et que la récupération a été déclenchée ≤ 1 fois.",
+      "sim": "ennemiVaincu() l. 1898 (1 fois). Jamais déclenchée : aucun ennemi n'est éliminé avant la fin (R_VAINCU).",
+      "statut": "approche",
+      "note": "Codée, sans effet sur ce boss.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Résurrection",
+      "jeu": "+2 énergie quand la récupération de PC de Fardeau se déclenche.",
+      "sim": "l. 1357 : gain(Hanya, 2).",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "a6.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 2,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "ATQ +28 %, VIT +9 (2 + 3 + 4), PV +10 % (4 + 6).",
+      "sim": "Appliquées par profils.js (ajusterMineures).",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Une seule pensée",
+      "jeu": "Quand l'allié sous l'ultime élimine un ennemi, l'action de Hanya est avancée de 15 % (1 fois par tour).",
+      "sim": "Non codé : aucun ennemi n'est éliminé avant la fin.",
+      "statut": "absent",
+      "note": "Sans effet sur ce boss.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Deux vérités",
+      "jeu": "VIT +20 % pendant 1 tour après la compétence.",
+      "sim": "turn() : e2Vit = 20 % de la VIT de base après la compétence, retiré au tour suivant.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "VIT en plus",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Trois poussières",
+      "jeu": "Compétence +2 niveaux, ATQ normale +1 (max 15 / 10).",
+      "sim": "nv() : compétence 264 %.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Quatre vérités",
+      "jeu": "L'ultime dure 1 tour de plus.",
+      "sim": "hanyaUlt : 3 tours au lieu de 2.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Cinq skandhas",
+      "jeu": "Ultime +2 niveaux, talent +2 niveaux (max 15).",
+      "sim": "nv() : VIT 21 %, ATQ 64,8 %, talent 33 %.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Six destinées",
+      "jeu": "Le bonus de DGT du talent augmente de 10 %.",
+      "sim": "l. 827 : +0,1 en E6 (40 % au total).",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "DGT du talent en plus",
+          "defaut": 0.1,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 140. Départ 50 %. ATQ normale +20, compétence +30, ultime +5, +2 par déclenchement de Fardeau (A6).",
+      "sim": "ecost 140, départ 70, mêmes valeurs.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 1215"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 110.",
+      "sim": "VIT_ATQ.hanya = 110.",
+      "statut": "exact",
+      "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "choix-cible",
+      "groupe": "Particularités",
+      "titre": "Cible de l'ultime",
+      "jeu": "Cible alliée au choix du joueur.",
+      "sim": "sundayTarget() : le meilleur allié DPS selon l'IA du simulateur.",
+      "statut": "approche",
+      "note": "Choix du simulateur.",
+      "source": "code"
+    }
+  ]
 }

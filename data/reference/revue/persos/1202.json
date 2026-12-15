@@ -12,7 +12,21 @@
       "jeu": "DGT de foudre = 100% de l'ATQ sur un ennemi (niv. 6). Énergie +20, robustesse 10, +1 PC.",
       "sim": "KITS.tingyun.turn (else) : nv(1, Normal), robustesse 10, +1 PC, +20 énergie ; talent : le béni frappe avec 60% de son ATQ.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 120201"
+      "source": "texte du jeu + AvatarSkillConfig 120201",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +36,33 @@
       "sim": "KITS.tingyun.turn : g.beni / g.benedit = 3 ; durée décomptée à la fin de chaque tour du béni (tourAllie).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : durée comptée en tours du béni.",
-      "source": "texte du jeu + AvatarSkillConfig 120202 (SPBase 30)"
+      "source": "texte du jeu + AvatarSkillConfig 120202 (SPBase 30)",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "ATQ donné à l'allié béni",
+          "defaut": 0.5,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.mult",
+          "lib": "DGT de foudre additionnels du béni",
+          "defaut": 0.4,
+          "unite": "× ATQ du béni"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée de la Bénédiction",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -31,7 +71,27 @@
       "jeu": "Coût 130. Régénère 50 énergie à un allié et augmente ses DGT de 50% pendant 2 tours. Énergie +5.",
       "sim": "tingUlt : énergie remise à 5 ; +50 énergie à la cible (divisé par 1 + RÉG pour ne pas être amplifié), buffs.tingUlt = 2 : DGT +50% (~1074).",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 120203"
+      "source": "texte du jeu + AvatarSkillConfig 120203",
+      "params": [
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue à l'allié",
+          "defaut": 50,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "DGT de l'allié en plus",
+          "defaut": 0.5,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -40,7 +100,15 @@
       "jeu": "Quand Tingyun attaque un ennemi, l'allié béni inflige aussitôt 60% de sa propre ATQ en DGT de foudre additionnels au même ennemi.",
       "sim": "KITS.tingyun.turn (else) : si g.benedit > 0, hit du béni 60% (nv Talent) sur le boss, attack:false.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur du coup du béni",
+          "defaut": 0.6,
+          "unite": "× ATQ du béni"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -49,7 +117,15 @@
       "jeu": "Régénère immédiatement 50 énergie à Tingyun.",
       "sim": "battle.js ~10221 : s.gain(u, 50).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 50,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -58,7 +134,15 @@
       "jeu": "VIT +20% pendant 1 tour après la compétence.",
       "sim": "vitTrace = 0,2 x VIT de base, retirée au début du tour suivant.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "VIT en plus après la compétence",
+          "defaut": 0.2,
+          "unite": "× VIT de base"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -67,7 +151,15 @@
       "jeu": "DGT de l'ATQ normale +40%.",
       "sim": "dmg_bonus 0,4 sur l'ATQ normale.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "DGT de l'ATQ normale en plus",
+          "defaut": 0.4,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -76,7 +168,15 @@
       "jeu": "+5 énergie au début de son tour.",
       "sim": "s.gain(a, 5) au début de turn().",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.energie",
+          "lib": "Énergie en début de tour",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -95,7 +195,15 @@
       "sim": "tingUlt : VIT +20% de la base, buffs.tingE1 = 2, retirée à un tour de Tingyun suivant.",
       "statut": "approche",
       "note": "Retrait compté au tour de Tingyun et pas du béni.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "VIT de l'allié après l'ultime",
+          "defaut": 0.2,
+          "unite": "× VIT de base"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -124,7 +232,15 @@
       "sim": "DGT additionnels de la bénédiction : 0,4 + 0,2 = 60% de l'ATQ du béni (~1348).",
       "statut": "approche",
       "note": "Lecture « +20 points » (40% → 60%). Le texte pourrait aussi viser le bonus d'ATQ (50% → 70%) : non tranché.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "DGT additionnels en plus",
+          "defaut": 0.2,
+          "unite": "× ATQ du béni"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -142,7 +258,15 @@
       "jeu": "L'ultime donne +10 énergie de plus à la cible.",
       "sim": "tingUlt : +10 (divisé par 1 + RÉG).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.energie",
+          "lib": "Énergie rendue en plus",
+          "defaut": 10,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "energie",

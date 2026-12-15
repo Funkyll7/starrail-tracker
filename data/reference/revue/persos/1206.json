@@ -13,7 +13,21 @@
       "sim": "KITS.sushang.turn, branche sans PC disponible : s.hit(a.atk × nv(a, 1, \"Normal\"), phys, boss, robustesse 10), gagnePC(), énergie +20.",
       "statut": "exact",
       "note": "Le code ne joue l'ATQ normale que s'il n'y a aucun PC (peutPC() faux) : il préfère toujours la compétence.",
-      "source": "AvatarSkillConfig 120601 ; texte du jeu"
+      "source": "AvatarSkillConfig 120601 ; texte du jeu",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -23,7 +37,33 @@
       "sim": "turn : dépense 1 PC, coup nv(a, 2.1, \"BPSkill\") sur le boss (robustesse 20), puis suPosture si boss en Rupture ou rand() < 0,33 ; suPosture = coup additionnel nv(a, 1, \"BPSkill\") × ATQ, physique, sans robustesse. Énergie +30.",
       "statut": "exact",
       "note": "La Rupture est testée après le coup de la compétence : si ce coup casse l'ennemi, la Posture est garantie. Le jeu peut tester l'état avant le coup (non vérifié).",
-      "source": "AvatarSkillConfig 120602 ; texte du jeu"
+      "source": "AvatarSkillConfig 120602 ; texte du jeu",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2.1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.chance",
+          "lib": "Chance de Posture de l'épée",
+          "defaut": 0.33,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "Multiplicateur de la Posture de l'épée",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -33,7 +73,33 @@
       "sim": "suUlt : énergie = 5, coup nv(a, 3.2, \"Ultra\") sur le boss (robustesse 30), buffs.suUlt = 3, av = 0 (rejoue tout de suite), mom(), tribbieFua(). Dans turn : ATQ + 0,3 × ATQ de base tant que suUlt > 0, et 2 tirages de Posture supplémentaires (33 % ou garantie en Rupture) à 50 % des DGT.",
       "statut": "approche",
       "note": "(1) Le +30 % d'ATQ est écrit 0.3 en dur (pas de nv) : E3 donne 32,4 % dans le jeu. (2) La durée est codée en 3 actions (le tour de l'ultime, l'action supplémentaire et le tour suivant) alors que le jeu dit 2 tours : à vérifier. (3) Le surplus d'énergie est perdu (energy = 5).",
-      "source": "AvatarSkillConfig 120603 (params [3.2, 2, 0.5, 0.3]) ; niveaux-comp.js 120603"
+      "source": "AvatarSkillConfig 120603 (params [3.2, 2, 0.5, 0.3]) ; niveaux-comp.js 120603",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 3.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "ATQ en plus",
+          "defaut": 0.3,
+          "unite": "× ATQ de base"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée du bonus d'ATQ",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -43,7 +109,21 @@
       "sim": "surRupture : VIT +nv(20 %) (cumul 1, E6 : 2), buffs.suVit relancé (2 tours, 3 si la Rupture survient pendant son tour) ; KITS.sushang.turn retire vitN × vitUnite quand le buff est tombé.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : VIT du talent temporaire (2 tours) et non permanente.",
-      "source": "AvatarSkillConfig 120604 (params [0.2, 2]) ; texte du jeu"
+      "source": "AvatarSkillConfig 120604 (params [0.2, 2]) ; texte du jeu",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "VIT par cumul",
+          "defaut": 0.2,
+          "unite": "× VIT de base"
+        },
+        {
+          "cle": "talent.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -52,7 +132,15 @@
       "jeu": "Engage le combat : DGT physiques = 80 % de l'ATQ à tous les ennemis en entrant au combat. Robustesse 20.",
       "sim": "TECHNIQUES.sushang : techDgt(0,8, phys, TOUT()) (AOE de 20), catégorie « engage ».",
       "statut": "exact",
-      "source": "AvatarSkillConfig 120607 (stance 20) ; texte du jeu"
+      "source": "AvatarSkillConfig 120607 (stance 20) ; texte du jeu",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.8,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -72,7 +160,21 @@
       "sim": "suPosture : dmg_bonus = 0,02 × posN (T(a, 2)) puis posN = min(10, posN + 1). Les cumuls ne tombent jamais.",
       "statut": "exact",
       "note": "Le premier déclenchement n'a pas de bonus (le cumul est ajouté après). Durée des cumuls : non précisée dans le texte.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "DGT de la Posture par déclenchement",
+          "defaut": 0.02,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a4.cumuls",
+          "lib": "Cumuls max",
+          "defaut": 10,
+          "unite": "cumuls"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -81,7 +183,15 @@
       "jeu": "Si des ennemis sont en Rupture après l'ATQ normale ou la compétence, son action est avancée de 15 %.",
       "sim": "Fin de turn : si boss en Rupture et T(a, 3), fwd(s, a, 0.15). Seul le boss est testé.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.avance",
+          "lib": "Avance d'action",
+          "defaut": 0.15,
+          "unite": "avance (1 = 100 %)"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -129,7 +239,15 @@
       "jeu": "Effet de Rupture +40 %.",
       "sim": "make : if (E(u, 4)) u.brk += 0.4.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "Effet de Rupture en plus",
+          "defaut": 0.4,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e5",

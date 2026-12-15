@@ -12,7 +12,27 @@
       "jeu": "Inflige 100 % de l'ATQ en DGT de glace à un ennemi (niv. 6/6). Robustesse : 10. Énergie : 20.",
       "sim": "battle.js KITS.gepard.turn : ATQ × nv(1) en glace, 10 de robustesse, +20 énergie. Utilisée seulement quand il n'y a plus de PC.",
       "statut": "exact",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +42,33 @@
       "sim": "battle.js KITS.gepard.turn : ATQ × nv(2), 20 de robustesse, +30 énergie. Chance de gel = (0,65 + 0,35 en E1) × (1 + EHR) × (1 − 40 %) (RÉS aux effets du boss supposée à 40 %). Si réussi : s.g.gel ; au tour du boss (bossTurn) : coup de glace 60 % ATQ, puis tour perdu.",
       "statut": "approche",
       "note": "La RÉS aux effets du boss est une hypothèse (40 %). Un seul gel à la fois. Le gel dure exactement le prochain tour du boss.",
-      "source": "texte du jeu + AvatarSkillConfig 110402"
+      "source": "texte du jeu + AvatarSkillConfig 110402",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.chance",
+          "lib": "Chance de gel (base)",
+          "defaut": 0.65,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "DGT du gel",
+          "defaut": 0.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -32,7 +78,33 @@
       "sim": "gepardUlt : bouclier 45 % DÉF + 600 à tous, retiré après 3 tours de chaque allié (x.shFin, lcFinTour).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : durée de 3 tours.",
-      "source": "texte du jeu + AvatarSkillConfig 110403"
+      "source": "texte du jeu + AvatarSkillConfig 110403",
+      "params": [
+        {
+          "cle": "ult.valeur",
+          "lib": "Bouclier (% de la DÉF)",
+          "defaut": 0.45,
+          "unite": "× DÉF"
+        },
+        {
+          "cle": "ult.valeur2",
+          "lib": "Bouclier fixe",
+          "defaut": 600,
+          "unite": "PV de bouclier"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -52,7 +124,27 @@
       "sim": "TECHNIQUES.gepard : bouclier 24 % DÉF + 150 à tous, retiré après 2 tours de chaque allié.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : durée de 2 tours.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.valeur",
+          "lib": "Bouclier (% de la DÉF)",
+          "defaut": 0.24,
+          "unite": "× DÉF"
+        },
+        {
+          "cle": "technique.valeur2",
+          "lib": "Bouclier fixe",
+          "defaut": 150,
+          "unite": "PV de bouclier"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -82,7 +174,15 @@
       "sim": "make() : atk += 0,35 × DÉF (calculé une fois à la création avec la DÉF du panneau).",
       "statut": "approche",
       "note": "Pas d'actualisation en combat : les buffs de DÉF ne comptent pas.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "ATQ en plus (part de la DÉF)",
+          "defaut": 0.35,
+          "unite": "× DÉF"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -100,7 +200,15 @@
       "jeu": "Chances de base de gel de la compétence +35 %.",
       "sim": "Chance de gel (0,65 + 0,35) × (1 + EHR) × (1 − RÉS boss).",
       "statut": "exact",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "Chance de gel en plus",
+          "defaut": 0.35,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -110,7 +218,15 @@
       "sim": "bossTurn, branche gel : si Gepard E2, boss.spd × 0,8 après le dégel (l'intervalle suivant est allongé ; la VIT est recalculée ensuite).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : Froid persistant codé.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "VIT en moins après le gel",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -129,7 +245,15 @@
       "sim": "Battle (constructeur) : resEff +0,2 pour tous les alliés si Gepard E4.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : RÉS aux effets +20 % codée.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "RÉS aux effets en plus",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e5",

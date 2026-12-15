@@ -13,7 +13,27 @@
       "sim": "battle.js KITS.bailu / bailuSoin / bailuUlt.turn : ATQ × nv(1) en foudre (lumière dans le code), 10 de robustesse, +20 énergie, si le soin n'est pas jugé utile.",
       "statut": "exact",
       "note": "Choisie quand l'allié le plus bas a ≥ 60 % de PV ou s'il n'y a pas de PC.",
-      "source": "texte du jeu + AvatarSkillConfig 121101"
+      "source": "texte du jeu + AvatarSkillConfig 121101",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -23,7 +43,33 @@
       "sim": "Soin de l'allié le plus bas, puis 2 soins sur des alliés au hasard, facteur ×0,85 à chaque étape (donc 100 %, 85 %, 72 %), soins × (1 + bonus de soins + E2). +30 énergie, 1 PC.",
       "statut": "exact",
       "note": "Lancée seulement si l'allié le plus bas est < 60 % de PV (ou en surplus de PV) ; sinon ATQ normale.",
-      "source": "texte du jeu + AvatarSkillConfig 121102"
+      "source": "texte du jeu + AvatarSkillConfig 121102",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "Soin (% des PV max de Bailu)",
+          "defaut": 0.117,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "comp.valeur2",
+          "lib": "Soin fixe",
+          "defaut": 312,
+          "unite": "PV"
+        },
+        {
+          "cle": "comp.decroissance",
+          "lib": "Facteur par soin suivant",
+          "defaut": 0.85,
+          "unite": "×"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -33,7 +79,33 @@
       "sim": "bailuUlt : soin nv(0,135)+nv(360) à tous, revig = min(2, revig + 2), revigN = 2 (3 avec A4), E2 posée, énergie remise à 5.",
       "statut": "approche",
       "note": "Le code donne 2 tours de Revigoration même à ceux qui en ont déjà (le texte : +1 tour, plafond 2). Le compte à rebours est tenu aux tours de Bailu, pas à ceux de chaque allié.",
-      "source": "texte du jeu + AvatarSkillConfig 121103"
+      "source": "texte du jeu + AvatarSkillConfig 121103",
+      "params": [
+        {
+          "cle": "ult.valeur",
+          "lib": "Soin (% des PV max de Bailu)",
+          "defaut": 0.135,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "ult.valeur2",
+          "lib": "Soin fixe",
+          "defaut": 360,
+          "unite": "PV"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée de Revigoration",
+          "defaut": 2,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -43,7 +115,33 @@
       "sim": "coupFatal : un coéquipier frappé d'un coup fatal est soigné de 18 % des PV max de Bailu + 480 (nv) au lieu de tomber, 1 fois par combat (E6 : 2) ; Revigoration : soin 5,4 % + 144, 2 fois.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : sauvetage au coup fatal (mode rencontre).",
-      "source": "texte du jeu + AvatarSkillConfig 121104"
+      "source": "texte du jeu + AvatarSkillConfig 121104",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "Sauvetage (% des PV max de Bailu)",
+          "defaut": 0.18,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "talent.valeur2",
+          "lib": "Sauvetage fixe",
+          "defaut": 480,
+          "unite": "PV"
+        },
+        {
+          "cle": "talent.valeur3",
+          "lib": "Revigoration (% des PV max de Bailu)",
+          "defaut": 0.054,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "talent.valeur4",
+          "lib": "Revigoration fixe",
+          "defaut": 144,
+          "unite": "PV"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -52,7 +150,15 @@
       "jeu": "Tous les alliés sont revigorés 2 tours au début du combat.",
       "sim": "TECHNIQUES.bailu (l. 10214) : revig = 2 et revigN pour tous.",
       "statut": "exact",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "technique.duree",
+          "lib": "Durée de Revigoration",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -80,7 +186,15 @@
       "jeu": "Les personnages revigorés subissent 10 % de DGT en moins.",
       "sim": "reducSubie (l. 1981) : ×0,9 si revig > 0.",
       "statut": "exact",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT subis en moins",
+          "defaut": 0.1,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -99,7 +213,15 @@
       "sim": "turn() : à la fin de revig, si PV pleins, gain(x, 8) (avec RTE de l'allié).",
       "statut": "approche",
       "note": "Évalué aux tours de Bailu, pas à la fin réelle de l'effet chez l'allié.",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "e1.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 8,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -108,7 +230,15 @@
       "jeu": "Après l'ultime, soins de Bailu +15 % pendant 2 tours.",
       "sim": "buffs.bailuE2 = 2 (tours de Bailu) ; +0,15 dans bailuSoin.",
       "statut": "exact",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "Soins en plus",
+          "defaut": 0.15,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -127,7 +257,21 @@
       "sim": "KITS.bailu.turn : chaque bénéficiaire des 3 soins de la compétence reçoit DGT +10 % 2 tours, 3 cumuls.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : bonus donné à chaque bénéficiaire.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "DGT par cumul",
+          "defaut": 0.1,
+          "unite": "fraction"
+        },
+        {
+          "cle": "e4.cumuls",
+          "lib": "Cumuls max",
+          "defaut": 3,
+          "unite": "cumuls"
+        }
+      ]
     },
     {
       "cle": "e5",

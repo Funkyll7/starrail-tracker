@@ -13,7 +13,21 @@
       "sim": "Utilisée seulement quand il n'y a plus de point de compétence et hors Combustion (battle.js KITS.luciole.turn) : ATQ × nv(1) en feu, 10 de robustesse, +20 énergie.",
       "statut": "exact",
       "note": "Le simulateur ne la choisit que s'il n'y a aucun point de compétence ; sinon il lance la compétence (qui coûte 40 % des PV).",
-      "source": "texte du jeu + AvatarSkillConfig 131001"
+      "source": "texte du jeu + AvatarSkillConfig 131001",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "atq-renforcee",
@@ -23,7 +37,21 @@
       "sim": "battle.js KITS.luciole.turn : soin de 20 % des PV max, ATQ × nv(2) en feu, 15 de robustesse, brk_bonus 0,5 (+0,5 en E6), pas d'énergie. Le +20 % de DGT de rupture n'existe pas dans le code. Le bonus d'efficacité de Rupture est ignoré quand le boss est déjà en Rupture (hit(), « if (o.brk_bonus && !this.broken) »), donc absent de la rupture extrême.",
       "statut": "approche",
       "note": "Chiffres de base exacts, mais deux effets de rupture manquent (voir fiche Particularités : « efficacite-rupture » et « dgt-rupture-ult »).",
-      "source": "texte du jeu + AvatarSkillConfig 131008"
+      "source": "texte du jeu + AvatarSkillConfig 131008",
+      "params": [
+        {
+          "cle": "atq-renforcee.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.valeur",
+          "lib": "Soin",
+          "defaut": 0.2,
+          "unite": "× PV max"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -33,7 +61,33 @@
       "sim": "turn hors Combustion : −40 % PV max, +60 % énergie, 200 % ATQ, puis a.avanceBasique = 0,25 (prochaine action avancée de 25 %).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : avance de 25 % ajoutée.",
-      "source": "texte du jeu + AvatarSkillConfig 131002"
+      "source": "texte du jeu + AvatarSkillConfig 131002",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "PV perdus",
+          "defaut": 0.4,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 0.6,
+          "unite": "× énergie max"
+        },
+        {
+          "cle": "comp.avance",
+          "lib": "Avance d'action",
+          "defaut": 0.25,
+          "unite": "avance (1 = 100 %)"
+        }
+      ]
     },
     {
       "cle": "comp-renforcee",
@@ -43,7 +97,27 @@
       "sim": "battle.js KITS.luciole.turn (branche cc) : soin 25 %, s.g.feuFaible = 2 (compté en actions de Luciole), cible : ATQ × (nv(0,2) × min(3,6 ; brk) + nv(2)), adjacents L/R : ATQ × (0,1 × min(3,6 ; brk) + nv(1)), 30 / 15 de robustesse, brk_bonus 0,5 (+0,5 E6). Coûte 1 PC (0 en E1). Le +20 % de DGT de rupture manque ; l'efficacité de Rupture est perdue quand le boss est déjà en Rupture.",
       "statut": "approche",
       "note": "La formule d'ATQ et les robustesses sont exactes. Faiblesse au feu : le jeu compte 2 tours de la cible, le code compte 2 actions de Luciole. Voir « efficacite-rupture » et « dgt-rupture-ult ».",
-      "source": "texte du jeu + AvatarSkillConfig 131009"
+      "source": "texte du jeu + AvatarSkillConfig 131009",
+      "params": [
+        {
+          "cle": "comp-renforcee.mult",
+          "lib": "Multiplicateur (cible principale)",
+          "defaut": 2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp-renforcee.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp-renforcee.valeur",
+          "lib": "Soin",
+          "defaut": 0.25,
+          "unite": "× PV max"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -53,7 +127,21 @@
       "sim": "lucioleUlt : énergie → 5, Combustion complète, VIT +60, avance 100 %, RÉS aux effets +30 % (E4 : +50 % de plus), A2 : retards du compte à rebours remis à 0.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : énergie 5 rendue, RÉS aux effets en Combustion.",
-      "source": "texte du jeu + AvatarSkillConfig 131003"
+      "source": "texte du jeu + AvatarSkillConfig 131003",
+      "params": [
+        {
+          "cle": "ult.valeur",
+          "lib": "VIT gagnée",
+          "defaut": 60,
+          "unite": "VIT"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -63,7 +151,15 @@
       "sim": "reducSubie : DGT subis −40 % (niveau du talent) en Combustion ; hors Combustion progression linéaire supposée de 0 à −40 % entre 100 % et 20 % des PV ; RÉS aux effets +30 % en Combustion (lucioleUlt).",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : réduction de DGT subis et RÉS aux effets ajoutées. Reste : formule de la réduction hors Combustion supposée linéaire ; dissipation des malus à énergie max non modélisée.",
-      "source": "texte du jeu + AvatarSkillConfig 131004"
+      "source": "texte du jeu + AvatarSkillConfig 131004",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "RÉS aux effets en Combustion complète",
+          "defaut": 0.3,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -73,7 +169,21 @@
       "sim": "TECHNIQUES.luciole (battle.js, ~l. 10084) : Faiblesse au feu 2 tours posée sur boss/L/R une seule fois, puis techDgt 200 % ATQ de feu sur tous, 20 de robustesse.",
       "statut": "approche",
       "note": "La Faiblesse est posée une fois au début du combat, pas à chaque vague.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée de la Faiblesse au feu",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -83,7 +193,27 @@
       "sim": "lucioleE2 : Rupture par l'attaque renforcée → ccFin += 10 % du compte à rebours (10000 / 70), 3 fois par Combustion (a.retards).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : retard du compte à rebours codé.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "Efficacité de Rupture en Combustion",
+          "defaut": 0.25,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a2.cumuls",
+          "lib": "Retards du compte à rebours par état",
+          "defaut": 3,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "a2.avance",
+          "lib": "Retard du compte à rebours",
+          "defaut": 0.1,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -93,7 +223,21 @@
       "sim": "Rupture extrême de la version renforcée : 100 % à ≥ 150 % d'effet de Rupture, 150 % à ≥ 300 %.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 (1.66.0) : avant 35 % / 50 %.",
-      "source": "texte du jeu + https://www.prydwen.gg/star-rail/characters/firefly"
+      "source": "texte du jeu + https://www.prydwen.gg/star-rail/characters/firefly",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "Super-rupture (effet de Rupture ≥ 150 %)",
+          "defaut": 1,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a4.valeur2",
+          "lib": "Super-rupture (effet de Rupture ≥ 300 %)",
+          "defaut": 1.5,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -122,7 +266,15 @@
       "sim": "turn : la compétence renforcée est lancée même à 0 PC (E1), sans dépense de PC, DÉF ignorée 15 %.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : test de PC contourné en Combustion à E1.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DÉF ignorée (attaque renforcée)",
+          "defaut": 0.15,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -152,7 +304,15 @@
       "sim": "lucioleUlt : RÉS aux effets +50 % en Combustion (additive à celle du talent).",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : RÉS aux effets +50 % en Combustion codée. Reste : effet sans objet face à un boss qui n'applique pas de malus.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "RÉS aux effets supplémentaire",
+          "defaut": 0.5,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -171,7 +331,15 @@
       "sim": "hit() l. 922 : pen +0,2 en cc. brk_bonus 1,0 au lieu de 0,5 sur les attaques renforcées.",
       "statut": "approche",
       "note": "Même défaut que « efficacite-rupture » : ce +50 % est ignoré contre un boss déjà en Rupture.",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Efficacité de Rupture supplémentaire",
+          "defaut": 0.5,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "energie",
@@ -200,7 +368,15 @@
       "sim": "L'efficacité de Rupture de l'attaque renforcée compte aussi pour la conversion en rupture extrême contre une cible en Rupture.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 (1.66.0).",
-      "source": "texte du jeu + battle.js l. 1123 / 1162"
+      "source": "texte du jeu + battle.js l. 1123 / 1162",
+      "params": [
+        {
+          "cle": "efficacite-rupture.valeur",
+          "lib": "Efficacité de Rupture de l'attaque renforcée",
+          "defaut": 0.5,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "dgt-rupture-ult",
@@ -210,7 +386,15 @@
       "sim": "turn : a.dgtRupture = nv(0,2 ; ultime) en Combustion ; lu par degatsRupture (mult) et par le bloc de rupture extrême de hit().",
       "statut": "exact",
       "source": "texte du jeu",
-      "note": "Corrigé le 2026-12-14 : DGT de rupture +20 % (22 % à E5) pendant l'attaque renforcée. Reste : mode rencontre (encRupture) : non appliqué."
+      "note": "Corrigé le 2026-12-14 : DGT de rupture +20 % (22 % à E5) pendant l'attaque renforcée. Reste : mode rencontre (encRupture) : non appliqué.",
+      "params": [
+        {
+          "cle": "dgt-rupture-ult.valeur",
+          "lib": "DGT de rupture en Combustion",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "etat-combustion",

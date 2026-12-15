@@ -12,7 +12,27 @@
       "jeu": "DGT de feu = 100% de l'ATQ sur un ennemi (niv. 6). Énergie +20, robustesse 10, +1 PC.",
       "sim": "battle.js KITS.asta.turn (else) : 1 coup nv(1, Normal), robustesse 10, +1 PC, +20 énergie, Chargement via astaCharge, Brûlure A2.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 100901"
+      "source": "texte du jeu + AvatarSkillConfig 100901",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +42,33 @@
       "sim": "KITS.asta.turn : 5 coups de nv(0,5, BPSkill) (le 1er sur le boss, les autres sur boss / gauche / droite au hasard), robustesse 5 par coup, +30 énergie, puis Chargement.",
       "statut": "faux",
       "note": "Énergie : +30 dans le code, +6 dans le jeu (SPBase 6). Robustesse : 5 par coup (25 au total) contre 10 affichés par le jeu (à confirmer coup par coup).",
-      "source": "AvatarSkillConfig 100902 (SPBase 6, StanceDamageDisplay 10)"
+      "source": "AvatarSkillConfig 100902 (SPBase 6, StanceDamageDisplay 10)",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur par coup",
+          "defaut": 0.5,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.coups",
+          "lib": "Nombre de coups",
+          "defaut": 5,
+          "unite": "coups"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse par coup",
+          "defaut": 5,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -32,7 +78,27 @@
       "sim": "battle.js astaUlt : énergie remise à 5 ; changerVit +50 à chaque allié (une seule fois), s.g.astaVit = 2 ; retiré au 2e tour d'Asta suivant.",
       "statut": "approche",
       "note": "La durée est comptée en tours d'Asta, pas en tours de chaque allié.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "ult.valeur",
+          "lib": "VIT en plus",
+          "defaut": 50,
+          "unite": "VIT"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -41,7 +107,27 @@
       "jeu": "1 cumul de Chargement par ennemi différent touché, +1 si l'ennemi est faible au feu. Par cumul : ATQ de tous les alliés +14% (5 cumuls max). Dès son 2e tour, −3 cumuls au début de chaque tour.",
       "sim": "astaCharge (4924) : +1 par cible distincte, +1 si hasWeak(feu), max 5. battle.js ~1071 : ATQ +14% x cumuls de l'ATQ de base de chaque allié. astaTurn : −3 cumuls à partir du 2e tour.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "ATQ par cumul",
+          "defaut": 0.14,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.cumuls",
+          "lib": "Cumuls max",
+          "defaut": 5,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "talent.perte",
+          "lib": "Cumuls perdus par tour",
+          "defaut": 3,
+          "unite": "cumuls"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -50,7 +136,15 @@
       "jeu": "Engage le combat. 50% de l'ATQ en feu sur tous les ennemis (robustesse 20).",
       "sim": "battle.js ~10144 : techDgt 50% sur tous (TOUT(20)).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.5,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -60,7 +154,21 @@
       "sim": "KITS.asta.turn : Brûlure 3 tours après l'ATQ normale (80 % de chances), DoT = 0,5 × multiplicateur de l'ATQ normale au niveau (nv).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : DoT lié au niveau de l'ATQ normale.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.mult",
+          "lib": "DoT de Brûlure",
+          "defaut": 0.5,
+          "unite": "× DGT de l'ATQ"
+        },
+        {
+          "cle": "a2.duree",
+          "lib": "Durée de la Brûlure",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -69,7 +177,15 @@
       "jeu": "Quand Asta est sur le terrain, DGT de feu de tous les alliés +18%.",
       "sim": "battle.js ~1070 : dmg +0,18 pour tout coup de feu si T(2).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "DGT de feu en plus",
+          "defaut": 0.18,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -124,7 +240,15 @@
       "sim": "a.err = errBase + 0,15 si charge >= 2, recalculé au début du tour d'Asta.",
       "statut": "approche",
       "note": "Le taux n'est mis à jour qu'au début de son tour (le jeu : en continu).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "Régén. d'énergie en plus",
+          "defaut": 0.15,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e5",

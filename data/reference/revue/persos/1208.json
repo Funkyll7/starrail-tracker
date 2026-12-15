@@ -12,7 +12,27 @@
       "jeu": "DGT quantiques = 50 % des PV max de Fu Xuan (55 % à E5) sur un ennemi. +20 énergie, robustesse 10.",
       "sim": "turn : hit max × nv(Normal 0,5), robustesse 10, +1 PC, +20 énergie.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.5,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +42,33 @@
       "sim": "fxConnaissance : tous les alliés, Fu Xuan comprise, reçoivent PV max +6 % de ses PV max (mémorisés avant la boucle), CRIT +12 % (E1 : DGT CRIT +30 %).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : Connaissance aussi sur Fu Xuan.",
-      "source": "texte du jeu 120802"
+      "source": "texte du jeu 120802",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "PV max en plus",
+          "defaut": 0.06,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.mult",
+          "lib": "CRIT en plus",
+          "defaut": 0.12,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.valeur2",
+          "lib": "DGT transférés à Fu Xuan",
+          "defaut": 0.65,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée de la Matrice",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -31,7 +77,27 @@
       "jeu": "100 % des PV max (108 % à E5) sur tous les ennemis, +1 charge de restauration de PV du talent. Énergie 135, +5 énergie, robustesse 20 chacun.",
       "sim": "fuxuanUlt : hit max × nv(Ultra) (+ E6), AOE(20), soins +1 (2 max), A4 soin des autres, énergie = 5.",
       "statut": "exact",
-      "source": "texte du jeu 120803"
+      "source": "texte du jeu 120803",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -41,7 +107,21 @@
       "sim": "Battle.reducSubie : ×(1 − nv 0,18) si Fu Xuan en vie. lose() : si soins > 0 et hp ≤ 50 % : heal 90 % des PV manquants, soins −1.",
       "statut": "exact",
       "note": "Le « pas sur un coup fatal » n'est pas distingué (personne ne tombe sur ce boss).",
-      "source": "texte du jeu 120804"
+      "source": "texte du jeu 120804",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "DGT subis en moins",
+          "defaut": 0.18,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.valeur2",
+          "lib": "Soin (part des PV manquants)",
+          "defaut": 0.9,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -50,7 +130,15 @@
       "jeu": "Barrière 20 s ; à l'entrée en combat, Matrice de prémonition active 2 tours.",
       "sim": "Technique fuxuan (prio 76) : matrice = 2 et Connaissance.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.duree",
+          "lib": "Durée de la Matrice",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -59,7 +147,15 @@
       "jeu": "Matrice active : +20 énergie en plus en utilisant la compétence.",
       "sim": "turn : si matrice > 0 et T(a,1) → +20 énergie.",
       "statut": "exact",
-      "source": "traces-jeu.js"
+      "source": "traces-jeu.js",
+      "params": [
+        {
+          "cle": "a2.energie",
+          "lib": "Énergie en plus",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -68,7 +164,21 @@
       "jeu": "À l'ultime, soigne tous les autres alliés de 5 % des PV max + 133.",
       "sim": "fuxuanUlt : heal max×0,05+133 aux autres.",
       "statut": "exact",
-      "source": "traces-jeu.js"
+      "source": "traces-jeu.js",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "Soin (% des PV max)",
+          "defaut": 0.05,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "a4.valeur2",
+          "lib": "Soin fixe",
+          "defaut": 133,
+          "unite": "PV"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -97,7 +207,15 @@
       "sim": "fxConnaissance : x.cd += 0,3 (alliés autres que Fu Xuan).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : DGT CRIT +30 % aussi sur Fu Xuan (Connaissance).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DGT CRIT en plus",
+          "defaut": 0.3,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -107,7 +225,15 @@
       "sim": "coupFatal : si Matrice active, E2 et pas encore utilisé dans le combat : l'allié frappé reste à 70 % de ses PV max (tous ceux frappés pendant la même action).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : E2 codé (mode rencontre).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "PV récupérés",
+          "defaut": 0.7,
+          "unite": "× PV max"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -126,7 +252,15 @@
       "sim": "apresAttaqueEnnemie : +5 énergie par attaque ennemie touchant un autre allié sous Matrice.",
       "statut": "exact",
       "note": "Une fois par attaque, pas par allié touché.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -145,7 +279,21 @@
       "sim": "battle.js blesser : s.pvPerdus ne compte que si g.matrice > 0 ; fuxuanUlt : +200 % (plafond 120 % PV max) puis s.pvPerdus = 0.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : total enregistré sous Matrice seulement et remis à zéro après l'ultime. Reste : pas de remise à zéro à chaque nouvelle activation (texte ambigu).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Part des PV perdus",
+          "defaut": 2,
+          "unite": "×"
+        },
+        {
+          "cle": "e6.valeur2",
+          "lib": "Plafond",
+          "defaut": 1.2,
+          "unite": "× PV max"
+        }
+      ]
     },
     {
       "cle": "energie",

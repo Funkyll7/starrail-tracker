@@ -1,10 +1,21 @@
 {
-  "version": "1.69.0",
+  "version": "1.70.0",
   "date": "2026-12-15",
   "notes": [
-    "Fiches Kit / Savoir : chiffres de chaque capacité modifiables (291 paramètres sur 20 persos des équipes principales)"
+    "Chiffres modifiables pour les 58 persos du compte (≈ 1 060 paramètres)",
+    "Simulation d'un niveau en moins de 20 s : recherche d'équipes rapide (criblage, voisins limités, confirmation), partie répartie sur tous les cœurs, temps partagé entre les persos pour l'équipement",
+    "Aperçu en direct des meilleures équipes pendant la recherche"
   ],
   "historique": [
+    {
+      "version": "1.70.0",
+      "date": "2026-12-15",
+      "notes": [
+        "Chiffres modifiables pour les 58 persos du compte (≈ 1 060 paramètres)",
+        "Simulation d'un niveau en moins de 20 s : recherche d'équipes rapide (criblage, voisins limités, confirmation), partie répartie sur tous les cœurs, temps partagé entre les persos pour l'équipement",
+        "Aperçu en direct des meilleures équipes pendant la recherche"
+      ]
+    },
     {
       "version": "1.69.0",
       "date": "2026-12-15",

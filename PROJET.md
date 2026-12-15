@@ -1166,6 +1166,14 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - 291 paramètres exposés : Kafka, Cygne noir, Achéron, Pela, Jiaoqiu, Gallagher, Aventurine, Louve Niv. 999, Aha, Yao Guang (155) ; Phaénon / Khaslana, Sunday, Robin, DHPT, Castorice / Aile du néant, Pionnier Souvenir / Mem, Tribbie, Luocha, Ruan Mei, Cérydra (136). Clés « <capacité>.<mult|energie|duree|avance|valeur…> ». Défaut affiché = chiffre de base du code (niveau max sans eidolon) : la simulation, elle, garde le calcul par niveau tant que le champ est vide.
 - Mesure inchangée (MdC 1036 à F = 1 : 4 / 3 / 13), tests propres.
 
+### 1.70.0 — Tous les chiffres modifiables, simulation en moins de 20 s
+- Paramètres PJ() exposés pour les 58 persos du compte (≈ 1 060 au total ; lots C et D : 388 + 385).
+- Vitesse (mesure : niveau de Mémoire du chaos, 2 cœurs, avant 51,5 s à 1 worker / plusieurs minutes en recherche complète ; après 18 s page comprise) :
+  - modes.js chercherPartieMode : criblage des départs en 1 combat, recherche locale en 1 combat avec voisins limités aux 18 persos les plus prometteurs (meilleure note des équipes où ils sont passés), départs les meilleurs d'abord, arrêt à `fin`, confirmation des 12 meilleures en 4 combats. Une partie seule en node : 402 s → 56 s sans limite, meilleure équipe trouvée meilleure qu'avant.
+  - calcul.js simulerMode : budget total BUDGET_MODE_MS = 17,5 s (équipes 60 %, équipement jusqu'à 90 %, simulation finale) ; chaque partie répartie sur plusieurs workers (un départ sur n, champ parts) ; tous les cœurs utilisés (le fil principal attend) ; aperçu en direct (progres.mieux → simmode.js « En cours — meilleures équipes trouvées »).
+  - equipement.js optimiserMembre : tri à tour de rôle cône / relique / planaire ; temps écoulé → pas de croisement, meilleur de chaque liste ; chaque perso reçoit une tranche du temps restant (optimiserMembreMode `tranche`).
+- Profil (node --cpu-prof) : hit() ≈ 22 % du temps propre, le reste éparpillé ; pas d'optimisation locale faite (fichier modifié en parallèle).
+
 ## 9. Limites connues
 ### À vérifier en jeu (valeurs retenues le 2026-12-14, sources contradictoires)
 - Énergie de la compétence d'Asta et de Sampo : 30 au total (6 par coup × 5) gardé.

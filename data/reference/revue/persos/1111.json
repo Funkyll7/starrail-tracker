@@ -12,7 +12,21 @@
       "jeu": "100 % de l'ATQ en DGT physiques à un ennemi (niv. 6/6). Robustesse : 10. Énergie : 20. Donne 1 cumul de Soif de combat.",
       "sim": "battle.js KITS.luka.turn (branche finale) : ATQ × nv(1), 10 de robustesse, +20 énergie, +1 Soif. Utilisée quand Luka a < 2 cumuls et que le boss saigne déjà ou qu'il n'y a pas de PC.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 111101"
+      "source": "texte du jeu + AvatarSkillConfig 111101",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "atq-renforcee",
@@ -22,7 +36,33 @@
       "sim": "turn() : soif −= 2 ; 3 coups à nv(0,2) ATQ (robustesse 3 chacun), Uppercut nv(0,8) (robustesse 8), puis dotFrappe(saignement, 0,85 + E6). +20 énergie, +1 PC. Pas de cumul de Soif gagné.",
       "statut": "approche",
       "note": "Robustesse totale du code : 3 × 3 + 8 = 17 (+3 par coup supplémentaire) au lieu de 20 ; répartition par coup non trouvée dans les données.",
-      "source": "texte du jeu + AvatarSkillConfig 111108"
+      "source": "texte du jeu + AvatarSkillConfig 111108",
+      "params": [
+        {
+          "cle": "atq-renforcee.mult",
+          "lib": "Multiplicateur (chaque coup)",
+          "defaut": 0.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.mult2",
+          "lib": "Multiplicateur (Uppercut)",
+          "defaut": 0.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.valeur",
+          "lib": "DGT du Saignement déclenchés",
+          "defaut": 0.85,
+          "unite": "× DGT initiaux"
+        },
+        {
+          "cle": "atq-renforcee.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -32,7 +72,33 @@
       "sim": "turn() : si le boss ne saigne pas et PC dispo : ATQ × nv(1,2), 20 de robustesse, Saignement posé en s.dots (mult nv(3,38) × ATQ, 3 tours : le plafond est supposé atteint sur le boss), +1 Soif (+1 en E2 si Faiblesse physique), +30 énergie.",
       "statut": "approche",
       "note": "Le saignement est toujours posé (100 % de chances, sans test de RÉS aux effets) ; la compétence n'est relancée que quand le saignement est terminé.",
-      "source": "texte du jeu + AvatarSkillConfig 111102"
+      "source": "texte du jeu + AvatarSkillConfig 111102",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "Saignement (DGT par tour)",
+          "defaut": 3.38,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée du Saignement",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -42,7 +108,33 @@
       "sim": "lukaUlt : +2 Soif, g.lukaVuln = 3 (vulnérabilité +nv(0,2) sur le boss), ATQ × nv(3,3), 30 de robustesse, énergie remise à 5.",
       "statut": "approche",
       "note": "La vulnérabilité dure 3 tours de Luka (décomptés à son tour) et non 3 tours de la cible ; sans test de chance.",
-      "source": "texte du jeu + AvatarSkillConfig 111103"
+      "source": "texte du jeu + AvatarSkillConfig 111103",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 3.3,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "DGT subis en plus",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée des DGT subis en plus",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.cumuls",
+          "lib": "Cumuls de Soif de combat gagnés",
+          "defaut": 2,
+          "unite": "cumuls"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -61,7 +153,15 @@
       "sim": "TECHNIQUES.luka (l. 10136) : techDgt 50 % ATQ sur le boss (20 de robustesse), Saignement posé, +1 Soif.",
       "statut": "approche",
       "note": "Le jeu vise un ennemi au hasard ; le code vise le boss.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.5,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -81,7 +181,15 @@
       "sim": "lukaSoif : gain(a, 3 × cumuls réellement gagnés) (RTE appliquée).",
       "statut": "approche",
       "note": "Le jeu donne +3 par cumul obtenu ; le code ne compte que ceux qui ne dépassent pas le maximum de 4. À vérifier : le texte ne précise pas ce cas.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.energie",
+          "lib": "Énergie par cumul de Soif gagné",
+          "defaut": 3,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -90,7 +198,15 @@
       "jeu": "Avec l'ATQ renforcée, chaque Direct du droit a 50 % de chances fixes de lancer 1 coup de plus (pas de récursion).",
       "sim": "turn() : 3 tirages à 50 % ajoutent chacun un coup de 20 % ATQ.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.chance",
+          "lib": "Chance de coup supplémentaire",
+          "defaut": 0.5,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -108,7 +224,15 @@
       "jeu": "Quand Luka entre en action et que la cible saigne : DGT +15 % pendant 2 tours.",
       "sim": "turn() : buffs.lukaE1 = 2 si le boss saigne ; +15 % de DGT (l. 1076).",
       "statut": "exact",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DGT contre une cible qui saigne",
+          "defaut": 0.15,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -117,7 +241,15 @@
       "jeu": "+1 cumul de Soif quand la compétence touche un ennemi à Faiblesse physique.",
       "sim": "lukaSoif(1 + 1) si hasWeak(boss, phys).",
       "statut": "exact",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "e2.cumuls",
+          "lib": "Cumul de Soif en plus",
+          "defaut": 1,
+          "unite": "cumuls"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -135,7 +267,15 @@
       "jeu": "ATQ +5 % par cumul de Soif (4 max).",
       "sim": "hit() l. 1077 : ATQ de base × 5 % × cumuls actuels.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "ATQ par cumul de Soif",
+          "defaut": 0.05,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -154,7 +294,15 @@
       "sim": "KITS.luka.turn : s.dotFrappe(d, nv(0,85) + 0,08 × coups) à l'ATQ renforcée (3 coups, jusqu'à 6 avec A6).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : +8 % par Direct du droit (et non +8 % une seule fois).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "DGT du Saignement par coup supplémentaire",
+          "defaut": 0.08,
+          "unite": "× DGT initiaux"
+        }
+      ]
     },
     {
       "cle": "energie",

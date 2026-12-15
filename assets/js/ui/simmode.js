@@ -58,7 +58,10 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null) {
         mode: modeId, saison, niv: etage, difficulte: etat.difficulte,
         personnages: persosPourCalcul(ctx.compte), DATA: { ennemis, capacites, calage, corruption, boss, ia },
         inventaire: ctx.compte.inventaireCones(trouverCone),
-      }, (p) => prog.maj(p.total ? p.fait / p.total : 0, `${p.etape ? `${p.etape} : ` : ""}${p.fait || 0} / ${p.total || "?"}`));
+      }, (p) => {
+        prog.maj(p.total ? p.fait / p.total : 0, `${p.etape ? `${p.etape} : ` : ""}${p.fait || 0} / ${p.total || "?"}${Number.isFinite(p.restant) ? ` · ${Math.ceil(p.restant / 1000)} s` : ""}`);
+        if (p.mieux) apercu(p.mieux);
+      });
       etat.res[cleRes(modeId, saison, etage, etat.difficulte)] = { ...res, calage };
       afficher();
     } catch (e) {
@@ -68,7 +71,17 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null) {
       prog.el.hidden = true;
     }
   };
+  // Aperçu en direct pendant la recherche : la meilleure équipe trouvée jusqu'ici pour chaque partie.
+  const direct = h("div", { class: "apercu-direct", hidden: true });
+  const apercu = (mieux) => {
+    direct.hidden = false;
+    vider(direct).append(h("small", { class: "aide" }, "En cours — meilleures équipes trouvées pour l'instant"),
+      ...Object.values(mieux).sort((a, b) => a.k - b.k).map((m) => h("div", { class: "apercu-ligne" },
+        h("b", {}, parties.length > 1 ? `${m.k + 1}.` : ""),
+        ...m.membres.map((id) => { const p = ctx.compte.personnages[id]; return h("span", { class: "apercu-perso", title: p ? p.nom : id }, p ? imgPerso(p, "icon", "apercu-img") : null, h("small", {}, p ? nomPerso(ctx.compte, id) : id)); }))));
+  };
   const afficher = () => {
+    direct.hidden = true;
     vider(resultat);
     const r = etat.res[cleRes(modeId, saison, etage, etat.difficulte)];
     if (r) resultat.append(...[bandeauScenario(ctx.compte), rendreResultat(ctx, modeId, etage, r)].filter(Boolean));
@@ -77,7 +90,7 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null) {
     h("h3", {}, "Simulation"),
     h("p", { class: "aide" }, `${parties.length} équipe${parties.length > 1 ? "s" : ""} nécessaire${parties.length > 1 ? "s" : ""} (une par ${modeId === "arbitrage" ? "combat" : "moitié"}${etat.difficulte === "stellaire" && modeId !== "arbitrage" ? ", nœud supplémentaire compris" : ""}), sans perso en double. Techniques lancées, points de compétence façon combat auto.`),
     blocScenario(ctx, () => { etat.res = {}; ctx.rafraichir(); }),
-    h("div", { class: "options" }, forcee ? null : diff, lancer), prog.el, resultat);
+    h("div", { class: "options" }, forcee ? null : diff, lancer), prog.el, direct, resultat);
   afficher();
   return sec;
 }

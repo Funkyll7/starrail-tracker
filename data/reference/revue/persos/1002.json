@@ -13,7 +13,27 @@
       "sim": "KITS.danheng.turn, branche sans PC : s.hit(a.atk × nv(a, 1, \"Normal\"), vent, boss, robustesse 10), PÉN de RÉS du talent si prête, CRIT +12 % (E1), DGT +40 % si boss ralenti (A6), gagnePC(), énergie +20.",
       "statut": "exact",
       "note": "Le code ne joue l'ATQ normale que s'il n'y a plus de PC.",
-      "source": "AvatarSkillConfig 100201 (SPBase 20, StanceDamageDisplay 10)"
+      "source": "AvatarSkillConfig 100201 (SPBase 20, StanceDamageDisplay 10)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -23,7 +43,33 @@
       "sim": "turn : dépense 1 PC, coup nv(a, 2.6, \"BPSkill\"), robustesse 20, puis tirage s.rand() < taux CRIT (+12 % si E1) → s.g.lent = 2. Le ralentissement fait baisser la VIT du boss de 10 % (+8 % avec E6) pendant 2 tours du boss (battle.js ligne ~1812).",
       "statut": "approche",
       "note": "(1) Le ralentissement vaut 10 % dans le code, 12 % dans le jeu (params [2.6, 0.12, 2, 1]). (2) Le tirage de CRIT du ralentissement est indépendant du CRIT réel du coup (même probabilité, pas la même issue). (3) Le même état g.lent sert à Welt : l'E6 de Dan Heng (+8 %) s'applique aussi aux ralentissements de Welt.",
-      "source": "AvatarSkillConfig 100202 ; texte du jeu"
+      "source": "AvatarSkillConfig 100202 ; texte du jeu",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "Ralentissement (VIT −)",
+          "defaut": 0.12,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée du ralentissement",
+          "defaut": 2,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -33,7 +79,33 @@
       "sim": "dhUltSimple : énergie = 5, coup nv(a, 4, \"Ultra\") + nv(a, 1.2, \"Ultra\") si g.lent > 0 (donc 520 % au total), robustesse 30, PÉN de RÉS du talent, CRIT +12 % (E1), mom(), tribbieFua().",
       "statut": "exact",
       "note": "Le +120 % est ajouté au multiplicateur (400 % + 120 % = 520 %). Le surplus d'énergie est perdu (energy = 5).",
-      "source": "AvatarSkillConfig 100203 (params [4, 1.2])"
+      "source": "AvatarSkillConfig 100203 (params [4, 1.2])",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult2",
+          "lib": "Multiplicateur en plus si ralenti",
+          "defaut": 1.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 30,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -43,7 +115,21 @@
       "sim": "battle.js cibler() (ligne ~1954) : si l'allié ciblé est Dan Heng (et pas lui-même) et cdTalent = 0 : penPrete = true, cdTalent = 2 (1 avec E2) ; décompté à chaque tour de Dan Heng. dhPen consomme la PÉN nv(a, 0.36, \"Talent\") à la prochaine attaque.",
       "statut": "exact",
       "note": "Ne joue que si un allié le cible (Sunday, Bronya, etc.).",
-      "source": "AvatarSkillConfig 100204 ; texte du jeu"
+      "source": "AvatarSkillConfig 100204 ; texte du jeu",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "PÉN de RÉS",
+          "defaut": 0.36,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.duree",
+          "lib": "Recharge",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -52,7 +138,21 @@
       "jeu": "Après la technique, ATQ +40 % pendant 3 tours au début du combat suivant.",
       "sim": "TECHNIQUES.danheng : techTempo(s, u, \"atkPct\", 0.4, 3).",
       "statut": "exact",
-      "source": "AvatarSkillConfig 100207 (params [0.4, 3])"
+      "source": "AvatarSkillConfig 100207 (params [0.4, 3])",
+      "params": [
+        {
+          "cle": "technique.valeur",
+          "lib": "ATQ +",
+          "defaut": 0.4,
+          "unite": "fraction"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -82,7 +182,15 @@
       "sim": "Branche ATQ normale : dmg_bonus 0,4 si g.lent > 0 et T(a, 3).",
       "statut": "exact",
       "note": "g.lent compte aussi les ralentissements d'autres sources (Welt).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT supplémentaires",
+          "defaut": 0.4,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "mineures",

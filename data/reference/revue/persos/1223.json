@@ -11,7 +11,21 @@
       "jeu": "Foudre 100 % ATQ sur 1 ennemi (niv. 6 ; 110 % avec E5). Énergie +20. Robustesse 30 (10 simulateur).",
       "sim": "battle.js KITS.moze.turn : sans PC, hit(1,00 × ATQ, rob. 10, kind \"basic\"), +1 PC, +20 énergie.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -21,7 +35,27 @@
       "sim": "turn : depensePC ; hit 1,5 × ATQ (rob. 20) ; g.proie = 1 (Proie jusqu'à charge 0) ; a.charge += 9 ; +30 énergie ; Moze en Retrait (av = ∞, ne joue plus, ult possible). Sans autre allié en état de combattre : pas de compétence, Proie dissipée, ATQ normale.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : charge de 9 points, Proie jusqu'à charge 0 (et non 3 tours), plus de suivis immédiats, Retrait modélisé par un tour supprimé, condition « seul sur le terrain ». Reste : le Retrait ne protège pas Moze de l'aggro (déjà non ciblé ici par avance d'action infinie seulement).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.5,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.cumuls",
+          "lib": "Points de charge de la Proie",
+          "defaut": 9,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -31,7 +65,21 @@
       "sim": "mozeUlt : énergie → 5, hit 2,7 × ATQ (rob. 30, kind ult, commeFua si A6), E4 : buffs.mozeE4 = 2, puis mozeSuivi (160 %, E6 ×1,25, +10 énergie, A2) sans consommer de charge.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : l'ultime lance désormais l'ATQ de suivi du talent. Reste : relance sur un ennemi aléatoire si la cible est vaincue : sans objet (boss).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2.7,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie rendue",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -41,7 +89,33 @@
       "sim": "hit() : attaque alliée sur le boss Proie → mozeAttaqueAllie : DGT additionnels 30 % ATQ (niveau), charge −1, E1 +2 énergie ; tous les 3 points consommés : mozeSuivi (160 %, +10 énergie) ; charge 0 → mozeDissipe.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : charge, DGT additionnels par attaque alliée, suivi tous les 3 points, +10 énergie par suivi, dissipation à charge 0, Retrait. Reste : Moze reste ciblable par l'aggro (non modélisé).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur de l'ATQ de suivi",
+          "defaut": 1.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "DGT additionnels par attaque alliée",
+          "defaut": 0.3,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie du suivi",
+          "defaut": 10,
+          "unite": "énergie"
+        },
+        {
+          "cle": "talent.cumuls",
+          "lib": "Points de charge consommés par suivi",
+          "defaut": 3,
+          "unite": "cumuls"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -50,7 +124,21 @@
       "jeu": "Furtivité 20 s ; s'il engage le combat en attaquant des ennemis furtifs, DGT +30 % pendant 2 tours.",
       "sim": "TECHNIQUES.moze : techTempo(dmg +0,3, 2 tours).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.valeur",
+          "lib": "DGT en plus",
+          "defaut": 0.3,
+          "unite": "fraction"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -70,7 +158,21 @@
       "sim": "mozeDissipe : action avancée de 20 % à la dissipation (T(2)) ; make : ×0,7 au début de vague.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : avance de 20 % à la dissipation du Retrait ajoutée.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.avance",
+          "lib": "Avance d'action à la dissipation",
+          "defaut": 0.2,
+          "unite": "avance (1 = 100 %)"
+        },
+        {
+          "cle": "a4.valeur",
+          "lib": "Avance d'action au début de la vague",
+          "defaut": 0.3,
+          "unite": "avance (1 = 100 %)"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -79,7 +181,15 @@
       "jeu": "L'ultime compte comme une ATQ de suivi. La Proie subit +25 % de DGT des ATQ de suivi.",
       "sim": "mozeUlt : commeFua = T(3) ; hit() l.799 : vulnProie 0,25 pour kind fua / commeFua quand g.proie > 0.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT subis par la Proie en plus (suivi)",
+          "defaut": 0.25,
+          "unite": "DGT subis"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -98,7 +208,21 @@
       "sim": "make : +20 énergie × (1 + RÉG) ; +2 énergie à chaque DGT additionnel de 30 % (mozeAttaqueAllie).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : +2 énergie par DGT additionnel du talent.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.energie",
+          "lib": "Énergie de départ",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "e1.valeur",
+          "lib": "Énergie par DGT additionnel",
+          "defaut": 2,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -108,7 +232,15 @@
       "sim": "hit() l.798 : cd +0,4 si g.proie > 0, pour tous les coups.",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : Retrait : Moze n'est plus ciblable par les attaques ennemies tant que la Proie existe (cibles()). E2 « tous les alliés » : non vérifié.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "DGT CRIT en plus contre la Proie",
+          "defaut": 0.4,
+          "unite": "DGT CRIT"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -126,7 +258,15 @@
       "jeu": "DGT de Moze +30 % 2 tours à l'utilisation de l'ultime.",
       "sim": "mozeUlt : buffs.mozeE4 = 2 ; hit() l.800.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "DGT en plus après l'ultime",
+          "defaut": 0.3,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -145,7 +285,15 @@
       "sim": "mozeSuivi : ×1,25 pour tous les suivis, y compris celui de l'ultime.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : appliqué au suivi de l'ultime.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Multiplicateur de l'ATQ de suivi",
+          "defaut": 1.25,
+          "unite": "×"
+        }
+      ]
     },
     {
       "cle": "energie",

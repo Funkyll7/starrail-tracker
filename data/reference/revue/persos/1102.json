@@ -13,7 +13,21 @@
       "sim": "battle.js KITS.seele / seeleCompetence / seeleUlt.turn : ATQ × nv(1) en quantique sur le bras R (ou le boss si R est brisé), 10 de robustesse, +20 énergie, avanceBasique = 0,2 (trace A6).",
       "statut": "exact",
       "note": "Choisie seulement quand il n'y a plus de point de compétence.",
-      "source": "texte du jeu + AvatarSkillConfig 110201"
+      "source": "texte du jeu + AvatarSkillConfig 110201",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -23,7 +37,33 @@
       "sim": "seeleCompetence : renforcée nv(3,6 ; BPSkill) (E3 : 396 %), d'origine nv(2,2) ; VIT +25 %.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : multiplicateur renforcé selon le niveau.",
-      "source": "texte du jeu (compétence 1110202)"
+      "source": "texte du jeu (compétence 1110202)",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 3.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "VIT en plus",
+          "defaut": 0.25,
+          "unite": "× VIT de base"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp-origine",
@@ -43,7 +83,21 @@
       "sim": "seeleUlt : renforcée nv(7,2 ; Ultra) (E5 : 792 %), d'origine nv(4,25) ; état renforcé.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : multiplicateur renforcé selon le niveau.",
-      "source": "texte du jeu (ultime 1110203)"
+      "source": "texte du jeu (ultime 1110203)",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 7.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée de l'état renforcé",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -53,7 +107,15 @@
       "sim": "Bonus +80 % de DGT (nv Talent) lu dans le calcul de dégâts (l. 808-810) tant que buffs.renf > 0. Élimination, état renforcé par élimination et tour supplémentaire : non simulés (seul le boss est tué, à la fin).",
       "statut": "approche",
       "note": "Le bonus de DGT existe via l'ultime et la technique ; le déclenchement par élimination n'existe pas (aucun ennemi n'est éliminé avant la fin du combat).",
-      "source": "texte du jeu (talent 1110204)"
+      "source": "texte du jeu (talent 1110204)",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "DGT en plus (état renforcé)",
+          "defaut": 0.8,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -63,7 +125,15 @@
       "sim": "TECHNIQUES.seele : état renforcé + techDgt 360 % (nv) quantique sur un ennemi aléatoire, cr_bonus 1 (coup critique à coup sûr).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : DGT de la technique renforcée ajoutés.",
-      "source": "texte du jeu (technique 1110207)"
+      "source": "texte du jeu (technique 1110207)",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 3.6,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -73,7 +143,21 @@
       "sim": "kill() (l. 1906) : 3 cumuls à +50 % de DGT. Sans effet en pratique : aucun ennemi n'est éliminé avant la fin.",
       "statut": "approche",
       "note": "Codée mais jamais déclenchée (RAISON_SANS_EFFET.seele).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "DGT par cumul",
+          "defaut": 0.5,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a2.cumuls",
+          "lib": "Cumuls max",
+          "defaut": 3,
+          "unite": "cumuls"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -83,7 +167,15 @@
       "sim": "hit() l. 923 : +0,25 si renforcée, +0,20 sinon, tant que buffs.renf > 0.",
       "statut": "exact",
       "note": "Version d'origine du code : 20 % (le texte actuel dit 25 %).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "PÉN de RÉS quantique",
+          "defaut": 0.25,
+          "unite": "PÉN de RÉS"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -92,7 +184,15 @@
       "jeu": "Après l'ATQ normale, l'action suivante de Seele est avancée de 20 %.",
       "sim": "avanceBasique = 0,2 → av −20 % après l'ATQ normale (l. 2305).",
       "statut": "exact",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "a6.avance",
+          "lib": "Avance d'action après l'ATQ normale",
+          "defaut": 0.2,
+          "unite": "avance (1 = 100 %)"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -110,7 +210,15 @@
       "jeu": "Chances de coup critique +15 % contre un ennemi à 80 % de PV ou moins.",
       "sim": "hit() l. 810 : cr +0,15 si les PV du boss ≤ 80 %.",
       "statut": "exact",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "Taux CRIT en plus",
+          "defaut": 0.15,
+          "unite": "CRIT"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -119,7 +227,15 @@
       "jeu": "Le bonus de VIT de la compétence se cumule jusqu'à 2 fois.",
       "sim": "seeleCompetence : max 2 cumuls de +25 % de la VIT de base.",
       "statut": "exact",
-      "source": "texte du jeu (persos.json)"
+      "source": "texte du jeu (persos.json)",
+      "params": [
+        {
+          "cle": "e2.cumuls",
+          "lib": "Cumuls de VIT max",
+          "defaut": 2,
+          "unite": "cumuls"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -159,7 +275,15 @@
       "sim": "s.g.papillons = 1 après l'ultime, papillonsDgt = 15 % des DGT de l'ultime ; chaque attaque sur le boss en retire autant (l. 1313-1314) ; compte à rebours à chaque tour du boss.",
       "statut": "approche",
       "note": "Les DGT ajoutés sont retirés du total tels quels (sans crit ni bonus de l'allié).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "DGT de la Volée de papillons",
+          "defaut": 0.15,
+          "unite": "× DGT d'ultime"
+        }
+      ]
     },
     {
       "cle": "energie",

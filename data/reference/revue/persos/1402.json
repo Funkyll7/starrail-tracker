@@ -12,7 +12,27 @@
       "jeu": "DGT de foudre = 100% de l'ATQ d'Aglaé sur un ennemi (niv. 6). Énergie +20. Robustesse retirée : 10. Rapporte 1 point de compétence.",
       "sim": "battle.js KITS.aglaea.turn (dernier else) : 1 coup à 100% (nv(a,1,\"Normal\")), robustesse 10, +1 PC, +20 énergie. Le coup pose Point de couture si la Costumière est là.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 140201 (SPBase 20, robustesse 10)"
+      "source": "texte du jeu + AvatarSkillConfig 140201 (SPBase 20, robustesse 10)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "atq-renforcee",
@@ -22,7 +42,33 @@
       "sim": "battle.js KITS.aglaea.turn (branche a.posture) : deux hit() (Aglaé puis Costumière) à 200% / 90% adjacents avec l'ATQ + bonus de la trace A2, robustesse 20 sur la cible et 10 sur les adjacents (portée par le coup d'Aglaé), pas de PC, +20 énergie. Bonus E6 appliqué sur les deux coups.",
       "statut": "exact",
       "note": "Le coup de la Costumière dans l'ATQ conjointe ne lui donne aucun cumul de VIT (voir E4 et Costumière).",
-      "source": "texte du jeu + AvatarSkillConfig 140208 (robustesse 20), https://www.prydwen.gg/star-rail/characters/aglaea"
+      "source": "texte du jeu + AvatarSkillConfig 140208 (robustesse 20), https://www.prydwen.gg/star-rail/characters/aglaea",
+      "params": [
+        {
+          "cle": "atq-renforcee.mult",
+          "lib": "Multiplicateur (cible)",
+          "defaut": 2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 0.9,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq-renforcee.robustesse",
+          "lib": "Robustesse retirée (cible)",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -32,7 +78,21 @@
       "sim": "KITS.aglaea.turn : invocation ou soin de la Costumière (50 % PV max, nv) ; énergie +20.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : énergie 20 au lieu de 30 ; soin selon le niveau.",
-      "source": "texte du jeu + AvatarSkillConfig 140202 (SPBase 20)"
+      "source": "texte du jeu + AvatarSkillConfig 140202 (SPBase 20)",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "Soin de la Costumière",
+          "defaut": 0.5,
+          "unite": "× PV max"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -42,7 +102,21 @@
       "sim": "battle.js aglaeUlt (5124) : énergie remise à 5, invocation/soin complet, a.posture = true, VIT +15% × cumuls × VIT de base (aglaeVitPosture, 0,15 en dur), unité « compteag » VIT 100 (av = 100, remise à 100 à chaque ultime), Aglaé agit tout de suite (a.av = 0). costuDisparait retire la Posture et le compte à rebours. Immunité aux contrôles non modélisée (sans objet).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : bonus de VIT de Posture selon le niveau de l'ultime (nv 0,15).",
-      "source": "texte du jeu, AvatarSkillConfig 140203 (SPNeed 350, SPBase 5)"
+      "source": "texte du jeu, AvatarSkillConfig 140203 (SPNeed 350, SPBase 5)",
+      "params": [
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "VIT par cumul",
+          "defaut": 0.15,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -52,7 +126,33 @@
       "sim": "battle.js invoquerCostu (5081) : VIT 0,35 × VIT d'Aglaé, PV nv(0,66)×PV max + 720, aggro 100, ciblable. battle.js ~1355 : si Aglaé attaque avec la Costumière présente, DGT additionnels 30% si la cible est déjà marquée, puis g.couture = cette cible (une seule marque).",
       "statut": "approche",
       "note": "À confirmer en jeu : le simulateur ne déclenche pas les DGT additionnels sur l'attaque qui pose la marque (seule la 2e attaque sur la même cible les déclenche). Le texte FR ne tranche pas. Seules les attaques d'Aglaé posent/consomment la marque ; celles de la Costumière non.",
-      "source": "texte du jeu ; ordre de pose non trouvé de façon certaine (prydwen ne le précise pas)"
+      "source": "texte du jeu ; ordre de pose non trouvé de façon certaine (prydwen ne le précise pas)",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "DGT additionnels (Point de couture)",
+          "defaut": 0.3,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "PV de la Costumière",
+          "defaut": 0.66,
+          "unite": "× PV max d'Aglaé"
+        },
+        {
+          "cle": "talent.valeur2",
+          "lib": "PV de la Costumière (fixe)",
+          "defaut": 720,
+          "unite": "PV"
+        },
+        {
+          "cle": "talent.vit",
+          "lib": "VIT de la Costumière",
+          "defaut": 0.35,
+          "unite": "× VIT d'Aglaé"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -62,7 +162,21 @@
       "sim": "TECHNIQUES.aglaea : invoquerCostu (avancée 100 %), +30 énergie, 100 % ATQ sur tous, Point de couture sur une cible aléatoire.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : Costumière invoquée par la technique.",
-      "source": "texte du jeu + AvatarSkillConfig 140207"
+      "source": "texte du jeu + AvatarSkillConfig 140207",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "technique.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "memo-comp",
@@ -71,7 +185,27 @@
       "jeu": "La Costumière inflige 110% de son ATQ à un ennemi et 66% aux adjacents (niv. 6). Robustesse 10 (+5 adjacents d'après prydwen). Lancée automatiquement à son tour, de préférence sur l'ennemi sous Point de couture.",
       "sim": "battle.js KITS.costumiere.turn : ATQ de la Costumière recopiée d'Aglaé (+ bonus A2 en Posture), 110% sur le boss, 66% sur adjacents, robustesse 10 / 5. Cible toujours le boss.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarServantSkillConfig 1140201 ; la copie de l'ATQ/CC d'Aglaé n'est pas confirmée par une source (non trouvé)"
+      "source": "texte du jeu + AvatarServantSkillConfig 1140201 ; la copie de l'ATQ/CC d'Aglaé n'est pas confirmée par une source (non trouvé)",
+      "params": [
+        {
+          "cle": "memo-comp.mult",
+          "lib": "Multiplicateur (cible)",
+          "defaut": 1.1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "memo-comp.mult2",
+          "lib": "Multiplicateur (adjacents)",
+          "defaut": 0.66,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "memo-comp.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "memo-talent",
@@ -81,7 +215,27 @@
       "sim": "battle.js costuVit (5098) : +55 de VIT par cumul (nv MemospriteTalent), max 6 (7 avec E4), seulement après son tour si une marque existe. Avancée 100% : c.av = 0. Disparition : s.gain(a, 20) (costuDisparait).",
       "statut": "approche",
       "note": "Le cumul est accordé si une marque existe sur n'importe quelle cible (g.couture), alors que la Costumière frappe toujours le boss : sans conséquence tant que la marque est sur le boss. Aucun cumul pendant l'ATQ conjointe.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "memo-talent.valeur",
+          "lib": "VIT par cumul",
+          "defaut": 55,
+          "unite": "VIT"
+        },
+        {
+          "cle": "memo-talent.cumuls",
+          "lib": "Cumuls max",
+          "defaut": 6,
+          "unite": "cumuls"
+        },
+        {
+          "cle": "memo-talent.energie",
+          "lib": "Énergie à la disparition",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -90,7 +244,21 @@
       "jeu": "En Posture de suprématie, l'ATQ d'Aglaé et de la Costumière augmente de 720% de la VIT d'Aglaé + 360% de la VIT de la Costumière.",
       "sim": "battle.js aglaeAtkPosture (5068) : (a.atk + 7,2 × VIT d'Aglaé + 3,6 × VIT de la Costumière), ajouté aux deux coups de l'ATQ conjointe et au coup de la Costumière.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.mult",
+          "lib": "ATQ + × VIT d'Aglaé",
+          "defaut": 7.2,
+          "unite": "×"
+        },
+        {
+          "cle": "a2.mult2",
+          "lib": "ATQ + × VIT de la Costumière",
+          "defaut": 3.6,
+          "unite": "×"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -127,7 +295,21 @@
       "sim": "hit() : vulnérabilité +15 % seulement sur la cible marquée ; +20 énergie à chaque attaque d'Aglaé / de la Costumière sur la cible marquée.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : +20 énergie par attaque sur la cible marquée ; vulnérabilité restreinte.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DGT subis en plus",
+          "defaut": 0.15,
+          "unite": "fraction"
+        },
+        {
+          "cle": "e1.energie",
+          "lib": "Énergie par attaque",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -137,7 +319,21 @@
       "sim": "battle.js ~1101 + debutTour (~2216) : e2Act +1 au début de chaque tour d'Aglaé ou de la Costumière (3 max), remis à 0 au début du tour d'un autre allié (hors mnémesprit). DÉF ignorée = 14% × cumuls.",
       "statut": "approche",
       "note": "La remise à zéro se fait au début du tour d'un autre allié et non quand il utilise une capacité (un ultime hors tour n'efface pas la marque).",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "DÉF ignorée par cumul",
+          "defaut": 0.14,
+          "unite": "fraction"
+        },
+        {
+          "cle": "e2.cumuls",
+          "lib": "Cumuls max",
+          "defaut": 3,
+          "unite": "cumuls"
+        }
+      ]
     },
     {
       "cle": "e3",

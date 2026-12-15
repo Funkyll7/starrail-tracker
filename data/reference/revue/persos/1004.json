@@ -12,7 +12,21 @@
       "jeu": "100 % de l'ATQ (110 % à E3) imaginaire sur un ennemi. +20 énergie, robustesse 10.",
       "sim": "turn sans PC : hit 100 %, robustesse 10, talent, trace Jugement (80 % du multiplicateur), +1 PC, +20 énergie.",
       "statut": "exact",
-      "source": "texte du jeu 1100401"
+      "source": "texte du jeu 1100401",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -22,7 +36,33 @@
       "sim": "turn : n = 5 (3 si version d'origine) + 1 (E6) frappes de 72 %, robustesse 10 puis 5 ; ralentissement g.lent = 2 sur le boss seulement (appliqueSi 0,75 + 0,35 à E4) ; talent à chaque frappe sur le boss ; +30 énergie.",
       "statut": "approche",
       "note": "Énergie fixée à 30 quelle que soit E6 (6e frappe : +6 possible, non vérifié). Ralentissement et talent suivis seulement sur le boss. Robustesse des frappes suivantes non confirmée.",
-      "source": "texte du jeu 1100402 + AvatarSkillConfig"
+      "source": "texte du jeu 1100402 + AvatarSkillConfig",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur par coup",
+          "defaut": 0.72,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.coups",
+          "lib": "Nombre de coups",
+          "defaut": 5,
+          "unite": "coups"
+        },
+        {
+          "cle": "comp.chance",
+          "lib": "Chance de Ralentissement",
+          "defaut": 0.75,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "Ralentissement de VIT",
+          "defaut": 0.1,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -32,7 +72,33 @@
       "sim": "weltUlt : 150 % sur tous, Emprisonnement (retard 12 %), Apesanteur 2 tours : DÉF −40 %, VIT −5 %, et chaque attaque sur le boss retarde son action de 4 % (8 fois par tour de boss au plus : g.apesRetards).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : retard de 4 % par attaque en Apesanteur ajouté.",
-      "source": "texte du jeu 1100403"
+      "source": "texte du jeu 1100403",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.5,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.avance",
+          "lib": "Retard de l'action de l'ennemi",
+          "defaut": 0.12,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie gagnée en plus",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée de l'Apesanteur",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -42,7 +108,15 @@
       "sim": "weltTalent : DGT additionnels si le boss est ralenti (bossRalenti : Ralentissement, Emprisonnement, Apesanteur, bugVit) ; renforcé : 100 % (nv niveau).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : tous les ralentissements testés ; niveau du talent renforcé.",
-      "source": "texte du jeu 1100404"
+      "source": "texte du jeu 1100404",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur du DGT additionnel",
+          "defaut": 1,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -51,7 +125,15 @@
       "jeu": "Dimension 15 s ; Emprisonnement 1 tour (100 % de base) à l'entrée : action retardée de 20 %, VIT −10 %.",
       "sim": "Technique welt : g.prison = 1, boss.av + 20 %.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.avance",
+          "lib": "Retard de l'action de l'ennemi",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -61,7 +143,21 @@
       "sim": "hit() : owner.apesN +1 par attaque de cet allié sur le boss en Apesanteur (10 max), +10 % DGT par cumul pour cet allié ; remis à 0 à la fin de l'Apesanteur (bossTurn).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : cumuls par allié et remise à zéro (avant : compteur global jamais remis à zéro).",
-      "source": "traces-jeu.js 1004101"
+      "source": "traces-jeu.js 1004101",
+      "params": [
+        {
+          "cle": "a2.energie",
+          "lib": "Énergie de départ en plus",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "a2.valeur",
+          "lib": "DGT des alliés par cumul d'Apesanteur",
+          "defaut": 0.1,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -71,7 +167,21 @@
       "sim": "add() : 1 hit de ATQ × 0,8 × 1 (normale) ; ATQ × 1,2 × (0,72 × nb de frappes) (compétence).",
       "statut": "approche",
       "note": "Pour la compétence le code prend le multiplicateur TOTAL (5 × 72 % = 360 %, soit 432 % ajoutés). Si le texte vise le multiplicateur d'une frappe (72 %), l'ajout serait de 86 %. À confirmer en jeu. Voir écarts 4.",
-      "source": "traces-jeu.js 1004102"
+      "source": "traces-jeu.js 1004102",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "DGT additionnels après l'ATQ normale",
+          "defaut": 0.8,
+          "unite": "× multiplicateur"
+        },
+        {
+          "cle": "a4.valeur2",
+          "lib": "DGT additionnels après la compétence",
+          "defaut": 1.2,
+          "unite": "× multiplicateur"
+        }
+      ]
     },
     {
       "cle": "a6",
@@ -80,7 +190,21 @@
       "jeu": "Efficacité des effets > 40 % : ATQ +20 % par tranche de 10 % au-delà, 80 % max. À l'ultime : +5 énergie.",
       "sim": "make : atk += min(0,8, floor((EHR − 0,4) × 10) × 0,2) × ATQ de base ; ultime +5.",
       "statut": "exact",
-      "source": "traces-jeu.js 1004103"
+      "source": "traces-jeu.js 1004103",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "ATQ par tranche de 10 % de chances d'app.",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "a6.max",
+          "lib": "ATQ maximum",
+          "defaut": 0.8,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -99,7 +223,21 @@
       "sim": "e1Renf = 2 ; add() : ATQ × mult × (0,5 ou 0,8).",
       "statut": "approche",
       "note": "Même question de multiplicateur total que A4 pour la compétence.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DGT additionnels (ATQ normale)",
+          "defaut": 0.5,
+          "unite": "× multiplicateur"
+        },
+        {
+          "cle": "e1.valeur2",
+          "lib": "DGT additionnels (compétence)",
+          "defaut": 0.8,
+          "unite": "× multiplicateur"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -108,7 +246,15 @@
       "jeu": "Talent déclenché : +3 énergie.",
       "sim": "weltTalent : +3 énergie.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.energie",
+          "lib": "Énergie par DGT additionnel",
+          "defaut": 3,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -127,7 +273,15 @@
       "sim": "0,75 + 0,35 = 1,10 (additif).",
       "statut": "approche",
       "note": "Lecture additive ; une lecture multiplicative donnerait 1,0125. Sans effet de plafond.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.chance",
+          "lib": "Chance de Ralentissement en plus",
+          "defaut": 0.35,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e5",

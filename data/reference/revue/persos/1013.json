@@ -12,7 +12,27 @@
       "jeu": "DGT de glace de 100 % de l'ATQ (niveau 6) sur un ennemi. Énergie +20. Robustesse 10.",
       "sim": "battle.js KITS.herta.turn : nv(a, 1, « Normal ») × ATQ sur le boss (robustesse 10), +20 énergie, +1 PC.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 101301 (SPBase 20, robustesse 10)"
+      "source": "texte du jeu + AvatarSkillConfig 101301 (SPBase 20, robustesse 10)",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -21,7 +41,33 @@
       "jeu": "DGT de glace de 100 % de l'ATQ à tous les ennemis. Contre un ennemi à 50 % de PV ou plus : DGT +20 % (+25 % de plus avec la trace). Énergie +30, robustesse 10 sur chaque ennemi, coût 1 PC.",
       "sim": "battle.js turn : 100 % × ATQ sur AOE(10) ; bonus de DGT = nv(a, 0.2, « BPSkill ») (+0,25 avec A2) si s.fracPV() ≥ 0,5 (PV du boss) ; +30 énergie.",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 101302"
+      "source": "texte du jeu + AvatarSkillConfig 101302",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "DGT en plus (cible ≥ 50 % PV)",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -30,7 +76,27 @@
       "jeu": "DGT de glace de 200 % de l'ATQ à tous les ennemis. Coût 110 énergie, rend 5. Robustesse 20 sur chaque ennemi.",
       "sim": "battle.js hertaUlt13 : nv(a, 2, « Ultra ») × ATQ sur AOE(20), énergie à 5 ; +20 % de DGT si la cible est gelée (A6).",
       "statut": "exact",
-      "source": "texte du jeu + AvatarSkillConfig 101303"
+      "source": "texte du jeu + AvatarSkillConfig 101303",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -40,7 +106,27 @@
       "sim": "battle.js hertaTalent (appelée à chaque attaque alliée, l.~1370) : si les PV du boss ≤ 50 % et pas encore fait dans cette phase : nv(h, 0.4, « Talent ») × ATQ sur AOE(5).",
       "statut": "approche",
       "note": "Une seule fois par phase du boss (le jeu : une fois par ennemi qui franchit 50 %). Pas d'énergie pour le suivi (SPBase 5 : peut être par coup ou par action, total en jeu non vérifié).",
-      "source": "texte du jeu + AvatarSkillConfig 101304"
+      "source": "texte du jeu + AvatarSkillConfig 101304",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Multiplicateur du suivi",
+          "defaut": 0.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "talent.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 5,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -49,7 +135,21 @@
       "jeu": "Au début du combat suivant : ATQ de Herta +40 % pendant 3 tours.",
       "sim": "battle.js tableau des techniques, herta : techTempo(s, u, « atkPct », 0,4, 3).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.valeur",
+          "lib": "ATQ en plus",
+          "defaut": 0.4,
+          "unite": "fraction"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -58,7 +158,15 @@
       "jeu": "Le bonus de DGT de la compétence contre un ennemi à ≥ 50 % PV est majoré de 25 %.",
       "sim": "battle.js turn : + 0,25 si T(a, 1).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a2.valeur",
+          "lib": "DGT de compétence en plus",
+          "defaut": 0.25,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "a4",
@@ -77,7 +185,15 @@
       "sim": "battle.js hertaUlt13 : dmg_bonus 0,2 si s.g.gel et T(a, 3). g.gel est posé par les alliés qui gèlent (autres kits).",
       "statut": "exact",
       "note": "Dépend d'un allié qui gèle le boss.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT d'ultime en plus (cible gelée)",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "mineures",
@@ -95,7 +211,15 @@
       "jeu": "ATQ normale : si l'ennemi ciblé est à 50 % de PV ou moins, DGT additionnels de glace de 40 % de l'ATQ.",
       "sim": "battle.js turn : coup de 0,4 × ATQ (robustesse 0) si E(a, 1) et PV du boss ≤ 50 %.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DGT additionnels",
+          "defaut": 0.4,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
       "cle": "e2",
@@ -105,7 +229,15 @@
       "sim": "battle.js hertaTalent : h.cr += 0,03, 5 fois au plus.",
       "statut": "exact",
       "note": "Le suivi n'a lieu qu'une fois par phase : les cumuls montent plus lentement qu'en jeu.",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "CRIT par déclenchement",
+          "defaut": 0.03,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e3",
@@ -123,7 +255,15 @@
       "jeu": "DGT +10 % quand le talent se déclenche.",
       "sim": "battle.js hertaTalent : dmg_bonus 0,1 sur le suivi si E(h, 4).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.valeur",
+          "lib": "DGT du suivi en plus",
+          "defaut": 0.1,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "e5",
@@ -141,7 +281,15 @@
       "jeu": "ATQ de Herta +25 % pendant 1 tour après l'ultime.",
       "sim": "battle.js hertaUlt13 : buffs.hertaE6 = 2 ; hit() l.1064 : ATQ × (1 + 0,25 × ATQ de base / ATQ).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "ATQ en plus",
+          "defaut": 0.25,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "energie",

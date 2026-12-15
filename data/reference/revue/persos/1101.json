@@ -13,7 +13,27 @@
       "sim": "turn sans PC : hit 100 %, CRIT garanti (A2), +1 PC, +20 énergie, avanceBasique = vrai (30 % fixe).",
       "statut": "approche",
       "note": "L'avance vaut toujours 30 % : elle ne suit pas le niveau du talent (33 % à E3). Voir écarts 2.",
-      "source": "texte du jeu 110101/110104"
+      "source": "texte du jeu 110101/110104",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "robustesse"
+        }
+      ]
     },
     {
       "cle": "comp",
@@ -23,7 +43,27 @@
       "sim": "turn : dépense 1 PC, cible = DPS prioritaire (PRIORITE_DPS), av = 0, g.bron = 1 (2 à E6), +66 % de DGT pour cette cible, +30 énergie.",
       "statut": "exact",
       "note": "Choix de la cible par priorité de DPS : règle du simulateur.",
-      "source": "texte du jeu 110102"
+      "source": "texte du jeu 110102",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "DGT de la cible en plus",
+          "defaut": 0.66,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.duree",
+          "lib": "Durée du bonus",
+          "defaut": 1,
+          "unite": "tours"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
       "cle": "ult",
@@ -33,7 +73,33 @@
       "sim": "bronyaUlt : buffs.bronUlt = 2 sur chaque allié (décompté à chaque tour de l'allié) ; ATQ +55 % et DGT CRIT +16 % de ses DGT CRIT + 20 %.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : durée de 2 tours par allié (avant : compteur global décompté au tour de Bronya).",
-      "source": "texte du jeu 110103"
+      "source": "texte du jeu 110103",
+      "params": [
+        {
+          "cle": "ult.valeur",
+          "lib": "ATQ en plus",
+          "defaut": 0.55,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.mult",
+          "lib": "DGT CRIT (part des DGT CRIT de Bronya)",
+          "defaut": 0.16,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.valeur2",
+          "lib": "DGT CRIT (fixe)",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "talent",
@@ -43,7 +109,15 @@
       "sim": "KITS.bronya.turn : avanceBasique = nv(a, 0.3, \"Talent\") après l'ATQ normale.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : avance du talent selon le niveau (E3).",
-      "source": "texte du jeu 110104"
+      "source": "texte du jeu 110104",
+      "params": [
+        {
+          "cle": "talent.avance",
+          "lib": "Avance d'action après l'ATQ normale",
+          "defaut": 0.3,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "technique",
@@ -52,7 +126,21 @@
       "jeu": "ATQ de tous les alliés +15 % pendant 2 tours au début du combat.",
       "sim": "techTempo atkPct 0,15, 2 tours.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.valeur",
+          "lib": "ATQ en plus",
+          "defaut": 0.15,
+          "unite": "fraction"
+        },
+        {
+          "cle": "technique.duree",
+          "lib": "Durée",
+          "defaut": 2,
+          "unite": "tours"
+        }
+      ]
     },
     {
       "cle": "a2",
@@ -79,7 +167,15 @@
       "jeu": "DGT de tous les alliés +10 % tant que Bronya est là.",
       "sim": "hit : dmg += 0,1 si T(br,3).",
       "statut": "exact",
-      "source": "traces-jeu.js"
+      "source": "traces-jeu.js",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT de l'équipe en plus",
+          "defaut": 0.1,
+          "unite": "fraction"
+        }
+      ]
     },
     {
       "cle": "mineures",
