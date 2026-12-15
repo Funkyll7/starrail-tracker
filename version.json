@@ -1,10 +1,17 @@
 {
-  "version": "1.79.0",
+  "version": "1.80.0",
   "date": "2026-12-15",
   "notes": [
-    "Vérification web des valeurs incertaines : Archer 2 PC, Ex de Jing Yuan sur toutes ses attaques, Asat Pramad (PV des 3 phases, Voracité), Sam (énergie de fusion), robustesses Rappa / Mydei"
+    "Valeurs introuvables tranchées dans les fichiers du jeu : Welt Jugement, robustesses (Anaxa, Misha, Nocterna), Rin E6, Pionnier Allégresse A6, Nocterna E1, Qingque main pleine, Zandar (formes), Trêve, Voracité / Allégresse"
   ],
   "historique": [
+    {
+      "version": "1.80.0",
+      "date": "2026-12-15",
+      "notes": [
+        "Valeurs introuvables tranchées dans les fichiers du jeu : Welt Jugement, robustesses (Anaxa, Misha, Nocterna), Rin E6, Pionnier Allégresse A6, Nocterna E1, Qingque main pleine, Zandar (formes), Trêve, Voracité / Allégresse"
+      ]
+    },
     {
       "version": "1.79.0",
       "date": "2026-12-15",

@@ -1310,6 +1310,50 @@ Recherche faite à deux (un agent Sonnet pour les persos, moi pour les modes). S
 - Seuil de phase de Zandar.
 - Multiplicateur voracité « ×2,16 » pour les boss à plusieurs phases (Zeta, Telegram) contre 1,8 dans corruption.json : à confirmer.
 
+### 1.80.0 — les « introuvables » tranchés par les fichiers du jeu (2026-12-15 soir)
+Méthode : lecture directe du dépôt de données du jeu.
+- ExcelOutput : AvatarSkillConfig(LD), AvatarRankConfig(LD), AvatarSkillTreeConfig(LD), MonsterSkillConfig, MazeBuff, BattleEventConfig, StageMonsterInvasionParam.
+- ConfigAbility : attaques, robustesse, part d'énergie.
+- Nouvel outil `tools/brut_kit.py` : résumé des aptitudes d'un perso.
+- Les valeurs dynamiques sont des hachages de noms (`#Skill02_P1_DamagePercentage`, `Stance_One`, `Stance_All`, `Arg01_StanceRatio`, `#SkillP01_P3_LifeTime`…), retrouvés par le hachage stable du jeu (script /tmp/maj/hash.py).
+- Robustesse : ShowStanceList = [cible, tous, adjacents] × 3.
+- Un agent Sonnet a traité les persos récents.
+
+**Corrigé**
+- **Welt (renforcé) « Jugement »** (Avatar_Advanced_Welt_SkillTree02) : au 1er coup reçu par chaque ennemi pendant l'ATQ normale / la compétence, 1 instance = 80 % / 120 % du multiplicateur **d'un coup**, sur cet ennemi. Avant : 120 % du total des 5 coups, sur le boss seulement (≈ 5 fois trop). E1 : 80 % du multiplicateur d'un coup (avant : du total).
+- **Anaxa** : compétence 10 de robustesse par frappe (5 avant).
+- **Misha** : ultime 10 sur la 1re frappe, puis 5 par rebond (5 partout avant).
+- **Nocterna (Evernight)** :
+  - Évanouissement des rêves 30 + 20 sur les autres cibles (10 avant) ;
+  - E1 selon le nombre d'ennemis : 120 / 125 / 130 / 150 % pour 4+ / 3 / 2 / 1 (125 fixe avant).
+- **Rin E6** : +24 Puissance minérale en plus des 12 de la trace (avant : 24 à la place, et seulement avec la trace).
+- **Pionnier Allégresse A6** : +2 Banger une seule fois (marqueur « Replace »), plus de cumul.
+- **Qingque** : compétence possible main pleine. La tuile piochée est gardée, une tuile de la série la moins tenue est défaussée (avant : pioche perdue).
+- **Zandar** (MoC 1037, étage 11, nœud 1) : ses 2 « phases » sont des formes sur une seule barre de PV. Avant : 2 barres de PV, soit le double.
+  - Forme évolutive : le Système d'évolution génère une créature titanique (Hoplite) ; après « Axiome Mythos » P1 = 4 unités générées ou mnémesprits invoqués → Forme argumentative.
+  - Forme argumentative : créatures de la Marée noire ; après « Logos ALG » P2 = 10 éliminations → « Solution : Résultante du moteur premier », puis retour en Forme évolutive.
+  - VIT du Système d'évolution : non lue (90 supposé ; BattleEvent 20024 / 20028 sans VIT).
+  - Avancée (pvTotal) bornée à 0 pour les ennemis à formes.
+- **Voracité, DGT d'Allégresse** : suppression des PV max ×4 (Zeta, formule tirée des données : « / 4 avec l'Allégresse ») au lieu de ×2 supposé.
+
+**Confirmé**
+- Trêve des combats : 3,5 = DamagePercentage de chacune des 15 frappes (FantasticStory_BaseAbility_2210_BeforeFever → BattleEvent 30505, Skill01_P1_HitCount / Skill01_P2_DamagePercentage).
+- Énergie de compétence d'Asta et de Sampo : 6 par frappe (SPHitRatio 1 sur chaque frappe, rebonds compris), donc 30.
+- Luocha : zone 2 tours (#SkillP01_P3_LifeTime = 2) ; le sim décompte 3 au début de ses tours, ce qui revient au même.
+- Robustesse : Argenti ultime renforcé 20 sur tous + 5 par rebond ; Mydei ultime 20 + 20 ; Rappa 25 + 15.
+- Perle E1 : valeurs d'Allégresse.
+- Sparxie : 1 PC, Frisson équivaut à un PC.
+- Himeko • Nova A6 : +0,3 de multiplicateur, additif.
+- Cyrène E6 : 1re Ode à l'Ego.
+- Hyacine : Ica ne disparaît que tuée (PV à 0) ; perte de 4 % : PV actuels ou max, indéterminé.
+
+**Restent non modélisés** (connus, mais pas encore codés)
+- Dahlia A2 réactivé par un bouclier reçu : pas de fonction de bouclier commune dans le sim.
+- Perle E1 : survie 2 fois à 50 % des PV.
+- Evanescia : excédent d'énergie en Ascension (60 au niveau 1, 240 au niveau 2 ; niveau du mode inconnu).
+- Nocterna : E4 et technique.
+- Voracité « ×2,16 » pour les boss à plusieurs phases (Zeta) contre 1,8 dans les données (StageMonsterInvasionParam P5) : non tranché.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 - **Comptes Supabase** (modèle : dépôt Funkyll7/tournoi-2v2, `db.js`, `supabase-discord.sql`) : connexion Discord (`signInWithOAuth`), table `comptes (user_id uuid pk → auth.users, data jsonb, maj timestamptz)` en RLS `user_id = auth.uid()`, mode local inchangé sans connexion. Remplace la synchro GitHub (jeton en localStorage, `data/compte.json` lisible dans un dépôt public). Question ouverte : nouveau projet Supabase ou celui du tournoi.
 - **HoYoLAB** (d'après genshin.py, seriaati, 2026-12-14) : `https://bbs-api-os.hoyolab.com/game_record/hkrpg/api/` + `avatar/info?need_wiki=true` (tous les persos : niveau, eidolons, traces, cône, 6 reliques et sous-stats), `challenge` (MoC), `challenge_story` (PF), `challenge_boss` (Ombre), `challenge_peak` (Arbitrage) ; paramètres `role_id`, `server` ; en-tête DS (sel international `6s25p5ox5y14umn1p61aqyyvbvvl3lrt`, md5 de `salt=…&t=…&r=…`) ; cookies `ltoken_v2` + `ltuid_v2`. Pas d'appel direct depuis le navigateur (CORS, cookies) → fonction Edge Supabase qui garde les cookies chiffrés. Risques : API non officielle, captcha (retcode 1034) possible depuis un serveur. Non testé (réseau du bac à sable sans accès à hoyolab.com). Garder Mihomo en secours.

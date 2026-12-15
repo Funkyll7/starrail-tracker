@@ -1102,7 +1102,7 @@ export class Battle {
     if (a.mem && this.has("nocterna")) {
       const nc = this.get("nocterna");
       if (g.nocMemoCd > 0) cd += PJ(nc, "comp.valeur", nv(nc, 0.24, "BPSkill")) * nc.cd + (T(nc, 3) ? [0, 0.05, 0.15, 0.5, 0.65][Math.min(4, this.allies.filter((x) => x.voie === "Memory").length)] : 0); // « Averse à l'aube »
-      if (E(nc, 1)) o.extra2 = PJ(nc, "e1.valeur", 1.25); // texte du jeu : 120/125/130/150 % selon 4+/3/2/1 ennemis (3 supposés)
+      if (E(nc, 1)) { const ne = this.enc ? this.enc.champ.filter((x) => x.alive && !x.intouchable).length : 1; o.extra2 = ne >= 4 ? 1.2 : ne === 3 ? 1.25 : ne === 2 ? 1.3 : PJ(nc, "e1.valeur", 1.5); } // rang 141301 : 120/125/130/150 % selon 4+/3/2/1 ennemis
     }
     if ((a.name === "nocterna" || a.name === "nox") && ((a.mem ? a.owner : a).buffs.nocCd || 0) > 0) cd += (T(a.mem ? a.owner : a, 1) ? PJ(a.mem ? a.owner : a, "a2.cd", 0.15) : 0) + ((a.mem ? a.owner : a).buffs.nocTalent > 0 ? PJ(a.mem ? a.owner : a, "talent.valeur", nv(a.mem ? a.owner : a, 0.6, "Talent")) : 0);
     if (this.has("cyrene")) {
@@ -2430,6 +2430,7 @@ export class Battle {
     a.alive = false;
     a.cocon = null;
     this.say(`${a.name} à terre`);
+    if (this.enc) zandarElimination(this);
   }
 
   tourAllie(u) {
@@ -5970,8 +5971,11 @@ KITS.welt = {
   ult: weltUlt,
   turn(s, a) {
     weltUlt(s, a);
-    const add = (mult, f, normale) => {
-      if (a.renforce && T(a, 2)) s.hit(a, a.atk * mult * f, "imag", [["boss", 1, 0]], { kind: "other", attack: false }); // trace « Jugement »
+    // Trace « Jugement » (Welt renforcé, ConfigAbility Avatar_Advanced_Welt_SkillTree02) : au premier coup reçu par
+    // chaque ennemi pendant l'ATQ normale / la compétence, 1 instance de DGT additionnels = 80 % / 120 % du
+    // multiplicateur D'UN coup, sur cet ennemi (marque MAvatar_Welt_00_SkillTree02_HitMark). Avant : 120 % du total.
+    const add = (mult, f, normale, cibles = ["boss"]) => {
+      if (a.renforce && T(a, 2)) for (const c of cibles) s.hit(a, a.atk * mult * f, "imag", [[c, 1, 0]], { kind: "other", attack: false });
       if (a.e1Renf > 0) {
         a.e1Renf -= 1;
         s.hit(a, a.atk * mult * (normale ? PJ(a, "e1.valeur", 0.5) : PJ(a, "e1.valeur2", 0.8)), "imag", [["boss", 1, 0]], { kind: "other", attack: false });
@@ -5981,13 +5985,15 @@ KITS.welt = {
       s.depensePC();
       const n = PJ(a, "comp.coups", a.renforce ? 5 : 3) + (E(a, 6) ? 1 : 0);
       const m = PJ(a, "comp.mult", nv(a, 0.72, "BPSkill"));
+      const touches = new Set();
       for (let i = 0; i < n; i++) {
         const c = i === 0 ? "boss" : s.choice(["boss", "L", "R"]);
+        touches.add(c);
         s.hit(a, a.atk * m, "imag", [[c, 1, i === 0 ? 10 : 5]], { kind: "skill", attack: i === 0 });
         if (c === "boss" && appliqueSi(s, a, PJ(a, "comp.chance", 0.75) + (E(a, 4) ? PJ(a, "e4.chance", 0.35) : 0))) { s.g.lent = 2; s.g.lentV = PJ(a, "comp.valeur", 0.1); } // Welt : VIT −10 %
         weltTalent(s, a, c);
       }
-      add(m * n, PJ(a, "a4.valeur2", 1.2), false);
+      add(m, PJ(a, "a4.valeur2", 1.2), false, [...touches]);
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
@@ -6098,7 +6104,15 @@ KITS.march = {
  */
 function qqPioche(s, a, n = 1) {
   for (let i = 0; i < n; i++) {
-    if (a.main.reduce((t, x) => t + x, 0) < 4) a.main[Math.floor(s.rand() * 3)] += 1;
+    a.main[Math.floor(s.rand() * 3)] += 1;
+    // Main pleine (4) : la tuile piochée est gardée et une tuile de la série la moins tenue est défaussée
+    // (PassiveCount_QingqueSelf) ; égalité départagée au hasard.
+    if (a.main.reduce((t, x) => t + x, 0) > 4) {
+      const tenues = a.main.map((x, k) => [x, k]).filter(([x]) => x > 0);
+      const min = Math.min(...tenues.map(([x]) => x));
+      const l = tenues.filter(([x]) => x === min);
+      a.main[l[Math.floor(s.rand() * l.length)][1]] -= 1;
+    }
     if (E(a, 2)) s.gain(a, PJ(a, "e2.energie", 1));
   }
 }
@@ -7315,7 +7329,7 @@ function michaUlt(s, a, free = false) {
     for (let i = 0; i < n; i++) {
       if (appliqueSi(s, a, PJ(a, "ult.chance", 0.2) + (i === 0 && T(a, 1) ? PJ(a, "a2.chance", 0.8) : 0))) s.g.gel = { src: a, mult: PJ(a, "ult.valeur", 0.3) }; // trace « Libération »
       if (E(a, 2) && appliqueSi(s, a, PJ(a, "e2.chance", 0.24))) s.g.michaDef = 3; // DÉF −16 % (et non −18 % de Pérégrine)
-      s.hit(a, a.atk * (PJ(a, "ult.mult", nv(a, 0.6, "Ultra")) + (E(a, 4) ? PJ(a, "e4.valeur", 0.06) : 0)), "ice", [[i === 0 ? "boss" : s.choice(["boss", "L", "R"]), 1, 5]], { kind: "ult", attack: i === 0, cd_bonus: s.g.gel && T(a, 3) ? PJ(a, "a6.valeur", 0.3) : 0, dmg_bonus: E(a, 6) ? PJ(a, "e6.valeur", 0.3) : 0 }); // « Transmission »
+      s.hit(a, a.atk * (PJ(a, "ult.mult", nv(a, 0.6, "Ultra")) + (E(a, 4) ? PJ(a, "e4.valeur", 0.06) : 0)), "ice", [[i === 0 ? "boss" : s.choice(["boss", "L", "R"]), 1, i === 0 ? PJ(a, "ult.robustesse", 10) : PJ(a, "ult.robustesse2", 5)]], { kind: "ult", attack: i === 0, cd_bonus: s.g.gel && T(a, 3) ? PJ(a, "a6.valeur", 0.3) : 0, dmg_bonus: E(a, 6) ? PJ(a, "e6.valeur", 0.3) : 0 }); // « Transmission » ; robustesse 10 puis 5 par rebond (gabarit Skill03_SingleAttack, Arg01_StanceRatio 1 / 0,5)
     }
     a.ehr = ehr0;
     a.frappes = 3;
@@ -7841,7 +7855,7 @@ function anaxaFrappe(s, a, c, mult, kind, attack) {
   const manquants = ELEMS7.filter((e) => !s.hasWeak(c, e));
   implanter(s, c, manquants.length ? manquants[Math.floor(s.rand() * manquants.length)] : s.choice(ELEMS7), PJ(a, "talent.duree", 3));
   const n = nbFaiblesses(s, c);
-  s.hit(a, a.atk * mult, "wind", [[c, 1, kind === "basic" ? PJ(a, "atq.robustesse", 10) : PJ(a, "comp.robustesse", 5)]], { ...anaxaOpts(s, a, kind, n), attack });
+  s.hit(a, a.atk * mult, "wind", [[c, 1, kind === "basic" ? PJ(a, "atq.robustesse", 10) : PJ(a, "comp.robustesse", 10)]], { ...anaxaOpts(s, a, kind, n), attack }); // compétence : 10 par frappe (ConfigAbility Anaxa Skill02 : Stance_One sans facteur ; AvatarSkillConfig 140502) ; 5 avant
   return n >= PJ(a, "talent.seuil", 5);
 }
 /** Options de DGT d'Anaxa : Révélation intrinsèque (≥ 5 Faiblesses), compétence × nombre d'ennemis, Érudition (A4), DÉF ignorée (A6), E6. */
@@ -8235,7 +8249,7 @@ KITS.nox = {
     const a = n.owner;
     if (a.vest >= 16) {
       const v = a.vest;
-      s.hit(n, n.max * PJ(a, "evanouissement.valeur", 0.12) * v, "ice", [["boss", 1, 30], ["L", PJ(a, "evanouissement.valeur2", 0.06) / PJ(a, "evanouissement.valeur", 0.12), 10], ["R", PJ(a, "evanouissement.valeur2", 0.06) / PJ(a, "evanouissement.valeur", 0.12), 10]], { kind: "mem" });
+      s.hit(n, n.max * PJ(a, "evanouissement.valeur", 0.12) * v, "ice", [["boss", 1, 30], ["L", PJ(a, "evanouissement.valeur2", 0.06) / PJ(a, "evanouissement.valeur", 0.12), PJ(a, "evanouissement.robustesse2", 20)], ["R", PJ(a, "evanouissement.valeur2", 0.06) / PJ(a, "evanouissement.valeur", 0.12), PJ(a, "evanouissement.robustesse2", 20)]], { kind: "mem" }); // robustesse 30 / 20 (ShowStanceList [90, 60, 0])
       a.vest = E(a, 6) ? Math.floor(PJ(a, "e6.vestiges", 0.3) * v) : 0; // E6, texte du jeu : Nocterna obtient 30 % des Vestiges consommés
       a.vestPret = false;
       if (s.g.enigmeSib > 0) s.g.enigmeSib -= 1;
@@ -8767,7 +8781,8 @@ function rinUlt(s, a, free = false) {
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 6, "Ultra")), "quantum", [["boss", 1, PJ(a, "ult.robustesse", 30)], ["L", PJ(a, "ult.mult2", nv(a, 2, "Ultra")) / PJ(a, "ult.mult", nv(a, 6, "Ultra")), PJ(a, "ult.robustesse2", 20)], ["R", PJ(a, "ult.mult2", nv(a, 2, "Ultra")) / PJ(a, "ult.mult", nv(a, 6, "Ultra")), PJ(a, "ult.robustesse2", 20)]], { kind: "ult" });
     s.gagnePC();
     s.g.rinVuln = PJ(a, "ult.duree", 3);
-    if (T(a, 3)) a.pm += E(a, 6) ? PJ(a, "e6.valeur", 24) : PJ(a, "a6.valeur", 12); // trace « Prospérité et abondance »
+    if (T(a, 3)) a.pm += PJ(a, "a6.valeur", 12); // trace « Prospérité et abondance »
+    if (E(a, 6)) a.pm += PJ(a, "e6.valeur", 24); // E6 : +24 en plus, indépendant de la trace (AvatarRankConfigLD 150806, bloc distinct de Skill03)
     if (E(a, 6)) a.av = 0;
     mom(s, a);
     tribbieFua(s, a);
@@ -9952,7 +9967,7 @@ function comiComp(s, u, P) {
   s.rapportComi = r0;
   s.acteur = prev;
   const mc = s.get("mcelation");
-  if (mc && T(mc, 3)) mc.bonusComp = (mc.bonusComp || 0) + 1; // trace « Aha, attaque ! » : +2 Banger à la prochaine compétence
+  if (mc && T(mc, 3)) mc.bonusComp = 1; // trace « Aha, attaque ! » : +2 Banger à la prochaine compétence, non cumulable (marqueur PointB3_P1Mark en « Replace »)
   const ai = s.get("aion");
   if (ai && u === ai) ai.souh = Math.min(10, ai.souh + 1);
 }
@@ -11432,6 +11447,15 @@ class Rencontre {
     if (invocation) e.invocation = true;
     const CAP = this.cfg.capacites || {};
     e.phases = Math.max(1, ...(e.d.competences || []).map((id) => Math.max(1, ...((CAP[id] && CAP[id].phases) || [1]))));
+    // Zandar : ses deux « phases » sont des formes (évolutive / argumentative) sur une seule barre de PV,
+    // changées par le nombre d'unités générées et d'éliminations (zandarForme), pas par les PV.
+    const axiome = (e.d.competences || []).map((id) => CAP[id]).find((c) => c && c.nom === "Axiome Mythos");
+    if (axiome) {
+      const logos = (e.d.competences || []).map((id) => CAP[id]).find((c) => c && c.nom === "Logos ALG");
+      e.zandar = { seuil: (axiome.params && axiome.params[0]) || 4, seuilElim: (logos && logos.params && logos.params[1]) || 10, gen: 0, elim: 0, t: null, memVus: new Set() };
+      e.phases = 1;
+      e.phase = 1;
+    }
     const bd = this.cfg.boss && this.cfg.boss[e.nom];
     if (bd) e.bossData = bd; // avant les passifs (ex. Invocation de la meute à VIT fixe)
     passifsEnnemi(this, e, (e.d.competences || []).map((id) => CAP[id]).filter(Boolean));
@@ -11560,7 +11584,7 @@ class Rencontre {
   }
 
   pvTotal() {
-    const pv = (e) => e.hp + e.max * (e.phases - e.phase);
+    const pv = (e) => e.hp + e.max * Math.max(0, e.phases - e.phase);
     return this.comptes().reduce((t, e) => t + pv(e), 0) + this.file.reduce((t, e) => t + pv(e), 0);
   }
 
@@ -11607,9 +11631,11 @@ class Rencontre {
     }
     const avant = e.hp;
     if (e.etatVorace) {
-      // Corrosion de la Voracité : PV −200 % des DGT, PV max −50 % de cette perte (doublé pour l'Allégresse).
+      // Corrosion de la Voracité : PV −200 % des DGT, PV max −50 % de cette perte. DGT d'Allégresse : suppression ×4
+      // (Honkai Star Rail Zeta, données du jeu : DGT supplémentaires nécessaires = PV × 1,2 × (1 − 0,25) / 4 avec
+      // l'Allégresse ; ×2 supposé avant).
       e.hp = Math.max(0, e.hp - 2 * d);
-      e.max = Math.max(1, e.max - d * (ela ? 2 : 1));
+      e.max = Math.max(1, e.max - d * (ela ? 4 : 1));
       if (e.hp <= 0 && e.vorace.regle.repetees && e.max > e.vorace.regle.seuil * e.maxVorace0 && (e.releves || 1) < (e.vorace.regle.relevesMax || 99)) {
         e.releves = (e.releves || 1) + 1; // le premier retour compte (StageMonsterInvasionParam : 3 retours max aux niveaux 3-4)
         e.hp = e.max; // nouvelle résurrection (niveaux 3 et 4)
@@ -11710,6 +11736,7 @@ class Rencontre {
     }
     e.alive = false;
     e.hp = 0;
+    if (!e.zandar) zandarElimination(this.s);
     // Règle du jeu : le perso qui élimine un ennemi régénère 10 points d'énergie.
     const tueur = this.s.dernierAttaquant && (this.s.dernierAttaquant.mem ? this.s.dernierAttaquant.owner : this.s.dernierAttaquant);
     if (tueur && this.s.allies.includes(tueur) && tueur.alive) this.s.gain(tueur, 10);
@@ -12171,7 +12198,55 @@ function etatsIARupture(e) {
   }
 }
 
+/**
+ * Zandar (Premier génie, Entéléchie), données du jeu (MonsterSkillConfig 4044010xx, BattleEvent 20024 / 20028) :
+ *   - Forme évolutive : le « Système d'évolution de forme de vie mythique » (unité de l'ordre d'action) génère une
+ *     créature titanique à chaque action ; après « Axiome Mythos » P1 = 4 unités générées (ou mnémesprits invoqués
+ *     par l'équipe), Zandar prend la Forme argumentative (SET Méthode_de_démonstration).
+ *   - Forme argumentative : des créatures de la Marée noire arrivent ; après « Logos ALG » P2 = 10 éliminations
+ *     (unités de son équipe, persos à terre), il lance « Solution : Résultante du moteur premier » et revient à la
+ *     Forme évolutive.
+ * VIT du Système d'évolution : non lue (ZANDAR_VIT_GEN, hypothèse) ; il agit ici au tour de Zandar, à son rythme.
+ */
+const ZANDAR_VIT_GEN = 90;
+function zandarForme(s, e, CAP) {
+  const z = e.zandar;
+  const enc = s.enc;
+  const inv = e.d.invocations || [];
+  // Mnémesprits invoqués par l'équipe : comptent comme des unités générées.
+  for (const m of s.extra || []) if (m && m.mem && m.alive && !z.memVus.has(m)) { z.memVus.add(m); if (e.phase === 1) z.gen += 1; }
+  if (z.t === null) z.t = s.t; // le Système d'évolution entre avec Zandar : 1re génération à sa 1re action
+  while (s.t >= z.t) {
+    z.t += 10000 / ZANDAR_VIT_GEN;
+    const nom = e.phase === 1 ? "Hoplite" : null;
+    const cle = e.phase === 1 ? inv.find((c) => enc.cfg.ennemis[c] && enc.cfg.ennemis[c].nom.includes(nom)) : inv.find((c) => enc.cfg.ennemis[c] && /Marée/.test(enc.cfg.ennemis[c].nom) && s.rand() < 0.5) || inv.find((c) => enc.cfg.ennemis[c] && /Marée/.test(enc.cfg.ennemis[c].nom));
+    if (cle && enc.invoquerCle(cle, e) && e.phase === 1) z.gen += 1;
+  }
+  if (e.phase === 1 && z.gen >= z.seuil) {
+    e.phase = 2;
+    z.gen = 0;
+    z.elim = 0;
+    s.say(`${e.nom} : SET Méthode_de_démonstration=Marée_noire (Forme argumentative)`);
+  }
+  if (e.phase === 2 && z.elim >= z.seuilElim) {
+    const sol = (e.d.competences || []).map((id) => CAP[id]).find((c) => c && c.cle === "Skill16");
+    if (sol) jouerCapacite(s, e, sol);
+    e.phase = 1;
+    z.elim = 0;
+    z.gen = 0;
+    s.say(`${e.nom} : Solution : Résultante du moteur premier (Forme évolutive)`);
+    return true;
+  }
+  return false;
+}
+function zandarElimination(s) {
+  const enc = s.enc;
+  if (!enc || !enc.champ) return;
+  for (const z of enc.champ) if (z.alive && z.zandar && z.phase === 2) z.zandar.elim += 1;
+}
+
 function iaDuJeu(s, e, CAP) {
+  if (e.zandar && zandarForme(s, e, CAP)) return true; // Solution jouée : c'est son action
   const base = s.enc.cfg.ia && e.d.ia && s.enc.cfg.ia[e.d.ia];
   if (!base || e.canal || (e.bossData && e.bossData.folie)) return false;
   if (!e.iaEtat) e.iaEtat = creerEtatIA(preparerIA(base));
