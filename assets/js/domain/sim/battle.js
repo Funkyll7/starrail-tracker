@@ -1166,6 +1166,9 @@ export class Battle {
     }
     if (g.jyE6 > 0) vuln += 0.12 * g.jyE6;
     if (a.name === "dhil" && (a.buffs.dhilEx || 0) > 0) dmg += PJ(a, "ex.valeur", 2.4); // Ex, texte du jeu : DGT de Dan Heng • IL +240 % pendant 3 tours
+    // Ex de Jing Yuan : « DGT infligés par Jing Yuan +240 % » (fandom, gamerant, huskyboost : 4 tours, relancé au début du
+    // combat et à chaque action du Seigneur, donc toujours actif) → aussi sur son ATQ normale, sa compétence et son ultime.
+    if (a.name === "jingyuan" && a.ex) dmg += PJ(a, "ex.valeur", 2.4);
     if (a.name === "saber" && (a.buffs.saberUlt || 0) > 0) dmg += PJ(a, "talent.valeur", nv(a, 0.6, "Talent"));
     if (a.name === "herta" && (a.buffs.hertaE6 || 0) > 0 && a.scaleAtk) base *= 1 + (PJ(a, "e6.valeur", 0.25) * a.batk) / Math.max(1, a.atk);
     if (g.couture && g.couture === targets[0][0] && E(this.get("aglaea"), 1)) vuln += PJ(this.get("aglaea"), "e1.valeur", 0.15); // E1 : DGT subis +15 % par la cible marquée seulement
@@ -4466,7 +4469,7 @@ KITS.archer = {
   ult: archerUlt,
   turn(s, a) {
     archerUlt(s, a);
-    if (!s.peutPC()) {
+    if (s.sp < PJ(a, "comp.pc", 2) || !s.peutPC()) {
       s.hit(a, a.atk * PJ(a, "atq.mult", nv(a, 1, "Normal")), "quantum", [[!s.arms.R.br ? "R" : "boss", 1, PJ(a, "atq.robustesse", 10)]], { kind: "basic" });
       s.gagnePC();
       s.gain(a, PJ(a, "atq.energie", 20));
@@ -4474,10 +4477,12 @@ KITS.archer = {
       return;
     }
     const maxCumuls = E(a, 6) ? 3 : PJ(a, "comp.cumuls", 2);
+    // Coût de la compétence : 2 PC par utilisation (prydwen, mobalytics, eneba, 2026-12-15 ; 1 supposé avant).
+    const cout = PJ(a, "comp.pc", 2);
     let n = 0;
     a.circuit = 0;
-    while (n < 5 && s.peutPC()) {
-      s.depensePC();
+    while (n < 5 && s.sp >= cout) {
+      for (let i = 0; i < cout; i++) s.depensePC();
       s.hit(a, a.atk * PJ(a, "comp.mult", nv(a, 3.6, "BPSkill")), "quantum", [[!s.arms.R.br ? "R" : "boss", 1, PJ(a, "comp.robustesse", 20)]], { kind: "skill", def_ign: E(a, 6) ? PJ(a, "e6.valeur", 0.2) : 0 });
       s.gain(a, PJ(a, "comp.energie", 30));
       n += 1;
@@ -6632,7 +6637,7 @@ KITS.seigneur = {
     const n = g.frappes;
     const adj = PJ(j, "talent.valeur", 0.25) + (E(j, 1) ? PJ(j, "e1.valeur", 0.25) : 0);
     const cr = (j.buffs.jyCr || 0) > 0 && T(j, 3) ? PJ(j, "a6.valeur", 0.1) : 0; // trace « Maréchal de guerre »
-    const exDgt = j.ex ? PJ(j, "ex.valeur", 2.4) : 0; // Ex, texte du jeu : le Seigneur renforcé (début du combat et après chaque action) → DGT de Jing Yuan +240 % ; appliqué aux frappes du Seigneur seulement (à confirmer)
+    const exDgt = 0; // Ex (+240 % DGT de Jing Yuan) : appliqué dans hit() à toutes ses attaques, frappes du Seigneur comprises
     for (let i = 0; i < n; i++) {
       const c = s.choice(["boss", "L", "R"]);
       const autres = ["boss", "L", "R"].filter((x) => x !== c).map((x) => [x, adj, 0]);
@@ -7610,10 +7615,10 @@ KITS.rappa = {
       // texte du jeu : efficacité de Rupture +50 % de la forme du sceau comptée une seule fois (calcul de hit) ; E1 portée par a.defIgn
       const o = { kind: "basic", faible: true };
       const e2 = E(a, 2) ? 1 + PJ(a, "e2.valeur", 0.5) : 1;
-      // robustesse : 10 par frappe sur l'ennemi désigné (5 sans Faiblesse imaginaire, texte du jeu : 50 %), 5 sur les adjacents
+      // robustesse : 10 par frappe sur l'ennemi désigné (5 sans Faiblesse imaginaire, texte du jeu : 50 %), 5 par frappe sur les adjacents
       const base = s.hasWeak("boss", "imag") ? PJ(a, "atq-renforcee.robustesse", 10) : PJ(a, "atq-renforcee.robustesse", 10) * PJ(a, "atq-renforcee.valeur2", 0.5);
       const m = PJ(a, "atq-renforcee.mult", nv(a, 1, "Normal"));
-      for (let i = 0; i < 2; i++) s.hit(a, a.atk * m, "imag", [["boss", 1, base * e2], ["L", PJ(a, "atq-renforcee.mult2", 0.5), 2.5], ["R", PJ(a, "atq-renforcee.mult2", 0.5), 2.5]], { ...o, attack: i === 0 });
+      for (let i = 0; i < 2; i++) s.hit(a, a.atk * m, "imag", [["boss", 1, base * e2], ["L", PJ(a, "atq-renforcee.mult2", 0.5), PJ(a, "atq-renforcee.robustesse2", 5)], ["R", PJ(a, "atq-renforcee.mult2", 0.5), PJ(a, "atq-renforcee.robustesse2", 5)]], { ...o, attack: i === 0 }); // adjacents : 5 + 5 + 5 = 15 (prydwen 2026-12 ; 2,5 avant)
       s.hit(a, a.atk * PJ(a, "atq-renforcee.mult3", nv(a, 1, "Normal")), "imag", AOE(5), { ...o, attack: false });
       // 3e frappe : DGT de rupture imaginaires à 60 % + 50 % par charge, sur tous.
       const f = PJ(a, "talent.mult", 0.6) + PJ(a, "talent.valeur", 0.5) * a.charge;
@@ -7780,7 +7785,7 @@ function mydeiUlt(s, a, free = false) {
     s.heal(a, PJ(a, "ult.soin", 0.2) * a.max);
     const mu = PJ(a, "ult.mult", nv(a, 1.6, "Ultra"));
     const r2 = PJ(a, "ult.mult2", 0.625 * mu) / mu; // 100 % sur les adjacents (= 0,625 × 160 %)
-    s.hit(a, a.max * mu, "imag", [["boss", 1, PJ(a, "ult.robustesse", 30)], ["L", r2, 20], ["R", r2, 20]], mydeiOpts(a, "ult"));
+    s.hit(a, a.max * mu, "imag", [["boss", 1, PJ(a, "ult.robustesse", 20)], ["L", r2, 20], ["R", r2, 20]], mydeiOpts(a, "ult")); // robustesse 20 + 20 (prydwen 2026-12 ; 30 sur la cible avant)
     a.aggroMult = 1000;
     a.buffs.provoc = PJ(a, "ult.duree", 2) + 1;
     mydeiCharge(s, a, PJ(a, "ult.charge", 20));
@@ -11670,7 +11675,7 @@ class Rencontre {
     if (e.vorace && !e.etatVorace && e.phase >= e.phases) {
       // Premier coup fatal d'un ennemi corrompu : il revient avec des PV max ajustés.
       e.etatVorace = true;
-      e.maxVorace0 = e.maxOrig * (estBoss(e) ? e.vorace.regle.pvBoss : e.vorace.regle.pv);
+      e.maxVorace0 = e.maxOrig * (e.bossData && e.bossData.pvVorace ? e.bossData.pvVorace.v : estBoss(e) ? e.vorace.regle.pvBoss : e.vorace.regle.pv);
       e.max = e.maxVorace0;
       e.hp = e.max;
       this.s.say(`${e.nom} : Corrosion de la Voracité niv. ${e.vorace.niveau} (PV ${Math.round(e.max)})`);
@@ -11682,6 +11687,7 @@ class Rencontre {
       e.transition = this.cleAction();
       if (e.gala && e.phase === 2) e.gala.av = 10000 / e.gala.spd;
       if (e.bossData && e.bossData.pvPhase2 && e.phase === 2) e.max *= e.bossData.pvPhase2.v;
+      if (e.bossData && e.bossData.pvPhases) e.max = e.maxOrig * (e.bossData.pvPhases.v[e.phase - 1] ?? 1); // PV de chaque phase (× PV de la phase 1)
       e.hp = e.max;
       e.barriere = null;
       e.barriereFaite = false;
@@ -11905,6 +11911,7 @@ function encCoup(s, x) {
   const e = enc.slot(x.tgt);
   if (!e) return 0;
   if (e.intrication && x.attack) e.intrication.n = Math.min(5, e.intrication.n + 1); // Intrication : +1 cumul par attaque subie (5 max)
+  if (x.attack && s.pcAction && e.iaMods && e.iaMods.has("Monster_W3_Sam_00_Enhance")) samFusion(s, e);
   const lvA = 80;
   const defm = (lvA + 20) / ((e.niv + 20) * Math.max(0, 1 - x.ign) + lvA + 20);
   const res = Math.max(-1, Math.min(0.9, (e.res[x.elem] || 0) - x.pen));
@@ -12116,6 +12123,25 @@ const ETATS_IA = {
 };
 // Lus dans l'état du simulateur.
 MODS_IA.MMonster_W5_Eater_00_Skill02_Eater = (s, e) => !!e.devore; // Rejeton : Dévoration en cours
+/**
+ * Sam, Énergie de fusion (Cœur en fusion, wiki HSR et guides 2.0) : en Combustion secondaire, chaque attaque qui
+ * consomme des PC et touche Sam retire de l'énergie ; 5 PC épuisent la jauge → fin de la Combustion secondaire.
+ * Approximation : 1 par action (une action à 3 PC, comme Dan Heng • IL, ne compte qu'une fois).
+ * Bonus de DGT subis +50 % à la sortie : non simulé (durée non trouvée).
+ */
+const SAM_FUSION = 5;
+function samFusion(s, e) {
+  const cle = s.enc.cleAction();
+  if (e.fusionCle === cle) return;
+  e.fusionCle = cle;
+  e.fusion = (e.fusion ?? SAM_FUSION) - 1;
+  if (e.fusion <= 0) {
+    e.iaMods.delete("Monster_W3_Sam_00_Enhance");
+    e.fusion = undefined;
+    s.say(`${e.nom} : Énergie de fusion épuisée, fin de la Combustion secondaire`);
+  }
+}
+
 function etatsIAApresCompetence(e, cle) {
   const m = (e.iaMods ||= new Set());
   for (const nom of [...m]) if (ETATS_IA[nom] && ((ETATS_IA[nom].retrait || []).includes(cle) || ETATS_IA[nom].unCoup)) {
@@ -12123,7 +12149,7 @@ function etatsIAApresCompetence(e, cle) {
     if (ETATS_IA[nom].compte && e.iaCompte) e.iaCompte[nom] = 0;
   }
   for (const [nom, r] of Object.entries(ETATS_IA)) {
-    if ((r.ajout || []).includes(cle)) m.add(nom);
+    if ((r.ajout || []).includes(cle)) { m.add(nom); if (nom === "Monster_W3_Sam_00_Enhance") e.fusion = undefined; }
     if (r.compte === cle) {
       const c = (e.iaCompte ||= {});
       c[nom] = (c[nom] || 0) + 1;

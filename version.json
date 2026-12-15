@@ -1,10 +1,17 @@
 {
-  "version": "1.78.0",
+  "version": "1.79.0",
   "date": "2026-12-15",
   "notes": [
-    "IA des boss : prédicats du jeu manquants (place dans la formation, cumuls, listes de cibles, modificateurs d'état)"
+    "Vérification web des valeurs incertaines : Archer 2 PC, Ex de Jing Yuan sur toutes ses attaques, Asat Pramad (PV des 3 phases, Voracité), Sam (énergie de fusion), robustesses Rappa / Mydei"
   ],
   "historique": [
+    {
+      "version": "1.79.0",
+      "date": "2026-12-15",
+      "notes": [
+        "Vérification web des valeurs incertaines : Archer 2 PC, Ex de Jing Yuan sur toutes ses attaques, Asat Pramad (PV des 3 phases, Voracité), Sam (énergie de fusion), robustesses Rappa / Mydei"
+      ]
+    },
     {
       "version": "1.78.0",
       "date": "2026-12-15",

@@ -1265,6 +1265,51 @@ Dessins originaux en SVG dans `salle.js` (`SVG_CRISTAL` ×3 variantes à facette
 - **Incertains** : seuil de passage de phase de Zandar (valeur dynamique non résolue) ; Sam qui perd la Combustion aux drapeaux 3-4 ; énergie de fusion de Sam non suivie.
 - Mémoire du chaos du 14 décembre (1037 « Écho des ténèbres », jusqu'au 25 janvier) : déjà extraite. Le dernier dépôt de données du jeu (1er décembre) ne change que BattleTargetConfig.
 
+### 1.79.0 — valeurs incertaines vérifiées sur le web (2026-12-15)
+Recherche faite à deux (un agent Sonnet pour les persos, moi pour les modes). Sources accessibles : prydwen, icy-veins, mobalytics, namu.wiki, guides ; fandom, hakush et yatta refusent l'accès.
+
+**Corrigé**
+- **Archer** : la compétence coûte **2 PC** (prydwen, mobalytics, eneba), 1 avant. Paramètre `comp.pc`, fiche 1015 mise à jour.
+- **Ex de Jing Yuan** : « DGT de Jing Yuan +240 % » (fandom cité par la recherche, gamerant, huskyboost : 4 tours, relancé au début du combat et à chaque action du Seigneur). Appliqué dans hit() à toutes ses attaques, frappes du Seigneur comprises. Avant : frappes du Seigneur seulement.
+- **Asat Pramad (Arbitrage)** (namu.wiki, Échec et mat 4.7) :
+  - PV des 3 phases : 16 768 365 / 16 768 365 / 31 859 894, soit `pvPhases` [1, 1, 1,9] ;
+  - barre de Voracité : +6 707 346 = 40 % de P1 (`pvVorace` 0,4 ; Désespérance +34 618 560 pour 86,5 M).
+- **Sam** : Énergie de fusion, 5 attaques consommant des PC qui le touchent en Combustion secondaire → fin de la Combustion (guides 2.0). Approximation : 1 par action. Le +50 % de DGT subis à la sortie n'est pas simulé (durée inconnue).
+- **Robustesse (prydwen)** :
+  - Rappa, ATQ renforcée, adjacents 5 par frappe (2,5 avant) : total 25 sur la cible + 15 sur les adjacents ;
+  - Mydei, ultime 20 sur la cible (30 avant) + 20 sur les adjacents.
+
+**Confirmé**
+- Énergie : ATQ de suivi de Jade 10, Herta 5, Dr Ratio 5 (E4 15), Xueyi 2 par coup ; compétence de Qingque 30.
+- Kits :
+  - Misha : compétence +1 coup, ultime 3 à 10 coups de 60 % ;
+  - Sparkle : buff de compétence 2 tours ;
+  - Dahlia : E1 25 % de la robustesse max, min 10, max 300 ;
+  - Cipher : E6 +350 % / 16 % ;
+  - Cyrène : E4 6 % × 24 cumuls, Menuet 10 de robustesse ;
+  - Rin : E1 seuil 30, E6 PÉN de RÉS +20 % ;
+  - Gilgamesh : E1 +40 énergie.
+- Ex de Dan Heng • IL : 5 PC → 6 frappes à 500 % ATQ, +240 % DGT 3 tours.
+- Castorice : la règle « ultime à 50 % en Rupture » n'est pas active dans le sim (chemin `free` jamais appelé). Ultime à Nouvelle pousse pleine, comme le jeu.
+- Corrosion de la Voracité : PV max à 100 % à la relève puis réduits par la « suppression » (50 % de la perte de PV) ; les niveaux 3-4 relèvent tant que le seuil n'est pas franchi. Cohérent avec l'observation « 50 % puis 25 % ». **Pas de baisse de DÉF** dans les sources.
+- Trêve des combats (Fiction 4.7) : 15 instances, +1 Mot d'esprit par ennemi vaincu, Courage déferlant (DGT subis +50 %, VIT +40 pendant l'Instant Aha). Conforme au sim. Multiplicateur par instance introuvable : TREVE_MULT 3,5 reste à relever en jeu.
+
+**Toujours introuvable / ambigu**
+- Énergie de compétence d'Asta et de Sampo : « 6 », sans dire si c'est par coup (sim 6 × 5).
+- Qingque : compétence à 4 tuiles.
+- Welt « Jugement » : 120 % du multiplicateur de compétence, sans dire si c'est par coup ou au total (sim : total).
+- Luocha : zone 2 tours ; le sim met 3 à la technique, décompte au début de son tour, à relire.
+- Robustesse :
+  - Misha : ultime par coup (sim 5) ;
+  - Anaxa : compétence (prydwen 10, par coup ?, sim 5) ;
+  - Argenti : rebonds de l'ultime renforcé.
+- Dahlia : A2 réactivé aussi par un bouclier reçu (pas de fonction de bouclier commune dans le sim).
+- Hyacine : disparition d'Ica.
+- Cyrène E6 : source incohérente.
+- Rin E6 : +18 gemmes / tour supplémentaire ; Perle, Evanescia, Sparxie, Pionnier Allégresse A6, Himeko • Nova A6, Nocterna (Evernight ?) : non relus.
+- Seuil de phase de Zandar.
+- Multiplicateur voracité « ×2,16 » pour les boss à plusieurs phases (Zeta, Telegram) contre 1,8 dans corruption.json : à confirmer.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 - **Comptes Supabase** (modèle : dépôt Funkyll7/tournoi-2v2, `db.js`, `supabase-discord.sql`) : connexion Discord (`signInWithOAuth`), table `comptes (user_id uuid pk → auth.users, data jsonb, maj timestamptz)` en RLS `user_id = auth.uid()`, mode local inchangé sans connexion. Remplace la synchro GitHub (jeton en localStorage, `data/compte.json` lisible dans un dépôt public). Question ouverte : nouveau projet Supabase ou celui du tournoi.
 - **HoYoLAB** (d'après genshin.py, seriaati, 2026-12-14) : `https://bbs-api-os.hoyolab.com/game_record/hkrpg/api/` + `avatar/info?need_wiki=true` (tous les persos : niveau, eidolons, traces, cône, 6 reliques et sous-stats), `challenge` (MoC), `challenge_story` (PF), `challenge_boss` (Ombre), `challenge_peak` (Arbitrage) ; paramètres `role_id`, `server` ; en-tête DS (sel international `6s25p5ox5y14umn1p61aqyyvbvvl3lrt`, md5 de `salt=…&t=…&r=…`) ; cookies `ltoken_v2` + `ltuid_v2`. Pas d'appel direct depuis le navigateur (CORS, cookies) → fonction Edge Supabase qui garde les cookies chiffrés. Risques : API non officielle, captcha (retcode 1034) possible depuis un serveur. Non testé (réseau du bac à sable sans accès à hoyolab.com). Garder Mihomo en secours.

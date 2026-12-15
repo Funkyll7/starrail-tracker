@@ -220,10 +220,21 @@
   "mecanique": "Trois visages (Formation, Existence, Décadence) avec chacun sa capacité ; phase 3 : PV partagés, Formation et Existence non ciblables. Scud : 4 cumuls posés, quand le perso utilise Scud → DGT massifs à toute l'équipe, Forte réverbération (retard, ne peut pas agir), Siphon du prana sans bouclier/barrière. Duel des destinées convergentes : dés, un effet pour l'équipe, les autres pour les ennemis (dont Mise au tapis : DGT subis +). Que le spectacle commence (ordre d'action) : dissipe contrôles et Rupture d'Asat, lance son attaque de phase. Entrée en scène : invoque un Comédiologue. Paramètres : Incarnation [1, 1,1, 1,9, 1,7, 0, 0,35], Première partie [0,35, 0,25, 0,15, 0,3].",
   "aRelever": [
    "Effets et valeurs de chaque dé du Duel (Mise au tapis, Barrière, Affaiblissement, Saignement…)",
-   "PV de chaque phase / visage",
    "VIT de « Que le spectacle commence » et d'« Entrée en scène »",
    "Bénédiction du Roi que tu choisis en général"
-  ]
+  ],
+  "pvPhases": {
+   "v": [
+    1,
+    1,
+    1.9
+   ],
+   "source": "namu.wiki (Arbitrage 4.7, Échec et mat) : P1 16 768 365, P2 16 768 365, P3 31 859 894 (= 1,9 × P1 ; Désespérance : 86 546 400 / 86 546 400 / 164 438 160) ; le 1,9 est aussi un paramètre d'« Incarnation aux trois visages »."
+  },
+  "pvVorace": {
+   "v": 0.4,
+   "source": "namu.wiki : « Gluttony HP +6 707 346 » (Désespérance +34 618 560), soit 40 % des PV de la phase 1 : barre de la Corrosion de la Voracité."
+  }
  },
  "Béatitude suprême inversée : Archilotus malfaisant": {
   "simule": "non (IA générique)",

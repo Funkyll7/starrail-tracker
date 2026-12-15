@@ -300,10 +300,18 @@
       "groupe": "Particularités",
       "titre": "Coût en PC de la compétence",
       "jeu": "Non indiqué dans le texte du jeu ; les guides parlent d'une consommation importante de PC (valeur de 2 PC non confirmée).",
-      "sim": "depensePC() une fois par compétence (1 PC).",
-      "statut": "approche",
-      "note": "À vérifier : si le coût est de 2 PC, la boucle de 5 compétences, l'ordre des tours et la limite de PC (7) changent beaucoup.",
-      "source": "prydwen.gg (« massive SP consumption »)"
+      "sim": "KITS.archer.turn : 2 PC par compétence (PJ comp.pc, défaut 2) ; boucle tant que PC ≥ 2, 5 fois au plus.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : 2 PC par utilisation (prydwen, mobalytics, eneba). Avant : 1 PC.",
+      "source": "prydwen.gg (« massive SP consumption »)",
+      "params": [
+        {
+          "cle": "comp.pc",
+          "lib": "PC par compétence",
+          "defaut": 2,
+          "unite": "PC"
+        }
+      ]
     },
     {
       "cle": "rin",
