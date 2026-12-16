@@ -1839,6 +1839,10 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Capture du joueur : « Impossible de charger les données : data/modes/arbitrage.json : 503 » (GitHub Pages indisponible un instant, pendant les mises en ligne rapprochées ; le fichier est intact).
 - base.js `charger` : sur 5xx, 2 nouveaux essais (1 s puis 3 s) ; un échec n'est plus gardé en mémoire (le prochain affichage réessaie). sw.js : sur 5xx, la dernière copie en cache est servie si elle existe.
 
+### 1.99.0 — 4e étoile du mode Stellaire, portrait d'Asat Pramad (2026-12-16)
+- Fiche d'étage en Stellaire : 4 objectifs (objectifsEtage : les 3 des nœuds + l'objectif spécial « Obtenir 3 étoiles et gagner avec 33 cycles ou plus restants »). La 4e étoile utilise l'étoile officielle du mode à 3 nœuds (textures du jeu : spriteoutput/ui/abyss/tierce/ChallengeTierceModeStarColor → assets/img/icones/etoile-stellaire.webp, halo ChallengeTierceModeStarLight gardé), grisée tant qu'elle n'est pas obtenue, fond irisé. Carte des étages : 4e étoile ajoutée sous le dernier étage quand l'interrupteur Stellaire est activé.
+- Asat Pramad, Seigneur du Samvartasthâyi (Roi de l'Arbitrage, Monster_8015030, sans portrait extrait) : illustration officielle fournie par le joueur, affichée depuis le wiki Fandom FR (`MONSTRES_WIKI` dans images.js, sans copie : le réseau du bac à sable ne joint pas static.wikia.nocookie.net), en no-referrer ; cadrage sur le haut dans les portraits ronds.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

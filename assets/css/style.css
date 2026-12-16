@@ -1303,3 +1303,11 @@ label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--m
 .tuile-plus { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.2rem; font-weight: 300; color: #fff; text-shadow: 0 2px 6px #000; }
 .badge-non-lu { background: rgba(120, 120, 130, .9) !important; color: #fff; font-size: .62rem; }
 .tuile:has(.badge-non-lu) .tuile-img { filter: grayscale(.8) brightness(.7); }
+/* 4e étoile du mode Stellaire : étoile officielle du jeu (irisée) */
+.etoile-stellaire { width: 1.35em; height: 1.35em; vertical-align: -0.3em; object-fit: contain; }
+.cristal-etoiles .etoile4 { display: inline-flex; margin-left: 2px; }
+.cristal-etoiles .etoile4.off .etoile-stellaire, .fiche-objectifs li:not(.atteint) .obj-etoile4 .etoile-stellaire { filter: grayscale(1) brightness(.55); opacity: .7; }
+.fiche-objectifs li.obj-special { background: linear-gradient(90deg, rgba(150, 130, 255, .14), rgba(255, 255, 255, .05)); }
+.obj-etoile4 { display: inline-flex; align-items: center; }
+.fiche-objectifs li.atteint .obj-etoile4 .etoile-stellaire { filter: drop-shadow(0 0 6px rgba(170, 150, 255, .8)); }
+.tete-ennemi img[src*="wikia.nocookie"], .portrait-ennemi img[src*="wikia.nocookie"] { object-position: 50% 18%; }

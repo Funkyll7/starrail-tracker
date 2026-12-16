@@ -13,7 +13,7 @@ import { charger } from "./base.js";
 import { imgPerso, imgElement, urlMonstre } from "./images.js";
 import { persosPourCalcul, selectStats } from "./scenario.js";
 import { blocSimulation, resultatSim } from "./simmode.js";
-import { moitiesDe, objectifsDe, simulerMoitie } from "../domain/sim/modes.js";
+import { moitiesDe, objectifsDe, objectifsEtage, simulerMoitie } from "../domain/sim/modes.js";
 import { equipePourSim, niveauSim } from "../domain/sim/profils.js";
 
 /** Les deux écrans façon jeu : Salle de l'oubli (cristaux) et Fiction pure (oiseaux de papier). */
@@ -176,6 +176,15 @@ function menuSaisons(D, saison, redessiner) {
         h("span", {}, s.nom), h("small", {}, s.dates ? `${date(s.dates.debut)} → ${date(s.dates.fin)}${s.dates.debut <= t && t < s.dates.fin ? " · en cours" : ""}` : `saison ${s.id}`))))) : null);
 }
 
+/** Étoile officielle du mode Stellaire (textures du jeu : ChallengeTierceModeStarColor), pour la 4e étoile. */
+const etoileStellaire = (cls = "etoile-stellaire") => h("img", { class: cls, src: "assets/img/icones/etoile-stellaire.webp", alt: "", "aria-hidden": "true", decoding: "async" });
+
+/** Dernier étage de la saison, celui qui a une difficulté Stellaire (nœud supplémentaire). */
+function aStellaireEtage(saison, etage) {
+  const sup = (saison.etages || []).find((e) => e.etage === 99);
+  return !!(sup && (sup.apres === etage.id || (!sup.apres && etage.id === Math.max(...saison.etages.filter((e) => e.etage !== 99).map((e) => e.id)))));
+}
+
 function etoilesEtage(saison, etage) {
   const r = etat.res[cleEtage(saison, etage)];
   return [0, 1, 2].map((i) => !!(r && r.etoiles && r.etoiles[i]));
@@ -189,7 +198,10 @@ function cristal(saison, etage, i, ouvrir) {
   return h("button", { type: "button", class: `cristal ${oiseau ? "oiseau" : ""} cristal-${i % 3}`, style: `--i:${i}`, onclick: ouvrir, "aria-label": `Étage ${num}, ${et.filter(Boolean).length} étoile(s)` },
     oiseau ? figure("oiseau", SVG_OISEAU, "cristal-forme") : figure("cristal", SVG_CRISTAL[i % 3], "cristal-forme"),
     h("span", { class: "cristal-num" }, oiseau ? h("span", { class: "fanion", "aria-hidden": "true" }) : null, num),
-    h("span", { class: "cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦"))),
+    h("span", { class: "cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦")),
+      // Mode Stellaire activé : la 4e étoile (objectif spécial) avec l'étoile officielle.
+      etat.stellaire && aStellaireEtage(saison, etage)
+        ? h("span", { class: `etoile4 ${(etat.res[cleEtage(saison, etage) + "|s"] || {}).etoiles?.[3] ? "on" : "off"}`, title: "4e étoile (Stellaire)" }, etoileStellaire()) : null),
     oiseau && r ? h("span", { class: "oiseau-score" }, `Score : ${Math.round(r.total).toLocaleString("fr-FR")}`) : null);
 }
 
@@ -312,7 +324,8 @@ function fiche(ctx, D, saison, etage, redessiner) {
     redessiner();
   };
 
-  const objectifs = objectifsDe(MODE, stell ? parties[0].niv : etage);
+  // Stellaire : les 3 objectifs des 3 nœuds + l'objectif spécial (4e étoile).
+  const objectifs = stell ? objectifsEtage(MODE, parties) : objectifsDe(MODE, etage);
   // Chargement de la recherche : collé en haut de la fiche, visible où qu'on soit.
   const zoneProgression = h("div", { class: "zone-charge" });
   const et = res ? res.etoiles : auto && Array.isArray(auto.etoiles) ? auto.etoiles : [false, false, false];
@@ -328,7 +341,8 @@ function fiche(ctx, D, saison, etage, redessiner) {
     bonus.length ? h("button", { type: "button", class: "btn btn-bonus", onclick: () => { popBonus.hidden = false; } }, "✦ Bonus de l'étage") : null,
     h("div", { class: "fiche-bonus" }, bonus),
     h("h4", { class: "titre-objectifs" }, "Objectifs"),
-    h("ul", { class: "fiche-objectifs" }, objectifs.map((o, i) => h("li", { class: et[i] ? "atteint" : "" }, h("span", { class: "obj-etoile" }, "✦"), o.texte))),
+    h("ul", { class: "fiche-objectifs" }, objectifs.map((o, i) => h("li", { class: `${et[i] ? "atteint" : ""}${o.special ? " obj-special" : ""}` },
+      o.special ? h("span", { class: "obj-etoile obj-etoile4" }, etoileStellaire()) : h("span", { class: "obj-etoile" }, "✦"), o.texte))),
     h("div", { class: "fiche-config" }, h("h4", {}, "Configuration de l'équipe"),
       h("label", { class: "fiche-stats" }, h("span", {}, "Stats : "), selectStats(() => { etat.res = {}; redessiner(); })),
       dernier ? h("label", { class: "interrupteur fiche-stellaire" }, h("input", { type: "checkbox", role: "switch", checked: stell,
