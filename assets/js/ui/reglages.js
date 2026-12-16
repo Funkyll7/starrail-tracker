@@ -51,6 +51,32 @@ function carteVersion() {
   return carte;
 }
 
+/** Carte « Mon compte Layrical » : connexion Discord (Supabase), compte retrouvé sur tous les appareils. */
+function carteCompte(ctx) {
+  const { nuage, compte } = ctx;
+  if (!nuage) return null;
+  const connecte = nuage.configure;
+  const btnDiscord = h("button", { class: "btn btn-primaire", type: "button", onclick: async () => {
+    btnDiscord.disabled = true;
+    try { await nuage.connecter("discord"); } catch (e) { toast(`Connexion impossible : ${e.message}`, "erreur", 6000); btnDiscord.disabled = false; }
+  } }, "Se connecter avec Discord");
+  const btnSortir = h("button", { class: "btn", type: "button", onclick: async () => {
+    await nuage.deconnecter();
+    toast("Déconnecté : le compte reste dans ce navigateur.", "info");
+    ctx.rafraichir();
+  } }, "Se déconnecter");
+  return h("section", { class: "carte" },
+    h("h2", {}, "Mon compte Layrical", h("span", { class: `etat-pastille ${connecte ? "ok" : ""}` }, connecte ? "Connecté" : "Non connecté")),
+    connecte
+      ? h("div", {},
+          h("p", {}, `Connecté${nuage.nom ? ` en tant que ${nuage.nom}` : ""}. ${compte.sale ? "Des modifications attendent l'envoi." : "Tout est enregistré dans ton compte."}`),
+          h("p", { class: "aide" }, "Tes persos, équipes et runs te suivent sur tous tes appareils : connecte-toi avec le même compte Discord."),
+          h("div", { class: "ligne" }, btnSortir))
+      : h("div", {},
+          h("p", { class: "aide" }, "Connecte-toi pour retrouver ton compte (persos, équipes, runs) sur ton téléphone et ton PC. Ce qui est déjà dans ce navigateur est gardé et envoyé à la première connexion."),
+          h("div", { class: "ligne" }, btnDiscord)));
+}
+
 export function rendreReglages(ctx, racine) {
   const { compte, sync, boss } = ctx;
   vider(racine);
@@ -102,6 +128,7 @@ export function rendreReglages(ctx, racine) {
   };
 
   remplir(racine, h("div", { class: "reglages-grille" },
+    carteCompte(ctx),
     h("section", { class: "carte" },
       h("h2", {}, "Enregistrement sur GitHub", h("span", { class: `etat-pastille ${sync.configure ? "ok" : ""}` }, sync.configure ? "Connecté" : "Local seulement")),
       h("p", { class: "aide" },

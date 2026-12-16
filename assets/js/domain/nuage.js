@@ -1,0 +1,147 @@
+/**
+ * nuage.js — compte Layrical dans Supabase (connexion Discord).
+ *
+ * Projet Supabase « layrical » : table public.comptes (user_id → auth.users, data jsonb, maj),
+ * règles RLS « user_id = auth.uid() » : chaque joueur ne lit et n'écrit que son propre compte.
+ * La clé ci-dessous est la clé PUBLIQUE (publishable) : elle est faite pour être dans le site.
+ *
+ * supabase-js n'est chargé (jsDelivr) que si on se connecte ou si une session existe déjà :
+ * sans connexion, le site reste 100 % local comme avant.
+ *
+ * Même interface que GitHubSync (abonner, configure, planifier, envoyer, relire) :
+ *   - à la connexion, le compte distant est FUSIONNÉ avec le local (rien n'est perdu), puis renvoyé ;
+ *   - chaque modification part après un court délai ; hors ligne, tout reste dans le navigateur.
+ */
+
+export const SUPABASE = {
+  url: "https://puikvqesbkcsvawskeyo.supabase.co",
+  cle: "sb_publishable_DsT3KC5LydMq0oJnbjKyrw_qaJLS732",
+  table: "comptes",
+};
+const CLE_SESSION = "sb-puikvqesbkcsvawskeyo-auth-token";
+const DELAI_MS = 2500;
+
+let client = null;
+async function sb() {
+  if (client) return client;
+  const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+  client = createClient(SUPABASE.url, SUPABASE.cle, { auth: { flowType: "pkce", persistSession: true, detectSessionInUrl: true } });
+  return client;
+}
+
+/** Une session existe-t-elle (ou revient-on de Discord) ? Sans ça, inutile de charger supabase-js. */
+export function sessionProbable() {
+  try {
+    if (localStorage.getItem(CLE_SESSION)) return true;
+  } catch { /* stockage indisponible */ }
+  return new URLSearchParams(location.search).has("code");
+}
+
+export class NuageSync {
+  constructor(compte) {
+    this.compte = compte;
+    this.user = null;
+    this.etat = { statut: "off", message: "" };
+    this.ecouteurs = new Set();
+    this.minuteur = null;
+    this.enVol = null;
+  }
+
+  abonner(fn) {
+    this.ecouteurs.add(fn);
+    fn(this.etat);
+    return () => this.ecouteurs.delete(fn);
+  }
+
+  emettre(statut, message = "") {
+    this.etat = { statut, message, a: new Date(), user: this.user };
+    for (const fn of this.ecouteurs) fn(this.etat);
+  }
+
+  get configure() {
+    return Boolean(this.user);
+  }
+
+  /** Nom affiché (Discord) du joueur connecté. */
+  get nom() {
+    const m = (this.user && this.user.user_metadata) || {};
+    return m.full_name || m.name || m.user_name || (this.user && this.user.email) || "";
+  }
+
+  /** Au démarrage : reprend la session (ou la finit au retour de Discord), puis fusionne le compte distant. */
+  async demarrer() {
+    if (!sessionProbable()) return false;
+    try {
+      const c = await sb();
+      const { data } = await c.auth.getSession();
+      // Retour de Discord : enlever ?code=… de l'adresse (la session est déjà enregistrée).
+      if (new URLSearchParams(location.search).has("code")) history.replaceState(null, "", location.pathname + location.hash);
+      this.user = data.session ? data.session.user : null;
+      c.auth.onAuthStateChange((_e, s) => {
+        const avant = this.user && this.user.id;
+        this.user = s ? s.user : null;
+        if (!this.user) this.emettre("off", "");
+        else if (avant !== this.user.id) this.relire().catch(() => {});
+      });
+      if (!this.user) { this.emettre("off", ""); return false; }
+      await this.relire(true);
+      return true;
+    } catch (e) {
+      this.emettre("error", `Connexion au compte impossible : ${e.message}`);
+      return false;
+    }
+  }
+
+  /** Bouton « Se connecter avec Discord » : part sur Discord et revient sur cette page. */
+  async connecter(fournisseur = "discord") {
+    this.emettre("busy", "Connexion…");
+    const c = await sb();
+    const { error } = await c.auth.signInWithOAuth({ provider: fournisseur, options: { redirectTo: location.origin + location.pathname } });
+    if (error) { this.emettre("error", error.message); throw error; }
+  }
+
+  async deconnecter() {
+    clearTimeout(this.minuteur);
+    if (this.compte.sale && this.user) await this.envoyer("avant la déconnexion").catch(() => {});
+    const c = await sb();
+    await c.auth.signOut();
+    this.user = null;
+    this.emettre("off", "Déconnecté : le compte reste dans ce navigateur.");
+  }
+
+  /** Lit le compte distant et le fusionne au local ; au premier passage, renvoie la fusion. */
+  async relire(premiere = false) {
+    if (!this.user) return false;
+    const c = await sb();
+    const { data, error } = await c.from(SUPABASE.table).select("data, maj").eq("user_id", this.user.id).maybeSingle();
+    if (error) { this.emettre("error", error.message); throw error; }
+    const change = data && data.data && Object.keys(data.data).length ? this.compte.adopter(data.data) : false;
+    // Premier passage : un compte distant vide (nouveau joueur) ou plus ancien que le local reçoit la fusion.
+    if (premiere && (!data || this.compte.sale || change)) await this.envoyer("première connexion");
+    else this.emettre("ok", change ? "Mis à jour depuis ton compte." : "Compte à jour.");
+    return change;
+  }
+
+  planifier() {
+    if (!this.configure) return;
+    clearTimeout(this.minuteur);
+    this.emettre("pending", "Modification en attente…");
+    this.minuteur = setTimeout(() => this.envoyer().catch(() => {}), DELAI_MS);
+  }
+
+  envoyer() {
+    if (!this.configure) return Promise.reject(new Error("Pas connecté."));
+    clearTimeout(this.minuteur);
+    if (this.enVol) return this.enVol;
+    this.enVol = (async () => {
+      this.emettre("busy", "Envoi…");
+      const c = await sb();
+      const payload = this.compte.versExport("site Layrical");
+      const { error } = await c.from(SUPABASE.table).upsert({ user_id: this.user.id, data: payload, maj: new Date().toISOString() });
+      if (error) { this.emettre("error", error.message); throw error; }
+      if (JSON.stringify(this.compte.versExport("site Layrical")) === JSON.stringify(payload)) this.compte.marquerPropre();
+      this.emettre("ok", "Enregistré dans ton compte.");
+    })().finally(() => { this.enVol = null; });
+    return this.enVol;
+  }
+}

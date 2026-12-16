@@ -7,6 +7,7 @@ import { CONFIG } from "./config.js";
 import { $, h, vider, toast } from "./core/dom.js";
 import { Compte } from "./domain/compte.js";
 import { GitHubSync } from "./domain/sync.js";
+import { NuageSync } from "./domain/nuage.js";
 import { rendrePersonnages } from "./ui/personnages.js";
 import { oublierResultats } from "./ui/equipes.js";
 import { oublierPredictions } from "./ui/runs.js";
@@ -32,9 +33,14 @@ const ANCIENS = { compte: ["personnages"], equipes: ["mode-ombre", "equipes"], r
 
 const compte = new Compte();
 const sync = new GitHubSync(compte);
+// Compte Layrical (Supabase, connexion Discord) : prioritaire dès qu'on est connecté ; sinon synchro GitHub
+// (jeton) comme avant, ou rien (tout reste dans le navigateur).
+const nuage = new NuageSync(compte);
+const actif = () => (nuage.configure ? nuage : sync);
 const ctx = {
   compte,
   sync,
+  nuage,
   boss: null,
   ...lireOnglet(),
   aller(onglet, opts = {}) {
@@ -97,12 +103,16 @@ function construireEntete() {
       h("span", { class: "onglet-ico", style: `--ico: url("../img/icones/nav-${k}.webp")`, "aria-hidden": "true" }), h("span", { class: "onglet-nom" }, o.titre)));
   }
   const pastille = $("#sync");
-  sync.abonner((e) => {
-    const textes = { off: "local", idle: "dépôt", ok: "à jour", busy: "envoi…", pending: "en attente", attente: "hors ligne", error: "erreur" };
-    pastille.textContent = textes[e.statut] || e.statut;
+  const textes = { off: "local", idle: "dépôt", ok: "à jour", busy: "envoi…", pending: "en attente", attente: "hors ligne", error: "erreur" };
+  const afficher = () => {
+    const e = nuage.configure || nuage.etat.statut === "error" || nuage.etat.statut === "busy" ? nuage.etat : sync.etat;
+    pastille.textContent = nuage.configure && e.statut === "ok" ? "compte ✓" : textes[e.statut] || e.statut;
     pastille.dataset.statut = e.statut;
-    pastille.title = e.message || (e.statut === "off" ? "Pas de jeton : le compte reste dans ce navigateur." : "");
-    if (e.statut === "error") toast(e.message, "erreur", 6000);
+    pastille.title = e.message || (e.statut === "off" ? "Pas connecté : le compte reste dans ce navigateur." : "");
+  };
+  for (const s of [sync, nuage]) s.abonner((e) => {
+    afficher();
+    if (e.statut === "error" && e.message) toast(e.message, "erreur", 6000);
   });
   pastille.addEventListener("click", () => ctx.aller("reglages"));
   $("#marque").addEventListener("click", () => ctx.aller("accueil"));
@@ -124,13 +134,15 @@ async function demarrer() {
   compte.abonner((raison) => {
     oublierResultats();
     oublierPredictions();
-    if (raison !== "charge" && raison !== "distant") sync.planifier(raison);
+    if (raison !== "charge" && raison !== "distant") actif().planifier(raison);
     if (raison === "distant") ctx.rafraichir();
   });
   ctx.rafraichir();
   prechargerImages(compte); // icônes et portraits en cache dès que le navigateur est libre
 
-  if (sync.configure) {
+  // Session Supabase existante, ou retour de la connexion Discord : fusion avec le compte en ligne.
+  if (await nuage.demarrer()) ctx.rafraichir();
+  else if (sync.configure) {
     try {
       await sync.relire();
       if (compte.sale) sync.planifier("modifications en attente");
@@ -141,11 +153,13 @@ async function demarrer() {
 
   // Retour sur l'onglet : relire ce que l'autre appareil a pu écrire.
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && sync.configure) sync.relire().catch(() => {});
-    if (document.visibilityState === "hidden" && sync.configure && compte.sale) sync.envoyer("fermeture de l'onglet", true).catch(() => {});
+    const s = actif();
+    if (document.visibilityState === "visible" && s.configure) s.relire().catch(() => {});
+    if (document.visibilityState === "hidden" && s.configure && compte.sale) s.envoyer("fermeture de l'onglet", true).catch(() => {});
   });
   window.addEventListener("online", () => {
-    if (sync.configure && compte.sale) sync.envoyer("retour du réseau").catch(() => {});
+    const s = actif();
+    if (s.configure && compte.sale) s.envoyer("retour du réseau").catch(() => {});
   });
 
   // Mises à jour du site : service worker + version.json (core/maj.js).

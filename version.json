@@ -1,10 +1,17 @@
 {
-  "version": "1.91.0",
+  "version": "1.92.0",
   "date": "2026-12-16",
   "notes": [
-    "Recherche : le maximum d'étoiles d'abord, persos à terre compris"
+    "Comptes Layrical : connexion avec Discord, compte retrouvé sur tous les appareils"
   ],
   "historique": [
+    {
+      "version": "1.92.0",
+      "date": "2026-12-16",
+      "notes": [
+        "Comptes Layrical : connexion avec Discord, compte retrouvé sur tous les appareils"
+      ]
+    },
     {
       "version": "1.91.0",
       "date": "2026-12-16",

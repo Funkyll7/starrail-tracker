@@ -1744,6 +1744,16 @@ Demande du joueur : viser le nombre d'étoiles maximum, pas le minimum de cycles
 - Vérification en 8 combats (calcul.js) : note ET estimation (persos à terre, cycles) remplacées par celles des 8 combats ; nouvelle répartition si l'une change.
 - Mesures : Écho des ténèbres stellaire — rapide 25 cycles, 2 étoiles (dont « personne à terre ») ; approfondie 17 cycles, 2 étoiles, 3 avec les améliorations proposées (Louve 999 taux CRIT ou Cygne noir chances d'app. → 15 cycles). Loi du plus fort stellaire — approfondie 12 cycles, 4 étoiles (inchangé).
 
+### 1.92.0 — comptes Layrical : connexion Discord (Supabase) (2026-12-16)
+Plan du § 8 bis, étape 1. Choix du joueur : nouveau projet Supabase, connexion Discord (Google à ajouter ensuite).
+- Projet Supabase « layrical » (organisation Funkyll7's Org, plan gratuit, région West EU — Irlande) : https://puikvqesbkcsvawskeyo.supabase.co. Clé publique (publishable) dans nuage.js ; la clé secrète n'est nulle part dans le site.
+- Table `public.comptes (user_id uuid pk → auth.users on delete cascade, data jsonb, maj timestamptz)`, RLS activée, 4 règles (lire / créer / modifier / supprimer) « auth.uid() = user_id ». Créée par le joueur dans le SQL Editor (« Success. No rows returned »).
+- Application Discord « Layrical » (portail développeur Discord), redirection `https://puikvqesbkcsvawskeyo.supabase.co/auth/v1/callback` ; fournisseur Discord activé dans Supabase (identifiant et secret collés par le joueur). URL Configuration : Site URL https://funkyll7.github.io/starrail-tracker/, Redirect URLs https://funkyll7.github.io/starrail-tracker/**.
+- assets/js/domain/nuage.js (`NuageSync`, même interface que GitHubSync) : supabase-js 2 chargé depuis jsDelivr seulement si une session existe ou au retour de Discord (flux PKCE, `?code=` retiré de l'adresse) ; à la connexion, le compte en ligne est fusionné au local (Compte.adopter) puis renvoyé ; ensuite chaque modification part après 2,5 s (upsert).
+- main.js : la synchro active est Supabase dès qu'on est connecté, sinon GitHub (jeton) comme avant ; pastille « compte ✓ ». Réglages : carte « Mon compte Layrical » (Se connecter avec Discord / Se déconnecter).
+- Non testé de bout en bout depuis le bac à sable (pas d'accès réseau à Supabase ni à jsDelivr) : premier essai à faire par le joueur sur le site en ligne.
+- Reste : Google ; données publiques chargées pour tout le monde (data/compte.json du dépôt = compte du joueur) à revoir quand d'autres joueurs se connectent ; étape 2 (fonction Edge HoYoLAB).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
