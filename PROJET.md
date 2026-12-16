@@ -1784,6 +1784,10 @@ Demande du joueur : récupérer les cookies sans copier-coller. Un site ne peut 
 ### 1.95.1 — l'extension se télécharge depuis le site (2026-12-16)
 - assets/extension/layrical-extension-chrome.zip et -firefox.zip (copiés par tools/extension.sh, à relancer après chaque changement de extension/) ; Réglages → Compte HoYoLAB : boutons de téléchargement et étapes d'installation (mode développeur ; Firefox : module temporaire en attendant la publication).
 
+### 1.95.2 — fenêtre d'installation de l'extension, espacements (2026-12-16)
+- Clic sur un bouton de téléchargement : fenêtre « Installer l'extension Layrical », étapes numérotées pour le navigateur détecté (Opera GX / Opera / Edge / Brave / Chrome : page d'extensions à copier, mode développeur, charger le dossier ; Firefox : about:debugging, module temporaire). Le bouton principal propose la version du navigateur détecté.
+- Carte Compte HoYoLAB : espacements réguliers (grille, 14 px entre blocs, volets séparés par un filet).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

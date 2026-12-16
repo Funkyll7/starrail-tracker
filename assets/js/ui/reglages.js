@@ -2,7 +2,7 @@
  * reglages.js — onglet « Réglages » : dépôt GitHub, sauvegardes, calage du boss, version du site.
  */
 
-import { h, vider, remplir, toast, nb } from "../core/dom.js";
+import { h, vider, remplir, toast, nb, dialogue } from "../core/dom.js";
 import { CONFIG, APP_VERSION } from "../config.js";
 import { miseAJour, comparerVersions, notesEntre } from "../core/maj.js";
 import { listeNotes } from "./maj.js";
@@ -53,20 +53,58 @@ function carteVersion() {
 
 const AFFICHER_GITHUB = false;
 
-/** Téléchargement et installation de l'extension Layrical (assets/extension/, construite par tools/extension.sh). */
+/** Navigateur du joueur, pour l'adresse de sa page d'extensions. */
+function navigateur() {
+  const ua = navigator.userAgent;
+  if (/Firefox\//.test(ua)) return { nom: "Firefox", page: "about:debugging#/runtime/this-firefox", firefox: true };
+  if (/OPR\//.test(ua)) return { nom: /OPRGX|Opera GX/i.test(ua + JSON.stringify((navigator.userAgentData || {}).brands || [])) ? "Opera GX" : "Opera", page: "opera://extensions" };
+  if (/Edg\//.test(ua)) return { nom: "Edge", page: "edge://extensions" };
+  if (navigator.brave) return { nom: "Brave", page: "brave://extensions" };
+  return { nom: "Chrome", page: "chrome://extensions" };
+}
+
+/** Fenêtre ouverte au téléchargement : les étapes d'installation pour CE navigateur. */
+function popupInstallation(firefox) {
+  const nav = firefox ? { nom: "Firefox", page: "about:debugging#/runtime/this-firefox", firefox: true } : navigateur();
+  const copier = h("button", { type: "button", class: "btn btn-mini", onclick: async () => {
+    try { await navigator.clipboard.writeText(nav.page); copier.textContent = "Copié ✓"; } catch { copier.textContent = "Copie impossible"; }
+  } }, "Copier");
+  const etape = (n, titre, ...texte) => h("li", { class: "etape" }, h("span", { class: "etape-num" }, String(n)), h("div", {}, h("b", {}, titre), ...texte));
+  const etapes = nav.firefox
+    ? [
+        etape(1, "Décompresse le fichier", h("p", {}, "Dans un dossier que tu gardes.")),
+        etape(2, "Ouvre la page des modules", h("p", {}, "Colle cette adresse dans la barre d'adresse :"), h("div", { class: "adresse" }, h("code", {}, nav.page), copier)),
+        etape(3, "Charge le module", h("p", {}, "« Charger un module complémentaire temporaire… », puis choisis le fichier manifest.json du dossier. À refaire à chaque redémarrage de Firefox, en attendant sa publication.")),
+        etape(4, "Lie ton compte", h("p", {}, "Connecte-toi sur www.hoyolab.com, puis recharge Layrical : le bouton « Lier avec l'extension » apparaît dans Réglages.")),
+      ]
+    : [
+        etape(1, "Décompresse le fichier", h("p", {}, "Dans un dossier que tu gardes (par exemple Documents\\Layrical-extension) : l'extension en a besoin.")),
+        etape(2, `Ouvre la page des extensions de ${nav.nom}`, h("p", {}, "Colle cette adresse dans la barre d'adresse :"), h("div", { class: "adresse" }, h("code", {}, nav.page), copier)),
+        etape(3, "Active le mode développeur", h("p", {}, "L'interrupteur « Mode développeur », en haut de la page.")),
+        etape(4, "Charge l'extension", h("p", {}, "« Charger l'extension non empaquetée », puis choisis le dossier décompressé. " + nav.nom + " indique qu'elle peut lire tes données sur hoyolab.com : c'est son seul rôle.")),
+        etape(5, "Lie ton compte", h("p", {}, "Connecte-toi sur www.hoyolab.com, puis recharge Layrical : le bouton « Lier avec l'extension » apparaît dans Réglages.")),
+      ];
+  dialogue("Installer l'extension Layrical", h("div", { class: "popup-installation" },
+    h("p", { class: "aide" }, "Le téléchargement a commencé. Ensuite :"),
+    h("ol", { class: "etapes" }, etapes)),
+    [h("button", { class: "btn btn-primaire", value: "ok" }, "Compris")]);
+}
+
+/** Téléchargement de l'extension Layrical (assets/extension/, construite par tools/extension.sh). */
 function blocExtension() {
+  const nav = navigateur();
+  const lien = (firefox, texte, primaire) => h("a", {
+    class: `btn${primaire ? " btn-primaire" : ""}`,
+    href: `assets/extension/layrical-extension-${firefox ? "firefox" : "chrome"}.zip`,
+    download: firefox ? "layrical-extension-firefox.zip" : "layrical-extension.zip",
+    onclick: () => setTimeout(() => popupInstallation(firefox), 150),
+  }, texte);
   return h("div", { class: "bloc-extension" },
     h("p", {}, "Le plus simple : l'extension Layrical lie ton compte HoYoLAB en un clic, sans copier de cookies. Un lien fait sur ordinateur sert aussi sur ton téléphone."),
     h("div", { class: "ligne" },
-      h("a", { class: "btn btn-primaire", href: "assets/extension/layrical-extension-chrome.zip", download: "layrical-extension.zip" }, "Télécharger (Chrome, Opera, Edge, Brave)"),
-      h("a", { class: "btn", href: "assets/extension/layrical-extension-firefox.zip", download: "layrical-extension-firefox.zip" }, "Version Firefox")),
-    h("details", {}, h("summary", {}, "Installer l'extension"),
-      h("ol", { class: "aide" },
-        h("li", {}, "Décompresse le fichier dans un dossier que tu gardes (par exemple Documents\\Layrical-extension)."),
-        h("li", {}, "Ouvre la page des extensions : chrome://extensions, opera://extensions, edge://extensions ou brave://extensions."),
-        h("li", {}, "Active le « Mode développeur », puis « Charger l'extension non empaquetée » et choisis le dossier."),
-        h("li", {}, "Connecte-toi sur www.hoyolab.com, puis recharge cette page : le bouton « Lier avec l'extension » apparaît ici."),
-        h("li", {}, "Firefox : en attendant sa publication sur la boutique de Firefox, about:debugging → « Ce Firefox » → « Charger un module complémentaire temporaire » → le fichier manifest.json (à refaire à chaque redémarrage)."))));
+      nav.firefox
+        ? [lien(true, "Télécharger pour Firefox", true), lien(false, "Version Chrome, Opera, Edge, Brave", false)]
+        : [lien(false, `Télécharger pour ${nav.nom}`, true), lien(true, "Version Firefox", false)]));
 }
 
 /** Message au pont de l'extension Layrical (extension/pont.js) ; réponse ou erreur après 20 s. */
@@ -88,7 +126,7 @@ function carteHoyolab(ctx) {
   const { nuage, compte } = ctx;
   if (!nuage || !nuage.configure) return null;
   const corps = h("div", {}, h("p", { class: "aide" }, "Vérification du lien…"));
-  const sec = h("section", { class: "carte" }, h("h2", {}, "Compte HoYoLAB"), corps);
+  const sec = h("section", { class: "carte carte-hoyolab" }, h("h2", {}, "Compte HoYoLAB"), corps);
   const afficher = (etat) => {
     vider(corps);
     if (etat.lie) {

@@ -1,10 +1,17 @@
 {
-  "version": "1.95.1",
+  "version": "1.95.2",
   "date": "2026-12-16",
   "notes": [
-    "L'extension Layrical se télécharge depuis Réglages"
+    "Fenêtre d'installation de l'extension et carte HoYoLAB plus aérée"
   ],
   "historique": [
+    {
+      "version": "1.95.2",
+      "date": "2026-12-16",
+      "notes": [
+        "Fenêtre d'installation de l'extension et carte HoYoLAB plus aérée"
+      ]
+    },
     {
       "version": "1.95.1",
       "date": "2026-12-16",

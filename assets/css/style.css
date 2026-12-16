@@ -1272,3 +1272,20 @@ label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--m
 @media (max-width: 700px) { .pastille-sync.pastille-avatar { width: 28px; height: 28px; } }
 .pile { display: grid; gap: 6px; margin: 8px 0; max-width: 360px; }
 .bloc-extension .ligne { flex-wrap: wrap; }
+/* Compte HoYoLAB : espacements réguliers ; fenêtre d'installation de l'extension */
+.carte-hoyolab > div, .carte-hoyolab .bloc-extension { display: grid; gap: 14px; }
+.carte-hoyolab p { margin: 0; }
+.carte-hoyolab .ligne { display: flex; flex-wrap: wrap; gap: 10px; }
+.carte-hoyolab details { border-top: 1px solid var(--line); padding-top: 12px; }
+.carte-hoyolab details > summary { cursor: pointer; color: var(--muted); }
+.carte-hoyolab details[open] > summary { margin-bottom: 12px; }
+.carte-hoyolab details > * + * { margin-top: 10px; }
+.carte-hoyolab .pile { margin: 4px 0; }
+.etapes { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.etape { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }
+.etape-num { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: #1b1a17; font-weight: 700; }
+.etape b { display: block; margin-bottom: 4px; }
+.etape p { margin: 0; color: var(--muted); line-height: 1.45; }
+.adresse { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: var(--bg-inset); border: 1px solid var(--line); }
+.adresse code { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.popup-installation { display: grid; gap: 14px; max-width: 520px; }
