@@ -1696,6 +1696,15 @@ Maquettes avant / après validées par le joueur (artefact Design « Layrical �
 - Fantômes : cases des nœuds sombres au lieu de blanches.
 - Les icônes en masque CSS sont référencées en `../img/icones/` (une url() dans une variable CSS se résout depuis style.css).
 
+### 1.87.1 — chargement en pourcentage, Stats et Stellaire sur une ligne (2026-12-16)
+Demandes du joueur (capture de la fiche Écho des ténèbres 12 pendant une recherche).
+- Recherche depuis la fiche d'étage : un seul pourcentage global (équipes 0–60 %, répartition 60–70 %, équipement 70–88 %, simulation finale 88–99 % qui avance doucement) et des phrases qui tournent toutes les 2,5 s (« Composition des équipes… », « Essai des sets de reliques… », « Combats de vérification… »). Plus de compteurs « fait / total » ni de nom d'étape technique.
+- Le bandeau de chargement est collé en haut de la fiche (à gauche du ✕) et reste visible même en bas de la liste des persos ; il disparaît à la fin.
+- Le texte « En cours — meilleures équipes… » sous les boutons est retiré (les persos s'affichent déjà dans les nœuds).
+- Correction : un « null » s'affichait sous les boutons Simuler avant la première recherche.
+- Menu Stats : « mes reliques » au lieu de « mes reliques (panneau réel) » (builds.js). Dans la fiche, « Stats » à gauche et l'interrupteur « Stellaire » à droite sur la même ligne (le titre dit déjà « 3 nœuds »).
+- Le reste des pages (bloc Simulation de la page Modes) garde l'ancienne barre détaillée.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

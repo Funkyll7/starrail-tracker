@@ -1246,3 +1246,21 @@ label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--m
 .ombre-noeud { background: rgba(16, 18, 30, .88); color: var(--text); border: 1px solid rgba(227, 191, 134, .4); border-radius: 10px; overflow: hidden; }
 .ombre-noeud-titre { color: var(--gold-2); }
 .ombre-noeud-score { color: #fff; }
+/* Chargement de la recherche (fiche d'étage) : bandeau fin collé en haut */
+.zone-charge { position: sticky; top: 0; z-index: 5; margin: 0 52px 0 0; }
+.charge { position: relative; overflow: hidden; margin-bottom: 6px; border-radius: 999px; border: 1px solid rgba(227,191,134,.5); background: #141320; height: 30px; }
+.charge[hidden] { display: none; }
+.charge-barre { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, rgba(227,191,134,.25), rgba(227,191,134,.6)); transition: width .4s ease; }
+.charge-txt { position: relative; display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 12px; font-size: .8rem; white-space: nowrap; overflow: hidden; }
+.charge-pct { color: #fff; min-width: 3ch; }
+.charge-phrase { color: var(--gold-2); overflow: hidden; text-overflow: ellipsis; }
+.fiche-jeu > .zone-charge { grid-column: 1 / -1; margin: 0; padding: 0 56px 0 12px; }
+.fiche-jeu > .zone-charge:empty, .fiche-jeu > .zone-charge:has(> .charge[hidden]) { display: none; }
+@media (max-width: 760px) { .fiche-jeu > .zone-charge { order: 0; padding: 8px 56px 0 12px; background: transparent; } }
+/* Fiche d'étage : Stats à gauche, Stellaire à droite, sur une seule ligne */
+.fiche-config { flex-wrap: nowrap; }
+.fiche-config .fiche-stellaire { margin-left: auto; flex: none; }
+.fiche-config label.fiche-stats { min-width: 0; }
+.fiche-config label.fiche-stats .select-jeu { min-width: 0; max-width: 100%; }
+.fiche-config label.fiche-stats > span { white-space: nowrap; }
+.fiche-config .fiche-stellaire span { white-space: nowrap; }

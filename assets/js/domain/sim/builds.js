@@ -21,7 +21,7 @@ import { equipementHypothetique, kitPour } from "./profils.js";
 import { GUIDES } from "./guides.js";
 
 export const SOURCES_STATS = [
-  ["reliques", "mes reliques (panneau réel)"],
+  ["reliques", "mes reliques"],
   ["guides", "guides (stats recommandées)"],
   ["choisis", "build choisi sur chaque fiche"],
 ];

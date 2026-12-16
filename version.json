@@ -1,10 +1,17 @@
 {
-  "version": "1.87.0",
+  "version": "1.87.1",
   "date": "2026-12-16",
   "notes": [
-    "Interface compacte sur téléphone (menu en bas, en-tête fin) et logos officiels du jeu"
+    "Recherche : pourcentage et phrases de chargement en haut de la fiche ; Stats et Stellaire sur une ligne"
   ],
   "historique": [
+    {
+      "version": "1.87.1",
+      "date": "2026-12-16",
+      "notes": [
+        "Recherche : pourcentage et phrases de chargement en haut de la fiche ; Stats et Stellaire sur une ligne"
+      ]
+    },
     {
       "version": "1.87.0",
       "date": "2026-12-16",

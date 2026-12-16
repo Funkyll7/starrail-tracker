@@ -65,10 +65,13 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
     title: v === "rapide" ? "≈ 20 s, voisinage limité" : "Tous les persos à chaque place, tous les sets et cônes, sans limite de temps",
     onclick: () => { etat.profondeur = v; lancer.onclick(); },
   }, lib)) : [];
+  const chargement = opts.compact ? barreChargement() : null;
+  if (chargement) (opts.zoneProgression || sec).append(chargement.el);
   lancer.onclick = async () => {
     lancer.disabled = true;
     boutons.forEach((b) => { b.disabled = true; });
-    prog.el.hidden = false;
+    if (chargement) chargement.demarrer();
+    else prog.el.hidden = false;
     prog.maj(0, "Chargement des ennemis…");
     try {
       const [ennemis, capacites, calage, corruption, boss, ia] = await Promise.all([
@@ -80,7 +83,8 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
         personnages: persosPourCalcul(ctx.compte), DATA: { ennemis, capacites, calage, corruption, boss, ia },
         inventaire: ctx.compte.inventaireCones(trouverCone),
       }, (p) => {
-        prog.maj(p.total ? p.fait / p.total : 0, `${p.etape ? `${p.etape} : ` : ""}${p.fait || 0} / ${p.total || "?"}${Number.isFinite(p.restant) ? ` · ${Math.ceil(p.restant / 1000)} s` : ""}`);
+        if (chargement) chargement.maj(p);
+        else prog.maj(p.total ? p.fait / p.total : 0, `${p.etape ? `${p.etape} : ` : ""}${p.fait || 0} / ${p.total || "?"}${Number.isFinite(p.restant) ? ` · ${Math.ceil(p.restant / 1000)} s` : ""}`);
         if (p.apercu) apercu(p.apercu);
       });
       etat.res[cleRes(modeId, saison, etage, etat.difficulte)] = { ...res, calage };
@@ -91,6 +95,7 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
     } finally {
       lancer.disabled = false;
       boutons.forEach((b) => { b.disabled = false; });
+      if (chargement) chargement.arreter();
       prog.el.hidden = true;
     }
   };
@@ -102,6 +107,7 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
     if (opts.surApercu) {
       // Fiche d'étage : les persos vont dans les places des nœuds ; ici, juste le bilan en cours.
       opts.surApercu(a);
+      return;
       vider(direct).append(h("p", { class: "aide" }, h("b", {}, "En cours"), " — meilleures équipes trouvées pour l'instant, placées dans les nœuds ci-dessus."),
         bilanEtoiles(a.nbEtoiles, a.max, enPoints ? (a.points != null ? `${nb(Math.round(a.points))} points au total` : null) : (a.cycles != null ? `${nb(a.cycles)} cycles au total` : null)));
       return;
@@ -127,12 +133,12 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
   if (opts.compact) {
     const r = etat.res[cleRes(modeId, saison, etage, etat.difficulte)];
     sec.classList.add("sim-compacte");
-    sec.append(
+    sec.append(...[
       h("div", { class: "sim-boutons" }, ...boutons), prog.el, direct,
       r && Array.isArray(r.etoiles) ? bilanEtoiles(r.etoiles.filter(Boolean).length, r.etoiles.length, null) : null,
       h("details", { class: "sim-detail" }, h("summary", {}, r ? "Détail : cônes, reliques, améliorations" : "Options de la recherche"),
         h("p", { class: "aide" }, `${parties.length} équipe${parties.length > 1 ? "s" : ""}, sans perso en double. Techniques lancées, points de compétence façon combat auto.`),
-        blocScenario(ctx, () => { etat.res = {}; ctx.rafraichir(); }), resultat));
+        blocScenario(ctx, () => { etat.res = {}; ctx.rafraichir(); }), resultat)].filter(Boolean));
     afficher();
     return sec;
   }
@@ -146,6 +152,44 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
 }
 
 const ETOILE = "★";
+
+/* Chargement de la fiche d'étage : un seul pourcentage global et des phrases qui tournent. */
+const PHASES = [
+  { cle: "équipes", de: 0, a: 60, phrases: ["Composition des équipes…", "Chaque perso essayé à chaque place…", "Comparaison des cycles de chaque nœud…", "À la recherche du 4 étoiles…"] },
+  { cle: "répartition entre nœuds", de: 60, a: 70, phrases: ["Répartition des persos entre les nœuds…", "Aucun perso en double…"] },
+  { cle: "équipement", de: 70, a: 88, phrases: ["Essai des cônes de lumière…", "Essai des sets de reliques…", "Essai des ornements planaires…"] },
+  { cle: "simulation finale", de: 88, a: 99, phrases: ["Combats de vérification…", "Calcul des améliorations possibles…", "Presque fini…"] },
+];
+function barreChargement() {
+  const barre = h("div", { class: "charge-barre" });
+  const pct = h("b", { class: "charge-pct" }, "0 %");
+  const phrase = h("span", { class: "charge-phrase" }, "Préparation…");
+  const el = h("div", { class: "charge", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, hidden: true }, barre, h("div", { class: "charge-txt" }, pct, phrase));
+  let phase = null, val = 0, tour = 0, minuteur = null, depuis = 0;
+  const afficher = (v) => {
+    val = Math.max(val, Math.min(99, v));
+    barre.style.width = `${val}%`;
+    pct.textContent = `${Math.floor(val)} %`;
+    el.setAttribute("aria-valuenow", Math.floor(val));
+  };
+  const tourner = () => {
+    const ph = phase || PHASES[0];
+    phrase.textContent = ph.phrases[tour++ % ph.phrases.length];
+    // Dernière phase sans progression mesurée : on avance doucement vers 99 %.
+    if (ph.cle === "simulation finale") afficher(ph.de + (ph.a - ph.de) * (1 - Math.exp(-(Date.now() - depuis) / 20000)));
+  };
+  return {
+    el,
+    demarrer() { val = 0; tour = 0; phase = null; el.hidden = false; afficher(0); tourner(); minuteur = setInterval(tourner, 2500); },
+    maj(p) {
+      const ph = PHASES.find((x) => x.cle === p.etape);
+      if (!ph) return;
+      if (ph !== phase) { phase = ph; tour = 0; depuis = Date.now(); tourner(); }
+      afficher(ph.de + (ph.a - ph.de) * (p.total ? Math.min(1, (p.fait || 0) / p.total) : 0));
+    },
+    arreter() { clearInterval(minuteur); el.hidden = true; },
+  };
+}
 
 /** Nom d'un nœud de l'aperçu (k = index de la partie). */
 function nomNoeud(parties, k) {

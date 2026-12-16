@@ -313,6 +313,8 @@ function fiche(ctx, D, saison, etage, redessiner) {
   };
 
   const objectifs = objectifsDe(MODE, stell ? parties[0].niv : etage);
+  // Chargement de la recherche : collé en haut de la fiche, visible où qu'on soit.
+  const zoneProgression = h("div", { class: "zone-charge" });
   const et = res ? res.etoiles : auto && Array.isArray(auto.etoiles) ? auto.etoiles : [false, false, false];
   // Bonus de l'étage : texte complet sur grand écran ; sur téléphone, un bouton qui l'ouvre en fenêtre.
   const bonus = [...(etage.particularites || []).map((x) => h("p", { class: "fiche-buff" }, h("b", {}, `${x.nom} : `), x.texte)),
@@ -330,18 +332,18 @@ function fiche(ctx, D, saison, etage, redessiner) {
     h("div", { class: "fiche-config" }, h("h4", {}, "Configuration de l'équipe"),
       h("label", { class: "fiche-stats" }, h("span", {}, "Stats : "), selectStats(() => { etat.res = {}; redessiner(); })),
       dernier ? h("label", { class: "interrupteur fiche-stellaire" }, h("input", { type: "checkbox", role: "switch", checked: stell,
-        onchange: (e) => { etat.stellaire = e.target.checked; etat.place = null; redessiner(); } }), h("span", {}, "Stellaire (3 nœuds)")) : null),
+        onchange: (e) => { etat.stellaire = e.target.checked; etat.place = null; redessiner(); } }), h("span", {}, "Stellaire")) : null),
     lignes,
     h("div", { class: "fiche-actions" }, btnSim,
       res ? h("span", { class: "fiche-total" }, `Total : ${MODE === "fiction" || MODE === "ombre" ? `${Math.round(res.total).toLocaleString("fr-FR")} points` : `${res.total} cycle(s)`} · ${res.etoiles.filter(Boolean).length} ✦`) : null),
     compte && etage.etage !== 99 ? h("div", { class: "fiche-auto" }, h("p", { class: "fiche-auto-titre" }, "Chercher les meilleures équipes du compte"),
-      blocSimulation(ctx, MODE, saison, etage, stell ? "stellaire" : "normal", { compact: true, surApercu, surFin })) : null,
+      blocSimulation(ctx, MODE, saison, etage, stell ? "stellaire" : "normal", { compact: true, surApercu, surFin, zoneProgression })) : null,
     popBonus);
 
   return h("div", { class: "fiche-voile", role: "dialog", "aria-modal": "true", "aria-label": `Étage ${numEtage(etage)}`, onclick: (e) => { if (e.target === e.currentTarget) fermer(); } },
     h("div", { class: "fiche-jeu" },
       h("button", { type: "button", class: "fiche-fermer", "aria-label": "Fermer", onclick: fermer }, "✕"),
-      roster, panneau));
+      zoneProgression, roster, panneau));
 }
 
 function resumeMoitie(r) {
