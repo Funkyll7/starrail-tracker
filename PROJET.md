@@ -1870,6 +1870,9 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Import : bouton « Importer mes étoiles en jeu » (Lier HoYoLAB) et automatiquement après « Importer mes persos » ; saison en cours + précédente pour chaque mode (`importerEtoilesJeu`). Fonction Supabase : arbitrage avec schedule_type 1 / 3 (à redéployer).
 - Carte des étages : étoiles cochées d'après le jeu si importées (sinon la simulation) ; 4e étoile Stellaire d'après extra_star_num. Fiche : bloc « En jeu » + « Meilleure simulation » (étoiles, cycles/points, date, profondeur, équipes, bouton « Replacer ces équipes »). Chaque recherche automatique ou test à la main qui bat le record est gardé (toast).
 
+### 1.102.1 — Portrait de Yabuli (2026-12-16)
+- Yabuli, sang de la déchéance divine (Monster_5034010, sans portrait extrait) : image du wiki Fandom EN fournie par le joueur, dans `MONSTRES_WIKI` (affichée depuis son adresse, no-referrer).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
