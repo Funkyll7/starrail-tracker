@@ -779,7 +779,16 @@ export class Battle {
       evaEnergie(this, a, e, true); // énergie régénérée → autant de Banger absolu
       return;
     }
+    const avant = a.energy;
     a.energy += e;
+    // Yukong E2 « Commandement céleste » (AvatarRankConfig 120702 [5]) : l'énergie d'un allié atteint sa limite → Yukong +5 énergie (1 fois par allié, remis à zéro à son ultime)
+    if (a.ecost && !a.mem && a.name !== "yukong" && avant < a.ecost && a.energy >= a.ecost && this.has("yukong")) {
+      const yk = this.get("yukong");
+      if (yk && E(yk, 2) && !(yk.e2Allies && yk.e2Allies.has(a.name))) {
+        (yk.e2Allies ||= new Set()).add(a.name);
+        this.gain(yk, PJ(yk, "e2.valeur", 5));
+      }
+    }
     if (this.memU) memCharge(this, e / 1000); // Mem : +1 % de charge par 10 énergie régénérée
   }
 
@@ -3340,6 +3349,7 @@ function sundayUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     const t = sundayTarget(s);
     s.cibler(a, [t]);
+    if (a.techSun) { a.techSun = false; techTempo(s, t, "dmg", 0.5, 2); } // technique : « une capacité » sur un allié, l'ultime comprise (AvatarSkillConfig 131307 : DGT +50 % 2 tours)
     s.g.beat = PJ(a, "ult.duree", 3);
     s.g.sun_t = t.name;
     // Ultime : régénère 20 % de l'énergie max de la cible ; trace « Quête du repos » : au moins 40.
@@ -3518,7 +3528,7 @@ function avContre(s, a) {
   for (let i = 0; i < n; i++) s.hit(a, a.df * PJ(a, "talent.mult", nv(a, 0.25, "Talent")), "imag", [[s.choice(["boss", "L", "R"]), 1, 3]], { kind: "fua", attack: false });
   s.attacks += 1;
   if (T(a, 3)) { // trace « Bingo ! » : Mise renforcée de 7 % DÉF + 96 à tous, et autant au plus faible
-    const v = a.df * PJ(a, "a6.valeur", 0.07) + PJ(a, "a6.valeur2", 96);
+    const v = a.df * PJ(a, "a6.valeur", 0.072) + PJ(a, "a6.valeur2", 96); // 7,2 % DÉF + 96 (AvatarSkillTreeConfig 1304 PointB3 [0.072, 96, 3, 0.072, 96])
     for (const x of s.allies) avBouclier(a, x, v);
     const bas = s.allies.reduce((m, x) => ((x.shield || 0) < (m.shield || 0) ? x : m), s.allies[0]);
     avBouclier(a, bas, v);
@@ -4757,7 +4767,7 @@ function phUlt(s, a, free = false) {
 function phFin(s, a, restants = 0) {
   if (!a.khaslana) return;
   const m = PJ(a, "ult.mult", nv(a, 9.6, "Ultra")) * (1 - 0.125 * restants);
-  s.hit(a, (a.atk * m) / 3, "phys", AOE(10), { kind: "ult", reparti: true });
+  s.hit(a, (a.atk * m) / 3, "phys", AOE(20), { kind: "ult", reparti: true }); // robustesse 20 par ennemi (Avatar_Phainon_00_Skill31 : Stance_All ; AvatarSkillConfig 140803 ShowStanceList [0,60,0])
   a.khaslana = false;
   if (a.cdOde) {
     a.cd -= a.cdOde;
@@ -4788,7 +4798,7 @@ function phFin(s, a, restants = 0) {
 }
 function phCalcinContre(s, a) {
   const k = 1 + 0.2 * s.g.calcin;
-  s.hit(a, a.atk * PJ(a, "comp-calamite.mult", nv(a, 0.4, "BPSkill")) * k, "phys", AOE(10), { kind: "skill" });
+  s.hit(a, a.atk * PJ(a, "comp-calamite.mult", nv(a, 0.4, "BPSkill")) * k, "phys", AOE(5), { kind: "skill" }); // robustesse 5 par ennemi (AvatarSkillConfig 140809 ShowStanceList [30,15,0] : Stance_All 15)
   for (let i = 0; i < 4; i++) s.hit(a, a.atk * PJ(a, "comp-calamite.mult2", nv(a, 0.3, "BPSkill")) * k, "phys", [[s.enc ? s.choice(s.enc.vivants()) || "boss" : s.choice(["boss", "L", "R"]), 1, 5]], { kind: "skill", attack: false });
   s.g.calcin = 0;
 }
@@ -4803,7 +4813,7 @@ function khaslanaTour(s, a) {
     const p0 = s.pool;
     const alea = () => (s.enc ? s.choice(s.enc.vivants()) || "boss" : s.choice(["boss", "L", "R"])); // cible aléatoire parmi tous les ennemis
     for (let i = 0; i < 4 * n; i++) s.hit(a, a.atk * PJ(a, "comp-fondation.mult", nv(a, 0.45, "BPSkill")), "phys", [[alea(), 1, 3]], { kind: "skill", attack: i === 0 });
-    if (n === 4) s.hit(a, (a.atk * PJ(a, "comp-fondation.mult2", nv(a, 4.5, "BPSkill"))) / 3, "phys", AOE(10), { kind: "skill", attack: false, reparti: true });
+    if (n === 4) s.hit(a, (a.atk * PJ(a, "comp-fondation.mult2", nv(a, 4.5, "BPSkill"))) / 3, "phys", AOE(20), { kind: "skill", attack: false, reparti: true }); // part répartie : robustesse 20 par ennemi (AvatarSkillConfig 140811 ShowStanceList [10,60,0], Skill22_v2 : Stance_All)
     if (E(a, 6)) s.pool -= 0.36 * (p0 - s.pool);
     if (n === 4 && E(a, 2)) a.toursKh -= 1; // E2 : 1 tour supplémentaire
   } else if (a.fleaux <= 2) {
@@ -4837,7 +4847,7 @@ function khaslanaTour(s, a) {
     a.fleaux += 2;
     const m = PJ(a, "atq-renforcee.mult", nv(a, 2.5, "Normal"));
     const m2 = PJ(a, "atq-renforcee.mult2", nv(a, 0.75, "Normal"));
-    s.hit(a, a.atk * m, "phys", [["boss", 1, 20], ["L", m2 / m, 10], ["R", m2 / m, 10]], { kind: "basic" });
+    s.hit(a, a.atk * m, "phys", [["boss", 1, 30], ["L", m2 / m, 20], ["R", m2 / m, 20]], { kind: "basic" }); // robustesse 30 / 20 (AvatarSkillConfig 140808 ShowStanceList [90,0,60])
   }
   if (a.khaslana) s.heal(a, a.max * 0.2);
 }
@@ -5019,7 +5029,7 @@ function bailuUlt(s, a, free = false) {
     if (!free) a.energy = PJ(a, "ult.energie", 5);
     for (const x of s.allies) {
       bailuSoin(s, a, x, PJ(a, "ult.valeur", nv(a, 0.135, "Ultra")), PJ(a, "ult.valeur2", nv(a, 360, "Ultra")));
-      x.revig = Math.min(PJ(a, "ult.duree", 2), (x.revig || 0) + PJ(a, "ult.duree", 2));
+      x.revig = x.revig > 0 ? Math.min(PJ(a, "ult.duree", 2), x.revig + 1) : PJ(a, "ult.duree", 2); // texte du jeu (AvatarSkillConfig 121103) : +1 tour pour qui a déjà Revigoration, 2 tours max
       x.revigN = T(a, 2) ? 3 : 2; // trace « Ichor vidyadharien » : 1 déclenchement de plus
     }
     if (E(a, 2)) a.buffs.bailuE2 = 2;
@@ -5151,8 +5161,8 @@ KITS.luka = {
       a.soif -= 2;
       let coups = 3;
       if (T(a, 3)) for (let i = 0; i < 3; i++) if (s.rand() < PJ(a, "a6.chance", 0.5)) coups += 1; // trace « Soif de combat écrasante »
-      for (let i = 0; i < coups; i++) s.hit(a, a.atk * PJ(a, "atq-renforcee.mult", nv(a, 0.2, "Normal")), "phys", [["boss", 1, 3]], { kind: "basic", attack: i === 0 });
-      s.hit(a, a.atk * PJ(a, "atq-renforcee.mult2", nv(a, 0.8, "Normal")), "phys", [["boss", 1, 8]], { kind: "basic", attack: false });
+      for (let i = 0; i < coups; i++) s.hit(a, a.atk * PJ(a, "atq-renforcee.mult", nv(a, 0.2, "Normal")), "phys", [["boss", 1, i === 0 ? PJ(a, "atq-renforcee.robustesse", 4) : i < 3 ? PJ(a, "atq-renforcee.robustesse2", 3) : 0]], { kind: "basic", attack: i === 0 }); // robustesse 4 / 3 / 3 puis 10 = 20 (Avatar_Luka_Skill11 : Stance_One × 0,2 / 0,15 / 0,15 / 0,5 ; coups de l'A6 sans robustesse)
+      s.hit(a, a.atk * PJ(a, "atq-renforcee.mult2", nv(a, 0.8, "Normal")), "phys", [["boss", 1, PJ(a, "atq-renforcee.robustesse3", 10)]], { kind: "basic", attack: false });
       const d = s.dots["saign:luka"];
       if (d) s.dotFrappe(d, PJ(a, "atq-renforcee.valeur", nv(a, 0.85, "Talent")) + (E(a, 6) ? PJ(a, "e6.valeur", 0.08) * coups : 0)); // E6, texte du jeu : +8 % des DGT initiaux du Saignement par Direct du droit
       s.gagnePC();
@@ -6477,7 +6487,7 @@ function saberUlt(s, a, free = false) {
     if (!free) a.energy = Math.min(E(a, 6) ? PJ(a, "e6.plafond", 200) : T(a, 2) ? PJ(a, "a4.plafond", 120) : 0, Math.max(0, a.energy - a.ecost)) + PJ(a, "ult.energie", 5); // trace « Bénédiction du lac »
     const opt = { kind: "ult", dmg_bonus: E(a, 1) ? PJ(a, "e1.valeur", 0.6) : 0, res_pen: (E(a, 6) ? PJ(a, "e6.valeur", 0.2) : 0), extra_mult: a.ultX2 ? 2 : 1 }; // ultX2 : ATQ conjointe de Gilgamesh (200 % des DGT initiaux)
     a.ultX2 = false;
-    s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 2.8, "Ultra")), "wind", AOE(PJ(a, "ult.robustesse", 20)), opt);
+    s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 2.8, "Ultra")), "wind", AOE(PJ(a, "ult.robustesse", 40)), opt); // robustesse 40 par cible (AvatarSkillConfig 101403 ShowStanceList [60,120,0] ; Skill03 : 1re frappe = Stance_All)
     for (let i = 0; i < PJ(a, "ult.cumuls", 10); i++) s.hit(a, a.atk * PJ(a, "ult.mult2", nv(a, 1.1, "Ultra")), "wind", [[s.choice(["boss", "L", "R"]), 1, PJ(a, "ult.robustesse2", 3)]], { ...opt, attack: false });
     a.renf = true;
     a.e4N = Math.min(3, (a.e4N || 0) + 1);
@@ -6506,7 +6516,8 @@ KITS.saber = {
       saberRes(s, a, PJ(a, "atq-renforcee.cumuls", 2));
       s.hit(a, a.atk * PJ(a, "atq-renforcee.mult", nv(a, 1.5, "Normal")), "wind", AOE(PJ(a, "atq-renforcee.robustesse", 20)), { kind: "basic", ...opt });
       a.deluge = true;
-      s.gain(a, PJ(a, "atq-renforcee.energie", 20));
+      s.gain(a, PJ(a, "atq-renforcee.energie", 30)); // énergie 30 (AvatarSkillConfig 101408 SPBase 30)
+      s.gagnePC(); // rend 1 PC (101408 BPAdd 1)
       a.lastBasic = true;
       return;
     }
@@ -6767,6 +6778,7 @@ KITS.blade = {
 function yukongUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = PJ(a, "ult.energie", 5);
+    if (a.e2Allies) a.e2Allies.clear(); // E2 : la limite « une fois par allié » est remise à zéro à chaque ultime
     if (E(a, 6)) s.g.cordes = Math.min(2, (s.g.cordes || 0) + PJ(a, "e6.cumuls", 1));
     if (s.g.cordes > 0) s.g.yukongCrit = true;
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 3.8, "Ultra")), "imag", [["boss", 1, 30]], { kind: "ult" });
@@ -6782,6 +6794,7 @@ KITS.yukong = {
   },
   ult: yukongUlt,
   turn(s, a) {
+    if (a.cdTalent > 0) a.cdTalent -= 1; // recharge du talent comptée en tours de Yukong (AvatarSkillConfig 120704 [0,8 ; 1 ; 1] : « après 1 tour », Passive_BonusCD durée 1)
     yukongUlt(s, a);
     if (!(s.g.cordes > 0) && s.peutPC(1)) {
       s.depensePC();
@@ -6793,7 +6806,7 @@ KITS.yukong = {
     } else {
       const t = !(a.cdTalent > 0);
       s.hit(a, a.atk * (PJ(a, "atq.mult", nv(a, 1, "Normal")) + (t ? PJ(a, "talent.valeur", nv(a, 0.8, "Talent")) : 0)), "imag", [[!s.arms.L.br ? "L" : "boss", 1, t ? 20 : 10]], { kind: "basic" });
-      a.cdTalent = t ? 2 : a.cdTalent - 1;
+      if (t) a.cdTalent = PJ(a, "talent.recharge", 1) + 1; // déclenche à nouveau au 2e tour suivant (convention : durée + 1 pour un effet posé pendant son propre tour)
       s.gagnePC();
       s.gain(a, PJ(a, "atq.energie", 20));
       a.lastBasic = true;
@@ -6975,7 +6988,7 @@ function yunliContre(s, a, src, renf, entaille = false) {
     const o = { kind: "ult", cd_bonus: PJ(a, "ult.valeur", 1), def_ign: e2, dmg_bonus: (E(a, 1) ? PJ(a, "e1.valeur", 0.2) : 0) + (a.techDmg || 0), cr_bonus: E(a, 6) ? PJ(a, "e6.valeur", 0.15) : 0, res_pen: E(a, 6) ? PJ(a, "e6.valeur2", 0.2) : 0 }; // E6 : CRIT +15 % et PÉN physique +20 % pour Sens de l'entaille / de l'éradication
     s.hit(a, atk * PJ(a, "ult.mult", nv(a, 2.2, "Ultra")), "phys", [[src, 1, 20], ...["boss", "L", "R"].filter((x) => x !== src).map((x) => [x, 0.5, 10])], o);
     // Sens de l'entaille (sans contre) : pas des 6 frappes de Sens de l'éradication.
-    if (!entaille) for (let i = 0; i < PJ(a, "ult.cumuls", 6) + (E(a, 1) ? PJ(a, "e1.cumuls", 3) : 0); i++) s.hit(a, atk * PJ(a, "ult.mult2", nv(a, 0.72, "Ultra")), "phys", [[s.choice(["boss", "L", "R"]), 1, 3]], { ...o, attack: false });
+    if (!entaille) for (let i = 0; i < PJ(a, "ult.cumuls", 6) + (E(a, 1) ? PJ(a, "e1.cumuls", 3) : 0); i++) s.hit(a, atk * PJ(a, "ult.mult2", nv(a, 0.72, "Ultra")), "phys", [[s.choice(["boss", "L", "R"]), 1, PJ(a, "ult.robustesse2", 5)]], { ...o, attack: false }); // robustesse 5 par frappe (Avatar_Yunli_00_Skill03_SuperCounter : Stance_One 60 × 0,25 / 3)
   } else {
     s.hit(a, atk * PJ(a, "talent.mult", nv(a, 1.2, "Talent")), "phys", [[src, 1, PJ(a, "talent.robustesse", 10)], ...["boss", "L", "R"].filter((x) => x !== src).map((x) => [x, 0.5, 10])], { kind: "fua", def_ign: e2 }); // robustesse des adjacents 10 (AvatarSkillConfig 122104), et non 5
     s.gain(a, PJ(a, "talent.energie2", 10)); // données du jeu : +10 énergie par contre (SPBase 122104)
@@ -7500,7 +7513,7 @@ function swUlt(s, a, free = false) {
     if (!free) a.energy = PJ(a, "ult.energie", 5);
     s.g.swDef = PJ(a, "ult.duree", 3);
     if (E(a, 1)) s.gain(a, PJ(a, "e1.valeur", 7) * Math.min(PJ(a, "e1.cumuls", 5), swMalus(s))); // texte du jeu : 7 énergie par malus de la cible (5 max), la DÉF −45 % de l'ultime compte
-    s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 3.8, "Ultra")), "quantum", a.renforce ? AOE(PJ(a, "ult.robustesse", 30)) : [["boss", 1, PJ(a, "ult.robustesse", 30)]], swOpts(s, a, "ult"));
+    s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 3.8, "Ultra")), "quantum", a.renforce ? AOE(PJ(a, "ult.robustesse", 20)) : [["boss", 1, PJ(a, "ult.robustesse", 30)]], swOpts(s, a, "ult")); // renforcée : 20 par cible (AvatarSkillConfig 1100603 ShowStanceList [0,60,0]) ; base : 30 (100603 [90,0,0])
     if (E(a, 4)) s.hit(a, a.atk * PJ(a, "e4.mult", 0.2) * Math.min(PJ(a, "e4.cumuls", 5), swMalus(s)), "quantum", [["boss", 1, 0]], { kind: "other", attack: false }); // texte du jeu : 20 % ATQ par malus (5 max), Bugs et DÉF −45 % compris
     swBug(s, a);
     mom(s, a);
@@ -7526,7 +7539,7 @@ KITS.silverwolf = {
         implanter(s, "boss", t.elem, 4);
       }
       s.g.swTous = 2;
-      s.g.swTousV = PJ(a, "comp.valeur", a.renforce ? 0.13 : nv(a, 0.1, "BPSkill")) + (nbMalus(s) >= 3 ? 0.03 : 0);
+      s.g.swTousV = PJ(a, "comp.valeur", a.renforce ? 0.13 : nv(a, 0.1, "BPSkill")) + (!a.renforce && T(a, 3) && nbMalus(s) >= 3 ? PJ(a, "a6.valeur", 0.03) : 0); // +3 % : trace A6 de la version de base seulement (AvatarSkillTreeConfig 1006 PointB3 [3, 0.03]) ; la renforcée a une autre A6
       s.hit(a, a.atk * PJ(a, "comp.mult", nv(a, 1.96, "BPSkill")), "quantum", [["boss", 1, PJ(a, "comp.robustesse", 20)]], swOpts(s, a, "skill"));
       swBug(s, a);
       s.gain(a, PJ(a, "comp.energie", 30));
@@ -7674,7 +7687,8 @@ KITS.rappa = {
         if (E(a, 1)) s.gain(a, PJ(a, "e1.energie", 20));
         if (E(a, 4)) for (const x of s.allies) changerVit(x, -PJ(a, "e4.valeur", 0.12) * x.vitBase);
       }
-      s.gain(a, PJ(a, "atq-renforcee.energie", 20));
+      s.gain(a, PJ(a, "atq-renforcee.energie", 30)); // énergie 30 (AvatarSkillConfig 101408 SPBase 30)
+      s.gagnePC(); // rend 1 PC (101408 BPAdd 1)
       a.lastBasic = true;
       return;
     }
@@ -7770,7 +7784,7 @@ KITS.dahlia = {
     if (!(s.g.dahZone > 0) && s.peutPC(1)) {
       s.depensePC();
       s.g.dahZone = PJ(a, "comp.duree", 3);
-      s.hit(a, a.atk * PJ(a, "comp.mult", nv(a, 1.6, "BPSkill")), "fire", [["boss", 1, PJ(a, "comp.robustesse", 20)], ["L", 1, PJ(a, "comp.robustesse2", 10)], ["R", 1, PJ(a, "comp.robustesse2", 10)]], { kind: "skill" });
+      s.hit(a, a.atk * PJ(a, "comp.mult", nv(a, 1.6, "BPSkill")), "fire", [["boss", 1, PJ(a, "comp.robustesse", 10)], ["L", 1, PJ(a, "comp.robustesse2", 10)], ["R", 1, PJ(a, "comp.robustesse2", 10)]], { kind: "skill" }); // robustesse 10 sur la cible et 10 sur les adjacents (AvatarSkillConfig 132102 ShowStanceList [30,0,30])
       s.gain(a, PJ(a, "comp.energie", 30));
       a.lastSkill = true;
     } else {
@@ -10242,7 +10256,7 @@ KITS.yaoguang = {
     const f = E(a, 6) ? 2 : 1;
     hitEla(s, a, PJ(a, "comicomp.mult", 1.0) * f, "phys", AOE(20), P, { attack: true }); // robustesse 20 (AvatarSkillConfig) ; +5 énergie (SPBase 5)
     s.gain(a, PJ(a, "comicomp.energie", 5)); // texte du jeu : multiplicateur du niveau max 10 (la fiche du jeu donne le niveau 1, moitié moindre)
-    for (let i = 0; i < 5; i++) hitEla(s, a, PJ(a, "comicomp.mult2", 0.2) * f, "phys", ALEA(s), P);
+    for (let i = 0; i < 5; i++) hitEla(s, a, PJ(a, "comicomp.mult2", 0.2) * f, "phys", [[s.choice(["boss", "L", "R"]), 1, PJ(a, "comicomp.robustesse2", 5)]], P); // robustesse 5 par instance (Avatar_YaoGuang_00_Skill04 : Stance_One ; AvatarSkillConfig 150220 ShowStanceList [15,60,0])
     if (T(a, 2)) s.gagnePC(); // trace « Exaltation paisible »
   },
 };
@@ -11079,7 +11093,7 @@ export const TECHNIQUES = {
     // texte du jeu (1110207) : en entrant en combat, 1 instance au multiplicateur de la compétence sur un ennemi aléatoire, coup critique à coup sûr
     if (u.renforce) techDgt(s, u, PJ(u, "technique.mult", nv(u, 3.6, "BPSkill")), "quantum", UN(s, 0), { cr_bonus: 1 });
   } },
-  yukong: { g: "engage", prio: 30, f(s, u) { s.g.cordes = PJ(u, "technique.cumuls", 2); s.g.cordesGarde = true; } },
+  yukong: { g: "engage", prio: 30, f(s, u) { s.g.cordes = PJ(u, "technique.cumuls", 2); } }, // pas de cordesGarde : seule la compétence pose Skill02_FlowerFlag (le cumul n'est pas épargné au 1er tour)
   clara: { g: "engage", prio: 20, f(s, u) { u.aggroLc = (u.aggroLc || 0) + PJ(u, "technique.valeur", 5); u.buffs.claraTech = PJ(u, "technique.duree", 2); u.claraTechAggro = PJ(u, "technique.valeur", 5); } },
 
   // ——— dimensions (une seule) ———

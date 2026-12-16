@@ -178,7 +178,7 @@
       "jeu": "Aventurine gagne 1 Pari aveugle chaque fois qu'un allié sous Mise renforcée lance une ATQ de suivi (3 fois max, compteur remis à zéro au début de son tour). Quand il déclenche l'ATQ de suivi de son talent, tous les alliés reçoivent un bouclier de 7 % de sa DÉF + 96, et l'allié au bouclier le plus faible en reçoit un second identique, 3 tours.",
       "sim": "battle.js hit() (ligne ~1386) : ATQ de suivi d'un allié ayant un bouclier → bingo +1 et stacks +1 (max 3 ; bingo remis à 0 en fin de tour d'Aventurine). Dans turn : après l'ATQ de suivi, +7 % DÉF + 96 de bouclier à tous (plafond 2 × bouclier de la compétence) et autant au plus faible.",
       "statut": "exact",
-      "note": "Seule la durée de 3 tours manque (cf. compétence).",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : bouclier de l'A6 7 % → 7,2 % de DÉF + 96 (AvatarSkillTreeConfig 1304 PointB3 [0.072, 96, 3, 0.072, 96]).",
       "source": "texte du jeu",
       "params": [
         {

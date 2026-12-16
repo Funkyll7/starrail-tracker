@@ -1,353 +1,353 @@
 {
- "id": "1006",
- "nom": "Louve d'argent",
- "cleSim": "silverwolf",
- "maj": "2026-12-15",
- "resume": "Débuffeuse de la Nihilité (quantique) en version renforcée par défaut : Faiblesse + RÉS, Bugs, DÉF −45 % à l'ultime, qui profite de ses propres malus (E1/E4/E6). Corrigé le 2026-12-15 : ses propres malus comptent pour E1/E4/E6, E2 (RÉS aux effets −20 %) ajouté, trace A2 conditionnée. Restent approchés : transfert de Faiblesse à la mort, chance de DÉF de l'ultime, bonus de 3 % non documenté.",
- "capacites": [
-  {
-   "cle": "atq",
-   "groupe": "Compétences",
-   "titre": "ATQ normale — Alerte système",
-   "jeu": "DGT quantiques de 100 % de l'ATQ (140 % niv. 10 avec E5) sur 1 ennemi. +20 énergie, robustesse 10.",
-   "sim": "battle.js KITS.silverwolf.turn : 100 % ATQ, robustesse 10, +20 énergie, +1 PC, puis chance d'implanter un Bug.",
-   "statut": "exact",
-   "source": "texte du jeu ; AvatarSkillConfig 100601",
-   "params": [
+  "id": "1006",
+  "nom": "Louve d'argent",
+  "cleSim": "silverwolf",
+  "maj": "2026-12-15",
+  "resume": "Débuffeuse de la Nihilité (quantique) en version renforcée par défaut : Faiblesse + RÉS, Bugs, DÉF −45 % à l'ultime, qui profite de ses propres malus (E1/E4/E6). Corrigé le 2026-12-15 : ses propres malus comptent pour E1/E4/E6, E2 (RÉS aux effets −20 %) ajouté, trace A2 conditionnée. Restent approchés : transfert de Faiblesse à la mort, chance de DÉF de l'ultime, bonus de 3 % non documenté.",
+  "capacites": [
     {
-     "cle": "atq.mult",
-     "lib": "Multiplicateur",
-     "defaut": 1.0,
-     "unite": "× ATQ"
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Alerte système",
+      "jeu": "DGT quantiques de 100 % de l'ATQ (140 % niv. 10 avec E5) sur 1 ennemi. +20 énergie, robustesse 10.",
+      "sim": "battle.js KITS.silverwolf.turn : 100 % ATQ, robustesse 10, +20 énergie, +1 PC, puis chance d'implanter un Bug.",
+      "statut": "exact",
+      "source": "texte du jeu ; AvatarSkillConfig 100601",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "points"
+        }
+      ]
     },
     {
-     "cle": "atq.energie",
-     "lib": "Énergie gagnée",
-     "defaut": 20,
-     "unite": "énergie"
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Autoriser les modifications ?",
+      "jeu": "Version renforcée : 120 % de chances de base d'appliquer à 1 ennemi la Faiblesse du type du 1er allié de l'équipe ; RÉS à ce type −20 % pendant 3 tours (si l'ennemi n'avait pas déjà cette Faiblesse) ; 100 % de chances de réduire toutes les RÉS de 13 % pendant 2 tours ; 196 % de l'ATQ. Une seule Faiblesse de Louve par ennemi. Version de base : 85 %, 2 tours, RÉS −10 %. Coûte 1 PC, +30 énergie, robustesse 20.",
+      "sim": "turn : Faiblesse du 1er allié, RÉS −20 % 3 tours, toutes RÉS −13 % 2 tours (base : −10 %), 196 % ATQ, Bug, +30 énergie.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : le −3 % supplémentaire avec ≥ 3 malus n'est plus appliqué à la version renforcée (c'est l'A6 de la version de base, AvatarSkillTreeConfig 1006 PointB3 [3, 0.03]).",
+      "source": "texte du jeu ; AvatarSkillConfig 100602",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.96,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.chance",
+          "lib": "Chance de base (Faiblesse)",
+          "defaut": 1.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "Baisse de toutes les RÉS",
+          "defaut": 0.13,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "points"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
-     "cle": "atq.robustesse",
-     "lib": "Robustesse retirée",
-     "defaut": 10,
-     "unite": "points"
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Compte bloqué",
+      "jeu": "Version renforcée : 120 % de chances de base de réduire la DÉF de tous les ennemis de 45 % pendant 3 tours ; 380 % de l'ATQ sur tous. Version de base : 1 cible, 100 %. Coût 110 énergie, +5 énergie, robustesse 30.",
+      "sim": "swUlt : DÉF −45 % (swDef = 3), 380 % ; renforcée : tous les ennemis, robustesse 20 par cible ; base : 1 cible, robustesse 30 ; Bug, énergie remise à 5.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse de l'ultime renforcée 30 → 20 par cible (AvatarSkillConfig 1100603 ShowStanceList [0,60,0]). DÉF −45 % toujours appliquée à coup sûr.",
+      "source": "texte du jeu ; AvatarSkillConfig 100603",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Multiplicateur",
+          "defaut": 3.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "Baisse de DÉF",
+          "defaut": 0.45,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ult.duree",
+          "lib": "Durée de la baisse de DÉF",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 30,
+          "unite": "points"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — En attente de la réponse du système...",
+      "jeu": "Chaque attaque a 100 % de chances de base (72 % en version de base) d'implanter un Bug aléatoire 3 tours : ATQ −10 %, DÉF −12 % (8 % en base) ou VIT −6 %. Quand un ennemi est éliminé, la Faiblesse de Louve est transférée à un autre ennemi (élites en priorité).",
+      "sim": "swBug : chance de base 100 %, Bug aléatoire parmi 3 (g.bugAtk / bugDef / bugVit), durée 3 (+1 avec A2).",
+      "statut": "approche",
+      "note": "Le transfert de la Faiblesse à la mort d'un ennemi n'est pas simulé (impact faible).",
+      "source": "texte du jeu ; AvatarSkillConfig 100604",
+      "params": [
+        {
+          "cle": "talent.chance",
+          "lib": "Chance de base d'un Bug",
+          "defaut": 1.0,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.duree",
+          "lib": "Durée du Bug",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "talent.valeur",
+          "lib": "Bug : ATQ −",
+          "defaut": 0.1,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.valeur2",
+          "lib": "Bug : DÉF −",
+          "defaut": 0.12,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.valeur3",
+          "lib": "Bug : VIT −",
+          "defaut": 0.06,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Arrêt forcé du programme",
+      "jeu": "Engage le combat : 80 % de l'ATQ sur tous les ennemis, ignore les Faiblesses, retire de la robustesse à tous ; les ennemis brisés subissent la Rupture quantique.",
+      "sim": "Table des techniques : techDgt 80 % AOE, ignore_weak.",
+      "statut": "approche",
+      "note": "Robustesse de la technique et Rupture quantique de la technique non détaillées.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 0.8,
+          "unite": "× ATQ"
+        }
+      ]
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "Trace A2 — Générer",
+      "jeu": "Le Bug dure 1 tour de plus. Chaque Rupture de Faiblesse d'une cible : 100 % de chances de base de lui implanter un Bug.",
+      "sim": "Durée +1 (T(a,1)) ; surRupture : Bug sur le boss si T(sw,1) (corrigé : la condition manquait).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : la Rupture posait un Bug même trace décochée.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "Trace A4 — Infecter",
+      "jeu": "+20 énergie au début du combat ; +5 énergie au début de son tour.",
+      "sim": "Énergie de départ 75 (55 + 20) ; +5 énergie à chaque tour.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a4.energie",
+          "lib": "Énergie par tour",
+          "defaut": 5,
+          "unite": "énergie"
+        }
+      ]
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "Trace A6 — Annotation complémentaire",
+      "jeu": "ATQ +10 % par tranche de 10 % de chances d'appliquer des effets, 50 % max.",
+      "sim": "make : ATQ + min(50 %, paliers de 10 % de EHR) × ATQ de base.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "ATQ +28 %, EHR +18 %, DGT quantiques +8 %.",
+      "sim": "Appliquées par le panneau de stats (profils.js ajusterMineures).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Piratage psychologique",
+      "jeu": "Ultime sur un ennemi : +7 énergie par malus de la cible, 5 fois max par ultime.",
+      "sim": "swUlt : 7 × min(5, malus), calculé après la DÉF −45 % ; les malus de Louve (DÉF, Bugs, RÉS) comptent (swMalus).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : seuls les malus des autres persos étaient comptés.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "Énergie par malus",
+          "defaut": 7,
+          "unite": "énergie"
+        },
+        {
+          "cle": "e1.cumuls",
+          "lib": "Malus comptés (max)",
+          "defaut": 5,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Machine zombie",
+      "jeu": "Un ennemi qui entre en combat perd 20 % de RÉS aux effets.",
+      "sim": "Corrigé : resEffetsDe() retire 20 % de RÉS aux effets pour tous les effets alliés si E2.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : E2 absent.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "RÉS aux effets en moins",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Charge utile",
+      "jeu": "Compétence +2 niveaux, talent +2 niveaux (15 max).",
+      "sim": "nv() avec niveaux relevés.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Cyberattaque",
+      "jeu": "Ultime : DGT quantiques additionnels de 20 % de l'ATQ par malus de la cible, 5 fois max.",
+      "sim": "swUlt : 20 % × min(5, malus) sur le boss, Bugs et DÉF −45 % compris.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : comptait seulement les malus d'autres persos.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e4.mult",
+          "lib": "DGT par malus",
+          "defaut": 0.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "e4.cumuls",
+          "lib": "Malus comptés (max)",
+          "defaut": 5,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Attaque par force brute",
+      "jeu": "Ultime +2 niveaux, ATQ normale +1 (niv. 10 max).",
+      "sim": "nv() avec niveaux relevés.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Réseau superposé",
+      "jeu": "DGT de Louve +20 % par malus de la cible, 100 % max.",
+      "sim": "swOpts : dmg_bonus = min(100 %, 20 % × malus), Bugs / DÉF / RÉS de Louve comptés.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : comptait seulement les malus d'autres persos.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Bonus par malus",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "e6.plafond",
+          "lib": "Plafond",
+          "defaut": 1.0,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 110. ATQ +20, compétence +30, ultime +5.",
+      "sim": "ecost 110, départ 75 avec A4.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig ; AvatarConfig"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 107.",
+      "sim": "VIT_ATQ silverwolf.",
+      "statut": "exact",
+      "source": "texte du jeu"
     }
-   ]
-  },
-  {
-   "cle": "comp",
-   "groupe": "Compétences",
-   "titre": "Compétence — Autoriser les modifications ?",
-   "jeu": "Version renforcée : 120 % de chances de base d'appliquer à 1 ennemi la Faiblesse du type du 1er allié de l'équipe ; RÉS à ce type −20 % pendant 3 tours (si l'ennemi n'avait pas déjà cette Faiblesse) ; 100 % de chances de réduire toutes les RÉS de 13 % pendant 2 tours ; 196 % de l'ATQ. Une seule Faiblesse de Louve par ennemi. Version de base : 85 %, 2 tours, RÉS −10 %. Coûte 1 PC, +30 énergie, robustesse 20.",
-   "sim": "battle.js KITS.silverwolf.turn : cible = premier allié autre qu'elle ; chance 120 % (85 % hors version renforcée), Faiblesse implantée, RÉS élément −20 % (4 de décompte) si elle n'existait pas, toutes RÉS −13 % pendant 2 tours (+3 % si ≥ 3 malus), 196 % ATQ sur le boss, robustesse 20, puis Bug, +30 énergie.",
-   "statut": "approche",
-   "note": "Le « +3 % si ≥ 3 malus » ne figure pas dans le texte fourni (non corrigé : à confirmer en jeu). Le remplacement de la Faiblesse précédente n'est pas suivi.",
-   "source": "texte du jeu ; AvatarSkillConfig 100602",
-   "params": [
-    {
-     "cle": "comp.mult",
-     "lib": "Multiplicateur",
-     "defaut": 1.96,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "comp.chance",
-     "lib": "Chance de base (Faiblesse)",
-     "defaut": 1.2,
-     "unite": "fraction"
-    },
-    {
-     "cle": "comp.valeur",
-     "lib": "Baisse de toutes les RÉS",
-     "defaut": 0.13,
-     "unite": "fraction"
-    },
-    {
-     "cle": "comp.robustesse",
-     "lib": "Robustesse retirée",
-     "defaut": 20,
-     "unite": "points"
-    },
-    {
-     "cle": "comp.energie",
-     "lib": "Énergie gagnée",
-     "defaut": 30,
-     "unite": "énergie"
-    }
-   ]
-  },
-  {
-   "cle": "ult",
-   "groupe": "Compétences",
-   "titre": "Ultime — Compte bloqué",
-   "jeu": "Version renforcée : 120 % de chances de base de réduire la DÉF de tous les ennemis de 45 % pendant 3 tours ; 380 % de l'ATQ sur tous. Version de base : 1 cible, 100 %. Coût 110 énergie, +5 énergie, robustesse 30.",
-   "sim": "swUlt : DÉF −45 % (swDef = 3, chance non testée), 380 % AOE robustesse 30 (cible unique hors version renforcée), Bug, énergie remise à 5.",
-   "statut": "approche",
-   "note": "La baisse de DÉF est appliquée à coup sûr (le jeu a 120 % de chances de base).",
-   "source": "texte du jeu ; AvatarSkillConfig 100603",
-   "params": [
-    {
-     "cle": "ult.mult",
-     "lib": "Multiplicateur",
-     "defaut": 3.8,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "ult.valeur",
-     "lib": "Baisse de DÉF",
-     "defaut": 0.45,
-     "unite": "fraction"
-    },
-    {
-     "cle": "ult.duree",
-     "lib": "Durée de la baisse de DÉF",
-     "defaut": 3,
-     "unite": "tours"
-    },
-    {
-     "cle": "ult.robustesse",
-     "lib": "Robustesse retirée",
-     "defaut": 30,
-     "unite": "points"
-    },
-    {
-     "cle": "ult.energie",
-     "lib": "Énergie après l'ultime",
-     "defaut": 5,
-     "unite": "énergie"
-    }
-   ]
-  },
-  {
-   "cle": "talent",
-   "groupe": "Compétences",
-   "titre": "Talent — En attente de la réponse du système...",
-   "jeu": "Chaque attaque a 100 % de chances de base (72 % en version de base) d'implanter un Bug aléatoire 3 tours : ATQ −10 %, DÉF −12 % (8 % en base) ou VIT −6 %. Quand un ennemi est éliminé, la Faiblesse de Louve est transférée à un autre ennemi (élites en priorité).",
-   "sim": "swBug : chance de base 100 %, Bug aléatoire parmi 3 (g.bugAtk / bugDef / bugVit), durée 3 (+1 avec A2).",
-   "statut": "approche",
-   "note": "Le transfert de la Faiblesse à la mort d'un ennemi n'est pas simulé (impact faible).",
-   "source": "texte du jeu ; AvatarSkillConfig 100604",
-   "params": [
-    {
-     "cle": "talent.chance",
-     "lib": "Chance de base d'un Bug",
-     "defaut": 1.0,
-     "unite": "fraction"
-    },
-    {
-     "cle": "talent.duree",
-     "lib": "Durée du Bug",
-     "defaut": 3,
-     "unite": "tours"
-    },
-    {
-     "cle": "talent.valeur",
-     "lib": "Bug : ATQ −",
-     "defaut": 0.1,
-     "unite": "fraction"
-    },
-    {
-     "cle": "talent.valeur2",
-     "lib": "Bug : DÉF −",
-     "defaut": 0.12,
-     "unite": "fraction"
-    },
-    {
-     "cle": "talent.valeur3",
-     "lib": "Bug : VIT −",
-     "defaut": 0.06,
-     "unite": "fraction"
-    }
-   ]
-  },
-  {
-   "cle": "technique",
-   "groupe": "Compétences",
-   "titre": "Technique — Arrêt forcé du programme",
-   "jeu": "Engage le combat : 80 % de l'ATQ sur tous les ennemis, ignore les Faiblesses, retire de la robustesse à tous ; les ennemis brisés subissent la Rupture quantique.",
-   "sim": "Table des techniques : techDgt 80 % AOE, ignore_weak.",
-   "statut": "approche",
-   "note": "Robustesse de la technique et Rupture quantique de la technique non détaillées.",
-   "source": "texte du jeu",
-   "params": [
-    {
-     "cle": "technique.mult",
-     "lib": "Multiplicateur",
-     "defaut": 0.8,
-     "unite": "× ATQ"
-    }
-   ]
-  },
-  {
-   "cle": "a2",
-   "groupe": "Traces",
-   "titre": "Trace A2 — Générer",
-   "jeu": "Le Bug dure 1 tour de plus. Chaque Rupture de Faiblesse d'une cible : 100 % de chances de base de lui implanter un Bug.",
-   "sim": "Durée +1 (T(a,1)) ; surRupture : Bug sur le boss si T(sw,1) (corrigé : la condition manquait).",
-   "statut": "exact",
-   "note": "Corrigé le 2026-12-15 : la Rupture posait un Bug même trace décochée.",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "a4",
-   "groupe": "Traces",
-   "titre": "Trace A4 — Infecter",
-   "jeu": "+20 énergie au début du combat ; +5 énergie au début de son tour.",
-   "sim": "Énergie de départ 75 (55 + 20) ; +5 énergie à chaque tour.",
-   "statut": "exact",
-   "source": "texte du jeu",
-   "params": [
-    {
-     "cle": "a4.energie",
-     "lib": "Énergie par tour",
-     "defaut": 5,
-     "unite": "énergie"
-    }
-   ]
-  },
-  {
-   "cle": "a6",
-   "groupe": "Traces",
-   "titre": "Trace A6 — Annotation complémentaire",
-   "jeu": "ATQ +10 % par tranche de 10 % de chances d'appliquer des effets, 50 % max.",
-   "sim": "make : ATQ + min(50 %, paliers de 10 % de EHR) × ATQ de base.",
-   "statut": "exact",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "mineures",
-   "groupe": "Traces",
-   "titre": "Traces mineures (10)",
-   "jeu": "ATQ +28 %, EHR +18 %, DGT quantiques +8 %.",
-   "sim": "Appliquées par le panneau de stats (profils.js ajusterMineures).",
-   "statut": "exact",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e1",
-   "groupe": "Eidolons",
-   "titre": "E1 — Piratage psychologique",
-   "jeu": "Ultime sur un ennemi : +7 énergie par malus de la cible, 5 fois max par ultime.",
-   "sim": "swUlt : 7 × min(5, malus), calculé après la DÉF −45 % ; les malus de Louve (DÉF, Bugs, RÉS) comptent (swMalus).",
-   "statut": "exact",
-   "note": "Corrigé le 2026-12-15 : seuls les malus des autres persos étaient comptés.",
-   "source": "texte du jeu",
-   "params": [
-    {
-     "cle": "e1.valeur",
-     "lib": "Énergie par malus",
-     "defaut": 7,
-     "unite": "énergie"
-    },
-    {
-     "cle": "e1.cumuls",
-     "lib": "Malus comptés (max)",
-     "defaut": 5,
-     "unite": "cumuls"
-    }
-   ]
-  },
-  {
-   "cle": "e2",
-   "groupe": "Eidolons",
-   "titre": "E2 — Machine zombie",
-   "jeu": "Un ennemi qui entre en combat perd 20 % de RÉS aux effets.",
-   "sim": "Corrigé : resEffetsDe() retire 20 % de RÉS aux effets pour tous les effets alliés si E2.",
-   "statut": "exact",
-   "note": "Corrigé le 2026-12-15 : E2 absent.",
-   "source": "texte du jeu",
-   "params": [
-    {
-     "cle": "e2.valeur",
-     "lib": "RÉS aux effets en moins",
-     "defaut": 0.2,
-     "unite": "fraction"
-    }
-   ]
-  },
-  {
-   "cle": "e3",
-   "groupe": "Eidolons",
-   "titre": "E3 — Charge utile",
-   "jeu": "Compétence +2 niveaux, talent +2 niveaux (15 max).",
-   "sim": "nv() avec niveaux relevés.",
-   "statut": "exact",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e4",
-   "groupe": "Eidolons",
-   "titre": "E4 — Cyberattaque",
-   "jeu": "Ultime : DGT quantiques additionnels de 20 % de l'ATQ par malus de la cible, 5 fois max.",
-   "sim": "swUlt : 20 % × min(5, malus) sur le boss, Bugs et DÉF −45 % compris.",
-   "statut": "exact",
-   "note": "Corrigé le 2026-12-15 : comptait seulement les malus d'autres persos.",
-   "source": "texte du jeu",
-   "params": [
-    {
-     "cle": "e4.mult",
-     "lib": "DGT par malus",
-     "defaut": 0.2,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "e4.cumuls",
-     "lib": "Malus comptés (max)",
-     "defaut": 5,
-     "unite": "cumuls"
-    }
-   ]
-  },
-  {
-   "cle": "e5",
-   "groupe": "Eidolons",
-   "titre": "E5 — Attaque par force brute",
-   "jeu": "Ultime +2 niveaux, ATQ normale +1 (niv. 10 max).",
-   "sim": "nv() avec niveaux relevés.",
-   "statut": "exact",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e6",
-   "groupe": "Eidolons",
-   "titre": "E6 — Réseau superposé",
-   "jeu": "DGT de Louve +20 % par malus de la cible, 100 % max.",
-   "sim": "swOpts : dmg_bonus = min(100 %, 20 % × malus), Bugs / DÉF / RÉS de Louve comptés.",
-   "statut": "exact",
-   "note": "Corrigé le 2026-12-15 : comptait seulement les malus d'autres persos.",
-   "source": "texte du jeu",
-   "params": [
-    {
-     "cle": "e6.valeur",
-     "lib": "Bonus par malus",
-     "defaut": 0.2,
-     "unite": "fraction"
-    },
-    {
-     "cle": "e6.plafond",
-     "lib": "Plafond",
-     "defaut": 1.0,
-     "unite": "fraction"
-    }
-   ]
-  },
-  {
-   "cle": "energie",
-   "groupe": "Particularités",
-   "titre": "Énergie",
-   "jeu": "Énergie max 110. ATQ +20, compétence +30, ultime +5.",
-   "sim": "ecost 110, départ 75 avec A4.",
-   "statut": "exact",
-   "source": "AvatarSkillConfig ; AvatarConfig"
-  },
-  {
-   "cle": "vitesse",
-   "groupe": "Particularités",
-   "titre": "Vitesse",
-   "jeu": "VIT de base 107.",
-   "sim": "VIT_ATQ silverwolf.",
-   "statut": "exact",
-   "source": "texte du jeu"
-  }
- ]
+  ]
 }

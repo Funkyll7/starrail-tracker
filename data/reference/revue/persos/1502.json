@@ -119,9 +119,9 @@
       "groupe": "Compétences",
       "titre": "Comicompétence — Que ta fortune s'embrase",
       "jeu": "Applique Murmure de l'étoile funeste 3 tours (DGT subis +16%). Niv. 10 : 100% de comidégâts physiques sur tous les ennemis, puis 5 instances de 20% sur un ennemi aléatoire (niv. 1 : 50% et 10%). Énergie +5. Robustesse 20 (20 aussi aux adjacents d'après prydwen).",
-      "sim": "KITS.yaoguang.elation : Murmure 3 tours (+16 % DGT subis), hitEla 1,0 (niveau max 10) sur tous (robustesse 20), puis 5 × 0,2 aléatoires ; ×2 avec E6 ; A4 : +1 PC ; +5 énergie.",
+      "sim": "elation() : murmure 3 tours, 100 % de comidégâts AOE (robustesse 20) puis 5 × 20 % sur ennemis aléatoires (robustesse 5 chacun), +5 énergie, A4 +1 PC.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : multiplicateurs du niveau max 10 (1,0 / 0,2 au lieu de 0,5 / 0,1), robustesse 20, énergie +5.",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse des 5 instances 0 → 5 (Avatar_YaoGuang_00_Skill04 : Stance_One ; AvatarSkillConfig 150220 ShowStanceList [15,60,0]).",
       "source": "AvatarSkillConfig 150220 (ParamList, SPBase 5, robustesse 20), prydwen",
       "params": [
         {

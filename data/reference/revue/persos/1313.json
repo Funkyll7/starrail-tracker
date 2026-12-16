@@ -129,9 +129,9 @@
       "groupe": "Compétences",
       "titre": "Technique — Mystères de la gloire",
       "jeu": "La 1re fois que Sunday utilise une capacité sur un allié au prochain combat : DGT de cette cible +50 % pendant 2 tours.",
-      "sim": "TECHNIQUES.sunday : u.techSun = true ; à la 1re compétence : techTempo(cible, dmg, 0,5, 2).",
-      "statut": "approche",
-      "note": "Le jeu l'applique aussi à l'ultime s'il est lancé en premier ; le simulateur seulement à la compétence.",
+      "sim": "TECHNIQUES.sunday : u.techSun = true ; à la 1re capacité sur un allié (compétence ou ultime) : techTempo(cible, dmg, 0,5, 2).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : l'ultime lancé en premier consomme aussi la technique (AvatarSkillConfig 131307 : « la première fois que Sunday utilise une capacité sur une cible alliée »).",
       "source": "texte du jeu"
     },
     {

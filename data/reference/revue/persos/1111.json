@@ -33,9 +33,9 @@
       "groupe": "Compétences",
       "titre": "ATQ normale renforcée — Poing destructeur d'étoiles",
       "jeu": "À 2 cumuls de Soif : les consomme. 3 coups de Direct du droit à 20 % de l'ATQ, puis l'Uppercut à 80 % (niv. 6/6). Robustesse totale : 20. Énergie : 20. Si l'Uppercut touche une cible qui saigne : le Saignement inflige aussitôt 85 % de ses DGT initiaux, 1 fois.",
-      "sim": "turn() : soif −= 2 ; 3 coups à nv(0,2) ATQ (robustesse 3 chacun), Uppercut nv(0,8) (robustesse 8), puis dotFrappe(saignement, 0,85 + E6). +20 énergie, +1 PC. Pas de cumul de Soif gagné.",
-      "statut": "approche",
-      "note": "Robustesse totale du code : 3 × 3 + 8 = 17 (+3 par coup supplémentaire) au lieu de 20 ; répartition par coup non trouvée dans les données.",
+      "sim": "turn() : soif −= 2 ; 3 coups à nv(0,2) ATQ (robustesse 4 / 3 / 3 ; coups d'A6 sans robustesse), Uppercut nv(0,8) (robustesse 10), puis dotFrappe(saignement, 0,85 + E6 × coups). +20 énergie, +1 PC.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse 3 / 3 / 3 / 8 (17) → 4 / 3 / 3 / 10 (20) (Avatar_Luka_00_Skill11 : Stance_One × 0,2 / 0,15 / 0,15 / 0,5 ; AvatarSkillConfig 111108 ShowStanceList [60,0,0]).",
       "source": "texte du jeu + AvatarSkillConfig 111108",
       "params": [
         {

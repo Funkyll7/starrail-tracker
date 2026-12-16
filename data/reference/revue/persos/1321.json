@@ -39,9 +39,9 @@
       "groupe": "Compétences",
       "titre": "Compétence — Lèche... les flammes de la trahison",
       "jeu": "Coûte 1 PC. Déploie une zone 3 tours (−1 au début de chaque tour du Dahlia) puis DGT de feu = 160 % de l'ATQ sur l'ennemi désigné et ses adjacents. Zone active : efficacité de Rupture +50 % pour tous les alliés ; la robustesse retirée hors Rupture peut aussi être convertie en rupture extrême. Énergie 30. Robustesse 10.",
-      "sim": "battle.js KITS.dahlia.turn : si la zone est finie et un PC dispo : dépense 1 PC, g.dahZone = PJ(comp.duree, 3), s.hit(a.atk × PJ(comp.mult, nv 1.6), fire, boss robustesse PJ(comp.robustesse, 20), L et R robustesse PJ(comp.robustesse2, 10)), énergie 30 ; zone : efficacité de Rupture + PJ(comp.valeur, 50 %) dans hit.",
-      "statut": "approche",
-      "note": "Robustesse : le jeu affiche 10 ; le simulateur retire 20 sur la cible et 10 sur les adjacents (hypothèse de zone). À confirmer en jeu.",
+      "sim": "KITS.dahlia.turn : zone 3 tours, 160 % ATQ sur la cible et les adjacents, robustesse 10 / 10, énergie 30.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse de la cible 20 → 10 (AvatarSkillConfig 132102 ShowStanceList [30,0,30] : 10 sur la cible et 10 sur chaque adjacent).",
       "source": "persos.json ; AvatarSkillConfig 132102 (SPBase 30, stance 10)",
       "params": [
         {

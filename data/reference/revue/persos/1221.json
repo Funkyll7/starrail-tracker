@@ -1,334 +1,334 @@
 {
- "id": "1221",
- "nom": "Yunli",
- "cleSim": "yunli",
- "maj": "2026-12-15",
- "resume": "DPS de la Destruction (physique) à contres : ultime qui provoque tous les ennemis (Parade) et transforme le prochain contre en Sens de l'éradication. Corrigé le 2026-12-15 : E6 (déclenchement sur toute action ennemie, CRIT +15 %, PÉN +20 %), +5 énergie de l'ultime, +10 énergie par contre, robustesse des adjacents, +80 % de la technique. Restent : durée exacte de la Parade, robustesse des frappes de l'ultime.",
- "capacites": [
-  {
-   "cle": "atq",
-   "groupe": "Compétences",
-   "titre": "ATQ normale — Frappe tourbillonnante",
-   "jeu": "DGT physiques de 100 % de l'ATQ (140 % niv. 10) sur 1 ennemi. +20 énergie, robustesse 10.",
-   "sim": "KITS.yunli.turn : 100 % ATQ, robustesse 10, +20 énergie, +1 PC.",
-   "statut": "exact",
-   "source": "texte du jeu ; AvatarSkillConfig 122101",
-   "params": [
+  "id": "1221",
+  "nom": "Yunli",
+  "cleSim": "yunli",
+  "maj": "2026-12-15",
+  "resume": "DPS de la Destruction (physique) à contres : ultime qui provoque tous les ennemis (Parade) et transforme le prochain contre en Sens de l'éradication. Corrigé le 2026-12-15 : E6 (déclenchement sur toute action ennemie, CRIT +15 %, PÉN +20 %), +5 énergie de l'ultime, +10 énergie par contre, robustesse des adjacents, +80 % de la technique. Restent : durée exacte de la Parade, robustesse des frappes de l'ultime.",
+  "capacites": [
     {
-     "cle": "atq.mult",
-     "lib": "Multiplicateur",
-     "defaut": 1.0,
-     "unite": "× ATQ"
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Frappe tourbillonnante",
+      "jeu": "DGT physiques de 100 % de l'ATQ (140 % niv. 10) sur 1 ennemi. +20 énergie, robustesse 10.",
+      "sim": "KITS.yunli.turn : 100 % ATQ, robustesse 10, +20 énergie, +1 PC.",
+      "statut": "exact",
+      "source": "texte du jeu ; AvatarSkillConfig 122101",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "points"
+        }
+      ]
     },
     {
-     "cle": "atq.energie",
-     "lib": "Énergie gagnée",
-     "defaut": 20,
-     "unite": "énergie"
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Lame de choc",
+      "jeu": "Rend 30 % de l'ATQ + 200 PV à Yunli ; 120 % de l'ATQ sur 1 ennemi, 60 % sur les adjacents (150 % / 75 % niv. 15). Coûte 1 PC, +30 énergie, robustesse 20 / 10.",
+      "sim": "KITS.yunli.turn : soin 30 % ATQ + 200, 120 % + 60 % adjacents, robustesse 20 / 10, +30 énergie.",
+      "statut": "exact",
+      "source": "texte du jeu ; AvatarSkillConfig 122102",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Cible principale",
+          "defaut": 1.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.mult2",
+          "lib": "Adjacents",
+          "defaut": 0.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur",
+          "lib": "Soin (part de l'ATQ)",
+          "defaut": 0.3,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.valeur2",
+          "lib": "Soin (fixe)",
+          "defaut": 200,
+          "unite": "PV"
+        },
+        {
+          "cle": "comp.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        }
+      ]
     },
     {
-     "cle": "atq.robustesse",
-     "lib": "Robustesse retirée",
-     "defaut": 10,
-     "unite": "points"
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Du ciel à la terre",
+      "jeu": "Consomme 120 énergie (énergie max 240). Parade : Yunli provoque tous les ennemis jusqu'à la fin du prochain tour allié ou ennemi ; son prochain contre devient Sens de l'éradication (220 % sur la cible, 110 % sur les adjacents, puis 6 × 72 % sur des ennemis aléatoires, DGT CRIT +100 %). Sans contre, Sens de l'entaille (220 % / 110 %, sans les 6 frappes) à la fin de la Parade. DGT d'ultime. +5 énergie.",
+      "sim": "yunliUlt : −120 énergie +5, Parade ; yunliContre : Sens de l'éradication au premier coup reçu (robustesse 20 / 10, puis 6 × 72 % à robustesse 5), Sens de l'entaille au tour suivant de Yunli si aucun contre ; A2 : l'entaille suivante devient éradication.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse des 6 frappes 3 → 5 (Avatar_Yunli_00_Skill03_SuperCounter : Stance_One × 0,25, ShowStanceList 122103 [60,0,30]). Durée exacte de la Parade toujours approchée (tenue jusqu'au tour de Yunli).",
+      "source": "texte du jeu ; AvatarSkillConfig 122103",
+      "params": [
+        {
+          "cle": "ult.cout",
+          "lib": "Énergie consommée",
+          "defaut": 120,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ult.mult",
+          "lib": "Cible principale",
+          "defaut": 2.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult2",
+          "lib": "Frappes supplémentaires",
+          "defaut": 0.72,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.cumuls",
+          "lib": "Nombre de frappes",
+          "defaut": 6,
+          "unite": "frappes"
+        },
+        {
+          "cle": "ult.valeur",
+          "lib": "DGT CRIT en plus",
+          "defaut": 1.0,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Représailles de la forge",
+      "jeu": "Quand un ennemi attaque Yunli : +15 énergie et contre immédiat de 120 % de l'ATQ sur l'assaillant, 60 % sur les adjacents (150 % / 75 % niv. 15). +10 énergie par le contre, robustesse 10 / 10.",
+      "sim": "apresAttaqueEnnemie : +15 énergie, contre 120 % + 50 % adjacents (robustesse 10 / 10, corrigé), +10 énergie (corrigé).",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-15 : robustesse des adjacents 5 → 10 ; +10 énergie du contre ajouté. Les adjacents reçoivent 50 % du contre au lieu de 60 %/120 % = 50 % : conforme (60/120).",
+      "source": "texte du jeu ; AvatarSkillConfig 122104",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Contre (cible)",
+          "defaut": 1.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "talent.energie",
+          "lib": "Énergie quand elle est attaquée",
+          "defaut": 15,
+          "unite": "énergie"
+        },
+        {
+          "cle": "talent.energie2",
+          "lib": "Énergie du contre",
+          "defaut": 10,
+          "unite": "énergie"
+        },
+        {
+          "cle": "talent.robustesse",
+          "lib": "Robustesse (cible)",
+          "defaut": 10,
+          "unite": "points"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Riposte anticipée",
+      "jeu": "Protection 20 s : si le combat est engagé en attaquant un ennemi ou en subissant une attaque, Sens de l'éradication sur un ennemi aléatoire, DGT +80 %.",
+      "sim": "Table des techniques : Sens de l'éradication sur un ennemi aléatoire, DGT +80 % (corrigé).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : le +80 % manquait.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.valeur",
+          "lib": "DGT en plus",
+          "defaut": 0.8,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "Trace A2 — Roue enflammée",
+      "jeu": "Après chaque Sens de l'entaille, le suivant devient Sens de l'éradication.",
+      "sim": "a.entailleAvant (T(a,1)).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "Trace A4 — Répression du mal",
+      "jeu": "En Parade : RÉS aux contrôles et DGT subis −20 %.",
+      "sim": "f × 0,8 en Parade (T(a,2)).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "Trace A6 — Arme absolue",
+      "jeu": "ATQ +30 % pendant 1 tour après un contre.",
+      "sim": "yunliAtk (T(a,3)) : +30 % de l'ATQ de base.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "ATQ en plus",
+          "defaut": 0.3,
+          "unite": "× ATQ de base"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "ATQ +28 %, PV +18 %, taux CRIT +6,7 %.",
+      "sim": "Panneau de stats (profils.js ajusterMineures).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Pureté de la lame forgée",
+      "jeu": "DGT de Sens de l'entaille et de l'éradication +20 % ; 3 instances supplémentaires pour l'éradication.",
+      "sim": "dmg_bonus +20 % ; +3 frappes de 72 %.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "DGT en plus",
+          "defaut": 0.2,
+          "unite": "fraction"
+        },
+        {
+          "cle": "e1.cumuls",
+          "lib": "Frappes en plus",
+          "defaut": 3,
+          "unite": "frappes"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Rupture de l'aube",
+      "jeu": "Les contres ignorent 20 % de la DÉF.",
+      "sim": "def_ign +20 % sur le contre et l'éradication.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur",
+          "lib": "DÉF ignorée",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Domination du fer",
+      "jeu": "Ultime +2 niveaux, ATQ normale +1.",
+      "sim": "nv() avec niveaux relevés.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Chant de l'acier",
+      "jeu": "RÉS aux effets +50 % pendant 1 tour après Sens de l'entaille / de l'éradication.",
+      "sim": "Sans effet simulé (RÉS aux effets).",
+      "statut": "info",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Arme de toujours",
+      "jeu": "Compétence +2 niveaux, talent +2 niveaux.",
+      "sim": "nv() avec niveaux relevés.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Courage à toute épreuve",
+      "jeu": "En Parade, dès qu'un ennemi utilise une capacité (visant Yunli ou non), Sens de l'éradication se déclenche et supprime la Parade. Sens de l'entaille / éradication : taux CRIT +15 %, PÉN physique +20 %.",
+      "sim": "Corrigé : apresAttaqueEnnemie déclenche l'éradication même si Yunli n'est pas visée ; CRIT +15 % et PÉN +20 % sur ces attaques.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 : E6 absent.",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "Taux CRIT en plus",
+          "defaut": 0.15,
+          "unite": "fraction"
+        },
+        {
+          "cle": "e6.valeur2",
+          "lib": "PÉN RÉS physique",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 240, ultime à 120. ATQ +20, compétence +30, ultime +5, contre +10, attaquée +15.",
+      "sim": "ecost 240 ; départ 120 ; coût de l'ultime 120.",
+      "statut": "exact",
+      "source": "AvatarConfig ; AvatarSkillConfig"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 94.",
+      "sim": "VIT_ATQ yunli.",
+      "statut": "exact",
+      "source": "texte du jeu"
     }
-   ]
-  },
-  {
-   "cle": "comp",
-   "groupe": "Compétences",
-   "titre": "Compétence — Lame de choc",
-   "jeu": "Rend 30 % de l'ATQ + 200 PV à Yunli ; 120 % de l'ATQ sur 1 ennemi, 60 % sur les adjacents (150 % / 75 % niv. 15). Coûte 1 PC, +30 énergie, robustesse 20 / 10.",
-   "sim": "KITS.yunli.turn : soin 30 % ATQ + 200, 120 % + 60 % adjacents, robustesse 20 / 10, +30 énergie.",
-   "statut": "exact",
-   "source": "texte du jeu ; AvatarSkillConfig 122102",
-   "params": [
-    {
-     "cle": "comp.mult",
-     "lib": "Cible principale",
-     "defaut": 1.2,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "comp.mult2",
-     "lib": "Adjacents",
-     "defaut": 0.6,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "comp.valeur",
-     "lib": "Soin (part de l'ATQ)",
-     "defaut": 0.3,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "comp.valeur2",
-     "lib": "Soin (fixe)",
-     "defaut": 200,
-     "unite": "PV"
-    },
-    {
-     "cle": "comp.energie",
-     "lib": "Énergie gagnée",
-     "defaut": 30,
-     "unite": "énergie"
-    }
-   ]
-  },
-  {
-   "cle": "ult",
-   "groupe": "Compétences",
-   "titre": "Ultime — Du ciel à la terre",
-   "jeu": "Consomme 120 énergie (énergie max 240). Parade : Yunli provoque tous les ennemis jusqu'à la fin du prochain tour allié ou ennemi ; son prochain contre devient Sens de l'éradication (220 % sur la cible, 110 % sur les adjacents, puis 6 × 72 % sur des ennemis aléatoires, DGT CRIT +100 %). Sans contre, Sens de l'entaille (220 % / 110 %, sans les 6 frappes) à la fin de la Parade. DGT d'ultime. +5 énergie.",
-   "sim": "yunliUlt : −120 énergie +5, Parade (aggro maximale) ; yunliContre : Sens de l'éradication au premier coup reçu, Sens de l'entaille au tour suivant de Yunli si aucun contre ; A2 : l'entaille suivante devient éradication.",
-   "statut": "approche",
-   "note": "Parade tenue jusqu'au tour de Yunli (le jeu : fin du prochain tour allié ou ennemi). Robustesse des 6 frappes supposée (3). Corrigé le 2026-12-15 : +5 énergie à l'ultime.",
-   "source": "texte du jeu ; AvatarSkillConfig 122103",
-   "params": [
-    {
-     "cle": "ult.cout",
-     "lib": "Énergie consommée",
-     "defaut": 120,
-     "unite": "énergie"
-    },
-    {
-     "cle": "ult.energie",
-     "lib": "Énergie gagnée",
-     "defaut": 5,
-     "unite": "énergie"
-    },
-    {
-     "cle": "ult.mult",
-     "lib": "Cible principale",
-     "defaut": 2.2,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "ult.mult2",
-     "lib": "Frappes supplémentaires",
-     "defaut": 0.72,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "ult.cumuls",
-     "lib": "Nombre de frappes",
-     "defaut": 6,
-     "unite": "frappes"
-    },
-    {
-     "cle": "ult.valeur",
-     "lib": "DGT CRIT en plus",
-     "defaut": 1.0,
-     "unite": "fraction"
-    }
-   ]
-  },
-  {
-   "cle": "talent",
-   "groupe": "Compétences",
-   "titre": "Talent — Représailles de la forge",
-   "jeu": "Quand un ennemi attaque Yunli : +15 énergie et contre immédiat de 120 % de l'ATQ sur l'assaillant, 60 % sur les adjacents (150 % / 75 % niv. 15). +10 énergie par le contre, robustesse 10 / 10.",
-   "sim": "apresAttaqueEnnemie : +15 énergie, contre 120 % + 50 % adjacents (robustesse 10 / 10, corrigé), +10 énergie (corrigé).",
-   "statut": "approche",
-   "note": "Corrigé le 2026-12-15 : robustesse des adjacents 5 → 10 ; +10 énergie du contre ajouté. Les adjacents reçoivent 50 % du contre au lieu de 60 %/120 % = 50 % : conforme (60/120).",
-   "source": "texte du jeu ; AvatarSkillConfig 122104",
-   "params": [
-    {
-     "cle": "talent.mult",
-     "lib": "Contre (cible)",
-     "defaut": 1.2,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "talent.energie",
-     "lib": "Énergie quand elle est attaquée",
-     "defaut": 15,
-     "unite": "énergie"
-    },
-    {
-     "cle": "talent.energie2",
-     "lib": "Énergie du contre",
-     "defaut": 10,
-     "unite": "énergie"
-    },
-    {
-     "cle": "talent.robustesse",
-     "lib": "Robustesse (cible)",
-     "defaut": 10,
-     "unite": "points"
-    }
-   ]
-  },
-  {
-   "cle": "technique",
-   "groupe": "Compétences",
-   "titre": "Technique — Riposte anticipée",
-   "jeu": "Protection 20 s : si le combat est engagé en attaquant un ennemi ou en subissant une attaque, Sens de l'éradication sur un ennemi aléatoire, DGT +80 %.",
-   "sim": "Table des techniques : Sens de l'éradication sur un ennemi aléatoire, DGT +80 % (corrigé).",
-   "statut": "exact",
-   "note": "Corrigé le 2026-12-15 : le +80 % manquait.",
-   "source": "texte du jeu",
-   "params": [
-    {
-     "cle": "technique.valeur",
-     "lib": "DGT en plus",
-     "defaut": 0.8,
-     "unite": "fraction"
-    }
-   ]
-  },
-  {
-   "cle": "a2",
-   "groupe": "Traces",
-   "titre": "Trace A2 — Roue enflammée",
-   "jeu": "Après chaque Sens de l'entaille, le suivant devient Sens de l'éradication.",
-   "sim": "a.entailleAvant (T(a,1)).",
-   "statut": "exact",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "a4",
-   "groupe": "Traces",
-   "titre": "Trace A4 — Répression du mal",
-   "jeu": "En Parade : RÉS aux contrôles et DGT subis −20 %.",
-   "sim": "f × 0,8 en Parade (T(a,2)).",
-   "statut": "exact",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "a6",
-   "groupe": "Traces",
-   "titre": "Trace A6 — Arme absolue",
-   "jeu": "ATQ +30 % pendant 1 tour après un contre.",
-   "sim": "yunliAtk (T(a,3)) : +30 % de l'ATQ de base.",
-   "statut": "exact",
-   "source": "texte du jeu",
-   "params": [
-    {
-     "cle": "a6.valeur",
-     "lib": "ATQ en plus",
-     "defaut": 0.3,
-     "unite": "× ATQ de base"
-    }
-   ]
-  },
-  {
-   "cle": "mineures",
-   "groupe": "Traces",
-   "titre": "Traces mineures (10)",
-   "jeu": "ATQ +28 %, PV +18 %, taux CRIT +6,7 %.",
-   "sim": "Panneau de stats (profils.js ajusterMineures).",
-   "statut": "exact",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e1",
-   "groupe": "Eidolons",
-   "titre": "E1 — Pureté de la lame forgée",
-   "jeu": "DGT de Sens de l'entaille et de l'éradication +20 % ; 3 instances supplémentaires pour l'éradication.",
-   "sim": "dmg_bonus +20 % ; +3 frappes de 72 %.",
-   "statut": "exact",
-   "source": "texte du jeu",
-   "params": [
-    {
-     "cle": "e1.valeur",
-     "lib": "DGT en plus",
-     "defaut": 0.2,
-     "unite": "fraction"
-    },
-    {
-     "cle": "e1.cumuls",
-     "lib": "Frappes en plus",
-     "defaut": 3,
-     "unite": "frappes"
-    }
-   ]
-  },
-  {
-   "cle": "e2",
-   "groupe": "Eidolons",
-   "titre": "E2 — Rupture de l'aube",
-   "jeu": "Les contres ignorent 20 % de la DÉF.",
-   "sim": "def_ign +20 % sur le contre et l'éradication.",
-   "statut": "exact",
-   "source": "texte du jeu",
-   "params": [
-    {
-     "cle": "e2.valeur",
-     "lib": "DÉF ignorée",
-     "defaut": 0.2,
-     "unite": "fraction"
-    }
-   ]
-  },
-  {
-   "cle": "e3",
-   "groupe": "Eidolons",
-   "titre": "E3 — Domination du fer",
-   "jeu": "Ultime +2 niveaux, ATQ normale +1.",
-   "sim": "nv() avec niveaux relevés.",
-   "statut": "exact",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e4",
-   "groupe": "Eidolons",
-   "titre": "E4 — Chant de l'acier",
-   "jeu": "RÉS aux effets +50 % pendant 1 tour après Sens de l'entaille / de l'éradication.",
-   "sim": "Sans effet simulé (RÉS aux effets).",
-   "statut": "info",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e5",
-   "groupe": "Eidolons",
-   "titre": "E5 — Arme de toujours",
-   "jeu": "Compétence +2 niveaux, talent +2 niveaux.",
-   "sim": "nv() avec niveaux relevés.",
-   "statut": "exact",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e6",
-   "groupe": "Eidolons",
-   "titre": "E6 — Courage à toute épreuve",
-   "jeu": "En Parade, dès qu'un ennemi utilise une capacité (visant Yunli ou non), Sens de l'éradication se déclenche et supprime la Parade. Sens de l'entaille / éradication : taux CRIT +15 %, PÉN physique +20 %.",
-   "sim": "Corrigé : apresAttaqueEnnemie déclenche l'éradication même si Yunli n'est pas visée ; CRIT +15 % et PÉN +20 % sur ces attaques.",
-   "statut": "exact",
-   "note": "Corrigé le 2026-12-15 : E6 absent.",
-   "source": "texte du jeu",
-   "params": [
-    {
-     "cle": "e6.valeur",
-     "lib": "Taux CRIT en plus",
-     "defaut": 0.15,
-     "unite": "fraction"
-    },
-    {
-     "cle": "e6.valeur2",
-     "lib": "PÉN RÉS physique",
-     "defaut": 0.2,
-     "unite": "fraction"
-    }
-   ]
-  },
-  {
-   "cle": "energie",
-   "groupe": "Particularités",
-   "titre": "Énergie",
-   "jeu": "Énergie max 240, ultime à 120. ATQ +20, compétence +30, ultime +5, contre +10, attaquée +15.",
-   "sim": "ecost 240 ; départ 120 ; coût de l'ultime 120.",
-   "statut": "exact",
-   "source": "AvatarConfig ; AvatarSkillConfig"
-  },
-  {
-   "cle": "vitesse",
-   "groupe": "Particularités",
-   "titre": "Vitesse",
-   "jeu": "VIT de base 94.",
-   "sim": "VIT_ATQ yunli.",
-   "statut": "exact",
-   "source": "texte du jeu"
-  }
- ]
+  ]
 }

@@ -56,9 +56,9 @@
       "groupe": "Compétences",
       "titre": "Ultime — Qui portera le monde brûlera",
       "jeu": "Coût : 12 Flammes divines (SPNeed 12). Se transforme en Khaslana et déploie le Tombeau de fer : coéquipiers en Retrait (ne peuvent pas agir), Faiblesse physique à tous les ennemis. Khaslana ne joue pas de tour normal : 8 tours supplémentaires à VIT fixe = 60 % de sa VIT de base (E1 : 66 % + 1,5 % par ennemi éliminé, max 84 %). Au début du dernier tour supplémentaire : frappe finale, DGT d'ultime physiques 960 % ATQ de Khaslana répartis équitablement entre tous les ennemis (1056 % au niv. 12). Fin de transformation : VIT +15 % à tous les alliés 1 tour.",
-      "sim": "battle.js KITS.phainon.ult = phUlt (consomme 12 Flammes, l'excédent reste), crée l'unité « comptekh » (VIT = 8 × 0,6 × VIT de base, donc les 8 tours tiennent dans la durée d'un tour à 60 %), allié.parti = true, s.g.tombeau = true (faiblesse physique). phFin : hit (ATQ × 9,6 × (1 − 0,125 × tours restants)) / 3 sur 3 emplacements, reparti, rob. 10, kind \"ult\" ; fwd(0,15/1,15) pour les alliés.",
-      "statut": "approche",
-      "note": "(1) Le découpage « 8 tours = 1 tour à 60 % » est une lecture de Prydwen non confirmée : les sources lues (Prydwen, Fandom, Icy Veins) disent seulement « VIT fixée à 60 % de la VIT de base » pour chaque tour supplémentaire, sans durée totale. (2) L'ultime n'est lancé qu'au tour de Phaénon (turn()) ; l'énergie étant nulle, Battle.ultsPrets() l'ignore : il ne part pas dès que le 12e cumul est atteint pendant un tour allié ou ennemi, contrairement au jeu (voir écarts). (3) Après la transformation, a.av = tour complet : non vérifié.",
+      "sim": "phUlt / phFin : frappe finale 960 % ATQ répartie, robustesse 20 par ennemi ; calcinâme : contre AOE robustesse 5.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse de la frappe finale 10 → 20 par ennemi (Skill31 : Stance_All ; AvatarSkillConfig 140803 [0,60,0]) ; contre de Calcinâme 10 → 5 (140809 [30,15,0]). Le découpage 8 tours / durée de la transformation reste une lecture non confirmée.",
       "source": "texte du jeu + prydwen.gg/star-rail/characters/phainon",
       "params": [
         {
@@ -114,9 +114,9 @@
       "groupe": "Compétences",
       "titre": "ATQ normale renforcée (Khaslana) — Création : Traversée des épines sanglantes",
       "jeu": "Obtient 2 Fléaux. Physique : 250 % ATQ de Khaslana sur la cible et 75 % aux adjacents (niv. 6 ; 275 % / 82,5 % au niv. 7). Robustesse : 90 sur la cible, 60 sur les adjacents (30 / 20 dans l'unité du simulateur).",
-      "sim": "battle.js khaslanaTour (branche else, fleaux = 3) : fleaux += 2 ; hit 2,5 × ATQ sur boss (rob. 20) et L / R à 0,75/2,5 (rob. 10), kind \"basic\" ; +20 % PV après l'attaque.",
-      "statut": "approche",
-      "note": "Robustesse du simulateur : 20 / 10 au lieu de 30 / 20 (AvatarSkillConfig 140808 : ShowStanceList 90 / 60). Pas de gain de PC / énergie (conforme).",
+      "sim": "khaslanaTour (branche else) : fleaux += 2 ; hit 2,5 × ATQ sur boss (robustesse 30) et L / R à 0,75/2,5 (robustesse 20), kind basic ; +20 % PV après.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse 20 / 10 → 30 / 20 (AvatarSkillConfig 140808 ShowStanceList [90,0,60]).",
       "source": "texte du jeu",
       "params": [
         {
@@ -162,9 +162,9 @@
       "groupe": "Compétences",
       "titre": "Compétence renforcée (Khaslana) — Fondation : Jugement de la mort stellaire",
       "jeu": "Dissipe les malus de Khaslana, puis physique : pour chaque Fléau consommé (4 max), 4 instances de 45 % ATQ de Khaslana sur une cible aléatoire ; à 4 Fléaux consommés, 450 % ATQ supplémentaires répartis équitablement entre tous les ennemis ; total max 1170 % (495 % / 4950 % = 1287 % au niv. 12). Robustesse : 10 par instance, 60 sur la partie répartie (3 / 20 par ennemi).",
-      "sim": "battle.js khaslanaTour (fleaux ≥ 4) : consomme 4 Fléaux ; 16 × hit(0,45 × ATQ, rob. 3, cible aléatoire, kind \"skill\", attack seulement pour la 1re) ; puis hit(4,5 × ATQ / 3, AOE rob. 10, reparti, attack:false). E2 : toursKh −= 1. E6 : 36 % des DGT infligés (pool avant / après) retirés en plus.",
-      "statut": "approche",
-      "note": "Robustesse de la partie répartie : 10 par ennemi dans le simulateur, 20 d'après ShowStanceList (60 / 3), à confirmer. Malus de Khaslana non dissipés (aucun malus ici).",
+      "sim": "khaslanaTour (fleaux ≥ 4) : 16 × 45 % ATQ (robustesse 3) puis 450 % ATQ réparti, robustesse 20 par ennemi.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse de la part répartie 10 → 20 par ennemi (AvatarSkillConfig 140811 ShowStanceList [10,60,0] ; Skill22_v2 : Stance_All).",
       "source": "texte du jeu",
       "params": [
         {

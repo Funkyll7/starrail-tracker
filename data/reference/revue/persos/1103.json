@@ -95,8 +95,8 @@
       "titre": "Talent — Accords galvaniques",
       "jeu": "Après avoir attaqué, DGT de foudre additionnels = 72 % de l'ATQ (79,2 % avec E5) sur tous les ennemis stupéfiés.",
       "sim": "servalTalent : pour chaque emplacement portant « choc:serval », coup nv(a, 0.72, \"Talent\") × ATQ, kind other, sans robustesse. Appelé à la fin de l'ATQ normale, de la compétence et de l'ultime.",
-      "statut": "approche",
-      "note": "Ne reconnaît que la Stupéfaction de sa compétence (« choc:serval ») : la Stupéfaction posée par la technique (« choc:servalT ») ne déclenche pas le talent.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-15 : la technique pose la même clé « choc:serval » (le talent la reconnaît ; AvatarSkillConfig 110304, drapeau STAT_DOT_Electric).",
       "source": "AvatarSkillConfig 110304 ; texte du jeu",
       "params": [
         {
@@ -214,8 +214,8 @@
       "titre": "E2 — Encore !",
       "jeu": "Chaque déclenchement du talent régénère 4 d'énergie.",
       "sim": "servalTalent : +4 d'énergie pour chaque ennemi stupéfié touché.",
-      "statut": "approche",
-      "note": "Le code compte 4 par ennemi touché (jusqu'à 12 avec 3 ennemis) ; le jeu peut compter 4 par déclenchement du talent. À vérifier.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-15 (données du jeu) : l'énergie (ModifySPNew) est dans la boucle par ennemi stupéfié de Avatar_Serval_PassiveSkill01 : 4 par ennemi touché, comme le code.",
       "source": "texte du jeu",
       "params": [
         {

@@ -76,9 +76,9 @@
       "groupe": "Compétences",
       "titre": "Ultime — Foudroyés par la félicité",
       "jeu": "Énergie max 100. Soigne tous les alliés de 13,5 % des PV max de Bailu + 360. Accorde Revigoration aux alliés qui n'en ont pas, prolonge d'1 tour les autres (2 tours max, non cumulable) (niv. 10/10). Énergie après ultime : +5.",
-      "sim": "bailuUlt : soin nv(0,135)+nv(360) à tous, revig = min(2, revig + 2), revigN = 2 (3 avec A4), E2 posée, énergie remise à 5.",
-      "statut": "approche",
-      "note": "Le code donne 2 tours de Revigoration même à ceux qui en ont déjà (le texte : +1 tour, plafond 2). Le compte à rebours est tenu aux tours de Bailu, pas à ceux de chaque allié.",
+      "sim": "bailuUlt : soin nv(0,135)+nv(360) à tous, revig = 2 pour qui n'en a pas, +1 (2 max) pour les autres, revigN = 2 (3 avec A4), E2 posée, énergie remise à 5.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : +2 tours (plafonnés à 2) → +1 tour plafonné à 2 pour qui a déjà Revigoration (AvatarSkillConfig 121103). Décompte toujours tenu aux tours de Bailu.",
       "source": "texte du jeu + AvatarSkillConfig 121103",
       "params": [
         {
