@@ -1807,6 +1807,12 @@ Précision du joueur : March 7th Préservation et March 7th Chasse partagent leu
 - assets/js/domain/groupes.js : groupes [1001, 1224] et [8001, 8003, 8005, 8007, 8009] (Pionnière = id pair, même entrée) ; liste des persos du jeu, `nouveauPerso`, `possede`, `aCompleter` (membres manquants d'un groupe déjà présent, au niveau le plus haut du groupe, stats de base du jeu). Noms des membres : ceux du kit (« March 7th (Préservation) », « March 7th (Chasse) », « Pionnier (Destruction) »…).
 - Ajout à la main (Personnages) : cliquer March 7th ou un Pionnier ajoute tout le groupe. Import HoYoLAB et import de vitrine : les membres manquants des groupes présents sont ajoutés après l'import.
 
+### 1.98.1 — les deux March 7th importées avec leurs eidolons (2026-12-16)
+Demande du joueur : trouver un moyen d'avoir les eidolons (de March 7th Préservation, absente après l'import).
+- genshin.py n'utilise qu'un appel pour les persos Star Rail (`avatar/info?need_wiki=true`) ; il renvoie chaque March 7th avec ses propres eidolons. Cause réelle : `retrouver()` (mihomo.js) rapprochait aussi par le nom ; les deux s'appellent « March 7th » → la 2e écrasait la 1re. Deux persos à l'identifiant de jeu différent ne sont plus jamais rapprochés (ni par id du site, ni par nom).
+- convertirPerso : nom du kit pour March 7th (Préservation / Chasse) et le Pionnier (HoYoLAB donne le pseudo du joueur comme nom du Pionnier).
+- Pionnier : HoYoLAB ne renvoie que la Voie active. Pour les eidolons d'une autre Voie : changer de Voie en jeu puis réimporter (les imports se cumulent), ou les régler dans la fiche.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

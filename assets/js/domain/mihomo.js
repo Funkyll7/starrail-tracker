@@ -94,6 +94,8 @@ function sansArticle(nom) {
   return String(nom || "").replace(/^(La |Le |L'|L’)/, "").trim();
 }
 
+const NOM_PAR_KIT = new Set(["rmc", "march7p", "march", "mcdestru", "mcpreserv", "mcharmo", "mcelation"]);
+
 /** Un personnage Mihomo → entrée de compte.personnages (sans `maj`). */
 export function convertirPerso(c) {
   const gameId = Number(c.id);
@@ -138,7 +140,8 @@ export function convertirPerso(c) {
 
   const traces = tracesImportees(gameId, c.skill_trees);
   const niveauxComp = niveauxImportes(gameId, c.skills, Number(c.rank) || 0);
-  const nomAffiche = kit === "rmc" ? NOM_KIT.rmc : c.name;
+  // Même nom en jeu pour plusieurs persos (March 7th ×2, Pionnier = pseudo du joueur) : nom du kit, qui précise la Voie.
+  const nomAffiche = NOM_PAR_KIT.has(kit) ? NOM_KIT[kit] : c.name;
   return {
     id: kit || cle(nomAffiche),
     gameId,
@@ -279,10 +282,14 @@ export function fusionImport(existant, importe, date) {
 /** Retrouve un perso du compte pour un perso importé (id du jeu, puis id, puis nom). */
 export function retrouver(personnages, importe) {
   const liste = Object.values(personnages);
+  // Deux persos à l'identifiant de jeu différent ne sont jamais le même, même s'ils portent le même nom
+  // (March 7th Préservation 1001 et Chasse 1224 s'appellent toutes deux « March 7th » : la 2e écrasait la 1re).
+  const autreId = (p) => p.gameId && importe.gameId && Number(p.gameId) !== Number(importe.gameId);
+  const parId = personnages[importe.id];
   return (
-    liste.find((p) => p.gameId && p.gameId === importe.gameId) ||
-    personnages[importe.id] ||
-    liste.find((p) => cle(p.nom) === cle(importe.nom)) ||
+    liste.find((p) => p.gameId && Number(p.gameId) === Number(importe.gameId)) ||
+    (parId && !autreId(parId) ? parId : null) ||
+    liste.find((p) => !autreId(p) && cle(p.nom) === cle(importe.nom)) ||
     null
   );
 }
