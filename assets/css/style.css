@@ -526,8 +526,17 @@ body.fiche-ouverte { overflow: hidden; }
   .fiche-nav .btn { padding: .25rem .7rem; }
   .fiche-droite { padding: 0 .5rem .5rem; flex-direction: column-reverse; gap: .4rem; }
   .fiche-panneau { width: 100%; flex: 1; }
-  .fiche-rail { flex-direction: row; justify-content: space-around; padding: 0; }
-  .fiche-rail-ico { width: 38px; height: 38px; }
+  .fiche-rail { flex-direction: row; justify-content: space-between; padding: 0; gap: 0; }
+  .fiche-rail button { flex: 1 1 0; min-width: 0; font-size: .64rem; }
+  .fiche-rail-ico { width: 36px; height: 36px; }
+  .fiche-rail-ico svg { width: 19px; height: 19px; }
+  /* Rien ne doit dépasser la largeur de l'écran (la fiche faisait 440 px sur 360) */
+  .fiche { grid-template-columns: minmax(0, 1fr); }
+  .fiche-droite, .fiche-panneau, .fiche-contenu, .fiche-contenu > * { min-width: 0; max-width: 100%; }
+  .fiche-contenu { padding: .9rem .9rem; }
+  .fiche-pied { flex-wrap: wrap; padding: .55rem .7rem; gap: .4rem; }
+  .fiche-pied .btn { padding: .35rem .8rem; }
+  .fiche-fermer { top: 8px; right: 8px; width: 36px; height: 36px; }
 }
 
 /* Technique hors combat (fiche perso, onglet Traces) */
@@ -671,7 +680,7 @@ img, svg, video { max-width: 100%; }
 .fiche-voile { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 12px; background: rgba(3, 6, 18, .72); backdrop-filter: blur(3px); }
 .fiche-jeu { position: relative; display: grid; grid-template-columns: minmax(220px, 380px) minmax(0, 1fr); width: min(1100px, 100%); max-height: 92vh; overflow: hidden; border-radius: 16px; border: 1px solid var(--line-fort);
   background: linear-gradient(90deg, rgba(12, 18, 40, .97), rgba(16, 26, 58, .97)); box-shadow: 0 20px 60px rgba(0,0,0,.7); }
-.fiche-fermer { position: absolute; right: 10px; top: 8px; z-index: 2; width: 36px; height: 36px; border: 0; background: none; color: #fff; font-size: 1.4rem; cursor: pointer; }
+.fiche-jeu > .fiche-fermer { position: absolute; right: 10px; top: 8px; z-index: 2; width: 36px; height: 36px; border: 0; background: none; color: #fff; font-size: 1.4rem; cursor: pointer; }
 .fiche-roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; align-content: start; padding: 14px; overflow-y: auto; background: rgba(0,0,0,.25); }
 .roster-perso { position: relative; padding: 0; aspect-ratio: 1; border-radius: 8px; overflow: hidden; border: 2px solid transparent; cursor: pointer; background: linear-gradient(180deg, var(--r4-haut), var(--r4-bas)); }
 .roster-perso.rarete-5 { background: linear-gradient(180deg, var(--r5-haut), var(--r5-bas)); }
@@ -688,7 +697,7 @@ img, svg, video { max-width: 100%; }
 .obj-etoile { color: rgba(255,255,255,.3); }
 .fiche-objectifs li.atteint .obj-etoile { color: var(--gold); }
 .fiche-config { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .85rem; }
+label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .85rem; }
 .select-jeu { padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(227,191,134,.5); background: #15161c; color: var(--gold-2); }
 .ligne-equipe { display: grid; grid-template-columns: 28px 58px minmax(90px, 1fr) auto auto; align-items: center; gap: 10px; padding: 8px 10px; margin: 6px 0; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.04); }
 .ligne-num { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.1); font-weight: 700; }
@@ -804,7 +813,7 @@ img, svg, video { max-width: 100%; }
   /* Fiche d'un étage : plein écran, fiche d'abord, persos en dessous */
   .fiche-voile { padding: 0; place-items: stretch; }
   .fiche-jeu { display: flex; flex-direction: column; width: 100%; height: 100dvh; max-height: none; border-radius: 0; overflow-y: auto; }
-  .fiche-fermer { position: sticky; top: 0; align-self: flex-end; margin-bottom: -36px; background: rgba(10,14,32,.85); border-radius: 50%; }
+  .fiche-jeu > .fiche-fermer { position: sticky; top: 0; align-self: flex-end; margin-bottom: -36px; background: rgba(10,14,32,.85); border-radius: 50%; }
   .salle-panneau { order: 1; overflow: visible; padding: 14px; max-height: none; flex-shrink: 0; }
   .fiche-roster { order: 2; max-height: none; overflow: visible; flex-shrink: 0; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); scroll-margin-top: 40px; }
   .ligne-equipe { grid-template-columns: 26px 48px 1fr; gap: 6px 8px; }
@@ -1094,3 +1103,33 @@ img, svg, video { max-width: 100%; }
 .apercu-img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: #1a1a22; transition: transform .2s; }
 .apercu-perso { display: inline-grid; justify-items: center; gap: .1rem; width: 4.2rem; }
 .apercu-perso small { font-size: .65rem; text-align: center; line-height: 1.1; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+
+/* Écrans tactiles : pas de flou d'arrière-plan (recalculé à chaque image du défilement, il retardait
+   l'affichage des portraits) ; fonds plus opaques à la place. Les portraits ne se redessinent pas en entier. */
+@media (hover: none), (max-width: 860px) {
+  .entete { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(13, 14, 19, .97); }
+  .fiche-voile { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(3, 6, 18, .9); }
+  .dlg::backdrop { backdrop-filter: none; }
+  .salle.avec-fond .salle-nav { backdrop-filter: none; background: rgba(4, 6, 18, .82); }
+  .roster-perso, .tuile { contain: layout paint; }
+  .fiche-nav .btn { background: rgba(8, 8, 14, .7); }
+}
+
+/* Équipes d'un mode (aperçu en direct et résultat) : un perso = portrait + nom + cône + sets */
+.bilan-mode { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .4rem; margin: .6rem 0; padding: .55rem .8rem; border-radius: 10px;
+  background: rgba(227, 191, 134, .08); border: 1px solid rgba(227, 191, 134, .3); font-size: 1rem; }
+.bilan-mode.complet { background: rgba(227, 191, 134, .18); border-color: var(--gold); }
+.etoiles-bilan { color: #f3d27a; font-size: 1.25rem; letter-spacing: .08em; }
+.carte-equipe-mode header .resume-noeud { font-weight: 700; color: var(--gold-2); font-size: 1rem; }
+.carte-equipe-mode .sous-tete { margin: -.3rem 0 .5rem; }
+.membres-mode { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: .45rem; }
+.membre-mode { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: .55rem; align-items: center; padding: .4rem; border-radius: 10px; background: rgba(0, 0, 0, .25); }
+.membre-img { width: 52px; height: 52px; border-radius: 10px 10px 10px 2px; object-fit: cover; background: linear-gradient(180deg, var(--r5-haut), var(--r5-bas)); }
+.membre-txt { display: grid; gap: .12rem; min-width: 0; }
+.membre-nom { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.membre-cone, .membre-sets { display: flex; align-items: center; gap: .25rem; font-size: .74rem; line-height: 1.2; color: var(--muted); min-width: 0; }
+.membre-cone > span:last-child, .membre-sets > span:last-child { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.membre-mini { width: 20px; height: 20px; object-fit: contain; flex: none; }
+.apercu-carte { margin: .4rem 0; padding: .6rem .7rem; }
+.apercu-tete { font-size: .9rem; }
+.bilan-total { flex-basis: 100%; font-size: .9rem; color: var(--text); opacity: .9; }

@@ -1601,6 +1601,38 @@ Demande du joueur : relire, dans les fichiers du jeu, ses 4 persos, leurs 4 côn
 
 **Réel** : 7 cycles. Écart restant d'environ ×1,5 sur les dégâts de Khaslana. En Rupture, le Juge prend « très cher » (joueur) : déjà ×1,5 dans la simulation (Jugement accéléré).
 
+### 1.84.0 — images instantanées, fiche mobile, équipes lisibles (2026-12-16)
+**Aperçu « En cours » de la simulation** : il montrait la meilleure équipe de chaque nœud prise à part, avec des persos en double.
+- Calcul (`calcul.js`, `apercuSansDoublon`) :
+  - chaque nœud garde les équipes vues pendant la recherche : `surMieux` envoie aussi les 6 meilleurs départs et l'estimation `estDe` ;
+  - une combinaison SANS perso en double est choisie, priorité : étoiles, puis nœud rempli, puis nœuds gagnés, puis note.
+- Affichage par nœud : cycles ou points, et pour chaque perso son cône et ses sets actuels. Étoiles estimées et total en tête.
+
+**Résultat final** (`simmode.js`) :
+- bandeau « ★★☆☆ 2 / 4 étoiles », puis « N cycles utilisés au total sur 45 (R restants) » ;
+- cycles de chaque nœud en tête de carte ;
+- une fiche par perso : portrait, nom, cône Sx avec icône, sets avec icônes (`ficheMembre`, `bilanEtoiles`).
+
+**Images** : elles étaient chargées depuis raw.githubusercontent.com (PNG jusqu'à 2048 px, `loading="lazy"`), d'où l'apparition en retard au défilement.
+- `tools/images_locales.py` → `assets/img/jeu/` : 1 731 WebP réduits à la taille d'affichage (36,8 Mo, contre plus de 450 Mo de PNG).
+  - icônes de persos 192 px ;
+  - portraits 860 px ;
+  - aperçus de persos et cônes ;
+  - icônes de cônes, sets, éléments, voies et eidolons.
+- `images.js` :
+  - URL locale d'abord ; si une image manque, celle de StarRailRes ;
+  - plus de chargement différé ;
+  - `prechargerImages` remplit le cache en arrière-plan quand le navigateur est libre (icônes toujours ; portraits sauf économie de données ou réseau lent).
+- `sw.js` : cache `funkyllrail-images-1` à part, gardé d'une version à l'autre (avant, chaque mise à jour vidait les images).
+- Mobile : plus de `backdrop-filter`, recalculé à chaque défilement (en-tête, voile de la fiche d'étage, navigation de salle). Fonds plus opaques ; `contain: layout paint` sur les tuiles.
+
+**Fiche perso sur mobile** :
+- **Fond vide** : la règle mobile de la fiche d'étage (`.fiche-fermer { position: sticky }`) s'appliquait aussi au bouton de la fiche perso. Il prenait la 1re rangée de la grille : scène, portrait et nom à 0 px de haut. Les règles sont maintenant limitées à `.fiche-jeu > .fiche-fermer`.
+- **Fiche trop large** (440 px sur un écran de 360) : colonne `minmax(0, 1fr)`, `min-width: 0`, rail de 7 onglets resserré (« Kit » était caché), pied qui passe à la ligne.
+- **Stats sur une seule ligne qui débordait** : la règle de la fiche d'étage est limitée à `label.fiche-stats`.
+
+Vérifié dans Chromium headless à 360 × 780 et 1280 × 800.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

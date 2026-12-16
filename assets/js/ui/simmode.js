@@ -5,7 +5,7 @@
  * de cycles ou de points (p10 / médiane / p90) et les étoiles visées.
  */
 import { h, vider, nb, toast } from "../core/dom.js";
-import { imgPerso } from "./images.js";
+import { imgPerso, imgSet } from "./images.js";
 import { progression, nomPerso } from "./commun.js";
 import { simulerMode } from "../domain/calcul.js";
 import { persosPourCalcul, blocScenario, bandeauScenario } from "./scenario.js";
@@ -66,7 +66,7 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null) {
         inventaire: ctx.compte.inventaireCones(trouverCone),
       }, (p) => {
         prog.maj(p.total ? p.fait / p.total : 0, `${p.etape ? `${p.etape} : ` : ""}${p.fait || 0} / ${p.total || "?"}${Number.isFinite(p.restant) ? ` · ${Math.ceil(p.restant / 1000)} s` : ""}`);
-        if (p.mieux) apercu(p.mieux);
+        if (p.apercu) apercu(p.apercu);
       });
       etat.res[cleRes(modeId, saison, etage, etat.difficulte)] = { ...res, calage };
       afficher();
@@ -79,12 +79,20 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null) {
   };
   // Aperçu en direct pendant la recherche : la meilleure équipe trouvée jusqu'ici pour chaque partie.
   const direct = h("div", { class: "apercu-direct", hidden: true });
-  const apercu = (mieux) => {
+  const apercu = (a) => {
     direct.hidden = false;
-    vider(direct).append(h("small", { class: "aide" }, "En cours — meilleures équipes trouvées pour l'instant"),
-      ...Object.values(mieux).sort((a, b) => a.k - b.k).map((m) => h("div", { class: "apercu-ligne" },
-        h("b", {}, parties.length > 1 ? `${m.k + 1}.` : ""),
-        ...m.membres.map((id) => { const p = ctx.compte.personnages[id]; return h("span", { class: "apercu-perso", title: p ? p.nom : id }, p ? imgPerso(p, "icon", "apercu-img") : null, h("small", {}, p ? nomPerso(ctx.compte, id) : id)); }))));
+    const enPoints = modeId === "fiction" || modeId === "ombre";
+    vider(direct).append(
+      h("div", { class: "apercu-tete" }, h("b", {}, "En cours"), h("span", { class: "aide" }, " — meilleure combinaison trouvée pour l'instant (sans perso en double, équipement actuel)")),
+      bilanEtoiles(a.nbEtoiles, a.max, enPoints ? (a.points != null ? `${nb(Math.round(a.points))} points au total` : null) : (a.cycles != null ? `${nb(a.cycles)} cycles au total` : null)),
+      ...a.equipes.map((e) => h("article", { class: "carte-equipe-mode apercu-carte" },
+        h("header", {}, h("b", {}, nomNoeud(parties, e.k)), e.est
+          ? h("span", { class: "resume-noeud" }, e.est.victoire >= 0.5 ? (enPoints ? `${nb(Math.round(e.est.points))} points` : `${nb(e.est.cycles)} cycle${e.est.cycles > 1 ? "s" : ""}`) : "défaite")
+          : h("span", { class: "aide" }, "recherche…")),
+        e.membres ? h("div", { class: "membres-mode" }, ...e.membres.map((id) => {
+          const p = ctx.compte.personnages[id];
+          return ficheMembre(ctx, id, p && p.cone ? { nom: p.cone.nom, s: p.cone.s } : null, p && p.sets ? p.sets : null);
+        })) : null)));
   };
   const afficher = () => {
     direct.hidden = true;
@@ -103,6 +111,34 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null) {
 
 const ETOILE = "★";
 
+/** Nom d'un nœud de l'aperçu (k = index de la partie). */
+function nomNoeud(parties, k) {
+  if (parties.length <= 1) return "Équipe";
+  return parties[k] && parties[k].supplementaire ? `Nœud ${k + 1} · stellaire` : `Nœud ${k + 1}`;
+}
+
+/** Bandeau « ★★★☆ 3 / 4 étoiles · 17 cycles au total ». */
+function bilanEtoiles(n, max, total) {
+  if (!max) return total ? h("p", { class: "bilan-mode" }, h("b", {}, total)) : null;
+  return h("p", { class: `bilan-mode${n === max ? " complet" : ""}` },
+    h("span", { class: "etoiles-bilan", "aria-label": `${n} étoiles sur ${max}` }, ETOILE.repeat(n) + "☆".repeat(Math.max(0, max - n))),
+    h("b", {}, ` ${n} / ${max} étoiles`), total ? h("span", { class: "bilan-total" }, total) : null);
+}
+
+/** Un perso d'une équipe : portrait, nom, cône (Sx) et sets de reliques, lisibles sur mobile. */
+function ficheMembre(ctx, id, cone, sets, propose = false, nonEssayes = false) {
+  const p = ctx.compte.personnages[id];
+  const setsTxt = sets && sets.length ? sets.map((x) => `${x.nom} ${x.n}p`).join(" + ") : null;
+  return h("div", { class: "membre-mode" },
+    imgPerso(p, "icon", "membre-img"),
+    h("div", { class: "membre-txt" },
+      h("b", { class: "membre-nom" }, nomPerso(ctx.compte, id)),
+      cone ? h("span", { class: "membre-cone", title: `${cone.nom} S${cone.s}` }, imgCone(cone.nom, "icon", "membre-mini"), h("span", {}, `${cone.fr || cone.nom} S${cone.s}`)) : h("span", { class: "membre-cone aide" }, "sans cône"),
+      setsTxt ? h("span", { class: "membre-sets", title: propose ? "Sets proposés (différents de ceux enregistrés)" : "Sets enregistrés" },
+        ...sets.map((x) => imgSet(x.nom, "membre-mini")), h("span", {}, `${propose ? "→ " : ""}${setsTxt}`)) : h("span", { class: "membre-sets aide" }, "sets inconnus"),
+      nonEssayes ? h("span", { class: "aide membre-sets", title: "Sets actuels inconnus : leurs bonus ne peuvent pas être retirés du panneau, donc les autres sets ne sont pas essayés." }, "sets non essayés") : null));
+}
+
 function rendreResultat(ctx, modeId, etage, r) {
   const div = h("div", {});
   if (!r.equipes || !r.equipes.length) {
@@ -112,21 +148,30 @@ function rendreResultat(ctx, modeId, etage, r) {
   const enPoints = modeId === "fiction" || modeId === "ombre";
   const unite = enPoints ? "points" : "cycles écoulés"; // comme en jeu : finir dans le 1er cycle = 0
   const objectifs = r.objectifs || objectifsDe(modeId, etage);
+  // Bilan en tête : étoiles obtenues sur le maximum, et total de cycles / points.
+  if (Array.isArray(r.etoiles)) {
+    const cmax = r.equipes[0] && r.equipes[0].resultat ? r.equipes[0].resultat.cyclesMax : null;
+    const tot = r.total ? (enPoints ? `${nb(r.total.med)} points au total`
+      : `${nb(r.total.med)} cycles utilisés au total${cmax ? ` sur ${cmax} (${nb(Math.max(0, cmax - r.total.med))} restants)` : ""}`) : null;
+    div.append(bilanEtoiles(r.etoiles.filter(Boolean).length, r.etoiles.length, tot));
+  }
   for (const e of r.equipes) {
     const x = e.resultat;
     const v = enPoints ? x.points : x.cycles;
+    const perdu = !enPoints && x.victoire < 0.5;
     const carte = h("article", { class: "carte-equipe-mode" },
-      h("header", {}, h("b", {}, e.supplementaire ? `Nœud ${e.moitie || r.equipes.length} · Stellaire` : r.equipes.length > 1 ? `Nœud ${e.moitie}` : "Équipe"),
-        h("span", { class: "aide" }, enPoints ? (e.buffPF ? ` · bénédiction : ${{ fan: "Fan de devinettes", delire: "Délire", euphorie: "Euphorie" }[e.buffPF]}` : "") : ` · victoire ${Math.round(x.victoire * 100)} %${e.buffRoi ? ` · bénédiction du Roi : ${e.buffRoi}` : ""}`)),
-      h("div", { class: "portraits" }, ...e.membres.map((id) => {
-        const p = ctx.compte.personnages[id];
-        const c = e.cones && e.cones[id] ? coneParId(e.cones[id].id) : null;
+      h("header", {},
+        h("b", {}, e.supplementaire ? `Nœud ${e.moitie || r.equipes.length} · stellaire` : r.equipes.length > 1 ? `Nœud ${e.moitie}` : "Équipe"),
+        h("span", { class: "resume-noeud" }, perdu ? "défaite" : `${nb(v.med)} ${enPoints ? "points" : `cycle${v.med > 1 ? "s" : ""}`}`)),
+      h("p", { class: "aide sous-tete" }, enPoints
+        ? (e.buffPF ? `Bénédiction : ${{ fan: "Fan de devinettes", delire: "Délire", euphorie: "Euphorie" }[e.buffPF]}` : "")
+        : `Victoire ${Math.round(x.victoire * 100)} % des combats${e.buffRoi ? ` · bénédiction du Roi : ${e.buffRoi}` : ""}`),
+      h("div", { class: "membres-mode" }, ...e.membres.map((id) => {
         const eq = e.equipements && e.equipements[id];
-        const sets = eq && eq.sets && eq.sets.length ? eq.sets.map((x) => `${x.nom} ${x.n}p`).join(" + ") : null;
-        return h("figure", { class: "portrait-mode" }, imgPerso(p, "icon", "img-perso"), h("figcaption", {}, nomPerso(ctx.compte, id)),
-          c ? h("span", { class: "cone-mode", title: `${c.nom} S${e.cones[id].s}` }, imgCone(c.nom, "icon", "cone-mode-img"), `${c.nomFr || (c.fr && !c.fr.startsWith("cône") ? c.fr : c.nom)} S${e.cones[id].s}`) : h("span", { class: "cone-mode aide" }, "sans cône"),
-          sets ? h("span", { class: "sets-mode", title: eq.hypo && eq.hypo.sets ? "Sets proposés (différents de ceux enregistrés)" : "Sets enregistrés" }, eq.hypo && eq.hypo.sets ? `→ ${sets}` : sets) : null,
-          eq && !eq.setsEssayes ? h("span", { class: "aide sets-mode", title: "Sets actuels inconnus : leurs bonus ne peuvent pas être retirés du panneau, donc les autres sets ne sont pas essayés." }, "sets non essayés") : null);
+        const sets = eq && eq.sets && eq.sets.length ? eq.sets : null;
+        const propose = !!(eq && eq.hypo && eq.hypo.sets);
+        const c = e.cones && e.cones[id] ? coneParId(e.cones[id].id) : null;
+        return ficheMembre(ctx, id, c ? { nom: c.nom, fr: c.nomFr || (c.fr && !c.fr.startsWith("cône") ? c.fr : null), s: e.cones[id].s } : null, sets, propose, eq && !eq.setsEssayes);
       })),
       e.gain && Math.abs(e.gain.note) >= 1 ? h("p", { class: "aide" }, `Équipement proposé : ${enPoints ? `${e.gain.note > 0 ? "+" : ""}${nb(e.gain.note)} points` : `${e.gain.note > 0 ? "+" : ""}${nb(e.gain.note)} (AV épargnée)`} par rapport à l'équipement enregistré (${enPoints ? `${nb(e.gain.avant.points.med)} points` : `${nb(e.gain.avant.cycles.med)} cycles`} avant).`) : null,
       h("p", { class: "variations" },
@@ -143,9 +188,7 @@ function rendreResultat(ctx, modeId, etage, r) {
   if (etoiles) div.append(h("p", { class: "etoiles-mode" }, etoiles));
   if (Array.isArray(r.etoiles)) {
     const n = r.etoiles.filter(Boolean).length;
-    div.append(h("p", { class: n === r.etoiles.length ? "total-mode" : "aide" }, n === r.etoiles.length
-      ? `${ETOILE.repeat(n)} Toutes les étoiles (${n}/${n}) avec les persos du compte.`
-      : `${n}/${r.etoiles.length} étoiles : le maximum n'est pas atteint, voici la meilleure répartition possible avec les persos du compte (priorité : étoiles, puis nœuds gagnés, puis score).`));
+    if (n < r.etoiles.length) div.append(h("p", { class: "aide" }, `Maximum (${r.etoiles.length} étoiles) pas atteint : voici la meilleure répartition possible avec les persos du compte (priorité : étoiles, puis nœuds gagnés, puis score).`));
   }
   if (r.ameliorations) div.append(blocAmeliorations(ctx, modeId, r.ameliorations));
   if (r.reparti) div.append(h("p", { class: "aide" }, "✔ Persos redistribués entre les nœuds : un nœud restait perdu ou une étoile manquait parce qu'un autre nœud prenait des persos clés. Priorité : le maximum d'étoiles, puis gagner partout, puis le meilleur score."));

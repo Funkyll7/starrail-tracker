@@ -509,6 +509,8 @@ export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
   }
   notes.sort((x, y) => y.note - x.note);
   let meilleure = notes[0] || null;
+  // Aperçu en direct : les meilleurs départs aussi (plusieurs équipes par nœud → combinaison sans doublon).
+  if (surMieux) for (const x of notes.slice(0, 6)) surMieux({ k, membres: x.membres, note: x.note, est: estDe(x.r) });
   // 2. recherche locale depuis les meilleurs départs
   for (const dep of notes) {
     if (evals >= b || !temps()) break;
@@ -527,7 +529,7 @@ export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
       }
       if (!mieux) break;
       cour = mieux;
-      if (!meilleure || cour.note > meilleure.note) { meilleure = cour; if (surMieux) surMieux({ k, membres: cour.membres, note: cour.note }); }
+      if (!meilleure || cour.note > meilleure.note) { meilleure = cour; if (surMieux) surMieux({ k, membres: cour.membres, note: cour.note, est: estDe(cour.r) }); }
     }
   }
   // 3. confirmation des meilleures en plus de combats

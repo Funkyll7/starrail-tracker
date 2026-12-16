@@ -21,8 +21,10 @@
  * VERSION suit APP_VERSION (config.js) : npm test vérifie qu'ils concordent.
  */
 
-const VERSION = "funkyllrail-1.83.4";
+const VERSION = "funkyllrail-1.84.0";
 const CACHE = `${VERSION}-site`;
+/** Images (assets/img/) : cache à part, gardé d'une version à l'autre (elles ne changent pas de contenu). */
+const CACHE_IMAGES = "funkyllrail-images-1";
 
 const COQUILLE = [
   "./",
@@ -64,7 +66,7 @@ self.addEventListener("message", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     (async () => {
-      for (const k of await caches.keys()) if (!k.startsWith(VERSION)) await caches.delete(k);
+      for (const k of await caches.keys()) if (!k.startsWith(VERSION) && k !== CACHE_IMAGES) await caches.delete(k);
       await self.clients.claim();
     })()
   );
@@ -77,7 +79,7 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== self.location.origin) return; // GitHub, Mihomo : jamais en cache
   if (url.pathname.endsWith("/version.json")) return; // toujours le réseau
   const reseauDabord = /\.(html|js|css|json|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/");
-  e.respondWith(reseauDabord ? reseau(req) : cacheDabord(req));
+  e.respondWith(reseauDabord ? reseau(req) : cacheDabord(req, url.pathname.includes("/assets/img/") ? CACHE_IMAGES : CACHE));
 });
 
 async function reseau(req) {
@@ -93,8 +95,8 @@ async function reseau(req) {
   }
 }
 
-async function cacheDabord(req) {
-  const cache = await caches.open(CACHE);
+async function cacheDabord(req, nom = CACHE) {
+  const cache = await caches.open(nom);
   const c = await cache.match(req);
   if (c) return c;
   const r = await fetch(req);

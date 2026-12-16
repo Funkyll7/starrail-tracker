@@ -10,7 +10,7 @@ import { equipePourSim, globauxDuCompte } from "./sim/profils.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
-import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet } from "./sim/modes.js";
+import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe } from "./sim/modes.js";
 
 let worker = null;
 let compteur = 0;
@@ -269,10 +269,16 @@ export async function simulerMode(data, progres = () => {}) {
     const finEq = profond ? t0 + BUDGET : t0 + BUDGET * PART_EQUIPES;
     const tachesEq = parties.flatMap((_, k) => Array.from({ length: parW }, (_, i) => ({ type: "mode-partie", data: { ...propre, k, parts: [i, parW], fin: finEq, ...(profond ? { largeur: LARGEUR_APPROFONDIE } : {}) } })));
     progres({ etape: "équipes", fait: 0, total: tachesEq.length });
-    const mieux = {};
+    const vus = parties.map(() => new Map()); // par nœud : équipes vues pendant la recherche (aperçu en direct)
+    const objectifs = objectifsEtage(propre.mode, parties);
+    const cyclesMax = parties[0].niv.cycles || 0; // même réserve que modes.js (finirMode)
     const morceaux = await executerSur(pool, tachesEq, (f, t, p) => {
-      if (p && p.mieux && (!mieux[p.mieux.k] || p.mieux.note > mieux[p.mieux.k].note)) mieux[p.mieux.k] = p.mieux;
-      progres({ etape: "équipes", fait: f, total: t, mieux: { ...mieux }, restant: profond ? undefined : Math.max(0, finEq - Date.now()) });
+      if (p && p.mieux) {
+        const cle = p.mieux.membres.slice().sort().join(",");
+        const v = vus[p.mieux.k];
+        if (!v.has(cle) || v.get(cle).note < p.mieux.note) v.set(cle, p.mieux);
+      }
+      progres({ etape: "équipes", fait: f, total: t, apercu: apercuSansDoublon(vus, objectifs, cyclesMax), restant: profond ? undefined : Math.max(0, finEq - Date.now()) });
     });
     const candidats = parties.map((_, k) => {
       const vus = new Map();
@@ -327,5 +333,48 @@ export async function simulerMode(data, progres = () => {}) {
   } finally {
     for (const w of pool) w.terminate();
   }
+}
+
+/**
+ * Aperçu en direct : une équipe par nœud, SANS perso en double (comme le résultat final), choisie parmi les
+ * meilleures vues jusqu'ici. Priorité : étoiles estimées, puis nœuds gagnés, puis note. Un nœud sans équipe
+ * compatible reste vide (« en recherche »).
+ */
+function apercuSansDoublon(vus, objectifs, cyclesMax) {
+  const listes = vus.map((m) => [...m.values()].sort((a, b) => b.note - a.note).slice(0, 10));
+  let best = null;
+  const choix = [];
+  const pris = new Set();
+  const rec = (k) => {
+    if (k === listes.length) {
+      const ests = choix.map((c) => (c ? c.est : null));
+      const complets = ests.every(Boolean);
+      const et = complets ? etoilesDe(objectifs, ests, cyclesMax) : objectifs.map(() => false);
+      const nbEt = et.filter(Boolean).length;
+      const gagnes = ests.filter((x) => x && x.victoire >= 0.5).length;
+      const note = choix.reduce((t, c) => t + (c ? c.note : 0), 0);
+      const remplis = choix.filter(Boolean).length;
+      // Étoiles, puis un nœud rempli (même perdu) plutôt que vide, puis nœuds gagnés, puis note.
+      const score = nbEt * 1e15 + remplis * 1e13 + gagnes * 1e11 + note;
+      if (!best || score > best.score) best = { score, equipes: choix.slice(), etoiles: et, nb: nbEt };
+      return;
+    }
+    for (const c of listes[k]) {
+      if (c.membres.some((x) => pris.has(x))) continue;
+      choix[k] = c; c.membres.forEach((x) => pris.add(x));
+      rec(k + 1);
+      c.membres.forEach((x) => pris.delete(x));
+    }
+    choix[k] = null; rec(k + 1); // nœud laissé vide (aucune équipe compatible pour l'instant)
+  };
+  rec(0);
+  if (!best) return null;
+  const ests = best.equipes.map((c) => (c ? c.est : null));
+  return {
+    equipes: best.equipes.map((c, k) => (c ? { k, membres: c.membres, est: c.est } : { k, membres: null })),
+    etoiles: best.etoiles, nbEtoiles: best.nb, max: objectifs.length,
+    cycles: ests.every(Boolean) ? ests.reduce((t, x) => t + x.cycles, 0) : null,
+    points: ests.every(Boolean) ? ests.reduce((t, x) => t + x.points, 0) : null,
+  };
 }
 

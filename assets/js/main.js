@@ -2,7 +2,7 @@
  * main.js — démarrage, onglets, et le lien entre le compte et le dépôt.
  */
 
-import { chargerImages } from "./ui/images.js";
+import { chargerImages, prechargerImages } from "./ui/images.js";
 import { CONFIG } from "./config.js";
 import { $, h, vider, toast } from "./core/dom.js";
 import { Compte } from "./domain/compte.js";
@@ -127,6 +127,7 @@ async function demarrer() {
     if (raison === "distant") ctx.rafraichir();
   });
   ctx.rafraichir();
+  prechargerImages(compte); // icônes et portraits en cache dès que le navigateur est libre
 
   if (sync.configure) {
     try {

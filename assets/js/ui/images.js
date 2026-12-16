@@ -44,16 +44,52 @@ export function idPerso(p) {
   return null;
 }
 
-const url = (chemin) => (T && chemin ? T.base + chemin : null);
+/** Dossiers copiés en local (tools/images_locales.py : WebP réduits à la taille d'affichage). */
+const LOCAL = /^(icon\/(character|avatar|light_cone|relic|element|path)\/|icon\/skill\/[^/]*_rank|image\/(character_preview|light_cone_preview|character_portrait)\/)/;
+const BASE_LOCALE = "assets/img/jeu/";
+/** URL d'une image : la copie locale WebP si elle existe, sinon StarRailRes (repli au chargement, voir img()). */
+const url = (chemin) => (T && chemin ? (LOCAL.test(chemin) ? BASE_LOCALE + chemin.replace(/\.png$/, ".webp") : T.base + chemin) : null);
+const distante = (src) => (T && src && src.startsWith(BASE_LOCALE) ? T.base + src.slice(BASE_LOCALE.length).replace(/\.webp$/, ".png") : null);
 /** URL d'une image StarRailRes à partir de son chemin (icon/skill/…, image/…). */
 export const urlJeu = url;
 /** URL de l'icône de voie (clé du jeu « Warlock » ou nom du site). */
 export const urlVoie = (voie) => (T ? url(T.voies[VOIE_JEU[norm(voie)] || voie] || T.voies[norm(voie)]) : null);
 
-/** <img> qui s'efface si l'image ne charge pas. */
+/**
+ * <img> : copie locale chargée tout de suite (pas de loading="lazy" : il faisait apparaître les images
+ * en retard pendant le défilement) ; si elle manque, l'image de StarRailRes ; sinon l'image s'efface.
+ */
 function img(src, cls, alt = "") {
   if (!src) return null;
-  return h("img", { class: cls, src, alt, loading: "lazy", decoding: "async", referrerpolicy: "no-referrer", onerror: (e) => e.currentTarget.remove() });
+  return h("img", { class: cls, src, alt, decoding: "async", referrerpolicy: "no-referrer", onerror: (e) => {
+    const el = e.currentTarget;
+    const d = distante(el.getAttribute("src"));
+    if (d) el.src = d; else el.remove();
+  } });
+}
+
+/**
+ * Préchauffe le cache : toutes les icônes des persos et cônes du compte, et les portraits, chargés en
+ * arrière-plan quand le navigateur est libre, pour que grilles et fiches s'affichent sans attente.
+ */
+export function prechargerImages(compte) {
+  if (!T || typeof window === "undefined") return;
+  const urls = new Set();
+  // Portraits (≈ 150 Ko chacun) seulement si la connexion le permet (pas d'économie de données ni de réseau lent).
+  const cx = navigator.connection;
+  const leger = !!(cx && (cx.saveData || /(^|-)2g|3g/.test(cx.effectiveType || "")));
+  const types = leger ? ["icon"] : ["icon", "preview", "portrait"];
+  for (const p of Object.values((compte && compte.personnages) || {})) {
+    for (const t of types) { const u = urlPerso(p, t); if (u) urls.add(u); }
+    if (p.cone && idCone(p.cone.nom)) { const id = idCone(p.cone.nom); urls.add(url(`icon/light_cone/${id}.png`)); urls.add(url(`image/light_cone_preview/${id}.png`)); }
+  }
+  const liste = [...urls];
+  const inactif = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  const lot = () => inactif(() => {
+    for (const u of liste.splice(0, 12)) { const i = new Image(); i.decoding = "async"; i.src = u; }
+    if (liste.length) lot();
+  });
+  lot();
 }
 
 export const urlPerso = (p, type = "icon") => {
