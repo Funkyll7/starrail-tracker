@@ -159,9 +159,9 @@
       "groupe": "Traces",
       "titre": "A6 — Vici",
       "jeu": "Compétence de Cérydra : VIT +20 pour elle et pour le décoré pendant 3 tours. Quand le décoré lance une ATQ normale ou une compétence : Cérydra régénère 5 énergie.",
-      "sim": "battle.js cerComp : changerVit +20 (Cérydra et la cible), buffs.cerVit = 4 puis retrait à la fin de son 4e tour ; +5 énergie à chaque ATQ normale / compétence du décoré (l.1421).",
+      "sim": "battle.js cerComp : changerVit +20 (Cérydra et la cible), buffs.cerVit = 3 puis retrait à la fin de son 3e tour (tour de la compétence compris) ; +5 énergie à chaque ATQ normale / compétence du décoré.",
       "statut": "approche",
-      "note": "La durée de la VIT est peut-être trop longue d'un tour (buff mis à 4 puis décrémenté en fin de tour, retrait quand il vaut 1) : à vérifier en jeu.",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : durée de la VIT 4 → 3 tours (AvatarSkillTreeConfig 1412103 ParamList [5, 20, 3]).",
       "source": "texte du jeu"
     },
     {

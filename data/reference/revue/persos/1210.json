@@ -330,7 +330,7 @@
         {
           "cle": "dot.mult",
           "lib": "Multiplicateur de la Brûlure",
-          "defaut": 2.18,
+          "defaut": 2.18208,
           "unite": "× ATQ"
         },
         {
@@ -339,7 +339,8 @@
           "defaut": 2,
           "unite": "tours"
         }
-      ]
+      ],
+      "note": "Corrigé le 2026-12-15 (données du jeu) : 2,18 → 2,18208 (AvatarSkillConfig 121002 Param[3])."
     }
   ]
 }

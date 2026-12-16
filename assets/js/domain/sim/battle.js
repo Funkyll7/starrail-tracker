@@ -1655,6 +1655,7 @@ export class Battle {
         mc.e2Tour = true;
         this.marchEnCours = true;
         marchFrappe(this, mc, owner, PJ(mc, "e2.mult", 0.6), { kind: "fua", attack: false });
+        this.gain(mc, PJ(mc, "e2.energie", 5)); // énergie du suivi d'E2 : 2 coups à 40 % + 60 % de 5 (Avatar_Mar_7th_10_Rank02_Insert_Phase02 ModifySPNew ; AvatarRankConfig 122402 Param [0.6, 5, 1, 15])
         marchCharge(this, mc, 1);
         this.marchEnCours = false;
       }
@@ -4082,7 +4083,7 @@ KITS.blackswan = {
     bsUlt(s, a);
     if (s.peutPC()) {
       s.depensePC();
-      s.hit(a, a.atk * PJ(a, "comp.mult", nv(a, 0.9, "BPSkill")), "wind", AOE(10), { kind: "skill" });
+      s.hit(a, a.atk * PJ(a, "comp.mult", nv(a, 0.9, "BPSkill")), "wind", [["boss", 1, PJ(a, "comp.robustesse", 20)], ["L", 1, 10], ["R", 1, 10]], { kind: "skill" }); // robustesse 60 sur la cible, 30 sur les adjacents (AvatarSkillConfig 1130702 ShowStanceList [60, 0, 30])
       s.g.bsDef = PJ(a, "comp.duree", 3);
       reveAcheron(s); // Arcanes et DÉF réduite
       s.gain(a, PJ(a, "comp.energie", 30));
@@ -4383,7 +4384,7 @@ KITS.luciole = {
  * 425 % / 720 % ATQ. Talent : élimination → tour supplémentaire (sans effet ici : on ne
  * tue que le boss) ; renforcée : compétence gratuite quand un allié attaque une cible à
  * ≤ 50 % PV (1 fois par tour). Trace : après l'ATQ normale, action avancée de 20 %.
- * E1 CRIT +15 % (≤ 80 % PV), E6 Volée de papillons (15 % des DGT de l'ultime à chaque attaque).
+ * E1 CRIT +15 % (≤ 80 % PV), E6 Volée de papillons (30 % des DGT de l'ultime à chaque attaque, 3 tours ; 15 % / 1 tour en version d'origine).
  */
 function seeleCompetence(s, a, auto = false) {
   const m = PJ(a, "comp.mult", a.renforce ? nv(a, 3.6, "BPSkill") : nv(a, 2.2, "BPSkill")); // niveau (E3) aussi pour la version renforcée
@@ -4401,8 +4402,9 @@ function seeleUlt(s, a, free = false) {
     a.buffs.renf = PJ(a, "ult.duree", a.renforce ? 3 : 1);
     const d = s.hit(a, a.atk * PJ(a, "ult.mult", a.renforce ? nv(a, 7.2, "Ultra") : nv(a, 4.25, "Ultra")), "quantum", [["boss", 1, 30]], { kind: "ult" });
     if (E(a, 6)) {
-      s.g.papillons = 1;
-      s.g.papillonsDgt = PJ(a, "e6.valeur", 0.15) * d;
+      // E6 version renforcée : 30 % pendant 3 tours (AvatarRankConfigLD 1110206 Param [0.3, 3]) ; d'origine 15 % / 1 tour (110206)
+      s.g.papillons = PJ(a, "e6.duree", a.renforce ? 3 : 1);
+      s.g.papillonsDgt = PJ(a, "e6.valeur", a.renforce ? 0.3 : 0.15) * d;
     }
     mom(s, a);
     tribbieFua(s, a);
@@ -5301,7 +5303,7 @@ function appliqueSi(s, src, base, cible = "boss") {
 function resEffetsDe(s, cible = "boss") {
   const e = s.enc && s.enc.slot ? s.enc.slot(cible) || s.enc.slot("boss") : null;
   const swE2 = s.get("silverwolf"); // Louve d'argent E2, texte du jeu : un ennemi qui entre en combat perd 20 % de RÉS aux effets
-  const e1 = (swE2 && E(swE2, 2) ? PJ(swE2, "e2.valeur", 0.2) : 0) + (s.g.guinaiE1 > 0 ? PJ(s.get("guinaifen"), "e1.valeur", 0.1) : 0) + (s.g.epiphanie > 0 && E(s.get("blackswan"), 4) ? 0.1 : 0); // Guinaifen E1 : −10 % ; Cygne noir E4 (texte du jeu) : −10 % sous Épiphanie
+  const e1 = (swE2 && E(swE2, 2) ? PJ(swE2, "e2.valeur", 0.2) : 0) + (s.g.guinaiE1 > 0 ? PJ(s.get("guinaifen"), "e1.valeur", 0.1) : 0) + (s.g.epiphanie > 0 && E(s.get("blackswan"), 4) ? (s.get("blackswan").renforce ? 0.2 : 0.1) : 0); // E4 de Cygne noir : −20 % en version renforcée (AvatarRankConfigLD 1130704 Param [0.2, 8]), −10 % d'origine; // Guinaifen E1 : −10 % ; Cygne noir E4 (texte du jeu) : −10 % sous Épiphanie
   return e ? Math.max(0, (e.resEff || 0) - e1) : Math.max(0, RES_EFFETS_BOSS - e1);
 }
 
@@ -5313,7 +5315,7 @@ function resEffetsDe(s, cible = "boss") {
 function guinaiBrule(s, a, cibles) {
   for (const c of cibles) {
     const deja = Boolean(s.dots[`brul:guinai:${c}`]);
-    s.poserDot(`brul:guinai:${c}`, { src: a, elem: "fire", mult: PJ(a, "dot.mult", nv(a, 2.18, "BPSkill")) + (E(a, 2) && deja ? PJ(a, "e2.valeur", 0.4) : 0), tours: PJ(a, "dot.duree", 2), cible: c, guinai: true });
+    s.poserDot(`brul:guinai:${c}`, { src: a, elem: "fire", /* 218,208 % (AvatarSkillConfig 121002 Param[3]) */ mult: PJ(a, "dot.mult", nv(a, 2.18208, "BPSkill")) + (E(a, 2) && deja ? PJ(a, "e2.valeur", 0.4) : 0), tours: PJ(a, "dot.duree", 2), cible: c, guinai: true });
   }
 }
 function guinaiUlt(s, a, free = false) {
@@ -6216,19 +6218,19 @@ KITS.qingque = {
  * Compétence 210 % + 33 % de chances de Posture de l'épée (100 % ATQ ; garantie sur un ennemi
  * en Rupture). Ultime 320 %, agit de nouveau, ATQ +30 % et 2 chances de Posture en plus (à 50 %)
  * pendant 2 tours. Talent : Rupture d'un ennemi → VIT +20 % 2 tours (E6 : 2 cumuls, 1 au départ).
- * Traces : Posture +2 % par déclenchement (10 max) ; après ATQ normale ou compétence, ennemi en
+ * Traces : Posture +2,5 % par déclenchement (10 max) ; après ATQ normale ou compétence, ennemi en
  * Rupture → action avancée de 15 %. E1 : +1 PC (compétence sur un ennemi en Rupture) ; E4 : effet
  * de Rupture +40 %.
  */
 function suPosture(s, a, f = 1) {
-  s.hit(a, a.atk * PJ(a, "comp.valeur", nv(a, 1, "BPSkill")) * f, "phys", [["boss", 1, 0]], { kind: "other", attack: false, dmg_bonus: T(a, 2) ? PJ(a, "a4.valeur", 0.02) * a.posN : 0 }); // trace « Riposte »
+  s.hit(a, a.atk * PJ(a, "comp.valeur", nv(a, 1, "BPSkill")) * f, "phys", [["boss", 1, 0]], { kind: "other", attack: false, dmg_bonus: T(a, 2) ? PJ(a, "a4.valeur", 0.025) * a.posN : 0 }); // trace « Riposte » : +2,5 % par cumul, 10 max (AvatarSkillTreeConfig 1206102 ParamList [0.025, 10])
   a.posN = Math.min(PJ(a, "a4.cumuls", 10), a.posN + 1);
 }
 function suUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = PJ(a, "ult.energie", 5);
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 3.2, "Ultra")), "phys", [["boss", 1, 30]], { kind: "ult" });
-    a.buffs.suUlt = PJ(a, "ult.duree", 3);
+    a.buffs.suUlt = PJ(a, "ult.duree", 2); // 2 tours (AvatarSkillConfig 120603 Param [3.2, 2, 0.5, 0.3] ; LifeTime = #Skill03_P2)
     a.av = 0;
     mom(s, a);
     tribbieFua(s, a);
@@ -6394,7 +6396,7 @@ function xueyiUlt(s, a, free = false) {
         a.dmg += dA2;
         a.xyE4Dmg = dA2;
       }
-      a.buffs.xyE4 = 3;
+      a.buffs.xyE4 = PJ(a, "e4.duree", 2); // 2 tours (AvatarRankConfig 121404 Param [0.4, 2])
     }
     mom(s, a);
     tribbieFua(s, a);
@@ -6466,7 +6468,7 @@ function hertaTalent(s) {
   s.hertaPhase = s.phase;
   s.hertaEnCours = true;
   s.hit(h, h.atk * PJ(h, "talent.mult", nv(h, 0.4, "Talent")), "ice", AOE(PJ(h, "talent.robustesse", 5)), { kind: "fua", dmg_bonus: E(h, 4) ? PJ(h, "e4.valeur", 0.1) : 0 });
-  s.gain(h, PJ(h, "talent.energie", 5)); // énergie de l'ATQ de suivi : 5 retenu (à confirmer en jeu)
+  s.gain(h, PJ(h, "talent.energie", 5)); // énergie de l'ATQ de suivi : 5 (AvatarSkillConfig 101304 SPBase 5)
   if (E(h, 2)) h.cr += h.e2N < 5 ? PJ(h, "e2.valeur", 0.03) : 0, (h.e2N = (h.e2N || 0) + 1);
   s.hertaEnCours = false;
 }
@@ -8157,7 +8159,7 @@ function cerComp(s, a, t) {
       changerVit(t, 20);
       a.cerVitCible = t;
     }
-    a.buffs.cerVit = 4;
+    a.buffs.cerVit = PJ(a, "a6.duree", 3); // 3 tours de Cérydra, tour de la compétence compris (AvatarSkillTreeConfig 1412103 ParamList [5, 20, 3]) ; retrait quand il vaut 1 au début de son tour
   }
   s.cibler(a, [t]);
   if (E(a, 1)) s.gain(t, 2); // E1, texte du jeu : +2 énergie au décoré
@@ -8949,8 +8951,7 @@ KITS.gilgamesh = {
   turn(s, a) {
     gilUlt(s, a);
     const o = { cd_bonus: T(a, 2) ? PJ(a, "a4.valeur", 0.25) * (a.cdGagne || 0) : 0, def_ign: (a.buffs.roi || 0) > 0 ? PJ(a, "comp.valeur", 0.3) : 0 };
-    if (a.curiosite && s.peutPC()) {
-      s.depensePC();
+    if (a.curiosite) { // Gate of Babylon ne coûte aucun PC (AvatarSkillConfigLD 150902 BPNeed −1)
       a.buffs.roi = PJ(a, "comp.duree", 3) + 1;
       // E2, texte du jeu : multiplicateur de Gate of Babylon +100 % sur la cible principale, +50 % sur les adjacents
       const m = PJ(a, "comp.mult", nv(a, 2.8, "BPSkill")) + (E(a, 2) ? PJ(a, "e2.valeur2", 1) : 0);

@@ -70,9 +70,9 @@
       "groupe": "Compétences",
       "titre": "Ultime — Forme de Taixu : Héraut de l'aube",
       "jeu": "DGT physiques = 320 % de l'ATQ (345,6 % avec E3) sur un ennemi, et Sushang agit immédiatement à nouveau. ATQ +30 % (32,4 % au niv. 12) et 2 chances de plus de déclencher Posture avec la compétence pendant 2 tours ; ces Postures supplémentaires infligent 50 % des DGT initiaux. Coût 120, énergie rendue 5, robustesse 30 (90 en affichage du jeu).",
-      "sim": "suUlt : énergie = 5, coup nv(a, 3.2, \"Ultra\") sur le boss (robustesse 30), buffs.suUlt = 3, av = 0 (rejoue tout de suite), mom(), tribbieFua(). Dans turn : ATQ + 0,3 × ATQ de base tant que suUlt > 0, et 2 tirages de Posture supplémentaires (33 % ou garantie en Rupture) à 50 % des DGT.",
+      "sim": "suUlt : énergie = 5, coup nv(a, 3.2, \"Ultra\") sur le boss (robustesse 30), buffs.suUlt = 2, av = 0 (rejoue tout de suite), mom(), tribbieFua(). Dans turn : ATQ + 0,3 × ATQ de base tant que suUlt > 0, et 2 tirages de Posture supplémentaires (33 % ou garantie en Rupture) à 50 % des DGT.",
       "statut": "approche",
-      "note": "(1) Le +30 % d'ATQ est écrit 0.3 en dur (pas de nv) : E3 donne 32,4 % dans le jeu. (2) La durée est codée en 3 actions (le tour de l'ultime, l'action supplémentaire et le tour suivant) alors que le jeu dit 2 tours : à vérifier. (3) Le surplus d'énergie est perdu (energy = 5).",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : durée 3 → 2 tours (AvatarSkillConfig 120603 Param [3.2, 2, 0.5, 0.3], LifeTime = #Skill03_P2_LifeTime = 2). Reste : le +30 % d'ATQ écrit 0.3 en dur (pas de nv) ; le surplus d'énergie est perdu.",
       "source": "AvatarSkillConfig 120603 (params [3.2, 2, 0.5, 0.3]) ; niveaux-comp.js 120603",
       "params": [
         {
@@ -90,7 +90,7 @@
         {
           "cle": "ult.duree",
           "lib": "Durée du bonus d'ATQ",
-          "defaut": 3,
+          "defaut": 2,
           "unite": "tours"
         },
         {
@@ -156,16 +156,16 @@
       "cle": "a4",
       "groupe": "Traces",
       "titre": "A4 — Riposte",
-      "jeu": "Chaque Posture de l'épée déclenchée augmente de 2 % les DGT de la Posture, cumulable 10 fois (20 % max).",
-      "sim": "suPosture : dmg_bonus = 0,02 × posN (T(a, 2)) puis posN = min(10, posN + 1). Les cumuls ne tombent jamais.",
+      "jeu": "Chaque Posture de l'épée déclenchée augmente de 2,5 % les DGT de la Posture, cumulable 10 fois (25 % max).",
+      "sim": "suPosture : dmg_bonus = 0,025 × posN (T(a, 2)) puis posN = min(10, posN + 1). Les cumuls ne tombent jamais.",
       "statut": "exact",
-      "note": "Le premier déclenchement n'a pas de bonus (le cumul est ajouté après). Durée des cumuls : non précisée dans le texte.",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : 2 % → 2,5 % par cumul (AvatarSkillTreeConfig 1206102 ParamList [0.025, 10]).",
       "source": "texte du jeu",
       "params": [
         {
           "cle": "a4.valeur",
           "lib": "DGT de la Posture par déclenchement",
-          "defaut": 0.02,
+          "defaut": 0.025,
           "unite": "fraction"
         },
         {
