@@ -12,7 +12,7 @@ import { h, vider, toast } from "../core/dom.js";
 import { charger } from "./base.js";
 import { imgPerso, imgElement, urlMonstre } from "./images.js";
 import { persosPourCalcul, selectStats } from "./scenario.js";
-import { blocSimulation, resultatSim } from "./simmode.js";
+import { blocSimulation, resultatSim, equipementEquipe } from "./simmode.js";
 import { moitiesDe, objectifsDe, objectifsEtage, simulerMoitie } from "../domain/sim/modes.js";
 import { equipePourSim, niveauSim } from "../domain/sim/profils.js";
 
@@ -150,6 +150,7 @@ function dessiner(ctx, corps, D) {
     m.aide ? h("p", { class: "aide salle-aide" }, m.aide) : null);
 
   const chemin = h("div", { class: `salle-chemin chemin-${MODES_JEU[MODE].forme}` }, etages.map((e, i) => cristal(saison, e, i, () => { etat.etage = e.id; redessiner(); })));
+  ajusterTailleCristaux(chemin, etages.length, MODES_JEU[MODE].forme === "oiseau" ? 168 : 124);
   const bas = h("div", { class: "salle-bas" }, h("span", { class: "salle-total" }, "✦ ", String(total), h("small", {}, `/${etages.length * 3}`)),
     h("span", { class: "aide" }, "Étoiles : celles visées par ta dernière simulation de chaque étage."));
 
@@ -183,6 +184,27 @@ const etoileStellaire = (cls = "etoile-stellaire") => h("img", { class: cls, src
 function aStellaireEtage(saison, etage) {
   const sup = (saison.etages || []).find((e) => e.etage === 99);
   return !!(sup && (sup.apres === etage.id || (!sup.apres && etage.id === Math.max(...saison.etages.filter((e) => e.etage !== 99).map((e) => e.id)))));
+}
+
+/**
+ * Grands écrans : les cristaux (ou oiseaux) grossissent pour remplir la scène (zoom 1 → 1,9),
+ * limité par la largeur (tous visibles sans défilement) et par la hauteur disponible.
+ */
+function ajusterTailleCristaux(chemin, n, largeurUnite) {
+  if (typeof ResizeObserver === "undefined" || !n) return;
+  const ro = new ResizeObserver(() => {
+    if (!chemin.isConnected) return;
+    const l = chemin.clientWidth - 24, hdispo = chemin.clientHeight - 50;
+    const zoom = (rangs) => Math.min(1.9, l / (Math.ceil(n / rangs) * largeurUnite), hdispo / (rangs * 235));
+    // 12 étages : deux rangées de 6 quand la place le permet (cristaux bien plus grands qu'en une seule ligne).
+    const deux = n > 8 && zoom(2) > zoom(1) * 1.15 && zoom(2) > 1.1;
+    const z = Math.max(1, zoom(deux ? 2 : 1));
+    chemin.style.setProperty("--zoom-cristal", z.toFixed(3));
+    chemin.classList.toggle("chemin-agrandi", z > 1.02);
+    chemin.classList.toggle("chemin-2rangs", deux && z > 1.02);
+    chemin.style.setProperty("--par-rang", String(Math.ceil(n / 2)));
+  });
+  ro.observe(chemin);
 }
 
 function etoilesEtage(saison, etage) {
@@ -282,6 +304,10 @@ function fiche(ctx, D, saison, etage, redessiner) {
     const resLigne = h("p", { class: "ligne-res" }, res && res.equipes && res.equipes[k] ? resumeMoitie(res.equipes[k])
       : memeEquipe && ae.resultat ? (ae.resultat.victoire < 0.5 && !enPoints ? "défaite" : enPoints ? `${Math.round(ae.resultat.points.med).toLocaleString("fr-FR")} points` : `${ae.resultat.cycles.med} cycle${ae.resultat.cycles.med > 1 ? "s" : ""}`) : "");
     resLigne.hidden = !resLigne.textContent;
+    // Fin de la recherche automatique : cônes et reliques à mettre sur chaque perso, sous ses places.
+    const fin = etat.finFiche && etat.finFiche[cle];
+    const ef = fin && fin.equipes && fin.equipes[k];
+    const equipement = ef && ef.membres && ef.membres.every((id, j) => eq[k][j] === id) ? h("div", { class: "ligne-equipement" }, equipementEquipe(ctx, ef)) : null;
     zones[k] = { places, resLigne };
     return h("div", { class: "ligne-equipe" },
       h("span", { class: "ligne-num" }, String(k + 1)),
@@ -291,11 +317,13 @@ function fiche(ctx, D, saison, etage, redessiner) {
         h("small", { class: "aide" }, tete ? tete.nom : "")),
       h("div", { class: "ligne-types" }, h("small", {}, "Types recommandés"),
         h("div", {}, (p.moitie.faiblesses || []).map((x) => imgElement(ELEM_SITE(x), "img-icone")))),
-      places, resLigne);
+      places, resLigne, equipement);
   });
   // Recherche automatique : les meilleures équipes trouvées vont directement dans les places de chaque nœud.
   const placer = (k, membres, est) => {
-    if (!zones[k] || !membres) return;
+    if (!zones[k]) return;
+    // Nœud encore sans équipe dans l'aperçu : on le vide (sinon un perso déjà replacé ailleurs y resterait en double).
+    if (!membres) { eq[k] = [null, null, null, null]; vider(zones[k].places).append(...placesDe(k)); zones[k].resLigne.hidden = true; return; }
     eq[k] = [0, 1, 2, 3].map((j) => membres[j] || null);
     vider(zones[k].places).append(...placesDe(k));
     if (est) {
@@ -307,6 +335,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
   const surFin = (r) => {
     if (!r || !r.equipes) return;
     r.equipes.forEach((e, k) => placer(k, e.membres, null));
+    (etat.finFiche ||= {})[cle] = r;
     delete etat.res[cle]; // le résultat manuel ne correspond plus aux persos placés
     redessiner();
   };
@@ -433,7 +462,11 @@ function dessinerOmbre(ctx, corps, D) {
       h("span", { class: "ombre-noeud-score" }, r ? String(Math.round(r.points.med)) : "—"),
       h("span", { class: "ombre-noeud-bas" }, r ? (r.victoire >= 0.5 ? "✔ Vaincu" : "Non vaincu") : "Pas encore simulé", h("span", {}, "Configurer ›")));
   };
-  const scene = h("section", { class: "salle salle-ombre" },
+  // Fond officiel : bannière de la saison si le jeu la fournit, sinon dunes et aurore du mode ; sablier derrière l'emblème.
+  const fondO = fondJeu(D, saison.id, "rgba(6,6,18,.15), rgba(6,6,18,.55)");
+  const sablier = D.decors && D.decors.icones && D.decors.icones.sablier;
+  const scene = h("section", { class: `salle salle-ombre${fondO ? " avec-fond" : ""}`, style: fondO },
+    sablier ? h("img", { class: "ombre-sablier", src: sablier, alt: "", "aria-hidden": "true", decoding: "async" }) : null,
     grand(boss[0], "g"), grand(boss[1], "d"),
     h("div", { class: "ombre-haut" }, h("span", { class: "salle-surtitre" }, "Fantômes de l'apocalypse"), menuSaisons(D, saison, redessiner),
       dernier ? h("label", { class: "interrupteur fiche-stellaire" }, h("input", { type: "checkbox", role: "switch", checked: stell,
@@ -477,7 +510,9 @@ function dessinerArbitrage(ctx, corps, D) {
   };
   const cav = niveaux.filter((n) => !n.boss);
   const fondA = fondJeu(D, saison.id, "rgba(4,4,20,.1), rgba(4,4,20,.55)");
-  const scene = h("section", { class: `salle salle-arbitrage${fondA ? " avec-fond" : ""}`, style: fondA },
+  // Fond générique (pas de bannière pour cette saison) : le boss actuel passe au premier plan du décor.
+  const generique = /AbyssAlternationBgNew/.test(fondA);
+  const scene = h("section", { class: `salle salle-arbitrage${fondA ? " avec-fond" : ""}${generique ? " fond-generique" : ""}`, style: fondA },
     src ? h("div", { class: "arb-fond" }, h("img", { src, alt: teteRoi.nom, referrerpolicy: "no-referrer", onerror: (ev) => ev.currentTarget.remove() })) : null,
     h("div", { class: "arb-entete" },
       h("p", { class: "salle-surtitre" }, iconeJeu(D, "arbitrage", "icone-titre"), "Arbitrage d'anomalie"),

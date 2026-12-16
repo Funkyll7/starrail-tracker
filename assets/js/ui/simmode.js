@@ -242,6 +242,20 @@ function ficheMembre(ctx, id, cone, sets, propose = false, nonEssayes = false) {
       nonEssayes ? h("span", { class: "aide membre-sets", title: "Sets actuels inconnus : leurs bonus ne peuvent pas être retirés du panneau, donc les autres sets ne sont pas essayés." }, "sets non essayés") : null));
 }
 
+/** Équipement retenu pour une équipe d'un résultat de mode (cône Sx + sets de chaque perso), réutilisé par la fiche. */
+export function equipementEquipe(ctx, e) {
+  const nomFever = e.buffPF ? { fan: "Fan de devinettes", delire: "Délire", euphorie: "Euphorie" }[e.buffPF] : null;
+  const bonus = e.bonus ? e.bonus : nomFever ? { nom: nomFever, texte: "" } : e.buffRoi ? { nom: e.buffRoi, texte: "", roi: true } : null;
+  return h("div", {}, bonus ? h("p", { class: "bonus-choisi" }, h("b", {}, bonus.roi ? "Bénédiction du Roi : " : "Bénédiction à choisir : "), bonus.nom,
+    bonus.texte ? h("small", { class: "aide" }, ` — ${bonus.texte.replace(/\n/g, " ")}`) : null) : null,
+  h("div", { class: "membres-mode" }, ...e.membres.map((id) => {
+    const eq = e.equipements && e.equipements[id];
+    const sets = eq && eq.sets && eq.sets.length ? eq.sets : null;
+    const c = e.cones && e.cones[id] ? coneParId(e.cones[id].id) : null;
+    return ficheMembre(ctx, id, c ? { nom: c.nom, fr: c.nomFr || (c.fr && !c.fr.startsWith("cône") ? c.fr : null), s: e.cones[id].s } : null, sets, !!(eq && eq.hypo && eq.hypo.sets), eq && !eq.setsEssayes);
+  })));
+}
+
 function rendreResultat(ctx, modeId, etage, r) {
   const div = h("div", {});
   if (!r.equipes || !r.equipes.length) {
@@ -266,8 +280,8 @@ function rendreResultat(ctx, modeId, etage, r) {
       h("header", {},
         h("b", {}, e.supplementaire ? `Nœud ${e.moitie || r.equipes.length} · stellaire` : r.equipes.length > 1 ? `Nœud ${e.moitie}` : "Équipe"),
         h("span", { class: "resume-noeud" }, perdu ? "défaite" : `${nb(v.med)} ${enPoints ? "points" : `cycle${v.med > 1 ? "s" : ""}`}`)),
-      h("p", { class: "aide sous-tete" }, enPoints
-        ? (e.buffPF ? `Bénédiction : ${{ fan: "Fan de devinettes", delire: "Délire", euphorie: "Euphorie" }[e.buffPF]}` : "")
+      h("p", { class: "aide sous-tete", title: e.bonus ? e.bonus.texte : "" }, enPoints
+        ? (e.bonus ? `Bénédiction à choisir : ${e.bonus.nom}` : e.buffPF ? `Bénédiction : ${{ fan: "Fan de devinettes", delire: "Délire", euphorie: "Euphorie" }[e.buffPF]}` : "")
         : `Victoire ${Math.round(x.victoire * 100)} % des combats${e.buffRoi ? ` · bénédiction du Roi : ${e.buffRoi}` : ""}`),
       h("div", { class: "membres-mode" }, ...e.membres.map((id) => {
         const eq = e.equipements && e.equipements[id];

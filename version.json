@@ -1,10 +1,17 @@
 {
-  "version": "1.99.1",
+  "version": "1.100.0",
   "date": "2026-12-16",
   "notes": [
-    "Le site s'agrandit sur les grands écrans"
+    "Cristaux plus grands, nouveaux fonds Fantômes et Arbitrage, équipes qui évoluent jusqu'au bout, cônes/reliques et bénédiction affichés à la fin"
   ],
   "historique": [
+    {
+      "version": "1.100.0",
+      "date": "2026-12-16",
+      "notes": [
+        "Cristaux plus grands, nouveaux fonds Fantômes et Arbitrage, équipes qui évoluent jusqu'au bout, cônes/reliques et bénédiction affichés à la fin"
+      ]
+    },
     {
       "version": "1.99.1",
       "date": "2026-12-16",

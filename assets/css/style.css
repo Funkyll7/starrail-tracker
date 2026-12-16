@@ -1323,3 +1323,26 @@ label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--m
   .salle-ombre, .salle-arbitrage { min-height: max(560px, calc(100vh - 300px)); }
   .salle-ombre { justify-content: space-between; }
 }
+/* Cristaux / oiseaux agrandis sur grands écrans (zoom calculé dans salle.js) */
+.salle-chemin.chemin-agrandi { justify-content: space-evenly; overflow: visible; }
+.salle-chemin.chemin-agrandi > .cristal { zoom: var(--zoom-cristal, 1); }
+/* Fantômes : fond officiel + sablier du mode derrière l'emblème ; boss fondus dans la scène */
+.salle-ombre.avec-fond { background-size: cover; background-position: center 70%; }
+.ombre-sablier { position: absolute; left: 50%; top: 4%; height: 78%; transform: translateX(-50%); opacity: .55; z-index: 0; pointer-events: none; filter: drop-shadow(0 0 40px rgba(170, 120, 255, .45)); }
+.salle-ombre.avec-fond .ombre-boss img { filter: drop-shadow(0 0 30px rgba(150, 110, 255, .35)); -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 98%); mask-image: linear-gradient(180deg, #000 55%, transparent 98%); }
+@media (max-width: 760px) { .ombre-sablier { height: 55%; opacity: .35; } }
+.salle-arbitrage.fond-generique .arb-fond { opacity: .95; width: 62%; height: 92%; right: 0; }
+.salle-arbitrage.fond-generique .arb-fond img { filter: drop-shadow(0 0 50px rgba(140, 110, 255, .6)); -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 60%, transparent 100%); }
+@media (max-width: 760px) { .salle-arbitrage.fond-generique .arb-fond { opacity: .5; width: 100%; height: 60%; } }
+.salle-chemin.chemin-2rangs { display: grid; grid-template-columns: repeat(var(--par-rang, 6), auto); justify-content: space-evenly; align-content: center; row-gap: 10px; }
+/* Tuiles d'une même rangée : nom et étoiles toujours juste sous l'image (le réglage S1 × 1 des possédés ne les fait plus remonter) */
+.tuile { align-content: start; }
+.grille-inventaire .inv-cone { grid-template-rows: auto auto auto 1fr; }
+.grille-inventaire .inv-reglages { align-self: end; padding-bottom: .3rem; }
+/* Fiche : équipement retenu par la recherche, sous les places du nœud */
+.ligne-equipement { grid-column: 1 / -1; }
+.ligne-equipement .membres-mode { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+.ligne-equipement .membre-mode { grid-template-columns: 40px minmax(0, 1fr); padding: .3rem; }
+.ligne-equipement .membre-img { width: 40px; height: 40px; }
+.bonus-choisi { margin: 2px 0 6px; padding: 6px 10px; border-radius: 8px; background: rgba(227, 191, 134, .12); border-left: 3px solid var(--gold); font-size: .85rem; line-height: 1.35; }
+.bonus-choisi small { display: block; margin-top: 2px; }

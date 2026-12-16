@@ -279,12 +279,19 @@ export async function simulerMode(data, progres = () => {}) {
     const vus = parties.map(() => new Map()); // par nœud : équipes vues pendant la recherche (aperçu en direct)
     const objectifs = objectifsEtage(propre.mode, parties);
     const cyclesMax = parties[0].niv.cycles || 0; // même réserve que modes.js (finirMode)
+    // Aperçu en direct pendant TOUTES les recherches d'équipes (pas seulement la 1re phase) : chaque meilleure
+    // équipe signalée par un worker rejoint la liste de son nœud, et la combinaison sans doublon est republiée.
+    const noter = (p) => {
+      if (!p || !p.mieux || !vus[p.mieux.k]) return;
+      const cle = p.mieux.membres.slice().sort().join(",");
+      const v = vus[p.mieux.k];
+      if (!v.has(cle) || v.get(cle).note < p.mieux.note) v.set(cle, p.mieux);
+    };
+    const suivi = (etape) => (f, t, p) => { noter(p); progres({ etape, fait: f, total: t, apercu: apercuSansDoublon(vus, objectifs, cyclesMax) }); };
+    // Après une répartition (combinaison des nœuds) : c'est elle que l'aperçu montre, puisque c'est elle qui sera gardée.
+    const publier = (tr, etape = "répartition entre nœuds") => { const a = apercuDe(tr, objectifs, cyclesMax); if (a) progres({ etape, fait: 0, total: 1, apercu: a }); };
     const morceaux = await executerSur(pool, tachesEq, (f, t, p) => {
-      if (p && p.mieux) {
-        const cle = p.mieux.membres.slice().sort().join(",");
-        const v = vus[p.mieux.k];
-        if (!v.has(cle) || v.get(cle).note < p.mieux.note) v.set(cle, p.mieux);
-      }
+      noter(p);
       progres({ etape: "équipes", fait: f, total: t, apercu: apercuSansDoublon(vus, objectifs, cyclesMax), restant: profond ? undefined : Math.max(0, finEq - Date.now()) });
     });
     const candidats = parties.map((_, k) => {
@@ -323,13 +330,14 @@ export async function simulerMode(data, progres = () => {}) {
         const finX = Date.now() + (profond ? CROISEMENT_APPROFONDI_MS : CROISEMENT_MS);
         progres({ etape: "répartition entre nœuds", fait: 0, total: croise.length });
         const resX = await executerSur(pool, croise.map((t) => ({ type: "mode-partie", data: { ...propre, k: t.k, amorces: t.amorces, parts: [0, 1], fin: finX, coupureFixe } })),
-          (f, t) => progres({ etape: "répartition entre nœuds", fait: f, total: t }));
+          suivi("répartition entre nœuds"));
         croise.forEach((t, i) => fusionnerCandidats(candidats, t.k, resX[i]));
       }
     }
     const tEq = Date.now();
     definirGlobaux(globauxDuCompte(propre.personnages)); // repli glouton éventuel sur ce fil
     let trouvees = combinerEquipesMode(propre, candidats, { absents: true });
+    publier(trouvees);
     let reparti = false;
     if (!trouvees.equipes.length) return trouvees;
     // Gagner partout d'abord : si un nœud reste perdu faute de persos (pris par un autre nœud), recherches ciblées
@@ -344,11 +352,12 @@ export async function simulerMode(data, progres = () => {}) {
       const parT = Math.max(1, Math.floor(pool.length / taches.length));
       const sous = taches.flatMap((t) => Array.from({ length: parT }, (_, i) => ({ t, i })));
       const res = await executerSur(pool, sous.map(({ t, i }) => ({ type: "mode-partie", data: { ...propre, k: t.k, exclus: [...(propre.exclus || []), ...t.exclus], amorces: t.amorces, parts: [i, parT], fin: finReeq, ...(profond ? { largeur: LARGEUR_APPROFONDIE } : {}) } })),
-        (f, t) => progres({ etape: "répartition entre nœuds", fait: f, total: t }));
+        suivi("répartition entre nœuds"));
       sous.forEach(({ t }, i) => fusionnerCandidats(candidats, t.k, res[i]));
       const avant = trouvees.equipes.filter((e) => e.gagne).length;
       const etoilesAvant = trouvees.etoiles || 0;
       trouvees = combinerEquipesMode(propre, candidats, { absents: true });
+      publier(trouvees);
       if (trouvees.equipes.filter((e) => e.gagne).length > avant || (trouvees.etoiles || 0) > etoilesAvant) reparti = true;
       if (complet(trouvees)) break;
     }
@@ -377,9 +386,11 @@ export async function simulerMode(data, progres = () => {}) {
       // Une nouvelle répartition qui laisse un nœud sans équipe ne remplace pas l'ancienne.
       if (!refaite.equipes.length || refaite.equipes.some((e) => e.absent)) break;
       trouvees = refaite;
+      publier(trouvees, "vérification");
     }
     if (trouvees.equipes.some((e) => e.absent)) trouvees = combinerEquipesMode(propre, candidats); // repli glouton
     if (!trouvees.equipes.length) return trouvees;
+    publier(trouvees, "équipement");
     const tEquipDebut = Date.now();
     let choix = [];
     if (propre.inventaire) {
@@ -405,6 +416,17 @@ export async function simulerMode(data, progres = () => {}) {
  * meilleures vues jusqu'ici. Priorité : étoiles estimées, puis nœuds gagnés, puis note. Un nœud sans équipe
  * compatible reste vide (« en recherche »).
  */
+/** Aperçu tiré d'une répartition déjà faite (combinerEquipesMode) : mêmes champs qu'apercuSansDoublon. */
+function apercuDe(trouvees, objectifs, cyclesMax) {
+  if (!trouvees || !trouvees.equipes || !trouvees.equipes.length) return null;
+  const eqs = trouvees.equipes.map((e, k) => (e.absent || !e.membres || !e.membres.length ? { k, membres: null } : { k, membres: e.membres, est: e.est }));
+  const ests = eqs.map((e) => e.est || null);
+  const complets = ests.every(Boolean);
+  const et = complets ? etoilesDe(objectifs, ests, cyclesMax) : objectifs.map(() => false);
+  return { equipes: eqs, etoiles: et, nbEtoiles: et.filter(Boolean).length, max: objectifs.length,
+    cycles: complets ? ests.reduce((t, x) => t + x.cycles, 0) : null, points: complets ? ests.reduce((t, x) => t + x.points, 0) : null };
+}
+
 function apercuSansDoublon(vus, objectifs, cyclesMax) {
   const listes = vus.map((m) => [...m.values()].sort((a, b) => b.note - a.note).slice(0, 10));
   let best = null;

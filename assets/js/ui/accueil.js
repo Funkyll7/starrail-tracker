@@ -95,7 +95,11 @@ export function rendreAccueil(ctx, vue) {
   const fond = (m, s, voile) => {
     const d = index.decors && index.decors[m.id];
     const url = d && ((s && d[s.id]) || Object.values(d).filter((v) => typeof v === "string").pop());
-    return url ? `background-image: linear-gradient(180deg, ${voile}), url("${url}"); background-size: cover; background-position: center;` : "";
+    if (!url) return "";
+    // Fantômes : le sablier officiel du mode par-dessus le fond (dunes et aurore), voile plus léger.
+    const sablier = m.id === "ombre" && index.decors.icones && index.decors.icones.sablier;
+    if (sablier) return `background-image: linear-gradient(180deg, rgba(10,12,22,.35), rgba(10,12,22,.88)), url("${sablier}"), url("${url}"); background-size: cover, auto 115%, cover; background-position: center, 50% 30%, center; background-repeat: no-repeat;`;
+    return `background-image: linear-gradient(180deg, ${voile}), url("${url}"); background-size: cover; background-position: center;`;
   };
   const remplir = () => {
     vider(principaux);

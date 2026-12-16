@@ -1,5 +1,5 @@
 {
- "source": "tables du jeu 4.7 (chemins) + umaichanuwu/StarRailTextures (images) ; repli = image la plus récente du même genre",
+ "source": "tables du jeu 4.7 (chemins) + umaichanuwu/StarRailTextures (images) ; repli = image la plus récente du même genre ; Fantômes et Arbitrage sans bannière de saison : fond générique officiel du mode (ChallengeBossBuffBg, AbyssAlternationBgNew) plutôt que la bannière d'un autre boss",
  "chaos": {
   "100": "assets/img/decors/AbyssSenceBg_01.webp",
   "900": "assets/img/decors/AbyssSenceBg_02.webp",
@@ -108,12 +108,12 @@
   "3015": "assets/img/decors/ChallengeBossBanner_3014.webp",
   "3016": "assets/img/decors/ChallengeBossBanner_3015.webp",
   "3017": "assets/img/decors/ChallengeBossBanner_3016.webp",
-  "3018": "assets/img/decors/ChallengeBossBanner_3017.webp",
-  "3019": "assets/img/decors/ChallengeBossBanner_3017.webp",
-  "3020": "assets/img/decors/ChallengeBossBanner_3017.webp",
-  "3021": "assets/img/decors/ChallengeBossBanner_3017.webp",
-  "3022": "assets/img/decors/ChallengeBossBanner_3017.webp",
-  "3023": "assets/img/decors/ChallengeBossBanner_3017.webp"
+  "3018": "assets/img/decors/ChallengeBossBuffBg.webp",
+  "3019": "assets/img/decors/ChallengeBossBuffBg.webp",
+  "3020": "assets/img/decors/ChallengeBossBuffBg.webp",
+  "3021": "assets/img/decors/ChallengeBossBuffBg.webp",
+  "3022": "assets/img/decors/ChallengeBossBuffBg.webp",
+  "3023": "assets/img/decors/ChallengeBossBuffBg.webp"
  },
  "arbitrage": {
   "1": "assets/img/decors/ChallengePeakPanelBanner.webp",
@@ -123,10 +123,10 @@
   "5": "assets/img/decors/ChallengePeakPanelBanner_4005.webp",
   "6": "assets/img/decors/ChallengePeakPanelBanner_4006.webp",
   "7": "assets/img/decors/ChallengePeakPanelBanner_4007.webp",
-  "8": "assets/img/decors/ChallengePeakPanelBanner_4007.webp",
-  "9": "assets/img/decors/ChallengePeakPanelBanner_4007.webp",
-  "10": "assets/img/decors/ChallengePeakPanelBanner_4007.webp",
-  "11": "assets/img/decors/ChallengePeakPanelBanner_4007.webp"
+  "8": "assets/img/decors/AbyssAlternationBgNew.webp",
+  "9": "assets/img/decors/AbyssAlternationBgNew.webp",
+  "10": "assets/img/decors/AbyssAlternationBgNew.webp",
+  "11": "assets/img/decors/AbyssAlternationBgNew.webp"
  },
  "icones": {
   "chaos": "assets/img/decors/AbyssSwitchLoop_On.webp",
@@ -134,7 +134,8 @@
   "belobog": "assets/img/decors/AbyssSwitchW01_On.webp",
   "fiction": "assets/img/decors/IconChallengeStory.webp",
   "ombre": "assets/img/decors/ChallengeBossIcon_3017.webp",
-  "arbitrage": "assets/img/decors/ChallengePeakIcon_4007.webp"
+  "arbitrage": "assets/img/decors/ChallengePeakIcon_4007.webp",
+  "sablier": "assets/img/decors/ChallengeBossQuestHourglass1.webp"
  },
  "figures": {
   "cristal": "assets/img/decors/figure_cristal_violet.webp",

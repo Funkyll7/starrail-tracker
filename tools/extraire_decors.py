@@ -61,10 +61,12 @@ extra = {e["GroupID"]: e for e in table("ChallengeStoryGroupExtra")}
 for g in table("ChallengeStoryGroupConfig"):
     e = extra.get(g["GroupID"], {})
     out["fiction"][g["GroupID"]] = ecrire(trouver(e.get("ThemePosterBgPicPath"), r"challengetheme/themebg/challengethemebg_\d+\.png$"))
+# Fantômes / Arbitrage : la bannière montre le boss de la saison ; sans elle, le fond générique officiel
+# du mode (une bannière d'une autre saison afficherait un autre boss).
 for g in table("ChallengeBossGroupConfig"):
-    out["ombre"][g["GroupID"]] = ecrire(trouver(g.get("ThemePicPath"), r"dailymission/banner/challengebossbanner_\d+\.png$"), 1200)
+    out["ombre"][g["GroupID"]] = ecrire(trouver(g.get("ThemePicPath")), 1200) or ecrire(trouver("SpriteOutput/UI/ChallengeBoss/ChallengeBossBuffBg.png"))
 for g in table("ChallengePeakGroupConfig"):
-    out["arbitrage"][g["ID"]] = ecrire(trouver(g.get("HandBookPanelBannerPath"), r"dailymission/banner/challengepeakpanelbanner_\d+\.png$"), 1200)
+    out["arbitrage"][g["ID"]] = ecrire(trouver(g.get("HandBookPanelBannerPath")), 1200) or ecrire(trouver("SpriteOutput/UI/ChallengeBoss/AbyssAlternationBgNew.png"))
 ic = lambda p, m=None: ecrire(trouver(p, m), 256, 85)
 out["icones"] = {
     "chaos": ic("SpriteOutput/UI/Abyss/Process/TypeIcon/AbyssSwitchLoop_On.png"),
@@ -73,6 +75,7 @@ out["icones"] = {
     "fiction": ic("SpriteOutput/UI/ChallengeTierce/IconChallengeStory.png", r"challengetierce/iconchallengestory\.png$"),
     "ombre": ic(None, r"challengeboss/challengebossicon_\d+\.png$"),
     "arbitrage": ic(None, r"challengepeak/challengepeakicon_\d+\.png$"),
+    "sablier": ecrire(trouver("SpriteOutput/UI/ChallengeBoss/ChallengeBossQuestHourglass1.png"), 600, 80),
 }
 json.dump(out, open(os.path.join(RACINE, "data", "decors.json"), "w"), ensure_ascii=False, indent=1)
 print(len(faits), "images →", SORTIE)

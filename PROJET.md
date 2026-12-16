@@ -1847,6 +1847,14 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Largeur du site : `--largeur-site: clamp(1100px, 90vw, 1760px)` (en-tête et vues) au lieu de 1100 px fixes ; police de base 17,5 px dès 1800 px de large, 19 px dès 2300 px.
 - Écrans ≥ 1200 × 820 : les scènes des modes (salle, Fantômes, Arbitrage) prennent la hauteur disponible (100vh − 300 px) au lieu de 460-560 px. Mobile et petits écrans inchangés.
 
+### 1.100.0 — Cristaux agrandis, fonds Fantômes/Arbitrage, aperçu continu, équipement et bénédictions dans la fiche (2026-12-16)
+- Salle de l'oubli / Fiction pure : cristaux et oiseaux grossissent pour remplir la scène (zoom 1 → 1,9 calculé par ResizeObserver selon largeur et hauteur, `ajusterTailleCristaux`) ; 12 étages : deux rangées de 6 quand ça les rend nettement plus grands.
+- Fantômes : les saisons sans bannière dans les textures (3018+, textures 4.3) prenaient la bannière 3017 (autre boss). Repli : fond officiel générique du mode `ChallengeBossBuffBg` (dunes, aurore) + sablier officiel `ChallengeBossQuestHourglass1` derrière l'emblème, dans la scène et la tuile d'accueil ; boss fondus vers le bas.
+- Arbitrage : saisons 8-11 prenaient la bannière 4007 (autre boss). Repli : `AbyssAlternationBgNew` (fond cosmique officiel) et le boss actuel (Asat Pramad) au premier plan (`fond-generique`). tools/extraire_decors.py fait de même.
+- Tuiles de cônes : nom et étoiles toujours sous l'image (le réglage S1 × 1 des possédés ne les fait plus remonter).
+- Aperçu en direct : republié pendant toutes les recherches d'équipes (croisement, rééquilibrages : `suivi`) et après chaque répartition (`apercuDe`), plus seulement pendant la 1re phase (≈ 40 %). Fiche : un nœud vide dans l'aperçu est vidé (sinon un perso déplacé restait en double).
+- Fin de recherche dans la fiche : sous chaque nœud, le cône (Sx) et les sets de reliques/planaires de chaque perso (`equipementEquipe`), et la bénédiction à choisir (Fantômes : 1 parmi 3 du nœud ; Fiction pure Fever ; Arbitrage : bénédiction du Roi) avec son texte (`bonus` dans finirMode).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
