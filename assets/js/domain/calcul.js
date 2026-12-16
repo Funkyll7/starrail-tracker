@@ -274,7 +274,9 @@ export async function simulerMode(data, progres = () => {}) {
     const finEq = profond ? t0 + BUDGET : t0 + BUDGET * PART_EQUIPES;
     // Équipes les plus jouées (Prydwen) entièrement possédées : premiers départs de la recherche de chaque nœud.
     const amorcesRef = amorcesReference(propre.equipesRef, Object.keys(propre.personnages));
-    const tachesEq = parties.flatMap((_, k) => Array.from({ length: parW }, (_, i) => ({ type: "mode-partie", data: { ...propre, k, parts: [i, parW], fin: finEq, amorces: amorcesRef, ...(profond ? { largeur: LARGEUR_APPROFONDIE } : {}) } })));
+    // Tâches entrelacées (nœud 1, 2, 3, puis 2e part de chaque nœud…) : tous les nœuds sont cherchés dès le début,
+    // sinon en approfondie les derniers nœuds attendaient la fin des premiers et restaient vides dans l'aperçu.
+    const tachesEq = Array.from({ length: parW }, (_, i) => parties.map((_, k) => ({ type: "mode-partie", data: { ...propre, k, parts: [i, parW], fin: finEq, amorces: amorcesRef, ...(profond ? { largeur: LARGEUR_APPROFONDIE } : {}) } }))).flat();
     progres({ etape: "équipes", fait: 0, total: tachesEq.length });
     const vus = parties.map(() => new Map()); // par nœud : équipes vues pendant la recherche (aperçu en direct)
     const objectifs = objectifsEtage(propre.mode, parties);

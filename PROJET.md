@@ -1873,6 +1873,11 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 ### 1.102.1 — Portrait de Yabuli (2026-12-16)
 - Yabuli, sang de la déchéance divine (Monster_5034010, sans portrait extrait) : image du wiki Fandom EN fournie par le joueur, dans `MONSTRES_WIKI` (affichée depuis son adresse, no-referrer).
 
+### 1.102.2 — Plus de places vides pendant la recherche (2026-12-16)
+- Les tâches de recherche d'équipes sont entrelacées par nœud (nœud 1, 2, 3, puis 2e part…) : tous les nœuds démarrent ensemble.
+- chercherPartieMode : aperçu envoyé dès le criblage (chaque nouveau meilleur départ), plus seulement à sa fin (long en approfondie).
+- Fiche : un nœud pas encore cherché garde son équipe (moins les persos placés ailleurs par l'aperçu) et affiche « recherche en cours… ». Test Fiction pure stellaire approfondie : les 3 nœuds remplis avant 20 %.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

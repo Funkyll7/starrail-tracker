@@ -360,8 +360,14 @@ function fiche(ctx, D, saison, etage, redessiner) {
   // Recherche automatique : les meilleures équipes trouvées vont directement dans les places de chaque nœud.
   const placer = (k, membres, est) => {
     if (!zones[k]) return;
-    // Nœud encore sans équipe dans l'aperçu : on le vide (sinon un perso déjà replacé ailleurs y resterait en double).
-    if (!membres) { eq[k] = [null, null, null, null]; vider(zones[k].places).append(...placesDe(k)); zones[k].resLigne.hidden = true; return; }
+    // Nœud pas encore cherché dans l'aperçu : on garde son équipe, sauf les persos que l'aperçu place ailleurs
+    // (pas de doublon) ; « recherche en cours » au lieu de places vides.
+    if (!membres) {
+      eq[k] = eq[k].map((id) => (id && utilisesAilleurs.has(id) ? null : id));
+      vider(zones[k].places).append(...placesDe(k));
+      zones[k].resLigne.textContent = "recherche en cours…"; zones[k].resLigne.hidden = false;
+      return;
+    }
     eq[k] = [0, 1, 2, 3].map((j) => membres[j] || null);
     vider(zones[k].places).append(...placesDe(k));
     if (est) {
@@ -369,7 +375,12 @@ function fiche(ctx, D, saison, etage, redessiner) {
       zones[k].resLigne.hidden = false;
     }
   };
-  const surApercu = (a) => { etat.place = null; for (const e of a.equipes) placer(e.k, e.membres, e.est); };
+  let utilisesAilleurs = new Set();
+  const surApercu = (a) => {
+    etat.place = null;
+    utilisesAilleurs = new Set(a.equipes.flatMap((e) => e.membres || []));
+    for (const e of a.equipes) placer(e.k, e.membres, e.est);
+  };
   const surFin = (r) => {
     if (!r || !r.equipes) return;
     r.equipes.forEach((e, k) => placer(k, e.membres, null));

@@ -520,11 +520,14 @@ export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
   }
   const deps = [...amorcesOk, ...divers.filter((_, i) => i % parts[1] === parts[0])];
   const notes = [];
+  let tete = null;
   for (const dep of deps) {
     if (evals >= b || !temps()) break;
     const r = evaluer(dep);
     noter(r);
     notes.push(r);
+    // Aperçu dès le criblage (sans attendre la fin de tous les départs, long en approfondie) : chaque nouveau meilleur.
+    if (surMieux && (!tete || r.note > tete.note)) { tete = r; surMieux({ k, membres: r.membres, note: r.note, est: estDe(r.r) }); }
   }
   notes.sort((x, y) => y.note - x.note);
   let meilleure = notes[0] || null;

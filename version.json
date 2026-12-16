@@ -1,10 +1,17 @@
 {
-  "version": "1.102.1",
+  "version": "1.102.2",
   "date": "2026-12-16",
   "notes": [
-    "Yabuli a son portrait"
+    "Pendant la recherche, tous les nœuds se remplissent dès le début"
   ],
   "historique": [
+    {
+      "version": "1.102.2",
+      "date": "2026-12-16",
+      "notes": [
+        "Pendant la recherche, tous les nœuds se remplissent dès le début"
+      ]
+    },
     {
       "version": "1.102.1",
       "date": "2026-12-16",
