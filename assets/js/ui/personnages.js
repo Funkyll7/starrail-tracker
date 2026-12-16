@@ -196,7 +196,7 @@ function tuileAjout(ctx, x) {
       ouvrirFiche(ctx, p.id, "details");
     } },
     h("span", { class: "tuile-portrait" },
-      imgPerso({ gameId: x.gameId, nom: x.nom }, "icon", "tuile-img"),
+      imgPerso({ gameId: x.gameId, nom: x.nom, voie: x.voie }, "icon", "tuile-img"),
       x.element ? h("span", { class: "tuile-el" }, imgElement(x.element) || pastilleElement(x.element)) : null,
       h("span", { class: "tuile-plus", "aria-hidden": "true" }, "+")),
     h("span", { class: "tuile-nom" }, x.nom));

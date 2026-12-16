@@ -1799,6 +1799,9 @@ Demande du joueur : pour les nouveaux comptes, tous les persos cliquables et ajo
 - Personnages : interrupteur « Possédés seulement » (décoché d'office si le compte n'a aucun perso). Décoché, la grille montre aussi les persos du jeu absents du compte (data/reference/persos.json, 94 entrées : Pionnier une fois par Voie, ids pairs 80xx écartés, nom du kit à la place de {NICKNAME}), grisés avec un « + ».
 - Clic : le perso est ajouté (niveau 80, E0, sans cône ; stats = stats de base du jeu au niveau 80, taux CRIT 5 %, DGT CRIT 50 %) puis sa fiche s'ouvre pour régler eidolon, niveau, cône et stats. Reconnu comme déjà possédé par gameId, id ou kit.
 
+### 1.97.1 — images du Pionnier dans la liste des persos à ajouter (2026-12-16)
+- Les tuiles « + » du Pionnier n'avaient pas d'image : idPerso (images.js) ne trouve le Pionnier que par sa Voie, que la tuile ne passait pas. La tuile passe la Voie, et idPerso se sert maintenant de l'identifiant du jeu (`gameId`) quand il est connu (persos ajoutés à la main, imports). Vérifié : les 5 Pionniers (Destruction, Préservation, Harmonie, Souvenir, Allégresse) ont leur image.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

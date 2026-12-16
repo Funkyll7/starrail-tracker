@@ -1,10 +1,17 @@
 {
-  "version": "1.97.0",
+  "version": "1.97.1",
   "date": "2026-12-16",
   "notes": [
-    "Personnages : tous les persos du jeu s'ajoutent d'un clic, comme les cônes"
+    "Correction : les Pionniers ont leur image dans la liste des persos"
   ],
   "historique": [
+    {
+      "version": "1.97.1",
+      "date": "2026-12-16",
+      "notes": [
+        "Correction : les Pionniers ont leur image dans la liste des persos"
+      ]
+    },
     {
       "version": "1.97.0",
       "date": "2026-12-16",

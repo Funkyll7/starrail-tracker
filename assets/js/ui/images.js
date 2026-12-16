@@ -35,7 +35,9 @@ export function idPerso(p) {
   if (!p) return null;
   if (typeof p === "string") return T.persos[norm(p)] || (/^\d{4}$/.test(ALIAS[norm(p)] || "") ? ALIAS[norm(p)] : T.persos[ALIAS[norm(p)]]) || null;
   if (/^\d{4}$/.test(String(p.idJeu || ""))) return String(p.idJeu);
-  if (/pionnier/i.test(p.nom || "")) return T.pionnier[VOIE_JEU[norm(p.voie)]] || null;
+  if (/pionnier/i.test(p.nom || "")) { const v = T.pionnier[VOIE_JEU[norm(p.voie)]]; if (v) return v; }
+  // Identifiant du jeu (persos ajoutés à la main, imports) : image exacte, Pionnier compris.
+  if (/^\d{4}$/.test(String(p.gameId || ""))) return String(p.gameId);
   for (const k of [ALIAS[norm(p.id)], ALIAS[norm(p.nom)], p.nom, p.id]) {
     if (/^\d{4}$/.test(k || "")) return k;
     const v = T.persos[norm(k)];
