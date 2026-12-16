@@ -1,0 +1,4602 @@
+{
+ "source": "prydwen.gg",
+ "consulte": "2026-12-16",
+ "tierListMaj": "16 December 2026",
+ "tiers": {
+  "castorice": {
+   "moc": "T0.5",
+   "pf": null,
+   "as": null,
+   "role": "DPS"
+  },
+  "rmc": {
+   "moc": "T0.5",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier",
+   "moc_e6": true
+  },
+  "tribbie": {
+   "moc": "T0.5",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier"
+  },
+  "luocha": {
+   "moc": "T2",
+   "pf": null,
+   "as": null,
+   "role": "Sustain"
+  },
+  "sunday": {
+   "moc": "T1",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier"
+  },
+  "ruanmei": {
+   "moc": "T1",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier"
+  },
+  "robin": {
+   "moc": "T1.5",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier"
+  },
+  "aventurine": {
+   "moc": "T1.5",
+   "pf": null,
+   "as": null,
+   "role": "Sustain"
+  },
+  "gallagher": {
+   "moc": "T1.5",
+   "pf": null,
+   "as": null,
+   "role": "Sustain",
+   "moc_e6": true
+  },
+  "feixiao": {
+   "moc": "T1.5",
+   "pf": null,
+   "as": null,
+   "role": "DPS"
+  },
+  "acheron": {
+   "moc": "T0",
+   "pf": null,
+   "as": null,
+   "role": "DPS"
+  },
+  "jiaoqiu": {
+   "moc": "T4",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier"
+  },
+  "blackswan": {
+   "moc": "T1",
+   "pf": null,
+   "as": null,
+   "role": "Support DPS"
+  },
+  "pela": {
+   "moc": "T5",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier",
+   "moc_e6": true
+  },
+  "moze": {
+   "moc": "T4",
+   "pf": null,
+   "as": null,
+   "role": "Support DPS",
+   "moc_e6": true
+  },
+  "theherta": {
+   "moc": "T1.5",
+   "pf": null,
+   "as": null,
+   "role": "DPS"
+  },
+  "himeko": {
+   "moc": "T4",
+   "pf": null,
+   "as": null,
+   "role": "DPS"
+  },
+  "aha": {
+   "moc": "T0",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier"
+  },
+  "phainon": {
+   "moc": "T1",
+   "pf": null,
+   "as": null,
+   "role": "DPS"
+  },
+  "kafka": {
+   "moc": "T1",
+   "pf": null,
+   "as": null,
+   "role": "Support DPS"
+  },
+  "danhengpermansorterrae": {
+   "moc": "T0.5",
+   "pf": null,
+   "as": null,
+   "role": "Sustain"
+  },
+  "luciole": {
+   "moc": "T0.5",
+   "pf": null,
+   "as": null,
+   "role": "DPS"
+  },
+  "gepard": {
+   "moc": "T4",
+   "pf": null,
+   "as": null,
+   "role": "Sustain"
+  },
+  "seele": {
+   "moc": "T1.5",
+   "pf": null,
+   "as": null,
+   "role": "DPS"
+  },
+  "archer": {
+   "moc": "T0.5",
+   "pf": null,
+   "as": null,
+   "role": "DPS"
+  },
+  "bailu": {
+   "moc": "T3",
+   "pf": null,
+   "as": null,
+   "role": "Sustain"
+  },
+  "luka": {
+   "moc": "T5",
+   "pf": null,
+   "as": null,
+   "role": "DPS",
+   "moc_e6": true
+  },
+  "hanya": {
+   "moc": "T5",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier",
+   "moc_e6": true
+  },
+  "natasha": {
+   "moc": "T5",
+   "pf": null,
+   "as": null,
+   "role": "Sustain",
+   "moc_e6": true
+  },
+  "hook": {
+   "moc": "T5",
+   "pf": null,
+   "as": null,
+   "role": "DPS",
+   "moc_e6": true
+  },
+  "fuxuan": {
+   "moc": "T1.5",
+   "pf": null,
+   "as": null,
+   "role": "Sustain"
+  },
+  "hysilens": {
+   "moc": "T1",
+   "pf": null,
+   "as": null,
+   "role": "DPS"
+  },
+  "clara": {
+   "moc": "T4",
+   "pf": null,
+   "as": null,
+   "role": "DPS"
+  },
+  "bronya": {
+   "moc": "T3",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier"
+  },
+  "silverwolflv999": {
+   "moc": "T0",
+   "pf": null,
+   "as": null,
+   "role": "DPS"
+  },
+  "welt": {
+   "moc": "T0.5",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier"
+  },
+  "aglaea": {
+   "moc": "T1.5",
+   "pf": null,
+   "as": null,
+   "role": "DPS"
+  },
+  "danhengimbibitorlunae": {
+   "moc": "T1",
+   "pf": null,
+   "as": null,
+   "role": "DPS"
+  },
+  "yanqing": {
+   "moc": "T5",
+   "pf": null,
+   "as": null,
+   "role": "DPS"
+  },
+  "yaoguang": {
+   "moc": "T0",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier"
+  },
+  "guinaifen": {
+   "moc": "T5",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier",
+   "moc_e6": true
+  },
+  "asta": {
+   "moc": "T2",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier",
+   "moc_e6": true
+  },
+  "lynx": {
+   "moc": "T3",
+   "pf": null,
+   "as": null,
+   "role": "Sustain",
+   "moc_e6": true
+  },
+  "tingyun": {
+   "moc": "T4",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier",
+   "moc_e6": true
+  },
+  "sampo": {
+   "moc": "T5",
+   "pf": null,
+   "as": null,
+   "role": "Support DPS",
+   "moc_e6": true
+  },
+  "march7thimaginaire": {
+   "moc": "T1.5",
+   "pf": null,
+   "as": null,
+   "role": "Support DPS",
+   "moc_e6": true
+  },
+  "qingque": {
+   "moc": "T5",
+   "pf": null,
+   "as": null,
+   "role": "DPS",
+   "moc_e6": true
+  },
+  "sushang": {
+   "moc": "T5",
+   "pf": null,
+   "as": null,
+   "role": "DPS",
+   "moc_e6": true
+  },
+  "serval": {
+   "moc": "T4",
+   "pf": null,
+   "as": null,
+   "role": "Support DPS",
+   "moc_e6": true
+  },
+  "arlan": {
+   "moc": "T5",
+   "pf": null,
+   "as": null,
+   "role": "DPS",
+   "moc_e6": true
+  },
+  "danheng": {
+   "moc": "T5",
+   "pf": null,
+   "as": null,
+   "role": "DPS",
+   "moc_e6": true
+  },
+  "xueyi": {
+   "moc": "T5",
+   "pf": null,
+   "as": null,
+   "role": "DPS",
+   "moc_e6": true
+  },
+  "cerydra": {
+   "moc": "T1",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier"
+  },
+  "jade": {
+   "moc": "T2",
+   "pf": null,
+   "as": null,
+   "role": "Support DPS"
+  },
+  "drratio": {
+   "moc": "T5",
+   "pf": null,
+   "as": null,
+   "role": "DPS"
+  },
+  "fugue": {
+   "moc": "T1",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier"
+  },
+  "herta": {
+   "moc": "T3",
+   "pf": null,
+   "as": null,
+   "role": "Support DPS",
+   "moc_e6": true
+  },
+  "misha": {
+   "moc": "T5",
+   "pf": null,
+   "as": null,
+   "role": "DPS",
+   "moc_e6": true
+  },
+  "yukong": {
+   "moc": "T5",
+   "pf": null,
+   "as": null,
+   "role": "Amplifier",
+   "moc_e6": true
+  }
+ },
+ "equipes": {
+  "phainon": [
+   {
+    "membres": [
+     "phainon",
+     "cerydra",
+     "?Cyrene",
+     "?Robin Summeretto"
+    ],
+    "app": 0.08,
+    "cycles": 11.14,
+    "cyclesE2": 4.9
+   },
+   {
+    "membres": [
+     "phainon",
+     "?Cyrene",
+     "?Mortenax Blade",
+     "?Robin Summeretto"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 9.0
+   },
+   {
+    "membres": [
+     "phainon",
+     "cerydra",
+     "sunday",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.01,
+    "cycles": 10.0,
+    "cyclesE2": 7.88
+   },
+   {
+    "membres": [
+     "phainon",
+     "?Cyrene",
+     "rmc",
+     "?Robin Summeretto"
+    ],
+    "app": 0.01,
+    "cycles": 11.0,
+    "cyclesE2": 9.0
+   },
+   {
+    "membres": [
+     "phainon",
+     "rmc",
+     "sunday",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.5
+   },
+   {
+    "membres": [
+     "phainon",
+     "cerydra",
+     "?Cyrene",
+     "sunday"
+    ],
+    "app": 0.02,
+    "cycles": 12.0,
+    "cyclesE2": 7.19
+   },
+   {
+    "membres": [
+     "phainon",
+     "cerydra",
+     "?Cyrene",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 6.82
+   },
+   {
+    "membres": [
+     "phainon",
+     "cerydra",
+     "?Cyrene",
+     "rmc"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 7.29
+   },
+   {
+    "membres": [
+     "phainon",
+     "?Cyrene",
+     "rmc",
+     "ruanmei"
+    ],
+    "app": 0.01,
+    "cycles": 11.0,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "phainon",
+     "cerydra",
+     "?Mortenax Blade",
+     "sunday"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 7.17
+   }
+  ],
+  "castorice": [
+   {
+    "membres": [
+     "castorice",
+     "?March 7th • Evernight",
+     "?Cyrene",
+     "?Hyacine"
+    ],
+    "app": 1.78,
+    "cycles": 10.79,
+    "cyclesE2": 7.17
+   },
+   {
+    "membres": [
+     "castorice",
+     "?March 7th • Evernight",
+     "tribbie",
+     "?Hyacine"
+    ],
+    "app": 0.04,
+    "cycles": 11.25,
+    "cyclesE2": 7.6
+   },
+   {
+    "membres": [
+     "castorice",
+     "?March 7th • Evernight",
+     "?Mortenax Blade",
+     "?Hyacine"
+    ],
+    "app": 0.02,
+    "cycles": 12.0,
+    "cyclesE2": 6.9
+   },
+   {
+    "membres": [
+     "castorice",
+     "?Mortenax Blade",
+     "?Robin Summeretto",
+     "?Hyacine"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 7.55
+   },
+   {
+    "membres": [
+     "?Mydei",
+     "castorice",
+     "?Cyrene",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 12.0
+   },
+   {
+    "membres": [
+     "castorice",
+     "?March 7th • Evernight",
+     "?Robin Summeretto",
+     "?Hyacine"
+    ],
+    "app": 0.36,
+    "cycles": 9.64,
+    "cyclesE2": 6.71
+   },
+   {
+    "membres": [
+     "castorice",
+     "?Cyrene",
+     "tribbie",
+     "?Hyacine"
+    ],
+    "app": 0.02,
+    "cycles": 11.5,
+    "cyclesE2": 9.23
+   },
+   {
+    "membres": [
+     "castorice",
+     "?Cyrene",
+     "?Robin Summeretto",
+     "?Hyacine"
+    ],
+    "app": 0.01,
+    "cycles": 10.0,
+    "cyclesE2": 8.45
+   },
+   {
+    "membres": [
+     "castorice",
+     "jiaoqiu",
+     "tribbie",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "castorice",
+     "?March 7th • Evernight",
+     "rmc",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.29
+   }
+  ],
+  "rmc": [
+   {
+    "membres": [
+     "?Saber",
+     "?Gilgamesh",
+     "rmc",
+     "?Huohuo"
+    ],
+    "app": 0.14,
+    "cycles": 11.36,
+    "cyclesE2": 10.29
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "rmc",
+     "?Robin Summeretto",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.12,
+    "cycles": 10.0,
+    "cyclesE2": 7.21
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "rmc",
+     "?Mortenax Blade",
+     "welt"
+    ],
+    "app": 0.03,
+    "cycles": 8.67,
+    "cyclesE2": 5.08
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "rmc",
+     "?Sparkle",
+     "?Huohuo"
+    ],
+    "app": 0.03,
+    "cycles": 8.67,
+    "cyclesE2": 11.0
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "rmc",
+     "welt",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.02,
+    "cycles": 10.0,
+    "cyclesE2": 9.56
+   },
+   {
+    "membres": [
+     "?March 7th • Evernight",
+     "?Cyrene",
+     "rmc",
+     "?Hyacine"
+    ],
+    "app": 0.12,
+    "cycles": 9.82,
+    "cyclesE2": 6.95
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "rmc",
+     "sunday",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.08,
+    "cycles": 9.86,
+    "cyclesE2": 10.24
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "rmc",
+     "?Sparkle",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.03,
+    "cycles": 10.0,
+    "cyclesE2": 9.2
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "rmc",
+     "?Robin Summeretto",
+     "?Huohuo"
+    ],
+    "app": 0.03,
+    "cycles": 11.0,
+    "cyclesE2": 10.33
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "rmc",
+     "sunday",
+     "?Huohuo"
+    ],
+    "app": 0.02,
+    "cycles": 12.0,
+    "cyclesE2": 10.6
+   }
+  ],
+  "tribbie": [
+   {
+    "membres": [
+     "?Saber",
+     "?Gilgamesh",
+     "tribbie",
+     "?Huohuo"
+    ],
+    "app": 0.1,
+    "cycles": 10.67,
+    "cyclesE2": 9.07
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Robin Summeretto",
+     "tribbie",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.07,
+    "cycles": 8.17,
+    "cyclesE2": 6.98
+   },
+   {
+    "membres": [
+     "castorice",
+     "?March 7th • Evernight",
+     "tribbie",
+     "?Hyacine"
+    ],
+    "app": 0.04,
+    "cycles": 11.25,
+    "cyclesE2": 7.6
+   },
+   {
+    "membres": [
+     "?Ashveil",
+     "?Mortenax Blade",
+     "tribbie",
+     "?Lingsha"
+    ],
+    "app": 0.03,
+    "cycles": 12.0,
+    "cyclesE2": 7.4
+   },
+   {
+    "membres": [
+     "castorice",
+     "?Cyrene",
+     "tribbie",
+     "?Hyacine"
+    ],
+    "app": 0.02,
+    "cycles": 11.5,
+    "cyclesE2": 9.23
+   },
+   {
+    "membres": [
+     "?Ashveil",
+     "?Mortenax Blade",
+     "tribbie",
+     "?Hyacine"
+    ],
+    "app": 0.09,
+    "cycles": 10.5,
+    "cyclesE2": 7.17
+   },
+   {
+    "membres": [
+     "?Ashveil",
+     "?Mortenax Blade",
+     "tribbie",
+     "?Huohuo"
+    ],
+    "app": 0.04,
+    "cycles": 9.0,
+    "cyclesE2": 7.59
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Sparkle",
+     "tribbie",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.04,
+    "cycles": 11.5,
+    "cyclesE2": 6.97
+   },
+   {
+    "membres": [
+     "acheron",
+     "?Mortenax Blade",
+     "tribbie",
+     "?Hyacine"
+    ],
+    "app": 0.02,
+    "cycles": 11.0,
+    "cyclesE2": 8.71
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "sunday",
+     "tribbie",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.02,
+    "cycles": 11.0,
+    "cyclesE2": 8.78
+   }
+  ],
+  "luocha": [
+   {
+    "membres": [
+     "?Ashveil",
+     "?Mortenax Blade",
+     "tribbie",
+     "luocha"
+    ],
+    "app": 0.01,
+    "cycles": 9.0,
+    "cyclesE2": 11.0
+   },
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "?Mortenax Blade",
+     "tribbie",
+     "luocha"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 11.0
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "luocha"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 7.0
+   },
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "?Ashveil",
+     "?Mortenax Blade",
+     "luocha"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 6.48
+   },
+   {
+    "membres": [
+     "acheron",
+     "?Ashveil",
+     "?Mortenax Blade",
+     "luocha"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 8.75
+   },
+   {
+    "membres": [
+     "?Mydei",
+     "?Mortenax Blade",
+     "welt",
+     "luocha"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.0
+   },
+   {
+    "membres": [
+     "acheron",
+     "?Mortenax Blade",
+     "?Silver Wolf",
+     "luocha"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "archer",
+     "?Rin Tohsaka",
+     "?Sparkle",
+     "luocha"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 8.33
+   },
+   {
+    "membres": [
+     "castorice",
+     "rmc",
+     "tribbie",
+     "luocha"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.0
+   },
+   {
+    "membres": [
+     "?Sparxie",
+     "?Sparkle",
+     "yaoguang",
+     "luocha"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 12.0
+   }
+  ],
+  "sunday": [
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Sparkle",
+     "sunday",
+     "danhengpermansorterrae"
+    ],
+    "app": 1.04,
+    "cycles": 10.62,
+    "cyclesE2": 8.76
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "sunday",
+     "welt",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.17,
+    "cycles": 10.85,
+    "cyclesE2": 8.51
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "rmc",
+     "sunday",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.08,
+    "cycles": 9.86,
+    "cyclesE2": 10.24
+   },
+   {
+    "membres": [
+     "?Saber",
+     "?Gilgamesh",
+     "sunday",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.03,
+    "cycles": 11.0,
+    "cyclesE2": 8.67
+   },
+   {
+    "membres": [
+     "phainon",
+     "cerydra",
+     "?Cyrene",
+     "sunday"
+    ],
+    "app": 0.02,
+    "cycles": 12.0,
+    "cyclesE2": 7.19
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Robin Summeretto",
+     "sunday",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.74,
+    "cycles": 10.51,
+    "cyclesE2": 7.89
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Mortenax Blade",
+     "sunday",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.08,
+    "cycles": 9.71,
+    "cyclesE2": 7.33
+   },
+   {
+    "membres": [
+     "?Saber",
+     "?Gilgamesh",
+     "sunday",
+     "?Huohuo"
+    ],
+    "app": 0.04,
+    "cycles": 10.0,
+    "cyclesE2": 9.44
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "sunday",
+     "tribbie",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.02,
+    "cycles": 11.0,
+    "cyclesE2": 8.78
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "rmc",
+     "sunday",
+     "?Huohuo"
+    ],
+    "app": 0.02,
+    "cycles": 12.0,
+    "cyclesE2": 10.6
+   }
+  ],
+  "ruanmei": [
+   {
+    "membres": [
+     "luciole",
+     "fugue",
+     "ruanmei",
+     "?The Dahlia"
+    ],
+    "app": 0.02,
+    "cycles": 9.5,
+    "cyclesE2": 5.81
+   },
+   {
+    "membres": [
+     "luciole",
+     "ruanmei",
+     "?The Dahlia",
+     "?Hyacine"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?Lingsha",
+     "fugue",
+     "ruanmei",
+     "?The Dahlia"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.2
+   },
+   {
+    "membres": [
+     "luciole",
+     "ruanmei",
+     "?The Dahlia",
+     "gallagher"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.25
+   },
+   {
+    "membres": [
+     "acheron",
+     "?Mortenax Blade",
+     "ruanmei",
+     "welt"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 8.0
+   },
+   {
+    "membres": [
+     "luciole",
+     "?Trailblazer • Harmony",
+     "ruanmei",
+     "?The Dahlia"
+    ],
+    "app": 0.01,
+    "cycles": 11.0,
+    "cyclesE2": 8.24
+   },
+   {
+    "membres": [
+     "phainon",
+     "?Cyrene",
+     "rmc",
+     "ruanmei"
+    ],
+    "app": 0.01,
+    "cycles": 11.0,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "luciole",
+     "ruanmei",
+     "?The Dahlia",
+     "?Lingsha"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.67
+   },
+   {
+    "membres": [
+     "phainon",
+     "cerydra",
+     "ruanmei",
+     "sunday"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 5.36
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "rmc",
+     "ruanmei",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   }
+  ],
+  "robin": [
+   {
+    "membres": [
+     "?Saber",
+     "?Gilgamesh",
+     "robin",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 10.4
+   },
+   {
+    "membres": [
+     "?Evanescia",
+     "robin",
+     "yaoguang",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.01,
+    "cycles": 10.0,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "phainon",
+     "cerydra",
+     "?Cyrene",
+     "robin"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 5.0
+   },
+   {
+    "membres": [
+     "aglaea",
+     "robin",
+     "tribbie",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "phainon",
+     "bronya",
+     "robin",
+     "tribbie"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 3.0
+   },
+   {
+    "membres": [
+     "?Evanescia",
+     "?Trailblazer • Elation",
+     "robin",
+     "?Huohuo"
+    ],
+    "app": 0.01,
+    "cycles": 7.0,
+    "cyclesE2": 8.6
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "robin"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 1.0
+   },
+   {
+    "membres": [
+     "archer",
+     "rmc",
+     "robin",
+     "?Sparkle"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 0.0
+   },
+   {
+    "membres": [
+     "hysilens",
+     "kafka",
+     "robin",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.25
+   },
+   {
+    "membres": [
+     "?Saber",
+     "?Gilgamesh",
+     "robin",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.18
+   }
+  ],
+  "aventurine": [
+   {
+    "membres": [
+     "archer",
+     "?Rin Tohsaka",
+     "?Sparkle",
+     "aventurine"
+    ],
+    "app": 0.03,
+    "cycles": 11.67,
+    "cyclesE2": 9.2
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "aha",
+     "yaoguang",
+     "aventurine"
+    ],
+    "app": 0.02,
+    "cycles": 11.5,
+    "cyclesE2": 10.2
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "aventurine"
+    ],
+    "app": 0.01,
+    "cycles": 10.0,
+    "cyclesE2": 9.17
+   },
+   {
+    "membres": [
+     "?Sparxie",
+     "aha",
+     "?Sparkle",
+     "aventurine"
+    ],
+    "app": 0.01,
+    "cycles": 9.0,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "?Mortenax Blade",
+     "tribbie",
+     "aventurine"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 6.0
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Trailblazer • Elation",
+     "aha",
+     "aventurine"
+    ],
+    "app": 0.02,
+    "cycles": 11.0,
+    "cyclesE2": 12.0
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Sparxie",
+     "aha",
+     "aventurine"
+    ],
+    "app": 0.02,
+    "cycles": 11.0,
+    "cyclesE2": 10.0
+   },
+   {
+    "membres": [
+     "?Evanescia",
+     "?Trailblazer • Elation",
+     "yaoguang",
+     "aventurine"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 9.71
+   },
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "?Ashveil",
+     "?Mortenax Blade",
+     "aventurine"
+    ],
+    "app": 0.01,
+    "cycles": 11.0,
+    "cyclesE2": 9.6
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Robin Summeretto",
+     "welt",
+     "aventurine"
+    ],
+    "app": 0.01,
+    "cycles": 11.0,
+    "cyclesE2": 9.5
+   }
+  ],
+  "gallagher": [
+   {
+    "membres": [
+     "luciole",
+     "fugue",
+     "?The Dahlia",
+     "gallagher"
+    ],
+    "app": 0.11,
+    "cycles": 11.5,
+    "cyclesE2": 9.79
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Mortenax Blade",
+     "welt",
+     "gallagher"
+    ],
+    "app": 0.02,
+    "cycles": 11.5,
+    "cyclesE2": 7.5
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "gallagher"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 8.38
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "rmc",
+     "welt",
+     "gallagher"
+    ],
+    "app": 0.01,
+    "cycles": 10.0,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?Saber",
+     "?Gilgamesh",
+     "?Robin Summeretto",
+     "gallagher"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 12.0
+   },
+   {
+    "membres": [
+     "luciole",
+     "?Trailblazer • Harmony",
+     "?The Dahlia",
+     "gallagher"
+    ],
+    "app": 0.03,
+    "cycles": 12.0,
+    "cyclesE2": 9.83
+   },
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "?Ashveil",
+     "?Mortenax Blade",
+     "gallagher"
+    ],
+    "app": 0.01,
+    "cycles": 8.0,
+    "cyclesE2": 6.55
+   },
+   {
+    "membres": [
+     "acheron",
+     "?Ashveil",
+     "?Mortenax Blade",
+     "gallagher"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 8.88
+   },
+   {
+    "membres": [
+     "archer",
+     "?Rin Tohsaka",
+     "?Sparkle",
+     "gallagher"
+    ],
+    "app": 0.01,
+    "cycles": 11.0,
+    "cyclesE2": 11.5
+   },
+   {
+    "membres": [
+     "archer",
+     "?Mortenax Blade",
+     "?Sparkle",
+     "gallagher"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 7.0
+   }
+  ],
+  "feixiao": [
+   {
+    "membres": [
+     "feixiao",
+     "?Ashveil",
+     "?Mortenax Blade",
+     "?Hyacine"
+    ],
+    "app": 0.01,
+    "cycles": 6.0,
+    "cyclesE2": 8.0
+   },
+   {
+    "membres": [
+     "feixiao",
+     "?Ashveil",
+     "?Mortenax Blade",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 6.67
+   },
+   {
+    "membres": [
+     "feixiao",
+     "?Ashveil",
+     "?Mortenax Blade",
+     "tribbie"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 1.0
+   },
+   {
+    "membres": [
+     "feixiao",
+     "?Ashveil",
+     "?Mortenax Blade",
+     "?Lingsha"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 4.0
+   },
+   {
+    "membres": [
+     "feixiao",
+     "?Topaz & Numby",
+     "robin",
+     "aventurine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 11.25
+   },
+   {
+    "membres": [
+     "feixiao",
+     "?Cipher",
+     "robin",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 5.0
+   },
+   {
+    "membres": [
+     "feixiao",
+     "robin",
+     "tribbie",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 12.0
+   },
+   {
+    "membres": [
+     "feixiao",
+     "?Ashveil",
+     "robin",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 5.0
+   },
+   {
+    "membres": [
+     "feixiao",
+     "?Mortenax Blade",
+     "tribbie",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 8.67
+   },
+   {
+    "membres": [
+     "feixiao",
+     "?Mortenax Blade",
+     "tribbie",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.0
+   }
+  ],
+  "acheron": [
+   {
+    "membres": [
+     "acheron",
+     "?Ashveil",
+     "?Mortenax Blade",
+     "?Hyacine"
+    ],
+    "app": 0.06,
+    "cycles": 10.0,
+    "cyclesE2": 7.74
+   },
+   {
+    "membres": [
+     "acheron",
+     "?Mortenax Blade",
+     "tribbie",
+     "?Huohuo"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 9.73
+   },
+   {
+    "membres": [
+     "acheron",
+     "?Cipher",
+     "?Mortenax Blade",
+     "?Hyacine"
+    ],
+    "app": 0.01,
+    "cycles": 8.0,
+    "cyclesE2": 7.6
+   },
+   {
+    "membres": [
+     "acheron",
+     "?Mortenax Blade",
+     "?Robin Summeretto",
+     "?Hyacine"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 7.13
+   },
+   {
+    "membres": [
+     "acheron",
+     "?Mortenax Blade",
+     "welt",
+     "?Hyacine"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 10.2
+   },
+   {
+    "membres": [
+     "acheron",
+     "?Mortenax Blade",
+     "tribbie",
+     "?Hyacine"
+    ],
+    "app": 0.02,
+    "cycles": 11.0,
+    "cyclesE2": 8.71
+   },
+   {
+    "membres": [
+     "acheron",
+     "?Mortenax Blade",
+     "?Robin Summeretto",
+     "?Huohuo"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 9.0
+   },
+   {
+    "membres": [
+     "acheron",
+     "rmc",
+     "?Mortenax Blade",
+     "welt"
+    ],
+    "app": 0.01,
+    "cycles": 9.0,
+    "cyclesE2": 6.22
+   },
+   {
+    "membres": [
+     "acheron",
+     "?Ashveil",
+     "?Mortenax Blade",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 7.6
+   },
+   {
+    "membres": [
+     "acheron",
+     "?Ashveil",
+     "?Mortenax Blade",
+     "gallagher"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 8.88
+   }
+  ],
+  "jiaoqiu": [
+   {
+    "membres": [
+     "castorice",
+     "jiaoqiu",
+     "tribbie",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "acheron",
+     "jiaoqiu",
+     "?Mortenax Blade",
+     "gallagher"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "acheron",
+     "jiaoqiu",
+     "?Silver Wolf",
+     "aventurine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "jiaoqiu"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 8.0
+   },
+   {
+    "membres": [
+     "acheron",
+     "?Cipher",
+     "jiaoqiu",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "acheron",
+     "jiaoqiu",
+     "?Sparkle",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.0
+   },
+   {
+    "membres": [
+     "acheron",
+     "jiaoqiu",
+     "?Mortenax Blade",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "moze",
+     "jiaoqiu",
+     "aventurine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "hysilens",
+     "kafka",
+     "jiaoqiu",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.0
+   },
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "?Ashveil",
+     "jiaoqiu",
+     "aventurine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.0
+   }
+  ],
+  "blackswan": [
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "?Huohuo"
+    ],
+    "app": 0.12,
+    "cycles": 10.55,
+    "cyclesE2": 8.19
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "aventurine"
+    ],
+    "app": 0.01,
+    "cycles": 10.0,
+    "cyclesE2": 9.17
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "robin"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 1.0
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 7.0
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.67
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.1,
+    "cycles": 10.67,
+    "cyclesE2": 8.53
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "gallagher"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 8.38
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "bailu"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 11.5
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "luocha"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 7.0
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "tribbie"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 4.0
+   }
+  ],
+  "pela": [
+   {
+    "membres": [
+     "?Sparxie",
+     "pela",
+     "?Sparkle",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "acheron",
+     "pela",
+     "tribbie",
+     "aventurine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 11.0
+   }
+  ],
+  "moze": [
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "?Ashveil",
+     "moze",
+     "aventurine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 7.0
+   },
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "moze",
+     "jiaoqiu",
+     "aventurine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "moze",
+     "tribbie",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "moze",
+     "rmc",
+     "?Mortenax Blade",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "march7thimaginaire",
+     "moze",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   }
+  ],
+  "theherta": [
+   {
+    "membres": [
+     "theherta",
+     "?Anaxa",
+     "?Robin Summeretto",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.0
+   },
+   {
+    "membres": [
+     "theherta",
+     "?Anaxa",
+     "tribbie",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.56
+   },
+   {
+    "membres": [
+     "theherta",
+     "?Himeko Nova",
+     "?Mortenax Blade",
+     "welt"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 0.5
+   },
+   {
+    "membres": [
+     "theherta",
+     "?Anaxa",
+     "?Robin Summeretto",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 12.0
+   },
+   {
+    "membres": [
+     "theherta",
+     "?Anaxa",
+     "tribbie",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.83
+   },
+   {
+    "membres": [
+     "theherta",
+     "herta",
+     "?Sparkle",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "theherta",
+     "?Himeko Nova",
+     "march7thimaginaire",
+     "?Mortenax Blade"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "theherta",
+     "herta",
+     "robin",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "theherta",
+     "?Anaxa",
+     "tribbie",
+     "aventurine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 8.5
+   },
+   {
+    "membres": [
+     "theherta",
+     "?Anaxa",
+     "?Mortenax Blade",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.0
+   }
+  ],
+  "aha": [
+   {
+    "membres": [
+     "silverwolflv999",
+     "aha",
+     "yaoguang",
+     "?Pearl"
+    ],
+    "app": 1.43,
+    "cycles": 10.41,
+    "cyclesE2": 6.95
+   },
+   {
+    "membres": [
+     "?Evanescia",
+     "?Trailblazer • Elation",
+     "aha",
+     "?Huohuo"
+    ],
+    "app": 0.18,
+    "cycles": 10.25,
+    "cyclesE2": 8.79
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Trailblazer • Elation",
+     "aha",
+     "?Pearl"
+    ],
+    "app": 0.07,
+    "cycles": 11.5,
+    "cyclesE2": 8.81
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "aha",
+     "yaoguang",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.06,
+    "cycles": 11.2,
+    "cyclesE2": 10.79
+   },
+   {
+    "membres": [
+     "?Sparxie",
+     "aha",
+     "yaoguang",
+     "?Pearl"
+    ],
+    "app": 0.04,
+    "cycles": 11.75,
+    "cyclesE2": 5.47
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Sparxie",
+     "aha",
+     "?Pearl"
+    ],
+    "app": 0.68,
+    "cycles": 9.6,
+    "cyclesE2": 6.73
+   },
+   {
+    "membres": [
+     "?Evanescia",
+     "aha",
+     "yaoguang",
+     "?Pearl"
+    ],
+    "app": 0.13,
+    "cycles": 10.1,
+    "cyclesE2": 5.66
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Sparxie",
+     "aha",
+     "?Hyacine"
+    ],
+    "app": 0.07,
+    "cycles": 10.67,
+    "cyclesE2": 10.22
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "aha",
+     "yaoguang",
+     "?Huohuo"
+    ],
+    "app": 0.04,
+    "cycles": 10.0,
+    "cyclesE2": 9.64
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Sparxie",
+     "aha",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.04,
+    "cycles": 11.75,
+    "cyclesE2": 7.83
+   }
+  ],
+  "kafka": [
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "?Huohuo"
+    ],
+    "app": 0.12,
+    "cycles": 10.55,
+    "cyclesE2": 8.19
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "aventurine"
+    ],
+    "app": 0.01,
+    "cycles": 10.0,
+    "cyclesE2": 9.17
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "robin"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 1.0
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "bailu"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 11.5
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "luocha"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 7.0
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.1,
+    "cycles": 10.67,
+    "cyclesE2": 8.53
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "gallagher"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 8.38
+   },
+   {
+    "membres": [
+     "hysilens",
+     "kafka",
+     "robin",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.25
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 7.0
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.67
+   }
+  ],
+  "danhengpermansorterrae": [
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Sparkle",
+     "sunday",
+     "danhengpermansorterrae"
+    ],
+    "app": 1.04,
+    "cycles": 10.62,
+    "cyclesE2": 8.76
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Robin Summeretto",
+     "sunday",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.74,
+    "cycles": 10.51,
+    "cyclesE2": 7.89
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Sparkle",
+     "welt",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.17,
+    "cycles": 10.0,
+    "cyclesE2": 8.42
+   },
+   {
+    "membres": [
+     "?Evanescia",
+     "?Trailblazer • Elation",
+     "yaoguang",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.12,
+    "cycles": 10.82,
+    "cyclesE2": 8.66
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Mortenax Blade",
+     "?Robin Summeretto",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.1,
+    "cycles": 10.56,
+    "cyclesE2": 4.72
+   },
+   {
+    "membres": [
+     "archer",
+     "?Rin Tohsaka",
+     "?Sparkle",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.78,
+    "cycles": 10.93,
+    "cyclesE2": 8.37
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Robin Summeretto",
+     "welt",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.55,
+    "cycles": 10.38,
+    "cyclesE2": 7.71
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "sunday",
+     "welt",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.17,
+    "cycles": 10.85,
+    "cyclesE2": 8.51
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "rmc",
+     "?Robin Summeretto",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.12,
+    "cycles": 10.0,
+    "cyclesE2": 7.21
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.1,
+    "cycles": 10.67,
+    "cyclesE2": 8.53
+   }
+  ],
+  "luciole": [
+   {
+    "membres": [
+     "luciole",
+     "fugue",
+     "?The Dahlia",
+     "?Lingsha"
+    ],
+    "app": 0.6,
+    "cycles": 11.23,
+    "cyclesE2": 7.87
+   },
+   {
+    "membres": [
+     "luciole",
+     "fugue",
+     "?Trailblazer • Harmony",
+     "?The Dahlia"
+    ],
+    "app": 0.04,
+    "cycles": 9.0,
+    "cyclesE2": 5.49
+   },
+   {
+    "membres": [
+     "luciole",
+     "?Trailblazer • Harmony",
+     "?The Dahlia",
+     "gallagher"
+    ],
+    "app": 0.03,
+    "cycles": 12.0,
+    "cyclesE2": 9.83
+   },
+   {
+    "membres": [
+     "luciole",
+     "?Trailblazer • Harmony",
+     "ruanmei",
+     "?The Dahlia"
+    ],
+    "app": 0.01,
+    "cycles": 11.0,
+    "cyclesE2": 8.24
+   },
+   {
+    "membres": [
+     "luciole",
+     "fugue",
+     "?Mortenax Blade",
+     "?The Dahlia"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 10.43
+   },
+   {
+    "membres": [
+     "luciole",
+     "fugue",
+     "?The Dahlia",
+     "gallagher"
+    ],
+    "app": 0.11,
+    "cycles": 11.5,
+    "cyclesE2": 9.79
+   },
+   {
+    "membres": [
+     "luciole",
+     "?Trailblazer • Harmony",
+     "?The Dahlia",
+     "?Lingsha"
+    ],
+    "app": 0.03,
+    "cycles": 10.33,
+    "cyclesE2": 8.76
+   },
+   {
+    "membres": [
+     "luciole",
+     "fugue",
+     "ruanmei",
+     "?The Dahlia"
+    ],
+    "app": 0.02,
+    "cycles": 9.5,
+    "cyclesE2": 5.81
+   },
+   {
+    "membres": [
+     "luciole",
+     "?Trailblazer • Harmony",
+     "?The Dahlia",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.01,
+    "cycles": 11.0,
+    "cyclesE2": 10.0
+   },
+   {
+    "membres": [
+     "luciole",
+     "ruanmei",
+     "?The Dahlia",
+     "?Hyacine"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": null
+   }
+  ],
+  "gepard": [
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "gepard"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?Trailblazer • Elation",
+     "aha",
+     "yaoguang",
+     "gepard"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 12.0
+   }
+  ],
+  "seele": [
+   {
+    "membres": [
+     "seele",
+     "?Sparkle",
+     "tribbie",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "seele",
+     "cerydra",
+     "?Sparkle",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "seele",
+     "?Robin Summeretto",
+     "?Sparkle",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "seele",
+     "cerydra",
+     "?Sparkle",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "seele",
+     "?Robin Summeretto",
+     "?Sparkle",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "seele",
+     "?Robin Summeretto",
+     "?Sparkle",
+     "tribbie"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "seele",
+     "?Silver Wolf",
+     "?Sparkle",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "seele",
+     "?Robin Summeretto",
+     "tribbie",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "seele",
+     "cerydra",
+     "?Sparkle",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "seele",
+     "?Mortenax Blade",
+     "?Robin Summeretto",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   }
+  ],
+  "archer": [
+   {
+    "membres": [
+     "archer",
+     "?Rin Tohsaka",
+     "?Sparkle",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.78,
+    "cycles": 10.93,
+    "cyclesE2": 8.37
+   },
+   {
+    "membres": [
+     "archer",
+     "?Rin Tohsaka",
+     "?Sparkle",
+     "?Hyacine"
+    ],
+    "app": 0.06,
+    "cycles": 11.2,
+    "cyclesE2": 9.76
+   },
+   {
+    "membres": [
+     "archer",
+     "?Rin Tohsaka",
+     "rmc",
+     "?Sparkle"
+    ],
+    "app": 0.01,
+    "cycles": 1.0,
+    "cyclesE2": 3.33
+   },
+   {
+    "membres": [
+     "archer",
+     "?Silver Wolf",
+     "?Sparkle",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.01,
+    "cycles": 11.0,
+    "cyclesE2": 9.53
+   },
+   {
+    "membres": [
+     "archer",
+     "?Rin Tohsaka",
+     "?Robin Summeretto",
+     "?Sparkle"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 2.79
+   },
+   {
+    "membres": [
+     "archer",
+     "?Rin Tohsaka",
+     "?Sparkle",
+     "?Huohuo"
+    ],
+    "app": 0.15,
+    "cycles": 10.5,
+    "cyclesE2": 8.01
+   },
+   {
+    "membres": [
+     "archer",
+     "?Rin Tohsaka",
+     "?Sparkle",
+     "aventurine"
+    ],
+    "app": 0.03,
+    "cycles": 11.67,
+    "cyclesE2": 9.2
+   },
+   {
+    "membres": [
+     "archer",
+     "?Rin Tohsaka",
+     "?Sparkle",
+     "welt"
+    ],
+    "app": 0.01,
+    "cycles": 0.0,
+    "cyclesE2": 1.48
+   },
+   {
+    "membres": [
+     "archer",
+     "?Rin Tohsaka",
+     "?Sparkle",
+     "gallagher"
+    ],
+    "app": 0.01,
+    "cycles": 11.0,
+    "cyclesE2": 11.5
+   },
+   {
+    "membres": [
+     "archer",
+     "rmc",
+     "robin",
+     "?Sparkle"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 0.0
+   }
+  ],
+  "bailu": [
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "bailu"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 11.5
+   },
+   {
+    "membres": [
+     "luciole",
+     "fugue",
+     "?The Dahlia",
+     "bailu"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?March 7th • Evernight",
+     "?Cyrene",
+     "?Robin Summeretto",
+     "bailu"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 7.0
+   },
+   {
+    "membres": [
+     "?Saber",
+     "?Gilgamesh",
+     "sunday",
+     "bailu"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "bronya",
+     "rmc",
+     "bailu"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 12.0
+   },
+   {
+    "membres": [
+     "archer",
+     "?Rin Tohsaka",
+     "?Sparkle",
+     "bailu"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.0
+   },
+   {
+    "membres": [
+     "castorice",
+     "?March 7th • Evernight",
+     "?Cyrene",
+     "bailu"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.0
+   },
+   {
+    "membres": [
+     "?March 7th • Evernight",
+     "?Cyrene",
+     "rmc",
+     "bailu"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 8.0
+   },
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "?Ashveil",
+     "?Mortenax Blade",
+     "bailu"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.0
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Sparxie",
+     "aha",
+     "bailu"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 12.0
+   }
+  ],
+  "natasha": [
+   {
+    "membres": [
+     "seele",
+     "?Robin Summeretto",
+     "?Sparkle",
+     "natasha"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   }
+  ],
+  "fuxuan": [
+   {
+    "membres": [
+     "?Silver Wolf",
+     "aha",
+     "yaoguang",
+     "fuxuan"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 12.0
+   },
+   {
+    "membres": [
+     "?Rin Tohsaka",
+     "cerydra",
+     "?Sparkle",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "seele",
+     "?Sparkle",
+     "tribbie",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?Saber",
+     "?Gilgamesh",
+     "tribbie",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 12.0
+   },
+   {
+    "membres": [
+     "?Sparxie",
+     "aha",
+     "?Sparkle",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.0
+   },
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "?Ashveil",
+     "tribbie",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "archer",
+     "?Rin Tohsaka",
+     "?Sparkle",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.96
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 7.0
+   },
+   {
+    "membres": [
+     "?Saber",
+     "?Gilgamesh",
+     "?Mortenax Blade",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.0
+   },
+   {
+    "membres": [
+     "?Evanescia",
+     "?Trailblazer • Elation",
+     "?Sparkle",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.0
+   }
+  ],
+  "hysilens": [
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "?Huohuo"
+    ],
+    "app": 0.12,
+    "cycles": 10.55,
+    "cyclesE2": 8.19
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "aventurine"
+    ],
+    "app": 0.01,
+    "cycles": 10.0,
+    "cyclesE2": 9.17
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "robin"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 1.0
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "bailu"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 11.5
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "luocha"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 7.0
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.1,
+    "cycles": 10.67,
+    "cyclesE2": 8.53
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "gallagher"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 8.38
+   },
+   {
+    "membres": [
+     "hysilens",
+     "kafka",
+     "robin",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.25
+   },
+   {
+    "membres": [
+     "hysilens",
+     "blackswan",
+     "kafka",
+     "fuxuan"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 7.0
+   },
+   {
+    "membres": [
+     "hysilens",
+     "acheron",
+     "tribbie",
+     "aventurine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   }
+  ],
+  "clara": [
+   {
+    "membres": [
+     "clara",
+     "?Mortenax Blade",
+     "?Robin Summeretto",
+     "tribbie"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 8.0
+   },
+   {
+    "membres": [
+     "clara",
+     "?Sparkle",
+     "tribbie",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 7.0
+   },
+   {
+    "membres": [
+     "clara",
+     "?Ashveil",
+     "?Mortenax Blade",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "clara",
+     "?Ashveil",
+     "tribbie",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 11.0
+   },
+   {
+    "membres": [
+     "clara",
+     "?Sparkle",
+     "tribbie",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   }
+  ],
+  "bronya": [
+   {
+    "membres": [
+     "?Himeko Nova",
+     "bronya",
+     "sunday",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 8.0
+   },
+   {
+    "membres": [
+     "phainon",
+     "bronya",
+     "robin",
+     "tribbie"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 3.0
+   },
+   {
+    "membres": [
+     "acheron",
+     "bronya",
+     "?Mortenax Blade",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "acheron",
+     "bronya",
+     "?Mortenax Blade",
+     "?Robin Summeretto"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "phainon",
+     "bronya",
+     "sunday",
+     "tribbie"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "phainon",
+     "bronya",
+     "cerydra",
+     "sunday"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 6.8
+   },
+   {
+    "membres": [
+     "phainon",
+     "bronya",
+     "sunday",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 8.22
+   },
+   {
+    "membres": [
+     "phainon",
+     "bronya",
+     "cerydra",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.33
+   },
+   {
+    "membres": [
+     "phainon",
+     "bronya",
+     "cerydra",
+     "ruanmei"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 5.0
+   },
+   {
+    "membres": [
+     "phainon",
+     "bronya",
+     "rmc",
+     "?Sparkle"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 4.0
+   }
+  ],
+  "silverwolflv999": [
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Sparxie",
+     "yaoguang",
+     "?Pearl"
+    ],
+    "app": 3.48,
+    "cycles": 10.42,
+    "cyclesE2": 7.27
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Trailblazer • Elation",
+     "yaoguang",
+     "?Pearl"
+    ],
+    "app": 1.07,
+    "cycles": 11.08,
+    "cyclesE2": 7.81
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Aventurine Waveflair",
+     "yaoguang",
+     "?Pearl"
+    ],
+    "app": 0.17,
+    "cycles": 8.69,
+    "cyclesE2": 8.53
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Sparxie",
+     "?Trailblazer • Elation",
+     "?Pearl"
+    ],
+    "app": 0.08,
+    "cycles": 10.71,
+    "cyclesE2": 7.63
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Sparxie",
+     "aha",
+     "?Hyacine"
+    ],
+    "app": 0.07,
+    "cycles": 10.67,
+    "cyclesE2": 10.22
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "aha",
+     "yaoguang",
+     "?Pearl"
+    ],
+    "app": 1.43,
+    "cycles": 10.41,
+    "cyclesE2": 6.95
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Sparxie",
+     "aha",
+     "?Pearl"
+    ],
+    "app": 0.68,
+    "cycles": 9.6,
+    "cyclesE2": 6.73
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Evanescia",
+     "yaoguang",
+     "?Pearl"
+    ],
+    "app": 0.14,
+    "cycles": 11.27,
+    "cyclesE2": 6.53
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Trailblazer • Elation",
+     "aha",
+     "?Pearl"
+    ],
+    "app": 0.07,
+    "cycles": 11.5,
+    "cyclesE2": 8.81
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "aha",
+     "yaoguang",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.06,
+    "cycles": 11.2,
+    "cyclesE2": 10.79
+   }
+  ],
+  "welt": [
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Robin Summeretto",
+     "welt",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.55,
+    "cycles": 10.38,
+    "cyclesE2": 7.71
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "sunday",
+     "welt",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.17,
+    "cycles": 10.85,
+    "cyclesE2": 8.51
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Mortenax Blade",
+     "?Robin Summeretto",
+     "welt"
+    ],
+    "app": 0.13,
+    "cycles": 8.7,
+    "cyclesE2": 3.38
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Mortenax Blade",
+     "welt",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.09,
+    "cycles": 11.5,
+    "cyclesE2": 8.22
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "rmc",
+     "?Mortenax Blade",
+     "welt"
+    ],
+    "app": 0.03,
+    "cycles": 8.67,
+    "cyclesE2": 5.08
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Sparkle",
+     "welt",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.17,
+    "cycles": 10.0,
+    "cyclesE2": 8.42
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Mortenax Blade",
+     "welt",
+     "?Huohuo"
+    ],
+    "app": 0.14,
+    "cycles": 11.0,
+    "cyclesE2": 8.37
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Robin Summeretto",
+     "welt",
+     "?Huohuo"
+    ],
+    "app": 0.11,
+    "cycles": 10.88,
+    "cyclesE2": 7.02
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Mortenax Blade",
+     "welt",
+     "?Hyacine"
+    ],
+    "app": 0.08,
+    "cycles": 9.0,
+    "cyclesE2": 9.0
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "?Mortenax Blade",
+     "?Sparkle",
+     "welt"
+    ],
+    "app": 0.02,
+    "cycles": 11.5,
+    "cyclesE2": 6.18
+   }
+  ],
+  "aglaea": [
+   {
+    "membres": [
+     "aglaea",
+     "robin",
+     "tribbie",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "aglaea",
+     "?Gilgamesh",
+     "?Robin Summeretto",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 12.0
+   },
+   {
+    "membres": [
+     "aglaea",
+     "?Cyrene",
+     "sunday",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.0
+   },
+   {
+    "membres": [
+     "aglaea",
+     "?Cyrene",
+     "robin",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "aglaea",
+     "?Robin Summeretto",
+     "sunday",
+     "tribbie"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "aglaea",
+     "?Cyrene",
+     "robin",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "aglaea",
+     "?Cyrene",
+     "?Robin Summeretto",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.0
+   },
+   {
+    "membres": [
+     "aglaea",
+     "?Cyrene",
+     "?Robin Summeretto",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.5
+   },
+   {
+    "membres": [
+     "aglaea",
+     "?March 7th • Evernight",
+     "?Cyrene",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 12.0
+   },
+   {
+    "membres": [
+     "aglaea",
+     "?Cyrene",
+     "?Robin Summeretto",
+     "tribbie"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   }
+  ],
+  "yaoguang": [
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Sparxie",
+     "yaoguang",
+     "?Pearl"
+    ],
+    "app": 3.48,
+    "cycles": 10.42,
+    "cyclesE2": 7.27
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Trailblazer • Elation",
+     "yaoguang",
+     "?Pearl"
+    ],
+    "app": 1.07,
+    "cycles": 11.08,
+    "cyclesE2": 7.81
+   },
+   {
+    "membres": [
+     "?Evanescia",
+     "?Trailblazer • Elation",
+     "yaoguang",
+     "?Huohuo"
+    ],
+    "app": 0.42,
+    "cycles": 9.39,
+    "cyclesE2": 6.79
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Evanescia",
+     "yaoguang",
+     "?Pearl"
+    ],
+    "app": 0.14,
+    "cycles": 11.27,
+    "cyclesE2": 6.53
+   },
+   {
+    "membres": [
+     "?Evanescia",
+     "?Trailblazer • Elation",
+     "yaoguang",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.12,
+    "cycles": 10.82,
+    "cyclesE2": 8.66
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "aha",
+     "yaoguang",
+     "?Pearl"
+    ],
+    "app": 1.43,
+    "cycles": 10.41,
+    "cyclesE2": 6.95
+   },
+   {
+    "membres": [
+     "?Evanescia",
+     "?Trailblazer • Elation",
+     "yaoguang",
+     "?Pearl"
+    ],
+    "app": 0.56,
+    "cycles": 10.41,
+    "cyclesE2": 6.49
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Aventurine Waveflair",
+     "yaoguang",
+     "?Pearl"
+    ],
+    "app": 0.17,
+    "cycles": 8.69,
+    "cyclesE2": 8.53
+   },
+   {
+    "membres": [
+     "?Evanescia",
+     "aha",
+     "yaoguang",
+     "?Pearl"
+    ],
+    "app": 0.13,
+    "cycles": 10.1,
+    "cyclesE2": 5.66
+   },
+   {
+    "membres": [
+     "?Evanescia",
+     "?Sparxie",
+     "yaoguang",
+     "?Pearl"
+    ],
+    "app": 0.06,
+    "cycles": 9.8,
+    "cyclesE2": 6.86
+   }
+  ],
+  "guinaifen": [
+   {
+    "membres": [
+     "acheron",
+     "guinaifen",
+     "?Mortenax Blade",
+     "?Robin Summeretto"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 0.0
+   }
+  ],
+  "asta": [
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Sparxie",
+     "asta",
+     "?Pearl"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 5.5
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Trailblazer • Elation",
+     "asta",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.0
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Trailblazer • Elation",
+     "asta",
+     "welt"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?March 7th • Evernight",
+     "asta",
+     "?Cyrene",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?Boothill",
+     "asta",
+     "fugue",
+     "?The Dahlia"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Trailblazer • Elation",
+     "asta",
+     "?Pearl"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 8.0
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "asta",
+     "yaoguang",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Trailblazer • Elation",
+     "asta",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "?Trailblazer • Elation",
+     "aha",
+     "asta"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   }
+  ],
+  "lynx": [
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "?Silver Wolf",
+     "tribbie",
+     "lynx"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   }
+  ],
+  "tingyun": [
+   {
+    "membres": [
+     "phainon",
+     "?Sparkle",
+     "tingyun",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.0
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "rmc",
+     "tingyun",
+     "welt"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 3.0
+   },
+   {
+    "membres": [
+     "phainon",
+     "rmc",
+     "sunday",
+     "tingyun"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "danhengimbibitorlunae",
+     "?Sparkle",
+     "tingyun",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 5.0
+   },
+   {
+    "membres": [
+     "silverwolflv999",
+     "rmc",
+     "tingyun",
+     "?Pearl"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "phainon",
+     "?Sparkle",
+     "sunday",
+     "tingyun"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?Evanescia",
+     "?Trailblazer • Elation",
+     "tingyun",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "danhengimbibitorlunae",
+     "sunday",
+     "tingyun",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?Evanescia",
+     "tingyun",
+     "yaoguang",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.0
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "march7thimaginaire",
+     "rmc",
+     "tingyun"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 0.0
+   }
+  ],
+  "qingque": [
+   {
+    "membres": [
+     "qingque",
+     "?Robin Summeretto",
+     "?Sparkle",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 4.0
+   }
+  ],
+  "arlan": [
+   {
+    "membres": [
+     "arlan",
+     "archer",
+     "?Rin Tohsaka",
+     "?Sparkle"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "arlan",
+     "?Mortenax Blade",
+     "?Robin Summeretto",
+     "?Sparkle"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   }
+  ],
+  "xueyi": [
+   {
+    "membres": [
+     "xueyi",
+     "fugue",
+     "?The Dahlia",
+     "?Lingsha"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.0
+   },
+   {
+    "membres": [
+     "xueyi",
+     "fugue",
+     "ruanmei",
+     "?The Dahlia"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   }
+  ],
+  "cerydra": [
+   {
+    "membres": [
+     "phainon",
+     "cerydra",
+     "?Cyrene",
+     "?Robin Summeretto"
+    ],
+    "app": 0.08,
+    "cycles": 11.14,
+    "cyclesE2": 4.9
+   },
+   {
+    "membres": [
+     "phainon",
+     "cerydra",
+     "?Cyrene",
+     "sunday"
+    ],
+    "app": 0.02,
+    "cycles": 12.0,
+    "cyclesE2": 7.19
+   },
+   {
+    "membres": [
+     "phainon",
+     "cerydra",
+     "sunday",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.01,
+    "cycles": 10.0,
+    "cyclesE2": 7.88
+   },
+   {
+    "membres": [
+     "?Anaxa",
+     "cerydra",
+     "?Cyrene",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.01,
+    "cycles": 10.0,
+    "cyclesE2": 7.58
+   },
+   {
+    "membres": [
+     "phainon",
+     "cerydra",
+     "?Mortenax Blade",
+     "sunday"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 7.17
+   },
+   {
+    "membres": [
+     "?Anaxa",
+     "cerydra",
+     "?Cyrene",
+     "?Robin Summeretto"
+    ],
+    "app": 0.02,
+    "cycles": 9.5,
+    "cyclesE2": 2.88
+   },
+   {
+    "membres": [
+     "phainon",
+     "cerydra",
+     "?Cyrene",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 6.82
+   },
+   {
+    "membres": [
+     "phainon",
+     "cerydra",
+     "?Cyrene",
+     "rmc"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 7.29
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "cerydra",
+     "welt",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 9.0
+   },
+   {
+    "membres": [
+     "phainon",
+     "cerydra",
+     "?Cyrene",
+     "robin"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 5.0
+   }
+  ],
+  "jade": [
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "jade",
+     "?Robin Summeretto",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 6.0
+   },
+   {
+    "membres": [
+     "jade",
+     "?Mortenax Blade",
+     "?Robin Summeretto",
+     "?Lingsha"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "?Ashveil",
+     "jade",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 7.0
+   },
+   {
+    "membres": [
+     "theherta",
+     "jade",
+     "tribbie",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 7.0
+   },
+   {
+    "membres": [
+     "jade",
+     "?Mortenax Blade",
+     "?Robin Summeretto",
+     "gallagher"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "jade",
+     "?Robin Summeretto",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?Himeko Nova",
+     "jade",
+     "?Robin Summeretto",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 11.0
+   },
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "jade",
+     "?Cipher",
+     "aventurine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "?Ashveil",
+     "jade",
+     "aventurine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "?Aventurine Waveflair",
+     "jade",
+     "tribbie",
+     "aventurine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 11.0
+   }
+  ],
+  "drratio": [
+   {
+    "membres": [
+     "drratio",
+     "?Mortenax Blade",
+     "?Robin Summeretto",
+     "?Huohuo"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 1.0
+   },
+   {
+    "membres": [
+     "drratio",
+     "?Ashveil",
+     "?Mortenax Blade",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.0
+   },
+   {
+    "membres": [
+     "drratio",
+     "?Aventurine Waveflair",
+     "?Ashveil",
+     "aventurine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 10.0
+   },
+   {
+    "membres": [
+     "drratio",
+     "?Cipher",
+     "?Robin Summeretto",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "drratio",
+     "?Aventurine Waveflair",
+     "tribbie",
+     "aventurine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "drratio",
+     "?Aventurine Waveflair",
+     "aha",
+     "aventurine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.0
+   }
+  ],
+  "fugue": [
+   {
+    "membres": [
+     "luciole",
+     "fugue",
+     "?The Dahlia",
+     "?Lingsha"
+    ],
+    "app": 0.6,
+    "cycles": 11.23,
+    "cyclesE2": 7.87
+   },
+   {
+    "membres": [
+     "luciole",
+     "fugue",
+     "?Trailblazer • Harmony",
+     "?The Dahlia"
+    ],
+    "app": 0.04,
+    "cycles": 9.0,
+    "cyclesE2": 5.49
+   },
+   {
+    "membres": [
+     "luciole",
+     "fugue",
+     "?Mortenax Blade",
+     "?The Dahlia"
+    ],
+    "app": 0.01,
+    "cycles": 12.0,
+    "cyclesE2": 10.43
+   },
+   {
+    "membres": [
+     "luciole",
+     "fugue",
+     "?The Dahlia",
+     "tribbie"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 4.09
+   },
+   {
+    "membres": [
+     "?Lingsha",
+     "fugue",
+     "?Mortenax Blade",
+     "?The Dahlia"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 12.0
+   },
+   {
+    "membres": [
+     "luciole",
+     "fugue",
+     "?The Dahlia",
+     "gallagher"
+    ],
+    "app": 0.11,
+    "cycles": 11.5,
+    "cyclesE2": 9.79
+   },
+   {
+    "membres": [
+     "luciole",
+     "fugue",
+     "ruanmei",
+     "?The Dahlia"
+    ],
+    "app": 0.02,
+    "cycles": 9.5,
+    "cyclesE2": 5.81
+   },
+   {
+    "membres": [
+     "?Lingsha",
+     "fugue",
+     "ruanmei",
+     "?The Dahlia"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.2
+   },
+   {
+    "membres": [
+     "luciole",
+     "fugue",
+     "?The Dahlia",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 9.86
+   },
+   {
+    "membres": [
+     "?Lingsha",
+     "fugue",
+     "?Trailblazer • Harmony",
+     "?The Dahlia"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": 8.33
+   }
+  ],
+  "herta": [
+   {
+    "membres": [
+     "theherta",
+     "herta",
+     "?Sparkle",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "theherta",
+     "herta",
+     "tribbie",
+     "?Hyacine"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   },
+   {
+    "membres": [
+     "theherta",
+     "herta",
+     "robin",
+     "danhengpermansorterrae"
+    ],
+    "app": 0.0,
+    "cycles": null,
+    "cyclesE2": null
+   }
+  ]
+ },
+ "synergies": {
+  "phainon": "Sunday and Bronya named as key team members/SPD boosters; Cerydra (ATK buffs), Cyrene (extends Transformation)",
+  "acheron": "Mortenax Blade main synergy; Welt or Cipher/Jiaoqiu 2nd Nihility; Hyacine/Huohuo/Dan Heng Permansor Terrae sustain; Ashveil for follow-up",
+  "blackswan": "wants Kafka and Hysilens",
+  "kafka": "Black Swan pairing greatly improves her",
+  "hysilens": "pairs excellently with Kafka",
+  "archer": "Sparkle named best team mate; Rin Tohsaka in 8 of 10 teams",
+  "cerydra": "Phainon strongest pairing; Anaxa Wind DPS option",
+  "aglaea": "relies heavily on Sunday",
+  "jade": "great teammate for The Herta; synergy with AoE/follow-up characters",
+  "seele": "awesome couple with Bronya",
+  "jiaoqiu": "especially strong with Acheron; useful in Kafka DoT teams",
+  "serval": "The Herta (stack generator)",
+  "lynx": "great synergy with Yunli (not in our list)",
+  "xueyi": "works with Ruan Mei (Break)",
+  "yukong": "mainly used with Imbibitor Lunae; Imaginary DPS such as Welt pair well",
+  "clara": "often played with action advancers Sparkle, Sunday or Robin",
+  "danheng": "Tingyun or Huohuo give back-to-back Ultimates",
+  "ruanmei": "core member of Super Break teams",
+  "theherta": "best with another Erudition character; Jade grants 30 SPD",
+  "luciole": "The Dahlia nearly mandatory; low-cost team Harmony Trailblazer + Ruan Mei + Gallagher",
+  "fugue": "works well with Break DPS; names Firefly and Rappa as carries",
+  "welt": "Sunday, Sparkle or RMC as partner for Hypercarry Welt",
+  "feixiao": "prefers another follow-up character; needs another Hunt character for CRIT bonus",
+  "fuxuan": "names Qingque as subordinate",
+  "tingyun": "single-target buffs, best in hypercarry setup",
+  "silverwolflv999": "Elation main DPS reliant on Elation teammates (Sparxie, Yao Guang named)",
+  "yaoguang": "needs more Elation units",
+  "aha": "capstone support for Elation teammates"
+ },
+ "notes": [
+  "Teams are the 'Common <Name> Teams' tables as returned by the fetch tool (stored copies dated 2026-12-10 to 2026-12-16). app is in percent as shown on page (0.08 = 0.08%); cycles in cycles; null = '–' on page.",
+  "Tier list: only Memory of Chaos tiers are in the tier-list page content; PF and AS tabs are labels without data. pure-fiction and apocalyptic-shadow pages (updated 03 Dec 2026) have usage analytics, no tiers.",
+  "moc_e6=true means the tier-list entry is marked E6 (default is E0).",
+  "Names not in our list kept with '?' prefix. 'Tingyun • Fugue' mapped to fugue (Pérégrine) and 'March 7th • The Hunt' mapped to march7thimaginaire (assumption: Imaginary March 7th = Hunt); 'Himeko Nova' kept as ?Himeko Nova (distinct from himeko); 'Robin Summeretto' kept as ?Robin Summeretto (distinct from robin); 'Silver Wolf' (original) kept as ?Silver Wolf.",
+  "Feixiao teams: fetch output listed only 3 teammates per row; 'feixiao' was prepended as 4th member (page table is Feixiao's own).",
+  "Tiers for tingyun: 'Tingyun (E6)' T4 Amplifier; fugue: 'Tingyun (Fugue)' T1; march7thimaginaire: 'March 7th (The Hunt, E6)' Support DPS T1.5 (assumed same char); himeko: 'Himeko' T4 DPS (not Himeko Nova T0).",
+  "Pela, Moze, Gepard, Natasha, Guinaifen, Lynx, Arlan, Xueyi, Qingque, Clara, Herta have fewer than 10 teams on page (all rank 274, 0% app)."
+ ],
+ "manquants": [
+  "himeko: page says no teams with Memory of Chaos data yet",
+  "luka: no teams cleared MoC in current cycle; Common partners empty",
+  "hanya: no teams with MoC data yet",
+  "hook: no teams with MoC data yet",
+  "yanqing: no teams with MoC data yet",
+  "sampo: no teams with MoC data yet",
+  "sushang: no teams with MoC data yet",
+  "serval: no teams with MoC data yet",
+  "danheng: no teams cleared MoC in current cycle; Common partners empty",
+  "misha: no teams with MoC data yet",
+  "yukong: no teams with MoC data yet",
+  "danhengimbibitorlunae: slug dan-heng-imbibitor-lunae and variant dan-heng-il both failed to fetch (client_error); no team data",
+  "march7thimaginaire: slugs march-7th-imaginary and march-7th-hunt failed (Character Not Found); no team data"
+ ]
+}

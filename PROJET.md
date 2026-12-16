@@ -1715,6 +1715,13 @@ Signalé par le joueur : 3 étoiles en vrai sur la Mémoire du chaos « Loi du p
 - Résultat (recherche approfondie, 94 s) : 16 cycles (p10 15, p90 18), 2 étoiles ; Phaénon / Tribbie / Dan Heng PT / Sunday 10, Kafka / Hysilens / Gallagher / Cygne noir 5, Louve 999 / Aha / Yao Guang / Robin 1. Les améliorations proposées mènent à 3 étoiles (13 cycles). Écart restant avec le réel (12) : Phaénon 9-10 en auto-combat contre 7 en jeu en manuel (voir 1.83.x).
 - Prochaine étape : équipes les plus jouées par perso relevées sur Prydwen (data/reference/prydwen.json) comme amorces de la recherche, et tiers par mode.
 
+### 1.89.0 — équipes les plus jouées (Prydwen) comme départs de la recherche (2026-12-16)
+Idée du joueur : se servir de Prydwen pour savoir quels persos et quelles équipes sont fortes, et ne rien oublier.
+- data/reference/prydwen.json (relevé du 2026-12-16) : pour 46 persos du compte, les 10 premières « Common Teams » de leur page (membres, taux d'utilisation, cycles moyens, cycles E2) ; tiers Mémoire du chaos de la tier list (mise à jour du 16/12/2026) pour les 59 persos. Fiction pure et Ombre : pas de tiers dans le texte des pages (null). Persos absents de nos ids gardés en « ?Nom ». Non vérifié : Mars 7 Imaginaire relié à « March 7th • The Hunt », Tingyun • Fugue relié à `fugue` ; pas de page trouvée pour Dan Heng • Imbibitor Lunae. 11 persos sans équipe sur Prydwen (Himeko, Luka, Hanya, Hook, Yanqing, Sampo, Sushang, Serval, Dan Heng, Misha, Yukong).
+- `amorcesReference()` (modes.js) : chaque équipe dont le compte a les 4 persos devient un départ de la recherche de chaque nœud ; au croisement, celles dont il a 3 persos sont complétées par les meilleurs soutiens / survie du nœud.
+- Mémoire du chaos 1036 stellaire, recherche approfondie : 12 cycles (p10 11, p90 15), 4 étoiles sur 4 — Phaénon / Sunday / Robin / Tribbie 6, Louve 999 / Aha / Yao Guang / Luocha, Hysilens / Cygne noir / Kafka / Dan Heng PT 5 (réel du joueur : 12, 3 étoiles). Recherche rapide : 16 cycles, 2 étoiles (3e à un cycle).
+- Les tiers ne servent pas encore à la recherche (pistes : ordre des départs, voisins prioritaires).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

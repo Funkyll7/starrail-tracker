@@ -1,10 +1,17 @@
 {
-  "version": "1.88.0",
+  "version": "1.89.0",
   "date": "2026-12-16",
   "notes": [
-    "Recherche : meilleure répartition des persos entre les nœuds (équipes plus variées, croisement, vérification)"
+    "Recherche : les équipes les plus jouées (Prydwen) servent de points de départ"
   ],
   "historique": [
+    {
+      "version": "1.89.0",
+      "date": "2026-12-16",
+      "notes": [
+        "Recherche : les équipes les plus jouées (Prydwen) servent de points de départ"
+      ]
+    },
     {
       "version": "1.88.0",
       "date": "2026-12-16",

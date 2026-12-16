@@ -74,14 +74,16 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
     else prog.el.hidden = false;
     prog.maj(0, "Chargement des ennemis…");
     try {
-      const [ennemis, capacites, calage, corruption, boss, ia] = await Promise.all([
+      const [ennemis, capacites, calage, corruption, boss, ia, prydwen] = await Promise.all([
         chargerJSON("data/modes/ennemis.json"), chargerJSON("data/modes/capacites.json"), chargerJSON("data/modes/calage.json"),
         chargerJSON("data/modes/corruption.json"), chargerJSON("data/modes/boss.json"), chargerJSON("data/modes/ia.json"),
+        chargerJSON("data/reference/prydwen.json").catch(() => null),
       ]);
       const res = await simulerMode({
         mode: modeId, saison, niv: etage, difficulte: etat.difficulte, profondeur: etat.profondeur,
         personnages: persosPourCalcul(ctx.compte), DATA: { ennemis, capacites, calage, corruption, boss, ia },
         inventaire: ctx.compte.inventaireCones(trouverCone),
+        equipesRef: prydwen && prydwen.equipes,
       }, (p) => {
         if (chargement) chargement.maj(p);
         else prog.maj(p.total ? p.fait / p.total : 0, `${p.etape ? `${p.etape} : ` : ""}${p.fait || 0} / ${p.total || "?"}${Number.isFinite(p.restant) ? ` · ${Math.ceil(p.restant / 1000)} s` : ""}`);

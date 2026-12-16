@@ -10,7 +10,7 @@ import { equipePourSim, globauxDuCompte } from "./sim/profils.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
-import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry } from "./sim/modes.js";
+import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference } from "./sim/modes.js";
 
 let worker = null;
 let compteur = 0;
@@ -272,7 +272,9 @@ export async function simulerMode(data, progres = () => {}) {
     // les meilleures équipes trouvées s'affichent en direct (progres.mieux).
     const parW = Math.max(1, Math.floor(pool.length / parties.length));
     const finEq = profond ? t0 + BUDGET : t0 + BUDGET * PART_EQUIPES;
-    const tachesEq = parties.flatMap((_, k) => Array.from({ length: parW }, (_, i) => ({ type: "mode-partie", data: { ...propre, k, parts: [i, parW], fin: finEq, ...(profond ? { largeur: LARGEUR_APPROFONDIE } : {}) } })));
+    // Équipes les plus jouées (Prydwen) entièrement possédées : premiers départs de la recherche de chaque nœud.
+    const amorcesRef = amorcesReference(propre.equipesRef, Object.keys(propre.personnages));
+    const tachesEq = parties.flatMap((_, k) => Array.from({ length: parW }, (_, i) => ({ type: "mode-partie", data: { ...propre, k, parts: [i, parW], fin: finEq, amorces: amorcesRef, ...(profond ? { largeur: LARGEUR_APPROFONDIE } : {}) } })));
     progres({ etape: "équipes", fait: 0, total: tachesEq.length });
     const vus = parties.map(() => new Map()); // par nœud : équipes vues pendant la recherche (aperçu en direct)
     const objectifs = objectifsEtage(propre.mode, parties);
@@ -308,6 +310,7 @@ export async function simulerMode(data, progres = () => {}) {
         // Et la meilleure équipe de chaque perso (tous nœuds) : un carry plus lent (ex. Phaénon) doit être jugé
         // en entier sur chaque nœud, c'est peut-être là qu'il servira.
         meilleureParPerso(candidats).forEach(ajouter);
+        amorcesReference(propre.equipesRef, Object.keys(propre.personnages), candidats[k]).forEach((m) => ajouter({ membres: m }));
         amorcesParCarry(candidats, k, Object.keys(propre.personnages)).forEach((m) => ajouter({ membres: m }));
         return { k, amorces };
       }).filter((t) => t.amorces.length);

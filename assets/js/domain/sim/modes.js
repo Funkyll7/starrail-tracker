@@ -586,6 +586,29 @@ export function amorcesParCarry(candidats, k, ids) {
   return out;
 }
 
+/**
+ * Amorces tirées des équipes les plus jouées (data/reference/prydwen.json) : les persos du compte de chaque équipe
+ * (3 au moins), complétés par les meilleurs soutiens / survie du nœud (`candidats` : classement par note ; sans
+ * classement, seules les équipes complètes du compte servent).
+ */
+export function amorcesReference(equipesRef, ids, candidatsK = null) {
+  if (!equipesRef) return [];
+  const permis = new Set(ids);
+  const prior = new Map();
+  for (const c of candidatsK || []) for (const x of c.membres) if (!prior.has(x) || prior.get(x) < c.note) prior.set(x, c.note);
+  const parRang = [...new Set([...SOUTIENS, ...SURVIE])].filter((x) => permis.has(x)).sort((a, b) => (prior.get(b) ?? -Infinity) - (prior.get(a) ?? -Infinity));
+  const out = [];
+  const vu = new Set();
+  for (const liste of Object.values(equipesRef)) for (const e of liste || []) {
+    const a = [...new Set((e.membres || []).filter((x) => permis.has(x)))];
+    if (a.length < 3 || (a.length < 4 && !candidatsK)) continue;
+    for (const x of parRang) { if (a.length >= 4) break; if (!a.includes(x)) a.push(x); }
+    const cle = a.slice().sort().join(",");
+    if (a.length === 4 && !vu.has(cle)) { vu.add(cle); out.push(a); }
+  }
+  return out;
+}
+
 /** Pour chaque perso vu dans les candidats d'un nœud, la meilleure équipe qui le contient (amorces du croisement). */
 export function meilleureParPerso(candidats) {
   const m = new Map();
