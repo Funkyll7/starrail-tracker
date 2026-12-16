@@ -1271,3 +1271,4 @@ label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--m
 .pastille-sync.pastille-avatar[data-statut="error"] { border-color: var(--bad); }
 @media (max-width: 700px) { .pastille-sync.pastille-avatar { width: 28px; height: 28px; } }
 .pile { display: grid; gap: 6px; margin: 8px 0; max-width: 360px; }
+.bloc-extension .ligne { flex-wrap: wrap; }

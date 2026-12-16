@@ -53,6 +53,22 @@ function carteVersion() {
 
 const AFFICHER_GITHUB = false;
 
+/** Téléchargement et installation de l'extension Layrical (assets/extension/, construite par tools/extension.sh). */
+function blocExtension() {
+  return h("div", { class: "bloc-extension" },
+    h("p", {}, "Le plus simple : l'extension Layrical lie ton compte HoYoLAB en un clic, sans copier de cookies. Un lien fait sur ordinateur sert aussi sur ton téléphone."),
+    h("div", { class: "ligne" },
+      h("a", { class: "btn btn-primaire", href: "assets/extension/layrical-extension-chrome.zip", download: "layrical-extension.zip" }, "Télécharger (Chrome, Opera, Edge, Brave)"),
+      h("a", { class: "btn", href: "assets/extension/layrical-extension-firefox.zip", download: "layrical-extension-firefox.zip" }, "Version Firefox")),
+    h("details", {}, h("summary", {}, "Installer l'extension"),
+      h("ol", { class: "aide" },
+        h("li", {}, "Décompresse le fichier dans un dossier que tu gardes (par exemple Documents\\Layrical-extension)."),
+        h("li", {}, "Ouvre la page des extensions : chrome://extensions, opera://extensions, edge://extensions ou brave://extensions."),
+        h("li", {}, "Active le « Mode développeur », puis « Charger l'extension non empaquetée » et choisis le dossier."),
+        h("li", {}, "Connecte-toi sur www.hoyolab.com, puis recharge cette page : le bouton « Lier avec l'extension » apparaît ici."),
+        h("li", {}, "Firefox : en attendant sa publication sur la boutique de Firefox, about:debugging → « Ce Firefox » → « Charger un module complémentaire temporaire » → le fichier manifest.json (à refaire à chaque redémarrage)."))));
+}
+
 /** Message au pont de l'extension Layrical (extension/pont.js) ; réponse ou erreur après 20 s. */
 function demanderExtension(msg) {
   const id = Math.random().toString(36).slice(2);
@@ -109,7 +125,7 @@ function carteHoyolab(ctx) {
     } }, "Lier avec l'extension");
     corps.append(ext
       ? h("div", {}, h("p", {}, "Extension Layrical détectée. Connecte-toi d'abord sur www.hoyolab.com dans ce navigateur, puis :"), h("div", { class: "ligne" }, lierExt), resExt)
-      : h("p", { class: "aide" }, "Le plus simple : l'extension Layrical (ordinateur : Chrome, Opera, Edge, Brave ; Android : Firefox). Un lien fait sur ordinateur sert aussi sur ton téléphone."));
+      : blocExtension());
     const uid = h("input", { type: "text", inputmode: "numeric", placeholder: "UID (ex. 716650153)", value: (compte.data.joueur && compte.data.joueur.uid) || "" });
     const ltuid = h("input", { type: "text", placeholder: "ltuid_v2", autocomplete: "off", spellcheck: false });
     const ltoken = h("input", { type: "password", placeholder: "ltoken_v2", autocomplete: "off", spellcheck: false });

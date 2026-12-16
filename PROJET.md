@@ -1781,6 +1781,9 @@ Demande du joueur : récupérer les cookies sans copier-coller. Un site ne peut 
 - Réglages, carte Compte HoYoLAB : « Lier avec l'extension » si elle est installée, sinon conseil de l'installer ; le copier-coller des cookies passe dans « Sans extension ». Aide : F12 = bouton panique sur Opera GX → Ctrl+Maj+I.
 - Mobile : Firefox Android (extension à publier sur addons.mozilla.org, non listée possible) ; iPhone : pas de voie simple ; un lien fait sur ordinateur sert sur tous les appareils (il est dans le compte).
 
+### 1.95.1 — l'extension se télécharge depuis le site (2026-12-16)
+- assets/extension/layrical-extension-chrome.zip et -firefox.zip (copiés par tools/extension.sh, à relancer après chaque changement de extension/) ; Réglages → Compte HoYoLAB : boutons de téléchargement et étapes d'installation (mode développeur ; Firefox : module temporaire en attendant la publication).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

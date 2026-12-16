@@ -1,10 +1,17 @@
 {
-  "version": "1.95.0",
+  "version": "1.95.1",
   "date": "2026-12-16",
   "notes": [
-    "Extension Layrical : lier ton compte HoYoLAB en un clic"
+    "L'extension Layrical se télécharge depuis Réglages"
   ],
   "historique": [
+    {
+      "version": "1.95.1",
+      "date": "2026-12-16",
+      "notes": [
+        "L'extension Layrical se télécharge depuis Réglages"
+      ]
+    },
     {
       "version": "1.95.0",
       "date": "2026-12-16",

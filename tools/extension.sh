@@ -10,3 +10,5 @@ cp extension/manifest.firefox.json dist/ext/firefox/manifest.json
 (cd dist/ext/chrome && zip -qr ../../layrical-extension-chrome.zip .)
 (cd dist/ext/firefox && zip -qr ../../layrical-extension-firefox.zip .)
 ls -l dist/*.zip
+# Copies téléchargeables depuis le site (Réglages → Compte HoYoLAB).
+mkdir -p assets/extension && cp dist/layrical-extension-chrome.zip dist/layrical-extension-firefox.zip assets/extension/
