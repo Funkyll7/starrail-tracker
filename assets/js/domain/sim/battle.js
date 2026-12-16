@@ -2497,10 +2497,13 @@ export class Battle {
     if (!hnAllie(this, u)) KITS[u.name].turn(this, u);
     this.acteur = null;
     if (this.dhilExFile > 0) dhilExSuivi(this, u);
+    // Phaénon transformé pendant ce tour : ses bonus restent figés pendant toute la transformation, sans perdre
+    // de tour à la fin de celui-ci (relevé en jeu par le joueur, 2026-12-16).
+    const gele = u.name === "phainon" && u.khaslana;
     // Sunday, texte du jeu : compétence (et E1) durent 2 tours de la cible → décompte générique à la fin de son tour.
-    if (this.g.sun > 0 && u.name === this.g.sun_t) this.g.sun -= 1;
-    if (this.g.sunIgn > 0 && u.name === this.g.sun_t) this.g.sunIgn -= 1;
-    if (this.g.sunCr > 0 && u.name === this.g.sun_t) this.g.sunCr -= 1;
+    if (!gele && this.g.sun > 0 && u.name === this.g.sun_t) this.g.sun -= 1;
+    if (!gele && this.g.sunIgn > 0 && u.name === this.g.sun_t) this.g.sunIgn -= 1;
+    if (!gele && this.g.sunCr > 0 && u.name === this.g.sun_t) this.g.sunCr -= 1;
     if (this.g.benedit > 0 && u.name === this.g.beni) this.g.benedit -= 1; // Tingyun : Bénédiction, 3 tours du béni (texte du jeu)
     if (u.mem && u.name !== "mem" && this.allies.includes(u.owner)) { // Pionnier E2, texte du jeu : +8 énergie quand un mnémesprit allié (hors Mem) agit, 1 fois par tour du Pionnier
       const rmcE2 = this.get("rmc");
@@ -2508,7 +2511,7 @@ export class Battle {
     }
     if (!u.mem && !u.owner && !(u.ecost > 0) && E(this.get("rmc"), 4) && this.allies.includes(u)) memCharge(this, 0.03); // Pionnier E4, texte du jeu : allié à 0 énergie max qui agit → Mem +3 % de charge
     if (u.name === "castorice" && this.g.talentT > 0 && --this.g.talentT <= 0) this.g.talent = 0; // talent de Castorice : 3 tours
-    for (const k of Object.keys(u.buffs)) {
+    if (!gele) for (const k of Object.keys(u.buffs)) {
       u.buffs[k] -= 1;
       if (u.buffs[k] <= 0) {
         delete u.buffs[k];

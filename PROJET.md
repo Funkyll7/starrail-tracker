@@ -1585,6 +1585,22 @@ Demande du joueur : relire, dans les fichiers du jeu, ses 4 persos, leurs 4 côn
 - bonus absents au moment de la transformation : compétence de Sunday dans environ 60 % des coups, Feu interne souvent absent ;
 - en jeu, la Fondation part peut-être sur un Juge en Rupture : ×1,5 au lieu de ×0,5 hors Rupture.
 
+### 1.83.3 — bonus de Phaénon figés dès la transformation (2026-12-16)
+**Bug** : quand Phaénon se transformait à la fin de son propre tour, la fin de ce tour décomptait encore ses bonus et la compétence de Sunday (g.sun). La Bénédiction de Sunday disparaissait avant le 1er coup de Khaslana.
+- Relevé du joueur : les bonus restent figés pendant toute la transformation.
+- Correction : `tourAllie` ne décompte plus rien pour Phaénon le tour où il devient Khaslana.
+
+**Mémoire du chaos 1036, nœud 3** :
+- auto-combat : 12 → 11 cycles ;
+- total de la Mémoire du chaos 18 → 17 (réel 12).
+
+**Façon de jouer du joueur, testée sans changer l'auto-combat** (variantes retirées du code) :
+- pas de Calamité sur un ennemi en Rupture : 10 cycles ;
+- plus attente de la compétence et de l'ultime de Sunday et du Concerto de Robin avant l'ultime : 10 cycles ;
+- plus attente de la compétence de Robin : 11 cycles (l'attente coûte plus qu'elle ne rapporte).
+
+**Réel** : 7 cycles. Écart restant d'environ ×1,5 sur les dégâts de Khaslana. En Rupture, le Juge prend « très cher » (joueur) : déjà ×1,5 dans la simulation (Jugement accéléré).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 - **Comptes Supabase** (modèle : dépôt Funkyll7/tournoi-2v2, `db.js`, `supabase-discord.sql`) : connexion Discord (`signInWithOAuth`), table `comptes (user_id uuid pk → auth.users, data jsonb, maj timestamptz)` en RLS `user_id = auth.uid()`, mode local inchangé sans connexion. Remplace la synchro GitHub (jeton en localStorage, `data/compte.json` lisible dans un dépôt public). Question ouverte : nouveau projet Supabase ou celui du tournoi.
 - **HoYoLAB** (d'après genshin.py, seriaati, 2026-12-14) : `https://bbs-api-os.hoyolab.com/game_record/hkrpg/api/` + `avatar/info?need_wiki=true` (tous les persos : niveau, eidolons, traces, cône, 6 reliques et sous-stats), `challenge` (MoC), `challenge_story` (PF), `challenge_boss` (Ombre), `challenge_peak` (Arbitrage) ; paramètres `role_id`, `server` ; en-tête DS (sel international `6s25p5ox5y14umn1p61aqyyvbvvl3lrt`, md5 de `salt=…&t=…&r=…`) ; cookies `ltoken_v2` + `ltuid_v2`. Pas d'appel direct depuis le navigateur (CORS, cookies) → fonction Edge Supabase qui garde les cookies chiffrés. Risques : API non officielle, captcha (retcode 1034) possible depuis un serveur. Non testé (réseau du bac à sable sans accès à hoyolab.com). Garder Mihomo en secours.

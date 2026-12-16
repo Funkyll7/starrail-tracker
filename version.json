@@ -1,10 +1,17 @@
 {
-  "version": "1.83.2",
+  "version": "1.83.3",
   "date": "2026-12-16",
   "notes": [
-    "Cônes à bonus ciblé (Ascension terrestre…) : sur le DPS que vise le porteur, plus sur l'allié qui a le plus d'ATQ"
+    "Phaénon : bonus figés dès la transformation (plus de tour perdu à la fin du tour où il se transforme)"
   ],
   "historique": [
+    {
+      "version": "1.83.3",
+      "date": "2026-12-16",
+      "notes": [
+        "Phaénon : bonus figés dès la transformation (plus de tour perdu à la fin du tour où il se transforme)"
+      ]
+    },
     {
       "version": "1.83.2",
       "date": "2026-12-16",
