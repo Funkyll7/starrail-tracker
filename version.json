@@ -1,10 +1,17 @@
 {
-  "version": "1.80.1",
-  "date": "2026-12-15",
+  "version": "1.81.0",
+  "date": "2026-12-16",
   "notes": [
-    "Perle E1 (survie), Nocterna E4 et technique, Dahlia A2 réactivée par un bouclier"
+    "Audit complet des kits contre les fichiers du jeu (94 persos, 35 corrections), boss et modes (Voracité par étape, Murata, Voleur de flammes)"
   ],
   "historique": [
+    {
+      "version": "1.81.0",
+      "date": "2026-12-16",
+      "notes": [
+        "Audit complet des kits contre les fichiers du jeu (94 persos, 35 corrections), boss et modes (Voracité par étape, Murata, Voleur de flammes)"
+      ]
+    },
     {
       "version": "1.80.1",
       "date": "2026-12-15",

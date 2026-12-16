@@ -290,7 +290,7 @@
  "1201": {
   "nom": "Qingque",
   "cleSim": "qingque",
-  "ok": 16,
+  "ok": 15,
   "ecarts": [
    {
     "cle": "atq-renforcee.valeur",
@@ -300,9 +300,26 @@
    },
    {
     "cle": "comp.energie",
-    "sim": 1,
-    "note": "trouvée dans une autre source que le préfixe",
-    "faible": true
+    "sim": 0,
+    "lib": "Énergie gagnée par utilisation",
+    "source": "comp",
+    "jeu": [
+     {
+      "id": 120102,
+      "p": [
+       2,
+       0.28,
+       4
+      ],
+      "rob": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "sp": null,
+      "pc": 1
+     }
+    ]
    }
   ]
  },
@@ -401,14 +418,7 @@
   "nom": "Sushang",
   "cleSim": "sushang",
   "ok": 17,
-  "ecarts": [
-   {
-    "cle": "a4.valeur",
-    "sim": 0.02,
-    "note": "trouvée dans une autre source que le préfixe",
-    "faible": true
-   }
-  ]
+  "ecarts": []
  },
  "1207": {
   "nom": "Yukong",
@@ -465,7 +475,7 @@
    },
    {
     "cle": "dot.mult",
-    "sim": 2.18,
+    "sim": 2.18208,
     "note": "trouvée dans une autre source que le préfixe",
     "faible": true
    },
@@ -1015,7 +1025,7 @@
  "1406": {
   "nom": "Cipher",
   "cleSim": "cipher",
-  "ok": 36,
+  "ok": 37,
   "ecarts": []
  },
  "1407": {
@@ -1156,7 +1166,7 @@
  "1410": {
   "nom": "Hysilens",
   "cleSim": "hysilens",
-  "ok": 17,
+  "ok": 18,
   "ecarts": [
    {
     "cle": "e6.valeur",
@@ -1295,7 +1305,7 @@
    },
    {
     "cle": "atqr.robustesse",
-    "sim": 10,
+    "sim": 5,
     "note": "trouvée dans une autre source que le préfixe",
     "faible": true
    },
@@ -1860,6 +1870,12 @@
   "cleSim": "robinest",
   "ok": 47,
   "ecarts": [
+   {
+    "cle": "comp.energie",
+    "sim": 0,
+    "note": "trouvée dans une autre source que le préfixe",
+    "faible": true
+   },
    {
     "cle": "memo-comp.mult",
     "sim": 1.5,

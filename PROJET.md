@@ -1361,6 +1361,84 @@ Méthode : lecture directe du dépôt de données du jeu.
   - technique : buff de DGT CRIT de la compétence aux mnémesprits pendant 2 tours.
 - Dahlia A2 : réactivée aussi quand un coéquipier lui accorde un bouclier (détecté par la hausse de son bouclier entre deux actions).
 
+### 1.81.0 — audit des kits, boss et modes contre les fichiers du jeu (2026-12-16)
+Les 94 kits ont été relus par 4 agents Sonnet, un worktree chacun (branches audit1-4), et les boss / modes par un 5e (audit5). Méthode : /tmp/maj/GUIDE_AUDIT.md, `tools/brut_kit.py`, `tools/audit_kits.py`. Seuls les écarts prouvés par les données sont corrigés, en citant la source.
+
+**Persos**
+- **Robustesse** :
+  - Louve d'argent : ultime renforcé 20 (30 avant) ; le −3 % de RÉS de l'A6 d'origine n'est plus appliqué en version renforcée.
+  - Saber : frappe de zone de l'ultime 40 (20 avant).
+  - Luka : ATQ renforcée 4/3/3/10.
+  - Yunli : Sens de l'éradication 5 par frappe (3 avant).
+  - Dahlia : compétence 10 + 10 (20 + … avant).
+  - Phaénon : ATQ de Khaslana 30/20, finale de l'ultime 20, Fondation 20, contre 5.
+  - Yao Guang : comicompétence 5 × 5 (0 avant).
+  - Sampo : compétence 10 puis 5 par rebond.
+  - La Grande Herta : compétence renforcée 5 / 10 / 5.
+  - Dan Heng PT : suivi du Draco renforcé 20 (moins sûr).
+  - Aiôn : ultime 5 × 5 (0 avant).
+  - Welt : frappes 2-5 de la compétence 10 (5 avant).
+  - Dan Heng IL : adjacents 20 / 10 / 20 (0 avant).
+  - Cipher : ultime 10 + 20 sur la cible et les adjacents.
+  - Cyrène : 1er coup de l'ATQ renforcée 5 (10 avant).
+  - Cygne noir : compétence 20 sur la cible + 10 sur les adjacents (10 avant).
+  - Rin : les coups d'Archer dans l'attaque conjointe ne retirent plus de robustesse.
+- **Énergie / PC** :
+  - Saber, Libération : 30 d'énergie et +1 PC.
+  - Welt : le bonus d'énergie de l'ultime vient seulement de la trace A4 / A6.
+  - Qingque et Robin Estivaria : compétence 0 d'énergie (pas de SPBase ; ModifySPNew × SPBase comme Bronya, dont le SPBase vaut 30).
+  - Pionnier Harmonie : compétence 6 par instance.
+  - Hysilens : +1 PC de la zone seulement avec l'A2.
+  - Gilgamesh : compétence sans PC (BPNeed −1).
+  - March (Chasse) : suivi d'E2 +5 d'énergie (déduit).
+- **Valeurs** :
+  - Yukong : recharge du talent par tour (1 sur 2) ; technique ; E2 ajouté.
+  - Bailu : Revigoration de l'ultime +1 tour, plafond 2.
+  - Aventurine : bouclier de l'A6 7,2 % DÉF + 96.
+  - Sunday : l'ultime consomme aussi la technique.
+  - Seele E6 renforcée : 30 % / 3 tours.
+  - Sushang : ultime 2 tours ; A4 +2,5 % par cumul (10 max).
+  - Guinaifen : 2,18208.
+  - Xueyi E4 : 2 tours.
+  - Cygne noir E4 renforcée : −20 %.
+  - Cérydra A6 : VIT 3 tours.
+  - Sparkle E5 : 6,48 %.
+  - Boothill E5 : 33 % et 77 / 132 / 187 %.
+  - Cyrène talent : suit le niveau.
+
+**Boss et modes**
+- **Corruption de la Voracité** : niveaux lus dans StageInvasionConfig (StageID = EventID des tables Challenge*, InvasionID = niveau, drapeaux 1/0 = quelles occurrences d'un monstre).
+  - Fiction 2028 : étage III (niveau 2) ajouté ; nœud supplémentaire, 1re occurrence de chaque nom.
+  - Ombre 3023 : étages 3-4 (niveaux 2-3), Escadron Aurora seulement (invoqué, sans effet en simulation).
+  - Arbitrage 11 : Cavalier II (Murata, Rejeton), Échec et mat / Désespérance (Asat, Asat Décadence, 2e Comédiologue) seulement. Avant : tous les ennemis.
+  - Nouveau champ `instances` lu dans `creer`.
+- **Murata, Rancune enflammée** (Monster_W5_Painter_00_Ability, noms de paramètres retrouvés par hachage) :
+  - chance d'Extinction 33 % + 67 % × échecs / 2 (opérateurs 03 / 05 déduits) ;
+  - échec : −30 % des PV max du perso ;
+  - réussite : +30 % des PV max.
+- **Confirmés** :
+  - Voleur de flammes : réduction de DGT 8 cumuls × 5 % ;
+  - Yabuli : réduction de 98 % ;
+  - Conducteur martyr ;
+  - Turbulence mémorielle ;
+  - bénédictions Fever ;
+  - barème de la Fiction (8000 / 16000) ;
+  - Ombre en × 2000.
+
+**Restent indéterminés / non modélisés** (détail dans les rapports) :
+- Robustesse : 10 frappes aléatoires de Saber, Lames de pluie d'Acheron, sw999, coup de grâce d'Himeko • Nova, frappe aléatoire de Lingsha.
+- Énergie : ultime de Welt (5 ou 10) ; Jade (par ennemi ?).
+- Mécaniques : Fugue (2e Rupture), Bailu (sauvetage), Khaslana (8 tours), Hysilens E6, Cygne noir E2 / E6 renforcées.
+- Boss et modes :
+  - Yabuli : seuil de la barrière ;
+  - Personnel bananacadémique ;
+  - non relus : Asat Pramad, Matriarche, Serpentes volans, Brasérosaure, Hoolay, particularités de l'Arbitrage, bénédictions d'Ombre.
+
+Écarts sim / réel après l'audit (F = 1) :
+- Mémoire du chaos 1036 : Kafka 4 (réel 2-3), SW999 3 (3), Phainon 12 (7).
+- Fiction 2028 : Castorice 32 032 (21 520), Achéron 40 000 (30 120).
+- Ombre 3023 : nœud 1 3 538 (3 752), nœud 2 2 651 (2 849), Sunday 2 529 (2 368).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 - **Comptes Supabase** (modèle : dépôt Funkyll7/tournoi-2v2, `db.js`, `supabase-discord.sql`) : connexion Discord (`signInWithOAuth`), table `comptes (user_id uuid pk → auth.users, data jsonb, maj timestamptz)` en RLS `user_id = auth.uid()`, mode local inchangé sans connexion. Remplace la synchro GitHub (jeton en localStorage, `data/compte.json` lisible dans un dépôt public). Question ouverte : nouveau projet Supabase ou celui du tournoi.
 - **HoYoLAB** (d'après genshin.py, seriaati, 2026-12-14) : `https://bbs-api-os.hoyolab.com/game_record/hkrpg/api/` + `avatar/info?need_wiki=true` (tous les persos : niveau, eidolons, traces, cône, 6 reliques et sous-stats), `challenge` (MoC), `challenge_story` (PF), `challenge_boss` (Ombre), `challenge_peak` (Arbitrage) ; paramètres `role_id`, `server` ; en-tête DS (sel international `6s25p5ox5y14umn1p61aqyyvbvvl3lrt`, md5 de `salt=…&t=…&r=…`) ; cookies `ltoken_v2` + `ltuid_v2`. Pas d'appel direct depuis le navigateur (CORS, cookies) → fonction Edge Supabase qui garde les cookies chiffrés. Risques : API non officielle, captcha (retcode 1034) possible depuis un serveur. Non testé (réseau du bac à sable sans accès à hoyolab.com). Garder Mihomo en secours.
