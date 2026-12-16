@@ -1602,6 +1602,21 @@ Demande du joueur : relire, dans les fichiers du jeu, ses 4 persos, leurs 4 côn
 **Réel** : 7 cycles. Écart restant d'environ ×1,5 sur les dégâts de Khaslana. En Rupture, le Juge prend « très cher » (joueur) : déjà ×1,5 dans la simulation (Jugement accéléré).
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
+
+### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
+Le joueur l'approuve pour plus tard, sans le faire maintenant. Il s'agit d'appliquer les réflexes d'un joueur qui reprend la main, à comparer avec l'auto-combat :
+- l'ultime de Robin est gardé jusqu'à ce que tous les autres aient joué, puis tous rejouent (avance 100 %) ;
+- pas de Calamité de Khaslana quand un ennemi est en Rupture ;
+- attendre les bonus de Sunday et de Robin avant l'ultime de Phaénon.
+
+Mesuré sur la Mémoire du chaos 1036, nœud 3 :
+- auto-combat : 11 cycles ;
+- pas de Calamité en Rupture : 10 ;
+- Robin gardé, seul : 11 ;
+- les deux réflexes ensemble : 9 (8-10) ;
+- réel : 7.
+
+Pour les tests, les variantes passaient par des drapeaux globaux, ensuite retirés : ROBIN_ATTEND, SANS_CALAM_RUPT, MANUEL.attendre.
 - **Comptes Supabase** (modèle : dépôt Funkyll7/tournoi-2v2, `db.js`, `supabase-discord.sql`) : connexion Discord (`signInWithOAuth`), table `comptes (user_id uuid pk → auth.users, data jsonb, maj timestamptz)` en RLS `user_id = auth.uid()`, mode local inchangé sans connexion. Remplace la synchro GitHub (jeton en localStorage, `data/compte.json` lisible dans un dépôt public). Question ouverte : nouveau projet Supabase ou celui du tournoi.
 - **HoYoLAB** (d'après genshin.py, seriaati, 2026-12-14) : `https://bbs-api-os.hoyolab.com/game_record/hkrpg/api/` + `avatar/info?need_wiki=true` (tous les persos : niveau, eidolons, traces, cône, 6 reliques et sous-stats), `challenge` (MoC), `challenge_story` (PF), `challenge_boss` (Ombre), `challenge_peak` (Arbitrage) ; paramètres `role_id`, `server` ; en-tête DS (sel international `6s25p5ox5y14umn1p61aqyyvbvvl3lrt`, md5 de `salt=…&t=…&r=…`) ; cookies `ltoken_v2` + `ltuid_v2`. Pas d'appel direct depuis le navigateur (CORS, cookies) → fonction Edge Supabase qui garde les cookies chiffrés. Risques : API non officielle, captcha (retcode 1034) possible depuis un serveur. Non testé (réseau du bac à sable sans accès à hoyolab.com). Garder Mihomo en secours.
 - Ordre convenu : 1. comptes Supabase + migration ; 2. fonction HoYoLAB + « Lier mon compte » ; 3. import auto des persos et des runs réelles (comparaison sim / jeu).

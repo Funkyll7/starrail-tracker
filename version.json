@@ -1,10 +1,17 @@
 {
-  "version": "1.83.3",
+  "version": "1.83.4",
   "date": "2026-12-16",
   "notes": [
-    "Phaénon : bonus figés dès la transformation (plus de tour perdu à la fin du tour où il se transforme)"
+    "Note : idée d'un réglage « joueur expérimenté » gardée pour plus tard"
   ],
   "historique": [
+    {
+      "version": "1.83.4",
+      "date": "2026-12-16",
+      "notes": [
+        "Note : idée d'un réglage « joueur expérimenté » gardée pour plus tard"
+      ]
+    },
     {
       "version": "1.83.3",
       "date": "2026-12-16",
