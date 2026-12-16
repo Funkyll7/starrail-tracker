@@ -91,7 +91,7 @@ const numEtage = (e) => e.etage ?? Number((/Niv\. ?(\d+)/.exec(e.nom || "") || [
 
 async function donnees() {
   const [chaos, ennemis, decors] = await Promise.all([charger(`data/modes/${MODES_JEU[MODE].fichier}`), charger("data/modes/ennemis.json"), charger("data/decors.json").catch(() => null)]);
-  FIGURES = decors && decors.figures;
+  FIGURES = { ...(decors && decors.figures), roi: "assets/img/icones/roi.webp" };
   return { chaos, ennemis, decors };
 }
 
@@ -138,6 +138,8 @@ function dessiner(ctx, corps, D) {
       onclick: () => { etat.memoire = x.id; etat.etage = null; etat.menu = false; redessiner(); } },
       h("span", { class: "salle-nav-icone", "aria-hidden": "true" }, iconeJeu(D, x.id === "stellaire" ? "fiction" : x.id) || x.icone),
       h("span", { class: "salle-nav-nom" }, x.nom))));
+  // Une seule mémoire (Fiction pure) : la bulle répéterait le nom du mode, on la masque.
+  if (MEMOIRES.length < 2) nav.hidden = true;
 
   const total = etages.reduce((t, e) => t + etoilesEtage(saison, e).filter(Boolean).length, 0);
   const entete = h("div", { class: "salle-entete" },
@@ -453,7 +455,7 @@ function dessinerArbitrage(ctx, corps, D) {
   const piece = (n, i) => {
     const et = etoilesEtage(saison, n);
     return h("button", { type: "button", class: `piece ${n.boss ? "piece-roi" : "piece-cavalier"}`, style: `--i:${i}`, onclick: () => { etat.etage = n.id; redessiner(); } },
-      figure("cavalier", n.boss ? SVG_ROI : SVG_CAVALIER, "piece-forme"),
+      n.boss ? figure("roi", SVG_ROI, "piece-forme") : figure("cavalier", SVG_CAVALIER, "piece-forme"),
       h("span", { class: "piece-etoiles cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦"))),
       h("span", { class: "piece-nom" }, n.boss ? "" : h("small", {}, String(i + 1)), " ", n.nom));
   };

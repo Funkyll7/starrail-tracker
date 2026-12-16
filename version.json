@@ -1,10 +1,17 @@
 {
-  "version": "1.86.0",
+  "version": "1.87.0",
   "date": "2026-12-16",
   "notes": [
-    "Fiche d'étage sur téléphone : bonus dans une fenêtre, les 3 nœuds visibles d'un coup, boutons Simuler rapide / approfondi toujours visibles, équipes trouvées placées directement dans les nœuds"
+    "Interface compacte sur téléphone (menu en bas, en-tête fin) et logos officiels du jeu"
   ],
   "historique": [
+    {
+      "version": "1.87.0",
+      "date": "2026-12-16",
+      "notes": [
+        "Interface compacte sur téléphone (menu en bas, en-tête fin) et logos officiels du jeu"
+      ]
+    },
     {
       "version": "1.86.0",
       "date": "2026-12-16",

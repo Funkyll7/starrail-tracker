@@ -240,7 +240,7 @@ export function ouvrirFiche(ctx, id, onglet = "details", ordre = null) {
   const rail = h("nav", { class: "fiche-rail", "aria-label": "Onglets de la fiche" });
   const majRail = () => {
     vider(rail).append(...ONGLETS.map(([k, t, d]) => h("button", { type: "button", "aria-current": k === actif ? "page" : "false", onclick: () => { actif = k; majRail(); majContenu(); } },
-      (() => { const s = h("span", { class: "fiche-rail-ico" }); s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`; return s; })(),
+      (() => { const s = h("span", { class: "fiche-rail-ico" }); s.append(h("span", { class: "rail-jeu", style: `--ico: url("../img/icones/tab-${k}.webp")` })); return s; })(), (() => { const s = h("span", { class: "fiche-rail-ico-svg", hidden: true }); s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`; return s; })(),
       h("span", {}, t))));
   };
   const majContenu = () => {

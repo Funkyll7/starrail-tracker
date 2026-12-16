@@ -1686,6 +1686,16 @@ Demande du joueur (capture téléphone, Écho des ténèbres étage 12).
 - Le bouton de la simulation de ses propres équipes s'appelle « Tester mes équipes ».
 - simmode.js : `blocSimulation(..., opts)` avec `compact`, `surApercu`, `surFin` ; `resultatSim()` exporté. Page « Modes » (base.js) inchangée.
 
+### 1.87.0 — interface compacte sur téléphone, logos officiels (2026-12-16)
+Maquettes avant / après validées par le joueur (artefact Design « Layrical — interface compacte et icônes officielles »).
+- Téléphone : en-tête réduit à une ligne (logo 22 px) ; menu principal en barre fixe en bas, avec les icônes officielles du téléphone du jeu (VersionHighlightsIcon, AvatarIcon, DataBankIcon, BookIcon, SettingsIcon).
+- Téléphone : encadré d'un mode sur 2 lignes (retour, insigne, titre, sous-onglets) ; cartes de l'accueil 2× moins hautes ; choix Chaos / Xianzhou / Belobog en pastilles basses.
+- Logos officiels (StarRailTextures 4.3, assets/img/icones/) à la place des dessins maison : insignes des modes (challengetierce IconChallenge / IconChallengeStory / IconChallengeBoss, challengepeak ImgChallengePeakNormalBossIcon), Roi de l'Arbitrage (ImgChallengePeakHardBossIcon), onglets de la fiche perso (IconAvatarDetail / LightCone / Relic / Paths / Rank, TeamIcon, TeachIcon). Les dessins SVG restent en repli si une image manque.
+- Logo Layrical conservé (un logo HoYoverse ferait passer le site pour officiel).
+- Fiction pure : bulle de mémoire unique masquée ; sous-onglet « Étages » au lieu de répéter le nom du mode (idem Salle de l'oubli).
+- Fantômes : cases des nœuds sombres au lieu de blanches.
+- Les icônes en masque CSS sont référencées en `../img/icones/` (une url() dans une variable CSS se résout depuis style.css).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

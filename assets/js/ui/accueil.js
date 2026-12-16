@@ -35,8 +35,10 @@ export const MODES = [
 ];
 
 export function emblemeMode(id, classe = "embleme") {
-  const s = h("span", { class: classe });
-  s.innerHTML = EMBLEMES[id] || ""; // chaînes constantes du site
+  const s = h("span", { class: `${classe} embleme-jeu` });
+  // Insigne officiel du mode (spriteoutput/challengetierce, challengepeak) ; dessin doré de repli si l'image manque.
+  s.append(h("img", { src: `assets/img/icones/mode-${id}.webp`, alt: "", decoding: "async",
+    onerror: (e) => { s.classList.remove("embleme-jeu"); s.innerHTML = EMBLEMES[id] || ""; } }));
   return s;
 }
 
@@ -152,9 +154,9 @@ const SOUS_ONGLETS_OMBRE = {
 export function rendreMode(ctx, vue, id) {
   const m = MODES.find((x) => x.id === id) || MODES[2];
   const sous = m.simule ? SOUS_ONGLETS_OMBRE
-    : m.id === "chaos" ? { salle: { titre: "Salle de l'oubli", rendre: (c, corps) => rendreSalle(c, corps, "chaos") }, saison: { titre: "Données", rendre: (c, corps) => rendreSaison(c, corps, m.id) } }
+    : m.id === "chaos" ? { salle: { titre: "Étages", rendre: (c, corps) => rendreSalle(c, corps, "chaos") }, saison: { titre: "Données", rendre: (c, corps) => rendreSaison(c, corps, m.id) } }
     : m.id === "arbitrage" ? { salle: { titre: "Échiquier", rendre: (c, corps) => rendreSalle(c, corps, "arbitrage") }, saison: { titre: "Données", rendre: (c, corps) => rendreSaison(c, corps, m.id) } }
-    : m.id === "fiction" ? { salle: { titre: "Fiction pure", rendre: (c, corps) => rendreSalle(c, corps, "fiction") }, saison: { titre: "Données", rendre: (c, corps) => rendreSaison(c, corps, m.id) } }
+    : m.id === "fiction" ? { salle: { titre: "Étages", rendre: (c, corps) => rendreSalle(c, corps, "fiction") }, saison: { titre: "Données", rendre: (c, corps) => rendreSaison(c, corps, m.id) } }
     : { saison: { titre: "Saison", rendre: (c, corps) => rendreSaison(c, corps, m.id) } };
   const actif = sous[ctx.sous] ? ctx.sous : m.simule ? "salle" : ["chaos", "fiction", "arbitrage"].includes(m.id) ? "salle" : "saison";
   const entete = h("section", { class: "entete-mode" },

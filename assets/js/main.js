@@ -93,7 +93,8 @@ function construireEntete() {
   const nav = $(".onglets");
   vider(nav);
   for (const [k, o] of Object.entries(ONGLETS)) {
-    nav.append(h("button", { type: "button", dataset: { onglet: k }, onclick: () => ctx.aller(k) }, o.titre));
+    nav.append(h("button", { type: "button", dataset: { onglet: k }, onclick: () => ctx.aller(k) },
+      h("span", { class: "onglet-ico", style: `--ico: url("../img/icones/nav-${k}.webp")`, "aria-hidden": "true" }), h("span", { class: "onglet-nom" }, o.titre)));
   }
   const pastille = $("#sync");
   sync.abonner((e) => {

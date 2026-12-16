@@ -1192,3 +1192,57 @@ label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--m
   .fiche-actions .btn { min-height: 38px; }
   .sim-boutons .btn { min-height: 40px; font-size: .85rem; padding: 4px 8px; }
 }
+
+/* ===== 1.87.0 — icônes officielles et interface compacte sur téléphone ===== */
+.embleme-jeu { background: none; }
+.embleme-jeu img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+.onglet-ico { display: none; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+.rail-jeu { display: block; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+.fiche-rail-ico-svg[hidden] { display: none; }
+@media (max-width: 700px) {
+  /* En-tête réduit à une ligne fine : logo 22 px, nom, pastille */
+  .entete { padding: .3rem max(.8rem, env(safe-area-inset-left)) .3rem; }
+  .marque { gap: .45rem; padding: 0; }
+  .marque img { width: 22px; height: 22px; }
+  .marque-nom { font-size: 1rem; }
+  .pastille-sync { padding: .1rem .6rem; font-size: .7rem; }
+  /* Onglets principaux : barre fixe en bas, icônes officielles du téléphone du jeu */
+  .onglets { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; order: 0; width: auto; margin: 0; overflow: visible;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    background: #0d0e13; border-top: 1px solid var(--line-fort); }
+  .onglets button { display: grid; justify-items: center; gap: 2px; padding: 4px 0; font-size: .64rem; border: 0; letter-spacing: 0; }
+  .onglets button[aria-current="page"] { color: var(--gold-2); }
+  .onglets button[aria-current="page"]::after { display: none; }
+  .onglet-ico { display: block; }
+  .vue { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+  .maj-bandeau { bottom: calc(64px + env(safe-area-inset-bottom)) !important; }
+  /* Page d'un mode : une seule ligne (retour, insigne, titre) puis les sous-onglets */
+  .entete-mode { grid-template-columns: auto 36px 1fr; gap: .2rem .5rem; padding: .4rem .6rem; }
+  .entete-mode .embleme-petit { width: 36px; height: 36px; }
+  .entete-mode .surtitre, .entete-mode .aide { display: none; }
+  .entete-mode h2 { font-size: 1.05rem; margin: 0; }
+  .lien-retour { padding: .2rem; font-size: .85rem; }
+  .sous-onglets { padding-top: .25rem; }
+  .sous-onglets button { padding: .3rem .8rem; min-height: 32px; }
+  /* Accueil : cartes de mode plus basses */
+  .accueil-titre { margin: .2rem 0 .4rem; }
+  .accueil-titre p { display: none; }
+  .carte-mode { padding: .8rem .9rem; gap: .3rem; }
+  .carte-mode .embleme { width: 64px; height: 64px; grid-row: span 5; }
+  .carte-mode .aide { display: none; }
+  .carte-mode .btn { padding: .3rem 1rem; min-height: 32px; }
+  .embleme-boss { width: 64px; height: 64px; }
+  .carte-boss { padding: .8rem; }
+}
+@media (max-width: 700px) {
+  /* Choix de la mémoire (Chaos / Xianzhou / Belobog) : rangée de pastilles basses */
+  .salle-nav { padding: 6px; gap: 6px; }
+  .salle-nav-btn { flex-direction: row; width: auto; flex: 1; justify-content: center; gap: 6px; padding: 4px 6px; font-size: .7rem; line-height: 1.1; text-align: left; }
+  .salle-nav-icone { width: 30px; height: 30px; flex: none; }
+  .salle-nav-icone img { width: 100%; height: 100%; }
+}
+.salle-nav[hidden] { display: none; }
+/* Fantômes : cases des nœuds sombres (le fond blanc détonnait sur le décor) */
+.ombre-noeud { background: rgba(16, 18, 30, .88); color: var(--text); border: 1px solid rgba(227, 191, 134, .4); border-radius: 10px; overflow: hidden; }
+.ombre-noeud-titre { color: var(--gold-2); }
+.ombre-noeud-score { color: #fff; }
