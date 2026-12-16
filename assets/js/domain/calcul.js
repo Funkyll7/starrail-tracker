@@ -277,6 +277,14 @@ export async function simulerMode(data, progres = () => {}) {
     // Tâches entrelacées (nœud 1, 2, 3, puis 2e part de chaque nœud…) : tous les nœuds sont cherchés dès le début,
     // sinon en approfondie les derniers nœuds attendaient la fin des premiers et restaient vides dans l'aperçu.
     const tachesEq = Array.from({ length: parW }, (_, i) => parties.map((_, k) => ({ type: "mode-partie", data: { ...propre, k, parts: [i, parW], fin: finEq, amorces: amorcesRef, ...(profond ? { largeur: LARGEUR_APPROFONDIE } : {}) } }))).flat();
+    // Moins de cœurs que de tâches (ex. 2 cœurs, 3 nœuds) : chaque vague de tâches reçoit sa part du temps,
+    // sinon le dernier nœud attendait toute la durée de la recherche avant d'être cherché.
+    if (tachesEq.length > pool.length && Number.isFinite(finEq)) {
+      const vagues = Math.ceil(tachesEq.length / pool.length);
+      const tranche = (finEq - Date.now()) / vagues;
+      const debut = Date.now();
+      tachesEq.forEach((t, j) => { t.data.fin = Math.min(finEq, debut + (Math.floor(j / pool.length) + 1) * tranche); });
+    }
     progres({ etape: "équipes", fait: 0, total: tachesEq.length });
     const vus = parties.map(() => new Map()); // par nœud : équipes vues pendant la recherche (aperçu en direct)
     const objectifs = objectifsEtage(propre.mode, parties);

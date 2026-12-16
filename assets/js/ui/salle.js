@@ -424,7 +424,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
   };
 
   // Stellaire : les 3 objectifs des 3 nœuds + l'objectif spécial (4e étoile).
-  const objectifs = stell ? objectifsEtage(MODE, parties) : objectifsDe(MODE, etage);
+  const objectifs = stell || etage.cavaliers ? objectifsEtage(MODE, parties) : objectifsDe(MODE, etage);
   // Chargement de la recherche : collé en haut de la fiche, visible où qu'on soit.
   const zoneProgression = h("div", { class: "zone-charge" });
   const et = res ? res.etoiles : auto && Array.isArray(auto.etoiles) ? auto.etoiles : [false, false, false];
@@ -439,6 +439,8 @@ function fiche(ctx, D, saison, etage, redessiner) {
     h("h3", {}, etage.etage === 99 ? `${saison.nom} — nœud stellaire` : MODE === "ombre" || MODE === "arbitrage" ? `${saison.nom} — ${etage.nom}` : `${saison.nom} — étage ${numEtage(etage)}` + (stell ? " · Stellaire (3 nœuds)" : "")),
     bonus.length ? h("button", { type: "button", class: "btn btn-bonus", onclick: () => { popBonus.hidden = false; } }, "✦ Bonus de l'étage") : null,
     h("div", { class: "fiche-bonus" }, bonus),
+    MODE === "arbitrage" && etage.cavaliers ? h("p", { class: "aide fiche-regle" }, "Comme en jeu : une équipe différente par Cavalier, aucun perso ne peut servir à deux Cavaliers. Le Roi se fait ensuite avec n'importe qui.") : null,
+    MODE === "arbitrage" && etage.boss ? h("p", { class: "aide fiche-regle" }, "Simulé avec les 3 Cavaliers battus. Sans eux, le Roi en échec garde de gros bonus de défense et de dégâts : bats d'abord les Cavaliers en jeu.") : null,
     h("h4", { class: "titre-objectifs" }, "Objectifs"),
     h("ul", { class: "fiche-objectifs" }, objectifs.map((o, i) => h("li", { class: `${et[i] ? "atteint" : ""}${o.special ? " obj-special" : ""}` },
       o.special ? h("span", { class: "obj-etoile obj-etoile4" }, etoileStellaire()) : h("span", { class: "obj-etoile" }, "✦"), o.texte))),
@@ -575,12 +577,18 @@ function dessinerArbitrage(ctx, corps, D) {
   const total = niveaux.filter((n) => !n.boss).reduce((s2, n) => s2 + etoilesEtage(saison, n).filter(Boolean).length, 0);
   const piece = (n, i) => {
     const et = etoilesEtage(saison, n);
-    return h("button", { type: "button", class: `piece ${n.boss ? "piece-roi" : "piece-cavalier"}`, style: `--i:${i}`, onclick: () => { etat.etage = n.id; redessiner(); } },
+    return h("button", { type: "button", class: `piece ${n.boss ? "piece-roi" : "piece-cavalier"}`, style: `--i:${i}`, onclick: () => { etat.etage = !n.boss && cavaliers ? cavaliers.id : n.id; redessiner(); } },
       n.boss ? figure("roi", SVG_ROI, "piece-forme") : figure("cavalier", SVG_CAVALIER, "piece-forme"),
       h("span", { class: "piece-etoiles cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦"))),
       h("span", { class: "piece-nom" }, n.boss ? "" : h("small", {}, String(i + 1)), " ", n.nom));
   };
   const cav = niveaux.filter((n) => !n.boss);
+  // Comme en jeu : 3 équipes différentes pour les 3 Cavaliers (aucun perso réutilisé), puis le Roi au choix libre.
+  // Les Cavaliers s'ouvrent donc ensemble, dans une seule fiche à 3 nœuds.
+  const cavaliers = cav.length > 1 ? {
+    id: `${saison.id}-cavaliers`, nom: "Les 3 Cavaliers", cavaliers: cav, niveau: cav[0].niveau, objectifs: [],
+    particularites: cav.flatMap((c) => (c.particularites || []).map((x) => ({ ...x, nom: `${c.nom} — ${x.nom}` }))),
+  } : null;
   const fondA = fondJeu(D, saison.id, "rgba(4,4,20,.1), rgba(4,4,20,.55)");
   // Fond générique (pas de bannière pour cette saison) : le boss actuel passe au premier plan du décor.
   const generique = /AbyssAlternationBgNew/.test(fondA);
@@ -598,6 +606,6 @@ function dessinerArbitrage(ctx, corps, D) {
     h("div", { class: "arb-bas" }, h("span", { class: "salle-total" }, "✦ ", String(total), h("small", {}, `/${cav.length * 3}`)),
       roi ? h("span", { class: "salle-total arb-roi" }, "✧ ", String(etoilesEtage(saison, roi).filter(Boolean).length), h("small", {}, "/3")) : null));
   vider(corps).append(scene);
-  const n = niveaux.find((x) => x.id === etat.etage);
+  const n = cavaliers && etat.etage === cavaliers.id ? cavaliers : niveaux.find((x) => x.id === etat.etage);
   if (n) corps.append(fiche(ctx, D, saison, n, redessiner));
 }

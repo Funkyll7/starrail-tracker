@@ -33,6 +33,10 @@ export function objectifsDe(mode, niv) {
  * (qui portent sur les 3 nœuds) + l'objectif spécial = 4e étoile.
  */
 export function objectifsEtage(mode, parties) {
+  // Arbitrage, 3 Cavaliers : les objectifs de chacun (9 étoiles), évalués sur son seul nœud et ses propres cycles.
+  if (mode === "arbitrage" && parties.length > 1) {
+    return parties.flatMap((p, k) => objectifsDe(mode, p.niv).map((o) => ({ ...o, noeud: k, cyclesMax: p.niv.cycles || 0, texte: `${p.niv.nom} : ${o.texte}` })));
+  }
   const l = objectifsDe(mode, parties[0].niv);
   const sp = parties.find((p) => p.supplementaire && p.niv.objectifSpecial);
   if (sp) {
@@ -62,6 +66,10 @@ export function etoilesDe(objectifs, noeuds, cyclesMax) {
   const cycles = noeuds.reduce((t, x) => t + x.cycles, 0);
   const points = noeuds.reduce((t, x) => t + x.points, 0);
   return objectifs.map((o) => {
+    if (o.noeud !== undefined) {
+      const x = noeuds[o.noeud];
+      return etoilesDe([{ ...o, noeud: undefined }], [x], o.cyclesMax)[0];
+    }
     if (o.type === "points") return points >= o.valeur;
     if (o.type === "restants") return gagne && cyclesMax - cycles >= o.valeur;
     if (o.type === "auPlus") return gagne && noeuds.every((x) => x.cycles <= o.valeur);
@@ -333,6 +341,10 @@ export function buffFever(team) {
 /** Moitiés jouées pour une difficulté : Normale (moitiés de l'étage) ou Stellaire (+ nœud supplémentaire). */
 export function moitiesDe(mode, saison, niv, difficulte = "normal") {
   niv = { ...niv, saisonId: saison.id };
+  if (mode === "arbitrage" && Array.isArray(niv.cavaliers)) {
+    // Les 3 Cavaliers ensemble : 3 équipes distinctes (un perso ne sert qu'à un Cavalier), chacun ses objectifs et cycles.
+    return niv.cavaliers.map((c) => ({ niv: { ...c, saisonId: saison.id }, moitie: { vagues: c.vagues } }));
+  }
   if (mode === "arbitrage") {
     // Bénédictions du Roi : proposées pour Échec et mat comme pour Désespérance (hsrtierlist 4.7 ;
     // les fichiers du jeu ne les rattachent qu'à la version difficile).

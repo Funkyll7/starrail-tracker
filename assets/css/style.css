@@ -1363,3 +1363,4 @@ label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--m
 .ombre-diff .cristal-etoiles:has(.etoile4) { transform: none; }
 .cristal-etoiles .etoile4 { flex: none; }
 .cristal-etoiles .etoile-stellaire { min-width: 1.15em; max-width: none; }
+.fiche-regle { margin: 4px 0 8px; padding: 6px 10px; border-left: 3px solid var(--gold); background: rgba(227,191,134,.08); border-radius: 6px; }

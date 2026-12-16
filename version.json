@@ -1,10 +1,17 @@
 {
-  "version": "1.102.5",
+  "version": "1.103.0",
   "date": "2026-12-16",
   "notes": [
-    "4e étoile bien alignée avec les autres"
+    "Arbitrage : les 3 Cavaliers se préparent ensemble, sans réutiliser un perso"
   ],
   "historique": [
+    {
+      "version": "1.103.0",
+      "date": "2026-12-16",
+      "notes": [
+        "Arbitrage : les 3 Cavaliers se préparent ensemble, sans réutiliser un perso"
+      ]
+    },
     {
       "version": "1.102.5",
       "date": "2026-12-16",

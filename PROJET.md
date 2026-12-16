@@ -1887,6 +1887,12 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 ### 1.102.5 — 4e étoile alignée (2026-12-16)
 - Étoiles des cristaux / oiseaux : alignées au centre verticalement, groupe de 4 recentré sous le numéro, l'étoile officielle ne rétrécit plus (flex: none) dans les cristaux agrandis.
 
+### 1.103.0 — Arbitrage : les 3 Cavaliers ensemble, sans perso réutilisé (2026-12-16)
+- Règle du jeu (guides 4.x : 3 équipes distinctes pour les Cavaliers, persos non réutilisables entre eux, Roi au choix libre ; Roi renforcé si les Cavaliers ne sont pas battus) : cliquer sur un Cavalier ouvre une fiche « Les 3 Cavaliers » à 3 nœuds (niveau synthétique `cavaliers` dans dessinerArbitrage) ; la recherche les combine sans doublon comme les nœuds des autres modes.
+- modes.js : moitiesDe(niv.cavaliers) → une partie par Cavalier (ses vagues, objectifs, cycles) ; objectifsEtage → 9 objectifs portant `noeud` et `cyclesMax` ; etoilesDe évalue un tel objectif sur son seul nœud.
+- Fiche du Roi : rappel « simulé avec les 3 Cavaliers battus ».
+- calcul.js : moins de cœurs que de tâches → chaque vague de tâches a sa part du temps (le 3e nœud n'attend plus toute la recherche). Test 2 cœurs : 3 Cavaliers remplis à 20 %, 9 objectifs, 12 persos équipés.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
