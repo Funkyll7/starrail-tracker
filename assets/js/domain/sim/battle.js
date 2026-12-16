@@ -2641,7 +2641,7 @@ export class Battle {
       }
       if (x.name === "phainon") {
         // Ultime sans énergie : part dès que 12 Flammes divines sont réunies, à tout moment (pas seulement à son tour).
-        if (!x.khaslana && (x.flammes || 0) >= 12 && !this.tourEnnemiEnCours) { const av = this.acteur; this.acteur = x; KITS.phainon.ult(this, x); this.acteur = av; }
+        if (!x.khaslana && (x.flammes || 0) >= 12 && !this.tourEnnemiEnCours) { const av = this.acteur; this.acteur = x; x.ultHorsTour = av !== x; KITS.phainon.ult(this, x); x.ultHorsTour = false; this.acteur = av; }
         continue;
       }
       if (x.name === "feixiao") {
@@ -4763,9 +4763,13 @@ function phUlt(s, a, free = false) {
   c.av = 0; // le premier tour supplémentaire est immédiat
   s.compteKh = c;
   s.extra.push(c);
+  // Barre d'action gelée pendant la transformation (MAvatar_Phainon_00_Ultra_ActionBarManager : LockActionDelayChange),
+  // remise à zéro seulement s'il se transforme pendant son propre tour (ResetActionDelay si CurrentTurnOwner) ;
+  // transformé pendant le tour d'un allié (Sunday…), il retrouve à la fin le retard qu'il avait.
+  a.avGele = a.ultHorsTour ? Math.max(0, a.av) : null;
   a.av = 99999; // pas de tour normal pendant la transformation
   mom(s, a);
-  s.say("Phaénon : Khaslana, Tombeau de fer");
+  s.say(`Phaénon : Khaslana, Tombeau de fer${a.avGele != null ? ` (hors de son tour, barre gelée à ${Math.round(a.avGele)} AV)` : ""}`);
 }
 function phFin(s, a, restants = 0) {
   if (!a.khaslana) return;
@@ -4796,7 +4800,8 @@ function phFin(s, a, restants = 0) {
     a.aura += 1;
     a.atk += 0.5 * a.batk;
   }
-  a.av = 10000 / a.spd;
+  a.av = a.avGele != null ? a.avGele : 10000 / a.spd;
+  a.avGele = null;
   s.say(`Khaslana : frappe finale (${8 - restants}/8 tours), fin de la transformation`);
 }
 function phCalcinContre(s, a) {

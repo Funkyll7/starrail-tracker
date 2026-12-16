@@ -1528,6 +1528,42 @@ Agent Sonnet unique, branche audit6, fusionnée.
 - Mémoire du chaos 1036 : Kafka 4 (réel 2-3), SW999 3 (3), Phaénon 13 en auto-combat (réel 7, en manuel).
 - Ombre 3023 : inchangée.
 
+### 1.83.1 — relecture de l'équipe Phaénon et du nœud 3 de la Mémoire du chaos 1036 (2026-12-16)
+Demande du joueur : relire, dans les fichiers du jeu, ses 4 persos, leurs 4 cônes et les ennemis des 2 vagues, pour trouver l'écart (simulation 14 cycles en auto-combat, réel 7).
+
+**Corrigé : barre d'action de Phaénon**
+- Pendant la transformation, elle est gelée (MAvatar_Phainon_00_Ultra_ActionBarManager : LockActionDelayChange).
+- Elle n'est remise à zéro que s'il se transforme pendant son propre tour (ResetActionDelay si CurrentTurnOwner).
+- Transformé pendant le tour d'un allié, il retrouve à la fin le retard qu'il avait. Avant : toujours un tour complet.
+- Sans effet sur ce combat : dans la simulation, toutes les transformations ont lieu pendant son tour. Le journal le signale désormais.
+
+**Vérifié conforme au jeu**
+- **Cônes** (EquipmentSkillConfig) :
+  - Ainsi s'embrase l'aurore : VIT de base +12, DÉF ignorée 18 %, Soleil ardent +60 % ;
+  - Lumières nocturnes : Cadence ATQ +48 % et DGT d'équipe +24 % ;
+  - Ascension terrestre : Hymne 3 × 15 % ;
+  - Une route à jamais paisible S2 : DGT +14 % sous bouclier.
+- **Coups de Khaslana décomposés** (ATQ 6 815, DGT +232 %, CRIT ×5,15, DÉF 0,515 avec 18 % ignorés, RÉS −24 %) : sur 486 coups, la Bénédiction de Sunday, le Sacrifice et le bouclier sont actifs à chaque coup ; le Concerto de Robin sur 343.
+- **Flammes divines** :
+  - aucune n'est reçue des autres pendant Khaslana (OnListenBeforeSkillUse exige l'absence de MAvatar_Phainon_00_Ultra), comme dans la simulation ;
+  - le trop-plein va dans CurOverflowSpecialSP.
+- **Calamité** : contre 40 % + 20 % par Calcinâme, 4 × 30 %.
+- **Ennemis** (MonsterTemplate HPBase × HardLevelGroup 3 niveau 95 [375,4385] × EliteGroup 168 [7,7]) : PV identiques au simulateur.
+  - Juge 7 258 991 (2 barres) ;
+  - Serpentes volans 4 301 624 ;
+  - Envoyée 3 226 218 ;
+  - Phasianus 672 129.
+- **Juge de l'Oubli** :
+  - 2 barres de PV (ChangePhaseController, sauf gabarits 4064013 / 4064014) ;
+  - au changement de barre : invocations tuées, action immédiate.
+  - Les Phasianus vaincus ne retirent que de la robustesse (SummonDeathrattle : DamageStance seulement). La perte de PV vient de la Rupture (20 % des PV max, ByMaxHP).
+
+**Pas trouvé de cause unique**
+- Dans la simulation, 31 des 37 attaques ennemies tombent pendant Khaslana.
+- Cinq transformations sur environ 1 300 AV, environ 3 M de DGT chacune.
+
+**Non modélisé** : Réverbération / Forte réverbération de l'Envoyée (cibles qui ne peuvent plus agir). Ce manque rend la simulation plus facile, pas plus lente.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 - **Comptes Supabase** (modèle : dépôt Funkyll7/tournoi-2v2, `db.js`, `supabase-discord.sql`) : connexion Discord (`signInWithOAuth`), table `comptes (user_id uuid pk → auth.users, data jsonb, maj timestamptz)` en RLS `user_id = auth.uid()`, mode local inchangé sans connexion. Remplace la synchro GitHub (jeton en localStorage, `data/compte.json` lisible dans un dépôt public). Question ouverte : nouveau projet Supabase ou celui du tournoi.
 - **HoYoLAB** (d'après genshin.py, seriaati, 2026-12-14) : `https://bbs-api-os.hoyolab.com/game_record/hkrpg/api/` + `avatar/info?need_wiki=true` (tous les persos : niveau, eidolons, traces, cône, 6 reliques et sous-stats), `challenge` (MoC), `challenge_story` (PF), `challenge_boss` (Ombre), `challenge_peak` (Arbitrage) ; paramètres `role_id`, `server` ; en-tête DS (sel international `6s25p5ox5y14umn1p61aqyyvbvvl3lrt`, md5 de `salt=…&t=…&r=…`) ; cookies `ltoken_v2` + `ltuid_v2`. Pas d'appel direct depuis le navigateur (CORS, cookies) → fonction Edge Supabase qui garde les cookies chiffrés. Risques : API non officielle, captcha (retcode 1034) possible depuis un serveur. Non testé (réseau du bac à sable sans accès à hoyolab.com). Garder Mihomo en secours.

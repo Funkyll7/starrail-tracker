@@ -1,10 +1,17 @@
 {
-  "version": "1.83.0",
+  "version": "1.83.1",
   "date": "2026-12-16",
   "notes": [
-    "Audit boss et modes : Matriarche (Frénésie 30 %, enfants à 50 % PV), ordres d'IA de 4 boss lus dans le jeu, Saber 2 de robustesse par frappe aléatoire"
+    "Phaénon : barre d'action gelée pendant Khaslana (jeu) ; relecture complète de l'équipe et du nœud 3 de la Mémoire du chaos 1036"
   ],
   "historique": [
+    {
+      "version": "1.83.1",
+      "date": "2026-12-16",
+      "notes": [
+        "Phaénon : barre d'action gelée pendant Khaslana (jeu) ; relecture complète de l'équipe et du nœud 3 de la Mémoire du chaos 1036"
+      ]
+    },
     {
       "version": "1.83.0",
       "date": "2026-12-16",
