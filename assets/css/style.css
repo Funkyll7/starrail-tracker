@@ -1289,3 +1289,10 @@ label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--m
 .adresse { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: var(--bg-inset); border: 1px solid var(--line); }
 .adresse code { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .popup-installation { display: grid; gap: 14px; max-width: 520px; }
+/* Onglet « Lier HoYoLAB » : pseudo puis UID en petit une fois le compte lié */
+.onglet-uid { display: block; font-size: .62rem; color: var(--muted); letter-spacing: 0; line-height: 1.1; }
+@media (max-width: 700px) {
+  .onglets { grid-template-columns: repeat(6, 1fr); }
+  .onglets button { font-size: .58rem; }
+  .onglet-uid { display: none; }
+}

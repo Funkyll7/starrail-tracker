@@ -1788,6 +1788,12 @@ Demande du joueur : récupérer les cookies sans copier-coller. Un site ne peut 
 - Clic sur un bouton de téléchargement : fenêtre « Installer l'extension Layrical », étapes numérotées pour le navigateur détecté (Opera GX / Opera / Edge / Brave / Chrome : page d'extensions à copier, mode développeur, charger le dossier ; Firefox : about:debugging, module temporaire). Le bouton principal propose la version du navigateur détecté.
 - Carte Compte HoYoLAB : espacements réguliers (grille, 14 px entre blocs, volets séparés par un filet).
 
+### 1.96.0 — onglet « Lier HoYoLAB » et import complet des persos (2026-12-16)
+- Nouvel onglet « Lier HoYoLAB » après Réglages (icône ActivityIcon du téléphone du jeu) : connexion Discord demandée d'abord, puis la carte Compte HoYoLAB (déplacée depuis Réglages) : téléchargement de l'extension, lien en un clic, saisie manuelle en option. Une fois lié, l'onglet affiche le pseudo du jeu et, en petit, l'UID (`ctx.majOngletHoyolab`, données dans compte.joueur : uid, pseudo, niveau, hoyolab). Barre du bas mobile : 6 onglets.
+- Fonction (à redéployer) : « lier » lit la fiche de jeu HoYoLAB (getGameRecordCard) et renvoie uid, pseudo et niveau du compte Star Rail.
+- Signalé par le joueur : « Lire mes persos » ne lisait pas stats, eidolons, cônes… (il ne faisait que compter). → « Importer mes persos » : assets/js/domain/hoyolab.js `convertirHoyolab()` convertit avatar/info au format de l'import de vitrine (convertirPerso de mihomo.js) : niveau, eidolons (rank), cône (equip : id, nom, superposition, niveau), reliques et ornements (pos, set d'après l'id de pièce → data/reference/sets.json, stat principale, sous-stats et nombre de jets), traces (skills.point_id → arbre), panneau = valeurs finales `properties` (noms français de `property_info`, « % » → stats en pourcentage). Puis fusion comme la vitrine (fusionImport / retrouver). Stats au nom non reconnu : ignorées et listées, jamais inventées.
+- Format HoYoLAB écrit d'après les modèles de genshin.py, pas encore vu en vrai : à vérifier sur le premier import du joueur.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

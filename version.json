@@ -1,10 +1,17 @@
 {
-  "version": "1.95.2",
+  "version": "1.96.0",
   "date": "2026-12-16",
   "notes": [
-    "Fenêtre d'installation de l'extension et carte HoYoLAB plus aérée"
+    "Onglet « Lier HoYoLAB » (ton pseudo et ton UID une fois lié) et import complet de tes persos depuis HoYoLAB"
   ],
   "historique": [
+    {
+      "version": "1.96.0",
+      "date": "2026-12-16",
+      "notes": [
+        "Onglet « Lier HoYoLAB » (ton pseudo et ton UID une fois lié) et import complet de tes persos depuis HoYoLAB"
+      ]
+    },
     {
       "version": "1.95.2",
       "date": "2026-12-16",

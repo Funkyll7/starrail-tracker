@@ -76,8 +76,8 @@ async function hoyolab(chemin: string, uid: string, ltuid: string, ltoken: strin
   return corps.data;
 }
 
-/** UID Star Rail du compte HoYoLAB (fiche de jeu : game_id 6 = Honkai: Star Rail). */
-async function uidStarRail(ltuid: string, ltoken: string): Promise<string> {
+/** Compte Star Rail du compte HoYoLAB (fiche de jeu : game_id 6 = Honkai: Star Rail) : UID, pseudo, niveau. */
+async function carteStarRail(ltuid: string, ltoken: string, uid = ""): Promise<{ uid: string; pseudo: string; niveau: number | null }> {
   const r = await fetch(`https://bbs-api-os.hoyolab.com/game_record/card/wapi/getGameRecordCard?uid=${ltuid}`, {
     headers: {
       DS: await ds(), "x-rpc-app_version": "1.5.0", "x-rpc-client_type": "5", "x-rpc-language": "fr-fr",
@@ -86,9 +86,10 @@ async function uidStarRail(ltuid: string, ltoken: string): Promise<string> {
   });
   const corps = await r.json().catch(() => null);
   if (!corps || corps.retcode !== 0) throw new Error(`HoYoLAB : ${corps ? `${corps.message} (code ${corps.retcode})` : r.status}`);
-  const jeu = (corps.data?.list ?? []).find((x: { game_id: number }) => x.game_id === 6);
+  const comptes = (corps.data?.list ?? []).filter((x: { game_id: number }) => x.game_id === 6);
+  const jeu = comptes.find((x: { game_role_id: string }) => String(x.game_role_id) === uid) ?? comptes[0];
   if (!jeu) throw new Error("Aucun compte Honkai: Star Rail sur ce compte HoYoLAB (ou fiche de jeu masquée).");
-  return String(jeu.game_role_id);
+  return { uid: String(jeu.game_role_id), pseudo: String(jeu.nickname ?? ""), niveau: Number(jeu.level) || null };
 }
 
 /* ----------------------------- chiffrement des cookies ----------------------------- */
@@ -144,15 +145,14 @@ Deno.serve(async (req) => {
       const ltuid = String(corps.ltuid_v2 ?? "").trim();
       const ltoken = String(corps.ltoken_v2 ?? "").trim();
       if (!ltuid || !ltoken) return json({ erreur: "ltuid_v2 et ltoken_v2 sont nécessaires." }, 400);
-      // Sans UID (extension) : celui du compte Star Rail rattaché à ce compte HoYoLAB.
-      if (!/^\d{9,10}$/.test(uid)) uid = await uidStarRail(ltuid, ltoken);
-      // Vérification : la page d'accueil du compte de jeu doit répondre avec ces cookies.
-      const index = await hoyolab(CHEMINS.index, uid, ltuid, ltoken);
+      // Fiche de jeu : vérifie les cookies et donne UID (si absent), pseudo et niveau du compte Star Rail.
+      const carte = await carteStarRail(ltuid, ltoken, uid);
+      uid = carte.uid;
       const { error } = await admin.from("hoyolab_liens").upsert({
         user_id: moi, uid, serveur: serveurDe(uid), ltuid_v2: await chiffrer(ltuid), ltoken_v2: await chiffrer(ltoken), maj: new Date().toISOString(),
       });
       if (error) throw new Error(error.message);
-      return json({ lie: true, uid, serveur: serveurDe(uid), persos: index?.avatar_list?.length ?? null });
+      return json({ lie: true, uid, serveur: serveurDe(uid), pseudo: carte.pseudo, niveau: carte.niveau });
     }
 
     if (action === "lire") {

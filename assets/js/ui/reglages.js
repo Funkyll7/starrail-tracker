@@ -7,6 +7,7 @@ import { CONFIG, APP_VERSION } from "../config.js";
 import { miseAJour, comparerVersions, notesEntre } from "../core/maj.js";
 import { listeNotes } from "./maj.js";
 import { BUFFS } from "./commun.js";
+import { convertirHoyolab, importerDansCompte } from "../domain/hoyolab.js";
 
 /** Carte « Version du site » : version installée, vérification, historique. */
 function carteVersion() {
@@ -122,7 +123,7 @@ function demanderExtension(msg) {
 }
 
 /** Carte « Compte HoYoLAB » : lier son compte de jeu (cookies gardés chiffrés côté Supabase), puis lire ses données. */
-function carteHoyolab(ctx) {
+export function carteHoyolab(ctx) {
   const { nuage, compte } = ctx;
   if (!nuage || !nuage.configure) return null;
   const corps = h("div", {}, h("p", { class: "aide" }, "Vérification du lien…"));
@@ -130,22 +131,32 @@ function carteHoyolab(ctx) {
   const afficher = (etat) => {
     vider(corps);
     if (etat.lie) {
+      // Pseudo et niveau renvoyés par la fonction au moment du lien : gardés dans le compte (onglet, en-tête).
+      if (etat.pseudo || etat.uid) {
+        const j = compte.data.joueur || {};
+        if (j.uid !== etat.uid || (etat.pseudo && j.pseudo !== etat.pseudo) || !j.hoyolab) compte.enregistrerJoueur({ uid: etat.uid, ...(etat.pseudo ? { pseudo: etat.pseudo } : {}), ...(etat.niveau ? { niveau: etat.niveau } : {}), hoyolab: true });
+        if (ctx.majOngletHoyolab) ctx.majOngletHoyolab();
+      }
       const res = h("p", { class: "aide" });
       const tester = h("button", { class: "btn btn-primaire", type: "button", onclick: async () => {
         tester.disabled = true; res.textContent = "Lecture de tes persos sur HoYoLAB…";
         try {
-          const r = await nuage.hoyolab({ action: "lire", quoi: "persos" });
-          const n = r.data && r.data.avatar_list ? r.data.avatar_list.length : 0;
-          res.textContent = `HoYoLAB répond : ${n} persos lus.`;
-          window.__hoyolab = r.data; // relevé pour l'étape d'import
+          const [r, sets] = await Promise.all([nuage.hoyolab({ action: "lire", quoi: "persos" }), fetch("data/reference/sets.json").then((x) => x.json()).then((x) => x.sets || {})]);
+          const { persos, inconnus } = convertirHoyolab(r.data, sets);
+          const n = importerDansCompte(compte, persos);
+          res.textContent = `${n} persos importés depuis HoYoLAB : niveau, eidolons, cône et superposition, reliques et sous-stats, traces, stats du panneau.${inconnus.length ? ` Stats non reconnues (ignorées) : ${inconnus.join(", ")}.` : ""}`;
+          toast(`${n} persos importés.`, "ok");
         } catch (e) { res.textContent = `Erreur : ${e.message}`; }
         tester.disabled = false;
-      } }, "Lire mes persos");
+      } }, "Importer mes persos");
       const delier = h("button", { class: "btn", type: "button", onclick: async () => {
         await nuage.hoyolab({ action: "delier" }).catch((e) => toast(e.message, "erreur"));
+        compte.enregistrerJoueur({ hoyolab: false });
+        if (ctx.majOngletHoyolab) ctx.majOngletHoyolab();
         afficher({ lie: false });
       } }, "Délier");
-      corps.append(h("p", {}, `Lié à l'UID ${etat.uid}.`), h("div", { class: "ligne" }, tester, delier), res);
+      const j = compte.data.joueur || {};
+      corps.append(h("p", {}, "Lié au compte ", h("b", {}, j.pseudo || "Star Rail"), ` · UID ${etat.uid}${j.niveau ? ` · niveau ${j.niveau}` : ""}.`), h("div", { class: "ligne" }, tester, delier), res);
       return;
     }
     // Extension Layrical installée (pont.js pose data-layrical-ext) : lien en un clic, sans copier les cookies.
@@ -269,7 +280,6 @@ export function rendreReglages(ctx, racine) {
 
   remplir(racine, h("div", { class: "reglages-grille" },
     carteCompte(ctx),
-    carteHoyolab(ctx),
     // Synchro GitHub retirée de l'interface en 1.93.0 (le compte en ligne la remplace) ; carte gardée, masquée.
     AFFICHER_GITHUB && h("section", { class: "carte" },
       h("h2", {}, "Enregistrement sur GitHub", h("span", { class: `etat-pastille ${sync.configure ? "ok" : ""}` }, sync.configure ? "Connecté" : "Local seulement")),

@@ -2,6 +2,7 @@
  * main.js — démarrage, onglets, et le lien entre le compte et le dépôt.
  */
 
+import { rendreHoyolab } from "./ui/hoyolab.js";
 import { chargerImages, prechargerImages } from "./ui/images.js";
 import { CONFIG } from "./config.js";
 import { $, h, vider, toast } from "./core/dom.js";
@@ -26,6 +27,7 @@ const ONGLETS = {
   base: { titre: "Base", rendre: rendreBase },
   savoir: { titre: "Savoir", rendre: rendreSavoir },
   reglages: { titre: "Réglages", rendre: rendreReglages },
+  hoyolab: { titre: "Lier HoYoLAB", rendre: rendreHoyolab },
 };
 const PAGES_MODES = Object.fromEntries(MODES.map((m) => [`mode-${m.id}`, m.id]));
 /** Anciennes adresses (?onglet=equipes…) → nouvelles pages. */
@@ -43,6 +45,19 @@ const ctx = {
   compte,
   sync,
   nuage,
+  /** Onglet « Lier HoYoLAB » : pseudo et UID du compte de jeu une fois lié. */
+  majOngletHoyolab() {
+    const b = document.querySelector('.onglets button[data-onglet="hoyolab"] .onglet-nom');
+    if (!b) return;
+    const j = compte.data && compte.data.joueur || {};
+    if (j.hoyolab && j.uid) {
+      vider(b).append(j.pseudo || "Mon compte", h("small", { class: "onglet-uid" }, `UID ${j.uid}`));
+      b.parentElement.title = `${j.pseudo || ""} · UID ${j.uid} — compte HoYoLAB lié`;
+    } else {
+      b.textContent = "Lier HoYoLAB";
+      b.parentElement.title = "";
+    }
+  },
   /** Calage du boss et revue du simulateur (croix ✗) : réservés au compte admin (Funkyll). */
   estAdmin: () => nuage.configure && nuage.admin,
   boss: null,
@@ -149,8 +164,10 @@ async function demarrer() {
     oublierPredictions();
     if (raison !== "charge" && raison !== "distant") actif().planifier(raison);
     if (raison === "distant") ctx.rafraichir();
+    ctx.majOngletHoyolab();
   });
   ctx.rafraichir();
+  ctx.majOngletHoyolab();
   prechargerImages(compte); // icônes et portraits en cache dès que le navigateur est libre
 
   // Session Supabase existante, ou retour de la connexion Discord : fusion avec le compte en ligne.
