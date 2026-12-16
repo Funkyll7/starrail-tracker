@@ -6498,7 +6498,7 @@ function saberUlt(s, a, free = false) {
     const opt = { kind: "ult", dmg_bonus: E(a, 1) ? PJ(a, "e1.valeur", 0.6) : 0, res_pen: (E(a, 6) ? PJ(a, "e6.valeur", 0.2) : 0), extra_mult: a.ultX2 ? 2 : 1 }; // ultX2 : ATQ conjointe de Gilgamesh (200 % des DGT initiaux)
     a.ultX2 = false;
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 2.8, "Ultra")), "wind", AOE(PJ(a, "ult.robustesse", 40)), opt); // robustesse 40 par cible (AvatarSkillConfig 101403 ShowStanceList [60,120,0] ; Skill03 : 1re frappe = Stance_All)
-    for (let i = 0; i < PJ(a, "ult.cumuls", 10); i++) s.hit(a, a.atk * PJ(a, "ult.mult2", nv(a, 1.1, "Ultra")), "wind", [[s.choice(["boss", "L", "R"]), 1, PJ(a, "ult.robustesse2", 3)]], { ...opt, attack: false });
+    for (let i = 0; i < PJ(a, "ult.cumuls", 10); i++) s.hit(a, a.atk * PJ(a, "ult.mult2", nv(a, 1.1, "Ultra")), "wind", [[s.choice(["boss", "L", "R"]), 1, PJ(a, "ult.robustesse2", 2)]], { ...opt, attack: false }); // 10 frappes aléatoires : robustesse 2 = Stance_One (20) × _S03_Stance_Ratio (1 / #Skill03_P3_Count = 1/10), Avatar_Saber_00_Ability Skill03
     a.renf = true;
     a.e4N = Math.min(3, (a.e4N || 0) + 1);
     // E6, texte du jeu : au 1er ultime du combat, +300 énergie fixes ; ensuite 1 fois tous les 3 ultimes
@@ -12632,8 +12632,10 @@ function iaNommee(s, e, CAP) {
     return;
   }
   const liste = bd.ia[e.phase] || bd.ia["1"];
-  const nom = liste[e.iSeq % liste.length];
+  let nom = liste[e.iSeq % liste.length];
   e.iSeq += 1;
+  // Rejeton : pas de nouveau Festin sacrificiel tant qu'une Dévoration est en cours → Banquet des bêtes (Monster_W5_Eater_00_AI, Skill02/Skill04).
+  if (nom === "Festin sacrificiel" && bd.devoration && e.devore) nom = "Banquet des bêtes";
   const c = capNommee(e, CAP, nom);
   if (!c) return;
   if (nom === "Mode stérilisation haute température" && bd.lavage) { e.lavage = bd.lavage.cumuls[e.phase] || bd.lavage.cumuls["1"]; s.say(`${e.nom} : Lavage vapeur (${e.lavage} Antibactérien)`); return; }
@@ -12716,6 +12718,16 @@ function gestation(s, e) {
   s.say(`${e.nom} : Gestation de la tempête (Frénésie de reproduction)`);
 }
 
+/**
+ * Enfant du vide invoqué par la Matriarche : PV initiaux 50 % (MMonster_W4_Unicorn_01_SummonMonsterWeak : LoseHPByRatio
+ * 1 − Skill03_P2_InitHP) et entrée à 25 % du délai (SummonMonster.DelayRatio = Skill03_P1_DelayRatio), Monster_W4_Unicorn_01_Ability.
+ * DÉF −30 % (Skill03_P7) non modélisée : la DÉF des ennemis n'entre pas dans la formule de DGT du simulateur.
+ */
+function enfantDuVide(k, fr) {
+  if (fr.pvInit != null) k.hp = Math.max(1, k.max * fr.pvInit);
+  if (fr.delaiInvoc != null) k.av = (fr.delaiInvoc * 10000) / k.spd;
+}
+
 /** Incubation agit : Parturition des marées, jusqu'à 4 Enfants du vide avec Œil du Maelström. */
 function parturition(s, e) {
   const fr = e.bossData.frenesie;
@@ -12761,7 +12773,7 @@ function reactionsAttaque(s, e, x) {
         const cleK = (e.d.invocations || [])[0];
         if (cleK && enc.champ.filter((k) => k.alive && k.invocateur === e).length < fr.max) {
           const k = enc.invoquerCle(cleK, e);
-          if (k) k.barrierePleine = true;
+          if (k) { k.barrierePleine = true; enfantDuVide(k, fr); }
         }
         enc.blesser(e, e.max * fr.pv, true, true);
         e.incub.av += (fr.retard * 10000) / e.incub.spd;
