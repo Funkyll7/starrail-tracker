@@ -4756,9 +4756,10 @@ function phUlt(s, a, free = false) {
   s.g.tombeau = true;
   if (E(a, 1)) a.buffs.phE1 = 3;
   for (const x of s.allies) if (x !== a) x.parti = true;
-  // La transformation dure « un tour » à 60 % de la VIT de base (E1 : 66 %), découpé en
-  // 8 tours supplémentaires d'1/8 chacun (lecture de Prydwen) : compte à rebours 8 fois plus rapide.
-  const c = new U({ name: "comptekh", elem: "phys", hp: 1, spd: 8 * (E(a, 1) ? Math.min(0.84, 0.66 + 0.015 * ((s.enc && s.enc.morts) || 0)) : PJ(a, "ult.vitesse", nv(a, 0.6, "Ultra"))) * a.vitBase, energy: null, owner: a });
+  // La transformation dure « un tour » à 60 % de la VIT de base (E1 : 66 %) : le jeu crée 8 événements
+  // (BattleEvent 11408, VIT = ratio × BaseSpeed) avec un retard initial BE_Index / 7 (Avatar_Phainon_00_Skill03_BattleEvent,
+  // SetActionDelay) : le 1er immédiat, le 8e au bout d'un tour entier → 7 intervalles.
+  const c = new U({ name: "comptekh", elem: "phys", hp: 1, spd: 7 * (E(a, 1) ? Math.min(0.84, 0.66 + 0.015 * ((s.enc && s.enc.morts) || 0)) : PJ(a, "ult.vitesse", nv(a, 0.6, "Ultra"))) * a.vitBase, energy: null, owner: a });
   c.av = 0; // le premier tour supplémentaire est immédiat
   s.compteKh = c;
   s.extra.push(c);
@@ -4818,7 +4819,11 @@ function khaslanaTour(s, a) {
     if (n === 4) s.hit(a, (a.atk * PJ(a, "comp-fondation.mult2", nv(a, 4.5, "BPSkill"))) / 3, "phys", AOE(20), { kind: "skill", attack: false, reparti: true }); // part répartie : robustesse 20 par ennemi (AvatarSkillConfig 140811 ShowStanceList [10,60,0], Skill22_v2 : Stance_All)
     if (E(a, 6)) s.pool -= 0.36 * (p0 - s.pool);
     if (n === 4 && E(a, 2)) a.toursKh -= 1; // E2 : 1 tour supplémentaire
-  } else if (a.fleaux <= 2) {
+  } else if (a.fleaux <= 2 && (!s.enc || (s.enc.vivants().length >= 3 && !s.enc.vivants().some((e) => e.broken)))) {
+    // Choix du joueur : Calamité seulement à 3 ennemis ou plus (Fléaux = nombre d'ennemis) ; à 1-2 ennemis,
+    // l'ATQ renforcée donne autant ou plus de Fléaux (+2) et plus de DGT (Mémoire du chaos 1036, nœud 3 : 14 → 11 cycles).
+    // Jamais quand un ennemi est en Rupture : agir tout de suite le sort de Rupture (robustesse pleine, à recasser) ;
+    // le joueur reprend la main pour l'éviter (combat réel du joueur, 2026-12-16).
     // Calamité : Décret calcinâme — Fléaux = nombre d'ennemis, tous les ennemis agissent tout de suite
     // (+1 Calcinâme par ennemi qui agit), puis contre.
     if (s.enc) {

@@ -141,6 +141,10 @@ export function referenceCoupure(mode, r) {
   return mode === "fiction" ? plafonne(r) : r.victoire >= 0.5;
 }
 
+/** Diagnostic : journaliser([]) range le journal du 1er combat de chaque simulerMoitie ; journaliser(null) arrête. */
+let JOURNAL = null;
+export function journaliser(t) { JOURNAL = t; }
+
 export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, buffOmbre = undefined) {
   if (mode === "ombre" && buffOmbre === undefined && niv.buffsNoeud) {
     // Ombre : le joueur choisit 1 des 3 bénédictions du nœud → on garde la meilleure pour l'équipe.
@@ -215,8 +219,9 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
   const res = [];
   let traj0 = null;
   for (let i = 0; i < n; i++) {
-    const b = new Battle(team, cfg.buffOmbre || null, { rencontre: cfg, ptsTechnique: undefined }, seed0 + i);
+    const b = new Battle(team, cfg.buffOmbre || null, { rencontre: cfg, ptsTechnique: undefined }, seed0 + i, JOURNAL && i === 0);
     const r = runRencontre(b, DATA.capacites, Math.min(limite, AV_COUPURE));
+    if (JOURNAL && i === 0) JOURNAL.push(b.log);
     if (i === 0) traj0 = derniereTrajectoire();
     let points = r.points;
     if (mode === "ombre") {

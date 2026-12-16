@@ -1,10 +1,17 @@
 {
-  "version": "1.81.0",
+  "version": "1.82.0",
   "date": "2026-12-16",
   "notes": [
-    "Audit complet des kits contre les fichiers du jeu (94 persos, 35 corrections), boss et modes (Voracité par étape, Murata, Voleur de flammes)"
+    "Phaénon : Calamité seulement à 3 ennemis ou plus et jamais quand un ennemi est en Rupture ; durée de Khaslana lue dans le jeu (7 intervalles)"
   ],
   "historique": [
+    {
+      "version": "1.82.0",
+      "date": "2026-12-16",
+      "notes": [
+        "Phaénon : Calamité seulement à 3 ennemis ou plus et jamais quand un ennemi est en Rupture ; durée de Khaslana lue dans le jeu (7 intervalles)"
+      ]
+    },
     {
       "version": "1.81.0",
       "date": "2026-12-16",

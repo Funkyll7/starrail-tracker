@@ -1439,6 +1439,39 @@ Les 94 kits ont été relus par 4 agents Sonnet, un worktree chacun (branches au
 - Fiction 2028 : Castorice 32 032 (21 520), Achéron 40 000 (30 120).
 - Ombre 3023 : nœud 1 3 538 (3 752), nœud 2 2 651 (2 849), Sunday 2 529 (2 368).
 
+### 1.82.0 — écarts avec les vraies parties : Phaénon (2026-12-16)
+**Contexte** : Mémoire du chaos 1036, nœud 3 (Serpentes volans + Envoyée, puis Juge de l'Oubli) ; Phaénon / Robin / Sunday / Dan Heng PT ; 7 cycles en vrai. Diagnostic : journal du 1er combat (`journaliser()` exporté par modes.js, réservé au diagnostic) et DGT par acteur.
+
+**Choix de Khaslana (décision du joueur)** : la Calamité partait dès 2 Fléaux ou moins.
+- Elle ne part plus qu'à 3 ennemis vivants ou plus. À 1-2 ennemis, l'ATQ renforcée donne autant ou plus de Fléaux (+2) et plus de DGT.
+- Elle ne part jamais quand un ennemi est en Rupture : agir tout de suite le fait sortir de Rupture, robustesse pleine. Remarque du joueur : l'auto-combat le fait, il reprend la main pour l'éviter.
+- Résultat : 14 → 11 cycles. Seuils testés :
+  - à partir de 1 ennemi : 14 cycles (13 hors Rupture) ;
+  - à partir de 2 ennemis : 12 cycles (12 hors Rupture) ;
+  - à partir de 3 ennemis : 11 cycles.
+
+**Durée de la transformation (fichiers du jeu)** :
+- L'ultime crée 8 BattleEvent 11408. VIT = ratio × BaseSpeed de Phaénon.
+- Chacun reçoit un retard initial BE_Index / (X + max(1, BE_Count − 1)) : Avatar_Phainon_00_Skill03_BattleEvent, SetActionDelay. X n'est pas transmis par CreateBattleEvent, donc vaut 0.
+- Le 8e tour arrive donc au bout d'un tour entier : 7 intervalles, et non 8.
+- La VIT de base de 106 de la fiche est juste : 94 + 12 du cône « Ainsi s'embrase l'aurore » (EquipmentSkillConfig 23044 : BaseSpeed +12). De même pour Aglaé : 102 + 12 (cône 23036).
+- Vérifié sans changement :
+  - Flammes divines gagnées aussi quand un ennemi cible Phaénon (texte du talent : « une autre unité ») ;
+  - multiplicateurs de Fondation (11,7 = 4 × 4 × 45 % + 450 %) ;
+  - Juge de l'Oubli à 2 barres de PV (OnLimboWaitHeal → SetMonsterPhase) ;
+  - Voracité niv. 3 sur Serpentes volans, Juge et Phasianus (StageInvasionConfig 30126123 ; les invocations ne sont pas corrompues dans le simulateur).
+
+**Écarts restants (F = 1)** :
+- Mémoire du chaos 1036 :
+  - Phaénon 11 (réel 7) ;
+  - Kafka 4 (réel 2-3), surtout sur Hoolay en vague 2 (boss relu par l'audit en cours) ;
+  - SW999 3 (3).
+- Fiction 2028 : la simulation donne PLUS que le réel.
+  - Castorice : 32 032 contre 21 520 ;
+  - Achéron : 40 000 contre 30 120 ;
+  - SW999 : 40 000 (40 000).
+- Ombre 3023 : inchangé (3 538 / 2 651 / 2 529 contre 3 752 / 2 849 / 2 368).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 - **Comptes Supabase** (modèle : dépôt Funkyll7/tournoi-2v2, `db.js`, `supabase-discord.sql`) : connexion Discord (`signInWithOAuth`), table `comptes (user_id uuid pk → auth.users, data jsonb, maj timestamptz)` en RLS `user_id = auth.uid()`, mode local inchangé sans connexion. Remplace la synchro GitHub (jeton en localStorage, `data/compte.json` lisible dans un dépôt public). Question ouverte : nouveau projet Supabase ou celui du tournoi.
 - **HoYoLAB** (d'après genshin.py, seriaati, 2026-12-14) : `https://bbs-api-os.hoyolab.com/game_record/hkrpg/api/` + `avatar/info?need_wiki=true` (tous les persos : niveau, eidolons, traces, cône, 6 reliques et sous-stats), `challenge` (MoC), `challenge_story` (PF), `challenge_boss` (Ombre), `challenge_peak` (Arbitrage) ; paramètres `role_id`, `server` ; en-tête DS (sel international `6s25p5ox5y14umn1p61aqyyvbvvl3lrt`, md5 de `salt=…&t=…&r=…`) ; cookies `ltoken_v2` + `ltuid_v2`. Pas d'appel direct depuis le navigateur (CORS, cookies) → fonction Edge Supabase qui garde les cookies chiffrés. Risques : API non officielle, captcha (retcode 1034) possible depuis un serveur. Non testé (réseau du bac à sable sans accès à hoyolab.com). Garder Mihomo en secours.
