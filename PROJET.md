@@ -1671,6 +1671,12 @@ Choix du joueur parmi 5 noms et 5 logos (planche « Nouveaux logos et noms de l'
 
 Rien trouvé autour de Honkai: Star Rail ni des simulateurs de jeu. Le dépôt de marque (INPI / EUIPO) n'a pas été vérifié.
 
+### 1.85.1 — l'application s'appelle Layrical (2026-12-16)
+Choix du joueur : **Layrical** remplace Astrolabe (nom déjà utilisé par plusieurs applis d'astronomie). Le logo détaillé de l'astrolabe est conservé.
+- Changé : titre de page, en-tête, `apple-mobile-web-app-title`, `application-name`, `name` / `short_name` du manifeste, README.
+- Clés internes `funkyllrail-*` inchangées (stockage et caches du joueur conservés).
+- Recherche web « Layrical » : aucun résultat sous ce nom exact (résultats voisins : Layali, LAYR, Layer). Une recherche web ne prouve pas l'absence de marque : vérifier INPI / EUIPO avant une publication sur les stores.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

@@ -21,10 +21,10 @@
  * VERSION suit APP_VERSION (config.js) : npm test vérifie qu'ils concordent.
  */
 
-const VERSION = "funkyllrail-1.85.0";
+const VERSION = "funkyllrail-1.85.1";
 const CACHE = `${VERSION}-site`;
 /** Images (assets/img/) : cache à part, gardé d'une version à l'autre (elles ne changent pas de contenu). */
-const CACHE_IMAGES = "funkyllrail-images-2"; // +1 quand une image change de contenu sans changer de nom (logo Astrolabe)
+const CACHE_IMAGES = "funkyllrail-images-2"; // +1 quand une image change de contenu sans changer de nom (logo Layrical)
 
 const COQUILLE = [
   "./",

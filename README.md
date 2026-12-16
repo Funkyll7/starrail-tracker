@@ -1,4 +1,4 @@
-# Astrolabe
+# Layrical
 
 Simulateur d'équipes pour Honkai: Star Rail (anciennement FunkyllRail).
 
