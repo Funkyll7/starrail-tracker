@@ -1813,6 +1813,10 @@ Demande du joueur : trouver un moyen d'avoir les eidolons (de March 7th Préserv
 - convertirPerso : nom du kit pour March 7th (Préservation / Chasse) et le Pionnier (HoYoLAB donne le pseudo du joueur comme nom du Pionnier).
 - Pionnier : HoYoLAB ne renvoie que la Voie active. Pour les eidolons d'une autre Voie : changer de Voie en jeu puis réimporter (les imports se cumulent), ou les régler dans la fiche.
 
+### 1.98.2 — Pionnier : état de chaque Voie après l'import (2026-12-16)
+Recherche demandée par le joueur (toutes les Voies du Pionnier) : aucune source ne les donne d'un coup. genshin.py n'a qu'un appel persos (avatar/info) et son modèle de réponse n'a aucun champ multi-Voie ; la vitrine (Mihomo/Enka) montre aussi la seule Voie active ; les eidolons du Pionnier viennent d'objets (« Ombres ») propres à chaque compte, donc pas calculables.
+- Solution retenue : une Voie à la fois, cumulée (les imports ne touchent pas aux autres Voies). Après « Importer mes persos », liste des Voies du Pionnier : lue maintenant (E…), dernier import le …, ou jamais importée (changer de Voie en jeu puis réimporter, ou régler dans la fiche).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

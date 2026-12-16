@@ -149,6 +149,18 @@ export function carteHoyolab(ctx) {
           const plus = aCompleter(compte.personnages, await chargerPersosJeu());
           if (plus.length) compte.enregistrerPersos(plus, `persos liés (${plus.map((p) => p.nom).join(", ")})`);
           res.textContent = `${n} persos importés depuis HoYoLAB : niveau, eidolons, cône et superposition, reliques et sous-stats, traces, stats du panneau.${inconnus.length ? ` Stats non reconnues (ignorées) : ${inconnus.join(", ")}.` : ""}`;
+          // Pionnier : HoYoLAB ne lit que la Voie active ; état de chaque Voie (lue maintenant, import précédent, à faire).
+          const actives = persos.filter((p) => Number(p.gameId) >= 8000).map((p) => p.voie);
+          const voies = compte.listePersos().filter((p) => Number(p.gameId) >= 8000 || /^mc|^rmc$/.test(p.kit || "")).sort((a, b) => (a.voie || "").localeCompare(b.voie || "", "fr"));
+          if (voies.length) {
+            const lignes = voies.map((p) => h("li", {}, h("b", {}, p.voie || p.nom), " : ",
+              actives.includes(p.voie) ? `lue maintenant (E${p.eidolon ?? 0})`
+                : p.source === "hoyolab" || p.source === "uid" ? `dernier import le ${p.importeLe || "?"} (E${p.eidolon ?? 0})`
+                : "jamais importée : change de Voie en jeu puis réimporte, ou règle ses eidolons dans sa fiche"));
+            res.after(h("div", { class: "aide pionnier-voies" },
+              h("p", {}, "Pionnier : HoYoLAB ne donne que la Voie active en jeu. Les autres gardent leur dernier import. Pour les mettre à jour : change de Voie en jeu, puis réimporte."),
+              h("ul", {}, lignes)));
+          }
           toast(`${n} persos importés.`, "ok");
         } catch (e) { res.textContent = `Erreur : ${e.message}`; }
         tester.disabled = false;

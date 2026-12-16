@@ -1,10 +1,17 @@
 {
-  "version": "1.98.1",
+  "version": "1.98.2",
   "date": "2026-12-16",
   "notes": [
-    "Import : les deux March 7th arrivent avec leurs propres eidolons"
+    "Import HoYoLAB : état de chaque Voie du Pionnier"
   ],
   "historique": [
+    {
+      "version": "1.98.2",
+      "date": "2026-12-16",
+      "notes": [
+        "Import HoYoLAB : état de chaque Voie du Pionnier"
+      ]
+    },
     {
       "version": "1.98.1",
       "date": "2026-12-16",
