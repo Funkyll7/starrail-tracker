@@ -1,10 +1,17 @@
 {
-  "version": "1.97.1",
+  "version": "1.98.0",
   "date": "2026-12-16",
   "notes": [
-    "Correction : les Pionniers ont leur image dans la liste des persos"
+    "March 7th (Préservation et Chasse) et le Pionnier (toutes ses Voies) s'ajoutent ensemble, y compris à l'import"
   ],
   "historique": [
+    {
+      "version": "1.98.0",
+      "date": "2026-12-16",
+      "notes": [
+        "March 7th (Préservation et Chasse) et le Pionnier (toutes ses Voies) s'ajoutent ensemble, y compris à l'import"
+      ]
+    },
     {
       "version": "1.97.1",
       "date": "2026-12-16",

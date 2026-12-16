@@ -8,6 +8,7 @@ import { miseAJour, comparerVersions, notesEntre } from "../core/maj.js";
 import { listeNotes } from "./maj.js";
 import { BUFFS } from "./commun.js";
 import { convertirHoyolab, importerDansCompte } from "../domain/hoyolab.js";
+import { chargerPersosJeu, aCompleter } from "../domain/groupes.js";
 
 /** Carte « Version du site » : version installée, vérification, historique. */
 function carteVersion() {
@@ -144,6 +145,9 @@ export function carteHoyolab(ctx) {
           const [r, sets] = await Promise.all([nuage.hoyolab({ action: "lire", quoi: "persos" }), fetch("data/reference/sets.json").then((x) => x.json()).then((x) => x.sets || {})]);
           const { persos, inconnus } = convertirHoyolab(r.data, sets);
           const n = importerDansCompte(compte, persos);
+          // HoYoLAB ne renvoie qu'une March 7th et une Voie du Pionnier : les autres du groupe, au même niveau.
+          const plus = aCompleter(compte.personnages, await chargerPersosJeu());
+          if (plus.length) compte.enregistrerPersos(plus, `persos liés (${plus.map((p) => p.nom).join(", ")})`);
           res.textContent = `${n} persos importés depuis HoYoLAB : niveau, eidolons, cône et superposition, reliques et sous-stats, traces, stats du panneau.${inconnus.length ? ` Stats non reconnues (ignorées) : ${inconnus.join(", ")}.` : ""}`;
           toast(`${n} persos importés.`, "ok");
         } catch (e) { res.textContent = `Erreur : ${e.message}`; }

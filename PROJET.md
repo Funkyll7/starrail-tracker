@@ -1802,6 +1802,11 @@ Demande du joueur : pour les nouveaux comptes, tous les persos cliquables et ajo
 ### 1.97.1 — images du Pionnier dans la liste des persos à ajouter (2026-12-16)
 - Les tuiles « + » du Pionnier n'avaient pas d'image : idPerso (images.js) ne trouve le Pionnier que par sa Voie, que la tuile ne passait pas. La tuile passe la Voie, et idPerso se sert maintenant de l'identifiant du jeu (`gameId`) quand il est connu (persos ajoutés à la main, imports). Vérifié : les 5 Pionniers (Destruction, Préservation, Harmonie, Souvenir, Allégresse) ont leur image.
 
+### 1.98.0 — persos liés : March 7th et Pionnier (2026-12-16)
+Précision du joueur : March 7th Préservation et March 7th Chasse partagent leur niveau comme le Pionnier (en avoir une, c'est avoir l'autre) ; l'extension (HoYoLAB) ne lisait pas March 7th Préservation.
+- assets/js/domain/groupes.js : groupes [1001, 1224] et [8001, 8003, 8005, 8007, 8009] (Pionnière = id pair, même entrée) ; liste des persos du jeu, `nouveauPerso`, `possede`, `aCompleter` (membres manquants d'un groupe déjà présent, au niveau le plus haut du groupe, stats de base du jeu). Noms des membres : ceux du kit (« March 7th (Préservation) », « March 7th (Chasse) », « Pionnier (Destruction) »…).
+- Ajout à la main (Personnages) : cliquer March 7th ou un Pionnier ajoute tout le groupe. Import HoYoLAB et import de vitrine : les membres manquants des groupes présents sont ajoutés après l'import.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

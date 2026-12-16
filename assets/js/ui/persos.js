@@ -2,6 +2,7 @@
  * persos.js — onglet « Compte » : import par UID et fiches des personnages.
  */
 
+import { chargerPersosJeu, aCompleter } from "../domain/groupes.js";
 import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
 import { TRACES_BRANCHEES, TRACES_SANS_EFFET, RAISON_SANS_EFFET } from "../domain/sim/battle.js";
 import { imgPerso, imgCone, imgSet, imgElement, imgVoie, rarete } from "./images.js";
@@ -182,6 +183,11 @@ function blocApercu(ctx) {
       .map((p) => fusionImport(retrouver(compte.personnages, p), p, date));
     if (joueur.uid) compte.enregistrerJoueur(joueur);
     compte.enregistrerPersos(liste, `import UID (${liste.map((p) => p.nom).join(", ")})`);
+    // Vitrine : une seule March 7th / Voie du Pionnier → les autres du groupe, au même niveau.
+    chargerPersosJeu().then((jeu) => {
+      const plus = aCompleter(compte.personnages, jeu);
+      if (plus.length) compte.enregistrerPersos(plus, `persos liés (${plus.map((p) => p.nom).join(", ")})`);
+    });
     toast(`${pluriel(liste.length, "personnage enregistré", "personnages enregistrés")}.`, "ok");
     etat.apercu = null;
     etat.message = "";
