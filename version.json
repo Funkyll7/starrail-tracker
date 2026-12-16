@@ -1,10 +1,17 @@
 {
-  "version": "1.93.1",
+  "version": "1.94.0",
   "date": "2026-12-16",
   "notes": [
-    "Ta photo de profil Discord s'affiche en haut à droite quand tu es connecté"
+    "Réglages : lier ton compte HoYoLAB (préparation de l'import automatique)"
   ],
   "historique": [
+    {
+      "version": "1.94.0",
+      "date": "2026-12-16",
+      "notes": [
+        "Réglages : lier ton compte HoYoLAB (préparation de l'import automatique)"
+      ]
+    },
     {
       "version": "1.93.1",
       "date": "2026-12-16",

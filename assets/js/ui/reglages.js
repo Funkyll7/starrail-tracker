@@ -53,6 +53,60 @@ function carteVersion() {
 
 const AFFICHER_GITHUB = false;
 
+/** Carte « Compte HoYoLAB » : lier son compte de jeu (cookies gardés chiffrés côté Supabase), puis lire ses données. */
+function carteHoyolab(ctx) {
+  const { nuage, compte } = ctx;
+  if (!nuage || !nuage.configure) return null;
+  const corps = h("div", {}, h("p", { class: "aide" }, "Vérification du lien…"));
+  const sec = h("section", { class: "carte" }, h("h2", {}, "Compte HoYoLAB"), corps);
+  const afficher = (etat) => {
+    vider(corps);
+    if (etat.lie) {
+      const res = h("p", { class: "aide" });
+      const tester = h("button", { class: "btn btn-primaire", type: "button", onclick: async () => {
+        tester.disabled = true; res.textContent = "Lecture de tes persos sur HoYoLAB…";
+        try {
+          const r = await nuage.hoyolab({ action: "lire", quoi: "persos" });
+          const n = r.data && r.data.avatar_list ? r.data.avatar_list.length : 0;
+          res.textContent = `HoYoLAB répond : ${n} persos lus.`;
+          window.__hoyolab = r.data; // relevé pour l'étape d'import
+        } catch (e) { res.textContent = `Erreur : ${e.message}`; }
+        tester.disabled = false;
+      } }, "Lire mes persos");
+      const delier = h("button", { class: "btn", type: "button", onclick: async () => {
+        await nuage.hoyolab({ action: "delier" }).catch((e) => toast(e.message, "erreur"));
+        afficher({ lie: false });
+      } }, "Délier");
+      corps.append(h("p", {}, `Lié à l'UID ${etat.uid}.`), h("div", { class: "ligne" }, tester, delier), res);
+      return;
+    }
+    const uid = h("input", { type: "text", inputmode: "numeric", placeholder: "UID (ex. 716650153)", value: (compte.data.joueur && compte.data.joueur.uid) || "" });
+    const ltuid = h("input", { type: "text", placeholder: "ltuid_v2", autocomplete: "off", spellcheck: false });
+    const ltoken = h("input", { type: "password", placeholder: "ltoken_v2", autocomplete: "off", spellcheck: false });
+    const lier = h("button", { class: "btn btn-primaire", type: "button", onclick: async () => {
+      lier.disabled = true;
+      try {
+        const r = await nuage.hoyolab({ action: "lier", uid: uid.value, ltuid_v2: ltuid.value, ltoken_v2: ltoken.value });
+        ltoken.value = ""; ltuid.value = "";
+        toast("Compte HoYoLAB lié.", "ok");
+        afficher(r);
+      } catch (e) { toast(`Lien impossible : ${e.message}`, "erreur", 8000); }
+      lier.disabled = false;
+    } }, "Lier mon compte");
+    corps.append(
+      h("p", { class: "aide" }, "Pour importer automatiquement tes persos (niveaux, eidolons, traces, cônes, reliques) et tes runs. Tes deux cookies HoYoLAB sont gardés chiffrés dans ton compte Layrical ; personne d'autre ne peut les lire."),
+      h("details", {}, h("summary", {}, "Où trouver ltuid_v2 et ltoken_v2 ?"),
+        h("ol", { class: "aide" },
+          h("li", {}, "Sur ordinateur, connecte-toi à www.hoyolab.com."),
+          h("li", {}, "Appuie sur F12, onglet « Application » (Chrome, Edge, Opera) ou « Stockage » (Firefox), puis Cookies → https://www.hoyolab.com."),
+          h("li", {}, "Copie la valeur de ltuid_v2 et celle de ltoken_v2 dans les deux cases ci-dessous."))),
+      h("div", { class: "pile" }, uid, ltuid, ltoken),
+      h("div", { class: "ligne" }, lier));
+  };
+  nuage.hoyolab({ action: "etat" }).then(afficher).catch((e) => { vider(corps).append(h("p", { class: "aide" }, `Service HoYoLAB indisponible : ${e.message}`)); });
+  return sec;
+}
+
 /** Carte « Mon compte Layrical » : connexion Discord (Supabase), compte retrouvé sur tous les appareils. */
 function carteCompte(ctx) {
   const { nuage, compte } = ctx;
@@ -131,6 +185,7 @@ export function rendreReglages(ctx, racine) {
 
   remplir(racine, h("div", { class: "reglages-grille" },
     carteCompte(ctx),
+    carteHoyolab(ctx),
     // Synchro GitHub retirée de l'interface en 1.93.0 (le compte en ligne la remplace) ; carte gardée, masquée.
     AFFICHER_GITHUB && h("section", { class: "carte" },
       h("h2", {}, "Enregistrement sur GitHub", h("span", { class: `etat-pastille ${sync.configure ? "ok" : ""}` }, sync.configure ? "Connecté" : "Local seulement")),

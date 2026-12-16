@@ -100,6 +100,21 @@ export class NuageSync {
     }
   }
 
+  /** Appel de la fonction Edge « hoyolab » (supabase/functions/hoyolab) au nom du joueur connecté. */
+  async hoyolab(corps) {
+    if (!this.user) throw new Error("Connecte-toi d'abord.");
+    const c = await sb();
+    const { data, error } = await c.functions.invoke("hoyolab", { body: corps });
+    if (error) {
+      // Message de la fonction (erreur HoYoLAB, lien manquant…) plutôt que le statut HTTP seul.
+      let msg = error.message;
+      try { const j = await error.context.json(); if (j && j.erreur) msg = j.erreur; } catch { /* corps illisible */ }
+      throw new Error(msg);
+    }
+    if (data && data.erreur) throw new Error(data.erreur);
+    return data;
+  }
+
   /** Droits d'admin (calage, revue du simulateur) : une ligne dans public.admins pour ce compte. */
   async lireAdmin() {
     try {

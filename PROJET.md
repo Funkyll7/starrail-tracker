@@ -1764,6 +1764,13 @@ Le joueur s'est connecté avec Discord (« Connecté en tant que funky1. Tout es
 - Connecté : la pastille d'état (en haut à droite, après « Réglages ») affiche la photo de profil Discord (`user_metadata.avatar_url`), anneau vert / orange (envoi) / rouge (erreur) ; texte « compte ✓ » si l'image ne charge pas. Non connecté : pastille texte comme avant.
 - Table `public.admins` créée par le joueur (SQL de 1.93.0) : son compte est admin.
 
+### 1.94.0 — liaison HoYoLAB (fonction Edge Supabase) (2026-12-16)
+Plan du § 8 bis, étape 2.
+- supabase/functions/hoyolab/index.ts (à déployer dans le projet layrical, nom « hoyolab », vérification JWT activée) : actions etat / lier / delier / lire (persos = avatar/info?need_wiki=true, index, chaos = challenge, fiction = challenge_story, ombre = challenge_boss, arbitrage = challenge_peak ; schedule_type 1 = saison en cours, 2 = précédente). En-tête DS (sel international), serveur d'après le 1er chiffre de l'UID (7 → prod_official_eur). « lier » vérifie les cookies sur `index` avant d'enregistrer.
+- Cookies ltuid_v2 / ltoken_v2 chiffrés AES-GCM (clé dérivée du secret HOYO_CLE de la fonction) dans `public.hoyolab_liens` (supabase/hoyolab.sql) : RLS sans aucune règle, seule la fonction (service_role) y accède.
+- Site : `NuageSync.hoyolab()` (functions.invoke) ; Réglages, carte « Compte HoYoLAB » (connecté seulement) : lier (UID, ltuid_v2, ltoken_v2 en champ masqué), « Lire mes persos » (nombre lu ; données brutes dans window.__hoyolab pour écrire l'import), délier.
+- Prochaine étape : import des persos (format HoYoLAB → compte) et des runs réelles.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
