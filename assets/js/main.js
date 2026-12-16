@@ -110,9 +110,18 @@ function construireEntete() {
   const textes = { off: "local", idle: "dépôt", ok: "à jour", busy: "envoi…", pending: "en attente", attente: "hors ligne", error: "erreur" };
   const afficher = () => {
     const e = nuage.etat;
-    pastille.textContent = nuage.configure && e.statut === "ok" ? "compte ✓" : textes[e.statut] || e.statut;
     pastille.dataset.statut = e.statut;
     pastille.title = e.message || (e.statut === "off" ? "Pas connecté : le compte reste dans ce navigateur." : "");
+    // Connecté : photo de profil Discord (anneau de couleur = état de l'enregistrement) ; sinon le texte d'état.
+    const url = nuage.configure && nuage.avatar;
+    pastille.classList.toggle("pastille-avatar", Boolean(url));
+    if (url) {
+      vider(pastille).append(h("img", { src: url, alt: nuage.nom || "Mon compte", referrerpolicy: "no-referrer", onerror: (ev) => { ev.currentTarget.replaceWith(document.createTextNode("compte ✓")); } }));
+      pastille.setAttribute("aria-label", `${nuage.nom || "Mon compte"} — ${textes[e.statut] || e.statut}`);
+    } else {
+      pastille.textContent = nuage.configure && e.statut === "ok" ? "compte ✓" : textes[e.statut] || e.statut;
+      pastille.removeAttribute("aria-label");
+    }
   };
   for (const s of [sync, nuage]) s.abonner((e) => {
     afficher();

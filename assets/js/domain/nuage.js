@@ -69,6 +69,12 @@ export class NuageSync {
     return m.full_name || m.name || m.user_name || (this.user && this.user.email) || "";
   }
 
+  /** Photo de profil Discord du joueur connecté (null sinon). */
+  get avatar() {
+    const m = (this.user && this.user.user_metadata) || {};
+    return m.avatar_url || m.picture || null;
+  }
+
   /** Au démarrage : reprend la session (ou la finit au retour de Discord), puis fusionne le compte distant. */
   async demarrer() {
     if (!sessionProbable()) return false;

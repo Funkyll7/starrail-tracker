@@ -1264,3 +1264,9 @@ label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--m
 .fiche-config label.fiche-stats .select-jeu { min-width: 0; max-width: 100%; }
 .fiche-config label.fiche-stats > span { white-space: nowrap; }
 .fiche-config .fiche-stellaire span { white-space: nowrap; }
+/* Photo de profil Discord à la place de la pastille d'état (anneau = état de l'enregistrement) */
+.pastille-sync.pastille-avatar { padding: 0; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; border: 2px solid var(--ok); background: #000; flex: none; }
+.pastille-sync.pastille-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pastille-sync.pastille-avatar[data-statut="pending"], .pastille-sync.pastille-avatar[data-statut="busy"] { border-color: var(--warn); }
+.pastille-sync.pastille-avatar[data-statut="error"] { border-color: var(--bad); }
+@media (max-width: 700px) { .pastille-sync.pastille-avatar { width: 28px; height: 28px; } }

@@ -1760,6 +1760,10 @@ Le joueur s'est connecté avec Discord (« Connecté en tant que funky1. Tout es
 - Admin : table `public.admins (user_id → auth.users)`, RLS « chacun ne voit que sa ligne » ; `NuageSync.lireAdmin()`, `ctx.estAdmin()`. Réservé à l'admin : croix ✗ de la revue (revue.js), onglet « Mes croix ✗ » (savoir.js), carte « Boss simulé » / calage (réglages). Contrôle côté site seulement : ces données restent propres à chaque compte, rien de partagé n'est modifiable par un autre joueur.
 - Synchro GitHub : plus utilisée ni affichée (main.js `SANS_SYNC`, réglages `AFFICHER_GITHUB = false`) ; le code de GitHubSync reste. L'import UID par GitHub Actions reste désactivé sans jeton.
 
+### 1.93.1 — photo de profil Discord dans l'en-tête (2026-12-16)
+- Connecté : la pastille d'état (en haut à droite, après « Réglages ») affiche la photo de profil Discord (`user_metadata.avatar_url`), anneau vert / orange (envoi) / rouge (erreur) ; texte « compte ✓ » si l'image ne charge pas. Non connecté : pastille texte comme avant.
+- Table `public.admins` créée par le joueur (SQL de 1.93.0) : son compte est admin.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

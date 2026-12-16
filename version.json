@@ -1,10 +1,17 @@
 {
-  "version": "1.93.0",
+  "version": "1.93.1",
   "date": "2026-12-16",
   "notes": [
-    "Chaque joueur part d'un compte vide et retrouve le sien en se connectant ; outils de calage réservés à l'admin"
+    "Ta photo de profil Discord s'affiche en haut à droite quand tu es connecté"
   ],
   "historique": [
+    {
+      "version": "1.93.1",
+      "date": "2026-12-16",
+      "notes": [
+        "Ta photo de profil Discord s'affiche en haut à droite quand tu es connecté"
+      ]
+    },
     {
       "version": "1.93.0",
       "date": "2026-12-16",
