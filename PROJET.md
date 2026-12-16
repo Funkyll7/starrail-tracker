@@ -1705,6 +1705,16 @@ Demandes du joueur (capture de la fiche Écho des ténèbres 12 pendant une rech
 - Menu Stats : « mes reliques » au lieu de « mes reliques (panneau réel) » (builds.js). Dans la fiche, « Stats » à gauche et l'interrupteur « Stellaire » à droite sur la même ligne (le titre dit déjà « 3 nœuds »).
 - Le reste des pages (bloc Simulation de la page Modes) garde l'ancienne barre détaillée.
 
+### 1.88.0 — répartition entre nœuds : la recherche retrouve l'équipe du joueur (2026-12-16)
+Signalé par le joueur : 3 étoiles en vrai sur la Mémoire du chaos « Loi du plus fort » stellaire (2 / 3 / 7 cycles), alors que la recherche approfondie n'en donnait que 2 (28 cycles : Louve 999 au nœud 1, Phaénon + Luocha au nœud 2 en 22 cycles, Kafka au nœud 3).
+- Avec les équipes exactes du joueur, le simulateur donne 13 cycles (2 / 2 / 9) : 3 étoiles. Le défaut était dans la recherche, pas dans les combats.
+- Cause 1 : chaque nœud ne gardait pour la répartition que ses 60 meilleures équipes, presque toutes construites autour de Louve 999 / Aha / Yao Guang. Ce trio pris par un nœud, les autres n'avaient plus d'équipe sans lui. → `diversifier()` (modes.js) : au plus 10 équipes par perso dans les 60 retenues.
+- Cause 2 : une équipe bien plus lente que la meilleure du nœud était coupée en cours de combat (coupure à +10 % de la meilleure) et jugée perdante, même si c'était la seule place possible pour ses persos. Et le départ de chaque DPS prenait des soutiens « à la suite » (Phaénon / Lynx / Robin / Ruan Mei).
+  → Croisement (calcul.js) avant la répartition : sur chaque nœud on rejoue les 8 meilleures équipes des autres nœuds, la meilleure équipe de chaque perso, et chaque DPS entouré des meilleurs soutiens et de la meilleure survie du nœud (`amorcesParCarry`). La coupure de ce croisement est fixe : le nombre de cycles au-delà duquel l'étage ne peut plus viser l'objectif de cycles restants le plus exigeant (hors objectif spécial). Les amorces jouées restent dans la liste rendue même hors des 100 premières.
+- Cause 3 : les notes venaient de 1 à 4 combats (Kafka sans soigneur gagnait l'essai, perdait une fois sur trois ensuite). → Avant l'équipement, chaque équipe retenue est rejouée en 8 combats ; si sa note baisse, la répartition est refaite (2 tours au plus).
+- Résultat (recherche approfondie, 94 s) : 16 cycles (p10 15, p90 18), 2 étoiles ; Phaénon / Tribbie / Dan Heng PT / Sunday 10, Kafka / Hysilens / Gallagher / Cygne noir 5, Louve 999 / Aha / Yao Guang / Robin 1. Les améliorations proposées mènent à 3 étoiles (13 cycles). Écart restant avec le réel (12) : Phaénon 9-10 en auto-combat contre 7 en jeu en manuel (voir 1.83.x).
+- Prochaine étape : équipes les plus jouées par perso relevées sur Prydwen (data/reference/prydwen.json) comme amorces de la recherche, et tiers par mode.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

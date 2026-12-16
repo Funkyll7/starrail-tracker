@@ -10,7 +10,7 @@ import { equipePourSim, globauxDuCompte } from "./sim/profils.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
-import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe } from "./sim/modes.js";
+import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry } from "./sim/modes.js";
 
 let worker = null;
 let compteur = 0;
@@ -247,6 +247,11 @@ function executerSur(pool, taches, surUne = () => {}) {
  *   3. cônes par exemplaire, revérification croisée et simulation finale (un worker).
  * Sans workers : tout sur un seul fil (calculer("mode")).
  */
+const VERIF_COMBATS = 8; // combats de vérification de chaque équipe retenue avant l'équipement
+const CROISEMENT_PAR_NOEUD = 8; // équipes de tête de chaque nœud essayées sur les autres
+const CROISEMENT_MS = 6000;
+const CROISEMENT_APPROFONDI_MS = 20000;
+
 export async function simulerMode(data, progres = () => {}) {
   const propre = JSON.parse(JSON.stringify(data));
   const t0 = Date.now();
@@ -288,6 +293,37 @@ export async function simulerMode(data, progres = () => {}) {
       }
       return [...vus.values()].sort((a, b) => b.note - a.note).slice(0, 100);
     });
+    // Croisement : les meilleures équipes trouvées pour un nœud sont aussi essayées sur les autres nœuds.
+    // Sans ça, une équipe n'était jugée que sur le nœud où elle était apparue (ex. Mémoire du chaos 1036
+    // stellaire : Phaénon placé au nœud 2 en 22 cycles, alors qu'au nœud 3 il en fait 9).
+    if (parties.length > 1) {
+      const croise = parties.map((_, k) => {
+        const deja = new Set((candidats[k] || []).map((c) => c.membres.slice().sort().join(",")));
+        const amorces = [];
+        const ajouter = (c) => {
+          const cle = c.membres.slice().sort().join(",");
+          if (!deja.has(cle)) { deja.add(cle); amorces.push(c.membres); }
+        };
+        candidats.forEach((liste, j) => { if (j !== k) liste.slice(0, CROISEMENT_PAR_NOEUD).forEach(ajouter); });
+        // Et la meilleure équipe de chaque perso (tous nœuds) : un carry plus lent (ex. Phaénon) doit être jugé
+        // en entier sur chaque nœud, c'est peut-être là qu'il servira.
+        meilleureParPerso(candidats).forEach(ajouter);
+        amorcesParCarry(candidats, k, Object.keys(propre.personnages)).forEach((m) => ajouter({ membres: m }));
+        return { k, amorces };
+      }).filter((t) => t.amorces.length);
+      // Coupure du croisement : cycles au-delà desquels l'étage ne peut plus avoir l'objectif de cycles restants le
+      // plus exigeant (hors objectif spécial) ; 1er cycle 150 VA, puis 100.
+      const restants = objectifs.filter((o) => o.type === "restants" && !o.special).map((o) => o.valeur);
+      const nC = cyclesMax && restants.length ? cyclesMax - Math.max(...restants) : 0;
+      const coupureFixe = nC > 0 ? 150 + 100 * (nC - 1) : Infinity;
+      if (croise.length) {
+        const finX = Date.now() + (profond ? CROISEMENT_APPROFONDI_MS : CROISEMENT_MS);
+        progres({ etape: "répartition entre nœuds", fait: 0, total: croise.length });
+        const resX = await executerSur(pool, croise.map((t) => ({ type: "mode-partie", data: { ...propre, k: t.k, amorces: t.amorces, parts: [0, 1], fin: finX, coupureFixe } })),
+          (f, t) => progres({ etape: "répartition entre nœuds", fait: f, total: t }));
+        croise.forEach((t, i) => fusionnerCandidats(candidats, t.k, resX[i]));
+      }
+    }
     const tEq = Date.now();
     definirGlobaux(globauxDuCompte(propre.personnages)); // repli glouton éventuel sur ce fil
     let trouvees = combinerEquipesMode(propre, candidats, { absents: true });
@@ -314,6 +350,24 @@ export async function simulerMode(data, progres = () => {}) {
       if (complet(trouvees)) break;
     }
     if (trouvees.equipes.some((e) => e.absent)) trouvees = combinerEquipesMode(propre, candidats); // dernier recours : repli glouton
+    // Vérification avant l'équipement : les notes viennent de 1 à 4 combats. Chaque équipe retenue est rejouée en
+    // VERIF_COMBATS combats ; sa note est remplacée par celle-ci et la répartition refaite si elle baisse (ex. Kafka
+    // sans soigneur, gagnante en 1 combat d'essai, perdante une fois sur trois).
+    for (let tour = 0; tour < 2 && trouvees.equipes.length && !trouvees.equipes.some((e) => e.absent); tour++) {
+      const taches = trouvees.equipes.map((e, k) => ({ type: "mode-partie", data: { ...propre, k, amorces: [e.membres], parts: [0, 1], nCrible: VERIF_COMBATS, nConfirme: VERIF_COMBATS, budget: 1, fin: Date.now() + 60000, coupureFixe: Infinity } }));
+      progres({ etape: "répartition entre nœuds", fait: 0, total: taches.length });
+      const res = await executerSur(pool, taches, (f, t) => progres({ etape: "répartition entre nœuds", fait: f, total: t }));
+      let change = false;
+      trouvees.equipes.forEach((e, k) => {
+        const cle = e.membres.slice().sort().join(",");
+        const v = (res[k] || []).find((x) => x.membres.slice().sort().join(",") === cle);
+        const c = (candidats[k] || []).find((x) => x.membres.slice().sort().join(",") === cle);
+        if (v && c && v.note < c.note) { c.note = v.note; c.est = v.est; change = true; }
+      });
+      if (!change) break;
+      candidats.forEach((l) => l.sort((a, b) => b.note - a.note));
+      trouvees = combinerEquipesMode(propre, candidats, { absents: true });
+    }
     if (!trouvees.equipes.length) return trouvees;
     const tEquipDebut = Date.now();
     let choix = [];

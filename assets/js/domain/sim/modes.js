@@ -467,7 +467,7 @@ export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
   //     prometteurs d'abord, arrêt à la date `fin` (temps limite) ;
   //  3. confirmation : les 12 meilleures équipes rejouées en `nConfirme` combats (la note retenue).
   // `parts` = [i, n] : ce worker ne prend qu'un départ sur n (répartition d'une partie sur plusieurs workers).
-  const { budget = Infinity, largeur = 18, nCrible = 1, nConfirme = 4, fin = Infinity, parts = [0, 1], surMieux = null, amorces = [] } = args;
+  const { budget = Infinity, largeur = 18, nCrible = 1, nConfirme = 4, fin = Infinity, parts = [0, 1], surMieux = null, amorces = [], coupureFixe = null } = args;
   const C = contexteMode(args, budgetK || budget);
   const ids = idsK || C.ids;
   const b = budgetK || budget;
@@ -479,6 +479,10 @@ export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
   let ref = null;
   let refPerdante = 0;
   const evaluer = (m) => {
+    // Croisement entre nœuds : coupure fixe (le nombre de cycles au-delà duquel l'étage ne peut plus viser ses
+    // étoiles), pas celle de la meilleure équipe du nœud. Une équipe bien plus lente que la meilleure peut être la
+    // seule place possible pour ses persos (les autres nœuds en ont besoin) : il faut sa vraie note.
+    if (coupureFixe != null) { const rf = C.evaluer(m, k, nCrible, {}, coupureFixe, null); evals += 1; visites.set(m.slice().sort().join(","), rf); return rf; }
     const r = C.evaluer(m, k, nCrible, {}, coupure, ref);
     if (referenceCoupure(args.mode, r.r) && r.r.av.moy * 1.1 + 30 < coupure) {
       coupure = r.r.av.moy * 1.1 + 30;
@@ -536,7 +540,57 @@ export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
   const top = [...visites.values()].sort((x, y) => y.note - x.note).slice(0, 100);
   const conf = top.slice(0, 12).map((x) => C.evaluer(x.membres, k, nConfirme, {}));
   const reste = top.slice(12);
-  return [...conf, ...reste].sort((x, y) => y.note - x.note).map((x) => ({ membres: x.membres, note: x.note, est: estDe(x.r) }));
+  // Les amorces restent dans la liste même hors des 100 premières : c'est pour elles que le croisement les a jouées.
+  const dans = new Set([...conf, ...reste].map((x) => x.membres.slice().sort().join(",")));
+  const amorcesVues = amorcesOk.map((m) => visites.get(m.slice().sort().join(","))).filter((x) => x && !dans.has(x.membres.slice().sort().join(",")));
+  return [...conf, ...reste, ...amorcesVues].sort((x, y) => y.note - x.note).map((x) => ({ membres: x.membres, note: x.note, est: estDe(x.r) }));
+}
+
+/**
+ * Les `n` meilleures équipes d'un nœud, en limitant le nombre d'équipes par perso : sinon les 60 premières tournent
+ * toutes autour du même trio (ex. Louve 999 / Aha / Yao Guang, excellent partout) et, ce trio pris par un nœud,
+ * les autres nœuds n'ont plus aucune équipe sans lui à proposer. Les équipes écartées comblent ensuite les places libres.
+ */
+export function diversifier(triees, n, parPerso = 10) {
+  const compte = new Map();
+  const garde = [];
+  const reste = [];
+  for (const e of triees) {
+    if (garde.length >= n) break;
+    if (e.membres.some((x) => (compte.get(x) || 0) >= parPerso)) { reste.push(e); continue; }
+    for (const x of e.membres) compte.set(x, (compte.get(x) || 0) + 1);
+    garde.push(e);
+  }
+  for (const e of reste) { if (garde.length >= n) break; garde.push(e); }
+  return garde.sort((a, b) => b.note - a.note);
+}
+
+/**
+ * Amorces « carry » pour le nœud k : chaque DPS du compte entouré des meilleurs soutiens et de la meilleure survie
+ * du nœud (classés par la meilleure note des équipes où ils sont passés). Le départ de la recherche locale associe
+ * chaque DPS à des soutiens pris à la suite : un carry qui dépend de soutiens précis (Phaénon + Sunday + Robin)
+ * y fait un mauvais départ, est coupé, et n'est jamais revu.
+ */
+export function amorcesParCarry(candidats, k, ids) {
+  const prior = new Map();
+  for (const c of candidats[k] || []) for (const x of c.membres) if (!prior.has(x) || prior.get(x) < c.note) prior.set(x, c.note);
+  const rang = (l) => l.filter((x) => ids.includes(x)).sort((a, b) => (prior.get(b) ?? -Infinity) - (prior.get(a) ?? -Infinity));
+  const survie = rang(SURVIE);
+  const sout = rang(SOUTIENS.filter((x) => !SURVIE.includes(x)));
+  const dps = ids.filter((x) => !SURVIE.includes(x) && !SOUTIENS.includes(x));
+  const out = [];
+  for (const d of dps) {
+    if (sout.length >= 2 && survie.length) out.push([d, sout[0], sout[1], survie[0]]);
+    if (sout.length >= 3) out.push([d, sout[0], sout[1], sout[2]]);
+  }
+  return out;
+}
+
+/** Pour chaque perso vu dans les candidats d'un nœud, la meilleure équipe qui le contient (amorces du croisement). */
+export function meilleureParPerso(candidats) {
+  const m = new Map();
+  for (const liste of candidats) for (const c of liste || []) for (const x of c.membres) if (!m.has(x) || m.get(x).note < c.note) m.set(x, c);
+  return [...m.values()];
 }
 
 /** Étape 1b : meilleure combinaison d'équipes sans perso en double, à partir des candidats de chaque partie. */
@@ -553,7 +607,7 @@ export function combinerEquipesMode(args, candidats, { absents = false } = {}) {
   const cyclesMax = parties[0].niv.cycles || 0;
   const E = 1e9; // une étoile vaut plus que tout le reste
   const nMax = parties.length > 2 ? 60 : 100; // 3 nœuds : 60³ combinaisons au plus
-  const tries = candidats.map((l) => (l || []).slice().sort((a, b) => valeur(args.mode, b.note) - valeur(args.mode, a.note)).slice(0, nMax));
+  const tries = candidats.map((l) => diversifier((l || []).slice().sort((a, b) => valeur(args.mode, b.note) - valeur(args.mode, a.note)), nMax));
   const maxReste = new Array(parties.length + 1).fill(0);
   for (let k = parties.length - 1; k >= 0; k--) maxReste[k] = maxReste[k + 1] + (tries[k][0] ? valeur(args.mode, tries[k][0].note) : 0);
   const etoilesMax = objectifs.length;
