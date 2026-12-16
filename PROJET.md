@@ -1835,6 +1835,10 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - `retrouver()` rapproche aussi par kit ; `kitDe()` retrouve le kit des anciennes fiches par identifiant de jeu, nom ou id (les 27 se résolvent).
 - `doublons()` (mihomo.js), à l'ouverture de Personnages : fiches du même kit sans identifiants de jeu contradictoires → on garde la plus récemment importée, on y reporte notes et kit forcé, l'autre est retirée (message affiché). Pionnier / Pionnière (identifiants différents) jamais fusionnés. Aucun doublon dans l'ancien compte de référence.
 
+### 1.98.6 — erreurs passagères de l'hébergeur (2026-12-16)
+- Capture du joueur : « Impossible de charger les données : data/modes/arbitrage.json : 503 » (GitHub Pages indisponible un instant, pendant les mises en ligne rapprochées ; le fichier est intact).
+- base.js `charger` : sur 5xx, 2 nouveaux essais (1 s puis 3 s) ; un échec n'est plus gardé en mémoire (le prochain affichage réessaie). sw.js : sur 5xx, la dernière copie en cache est servie si elle existe.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

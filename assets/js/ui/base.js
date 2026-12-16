@@ -24,10 +24,17 @@ import { blocSimulation } from "./simmode.js";
 const NOM_STAT_BASE = { atk_pct: "ATQ", hp_pct: "PV", def_pct: "DÉF", cr: "CRIT", cd: "DGT CRIT", spd_pct: "VIT", spd: "VIT", ehr: "chances d'app.", res: "RÉS effets", brk: "Rupture", heal: "soins", err: "RÉG", dmg: "DGT", elation: "Allégresse" };
 const cache = new Map();
 export function charger(url) {
-  if (!cache.has(url)) cache.set(url, fetch(url).then((r) => {
-    if (!r.ok) throw new Error(`${url} : ${r.status}`);
-    return r.json();
-  }));
+  if (!cache.has(url)) {
+    // Erreur passagère de l'hébergeur (5xx, ex. 503 pendant une mise en ligne) : 2 nouveaux essais (1 s, puis 3 s).
+    const essai = (n) => fetch(url).then((r) => {
+      if (r.status >= 500 && n < 2) return new Promise((ok) => setTimeout(ok, n ? 3000 : 1000)).then(() => essai(n + 1));
+      if (!r.ok) throw new Error(`${url} : ${r.status}`);
+      return r.json();
+    });
+    const p = essai(0);
+    p.catch(() => cache.delete(url)); // un échec n'est pas gardé : le prochain affichage réessaie
+    cache.set(url, p);
+  }
   return cache.get(url);
 }
 

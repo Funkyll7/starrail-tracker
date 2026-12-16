@@ -1,10 +1,17 @@
 {
-  "version": "1.98.5",
+  "version": "1.98.6",
   "date": "2026-12-16",
   "notes": [
-    "Correction : un perso déjà dans le compte n'est plus doublé par l'import HoYoLAB (cône compté deux fois)"
+    "Le site réessaie quand l'hébergeur a une coupure passagère (erreur 503)"
   ],
   "historique": [
+    {
+      "version": "1.98.6",
+      "date": "2026-12-16",
+      "notes": [
+        "Le site réessaie quand l'hébergeur a une coupure passagère (erreur 503)"
+      ]
+    },
     {
       "version": "1.98.5",
       "date": "2026-12-16",

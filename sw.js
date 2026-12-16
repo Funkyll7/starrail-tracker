@@ -21,7 +21,7 @@
  * VERSION suit APP_VERSION (config.js) : npm test vérifie qu'ils concordent.
  */
 
-const VERSION = "funkyllrail-1.98.5";
+const VERSION = "funkyllrail-1.98.6";
 const CACHE = `${VERSION}-site`;
 /** Images (assets/img/) : cache à part, gardé d'une version à l'autre (elles ne changent pas de contenu). */
 const CACHE_IMAGES = "funkyllrail-images-2"; // +1 quand une image change de contenu sans changer de nom (logo Layrical)
@@ -87,6 +87,8 @@ async function reseau(req) {
   try {
     const r = await fetch(req, { cache: "no-cache" });
     if (r.ok) cache.put(req, r.clone());
+    // Erreur de l'hébergeur (5xx) : la dernière copie connue plutôt que l'erreur.
+    if (r.status >= 500) { const c = await cache.match(req, { ignoreSearch: true }); if (c) return c; }
     return r;
   } catch {
     const c = await cache.match(req, { ignoreSearch: true });
