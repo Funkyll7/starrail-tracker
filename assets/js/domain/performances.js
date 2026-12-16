@@ -94,6 +94,8 @@ export function etoilesDepuisHoyolab(mode, data, saisons) {
 /** a meilleure que b ? Plus d'étoiles, puis moins de cycles (ou plus de points). */
 export function meilleureQue(mode, a, b) {
   if (!b) return true;
+  // Nœuds gagnés d'abord (Arbitrage : un Cavalier perdu = Roi renforcé), puis étoiles.
+  if (a.gagnes != null && b.gagnes != null && a.gagnes !== b.gagnes) return a.gagnes > b.gagnes;
   if ((a.etoiles || 0) !== (b.etoiles || 0)) return (a.etoiles || 0) > (b.etoiles || 0);
   if (enPoints(mode)) return (a.points || 0) > (b.points || 0);
   const ca = Number.isFinite(a.cycles) ? a.cycles : Infinity, cb = Number.isFinite(b.cycles) ? b.cycles : Infinity;
@@ -109,6 +111,7 @@ export function perfDeResultat(mode, r, profondeur = null) {
     etoiles: et ? et.filter(Boolean).length : 0, max: et ? et.length : 3,
     ...(enPoints(mode) ? { points: Number.isFinite(tot) ? Math.round(tot) : null } : { cycles: Number.isFinite(tot) ? Math.round(tot * 10) / 10 : null }),
     equipes: r.equipes.map((e) => (e.membres || []).slice()),
+    gagnes: r.equipes.filter((e) => e.resultat ? e.resultat.victoire >= 0.5 : e.gagne !== false).length,
     date: new Date().toISOString().slice(0, 16).replace("T", " "),
     profondeur: profondeur || r.profondeur || null,
   };

@@ -1,10 +1,17 @@
 {
-  "version": "1.103.1",
+  "version": "1.104.0",
   "date": "2026-12-16",
   "notes": [
-    "Pendant la recherche, plus de Cavalier laissé vide"
+    "Arbitrage : la recherche cherche d'abord à battre les 3 Cavaliers, puis le maximum d'étoiles"
   ],
   "historique": [
+    {
+      "version": "1.104.0",
+      "date": "2026-12-16",
+      "notes": [
+        "Arbitrage : la recherche cherche d'abord à battre les 3 Cavaliers, puis le maximum d'étoiles"
+      ]
+    },
     {
       "version": "1.103.1",
       "date": "2026-12-16",

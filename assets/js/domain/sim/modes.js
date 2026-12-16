@@ -664,12 +664,15 @@ export function combinerEquipesMode(args, candidats, { absents = false } = {}) {
   const maxReste = new Array(parties.length + 1).fill(0);
   for (let k = parties.length - 1; k >= 0; k--) maxReste[k] = maxReste[k + 1] + (tries[k][0] ? valeur(args.mode, tries[k][0].note) : 0);
   const etoilesMax = objectifs.length;
+  // Arbitrage, 3 Cavaliers : battre les 3 passe avant les étoiles (un Cavalier perdu = Roi renforcé en jeu).
+  const G = args.mode === "arbitrage" && parties.length > 1 ? 1e12 : 0;
+  const bonusGagnes = (acc) => (G ? acc.filter((c) => c !== ABSENT && gagneNote(args.mode, c.note)).length * G : 0);
   const rec = (k, pris, acc, score0) => {
-    const score = score0 + etoilesMax * E; // borne : toutes les étoiles encore possibles
+    const score = score0 + etoilesMax * E + parties.length * G; // borne : toutes les étoiles (et victoires) encore possibles
     if (k === parties.length) {
       const absent = acc.some((c) => c === ABSENT);
       const et = absent ? 0 : nbEtoiles(etoilesDe(objectifs, acc.map((c) => c.est || null), cyclesMax));
-      const s = score0 + et * E;
+      const s = score0 + et * E + bonusGagnes(acc);
       if (!best || s > best.score) best = { score: s, etoiles: et, note: acc.reduce((t, c) => t + c.note, 0), equipes: acc.slice() };
       return;
     }

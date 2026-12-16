@@ -399,6 +399,37 @@ export async function simulerMode(data, progres = () => {}) {
       publier(trouvees, "vérification");
     }
     if (trouvees.equipes.some((e) => e.absent)) trouvees = combinerEquipesMode(propre, candidats); // repli glouton
+    // Un nœud perdu après la vérification (ex. Arbitrage : Phaénon gagnant en 1 combat d'essai, perdant sur 8) :
+    // nouvelles recherches ciblées avec les persos laissés libres, puis vérification de l'équipe trouvée.
+    for (let tour = 0; tour < 2 && trouvees.equipes.length && trouvees.equipes.some((e) => !e.gagne) && !trouvees.equipes.some((e) => e.absent); tour++) {
+      const taches = reequilibrages(propre.mode, candidats, trouvees, tour);
+      if (!taches.length) break;
+      const finR = Date.now() + (profond ? 30000 : 6000);
+      progres({ etape: "répartition entre nœuds", fait: 0, total: taches.length });
+      const parT = Math.max(1, Math.floor(pool.length / taches.length));
+      const sous = taches.flatMap((t) => Array.from({ length: parT }, (_, i) => ({ t, i })));
+      const res = await executerSur(pool, sous.map(({ t, i }) => ({ type: "mode-partie", data: { ...propre, k: t.k, exclus: [...(propre.exclus || []), ...t.exclus], amorces: t.amorces, parts: [i, parT], fin: finR, ...(profond ? { largeur: LARGEUR_APPROFONDIE } : {}) } })),
+        suivi("répartition entre nœuds"));
+      sous.forEach(({ t }, i) => fusionnerCandidats(candidats, t.k, res[i]));
+      const nouvelle = combinerEquipesMode(propre, candidats, { absents: true });
+      if (!nouvelle.equipes.length || nouvelle.equipes.some((e) => e.absent)) break;
+      // Vérifie (VERIF_COMBATS combats) les équipes qui ont changé.
+      const avant = new Set(trouvees.equipes.map((e) => e.membres.slice().sort().join(",")));
+      const aVerifier = nouvelle.equipes.map((e, k) => ({ e, k })).filter(({ e }) => !avant.has(e.membres.slice().sort().join(",")));
+      if (aVerifier.length) {
+        const rv = await executerSur(pool, aVerifier.map(({ e, k }) => ({ type: "mode-partie", data: { ...propre, k, amorces: [e.membres], parts: [0, 1], nCrible: VERIF_COMBATS, nConfirme: VERIF_COMBATS, budget: 1, fin: Date.now() + 60000, coupureFixe: Infinity } })));
+        aVerifier.forEach(({ e, k }, i) => {
+          const cle = e.membres.slice().sort().join(",");
+          const v = (rv[i] || []).find((x) => x.membres.slice().sort().join(",") === cle);
+          const c = (candidats[k] || []).find((x) => x.membres.slice().sort().join(",") === cle);
+          if (v && c) { c.note = v.note; c.est = v.est; }
+        });
+        candidats.forEach((l) => l.sort((a, b) => b.note - a.note));
+      }
+      const refaite = combinerEquipesMode(propre, candidats, { absents: true });
+      if (refaite.equipes.length && !refaite.equipes.some((e) => e.absent)
+        && refaite.equipes.filter((e) => e.gagne).length >= trouvees.equipes.filter((e) => e.gagne).length) { trouvees = refaite; publier(trouvees); }
+    }
     if (!trouvees.equipes.length) return trouvees;
     publier(trouvees, "équipement");
     const tEquipDebut = Date.now();
@@ -438,6 +469,7 @@ function apercuDe(trouvees, objectifs, cyclesMax) {
 }
 
 function apercuSansDoublon(vus, objectifs, cyclesMax) {
+  const gagnesAvant = objectifs.some((o) => o.noeud !== undefined);
   // 3 nœuds : listes plus courtes (combinaisons au cube), 2 nœuds : plus longues.
   const tous = vus.map((m) => [...m.values()].sort((a, b) => b.note - a.note));
   const listes = tous.map((l) => l.slice(0, vus.length > 2 ? 18 : 30));
@@ -454,7 +486,8 @@ function apercuSansDoublon(vus, objectifs, cyclesMax) {
       const note = choix.reduce((t, c) => t + (c ? c.note : 0), 0);
       const remplis = choix.filter(Boolean).length;
       // Étoiles, puis un nœud rempli (même perdu) plutôt que vide, puis nœuds gagnés, puis note.
-      const score = nbEt * 1e15 + remplis * 1e13 + gagnes * 1e11 + note;
+      // Arbitrage (3 Cavaliers) : tous les nœuds gagnés d'abord, puis les étoiles.
+      const score = (gagnesAvant ? gagnes * 1e17 : 0) + nbEt * 1e15 + remplis * 1e13 + gagnes * 1e11 + note;
       if (!best || score > best.score) best = { score, equipes: choix.slice(), etoiles: et, nb: nbEt };
       return;
     }

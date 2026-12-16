@@ -357,7 +357,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
     const ae = !res && auto && auto.equipes && auto.equipes[k];
     const memeEquipe = ae && ae.membres && ae.membres.every((id, j) => eq[k][j] === id);
     const resLigne = h("p", { class: "ligne-res" }, res && res.equipes && res.equipes[k] ? resumeMoitie(res.equipes[k])
-      : memeEquipe && ae.resultat ? (ae.resultat.victoire < 0.5 && !enPoints ? "défaite" : enPoints ? `${Math.round(ae.resultat.points.med).toLocaleString("fr-FR")} points` : `${ae.resultat.cycles.med} cycle${ae.resultat.cycles.med > 1 ? "s" : ""}`) : "");
+      : memeEquipe && ae.resultat ? (ae.resultat.victoire < 0.5 && !enPoints ? "défaite" : enPoints ? `${Math.round(ae.resultat.points.med).toLocaleString("fr-FR")} points` : (ae.resultat.cycles.med === 0 ? "victoire dès le 1er cycle" : `${ae.resultat.cycles.med} cycle${ae.resultat.cycles.med > 1 ? "s" : ""}`)) : "");
     resLigne.hidden = !resLigne.textContent;
     // Fin de la recherche automatique : cônes et reliques à mettre sur chaque perso, sous ses places.
     const fin = etat.finFiche && etat.finFiche[cle];
@@ -440,7 +440,16 @@ function fiche(ctx, D, saison, etage, redessiner) {
     bonus.length ? h("button", { type: "button", class: "btn btn-bonus", onclick: () => { popBonus.hidden = false; } }, "✦ Bonus de l'étage") : null,
     h("div", { class: "fiche-bonus" }, bonus),
     MODE === "arbitrage" && etage.cavaliers ? h("p", { class: "aide fiche-regle" }, "Comme en jeu : une équipe différente par Cavalier, aucun perso ne peut servir à deux Cavaliers. Le Roi se fait ensuite avec n'importe qui.") : null,
-    MODE === "arbitrage" && etage.boss ? h("p", { class: "aide fiche-regle" }, "Simulé avec les 3 Cavaliers battus. Sans eux, le Roi en échec garde de gros bonus de défense et de dégâts : bats d'abord les Cavaliers en jeu.") : null,
+    MODE === "arbitrage" && etage.boss ? (() => {
+      // Cavaliers battus ? D'après tes étoiles en jeu, sinon ta meilleure simulation des 3 Cavaliers.
+      const cavs = (saison.niveaux || []).filter((n) => !n.boss);
+      const jeu = cavs.map((c) => etoilesJeu(saison, c));
+      const best = meilleureSim(saison, { id: `${saison.id}-cavaliers` });
+      const battus = jeu.every(Boolean) ? jeu.every((x) => (x.etoiles || 0) > 0) : best && best.gagnes != null ? best.gagnes >= cavs.length : null;
+      return h("p", { class: `aide fiche-regle${battus === false ? " fiche-alerte" : ""}` }, battus === false
+        ? "Attention : un Cavalier n'est pas battu. En jeu, le Roi en échec garde alors de gros bonus de défense et de dégâts ; la simulation, elle, suppose les 3 Cavaliers battus."
+        : "Simulé avec les 3 Cavaliers battus (sinon le Roi en échec garde de gros bonus de défense et de dégâts).");
+    })() : null,
     h("h4", { class: "titre-objectifs" }, "Objectifs"),
     h("ul", { class: "fiche-objectifs" }, objectifs.map((o, i) => h("li", { class: `${et[i] ? "atteint" : ""}${o.special ? " obj-special" : ""}` },
       o.special ? h("span", { class: "obj-etoile obj-etoile4" }, etoileStellaire()) : h("span", { class: "obj-etoile" }, "✦"), o.texte))),

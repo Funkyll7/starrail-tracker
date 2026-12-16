@@ -1897,6 +1897,14 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - apercuSansDoublon : listes plus longues (18 par nœud à 3 nœuds, 30 à 2) et, si un nœud reste vide alors qu'il a des équipes, sa meilleure équipe compatible parmi toutes celles vues (étoiles recalculées). Cas vu sur les 3 Cavaliers : Cavalier (II) vide, ses meilleures équipes partageant des persos avec les deux autres.
 - Fiche : « victoire dès le 1er cycle » au lieu de « 0 cycle ».
 
+### 1.104.0 — Arbitrage : battre les 3 Cavaliers avant les étoiles (2026-12-16)
+- combinerEquipesMode : Arbitrage à plusieurs nœuds → chaque Cavalier gagné vaut 1e12 (plus que toutes les étoiles, 1e9 chacune) ; apercuSansDoublon idem (objectifs à `noeud`). Un Cavalier perdu = Roi renforcé en jeu.
+- calcul.js : après la vérification à 8 combats, si un nœud est perdu, jusqu'à 2 tours de recherches ciblées (reequilibrages, 6 s en rapide / 30 s en approfondie), vérification des nouvelles équipes, nouvelle répartition gardée seulement si elle gagne au moins autant de nœuds.
+- Meilleure simulation : nombre de nœuds gagnés gardé (`gagnes`) et prioritaire sur les étoiles dans meilleureQue.
+- Fiche du Roi : alerte rouge si un Cavalier n'est pas battu (étoiles en jeu, sinon meilleure simulation des 3 Cavaliers).
+- « victoire dès le 1er cycle » aussi pour le résultat automatique d'un nœud.
+- Constat (compte de test, rapide, 2 cœurs) : le Cavalier (II) n'est gagné qu'avec le noyau Loup argenté 999 / Aha / Yao Guang, aussi le seul gagnant du (I) ; l'équipe Phaénon gagne en essai mais perd sur 8 combats.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
