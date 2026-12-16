@@ -22,7 +22,7 @@ import { couvertureDe } from "./scenario.js";
 import { blocRevue, chargerFichePerso } from "./revue.js";
 import { panneauReglages } from "./reglages-joueur.js";
 import { arbreTraces, chargerArbres, chargerEx, chargerImgsEidolons, eclatsEidolons } from "./arbre-traces.js";
-import { chargerPersosJeu, aCompleter, possede as dejaPossede } from "../domain/groupes.js";
+import { chargerPersosJeu, aCompleter, corrigerAnciensAjouts, possede as dejaPossede } from "../domain/groupes.js";
 import { NOM_KIT, cle, kitPour, aDesStats, progression, panneauCourant, ajusterMineures, elevationsPossibles, elevationPour, NIVEAU_MAX_ELEVATION, croissanceCone } from "../domain/sim/profils.js";
 import { trouverCone, CONES, coneParId } from "../domain/sim/catalogue-cones.js";
 import { competencesNiveaux, NIVEAU_MAX_COMP } from "../domain/sim/eidolons.js";
@@ -90,7 +90,12 @@ export function rendrePersonnages(ctx, vue) {
     for (const x of manquants) grille.append(tuileAjout(ctx, x));
     if (!liste.length && !manquants.length) grille.append(h("p", { class: "vide" }, etat.persosPossedes && !persos.length ? "Aucun perso pour l'instant : décoche « Possédés seulement » pour les ajouter, ou importe-les depuis l'onglet Lier HoYoLAB." : "Aucun perso ne correspond."));
   };
-  chargerPersosJeu().then((l) => { jeu = l; remplir(); });
+  chargerPersosJeu().then((l) => {
+    jeu = l;
+    const corriges = corrigerAnciensAjouts(compte.personnages, l);
+    if (corriges.length) { compte.enregistrerPersos(corriges, "persos liés non lus"); return; } // le compte redessine la page
+    remplir();
+  });
   remplir();
   ajout(vue, outils, zoneImport, grille);
 }

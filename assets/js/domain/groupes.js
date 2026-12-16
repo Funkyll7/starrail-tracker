@@ -50,6 +50,22 @@ export function persoNonLu(x, niveau = 80) {
   return { ...p, eidolon: null, stats: {}, base: {}, nonLu: true };
 }
 
+/**
+ * Fiches de persos liés créées automatiquement par 1.98.0 (stats de base, E0, jamais importées) : elles passent
+ * « non lues » au lieu d'afficher un faux E0. Rend la liste des fiches modifiées.
+ */
+export function corrigerAnciensAjouts(personnages, jeu) {
+  const out = [];
+  for (const p of Object.values(personnages)) {
+    if (!p.gameId || p.nonLu || p.importeLe || p.source !== "manuel" || !GROUPES.some((g) => g.includes(idGroupe(p.gameId)))) continue;
+    const s = p.stats || {};
+    if (!(s.cr === 5 && s.cd === 50 && !p.cone && (p.eidolon === 0 || p.eidolon == null))) continue;
+    const x = jeu.find((y) => y.gameId === idGroupe(p.gameId));
+    out.push({ ...p, ...(x ? { nom: x.nom } : {}), eidolon: null, stats: {}, base: {}, nonLu: true });
+  }
+  return out;
+}
+
 /** Le compte a-t-il déjà ce perso du jeu ? (id du jeu, Pionnière comprise, id ou kit). */
 export function possede(personnages, x) {
   return Object.values(personnages).some((p) => (p.gameId && idGroupe(p.gameId) === x.gameId) || p.id === x.kit || (x.kit && p.kit === x.kit) || p.id === cle(x.nom));

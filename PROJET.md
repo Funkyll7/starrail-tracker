@@ -1824,6 +1824,11 @@ Demandes du joueur : icône « non lu » et ni stats, ni eidolons, ni traces sur
 - Après l'import : ligne « March 7th (Préservation) : lue, E… / pas renvoyée par HoYoLAB » pour chacune ; liste des Voies du Pionnier (une Voie « non lue » n'est plus présentée comme importée).
 - Limite : une March 7th ajoutée avant 1.98.1 (fusion par le nom) ou par 1.98.0 garde son E0 tant que HoYoLAB ne la renvoie pas ; un nouvel import la corrige si elle est renvoyée.
 
+### 1.98.4 — anciennes fiches liées passées « non lues » (2026-12-16)
+- Capture du joueur après import : « March 7th (Chasse) » E6 (lue), « March 7th » E0 = fiche de March 7th Préservation créée par 1.98.0 (stats de base, E0), jamais mise à jour → HoYoLAB ne l'a apparemment pas renvoyée.
+- `corrigerAnciensAjouts` (groupes.js), à l'ouverture de Personnages : une fiche de perso lié (March 7th, Pionnier) source « manuel », jamais importée, sans cône, taux CRIT 5 % / DGT CRIT 50 % et E0 → « non lue » (stats, base et eidolon vidés, nom du kit). Une fiche saisie ou complétée à la main n'est pas touchée.
+- À confirmer avec le joueur : la ligne « March 7th (Préservation) : … » affichée après l'import (renvoyée ou non par HoYoLAB).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
