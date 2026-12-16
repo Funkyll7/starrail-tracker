@@ -1884,6 +1884,9 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 ### 1.102.4 — Emplacement de la 4e étoile toujours visible (2026-12-16)
 - Carte des étages (Mémoire du chaos, Fiction pure) et difficultés des Fantômes : le dernier étage montre toujours l'emplacement de la 4e étoile Stellaire (étoile officielle grisée si non obtenue, allumée d'après l'import HoYoLAB ou la simulation stellaire), même interrupteur Stellaire éteint.
 
+### 1.102.5 — 4e étoile alignée (2026-12-16)
+- Étoiles des cristaux / oiseaux : alignées au centre verticalement, groupe de 4 recentré sous le numéro, l'étoile officielle ne rétrécit plus (flex: none) dans les cristaux agrandis.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

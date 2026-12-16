@@ -1,10 +1,17 @@
 {
-  "version": "1.102.4",
+  "version": "1.102.5",
   "date": "2026-12-16",
   "notes": [
-    "L'emplacement de la 4e étoile est toujours visible sur le dernier étage"
+    "4e étoile bien alignée avec les autres"
   ],
   "historique": [
+    {
+      "version": "1.102.5",
+      "date": "2026-12-16",
+      "notes": [
+        "4e étoile bien alignée avec les autres"
+      ]
+    },
     {
       "version": "1.102.4",
       "date": "2026-12-16",
