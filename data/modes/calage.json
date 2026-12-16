@@ -6,7 +6,7 @@
  "parMode": {
   "ombre": 1.1,
   "chaos": 1.25,
-  "fiction": 1,
+  "fiction": 0.8,
   "arbitrage": 3
  },
  "historique": [
@@ -41,6 +41,23 @@
    "de": 1.25,
    "a": 1,
    "raison": "Revue du mode Fiction pure : +3 valeur de combat par ennemi touché (Délire / Fan), Aha et Trêve des combats pour toutes les équipes Fever, comidégâts du tour supplémentaire à 50 %. À F = 1 : 116 009 (réel 91 640) avec la Trêve à 3,5 par instance (paramètre du jeu non légendé, à mesurer en jeu), 77 036 sans. Facteur ramené à 1 en attendant la mesure."
+  },
+  {
+   "date": "2026-12-16",
+   "mode": "fiction",
+   "de": 1,
+   "a": 0.8,
+   "raison": "Le joueur constate une forte surestimation de la Fiction pure ; écart mesuré le 2026-12-14 à F = 1 : 116 009 simulés pour 91 640 réels (+27 %). Facteur ramené à 0,8 en attendant la comparaison nœud par nœud (bouton « Les simuler pour comparer » de la fiche, équipes importées de HoYoLAB)."
+  },
+  {
+   "date": "2026-12-16",
+   "mode": "ombre",
+   "constat": "Brouillard du néant du navigateur, difficulté 4 stellaire, équipes identiques en jeu et en simulation : simulé 3 745 / 2 874 / 3 620, réel 3 862 / 2 586 / 2 709. Nœud 3 (Chevalier d'argent de la galanterie vertueuse) très surestimé (boss tué en ≈ 380 VA simulées contre ≈ 1 290 en jeu), nœud 2 un peu, nœud 1 un peu sous-estimé : écart propre au boss, pas un facteur global. Facteur inchangé."
+  },
+  {
+   "date": "2026-12-16",
+   "mode": "arbitrage",
+   "constat": "Niveau caché, équipes réelles (compte de base) à F = 3 : Cav I 0 cycle (réel ≤ 2), Cav II Achéron / Kafka / Gallagher / Black Swan perd au 6e cycle à 76-87 % des PV (réel : victoire en 5-6 cycles), même sans Écailles ; Cav III 4 cycles (réel 5-6), Échec et mat 0 (réel 2). Cav II sous-estimé, le reste surestimé : pas de facteur global qui colle. Facteur inchangé."
   }
  ]
 }

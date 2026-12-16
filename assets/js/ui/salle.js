@@ -228,7 +228,16 @@ function blocPerfs(ctx, saison, etage, stell, eq, redessiner) {
     ctx.compte.enregistrerEtoilesJeu([{ cle: cleNiveau(MODE, saison.id, etage.id, MODE === "arbitrage" && stell), val: { ...(j || {}), etoiles: n, extra: (j && j.extra) || 0, date: new Date().toISOString().slice(0, 10), source: "manuel" } }]);
     redessiner();
   };
-  return h("div", { class: "fiche-perfs" },
+  // Équipes jouées en jeu (import HoYoLAB) : les replacer et les simuler pour comparer au score réel.
+  const idDuJeu = (gid) => { const p = ctx.compte && ctx.compte.listePersos().find((x) => String(x.gameId) === String(gid)); return p ? p.id : null; };
+  const noeudsJeu = j && Array.isArray(j.noeuds) && j.noeuds.length === eq.length ? j.noeuds : null;
+  const ligneJeu = noeudsJeu ? h("p", { class: "aide" }, h("b", {}, "Tes équipes en jeu : "),
+    noeudsJeu.map((n, k) => `N${k + 1} ${n.ids.map((g) => { const id = idDuJeu(g); return id ? nom(id) : `#${g}`; }).join(", ")}${n.score != null ? ` → ${Number(n.score).toLocaleString("fr-FR")}` : n.cycles != null ? ` → ${n.cycles} cycles` : ""}`).join(" | "), " ",
+    h("button", { type: "button", class: "btn btn-mini", onclick: () => {
+      noeudsJeu.forEach((n, k) => { eq[k] = [0, 1, 2, 3].map((i) => idDuJeu(n.ids[i]) || null); });
+      etat.place = null; etat.comparerJeu = true; redessiner();
+    } }, "Les simuler pour comparer")) : null;
+  return h("div", { class: "fiche-perfs" }, ligneJeu,
     h("p", {}, h("b", {}, "En jeu : "),
       // Étoiles cliquables : réglage à la main (Mémoires de Xianzhou / Belobog, absentes de HoYoLAB, ou correction).
       h("span", { class: "etoiles-jeu", role: "group", "aria-label": "Étoiles obtenues en jeu" }, [1, 2, 3].map((n) => h("button", { type: "button", class: `etoile-jeu${j && (j.etoiles || 0) >= n ? " on" : ""}`, title: `${n} étoile${n > 1 ? "s" : ""} en jeu`,
@@ -358,6 +367,13 @@ function fiche(ctx, D, saison, etage, redessiner) {
     const memeEquipe = ae && ae.membres && ae.membres.every((id, j) => eq[k][j] === id);
     const resLigne = h("p", { class: "ligne-res" }, res && res.equipes && res.equipes[k] ? resumeMoitie(res.equipes[k])
       : memeEquipe && ae.resultat ? (ae.resultat.victoire < 0.5 && !enPoints ? "défaite" : enPoints ? `${Math.round(ae.resultat.points.med).toLocaleString("fr-FR")} points` : (ae.resultat.cycles.med === 0 ? "victoire dès le 1er cycle" : `${ae.resultat.cycles.med} cycle${ae.resultat.cycles.med > 1 ? "s" : ""}`)) : "");
+    // Écart avec le jeu : même équipe que celle jouée en jeu (import HoYoLAB) → score réel à côté du simulé.
+    const jN = (etoilesJeu(saison, etage, MODE === "arbitrage" && stell) || {}).noeuds;
+    const nJ = jN && jN.length === parties.length ? jN[k] : null;
+    if (res && res.equipes && res.equipes[k] && nJ && enPoints && nJ.score != null) {
+      const sim = res.equipes[k].points.med;
+      resLigne.append(h("b", { class: "ecart-jeu" }, ` · jeu ${Number(nJ.score).toLocaleString("fr-FR")} (simulé ${sim >= nJ.score ? "+" : ""}${Math.round(((sim - nJ.score) / Math.max(1, nJ.score)) * 100)} %)`));
+    }
     resLigne.hidden = !resLigne.textContent;
     // Fin de la recherche automatique : cônes et reliques à mettre sur chaque perso, sous ses places.
     const fin = etat.finFiche && etat.finFiche[cle];
@@ -408,6 +424,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
 
   const complet = eq.every((r) => r.every(Boolean));
   const btnSim = h("button", { type: "button", class: "btn btn-primaire", disabled: !complet || !compte }, "Tester mes équipes");
+  if (etat.comparerJeu) { etat.comparerJeu = false; if (complet && compte) setTimeout(() => btnSim.click(), 0); }
   btnSim.onclick = async () => {
     btnSim.disabled = true;
     btnSim.textContent = "Simulation…";

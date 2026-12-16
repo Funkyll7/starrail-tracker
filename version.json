@@ -1,10 +1,17 @@
 {
-  "version": "1.104.0",
+  "version": "1.105.0",
   "date": "2026-12-16",
   "notes": [
-    "Arbitrage : la recherche cherche d'abord à battre les 3 Cavaliers, puis le maximum d'étoiles"
+    "Compare la simulation à tes vraies runs ; Fiction pure moins optimiste"
   ],
   "historique": [
+    {
+      "version": "1.105.0",
+      "date": "2026-12-16",
+      "notes": [
+        "Compare la simulation à tes vraies runs ; Fiction pure moins optimiste"
+      ]
+    },
     {
       "version": "1.104.0",
       "date": "2026-12-16",

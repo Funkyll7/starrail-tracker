@@ -60,7 +60,8 @@ export function etoilesDepuisHoyolab(mode, data, saisons) {
         if (!m || !(m.has_challenge_record ?? true)) return;
         const t = idx.get(String(m.maze_id)) || (saison && cav[i] ? { saison, etage: cav[i] } : null);
         if (!t) return;
-        sortie.push({ cle: cleNiveau(mode, t.saison.id, t.etage.id), val: { etoiles: Number(m.star_num) || 0, extra: 0, cycles: Number(m.round_num) || null, date, source: "hoyolab" } });
+        sortie.push({ cle: cleNiveau(mode, t.saison.id, t.etage.id), val: { etoiles: Number(m.star_num) || 0, extra: 0, cycles: Number(m.round_num) || null,
+          ...((m.avatars || []).length ? { noeuds: [{ ids: m.avatars.map((a) => String(a.id)), cycles: Number(m.round_num) || null }] } : {}), date, source: "hoyolab" } });
       });
       const b = rec.boss_record;
       if (b && (b.has_challenge_record ?? true)) {
@@ -83,10 +84,13 @@ export function etoilesDepuisHoyolab(mode, data, saisons) {
       if (e) t = { saison: saisonAnnoncee, etage: e };
     }
     if (!t) continue;
+    // Équipes jouées en jeu (ids du jeu) et score de chaque nœud : pour rejouer exactement la run dans le simulateur.
+    const noeuds = ["node_1", "node_2", "node_3"].filter((k) => f[k] && (f[k].avatars || []).length)
+      .map((k) => ({ ids: f[k].avatars.map((a) => String(a.id)), score: f[k].score != null ? Number(f[k].score) : null, bonus: (f[k].buff && (f[k].buff.name_mi18n || f[k].buff.name)) || null }));
     const points = enPoints(mode) ? ["node_1", "node_2", "node_3"].reduce((s, k) => s + (f[k] && Number(f[k].score) ? Number(f[k].score) : 0), 0) : null;
     sortie.push({ cle: cleNiveau(mode, t.saison.id, t.etage.id), val: {
       etoiles: Number(f.star_num) || 0, extra: Number(f.extra_star_num) || 0, tierce: !!f.is_tierce,
-      ...(enPoints(mode) ? { points } : { cycles: Number(f.round_num) || null }), date, source: "hoyolab" } });
+      ...(enPoints(mode) ? { points } : { cycles: Number(f.round_num) || null }), ...(noeuds.length ? { noeuds } : {}), date, source: "hoyolab" } });
   }
   return sortie;
 }

@@ -1905,6 +1905,10 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - « victoire dès le 1er cycle » aussi pour le résultat automatique d'un nœud.
 - Constat (compte de test, rapide, 2 cœurs) : le Cavalier (II) n'est gagné qu'avec le noyau Loup argenté 999 / Aha / Yao Guang, aussi le seul gagnant du (I) ; l'équipe Phaénon gagne en essai mais perd sur 8 combats.
 
+### 1.105.0 — Comparer la simulation aux runs du jeu ; Fiction pure recalée (2026-12-16)
+- Import HoYoLAB des étoiles : chaque nœud garde l'équipe jouée (ids du jeu) et son score (Fiction pure, Fantômes) ou ses cycles (Arbitrage). Fiche : « Tes équipes en jeu » + bouton « Les simuler pour comparer » (replace les équipes et lance « Tester mes équipes ») ; chaque nœud affiche alors « jeu X (simulé ±N %) ».
+- Calage : Fiction pure ×1 → ×0,8 (+27 % mesuré). Constats consignés dans calage.json (historique) : Fantômes 3023 stellaire, nœud 3 très surestimé ; Arbitrage Niveau caché, Cav II sous-estimé (Achéron perd à 76-87 %), Cav III et Roi surestimés. Pas de facteur global qui colle : à recaler nœud par nœud avec les comparaisons.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
