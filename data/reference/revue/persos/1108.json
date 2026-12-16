@@ -33,9 +33,9 @@
       "groupe": "Compétences",
       "titre": "Compétence — Amour rebondissant",
       "jeu": "DGT de vent 56% de l'ATQ sur un ennemi, puis 4 instances supplémentaires de 56% sur des ennemis aléatoires. Énergie +6. Robustesse affichée 10. Coûte 1 PC.",
-      "sim": "KITS.sampo.turn : 5 coups de nv(0,56, BPSkill) (le 1er sur le boss), robustesse 5 par coup, jet de Faille à chaque coup, +30 énergie.",
-      "statut": "faux",
-      "note": "Énergie : +30 dans le code, +6 dans le jeu (SPBase 6). Robustesse : 25 au total contre 10 affichés (à confirmer coup par coup).",
+      "sim": "KITS.sampo.turn : 5 coups de nv(0,56, BPSkill), robustesse 10 au 1er coup puis 5 par rebond, jet de Faille à chaque coup, +30 énergie (5 × SPBase 6).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-16 (données du jeu) : robustesse 5 par coup → 10 puis 5 ×4 (Avatar_Sampo_00_Skill02_Phase02 / FireBullet_Ability : Stance_One puis ×0,5 ; ShowStanceList 110802 [30,0,0])",
       "source": "AvatarSkillConfig 110802 (SPBase 6, StanceDamageDisplay 10)",
       "params": [
         {
