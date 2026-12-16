@@ -1794,6 +1794,11 @@ Demande du joueur : récupérer les cookies sans copier-coller. Un site ne peut 
 - Signalé par le joueur : « Lire mes persos » ne lisait pas stats, eidolons, cônes… (il ne faisait que compter). → « Importer mes persos » : assets/js/domain/hoyolab.js `convertirHoyolab()` convertit avatar/info au format de l'import de vitrine (convertirPerso de mihomo.js) : niveau, eidolons (rank), cône (equip : id, nom, superposition, niveau), reliques et ornements (pos, set d'après l'id de pièce → data/reference/sets.json, stat principale, sous-stats et nombre de jets), traces (skills.point_id → arbre), panneau = valeurs finales `properties` (noms français de `property_info`, « % » → stats en pourcentage). Puis fusion comme la vitrine (fusionImport / retrouver). Stats au nom non reconnu : ignorées et listées, jamais inventées.
 - Format HoYoLAB écrit d'après les modèles de genshin.py, pas encore vu en vrai : à vérifier sur le premier import du joueur.
 
+### 1.97.0 — tous les persos du jeu ajoutables à la main (2026-12-16)
+Demande du joueur : pour les nouveaux comptes, tous les persos cliquables et ajoutables à la main, comme les cônes.
+- Personnages : interrupteur « Possédés seulement » (décoché d'office si le compte n'a aucun perso). Décoché, la grille montre aussi les persos du jeu absents du compte (data/reference/persos.json, 94 entrées : Pionnier une fois par Voie, ids pairs 80xx écartés, nom du kit à la place de {NICKNAME}), grisés avec un « + ».
+- Clic : le perso est ajouté (niveau 80, E0, sans cône ; stats = stats de base du jeu au niveau 80, taux CRIT 5 %, DGT CRIT 50 %) puis sa fiche s'ouvre pour régler eidolon, niveau, cône et stats. Reconnu comme déjà possédé par gameId, id ou kit.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

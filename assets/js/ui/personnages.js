@@ -22,12 +22,40 @@ import { couvertureDe } from "./scenario.js";
 import { blocRevue, chargerFichePerso } from "./revue.js";
 import { panneauReglages } from "./reglages-joueur.js";
 import { arbreTraces, chargerArbres, chargerEx, chargerImgsEidolons, eclatsEidolons } from "./arbre-traces.js";
-import { NOM_KIT, cle, aDesStats, progression, panneauCourant, ajusterMineures, elevationsPossibles, elevationPour, NIVEAU_MAX_ELEVATION, croissanceCone } from "../domain/sim/profils.js";
+import { NOM_KIT, cle, kitPour, aDesStats, progression, panneauCourant, ajusterMineures, elevationsPossibles, elevationPour, NIVEAU_MAX_ELEVATION, croissanceCone } from "../domain/sim/profils.js";
 import { trouverCone, CONES, coneParId } from "../domain/sim/catalogue-cones.js";
 import { competencesNiveaux, NIVEAU_MAX_COMP } from "../domain/sim/eidolons.js";
 import { listeBuilds, statsSansSets, copierBuild, CHAMPS_BUILD } from "../domain/sim/builds.js";
 import { CAVERNES, PLANAIRES, TYPES_2P, lireConfig, configVersSets, libelleConfig } from "../domain/sim/sets.js";
-const etat = { vue: "persos", filtre: "", element: "", importOuvert: false, voieCone: "", possedes: false };
+const etat = { vue: "persos", filtre: "", element: "", importOuvert: false, voieCone: "", possedes: false, persosPossedes: null };
+
+/* Tous les persos du jeu (data/reference/persos.json), pour les ajouter à la main comme les cônes. */
+const ELEM_JEU = { Fire: "fire", Ice: "ice", Imaginary: "imag", Physical: "phys", Quantum: "quantum", Thunder: "lightning", Wind: "wind" };
+const VOIE_JEU = { Warrior: "Destruction", Rogue: "Chasse", Mage: "Érudition", Shaman: "Harmonie", Warlock: "Nihilité", Knight: "Préservation", Priest: "Abondance", Memory: "Souvenir", Elation: "Allégresse" };
+let persosJeu = null;
+function chargerPersosJeu() {
+  if (!persosJeu) persosJeu = fetch("data/reference/persos.json").then((r) => r.json()).then((d) => Object.values(d.persos || {})
+    // Pionnier : une entrée par Voie (les ids pairs sont la Pionnière, même kit).
+    .filter((x) => !(Number(x.id) >= 8000 && Number(x.id) % 2 === 0))
+    .map((x) => {
+      const gameId = Number(x.id);
+      const kit = kitPour({ nom: x.nom, gameId });
+      const nom = /\{NICKNAME\}/.test(x.nom) ? (NOM_KIT[kit] || "Pionnier") : x.nom;
+      return { gameId, kit, nom, rarete: x.rarete, element: ELEM_JEU[x.element] || null, voie: VOIE_JEU[x.voie] || x.voie, base80: x.base80 || {} };
+    })).catch(() => []);
+  return persosJeu;
+}
+
+/** Nouveau perso ajouté à la main : niveau 80, E0, stats de base du jeu (panneau sans cône ni reliques, à compléter). */
+function nouveauPerso(x) {
+  const b = x.base80 || {};
+  return {
+    id: x.kit || cle(x.nom), gameId: x.gameId, nom: x.nom, kit: x.kit, element: x.element, voie: x.voie, rarete: x.rarete,
+    niveau: 80, eidolon: 0, cone: null, sets: [], source: "manuel", notes: "",
+    stats: { hp: Math.round(b.hp || 0), atk: Math.round(b.atk || 0), def: Math.round(b.def || 0), spd: b.spd || 0, cr: 5, cd: 50, dmg: 0, brk: 0, err: 0, ehr: 0, res: 0, elation: 0 },
+    base: { hp: b.hp || 0, atk: b.atk || 0, def: b.def || 0, spd: b.spd || 0 },
+  };
+}
 
 let conesJeu = null;
 function chargerCones() {
@@ -68,17 +96,27 @@ export function rendrePersonnages(ctx, vue) {
     ajout(vue, h("section", { class: "outils-persos" }, seg), inventaireCones(ctx));
     return;
   }
-  const outils = h("section", { class: "outils-persos" }, seg, filtresEl, h("span", { class: "espace" }), recherche,
+  // Compte vide : tous les persos du jeu d'office ; sinon les persos possédés (interrupteur).
+  if (etat.persosPossedes === null) etat.persosPossedes = persos.length > 0;
+  const seulement = h("label", { class: "interrupteur" }, h("input", { type: "checkbox", checked: etat.persosPossedes, onchange: (e) => { etat.persosPossedes = e.target.checked; remplir(); } }), " Possédés seulement");
+  const outils = h("section", { class: "outils-persos" }, seg, filtresEl, h("span", { class: "espace" }), seulement, recherche,
     h("button", { type: "button", class: "btn btn-primaire", onclick: () => { etat.importOuvert = !etat.importOuvert; zoneImport.hidden = !etat.importOuvert; } }, "Importer la vitrine"),
     h("button", { type: "button", class: "btn", onclick: () => editerPerso(ctx, null) }, "+ Ajouter"));
   const grille = h("div", { class: "grille-tuiles" });
+  let jeu = [];
   const remplir = () => {
     vider(grille);
     const f = cle(etat.filtre);
-    const liste = persos.filter((p) => (!f || cle(p.nom).includes(f)) && (!etat.element || p.element === etat.element));
-    if (!liste.length) grille.append(h("p", { class: "vide" }, "Aucun perso ne correspond."));
+    const garde = (p) => (!f || cle(p.nom).includes(f)) && (!etat.element || p.element === etat.element);
+    const liste = persos.filter(garde);
     for (const p of liste) grille.append(tuilePerso(ctx, p, liste));
+    // Persos du jeu pas encore dans le compte : grisés, un clic les ajoute (puis ouvre leur fiche).
+    const manquants = etat.persosPossedes ? [] : jeu.filter((x) => garde(x) && !persos.some((p) => (p.gameId && p.gameId === x.gameId) || p.id === x.kit || p.id === cle(x.nom) || (x.kit && p.kit === x.kit)))
+      .sort((a, b) => (b.rarete - a.rarete) || a.nom.localeCompare(b.nom, "fr"));
+    for (const x of manquants) grille.append(tuileAjout(ctx, x));
+    if (!liste.length && !manquants.length) grille.append(h("p", { class: "vide" }, etat.persosPossedes && !persos.length ? "Aucun perso pour l'instant : décoche « Possédés seulement » pour les ajouter, ou importe-les depuis l'onglet Lier HoYoLAB." : "Aucun perso ne correspond."));
   };
+  chargerPersosJeu().then((l) => { jeu = l; remplir(); });
   remplir();
   ajout(vue, outils, zoneImport, grille);
 }
@@ -147,6 +185,22 @@ function inventaireCones(ctx) {
     grille);
 }
 
+
+/** Perso du jeu pas encore dans le compte : un clic l'ajoute (niveau 80, E0, stats de base) et ouvre sa fiche. */
+function tuileAjout(ctx, x) {
+  return h("button", { type: "button", class: `tuile tuile-ajout ${rarete(x.rarete)}`, title: `Ajouter ${x.nom}`,
+    onclick: () => {
+      const p = nouveauPerso(x);
+      ctx.compte.enregistrerPerso(p);
+      toast(`${x.nom} ajouté : règle son eidolon, son niveau et ses stats dans sa fiche.`, "ok");
+      ouvrirFiche(ctx, p.id, "details");
+    } },
+    h("span", { class: "tuile-portrait" },
+      imgPerso({ gameId: x.gameId, nom: x.nom }, "icon", "tuile-img"),
+      x.element ? h("span", { class: "tuile-el" }, imgElement(x.element) || pastilleElement(x.element)) : null,
+      h("span", { class: "tuile-plus", "aria-hidden": "true" }, "+")),
+    h("span", { class: "tuile-nom" }, x.nom));
+}
 
 function tuilePerso(ctx, p, liste) {
   return h("button", { type: "button", class: `tuile ${rarete(p.rarete)}`, onclick: () => ouvrirFiche(ctx, p.id, "details", liste.map((x) => x.id)), title: p.nom },
