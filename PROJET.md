@@ -1893,6 +1893,10 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Fiche du Roi : rappel « simulé avec les 3 Cavaliers battus ».
 - calcul.js : moins de cœurs que de tâches → chaque vague de tâches a sa part du temps (le 3e nœud n'attend plus toute la recherche). Test 2 cœurs : 3 Cavaliers remplis à 20 %, 9 objectifs, 12 persos équipés.
 
+### 1.103.1 — Aperçu : plus de nœud vide quand ses équipes sont prises ailleurs (2026-12-16)
+- apercuSansDoublon : listes plus longues (18 par nœud à 3 nœuds, 30 à 2) et, si un nœud reste vide alors qu'il a des équipes, sa meilleure équipe compatible parmi toutes celles vues (étoiles recalculées). Cas vu sur les 3 Cavaliers : Cavalier (II) vide, ses meilleures équipes partageant des persos avec les deux autres.
+- Fiche : « victoire dès le 1er cycle » au lieu de « 0 cycle ».
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

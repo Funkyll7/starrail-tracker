@@ -388,7 +388,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
     eq[k] = [0, 1, 2, 3].map((j) => membres[j] || null);
     vider(zones[k].places).append(...placesDe(k));
     if (est) {
-      zones[k].resLigne.textContent = est.victoire >= 0.5 ? (enPoints ? `${Math.round(est.points).toLocaleString("fr-FR")} points` : `${est.cycles} cycle${est.cycles > 1 ? "s" : ""}`) : "défaite";
+      zones[k].resLigne.textContent = est.victoire >= 0.5 ? (enPoints ? `${Math.round(est.points).toLocaleString("fr-FR")} points` : (est.cycles === 0 ? "victoire dès le 1er cycle" : `${est.cycles} cycle${est.cycles > 1 ? "s" : ""}`)) : "défaite";
       zones[k].resLigne.hidden = false;
     }
   };

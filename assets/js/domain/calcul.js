@@ -438,7 +438,9 @@ function apercuDe(trouvees, objectifs, cyclesMax) {
 }
 
 function apercuSansDoublon(vus, objectifs, cyclesMax) {
-  const listes = vus.map((m) => [...m.values()].sort((a, b) => b.note - a.note).slice(0, 10));
+  // 3 nœuds : listes plus courtes (combinaisons au cube), 2 nœuds : plus longues.
+  const tous = vus.map((m) => [...m.values()].sort((a, b) => b.note - a.note));
+  const listes = tous.map((l) => l.slice(0, vus.length > 2 ? 18 : 30));
   let best = null;
   const choix = [];
   const pris = new Set();
@@ -466,7 +468,16 @@ function apercuSansDoublon(vus, objectifs, cyclesMax) {
   };
   rec(0);
   if (!best) return null;
+  // Nœud resté vide alors qu'il a des équipes (toutes ses meilleures prennent des persos des autres nœuds) :
+  // sa meilleure équipe compatible parmi TOUTES celles vues, pour ne pas montrer de places vides.
+  best.equipes.forEach((c, k) => {
+    if (c || !tous[k].length) return;
+    const pris2 = new Set(best.equipes.flatMap((x) => (x ? x.membres : [])));
+    const ok = tous[k].find((x) => !x.membres.some((m) => pris2.has(m)));
+    if (ok) best.equipes[k] = ok;
+  });
   const ests = best.equipes.map((c) => (c ? c.est : null));
+  if (ests.every(Boolean)) { best.etoiles = etoilesDe(objectifs, ests, cyclesMax); best.nb = best.etoiles.filter(Boolean).length; }
   return {
     equipes: best.equipes.map((c, k) => (c ? { k, membres: c.membres, est: c.est } : { k, membres: null })),
     etoiles: best.etoiles, nbEtoiles: best.nb, max: objectifs.length,

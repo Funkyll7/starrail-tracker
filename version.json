@@ -1,10 +1,17 @@
 {
-  "version": "1.103.0",
+  "version": "1.103.1",
   "date": "2026-12-16",
   "notes": [
-    "Arbitrage : les 3 Cavaliers se préparent ensemble, sans réutiliser un perso"
+    "Pendant la recherche, plus de Cavalier laissé vide"
   ],
   "historique": [
+    {
+      "version": "1.103.1",
+      "date": "2026-12-16",
+      "notes": [
+        "Pendant la recherche, plus de Cavalier laissé vide"
+      ]
+    },
     {
       "version": "1.103.0",
       "date": "2026-12-16",
