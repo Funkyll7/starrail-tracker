@@ -41,8 +41,8 @@
       "titre": "Compétence — Gate of Babylon",
       "jeu": "Reconnaissance du roi : DÉF ignorée +30 % 3 tours. 280 % de l'ATQ sur la cible, 140 % sur les adjacents. Seule compétence utilisable en Curiosité ; remet l'Intérêt à 0.",
       "sim": "En Curiosité (avec PC) : −1 PC, buffs.roi = 3 (+1), hit(ATQ × 2,8, adjacents × 0,5, DÉF −30 %), Intérêt remis à 0 (VIT retirée), énergie +30 (+40 à E1).",
-      "statut": "exact",
-      "note": "Corrigé le 2026-12-15 : E2 (multiplicateur +100 % / +50 %) et E1 (+40 énergie, ATQ +60 %) ajoutés.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : la compétence ne coûte plus de PC (AvatarSkillConfigLD 150902 BPNeed −1 ; avant : 1 PC et attaque normale si aucun PC).",
       "source": "texte du jeu",
       "params": [
         {

@@ -34,9 +34,9 @@
       "groupe": "Compétences",
       "titre": "Compétence — Décadence du faux crépuscule",
       "jeu": "90 % de l'ATQ en DGT de vent à la cible et aux adjacentes (niv. 10/10 ; 112,5 % au niv. 15 avec E3), 100 % de chances de base de réduire leur DÉF de 20,8 % pendant 3 tours (23,8 % au niv. 15). (Version de base : en plus 1 cumul d'Arcanes à 100 %.) Coûte 1 point. Énergie : 30. Robustesse : 20 sur la cible, 10 sur les adjacentes.",
-      "sim": "hit(ATQ × nv(0,9, BPSkill), vent, boss + bras gauche + bras droit à 100 %, 10 de robustesse chacun), +30 énergie, g.bsDef = 3 : DÉF du boss −20,8 % (traitée comme PÉN de DÉF, l. 1086), Rêve flétri +1 pour Achéron.",
+      "sim": "hit(ATQ × nv(0,9, BPSkill), vent, boss à 20 de robustesse + bras gauche et droit à 10), +30 énergie, g.bsDef = 3 : DÉF du boss −20,8 % (traitée comme PÉN de DÉF), Rêve flétri +1 pour Achéron.",
       "statut": "approche",
-      "note": "La cible principale perd 10 de robustesse au lieu de 20. La DÉF réduite est comptée en tours de Cygne noir (décrément à chaque fin de son tour), pas en tours de l'ennemi. Réussite supposée à 100 % (RÉS aux effets non testée).",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse 10 → 20 sur la cible (AvatarSkillConfig 1130702 ShowStanceList [60, 0, 30]) ; 10 sur les adjacents.",
       "source": "texte du jeu + AvatarSkillConfig 130702",
       "params": [
         {
@@ -231,7 +231,7 @@
       "jeu": "RÉS aux effets des ennemis sous Épiphanie −10 %. Cygne noir récupère 8 d'énergie au début de leur tour et à leur élimination (1 fois par Épiphanie).",
       "sim": "bossTurn l. 1836 : +8 énergie, une fois par Épiphanie (g.bsE4).",
       "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : RÉS aux effets −10 % sous Épiphanie appliquée dans resEffetsDe() (chances d'Arcanes). Reste : énergie à l'élimination (aucun ennemi vaincu en boss).",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : RÉS aux effets −10 % → −20 % en version renforcée (AvatarRankConfigLD 1130704 Param [0.2, 8]). Énergie 8 inchangée. E2 (Param [1, 30]) et E6 (Param [1, 0.65, 1, 30]) de la version renforcée : texte non lu, E6 garde les 50 % du kit d'origine.",
       "source": "texte du jeu"
     },
     {

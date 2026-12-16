@@ -250,7 +250,7 @@
       "jeu": "Quand le Maître utilise son ATQ normale ou sa compétence pour attaquer un ennemi, March lance un suivi imaginaire de 60 % de son ATQ sur la cible principale, déclenche l'effet de la Voie du Maître et gagne 1 charge. Une fois par tour.",
       "sim": "battle.js ligne 1457 (dans hit) : si E(mc, 2), kind basic ou skill du Maître, e2Tour faux, pas déjà en cours : marchFrappe(0.6, kind fua, attack: false) puis marchCharge(+1). e2Tour est remis à faux à la fin de chaque tour de March.",
       "statut": "approche",
-      "note": "« Une fois par tour » est compté par tour de March, pas par tour du Maître. Robustesse du suivi : 5 ou 10 (valeur du jeu non trouvée).",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : +5 énergie ajoutés à chaque suivi d'E2 (Avatar_Mar_7th_10_Rank02_Insert_Phase02 : ModifySPNew 0,4 + 0,6 × valeur ; AvatarRankConfig 122402 Param [0.6, 5, 1, 15]). Une fois par tour compté par tour de March. Robustesse du suivi : 5 (15 affichés).",
       "source": "texte du jeu",
       "params": [
         {

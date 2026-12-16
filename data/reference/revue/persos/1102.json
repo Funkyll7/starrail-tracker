@@ -271,16 +271,16 @@
       "cle": "e6",
       "groupe": "Eidolons",
       "titre": "E6 — Ébranlements éclatants",
-      "jeu": "Après l'ultime, applique Volée de papillons 1 tour à la cible : chaque attaque subie ajoute des DGT quantiques de 15 % des DGT de l'ultime (le talent ne se déclenche pas sur ces DGT).",
-      "sim": "s.g.papillons = 1 après l'ultime, papillonsDgt = 15 % des DGT de l'ultime ; chaque attaque sur le boss en retire autant (l. 1313-1314) ; compte à rebours à chaque tour du boss.",
+      "jeu": "Après l'ultime, applique Volée de papillons 3 tours (1 en version d'origine) à la cible : chaque attaque subie ajoute des DGT quantiques de 30 % (15 % d'origine) des DGT de l'ultime (le talent ne se déclenche pas sur ces DGT).",
+      "sim": "s.g.papillons = 3 tours (version renforcée ; 1 en version d'origine) après l'ultime, papillonsDgt = 30 % (15 % d'origine) des DGT de l'ultime ; chaque attaque sur le boss en retire autant ; compte à rebours à chaque tour du boss.",
       "statut": "approche",
-      "note": "Les DGT ajoutés sont retirés du total tels quels (sans crit ni bonus de l'allié).",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : 15 % / 1 tour → 30 % / 3 tours en version renforcée (AvatarRankConfigLD 1110206 Param [0.3, 3]).",
       "source": "texte du jeu",
       "params": [
         {
           "cle": "e6.valeur",
           "lib": "DGT de la Volée de papillons",
-          "defaut": 0.15,
+          "defaut": 0.3,
           "unite": "× DGT d'ultime"
         }
       ]
