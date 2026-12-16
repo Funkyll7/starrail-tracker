@@ -276,7 +276,8 @@ function cristal(saison, etage, i, ouvrir) {
     h("span", { class: "cristal-num" }, oiseau ? h("span", { class: "fanion", "aria-hidden": "true" }) : null, num),
     h("span", { class: "cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦")),
       // Mode Stellaire activé : la 4e étoile (objectif spécial) avec l'étoile officielle.
-      etat.stellaire && aStellaireEtage(saison, etage)
+      // Le dernier étage a toujours son emplacement de 4e étoile (Stellaire), obtenue ou non.
+      aStellaireEtage(saison, etage)
         ? h("span", { class: `etoile4 ${(etoilesJeu(saison, etage) || {}).extra > 0 || (etat.res[cleEtage(saison, etage) + "|s"] || {}).etoiles?.[3] ? "on" : "off"}`, title: "4e étoile (Stellaire)" }, etoileStellaire()) : null),
     oiseau && r ? h("span", { class: "oiseau-score" }, `Score : ${Math.round(r.total).toLocaleString("fr-FR")}`) : null);
 }
@@ -551,7 +552,8 @@ function dessinerOmbre(ctx, corps, D) {
       const et = etoilesEtage(saison, e);
       return h("button", { type: "button", class: "ombre-diff", "aria-current": e.id === etage.id ? "true" : "false", onclick: () => { etat.diff = e.id; redessiner(); } },
         h("b", {}, String(e.etage).padStart(2, "0")), h("span", { class: "ombre-diff-score" }, r ? String(Math.round(r.total)) : ""),
-        h("span", { class: "cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦"))));
+        h("span", { class: "cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦")),
+          aStellaireEtage(saison, e) ? h("span", { class: `etoile4 ${(etoilesJeu(saison, e) || {}).extra > 0 || (etat.res[cleEtage(saison, e) + "|s"] || {}).etoiles?.[3] ? "on" : "off"}`, title: "4e étoile (Stellaire)" }, etoileStellaire()) : null));
     })));
   vider(corps).append(scene);
   if (etat.etage === etage.id) corps.append(fiche(ctx, D, saison, etage, redessiner));

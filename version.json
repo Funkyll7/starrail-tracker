@@ -1,10 +1,17 @@
 {
-  "version": "1.102.3",
+  "version": "1.102.4",
   "date": "2026-12-16",
   "notes": [
-    "Étoiles en jeu réglables à la main, et un clic pour les Mémoires de Xianzhou et Belobog"
+    "L'emplacement de la 4e étoile est toujours visible sur le dernier étage"
   ],
   "historique": [
+    {
+      "version": "1.102.4",
+      "date": "2026-12-16",
+      "notes": [
+        "L'emplacement de la 4e étoile est toujours visible sur le dernier étage"
+      ]
+    },
     {
       "version": "1.102.3",
       "date": "2026-12-16",

@@ -1881,6 +1881,9 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 ### 1.102.3 — Étoiles en jeu réglables à la main (Xianzhou, Belobog) (2026-12-16)
 - HoYoLAB (challenge) ne renvoie que la Mémoire du chaos (saison en cours / précédente) : pas les Mémoires permanentes de Xianzhou et Belobog. Fiche : les 3 étoiles « En jeu » sont cliquables (source « manuel », aussi pour corriger un import) ; carte des Mémoires permanentes : bouton « Tout marquer 3★ en jeu ».
 
+### 1.102.4 — Emplacement de la 4e étoile toujours visible (2026-12-16)
+- Carte des étages (Mémoire du chaos, Fiction pure) et difficultés des Fantômes : le dernier étage montre toujours l'emplacement de la 4e étoile Stellaire (étoile officielle grisée si non obtenue, allumée d'après l'import HoYoLAB ou la simulation stellaire), même interrupteur Stellaire éteint.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
