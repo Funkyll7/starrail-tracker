@@ -1,10 +1,17 @@
 {
-  "version": "1.94.0",
+  "version": "1.94.1",
   "date": "2026-12-16",
   "notes": [
-    "Réglages : lier ton compte HoYoLAB (préparation de l'import automatique)"
+    "Correction : la carte Compte HoYoLAB joint bien la fonction"
   ],
   "historique": [
+    {
+      "version": "1.94.1",
+      "date": "2026-12-16",
+      "notes": [
+        "Correction : la carte Compte HoYoLAB joint bien la fonction"
+      ]
+    },
     {
       "version": "1.94.0",
       "date": "2026-12-16",

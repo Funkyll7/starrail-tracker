@@ -1771,6 +1771,9 @@ Plan du § 8 bis, étape 2.
 - Site : `NuageSync.hoyolab()` (functions.invoke) ; Réglages, carte « Compte HoYoLAB » (connecté seulement) : lier (UID, ltuid_v2, ltoken_v2 en champ masqué), « Lire mes persos » (nombre lu ; données brutes dans window.__hoyolab pour écrire l'import), délier.
 - Prochaine étape : import des persos (format HoYoLAB → compte) et des runs réelles.
 
+### 1.94.1 — nom réel de la fonction HoYoLAB (2026-12-16)
+- La fonction Edge a été déployée sous le nom proposé par Supabase, « clever-function » (code de supabase/functions/hoyolab/index.ts). Le site appelait « hoyolab » → « Failed to send a request to the Edge Function ». Nom mis dans `SUPABASE.fonctionHoyolab` (nuage.js).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

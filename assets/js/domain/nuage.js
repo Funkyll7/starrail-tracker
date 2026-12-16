@@ -17,6 +17,8 @@ export const SUPABASE = {
   url: "https://puikvqesbkcsvawskeyo.supabase.co",
   cle: "sb_publishable_DsT3KC5LydMq0oJnbjKyrw_qaJLS732",
   table: "comptes",
+  /** Nom de la fonction Edge HoYoLAB dans le projet (déployée sous le nom proposé par Supabase). */
+  fonctionHoyolab: "clever-function",
 };
 const CLE_SESSION = "sb-puikvqesbkcsvawskeyo-auth-token";
 const DELAI_MS = 2500;
@@ -104,7 +106,7 @@ export class NuageSync {
   async hoyolab(corps) {
     if (!this.user) throw new Error("Connecte-toi d'abord.");
     const c = await sb();
-    const { data, error } = await c.functions.invoke("hoyolab", { body: corps });
+    const { data, error } = await c.functions.invoke(SUPABASE.fonctionHoyolab, { body: corps });
     if (error) {
       // Message de la fonction (erreur HoYoLAB, lien manquant…) plutôt que le statut HTTP seul.
       let msg = error.message;
