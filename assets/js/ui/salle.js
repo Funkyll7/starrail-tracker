@@ -153,9 +153,14 @@ function dessiner(ctx, corps, D) {
 
   const chemin = h("div", { class: `salle-chemin chemin-${MODES_JEU[MODE].forme}` }, etages.map((e, i) => cristal(saison, e, i, () => { etat.etage = e.id; redessiner(); })));
   ajusterTailleCristaux(chemin, etages.length, MODES_JEU[MODE].forme === "oiseau" ? 168 : 124);
-  const bas = h("div", { class: "salle-bas" }, h("span", { class: "salle-total" }, "✦ ", String(total), h("small", {}, `/${etages.length * 3}`)),
+  // Mémoires permanentes (Xianzhou, Belobog) : HoYoLAB ne les donne pas → un clic pour tout marquer terminé.
+  const toutes3 = m.saison && ctx.compte ? h("button", { type: "button", class: "btn btn-mini", onclick: () => {
+    ctx.compte.enregistrerEtoilesJeu(etages.map((e) => ({ cle: cleNiveau(MODE, saison.id, e.id), val: { etoiles: 3, extra: 0, date: new Date().toISOString().slice(0, 10), source: "manuel" } })));
+    redessiner();
+  } }, "Tout marquer 3★ en jeu") : null;
+  const bas = h("div", { class: "salle-bas" }, h("span", { class: "salle-total" }, "✦ ", String(total), h("small", {}, `/${etages.length * 3}`)), toutes3,
     h("span", { class: "aide" }, COMPTE && COMPTE.data.jeu && Object.keys(COMPTE.data.jeu).some((k) => k.startsWith(`${MODE}|${saison.id}|`))
-      ? "Étoiles : celles obtenues en jeu (import HoYoLAB)." : "Étoiles : celles visées par ta dernière simulation (importe tes étoiles en jeu dans Lier HoYoLAB)."));
+      ? "Étoiles : celles obtenues en jeu (import HoYoLAB ou réglées dans la fiche)." : "Étoiles : celles visées par ta dernière simulation (importe tes étoiles en jeu dans Lier HoYoLAB, ou règle-les dans la fiche)."));
 
   const decor = MODE === "fiction"
     ? [h("span", { class: "pf-planete", "aria-hidden": "true" }), svg(SVG_CAGE, "pf-cage")]
@@ -218,9 +223,20 @@ function blocPerfs(ctx, saison, etage, stell, eq, redessiner) {
   const j = etoilesJeu(saison, etage, MODE === "arbitrage" && stell);
   const m = meilleureSim(saison, etage, stell);
   const nom = (id) => (ctx.compte && ctx.compte.personnages[id] ? ctx.compte.personnages[id].nom : id);
+  const regler = (n) => {
+    if (!ctx.compte) return;
+    ctx.compte.enregistrerEtoilesJeu([{ cle: cleNiveau(MODE, saison.id, etage.id, MODE === "arbitrage" && stell), val: { ...(j || {}), etoiles: n, extra: (j && j.extra) || 0, date: new Date().toISOString().slice(0, 10), source: "manuel" } }]);
+    redessiner();
+  };
   return h("div", { class: "fiche-perfs" },
-    h("p", {}, h("b", {}, "En jeu : "), j ? [etoiles(j.etoiles || 0, 3, (j.extra || 0) > 0), mesure(j) ? ` · ${mesure(j)}` : "", h("small", { class: "aide" }, ` (import HoYoLAB du ${j.date})`)]
-      : h("span", { class: "aide" }, "pas encore importé — Lier HoYoLAB → « Importer mes étoiles en jeu ».")),
+    h("p", {}, h("b", {}, "En jeu : "),
+      // Étoiles cliquables : réglage à la main (Mémoires de Xianzhou / Belobog, absentes de HoYoLAB, ou correction).
+      h("span", { class: "etoiles-jeu", role: "group", "aria-label": "Étoiles obtenues en jeu" }, [1, 2, 3].map((n) => h("button", { type: "button", class: `etoile-jeu${j && (j.etoiles || 0) >= n ? " on" : ""}`, title: `${n} étoile${n > 1 ? "s" : ""} en jeu`,
+        onclick: () => { regler(j && j.etoiles === n ? n - 1 : n); } }, "★"))),
+      j && (j.extra || 0) > 0 ? " +✦" : "", j && mesure(j) ? ` · ${mesure(j)}` : "",
+      h("small", { class: "aide" }, j ? (j.source === "manuel" ? " (réglé à la main)" : ` (import HoYoLAB du ${j.date})`)
+        : COMPTE && etage.id && MODE === "chaos" && MEMOIRES.find((x) => x.id === etat.memoire)?.saison ? " Mémoire permanente : HoYoLAB ne la donne pas, clique sur les étoiles."
+        : " pas encore importé — Lier HoYoLAB → « Importer mes étoiles en jeu », ou clique sur les étoiles.")),
     h("p", {}, h("b", {}, "Meilleure simulation : "), m ? [etoiles(m.etoiles || 0, m.max || 3), mesure(m) ? ` · ${mesure(m)}` : "",
       h("small", { class: "aide" }, ` (${m.date}${m.profondeur ? `, ${m.profondeur}` : ""}) — ${m.equipes.map((e) => e.map(nom).join(", ")).join(" | ")} `),
       m.equipes.length === eq.length ? h("button", { type: "button", class: "btn btn-mini", onclick: () => {

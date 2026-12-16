@@ -1878,6 +1878,9 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - chercherPartieMode : aperçu envoyé dès le criblage (chaque nouveau meilleur départ), plus seulement à sa fin (long en approfondie).
 - Fiche : un nœud pas encore cherché garde son équipe (moins les persos placés ailleurs par l'aperçu) et affiche « recherche en cours… ». Test Fiction pure stellaire approfondie : les 3 nœuds remplis avant 20 %.
 
+### 1.102.3 — Étoiles en jeu réglables à la main (Xianzhou, Belobog) (2026-12-16)
+- HoYoLAB (challenge) ne renvoie que la Mémoire du chaos (saison en cours / précédente) : pas les Mémoires permanentes de Xianzhou et Belobog. Fiche : les 3 étoiles « En jeu » sont cliquables (source « manuel », aussi pour corriger un import) ; carte des Mémoires permanentes : bouton « Tout marquer 3★ en jeu ».
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

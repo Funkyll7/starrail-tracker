@@ -1,10 +1,17 @@
 {
-  "version": "1.102.2",
+  "version": "1.102.3",
   "date": "2026-12-16",
   "notes": [
-    "Pendant la recherche, tous les nœuds se remplissent dès le début"
+    "Étoiles en jeu réglables à la main, et un clic pour les Mémoires de Xianzhou et Belobog"
   ],
   "historique": [
+    {
+      "version": "1.102.3",
+      "date": "2026-12-16",
+      "notes": [
+        "Étoiles en jeu réglables à la main, et un clic pour les Mémoires de Xianzhou et Belobog"
+      ]
+    },
     {
       "version": "1.102.2",
       "date": "2026-12-16",
