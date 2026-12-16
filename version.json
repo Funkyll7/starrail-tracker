@@ -1,10 +1,17 @@
 {
-  "version": "1.83.1",
+  "version": "1.83.2",
   "date": "2026-12-16",
   "notes": [
-    "Phaénon : barre d'action gelée pendant Khaslana (jeu) ; relecture complète de l'équipe et du nœud 3 de la Mémoire du chaos 1036"
+    "Cônes à bonus ciblé (Ascension terrestre…) : sur le DPS que vise le porteur, plus sur l'allié qui a le plus d'ATQ"
   ],
   "historique": [
+    {
+      "version": "1.83.2",
+      "date": "2026-12-16",
+      "notes": [
+        "Cônes à bonus ciblé (Ascension terrestre…) : sur le DPS que vise le porteur, plus sur l'allié qui a le plus d'ATQ"
+      ]
+    },
     {
       "version": "1.83.1",
       "date": "2026-12-16",

@@ -361,8 +361,11 @@ export class Battle {
           continue;
         }
         if (e.cible) {
-          // Bonus que le porteur donne à l'allié qu'il soutient : le plus fort en ATQ.
-          const t = this.allies.filter((x) => x !== u).sort((a, b) => b.atk - a.atk)[0];
+          // Bonus que le porteur donne à l'allié qu'il soutient : celui que visent ses capacités (le DPS
+          // principal, comme la compétence de Sunday), pas l'allié qui a le plus d'ATQ (c'était Robin, 4 208 ATQ,
+          // au lieu de Phaénon : Hymne d'Ascension terrestre, +45 % de DGT, sur la mauvaise cible).
+          const d = sundayTarget(this, u);
+          const t = d && d !== u ? d : this.allies.filter((x) => x !== u).sort((a, b) => b.atk - a.atk)[0];
           if (t) this.effetGenerique(t, e.t, v);
           continue;
         }

@@ -1564,6 +1564,27 @@ Demande du joueur : relire, dans les fichiers du jeu, ses 4 persos, leurs 4 côn
 
 **Non modélisé** : Réverbération / Forte réverbération de l'Envoyée (cibles qui ne peuvent plus agir). Ce manque rend la simulation plus facile, pas plus lente.
 
+### 1.83.2 — Hymne d'Ascension terrestre sur la bonne cible (2026-12-16)
+**Bug** : les cônes et sets qui donnent un bonus à « la cible de la capacité » donnaient ce bonus à l'allié qui avait le plus d'ATQ.
+- Dans l'équipe du joueur, c'était Robin (4 208 ATQ), et non Phaénon que Sunday soutient.
+- Hymne perdu : +45 % de DGT.
+- Le bonus suit maintenant la cible des capacités du porteur (`sundayTarget` : le DPS principal).
+
+**Effet** : Mémoire du chaos 1036, nœud 3, Phaénon de 14 à 12 cycles. Total de la Mémoire du chaos 21 → 18 (réel 12).
+
+**Relevé du joueur** (2026-12-16) :
+- Fondation environ 1,4 M, Calamité environ 400 k ;
+- le bon nombre de transformations ;
+- les bonus restent figés pendant Khaslana. C'est déjà le cas dans la simulation : bonus des persos et minuteurs d'équipe inchangés du 1er au 8e tour.
+
+**Simulation après correction** :
+- Fondation 0,6 à 0,9 M (1,2 M une fois), Calamité 0,1 à 0,25 M.
+- Coup type : ATQ 6 815 × 0,45, DGT ×3,77, CRIT ×5,15, DÉF 0,515, RÉS 1,24 → 38 k.
+
+**Écart restant d'environ ×1,6, pistes** :
+- bonus absents au moment de la transformation : compétence de Sunday dans environ 60 % des coups, Feu interne souvent absent ;
+- en jeu, la Fondation part peut-être sur un Juge en Rupture : ×1,5 au lieu de ×0,5 hors Rupture.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 - **Comptes Supabase** (modèle : dépôt Funkyll7/tournoi-2v2, `db.js`, `supabase-discord.sql`) : connexion Discord (`signInWithOAuth`), table `comptes (user_id uuid pk → auth.users, data jsonb, maj timestamptz)` en RLS `user_id = auth.uid()`, mode local inchangé sans connexion. Remplace la synchro GitHub (jeton en localStorage, `data/compte.json` lisible dans un dépôt public). Question ouverte : nouveau projet Supabase ou celui du tournoi.
 - **HoYoLAB** (d'après genshin.py, seriaati, 2026-12-14) : `https://bbs-api-os.hoyolab.com/game_record/hkrpg/api/` + `avatar/info?need_wiki=true` (tous les persos : niveau, eidolons, traces, cône, 6 reliques et sous-stats), `challenge` (MoC), `challenge_story` (PF), `challenge_boss` (Ombre), `challenge_peak` (Arbitrage) ; paramètres `role_id`, `server` ; en-tête DS (sel international `6s25p5ox5y14umn1p61aqyyvbvvl3lrt`, md5 de `salt=…&t=…&r=…`) ; cookies `ltoken_v2` + `ltuid_v2`. Pas d'appel direct depuis le navigateur (CORS, cookies) → fonction Edge Supabase qui garde les cookies chiffrés. Risques : API non officielle, captcha (retcode 1034) possible depuis un serveur. Non testé (réseau du bac à sable sans accès à hoyolab.com). Garder Mihomo en secours.
