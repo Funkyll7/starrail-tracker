@@ -1774,6 +1774,13 @@ Plan du § 8 bis, étape 2.
 ### 1.94.1 — nom réel de la fonction HoYoLAB (2026-12-16)
 - La fonction Edge a été déployée sous le nom proposé par Supabase, « clever-function » (code de supabase/functions/hoyolab/index.ts). Le site appelait « hoyolab » → « Failed to send a request to the Edge Function ». Nom mis dans `SUPABASE.fonctionHoyolab` (nuage.js).
 
+### 1.95.0 — extension Layrical : lier HoYoLAB en un clic (2026-12-16)
+Demande du joueur : récupérer les cookies sans copier-coller. Un site ne peut pas lire les cookies d'un autre site (et ltoken_v2 est HttpOnly) ; seule une extension avec le droit `cookies` sur hoyolab.com le peut.
+- extension/ (Manifest V3) : `pont.js` injecté seulement sur funkyll7.github.io/starrail-tracker/ (pose `data-layrical-ext`, relaie les postMessage du site) ; `fond.js` lit ltuid_v2 / ltoken_v2 (www, racine et act.hoyolab.com) et les envoie avec le jeton de session du joueur à la fonction (clever-function, action « lier ») ; messages acceptés seulement depuis le site Layrical ; les cookies ne passent jamais par la page. `manifest.firefox.json` (background scripts, id lien-hoyolab@layrical, Firefox et Firefox Android ≥ 121). tools/extension.sh → dist/layrical-extension-chrome.zip et -firefox.zip (dist/ ignoré par git).
+- Fonction (supabase/functions/hoyolab/index.ts, à redéployer) : « lier » sans UID → UID Star Rail lu sur la fiche de jeu HoYoLAB (getGameRecordCard, game_id 6).
+- Réglages, carte Compte HoYoLAB : « Lier avec l'extension » si elle est installée, sinon conseil de l'installer ; le copier-coller des cookies passe dans « Sans extension ». Aide : F12 = bouton panique sur Opera GX → Ctrl+Maj+I.
+- Mobile : Firefox Android (extension à publier sur addons.mozilla.org, non listée possible) ; iPhone : pas de voie simple ; un lien fait sur ordinateur sert sur tous les appareils (il est dans le compte).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

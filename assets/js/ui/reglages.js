@@ -53,6 +53,20 @@ function carteVersion() {
 
 const AFFICHER_GITHUB = false;
 
+/** Message au pont de l'extension Layrical (extension/pont.js) ; réponse ou erreur après 20 s. */
+function demanderExtension(msg) {
+  const id = Math.random().toString(36).slice(2);
+  return new Promise((ok, ko) => {
+    const fin = setTimeout(() => { window.removeEventListener("message", ecoute); ko(new Error("L'extension ne répond pas.")); }, 20000);
+    function ecoute(ev) {
+      if (ev.source !== window || !ev.data || ev.data.source !== "layrical-ext" || ev.data.id !== id) return;
+      clearTimeout(fin); window.removeEventListener("message", ecoute); ok(ev.data);
+    }
+    window.addEventListener("message", ecoute);
+    window.postMessage({ source: "layrical-site", id, ...msg }, location.origin);
+  });
+}
+
 /** Carte « Compte HoYoLAB » : lier son compte de jeu (cookies gardés chiffrés côté Supabase), puis lire ses données. */
 function carteHoyolab(ctx) {
   const { nuage, compte } = ctx;
@@ -80,6 +94,22 @@ function carteHoyolab(ctx) {
       corps.append(h("p", {}, `Lié à l'UID ${etat.uid}.`), h("div", { class: "ligne" }, tester, delier), res);
       return;
     }
+    // Extension Layrical installée (pont.js pose data-layrical-ext) : lien en un clic, sans copier les cookies.
+    const ext = document.documentElement.dataset.layricalExt;
+    const resExt = h("p", { class: "aide" });
+    const lierExt = h("button", { class: "btn btn-primaire", type: "button", onclick: async () => {
+      lierExt.disabled = true; resExt.textContent = "Lecture de ta session HoYoLAB par l'extension…";
+      try {
+        const r = await demanderExtension({ type: "lier", jeton: await nuage.jeton(), uid: (compte.data.joueur && compte.data.joueur.uid) || "" });
+        if (!r.ok) throw new Error(r.erreur);
+        toast("Compte HoYoLAB lié.", "ok");
+        afficher(r);
+      } catch (e) { resExt.textContent = `Erreur : ${e.message}`; }
+      lierExt.disabled = false;
+    } }, "Lier avec l'extension");
+    corps.append(ext
+      ? h("div", {}, h("p", {}, "Extension Layrical détectée. Connecte-toi d'abord sur www.hoyolab.com dans ce navigateur, puis :"), h("div", { class: "ligne" }, lierExt), resExt)
+      : h("p", { class: "aide" }, "Le plus simple : l'extension Layrical (ordinateur : Chrome, Opera, Edge, Brave ; Android : Firefox). Un lien fait sur ordinateur sert aussi sur ton téléphone."));
     const uid = h("input", { type: "text", inputmode: "numeric", placeholder: "UID (ex. 716650153)", value: (compte.data.joueur && compte.data.joueur.uid) || "" });
     const ltuid = h("input", { type: "text", placeholder: "ltuid_v2", autocomplete: "off", spellcheck: false });
     const ltoken = h("input", { type: "password", placeholder: "ltoken_v2", autocomplete: "off", spellcheck: false });
@@ -93,15 +123,15 @@ function carteHoyolab(ctx) {
       } catch (e) { toast(`Lien impossible : ${e.message}`, "erreur", 8000); }
       lier.disabled = false;
     } }, "Lier mon compte");
-    corps.append(
+    corps.append(h("details", {}, h("summary", {}, "Sans extension : coller ses cookies à la main"),
       h("p", { class: "aide" }, "Pour importer automatiquement tes persos (niveaux, eidolons, traces, cônes, reliques) et tes runs. Tes deux cookies HoYoLAB sont gardés chiffrés dans ton compte Layrical ; personne d'autre ne peut les lire."),
       h("details", {}, h("summary", {}, "Où trouver ltuid_v2 et ltoken_v2 ?"),
         h("ol", { class: "aide" },
           h("li", {}, "Sur ordinateur, connecte-toi à www.hoyolab.com."),
-          h("li", {}, "Appuie sur F12, onglet « Application » (Chrome, Edge, Opera) ou « Stockage » (Firefox), puis Cookies → https://www.hoyolab.com."),
+          h("li", {}, "Ouvre les outils de développement (Ctrl+Maj+I ; F12 sauf sur Opera GX), onglet « Application » (Chrome, Edge, Opera) ou « Stockage » (Firefox), puis Cookies → https://www.hoyolab.com."),
           h("li", {}, "Copie la valeur de ltuid_v2 et celle de ltoken_v2 dans les deux cases ci-dessous."))),
       h("div", { class: "pile" }, uid, ltuid, ltoken),
-      h("div", { class: "ligne" }, lier));
+      h("div", { class: "ligne" }, lier)));
   };
   nuage.hoyolab({ action: "etat" }).then(afficher).catch((e) => { vider(corps).append(h("p", { class: "aide" }, `Service HoYoLAB indisponible : ${e.message}`)); });
   return sec;

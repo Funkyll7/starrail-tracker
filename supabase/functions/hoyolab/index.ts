@@ -76,6 +76,21 @@ async function hoyolab(chemin: string, uid: string, ltuid: string, ltoken: strin
   return corps.data;
 }
 
+/** UID Star Rail du compte HoYoLAB (fiche de jeu : game_id 6 = Honkai: Star Rail). */
+async function uidStarRail(ltuid: string, ltoken: string): Promise<string> {
+  const r = await fetch(`https://bbs-api-os.hoyolab.com/game_record/card/wapi/getGameRecordCard?uid=${ltuid}`, {
+    headers: {
+      DS: await ds(), "x-rpc-app_version": "1.5.0", "x-rpc-client_type": "5", "x-rpc-language": "fr-fr",
+      Origin: "https://act.hoyolab.com", Referer: "https://act.hoyolab.com/", Cookie: `ltuid_v2=${ltuid}; ltoken_v2=${ltoken}`,
+    },
+  });
+  const corps = await r.json().catch(() => null);
+  if (!corps || corps.retcode !== 0) throw new Error(`HoYoLAB : ${corps ? `${corps.message} (code ${corps.retcode})` : r.status}`);
+  const jeu = (corps.data?.list ?? []).find((x: { game_id: number }) => x.game_id === 6);
+  if (!jeu) throw new Error("Aucun compte Honkai: Star Rail sur ce compte HoYoLAB (ou fiche de jeu masquée).");
+  return String(jeu.game_role_id);
+}
+
 /* ----------------------------- chiffrement des cookies ----------------------------- */
 
 async function cle(): Promise<CryptoKey> {
@@ -125,10 +140,12 @@ Deno.serve(async (req) => {
     }
 
     if (action === "lier") {
-      const uid = String(corps.uid ?? "").trim();
+      let uid = String(corps.uid ?? "").trim();
       const ltuid = String(corps.ltuid_v2 ?? "").trim();
       const ltoken = String(corps.ltoken_v2 ?? "").trim();
-      if (!/^\d{9,10}$/.test(uid) || !ltuid || !ltoken) return json({ erreur: "UID, ltuid_v2 et ltoken_v2 sont nécessaires." }, 400);
+      if (!ltuid || !ltoken) return json({ erreur: "ltuid_v2 et ltoken_v2 sont nécessaires." }, 400);
+      // Sans UID (extension) : celui du compte Star Rail rattaché à ce compte HoYoLAB.
+      if (!/^\d{9,10}$/.test(uid)) uid = await uidStarRail(ltuid, ltoken);
       // Vérification : la page d'accueil du compte de jeu doit répondre avec ces cookies.
       const index = await hoyolab(CHEMINS.index, uid, ltuid, ltoken);
       const { error } = await admin.from("hoyolab_liens").upsert({

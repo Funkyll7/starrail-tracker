@@ -1,10 +1,17 @@
 {
-  "version": "1.94.1",
+  "version": "1.95.0",
   "date": "2026-12-16",
   "notes": [
-    "Correction : la carte Compte HoYoLAB joint bien la fonction"
+    "Extension Layrical : lier ton compte HoYoLAB en un clic"
   ],
   "historique": [
+    {
+      "version": "1.95.0",
+      "date": "2026-12-16",
+      "notes": [
+        "Extension Layrical : lier ton compte HoYoLAB en un clic"
+      ]
+    },
     {
       "version": "1.94.1",
       "date": "2026-12-16",

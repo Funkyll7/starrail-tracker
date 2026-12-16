@@ -102,6 +102,13 @@ export class NuageSync {
     }
   }
 
+  /** Jeton de session (pour l'extension Layrical, qui appelle la fonction HoYoLAB au nom du joueur). */
+  async jeton() {
+    const c = await sb();
+    const { data } = await c.auth.getSession();
+    return data.session ? data.session.access_token : null;
+  }
+
   /** Appel de la fonction Edge « hoyolab » (supabase/functions/hoyolab) au nom du joueur connecté. */
   async hoyolab(corps) {
     if (!this.user) throw new Error("Connecte-toi d'abord.");

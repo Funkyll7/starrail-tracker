@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "Layrical — lien HoYoLAB",
+  "short_name": "Layrical",
+  "version": "1.0.0",
+  "description": "Lie ton compte HoYoLAB à Layrical en un clic, sans copier tes cookies à la main.",
+  "icons": {
+    "16": "icones/icone-16.png",
+    "48": "icones/icone-48.png",
+    "128": "icones/icone-128.png"
+  },
+  "action": {
+    "default_title": "Layrical",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icones/icone-16.png",
+      "48": "icones/icone-48.png"
+    }
+  },
+  "permissions": [
+    "cookies"
+  ],
+  "host_permissions": [
+    "https://*.hoyolab.com/*",
+    "https://puikvqesbkcsvawskeyo.supabase.co/*"
+  ],
+  "background": {
+    "scripts": [
+      "fond.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://funkyll7.github.io/starrail-tracker/*"
+      ],
+      "js": [
+        "pont.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "lien-hoyolab@layrical",
+      "strict_min_version": "121.0"
+    },
+    "gecko_android": {
+      "strict_min_version": "121.0"
+    }
+  }
+}
