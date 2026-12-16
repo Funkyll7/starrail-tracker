@@ -1729,6 +1729,14 @@ Demande du joueur : utiliser les tier lists de Prydwen par mode pour la vitesse 
 - modes.js chercherPartieMode : départs triés du DPS le plus fort au plus faible ; voisins à priorité égale départagés par la force ; en recherche rapide, les départs dont le DPS a une force ≤ 0,12 sont sautés (rien n'est sauté en approfondie, et un perso sauté comme départ reste essayable comme voisin).
 - Mesures : Mémoire du chaos 1036 stellaire — rapide 16 cycles en 42 s, approfondie 12 cycles / 4 étoiles en 106 s (inchangé) ; Fiction pure « Fiction devenue réalité » étage 4 rapide : 80 000 points en 23 s, sans erreur.
 
+### 1.90.1 — un nœud n'est plus laissé sans équipe (2026-12-16)
+- Bug de 1.88.0 : la vérification en 8 combats refaisait la répartition sans repli ; elle pouvait laisser un nœud sans équipe (Écho des ténèbres stellaire, recherche rapide : nœud 3 vide, « défaite », 50 cycles). Une répartition refaite qui laisse un nœud vide est maintenant ignorée, et le repli glouton passe après la vérification. Même recherche : 25 cycles, les 3 nœuds gagnés.
+- Mesure Écho des ténèbres stellaire (12 combats par équipe) — persos à terre :
+  - nœud 1 (Messager de la mort : Cauchemar de l'Essaim) : Kafka / Hysilens / Cygne noir / Tribbie perd 3 fois sur 4 (4 KO) ; avec Gallagher, gagne en 5 cycles mais 1 KO en médiane ; Louve 999 / Aha / Yao Guang / Robin 1 cycle, 0 KO ; Phaénon / Sunday / Dan Heng PT 8 cycles, 0 KO ;
+  - nœud 2 (Le Donateur) : aucun KO pour toutes les équipes testées (Louve 2, Kafka 7, Phaénon 12-13) ;
+  - nœud 3 (Roi Pom-Pom en alliage) : Louve 999 sans survie 3 cycles mais des KO dans 5 combats sur 12 ; Kafka + Gallagher 10, Phaénon 15-17, 0 KO.
+  - Meilleure répartition sans KO trouvée : 20-23 cycles (2 étoiles). Le joueur a fait 3 étoiles en jeu (≤ 15 cycles, 0 KO) : équipes et cycles réels demandés pour caler cet étage.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

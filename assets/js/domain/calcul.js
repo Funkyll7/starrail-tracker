@@ -369,8 +369,12 @@ export async function simulerMode(data, progres = () => {}) {
       });
       if (!change) break;
       candidats.forEach((l) => l.sort((a, b) => b.note - a.note));
-      trouvees = combinerEquipesMode(propre, candidats, { absents: true });
+      const refaite = combinerEquipesMode(propre, candidats, { absents: true });
+      // Une nouvelle répartition qui laisse un nœud sans équipe ne remplace pas l'ancienne.
+      if (!refaite.equipes.length || refaite.equipes.some((e) => e.absent)) break;
+      trouvees = refaite;
     }
+    if (trouvees.equipes.some((e) => e.absent)) trouvees = combinerEquipesMode(propre, candidats); // repli glouton
     if (!trouvees.equipes.length) return trouvees;
     const tEquipDebut = Date.now();
     let choix = [];
