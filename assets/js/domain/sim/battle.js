@@ -4819,11 +4819,11 @@ function khaslanaTour(s, a) {
     if (n === 4) s.hit(a, (a.atk * PJ(a, "comp-fondation.mult2", nv(a, 4.5, "BPSkill"))) / 3, "phys", AOE(20), { kind: "skill", attack: false, reparti: true }); // part répartie : robustesse 20 par ennemi (AvatarSkillConfig 140811 ShowStanceList [10,60,0], Skill22_v2 : Stance_All)
     if (E(a, 6)) s.pool -= 0.36 * (p0 - s.pool);
     if (n === 4 && E(a, 2)) a.toursKh -= 1; // E2 : 1 tour supplémentaire
-  } else if (a.fleaux <= 2 && (!s.enc || (s.enc.vivants().length >= 3 && !s.enc.vivants().some((e) => e.broken)))) {
-    // Choix du joueur : Calamité seulement à 3 ennemis ou plus (Fléaux = nombre d'ennemis) ; à 1-2 ennemis,
-    // l'ATQ renforcée donne autant ou plus de Fléaux (+2) et plus de DGT (Mémoire du chaos 1036, nœud 3 : 14 → 11 cycles).
-    // Jamais quand un ennemi est en Rupture : agir tout de suite le sort de Rupture (robustesse pleine, à recasser) ;
-    // le joueur reprend la main pour l'éviter (combat réel du joueur, 2026-12-16).
+  } else if (a.hp >= 0.1 * a.max) {
+    // IA d'auto-combat du jeu (Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar/Avatar_Phainon_00_ComplexSkillAI) :
+    // Fondation (Skill22) +1000 dès 4 Fléaux (Skill22_Energy ≥ 3,5) ; Calamité (Skill21) +100 à 3 ennemis ou plus,
+    // à égalité avec l'ATQ renforcée (Skill11) sinon, et quasi exclue sous 10 % de PV. À égalité, l'auto-combat
+    // lance la Calamité, même sur un boss en Rupture (observé par le joueur, 2026-12-16) : on fait pareil.
     // Calamité : Décret calcinâme — Fléaux = nombre d'ennemis, tous les ennemis agissent tout de suite
     // (+1 Calcinâme par ennemi qui agit), puis contre.
     if (s.enc) {

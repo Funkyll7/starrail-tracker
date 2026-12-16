@@ -1,10 +1,17 @@
 {
-  "version": "1.82.0",
+  "version": "1.82.1",
   "date": "2026-12-16",
   "notes": [
-    "Phaénon : Calamité seulement à 3 ennemis ou plus et jamais quand un ennemi est en Rupture ; durée de Khaslana lue dans le jeu (7 intervalles)"
+    "Phaénon : Khaslana suit l'IA d'auto-combat du jeu (pas de choix optimisé)"
   ],
   "historique": [
+    {
+      "version": "1.82.1",
+      "date": "2026-12-16",
+      "notes": [
+        "Phaénon : Khaslana suit l'IA d'auto-combat du jeu (pas de choix optimisé)"
+      ]
+    },
     {
       "version": "1.82.0",
       "date": "2026-12-16",

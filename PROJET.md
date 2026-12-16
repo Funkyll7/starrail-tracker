@@ -1472,6 +1472,23 @@ Les 94 kits ont été relus par 4 agents Sonnet, un worktree chacun (branches au
   - SW999 : 40 000 (40 000).
 - Ombre 3023 : inchangé (3 538 / 2 651 / 2 529 contre 3 752 / 2 849 / 2 368).
 
+### 1.82.1 — Khaslana suit l'IA d'auto-combat du jeu (2026-12-16)
+Demande du joueur : les simulations sont des combats automatiques, Phaénon doit jouer comme l'auto-combat du jeu, sans les choix optimisés de la 1.82.0. Le joueur avait seulement repris la main en vrai.
+
+**Lu dans le jeu** (Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar/Avatar_Phainon_00_ComplexSkillAI.json) :
+- Fondation (Skill22) : +1000 dès que Skill22_Energy ≥ 3,5, donc 4 Fléaux.
+- Calamité (Skill21) :
+  - +100 à 3 ennemis sélectionnables ou plus ;
+  - à égalité avec l'ATQ renforcée (Skill11) en dessous ;
+  - écartée sous 10 % de PV (score final 0,01).
+- À égalité, le joueur a vu l'auto-combat lancer la Calamité, même sur un boss en Rupture : la simulation fait pareil.
+
+**Gardé de la 1.82.0** : la durée de la transformation lue dans le jeu (7 intervalles).
+
+**Résultat** : Mémoire du chaos 1036, nœud 3, Phaénon 14 cycles en auto-combat (réel 7, où le joueur a repris la main).
+
+**À faire** : le jeu fournit une IA d'auto-combat pour 106 personnages (même dossier). Comparer chaque kit du simulateur à la sienne.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 - **Comptes Supabase** (modèle : dépôt Funkyll7/tournoi-2v2, `db.js`, `supabase-discord.sql`) : connexion Discord (`signInWithOAuth`), table `comptes (user_id uuid pk → auth.users, data jsonb, maj timestamptz)` en RLS `user_id = auth.uid()`, mode local inchangé sans connexion. Remplace la synchro GitHub (jeton en localStorage, `data/compte.json` lisible dans un dépôt public). Question ouverte : nouveau projet Supabase ou celui du tournoi.
 - **HoYoLAB** (d'après genshin.py, seriaati, 2026-12-14) : `https://bbs-api-os.hoyolab.com/game_record/hkrpg/api/` + `avatar/info?need_wiki=true` (tous les persos : niveau, eidolons, traces, cône, 6 reliques et sous-stats), `challenge` (MoC), `challenge_story` (PF), `challenge_boss` (Ombre), `challenge_peak` (Arbitrage) ; paramètres `role_id`, `server` ; en-tête DS (sel international `6s25p5ox5y14umn1p61aqyyvbvvl3lrt`, md5 de `salt=…&t=…&r=…`) ; cookies `ltoken_v2` + `ltuid_v2`. Pas d'appel direct depuis le navigateur (CORS, cookies) → fonction Edge Supabase qui garde les cookies chiffrés. Risques : API non officielle, captcha (retcode 1034) possible depuis un serveur. Non testé (réseau du bac à sable sans accès à hoyolab.com). Garder Mihomo en secours.
