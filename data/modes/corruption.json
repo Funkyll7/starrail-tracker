@@ -1,5 +1,5 @@
 {
- "_note": "Niveaux de corruption (Corrosion de la Voracité) par niveau de mode, relevés sur les captures du joueur (2026-12-02) et les guides (hsrtierlist.net 4.7 : Cavalier II et Échec et mat niv. 4 ; timesaver.gg : Fiction pure nœud 3 niv. 3, un Agent K-N1 / Comédiologue sur deux). Les fichiers du jeu extraits ne disent pas quels niveaux sont corrompus.",
+ "_note": "Niveaux de corruption (Corrosion de la Voracité) par niveau de mode, relevés sur les captures du joueur (2026-12-02) et les guides (hsrtierlist.net 4.7 : Cavalier II et Échec et mat niv. 4 ; timesaver.gg : Fiction pure nœud 3 niv. 3, un Agent K-N1 / Comédiologue sur deux). Relu dans le jeu 4.7 (2026-12-15) : ExcelOutput/StageInvasionConfig.json donne, par étape (StageID = EventIDList des tables Challenge*), le niveau (InvasionID) et la liste des monstres corrompus (ID de monstre ; liste de drapeaux 1/0 = quelles occurrences du même monstre, vide = toutes) ; les niveaux ci-dessous en découlent. Les ennemis invoqués ne sont jamais corrompus dans le simulateur.",
  "regles": {
   "source": "Wiki HSR « Voracity Corrosion » : au premier coup fatal, l'ennemi revient avec des PV max ajustés (niveau 1 : 20 % des PV d'origine ; 2 : 40 % / boss 72 % ; 4 : 120 % / boss 180 %) ; dans cet état, les DGT retirent 200 % de leur valeur aux PV et réduisent les PV max de 50 % de cette perte ; sous le seuil, plus de résurrection ; niveaux 3 et 4 : résurrections répétées tant que le seuil n'est pas atteint. Seuils : 60 % (niv. 1-2, wiki), 30 % (niv. 3) et 40 % (niv. 4) (« Voracity HP », guides 4.6 / 4.7). Niveau 3 (PV) : valeur interpolée, absente du wiki. DGT d'Allégresse : réduction des PV max doublée (hypothèse : « effet de suppression encore plus important », sans chiffre).",
   "niveaux": {
@@ -58,26 +58,52 @@
  },
  "fiction": {
   "2028": {
+   "3": {
+    "niveau": 2,
+    "noms": ["Agent de sécurité", "Loup-soldat Griffe-obscure"],
+    "instances": [1, 0, 0],
+    "source": "StageInvasionConfig 30326032 (étage III, 2e moitié) : InvasionID 2 ; 8032020 [1,0,0], 2032010 [1,0,0]"
+   },
    "99": {
     "niveau": 3,
-    "noms": [
-     "Agent K-N1",
-     "Comédiologue"
-    ],
-    "unSurDeux": true
+    "noms": ["Agent K-N1", "Comédiologue"],
+    "instances": [1, 0],
+    "source": "StageInvasionConfig 30326043 (nœud supplémentaire) : InvasionID 3 ; 8012040 Comédiologue [1,0], 5012020 Agent K-N1 [1,0] : une occurrence sur deux de chaque"
+   }
+  }
+ },
+ "ombre": {
+  "3023": {
+   "3": {
+    "niveau": 2,
+    "noms": ["Escadron Aurora : Braziécarlate", "Escadron Aurora : Cobaltitude", "Escadron Aurora : Anthracendre"],
+    "source": "StageInvasionConfig 420563 (Ombre 3022 / 3023, difficulté 3) : InvasionID 2 ; 5013052, 5013042, 5013072 [0,1]. Le Conducteur martyr n'est pas corrompu ; l'Escadron Aurora est invoqué (non simulé)."
+   },
+   "4": {
+    "niveau": 3,
+    "noms": ["Escadron Aurora : Braziécarlate", "Escadron Aurora : Cobaltitude", "Escadron Aurora : Anthracendre"],
+    "source": "StageInvasionConfig 420564 (difficulté 4) : InvasionID 3 ; 5013052 [1,0], 5013042, 5013072 [0,1]. Idem : le Conducteur n'est pas corrompu."
    }
   }
  },
  "arbitrage": {
   "11": {
    "Cavalier (II)": {
-    "niveau": 4
+    "niveau": 4,
+    "noms": ["Murata Graphia, Architecte de l'œuvre", "Rejeton du théophage"],
+    "source": "StageInvasionConfig 30511012 : InvasionID 4 ; 5014030 Murata, 5023020 et 502302001 Rejeton du théophage ; l'autre ennemi de la vague 1 n'est pas corrompu"
    },
    "Échec et mat": {
-    "niveau": 4
+    "niveau": 4,
+    "noms": ["Asat Pramad, Seigneur du Samvartasthâyi", "Asat Pramad, Seigneur du Samvartasthâyi (Décadence)", "Comédiologue"],
+    "instances": {"Comédiologue": [0, 1, 0]},
+    "source": "StageInvasionConfig 30511021 : InvasionID 4 ; 801503006 Asat, 801505001 Asat (Décadence), 801204002 Comédiologue [0,1,0]"
    },
    "Échec et mat : Désespérance": {
-    "niveau": 4
+    "niveau": 4,
+    "noms": ["Asat Pramad, Seigneur du Samvartasthâyi", "Asat Pramad, Seigneur du Samvartasthâyi (Décadence)", "Comédiologue"],
+    "instances": {"Comédiologue": [0, 1, 0]},
+    "source": "StageInvasionConfig 30511022 : mêmes monstres qu'Échec et mat"
    }
   }
  }
