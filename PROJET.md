@@ -1861,6 +1861,9 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Lecture : via l'extension Layrical 1.1.0 (nouveau message « voeux », hôtes public-operation-hkrpg(-sg) autorisés, chemin get(Ld)GachaLog seulement) ; sinon fetch direct depuis la page ; si HoYoverse refuse (CORS), message pour installer / mettre à jour l'extension.
 - Non couverts par l'historique : cônes de boutique, passe de combat, événements (à cocher à la main).
 
+### 1.101.1 — Historique des vœux gardé dans le compte (2026-12-16)
+- Le jeu ne montre que 6 mois de vœux. Chaque import ajoute les vœux 4★/5★ (id, item_id, rang, bannière, date, nom) à `compte.data.voeux` (union par id : `unionVoeux`, aussi dans `fusionner` pour la synchro) ; les cônes sont recomptés sur tout l'historique gardé. La carte affiche l'historique gardé (nombre, dates) et rappelle de réimporter au moins tous les 5 mois.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

@@ -36,6 +36,13 @@ export const VIDE = () => ({
 
 const plusRecent = (a, b) => (String(a?.maj || "") >= String(b?.maj || "") ? a : b);
 
+/** Vœux 4★/5★ gardés : union par identifiant de vœu, du plus récent au plus ancien. */
+export function unionVoeux(...listes) {
+  const m = new Map();
+  for (const l of listes) for (const v of l || []) if (v && v.id && !m.has(String(v.id))) m.set(String(v.id), v);
+  return [...m.values()].sort((x, y) => (String(y.id).length - String(x.id).length) || (String(y.id) > String(x.id) ? 1 : -1));
+}
+
 /** Fusion entité par entité, la date `maj` la plus récente l'emporte. */
 export function fusionner(a, b) {
   if (!a) return structuredClone(b);
@@ -48,6 +55,8 @@ export function fusionner(a, b) {
   const ca = String(a.conesMaj || "") >= String(b.conesMaj || "") ? a : b;
   out.cones = structuredClone(ca.cones || []);
   out.conesMaj = ca.conesMaj || out.conesMaj;
+  // Historique des vœux gardé (le jeu n'en montre que 6 mois) : union des deux côtés, sans doublon.
+  if ((a.voeux && a.voeux.length) || (b.voeux && b.voeux.length)) out.voeux = unionVoeux(a.voeux, b.voeux);
   const ids = new Set([...Object.keys(a.personnages || {}), ...Object.keys(b.personnages || {})]);
   for (const id of ids) {
     const x = (a.personnages || {})[id];
@@ -271,6 +280,15 @@ export class Compte {
       else if ((e.n || 1) < x.n) e.n = x.n;
     }
     return inv;
+  }
+
+  /** Ajoute des vœux (4★/5★ seulement, champs utiles) à l'historique gardé ; renvoie { total, nouveaux }. */
+  enregistrerVoeux(voeux) {
+    const avant = (this.data.voeux || []).length;
+    const utiles = voeux.filter((v) => Number(v.rank_type) >= 4).map((v) => ({ id: String(v.id), item_id: String(v.item_id), rank_type: String(v.rank_type), gacha_type: String(v.gacha_type || ""), time: v.time || "", name: v.name || "" }));
+    this.data.voeux = unionVoeux(this.data.voeux, utiles);
+    this.modifier("historique des vœux");
+    return { total: this.data.voeux.length, nouveaux: this.data.voeux.length - avant };
   }
 
   enregistrerCones(liste) {

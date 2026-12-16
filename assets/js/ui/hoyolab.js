@@ -41,12 +41,15 @@ function carteVoeux(ctx) {
     etat.textContent = "Lecture de l'historique…";
     try {
       const voeux = await lireHistorique(base, obtenir, (p) => { etat.textContent = `Bannière ${p.banniere} : page ${p.pages} · ${p.voeux} vœux lus`; });
-      const { cones, inconnus } = conesDesVoeux(voeux);
       const compte = ctx.compte;
+      // Le jeu ne montre que 6 mois : chaque import s'ajoute à l'historique gardé dans le compte, et les cônes
+      // sont comptés sur tout cet historique (les anciens vœux ne se perdent plus).
+      const garde = compte.enregistrerVoeux(voeux);
+      const { cones, inconnus } = conesDesVoeux(compte.data.voeux);
       const { liste, ajoutes, augmentes } = fusionnerCones(compte.data.cones, cones);
       compte.enregistrerCones(liste);
       const c4 = cones.length;
-      etat.textContent = `${voeux.length} vœux lus · ${c4} cônes 4★/5★ différents trouvés · ${ajoutes} ajoutés, ${augmentes} superpositions relevées${inconnus.length ? ` · inconnus du site : ${inconnus.slice(0, 5).join(", ")}` : ""}. Superposition estimée : 1 doublon = +1 S (le jeu ne dit pas lesquels ont servi d'expérience) ; corrige si besoin dans Personnages → Cônes.`;
+      etat.textContent = `${voeux.length} vœux lus (${garde.nouveaux} nouveaux 4★/5★ gardés, ${garde.total} au total dans ton compte) · ${c4} cônes 4★/5★ différents trouvés · ${ajoutes} ajoutés, ${augmentes} superpositions relevées${inconnus.length ? ` · inconnus du site : ${inconnus.slice(0, 5).join(", ")}` : ""}. Superposition estimée : 1 doublon = +1 S (le jeu ne dit pas lesquels ont servi d'expérience) ; corrige si besoin dans Personnages → Cônes.`;
       toast(`${ajoutes} cônes ajoutés depuis l'historique des vœux.`, "ok");
     } catch (e) {
       etat.textContent = e.message;
@@ -74,6 +77,12 @@ function carteVoeux(ctx) {
       h("li", {}, "Reviens ici et clique sur ", h("b", {}, "Coller et importer"), ". Le lien reste valable environ 24 h.")),
     h("div", { class: "ligne" }, copier, coller),
     champ,
+    h("p", { class: "aide" }, (() => {
+      const v = ctx.compte && ctx.compte.data.voeux;
+      if (!v || !v.length) return "Le jeu ne montre que les 6 derniers mois : Layrical garde chaque import dans ton compte. Réimporte au moins tous les 5 mois pour ne rien perdre.";
+      const dates = v.map((x) => x.time).filter(Boolean).sort();
+      return `Historique gardé : ${v.length} vœux 4★/5★${dates.length ? ` du ${dates[0].slice(0, 10)} au ${dates[dates.length - 1].slice(0, 10)}` : ""}. Le jeu n'en montre que 6 mois : réimporte au moins tous les 5 mois pour ne rien perdre.`;
+    })()),
     h("p", { class: "aide" }, "Sur téléphone : ouvre l'historique des vœux en jeu, copie son lien depuis un PC ou un outil de vœux, puis colle-le ci-dessus. Les cônes de boutique, du passe de combat et des événements ne sont pas dans l'historique : coche-les dans Personnages → Cônes."),
     etat);
 }
