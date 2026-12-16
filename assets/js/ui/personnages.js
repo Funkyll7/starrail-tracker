@@ -25,6 +25,7 @@ import { arbreTraces, chargerArbres, chargerEx, chargerImgsEidolons, eclatsEidol
 import { chargerPersosJeu, aCompleter, corrigerAnciensAjouts, possede as dejaPossede } from "../domain/groupes.js";
 import { NOM_KIT, cle, kitPour, aDesStats, progression, panneauCourant, ajusterMineures, elevationsPossibles, elevationPour, NIVEAU_MAX_ELEVATION, croissanceCone } from "../domain/sim/profils.js";
 import { trouverCone, CONES, coneParId } from "../domain/sim/catalogue-cones.js";
+import { doublons } from "../domain/mihomo.js";
 import { competencesNiveaux, NIVEAU_MAX_COMP } from "../domain/sim/eidolons.js";
 import { listeBuilds, statsSansSets, copierBuild, CHAMPS_BUILD } from "../domain/sim/builds.js";
 import { CAVERNES, PLANAIRES, TYPES_2P, lireConfig, configVersSets, libelleConfig } from "../domain/sim/sets.js";
@@ -92,6 +93,14 @@ export function rendrePersonnages(ctx, vue) {
   };
   chargerPersosJeu().then((l) => {
     jeu = l;
+    // Doublons d'anciens imports (même perso sous deux noms) : fusionnés une fois.
+    const d = doublons(compte.personnages);
+    if (d.retirer.length) {
+      for (const id of d.retirer) delete compte.data.personnages[id];
+      compte.enregistrerPersos(d.garder, `doublons fusionnés (${d.garder.map((p) => p.nom).join(", ")})`);
+      toast(`Fiches en double fusionnées : ${d.garder.map((p) => p.nom).join(", ")}.`, "ok");
+      return;
+    }
     const corriges = corrigerAnciensAjouts(compte.personnages, l);
     if (corriges.length) { compte.enregistrerPersos(corriges, "persos liés non lus"); return; } // le compte redessine la page
     remplir();

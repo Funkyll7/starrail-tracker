@@ -280,6 +280,32 @@ export function fusionImport(existant, importe, date) {
   };
 }
 
+/** Kit d'une fiche : enregistré, sinon retrouvé par l'identifiant de jeu, le nom ou l'id (anciennes fiches sans kit). */
+const kitDe = (p) => p.kit || kitPour({ nom: p.nom, gameId: p.gameId }) || kitPour({ nom: p.id }) || null;
+
+/**
+ * Doublons laissés par les imports d'avant 1.98.5 : deux fiches du même kit sans identifiant de jeu contradictoire
+ * (ex. « Silver Wolf LV.999 » et « Louve d'argent Niv. 999 »). Garde la plus récemment importée, y reporte les notes
+ * et le kit forcé de l'autre. Rend { garder: [...fiches mises à jour], retirer: [ids] }.
+ */
+export function doublons(personnages) {
+  const parKit = new Map();
+  for (const p of Object.values(personnages)) { const k = kitDe(p); if (k) parKit.set(k, [...(parKit.get(k) || []), p]); }
+  const garder = [];
+  const retirer = [];
+  for (const liste of parKit.values()) {
+    if (liste.length < 2) continue;
+    const ids = new Set(liste.filter((p) => p.gameId).map((p) => Number(p.gameId)));
+    if (ids.size > 1) continue; // persos différents du même kit (Pionnier / Pionnière) : on ne touche à rien
+    const tri = liste.slice().sort((a, b) => String(b.importeLe || "").localeCompare(String(a.importeLe || "")) || (b.gameId ? 1 : 0) - (a.gameId ? 1 : 0));
+    const [bon, ...autres] = tri;
+    const notes = [bon.notes, ...autres.map((p) => p.notes)].filter(Boolean).join("\n");
+    garder.push({ ...bon, notes, kitForce: bon.kitForce || autres.some((p) => p.kitForce) });
+    retirer.push(...autres.map((p) => p.id));
+  }
+  return { garder, retirer };
+}
+
 /** Retrouve un perso du compte pour un perso importé (id du jeu, puis id, puis nom). */
 export function retrouver(personnages, importe) {
   const liste = Object.values(personnages);
@@ -290,6 +316,8 @@ export function retrouver(personnages, importe) {
   return (
     liste.find((p) => p.gameId && Number(p.gameId) === Number(importe.gameId)) ||
     (parId && !autreId(parId) ? parId : null) ||
+    // Même modèle de simulation (kit) : « Silver Wolf LV.999 » (ancienne fiche) = « Louve d'argent Niv. 999 » (HoYoLAB).
+    (importe.kit ? liste.find((p) => !autreId(p) && kitDe(p) === importe.kit) : null) ||
     liste.find((p) => !autreId(p) && cle(p.nom) === cle(importe.nom)) ||
     null
   );

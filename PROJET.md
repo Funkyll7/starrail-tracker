@@ -1829,6 +1829,12 @@ Demandes du joueur : icône « non lu » et ni stats, ni eidolons, ni traces sur
 - `corrigerAnciensAjouts` (groupes.js), à l'ouverture de Personnages : une fiche de perso lié (March 7th, Pionnier) source « manuel », jamais importée, sans cône, taux CRIT 5 % / DGT CRIT 50 % et E0 → « non lue » (stats, base et eidolon vidés, nom du kit). Une fiche saisie ou complétée à la main n'est pas touchée.
 - À confirmer avec le joueur : la ligne « March 7th (Préservation) : … » affichée après l'import (renvoyée ou non par HoYoLAB).
 
+### 1.98.5 — doublons de persos après l'import HoYoLAB (2026-12-16)
+Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu universel ») compté deux fois.
+- Cause : l'ancienne fiche « Silver Wolf LV.999 » (id silverwolflv999, sans kit ni identifiant de jeu, comme 27 anciennes fiches) n'était pas reconnue par l'import HoYoLAB (« Louve d'argent Niv. 999 », id sw999) → deuxième fiche, deuxième exemplaire porté du cône.
+- `retrouver()` rapproche aussi par kit ; `kitDe()` retrouve le kit des anciennes fiches par identifiant de jeu, nom ou id (les 27 se résolvent).
+- `doublons()` (mihomo.js), à l'ouverture de Personnages : fiches du même kit sans identifiants de jeu contradictoires → on garde la plus récemment importée, on y reporte notes et kit forcé, l'autre est retirée (message affiché). Pionnier / Pionnière (identifiants différents) jamais fusionnés. Aucun doublon dans l'ancien compte de référence.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
