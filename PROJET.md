@@ -1737,6 +1737,13 @@ Demande du joueur : utiliser les tier lists de Prydwen par mode pour la vitesse 
   - nœud 3 (Roi Pom-Pom en alliage) : Louve 999 sans survie 3 cycles mais des KO dans 5 combats sur 12 ; Kafka + Gallagher 10, Phaénon 15-17, 0 KO.
   - Meilleure répartition sans KO trouvée : 20-23 cycles (2 étoiles). Le joueur a fait 3 étoiles en jeu (≤ 15 cycles, 0 KO) : équipes et cycles réels demandés pour caler cet étage.
 
+### 1.91.0 — le maximum d'étoiles d'abord, persos à terre compris (2026-12-16)
+Demande du joueur : viser le nombre d'étoiles maximum, pas le minimum de cycles (Écho des ténèbres stellaire : 1 étoile avec des persos à terre, alors qu'il a fait 3 étoiles en jeu).
+- La répartition comptait déjà les étoiles en premier, mais : (1) la note de chaque équipe ne regardait que la vitesse, donc la recherche de chaque nœud préférait des équipes rapides où quelqu'un tombe ; (2) les persos à terre venaient de 1 combat d'essai.
+- noteMoitie (Mémoire du chaos, Arbitrage) : chaque perso à terre (médiane) retire 200 d'AV épargnée (≈ 2 cycles), sans descendre sous la barre de victoire.
+- Vérification en 8 combats (calcul.js) : note ET estimation (persos à terre, cycles) remplacées par celles des 8 combats ; nouvelle répartition si l'une change.
+- Mesures : Écho des ténèbres stellaire — rapide 25 cycles, 2 étoiles (dont « personne à terre ») ; approfondie 17 cycles, 2 étoiles, 3 avec les améliorations proposées (Louve 999 taux CRIT ou Cygne noir chances d'app. → 15 cycles). Loi du plus fort stellaire — approfondie 12 cycles, 4 étoiles (inchangé).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

@@ -365,7 +365,11 @@ export async function simulerMode(data, progres = () => {}) {
         const cle = e.membres.slice().sort().join(",");
         const v = (res[k] || []).find((x) => x.membres.slice().sort().join(",") === cle);
         const c = (candidats[k] || []).find((x) => x.membres.slice().sort().join(",") === cle);
-        if (v && c && v.note < c.note) { c.note = v.note; c.est = v.est; change = true; }
+        // Note ET estimation (persos à terre, cycles) prises sur les 8 combats : les étoiles de la répartition en dépendent.
+        if (v && c) {
+          if (v.note < c.note || (v.est && c.est && (v.est.ko !== c.est.ko || v.est.cycles !== c.est.cycles))) change = true;
+          c.note = v.note; c.est = v.est;
+        }
       });
       if (!change) break;
       candidats.forEach((l) => l.sort((a, b) => b.note - a.note));

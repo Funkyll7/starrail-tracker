@@ -284,6 +284,8 @@ export function departsDivers(ids) {
   return out;
 }
 
+const KO_PENALITE_AV = 200;
+
 /** Note à maximiser : points (Fiction, Ombre) ou cycles épargnés (Mémoire du chaos, Arbitrage). */
 export function noteMoitie(mode, r) {
   // Fiction pure : une moitié plafonne à 40 000 points ; à score égal, la plus rapide l'emporte
@@ -291,7 +293,9 @@ export function noteMoitie(mode, r) {
   if (mode === "fiction") return r.points.med + (r.av && r.av.limite ? Math.max(0, r.av.limite - r.av.moy) / r.av.limite : 0);
   if (mode === "ombre") return r.points.med;
   // Victoire : 1 000 + AV épargnée (moyenne, plus fine que les cycles entiers) ; sinon l'avancée.
-  if (r.victoire >= 0.5) return 1000 + (r.av ? r.av.limite - r.av.moy : (r.cyclesMax + 1 - r.cycles.med) * 100);
+  // Chaque perso à terre (médiane) coûte 2 cycles d'AV : l'étoile « personne à terre » compte plus qu'un peu de
+  // vitesse ; la note reste au-dessus de 1 000 (victoire).
+  if (r.victoire >= 0.5) return 1000 + Math.max(1, (r.av ? r.av.limite - r.av.moy : (r.cyclesMax + 1 - r.cycles.med) * 100) - KO_PENALITE_AV * (r.ko || 0));
   return r.victoire * 500 + r.progres.med * 500;
 }
 
