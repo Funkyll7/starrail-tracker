@@ -1,10 +1,17 @@
 {
-  "version": "1.84.0",
+  "version": "1.84.1",
   "date": "2026-12-16",
   "notes": [
-    "Images locales en WebP (affichage immédiat), fiche perso adaptée au mobile, aperçu en direct sans perso en double, équipes plus lisibles (cône, sets, cycles, étoiles)"
+    "Bandeau de mise à jour : fond opaque, boutons sur une ligne, notification au-dessus au lieu de le chevaucher"
   ],
   "historique": [
+    {
+      "version": "1.84.1",
+      "date": "2026-12-16",
+      "notes": [
+        "Bandeau de mise à jour : fond opaque, boutons sur une ligne, notification au-dessus au lieu de le chevaucher"
+      ]
+    },
     {
       "version": "1.84.0",
       "date": "2026-12-16",

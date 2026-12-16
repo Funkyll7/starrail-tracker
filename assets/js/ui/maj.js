@@ -57,12 +57,13 @@ export function installerBandeau() {
   const bandeau = h("div", { class: "maj-bandeau", role: "status", "aria-live": "polite", hidden: true },
     h("span", { class: "maj-icone", "aria-hidden": "true" }, "⟳"),
     texte,
-    h("button", { class: "btn btn-lien", type: "button", onclick: () => montrerNouveautes(miseAJour.distante, APP_VERSION) }, "Nouveautés"),
-    bouton,
     h("button", { class: "btn-icone", type: "button", "aria-label": "Plus tard", title: "Plus tard", onclick: () => {
       ecrire(sessionStorage, IGNOREE, miseAJour.versionDistante || "sw");
       bandeau.hidden = true;
-    } }, "✕"));
+    } }, "✕"),
+    h("div", { class: "maj-actions" },
+      h("button", { class: "btn btn-lien", type: "button", onclick: () => montrerNouveautes(miseAJour.distante, APP_VERSION) }, "Voir les nouveautés"),
+      bouton));
   bouton.addEventListener("click", async () => {
     bouton.disabled = true;
     bouton.textContent = "Mise à jour…";

@@ -1633,6 +1633,18 @@ Demande du joueur : relire, dans les fichiers du jeu, ses 4 persos, leurs 4 côn
 
 Vérifié dans Chromium headless à 360 × 780 et 1280 × 800.
 
+### 1.84.1 — bandeau de mise à jour propre (2026-12-16)
+Capture du joueur : le bandeau « Une nouvelle version du site est prête » et la notification « Site mis à jour » avaient un fond `--bg-inset` (5 % de blanc). Le texte de la page passait à travers, et la notification s'affichait sur le bandeau.
+- La règle `.maj-bandeau ~ .toasts` ne marchait pas : le bandeau est ajouté en tête du body.
+
+**Correction** :
+- fonds opaques (#17161d), coins de 16 px, ombre, petite entrée animée ;
+- icône dans une pastille ;
+- texte et bouton ✕ sur la 1re ligne ; « Voir les nouveautés » et « Mettre à jour » sur une ligne d'actions (`.maj-actions`, `maj.js`) ;
+- notifications remontées au-dessus du bandeau (`body:has(.maj-bandeau:not([hidden])) .toasts`).
+
+Vérifié à 360 px.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
