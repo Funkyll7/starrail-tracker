@@ -1677,6 +1677,15 @@ Choix du joueur : **Layrical** remplace Astrolabe (nom déjà utilisé par plusi
 - Clés internes `funkyllrail-*` inchangées (stockage et caches du joueur conservés).
 - Recherche web « Layrical » : aucun résultat sous ce nom exact (résultats voisins : Layali, LAYR, Layer). Une recherche web ne prouve pas l'absence de marque : vérifier INPI / EUIPO avant une publication sur les stores.
 
+### 1.86.0 — fiche d'étage plus compacte, recherche placée dans les nœuds (2026-12-16)
+Demande du joueur (capture téléphone, Écho des ténèbres étage 12).
+- Téléphone : le bonus de l'étage passe derrière un bouton « ✦ Bonus de l'étage » qui l'ouvre dans une fenêtre (texte complet toujours affiché sur grand écran).
+- Téléphone : nœuds compacts (tête du boss, niveau, nom sur une ligne, types à droite, 4 places en dessous), titre « Objectifs » masqué → les 2 ou 3 nœuds tiennent sur un écran (vérifié en 360 × 740).
+- La recherche n'est plus cachée dans un volet : deux boutons « Simuler · rapide » et « Simuler · approfondi » sous les nœuds. Le choix du scénario de stats et le détail (cônes, reliques, améliorations) restent dans « Détail » / « Options de la recherche ».
+- Pendant la recherche, les meilleures équipes trouvées vont directement dans les places de chaque nœud, avec les cycles (ou points) du nœud ; plus de cartes à part. À la fin, les équipes finales restent placées, les cycles par nœud et les étoiles des objectifs s'affichent.
+- Le bouton de la simulation de ses propres équipes s'appelle « Tester mes équipes ».
+- simmode.js : `blocSimulation(..., opts)` avec `compact`, `surApercu`, `surFin` ; `resultatSim()` exporté. Page « Modes » (base.js) inchangée.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

@@ -1141,3 +1141,54 @@ label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--m
 .apercu-carte { margin: .4rem 0; padding: .6rem .7rem; }
 .apercu-tete { font-size: .9rem; }
 .bilan-total { flex-basis: 100%; font-size: .9rem; color: var(--text); opacity: .9; }
+
+/* Fiche d'étage (1.86.0) : bonus en fenêtre sur téléphone, nœuds compacts, boutons « Simuler » visibles */
+.btn-bonus { display: none; }
+.pop-bonus { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(4,6,16,.7); }
+.pop-bonus[hidden] { display: none; }
+.pop-bonus-boite { position: relative; width: min(520px, 100%); max-height: 80dvh; overflow-y: auto; padding: 18px 16px 14px; border-radius: 14px; background: #17161d; border: 1px solid rgba(227,191,134,.45); }
+.pop-bonus-boite h4 { margin: 0 34px 8px 0; color: var(--gold-2); }
+.pop-bonus-fermer { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,.08); color: var(--text); font-size: 1rem; cursor: pointer; }
+.fiche-auto { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.fiche-auto-titre { margin: 0 0 6px; color: var(--gold); font-size: .9rem; }
+.sim-compacte { padding: 0; margin: 0; border: 0; background: none; }
+.sim-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sim-boutons .btn { min-height: 44px; }
+.sim-detail { margin-top: 8px; }
+.sim-detail > summary { cursor: pointer; color: var(--muted); font-size: .85rem; }
+.ligne-res[hidden] { display: none; }
+@media (max-width: 760px) {
+  .btn-bonus { display: inline-flex; margin: 0 0 8px; padding: 6px 14px; min-height: 36px; border-radius: 999px; border: 1px solid rgba(227,191,134,.5); background: rgba(227,191,134,.1); color: var(--gold-2); font-size: .85rem; }
+  .fiche-bonus { display: none; }
+  .salle-panneau { padding: 10px 12px; }
+  .salle-panneau h3 { font-size: 1.05rem; margin: 2px 40px 6px 0; }
+  .salle-panneau h4 { margin: 6px 0 4px; font-size: .9rem; }
+  .fiche-objectifs { margin: 0 0 6px; }
+  .fiche-objectifs li { padding: 3px 8px; margin-bottom: 2px; font-size: .8rem; }
+  .fiche-config h4 { display: none; }
+  .fiche-config { gap: 6px 10px; }
+  .ligne-equipe { grid-template-columns: 22px 40px minmax(0, 1fr) auto; gap: 4px 8px; padding: 6px 8px; margin: 4px 0; }
+  .ligne-num { width: 22px; height: 22px; font-size: .8rem; }
+  .tete-ennemi { width: 40px; height: 40px; }
+  .ligne-infos { min-width: 0; }
+  .ligne-infos .ligne-niv { font-size: .85rem; }
+  .ligne-infos small { font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ligne-types { grid-column: auto; display: flex; align-items: center; }
+  .ligne-types small { display: none; }
+  .ligne-types .img-icone { width: 24px; height: 24px; }
+  .ligne-places { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; justify-items: center; }
+  .place { width: 50px; height: 50px; }
+  .ligne-res { margin: 0; font-size: .75rem; }
+  .fiche-actions { margin: 6px 0; }
+}
+@media (max-width: 760px) {
+  .salle-panneau h3 { font-size: .98rem; line-height: 1.25; }
+  .btn-bonus { margin: 0 0 6px; min-height: 32px; padding: 4px 12px; }
+  .titre-objectifs { display: none; }
+  label.fiche-stats { font-size: .78rem; }
+  .fiche-config .select-jeu { padding: 3px 8px; font-size: .8rem; }
+  .fiche-config .interrupteur span { font-size: .85rem; }
+  .ligne-places .place { width: 46px; height: 46px; }
+  .fiche-actions .btn { min-height: 38px; }
+  .sim-boutons .btn { min-height: 40px; font-size: .85rem; padding: 4px 8px; }
+}

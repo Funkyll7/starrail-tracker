@@ -28,8 +28,17 @@ export function aStellaire(modeId, saison, etage) {
   return (saison.etages || []).some((e) => e.etage === 99) && etage.etage !== 99;
 }
 
-/** `forcee` : difficulté imposée par l'appelant (curseur « Nœud stellaire » de la fiche) ; le choix Normale/Stellaire est alors masqué. */
-export function blocSimulation(ctx, modeId, saison, etage, forcee = null) {
+/** Dernier résultat de recherche d'un niveau (null si aucun). */
+export function resultatSim(modeId, saison, etage, d) {
+  return etat.res[cleRes(modeId, saison, etage, d)] || null;
+}
+
+/**
+ * `forcee` : difficulté imposée par l'appelant (curseur « Nœud stellaire » de la fiche) ; le choix Normale/Stellaire est alors masqué.
+ * `opts.compact` (fiche d'étage) : deux boutons « Simuler » (rapide / approfondi) toujours visibles, détail repliable ;
+ * `opts.surApercu(a)` / `opts.surFin(r)` : la fiche place les persos trouvés directement dans ses places.
+ */
+export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts = {}) {
   const sec = h("section", { class: "bloc sim-mode" });
   const stellaire = aStellaire(modeId, saison, etage);
   if (!stellaire) etat.difficulte = "normal";
@@ -51,8 +60,14 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null) {
       type: "button", "aria-selected": String(etat.profondeur === v),
       onclick: () => { etat.profondeur = v; ctx.rafraichir(); },
     }, lib)));
+  const boutons = opts.compact ? [["rapide", "Simuler · rapide"], ["approfondie", "Simuler · approfondi"]].map(([v, lib]) => h("button", {
+    class: `btn ${v === "rapide" ? "btn-primaire" : ""}`, type: "button",
+    title: v === "rapide" ? "≈ 20 s, voisinage limité" : "Tous les persos à chaque place, tous les sets et cônes, sans limite de temps",
+    onclick: () => { etat.profondeur = v; lancer.onclick(); },
+  }, lib)) : [];
   lancer.onclick = async () => {
     lancer.disabled = true;
+    boutons.forEach((b) => { b.disabled = true; });
     prog.el.hidden = false;
     prog.maj(0, "Chargement des ennemis…");
     try {
@@ -70,10 +85,12 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null) {
       });
       etat.res[cleRes(modeId, saison, etage, etat.difficulte)] = { ...res, calage };
       afficher();
+      if (opts.surFin) opts.surFin(etat.res[cleRes(modeId, saison, etage, etat.difficulte)]);
     } catch (e) {
       toast(`Simulation impossible : ${e.message}`);
     } finally {
       lancer.disabled = false;
+      boutons.forEach((b) => { b.disabled = false; });
       prog.el.hidden = true;
     }
   };
@@ -82,6 +99,13 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null) {
   const apercu = (a) => {
     direct.hidden = false;
     const enPoints = modeId === "fiction" || modeId === "ombre";
+    if (opts.surApercu) {
+      // Fiche d'étage : les persos vont dans les places des nœuds ; ici, juste le bilan en cours.
+      opts.surApercu(a);
+      vider(direct).append(h("p", { class: "aide" }, h("b", {}, "En cours"), " — meilleures équipes trouvées pour l'instant, placées dans les nœuds ci-dessus."),
+        bilanEtoiles(a.nbEtoiles, a.max, enPoints ? (a.points != null ? `${nb(Math.round(a.points))} points au total` : null) : (a.cycles != null ? `${nb(a.cycles)} cycles au total` : null)));
+      return;
+    }
     vider(direct).append(
       h("div", { class: "apercu-tete" }, h("b", {}, "En cours"), h("span", { class: "aide" }, " — meilleure combinaison trouvée pour l'instant (sans perso en double, équipement actuel)")),
       bilanEtoiles(a.nbEtoiles, a.max, enPoints ? (a.points != null ? `${nb(Math.round(a.points))} points au total` : null) : (a.cycles != null ? `${nb(a.cycles)} cycles au total` : null)),
@@ -100,6 +124,18 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null) {
     const r = etat.res[cleRes(modeId, saison, etage, etat.difficulte)];
     if (r) resultat.append(...[bandeauScenario(ctx.compte), rendreResultat(ctx, modeId, etage, r)].filter(Boolean));
   };
+  if (opts.compact) {
+    const r = etat.res[cleRes(modeId, saison, etage, etat.difficulte)];
+    sec.classList.add("sim-compacte");
+    sec.append(
+      h("div", { class: "sim-boutons" }, ...boutons), prog.el, direct,
+      r && Array.isArray(r.etoiles) ? bilanEtoiles(r.etoiles.filter(Boolean).length, r.etoiles.length, null) : null,
+      h("details", { class: "sim-detail" }, h("summary", {}, r ? "Détail : cônes, reliques, améliorations" : "Options de la recherche"),
+        h("p", { class: "aide" }, `${parties.length} équipe${parties.length > 1 ? "s" : ""}, sans perso en double. Techniques lancées, points de compétence façon combat auto.`),
+        blocScenario(ctx, () => { etat.res = {}; ctx.rafraichir(); }), resultat));
+    afficher();
+    return sec;
+  }
   sec.append(
     h("h3", {}, "Simulation"),
     h("p", { class: "aide" }, `${parties.length} équipe${parties.length > 1 ? "s" : ""} nécessaire${parties.length > 1 ? "s" : ""} (une par ${modeId === "arbitrage" ? "combat" : "moitié"}${etat.difficulte === "stellaire" && modeId !== "arbitrage" ? ", nœud supplémentaire compris" : ""}), sans perso en double. Techniques lancées, points de compétence façon combat auto.`),

@@ -12,7 +12,7 @@ import { h, vider, toast } from "../core/dom.js";
 import { charger } from "./base.js";
 import { imgPerso, imgElement, urlMonstre } from "./images.js";
 import { persosPourCalcul, selectStats } from "./scenario.js";
-import { blocSimulation } from "./simmode.js";
+import { blocSimulation, resultatSim } from "./simmode.js";
 import { moitiesDe, objectifsDe, simulerMoitie } from "../domain/sim/modes.js";
 import { equipePourSim, niveauSim } from "../domain/sim/profils.js";
 
@@ -245,8 +245,30 @@ function fiche(ctx, D, saison, etage, redessiner) {
   }, h("span", { class: "roster-nom" }, p.nom), portraitPerso(p), h("span", { class: "roster-niv" }, `Niv. ${p.niveau || 80}`))));
 
   const res = etat.res[cle];
+  const auto = compte && etage.etage !== 99 ? resultatSim(MODE, saison, etage, stell ? "stellaire" : "normal") : null;
+  const enPoints = MODE === "fiction" || MODE === "ombre";
+  const placesDe = (k) => eq[k].map((id, j) => {
+    const pp = id && compte.personnages[id];
+    const sel = etat.place && etat.place[0] === k && etat.place[1] === j;
+    return h("button", { type: "button", class: `place${sel ? " place-sel" : ""}${pp ? " place-pleine" : ""}`, title: pp ? `${pp.nom} (cliquer pour retirer)` : "Choisir cette place",
+      onclick: () => {
+        if (pp) eq[k][j] = null; else etat.place = sel ? null : [k, j];
+        redessiner();
+        // Téléphone : la liste des persos est sous la fiche → on l'amène à l'écran.
+        if (etat.place && window.matchMedia("(max-width: 760px)").matches) document.querySelector(".fiche-roster")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } },
+      pp ? [h("span", { class: "place-nom" }, pp.nom.slice(0, 3)), portraitPerso(pp)] : h("span", { "aria-hidden": "true" }, "+"));
+  });
+  const zones = [];
   const lignes = parties.map((p, k) => {
     const tete = teteMoitie(p.moitie, D.ennemis);
+    const places = h("div", { class: "ligne-places" }, placesDe(k));
+    const ae = !res && auto && auto.equipes && auto.equipes[k];
+    const memeEquipe = ae && ae.membres && ae.membres.every((id, j) => eq[k][j] === id);
+    const resLigne = h("p", { class: "ligne-res" }, res && res.equipes && res.equipes[k] ? resumeMoitie(res.equipes[k])
+      : memeEquipe && ae.resultat ? (ae.resultat.victoire < 0.5 && !enPoints ? "défaite" : enPoints ? `${Math.round(ae.resultat.points.med).toLocaleString("fr-FR")} points` : `${ae.resultat.cycles.med} cycle${ae.resultat.cycles.med > 1 ? "s" : ""}`) : "");
+    resLigne.hidden = !resLigne.textContent;
+    zones[k] = { places, resLigne };
     return h("div", { class: "ligne-equipe" },
       h("span", { class: "ligne-num" }, String(k + 1)),
       portrait(tete),
@@ -255,23 +277,28 @@ function fiche(ctx, D, saison, etage, redessiner) {
         h("small", { class: "aide" }, tete ? tete.nom : "")),
       h("div", { class: "ligne-types" }, h("small", {}, "Types recommandés"),
         h("div", {}, (p.moitie.faiblesses || []).map((x) => imgElement(ELEM_SITE(x), "img-icone")))),
-      h("div", { class: "ligne-places" }, eq[k].map((id, j) => {
-        const pp = id && compte.personnages[id];
-        const sel = etat.place && etat.place[0] === k && etat.place[1] === j;
-        return h("button", { type: "button", class: `place${sel ? " place-sel" : ""}${pp ? " place-pleine" : ""}`, title: pp ? `${pp.nom} (cliquer pour retirer)` : "Choisir cette place",
-          onclick: () => {
-            if (pp) eq[k][j] = null; else etat.place = sel ? null : [k, j];
-            redessiner();
-            // Téléphone : la liste des persos est sous la fiche → on l'amène à l'écran.
-            if (etat.place && window.matchMedia("(max-width: 760px)").matches) document.querySelector(".fiche-roster")?.scrollIntoView({ behavior: "smooth", block: "start" });
-          } },
-          pp ? [h("span", { class: "place-nom" }, pp.nom.slice(0, 3)), portraitPerso(pp)] : h("span", { "aria-hidden": "true" }, "+"));
-      })),
-      res && res.equipes && res.equipes[k] ? h("p", { class: "ligne-res" }, resumeMoitie(res.equipes[k])) : null);
+      places, resLigne);
   });
+  // Recherche automatique : les meilleures équipes trouvées vont directement dans les places de chaque nœud.
+  const placer = (k, membres, est) => {
+    if (!zones[k] || !membres) return;
+    eq[k] = [0, 1, 2, 3].map((j) => membres[j] || null);
+    vider(zones[k].places).append(...placesDe(k));
+    if (est) {
+      zones[k].resLigne.textContent = est.victoire >= 0.5 ? (enPoints ? `${Math.round(est.points).toLocaleString("fr-FR")} points` : `${est.cycles} cycle${est.cycles > 1 ? "s" : ""}`) : "défaite";
+      zones[k].resLigne.hidden = false;
+    }
+  };
+  const surApercu = (a) => { etat.place = null; for (const e of a.equipes) placer(e.k, e.membres, e.est); };
+  const surFin = (r) => {
+    if (!r || !r.equipes) return;
+    r.equipes.forEach((e, k) => placer(k, e.membres, null));
+    delete etat.res[cle]; // le résultat manuel ne correspond plus aux persos placés
+    redessiner();
+  };
 
   const complet = eq.every((r) => r.every(Boolean));
-  const btnSim = h("button", { type: "button", class: "btn btn-primaire", disabled: !complet || !compte }, "Simuler mes équipes");
+  const btnSim = h("button", { type: "button", class: "btn btn-primaire", disabled: !complet || !compte }, "Tester mes équipes");
   btnSim.onclick = async () => {
     btnSim.disabled = true;
     btnSim.textContent = "Simulation…";
@@ -284,12 +311,19 @@ function fiche(ctx, D, saison, etage, redessiner) {
   };
 
   const objectifs = objectifsDe(MODE, stell ? parties[0].niv : etage);
-  const et = res ? res.etoiles : [false, false, false];
+  const et = res ? res.etoiles : auto && Array.isArray(auto.etoiles) ? auto.etoiles : [false, false, false];
+  // Bonus de l'étage : texte complet sur grand écran ; sur téléphone, un bouton qui l'ouvre en fenêtre.
+  const bonus = [...(etage.particularites || []).map((x) => h("p", { class: "fiche-buff" }, h("b", {}, `${x.nom} : `), x.texte)),
+    etage.buff ? h("p", { class: "fiche-buff" }, etage.buff.texte) : saison.buff ? h("p", { class: "fiche-buff" }, saison.buff.texte) : null].filter(Boolean);
+  const popBonus = h("div", { class: "pop-bonus", hidden: true, role: "dialog", "aria-label": "Bonus de l'étage", onclick: (e) => { if (e.target === e.currentTarget) popBonus.hidden = true; } },
+    h("div", { class: "pop-bonus-boite" },
+      h("button", { type: "button", class: "pop-bonus-fermer", "aria-label": "Fermer", onclick: () => { popBonus.hidden = true; } }, "✕"),
+      h("h4", {}, "Bonus de l'étage"), bonus.map((b) => b.cloneNode(true))));
   const panneau = h("div", { class: "salle-panneau" },
     h("h3", {}, etage.etage === 99 ? `${saison.nom} — nœud stellaire` : MODE === "ombre" || MODE === "arbitrage" ? `${saison.nom} — ${etage.nom}` : `${saison.nom} — étage ${numEtage(etage)}` + (stell ? " · Stellaire (3 nœuds)" : "")),
-    ...(etage.particularites || []).map((x) => h("p", { class: "fiche-buff" }, h("b", {}, `${x.nom} : `), x.texte)),
-    etage.buff ? h("p", { class: "fiche-buff" }, etage.buff.texte) : saison.buff ? h("p", { class: "fiche-buff" }, saison.buff.texte) : null,
-    h("h4", {}, "Objectifs"),
+    bonus.length ? h("button", { type: "button", class: "btn btn-bonus", onclick: () => { popBonus.hidden = false; } }, "✦ Bonus de l'étage") : null,
+    h("div", { class: "fiche-bonus" }, bonus),
+    h("h4", { class: "titre-objectifs" }, "Objectifs"),
     h("ul", { class: "fiche-objectifs" }, objectifs.map((o, i) => h("li", { class: et[i] ? "atteint" : "" }, h("span", { class: "obj-etoile" }, "✦"), o.texte))),
     h("div", { class: "fiche-config" }, h("h4", {}, "Configuration de l'équipe"),
       h("label", { class: "fiche-stats" }, h("span", {}, "Stats : "), selectStats(() => { etat.res = {}; redessiner(); })),
@@ -298,7 +332,9 @@ function fiche(ctx, D, saison, etage, redessiner) {
     lignes,
     h("div", { class: "fiche-actions" }, btnSim,
       res ? h("span", { class: "fiche-total" }, `Total : ${MODE === "fiction" || MODE === "ombre" ? `${Math.round(res.total).toLocaleString("fr-FR")} points` : `${res.total} cycle(s)`} · ${res.etoiles.filter(Boolean).length} ✦`) : null),
-    compte && etage.etage !== 99 ? h("details", { class: "fiche-auto" }, h("summary", {}, "Chercher les meilleures équipes du compte"), blocSimulation(ctx, MODE, saison, etage, stell ? "stellaire" : "normal")) : null);
+    compte && etage.etage !== 99 ? h("div", { class: "fiche-auto" }, h("p", { class: "fiche-auto-titre" }, "Chercher les meilleures équipes du compte"),
+      blocSimulation(ctx, MODE, saison, etage, stell ? "stellaire" : "normal", { compact: true, surApercu, surFin })) : null,
+    popBonus);
 
   return h("div", { class: "fiche-voile", role: "dialog", "aria-modal": "true", "aria-label": `Étage ${numEtage(etage)}`, onclick: (e) => { if (e.target === e.currentTarget) fermer(); } },
     h("div", { class: "fiche-jeu" },
