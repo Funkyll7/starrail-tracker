@@ -1722,6 +1722,13 @@ Idée du joueur : se servir de Prydwen pour savoir quels persos et quelles équi
 - Mémoire du chaos 1036 stellaire, recherche approfondie : 12 cycles (p10 11, p90 15), 4 étoiles sur 4 — Phaénon / Sunday / Robin / Tribbie 6, Louve 999 / Aha / Yao Guang / Luocha, Hysilens / Cygne noir / Kafka / Dan Heng PT 5 (réel du joueur : 12, 3 étoiles). Recherche rapide : 16 cycles, 2 étoiles (3e à un cycle).
 - Les tiers ne servent pas encore à la recherche (pistes : ordre des départs, voisins prioritaires).
 
+### 1.90.0 — force des persos par mode (Prydwen) dans la recherche (2026-12-16)
+Demande du joueur : utiliser les tier lists de Prydwen par mode pour la vitesse et la pertinence de la recherche, sans rien oublier. Mars 7 Imaginaire = « March 7th • The Hunt » (confirmé par le joueur).
+- La page de la tier list ne livre que l'onglet Mémoire du chaos dans son texte (Fiction pure et Ombre se chargent au clic ; navigateur non disponible). On prend donc la donnée dont Prydwen tire ces tiers : pages Analytics « Character usage over time », moyenne des 2 dernières phases (taux d'utilisation, score moyen par perso), mises à jour le 03/12/2026 — Fiction pure 4.7.1 « Fiction Made Truth », Ombre 4.7.1 + 4.6.1. Enregistré dans data/reference/prydwen.json → `analytique.pf` / `analytique.as` (scores sous le seuil d'affichage : `score` null, `sousSeuil` « <23000 » / « <3100 »). Mémoire du chaos : le tableau d'analyse n'a pas de noms, on garde les tiers de la tier list.
+- simmode.js `forcesMode()` : force 0–1 par perso et par mode (Fiction pure / Ombre : score normalisé, sous le seuil = 0,1 ; Mémoire du chaos / Arbitrage : T0 1 … T5 0,1), passée à la recherche (`forces`).
+- modes.js chercherPartieMode : départs triés du DPS le plus fort au plus faible ; voisins à priorité égale départagés par la force ; en recherche rapide, les départs dont le DPS a une force ≤ 0,12 sont sautés (rien n'est sauté en approfondie, et un perso sauté comme départ reste essayable comme voisin).
+- Mesures : Mémoire du chaos 1036 stellaire — rapide 16 cycles en 42 s, approfondie 12 cycles / 4 étoiles en 106 s (inchangé) ; Fiction pure « Fiction devenue réalité » étage 4 rapide : 80 000 points en 23 s, sans erreur.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

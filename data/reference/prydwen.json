@@ -4598,5 +4598,723 @@
   "yukong: no teams with MoC data yet",
   "danhengimbibitorlunae: slug dan-heng-imbibitor-lunae and variant dan-heng-il both failed to fetch (client_error); no team data",
   "march7thimaginaire: slugs march-7th-imaginary and march-7th-hunt failed (Character Not Found); no team data"
- ]
+ ],
+ "analytique": {
+  "source": "prydwen.gg/star-rail/pure-fiction et /apocalyptic-shadow, « Character usage over time » : moyenne des 2 dernières phases, base de leur tier list",
+  "pf": {
+   "maj": "03/12/2026",
+   "phase": "4.7.1 — Fiction Made Truth",
+   "persos": {
+    "silverwolflv999": {
+     "role": "dps",
+     "usage": 21.86,
+     "score": 39269,
+     "sousSeuil": null
+    },
+    "acheron": {
+     "role": "dps",
+     "usage": 2.0,
+     "score": 33852,
+     "sousSeuil": null
+    },
+    "castorice": {
+     "role": "dps",
+     "usage": 10.57,
+     "score": 31492,
+     "sousSeuil": null
+    },
+    "archer": {
+     "role": "dps",
+     "usage": 1.1,
+     "score": 29109,
+     "sousSeuil": null
+    },
+    "hysilens": {
+     "role": "dps",
+     "usage": 3.42,
+     "score": 28660,
+     "sousSeuil": null
+    },
+    "danhengimbibitorlunae": {
+     "role": "dps",
+     "usage": 0.15,
+     "score": 25562,
+     "sousSeuil": null
+    },
+    "luciole": {
+     "role": "dps",
+     "usage": 0.43,
+     "score": 25338,
+     "sousSeuil": null
+    },
+    "theherta": {
+     "role": "dps",
+     "usage": 0.3,
+     "score": 23554,
+     "sousSeuil": null
+    },
+    "phainon": {
+     "role": "dps",
+     "usage": 0.15,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "aglaea": {
+     "role": "dps",
+     "usage": 0.03,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "arlan": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "clara": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "danheng": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "drratio": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "feixiao": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "himeko": {
+     "role": "dps",
+     "usage": 0.04,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "hook": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "luka": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "misha": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "qingque": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "seele": {
+     "role": "dps",
+     "usage": 0.01,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "sushang": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "xueyi": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "yanqing": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "march7thimaginaire": {
+     "role": "subdps",
+     "usage": 0.25,
+     "score": 34247,
+     "sousSeuil": null
+    },
+    "blackswan": {
+     "role": "subdps",
+     "usage": 3.34,
+     "score": 28927,
+     "sousSeuil": null
+    },
+    "kafka": {
+     "role": "subdps",
+     "usage": 3.5,
+     "score": 28714,
+     "sousSeuil": null
+    },
+    "herta": {
+     "role": "subdps",
+     "usage": 0.24,
+     "score": 24990,
+     "sousSeuil": null
+    },
+    "jade": {
+     "role": "subdps",
+     "usage": 0.07,
+     "score": 24008,
+     "sousSeuil": null
+    },
+    "moze": {
+     "role": "subdps",
+     "usage": 0.01,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "sampo": {
+     "role": "subdps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "serval": {
+     "role": "subdps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "aha": {
+     "role": "amp",
+     "usage": 11.83,
+     "score": 39296,
+     "sousSeuil": null
+    },
+    "yaoguang": {
+     "role": "amp",
+     "usage": 24.2,
+     "score": 39116,
+     "sousSeuil": null
+    },
+    "welt": {
+     "role": "amp",
+     "usage": 4.96,
+     "score": 33900,
+     "sousSeuil": null
+    },
+    "sunday": {
+     "role": "amp",
+     "usage": 5.78,
+     "score": 33030,
+     "sousSeuil": null
+    },
+    "tribbie": {
+     "role": "amp",
+     "usage": 3.84,
+     "score": 32886,
+     "sousSeuil": null
+    },
+    "rmc": {
+     "role": "amp",
+     "usage": 2.81,
+     "score": 31590,
+     "sousSeuil": null
+    },
+    "cerydra": {
+     "role": "amp",
+     "usage": 0.38,
+     "score": 28330,
+     "sousSeuil": null
+    },
+    "robin": {
+     "role": "amp",
+     "usage": 0.12,
+     "score": 28166,
+     "sousSeuil": null
+    },
+    "jiaoqiu": {
+     "role": "amp",
+     "usage": 0.15,
+     "score": 25626,
+     "sousSeuil": null
+    },
+    "fugue": {
+     "role": "amp",
+     "usage": 0.42,
+     "score": 25400,
+     "sousSeuil": null
+    },
+    "ruanmei": {
+     "role": "amp",
+     "usage": 0.1,
+     "score": 23966,
+     "sousSeuil": null
+    },
+    "asta": {
+     "role": "amp",
+     "usage": 0.01,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "bronya": {
+     "role": "amp",
+     "usage": 0.04,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "guinaifen": {
+     "role": "amp",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "hanya": {
+     "role": "amp",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "pela": {
+     "role": "amp",
+     "usage": 0.01,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "tingyun": {
+     "role": "amp",
+     "usage": 0.04,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "yukong": {
+     "role": "amp",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "aventurine": {
+     "role": "sus",
+     "usage": 0.35,
+     "score": 33770,
+     "sousSeuil": null
+    },
+    "danhengpermansorterrae": {
+     "role": "sus",
+     "usage": 13.07,
+     "score": 32726,
+     "sousSeuil": null
+    },
+    "luocha": {
+     "role": "sus",
+     "usage": 0.19,
+     "score": 32635,
+     "sousSeuil": null
+    },
+    "gallagher": {
+     "role": "sus",
+     "usage": 0.34,
+     "score": 31074,
+     "sousSeuil": null
+    },
+    "bailu": {
+     "role": "sus",
+     "usage": 0.01,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "fuxuan": {
+     "role": "sus",
+     "usage": 0.03,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "gepard": {
+     "role": "sus",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "lynx": {
+     "role": "sus",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    },
+    "natasha": {
+     "role": "sus",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<23000"
+    }
+   }
+  },
+  "as": {
+   "maj": "03/12/2026",
+   "phase": "4.7.1 Navigator's Netherveil + 4.6.1 Dominance of Oblivion (probable)",
+   "persos": {
+    "silverwolflv999": {
+     "role": "dps",
+     "usage": 22.92,
+     "score": 3695,
+     "sousSeuil": null
+    },
+    "castorice": {
+     "role": "dps",
+     "usage": 18.03,
+     "score": 3460,
+     "sousSeuil": null
+    },
+    "archer": {
+     "role": "dps",
+     "usage": 3.02,
+     "score": 3408,
+     "sousSeuil": null
+    },
+    "acheron": {
+     "role": "dps",
+     "usage": 0.68,
+     "score": 3321,
+     "sousSeuil": null
+    },
+    "phainon": {
+     "role": "dps",
+     "usage": 0.61,
+     "score": 3272,
+     "sousSeuil": null
+    },
+    "seele": {
+     "role": "dps",
+     "usage": 0.04,
+     "score": 3272,
+     "sousSeuil": null
+    },
+    "luciole": {
+     "role": "dps",
+     "usage": 2.83,
+     "score": 3268,
+     "sousSeuil": null
+    },
+    "feixiao": {
+     "role": "dps",
+     "usage": 0.05,
+     "score": 3198,
+     "sousSeuil": null
+    },
+    "danhengimbibitorlunae": {
+     "role": "dps",
+     "usage": 0.07,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "aglaea": {
+     "role": "dps",
+     "usage": 0.01,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "arlan": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "clara": {
+     "role": "dps",
+     "usage": 0.01,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "danheng": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "drratio": {
+     "role": "dps",
+     "usage": 0.01,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "himeko": {
+     "role": "dps",
+     "usage": 0.01,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "hook": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "luka": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "qingque": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "sushang": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "theherta": {
+     "role": "dps",
+     "usage": 0.01,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "xueyi": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "yanqing": {
+     "role": "dps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "hysilens": {
+     "role": "dps",
+     "usage": 0.41,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "march7thimaginaire": {
+     "role": "subdps",
+     "usage": 0.1,
+     "score": 3508,
+     "sousSeuil": null
+    },
+    "herta": {
+     "role": "subdps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "jade": {
+     "role": "subdps",
+     "usage": 0.01,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "moze": {
+     "role": "subdps",
+     "usage": 0.01,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "sampo": {
+     "role": "subdps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "serval": {
+     "role": "subdps",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "kafka": {
+     "role": "subdps",
+     "usage": 0.4,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "blackswan": {
+     "role": "subdps",
+     "usage": 0.38,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "aha": {
+     "role": "amp",
+     "usage": 20.64,
+     "score": 3741,
+     "sousSeuil": null
+    },
+    "yaoguang": {
+     "role": "amp",
+     "usage": 25.31,
+     "score": 3697,
+     "sousSeuil": null
+    },
+    "welt": {
+     "role": "amp",
+     "usage": 6.26,
+     "score": 3454,
+     "sousSeuil": null
+    },
+    "sunday": {
+     "role": "amp",
+     "usage": 7.13,
+     "score": 3445,
+     "sousSeuil": null
+    },
+    "rmc": {
+     "role": "amp",
+     "usage": 3.5,
+     "score": 3396,
+     "sousSeuil": null
+    },
+    "ruanmei": {
+     "role": "amp",
+     "usage": 0.45,
+     "score": 3372,
+     "sousSeuil": null
+    },
+    "cerydra": {
+     "role": "amp",
+     "usage": 1.08,
+     "score": 3353,
+     "sousSeuil": null
+    },
+    "tribbie": {
+     "role": "amp",
+     "usage": 2.71,
+     "score": 3350,
+     "sousSeuil": null
+    },
+    "fugue": {
+     "role": "amp",
+     "usage": 2.46,
+     "score": 3274,
+     "sousSeuil": null
+    },
+    "robin": {
+     "role": "amp",
+     "usage": 0.06,
+     "score": 3162,
+     "sousSeuil": null
+    },
+    "bronya": {
+     "role": "amp",
+     "usage": 0.1,
+     "score": 3156,
+     "sousSeuil": null
+    },
+    "asta": {
+     "role": "amp",
+     "usage": 0.01,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "guinaifen": {
+     "role": "amp",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "hanya": {
+     "role": "amp",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "jiaoqiu": {
+     "role": "amp",
+     "usage": 0.02,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "pela": {
+     "role": "amp",
+     "usage": 0.01,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "tingyun": {
+     "role": "amp",
+     "usage": 0.01,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "yukong": {
+     "role": "amp",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "aventurine": {
+     "role": "sus",
+     "usage": 0.4,
+     "score": 3484,
+     "sousSeuil": null
+    },
+    "danhengpermansorterrae": {
+     "role": "sus",
+     "usage": 15.88,
+     "score": 3444,
+     "sousSeuil": null
+    },
+    "luocha": {
+     "role": "sus",
+     "usage": 0.41,
+     "score": 3352,
+     "sousSeuil": null
+    },
+    "gallagher": {
+     "role": "sus",
+     "usage": 1.16,
+     "score": 3294,
+     "sousSeuil": null
+    },
+    "fuxuan": {
+     "role": "sus",
+     "usage": 0.09,
+     "score": 3212,
+     "sousSeuil": null
+    },
+    "bailu": {
+     "role": "sus",
+     "usage": 0.04,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "gepard": {
+     "role": "sus",
+     "usage": 0.0,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "lynx": {
+     "role": "sus",
+     "usage": 0.01,
+     "score": null,
+     "sousSeuil": "<3100"
+    },
+    "natasha": {
+     "role": "sus",
+     "usage": 0.01,
+     "score": null,
+     "sousSeuil": "<3100"
+    }
+   }
+  },
+  "note": "Aha en Ombre : une seule phase de données (astérisque de Prydwen). Mémoire du chaos : le tableau d'analyse n'a pas de noms ; tiers de la tier list (tiers.moc). « March 7th • The Hunt » = march7thimaginaire (confirmé par le joueur)."
+ }
 }

@@ -266,6 +266,8 @@ const SOUTIENS = ["tribbie", "rmc", "sunday", "robin", "ruanmei", "bronya", "spa
 const SURVIE = ["luocha", "gallagher", "aventurine", "fuxuan", "bailu", "natasha", "gepard", "danhengpermansorterrae", "lynx", "huohuo", "lingsha", "hyacine", "march7th", "mcpreserv"];
 
 /** Équipes de départ variées : chaque DPS avec une survie et deux soutiens qui tournent. */
+const FORCE_MIN_RAPIDE = 0.12; // Prydwen : sous le seuil d'affichage en Fiction pure / Ombre, ou T5 en Mémoire du chaos
+
 export function departsDivers(ids) {
   const survie = SURVIE.filter((x) => ids.includes(x));
   const sout = SOUTIENS.filter((x) => ids.includes(x) && !survie.includes(x));
@@ -503,7 +505,16 @@ export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
   // pour fixer tout de suite une référence gagnante (coupure et abandon) au lieu de jouer des défaites complètes.
   const permis = new Set(ids);
   const amorcesOk = parts[0] === 0 ? amorces.filter((m) => m.length === 4 && m.every((x) => permis.has(x))) : [];
-  const deps = [...amorcesOk, ...departsDivers(ids).filter((_, i) => i % parts[1] === parts[0])];
+  // Départs : les DPS les plus forts du mode d'abord (Prydwen) ; en recherche rapide, les DPS très faibles du mode
+  // (sous le seuil de Prydwen, quasi jamais joués) sont sautés. Sans données Prydwen, ordre et liste inchangés.
+  const F = args.forces || null;
+  const force = (x) => (F && F[x] != null ? F[x] : 0.5);
+  let divers = departsDivers(ids);
+  if (F) {
+    divers = divers.slice().sort((a, b) => force(b[0]) - force(a[0]));
+    if (args.profondeur !== "approfondie") divers = divers.filter((d) => force(d[0]) > FORCE_MIN_RAPIDE);
+  }
+  const deps = [...amorcesOk, ...divers.filter((_, i) => i % parts[1] === parts[0])];
   const notes = [];
   for (const dep of deps) {
     if (evals >= b || !temps()) break;
@@ -519,7 +530,7 @@ export function chercherPartieMode(args, k, idsK = null, budgetK = null) {
   for (const dep of notes) {
     if (evals >= b || !temps()) break;
     let cour = dep;
-    const voisins = () => ids.slice().sort((x, y) => (prior.get(y) ?? -Infinity) - (prior.get(x) ?? -Infinity)).slice(0, largeur);
+    const voisins = () => ids.slice().sort((x, y) => ((prior.get(y) ?? -Infinity) - (prior.get(x) ?? -Infinity)) || (force(y) - force(x))).slice(0, largeur);
     for (let pas = 0; evals < b && temps(); pas++) {
       let mieux = null;
       const V = voisins();

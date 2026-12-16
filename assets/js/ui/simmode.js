@@ -84,6 +84,7 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
         personnages: persosPourCalcul(ctx.compte), DATA: { ennemis, capacites, calage, corruption, boss, ia },
         inventaire: ctx.compte.inventaireCones(trouverCone),
         equipesRef: prydwen && prydwen.equipes,
+        forces: forcesMode(modeId, prydwen),
       }, (p) => {
         if (chargement) chargement.maj(p);
         else prog.maj(p.total ? p.fait / p.total : 0, `${p.etape ? `${p.etape} : ` : ""}${p.fait || 0} / ${p.total || "?"}${Number.isFinite(p.restant) ? ` · ${Math.ceil(p.restant / 1000)} s` : ""}`);
@@ -154,6 +155,26 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
 }
 
 const ETOILE = "★";
+
+/**
+ * Force de chaque perso dans le mode (0 à 1), d'après Prydwen : score moyen des 2 dernières phases pour la
+ * Fiction pure et l'Ombre (pages Analytics), tier de la tier list pour la Mémoire du chaos et l'Arbitrage.
+ * Sert à l'ordre de la recherche (départs, voisins essayés d'abord) et, en rapide, à sauter les DPS très faibles.
+ */
+const TIER = { T0: 1, "T0.5": 0.9, T1: 0.8, "T1.5": 0.7, T2: 0.6, T3: 0.45, T4: 0.3, T5: 0.1 };
+function forcesMode(modeId, prydwen) {
+  if (!prydwen) return null;
+  const a = prydwen.analytique && prydwen.analytique[{ fiction: "pf", ombre: "as" }[modeId]];
+  const out = {};
+  if (a) {
+    const scores = Object.values(a.persos).map((x) => x.score).filter((x) => x != null);
+    const min = Math.min(...scores), max = Math.max(...scores);
+    for (const [id, x] of Object.entries(a.persos)) out[id] = x.score == null ? 0.1 : 0.2 + 0.8 * (x.score - min) / Math.max(1, max - min);
+    return out;
+  }
+  for (const [id, t] of Object.entries(prydwen.tiers || {})) if (t && TIER[t.moc] != null) out[id] = TIER[t.moc];
+  return out;
+}
 
 /* Chargement de la fiche d'étage : un seul pourcentage global et des phrases qui tournent. */
 const PHASES = [
