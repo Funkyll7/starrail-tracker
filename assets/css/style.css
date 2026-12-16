@@ -1301,3 +1301,5 @@ label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--m
 .tuile-ajout .tuile-nom { color: var(--muted); }
 .tuile-ajout:hover .tuile-img, .tuile-ajout:focus-visible .tuile-img { filter: grayscale(.3) brightness(.85); }
 .tuile-plus { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.2rem; font-weight: 300; color: #fff; text-shadow: 0 2px 6px #000; }
+.badge-non-lu { background: rgba(120, 120, 130, .9) !important; color: #fff; font-size: .62rem; }
+.tuile:has(.badge-non-lu) .tuile-img { filter: grayscale(.8) brightness(.7); }

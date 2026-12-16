@@ -1817,6 +1817,13 @@ Demande du joueur : trouver un moyen d'avoir les eidolons (de March 7th Préserv
 Recherche demandée par le joueur (toutes les Voies du Pionnier) : aucune source ne les donne d'un coup. genshin.py n'a qu'un appel persos (avatar/info) et son modèle de réponse n'a aucun champ multi-Voie ; la vitrine (Mihomo/Enka) montre aussi la seule Voie active ; les eidolons du Pionnier viennent d'objets (« Ombres ») propres à chaque compte, donc pas calculables.
 - Solution retenue : une Voie à la fois, cumulée (les imports ne touchent pas aux autres Voies). Après « Importer mes persos », liste des Voies du Pionnier : lue maintenant (E…), dernier import le …, ou jamais importée (changer de Voie en jeu puis réimporter, ou régler dans la fiche).
 
+### 1.98.3 — persos liés « non lus », eidolons de March 7th (2026-12-16)
+Demandes du joueur : icône « non lu » et ni stats, ni eidolons, ni traces sur les Voies du Pionnier pas encore lues ; March 7th importée en E0 alors qu'il pense l'avoir E6.
+- groupes.js `persoNonLu` : un membre de groupe ajouté automatiquement (autre Voie du Pionnier, autre March 7th) n'a ni stats, ni base, ni eidolon (null), ni traces, et porte `nonLu: true` (le perso cliqué à la main garde les stats de base). Tuile : badge gris « non lu », portrait grisé. Un import (fusionImport) remet `nonLu: false`.
+- Eidolons HoYoLAB : `rank` si présent, sinon nombre d'eidolons débloqués dans `ranks[].is_unlocked` (vérifié sur des données d'essai : E6 et E2 lues).
+- Après l'import : ligne « March 7th (Préservation) : lue, E… / pas renvoyée par HoYoLAB » pour chacune ; liste des Voies du Pionnier (une Voie « non lue » n'est plus présentée comme importée).
+- Limite : une March 7th ajoutée avant 1.98.1 (fusion par le nom) ou par 1.98.0 garde son E0 tant que HoYoLAB ne la renvoie pas ; un nouvel import la corrige si elle est renvoyée.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

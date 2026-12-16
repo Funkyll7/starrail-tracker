@@ -276,6 +276,7 @@ export function fusionImport(existant, importe, date) {
     kitForce: existant.kitForce || false,
     notes: existant.notes || "",
     importeLe: date,
+    nonLu: false,
   };
 }
 

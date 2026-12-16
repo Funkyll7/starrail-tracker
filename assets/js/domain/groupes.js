@@ -44,6 +44,12 @@ export function nouveauPerso(x, niveau = 80) {
   };
 }
 
+/** Perso d'un groupe ajouté sans avoir été lu (autre Voie du Pionnier, autre March 7th) : ni stats, ni eidolons, ni traces. */
+export function persoNonLu(x, niveau = 80) {
+  const p = nouveauPerso(x, niveau);
+  return { ...p, eidolon: null, stats: {}, base: {}, nonLu: true };
+}
+
 /** Le compte a-t-il déjà ce perso du jeu ? (id du jeu, Pionnière comprise, id ou kit). */
 export function possede(personnages, x) {
   return Object.values(personnages).some((p) => (p.gameId && idGroupe(p.gameId) === x.gameId) || p.id === x.kit || (x.kit && p.kit === x.kit) || p.id === cle(x.nom));
@@ -63,7 +69,9 @@ export function aCompleter(personnages, jeu, inclure = []) {
     const niveau = dedans.length ? Math.max(...dedans.map((p) => p.niveau)) : 80;
     for (const id of g) {
       const x = jeu.find((y) => y.gameId === id);
-      if (x && !possede(personnages, x) && !out.some((p) => p.gameId === id)) out.push(nouveauPerso(x, niveau));
+      // Le perso cliqué reçoit les stats de base ; les autres du groupe restent « non lus » jusqu'à leur import.
+      const clic = inclure.some((i) => idGroupe(i) === id);
+      if (x && !possede(personnages, x) && !out.some((p) => p.gameId === id)) out.push(clic ? nouveauPerso(x, niveau) : persoNonLu(x, niveau));
     }
   }
   for (const i of inclure) {

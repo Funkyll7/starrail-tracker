@@ -1,10 +1,17 @@
 {
-  "version": "1.98.2",
+  "version": "1.98.3",
   "date": "2026-12-16",
   "notes": [
-    "Import HoYoLAB : état de chaque Voie du Pionnier"
+    "Persos liés « non lus » (sans stats ni eidolons) et lecture fiable des eidolons de March 7th"
   ],
   "historique": [
+    {
+      "version": "1.98.3",
+      "date": "2026-12-16",
+      "notes": [
+        "Persos liés « non lus » (sans stats ni eidolons) et lecture fiable des eidolons de March 7th"
+      ]
+    },
     {
       "version": "1.98.2",
       "date": "2026-12-16",

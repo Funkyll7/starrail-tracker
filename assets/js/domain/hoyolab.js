@@ -72,7 +72,8 @@ export function convertirHoyolab(data, sets = {}) {
       id: a.id,
       name: a.name,
       rarity: a.rarity,
-      rank: a.rank,
+      // Eidolons : `rank` ; sinon le nombre d'eidolons débloqués dans `ranks` (is_unlocked).
+      rank: Number.isFinite(Number(a.rank)) && a.rank !== null && a.rank !== "" ? Number(a.rank) : (a.ranks || []).filter((r) => r.is_unlocked).length,
       level: a.level,
       element: { id: String(a.element || "").toLowerCase() },
       light_cone: a.equip ? { id: a.equip.id, name: a.equip.name, rank: a.equip.rank, level: a.equip.level } : null,

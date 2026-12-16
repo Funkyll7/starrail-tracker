@@ -183,7 +183,8 @@ function tuilePerso(ctx, p, liste) {
     h("span", { class: "tuile-portrait" },
       imgPerso(p, "icon", "tuile-img"),
       p.element ? h("span", { class: "tuile-el" }, imgElement(p.element) || pastilleElement(p.element)) : null,
-      Number.isFinite(p.eidolon) ? h("span", { class: "tuile-badge" }, `E${p.eidolon}`) : null,
+      p.nonLu ? h("span", { class: "tuile-badge badge-non-lu", title: "Pas encore lu : importe-le (autre Voie du Pionnier : change de Voie en jeu puis réimporte) ou remplis sa fiche." }, "non lu")
+        : Number.isFinite(p.eidolon) ? h("span", { class: "tuile-badge" }, `E${p.eidolon}`) : null,
       h("span", { class: "tuile-niv" }, `Niv. ${p.niveau || 80}`)),
     h("span", { class: "tuile-nom" }, p.nom));
 }
