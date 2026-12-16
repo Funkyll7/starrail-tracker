@@ -1843,6 +1843,10 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Fiche d'étage en Stellaire : 4 objectifs (objectifsEtage : les 3 des nœuds + l'objectif spécial « Obtenir 3 étoiles et gagner avec 33 cycles ou plus restants »). La 4e étoile utilise l'étoile officielle du mode à 3 nœuds (textures du jeu : spriteoutput/ui/abyss/tierce/ChallengeTierceModeStarColor → assets/img/icones/etoile-stellaire.webp, halo ChallengeTierceModeStarLight gardé), grisée tant qu'elle n'est pas obtenue, fond irisé. Carte des étages : 4e étoile ajoutée sous le dernier étage quand l'interrupteur Stellaire est activé.
 - Asat Pramad, Seigneur du Samvartasthâyi (Roi de l'Arbitrage, Monster_8015030, sans portrait extrait) : illustration officielle fournie par le joueur, affichée depuis le wiki Fandom FR (`MONSTRES_WIKI` dans images.js, sans copie : le réseau du bac à sable ne joint pas static.wikia.nocookie.net), en no-referrer ; cadrage sur le haut dans les portraits ronds.
 
+### 1.99.1 — Site adapté aux grands écrans (2026-12-16)
+- Largeur du site : `--largeur-site: clamp(1100px, 90vw, 1760px)` (en-tête et vues) au lieu de 1100 px fixes ; police de base 17,5 px dès 1800 px de large, 19 px dès 2300 px.
+- Écrans ≥ 1200 × 820 : les scènes des modes (salle, Fantômes, Arbitrage) prennent la hauteur disponible (100vh − 300 px) au lieu de 460-560 px. Mobile et petits écrans inchangés.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

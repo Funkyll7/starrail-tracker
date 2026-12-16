@@ -6,6 +6,8 @@
    ========================================================================== */
 
 :root {
+  /* Largeur du site : s'adapte à l'écran (1100 px avant, trop étroit sur grands écrans). */
+  --largeur-site: clamp(1100px, 90vw, 1760px);
   --bg: #0d0e13;
   --bg-raised: rgba(24, 26, 32, .9);
   --bg-sunken: #111217;
@@ -70,7 +72,7 @@ small { color: var(--muted); }
   border-bottom: 1px solid var(--line);
   padding: .6rem max(1rem, env(safe-area-inset-left)) 0;
 }
-.entete-ligne { display: flex; align-items: center; gap: .4rem 1rem; max-width: 1100px; margin: 0 auto; flex-wrap: wrap; }
+.entete-ligne { display: flex; align-items: center; gap: .4rem 1rem; max-width: var(--largeur-site); margin: 0 auto; flex-wrap: wrap; }
 .marque { display: flex; align-items: center; gap: .6rem; background: none; border: 0; color: inherit; font: inherit; padding: .25rem 0; cursor: pointer; text-align: left; }
 .marque > span { display: grid; }
 .marque-nom { font-size: 1.2rem; font-weight: 600; letter-spacing: .06em; color: var(--text); line-height: 1.2; }
@@ -99,7 +101,7 @@ small { color: var(--muted); }
   background: var(--gold); transform: rotate(45deg); box-shadow: 0 0 8px rgba(227, 191, 134, .7);
 }
 
-.vue { max-width: 1100px; margin: 0 auto; padding: 1rem max(1rem, env(safe-area-inset-left)) 4rem; display: grid; gap: 1rem; }
+.vue { max-width: var(--largeur-site); margin: 0 auto; padding: 1rem max(1rem, env(safe-area-inset-left)) 4rem; display: grid; gap: 1rem; }
 
 /* ------------------------------- blocs ---------------------------------- */
 .carte {
@@ -1311,3 +1313,13 @@ label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--m
 .obj-etoile4 { display: inline-flex; align-items: center; }
 .fiche-objectifs li.atteint .obj-etoile4 .etoile-stellaire { filter: drop-shadow(0 0 6px rgba(170, 150, 255, .8)); }
 .tete-ennemi img[src*="wikia.nocookie"], .portrait-ennemi img[src*="wikia.nocookie"] { object-position: 50% 18%; }
+
+/* Grands écrans : texte et scènes un peu plus grands pour remplir l'espace. */
+@media (min-width: 1800px) { html { font-size: 17.5px; } }
+@media (min-width: 2300px) { html { font-size: 19px; } }
+/* Écrans larges et hauts : la scène du mode occupe la hauteur disponible au lieu de rester à 460-560 px. */
+@media (min-width: 1200px) and (min-height: 820px) {
+  .salle { min-height: max(460px, calc(100vh - 300px)); }
+  .salle-ombre, .salle-arbitrage { min-height: max(560px, calc(100vh - 300px)); }
+  .salle-ombre { justify-content: space-between; }
+}

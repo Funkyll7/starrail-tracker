@@ -1,10 +1,17 @@
 {
-  "version": "1.99.0",
+  "version": "1.99.1",
   "date": "2026-12-16",
   "notes": [
-    "Mode Stellaire : la 4e étoile avec l'étoile officielle du jeu ; Asat Pramad a son illustration"
+    "Le site s'agrandit sur les grands écrans"
   ],
   "historique": [
+    {
+      "version": "1.99.1",
+      "date": "2026-12-16",
+      "notes": [
+        "Le site s'agrandit sur les grands écrans"
+      ]
+    },
     {
       "version": "1.99.0",
       "date": "2026-12-16",
