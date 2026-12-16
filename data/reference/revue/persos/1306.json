@@ -75,9 +75,9 @@
       "groupe": "Compétences",
       "titre": "Ultime — Personnage aux mille visages (renforcée)",
       "jeu": "Énergie 110. Accorde 6 PC aux alliés ; l'excédent au-delà de la limite est mis en réserve (10 max) et rendu après la fin du tour d'un allié si la limite n'est pas atteinte. Accorde Énigme à tous les alliés 3 tours : le bonus de DGT subis du talent augmente de 6 % de plus par cumul. Rend 5 d'énergie.",
-      "sim": "battle.js KITS.sparkle / sparkleUlt : gagnePC(PJ(ult.pc, 6) + 1 si E4), réserve s.g.pcReserve (10 max) rendue par finTour, s.g.enigme = PJ(ult.duree, 3) (+1 E1), +6 % par cumul via PJ(ult.valeur, 6 %) ; énergie remise à 5.",
-      "statut": "approche",
-      "note": "Le bonus de 6 % par cumul ne suit pas le niveau de l'ultime (E5) : valeur fixe 6 %. Corrigé le 2026-12-15 : l'E4 (+1 PC) manquait pour la version renforcée.",
+      "sim": "KITS.sparkle / sparkleUlt : gagnePC(6, +1 E4), réserve 10 max, Énigme 3 tours (E1 +1), +6 % par cumul (6,48 % à E5) ; énergie 5.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : bonus d'Énigme suit le niveau de l'ultime (E5 : 6,48 %, AvatarSkillConfigLD 1130603).",
       "source": "persos.json (version renforcée) ; AvatarSkillConfig 130603 pour la version classique (SPBase 5)",
       "params": [
         {
@@ -316,9 +316,9 @@
       "groupe": "Eidolons",
       "titre": "E5 — Vérité aux deux visages",
       "jeu": "Ultime +2 niveaux, talent +2 niveaux.",
-      "sim": "nv(a, …, \"Talent\") pour les 4 % ; la valeur de 6 % de l'ultime reste fixe.",
-      "statut": "approche",
-      "note": "Le bonus de 6 % d'Énigme ne suit pas le niveau de l'ultime (valeur du niveau 12 non trouvée pour la version renforcée).",
+      "sim": "Ultime +2 niveaux (Énigme 6 % → 6,48 % par cumul), talent +2 niveaux (nv).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : Énigme 6 % → 6,48 % à E5 (AvatarSkillConfigLD 1130603 niveau 12 : 0,0648).",
       "source": "persos.json"
     },
     {

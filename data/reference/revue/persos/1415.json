@@ -92,7 +92,7 @@
       "groupe": "Compétences",
       "titre": "ATQ normale renforcée — Vers l'amour et vers demain ♪",
       "jeu": "+3 Réminiscences, DGT de glace 30 % des PV max sur un ennemi, puis 30 % sur tous. N'accorde pas de PC.",
-      "sim": "battle.js KITS.cyrene.turn (vagues) : s.hit(PJ(atqr.mult, nv 0.3), cible), s.hit(PJ(atqr.mult2, nv 0.3), AOE) ; Réminiscences PJ(atqr.remi, 3).",
+      "sim": "KITS.cyrene.turn (vagues) : 1er coup 30 % PV max sur la cible (robustesse 5), puis 30 % sur tous (robustesse 5) ; Réminiscences +3.",
       "statut": "exact",
       "source": "persos.json",
       "params": [
@@ -111,7 +111,7 @@
         {
           "cle": "atqr.robustesse",
           "lib": "Robustesse (cible)",
-          "defaut": 10,
+          "defaut": 5,
           "unite": "robustesse"
         },
         {
@@ -126,16 +126,17 @@
           "defaut": 3,
           "unite": "Réminiscences"
         }
-      ]
+      ],
+      "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse du 1er coup 10 → 5 (Avatar_Cyrene_00_Skill11 : StanceValue 15 fixe ; 10 au total sur la cible, 5 sur les autres, AvatarSkillConfig 141508 [30,15,0])."
     },
     {
       "cle": "talent",
       "groupe": "Compétences",
       "titre": "Talent — Les cœurs s'unissent",
       "jeu": "Avenir à tous les coéquipiers et mnémesprits au début du combat et après chaque action de Cyrène. Un allié sous Avenir agit : +1 Réminiscence. DGT de tous les alliés +20 %. À 24 Réminiscences l'ultime est disponible (27 au plus).",
-      "sim": "battle.js hit : dmg + PJ(talent.valeur, 20 %) ; fin de tour d'unité : cy.remi + 1 (max PJ(talent.max, 27)) ; cyreneUlt : seuil PJ(talent.seuil, 24).",
-      "statut": "approche",
-      "note": "Le talent ne suit pas le niveau (+20 % fixe). La dissipation des malus à 24 Réminiscences n'est pas modélisée.",
+      "sim": "battle.js hit : dmg + PJ(talent.valeur, nv 20 %) ; fin de tour d'unité : cy.remi + 1 (max 27) ; cyreneUlt : seuil 24.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : +20 % de DGT suit maintenant le niveau du talent (22 % à E3 : AvatarSkillConfig 141504 niveau 12). La dissipation des malus à 24 Réminiscences n'est pas modélisée.",
       "source": "persos.json",
       "params": [
         {
@@ -173,8 +174,8 @@
       "titre": "Démiurge — Menuet de fleurs et de flèches",
       "jeu": "DGT de glace = 60 % des PV max du Démiurge sur tous les ennemis.",
       "sim": "battle.js cyreneMenuet : s.hit(a.max × PJ(menuet.mult, nv 0.6), AOE(PJ(menuet.robustesse, 10))).",
-      "statut": "approche",
-      "note": "Robustesse non lue dans les données (10 supposés).",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-15 (données du jeu) : robustesse 10 par ennemi (AvatarServantSkillConfig 1141501 ShowStanceList [5,30,0] → 10 sur tous).",
       "source": "persos.json",
       "params": [
         {

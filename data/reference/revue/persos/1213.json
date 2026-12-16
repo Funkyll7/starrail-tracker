@@ -1,444 +1,444 @@
 {
- "id": "1213",
- "nom": "Dan Heng • Imbibitor Lunae",
- "cleSim": "dhil",
- "maj": "2026-12-15",
- "resume": "DPS de l'Imaginaire (Destruction) : l'ATQ normale se renforce jusqu'à 3 niveaux (jusqu'à 7 frappes), Écailles sacrées à la place des PC, Cœur vertueux. Corrigé le 2026-12-15 : le Rugissement dominateur ne touche plus l'ultime, E4 (cumuls conservés), robustesse de l'ultime (20), et l'eidolon d'affinité Ex est codé (ATQ de suivi tous les 5 PC consommés). Restent à confirmer : durée des cumuls de Cœur vertueux après l'attaque Ex, robustesse de cette attaque.",
- "capacites": [
-  {
-   "cle": "atq",
-   "groupe": "Compétences",
-   "titre": "ATQ normale — Lotus bénéfique",
-   "jeu": "Attaque 2 frappes, 100 % de l'ATQ (140 % niv. 10) sur 1 ennemi. +20 énergie, robustesse 10.",
-   "sim": "dhilFrappes : 2 frappes, 100 % ATQ, robustesse 10, +20 énergie, +1 PC.",
-   "statut": "exact",
-   "source": "texte du jeu ; AvatarSkillConfig 121301",
-   "params": [
+  "id": "1213",
+  "nom": "Dan Heng • Imbibitor Lunae",
+  "cleSim": "dhil",
+  "maj": "2026-12-15",
+  "resume": "DPS de l'Imaginaire (Destruction) : l'ATQ normale se renforce jusqu'à 3 niveaux (jusqu'à 7 frappes), Écailles sacrées à la place des PC, Cœur vertueux. Corrigé le 2026-12-15 : le Rugissement dominateur ne touche plus l'ultime, E4 (cumuls conservés), robustesse de l'ultime (20), et l'eidolon d'affinité Ex est codé (ATQ de suivi tous les 5 PC consommés). Restent à confirmer : durée des cumuls de Cœur vertueux après l'attaque Ex, robustesse de cette attaque.",
+  "capacites": [
     {
-     "cle": "atq.mult",
-     "lib": "Multiplicateur",
-     "defaut": 1.0,
-     "unite": "× ATQ"
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Lotus bénéfique",
+      "jeu": "Attaque 2 frappes, 100 % de l'ATQ (140 % niv. 10) sur 1 ennemi. +20 énergie, robustesse 10.",
+      "sim": "dhilFrappes : 2 frappes, 100 % ATQ, robustesse 10, +20 énergie, +1 PC.",
+      "statut": "exact",
+      "source": "texte du jeu ; AvatarSkillConfig 121301",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 20,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 10,
+          "unite": "points"
+        }
+      ]
     },
     {
-     "cle": "atq.energie",
-     "lib": "Énergie gagnée",
-     "defaut": 20,
-     "unite": "énergie"
+      "cle": "atq-renforcee1",
+      "groupe": "Compétences",
+      "titre": "ATQ renforcée 1 — Transcendance",
+      "jeu": "3 frappes, 260 % de l'ATQ sur 1 ennemi. +30 énergie, robustesse 20. Consomme 1 PC ou 1 Écaille sacrée.",
+      "sim": "battle.js KITS.dhil / dhilFrappes / dhilUlt.turn (niveau 1) : 3 frappes 260 %, robustesse 20, +30 énergie, 1 PC / Écaille.",
+      "statut": "exact",
+      "source": "texte du jeu ; AvatarSkillConfig 121308",
+      "params": [
+        {
+          "cle": "atq-renforcee1.mult",
+          "lib": "Multiplicateur",
+          "defaut": 2.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee1.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 30,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq-renforcee1.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 20,
+          "unite": "points"
+        }
+      ]
     },
     {
-     "cle": "atq.robustesse",
-     "lib": "Robustesse retirée",
-     "defaut": 10,
-     "unite": "points"
+      "cle": "atq-renforcee2",
+      "groupe": "Compétences",
+      "titre": "ATQ renforcée 2 — Lance divine",
+      "jeu": "5 frappes, 380 % de l'ATQ sur 1 ennemi ; dès la 4e frappe, 60 % sur les adjacents. +35 énergie, robustesse 30. Rugissement dominateur dès la 4e frappe. Consomme 2 PC / Écailles.",
+      "sim": "battle.js KITS.dhil / dhilFrappes / dhilUlt.turn (niveau 2) : 5 frappes 380 %, adjacents 60 % dès la 4e, robustesse 30, +35 énergie.",
+      "statut": "exact",
+      "source": "texte du jeu ; AvatarSkillConfig 121310",
+      "params": [
+        {
+          "cle": "atq-renforcee2.mult",
+          "lib": "Cible principale",
+          "defaut": 3.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee2.mult2",
+          "lib": "Adjacents",
+          "defaut": 0.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee2.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 35,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq-renforcee2.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 30,
+          "unite": "points"
+        }
+      ]
+    },
+    {
+      "cle": "atq-renforcee3",
+      "groupe": "Compétences",
+      "titre": "ATQ renforcée 3 — Bond fulgurant",
+      "jeu": "7 frappes, 500 % de l'ATQ sur 1 ennemi ; dès la 4e frappe, 180 % sur les adjacents. +40 énergie, robustesse 40. Consomme 3 PC / Écailles.",
+      "sim": "battle.js KITS.dhil / dhilFrappes / dhilUlt.turn (niveau 3) : 7 frappes 500 %, adjacents 180 % dès la 4e, robustesse 40, +40 énergie, PÉN imaginaire E6.",
+      "statut": "exact",
+      "source": "texte du jeu ; AvatarSkillConfig 121312",
+      "params": [
+        {
+          "cle": "atq-renforcee3.mult",
+          "lib": "Cible principale",
+          "defaut": 5.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee3.mult2",
+          "lib": "Adjacents",
+          "defaut": 1.8,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee3.energie",
+          "lib": "Énergie gagnée",
+          "defaut": 40,
+          "unite": "énergie"
+        },
+        {
+          "cle": "atq-renforcee3.robustesse",
+          "lib": "Robustesse retirée",
+          "defaut": 40,
+          "unite": "points"
+        }
+      ]
+    },
+    {
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Déchaînement du dragon",
+      "jeu": "Renforce l'ATQ normale (3 fois de suite max), sans PC, sans compter comme une compétence. Rugissement dominateur : +1 cumul avant chaque frappe de Lance divine / Bond fulgurant à partir de la 4e, DGT CRIT +12 % par cumul (15 % niv. 15), 4 max, jusqu'à la fin du tour.",
+      "sim": "turn() choisit directement le niveau de renforcement (jusqu'à 3 selon PC + Écailles). Rugissement : corrigé, uniquement pour Lance divine et Bond fulgurant (il touchait aussi l'ultime).",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-15 : Rugissement appliqué à l'ultime à tort. Le renforcement est toujours poussé au maximum disponible (choix du joueur non simulé).",
+      "source": "texte du jeu ; AvatarSkillConfig 121302",
+      "params": [
+        {
+          "cle": "comp.valeur",
+          "lib": "DGT CRIT par cumul",
+          "defaut": 0.12,
+          "unite": "fraction"
+        },
+        {
+          "cle": "comp.cumuls",
+          "lib": "Cumuls max",
+          "defaut": 4,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Absolution des eaux azur",
+      "jeu": "3 frappes, 300 % de l'ATQ sur 1 ennemi (360 % niv. 15), 140 % sur les adjacents, puis +2 Écailles sacrées (3 max). Coût 140 énergie, +5, robustesse 20.",
+      "sim": "dhilFrappes : 3 frappes, 300 % + 140 % adjacents, robustesse 20 sur la cible et 20 sur les adjacents (répartis sur leurs frappes).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse des adjacents 0 → 20 pour l'ultime (AvatarSkillConfig 121303 ShowStanceList [60,0,60]) ; 10 pour Lance divine (121310 [90,0,30]) et 20 pour Bond fulgurant (121312 [120,0,60]).",
+      "source": "texte du jeu ; AvatarSkillConfig 121303",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Cible principale",
+          "defaut": 3.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.mult2",
+          "lib": "Adjacents",
+          "defaut": 1.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.cumuls",
+          "lib": "Écailles gagnées",
+          "defaut": 2,
+          "unite": "Écailles"
+        },
+        {
+          "cle": "ult.energie",
+          "lib": "Énergie après l'ultime",
+          "defaut": 5,
+          "unite": "énergie"
+        },
+        {
+          "cle": "ult.robustesse",
+          "lib": "Robustesse (cible)",
+          "defaut": 20,
+          "unite": "points"
+        }
+      ]
+    },
+    {
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Cœur vertueux",
+      "jeu": "+1 cumul après chaque frappe d'une attaque : DGT +10 % (12,5 % niv. 15) par cumul, 6 max, jusqu'à la fin de son tour.",
+      "sim": "dhilFrappes : DGT +10 % × cumuls avant chaque frappe, 6 max (10 avec E1, +2 par frappe).",
+      "statut": "exact",
+      "source": "texte du jeu ; AvatarSkillConfig 121304",
+      "params": [
+        {
+          "cle": "talent.valeur",
+          "lib": "DGT par cumul",
+          "defaut": 0.1,
+          "unite": "fraction"
+        },
+        {
+          "cle": "talent.cumuls",
+          "lib": "Cumuls max",
+          "defaut": 6,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Prismadragon de fulguration",
+      "jeu": "Dragon bondissant : à l'entrée en combat, 120 % de l'ATQ à tous les ennemis et +1 Écaille sacrée.",
+      "sim": "Table des techniques : 120 % AOE, +1 Écaille.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "technique.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.2,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "technique.cumuls",
+          "lib": "Écailles gagnées",
+          "defaut": 1,
+          "unite": "Écailles"
+        }
+      ]
+    },
+    {
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "Trace A2 — Étoile cachée",
+      "jeu": "+15 énergie au début du combat.",
+      "sim": "Énergie de départ 85 (70 + 15).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "Trace A4 — Règne abyssal",
+      "jeu": "RÉS aux malus de contrôle +35 %.",
+      "sim": "Résistance au contrôle (RC) appliquée au début du combat.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "Trace A6 — Sursaut du dragon",
+      "jeu": "DGT CRIT +24 % contre une cible à Faiblesse imaginaire.",
+      "sim": "cd_bonus +24 % si Faiblesse imaginaire.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "DGT CRIT en plus",
+          "defaut": 0.24,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "DGT imaginaires +22,4 %, taux CRIT +12 %, PV +10 %.",
+      "sim": "Panneau de stats (profils.js ajusterMineures).",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Envoyé du ciel",
+      "jeu": "Cumuls max de Cœur vertueux +4 ; +1 cumul de plus par frappe.",
+      "sim": "maxC = 10 ; +2 cumuls par frappe.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.cumuls",
+          "lib": "Cumuls max",
+          "defaut": 10,
+          "unite": "cumuls"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — Célérité impériale",
+      "jeu": "Après l'ultime : action avancée de 100 % et +1 Écaille sacrée.",
+      "sim": "a.av = 0 ; +1 Écaille.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e2.valeur2",
+          "lib": "Écailles en plus",
+          "defaut": 1,
+          "unite": "Écailles"
+        }
+      ]
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Frasques nébulaires",
+      "jeu": "Compétence +2 niveaux, ATQ normale +1.",
+      "sim": "nv() avec niveaux relevés.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Bénédiction du zéphyr",
+      "jeu": "Le bonus de Rugissement dominateur dure jusqu'à la fin du prochain tour de l'unité.",
+      "sim": "Corrigé : les cumuls du tour précédent (a.rugirPrev) s'ajoutent à ceux du tour courant (4 max) pour Lance divine / Bond fulgurant.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-15 : E4 absent.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — Vaine fierté",
+      "jeu": "Ultime +2 niveaux, talent +2 niveaux.",
+      "sim": "nv() avec niveaux relevés.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Retour du dragon divin",
+      "jeu": "Quand un autre allié lance son ultime : PÉN RÉS imaginaire +20 % du prochain Bond fulgurant, 3 cumuls.",
+      "sim": "a.e6 (3 max) ; res_pen 20 % × cumuls sur le Bond, remis à 0 après.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e6.valeur",
+          "lib": "PÉN par cumul",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "ex",
+      "groupe": "Eidolons",
+      "titre": "Eidolon d'affinité — Coucher de lune en paix",
+      "jeu": "Limite d'Écailles sacrées +1. Tous les 5 PC consommés par les alliés : ATQ de suivi, DGT de Dan Heng +240 % pendant 3 tours, puis attaque de 6 frappes de 500 % de l'ATQ sur tous les ennemis (compte comme ATQ normale), +1 Écaille sacrée.",
+      "sim": "Codé le 2026-12-15 : depensePC compte chaque PC consommé (Écailles comprises), tous les 5 la file dhilExFile déclenche dhilExSuivi après l'action en cours : buff +240 % (3 tours), 6 frappes, total 500 % sur la cible et les adjacents, kind « basic », +1 Écaille, plafond d'Écailles 4.",
+      "statut": "approche",
+      "note": "Robustesse de l'attaque (30) supposée ; cumuls de Cœur vertueux remis à 0 après cette attaque ; le +240 % s'applique à toute attaque de Dan Heng pendant 3 tours. À confirmer en jeu.",
+      "source": "data/reference/ex-eidolons.json",
+      "params": [
+        {
+          "cle": "ex.cumuls",
+          "lib": "PC consommés par déclenchement",
+          "defaut": 5,
+          "unite": "PC"
+        },
+        {
+          "cle": "ex.valeur",
+          "lib": "DGT en plus",
+          "defaut": 2.4,
+          "unite": "fraction"
+        },
+        {
+          "cle": "ex.duree",
+          "lib": "Durée",
+          "defaut": 3,
+          "unite": "tours"
+        },
+        {
+          "cle": "ex.mult",
+          "lib": "DGT de l'attaque (par ennemi)",
+          "defaut": 5.0,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ex.valeur2",
+          "lib": "Écailles gagnées",
+          "defaut": 1,
+          "unite": "Écailles"
+        },
+        {
+          "cle": "ex.valeur3",
+          "lib": "Limite d'Écailles en plus",
+          "defaut": 1,
+          "unite": "Écailles"
+        },
+        {
+          "cle": "ex.robustesse",
+          "lib": "Robustesse retirée (supposée)",
+          "defaut": 30,
+          "unite": "points"
+        }
+      ]
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie",
+      "jeu": "Énergie max 140. Normale +20, renforcées +30 / +35 / +40, ultime +5.",
+      "sim": "ecost 140, départ 85.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig ; AvatarConfig"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "Vitesse",
+      "jeu": "VIT de base 102.",
+      "sim": "VIT_ATQ dhil.",
+      "statut": "exact",
+      "source": "texte du jeu"
     }
-   ]
-  },
-  {
-   "cle": "atq-renforcee1",
-   "groupe": "Compétences",
-   "titre": "ATQ renforcée 1 — Transcendance",
-   "jeu": "3 frappes, 260 % de l'ATQ sur 1 ennemi. +30 énergie, robustesse 20. Consomme 1 PC ou 1 Écaille sacrée.",
-   "sim": "battle.js KITS.dhil / dhilFrappes / dhilUlt.turn (niveau 1) : 3 frappes 260 %, robustesse 20, +30 énergie, 1 PC / Écaille.",
-   "statut": "exact",
-   "source": "texte du jeu ; AvatarSkillConfig 121308",
-   "params": [
-    {
-     "cle": "atq-renforcee1.mult",
-     "lib": "Multiplicateur",
-     "defaut": 2.6,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "atq-renforcee1.energie",
-     "lib": "Énergie gagnée",
-     "defaut": 30,
-     "unite": "énergie"
-    },
-    {
-     "cle": "atq-renforcee1.robustesse",
-     "lib": "Robustesse retirée",
-     "defaut": 20,
-     "unite": "points"
-    }
-   ]
-  },
-  {
-   "cle": "atq-renforcee2",
-   "groupe": "Compétences",
-   "titre": "ATQ renforcée 2 — Lance divine",
-   "jeu": "5 frappes, 380 % de l'ATQ sur 1 ennemi ; dès la 4e frappe, 60 % sur les adjacents. +35 énergie, robustesse 30. Rugissement dominateur dès la 4e frappe. Consomme 2 PC / Écailles.",
-   "sim": "battle.js KITS.dhil / dhilFrappes / dhilUlt.turn (niveau 2) : 5 frappes 380 %, adjacents 60 % dès la 4e, robustesse 30, +35 énergie.",
-   "statut": "exact",
-   "source": "texte du jeu ; AvatarSkillConfig 121310",
-   "params": [
-    {
-     "cle": "atq-renforcee2.mult",
-     "lib": "Cible principale",
-     "defaut": 3.8,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "atq-renforcee2.mult2",
-     "lib": "Adjacents",
-     "defaut": 0.6,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "atq-renforcee2.energie",
-     "lib": "Énergie gagnée",
-     "defaut": 35,
-     "unite": "énergie"
-    },
-    {
-     "cle": "atq-renforcee2.robustesse",
-     "lib": "Robustesse retirée",
-     "defaut": 30,
-     "unite": "points"
-    }
-   ]
-  },
-  {
-   "cle": "atq-renforcee3",
-   "groupe": "Compétences",
-   "titre": "ATQ renforcée 3 — Bond fulgurant",
-   "jeu": "7 frappes, 500 % de l'ATQ sur 1 ennemi ; dès la 4e frappe, 180 % sur les adjacents. +40 énergie, robustesse 40. Consomme 3 PC / Écailles.",
-   "sim": "battle.js KITS.dhil / dhilFrappes / dhilUlt.turn (niveau 3) : 7 frappes 500 %, adjacents 180 % dès la 4e, robustesse 40, +40 énergie, PÉN imaginaire E6.",
-   "statut": "exact",
-   "source": "texte du jeu ; AvatarSkillConfig 121312",
-   "params": [
-    {
-     "cle": "atq-renforcee3.mult",
-     "lib": "Cible principale",
-     "defaut": 5.0,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "atq-renforcee3.mult2",
-     "lib": "Adjacents",
-     "defaut": 1.8,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "atq-renforcee3.energie",
-     "lib": "Énergie gagnée",
-     "defaut": 40,
-     "unite": "énergie"
-    },
-    {
-     "cle": "atq-renforcee3.robustesse",
-     "lib": "Robustesse retirée",
-     "defaut": 40,
-     "unite": "points"
-    }
-   ]
-  },
-  {
-   "cle": "comp",
-   "groupe": "Compétences",
-   "titre": "Compétence — Déchaînement du dragon",
-   "jeu": "Renforce l'ATQ normale (3 fois de suite max), sans PC, sans compter comme une compétence. Rugissement dominateur : +1 cumul avant chaque frappe de Lance divine / Bond fulgurant à partir de la 4e, DGT CRIT +12 % par cumul (15 % niv. 15), 4 max, jusqu'à la fin du tour.",
-   "sim": "turn() choisit directement le niveau de renforcement (jusqu'à 3 selon PC + Écailles). Rugissement : corrigé, uniquement pour Lance divine et Bond fulgurant (il touchait aussi l'ultime).",
-   "statut": "approche",
-   "note": "Corrigé le 2026-12-15 : Rugissement appliqué à l'ultime à tort. Le renforcement est toujours poussé au maximum disponible (choix du joueur non simulé).",
-   "source": "texte du jeu ; AvatarSkillConfig 121302",
-   "params": [
-    {
-     "cle": "comp.valeur",
-     "lib": "DGT CRIT par cumul",
-     "defaut": 0.12,
-     "unite": "fraction"
-    },
-    {
-     "cle": "comp.cumuls",
-     "lib": "Cumuls max",
-     "defaut": 4,
-     "unite": "cumuls"
-    }
-   ]
-  },
-  {
-   "cle": "ult",
-   "groupe": "Compétences",
-   "titre": "Ultime — Absolution des eaux azur",
-   "jeu": "3 frappes, 300 % de l'ATQ sur 1 ennemi (360 % niv. 15), 140 % sur les adjacents, puis +2 Écailles sacrées (3 max). Coût 140 énergie, +5, robustesse 20.",
-   "sim": "dhilUlt : 3 frappes 300 % + 140 % adjacents, robustesse 20 (corrigé), +2 Écailles, énergie à 5.",
-   "statut": "exact",
-   "note": "Corrigé le 2026-12-15 : robustesse 30 → 20.",
-   "source": "texte du jeu ; AvatarSkillConfig 121303",
-   "params": [
-    {
-     "cle": "ult.mult",
-     "lib": "Cible principale",
-     "defaut": 3.0,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "ult.mult2",
-     "lib": "Adjacents",
-     "defaut": 1.4,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "ult.cumuls",
-     "lib": "Écailles gagnées",
-     "defaut": 2,
-     "unite": "Écailles"
-    },
-    {
-     "cle": "ult.energie",
-     "lib": "Énergie après l'ultime",
-     "defaut": 5,
-     "unite": "énergie"
-    },
-    {
-     "cle": "ult.robustesse",
-     "lib": "Robustesse (cible)",
-     "defaut": 20,
-     "unite": "points"
-    }
-   ]
-  },
-  {
-   "cle": "talent",
-   "groupe": "Compétences",
-   "titre": "Talent — Cœur vertueux",
-   "jeu": "+1 cumul après chaque frappe d'une attaque : DGT +10 % (12,5 % niv. 15) par cumul, 6 max, jusqu'à la fin de son tour.",
-   "sim": "dhilFrappes : DGT +10 % × cumuls avant chaque frappe, 6 max (10 avec E1, +2 par frappe).",
-   "statut": "exact",
-   "source": "texte du jeu ; AvatarSkillConfig 121304",
-   "params": [
-    {
-     "cle": "talent.valeur",
-     "lib": "DGT par cumul",
-     "defaut": 0.1,
-     "unite": "fraction"
-    },
-    {
-     "cle": "talent.cumuls",
-     "lib": "Cumuls max",
-     "defaut": 6,
-     "unite": "cumuls"
-    }
-   ]
-  },
-  {
-   "cle": "technique",
-   "groupe": "Compétences",
-   "titre": "Technique — Prismadragon de fulguration",
-   "jeu": "Dragon bondissant : à l'entrée en combat, 120 % de l'ATQ à tous les ennemis et +1 Écaille sacrée.",
-   "sim": "Table des techniques : 120 % AOE, +1 Écaille.",
-   "statut": "exact",
-   "source": "texte du jeu",
-   "params": [
-    {
-     "cle": "technique.mult",
-     "lib": "Multiplicateur",
-     "defaut": 1.2,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "technique.cumuls",
-     "lib": "Écailles gagnées",
-     "defaut": 1,
-     "unite": "Écailles"
-    }
-   ]
-  },
-  {
-   "cle": "a2",
-   "groupe": "Traces",
-   "titre": "Trace A2 — Étoile cachée",
-   "jeu": "+15 énergie au début du combat.",
-   "sim": "Énergie de départ 85 (70 + 15).",
-   "statut": "exact",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "a4",
-   "groupe": "Traces",
-   "titre": "Trace A4 — Règne abyssal",
-   "jeu": "RÉS aux malus de contrôle +35 %.",
-   "sim": "Résistance au contrôle (RC) appliquée au début du combat.",
-   "statut": "exact",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "a6",
-   "groupe": "Traces",
-   "titre": "Trace A6 — Sursaut du dragon",
-   "jeu": "DGT CRIT +24 % contre une cible à Faiblesse imaginaire.",
-   "sim": "cd_bonus +24 % si Faiblesse imaginaire.",
-   "statut": "exact",
-   "source": "texte du jeu",
-   "params": [
-    {
-     "cle": "a6.valeur",
-     "lib": "DGT CRIT en plus",
-     "defaut": 0.24,
-     "unite": "fraction"
-    }
-   ]
-  },
-  {
-   "cle": "mineures",
-   "groupe": "Traces",
-   "titre": "Traces mineures (10)",
-   "jeu": "DGT imaginaires +22,4 %, taux CRIT +12 %, PV +10 %.",
-   "sim": "Panneau de stats (profils.js ajusterMineures).",
-   "statut": "exact",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e1",
-   "groupe": "Eidolons",
-   "titre": "E1 — Envoyé du ciel",
-   "jeu": "Cumuls max de Cœur vertueux +4 ; +1 cumul de plus par frappe.",
-   "sim": "maxC = 10 ; +2 cumuls par frappe.",
-   "statut": "exact",
-   "source": "texte du jeu",
-   "params": [
-    {
-     "cle": "e1.cumuls",
-     "lib": "Cumuls max",
-     "defaut": 10,
-     "unite": "cumuls"
-    }
-   ]
-  },
-  {
-   "cle": "e2",
-   "groupe": "Eidolons",
-   "titre": "E2 — Célérité impériale",
-   "jeu": "Après l'ultime : action avancée de 100 % et +1 Écaille sacrée.",
-   "sim": "a.av = 0 ; +1 Écaille.",
-   "statut": "exact",
-   "source": "texte du jeu",
-   "params": [
-    {
-     "cle": "e2.valeur2",
-     "lib": "Écailles en plus",
-     "defaut": 1,
-     "unite": "Écailles"
-    }
-   ]
-  },
-  {
-   "cle": "e3",
-   "groupe": "Eidolons",
-   "titre": "E3 — Frasques nébulaires",
-   "jeu": "Compétence +2 niveaux, ATQ normale +1.",
-   "sim": "nv() avec niveaux relevés.",
-   "statut": "exact",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e4",
-   "groupe": "Eidolons",
-   "titre": "E4 — Bénédiction du zéphyr",
-   "jeu": "Le bonus de Rugissement dominateur dure jusqu'à la fin du prochain tour de l'unité.",
-   "sim": "Corrigé : les cumuls du tour précédent (a.rugirPrev) s'ajoutent à ceux du tour courant (4 max) pour Lance divine / Bond fulgurant.",
-   "statut": "approche",
-   "note": "Corrigé le 2026-12-15 : E4 absent.",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e5",
-   "groupe": "Eidolons",
-   "titre": "E5 — Vaine fierté",
-   "jeu": "Ultime +2 niveaux, talent +2 niveaux.",
-   "sim": "nv() avec niveaux relevés.",
-   "statut": "exact",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e6",
-   "groupe": "Eidolons",
-   "titre": "E6 — Retour du dragon divin",
-   "jeu": "Quand un autre allié lance son ultime : PÉN RÉS imaginaire +20 % du prochain Bond fulgurant, 3 cumuls.",
-   "sim": "a.e6 (3 max) ; res_pen 20 % × cumuls sur le Bond, remis à 0 après.",
-   "statut": "exact",
-   "source": "texte du jeu",
-   "params": [
-    {
-     "cle": "e6.valeur",
-     "lib": "PÉN par cumul",
-     "defaut": 0.2,
-     "unite": "fraction"
-    }
-   ]
-  },
-  {
-   "cle": "ex",
-   "groupe": "Eidolons",
-   "titre": "Eidolon d'affinité — Coucher de lune en paix",
-   "jeu": "Limite d'Écailles sacrées +1. Tous les 5 PC consommés par les alliés : ATQ de suivi, DGT de Dan Heng +240 % pendant 3 tours, puis attaque de 6 frappes de 500 % de l'ATQ sur tous les ennemis (compte comme ATQ normale), +1 Écaille sacrée.",
-   "sim": "Codé le 2026-12-15 : depensePC compte chaque PC consommé (Écailles comprises), tous les 5 la file dhilExFile déclenche dhilExSuivi après l'action en cours : buff +240 % (3 tours), 6 frappes, total 500 % sur la cible et les adjacents, kind « basic », +1 Écaille, plafond d'Écailles 4.",
-   "statut": "approche",
-   "note": "Robustesse de l'attaque (30) supposée ; cumuls de Cœur vertueux remis à 0 après cette attaque ; le +240 % s'applique à toute attaque de Dan Heng pendant 3 tours. À confirmer en jeu.",
-   "source": "data/reference/ex-eidolons.json",
-   "params": [
-    {
-     "cle": "ex.cumuls",
-     "lib": "PC consommés par déclenchement",
-     "defaut": 5,
-     "unite": "PC"
-    },
-    {
-     "cle": "ex.valeur",
-     "lib": "DGT en plus",
-     "defaut": 2.4,
-     "unite": "fraction"
-    },
-    {
-     "cle": "ex.duree",
-     "lib": "Durée",
-     "defaut": 3,
-     "unite": "tours"
-    },
-    {
-     "cle": "ex.mult",
-     "lib": "DGT de l'attaque (par ennemi)",
-     "defaut": 5.0,
-     "unite": "× ATQ"
-    },
-    {
-     "cle": "ex.valeur2",
-     "lib": "Écailles gagnées",
-     "defaut": 1,
-     "unite": "Écailles"
-    },
-    {
-     "cle": "ex.valeur3",
-     "lib": "Limite d'Écailles en plus",
-     "defaut": 1,
-     "unite": "Écailles"
-    },
-    {
-     "cle": "ex.robustesse",
-     "lib": "Robustesse retirée (supposée)",
-     "defaut": 30,
-     "unite": "points"
-    }
-   ]
-  },
-  {
-   "cle": "energie",
-   "groupe": "Particularités",
-   "titre": "Énergie",
-   "jeu": "Énergie max 140. Normale +20, renforcées +30 / +35 / +40, ultime +5.",
-   "sim": "ecost 140, départ 85.",
-   "statut": "exact",
-   "source": "AvatarSkillConfig ; AvatarConfig"
-  },
-  {
-   "cle": "vitesse",
-   "groupe": "Particularités",
-   "titre": "Vitesse",
-   "jeu": "VIT de base 102.",
-   "sim": "VIT_ATQ dhil.",
-   "statut": "exact",
-   "source": "texte du jeu"
-  }
- ]
+  ]
 }

@@ -33,9 +33,9 @@
       "groupe": "Compétences",
       "titre": "Compétence renforcée — Frontière du vide",
       "jeu": "72 % de l'ATQ (79,2 % à E3) sur la cible puis 4 frappes de 72 % sur des ennemis au hasard (5 au total ; 6 avec E6). Chaque frappe : 75 % de chances de base de réduire la VIT de 10 % pendant 2 tours (E4 : +35 %). Énergie : 6 par frappe dans les données (30 pour 5 frappes). Robustesse 10 sur la 1re frappe ; autres non trouvées. Version d'origine : 3 frappes.",
-      "sim": "turn : n = 5 (3 si version d'origine) + 1 (E6) frappes de 72 %, robustesse 10 puis 5 ; ralentissement g.lent = 2 sur le boss seulement (appliqueSi 0,75 + 0,35 à E4) ; talent à chaque frappe sur le boss ; +30 énergie.",
+      "sim": "turn : n = 5 (3 si version d'origine) + 1 (E6) frappes de 72 %, robustesse 10 par frappe ; ralentissement g.lent = 2 sur le boss (appliqueSi 0,75 + 0,35 à E4) ; talent à chaque frappe sur le boss ; +30 énergie.",
       "statut": "approche",
-      "note": "Énergie fixée à 30 quelle que soit E6 (6e frappe : +6 possible, non vérifié). Ralentissement et talent suivis seulement sur le boss. Robustesse des frappes suivantes non confirmée.",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse des frappes 2 à 5 : 5 → 10 (Avatar_Advanced_Welt_00_Skill02 : chaque frappe lit Stance_One, sans facteur).",
       "source": "texte du jeu 1100402 + AvatarSkillConfig",
       "params": [
         {
@@ -69,9 +69,9 @@
       "groupe": "Compétences",
       "titre": "Ultime renforcé — Trou noir synthétique",
       "jeu": "150 % de l'ATQ (162 % à E5) sur tous, 100 % de chances de base d'Emprisonnement 1 tour (action retardée de 12 %, VIT −10 %). Ensuite Apesanteur sur tous 2 tours : chaque attaque subie retarde l'action de 4 % (8 fois par cible et par tour max). Énergie 120, +5 (+5 par A6). Robustesse 20 chacun. Version d'origine : retard 40 %.",
-      "sim": "weltUlt : 150 % sur tous, Emprisonnement (retard 12 %), Apesanteur 2 tours : DÉF −40 %, VIT −5 %, et chaque attaque sur le boss retarde son action de 4 % (8 fois par tour de boss au plus : g.apesRetards).",
+      "sim": "weltUlt : 150 % sur tous, Emprisonnement (retard 12 %), Apesanteur 2 tours : DÉF −40 %, VIT −5 %, retard de 4 % par attaque ; énergie 5 + 5 seulement avec A6.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : retard de 4 % par attaque en Apesanteur ajouté.",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : les +5 d'énergie ne sont donnés qu'avec la trace A6 (avant : toujours ; AvatarSkillTreeConfig 11004103 ParamList [..., 5]). Retard de 4 % déjà corrigé le 2026-12-14.",
       "source": "texte du jeu 1100403",
       "params": [
         {

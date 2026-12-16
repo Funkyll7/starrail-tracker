@@ -150,9 +150,18 @@
       "groupe": "Traces",
       "titre": "A2 — Gladiorum de la conquête",
       "jeu": "Au début du combat, zone comme l'ultime 3 tours ; déployer une zone rend 1 PC.",
-      "sim": "zoneDepartHys → hysZone : zone 3, +1 PC.",
+      "sim": "zoneDepartHys → hysZone : zone 3 ; +1 PC par zone déployée (trace A2 seulement).",
       "statut": "exact",
-      "source": "traces-jeu.js"
+      "source": "traces-jeu.js",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : le PC de la zone n'était donné qu'avec la trace A2 ; avant : toujours, même sans la trace (AvatarSkillTreeConfig 1410101 [3, 1]).",
+      "params": [
+        {
+          "cle": "a2.pc",
+          "lib": "PC rendus par zone déployée",
+          "defaut": 1,
+          "unite": "PC"
+        }
+      ]
     },
     {
       "cle": "a4",

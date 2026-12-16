@@ -224,9 +224,9 @@
       "groupe": "Compétences",
       "titre": "Talent — Style Tohsaka libre",
       "jeu": "Après la compétence d'Archer (Caladbolg II) : s'il reste ≤ 3 PC (ou 5 lancers pendant Connexion de circuits), Rin et Archer lancent une ATQ conjointe sur tous : 300 % chacun, +4 PC. 1 fois par tour de Rin.",
-      "sim": "hit() : si Archer lance sa compétence avec PC ≤ 3 et que la conjointe n'a pas été faite : hit(Rin × 3) + hit(Archer × 3) AOE 20, +4 PC.",
+      "sim": "hit() : si Archer lance sa compétence avec PC ≤ 3 et que la conjointe n'a pas été faite : hit(Rin × 3, AOE robustesse 20) + hit(Archer × 3, sans robustesse), +4 PC.",
       "statut": "approche",
-      "note": "La condition « 5 lancers actifs de Caladbolg II pendant Connexion de circuits » n'est pas modélisée.",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : l'ATQ d'Archer de la conjointe ne retire plus 20 de robustesse (Insert_Phase02_Archer : aucune robustesse ; seule Rin retire 20, AvatarSkillConfig 150805 [0,60,0]). La condition « 5 lancers pendant Connexion de circuits » n'est pas modélisée.",
       "source": "texte du jeu",
       "params": [
         {
