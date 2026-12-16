@@ -1754,6 +1754,12 @@ Plan du § 8 bis, étape 1. Choix du joueur : nouveau projet Supabase, connexion
 - Non testé de bout en bout depuis le bac à sable (pas d'accès réseau à Supabase ni à jsDelivr) : premier essai à faire par le joueur sur le site en ligne.
 - Reste : Google ; données publiques chargées pour tout le monde (data/compte.json du dépôt = compte du joueur) à revoir quand d'autres joueurs se connectent ; étape 2 (fonction Edge HoYoLAB).
 
+### 1.93.0 — compte vide par défaut, admin réservé à Funkyll, synchro GitHub retirée (2026-12-16)
+Le joueur s'est connecté avec Discord (« Connecté en tant que funky1. Tout est enregistré dans ton compte. »). Demandes : chaque visiteur part de zéro, seul son compte a les droits d'admin (calage et revue du simulateur), et la synchro GitHub ne sert plus.
+- compte.js : data/compte.json n'est plus chargé (c'était le compte de Funkyll pour tout le monde). Une fois (clé `srt.base-vide-1`) : la copie locale du compte de Funkyll (joueur.uid 716650153) chez un visiteur non connecté est effacée ; le vrai compte est dans Supabase. Le fichier reste dans le dépôt.
+- Admin : table `public.admins (user_id → auth.users)`, RLS « chacun ne voit que sa ligne » ; `NuageSync.lireAdmin()`, `ctx.estAdmin()`. Réservé à l'admin : croix ✗ de la revue (revue.js), onglet « Mes croix ✗ » (savoir.js), carte « Boss simulé » / calage (réglages). Contrôle côté site seulement : ces données restent propres à chaque compte, rien de partagé n'est modifiable par un autre joueur.
+- Synchro GitHub : plus utilisée ni affichée (main.js `SANS_SYNC`, réglages `AFFICHER_GITHUB = false`) ; le code de GitHubSync reste. L'import UID par GitHub Actions reste désactivé sans jeton.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

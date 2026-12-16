@@ -11,12 +11,15 @@ import { imgPerso } from "./images.js";
 const SOUS = [["mecaniques", "Mécaniques du jeu"], ["modes", "Modes de jeu"], ["bestiaire", "Bestiaire"], ["kits", "Kits des persos"], ["croix", "Mes croix ✗"]];
 
 export function rendreSavoir(ctx, vue) {
-  const sous = SOUS.some(([k]) => k === ctx.sous) ? ctx.sous : "mecaniques";
+  // « Mes croix ✗ » (revue du simulateur) : réservé au compte admin.
+  const admin = ctx.estAdmin ? ctx.estAdmin() : false;
+  const onglets = admin ? SOUS : SOUS.filter(([k]) => k !== "croix");
+  const sous = onglets.some(([k]) => k === ctx.sous) ? ctx.sous : "mecaniques";
   const corps = h("div", { class: "savoir-corps" });
   vue.append(
     h("div", { class: "page-entete" }, h("h2", {}, "Savoir"),
-      h("p", { class: "aide" }, "Ce que le jeu fait, ce que le simulateur fait. Une croix ✗ sur une ligne = c'est faux, à corriger.")),
-    h("div", { class: "segment savoir-sous", role: "tablist" }, SOUS.map(([k, t]) => h("button", { type: "button", "aria-selected": String(k === sous), onclick: () => ctx.aller("savoir", { sous: k }) }, t))),
+      h("p", { class: "aide" }, admin ? "Ce que le jeu fait, ce que le simulateur fait. Une croix ✗ sur une ligne = c'est faux, à corriger." : "Ce que le jeu fait, et ce que le simulateur fait.")),
+    h("div", { class: "segment savoir-sous", role: "tablist" }, onglets.map(([k, t]) => h("button", { type: "button", "aria-selected": String(k === sous), onclick: () => ctx.aller("savoir", { sous: k }) }, t))),
     corps);
   corps.append(h("p", { class: "aide" }, "Chargement…"));
   chargerIndexRevue().then((idx) => {

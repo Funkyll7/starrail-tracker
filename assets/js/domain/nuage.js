@@ -41,6 +41,7 @@ export class NuageSync {
   constructor(compte) {
     this.compte = compte;
     this.user = null;
+    this.admin = false; // table public.admins (RLS : chacun ne voit que sa propre ligne)
     this.etat = { statut: "off", message: "" };
     this.ecouteurs = new Set();
     this.minuteur = null;
@@ -84,12 +85,22 @@ export class NuageSync {
         else if (avant !== this.user.id) this.relire().catch(() => {});
       });
       if (!this.user) { this.emettre("off", ""); return false; }
+      await this.lireAdmin();
       await this.relire(true);
       return true;
     } catch (e) {
       this.emettre("error", `Connexion au compte impossible : ${e.message}`);
       return false;
     }
+  }
+
+  /** Droits d'admin (calage, revue du simulateur) : une ligne dans public.admins pour ce compte. */
+  async lireAdmin() {
+    try {
+      const c = await sb();
+      const { data } = await c.from("admins").select("user_id").eq("user_id", this.user.id).maybeSingle();
+      this.admin = Boolean(data);
+    } catch { this.admin = false; }
   }
 
   /** Bouton « Se connecter avec Discord » : part sur Discord et revient sur cette page. */
@@ -106,6 +117,7 @@ export class NuageSync {
     const c = await sb();
     await c.auth.signOut();
     this.user = null;
+    this.admin = false;
     this.emettre("off", "Déconnecté : le compte reste dans ce navigateur.");
   }
 

@@ -36,11 +36,15 @@ const sync = new GitHubSync(compte);
 // Compte Layrical (Supabase, connexion Discord) : prioritaire dès qu'on est connecté ; sinon synchro GitHub
 // (jeton) comme avant, ou rien (tout reste dans le navigateur).
 const nuage = new NuageSync(compte);
-const actif = () => (nuage.configure ? nuage : sync);
+// Synchro GitHub (jeton) retirée en 1.93.0 : le compte en ligne la remplace ; le code de GitHubSync est gardé.
+const SANS_SYNC = { configure: false, planifier() {}, envoyer: () => Promise.resolve(), relire: () => Promise.resolve(false) };
+const actif = () => (nuage.configure ? nuage : SANS_SYNC);
 const ctx = {
   compte,
   sync,
   nuage,
+  /** Calage du boss et revue du simulateur (croix ✗) : réservés au compte admin (Funkyll). */
+  estAdmin: () => nuage.configure && nuage.admin,
   boss: null,
   ...lireOnglet(),
   aller(onglet, opts = {}) {
@@ -105,7 +109,7 @@ function construireEntete() {
   const pastille = $("#sync");
   const textes = { off: "local", idle: "dépôt", ok: "à jour", busy: "envoi…", pending: "en attente", attente: "hors ligne", error: "erreur" };
   const afficher = () => {
-    const e = nuage.configure || nuage.etat.statut === "error" || nuage.etat.statut === "busy" ? nuage.etat : sync.etat;
+    const e = nuage.etat;
     pastille.textContent = nuage.configure && e.statut === "ok" ? "compte ✓" : textes[e.statut] || e.statut;
     pastille.dataset.statut = e.statut;
     pastille.title = e.message || (e.statut === "off" ? "Pas connecté : le compte reste dans ce navigateur." : "");
@@ -142,14 +146,6 @@ async function demarrer() {
 
   // Session Supabase existante, ou retour de la connexion Discord : fusion avec le compte en ligne.
   if (await nuage.demarrer()) ctx.rafraichir();
-  else if (sync.configure) {
-    try {
-      await sync.relire();
-      if (compte.sale) sync.planifier("modifications en attente");
-    } catch {
-      /* hors ligne : on réessaiera au retour */
-    }
-  }
 
   // Retour sur l'onglet : relire ce que l'autre appareil a pu écrire.
   document.addEventListener("visibilitychange", () => {

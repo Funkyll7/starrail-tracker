@@ -12,8 +12,12 @@
  * réintroduirait l'entité supprimée à la fusion suivante.
  */
 
+import { sessionProbable } from "./nuage.js";
 import { CONFIG } from "../config.js";
 import { maintenant } from "../core/dom.js";
+
+const CLE_BASE_VIDE = "srt.base-vide-1";
+const UID_FUNKYLL = "716650153";
 
 export const VIDE = () => ({
   version: 1,
@@ -90,15 +94,20 @@ export class Compte {
 
   /** Charge le cache local, puis le fichier du site, et fusionne. */
   async charger() {
-    const local = lireLocal();
-    let depot = null;
+    let local = lireLocal();
+    // 1.93.0 : plus de compte par défaut. data/compte.json (le compte de Funkyll) n'est plus chargé ; chacun part
+    // d'un compte vide et retrouve le sien en se connectant (Supabase). Une fois : la copie du compte de Funkyll
+    // gardée chez un visiteur non connecté est effacée (le vrai compte de Funkyll est dans son compte en ligne).
     try {
-      const r = await fetch(CONFIG.github.path, { cache: "no-cache" });
-      if (r.ok) depot = await r.json();
-    } catch {
-      /* hors ligne : le cache local suffit */
-    }
-    this.data = fusionner(depot, local) || VIDE();
+      if (!localStorage.getItem(CLE_BASE_VIDE)) {
+        localStorage.setItem(CLE_BASE_VIDE, "1");
+        if (local && local.joueur && String(local.joueur.uid) === UID_FUNKYLL && !sessionProbable()) {
+          local = null;
+          ecrireSale(false);
+        }
+      }
+    } catch { /* stockage indisponible */ }
+    this.data = fusionner(null, local) || VIDE();
     if (!local) this.sale = false;
     this.enregistrerLocal();
     this.emettre("charge");

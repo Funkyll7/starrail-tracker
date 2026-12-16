@@ -70,9 +70,11 @@ function carte(ctx, c, prefixe, edit) {
     el.classList.toggle("signale", !!sig);
     const note = h("textarea", { class: "revue-note", rows: 2, placeholder: "Ce qui est différent dans le jeu (facultatif)…" }, sig ? sig.note || "" : "");
     note.addEventListener("change", () => ctx.compte.signaler(cle, true, note.value));
+    const admin = ctx.estAdmin ? ctx.estAdmin() : false;
     vider(el).append(...[
       h("header", { class: "revue-tete" },
-        h("button", {
+        // Croix ✗ (signaler une erreur du simulateur) : réservée au compte admin.
+        admin && h("button", {
           type: "button", class: `revue-croix${sig ? " on" : ""}`, "aria-pressed": String(!!sig),
           title: sig ? "Retirer la croix (c'est juste finalement)" : "Marquer comme FAUX : différent du jeu, à corriger",
           onclick: () => { ctx.compte.signaler(cle, !sig, sig ? "" : ""); rendre(); },

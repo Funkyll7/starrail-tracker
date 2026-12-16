@@ -51,6 +51,8 @@ function carteVersion() {
   return carte;
 }
 
+const AFFICHER_GITHUB = false;
+
 /** Carte « Mon compte Layrical » : connexion Discord (Supabase), compte retrouvé sur tous les appareils. */
 function carteCompte(ctx) {
   const { nuage, compte } = ctx;
@@ -129,7 +131,8 @@ export function rendreReglages(ctx, racine) {
 
   remplir(racine, h("div", { class: "reglages-grille" },
     carteCompte(ctx),
-    h("section", { class: "carte" },
+    // Synchro GitHub retirée de l'interface en 1.93.0 (le compte en ligne la remplace) ; carte gardée, masquée.
+    AFFICHER_GITHUB && h("section", { class: "carte" },
       h("h2", {}, "Enregistrement sur GitHub", h("span", { class: `etat-pastille ${sync.configure ? "ok" : ""}` }, sync.configure ? "Connecté" : "Local seulement")),
       h("p", { class: "aide" },
         `Le compte est écrit dans ${owner}/${repo} (${branch}) → ${path}. Sans jeton, tout reste dans ce navigateur (et l'export ci-dessous).`),
@@ -149,13 +152,14 @@ export function rendreReglages(ctx, racine) {
             h("div", { class: "ligne" }, jeton, h("button", { class: "btn btn-primaire", type: "button", onclick: connecter }, "Connecter")))),
     h("section", { class: "carte" },
       h("h2", {}, "Sauvegardes"),
-      h("p", { class: "aide" }, "Télécharger : copie de ton compte. Fusionner : ajoute un compte.json exporté à celui-ci. Oublier : efface la copie gardée dans ce navigateur (rien n'est supprimé sur GitHub)."),
+      h("p", { class: "aide" }, "Télécharger : copie de ton compte. Fusionner : ajoute un compte.json exporté à celui-ci. Oublier : efface la copie gardée dans ce navigateur (rien n'est supprimé dans ton compte en ligne)."),
       h("div", { class: "ligne" },
         h("button", { class: "btn", type: "button", onclick: exporter }, "Télécharger compte.json"),
         h("label", { class: "btn" }, "Fusionner un fichier…", h("input", { type: "file", accept: "application/json,.json", hidden: true, onchange: importer })),
         h("button", { class: "btn btn-danger", type: "button", onclick: viderCache }, "Oublier la copie locale"))),
     carteVersion(),
-    h("section", { class: "carte carte-large" },
+    // Calage du boss : réservé au compte admin.
+    ctx.estAdmin && ctx.estAdmin() && h("section", { class: "carte carte-large" },
       h("h2", {}, `Boss simulé : ${boss.boss}`),
       h("p", { class: "aide" }, `${boss.mode} · ${boss.cycle} · Nœud ${boss.noeud}, difficulté ${boss.difficulte}. Score : ${boss.score.formule}.`),
       h("details", {}, h("summary", {}, "Mécaniques modélisées"), h("ul", {}, boss.mecaniques.map((m) => h("li", {}, m)))),
