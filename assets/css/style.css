@@ -1346,3 +1346,5 @@ label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--m
 .ligne-equipement .membre-img { width: 40px; height: 40px; }
 .bonus-choisi { margin: 2px 0 6px; padding: 6px 10px; border-radius: 8px; background: rgba(227, 191, 134, .12); border-left: 3px solid var(--gold); font-size: .85rem; line-height: 1.35; }
 .bonus-choisi small { display: block; margin-top: 2px; }
+.carte-voeux input[type="url"] { width: 100%; margin-top: .5rem; }
+.etapes-voeux { margin: .4rem 0 .6rem 1.1rem; padding: 0; display: grid; gap: .3rem; }

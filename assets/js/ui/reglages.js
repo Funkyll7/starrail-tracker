@@ -110,7 +110,7 @@ function blocExtension() {
 }
 
 /** Message au pont de l'extension Layrical (extension/pont.js) ; réponse ou erreur après 20 s. */
-function demanderExtension(msg) {
+export function demanderExtension(msg) {
   const id = Math.random().toString(36).slice(2);
   return new Promise((ok, ko) => {
     const fin = setTimeout(() => { window.removeEventListener("message", ecoute); ko(new Error("L'extension ne répond pas.")); }, 20000);

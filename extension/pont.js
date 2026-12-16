@@ -11,7 +11,7 @@ window.addEventListener("message", (ev) => {
   if (!m || m.source !== "layrical-site" || !m.id) return;
   const repondre = (r) => window.postMessage({ source: "layrical-ext", id: m.id, ...(r || { ok: false, erreur: "Pas de réponse de l'extension." }) }, location.origin);
   try {
-    const p = api.runtime.sendMessage({ type: m.type, jeton: m.jeton, uid: m.uid });
+    const p = api.runtime.sendMessage({ type: m.type, jeton: m.jeton, uid: m.uid, url: m.url });
     if (p && typeof p.then === "function") p.then(repondre, (e) => repondre({ ok: false, erreur: e.message }));
   } catch (e) {
     repondre({ ok: false, erreur: e.message });

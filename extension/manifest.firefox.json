@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Layrical — lien HoYoLAB",
   "short_name": "Layrical",
-  "version": "1.0.0",
-  "description": "Lie ton compte HoYoLAB à Layrical en un clic, sans copier tes cookies à la main.",
+  "version": "1.1.0",
+  "description": "Lie ton compte HoYoLAB à Layrical en un clic, sans copier tes cookies à la main, et importe ton historique des vœux.",
   "icons": {
     "16": "icones/icone-16.png",
     "48": "icones/icone-48.png",
@@ -22,6 +22,8 @@
   ],
   "host_permissions": [
     "https://*.hoyolab.com/*",
+    "https://public-operation-hkrpg-sg.hoyoverse.com/*",
+    "https://public-operation-hkrpg.mihoyo.com/*",
     "https://puikvqesbkcsvawskeyo.supabase.co/*"
   ],
   "background": {

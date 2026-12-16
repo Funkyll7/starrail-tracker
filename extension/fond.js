@@ -38,6 +38,16 @@ api.runtime.onMessage.addListener((msg, envoyeur, repondre) => {
     lier(msg).then(repondre, (e) => repondre({ ok: false, erreur: e.message }));
     return true; // réponse asynchrone
   }
+  // Historique des vœux (1.1.0) : lire une page de l'API HoYoverse pour le site (pas de CORS côté page).
+  if (msg && msg.type === "voeux" && typeof msg.url === "string") {
+    let u;
+    try { u = new URL(msg.url); } catch { repondre({ ok: false, erreur: "Lien invalide." }); return false; }
+    if (!/^(public-operation-hkrpg(-sg)?\.(hoyoverse|mihoyo)\.com)$/.test(u.hostname) || !/\/gacha_record\/api\/get(Ld)?GachaLog$/.test(u.pathname)) {
+      repondre({ ok: false, erreur: "Adresse non autorisée." }); return false;
+    }
+    fetch(u.toString(), { credentials: "omit" }).then((r) => r.json()).then((j) => repondre({ ok: true, json: j }), (e) => repondre({ ok: false, erreur: e.message }));
+    return true;
+  }
   if (msg && msg.type === "etat") {
     Promise.all([cookie("ltuid_v2"), cookie("ltoken_v2")]).then(([a, b]) => repondre({ ok: true, sessionHoyolab: Boolean(a && b) }));
     return true;

@@ -1855,6 +1855,12 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Aperçu en direct : republié pendant toutes les recherches d'équipes (croisement, rééquilibrages : `suivi`) et après chaque répartition (`apercuDe`), plus seulement pendant la 1re phase (≈ 40 %). Fiche : un nœud vide dans l'aperçu est vidé (sinon un perso déplacé restait en double).
 - Fin de recherche dans la fiche : sous chaque nœud, le cône (Sx) et les sets de reliques/planaires de chaque perso (`equipementEquipe`), et la bénédiction à choisir (Fantômes : 1 parmi 3 du nœud ; Fiction pure Fever ; Arbitrage : bénédiction du Roi) avec son texte (`bonus` dans finirMode).
 
+### 1.101.0 — Cônes de l'historique des vœux (2026-12-16)
+- HoYoLAB ne renvoie que le cône porté par chaque perso (pas d'inventaire). Nouvelle carte « Tous tes cônes (historique des vœux) » dans l'onglet Lier HoYoLAB (sans compte Layrical requis) : 1) « Copier la commande PC » → `iex (irm '…/assets/outils/voeux-ps1.txt')` (script ASCII, lit Player.log pour trouver le jeu puis le dernier lien getGachaLog dans webCaches/…/data_2, le copie ; rien n'est envoyé) ; 2) « Coller et importer » lit le presse-papiers (ou le champ) et importe.
+- domain/voeux.js : lireLienVoeux (lien du jeu → API getGachaLog, paramètres authkey gardés), lireHistorique (bannières 11, 12, 1, 2, puis 21/22 collaboration via getLdGachaLog ; pages de 20 avec end_id, pause 300 ms, reprise sur retcode -110, -101 = lien expiré), conesDesVoeux (4★/5★, item_id à 5 chiffres → coneParIdJeu ; superposition estimée : n doublons → S min(5, n), au-delà 2e exemplaire), fusionnerCones (n'abaisse jamais).
+- Lecture : via l'extension Layrical 1.1.0 (nouveau message « voeux », hôtes public-operation-hkrpg(-sg) autorisés, chemin get(Ld)GachaLog seulement) ; sinon fetch direct depuis la page ; si HoYoverse refuse (CORS), message pour installer / mettre à jour l'extension.
+- Non couverts par l'historique : cônes de boutique, passe de combat, événements (à cocher à la main).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

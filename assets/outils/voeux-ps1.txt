@@ -1,0 +1,35 @@
+# Layrical - copie le lien de ton historique des voeux Honkai: Star Rail (PC Windows).
+# Ce script ne fait que LIRE deux fichiers du jeu sur ton PC (le journal Player.log et le cache web du jeu),
+# y trouve le dernier lien d'historique des voeux et le met dans ton presse-papiers. Rien n'est envoye nulle part.
+# Avant : ouvre l'historique des voeux dans le jeu (Voeux > Historique), puis lance ce script.
+
+$ErrorActionPreference = "Stop"
+$journaux = @(
+  "$env:USERPROFILE\AppData\LocalLow\Cognosphere\Star Rail\Player.log",
+  "$env:USERPROFILE\AppData\LocalLow\Cognosphere\Star Rail\Player-prev.log",
+  "$env:USERPROFILE\AppData\LocalLow\miHoYo\$([char]0x5D29)$([char]0x574F)$([char]0xFF1A)$([char]0x661F)$([char]0x7A79)$([char]0x94C1)$([char]0x9053)\Player.log"
+)
+$dossierJeu = $null
+foreach ($j in $journaux) {
+  if (-not (Test-Path $j)) { continue }
+  $ligne = Select-String -Path $j -Pattern "Loading player data from (.+?)data\.unity3d" -List | Select-Object -First 1
+  if ($ligne) { $dossierJeu = $ligne.Matches[0].Groups[1].Value; break }
+}
+if (-not $dossierJeu) { Write-Host "Jeu introuvable : lance Honkai: Star Rail une fois, ouvre l'historique des voeux, puis relance ce script." -ForegroundColor Red; return }
+
+$caches = Join-Path $dossierJeu "webCaches"
+$fichier = Get-ChildItem -Path $caches -Recurse -Filter "data_2" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+if (-not $fichier) { Write-Host "Cache web du jeu introuvable : ouvre l'historique des voeux dans le jeu, puis relance ce script." -ForegroundColor Red; return }
+
+# Copie temporaire : le jeu peut garder le fichier ouvert.
+$copie = Join-Path $env:TEMP "layrical_data_2"
+Copy-Item $fichier.FullName $copie -Force
+$texte = [System.Text.Encoding]::UTF8.GetString([System.IO.File]::ReadAllBytes($copie))
+Remove-Item $copie -Force
+$liens = [regex]::Matches($texte, "https://[^\s\x00""']+?getGachaLog\?[^\s\x00""']*authkey=[^\s\x00""']+")
+if ($liens.Count -eq 0) { $liens = [regex]::Matches($texte, "https://[^\s\x00""']+?authkey=[^\s\x00""']+") }
+if ($liens.Count -eq 0) { Write-Host "Aucun lien trouve : ouvre l'historique des voeux dans le jeu, puis relance ce script." -ForegroundColor Red; return }
+
+$lien = $liens[$liens.Count - 1].Value
+Set-Clipboard -Value $lien
+Write-Host "Lien de l'historique des voeux copie ! Retourne sur Layrical et clique sur "Coller et importer"." -ForegroundColor Green
