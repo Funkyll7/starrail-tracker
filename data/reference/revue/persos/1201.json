@@ -62,9 +62,9 @@
       "groupe": "Compétences",
       "titre": "Compétence — Coup de pouce",
       "jeu": "Pioche 2 tuiles tout de suite, DGT +28 % jusqu'à la fin du tour, cumulable 4 fois (30,8 % au niv. 12 avec E5). Le tour ne prend pas fin. Coûte 1 PC. Énergie gagnée : 0 (aucun SPBase dans les données). Impossible en état Kong caché.",
-      "sim": "turn : tant que pas de Kong, cumuls < 4 et un PC disponible (peutPC()) : dépense 1 PC, qqPioche(2), cumuls +1, et s.gain(a, 1). Le bonus de DGT = (nv(a, 0.28, \"BPSkill\") + 0,10 de la trace) × cumuls, appliqué à l'ATQ qui suit.",
+      "sim": "turn : tant que pas de Kong, cumuls < 4 et un PC disponible : dépense 1 PC, qqPioche(2), cumuls +1, énergie 0. DGT +(28 % + 10 % de trace) × cumuls.",
       "statut": "approche",
-      "note": "Valeur retenue le 2026-12-14 en attendant une vérification en jeu (sources contradictoires). Main pleine (4 tuiles) : la compétence reste utilisable sans piocher ; énergie +1 gardée.",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : énergie de la compétence 1 → 0 (AvatarSkillConfig 120102 : pas de SPBase).",
       "source": "AvatarSkillConfig 120102 (pas de SPBase) ; prydwen.gg/star-rail/characters/qingque (Energy 0)",
       "params": [
         {
@@ -82,7 +82,7 @@
         {
           "cle": "comp.energie",
           "lib": "Énergie gagnée par utilisation",
-          "defaut": 1,
+          "defaut": 0,
           "unite": "énergie"
         }
       ]
@@ -284,9 +284,9 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Énergie max 140. Gains : ATQ normale 20, ATQ renforcée 20, compétence 0, ultime 5. E2 : +1 par tuile piochée.",
-      "sim": "ecost 140, départ 70 (règle commune 50 %). Gains 20 / 20 / ultime 5 comme le jeu ; compétence +1 (faux). Aucun gain en recevant un coup n'est codé dans le combat simple.",
-      "statut": "faux",
-      "note": "Voir la compétence : +1 énergie indu par utilisation de la compétence. Pas d'énergie en étant frappée.",
+      "sim": "ecost 140, départ 70 ; gains 20 / 20 / compétence 0 / ultime 5.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : énergie de la compétence 1 → 0 (AvatarSkillConfig 120102).",
       "source": "AvatarConfig 1201 ; AvatarSkillConfig (SPBase)"
     },
     {

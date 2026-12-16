@@ -369,9 +369,9 @@
       "groupe": "Eidolons",
       "titre": "E5 — Discours de la souche",
       "jeu": "Compétence +2 niveaux, talent +2 niveaux.",
-      "sim": "Niveaux : nv(a, …).",
-      "statut": "approche",
-      "note": "La compétence a des valeurs fixes (30 % / 15 %) qui ne suivent pas le niveau ; les multiplicateurs du talent (70 / 120 / 170 %) non plus. Valeurs de niveau 12 non codées.",
+      "sim": "Compétence +2 niveaux (DGT sur la cible en Confrontation 30 % → 33 %), talent +2 niveaux (DGT de rupture 70 / 120 / 170 % → 77 / 132 / 187 %).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : valeurs du niveau 12 codées (AvatarSkillConfig 131502 : 0,33 ; 131504 : 0,77 / 1,32 / 1,87).",
       "source": "persos.json"
     },
     {

@@ -1106,7 +1106,7 @@ export class Battle {
     }
     if ((a.name === "nocterna" || a.name === "nox") && ((a.mem ? a.owner : a).buffs.nocCd || 0) > 0) cd += (T(a.mem ? a.owner : a, 1) ? PJ(a.mem ? a.owner : a, "a2.cd", 0.15) : 0) + ((a.mem ? a.owner : a).buffs.nocTalent > 0 ? PJ(a.mem ? a.owner : a, "talent.valeur", nv(a.mem ? a.owner : a, 0.6, "Talent")) : 0);
     if (this.has("cyrene")) {
-      dmg += PJ(this.get("cyrene"), "talent.valeur", 0.2);
+      dmg += PJ(this.get("cyrene"), "talent.valeur", nv(this.get("cyrene"), 0.2, "Talent")); // niveau du talent : 22 % à E3 (AvatarSkillConfig 141504 niveau 12 : 0,22)
       if (this.get("cyrene").spd >= PJ(this.get("cyrene"), "a6.seuil", 180) && T(this.get("cyrene"), 3)) dmg += PJ(this.get("cyrene"), "a6.valeur", 0.2); // trace « Causalité dans la trichotomie »
       // texte du jeu (A6) : PÉN de RÉS à la glace de Cyrène et du Démiurge +2 % par point de VIT en excédent (60 points au plus)
       if (a.name === "cyrene" && elem === "ice" && T(this.get("cyrene"), 3)) o.res_pen = (o.res_pen || 0) + PJ(this.get("cyrene"), "a6.valeur2", 0.02) * Math.min(PJ(this.get("cyrene"), "a6.max", 60), Math.max(0, this.get("cyrene").spd - PJ(this.get("cyrene"), "a6.seuil", 180)));
@@ -1140,7 +1140,7 @@ export class Battle {
     if (a.name === "anaxa" && (a.buffs.anaxaE4 || 0) > 0 && a.scaleAtk) base *= 1 + (PJ(a, "e4.valeur", 0.3) * (a.e4N || 1) * a.batk) / Math.max(1, a.atk);
     const sk = this.get("sparkle");
     if (sk) {
-      if (g.fanta > 0) vuln += (PJ(sk, "talent.valeur", nv(sk, 0.04, "Talent")) + (g.enigme > 0 ? PJ(sk, "ult.valeur", 0.06) : 0)) * g.fanta;
+      if (g.fanta > 0) vuln += (PJ(sk, "talent.valeur", nv(sk, 0.04, "Talent")) + (g.enigme > 0 ? PJ(sk, "ult.valeur", E(sk, 5) ? 0.0648 : 0.06) : 0)) * g.fanta; // Énigme : 6 % par cumul au niveau 10, 6,48 % au niveau 12 avec E5 (AvatarSkillConfigLD 1130603 ParamList #3)
       if (owner.scaleAtk) base *= 1 + ((!T(sk, 3) ? 0 : PJ(sk, "a6.valeur", sk.renforce ? 0.45 : 0.15)) * owner.batk + (E(sk, 1) && g.enigme > 0 ? PJ(sk, "e1.valeur", 0.4) * owner.batk : 0)) / Math.max(1, owner.atk);
       // texte du jeu (E6) : le bonus de DGT CRIT de la compétence se propage aux alliés qui ont Énigme (owner.sparkProp = tours restants)
       if (g.sparkT === owner.name || owner.sparkProp > 0) { cd += g.sparkCd || 0; if (sk.renforce && T(sk, 3)) o.res_pen = (o.res_pen || 0) + PJ(sk, "a6.valeur2", 0.1); }
@@ -1524,7 +1524,7 @@ export class Battle {
       rin.jointeFaite = true;
       this.rinEnCours = true;
       this.hit(rin, rin.atk * PJ(rin, "talent.mult", 3), "quantum", AOE(20), { kind: "fua" });
-      this.hit(owner, owner.atk * PJ(rin, "talent.mult2", 3), "quantum", AOE(20), { kind: "fua", attack: false });
+      this.hit(owner, owner.atk * PJ(rin, "talent.mult2", 3), "quantum", AOE(0), { kind: "fua", attack: false }); // robustesse : seule Rin retire 20 (Avatar_TohsakaRin_00_Insert_Phase02 Stance_All ; les coups d'Archer n'ont pas de robustesse)
       this.gagnePC(PJ(rin, "talent.pc", 4));
       this.rinEnCours = false;
     }
@@ -4553,7 +4553,7 @@ function hysEtats(s, hy, cibles, technique = false) {
 }
 function hysZone(s, a) {
   s.g.hysZone = PJ(a, "ult.duree", 3);
-  s.gagnePC(); // trace : zone déployée → +1 PC
+  if (T(a, 1)) s.gagnePC(PJ(a, "a2.pc", 1)); // trace A2 « Gladiorum de la conquête » seulement : zone déployée → +1 PC (AvatarSkillTreeConfig 1410101 ParamList [3, 1]) ; l'ultime lui-même ne rend pas de PC
 }
 function hysUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
@@ -5803,7 +5803,9 @@ function dhilFrappes(s, a, n, multTot, adjTot, kind, debutAdj, rob) {
     const roar = rugit && i >= debutAdj ? (a.rugir = Math.min(PJ(a, "comp.cumuls", 4), a.rugir + 1)) : a.rugir;
     const cd = PJ(a, "comp.valeur", nv(a, 0.12, "BPSkill")) * Math.min(PJ(a, "comp.cumuls", 4), roar + reporte) + (T(a, 3) && s.hasWeak("boss", "imag") ? PJ(a, "a6.valeur", 0.24) : 0); // trace « Sursaut du dragon »
     const cibles = [["boss", 1, rob / n]];
-    if (adjTot && i >= debutAdj) cibles.push(["L", parAdj / parCoup, 0], ["R", parAdj / parCoup, 0]);
+    // robustesse des adjacents (AvatarSkillConfig 121303 / 121310 / 121312 : ShowStanceList adjacents 60 / 30 / 60 → 20 / 10 / 20 répartis sur leurs frappes)
+    const robAdj = kind === "ult" ? 20 : kind === "basic" && n === 5 ? 10 : kind === "basic" && n === 7 ? 20 : 0;
+    if (adjTot && i >= debutAdj) cibles.push(["L", parAdj / parCoup, robAdj / nAdj], ["R", parAdj / parCoup, robAdj / nAdj]);
     s.hit(a, a.atk * parCoup, "imag", cibles, { kind, attack: i === 1, dmg_bonus: PJ(a, "talent.valeur", nv(a, 0.1, "Talent")) * a.coeur, cd_bonus: cd, res_pen: kind === "basic" && n === 7 ? PJ(a, "e6.valeur", 0.2) * (a.e6 || 0) : 0 });
     a.coeur = Math.min(maxC, a.coeur + 1 + (E(a, 1) ? 1 : 0));
   }
@@ -5979,7 +5981,7 @@ function weltUlt(s, a, free = false) {
     s.g.prison = 1;
     if (a.renforce) s.g.apesanteur = PJ(a, "ult.duree", 2);
     else s.g.weltVuln = 2;
-    s.gain(a, PJ(a, "ult.energie", a.renforce ? 5 : 10));
+    s.gain(a, PJ(a, "ult.energie", a.renforce ? (T(a, 3) ? 5 : 0) : (T(a, 2) ? 10 : 0))); // +5 / +10 d'énergie venus de la trace (AvatarSkillTreeConfig 11004103 / 1004102), pas de base : l'ultime ne donne que ses 5 (déjà comptés)
     if (E(a, 1)) a.e1Renf = 2;
     mom(s, a);
     tribbieFua(s, a);
@@ -6015,7 +6017,7 @@ KITS.welt = {
       for (let i = 0; i < n; i++) {
         const c = i === 0 ? "boss" : s.choice(["boss", "L", "R"]);
         touches.add(c);
-        s.hit(a, a.atk * m, "imag", [[c, 1, i === 0 ? 10 : 5]], { kind: "skill", attack: i === 0 });
+        s.hit(a, a.atk * m, "imag", [[c, 1, 10]], { kind: "skill", attack: i === 0 }); // robustesse 10 par frappe (Avatar_Advanced_Welt_00_Skill02 : les 5 frappes lisent Stance_One = 30/3)
         if (c === "boss" && appliqueSi(s, a, PJ(a, "comp.chance", 0.75) + (E(a, 4) ? PJ(a, "e4.chance", 0.35) : 0))) { s.g.lent = 2; s.g.lentV = PJ(a, "comp.valeur", 0.1); } // Welt : VIT −10 %
         weltTalent(s, a, c);
       }
@@ -6172,7 +6174,7 @@ KITS.qingque = {
         }
         qqPioche(s, a, 2);
         a.cumuls += 1;
-        s.gain(a, PJ(a, "comp.energie", 1));
+        s.gain(a, PJ(a, "comp.energie", 0)); // énergie 0 (AvatarSkillConfig 120102 : pas de SPBase)
         if (E(a, 4) && s.rand() < PJ(a, "e4.chance", 0.24)) autonome = true;
       }
     }
@@ -7551,7 +7553,7 @@ KITS.silverwolf = {
  * (max 30 % / 150 %). E1 +1 cumul au départ, DÉF ignorée 16 % ; E6 +40 % de DGT de rupture. */
 function bhOpts(s, a, kind) {
   // E1 (DÉF ignorée 16 %) est portée par a.defIgn (créée dans make) : elle vaut aussi pour les DGT de rupture du talent
-  return { kind, dmg_bonus: s.g.confront > 0 ? PJ(a, "comp.valeur", 0.3) + (E(a, 4) ? PJ(a, "e4.valeur", 0.12) : 0) : 0 };
+  return { kind, dmg_bonus: s.g.confront > 0 ? PJ(a, "comp.valeur", E(a, 5) ? 0.33 : 0.3) + /* E5 : niveau 12 de la compétence, 33 % (AvatarSkillConfig 131502 ParamList #1) */ (E(a, 4) ? PJ(a, "e4.valeur", 0.12) : 0) : 0 };
 }
 /** Avantage en poche gagné (rupture de la cible en Confrontation) : +1 cumul, A6 énergie, E2 PC + effet de Rupture, fin de la Confrontation. */
 function bhPoche(s, a) {
@@ -7604,7 +7606,7 @@ KITS.boothill = {
       s.hit(a, a.atk * PJ(a, "atq-renforcee.mult", nv(a, 2.2, "Normal")), "phys", [["boss", 1, PJ(a, "atq-renforcee.robustesse", 20) * (1 + PJ(a, "atq-renforcee.valeur", 0.5) * a.poche)]], bhOpts(s, a, "basic"));
       if (etaitCasse && a.poche > 0) {
         // Talent : DGT de rupture physiques à 70 / 120 / 170 % (robustesse plafonnée à 16 × 10).
-        const m0 = [0, PJ(a, "talent.mult", 0.7), PJ(a, "talent.mult2", 1.2), PJ(a, "talent.mult3", 1.7)][a.poche];
+        const m0 = [0, PJ(a, "talent.mult", E(a, 5) ? 0.77 : 0.7), PJ(a, "talent.mult2", E(a, 5) ? 1.32 : 1.2), PJ(a, "talent.mult3", E(a, 5) ? 1.87 : 1.7)][a.poche] // E5 : niveau 12 du talent, 77 / 132 / 187 % (AvatarSkillConfig 131504 ParamList #1-3);
         const rmax = Math.min(800, PJ(a, "talent.robmax", 16) * PJ(a, "atq.robustesse", 10));
         // E6 (texte du jeu) : DGT de rupture en plus = 40 % du multiplicateur initial sur la cible, 70 % sur les cibles adjacentes
         s.degatsRupture(a, "phys", rmax, "boss", m0 * (1 + (E(a, 6) ? PJ(a, "e6.valeur", 0.4) : 0)));
@@ -7972,8 +7974,8 @@ function cipherUlt(s, a, free = false) {
     const rec = a.record || 0;
     a.record = E(a, 6) ? PJ(a, "e6.valeur3", 0.2) * rec : 0; // E6 (texte du jeu) : après la remise à zéro, restitue 20 % de la valeur enregistrée
     s.cipherCompte = false;
-    s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 1.2, "Ultra")), "quantum", [["boss", 1, PJ(a, "ult.robustesse", 30)]], { kind: "ult" });
-    s.hit(a, a.atk * PJ(a, "ult.mult2", nv(a, 0.4, "Ultra")), "quantum", AOE(10), { kind: "ult", attack: false });
+    s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 1.2, "Ultra")), "quantum", [["boss", 1, PJ(a, "ult.robustesse", 30) - PJ(a, "ult.robustesse2", 20)]], { kind: "ult" }); // robustesse 30 au total sur la cible : 10 ici = Stance_One − Stance_Adj (AvatarSkillConfig 140603 ShowStanceList [90,0,60] ; expression AQABAQMR)
+    s.hit(a, a.atk * PJ(a, "ult.mult2", nv(a, 0.4, "Ultra")), "quantum", AOE(PJ(a, "ult.robustesse2", 20)), { kind: "ult", attack: false }); // 2e coup sur la cible et les adjacents : Stance_Adj = 20 (total 30 sur la cible)
     // texte du jeu : DGT réels = 25 % de la valeur enregistrée sur la cible, puis 75 % répartis entre toutes les cibles → 100 % au total
     // (avant : seulement 25 % + 75 % / 3 des DGT enregistrés)
     s.pool -= (PJ(a, "ult.valeur", 0.25) + PJ(a, "ult.valeur2", 0.75)) * rec;
@@ -8407,7 +8409,7 @@ KITS.cyrene = {
     if (s.g.cyreneZone > 0 && s.g.cyreneZone < 999) s.g.cyreneZone -= 1;
     cyreneUlt(s, a);
     if (a.vagues) {
-      s.hit(a, a.max * PJ(a, "atqr.mult", nv(a, 0.3, "Normal")), "ice", [["boss", 1, PJ(a, "atqr.robustesse", 10)]], { kind: "basic" });
+      s.hit(a, a.max * PJ(a, "atqr.mult", nv(a, 0.3, "Normal")), "ice", [["boss", 1, PJ(a, "atqr.robustesse", 5)]], { kind: "basic" }); // 1er coup : robustesse fixe 15 → 5 (Avatar_Cyrene_00_Skill11 StanceValue 15), puis 5 sur tous : 10 sur la cible au total (AvatarSkillConfig 141508 [30,15,0])
       s.hit(a, a.max * PJ(a, "atqr.mult2", nv(a, 0.3, "Normal")), "ice", AOE(PJ(a, "atqr.robustesse2", 5)), { kind: "basic", attack: false });
       a.remi = Math.min(PJ(a, "talent.max", 27), a.remi + PJ(a, "atqr.remi", 3));
     } else if (!(s.g.cyreneZone > 0) && s.peutPC(1)) {
@@ -8692,7 +8694,7 @@ KITS.mcharmo = {
       const n = PJ(a, "comp.instances", 4) + 1 + (E(a, 6) ? PJ(a, "e6.valeur", 2) : 0);
       // Trace « Ovation » : robustesse de la 1re instance ×2.
       for (let i = 0; i < n; i++) s.hit(a, a.atk * PJ(a, "comp.mult", nv(a, 0.5, "BPSkill")), "imag", [[i === 0 ? "boss" : s.choice(["boss", "L", "R"]), 1, i === 0 ? PJ(a, "comp.robustesse", 10) * (T(a, 2) ? 1 + PJ(a, "a4.valeur", 1) : 1) : PJ(a, "comp.robustesse2", 5)]], { kind: "skill", attack: i === 0 });
-      s.gain(a, PJ(a, "comp.energie", 30));
+      s.gain(a, PJ(a, "comp.energie", 6 * n)); // SPBase 6 par instance (AvatarSkillConfig 800502) : 30 pour 5 instances, 42 avec les 2 de l'E6
       a.lastSkill = true;
     } else {
       s.hit(a, a.atk * PJ(a, "atq.mult", nv(a, 1, "Normal")), "imag", [["boss", 1, PJ(a, "atq.robustesse", 10)]], { kind: "basic" });
@@ -9213,7 +9215,7 @@ KITS.robinest = {
     if ((!s.gaz || s.gaz.hp < 0.5 * s.gaz.max) && s.peutPC()) {
       s.depensePC();
       reInvoque(s, a);
-      s.gain(a, PJ(a, "comp.energie", 30));
+      s.gain(a, PJ(a, "comp.energie", 0)); // énergie 0 (AvatarSkillConfigLD 151202 : pas de SPBase) ; les +20 par Gazouilleur invoqué viennent de reInvoque
       a.lastSkill = true;
     } else {
       s.hit(a, a.max * PJ(a, "atq.mult", nv(a, 0.5, "Normal")), "wind", [["boss", 1, PJ(a, "atq.robustesse", 10)]], { kind: "basic" });

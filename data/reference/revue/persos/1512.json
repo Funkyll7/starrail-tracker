@@ -41,7 +41,7 @@
       "jeu": "Invoque le mnémesprit Bassie. Si un Gazouilleur est déjà là : restaure 100 % de leurs PV max et +6 entrain. Énergie +30.",
       "sim": "Utilisée sans Gazouilleurs ou s'ils ont < 50 % PV (1 PC) : reInvoque ; soin 100 % et +6 entrain si déjà invoqués ; énergie +30.",
       "statut": "approche",
-      "note": "Le moment d'utilisation de la compétence (aucun Gazouilleur ou < 50 % PV) est une heuristique du simulateur.",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : énergie de la compétence 30 → 0 (AvatarSkillConfigLD 151202 : pas de SPBase ; les +20 par Gazouilleur invoqué restent). Heuristique d'usage inchangée.",
       "source": "AvatarSkillConfig 151202",
       "params": [
         {
@@ -59,7 +59,7 @@
         {
           "cle": "comp.energie",
           "lib": "Énergie gagnée",
-          "defaut": 30,
+          "defaut": 0,
           "unite": "énergie"
         }
       ]
@@ -148,7 +148,7 @@
       "jeu": "Inflige 150 % des PV max des Gazouilleurs à tous les ennemis, au début de leur tour (Liesse).",
       "sim": "gazouilleurs.turn : hit(PV max × 1,5 (× 2 à E6), AOE 10) ; E1 : DGT réels enregistrés.",
       "statut": "approche",
-      "note": "Robustesse (10) supposée : valeur non trouvée.",
+      "note": "Robustesse 10 vérifiée le 2026-12-15 (AvatarServantSkillConfig 1151201 ShowStanceList [0,30,0] → 10 sur tous).",
       "source": "texte du jeu",
       "params": [
         {

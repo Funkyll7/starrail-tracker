@@ -93,9 +93,9 @@
       "groupe": "Compétences",
       "titre": "Ultime — Bien à toi, la chatte voleuse fantôme !",
       "jeu": "Énergie 130. DGT quantiques = 120 % de l'ATQ sur l'ennemi désigné, puis DGT réels = 25 % de la valeur enregistrée sur lui ; puis 40 % de l'ATQ sur lui et ses adjacents et DGT réels = 75 % de la valeur enregistrée, répartis entre toutes les cibles. Le compteur est remis à zéro. Énergie 5, robustesse 30.",
-      "sim": "battle.js KITS.cipher.cipherUlt : s.hit(a.atk × PJ(ult.mult, nv 1.2), boss, robustesse 30) puis s.hit(a.atk × PJ(ult.mult2, nv 0.4), 3 cibles) ; s.pool −= (PJ(ult.valeur, 25 %) + PJ(ult.valeur2, 75 %)) × valeur enregistrée ; compteur = 0 (20 % avec E6) ; énergie remise à 5.",
+      "sim": "cipherUlt : 1er coup 120 % (robustesse 10), 2e coup 40 % sur la cible et les adjacents (robustesse 20 chacun, 30 au total sur la cible), DGT réels = 100 % de la valeur enregistrée.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-15 : le simulateur ne comptait que 25 % + 75 % / 3 de la valeur enregistrée (les 75 % répartis étaient divisés par 3, alors que tous les DGT de zone sont comptés ailleurs). Total des DGT réels = 100 %.",
+      "note": "Corrigé le 2026-12-15 : le simulateur ne comptait que 25 % + 75 % / 3 de la valeur enregistrée ; total des DGT réels = 100 %. Corrigé le 2026-12-15 (données du jeu) : robustesse 30 sur la cible + 10 sur tous → 10 + 20 sur la cible et les adjacents (30 au total sur la cible ; Avatar_Cipher_00_Skill03 : Stance_One − Stance_Adj puis Stance_Adj ; AvatarSkillConfig 140603 [90,0,60]).",
       "source": "persos.json ; AvatarSkillConfig 140603 (SPBase 5, stance 30)",
       "params": [
         {
@@ -133,6 +133,12 @@
           "lib": "Énergie rendue",
           "defaut": 5,
           "unite": "énergie"
+        },
+        {
+          "cle": "ult.robustesse2",
+          "lib": "Robustesse du 2e coup (cible et adjacents)",
+          "defaut": 20,
+          "unite": "robustesse"
         }
       ]
     },
