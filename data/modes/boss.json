@@ -313,10 +313,9 @@
   "ia": {
    "1": [
     "Rite de la dévoration",
-    "Festin sacrificiel",
-    "Banquet des bêtes"
+    "Festin sacrificiel"
    ],
-   "source": "hypothèse d'ordre"
+   "source": "jeu : Config/ConfigAI/Monster_W5_Eater_00_AI.json (Skill01, puis Skill02 Festin sacrificiel sauf si une Dévoration est déjà en cours chez le Rejeton → Skill04 Banquet des bêtes)"
   },
   "devoration": {
    "vol": 0.5,
@@ -332,19 +331,22 @@
   "ia": {
    "1": [
     "Rejet de l'ombre abyssale",
-    "Gestation de la tempête",
-    "Pleurs sur le rivage"
+    "Pleurs sur le rivage",
+    "Rejet de l'ombre abyssale",
+    "Gestation de la tempête"
    ],
-   "source": "hypothèse d'ordre"
+   "source": "jeu : Config/ConfigAI/Monster_W4_Unicorn_01_AI.json (AIFlag : Skill01, Skill02, Skill01, Skill03 ; puis Parturition, La pluie est née pour tomber tant que des Enfants vivent)"
   },
   "frenesie": {
-   "reduc": 0.5,
+   "reduc": 0.3,
    "attaques": 4,
    "retard": 0.1,
    "max": 4,
    "pv": 0.05,
    "incubation": 1.5,
-   "source": "jeu : Gestation de la tempête [0,25, 0,5, 0,1, 4, 0,05, 0,3, 0,3], Repos au bord des eaux [4, 2] ; wiki : Incubation a la VIT de la Matriarche, placée à 150 % de sa VA de base, la Matriarche agit juste après ; Parturition invoque jusqu'à 4 Enfants du vide avec Œil du Maelström (immunité à tous les DGT sauf DoT, dissipée après une attaque) ; tant qu'un Enfant est en vie, elle lance La pluie est née pour tomber. Réduction de DGT de Frénésie 50 %, PV consommés 5 %, retard d'Incubation 10 % : hypothèses sur le sens des paramètres."
+   "source": "jeu : Gestation de la tempête [0,25, 0,5, 0,1, 4, 0,05, 0,3, 0,3] = DelayRatio, InitHP, ?, SummonCount, LoseHPRatio, AllDamageTypeResistance, DefenceAddedRatio (noms retrouvés par hachage dans Monster_W4_Unicorn_01_Ability) : Frénésie (MMonster_W4_Unicorn_01_MuteSpeed, Defender_AllDamageReduce) réduit les DGT de 30 %, PV consommés 5 % (LoseHPByRatio), Enfant du vide invoqué à 50 % de PV (DÉF −30 % non modélisée) et à 25 % du délai ; Repos au bord des eaux [4, 2] (4 attaques ; 2 = SummonCount) ; wiki : Incubation a la VIT de la Matriarche, placée à 150 % de sa VA de base, la Matriarche agit juste après ; Parturition invoque jusqu'à 4 Enfants du vide avec Œil du Maelström (immunité à tous les DGT sauf DoT, dissipée après une attaque) ; tant qu'un Enfant est en vie, elle lance La pluie est née pour tomber. Retard d'Incubation 10 % : hypothèse sur le sens du 3e paramètre.",
+   "pvInit": 0.5,
+   "delaiInvoc": 0.25
   },
   "simule": "oui (sens de certains paramètres en hypothèse)"
  },
@@ -358,18 +360,19 @@
  "Mnémesprit d'ichor : Serpentes volans": {
   "ia": {
    "1": [
-    "Fouet de sang impur",
     "Crachat de sang impur",
+    "Avertissement menaçant",
+    "Fouet de sang impur",
     "Avertissement menaçant"
    ],
-   "source": "hypothèse d'ordre"
+   "source": "jeu : Config/ConfigAI/Monster_W4_Serpent_00_AI.json (AIFlag 1→6 : Skill02, Skill03, Skill04, Skill01, Skill03, Skill04 ; Vortex = Skill04 joué à l'action suivant l'Avertissement)"
   },
   "tourbillon": {
    "n": 5,
    "vortex": 3.5,
    "parCumul": 0.5,
    "contre": "Contre de couple",
-   "source": "jeu : Avertissement menaçant [5] (5 cumuls de Tourbillon), Vortex [3,5, 0,5, …] (plus de cumuls = plus de DGT : +50 % d'ATQ par cumul, hypothèse), Contre de couple [1,5] à chaque attaque d'un allié (1 fois par allié et par tour), −1 cumul ; Rupture : tous les cumuls perdus. Corrosion (PV perdus non soignables) non simulée."
+   "source": "jeu : Avertissement menaçant [5] (5 cumuls de Tourbillon), Vortex [3,5, 0,5, …] (plus de cumuls = plus de DGT : +50 % d'ATQ par cumul, hypothèse), Contre de couple [1,5] à chaque attaque d'un allié (1 fois par allié et par tour), −1 cumul ; Rupture : tous les cumuls perdus. Corrosion (PV perdus non soignables) non simulée. DGT du Vortex = P1 + P2 × cumuls (expression 01 00 01 01 01 02 04 02 de Skill04 : Skill04_P1 + P2 × cumuls), confirmé par Monster_W4_Serpent_00_Ability."
   },
   "simule": "partiel (Corrosion non simulée)"
  },
@@ -378,9 +381,10 @@
    "1": [
     "Coup de cuillère à pot",
     "Flammes du fourneau",
-    "Allumage du four"
+    "Flammes du fourneau",
+    "Coup de cuillère à pot"
    ],
-   "source": "hypothèse d'ordre"
+   "source": "jeu : Config/ConfigAI/Monster_W3_Dinosaur_00_AI.json (AIFlag 1→4 : Skill01, Skill02, Skill02, Skill01 ; Allumage du four = Skill06 seulement après Chauffage du four ≥ seuil)"
   },
   "four": {
    "seuil": 6,

@@ -12627,8 +12627,10 @@ function iaNommee(s, e, CAP) {
     return;
   }
   const liste = bd.ia[e.phase] || bd.ia["1"];
-  const nom = liste[e.iSeq % liste.length];
+  let nom = liste[e.iSeq % liste.length];
   e.iSeq += 1;
+  // Rejeton : pas de nouveau Festin sacrificiel tant qu'une Dévoration est en cours → Banquet des bêtes (Monster_W5_Eater_00_AI, Skill02/Skill04).
+  if (nom === "Festin sacrificiel" && bd.devoration && e.devore) nom = "Banquet des bêtes";
   const c = capNommee(e, CAP, nom);
   if (!c) return;
   if (nom === "Mode stérilisation haute température" && bd.lavage) { e.lavage = bd.lavage.cumuls[e.phase] || bd.lavage.cumuls["1"]; s.say(`${e.nom} : Lavage vapeur (${e.lavage} Antibactérien)`); return; }
@@ -12711,6 +12713,16 @@ function gestation(s, e) {
   s.say(`${e.nom} : Gestation de la tempête (Frénésie de reproduction)`);
 }
 
+/**
+ * Enfant du vide invoqué par la Matriarche : PV initiaux 50 % (MMonster_W4_Unicorn_01_SummonMonsterWeak : LoseHPByRatio
+ * 1 − Skill03_P2_InitHP) et entrée à 25 % du délai (SummonMonster.DelayRatio = Skill03_P1_DelayRatio), Monster_W4_Unicorn_01_Ability.
+ * DÉF −30 % (Skill03_P7) non modélisée : la DÉF des ennemis n'entre pas dans la formule de DGT du simulateur.
+ */
+function enfantDuVide(k, fr) {
+  if (fr.pvInit != null) k.hp = Math.max(1, k.max * fr.pvInit);
+  if (fr.delaiInvoc != null) k.av = (fr.delaiInvoc * 10000) / k.spd;
+}
+
 /** Incubation agit : Parturition des marées, jusqu'à 4 Enfants du vide avec Œil du Maelström. */
 function parturition(s, e) {
   const fr = e.bossData.frenesie;
@@ -12756,7 +12768,7 @@ function reactionsAttaque(s, e, x) {
         const cleK = (e.d.invocations || [])[0];
         if (cleK && enc.champ.filter((k) => k.alive && k.invocateur === e).length < fr.max) {
           const k = enc.invoquerCle(cleK, e);
-          if (k) k.barrierePleine = true;
+          if (k) { k.barrierePleine = true; enfantDuVide(k, fr); }
         }
         enc.blesser(e, e.max * fr.pv, true, true);
         e.incub.av += (fr.retard * 10000) / e.incub.spd;
