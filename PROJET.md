@@ -1489,6 +1489,45 @@ Demande du joueur : les simulations sont des combats automatiques, Phaénon doit
 
 **À faire** : le jeu fournit une IA d'auto-combat pour 106 personnages (même dossier). Comparer chaque kit du simulateur à la sienne.
 
+### 1.83.0 — audit des boss et modes restants (2026-12-16)
+Agent Sonnet unique, branche audit6, fusionnée.
+
+**Corrections**
+- **Matriarche** (Monster_W4_Unicorn_01_Ability) :
+  - réduction de la Frénésie 0,5 → 0,3 (MuteSpeed, AllDamageTypeResistance = Skill03_P6) ;
+  - enfants invoqués à 50 % de leurs PV (Skill03_P2_InitHP) ;
+  - retard d'invocation de 25 % (SummonMonster.DelayRatio) : nouvelle fonction `enfantDuVide()`.
+- **Ordres d'IA lus dans les ConfigAI du jeu** :
+  - Matriarche : Rejet, Pleurs, Rejet, Gestation ;
+  - Serpentes volans : Crachat, Avertissement, Fouet, Avertissement ;
+  - Brasérosaure : Coup de cuillère, Flammes, Flammes, Coup de cuillère (Allumage seulement au seuil de chaleur) ;
+  - Rejeton : Dévoration, Festin (Festin pendant une Dévoration → Banquet des bêtes).
+- **Saber** : 10 frappes aléatoires de l'ultime à 2 de robustesse (Stance_One 20 × 1/10).
+
+**Confirmés sans changement**
+- Asat Pramad : PV, faiblesses, RES, robustesse 400 / 360 / 400, multiplicateurs.
+- Les 9 bénédictions d'Ombre et les bénédictions du Roi.
+- Paramètres de la Fièvre (MazeBuff).
+- Score d'Ombre (StrongChallenge_Scoring_Ability).
+- Énergie : ultime de Welt 5 (inférence) ; Jade sans énergie par ennemi.
+- Paramètres de la Voracité.
+- Barrière de Yabuli à 70 % (phase 2, PV entre 10 et 70 %).
+
+**Non tranché**
+- Voracité multi-barres ×2,16 contre ×1,8.
+- Asat Pramad : pvPhases [1, 1, 1,9] et pvVorace 0,4 (observations namu) ; Scud non modélisé.
+- Hoolay : VIT par loup 0,05 (la valeur du jeu 0 est probable, pas prouvée).
+- Matriarche : nombre d'enfants de la Parturition ; DEF −30 % des enfants.
+- Four infernal du Brasérosaure.
+- Seuil et durée de la Fièvre (fichiers absents du clone).
+- Robustesse des coups aléatoires d'Acheron, Lingsha et Himeko • Nova.
+- Personnel bananacadémique.
+- Effets des compétences des ennemis normaux (non traité).
+
+**Écarts réels après fusion (F = 1)**
+- Mémoire du chaos 1036 : Kafka 4 (réel 2-3), SW999 3 (3), Phaénon 13 en auto-combat (réel 7, en manuel).
+- Ombre 3023 : inchangée.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 - **Comptes Supabase** (modèle : dépôt Funkyll7/tournoi-2v2, `db.js`, `supabase-discord.sql`) : connexion Discord (`signInWithOAuth`), table `comptes (user_id uuid pk → auth.users, data jsonb, maj timestamptz)` en RLS `user_id = auth.uid()`, mode local inchangé sans connexion. Remplace la synchro GitHub (jeton en localStorage, `data/compte.json` lisible dans un dépôt public). Question ouverte : nouveau projet Supabase ou celui du tournoi.
 - **HoYoLAB** (d'après genshin.py, seriaati, 2026-12-14) : `https://bbs-api-os.hoyolab.com/game_record/hkrpg/api/` + `avatar/info?need_wiki=true` (tous les persos : niveau, eidolons, traces, cône, 6 reliques et sous-stats), `challenge` (MoC), `challenge_story` (PF), `challenge_boss` (Ombre), `challenge_peak` (Arbitrage) ; paramètres `role_id`, `server` ; en-tête DS (sel international `6s25p5ox5y14umn1p61aqyyvbvvl3lrt`, md5 de `salt=…&t=…&r=…`) ; cookies `ltoken_v2` + `ltuid_v2`. Pas d'appel direct depuis le navigateur (CORS, cookies) → fonction Edge Supabase qui garde les cookies chiffrés. Risques : API non officielle, captcha (retcode 1034) possible depuis un serveur. Non testé (réseau du bac à sable sans accès à hoyolab.com). Garder Mihomo en secours.

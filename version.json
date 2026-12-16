@@ -1,10 +1,17 @@
 {
-  "version": "1.82.1",
+  "version": "1.83.0",
   "date": "2026-12-16",
   "notes": [
-    "Phaénon : Khaslana suit l'IA d'auto-combat du jeu (pas de choix optimisé)"
+    "Audit boss et modes : Matriarche (Frénésie 30 %, enfants à 50 % PV), ordres d'IA de 4 boss lus dans le jeu, Saber 2 de robustesse par frappe aléatoire"
   ],
   "historique": [
+    {
+      "version": "1.83.0",
+      "date": "2026-12-16",
+      "notes": [
+        "Audit boss et modes : Matriarche (Frénésie 30 %, enfants à 50 % PV), ordres d'IA de 4 boss lus dans le jeu, Saber 2 de robustesse par frappe aléatoire"
+      ]
+    },
     {
       "version": "1.82.1",
       "date": "2026-12-16",
