@@ -58,7 +58,7 @@
       "jeu": "Consomme 1 Inspiration. Glace 80 % ATQ sur la cible + 1 cumul d'Interprétation ; 80 % répété 2 fois sur cibles touchées + adjacentes ; puis 40 % à tous. Talent : multiplicateur +8 % (cible) / +4 % (autres) par cumul d'Interprétation, +8 % / +4 % de plus avec ≥ 2 persos d'Érudition ; après l'attaque la cible repasse à 1 cumul (E1 : 15). 1 PC. Énergie +30. Robustesse 60 / 30 + 20 à tous.",
       "sim": "KITS.theherta.turn : si a.inspi > 0 (−1 par usage) : 80 % + 8 % (16 % avec 2 Érudits) par cumul d'Interprétation de la cible principale (rob. 20), 2 × 80 % sur boss + bras, puis 40 % + 4 % (8 %) par cumul à tous ; cumuls de la cible principale réinitialisés à 1 (E1 : 15) ; +1 cumul appliqué par la compétence.",
       "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : répétition ×2, bonus d'Érudition, cumuls réels par ennemi, A2 (42 cumuls), E1 (50 % du plus chargé), robustesse. Reste : répétition de la compétence de base inchangée ; géométrie des adjacents (boss au centre) supposée.",
+      "note": "Corrigé le 2026-12-16 (données du jeu) : robustesse 20 sur la cible + 0 aux répétitions → 5 (1er coup) + 10 (répétitions) + 5 (zone), total 20 (Avatar_TheHerta_00_Skill21_Phase02 : 15 fixe par instance en unités d'affichage ; ShowStanceList 140109 [60,0,30])",
       "source": "texte du jeu",
       "params": [
         {

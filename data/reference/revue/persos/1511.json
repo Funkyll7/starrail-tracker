@@ -46,7 +46,7 @@
       "jeu": "Coût : 8 Souhaissence (10 max). Avance l'action d'Aha de 20 %. Facettes de l'Allégresse 3 tours (−1 au début de chaque tour d'Aha). 200 % de comidégâts quantiques à tous, puis 5 instances de 60 % sur ennemis aléatoires (niv. 10 ; 240 % / 72 % au niv. 12).",
       "sim": "aionUlt : souh −= 8 ; fwd(aha, 0,2) ; facettes = 3 ; hitEla 2,0 × nv AOE rob. 20 puis 5 × hitEla 0,6 sur cibles aléatoires ; E6 (1re fois) : fwd(aha, 1) et gainPanache(100). Facettes : CRIT +20 %, DÉF ignorée 60 % (l.9040) et Ascension.",
       "statut": "exact",
-      "note": "Souhaissence : le jeu autorise l'ultime à 8 ; l'excédent jusqu'à 10 est conservé (min(10)). L'ultime est lancé via aionUlt en début de tour d'Aha (pas hors tour).",
+      "note": "Corrigé le 2026-12-16 (données du jeu) : robustesse des 5 instances 0 → 5 chacune (Avatar_Nihilux_10_Skill03_Phase02 : Stance_One ; ShowStanceList 151103 [15,60,0])",
       "source": "texte du jeu",
       "params": [
         {

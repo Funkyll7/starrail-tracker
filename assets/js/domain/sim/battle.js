@@ -4160,11 +4160,11 @@ KITS.theherta = {
       const erudits = s.allies.filter((x) => x.voie === "Mage").length >= 2 ? 2 : 1; // 2 Érudits ou plus : +8 % / +4 % de plus par cumul
       // trace A2 : 42 cumuls sur la cible principale → DGT de glace +50 % (avant la réinitialisation)
       const honnete = T(a, 1) && (s.enc ? cumuls >= 42 : (a.interp.boss || 0) >= 42) ? PJ(a, "a2.valeur", 0.5) : 0;
-      // 80 % + 8 % (16 % avec 2 Érudits) par cumul sur la cible principale ; robustesse 20 (texte : 20 sur la cible)
-      s.hit(a, a.atk * (PJ(a, "comp-renforcee.mult", nv(a, 0.8, "BPSkill")) + PJ(a, "comp-renforcee.valeur", nv(a, 0.08, "Talent")) * erudits * cumuls), "ice", [["boss", 1, 20]], { kind: "skill", dmg_bonus: honnete });
+      // 80 % + 8 % (16 % avec 2 Érudits) par cumul sur la cible principale ; robustesse totale 20 sur la cible (4 instances de 5)
+      s.hit(a, a.atk * (PJ(a, "comp-renforcee.mult", nv(a, 0.8, "BPSkill")) + PJ(a, "comp-renforcee.valeur", nv(a, 0.08, "Talent")) * erudits * cumuls), "ice", [["boss", 1, 5]], { kind: "skill", dmg_bonus: honnete }); // robustesse 5 par instance (Avatar_TheHerta_00_Skill21_Phase02 : 15 fixe par instance, soit 5 en unités du simulateur ; total cible 4 × 5 = 20 = ShowStanceList 140109 [60,0,30])
       if (!s.enc) hertaInterp(a, "boss", 1); // la compétence applique 1 cumul à la cible principale
       // « répété 2 fois » sur les cibles touchées et leurs adjacentes : 2 × 80 % sur chacune, la cible principale incluse
-      s.hit(a, a.atk * PJ(a, "comp-renforcee.mult", nv(a, 0.8, "BPSkill")) * 2, "ice", [["boss", 1, 0], ["L", 1, 10], ["R", 1, 10]], { kind: "skill", dmg_bonus: honnete, attack: false });
+      s.hit(a, a.atk * PJ(a, "comp-renforcee.mult", nv(a, 0.8, "BPSkill")) * 2, "ice", [["boss", 1, 10], ["L", 1, 10], ["R", 1, 10]], { kind: "skill", dmg_bonus: honnete, attack: false }); // 2 répétitions × 5 sur chaque cible touchée (même source)
       // 40 % + 4 % (8 % avec 2 Érudits) par cumul à tous les ennemis
       s.hit(a, a.atk * (PJ(a, "comp-renforcee.mult2", nv(a, 0.4, "BPSkill")) + PJ(a, "comp-renforcee.valeur2", nv(a, 0.04, "Talent")) * erudits * cumuls), "ice", AOE(5), { kind: "skill", dmg_bonus: honnete, attack: false });
       s.gain(a, 30);
@@ -4696,7 +4696,7 @@ KITS.draco = {
     if (renf) {
       dh.dracoRenf -= 1;
       const ae = s.get(s.g.alterEgo);
-      s.hit(dh, dh.atk * PJ(dh, "ult.mult3", nv(dh, 0.8, "Ultra")), "phys", AOE(10), { kind: "fua" });
+      s.hit(dh, dh.atk * PJ(dh, "ult.mult3", nv(dh, 0.8, "Ultra")), "phys", AOE(PJ(dh, "ult.robustesse2", 20)), { kind: "fua" }); // robustesse 20 (AvatarSkillConfig 141404 ShowStanceList [0,60,0] : seule attaque du talent, portée par le Draco renforcé), et non 10
       if (ae) {
         s.hit(ae, ae.atk * PJ(dh, "ult.mult4", nv(dh, 0.8, "Ultra")) * (E(dh, 2) ? 2 : 1), ae.elem, AOE(0), { kind: "other", attack: false });
         // texte du jeu : les 40 % de l'A6 (Magnificence) exigent la trace ; cible = PV les plus élevés (boss ici)
@@ -5378,7 +5378,8 @@ KITS.sampo = {
       const n = PJ(a, "comp.coups", 5) + (E(a, 1) ? 1 : 0);
       for (let i = 0; i < n; i++) {
         const c = i === 0 ? "boss" : s.choice(["boss", "L", "R"]);
-        s.hit(a, a.atk * PJ(a, "comp.mult", nv(a, 0.56, "BPSkill")), "wind", [[c, 1, 5]], { kind: "skill", attack: i === 0 });
+        // robustesse : 1er coup 10 (Stance_One), rebonds 5 chacun (Stance_One × 0,5) (Avatar_Sampo_00_Skill02_Phase02, FireBullet_Ability ; AvatarSkillConfig 110802 ShowStanceList [30,0,0])
+        s.hit(a, a.atk * PJ(a, "comp.mult", nv(a, 0.56, "BPSkill")), "wind", [[c, 1, i === 0 ? PJ(a, "comp.robustesse", 10) : PJ(a, "comp.robustesse2", 5)]], { kind: "skill", attack: i === 0 });
         sampoFaille(s, a, c);
         // E4, texte du jeu : à chaque coup de la compétence sur un ennemi à 5 cumuls, 8 % des DGT de la Faille
         const d = s.dots[`faille:sampo:${c}`];
@@ -10726,7 +10727,7 @@ function aionUlt(s, a, free = false) {
     s.facettes = a.facettes;
     const P = aionP(s, a);
     hitEla(s, a, PJ(a, "ult.mult", nv(a, 2, "Ultra")), "quantum", AOE(20), P, { attack: true, kind: "ult" });
-    for (let i = 0; i < 5; i++) hitEla(s, a, PJ(a, "ult.mult2", nv(a, 0.6, "Ultra")), "quantum", ALEA(s), P, { kind: "ult" });
+    for (let i = 0; i < 5; i++) hitEla(s, a, PJ(a, "ult.mult2", nv(a, 0.6, "Ultra")), "quantum", [[s.choice(["boss", "L", "R"]), 1, PJ(a, "ult.robustesse2", 5)]], P, { kind: "ult" }); // robustesse 5 par instance (Avatar_Nihilux_10_Skill03_Phase02 : Stance_One ; AvatarSkillConfig 151103 ShowStanceList [15,60,0]), et non 0
     if (E(a, 6) && !a.e6Fait && s.aha) {
       a.e6Fait = true;
       fwd(s, s.aha, PJ(a, "e6.avance", 1));
