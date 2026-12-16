@@ -57,6 +57,20 @@ export function fusionner(a, b) {
   out.conesMaj = ca.conesMaj || out.conesMaj;
   // Historique des vœux gardé (le jeu n'en montre que 6 mois) : union des deux côtés, sans doublon.
   if ((a.voeux && a.voeux.length) || (b.voeux && b.voeux.length)) out.voeux = unionVoeux(a.voeux, b.voeux);
+  // Étoiles en jeu (import HoYoLAB) : la plus récente ; meilleures simulations : la meilleure des deux.
+  for (const coll of ["jeu", "meilleures"]) {
+    if (!a[coll] && !b[coll]) continue;
+    out[coll] = {};
+    for (const k of new Set([...Object.keys(a[coll] || {}), ...Object.keys(b[coll] || {})])) {
+      const x = (a[coll] || {})[k], y = (b[coll] || {})[k];
+      if (!x || !y) { out[coll][k] = structuredClone(x || y); continue; }
+      out[coll][k] = structuredClone(coll === "jeu"
+        ? (String(x.date || "") >= String(y.date || "") ? x : y)
+        : ((x.etoiles || 0) !== (y.etoiles || 0) ? ((x.etoiles || 0) > (y.etoiles || 0) ? x : y)
+          : (x.points != null || y.points != null) ? ((x.points || 0) >= (y.points || 0) ? x : y)
+          : ((x.cycles ?? Infinity) <= (y.cycles ?? Infinity) ? x : y)));
+    }
+  }
   const ids = new Set([...Object.keys(a.personnages || {}), ...Object.keys(b.personnages || {})]);
   for (const id of ids) {
     const x = (a.personnages || {})[id];
@@ -280,6 +294,25 @@ export class Compte {
       else if ((e.n || 1) < x.n) e.n = x.n;
     }
     return inv;
+  }
+
+  /** Étoiles obtenues en jeu (import HoYoLAB) : [{ cle, val }] ; renvoie le nombre de niveaux mis à jour. */
+  enregistrerEtoilesJeu(entrees) {
+    if (!entrees.length) return 0;
+    this.data.jeu = { ...(this.data.jeu || {}) };
+    for (const { cle, val } of entrees) this.data.jeu[cle] = val;
+    this.modifier("étoiles en jeu");
+    return entrees.length;
+  }
+
+  /** Garde la simulation si elle bat la meilleure de ce niveau ; renvoie true si c'est un nouveau record. */
+  enregistrerMeilleure(cle, perf, estMeilleure) {
+    if (!perf) return false;
+    const avant = (this.data.meilleures || {})[cle];
+    if (avant && !estMeilleure(perf, avant)) return false;
+    this.data.meilleures = { ...(this.data.meilleures || {}), [cle]: perf };
+    this.modifier("meilleure simulation");
+    return true;
   }
 
   /** Ajoute des vœux (4★/5★ seulement, champs utiles) à l'historique gardé ; renvoie { total, nouveaux }. */

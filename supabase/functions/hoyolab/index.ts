@@ -162,6 +162,8 @@ Deno.serve(async (req) => {
       if (!lien) return json({ erreur: "Compte HoYoLAB pas encore lié." }, 400);
       const extra: Record<string, string> = corps.quoi === "persos" ? { need_wiki: "true" }
         : ["chaos", "fiction", "ombre"].includes(corps.quoi) ? { schedule_type: corps.ancien ? "2" : "1", need_all: "true" }
+        // Arbitrage (API changée en 2026-04, genshin.py) : 1 = saison en cours, 3 = les trois dernières.
+        : corps.quoi === "arbitrage" ? { schedule_type: corps.ancien ? "3" : "1" }
         : {};
       const data = await hoyolab(chemin, lien.uid, await dechiffrer(lien.ltuid_v2), await dechiffrer(lien.ltoken_v2), extra);
       return json({ data });

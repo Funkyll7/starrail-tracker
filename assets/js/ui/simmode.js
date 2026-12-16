@@ -7,6 +7,7 @@
 import { h, vider, nb, toast } from "../core/dom.js";
 import { imgPerso, imgSet } from "./images.js";
 import { progression, nomPerso } from "./commun.js";
+import { cleNiveau, perfDeResultat, meilleureQue } from "../domain/performances.js";
 import { simulerMode } from "../domain/calcul.js";
 import { persosPourCalcul, blocScenario, bandeauScenario } from "./scenario.js";
 import { moitiesDe, objectifsDe } from "../domain/sim/modes.js";
@@ -91,6 +92,9 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
         if (p.apercu) apercu(p.apercu);
       });
       etat.res[cleRes(modeId, saison, etage, etat.difficulte)] = { ...res, calage };
+      // Suivi de la meilleure performance : gardée dans le compte si elle bat la précédente sur ce niveau.
+      if (ctx.compte && ctx.compte.enregistrerMeilleure(cleNiveau(modeId, saison.id, etage.id, etat.difficulte && etat.difficulte !== "normal"),
+        perfDeResultat(modeId, res, etat.profondeur), (a, b) => meilleureQue(modeId, a, b))) toast("Nouvelle meilleure simulation pour ce niveau !", "ok");
       afficher();
       if (opts.surFin) opts.surFin(etat.res[cleRes(modeId, saison, etage, etat.difficulte)]);
     } catch (e) {

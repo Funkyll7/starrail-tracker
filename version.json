@@ -1,10 +1,17 @@
 {
-  "version": "1.101.1",
+  "version": "1.102.0",
   "date": "2026-12-16",
   "notes": [
-    "Ton historique des vœux est gardé dans ton compte à chaque import"
+    "Tes étoiles en jeu importées depuis HoYoLAB et suivi de ta meilleure simulation par niveau"
   ],
   "historique": [
+    {
+      "version": "1.102.0",
+      "date": "2026-12-16",
+      "notes": [
+        "Tes étoiles en jeu importées depuis HoYoLAB et suivi de ta meilleure simulation par niveau"
+      ]
+    },
     {
       "version": "1.101.1",
       "date": "2026-12-16",

@@ -1864,6 +1864,12 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 ### 1.101.1 — Historique des vœux gardé dans le compte (2026-12-16)
 - Le jeu ne montre que 6 mois de vœux. Chaque import ajoute les vœux 4★/5★ (id, item_id, rang, bannière, date, nom) à `compte.data.voeux` (union par id : `unionVoeux`, aussi dans `fusionner` pour la synchro) ; les cônes sont recomptés sur tout l'historique gardé. La carte affiche l'historique gardé (nombre, dates) et rappelle de réimporter au moins tous les 5 mois.
 
+### 1.102.0 — Étoiles en jeu (HoYoLAB) et meilleure simulation (2026-12-16)
+- domain/performances.js : clé `mode|saison|niveau(|s)`. `etoilesDepuisHoyolab` : challenge / challenge_story / challenge_boss (all_floor_detail : maze_id, star_num, extra_star_num, is_tierce, round_num, scores des nœuds ; étage retrouvé par maze_id, sinon par schedule_id + numéro du nom, romain ou chiffres) et challenge_peak (challenge_peak_records : mob_records / boss_record, hard_mode → |s). `meilleureQue` (étoiles, puis cycles ou points), `perfDeResultat`.
+- Compte : `data.jeu` (étoiles en jeu, la plus récente gagne à la fusion) et `data.meilleures` (meilleure simulation, la meilleure gagne), `enregistrerEtoilesJeu`, `enregistrerMeilleure`.
+- Import : bouton « Importer mes étoiles en jeu » (Lier HoYoLAB) et automatiquement après « Importer mes persos » ; saison en cours + précédente pour chaque mode (`importerEtoilesJeu`). Fonction Supabase : arbitrage avec schedule_type 1 / 3 (à redéployer).
+- Carte des étages : étoiles cochées d'après le jeu si importées (sinon la simulation) ; 4e étoile Stellaire d'après extra_star_num. Fiche : bloc « En jeu » + « Meilleure simulation » (étoiles, cycles/points, date, profondeur, équipes, bouton « Replacer ces équipes »). Chaque recherche automatique ou test à la main qui bat le record est gardé (toast).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

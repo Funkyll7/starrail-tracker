@@ -13,6 +13,7 @@ import { charger } from "./base.js";
 import { imgPerso, imgElement, urlMonstre } from "./images.js";
 import { persosPourCalcul, selectStats } from "./scenario.js";
 import { blocSimulation, resultatSim, equipementEquipe } from "./simmode.js";
+import { cleNiveau, perfDeResultat, meilleureQue } from "../domain/performances.js";
 import { moitiesDe, objectifsDe, objectifsEtage, simulerMoitie } from "../domain/sim/modes.js";
 import { equipePourSim, niveauSim } from "../domain/sim/profils.js";
 
@@ -125,6 +126,7 @@ function saisonCourante(D) {
 }
 
 function dessiner(ctx, corps, D) {
+  COMPTE = ctx.compte || null;
   if (MODE === "ombre") return dessinerOmbre(ctx, corps, D);
   if (MODE === "arbitrage") return dessinerArbitrage(ctx, corps, D);
   const redessiner = () => dessiner(ctx, corps, D);
@@ -152,7 +154,8 @@ function dessiner(ctx, corps, D) {
   const chemin = h("div", { class: `salle-chemin chemin-${MODES_JEU[MODE].forme}` }, etages.map((e, i) => cristal(saison, e, i, () => { etat.etage = e.id; redessiner(); })));
   ajusterTailleCristaux(chemin, etages.length, MODES_JEU[MODE].forme === "oiseau" ? 168 : 124);
   const bas = h("div", { class: "salle-bas" }, h("span", { class: "salle-total" }, "✦ ", String(total), h("small", {}, `/${etages.length * 3}`)),
-    h("span", { class: "aide" }, "Étoiles : celles visées par ta dernière simulation de chaque étage."));
+    h("span", { class: "aide" }, COMPTE && COMPTE.data.jeu && Object.keys(COMPTE.data.jeu).some((k) => k.startsWith(`${MODE}|${saison.id}|`))
+      ? "Étoiles : celles obtenues en jeu (import HoYoLAB)." : "Étoiles : celles visées par ta dernière simulation (importe tes étoiles en jeu dans Lier HoYoLAB)."));
 
   const decor = MODE === "fiction"
     ? [h("span", { class: "pf-planete", "aria-hidden": "true" }), svg(SVG_CAGE, "pf-cage")]
@@ -207,7 +210,42 @@ function ajusterTailleCristaux(chemin, n, largeurUnite) {
   ro.observe(chemin);
 }
 
+/** Fiche : étoiles obtenues en jeu et meilleure simulation de ce niveau (avec ses équipes, à replacer d'un clic). */
+function blocPerfs(ctx, saison, etage, stell, eq, redessiner) {
+  const pts = MODE === "fiction" || MODE === "ombre";
+  const etoiles = (n, max, extra) => "★".repeat(n) + "☆".repeat(Math.max(0, max - n)) + (extra ? " +✦" : "");
+  const mesure = (x) => (pts ? (x.points != null ? `${Number(x.points).toLocaleString("fr-FR")} points` : "") : x.cycles != null ? `${x.cycles} cycle${x.cycles > 1 ? "s" : ""}` : "");
+  const j = etoilesJeu(saison, etage, MODE === "arbitrage" && stell);
+  const m = meilleureSim(saison, etage, stell);
+  const nom = (id) => (ctx.compte && ctx.compte.personnages[id] ? ctx.compte.personnages[id].nom : id);
+  return h("div", { class: "fiche-perfs" },
+    h("p", {}, h("b", {}, "En jeu : "), j ? [etoiles(j.etoiles || 0, 3, (j.extra || 0) > 0), mesure(j) ? ` · ${mesure(j)}` : "", h("small", { class: "aide" }, ` (import HoYoLAB du ${j.date})`)]
+      : h("span", { class: "aide" }, "pas encore importé — Lier HoYoLAB → « Importer mes étoiles en jeu ».")),
+    h("p", {}, h("b", {}, "Meilleure simulation : "), m ? [etoiles(m.etoiles || 0, m.max || 3), mesure(m) ? ` · ${mesure(m)}` : "",
+      h("small", { class: "aide" }, ` (${m.date}${m.profondeur ? `, ${m.profondeur}` : ""}) — ${m.equipes.map((e) => e.map(nom).join(", ")).join(" | ")} `),
+      m.equipes.length === eq.length ? h("button", { type: "button", class: "btn btn-mini", onclick: () => {
+        m.equipes.forEach((e, k) => { eq[k] = [0, 1, 2, 3].map((i) => e[i] || null); });
+        etat.place = null; redessiner();
+      } }, "Replacer ces équipes") : null]
+      : h("span", { class: "aide" }, "aucune pour l'instant (chaque simulation qui fait mieux est gardée).")));
+}
+
+/** Compte courant (posé par dessiner) : étoiles en jeu et meilleures simulations. */
+let COMPTE = null;
+/** Étoiles obtenues en jeu (import HoYoLAB) pour ce niveau, ou null. */
+function etoilesJeu(saison, etage, stell = false) {
+  const j = COMPTE && COMPTE.data && COMPTE.data.jeu;
+  return (j && j[cleNiveau(MODE, saison.id, etage.id, stell)]) || null;
+}
+function meilleureSim(saison, etage, stell = false) {
+  const m = COMPTE && COMPTE.data && COMPTE.data.meilleures;
+  return (m && m[cleNiveau(MODE, saison.id, etage.id, stell)]) || null;
+}
+
+/** Étoiles affichées : celles obtenues en jeu (import HoYoLAB), sinon celles visées par la dernière simulation. */
 function etoilesEtage(saison, etage) {
+  const j = etoilesJeu(saison, etage);
+  if (j) return [0, 1, 2].map((i) => i < (j.etoiles || 0));
   const r = etat.res[cleEtage(saison, etage)];
   return [0, 1, 2].map((i) => !!(r && r.etoiles && r.etoiles[i]));
 }
@@ -223,7 +261,7 @@ function cristal(saison, etage, i, ouvrir) {
     h("span", { class: "cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦")),
       // Mode Stellaire activé : la 4e étoile (objectif spécial) avec l'étoile officielle.
       etat.stellaire && aStellaireEtage(saison, etage)
-        ? h("span", { class: `etoile4 ${(etat.res[cleEtage(saison, etage) + "|s"] || {}).etoiles?.[3] ? "on" : "off"}`, title: "4e étoile (Stellaire)" }, etoileStellaire()) : null),
+        ? h("span", { class: `etoile4 ${(etoilesJeu(saison, etage) || {}).extra > 0 || (etat.res[cleEtage(saison, etage) + "|s"] || {}).etoiles?.[3] ? "on" : "off"}`, title: "4e étoile (Stellaire)" }, etoileStellaire()) : null),
     oiseau && r ? h("span", { class: "oiseau-score" }, `Score : ${Math.round(r.total).toLocaleString("fr-FR")}`) : null);
 }
 
@@ -347,6 +385,10 @@ function fiche(ctx, D, saison, etage, redessiner) {
     btnSim.textContent = "Simulation…";
     try {
       etat.res[cle] = await simulerEquipes(ctx, saison, etage, parties, eq, objectifs);
+      // Équipes testées à la main : elles comptent aussi pour la meilleure performance.
+      const r0 = etat.res[cle];
+      if (compte && r0 && r0.equipes) compte.enregistrerMeilleure(cleNiveau(MODE, saison.id, etage.id, stell),
+        perfDeResultat(MODE, { etoiles: r0.etoiles, total: r0.total, equipes: eq.map((m) => ({ membres: m.filter(Boolean) })) }, "à la main"), (a, b) => meilleureQue(MODE, a, b));
     } catch (e) {
       toast(`Simulation impossible : ${e.message}`);
     }
@@ -372,6 +414,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
     h("h4", { class: "titre-objectifs" }, "Objectifs"),
     h("ul", { class: "fiche-objectifs" }, objectifs.map((o, i) => h("li", { class: `${et[i] ? "atteint" : ""}${o.special ? " obj-special" : ""}` },
       o.special ? h("span", { class: "obj-etoile obj-etoile4" }, etoileStellaire()) : h("span", { class: "obj-etoile" }, "✦"), o.texte))),
+    blocPerfs(ctx, saison, etage, stell, eq, redessiner),
     h("div", { class: "fiche-config" }, h("h4", {}, "Configuration de l'équipe"),
       h("label", { class: "fiche-stats" }, h("span", {}, "Stats : "), selectStats(() => { etat.res = {}; redessiner(); })),
       dernier ? h("label", { class: "interrupteur fiche-stellaire" }, h("input", { type: "checkbox", role: "switch", checked: stell,

@@ -1348,3 +1348,6 @@ label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--m
 .bonus-choisi small { display: block; margin-top: 2px; }
 .carte-voeux input[type="url"] { width: 100%; margin-top: .5rem; }
 .etapes-voeux { margin: .4rem 0 .6rem 1.1rem; padding: 0; display: grid; gap: .3rem; }
+.fiche-perfs { margin: 6px 0 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); font-size: .86rem; display: grid; gap: 4px; }
+.fiche-perfs p { margin: 0; }
+.btn-mini { padding: .1rem .5rem; font-size: .75rem; margin-left: .3rem; }

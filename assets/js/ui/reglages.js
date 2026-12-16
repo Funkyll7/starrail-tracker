@@ -8,6 +8,34 @@ import { miseAJour, comparerVersions, notesEntre } from "../core/maj.js";
 import { listeNotes } from "./maj.js";
 import { BUFFS } from "./commun.js";
 import { convertirHoyolab, importerDansCompte } from "../domain/hoyolab.js";
+import { etoilesDepuisHoyolab } from "../domain/performances.js";
+
+/**
+ * Étoiles obtenues en jeu dans les 4 modes (saison en cours et précédente) via HoYoLAB → compte.data.jeu.
+ * Renvoie un résumé lisible ; un mode qui échoue n'empêche pas les autres.
+ */
+export async function importerEtoilesJeu(nuage, compte) {
+  const lire = (f) => fetch(f).then((x) => x.json());
+  const [chaos, fiction, ombre, arbitrage] = await Promise.all(["chaos", "fiction", "ombre", "arbitrage"].map((m) => lire(`data/modes/${m}.json`).catch(() => [])));
+  const saisons = { chaos, fiction, ombre, arbitrage };
+  const noms = { chaos: "Mémoire du chaos", fiction: "Fiction pure", ombre: "Fantômes", arbitrage: "Arbitrage" };
+  const bilan = [], erreurs = [];
+  let total = 0;
+  for (const mode of ["chaos", "fiction", "ombre", "arbitrage"]) {
+    let n = 0, et = 0;
+    for (const ancien of [false, true]) {
+      try {
+        const r = await nuage.hoyolab({ action: "lire", quoi: mode, ancien });
+        const entrees = etoilesDepuisHoyolab(mode, r.data, saisons[mode]);
+        n += compte.enregistrerEtoilesJeu(entrees);
+        if (!ancien) et = entrees.reduce((s, e) => s + (e.val.etoiles || 0) + (e.val.extra || 0), 0);
+      } catch (e) { if (!ancien) erreurs.push(`${noms[mode]} : ${e.message}`); }
+    }
+    total += n;
+    if (n) bilan.push(`${noms[mode]} ${et}★`);
+  }
+  return { total, texte: `${total} niveaux mis à jour${bilan.length ? ` (saison en cours : ${bilan.join(", ")})` : ""}.${erreurs.length ? ` Non lus : ${erreurs.join(" · ")}` : ""}` };
+}
 import { chargerPersosJeu, aCompleter } from "../domain/groupes.js";
 
 /** Carte « Version du site » : version installée, vérification, historique. */
@@ -168,9 +196,17 @@ export function carteHoyolab(ctx) {
               h("ul", {}, lignes)));
           }
           toast(`${n} persos importés.`, "ok");
+          // Dans la foulée : les étoiles obtenues en jeu dans chaque mode.
+          importerEtoilesJeu(nuage, compte).then((b) => res.after(h("p", { class: "aide" }, `Étoiles en jeu : ${b.texte}`))).catch(() => {});
         } catch (e) { res.textContent = `Erreur : ${e.message}`; }
         tester.disabled = false;
       } }, "Importer mes persos");
+      const etoilesBtn = h("button", { class: "btn", type: "button", onclick: async () => {
+        etoilesBtn.disabled = true; res.textContent = "Lecture de tes étoiles en jeu (Mémoire du chaos, Fiction pure, Fantômes, Arbitrage)…";
+        try { const b = await importerEtoilesJeu(nuage, compte); res.textContent = `Étoiles en jeu : ${b.texte}`; toast("Étoiles en jeu importées.", "ok"); }
+        catch (e) { res.textContent = `Erreur : ${e.message}`; }
+        etoilesBtn.disabled = false;
+      } }, "Importer mes étoiles en jeu");
       const delier = h("button", { class: "btn", type: "button", onclick: async () => {
         await nuage.hoyolab({ action: "delier" }).catch((e) => toast(e.message, "erreur"));
         compte.enregistrerJoueur({ hoyolab: false });
@@ -178,7 +214,7 @@ export function carteHoyolab(ctx) {
         afficher({ lie: false });
       } }, "Délier");
       const j = compte.data.joueur || {};
-      corps.append(h("p", {}, "Lié au compte ", h("b", {}, j.pseudo || "Star Rail"), ` · UID ${etat.uid}${j.niveau ? ` · niveau ${j.niveau}` : ""}.`), h("div", { class: "ligne" }, tester, delier), res);
+      corps.append(h("p", {}, "Lié au compte ", h("b", {}, j.pseudo || "Star Rail"), ` · UID ${etat.uid}${j.niveau ? ` · niveau ${j.niveau}` : ""}.`), h("div", { class: "ligne" }, tester, etoilesBtn, delier), res);
       return;
     }
     // Extension Layrical installée (pont.js pose data-layrical-ext) : lien en un clic, sans copier les cookies.
