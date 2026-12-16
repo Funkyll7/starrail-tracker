@@ -11496,7 +11496,14 @@ class Rencontre {
       const vise = !co.noms || co.noms.includes(e.nom);
       if (vise) {
         this.nbVises = (this.nbVises || 0) + 1;
-        if (!co.unSurDeux || this.nbVises % 2 === 0) e.vorace = co;
+        // StageInvasionConfig : drapeaux 1/0 par occurrence d'un même monstre (ex. [1,0] = une sur deux, la 1re corrompue) ;
+        // « instances » = liste commune à tous les noms, ou { nom : liste }.
+        const inst = co.instances && (Array.isArray(co.instances) ? co.instances : co.instances[e.nom]);
+        if (inst && inst.length) {
+          this.nbParNom = this.nbParNom || {};
+          const k = this.nbParNom[e.nom] = (this.nbParNom[e.nom] || 0) + 1;
+          if (inst[(k - 1) % inst.length]) e.vorace = co;
+        } else if (!co.unSurDeux || this.nbVises % 2 === 0) e.vorace = co;
       }
     }
     return e;
@@ -12973,7 +12980,7 @@ function malusDeCapacite(c) {
   const tours = reste.slice(iC + 1).find((v) => Number.isInteger(v) && v >= 1 && v <= 5) || (controle ? 1 : 2);
   const iT = reste.indexOf(tours);
   const v = reste.slice(Math.max(iC, iT) + 1).find((x) => x > 0 && x < 5) || 0;
-  if (type === "rancune") return { type, elem, controle, chance: 2, tours: 1, v: 2, extinction: 0.33, hausse: 0.3, resilience: 0.7 };
+  if (type === "rancune") return { type, elem, controle, chance: 2, tours: 1, v: 2, extinction: 0.33, pitie: 2, perte: 0.3, soin: 0.3, resilience: 0.7 };
   return { type, elem, controle, chance, tours, v };
 }
 function poserMalusEnnemi(s, e, a, m) {
@@ -12982,9 +12989,9 @@ function poserMalusEnnemi(s, e, a, m) {
   const pose = s.malusAllie(a, { nom: m.type, chance, controle: m.controle, dot: !m.controle, dissipable: true });
   if (!pose) return;
   const l = a.malus[a.malus.length - 1];
-  Object.assign(l, { type: m.type, tours: m.tours, src: e, v: m.v, elem: m.elem, extinction: m.extinction, hausse: m.hausse, resilience: m.resilience });
+  Object.assign(l, { type: m.type, tours: m.tours, src: e, v: m.v, elem: m.elem, extinction: m.extinction, pitie: m.pitie, perte: m.perte, soin: m.soin, resilience: m.resilience });
   const rc = m.type === "rancune" && e.bossData && e.bossData.rancune;
-  if (rc) Object.assign(l, { tours: rc.tours, v: rc.v, extinction: rc.extinction, hausse: rc.hausse, resilience: rc.resilience });
+  if (rc) Object.assign(l, { tours: rc.tours, v: rc.v, extinction: rc.extinction, pitie: rc.pitie, perte: rc.perte, soin: rc.soin, resilience: rc.resilience });
   if (m.type === "empris") { a.av += (0.3 * 10000) / a.spd; changerVit(a, -0.1 * a.vitBase); l.vit = 0.1 * a.vitBase; }
   if (m.type === "entrave") a.av += (0.2 * 10000) / a.spd;
   s.say(`${a.name} subit ${m.type} (${e.nom})`);
@@ -13016,19 +13023,22 @@ function malusDebutTour(s, u) {
     if (m.type === "gel") perdu = true;
     if (m.type === "rancune") {
       // Rancune enflammée (statut du jeu + wiki) : DGT de feu au début du tour (200 % ATQ de Murata), puis :
-      //  - Extinction des feux (1 PC) : chance de dissiper (33 %, +30 % par échec : hypothèse), DGT de feu
-      //    en cas d'échec ; le tour continue quel que soit le résultat ;
-      //  - Résilience des flammes (sans PC) : le tour est passé, DGT subis −70 % (Résilience) 1 tour.
+      //  - Extinction des feux (1 PC) : chance de dissiper 33 % + (1 − 33 %) × échecs / 2 (garantie au 3e essai ;
+      //    Config/ConfigAbility/Monster/Monster_W5_Painter_00_Ability, Skill21_Phase02, ByRandomChance), réussite : le
+      //    perso récupère 30 % de ses PV max (Bonus_HPRatio) ; échec : il perd 30 % de ses PV max (DOT « ByBaseDamage ») ;
+      //    le tour continue quel que soit le résultat ;
+      //  - Résilience des flammes (sans PC) : le tour est passé, DGT subis −70 % (Résilience, AllDamageTypeResistance) 1 tour.
       const df = dfEff(u);
       const coup = () => s.lose(u, (e ? e.atq : 0) * (m.v || 2) * (1 - df / (df + 200 + 10 * ((e && e.niv) || 80))) * s.reducSubie(u, "ennemi"));
       coup();
       if (!u.alive) break;
       if (s.sp >= 1) {
         s.sp -= 1;
-        const ch = (m.extinction || 0.33) + (m.hausse || 0) * (m.echecs || 0);
-        if (s.rand() < ch) { u.malus.splice(u.malus.indexOf(m), 1); s.say(`${u.name} : Extinction des feux, Rancune enflammée dissipée`); continue; }
+        const c0 = m.extinction || 0.33;
+        const ch = c0 + ((1 - c0) * (m.echecs || 0)) / (m.pitie || 2);
+        if (s.rand() < ch) { u.malus.splice(u.malus.indexOf(m), 1); s.heal(u, (m.soin ?? 0.3) * u.max); s.say(`${u.name} : Extinction des feux, Rancune enflammée dissipée`); continue; }
         m.echecs = (m.echecs || 0) + 1;
-        coup();
+        s.lose(u, (m.perte ?? 0.3) * u.max);
         s.say(`${u.name} : Extinction des feux ratée`);
       } else {
         perdu = "rancune";
