@@ -1,12 +1,12 @@
 {
-  "name": "FunkyllRail — compte Star Rail",
-  "short_name": "FunkyllRail",
+  "name": "Astrolabe — simulateur d'équipes pour Honkai: Star Rail",
+  "short_name": "Astrolabe",
   "description": "Compte Honkai: Star Rail, équipes, runs et stats à farmer pour un palier de score.",
   "lang": "fr",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "background_color": "#0b0f1e",
+  "background_color": "#0f1a33",
   "theme_color": "#0b0f1e",
   "categories": ["games", "utilities"],
   "icons": [

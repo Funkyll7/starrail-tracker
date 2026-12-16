@@ -1,4 +1,6 @@
-# FunkyllRail
+# Astrolabe
+
+Simulateur d'équipes pour Honkai: Star Rail (anciennement FunkyllRail).
 
 Suivi perso **Honkai: Star Rail** : le compte (persos, eidolons, cônes, reliques), les équipes, les runs, et surtout la question qui compte : **« quelles stats farmer pour atteindre tel score ? »**
 

@@ -1645,6 +1645,32 @@ Capture du joueur : le bandeau « Une nouvelle version du site est prête » et 
 
 Vérifié à 360 px.
 
+### 1.85.0 — l'application s'appelle Astrolabe (2026-12-16)
+Choix du joueur parmi 5 noms et 5 logos (planche « Nouveaux logos et noms de l'application », artefact Design) : **Astrolabe**, avec le logo détaillé.
+- **Logo** : anneau doré, cercle en pointillés, orbite bleue inclinée, étoile à quatre branches et point central, sur bleu nuit.
+  - `assets/img/logo-astrolabe.svg` = `favicon.svg` ;
+  - `icon-192.png`, `icon-512.png` (coins arrondis) ;
+  - `icon-maskable-512.png` (fond bord à bord, dessin à 78 % dans la zone sûre) ;
+  - `apple-touch-icon.png` 180 px (bord à bord, iOS arrondit lui-même) ;
+  - rendus avec `rsvg-convert`.
+- **Textes** :
+  - titre de page « Astrolabe — simulateur d'équipes pour Honkai: Star Rail » ;
+  - en-tête « Astrolabe » ;
+  - manifest : name / short_name, fond #0f1a33 ;
+  - `apple-mobile-web-app-title` et `application-name` ;
+  - README.
+- **Inchangés exprès** : clés de stockage et noms de caches internes (`funkyllrail-…`), pour ne pas perdre le compte, les réglages ni le cache des navigateurs.
+- `sw.js` : cache d'images passé à `funkyllrail-images-2`. favicon et icônes gardent leur nom mais changent de contenu, et l'ancien cache les aurait servis indéfiniment.
+
+**Nom déjà porté par d'autres applis** (recherche du 2026-12-16), toutes hors jeu vidéo :
+- AstrolabeNav / Nightsky Astrolabe : navigation aux étoiles, iOS ;
+- Astrolabe : trajectoire du soleil pour photographes, iOS ;
+- Astrolabe : carte du ciel, iOS, 2026 ;
+- un cadran de montre Garmin ;
+- un prototype itch.io.
+
+Rien trouvé autour de Honkai: Star Rail ni des simulateurs de jeu. Le dépôt de marque (INPI / EUIPO) n'a pas été vérifié.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
