@@ -12133,7 +12133,9 @@ function encCoup(s, x) {
   let d = x.base * x.m * (x.dmg + (x.ela ? 0 : bonusMode) + bonusRoi + dFev) * x.crit * defm * resm * (x.vuln + bsR + vFev) * brm * x.over * x.tru * x.extra_mult * (x.o.extra2 || 1) * mitig;
   d *= facteurEnnemi(enc, e);
   // Chevalier d'argent : DamageSplit (20 % sur la statue, 80 % au Chevalier), retiré tant que la statue est en Rupture.
-  const cb = e.invocateur && e.invocateur.chev && e.invocateur.alive && !e.broken ? e.invocateur : null;
+  // Les DGT sur la durée restent sur la statue (pas de partage : le partage se déclenche sur les coups, et le joueur
+  // le constate en jeu ; seules les « explosions » de Black Swan touchent les ennemis adjacents).
+  const cb = e.invocateur && e.invocateur.chev && e.invocateur.alive && !e.broken && x.kind !== "dot" ? e.invocateur : null;
   const partBoss = cb ? d * cb.chev.cfg.partage.boss : 0;
   if (cb) d *= cb.chev.cfg.partage.cible;
   if (enc.pa) d = paDegatsSubis(s, e, x, d);

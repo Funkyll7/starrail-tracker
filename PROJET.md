@@ -1940,6 +1940,9 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - battle.js (chevIA, chevCapacite, chevInvoquer, chevFacteur, chevRupture, chevPhase, chevCible…) et boss.json « chevalier » : IA Monster_W2_Argenti_00_AI_IF (AIFlag / SAIFlag, OneMore), statues Lance / Bouclier / Honneur avec délais et faiblesses des compétences, partage des DGT (20 % statue / 80 % Chevalier, retiré en Rupture de la statue), Protection (5 ennemis vivants), armure (−50 % hors Rupture, +100 % en Rupture, action ≥ 150 %), Frénésie douce, Égide stellaire, état de défense, Balayage, Destin inéluctable ; statues hors du total des PV pour les points.
 - Mesures nœud stellaire 3022 à F = 1 (réel 2 709) : Kafka / Hysilens / Black Swan / Gallagher 3 192 → 3 423 ; Phaénon / Robin / Sunday / Dan Heng • PT 2 780 → 2 985 ; Louve 999 / Aha / Yao Guang / Aventurine 3 816 → 3 770. Pas encore plus proche du jeu : équipe réelle du joueur inconnue ; hypothèses ouvertes (réduction du Chevalier sur les 80 % partagés : testée, 3 423 → 3 273 ; ciblage des statues ; bonus de DÉF de la Protection, bouclier des statues, DGT à la mort des Lances, compétences 21-24 non lues). Revue « noeud99 » en approche.
 
+### 1.110.1 — Chevalier d'argent : les DoT des statues ne passent pas au boss (2026-12-17)
+- encCoup : partage 20 / 80 désactivé pour les DGT sur la durée (constat du joueur ; le partage du jeu est déclenché par les coups). Nœud 3 (Hysilens / Kafka / Ruan Mei / Dan Heng • PT) à F = 1 : 3 440 → 3 346 (réel 2 709). Journal : la Rupture du Chevalier (≈ 296 AV) lui retire ≈ 34 % des PV totaux en ≈ 110 AV (vulnérabilité +100 %, ultimes activés par Braises destructrices) ; reste à trouver ce qui rend la Rupture plus rare ou moins rentable en jeu (dernière passe).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

@@ -319,7 +319,8 @@
    "partage": {
     "cible": 0.2,
     "boss": 0.8,
-    "source": "jeu : WMMonster_W2_Argenti_00_IF_DamageSplit_Ohters (OnBeforeBeingHitAll, HitDamageSplit SelfSplitRatio 0,2 / TargetSplitRatio 0,8 vers le Chevalier), retiré à la Rupture de la cible (OnBeingBreak), rétabli par DamageSplit_Boss à OnListenEndBreak. Les DGT partagés vont aux PV du Chevalier sans nouvelle réduction (hypothèse : le fichier ne dit pas si la DÉF / RÉS du Chevalier s'y appliquent)."
+    "source": "jeu : WMMonster_W2_Argenti_00_IF_DamageSplit_Ohters (OnBeforeBeingHitAll, HitDamageSplit SelfSplitRatio 0,2 / TargetSplitRatio 0,8 vers le Chevalier), retiré à la Rupture de la cible (OnBeingBreak), rétabli par DamageSplit_Boss à OnListenEndBreak. Les DGT partagés vont aux PV du Chevalier sans nouvelle réduction (hypothèse : le fichier ne dit pas si la DÉF / RÉS du Chevalier s'y appliquent).",
+    "dot": "Les DGT sur la durée ne sont pas partagés (le partage HitDamageSplit agit sur OnBeforeBeingHitAll, c.-à-d. les coups) : constaté en jeu par le joueur le 2026-12-17."
    },
    "protection": {
     "vivants": 5,
@@ -340,7 +341,10 @@
    },
    "etats": {
     "defense": 0.1,
-    "attaque": {"degats": 0.1, "vit": 0.05},
+    "attaque": {
+     "degats": 0.1,
+     "vit": 0.05
+    },
     "source": "jeu : SkillEX02 [0,05, 0,1, 0,1], MMonster_W2_Argenti_IF_EX02_DefendState (Skill11 : AllDamageReduce 0,1) / AttackState (Skill12 : AllDamageTypeAddedRatio 0,1, SpeedAddedRatio 0,05), retirés par la Rupture ou par une autre statue invoquée (Skill16 les retire tous)."
    },
    "egide": {
@@ -353,12 +357,44 @@
     "lance": "La Lance",
     "bouclier": "Le Bouclier",
     "honneur": "« L'Honneur »",
-    "faiblesses": [["phys", "imag"], ["fire", "ice"], ["phys", "imag"], ["fire", "ice"]],
+    "faiblesses": [
+     [
+      "phys",
+      "imag"
+     ],
+     [
+      "fire",
+      "ice"
+     ],
+     [
+      "phys",
+      "imag"
+     ],
+     [
+      "fire",
+      "ice"
+     ]
+    ],
     "resFaiblesse": -0.2,
     "delais": {
-     "Skill11": [0.25, 0.5, 0.7, 0.75],
-     "Skill12": [0.5, 0.7, 0.75, 1],
-     "Skill13": [0.75, 1, 1.25, 1.25]
+     "Skill11": [
+      0.25,
+      0.5,
+      0.7,
+      0.75
+     ],
+     "Skill12": [
+      0.5,
+      0.7,
+      0.75,
+      1
+     ],
+     "Skill13": [
+      0.75,
+      1,
+      1.25,
+      1.25
+     ]
     },
     "source": "jeu : Argenti_SummonAllMonsters (ordre d'invocation 01, 02, 04, 03 ; deux tirages à 50 % : 01 / 02 / 04 / 03 = indices 2 / 3 / 0 / 1 ou 3 / 2 / 1 / 0 des paramètres de la compétence), Monster_W2_Argenti_00_IF_Sword01-04 (faiblesses, RÉS −0,2) posées par Skill11 et Skill13 seulement ; Skill15 donne à chaque statue du Bouclier la faiblesse de sa cible."
    },

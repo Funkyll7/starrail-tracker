@@ -1,10 +1,17 @@
 {
-  "version": "1.110.0",
+  "version": "1.110.1",
   "date": "2026-12-17",
   "notes": [
-    "Fantômes : le Chevalier d'argent a ses mécaniques du jeu"
+    "Fantômes : les DoT sur les statues ne passent plus au Chevalier d'argent"
   ],
   "historique": [
+    {
+      "version": "1.110.1",
+      "date": "2026-12-17",
+      "notes": [
+        "Fantômes : les DoT sur les statues ne passent plus au Chevalier d'argent"
+      ]
+    },
     {
       "version": "1.110.0",
       "date": "2026-12-17",
