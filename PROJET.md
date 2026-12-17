@@ -1943,6 +1943,10 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Arbitrage : Joie suprême (Mécanoïde épéiste, BattleEvent 60061, valeurs de charge non résolues) ; Asat Pramad, Murata, Personnel bananacadémique ; Yabuli (contrôleur de réduction flottante 0,3 / 0,2 / 0,98 / 1, Lysisgénèse) ; Marteau et l'Enclume (bouclier posé sur soi) ; b-s10, b-autres, n-invocations, e-cav2 / e-cav3 / e-roi ; objectif F = 1 (1,5 aujourd'hui).
 - Fiction pure : déficit de DGT restant (F = 2,3), saison précédente 2027, capacités propres des ennemis.
 - Tout ce qui restera « approche » après les passes Mémoire du chaos et Fantômes.
+- Relevés de l'agent (2026-12-17), à implémenter :
+  - Chevalier d'argent (Fantômes 3022 nœud 3, boss 302401304, Config/ConfigAbility/Monster/Monster_W2_Argenti_00_Ability_IF.json, IA Monster_W2_Argenti_00_AI_IF.json, compétences 301-326) : DamageSplit (20 % sur la cible / 80 % au boss, retiré à la Rupture de la cible), Protect (NoWeakness + DÉF bonus à 5 ennemis vivants, hachage 1849530227), SuperArmor jusqu'à la Rupture puis SuperArmorBreak, Boss_Enhance (tue les autres ennemis en sortie de Rupture), Totems Monster_W2_ArgentiTotem_00/01/02. Résoudre les hachages (/tmp/rh.py).
+  - Hoolay (Mémoire du chaos) : Folie lunaire / Colère dans Monster_W2_Lycan_00_Ability.json (RageControllerV2, RageMarkV2, RagePhase1Mark, BattleEventAbility_Monster_Lycan_Rage*) et Monster_W2_LycanKing_00_Ability.json (SummonMonster 50/50 puis 75/25, DelayRatio dynamiques) ; Colère = Wolf_AttackCount jusqu'à Wolf_MaxAttackCount sur OnListenAfterAttack de TeamDark ; boss.json garde encore du wiki (VIT des loups 0,3, compte à rebours 105, avances 0,85 / 0,77, VIT par loup 0,05).
+  - Phaénon : A4 généralisée (fait) ; durée des 8 tours (Skill03_BattleEvent, hachage 696029444 non résolu).
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
 Le joueur l'approuve pour plus tard, sans le faire maintenant. Il s'agit d'appliquer les réflexes d'un joueur qui reprend la main, à comparer avec l'auto-combat :

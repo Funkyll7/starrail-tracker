@@ -781,6 +781,12 @@ export class Battle {
   }
 
   gain(a, x) {
+    // Phaénon, A4 « Feu interne » (SkillTree02, OnSPChange → Phainon_00_Passive_ChargeEnergyToGainSP) : l'énergie régénérée par une capacité
+    // d'un coéquipier lui donne 1 Flamme divine (une fois par capacité), même s'il n'a pas de barre d'énergie.
+    if (a.energy === null && a.name === "phainon" && x > 0 && !a.khaslana && T(a, 2) && this.acteur && this.acteur !== a && this.allies.includes(this.acteur)) {
+      const cle = `${this.nActions || 0}|${this.acteur.name}`;
+      if (a.feuEnergieCle !== cle) { a.feuEnergieCle = cle; phFlammes(this, a, 1); }
+    }
     if (a.energy === null) return;
     let e = x * (1 + (a.err || 0) + (a.name === "yanqing" && E(a, 2) && (a.buffs.osmose || 0) > 0 ? PJ(a, "e2.valeur", 0.1) : 0)); // Yanqing E2 : +10 % de régénération sous Osmose
     // Diminution (Arbitrage) : régénération d'énergie réduite hors de son tour pendant 2 tours.
@@ -3376,7 +3382,7 @@ function sundayUlt(s, a, free = false) {
     // Ultime : régénère 20 % de l'énergie max de la cible ; trace « Quête du repos » : au moins 40.
     if (t.energy !== null && t.ecost) t.energy += Math.max(PJ(a, "ult.energie", 0.2) * t.ecost, T(a, 1) ? 40 : 0);
     // Phaénon A4 « Feu interne », 2e partie : bénéficier de la régénération d'énergie d'une capacité d'un coéquipier → +1 Flamme divine.
-    if (t.name === "phainon" && !t.khaslana && T(t, 2)) phFlammes(s, t, 1);
+    if (t.name === "phainon" && !t.khaslana && T(t, 2) && t.feuEnergieCle !== `${s.nActions || 0}|${a.name}`) { t.feuEnergieCle = `${s.nActions || 0}|${a.name}`; phFlammes(s, t, 1); }
     if (a.sacerdos) s.g.sac = 2;
     if (E(a, 2) && !a.e2Fait) {
       a.e2Fait = true; // E2 : 2 PC récupérés après la première utilisation de l'ultime

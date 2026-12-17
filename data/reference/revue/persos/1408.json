@@ -205,9 +205,9 @@
       "groupe": "Traces",
       "titre": "A4 — Feu interne",
       "jeu": "Après avoir reçu un soin ou un bouclier d'un coéquipier : DGT +45 % 4 tours (pas de répétition dans le même tour). Quand il bénéficie de la régénération d'énergie d'une compétence d'un coéquipier : +1 Flamme divine.",
-      "sim": "battle.js cibler(src, cibles, soinOuBouclier) : si T(2) et pas déjà fait ce tour (x.feuFait, remis à faux au début du tour de Phaénon) : buffs.feuInterne = 4 → dmg +0,45 dans hit() (l.821). La Flamme pour l'énergie reçue n'est pas codée.",
+      "sim": "battle.js cibler(src, cibles, soinOuBouclier) : si T(2) et pas déjà fait ce tour (x.feuFait, remis à faux au début du tour de Phaénon) : buffs.feuInterne = 4 → dmg +0,45 dans hit() (l.821). Flamme pour l'énergie reçue : battle.js gain() (toute régénération d'énergie par une capacité d'un coéquipier, 1 fois par capacité) et ultime de Sunday.",
       "statut": "approche",
-      "note": "Première partie modélisée ; seconde partie (+1 Flamme quand un coéquipier lui régénère de l'énergie) absente : seule la Flamme « ciblé par une capacité » est comptée.",
+      "note": "Relu le 2026-12-17 (Avatar_Phainon_00_Ability.json, SkillTree02 : OnSPChange d'une capacité d'un coéquipier → Phainon_00_Passive_ChargeEnergyToGainSP) : la 2e partie est maintenant codée pour tout coéquipier. Mesure à F = 1 inchangée (Mémoire du chaos 1036 : 4 / 3 / 10 cycles).",
       "source": "texte du jeu"
     },
     {
