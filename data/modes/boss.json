@@ -320,7 +320,7 @@
     "cible": 0.2,
     "boss": 0.8,
     "source": "jeu : WMMonster_W2_Argenti_00_IF_DamageSplit_Ohters (OnBeforeBeingHitAll, HitDamageSplit SelfSplitRatio 0,2 / TargetSplitRatio 0,8 vers le Chevalier), retiré à la Rupture de la cible (OnBeingBreak), rétabli par DamageSplit_Boss à OnListenEndBreak. Les DGT partagés vont aux PV du Chevalier sans nouvelle réduction (hypothèse : le fichier ne dit pas si la DÉF / RÉS du Chevalier s'y appliquent).",
-    "dot": "Les DGT sur la durée ne sont pas partagés (le partage HitDamageSplit agit sur OnBeforeBeingHitAll, c.-à-d. les coups) : constaté en jeu par le joueur le 2026-12-17."
+    "dot": "DoT partagés aussi : HitDamageSplit est sur OnBeforeBeingHitAll sans filtre de type d'attaque ; cet évènement se déclenche pour les DoT (d'autres abilities du jeu y filtrent AttackTypes [DOT], ex. Level_RogueBuff_Ability_Sandworm_S1 / Miracle_S1). Vérifié le 2026-12-17 après une remarque du joueur."
    },
    "protection": {
     "vivants": 5,

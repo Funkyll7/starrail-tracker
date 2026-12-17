@@ -1943,6 +1943,9 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 ### 1.110.1 — Chevalier d'argent : les DoT des statues ne passent pas au boss (2026-12-17)
 - encCoup : partage 20 / 80 désactivé pour les DGT sur la durée (constat du joueur ; le partage du jeu est déclenché par les coups). Nœud 3 (Hysilens / Kafka / Ruan Mei / Dan Heng • PT) à F = 1 : 3 440 → 3 346 (réel 2 709). Journal : la Rupture du Chevalier (≈ 296 AV) lui retire ≈ 34 % des PV totaux en ≈ 110 AV (vulnérabilité +100 %, ultimes activés par Braises destructrices) ; reste à trouver ce qui rend la Rupture plus rare ou moins rentable en jeu (dernière passe).
 
+### 1.110.2 — Chevalier d'argent : DoT de nouveau partagés (vérifié dans le jeu) (2026-12-17)
+- Annule 1.110.1 : vérification des fichiers du jeu, OnBeforeBeingHitAll se déclenche aussi pour les DoT (36 capacités du jeu y filtrent explicitement AttackTypes [DOT]) et le partage du Chevalier (WMMonster_W2_Argenti_00_IF_DamageSplit_Ohters) n'a pas ce filtre : les DoT sur les statues passent bien à 80 % au boss.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

@@ -1,10 +1,17 @@
 {
-  "version": "1.110.1",
+  "version": "1.110.2",
   "date": "2026-12-17",
   "notes": [
-    "Fantômes : les DoT sur les statues ne passent plus au Chevalier d'argent"
+    "Chevalier d'argent : partage des DoT rétabli, conforme aux fichiers du jeu"
   ],
   "historique": [
+    {
+      "version": "1.110.2",
+      "date": "2026-12-17",
+      "notes": [
+        "Chevalier d'argent : partage des DoT rétabli, conforme aux fichiers du jeu"
+      ]
+    },
     {
       "version": "1.110.1",
       "date": "2026-12-17",
