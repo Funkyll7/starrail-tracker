@@ -1946,6 +1946,8 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 ### 1.110.2 — Chevalier d'argent : DoT de nouveau partagés (vérifié dans le jeu) (2026-12-17)
 - Annule 1.110.1 : vérification des fichiers du jeu, OnBeforeBeingHitAll se déclenche aussi pour les DoT (36 capacités du jeu y filtrent explicitement AttackTypes [DOT]) et le partage du Chevalier (WMMonster_W2_Argenti_00_IF_DamageSplit_Ohters) n'a pas ce filtre : les DoT sur les statues passent bien à 80 % au boss.
 
+- **2026-12-17 (soir)** — version 1.110.3 : vidéos du joueur sur le nœud 3 de l'Ombre (Hysilens / Kafka / Ruan Mei / Dan Heng • PT), lues image par image. Chronologie réelle dans `data/modes/calage.json` (`runsReelles`) : phase 1 = 714 AV, phase 2 = 538 AV, fin à 709 restantes ; PV du boss 82 % à ~285 AV puis plateau (77 % à 484 AV), rupture vers ~500 AV, 77 → 31 % en ~80 AV. Simulation à F = 1 sur 12 graines : 987 AV consommées (732-1 159) contre 1 291 en jeu (3 050 points contre 2 709). **Écarts à corriger lors de la dernière passe** : (1) le Bouclier (posture « Moisson dorée », 4 statues + provocation) arrive à ~275 AV en jeu (boss 86 %) contre 422 AV en sim (55 %) → vérifier la cadence d'actions du boss avant la 2e posture (1re action vue à ~15 AV en jeu contre 51 en sim, actions supplémentaires `om()`), (2) la sim brise le boss à ~314 AV, le joueur à ~500 AV → la barre de robustesse n'est pas atteignable pendant statues / provocation (attaques forcées sur l'unité provocatrice), à modéliser. Aucun changement de code.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

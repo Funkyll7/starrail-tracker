@@ -104,6 +104,16 @@
    "equipe": "nœud 3 (Chevalier d'argent) : Hysilens / Kafka / Ruan Mei / Dan Heng • PT (identifiés sur la capture de la fiche ; équipes et cônes proposés par le simulateur, dont le cône d'Aglaé sur Castorice dans un autre nœud)",
    "detail": "Réel 3 862 / 2 586 / 2 709 ; simulé sur le site avant 1.110.0 : 3 745 / 2 874 / 3 620. Nœud 3 avec le modèle 1.110.0 (compte de base) à F = 1 : 3 440 (mise à mort ≈ 560 AV contre ≈ 1 290 en jeu) ; partage des DoT désactivé (test) : 3 346.",
    "source": "joueur, 2026-12-17"
+  },
+  {
+   "date": "2026-12-17",
+   "mode": "ombre",
+   "saison": 3022,
+   "niveau": "difficulté 4 stellaire — nœud 3, VIDÉO du combat",
+   "equipe": "Hysilens / Kafka / Ruan Mei / Dan Heng • PT (équipe du joueur)",
+   "detail": "Vidéo en 2 parties (valeur d'action restante lue à l'écran, départ 2000). Phase 1 : 1985 → 1271 (714 AV consommées), PV du boss : 99 % à 15 AV, 93 % à 150, 90 % à 174, 86 % à 270, 82 % à 285-338, 80 % à 400, 77 % à 484 (seulement −5 % entre 285 et 484), grosse chute 77 → 31 % entre 484 et 562 (rupture vers 1500 restantes + ultimes de Kafka / Dan Heng • PT), 15 % à 627, 7 % à 700, phase 1 finie à 729 AV. Phase 2 : 1247 → 709 (538 AV). Fin : 709 AV restantes = 2 709 points. Événements : posture « Fureur chevaleresque » dès ~15 AV (Lances), « Protection de robustesse » levée en tuant la statue de la Lance (~214 AV), posture « Moisson dorée » + 4 statues du Bouclier à ~275 AV (provocation : « Attaquez le boss après avoir éliminé l'unité qui vous provoque », jusqu'à ~430 AV). Simulation à F = 1 (compte de base, 12 graines) : 987 AV consommées en moyenne (732 à 1159), soit 3 050 points : 12 simulations sur 12 plus rapides que le réel (1 291).",
+   "ecartsConstates": "1) Rythme initial correct (sim 82 % à ~296 AV, réel 82 % à ~285). 2) Le Bouclier arrive trop tard dans la sim (422 AV, boss à 55 %) contre ~275 AV (86 %) en jeu : le tour du boss revient plus vite en vrai (1re posture vue à ~15 AV contre 51 AV en sim) ou la suite d'IA compte moins d'actions avant la 2e posture. 3) La sim brise le boss à ~314 AV (−27 % en 108 AV), le joueur seulement vers ~500 AV : la barre de robustesse du boss n'est pas atteignable pendant les statues / la provocation (les attaques sont forcées sur l'unité provocatrice).",
+   "source": "vidéos du joueur (HnVideoEditor_2026_12_17_175221681.mp4 puis 1000022485.mp4), 2026-12-17"
   }
  ]
 }

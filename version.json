@@ -1,10 +1,17 @@
 {
-  "version": "1.110.2",
+  "version": "1.110.3",
   "date": "2026-12-17",
   "notes": [
-    "Chevalier d'argent : partage des DoT rétabli, conforme aux fichiers du jeu"
+    "Chevalier d'argent : chronologie réelle du combat (vidéos) ajoutée au calage"
   ],
   "historique": [
+    {
+      "version": "1.110.3",
+      "date": "2026-12-17",
+      "notes": [
+        "Chevalier d'argent : chronologie réelle du combat (vidéos) ajoutée au calage"
+      ]
+    },
     {
       "version": "1.110.2",
       "date": "2026-12-17",
