@@ -1,10 +1,17 @@
 {
-  "version": "1.105.1",
+  "version": "1.106.0",
   "date": "2026-12-17",
   "notes": [
-    "Tes équipes en jeu sont mieux reconnues"
+    "Arbitrage : simulation recalée sur tes vraies équipes, meilleure répartition des Cavaliers"
   ],
   "historique": [
+    {
+      "version": "1.106.0",
+      "date": "2026-12-17",
+      "notes": [
+        "Arbitrage : simulation recalée sur tes vraies équipes, meilleure répartition des Cavaliers"
+      ]
+    },
     {
       "version": "1.105.1",
       "date": "2026-12-17",

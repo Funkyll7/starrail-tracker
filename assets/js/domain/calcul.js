@@ -10,7 +10,7 @@ import { equipePourSim, globauxDuCompte } from "./sim/profils.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
-import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference } from "./sim/modes.js";
+import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference, gagneNote } from "./sim/modes.js";
 
 let worker = null;
 let compteur = 0;
@@ -401,8 +401,31 @@ export async function simulerMode(data, progres = () => {}) {
     if (trouvees.equipes.some((e) => e.absent)) trouvees = combinerEquipesMode(propre, candidats); // repli glouton
     // Un nœud perdu après la vérification (ex. Arbitrage : Phaénon gagnant en 1 combat d'essai, perdant sur 8) :
     // nouvelles recherches ciblées avec les persos laissés libres, puis vérification de l'équipe trouvée.
-    for (let tour = 0; tour < 2 && trouvees.equipes.length && trouvees.equipes.some((e) => !e.gagne) && !trouvees.equipes.some((e) => e.absent); tour++) {
-      const taches = reequilibrages(propre.mode, candidats, trouvees, tour);
+    for (let tour = 0; tour < 3 && trouvees.equipes.length && trouvees.equipes.some((e) => !e.gagne) && !trouvees.equipes.some((e) => e.absent); tour++) {
+      // Tour 0 : échanges. Le nœud perdu essaie les équipes gagnantes des autres nœuds, et les autres nœuds
+      // essaient les équipes du nœud perdu (ex. Arbitrage : l'équipe DoT gagnait le Cavalier III mais c'est elle
+      // qu'il fallait au Cavalier II, Phaénon allant au III). Puis recherches ciblées (reequilibrages).
+      const perdus = trouvees.equipes.map((e, k) => (!e.gagne ? k : -1)).filter((k) => k >= 0);
+      const gagnantes = (k) => (candidats[k] || []).filter((c) => c.note >= 1000 || gagneNote(propre.mode, c.note)).slice(0, 6).map((c) => c.membres);
+      const echanges = tour === 0 ? parties.map((_, k) => {
+        const am = perdus.includes(k)
+          ? parties.flatMap((__, j) => (j === k ? [] : [trouvees.equipes[j].membres, ...gagnantes(j)]))
+          : perdus.flatMap((p) => [trouvees.equipes[p].membres, ...(candidats[p] || []).slice(0, 6).map((c) => c.membres)]);
+        const vus2 = new Set();
+        return { k, amorces: am.filter((m) => { const c = m.slice().sort().join(","); if (vus2.has(c)) return false; vus2.add(c); return true; }), exclus: [] };
+      }).filter((t) => t.amorces.length) : [];
+      // …et si l'équipe du nœud j part au nœud perdu k, le nœud j doit en trouver une autre sans elle ni celles
+      // des autres nœuds : recherche ciblée correspondante (ex. Cavalier III : Phaénon / Robin / Dan Heng • PT / Sunday).
+      if (tour === 0) for (const k of perdus) for (let j = 0; j < parties.length; j++) {
+        if (j === k || !trouvees.equipes[j].gagne) continue;
+        const exclus = [...trouvees.equipes[j].membres, ...trouvees.equipes.flatMap((e, i) => (i === j || i === k ? [] : e.membres))];
+        const ex = new Set(exclus);
+        // Amorces : équipes de référence (Prydwen) possibles sans ces persos, puis ses meilleurs candidats compatibles.
+        const libres = Object.keys(propre.personnages).filter((x) => !ex.has(x));
+        const ref = amorcesReference(propre.equipesRef, libres, candidats[j]).filter((m) => !m.some((x) => ex.has(x))).slice(0, 8);
+        echanges.push({ k: j, exclus, amorces: [...ref, ...(candidats[j] || []).filter((c) => !c.membres.some((x) => ex.has(x))).slice(0, 8).map((c) => c.membres)] });
+      }
+      const taches = echanges.length ? echanges : reequilibrages(propre.mode, candidats, trouvees, tour - 1 < 0 ? 0 : tour - 1);
       if (!taches.length) break;
       const finR = Date.now() + (profond ? 30000 : 6000);
       progres({ etape: "répartition entre nœuds", fait: 0, total: taches.length });

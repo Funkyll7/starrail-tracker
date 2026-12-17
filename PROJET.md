@@ -1912,6 +1912,11 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 ### 1.105.1 — Équipes du jeu retrouvées aussi par le nom (2026-12-17)
 - Fiche, « Tes équipes en jeu » : id du jeu → perso du compte par gameId, sinon par nom (FR / EN de data/reference/persos.json) pour les fiches créées avant les gameId. Test : équipes replacées dans les places ; la simulation de comparaison se lance quand les 4 places de chaque nœud sont remplies.
 
+### 1.106.0 — Arbitrage recalé sur les vraies équipes du joueur ; échanges entre nœuds (2026-12-17)
+- Calage Arbitrage ×3 → ×2,5 (équipes réelles : Cav I Louve Niv. 999 / Aha / Yao Guang / Aventurine ; Cav II Kafka / Hysilens / Black Swan / Gallagher, 5 cycles, 1 étoile ; Cav III Phaénon / Robin / Dan Heng • PT / Sunday, 5 cycles ; Roi 2 cycles). À ×2,5 sur 24 combats : Cav II gagné 96 % en 3 cycles, Cav III 71 % en 4, Roi 2 cycles (= réel).
+- Rattrapage d'un nœud perdu, tour 0 « échanges » : le nœud perdu essaie les équipes (gagnantes) des autres nœuds, les autres nœuds essaient les siennes, et chaque nœud qui céderait son équipe cherche une remplaçante sans elle (amorces : équipes de référence Prydwen compatibles + ses candidats). Puis recherches ciblées (reequilibrages), 3 tours au plus.
+- Constat : en recherche approfondie, la répartition du joueur est retrouvée (Cav I Louve, Cav II DoT, Cav III Phaénon / Robin / Sunday / Dan Heng • PT) ; en rapide (2 cœurs) le Cav III reste à Phaénon perdant (essais à 1 combat).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
