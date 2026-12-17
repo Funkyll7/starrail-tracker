@@ -837,6 +837,13 @@ export class Battle {
       const n = targets.filter(([t]) => this.enc.slot(t)).length;
       if (n > 0 && n < targets.length) targets = targets.map(([t, m, tg]) => [t, (m * targets.length) / n, tg]);
     }
+    if (this.enc && this.enc.mode === "fiction" && !o.reparti && targets.length === 3 && targets.every(([t, m]) => (t === "boss" || t === "L" || t === "R") && m === targets[0][1]) && new Set(targets.map(([t]) => t)).size === 3) {
+      // Fiction pure : jusqu'à 5 ennemis sur le terrain (StageInfiniteWaveConfig.MaxTeammateCount = 5). Une attaque de zone (boss / L / R à
+      // multiplicateurs égaux) touche tous les ennemis, pas seulement les 3 emplacements du moteur.
+      const deja = new Set(targets.map(([t]) => this.enc.slot(t)).filter(Boolean));
+      const autres = this.enc.vivants().filter((e) => !deja.has(e));
+      if (autres.length) targets = [...targets, ...autres.map((e) => [e, targets[0][1], targets[0][2]])];
+    }
     const ela = o.elation != null; // comidégâts (Voie de l'Allégresse)
     const base0 = base;
     const {
@@ -9881,7 +9888,7 @@ function pommyCharge(s, n) {
 
 /** Panache gagné par l'équipe. */
 function gainPanache(s, n) {
-  if (s.enc && s.enc.cfg.fever && n > 0) feverJauge(s, 2); // « À chaque obtention de Panache : +2 valeur de combat »
+  if (s.enc && s.enc.cfg.fever && n > 0) feverJauge(s, FEVER_PANACHE); // MazeBuff 3031222 : +2 valeur de combat par changement de Panache
   if (!(n > 0)) return;
   if (!s.elation || !s.elation.length) { if (s.aha) s.panache = (s.panache || 0) + n; return; } // Fever sans Allégresse : Panache de l'escouade
   s.panache += n;
@@ -10060,27 +10067,33 @@ function rireSansAllegresse(s, P) {
   }
 }
 /**
- * Fiction pure « Fever », Trêve des combats (MazeBuff 3031223, ParamList [15, 3,5, 1]) : au Moment d'Aha,
- * 15 instances de comidégâts imaginaires sur une cible ennemie aléatoire. Le texte n'emploie que #1 (15)
- * et #3 (1 Panache par ennemi éliminé) : #2 = 3,5 est lu comme le multiplicateur de chaque instance (hypothèse).
+ * Fiction pure « Fever », Trêve des combats (MazeBuff 3031223, ParamList [15, 3,5, 1]) : au Moment d'Aha, l'événement de
+ * combat 30505 (« Surprise au déballage ») lance sa compétence : BattleEventAbility_ChallengePeakBattle_Elation_01_Skill01_Phase02
+ * (Config/ConfigAbility/BattleEventAbility_ChallengePeakBattle.json) boucle Skill01_P1_HitCount = 15 fois ; à CHAQUE tour de
+ * boucle, un Retarget aléatoire (MaxNumber 1, ennemis sélectionnables à PV > 0) choisit une cible, puis
+ * DamageByAttackProperty FormulaType ByElationDamage, ElationDamagePercentage = Skill01_P2_DamagePercentage = 3,5 (350 %),
+ * type Imaginaire. ParamList [15, 3,5, 1] = [nombre d'instances, % de comidégâts par instance, Panache par ennemi éliminé].
  */
 const TREVE_MULT = 3.5;
+const TREVE_COUPS = 15;
 function feverTreve(s, P) {
   const u = s.ahaRire || (s.ahaRire = new U({ name: "aha", elem: "imaginary", hp: 1, spd: 80, energy: null }));
-  let cible = null;
-  for (let i = 0; i < 15; i++) {
-    if (!cible || !cible.alive) {
-      const vv = s.enc.vivants().filter((e) => !e.intouchable);
-      if (!vv.length) break;
-      cible = vv[Math.floor(s.rand() * vv.length)];
-    }
+  for (let i = 0; i < TREVE_COUPS; i++) {
+    const vv = s.enc.vivants();
+    if (!vv.length) break;
+    const cible = vv[Math.floor(s.rand() * vv.length)]; // nouvelle cible aléatoire à chaque instance
     hitEla(s, u, TREVE_MULT, "imaginary", [[cible, 1, 0]], P);
   }
 }
 function ahaInstant(s, fixe = null) {
-  if (s.enc && s.enc.cfg.fever && s.aha) feverTreve(s, fixe ?? s.panache ?? 0);
+  const fev = !!(s.enc && s.enc.cfg.fever);
+  const panAvant = s.panache || 0;
+  if (fev && s.aha) feverTreve(s, fixe ?? s.panache ?? 0);
   if (!s.elation || !s.elation.length) {
-    if (fixe == null) s.panache = 0; // Panache converti
+    if (fixe == null) {
+      s.panache = 0; // Panache converti
+      if (fev && panAvant !== 0) feverJauge(s, FEVER_PANACHE); // OnElationPointChange part aussi à la baisse (voir gainPanache)
+    }
     return;
   }
   const P = fixe ?? s.panache;
@@ -10094,11 +10107,12 @@ function ahaInstant(s, fixe = null) {
   if (s.enc && s.enc.tourbillon && p1 && p1.alive && !p1.mem && !s.elation.includes(p1)) hitEla(s, p1, s.enc.tourbillon, p1.elem, AOE(10), P);
   s.enAha = false;
   for (const u of s.elation) if (u.alive) gainCB(s, u, P, "aha");
-  s.ahaVitBonus = 0;
+  s.ahaVitBonus = fev && s.enc.surge > 0 ? s.enc.feverVit : 0; // la VIT d'Aha de la Ferveur dure autant que la Ferveur (ToBE_02 retiré à la fin de l'aura)
   if (fixe == null) {
     // Le Panache est converti ; il revient au nombre de persos de l'Allégresse
     // (Ascension : la Béatitude récupère 10 % de la Béatitude consommée).
     s.panache = nbElation(s) + (s.facettes > 0 ? 0.1 * P : 0);
+    if (fev && s.panache !== panAvant) feverJauge(s, FEVER_PANACHE); // le Panache consommé est un changement (OnElationPointChange part aussi à la baisse)
     s.g.aion40 = false;
     const sp = s.get("sparxie");
     if (sp) {
@@ -11503,6 +11517,7 @@ class Rencontre {
     // Vague 1 de Fiction pure : l'Agrégat fictif ne se frappe pas, il perd 5 % par ennemi vaincu.
     if (this.lie && this.iVague === 0) this.lie.intouchable = true;
     if (this.s.techVagues && this.iVague > 0) for (const f of this.s.techVagues) f(); // techniques « au début de chaque vague »
+    if (this.cfg.fever && this.feverPret) feverDebut(this.s); // OnWaveMonster : la Ferveur en attente démarre
   }
 
   /**
@@ -11512,6 +11527,14 @@ class Rencontre {
   creer(d, invocation = false) {
     const e = new Ennemi(d.d || d, d.cle);
     if (invocation) e.invocation = true;
+    // Fiction pure : FantasticStory_Wave_Ability_0001 (StageInfiniteWaveConfig.ParamList = [ATQ, PV]) : MFantasticStory_Wave_Ability_0001_Enemy
+    // applique AttackAddedRatio = ParamList[0] et HPAddedRatio = ParamList[1] à chaque ennemi sélectionnable de la vague (donc pas à l'Agrégat fictif).
+    const vi = this.mode === "fiction" && this.cfg.vaguesInfo && this.cfg.vaguesInfo[Math.max(0, this.iVague)];
+    if (vi && vi.pv !== undefined && !(this.iVague === 0 && RANGS_ELITE.has(e.d.rang))) {
+      e.max *= 1 + vi.pv;
+      e.hp = e.max;
+      e.atq *= 1 + vi.atq;
+    }
     const CAP = this.cfg.capacites || {};
     e.phases = Math.max(1, ...(e.d.competences || []).map((id) => Math.max(1, ...((CAP[id] && CAP[id].phases) || [1]))));
     // Zandar : ses deux « phases » sont des formes (évolutive / argumentative) sur une seule barre de PV,
@@ -11814,7 +11837,10 @@ class Rencontre {
     // Règle du jeu : le perso qui élimine un ennemi régénère 10 points d'énergie.
     const tueur = this.s.dernierAttaquant && (this.s.dernierAttaquant.mem ? this.s.dernierAttaquant.owner : this.s.dernierAttaquant);
     if (tueur && this.s.allies.includes(tueur) && tueur.alive) this.s.gain(tueur, 10);
-    if (this.cfg.fever) gainPanache(this.s, 1); // Trêve des combats : 1 Panache par ennemi éliminé
+    if (this.cfg.fever) {
+      gainPanache(this.s, 1); // Trêve des combats : 1 Panache par ennemi éliminé (3031223[2], OnListenCharacterDie)
+      if (!(this.lie === e)) feverMort(this.s); // 2210 : +5 de valeur de combat (sauf cible liée / ennemis sans score)
+    }
     if (this.folie && e.capableFolie && e !== this.folie.chef) { e.alive = false; hoolayVit(this.s); } // un loup de moins
     this.morts += 1;
     this.mortsVague += 1;
@@ -11861,9 +11887,12 @@ class Rencontre {
       this.blesser(this.lie, this.lie.max * (this.iVague === 0 ? 0.05 : 0.03), false, true);
     }
     if (this.mode === "fiction" && this.lie === e) {
-      // L'ennemi lié tombe : la vague se termine (les autres partent avec lui).
-      for (const x of this.champ) x.alive = false;
+      // L'ennemi lié tombe : la vague se termine (2210 : ForceKill de toute l'équipe sombre + InfiniteWaveAddCurWaveMaxCount −99).
+      // Chaque unité retirée meurt réellement : Trêve des combats lui donne 1 Panache (OnListenCharacterDie), sans valeur de combat (MDF_NoScore).
+      const partis = this.champ.filter((x) => x.alive);
+      for (const x of partis) x.alive = false;
       this.file = [];
+      if (this.cfg.fever) for (let i = 0; i < partis.length; i++) gainPanache(this.s, 1);
     } else if (this.mode === "arbitrage" && this.cfg.elitesSeules && e.elite && !this.champ.concat(this.file).some((x) => x.alive && x.elite)) {
       for (const x of this.champ) x.alive = false; // « Sous bonne garde » : les autres tombent avec les élites
       this.file = [];
@@ -12940,7 +12969,6 @@ function runRencontre(s, CAP, limiteAV) {
     const cyc = enc.cycle(Math.max(0.001, s.t + dt));
     if (cyc > enc.cycleVu) {
       enc.cycleVu = cyc;
-      if (enc.surge > 0 && !s.aha && enc.surgeCycle < cyc) feverFin(s);
       if (enc.ahaCycle && s.aha) { s.acteur = s.aha; ahaInstant(s, enc.ahaCycle); s.acteur = null; }
       else if (enc.ahaCycle) rireSansAllegresse(s, enc.ahaCycle);
       if (enc.turb || enc.tempete) benedictionCycle(s);
@@ -12976,7 +13004,6 @@ function runRencontre(s, CAP, limiteAV) {
       s.ultsPrets();
     } else if (u === s.aha) {
       s.acteur = u;
-      if (enc.surge > 0) feverFin(s); // la Ferveur dure jusqu'au Moment d'Aha suivant
       ahaInstant(s);
       s.acteur = null;
       if (u.av <= 0) u.av = 10000 / u.spd;
@@ -12993,6 +13020,7 @@ function runRencontre(s, CAP, limiteAV) {
       if (c) attaqueEnnemie(s, e, c);
     }
     for (const x of enc.champ) if (x.alive && x.placeApresIncub && x.incub) x.av = x.incub.av + 0.01;
+    if (enc.cfg.fever && enc.feverPret && !enc.surge) feverDebut(s); // 2210_Insert : la Ferveur démarre à la fin de l'action qui a rempli la jauge
   }
   const ko = s.allies.filter((a) => !a.alive).length;
   const nv = enc.vagues.length;
@@ -13183,35 +13211,70 @@ function passifsEnnemi(enc, e, caps) {
 }
 
 
-/* Fiction pure de type « Fever » (4.7 « Fiction devenue réalité ») : jauge de valeur de combat
- * (+2 par obtention de Panache ; 1 Panache par ennemi éliminé), Ferveur combative à 100 :
- * tour d'Aha à 20 Panache fixes, DGT subis par les ennemis +50 %, VIT d'Aha +40 ; dure jusqu'au
- * Moment d'Aha suivant (ou au cycle suivant sans perso de l'Allégresse). Seuil de 100 et durée :
- * règles des saisons précédentes (Grit), la saison 4.7 ne les chiffre pas. */
+/* Fiction pure de type « Fever » (4.7 « Fiction devenue réalité »). Tout est lu dans Config/ConfigAbility/BattleEvent/FantasticStoryHard_Ability_6.json
+ * (FantasticStory_BaseAbility_2200 / 2210 et ses sous-capacités) et MazeBuff 3031221-3031224 (ParamList) :
+ *  - jauge « valeur de combat » (DV_FantasticStory_BaseAbility_CountSum) de 100 (3031221[0]) ;
+ *  - avant la Ferveur : +2 à chaque changement du Panache (3031222 : OnElationPointChange, 100 × 2/100, sans test du sens),
+ *    +5 par ennemi éliminé (100 × 3031221[3] = 0,05 ; sauf ennemis sans score), +3 par cible touchée avec Délire / Fan (3031354 / 3031366[2]) ;
+ *  - à 100 : insertion de 2210_Insert (événement de combat 30501 de VIT 3031221[5] = 100, aura), Aha obtient un tour supplémentaire à
+ *    3031224[0] = 20 Panache fixes (aucun Panache consommé), comidégâts × 3031224[1] pendant ce tour, DGT subis +3031224[2],
+ *    VIT d'Aha +3031224[3] tant que l'aura dure ;
+ *  - pendant la Ferveur : la jauge ne monte plus ; chaque ennemi éliminé en ajoute 100 × 3031221[4] = 5 à CountSumTemp (plafond
+ *    100 × 3031221[1] = 30) ;
+ *  - fin : l'événement 30501 agit (OnPhase1 → ForceKill) après 10000 / 100 = 100 VA, ListenBEDelay retire l'aura, et la jauge reprend
+ *    CountSumTemp (« FeverBack »). */
+const FEVER_SEUIL = 100; // MazeBuff 3031221[0]
+const FEVER_PANACHE = 2; // MazeBuff 3031222[0] (valeur de combat par changement de Panache)
+const FEVER_MORT = 100 * 0.05; // MazeBuff 3031221[0] × [3] (par ennemi éliminé, avant la Ferveur)
+const FEVER_MORT_RETOUR = 100 * 0.05; // MazeBuff 3031221[0] × [4] (par ennemi éliminé, pendant la Ferveur)
+const FEVER_RETOUR_MAX = 100 * 0.3; // MazeBuff 3031221[0] × [1]
+const FEVER_VIT_BE = 100; // MazeBuff 3031221[5] : VIT de l'événement de combat 30501 (durée = 10000 / VIT)
 function feverJauge(s, n) {
   const enc = s.enc;
-  if (enc.surge > 0) return;
+  if (enc.surge > 0 || enc.feverPret || !(n > 0)) return;
   enc.valeur = (enc.valeur || 0) + n;
-  if (enc.valeur >= 100) {
-    enc.valeur = 0;
-    enc.surge = 1;
-    enc.surgeCycle = enc.cycle(Math.max(0.001, s.t));
-    s.say("Ferveur combative");
-    if (s.aha) {
-      s.ahaVitBonus = (s.ahaVitBonus || 0) + 40 + (enc.cfg.fever.buff === "euphorie" ? 20 : 0);
-      ahaVit(s);
-      const ac = s.acteur;
-      s.acteur = s.aha;
-      s.feverTourSup = true;
-      ahaInstant(s, 20);
-      s.feverTourSup = false;
-      s.acteur = ac;
-    }
+  // À 100 : OnDynamicValueChange pose DV_..._TriggerFlag et insère 2210_Insert à la fin de l'action en cours (voir feverDebut).
+  if (enc.valeur >= FEVER_SEUIL) enc.feverPret = true;
+}
+/** Ennemi éliminé (hors ennemis sans score, retirés avec leur cible liée) : +5 avant la Ferveur ; pendant, +5 au retour (30 max). */
+function feverMort(s) {
+  const enc = s.enc;
+  if (enc.surge > 0) enc.surgeRetour = Math.min(FEVER_RETOUR_MAX, (enc.surgeRetour || 0) + FEVER_MORT_RETOUR);
+  else feverJauge(s, FEVER_MORT);
+}
+function feverDebut(s) {
+  const enc = s.enc;
+  // Le déclencheur attend un ennemi vivant (2210 : ByHaveEnemyAlive / OnWaveMonster) : sans ennemi, la Ferveur démarre à la vague suivante.
+  if (!enc.vivants().length) return;
+  enc.feverPret = false;
+  enc.valeur = 0; // Insert : CountSum = 0
+  enc.surge = 1;
+  enc.surgeRetour = 0;
+  enc.feverVit = 40 + (enc.cfg.fever.buff === "euphorie" ? 20 : 0); // 3031224[3] ; Euphorie 3031353[1]
+  s.say("Ferveur combative");
+  enc.feverBE = { jeton: true, nom: "Ferveur combative (événement 30501)", spd: FEVER_VIT_BE, av: 10000 / FEVER_VIT_BE, actif: () => enc.surge > 0, agir: () => feverFin(s) };
+  enc.jetons = enc.jetons || [];
+  enc.jetons.push(enc.feverBE);
+  if (s.aha) {
+    s.ahaVitBonus = (s.ahaVitBonus || 0) + enc.feverVit;
+    ahaVit(s);
+    const ac = s.acteur;
+    s.acteur = s.aha;
+    s.feverTourSup = true;
+    ahaInstant(s, 20);
+    s.feverTourSup = false;
+    s.acteur = ac;
   }
 }
 function feverFin(s) {
-  s.enc.surge = 0;
+  const enc = s.enc;
+  enc.surge = 0;
+  enc.jetons = (enc.jetons || []).filter((j) => j !== enc.feverBE);
+  enc.feverBE = null;
+  enc.valeur = enc.surgeRetour || 0; // aura détruite : CountSum = CountSumTemp
+  enc.surgeRetour = 0;
   if (s.aha) { s.ahaVitBonus = 0; ahaVit(s); }
+  s.say("Fin de la Ferveur combative");
 }
 function feverAttaque(s, a, kind, targets) {
   const bf = s.enc.cfg.fever.buff;

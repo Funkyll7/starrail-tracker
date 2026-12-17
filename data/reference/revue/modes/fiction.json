@@ -1,8 +1,8 @@
 {
  "id": "fiction",
  "nom": "Fiction pure",
- "maj": "2026-12-14",
- "resume": "Fiction pure « Fiction devenue réalité » (2028, type Fever, nœud 4 stellaire = 3 nœuds de 40 000 points au plus, 4 cycles chacun). Points, plafonds, PV et vagues du simulateur sont conformes au jeu (vérifié sur les scores réels du joueur : paliers de 0,25 %). La revue a corrigé la jauge de valeur de combat (+3 par ennemi touché), les 50 % des comidégâts du tour d'Aha en Ferveur, les catégories de bonus (additives) et l'absence d'Aha pour les équipes sans Allégresse ; la Trêve des combats (15 instances) reste à valeur incertaine (3,5 lu comme multiplicateur).",
+ "maj": "2026-12-17",
+ "resume": "Fiction pure « Fiction devenue réalité » (2028, type Fever, nœud 4 stellaire = 3 nœuds de 40 000 points au plus, 4 cycles chacun). Revue du 2026-12-17 contre les tables 4.7 : vagues, renforts (PV / ATQ de vague), valeur de Panache, Trêve (15 x 3,5, cible aléatoire à chaque instance), seuil et durée de la Ferveur (100 ; BattleEvent de 100 VA) lus dans les configs et passés à exact. Reste un écart global de DGT (F = 2,3 pour retrouver 91 640 points) non expliqué par une règle du mode.",
  "capacites": [
   {
    "cle": "cycles",
@@ -17,21 +17,21 @@
    "cle": "vagues",
    "groupe": "Règles du mode",
    "titre": "Trois vagues par moitié",
-   "jeu": "Chaque moitié a 3 vagues. Vague 1 : 20 ennemis à vaincre face à l'« Agrégat fictif » (ne se frappe pas : −5 % de ses PV par ennemi vaincu). Vague 2 : une élite porte l'« Obligation de liaison » ; vague 3 : le boss la porte. Seuls les dégâts sur cette cible donnent des points. L'élite / le boss vaincu termine la vague.",
-   "sim": "Rencontre.nouvelleVague : lié = 1re élite du champ ; vague 1 : lié intouchable ; mort du lié → toutes les autres unités de la vague disparaissent.",
-   "statut": "approche",
-   "note": "« la mort du lié termine la vague » : déduit de la description des guides, non vérifié en jeu.",
-   "source": "allthings.how ; icy-veins"
+   "jeu": "3 vagues par moitié (StageConfig _Wave = 3, groupes StageInfiniteGroup 30326041 / 30326042). Quand l'élite liée (rang >= 3) ou l'Agrégat 8003060 meurt : InfiniteWaveAddCurWaveMaxCount -99, modificateur MDF_NoScore et ForceKill de toute l'équipe sombre ; la vague se termine. Les autres morts (sans MDF_NoScore) donnent +5 de jauge et 3 % des PV max en DGT réels à une élite sélectionnable, à défaut 5 % des PV de l'Agrégat.",
+   "sim": "Rencontre.nouvelleVague / Rencontre.mort : mort du lié = purge des autres unités (gainPanache pour chacune, sans démarrer de Ferveur en cours de purge) ; mort ordinaire = feverMort (+5) ; DGT de 3 % des PV max à l'élite.",
+   "statut": "exact",
+   "note": "Rang >= 3 = Élite / Petit boss / Grand boss (table MonsterConfig : Rank vide ; correspondance déduite du scoring FantasticStoryHard_Scoring_Ability, 2 500 / 5 000).",
+   "source": "StageInfiniteWaveConfig.json ; StageConfig.json ; data/ (jeu 4.7) Config/ConfigAbility/BattleEvent/FantasticStoryHard_Ability_6.json (Modifier_FantasticStory_BaseAbility_2210)"
   },
   {
    "cle": "renforts",
    "groupe": "Règles du mode",
    "titre": "Renforts continus (vagues « infinies »)",
-   "jeu": "Les ennemis apparaissent en continu tant que la cible liée est vivante (listes de 30 / 41 / 41 entrées dans les données du jeu : 1 lié + 14 + 13 + 2 en vague 1 ; 20 + 20 + 1 en vagues 2 et 3). Nombre d'ennemis sur le terrain : non trouvé dans les tables.",
-   "sim": "Rencontre.remplir : 5 ennemis maximum sur le terrain ; la file est refaite (sans élite) quand elle est vide. Aucun PV supplémentaire pour les renforts.",
-   "statut": "approche",
-   "note": "Les 5 emplacements et les intervalles d'apparition ne sont pas documentés ; les attaques de zone du simulateur ne touchent que 3 emplacements (boss / L / R).",
-   "source": "data/modes/fiction.json (vagues)"
+   "jeu": "MaxTeammateCount = 5 ennemis sur le terrain ; MaxMonsterCount 25 / 45 / 45 (jamais atteint : l'élite meurt après <= 34 morts à 3 %, listes de 30 / 41 / 41). Capacité de vague FantasticStory_Wave_Ability_0001 : ATQ +P1 et PV +P2 sur chaque ennemi sélectionnable, par vague (nœud 4 : PV +4 / +9 / +42, ATQ 0 / +5 % / +12 % ; nœud 99 : PV +6 / +12 / +57).",
+   "sim": "Rencontre.remplir (5 sur le terrain) ; Rencontre.creer applique PV et ATQ de vaguesInfo (extraits par tools/extraire_modes.py, infos_vagues) ; hit() étend les attaques de zone aux 5 ennemis du terrain.",
+   "statut": "exact",
+   "note": "Limite restante du simulateur, hors règles du jeu : kits et DoT modélisés sur 3 emplacements (boss / G / D) ; l'instant d'apparition d'un renfort en plein AoE n'est pas lisible dans les tables.",
+   "source": "StageInfiniteWaveConfig.json (ParamList, MaxTeammateCount, MaxMonsterCount) ; Config/ConfigAbility/.../Wave_Ability FantasticStory_Wave_Ability_0001"
   },
   {
    "cle": "niveau",
@@ -47,9 +47,9 @@
    "groupe": "Règles du mode",
    "titre": "Multiplicateur de calage (F)",
    "jeu": "Aucun dans le jeu.",
-   "sim": "calage.json : fiction 1,25 (non modifié). À F = 1 avant revue : 71 048 points pour 91 640 réels ; après revue : voir ecarts/mode-fiction.md.",
+   "sim": "calage.json : fiction 2,3 (ancien 0,8). À F = 1 après revue : 7 600 / 18 732 / 33 209 = 59 541 (réel 91 640) ; à F = 2,3 : 22 051 / 30 737 / 40 000 = 92 788.",
    "statut": "info",
-   "note": "Le calage n'est plus cohérent avec les nouvelles règles : voir corrections/mode-fiction.md."
+   "note": "Écart global de DGT du simulateur (même ordre que les autres modes), pas une règle de la Fiction pure : toutes les règles du mode sont maintenant lues dans les tables. Mécanique manquante non trouvée."
   },
   {
    "cle": "saison-nom",
@@ -64,28 +64,28 @@
    "cle": "panache-valeur",
    "groupe": "Saison actuelle",
    "titre": "Obtention de Panache : +2 valeur de combat",
-   "jeu": "« À chaque obtention de Panache, les alliés accumulent également 2 points de valeur de combat supplémentaires » (ParamList [2]). Les sources de Panache : bonus choisi, ennemi éliminé (+1), kits.",
-   "sim": "gainPanache() appelle feverJauge(s, 2) une fois par gain, quel que soit le nombre de points de Panache gagnés.",
-   "statut": "approche",
-   "note": "Ambigu : « par obtention » (une fois par gain) ou « par point » (icy-veins : « each time Punchline is gained » ; gamemarket : « gaining one Punchline contributes 2 »). Lecture « par gain » gardée ; la lecture « par point » ne change pas le résultat de Castorice (7 600 → 6 800-9 246 à F = 1).",
-   "source": "MazeBuff 3031222 ; icy-veins"
+   "jeu": "Modificateur BaseAddOn « OnElationPointChange » (MazeBuff 3031222, ParamList [2]) : la jauge gagne 100 x 0,02 = 2 à chaque changement du Panache hors Ferveur, sans test du signe (le Panache consommé par Aha compte aussi ; cf. test _ElationPointDelta < 0 dans MAvatar_Nihilux_10_Nihilux_AhaArrival, qui montre que l'évènement a lieu aussi à la baisse).",
+   "sim": "gainPanache() et ahaInstant() appellent feverJauge(s, FEVER_PANACHE = 2) à chaque changement de Panache (gain, consommation, restauration), une fois par changement.",
+   "statut": "exact",
+   "note": "Le nombre exact d'évènements OnChange lors d'une consommation par Aha dépend du moteur (non lisible) : 1 évènement retenu.",
+   "source": "MazeBuff.json 3031222 ; data/ (jeu 4.7) Config/ConfigAbility/BattleEvent/FantasticStoryHard_Ability_6.json (FantasticStory_BaseAbility_2210_BaseAddOn)"
   },
   {
    "cle": "treve",
    "groupe": "Saison actuelle",
    "titre": "Trêve des combats",
-   "jeu": "« Ce niveau comprend une comicompétence spéciale. Lorsque le Moment d'Aha se déclenche, inflige 15 instances de comidégâts imaginaires à une cible ennemie aléatoire. Lorsqu'une cible ennemie est éliminée, accorde 1 point de Panache. » ParamList [15, 3,5, 1] : 15 instances, 3,5 (non cité dans le texte), 1 Panache.",
-   "sim": "CORRIGÉ : Aha est maintenant sur la frise même sans perso de l'Allégresse (VIT 80, +40 en Ferveur) ; chaque Moment d'Aha lance feverTreve() : 15 coups de 3,5 × la base de comidégâts (7 535 niv. 80) sur une cible aléatoire (une autre si elle meurt). +1 Panache par ennemi éliminé (existait déjà). Avant : aucun Moment d'Aha pour une équipe sans Allégresse, et pas de Trêve pour les autres.",
-   "statut": "approche",
-   "note": "Le multiplicateur 3,5 est lu comme le multiplicateur de chaque instance : HYPOTHÈSE (le texte ne l'emploie pas). C'est le point le plus sensible : à 3,5, Castorice passe de 7 600 à 36 000 points à F = 1 ; sans Trêve, 9 900. À confirmer par une vidéo / les dégâts réels d'une instance. Cible : une seule cible aléatoire pour les 15 instances (lecture littérale du texte ; analogue « Que le rire soit » mesuré sur des cibles différentes à chaque coup).",
-   "source": "MazeBuff 3031223 + TextMapFR"
+   "jeu": "BattleEvent 30505 (MazeBuff 3031223, ParamList [15, 3,5, 1]) : BattleEventAbility_ChallengePeakBattle_Elation_01_Skill01_Phase02 = boucle de 15 itérations (HitCount) ; à chaque itération, Retarget AllDarkTeam ByRandom MaxNumber 1 puis DamageByAttackProperty ByElationDamage, ElationDamagePercentage 3,5, imaginaire. +1 Panache par mort ennemie (tâche BeforeFever, P3 = 1), aussi pour les unités tuées en fin de vague.",
+   "sim": "feverTreve : TREVE_COUPS = 15, TREVE_MULT = 3,5, cible tirée au hasard parmi les vivants à chaque instance (hitEla).",
+   "statut": "exact",
+   "note": "",
+   "source": "Config/ConfigAbility/BattleEvent/BattleEventAbility_ChallengePeakBattle.json (Elation_01_Skill01_Phase02) ; BattleEvent_ChallengePeakBattle_Elation_01_Config.json ; BattleEventData 30505 ; MazeBuff.json 3031223"
   },
   {
    "cle": "ferveur",
    "groupe": "Saison actuelle",
    "titre": "Ferveur combative (entrée, effets)",
    "jeu": "À l'entrée : Aha obtient immédiatement un tour supplémentaire qui compte 20 points de Panache fixes ; durant ce tour, aucun Panache n'est consommé et les comidégâts valent 50 % des DGT initiaux. Pendant la Ferveur : DGT subis par les ennemis +50 %, VIT d'Aha +40 (ParamList [20, 0,5, 0,5, 40]).",
-   "sim": "Tour supplémentaire d'Aha à 20 Panache fixes (existait). CORRIGÉ : comidégâts à 50 % pendant ce tour (feverTourSup dans hitEla ; avant : 100 %). CORRIGÉ : +50 % DGT subis est maintenant additif avec les autres vulnérabilités (x.vuln + 0,5) au lieu d'un facteur ×1,5 final. VIT d'Aha +40 (existait).",
+   "sim": "Tour supplémentaire d'Aha à 20 Panache fixes (ElationTimeIsNoConsume) avec comidégâts x 0,5 (feverTourSup) ; DGT subis +50 % additifs ; VIT d'Aha +40 pendant toute la Ferveur (corrigé : ahaInstant ne le remet plus à 0) ; durée = jeton de 100 VA.",
    "statut": "exact",
    "source": "MazeBuff 3031224"
   },
@@ -93,11 +93,11 @@
    "cle": "ferveur-seuil",
    "groupe": "Saison actuelle",
    "titre": "Ferveur combative : seuil de la jauge et durée",
-   "jeu": "Seuil : 100 points de valeur de combat selon gamemarket.gg (« Surging Grit at 100 Grit ») ; non présent dans les tables du jeu (colonnes à noms illisibles). Durée : non trouvée (aucun guide ne la donne).",
-   "sim": "Seuil 100 ; la jauge ne monte pas pendant la Ferveur ; fin au Moment d'Aha suivant, ou au cycle suivant sans Aha (cas de la Mémoire du chaos).",
-   "statut": "approche",
-   "note": "Seuil sourcé par un seul guide ; durée = hypothèse héritée des saisons précédentes (Grit). Avec Aha maintenant présent dans toutes les équipes Fever, la Ferveur dure jusqu'au prochain Moment d'Aha (≈ 80 AV à VIT 120).",
-   "source": "gamemarket.gg"
+   "jeu": "Seuil 100 (MazeBuff 3031221 ParamList[0]). Gains avant Ferveur : +2 par changement de Panache, +5 par ennemi mort (0,05 x 100), +3 par cible touchée par une attaque normale / compétence avec Délire ou Fan (Plus 2212 / 2215). Euphorie : pas de gain de jauge. Durée : BattleEvent 30501 (équipe Light, vitesse 100, 10 000 / 100 = 100 VA) ; à sa fin l'aura est retirée et la jauge repart de CountSumTemp (+5 par mort pendant la Ferveur, max 30 ; 0,3 x 100). L'insertion attend un ennemi vivant (ByHaveEnemyAlive / OnWaveMonster) et se fait à la fin de l'action qui remplit la jauge.",
+   "sim": "feverJauge (FEVER_SEUIL 100, marque feverPret), feverDebut (jeton de durée feverBE vitesse 100, VIT Aha +40), feverMort (+5 ; retour max 30 pendant la Ferveur), feverFin (jauge = surgeRetour). Plus de fin au Moment d'Aha suivant.",
+   "statut": "exact",
+   "note": "Dépassement de jauge perdu (CountSum remis à 0 à l'insertion).",
+   "source": "MazeBuff.json 3031221-3031224 ; data/ (jeu 4.7) Config/ConfigAbility/BattleEvent/FantasticStoryHard_Ability_6.json (FantasticStory_BaseAbility_2210 et _Insert) ; BattleEvent_FantasticStory_BaseAbility_Common (BE 30501)"
   },
   {
    "cle": "euphorie",
@@ -188,7 +188,7 @@
    "jeu": "19 oct. – 30 nov. 2026, type Fever. Valeur de combat : Application de malus (+1 par malus, 10 fois par cible) ; Trêve : RÉS aux effets −30 %, +20 % DGT subis à 4 malus ; Ferveur : DGT fixes par malus, +50 % DGT subis, Découragement (−1 % RÉS par cumul, 20 max). Bénédictions : Toccata (DGT d'ultime et de suivi +40 %, Découragement ×2, 50 cumuls), Rythme enjoué (Indulgence +15 % 2 tours, +40 Panache à l'entrée), Fugato (400 % d'un DoT actuel).",
    "sim": "Non simulée : les bénédictions 2027 n'ont pas de clé (CLES de simulerMoitie ne connaît que Euphorie / Délire / Fan) ; la saison 2027 jouée aujourd'hui recevrait les règles 2028.",
    "statut": "absent",
-   "note": "Pas de mesure possible (le joueur n'a pas de résultats 2027 dans calage.json).",
+   "note": "Non traité : demande les MazeBuff 3031225-3031229 / 3031359-3031362 et les bénédictions 2027, absentes de CLES. Hors du périmètre de cette passe.",
    "source": "MazeBuff 3031225-3031229, 3031359-3031362"
   },
   {

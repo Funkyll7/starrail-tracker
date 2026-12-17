@@ -1923,6 +1923,12 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Mesure : Arbitrage à F = 1 avec l'aide toujours trop faible (équipes Allégresse et Phaénon) ; facteur 2,5 gardé, piste notée dans calage.json.
 - Fiction pure confiée à un agent (revue complète sur les données du jeu, objectif : plus de multiplicateur).
 
+### 1.108.0 — Fiction pure : règles du mode lues dans le jeu (2026-12-17)
+- Revue Fiction pure : vagues (3 par moitié, mort de l'élite liée / Agrégat 8003060 = purge de l'équipe sombre, +5 de jauge et 3 % des PV max en DGT réels à une élite par mort), renforts (5 ennemis sur le terrain, PV / ATQ propres à chaque vague : nœud 4 PV +4 / +9 / +42, ATQ 0 / +5 % / +12 %), Panache (+2 de jauge par changement, y compris consommation d'Aha), Trêve (15 instances de 3,5, cible au hasard à chaque instance), Ferveur (seuil 100, 100 VA, jauge relancée de +5 par mort pendant la Ferveur, max 30) : toutes en « exact » avec leurs sources (StageInfiniteWaveConfig, StageConfig, FantasticStoryHard / FantasticStory abilities, MazeBuff 3031221-3031224, BattleEvent 30501 / 30505). 50 entrées d'ennemis (renfort / lié / agrégé) vérifiées.
+- Code : battle.js (Trêve, Ferveur, ahaInstant ne retire plus la VIT +40 de la Ferveur, PV / ATQ de vague dans Rencontre.creer, purge à la mort, zones sur 5 ennemis), modes.js vaguesInfo, extraire_modes.py infos_vagues, fiction.json vaguesInfo.
+- Mesure : à F = 1, 7 600 / 18 732 / 33 209 (réel 21 520 / 30 120 / 40 000). L'ancien ×0,8 compensait des règles absentes (PV de vague, +5 par mort) ; F passe à 2,3 (92 788 pour 91 640). Déficit global de DGT restant, du même ordre que l'Arbitrage (×2,5) : cause commune à chercher.
+- Reste : saison précédente (2027), capacités propres des ennemis.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

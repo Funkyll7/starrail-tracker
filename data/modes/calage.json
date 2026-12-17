@@ -6,7 +6,7 @@
  "parMode": {
   "ombre": 1.1,
   "chaos": 1.25,
-  "fiction": 0.8,
+  "fiction": 2.3,
   "arbitrage": 2.5
  },
  "historique": [
@@ -81,6 +81,13 @@
    "equipe": "Louve d'argent Niv. 999 / Aha / Yao Guang / Dan Heng • PT (équipe habituelle du joueur, à confirmer)",
    "detail": "Aha E2 avec son cône de lumière signature, bénédiction du Roi liée à l'Allégresse (Joie suprême) : victoire dans le 1er cycle avec un peu plus de 100 AV restantes (1er cycle de 300 AV → fin vers 190-200 AV).",
    "source": "joueur, 2026-12-17"
+  },
+  {
+   "date": "2026-12-17",
+   "mode": "fiction",
+   "de": 0.8,
+   "a": 2.3,
+   "raison": "Revue de la Fiction pure contre les tables du jeu 4.7 : Ferveur (seuil 100, +2 par changement de Panache, +5 par mort, +3 par cible, durée du BattleEvent 30501 = 100 VA, retour de 5 par mort pendant la Ferveur), Trêve (15 x 3,5, cible tirée à chaque instance), PV et ATQ des vagues (StageInfiniteWaveConfig : PV +4 / +9 / +42, ATQ 0 / +5 % / +12 % au nœud 4), AoE sur les 5 ennemis du terrain. L'ancien 0,8 compensait des règles manquantes (PV de vagues, +5 par mort). À F = 1 : 7 600 / 18 732 / 33 209 = 59 541 (réel 91 640) ; à F = 2,3 : 22 051 / 30 737 / 40 000 = 92 788. L'écart de x2,3 est un déficit global de DGT, du même ordre que les x1,25 à x2,5 des autres modes ; mécanique manquante non trouvée dans les données du jeu."
   }
- ]
+]
 }

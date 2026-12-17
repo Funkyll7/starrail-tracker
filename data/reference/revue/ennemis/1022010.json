@@ -60,11 +60,11 @@
    "cle": "fiction-renfort",
    "groupe": "Particularités",
    "titre": "Rôle en Fiction pure (renfort)",
-   "jeu": "Ce sbire figure dans une longue liste de renforts (30 à 119 unités par vague) qui entrent 5 par 5 sur le terrain tant que l'élite lié n'est pas vaincu.",
-   "sim": "Le code remplit le terrain avec 5 unités et fait entrer la suivante à chaque mort (remplir, battle.js l.10561) ; la liste recommence quand elle est vide (battle.js mort l.10844).",
-   "statut": "approche",
-   "note": "le nombre exact de renforts du jeu n'est pas vérifié ici ; le code relit la liste du fichier de saison",
-   "source": "data/modes/fiction.json"
+   "jeu": "Renfort de liste : 5 ennemis sur le terrain (MaxTeammateCount), le suivant entre à chaque mort ; reçoit les PV / ATQ de la vague (FantasticStory_Wave_Ability_0001) ; sa mort donne +5 de jauge et 3 % des PV max en DGT réels à une élite.",
+   "sim": "Rencontre.remplir / creer (vaguesInfo) / mort (feverMort).",
+   "statut": "exact",
+   "note": "",
+   "source": "StageInfiniteWaveConfig.json (MaxTeammateCount 5) ; FantasticStoryHard_Ability_6.json (Modifier_FantasticStory_BaseAbility_2210) ; Wave_Ability FantasticStory_Wave_Ability_0001"
   }
  ]
 }

@@ -287,22 +287,46 @@ def objectifs(table, ids):
     return out
 
 
-def moities(m):
+def infos_vagues(stage_id):
+    """Fiction pure : pour chaque vague « infinie », les chiffres de StageInfiniteWaveConfig.
+    MaxTeammateCount = ennemis simultanés sur le terrain, MaxMonsterCount = ennemis qui peuvent apparaître
+    dans la vague ; si Ability = FantasticStory_Wave_Ability_0001, ParamList = [bonus d'ATQ, bonus de PV] :
+    le modificateur MFantasticStory_Wave_Ability_0001_Enemy (FantasticStoryHard_Ability_*.json / FantasticStory_Wave_Ability.json)
+    applique AttackAddedRatio = ParamList[0] et HPAddedRatio = ParamList[1] à chaque ennemi de la vague."""
+    st = ST.get(stage_id)
+    inf = param_stage(st, "_StageInfiniteGroup") if st else None
+    if not inf or int(inf) not in IG:
+        return None
+    out = []
+    for w in IG[int(inf)]["WaveIDList"]:
+        c = IW.get(w, {})
+        p = [V(x) for x in c.get("ParamList", [])]
+        i = {"champ": c.get("MaxTeammateCount"), "max": c.get("MaxMonsterCount")}
+        if c.get("Ability") == "FantasticStory_Wave_Ability_0001" and len(p) >= 2:
+            i["atq"], i["pv"] = p[0], p[1]
+        out.append(i)
+    return out
+
+
+def moities(m, infos=False):
     res = []
     for k in (1, 2):
         evts = m.get(f"EventIDList{k}") or []
         if not evts:
             continue
         st = ST.get(evts[0], {})
-        res.append({
+        r = {
             "faiblesses": [ELEM.get(x, x) for x in m.get(f"DamageType{k}", [])],
             "niveau": st.get("Level"),
             "vagues": vagues(evts[0]),
-        })
+        }
+        if infos:
+            r["vaguesInfo"] = infos_vagues(evts[0])
+        res.append(r)
     return res
 
 
-def tierce(fichier, pre_ids, table, cycles=False, score=False):
+def tierce(fichier, pre_ids, table, cycles=False, score=False, infos=False):
     """Nœud supplémentaire (« Tierce ») qui suit un étage de la saison. Les clés de ce fichier
     sont obfusquées dans les données : on ne lit que celles dont le sens est sûr (étage
     précédent, rencontre, faiblesses, objectifs, cycles ou score)."""
@@ -320,7 +344,7 @@ def tierce(fichier, pre_ids, table, cycles=False, score=False):
             "id": x.get("PHFMCACHFIJ"), "nom": "Nœud supplémentaire", "etage": 99, "apres": x.get("DLCKKJFMJOB"),
             "objectifs": objectifs(table, x.get("OGEOMCGNNMP", [])),
             "objectifSpecial": (objectifs(table, [x["GNGENMHNLAH"]]) or [None])[0] if x.get("GNGENMHNLAH") else None,
-            "moities": [{"faiblesses": [ELEM.get(e, e) for e in x.get("LOJCIDLKPKG", [])], "niveau": st.get("Level"), "vagues": vagues(evt) if evt else []}],
+            "moities": [{"faiblesses": [ELEM.get(e, e) for e in x.get("LOJCIDLKPKG", [])], "niveau": st.get("Level"), "vagues": vagues(evt) if evt else [], **({"vaguesInfo": infos_vagues(evt)} if evt and infos else {})}],
         }
         if cycles and x.get("GNOOAGPBNLD"):
             n["cycles"] = x["GNOOAGPBNLD"]
@@ -365,9 +389,9 @@ for g in charger("ChallengeStoryGroupConfig"):
         mx = SMX.get(m["ID"], {})
         etages.append({
             "id": m["ID"], "nom": txt(m["Name"]), "etage": m.get("Floor"), "tours": mx.get("TurnLimit"), "score": mx.get("ClearScore"),
-            "objectifs": objectifs(TGT_S, m.get("ChallengeTargetID", [])), "moities": moities(m),
+            "objectifs": objectifs(TGT_S, m.get("ChallengeTargetID", [])), "moities": moities(m, True),
         })
-    etages += tierce("ChallengeStoryMazeTierce", {e["id"] for e in etages}, TGT_S, score=True)
+    etages += tierce("ChallengeStoryMazeTierce", {e["id"] for e in etages}, TGT_S, score=True, infos=True)
     fiction.append({
         "id": g["GroupID"], "nom": txt(g["GroupName"]), "type": x.get("StoryType"), "dates": dates(S_STORY, g.get("ScheduleDataID")),
         "buff": buff(g.get("MazeBuffID")), "buffsAuChoix": [b for b in (buff(i) for i in x.get("BuffList", [])) if b],

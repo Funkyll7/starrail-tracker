@@ -49,11 +49,11 @@
    "cle": "fiction-agrege",
    "groupe": "Particularités",
    "titre": "Rôle en Fiction pure (ennemi « lié » de la vague 1)",
-   "jeu": "Vague 1 : l'Agrégat fictif ouvre la liste de la vague, avec 0 de robustesse et sans faiblesse. Les règles de points (8 000 en vague 1) ne figurent pas dans les données.",
-   "sim": "Vague 1 : l'Agrégat est « intouchable » (aucun DGT direct) et perd 5 % de ses PV max par ennemi vaincu ; les points de vague viennent de cette perte (cap 8 000). Renforts illimités tant qu'il vit (battle.js nouvelleVague l.10471, mort l.10746).",
-   "statut": "approche",
-   "note": "règle déduite du comportement du jeu par le code (commentaires : guides) ; non vérifiable dans les données extraites",
-   "source": "battle.js"
+   "jeu": "Agrégat 8003060 : intouchable ; perd 5 % de ses PV max (+0,001) par mort de sbire ; sa mort termine la vague.",
+   "sim": "Rencontre.mort : DGT réels de 5 % sur l'Agrégat.",
+   "statut": "exact",
+   "note": "",
+   "source": "StageInfiniteWaveConfig.json (MaxTeammateCount 5) ; FantasticStoryHard_Ability_6.json (Modifier_FantasticStory_BaseAbility_2210) ; Wave_Ability FantasticStory_Wave_Ability_0001"
   },
   {
    "cle": "cible-elite",

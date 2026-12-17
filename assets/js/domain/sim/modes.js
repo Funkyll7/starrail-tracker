@@ -222,6 +222,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
     facteur: (DATA.calage && ((DATA.calage.parMode || {})[mode] || DATA.calage.facteurDegats)) || 1,
     elitesSeules: /Sous bonne garde/.test(parts),
     fever: niv.fever ? { buff: niv.fever.buff || buffFever(team) } : null,
+    vaguesInfo: mode === "fiction" ? moitie.vaguesInfo || null : null, // StageInfiniteWaveConfig : bonus d'ATQ / de PV de chaque vague
     buffOmbre: buffOmbre || null,
     buffRoi: niv.roiChoisi !== undefined ? niv.roiChoisi : niv.buffsRoi ? buffRoi(team, niv.buffsRoi) : "",
   };

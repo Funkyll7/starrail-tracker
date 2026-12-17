@@ -96,11 +96,11 @@
    "cle": "fiction-lie",
    "groupe": "Particularités",
    "titre": "Rôle en Fiction pure (élite « liée » des vagues 2 et 3)",
-   "jeu": "Vagues 2 et 3 : cet élite est placé en 3e position de la liste ; les renforts de sbires défilent tant qu'il est en vie. Les données du jeu ne détaillent pas les points.",
-   "sim": "Le code prend le premier élite du terrain comme ennemi « lié » : ses PV retirés donnent les points (16 000 max en vagues 2/3), il perd 3 % de ses PV max à chaque autre ennemi vaincu, et sa mort termine la vague (battle.js pointsLie l.10700, mort l.10746).",
-   "statut": "approche",
-   "note": "règles de points déduites par le code, non présentes dans les données extraites",
-   "source": "battle.js"
+   "jeu": "Cible liée : seuls ses PV donnent des points ; sa mort (rang >= 3) fait ForceKill sur toute l'équipe sombre et termine la vague.",
+   "sim": "Rencontre.mort : purge des unités restantes.",
+   "statut": "exact",
+   "note": "",
+   "source": "StageInfiniteWaveConfig.json (MaxTeammateCount 5) ; FantasticStoryHard_Ability_6.json (Modifier_FantasticStory_BaseAbility_2210) ; Wave_Ability FantasticStory_Wave_Ability_0001"
   },
   {
    "cle": "cible-elite",
