@@ -11707,22 +11707,31 @@ class Rencontre {
     const bar = e.bossData && e.bossData.barriere;
     if (bar) {
       if (!e.barriere && !e.barriereFaite && e.hp - d <= e.max * bar.seuil) {
+        // Monster_W5_Fallen_00_LockHP : à PV ≤ seuil (PassiveSkill01[1] / PassiveSkill02[0] = 0,7), Skill05 / Skill07 posent
+        // Monster_W5_FallenPart_00_SpecialShield : un bouclier de 0,65 × PV max (PassiveSkill01[2] / PassiveSkill02[1]).
         e.hp = e.max * bar.seuil;
-        e.barriere = e.max * bar.pool; // Barrière hémato-encéphalique
+        e.barriere = e.max * bar.pool;
+        e.barriereMax = e.barriere;
         e.barriereFaite = true;
+        e.barriereCharge = 0; // ChargeValue (Germes éliminés depuis la dernière action de Déséquilibre homéostasique)
+        e.barriereSomme = 0; // ChargeRatioSum (part du bouclier retirée par Déséquilibre homéostasique)
+        const ph = e.phase >= 2 ? bar.phase2 || bar : bar;
+        const vit = ph.vitDeseq || bar.vitDeseq;
+        if (vit) {
+          const dq = { jeton: true, nom: "Déséquilibre homéostasique", spd: vit, av: 10000 / vit, actif: () => e.alive && e.barriere > 0, agir: () => this.desequilibre(e, bar) };
+          e.deseq = dq;
+          this.jetons = this.jetons || [];
+          this.jetons.push(dq);
+        }
         this.s.say(`${e.nom} : Barrière hémato-encéphalique`);
         return;
       }
       if (e.barriere > 0) {
-        // La barrière est une jauge (20 % des PV max) qui encaisse les DGT ; c'est derrière elle que les PV
-        // ne subissent presque rien (−98 %). Ancienne lecture (jauge elle-même réduite de 98 %) : ×50 de PV effectifs.
-        const vs = d;
+        // Monster_W5_FallenPart_00_SpecialShield (OnBeforeBeingHitAll) : tout ce qui n'est pas un comidégât subit
+        // Defender_AllDamageReduce = 0,75 (PassiveSkill01[3] / PassiveSkill02[2]) ; les comidégâts ne sont pas réduits.
+        const vs = interne || ela ? d : d * (1 - (bar.reducHorsAllegresse || 0));
         e.barriere -= vs;
-        if (e.barriere <= 0) {
-          e.barriere = 0;
-          if (bar.rupture && !e.broken) this.casser(e, null, null); // dissipée → Rupture immédiate
-          this.s.say(`${e.nom} : barrière dissipée`);
-        }
+        if (e.barriere <= 0) this.dissiperBarriere(e, bar);
         return;
       }
     }
@@ -11745,6 +11754,36 @@ class Rencontre {
     e.hp = Math.max(0, e.hp - d);
     if (this.mode === "fiction" && e === this.lie && !sansPoints) this.pointsLie(avant - e.hp);
     if (e.hp <= 0) this.mort(e);
+  }
+
+  /** Déséquilibre homéostasique (BattleEventAbility_Monster_W5_Fallen_00_BrokenEffect) : retire au bouclier
+   *  0,65 × PV max × (a + b × ChargeValue) (a, b = PassiveSkill01[8], [7] en phase 1 ; PassiveSkill02[8], [7] en phase 2). */
+  desequilibre(e, bar) {
+    if (!(e.barriere > 0)) return;
+    const ph = e.phase >= 2 ? bar.phase2 || bar : bar;
+    const frac = ph.deseqBase + ph.deseqParCharge * (e.barriereCharge || 0); // part du bouclier de départ (SingleBlockRatio)
+    const perte = e.barriereMax * frac;
+    e.barriereCharge = 0;
+    if (perte >= e.barriere) {
+      e.barriereSomme += e.barriere / e.barriereMax;
+      e.barriere = 0;
+      this.dissiperBarriere(e, bar);
+    } else {
+      e.barriere -= perte;
+      e.barriereSomme += frac;
+      this.s.say(`${e.nom} : Déséquilibre homéostasique (bouclier −${Math.round(frac * 100)} %)`);
+    }
+  }
+
+  /** Bouclier dissipé : Rupture, puis « quantité massive de DGT » : 0,35 × (1 − ChargeRatioSum) × PV max (plancher 1 PV). */
+  dissiperBarriere(e, bar) {
+    e.barriere = 0;
+    if (e.deseq) { this.jetons = (this.jetons || []).filter((j) => j !== e.deseq); e.deseq = null; }
+    if (bar.rupture && !e.broken) this.casser(e, null, null);
+    const ph = e.phase >= 2 ? bar.phase2 || bar : bar;
+    const perte = e.max * ph.pertePv * Math.max(0, 1 - (e.barriereSomme || 0));
+    e.hp = Math.max(1, e.hp - perte);
+    this.s.say(`${e.nom} : barrière dissipée (−${Math.round(perte)} PV)`);
   }
 
   /** Fiction pure : points selon les PV retirés à l'ennemi lié (vague 1 : 8 000, vagues 2 / 3 : 16 000). */
@@ -11863,6 +11902,17 @@ class Rencontre {
         this.blesser(inv, inv.max * pe.pvMurata, false, true);
         s.say(`Royaume supra-humain éteint : ${inv.nom} −${Math.round(pe.pvMurata * 100)} % PV max, +${pe.pc} PC`);
       }
+    }
+    if (inv && inv.alive && inv.bossData && inv.bossData.barriere && inv.bossData.barriere.germe && !e.devoreParBoss) {
+      // Monster_W5_Witch_00_SpecialPassive (OnBeforeDying, MDF_BossOrder = 0) : le Germe éliminé fait perdre 2 % des PV max à Yabuli
+      // (LoseHPByRatio, ConsumeShield : le bouclier d'abord) et ajoute 1 à ChargeValue tant que Déséquilibre homéostasique est sur la frise.
+      const bg = inv.bossData.barriere;
+      const perte = inv.max * bg.germe;
+      if (inv.barriere > 0) {
+        inv.barriere -= perte;
+        if (inv.barriere <= 0) this.dissiperBarriere(inv, bg);
+        else inv.barriereCharge = (inv.barriereCharge || 0) + 1;
+      } else this.blesser(inv, perte, true, true);
     }
     if (e.devore) finDevoration(s, e, tueur && s.allies.includes(tueur) ? tueur : null);
     const bu = e.bossData && e.bossData.bulles;
@@ -12537,6 +12587,9 @@ function attaqueEnnemie(s, e, c) {
     coup(a, m0);
   }
   s.say(`${e.nom} : ${c.nom || "attaque"} (${c.cible})`);
+  // Interférence (ChallengePeakBattle_BaseAbility_0009, OnAfterAttack sur AttackTargetList) : une seule fois par attaque et par cible
+  // touchée, 50 % de chance de 5 % de délai d'action, sinon 10 % (+ : 5 % ou 20 %).
+  if (s.enc.pa && s.enc.pa.interference) for (const a of new Set(cibles)) if (a && a.alive && a.spd > 0) a.av += (s.enc.pa.interference[s.rand() < 0.5 ? 0 : 1] * 10000) / a.spd;
   effetsLancerEnnemi(s, e, c);
   s.apresAttaqueEnnemie("boss", cibles);
   const ia = e.bossData && e.bossData.invocAttaque;
@@ -12945,6 +12998,7 @@ function runRencontre(s, CAP, limiteAV) {
   const avancee = () => (enc.finie ? 1 : Math.min(1, (enc.iVague + 1 - enc.pvTotal() / Math.max(1, enc.pvMaxTotal())) / Math.max(1, enc.vagues.length)));
   // limiteAV peut être plus courte que la limite du mode (coupure de la recherche, modes.js poserCoupure).
   const lim = () => (enc.mode === "ombre" || !enc.cfg.cycles ? limiteAV : Math.min(limiteAV, enc.limite(enc.cfg.cycles)));
+  if (enc.pa) paDepart(s); // OnEnterBattle (vague 1) : Restes corrompus, Diminution, Confinement… avant tout tour
   while (!enc.finie && s.t < lim() && it < 40000) {
     it += 1;
     { const p = avancee(); if (traj.length === 0 || traj[traj.length - 1] !== p) traj.push(s.t, p); }
@@ -13358,12 +13412,17 @@ function paDepart(s) {
 function paDebutTourAllie(s, u) {
   const pa = s.enc.pa;
   paDepart(s);
+  // Bain de sang (ChallengePeakBattle_BaseAbility_0018) : OnPhase1 de toute cible alliée créée, sauf CastoriceServant ; LoseHP
+  // « ConsumeShield » (le bouclier absorbe d'abord), sans plancher (coup fatal possible).
+  if (pa.bainDeSang && !(u.mem && u.owner && u.owner.name === "castorice")) {
+    const ab = Math.min(u.shield || 0, pa.bainDeSang);
+    u.shield = (u.shield || 0) - ab;
+    u.hp -= pa.bainDeSang - ab;
+    if (u.hp <= 0 && !u.mem) s.coupFatal(u);
+    else if (u.hp <= 0) (u.disparition ? u.disparition(s) : memDisparait(s));
+  }
   if (u.mem) return;
   u.blocage = 0;
-  if (pa.bainDeSang) {
-    u.hp -= pa.bainDeSang; // peut infliger un coup fatal
-    if (u.hp <= 0) s.coupFatal(u);
-  }
 }
 function paAttaqueAllie(s, a) {
   const pa = s.enc.pa;
@@ -13424,7 +13483,6 @@ function paDegatsSubis(s, e, x, d) {
 }
 function paAllieTouche(s, e, a) {
   const pa = s.enc.pa;
-  if (pa.interference) a.av += (pa.interference[s.rand() < 0.5 ? 0 : 1] * 10000) / a.spd;
   if (pa.fracture && a.alive) {
     a.fracture = (a.fracture || 0) + 1;
     a.hp = Math.max(1, a.hp - a.max * pa.fracture * a.fracture);

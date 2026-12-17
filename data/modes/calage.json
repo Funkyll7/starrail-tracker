@@ -7,7 +7,7 @@
   "ombre": 1.1,
   "chaos": 1.25,
   "fiction": 2.3,
-  "arbitrage": 2.5
+  "arbitrage": 1.5
  },
  "historique": [
   {
@@ -70,6 +70,20 @@
    "date": "2026-12-17",
    "mode": "arbitrage",
    "constat": "Ajout de l'Aide d'Aha niv. 3 (étapes corrompues : Cavalier II, Échec et mat). À F = 1 avec l'aide : Cav I perdu (77 %, 3 à terre), Cav II gagné 13 % (84 % des PV), Cav III perdu (67 %), Roi gagné 13 % en 6 cycles. À F = 2,5 : 0 / 2 / 4 cycles, Roi 2 (réel ≤ 2 / 5 / 5 / 2). Facteur gardé à 2,5 : l'écart restant touche surtout les équipes de l'Allégresse (Louve Niv. 999 / Aha / Yao Guang) et Phaénon, à chercher dans leurs kits et dans Yabuli / Personnel bananacadémique."
+  },
+  {
+   "date": "2026-12-17",
+   "mode": "arbitrage",
+   "de": 2.5,
+   "a": 1.5,
+   "raison": "Revue de l'Arbitrage d'anomalie : le multiplicateur compensait surtout trois erreurs du simulateur. (1) La limite de combat de modes.js était de 150 + 100 × (cycles − 1) = 650 AV au lieu de 300 + 100 × (cycles − 1) = 800 AV : toute victoire entre 650 et 800 AV (cycles écoulés 5, exactement le résultat du Cavalier II réel) était comptée perdue. (2) Bain de sang (ChallengePeakBattle_BaseAbility_0018) : LoseHP avec ConsumeShield, le bouclier absorbe d'abord (les 4 persos du Cavalier I tombaient à tort), et il touche aussi les mnémesprits (sauf CastoriceServant). (3) Interférence (BaseAbility_0009, OnAfterAttack / AttackTargetList) : une fois par attaque et par cible touchée, pas par coup ; Restes corrompus (0030, OnEnterBattle) appliqué dès le début du combat. Barrière hémato-encéphalique de Yabuli relue dans Monster_W5_Fallen_00_Config / MonsterSkillConfig 503401005-008 : bouclier de 0,65 × PV max (PV ≤ 70 %), DGT hors comidégâts −75 %, dissipation = −0,35 × (1 − ChargeRatioSum) × PV max, Germe éliminé = −2 % des PV max, Déséquilibre homéostasique (VIT 66 / 40) ; PV de la phase 2 ×2 confirmés. Mesure à F = 1 (24 combats) : Cav I 100 % en 3 cycles (réel ≤ 2), Cav II 92 % en 5 cycles (réel 5), Cav III perdu à 79 % (réel 5), Échec et mat 4 cycles (réel 2, puis 0 avec Aha E2 + cône signature). À F = 1,5 : 2 / 4 / 54 % en 5 / 3 ; à F = 1,75 : 2 / 3 / 92 % en 5 / ~2,5. Il reste un déficit propre à l'équipe de Phaénon (Cav III) et à l'Échec et mat (Mécanoïde épéiste de Joie suprême, BattleEvent 60061 : DGT massifs + action immédiate de tous les alliés, non simulé) ; le Cavalier II (DoT) est exact à F = 1. Facteur 2,5 → 1,5, médiane des facteurs nécessaires (1 / 1 / 1,75 / 2)."
+  },
+  {
+   "date": "2026-12-17",
+   "mode": "fiction",
+   "de": 0.8,
+   "a": 2.3,
+   "raison": "Revue de la Fiction pure contre les tables du jeu 4.7 : Ferveur (seuil 100, +2 par changement de Panache, +5 par mort, +3 par cible, durée du BattleEvent 30501 = 100 VA, retour de 5 par mort pendant la Ferveur), Trêve (15 x 3,5, cible tirée à chaque instance), PV et ATQ des vagues (StageInfiniteWaveConfig : PV +4 / +9 / +42, ATQ 0 / +5 % / +12 % au nœud 4), AoE sur les 5 ennemis du terrain. L'ancien 0,8 compensait des règles manquantes (PV de vagues, +5 par mort). À F = 1 : 7 600 / 18 732 / 33 209 = 59 541 (réel 91 640) ; à F = 2,3 : 22 051 / 30 737 / 40 000 = 92 788. L'écart de x2,3 est un déficit global de DGT, du même ordre que les x1,25 à x2,5 des autres modes ; mécanique manquante non trouvée dans les données du jeu."
   }
  ],
  "runsReelles": [
@@ -81,13 +95,6 @@
    "equipe": "Louve d'argent Niv. 999 / Aha / Yao Guang / Dan Heng • PT (équipe habituelle du joueur, à confirmer)",
    "detail": "Aha E2 avec son cône de lumière signature, bénédiction du Roi liée à l'Allégresse (Joie suprême) : victoire dans le 1er cycle avec un peu plus de 100 AV restantes (1er cycle de 300 AV → fin vers 190-200 AV).",
    "source": "joueur, 2026-12-17"
-  },
-  {
-   "date": "2026-12-17",
-   "mode": "fiction",
-   "de": 0.8,
-   "a": 2.3,
-   "raison": "Revue de la Fiction pure contre les tables du jeu 4.7 : Ferveur (seuil 100, +2 par changement de Panache, +5 par mort, +3 par cible, durée du BattleEvent 30501 = 100 VA, retour de 5 par mort pendant la Ferveur), Trêve (15 x 3,5, cible tirée à chaque instance), PV et ATQ des vagues (StageInfiniteWaveConfig : PV +4 / +9 / +42, ATQ 0 / +5 % / +12 % au nœud 4), AoE sur les 5 ennemis du terrain. L'ancien 0,8 compensait des règles manquantes (PV de vagues, +5 par mort). À F = 1 : 7 600 / 18 732 / 33 209 = 59 541 (réel 91 640) ; à F = 2,3 : 22 051 / 30 737 / 40 000 = 92 788. L'écart de x2,3 est un déficit global de DGT, du même ordre que les x1,25 à x2,5 des autres modes ; mécanique manquante non trouvée dans les données du jeu."
   }
-]
+ ]
 }

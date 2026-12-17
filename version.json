@@ -1,10 +1,17 @@
 {
-  "version": "1.108.0",
+  "version": "1.109.0",
   "date": "2026-12-17",
   "notes": [
-    "Fiction pure : règles du mode vérifiées sur les données du jeu"
+    "Arbitrage : vraie durée des combats et Yabuli selon le jeu, multiplicateur ramené à 1,5"
   ],
   "historique": [
+    {
+      "version": "1.109.0",
+      "date": "2026-12-17",
+      "notes": [
+        "Arbitrage : vraie durée des combats et Yabuli selon le jeu, multiplicateur ramené à 1,5"
+      ]
+    },
     {
       "version": "1.108.0",
       "date": "2026-12-17",

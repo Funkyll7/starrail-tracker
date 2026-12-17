@@ -1929,6 +1929,13 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Mesure : à F = 1, 7 600 / 18 732 / 33 209 (réel 21 520 / 30 120 / 40 000). L'ancien ×0,8 compensait des règles absentes (PV de vague, +5 par mort) ; F passe à 2,3 (92 788 pour 91 640). Déficit global de DGT restant, du même ordre que l'Arbitrage (×2,5) : cause commune à chercher.
 - Reste : saison précédente (2027), capacités propres des ennemis.
 
+### 1.109.0 — Arbitrage : vraie limite de combat (800 AV), Yabuli et effets d'étage selon le jeu (2026-12-17)
+- Cause principale de l'écart : limite de combat de l'Arbitrage calculée avec un 1er cycle de 150 AV (650 AV pour 6 cycles) au lieu de 300 (800 AV) ; toute victoire entre 650 et 800 AV comptait perdue (Cavalier II « 5 cycles »). Mémoire du chaos et Fiction pure (1er cycle 150) non concernées.
+- battle.js : Bain de sang (bouclier d'abord, mnémesprits inclus sauf Servant de Castorice, coup fatal), Restes corrompus à l'entrée en combat, Interférence une fois par attaque et par cible ; Yabuli selon le jeu (bouclier 0,65 × PV max sous 70 %, DGT hors Allégresse −75 %, dissipation 0,35 × (1 − charge) × PV max, Germe tué −2 % PV max, Déséquilibre homéostasique VIT 66 / 40). boss.json Yabuli mis à jour.
+- Revue : comptage-cycles, s11-bain-sang, s11-restes en exact (BattleTargetConfig 3001-3005, MazeBuff 3033058 / 3033093 / 94 / 25 / 26, abilities). Restent approchés : Yabuli (contrôleur de réduction flottante), Joie suprême (Mécanoïde épéiste, BattleEvent 60061, non simulé), Marteau et Enclume, Asat, Murata, Bananacadémique.
+- Mesures à F = 1 (24 combats) : Cav I 100 % en 3 cycles (réel ≤ 2), Cav II 92 % en 5 (réel 5, exact), Cav III perdu à 79 % (réel 5), Roi 4 cycles (réel 2). Calage 2,5 → 1,5 : Cav I 2, Cav II 4, Cav III 44-54 % en 5-6, Roi 3.
+- calage.json : entrée Fiction pure déplacée de runsReelles vers historique.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

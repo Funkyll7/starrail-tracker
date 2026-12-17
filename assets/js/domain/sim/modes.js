@@ -205,7 +205,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
   const guide = mode === "ombre" && (moitie.vagues || []).flat().find((k) => DATA.ennemis[k] && DATA.ennemis[k].nom === "Guide de la putréfaction");
   if (guide) return ombreGuide(team, DATA.ennemis[guide], n, seed0, buffOmbre);
   const cycles = niv.cycles || niv.tours || CYCLES_PAR_MODE[mode] || 10;
-  const limite = mode === "ombre" ? AV_OMBRE : 150 + 100 * (cycles - 1);
+  const limite = mode === "ombre" ? AV_OMBRE : (mode === "arbitrage" ? 300 : 150) + 100 * (cycles - 1); // 1er cycle : 300 AV en Arbitrage, 150 ailleurs
   const vagues = vaguesDe(moitie, DATA.ennemis);
   // Ombre : le boss a ses phases (PhaseList du jeu), gérées par le moteur.
   const parts = (niv.particularites || []).map((p) => p.texte).join(" ");
