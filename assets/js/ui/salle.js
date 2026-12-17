@@ -229,7 +229,16 @@ function blocPerfs(ctx, saison, etage, stell, eq, redessiner) {
     redessiner();
   };
   // Équipes jouées en jeu (import HoYoLAB) : les replacer et les simuler pour comparer au score réel.
-  const idDuJeu = (gid) => { const p = ctx.compte && ctx.compte.listePersos().find((x) => String(x.gameId) === String(gid)); return p ? p.id : null; };
+  // Id du jeu → perso du compte : par gameId, sinon par nom (comptes importés avant les gameId).
+  if (!PERSOS_JEU) fetch("data/reference/persos.json").then((r) => r.json()).then((d) => { PERSOS_JEU = d.persos || {}; }).catch(() => { PERSOS_JEU = {}; });
+  const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const idDuJeu = (gid) => {
+    const liste = ctx.compte ? ctx.compte.listePersos() : [];
+    let p = liste.find((x) => String(x.gameId) === String(gid));
+    const ref = PERSOS_JEU && PERSOS_JEU[String(gid)];
+    if (!p && ref) p = liste.find((x) => !x.gameId && [ref.nom, ref.nomEn].some((n) => n && norm(n) === norm(x.nom)));
+    return p ? p.id : null;
+  };
   const noeudsJeu = j && Array.isArray(j.noeuds) && j.noeuds.length === eq.length ? j.noeuds : null;
   const ligneJeu = noeudsJeu ? h("p", { class: "aide" }, h("b", {}, "Tes équipes en jeu : "),
     noeudsJeu.map((n, k) => `N${k + 1} ${n.ids.map((g) => { const id = idDuJeu(g); return id ? nom(id) : `#${g}`; }).join(", ")}${n.score != null ? ` → ${Number(n.score).toLocaleString("fr-FR")}` : n.cycles != null ? ` → ${n.cycles} cycles` : ""}`).join(" | "), " ",
@@ -254,6 +263,9 @@ function blocPerfs(ctx, saison, etage, stell, eq, redessiner) {
       } }, "Replacer ces équipes") : null]
       : h("span", { class: "aide" }, "aucune pour l'instant (chaque simulation qui fait mieux est gardée).")));
 }
+
+/** data/reference/persos.json (chargé à la demande) : nom des persos par id du jeu. */
+let PERSOS_JEU = null;
 
 /** Compte courant (posé par dessiner) : étoiles en jeu et meilleures simulations. */
 let COMPTE = null;

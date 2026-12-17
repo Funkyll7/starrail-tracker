@@ -1909,6 +1909,9 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Import HoYoLAB des étoiles : chaque nœud garde l'équipe jouée (ids du jeu) et son score (Fiction pure, Fantômes) ou ses cycles (Arbitrage). Fiche : « Tes équipes en jeu » + bouton « Les simuler pour comparer » (replace les équipes et lance « Tester mes équipes ») ; chaque nœud affiche alors « jeu X (simulé ±N %) ».
 - Calage : Fiction pure ×1 → ×0,8 (+27 % mesuré). Constats consignés dans calage.json (historique) : Fantômes 3023 stellaire, nœud 3 très surestimé ; Arbitrage Niveau caché, Cav II sous-estimé (Achéron perd à 76-87 %), Cav III et Roi surestimés. Pas de facteur global qui colle : à recaler nœud par nœud avec les comparaisons.
 
+### 1.105.1 — Équipes du jeu retrouvées aussi par le nom (2026-12-17)
+- Fiche, « Tes équipes en jeu » : id du jeu → perso du compte par gameId, sinon par nom (FR / EN de data/reference/persos.json) pour les fiches créées avant les gameId. Test : équipes replacées dans les places ; la simulation de comparaison se lance quand les 4 places de chaque nœud sont remplies.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)

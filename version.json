@@ -1,10 +1,17 @@
 {
-  "version": "1.105.0",
-  "date": "2026-12-16",
+  "version": "1.105.1",
+  "date": "2026-12-17",
   "notes": [
-    "Compare la simulation à tes vraies runs ; Fiction pure moins optimiste"
+    "Tes équipes en jeu sont mieux reconnues"
   ],
   "historique": [
+    {
+      "version": "1.105.1",
+      "date": "2026-12-17",
+      "notes": [
+        "Tes équipes en jeu sont mieux reconnues"
+      ]
+    },
     {
       "version": "1.105.0",
       "date": "2026-12-16",
