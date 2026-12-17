@@ -291,9 +291,9 @@
       "groupe": "Particularités",
       "titre": "Énergie / Flammes divines",
       "jeu": "Pas d'énergie utile (ultime = 12, gains ATQ / comp / ult = 0). Flammes : +1 de départ (A2), +2 par compétence, +1 par capacité qui le vise (allié ou ennemi), +1 si un coéquipier lui régénère de l'énergie (A4), +3 fin de transformation (A2). Les alliés reçoivent 25 énergie de sa technique.",
-      "sim": "unit(…, {energy: null}) : gain() ignoré. Flammes comptées dans a.flammes (voir lignes précédentes).",
+      "sim": "Flammes dans a.flammes ; +1 par capacité qui le vise (apresAttaqueEnnemie pour les ennemis, cibler pour les alliés) ; A4 : codée pour l'ultime de Sunday seulement.",
       "statut": "approche",
-      "note": "Manquent : Flamme des attaques ennemies, Flamme par énergie reçue (A4).",
+      "note": "Relu le 2026-12-17 dans Config/ConfigAbility/Avatar/Avatar_Phainon_00_Ability.json (PassiveSkill01, OnListenBeforeSkillUse puis modèle Phainon_00_Passive_AsSkillTarget → ModifySpecialSP +1, sinon dépassement ; DGT CRIT seulement si la source est un allié) : toute capacité d'une autre unité qui le vise, ennemie comprise, donne 1 Flamme (une fois par capacité). Le simulateur le fait déjà (battle.js apresAttaqueEnnemie, l. 2275 : ennemis ; cibler() : alliés). Reste non codée : la Flamme de l'A4 pour la régénération d'énergie hors ultime de Sunday.",
       "source": "texte du jeu"
     },
     {
