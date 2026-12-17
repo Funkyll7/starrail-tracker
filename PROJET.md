@@ -1938,6 +1938,12 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
+### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
+- Phaénon : kit (KITS.phainon) à comparer aux tables du jeu (Cavalier III de l'Arbitrage, Mémoire du chaos).
+- Arbitrage : Joie suprême (Mécanoïde épéiste, BattleEvent 60061, valeurs de charge non résolues) ; Asat Pramad, Murata, Personnel bananacadémique ; Yabuli (contrôleur de réduction flottante 0,3 / 0,2 / 0,98 / 1, Lysisgénèse) ; Marteau et l'Enclume (bouclier posé sur soi) ; b-s10, b-autres, n-invocations, e-cav2 / e-cav3 / e-roi ; objectif F = 1 (1,5 aujourd'hui).
+- Fiction pure : déficit de DGT restant (F = 2,3), saison précédente 2027, capacités propres des ennemis.
+- Tout ce qui restera « approche » après les passes Mémoire du chaos et Fantômes.
+
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
 Le joueur l'approuve pour plus tard, sans le faire maintenant. Il s'agit d'appliquer les réflexes d'un joueur qui reprend la main, à comparer avec l'auto-combat :
 - l'ultime de Robin est gardé jusqu'à ce que tous les autres aient joué, puis tous rejouent (avance 100 %) ;
