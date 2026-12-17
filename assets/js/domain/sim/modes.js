@@ -216,6 +216,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
     buffId: niv.buff && niv.buff.id,
     particularites: niv.particularites || [],
     corruption: corruptionDe(DATA.corruption, mode, niv),
+    aideAha: corruptionDe(DATA.corruption, mode, niv) ? AIDE_AHA[DATA.aideAha ?? 3] || null : null,
     boss: DATA.boss || null,
     inebranlable: mode === "ombre",
     facteur: (DATA.calage && ((DATA.calage.parMode || {})[mode] || DATA.calage.facteurDegats)) || 1,
@@ -308,6 +309,19 @@ export function noteMoitie(mode, r) {
 }
 
 /** Niveau de corruption (Corrosion de la Voracité) du niveau, avec ses règles ; null sinon. */
+/**
+ * Aide d'Aha contre la Corrosion de la Voracité (événement 4.6, « Puissance des vœux ») : bonus de tous les alliés
+ * dans les étapes corrompues. Jeu 4.7, ExcelOutput/MazeBuff.json : 3034011 « Aha Be Useful » [150, 120, 300, 0, 0,15],
+ * 3034012 « Aha's Tiny Aid » [150, 120, 300, 8, 0,15], 3034013 « Aha's Big Help » [300, 240, 600, 12, 0,3]
+ * = ATQ, DÉF, PV max, VIT, DGT CRIT. Niveau réglable (Réglages), 3 par défaut.
+ */
+export const AIDE_AHA = {
+  0: null,
+  1: { atk: 150, def: 120, pv: 300, vit: 0, cd: 0.15 },
+  2: { atk: 150, def: 120, pv: 300, vit: 8, cd: 0.15 },
+  3: { atk: 300, def: 240, pv: 600, vit: 12, cd: 0.3 },
+};
+
 export function corruptionDe(C, mode, niv) {
   if (!C || !niv.saisonId) return null;
   const parSaison = (C[mode] || {})[niv.saisonId];

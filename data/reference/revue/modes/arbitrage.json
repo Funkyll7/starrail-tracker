@@ -5,6 +5,24 @@
  "resume": "Arbitrage d'anomalie (saison 11 « Niveau caché », 10 « Retour aux sources »). Règles vérifiées sur les tables du jeu : 6 cycles (2 en Désespérance), 1er cycle de 300 AV, Chaos en milieu de partie à partir du cycle 3, PV / VIT / ATQ des ennemis (HardLevelGroup 3 × InfiniteEliteGroup), particularités et Corrosion niv. 4. Rien dans les règles n'explique un facteur ×2 : à F = 1, le simulateur perd les trois Cavaliers de la saison 11 et finit Échec et mat en 5 cycles (réel : ≤ 2 / 5-6 / 5-6 / 2).",
  "capacites": [
   {
+   "cle": "aide-aha",
+   "groupe": "Règles du mode",
+   "titre": "Aide d'Aha dans les étapes corrompues (Voracité)",
+   "jeu": "Événement 4.6 « Puissance des vœux » : en battant des ennemis corrompus, Aha donne au joueur un bonus actif dans toutes les étapes touchées par la Corrosion de la Voracité (Cavalier II et Échec et mat de la saison 11, et les nœuds corrompus des autres modes). MazeBuff 3034011 « Aha Be Useful » : ATQ +150, DÉF +120, PV max +300, DGT CRIT +15 % ; 3034012 « Aha's Tiny Aid » : idem + VIT +8 ; 3034013 « Aha's Big Help » : ATQ +300, DÉF +240, PV max +600, VIT +12, DGT CRIT +30 % (texte : « In stages affected by the Voracity Corrosion, increases all allies' ATK by #1, DEF by #2, Max HP by #3, SPD by #4, and CRIT DMG by #5 »).",
+   "sim": "modes.js AIDE_AHA + battle.js (constructeur) : bonus plats ajoutés à tous les alliés quand l'étape a une corruption (corruption.json). Niveau du joueur réglable dans la fiche (« Aide d'Aha », 3 par défaut).",
+   "statut": "exact",
+   "source": "ExcelOutput/MazeBuff.json 3034011-3034013 (ParamList) ; TextMapEN 1903210735413660999 / 12744334972497679885 / 16940319483764336641 ; HoYoLAB, annonce de l'événement (article 46763206)."
+  },
+  {
+   "cle": "bonus-cavaliers",
+   "groupe": "Règles du mode",
+   "titre": "Pas de bénédiction à choisir pour les Cavaliers",
+   "jeu": "ChallengePeakConfig 1101-1103 (Cavaliers) : aucun champ de bénédiction, seulement TagList (particularités). Seul Échec et mat a une liste de bénédictions au choix (ChallengePeakBossConfig 1104 BuffList [3033095, 3033074, 3033008]). Guides : « aucun bonus pour les Cavaliers, seulement pour le Roi ».",
+   "sim": "Bénédiction choisie uniquement pour Échec et mat (buffRoi, essai des 3).",
+   "statut": "exact",
+   "source": "ExcelOutput/ChallengePeakConfig.json, ChallengePeakBossConfig.json ; hsrtierlist.net/anomaly-arbitration/4-7"
+  },
+  {
    "cle": "limite-cycles",
    "groupe": "Règles du mode",
    "titre": "Limite de cycles",

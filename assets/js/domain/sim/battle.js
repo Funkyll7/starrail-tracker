@@ -112,6 +112,13 @@ export class Battle {
       this.allies.push(KITS[m.kit].make(this, m.st || {}));
     }
     this.appliquerEffets(team);
+    // Aide d'Aha (jeu 4.6-4.7, MazeBuff 3034011-3034013) : dans les étapes touchées par la Corrosion de la Voracité,
+    // ATQ, DÉF, PV max et VIT plats, DGT CRIT en %, pour tous les alliés.
+    const aha = P.rencontre && P.rencontre.aideAha;
+    if (aha) for (const x of this.allies) {
+      x.atk += aha.atk; x.df += aha.def; x.max += aha.pv; x.hp += aha.pv; x.cd += aha.cd;
+      if (aha.vit) { x.spd += aha.vit; x.av = 10000 / x.spd; }
+    }
     /** Techniques lancées hors combat (cf. TECHNIQUES / choisirTechniques). */
     this.techChoix = choisirTechniques(team, P);
     this.spMax += this.spMaxBonus || 0; // Sparkle : limite de PC +2

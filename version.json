@@ -1,10 +1,17 @@
 {
-  "version": "1.106.0",
+  "version": "1.107.0",
   "date": "2026-12-17",
   "notes": [
-    "Arbitrage : simulation recalée sur tes vraies équipes, meilleure répartition des Cavaliers"
+    "Aide d'Aha contre la Voracité prise en compte"
   ],
   "historique": [
+    {
+      "version": "1.107.0",
+      "date": "2026-12-17",
+      "notes": [
+        "Aide d'Aha contre la Voracité prise en compte"
+      ]
+    },
     {
       "version": "1.106.0",
       "date": "2026-12-17",

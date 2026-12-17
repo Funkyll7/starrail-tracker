@@ -12,7 +12,7 @@ import { h, vider, toast } from "../core/dom.js";
 import { charger } from "./base.js";
 import { imgPerso, imgElement, urlMonstre } from "./images.js";
 import { persosPourCalcul, selectStats } from "./scenario.js";
-import { blocSimulation, resultatSim, equipementEquipe } from "./simmode.js";
+import { blocSimulation, resultatSim, equipementEquipe, niveauAideAha } from "./simmode.js";
 import { cleNiveau, perfDeResultat, meilleureQue } from "../domain/performances.js";
 import { moitiesDe, objectifsDe, objectifsEtage, simulerMoitie } from "../domain/sim/modes.js";
 import { equipePourSim, niveauSim } from "../domain/sim/profils.js";
@@ -485,6 +485,11 @@ function fiche(ctx, D, saison, etage, redessiner) {
     blocPerfs(ctx, saison, etage, stell, eq, redessiner),
     h("div", { class: "fiche-config" }, h("h4", {}, "Configuration de l'équipe"),
       h("label", { class: "fiche-stats" }, h("span", {}, "Stats : "), selectStats(() => { etat.res = {}; redessiner(); })),
+      // Bonus d'Aha dans les étapes corrompues par la Voracité (événement 4.6) : niveau obtenu par le joueur.
+      h("label", { class: "fiche-stats", title: "Aide d'Aha (événement « Puissance des vœux », 4.6) : bonus de tous les alliés dans les étapes touchées par la Corrosion de la Voracité. Niv. 1 : ATQ +150, DÉF +120, PV +300, DGT CRIT +15 % ; niv. 2 : + VIT +8 ; niv. 3 : ATQ +300, DÉF +240, PV +600, VIT +12, DGT CRIT +30 %." },
+        h("span", {}, "Aide d'Aha : "),
+        h("select", { onchange: (e) => { compte && compte.enregistrerJoueur({ aideAha: Number(e.target.value) }); etat.res = {}; redessiner(); } },
+          [3, 2, 1, 0].map((n) => h("option", { value: n, selected: niveauAideAha(compte) === n }, n ? `niv. ${n}` : "aucune")))),
       dernier ? h("label", { class: "interrupteur fiche-stellaire" }, h("input", { type: "checkbox", role: "switch", checked: stell,
         onchange: (e) => { etat.stellaire = e.target.checked; etat.place = null; redessiner(); } }), h("span", {}, "Stellaire")) : null),
     lignes,
@@ -510,7 +515,7 @@ function resumeMoitie(r) {
 /** Simule les équipes placées par le joueur (12 combats par moitié) et calcule les étoiles. */
 async function simulerEquipes(ctx, saison, etage, parties, eq, objectifs = objectifsDe(MODE, etage)) {
   const [ennemis, capacites, calage, corruption, boss, ia] = await Promise.all(["ennemis", "capacites", "calage", "corruption", "boss", "ia"].map((f) => charger(`data/modes/${f}.json`)));
-  const DATA = { ennemis, capacites, calage, corruption, boss, ia };
+  const DATA = { ennemis, capacites, calage, corruption, boss, ia, aideAha: niveauAideAha(ctx.compte) };
   const persos = persosPourCalcul(ctx.compte);
   const equipes = parties.map((p, k) => {
     const { team } = equipePourSim(eq[k], persos);

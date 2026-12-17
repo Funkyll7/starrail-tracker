@@ -82,7 +82,7 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
       ]);
       const res = await simulerMode({
         mode: modeId, saison, niv: etage, difficulte: etat.difficulte, profondeur: etat.profondeur,
-        personnages: persosPourCalcul(ctx.compte), DATA: { ennemis, capacites, calage, corruption, boss, ia },
+        personnages: persosPourCalcul(ctx.compte), DATA: { ennemis, capacites, calage, corruption, boss, ia, aideAha: niveauAideAha(ctx.compte) },
         inventaire: ctx.compte.inventaireCones(trouverCone),
         equipesRef: prydwen && prydwen.equipes,
         forces: forcesMode(modeId, prydwen),
@@ -258,6 +258,12 @@ export function equipementEquipe(ctx, e) {
     const c = e.cones && e.cones[id] ? coneParId(e.cones[id].id) : null;
     return ficheMembre(ctx, id, c ? { nom: c.nom, fr: c.nomFr || (c.fr && !c.fr.startsWith("cône") ? c.fr : null), s: e.cones[id].s } : null, sets, !!(eq && eq.hypo && eq.hypo.sets), eq && !eq.setsEssayes);
   })));
+}
+
+/** Niveau d'« Aide d'Aha » du joueur (bonus contre la Corrosion de la Voracité), 3 par défaut. */
+export function niveauAideAha(compte) {
+  const v = compte && compte.data && compte.data.joueur ? compte.data.joueur.aideAha : undefined;
+  return Number.isFinite(v) ? v : 3;
 }
 
 function rendreResultat(ctx, modeId, etage, r) {

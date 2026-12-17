@@ -65,6 +65,11 @@
    "de": 3,
    "a": 2.5,
    "raison": "Équipes réelles du joueur (Niveau caché) : Cav I Louve d'argent Niv. 999 / Aha / Yao Guang / Aventurine ; Cav II Kafka / Hysilens / Black Swan / Gallagher, victoire en 5 cycles, 1 étoile (personne à terre) ; Cav III Phaénon / Robin / Dan Heng • PT / Sunday, victoire en 5 cycles ; Roi 2 cycles. À F = 3 : 0 / 3 / 4 cycles, Roi 0 (trop rapide). À F = 2,5 : 0 / 3 / 4 (Cav III gagné 63 %), Roi 2 (= réel). À F = 2 : Cav II 4 cycles avec 1 perso à terre, Cav III perdu à 75 %."
+  },
+  {
+   "date": "2026-12-17",
+   "mode": "arbitrage",
+   "constat": "Ajout de l'Aide d'Aha niv. 3 (étapes corrompues : Cavalier II, Échec et mat). À F = 1 avec l'aide : Cav I perdu (77 %, 3 à terre), Cav II gagné 13 % (84 % des PV), Cav III perdu (67 %), Roi gagné 13 % en 6 cycles. À F = 2,5 : 0 / 2 / 4 cycles, Roi 2 (réel ≤ 2 / 5 / 5 / 2). Facteur gardé à 2,5 : l'écart restant touche surtout les équipes de l'Allégresse (Louve Niv. 999 / Aha / Yao Guang) et Phaénon, à chercher dans leurs kits et dans Yabuli / Personnel bananacadémique."
   }
  ]
 }

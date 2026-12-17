@@ -1917,6 +1917,12 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Rattrapage d'un nœud perdu, tour 0 « échanges » : le nœud perdu essaie les équipes (gagnantes) des autres nœuds, les autres nœuds essaient les siennes, et chaque nœud qui céderait son équipe cherche une remplaçante sans elle (amorces : équipes de référence Prydwen compatibles + ses candidats). Puis recherches ciblées (reequilibrages), 3 tours au plus.
 - Constat : en recherche approfondie, la répartition du joueur est retrouvée (Cav I Louve, Cav II DoT, Cav III Phaénon / Robin / Sunday / Dan Heng • PT) ; en rapide (2 cœurs) le Cav III reste à Phaénon perdant (essais à 1 combat).
 
+### 1.107.0 — Aide d'Aha contre la Voracité ; Arbitrage : pas de bénédiction pour les Cavaliers (2026-12-17)
+- Aide d'Aha (événement 4.6, MazeBuff 3034011-3034013) : dans toute étape corrompue par la Voracité, tous les alliés gagnent ATQ / DÉF / PV max / VIT plats et DGT CRIT (niv. 3 : +300 / +240 / +600 / +12 / +30 %). modes.js AIDE_AHA, battle.js (constructeur), niveau réglable dans la fiche (compte.data.joueur.aideAha, 3 par défaut), passé dans DATA (simmode, fiche).
+- Revue Arbitrage : « aide-aha » et « bonus-cavaliers » (aucune bénédiction pour les Cavaliers dans ChallengePeakConfig ; seul Échec et mat en a) en vert, avec sources. Anéantissement (soins −70 %, Cavalier III) déjà simulé.
+- Mesure : Arbitrage à F = 1 avec l'aide toujours trop faible (équipes Allégresse et Phaénon) ; facteur 2,5 gardé, piste notée dans calage.json.
+- Fiction pure confiée à un agent (revue complète sur les données du jeu, objectif : plus de multiplicateur).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
