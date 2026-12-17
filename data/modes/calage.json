@@ -71,5 +71,16 @@
    "mode": "arbitrage",
    "constat": "Ajout de l'Aide d'Aha niv. 3 (étapes corrompues : Cavalier II, Échec et mat). À F = 1 avec l'aide : Cav I perdu (77 %, 3 à terre), Cav II gagné 13 % (84 % des PV), Cav III perdu (67 %), Roi gagné 13 % en 6 cycles. À F = 2,5 : 0 / 2 / 4 cycles, Roi 2 (réel ≤ 2 / 5 / 5 / 2). Facteur gardé à 2,5 : l'écart restant touche surtout les équipes de l'Allégresse (Louve Niv. 999 / Aha / Yao Guang) et Phaénon, à chercher dans leurs kits et dans Yabuli / Personnel bananacadémique."
   }
+ ],
+ "runsReelles": [
+  {
+   "date": "2026-12-17",
+   "mode": "arbitrage",
+   "saison": 11,
+   "niveau": "Échec et mat",
+   "equipe": "Louve d'argent Niv. 999 / Aha / Yao Guang / Dan Heng • PT (équipe habituelle du joueur, à confirmer)",
+   "detail": "Aha E2 avec son cône de lumière signature, bénédiction du Roi liée à l'Allégresse (Joie suprême) : victoire dans le 1er cycle avec un peu plus de 100 AV restantes (1er cycle de 300 AV → fin vers 190-200 AV).",
+   "source": "joueur, 2026-12-17"
+  }
  ]
 }
