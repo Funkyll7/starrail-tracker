@@ -95,6 +95,15 @@
    "equipe": "Louve d'argent Niv. 999 / Aha / Yao Guang / Dan Heng • PT (équipe habituelle du joueur, à confirmer)",
    "detail": "Aha E2 avec son cône de lumière signature, bénédiction du Roi liée à l'Allégresse (Joie suprême) : victoire dans le 1er cycle avec un peu plus de 100 AV restantes (1er cycle de 300 AV → fin vers 190-200 AV).",
    "source": "joueur, 2026-12-17"
+  },
+  {
+   "date": "2026-12-17",
+   "mode": "ombre",
+   "saison": 3022,
+   "niveau": "difficulté 4 stellaire",
+   "equipe": "nœud 3 (Chevalier d'argent) : Hysilens / Kafka / Ruan Mei / Dan Heng • PT (identifiés sur la capture de la fiche ; équipes et cônes proposés par le simulateur, dont le cône d'Aglaé sur Castorice dans un autre nœud)",
+   "detail": "Réel 3 862 / 2 586 / 2 709 ; simulé sur le site avant 1.110.0 : 3 745 / 2 874 / 3 620. Nœud 3 avec le modèle 1.110.0 (compte de base) à F = 1 : 3 440 (mise à mort ≈ 560 AV contre ≈ 1 290 en jeu) ; partage des DoT désactivé (test) : 3 346.",
+   "source": "joueur, 2026-12-17"
   }
  ]
 }
