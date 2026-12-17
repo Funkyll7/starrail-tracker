@@ -87,10 +87,10 @@
    "groupe": "Étages / nœuds",
    "titre": "Nœud supplémentaire (stellaire) — Chevalier d'argent",
    "jeu": "PV 13,2 M, robustesse 270, VIT 138,6. Postures : Fureur chevaleresque, Moisson dorée, 4 statues, Médaille d'élégance. Objectifs 6 000 / 7 800 / 9 900, étoile spéciale 10 200.",
-   "sim": "Rencontre de base ; mécaniques du boss non simulées (boss.json « simule : non »). Bénédictions : Terre de fertilité, Génie littéraire, Félicité rayonnante.",
-   "statut": "absent",
-   "source": "fichiers du jeu",
-   "note": "Le sim traite le Chevalier comme un ennemi ordinaire sans postures ni statues."
+   "sim": "Modèle dédié (battle.js, chev*) : IA du jeu (AIFlag / SAIFlag, OneMore), statues Lance / Bouclier / Honneur, partage 20 / 80 %, Protection à 5 ennemis, armure −50 % / Rupture +100 % et action à 150 %, Frénésie douce, Égide stellaire, statues éliminées à la Rupture et au changement de phase. Bénédictions : Terre de fertilité, Génie littéraire, Félicité rayonnante.",
+   "statut": "approche",
+   "source": "Monster_W2_Argenti_00_Ability_IF / _IFEX, Monster_W2_Argenti_00_AI_IF, StrongChallengeEX_Environment_Ability",
+   "note": "Non simulé : Âme libérée (+5 % par statue), DÉF de la Protection (valeur absente), bouclier des statues, DoT sur statues. Hypothèses : DGT partagés sans réduction côté Chevalier ; unité du délai de Frénésie = VA ; équipe cible les statues tant que la Protection tient. Mesure : réel 2 709 pts (1 291 VA) ; sim ≈ 3 000-3 800 selon l'équipe, donc encore trop rapide."
   },
   {
    "cle": "buff-heure",

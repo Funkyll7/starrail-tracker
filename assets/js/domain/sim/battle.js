@@ -11559,6 +11559,11 @@ class Rencontre {
     if (bd && bd.folie) this.folie = { chef: e, cfg: bd.folie, soif: 0, colere: 0, compte: null };
     if (this.folie && this.folie.cfg.capables.some((n) => e.nom.startsWith(n))) e.capableFolie = true;
     if (bd && bd.reducCumuls) e.reducCumuls = bd.reducCumuls.n;
+    if (bd && bd.chevalier && estBoss(e) && !invocation) {
+      // Chevalier d'argent de la galanterie vertueuse (Ombre apocalyptique) : état propre (voir chevIA / chevCapacite).
+      e.chev = { cfg: bd.chevalier, a: 1, S: 1, protege: false, etat: null, couronnes: 0, t0: 0 };
+      this.chevBoss = e;
+    }
     if (bd && bd.pvPartages && !this.partage) this.partage = e; // PV partagés avec les autres ennemis
     const co = this.cfg.corruption;
     e.maxOrig = e.max;
@@ -11615,7 +11620,7 @@ class Rencontre {
   remplir() {
     while (this.champ.length < CHAMP_MAX && this.file.length) {
       const e = this.file.shift();
-      e.av = (10000 / e.spd) * (e.d.delaiInitial || 1);
+      e.av = e.chev ? (e.chev.cfg.premiereAction * 10000) / e.spd : (10000 / e.spd) * (e.d.delaiInitial || 1); // Chevalier : SetActionDelay SkillP02[0]
       this.champ.push(e);
       if (e.bossData && e.bossData.membres && e.d.invocations) this.membres(e);
     }
@@ -11661,6 +11666,7 @@ class Rencontre {
   }
 
   choisirCible() {
+    if (this.chevBoss && this.chevBoss.alive) { this.cible = chevCible(this, this.chevBoss); return this.cible; }
     if (this.cible && this.cible.alive) return this.cible;
     const v = this.vivants();
     v.sort((a, b) => (b.elite - a.elite) || (b.hp - a.hp));
@@ -11683,7 +11689,7 @@ class Rencontre {
 
   /** Unités dont les PV comptent : les représentants à PV partagés ne comptent pas (la barre est celle du noyau). */
   comptes() {
-    return this.champ.filter((e) => e.alive && !e.partageAvec && (!e.intouchable || (e.bossData && e.bossData.membres)));
+    return this.champ.filter((e) => e.alive && !e.partageAvec && !(e.invocateur && e.invocateur.chev) && (!e.intouchable || (e.bossData && e.bossData.membres)));
   }
 
   pvTotal() {
@@ -11872,12 +11878,14 @@ class Rencontre {
       }
       e.kafkaE1 = 0;
       e.epi = 0;
+      if (e.chev) chevPhase(this.s, e);
       if (this.pa && this.pa.ecailles) e.ecailles = this.pa.ecailles.n; // Écailles réinitialisées au changement de phase
       this.s.say(`${e.nom} : phase ${e.phase}`);
       return;
     }
     e.alive = false;
     e.hp = 0;
+    if (e.invocateur && e.invocateur.chev) chevStatueMorte(this, e);
     if (!e.zandar) zandarElimination(this.s);
     // Règle du jeu : le perso qui élimine un ennemi régénère 10 points d'énergie.
     const tueur = this.s.dernierAttaquant && (this.s.dernierAttaquant.mem ? this.s.dernierAttaquant.owner : this.s.dernierAttaquant);
@@ -12003,6 +12011,7 @@ class Rencontre {
       }
     }
     s.say(`Rupture : ${e.nom} (${elem})`);
+    if (e.chev) chevRupture(s, e);
     if (e.ruptureSpeciale) {
       // Action retardée davantage et DGT à soi-même (Juge de l'Oubli).
       e.av += (e.ruptureSpeciale.retard * 10000) / e.spd;
@@ -12123,6 +12132,10 @@ function encCoup(s, x) {
   }
   let d = x.base * x.m * (x.dmg + (x.ela ? 0 : bonusMode) + bonusRoi + dFev) * x.crit * defm * resm * (x.vuln + bsR + vFev) * brm * x.over * x.tru * x.extra_mult * (x.o.extra2 || 1) * mitig;
   d *= facteurEnnemi(enc, e);
+  // Chevalier d'argent : DamageSplit (20 % sur la statue, 80 % au Chevalier), retiré tant que la statue est en Rupture.
+  const cb = e.invocateur && e.invocateur.chev && e.invocateur.alive && !e.broken ? e.invocateur : null;
+  const partBoss = cb ? d * cb.chev.cfg.partage.boss : 0;
+  if (cb) d *= cb.chev.cfg.partage.cible;
   if (enc.pa) d = paDegatsSubis(s, e, x, d);
   if (e.barrierePleine && x.attack && x.owner && x.owner.lcTenebres && s.rand() < Math.min(1, x.owner.cr || 0) * x.owner.lcTenebres) {
     e.barrierePleine = false; // Retour aux ténèbres : un coup critique a une chance fixe de dissiper 1 bonus
@@ -12150,7 +12163,7 @@ function encCoup(s, x) {
   }
   // Robustesse et Rupture.
   if (x.attack && e.interruption && e.canal === "cours" && !e.tutorat) { e.canal = "recreation"; s.say(`${e.nom} : Canal de récréation`); }
-  if (x.tg > 0 && !(enc.pa && enc.pa.inebranlable) && !(e.barriere > 0)) {
+  if (x.tg > 0 && !(enc.pa && enc.pa.inebranlable) && !(e.barriere > 0) && !(e.chev && e.chev.protege)) {
     const faible = x.ignore_weak || s.hasWeak(e, x.elem) || x.o.faible;
     if (e.broken) {
       const sb = (x.owner.superRupture > 0 ? x.owner.superRupture : 0) + (s.has("fugue") ? PJ(s.get("fugue"), "talent.valeur", nv(s.get("fugue"), 1, "Talent")) : 0) + (s.g.soutienScene > 0 ? mchSuper(s) : 0)
@@ -12160,13 +12173,239 @@ function encCoup(s, x) {
       e.tough -= x.tg * x.brkEff;
       if (e.tough <= 0) {
         enc.blesser(e, d, false, false, !!x.ela);
+        if (partBoss > 0 && cb.alive) enc.blesser(cb, partBoss, false, true, !!x.ela);
         if (e.alive) enc.casser(e, x.owner, x.elem);
-        return d;
+        return d + partBoss;
       }
     }
   }
   enc.blesser(e, d, false, false, !!x.ela);
-  return d;
+  if (partBoss > 0 && cb.alive) enc.blesser(cb, partBoss, false, true, !!x.ela);
+  return d + partBoss;
+}
+
+
+/* ------------------------------------------------------------------------------------------
+ * Chevalier d'argent de la galanterie vertueuse (Ombre apocalyptique, saison 3022, nœud supplémentaire).
+ * Valeurs : data/modes/boss.json (« chevalier »), lues dans Monster_W2_Argenti_00_Ability_IF / _IFEX,
+ * Monster_W2_Argenti_00_AI_IF et StrongChallengeEX_Environment_Ability.
+ * ------------------------------------------------------------------------------------------ */
+const nbVivants = (enc) => enc.champ.filter((x) => x.alive).length; // AllDarkTeam vivants (Chevalier + statues)
+const statuesDe = (enc, boss) => enc.champ.filter((x) => x.alive && x.invocateur === boss);
+
+/** Cible de l'équipe : tant que la Protection tient, une statue (cassée d'abord, puis faible à un élément de l'équipe) ; sinon le Chevalier. */
+function chevCible(enc, boss) {
+  const ch = boss.chev;
+  const v = enc.vivants().filter((x) => !x.inselectable);
+  const statues = v.filter((x) => x.invocateur === boss);
+  const bossOk = v.includes(boss);
+  if (bossOk && !(ch.protege && statues.length)) return boss;
+  if (!statues.length) return bossOk ? boss : null;
+  const elems = new Set(enc.s.allies.filter((a) => a.alive && !a.parti && !a.mem).map((a) => a.elem).filter(Boolean));
+  const note = (x) => (x.broken ? 100 : 0) + [...x.faibles].filter((el) => elems.has(el)).length * 10 - x.hp / 1e8;
+  statues.sort((a, b) => note(b) - note(a));
+  return statues[0];
+}
+
+/** Multiplicateur propre au Chevalier et à ses statues : Égide stellaire, état de défense, Frénésie douce. */
+function chevFacteur(enc, e) {
+  const boss = e.chev ? e : e.invocateur;
+  const ch = boss.chev;
+  const c = ch.cfg;
+  let f = 1 - c.egide.reduc * Math.min(c.egide.max, statuesDe(enc, boss).length);
+  if (e === boss && ch.etat === "defense" && !e.broken) f *= 1 - c.etats.defense;
+  const t = enc.s.t - ch.t0;
+  const couches = t >= c.frenesie.debut ? Math.min(c.frenesie.max, 1 + Math.floor((t - c.frenesie.debut) / c.frenesie.intervalle)) : 0;
+  const base = e === boss && e.broken ? 2 : 1; // la Rupture du Chevalier ajoute +100 % dans la même catégorie (facteurEnnemi)
+  return f * ((base + c.frenesie.parCouche * couches) / base);
+}
+
+/** Boss_Enhance : à la Rupture, les autres ennemis sont éliminés (Argenti_KillAllMonsters). */
+function chevTuerStatues(enc, boss) {
+  const s = enc.s;
+  for (const x of enc.champ) {
+    if (x.alive && x.invocateur === boss) {
+      x.alive = false; x.hp = 0;
+      for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === x) delete s.dots[k];
+    }
+  }
+  enc.champ = enc.champ.filter((x) => x.alive);
+  boss.chev.protege = false;
+  enc.cible = null;
+}
+
+/** Rupture du Chevalier : action portée à au moins 150 % de la jauge, statues éliminées, IA : AIFlag = 1 et posture inversée. */
+function chevRupture(s, e) {
+  const ch = e.chev;
+  e.av = Math.max(e.av, (ch.cfg.armure.retardRupture * 10000) / e.spd);
+  ch.etat = null;
+  ch.a = 1;
+  ch.S = ch.S >= 2 ? 1 : 2;
+  e.inselectable = false;
+  chevTuerStatues(s.enc, e);
+}
+
+/** Changement de phase (OnLimboWaitHeal) : KillAllMonsters, AIFlag = 1, SAIFlag = 3, Frénésie relancée. */
+function chevPhase(s, e) {
+  const ch = e.chev;
+  chevTuerStatues(s.enc, e);
+  ch.a = 1; ch.S = 3; ch.etat = null; ch.couronnes = 0; ch.t0 = s.t;
+  e.inselectable = false;
+}
+
+/** Une statue tombe : moins de 5 ennemis vivants → la Protection est retirée. */
+function chevStatueMorte(enc, st) {
+  const ch = st.invocateur.chev;
+  if (nbVivants(enc) < ch.cfg.protection.vivants) ch.protege = false;
+  enc.cible = null;
+}
+
+const capCle = (e, CAP, cle) => {
+  const l = (e.d.competences || []).map((id) => CAP[id]).filter((c) => c && c.cle === cle);
+  return l.find((c) => !c.phases || !c.phases.length || c.phases.includes(e.phase)) || l[0];
+};
+
+/** Invoque des statues (Argenti_SummonAllMonsters) : places libres du terrain, délais initiaux de la compétence. */
+function chevInvoquer(s, e, genre, skill) {
+  const enc = s.enc;
+  const cf = e.chev.cfg;
+  const nom = cf.statues[genre];
+  const cle = (e.d.invocations || []).find((c) => enc.cfg.ennemis[c] && enc.cfg.ennemis[c].nom === nom);
+  if (!cle) return;
+  const r = cf.statues.delais[skill];
+  const ordre = s.rand() < 0.5 ? [2, 3, 0, 1] : [3, 2, 1, 0]; // DelayRatio01, 02, 04, 03 (deux tirages à 50 %)
+  let n = 0;
+  for (const i of ordre) {
+    if (nbVivants(enc) >= CHAMP_MAX) break;
+    const st = enc.creer({ d: enc.cfg.ennemis[cle], cle }, true);
+    st.invocateur = e;
+    st.av = (10000 / st.spd) * r[i];
+    const ib = enc.champ.indexOf(e);
+    const g = enc.champ.slice(0, ib).filter((x) => x.alive).length;
+    const d = enc.champ.slice(ib + 1).filter((x) => x.alive).length;
+    if (g <= d) enc.champ.splice(ib, 0, st); else enc.champ.push(st);
+    n += 1;
+  }
+  if (skill !== "Skill12") {
+    // Skill11 / Skill13 : Sword01-04 (Argenti_AddWeaknessToAllSummons) sur les statues, de gauche à droite.
+    let k = 0;
+    for (const st of enc.champ) {
+      if (!st.alive || st.invocateur !== e) continue;
+      const pair = cf.statues.faiblesses[k % cf.statues.faiblesses.length];
+      k += 1;
+      st.faibles = new Set(pair);
+      st.res = { ...(st.d.res || {}) };
+      for (const el of pair) st.res[el] = (st.res[el] || 0) + cf.statues.resFaiblesse;
+    }
+  }
+  s.say(`${e.nom} : ${n} statue(s) invoquée(s) (${nom})`);
+}
+
+/** Capacité du Chevalier. */
+function chevCapacite(s, e, c, CAP) {
+  const ch = e.chev;
+  const enc = s.enc;
+  const cf = ch.cfg;
+  const tous = (nom, mult, energie) => attaqueEnnemie(s, e, { nom, cible: "tous", elem: "phys", params: [mult], texte: "", energie: energie || 5, cle: c.cle });
+  switch (c.cle) {
+    case "Skill11":
+      if (statuesDe(enc, e).filter((x) => x.nom === cf.statues.lance).length >= 4) return chevCapacite(s, e, capCle(e, CAP, "Skill14") || c, CAP);
+      chevInvoquer(s, e, "lance", "Skill11");
+      ch.etat = "defense";
+      ch.protege = nbVivants(enc) === cf.protection.vivants; // MMonster_W2_Argenti_00_IF_Protect
+      return;
+    case "Skill12":
+      chevInvoquer(s, e, "bouclier", "Skill12");
+      ch.etat = "attaque";
+      return;
+    case "Skill13":
+      chevInvoquer(s, e, "honneur", "Skill13");
+      ch.etat = "ultra";
+      return;
+    case "Skill14":
+      tous(c.nom, (cf.balayage.coups * c.params[0]) / cf.balayage.diviseur, c.energie);
+      return;
+    case "Skill15": {
+      // Châtiment du bouclier : chaque statue du Bouclier prend la faiblesse de sa cible.
+      const al = s.allies.filter((a) => a.alive && !a.parti && !a.mem && a.elem);
+      for (const st of statuesDe(enc, e)) {
+        if (st.nom !== cf.statues.bouclier || !al.length) continue;
+        const el = al[Math.floor(s.rand() * al.length)].elem;
+        st.faibles = new Set([el]);
+        st.res = { ...(st.d.res || {}) };
+        st.res[el] = (st.res[el] || 0) + cf.statues.resFaiblesse;
+      }
+      s.say(`${e.nom} : ${c.nom}`);
+      return;
+    }
+    case "Skill16":
+      ch.etat = null;
+      s.say(`${e.nom} : ${c.nom}`);
+      return;
+    case "Skill09":
+      e.inselectable = true;
+      s.say(`${e.nom} : ${c.nom} (non sélectionnable)`);
+      return;
+    case "Skill10": {
+      const m = cf.destin.base + cf.destin.parCouronne * ch.couronnes;
+      ch.couronnes = 0;
+      e.inselectable = false;
+      tous(c.nom, m, c.energie);
+      return;
+    }
+    default:
+      attaqueEnnemie(s, e, c);
+  }
+}
+
+/** IA du Chevalier : Monster_W2_Argenti_00_AI_IF (AIFlag / SAIFlag), OneMore = une action supplémentaire par tour. */
+function chevIA(s, e, CAP) {
+  const ch = e.chev;
+  const enc = s.enc;
+  const sup = !!e.actionSupp;
+  let encore = false;
+  const om = () => { encore = true; };
+  const n5 = () => nbVivants(enc) >= 5;
+  const seul = () => nbVivants(enc) === 1;
+  const p2 = e.phase >= 2;
+  let cle;
+  const g = ch.S >= 3 ? (p2 ? 3 : 1) : ch.S;
+  if (g === 1) {
+    switch (ch.a) {
+      case 9: om(); ch.a = 2; cle = "Skill11"; break;
+      case 2: ch.a = 11; cle = "Skill14"; break;
+      case 11: ch.a = 12; cle = n5() ? "Skill14" : "Skill11"; break;
+      case 12: ch.a = 21; cle = "Skill01"; break;
+      case 21: ch.a = 22; cle = n5() ? "Skill14" : "Skill11"; break;
+      case 22: ch.a = 31; cle = "Skill01"; break;
+      case 31: om(); ch.a = 1; ch.S = p2 ? 3 : 2; cle = seul() ? "Skill01" : "Skill16"; break;
+      default: ch.a = 2; cle = "Skill11";
+    }
+  } else if (g === 2) {
+    switch (ch.a) {
+      case 2: ch.a = 11; cle = "Skill15"; break;
+      case 11: ch.a = 12; cle = "Skill02"; break;
+      case 12: ch.a = 21; cle = "Skill05"; break;
+      case 21: ch.a = 22; cle = "Skill02"; break;
+      case 22: ch.a = 31; cle = "Skill05"; break;
+      case 31: om(); ch.a = 9; ch.S = 1; cle = seul() ? "Skill01" : "Skill16"; break;
+      default: om(); ch.a = 2; cle = "Skill12";
+    }
+  } else {
+    switch (ch.a) {
+      case 2: if (!sup) { ch.a = 3; cle = "Skill09"; } else { ch.a = 2; cle = "Skill01"; } break;
+      case 3: om(); ch.a = 31; cle = "Skill10"; break;
+      case 31: om(); ch.a = 1; ch.S = ch.S === 3 ? 2 : 1; cle = seul() ? "Skill01" : "Skill16"; break;
+      default: om(); ch.a = 2; cle = "Skill13";
+    }
+  }
+  const c = capCle(e, CAP, cle);
+  if (c) chevCapacite(s, e, c, CAP);
+  if (encore && !sup && e.alive && s.allies.some((a) => a.alive)) {
+    e.actionSupp = true;
+    chevIA(s, e, CAP);
+    e.actionSupp = false;
+  }
 }
 
 const estBoss = (e) => e.d.rang === "LittleBoss" || e.d.rang === "BigBoss";
@@ -12182,6 +12421,7 @@ function facteurEnnemi(enc, e) {
   if (e.reducCumuls > 0 && e.bossData && e.bossData.reducCumuls) f *= 1 - e.bossData.reducCumuls.v * e.reducCumuls;
   if (e.frenesieOn) f *= 1 - e.bossData.frenesie.reduc; // Frénésie de reproduction : DGT subis réduits
   if (e.lavage > 0) f *= Math.max(0, 1 - (e.bossData.lavage.reduc[e.phase] || e.bossData.lavage.reduc["1"]) * e.lavage); // Antibactérien durable
+  if (e.chev || (e.invocateur && e.invocateur.chev)) f *= chevFacteur(enc, e);
   return f;
 }
 
@@ -12264,6 +12504,7 @@ function tourEnnemi(s, e, CAP) {
 const VERROU = /verrouill/i;
 function iaEnnemi(s, e, CAP) {
   if (e.membre) return membreBanane(s, e, CAP);
+  if (e.chev) return chevIA(s, e, CAP);
   if (e.bossData && e.bossData.ia) return iaNommee(s, e, CAP);
   if (iaDuJeu(s, e, CAP)) return;
   const sansDgt = (c) => e.canal && /(Bascule de l'état Canal de récréation à l'état Canal de cours|Fait passer [^.]*en état de Canal de cours)/i.test(c.texte || "");
@@ -12480,6 +12721,11 @@ function iaDuJeu(s, e, CAP) {
 
 /** Lance la capacité c : sans DGT (charge, buff…) elle consomme quand même le tour (journal). */
 function jouerCapacite(s, e, c) {
+  if (e.invocateur && e.invocateur.chev && e.nom === e.invocateur.chev.cfg.statues.honneur && /Couronne de lauriers/.test(c.texte || "")) {
+    e.invocateur.chev.couronnes += 1; // Honneurs de la Reine rouge : 1 cumul de Couronne de lauriers au Chevalier
+    s.say(`${e.nom} : Couronne de lauriers (${e.invocateur.chev.couronnes})`);
+    return;
+  }
   const sansDgt = (c) => e.canal && /(Bascule de l'état Canal de récréation à l'état Canal de cours|Fait passer [^.]*en état de Canal de cours)/i.test(c.texte || "");
   if (/Accorde une Barrière à une autre unité de son équipe/i.test(c.texte || "")) {
     const autres = s.enc.champ.filter((x) => x.alive && x !== e && !x.intouchable && !x.barrierePleine);

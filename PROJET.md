@@ -1936,6 +1936,10 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Mesures à F = 1 (24 combats) : Cav I 100 % en 3 cycles (réel ≤ 2), Cav II 92 % en 5 (réel 5, exact), Cav III perdu à 79 % (réel 5), Roi 4 cycles (réel 2). Calage 2,5 → 1,5 : Cav I 2, Cav II 4, Cav III 44-54 % en 5-6, Roi 3.
 - calage.json : entrée Fiction pure déplacée de runsReelles vers historique.
 
+### 1.110.0 — Chevalier d'argent (Fantômes, nœud stellaire) : modèle dédié d'après le jeu (2026-12-17)
+- battle.js (chevIA, chevCapacite, chevInvoquer, chevFacteur, chevRupture, chevPhase, chevCible…) et boss.json « chevalier » : IA Monster_W2_Argenti_00_AI_IF (AIFlag / SAIFlag, OneMore), statues Lance / Bouclier / Honneur avec délais et faiblesses des compétences, partage des DGT (20 % statue / 80 % Chevalier, retiré en Rupture de la statue), Protection (5 ennemis vivants), armure (−50 % hors Rupture, +100 % en Rupture, action ≥ 150 %), Frénésie douce, Égide stellaire, état de défense, Balayage, Destin inéluctable ; statues hors du total des PV pour les points.
+- Mesures nœud stellaire 3022 à F = 1 (réel 2 709) : Kafka / Hysilens / Black Swan / Gallagher 3 192 → 3 423 ; Phaénon / Robin / Sunday / Dan Heng • PT 2 780 → 2 985 ; Louve 999 / Aha / Yao Guang / Aventurine 3 816 → 3 770. Pas encore plus proche du jeu : équipe réelle du joueur inconnue ; hypothèses ouvertes (réduction du Chevalier sur les 80 % partagés : testée, 3 423 → 3 273 ; ciblage des statues ; bonus de DÉF de la Protection, bouclier des statues, DGT à la mort des Lances, compétences 21-24 non lues). Revue « noeud99 » en approche.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

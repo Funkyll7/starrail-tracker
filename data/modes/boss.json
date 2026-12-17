@@ -313,8 +313,75 @@
   }
  },
  "Chevalier d'argent de la galanterie vertueuse": {
-  "simule": "non (Ombre)",
-  "mecanique": "Postures (Fureur chevaleresque : DGT subis −, 4 statues de la Lance → Protection ; Moisson dorée : DGT et VIT + ; Médaille d'élégance : non sélectionnable jusqu'à ce que les statues tombent, puis Destin inéluctable). Égide stellaire : par ennemi hors Chevalier, DGT + 5 % et DGT subis − 3 % (paramètres 0,05 / 0,03).",
+  "simule": "oui (valeurs du jeu : Monster_W2_Argenti_00_Ability_IF / _IFEX, IA Monster_W2_Argenti_00_AI_IF ; voir « non simulé » ci-dessous)",
+  "mecanique": "Postures (Fureur chevaleresque : DGT subis −, 4 statues de la Lance → Protection ; Moisson dorée : DGT et VIT + ; Médaille d'élégance : non sélectionnable jusqu'à ce que les statues tombent, puis Destin inéluctable). Égide stellaire : par autre ennemi vivant, DGT subis −5 % et DGT infligés +3 % (SkillEX04 [0,05, 0,03] ; ordre lu dans le modèle EnemyCount_AddModifier du fichier IFEX de Kafka, identique à celui du texte de la compétence).",
+  "chevalier": {
+   "partage": {
+    "cible": 0.2,
+    "boss": 0.8,
+    "source": "jeu : WMMonster_W2_Argenti_00_IF_DamageSplit_Ohters (OnBeforeBeingHitAll, HitDamageSplit SelfSplitRatio 0,2 / TargetSplitRatio 0,8 vers le Chevalier), retiré à la Rupture de la cible (OnBeingBreak), rétabli par DamageSplit_Boss à OnListenEndBreak. Les DGT partagés vont aux PV du Chevalier sans nouvelle réduction (hypothèse : le fichier ne dit pas si la DÉF / RÉS du Chevalier s'y appliquent)."
+   },
+   "protection": {
+    "vivants": 5,
+    "source": "jeu : MMonster_W2_Argenti_00_IF_Protect (Skill11) : à 5 ennemis vivants, MMonster__W2_Argenti_00_IF_NoWeakness (ClearWeakness / MuteBreak) ; retirée dès qu'un ennemi tombe à 0 PV ou qu'il y en a moins de 5. Le bonus de DÉF (MDF_DefenceAddedRatio) n'a pas de valeur dans les fichiers (Skill11 ne la fournit pas) : non simulé."
+   },
+   "armure": {
+    "reduc": 0.5,
+    "vuln": 1,
+    "retardRupture": 1.5,
+    "source": "jeu : SkillEX01 Force irrésistible [0,5, 1, 1,5] = MDF_IF_BOSS_Common_Defence / WeaknessDMGUpRatio / BreakDelay du contrôleur MMonster_W2_Cocolia_00_IF_SuperArmorController (StrongChallengeEX_Environment_Ability) : DGT subis −50 % hors Rupture (AllDamageReduce), +100 % en Rupture (AllDamageTypeTakenRatio), action portée à au moins 150 % de la jauge (SetActionDelay BOSS_BreakDelay = 10 × 1,5)."
+   },
+   "frenesie": {
+    "debut": 40,
+    "intervalle": 20,
+    "max": 4,
+    "parCouche": 0.1,
+    "source": "jeu : SkillEX05 [40, 20, 4, 0,1] = MDF_FrenzyStartDelay / IntervalDelay / MaxFrenzyLayer / TokenDMGAddRatioPerLayer du contrôleur SoftFrenzyController : chaque couche ajoute AllDamageTypeTakenRatio +10 % à toute l'équipe ennemie (unité du délai : action globale lue en VA, non légendée)."
+   },
+   "etats": {
+    "defense": 0.1,
+    "attaque": {"degats": 0.1, "vit": 0.05},
+    "source": "jeu : SkillEX02 [0,05, 0,1, 0,1], MMonster_W2_Argenti_IF_EX02_DefendState (Skill11 : AllDamageReduce 0,1) / AttackState (Skill12 : AllDamageTypeAddedRatio 0,1, SpeedAddedRatio 0,05), retirés par la Rupture ou par une autre statue invoquée (Skill16 les retire tous)."
+   },
+   "egide": {
+    "reduc": 0.05,
+    "degats": 0.03,
+    "max": 5,
+    "source": "jeu : SkillEX04 [0,05, 0,03] ; MMonster_W2_Argenti_IF_EX_EnemyCount_Sub (couches max 5, AllDamageReduce = MDF_TokenDMGRduceRatio × couches), couches = autres ennemis vivants (modèle EnemyCount_AddModifier du fichier IFEX de Kafka)."
+   },
+   "statues": {
+    "lance": "La Lance",
+    "bouclier": "Le Bouclier",
+    "honneur": "« L'Honneur »",
+    "faiblesses": [["phys", "imag"], ["fire", "ice"], ["phys", "imag"], ["fire", "ice"]],
+    "resFaiblesse": -0.2,
+    "delais": {
+     "Skill11": [0.25, 0.5, 0.7, 0.75],
+     "Skill12": [0.5, 0.7, 0.75, 1],
+     "Skill13": [0.75, 1, 1.25, 1.25]
+    },
+    "source": "jeu : Argenti_SummonAllMonsters (ordre d'invocation 01, 02, 04, 03 ; deux tirages à 50 % : 01 / 02 / 04 / 03 = indices 2 / 3 / 0 / 1 ou 3 / 2 / 1 / 0 des paramètres de la compétence), Monster_W2_Argenti_00_IF_Sword01-04 (faiblesses, RÉS −0,2) posées par Skill11 et Skill13 seulement ; Skill15 donne à chaque statue du Bouclier la faiblesse de sa cible."
+   },
+   "balayage": {
+    "coups": 4,
+    "diviseur": 16,
+    "source": "jeu : Skill14_IF_Phase02 : 4 passages sur toute l'équipe, DamagePercentage = Skill14[0] (10) / 16 par frappe, soit 250 % d'ATQ par allié."
+   },
+   "destin": {
+    "base": 3.2,
+    "parCouronne": 1,
+    "source": "jeu : Skill10 Destin inéluctable [3,2, 1] : 320 % d'ATQ à toute l'équipe + 100 % par cumul de Couronne de lauriers (posé au Chevalier par chaque statue de l'Honneur à son tour)."
+   },
+   "ia": "Monster_W2_Argenti_00_AI_IF.json (tableau lu fichier par fichier : AIFlag / SAIFlag, OneMore ; Rupture : AIFlag = 1 et SAIFlag 2 ↔ 1 ; changement de phase : AIFlag = 1, SAIFlag = 3 ; SkillP02 [0,2] : première action à 20 % de la jauge)",
+   "premiereAction": 0.2,
+   "nonSimule": [
+    "Âme libérée / Âme retrouvée (bonus de DGT +5 % par statue éliminée avec Âme libérée, nombre de statues renforcées : valeurs de MDF_AllPowerFlag non fournies)",
+    "bonus de DÉF de la Protection (valeur absente)",
+    "Bouclier posé par les statues du Bouclier (Diadème de protection)",
+    "DGT sur la durée sur les statues (le partage ne s'applique qu'aux coups)",
+    "ATQ de suivi des statues de la Lance à la mort (Amour du destin fatal) et BonusATQ d'AttackState"
+   ]
+  },
   "aRelever": [
    "Réduction de DGT de Fureur chevaleresque",
    "Bonus de Moisson dorée"

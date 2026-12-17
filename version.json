@@ -1,10 +1,17 @@
 {
-  "version": "1.109.0",
+  "version": "1.110.0",
   "date": "2026-12-17",
   "notes": [
-    "Arbitrage : vraie durée des combats et Yabuli selon le jeu, multiplicateur ramené à 1,5"
+    "Fantômes : le Chevalier d'argent a ses mécaniques du jeu"
   ],
   "historique": [
+    {
+      "version": "1.110.0",
+      "date": "2026-12-17",
+      "notes": [
+        "Fantômes : le Chevalier d'argent a ses mécaniques du jeu"
+      ]
+    },
     {
       "version": "1.109.0",
       "date": "2026-12-17",
