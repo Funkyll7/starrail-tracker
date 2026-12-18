@@ -12135,8 +12135,11 @@ function encCoup(s, x) {
   // Chevalier d'argent : DamageSplit (20 % sur la statue, 80 % au Chevalier), retiré tant que la statue est en Rupture.
   // DoT compris : OnBeforeBeingHitAll se déclenche aussi pour les DGT sur la durée (d'autres capacités du jeu y filtrent
   // explicitement AttackTypes [DOT], ex. Level_RogueBuff_Ability_Sandworm_S1) et le partage du Chevalier n'a pas de filtre.
-  const cb = e.invocateur && e.invocateur.chev && e.invocateur.alive && !e.broken ? e.invocateur : null;
-  const partBoss = cb ? d * cb.chev.cfg.partage.boss : 0;
+  const cb = e.invocateur && e.invocateur.chev && e.invocateur.alive && (!e.broken || globalThis.SPLIT_ALWAYS) ? e.invocateur : null;
+  let partBoss = cb ? d * cb.chev.cfg.partage.boss : 0;
+  // Les 80 % arrivent sur le Chevalier : il leur applique ses propres atténuations (Protection inébranlable −50 % hors Rupture /
+  // +100 % en Rupture, état de défense, Égide, Frénésie), à la place de celles de la statue déjà comptées dans d.
+  if (cb && !globalThis.SANS_RED_PART) partBoss *= facteurEnnemi(enc, cb) / Math.max(1e-9, facteurEnnemi(enc, e));
   if (cb) d *= cb.chev.cfg.partage.cible;
   if (enc.pa) d = paDegatsSubis(s, e, x, d);
   if (e.barrierePleine && x.attack && x.owner && x.owner.lcTenebres && s.rand() < Math.min(1, x.owner.cr || 0) * x.owner.lcTenebres) {
@@ -12201,6 +12204,10 @@ function chevCible(enc, boss) {
   const v = enc.vivants().filter((x) => !x.inselectable);
   const statues = v.filter((x) => x.invocateur === boss);
   const bossOk = v.includes(boss);
+  // Châtiment du bouclier (Skill15) : chaque statue du Bouclier provoque un allié (MCommon_CTRL_Taunt_ArgentiTotem_02_IF,
+  // TargetSelectRestrict = la statue) ; « attaquez le boss après avoir éliminé l'unité qui vous provoque ».
+  const prov = ch.provoc ? statues.filter((x) => x.nom === ch.cfg.statues.bouclier) : [];
+  if (prov.length) { prov.sort((a, b) => a.hp - b.hp); return prov[0]; }
   if (bossOk && !(ch.protege && statues.length)) return boss;
   if (!statues.length) return bossOk ? boss : null;
   const elems = new Set(enc.s.allies.filter((a) => a.alive && !a.parti && !a.mem).map((a) => a.elem).filter(Boolean));
@@ -12337,6 +12344,7 @@ function chevCapacite(s, e, c, CAP) {
         st.res = { ...(st.d.res || {}) };
         st.res[el] = (st.res[el] || 0) + cf.statues.resFaiblesse;
       }
+      if (!globalThis.SANS_PROVOC) ch.provoc = true;
       s.say(`${e.nom} : ${c.nom}`);
       return;
     }

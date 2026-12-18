@@ -1,10 +1,17 @@
 {
-  "version": "1.110.4",
-  "date": "2026-12-17",
+  "version": "1.110.5",
+  "date": "2026-12-18",
   "notes": [
-    "Notes de calage : pistes testées sur le Chevalier d'argent"
+    "Chevalier d'argent : dégâts partagés avec les atténuations du boss, provocation du Bouclier, calage Ombre 1,05"
   ],
   "historique": [
+    {
+      "version": "1.110.5",
+      "date": "2026-12-18",
+      "notes": [
+        "Chevalier d'argent : dégâts partagés avec les atténuations du boss, provocation du Bouclier, calage Ombre 1,05"
+      ]
+    },
     {
       "version": "1.110.4",
       "date": "2026-12-17",
