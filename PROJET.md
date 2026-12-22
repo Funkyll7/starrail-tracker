@@ -1957,6 +1957,8 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 
 - **2026-12-22 (hashs résolus)** — `BE_Index` / `BE_Count` (formule SetActionDelay de Phainon Skill03_BattleEvent) résolus par hachage exhaustif des chaînes de Config (/tmp/strs.txt, /tmp/maj/hash.py) ; 696029444 reste inconnu. **Hoolay** : les « DelayRatio P3 à P6 » (hashs 766341499, -1421474481, 134234511, -987810501 = `P3_Lycan01Delay`…`P6_Lycan04Delay`) sont lus par `ConfigCharacter/Monster/Monster_W2_LycanKing_00_RLBoss_Config.json` comme `SkillParam` de `SkillP03`, index 2, 3, 4, 5 ; pour 203401008 (Chaos 1036) `SkillP03` = [0 ; 0,15 ; 0,33] donc P3 = 0,33 et P4 à P6 absents (le wiki donne 85 % / 77 % d'avance : 0,77 reste non reproductible depuis les fichiers). Pour retrouver un nom de hash : `git grep -h -o` des chaînes de Config + ExcelOutput, puis `h()` de /tmp/maj/hash.py.
 
+- **2026-12-22 (Chevalier nœud 3 : sensibilité aux dégâts)** — équipe Hysilens / Kafka / Ruan Mei (`ruanmei`) / Dan Heng • PT, 12 graines, facteur de dégâts F : F = 1 → ~644 AV ; 0,6 → 1 358 AV ; 0,5 → 1 480 ; 0,4 → 1 642. Le réel (1 291 AV, 2 709 pts) correspond à **F ≈ 0,65** : les dégâts alliés de la sim sont ~35 % trop forts sur CE nœud (les nœuds 1 et 2, autres équipes, collent à F ≈ 1). Compatible avec des builds plus faibles chez le joueur sur ces quatre personnages (Hysilens, Kafka, Ruan Mei, Dan Heng • PT), à confirmer par un réimport HoYoLAB (niveaux, relique, cônes). Aucun multiplicateur ajouté au code.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
