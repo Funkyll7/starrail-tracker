@@ -4594,7 +4594,7 @@ function hysEtats(s, hy, cibles, technique = false) {
   // état, qui coexiste avec la première (texte du jeu) → jusqu'à 8 instances par ennemi.
   for (const c of cibles) {
     const libres = ETATS_HYS.filter(([k]) => !s.dots[cleDot(`hys:${k}`, c)]);
-    const [k, el] = libres.length ? libres[0] : ETATS_HYS[(s.hysTour = ((s.hysTour || 0) + 1) % 4)];
+    const [k, el] = s.choice(libres.length ? libres : ETATS_HYS); // Harscyline_00_DOT_MaskCheck + RandomConfig : tirage égal parmi les états absents (les 4 si aucun ne manque)
     // texte du jeu : Saignement = 20 % des PV max de l'ennemi, plafonné à 25 % de l'ATQ
     const pvMax = c && typeof c === "object" ? c.max : s.H;
     const mult = k === "saign" && pvMax ? Math.min(PJ(hy, "talent.mult", nv(hy, 0.25, "Talent")), (PJ(hy, "talent.valeur", 0.2) * pvMax) / hy.atk) : PJ(hy, "talent.mult", nv(hy, 0.25, "Talent"));
@@ -11756,6 +11756,12 @@ class Rencontre {
     if (e.transition && e.transition === this.cleAction()) return;
     if (this.partage && e !== this.partage && e.nom === this.partage.nom && this.partage.alive) { this.blesser(this.partage, d, sansPoints, interne, ela); return; }
     if (e.partageAvec && e.partageAvec.alive) { this.blesser(e.partageAvec, d, sansPoints, true, ela); return; }
+    if (e.bouclierSt > 0) {
+      const abs = Math.min(d, e.bouclierSt);
+      e.bouclierSt -= abs;
+      d -= abs;
+      if (!(d > 0)) return;
+    }
     const bar = e.bossData && e.bossData.barriere;
     if (bar) {
       if (!e.barriere && !e.barriereFaite && e.hp - d <= e.max * bar.seuil) {
@@ -11919,10 +11925,16 @@ class Rencontre {
       e.kafkaE1 = 0;
       e.epi = 0;
       if (e.chev) chevPhase(this.s, e);
-      if (e.bossData && e.bossData.peinture) {
-        // Murata, changement de phase (MMonster_W5_Painter_00_PhaseController) : Royaume supra-humain retiré PUIS ForceKill des invocations (ni DGT, ni PC).
-        for (const x of this.champ) if (x.alive && x.invocateur === e) { x.royaume = 0; x.alive = false; x.hp = 0; for (const [k, d] of Object.entries(this.s.dots)) if (d.ennemi === x) delete this.s.dots[k]; }
+      if (e.d.tueInvocPhase && !e.chev) {
+        // ForceKill des invocations sur OnLimboWaitHeal (tools/extraire_morts_phase.py) : ni DGT, ni PC, ni énergie. Murata retire d'abord le Royaume.
+        for (const x of this.champ) {
+          if (!x.alive || x.invocateur !== e || x.partageAvec) continue;
+          x.royaume = 0; x.alive = false; x.hp = 0;
+          if (x.devore) finDevoration(this.s, x, null);
+          for (const [k, d] of Object.entries(this.s.dots)) if (d.ennemi === x) delete this.s.dots[k];
+        }
         this.champ = this.champ.filter((x) => x.alive);
+        this.cible = null;
       }
       if (this.pa && this.pa.ecailles) e.ecailles = this.pa.ecailles.n; // Écailles réinitialisées au changement de phase
       this.s.say(`${e.nom} : phase ${e.phase}`);
@@ -12148,8 +12160,8 @@ function installerRencontre(s, cfg) {
 
 /** DGT d'une frappe sur un ennemi de la rencontre (formules du jeu). */
 /** Mesure (tools/mesure/sources.mjs) : dégâts bruts cumulés par source, « perso | type | élément », dans globalThis.SOURCES. */
-function noterSource(x, d, s, e) {
-  if (globalThis.SUIVI) globalThis.SUIVI.push([s.t, x.owner ? x.owner.name : "?", x.kind, x.elem, e.nom, d, e.broken ? 1 : 0]);
+function noterSource(x, d, s, e, partBoss = 0) {
+  if (globalThis.SUIVI) globalThis.SUIVI.push([s.t, x.owner ? x.owner.name : "?", x.kind, x.elem, e.nom, d, e.broken ? 1 : 0, partBoss]);
   const k = `${x.owner ? x.owner.name : "?"} | ${x.kind || "?"} | ${x.elem || "?"}`;
   const o = (globalThis.SOURCES[k] ||= { n: 0, d: 0 });
   o.n += 1;
@@ -12176,6 +12188,7 @@ function encCoup(s, x) {
   if (enc.cdUlt && x.kind === "ult" && x.crit > 1) x = { ...x, crit: x.crit + enc.cdUlt }; // DGT CRIT de l'ultime
   // Épiphanie du Cygne noir (version renforcée) : DGT subis +25 % par l'ennemi qui la porte, tous les DGT.
   const bsR = s.bsEpiTous && e.epi > 0 ? 0.25 : 0;
+  const ames = enc.chevBoss && enc.chevBoss.chev.ames ? enc.chevBoss.chev.ames * enc.chevBoss.chev.cfg.ames.dgt : 0; // Renforcement de l'âme
   // Ferveur combative (Fiction pure « Fever ») : DGT subis +50 % (catégorie « vulnérabilité », additive avec les autres) ;
   // Délire / Fan de devinettes : DGT infligés +50 % (catégorie « bonus de DGT », additive, sans effet sur les comidégâts) ;
   // Euphorie : comidégâts subis +30 % (vulnérabilité).
@@ -12187,7 +12200,7 @@ function encCoup(s, x) {
   }
   const va = vulnRencontre(enc, e); // « DGT subis » propres à l'ennemi (Rupture du boss, Frénésie) : même catégorie que les autres vulnérabilités
   const vTot = x.vuln + bsR + vFev;
-  let d = x.base * x.m * (x.dmg + (x.ela ? 0 : bonusMode) + bonusRoi + dFev) * x.crit * defm * resm * (x.vuln + bsR + vFev + va) * brm * x.over * x.tru * x.extra_mult * (x.o.extra2 || 1) * mitig;
+  let d = x.base * x.m * (x.dmg + (x.ela ? 0 : bonusMode) + bonusRoi + dFev + (x.ela ? 0 : ames)) * x.crit * defm * resm * (x.vuln + bsR + vFev + va) * brm * x.over * x.tru * x.extra_mult * (x.o.extra2 || 1) * mitig;
   d *= facteurEnnemi(enc, e);
   // Chevalier d'argent : DamageSplit (20 % sur la statue, 80 % au Chevalier), retiré tant que la statue est en Rupture.
   // DoT compris : OnBeforeBeingHitAll se déclenche aussi pour les DGT sur la durée (d'autres capacités du jeu y filtrent
@@ -12234,7 +12247,7 @@ function encCoup(s, x) {
     } else if (faible) {
       e.tough -= x.tg * x.brkEff;
       if (e.tough <= 0) {
-        if (globalThis.SOURCES) noterSource(x, d + partBoss, s, e);
+        if (globalThis.SOURCES) noterSource(x, d + partBoss, s, e, partBoss);
         enc.blesser(e, d, false, false, !!x.ela);
         if (partBoss > 0 && cb.alive) enc.blesser(cb, partBoss, false, true, !!x.ela);
         if (e.alive) enc.casser(e, x.owner, x.elem);
@@ -12242,7 +12255,7 @@ function encCoup(s, x) {
       }
     }
   }
-  if (globalThis.SOURCES) noterSource(x, d + partBoss, s, e);
+  if (globalThis.SOURCES) noterSource(x, d + partBoss, s, e, partBoss);
   enc.blesser(e, d, false, false, !!x.ela);
   if (partBoss > 0 && cb.alive) enc.blesser(cb, partBoss, false, true, !!x.ela);
   return d + partBoss;
@@ -12265,8 +12278,14 @@ function chevCible(enc, boss) {
   const bossOk = v.includes(boss);
   // Châtiment du bouclier (Skill15) : chaque statue du Bouclier provoque un allié (MCommon_CTRL_Taunt_ArgentiTotem_02_IF,
   // TargetSelectRestrict = la statue) ; « attaquez le boss après avoir éliminé l'unité qui vous provoque ».
-  const prov = ch.provoc ? statues.filter((x) => x.nom === ch.cfg.statues.bouclier) : [];
-  if (prov.length) { prov.sort((a, b) => a.hp - b.hp); return prov[0]; }
+  // Skill15_IF : statue 1 → allié en position 1, etc. ; un allié dont la statue est tombée est libre.
+  const prov = globalThis.SANS_PROVOC ? [] : statues.filter((x) => x.provoque);
+  if (prov.length) {
+    const a = enc.s.acteur;
+    const nom = a ? (a.mem && a.owner ? a.owner.name : a.name) : null;
+    const sienne = prov.find((x) => x.provoque === nom);
+    if (sienne) return sienne;
+  }
   if (bossOk && !(ch.protege && statues.length)) return boss;
   if (!statues.length) return bossOk ? boss : null;
   const elems = new Set(enc.s.allies.filter((a) => a.alive && !a.parti && !a.mem).map((a) => a.elem).filter(Boolean));
@@ -12329,6 +12348,7 @@ function chevPhase(s, e) {
 /** Une statue tombe : moins de 5 ennemis vivants → la Protection est retirée. */
 function chevStatueMorte(enc, st) {
   const ch = st.invocateur.chev;
+  if (st.ame && st.nom !== ch.cfg.statues.honneur) ch.ames = (ch.ames || 0) + 1; // Renforcement de l'âme : toute l'équipe +5 % de DGT par statue (« L'Honneur » porte Power_Mute)
   if (nbVivants(enc) < ch.cfg.protection.vivants) ch.protege = false;
   enc.cible = null;
 }
@@ -12374,6 +12394,31 @@ function chevInvoquer(s, e, genre, skill) {
   s.say(`${e.nom} : ${n} statue(s) invoquée(s) (${nom})`);
 }
 
+/** Sortie de Rupture d'une statue (DispelStatus Break) : robustesse rétablie, partage des DGT de nouveau actif. */
+function chevSortieRupture(st) {
+  if (!st.broken) return;
+  st.broken = false;
+  st.tough = st.toughMax;
+}
+
+/** Âme libérée (MMonster_W2_Argenti_00_IF_Power) : posée sur une statue, elle dissipe aussi sa Rupture (OnStack). */
+function chevAme(st) {
+  st.ame = true;
+  chevSortieRupture(st);
+}
+
+/** PowerAdd : autant de statues que MDF_IF_BOSS_AllPowerFlag (1 en phase 1, +3 en phase 2), celles dont l'action est la plus lointaine d'abord. */
+function chevAmes(s, e) {
+  const c = e.chev.cfg.ames;
+  const l = statuesDe(s.enc, e).filter((x) => !x.ame).sort((a, b) => b.av - a.av);
+  for (const st of l.slice(0, e.phase >= 2 ? c.phase2 : c.phase1)) chevAme(st);
+}
+
+/** Diadème de protection (statue du Bouclier) : bouclier de 15 % de ses PV max, 25 % avec Âme libérée ; Stacking Replace. */
+function chevBouclier(st, cf) {
+  st.bouclierSt = st.max * (st.ame ? cf.diademe.ame : cf.diademe.base);
+}
+
 /** Capacité du Chevalier. */
 function chevCapacite(s, e, c, CAP) {
   const ch = e.chev;
@@ -12386,34 +12431,48 @@ function chevCapacite(s, e, c, CAP) {
       chevInvoquer(s, e, "lance", "Skill11");
       ch.etat = "defense";
       ch.protege = nbVivants(enc) === cf.protection.vivants; // MMonster_W2_Argenti_00_IF_Protect
+      chevAmes(s, e);
       return;
     case "Skill12":
       chevInvoquer(s, e, "bouclier", "Skill12");
+      ch.premiereEpee = true;
+      chevAmes(s, e);
       ch.etat = "attaque";
       return;
     case "Skill13":
       chevInvoquer(s, e, "honneur", "Skill13");
+      ch.premiereEpee = true;
+      for (const st of statuesDe(enc, e)) chevAme(st); // PowerAddMax : toutes les statues
       ch.etat = "ultra";
       return;
     case "Skill14":
+      // Skill14_IF_Phase02 : AssistSkill01 de chaque statue de la Lance → DispelStatus [STAT_CTRL, DisableAction, Break] : elle sort de Rupture (partage rétabli par OnListenEndBreak).
+      for (const st of statuesDe(enc, e)) if (st.nom === cf.statues.lance) chevSortieRupture(st);
+      if (ch.premiereEpee) ch.premiereEpee = false; else chevAmes(s, e); // Sword_FirstFlag
       tous(c.nom, (cf.balayage.coups * c.params[0]) / cf.balayage.diviseur, c.energie);
       return;
     case "Skill15": {
-      // Châtiment du bouclier : chaque statue du Bouclier prend la faiblesse de sa cible.
+      // Châtiment du bouclier : la statue n° i provoque l'allié en position i, prend la faiblesse de son élément et se protège (Diadème de protection).
       const al = s.allies.filter((a) => a.alive && !a.parti && !a.mem && a.elem);
+      let i = 0;
       for (const st of statuesDe(enc, e)) {
         if (st.nom !== cf.statues.bouclier || !al.length) continue;
-        const el = al[Math.floor(s.rand() * al.length)].elem;
-        st.faibles = new Set([el]);
+        const a = al[i] || al[Math.floor(s.rand() * al.length)];
+        i += 1;
+        st.faibles = new Set([a.elem]);
         st.res = { ...(st.d.res || {}) };
-        st.res[el] = (st.res[el] || 0) + cf.statues.resFaiblesse;
+        st.res[a.elem] = (st.res[a.elem] || 0) + cf.statues.resFaiblesse;
+        st.provoque = a.name;
+        chevBouclier(st, cf);
       }
-      if (!globalThis.SANS_PROVOC) ch.provoc = true;
+      enc.cible = null;
       s.say(`${e.nom} : ${c.nom}`);
       return;
     }
     case "Skill16":
       ch.etat = null;
+      chevTuerStatues(enc, e); // Monster_W2_Argenti_00_Skill16_IF_Phase02 : ForceKill @AllTeammate (sans récompense de mise à mort)
+      ch.protege = false;
       s.say(`${e.nom} : ${c.nom}`);
       return;
     case "Skill09":
@@ -12868,6 +12927,16 @@ function jouerCapacite(s, e, c) {
   if (e.invocateur && e.invocateur.chev && e.nom === e.invocateur.chev.cfg.statues.honneur && /Couronne de lauriers/.test(c.texte || "")) {
     e.invocateur.chev.couronnes += 1; // Honneurs de la Reine rouge : 1 cumul de Couronne de lauriers au Chevalier
     s.say(`${e.nom} : Couronne de lauriers (${e.invocateur.chev.couronnes})`);
+    // ArgentiTotem_01_IF_Skill01_Phase02 : la statue se tue après avoir donné sa Couronne (ForceKill @Caster, sans récompense de mise à mort).
+    e.alive = false; e.hp = 0;
+    for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === e) delete s.dots[k];
+    s.enc.champ = s.enc.champ.filter((x) => x.alive);
+    chevStatueMorte(s.enc, e);
+    return;
+  }
+  if (e.invocateur && e.invocateur.chev && e.nom === e.invocateur.chev.cfg.statues.bouclier) {
+    chevBouclier(e, e.invocateur.chev.cfg); // Skill01_IF : Diadème de protection reposé
+    s.say(`${e.nom} : ${c.nom}`);
     return;
   }
   const sansDgt = (c) => e.canal && /(Bascule de l'état Canal de récréation à l'état Canal de cours|Fait passer [^.]*en état de Canal de cours)/i.test(c.texte || "");

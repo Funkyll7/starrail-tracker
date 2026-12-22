@@ -1980,6 +1980,17 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
   Guide de la putréfaction : essai de K = 5 avec un retrait de Bulle par Souffle, sans suite (chaque Souffle le faisait déjà) ; K = 12 reste calé à la main. La partie record de 1 151 AV sort de la tolérance d'1 AV et est inscrite en `ecartConnu` ; tolérance non modifiée.
   Contrôle par un agent ne voyant que les résultats : (a) **Chaos, le total juste à 1,2 vient d'erreurs qui se compensent** (2 / 1 / 9 pour 2 / 3 / 7, soit 4 cycles d'erreur ; à 1,5 : 2 / 1 / 7, 2 cycles d'erreur pour un total de 10) ; aucun facteur n'est donc validé nœud par nœud ; (b) aucun facteur ne convient à la fois aux quatre combats de l'Arbitrage ; (c) le Chevalier (731 AV) s'est éloigné du réel depuis la 1.110.0 (987 AV, autre compte) ; (d) à filmer en jeu : un combat de Phaénon avec l'AV affichée pendant les 8 tours de Khaslana (sim : ~140 AV par transformation) ; (e) Roi : `runsReelles` dit 1er cycle, d'autres notes 2 cycles, à confirmer par le joueur.
 
+- **2026-12-22 (1.113.2 — Chevalier d'argent : statues selon les fichiers)** — Sources : `Monster_W2_Argenti_00_Ability_IF` / `_IFEX`, `Monster_W2_ArgentiTotem_00_Ability_IF`, `Avatar_Harscyline_00_Ability`.
+  1. **Âme retrouvée** (Skill16) tue toutes les anciennes statues : les 4 suivantes entrent enfin.
+  2. **Balayage de la lance** (Skill14) sort les statues de la Lance de leur Rupture (DispelStatus Break).
+  3. **Châtiment du bouclier** (Skill15) : la statue n° i provoque l'allié en position i et prend la faiblesse de son élément (avant : élément au hasard, toute l'équipe sur la même statue) ; bouclier de 15 % des PV max (25 % avec Âme libérée).
+  4. **Âme libérée** : 1 statue renforcée en phase 1, 4 en phase 2 ; la tuer donne +5 % de DGT à l'équipe, cumulable.
+  5. **« L'Honneur »** se tue après avoir donné sa Couronne de lauriers.
+  6. **Hysilens** : l'état appliqué est tiré au hasard parmi ceux qui manquent (avant : ordre fixe).
+  7. **Changement de phase** : les boss dont le fichier l'ordonne tuent leurs invocations (`tueInvocPhase`, posé par `tools/extraire_morts_phase.py`) ; avant, seule Murata le faisait.
+  Effet à F = 1 (48 graines) : Chevalier 731 → 840 AV pour 1 291 réels ; la suite des évènements suit la vidéo, l'équipe reste trop rapide (≈ 1,4 fois en phase 2). Arbitrage II 50 → 83 % de victoires (12 graines) ; Chaos, Fiction et Ombre nœuds 1-2 inchangés. Facteurs inchangés.
+  Nouvel outil : `tools/mesure/chevparts.mjs` (dégâts directs, partagés et subis par les statues ; `T0`, `T1`, `N`, `BUFF`). Attention : `chevlog.mjs` avec `SOURCES` additionne les trois bénédictions.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

@@ -48,12 +48,12 @@ Ils utilisent des identifiants de personnages en **slug** (`ruanmei` ≠ `rmc`, 
 - `pfreel2.mjs <F>` : Fiction pure ; `calarb.mjs` : Arbitrage ; `calroi.mjs`, `mocreel.mjs`, `ombrereel.mjs` : autres modes.
 (Certains chemins `/tmp` dans ces scripts sont à adapter ; les workflows de test navigateur utilisent Playwright + `python3 -m http.server 8765`.)
 
-## État du simulateur (2026-12-22, version 1.113.1)
+## État du simulateur (2026-12-22, version 1.113.2)
 Les ennemis jouent deux actions par tour quand le jeu le dit (`actions` dans `ennemis.json`). Mesures par nœud : dernière entrée de `calage.json` `historique`. Liste vivante : `PROJET.md` § 8 bis.
 Ouvert :
 1. Fiction pure : facteur 2,2 inexpliqué ; l'écart dépend de l'équipe (à F = 1 : Castorice 8 000 pour 21 520, Acheron 18 784 pour 30 120, Louve d'argent 34 583 pour 40 000). À confirmer en jeu : PV affichés d'un ennemi (sim : Hoplite vague 1 = 227 610, Gepard vague 3 ≈ 62,1 M).
-2. Ombre nœud 3 (Chevalier 302401304) : 731 AV en sim contre 1 291 en jeu ; première Rupture à ~232 AV contre ~490. Vidéo réelle dans `calage.json` `runsReelles`.
+2. Ombre nœud 3 (Chevalier 302401304) : 840 AV en sim contre 1 291 en jeu ; première Rupture à ~416 AV contre ~490, équipe ≈ 1,4 fois trop rapide en phase 2. À confirmer en jeu : PV affichés du boss (sim : 13,2 M par phase). Vidéo réelle dans `calage.json` `runsReelles`.
 3. Ombre nœud 2 (Guide) : modèle dédié `ombreGuide` calé à la main (K = 12), indépendant du facteur ; à remplacer par le moteur commun.
-4. Arbitrage à F = 1 : II gagné une fois sur deux, III perdu (74 %), Roi 4 cycles pour 2. Piste : Yabuli (`MCommon_Monster_Floating_DamageReduceController`), renforts.
+4. Arbitrage à F = 1 : II gagné à 83 % en 5 cycles, III perdu (74 %), Roi 4 cycles pour 2. Piste : Yabuli (`MCommon_Monster_Floating_DamageReduceController`), renforts.
 5. Hoolay (Chaos 1036) : 11 cycles pour 7 avec Phaénon ; la règle de Calcinâme n'explique pas l'écart.
 Côté propriétaire : redéployer `clever-function` (import des étoiles Arbitrage), réimporter son compte via HoYoLAB.

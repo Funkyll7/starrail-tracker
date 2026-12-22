@@ -422,20 +422,14 @@
     "diviseur": 16,
     "source": "jeu : Skill14_IF_Phase02 : 4 passages sur toute l'équipe, DamagePercentage = Skill14[0] (10) / 16 par frappe, soit 250 % d'ATQ par allié."
    },
-   "destin": {
+   "ames": {"phase1": 1, "phase2": 4, "dgt": 0.05, "source": "jeu : MMonster_W2_Argenti_IF_EX_PowerController (IFEX) : AllPowerFlag +1 au début, +3 en phase 2 ; Skill17 Âme libérée [0,05, 0,1] = MDF_LightPowerUp / MDF_DamageAddedRatio (Config_IF, ReadInfo) : statue renforcée tuée → DGT de toute l'équipe +5 %, cumulable."}, "diademe": {"base": 0.15, "ame": 0.25, "source": "jeu : ArgentiTotem_02 Skill01 [0,15, 0,25] × PV max de la statue."}, "destin": {
     "base": 3.2,
     "parCouronne": 1,
     "source": "jeu : Skill10 Destin inéluctable [3,2, 1] : 320 % d'ATQ à toute l'équipe + 100 % par cumul de Couronne de lauriers (posé au Chevalier par chaque statue de l'Honneur à son tour)."
    },
    "ia": "Monster_W2_Argenti_00_AI_IF.json (tableau lu fichier par fichier : AIFlag / SAIFlag, OneMore ; Rupture : AIFlag = 1 et SAIFlag 2 ↔ 1 ; changement de phase : AIFlag = 1, SAIFlag = 3 ; SkillP02 [0,2] : première action à 20 % de la jauge)",
    "premiereAction": 0.2,
-   "nonSimule": [
-    "Âme libérée / Âme retrouvée (bonus de DGT +5 % par statue éliminée avec Âme libérée, nombre de statues renforcées : valeurs de MDF_AllPowerFlag non fournies)",
-    "bonus de DÉF de la Protection (valeur absente)",
-    "Bouclier posé par les statues du Bouclier (Diadème de protection)",
-    "DGT sur la durée sur les statues (le partage ne s'applique qu'aux coups)",
-    "ATQ de suivi des statues de la Lance à la mort (Amour du destin fatal) et BonusATQ d'AttackState"
-   ]
+   "nonSimule": ["bonus de DGT du Chevalier quand il récupère des Âmes libérées (Skill16 [0,08], 1 tour) et des statues renforcées (+10 %)", "bonus de DÉF de la Protection (valeur absente des fichiers)", "bouclier de 10 % des PV max donné à toute l'équipe par une statue du Bouclier tuée (Imitation de désir insatiable)", "effet du bouclier des statues sur leur robustesse (SetResilience, sens non établi)", "ATQ de suivi des statues de la Lance à la mort (Amour du destin fatal) et BonusATQ d'AttackState"]
   },
   "aRelever": [
    "Réduction de DGT de Fureur chevaleresque",

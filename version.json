@@ -1,10 +1,17 @@
 {
-  "version": "1.113.1",
+  "version": "1.113.2",
   "date": "2026-12-22",
   "notes": [
-    "Technique de Castorice conforme au jeu : Aile du néant arrive dès le début du combat"
+    "Chevalier d'argent : statues, provocation et Âmes libérées selon les fichiers du jeu ; invocations tuées au changement de phase"
   ],
   "historique": [
+    {
+      "version": "1.113.2",
+      "date": "2026-12-22",
+      "notes": [
+        "Chevalier d'argent : statues, provocation et Âmes libérées selon les fichiers du jeu ; invocations tuées au changement de phase"
+      ]
+    },
     {
       "version": "1.113.1",
       "date": "2026-12-22",

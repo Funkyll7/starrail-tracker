@@ -130,6 +130,24 @@
     "arbitrage": 1.5
    },
    "reste": "Le nœud 2 de l'Ombre (Guide de la putréfaction) passe par le modèle dédié ombreGuide : il ignore F et son K = 12 est calé sur les parties réelles, son accord ne prouve donc rien. Le total du Chaos est juste mais pas sa répartition (Hoolay trop lent, nœuds 1 et 2 trop rapides). Le facteur de la Fiction monte : le hausser corrige le total, pas la cause."
+  },
+  {
+   "date": "2026-12-22",
+   "mode": "ombre",
+   "constat": "1.113.2, F = 1, 48 graines, compte du joueur. Chevalier d'argent (nœud 3) : 840 AV et 3 171 points (réel 1 291 AV, 2 709 points), contre 731 AV en 1.113.1. Déroulé d'une graine face à la vidéo : statues du Bouclier à 231 AV (réel ~275), provocation finie à 382 (réel ~430), Rupture du boss à 416 (réel ~490), phase 1 finie à 470 (réel 714-729), phase 2 en ~380 AV (réel 538). Autres modes inchangés, sauf Arbitrage II (83 % de victoires en 5 cycles, contre 50 % en 6).",
+   "avant": {
+    "ombre": 1.0,
+    "chaos": 1.2,
+    "fiction": 2.2,
+    "arbitrage": 1.5
+   },
+   "apres": {
+    "ombre": 1.0,
+    "chaos": 1.2,
+    "fiction": 2.2,
+    "arbitrage": 1.5
+   },
+   "reste": "L'équipe reste environ 1,4 fois trop rapide en phase 2 et avant la première Rupture encore plus (première Lance tuée à 33 AV contre ~214). ATQ, bonus de DGT, DÉF ignorée et explosions de DoT de Hysilens et Kafka relus dans les textes et fichiers : pas d'erreur trouvée. PV affichés du boss non vérifiés en jeu (sim : 13 198 637 par phase)."
   }
  ],
  "runsReelles": [

@@ -12,7 +12,7 @@ Faire coller le simulateur de modes de fin de jeu (Chaos, Fiction pure, Ombre ap
 - Version 1.111.5 poussée sur `main`, `npm test` à 0 échec.
 - Calage : ombre 1,05 ; chaos 1,25 ; **fiction 1,0** (résolu) ; arbitrage 1,5.
 - Fiction pure : total sim ≈ 104 000 contre 91 640 réels (Castorice 21 785 contre 21 520 ; Acheron plafonne à 40 000 contre 30 120).
-- Ombre nœud 3 (Chevalier d'argent) : sim 644 AV contre 1 291 réels ; le réel correspond à F ≈ 0,65.
+- Ombre nœud 3 (Chevalier d'argent) : 840 AV en sim (1.113.2, F = 1) contre 1 291 réels ; la suite des évènements suit la vidéo, l'équipe est ≈ 1,4 fois trop rapide (voir PROJET.md, 1.113.2).
 - Arbitrage : Cav I 3 cycles (réel ≤ 2), Cav II 5 (OK), Cav III perdu (réel gagné), Roi non mesuré.
 
 ## 3. Fichiers en cours / à connaître
