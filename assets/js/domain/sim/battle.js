@@ -11536,7 +11536,10 @@ class Rencontre {
     // Fiction pure : FantasticStory_Wave_Ability_0001 (StageInfiniteWaveConfig.ParamList = [ATQ, PV]) : MFantasticStory_Wave_Ability_0001_Enemy
     // applique AttackAddedRatio = ParamList[0] et HPAddedRatio = ParamList[1] à chaque ennemi sélectionnable de la vague (donc pas à l'Agrégat fictif).
     const vi = this.mode === "fiction" && this.cfg.vaguesInfo && this.cfg.vaguesInfo[Math.max(0, this.iVague)];
-    if (vi && vi.pv !== undefined && !(this.iVague === 0 && RANGS_ELITE.has(e.d.rang))) {
+    this._kb = (this._kb || 0) + 1;
+    const kb = globalThis.KBUF ?? 'alea';
+    const kbOk = kb !== 'alea' && (kb === 'tous' || ((this._kb * 0.6180339887) % 1) < Number(kb));
+    if (vi && vi.pv !== undefined && kbOk && !(this.iVague === 0 && RANGS_ELITE.has(e.d.rang))) {
       e.max *= 1 + vi.pv * (globalThis.KPV ?? 1);
       e.hp = e.max;
       e.atq *= 1 + vi.atq;
@@ -11623,7 +11626,21 @@ class Rencontre {
       e.av = e.chev ? (e.chev.cfg.premiereAction * 10000) / e.spd : (10000 / e.spd) * (e.d.delaiInitial || 1); // Chevalier : SetActionDelay SkillP02[0]
       this.champ.push(e);
       if (e.bossData && e.bossData.membres && e.d.invocations) this.membres(e);
+      if ((globalThis.KBUF ?? 'alea') === 'alea') this.buffAleaVague();
     }
+  }
+
+  /** FantasticStory_Wave_Ability_0001 : Retarget AllDarkTeam ByRandom -> un seul ennemi tiré au hasard reçoit le bonus (idempotent par ennemi). */
+  buffAleaVague() {
+    const vi = this.mode === 'fiction' && this.cfg.vaguesInfo && this.cfg.vaguesInfo[Math.max(0, this.iVague)];
+    if (!vi || vi.pv === undefined) return;
+    const cand = this.champ.filter((x) => x.alive && !x.invocation && !x.elite);
+    if (!cand.length) return;
+    const x = cand[Math.floor(this.s.rand() * cand.length)];
+    if (x._buffVague) return;
+    x._buffVague = true;
+    const f = 1 + vi.pv;
+    x.max *= f; x.hp *= f; x.atq *= 1 + vi.atq;
   }
 
   /**

@@ -6,7 +6,7 @@
  "parMode": {
   "ombre": 1.05,
   "chaos": 1.25,
-  "fiction": 2.3,
+  "fiction": 1.0,
   "arbitrage": 1.5
  },
  "historique": [
@@ -96,6 +96,14 @@
    "date": "2026-12-18",
    "mode": "fiction",
    "constat": "Sensibilité aux PV de vague (StageInfiniteWaveConfig +4 / +9 / +42 au nœud 4), F = 1, 12 graines : bonus ignoré = 120 000 (tout plafonne) ; ×(1 + PV) = 58 662 (6 400 / 20 510 / 31 752) ; ×(1 + 0,3 × PV) = 95 958 (24 000 / 31 958 / 40 000) pour 91 640 réels (21 520 / 30 120 / 40 000). Le facteur 2,3 compense probablement un mauvais calcul du bonus de PV (ou un déficit de DGT équivalent) ; non modifié faute de preuve dans les fichiers (Config/ConfigAbility/BattleEvent absent du disque). Facteur gardé à 2,3. Crochet de test : globalThis.KPV (1 par défaut)."
+  },
+  {
+   "date": "2026-12-22",
+   "mode": "fiction",
+   "constat": "CAUSE TROUVÉE (fichier du jeu BattleEvent/FantasticStory_Wave_Ability.json, lu via le clone git) : MFantasticStory_Wave_Ability_0001 fait Retarget AllDarkTeam ByRandom -> le bonus HPAddedRatio / AttackAddedRatio (StageInfiniteWaveConfig) ne s'applique qu'à UN ennemi tiré au hasard, à la création de la vague puis à chaque entrée d'ennemi (OnWaveMonster) ; la sim buffait tous les ennemis. Modèle littéral (buffAleaVague, par défaut) : F = 1, 12 graines : 103 244 (Castorice 23 244 contre 21 520 réels ; les deux autres plafonnent à 40 000). Avant : 58 662 avec F = 2,3 requis.",
+   "avant": 2.3,
+   "apres": 1.0,
+   "reste": "OnListenInsertAbilityFinish (un tirage de plus après chaque capacité insérée : ultimes, suivis) non modélisé -> sim probablement un peu trop faible en PV ; ennemis à plafond 40 000 non discriminants."
   }
  ],
  "runsReelles": [
