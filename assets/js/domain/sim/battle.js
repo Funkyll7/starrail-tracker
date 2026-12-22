@@ -11537,7 +11537,7 @@ class Rencontre {
     // applique AttackAddedRatio = ParamList[0] et HPAddedRatio = ParamList[1] à chaque ennemi sélectionnable de la vague (donc pas à l'Agrégat fictif).
     const vi = this.mode === "fiction" && this.cfg.vaguesInfo && this.cfg.vaguesInfo[Math.max(0, this.iVague)];
     if (vi && vi.pv !== undefined && !(this.iVague === 0 && RANGS_ELITE.has(e.d.rang))) {
-      e.max *= 1 + vi.pv;
+      e.max *= 1 + vi.pv * (globalThis.KPV ?? 1);
       e.hp = e.max;
       e.atq *= 1 + vi.atq;
     }

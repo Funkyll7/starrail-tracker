@@ -91,6 +91,11 @@
    "de": 1.1,
    "a": 1.05,
    "raison": "Chevalier d'argent (nœud 3 de 3022) : les 80 % de DGT partagés vers le Chevalier subissent maintenant ses propres atténuations (Protection inébranlable −50 % hors Rupture, +100 % en Rupture, état de défense, Égide, Frénésie). Hysilens / Kafka / Pionnier Souvenir (rmc, ancienne mesure faite par erreur avec ce personnage au lieu de Ruan Mei = ruanmei) / Dan Heng • PT à F = 1, 12 graines : 1 306 AV et 2 672 pts (réel 1 291 AV, 2 709 pts) contre 987 AV / 3 050 pts avant ; phase 1 vue à ≈ 754 AV (réel 714), plateau puis chute après la Rupture compatibles avec la vidéo. Moyenne des rapports réel / sim sur les 5 runs d'Ombre connues (nœud 1 1,14, nœud 2 1,06 / 1,08 / 0,94, nœud 3 1,01) ≈ 1,05. Châtiment du bouclier : provocation des alliés par les statues du Bouclier ajoutée (sans effet sur ce nœud : la Rupture précède le Bouclier)."
+  },
+  {
+   "date": "2026-12-18",
+   "mode": "fiction",
+   "constat": "Sensibilité aux PV de vague (StageInfiniteWaveConfig +4 / +9 / +42 au nœud 4), F = 1, 12 graines : bonus ignoré = 120 000 (tout plafonne) ; ×(1 + PV) = 58 662 (6 400 / 20 510 / 31 752) ; ×(1 + 0,3 × PV) = 95 958 (24 000 / 31 958 / 40 000) pour 91 640 réels (21 520 / 30 120 / 40 000). Le facteur 2,3 compense probablement un mauvais calcul du bonus de PV (ou un déficit de DGT équivalent) ; non modifié faute de preuve dans les fichiers (Config/ConfigAbility/BattleEvent absent du disque). Facteur gardé à 2,3. Crochet de test : globalThis.KPV (1 par défaut)."
   }
  ],
  "runsReelles": [

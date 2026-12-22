@@ -2,7 +2,7 @@
  "id": "fiction",
  "nom": "Fiction pure",
  "maj": "2026-12-17",
- "resume": "Fiction pure « Fiction devenue réalité » (2028, type Fever, nœud 4 stellaire = 3 nœuds de 40 000 points au plus, 4 cycles chacun). Revue du 2026-12-17 contre les tables 4.7 : vagues, renforts (PV / ATQ de vague), valeur de Panache, Trêve (15 x 3,5, cible aléatoire à chaque instance), seuil et durée de la Ferveur (100 ; BattleEvent de 100 VA) lus dans les configs et passés à exact. Reste un écart global de DGT (F = 2,3 pour retrouver 91 640 points) non expliqué par une règle du mode.",
+ "resume": "Fiction pure « Fiction devenue réalité » (2028, type Fever, nœud 4 stellaire = 3 nœuds de 40 000 points au plus, 4 cycles chacun). Revue du 2026-12-17 contre les tables 4.7 : vagues, renforts (PV / ATQ de vague), valeur de Panache, Trêve (15 x 3,5, cible aléatoire à chaque instance), seuil et durée de la Ferveur (100 ; BattleEvent de 100 VA) lus dans les configs et passés à exact. Reste un écart global de DGT (F = 2,3 pour retrouver 91 640 points) non expliqué par une règle du mode. Mesure du 2026-12-18 (F = 1, 12 graines, script de calage Fiction pure) : sans PV de vague les trois équipes plafonnent à 40 000 ; avec +4 / +9 / +42 appliqués en ×(1 + PV) : 6 400 / 20 510 / 31 752 = 58 662 ; en ×(1 + 0,3 × PV) : 95 958 (24 000 / 31 958 / 40 000) pour 91 640 réels. Le déficit de ×2,3 se comporte donc comme une surestimation des PV de vague (×0,3 sur le bonus) plutôt que comme un déficit de DGT, mais la lecture de MFantasticStory_Wave_Ability_0001 (fichier absent du disque, non vérifiable hors ligne) doit confirmer le calcul de HPAddedRatio avant de changer le modèle.",
  "capacites": [
   {
    "cle": "cycles",
