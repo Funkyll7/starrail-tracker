@@ -2015,3 +2015,5 @@ Pour les tests, les variantes passaient par des drapeaux globaux, ensuite retir�
   vérifiés ; plusieurs effets sont simplifiés (champ `approx` du catalogue).
 - Politique de jeu fixe (ultime dès que prêt, cibles fixes) : d'où le garde-fou
   « timing ».
+
+- 2026-12-22 (Arbitrage, aucun changement de code ni de calage) : F arbitrage reste 1,5. Mesure à F=1 (6 graines) : Cav I 3 cycles (réel ≤2), Cav II 5 (OK), Cav III perdu à 75 % (réel gagné en 5). « Chaos en milieu de partie » (BattleEvent 30502/30503 [0,5 ; 7 ; 4 ; 0,5]) et ratios PV InfiniteEliteGroup déjà conformes. Cav I : Yabuli dure ≈450 AV en sim (barrière 1 de 140 à 297 AV, phase 2 à 349, barrière 2 454→543) ; reste à relever la condition de MCommon_Monster_Floating_DamageReduceController (PassiveSkill04 [0,3 ; 0,2 ; 0,98 ; 1]) et l'effet exact des comidégâts sur la barrière. Cav III : vague 1 vidée à 454 AV, vague 2 (Personnel bananacadémique) n'en perd que 30 % en 200 AV : DPS agrégé ≈1,45× trop bas, source non identifiée. BattleEvent 60061 (ParamList [0,08 ; 0,3 ; 8 ; 0 ; 0,3], Asat Pramad) non branché : lien avec « Joie suprême » non prouvé. Hash 696029444 toujours non résolu.

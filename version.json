@@ -1,10 +1,17 @@
 {
-  "version": "1.111.1",
+  "version": "1.111.2",
   "date": "2026-12-22",
   "notes": [
-    "Fiction pure : tirage de bonus de vague après chaque ultime; sources Hoolay confirmées"
+    "Notes Arbitrage : mesures et pistes (contrôleur de réduction flottante)"
   ],
   "historique": [
+    {
+      "version": "1.111.2",
+      "date": "2026-12-22",
+      "notes": [
+        "Notes Arbitrage : mesures et pistes (contrôleur de réduction flottante)"
+      ]
+    },
     {
       "version": "1.111.1",
       "date": "2026-12-22",
