@@ -1959,6 +1959,8 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 
 - **2026-12-22 (Chevalier nœud 3 : sensibilité aux dégâts)** — équipe Hysilens / Kafka / Ruan Mei (`ruanmei`) / Dan Heng • PT, 12 graines, facteur de dégâts F : F = 1 → ~644 AV ; 0,6 → 1 358 AV ; 0,5 → 1 480 ; 0,4 → 1 642. Le réel (1 291 AV, 2 709 pts) correspond à **F ≈ 0,65** : les dégâts alliés de la sim sont ~35 % trop forts sur CE nœud (les nœuds 1 et 2, autres équipes, collent à F ≈ 1). Compatible avec des builds plus faibles chez le joueur sur ces quatre personnages (Hysilens, Kafka, Ruan Mei, Dan Heng • PT), à confirmer par un réimport HoYoLAB (niveaux, relique, cônes). Aucun multiplicateur ajouté au code.
 
+- **2026-12-22 (setup Opus 5.6)** — ajout de `CLAUDE.md` (règles, procédure, carte du code, accès au clone git des données du jeu, état des écarts), `docs/prompt-opus-5.6.md` (message de démarrage pour un audit du projet) et `tools/mesure/` (scripts de mesure versionnés, hash.py/rh.py). Les 5 reels Instagram fournis n'ont pas pu être lus (robots Instagram + aucun navigateur connecté) : à intégrer dans `CLAUDE.md` si leurs légendes sont collées. Aucun changement de code.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
