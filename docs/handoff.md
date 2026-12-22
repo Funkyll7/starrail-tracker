@@ -17,11 +17,11 @@ Faire coller le simulateur de modes de fin de jeu (Chaos, Fiction pure, Ombre ap
 `assets/js/domain/sim/battle.js` (moteur ; `buffAleaVague`, modèle du Chevalier `chev*`, `encCoup`), `modes.js`, `data/modes/{calage,boss,fiction,arbitrage,ombre,chaos}.json`, `data/reference/revue/modes/*.json`, `PROJET.md` § 8 bis, `tools/mesure/*` (scripts de mesure ; ids en slug : `ruanmei` ≠ `rmc`).
 
 ## 4. Changements faits (cette phase, 1.110.x → 1.111.5)
-Chevalier : 80 % partagés avec les atténuations du boss, provocation du Bouclier (Skill15), calage ombre 1,1 → 1,05. Fiction pure : le bonus de vague (`FantasticStory_Wave_Ability_0001`, Retarget ByRandom) ne touche qu'un ennemi tiré au hasard + un tirage après chaque ultime ; calage 2,3 → 1,0. Hoolay : `vitParLoup` 0, sources confirmées (compte à rebours 105, avance 0,85). Hashs `BE_Index` / `BE_Count` résolus. Chronologie vidéo réelle du nœud 3 dans `calage.json` `runsReelles`. Setup : `CLAUDE.md`, `docs/`, `tools/mesure/`.
+Chevalier : 80 % partagés avec les atténuations du boss, provocation du Bouclier (Skill15), calage ombre 1,1 → 1,05. Fiction pure : le bonus de vague (`FantasticStory_Wave_Ability_0001`, Retarget ByRandom) ne touche qu'un ennemi tiré au hasard + un tirage après chaque ultime ; calage 2,3 → 1,0. [Corrigé en 1.112.0 : il touche TOUS les ennemis ; calage 2,0, écart encore inexpliqué.] Hoolay : `vitParLoup` 0, sources confirmées (compte à rebours 105, avance 0,85). Hashs `BE_Index` / `BE_Count` résolus. Chronologie vidéo réelle du nœud 3 dans `calage.json` `runsReelles`. Setup : `CLAUDE.md`, `docs/`, `tools/mesure/`.
 
 ## 5. Tentatives ratées (ne pas refaire)
 - Vitesse du boss Chevalier ×1,15 / ×1,3 : aucun effet sur la durée. Bouclier au 4ᵉ tour à la place de la Piété : combat plus court (pire).
-- Hash 696029444 (Phainon) : testé contre toutes les chaînes de Config + ExcelOutput (388 798) et ~47 000 noms `BE_*`/`MDF_*` : introuvable.
+- Hash 696029444 (Phainon) : résolu, c'est la fonction `max` (pas une variable) ; rien à changer dans la sim.
 - Avance 0,77 de Hoolay : les fichiers donnent `SkillP03` = [0 ; 0,15 ; 0,33] (P3 = index 2 = 0,33) ; le 0,77 du wiki n'est pas reproductible.
 - Mesures de l'Ombre faites avec `rmc` (Pionnier Souvenir) au lieu de `ruanmei` : faussées, à ne pas réutiliser.
 - DoT et statues : le joueur croyait qu'ils ne passent pas ; faux (HitDamageSplit sans filtre) — version 1.110.1 annulée en 1.110.2.

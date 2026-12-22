@@ -1,5 +1,5 @@
 import json,re,sys
-sys.path.insert(0,'/home/claude/srt/tools/mesure')
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hash import h
 def strings(o,acc):
     if isinstance(o,dict):

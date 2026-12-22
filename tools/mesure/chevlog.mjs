@@ -1,13 +1,14 @@
+import { lireCompte } from "./compte.mjs";
 globalThis.SANS_DOT_SPLIT = !!process.env.SANS_DOT_SPLIT; globalThis.CIBLE_BOSS = !!process.env.CIBLE_BOSS;
 globalThis.SANS_EC = false;
 import { readFileSync } from "node:fs";
-import { moitiesDe, simulerMoitie, journaliser } from "/home/claude/srt/assets/js/domain/sim/modes.js";
-import { equipePourSim } from "/home/claude/srt/assets/js/domain/sim/profils.js";
-const R = "/home/claude/srt/";
+import { moitiesDe, simulerMoitie, journaliser } from "../../assets/js/domain/sim/modes.js";
+import { equipePourSim } from "../../assets/js/domain/sim/profils.js";
+const R = new URL("../../", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
 const calage = D("calage");
 const DATA = { ennemis: D("ennemis"), capacites: D("capacites"), calage, ia: D("ia"), corruption: D("corruption"), boss: D("boss") };
-const compte = JSON.parse(readFileSync(`${R}data/compte.json`));
+const compte = lireCompte();
 const S = D("ombre"); const s = S.find((x) => x.id === 3022);
 const nivs = s.etages.filter((e) => e.etage !== 99); const niv = nivs[nivs.length - 1];
 const parts = moitiesDe("ombre", s, niv, "stellaire");

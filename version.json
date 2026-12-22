@@ -1,10 +1,21 @@
 {
-  "version": "1.111.6",
+  "version": "1.112.0",
   "date": "2026-12-22",
   "notes": [
-    "Passation handoff.md et prompt Opus 5.6 enrichis par les reels"
+    "Import HoYoLAB corrigé : taux CRIT, bonus de DGT élémentaire et régénération d'énergie. Réimporte ton compte.",
+    "Fiction pure : le bonus de PV des vagues s'applique de nouveau à tous les ennemis, et les renforts agissent plus tôt.",
+    "Robustesse corrigée pour 58 ennemis (Chevalier d'argent, Cocolia, Gepard…)."
   ],
   "historique": [
+    {
+      "version": "1.112.0",
+      "date": "2026-12-22",
+      "notes": [
+        "Import HoYoLAB corrigé : taux CRIT, bonus de DGT élémentaire et régénération d'énergie. Réimporte ton compte.",
+        "Fiction pure : le bonus de PV des vagues s'applique de nouveau à tous les ennemis, et les renforts agissent plus tôt.",
+        "Robustesse corrigée pour 58 ennemis (Chevalier d'argent, Cocolia, Gepard…)."
+      ]
+    },
     {
       "version": "1.111.6",
       "date": "2026-12-22",

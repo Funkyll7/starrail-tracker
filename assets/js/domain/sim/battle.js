@@ -583,9 +583,15 @@ export class Battle {
   say(m) {
     if (this.log) {
       this.log.push(
-        `${this.t.toFixed(0).padStart(6)} AV | P${this.phase} ${((this.pool / this.H) * 100).toFixed(1).padStart(5)}% | bulle ${this.bubble.toFixed(1).padStart(5)}% | rob ${this.tough.toFixed(0).padStart(5)} | ${m}`
+        `${this.t.toFixed(0).padStart(6)} AV | P${this.phase} ${((this.pool / this.H) * 100).toFixed(1).padStart(5)}% | bulle ${this.bubble.toFixed(1).padStart(5)}% | rob ${this.tough.toFixed(0).padStart(5)} | ${m}${this.pvBarre()}`
       );
     }
+  }
+
+  /** Journal du mode « rencontre » : barre de PV en cours (par phase, comme à l'écran) du boss ou des élites présents. */
+  pvBarre() {
+    const l = this.enc && this.enc.champ ? this.enc.champ.filter((e) => e.alive && (e.elite || e.bossData)) : [];
+    return l.length ? ` [${l.map((e) => `${e.nom} ph${e.phase || 1} ${((e.hp / e.max) * 100).toFixed(1)}%`).join(" ; ")}]` : "";
   }
 
   /* ----------------------- PV, surcharge, soins ----------------------- */
@@ -2685,7 +2691,7 @@ export class Battle {
       this.acteur = x;
       KITS[x.name].ult(this, x);
       this.acteur = av;
-      if (this.enc && !globalThis.SANS_INSERT_BUFF) this.enc.buffAleaVague(); // OnListenInsertAbilityFinish (FantasticStory_Wave_Ability_0001) : un tirage après chaque ultime ; ATQ de suivi non comptés
+      if (this.enc && globalThis.KBUF === 'alea') this.enc.buffAleaVague(); // test seulement (ancienne lecture « un seul ennemi »)
     }
     this.enUlts = false;
   }
@@ -11288,6 +11294,7 @@ function appliquerTechniques(s) {
  * les formules du jeu (DÉF selon le niveau, RÉS par élément, 0,9 hors Rupture, effets de Rupture).
  * Limite assumée : les malus d'ennemis posés « sur le boss » par les kits s'appliquent à tous.
  * ============================================================================================ */
+const DELAI_RENFORT = 0.3; // Fiction pure : BattleEvent 31001, ParamList[0]
 const RANGS_ELITE = new Set(["Elite", "LittleBoss", "BigBoss"]);
 /** Turbulence mémorielle : DGT réels par frappe en % des PV max [sbire, élite, boss] (MazeBuff ParamList). */
 const TURBULENCE_PCT = { 3030145: [0.12, 0.02, 0.012], 3030146: [0.12, 0.02, 0.012], 3030150: [0.12, 0.02, 0.012], defaut: [0.12, 0.02, 0.012] };
@@ -11516,7 +11523,7 @@ class Rencontre {
     const liste = this.vagues[this.iVague].map((d) => this.creer(d));
     this.file = liste;
     this.champ = [];
-    this.remplir();
+    this.remplir(true);
     this.cible = null;
     this.choisirCible();
     // Vague de Fiction pure : l'élite « liée » (Agrégat fictif, élite de vague 2 / 3) donne les points.
@@ -11538,7 +11545,7 @@ class Rencontre {
     // applique AttackAddedRatio = ParamList[0] et HPAddedRatio = ParamList[1] à chaque ennemi sélectionnable de la vague (donc pas à l'Agrégat fictif).
     const vi = this.mode === "fiction" && this.cfg.vaguesInfo && this.cfg.vaguesInfo[Math.max(0, this.iVague)];
     this._kb = (this._kb || 0) + 1;
-    const kb = globalThis.KBUF ?? 'alea';
+    const kb = globalThis.KBUF ?? 'tous'; // Retarget ByRandom sans MaxNumber = toutes les cibles, dans un ordre aléatoire (voir buffAleaVague)
     const kbOk = kb !== 'alea' && (kb === 'tous' || ((this._kb * 0.6180339887) % 1) < Number(kb));
     if (vi && vi.pv !== undefined && kbOk && !(this.iVague === 0 && RANGS_ELITE.has(e.d.rang))) {
       e.max *= 1 + vi.pv * (globalThis.KPV ?? 1);
@@ -11621,17 +11628,26 @@ class Rencontre {
     return e;
   }
 
-  remplir() {
+  remplir(debut = false) {
     while (this.champ.length < CHAMP_MAX && this.file.length) {
       const e = this.file.shift();
       e.av = e.chev ? (e.chev.cfg.premiereAction * 10000) / e.spd : (10000 / e.spd) * (e.d.delaiInitial || 1); // Chevalier : SetActionDelay SkillP02[0]
+      // Renforts de la Fiction pure : SummonMonster DelayRatio = BattleEvent 31001, ParamList[0] = 0,3 (BattleEventAbility_SummonMonsterInfinite_Insert) :
+      // ils entrent à 30 % de leur jauge ; les ennemis du début de vague gardent leur délai initial.
+      if (this.mode === "fiction" && !debut && !globalThis.SANS_DELAI_RENFORT) e.av = (10000 / e.spd) * DELAI_RENFORT;
       this.champ.push(e);
       if (e.bossData && e.bossData.membres && e.d.invocations) this.membres(e);
-      if ((globalThis.KBUF ?? 'alea') === 'alea') this.buffAleaVague();
+      if (globalThis.KBUF === 'alea') this.buffAleaVague();
     }
   }
 
-  /** FantasticStory_Wave_Ability_0001 : Retarget AllDarkTeam ByRandom -> un seul ennemi tiré au hasard reçoit le bonus (idempotent par ennemi). */
+  /**
+   * Ancienne lecture (1.111.0), gardée pour les tests (globalThis.KBUF = "alea") : un seul ennemi tiré au hasard recevait le bonus.
+   * FAUX : FantasticStory_Wave_Ability_0001 fait Retarget AllDarkTeam ByRandom SANS MaxNumber, donc toutes les cibles (ordre aléatoire) ;
+   * le jeu écrit MaxNumber = 1 pour n'en tirer qu'une (Trêve des combats, Monster_W2_Argenti_00_Ability_IF) et utilise la même forme sans
+   * MaxNumber pour la compétence de Ruan Mei, qui touche toute l'équipe (RuanMei_Skill02_DamageUp). Les renforts sont couverts aussi :
+   * BattleEventAbility_SummonMonsterInfinite_Insert est une capacité insérée, et OnListenInsertAbilityFinish repose le bonus sur tous.
+   */
   buffAleaVague() {
     const vi = this.mode === 'fiction' && this.cfg.vaguesInfo && this.cfg.vaguesInfo[Math.max(0, this.iVague)];
     if (!vi || vi.pv === undefined) return;
@@ -12119,6 +12135,14 @@ function installerRencontre(s, cfg) {
 }
 
 /** DGT d'une frappe sur un ennemi de la rencontre (formules du jeu). */
+/** Mesure (tools/mesure/sources.mjs) : dégâts bruts cumulés par source, « perso | type | élément », dans globalThis.SOURCES. */
+function noterSource(x, d) {
+  const k = `${x.owner ? x.owner.name : "?"} | ${x.kind || "?"} | ${x.elem || "?"}`;
+  const o = (globalThis.SOURCES[k] ||= { n: 0, d: 0 });
+  o.n += 1;
+  o.d += d;
+}
+
 function encCoup(s, x) {
   const enc = s.enc;
   const e = enc.slot(x.tgt);
@@ -12195,6 +12219,7 @@ function encCoup(s, x) {
     } else if (faible) {
       e.tough -= x.tg * x.brkEff;
       if (e.tough <= 0) {
+        if (globalThis.SOURCES) noterSource(x, d + partBoss);
         enc.blesser(e, d, false, false, !!x.ela);
         if (partBoss > 0 && cb.alive) enc.blesser(cb, partBoss, false, true, !!x.ela);
         if (e.alive) enc.casser(e, x.owner, x.elem);
@@ -12202,6 +12227,7 @@ function encCoup(s, x) {
       }
     }
   }
+  if (globalThis.SOURCES) noterSource(x, d + partBoss);
   enc.blesser(e, d, false, false, !!x.ela);
   if (partBoss > 0 && cb.alive) enc.blesser(cb, partBoss, false, true, !!x.ela);
   return d + partBoss;

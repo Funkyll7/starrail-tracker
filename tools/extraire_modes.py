@@ -199,7 +199,7 @@ def ennemi(mid, niveau, hlg, elite):
         # VIT fixe propre au monstre (SpeedModifyValue), ajoutée après les ratios ; l'ordre exact
         # n'est documenté nulle part de façon sûre, donc on l'expose à part.
         "vitFixe": V(m.get("SpeedModifyValue")) or 0,
-        "robustesse": round(V(tp.get("StanceBase")) * (V(m.get("StanceModifyRatio")) or 1) * r("Stance") * h("Stance") / 3, 1),
+        "robustesse": round((V(tp.get("StanceBase")) * (V(m.get("StanceModifyRatio")) or 1) + V(m.get("StanceModifyValue"))) * r("Stance") * h("Stance") / 3, 1),
         "faiblesses": [ELEM.get(x, x) for x in m.get("StanceWeakList", [])],
         "res": {ELEM.get(d["DamageType"], d["DamageType"]): round(V(d["Value"]), 3) for d in m.get("DamageTypeResistance", [])},
         "resEffets": round(V(tp.get("StatusResistanceBase")) + V(hl.get("StatusResistance")), 3),

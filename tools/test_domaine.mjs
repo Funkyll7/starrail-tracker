@@ -4,6 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { lireReponse, fusionImport } from "../assets/js/domain/mihomo.js";
+import { convertirHoyolab } from "../assets/js/domain/hoyolab.js";
 import { fusionner } from "../assets/js/domain/compte.js";
 import { statsPourSim, kitPour } from "../assets/js/domain/sim/profils.js";
 import { deltaDepuisRolls } from "../assets/js/domain/sim/palier.js";
@@ -287,5 +288,23 @@ import { comparerVersions, notesEntre } from "../assets/js/core/maj.js";
     assert.deepEqual(notesEntre(vj, "1.12.0").map((e) => e.version), vj.historique.map((e) => e.version).filter((v) => comparerVersions(v, "1.12.0") > 0));
     assert.deepEqual(notesEntre(vj, "1.13.0", "1.14.0").map((e) => e.version), ["1.14.0"]);
     assert.equal(notesEntre(vj, APP_VERSION).length, 0);
+  });
+}
+
+// Import HoYoLAB : libellés officiels du jeu en français (AvatarPropertyConfig + TextMapFR).
+{
+  const info = { 5: "Chances de coup critique", 6: "DGT CRIT", 9: "Taux de régénération d'énergie", 14: "Augm. des DGT de foudre", 12: "Augm. des DGT physiques", 10: "Chances d'app. des effets" };
+  const p = (property_type, final) => ({ property_type, base: "", add: "", final });
+  const { persos, inconnus } = convertirHoyolab({
+    property_info: Object.fromEntries(Object.entries(info).map(([k, name]) => [k, { name, property_name_relic: name }])),
+    avatar_list: [{ id: 1005, name: "Kafka", rarity: 5, rank: 2, level: 80, element: "lightning",
+      properties: [p(5, "10.8%"), p(6, "50.0%"), p(9, "124.4%"), p(14, "62.9%"), p(12, "0.0%"), p(10, "77.1%")],
+      ornaments: [{ id: 63145, pos: 5, name: "Sphère", level: 15, rarity: 5, main_property: { property_type: 14, value: "38.8%" }, properties: [{ property_type: 5, value: "5.8%", times: 2 }] }] }],
+  });
+  ok("HoYoLAB : taux CRIT, DGT « de foudre » et régénération d'énergie", () => {
+    assert.deepEqual(inconnus, []);
+    const st = persos[0].stats;
+    assert.equal(st.cr, 10.8); assert.equal(st.dmg, 62.9); assert.equal(st.err, 24.4); assert.equal(st.ehr, 77.1);
+    assert.equal(persos[0].reliques[0].main.k, "dmg_lightning"); assert.equal(persos[0].reliques[0].subs[0].k, "cr");
   });
 }

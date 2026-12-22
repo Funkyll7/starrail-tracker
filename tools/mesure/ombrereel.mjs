@@ -1,11 +1,13 @@
+import { lireCompte } from "./compte.mjs";
 import { readFileSync } from "node:fs";
-import { definirGlobaux } from "/home/claude/srt/assets/js/domain/sim/battle.js";
-import { globauxDuCompte } from "/home/claude/srt/assets/js/domain/sim/profils.js";
-definirGlobaux(globauxDuCompte(JSON.parse(readFileSync("/home/claude/srt/data/compte.json")).personnages));
-import { simulerMoitie, moitiesDe } from "/home/claude/srt/assets/js/domain/sim/modes.js";
-import { equipePourSim } from "/home/claude/srt/assets/js/domain/sim/profils.js";
-const D = (f) => JSON.parse(readFileSync("/home/claude/srt/data/modes/" + f + ".json"));
-const c = JSON.parse(readFileSync("/home/claude/srt/data/compte.json"));
+const R = new URL("../../", import.meta.url).pathname;
+import { definirGlobaux } from "../../assets/js/domain/sim/battle.js";
+import { globauxDuCompte } from "../../assets/js/domain/sim/profils.js";
+definirGlobaux(globauxDuCompte(lireCompte().personnages));
+import { simulerMoitie, moitiesDe } from "../../assets/js/domain/sim/modes.js";
+import { equipePourSim } from "../../assets/js/domain/sim/profils.js";
+const D = (f) => JSON.parse(readFileSync(R + "data/modes/" + f + ".json"));
+const c = lireCompte();
 const S = D("ombre"); const saison = S.find((x) => x.id === 3022);
 const runs = [[0, ["aha", "silverwolflv999", "yaoguang", "danhengpermansorterrae"], "3752"], [1, ["castorice", "rmc", "tribbie", "luocha"], "2849/2745"], [1, ["castorice", "sunday", "rmc", "luocha"], "2368"]];
 for (const F of process.argv[2].split(",").map(Number)) {

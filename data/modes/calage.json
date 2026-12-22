@@ -6,7 +6,7 @@
  "parMode": {
   "ombre": 1.05,
   "chaos": 1.25,
-  "fiction": 1.0,
+  "fiction": 2.0,
   "arbitrage": 1.5
  },
  "historique": [
@@ -104,6 +104,14 @@
    "avant": 2.3,
    "apres": 1.0,
    "reste": "OnListenInsertAbilityFinish (un tirage de plus après chaque capacité insérée : ultimes, suivis) non modélisé -> sim probablement un peu trop faible en PV ; ennemis à plafond 40 000 non discriminants."
+  },
+  {
+   "date": "2026-12-22",
+   "mode": "fiction",
+   "constat": "CORRECTION de l'entrée précédente (« cause trouvée ») : Retarget AllDarkTeam ByRandom SANS MaxNumber touche toutes les cibles dans un ordre aléatoire ; un tirage unique s'écrit avec MaxNumber = 1 (Trêve des combats, Monster_W2_Argenti_00_Ability_IF), et la compétence de Ruan Mei (toute l'équipe) utilise la forme sans MaxNumber. Le bonus de vague est donc rendu à tous les ennemis. Ajout : les renforts entrent à 30 % de leur jauge (BattleEventConfig 31001, ParamList[0] = 0,3, SummonMonster DelayRatio). 12 graines, robustesse corrigée : F = 1 : 62 747 (8 131 / 21 819 / 32 797) ; F = 2 : 90 699 (23 439 / 27 260 / 40 000) pour 91 640 réels (21 520 / 30 120 / 40 000).",
+   "avant": 1.0,
+   "apres": 2.0,
+   "reste": "Facteur 2 inexpliqué, donc « approche ». Pistes : modificateur Local_SPAdd (MDF_AddValue = 5 sur les alliés, capacité Local_SPAdd_Modify du BattleEvent 31001 ; définition non trouvée) et relation HPParentChild de FantasticStoryHard_Ability_6."
   }
  ],
  "runsReelles": [

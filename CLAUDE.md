@@ -6,7 +6,7 @@ Dépôt : Funkyll7/starrail-tracker (GitHub Pages, branche main). Le propriétai
 
 ## Règles permanentes (celles du propriétaire)
 - **Réponds toujours en français.** Économise les tokens : sorties filtrées (head/grep/cut), jamais de gros dumps.
-- **Réalisme maximal, rien d'inventé.** Chaque règle du simulateur vient des fichiers du jeu ou d'une source web citée. Marque « vérifié » (vert) ou « approche » (jaune) dans `data/reference/revue/` et cherche jusqu'à pouvoir marquer vérifié. **Objectif : simulateur ≈ jeu sans multiplicateur** (`data/modes/calage.json` `parMode` doit tendre vers 1 ; actuellement ombre 1,05, chaos 1,25, fiction 1,0, arbitrage 1,5).
+- **Réalisme maximal, rien d'inventé.** Chaque règle du simulateur vient des fichiers du jeu ou d'une source web citée. Marque « vérifié » (vert) ou « approche » (jaune) dans `data/reference/revue/` et cherche jusqu'à pouvoir marquer vérifié. **Objectif : simulateur ≈ jeu sans multiplicateur** (`data/modes/calage.json` `parMode` doit tendre vers 1 ; actuellement ombre 1,05, chaos 1,25, fiction 2,0, arbitrage 1,5).
 - **Vérifie les affirmations du joueur** : il peut se tromper (exemple : il croyait que les DoT ne passent pas par les statues ; les fichiers disent le contraire).
 - Ne supprime rien : masque plutôt que supprimer (sauf si inutile).
 - **Un seul sous-agent à la fois**, modèle Sonnet, avec consignes ciblées. Il ne fait ni commit, ni push, ni `nouvelle_version`.
@@ -44,14 +44,15 @@ Avant de couper une longue session : mettre à jour `docs/handoff.md` (six parti
 ## Mesure (scripts versionnés dans `tools/mesure/`)
 Ils utilisent des identifiants de personnages en **slug** (`ruanmei` ≠ `rmc`, qui est le Pionnier Souvenir !) :
 - `chev12.mjs` / `chevlog.mjs` : nœud 3 de l'Ombre (Chevalier d'argent), `N=12 node tools/mesure/chev12.mjs '["hysilens","kafka","ruanmei","danhengpermansorterrae"]' <F>`
+- Options communes : `COMPTE=/chemin/export.json` (sinon `data/compte.json`), `SOURCES=1` (dégâts par source : `chev12`, `pfreel2`).
 - `pfreel2.mjs <F>` : Fiction pure ; `calarb.mjs` : Arbitrage ; `calroi.mjs`, `mocreel.mjs`, `ombrereel.mjs` : autres modes.
 (Certains chemins `/tmp` dans ces scripts sont à adapter ; les workflows de test navigateur utilisent Playwright + `python3 -m http.server 8765`.)
 
-## État du simulateur (2026-12-22, version 1.111.4)
-Résolu : Fiction pure (le bonus de vague `FantasticStory_Wave_Ability_0001` ne touche qu'UN ennemi au hasard : `buffAleaVague`, fiction 2,3 → 1,0). Voir `PROJET.md` § 8 bis pour la liste vivante.
+## État du simulateur (2026-12-22, version 1.112.0)
+Fiction pure : le bonus de vague `FantasticStory_Wave_Ability_0001` touche TOUS les ennemis (ByRandom sans `MaxNumber`) ; la lecture « un seul au hasard » de 1.111.0 était fausse. Facteur fiction 2,0, encore inexpliqué (voir `calage.json`). Voir `PROJET.md` § 8 bis pour la liste vivante.
 Ouvert :
 1. Ombre nœud 3 (Chevalier d'argent 302401304) : sim ~644 AV contre 1 291 en jeu avec Hysilens/Kafka/Ruan Mei/Dan Heng•PT ; correspond à F ≈ 0,65 (builds du joueur plus faibles ? à vérifier avec un réimport HoYoLAB). Chronologie vidéo réelle dans `calage.json` `runsReelles`.
 2. Arbitrage : Cav I 3 cycles (réel ≤ 2), Cav III perdu (réel gagné 5 cycles), Roi non mesuré ; F = 1,5. Pistes : contrôleur `MCommon_Monster_Floating_DamageReduceController` (verrou de PV), BattleEvent 60061, Yabuli ~450 AV en sim contre ~290.
-3. Phainon : hash 696029444 (formule `SetActionDelay` de `Avatar_Phainon_00_Skill03_BattleEvent`, avec `BE_Index`/`BE_Count` résolus) toujours sans nom.
+3. Phainon : résolu, le hash 696029444 est la fonction `max` (339799074 `min`, 1776456860 `floor`) ; retard = `BE_Index / max(1, BE_Count − 1)`, déjà conforme dans la sim.
 4. Hoolay (Chaos 1036) : DPS trop lent (4/3/10 cycles sim contre 2/3/7) ; avance 0,77 du wiki non retrouvée (fichiers : 0,33).
 Côté propriétaire : redéployer `clever-function` (import des étoiles Arbitrage), réimporter son compte via HoYoLAB.

@@ -495,7 +495,7 @@ export function statsPourSim(perso0, delta = {}, hypo = null, opts = {}) {
       cd: pct(s.cd, def.cd ?? 0.5),
       dmg: pct(s.dmg, def.dmg ?? 0),
       brk: pct(s.brk, def.brk ?? 0),
-      err: pct(s.err, 0),
+      err: pct(s.err >= 100 ? s.err - 100 : s.err, 0), // imports HoYoLAB antérieurs à 1.112.0 : total (124,4) au lieu du bonus (24,4)
       heal: pct(s.heal, 0),
       ehr: pct(s.ehr, def.ehr ?? 0),
       elation: pct(s.elation, def.elation ?? 0),

@@ -17,12 +17,13 @@
 
 import { convertirPerso, fusionImport, retrouver } from "./mihomo.js";
 
+/** Libellés officiels (AvatarPropertyConfig + TextMapFR) : « Chances de coup critique », « Augm. des DGT de feu », « DGT physiques »… */
 /** Nom de stat HoYoLAB (français) → clé du site ; `pct` : la valeur porte un « % ». */
 function cleStat(nom, pct) {
   const n = String(nom || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const elem = n.match(/dgt (physiques?|feu|glace|foudre|vent|quantiques?|imaginaires?)/);
+  const elem = n.match(/dgt (?:de )?(physiques?|feu|glace|foudre|vent|quantiques?|imaginaires?)/);
   if (elem) return `dmg_${{ physique: "physical", physiques: "physical", feu: "fire", glace: "ice", foudre: "lightning", vent: "wind", quantique: "quantum", quantiques: "quantum", imaginaire: "imaginary", imaginaires: "imaginary" }[elem[1]]}`;
-  if (/taux crit|taux de coup critique/.test(n)) return "cr";
+  if (/(?:taux|chances?) (?:de coup )?crit/.test(n)) return "cr";
   if (/dgt crit|degats crit/.test(n)) return "cd";
   if (/rupture/.test(n)) return "brk";
   if (/energie/.test(n)) return "err";
@@ -90,7 +91,8 @@ export function convertirHoyolab(data, sets = {}) {
       const fin = nombre(pr.final);
       if (k.startsWith("dmg_")) { if (k === `dmg_${({ imag: "imaginary", phys: "physical" })[p.element] || p.element}`) stats.dmg = fin; continue; }
       if (["hp", "atk", "def", "spd"].includes(k)) { stats[k] = fin; base[k] = nombre(pr.base); continue; }
-      stats[k] = fin;
+      // HoYoLAB affiche la régénération d'énergie totale (124,4 %) ; le site garde le bonus seul (24,4), comme Mihomo.
+      stats[k] = k === "err" ? Math.round(Math.max(0, fin - 100) * 10) / 10 : fin;
     }
     p.stats = stats;
     p.base = base;
