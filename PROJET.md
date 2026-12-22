@@ -1995,6 +1995,13 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
   **Chiffres justes, F = 1** : Chevalier 863 AV et 3 131 points (48 graines, compte du joueur) pour 1 291 et 2 709 réels ; Rupture du boss à 356 AV (réel ~490), phase 2 en 449 AV (réel 538, soit 1,2 fois trop rapide et non 1,4). Reste principal : avant la première Rupture, le boss perd ses PV environ 3 fois trop vite.
   Règle ajoutée : le Chevalier redevient ciblable dès que la dernière statue tombe (`Skill09_IF_BOSS_Modifier`) ; sans effet sur la mesure.
 
+- **2026-12-22 (1.114.0 — Fiction pure : ennemis présents, cibles, zones)** — Fiction à F = 1 : 61 393 → 68 840 points (réel 91 640) ; facteur 2,2 → 1,8.
+  **Erreurs corrigées** : en vague 1, l'Agrégat fictif occupait une des 5 places (StageConfig en pose 5 vrais, 134 niveaux sur 149) et restait la cible principale, donc les coups directs étaient perdus ; les attaques de zone ne touchaient que 3 ennemis hors Fiction ; « unité ennemie aléatoire » tirait parmi 3 emplacements ; Électrocution de Kafka (ultime, technique) et technique de Hysilens limitées à 3 cibles ; Cygne noir, La Grande Herta et Le Dahlia avaient à l'inverse une compétence « cible + adjacents » prise pour une zone ; en Chaos, la limite d'AV fixe coupait la remise à 150 AV de chaque vague.
+  **Cible de l'auto-combat** lue dans `ComplexSkillAIGlobalGroup` (`tools/extraire_cibles_auto.mjs`, 87 personnages) : PV bas, faiblesse / Rupture, 2 voisins. La sim visait toujours l'élite.
+  **Vérifié sans erreur** : PV de vague, horloge de 450 AV sans remise à zéro, relation `HPParentChild`. L'essai d'une remise à zéro donnait un meilleur score (69 566) mais contredit les sources : rejeté.
+  **Ce qui empire** : Chevalier 863 → 740 AV (réel 1 291), Chaos 1 à 4 cycles au lieu de 3 (réel 2).
+  Reste : les effets « à tous » de Himeko, Serval, Sampo, Hook, Guinaifen, Asta et La Grande Herta passent encore par 3 emplacements.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

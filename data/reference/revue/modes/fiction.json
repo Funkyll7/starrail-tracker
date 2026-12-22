@@ -217,6 +217,33 @@
    "sim": "Idem.",
    "statut": "exact",
    "source": "fiction.json"
+  },
+  {
+   "cle": "agregat-place",
+   "groupe": "Terrain",
+   "titre": "Agrégat fictif et ennemis présents",
+   "jeu": "5 vrais ennemis sur le terrain, l'Agrégat (non sélectionnable) en plus.",
+   "sim": "CORRIGÉ en 1.114.0 : l'Agrégat prenait une des 5 places et restait la cible principale de toute la vague 1 (coups perdus).",
+   "statut": "exact",
+   "source": "StageConfig (MonsterList = 5 ennemis, suite de la liste de la vague après 8003060 : 134 niveaux sur 149)"
+  },
+  {
+   "cle": "pv-vague",
+   "groupe": "Ennemis",
+   "titre": "PV des ennemis de vague",
+   "jeu": "PV de base × ratios × (1 + bonus de vague).",
+   "sim": "Même formule ; Réceptacle brisé de la 3.2 (niveau IV, vague 3) = 361 376 pour 360 000 publiés.",
+   "statut": "exact",
+   "source": "StageInfiniteWaveConfig + guide topuplive.com (3.2, cité par une recherche web, page non relue)"
+  },
+  {
+   "cle": "cible-auto",
+   "groupe": "Auto-combat",
+   "titre": "Choix de la cible",
+   "jeu": "Note par cible : PV bas, faiblesse / Rupture, 2 voisins, avec des poids par personnage.",
+   "sim": "Encounter.cibleAuto au début du tour de chaque allié (poids dans ia.json « _cibles »). Les facteurs propres à certains personnages ne sont pas repris ; la compétence est supposée utilisée s'il reste un point de compétence.",
+   "statut": "approche",
+   "source": "Config/ConfigAI/ComplexSkillAIGlobalGroup (Global_FactorGroups + Avatar/*)"
   }
  ]
 }

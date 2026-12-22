@@ -6,7 +6,7 @@
  "parMode": {
   "ombre": 1.0,
   "chaos": 1.2,
-  "fiction": 2.2,
+  "fiction": 1.8,
   "arbitrage": 1.5
  },
  "historique": [
@@ -148,6 +148,18 @@
     "arbitrage": 1.5
    },
    "reste": "Avant la première Rupture, le boss perd ses PV environ 3 fois trop vite (cause inconnue) ; phase 2 environ 1,2 fois trop rapide ; première Lance tuée à 33 AV contre ~214. ATQ, bonus de DGT, DÉF ignorée et explosions de DoT de Hysilens et Kafka relus dans les textes et fichiers : pas d'erreur trouvée. À confirmer en jeu : PV affichés du boss (sim : 13 198 637 par phase) et bénédiction choisie."
+  },
+  {
+   "date": "2026-12-22",
+   "mode": "tous",
+   "constat": "1.114.0, F = 1, compte du joueur. Fiction 68 840 (48 graines ; 9 343 / 24 053 / 35 444) pour 91 640 (21 520 / 30 120 / 40 000), contre 61 393. À 1,8 (12 graines) : 89 188 (22 184 / 27 004 / 40 000). Arbitrage (12 graines) : I 3 cycles, II 75 % en 5 cycles, III perdu mais 84 % des PV (74 % avant), Roi 100 % en 4 cycles. Chaos 4 / 2 / 11 (3 / 2 / 11 avant). Chevalier 740 AV (48 graines), contre 863 : les attaques de zone y touchent maintenant les 5 ennemis, l'écart avec 1 291 grandit. Vérifié : PV de vague (formule = 361 376 pour les Réceptacles brisés de la 3.2 ; un guide publie 360 000) ; horloge de 450 AV sans remise à zéro entre les vagues (wiki Pure Fiction, Gamersky) ; relation HPParentChild = 3 % à la mort, déjà jouée (StatusConfig 65999078 / 65999079).",
+   "avant": {
+    "fiction": 2.2
+   },
+   "apres": {
+    "fiction": 1.8
+   },
+   "reste": "Castorice reste 2,3 fois trop basse en points ; PV et horloge étant vérifiés, il manque des dégâts ou des actions."
   }
  ],
  "runsReelles": [
