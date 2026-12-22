@@ -1,0 +1,22 @@
+// Journal d'un combat : node tools/mesure/journal.mjs <mode> <saison> <niveau : id, étage ou rang -1> <moitié 0..2> '["perso",…]' [facteur] ; GREP=motif MAX=lignes DIFF=stellaire
+import { readFileSync } from "node:fs";
+import { lireCompte, R } from "./compte.mjs";
+import { definirGlobaux } from "../../assets/js/domain/sim/battle.js";
+import { globauxDuCompte, equipePourSim } from "../../assets/js/domain/sim/profils.js";
+import { moitiesDe, simulerMoitie, journaliser } from "../../assets/js/domain/sim/modes.js";
+const [mode, sid, nid, mi, eq, f = "1"] = process.argv.slice(2);
+const D = (x) => JSON.parse(readFileSync(`${R}data/modes/${x}.json`));
+const c = lireCompte();
+definirGlobaux(globauxDuCompte(c.personnages));
+const DATA = { ennemis: D("ennemis"), capacites: D("capacites"), calage: { facteurDegats: Number(f), parMode: {} }, corruption: D("corruption"), boss: D("boss"), ia: D("ia") };
+const s = D(mode).find((x) => String(x.id) === sid);
+const l = s.etages || s.niveaux;
+const niv = l.find((x) => String(x.id ?? x.etage) === nid) || l.find((x) => String(x.etage) === nid) || l.at(Number(nid));
+const parts = moitiesDe(mode, s, niv, process.env.DIFF || "stellaire");
+const p = parts[Number(mi)] || parts[0];
+const { team } = equipePourSim(JSON.parse(eq), c.personnages);
+const j = []; journaliser(j);
+const r = simulerMoitie(team, mode, process.env.BUFF ? { ...p.niv, fever: { buff: process.env.BUFF } } : p.niv, p.moitie, DATA, Number(process.env.N || 1), Number(process.env.GRAINE || 1));
+const g = process.env.GREP ? new RegExp(process.env.GREP) : null;
+console.log(j[0].filter((x) => !g || g.test(x)).slice(0, Number(process.env.MAX || 150)).map((x) => x.replace(/ \| bulle.*?\| rob +\S+/, "")).join("\n"));
+console.log("victoire", r.victoire, "cycles", r.cycles && r.cycles.med, "progrès", r.progres && r.progres.med);

@@ -4,9 +4,9 @@
  "source": "Runs réelles de l'Ombre apocalyptique 4.7 (difficulté 4) : nœud 1 3752 (Aha / Louve d'argent Niv. 999 / Yao Guang / Dan Heng • PT), nœud 2 2849, 2745 (Castorice / Mem / Tribbie / Luocha) et 2368 (Castorice / Sunday / Mem / Luocha). Mémoire du chaos « Loi du plus fort » stellaire : 2 / 3 / 7 cycles (12) ; Fiction pure « Fiction devenue réalité » stellaire : 21 520 / 30 120 / 40 000 points (captures du 2026-12-02). Équipes réelles de la Fiction pure : Castorice / Mem / Tribbie / Luocha (bénédiction Fan de devinettes), Achéron / Hysilens / Kafka / Robin, Louve d'argent Niv. 999 / Aha / Yao Guang / Dan Heng • PT. Équipes réelles de la Mémoire du chaos : Kafka / Hysilens / Black Swan / Gallagher, Louve d'argent Niv. 999 / Aha / Yao Guang / Aventurine, Phaénon / Robin / Sunday / Dan Heng • PT. Arbitrage « Niveau caché » : Cavalier I ≤ 2 cycles (Aha / Louve d'argent Niv. 999 / Yao Guang / Aventurine), Cavalier II 5-6 cycles avec corruption 4 (Achéron / Kafka / Gallagher / Black Swan), Cavalier III 5-6 cycles (Phaénon / Dan Heng • PT / Robin / Sunday), Échec et mat niv. 100 corruption 4 : 2 cycles (Louve d'argent Niv. 999 / Aha / Yao Guang / Dan Heng • PT).",
  "note": "Multiplicateur appliqué aux DGT des alliés dans le mode « rencontre » (vrais ennemis du jeu). Il ne devrait pas exister : il compense un écart encore inexpliqué entre nos DGT et le jeu (la formule elle-même suit celle du jeu, vérifiée le 2026-12-02 : bonus additionnés dans chaque catégorie, catégories multipliées entre elles). Recalé le 2026-12-02 (v1.38.0) avec la vraie durée des cycles (Mémoire du chaos : le cycle en cours repart à 150 VA à chaque nouvelle vague ; Arbitrage : 1er cycle de 300 VA, gardé entre les vagues ; Fiction pure : 150 puis 100, sans remise à zéro) : Mémoire du chaos ×6 (2 / 4 / 4 pour 2 / 3 / 7), Fiction pure ×4 (21 050 / 40 000 / 40 000 pour 21 520 / 30 120 / 40 000), Arbitrage ×3 (Cav I 1 pour ≤ 2, Cav II 6 avec défaites pour 5-6, Cav III 0 pour 5-6, Échec et mat 2 pour 2), Ombre ×42 (modèle de boss à part). Historique : ×13 / ×6 / ×8 (v1.36), ×8 / ×4 / ×4 (v1.37). Recalé le 2026-12-02 (v1.44.0) après corrections de kits et de données : DoT par ennemi en mode rencontre (Arcanes du Cygne noir, zone de Hysilens 8 DGT par cible, 2e instance d'état de Hysilens E1, détonations de Kafka par cible, Érosion de Juste de la patience, « DoT subis » en vulnérabilité), soigneurs qui soignent en urgence sous 50 % de PV, PV et ATQ des ennemis de l'Arbitrage (table InfiniteEliteGroup du jeu : PV ×4 à ×13, ATQ ×1,1, auparavant ×1). À ×1 : Mémoire du chaos 6 / 5 / 13 cycles (réel 2 / 3 / 7), Fiction pure 54 000 (réel 91 640). Nouveau calage : Mémoire du chaos ×2 (2 / 2 / 8 pour 2 / 3 / 7), Fiction pure ×2 (11 885 / 33 250 / 40 000 pour 21 520 / 30 120 / 40 000), Arbitrage ×3 (Cav I 2 pour ≤ 2, Cav III 4 pour 5-6, Échec et mat 3 pour 2 ; Cav II perd encore : l'équipe d'Achéron meurt sous les DGT de Murata), Ombre ×42 inchangé (mécaniques de saison de l'Ombre pas encore en mode rencontre). v1.46.0 : Ombre nœud 2 (Guide de la putréfaction) joué par le modèle dédié du boss avec ses PV du jeu (29,7 M), sans aucun multiplicateur : 2 418 / 2 337 points pour 2 745-2 849 / 2 368 réels. Nœud 1 (bénédictions maintenant appliquées) : ×2,5 (2 429 points à ×1 pour 3 752).",
  "parMode": {
-  "ombre": 1.05,
-  "chaos": 1.25,
-  "fiction": 2.0,
+  "ombre": 1.0,
+  "chaos": 1.2,
+  "fiction": 2.2,
   "arbitrage": 1.5
  },
  "historique": [
@@ -112,6 +112,24 @@
    "avant": 1.0,
    "apres": 2.0,
    "reste": "Facteur 2 inexpliqué, donc « approche ». Pistes : modificateur Local_SPAdd (MDF_AddValue = 5 sur les alliés, capacité Local_SPAdd_Modify du BattleEvent 31001 ; définition non trouvée) et relation HPParentChild de FantasticStoryHard_Ability_6."
+  },
+  {
+   "date": "2026-12-22",
+   "mode": "tous",
+   "constat": "1.113.0, 12 graines, compte du joueur au 2026-12-16. Règles du jeu ajoutées (deux actions par tour, énergie d'élimination 5 en Fiction, vulnérabilités additives, Murata, Calcinâme). F = 1 : Chaos 3 / 2 / 11 cycles (réel 2 / 3 / 7) ; Fiction 62 642 (9 275 / 18 784 / 34 583) pour 91 640 (21 520 / 30 120 / 40 000) ; Arbitrage I 3 cycles, II 50 % de victoires, III perdu à 74 %, Roi 88 % en 4 cycles (réel ≤ 2, 5-6, 5, 2) ; Ombre nœud 1 3 587 (réel 3 752), Chevalier 731 AV (réel 1 291). Chaos à F = 1,2 : 2 / 1 / 9 = 12 cycles (réel 12). Fiction à 2,2 : 92 767 (24 050 / 28 717 / 40 000).",
+   "avant": {
+    "ombre": 1.05,
+    "chaos": 1.25,
+    "fiction": 2.0,
+    "arbitrage": 1.5
+   },
+   "apres": {
+    "ombre": 1.0,
+    "chaos": 1.2,
+    "fiction": 2.2,
+    "arbitrage": 1.5
+   },
+   "reste": "Le nœud 2 de l'Ombre (Guide de la putréfaction) passe par le modèle dédié ombreGuide : il ignore F et son K = 12 est calé sur les parties réelles, son accord ne prouve donc rien. Le total du Chaos est juste mais pas sa répartition (Hoolay trop lent, nœuds 1 et 2 trop rapides). Le facteur de la Fiction monte : le hausser corrige le total, pas la cause."
   }
  ],
  "runsReelles": [

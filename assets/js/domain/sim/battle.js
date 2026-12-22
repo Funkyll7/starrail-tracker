@@ -3095,6 +3095,7 @@ KITS.netherwing = {
     let k = 0;
     const mults = [["mult", 0.24], ["mult2", 0.28], ["mult3", 0.34]].map(([k, m]) => PJ(c, `memo-comp-souffle.${k}`, nv(c, m, "MemospriteSkill")));
     while (w.hp > 0 && k < 8) {
+      s.feverCle = null; // Ferveur : chaque Souffle est une attaque (OnAfterAttack), ses cibles comptent à nouveau
       s.hit(w, c.max * mults[Math.min(k, 2)], "quantum", AOE(10), { kind: "mem", dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, extra_mult: e1, ignore_weak: e6 }); // trace « Aux confins du vent d'ouest »
       if ((w.ardeur || 0) > 0) {
         w.ardeur -= 1; // Castorice E2 : le cumul paie le Souffle, Castorice avance de 100 %
@@ -4871,9 +4872,8 @@ function khaslanaTour(s, a) {
       const CAP = s.enc.cfg.capacites || {};
       for (const e of ennemis) {
         if (!e.alive || !a.khaslana) continue;
-        tourEnnemi(s, e, CAP);
+        tourEnnemi(s, e, CAP); // +1 Calcinâme par action de l'ennemi (voir la boucle des actions de tourEnnemi)
         if (e.alive) e.av = 10000 / e.spd;
-        s.g.calcin += 1;
       }
       if (a.khaslana) phCalcinContre(s, a);
       if (a.khaslana) s.heal(a, a.max * 0.2);
@@ -11913,6 +11913,11 @@ class Rencontre {
       e.kafkaE1 = 0;
       e.epi = 0;
       if (e.chev) chevPhase(this.s, e);
+      if (e.bossData && e.bossData.peinture) {
+        // Murata, changement de phase (MMonster_W5_Painter_00_PhaseController) : Royaume supra-humain retiré PUIS ForceKill des invocations (ni DGT, ni PC).
+        for (const x of this.champ) if (x.alive && x.invocateur === e) { x.royaume = 0; x.alive = false; x.hp = 0; for (const [k, d] of Object.entries(this.s.dots)) if (d.ennemi === x) delete this.s.dots[k]; }
+        this.champ = this.champ.filter((x) => x.alive);
+      }
       if (this.pa && this.pa.ecailles) e.ecailles = this.pa.ecailles.n; // Écailles réinitialisées au changement de phase
       this.s.say(`${e.nom} : phase ${e.phase}`);
       return;
@@ -11921,9 +11926,10 @@ class Rencontre {
     e.hp = 0;
     if (e.invocateur && e.invocateur.chev) chevStatueMorte(this, e);
     if (!e.zandar) zandarElimination(this.s);
-    // Règle du jeu : le perso qui élimine un ennemi régénère 10 points d'énergie.
+    // Règle du jeu : le perso qui élimine un ennemi régénère 10 points d'énergie (Avatar_Common_Ability : Local_SPAdd, MDF_AddValue = 10).
+    // Fiction pure : BattleEvent 31001, Local_SPAdd_Modify remplace cette valeur par 5 (même modificateur, Stacking « Replace »).
     const tueur = this.s.dernierAttaquant && (this.s.dernierAttaquant.mem ? this.s.dernierAttaquant.owner : this.s.dernierAttaquant);
-    if (tueur && this.s.allies.includes(tueur) && tueur.alive) this.s.gain(tueur, 10);
+    if (tueur && this.s.allies.includes(tueur) && tueur.alive) this.s.gain(tueur, this.mode === "fiction" ? 5 : 10);
     if (this.cfg.fever) {
       gainPanache(this.s, 1); // Trêve des combats : 1 Panache par ennemi éliminé (3031223[2], OnListenCharacterDie)
       if (!(this.lie === e)) feverMort(this.s); // 2210 : +5 de valeur de combat (sauf cible liée / ennemis sans score)
@@ -12136,7 +12142,8 @@ function installerRencontre(s, cfg) {
 
 /** DGT d'une frappe sur un ennemi de la rencontre (formules du jeu). */
 /** Mesure (tools/mesure/sources.mjs) : dégâts bruts cumulés par source, « perso | type | élément », dans globalThis.SOURCES. */
-function noterSource(x, d) {
+function noterSource(x, d, s, e) {
+  if (globalThis.SUIVI) globalThis.SUIVI.push([s.t, x.owner ? x.owner.name : "?", x.kind, x.elem, e.nom, d, e.broken ? 1 : 0]);
   const k = `${x.owner ? x.owner.name : "?"} | ${x.kind || "?"} | ${x.elem || "?"}`;
   const o = (globalThis.SOURCES[k] ||= { n: 0, d: 0 });
   o.n += 1;
@@ -12172,7 +12179,9 @@ function encCoup(s, x) {
     vFev = 0.5 + (bf === "euphorie" && x.ela ? 0.3 : 0);
     if (!x.ela && ((bf === "fan" && x.mem) || (bf === "delire" && !x.mem))) dFev = 0.5;
   }
-  let d = x.base * x.m * (x.dmg + (x.ela ? 0 : bonusMode) + bonusRoi + dFev) * x.crit * defm * resm * (x.vuln + bsR + vFev) * brm * x.over * x.tru * x.extra_mult * (x.o.extra2 || 1) * mitig;
+  const va = vulnRencontre(enc, e); // « DGT subis » propres à l'ennemi (Rupture du boss, Frénésie) : même catégorie que les autres vulnérabilités
+  const vTot = x.vuln + bsR + vFev;
+  let d = x.base * x.m * (x.dmg + (x.ela ? 0 : bonusMode) + bonusRoi + dFev) * x.crit * defm * resm * (x.vuln + bsR + vFev + va) * brm * x.over * x.tru * x.extra_mult * (x.o.extra2 || 1) * mitig;
   d *= facteurEnnemi(enc, e);
   // Chevalier d'argent : DamageSplit (20 % sur la statue, 80 % au Chevalier), retiré tant que la statue est en Rupture.
   // DoT compris : OnBeforeBeingHitAll se déclenche aussi pour les DGT sur la durée (d'autres capacités du jeu y filtrent
@@ -12181,7 +12190,7 @@ function encCoup(s, x) {
   let partBoss = cb ? d * cb.chev.cfg.partage.boss : 0;
   // Les 80 % arrivent sur le Chevalier : il leur applique ses propres atténuations (Protection inébranlable −50 % hors Rupture /
   // +100 % en Rupture, état de défense, Égide, Frénésie), à la place de celles de la statue déjà comptées dans d.
-  if (cb && !globalThis.SANS_RED_PART) partBoss *= facteurEnnemi(enc, cb) / Math.max(1e-9, facteurEnnemi(enc, e));
+  if (cb && !globalThis.SANS_RED_PART) partBoss *= (facteurEnnemi(enc, cb) * (vTot + vulnRencontre(enc, cb))) / Math.max(1e-9, facteurEnnemi(enc, e) * (vTot + va));
   if (cb) d *= cb.chev.cfg.partage.cible;
   if (enc.pa) d = paDegatsSubis(s, e, x, d);
   if (e.barrierePleine && x.attack && x.owner && x.owner.lcTenebres && s.rand() < Math.min(1, x.owner.cr || 0) * x.owner.lcTenebres) {
@@ -12215,11 +12224,11 @@ function encCoup(s, x) {
     if (e.broken) {
       const sb = (x.owner.superRupture > 0 ? x.owner.superRupture : 0) + (s.has("fugue") ? PJ(s.get("fugue"), "talent.valeur", nv(s.get("fugue"), 1, "Talent")) : 0) + (s.g.soutienScene > 0 ? mchSuper(s) : 0)
         + (x.owner.name === "rappa" && x.owner.sceau && T(x.owner, 2) ? 0.6 : 0) + (s.has("dahlia") && dahPart(s, x.owner.name, x.kind) ? 0.6 : 0);
-      if (sb) d += NIV80 * ((x.tg * x.brkEff) / 10) * (1 + x.owner.brk) * sb * defm * resm * x.vuln;
+      if (sb) d += NIV80 * ((x.tg * x.brkEff) / 10) * (1 + x.owner.brk) * sb * defm * resm * (vTot + va) * facteurEnnemi(enc, e);
     } else if (faible) {
       e.tough -= x.tg * x.brkEff;
       if (e.tough <= 0) {
-        if (globalThis.SOURCES) noterSource(x, d + partBoss);
+        if (globalThis.SOURCES) noterSource(x, d + partBoss, s, e);
         enc.blesser(e, d, false, false, !!x.ela);
         if (partBoss > 0 && cb.alive) enc.blesser(cb, partBoss, false, true, !!x.ela);
         if (e.alive) enc.casser(e, x.owner, x.elem);
@@ -12227,7 +12236,7 @@ function encCoup(s, x) {
       }
     }
   }
-  if (globalThis.SOURCES) noterSource(x, d + partBoss);
+  if (globalThis.SOURCES) noterSource(x, d + partBoss, s, e);
   enc.blesser(e, d, false, false, !!x.ela);
   if (partBoss > 0 && cb.alive) enc.blesser(cb, partBoss, false, true, !!x.ela);
   return d + partBoss;
@@ -12267,10 +12276,15 @@ function chevFacteur(enc, e) {
   const c = ch.cfg;
   let f = 1 - c.egide.reduc * Math.min(c.egide.max, statuesDe(enc, boss).length);
   if (e === boss && ch.etat === "defense" && !e.broken) f *= 1 - c.etats.defense;
+  return f;
+}
+
+/** Frénésie douce du Chevalier : AllDamageTypeTakenRatio +10 % par couche, à toute l'équipe ennemie. */
+function chevFrenesie(enc, e) {
+  const ch = (e.chev ? e : e.invocateur).chev;
+  const c = ch.cfg;
   const t = enc.s.t - ch.t0;
-  const couches = t >= c.frenesie.debut ? Math.min(c.frenesie.max, 1 + Math.floor((t - c.frenesie.debut) / c.frenesie.intervalle)) : 0;
-  const base = e === boss && e.broken ? 2 : 1; // la Rupture du Chevalier ajoute +100 % dans la même catégorie (facteurEnnemi)
-  return f * ((base + c.frenesie.parCouche * couches) / base);
+  return t >= c.frenesie.debut ? c.frenesie.parCouche * Math.min(c.frenesie.max, 1 + Math.floor((t - c.frenesie.debut) / c.frenesie.intervalle)) : 0;
 }
 
 /** Boss_Enhance : à la Rupture, les autres ennemis sont éliminés (Argenti_KillAllMonsters). */
@@ -12416,9 +12430,7 @@ function chevCapacite(s, e, c, CAP) {
 function chevIA(s, e, CAP) {
   const ch = e.chev;
   const enc = s.enc;
-  const sup = !!e.actionSupp;
-  let encore = false;
-  const om = () => { encore = true; };
+  const om = () => { e.oneMoreAjout = true; };
   const n5 = () => nbVivants(enc) >= 5;
   const seul = () => nbVivants(enc) === 1;
   const p2 = e.phase >= 2;
@@ -12447,7 +12459,7 @@ function chevIA(s, e, CAP) {
     }
   } else {
     switch (ch.a) {
-      case 2: if (!sup) { ch.a = 3; cle = "Skill09"; } else { ch.a = 2; cle = "Skill01"; } break;
+      case 2: if (!e.oneMore) { ch.a = 3; cle = "Skill09"; } else { ch.a = 2; cle = "Skill01"; } break;
       case 3: om(); ch.a = 31; cle = "Skill10"; break;
       case 31: om(); ch.a = 1; ch.S = ch.S === 3 ? 2 : 1; cle = seul() ? "Skill01" : "Skill16"; break;
       default: om(); ch.a = 2; cle = "Skill13";
@@ -12455,11 +12467,6 @@ function chevIA(s, e, CAP) {
   }
   const c = capCle(e, CAP, cle);
   if (c) chevCapacite(s, e, c, CAP);
-  if (encore && !sup && e.alive && s.allies.some((a) => a.alive)) {
-    e.actionSupp = true;
-    chevIA(s, e, CAP);
-    e.actionSupp = false;
-  }
 }
 
 const estBoss = (e) => e.d.rang === "LittleBoss" || e.d.rang === "BigBoss";
@@ -12467,11 +12474,18 @@ const estBoss = (e) => e.d.rang === "LittleBoss" || e.d.rang === "BigBoss";
  * Multiplicateur propre à l'ennemi : calage global (cfg.facteur, voir data/modes/calage.json) et,
  * en Ombre apocalyptique, Protection inébranlable du boss (−50 % hors Rupture, +100 % en Rupture).
  */
+function vulnRencontre(enc, e) {
+  let v = 0;
+  if (enc.cfg.inebranlable && estBoss(e) && e.broken) v += 1; // MCommon_SuperArmorBreak_IF : AllDamageTypeTakenRatio +100 % (StrongChallengeEX_Environment_Ability)
+  if (e.ruptureSpeciale && e.broken) v += e.ruptureSpeciale.vuln;
+  if (e.chev || (e.invocateur && e.invocateur.chev)) v += chevFrenesie(enc, e);
+  return v;
+}
+
 function facteurEnnemi(enc, e) {
   let f = (enc.cfg.facteur || 1) * (1 + 0.5 * (enc.mayhem || 0)); // Chaos en milieu de partie (Arbitrage)
-  if (enc.cfg.inebranlable && estBoss(e)) f *= e.broken ? 2 : 0.5;
+  if (enc.cfg.inebranlable && estBoss(e) && !e.broken) f *= 0.5; // MCommon_SuperArmor_IF : AllDamageReduce 0,5 ; en Rupture, voir vulnRencontre
   if (e.reducHorsRupture && !e.broken) f *= 1 - e.reducHorsRupture;
-  if (e.ruptureSpeciale && e.broken) f *= 1 + e.ruptureSpeciale.vuln;
   if (e.reducCumuls > 0 && e.bossData && e.bossData.reducCumuls) f *= 1 - e.bossData.reducCumuls.v * e.reducCumuls;
   if (e.frenesieOn) f *= 1 - e.bossData.frenesie.reduc; // Frénésie de reproduction : DGT subis réduits
   if (e.lavage > 0) f *= Math.max(0, 1 - (e.bossData.lavage.reduc[e.phase] || e.bossData.lavage.reduc["1"]) * e.lavage); // Antibactérien durable
@@ -12487,7 +12501,7 @@ function encRupture(s, u, elem, robMax, tgt, facteur) {
     const ign = Math.min(1, (x.defIgn || 0) + ((x.defIgnKind && x.defIgnKind.rupture) || 0) + (x.cavalerie > 0 && x.brk >= 1.5 ? 0.1 : 0));
     const defm = 100 / ((e.niv + 20) * (1 - ign) + 100);
     const resm = 1 - Math.max(-1, Math.min(0.9, (e.res[el] || 0) - (s.g.numi > 0 ? PJ(s.get("tribbie"), "comp.valeur", nv(s.get("tribbie"), 0.24, "BPSkill")) : 0) - (s.g.rmult > 0 ? PJ(s.get("ruanmei"), "ult.valeur", nv(s.get("ruanmei"), 0.25, "Ultra")) : 0)));
-    const vuln = 1 + (s.g.zone > 0 ? PJ(s.get("tribbie"), "ult.valeur", 0.3) : 0) + s.vulnJiaoqiu() + (s.g.besot > 0 ? PJ(s.get("gallagher"), "talent.valeur", nv(s.get("gallagher"), 0.12, "Talent")) : 0) + (s.g.embrume > 0 ? 0.25 : 0) + (s.g.vulnGen || 0) + techSomme(s, "vuln", el);
+    const vuln = 1 + (s.g.zone > 0 ? PJ(s.get("tribbie"), "ult.valeur", 0.3) : 0) + s.vulnJiaoqiu() + (s.g.besot > 0 ? PJ(s.get("gallagher"), "talent.valeur", nv(s.get("gallagher"), 0.12, "Talent")) : 0) + (s.g.embrume > 0 ? 0.25 : 0) + (s.g.vulnGen || 0) + vulnRencontre(s.enc, e) + techSomme(s, "vuln", el);
     const kindB = (x.dmgKind && x.dmgKind.rupture) || 0;
     return NIV80 * MULT_ELEM[el] * (0.5 + robMax / 40) * (1 + x.brk + kindB) * defm * resm * vuln * (x.over > 0 ? 0.1 : 1);
   };
@@ -12497,6 +12511,56 @@ function encRupture(s, u, elem, robMax, tgt, facteur) {
   total *= facteurEnnemi(s.enc, e) * (s.enc.cfg.inebranlable && estBoss(e) ? 1.15 : 1) * (s.enc.pa && s.enc.pa.inebranlable ? 0.5 : 1);
   s.enc.blesser(e, total);
   s.say(`DGT de rupture (${elem}) sur ${e.nom} : ${Math.round(total)}`);
+}
+
+/**
+ * OneMorePerTurn (GlobalModifier_Common_Specific.json) : une action de plus à chaque tour. ennemis.json « actions » dit qui le reçoit au début
+ * du combat (tools/extraire_actions.py) ; ACTIONS_JEU décrit les retraits lus dans Monster_*_Ability.json (clé : préfixe du fichier d'IA) :
+ *   retire / rend : compétences qui l'enlèvent / le reposent (la Rupture le repose toujours) ;
+ *   seul : valeurs du compteur d'IA au début du tour pour lesquelles il est absent (…_RemoveOneMore, OnPhase2 / OnActionEnd) ;
+ *   etat : posé seulement tant que l'état est actif.
+ */
+const ACTIONS_JEU = {
+  Monster_W1_CocoliaP1_00_AI: { seul: { AIFlag: [3, 5, 6] } },
+  Monster_W1_Gepard_00_AI: { seul: { Gepard_AICounter: [5] } },
+  Monster_W1_Mecha03_00_AI: { seul: { AIFlag: [4, 5] } },
+  Monster_W1_Mecha04_00_AI: { seul: { WMonster_W1_Mecha_02_AIFlag_P2: [3], Monster_W1_Mecha04_00_InsertFlag: [1] } },
+  Monster_W2_LycanMecha_00_AI: { seul: { Phase_Flag: [2] } },
+  Monster_W3_Death_00_AI: { seul: { AIFlag: [1] }, phase: 2 },
+  Monster_W4_Pollux_00_IF_AI: { seul: { AIFlag: [3] }, phase: 2 },
+  Monster_W5_Painter_00_AI: { seul: { AIFlag: [4] }, phase: 2 },
+  Monster_W5_Vtuber_00_AI: { seul: { AIFlag: [3] } },
+  Monster_W3_Sam_00_AI: { etat: "Monster_W3_Sam_00_Enhance" },
+  Monster_W4_Griffin_00_AI: { retire: ["Skill03"], rend: ["Skill04"] },
+  Monster_W4_Griffin_01_AI: { retire: ["Skill03"], rend: ["Skill04"] },
+  Monster_W4_Unicorn_00_AI: { retire: ["Skill03"], rend: ["Skill04"] },
+  Monster_W5_Ranger_00_AI: { retire: ["Skill03"], rend: ["Skill05"] },
+  Monster_W5_Ripper_00_AI: { retire: ["Skill05"], rend: ["Skill06"] },
+  Monster_XP_Elite01_02_AI: { retire: ["Skill04"], rend: ["Skill05"] },
+};
+const regleActions = (e) => ACTIONS_JEU[String(e.d.ia || "").replace(/(_AI).*$/, "$1")] || null;
+function unDePlus(s, e) {
+  if (globalThis.UNE_ACTION) return false;
+  const r = regleActions(e);
+  if (r && r.etat) return !!(e.iaMods && e.iaMods.has(r.etat));
+  if (!((e.actions || 1) > 1 || (e.d.actions > 1 && (e.phase || 1) >= (e.d.actionsPhase || 1)))) return false;
+  if (e.omRetire) return false;
+  const bd = e.bossData || {};
+  if (bd.ia) {
+    // Charges des boss décrits dans boss.json : l'attaque chargée occupe seule le tour suivant.
+    if ((bd.tourbillon && e.chargeVortex) || (bd.four && e.fourCharge)) return false;
+    if (bd.frenesie && (e.incub || s.enc.champ.some((x) => x.alive && x.invocateur === e))) return false; // Unicorn_01 : Skill03 le retire, UltraReady détruit le rend
+    if ((bd.seules || []).includes(capSuivante(e))) return false;
+  }
+  if (r && r.seul && (e.phase || 1) >= (r.phase || 1) && e.iaEtat) for (const [k, l] of Object.entries(r.seul)) if (l.includes(e.iaEtat.vars[k])) return false;
+  return true;
+}
+/** Suite des capacités d'un boss de boss.json : « ia » par phase, reprise à « iaBoucle » après le premier passage. */
+function capSuivante(e) {
+  const bd = e.bossData;
+  const l = bd.ia[e.phase] || bd.ia["1"];
+  const d = (bd.iaBoucle && bd.iaBoucle[bd.ia[e.phase] ? e.phase : 1]) || 0;
+  return e.iSeq < l.length ? l[e.iSeq] : l[d + ((e.iSeq - d) % (l.length - d))];
 }
 
 /** Tour d'un ennemi : sortie de Rupture, DoT, gel, puis la capacité suivante de sa séquence d'IA. */
@@ -12543,10 +12607,23 @@ function tourEnnemi(s, e, CAP) {
     e.perfection = 0;
     e.attaquesSubies = 0;
   }
-  iaEnnemi(s, e, CAP);
-  if (s.enc.folie) folieApresAttaque(s, e, CAP);
-  const extra = (e.actions || 1) - 1 + (s.enc.folie && e.folieOn && e !== s.enc.folie.chef && s.enc.folie.chef.folieOn ? 1 : 0); // Majesté du seigneur lupin
-  for (let i = 0; i < extra && e.alive && s.allies.some((a) => a.alive); i++) { e.actionSupp = true; iaEnnemi(s, e, CAP); e.actionSupp = false; if (s.enc.folie) folieApresAttaque(s, e, CAP); } // action supplémentaire (modificateur « OneMore » des IA du jeu)
+  // Actions du tour : « OneMore » (durée 1, expire à la fin de l'action) est présent pendant la 1re action et absent de la dernière ; une IA
+  // qui l'ajoute elle-même pendant la dernière action obtient une action de plus.
+  let folie = s.enc.folie && e.folieOn && e !== s.enc.folie.chef && s.enc.folie.chef.folieOn; // Majesté du seigneur lupin
+  e.oneMore = unDePlus(s, e);
+  for (let i = 0; i < 8 && e.alive && (!i || s.allies.some((a) => a.alive)); i++) {
+    e.actionSupp = i > 0;
+    e.oneMoreAjout = false;
+    iaEnnemi(s, e, CAP);
+    // MAvatar_Phainon_00_Guard : +1 cumul à chaque attaque subie (OnAfterBeingAttacked), ou à chaque action ennemie sans attaque (OnListenAfterAction).
+    if (s.g.calcin > 0 && s.g.tombeau) s.g.calcin += 1;
+    if (s.enc.folie) folieApresAttaque(s, e, CAP);
+    if (e.oneMore || e.oneMoreAjout) { e.oneMore = false; continue; }
+    if (folie) { folie = false; continue; }
+    break;
+  }
+  e.oneMore = false;
+  e.actionSupp = false;
   if (e.invocTour && e.alive) e.invocTour(); // unité d'invocation dans l'ordre d'action (approchée au tour du boss)
 }
 
@@ -12645,6 +12722,7 @@ function etatsIAPhase(e) {
   for (const [nom, r] of Object.entries(ETATS_IA)) if (r.phase === e.iaPhaseVue) m.add(nom);
 }
 function etatsIARupture(e) {
+  e.omRetire = false;
   if (!e.iaMods) return;
   for (const nom of [...e.iaMods]) if (ETATS_IA[nom] && ETATS_IA[nom].rupture) {
     e.iaMods.delete(nom);
@@ -12719,7 +12797,7 @@ function iaDuJeu(s, e, CAP) {
     },
     modificateur: (cible, nom) => {
       const moi = cible === "Caster" || cible === "ModifierOwnerEntity";
-      if (moi && nom === "OneMore") return !!e.actionSupp; // OneMore = action supplémentaire
+      if (moi && nom === "OneMore") return !!e.oneMore; // il reste une action après celle-ci
       if (moi && e.iaMods && e.iaMods.has(nom)) return true; // posés par le simulateur (MODS_IA)
       const ph = moi && /_Phase(\d+)$/.exec(nom || "");
       if (ph) return (e.phase || 1) === Number(ph[1]); // Monster_…_Phase1 / _Phase2 : marqueur de phase
@@ -12752,7 +12830,13 @@ function iaDuJeu(s, e, CAP) {
   if (e.apres && !e.actionSupp) { const c = e.apres; e.apres = null; if (e.alive) { jouerCapacite(s, e, c); return true; } }
   etatsIAPhase(e);
   const r = prochaineIA(base, e.iaEtat, ctx);
-  if (r && r.cle) etatsIAApresCompetence(e, r.cle);
+  if (e.iaEtat.mods.delete("OneMore")) e.oneMoreAjout = true;
+  if (r && r.cle) {
+    etatsIAApresCompetence(e, r.cle);
+    const ra = regleActions(e);
+    if (ra && (ra.retire || []).includes(r.cle)) e.omRetire = true;
+    if (ra && (ra.rend || []).includes(r.cle)) e.omRetire = false;
+  }
   if (!r) return false;
   if (r.seq) {
     // UseSequencedSkill (Monster_Common_SequenceThree) : les capacités de « sequence », en boucle, y compris
@@ -13037,8 +13121,8 @@ function iaNommee(s, e, CAP) {
     }
     return;
   }
-  const liste = bd.ia[e.phase] || bd.ia["1"];
-  let nom = liste[e.iSeq % liste.length];
+  if (bd.iaBoucle && e.iSeqPhase !== e.phase) { if (e.iSeqPhase) e.iSeq = 0; e.iSeqPhase = e.phase; } // ordre exact : chaque phase repart au début de sa suite
+  let nom = capSuivante(e);
   e.iSeq += 1;
   // Rejeton : pas de nouveau Festin sacrificiel tant qu'une Dévoration est en cours → Banquet des bêtes (Monster_W5_Eater_00_AI, Skill02/Skill04).
   if (nom === "Festin sacrificiel" && bd.devoration && e.devore) nom = "Banquet des bêtes";
@@ -13070,7 +13154,9 @@ function iaNommee(s, e, CAP) {
 function peinture(s, e, CAP) {
   const pe = e.bossData.peinture;
   const cle = (e.d.invocations || [])[0];
-  if (cle) for (let i = 0; i < pe.n; i++) s.enc.invoquerCle(cle, e);
+  // Monster_W5_Painter_00_Skill05_Phase02 : invoque seulement s'il reste au plus 1 invocation (CasterSummonedMinions ≤ 1), une de chaque côté : 2 au plus.
+  const deja = s.enc.champ.filter((x) => x.alive && x.invocateur === e).length;
+  if (cle && deja <= 1) for (let i = deja; i < pe.n; i++) s.enc.invoquerCle(cle, e);
   const inv = s.enc.champ.filter((x) => x.alive && x.invocateur === e);
   for (const x of inv) {
     x.royaume = (x.royaume || 0) + 1;

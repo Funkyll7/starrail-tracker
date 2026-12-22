@@ -1,4 +1,4 @@
-# Passation — Layrical (2026-12-22, version 1.111.5)
+# Passation — Layrical (2026-12-22, version 1.113.0)
 
 Format en six parties (méthode « handoff.md ») : la nouvelle session repart de CE fichier, sans relire l'ancienne conversation.
 Chemins utiles : projet `/home/claude/srt` ; données du jeu `/home/claude/data-jeu/tbgd/repo` (lis avec `git show HEAD:Config/...`) ; textures `/home/claude/umaichanuwu/starrailtextures`. Dossier à fournir à la nouvelle session : le dépôt `Funkyll7/starrail-tracker` (le clone des données du jeu est préparé dans l'environnement ; sinon `git clone --filter=blob:none https://github.com/DimbreathBot/TurnBasedGameData`).
@@ -7,6 +7,8 @@ Chemins utiles : projet `/home/claude/srt` ; données du jeu `/home/claude/data-
 Faire coller le simulateur de modes de fin de jeu (Chaos, Fiction pure, Ombre apocalyptique, Arbitrage) au jeu réel **sans multiplicateur** (`data/modes/calage.json` → `parMode` vers 1) et garder le site (suivi de compte, import HoYoLAB, étoiles en jeu) fiable. Règles permanentes dans `CLAUDE.md`.
 
 ## 2. État actuel
+**Mise à jour 1.113.0** : l'état à jour, les mesures et les pistes sont dans `CLAUDE.md` (« État du simulateur ») et dans l'entrée 1.113.0 de `PROJET.md`. Ce qui suit date de la 1.111.5.
+
 - Version 1.111.5 poussée sur `main`, `npm test` à 0 échec.
 - Calage : ombre 1,05 ; chaos 1,25 ; **fiction 1,0** (résolu) ; arbitrage 1,5.
 - Fiction pure : total sim ≈ 104 000 contre 91 640 réels (Castorice 21 785 contre 21 520 ; Acheron plafonne à 40 000 contre 30 120).

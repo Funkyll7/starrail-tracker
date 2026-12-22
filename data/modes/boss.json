@@ -126,15 +126,19 @@
    "1": [
     "Estampe de cendres écarlates",
     "Estampe sanglante infernale",
-    "Peinture d'horreurs oniriques"
-   ],
-   "2": [
-    "Estampe sanglante infernale : encre sublime",
     "Peinture d'horreurs oniriques",
-    "Paysage magistral : Murata dévorant le ciel",
     "Estampe de cendres écarlates"
    ],
-   "source": "ordre d'IA non publié : hypothèse (chaque capacité de la phase une fois par cycle d'IA)."
+   "2": [
+    "Peinture d'horreurs oniriques",
+    "Estampe de cendres écarlates",
+    "Estampe de cendres écarlates",
+    "Estampe sanglante infernale : encre sublime",
+    "Peinture d'horreurs oniriques",
+    "Estampe de cendres écarlates",
+    "Paysage magistral : Murata dévorant le ciel"
+   ],
+   "source": "jeu : Config/ConfigAI/Monster_W5_Painter_00_AI.json lu en entier : phase 1, AIFlag 1 = Skill01 puis Skill02 (sans OneMore), AIFlag 2 = Skill05 puis Skill01 ; phase 2 : Skill05 Skill01, Skill01 Skill03, Skill05 Skill01, puis Skill06 seul (MMonster_W5_Painter_00_RemoveOneMore : AIFlag = 4)."
   },
   "peinture": {
    "n": 2,
@@ -154,7 +158,14 @@
    "soin": 0.3,
    "resilience": 0.7,
    "source": "jeu : Estampe sanglante [4, 2, 1] (DGT 400 %, chance de base 200 %, 1 tour) ; Rancune éternelle [0,7, 0,3, 0,33, 2, 0,3] relue dans Monster_W5_Painter_00_Ability (noms de paramètres retrouvés par hachage) : P1 0,7 = Inferno_Skill01_DamagePercentage → MDF_AllDamageTypeResistance de Résilience (−70 % de DGT) ; P2 0,3 = Skill02_DamagePercentage → Extinction ratée : DOT de 30 % des PV max du perso (base, sans DÉF) ; P3 0,33 = Skill02_SuccessChance, chance réelle = P3 + (1 − P3) × échecs / 2 (ByRandomChance, expression postfixe ; opérateurs 03 = −, 05 = ÷ déduits) ; P4 2 = Phase1_DamagePercentage : DOT de 200 % ATQ au début du tour ; P5 0,3 = Skill02_Bonus_HPRatio : Extinction réussie → le perso récupère 30 % de ses PV max."
-  }
+  },
+  "iaBoucle": {
+   "1": 0,
+   "2": 0
+  },
+  "seules": [
+   "Paysage magistral : Murata dévorant le ciel"
+  ]
  },
  "Mukhtar guerrier borissien Hoolay": {
   "simule": "oui (Folie lunaire, Colère, meute)",
@@ -279,18 +290,22 @@
   ],
   "ia": {
    "1": [
+    "Cisailles de la rectification psychique",
     "Mode stérilisation haute température",
     "Cisailles de la rectification psychique",
     "Purge sans angle mort"
    ],
    "2": [
-    "Mode stérilisation haute température",
+    "Puissance du savon",
+    "Purge sans angle mort",
+    "Purge sans angle mort",
+    "Préparation du service...",
+    "Nettoyage saturé",
     "Cisailles de la rectification psychique",
     "Puissance du savon",
-    "Préparation du service...",
-    "Nettoyage saturé"
+    "Purge sans angle mort"
    ],
-   "source": "hypothèse : Lavage vapeur en 1re action de chaque phase, puis à chaque tour de rotation"
+   "source": "jeu : Config/ConfigAI/Monster_W5_Pam_00_AI.json lu en entier (2 actions par tour) : phase 1, Skill01 Skill03 puis Skill01 Skill02 en boucle ; phase 2, Skill04 Skill02, puis en boucle Skill02 Skill05, Skill06 Skill01, Skill04 Skill02."
   },
   "lavage": {
    "dgt": 0.3,
@@ -310,6 +325,10 @@
     "Puissance du savon": 1
    },
    "source": "wiki Fandom (The Long-Suffering Conductor) : Lavage vapeur DGT infligés +30 %, 2 / 4 cumuls d'Antibactérien à −44 % / −22 % de DGT subis chacun en phase 1 / 2, sortie = 10 % des PV max ; Pommy allié : 80 charges (1 par Panache gagné) → ATQ renforcée qui retire 1 cumul. allthings.how : Purge / Savon / Nettoyage accordent 1 Panache. ATQ normale du Pommy et Escadron Aurora non simulés."
+  },
+  "iaBoucle": {
+   "1": 2,
+   "2": 2
   }
  },
  "Chevalier d'argent de la galanterie vertueuse": {
