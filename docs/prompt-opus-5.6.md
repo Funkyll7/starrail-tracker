@@ -5,7 +5,7 @@
 
 ---
 
-Tu reprends le projet **Layrical** (dépôt courant). Lis d'abord, dans cet ordre et sans tout recopier : `CLAUDE.md`, la fin de `PROJET.md` (section « 8 bis. En attente » et les 10 dernières entrées), `data/modes/calage.json` (`parMode`, `historique`, `runsReelles`).
+Tu reprends le projet **Layrical** (dépôt courant). **Démarre en mode plan (rien n'est lancé ni modifié).** Lis d'abord, dans cet ordre et sans tout recopier : `docs/handoff.md` (passation en six parties : c'est ta mémoire, ne relis aucune ancienne conversation), `CLAUDE.md`, la fin de `PROJET.md` (section « 8 bis. En attente » et les 10 dernières entrées), `data/modes/calage.json` (`parMode`, `historique`, `runsReelles`).
 
 ## Ta mission : analyser le projet, pas le modifier tout de suite
 Produis un **audit** en 3 temps, puis attends mon feu vert avant de changer du code.
@@ -28,5 +28,8 @@ Liste ordonnée (impact / coût), avec ce qui exige le **propriétaire** (réimp
 - Économise les tokens : lectures ciblées (`sed -n`, `grep`, `cut`), pas de dumps ; mesures avec 12 graines.
 - Livrable : un rapport ≤ 80 lignes en français, puis le plan. Pas de modification de code dans cette passe.
 
-## Sources complémentaires (non lues à la création de ce setup)
-Le propriétaire avait fourni 5 reels Instagram (conseils d'usage de Claude) que l'outil n'a pas pu lire (Instagram bloque l'accès automatique). S'il les colle (légendes / transcriptions), intègre-les dans `CLAUDE.md` (section règles) ; ne cherche pas à contourner le blocage.
+## Sources complémentaires (reels lus le 2026-12-22 via Chrome ; légendes et commentaires seulement, pas l'audio)
+- Passation : le compactage garde les erreurs en tête de la suite ; mieux vaut un fichier `handoff.md` en six parties (objectif, état, fichiers, changements, tentatives ratées, prochaines étapes) puis une session neuve en mode plan → c'est exactement `docs/handoff.md`. Après deux corrections ratées, repars à zéro avec une meilleure consigne.
+- Passage à Opus 5.6 : demande au nouveau modèle d'améliorer le workflow et de corriger tout problème trouvé, en précisant les dossiers du projet à fournir (dépôt + clone des données du jeu).
+- Coût : ne fais pas relire d'anciennes conversations ; délègue les lectures lourdes à des sous-agents économiques.
+- Les reels 3 à 5 n'avaient pas de contenu exploitable (promo, connecteurs).

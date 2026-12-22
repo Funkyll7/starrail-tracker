@@ -15,6 +15,9 @@ Dépôt : Funkyll7/starrail-tracker (GitHub Pages, branche main). Le propriétai
 - Ne contourne pas un site refusé par les outils (ex. homdgcat.wiki). Tous les autres sites sont autorisés.
 - Pas de captures d'écran de son PC (« arrête de regarder mon pc »).
 
+## Passation entre sessions
+Avant de couper une longue session : mettre à jour `docs/handoff.md` (six parties), puis repartir d'une session neuve en mode plan qui lit ce fichier. Message de démarrage prêt à coller : `docs/prompt-opus-5.6.md`.
+
 ## Procédure d'une étape (toujours dans cet ordre)
 1. `node tools/nouvelle_version.mjs X.Y.Z "note"`
 2. Entrée dans `PROJET.md` juste avant `## 8 bis. En attente`
