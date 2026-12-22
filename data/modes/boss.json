@@ -162,7 +162,7 @@
   "meute": {
    "vit": 105,
    "immediat": true,
-   "source": "wiki fandom « Borisin Warhead: Hoolay » : Summon the Pack acts at a fixed 105 SPD, and it immediately takes action when Hoolay spawns ; AV remise à sa base quand Hoolay entre en Folie lunaire ; « one summoned Wolftrooper has their action advanced forward by 85% (Phase 1 & 2), and the other summoned Wolftrooper … by 77% (Phase 2) »",
+   "source": "jeu 2026-12-22 : ExcelOutput/BattleEventConfig 20008 (Invocation de la meute) Vitesse 105, PV de base 90, ATQ de base 100 (confirme la VIT 105) ; SkillP03 de Hoolay [0 ; 0,15 ; 0,33] : 0,15 = 15 % de la jauge à l'invocation, soit une avance de 85 % (confirme 0,85) ; les DelayRatio P3 à P6 de CreateBattleEvent 20008 sont des paramètres hachés (766341499, -1421474481, 134234511, -987810501) sans nom retrouvé, donc 0,77 reste non confirmé (0,33 de SkillP03 donnerait 0,67). wiki fandom « Borisin Warhead: Hoolay » : Summon the Pack acts at a fixed 105 SPD, and it immediately takes action when Hoolay spawns ; AV remise à sa base quand Hoolay entre en Folie lunaire ; « one summoned Wolftrooper has their action advanced forward by 85% (Phase 1 & 2), and the other summoned Wolftrooper … by 77% (Phase 2) »",
    "avance": [
     0.85,
     0.77

@@ -2685,6 +2685,7 @@ export class Battle {
       this.acteur = x;
       KITS[x.name].ult(this, x);
       this.acteur = av;
+      if (this.enc && !globalThis.SANS_INSERT_BUFF) this.enc.buffAleaVague(); // OnListenInsertAbilityFinish (FantasticStory_Wave_Ability_0001) : un tirage après chaque ultime ; ATQ de suivi non comptés
     }
     this.enUlts = false;
   }
