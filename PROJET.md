@@ -1974,6 +1974,11 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
   Facteurs : ombre 1,05 → 1 ; chaos 1,25 → 1,2 ; **fiction 2,0 → 2,2 (en hausse : la règle des 5 d'énergie est juste mais éloigne encore du réel)** ; arbitrage 1,5 inchangé. Mesures complètes dans `calage.json`.
   Constat : le nœud 2 de l'Ombre utilise un modèle dédié (`ombreGuide`, K = 12 calé sur les parties réelles) qui ignore le facteur ; son accord avec le jeu ne valide pas le moteur. Nouvel outil : `tools/mesure/journal.mjs` (journal d'un combat).
 
+- **2026-12-22 (1.113.1 — technique de Castorice)** — `Avatar_Castorice_00_SkillMazeInLevel` : la technique engage le combat et invoque tout de suite Aile du néant avec 50 % de ses PV, action immédiate ; les 40 % de PV perdus par les alliés lui reviennent. La sim mélangeait cette branche avec l'autre (30 % de Nouvelle pousse, réservés au cas sans invocation). En auto-combat, le dragon préfère toujours le Souffle à la Griffe (Servant_CastoriceServant_00_ComplexSkillAI).
+  Effet : Fiction, Castorice à F = 1 passe de 9 275 à 8 000 pour 21 520 réels. La règle est juste, l'écart grandit : sa cause est ailleurs. Facteurs inchangés.
+  Pistes de la Fiction écartées : « Eloquence » (+500 % de DGT subis sur le boss de vague 3) figure parmi les mécaniques anciennes du wiki et n'a pas été trouvé dans les fichiers de la saison ; l'énergie de 5 par élimination est confirmée par le wiki (extrait de recherche, https://honkai-star-rail.fandom.com/wiki/Pure_Fiction). Reste à confirmer en jeu : les PV affichés d'un ennemi (sim : Hoplite de vague 1 = 45 522 × 5 = 227 610 ; Gepard de vague 3 = 1 444 452 × 43 ≈ 62,1 M).
+  Guide de la putréfaction : essai de K = 5 avec un retrait de Bulle par Souffle, sans suite (chaque Souffle le faisait déjà) ; K = 12 reste calé à la main. La partie record de 1 151 AV sort de la tolérance d'1 AV et est inscrite en `ecartConnu` ; tolérance non modifiée.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

@@ -225,8 +225,10 @@ export class Battle {
     this.attacks = 0;
     this.p1 = null;
     if (this.has("castorice") && this.techOK("castorice")) {
-      // Technique de Castorice : −40 % PV à tous, Newbud démarre à 30 %.
-      this.g.newbud = NW_MAX * 0.3;
+      // Technique (Avatar_Castorice_00_SkillMazeInLevel, 140707) : elle engage le combat → Aile du néant invoquée tout de suite avec 50 % de ses PV,
+      // action immédiate, puis −40 % des PV actuels des alliés, convertis en PV du dragon. Les 30 % de Nouvelle pousse ne valent que SANS cette invocation.
+      castoriceInvoque(this, this.get("castorice"), NW_MAX * 0.5);
+      if (E(this.get("castorice"), 2)) this.get("castorice").av = 0;
       for (const a of this.allies) this.lose(a, a.hp * 0.4, true);
     }
     initAllegresse(this); // Voie de l'Allégresse : Panache, Banger absolu, Aha
@@ -2993,30 +2995,33 @@ function mom(s, a) {
 const AOE = (tg) => [["boss", 1, tg], ["L", 1, tg], ["R", 1, tg]];
 
 /* --- Castorice + Netherwing --- */
+function castoriceInvoque(s, a, pv) {
+  const w = new U({ name: "netherwing", elem: "quantum", hp: NW_MAX, spd: 165, mem: true, owner: a, cr: a.cr, cd: a.cd + (a.cdMemo || 0), dmg: a.dmg, energy: null });
+  w.max = NW_MAX;
+  w.hp = pv;
+  w.av = 0;
+  w.turns = 0;
+  s.nw = w;
+  s.extra.push(w);
+  // Cyrène, Ode à la Vie et à la Mort : l'excédent consommé renforce « Ailes ravageuses de ruines »
+  // (+0,24 % de multiplicateur par 1 % d'excédent, +0,48 % de plus avec ≤ 2 ennemis).
+  if (s.g.benit === "castorice" && s.g.newbud > NW_MAX) {
+    const exc = ((s.g.newbud - NW_MAX) / NW_MAX) * 100;
+    const nEnn = 1 + (s.arms.L.br ? 0 : 1) + (s.arms.R.br ? 0 : 1);
+    w.odeMult = 1 + exc * (0.0024 + (nEnn <= 2 ? 0.0048 : 0));
+  }
+  s.g.newbud = 0;
+  s.g.nwEquipe = 3; // talent du mnémesprit : +10 % DGT à l'équipe pendant 3 tours
+  if (E(a, 2)) {
+    // E2 : 2 cumuls d'Ardeur des flammes (Souffles sans perte de PV, Castorice avancée
+    // de 100 %), et +30 % de Nouvelle pousse à la prochaine compétence renforcée.
+    w.ardeur = 2;
+    s.g.casE2 = true;
+  }
+}
 function castoriceUlt(s, a, free = false) {
   if (s.nw === null && (s.g.newbud >= NW_MAX || (free && s.g.newbud >= 17000))) {
-    const w = new U({ name: "netherwing", elem: "quantum", hp: NW_MAX, spd: 165, mem: true, owner: a, cr: a.cr, cd: a.cd + (a.cdMemo || 0), dmg: a.dmg, energy: null });
-    w.max = NW_MAX;
-    w.hp = Math.max(s.g.newbud, 17000);
-    w.av = 0;
-    w.turns = 0;
-    s.nw = w;
-    s.extra.push(w);
-    // Cyrène, Ode à la Vie et à la Mort : l'excédent consommé renforce « Ailes ravageuses de ruines »
-    // (+0,24 % de multiplicateur par 1 % d'excédent, +0,48 % de plus avec ≤ 2 ennemis).
-    if (s.g.benit === "castorice" && s.g.newbud > NW_MAX) {
-      const exc = ((s.g.newbud - NW_MAX) / NW_MAX) * 100;
-      const nEnn = 1 + (s.arms.L.br ? 0 : 1) + (s.arms.R.br ? 0 : 1);
-      w.odeMult = 1 + exc * (0.0024 + (nEnn <= 2 ? 0.0048 : 0));
-    }
-    s.g.newbud = 0;
-    s.g.nwEquipe = 3; // talent du mnémesprit : +10 % DGT à l'équipe pendant 3 tours
-    if (E(a, 2)) {
-      // E2 : 2 cumuls d'Ardeur des flammes (Souffles sans perte de PV, Castorice avancée
-      // de 100 %), et +30 % de Nouvelle pousse à la prochaine compétence renforcée.
-      w.ardeur = 2;
-      s.g.casE2 = true;
-    }
+    castoriceInvoque(s, a, Math.max(s.g.newbud, 17000));
     s.say("Castorice ultime : Netherwing");
     tribbieFua(s, a);
     mom(s, a);
@@ -3081,7 +3086,8 @@ KITS.netherwing = {
   ult: () => {},
   turn(s, w) {
     w.turns += 1;
-    const burst = w.turns >= 3 || s.broken || (s.frag && s.hasWeak("boss", "quantum")) || s.g.sun > 0 || s.tough < 250;
+    // Auto-combat (Servant_CastoriceServant_00_ComplexSkillAI) : Souffle (base 2) toujours préféré à la Griffe (0,2).
+    const burst = !!s.enc || w.turns >= 3 || s.broken || (s.frag && s.hasWeak("boss", "quantum")) || s.g.sun > 0 || s.tough < 250;
     const c = w.owner;
     const e1 = castoriceE1(s, c);
     const e6 = E(c, 6); // E6 : ignore le type de faiblesse ; +3 rebonds

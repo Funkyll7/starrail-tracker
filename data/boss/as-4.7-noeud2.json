@@ -131,7 +131,7 @@
    ],
    "buff": "force",
    "score": 2849,
-   "av": 1151,
+   "av": 1151, "ecartConnu": "Record du joueur. Depuis 1.113.1 (technique de Castorice conforme à Avatar_Castorice_00_SkillMazeInLevel), p10 simulé 1 302 AV : sous la plage tolérée d’1 AV. Tolérance laissée telle quelle ; K = 12 reste calé à la main (valeur du jeu probable : 5).",
    "chanceuse": true,
    "note": "Record (meilleure de plusieurs tentatives), boss vaincu. Nœud 1 3752 → total 6601 ≥ 6600 : 3 étoiles (12/12). Équipe lue sur les portraits."
   }

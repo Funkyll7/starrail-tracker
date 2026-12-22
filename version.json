@@ -1,10 +1,17 @@
 {
-  "version": "1.113.0",
+  "version": "1.113.1",
   "date": "2026-12-22",
   "notes": [
-    "Ennemis à deux actions par tour, énergie de la Fiction pure, Murata et Khaslana corrigés d'après les fichiers du jeu"
+    "Technique de Castorice conforme au jeu : Aile du néant arrive dès le début du combat"
   ],
   "historique": [
+    {
+      "version": "1.113.1",
+      "date": "2026-12-22",
+      "notes": [
+        "Technique de Castorice conforme au jeu : Aile du néant arrive dès le début du combat"
+      ]
+    },
     {
       "version": "1.113.0",
       "date": "2026-12-22",
