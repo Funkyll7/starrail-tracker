@@ -134,7 +134,7 @@
   {
    "date": "2026-12-22",
    "mode": "ombre",
-   "constat": "1.113.2, F = 1, 48 graines, compte du joueur. Chevalier d'argent (nœud 3) : 840 AV et 3 171 points (réel 1 291 AV, 2 709 points), contre 731 AV en 1.113.1. Déroulé d'une graine face à la vidéo : statues du Bouclier à 231 AV (réel ~275), provocation finie à 382 (réel ~430), Rupture du boss à 416 (réel ~490), phase 1 finie à 470 (réel 714-729), phase 2 en ~380 AV (réel 538). Autres modes inchangés, sauf Arbitrage II (83 % de victoires en 5 cycles, contre 50 % en 6).",
+   "constat": "1.113.3, F = 1, 48 graines, compte du joueur. Chevalier d'argent (nœud 3) : 863 AV et 3 131 points (réel 1 291 AV, 2 709 points), contre 731 AV en 1.113.1 (12 graines). Une graine, bénédiction « Génie littéraire », face à la vidéo : statues du Bouclier à 231 AV (réel ~275), Rupture du boss à 356 (réel ~490), phase 1 finie à 382 (réel 714-729), phase 2 en 449 AV (réel 538). PV du boss : 77 % à 140 AV (réel 93 % à 150), 60 % à 238 (réel 86 % à 270), 47 % à 356 (réel 80 % à 400). Arbitrage II : 83 % de victoires en 5 cycles, contre 50 % en 6 (12 graines) ; autres modes inchangés. Remplace les chiffres publiés en 1.113.2, faux : le déroulé venait de la bénédiction « Terre de fertilité » (défaut de chevlog.mjs) et les 840 AV du compte de base.",
    "avant": {
     "ombre": 1.0,
     "chaos": 1.2,
@@ -147,7 +147,7 @@
     "fiction": 2.2,
     "arbitrage": 1.5
    },
-   "reste": "L'équipe reste environ 1,4 fois trop rapide en phase 2 et avant la première Rupture encore plus (première Lance tuée à 33 AV contre ~214). ATQ, bonus de DGT, DÉF ignorée et explosions de DoT de Hysilens et Kafka relus dans les textes et fichiers : pas d'erreur trouvée. PV affichés du boss non vérifiés en jeu (sim : 13 198 637 par phase)."
+   "reste": "Avant la première Rupture, le boss perd ses PV environ 3 fois trop vite (cause inconnue) ; phase 2 environ 1,2 fois trop rapide ; première Lance tuée à 33 AV contre ~214. ATQ, bonus de DGT, DÉF ignorée et explosions de DoT de Hysilens et Kafka relus dans les textes et fichiers : pas d'erreur trouvée. À confirmer en jeu : PV affichés du boss (sim : 13 198 637 par phase) et bénédiction choisie."
   }
  ],
  "runsReelles": [

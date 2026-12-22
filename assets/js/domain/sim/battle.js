@@ -12350,6 +12350,7 @@ function chevStatueMorte(enc, st) {
   const ch = st.invocateur.chev;
   if (st.ame && st.nom !== ch.cfg.statues.honneur) ch.ames = (ch.ames || 0) + 1; // Renforcement de l'âme : toute l'équipe +5 % de DGT par statue (« L'Honneur » porte Power_Mute)
   if (nbVivants(enc) < ch.cfg.protection.vivants) ch.protege = false;
+  if (nbVivants(enc) === 1) st.invocateur.inselectable = false; // Skill09_IF_BOSS_Modifier, OnListenCharacterDie : seul en jeu → de nouveau sélectionnable
   enc.cible = null;
 }
 

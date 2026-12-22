@@ -17,7 +17,7 @@ const F = Number(process.argv[3] || 1);
 calage.parMode.ombre = F;
 const { team } = equipePourSim(ids, compte.personnages);
 const j = []; journaliser(j);
-const r = simulerMoitie(team, "ombre", parts[2].niv, parts[2].moitie, DATA, Number(process.env.N || 1), 7 + 2 * 101);
+const r = simulerMoitie(team, "ombre", parts[2].niv, parts[2].moitie, DATA, Number(process.env.N || 1), 7 + 2 * 101, process.env.BUFF || "genie"); // bénédiction forcée : sinon le journal affiché est celui de la première essayée, pas de la meilleure
 journaliser(null);
 const lines = (j[0] || []);
 const filt = process.env.GREP ? new RegExp(process.env.GREP) : null;

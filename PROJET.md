@@ -1991,6 +1991,10 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
   Effet à F = 1 (48 graines) : Chevalier 731 → 840 AV pour 1 291 réels ; la suite des évènements suit la vidéo, l'équipe reste trop rapide (≈ 1,4 fois en phase 2). Arbitrage II 50 → 83 % de victoires (12 graines) ; Chaos, Fiction et Ombre nœuds 1-2 inchangés. Facteurs inchangés.
   Nouvel outil : `tools/mesure/chevparts.mjs` (dégâts directs, partagés et subis par les statues ; `T0`, `T1`, `N`, `BUFF`). Attention : `chevlog.mjs` avec `SOURCES` additionne les trois bénédictions.
 
+- **2026-12-22 (1.113.3 — rectification des mesures de la 1.113.2)** — Le contrôle par un agent ne voyant que les résultats a relevé un journal finissant à 981 AV avec une note à 831. Cause : `chevlog.mjs` et `journal.mjs` affichaient le combat de la première bénédiction essayée, pas de la meilleure (corrigé dans les deux). Les 840 AV annoncés venaient en plus du compte de base.
+  **Chiffres justes, F = 1** : Chevalier 863 AV et 3 131 points (48 graines, compte du joueur) pour 1 291 et 2 709 réels ; Rupture du boss à 356 AV (réel ~490), phase 2 en 449 AV (réel 538, soit 1,2 fois trop rapide et non 1,4). Reste principal : avant la première Rupture, le boss perd ses PV environ 3 fois trop vite.
+  Règle ajoutée : le Chevalier redevient ciblable dès que la dernière statue tombe (`Skill09_IF_BOSS_Modifier`) ; sans effet sur la mesure.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

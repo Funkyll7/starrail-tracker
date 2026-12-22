@@ -1,10 +1,17 @@
 {
-  "version": "1.113.2",
+  "version": "1.113.3",
   "date": "2026-12-22",
   "notes": [
-    "Chevalier d'argent : statues, provocation et Âmes libérées selon les fichiers du jeu ; invocations tuées au changement de phase"
+    "Chevalier d'argent : de nouveau ciblable dès que ses statues sont tombées ; mesures de la 1.113.2 rectifiées"
   ],
   "historique": [
+    {
+      "version": "1.113.3",
+      "date": "2026-12-22",
+      "notes": [
+        "Chevalier d'argent : de nouveau ciblable dès que ses statues sont tombées ; mesures de la 1.113.2 rectifiées"
+      ]
+    },
     {
       "version": "1.113.2",
       "date": "2026-12-22",
