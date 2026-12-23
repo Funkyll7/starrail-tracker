@@ -10,7 +10,7 @@
       "groupe": "Compétences",
       "titre": "ATQ normale — Admonestation éblouissante",
       "jeu": "DGT imaginaires = 100 % de l'ATQ à un ennemi (niveau 6/6). Énergie +20, robustesse 10, +1 point de compétence.",
-      "sim": "KITS.sunday.turn : jouée seulement s'il n'y a plus de PC : hit(ATQ × nv 1, imaginaire, cible L ou boss, robustesse 10), gagnePC(), gain(20), puis décompte de Béatifié et du CRIT du talent.",
+      "sim": "KITS.sunday.turn : jouée sans PC, ou avec un seul PC si le Béatifié n'est pas actif (Mul_Sunday_10_CheckBPSkill) : ATQ × nv 1, robustesse 10, +1 PC, +20 énergie.",
       "statut": "exact",
       "source": "texte du jeu + AvatarSkillConfig 131301",
       "params": [
@@ -150,8 +150,8 @@
       "titre": "A4 — Exaltation de la purification",
       "jeu": "+25 énergie en début de combat.",
       "sim": "make() : energy += 25 × (1 + ERR).",
-      "statut": "approche",
-      "note": "Le calcul avec ERR suppose que l'énergie n'est pas fixe.",
+      "statut": "exact",
+      "note": "ModifySPNew AddValue : énergie soumise à l'ERR. Vérifié le 2026-12-23.",
       "source": "texte du jeu"
     },
     {
@@ -268,11 +268,11 @@
     {
       "cle": "sacerdos",
       "groupe": "Particularités",
-      "titre": "Cône signature (option « sacerdos »)",
-      "jeu": "Cône de Sunday (texte non relu).",
-      "sim": "Option activée par défaut : g.sac = 2 après compétence/ultime, cd += 0,36 pour la cible.",
+      "titre": "Relique « Supplice du prêtre » et cône « Ascension terrestre »",
+      "jeu": "Relique 121 : DGT CRIT +18 % par cumul (2 max, 2 tours). Cône 23034 : DGT +15 % par cumul (3 max, 3 tours), 6 énergie, 1 PC toutes les 2 fois. Pour Sunday : cible et invocation présente au lancer.",
+      "sim": "cumulsDimanche() à chaque compétence ou ultime ; décompte à la fin des tours de la cible ; cumuls propres à l'invocation.",
       "statut": "info",
-      "source": "battle.js"
+      "source": "MRelic_121_Main, MEquip_23034_Main"
     }
   ]
 }

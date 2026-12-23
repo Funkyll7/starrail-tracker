@@ -433,6 +433,11 @@
    "date": "2026-12-23",
    "mode": "ombre",
    "constat": "1.158.0 : Guide de la putréfaction, Mem n'est pas visé par Mort dans la souffrance (AllEnemy.RemoveServant) et a droit à la Surcharge de PV (AllLightTeam) ; Surcharge sans plancher ; soin d'un bras brisé étendu aux mnémesprits. F = 1, 200 combats : avec Tribbie 2 797 (2 691-2 903) pour 2 849 / 2 745 ; avec Dimanche 2 104 (1 260-2 309) pour 2 368, encore 10 défaites sur 24 graines avec la bénédiction momentum."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "1.159.0 : deuxième relecture de Dimanche et de Castorice (cumuls de Supplice du prêtre et d'Ascension terrestre, dernier PC gardé sans Béatifié, VIT +40 % suivie en continu, Souffles comptés par le talent, Aile du néant soignée par Luocha). F = 1, 200 combats : Fiction Castorice 15 856 → 15 995 (13 854-18 388) pour 21 520 ; Guide avec Tribbie 2 809 (2 646-2 901) pour 2 849 / 2 745, avec Dimanche 2 153 (1 471-2 299) pour 2 368 ; Chaos Phaénon 9 cycles (8-10) pour 7 (avant : 8) ; Arbitrage III 25 % de victoires (inchangé)."
   }
  ],
  "runsReelles": [

@@ -2325,6 +2325,19 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Mesures** (F = 1, 200 combats) : avec Tribbie 2 771 → **2 797** (2 691-2 903) pour 2 849 / 2 745 ; avec Dimanche 1 686 → **2 104** (1 260-2 309) pour 2 368.
 - **Écart ouvert** : 10 défaites sur 24 graines avec Dimanche (bénédiction momentum).
 
+### 1.159.0 — Dimanche et Castorice, deuxième relecture complète (2026-12-23)
+- **Points de compétence de Dimanche** : le joueur a raison, la compétence sur le Béatifié rend son point (`ModifyTeamBoostPoint` +1 si `Skill03_Link`) ; le simulateur le faisait déjà. Ce qui manquait : en auto, avec un seul point et sans Béatifié, il attaque normalement (`Mul_Sunday_10_CheckBPSkill`). Même règle pour Bronya (`Mul_Bronya_CheckBPSkill`).
+- **Supplice du prêtre** : +18 % de DGT CRIT par cumul, 2 au plus (`MRelic_121_Sub`) ; les 36 % étaient donnés dès le premier lancer. Le bonus ne finissait jamais non plus : il dure 2 tours de la cible.
+- **Ascension terrestre** : Hymne +15 % de DGT par cumul, 3 au plus, 3 tours (`MEquip_23034_Sub`) ; les 45 % étaient acquis dès le début du combat.
+- **Invocations** : relique et Hymne ne vont qu'à l'invocation présente au lancer ; une Aile du néant invoquée ensuite n'en hérite pas.
+- **Castorice, VIT** : les +40 % suivent ses PV à chaque changement (`OnAbilityPropertyChange CurrentHP`) ; avant, ils n'étaient revus qu'à la fin de son tour.
+- **Castorice, talent** : les PV perdus par les Souffles comptent aussi (+20 % de DGT, 3 cumuls).
+- **Aile du néant** : soignée par Luocha (champ, trace, soin automatique). Elle n'est « non sélectionnable » que pour les ennemis (`StackCustomUnselectable TeamDark`), et le jeu écrit `AllTeamMember - CasterServant` quand il veut l'exclure.
+- **Série de Souffles** : le soin automatique de Luocha attend la fin de la série ; il compare les PV après le gain du dragon.
+- **Cocon lunaire** : si le dragon tombe à 0 PV hors de son tour, il explose après l'action en cours (`Deathrattle`), au lieu d'attendre son prochain tour.
+- **Mesures** : F = 1, 200 combats : Fiction Castorice 15 856 → 15 995 (13 854-18 388) pour 21 520 ; Guide avec Tribbie 2 809 (2 646-2 901) pour 2 849 / 2 745, avec Dimanche 2 153 (1 471-2 299) pour 2 368 ; Chaos Phaénon 9 cycles (8-10) pour 7 (avant : 8) ; Arbitrage III 25 % de victoires (inchangé).
+- **Écart ouvert** : Phaénon s'éloigne du score réel (9 cycles pour 7). Les règles viennent des fichiers du jeu, elles restent ; il manque autre chose.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

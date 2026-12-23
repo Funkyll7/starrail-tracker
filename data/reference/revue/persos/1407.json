@@ -89,8 +89,8 @@
       "titre": "Ultime — Rugissement de l'apocalypse",
       "jeu": "Invoque Aile du néant (VIT initiale 165, PV max = 100 % du max de Nouvelle pousse), avance son action de 100 % et déploie le territoire Royaume du néant : RÉS de tous types de tous les ennemis −20 % (−22 % à E3, niveau 12). Le bonus de DGT du talent s'applique aussi à Aile du néant. Dure 3 tours ou jusqu'à 0 PV. Se déclenche quand Nouvelle pousse est au maximum. Pas d'énergie. PV de départ d'Aile du néant par l'ultime : non trouvé (50 % du max pour la technique).",
       "sim": "castoriceUlt() : inchangé (Nouvelle pousse ≥ 34 000, ou ≥ 17 000 quand l'ultime part à la Rupture). Territoire : penEquipe() / degatsRupture() : + nv(castorice, 0,2, « Ultra ») tant que Aile du néant existe.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : RÉS −20 % relevée avec le niveau de l'ultime (E3 : 22 %). Reste : ultime à 50 % de Nouvelle pousse à la Rupture (règle du mode « tous les ultimes partent », à confirmer en jeu) ; PV de départ et Nouvelle pousse max non vérifiés.",
+      "statut": "exact",
+      "note": "CastoriceServant_CurrentHP = maximum de Nouvelle pousse : PV pleins à l’ultime (50 % par la technique). Relu le 2026-12-23.",
       "source": "texte du jeu + AvatarSkillConfig 140703"
     },
     {
@@ -185,8 +185,8 @@
       "titre": "Mnémesprit — Hurlement du royaume de la désolation",
       "jeu": "Quand Aile du néant est invoqué, les DGT de tous les alliés augmentent de 10 % pendant 3 tours.",
       "sim": "castoriceUlt() : g.nwEquipe = 3 ; hit() : dmg += 0,1 si g.nwEquipe > 0. Décrémenté à chaque tour de Castorice (turn : nwEquipe −= 1).",
-      "statut": "approche",
-      "note": "Le compteur baisse à chaque tour de Castorice seulement (pas des alliés), donc la durée réelle dépend de sa VIT.",
+      "statut": "exact",
+      "note": "AllTeamMember, 3 tours, +10 % (MServant_CastoriceServant_00_BattleCry). Relu le 2026-12-23.",
       "source": "texte du jeu",
       "params": [
         {
@@ -250,7 +250,7 @@
       "jeu": "PV de Castorice ≥ 50 % : VIT +40 %. Quand Aile du néant inflige un coup fatal à tous les ennemis (ou les réduit au maximum), sa VIT +100 % pendant 1 tour.",
       "sim": "make() : changerVit(+0,4 × VIT de base) dès le début ; fin de tour de Castorice : changerVit vers spd0 + 0,4 × VIT de base si PV ≥ 50 %, sinon spd0 (jauge conservée). Ruan Mei ajoute son bonus à spd0. Aile du néant : VIT doublée jusqu'à son tour suivant quand un Souffle ne laisse aucun ennemi.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : VIT +40 % appliquée au début du combat (avant : seulement en fin du 1er tour).",
+      "note": "VIT +40 % suivie à chaque changement de PV (OnAbilityPropertyChange CurrentHP) depuis la 1.159.0.",
       "source": "texte du jeu"
     },
     {
@@ -359,9 +359,9 @@
       "cle": "newbud",
       "groupe": "Particularités",
       "titre": "Maximum de Nouvelle pousse",
-      "jeu": "Dépend des niveaux de tous les persos en combat (valeur exacte non fournie par les textes).",
+      "jeu": "80 × 80 × 5,3125 = 34 000 points à partir du niveau d’équilibre 5 (Castorice_RefreshMaxSpecialSP).",
       "sim": "Constante NW_MAX = 34 000. Avec la bénédiction de Cyrène (Ode à la Vie et à la Mort), le plafond de stockage passe à 3 × 34 000.",
-      "statut": "approche",
+      "statut": "exact",
       "note": "Un groupe de niveau 80 donne bien un maximum de cet ordre ; un groupe de niveaux différents changerait le rythme des ultimes.",
       "source": "texte du jeu"
     },

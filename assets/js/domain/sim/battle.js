@@ -394,6 +394,7 @@ export class Battle {
           else u.err += v;
           continue;
         }
+        if (e.hymne && u.name === "sunday") { u.lcHymne = v / 3; continue; } // Hymne : cumuls gagnés en combat (cumulsDimanche)
         if (e.cible) {
           // Bonus que le porteur donne à l'allié qu'il soutient : celui que visent ses capacités (le DPS
           // principal, comme la compétence de Sunday), pas l'allié qui a le plus d'ATQ (c'était Robin, 4 208 ATQ,
@@ -652,10 +653,15 @@ export class Battle {
     return [...this.allies.filter((x) => x.alive !== false), ...(this.extra || []).filter((x) => x !== this.nw && x.alive && x.max > 0 && (x.name === "mem" || x.ciblable))];
   }
 
-  /** Castorice, talent (MAvatar_Castorice_00_Passive, OnListenHPChange) : tout PV perdu par l'équipe, mnémesprits compris, donne de la Nouvelle pousse. */
-  pousse(real) {
+  /** Castorice, talent (Passive02_OnListenHPChange, posé sur AllLightTeamWithAllLightTeamUnselectable) : +1 cumul par perte de PV, celles d'Aile du néant comprises. */
+  cumulCastorice() {
     this.g.talent = Math.min(3, (this.g.talent || 0) + 1);
     this.g.talentT = 3;
+  }
+
+  /** Castorice, talent (MAvatar_Castorice_00_Passive, OnListenHPChange) : tout PV perdu par l'équipe, mnémesprits compris, donne de la Nouvelle pousse. */
+  pousse(real) {
+    this.cumulCastorice();
     if (!this.has("castorice")) return;
     if (this.nw) this.nw.hp = Math.min(NW_MAX, this.nw.hp + real);
     else this.g.newbud = Math.min(nwPlafond(this), this.g.newbud + real);
@@ -722,9 +728,6 @@ export class Battle {
       this.nw.hp -= 5 * (amt - real);
       if (this.nw.hp <= 0) this.nw.hp = 0;
     } else if (!consume && amt > real) a.over = this.enc && this.enc.guide ? a.over + amt - real : Math.min(a.max * (this.P.OC ?? 0.5), a.over + amt - real); // Guide : « continue de s'accumuler » (ExtraEffectConfig), aucun plancher dans les fichiers
-    // Luocha : un allié qui tombe à 50 % de PV ou moins reçoit automatiquement
-    // l'effet de la compétence (sans tour ni PC), puis 2 tours de recharge.
-    if (real > 0) luoAuto(this);
     if (real > 0 && !a.mem && this.g.matrice > 0) this.pvPerdus = (this.pvPerdus || 0) + real; // E6 de Fu Xuan : PV perdus enregistrés tant que la Matrice est active
     if (real > 0 && !a.mem) lcPerte(this, a, real, consume);
     if (real > 0 && (a.name === "nocterna" || a.name === "nox")) {
@@ -789,6 +792,7 @@ export class Battle {
       }
     }
     if (real > 0) {
+      if (a.name === "castorice") torcheCastorice(a);
       // texte du jeu (talent de Castorice) : +20 % de DGT par perte de PV d'un allié, 3 cumuls max, 3 tours (décompté à la fin de chaque tour de Castorice, tourAllie).
       this.g.talent = Math.min(3, (this.g.talent || 0) + 1);
       this.g.talentT = 3;
@@ -797,6 +801,7 @@ export class Battle {
         if (this.nw) this.nw.hp = Math.min(NW_MAX, this.nw.hp + real);
         else this.g.newbud = Math.min(nwPlafond(this), this.g.newbud + real);
       }
+      luoAuto(this); // après le gain d'Aile du néant, qui peut elle-même être la cible la plus basse
     }
   }
 
@@ -840,6 +845,7 @@ export class Battle {
     const recu = amt; // valeur du soin, excédent compris
     const h = Math.min(amt, a.max - a.hp);
     a.hp += h;
+    if (h > 0 && a.name === "castorice") torcheCastorice(a);
     if (h > 0 && a.rally && a.hp / a.max >= a.rally.r - 1e-9) { a.renouveau = a.rally.ren; a.rally = null; }
     if (h > 0 && a.name === "mydei" && E(a, 2) && !a.sansCharge) { // E2 (texte du jeu) : 40 % des soins reçus convertis en charge, 40 points au plus par action
       const conv = Math.min(PJ(a, "e2.valeur", 0.4) * ((100 * h) / a.max), PJ(a, "e2.max", 40) - (a.e2Conv || 0));
@@ -1096,7 +1102,10 @@ export class Battle {
     if (g.beat > 0 && owner.name === g.sun_t && dimUlt) cd += PJ(sd, "ult.valeur", nv(sd, 0.3, "Ultra")) * sd.cd + PJ(sd, "ult.valeur2", nv(sd, 0.12, "Ultra"));
     // Sunday E2 : DGT des Béatifiés +30 %.
     if (g.beat > 0 && owner.name === g.sun_t && dimUlt && E(sd, 2)) dmg += 0.3;
-    if (g.sac > 0 && owner.name === g.sun_t) cd += 0.36;
+    // Supplice du prêtre (MRelic_121_Sub : DGT CRIT +18 % par cumul, 2 max, 2 tours) et Hymne (MEquip_23034_Sub : DGT +15 %, 3 max, 3 tours) : la cible
+    // et l'invocation présente au lancer ont chacune leurs cumuls.
+    if (g.sac > 0 && owner.name === g.sun_t) cd += 0.18 * (a.mem ? (g.sacInv === a ? g.sacInvN : 0) : g.sacN);
+    if (g.hym > 0 && owner.name === g.sun_t) dmg += (sd.lcHymne || 0) * (a.mem ? (g.hymInv === a ? g.hymInvN : 0) : g.hymN);
     const cas = this.get("castorice");
     if (a.name === "castorice" || a.name === "netherwing") dmg += PJ(cas, "talent.valeur", nv(cas, 0.2, "Talent")) * g.talent;
     // Aile du néant invoqué : +10 % DGT à toute l'équipe pendant 3 tours (talent du mnémesprit).
@@ -1575,9 +1584,10 @@ export class Battle {
       if (lu && (lu.buffs.field || 0) > 0) {
         // MAvatar_Luocha_00_Passive01_HealHP (OnAfterAttack) : le soin va à l'attaquant lui-même (Mem, pas le Pionnier), la trace à tous les autres.
         const att = a.mem && a.max > 0 ? a : owner;
-        if (att.alive !== false && att !== this.nw) this.heal(att, (lu.atk * PJ(lu, "talent.mult", nv(lu, 0.18, "Talent")) + PJ(lu, "talent.valeur", nv(lu, 240, "Talent"))) * (1 + lu.healB));
+        // Aile du néant compris : StackCustomUnselectable ne vise que TeamDark, et le jeu écrit « AllTeamMember - CasterServant » quand il veut l'exclure.
+        if (att.alive !== false) this.heal(att, (lu.atk * PJ(lu, "talent.mult", nv(lu, 0.18, "Talent")) + PJ(lu, "talent.valeur", nv(lu, 240, "Talent"))) * (1 + lu.healB));
         // Trace « Sanctifié » : les autres alliés récupèrent 7 % de l'ATQ de Luocha + 93.
-        if (T(lu, 2)) for (const x of this.equipe()) if (x !== att && x.alive) this.heal(x, (lu.atk * PJ(lu, "a4.mult", 0.07) + PJ(lu, "a4.valeur", 93)) * (1 + lu.healB));
+        if (T(lu, 2)) for (const x of [...this.equipe(), ...(this.nw ? [this.nw] : [])]) if (x !== att && x.alive !== false) this.heal(x, (lu.atk * PJ(lu, "a4.mult", 0.07) + PJ(lu, "a4.valeur", 93)) * (1 + lu.healB));
         // (texte du jeu : le soin « Sanctifié » n'existe qu'avec la trace ; doublon sans condition supprimé)
       }
       // Feixiao E2 : +1 point de Chimère volante à chaque ATQ de suivi alliée (6 fois par tour).
@@ -2677,6 +2687,8 @@ export class Battle {
     const gele = u.name === "phainon" && u.khaslana;
     // Sunday, texte du jeu : compétence (et E1) durent 2 tours de la cible → décompte générique à la fin de son tour.
     if (!gele && this.g.sun > 0 && u.name === this.g.sun_t) this.g.sun -= 1;
+    if (!gele && this.g.sac > 0 && u.name === this.g.sun_t) this.g.sac -= 1;
+    if (!gele && this.g.hym > 0 && u.name === this.g.sun_t) this.g.hym -= 1;
     if (!gele && this.g.sunIgn > 0 && u.name === this.g.sun_t) this.g.sunIgn -= 1;
     if (!gele && this.g.sunCr > 0 && u.name === this.g.sun_t) this.g.sunCr -= 1;
     if (this.g.benedit > 0 && u.name === this.g.beni) this.g.benedit -= 1; // Tingyun : Bénédiction, 3 tours du béni (texte du jeu)
@@ -2857,6 +2869,7 @@ export class Battle {
       }
       if (x.name === "castorice") {
         // Ultime sans énergie : part dès que Nouvelle pousse est pleine, à tout moment (texte du jeu), pas seulement à son tour.
+        if (this.enc && this.nw && this.nw.hp <= 0 && !this.enc.verrou && !this.tourEnnemiEnCours) { const av = this.acteur; this.acteur = this.nw; ailesRuines(this, this.nw); this.acteur = av; }
         if (this.enc && this.nw === null && this.g.newbud >= NW_MAX && !this.tourEnnemiEnCours) { const av = this.acteur; this.acteur = x; castoriceUlt(this, x); this.acteur = av; }
         continue;
       }
@@ -3190,6 +3203,14 @@ function cibleAlea(s) {
 const AOE = (tg) => [["boss", 1, tg], ["L", 1, tg], ["R", 1, tg]];
 
 /* --- Castorice + Netherwing --- */
+/** Trace « Torche inversée » (MServant_Castorice_PointB2_OnListen, OnAbilityPropertyChange CurrentHP) : VIT +40 % dès que les PV repassent à 50 %, perdue dès qu'ils passent dessous. */
+function torcheCastorice(a) {
+  if (!T(a, 2)) return;
+  const oui = a.hp >= 0.5 * a.max;
+  if (oui === !!a.torche) return;
+  a.torche = oui;
+  changerVit(a, (oui ? 0.4 : -0.4) * a.vitBase);
+}
 function castoriceInvoque(s, a, pv) {
   const w = new U({ name: "netherwing", elem: "quantum", hp: NW_MAX, spd: 165, mem: true, owner: a, cr: a.cr, cd: a.cd + (a.cdMemo || 0), dmg: a.dmg, energy: null });
   w.max = NW_MAX;
@@ -3226,7 +3247,7 @@ KITS.castorice = {
   make: (s, st) => {
     const u = unit("castorice", "quantum", st, { energy: null, invoc: true });
     u.spd0 = u.spd;
-    if (T(u, 2)) changerVit(u, 0.4 * u.vitBase); // trace « Torche inversée » : VIT +40 % dès le début (PV pleins ≥ 50 %)
+    if (T(u, 2)) { u.torche = true; changerVit(u, 0.4 * u.vitBase); } // trace « Torche inversée » : VIT +40 % dès le début (PV pleins ≥ 50 %)
     return u;
   },
   ult: castoriceUlt,
@@ -3262,8 +3283,7 @@ KITS.castorice = {
       s.say(`Castorice compétence · Newbud ${(s.g.newbud / 340).toFixed(0)}%`);
     }
     if (s.g.nwEquipe > 0) s.g.nwEquipe -= 1;
-    // Trace « Torche inversée » : VIT +40 % (de la VIT de base) tant que PV ≥ 50 %.
-    changerVit(a, a.spd0 + (T(a, 2) && a.hp >= 0.5 * a.max ? 0.4 * a.vitBase : 0) - a.spd); // changerVit : la jauge d'action est conservée
+    // Trace « Torche inversée » : VIT +40 % suivie à chaque changement de PV (torcheCastorice).
     // (décompte de g.sun désormais générique dans tourAllie)
     // (E4 du Pionnier : charge de Mem +3 % pour tout allié à 0 énergie max, désormais dans tourAllie)
     if (s.g.newbud >= NW_MAX && s.nw === null) castoriceUlt(s, a);
@@ -3275,6 +3295,29 @@ function castoriceE1(s, c) {
   if (!E(c, 1)) return 1;
   const f = s.fracPV();
   return f <= 0.5 ? 1.4 : f <= 0.8 ? 1.2 : 1;
+}
+/**
+ * « Ailes ravageuses de ruines » : à la fin d'une série de Souffles (Skill23) ou, hors de son tour, dès que le Cocon lunaire a vidé ses PV
+ * (MServant_CastoriceServant_Deathrattle : capacité insérée après l'action en cours, mêmes 6 rebonds et même soin).
+ */
+function ailesRuines(s, w, k = 0, regler = null) {
+  const c = w.owner, e1 = castoriceE1(s, c), e6 = E(c, 6);
+  const tgts = []; // « Ailes ravageuses » (Skill23) : non insérable aussi, donc sans les renforts
+  const rebonds = PJ(c, "memo-talent-ailes.cumuls", nv(c, 6, "MemospriteSkill")) + (e6 ? 3 : 0);
+  for (let i = 0; i < rebonds; i++) tgts.push(cibleAlea(s));
+  for (const t of tgts) {
+    s.hit(w, c.max * PJ(c, "memo-talent-ailes.mult", nv(c, 0.4, "MemospriteTalent")), "quantum", [[t, 1, 5]], { kind: "mem", dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, attack: false, extra_mult: e1 * (w.odeMult || 1), ignore_weak: e6 });
+  }
+  if (regler) regler();
+  else s.hit(w, 0, "quantum", AOE(0), { kind: "mem", ignore_weak: e6 });
+  if (s.enc) s.enc.verrou = false;
+  for (const x of s.equipe()) s.heal(x, c.max * PJ(c, "memo-talent-ailes.soin", nv(c, 0.06, "MemospriteSkill")) + PJ(c, "memo-talent-ailes.soin-plat", nv(c, 800, "MemospriteSkill")));
+  s.say(k || regler ? `Netherwing : ${k} Souffles + explosion` : "Netherwing : PV à 0, explosion");
+  w.alive = false;
+  s.extra.splice(s.extra.indexOf(w), 1);
+  s.nw = null;
+  if (s.g.luoAttente) { s.g.luoAttente = false; luoAuto(s); }
+  if (w.owner.fleur) fwd(s, w.owner, 0.12); // cône signature : avance quand le mnémosprite disparaît
 }
 KITS.netherwing = {
   make: () => null,
@@ -3313,7 +3356,11 @@ KITS.netherwing = {
     while (!fini && k < 30) {
       const gratuit = (w.ardeur || 0) > 0;
       fini = bas && !gratuit;
-      if (!gratuit) w.hp = Math.max(1, w.hp - cout);
+      if (!gratuit) {
+        const avant = w.hp;
+        w.hp = Math.max(1, w.hp - cout);
+        if (w.hp < avant) s.cumulCastorice();
+      }
       if (s.enc) for (const e of s.enc.vivants()) touches.add(e);
       else touches.add("boss").add("L").add("R");
       s.hit(w, c.max * mults[Math.min((w.niveau || 0) + k, 2)], "quantum", AOE(10), { kind: "mem", attack: false, dmg_bonus: T(c, 3) ? 0.3 * Math.min(k + 1, 6) : 0, extra_mult: e1, ignore_weak: e6 }); // trace « Aux confins du vent d'ouest » : cumul posé avant les DGT de chaque Souffle (Servant_CastoriceServant_Skill02_Phase02)
@@ -3332,24 +3379,13 @@ KITS.netherwing = {
         w.niveau = Math.min(2, (w.niveau || 0) + k);
         if (T(c, 2)) { w.spd *= 2; w.vitDouble = true; }
         regler();
+        s.g.luoAttente = false;
+        luoAuto(s); // les PV perdus par les Souffles peuvent déclencher le soin automatique de Luocha, une fois la série finie
         s.say(`Netherwing : ${k} Souffles, plus d'ennemi, tour terminé`);
         return;
       }
     }
-    const tgts = []; // « Ailes ravageuses » (Skill23) : non insérable aussi, donc sans les renforts
-    const rebonds = PJ(c, "memo-talent-ailes.cumuls", nv(c, 6, "MemospriteSkill")) + (e6 ? 3 : 0);
-    for (let i = 0; i < rebonds; i++) tgts.push(cibleAlea(s));
-    for (const t of tgts) {
-      s.hit(w, c.max * PJ(c, "memo-talent-ailes.mult", nv(c, 0.4, "MemospriteTalent")), "quantum", [[t, 1, 5]], { kind: "mem", dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, attack: false, extra_mult: e1 * (w.odeMult || 1), ignore_weak: e6 });
-    }
-    regler();
-    if (s.enc) s.enc.verrou = false;
-    for (const x of s.equipe()) s.heal(x, c.max * PJ(c, "memo-talent-ailes.soin", nv(c, 0.06, "MemospriteSkill")) + PJ(c, "memo-talent-ailes.soin-plat", nv(c, 800, "MemospriteSkill")));
-    s.say(`Netherwing : ${k} Souffles + explosion`);
-    w.alive = false;
-    s.extra.splice(s.extra.indexOf(w), 1);
-    s.nw = null;
-    if (w.owner.fleur) fwd(s, w.owner, 0.12); // cône signature : avance quand le mnémosprite disparaît
+    ailesRuines(s, w, k, () => regler());
   },
 };
 
@@ -3588,8 +3624,9 @@ function luoFleur(s, L) {
 function luoAuto(s) {
   const L = s.get("luocha");
   if (!L || !L.alive || L.cdAuto > 0) return;
+  if (s.enc && s.enc.verrou) { s.g.luoAttente = true; return; } // série de Souffles : la capacité insérée attend la fin
   const r = (x) => (x.hp - (x.over || 0)) / x.max;
-  const bas = s.equipe().filter((x) => x.hp > 0).sort((x, y) => r(x) - r(y))[0];
+  const bas = [...s.equipe(), ...(s.nw ? [s.nw] : [])].filter((x) => x.hp > 0).sort((x, y) => r(x) - r(y))[0]; // AllTeammate + Caster : Aile du néant aussi
   if (!bas || r(bas) > 0.5) return;
   L.cdAuto = 2;
   s.say(`Luocha soin automatique : ${bas.name}`);
@@ -3644,6 +3681,19 @@ function mnemespritDe(s, t) {
 }
 /** Invocateurs de mnémesprit : le bonus « a une invocation » n'existe que si le mnémesprit est là ; les autres invocations (Seigneur de la foudre, Numby…) sont permanentes. */
 const estInvocateurMem = (u) => ["castorice", "rmc", "aglaea", "hyacine", "nocterna", "cyrene"].includes(u.name);
+/** Cumuls posés par chaque compétence ou ultime de Sunday sur sa cible et sur l'invocation présente : « Supplice du prêtre » (relique) et Hymne (cône 23034). */
+function cumulsDimanche(s, a, t) {
+  const g = s.g, inv = mnemespritDe(s, t);
+  const poser = (k, max, duree) => {
+    const actif = g[k] > 0;
+    g[`${k}InvN`] = inv ? Math.min(max, (actif && g[`${k}Inv`] === inv ? g[`${k}InvN`] : 0) + 1) : 0;
+    g[`${k}Inv`] = inv;
+    g[`${k}N`] = Math.min(max, (actif ? g[`${k}N`] : 0) + 1);
+    g[k] = duree;
+  };
+  if (a.sacerdos) poser("sac", 2, 2);
+  if (a.lcHymne) poser("hym", 3, 3);
+}
 function sundayUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
@@ -3658,7 +3708,7 @@ function sundayUlt(s, a, free = false) {
     if (t.energy !== null && t.ecost) t.energy += Math.max(PJ(a, "ult.energie", 0.2) * t.ecost, T(a, 1) ? 40 : 0);
     // Phaénon A4 « Feu interne », 2e partie : bénéficier de la régénération d'énergie d'une capacité d'un coéquipier → +1 Flamme divine.
     if (t.name === "phainon" && !t.khaslana && T(t, 2) && t.feuEnergieCle !== `${s.nActions || 0}|${a.name}`) { t.feuEnergieCle = `${s.nActions || 0}|${a.name}`; phFlammes(s, t, 1); }
-    if (a.sacerdos) s.g.sac = 2;
+    cumulsDimanche(s, a, t);
     if (E(a, 2) && !a.e2Fait) {
       a.e2Fait = true; // E2 : 2 PC récupérés après la première utilisation de l'ultime
       s.gagnePC(2);
@@ -3691,7 +3741,8 @@ KITS.sunday = {
     sundayUlt(s, a);
     if (s.g.beat > 0) s.g.beat -= 1; // Béatifié : un tour de moins au DÉBUT du tour de Sunday (Skill03_Link_ForCaster, ModifierPhase1End ; texte du jeu)
     const t = sundayTarget(s);
-    if (!s.peutPC()) {
+    // Auto-combat (Mul_Sunday_10_CheckBPSkill) : avec un seul PC, compétence seulement si le Béatifié est actif (elle rend son PC) ; sinon attaque normale.
+    if (!s.peutPC() || (s.sp < 1.5 && !(s.g.beat > 0))) {
       s.say(`Sunday attaque normale (PC ${s.sp})`);
       s.hit(a, a.atk * PJ(a, "atq.mult", nv(a, 1, "Normal")), "imag", [[!s.arms.L.br ? "L" : "boss", 1, 10]], { kind: "basic" });
       s.gagnePC();
@@ -3710,7 +3761,7 @@ KITS.sunday = {
     if (a.techSun) { a.techSun = false; techTempo(s, t, "dmg", 0.5, 2); } // technique : +50 % DGT 2 tours
     sundayTalent(s, a); // CRIT : décompté à la fin des tours de la cible (tourAllie), texte du jeu : 3 tours de la cible
     if (E(a, 1)) s.g.sunIgn = 2; // E1 : la cible ignore 16 % de DÉF (invocations 40 %), 2 tours (décompté dans tourAllie, tour de la cible)
-    if (a.sacerdos) s.g.sac = 2;
+    cumulsDimanche(s, a, t);
     s.gain(a, PJ(a, "comp.energie", 30));
     coneAscension(s, a);
     a.lastSkill = true;
@@ -4657,7 +4708,7 @@ KITS.bronya = {
   ult: bronyaUlt,
   turn(s, a) {
     bronyaUlt(s, a);
-    if (!s.peutPC()) {
+    if (!s.peutPC() || s.sp < 1.5) { // auto-combat (Mul_Bronya_CheckBPSkill) : elle garde le dernier PC
       s.hit(a, a.atk * PJ(a, "atq.mult", nv(a, 1, "Normal")), "wind", [[!s.arms.L.br ? "L" : "boss", 1, PJ(a, "atq.robustesse", 10)]], { kind: "basic", cr_bonus: T(a, 1) ? 1 : 0 }); // trace « Commandement »
       s.gagnePC();
       s.gain(a, PJ(a, "atq.energie", 20));

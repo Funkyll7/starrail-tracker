@@ -248,6 +248,9 @@ for (const [idJeu, ef] of [["23065", { t: "panacheComp", v: [10, 12, 14, 16, 18]
   const c = CONES.find((x) => x.idJeu === idJeu);
   if (c) c.effets = [...(c.effets || []), ef];
 }
+/* Ascension terrestre sur Sunday : l'Hymne se cumule en combat (cumulsDimanche dans battle.js) au lieu d'être acquis d'emblée. */
+const t23034 = CONES.find((c) => c.idJeu === "23034");
+if (t23034) t23034.effets = t23034.effets.map((e) => (e.t === "dmg" && e.cible ? { ...e, hymne: true } : e));
 /* Ce pourquoi chantent les océans (Hysilens) : Envoûtement selon les malus du porteur ; VIT des seuls alliés qui attaquent. */
 const t23047 = CONES.find((c) => c.idJeu === "23047");
 if (t23047) {
