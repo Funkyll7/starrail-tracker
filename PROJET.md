@@ -2264,6 +2264,14 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Mesure** (F = 1, 200 combats) : Chaos, Phaénon 7 (7-8) pour 7, 8 avant sur les mêmes tirages ; Kafka 3 (3-4). Fiction, Castorice 18 921 (15 006-21 897) pour 21 520 ; Achéron 27 749 (27 005-29 110) pour 30 120.
 - **Non suivi** : Réverbération que l'Hoplite s'inflige à lui-même sans Armure ; Asat Pramad (Jeu, set et match) et Magicoïde (Charme du bonheur).
 
+### 1.150.0 — Chaos et Arbitrage sans multiplicateur (2026-12-23)
+- `calage.json` `parMode` : chaos 1,1 → **1**, arbitrage 1,15 → **1** (ombre déjà à 1 ; fiction reste à 1,1).
+- **Chaos 1036** (200 combats) : à 1 comme à 1,1, Phaénon 7 cycles et Kafka 3. Le multiplicateur ne corrigeait plus rien.
+- **Arbitrage 11** : Cavalier II 5 cycles pour 5 ; Cavalier III 43 % de victoires dans la limite à 1, 73-76 % à 1,15. Le joueur l'a gagné une fois en 6 cycles : compatible avec les deux valeurs, donc pas de raison de garder un multiplicateur.
+- L'équipe « Achéron / Kafka / Gallagher / Cygne noir » notée pour le Cavalier II dans `calage.json` `source` est contredite par l'import HoYoLAB du 2026-12-17 (Hysilens / Kafka / Cygne noir / Gallagher, 5 cycles).
+- **Garde-fou 1.149.0**, points vérifiés : ultime de Castorice 16 AV après une Forte réverbération = Pare-feu de Louve d'argent, qui dissipe le contrôle une fois par vague ; second Netherwing juste après une Rupture = conforme (le texte ne bloque que le gain « via son talent »).
+- Encore ouvert : Dimanche au Guide (2 676 pour 2 368), première Rupture du Chevalier (236-334 AV pour ~490), Achéron en Fiction (27 749 pour 30 120).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
