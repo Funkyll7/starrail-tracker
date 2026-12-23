@@ -2384,6 +2384,14 @@ Ouvert : Hysilens / Kafka / Cygne noir en Fiction (26 723 pour 29 680) ; Toccata
 - Outils : `tools/mesure/totaux.mjs` (« DÉGÂTS TOTAUX » par action), percentile du record dans `reels.mjs`.
 - **Ouvert** : Aha joue plus tôt en jeu (VIT 100 à 109 d'après la vidéo, 94 selon les fichiers) ; les malus globaux (`g.pela`, `g.jq`, `g.weltVuln`…) ne sont jamais décomptés en rencontre et touchent aussi les renforts.
 
+### 1.165.0 — Malus portés par chaque ennemi (2026-12-23)
+- **Avant** : dans les vrais modes, les malus des kits (Exposé de Pela, Charbons ardents de Jiaoqiu, Bugs de Louve d'argent, Apesanteur et ralentissement de Welt, Flétrissement du Dahlia, DÉF réduite du Cygne noir, etc.) étaient communs à tous les ennemis, jamais décomptés, et touchaient aussi les renforts.
+- **Maintenant** : chaque ennemi porte les siens (`e.malus`, `installerMalus`, `malusCoup`). Portée selon le texte de la capacité (tous, cible, ennemis touchés : `PORTEE_MALUS`). Un tour de moins à la fin de chacun de ses tours ; Charbons ardents, RÉS à la glace de Pela E4 et technique de Pela au début (`ModifierPhase1End` dans les fichiers). Un malus posé pendant le tour de l'ennemi n'est pas décompté à la fin de ce tour. Les renforts arrivent sans malus.
+- Les ralentissements de VIT (Welt, Bug de VIT, Emprisonnement) agissent enfin sur l'ordre des tours.
+- Les enivrés de Gallagher ne rendent des PV que s'ils le sont vraiment.
+Résultat (F = 1, 200 combats) : Fiction Achéron 24 289 → 24 007 pour 27 320, Hysilens / Kafka / Cygne noir 26 413 → 25 377 pour 29 680, Achéron de `pfreel2` 27 851 → 27 224 pour 30 120, Castorice 16 913 pour 19 640. Chaos, Ombre et Arbitrage : médianes inchangées à moins de 1 %. L'écart de la Fiction grandit un peu : l'ancien modèle en cachait une partie.
+- **Ouvert** : écart commun de 10 à 15 % en Fiction ; effets de Pérégrine à la Rupture en rencontre ; VIT d'Aha.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
