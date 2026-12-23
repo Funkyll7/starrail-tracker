@@ -1,10 +1,17 @@
 {
-  "version": "1.118.0",
+  "version": "1.119.0",
   "date": "2026-12-23",
   "notes": [
-    "Louve d'argent Niv. 999, Aventurine • Croisette et Sparxie : leurs coups répétés réduisent la robustesse comme en jeu ; Voracité : les PV d'un ennemi relevé ne dépassent plus ses PV max"
+    "Arbitrage, Asat Pramad : le Mécanoïde épéiste (Entaille du néant) est joué en phase 3 — il met le boss à terre et fait agir toute l'équipe"
   ],
   "historique": [
+    {
+      "version": "1.119.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Arbitrage, Asat Pramad : le Mécanoïde épéiste (Entaille du néant) est joué en phase 3 — il met le boss à terre et fait agir toute l'équipe"
+      ]
+    },
     {
       "version": "1.118.0",
       "date": "2026-12-23",

@@ -208,6 +208,12 @@
    "mode": "tous",
    "constat": "1.118.0, F = 1, 12 graines : Ombre nœud 1 (Aha) 3 746 points pour 3 752 en jeu (3 582 avant) ; Fiction Louve 36 766 pour 40 000 (35 334 avant) ; Arbitrage I 2 cycles (3 avant) ; Roi 4 cycles en médiane (réel 2) ; Chaos, Castorice, Achéron, Arbitrage II-III et Chevalier inchangés.",
    "reste": "Roi, Phaénon (9 pour 7, Arbitrage III perdu), Castorice et Achéron en Fiction."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "arbitrage",
+   "constat": "1.119.0 : Roi (Asat Pramad) à F = 1 : 3 cycles (4 avant, réel 2) ; 2 cycles à F = 1,25, 1 cycle à F = 1,5. Autres combats inchangés.",
+   "reste": "Arbitrage III (Phaénon) encore perdu à F = 1 (73 %). Attaques des deux autres visages d'Asat (BattleEvent 20046, 20050, 20051) non jouées."
   }
  ],
  "runsReelles": [

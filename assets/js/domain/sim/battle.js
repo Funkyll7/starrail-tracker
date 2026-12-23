@@ -10084,6 +10084,7 @@ function hitEla(s, a, mult, elem, targets, P, o = {}) {
 /** Après l'attaque d'un allié : Belle aubaine (Yao Guang), bonus de la comicompétence de Perle,
  * Ferveur d'Aventurine • Croisette. */
 function apresAttaqueAllegresse(s, a, owner, kind, targets) {
+  if (s.enc && s.enc.mecanoide && s.enc.roi === "joie" && !a.mem && owner.voie === "Elation") s.enc.mecanoide.energie(2); // Joie suprême (MazeBuff 3033095 : 2 %)
   if (s.elaHook || owner.mem && !owner.owner) return;
   s.elaHook = true;
   const cible = () => [[s.choice(targets.map((t) => t[0])), 1, 0]];
@@ -11832,7 +11833,7 @@ class Rencontre {
     if (k instanceof Ennemi) return k.alive ? k : null;
     const c = this.choisirCible();
     if (!c) return null;
-    if (k === "boss") return c;
+    if (k === "boss" || c.aTerre) return c; // Asat Pramad à terre : ses trois visages, à PV partagés, sont les trois cibles
     const v = this.vivants();
     const i = v.indexOf(c);
     if (k === "L") return v[i - 1] || null;
@@ -12052,6 +12053,7 @@ class Rencontre {
       }
       if (this.pa && this.pa.ecailles) e.ecailles = this.pa.ecailles.n; // Écailles réinitialisées au changement de phase
       this.s.say(`${e.nom} : phase ${e.phase}`);
+      if (this.mode === "arbitrage" && e.phase === 3 && String(e.d.ia || "").startsWith("Monster_W5_AsatPramad_00")) mecanoideCree(this, e);
       return;
     }
     e.alive = false;
@@ -12659,6 +12661,7 @@ function vulnRencontre(enc, e) {
   if (enc.cfg.inebranlable && estBoss(e) && e.broken) v += 1; // MCommon_SuperArmorBreak_IF : AllDamageTypeTakenRatio +100 % (StrongChallengeEX_Environment_Ability)
   if (e.ruptureSpeciale && e.broken) v += e.ruptureSpeciale.vuln;
   if (e.chev || (e.invocateur && e.invocateur.chev)) v += chevFrenesie(enc, e);
+  if (e.aTerre) v += MECANOIDE.vuln;
   return v;
 }
 
@@ -12927,6 +12930,53 @@ function regardApres(s, e, cle, CAP) {
  * Phasianus (Monster_W4_Turkey_00_Ability) : « Résonance de sang impur » met tous les Phasianus présents en Résonance ;
  * « Éraflure » (Skill01) est ensuite suivie d'une assistance de chaque autre Phasianus en Résonance et hors Rupture (P2).
  */
+/**
+ * Mécanoïde épéiste : Entaille du néant (BattleEvent 60061), assistant allié créé à l'entrée d'Asat Pramad en phase 3 si l'ennemi
+ * porte l'étiquette « PeakBattle » (801503006, Arbitrage). Valeurs : BattleEventConfig 60061 ParamList [0,08 ; 0,3 ; 8 ; 0 ; 0,3] et
+ * Avatar_MissionBattleEvent60044_Ability : 30 % d'énergie au départ ; +8 par unité de délai écoulée, soit 10 AV affichés (même
+ * évènement OnListenGlobalActionDelayChanged que le décompte de l'Ombre, affiché × 10) ; à 100, lancé tout de suite (IA
+ * Ultra_Common_ImmediateRelease) : 8 % des PV max en DGT de base non mortels, invocations tuées, Rupture forcée, DGT subis +30 %,
+ * toute l'équipe agit, boss sans action jusqu'au compte à rebours (BattleEvent 20065, VIT 140), pendant lequel ses trois visages à
+ * PV partagés sont ciblables et l'assistant ne peut pas relancer (PeakBattleDisableUltra).
+ */
+const MECANOIDE = { degats: 0.08, vuln: 0.3, parAV: 0.8, depart: 30, max: 100, vitRappel: 140 };
+function mecanoideCree(enc, e) {
+  const s = enc.s;
+  const plein = () => MECANOIDE.max / MECANOIDE.parAV;
+  const m = { jeton: true, spd: 100, av: (MECANOIDE.max - MECANOIDE.depart) / MECANOIDE.parAV, pret: false, actif: () => e.alive };
+  m.energie = (n) => { m.av = Math.max(0, m.av - n / MECANOIDE.parAV); };
+  const relever = { jeton: true, spd: MECANOIDE.vitRappel, av: Infinity, actif: () => e.alive && e.aTerre };
+  relever.agir = () => {
+    relever.av = Infinity;
+    e.aTerre = false;
+    e.broken = false;
+    e.tough = e.toughMax;
+    e.av = 0;
+    s.say(`${e.nom} se relève et agit immédiatement`);
+    if (m.pret) { m.pret = false; m.av = 0; }
+  };
+  m.agir = () => {
+    if (e.aTerre) { m.pret = true; m.av = Infinity; return; }
+    m.av = plein();
+    for (const x of enc.champ) {
+      if (!x.alive || x.invocateur !== e) continue;
+      x.alive = false; x.hp = 0;
+      for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === x) delete s.dots[k];
+    }
+    enc.champ = enc.champ.filter((x) => x.alive);
+    enc.cible = null;
+    e.hp = Math.max(1, e.hp - MECANOIDE.degats * e.max);
+    if (!e.broken) { e.broken = true; e.tough = 0; etatsIARupture(e); }
+    e.aTerre = true;
+    e.av = Infinity;
+    relever.av = 10000 / MECANOIDE.vitRappel;
+    for (const a of s.allies) if (a.alive && !a.parti) a.av = 0;
+    for (const x of s.extra) if (x.alive && x.mem) x.av = 0;
+    s.say(`Mécanoïde épéiste : Entaille du néant (${e.nom} à terre, l'équipe agit)`);
+  };
+  enc.mecanoide = m;
+  (enc.jetons ||= []).push(m, relever);
+}
 /** Un état d'ETATS_IA ne concerne que les ennemis de sa famille : les clés Skill01, Skill02… sont communes à tous. */
 const FAMILLE_ETAT = {
   Modifier_W3_Death_00_HuntingMode: "Monster_W3_Death_00",

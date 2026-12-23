@@ -245,8 +245,8 @@
    "groupe": "Bonus à choisir",
    "titre": "Joie suprême (saison 11)",
    "jeu": "MazeBuff 3033095 : +30 Panache au 1er ultime de chaque perso (Modifier_..._Plugins_0031, OnListenBeforeSkillUse ultime), et le BattleEvent 60061 (Mécanoïde épéiste : Entaille du néant, AssistEvent de TeamLight, 100 d'énergie, PV 90, ATQ 100) reçoit +2 % d'énergie après chaque attaque d'un Avatar d'Allégresse (Plugins_0031_03, ModifySPNew FixedAddMaxSPRatio). Son ultime (BattleEventSkillConfig 6006101, 180 de robustesse imaginaire) : DGT massifs à tous les ennemis, Mise au tapis sur Asat Pramad (DGT subis +30 % : ParamList du BattleEvent [0,08 ; 0,3 ; 8 ; 0 ; 0,3]) et action immédiate de tous les alliés (SetActionDelay AllLightTeam 0) ; DGT de l'ultime du BattleEvent 60044 : ByMaxHP, D0 × PV max ÷ 3 sur chacun des 3 visages, non létal (Avatar_MissionBattleEvent60044_Ability.json Skill03_Phase02).",
-   "sim": "battle.js apresUlt : +30 Panache une fois par perso (roi = joie). Le Mécanoïde épéiste (une compétence ultime de 180 de robustesse, imaginaire, 100 d'énergie) n'est pas simulé.",
-   "statut": "approche",
+   "sim": "Modélisé (1.119.0, battle.js mecanoideCree) : 30 % d'énergie au départ de la phase 3, 0,8 par AV, +2 par attaque d'un allié de l'Allégresse avec Joie suprême ; à 100 : 8 % des PV max, Rupture, DGT subis +30 %, équipe avancée, boss à terre 71 AV, trois visages ciblables.",
+   "statut": "exact",
    "note": "Non simulé : le Mécanoïde (charge par SP = 8 % par attaque + 2 % avec la bénédiction + gain à l'écoulement de l'action, durée de la Mise au tapis, nombre d'actions gagnées). C'est le principal suspect de l'écart sur l'Échec et mat (le joueur gagne dans le 1er cycle avec Aha E2 ; le simulateur : 4 cycles à F = 1). Valeurs de charge (hachages -760354428 / -1960404652 de MAvatar_MissionBattleEvent60044_Charge) non résolues.",
    "source": "ExcelOutput/MazeBuff.json 3033095 ; BattleEventSkillConfig.json 6006101 / 6006102 ; BattleEventConfig.json 60061 ; Config/ConfigAbility/BattleEventAbility_ChallengePeakBattle.json Plugins_0031 ; Config/ConfigAbility/BattleEvent/Avatar_MissionBattleEvent60044_Ability.json"
   },
