@@ -202,4 +202,31 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   enc.blesser(g, 1);
   verif(g.broken && bras.every((m) => m.broken) && Math.abs((g.max - g.hp) / g.max - 0.48) < 1e-6, "Guide : Rupture forcée avec ses bras, −15 % des PV max");
 }
+{
+  // Règles communes aux boss de l'Ombre : Rupture à 150 % de jauge, Frénésie douce (400 AV puis tous les 200, +10 %, 4 cumuls).
+  const cle = Object.keys(DATA.ennemis).find((k) => k.startsWith("501402404@"));
+  const enc = Object.assign(Object.create(Rencontre.prototype), {
+    champ: [], file: [], cfg: { ...DATA, inebranlable: true }, mode: "ombre", iVague: 0, braises: { ults: false },
+    s: { t: 0, say() {}, dots: {}, elation: [], allies: [], cibles: () => [], heal() {}, has: () => false, get: () => null },
+  });
+  enc.s.enc = enc;
+  enc.file.push(enc.creer({ d: DATA.ennemis[cle], cle }));
+  enc.remplir(true);
+  const b = enc.exOmbre && enc.exOmbre.boss;
+  verif(b && enc.exOmbre.frenesie.join() === "40,20,4,0.1", "Ombre : Frénésie douce lue pour le Conducteur martyr");
+  b.av = 0;
+  enc.casser(b, null, null);
+  verif(Math.abs(b.av - 15000 / b.spd) < 1e-6, "Ombre : boss en Rupture repoussé à 150 % de jauge");
+}
+{
+  // Corrosion (RallyHP_V2) : moitié des PV perdus récupérable, 20 % de l'écart par cible touchée, puis Renouveau (+50 %).
+  const caps = Object.values(DATA.capacites);
+  verif(caps.some((c) => c.nom === "Tenailles de sang impur" && c.corr && c.corr.join() === "0.5,0.2,0,0.5"), "Corrosion : paramètres lus dans les capacités");
+  const a = { name: "x", hp: 400, max: 1000 };
+  Battle.prototype.corroder.call({}, a, 0.8, [0.5, 0.2, 0, 0.5]);
+  verif(Math.abs(a.rally.r - 0.6) < 1e-9, "Corrosion : PV 80 % → 40 %, récupérables jusqu'à 60 %");
+  a.hp = 200;
+  Battle.prototype.corroder.call({}, a, 0.4, [0.5, 0.2, 0, 0.5]);
+  verif(Math.abs(a.rally.r - 0.5) < 1e-9, "Corrosion : nouveau coup, plafond réduit de la moitié des PV perdus");
+}
 if (ko) process.exit(1);

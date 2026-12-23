@@ -3,7 +3,7 @@
  "nom": "Mnémesprit d'ichor : Juge de l'Oubli",
  "groupe": "Mémoire du chaos — saison 1036",
  "sous": "aussi Fiction 2023",
- "maj": "2026-12-14",
+ "maj": "2026-12-23",
  "resume": "Mnémesprit d'ichor : Juge de l'Oubli : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -43,7 +43,7 @@
    "groupe": "Coups",
    "titre": "Scie de sang impur",
    "jeu": "Inflige des DGT imaginaires massifs à une cible alliée désignée. Une partie des PV perdus par la cible se transforme en Corrosion. Si la cible possède un bouclier, réduit à la place sa propre robustesse. Cet effet de réduction de robustesse ne peut pas réduire la robustesse en dessous de 1. Paramètres du jeu [6, 180] ; élément imag ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 15.",
-   "sim": "Modélisé (battle.js regardApres, 1.117.0) d'après Monster_W4_Serpent_01_Ability : Regard = 3 charges, VIT +50 %, une action de plus ; Broyage à chaque action, Scie à la dernière charge ; annulé par la Rupture ; sur une cible avec bouclier, robustesse −60 (minimum 1).",
+   "sim": "Modélisé (battle.js regardApres, 1.117.0) d'après Monster_W4_Serpent_01_Ability : Regard = 3 charges, VIT +50 %, une action de plus ; Broyage à chaque action, Scie à la dernière charge ; annulé par la Rupture ; sur une cible avec bouclier, robustesse −60 (minimum 1). Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
    "statut": "exact"
   },
   {
@@ -51,7 +51,7 @@
    "groupe": "Coups",
    "titre": "Tenailles de sang impur",
    "jeu": "Inflige des DGT imaginaires massifs à toutes les cibles et convertit une partie des PV perdus en Corrosion. Paramètres du jeu [4, 0.5, 0.2, 0.5] ; élément imag ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 4 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "sim": "attaqueEnnemie : ATQ × 4 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu. Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
    "statut": "approche"
   },
   {

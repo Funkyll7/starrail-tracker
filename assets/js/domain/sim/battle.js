@@ -824,6 +824,7 @@ export class Battle {
     const recu = amt; // valeur du soin, excédent compris
     const h = Math.min(amt, a.max - a.hp);
     a.hp += h;
+    if (h > 0 && a.rally && a.hp / a.max >= a.rally.r - 1e-9) { a.renouveau = a.rally.ren; a.rally = null; }
     if (h > 0 && a.name === "mydei" && E(a, 2) && !a.sansCharge) { // E2 (texte du jeu) : 40 % des soins reçus convertis en charge, 40 points au plus par action
       const conv = Math.min(PJ(a, "e2.valeur", 0.4) * ((100 * h) / a.max), PJ(a, "e2.max", 40) - (a.e2Conv || 0));
       if (conv > 0) { a.e2Conv = (a.e2Conv || 0) + conv; mydeiCharge(this, a, conv); }
@@ -891,7 +892,29 @@ export class Battle {
   /**
    * targets : liste de [cible, multiplicateur relatif, robustesse], cible ∈ boss | L | R.
    */
+  /**
+   * Corrosion (MMonster_AML_Minion02_01_RallyHP_V2) : en attaquant, un allié récupère, par cible touchée, 20 % de l'écart entre ses PV et ses PV
+   * corrodés ; quand tout est récupéré (soins compris), Renouveau : DGT +50 % pendant sa prochaine attaque. Voir corroder() et heal().
+   */
   hit(a, base, elem, targets, o = {}) {
+    if (!this.corrosion || !a || o.dot || o.kind === "dot") return this.hit0(a, base, elem, targets, o);
+    const attaque = o.attack !== false;
+    if (attaque) { a.renActif = a.renouveau || 0; a.renouveau = 0; }
+    const n = attaque && a.rally ? (targets.length >= 3 ? this.enc.vivants().length : new Set(targets.map((x) => this.enc.slot(x[0])).filter(Boolean)).size || 1) : 0;
+    const r = this.hit0(a, base, elem, targets, a.renActif ? { ...o, dmg_bonus: (o.dmg_bonus || 0) + a.renActif } : o);
+    if (n && a.rally && a.alive !== false) this.heal(a, Math.min(1, n * a.rally.soin) * Math.max(0, a.rally.r - a.hp / a.max) * a.max);
+    return r;
+  }
+
+  /** Un coup ennemi porteur de Corrosion vient de faire passer les PV de la part « avant » à la part actuelle. */
+  corroder(a, avant, q) {
+    const apres = a.hp / a.max;
+    if (!(apres < avant) || a.hp <= 0) return;
+    this.corrosion = true;
+    a.rally = { r: a.rally ? a.rally.r + (1 - q[0]) * (apres - avant) : q[0] * avant + (1 - q[0]) * apres, soin: q[1], ren: q[3] };
+  }
+
+  hit0(a, base, elem, targets, o = {}) {
     if (this.enc && o.attack !== false && !o.dot && o.kind !== "dot") {
       // Nouvelle capacité → les renforts sont entrés. Les coups suivants de la même capacité (rebonds) ne les touchent pas.
       const cle = `${a.name}|${o.kind || ""}|${this.nActions || 0}`;
@@ -12008,6 +12031,7 @@ class Rencontre {
       if (e.bossData && e.bossData.membres && e.d.invocations) this.membres(e);
       if (e.d.ia === POLLUX_IA) polluxEntree(this, e);
       if (e.d.ia === GUIDE_IA) guideEntree(this, e);
+      if (this.cfg && this.cfg.inebranlable && estBoss(e) && !e.chev) bossOmbre(this, e);
       if (globalThis.KBUF === 'alea') this.buffAleaVague();
     }
   }
@@ -12401,6 +12425,7 @@ class Rencontre {
       e.epi = 0;
       if (e.chev) chevPhase(this.s, e);
       if (e.px) polluxPhase(this, e);
+      if (this.exOmbre && this.exOmbre.boss === e) this.exOmbre.t0 = this.s.t; // OnHPChange à 0 PV : _StartActionDelay
       if (e.d.tueInvocPhase && !e.chev) {
         // ForceKill des invocations sur OnLimboWaitHeal (tools/extraire_morts_phase.py) : ni DGT, ni PC, ni énergie. Murata retire d'abord le Royaume.
         for (const x of this.champ) {
@@ -12612,6 +12637,7 @@ class Rencontre {
       e.av += (e.ruptureSpeciale.retard * 10000) / e.spd;
       if (e.ruptureSpeciale.pvMax > 0) this.blesser(e, e.max * e.ruptureSpeciale.pvMax, false, true);
     }
+    if (this.exOmbre && this.exOmbre.boss === e && this.exOmbre.retard) e.av = Math.max(e.av, (this.exOmbre.retard * 10000) / e.spd);
     if (s.surRupture) s.surRupture(par);
     if (this.cfg.inebranlable && estBoss(e)) {
       // Braises destructrices : Rupture d'un ennemi avec Protection inébranlable → tous les ultimes partent.
@@ -13288,11 +13314,42 @@ const estBoss = (e) => e.d.rang === "LittleBoss" || e.d.rang === "BigBoss";
  * Multiplicateur propre à l'ennemi : calage global (cfg.facteur, voir data/modes/calage.json) et,
  * en Ombre apocalyptique, Protection inébranlable du boss (−50 % hors Rupture, +100 % en Rupture).
  */
+/**
+ * Règles communes aux boss de l'Ombre (StrongChallengeEX_Environment_Ability.json, paramètres SkillEX01 / EX04 / EX05 du boss) :
+ *   - SuperArmorController : à la Rupture, prochaine action à 150 % de jauge au moins (SkillEX01[2]) ;
+ *   - SoftFrenzyController : après EX05[0] (400 AV) puis tous les EX05[1] (200 AV), DGT subis +EX05[3] pour toute l'équipe ennemie, EX05[2] cumuls ;
+ *     le compteur repart à chaque phase ;
+ *   - WeaknessCount (Cocolia, Guide, Destructeur d'étoiles, difficulté 4) : DGT subis −EX04[0], plus EX04[1] par faiblesse.
+ * Approche : pour Feixiao, le délai SkillEX06 change selon la Rupture ; le premier est gardé.
+ */
+const OMBRE_FAIBLESSES = new Set([100401404, 401403604, 801501204]);
+function bossOmbre(enc, e) {
+  const ex6 = polluxP(enc, e, "SkillEX06");
+  enc.exOmbre = {
+    boss: e, t0: enc.s.t,
+    retard: ex6[0] || polluxP(enc, e, "SkillEX01")[2] || 0,
+    frenesie: polluxP(enc, e, "SkillEX05"),
+    faiblesses: OMBRE_FAIBLESSES.has(e.d.id) ? polluxP(enc, e, "SkillEX04") : null,
+  };
+}
+function frenesieOmbre(enc) {
+  const x = enc.exOmbre;
+  const [debut, pas, max, par] = x.frenesie;
+  const t = enc.s.t - x.t0;
+  return par && t >= debut * 10 ? par * Math.min(max, 1 + Math.floor((t - debut * 10) / (pas * 10))) : 0;
+}
+/** Part des DGT retirée par WeaknessCount (négative : DGT en plus) ; posé sur le boss et ses invocations. */
+function faiblessesOmbre(enc, e) {
+  const x = enc.exOmbre;
+  if (!x || !x.faiblesses || !x.faiblesses.length || !(e === x.boss || e.invocateur === x.boss)) return 0;
+  return x.faiblesses[0] - x.faiblesses[1] * e.faibles.size;
+}
 function vulnRencontre(enc, e) {
   let v = 0;
   if (enc.cfg.inebranlable && estBoss(e) && e.broken) v += 1; // MCommon_SuperArmorBreak_IF : AllDamageTypeTakenRatio +100 % (StrongChallengeEX_Environment_Ability)
   if (e.ruptureSpeciale && e.broken) v += e.ruptureSpeciale.vuln;
   if (e.chev || (e.invocateur && e.invocateur.chev)) v += chevFrenesie(enc, e);
+  else if (enc.exOmbre) v += frenesieOmbre(enc) + Math.max(0, -faiblessesOmbre(enc, e));
   if (e.aTerre) v += MECANOIDE.vuln;
   { const px = e.px || (e.partageAvec && e.partageAvec.px); if (px && px.guide) v += guideVuln(enc, e, px); }
   if (e.vulnRock) v += e.vulnRock.v; // Rockeur : charge annulée
@@ -13430,7 +13487,7 @@ function polluxPhase(enc, e) {
  *   - Parfum : bouclier de p2[0] × PV max, entamé par tous les DGT (bras compris), l'équipe est soignée de p2[1] × part retirée ; vide ou Rupture :
  *     −p2[3] de ses PV max et Rupture forcée (robustesse à 0), les deux bras avec lui ;
  *   - Surcharge (SkillP01) : PV négatifs, DGT −90 %, efficacité de Rupture −50 %, coup fatal après 2 tours d'affilée ou par Morts sans fin.
- * Approches : plancher des PV négatifs (50 %, P.OC), Frénésie relancée au changement de phase.
+ * Approches : plancher des PV négatifs (50 %, P.OC).
  */
 function guideEntree(enc, e) {
   polluxEntree(enc, e);
@@ -13438,9 +13495,7 @@ function guideEntree(enc, e) {
   p.guide = true; p.boss = e;
   p.p1 = polluxP(enc, e, "SkillP02"); p.p2 = polluxP(enc, e, "SkillP03");
   p.p3 = polluxP(enc, e, "SkillP01"); p.p4 = polluxP(enc, e, "SkillP04");
-  p.ex5 = polluxP(enc, e, "SkillEX05"); p.ex1 = polluxP(enc, e, "SkillEX01");
-  p.ex4 = e.d.id % 100 >= 4 && e.d.id > 1e8 ? polluxP(enc, e, "SkillEX04") : null; // HardLevel ≥ 4 (MonsterConfig, CustomValues)
-  p.reduc = p.p2[4]; p.protege = true; p.t0 = enc.s.t;
+  p.reduc = p.p2[4]; p.protege = true;
   enc.guide = e;
   for (const m of polluxBras(enc, e)) m.propres = [...m.faibles];
   guideFaibles(enc, e);
@@ -13453,10 +13508,6 @@ function guideFaibles(enc, e) {
 }
 function guideVuln(enc, e, px) {
   let v = e !== px.boss && enc.cfg.inebranlable && px.boss.broken ? 1 : 0; // MinionsSuperArmorBreak (SkillEX01[1])
-  if (px.ex4) v += Math.max(0, px.ex4[1] * e.faibles.size - px.ex4[0]); // WeaknessCount : au-delà de 4 faiblesses, DGT subis en plus
-  const [debut, pas, max, par] = px.ex5;
-  const t = enc.s.t - px.t0;
-  if (enc.cfg.inebranlable && par && t >= debut * 10) v += par * Math.min(max, 1 + Math.floor((t - debut * 10) / (pas * 10))); // SoftFrenzyController
   return v;
 }
 function guideSoif(e, cibles) {
@@ -13504,7 +13555,6 @@ function guideRupture(s, e) {
   polluxFinParfum(e);
   p.brise = null; p.reduc = 0; p.casse = true;
   polluxVar(e, "AIFlag", 1);
-  if (p.ex1[2] && s.enc.cfg.inebranlable) e.av = Math.max(e.av, (p.ex1[2] * 10000) / e.spd); // SuperArmorController, BreakDelay
   for (const m of polluxBras(s.enc, e)) { m.broken = true; m.tough = 0; m.av += 150; } // MinionsSuperArmorBreak : AddValue 15
   guideFaibles(s.enc, e);
   if (parfum) { s.say(`${e.nom} : Parfum de mort brisé`); s.enc.blesser(e, p.p2[3] * e.max, false, true); }
@@ -13547,7 +13597,7 @@ function guideReveil(s, e, c) {
 function guidePhase(enc, e) {
   const p = e.px;
   polluxFinParfum(e);
-  p.brise = null; p.t0 = enc.s.t;
+  p.brise = null;
   e.tough = e.toughMax;
   guideSortie(enc, e);
   polluxVar(e, "AIFlag", 1);
@@ -13590,8 +13640,8 @@ function facteurEnnemi(enc, e) {
   let f = (enc.cfg.facteur || 1) * (1 + 0.5 * (enc.mayhem || 0)); // Chaos en milieu de partie (Arbitrage)
   if (enc.cfg.inebranlable && estBoss(e) && !e.broken) f *= 0.5; // MCommon_SuperArmor_IF : AllDamageReduce 0,5 ; en Rupture, voir vulnRencontre
   { const px = e.px || (e.partageAvec && e.partageAvec.px); if (px && px.reduc && !(px.guide && e !== px.boss)) f *= 1 - px.reduc;
-    if (px && px.guide && e !== px.boss && enc.cfg.inebranlable && !px.boss.broken) f *= 0.5; // MinionsSuperArmor (SkillEX01[0])
-    if (px && px.guide && px.ex4) f *= 1 - Math.max(0, px.ex4[0] - px.ex4[1] * e.faibles.size); } // WeaknessCount : −20 %, moins 5 % par faiblesse
+    if (px && px.guide && e !== px.boss && enc.cfg.inebranlable && !px.boss.broken) f *= 0.5; } // MinionsSuperArmor (SkillEX01[0])
+  if (enc.exOmbre && enc.exOmbre.faiblesses) f *= 1 - Math.max(0, faiblessesOmbre(enc, e));
   if (e.reducHorsRupture && !e.broken) f *= 1 - e.reducHorsRupture;
   if (e.reducCumuls > 0 && e.bossData && e.bossData.reducCumuls) f *= 1 - e.bossData.reducCumuls.v * e.reducCumuls;
   const rat = ratDe(enc, e);
@@ -14245,6 +14295,12 @@ function attaqueEnnemie(s, e, c) {
   const atqE = e.atq * (1 + (ratDe(s.enc, e) ? ratDe(s.enc, e).atq : 0)) * (1 + ((e.buffs.rapportAtq || 0) > 0 ? e.rapportAtqV || 0 : 0)) * (1 + (pe ? pe.dgt * (e.royaume || 0) : 0)) * (e.lavage > 0 ? 1 + e.bossData.lavage.dgt : 1) * (1 + (e.fxAtqPerm || 0) + ((e.buffs.fxAtq || 0) > 0 ? e.fxAtqV || 0 : 0));
   const robBouclier = /Si la cible possède un bouclier, réduit (?:à la place )?sa propre robustesse/i.test(texte) ? (c.params || []).find((x) => x >= 30) / 3 : 0;
   const coup = (a, mult, nb = 1) => {
+    if (!c.corr) return coup0(a, mult, nb);
+    const avant = a.hp / a.max;
+    coup0(a, mult, nb);
+    if (a.alive) s.corroder(a, avant, c.corr);
+  };
+  const coup0 = (a, mult, nb = 1) => {
     const m = reparti ? mult / Math.max(1, nb) : mult;
     if (robBouclier && (a.shield || 0) > 0 && !e.broken) {
       // Juge de l'Oubli : sur une cible avec bouclier, il réduit sa propre robustesse (pas sous 1).

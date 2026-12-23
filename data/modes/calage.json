@@ -373,6 +373,11 @@
    "date": "2026-12-23",
    "mode": "ombre",
    "constat": "1.146.0 : le Guide de la putréfaction (nœud 2) quitte son modèle dédié (K = 12 calé à la main) pour le moteur commun, règles lues dans Monster_W4_Pollux_00_Ability_IF.json. F = 1, 100 combats, saison 3022 : Castorice / Pionnier Souvenir / Tribbie / Luocha 2 811 (2 695 à 2 906) pour 2 849 et 2 745 en jeu ; Castorice / Dimanche / Pionnier Souvenir / Luocha 2 604 (2 456 à 2 727) pour 2 368, 2 750 avant."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "ombre",
+   "constat": "1.147.0 : Frénésie douce et Rupture à 150 % de jauge pour tous les boss de l'Ombre (avant : Chevalier et Guide seulement). F = 1, 60 combats, saison 3022 : nœud 1 3 802 pour 3 752 ; Guide avec Tribbie 2 829 pour 2 849 / 2 745, avec Dimanche 2 603 pour 2 368. Corrosion des alliés et Renouveau (+50 % de DGT) ajoutés : Chaos 1036, nœud supplémentaire, 40 combats : Phaénon 18 → 17 cycles, Kafka 7 (inchangé)."
   }
  ],
  "runsReelles": [

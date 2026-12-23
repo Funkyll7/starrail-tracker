@@ -6,6 +6,7 @@
 Le simulateur prenait toujours params[0] pour la cible et params[1], ou la moitié, pour les cibles adjacentes. Les fichiers disent autre chose pour
 certaines attaques : ici, DamagePercentage × HitSplitRatio est additionné par cible (Config/ConfigAbility/Monster, SkillParam → ParamList).
  - adj : automatique, seulement si le total de la cible principale redonne params[0] et si rien n'est conditionnel ou inconnu ;
+ - corr : Corrosion (MMonster_AML_Minion02_01_RallyHP_Controller_V2 posé par la capacité) ;
  - mult / coups : table MAIN, chaque ligne relue à la main dans l'Ability citée.
 À relancer après extraire_modes.py et extraire_divisions.py.
 """
@@ -115,13 +116,42 @@ def somme(o, idx, par, tot, etat, cible=""):
             somme(v, idx, par, tot, etat, cible)
 
 
+def corrosion(e, c, cfg, idx, par):
+    """Corrosion (RallyHP) : [part des PV perdus convertie, soin par cible touchée, 0, Renouveau] si la capacité pose le contrôleur V2."""
+    p = c.get("params") or []
+    if c["nom"] == "Contre de couple" and len(p) > 3:
+        return [p[1], p[2], 0, p[3]]  # Mnémesprit d'ichor : Serpentes volans, capacité insérée
+    noms = [s.get("EntryAbility") for s in cfg.get("SkillList") or [] if s.get("Name") == c["cle"]]
+    for n in noms:
+        base = re.sub(r"_Phase0\d$", "", n or "")
+        for i in range(1, 6):
+            a = capacite(f"{base}_Phase0{i}")
+            if not a:
+                continue
+            pile = [a.get("OnStart")]
+            while pile:
+                o = pile.pop()
+                if isinstance(o, list):
+                    pile += o
+                elif isinstance(o, dict):
+                    if "RallyHP_Controller_V2" in json.dumps(o.get("ModifierName") or "") and "AddModifier" in str(o.get("$type")):
+                        d = o.get("DynamicValues") or {}
+                        d = d.get("Floats") or d
+                        v = {k: val(x, idx, par) for k, x in d.items()}
+                        q = [v.get("MDF_RallyTransferRatio"), v.get("MDF_Rally_HealPercentage"), v.get("MDF_Rally_HealUpRatio"), v.get("MDF_Rally_Strongth_AllDamageTypeAddedRatio")]
+                        if q[0] and q[1]:
+                            return [x or 0 for x in q]
+                    pile += list(o.values())
+    return None
+
+
 pc = f"{ICI}/data/modes/capacites.json"
 brut = open(pc, encoding="utf-8").read()
 doc = json.loads(brut)
 cap = doc.get("capacites", doc)
 en = json.load(open(f"{ICI}/data/modes/ennemis.json", encoding="utf-8"))
 for c in cap.values():
-    for k in ("mult", "adj", "coups"):
+    for k in ("mult", "adj", "coups", "corr"):
         c.pop(k, None)
 faits = collections.Counter()
 for i, e in {v["id"]: v for v in en.values()}.items():
@@ -138,6 +168,9 @@ for i, e in {v["id"]: v for v in en.values()}.items():
     par = {c["cle"]: c["params"] for c in miennes}
     for c in miennes:
         p = c.get("params") or []
+        q = corrosion(e, c, cfg, idx, par)
+        if q:
+            c["corr"] = q; faits["corr"] += 1
         f = MAIN.get((c["nom"], c["cle"]))
         s4 = par.get("Skill04") or []
         if c["nom"] == "Immolation du jour et de la nuit" and not p and len(s4) > 2:

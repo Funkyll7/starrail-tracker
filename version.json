@@ -1,10 +1,17 @@
 {
-  "version": "1.146.0",
+  "version": "1.147.0",
   "date": "2026-12-23",
   "notes": [
-    "Ombre apocalyptique : le Guide de la putréfaction suit les règles du jeu, sans réglage à la main"
+    "Ombre apocalyptique : Frénésie et délai de Rupture appliqués à tous les boss"
   ],
   "historique": [
+    {
+      "version": "1.147.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Ombre apocalyptique : Frénésie et délai de Rupture appliqués à tous les boss"
+      ]
+    },
     {
       "version": "1.146.0",
       "date": "2026-12-23",

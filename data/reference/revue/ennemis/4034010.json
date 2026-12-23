@@ -3,7 +3,7 @@
  "nom": "Voleur de flammes de la lame des ténèbres",
  "groupe": "Mémoire du chaos — saison actuelle 1037",
  "sous": "aussi Fiction 2028 (4034014), Arbitrage",
- "maj": "2026-12-14",
+ "maj": "2026-12-23",
  "resume": "Ses coups physiques n'ont pas de DamageType dans la table : le simulateur les filtre et le Voleur n'attaque jamais en mode rencontre.",
  "capacites": [
   {
@@ -27,7 +27,7 @@
    "groupe": "Passifs et phases",
    "titre": "Destin déclinant",
    "jeu": "Inflige des DGT physiques à toutes les cibles. Convertit une partie des PV réduits des cibles attaquées en Corrosion. Paramètres du jeu [3] ; élément physique (DamageType absent de la table) ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "Filtre battle.js iaEnnemi (ligne ~11142) : `c.elem && params[0] > 0`. elem vaut null pour les DGT physiques sans DamageType : la capacité n'est JAMAIS lancée.",
+   "sim": "Filtre battle.js iaEnnemi (ligne ~11142) : `c.elem && params[0] > 0`. elem vaut null pour les DGT physiques sans DamageType : la capacité n'est JAMAIS lancée. Corrosion : 80 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +30 % (corroder, battle.js).",
    "statut": "faux"
   },
   {

@@ -3,7 +3,7 @@
  "nom": "Voleur de flammes de la lame des ténèbres",
  "groupe": "Fiction pure — Fiction devenue réalité",
  "sous": "Apparaît dans : Fiction pure « Régularité structurelle » ; Fiction pure « Récit subjectif » ; Fiction pure « Mots imaginaires » ; Fiction pure « Fiction devenue réalité ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-23",
  "resume": "petit boss (niveaux 75, 85) présent dans Fiction pure. Modélisé à la main dans boss.json. 10 capacités. Bilan de la fiche : 1 exact, 11 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -40,7 +40,7 @@
    "groupe": "Coups",
    "titre": "Destin déclinant",
    "jeu": "« Destin déclinant » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à toutes les cibles. Convertit une partie des PV réduits des cibles attaquées en Corrosion. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Convertit une partie des PV réduits des cibles attaquées en Corrosion. » (effet non interprété (valeur ou portée ambiguë))",
+   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Convertit une partie des PV réduits des cibles attaquées en Corrosion. » (effet non interprété (valeur ou portée ambiguë)) Corrosion : 80 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +30 % (corroder, battle.js).",
    "statut": "approche",
    "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)"

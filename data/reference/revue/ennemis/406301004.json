@@ -3,7 +3,7 @@
  "nom": "Mnémesprit d'ichor : Serpentes volans",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
- "maj": "2026-12-15",
+ "maj": "2026-12-23",
  "resume": "élite (niveau 70) hors modes (monde / donjon). Modélisé à la main dans boss.json. 6 capacités. Bilan de la fiche : 1 exact, 7 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -60,7 +60,7 @@
    "groupe": "Coups",
    "titre": "Vortex de sang impur",
    "jeu": "« Vortex de sang impur » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires à tous les alliés et convertit une partie des PV perdus en Corrosion. Plus il y a de cumuls de Tourbillon, plus les dégâts sont importants. Ensuite, perd tous les cumuls de Tourbillon. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [3.5, 0.5, 0.2, 0.5, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Inflige des DGT imaginaires à tous les alliés et convertit une partie des PV perdus en Corrosion. » (effet non interprété (valeur ou portée ambiguë)) ; « Plus il y a de cumuls de Tourbillon, plus les dégâts sont importants. » (effet non interprété (valeur ou portée ambiguë)) ; « Ensuite, perd tous les cumuls de Tourbillon. » (effet non interprété (valeur ou portée ambiguë))",
+   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Inflige des DGT imaginaires à tous les alliés et convertit une partie des PV perdus en Corrosion. » (effet non interprété (valeur ou portée ambiguë)) ; « Plus il y a de cumuls de Tourbillon, plus les dégâts sont importants. » (effet non interprété (valeur ou portée ambiguë)) ; « Ensuite, perd tous les cumuls de Tourbillon. » (effet non interprété (valeur ou portée ambiguë)) Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
    "statut": "approche",
    "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)"
@@ -70,7 +70,7 @@
    "groupe": "Coups",
    "titre": "Contre de couple",
    "jeu": "« Contre de couple » (Skill05, phase 1, recharge 1, délai initial 1) — Inflige des DGT à tous les alliés et convertit une partie des PV perdus en Corrosion. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [1.5, 0.5, 0.2, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 1,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Inflige des DGT à tous les alliés et convertit une partie des PV perdus en Corrosion. » (effet non interprété (valeur ou portée ambiguë))",
+   "sim": "DGT : ATQ de l'ennemi × 1,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Inflige des DGT à tous les alliés et convertit une partie des PV perdus en Corrosion. » (effet non interprété (valeur ou portée ambiguë)) Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
    "statut": "approche",
    "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)"

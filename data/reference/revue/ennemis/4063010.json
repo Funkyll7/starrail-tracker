@@ -3,7 +3,7 @@
  "nom": "Mnémesprit d'ichor : Serpentes volans",
  "groupe": "Mémoire du chaos — saison actuelle 1037",
  "sous": "aussi Arbitrage, Fiction",
- "maj": "2026-12-14",
+ "maj": "2026-12-23",
  "resume": "Mnémesprit d'ichor : Serpentes volans : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -43,7 +43,7 @@
    "groupe": "Coups",
    "titre": "Vortex de sang impur",
    "jeu": "Inflige des DGT imaginaires à tous les alliés et convertit une partie des PV perdus en Corrosion. Plus il y a de cumuls de Tourbillon, plus les dégâts sont importants. Ensuite, perd tous les cumuls de Tourbillon. Paramètres du jeu [3.5, 0.5, 0.2, 0.5, 2] ; élément imag ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 3.5 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée.",
+   "sim": "attaqueEnnemie : ATQ × 3.5 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
    "statut": "exact"
   },
   {
@@ -51,7 +51,7 @@
    "groupe": "Coups",
    "titre": "Contre de couple",
    "jeu": "Inflige des DGT à tous les alliés et convertit une partie des PV perdus en Corrosion. Paramètres du jeu [1.5, 0.5, 0.2, 0.5] ; élément imag ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 5.",
-   "sim": "attaqueEnnemie : ATQ × 1.5 × DÉF/RÉS de l'allié ; énergie donnée 5 par cible touchée.",
+   "sim": "attaqueEnnemie : ATQ × 1.5 × DÉF/RÉS de l'allié ; énergie donnée 5 par cible touchée. Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
    "statut": "exact"
   },
   {

@@ -219,6 +219,15 @@
    "sim": "ennemis.json : mêmes valeurs.",
    "statut": "exact",
    "source": "MonsterConfig"
+  },
+  {
+   "cle": "frenesie-rupture",
+   "groupe": "Règles du mode",
+   "titre": "Frénésie douce et Rupture des boss",
+   "jeu": "À la Rupture, la prochaine action du boss est à 150 % de jauge au moins. Après 400 AV puis tous les 200 AV, les ennemis subissent +10 % de DGT (4 cumuls) ; le compteur repart à chaque phase.",
+   "sim": "bossOmbre, frenesieOmbre et casser (battle.js) : mêmes valeurs, pour tous les boss.",
+   "statut": "exact",
+   "source": "StrongChallengeEX_Environment_Ability.json, SkillEX01 et SkillEX05"
   }
  ]
 }

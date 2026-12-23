@@ -2235,6 +2235,18 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Mesure** (F = 1, 100 combats, saison 3022) : Castorice / Pionnier Souvenir / Tribbie / Luocha 2 811 (2 695 à 2 906) pour 2 849 et 2 745 en jeu ; Castorice / Dimanche / Pionnier Souvenir / Luocha 2 604 (2 456 à 2 727) pour 2 368 (2 750 avant).
 - **Approches** : plancher des PV négatifs (50 %), Frénésie douce relancée en phase 2, Rupture forcée appliquée au début de l'action suivante. `ombreGuide` reste dans le code, hors service (`globalThis.ANCIEN_GUIDE`).
 
+### 1.147.0 — Règles communes aux boss de l'Ombre (2026-12-23)
+- **Trouvé** : tous les boss de l'Ombre portent `SuperArmorController` et `SoftFrenzyController` (`StrongChallengeEX_Environment_Ability.json`) ; le moteur ne les appliquait qu'au Chevalier et au Guide.
+- **Rupture** : prochaine action du boss à 150 % de jauge au moins (SkillEX01[2]), au lieu de 25 %.
+- **Frénésie douce** : après 400 AV, puis tous les 200 AV, l'équipe ennemie subit +10 % de DGT (4 cumuls) ; le compteur repart à chaque phase (`OnHPChange` à 0 PV : confirmé, plus une approche).
+- **WeaknessCount** : DGT subis −20 %, moins 5 % par faiblesse, pour Cocolia, le Guide et le Destructeur d'étoiles en difficulté 4.
+- **Mesure** (F = 1, 60 combats, saison 3022) : nœud 1 3 802 pour 3 752 (3 813 avant) ; Guide avec Tribbie 2 829 pour 2 849 / 2 745 ; avec Dimanche 2 603 pour 2 368, 83 % de victoires.
+- **Souffles de Castorice, essai sur le Guide** (60 combats, 1.146.0) : un seul règlement par série donne 2 602 avec Tribbie et 2 433 avec Dimanche, un règlement par Souffle 2 808 et 2 603. Aucune lecture ne colle aux deux ; rien changé.
+- **Approche** : Feixiao a quatre délais de Rupture (SkillEX06) ; le premier est gardé.
+- **Corrosion** (absente avant ; à ne pas confondre avec la Corrosion de la Voracité) : `MMonster_AML_Minion02_01_RallyHP_Controller_V2`, posé par Serpentes volans, le Juge de l'Oubli, le Griffon, l'Archer, le Champion, la Lame, le Démon corrodé et le Voleur de flammes. La moitié des PV perdus (80 % pour le Voleur) devient récupérable ; chaque attaque d'un allié rend 20 % de l'écart par cible touchée ; tout récupéré, soins compris, donne Renouveau : DGT +50 % (30 % contre le Voleur) pendant sa prochaine attaque.
+  Extraction : champ `corr` de `capacites.json` (`tools/extraire_degats.py`). Mesure (F = 1, 40 combats, Chaos 1036, nœud supplémentaire) : Kafka 97,5 → 100 % de victoires, 7 cycles ; Phaénon avec Dimanche, Cérydra et Luocha 97,5 → 100 %, 18 → 17 cycles.
+  Approche : Renouveau couvre un appel de coup et ses rebonds. Non suivi : Requiem ardent et l'absorption de Corrosion par le Démon corrodé.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
