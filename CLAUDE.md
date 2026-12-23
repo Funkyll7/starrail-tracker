@@ -6,7 +6,7 @@ Dépôt : Funkyll7/starrail-tracker (GitHub Pages, branche main). Le propriétai
 
 ## Règles permanentes (celles du propriétaire)
 - **Réponds toujours en français.** Économise les tokens : sorties filtrées (head/grep/cut), jamais de gros dumps.
-- **Réalisme maximal, rien d'inventé.** Chaque règle du simulateur vient des fichiers du jeu ou d'une source web citée. Marque « vérifié » (vert) ou « approche » (jaune) dans `data/reference/revue/` et cherche jusqu'à pouvoir marquer vérifié. **Objectif : simulateur ≈ jeu sans multiplicateur** (`data/modes/calage.json` `parMode` doit tendre vers 1 ; actuellement ombre 1, chaos 1,2, fiction 1,5, arbitrage 1,5).
+- **Réalisme maximal, rien d'inventé.** Chaque règle du simulateur vient des fichiers du jeu ou d'une source web citée. Marque « vérifié » (vert) ou « approche » (jaune) dans `data/reference/revue/` et cherche jusqu'à pouvoir marquer vérifié. **Objectif : simulateur ≈ jeu sans multiplicateur** (`data/modes/calage.json` `parMode` doit tendre vers 1 ; actuellement ombre 1, chaos 1,1, fiction 1,5, arbitrage 1,5).
 - **Vérifie les affirmations du joueur** : il peut se tromper (exemple : il croyait que les DoT ne passent pas par les statues ; les fichiers disent le contraire).
 - Ne supprime rien : masque plutôt que supprimer (sauf si inutile).
 - **Un seul sous-agent à la fois**, modèle Sonnet, avec consignes ciblées. Il ne fait ni commit, ni push, ni `nouvelle_version`.
@@ -48,12 +48,12 @@ Ils utilisent des identifiants de personnages en **slug** (`ruanmei` ≠ `rmc`, 
 - `pfreel2.mjs <F>` : Fiction pure ; `calarb.mjs` : Arbitrage ; `calroi.mjs`, `mocreel.mjs`, `ombrereel.mjs` : autres modes.
 (Certains chemins `/tmp` dans ces scripts sont à adapter ; les workflows de test navigateur utilisent Playwright + `python3 -m http.server 8765`.)
 
-## État du simulateur (2026-12-23, version 1.116.1)
+## État du simulateur (2026-12-23, version 1.117.0)
 Les ennemis jouent deux actions par tour quand le jeu le dit (`actions` dans `ennemis.json`). Mesures par nœud : dernière entrée de `calage.json` `historique`. Liste vivante : `PROJET.md` § 8 bis.
 Ouvert :
 1. Fiction pure : facteur 1,5 inexpliqué ; à F = 1 : Castorice 13 943 pour 21 520, Acheron 24 782 pour 30 120, Louve d'argent 35 552 pour 40 000. PV de vague, horloge et relation HPParentChild vérifiés. À confirmer en jeu : l'excédent de soin remplit la jauge de Castorice.
 2. Ombre nœud 3 (Chevalier 302401304) : 805 AV en sim contre 1 291 en jeu ; première Rupture à ~356 AV contre ~490. Avant elle, le boss perd ses PV ≈ 3 fois trop vite (cause inconnue) ; phase 2 ≈ 1,2 fois trop rapide. À confirmer en jeu : PV affichés du boss (sim : 13,2 M par phase) et bénédiction choisie. Vidéo réelle dans `calage.json` `runsReelles`.
 3. Ombre nœud 2 (Guide) : modèle dédié `ombreGuide` calé à la main (K = 12), indépendant du facteur ; à remplacer par le moteur commun.
 4. Arbitrage à F = 1 : II gagné à 92 % en 5 cycles, III perdu (73 %), Roi 4 cycles pour 2. Piste : Yabuli (`MCommon_Monster_Floating_DamageReduceController`), renforts.
-5. Hoolay (Chaos 1036) : 11 cycles pour 7 avec Phaénon ; la règle de Calcinâme n'explique pas l'écart.
+5. Chaos 1036, nœud supplémentaire (Serpentes volans + Envoyée, puis Juge de l'Oubli ; pas Hoolay) : 10 cycles pour 7 avec Phaénon à F = 1. États d'IA encore non suivis : voir `ETATS_IA` (Phasianus, Envoyée spectrale…).
 Côté propriétaire : redéployer `clever-function` (import des étoiles Arbitrage), réimporter son compte via HoYoLAB.

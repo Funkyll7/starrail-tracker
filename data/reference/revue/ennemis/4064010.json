@@ -19,7 +19,7 @@
    "groupe": "Coups",
    "titre": "Broyage de sang impur",
    "jeu": "Inflige des DGT imaginaires massifs à une cible alliée désignée. Si la cible possède un bouclier, réduit sa propre robustesse à la place. Cet effet de réduction de robustesse ne peut pas réduire la robustesse en dessous de 1. Paramètres du jeu [4.5, 180, 0] ; élément imag ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 4.5 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "sim": "Modélisé (battle.js regardApres, 1.117.0) d'après Monster_W4_Serpent_01_Ability : Regard = 3 charges, VIT +50 %, une action de plus ; Broyage à chaque action, Scie à la dernière charge ; annulé par la Rupture ; sur une cible avec bouclier, robustesse −60 (minimum 1).",
    "statut": "approche"
   },
   {
@@ -35,7 +35,7 @@
    "groupe": "Passifs et phases",
    "titre": "Regard de sang impur",
    "jeu": "Verrouille un personnage désigné, augmente la VIT de cette unité et utilise Broyage de sang impur et Scie de sang impur sur la cible pendant plusieurs tours. Effectue 1 action supplémentaire après l'utilisation de cette capacité. Paramètres du jeu [0.5, 0, 3] ; élément aucun ; cible autre ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
+   "sim": "Modélisé (battle.js regardApres, 1.117.0) d'après Monster_W4_Serpent_01_Ability : Regard = 3 charges, VIT +50 %, une action de plus ; Broyage à chaque action, Scie à la dernière charge ; annulé par la Rupture ; sur une cible avec bouclier, robustesse −60 (minimum 1).",
    "statut": "absent"
   },
   {
@@ -43,7 +43,7 @@
    "groupe": "Coups",
    "titre": "Scie de sang impur",
    "jeu": "Inflige des DGT imaginaires massifs à une cible alliée désignée. Une partie des PV perdus par la cible se transforme en Corrosion. Si la cible possède un bouclier, réduit à la place sa propre robustesse. Cet effet de réduction de robustesse ne peut pas réduire la robustesse en dessous de 1. Paramètres du jeu [6, 180] ; élément imag ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 15.",
-   "sim": "attaqueEnnemie : ATQ × 6 × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
+   "sim": "Modélisé (battle.js regardApres, 1.117.0) d'après Monster_W4_Serpent_01_Ability : Regard = 3 charges, VIT +50 %, une action de plus ; Broyage à chaque action, Scie à la dernière charge ; annulé par la Rupture ; sur une cible avec bouclier, robustesse −60 (minimum 1).",
    "statut": "approche"
   },
   {

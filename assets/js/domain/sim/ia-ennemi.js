@@ -143,6 +143,9 @@ function suivrePhase(ia, st, ctx) {
   st.phaseVue = ph;
   if (!montee) return;
   for (const k of Object.keys(ia.externes || {})) if (/phase|stage|stance/i.test(k)) st.vars[k] = ph;
+  // Valeurs posées par la capacité de changement de phase du jeu (OnStart de …_ChangePhase / …_Insert, tools/extraire_ia.py).
+  const jeu = ia.auPhase && (ia.auPhase[ph] || ia.auPhase["2"]);
+  if (jeu) { const garde = {}; for (const k of Object.keys(ia.externes || {})) if (/phase|stage|stance/i.test(k)) garde[k] = ph; Object.assign(st.vars, jeu, garde); return; }
   if (ia.phaseSimple === false) return;
   const ent = entrees(ia);
   if (ent.length > 1) {

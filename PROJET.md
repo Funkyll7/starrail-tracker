@@ -2022,6 +2022,8 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 
 - **2026-12-23 (1.116.1 — ultime de Castorice)** — Son ultime attendait son propre tour alors que la jauge était pleine (jusqu'à 24 AV perdues sur un journal) ; il part maintenant dès que possible, comme Achéron et Feixiao (`Avatar_Castorice_00_ComplexSkillAI` : `Ultra_Common_ImmediateRelease`). Fiction à F = 1, 48 graines : 74 277 points, Castorice 13 943 (réel 21 520). Piste donnée par le garde-fou (vague 2 sans éliminations).
 
+- **2026-12-23 (1.117.0 — départ d'IA des boss, Juge de l'Oubli)** — `tools/extraire_ia.py` prenait pour valeurs de départ celles que posent les capacités de changement de phase (`…_ChangePhase1`, `…_PhaseChange_Insert`, `…_Phase02toPhase03`) : 11 fichiers d'IA démarraient mal (Juge de l'Oubli, Asat Pramad, Argenti, Voleur de flammes, Aventurine, Gepard, Aiguillon). Départ = `CustomValues` du monstre ; les valeurs de changement de phase vont dans `auPhase` et sont posées au passage de phase (`ia-ennemi.js`, `suivrePhase`). Juge de l'Oubli : état de Regard (`MMonster_W4_Serpent_01_Charge01`) : 3 charges, VIT +50 %, une action de plus, Broyage puis Scie, robustesse −60 contre un bouclier. Chaos à F = 1 : Phaénon 11 → 10 cycles (réel 7), autres modes inchangés ; `parMode.chaos` 1,2 → 1,1. Correction : ce combat est le nœud supplémentaire du Chaos 1036 (Serpentes volans + Envoyée, puis Juge de l'Oubli), pas Hoolay.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

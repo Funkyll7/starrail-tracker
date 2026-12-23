@@ -1,10 +1,17 @@
 {
-  "version": "1.116.1",
+  "version": "1.117.0",
   "date": "2026-12-23",
   "notes": [
-    "Castorice : l'ultime part dès que Nouvelle pousse est pleine, sans attendre son tour, comme en auto-combat"
+    "Ennemis : l'IA de plusieurs boss démarrait dans leur phase 2 ; Juge de l'Oubli : Regard, Broyage et Scie joués comme en jeu"
   ],
   "historique": [
+    {
+      "version": "1.117.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Ennemis : l'IA de plusieurs boss démarrait dans leur phase 2 ; Juge de l'Oubli : Regard, Broyage et Scie joués comme en jeu"
+      ]
+    },
     {
       "version": "1.116.1",
       "date": "2026-12-23",

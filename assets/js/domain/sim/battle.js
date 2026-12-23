@@ -12788,6 +12788,8 @@ function tourEnnemi(s, e, CAP) {
   // qui l'ajoute elle-même pendant la dernière action obtient une action de plus.
   let folie = s.enc.folie && e.folieOn && e !== s.enc.folie.chef && s.enc.folie.chef.folieOn; // Majesté du seigneur lupin
   e.oneMore = unDePlus(s, e);
+  e.regardPlus = false;
+  if (e.regard && e.iaEtat) e.iaEtat.vars.AttackFlag = e.regard.n <= 1 ? 2 : 1;
   for (let i = 0; i < 8 && e.alive && (!i || s.allies.some((a) => a.alive)); i++) {
     e.actionSupp = i > 0;
     e.oneMoreAjout = false;
@@ -12795,6 +12797,7 @@ function tourEnnemi(s, e, CAP) {
     // MAvatar_Phainon_00_Guard : +1 cumul à chaque attaque subie (OnAfterBeingAttacked), ou à chaque action ennemie sans attaque (OnListenAfterAction).
     if (s.g.calcin > 0 && s.g.tombeau) s.g.calcin += 1;
     if (s.enc.folie) folieApresAttaque(s, e, CAP);
+    if (e.regardPlus) { e.regardPlus = false; continue; } // Regard : OneMore porté à 2 (ou ajouté)
     if (e.oneMore || e.oneMoreAjout) { e.oneMore = false; continue; }
     if (folie) { folie = false; continue; }
     break;
@@ -12885,6 +12888,35 @@ function samFusion(s, e) {
   }
 }
 
+/**
+ * Juge de l'Oubli / du gouffre des égarés, « Regard de sang impur » (Monster_W4_Serpent_01_Ability : Skill03_Phase02,
+ * MMonster_W4_Serpent_01_Charge01) : P3 = 3 charges, VIT +P1 (50 %), une action de plus dans le tour. AttackFlag = 1 tant
+ * qu'il reste plus d'une charge au début du tour (Broyage, Skill01, −1 charge), 2 à la dernière (Scie, Skill04, fin de
+ * l'état). La Rupture retire l'état.
+ */
+const REGARD = "MMonster_W4_Serpent_01_Charge01";
+function regardFin(e) {
+  if (!e.regard) return;
+  e.spd /= e.regard.vit;
+  e.regard = null;
+  e.verrou = null;
+  if (e.iaMods) e.iaMods.delete(REGARD);
+  if (e.iaEtat) e.iaEtat.vars.AttackFlag = 0;
+}
+function regardApres(s, e, cle, CAP) {
+  if (!/^Monster_W4_Serpent_01_AI/.test(e.d.ia || "")) return;
+  if (cle === "Skill03") {
+    regardFin(e);
+    const c = (e.d.competences || []).map((id) => CAP[id]).find((x) => x && x.cle === "Skill03");
+    const p = (c && c.params) || [0.5, 0, 3];
+    e.regard = { n: p[2] || 3, vit: 1 + (p[0] || 0) };
+    e.spd *= e.regard.vit;
+    e.iaMods.add(REGARD);
+    e.iaEtat.vars.AttackFlag = 1;
+    e.regardPlus = true;
+  } else if (e.regard && cle === "Skill01") e.regard.n -= 1;
+  else if (cle === "Skill04") regardFin(e);
+}
 function etatsIAApresCompetence(e, cle) {
   const m = (e.iaMods ||= new Set());
   for (const nom of [...m]) if (ETATS_IA[nom] && ((ETATS_IA[nom].retrait || []).includes(cle) || ETATS_IA[nom].unCoup)) {
@@ -12908,6 +12940,7 @@ function etatsIAPhase(e) {
 }
 function etatsIARupture(e) {
   e.omRetire = false;
+  regardFin(e);
   if (!e.iaMods) return;
   for (const nom of [...e.iaMods]) if (ETATS_IA[nom] && ETATS_IA[nom].rupture) {
     e.iaMods.delete(nom);
@@ -13018,6 +13051,7 @@ function iaDuJeu(s, e, CAP) {
   if (e.iaEtat.mods.delete("OneMore")) e.oneMoreAjout = true;
   if (r && r.cle) {
     etatsIAApresCompetence(e, r.cle);
+    regardApres(s, e, r.cle, CAP);
     const ra = regleActions(e);
     if (ra && (ra.retire || []).includes(r.cle)) e.omRetire = true;
     if (ra && (ra.rend || []).includes(r.cle)) e.omRetire = false;

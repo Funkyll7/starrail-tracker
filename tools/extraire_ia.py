@@ -239,7 +239,7 @@ def etat_de(ia):
 #    MonsterTemplateConfig) ; 2. DefineDynamicValue/SetDynamicValue à valeur fixe dans l'OnStart
 #    d'une capacité passive du monstre (Config/ConfigAbility/Monster, hors capacités de compétence),
 #    qui prime car il s'exécute au début du combat. Sinon : 0 (variable non définie).
-EXCEL = os.path.join(RACINE_JEU, "ExcelOutput")
+EXCEL = os.environ.get("IA_EXCEL") or os.path.join(RACINE_JEU, "ExcelOutput")
 
 
 def cache_config():
@@ -281,6 +281,12 @@ def ecritures_onstart(corps, cles):
     return out
 
 
+# Capacités insérées en cours de combat (relève, changement de phase) : leur OnStart ne donne pas la valeur de départ
+# mais celle posée au passage de phase. Phase visée : « 02to03 », « 2T3 », « Phase02toPhase03 », « Insert2 » → 3, sinon 2.
+INSEREE = re.compile(r"Insert|ChangePhase|PhaseChange|Phase\d+(?:to|T)(?:Phase)?\d")
+VERS_3 = re.compile(r"0?2(?:to|T)(?:Phase)?0?3|Insert0?2$")
+
+
 def valeurs_initiales(ia_par_nom):
     d = cache_config()
     ens = json.load(open(os.path.join(DOSSIER, "ennemis.json"), encoding="utf-8"))
@@ -312,7 +318,7 @@ def valeurs_initiales(ia_par_nom):
             par_ia[v["ia"]].append((m, t))
     for nom, ia in ia_par_nom.items():
         cles = set(re.findall(r'"(?:var|def|set|add|compte|vers)": ?"([^"]+)"', json.dumps(ia["decisions"], ensure_ascii=False)))
-        vals, src = {}, {}
+        vals, src, tardives, au_phase = {}, {}, {}, {}
         vus = set()
         for m, t in par_ia[nom]:
             if t["JsonConfig"] in vus:
@@ -329,18 +335,29 @@ def valeurs_initiales(ia_par_nom):
             for n in noms:
                 for f, corps in abil.get(n, []):
                     for k, v in ecritures_onstart(corps, cles):
+                        if INSEREE.search(n):
+                            au_phase.setdefault("3" if VERS_3.search(n) else "2", {})[k] = v
+                            tardives[k] = (v, f"OnStart de la capacité {n} ({f}) : aucune valeur de départ dans les données")
+                            continue
                         vals[k], src[k] = v, f"OnStart de la capacité {n} ({f})"
+        for k, (v, d0) in tardives.items():
+            if k not in vals:
+                vals[k], src[k] = v, d0
         for k in sorted(cles):
             if k not in vals:
                 src[k] = "non définie dans les données : 0"
         ia["vars"] = {k: vals[k] for k in vals}
         ia["sources"] = src
+        if au_phase:
+            ia["auPhase"] = au_phase
 
 
 def main():
     ennemis = json.load(open(os.path.join(DOSSIER, "ennemis.json"), encoding="utf-8"))
     noms = sorted({v["ia"] for v in ennemis.values() if v.get("ia")})
     sortie = {}
+    ancien = os.path.join(DOSSIER, "ia.json")
+    cibles = json.load(open(ancien, encoding="utf-8")).get("_cibles") if os.path.exists(ancien) else None  # tools/extraire_cibles_auto.mjs
     for n in noms:
         r = subprocess.run(["git", "-C", RACINE_JEU, "show", f"HEAD:Config/ConfigAI/{n}"], capture_output=True)
         if r.returncode or not r.stdout:
@@ -358,8 +375,13 @@ def main():
     # Test de jouabilité par l'interpréteur (les fichiers d'IA ne les contiennent pas).
     sub = subprocess.run(["node", os.path.join(ICI, "tools", "ia_initiales.mjs")], capture_output=True, text=True)
     print(sub.stdout.strip(), sub.stderr.strip())
+    if cibles:
+        tout = json.load(open(chemin, encoding="utf-8"))
+        tout["_cibles"] = cibles
+        with open(chemin, "w", encoding="utf-8") as f:
+            json.dump(tout, f, ensure_ascii=False, separators=(",", ":"))
     comptes = {}
-    for ia in json.load(open(chemin, encoding="utf-8")).values():
+    for ia in sortie.values():
         comptes[ia["etat"]] = comptes.get(ia["etat"], 0) + 1
     print(len(sortie), "fichiers d'IA :", comptes)
 

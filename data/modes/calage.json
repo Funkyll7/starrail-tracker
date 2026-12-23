@@ -5,7 +5,7 @@
  "note": "Multiplicateur appliqué aux DGT des alliés dans le mode « rencontre » (vrais ennemis du jeu). Il ne devrait pas exister : il compense un écart encore inexpliqué entre nos DGT et le jeu (la formule elle-même suit celle du jeu, vérifiée le 2026-12-02 : bonus additionnés dans chaque catégorie, catégories multipliées entre elles). Recalé le 2026-12-02 (v1.38.0) avec la vraie durée des cycles (Mémoire du chaos : le cycle en cours repart à 150 VA à chaque nouvelle vague ; Arbitrage : 1er cycle de 300 VA, gardé entre les vagues ; Fiction pure : 150 puis 100, sans remise à zéro) : Mémoire du chaos ×6 (2 / 4 / 4 pour 2 / 3 / 7), Fiction pure ×4 (21 050 / 40 000 / 40 000 pour 21 520 / 30 120 / 40 000), Arbitrage ×3 (Cav I 1 pour ≤ 2, Cav II 6 avec défaites pour 5-6, Cav III 0 pour 5-6, Échec et mat 2 pour 2), Ombre ×42 (modèle de boss à part). Historique : ×13 / ×6 / ×8 (v1.36), ×8 / ×4 / ×4 (v1.37). Recalé le 2026-12-02 (v1.44.0) après corrections de kits et de données : DoT par ennemi en mode rencontre (Arcanes du Cygne noir, zone de Hysilens 8 DGT par cible, 2e instance d'état de Hysilens E1, détonations de Kafka par cible, Érosion de Juste de la patience, « DoT subis » en vulnérabilité), soigneurs qui soignent en urgence sous 50 % de PV, PV et ATQ des ennemis de l'Arbitrage (table InfiniteEliteGroup du jeu : PV ×4 à ×13, ATQ ×1,1, auparavant ×1). À ×1 : Mémoire du chaos 6 / 5 / 13 cycles (réel 2 / 3 / 7), Fiction pure 54 000 (réel 91 640). Nouveau calage : Mémoire du chaos ×2 (2 / 2 / 8 pour 2 / 3 / 7), Fiction pure ×2 (11 885 / 33 250 / 40 000 pour 21 520 / 30 120 / 40 000), Arbitrage ×3 (Cav I 2 pour ≤ 2, Cav III 4 pour 5-6, Échec et mat 3 pour 2 ; Cav II perd encore : l'équipe d'Achéron meurt sous les DGT de Murata), Ombre ×42 inchangé (mécaniques de saison de l'Ombre pas encore en mode rencontre). v1.46.0 : Ombre nœud 2 (Guide de la putréfaction) joué par le modèle dédié du boss avec ses PV du jeu (29,7 M), sans aucun multiplicateur : 2 418 / 2 337 points pour 2 745-2 849 / 2 368 réels. Nœud 1 (bénédictions maintenant appliquées) : ×2,5 (2 429 points à ×1 pour 3 752).",
  "parMode": {
   "ombre": 1.0,
-  "chaos": 1.2,
+  "chaos": 1.1,
   "fiction": 1.5,
   "arbitrage": 1.5
  },
@@ -190,6 +190,12 @@
    "mode": "fiction",
    "constat": "1.116.1, F = 1, 48 graines, compte du joueur : 74 277 (13 943 / 24 782 / 35 552) pour 91 640 (21 520 / 30 120 / 40 000). À 1,5 (12 graines) : 89 085, Castorice 22 091.",
    "reste": "Castorice encore trop basse sans facteur."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "chaos",
+   "constat": "1.117.0, Chaos 1036 étage XII + nœud supplémentaire, compte du joueur, 12 graines : F = 1 → 3 / 2 / 10 cycles (réel 2 / 3 / 7) ; F = 1,1 → 3 / 2 / 8 ; F = 1,2 → 3 / 1 / 7. Calage 1,2 → 1,1.",
+   "reste": "Phaénon affronte le nœud supplémentaire (Serpentes volans + Envoyée spectrale, puis Juge de l'Oubli), pas Hoolay comme noté jusqu'ici."
   }
  ],
  "runsReelles": [
