@@ -368,11 +368,11 @@
       "cle": "politique-netherwing",
       "groupe": "Particularités",
       "titre": "Choix des actions d'Aile du néant",
-      "jeu": "Le joueur choisit entre Griffe et Souffle à chaque action ; Aile du néant dure 3 tours.",
-      "sim": "netherwing.turn : Griffe aux tours 1 et 2, puis « rafale » (Souffles + Ailes) au tour 3, ou plus tôt si le boss est en Rupture, en bulle brisée avec faiblesse quantique, sous Sunday, ou si la robustesse restante est < 250.",
-      "statut": "approche",
-      "note": "Politique d'optimisation du simulateur, pas une règle du jeu.",
-      "source": "battle.js KITS.netherwing"
+      "jeu": "Auto-combat (Servant_CastoriceServant_00_ComplexSkillAI) : Souffle (base 2) toujours préféré à la Griffe (0,2).",
+      "sim": "netherwing.turn : Souffles jusqu'à l'explosion dès son premier tour (mode rencontre).",
+      "statut": "exact",
+      "note": "Relu le 2026-12-23.",
+      "source": "fichiers du jeu, ConfigAI"
     },
     {
       "cle": "interactions",

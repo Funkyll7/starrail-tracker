@@ -482,6 +482,16 @@
       "sim": "battle.js VIT_ATQ.nocterna = 99.",
       "statut": "exact",
       "source": "AvatarConfig 1413"
+    },
+    {
+      "cle": "auto-soin",
+      "groupe": "Particularités",
+      "titre": "Auto-combat : soin excédentaire",
+      "jeu": "Étiquette OverHeal : à 2 PC ou plus et tous les alliés à 50 % de PV ou plus, un soigneur étiqueté utilise sa compétence sur elle.",
+      "sim": "soinExcedent",
+      "statut": "approche",
+      "note": "Présente dans AITagList ; sa valeur par défaut n'est pas dans l'export du jeu.",
+      "source": "fichiers du jeu, Global_FactorGroups (DefaultBPSkill_PreCheck)"
     }
   ]
 }

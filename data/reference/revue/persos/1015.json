@@ -322,6 +322,16 @@
       "statut": "info",
       "note": "Voir la fiche de Rin ; non vérifié ici.",
       "source": "texte du jeu (persos.json)"
+    },
+    {
+      "cle": "auto-reserve-pc",
+      "groupe": "Particularités",
+      "titre": "Auto-combat : PC réservés",
+      "jeu": "Étiquette AdvancedBPReserve : les coéquipiers n'utilisent leur compétence qu'à partir de 7 PC, sauf soigneurs étiquetés et Préservation. Posée avec la trace PointB1.",
+      "sim": "reservePC",
+      "statut": "exact",
+      "note": "",
+      "source": "fichiers du jeu, Global_FactorGroups (DefaultBPSkill_PreCheck)"
     }
   ]
 }

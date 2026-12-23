@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser } from "../assets/js/domain/sim/modes.js";
-import { dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre } from "../assets/js/domain/sim/battle.js";
+import { dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
@@ -100,5 +100,13 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const pendant = enc.vivants().length;
   enc.arrivees();
   verif(pendant === 0 && enc.vivants().length === 1, "Renforts : ciblables seulement après l'attaque en cours");
+}
+{
+  // Auto-combat : PC gardés pour Archer, Rin (jusqu'à 7 PC) et pour la Matrice de Fu Xuan (dernier PC).
+  const s = (noms, sp, matrice = 0) => ({ sp, g: { matrice }, get: (n) => (noms.includes(n) ? { name: n, alive: true, traces: {} } : null) });
+  const u = (name, voie = "Mage") => ({ name, voie });
+  verif(reservePC(s(["archer"], 6), u("kafka")) && !reservePC(s(["archer"], 7), u("kafka")), "Archer : les autres gardent les PC sous 7");
+  verif(!reservePC(s(["archer"], 3), u("gallagher")) && !reservePC(s(["archer"], 3), u("aventurine", "Knight")) && !reservePC(s(["archer"], 3), u("archer")), "Archer : soigneurs et Préservation exemptés");
+  verif(reservePC(s(["fuxuan"], 1, 1), u("kafka")) && !reservePC(s(["fuxuan"], 2, 1), u("kafka")) && !reservePC(s(["fuxuan"], 1, 2), u("kafka")), "Fu Xuan : dernier PC gardé au dernier tour de Matrice");
 }
 if (ko) process.exit(1);

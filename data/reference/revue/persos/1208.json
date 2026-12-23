@@ -321,6 +321,16 @@
       "sim": "Relance dès qu'il reste ≤ 1 tour et qu'un PC est disponible, sinon ATQ normale.",
       "statut": "approche",
       "source": "battle.js KITS.fuxuan.turn"
+    },
+    {
+      "cle": "auto-reserve-pc",
+      "groupe": "Particularités",
+      "titre": "Auto-combat : dernier PC réservé",
+      "jeu": "Étiquette AlwaysNeedBP posée quand il ne reste qu'un tour de Matrice, retirée quand elle est renouvelée : les autres lui laissent le dernier PC.",
+      "sim": "reservePC",
+      "statut": "exact",
+      "note": "",
+      "source": "fichiers du jeu, Global_FactorGroups (DefaultBPSkill_PreCheck)"
     }
   ]
 }

@@ -1,10 +1,17 @@
 {
-  "version": "1.137.0",
+  "version": "1.138.0",
   "date": "2026-12-23",
   "notes": [
-    "Fiction pure : les renforts arrivent après l'attaque en cours"
+    "Auto-combat : l'équipe garde ses points de compétence pour Archer, Rin et la Matrice de Fu Xuan"
   ],
   "historique": [
+    {
+      "version": "1.138.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Auto-combat : l'équipe garde ses points de compétence pour Archer, Rin et la Matrice de Fu Xuan"
+      ]
+    },
     {
       "version": "1.137.0",
       "date": "2026-12-23",

@@ -2152,6 +2152,13 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Avant, la sim les faisait entrer au milieu de l'attaque et ils encaissaient la suite (ultime d'Achéron, Trêve des combats). Maintenant : `e.frais` jusqu'à `Rencontre.arrivees()` (nouvelle attaque, tour, ultime, Trêve). Vaut aussi pour une nouvelle vague.
 - F = 1, 200 combats : Castorice 18 058 → 17 674, Achéron 28 101 → 27 895. Les scores s'éloignent un peu du réel, mais la règle vient du jeu.
 
+### 1.138.0 — Auto-combat : points de compétence gardés pour Archer, Rin et Fu Xuan
+- `DefaultBPSkill_PreCheck` : avec Archer (trace PointB1) ou Rin, les autres n'utilisent leur compétence qu'à partir de 7 PC, sauf les soigneurs étiquetés et la Préservation ; quand il ne reste qu'un tour de Matrice, les autres laissent le dernier PC à Fu Xuan (`reservePC`).
+- Évernuit porte l'étiquette « OverHeal » comme Castorice : les soigneurs utilisent leur compétence sur elle (`soinExcedent`).
+- Limite : la valeur par défaut des étiquettes d'IA (`AITagList`) n'est pas dans l'export ; Rin et Évernuit restent « approche ».
+- F = 1, Chaos 1036, 40 combats : Archer, Sunday, Ruan Mei, Aventurine 15 → 82 % de victoires.
+- Écart de Castorice, vérifié sans défaut trouvé : choix d'Aile du néant, conversion des soins, soin de Luocha sur elle (règle du jeu, même à PV pleins).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

@@ -444,6 +444,16 @@
       "sim": "Table des VIT : 102.",
       "statut": "exact",
       "source": "texte du jeu"
+    },
+    {
+      "cle": "auto-reserve-pc",
+      "groupe": "Particularités",
+      "titre": "Auto-combat : PC réservés",
+      "jeu": "Étiquette AdvancedBPReserve : les coéquipiers n'utilisent leur compétence qu'à partir de 7 PC, sauf soigneurs étiquetés et Préservation.",
+      "sim": "reservePC",
+      "statut": "approche",
+      "note": "Présente dans AITagList ; sa valeur par défaut n'est pas dans l'export du jeu.",
+      "source": "fichiers du jeu, Global_FactorGroups (DefaultBPSkill_PreCheck)"
     }
   ]
 }

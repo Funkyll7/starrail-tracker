@@ -261,6 +261,7 @@ export class Battle {
       // Auto-combat du jeu (Global_FactorGroups, DefaultBPSkill_PreCheck) : pas de réserve pour les DPS. Seule retenue : avec un soigneur dans
       // l'équipe et un allié sous 50 % de PV, les autres gardent le dernier point de compétence (sauf étiquette IgnoreBPFail : Luciole, Sparxie).
       const a = this.acteur;
+      if (a && reservePC(this, a)) return false;
       if (this.sp >= 2 || !a || SOIGNEURS_AUTO.has(a.name) || a.name === "luciole" || a.name === "sparxie") return true;
       return !this.allies.some((x) => x.alive && SOIGNEURS_AUTO.has(x.name)) || this.allies.every((x) => !x.alive || x.hp >= 0.5 * x.max);
     }
@@ -4235,8 +4236,28 @@ KITS.kafka = {
  * 2 points de compétence, tant que tous les alliés ont 50 % de leurs PV ou plus.
  */
 function soinExcedent(s) {
-  const c = s.enc && s.sp >= 2 ? s.get("castorice") : null;
-  return c && c.alive && T(c, 1) && s.allies.every((x) => !x.alive || x.hp >= 0.5 * x.max) ? c : null;
+  if (!s.enc || s.sp < 2) return null;
+  const ca = s.get("castorice"), nc = s.get("nocterna"); // Évernuit porte la même étiquette (AITagList), sans condition de trace
+  const c = ca && ca.alive && T(ca, 1) ? ca : nc && nc.alive ? nc : null;
+  return c && s.allies.every((x) => !x.alive || x.hp >= 0.5 * x.max) ? c : null;
+}
+/**
+ * Auto-combat, points de compétence gardés pour un coéquipier (DefaultBPSkill_PreCheck, ComplexSkillAIPostProcessPreCheckFail) :
+ * - « AdvancedBPReserve » (Archer avec sa trace PointB1, Rin) : les autres n'utilisent leur compétence qu'à partir de 7 PC, sauf les soigneurs
+ *   étiquetés et la Préservation (AvatarBaseType 6) ;
+ * - « AlwaysNeedBP » (Fu Xuan, posée quand il ne reste qu'un tour de Matrice) : les autres lui laissent le dernier PC (sauf Luciole, Sparxie).
+ */
+function reservePC(s, a) {
+  const x = a.mem && a.owner ? a.owner : a;
+  if (s.sp <= 6 && x.name !== "archer" && x.name !== "rin" && x.voie !== "Knight" && !SOIGNEURS_AUTO.has(x.name)) {
+    const ar = s.get("archer"), ri = s.get("rin");
+    if ((ar && ar.alive && T(ar, 1)) || (ri && ri.alive)) return true;
+  }
+  if (s.sp <= 1 && x.name !== "fuxuan" && x.name !== "luciole" && x.name !== "sparxie") {
+    const fx = s.get("fuxuan");
+    if (fx && fx.alive && s.g.matrice === 1) return true;
+  }
+  return false;
 }
 function reserveSoin(low) {
   return low && (low.hp - (low.over || 0)) / low.max < 0.5 ? 0 : 1;
@@ -14349,7 +14370,7 @@ function runRencontre(s, CAP, limiteAV) {
   return { av: s.t, cycles: enc.cycle(Math.max(0.001, s.t)), vaincu: enc.finie, morts: enc.morts, ko, progres, points: enc.pointsVague.reduce((t, v) => t + (v || 0), 0) };
 }
 
-export { Ennemi, Rencontre, runRencontre, definirGlobaux, dotPersoDe, PRIO_ULT, ultSoinRetenu };
+export { reservePC, Ennemi, Rencontre, runRencontre, definirGlobaux, dotPersoDe, PRIO_ULT, ultSoinRetenu };
 
 
 /* ------------------------------------------------------------------------------------------
