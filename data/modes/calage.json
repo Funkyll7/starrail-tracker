@@ -262,6 +262,12 @@
    "mode": "tous",
    "constat": "1.128.0 (Rives enivrantes et Glamoth : seuils d'ATQ / de VIT lus en combat), F = 1, 12 graines : Achéron 24 105 → 25 394 (30 120) ; Chevalier 963 → 906 AV, 3 121 points (1 291 AV, 2 709) ; Kafka au Chaos 4 cycles (3-9 ; réel 2) ; autres inchangés. Arbitrage II sur 300 graines : 83 % → 86 % de victoires (le « 100 % » des mesures à 12 graines était dû au petit échantillon).",
    "reste": "Chevalier : l'écart d'avant la première Rupture s'agrandit ; les DGT de Hysilens (ATQ 4 669, bonus de DGT) sont maintenant décomposés et justifiés terme à terme."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "chaos",
+   "constat": "Louve d'argent, 3 cycles réels : d'après le joueur (« je crois », pas certain), score fait avant Aha E2 et son cône. Rejoué à F = 1 : Aha E2 avec cône 0 cycle ; E1 avec cône 1 ; E1 sans cône 1 ; E0 avec cône 1 ; E0 sans cône 2 (le panneau garde les stats du cône : un peu favorable).",
+   "reste": "Ne plus compter ce 3 comme référence de l'équipe actuelle ; demander un score récent."
   }
  ],
  "runsReelles": [
