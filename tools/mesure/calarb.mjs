@@ -25,8 +25,8 @@ for (const f of facteurs) {
   parts.forEach((p, k) => {
     if (!equipes[k]) return;
     const { team } = equipePourSim(equipes[k], compte.personnages);
-    const r = simulerMoitie(team, mode, p.niv, p.moitie, DATA, Number(process.env.N || 8), 7 + k * 101);
-    out.push(`${k + 1}: v${Math.round(r.victoire * 100)}% c${r.cycles.med} prog${r.progres ? Math.round(r.progres.med*100) : "?"}% p${Math.round(r.points.med)} ko${r.ko}`);
+    const r = simulerMoitie(team, mode, p.niv, p.moitie, DATA, Number(process.env.N || 200), 7 + k * 101);
+    out.push(`${k + 1}: v${Math.round(r.victoire * 100)}% c${r.cycles.p10}-${r.cycles.med}-${r.cycles.p90} prog${r.progres ? Math.round(r.progres.med*100) : "?"}% p${Math.round(r.points.med)} ko${r.ko}`);
   });
   console.log(`F=${f}`, out.join(" | "));
 }

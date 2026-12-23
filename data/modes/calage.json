@@ -442,7 +442,12 @@
   {
    "date": "2026-12-23",
    "mode": "tous",
-   "constat": "1.160.0, F = 1, compte du joueur. Phaénon (Avatar_Phainon_00_Ability) : une Flamme divine vient de toute capacité dont il est la CIBLE (TargetInfo du jeu), invocations comprises (ListenBattleEventSkill). Le Draco non renforcé vise toute l'équipe : +1 ; la compétence et l'ultime de Robin visent « Caster » : 0 (la sim faisait l'inverse). Même règle pour Tribbie, Ruan Mei, Yukong, Yao Guang, Lingsha, Pionnier Harmonie ; compétence de Dan Heng • PT : seul l'Alter ego est visé. Fin de transformation : VIT +15 % de la VIT de base pour toute l'équipe, Phaénon compris, un tour. Chaos Phaénon 8 (7-9) au lieu de 9 (8-10) pour 7 ; Arbitrage III 63 % de victoires, 6 cycles (5-7), au lieu de 25 % (réel : gagné en 6) ; Fiction, Ombre et Chevalier inchangés. Non adopté faute de certitude : Ultra_Robin_CheckTopAction (pas d'ultime quand l'unité qui a la main est un allié ; Phaénon repasserait à 9)."
+   "constat": "1.160.0, F = 1, compte du joueur. Phaénon (Avatar_Phainon_00_Ability) : une Flamme divine vient de toute capacité dont il est la CIBLE (TargetInfo du jeu), invocations comprises (ListenBattleEventSkill). Le Draco non renforcé vise toute l'équipe : +1 ; la compétence et l'ultime de Robin visent « Caster » : 0 (la sim faisait l'inverse). Même règle pour Tribbie, Ruan Mei, Yukong, Yao Guang, Lingsha, Pionnier Harmonie ; compétence de Dan Heng • PT : seul l'Alter ego est visé. Fin de transformation : VIT +15 % de la VIT de base pour toute l'équipe, Phaénon compris, un tour. Chaos Phaénon 8 (7-9) au lieu de 9 (8-10) pour 7 ; Arbitrage III 53 % de victoires au lieu de 41 % (200 combats ; premiers chiffres 63 % et 25 % tirés de 8 combats) (réel : gagné en 6) ; Fiction, Ombre et Chevalier inchangés. Non adopté faute de certitude : Ultra_Robin_CheckTopAction (pas d'ultime quand l'unité qui a la main est un allié ; Phaénon repasserait à 9)."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "1.161.0, F = 1, 200 combats, compte du joueur. DefaultUltra : au premier tour allié d'un soutien (DamageIncreaseTypeBP), les autres gardent leur ultime ; Robin n'ultime pas si elle est la prochaine à jouer. Chaos 3 (3-4) / 0 / 8 (7-9) ; Fiction 15 995 / 27 693 / 40 000 ; Ombre 3 782, 2 809, 2 153 ; Chevalier 2 688 ; Arbitrage 0 cycle / 5 cycles / 50 % de victoires. calarb.mjs et mocreel.mjs passent à 200 combats par défaut (8 et 12 avant)."
   }
  ],
  "runsReelles": [

@@ -1,10 +1,17 @@
 {
-  "version": "1.160.0",
+  "version": "1.161.0",
   "date": "2026-12-23",
   "notes": [
-    "Phaénon : Flammes divines selon la vraie cible des capacités (Draco oui, Robin non), VIT +15 % après la transformation"
+    "Auto-combat : règles d'ultime du premier tour et de Robin ; mesures de l'Arbitrage corrigées"
   ],
   "historique": [
+    {
+      "version": "1.161.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Auto-combat : règles d'ultime du premier tour et de Robin ; mesures de l'Arbitrage corrigées"
+      ]
+    },
     {
       "version": "1.160.0",
       "date": "2026-12-23",

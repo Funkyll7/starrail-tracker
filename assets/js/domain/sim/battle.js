@@ -2656,6 +2656,13 @@ export class Battle {
   }
 
   tourAllie(u) {
+    // Auto-combat, DefaultUltra : au premier tour allié, si l'unité qui joue porte l'étiquette DamageIncreaseTypeBP (soutien), les alliés
+    // qui ne la portent pas gardent leur ultime ; ils le lancent dès que l'unité suivante prend la main.
+    if (this.enc && !globalThis.SANSPT) {
+      this.nToursAllies = (this.nToursAllies || 0) + 1;
+      this.ultsRetenus = this.nToursAllies === 1 && SOUTIENS_BP.has(u.name);
+      if (this.nToursAllies === 2) this.ultsPrets();
+    }
     if (this.enc) this.enc.arrivees();
     this.dahliaBouclier();
     this.acteurPrec = u;
@@ -2854,6 +2861,7 @@ export class Battle {
     for (const x of ordre) {
       if (!x.alive || x.parti || x.mem || !KITS[x.name] || typeof KITS[x.name].ult !== "function") continue;
       if (this.enc && allieBloque(x)) continue;
+      if (this.ultsRetenus && !SOUTIENS_BP.has(x.name) && x.name !== "cyrene" && x.name !== "nocterna") continue; // DefaultUltra (voir tourAllie)
       if (x.name === "sw999") {
         // Ultime au Score caché (60) : à tout moment, puis avance de 100 % (elle rejoue tout de suite).
         if (!x.mvp && (x.score || 0) >= 60 && !this.tourEnnemiEnCours) { const av = this.acteur; this.acteur = x; swMvp(this, x); fwd(this, x, 1); this.acteur = av; }
@@ -3117,6 +3125,8 @@ function changerVit(x, delta) {
   x.av *= v0 / x.spd;
 }
 
+/** Étiquette d'IA DamageIncreaseTypeBP (Config/ConfigCharacter/Avatar/*_Config.json, clé dynamique −2136914891). */
+const SOUTIENS_BP = new Set(["asta", "bronya", "fuxuan", "fugue", "hanya", "hysilens", "rmc", "robinest", "robin", "ruanmei", "silverwolf", "sparkle", "sunday", "tingyun", "tribbie", "yaoguang", "yukong"]);
 const KITS = {};
 export const KITS_SIMULES = KITS;
 
@@ -3978,8 +3988,18 @@ function nocturne(s, a, actif) {
   a.atk += k * a.batk * (c.atk || 0);
   for (const x of s.allies) x.dmg += k * (c.dmg || 0);
 }
+/**
+ * Auto-combat, Ultra_Robin_CheckTopAction : pas d'ultime quand Robin est elle-même la prochaine à jouer (« TargetIsActor » = le lanceur,
+ * comme dans Ultra_Tingyun_RemoveSelf et Add_Jade_SelfSource) : elle joue d'abord, puis lance son ultime, qui avance les autres.
+ */
+function robinAttend(s, a) {
+  if (!s.enc || globalThis.SANSROB) return false;
+  if (s.acteur === a && !s.enUlts) return true; // début de son propre tour
+  for (const x of [...s.allies, ...(s.extra || [])]) if (x !== a && x.alive && !x.parti && x.av < a.av) return false;
+  return true;
+}
 function robinUlt(s, a, free = false) {
-  if (free || a.energy >= a.ecost) {
+  if (free || (a.energy >= a.ecost && !robinAttend(s, a))) {
     if (a.lcNoct) nocturne(s, a, true);
     if (!free) a.energy = 5;
     s.g.conc = 1;

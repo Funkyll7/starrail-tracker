@@ -17,7 +17,7 @@ for (const F of process.argv[2].split(",").map(Number)) {
   teams.forEach(([m, reel], i) => {
     const { team, manquants } = equipePourSim(m, c.personnages);
     const p = parts[i];
-    const r = simulerMoitie(team, "chaos", p.niv, p.moitie, DATA, 12, 1);
+    const r = simulerMoitie(team, "chaos", p.niv, p.moitie, DATA, 200, 1);
     tot += r.cycles.med; out.push(`${m[0]} réel ${reel} sim ${r.cycles.med} (${r.cycles.p10}-${r.cycles.p90}) v${r.victoire.toFixed(2)}${manquants && manquants.length ? " manque " + manquants : ""}`);
   });
   console.log("F", F, "total", tot, "réel 12 |", out.join(" | "));

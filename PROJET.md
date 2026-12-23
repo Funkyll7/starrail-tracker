@@ -2344,8 +2344,15 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Robin** : compétence et ultime visent « Caster » : 0 Flamme (la sim en donnait 1 chacun). Même correction pour les compétences de Tribbie, Ruan Mei, Yukong, Yao Guang, du Pionnier Harmonie et pour les soins de Lingsha. Les ultimes de Ruan Mei et de Bronya, qui visent toute l'équipe, en donnent 1.
 - **Dan Heng • PT** : la compétence ne vise que l'Alter ego ; les autres reçoivent seulement le bouclier.
 - **Fin de la transformation** : VIT +15 % de la VIT de base pour toute l'équipe, Phaénon compris, jusqu'à la fin du prochain tour de chacun (avant : avance fixe de 13 %, Phaénon oublié).
-- **Mesures** (F = 1) : Chaos Phaénon 9 → 8 cycles (7-9) pour 7 ; Arbitrage III 25 % → 63 % de victoires, 6 cycles (5-7), pour une victoire en 6 ; Ombre, Fiction, Chevalier et Arbitrage I / II inchangés.
-- **Non adopté** : `Ultra_Robin_CheckTopAction` (pas d'ultime quand l'unité qui a la main est un allié) : moment de l'évaluation incertain ; Phaénon repasserait à 9 cycles. À confirmer en jeu, comme la Flamme donnée par le Draco.
+- **Mesures** (F = 1) : Chaos Phaénon 9 → 8 cycles (7-9) pour 7 ; Arbitrage III 41 % → 53 % de victoires (200 combats ; les 25 % et 63 % annoncés venaient de 8 combats), 6 cycles, pour une victoire en 6 ; Ombre, Fiction, Chevalier et Arbitrage I / II inchangés.
+- **Non adopté** : `Ultra_Robin_CheckTopAction` (pas d'ultime quand l'unité qui a la main est un allié) : moment de l'évaluation incertain ; Phaénon repasserait à 9 cycles (réglé en 1.161.0). Flamme donnée par le Draco : à confirmer en jeu.
+
+### 1.161.0 (2026-12-23) — Auto-combat : quand partent les ultimes
+- **Premier tour allié** (`DefaultUltra`, Global_FactorGroups) : si l'unité qui joue porte l'étiquette `DamageIncreaseTypeBP` (17 soutiens : Robin, Dimanche, Tribbie, Ruan Mei, Bronya…), les alliés sans cette étiquette gardent leur ultime jusqu'à l'unité suivante. Exceptions : Cyrène et Nocterna, sans `DefaultUltra`.
+- **Robin** (`Ultra_Robin_CheckTopAction`) : pas d'ultime quand elle est elle-même la prochaine à jouer. `TargetIsActor` désigne le lanceur, comme dans `Ultra_Tingyun_RemoveSelf` et `Add_Jade_SelfSource` ; la lecture écartée en 1.160.0 (« l'unité qui a la main ») était fausse. Pas à confirmer en jeu.
+- **Mesure de l'Arbitrage** : `calarb.mjs` ne jouait que 8 combats par défaut, `mocreel.mjs` 12 ; les deux passent à 200. Les chiffres de l'Arbitrage III antérieurs sont peu sûrs.
+- **Mesures** (F = 1, 200 combats) : Chaos 3 (3-4) / 0 / 8 (7-9) ; Fiction 15 995 / 27 693 / 40 000 ; Ombre 3 782, 2 809, 2 153 ; Chevalier 2 688 ; Arbitrage I 0 cycle, II 5 cycles, III 50 % (écart avec 53 % dans le bruit).
+- **Testé, non adopté** : renforts entre deux Souffles d'Aile du néant : Castorice 16 895 au lieu de 15 995 ; aucune source ne le confirme.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
