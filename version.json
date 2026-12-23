@@ -1,10 +1,17 @@
 {
-  "version": "1.124.0",
+  "version": "1.125.0",
   "date": "2026-12-23",
   "notes": [
-    "Yabuli : barrière posée à la fin de l'action (PV jusqu'à 30 %), VIT et retard de phase 2 ; cônes de Kafka, Ruan Mei et Cérydra exacts"
+    "Chevalier d'argent : la Frénésie douce commence à 400 AV (et non 40), l'équipe ne reçoit plus +40 % de dégâts dès le début"
   ],
   "historique": [
+    {
+      "version": "1.125.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Chevalier d'argent : la Frénésie douce commence à 400 AV (et non 40), l'équipe ne reçoit plus +40 % de dégâts dès le début"
+      ]
+    },
     {
       "version": "1.124.0",
       "date": "2026-12-23",

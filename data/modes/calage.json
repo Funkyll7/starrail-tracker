@@ -238,6 +238,12 @@
    "mode": "tous",
    "constat": "1.124.0 (barrière de Yabuli exacte ; cônes 23006, 23019, 23003), F = 1, 12 graines : Chaos 4 / 0 / 7 (réel 2 / 3 / 7), Arbitrage I 0 cycle, II 100 % en 5, III perdu (82 %), Roi 0 cycle, Fiction 13 818 / 24 189 / 40 000, Ombre 3 813 / 2 654 / 2 603, Chevalier 804 AV (réel 1 291).",
    "reste": "Kafka au Chaos, Louve au Chaos, Castorice et Achéron en Fiction, Arbitrage III, Chevalier."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "ombre",
+   "constat": "1.125.0 (Frénésie douce du Chevalier à 400 AV puis tous les 200 AV, au lieu de 40 / 20 : GlobalActionDelay compte en dixièmes d'AV), F = 1, 12 graines : Chevalier 956 AV, 3 085 points (réel 1 291 AV, 2 709) ; 804 AV avant. Autres modes inchangés.",
+   "reste": "Avant la première Rupture (375 AV sur la graine 1, ~490 en vidéo), le boss perd encore ses PV environ 2 fois trop vite."
   }
  ],
  "runsReelles": [

@@ -2062,6 +2062,11 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Cônes (`EquipmemtAbility.json`) : 23006 (VIT +4,8 % par attaque, 3 cumuls, au lieu du total dès le départ), 23019 (1 PC à l'ultime si Rupture ≥ 150 %, +10 énergie à chaque vague), 23003 (DGT +30 % au prochain allié après la compétence).
 - Mesures F = 1 : voir `calage.json` `historique`. Aucun écart majeur résolu : Arbitrage II passe de 83 à 100 %, Chevalier de 821 à 804 AV.
 
+### 1.125.0 — Unité de la Frénésie douce (2026-12-23)
+- Chevalier d'argent : SkillEX05 [40, 20, 4, 0,1] est comparé à `GlobalActionDelay`, qui compte en dixièmes d'AV. Preuves : `TotalAttack_Ability.json` affiche `{int(GlobalActionDelay*10)} Delay` ; `StrongChallenge_Scoring_Ability_0002` multiplie par 10 pour le score sur 2 000 AV. Les ennemis subissent donc +10 % à 400, 600, 800 et 1 000 AV de la phase, et non dès 40 AV.
+- Mesure F = 1 : Chevalier 804 → 956 AV (réel 1 291). Autres modes inchangés.
+- Garde-fou (résultats seuls) sur la 1.124.0 : aucune régression autre que le Chevalier 821 → 804 ; il désignait l'avant-Rupture de la phase 1, où se trouvait cette erreur.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

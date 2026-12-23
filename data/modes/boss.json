@@ -352,11 +352,11 @@
     "source": "jeu : SkillEX01 Force irrésistible [0,5, 1, 1,5] = MDF_IF_BOSS_Common_Defence / WeaknessDMGUpRatio / BreakDelay du contrôleur MMonster_W2_Cocolia_00_IF_SuperArmorController (StrongChallengeEX_Environment_Ability) : DGT subis −50 % hors Rupture (AllDamageReduce), +100 % en Rupture (AllDamageTypeTakenRatio), action portée à au moins 150 % de la jauge (SetActionDelay BOSS_BreakDelay = 10 × 1,5)."
    },
    "frenesie": {
-    "debut": 40,
-    "intervalle": 20,
+    "debut": 400,
+    "intervalle": 200,
     "max": 4,
     "parCouche": 0.1,
-    "source": "jeu : SkillEX05 [40, 20, 4, 0,1] = MDF_FrenzyStartDelay / IntervalDelay / MaxFrenzyLayer / TokenDMGAddRatioPerLayer du contrôleur SoftFrenzyController : chaque couche ajoute AllDamageTypeTakenRatio +10 % à toute l'équipe ennemie (unité du délai : action globale lue en VA, non légendée)."
+    "source": "jeu : SkillEX05 [40, 20, 4, 0,1] = MDF_FrenzyStartDelay / IntervalDelay / MaxFrenzyLayer / TokenDMGAddRatioPerLayer du contrôleur SoftFrenzyController : chaque couche ajoute AllDamageTypeTakenRatio +10 % à toute l'équipe ennemie (unité : GlobalActionDelay compte en dixièmes de VA ; preuve : TotalAttack_Ability affiche {int(GlobalActionDelay*10)} Delay et StrongChallenge_Scoring_Ability_0002 multiplie par 10 ; donc 400 VA puis 200 VA)."
    },
    "etats": {
     "defense": 0.1,
