@@ -3190,8 +3190,8 @@ function castoriceInvoque(s, a, pv) {
   }
 }
 function castoriceUlt(s, a, free = false) {
-  if (s.nw === null && (s.g.newbud >= NW_MAX || (free && s.g.newbud >= 17000))) {
-    castoriceInvoque(s, a, Math.max(s.g.newbud, 17000));
+  if (s.nw === null && (s.g.newbud >= NW_MAX || free)) {
+    castoriceInvoque(s, a, free ? NW_MAX : s.g.newbud);
     s.say("Castorice ultime : Netherwing");
     tribbieFua(s, a);
     mom(s, a);
@@ -11864,12 +11864,12 @@ class Rencontre {
     this.ahaCycle = mA ? Number(mA[1]) : 0;
     this.lireBenediction(bt, cfg.buffId);
     // Ombre apocalyptique, « Braises destructrices » (MazeBuff 3110017 / 3110018) : à la Rupture du boss à Protection inébranlable,
-    // tous les ultimes partent (3022) ou Aha obtient un tour supplémentaire de 10 Panache (3021) ; DGT subis majorés.
+    // jauges d'ultime remplies (3022) ou Aha obtient un tour supplémentaire de 10 Panache (3021) ; DGT subis majorés.
     this.braises = cfg.mode === "ombre" && /Braises destructrices|Protection inébranlable/.test(bt) ? {
       skill: Number((/DGT de compétence subis par toutes les cibles ennemies de (\d+)\s?%/.exec(bt) || [0, 0])[1]) / 100,
       ult: Number((/DGT d'ultime infligés à tous les ennemis de (\d+)\s?%/.exec(bt) || [0, 0])[1]) / 100,
       comi: Number((/comidégâts(?: subis)? de (\d+)\s?%/.exec(bt) || [0, 0])[1]) / 100,
-      ults: /active leur ultime/.test(bt),
+      ...effetsBraises(bt),
       ahaTour: /tour supplémentaire/.test(bt) ? Number((/(\d+) points? de Panache/.exec(bt) || [0, 10])[1]) : 0,
     } : null;
     this.cycleVu = 0;
@@ -12640,9 +12640,10 @@ class Rencontre {
     if (this.exOmbre && this.exOmbre.boss === e && this.exOmbre.retard) e.av = Math.max(e.av, (this.exOmbre.retard * 10000) / e.spd);
     if (s.surRupture) s.surRupture(par);
     if (this.cfg.inebranlable && estBoss(e)) {
-      // Braises destructrices : Rupture d'un ennemi avec Protection inébranlable → tous les ultimes partent.
+      // Braises destructrices : Rupture d'un ennemi avec Protection inébranlable → jauges d'ultime remplies (voir remplirJauges).
       const br = this.braises;
-      if (!br || br.ults) for (const a of s.allies) if (a.alive && !a.parti) KITS[a.name].ult(s, a, true);
+      if (br) braisesRupture(s, br);
+      else remplirJauges(s);
       if (br && br.ahaTour && s.aha) { const ac = s.acteur; s.acteur = s.aha; ahaInstant(s, br.ahaTour); s.acteur = ac; }
     }
   }
@@ -13323,6 +13324,47 @@ const estBoss = (e) => e.d.rang === "LittleBoss" || e.d.rang === "BigBoss";
  * Approche : pour Feixiao, le délai SkillEX06 change selon la Rupture ; le premier est gardé.
  */
 const OMBRE_FAIBLESSES = new Set([100401404, 401403604, 801501204]);
+/** Première phrase des Braises : effets à la Rupture (MStrongChallengeEX_BEMark_SP, _BP, _ActionDelay, _HP, _DispelCTRL). */
+export function effetsBraises(texte) {
+  const l = texte.split("\n").find((x) => /Protection inébranlable/.test(x)) || "";
+  return {
+    ults: /activ\w* leurs? ultimes?|ultimes sont activés/.test(l),
+    pc: /points de compétence/.test(l),
+    avance: /avanc|agissent immédiatement/.test(l),
+    pv: /(?:restaure|récupèrent) (?:leurs|des) PV|récupèrent des PV/.test(l),
+    controle: /contrôle/.test(l),
+  };
+}
+/** StrongChallengeEX_Test_StageAbility_001_EX_BeingBreak : PV à 100 %, jauges pleines, +5 PC, actions avancées de 100 %, contrôles dissipés. */
+function braisesRupture(s, br) {
+  if (br.pv) for (const a of s.allies) if (a.alive) s.heal(a, a.max);
+  if (br.ults) remplirJauges(s);
+  if (br.pc) s.sp = Math.max(s.sp, Math.min(s.spMax || 5, s.sp + 5));
+  if (br.avance) for (const a of s.allies) if (a.alive && !a.parti && a !== s.acteur) fwd(s, a, 1); // approche : l'allié qui agit n'est pas avancé
+  if (br.controle) for (const a of s.allies) for (const m of (a.malus || []).slice()) if (m.controle) {
+    a.malus.splice(a.malus.indexOf(m), 1);
+    if (m.vit) changerVit(a, m.vit);
+  }
+}
+/**
+ * « Active leur ultime » (MStrongChallengeEX_BEMark_SP, StrongChallengeEX_Environment_Ability.json) : ModifySPNew / ModifySpecialSP de
+ * MaxSP − CurrentSP. La jauge est remplie, l'ultime n'est pas gratuit : il part ensuite normalement et consomme son coût. IgnoreBlock pour
+ * les jauges spéciales. Maximums : AvatarConfig SPNeed. Louve d'argent Niv. 999 déjà transformée : non remplie (approche).
+ */
+export function remplirJauges(s) {
+  for (const a of s.allies) {
+    if (!a.alive || a.parti || a.mem) continue;
+    if (a.energy !== null && a.energy !== undefined) a.energy = Math.max(a.energy, a.ecost || 0);
+    else if (a.name === "castorice") s.g.newbud = Math.max(s.g.newbud, NW_MAX);
+    else if (a.name === "acheron") a.stacks = Math.max(a.stacks || 0, 9);
+    else if (a.name === "feixiao") a.stacks = Math.max(a.stacks || 0, 12);
+    else if (a.name === "phainon") a.flammes = Math.max(a.flammes || 0, 12);
+    else if (a.name === "cyrene") a.remi = Math.max(a.remi || 0, 24);
+    else if (a.name === "aion") a.souh = Math.max(a.souh || 0, 8);
+    if (a.name === "sw999" && !a.mvp) a.score = Math.max(a.score || 0, 60);
+  }
+  s.say("jauges d'ultime remplies");
+}
 function bossOmbre(enc, e) {
   const ex6 = polluxP(enc, e, "SkillEX06");
   enc.exOmbre = {

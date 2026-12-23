@@ -378,6 +378,11 @@
    "date": "2026-12-23",
    "mode": "ombre",
    "constat": "1.147.0 : Frénésie douce et Rupture à 150 % de jauge pour tous les boss de l'Ombre (avant : Chevalier et Guide seulement). F = 1, 60 combats, saison 3022 : nœud 1 3 802 pour 3 752 ; Guide avec Tribbie 2 829 pour 2 849 / 2 745, avec Dimanche 2 603 pour 2 368. Corrosion des alliés et Renouveau (+50 % de DGT) ajoutés : Chaos 1036, nœud supplémentaire, 40 combats : Phaénon 18 → 17 cycles, Kafka 7 (inchangé)."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "ombre",
+   "constat": "1.148.0 : Braises destructrices, jauges remplies au lieu d'ultimes gratuits. F = 1, 200 combats, saison 3022 : nœud 1 3 782 pour 3 752 ; Guide avec Tribbie 2 866 pour 2 849 / 2 745, avec Dimanche 2 676 pour 2 368 ; Chevalier 2 658 (2 580-2 743) pour 2 709 (2 870 avant)."
   }
  ],
  "runsReelles": [

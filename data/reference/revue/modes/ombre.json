@@ -47,9 +47,9 @@
    "groupe": "Saison actuelle",
    "titre": "Braises destructrices (3110018)",
    "jeu": "Quand un ennemi à Protection inébranlable subit une Rupture : dissipe les malus de contrôle de l'équipe et active l'ultime de tous les alliés. DGT de compétence subis par les ennemis +25 %, comidégâts subis +15 % (ParamList 0,25 / 0,15).",
-   "sim": "Nœud 2 (modèle dédié) : ultimes + vulnérabilité 25 % compétence / 15 % comidégâts, codés en dur. Nœud 1 et nœud supplémentaire (rencontre) : lus dans le texte de la bénédiction (Rencontre.braises), appliqués à tous les ennemis.",
+   "sim": "À la Rupture du boss, jauges d'ultime remplies (MaxSP − CurrentSP) et contrôles dissipés ; l'ultime consomme ensuite son coût (remplirJauges, braisesRupture). DGT subis : compétence +25 %, comidégâts +15 %.",
    "statut": "exact",
-   "source": "MazeBuff 3110018 + TextMapFR",
+   "source": "StrongChallengeEX_Environment_Ability.json, BEMark_SP",
    "note": "CORRIGÉ : avant la revue, la vulnérabilité (+25 % / +15 %) n'était pas appliquée en mode rencontre (condition « !this.enc »)."
   },
   {

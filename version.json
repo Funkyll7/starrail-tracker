@@ -1,10 +1,17 @@
 {
-  "version": "1.147.0",
+  "version": "1.148.0",
   "date": "2026-12-23",
   "notes": [
-    "Ombre apocalyptique : Frénésie et délai de Rupture appliqués à tous les boss"
+    "Ombre apocalyptique : la Rupture du boss remplit les jauges d'ultime au lieu d'offrir un ultime"
   ],
   "historique": [
+    {
+      "version": "1.148.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Ombre apocalyptique : la Rupture du boss remplit les jauges d'ultime au lieu d'offrir un ultime"
+      ]
+    },
     {
       "version": "1.147.0",
       "date": "2026-12-23",

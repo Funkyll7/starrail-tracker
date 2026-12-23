@@ -2247,6 +2247,15 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
   Extraction : champ `corr` de `capacites.json` (`tools/extraire_degats.py`). Mesure (F = 1, 40 combats, Chaos 1036, nœud supplémentaire) : Kafka 97,5 → 100 % de victoires, 7 cycles ; Phaénon avec Dimanche, Cérydra et Luocha 97,5 → 100 %, 18 → 17 cycles.
   Approche : Renouveau couvre un appel de coup et ses rebonds. Non suivi : Requiem ardent et l'absorption de Corrosion par le Démon corrodé.
 
+### 1.148.0 — Braises destructrices : la jauge est remplie, l'ultime n'est pas gratuit (2026-12-23)
+- **Bug trouvé grâce au garde-fou** (« deux ultimes de Tribbie au même instant ») : à la Rupture du boss, le moteur lançait un ultime gratuit et laissait l'énergie déjà acquise, donc un second ultime suivait.
+- **Jeu** : `MStrongChallengeEX_BEMark_SP` (`StrongChallengeEX_Environment_Ability.json`, `..._EX_BeingBreak`) fait `ModifySPNew` de MaxSP − CurrentSP (`ModifySpecialSP`, IgnoreBlock, pour Castorice, Achéron, Feixiao, Phaénon, etc.). La jauge est pleine, l'ultime part ensuite et consomme son coût.
+- **Mesure** (F = 1, 200 combats, saison 3022) : Chevalier 2 870 → **2 658 (2 580-2 743), réel 2 709** ; nœud 1 3 802 → 3 782 (réel 3 752) ; Guide avec Tribbie 2 830 → 2 866 (réel 2 849 / 2 745) ; avec Dimanche 2 603 → 2 676 (réel 2 368), 93,5 % de victoires.
+- Les deux équipes de Castorice montent, car sa Nouvelle pousse se remplit aussi quand Netherwing est déjà là : c'est ce que dit le fichier, gardé.
+- **Autres effets des Braises** (saisons 3001 à 3021), absents avant : +5 PC, actions avancées de 100 %, PV rendus, contrôles dissipés (`effetsBraises`, `braisesRupture`).
+- **Approches** : l'allié qui agit au moment de la Rupture n'est pas avancé ; Louve d'argent Niv. 999 déjà transformée n'est pas remplie.
+- Ruptures « (null) » du journal : Rupture forcée quand le Parfum est brisé, donc sans élément.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

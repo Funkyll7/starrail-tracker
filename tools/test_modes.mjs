@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser } from "../assets/js/domain/sim/modes.js";
-import { dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle } from "../assets/js/domain/sim/battle.js";
+import { dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
@@ -228,5 +228,16 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   a.hp = 200;
   Battle.prototype.corroder.call({}, a, 0.4, [0.5, 0.2, 0, 0.5]);
   verif(Math.abs(a.rally.r - 0.5) < 1e-9, "Corrosion : nouveau coup, plafond réduit de la moitié des PV perdus");
+}
+{
+  // Braises destructrices : la Rupture remplit les jauges (MaxSP − CurrentSP), elle n'offre pas un ultime en plus de l'énergie acquise.
+  const s = { allies: [{ name: "tribbie", alive: true, energy: 40, ecost: 120 }, { name: "acheron", alive: true, energy: null, stacks: 3 }, { name: "luocha", alive: false, energy: 10, ecost: 100 }], g: { newbud: 0 }, say() {} };
+  remplirJauges(s);
+  verif(s.allies.map((a) => a.energy ?? a.stacks).join() === "120,9,10", "Braises : jauges d'ultime remplies, pas d'ultime gratuit");
+  for (const x of JSON.parse(readFileSync(new URL("../data/modes/ombre.json", import.meta.url)))) {
+    const bt = x.etages.map((e) => (e.buff ? e.buff.texte : "")).find((y) => /Protection inébranlable/.test(y));
+    const f = effetsBraises(bt);
+    verif(f.ults || f.pc || f.avance || f.pv, `Braises ${x.id} : ${Object.keys(f).filter((k) => f[k]).join(", ")}`);
+  }
 }
 if (ko) process.exit(1);
