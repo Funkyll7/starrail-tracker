@@ -235,7 +235,7 @@
       "jeu": "Après qu'un coéquipier a attaqué une cible avec Étreinte écarlate : ATQ de suivi de 300 % de l'ATQ sur tous les ennemis puis 6 frappes de 80 % sur ennemis aléatoires, +1 Rêve et +1 Étreinte ; comptée comme DGT d'ultime ; Abîme s'applique ; 1 fois par tour.",
       "sim": "acheronEx() : 300 % AOE(10) puis 6 × 80 %, kind ult, ×Abîme, +1 Rêve, 1 fois par tour (compteur remis à zéro à son tour).",
       "statut": "approche",
-      "note": "Étreinte écarlate supposée présente tant que le Rêve est > 0 ; robustesse (10 par ennemi) inventée (non publiée).",
+      "note": "Vérifié le 2026-12-23 (Avatar_Acheron_00_Ability.json, ExRank01) : robustesse 30 par ennemi (10 dans le moteur), traité comme un ultime, 6 frappes, compteur remis à zéro au début de son tour. Reste approché : l'Étreinte écarlate n'est pas suivie ennemi par ennemi (supposée présente tant que le Rêve est > 0).",
       "source": "ex-eidolons.json ; battle.js l. 3322"
     },
     {

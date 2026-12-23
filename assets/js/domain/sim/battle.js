@@ -4021,7 +4021,7 @@ function gagneReve(ac, n) {
  * suivi. 1 fois par tour, compteur remis à zéro au début du tour d'Achéron.
  * Étreinte écarlate : le simulateur ne suit pas les cumuls ennemi par ennemi ; la cible principale en
  * porte tant qu'Achéron a des points de Rêve flétri (chaque point gagné en pose un, l'ultime les retire).
- * Robustesse retirée par cette attaque : non publiée, 10 sur chaque ennemi supposés.
+ * Robustesse retirée : 30 dans le jeu (StanceValue de l'attaque ExRank01), soit 10 ici, sur chaque ennemi.
  */
 function acheronEx(s, cibles) {
   const ac = s.get("acheron");

@@ -2128,6 +2128,13 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Facteurs** : Arbitrage 1,5 → 1,15, Fiction pure 1,15 → 1,1. Mesures : `calage.json` `historique`.
 - **Non retenu** : `Ultra_Robin_CheckTopAction` (Robin garderait son ultime si elle est la prochaine alliée à jouer) : cible du champ `Retarget` non nommée dans les fichiers, effet mesuré nul. À confirmer en jeu.
 
+### Achéron en Fiction pure — enquête du 2026-12-23 (sans changement du moteur)
+- Outil `tools/mesure/distribution.mjs` : place de chaque résultat réel dans la distribution simulée.
+- À F = 1 (60 graines) : médiane 26 640 pour 30 120. Sans aucune mort d'allié : 27 584. La survie n'explique donc qu'une petite part.
+- PV et ATQ des ennemis du nœud conformes aux tables ; coup d'ultime recalculé : ordre de grandeur juste.
+- Eidolon d'affinité « Regard omniscient » : absent de la fiche du joueur. S'il est actif : médiane 28 267, maximum 30 179. **À confirmer par le joueur** ; non activé.
+- Vérifié : le boss du Cavalier III tue ses invocations en mourant (`OnBeforeDying` → `ForceKill CasterSummonedMinions`).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
