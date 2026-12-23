@@ -335,7 +335,7 @@
   "simule": "oui (valeurs du jeu : Monster_W2_Argenti_00_Ability_IF / _IFEX, IA Monster_W2_Argenti_00_AI_IF ; voir « non simulé » ci-dessous)",
   "mecanique": "Postures (Fureur chevaleresque : DGT subis −, 4 statues de la Lance → Protection ; Moisson dorée : DGT et VIT + ; Médaille d'élégance : non sélectionnable jusqu'à ce que les statues tombent, puis Destin inéluctable). Égide stellaire : par autre ennemi vivant, DGT subis −5 % et DGT infligés +3 % (SkillEX04 [0,05, 0,03] ; ordre lu dans le modèle EnemyCount_AddModifier du fichier IFEX de Kafka, identique à celui du texte de la compétence).",
   "chevalier": {
-   "partage": {
+   "partage": {"actif": false, "pourquoiInactif": "WMMonster_W2_Argenti_00_IF_DamageSplit_Boss est défini mais jamais posé : ni son nom ni son hash (-1157964422) n'apparaissent ailleurs dans Config ou ExcelOutput, et aucun texte du jeu ne parle de partage. Le joueur l'avait constaté (les DoT ne passent pas par les statues). Sans lui, les PV du boss avant Rupture suivent la vidéo.",
     "cible": 0.2,
     "boss": 0.8,
     "source": "jeu : WMMonster_W2_Argenti_00_IF_DamageSplit_Ohters (OnBeforeBeingHitAll, HitDamageSplit SelfSplitRatio 0,2 / TargetSplitRatio 0,8 vers le Chevalier), retiré à la Rupture de la cible (OnBeingBreak), rétabli par DamageSplit_Boss à OnListenEndBreak. La part transférée est calculée avec la RÉS, les réductions et l'état de Rupture du Chevalier : le partage précède le calcul (OnBeforeBeingHitAll, garde ByIsSplitDamage), comme pour Fu Xuan, dont le guide KeqingMains dit que le partage a lieu avant DÉF et réductions, puis se calcule avec les défenses du receveur (la RÉS n'y est pas citée nommément : déduction).",
@@ -417,7 +417,7 @@
     },
     "source": "jeu : Argenti_SummonAllMonsters (ordre d'invocation 01, 02, 04, 03 ; deux tirages à 50 % : 01 / 02 / 04 / 03 = indices 2 / 3 / 0 / 1 ou 3 / 2 / 1 / 0 des paramètres de la compétence), Monster_W2_Argenti_00_IF_Sword01-04 (faiblesses, RÉS −0,2) posées par Skill11 et Skill13 seulement ; Skill15 donne à chaque statue du Bouclier la faiblesse de sa cible."
    },
-   "balayage": {
+   "lanceMort": {"base": [0.2, 30], "ame": [0.4, 60], "source": "jeu : Monster_W2_ArgentiTotem_00_IF_SkillP01_Phase01 (302103202 Amour du destin fatal [0,2, 30, 0,4, 60]) : DamageByAttackProperty @AllTeammate, FormulaType ByMaxHP (PV max de la Lance), StanceValue 30 / 60 (Âme libérée), physique. Rupture éventuelle attribuée au dernier attaquant : approche."}, "balayage": {
     "coups": 4,
     "diviseur": 16,
     "source": "jeu : Skill14_IF_Phase02 : 4 passages sur toute l'équipe, DamagePercentage = Skill14[0] (10) / 16 par frappe, soit 250 % d'ATQ par allié. Énergie : SPHitRatio 0,0625 (1 / 16) par frappe × SPHitBase 40, soit 10 par allié."
@@ -429,7 +429,7 @@
    },
    "ia": "Monster_W2_Argenti_00_AI_IF.json (tableau lu fichier par fichier : AIFlag / SAIFlag, OneMore ; Rupture : AIFlag = 1 et SAIFlag 2 ↔ 1 ; changement de phase : AIFlag = 1, SAIFlag = 3 ; SkillP02 [0,2] : première action à 20 % de la jauge)",
    "premiereAction": 0.2,
-   "nonSimule": ["bonus de DGT du Chevalier quand il récupère des Âmes libérées (Skill16 [0,08], 1 tour) et des statues renforcées (+10 %)", "bonus de DÉF de la Protection (valeur absente des fichiers)", "bouclier de 10 % des PV max donné à toute l'équipe par une statue du Bouclier tuée (Imitation de désir insatiable)", "effet du bouclier des statues sur leur robustesse (SetResilience, sens non établi)", "ATQ de suivi des statues de la Lance à la mort (Amour du destin fatal) et BonusATQ d'AttackState"]
+   "nonSimule": ["bonus de DGT du Chevalier quand il récupère des Âmes libérées (Skill16 [0,08], 1 tour) et des statues renforcées (+10 %)", "bonus de DÉF de la Protection (valeur absente des fichiers)", "bouclier de 10 % des PV max donné à l'équipe du JOUEUR (@AllLightTeam) pendant 2 tours par une statue du Bouclier vaincue (Imitation de désir insatiable)", "effet du bouclier des statues sur leur robustesse (SetResilience, sens non établi)", "BonusATQ d'AttackState"]
   },
   "aRelever": [
    "Réduction de DGT de Fureur chevaleresque",

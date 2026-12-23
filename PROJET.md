@@ -2087,6 +2087,13 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Attaques sans `SPHitBase` dans les tables (19) : 0 énergie au lieu de 5.
 - Chevalier 906 → 1 009 AV (réel 1 291) ; dans le journal, deux Lances tombent à 216 AV (vidéo : ~214).
 
+### 1.130.0 — Chevalier d'argent : partage fantôme, délai des actions ennemies (2026-12-23)
+- Partage 20 / 80 % des DGT statue → boss retiré : `WMMonster_W2_Argenti_00_IF_DamageSplit_Boss` est défini mais aucun fichier ne le pose (ni nom, ni hash). Le joueur avait raison (« les DoT ne passent pas par les statues ») ; les entrées 1.110.2 et 1.126.0 sont caduques sur ce point. Code gardé, `partage.actif = false`.
+- `MonsterSkillConfig.DelayRatio` (`retard` dans `capacites.json`, extrait mais jamais lu) : l'action suivante d'un ennemi est à DelayRatio × la jauge. 43 capacités, tous modes. Contrôle : Boucliers attendus à 273,6 AV si le boss n'est pas en Rupture, vidéo ~275.
+- Lance vaincue (Amour du destin fatal) : frappe le Chevalier et les autres statues (20 / 40 % de ses PV max, robustesse 30 / 60).
+- Fiche corrigée : le bouclier laissé par une statue du Bouclier vaincue va à l'équipe du joueur (toujours non simulé).
+- Chevalier 1 009 → 1 134 AV (réel 1 291), 2 853 points (réel 2 709).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

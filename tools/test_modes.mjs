@@ -49,4 +49,16 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const v = [2399, 2400, 3599, 3600].map((atk) => dotPersoDe({ revelry: true, atk }));
   verif(v.join() === "0,0.12,0.12,0.24", `Rives enivrantes : DoT selon l'ATQ en combat (${v.join(" / ")})`);
 }
+{
+  // Chevalier d'argent : MonsterSkillConfig.DelayRatio (Balayage de la lance 1,6) → 2e invocation à 72,2 × (0,2 + 1,6) = 130 AV ; pas de partage des DGT.
+  const s = D("ombre").find((x) => x.id === 3022), n = s.etages.filter((e) => e.etage !== 99).slice(-1)[0];
+  const p = moitiesDe("ombre", s, n, "stellaire")[2];
+  const { team } = equipePourSim(["hysilens", "kafka", "ruanmei", "danhengpermansorterrae"], compte.personnages);
+  const j = [];
+  journaliser(j);
+  simulerMoitie(team, "ombre", p.niv, p.moitie, { ...DATA, corruption: D("corruption"), boss: D("boss") }, 1, 1, "genie");
+  journaliser(null);
+  const inv = (j[0] || []).filter((x) => /invoquée/.test(x)).map((x) => parseInt(x, 10));
+  verif(inv[0] === 14 && inv[1] === 130, `Chevalier d'argent : invocations à ${inv.slice(0, 2).join(" et ")} AV (attendu 14 et 130)`);
+}
 if (ko) process.exit(1);

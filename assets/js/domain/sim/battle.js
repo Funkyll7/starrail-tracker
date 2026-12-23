@@ -5026,7 +5026,7 @@ function khaslanaTour(s, a) {
       for (const e of ennemis) {
         if (!e.alive || !a.khaslana) continue;
         tourEnnemi(s, e, CAP); // +1 Calcinâme par action de l'ennemi (voir la boucle des actions de tourEnnemi)
-        if (e.alive) e.av = 10000 / e.spd;
+        if (e.alive) e.av = ((e.retardAction || 1) * 10000) / e.spd;
       }
       if (a.khaslana) phCalcinContre(s, a);
       if (a.khaslana) s.heal(a, a.max * 0.2);
@@ -12490,18 +12490,19 @@ function encCoup(s, x) {
   const vTot = x.vuln + bsR + vFev;
   let d = x.base * x.m * (x.dmg + (x.ela ? 0 : bonusMode) + bonusRoi + dFev + (x.ela ? 0 : ames)) * x.crit * defm * resm * (x.vuln + bsR + vFev + va) * brm * x.over * x.tru * x.extra_mult * (x.o.extra2 || 1) * mitig;
   d *= facteurEnnemi(enc, e);
-  // Chevalier d'argent : DamageSplit (20 % sur la statue, 80 % au Chevalier), retiré tant que la statue est en Rupture.
+  // Chevalier d'argent : DamageSplit (20 % sur la statue, 80 % au Chevalier). Désactivé (boss.json, partage.actif = false) : aucun fichier
+  // du jeu ne pose WMMonster_W2_Argenti_00_IF_DamageSplit_Boss (seule occurrence : sa définition). Gardé pour un éventuel retour.
   // DoT compris : OnBeforeBeingHitAll se déclenche aussi pour les DGT sur la durée (d'autres capacités du jeu y filtrent
   // explicitement AttackTypes [DOT], ex. Level_RogueBuff_Ability_Sandworm_S1) et le partage du Chevalier n'a pas de filtre.
   const cb = e.invocateur && e.invocateur.chev && e.invocateur.alive && (!e.broken || globalThis.SPLIT_ALWAYS) ? e.invocateur : null;
-  let partBoss = cb ? d * cb.chev.cfg.partage.boss : 0;
+  let partBoss = cb && cb.chev.cfg.partage.actif ? d * cb.chev.cfg.partage.boss : 0;
   // Les 80 % arrivent sur le Chevalier : il leur applique ses propres atténuations (Protection inébranlable −50 % hors Rupture /
   // +100 % en Rupture, état de défense, Égide, Frénésie), à la place de celles de la statue déjà comptées dans d.
   if (cb && !globalThis.SANS_RED_PART) partBoss *= (facteurEnnemi(enc, cb) * (vTot + vulnRencontre(enc, cb))) / Math.max(1e-9, facteurEnnemi(enc, e) * (vTot + va));
   // Le partage se fait avant DÉF, RÉS et réductions (OnBeforeBeingHitAll ; ByIsSplitDamage : la part transférée repasse par le calcul
   // du receveur ; même mécanisme que Fu Xuan, hsr.keqingmains.com/fu-xuan) : RÉS et état de Rupture du Chevalier, pas ceux de la statue.
   if (cb) partBoss *= ((1 - Math.max(-1, Math.min(0.9, (cb.res[x.elem] || 0) - x.pen))) / Math.max(1e-9, resm)) * ((cb.broken ? 1 : 0.9) / brm);
-  if (cb) d *= cb.chev.cfg.partage.cible;
+  if (partBoss) d *= cb.chev.cfg.partage.cible;
   if (enc.pa) d = paDegatsSubis(s, e, x, d);
   if (e.barrierePleine && x.attack && x.owner && x.owner.lcTenebres && s.rand() < Math.min(1, x.owner.cr || 0) * x.owner.lcTenebres) {
     e.barrierePleine = false; // Retour aux ténèbres : un coup critique a une chance fixe de dissiper 1 bonus
@@ -12643,6 +12644,24 @@ function chevStatueMorte(enc, st) {
   if (nbVivants(enc) < ch.cfg.protection.vivants) ch.protege = false;
   if (nbVivants(enc) === 1) st.invocateur.inselectable = false; // Skill09_IF_BOSS_Modifier, OnListenCharacterDie : seul en jeu → de nouveau sélectionnable
   enc.cible = null;
+  if (st.nom === ch.cfg.statues.lance) chevLanceMort(enc, st, ch.cfg.lanceMort);
+}
+
+/** Amour du destin fatal (ArgentiTotem_00_IF_SkillP01) : la Lance vaincue frappe @AllTeammate, donc le Chevalier et les autres statues. */
+function chevLanceMort(enc, st, c) {
+  if (!c) return;
+  const [part, rob] = st.ame ? c.ame : c.base;
+  const cibles = enc.champ.filter((x) => x.alive && x !== st);
+  for (const e of cibles) {
+    if (!e.alive || !enc.champ.includes(e)) continue; // éliminée entre-temps par une autre Lance
+    const def = (200 + 10 * st.d.niveau) / (200 + 10 * st.d.niveau + (e.d.def || 0));
+    const res = 1 - Math.max(-1, Math.min(0.9, e.res.phys || 0));
+    const d = st.max * part * def * res * (e.broken ? 1 : 0.9) * facteurEnnemi(enc, e) * (1 + vulnRencontre(enc, e));
+    const protege = e.chev && e.chev.protege;
+    const casse = !e.broken && !protege && e.faibles.has("phys") && (e.tough -= rob / 3) <= 0; // StanceValue 30 / 60 ; robustesse du moteur = valeur du jeu / 3
+    enc.blesser(e, d, false, true);
+    if (casse && e.alive && enc.s.dernierAttaquant) enc.casser(e, enc.s.dernierAttaquant, "phys");
+  }
 }
 
 const capCle = (e, CAP, cle) => {
@@ -12713,6 +12732,7 @@ function chevBouclier(st, cf) {
 
 /** Capacité du Chevalier. */
 function chevCapacite(s, e, c, CAP) {
+  noterRetard(e, c);
   const ch = e.chev;
   const enc = s.enc;
   const cf = ch.cfg;
@@ -12924,6 +12944,7 @@ function capSuivante(e) {
 /** Tour d'un ennemi : sortie de Rupture, DoT, gel, puis la capacité suivante de sa séquence d'IA. */
 function tourEnnemi(s, e, CAP) {
   const enc = s.enc;
+  e.retardAction = 1;
   // DoT au début du tour de l'ennemi (pendant son tour : Épiphanie du Cygne noir).
   s.hysRaz(e);
   s.tourEnnemiEnCours = e;
@@ -12975,7 +12996,9 @@ function tourEnnemi(s, e, CAP) {
   for (let i = 0; i < 8 && e.alive && (!i || s.allies.some((a) => a.alive)); i++) {
     e.actionSupp = i > 0;
     e.oneMoreAjout = false;
+    e.enAction = true;
     iaEnnemi(s, e, CAP);
+    e.enAction = false;
     // MAvatar_Phainon_00_Guard : +1 cumul à chaque attaque subie (OnAfterBeingAttacked), ou à chaque action ennemie sans attaque (OnListenAfterAction).
     if (s.g.calcin > 0 && s.g.tombeau) s.g.calcin += 1;
     if (s.enc.folie) folieApresAttaque(s, e, CAP);
@@ -13339,6 +13362,7 @@ function iaDuJeu(s, e, CAP) {
 
 /** Lance la capacité c : sans DGT (charge, buff…) elle consomme quand même le tour (journal). */
 function jouerCapacite(s, e, c) {
+  noterRetard(e, c);
   if (e.invocateur && e.invocateur.chev && e.nom === e.invocateur.chev.cfg.statues.honneur && /Couronne de lauriers/.test(c.texte || "")) {
     e.invocateur.chev.couronnes += 1; // Honneurs de la Reine rouge : 1 cumul de Couronne de lauriers au Chevalier
     s.say(`${e.nom} : Couronne de lauriers (${e.invocateur.chev.couronnes})`);
@@ -13380,7 +13404,15 @@ function jouerCapacite(s, e, c) {
 }
 
 /** Une capacité offensive ennemie (ciblage, DGT, malus, vol d'énergie / de PC). */
+/**
+ * MonsterSkillConfig.DelayRatio (« retard ») : l'action suivante est à DelayRatio × la jauge ; la dernière capacité du tour décide.
+ * Contrôle : vidéo du Chevalier d'argent, Balayage de la lance (1,6) à 14,4 AV → Boucliers à 273,6 AV (vidéo : ~275).
+ */
+function noterRetard(e, c) {
+  if (e && e.enAction && c && c.id) e.retardAction = c.retard || 1;
+}
 function attaqueEnnemie(s, e, c) {
+  noterRetard(e, c);
   const live = s.cibles();
   if (!live.length) return;
   if (s.g.verrouTous && s.g.verrouTous.src === e) s.g.verrouTous = null; // fin du verrouillage commun
@@ -13935,7 +13967,7 @@ function runRencontre(s, CAP, limiteAV) {
       s.acteur = null;
       if (s.g.tech) for (const m of s.g.tech) if (u === enc.slot("boss")) m.n -= 1;
       tourEnnemi(s, u, CAP);
-      if (u.alive) u.av = 10000 / u.spd + Math.max(0, u.av);
+      if (u.alive) u.av = ((u.retardAction || 1) * 10000) / u.spd + Math.max(0, u.av);
       if (u.alive && u.degel) { u.degel = false; u.av = Math.max(0, u.av - (0.5 * 10000) / u.spd); }
       s.ultsPrets();
     } else if (u === s.aha) {

@@ -274,6 +274,12 @@
    "mode": "ombre",
    "constat": "1.129.0 (Balayage de la lance : 10 d'énergie par allié au lieu de 40 ; attaques sans SPHitBase : 0 au lieu de 5), F = 1 : Chevalier 906 → 1 009 AV, 3 010 points (100 graines ; réel 1 291 AV, 2 709). Journal : deux Lances vaincues à 216 AV (vidéo ~214). Kafka au Chaos 4 cycles (3-10), Cavalier III 78 % ; autres inchangés.",
    "reste": "Première Rupture vers 385 AV (vidéo ~490). 640 capacités ennemies croisées avec les SPHitRatio des fichiers : pas d'autre écart net."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "ombre",
+   "constat": "1.130.0 (Chevalier : partage 20 / 80 retiré, jamais posé par le jeu ; DelayRatio des capacités ennemies appliqué à tous les modes ; Lance vaincue qui frappe son camp), F = 1 : Chevalier 1 009 → 1 134 AV, 2 853 points (100 graines ; réel 1 291 AV, 2 709). PV du boss avant Rupture, sans l'effet de la Lance : 89,6 / 84,6 / 81,0 / 79,4 % à 174 / 270 / 338 / 400 AV (vidéo 90 / 86 / 82 / 80). Autres modes inchangés ; Arbitrage II 86 % (300 graines).",
+   "reste": "Première Rupture trop tôt (221 AV dans le journal, vidéo ~490) : la première vague de Lances tombe dès 58 AV."
   }
  ],
  "runsReelles": [
