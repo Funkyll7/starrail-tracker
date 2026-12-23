@@ -423,6 +423,11 @@
    "date": "2026-12-23",
    "mode": "fiction",
    "constat": "1.156.0 : Mem rejoue aussitôt quand sa charge atteint 100 % pendant son propre tour. F = 1, 200 combats : Fiction, Castorice 16 415 (14 126-19 891) pour 21 520 ; Guide avec Tribbie 2 817 (2 725-2 927) pour 2 849 / 2 745, avec Dimanche 2 582 (1 533-2 685) pour 2 368. Arbitrage remesuré sur la 1.155.0 : II 5 cycles, III 25 % de victoires, Roi 0 cycle."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "ombre",
+   "constat": "1.157.0 : Luocha relu dans les fichiers (pas de Fleur de l'abîme zone active, durée 2 tours, soin automatique à 30 énergie et Mem compris, soin de l'attaquant). F = 1, 200 combats : Guide avec Tribbie 2 771 (2 549-2 893) pour 2 849 / 2 745 ; avec Dimanche 1 686 (1 187-2 020) pour 2 368 : 15 défaites sur 24 graines, écart OUVERT ; Fiction, Castorice 15 856 (13 937-18 227) pour 21 520. Chaos remesuré : Phaénon 8 cycles (7-8) pour 7 (7 avant la 1.155.0, Béatifié plus court), Kafka 3 (3-4)."
   }
  ],
  "runsReelles": [

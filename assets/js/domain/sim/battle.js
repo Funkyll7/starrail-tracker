@@ -678,6 +678,7 @@ export class Battle {
       if (real > 0 && this.enc) polluxPerte(this, a, real);
       if (real > 0 && !this.frag && !this.broken) this.bubble = Math.min(100, this.bubble + ((0.2 * real) / a.max) * 100);
       if (a.hp <= 0) (a.disparition ? a.disparition(this) : memDisparait(this));
+      if (real > 0) luoAuto(this);
       return;
     }
     if (a.name === "yanqing" && !consume && amt > 0 && (a.buffs.osmose || 0) > 0) {
@@ -720,13 +721,7 @@ export class Battle {
     } else if (!consume && amt > real) a.over = Math.min(a.max * (this.P.OC ?? 0.5), a.over + amt - real);
     // Luocha : un allié qui tombe à 50 % de PV ou moins reçoit automatiquement
     // l'effet de la compétence (sans tour ni PC), puis 2 tours de recharge.
-    if (real > 0 && this.has("luocha") && !a.mem) {
-      const L = this.get("luocha");
-      if (L.cdAuto <= 0 && (a.hp - a.over) / a.max <= 0.5) {
-        L.cdAuto = 2;
-        luoSoin(this, L, a, true); // texte du jeu : l'effet complet de la compétence (E2, A2, cumuls de Fleur) se déclenche tout seul
-      }
-    }
+    if (real > 0) luoAuto(this);
     if (real > 0 && !a.mem && this.g.matrice > 0) this.pvPerdus = (this.pvPerdus || 0) + real; // E6 de Fu Xuan : PV perdus enregistrés tant que la Matrice est active
     if (real > 0 && !a.mem) lcPerte(this, a, real, consume);
     if (real > 0 && (a.name === "nocterna" || a.name === "nox")) {
@@ -1575,9 +1570,11 @@ export class Battle {
         if (owner === ga && ga.fouet && kind === "basic" && T(ga, 3)) for (const x of this.allies) if (x !== ga) this.heal(x, nIvres * PJ(ga, "talent.valeur2", nv(ga, 640, "Talent")) * (1 + (ga.healB || 0)));
       }
       if (lu && (lu.buffs.field || 0) > 0) {
-        this.heal(owner, (lu.atk * PJ(lu, "talent.mult", nv(lu, 0.18, "Talent")) + PJ(lu, "talent.valeur", nv(lu, 240, "Talent"))) * (1 + lu.healB));
+        // MAvatar_Luocha_00_Passive01_HealHP (OnAfterAttack) : le soin va à l'attaquant lui-même (Mem, pas le Pionnier), la trace à tous les autres.
+        const att = a.mem && a.max > 0 ? a : owner;
+        if (att.alive !== false && att !== this.nw) this.heal(att, (lu.atk * PJ(lu, "talent.mult", nv(lu, 0.18, "Talent")) + PJ(lu, "talent.valeur", nv(lu, 240, "Talent"))) * (1 + lu.healB));
         // Trace « Sanctifié » : les autres alliés récupèrent 7 % de l'ATQ de Luocha + 93.
-        if (T(lu, 2)) for (const x of this.equipe()) if (x !== owner && x.alive) this.heal(x, (lu.atk * PJ(lu, "a4.mult", 0.07) + PJ(lu, "a4.valeur", 93)) * (1 + lu.healB));
+        if (T(lu, 2)) for (const x of this.equipe()) if (x !== att && x.alive) this.heal(x, (lu.atk * PJ(lu, "a4.mult", 0.07) + PJ(lu, "a4.valeur", 93)) * (1 + lu.healB));
         // (texte du jeu : le soin « Sanctifié » n'existe qu'avec la trace ; doublon sans condition supprimé)
       }
       // Feixiao E2 : +1 point de Chimère volante à chaque ATQ de suivi alliée (6 fois par tour).
@@ -3552,7 +3549,8 @@ function luochaUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 2, "Ultra")), "imag", AOE(20), { kind: "ult" });
     if (E(a, 6)) s.g.luoE6 = 2; // E6 : toutes les RÉS −20 % pendant 2 tours
-    a.stacks += 1;
+    luoFleur(s, a);
+    s.say("Luocha ultime");
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -3571,11 +3569,28 @@ function luoSoin(s, L, cible, auto) {
   if (T(L, 1)) s.dissiper(cible); // « Renouveau de purification »
   s.cibler(L, [cible], true);
   if (E(L, 2) && !bas) cible.shield = Math.max(cible.shield || 0, L.atk * 0.18 + 240); // E2 : bouclier
+  luoFleur(s, L);
+  if (auto) s.gain(L, PJ(L, "comp.energie", 30)); // ModifySPNew est dans Skill02_Phase02, commune à la compétence et au soin automatique (Prydwen : +30 énergie)
+}
+/** Fleur de l'abîme : aucun cumul tant que la zone est là (Skill02/Skill03_Phase02 : ByIsContainModifier HealHPArea). Zone de 2 tours, sans compter le tour en cours de Luocha. */
+function luoFleur(s, L) {
+  if ((L.buffs.field || 0) > 0) return;
   L.stacks += 1;
-  if (L.stacks >= 2) {
-    L.stacks = 0;
-    L.buffs.field = PJ(L, "talent.duree", 3);
-  }
+  if (L.stacks < 2) return;
+  L.stacks = 0;
+  L.buffs.field = PJ(L, "talent.duree", 2) + (s.acteur === L ? 1 : 0);
+  s.say("Luocha : zone déployée");
+}
+/** Soin automatique (Passive01_QuickHealthHP) : à chaque perte de PV de l'équipe, mnémesprits compris, l'allié au plus bas % de PV est soigné s'il est à 50 % ou moins ; 2 tours de recharge. */
+function luoAuto(s) {
+  const L = s.get("luocha");
+  if (!L || !L.alive || L.cdAuto > 0) return;
+  const r = (x) => (x.hp - (x.over || 0)) / x.max;
+  const bas = s.equipe().filter((x) => x.hp > 0).sort((x, y) => r(x) - r(y))[0];
+  if (!bas || r(bas) > 0.5) return;
+  L.cdAuto = 2;
+  s.say(`Luocha soin automatique : ${bas.name}`);
+  luoSoin(s, L, bas, true); // texte du jeu : l'effet complet de la compétence (E2, A2, cumuls de Fleur) se déclenche tout seul
 }
 KITS.luocha = {
   make: (s, st) => unit("luocha", "imag", st, { energy: 50, ecost: 100, cdAuto: 0 }),
@@ -3587,6 +3602,7 @@ KITS.luocha = {
     // texte du jeu : seul le déclenchement AUTOMATIQUE a 2 tours de recharge (cdAuto) ; la compétence manuelle n'en a pas.
     if ((excedent || (low.hp - low.over) / low.max < 0.5 || low.over > 0) && (excedent || s.peutPC(reserveSoin(low)))) {
       s.depensePC();
+      s.say(`Luocha compétence : ${low.name}`);
       luoSoin(s, a, low, false);
       s.gain(a, PJ(a, "comp.energie", 30));
       a.lastSkill = true;
@@ -3597,10 +3613,6 @@ KITS.luocha = {
       s.gagnePC();
       a.cd_skill -= 1;
       a.lastBasic = true;
-    }
-    if (a.stacks >= 2) {
-      a.stacks = 0;
-      a.buffs.field = PJ(a, "talent.duree", 3);
     }
     if (s.g.luoE6 > 0) s.g.luoE6 -= 1;
   },
@@ -11619,7 +11631,7 @@ export const TECHNIQUES = {
   sunday: { g: "soutien", prio: 82, f(s, u) { u.techSun = true; } },
   cerydra: { g: "soutien", prio: 80, f(s, u) { cerComp(s, u, sundayTarget(s, u)); } },
   theherta: { g: "soutien", prio: 78, f(s, u) { techTempo(s, u, "atkPct", PJ(u, "technique.valeur", 0.6), PJ(u, "technique.duree", 2)); } },
-  luocha: { g: "soutien", prio: 76, f(s, u) { u.buffs.field = 3; } },
+  luocha: { g: "soutien", prio: 76, f(s, u) { u.buffs.field = 2; } },
   fuxuan: { g: "soutien", prio: 76, f(s, u) { s.g.matrice = PJ(u, "technique.duree", 2); fxConnaissance(s, u, true); } },
   hyacine: { g: "soutien", prio: 74, f(s, u) {
     for (const x of s.allies) { s.heal(x, PJ(u, "technique.soin", 0.3) * u.max + PJ(u, "technique.soin2", 600)); techTempo(s, x, "hpPct", PJ(u, "technique.valeur", 0.2), PJ(u, "technique.duree", 2)); } } },

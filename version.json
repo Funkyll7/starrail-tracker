@@ -1,10 +1,17 @@
 {
-  "version": "1.156.0",
+  "version": "1.157.0",
   "date": "2026-12-23",
   "notes": [
-    "Mem rejoue aussitôt quand sa charge atteint 100 % pendant son tour"
+    "Luocha revu dans les fichiers du jeu : zone, durée, soin automatique et énergie"
   ],
   "historique": [
+    {
+      "version": "1.157.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Luocha revu dans les fichiers du jeu : zone, durée, soin automatique et énergie"
+      ]
+    },
     {
       "version": "1.156.0",
       "date": "2026-12-23",

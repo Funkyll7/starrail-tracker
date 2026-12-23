@@ -35,7 +35,7 @@
       "jeu": "Soigne une cible alliée de 60 % de l'ATQ de Luocha + 800 et donne 1 cumul de Fleur de l'abîme à Luocha. Quand un allié passe à 50 % de PV ou moins, l'effet se déclenche tout seul (sans point de compétence), à nouveau possible après 2 tours. Énergie +30, coûte 1 point de compétence.",
       "sim": "turn : si l'allié le plus bas < 50 % PV (ou surplus) et PC dispo : depensePC(), luoSoin() (soin, E2, A2, cumul de Fleur), +30 énergie, sans recharge manuelle. Soin automatique : lose() → luoSoin() (même effet, recharge cdAuto = 2).",
       "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : luoSoin() factorisée (E2 ×1,3 / bouclier, A2 dissipation, cible visée pour Phainon) utilisée par la compétence manuelle et le soin automatique ; recharge cd_skill manuelle supprimée (seul le déclenchement automatique a 2 tours de recharge). Reste : énergie du soin automatique (non confirmée) et choix du moment (politique).",
+      "note": "Corrigé le 2026-12-14 : luoSoin() factorisée (E2 ×1,3 / bouclier, A2 dissipation, cible visée pour Phainon) utilisée par la compétence manuelle et le soin automatique ; recharge cd_skill manuelle supprimée (seul le déclenchement automatique a 2 tours de recharge). Reste : énergie du soin automatique (non confirmée) et choix du moment (politique). 1.157.0 : le soin automatique rend aussi 30 énergie (ModifySPNew dans Skill02_Phase02 ; Prydwen) et vise l'allié au plus bas % de PV, Mem compris.",
       "source": "texte du jeu + AvatarSkillConfig 120302",
       "params": [
         {
@@ -81,9 +81,9 @@
       "groupe": "Compétences",
       "titre": "Talent — Cycle de la vie",
       "jeu": "À 2 cumuls de Fleur de l'abîme, ils sont tous consommés et Luocha déploie une zone de 2 tours. Quand un allié attaque un ennemi dans la zone, il récupère 18 % de l'ATQ de Luocha + 240 PV. La zone disparaît si Luocha tombe.",
-      "sim": "stacks ≥ 2 → stacks = 0, buffs.field = 3. hit() (~l.1271) : heal(attaquant, (ATQ × 0,18 + 240) × (1 + soins)) à chaque attaque alliée tant que field > 0.",
+      "sim": "luoFleur() : aucun cumul tant que la zone est là ; à 2 cumuls, zone de 2 tours (le tour en cours de Luocha ne compte pas). hit() : soin de l'attaquant lui-même (Mem compris) à chaque attaque alliée.",
       "statut": "approche",
-      "note": "Valeur retenue le 2026-12-14 en attendant une vérification en jeu (sources contradictoires). Zone : buffs.field = 3 décompté au début de son tour = 2 tours pleins de Luocha après la pose.",
+      "note": "1.157.0 : pas de cumul zone active (Skill02/Skill03_Phase02, ByIsContainModifier HealHPArea) ; durée 2 (SkillP01[2]), sans LifeStepMoment donc décomptée en fin de tour. Reste à confirmer en jeu : le tour où la zone est posée ne compte pas.",
       "source": "texte du jeu + AvatarSkillConfig 120304",
       "params": [
         {
@@ -100,8 +100,8 @@
         },
         {
           "cle": "talent.duree",
-          "lib": "Durée de la zone (décompte inclus)",
-          "defaut": 3,
+          "lib": "Durée de la zone",
+          "defaut": 2,
           "unite": "tours"
         }
       ]
@@ -111,7 +111,7 @@
       "groupe": "Compétences",
       "titre": "Technique — Miséricorde d'un fou",
       "jeu": "Déclenche l'effet du talent (zone) au début du combat suivant.",
-      "sim": "TECHNIQUES.luocha : buffs.field = 3 au début du combat.",
+      "sim": "TECHNIQUES.luocha : buffs.field = 2 au début du combat.",
       "statut": "approche",
       "note": "Durée de zone : même remarque que le talent.",
       "source": "texte du jeu"

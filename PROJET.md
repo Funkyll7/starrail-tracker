@@ -2310,6 +2310,13 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Journal** : actions de Dimanche, de Tribbie et du Pionnier (énergie, charge de Mem, points de compétence).
 - **Vu sans être tranché** : défaites avec Dimanche (2 graines sur 24) : « Morts sans fin » du Guide met trois alliés au Cocon lunaire, puis ils tombent un à un.
 
+### 1.157.0 — Luocha relu dans les fichiers du jeu (2026-12-23)
+- **Zone** : aucun cumul de Fleur de l'abîme tant qu'elle est active (`Skill02_Phase02` et `Skill03_Phase02` : `ByIsContainModifier HealHPArea`). La sim cumulait quand même, la zone était presque permanente. Durée 2 tours, déployée dès le 2e cumul, même hors de son tour.
+- **Soin automatique** : rend 30 énergie, vise l'allié au plus bas % de PV, Mem compris.
+- **Soin de la zone** : il va à l'attaquant lui-même (Mem, pas le Pionnier) ; la trace va à tous les autres.
+- **Mesures** (F = 1, 200 combats) : Guide avec Tribbie 2 817 → **2 771** (2 549-2 893) pour 2 849 / 2 745 ; avec Dimanche 2 582 → **1 686** (1 187-2 020) pour 2 368 ; Fiction, Castorice 16 415 → **15 856** (13 937-18 227) pour 21 520. Chaos : Phaénon **8** cycles (7-8) pour 7, depuis le Béatifié plus court de la 1.155.0.
+- **Écart ouvert** : avec Dimanche, 15 défaites sur 24 graines. « Mort dans la souffrance » met toute l'équipe en PV négatifs, puis la zone manque pendant un tour. Règle gardée car écrite dans les fichiers ; il manque de la survie ailleurs.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
