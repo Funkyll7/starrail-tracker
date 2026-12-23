@@ -2415,6 +2415,12 @@ Résultat (F = 1, 200 combats) : Fiction Kafka 25 646 → 27 021 (26 160-28 093)
 Résultat (F = 1, 200 combats) : Fiction Achéron 24 333 → 25 215 (22 826-26 072) pour 27 320 (maximum 27 909 sur 1 000 combats, avant la refonte de Zandar, absent de ce mode) ; Achéron de `pfreel2` 27 522 pour 30 120. Autres modes inchangés.
 - **Ouvert** : VIT des deux unités de Zandar prises telles quelles (BattleEventConfig, `HardLevel` non interprété) ; Kafka en Fiction ; Phaénon ; Arbitrage I.
 
+### 1.169.0 — Cygne noir : les Arcanes s'entretiennent (2026-12-23)
+- Fichier Avatar_Advanced_BlackSwan_00_Ability.json : l'écouteur du talent regarde seulement le type « DOT ». Les coups d'**Arcanes** et leurs **éclats sur les voisins** peuvent donc aussi ajouter 1 Arcane (65 % de chances de base) ; le simulateur les excluait. Les éclats sont de vrais DGT sur la durée et déclenchent la zone de Hysilens. L'excédent au-delà de 50 se dissipe aussi après une explosion.
+- Relus et conformes : Kafka renforcée (ordre des poses, explosions, suivis, énergie), cône de Hysilens (malus présents posés par le porteur, 6 au plus), zone de Hysilens (1 seul malus).
+Résultat (F = 1) : Fiction Kafka 27 021 → 27 368 (26 582-28 415, 200 combats) pour 29 680 ; sur 1 000 combats, maximum 29 731 (avant : 29 669). Arbitrage II : 87 → 95 % de victoires, médiane 6 cycles (5-6) pour 5. Chaos 1037 étage 12 : 5 (4-6) pour 6, inchangé. Chaos 1036 Kafka : 4 (4-5) pour 2, avant 4 (3-5).
+- **Ouvert** : la médiane de Kafka en Fiction reste 8 % sous le record.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

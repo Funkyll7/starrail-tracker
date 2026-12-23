@@ -483,6 +483,11 @@
    "date": "2026-12-23",
    "mode": "tous",
    "constat": "1.168.0 : Zandar refait d'après les fichiers, Achéron (CRIT en double retiré, Bulle du vide), Welt. F = 1, 200 combats : Chaos 1037 0 / 4 (4-5) / 5 pour 1 / 4 / 6 ; Fiction Achéron 25 215 / 27 320, Kafka 27 021 / 29 680, Louve 40 000 ; pfreel2 Achéron 27 522 / 30 120, Castorice 19 664 / 19 640 ; Ombre et Arbitrage inchangés."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "fiction, arbitrage, chaos",
+   "constat": "1.169.0 : Arcanes de Cygne noir entretenus par leurs propres coups et leurs éclats (type DOT). F = 1 : Fiction Kafka 27 368 (26 582-28 415) / 29 680, max 29 731 sur 1 000 combats ; Arbitrage II 6 (5-6), 95 % de victoires, pour 5 ; Chaos 1037 étage 12 5 (4-6) / 6 ; Chaos 1036 Kafka 4 (4-5) / 2."
   }
  ],
  "runsReelles": [

@@ -94,9 +94,9 @@
       "groupe": "Compétences",
       "titre": "Talent — Toile du caprice du destin (Arcanes)",
       "jeu": "Chaque instance de DoT subie au début d'un tour donne 65 % de chances d'appliquer 1 cumul d'Arcanes. Une cible sous Arcanes subit au début de son tour un DoT de vent de 240 % de l'ATQ (+12 % par cumul), puis les cumuls sont réduits de moitié ; 50 cumuls max (excédent dissipé après le coup). Le DoT ignore 20 % de DÉF. Les cibles adjacentes subissent en plus 180 % de l'ATQ en DoT de vent. Arcanes compte comme Faille du vent, Saignement, Brûlure et Stupéfaction (niv. 10/10 ; 3 niv. de plus avec E3).",
-      "sim": "ajoutArcanes() : cumuls g.arcanes (par ennemi en mode rencontre), DoT 240 % + 12 % × cumuls, def_ign 0,2, 180 % ATQ sur les bras gauche et droit, cumuls ÷ 2 (min 1) sauf Épiphanie, plafond 50 appliqué après le coup. +1 cumul (65 %, avec chance d'application et RÉS aux effets du boss) à chaque autre instance de DoT (l. 1726).",
-      "statut": "approche",
-      "note": "Arcanes n'est pas compté comme les quatre malus de DoT pour les persos qui y réagissent, sauf le cas de l'E1 du vent. L'arrondi de la division par 2 (floor) et le fait que le DoT d'Arcanes lui-même donne ou non un cumul : non trouvés.",
+      "sim": "ajoutArcanes / dotFrappe : 240 % + 12 % × cumuls, DÉF −20 % ; tout DGT « DOT », Arcanes et éclats compris, a 65 % de chances d'ajouter 1 cumul ; excédent > 50 dissipé après le tic ou l'explosion ; éclats de 180 % aux voisins (vrais DoT : zone de Hysilens déclenchée), puis cumuls ÷ 2 hors Épiphanie.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-23 (1.169.0) : MAvatar_Advanced_BlackSwan_00_DOT, M_Advanced_BlackSwan_P01_ListenAddPoison_SubOnEnemy. Reste : un cumul unique non renouvelé tomberait à 0 (ceil), le simulateur garde 1.",
       "source": "texte du jeu + AvatarSkillConfig 130704",
       "params": [
         {

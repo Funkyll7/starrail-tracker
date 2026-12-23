@@ -2167,7 +2167,7 @@ export class Battle {
     const e1 = E(this.get("hysilens"), 1) ? PJ(this.get("hysilens"), "e1.valeur", 1.16) : 1; // Hysilens E1 : DoT des alliés ×1,16
     this.hit(src, base, d.elem, [[cible, 1, 0]], { kind: "dot", attack: false, dot: true, dmg_bonus: bonus, vuln_add: vulnDot, def_ign: d.ign ? d.ign(this, d) : 0, extra_mult: d.rupture ? 1 : e1, rupture: !!d.rupture });
     // Talent de Cygne noir : chaque instance de DoT a 65 % de chances d'ajouter 1 Arcane (à cette cible).
-    if (this.has("blackswan") && !d.arc) { const c = this.enc ? cible : d.cible || "boss"; if (appliqueSi(this, this.get("blackswan"), 0.65, c)) ajoutArcanes(this, 1, [c]); } // chance de base
+    if (this.has("blackswan") && (!d.arc || (this.enc && this.get("blackswan").renforce))) { const c = this.enc ? cible : d.cible || "boss"; if (appliqueSi(this, this.get("blackswan"), 0.65, c)) ajoutArcanes(this, 1, [c]); } // chance de base
     // Zone de Hysilens : chaque DoT subi par un ennemi de la zone → 80 % ATQ de DoT physique sur lui,
     // 8 fois au plus par cible entre deux remises à zéro (début de son tour, ou attaque d'un allié).
     const hy = this.get("hysilens");
@@ -2188,6 +2188,7 @@ export class Battle {
     for (const d of Object.values(this.dots)) {
       if (cible && (this.enc ? d.ennemi !== e : (d.cible || "boss") !== cible)) continue;
       this.dotFrappe(d, fraction);
+      if (d.arc && this.enc && d.src.renforce) d.n = Math.min(50, d.n || 0); // OnCustomEvent : l'excédent se dissipe aussi après une explosion
     }
   }
 
@@ -4629,7 +4630,11 @@ function ajoutArcanes(s, n, cibles = ["boss"]) {
             // 180 % ATQ aux ennemis adjacents.
             const v = b.enc.vivants();
             const i = v.indexOf(d.ennemi);
-            for (const x of [v[i - 1], v[i + 1]]) if (x && i >= 0) b.hit(bs, bs.atk * PJ(bs, "talent.mult2", nv(bs, 1.8, "Talent")), "wind", [[x, 1, 0]], { kind: "dot", attack: false, dot: true, def_ign: 0.2, dmg_bonus: (b.g.dotBonus || 0) + dotPersoDe(bs), vuln_add: (b.g.kafkaE1 > 0 ? 0.3 : 0) + (b.g.dotVuln > 0 ? 0.3 : 0) + (b.g.vulnDotLc || 0), extra_mult: E(b.get("hysilens"), 1) ? 1.16 : 1 });
+            // Version renforcée (MAvatar_Advanced_BlackSwan_00_DOT) : éclats de type « DOT », donc comme tout DGT sur la durée ils peuvent ajouter
+            // 1 Arcane au voisin et déclenchent la zone de Hysilens ; DÉF ignorée (20 %) seulement si le voisin porte Arcanes (OnBeforeBeingHitAll).
+            if (bs.renforce) {
+              if (i >= 0) for (const x of [v[i - 1], v[i + 1]]) if (x) b.dotFrappe({ src: bs, elem: "wind", ennemi: x, cible: x, mult: PJ(bs, "talent.mult2", nv(bs, 1.8, "Talent")), ign: () => (b.dots[`arcanes#${x.id}`] ? 0.2 : 0) }, 1);
+            } else for (const x of [v[i - 1], v[i + 1]]) if (x && i >= 0) b.hit(bs, bs.atk * PJ(bs, "talent.mult2", nv(bs, 1.8, "Talent")), "wind", [[x, 1, 0]], { kind: "dot", attack: false, dot: true, def_ign: 0.2, dmg_bonus: (b.g.dotBonus || 0) + dotPersoDe(bs), vuln_add: (b.g.kafkaE1 > 0 ? 0.3 : 0) + (b.g.dotVuln > 0 ? 0.3 : 0) + (b.g.vulnDotLc || 0), extra_mult: E(b.get("hysilens"), 1) ? 1.16 : 1 });
             d.n = Math.min(50, d.n || 0);
             if (!(d.ennemi.epi > 0)) d.n = Math.max(1, Math.floor(d.n / 2));
           },
