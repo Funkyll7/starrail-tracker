@@ -202,6 +202,12 @@
    "mode": "chaos",
    "constat": "1.117.1, F = 1 : 3 / 2 / 9 cycles (réel 2 / 3 / 7), 48 graines ; F = 1,1 : 3 / 2 / 8. Arbitrage, Fiction, Ombre et Chevalier inchangés.",
    "reste": "Phaénon : 9 cycles pour 7 sans facteur."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "1.118.0, F = 1, 12 graines : Ombre nœud 1 (Aha) 3 746 points pour 3 752 en jeu (3 582 avant) ; Fiction Louve 36 766 pour 40 000 (35 334 avant) ; Arbitrage I 2 cycles (3 avant) ; Roi 4 cycles en médiane (réel 2) ; Chaos, Castorice, Achéron, Arbitrage II-III et Chevalier inchangés.",
+   "reste": "Roi, Phaénon (9 pour 7, Arbitrage III perdu), Castorice et Achéron en Fiction."
   }
  ],
  "runsReelles": [

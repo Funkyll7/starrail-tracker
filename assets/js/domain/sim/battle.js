@@ -9843,7 +9843,7 @@ function T(u, n) {
 const TYPES_GENERIQUES = new Set(["defIgnUlt", "defIgnSkill", "defIgnBasic", "defIgnFua", "defIgnDot", "defIgnElation", "defIgnRupture", "atkPct", "hpPct", "defPct", "spdPct", "brkPct", "errPct", "ehr", "elation", "defIgn", "resPen", "vuln", "dmgUlt", "dmgSkill", "dmgBasic", "dmgFua", "dmgDot", "dmgElation", "dmgRupture"]);
 const PID_ELATION = { perle: 104, yaoguang: 116, mcelation: 120, sparxie: 144, evanescia: 146, avw: 156, sw999: 999, aion: 1000 };
 const plMult = (p) => 1 + (5 * Math.max(0, p)) / (Math.max(0, p) + 240);
-const ALEA = (s) => [[cibleAlea(s), 1, 0]];
+const ALEA = (s, tg = 0) => [[cibleAlea(s), 1, tg]];
 const PARTAGE = (tg = 0) => [["boss", 1 / 3, tg], ["L", 1 / 3, tg], ["R", 1 / 3, tg]];
 const nbElation = (s) => (s.elation ? s.elation.length : 0);
 
@@ -10304,7 +10304,7 @@ KITS.sparxie = {
       const cb = cbTotal(a);
       if (cb > 0) {
         hitEla(s, a, PJ(a, "talent.mult", nv(a, 0.4, "Talent")), "fire", [["boss", 1, 0], ["L", 0.5, 0], ["R", 0.5, 0]], cb);
-        for (let i = 0; i < k; i++) hitEla(s, a, PJ(a, "talent.mult2", nv(a, 0.2, "Talent")), "fire", ALEA(s), cb);
+        for (let i = 0; i < k; i++) hitEla(s, a, PJ(a, "talent.mult2", nv(a, 0.2, "Talent")), "fire", ALEA(s, 5), cb); // robustesse 5 par rebond (Avatar_Sparxie_00_Skill11_Phase02 : StanceValue 15)
       }
       s.gain(a, PJ(a, "atq-renforcee.energie", 40));
       a.lastBasic = true;
@@ -10320,7 +10320,7 @@ KITS.sparxie = {
     hitEla(s, a, PJ(a, "comicomp.mult", 0.5) * f, "fire", AOE(PJ(a, "comicomp.robustesse", 6)), P, { attack: true }); // texte du jeu : multiplicateur du niveau max 10 (la fiche du jeu donne le niveau 1, moitié moindre) ; robustesse 6 et énergie +5 (AvatarSkillConfig 150120)
     s.gain(a, PJ(a, "comicomp.energie", 5));
     const n = PJ(a, "comicomp.instances", 20) + (E(a, 6) ? Math.min(PJ(a, "e6.cumuls", 40), Math.floor(P)) : 0);
-    for (let i = 0; i < n; i++) hitEla(s, a, PJ(a, "comicomp.mult2", 0.25) * f, "fire", ALEA(s), P);
+    for (let i = 0; i < n; i++) hitEla(s, a, PJ(a, "comicomp.mult2", 0.25) * f, "fire", ALEA(s, 5 / 3), P); // robustesse 1,67 par rebond (AvatarSkillConfig 150120 : ShowStanceList [5, 20, 0])
     a.frisson += PJ(a, "comicomp.frisson", 2);
   },
 };
@@ -10601,7 +10601,7 @@ function swScore(s, a, n) {
 }
 function swButin(s, a, P = null) {
   const cb = P ?? cbTotal(a); // technique : Butin à 99 Banger (texte du jeu)
-  const d = hitEla(s, a, PJ(a, "ult.mult", nv(a, 0.9, "Ultra")), "imag", PARTAGE(), cb, { reparti: true }) || 0;
+  const d = hitEla(s, a, PJ(a, "ult.mult", nv(a, 0.9, "Ultra")), "imag", PARTAGE(10), cb, { reparti: true }) || 0; // robustesse 10 à chaque ennemi (AvatarSkillConfig 150610 / 150612 / 150618 : ShowStanceList [0, 30, 0])
   const r = s.rand();
   if (r < 1 / 3) s.pool -= 0.2 * d;
   else if (r < 2 / 3) s.gagnePC(2);
@@ -10642,9 +10642,11 @@ KITS.sw999 = {
       const o = cb > 0 ? { kind: "basic", elation: cb, renforce: true, extra_mult: f } : { kind: "basic", extra_mult: f };
       const base = (m) => (cb > 0 ? NIV80_ELATION * m : a.atk * m);
       const m = PJ(a, "atq-renforcee.mult", nv(a, 2.4, "Normal"));
-      s.hit(a, base(m / 3), "imag", AOE(10), { ...o, reparti: true }); // répartis entre les ennemis présents (mode rencontre)
+      // Robustesse (affichage 50, AvatarSkillConfig 150608) : 10 partagés entre les 100 rebonds (Skill11_Shoot_Stance), 10 à chaque ennemi par Butin, 10 au coup final.
+      const nEnn = s.enc ? Math.max(1, s.enc.champ.filter((x) => x.alive && !x.intouchable).length) : 3;
+      s.hit(a, base(m / 3), "imag", AOE(10 / nEnn), { ...o, reparti: true }); // répartis entre les ennemis présents (mode rencontre)
       for (let i = 0; i < 3; i++) swButin(s, a);
-      s.hit(a, base(PJ(a, "atq-renforcee.mult2", nv(a, 1, "Normal")) / 3), "imag", AOE(5), { ...o, attack: false, reparti: true });
+      s.hit(a, base(PJ(a, "atq-renforcee.mult2", nv(a, 1, "Normal")) / 3), "imag", AOE(10), { ...o, attack: false, reparti: true });
       a.renf -= 1;
       if (a.renf <= 0) {
         a.mvp = false;
@@ -10671,7 +10673,7 @@ KITS.sw999 = {
   elation(s, a, P) {
     const P5 = a.mvp && E(a, 4) ? 5 * P : P; // E4 : Panache comptabilisé ×5 pour Honkai Impact (comicompétence en MVP)
     if (a.mvp) {
-      for (let i = 0; i < 6; i++) hitEla(s, a, PJ(a, "comicomp.mult", 0.9), "imag", ALEA(s), P5, { attack: i === 0 }); // texte du jeu : multiplicateur du niveau max 10 (la fiche du jeu donne le niveau 1, moitié moindre)
+      for (let i = 0; i < 6; i++) hitEla(s, a, PJ(a, "comicomp.mult", 0.9), "imag", ALEA(s, 10), P5, { attack: i === 0 }); // texte du jeu : multiplicateur du niveau max 10 (la fiche du jeu donne le niveau 1, moitié moindre)
       a.chance = 1;
     } else {
       swScore(s, a, PJ(a, "comicomp.valeur", 15));
@@ -10768,10 +10770,11 @@ KITS.avw = {
     // robustesse : 30 / 60 sur tous (affichage 10 / 20 pour Au pari d'un bel été, AvatarSkillConfig 151320 / 151321) ; énergie +5
     hitEla(s, a, PJ(a, "comicomp.mult", 0.6), "quantum", AOE(pari ? PJ(a, "comicomp.robustesse2", 20) : PJ(a, "comicomp.robustesse", 10)), P, o); // texte du jeu : multiplicateur du niveau max 10 (la fiche du jeu donne le niveau 1, moitié moindre)
     s.gain(a, PJ(a, "comicomp.energie", 5));
-    for (let i = 0; i < PJ(a, "comicomp.instances", 10); i++) hitEla(s, a, PJ(a, "comicomp.mult2", 0.18), "quantum", ALEA(s), P, { kind: o.kind });
+    const rob = pari ? 5 : 10 / 3; // robustesse par rebond (Avatar_AventurineW_00_ElationSkill, AvatarSkillConfig 151320 / 151321 : ShowStanceList [10, …] / [15, …])
+    for (let i = 0; i < PJ(a, "comicomp.instances", 10); i++) hitEla(s, a, PJ(a, "comicomp.mult2", 0.18), "quantum", ALEA(s, rob), P, { kind: o.kind });
     if (pari) {
       const n = Math.floor(a.ferveur);
-      for (let i = 0; i < n; i++) hitEla(s, a, PJ(a, "comicomp.mult3", 0.21), "quantum", ALEA(s), P, { kind: o.kind });
+      for (let i = 0; i < n; i++) hitEla(s, a, PJ(a, "comicomp.mult3", 0.21), "quantum", ALEA(s, rob), P, { kind: o.kind });
       if (s.enAha) {
         a.ferveur = 0;
         a.prochain = PJ(a, "talent.seuil", 10);
@@ -11910,6 +11913,7 @@ class Rencontre {
       // l'Allégresse ; ×2 supposé avant).
       e.hp = Math.max(0, e.hp - 2 * d);
       e.max = Math.max(1, e.max - d * (ela ? 4 : 1));
+      e.hp = Math.min(e.hp, e.max); // les PV ne dépassent jamais les PV max : avec l'Allégresse, PV / 4 de DGT suffisent (formule ci-dessus)
       if (e.hp <= 0 && e.vorace.regle.repetees && e.max > e.vorace.regle.seuil * e.maxVorace0 && (e.releves || 1) < (e.vorace.regle.relevesMax || 99)) {
         e.releves = (e.releves || 1) + 1; // le premier retour compte (StageMonsterInvasionParam : 3 retours max aux niveaux 3-4)
         e.hp = e.max; // nouvelle résurrection (niveaux 3 et 4)

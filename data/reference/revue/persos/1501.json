@@ -1,387 +1,387 @@
 {
-  "id": "1501",
-  "nom": "Sparxie",
-  "cleSim": "sparxie",
-  "maj": "2026-12-15",
-  "resume": "Allégresse de feu qui enchaîne jusqu'à 20 Pêche aux vues dans un tour puis un Détonateur de victoire, et gonfle le Panache de toute l'équipe (DGT CRIT, PÉN). Modélisation très complète ; corrigé : robustesse de l'ATQ renforcée et de la comicompétence, énergie de la comicompétence.",
-  "capacites": [
+ "id": "1501",
+ "nom": "Sparxie",
+ "cleSim": "sparxie",
+ "maj": "2026-12-15",
+ "resume": "Allégresse de feu qui enchaîne jusqu'à 20 Pêche aux vues dans un tour puis un Détonateur de victoire, et gonfle le Panache de toute l'équipe (DGT CRIT, PÉN). Modélisation très complète ; corrigé : robustesse de l'ATQ renforcée et de la comicompétence, énergie de la comicompétence.",
+ "capacites": [
+  {
+   "cle": "atq",
+   "groupe": "Compétences",
+   "titre": "ATQ normale — La mèche n'a pas pris ?",
+   "jeu": "Inflige 100 % de l'ATQ (niveau 6) à un ennemi. Énergie +20, robustesse 30 (affichée 10). +1 point de compétence.",
+   "sim": "Sans Pêche aux vues possible (aucun PC / Frisson en plus du dernier PC) : hit(ATQ × 1, robustesse 10), +1 PC, énergie +20.",
+   "statut": "exact",
+   "source": "AvatarSkillConfig 150101",
+   "params": [
     {
-      "cle": "atq",
-      "groupe": "Compétences",
-      "titre": "ATQ normale — La mèche n'a pas pris ?",
-      "jeu": "Inflige 100 % de l'ATQ (niveau 6) à un ennemi. Énergie +20, robustesse 30 (affichée 10). +1 point de compétence.",
-      "sim": "Sans Pêche aux vues possible (aucun PC / Frisson en plus du dernier PC) : hit(ATQ × 1, robustesse 10), +1 PC, énergie +20.",
-      "statut": "exact",
-      "source": "AvatarSkillConfig 150101",
-      "params": [
-        {
-          "cle": "atq.mult",
-          "lib": "Multiplicateur",
-          "defaut": 1.0,
-          "unite": "× ATQ"
-        },
-        {
-          "cle": "atq.energie",
-          "lib": "Énergie gagnée",
-          "defaut": 20,
-          "unite": "énergie"
-        },
-        {
-          "cle": "atq.robustesse",
-          "lib": "Robustesse retirée",
-          "defaut": 10,
-          "unite": "robustesse"
-        }
-      ]
+     "cle": "atq.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1.0,
+     "unite": "× ATQ"
     },
     {
-      "cle": "comp",
-      "groupe": "Compétences",
-      "titre": "Compétence — Faites de la place !",
-      "jeu": "Lance un stream : l'ATQ normale devient Détonateur de victoire et Pêche aux vues se déclenche 1 fois. Pendant le stream, Pêche aux vues peut se déclencher jusqu'à 20 fois. N'est pas considérée comme une compétence.",
-      "sim": "Le tour de Sparxie enchaîne tout en une action : boucle qui consomme 1 Frisson ou 1 PC par Pêche aux vues (jusqu'à 20, tant qu'il reste un PC au-delà du dernier ; consommer un Frisson = consommer un PC, E2 : +10 % DGT CRIT par Frisson, 4 cumuls max, 2 tours). Chaque déclenchement : 50 % Hilaropulence (+2 Panache, +2 PC), sinon Embrumarrade (+1 Panache). Puis Détonateur de victoire.",
-      "statut": "approche",
-      "note": "Le jeu ne dit pas que la compétence consomme un PC ; le simulateur consomme PC / Frisson à chaque déclenchement (hypothèse documentée dans le commentaire du kit). Hilaropulence / Embrumarrade supposés 50 / 50 (le texte dit « aléatoirement »).",
-      "source": "texte du jeu",
-      "params": [
-        {
-          "cle": "comp.cumuls",
-          "lib": "Déclenchements maximum de Pêche aux vues",
-          "defaut": 20,
-          "unite": "fois"
-        },
-        {
-          "cle": "comp.chance",
-          "lib": "Chance de Hilaropulence",
-          "defaut": 0.5,
-          "unite": "proba (1 = 100 %)"
-        },
-        {
-          "cle": "comp.mult",
-          "lib": "Bonus de Détonateur par Pêche (cible)",
-          "defaut": 0.2,
-          "unite": "× ATQ"
-        },
-        {
-          "cle": "comp.mult2",
-          "lib": "Bonus de Détonateur par Pêche (adjacents)",
-          "defaut": 0.1,
-          "unite": "× ATQ"
-        }
-      ]
+     "cle": "atq.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 20,
+     "unite": "énergie"
     },
     {
-      "cle": "atq-renforcee",
-      "groupe": "Compétences",
-      "titre": "ATQ renforcée — Détonateur de victoire",
-      "jeu": "Termine le stream : 100 % de l'ATQ à un ennemi et 50 % aux adjacents (niveau 6), +20 % / +10 % par Pêche aux vues. Énergie +40, robustesse 30 sur la cible et 15 sur les adjacents (affichage 10 / 5).",
-      "sim": "hit(ATQ × (1 + 0,2 × k), cible 100 %, adjacents (0,5 + 0,1 k) / (1 + 0,2 k)), robustesse 10 / 5 / 5, énergie +40.",
-      "statut": "exact",
-      "note": "Corrigé le 2026-12-15 : robustesse 20 / 10 / 10 → 10 / 5 / 5 (AvatarSkillConfig 150108 : ShowStanceList 30 / 0 / 15, affichage 10).",
-      "source": "AvatarSkillConfig 150108",
-      "params": [
-        {
-          "cle": "atq-renforcee.mult",
-          "lib": "Multiplicateur de base (cible)",
-          "defaut": 1.0,
-          "unite": "× ATQ"
-        },
-        {
-          "cle": "atq-renforcee.mult2",
-          "lib": "Multiplicateur de base (adjacents)",
-          "defaut": 0.5,
-          "unite": "× ATQ"
-        },
-        {
-          "cle": "atq-renforcee.energie",
-          "lib": "Énergie gagnée",
-          "defaut": 40,
-          "unite": "énergie"
-        },
-        {
-          "cle": "atq-renforcee.robustesse",
-          "lib": "Robustesse retirée (cible)",
-          "defaut": 10,
-          "unite": "robustesse"
-        }
-      ]
-    },
-    {
-      "cle": "ult",
-      "groupe": "Compétences",
-      "titre": "Ultime — Collab de légende",
-      "jeu": "Accorde 2 Panache. Inflige (0,6 × Allégresse + 50 %) de l'ATQ à tous les ennemis (niveau 10). Énergie max 160, robustesse 60 (affichage 20).",
-      "sim": "gainPanache(2 + A4 + E4) ; hit(ATQ × (0,6 × Allégresse + 0,5), AOE robustesse 20) ; énergie remise à 5 ; Moment d'Aha non déclenché ici.",
-      "statut": "exact",
-      "source": "AvatarSkillConfig 150103",
-      "params": [
-        {
-          "cle": "ult.mult",
-          "lib": "Part fixe du multiplicateur",
-          "defaut": 0.5,
-          "unite": "× ATQ"
-        },
-        {
-          "cle": "ult.mult2",
-          "lib": "Part par point d'Allégresse (1 = 100 %)",
-          "defaut": 0.6,
-          "unite": "× ATQ"
-        },
-        {
-          "cle": "ult.cumuls",
-          "lib": "Panache gagné",
-          "defaut": 2,
-          "unite": "cumuls"
-        },
-        {
-          "cle": "ult.robustesse",
-          "lib": "Robustesse retirée (tous)",
-          "defaut": 20,
-          "unite": "robustesse"
-        }
-      ]
-    },
-    {
-      "cle": "talent",
-      "groupe": "Compétences",
-      "titre": "Talent — Maîtresse des étincelles (Banger absolu)",
-      "jeu": "Sous Banger absolu : l'ATQ renforcée inflige 40 % de comidégâts de feu à la cible et 20 % aux adjacents ; chaque Pêche aux vues ajoute 1 instance de 20 % sur un ennemi attaqué aléatoire. L'ultime inflige 48 % de comidégâts sur tous.",
-      "sim": "Si le Banger (cbTotal) > 0 : hitEla(0,4, cible / 0,2 adjacents) + k × hitEla(0,2, aléatoire) après le Détonateur ; après l'ultime hitEla(0,48, tous, robustesse 0).",
-      "statut": "exact",
-      "source": "texte du jeu",
-      "params": [
-        {
-          "cle": "talent.mult",
-          "lib": "Comidégâts de l'ATQ renforcée (cible)",
-          "defaut": 0.4,
-          "unite": "× comidégâts"
-        },
-        {
-          "cle": "talent.mult2",
-          "lib": "Comidégâts par Pêche aux vues",
-          "defaut": 0.2,
-          "unite": "× comidégâts"
-        },
-        {
-          "cle": "talent.mult3",
-          "lib": "Comidégâts de l'ultime (tous)",
-          "defaut": 0.48,
-          "unite": "× comidégâts"
-        }
-      ]
-    },
-    {
-      "cle": "comicomp",
-      "groupe": "Compétences",
-      "titre": "Comicompétence — Retour sur scène acclamé !",
-      "jeu": "25 % de comidégâts de feu à tous les ennemis (niveau 1, 50 % au niveau 10) et 20 instances de 12,5 % (25 % au niveau 10) sur un ennemi aléatoire. +2 Frisson. Énergie +5, robustesse 20 (affichage 6).",
-      "sim": "hitEla(0,5 × f, AOE robustesse 6, attaque) ; énergie +5 ; 20 (+ min(40, Panache) à E6) instances ALEA de 0,25 × f ; Frisson +2. f = 2,2 si Ascension.",
-      "statut": "exact",
-      "note": "Corrigé le 2026-12-15 : énergie +5 ajoutée (SPBase 5) et robustesse 10 → 6 (StanceDamageDisplay 6). Multiplicateurs du niveau 10 (la fiche du jeu donne le niveau 1).",
-      "source": "AvatarSkillConfig 150120",
-      "params": [
-        {
-          "cle": "comicomp.mult",
-          "lib": "Comidégâts du 1er coup (tous)",
-          "defaut": 0.5,
-          "unite": "× comidégâts"
-        },
-        {
-          "cle": "comicomp.mult2",
-          "lib": "Comidégâts de chaque instance",
-          "defaut": 0.25,
-          "unite": "× comidégâts"
-        },
-        {
-          "cle": "comicomp.instances",
-          "lib": "Nombre d'instances",
-          "defaut": 20,
-          "unite": "instances"
-        },
-        {
-          "cle": "comicomp.energie",
-          "lib": "Énergie gagnée",
-          "defaut": 5,
-          "unite": "énergie"
-        },
-        {
-          "cle": "comicomp.frisson",
-          "lib": "Frisson gagné",
-          "defaut": 2,
-          "unite": "Frisson"
-        },
-        {
-          "cle": "comicomp.robustesse",
-          "lib": "Robustesse retirée (tous)",
-          "defaut": 6,
-          "unite": "robustesse"
-        }
-      ]
-    },
-    {
-      "cle": "technique",
-      "groupe": "Compétences",
-      "titre": "Technique — Monétisation du flux",
-      "jeu": "Bannit les ennemis de la zone 10 s. Engager le combat après les avoir attaqués : 50 % de l'ATQ à tous les ennemis et 2 PC à l'équipe.",
-      "sim": "TECHNIQUES.sparxie : techDgt(ATQ × 0,5, TOUT) + 2 PC.",
-      "statut": "exact",
-      "note": "Robustesse de la technique 20 simulée (TOUT par défaut), valeur du jeu non trouvée.",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "a2",
-      "groupe": "Traces",
-      "titre": "A2 — Dédicaces avec panache !",
-      "jeu": "Si l'ATQ dépasse 2000 : Allégresse +5 % par 100 d'ATQ en excès, 80 % max.",
-      "sim": "allegresse() : +0,05 × floor((ATQ − 2000) / 100), plafond 0,8.",
-      "statut": "exact",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "a4",
-      "groupe": "Traces",
-      "titre": "A4 — Kaléidoscope de personnages !",
-      "jeu": "Avec 1 / 2 / 3+ persos de l'Allégresse, l'ultime accorde 2 / 4 / 8 Panache et 1 / 1 / 4 Frisson en plus.",
-      "sim": "sparxieUlt : [0,2,4,8][n] Panache et [0,1,1,4][n] Frisson, n = min(3, nombre de persos de l'Allégresse).",
-      "statut": "exact",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "a6",
-      "groupe": "Traces",
-      "titre": "A6 — Nuancier de l'imposture !",
-      "jeu": "+8 % de DGT CRIT à tous les alliés par Panache, 80 % max.",
-      "sim": "modsAllegresse : cd += min(0,8, 0,08 × Panache) pour tout comidégât et attaque alliée prise en compte.",
-      "statut": "exact",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "mineures",
-      "groupe": "Traces",
-      "titre": "Traces mineures (10 nœuds)",
-      "jeu": "Bonus de comidégâts +28 %, TAUX CRIT +12 %, DGT CRIT +13,3 % au total (traces-jeu).",
-      "sim": "Les stats viennent de la fiche de profil (profils.js) : Allégresse 28 % de base, CRIT dans le profil.",
-      "statut": "info",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "e1",
-      "groupe": "Eidolons",
-      "titre": "E1 — #TopTendance #CestQui?",
-      "jeu": "Fin du Moment d'Aha : +5 Panache. Par Panache, PÉN de RÉS tous types +1,5 % à tous les alliés, 15 % max.",
-      "sim": "modsAllegresse : pen += min(0,15, 0,015 × Panache) ; ahaInstant : gainPanache(5) hors tour supplémentaire d'Aha.",
-      "statut": "exact",
-      "source": "texte du jeu",
-      "params": [
-        {
-          "cle": "e1.cumuls",
-          "lib": "Panache gagné à la fin du Moment d'Aha",
-          "defaut": 5,
-          "unite": "cumuls"
-        }
-      ]
-    },
-    {
-      "cle": "e2",
-      "groupe": "Eidolons",
-      "titre": "E2 — #LesVraisSavent",
-      "jeu": "Fin du Moment d'Aha : 1 tour supplémentaire et +2 Frisson. Par Frisson consommé : DGT CRIT +10 % 2 tours, 4 cumuls max.",
-      "sim": "ahaInstant : frisson += 2 et tourSup(Sparxie) ; la boucle de la compétence : frCd +1 (4 max, 2 tours) ; modsAllegresse : cd += 0,1 × frCd.",
-      "statut": "exact",
-      "source": "texte du jeu",
-      "params": [
-        {
-          "cle": "e2.duree",
-          "lib": "Durée du bonus de DGT CRIT",
-          "defaut": 2,
-          "unite": "tours"
-        }
-      ]
-    },
-    {
-      "cle": "e3",
-      "groupe": "Eidolons",
-      "titre": "E3 — #LienHypercœur",
-      "jeu": "Compétence +2 (15 max), ATQ normale +1 (10 max), comicompétence +1 (15 max).",
-      "sim": "niveaux-comp.js : niveaux de talent augmentés par E3 pris en compte par nv().",
-      "statut": "exact",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "e4",
-      "groupe": "Eidolons",
-      "titre": "E4 — #Imprenable",
-      "jeu": "Lancer l'ultime : +5 Panache et Allégresse +36 % 3 tours.",
-      "sim": "sparxieUlt : +5 Panache, buffs.spE4 = 3 ; allegresse() +0,36 tant que buffs.spE4 > 0.",
-      "statut": "exact",
-      "source": "texte du jeu",
-      "params": [
-        {
-          "cle": "e4.cumuls",
-          "lib": "Panache bonus",
-          "defaut": 5,
-          "unite": "cumuls"
-        },
-        {
-          "cle": "e4.duree",
-          "lib": "Durée",
-          "defaut": 3,
-          "unite": "tours"
-        }
-      ]
-    },
-    {
-      "cle": "e5",
-      "groupe": "Eidolons",
-      "titre": "E5 — #QueDuPositif",
-      "jeu": "Ultime +2 (15), talent +2 (15), comicompétence +1 (15).",
-      "sim": "niveaux-comp.js (E5).",
-      "statut": "exact",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "e6",
-      "groupe": "Eidolons",
-      "titre": "E6 — #MoiEnÉditionLimitée",
-      "jeu": "PÉN de RÉS tous types +20 %. Par Panache comptabilisé, la comicompétence inflige 1 instance de plus, 40 max.",
-      "sim": "make : resPen += 0,2 ; elation : + min(40, floor(Panache)) instances.",
-      "statut": "exact",
-      "source": "texte du jeu",
-      "params": [
-        {
-          "cle": "e6.cumuls",
-          "lib": "Instances supplémentaires maximum",
-          "defaut": 40,
-          "unite": "instances"
-        }
-      ]
-    },
-    {
-      "cle": "energie",
-      "groupe": "Particularités",
-      "titre": "Énergie",
-      "jeu": "Énergie max 160. +20 ATQ normale, +40 ATQ renforcée, +5 comicompétence, 5 après l'ultime.",
-      "sim": "energy départ 80, ecost 160 ; gains listés ci-dessus.",
-      "statut": "exact",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "vitesse",
-      "groupe": "Particularités",
-      "titre": "VIT de base",
-      "jeu": "107.",
-      "sim": "DEFAUTS / VIT de base 107 (battle.js, table des VIT).",
-      "statut": "exact",
-      "source": "texte du jeu"
-    },
-    {
-      "cle": "frisson",
-      "groupe": "Particularités",
-      "titre": "Frisson",
-      "jeu": "Points de Frisson : consommer un Frisson équivaut à consommer un PC ; la comicompétence en donne 2, l'ultime (A4) 1 à 4, E2 2.",
-      "sim": "a.frisson, consommé en priorité par la boucle de la compétence.",
-      "statut": "exact",
-      "source": "texte du jeu"
+     "cle": "atq.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 10,
+     "unite": "robustesse"
     }
-  ]
+   ]
+  },
+  {
+   "cle": "comp",
+   "groupe": "Compétences",
+   "titre": "Compétence — Faites de la place !",
+   "jeu": "Lance un stream : l'ATQ normale devient Détonateur de victoire et Pêche aux vues se déclenche 1 fois. Pendant le stream, Pêche aux vues peut se déclencher jusqu'à 20 fois. N'est pas considérée comme une compétence.",
+   "sim": "Le tour de Sparxie enchaîne tout en une action : boucle qui consomme 1 Frisson ou 1 PC par Pêche aux vues (jusqu'à 20, tant qu'il reste un PC au-delà du dernier ; consommer un Frisson = consommer un PC, E2 : +10 % DGT CRIT par Frisson, 4 cumuls max, 2 tours). Chaque déclenchement : 50 % Hilaropulence (+2 Panache, +2 PC), sinon Embrumarrade (+1 Panache). Puis Détonateur de victoire.",
+   "statut": "approche",
+   "note": "Le jeu ne dit pas que la compétence consomme un PC ; le simulateur consomme PC / Frisson à chaque déclenchement (hypothèse documentée dans le commentaire du kit). Hilaropulence / Embrumarrade supposés 50 / 50 (le texte dit « aléatoirement »).",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "comp.cumuls",
+     "lib": "Déclenchements maximum de Pêche aux vues",
+     "defaut": 20,
+     "unite": "fois"
+    },
+    {
+     "cle": "comp.chance",
+     "lib": "Chance de Hilaropulence",
+     "defaut": 0.5,
+     "unite": "proba (1 = 100 %)"
+    },
+    {
+     "cle": "comp.mult",
+     "lib": "Bonus de Détonateur par Pêche (cible)",
+     "defaut": 0.2,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "comp.mult2",
+     "lib": "Bonus de Détonateur par Pêche (adjacents)",
+     "defaut": 0.1,
+     "unite": "× ATQ"
+    }
+   ]
+  },
+  {
+   "cle": "atq-renforcee",
+   "groupe": "Compétences",
+   "titre": "ATQ renforcée — Détonateur de victoire",
+   "jeu": "Termine le stream : 100 % de l'ATQ à un ennemi et 50 % aux adjacents (niveau 6), +20 % / +10 % par Pêche aux vues. Énergie +40, robustesse 30 sur la cible et 15 sur les adjacents (affichage 10 / 5).",
+   "sim": "hit(ATQ × (1 + 0,2 × k), cible 100 %, adjacents (0,5 + 0,1 k) / (1 + 0,2 k)), robustesse 10 / 5 / 5, énergie +40. 1.118.0 : robustesse 5 par rebond (Avatar_Sparxie_00_Skill11_Phase02, StanceValue 15).",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : robustesse 20 / 10 / 10 → 10 / 5 / 5 (AvatarSkillConfig 150108 : ShowStanceList 30 / 0 / 15, affichage 10).",
+   "source": "AvatarSkillConfig 150108",
+   "params": [
+    {
+     "cle": "atq-renforcee.mult",
+     "lib": "Multiplicateur de base (cible)",
+     "defaut": 1.0,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "atq-renforcee.mult2",
+     "lib": "Multiplicateur de base (adjacents)",
+     "defaut": 0.5,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "atq-renforcee.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 40,
+     "unite": "énergie"
+    },
+    {
+     "cle": "atq-renforcee.robustesse",
+     "lib": "Robustesse retirée (cible)",
+     "defaut": 10,
+     "unite": "robustesse"
+    }
+   ]
+  },
+  {
+   "cle": "ult",
+   "groupe": "Compétences",
+   "titre": "Ultime — Collab de légende",
+   "jeu": "Accorde 2 Panache. Inflige (0,6 × Allégresse + 50 %) de l'ATQ à tous les ennemis (niveau 10). Énergie max 160, robustesse 60 (affichage 20).",
+   "sim": "gainPanache(2 + A4 + E4) ; hit(ATQ × (0,6 × Allégresse + 0,5), AOE robustesse 20) ; énergie remise à 5 ; Moment d'Aha non déclenché ici.",
+   "statut": "exact",
+   "source": "AvatarSkillConfig 150103",
+   "params": [
+    {
+     "cle": "ult.mult",
+     "lib": "Part fixe du multiplicateur",
+     "defaut": 0.5,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "ult.mult2",
+     "lib": "Part par point d'Allégresse (1 = 100 %)",
+     "defaut": 0.6,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "ult.cumuls",
+     "lib": "Panache gagné",
+     "defaut": 2,
+     "unite": "cumuls"
+    },
+    {
+     "cle": "ult.robustesse",
+     "lib": "Robustesse retirée (tous)",
+     "defaut": 20,
+     "unite": "robustesse"
+    }
+   ]
+  },
+  {
+   "cle": "talent",
+   "groupe": "Compétences",
+   "titre": "Talent — Maîtresse des étincelles (Banger absolu)",
+   "jeu": "Sous Banger absolu : l'ATQ renforcée inflige 40 % de comidégâts de feu à la cible et 20 % aux adjacents ; chaque Pêche aux vues ajoute 1 instance de 20 % sur un ennemi attaqué aléatoire. L'ultime inflige 48 % de comidégâts sur tous.",
+   "sim": "Si le Banger (cbTotal) > 0 : hitEla(0,4, cible / 0,2 adjacents) + k × hitEla(0,2, aléatoire) après le Détonateur ; après l'ultime hitEla(0,48, tous, robustesse 0).",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "talent.mult",
+     "lib": "Comidégâts de l'ATQ renforcée (cible)",
+     "defaut": 0.4,
+     "unite": "× comidégâts"
+    },
+    {
+     "cle": "talent.mult2",
+     "lib": "Comidégâts par Pêche aux vues",
+     "defaut": 0.2,
+     "unite": "× comidégâts"
+    },
+    {
+     "cle": "talent.mult3",
+     "lib": "Comidégâts de l'ultime (tous)",
+     "defaut": 0.48,
+     "unite": "× comidégâts"
+    }
+   ]
+  },
+  {
+   "cle": "comicomp",
+   "groupe": "Compétences",
+   "titre": "Comicompétence — Retour sur scène acclamé !",
+   "jeu": "25 % de comidégâts de feu à tous les ennemis (niveau 1, 50 % au niveau 10) et 20 instances de 12,5 % (25 % au niveau 10) sur un ennemi aléatoire. +2 Frisson. Énergie +5, robustesse 20 (affichage 6).",
+   "sim": "hitEla(0,5 × f, AOE robustesse 6, attaque) ; énergie +5 ; 20 (+ min(40, Panache) à E6) instances ALEA de 0,25 × f ; Frisson +2. f = 2,2 si Ascension. 1.118.0 : robustesse 1,67 par rebond (AvatarSkillConfig 150120).",
+   "statut": "exact",
+   "note": "Corrigé le 2026-12-15 : énergie +5 ajoutée (SPBase 5) et robustesse 10 → 6 (StanceDamageDisplay 6). Multiplicateurs du niveau 10 (la fiche du jeu donne le niveau 1).",
+   "source": "AvatarSkillConfig 150120",
+   "params": [
+    {
+     "cle": "comicomp.mult",
+     "lib": "Comidégâts du 1er coup (tous)",
+     "defaut": 0.5,
+     "unite": "× comidégâts"
+    },
+    {
+     "cle": "comicomp.mult2",
+     "lib": "Comidégâts de chaque instance",
+     "defaut": 0.25,
+     "unite": "× comidégâts"
+    },
+    {
+     "cle": "comicomp.instances",
+     "lib": "Nombre d'instances",
+     "defaut": 20,
+     "unite": "instances"
+    },
+    {
+     "cle": "comicomp.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 5,
+     "unite": "énergie"
+    },
+    {
+     "cle": "comicomp.frisson",
+     "lib": "Frisson gagné",
+     "defaut": 2,
+     "unite": "Frisson"
+    },
+    {
+     "cle": "comicomp.robustesse",
+     "lib": "Robustesse retirée (tous)",
+     "defaut": 6,
+     "unite": "robustesse"
+    }
+   ]
+  },
+  {
+   "cle": "technique",
+   "groupe": "Compétences",
+   "titre": "Technique — Monétisation du flux",
+   "jeu": "Bannit les ennemis de la zone 10 s. Engager le combat après les avoir attaqués : 50 % de l'ATQ à tous les ennemis et 2 PC à l'équipe.",
+   "sim": "TECHNIQUES.sparxie : techDgt(ATQ × 0,5, TOUT) + 2 PC.",
+   "statut": "exact",
+   "note": "Robustesse de la technique 20 simulée (TOUT par défaut), valeur du jeu non trouvée.",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "a2",
+   "groupe": "Traces",
+   "titre": "A2 — Dédicaces avec panache !",
+   "jeu": "Si l'ATQ dépasse 2000 : Allégresse +5 % par 100 d'ATQ en excès, 80 % max.",
+   "sim": "allegresse() : +0,05 × floor((ATQ − 2000) / 100), plafond 0,8.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "a4",
+   "groupe": "Traces",
+   "titre": "A4 — Kaléidoscope de personnages !",
+   "jeu": "Avec 1 / 2 / 3+ persos de l'Allégresse, l'ultime accorde 2 / 4 / 8 Panache et 1 / 1 / 4 Frisson en plus.",
+   "sim": "sparxieUlt : [0,2,4,8][n] Panache et [0,1,1,4][n] Frisson, n = min(3, nombre de persos de l'Allégresse).",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "a6",
+   "groupe": "Traces",
+   "titre": "A6 — Nuancier de l'imposture !",
+   "jeu": "+8 % de DGT CRIT à tous les alliés par Panache, 80 % max.",
+   "sim": "modsAllegresse : cd += min(0,8, 0,08 × Panache) pour tout comidégât et attaque alliée prise en compte.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "mineures",
+   "groupe": "Traces",
+   "titre": "Traces mineures (10 nœuds)",
+   "jeu": "Bonus de comidégâts +28 %, TAUX CRIT +12 %, DGT CRIT +13,3 % au total (traces-jeu).",
+   "sim": "Les stats viennent de la fiche de profil (profils.js) : Allégresse 28 % de base, CRIT dans le profil.",
+   "statut": "info",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e1",
+   "groupe": "Eidolons",
+   "titre": "E1 — #TopTendance #CestQui?",
+   "jeu": "Fin du Moment d'Aha : +5 Panache. Par Panache, PÉN de RÉS tous types +1,5 % à tous les alliés, 15 % max.",
+   "sim": "modsAllegresse : pen += min(0,15, 0,015 × Panache) ; ahaInstant : gainPanache(5) hors tour supplémentaire d'Aha.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e1.cumuls",
+     "lib": "Panache gagné à la fin du Moment d'Aha",
+     "defaut": 5,
+     "unite": "cumuls"
+    }
+   ]
+  },
+  {
+   "cle": "e2",
+   "groupe": "Eidolons",
+   "titre": "E2 — #LesVraisSavent",
+   "jeu": "Fin du Moment d'Aha : 1 tour supplémentaire et +2 Frisson. Par Frisson consommé : DGT CRIT +10 % 2 tours, 4 cumuls max.",
+   "sim": "ahaInstant : frisson += 2 et tourSup(Sparxie) ; la boucle de la compétence : frCd +1 (4 max, 2 tours) ; modsAllegresse : cd += 0,1 × frCd.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e2.duree",
+     "lib": "Durée du bonus de DGT CRIT",
+     "defaut": 2,
+     "unite": "tours"
+    }
+   ]
+  },
+  {
+   "cle": "e3",
+   "groupe": "Eidolons",
+   "titre": "E3 — #LienHypercœur",
+   "jeu": "Compétence +2 (15 max), ATQ normale +1 (10 max), comicompétence +1 (15 max).",
+   "sim": "niveaux-comp.js : niveaux de talent augmentés par E3 pris en compte par nv().",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e4",
+   "groupe": "Eidolons",
+   "titre": "E4 — #Imprenable",
+   "jeu": "Lancer l'ultime : +5 Panache et Allégresse +36 % 3 tours.",
+   "sim": "sparxieUlt : +5 Panache, buffs.spE4 = 3 ; allegresse() +0,36 tant que buffs.spE4 > 0.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e4.cumuls",
+     "lib": "Panache bonus",
+     "defaut": 5,
+     "unite": "cumuls"
+    },
+    {
+     "cle": "e4.duree",
+     "lib": "Durée",
+     "defaut": 3,
+     "unite": "tours"
+    }
+   ]
+  },
+  {
+   "cle": "e5",
+   "groupe": "Eidolons",
+   "titre": "E5 — #QueDuPositif",
+   "jeu": "Ultime +2 (15), talent +2 (15), comicompétence +1 (15).",
+   "sim": "niveaux-comp.js (E5).",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "e6",
+   "groupe": "Eidolons",
+   "titre": "E6 — #MoiEnÉditionLimitée",
+   "jeu": "PÉN de RÉS tous types +20 %. Par Panache comptabilisé, la comicompétence inflige 1 instance de plus, 40 max.",
+   "sim": "make : resPen += 0,2 ; elation : + min(40, floor(Panache)) instances.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "params": [
+    {
+     "cle": "e6.cumuls",
+     "lib": "Instances supplémentaires maximum",
+     "defaut": 40,
+     "unite": "instances"
+    }
+   ]
+  },
+  {
+   "cle": "energie",
+   "groupe": "Particularités",
+   "titre": "Énergie",
+   "jeu": "Énergie max 160. +20 ATQ normale, +40 ATQ renforcée, +5 comicompétence, 5 après l'ultime.",
+   "sim": "energy départ 80, ecost 160 ; gains listés ci-dessus.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "vitesse",
+   "groupe": "Particularités",
+   "titre": "VIT de base",
+   "jeu": "107.",
+   "sim": "DEFAUTS / VIT de base 107 (battle.js, table des VIT).",
+   "statut": "exact",
+   "source": "texte du jeu"
+  },
+  {
+   "cle": "frisson",
+   "groupe": "Particularités",
+   "titre": "Frisson",
+   "jeu": "Points de Frisson : consommer un Frisson équivaut à consommer un PC ; la comicompétence en donne 2, l'ultime (A4) 1 à 4, E2 2.",
+   "sim": "a.frisson, consommé en priorité par la boucle de la compétence.",
+   "statut": "exact",
+   "source": "texte du jeu"
+  }
+ ]
 }
