@@ -989,7 +989,8 @@ export class Battle {
         this.reglesAtq = false;
       }
     }
-    if (this.enc && this.enc.cfg.fever && attack && !dot && this.acteur === a) feverAttaque(this, a, kind, targets, o.touches);
+    // Fan (Plus5AddOn_Servant : OnAfterAttack du mnémesprit) : toute attaque d'un mnémesprit compte, même l'ultime du Pionnier que Mem porte.
+    if (this.enc && this.enc.cfg.fever && attack && !dot && (a.mem || this.acteur === a)) feverAttaque(this, a, kind, targets, o.touches);
     if (this.enc && this.enc.pa && attack && !dot) paAttaqueAllie(this, a);
     if (this.enc && this.enc.turb && attack && !dot && !a.mem) turbAction(this, a, kind);
     if (this.enc && this.enc.folie && attack && !dot) folieAttaqueAllie(this, a, kind);
@@ -3127,6 +3128,8 @@ function changerVit(x, delta) {
 
 /** Étiquette d'IA DamageIncreaseTypeBP (Config/ConfigCharacter/Avatar/*_Config.json, clé dynamique −2136914891). */
 const SOUTIENS_BP = new Set(["asta", "bronya", "fuxuan", "fugue", "hanya", "hysilens", "rmc", "robinest", "robin", "ruanmei", "silverwolf", "sparkle", "sunday", "tingyun", "tribbie", "yaoguang", "yukong"]);
+/** Étiquette d'IA DamageCarry (mêmes fichiers, clé dynamique 762466). */
+const PORTEURS = new Set(["acheron", "aglaea", "aion", "anaxa", "archer", "argenti", "arlan", "ashveil", "aventurine", "avw", "blackswan", "blade", "bladem", "boothill", "castorice", "cerydra", "cipher", "clara", "cyrene", "dahlia", "danheng", "danhengpt", "dhil", "evanescia", "feixiao", "gilgamesh", "guinaifen", "herta", "himeko", "himekonova", "hook", "hyacine", "hysilens", "jade", "jingliu", "jingyuan", "kafka", "lingsha", "luciole", "luka", "march", "mcdestru", "micha", "moze", "mydei", "nocterna", "perle", "phainon", "qingque", "rappa", "ratio", "rin", "saber", "sampo", "seele", "serval", "sparxie", "sushang", "sw999", "theherta", "topaz", "welt", "xueyi", "yanqing", "yunli"]);
 const KITS = {};
 export const KITS_SIMULES = KITS;
 
@@ -3277,10 +3280,12 @@ KITS.castorice = {
     } else if (s.nw !== null) {
       // Compétence renforcée « Étreinte du dragon funeste » (E1 : ×1,2 / ×1,4 sous 80 % / 50 % PV).
       s.depensePC();
+      const visees = s.enc ? new Set(s.enc.vivants()) : null;
       const e1 = castoriceE1(s, a);
       for (const x of s.equipe()) s.lose(x, x.hp * PJ(a, "comp-renforcee.pv", 0.4), true);
       s.hit(a, a.max * PJ(a, "comp-renforcee.mult", nv(a, 0.3, "BPSkill")), "quantum", AOE(10), { kind: "skill", extra_mult: e1 });
       s.hit(s.nw, a.max * PJ(a, "comp-renforcee.mult2", nv(a, 0.5, "BPSkill")), "quantum", AOE(10), { kind: "skill", attack: false, extra_mult: e1, ignore_weak: E(a, 6) });
+      conjointeMem(s, s.nw, visees);
       if (s.g.casE2) {
         s.g.casE2 = false;
         s.g.newbud = Math.min(NW_MAX, s.g.newbud + 0.3 * NW_MAX);
@@ -3419,6 +3424,10 @@ KITS.netherwing = {
  * E1 CRIT +10 % à l'allié soutenu ; E2 +8 énergie quand un autre mnémesprit agit ; E4 +3 % de
  * charge quand un allié sans énergie agit, DGT réels +6 % ; E6 CRIT de l'ultime 100 %.
  */
+/** Attaque conjointe : le mnémesprit co-attaquant a aussi son OnAfterAttack (Fiction « Fan », Plus5AddOn_Servant ; vidéo du joueur du 2026-12-23 : Panache d'Aha 33). */
+function conjointeMem(s, m, visees) {
+  if (s.enc && s.enc.cfg.fever && visees && visees.size) feverAttaque(s, m, "mem", null, visees);
+}
 function memCharge(s, x) {
   const m = s.memU;
   if (!m || !m.alive) return;
@@ -3493,8 +3502,10 @@ KITS.rmc = {
       // « Ensemble, traçons demain ! » : ATQ conjointe du Pionnier et de Mem.
       a.epopee -= 1;
       const mr = PJ(a, "atq-renforcee.mult", nv(a, 1.2, "Normal"));
+      const visees = s.enc ? new Set(s.enc.vivants()) : null;
       s.hit(a, a.atk * mr, "ice", AOE(5), { kind: "basic" }); // Avatar_PlayerBoy_30_Skill11 : StanceValue = robustesse / 2 pour lui, l'autre moitié pour Mem (Skill11_Stance)
       s.hit(m, m.atk * mr, "ice", AOE(5), { kind: "basic", attack: false });
+      conjointeMem(s, m, visees);
       if (s.g.benit === "rmc" && s.has("cyrene")) cyreneMenuet(s, s.get("cyrene")); // Ode à la Création
       memCharge(s, PJ(a, "atq-renforcee.charge", nv(a, 0.1, "Normal")));
       s.gagnePC();
@@ -12449,6 +12460,7 @@ class Rencontre {
         if (!c.alive || !this.champ.includes(c)) continue;
         if (explosionFrappe(this, e, c, x)) pose = true;
       }
+      if (e.invocateur && e.invocateur.essaim) essaimFin(this.s, e.invocateur);
       // Achéron (MAvatar_Acheron_00_PassiveUltra, OnListenInsertAbilityStart sans filtre d'équipe) : une capacité insérée, même
       // ennemie, qui pose un malus sur un ennemi donne 1 Rêve flétri ; l'explosion se joue après l'ultime en cours.
       const ac = pose && this.s.get("acheron");
@@ -12790,6 +12802,7 @@ class Rencontre {
     e.broken = true;
     e.tough = 0;
     etatsIARupture(e);
+    if (e.d.ia === ESSAIM_IA && e.iaEtat) { e.iaEtat.vars.AIFlag = essaimPetits(this, e).length ? 3 : 1; if (e.essaim) e.essaim.pret = false; e.omRetire = false; }
     if (e.renfBras > 0) polluxFinRenfort(e);
     if (e.px && e.px.guide) guideRupture(s, e);
     else if (e.partageAvec && e.partageAvec.px && e.partageAvec.px.guide) guideBrasRupture(s, e);
@@ -12926,8 +12939,14 @@ function noterSource(x, d, s, e, partBoss = 0) {
 function encCoup(s, x) {
   const e = s.enc.slot(x.tgt);
   s.enc.kindCoup = x.kind || null; // type d'attaque du coup fatal (Distributeur de chance)
+  const pv0 = e ? e.hp : 0;
+  if (e && x.crit > 1 && e.invocateur && e.invocateur.essaim) {
+    const o = x.owner && x.owner.mem ? x.owner.owner : x.owner;
+    if (o !== e.invocateur.essaim.cible) x = { ...x, crit: 1 }; // Évolution rapide : pas de CRIT sans Némésis
+  }
   const r = encCoup0(s, x);
   if (e && x.attack) armureGuerreTouchee(s, e, x);
+  if (e && x.attack && e.d.ia === ESSAIM_IA) essaimCorrosion(s, e, x, pv0);
   if (e && x.ela && ratDe(s.enc, e)) e.rat = null; // OnAfterBeingHitAll : comidégât subi, Malédiction du savoir levée
   return r;
 }
@@ -13585,6 +13604,7 @@ function vulnRencontre(enc, e) {
   else if (enc.exOmbre) v += frenesieOmbre(enc) + Math.max(0, -faiblessesOmbre(enc, e));
   if (e.aTerre) v += MECANOIDE.vuln;
   { const px = e.px || (e.partageAvec && e.partageAvec.px); if (px && px.guide) v += guideVuln(enc, e, px); }
+  if (e.essaimVuln) v += e.essaimVuln; // Cauchemar de l'Essaim : fin de la Réplication
   if (e.vulnRock) v += e.vulnRock.v; // Rockeur : charge annulée
   if (e.vulnMort) v += e.vulnMort.v * e.vulnMort.n; // Aiguillon éliminé
   return v;
@@ -13996,6 +14016,7 @@ function tourEnnemi0(s, e, CAP) {
     if (!e.alive) { s.tourEnnemiEnCours = null; return; }
   }
   s.tourEnnemiEnCours = null;
+  if (e.faim > 0 && --e.faim <= 0) changerVit(e, -e.faimV); // Faim primale
   if (e.epi > 0) e.epi -= 1;
   if (e.implants) for (const k of Object.keys(e.implants)) if (e.implants[k] > 0) e.implants[k] -= 1; // Faiblesses implantées : tours de l'ennemi
   for (const k of ["defBas", "vulnMort", "vulnRock"]) if (e[k] && (e[k].t -= 1) <= 0) e[k] = null; // malus des explosions : durée en tours de la cible
@@ -14010,6 +14031,7 @@ function tourEnnemi0(s, e, CAP) {
   if (e.broken) {
     if (e.fxAtqRupture) e.fxAtqPerm = 0; // bonus d'ATQ « dissipé en cas de Rupture »
     e.broken = false;
+    e.essaimVuln = 0;
     e.tough = e.toughMax; // sortie de Rupture : robustesse rétablie, puis l'ennemi agit
     if (e.px && e.px.guide) guideSortie(s.enc, e);
     else if (e.partageAvec && e.partageAvec.px && e.partageAvec.px.guide) { e.broken = false; guideFaibles(s.enc, e.partageAvec); }
@@ -14442,7 +14464,112 @@ function hyperHype(s, e, c) {
   gainPanache(s, pan);
   s.say(`${e.nom} : Hyper hype ! en Fanfare`);
 }
+/**
+ * Messager de la mort : Cauchemar de l'Essaim (Monster_W3_Sam_01_Ability, 3024030) :
+ *   - Skill04 : VIT +P0 (Réplication), 4 Aiguillons (délais PassiveSkill03[2] + n × [3]), un allié DamageCarry (AutoLockType HighWEDO_DamageCarry du
+ *     BattleEvent 20029) agit aussitôt avec Némésis : effet de Rupture +P3, mnémesprit compris. Aucun DGT ;
+ *   - Skill01 / 02 / 03 / 05 : une frappe de plus par Aiguillon en vie (dernier paramètre) ;
+ *   - une attaque d'Aiguillon = 1 Instinct de mort (départ PassiveSkill03[0]) ; au maximum [1] : action immédiate, Skill05 seule, puis 0 ;
+ *   - Skill06 : VIT des Aiguillons +P0 (valeur fixe), P1 tours ;
+ *   - Corrosion (RallyHP) : la part de DGT ≤ PassiveSkill01[0] des PV max par attaque, plafond [2] ; Skill05 rend au plus [1] ;
+ *   - plus d'Aiguillon (Skill07) : fin de la Réplication, Rupture forcée, DGT subis +Skill04[1] jusqu'à la sortie de Rupture, action retardée de Skill04[2] ;
+ *   - les alliés sans Némésis ne font pas de CRIT sur les Aiguillons.
+ * Non suivi : Division méiotique des Aiguillons quand une place se libère.
+ */
+const ESSAIM_IA = "Monster_W3_Sam_01_AI.json";
+const essaimP = (s, e, cle) => { const c = (e.d.competences || []).map((id) => (s.enc.cfg.capacites || {})[id]).find((x) => x && x.cle === cle); return (c && c.params) || []; };
+const essaimPetits = (enc, e) => enc.champ.filter((x) => x.alive && x.invocateur === e);
+function essaimNemesis(s, e, on) {
+  const z = e.essaim;
+  if (on) {
+    const l = s.allies.filter((a) => a.alive && !a.mem && !a.parti);
+    const c = l.filter((a) => PORTEURS.has(a.name));
+    const a = (c.length ? c : l)[0];
+    if (!a) return;
+    z.cible = a;
+    z.brk = [a, ...s.allies.filter((x) => x.mem && x.owner === a)];
+    for (const x of z.brk) x.brk = (x.brk || 0) + z.nem;
+    if (Number.isFinite(a.av)) a.av = 0;
+    s.say(`${a.name} : Némésis (action immédiate)`);
+  } else if (z.brk) { for (const x of z.brk) x.brk -= z.nem; z.brk = null; z.cible = null; }
+}
+function essaimReplique(s, e, c) {
+  const p = c.params, q = essaimP(s, e, "PassiveSkill03");
+  if (e.essaim) return;
+  const cle = (e.d.invocations || [])[0];
+  e.essaim = { vit: e.spd * p[0], nem: p[3], charge: q[0], max: q[1] };
+  changerVit(e, e.essaim.vit);
+  const enc = s.enc, l = [];
+  for (let i = 0; i < 4 && cle; i++) {
+    const x = enc.invoquerCle(cle, e);
+    if (!x) break;
+    x.av = ((q[2] + i * q[3]) * 10000) / x.spd;
+    l.push(x);
+  }
+  // BeforeCaster, AfterCaster, First, Last
+  const reste = enc.champ.filter((x) => !l.includes(x)), i = reste.indexOf(e);
+  if (l[0]) reste.splice(i, 0, l[0]);
+  if (l[1]) reste.splice(reste.indexOf(e) + 1, 0, l[1]);
+  if (l[2]) reste.unshift(l[2]);
+  if (l[3]) reste.push(l[3]);
+  enc.champ = reste;
+  s.say(`${e.nom} : Réplication`);
+  essaimNemesis(s, e, true);
+}
+/** Mort d'un Aiguillon : le dernier déclenche Skill07 (après son explosion). */
+function essaimFin(s, e) {
+  const z = e.essaim;
+  if (!z || !e.alive || essaimPetits(s.enc, e).length) return;
+  essaimNemesis(s, e, false);
+  e.essaim = null;
+  e.corrosion = 0;
+  changerVit(e, -z.vit);
+  e.omRetire = false;
+  if (e.iaEtat) e.iaEtat.vars.AIFlag = 1;
+  const p = essaimP(s, e, "Skill04");
+  if (!e.broken) s.enc.casser(e, null, null);
+  e.essaimVuln = p[1];
+  e.av += (p[2] * 10000) / e.spd;
+  s.say(`${e.nom} : fin de la Réplication, DGT subis +${Math.round(p[1] * 100)} %`);
+}
+/** Attaque d'un Aiguillon : Instinct de mort. */
+function essaimCharge(s, e) {
+  const z = e.essaim;
+  if (!z || !e.alive) return;
+  z.charge = Math.min(z.max, z.charge + 1);
+  if (z.charge < z.max || z.pret) return;
+  z.pret = true;
+  e.av = 0;
+  e.omRetire = true;
+  if (e.iaEtat) e.iaEtat.vars.AIFlag = 7;
+}
+/** Corrosion : première part (≤ seuil) des DGT de chaque attaque. */
+function essaimCorrosion(s, e, x, avant) {
+  const perte = (avant - e.hp) / e.max;
+  if (!(perte > 0) || !e.alive) return;
+  const [seuil, , plafond] = essaimP(s, e, "PassiveSkill01");
+  const cle = `${s.nActions || 0}|${s.t}|${x.owner ? x.owner.name : ""}|${x.kind || ""}`;
+  if (e.corrCle !== cle) { e.corrCle = cle; e.corrAtt = 0; }
+  const pris = Math.max(0, Math.min(perte, seuil - e.corrAtt));
+  e.corrAtt += perte;
+  e.corrosion = Math.min(plafond, (e.corrosion || 0) + pris);
+}
 function jouerCapacite(s, e, c) {
+  if (e.d.ia === ESSAIM_IA) {
+    if (c.cle === "Skill04") { noterRetard(e, c); essaimReplique(s, e, c); return; }
+    if (c.cle === "Skill01Pre") c = { ...((e.d.competences || []).map((id) => s.enc.cfg.capacites[id]).find((x) => x && x.cle === "Skill01") || c) };
+    if (c.cle === "Skill06") { // Faim primale : VIT des Aiguillons +20 pendant 2 tours, aucun DGT
+      for (const x of essaimPetits(s.enc, e)) { if (!x.faim) changerVit(x, c.params[0]); x.faim = c.params[1]; x.faimV = c.params[0]; }
+      noterRetard(e, c);
+      s.say(`${e.nom} : ${c.nom}`);
+      return;
+    }
+    if (c.cle === "Skill05" && e.essaim) {
+      const g = Math.min(essaimP(s, e, "PassiveSkill01")[1], e.corrosion || 0);
+      if (g > 0) { e.hp = Math.min(e.max, e.hp + g * e.max); e.corrosion -= g; }
+      e.essaim.charge = 0; e.essaim.pret = false; e.omRetire = false;
+    }
+  }
   if (c.nom === "Hyper hype" && e.fanfare && c.params.length >= 8) { noterRetard(e, c); hyperHype(s, e, c); return; }
   noterRetard(e, c);
   if (e.invocateur && e.invocateur.chev && e.nom === e.invocateur.chev.cfg.statues.honneur && /Couronne de lauriers/.test(c.texte || "")) {
@@ -14496,6 +14623,9 @@ function jouerCapacite(s, e, c) {
 function noterRetard(e, c) {
   if (e && e.enAction && c && c.id) e.retardAction = c.retard || 1;
 }
+/** Capacités sans aucun DGT direct (aucun DamageByAttackProperty dans leurs aptitudes, Config/ConfigAbility/Monster) : leur 1er paramètre est une chance,
+ *  une durée ou un taux, pas un multiplicateur d'ATQ. Leurs malus restent posés. Relevé : audit des 345 capacités du 2026-12-23. */
+const SANS_DGT = new Set(["Allumage du four|Skill06", "Commandement de la Nihilité|Skill01", "Coupe remplie|Skill04", "Festin destiné|Skill02", "Fléau des vaincus|Skill01", "Mâchoire du loup|Skill02", "Piège de prana noir|Skill05", "Préparation des marionnettes|SkillIF01", "Préparation du Scud|Skill03", "Purification des péchés|Skill05", "Sang versé|Skill01"]);
 function attaqueEnnemie(s, e, c) {
   noterRetard(e, c);
   let live = s.cibles();
@@ -14517,7 +14647,7 @@ function attaqueEnnemie(s, e, c) {
   } else e.verrou = null;
   const fA = s.reducBoss(true);
   const fP = s.reducBoss(false);
-  const m0 = c.mult ?? c.params[0]; // mult / adj / coups : lus dans les capacités du jeu (tools/extraire_degats.py)
+  const m0 = SANS_DGT.has(`${c.nom}|${c.cle}`) ? 0 : c.mult ?? c.params[0]; // mult / adj / coups : lus dans les capacités du jeu (tools/extraire_degats.py)
   const texte = c.texte || "";
   // « DGT d'atrophie » : un % des PV max de la cible (ni ATQ ni DÉF) ; « répartis de manière
   // équitable » : le multiplicateur total est partagé entre les cibles touchées.
@@ -14605,6 +14735,8 @@ function attaqueEnnemie(s, e, c) {
     coup(a, m0);
   }
   s.say(`${e.nom} : ${c.nom || "attaque"} (${c.cible})`);
+  if (e.essaim) for (let i = essaimPetits(s.enc, e).length; i > 0; i--) for (const a of cibles) if (a && a.alive) coup(a, c.params[c.params.length - 1]);
+  if (e.invocateur && e.invocateur.essaim) essaimCharge(s, e.invocateur);
   // Interférence (ChallengePeakBattle_BaseAbility_0009, OnAfterAttack sur AttackTargetList) : une seule fois par attaque et par cible
   // touchée, 50 % de chance de 5 % de délai d'action, sinon 10 % (+ : 5 % ou 20 %).
   if (s.enc.pa && s.enc.pa.interference) for (const a of new Set(cibles)) if (a && a.alive && a.spd > 0) a.av += (s.enc.pa.interference[s.rand() < 0.5 ? 0 : 1] * 10000) / a.spd;

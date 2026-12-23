@@ -448,6 +448,11 @@
    "date": "2026-12-23",
    "mode": "tous",
    "constat": "1.161.0, F = 1, 200 combats, compte du joueur. DefaultUltra : au premier tour allié d'un soutien (DamageIncreaseTypeBP), les autres gardent leur ultime ; Robin n'ultime pas si elle est la prochaine à jouer. Chaos 3 (3-4) / 0 / 8 (7-9) ; Fiction 15 995 / 27 693 / 40 000 ; Ombre 3 782, 2 809, 2 153 ; Chevalier 2 688 ; Arbitrage 0 cycle / 5 cycles / 50 % de victoires. calarb.mjs et mocreel.mjs passent à 200 combats par défaut (8 et 12 avant)."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "1.162.0, F = 1, compte de la vidéo (import du 2026-12-23). Trace d'histoire du Pionnier (8007501) rétablie, attaques de Mem comptées par « Fan », boss Cauchemar de l'Essaim, 11 capacités sans DGT. Fiction (200 combats) : Castorice 18 135 (15 325-20 446) pour 19 640 en vidéo, Achéron 25 868, Louve 40 000. Nœuds réels rejoués (60 à 100 combats) : Chaos 1037 0 / 8 / 5 cycles pour 1 / 4 / 6 ; Ombre 30224 3 718 / 2 845 pour 3 752 / 2 849 ; Arbitrage 0 / 5 / 7 (45 % de victoires) pour 2 / 5 / 6 ; Fiction 20284 : 26 659 pour 29 680, 13 729 pour 27 320 (ouvert), 40 000 pour 40 000."
   }
  ],
  "runsReelles": [
@@ -478,6 +483,14 @@
    "detail": "Vidéo en 2 parties (valeur d'action restante lue à l'écran, départ 2000). Phase 1 : 1985 → 1271 (714 AV consommées), PV du boss : 99 % à 15 AV, 93 % à 150, 90 % à 174, 86 % à 270, 82 % à 285-338, 80 % à 400, 77 % à 484 (seulement −5 % entre 285 et 484), grosse chute 77 → 31 % entre 484 et 562 (rupture vers 1500 restantes + ultimes de Kafka / Dan Heng • PT), 15 % à 627, 7 % à 700, phase 1 finie à 729 AV. Phase 2 : 1247 → 709 (538 AV). Fin : 709 AV restantes = 2 709 points. Événements : posture « Fureur chevaleresque » dès ~15 AV (Lances), « Protection de robustesse » levée en tuant la statue de la Lance (~214 AV), posture « Moisson dorée » + 4 statues du Bouclier à ~275 AV (provocation : « Attaquez le boss après avoir éliminé l'unité qui vous provoque », jusqu'à ~430 AV). Simulation à F = 1 (compte de base, 12 graines) : 987 AV consommées en moyenne (732 à 1159), soit 3 050 points : 12 simulations sur 12 plus rapides que le réel (1 291).",
    "ecartsConstates": "1) Rythme initial correct (sim 82 % à ~296 AV, réel 82 % à ~285). 2) Le Bouclier arrive trop tard dans la sim (422 AV, boss à 55 %) contre ~275 AV (86 %) en jeu : le tour du boss revient plus vite en vrai (1re posture vue à ~15 AV contre 51 AV en sim) ou la suite d'IA compte moins d'actions avant la 2e posture. 3) La sim brise le boss à ~314 AV (−27 % en 108 AV), le joueur seulement vers ~500 AV : la barre de robustesse du boss n'est pas atteignable pendant les statues / la provocation (les attaques sont forcées sur l'unité provocatrice).",
    "source": "vidéos du joueur (HnVideoEditor_2026_12_17_175221681.mp4 puis 1000022485.mp4), 2026-12-17"
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "fiction",
+   "saison": 2028,
+   "niveau": "nœud supplémentaire, moitié 1, bénédiction Fan de devinettes, VIDÉO du combat",
+   "equipe": "Castorice / Pionnier Souvenir / Tribbie / Luocha",
+   "detail": "19 640 points. Repères de cycle à l'écran : 150 AV à 94 s, 250 AV à 164 s. Vague 1 finie juste après 250 AV (8 000 points). Trois Ferveurs (72 s, 180 s, 378 s). Dragons : technique, puis 45, 106, 166, 205, 264, 327 et 372 s. Jauge : 17 (technique), 24, 26, 50 (ultime du Pionnier), 90, 97, 100. Panache d'Aha au premier tour en Ferveur : 33."
   }
  ]
 }

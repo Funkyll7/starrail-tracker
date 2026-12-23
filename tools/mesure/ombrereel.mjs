@@ -15,7 +15,7 @@ for (const F of process.argv[2].split(",").map(Number)) {
   const out = runs.map(([i, m, reel]) => {
     const niv = saison.etages.find((e) => e.etage === 4); const p = moitiesDe("ombre", saison, niv, "normal")[i];
     const { team } = equipePourSim(m, c.personnages);
-    const r = simulerMoitie(team, "ombre", p.niv, p.moitie, DATA, 12, 1);
+    const r = simulerMoitie(team, "ombre", p.niv, p.moitie, DATA, 200, 1);
     return `n${i + 1} ${m[0]} réel ${reel} sim ${JSON.stringify(r.points)} ${r.buffOmbre}`;
   });
   console.log("F", F, "|", out.join(" | "));

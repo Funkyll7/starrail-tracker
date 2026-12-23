@@ -2354,6 +2354,17 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Mesures** (F = 1, 200 combats) : Chaos 3 (3-4) / 0 / 8 (7-9) ; Fiction 15 995 / 27 693 / 40 000 ; Ombre 3 782, 2 809, 2 153 ; Chevalier 2 688 ; Arbitrage I 0 cycle, II 5 cycles, III 50 % (écart avec 53 % dans le bruit).
 - **Testé, non adopté** : renforts entre deux Souffles d'Aile du néant : Castorice 16 895 au lieu de 15 995 ; aucune source ne le confirme.
 
+### 1.162.0 — Castorice en Fiction comparée à la vidéo du joueur, boss « Cauchemar de l'Essaim » (2026-12-23)
+Vidéo du 2026-12-23 (19 640 points, compte importé le même jour) lue image par image. Trois défauts prouvés :
+- **Trace « Épilogue à écrire » du Pionnier Souvenir (8007501) notée verrouillée** : c'est une trace d'histoire que HoYoLAB ne cite pas ; son absence était lue comme « non débloquée ». Sans elle, pas d'attaque « Ensemble, traçons demain ! », Mem se charge moins vite et Castorice joue moins. Corrigé dans l'import (`tracesImportees`) et pour les comptes déjà enregistrés (`profils.js`, `histoireMalLue`).
+- **L'ultime du Pionnier est une attaque de Mem** : elle donne +2 Panache et +3 de valeur de combat par cible (`Plus5AddOn_Servant`, `OnAfterAttack`). La jauge passe de 26 à 50 à l'écran, soit exactement 7 + 17.
+- **L'attaque conjointe compte aussi pour le mnémesprit** (Panache d'Aha à 33 à l'écran, retrouvé seulement ainsi).
+Résultat (F = 1, 200 combats, compte de la vidéo) : 15 656 → 18 135 (15 325-20 446) pour 19 640 ; vague 1 finie à 262 AV pour environ 250. Ombre nœud 2 : 2 845 pour 2 849.
+Chaos 1037 étage 12 : le boss « Messager de la mort : Cauchemar de l'Essaim » est modélisé (Aiguillons, Némésis, Instinct de mort, Corrosion, Faim primale) : 0 % → 100 % de victoires, 5 cycles pour 6. Non suivi : Division méiotique.
+Audit des 345 capacités ennemies à paramètre : 11 n'ont aucun DGT direct mais étaient jouées comme des attaques (`SANS_DGT`).
+Nouvel outil `tools/mesure/reels.mjs` : rejoue tous les nœuds réels importés (équipe et bénédiction exactes) ; `vague2.mjs` : détail de la vague 2 de Castorice.
+Ouvert : Chaos 1037 étage 11 (8 cycles pour 4, Achéron contre Zandar) ; Fiction 2028 nœud 2 Achéron / Jiaoqiu / Welt / Robin (13 729 pour 27 320) ; bénédictions de l'Ombre difficulté 3 non transmises.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

@@ -185,8 +185,10 @@ export function tracesImportees(gameId, arbre) {
     .filter((t) => Number(t.level) > 0 && (String(t.id).startsWith(pref) || String(t.id).startsWith("1" + pref)))
     .map((t) => String(t.id).slice(-3)));
   if (!debloques.size) return null;
+  const cites = new Set(arbre.map((t) => String(t.id).slice(-3)));
   const traces = {};
-  for (const [n, t] of Object.entries(tj.majeures || {})) if (t.id) traces[n] = String(t.id).slice(-3) === "601" || debloques.has(String(t.id).slice(-3)); // …601 (PointAeonPower) : DefaultUnlock dans AvatarSkillTreeConfig, absente des API
+  // …501 (PointSpecial1, trace d'histoire du Pionnier « Épilogue à écrire ») : HoYoLAB ne la cite pas ; absente ne veut donc pas dire verrouillée.
+  for (const [n, t] of Object.entries(tj.majeures || {})) if (t.id) traces[n] = String(t.id).slice(-3) === "601" || (String(t.id).slice(-3) === "501" && !cites.has("501")) || debloques.has(String(t.id).slice(-3)); // …601 (PointAeonPower) : DefaultUnlock dans AvatarSkillTreeConfig, absente des API
   for (const nd of tj.noeuds || []) traces["m" + nd.cle] = debloques.has(nd.cle);
   return traces;
 }

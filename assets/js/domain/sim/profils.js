@@ -504,7 +504,10 @@ export function statsPourSim(perso0, delta = {}, hypo = null, opts = {}) {
   const traces = opts.traces || perso.traces || null;
   const panneau = eq ? eq.stats : perso.stats || {};
   const { st, res } = construire(aDesStats(perso) && (traces || perso.tracesPanneau) ? ajusterMineures(perso, panneau, traces) : panneau);
-  if (traces) st.traces = { 1: traces[1] !== false, 2: traces[2] !== false, 3: traces[3] !== false, 4: traces[4] !== false };
+  // « Épilogue à écrire » (…501, trace d'histoire du Pionnier Souvenir) : les imports d'avant la 1.162.0 la notaient verrouillée parce que HoYoLAB ne la cite pas.
+  const t4 = ((TRACES_JEU[String(perso.gameId)] || {}).majeures || {})[4];
+  const histoireMalLue = !!t4 && String(t4.id).endsWith("501") && !!perso.tracesPanneau && perso.tracesPanneau[4] === false;
+  if (traces) st.traces = { 1: traces[1] !== false, 2: traces[2] !== false, 3: traces[3] !== false, 4: traces[4] !== false || histoireMalLue };
   st.kitNom = kit;
   // Eidolon : celle du compte, sauf simulation « et si j'avais E… » (opts.eidolon).
   st.renforce = perso.renforce !== false; // version renforcée du kit quand elle existe

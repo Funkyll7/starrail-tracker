@@ -3,7 +3,7 @@
  * Lancer : node tools/test_domaine.mjs
  */
 import assert from "node:assert/strict";
-import { lireReponse, fusionImport } from "../assets/js/domain/mihomo.js";
+import { lireReponse, fusionImport, tracesImportees } from "../assets/js/domain/mihomo.js";
 import { convertirHoyolab } from "../assets/js/domain/hoyolab.js";
 import { fusionner } from "../assets/js/domain/compte.js";
 import { statsPourSim, kitPour } from "../assets/js/domain/sim/profils.js";
@@ -306,5 +306,13 @@ import { comparerVersions, notesEntre } from "../assets/js/core/maj.js";
     const st = persos[0].stats;
     assert.equal(st.cr, 10.8); assert.equal(st.dmg, 62.9); assert.equal(st.err, 24.4); assert.equal(st.ehr, 77.1);
     assert.equal(persos[0].reliques[0].main.k, "dmg_lightning"); assert.equal(persos[0].reliques[0].subs[0].k, "cr");
+  });
+}
+{
+  // « Épilogue à écrire » (8007501) : trace d'histoire du Pionnier que HoYoLAB ne cite pas (vidéo du joueur du 2026-12-23).
+  ok("Trace d'histoire du Pionnier : absente de l'import = débloquée, citée au niveau 0 = verrouillée", () => {
+    assert.equal(tracesImportees(8007, [{ id: "8007101", level: 1 }])[4], true);
+    assert.equal(tracesImportees(8007, [{ id: "8007101", level: 1 }, { id: "8007501", level: 0 }])[4], false);
+    assert.equal(tracesImportees(8007, [{ id: "8007101", level: 1 }])[2], false);
   });
 }
