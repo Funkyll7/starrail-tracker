@@ -889,6 +889,7 @@ export class Battle {
    * targets : liste de [cible, multiplicateur relatif, robustesse], cible ∈ boss | L | R.
    */
   hit(a, base, elem, targets, o = {}) {
+    if (this.enc && this.enc.aFrais && o.attack !== false && !o.dot && o.kind !== "dot") this.enc.arrivees(); // nouvelle attaque
     o = { ...o };
     const oInit = { ...o }; // options d'origine (Coup de main de Cérydra : la copie repart des mêmes options)
     if (this.enc && targets.length === 1 && !this.enc.slot(targets[0][0])) {
@@ -2583,6 +2584,7 @@ export class Battle {
   }
 
   tourAllie(u) {
+    if (this.enc) this.enc.arrivees();
     this.dahliaBouclier();
     this.acteurPrec = u;
     if (this.enc && this.enc.roi === "baiser" && !this.enc.baiserFait && !u.mem) {
@@ -2751,6 +2753,7 @@ export class Battle {
    * sans attendre le tour de son propriétaire. Chaque kit garde ses propres conditions dans ult().
    */
   ultsPrets() {
+    if (this.enc) this.enc.arrivees();
     if (this.enUlts) return;
     if (this.enc) for (const e of this.enc.champ || []) if (e.barriereArmee) this.enc.poserBarriere(e); // insérée avant tout ultime
     this.enUlts = true;
@@ -10352,6 +10355,7 @@ function rireSansAllegresse(s, P) {
 const TREVE_MULT = 3.5;
 const TREVE_COUPS = 15;
 function feverTreve(s, P) {
+  s.enc.arrivees();
   const u = s.ahaRire || (s.ahaRire = new U({ name: "aha", elem: "imaginary", hp: 1, spd: 80, energy: null }));
   for (let i = 0; i < TREVE_COUPS; i++) {
     const vv = s.enc.vivants();
@@ -11818,6 +11822,7 @@ class Rencontre {
     this.choisirCible();
     // Vague de Fiction pure : l'élite « liée » (Agrégat fictif, élite de vague 2 / 3) donne les points.
     this.lie = this.mode === "fiction" ? this.champ.find((e) => e.elite) || null : null;
+    if (this.s.techVagues && this.iVague > 0) this.arrivees();
     if (this.s.techVagues && this.iVague > 0) for (const f of this.s.techVagues) f(); // techniques « au début de chaque vague »
     if (this.cfg.fever && this.feverPret) feverDebut(this.s); // OnWaveMonster : la Ferveur en attente démarre
   }
@@ -11926,6 +11931,9 @@ class Rencontre {
       // ils entrent à 30 % de leur jauge ; les ennemis du début de vague gardent leur délai initial.
       if (this.mode === "fiction" && !debut && !globalThis.SANS_DELAI_RENFORT) e.av = (10000 / e.spd) * DELAI_RENFORT;
       this.champ.push(e);
+      // Renforts : TurnInsertAbility (InfiniteWave_SummonMonster, priorité MonsterSummon) sur OnListenCharacterDie → ils entrent APRÈS la capacité
+      // en cours, dont la suite ne les touche pas. Une nouvelle vague arrive de même une fois l'action finie.
+      if ((!debut || this.iVague > 0) && !globalThis.SANS_FRAIS) { e.frais = true; this.aFrais = true; }
       if (e.bossData && e.bossData.membres && e.d.invocations) this.membres(e);
       if (globalThis.KBUF === 'alea') this.buffAleaVague();
     }
@@ -11986,7 +11994,15 @@ class Rencontre {
   }
 
   vivants() {
-    return this.champ.filter((e) => e.alive && !e.intouchable);
+    return this.champ.filter((e) => e.alive && !e.intouchable && !e.frais);
+  }
+
+  /** La capacité en cours est finie : les ennemis arrivés pendant qu'elle se jouait deviennent des cibles (voir remplir). */
+  arrivees() {
+    if (!this.aFrais) return;
+    this.aFrais = false;
+    for (const e of this.champ) e.frais = false;
+    if (!this.cible) this.choisirCible();
   }
 
   choisirCible() {
@@ -13237,6 +13253,7 @@ function capSuivante(e) {
 
 /** Tour d'un ennemi : sortie de Rupture, DoT, gel, puis la capacité suivante de sa séquence d'IA. */
 function tourEnnemi(s, e, CAP) {
+  s.enc.arrivees();
   const gele = e.gel > 0;
   const r = tourEnnemi0(s, e, CAP);
   const g = armureGuerreDe(s.enc, e);

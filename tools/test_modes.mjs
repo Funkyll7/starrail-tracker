@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser } from "../assets/js/domain/sim/modes.js";
-import { dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu } from "../assets/js/domain/sim/battle.js";
+import { dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
@@ -91,5 +91,14 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const { team } = equipePourSim(["phainon", "robin", "danhengpermansorterrae", "sunday"], compte.personnages);
   const r = simulerMoitie(team, "arbitrage", p.niv, p.moitie, { ...DATA, corruption: D("corruption"), boss: D("boss") }, 1, 1);
   verif(r.av.limite === 900, `Arbitrage : limite de 900 AV (${r.av.limite})`);
+}
+{
+  // Renforts : capacité insérée (InfiniteWave_SummonMonster) → hors d'atteinte jusqu'à la fin de l'attaque en cours.
+  const e = { alive: true, spd: 100, d: {}, max: 1, hp: 1 };
+  const enc = Object.assign(Object.create(Rencontre.prototype), { champ: [], file: [e], mode: "fiction", iVague: 0, cible: null });
+  enc.remplir();
+  const pendant = enc.vivants().length;
+  enc.arrivees();
+  verif(pendant === 0 && enc.vivants().length === 1, "Renforts : ciblables seulement après l'attaque en cours");
 }
 if (ko) process.exit(1);

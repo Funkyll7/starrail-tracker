@@ -313,6 +313,11 @@
    "date": "2026-12-23",
    "mode": "ombre, fiction",
    "constat": "1.136.0 (Chevalier d'argent : ciblage commun de l'auto-combat à la place d'une règle maison). F = 1, 100 graines : 1 115 AV et 2 871 points (1.135.0 : 1 146 et 2 852 ; réel 1 291 et 2 709). Boucliers invoqués à 274 AV, comme en vidéo (~275), dans 10 combats sur 40 (3 avant) ; dans les autres, la Rupture (212-258 AV) passe avant. Achéron avec l'eidolon d'affinité (le joueur l'a, confirmé) : médiane 28 101 (27 118-29 165), maximum 31 326, pour 30 120 ; sans : 26 553."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "1.137.0 (renforts et nouvelles vagues hors d'atteinte jusqu'à la fin de la capacité en cours ; ils encaissaient avant la suite de l'attaque). F = 1, 200 combats, médianes avant → après : Castorice 18 058 → 17 674 (réel 21 520), Achéron avec eidolon d'affinité 28 101 → 27 895 (réel 30 120) ; Kafka 4, Phaénon 7, Cavalier II 5, III 7 : inchangés. Règle juste, mais elle éloigne un peu les scores : des dégâts manquent encore."
   }
  ],
  "runsReelles": [

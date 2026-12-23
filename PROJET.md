@@ -2147,6 +2147,11 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Cocon lunaire : une seule action par combat ; Achéron et Robin tombés au même AV que le Cocon de Hysilens l'étaient par une autre action.
 - Robustesse avant la première Rupture du Chevalier : attaque du Draco renforcé 60 au total (4 coups × 0,25), Lances 30 / 60, Hysilens 30 / 60, Ruan Mei +50 % d'efficacité : tout est conforme. L'écart avec la vidéo (un seul combat) n'est pas expliqué ; une deuxième vidéo dirait si c'est du hasard.
 
+### 1.137.0 — Fiction pure : les renforts arrivent après l'attaque en cours
+- Jeu : `InfiniteWave_SummonMonster` (sur `OnListenCharacterDie`) insère `BattleEventAbility_SummonMonsterInfinite_Insert` (priorité `MonsterSummon`) : les renforts entrent une fois la capacité en cours finie.
+- Avant, la sim les faisait entrer au milieu de l'attaque et ils encaissaient la suite (ultime d'Achéron, Trêve des combats). Maintenant : `e.frais` jusqu'à `Rencontre.arrivees()` (nouvelle attaque, tour, ultime, Trêve). Vaut aussi pour une nouvelle vague.
+- F = 1, 200 combats : Castorice 18 058 → 17 674, Achéron 28 101 → 27 895. Les scores s'éloignent un peu du réel, mais la règle vient du jeu.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
