@@ -2132,8 +2132,15 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Outil `tools/mesure/distribution.mjs` : place de chaque résultat réel dans la distribution simulée.
 - À F = 1 (60 graines) : médiane 26 640 pour 30 120. Sans aucune mort d'allié : 27 584. La survie n'explique donc qu'une petite part.
 - PV et ATQ des ennemis du nœud conformes aux tables ; coup d'ultime recalculé : ordre de grandeur juste.
-- Eidolon d'affinité « Regard omniscient » : absent de la fiche du joueur. S'il est actif : médiane 28 267, maximum 30 179. **À confirmer par le joueur** ; non activé.
+- Eidolon d'affinité « Regard omniscient » : absent de la fiche, mais **le joueur l'a (confirmé le 2026-12-23)** : à cocher dans sa fiche (éclat violet). Avec lui, 200 graines : médiane 28 101, maximum 31 326 ; 2 % des combats atteignent le score réel.
 - Vérifié : le boss du Cavalier III tue ses invocations en mourant (`OnBeforeDying` → `ForceKill CasterSummonedMinions`).
+
+### 1.136.0 — Chevalier d'argent : ciblage de l'auto-combat
+- La règle « viser une statue tant que la Protection tient » n'avait pas de source : remplacée par le calcul commun du jeu (`cibleAuto`), sans faiblesse sous Protection (`ClearWeakness`) ; la provocation du Bouclier passe toujours avant.
+- F = 1 : 1 115 AV (1 146 avant ; réel 1 291). Un peu plus loin en durée, mais la règle vient du jeu.
+- Découverte : le tour du Chevalier qui invoque les Boucliers tombe à 274 AV (vidéo : ~275) s'il n'est pas en Rupture avant ; dans 30 combats sur 40, il l'est à 212-258 AV. Il y a donc trop de robustesse retirée avant 274 AV.
+- Essai non retenu : sans la robustesse retirée par les Lances vaincues, 39 combats sur 40 suivent la vidéo ; mais le jeu la retire (`StanceValue` 30 / 60 sur `AllTeammate`, lu dans `SkillP01` index 1 / 3). Cause encore inconnue.
+- Outil : `tools/mesure/rupt.mjs` (AV de la première Rupture et des Boucliers, par graine).
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 

@@ -308,6 +308,11 @@
    "date": "2026-12-23",
    "mode": "tous",
    "constat": "1.135.0 (Arbitrage : limite de 6 cycles ÉCOULÉS, soit 900 AV et non 800 ; coup fatal de Khaslana). F = 1, 100 graines : II 91 % en 5 cycles (réel 5), III 35 %, progrès médian 98 % (0 à 8 % avant ; réel 6 cycles) ; F = 1,15 : II 95 % en 5, III 58 % en 6. Facteurs : arbitrage 1,5 → 1,15 ; fiction 1,15 → 1,1 (Castorice 21 586 pour 21 520, Achéron 27 122 pour 30 120, Louve 40 000 pour 40 000, total 88 708 pour 91 640). Chaos à 1,1 : Kafka 3 (2-3 ; réel 2), Phaénon 7 (réel 7)."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "ombre, fiction",
+   "constat": "1.136.0 (Chevalier d'argent : ciblage commun de l'auto-combat à la place d'une règle maison). F = 1, 100 graines : 1 115 AV et 2 871 points (1.135.0 : 1 146 et 2 852 ; réel 1 291 et 2 709). Boucliers invoqués à 274 AV, comme en vidéo (~275), dans 10 combats sur 40 (3 avant) ; dans les autres, la Rupture (212-258 AV) passe avant. Achéron avec l'eidolon d'affinité (le joueur l'a, confirmé) : médiane 28 101 (27 118-29 165), maximum 31 326, pour 30 120 ; sans : 26 553."
   }
  ],
  "runsReelles": [

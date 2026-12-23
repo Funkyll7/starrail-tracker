@@ -12004,11 +12004,11 @@ class Rencontre {
    *  - BasePp_Common_SingleAttack : 100 à 20 % des PV ou moins, puis de 100 à 1 à PV pleins, × 1,25 / 1,1 / 0,9 / 0,7 / 0,5 selon le rang ;
    *  - BasePp_Common_WeakBreak : 50 en Rupture + 50 si faible à l'élément ; AddpP_Common_SelfNeighbour : 100 avec 2 voisins, sinon 10 ;
    *  - BasePp_Common_StrongEnemiyPriority : 100 par rang.
-   * Le Chevalier d'argent garde ses propres règles de ciblage (chevCible).
+   * Chevalier d'argent : même calcul (sans faiblesse tant que la Protection tient : ClearWeakness) ; seule la provocation du Bouclier passe avant (chevCible).
    */
   cibleAuto(u) {
     const table = this.cfg.ia && this.cfg.ia._cibles;
-    if (!table || this.chevBoss || u.mem || globalThis.SANS_CIBLE_AUTO) return;
+    if (!table || u.mem || globalThis.SANS_CIBLE_AUTO) return;
     const t = table[u.name];
     if (!t) return;
     const p = (t.comp && this.s.peutPC && this.s.peutPC() ? t.comp : null) || t.normale || t.comp;
@@ -12020,10 +12020,11 @@ class Rencontre {
       const rang = RANG_FORCE[e.d.rang] || 2;
       const f = e.max > 0 ? e.hp / e.max : 1;
       const pv = (f <= 0.2 ? 100 : 100 - (99 * (f - 0.2)) / 0.8) * [1, 1.25, 1.1, 0.9, 0.7, 0.5][rang];
-      const note = (p.pv || 0) * pv + (p.faible || 0) * ((e.broken ? 50 : 0) + (u.elem && this.s.hasWeak(e, u.elem) ? 50 : 0))
+      const note = (p.pv || 0) * pv + (p.faible || 0) * ((e.broken ? 50 : 0) + (u.elem && this.s.hasWeak(e, u.elem) && !(e.chev && e.chev.protege) ? 50 : 0))
         + (p.voisins || 0) * (v[i - 1] && v[i + 1] ? 100 : 10) + (p.fort || 0) * 100 * rang;
       if (note > max) { max = note; mieux = e; }
     });
+    if (mieux && this.chevBoss) this.cibleChev = mieux;
     if (mieux) this.cible = mieux;
   }
 
@@ -12706,7 +12707,7 @@ function encCoup0(s, x) {
 const nbVivants = (enc) => enc.champ.filter((x) => x.alive).length; // AllDarkTeam vivants (Chevalier + statues)
 const statuesDe = (enc, boss) => enc.champ.filter((x) => x.alive && x.invocateur === boss);
 
-/** Cible de l'équipe : tant que la Protection tient, une statue (cassée d'abord, puis faible à un élément de l'équipe) ; sinon le Chevalier. */
+/** Cible de l'équipe : la statue qui provoque, sinon la cible du calcul commun (cibleAuto), sinon (hors tour d'allié) statue sous Protection ou Chevalier. */
 function chevCible(enc, boss) {
   const ch = boss.chev;
   const v = enc.vivants().filter((x) => !x.inselectable);
@@ -12722,6 +12723,7 @@ function chevCible(enc, boss) {
     const sienne = prov.find((x) => x.provoque === nom);
     if (sienne) return sienne;
   }
+  if (enc.cibleChev && enc.cibleChev.alive && v.includes(enc.cibleChev)) return enc.cibleChev; // ciblage commun du jeu (cibleAuto) au tour de l'allié
   if (bossOk && !(ch.protege && statues.length)) return boss;
   if (!statues.length) return bossOk ? boss : null;
   const elems = new Set(enc.s.allies.filter((a) => a.alive && !a.parti && !a.mem).map((a) => a.elem).filter(Boolean));

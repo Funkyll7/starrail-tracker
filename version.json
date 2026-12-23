@@ -1,10 +1,17 @@
 {
-  "version": "1.135.0",
+  "version": "1.136.0",
   "date": "2026-12-23",
   "notes": [
-    "Arbitrage : la vraie limite de cycles du jeu (900 AV) ; Phaénon ne tombe plus pendant sa transformation ; facteurs de calage réduits"
+    "Chevalier d'argent : ciblage de l'auto-combat du jeu"
   ],
   "historique": [
+    {
+      "version": "1.136.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Chevalier d'argent : ciblage de l'auto-combat du jeu"
+      ]
+    },
     {
       "version": "1.135.0",
       "date": "2026-12-23",
