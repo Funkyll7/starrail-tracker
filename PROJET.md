@@ -2227,6 +2227,14 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Mesure** : les six références du joueur ne bougent pas.
 - **Reste, lu mais non codé** : Puissance de la calamité du Voleur de flammes (+1,6 par cumul), Châtiment céleste du Donateur (en % des PV max), Siphon de malheur (20 % des PV max des cibles sous Bonheur), Requiem ardent (PV de Corrosion), Assaut de l'Essaim (rebonds puis 200 %), aide des autres Ascendantes (35 %).
 
+### 1.146.0 — Guide de la putréfaction dans le moteur commun (2026-12-23)
+- **Avant** : le nœud 2 de l'Ombre passait par `ombreGuide`, un modèle à part dont la constante K = 12 avait été réglée sur les scores du joueur ; son accord ne prouvait rien.
+- **Maintenant** : règles lues dans `Monster_W4_Pollux_00_Ability_IF.json` et jouées par le moteur commun (fonctions `guide*`, qui partagent la Bulle, le Parfum et les bras de Pollux). Aucune constante calée.
+- **Règles** : DGT subis −90 % et robustesse protégée hors Parfum ; Bulle +0,2 × part de PV perdue ; pleine, Mort dans la souffrance (120 % des PV max) aussitôt ; Parfum : bouclier de 30 % des PV max, équipe soignée de 30 % au total, puis −15 % des PV max et Rupture forcée ; bras brisé : 70 de robustesse et 3 % des PV max en moins, faiblesses partagées ; riposte de 600 ; Surcharge (PV négatifs, coup fatal après deux tours) ; Morts sans fin ; en difficulté 4, DGT subis −20 %, moins 5 % par faiblesse (`WeaknessCount`, SkillEX04).
+- **Garde-fou** (agent qui ne voit que les résultats) : valide sous réserve. À expliquer : équipe Dimanche trop rapide d'environ 235 AV ; jusqu'à 9 Souffles d'affilée ; deux ultimes de Tribbie au même instant.
+- **Mesure** (F = 1, 100 combats, saison 3022) : Castorice / Pionnier Souvenir / Tribbie / Luocha 2 811 (2 695 à 2 906) pour 2 849 et 2 745 en jeu ; Castorice / Dimanche / Pionnier Souvenir / Luocha 2 604 (2 456 à 2 727) pour 2 368 (2 750 avant).
+- **Approches** : plancher des PV négatifs (50 %), Frénésie douce relancée en phase 2, Rupture forcée appliquée au début de l'action suivante. `ombreGuide` reste dans le code, hors service (`globalThis.ANCIEN_GUIDE`).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

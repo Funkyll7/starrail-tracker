@@ -176,4 +176,30 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(de("Tempête de glace", "Skill06").every((x) => x.mult === x.params[2]) && de("Massacre", "Skill01").some((x) => x.adj === x.params[0]), "Attaques ennemies : multiplicateurs et cibles adjacentes du jeu");
   verif(de("Sourire joyeux", "Skill02").every((x) => x.coups === 4 && x.mult === x.params[0]), "Ascendante de la joie : quatre coups");
 }
+{
+  // Guide de la putréfaction (Ombre) : mêmes bras que Pollux, Rupture forcée quand le bouclier du Parfum est vide.
+  const cle = Object.keys(DATA.ennemis).find((k) => k.startsWith("401403604@"));
+  const a = { name: "kafka", alive: true, hp: 1000, max: 1000, over: 0 };
+  const enc = Object.assign(Object.create(Rencontre.prototype), {
+    champ: [], file: [], cfg: { ...DATA, inebranlable: true }, mode: "ombre", iVague: 0,
+    s: { t: 0, say() {}, dots: {}, elation: [], allies: [a], cibles: () => [a], heal() {}, has: () => false, get: () => null },
+  });
+  enc.s.enc = enc;
+  let action = 1;
+  enc.cleAction = () => action;
+  enc.braises = { ults: false };
+  enc.file.push(enc.creer({ d: DATA.ennemis[cle], cle }));
+  enc.remplir(true);
+  const g = enc.champ.find((x) => x.px);
+  const bras = enc.champ.filter((x) => x.partageAvec === g);
+  verif(bras.length === 2 && g.px.reduc === 0.9 && g.px.protege && g.faibles.size === 0, "Guide : deux bras, DGT subis −90 %, robustesse protégée, aucune faiblesse");
+  enc.casser(bras[0], null, null);
+  verif(g.toughMax - g.tough === 70 && Math.abs((g.max - g.hp) / g.max - 0.03) < 1e-6 && bras[0].propres.every((x) => g.faibles.has(x)), "Guide : bras brisé = −70 de robustesse, −3 % des PV max, faiblesses partagées");
+  g.px.parfum = true; g.px.reduc = 0; g.px.protege = false; g.px.barre = g.px.barreMax = 0.3 * g.max;
+  enc.blesser(g, 0.3 * g.max);
+  verif(!g.broken && !!g.px.brise, "Guide : bouclier vidé, Rupture à la fin de l'attaque");
+  action = 2;
+  enc.blesser(g, 1);
+  verif(g.broken && bras.every((m) => m.broken) && Math.abs((g.max - g.hp) / g.max - 0.48) < 1e-6, "Guide : Rupture forcée avec ses bras, −15 % des PV max");
+}
 if (ko) process.exit(1);

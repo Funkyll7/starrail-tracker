@@ -3,7 +3,7 @@
  "nom": "Guide de la putréfaction",
  "groupe": "Apocalypse — saison actuelle 3022",
  "sous": "nœud 2",
- "maj": "2026-12-14",
+ "maj": "2026-12-23",
  "resume": "Guide de la putréfaction : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -19,64 +19,72 @@
    "groupe": "Coups",
    "titre": "Poigne des déchus",
    "jeu": "Inflige des DGT quantiques à une cible alliée. Si le Guide de la putréfaction est dans l'état Parfum de mort, inflige également des DGT d'atrophie quantiques. Paramètres du jeu [4, 0.15] ; élément quantum ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 5.",
-   "sim": "attaqueEnnemie : ATQ × 4 × DÉF/RÉS de l'allié ; énergie donnée 5 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "guideCapacite : ATQ × 4, plus 15 % des PV max de la cible pendant le Parfum de mort.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
   },
   {
    "cle": "coup-401403602",
    "groupe": "Coups",
    "titre": "Repos des âmes éternel",
    "jeu": "Inflige des DGT quantiques massifs à toutes les cibles, avec les dégâts répartis de manière équitable entre toutes les unités cibles. Si le Guide de la putréfaction est dans l'état Parfum de mort, inflige également des DGT d'atrophie quantiques à chaque cible. Paramètres du jeu [12, 0.15] ; élément quantum ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 5.",
-   "sim": "attaqueEnnemie : ATQ × 12 × DÉF/RÉS de l'allié ; énergie donnée 5 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "guideCapacite : ATQ × 12 réparti entre les cibles, plus 15 % des PV max de chacune pendant le Parfum de mort.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
   },
   {
    "cle": "coup-401403603",
    "groupe": "Coups",
    "titre": "Adieu aux défunts",
    "jeu": "Inflige des DGT d'atrophie quantiques à 3 cibles aléatoires. Paramètres du jeu [0.3] ; élément quantum ; cible aleatoire ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 5.",
-   "sim": "attaqueEnnemie : ATQ × 0.3 × DÉF/RÉS de l'allié ; énergie donnée 5 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "guideCapacite : 30 % des PV max à trois cibles différentes tirées au sort.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
   },
   {
    "cle": "coup-401403604",
    "groupe": "Passifs et phases",
    "titre": "Amertume de la mort tardive",
    "jeu": "Dissipe la Rupture de faiblesse de tous les Longs bras de la miséricorde en Rupture de faiblesse, restaure toute leur robustesse et les fait agir immédiatement. Paramètres du jeu [] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 5.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "guideReveil : les bras en Rupture sont rétablis (robustesse pleine) et agissent aussitôt.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
   },
   {
    "cle": "coup-401403605",
    "groupe": "Coups",
    "titre": "Mort dans la souffrance",
    "jeu": "Entre dans l'état Parfum de mort et inflige des DGT d'atrophie quantiques massifs à tous les personnages ciblés. Paramètres du jeu [0.05, 1.2, 2, 5] ; élément quantum ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 5.",
-   "sim": "attaqueEnnemie : ATQ × 0.05 × DÉF/RÉS de l'allié ; énergie donnée 5 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "guideParfum : insérée dès que la Bulle est pleine, 120 % des PV max à tous, Parfum de mort, action suivante à deux jauges, VIT +5 % par tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
   },
   {
    "cle": "coup-401403606",
    "groupe": "Coups",
    "titre": "Morts sans fin",
    "jeu": "Inflige des DGT d'atrophie quantiques à toutes les cibles. Inflige des dégâts fatals aux cibles dans l'état Râle d'agonie. Paramètres du jeu [0.8] ; élément quantum ; cible tous ; phases [2] ; énergie donnée par coup touché (SPHitBase) 5.",
-   "sim": "attaqueEnnemie : ATQ × 0.8 × DÉF/RÉS de l'allié ; énergie donnée 5 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "80 % des PV max à tous ; les alliés déjà en Râle d'agonie tombent. Occupe seule le tour (RemoveOneMore).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
   },
   {
    "cle": "passif-401403607",
    "groupe": "Passifs et phases",
    "titre": "Rêve de mort imminente",
    "jeu": "Réduit les DGT initiaux subis par cette unité, et fait entrer dans l'état Protection de robustesse. Chaque fois qu'une cible perd des PV, elle accumule de la Bulle de désespoir. Lorsque la Bulle de désespoir atteint sa limite maximum, cette unité entre dans l'état Parfum de mort. Dans cet état, supprime l'état Réduction de DGT subis et l'état Protection de robustesse de cette unité. Quand l'effet Parfum de mort est dissipé, cette unité subit des DGT et tombe directement en état de Rupture de faiblesse. Paramètres du jeu [1, 0.8, 0.2, 1, 0, 5] ; élément aucun ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "guideEntree : DGT subis −90 % et robustesse protégée hors Parfum ; Bulle +0,2 × part des PV max perdue par un allié.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
   },
   {
    "cle": "passif-401403608",
    "groupe": "Passifs et phases",
    "titre": "Tu ne peux t'arrêter devant la mort",
    "jeu": "Lorsque le Guide de la putréfaction ou le Long bras de la miséricorde touche une cible alliée avec une capacité, applique à la cible un état de dégâts sur la durée qui ne peut pas être dissipé. Dans cet état, plus le pourcentage de PV de la cible est élevé, plus elle subit de DGT. Paramètres du jeu [0.3, 0.3, 0, 0.15, 0.9] ; élément aucun ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "guideSoif : DGT sur la durée permanents, ATQ × 0,8 × (1 + PV actuels / PV max) au début du tour de l'allié. Le Parfum brisé retire 15 % des PV max (SkillP03[3]).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
   },
   {
    "cle": "coup-401403609",
@@ -123,24 +131,27 @@
    "groupe": "Passifs et phases",
    "titre": "Combat à mort",
    "jeu": "Applique l'état Surcharge à toutes les cibles en combat. Réduit considérablement l'efficacité de Rupture de faiblesse et les DGT infligés par les cibles dans l'état Râle d'agonie. De plus, Si les cibles demeurent dans l'état Râle d'agonie pendant un certain nombre de tours consécutifs, elles subissent un coup fatal. Paramètres du jeu [2, 0.9, 0.5] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "PV négatifs (Surcharge) : DGT −90 %, efficacité de Rupture −50 %, coup fatal après deux tours d'affilée. Plancher des PV négatifs à 50 % : hypothèse.",
+   "statut": "approche",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
   },
   {
    "cle": "passif-401403615",
    "groupe": "Passifs et phases",
    "titre": "Représailles de flétrissure",
    "jeu": "Lorsque le Guide de la putréfaction est dans l'état Rêve de mort, accorde Représailles corrosives au Long bras de la miséricorde. Paramètres du jeu [600] ; élément aucun ; cible autre ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "guideRiposte : 600 DGT fixes à l'attaquant d'un bras, une fois par attaque, hors Parfum et hors Rupture du Guide.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
   },
   {
    "cle": "passif-401403616",
    "groupe": "Passifs et phases",
    "titre": "Abîme dévoreur d'éclat",
    "jeu": "Le Guide de la putréfaction n'a aucune faiblesse. Lorsque le Long bras de la miséricorde est en état de Rupture de faiblesse, sa faiblesse initiale est ajoutée à toutes les autres cibles ennemies jusqu'à ce que le Long bras de la miséricorde quitte l'état de Rupture de faiblesse. Paramètres du jeu [] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "guideFaibles : aucune faiblesse propre ; celles d'un bras en Rupture passent aux autres ennemis jusqu'à sa sortie de Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
   },
   {
    "cle": "ia",

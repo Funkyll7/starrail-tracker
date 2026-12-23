@@ -1,7 +1,7 @@
 {
  "id": "ombre",
  "nom": "Ombre apocalyptique (Fantômes de l'apocalypse)",
- "maj": "2026-12-18",
+ "maj": "2026-12-23",
  "resume": "Saisons 3022 (actuelle) et 3021. Le score d'un nœud vaut 4 000 − AV écoulée quand le boss tombe (vérifié sur 4 runs réelles). Le nœud 2 (Guide de la putréfaction) a son modèle dédié, qui reproduit les runs réelles avec les PV du jeu à condition de prendre K ≈ 12 pour la Bulle retirée par attaque ; le nœud 1 est une rencontre ordinaire (−12 % de points à F = 1). Le nœud supplémentaire (Chevalier d'argent) n'a aucune de ses mécaniques.",
  "capacites": [
   {
@@ -77,9 +77,9 @@
    "groupe": "Étages / nœuds",
    "titre": "Nœud 2 — Guide de la putréfaction (étage 4)",
    "jeu": "Rêve de mort (DGT subis −90 %, robustesse protégée) jusqu'à ce que la Bulle de désespoir (0,2 % par 1 % de PV max perdus) soit pleine ; alors Parfum de mort (atrophie 120 % PV max à l'équipe, VIT +10 % puis +5 %/tour). Chaque attaque pendant le Parfum retire de la Bulle et soigne l'équipe. Bulle vide ou robustesse 0 : −15 % PV, Rupture, tous les ultimes. Longs bras (60 de robustesse, PV partagés) : en casser un = −70 robustesse, −3 % PV. Surcharge (PV ne descendent pas sous 1) et Râle d'agonie.",
-   "sim": "Modèle dédié du moteur (Battle sans rencontre), portage de tools/battle.py. Paramètres : H = PV du jeu, K = Bulle retirée par attaque, Hh = soin par attaque (5 %).",
+   "sim": "Moteur commun depuis la 1.146.0 (guide* dans battle.js), sans constante calée : 2 811 points de médiane pour 2 849 et 2 745 en jeu (Castorice, Pionnier Souvenir, Tribbie, Luocha), 2 604 pour 2 368 (Dimanche à la place de Tribbie), 100 combats à F = 1. L'ancien modèle ombreGuide reste dans le code, hors service.",
    "statut": "approche",
-   "source": "capacites 401403607 [1, 0,8, 0,2, 1, 0, 5], wiki fandom",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json",
    "note": "K n'est pas publié : le dernier paramètre de « Rêve de mort imminente » vaut 5, mais seul K ≈ 12 reproduit les runs réelles avec les vrais PV (voir écart nœud 2). Rêve de mort : le paramètre vaut 0,8 dans le fichier, le wiki dit −90 % ; sans effet mesurable sur le score (×0,1 ou ×0,3 donnent le même AV)."
   },
   {
@@ -207,7 +207,7 @@
    "groupe": "Ennemis",
    "titre": "Guide de la putréfaction",
    "jeu": "niv. 90, PV 29 696 933, robustesse 800, VIT 190,08, ATQ 662,8, DÉF 1100, RÉS 20 % phys/feu/foudre, RÉS effets 40 %. Pas de faiblesse propre ; celles des bras s'ajoutent à la Rupture d'un bras.",
-   "sim": "ennemis.json : mêmes valeurs ; modèle dédié avec constantes BOSS_ATK 663, RES.",
+   "sim": "ennemis.json : mêmes valeurs, lues par le moteur commun.",
    "statut": "exact",
    "source": "MonsterConfig"
   },

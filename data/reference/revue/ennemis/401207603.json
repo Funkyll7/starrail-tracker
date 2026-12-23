@@ -3,7 +3,7 @@
  "nom": "Long bras de la miséricorde",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
- "maj": "2026-12-15",
+ "maj": "2026-12-23",
  "resume": "sbire (niveau 80) hors modes (monde / donjon). Joue ses capacités selon son fichier d'IA (Monster_W4_PolluxPart_00_IF_AI.json). 4 capacités. Bilan de la fiche : 3 exact, 1 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -39,19 +39,19 @@
    "groupe": "Coups",
    "titre": "Échappatoire impossible des morts",
    "jeu": "« Échappatoire impossible des morts » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT quantiques mineurs et des  DGT d'atrophie  quantiques à une cible alliée et aux cibles adjacentes. Élément : quantique. Cible : une cible et ses voisines. Paramètres du jeu : [3, 1.5, 0.08, 0.08] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
+   "sim": "guideCapacite : ATQ × 3 et 8 % des PV max à la cible, ATQ × 1,5 et 8 % aux adjacentes ; seulement pendant le Parfum de mort.",
    "statut": "exact",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
   },
   {
    "cle": "coup-401207603",
    "groupe": "Coups",
    "titre": "Floraison mortelle",
    "jeu": "« Floraison mortelle » (SkillP01, phase 1, recharge 1, délai initial 1) — Lorsque le Guide de la putréfaction est dans l'état Parfum de mort, renforce l'Échappatoire impossible des vivants du Long bras de la miséricorde en Échappatoire impossible des morts. Lorsque le Long bras de la miséricorde subit une Rupture de faiblesse, réduit la robustesse et les PV du Guide de la putréfaction. Si le Guide de la putréfaction est dans l'état Parfum de mort à ce moment-là, toutes les cibles récupèrent des PV supplémentaires. Paramètres du jeu : [210, 0.03, 0.15, 0.3].",
-   "sim": "NON appliqué : « Lorsque le Guide de la putréfaction est dans l'état Parfum de mort, renforce l'Échappatoire impossible des vivants du Long bras de la miséricorde en Échappatoire impossible des morts. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque le Long bras de la miséricorde subit une Rupture de faiblesse, réduit la robustesse et les PV du Guide de la putréfaction. » (effet conditionnel ou propre au boss : non interprété) ; « Si le Guide de la putréfaction est dans l'état Parfum de mort à ce moment-là, toutes les cibles récupèrent des PV supplémentaires. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
+   "sim": "guideBrasRupture : le Guide perd 70 de robustesse (210 / 3) et 3 % de ses PV max ; pendant le Parfum, l'équipe est soignée de 15 % (30 % en Râle d'agonie).",
+   "statut": "exact",
    "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
   },
   {
    "cle": "passif-401207604",

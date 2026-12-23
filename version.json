@@ -1,10 +1,17 @@
 {
-  "version": "1.145.0",
+  "version": "1.146.0",
   "date": "2026-12-23",
   "notes": [
-    "Attaques ennemies : puissance relue dans les fichiers du jeu (diffusions, coups multiples, Hoolay)"
+    "Ombre apocalyptique : le Guide de la putréfaction suit les règles du jeu, sans réglage à la main"
   ],
   "historique": [
+    {
+      "version": "1.146.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Ombre apocalyptique : le Guide de la putréfaction suit les règles du jeu, sans réglage à la main"
+      ]
+    },
     {
       "version": "1.145.0",
       "date": "2026-12-23",

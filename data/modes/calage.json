@@ -368,6 +368,11 @@
    "date": "2026-12-23",
    "mode": "tous",
    "constat": "1.145.0 : multiplicateurs des attaques ennemies relus dans les capacités du jeu (996 attaques des modes récents) : 42 diffusions frappent les voisins aussi fort que la cible (moitié avant), 22 capacités lisaient le mauvais paramètre ou nombre de coups, Ravage de la terre de Hoolay 50 % ATQ et touche ses loups. « Bain de sang » ne touche plus les unités sans PV (dragon de Dan Heng • PT…) : Cavalier I de l'Arbitrage 10 avec Kafka, Hysilens, Ruan Mei, Dan Heng • PT, 60 combats, F = 1 : 13 % → 80 % de victoires. Références inchangées à 200 combats (Castorice 19 283, Achéron 27 749, Kafka 3, Phaénon 7, Cavalier II 5, III 7)."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "ombre",
+   "constat": "1.146.0 : le Guide de la putréfaction (nœud 2) quitte son modèle dédié (K = 12 calé à la main) pour le moteur commun, règles lues dans Monster_W4_Pollux_00_Ability_IF.json. F = 1, 100 combats, saison 3022 : Castorice / Pionnier Souvenir / Tribbie / Luocha 2 811 (2 695 à 2 906) pour 2 849 et 2 745 en jeu ; Castorice / Dimanche / Pionnier Souvenir / Luocha 2 604 (2 456 à 2 727) pour 2 368, 2 750 avant."
   }
  ],
  "runsReelles": [
