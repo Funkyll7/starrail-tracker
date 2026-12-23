@@ -241,6 +241,11 @@ for (const [id, c] of Object.entries(CONES_JEU)) {
  * Cônes dont l'effet se déclenche en éliminant un ennemi (textes du jeu, valeurs S1 → S5) :
  * actifs dans les rencontres à plusieurs ennemis (modes de fin de jeu), sans effet sur un boss seul.
  */
+/* Cônes de l'Allégresse : Panache gagné avant la compétence (23065) ou l'ultime sur soi (23057), EquipmentSkillConfig S1 → S5. */
+for (const [idJeu, ef] of [["23065", { t: "panacheComp", v: [10, 12, 14, 16, 18] }], ["23057", { t: "panacheUltSoi", v: [20, 25, 30, 35, 40] }]]) {
+  const c = CONES.find((x) => x.idJeu === idJeu);
+  if (c) c.effets = [...(c.effets || []), ef];
+}
 /* Retour aux ténèbres : après un coup critique, chance fixe de dissiper 1 bonus de la cible (texte du jeu). */
 const t21031 = CONES.find((c) => c.idJeu === "21031");
 if (t21031) {

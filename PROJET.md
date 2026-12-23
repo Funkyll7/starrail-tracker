@@ -2030,6 +2030,17 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 
 - **2026-12-23 (1.119.0 — Mécanoïde épéiste contre Asat Pramad)** — L'assistant « Entaille du néant » (BattleEvent 60061) manquait entièrement. Fichiers : `Monster_W5_AsatPramad_00_Ability` (créé en phase 3 si l'étiquette « PeakBattle », condensat -192728651, est présente : 801503006), `Avatar_MissionBattleEvent60044_Ability`, `BattleEventConfig` 60061 [0,08 ; 0,3 ; 8 ; 0 ; 0,3]. 30 % d'énergie au départ, 0,8 par AV (l'unité vient du décompte de l'Ombre, même évènement, affiché × 10 : déduction, pas une valeur affichée en jeu), +2 par attaque de l'Allégresse avec Joie suprême. Effet : 8 % des PV max, invocations tuées, Rupture forcée, DGT subis +30 %, toute l'équipe agit, boss à terre 71 AV avec ses trois visages (PV partagés) ciblables. Roi à F = 1 : 4 → 3 cycles (réel 2). Non joué : attaques des deux autres visages (BattleEvent 20046, 20050, 20051), donc dégâts subis en phases 2-3 sous-estimés.
 
+- **2026-12-23 (1.120.0 — équipe Allégresse)** — Le joueur a corrigé la référence : le Roi tombe en **0 cycle**, en auto-combat (nous visions 2). Six défauts, tous lus dans les fichiers du jeu :
+  **Dette d'Allégresse** d'Aha absente de toutes les rencontres (`Avatar_Nihilux_10_Ability`, SkillAeon_DirtyHP) : 25 % des PV perdus occupent le haut de la barre ; la phase suivante démarre à 90 % au plus bas.
+  **E2 d'Aha** (`LineupPrepare`, `AvatarExtraSkillLevel` +1) : Traces innées de tous les persos de l'Allégresse au niveau 2 ; niveau 1 sans l'E2 (le niveau 2 était toujours appliqué), et seulement pendant les Facettes.
+  **Louve Niv. 999** : la Taquinerie donne du Score caché (40 % à l'E2 d'Aha).
+  **Tours supplémentaires** (`TurnInsertAction`) : ils ne consomment ni bonus ni Banger absolu (texte du jeu : « won't expend your remaining turns ») ; celui de l'E2 de la Louve s'insère après l'action de n'importe qui.
+  **Cônes** : Panache de « Au premier écho d'Aha » (compétence) et de « Terrain de jeu universel » (ultime) jamais donné.
+  **Ultime d'Aha** (et de Cyrène) : attendait son propre tour.
+  Aussi : attaque renforcée du Pionnier Souvenir, robustesse 5 par cible (l'autre moitié vient de Mem) ; DGT réels d'Aha répartis entre tous les ennemis ; la trace …601 importée comme éteinte alors qu'elle est acquise d'office.
+  Mesures à F = 1 : Roi 3 → **0 cycle** (réel 0), Fiction Louve 36 766 → **40 000** (réel 40 000), Ombre nœud 1 3 813 (réel 3 752), Arbitrage I 0 cycle. À surveiller : Louve au Chaos 1036, 0 cycle pour 3 en jeu.
+  Reste non codé : Traces innées d'Aventurine • Croisette, d'Évanescia (excédent d'énergie), de Sparxie (Béatitude) et du Pionnier Allégresse (comicompétence supplémentaire).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

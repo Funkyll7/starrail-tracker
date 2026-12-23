@@ -211,10 +211,10 @@
    "groupe": "Traces",
    "titre": "Trace innée — Facettes de l'Allégresse ★ Mirage holographique",
    "jeu": "En Ascension de l'Allégresse : excédent de Score jusqu'à 999 ; DGT CRIT +40 % ; chaque point de Taquinerie (Banger absolu renforcé) donne en plus 40 % de Score caché.",
-   "sim": "swScore : plafond 60 + 999 si innees(s) ; modsAllegresse : cd +0,4 si innees. Le Score tiré de la Taquinerie n'est pas codé.",
-   "statut": "approche",
-   "note": "Seul le gain de Score par Taquinerie manque (le simulateur ne gère pas la Taquinerie). Ascension active seulement avec Aiôn en équipe.",
-   "source": "texte du jeu 150629"
+   "sim": "Pendant les Facettes : plafond total de Score 360 (999 avec l'E2 d'Aiôn), DGT CRIT +40 %, Score = 20 % (40 %) de chaque gain de Banger.",
+   "statut": "exact",
+   "note": "2026-12-23 (1.120.0) : gain de Score par la Taquinerie codé (MAvatar_SilverWolf999_00_Nihilux_AhaArrival, ElationEchoPoint).",
+   "source": "Avatar_SilverWolf999_00_Ability.json, AvatarSkillConfig 150629"
   },
   {
    "cle": "e1",
@@ -238,9 +238,9 @@
    "groupe": "Eidolons",
    "titre": "E2 — C'est une fonctionnalité, pas un bug",
    "jeu": "Entrer en MVP prolonge tous les bonus de 1 tour. En MVP, chaque tranche de 120 Score obtenus (Score initial compris) donne 1 tour supplémentaire et 1 utilisation d'ATQ renforcée de plus.",
-   "sim": "swMvp : E2 prolonge de 1 tour les bonus (buffs) et le Banger absolu (a.cb[].t) ; tour supplémentaire / ATQ renforcée par 120 de Score.",
+   "sim": "swScore compte 120 de Score → +1 ATQ renforcée et 1 tour inséré dès la fin de l'action en cours, quelle que soit l'unité qui joue (ultsPrets) ; ce tour ne décompte ni les bonus ni le Banger.",
    "statut": "exact",
-   "note": "Corrigé le 2026-12-14 : durée du Banger prolongée.",
+   "note": "2026-12-23 (1.120.0) : TurnInsertAction (MAvatar_SilverWolf999_00_Rank02_SumScore). Avant, une avance de 100 % consommait la durée des bonus.",
    "source": "texte du jeu"
   },
   {

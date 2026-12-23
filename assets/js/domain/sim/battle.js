@@ -495,6 +495,8 @@ export class Battle {
           case "dmgSkillApresUlt": u.lcErudit = (u.lcErudit || 0) + v; break;
           case "crParPertePv": u.lcLongevite = (u.lcLongevite || 0) + v; u.lcLongeviteN = 0; break;
           case "atkCumulFua": u.lcDuc = (u.lcDuc || 0) + v; u.lcDucN = 0; break;
+          case "panacheComp": u.lcPanComp = (u.lcPanComp || 0) + v; break; // Au premier écho d'Aha (Equip47, MEquip_23065_Main)
+          case "panacheUltSoi": u.lcPanUlt = (u.lcPanUlt || 0) + v; u.lcPanUltN = 0; break; // Terrain de jeu universel (Equip42, MEquip_23057_Main)
           case "aide": u.lcAide = (u.lcAide || 0) + v; u.lcAideN = 0; break;
           default: break;
         }
@@ -2684,6 +2686,8 @@ export class Battle {
       if (x.name === "sw999") {
         // Ultime au Score caché (60) : à tout moment, puis avance de 100 % (elle rejoue tout de suite).
         if (!x.mvp && (x.score || 0) >= 60 && !this.tourEnnemiEnCours) { const av = this.acteur; this.acteur = x; swMvp(this, x); fwd(this, x, 1); this.acteur = av; }
+        // E2 (MAvatar_SilverWolf999_00_Rank02_SumScore) : tour inséré dès que 120 de Score sont réunis, après n'importe quelle action.
+        while (x.mvp && x.tourE2 > 0 && !this.tourEnnemiEnCours && !this.tourSupEnCours && x.alive && !(this.enc && this.enc.finie)) { x.tourE2 -= 1; tourSup(this, x); }
         continue;
       }
       if (x.name === "phainon") {
@@ -2704,6 +2708,16 @@ export class Battle {
       if (x.name === "acheron") {
         // Ultime sans énergie : part dès 9 Rêves flétris, à tout moment (texte du jeu), pas seulement à son tour.
         if ((x.stacks || 0) >= 9 && !this.tourEnnemiEnCours) { const av = this.acteur; this.acteur = x; KITS.acheron.ult(this, x); this.acteur = av; }
+        continue;
+      }
+      if (x.name === "cyrene") {
+        // Ultime sans énergie (Réminiscence) : le seuil est vérifié dans cyreneUlt.
+        if (!this.tourEnnemiEnCours) { const av = this.acteur; this.acteur = x; KITS.cyrene.ult(this, x); this.acteur = av; }
+        continue;
+      }
+      if (x.name === "aion") {
+        // Ultime sans énergie : part dès 8 Souhaissence, à tout moment (Avatar_Nihilux_10_ComplexSkillAI : Ultra_Common_ImmediateRelease).
+        if ((x.souh || 0) >= 8 && !this.tourEnnemiEnCours) { const av = this.acteur; this.acteur = x; KITS.aion.ult(this, x); this.acteur = av; }
         continue;
       }
       if (x.energy === null || x.energy === undefined || !x.ecost || x.energy < x.ecost) continue;
@@ -3248,7 +3262,7 @@ KITS.rmc = {
       // « Ensemble, traçons demain ! » : ATQ conjointe du Pionnier et de Mem.
       a.epopee -= 1;
       const mr = PJ(a, "atq-renforcee.mult", nv(a, 1.2, "Normal"));
-      s.hit(a, a.atk * mr, "ice", AOE(10), { kind: "basic" });
+      s.hit(a, a.atk * mr, "ice", AOE(5), { kind: "basic" }); // Avatar_PlayerBoy_30_Skill11 : StanceValue = robustesse / 2 pour lui, l'autre moitié pour Mem (Skill11_Stance)
       s.hit(m, m.atk * mr, "ice", AOE(5), { kind: "basic", attack: false });
       if (s.g.benit === "rmc" && s.has("cyrene")) cyreneMenuet(s, s.get("cyrene")); // Ode à la Création
       memCharge(s, PJ(a, "atq-renforcee.charge", nv(a, 0.1, "Normal")));
@@ -9400,9 +9414,16 @@ KITS.comptere = {
  * Aha toujours en dernier), puis chacun gagne autant de Banger absolu que de Panache comptabilisé
  * (un cumul de 2 tours du porteur), et le Panache revient au nombre de persos de l'Allégresse.
  * Début du combat : Panache = nombre de persos de l'Allégresse, 20 Banger absolu chacun.
- * Dette d'Allégresse : voir Battle.dette(). Non simulé : Taquinerie (Ascension), E2 d'Aiôn (texte
- * du jeu incomplet). */
+ * Dette d'Allégresse : voir DETTE_TAUX (rencontres) et Battle.dette() (ancien modèle). */
 const NIV80_ELATION = 7535.107;
+/**
+ * Dette d'Allégresse (Avatar_Nihilux_10_SkillAeon, AvatarSkillConfig 151131 [0,25, 1, 0,1]) : 25 % des PV qu'un allié fait perdre
+ * bloquent autant de PV max (DirtyHPRatio, haut de la barre : « any current HP within the claimed portion is lost »). La cible ne meurt donc
+ * pas plus tôt dans la phase en cours, mais la phase suivante commence avec la Dette gardée (10 % des PV max au plus) déjà perdue.
+ * Les DGT d'un événement de combat (EntityTypeMask BattleEvent, Inverse) ne comptent pas.
+ */
+const DETTE_TAUX = 0.25;
+const DETTE_PHASE = 0.1;
 /** Traces majeures que les kits savent désactiver (les autres restent toujours actives). */
 export const TRACES_BRANCHEES = {
   rmc: [1, 2, 3, 4], aion: [1, 2, 3, 4],
@@ -9861,15 +9882,29 @@ function definirGlobaux(g) {
 const VIT_BASE_AION = 94;
 
 /**
- * Traces innées des persos de l'Allégresse : actives pendant les Facettes de l'Allégresse d'Aiôn ★
- * Aha (Ascension), et en permanence tant qu'Aiôn est sur le terrain s'il est E2 ou plus (texte du
- * jeu « Lorsqu'Aiôn ★ Aha est sur le champ de bataille, active les Traces innées de tous les
- * personnages Allégresse » ; rattaché à l'E2 d'après les fuites de l'E2, hypothèse).
+ * Traces innées des persos de l'Allégresse (compétence SkillAha, AvatarSkillConfig …29) : actives seulement pendant les
+ * Facettes de l'Allégresse d'Aiôn ★ Aha (MAvatar_Nihilux_10_Skill03_Buff_AhaArrival : ApplyCharacterEffects à la pose,
+ * RemoveCharacterEffects à la fin). E2 d'Aiôn (Avatar_Nihilux_10_LineupPrepare, ByRankActivatedFromLineup Rank 2) :
+ * AvatarExtraSkillLevel +1 sur la SkillAha de tous, donc niveau 2 au lieu de 1.
  */
+const INNEES = {
+  sparxie: [[0.15, 10, 1, 8, 0.5], [0.2, 10, 1, 12, 1.2]], // DÉF ignorée de tous, Taquinerie par palier, Béatitude par palier, max, comicompétence
+  yaoguang: [[0.2, 12, 0, 10], [0.4, 30, 0, 10]], // Belle aubaine, énergie, -, Béatitude
+  perle: [[75, 0.1, 0.1], [75, 0.2, 0.2]], // Banger max, Banger gardé, Panache gardé
+  evanescia: [[0.75, 0.1, 60, 480], [1.5, 0.24, 240, 480]], // multiplicateur par palier, DÉF ignorée, excédent d'énergie max, palier
+  sw999: [[360, 0.2, 0.4], [999, 0.4, 0.4]], // Score max, Score par point de Taquinerie gagné, DGT CRIT
+  avw: [[0, 0.15, 1, 1], [0, 0.25, 2, 2]], // -, VIT, Ferveur, Béatitude
+  mcelation: [[0.2, 2, 0.2], [0.3, 3, 0.2]], // DGT CRIT, comicompétence, part des DGT réels
+  aion: [[0.1, 0.3, 0.12], [0.1, 0.6, 0.2]], // Béatitude rendue, DÉF ignorée, CRIT
+};
 function innees(s) {
-  if (s.facettes > 0) return true;
+  return s.facettes > 0;
+}
+/** Paramètres de la Trace innée d'un perso pendant l'Ascension, sinon null. */
+function innee(s, nom) {
+  if (!(s.facettes > 0)) return null;
   const ai = s.get("aion");
-  return !!(ai && ai.alive && E(ai, 2));
+  return INNEES[nom][ai && E(ai, 2) ? 1 : 0];
 }
 
 function initAllegresse(s) {
@@ -9926,6 +9961,8 @@ function gainCB(s, u, amt, src = null) {
     const t = 2 + ((u.name === "yaoguang" && T(u, 3)) || u.name === "avw" ? 1 : 0) + (u.name === "evanescia" && E(u, 6) ? 1 : 0); // Yao Guang, trace « Fortune réunie »
     u.cb.push({ amt, t, neuf: s.acteur === u });
   }
+  // Louve d'argent Niv. 999, Trace innée : chaque point de Taquinerie gagné pendant l'Ascension donne du Score caché (ElationEchoPoint, OnChange > 0).
+  if (u.name === "sw999" && innees(s)) swScore(s, u, innee(s, "sw999")[1] * amt);
   // Evanescia : Banger absolu obtenu → autant d'énergie (100 max par gain).
   if (u.name === "evanescia" && !u.miroir) {
     u.miroir = true;
@@ -10043,7 +10080,7 @@ function modsAllegresse(s, a, owner, kind, o) {
   if (sp) {
     if (T(sp, 3)) r.cd += Math.min(0.8, 0.08 * s.panache); // trace « Nuancier de l'imposture »
     if (E(sp, 1)) r.pen += Math.min(0.15, 0.015 * s.panache);
-    if (innees(s)) r.ign += 0.2;
+    if (innees(s)) r.ign += innee(s, "sparxie")[0];
   }
   if ((owner.buffs.ygPen || 0) > 0) r.pen += PJ(s.get("yaoguang"), "ult.valeur", nv(s.get("yaoguang"), 0.2, "Ultra"));
   if (g.murmure > 0) r.vuln += 0.16;
@@ -10067,10 +10104,11 @@ function modsAllegresse(s, a, owner, kind, o) {
     const crA = Math.min(k1 * sc, manque);
     r.cr += crA;
     r.cd += k2 * (sc - crA / k1);
-    if (innees(s)) r.cd += 0.4;
+    if (innees(s)) r.cd += innee(s, "sw999")[2];
   }
-  if (owner.name === "evanescia" && innees(s)) r.ign += 0.24;
-  if (owner.name === "aion" && (owner.facettes || 0) > 0) { r.cr += 0.2; r.ign += 0.6; }
+  if (owner.name === "evanescia" && innees(s)) r.ign += innee(s, "evanescia")[1];
+  const inA = owner.name === "aion" && innee(s, "aion");
+  if (inA) { r.cr += inA[2]; r.ign += inA[1]; }
   if (owner.name === "mcelation" && (owner.buffs.mcE6 || 0) > 0) r.cd += 1;
   return r;
 }
@@ -10092,7 +10130,7 @@ function apresAttaqueAllegresse(s, a, owner, kind, targets) {
   if (yg && cbTotal(yg) > 0) {
     const n = 1 + (s.pcAction && s.acteur === owner ? 1 : 0);
     const al = Math.max(allegresse(s, owner), allegresse(s, yg));
-    const m = nv(yg, 0.2, "Talent") * (innees(s) ? 1.4 : 1);
+    const m = nv(yg, 0.2, "Talent") * (1 + (innees(s) ? innee(s, "yaoguang")[0] : 0));
     for (let i = 0; i < n; i++) hitEla(s, owner, m, owner.elem, cible(), cbTotal(yg), { allegresse: al });
   }
   if (owner.perleBonus > 0) {
@@ -10218,24 +10256,29 @@ function ahaInstant(s, fixe = null) {
   ahaVit(s);
 }
 
-/** Tour supplémentaire immédiat (la jauge d'action de l'unité n'est pas remise à zéro). */
+/**
+ * Tour supplémentaire immédiat (TurnInsertAction, comme Seele). Texte du jeu : « Gain 1 extra turn that won't expend your
+ * remaining turns when taking action » : ni début ni fin de tour, donc ni la jauge d'action, ni les bonus, ni le Banger
+ * absolu ne perdent de tour.
+ */
 function tourSup(s, u, avant = null, apres = null) {
   if (!u || !u.alive || s.tourSupEnCours) return;
   s.tourSupEnCours = true;
   const prev = s.acteur;
   const pcPrev = s.pcAction;
-  s.debutTour(u);
   if (avant) avant();
+  u.lastSkill = false;
+  u.lastBasic = false;
+  u.lcEnergieAttFait = false;
+  u.lcCritAction = false;
+  u.lcMoiCibles = null;
+  s.pcTour = 0;
   s.acteur = u;
   s.pcAction = false;
+  if (s.enc) s.enc.cibleAuto(u);
   KITS[u.name].turn(s, u);
   s.acteur = prev;
   s.pcAction = pcPrev;
-  for (const k of Object.keys(u.buffs)) {
-    u.buffs[k] -= 1;
-    if (u.buffs[k] <= 0) delete u.buffs[k];
-  }
-  s.finTour(u);
   if (apres) apres();
   s.tourSupEnCours = false;
 }
@@ -10317,7 +10360,7 @@ KITS.sparxie = {
     }
   },
   elation(s, a, P) {
-    const f = innees(s) ? 2.2 : 1;
+    const f = 1 + (innees(s) ? innee(s, "sparxie")[4] : 0);
     hitEla(s, a, PJ(a, "comicomp.mult", 0.5) * f, "fire", AOE(PJ(a, "comicomp.robustesse", 6)), P, { attack: true }); // texte du jeu : multiplicateur du niveau max 10 (la fiche du jeu donne le niveau 1, moitié moindre) ; robustesse 6 et énergie +5 (AvatarSkillConfig 150120)
     s.gain(a, PJ(a, "comicomp.energie", 5));
     const n = PJ(a, "comicomp.instances", 20) + (E(a, 6) ? Math.min(PJ(a, "e6.cumuls", 40), Math.floor(P)) : 0);
@@ -10351,8 +10394,8 @@ function ygUlt(s, a, free = false) {
     ahaInstant(s, PJ(a, "ult.valeur2", E(a, 1) ? 40 : 20));
     s.g.ygE4Tour = false;
     if (innees(s)) {
-      a.energy += PJ(a, "ascension.energie", 30);
-      gainPanache(s, PJ(a, "ascension.cumuls", 10));
+      a.energy += innee(s, "yaoguang")[1];
+      gainPanache(s, innee(s, "yaoguang")[3]);
     }
     s.cibler(a, s.allies);
     mom(s, a);
@@ -10437,7 +10480,7 @@ function perleUlt(s, a, free = false) {
         temp = PJ(a, "ult.panache", 60) * k;
         gainPanache(s, temp);
       }, () => {
-        s.panache = Math.max(0, s.panache - temp * (innees(s) ? 0.8 : 1));
+        s.panache = Math.max(0, s.panache - temp * (1 - (innees(s) ? innee(s, "perle")[2] : 0)));
       });
     }
   }
@@ -10590,7 +10633,7 @@ KITS.evanescia = {
  * tour supplémentaire et une ATQ renforcée de plus par 120 de Score gagnés en MVP ; E6 s'égaient
  * +50 % (renforcée), Faiblesse à tous les types et RÉS de base à 0. Ascension : DGT CRIT +40 %. */
 function swScore(s, a, n) {
-  a.score = Math.min(60 + (innees(s) ? 999 : 240), a.score + n);
+  a.score = Math.min(Math.max(300, innees(s) ? innee(s, "sw999")[0] : 0), a.score + n);
   if (a.mvp && E(a, 2)) {
     a.gainMvp = (a.gainMvp || 0) + n;
     while (a.gainMvp >= 120 * ((a.e2N || 0) + 1)) {
@@ -10609,11 +10652,16 @@ function swButin(s, a, P = null) {
   else gainPanache(s, 3);
 }
 function swMvp(s, a) {
+  if (a.lcPanUlt && !(a.lcPanUltN > 0)) { // cône : +Panache à l'ultime sur soi (OnBeforeSkillUse), puis 3 ATQ normales avant de pouvoir recommencer
+    a.lcPanUltN = 3;
+    gainPanache(s, a.lcPanUlt);
+  }
   a.mvp = true;
   a.renf = PJ(a, "ult.cumuls", 3);
   a.chance = 1;
   a.gainMvp = a.score;
   a.e2N = 0;
+  a.tourE2 = 0;
   if (T(a, 3)) swScore(s, a, PJ(a, "a6.valeur", 20)); // trace « Complétionniste »
   if (E(a, 2)) {
     for (const k of Object.keys(a.buffs)) a.buffs[k] += 1;
@@ -10651,13 +10699,11 @@ KITS.sw999 = {
       a.renf -= 1;
       if (a.renf <= 0) {
         a.mvp = false;
+        a.tourE2 = 0;
         a.score = E(a, 1) ? PJ(a, "e1.valeur", 0.2) * a.score : 0;
       }
       a.lastBasic = true;
-      if (a.tourE2 > 0 && a.mvp) {
-        a.tourE2 -= 1;
-        a.avanceBasique = 1; // tour supplémentaire : avance de 100 % appliquée après la remise de l'AV (fwd dans le tour serait annulé)
-      }
+      if (a.lcPanUltN > 0) a.lcPanUltN -= 1;
     } else if (s.peutPC()) {
       s.depensePC();
       gainPanache(s, PJ(a, "comp.cumuls", nv(a, 5, "BPSkill")));
@@ -10669,6 +10715,7 @@ KITS.sw999 = {
       if (cb > 0) hitEla(s, a, PJ(a, "talent.mult", nv(a, 0.4, "Talent")), "imag", [["boss", 1, 0]], cb);
       s.gagnePC();
       a.lastBasic = true;
+      if (a.lcPanUltN > 0) a.lcPanUltN -= 1;
     }
   },
   elation(s, a, P) {
@@ -10801,7 +10848,7 @@ function mcElaUlt(s, a, free = false) {
     gainPanache(s, PJ(a, "ult.cumuls", nv(a, 5, "Ultra")));
     const autres = s.allies.filter((x) => x !== a && x.alive);
     const t = autres.filter((x) => PID_ELATION[x.name]).sort((x, y) => y.atk - x.atk)[0] || sundayTarget(s, a);
-    const cdV = PJ(a, "ult.valeur", nv(a, 0.5, "Ultra")) + (innees(s) ? PJ(a, "ascension.valeur", 0.3) : 0);
+    const cdV = PJ(a, "ult.valeur", nv(a, 0.5, "Ultra")) + (innees(s) ? innee(s, "mcelation")[0] : 0);
     for (const x of innees(s) ? s.allies : [t]) if (x) { x.buffs.mcCd = PJ(a, "ult.duree", 3); x.mcCdV = cdV; }
     if (t) {
       if (E(a, 2)) t.buffs.mcE2 = PJ(a, "e2.duree", 2);
@@ -10911,6 +10958,7 @@ KITS.aion = {
       if (t) {
         s.g.emanateur = t.name;
         s.cibler(a, [t]);
+        if (a.lcPanComp) gainPanache(s, a.lcPanComp); // cône : avant la compétence, 1 fois par tour
       }
       hitEla(s, a, PJ(a, "comp.mult", nv(a, 0.5, "BPSkill")), "quantum", AOE(10), P, { attack: true, kind: "fua" });
       if (t && T(a, 1)) hitEla(s, a, PJ(a, "a2.mult", nv(a, 0.2, "BPSkill")), t.elem, AOE(0), P, { kind: "fua" });
@@ -10927,7 +10975,11 @@ KITS.aion = {
   elation(s, a, P0) {
     const P = aionP(s, a, P0);
     hitEla(s, a, PJ(a, "comicomp.mult", 0.6), "quantum", AOE(10), P, { attack: true }); // texte du jeu : multiplicateur du niveau max 10 (la fiche du jeu donne le niveau 1, moitié moindre)
-    s.pool -= PJ(a, "comicomp.valeur", 0.2) * (E(a, 4) ? PJ(a, "e4.valeur", 1.25) : 1) * (s.ahaDegats || 0);
+    const reels = PJ(a, "comicomp.valeur", 0.2) * (E(a, 4) ? PJ(a, "e4.valeur", 1.25) : 1) * (s.ahaDegats || 0);
+    if (s.enc) { // texte du jeu : répartis également entre tous les ennemis
+      const cibles = s.enc.vivants().filter((e) => !e.intouchable);
+      for (const e of cibles) s.enc.blesser(e, reels / cibles.length);
+    } else s.pool -= reels;
   },
 };
 
@@ -11863,13 +11915,13 @@ class Rencontre {
     this.blesser(e, d);
   }
 
-  blesser(e, d, sansPoints = false, interne = false, ela = false) {
+  blesser(e, d, sansPoints = false, interne = false, ela = false, allie = !interne) {
     if (!e.alive || !(d > 0)) return;
     if (e.intouchable && !interne) return;
     // Changement de phase : le surplus de l'action en cours est perdu (la nouvelle barre arrive après l'action).
     if (e.transition && e.transition === this.cleAction()) return;
-    if (this.partage && e !== this.partage && e.nom === this.partage.nom && this.partage.alive) { this.blesser(this.partage, d, sansPoints, interne, ela); return; }
-    if (e.partageAvec && e.partageAvec.alive) { this.blesser(e.partageAvec, d, sansPoints, true, ela); return; }
+    if (this.partage && e !== this.partage && e.nom === this.partage.nom && this.partage.alive) { this.blesser(this.partage, d, sansPoints, interne, ela, allie); return; }
+    if (e.partageAvec && e.partageAvec.alive) { this.blesser(e.partageAvec, d, sansPoints, true, ela, allie); return; }
     if (e.bouclierSt > 0) {
       const abs = Math.min(d, e.bouclierSt);
       e.bouclierSt -= abs;
@@ -11913,7 +11965,7 @@ class Rencontre {
       // (Honkai Star Rail Zeta, données du jeu : DGT supplémentaires nécessaires = PV × 1,2 × (1 − 0,25) / 4 avec
       // l'Allégresse ; ×2 supposé avant).
       e.hp = Math.max(0, e.hp - 2 * d);
-      e.max = Math.max(1, e.max - d * (ela ? 4 : 1));
+      e.max = Math.max(1, e.max - d * (ela ? 4 : 1) - (allie && this.s.has("aion") ? DETTE_TAUX * Math.min(avant, 2 * d) : 0));
       e.hp = Math.min(e.hp, e.max); // les PV ne dépassent jamais les PV max : avec l'Allégresse, PV / 4 de DGT suffisent (formule ci-dessus)
       if (e.hp <= 0 && e.vorace.regle.repetees && e.max > e.vorace.regle.seuil * e.maxVorace0 && (e.releves || 1) < (e.vorace.regle.relevesMax || 99)) {
         e.releves = (e.releves || 1) + 1; // le premier retour compte (StageMonsterInvasionParam : 3 retours max aux niveaux 3-4)
@@ -11925,6 +11977,7 @@ class Rencontre {
       return;
     }
     e.hp = Math.max(0, e.hp - d);
+    if (allie && this.s.has("aion")) e.dette = (e.dette || 0) + (DETTE_TAUX * (avant - e.hp)) / e.max; // Dette d'Allégresse (voir DETTE_TAUX)
     if (this.mode === "fiction" && e === this.lie && !sansPoints) this.pointsLie(avant - e.hp);
     if (e.hp <= 0) this.mort(e);
   }
@@ -12023,7 +12076,9 @@ class Rencontre {
       if (e.gala && e.phase === 2) e.gala.av = 10000 / e.gala.spd;
       if (e.bossData && e.bossData.pvPhase2 && e.phase === 2) e.max *= e.bossData.pvPhase2.v;
       if (e.bossData && e.bossData.pvPhases) e.max = e.maxOrig * (e.bossData.pvPhases.v[e.phase - 1] ?? 1); // PV de chaque phase (× PV de la phase 1)
-      e.hp = e.max;
+      const dette = Math.min(DETTE_PHASE, e.dette || 0);
+      e.dette = dette;
+      e.hp = e.max * (1 - dette);
       e.barriere = null;
       e.barriereFaite = false;
       e.broken = false;
@@ -12365,7 +12420,7 @@ function encCoup(s, x) {
       if (e.tough <= 0) {
         if (globalThis.SOURCES) noterSource(x, d + partBoss, s, e, partBoss);
         enc.blesser(e, d, false, false, !!x.ela);
-        if (partBoss > 0 && cb.alive) enc.blesser(cb, partBoss, false, true, !!x.ela);
+        if (partBoss > 0 && cb.alive) enc.blesser(cb, partBoss, false, true, !!x.ela, true);
         if (e.alive) enc.casser(e, x.owner, x.elem);
         return d + partBoss;
       }
@@ -12373,7 +12428,7 @@ function encCoup(s, x) {
   }
   if (globalThis.SOURCES) noterSource(x, d + partBoss, s, e, partBoss);
   enc.blesser(e, d, false, false, !!x.ela);
-  if (partBoss > 0 && cb.alive) enc.blesser(cb, partBoss, false, true, !!x.ela);
+  if (partBoss > 0 && cb.alive) enc.blesser(cb, partBoss, false, true, !!x.ela, true);
   return d + partBoss;
 }
 

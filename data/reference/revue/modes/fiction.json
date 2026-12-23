@@ -250,8 +250,8 @@
    "groupe": "Auto-combat",
    "titre": "Castorice : soins et Nouvelle pousse",
    "jeu": "100 % de la valeur des soins reçus devient de la Nouvelle pousse, 12 % du maximum au plus par allié et par action. En auto, avec 2 points de compétence ou plus et tous les alliés à 50 % des PV ou plus, un soigneur utilise sa compétence sur Castorice (étiquettes OverHeal et BPHealingSkill).",
-   "sim": "CORRIGÉ en 1.115.0 : seuls les PV réellement rendus comptaient, et les soigneurs attaquaient. Que l'excédent compte est déduit de l'étiquette « OverHeal » et du texte ; aucune source ne le teste explicitement.",
-   "statut": "approche",
+   "sim": "CORRIGÉ en 1.115.0 : seuls les PV réellement rendus comptaient, et les soigneurs attaquaient. L'excédent compte : Castorice lit la valeur de soin par défaut (SetDynamicValueByHealDataProperty sans Property), alors que les fichiers nomment à part le soin réel (Result_HealRealAmount) et l'excédent (Result_OverflowHealAmount).",
+   "statut": "exact",
    "source": "Avatar_Castorice_00_Ability (PointB1_HealTaxesListen), Global_FactorGroups (DefaultBPSkill), ConfigCharacter/Avatar AITagList"
   },
   {

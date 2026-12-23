@@ -1,10 +1,17 @@
 {
-  "version": "1.119.0",
+  "version": "1.120.0",
   "date": "2026-12-23",
   "notes": [
-    "Arbitrage, Asat Pramad : le Mécanoïde épéiste (Entaille du néant) est joué en phase 3 — il met le boss à terre et fait agir toute l'équipe"
+    "Équipe Allégresse : Roi vaincu en 0 cycle comme en jeu, sans multiplicateur (Dette d'Allégresse, E2 d'Aha, tours supplémentaires, cônes d'Aha et de la Louve)"
   ],
   "historique": [
+    {
+      "version": "1.120.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Équipe Allégresse : Roi vaincu en 0 cycle comme en jeu, sans multiplicateur (Dette d'Allégresse, E2 d'Aha, tours supplémentaires, cônes d'Aha et de la Louve)"
+      ]
+    },
     {
       "version": "1.119.0",
       "date": "2026-12-23",

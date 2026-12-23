@@ -186,7 +186,7 @@ export function tracesImportees(gameId, arbre) {
     .map((t) => String(t.id).slice(-3)));
   if (!debloques.size) return null;
   const traces = {};
-  for (const [n, t] of Object.entries(tj.majeures || {})) if (t.id) traces[n] = debloques.has(String(t.id).slice(-3));
+  for (const [n, t] of Object.entries(tj.majeures || {})) if (t.id) traces[n] = String(t.id).slice(-3) === "601" || debloques.has(String(t.id).slice(-3)); // …601 (PointAeonPower) : DefaultUnlock dans AvatarSkillTreeConfig, absente des API
   for (const nd of tj.noeuds || []) traces["m" + nd.cle] = debloques.has(nd.cle);
   return traces;
 }

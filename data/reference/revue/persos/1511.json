@@ -113,10 +113,10 @@
       "groupe": "Compétences",
       "titre": "Talent — La véritable histoire d'Aha (Dette d'Allégresse)",
       "jeu": "Quand Aha ou ses coéquipiers infligent des DGT, la cible reçoit une Dette d'Allégresse = 25 % des PV perdus ; conservée au changement de phase (10 % des PV max au plus).",
-      "sim": "Battle.dette() : report conservé à la phase 2 (10 % max) + 25 % des PV perdus ; elle compte dans la fin de phase (pool − dette ≤ 0) et progress().",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : Codée en mode boss (trouvée dans Battle.dette()) ; mode rencontre : s.dette = () => 0 (non simulée).",
-      "source": "texte du jeu"
+      "sim": "Battle.blesser() : e.dette += 25 % des PV perdus / PV max (DGT alliés, hors événements de combat) ; au changement de phase la Dette gardée (10 % max) est déjà perdue. Elle occupe le haut de la barre : la mort dans la phase en cours n'est pas avancée.",
+      "statut": "exact",
+      "note": "2026-12-23 (1.120.0) : absente des rencontres jusque-là. Règle lue dans Avatar_Nihilux_10_Ability (SkillAeon_DirtyHP, 151131 [0,25, 1, 0,1]).",
+      "source": "Config/ConfigAbility/Avatar/Avatar_Nihilux_10_Ability.json"
     },
     {
       "cle": "technique",
@@ -184,10 +184,10 @@
       "groupe": "Traces",
       "titre": "Trace spéciale — La véritable histoire d'Aha",
       "jeu": "Identique au talent « Dette d'Allégresse ».",
-      "sim": "Battle.dette() (voir talent).",
-      "statut": "approche",
-      "source": "texte du jeu",
-      "note": "Corrigé le 2026-12-14 : Même remarque que le talent."
+      "sim": "Battle.blesser() : e.dette += 25 % des PV perdus / PV max (DGT alliés, hors événements de combat) ; au changement de phase la Dette gardée (10 % max) est déjà perdue. Elle occupe le haut de la barre : la mort dans la phase en cours n'est pas avancée.",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar/Avatar_Nihilux_10_Ability.json",
+      "note": "Même règle que le talent ; nœud 1511601 acquis d'office (DefaultUnlock)."
     },
     {
       "cle": "mineures",
@@ -212,11 +212,11 @@
       "cle": "e2",
       "groupe": "Eidolons",
       "titre": "E2 — Entre son regard et le vôtre",
-      "jeu": "Renforce l'Ascension de l'Allégresse (texte du jeu non résolu : renvoie à la trace 151129 niv. 2 : 10 % de Béatitude, 60 % DÉF ignorée, +20 % CRIT).",
-      "sim": "Non codé.",
-      "statut": "absent",
-      "note": "Texte de l'effet non résolu dans les données ; non simulé (PROJET).",
-      "source": "texte du jeu"
+      "jeu": "+1 niveau à la Trace innée (SkillAha) de tous les persos de l'Allégresse. Pour Aha : DÉF ignorée 30 → 60 %, CRIT +12 → +20 % pendant les Facettes.",
+      "sim": "INNEES / innee() : niveau 2 si Aiôn a l'E2, niveau 1 sinon ; actives seulement pendant les Facettes.",
+      "statut": "exact",
+      "note": "2026-12-23 (1.120.0) : Avatar_Nihilux_10_LineupPrepare, ByRankActivatedFromLineup{1511, Rank 2} → AvatarExtraSkillLevel +1.",
+      "source": "Avatar_Nihilux_10_Ability.json + AvatarSkillConfig 15xx29"
     },
     {
       "cle": "e3",
