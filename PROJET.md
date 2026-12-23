@@ -2142,6 +2142,11 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Essai non retenu : sans la robustesse retirée par les Lances vaincues, 39 combats sur 40 suivent la vidéo ; mais le jeu la retire (`StanceValue` 30 / 60 sur `AllTeammate`, lu dans `SkillP01` index 1 / 3). Cause encore inconnue.
 - Outil : `tools/mesure/rupt.mjs` (AV de la première Rupture et des Boucliers, par graine).
 
+### Vérifications du 2026-12-23 après la relecture de la 1.136.0 (rien à corriger)
+- Hache corrodée : `Flag_RevengeTrigger` relu, une seule Hache à la fois, remise à zéro au début de Flammes de la vengeance ; deux attaques au même AV sont donc possibles après deux morts.
+- Cocon lunaire : une seule action par combat ; Achéron et Robin tombés au même AV que le Cocon de Hysilens l'étaient par une autre action.
+- Robustesse avant la première Rupture du Chevalier : attaque du Draco renforcé 60 au total (4 coups × 0,25), Lances 30 / 60, Hysilens 30 / 60, Ruan Mei +50 % d'efficacité : tout est conforme. L'écart avec la vidéo (un seul combat) n'est pas expliqué ; une deuxième vidéo dirait si c'est du hasard.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
