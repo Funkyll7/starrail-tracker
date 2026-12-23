@@ -3312,7 +3312,7 @@ KITS.netherwing = {
       if (!gratuit) w.hp = Math.max(1, w.hp - cout);
       if (s.enc) for (const e of s.enc.vivants()) touches.add(e);
       else touches.add("boss").add("L").add("R");
-      s.hit(w, c.max * mults[Math.min((w.niveau || 0) + k, 2)], "quantum", AOE(10), { kind: "mem", attack: false, dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, extra_mult: e1, ignore_weak: e6 }); // trace « Aux confins du vent d'ouest »
+      s.hit(w, c.max * mults[Math.min((w.niveau || 0) + k, 2)], "quantum", AOE(10), { kind: "mem", attack: false, dmg_bonus: T(c, 3) ? 0.3 * Math.min(k + 1, 6) : 0, extra_mult: e1, ignore_weak: e6 }); // trace « Aux confins du vent d'ouest » : cumul posé avant les DGT de chaque Souffle (Servant_CastoriceServant_Skill02_Phase02)
       if (gratuit) {
         w.ardeur -= 1; // Castorice E2 : le cumul paie le Souffle, Castorice avance de 100 %
         fwd(s, c, 1.0);

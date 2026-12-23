@@ -2292,6 +2292,11 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Mesures** (F = 1, 200 combats) : Fiction, Castorice 10 963 → **13 731** (10 345-15 994) pour 21 520, toujours trop bas ; Guide avec Tribbie 2 680 → **2 750** pour 2 849 / 2 745 ; avec Dimanche 2 433 → **2 676** (2 466-2 765) pour 2 368 : écart rouvert. Chevalier et Arbitrage non remesurés.
 - **Essayé et écarté** : Dimanche en attaque normale sous 2 PC sans Béatifié : aucun effet mesurable, règle d'IA non tranchée.
 
+### 1.154.0 — Castorice : +30 % dès le premier Souffle (2026-12-23)
+- **Règle** : `Servant_CastoriceServant_Skill02_Phase02` (et 21, 22) pose `MAvatar_Castorice_00_PointB3_AllDamageTypeAddedRatio` avant `DamageByAttackProperty` : le n-ième Souffle a n cumuls, la sim en comptait n − 1. L'explosion était déjà juste.
+- **Mesures** (F = 1, 200 combats) : Fiction, Castorice 13 731 → **14 387** (11 594-16 797) pour 21 520 ; Guide avec Tribbie 2 750 → **2 777** pour 2 849 / 2 745 ; avec Dimanche 2 676 → **2 679** pour 2 368.
+- **Garde-fou (1.153.0)** : Fiction trop lente en vague 1 (302 à 359 AV) ; écart entre Tribbie et Dimanche de 74 points en sim contre 380 à 480 en jeu : bonus de l'un ou de l'autre à vérifier. Vérifié : les comidégâts d'Aha en Fiction viennent de la règle du niveau (`MazeBuff` 3031223).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
