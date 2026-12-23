@@ -12862,6 +12862,8 @@ const ETATS_IA = {
   Monster_W1_Mecha_Fire_Burning_CD: { unCoup: true },
   // Rockeur rebelle : Répétitions (Skill03, charge) marque le niveau jusqu'à Tout casser ! (Skill04) ou la Rupture.
   MModifier_Monster_W4_Claymore_02_Skill03_Mark: { ajout: ["Skill03"], retrait: ["Skill04"], rupture: true, niveau: true },
+  // Phasianus : Résonance (Skill02) posée sur tous les Phasianus présents (phasianusApres), retirée par la Rupture.
+  MMonster_W4_Turkey_00_Skill02_Power: { ajout: ["Skill02"], rupture: true },
   // Démon corrodé de la Marée noire : 3 Absorptions (Skill03) → charge complète, consommée par Déferlement (Skill05).
   MMonster_XP_Elite01_02_Charge_Complete: { compte: "Skill03", seuil: 3, retrait: ["Skill05"] },
   // Projection de la mort : Crépuscule (Skill04) jusqu'au coup fatal (Skill05) ou la Rupture.
@@ -12917,6 +12919,32 @@ function regardApres(s, e, cle, CAP) {
   } else if (e.regard && cle === "Skill01") e.regard.n -= 1;
   else if (cle === "Skill04") regardFin(e);
 }
+/**
+ * Phasianus (Monster_W4_Turkey_00_Ability) : « Résonance de sang impur » met tous les Phasianus présents en Résonance ;
+ * « Éraflure » (Skill01) est ensuite suivie d'une assistance de chaque autre Phasianus en Résonance et hors Rupture (P2).
+ */
+/** Un état d'ETATS_IA ne concerne que les ennemis de sa famille : les clés Skill01, Skill02… sont communes à tous. */
+const FAMILLE_ETAT = {
+  Modifier_W3_Death_00_HuntingMode: "Monster_W3_Death_00",
+  Monster_W1_Mecha_Fire_Burning: "Monster_W1_Mecha04_01", Monster_W1_Mecha_Fire_Burning_CD: "Monster_W1_Mecha04_01",
+};
+function etatDe(e, nom) {
+  const f = FAMILLE_ETAT[nom] || (/Monster_[A-Z0-9]+_[A-Za-z0-9]+_\d+/.exec(nom) || [""])[0];
+  return !!f && String(e.d.ia || "").startsWith(f);
+}
+const RESONANCE = "MMonster_W4_Turkey_00_Skill02_Power";
+function phasianusApres(s, e, cle, c) {
+  if (!/^Monster_W4_Turkey_00_AI/.test(e.d.ia || "")) return;
+  const autres = s.enc.champ.filter((x) => x !== e && x.alive && x.nom === e.nom);
+  if (cle === "Skill02") for (const x of autres) if (!x.broken) (x.iaMods ||= new Set()).add(RESONANCE);
+  if (cle === "Skill01" && c && c.params && c.params[1] > 0) {
+    for (const x of autres) {
+      if (!x.alive || x.broken || x.gel > 0 || !(x.iaMods && x.iaMods.has(RESONANCE))) continue;
+      attaqueEnnemie(s, x, { ...c, nom: `${c.nom} (assistance)`, params: [c.params[1]] });
+      if (s.g.calcin > 0 && s.g.tombeau) s.g.calcin += 1; // Calcinâme : +1 à chaque attaque subie
+    }
+  }
+}
 function etatsIAApresCompetence(e, cle) {
   const m = (e.iaMods ||= new Set());
   for (const nom of [...m]) if (ETATS_IA[nom] && ((ETATS_IA[nom].retrait || []).includes(cle) || ETATS_IA[nom].unCoup)) {
@@ -12924,6 +12952,7 @@ function etatsIAApresCompetence(e, cle) {
     if (ETATS_IA[nom].compte && e.iaCompte) e.iaCompte[nom] = 0;
   }
   for (const [nom, r] of Object.entries(ETATS_IA)) {
+    if (!etatDe(e, nom)) continue;
     if ((r.ajout || []).includes(cle)) { m.add(nom); if (nom === "Monster_W3_Sam_00_Enhance") e.fusion = undefined; }
     if (r.compte === cle) {
       const c = (e.iaCompte ||= {});
@@ -12936,7 +12965,7 @@ function etatsIAPhase(e) {
   const m = (e.iaMods ||= new Set());
   if ((e.iaPhaseVue || 1) === (e.phase || 1)) return;
   e.iaPhaseVue = e.phase || 1;
-  for (const [nom, r] of Object.entries(ETATS_IA)) if (r.phase === e.iaPhaseVue) m.add(nom);
+  for (const [nom, r] of Object.entries(ETATS_IA)) if (r.phase === e.iaPhaseVue && etatDe(e, nom)) m.add(nom);
 }
 function etatsIARupture(e) {
   e.omRetire = false;
@@ -13073,6 +13102,7 @@ function iaDuJeu(s, e, CAP) {
   const c = caps.find((x) => !x.phases || !x.phases.length || x.phases.includes(e.phase)) || caps[0];
   if (!c) return false;
   jouerCapacite(s, e, c);
+  phasianusApres(s, e, r.cle, c);
   return true;
 }
 

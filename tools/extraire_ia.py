@@ -287,6 +287,11 @@ INSEREE = re.compile(r"Insert|ChangePhase|PhaseChange|Phase\d+(?:to|T)(?:Phase)?
 VERS_3 = re.compile(r"0?2(?:to|T)(?:Phase)?0?3|Insert0?2$")
 
 
+# Phase 3 d'Asat Pramad (…_Phase02toPhase03) : les visages non ciblables reçoivent AIFlag 12 (sans action), le visage ciblable
+# (dernier invoqué, W5_AsatPramad_02) AIFlag 1 et OneMorePerTurn ; le simulateur ne joue que ce dernier.
+AU_PHASE_CIBLABLE = {"Monster_W5_AsatPramad_00_AI.json": {"3": {"AIFlag": 1}}}
+
+
 def valeurs_initiales(ia_par_nom):
     d = cache_config()
     ens = json.load(open(os.path.join(DOSSIER, "ennemis.json"), encoding="utf-8"))
@@ -348,6 +353,8 @@ def valeurs_initiales(ia_par_nom):
                 src[k] = "non définie dans les données : 0"
         ia["vars"] = {k: vals[k] for k in vals}
         ia["sources"] = src
+        for ph, v in AU_PHASE_CIBLABLE.get(nom, {}).items():
+            au_phase.setdefault(ph, {}).update(v)
         if au_phase:
             ia["auPhase"] = au_phase
 

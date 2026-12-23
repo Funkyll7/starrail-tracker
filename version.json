@@ -1,10 +1,17 @@
 {
-  "version": "1.117.0",
+  "version": "1.117.1",
   "date": "2026-12-23",
   "notes": [
-    "Ennemis : l'IA de plusieurs boss démarrait dans leur phase 2 ; Juge de l'Oubli : Regard, Broyage et Scie joués comme en jeu"
+    "Ennemis : Phasianus attaque enfin (Résonance et assistances), phase 3 d'Asat Pramad jouée comme en jeu, états d'un boss qui ne débordent plus sur les autres"
   ],
   "historique": [
+    {
+      "version": "1.117.1",
+      "date": "2026-12-23",
+      "notes": [
+        "Ennemis : Phasianus attaque enfin (Résonance et assistances), phase 3 d'Asat Pramad jouée comme en jeu, états d'un boss qui ne débordent plus sur les autres"
+      ]
+    },
     {
       "version": "1.117.0",
       "date": "2026-12-23",

@@ -86,6 +86,11 @@ ELEM = {"Physical": "phys", "Fire": "fire", "Ice": "ice", "Thunder": "light", "W
 ELEM_TEXTE = [("physiques", "phys"), ("de feu", "fire"), ("de glace", "ice"), ("de foudre", "light"), ("de vent", "wind"), ("quantiques", "quantum"), ("imaginaires", "imag")]
 
 
+# Élément absent de MonsterSkillConfig et du texte, lu dans la capacité (Monster_W5_AsatPramad_00_Ability, Skill01 / Skill02 : quantique,
+# feu ou imaginaire selon le visage ; quantique retenu).
+ELEM_CAPACITE = {801503001: "quantum", 801503003: "quantum", 801503004: "quantum"}
+
+
 def elem_du_texte(texte):
     t = texte or ""
     if re.search(r"en cas de coup fatal", t):
@@ -128,7 +133,7 @@ def competence(sid):
     return {
         "id": sid,
         "nom": txt(k.get("SkillName")),
-        "elem": ELEM.get(k.get("DamageType"), k.get("DamageType")) or elem_du_texte(texte),
+        "elem": ELEM.get(k.get("DamageType"), k.get("DamageType")) or elem_du_texte(texte) or ELEM_CAPACITE.get(k["SkillID"]),
         "params": [round(V(x), 4) for x in k.get("ParamList", [])],
         "energie": V(k.get("SPHitBase")) or 0,
         "retard": V(k.get("DelayRatio")) or 1,

@@ -30,7 +30,7 @@
    "groupe": "Coups",
    "titre": "Becquée de sang impur",
    "jeu": "« Becquée de sang impur » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires mineurs à une cible désignée. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [2.8, 1.2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2,8, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "sim": "Modélisé (battle.js phasianusApres, 1.117.1) : Résonance posée sur tous les Phasianus, retirée par la Rupture ; Becquée suivie d'une assistance (P2) de chaque autre Phasianus en Résonance.",
    "statut": "exact",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)"
   },

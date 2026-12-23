@@ -20,7 +20,7 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W5_AsatPramad_00_AI.json.",
-   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : simule, mecanique, aRelever) ; l'IA lue dans le jeu ne le pilote pas.",
+   "sim": "1.117.1 : départ AIFlag 5 (CustomValues), phase 2 AIFlag 1, phase 3 : visage ciblable à AIFlag 1 (Joie de la nihilité, Jeu set et match, Triple mépris, Jeu set et match). Les deux autres visages et « Que le spectacle commence » restent à relire.",
    "statut": "approche",
    "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
    "source": "data/modes/boss.json"

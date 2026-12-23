@@ -131,8 +131,8 @@
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_W5_AsatPramad_00_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP Phase01\nDECISION 单攻 | AIFlag Equal 4\n  SET AIFlag = 1\n  USE Skill02\nDECISION AOE | AIFlag Equal 1\n  SET AIFlag = 2\n  USE Skill01\nDECISION 起爆准备 | AIFlag Equal 2\n  SET AIFlag = 3\n  USE Skill03\nDECISION 起爆 | AIFlag Equal 3\n  SET AIFlag = 4\n  USE Skill04\nDECISION 单攻 | AIFlag Equal 6\n  SET AIFlag = 7\n  USE Skill02\nDECISION AOE | AIFlag Equal 5\n  SET AIFlag = 6\n  USE Skill01\nDECISION 起爆准备 | AIFlag Equal 7\n  SET AIFlag = 8\n  USE Skill03\nDECISION 起爆 | AIFlag Equal 8\n  SET AIFlag = 9\n  USE Skill04\nDECISION 单攻 | AIFlag Equal 11\n  SET AIFlag = 12\n  USE Skill02\nDECISION AOE | AIFlag Equal 10\n  SET AIFlag = 11\n  USE Skill01\nDECISION 起爆准备 | AIFlag Equal 12\n  SET AIFlag = 10\n  USE Skill05\nDECISION 起爆 | AIFlag Equal 9\n  SET AIFlag = 5\n  USE Skill07\nDECISION 单攻 | AIFlag Equal 14\n  SET AIFlag = 15\n  USE Skill02\nDECISION AOE | AIFlag Equal 13\n  SET AIFlag = 14\n  USE Skill01\nDECISION 起爆准备 | AIFlag Equal 15\n  SET AIFlag = 16\n  USE Skill06\nDECISION 起爆 | AIFlag Equal 16\n  SET AIFlag = 13\n  USE Skill08\nDECISION 单攻 | AIFlag Equal 20\n  SET AIFlag = 21\n  USE Skill02\nDECISION AOE | AIFlag Equal 21\n  SET AIFlag = 1\n  USE Skill01\nGROUP Phase02\nDECISION 起爆准备 | AIFlag Equal 2\n  SET AIFlag = 3\n  USE Skill03\nDECISION 单攻 | AIFlag Equal 1",
-   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
-   "statut": "faux",
+   "sim": "1.117.1 : départ AIFlag 5 (CustomValues), phase 2 AIFlag 1, phase 3 : visage ciblable à AIFlag 1 (Joie de la nihilité, Jeu set et match, Triple mépris, Jeu set et match). Les deux autres visages et « Que le spectacle commence » restent à relire.",
+   "statut": "approche",
    "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
   },
   {

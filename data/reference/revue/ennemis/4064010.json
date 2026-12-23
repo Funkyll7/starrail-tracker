@@ -20,7 +20,7 @@
    "titre": "Broyage de sang impur",
    "jeu": "Inflige des DGT imaginaires massifs à une cible alliée désignée. Si la cible possède un bouclier, réduit sa propre robustesse à la place. Cet effet de réduction de robustesse ne peut pas réduire la robustesse en dessous de 1. Paramètres du jeu [4.5, 180, 0] ; élément imag ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
    "sim": "Modélisé (battle.js regardApres, 1.117.0) d'après Monster_W4_Serpent_01_Ability : Regard = 3 charges, VIT +50 %, une action de plus ; Broyage à chaque action, Scie à la dernière charge ; annulé par la Rupture ; sur une cible avec bouclier, robustesse −60 (minimum 1).",
-   "statut": "approche"
+   "statut": "exact"
   },
   {
    "cle": "coup-406401002",
@@ -36,7 +36,7 @@
    "titre": "Regard de sang impur",
    "jeu": "Verrouille un personnage désigné, augmente la VIT de cette unité et utilise Broyage de sang impur et Scie de sang impur sur la cible pendant plusieurs tours. Effectue 1 action supplémentaire après l'utilisation de cette capacité. Paramètres du jeu [0.5, 0, 3] ; élément aucun ; cible autre ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
    "sim": "Modélisé (battle.js regardApres, 1.117.0) d'après Monster_W4_Serpent_01_Ability : Regard = 3 charges, VIT +50 %, une action de plus ; Broyage à chaque action, Scie à la dernière charge ; annulé par la Rupture ; sur une cible avec bouclier, robustesse −60 (minimum 1).",
-   "statut": "absent"
+   "statut": "exact"
   },
   {
    "cle": "coup-406401004",
@@ -44,7 +44,7 @@
    "titre": "Scie de sang impur",
    "jeu": "Inflige des DGT imaginaires massifs à une cible alliée désignée. Une partie des PV perdus par la cible se transforme en Corrosion. Si la cible possède un bouclier, réduit à la place sa propre robustesse. Cet effet de réduction de robustesse ne peut pas réduire la robustesse en dessous de 1. Paramètres du jeu [6, 180] ; élément imag ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 15.",
    "sim": "Modélisé (battle.js regardApres, 1.117.0) d'après Monster_W4_Serpent_01_Ability : Regard = 3 charges, VIT +50 %, une action de plus ; Broyage à chaque action, Scie à la dernière charge ; annulé par la Rupture ; sur une cible avec bouclier, robustesse −60 (minimum 1).",
-   "statut": "approche"
+   "statut": "exact"
   },
   {
    "cle": "coup-406401005",
@@ -83,8 +83,8 @@
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_W4_Serpent_01_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nDECISION UseSkill01 | and(Phase_Flag Equal 1, AIFlag Equal 1)\n  SelectAISkillTarget {\"SkillName\": \"Skill03\"}\n    AITaskTargetTypeSelector {}\n  SET AIFlag = 2\n  USE Skill03\nDECISION UseSkill01 | and(mod:MMonster_W4_Serpent_01_Charge01, AttackFlag Equal 1)\n  SelectAISkillTarget {\"SkillName\": \"Skill01\"}\n    AIModifierNameSelector {\"ModifierName\": \"MMonster_W4_Serpent_01_Charge01_Target\"}\n      TargetAlias {\"Alias\": \"Caster\"}\n  SET AttackFlag = None\n  USE Skill01\nDECISION UseSkill01 | and(mod:MMonster_W4_Serpent_01_Charge01, AttackFlag Equal 2)\n  SelectAISkillTarget {\"SkillName\": \"Skill04\"}\n    AIModifierNameSelector {\"ModifierName\": \"MMonster_W4_Serpent_01_Charge01_Target\"}\n      TargetAlias {\"Alias\": \"Caster\"}\n  SET AttackFlag = None\n  USE Skill04\nDECISION UseSkill01 | and(Phase_Flag Equal 1, AIFlag Equal 2)\n  SET AIFlag = 3\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllTeamMember\"}, \"CompareType\": \"Less\", \"CompareNumber\": 5}\n   THEN\n      USE Skill02\n   ELSE\n      USE Skill05\nDECISION UseSkill01 | and(Phase_Flag Equal 1, AIFlag Equal 3)\n  SET AIFlag = 4\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllTeamMember\"}, \"CompareType\": \"Less\", \"CompareNumber\": 5}\n   THEN\n      USE Skill02\n   ELSE\n      USE Skill05\nDECISION UseSkill01 | and(Phase_Flag Equal 1, AIFlag Equal 4)\n  SET AIFlag = 1\n  USE Skill05\nDECISION UseSkill01 | and(Phase_Flag Equal 2, AIFlag Equal 1)\n  SET AIFlag = 2\n  USE Skill05\nDECISION UseSkill01 | and(Phase_Flag Equal 2, AIFlag Equal 2)\n  SET AIFlag = 3\n  USE Skill02\nDECISION UseSkill01 | and(Phase_Flag Equal 2, AIFlag Equal 3)\n  IF mod:OneMore\n   THEN\n      SET AIFlag = 4\n      USE Skill06\n   ELSE\n      SET AIFlag = 3\n      USE Skill05\nDECISION UseSkill01 | and(Phase_Flag Equal 2, AIFlag Equal 4)\n  SelectAISkillTarget {\"SkillName\": \"Skill07\"}\n    AIModifierNameSelector {\"ModifierName\": \"MMonster_W4_Serpent_01_Charge02_Target\"}\n  SET AIFlag = 5\n  USE Skill07\nDECISION UseSkill01 | and(Phase_Flag Equal 2, AIFlag Equal 5)\n  SelectAISkillTarget {\"SkillName\": \"Skill03\"}\n    AITaskTargetTypeSelector {}\n  SET AIFlag = 6\n  USE Skill03\nDECISION UseSkill01 | and(Phase_Flag Equal 2, AIFlag Equal 6)\n  SET AIFlag = 7",
-   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
-   "statut": "faux",
+   "sim": "1.117.0 : départ Phase_Flag 1 / AIFlag 1 (CustomValues), puis AIFlag 1 et Phase_Flag = phase au changement de phase. Phase 1 : Regard (Broyage, Broyage, Scie), Exécution, Exécution, Tenailles. Reste à relire : relève par la Voracité.",
+   "statut": "approche",
    "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
   },
   {
