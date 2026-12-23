@@ -324,7 +324,15 @@
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : Les suivis de Kafka et d'Achéron (ex) ne partent plus quand l'allié est en Retrait (parti).",
       "source": "texte du jeu"
+    },
+    {
+      "cle": "coup-fatal",
+      "groupe": "Talent",
+      "titre": "Khaslana — coup fatal",
+      "jeu": "Ne tombe pas : récupère 25 % des PV max et lance aussitôt la frappe finale, −12,5 % par tour restant (140805 [4, 0,25, 0,125, …]).",
+      "sim": "battle.js coupFatal → phFin (1.135.0).",
+      "statut": "exact"
     }
   ],
-  "maj": "2026-12-14"
+  "maj": "2026-12-23"
 }

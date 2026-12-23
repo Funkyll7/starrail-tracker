@@ -2,7 +2,7 @@
   "id": "1301",
   "nom": "Gallagher",
   "cleSim": "gallagher",
-  "maj": "2026-12-14",
+  "maj": "2026-12-23",
   "resume": "Soigneur de la voie Abondance (feu) : soin direct de 1600 PV, ultime qui applique Ivresse à tous les ennemis (DGT de rupture subis +12 %, soin de l'assaillant 640 PV par attaque) et Coup de fouet renforcé. Corrigé le 2026-12-14 : Ivresse relevée avec le niveau (E5) et décomptée en tours de l'ennemi, ATQ de la cible −15 % du Coup de fouet, A2 avec l'effet de Rupture de l'E6.",
   "capacites": [
     {
@@ -311,6 +311,14 @@
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : décompte sur les tours de l'ennemi.",
       "source": "battle.js l. 3033, 3068"
+    },
+    {
+      "cle": "ia",
+      "groupe": "Auto-combat",
+      "titre": "IA d’auto-combat",
+      "jeu": "Soigne un allié à 50 % de PV ou moins (Base_Gallagher_SingleHeal, poids × 0,1 sur lui-même) ; garde son ultime tant que personne n’est à 50 % de PV ou moins, sauf buff de super rupture (Ultra_Gallagher_TeamHPCheck ; page Auto-Battle du wiki).",
+      "sim": "battle.js KITS.gallagher.turn et ultSoinRetenu (1.134.0).",
+      "statut": "exact"
     }
   ]
 }

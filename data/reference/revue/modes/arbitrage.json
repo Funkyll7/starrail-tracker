@@ -1,8 +1,8 @@
 {
  "id": "arbitrage",
  "nom": "Arbitrage d'anomalie",
- "maj": "2026-12-17",
- "resume": "Arbitrage d'anomalie (saison 11 « Niveau caché », 10 « Retour aux sources »). Règles vérifiées sur les tables et les capacités du jeu 4.7 (dépôt Config/ConfigAbility/BattleEventAbility_ChallengePeakBattle.json) : 6 cycles (2 en Désespérance), 1er cycle de 300 AV, Chaos en milieu de partie, PV / VIT / ATQ des ennemis, particularités, Corrosion niv. 4, comptage des cycles. 2026-12-17 : la limite de combat du simulateur était de 650 AV au lieu de 800 (victoires du Cavalier II comptées perdues), Bain de sang ignorait les boucliers, Interférence était appliquée par coup : le facteur passe de 2,5 à 1,5 (à F = 1 : Cav I 3 cycles pour ≤ 2, Cav II 5 pour 5, Cav III perdu pour 5, Échec et mat 4 pour 2).",
+ "maj": "2026-12-23",
+ "resume": "Arbitrage d'anomalie (saison 11 « Niveau caché », 10 « Retour aux sources »). Règles vérifiées sur les tables et les capacités du jeu 4.7 (dépôt Config/ConfigAbility/BattleEventAbility_ChallengePeakBattle.json) : 6 cycles écoulés permis (2 en Désespérance), soit 900 AV, 1er cycle de 300 AV, Chaos en milieu de partie, PV / VIT / ATQ des ennemis, particularités, Corrosion niv. 4, comptage des cycles. 2026-12-17 : la limite de combat du simulateur était de 650 AV au lieu de 800 (victoires du Cavalier II comptées perdues), Bain de sang ignorait les boucliers, Interférence était appliquée par coup : le facteur passe de 2,5 à 1,5 (à F = 1 : Cav I 3 cycles pour ≤ 2, Cav II 5 pour 5, Cav III perdu pour 5, Échec et mat 4 pour 2).",
  "capacites": [
   {
    "cle": "aide-aha",
@@ -321,6 +321,14 @@
    "sim": "boss.json / passifsEnnemi : invocation, PV et actions des invocations ; les alliés les ciblent selon leur règle de ciblage (AoE d'abord).",
    "statut": "approche",
    "note": "Une part des DGT alliés part sur les invocations : valeur non vérifiée contre le jeu."
+  },
+  {
+   "cle": "limite-cycles",
+   "groupe": "Règles",
+   "titre": "Limite de cycles",
+   "jeu": "6 cycles écoulés permis (Turn_Limit = 6 ; 2 en Désespérance). Le compteur ajoute 1 à la fin du tour du marqueur (BattleTarget_TurnLimit_PeakBattle) : finir pendant le 1er cycle = 0 cycle ; ProgressValueList [3, 5] = restants sur 7.",
+   "sim": "modes.js simulerMoitie : 7 cycles joués, 300 + 6 × 100 = 900 AV (800 avant la 1.135.0).",
+   "statut": "exact"
   }
  ]
 }

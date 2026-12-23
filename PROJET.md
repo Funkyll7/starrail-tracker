@@ -2126,6 +2126,7 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Limite** : `ChallengePeak_Mob_Turn_Limit` = 6 est le nombre de cycles **écoulés** permis, pas le nombre de cycles joués. Preuves : `BattleTarget_TurnLimit_PeakBattle_*` ajoute 1 à la fin du tour du marqueur (1er cycle = 0) ; `ProgressValueList` [3, 5] = restants pour « 4 / 2 cycles ou moins », donc départ à 7 ; guide de la 3.8 : « Cycles 7 / 7 / 3 » ; le compte du joueur : Cavalier III gagné en 6 cycles. Combat jusqu'à 900 AV (800 avant).
 - **Khaslana** : un coup fatal ne le fait pas tomber, il récupère 25 % de ses PV max et lance sa frappe finale (140805), −12,5 % par tour restant.
 - **Facteurs** : Arbitrage 1,5 → 1,15, Fiction pure 1,15 → 1,1. Mesures : `calage.json` `historique`.
+- **Non retenu** : `Ultra_Robin_CheckTopAction` (Robin garderait son ultime si elle est la prochaine alliée à jouer) : cible du champ `Retarget` non nommée dans les fichiers, effet mesuré nul. À confirmer en jeu.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
