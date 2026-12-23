@@ -6,7 +6,7 @@
  "parMode": {
   "ombre": 1.0,
   "chaos": 1.1,
-  "fiction": 1.5,
+  "fiction": 1.15,
   "arbitrage": 1.5
  },
  "historique": [
@@ -286,6 +286,12 @@
    "mode": "tous",
    "constat": "1.131.0 (états de Rupture : 150 % de chances de base × chance d'effet × RÉS aux effets × résistance propre DebuffResist ; état manqué = pas de retard), F = 1 : Chevalier 1 134 → 1 163 AV, 2 846 points (100 graines ; réel 1 291, 2 709). Arbitrage II 83 % (300 graines). Chaos : Kafka 4 (4-8), Louve 0, Phaénon 8 (7-8 ; réel 7). Fiction : Castorice 14 128, Achéron 25 255.",
    "reste": "Première Rupture du Chevalier trop tôt ; Kafka au Chaos ; Cavalier III ; Castorice et Achéron en Fiction."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "1.132.0 (explosions au coup fatal, Armure de guerre, Philosophe, Lectueuse, Panache à la mort, suivi de Kafka au hasard sur une zone), F = 1 : Fiction 85 906 pour 91 640 (Castorice 19 372 pour 21 520, Achéron 26 534 pour 30 120, Louve 40 000). Chevalier 1 101 AV, 2 869 points (100 graines ; réel 1 291, 2 709). Arbitrage II 83 % (300 graines), III 8 % (12 graines). Chaos : Kafka 4 (4-9), Louve 0, Phaénon 8 (réel 7). Facteur Fiction 1,5 → 1,15 (Castorice 21 544, Achéron 27 095, total 88 639).",
+   "reste": "Première Rupture du Chevalier trop tôt ; Kafka au Chaos ; Cavalier III ; Achéron en Fiction."
   }
  ],
  "runsReelles": [

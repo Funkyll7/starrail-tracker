@@ -41,8 +41,8 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Flamme de bougie",
    "jeu": "« Flamme de bougie » — En cas de coup fatal, inflige des DGT de feu à toutes les unités de son équipe, avec de fortes chances de réduire leur DÉF. Élément : feu. Cible (donnée du jeu) : tous. Paramètres du jeu : [0,4, 1, 0,3, 2, 30] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 5.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
+   "sim": "Explose à sa mort : DGT selon ses PV max, robustesse ; Rupture attribuée au dernier attaquant (approche).",
+   "statut": "approche",
    "source": "data/modes/capacites.json"
   },
   {

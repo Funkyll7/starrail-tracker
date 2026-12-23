@@ -40,8 +40,8 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Malédiction du savoir",
    "jeu": "« Malédiction du savoir » — Au début du combat, si l'état Rat de bibliothèque est appliqué, augmente les DGT infligés et réduit les DGT subis. L'état Rat de bibliothèque se dissipe après avoir subi des comidégâts ou que les alliés atteignent un certain montant de Panache. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,5, 0,5, 20] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
+   "sim": "50 % de DGT infligés en plus et subis en moins jusqu'à un comidégât ou 20 Panache (MMonster_W5_JK_00_Power).",
+   "statut": "exact",
    "source": "data/modes/capacites.json"
   },
   {

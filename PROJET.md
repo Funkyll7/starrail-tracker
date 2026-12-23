@@ -2101,6 +2101,14 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Pas encore soumis à `DebuffResist` : les états posés par les kits alliés (Brûlure de Himeko…).
 - Chevalier 1 134 → 1 163 AV (réel 1 291). Techniques : le joueur confirme qu'il les lance toutes, un seul champ à la fois, comme la simulation.
 
+### 1.132.0 — Ce que les ennemis font en mourant, Armure de guerre (2026-12-23)
+- **Explosions au coup fatal** (`OnDeathrattle`, `FormulaType ByMaxHP`) : Poisson-dragon, Entomons, Automates. DGT selon les PV max du mort, robustesse, DÉF −30 % ou DGT subis +10 %, réactions en chaîne ; pas d'énergie d'élimination. Approches : Rupture attribuée au dernier attaquant, indices de certains paramètres déduits de leur forme.
+- **Armure de guerre** des soldats de la fureur divine (`MMonster_Heaven_StoneShieldController`) : −1 cumul par attaque ; à zéro, DGT de 15 à 30 % des PV max, retard d'action, énergie à l'attaquant ; rétablie à la fin du tour, sauf contrôle ou Rupture.
+- **Philosophe** : son tueur gagne VIT et DGT +30 % pendant 2 tours. **Lectueuse** : 50 % de DGT subis en moins jusqu'à un comidégât ou 20 Panache. **Pandarooporter, Pommy, Lotus** : Panache à la mort.
+- **Kafka** : après une attaque de zone, son suivi vise une cible au hasard parmi les ennemis touchés (`Retarget ByRandom`).
+- Fiction 2028 à F = 1 : 79 383 → 85 906 points (réel 91 640) ; facteur de Fiction 1,5 → 1,15.
+- Reste : 1re Rupture du Chevalier trop tôt (le combat finit à 1 101 AV pour 1 291), Kafka au Chaos (4 cycles pour 2), Cavalier III (Arbitrage garde 1,5), Achéron en Fiction ; autres effets de mort non simulés (Distributeur de chance, Limier doré, Chien-bulle, Masque de l'absence de pensée…).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

@@ -39,8 +39,8 @@
    "groupe": "Passifs et phases",
    "titre": "Malédiction du savoir",
    "jeu": "« Malédiction du savoir » (SkillP01, phase 1, recharge 1, délai initial 1) — Au début du combat, si l'état Rat de bibliothèque est appliqué, augmente les DGT infligés et réduit les DGT subis. L'état Rat de bibliothèque se dissipe après avoir subi des comidégâts ou que les alliés atteignent un certain montant de Panache. Paramètres du jeu : [0.3, 0.3, 10].",
-   "sim": "NON appliqué : « Au début du combat, si l'état Rat de bibliothèque est appliqué, augmente les DGT infligés et réduit les DGT subis. » (effet conditionnel ou propre au boss : non interprété) ; « L'état Rat de bibliothèque se dissipe après avoir subi des comidégâts ou que les alliés atteignent un certain montant de Panache. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
+   "sim": "50 % de DGT infligés en plus et subis en moins jusqu'à un comidégât ou 20 Panache (MMonster_W5_JK_00_Power).",
+   "statut": "exact",
    "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)"
   }

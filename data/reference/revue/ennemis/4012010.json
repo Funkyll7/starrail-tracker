@@ -40,8 +40,8 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Protection de la cité",
    "jeu": "« Protection de la cité » — Réduit les DGT que cette unité subit lorsqu'elle bénéficie d'un certain nombre de cumuls d'Armure de guerre. Perd 1 cumul d'Armure de guerre lorsque cette unité est attaquée. L'Armure de guerre est détruite lorsque les cumuls tombent à 0, ce qui inflige des DGT imaginaires massifs à cette unité et retarde son action. La cible qui a détruit l'Armure de guerre régénère de l'énergie. Après la destruction de l'Armure de guerre, cette unité subit également des DGT imaginaires mineurs supplémentaires lorsqu'elle est attaquée. Armure de guerre est restaurée au nombre de cumuls maximum à la fin du tour de cette unité. Cible (donnée du jeu) : autre. Paramètres du jeu : [3, 0,3, 0,1, 0,1, 0,06, 0,3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
+   "sim": "Armure de guerre simulée (MMonster_Heaven_StoneShieldController, paramètres du jeu).",
+   "statut": "exact",
    "source": "data/modes/capacites.json"
   },
   {

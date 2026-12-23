@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser } from "../assets/js/domain/sim/modes.js";
-import { dotPersoDe, passeEtat } from "../assets/js/domain/sim/battle.js";
+import { dotPersoDe, passeEtat, explosionDe, armureGuerreDe } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
@@ -66,5 +66,15 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const d = Object.values(DATA.ennemis).find((x) => x.id === 302401304);
   const v = ["ice", "quantum", "imag", "fire", "phys"].map((el) => passeEtat({ d }, el));
   verif(v.join() === "0,0,0,1,1", `Chevalier d'argent : insensible aux contrôles (${v.join(" / ")})`);
+}
+{
+  // Effets de mort et Armure de guerre : paramètres lus dans les capacités du jeu.
+  const enc = { cfg: { capacites: DATA.capacites } };
+  const ennemi = (nom) => ({ d: Object.values(DATA.ennemis).find((x) => x.nom === nom) });
+  const ex = explosionDe(ennemi("Poisson-dragon illuminé"), DATA.capacites);
+  verif(!!ex, "Poisson-dragon illuminé : explosion au coup fatal");
+  verif(!explosionDe(ennemi("Lectueuse"), DATA.capacites), "Lectueuse : pas d'explosion au coup fatal");
+  const g = armureGuerreDe(enc, ennemi("Hoplite de la fureur divine"));
+  verif(g && [g.max, g.retard, g.reduc, g.apres, g.energie, g.dgt].join() === "3,0.3,0.1,0.1,0.06,0.3", "Hoplite : Armure de guerre à 3 cumuls, 30 % des PV max à la destruction");
 }
 if (ko) process.exit(1);

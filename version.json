@@ -1,10 +1,17 @@
 {
-  "version": "1.131.0",
+  "version": "1.132.0",
   "date": "2026-12-23",
   "notes": [
-    "Ruptures : le Gel, l'Intrication et l'Emprisonnement respectent la résistance de chaque ennemi, comme en jeu"
+    "Effets de mort des ennemis, Armure de guerre, Fiction pure recalée à 1,15"
   ],
   "historique": [
+    {
+      "version": "1.132.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Effets de mort des ennemis, Armure de guerre, Fiction pure recalée à 1,15"
+      ]
+    },
     {
       "version": "1.131.0",
       "date": "2026-12-23",
