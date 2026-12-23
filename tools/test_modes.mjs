@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser } from "../assets/js/domain/sim/modes.js";
-import { dotPersoDe } from "../assets/js/domain/sim/battle.js";
+import { dotPersoDe, passeEtat } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
@@ -60,5 +60,11 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   journaliser(null);
   const inv = (j[0] || []).filter((x) => /invoquée/.test(x)).map((x) => parseInt(x, 10));
   verif(inv[0] === 14 && inv[1] === 130, `Chevalier d'argent : invocations à ${inv.slice(0, 2).join(" et ")} AV (attendu 14 et 130)`);
+}
+{
+  // Résistance propre aux états (MonsterConfig.DebuffResist) : le Chevalier (STAT_CTRL 1) ne peut être ni gelé, ni intriqué, ni emprisonné ; il peut brûler.
+  const d = Object.values(DATA.ennemis).find((x) => x.id === 302401304);
+  const v = ["ice", "quantum", "imag", "fire", "phys"].map((el) => passeEtat({ d }, el));
+  verif(v.join() === "0,0,0,1,1", `Chevalier d'argent : insensible aux contrôles (${v.join(" / ")})`);
 }
 if (ko) process.exit(1);

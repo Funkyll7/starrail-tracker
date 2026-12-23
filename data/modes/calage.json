@@ -280,6 +280,12 @@
    "mode": "ombre",
    "constat": "1.130.0 (Chevalier : partage 20 / 80 retiré, jamais posé par le jeu ; DelayRatio des capacités ennemies appliqué à tous les modes ; Lance vaincue qui frappe son camp), F = 1 : Chevalier 1 009 → 1 134 AV, 2 853 points (100 graines ; réel 1 291 AV, 2 709). PV du boss avant Rupture, sans l'effet de la Lance : 89,6 / 84,6 / 81,0 / 79,4 % à 174 / 270 / 338 / 400 AV (vidéo 90 / 86 / 82 / 80). Autres modes inchangés ; Arbitrage II 86 % (300 graines).",
    "reste": "Première Rupture trop tôt (221 AV dans le journal, vidéo ~490) : la première vague de Lances tombe dès 58 AV."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "1.131.0 (états de Rupture : 150 % de chances de base × chance d'effet × RÉS aux effets × résistance propre DebuffResist ; état manqué = pas de retard), F = 1 : Chevalier 1 134 → 1 163 AV, 2 846 points (100 graines ; réel 1 291, 2 709). Arbitrage II 83 % (300 graines). Chaos : Kafka 4 (4-8), Louve 0, Phaénon 8 (7-8 ; réel 7). Fiction : Castorice 14 128, Achéron 25 255.",
+   "reste": "Première Rupture du Chevalier trop tôt ; Kafka au Chaos ; Cavalier III ; Castorice et Achéron en Fiction."
   }
  ],
  "runsReelles": [

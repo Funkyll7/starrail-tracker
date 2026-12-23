@@ -11,6 +11,7 @@ Dépôt : Funkyll7/starrail-tracker (GitHub Pages, branche main). Le propriétai
 - Ne supprime rien : masque plutôt que supprimer (sauf si inutile).
 - **Un seul sous-agent à la fois**, modèle Sonnet, avec consignes ciblées. Il ne fait ni commit, ni push, ni `nouvelle_version`.
 - Le joueur joue **toujours en auto** (confirmé le 2026-12-23) : toutes les références réelles sont en auto-combat.
+- Techniques : le joueur les lance toutes dans la mesure du possible, avec un seul champ à la fois (confirmé le 2026-12-23) ; `choisirTechniques` fait pareil.
 - Auto-combat : la sim reproduit l'auto-combat du jeu (pas de choix de joueur optimisés par défaut) ; l'IA de Phainon suit l'auto-combat du jeu.
 - **Secrets : ne demande, ne lis et ne manipule jamais** les cookies HoYoLAB (ltuid_v2/ltoken_v2), la clé Supabase `service_role`/secret, `HOYO_CLE`, le secret Discord, le mot de passe de la base. Seule la clé publishable est dans le site. Le propriétaire les saisit lui-même.
 - Ne contourne pas un site refusé par les outils (ex. homdgcat.wiki). Tous les autres sites sont autorisés.
@@ -49,12 +50,12 @@ Ils utilisent des identifiants de personnages en **slug** (`ruanmei` ≠ `rmc`, 
 - `pfreel2.mjs <F>` : Fiction pure ; `calarb.mjs` : Arbitrage ; `calroi.mjs`, `mocreel.mjs`, `ombrereel.mjs` : autres modes.
 (Certains chemins `/tmp` dans ces scripts sont à adapter ; les workflows de test navigateur utilisent Playwright + `python3 -m http.server 8765`.)
 
-## État du simulateur (2026-12-23, version 1.130.0)
+## État du simulateur (2026-12-23, version 1.131.0)
 Les ennemis jouent deux actions par tour quand le jeu le dit (`actions` dans `ennemis.json`). Mesures par nœud : dernière entrée de `calage.json` `historique`. Liste vivante : `PROJET.md` § 8 bis.
 Ouvert :
 1. Fiction pure : facteur 1,5 inexpliqué ; à F = 1 : Castorice ≈ 14 300 pour 21 520, Acheron ≈ 25 400 pour 30 120 ; Louve d'argent juste (40 000). PV de vague, horloge et relation HPParentChild vérifiés. À confirmer en jeu : l'excédent de soin remplit la jauge de Castorice.
-2. Ombre nœud 3 (Chevalier 302401304) : 1 134 AV en sim contre 1 291 en jeu ; première Rupture à ~221 AV (journal) contre ~490. Avant elle, les PV du boss suivent la vidéo. Après elle, le rythme est juste (0,60 point de PV par AV, vidéo 0,59). Déjà vérifiés, ne pas refaire : saignement de Rupture (robustesse 900 / 3 = 300), plafond de la zone de Hysilens (8 par cible et par attaque), bénédiction. Unités : `GlobalActionDelay` du jeu × 10 = AV affichée (Frénésie douce : 400 puis 200 AV). À confirmer en jeu : PV affichés du boss (sim : 13,2 M par phase) et bénédiction choisie. Vidéo réelle dans `calage.json` `runsReelles`.
+2. Ombre nœud 3 (Chevalier 302401304) : 1 163 AV en sim contre 1 291 en jeu ; première Rupture à ~221 AV (journal) contre ~490. Avant elle, les PV du boss suivent la vidéo. Après elle, le rythme est juste (0,60 point de PV par AV, vidéo 0,59). Déjà vérifiés, ne pas refaire : saignement de Rupture (robustesse 900 / 3 = 300), plafond de la zone de Hysilens (8 par cible et par attaque), bénédiction. Unités : `GlobalActionDelay` du jeu × 10 = AV affichée (Frénésie douce : 400 puis 200 AV). À confirmer en jeu : PV affichés du boss (sim : 13,2 M par phase) et bénédiction choisie. Vidéo réelle dans `calage.json` `runsReelles`.
 3. Ombre nœud 2 (Guide) : modèle dédié `ombreGuide` calé à la main (K = 12), indépendant du facteur ; à remplacer par le moteur commun.
-4. Arbitrage à F = 1 : II gagné à 86 % (300 graines) en 5 cycles, III perdu (82 %) ; Roi juste (0 cycle, équipe Allégresse, comme le joueur). Piste : renforts. Yabuli réglé : la réduction flottante (`MCommon_Monster_Floating_DamageReduceController`) n'existe que dans la variante d'histoire 5034011.
+4. Arbitrage à F = 1 : II gagné à 83 % (300 graines) en 5 cycles, III perdu (78 %) ; Roi juste (0 cycle, équipe Allégresse, comme le joueur). Piste : renforts. Yabuli réglé : la réduction flottante (`MCommon_Monster_Floating_DamageReduceController`) n'existe que dans la variante d'histoire 5034011.
 5. Chaos 1036, nœud supplémentaire (Serpentes volans + Envoyée, puis Juge de l'Oubli ; pas Hoolay) : 7 cycles pour 7 avec Phaénon à F = 1 (juste) ; Kafka 4 pour 2 ; Louve 0 pour 3 (record probablement antérieur à Aha E2 et à son cône : la sim donne 2 avec Aha E0 sans cône ; ne plus s'en servir de référence). État d'IA encore non suivi : Forte réverbération de l'Envoyée spectrale.
 Côté propriétaire : redéployer `clever-function` (import des étoiles Arbitrage), réimporter son compte via HoYoLAB.

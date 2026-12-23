@@ -2094,6 +2094,13 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Fiche corrigée : le bouclier laissé par une statue du Bouclier vaincue va à l'équipe du joueur (toujours non simulé).
 - Chevalier 1 009 → 1 134 AV (réel 1 291), 2 853 points (réel 2 709).
 
+### 1.131.0 — États posés par la Rupture (2026-12-23)
+- `GlobalTaskListTemplate` `StanceBreak_*` : 150 % de chances de base, puis chance d'effet, RÉS aux effets et résistance propre de l'ennemi (`DebuffResist`, `resControle` dans `ennemis.json`, extrait mais jamais lu). Avant : 100 %, même sur un boss insensible aux contrôles.
+- Gel, Intrication et Emprisonnement portent `STAT_CTRL` ; leur retard d'action est dans le modificateur, donc un état manqué ne retarde pas.
+- Audit des champs extraits jamais lus : il ne reste que des champs sans effet au combat (icônes, dates, sources). `vitFixe` est déjà compté dans `vit`.
+- Pas encore soumis à `DebuffResist` : les états posés par les kits alliés (Brûlure de Himeko…).
+- Chevalier 1 134 → 1 163 AV (réel 1 291). Techniques : le joueur confirme qu'il les lance toutes, un seul champ à la fois, comme la simulation.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

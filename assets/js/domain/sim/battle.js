@@ -5494,6 +5494,16 @@ KITS.natasha = {
 /* --- Kits des 4★ de DGT sur la durée et de soutien (Guinaifen, Sampo, Serval, Asta, Tingyun,
  * Lynx). Chances d'application : base × (1 + chances d'app.) × (1 − RÉS aux effets du boss),
  * RÉS du boss supposée à 40 % (cf. RES_EFFETS_BOSS). */
+/** Résistance propre de l'ennemi à un type d'état (MonsterConfig.DebuffResist) : 1 = insensible. */
+const MARQUES_ETAT = { ice: ["STAT_CTRL", "STAT_CTRL_Frozen"], quantum: ["STAT_CTRL", "STAT_Entangle"], imag: ["STAT_CTRL", "STAT_Confine"], fire: ["STAT_DOT_Burn"], wind: ["STAT_DOT_Poison"], light: ["STAT_DOT_Electric"], phys: [] };
+export function passeEtat(e, elem) {
+  const r = (e && e.d && e.d.resControle) || {};
+  return (MARQUES_ETAT[elem] || []).reduce((p, m) => p * (1 - Math.min(1, r[m] || 0)), 1);
+}
+/** État posé par une Rupture (GlobalTaskListTemplate StanceBreak_*) : 150 % de chances de base. L'état manqué ne retarde pas : le retard est dans le modificateur. */
+function etatRupturePose(s, par, e, elem, cible) {
+  return s.rand() < 1.5 * (1 + (par.ehr || 0)) * (1 - resEffetsDe(s, cible)) * passeEtat(e, elem);
+}
 function appliqueSi(s, src, base, cible = "boss") {
   return s.rand() < Math.min(1, base * (1 + (src.ehr || 0)) * (1 - resEffetsDe(s, cible)));
 }
@@ -12340,7 +12350,7 @@ class Rencontre {
       s.degatsRupture(par, elem, e.toughMax, k, 1);
       const L = NIV80;
       const toughM = 0.5 + e.toughMax / 40;
-      switch (elem) {
+      switch (etatRupturePose(s, par, e, elem, k) ? elem : null) {
         case "phys": {
           const cap = 2 * L * toughM;
           const v = Math.min(cap, e.max * (e.elite ? 0.07 : 0.16));
