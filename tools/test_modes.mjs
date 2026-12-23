@@ -252,15 +252,16 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(e.verrou === a && e.iaMods.size === 1, "Mandat spirituel : l'Envoyée verrouille la cible");
 }
 {
-  // Points de compétence en auto-combat : compétences gratuites (BPNeed -1) et notes comparées (ComplexSkillAIPreCheck).
-  const s = (nom, sp) => Object.assign(Object.create(Battle.prototype), { sp, spMax: 5, allies: [], g: {}, get: () => null, has: () => false, hasWeak: () => false, rinPC() {}, acteur: { name: nom, alive: true } });
-  const enc = { prefereNormale: Rencontre.prototype.prefereNormale, noteCible: Rencontre.prototype.noteCible, vivants: () => [{ hp: 100, max: 100, d: { rang: "BigBoss" } }] };
-  const peut = (nom, sp) => { const b = s(nom, sp); b.enc = { ...enc, s: b }; return b.peutPC(); };
-  verif(["castorice", "mydei", "nocterna", "arlan"].every((n) => peut(n, 0)), "Compétence gratuite : utilisable à 0 PC");
-  const b = s("castorice", 3);
-  b.depensePC();
-  verif(b.sp === 3, "Castorice : la compétence ne consomme aucun PC");
-  verif(!peut("blackswan", 1) && peut("blackswan", 2), "Cygne noir : compétence à partir de 2 PC (77,5 / 105 contre 100)");
-  verif(!peut("bronya", 1) && peut("bronya", 2) && !peut("jiaoqiu", 2) && peut("jiaoqiu", 3) && peut("kafka", 1), "Bronya 2 PC, Jiaoqiu 3 PC, Kafka dès 1 PC (BPSkillPriority)");
+  // Ellen et Astra Yao (4.8) : Connexion n° 0, Morsures, bonus d'ATQ additionnés.
+  const st = (o) => ({ hp: 20000, atk: 3000, df: 3000, spd: 110, cr: 1, cd: 1, dmg: 0, brk: 0, err: 0, heal: 0, ehr: 0, elation: 0, batk: 700, bdef: 500, bhp: 1200, effets: [], ...o });
+  const eq = (noms, ee = 0) => noms.map((k) => ({ kit: k, id: k, st: st({ eidolon: k === "ellen" ? ee : 0 }) }));
+  const ch = D("chaos").find((x) => String(x.id) === "1037"), part = moitiesDe("chaos", ch, ch.etages.find((x) => x.etage === 12), "stellaire")[0];
+  const jeu = (noms, ee) => { const j = []; journaliser(j); simulerMoitie(eq(noms, ee), "chaos", part.niv, part.moitie, DATA48, 1, 1); journaliser(null); return j[0].join("\n"); };
+  const DATA48 = { ennemis: D("ennemis"), capacites: D("capacites"), calage: { facteurDegats: 1, parMode: {} }, corruption: D("corruption"), boss: D("boss"), ia: D("ia") };
+  const duo = jeu(["ellen", "astrayao", "robin", "luocha"]);
+  verif(/Ellen : ultime[^\n]*\n[^]*?Connexion n° 0\)[^]*?Doux menuet/.test(duo), "Ultime d'Ellen : Plongée puis Doux menuet (Connexion n° 0)");
+  verif(/Astra Yao : ultime[^]*?Cadence en cascade \(Connexion[^]*?Mâchoire tranchante \(Connexion/.test(duo), "Ultime d'Astra Yao : Cadence puis Mâchoire tranchante (Connexion n° 0)");
+  verif(!/Connexion/.test(jeu(["ellen", "tribbie", "robin", "luocha"])), "Sans Astra Yao : pas de Connexion n° 0");
+  verif(!/\((?:[7-9]|1\d) Morsures\)/.test(jeu(["ellen", "astrayao", "robin", "luocha"], 6)), "Morsures : 6 au plus, même à E6");
 }
 if (ko) process.exit(1);

@@ -197,7 +197,7 @@ CORR_SETS = {
     "131": [(4, "japper", 0.18)],
     "132": [(4, "cd", 0.28, {"si": "defReduite"}), (4, "dmg", 0.15, {"equipe": True, "si": "defReduite"})],
     "133": [(4, "elation", 0.16, {"cible": True}), (4, "cd", 0.12, {"equipe": True})],
-    "134": [(4, "dmgBasic", 0.36), (4, "atkPct", 0.20)],
+    "134": [(4, "dmgBasic", 0.36), (4, "atkNormale", 0.20)],
     "304": [(2, "defPct", 0.15, {"ehrMin": 50})],
     "305": [(2, "crPremiereAttaque", 0.60)],
     "307": [(2, "brkPct", 0.20, {"spdMin": 145})],

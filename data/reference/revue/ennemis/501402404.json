@@ -3,7 +3,7 @@
  "nom": "Le conducteur martyr",
  "groupe": "Apocalypse — saison actuelle 3022",
  "sous": "nœud 1",
- "maj": "2026-12-14",
+ "maj": "2026-12-23",
  "resume": "Le conducteur martyr : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -43,7 +43,7 @@
    "groupe": "Coups",
    "titre": "Puissance du savon",
    "jeu": "Inflige des DGT de type quantique à toutes les cibles alliées, leur applique l'effet Le travail, y'a que ça de vrai ! et accorde du Panache. Paramètres du jeu [1.5, 1, 0.02, 5, 2, 1] ; élément quantum ; cible tous ; phases [2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 1.5 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée.",
+   "sim": "savonApres : la prochaine ATQ normale inflige 2 % des PV max et donne 5 Panaches ; la prochaine compétence rend 1 PC (1.171.0).",
    "statut": "exact"
   },
   {
@@ -51,8 +51,8 @@
    "groupe": "Coups",
    "titre": "Préparation du service...",
    "jeu": "Entre dans l'état Prêt à l'action, obtient l'effet Faiblesse protégée et utilise Nettoyage saturé lors de la prochaine action. Paramètres du jeu [] ; élément quantum ; cible autre ; phases [2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "attaqueEnnemie : ATQ × 0 × DÉF/RÉS de l'allié ; énergie donnée 5 (valeur par défaut `|| 5`) par cible touchée. Écart : énergie 0 dans le jeu.",
-   "statut": "faux"
+   "sim": "auroraArrive / auroraVolonte : Escadron Aurora (2 membres en phase 1, 4 en phase 2), Champ de force Aurora, action immédiate du boss (1.171.0).",
+   "statut": "exact"
   },
   {
    "cle": "coup-501402406",
@@ -99,8 +99,8 @@
    "groupe": "Passifs et phases",
    "titre": "Capacité 501402414 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [0.75] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "SkillEX04 : au niveau 4, DGT subis −75 % sous Champ de force Aurora (AURORA_REDUC, 1.171.0).",
+   "statut": "exact"
   },
   {
    "cle": "ia",
@@ -116,7 +116,7 @@
    "groupe": "Particularités",
    "titre": "Mécaniques modélisées à la main (boss.json)",
    "jeu": "Lavage vapeur : DGT infligés +, cumuls d'Antibactérien durable (DGT subis −, robustesse figée) ; Pommy en alliage allié (1 charge par Panache gagné, 80 charges → ATQ renforcée qui retire 1 cumul) ; Escadron Aurora : immunité du même type que le membre, Faiblesse protégée.",
-   "sim": "Champs boss.json : simule, ia, lavage. simule = partiel (Lavage vapeur, Pommy ; Escadron Aurora et Faiblesse protégée non simulés)",
+   "sim": "Lavage vapeur, Antibactérien, Pommy (unité à 110 de VIT), Escadron Aurora, Faiblesse protégée et Puissance du savon (1.171.0). Reste : Révolte des autolaveuses.",
    "statut": "approche"
   }
  ]

@@ -61,6 +61,8 @@ export const UTILES = {
   luka: ["atk_pct", "spd"],
   rin: ["atk_pct", "cr", "cd"],
   gilgamesh: ["atk_pct", "cr", "cd"],
+  ellen: ["atk_pct", "cr", "cd", "spd"],
+  astrayao: ["atk_pct", "cd", "spd"],
   himekonova: ["atk_pct", "cr", "cd"],
   robinest: ["hp_pct", "spd"],
   march7p: ["def_pct", "spd"],

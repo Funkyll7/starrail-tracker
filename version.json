@@ -1,10 +1,17 @@
 {
-  "version": "1.170.0",
+  "version": "1.171.0",
   "date": "2026-12-23",
   "notes": [
-    "Cérydra et Phaénon : le Coup de main rejoue la compétence entière"
+    "Ellen et Astra Yao jouables dans le simulateur (kits, Connexion n° 0, cônes), Pom-Pom de l'Ombre complet, bonus d'ATQ additionnés comme en jeu"
   ],
   "historique": [
+    {
+      "version": "1.171.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Ellen et Astra Yao jouables dans le simulateur (kits, Connexion n° 0, cônes), Pom-Pom de l'Ombre complet, bonus d'ATQ additionnés comme en jeu"
+      ]
+    },
     {
       "version": "1.170.0",
       "date": "2026-12-23",

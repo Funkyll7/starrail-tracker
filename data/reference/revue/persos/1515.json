@@ -1,0 +1,435 @@
+{
+ "id": "1515",
+ "nom": "Astra Yao",
+ "cleSim": "astrayao",
+ "maj": "2026-12-23",
+ "resume": "Soutien quantique de l'Harmonie (collaboration Zenless Zone Zero, 4.8). Partage son ATQ, augmente les DGT d'ATQ normale de l'équipe (Syncope) et pose une zone qui ajoute des DGT après chaque ATQ normale. Connexion n° 0 avec Ellen.",
+ "capacites": [
+  {
+   "cle": "atq",
+   "groupe": "Compétences",
+   "titre": "ATQ normale — Pirouettes et notes sautillantes",
+   "jeu": "100 % de l'ATQ sur une cible, énergie 20, +1 PC. Remplacée par Cadence en cascade tant que la compétence est active.",
+   "sim": "Identique.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1515xx, Avatar_Astra_00_Ability",
+   "params": [
+    {
+     "cle": "atq.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "atq.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 20,
+     "unite": "énergie"
+    },
+    {
+     "cle": "atq.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 10,
+     "unite": "robustesse"
+    }
+   ]
+  },
+  {
+   "cle": "comp",
+   "groupe": "Compétences",
+   "titre": "Compétence — L'arc-en-ciel brille pour toi",
+   "jeu": "ATQ de tous les alliés + 24 % de l'ATQ d'Astra (sans sa part convertie) + 300, pendant 3 tours comptés au début des siens. Énergie 30.",
+   "sim": "Identique, mnémesprits compris ; suit l'ATQ d'Astra en direct (atkAstra).",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1515xx, Avatar_Astra_00_Ability",
+   "params": [
+    {
+     "cle": "comp.valeur",
+     "lib": "Part de l'ATQ d'Astra",
+     "defaut": 0.24,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "comp.valeur2",
+     "lib": "ATQ fixe",
+     "defaut": 300,
+     "unite": "ATQ"
+    },
+    {
+     "cle": "comp.duree",
+     "lib": "Durée",
+     "defaut": 3,
+     "unite": "tours"
+    },
+    {
+     "cle": "comp.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 30,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "cadence",
+   "groupe": "Compétences",
+   "titre": "ATQ normale — Cadence en cascade",
+   "jeu": "160 % de l'ATQ à tous les ennemis, énergie 30, +1 PC.",
+   "sim": "Identique.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1515xx, Avatar_Astra_00_Ability",
+   "params": [
+    {
+     "cle": "cadence.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1.6,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "cadence.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 30,
+     "unite": "énergie"
+    },
+    {
+     "cle": "cadence.robustesse",
+     "lib": "Robustesse retirée (tous)",
+     "defaut": 20,
+     "unite": "robustesse"
+    }
+   ]
+  },
+  {
+   "cle": "ult",
+   "groupe": "Compétences",
+   "titre": "Ultime — Rappel sous la nuit étoilée",
+   "jeu": "Zone de 4 tours posée avant les DGT, puis 320 % de l'ATQ à tous. Dans la zone : DGT subis par les ennemis +32 % ; après l'ATQ normale d'un personnage, DGT additionnels quantiques de 40 % de l'ATQ d'Astra sur chaque cible touchée. Énergie 240, en rend 5.",
+   "sim": "Identique ; une seule fois par attaque et par cible, même avec des rebonds.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1515xx, Avatar_Astra_00_Ability",
+   "params": [
+    {
+     "cle": "ult.mult",
+     "lib": "Multiplicateur",
+     "defaut": 3.2,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "ult.mult2",
+     "lib": "DGT additionnels",
+     "defaut": 0.4,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "ult.valeur",
+     "lib": "DGT subis",
+     "defaut": 0.32,
+     "unite": "ratio"
+    },
+    {
+     "cle": "ult.duree",
+     "lib": "Durée de la zone",
+     "defaut": 4,
+     "unite": "tours"
+    },
+    {
+     "cle": "ult.energie",
+     "lib": "Énergie rendue",
+     "defaut": 5,
+     "unite": "énergie"
+    },
+    {
+     "cle": "ult.robustesse",
+     "lib": "Robustesse retirée (tous)",
+     "defaut": 20,
+     "unite": "robustesse"
+    }
+   ]
+  },
+  {
+   "cle": "talent",
+   "groupe": "Compétences",
+   "titre": "Talent — Égrener les messages de la galaxie",
+   "jeu": "+1 Syncope avant chaque attaque alliée (10 au plus) : DGT d'ATQ normale de tous +5 % par cumul, 3 tours renouvelés à chaque gain.",
+   "sim": "Identique, mnémesprits compris.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1515xx, Avatar_Astra_00_Ability",
+   "params": [
+    {
+     "cle": "talent.valeur",
+     "lib": "DGT d'ATQ normale par Syncope",
+     "defaut": 0.05,
+     "unite": "ratio"
+    },
+    {
+     "cle": "talent.max",
+     "lib": "Syncope au plus",
+     "defaut": 10,
+     "unite": "cumuls"
+    },
+    {
+     "cle": "talent.duree",
+     "lib": "Durée",
+     "defaut": 3,
+     "unite": "tours"
+    }
+   ]
+  },
+  {
+   "cle": "connexion",
+   "groupe": "Compétences",
+   "titre": "Connexion n° 0 (avec Ellen)",
+   "jeu": "Après l'ultime d'Astra : Cadence, puis Mâchoire tranchante et Plongée d'Ellen. Après l'ultime d'Ellen : Plongée, Doux menuet (180 % / 90 %, énergie 10), puis tour supplémentaire d'Astra. Sans Ellen dans l'équipe : 40 énergie après l'ultime.",
+   "sim": "Identique.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1515xx, Avatar_Astra_00_Ability (Skill12, Skill13)",
+   "params": [
+    {
+     "cle": "menuet.mult",
+     "lib": "Doux menuet (adjacents : moitié)",
+     "defaut": 1.8,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "menuet.energie",
+     "lib": "Énergie de Doux menuet",
+     "defaut": 10,
+     "unite": "énergie"
+    },
+    {
+     "cle": "connexion.energie",
+     "lib": "Énergie sans Ellen",
+     "defaut": 40,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "technique",
+   "groupe": "Compétences",
+   "titre": "Technique — Ouverture onirique",
+   "jeu": "Au début du combat, utilise la compétence une fois sans PC.",
+   "sim": "Identique.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1515xx, Avatar_Astra_00_Ability"
+  },
+  {
+   "cle": "a2",
+   "groupe": "Traces",
+   "titre": "A2 — Gamme fantastique",
+   "jeu": "Chances CRIT +50 % ; DGT CRIT +20 % par tranche de 200 d'ATQ au-delà de 2 000 (200 % au plus).",
+   "sim": "Identique ; suit l'ATQ d'Astra en direct (atkAstra).",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillTreeConfigLD, Avatar_Astra_00_Ability",
+   "params": [
+    {
+     "cle": "a2.valeur",
+     "lib": "Chances CRIT",
+     "defaut": 0.5,
+     "unite": "ratio"
+    },
+    {
+     "cle": "a2.valeur2",
+     "lib": "DGT CRIT par tranche",
+     "defaut": 0.2,
+     "unite": "ratio"
+    },
+    {
+     "cle": "a2.max",
+     "lib": "DGT CRIT au plus",
+     "defaut": 2,
+     "unite": "ratio"
+    }
+   ]
+  },
+  {
+   "cle": "a4",
+   "groupe": "Traces",
+   "titre": "A4 — Au fil des symphonies",
+   "jeu": "Cadence en cascade : +10 énergie.",
+   "sim": "Identique.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillTreeConfigLD, Avatar_Astra_00_Ability",
+   "params": [
+    {
+     "cle": "a4.energie",
+     "lib": "Énergie",
+     "defaut": 10,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "a6",
+   "groupe": "Traces",
+   "titre": "A6 — Tournée sans sommeil",
+   "jeu": "+1 Syncope de plus quand un allié lance une ATQ normale. Sous Syncope, DGT de tous les alliés +40 %.",
+   "sim": "Identique.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillTreeConfigLD, Avatar_Astra_00_Ability",
+   "params": [
+    {
+     "cle": "a6.valeur",
+     "lib": "DGT",
+     "defaut": 0.4,
+     "unite": "ratio"
+    },
+    {
+     "cle": "a6.cumuls",
+     "lib": "Syncope de plus",
+     "defaut": 1,
+     "unite": "cumuls"
+    }
+   ]
+  },
+  {
+   "cle": "mineures",
+   "groupe": "Traces",
+   "titre": "Traces mineures (10 nœuds)",
+   "jeu": "Bonus de stats des 10 nœuds.",
+   "sim": "Déjà comptés dans les stats du panneau.",
+   "statut": "info",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillTreeConfigLD, Avatar_Astra_00_Ability"
+  },
+  {
+   "cle": "e1",
+   "groupe": "Eidolons",
+   "titre": "E1 — Au son des tambours, le cœur des étoiles s'emballe",
+   "jeu": "Zone active : après l'ATQ normale d'un personnage, DGT réels égaux à 24 % du total sur la cible touchée qui a le plus de PV. A4 passe à 20 énergie.",
+   "sim": "Identique ; calculé coup par coup.",
+   "statut": "approche",
+   "source": "Fichiers du jeu 4.8 : AvatarRankConfigLD, Avatar_Astra_00_Ability",
+   "note": "Sur une Plongée à rebonds, la cible aux PV les plus hauts est relue à chaque rebond au lieu d'une fois à la fin ; le total est le même.",
+   "params": [
+    {
+     "cle": "e1.valeur",
+     "lib": "Part en DGT réels",
+     "defaut": 0.24,
+     "unite": "ratio"
+    },
+    {
+     "cle": "e1.energie",
+     "lib": "Énergie de A4",
+     "defaut": 20,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "e2",
+   "groupe": "Eidolons",
+   "titre": "E2 — Le soleil couchant dans ses yeux",
+   "jeu": "Compétence : +12 % d'ATQ d'Astra partagée en plus. DGT CRIT de tous +4 % par Syncope (40 % au plus).",
+   "sim": "Identique.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarRankConfigLD, Avatar_Astra_00_Ability",
+   "params": [
+    {
+     "cle": "e2.valeur",
+     "lib": "Part d'ATQ en plus",
+     "defaut": 0.12,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "e2.valeur2",
+     "lib": "DGT CRIT par Syncope",
+     "defaut": 0.04,
+     "unite": "ratio"
+    }
+   ]
+  },
+  {
+   "cle": "e3",
+   "groupe": "Eidolons",
+   "titre": "E3 — Chut... Ne le dis pas au vent",
+   "jeu": "Niveau de la compétence, du talent et de Connexion n° 0 +2.",
+   "sim": "Niveaux relevés automatiquement.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarRankConfigLD, Avatar_Astra_00_Ability"
+  },
+  {
+   "cle": "e4",
+   "groupe": "Eidolons",
+   "titre": "E4 — Roussie est la vie en solitaire",
+   "jeu": "DGT de Cadence en cascade ×1,6 et de l'ultime ×2.",
+   "sim": "Identique.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarRankConfigLD, Avatar_Astra_00_Ability",
+   "params": [
+    {
+     "cle": "e4.valeur",
+     "lib": "Cadence, bonus",
+     "defaut": 0.6,
+     "unite": "ratio"
+    },
+    {
+     "cle": "e4.valeur2",
+     "lib": "Ultime, bonus",
+     "defaut": 1,
+     "unite": "ratio"
+    }
+   ]
+  },
+  {
+   "cle": "e5",
+   "groupe": "Eidolons",
+   "titre": "E5 — L'aiguille gravant l'âme",
+   "jeu": "Niveau de l'ultime +2, de l'ATQ normale +1.",
+   "sim": "Niveaux relevés automatiquement.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarRankConfigLD, Avatar_Astra_00_Ability"
+  },
+  {
+   "cle": "e6",
+   "groupe": "Eidolons",
+   "titre": "E6 — Jusqu'à ce que les projecteurs s'allument",
+   "jeu": "Zone active : PÉN de toutes les RÉS +20 % pour tous. 240 énergie après l'ultime, puis de nouveau toutes les 4 utilisations. 10 Syncope au début du combat.",
+   "sim": "Identique.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarRankConfigLD, Avatar_Astra_00_Ability",
+   "params": [
+    {
+     "cle": "e6.valeur",
+     "lib": "PÉN de RÉS",
+     "defaut": 0.2,
+     "unite": "ratio"
+    },
+    {
+     "cle": "e6.energie",
+     "lib": "Énergie",
+     "defaut": 240,
+     "unite": "énergie"
+    },
+    {
+     "cle": "e6.cumuls",
+     "lib": "Utilisations entre deux",
+     "defaut": 4,
+     "unite": "fois"
+    },
+    {
+     "cle": "e6.valeur2",
+     "lib": "Syncope au départ",
+     "defaut": 10,
+     "unite": "cumuls"
+    }
+   ]
+  },
+  {
+   "cle": "energie",
+   "groupe": "Particularités",
+   "titre": "Énergie",
+   "jeu": "Énergie max 240.",
+   "sim": "Départ à la moitié (120).",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1515xx, Avatar_Astra_00_Ability"
+  },
+  {
+   "cle": "vitesse",
+   "groupe": "Particularités",
+   "titre": "VIT de base",
+   "jeu": "99.",
+   "sim": "VIT du panneau ; 99 sert de base aux bonus en %.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1515xx, Avatar_Astra_00_Ability"
+  }
+ ]
+}

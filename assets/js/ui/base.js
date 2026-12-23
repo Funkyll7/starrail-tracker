@@ -4,8 +4,8 @@
  *   Modes PvE   Mémoire du chaos, Fiction pure, Ombre apocalyptique, Arbitrage d'anomalie,
  *               donjons : saisons, étages, buffs, objectifs, ennemis avec leurs stats
  *               (data/modes/*.json, générés par tools/extraire_modes.py).
- *   Persos      les 99 persos : compétences, traces, eidolons, et ce que la simulation en fait.
- *   Cônes       les 172 cônes : stats de base, effet à chaque superposition, effet simulé.
+ *   Persos      les 101 persos : compétences, traces, eidolons, et ce que la simulation en fait.
+ *   Cônes       les 174 cônes : stats de base, effet à chaque superposition, effet simulé.
  *   Sets        les 64 sets de reliques et ornements : effets 2p / 4p, effet simulé.
  *
  * Tout est chargé à la demande (fetch), puis gardé en mémoire.

@@ -34,7 +34,7 @@ assets/js/
       profils.js            perso → stats du simulateur ; ÉQUIPEMENT HYPOTHÉTIQUE (cf. §5 bis)
       sets.js               catalogue des sets (4p, types 2p, planaires) et de leurs effets
       catalogue-cones.js    cônes Souvenir / Harmonie / Abondance aux effets VÉRIFIÉS
-      kits-auto.js          GÉNÉRÉ : kit générique de chacun des 99 persos du jeu (cf. §5 ter)
+      kits-auto.js          GÉNÉRÉ : kit générique de chacun des 101 persos du jeu (cf. §5 ter)
       eidolons-jeu.js       GÉNÉRÉ : niveaux relevés par E3/E5 + effets chiffrés des E1/2/4/6 (cf. §5 quater)
       eidolons.js           nv() (paramètre au niveau atteint), E(), effets génériques, couverture
       palier.js             optimiseur « quels rolls pour tel score »
@@ -55,8 +55,8 @@ data/
   compte.json               LE COMPTE (écrit par le site)
   boss/as-4.7-noeud2.json   mécaniques, ensemble calé, runs réelles de référence
   reference/                GÉNÉRÉ par tools/extraire_donnees.py (données du jeu 4.7, en français) :
-    persos.json             99 persos : base niv. 80, compétences (texte + valeurs), traces, eidolons
-    cones.json              172 cônes : base niv. 80, passif S1→S5, bonus de stats
+    persos.json             101 persos : base niv. 80, compétences (texte + valeurs), traces, eidolons
+    cones.json              174 cônes : base niv. 80, passif S1→S5, bonus de stats
     sets.json               64 sets : textes 2p/4p, bonus de stats
   import/                   réponses Mihomo brutes écrites par le workflow Import UID
 .github/workflows/import-uid.yml   secours d'import côté GitHub
@@ -277,7 +277,7 @@ PV volontaire sont donc les moins sûres du modèle.
   Vérifié : Guide de la putréfaction (nœud 2) → VIT 190,08 et robustesse 800, comme le
   simulateur ; objectif 6600 points. Les objectifs de l'Arbitrage ne sont pas extraits (leur
   table manque). Onglet « Base » pour tout consulter.
-- **Cônes et sets** (`equipement-jeu.js`, `tools/extraire_equipement.py`) : les 172 cônes et
+- **Cônes et sets** (`equipement-jeu.js`, `tools/extraire_equipement.py`) : les 174 cônes et
   64 sets. Stats du panneau exactes à chaque superposition ; effets conditionnels lus phrase
   par phrase dans le texte du jeu (stat la plus proche de la valeur, portée équipe ou porteur,
   cumuls max, seuils VIT / CRIT / ATQ / Rupture / RÉS), conditions supposées remplies
@@ -518,7 +518,7 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   branchées en plus (`T()`) : Robin A2, Achéron A4, Aventurine A4, Feixiao A4, Gallagher A4,
   Ruan Mei A6, Bronya A6, Archer A6, Seele A6, Dan Heng • PT A4 (effets vérifiés dans le bon sens).
 - **2026-11-30 (nuit)** — Base de données (§5 septies) : modes PvE 4.7 avec ennemis et
-  buffs, les 172 cônes et 64 sets avec effets lus dans le jeu et utilisés par le simulateur,
+  buffs, les 174 cônes et 64 sets avec effets lus dans le jeu et utilisés par le simulateur,
   traces désactivables. Allégresse par défaut des persos de l'Allégresse = leurs traces
   mineures (Sparxie 28 %, Evanescia 18 %, Yao Guang / Perle / Louve 999 / Aventurine 10 %,
   Aha 0 %). Moteur : DÉF ignorée et vulnérabilité générique comptées aussi pour les DGT de
@@ -677,7 +677,7 @@ code ; le bandeau sert surtout aux onglets restés ouverts et à l'appli install
   « GluttonyAbility » LV1-5 mais pas quels niveaux ils touchent. Recalage MdC ×16, Arbitrage ×15.
 
 - **2026-12-02** — version 1.28.0 : cônes indépendants des persos.
-  * Personnages → « Cônes de lumière » devient un écran à part : les 172 cônes, on touche une
+  * Personnages → « Cônes de lumière » devient un écran à part : les 174 cônes, on touche une
     carte pour la cocher (possédé), superposition S1-S5 et nombre d'exemplaires ; filtres par
     Voie, « possédés seulement », recherche. Les cônes portés lors de l'import sont cochés d'office
     (`Compte.inventaireCones`).
@@ -2426,6 +2426,14 @@ Résultat (F = 1) : Fiction Kafka 27 021 → 27 368 (26 582-28 415, 200 combats)
 - **Vidi** : +1 charge au premier ultime du décoré (absent jusqu'ici). **Calamité** : 1 charge et 5 d'énergie pour Cérydra, sans copie ; son contre ne donne plus de charge.
 Résultat (F = 1, 200 combats) : Ombre Phaénon 3 638 (3 605-3 728) → 3 638 (3 629-3 728) pour 3 816 : la médiane ne bouge pas, le boss tombe aux mêmes tours. Autres modes inchangés ; Chevalier 2 688 (60 combats) pour 2 709.
 - **Ouvert** : Phaénon reste 5 % sous le record de l'Ombre et à 8 cycles pour 7 au Chaos 1036 (équipe sans Cérydra). Copie complète à étendre aux autres décorés dont la compétence compte plusieurs frappes.
+
+### 1.171.0 — Ellen et Astra Yao, Pom-Pom complet, bonus d'ATQ additionnés (2026-12-23)
+- **Ellen (1514) et Astra Yao (1515)**, collaboration 4.8 : données (`tools/extraire_tbgd.py`, lecture directe des fichiers du jeu), kits complets (`KITS.ellen`, `KITS.requinbou`, `KITS.astrayao`), Connexion n° 0 dans les deux sens, traces, 6 eidolons, techniques, IA d'auto-combat, cônes 23066 « Pas de service les jours de pluie » et 23067 « D'une même lueur ». Fiches `revue/persos/1514.json` et `1515.json`. La trace A2 d'Ellen compte les coéquipiers dont un effet positif est actif sur elle (`DONNEURS_BONUS`, relu dans AvatarStatusConfig).
+- **Hérétique vorace 4 pièces** : ATQ +20 % posée par l'ATQ normale pour 2 tours (MRelic_134_Sub), et non plus permanente.
+- **Bug du moteur : bonus d'ATQ**. Une vingtaine de bonus (Robin, Bronya, Asta, Tingyun, Huohuo, cônes…) se multipliaient entre eux ; dans le jeu ils s'ajoutent (ATQ de base × (1 + Σ %) + Σ fixes). `hit0` les additionne (`augAtk`).
+- **Ombre 3022, nœud 1 : Pom-Pom « Le conducteur martyr »** : Pommy est une vraie unité (VIT 110), Escadron Aurora, Champ de force Aurora (DGT du même type nuls, −75 % au niveau 4), Faiblesse protégée, Puissance du savon, Panaches 3 / 8 / 2.
+Résultat (F = 1, 200 combats) : Louve 3 681 → 3 743 pour 3 752 ; Arbitrage III 6 (55 %) → 7 (50 % en 6-7 cycles) pour 6 ; autres modes inchangés.
+- **Ouvert** : aucun combat réel d'Ellen ou d'Astra Yao pour comparer ; icônes absentes de StarRailRes ; set 135 « Garde loyale de l'impératrice » sans texte ni valeurs dans les fichiers ; Ombre 3021 (Kafka, « Maîtresse de la domination ») : invocations et partage des DGT à coder.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 

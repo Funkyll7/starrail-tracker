@@ -1,0 +1,443 @@
+{
+ "id": "1514",
+ "nom": "Ellen",
+ "cleSim": "ellen",
+ "maj": "2026-12-23",
+ "resume": "DPS glace de la Destruction (collaboration Zenless Zone Zero, 4.8). Accumule des Morsures à pleines dents, puis plonge : la Plongée est une ATQ normale. Requinbou, à 200 de VIT, attaque la cible marquée. Connexion n° 0 avec Astra Yao.",
+ "capacites": [
+  {
+   "cle": "atq",
+   "groupe": "Compétences",
+   "titre": "ATQ normale — Mâchoire tranchante",
+   "jeu": "100 % de l'ATQ sur une cible, énergie 20, +1 PC, robustesse 30 (10 dans l'échelle du simulateur).",
+   "sim": "ellenMachoire : identique ; vise la cible marquée.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1514xx, Avatar_Ellen_00_Ability",
+   "params": [
+    {
+     "cle": "atq.mult",
+     "lib": "Multiplicateur",
+     "defaut": 1,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "atq.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 20,
+     "unite": "énergie"
+    },
+    {
+     "cle": "atq.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 10,
+     "unite": "robustesse"
+    }
+   ]
+  },
+  {
+   "cle": "comp",
+   "groupe": "Compétences",
+   "titre": "Compétence — Blizzard du jour",
+   "jeu": "Pose Traces de morsure sur la cible (DGT d'ATQ normale subis +20 %, de la part de tous), +1 Morsure, 400 % sur la cible et 240 % sur les adjacents. Un seul ennemi marqué ; s'il n'y en a plus, l'ennemi aux PV les plus hauts est marqué d'office.",
+   "sim": "Identique ; la marque est vérifiée avant chaque attaque alliée.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1514xx, Avatar_Ellen_00_Ability",
+   "params": [
+    {
+     "cle": "comp.mult",
+     "lib": "Multiplicateur (adjacents : 0,6 fois)",
+     "defaut": 4,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "comp.valeur",
+     "lib": "DGT d'ATQ normale subis",
+     "defaut": 0.2,
+     "unite": "ratio"
+    },
+    {
+     "cle": "comp.cumuls",
+     "lib": "Morsures de la compétence",
+     "defaut": 1,
+     "unite": "cumuls"
+    },
+    {
+     "cle": "comp.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 30,
+     "unite": "énergie"
+    },
+    {
+     "cle": "comp.robustesse",
+     "lib": "Robustesse retirée (cible)",
+     "defaut": 20,
+     "unite": "robustesse"
+    }
+   ]
+  },
+  {
+   "cle": "ult",
+   "groupe": "Compétences",
+   "titre": "Ultime — Bienvenue à l'ère glaciaire",
+   "jeu": "400 % de l'ATQ à tous, puis 240 % de plus à la cible marquée. Énergie 240, en rend 5.",
+   "sim": "ellenUlt : identique ; suivi de Connexion n° 0 si Astra Yao est en vie.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1514xx, Avatar_Ellen_00_Ability",
+   "params": [
+    {
+     "cle": "ult.mult",
+     "lib": "Multiplicateur (tous)",
+     "defaut": 4,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "ult.mult2",
+     "lib": "Multiplicateur (cible marquée)",
+     "defaut": 2.4,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "ult.energie",
+     "lib": "Énergie rendue",
+     "defaut": 5,
+     "unite": "énergie"
+    },
+    {
+     "cle": "ult.robustesse",
+     "lib": "Robustesse retirée (tous)",
+     "defaut": 20,
+     "unite": "robustesse"
+    }
+   ]
+  },
+  {
+   "cle": "talent",
+   "groupe": "Compétences",
+   "titre": "Talent — Bangbous à la rescousse",
+   "jeu": "Requinbou (VIT 200) lance une ATQ de suivi de 600 % de l'ATQ d'Ellen sur la cible marquée, énergie 5. +1 Morsure (6 au plus) avant chaque ATQ normale, compétence ou ultime d'un personnage allié ; la Plongée n'en donne pas.",
+   "sim": "Requinbou est une unité à part dans l'ordre d'action ; les Morsures des coéquipiers sont ajoutées après leur action.",
+   "statut": "approche",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1514xx, Avatar_Ellen_00_Ability",
+   "note": "Seul écart : le gain dû aux coéquipiers arrive juste après leur action au lieu de juste avant ; sans effet sur les DGT, Ellen ne les dépensant qu'à son tour.",
+   "params": [
+    {
+     "cle": "talent.mult",
+     "lib": "Multiplicateur de Requinbou",
+     "defaut": 6,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "talent.vit",
+     "lib": "VIT de Requinbou",
+     "defaut": 200,
+     "unite": "VIT"
+    },
+    {
+     "cle": "talent.max",
+     "lib": "Morsures au plus",
+     "defaut": 6,
+     "unite": "cumuls"
+    },
+    {
+     "cle": "talent.cumuls",
+     "lib": "Morsures par action alliée",
+     "defaut": 1,
+     "unite": "cumuls"
+    },
+    {
+     "cle": "talent.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 5,
+     "unite": "énergie"
+    },
+    {
+     "cle": "talent.robustesse",
+     "lib": "Robustesse retirée",
+     "defaut": 10,
+     "unite": "robustesse"
+    }
+   ]
+  },
+  {
+   "cle": "plongee",
+   "groupe": "Compétences",
+   "titre": "ATQ normale — Plongée en mer de glace",
+   "jeu": "Dès 3 Morsures, les consomme toutes : 400 % sur la cible et 240 % sur les adjacents, puis 1 rebond de 200 % par Morsure au-delà de 3, sur la cible ou un adjacent encore en vie (sinon tous). Énergie 20, aucun PC rendu, marque la cible. Compte comme ATQ normale.",
+   "sim": "ellenPlongee : identique. Auto-combat : Plongée à 6 Morsures, sinon compétence s'il reste un PC, sinon Plongée dès 3.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1514xx, Avatar_Ellen_00_Ability, IA Avatar_Ellen_00_ComplexSkillAI",
+   "params": [
+    {
+     "cle": "plongee.mult",
+     "lib": "Multiplicateur (adjacents : 0,6 fois)",
+     "defaut": 4,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "plongee.mult2",
+     "lib": "Multiplicateur d'un rebond",
+     "defaut": 2,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "plongee.energie",
+     "lib": "Énergie gagnée",
+     "defaut": 20,
+     "unite": "énergie"
+    },
+    {
+     "cle": "plongee.robustesse",
+     "lib": "Robustesse retirée (cible)",
+     "defaut": 20,
+     "unite": "robustesse"
+    }
+   ]
+  },
+  {
+   "cle": "connexion",
+   "groupe": "Compétences",
+   "titre": "Connexion n° 0 (avec Astra Yao)",
+   "jeu": "Après l'ultime d'Ellen : Plongée sans consommer de Morsures (3 rebonds) sur la cible marquée, Doux menuet d'Astra sur la même cible, puis tour supplémentaire d'Astra. Après l'ultime d'Astra : Cadence d'Astra, Mâchoire tranchante d'Ellen (+1 Morsure de plus), Plongée d'Ellen. Aucun PC gagné ni dépensé. Les contrôles subis par la partenaire sont dissipés.",
+   "sim": "connexionEllen et connexionAstra : même ordre, mêmes valeurs.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1514xx, Avatar_Ellen_00_Ability (Skill12, Skill13, Skill14)",
+   "note": "La Plongée de Connexion lit les multiplicateurs de la Plongée normale (400 % / 240 %) ; les valeurs propres de 151418 (300 % / 240 %) ne sont lues nulle part."
+  },
+  {
+   "cle": "technique",
+   "groupe": "Compétences",
+   "titre": "Technique — Chasse ciblée",
+   "jeu": "En engageant le combat : 50 % de l'ATQ à tous, +3 Morsures, +10 énergie.",
+   "sim": "Identique (techniques d'engagement).",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1514xx, Avatar_Ellen_00_Ability",
+   "params": [
+    {
+     "cle": "technique.mult",
+     "lib": "Multiplicateur",
+     "defaut": 0.5,
+     "unite": "× ATQ"
+    },
+    {
+     "cle": "technique.cumuls",
+     "lib": "Morsures",
+     "defaut": 3,
+     "unite": "cumuls"
+    },
+    {
+     "cle": "technique.energie",
+     "lib": "Énergie",
+     "defaut": 10,
+     "unite": "énergie"
+    }
+   ]
+  },
+  {
+   "cle": "a2",
+   "groupe": "Traces",
+   "titre": "A2 — Mode exploration",
+   "jeu": "Chaque coéquipier qui accorde au moins un effet positif à Ellen : DGT CRIT +64 %, 2 fois au plus. À 2 : DGT +48 %.",
+   "sim": "ellenDonneurs compte les coéquipiers dont un bonus est actif sur Ellen à cet instant.",
+   "statut": "approche",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillTreeConfigLD, Avatar_Ellen_00_Ability, AvatarStatusConfig (effets de type Buff)",
+   "note": "Table des effets positifs relue personnage par personnage ; les bonus venus des cônes et des sets des coéquipiers ne sont pas comptés.",
+   "params": [
+    {
+     "cle": "a2.valeur",
+     "lib": "DGT CRIT par coéquipier",
+     "defaut": 0.64,
+     "unite": "ratio"
+    },
+    {
+     "cle": "a2.valeur2",
+     "lib": "DGT à 2 coéquipiers",
+     "defaut": 0.48,
+     "unite": "ratio"
+    },
+    {
+     "cle": "a2.max",
+     "lib": "Coéquipiers comptés au plus",
+     "defaut": 2,
+     "unite": "cumuls"
+    }
+   ]
+  },
+  {
+   "cle": "a4",
+   "groupe": "Traces",
+   "titre": "A4 — Mode plongée",
+   "jeu": "+3 Morsures au début du combat. Chaque Morsure au-delà de 6 avance l'action de 10 %, 2 fois au plus par tour.",
+   "sim": "Identique ; compteur remis à zéro à la fin du tour d'Ellen. Une avance gagnée pendant son tour s'applique à la fin de celui-ci.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillTreeConfigLD, Avatar_Ellen_00_Ability",
+   "params": [
+    {
+     "cle": "a4.cumuls",
+     "lib": "Morsures au départ",
+     "defaut": 3,
+     "unite": "cumuls"
+    },
+    {
+     "cle": "a4.avance",
+     "lib": "Avance par Morsure en trop",
+     "defaut": 0.1,
+     "unite": "ratio"
+    },
+    {
+     "cle": "a4.max",
+     "lib": "Fois par tour",
+     "defaut": 2,
+     "unite": "fois"
+    }
+   ]
+  },
+  {
+   "cle": "a6",
+   "groupe": "Traces",
+   "titre": "A6 — Bonnes manières de table",
+   "jeu": "+1 Morsure après chaque attaque de Requinbou.",
+   "sim": "Identique.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillTreeConfigLD, Avatar_Ellen_00_Ability",
+   "params": [
+    {
+     "cle": "a6.cumuls",
+     "lib": "Morsures",
+     "defaut": 1,
+     "unite": "cumuls"
+    }
+   ]
+  },
+  {
+   "cle": "mineures",
+   "groupe": "Traces",
+   "titre": "Traces mineures (10 nœuds)",
+   "jeu": "Bonus de stats des 10 nœuds.",
+   "sim": "Déjà comptés dans les stats du panneau.",
+   "statut": "info",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillTreeConfigLD, Avatar_Ellen_00_Ability"
+  },
+  {
+   "cle": "e1",
+   "groupe": "Eidolons",
+   "titre": "E1 — Prête à l'action",
+   "jeu": "+4 Morsures au début du tour. PÉN de RÉS à la glace +20 % en Plongée. À 6 Morsures consommées, action avancée de 25 %.",
+   "sim": "Identique.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarRankConfigLD, Avatar_Ellen_00_Ability",
+   "params": [
+    {
+     "cle": "e1.cumuls",
+     "lib": "Morsures en début de tour",
+     "defaut": 4,
+     "unite": "cumuls"
+    },
+    {
+     "cle": "e1.valeur",
+     "lib": "PÉN de RÉS (Plongée)",
+     "defaut": 0.2,
+     "unite": "ratio"
+    },
+    {
+     "cle": "e1.avance",
+     "lib": "Avance",
+     "defaut": 0.25,
+     "unite": "ratio"
+    }
+   ]
+  },
+  {
+   "cle": "e2",
+   "groupe": "Eidolons",
+   "titre": "E2 — Sourire forcé face au miroir",
+   "jeu": "Requinbou attaque après chaque Plongée ; chacune de ses attaques donne +1 Morsure et DGT CRIT +40 % à la prochaine Plongée (non cumulable).",
+   "sim": "Identique.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarRankConfigLD, Avatar_Ellen_00_Ability",
+   "params": [
+    {
+     "cle": "e2.valeur",
+     "lib": "DGT CRIT de la prochaine Plongée",
+     "defaut": 0.4,
+     "unite": "ratio"
+    }
+   ]
+  },
+  {
+   "cle": "e3",
+   "groupe": "Eidolons",
+   "titre": "E3 — Aube goût bonbon",
+   "jeu": "Niveau de la compétence, du talent et de Connexion n° 0 +2.",
+   "sim": "Niveaux relevés automatiquement.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarRankConfigLD, Avatar_Ellen_00_Ability"
+  },
+  {
+   "cle": "e4",
+   "groupe": "Eidolons",
+   "titre": "E4 — Un service de bon cœur",
+   "jeu": "La Plongée ignore 24 % de la DÉF.",
+   "sim": "Identique.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarRankConfigLD, Avatar_Ellen_00_Ability",
+   "params": [
+    {
+     "cle": "e4.valeur",
+     "lib": "DÉF ignorée",
+     "defaut": 0.24,
+     "unite": "ratio"
+    }
+   ]
+  },
+  {
+   "cle": "e5",
+   "groupe": "Eidolons",
+   "titre": "E5 — Après les cours, un plongeon dans l'océan",
+   "jeu": "Niveau de l'ultime +2, de l'ATQ normale +1.",
+   "sim": "Niveaux relevés automatiquement.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarRankConfigLD, Avatar_Ellen_00_Ability"
+  },
+  {
+   "cle": "e6",
+   "groupe": "Eidolons",
+   "titre": "E6 — Repue, reposée, ne pas déranger",
+   "jeu": "PÉN de RÉS à la glace +20 % de plus en Plongée. L'ultime donne 1 Heure du festin (2 au plus) ; à la fin de son tour ou de Connexion n° 0, en consomme 1 : +6 Morsures et 1 tour supplémentaire.",
+   "sim": "Identique.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarRankConfigLD, Avatar_Ellen_00_Ability",
+   "params": [
+    {
+     "cle": "e6.valeur",
+     "lib": "PÉN de RÉS (Plongée)",
+     "defaut": 0.2,
+     "unite": "ratio"
+    },
+    {
+     "cle": "e6.cumuls",
+     "lib": "Morsures",
+     "defaut": 6,
+     "unite": "cumuls"
+    }
+   ]
+  },
+  {
+   "cle": "energie",
+   "groupe": "Particularités",
+   "titre": "Énergie",
+   "jeu": "Énergie max 240.",
+   "sim": "Départ à la moitié (120).",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1514xx, Avatar_Ellen_00_Ability"
+  },
+  {
+   "cle": "vitesse",
+   "groupe": "Particularités",
+   "titre": "VIT de base",
+   "jeu": "96.",
+   "sim": "VIT du panneau ; 96 sert de base aux bonus en %.",
+   "statut": "exact",
+   "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1514xx, Avatar_Ellen_00_Ability"
+  }
+ ]
+}

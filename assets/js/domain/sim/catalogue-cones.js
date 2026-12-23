@@ -244,7 +244,10 @@ for (const [id, c] of Object.entries(CONES_JEU)) {
 /* Cônes de l'Allégresse : Panache gagné avant la compétence (23065) ou l'ultime sur soi (23057), EquipmentSkillConfig S1 → S5. */
 for (const [idJeu, ef] of [["23065", { t: "panacheComp", v: [10, 12, 14, 16, 18] }], ["23057", { t: "panacheUltSoi", v: [20, 25, 30, 35, 40] }],
   // Ascension terrestre (Sunday) : énergie à chaque compétence ou ultime sur un seul allié, 1 PC toutes les 2 fois.
-  ["23034", { t: "ascension", v: [6, 6.5, 7, 7.5, 8] }]]) {
+  ["23034", { t: "ascension", v: [6, 6.5, 7, 7.5, 8] }],
+  // Pas de service les jours de pluie (Ellen) : En-cas (ATQ) et Boisson glacée (DÉF ignorée) ; D'une même lueur (Astra Yao) : avance et DGT CRIT de tous.
+  ["23066", { t: "encasAtk", v: [0.2, 0.23, 0.26, 0.29, 0.32] }], ["23066", { t: "boissonIgn", v: [0.12, 0.14, 0.16, 0.18, 0.2] }],
+  ["23067", { t: "melodieCd", v: [0.4, 0.5, 0.6, 0.7, 0.8] }], ["23067", { t: "melodieAvance", v: [0.24, 0.24, 0.24, 0.24, 0.24] }]]) {
   const c = CONES.find((x) => x.idJeu === idJeu);
   if (c) c.effets = [...(c.effets || []), ef];
 }

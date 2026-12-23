@@ -283,7 +283,7 @@
   ]
  },
  "Le conducteur martyr": {
-  "simule": "partiel (Lavage vapeur, Pommy ; Escadron Aurora et Faiblesse protégée non simulés)",
+  "simule": "oui dans l'Ombre (Lavage vapeur, Pommy, Escadron Aurora, Faiblesse protégée, Puissance du savon) ; ailleurs, partiel (Lavage et charges de Pommy)",
   "mecanique": "Lavage vapeur : DGT infligés +, cumuls d'Antibactérien durable (DGT subis −, robustesse figée) ; Pommy en alliage allié (1 charge par Panache gagné, 80 charges → ATQ renforcée qui retire 1 cumul) ; Escadron Aurora : immunité du même type que le membre, Faiblesse protégée.",
   "aRelever": [
    "Nombre de cumuls d'Antibactérien et réduction par cumul"
@@ -320,11 +320,20 @@
    "sortie": 0.1,
    "charges": 80,
    "panache": {
-    "Purge sans angle mort": 1,
-    "Nettoyage saturé": 1,
-    "Puissance du savon": 1
+    "Purge sans angle mort": 3,
+    "Nettoyage saturé": 8,
+    "Puissance du savon": 2
    },
-   "source": "wiki Fandom (The Long-Suffering Conductor) : Lavage vapeur DGT infligés +30 %, 2 / 4 cumuls d'Antibactérien à −44 % / −22 % de DGT subis chacun en phase 1 / 2, sortie = 10 % des PV max ; Pommy allié : 80 charges (1 par Panache gagné) → ATQ renforcée qui retire 1 cumul. allthings.how : Purge / Savon / Nettoyage accordent 1 Panache. ATQ normale du Pommy et Escadron Aurora non simulés."
+   "pommy": {
+    "vit": 110,
+    "pv80": 13321,
+    "retard": 0.6,
+    "normale": { "part": 4, "rob": 30, "panache": 5 },
+    "renforcee": { "reels": 0.015, "part": 3, "rob": 300 },
+    "delais": { "1": [1.2, 0.6], "2": [1.2, 0.3, 0.6, 0.9] },
+    "source": "jeu (Ombre) : BattleEventConfig 20058, Avatar_W5_PamPart Skill01 / Skill11, BattleEventAbility_W5_Pam_SummonMonster_IF et _Phase02_IF, PassiveSkill03 ; HardLevelGroup 1 niveau 80 : HPRatio 148,01."
+   },
+   "source": "wiki Fandom (The Long-Suffering Conductor) : Lavage vapeur DGT infligés +30 %, 2 / 4 cumuls d'Antibactérien à −44 % / −22 % de DGT subis chacun en phase 1 / 2, sortie = 10 % des PV max ; Pommy allié : 80 charges (1 par Panache gagné) → ATQ renforcée qui retire 1 cumul. Jeu : Purge / Savon / Nettoyage donnent 3 / 2 / 8 Panaches (Skill02[1], Skill04[4], Skill06[1])."
   },
   "iaBoucle": {
    "1": 2,

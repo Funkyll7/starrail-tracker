@@ -3,7 +3,7 @@
  "nom": "Le conducteur martyr",
  "groupe": "Ombre apocalyptique — Brouillard du néant du navigateur",
  "sous": "Apparaît dans : Ombre apocalyptique « Brouillard du néant du navigateur ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-23",
  "resume": "petit boss (niveau 70) présent dans Ombre apocalyptique. Modélisé à la main dans boss.json. 11 capacités. Bilan de la fiche : 1 exact, 12 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -60,8 +60,8 @@
    "groupe": "Coups",
    "titre": "Puissance du savon",
    "jeu": "« Puissance du savon » (Skill04, phase 2, recharge 1, délai initial 1) — Inflige des DGT de type quantique à toutes les cibles alliées, leur applique l'effet Le travail, y'a que ça de vrai ! et accorde du Panache. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [1.5, 1, 0.02, 5, 2, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 1,5, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Inflige des DGT de type quantique à toutes les cibles alliées, leur applique l'effet Le travail, y'a que ça de vrai ! » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
+   "sim": "savonApres : la prochaine ATQ normale inflige 2 % des PV max et donne 5 Panaches ; la prochaine compétence rend 1 PC (1.171.0).",
+   "statut": "exact",
    "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)"
   },
@@ -70,8 +70,8 @@
    "groupe": "Passifs et phases",
    "titre": "Préparation du service...",
    "jeu": "« Préparation du service... » (Skill05, phase 2, recharge 1, délai initial 1) — Entre dans l'état Prêt à l'action, obtient l'effet Faiblesse protégée et utilise Nettoyage saturé lors de la prochaine action. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre dans l'état Prêt à l'action, obtient l'effet Faiblesse protégée et utilise Nettoyage saturé lors de la prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
+   "sim": "auroraArrive / auroraVolonte : Escadron Aurora (2 membres en phase 1, 4 en phase 2), Champ de force Aurora, action immédiate du boss (1.171.0).",
+   "statut": "exact",
    "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)"
   },
@@ -130,8 +130,8 @@
    "groupe": "Passifs et phases",
    "titre": "SkillEX04",
    "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.75].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
+   "sim": "SkillEX04 : au niveau 4, DGT subis −75 % sous Champ de force Aurora (AURORA_REDUC, 1.171.0).",
+   "statut": "exact",
    "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)"
   }
