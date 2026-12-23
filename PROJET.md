@@ -2020,6 +2020,8 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
   **Souffles du dragon** (signalé par le garde-fou) : PV retirés avant le soin ; un Souffle qui laisse le dragon à 25 % ou moins rend le suivant final. 5 Souffles avec Luocha au lieu de 6. Chaque Souffle est une compétence (`UseSkillOneMore`), donc le champ de Luocha soigne bien entre deux.
   Reste : seuil de Mem à soigner (50 %) non lu dans les fichiers ; règles propres des autres personnages.
 
+- **2026-12-23 (1.116.1 — ultime de Castorice)** — Son ultime attendait son propre tour alors que la jauge était pleine (jusqu'à 24 AV perdues sur un journal) ; il part maintenant dès que possible, comme Achéron et Feixiao (`Avatar_Castorice_00_ComplexSkillAI` : `Ultra_Common_ImmediateRelease`). Fiction à F = 1, 48 graines : 74 277 points, Castorice 13 943 (réel 21 520). Piste donnée par le garde-fou (vague 2 sans éliminations).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

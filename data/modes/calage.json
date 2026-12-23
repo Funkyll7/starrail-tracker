@@ -184,6 +184,12 @@
    "mode": "tous",
    "constat": "1.116.0, F = 1, compte du joueur. Fiction (48 graines) 73 036 (12 702 / 24 782 / 35 552) pour 91 640 (21 520 / 30 120 / 40 000) ; à 1,5 (12 graines) 87 998 (21 004 / 26 994 / 40 000). Chevalier (48 graines) 805 AV, 3 197 points (réel 1 291 et 2 709). Chaos (12 graines) 3 / 2 / 11. Arbitrage (12 graines) : I 3 cycles, II 92 % en 5 cycles, III perdu à 73 % des PV (84 % avant : recul), Roi 4 cycles ; à 1,5 : 2 / 4 / 5 (67 %), Roi 2 cycles comme en jeu.",
    "reste": "Achéron vague 3, Arbitrage III, Chevalier avant la 1re Rupture, Phaénon."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "fiction",
+   "constat": "1.116.1, F = 1, 48 graines, compte du joueur : 74 277 (13 943 / 24 782 / 35 552) pour 91 640 (21 520 / 30 120 / 40 000). À 1,5 (12 graines) : 89 085, Castorice 22 091.",
+   "reste": "Castorice encore trop basse sans facteur."
   }
  ],
  "runsReelles": [

@@ -1,10 +1,17 @@
 {
-  "version": "1.116.0",
+  "version": "1.116.1",
   "date": "2026-12-23",
   "notes": [
-    "Auto-combat : points de compétence dépensés comme dans le jeu (Aventurine, Dan Heng • PT, Hysilens, Lingsha, Pionnier Souvenir, sans réserve pour les DPS) ; dragon de Castorice : nombre de Souffles corrigé"
+    "Castorice : l'ultime part dès que Nouvelle pousse est pleine, sans attendre son tour, comme en auto-combat"
   ],
   "historique": [
+    {
+      "version": "1.116.1",
+      "date": "2026-12-23",
+      "notes": [
+        "Castorice : l'ultime part dès que Nouvelle pousse est pleine, sans attendre son tour, comme en auto-combat"
+      ]
+    },
     {
       "version": "1.116.0",
       "date": "2026-12-23",

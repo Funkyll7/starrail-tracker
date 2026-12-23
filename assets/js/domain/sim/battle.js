@@ -2696,6 +2696,11 @@ export class Battle {
         if ((x.stacks || 0) >= 6 && !this.tourEnnemiEnCours) { const av = this.acteur; this.acteur = x; KITS.feixiao.ult(this, x); this.acteur = av; }
         continue;
       }
+      if (x.name === "castorice") {
+        // Ultime sans énergie : part dès que Nouvelle pousse est pleine, à tout moment (texte du jeu), pas seulement à son tour.
+        if (this.enc && this.nw === null && this.g.newbud >= NW_MAX && !this.tourEnnemiEnCours) { const av = this.acteur; this.acteur = x; castoriceUlt(this, x); this.acteur = av; }
+        continue;
+      }
       if (x.name === "acheron") {
         // Ultime sans énergie : part dès 9 Rêves flétris, à tout moment (texte du jeu), pas seulement à son tour.
         if ((x.stacks || 0) >= 9 && !this.tourEnnemiEnCours) { const av = this.acteur; this.acteur = x; KITS.acheron.ult(this, x); this.acteur = av; }
