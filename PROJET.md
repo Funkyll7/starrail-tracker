@@ -2286,6 +2286,12 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Contradiction de la 1.140.0 tranchée** en faveur des fichiers. **Écart ouvert, prioritaire : Castorice en Fiction pure, 20 458 → 10 963 (8 338-13 906) pour 21 520.** Une règle propre à la Fiction manque ; en attendant, le site sous-estime Castorice dans ce mode.
 - **Essayé et écarté** : renforts entrant entre deux Souffles (13 987 au lieu de 12 605 dans l'essai) : contraire à `IsSkillInsertable: false`, et insuffisant.
 
+### 1.153.0 — Les mnémesprits sont des alliés à part entière (2026-12-23)
+- **Règle** : `AllTeamMember` compte les mnémesprits. Trois oublis corrigés : la compétence de Castorice consomme aussi les PV de Mem (`AllTeamMember - CasterServant`) ; les PV perdus par un mnémesprit donnent de la Nouvelle pousse (`MAvatar_Castorice_00_Passive`, `OnListenHPChange`, toute l'équipe sauf Aile du néant) ; les soins de zone (explosion d'Aile du néant, trace de Luocha et autres kits) les soignent aussi.
+- **Mem disparaît avec le Pionnier** (relevé par le garde-fou : il agissait encore 48 AV après sa mort).
+- **Mesures** (F = 1, 200 combats) : Fiction, Castorice 10 963 → **13 731** (10 345-15 994) pour 21 520, toujours trop bas ; Guide avec Tribbie 2 680 → **2 750** pour 2 849 / 2 745 ; avec Dimanche 2 433 → **2 676** (2 466-2 765) pour 2 368 : écart rouvert. Chevalier et Arbitrage non remesurés.
+- **Essayé et écarté** : Dimanche en attaque normale sous 2 PC sans Béatifié : aucun effet mesurable, règle d'IA non tranchée.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

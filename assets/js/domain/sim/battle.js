@@ -647,6 +647,20 @@ export class Battle {
 
   /* ----------------------- PV, surcharge, soins ----------------------- */
 
+  /** Alliés et mnémesprits ciblables (AllTeamMember du jeu), sauf Aile du néant (« - CasterServant »). */
+  equipe() {
+    return [...this.allies.filter((x) => x.alive !== false), ...(this.extra || []).filter((x) => x !== this.nw && x.alive && x.max > 0 && (x.name === "mem" || x.ciblable))];
+  }
+
+  /** Castorice, talent (MAvatar_Castorice_00_Passive, OnListenHPChange) : tout PV perdu par l'équipe, mnémesprits compris, donne de la Nouvelle pousse. */
+  pousse(real) {
+    this.g.talent = Math.min(3, (this.g.talent || 0) + 1);
+    this.g.talentT = 3;
+    if (!this.has("castorice")) return;
+    if (this.nw) this.nw.hp = Math.min(NW_MAX, this.nw.hp + real);
+    else this.g.newbud = Math.min(nwPlafond(this), this.g.newbud + real);
+  }
+
   lose(a, amt, consume = false) {
     // Le Marteau et l'Enclume (Arbitrage, bénédiction du Roi) : après un bouclier ou un soin d'un allié,
     // DGT subis −25 % et PÉN de RÉS +20 % pendant 2 tours. Bouclier détecté quand il a grossi depuis le dernier coup.
@@ -656,10 +670,11 @@ export class Battle {
       a.shVu = Math.max(0, (a.shield || 0) - amt);
     }
     if (a.name === "mem" || a.ciblable) {
-      const ab = Math.min(a.shield || 0, amt);
+      const ab = consume ? 0 : Math.min(a.shield || 0, amt);
       a.shield = (a.shield || 0) - ab;
       const real = Math.min(a.hp, amt - ab);
       a.hp -= real;
+      if (real > 0 && a !== this.nw && this.has("castorice")) this.pousse(real);
       if (real > 0 && this.enc) polluxPerte(this, a, real);
       if (real > 0 && !this.frag && !this.broken) this.bubble = Math.min(100, this.bubble + ((0.2 * real) / a.max) * 100);
       if (a.hp <= 0) (a.disparition ? a.disparition(this) : memDisparait(this));
@@ -1532,7 +1547,7 @@ export class Battle {
       }
       if (this.frag) {
         this.bubble -= this.P.K;
-        for (const x of this.allies) this.heal(x, x.max * (this.P.Hh ?? 0.05));
+        for (const x of this.equipe()) this.heal(x, x.max * (this.P.Hh ?? 0.05));
       }
       if (this.has("tribbie") && a.name !== "tribbie" && T(this.get("tribbie"), 3)) this.gain(this.get("tribbie"), 1.5 * nTouches); // non fixe
       if (g.lcEnvoutVit && !owner.mem && owner.vitBase && !(owner.lcTemp || []).some((b) => b.env && b.fin > (owner.toursJoues || 0) + 2)) {
@@ -1559,7 +1574,7 @@ export class Battle {
       if (lu && (lu.buffs.field || 0) > 0) {
         this.heal(owner, (lu.atk * PJ(lu, "talent.mult", nv(lu, 0.18, "Talent")) + PJ(lu, "talent.valeur", nv(lu, 240, "Talent"))) * (1 + lu.healB));
         // Trace « Sanctifié » : les autres alliés récupèrent 7 % de l'ATQ de Luocha + 93.
-        if (T(lu, 2)) for (const x of this.allies) if (x !== owner && x.alive) this.heal(x, (lu.atk * PJ(lu, "a4.mult", 0.07) + PJ(lu, "a4.valeur", 93)) * (1 + lu.healB));
+        if (T(lu, 2)) for (const x of this.equipe()) if (x !== owner && x.alive) this.heal(x, (lu.atk * PJ(lu, "a4.mult", 0.07) + PJ(lu, "a4.valeur", 93)) * (1 + lu.healB));
         // (texte du jeu : le soin « Sanctifié » n'existe qu'avec la trace ; doublon sans condition supprimé)
       }
       // Feixiao E2 : +1 point de Chimère volante à chaque ATQ de suivi alliée (6 fois par tour).
@@ -1964,7 +1979,7 @@ export class Battle {
     this.surRupture(par);
     this.tough -= 70;
     this.pool -= 0.03 * this.H;
-    if (this.frag) for (const x of this.allies) this.heal(x, x.max * 0.3);
+    if (this.frag) for (const x of this.equipe()) this.heal(x, x.max * 0.3);
     this.say(`bras ${k} cassé (−70 rob, −3 % PV)`);
     this.check();
   }
@@ -2604,6 +2619,7 @@ export class Battle {
     a.alive = false;
     a.cocon = null;
     this.say(`${a.name} à terre`);
+    if (this.memU && this.memU.owner === a) memDisparait(this); // un mnémesprit part avec son invocateur
     if (this.enc) zandarElimination(this);
   }
 
@@ -2636,7 +2652,7 @@ export class Battle {
     if (u.cocon) {
       const sauve = u.hp > u.cocon.hp || (u.shield || 0) > u.cocon.shield;
       u.cocon = null;
-      if (!sauve) { u.hp = 0; u.alive = false; this.say(`${u.name} à terre (Cocon lunaire)`); return; }
+      if (!sauve) { u.hp = 0; u.alive = false; this.say(`${u.name} à terre (Cocon lunaire)`); if (this.memU && this.memU.owner === u) memDisparait(this); return; }
       this.say(`${u.name} : Cocon lunaire dissipé`);
     }
     if (this.enc && this.enc.pa) { paDebutTourAllie(this, u); if (!u.alive) return; }
@@ -3223,7 +3239,7 @@ KITS.castorice = {
       // Compétence renforcée « Étreinte du dragon funeste » (E1 : ×1,2 / ×1,4 sous 80 % / 50 % PV).
       s.depensePC();
       const e1 = castoriceE1(s, a);
-      for (const x of s.allies) if (x !== s.nw) s.lose(x, x.hp * PJ(a, "comp-renforcee.pv", 0.4), true);
+      for (const x of s.equipe()) s.lose(x, x.hp * PJ(a, "comp-renforcee.pv", 0.4), true);
       s.hit(a, a.max * PJ(a, "comp-renforcee.mult", nv(a, 0.3, "BPSkill")), "quantum", AOE(10), { kind: "skill", extra_mult: e1 });
       s.hit(s.nw, a.max * PJ(a, "comp-renforcee.mult2", nv(a, 0.5, "BPSkill")), "quantum", AOE(10), { kind: "skill", attack: false, extra_mult: e1, ignore_weak: E(a, 6) });
       if (s.g.casE2) {
@@ -3233,7 +3249,7 @@ KITS.castorice = {
       s.say("Castorice compétence améliorée");
     } else {
       s.depensePC();
-      for (const x of s.allies) s.lose(x, x.hp * PJ(a, "comp.pv", 0.3), true);
+      for (const x of s.equipe()) s.lose(x, x.hp * PJ(a, "comp.pv", 0.3), true);
       const tgt = !s.enc && !s.arms.R.br ? "R" : "boss";
       const side = ["boss", "L", "R"].filter((t) => t !== tgt).slice(0, 2);
       const cm = PJ(a, "comp.mult", nv(a, 0.5, "BPSkill"));
@@ -3324,7 +3340,7 @@ KITS.netherwing = {
     }
     regler();
     if (s.enc) s.enc.verrou = false;
-    for (const x of s.allies) s.heal(x, c.max * PJ(c, "memo-talent-ailes.soin", nv(c, 0.06, "MemospriteSkill")) + PJ(c, "memo-talent-ailes.soin-plat", nv(c, 800, "MemospriteSkill")));
+    for (const x of s.equipe()) s.heal(x, c.max * PJ(c, "memo-talent-ailes.soin", nv(c, 0.06, "MemospriteSkill")) + PJ(c, "memo-talent-ailes.soin-plat", nv(c, 800, "MemospriteSkill")));
     s.say(`Netherwing : ${k} Souffles + explosion`);
     w.alive = false;
     s.extra.splice(s.extra.indexOf(w), 1);
@@ -3380,6 +3396,7 @@ function memDisparait(s) {
   s.extra.splice(s.extra.indexOf(m), 1);
   s.memU = null;
   s.g.memPret = false;
+  if (m.owner.alive === false) { s.say("Mem disparaît avec le Pionnier"); return; }
   fwd(s, m.owner, PJ(m.owner, "memo-talent-regret.avance", nv(m.owner, 0.25, "MemospriteTalent")));
   s.say("Mem disparaît (Pionnier avancé de 25 %)");
 }
@@ -7416,7 +7433,7 @@ KITS.yunli = {
  * tous 3 tours). Traces : ATQ +25 % de l'effet de Rupture (max 50 %), soins +10 % (max 20 %) ;
  * ATQ normale +10 énergie ; un allié perd des PV et quelqu'un est à ≤ 60 % → suivi gratuit (2 tours). */
 function lingSoins(s, l, k, plat) {
-  for (const x of s.allies) s.heal(x, (l.atk * k + plat) * (1 + l.healB + (T(l, 1) ? Math.min(0.2, 0.1 * l.brk) : 0))); // « Fumée écarlate »
+  for (const x of s.equipe()) s.heal(x, (l.atk * k + plat) * (1 + l.healB + (T(l, 1) ? Math.min(0.2, 0.1 * l.brk) : 0))); // « Fumée écarlate »
   s.cibler(l, s.allies, true);
 }
 function fuyuanAttaque(s, l) {
@@ -10704,7 +10721,7 @@ KITS.yaoguang = {
  * +15 % ; E6 PÉN +20 % en Apprentissage profond, +240 % de comidégâts. */
 function perleSoin(s, a, k, plat) {
   const amt = (a.df * k + plat) * (1 + a.healB + 0.2 * allegresse(s, a));
-  for (const x of s.allies) s.heal(x, amt);
+  for (const x of s.equipe()) s.heal(x, amt);
   const bas = s.allies.filter((x) => x.alive).sort((x, y) => (x.hp - x.over) / x.max - (y.hp - y.over) / y.max)[0];
   if (bas) s.heal(bas, amt);
   s.cibler(a, s.allies, true);
@@ -11285,7 +11302,7 @@ export function creerKitAuto(nomKit, A) {
   };
   const soigner = (s, a, so) => {
     const v = statDe(a, so.stat) * nv(a, so.k) + nv(a, so.plat);
-    if (so.tous) for (const x of s.allies) s.heal(x, v * (1 + a.healB));
+    if (so.tous) for (const x of s.equipe()) s.heal(x, v * (1 + a.healB));
     else s.heal(plusBas(s), v * (1 + a.healB));
   };
   const proteger = (s, a, b) => {
@@ -11613,7 +11630,7 @@ export const TECHNIQUES = {
     while (n < 50 && appliqueSi(s, u, p)) { n += 1; p *= 0.5; }
     if (n) ajoutArcanes(s, n); } },
   nocterna: { g: "soutien", prio: 40, f(s, u) { s.g.nocMemoCd = Math.max(s.g.nocMemoCd || 0, PJ(u, "technique.duree", 2)); } }, // technique : buff de DGT CRIT de la compétence aux mnémesprits (2 tours) ; le Vestige de départ est dans make()
-  mcdestru: { g: "soutien", prio: 10, f(s) { for (const x of s.allies) s.heal(x, 0.15 * x.max); } },
+  mcdestru: { g: "soutien", prio: 10, f(s) { for (const x of s.equipe()) s.heal(x, 0.15 * x.max); } },
 };
 
 /** Coût en points de technique. */

@@ -1,10 +1,17 @@
 {
-  "version": "1.152.0",
+  "version": "1.153.0",
   "date": "2026-12-23",
   "notes": [
-    "Castorice : une série de Souffles compte comme une seule attaque (4 Souffles sans eidolon)"
+    "Les mnémesprits (Mem…) reçoivent les soins de zone et nourrissent la jauge de Castorice ; Mem disparaît avec le Pionnier"
   ],
   "historique": [
+    {
+      "version": "1.153.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Les mnémesprits (Mem…) reçoivent les soins de zone et nourrissent la jauge de Castorice ; Mem disparaît avec le Pionnier"
+      ]
+    },
     {
       "version": "1.152.0",
       "date": "2026-12-23",
