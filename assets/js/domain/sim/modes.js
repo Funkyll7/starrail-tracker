@@ -116,7 +116,7 @@ function ombreGuide(team, e, n, seed0, buff) {
 
 /** Bénédictions de l'Ombre simulées (nom du jeu → clé du moteur). */
 const BUFFS_OMBRE = { "Chute de la cité des démons": "chute", "Heure magique": "heure", "Innervation": "innervation", "Force inarrêtable": "force", "Force irrésistible": "momentum",
-  "Empire de la richesse": "richesse", "Terre de fertilité": "fertilite", "Génie littéraire": "genie", "Félicité rayonnante": "felicite" };
+  "Empire de la richesse": "richesse", "Terre de fertilité": "fertilite", "Génie littéraire": "genie", "Félicité rayonnante": "felicite", "Moment opportun": "opportun" };
 
 /**
  * Coupure pendant la recherche (posée par contexteMode) : un combat qui dépasse cette AV ne peut plus battre la

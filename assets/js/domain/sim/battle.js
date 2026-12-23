@@ -919,6 +919,15 @@ export class Battle {
    * corrodés ; quand tout est récupéré (soins compris), Renouveau : DGT +50 % pendant sa prochaine attaque. Voir corroder() et heal().
    */
   hit(a, base, elem, targets, o = {}) {
+    // Numéro de la capacité en cours pour le verrou du talent d'Achéron (RuondDeBuffCD) : une Rupture pendant le coup et un malus posé après comptent ensemble.
+    const avant = this.capaEnCours;
+    if (o.attack !== false && !o.dot && o.kind !== "dot") this.capaEnCours = this.attacks + 1;
+    const res = this.hitCorr(a, base, elem, targets, o);
+    this.capaEnCours = avant;
+    return res;
+  }
+
+  hitCorr(a, base, elem, targets, o = {}) {
     if (!this.corrosion || !a || o.dot || o.kind === "dot") return this.hit0(a, base, elem, targets, o);
     const attaque = o.attack !== false;
     if (attaque) { a.renActif = a.renouveau || 0; a.renouveau = 0; }
@@ -3918,9 +3927,11 @@ function avUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     s.g.nerfs = PJ(a, "ult.duree", 3); // « Sur les nerfs » : +15 % DGT CRIT des alliés, 3 tours
     s.hit(a, a.df * PJ(a, "ult.mult", nv(a, 2.7, "Ultra")), "imag", [["boss", 1, 30]], { kind: "ult" });
+    reveAcheron(s); // Sur les nerfs
     if (E(a, 1)) for (const x of s.allies) avBouclier(a, x, bouclierAv(a)); // E1
     avParis(s, a, 1 + Math.floor(s.rand() * 7)); // texte du jeu : l'ultime récupère entre 1 et 7 Paris aveugles au hasard
     mom(s, a);
+    tribbieFua(s, a);
   }
 }
 function bouclierAv(a) {
@@ -4161,6 +4172,8 @@ function mozeUlt(s, a, free = false) {
     if (E(a, 4)) a.buffs.mozeE4 = 2;
     // texte du jeu : l'ultime déclenche l'ATQ de suivi du talent sur cette cible (sans consommer de charge)
     mozeSuivi(s, a);
+    mom(s, a);
+    tribbieFua(s, a);
   }
 }
 KITS.moze = {
@@ -4231,8 +4244,9 @@ function reveAcheron(s, neuve = false) {
   const ac = s.get("acheron");
   if (!ac || !ac.alive || ac.buffs.ult) return; // rien pendant son propre ultime (Skill03_Special)
   // 1 fois par capacité (RuondDeBuffCD, levé à chaque compétence ou capacité insérée) : même attaque = même capacité.
-  if (!neuve && ac.reveCap === s.attacks) return;
-  ac.reveCap = s.attacks;
+  const capa = s.capaEnCours ?? s.attacks;
+  if (!neuve && ac.reveCap === capa) return;
+  ac.reveCap = capa;
   gagneReve(ac, 1);
 }
 /** Rêve flétri : 9 au plus ; trace « Démon écarlate » : l'excédent devient Chemin de la réalisation (3 au plus), rendu après l'ultime. */
@@ -5659,6 +5673,7 @@ function lukaUlt(s, a, free = false) {
     lukaSoif(s, a, PJ(a, "ult.cumuls", 2));
     s.g.lukaVuln = PJ(a, "ult.duree", 3);
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 3.3, "Ultra")), "phys", [["boss", 1, 30]], { kind: "ult" });
+    reveAcheron(s); // DGT subis augmentés
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -5819,7 +5834,10 @@ function etatRupturePose(s, par, e, elem, cible) {
   return s.rand() < 1.5 * (1 + (par.ehr || 0)) * (1 - resEffetsDe(s, cible)) * passeEtat(e, elem);
 }
 function appliqueSi(s, src, base, cible = "boss") {
-  return s.rand() < Math.min(1, base * (1 + (src.ehr || 0)) * (1 - resEffetsDe(s, cible)));
+  const pose = s.rand() < Math.min(1, base * (1 + (src.ehr || 0)) * (1 - resEffetsDe(s, cible)));
+  // Achéron, MAvatar_Acheron_00_OnListenDeBuffAdd : tout statut « Debuff » posé sur un ennemi pendant une capacité, quel qu'en soit l'auteur.
+  if (pose && s.acteur) reveAcheron(s);
+  return pose;
 }
 /** RÉS aux effets réelle de la cible (données du jeu) en mode rencontre ; 40 % pour le boss du modèle simple. */
 function resEffetsDe(s, cible = "boss") {
@@ -6515,6 +6533,7 @@ function weltUlt(s, a, free = false) {
     weltTalent(s, a, "boss");
     s.boss.av += (PJ(a, "ult.avance", a.renforce ? 0.12 : 0.4) * 10000) / s.boss.spd;
     s.g.prison = 1;
+    reveAcheron(s); // Emprisonnement
     if (a.renforce) s.g.apesanteur = PJ(a, "ult.duree", 2);
     else s.g.weltVuln = 2;
     s.gain(a, PJ(a, "ult.energie", a.renforce ? (T(a, 3) ? 5 : 0) : (T(a, 2) ? 10 : 0))); // +5 / +10 d'énergie venus de la trace (AvatarSkillTreeConfig 11004103 / 1004102), pas de base : l'ultime ne donne que ses 5 (déjà comptés)
@@ -7595,6 +7614,7 @@ function lingUlt(s, a, free = false) {
     if (!free) a.energy = PJ(a, "ult.energie", 5);
     s.g.embrume = PJ(a, "ult.duree", 2);
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 1.5, "Ultra")), "fire", AOE(PJ(a, "ult.robustesse", 20)), { kind: "ult" });
+    reveAcheron(s); // Embrume
     lingSoins(s, a, PJ(a, "ult.valeur", nv(a, 0.12, "Ultra")), PJ(a, "ult.valeur2", nv(a, 360, "Ultra")));
     if (s.fuyuan) s.fuyuan.av = 0;
     if (E(a, 2)) for (const x of s.allies) x.buffs.lingE2 = PJ(a, "e2.duree", 3) + 1;
@@ -8054,6 +8074,7 @@ function swUlt(s, a, free = false) {
     if (E(a, 1)) s.gain(a, PJ(a, "e1.valeur", 7) * Math.min(PJ(a, "e1.cumuls", 5), swMalus(s))); // texte du jeu : 7 énergie par malus de la cible (5 max), la DÉF −45 % de l'ultime compte
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 3.8, "Ultra")), "quantum", a.renforce ? AOE(PJ(a, "ult.robustesse", 20)) : [["boss", 1, PJ(a, "ult.robustesse", 30)]], swOpts(s, a, "ult")); // renforcée : 20 par cible (AvatarSkillConfig 1100603 ShowStanceList [0,60,0]) ; base : 30 (100603 [90,0,0])
     if (E(a, 4)) s.hit(a, a.atk * PJ(a, "e4.mult", 0.2) * Math.min(PJ(a, "e4.cumuls", 5), swMalus(s)), "quantum", [["boss", 1, 0]], { kind: "other", attack: false }); // texte du jeu : 20 % ATQ par malus (5 max), Bugs et DÉF −45 % compris
+    reveAcheron(s); // DÉF réduite
     swBug(s, a);
     mom(s, a);
     tribbieFua(s, a);
@@ -8553,6 +8574,7 @@ KITS.cipher = {
       const m = PJ(a, "comp.mult", nv(a, 2, "BPSkill"));
       const m2 = PJ(a, "comp.mult2", nv(a, 1, "BPSkill")) / m;
       s.hit(a, a.atk * m, "quantum", [["boss", 1, PJ(a, "comp.robustesse", 20)], ["L", m2, 10], ["R", m2, 10]], { kind: "skill" });
+      if (a.name === "cipher") reveAcheron(s); // Affaibli
       s.gain(a, PJ(a, "comp.energie", 30));
       a.lastSkill = true;
     } else {
@@ -9865,7 +9887,7 @@ export const RAISON_SANS_EFFET = {
   hook: { 2: R_CTRL }, dhil: { 2: R_CTRL }, lynx: { 2: R_CTRL }, herta: { 2: R_CTRL }, mydei: { 1: "personne ne tombe à terre sur ce boss (état Surchargeable)", 2: R_CTRL },
   fuxuan: { 3: R_CTRL }, yanqing: { 2: "codée, mais ce boss n'inflige aucun malus à résister" }, arlan: { 1: R_VAINCU, 2: "codée, mais le DoT du boss (Mort hâtée) n'a pas de chance d'application connue", 3: "Arlan entre en combat avec plus de 50 % de PV" },
   kafka: { 2: R_VAINCU }, seele: { 1: R_VAINCU }, serval: { 3: R_VAINCU }, hanya: { 2: R_VAINCU },
-  jiaoqiu: { 3: "aucun ennemi n'entre en combat pendant la zone" }, pela: { 3: "les états du boss ne sont pas des bonus dissipables" },
+  jiaoqiu: { 3: "les Charbons sont communs à tous les ennemis, un nouvel arrivant les a déjà" }, pela: { 3: "les états du boss ne sont pas des bonus dissipables" },
   luka: { 1: "les états du boss ne sont pas des bonus dissipables" }, gepard: { 2: "personne ne tombe à terre sur ce boss (état Surchargeable)" },
   aglaea: { 3: "tout le monde commence avec 50 % d'énergie dans ce mode" },
 };
@@ -12818,7 +12840,9 @@ class Rencontre {
       s.degatsRupture(par, elem, e.toughMax, k, 1);
       const L = NIV80;
       const toughM = 0.5 + e.toughMax / 40;
-      switch (etatRupturePose(s, par, e, elem, k) ? elem : null) {
+      const etatPose = etatRupturePose(s, par, e, elem, k);
+      if (etatPose && s.acteur) reveAcheron(s); // l'effet de Rupture est un statut « Debuff » (même écoute)
+      switch (etatPose ? elem : null) {
         case "phys": {
           const cap = 2 * L * toughM;
           const v = Math.min(cap, e.max * (e.elite ? 0.07 : 0.16));
@@ -13000,7 +13024,8 @@ function encCoup0(s, x) {
   const brm = e.broken ? 1 : 0.9;
   const mitig = 1; // Armure tenace : voir paDegatsSubis
   const bonusMode = (enc.cfg.bonusElem && enc.cfg.bonusElem[x.elem]) || 0; // bénédiction de l'étage (Turbulence mémorielle…)
-  const bonusRoi = (enc.roi === "baiser" && !x.ela && (x.kind === "skill" || x.kind === "ult") ? 0.4 : 0) // Baiser de fin
+  const bonusRoi = (s.buff === "opportun" && !x.ela && (x.kind === "fua" || x.kind === "ult") ? (e.broken ? 1 : 0.5) : 0) // Ombre : Moment opportun (StageAbility_085, attaques « Insert » et « Ultra »)
+    + (enc.roi === "baiser" && !x.ela && (x.kind === "skill" || x.kind === "ult") ? 0.4 : 0) // Baiser de fin
     + (enc.roi === "extase" && x.ela && x.owner && x.owner === s.allies[0] ? 0.5 : 0) // Nuit d'extase (saison 10) : comidégâts du perso en position 1 +50 %
     + (enc.bonusType && !x.ela ? enc.bonusType[x.kind] || 0 : 0) // bénédiction de l'étage : DGT d'un type d'attaque
     + (enc.tempete && x.owner && x.owner.buffs && x.owner.buffs.tempete > 0 ? enc.tempete : 0); // Tempête purificatrice

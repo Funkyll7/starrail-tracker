@@ -1,10 +1,17 @@
 {
-  "version": "1.162.0",
+  "version": "1.163.0",
   "date": "2026-12-23",
   "notes": [
-    "Castorice en Fiction : juste après comparaison avec la vidéo du joueur (trace d'histoire du Pionnier mal importée, attaques de Mem) ; boss Cauchemar de l'Essaim ; capacités sans DGT"
+    "Achéron : Rêves flétris donnés par tous les malus (Welt, Aventurine, Lingsha, ruptures…), bénédiction Moment opportun, records reportés d'une saison à l'autre"
   ],
   "historique": [
+    {
+      "version": "1.163.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Achéron : Rêves flétris donnés par tous les malus (Welt, Aventurine, Lingsha, ruptures…), bénédiction Moment opportun, records reportés d'une saison à l'autre"
+      ]
+    },
     {
       "version": "1.162.0",
       "date": "2026-12-23",

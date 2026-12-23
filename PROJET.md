@@ -2365,6 +2365,16 @@ Audit des 345 capacités ennemies à paramètre : 11 n'ont aucun DGT direct mais
 Nouvel outil `tools/mesure/reels.mjs` : rejoue tous les nœuds réels importés (équipe et bénédiction exactes) ; `vague2.mjs` : détail de la vague 2 de Castorice.
 Ouvert : Chaos 1037 étage 11 (8 cycles pour 4, Achéron contre Zandar) ; Fiction 2028 nœud 2 Achéron / Jiaoqiu / Welt / Robin (13 729 pour 27 320) ; bénédictions de l'Ombre difficulté 3 non transmises.
 
+### 1.163.0 — Rêves flétris d'Achéron, Moment opportun, records reportés
+- **Achéron** (`MAvatar_Acheron_00_OnListenDeBuffAdd`, `OnModifierOnStack`) : tout statut « Debuff » posé sur un ennemi pendant une capacité donne 1 Rêve flétri, 1 fois par capacité, quel que soit l'allié. Le moteur ne le faisait que pour quelques personnages. Ajoutés : tous les malus à chance de base (Welt, Guinaifen, Sampo, Serval, Asta, etc.), l'effet de Rupture, Emprisonnement de Welt, « Sur les nerfs » d'Aventurine, Embrume de Lingsha, ultimes de Luka et de Louve d'argent, Affaibli de Cipher.
+- Une Rupture pendant une attaque et un malus posé juste après comptent pour la même capacité (`capaEnCours`).
+- **Tribbie** : son ATQ de suivi répond aussi aux ultimes d'Aventurine et de Moze (oubli). Moze active aussi « Force irrésistible ».
+- **Ombre, Moment opportun** (`StageAbility_085`) : +50 % DGT d'ultime et d'ATQ de suivi, 100 % sur une cible en Rupture. Absente du moteur jusqu'ici.
+- **Records reportés** : HoYoLAB range dans la saison en cours des records faits la saison d'avant. Leurs bénédictions les trahissent : Ombre 30223 est un record de la 3021, Fiction 20283 de la 2027. `reels.mjs` retrouve la bonne saison. Rejoués ainsi : 3 638 pour 3 816 et 3 737 pour 3 700 (avant, sur la mauvaise saison : 2 501 et 983). Le Chaos n'a pas de bénédiction : l'étage 11 de la 1037 (6 cycles pour 4 ; 3 pour 4 sur la 1036) ne permet pas de conclure.
+Résultat (F = 1, 200 combats, eidolon d'affinité d'Achéron activé) : Fiction 20284 nœud 2 (Achéron / Jiaoqiu / Welt / Robin) 13 729 → 24 880 (23 421-25 968) pour 27 320 ; Achéron de `pfreel2` 27 817 (27 086-29 329) pour 30 120. Part de l'eidolon seul sur ce nœud 2 : 16 155 → 24 830.
+Attention : l'import HoYoLAB ne donne pas l'eidolon d'affinité, il faut le cocher dans la fiche d'Achéron.
+Ouvert : Hysilens / Kafka / Cygne noir en Fiction (26 723 pour 29 680) ; Toccata et Fugato non simulés ; Dimanche au Guide 1 935 pour 2 368.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
