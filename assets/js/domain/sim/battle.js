@@ -414,6 +414,8 @@ export class Battle {
         }
         switch (e.t) {
           case "cd": u.cd += v; break;
+          case "cdSiPv": u.cdSiPv = { min: e.seuil, v }; break; // Tranquille demeure des os (MRelic_319_Main) : PV max du moment, porteur et mnémesprit
+          case "dmgSiCr": (u.dmgSiCr ||= []).push({ min: e.seuil, k: e.kind, v }); break; // Arène rutilante, Salsotto (MRelic_309 / 306_Main) : CRIT du moment
           case "cr": u.cr += v; break;
           case "dmg": u.dmg += v; break;
           case "dmgKhaslana": u.lcSoleil = (u.lcSoleil || 0) + v; break; // Thus Burns the Dawn : DGT + pendant Khaslana
@@ -1408,6 +1410,9 @@ export class Battle {
     if (o.brk_bonus) brkEff += o.brk_bonus; // compte aussi pour la conversion en rupture extrême contre une cible en Rupture
     if ((a.mem ? a.over || 0 : owner.over) > 0) brkEff *= 0.5;
     if (owner.dmgKind) dmg += owner.dmgKind[o.dot ? "dot" : kind] || 0; // bonus par type de capacité (équipement)
+    // Seuils suivis en continu par le jeu (OnAbilityPropertyChange) ; un bonus de CRIT propre au coup (cr_bonus) n'entre pas dans la propriété.
+    if (owner.cdSiPv && owner.max >= owner.cdSiPv.min) cd += owner.cdSiPv.v;
+    if (a.dmgSiCr && !o.dot) for (const x of a.dmgSiCr) if (cr - cr_bonus >= x.min / 100 - 1e-9 && (x.k === kind || (x.k === "fua" && o.commeFua) || (x.k === "ult" && o.commeUlt))) dmg += x.v;
     if (owner.dmgKind && o.commeFua && kind !== "fua") dmg += owner.dmgKind.fua || 0; // compte aussi comme ATQ de suivi (Moze, ultime de Feixiao A4)
     if (owner.dmgKind && o.commeUlt && kind !== "ult") dmg += owner.dmgKind.ult || 0; // E6 de Feixiao : le suivi compte comme DGT d'ultime
     // … ni des bonus de DGT : (1 + Allégresse) × Panache × (1 + « s'égaient »).
@@ -1492,8 +1497,9 @@ export class Battle {
         // le plus de PV (choisie une fois), formule des vrais ennemis.
         const zt = targets.map(([t]) => this.enc.slot(t)).filter(Boolean).sort((x, y) => y.hp - x.hp)[0];
         for (let i = 0; zt && zt.alive && i < nTouches; i++) {
-          const tgt = zt;
-          const d = encCoup(this, { tgt, m: 1, tg: 0, crit: 1 + Math.min(1, tb.cr) * tb.cd, base: fois * tb.max * PJ(tb, "ult.mult2", nv(tb, 0.12, "Ultra")), dmg: 1 + (tb.dmg || 0), ign: 0, pen: 0, vuln, over: 1, tru: 1, extra_mult: 1, owner: tb, elem: "quantum", brkEff: 1, ignore_weak: false, o: {}, kind: "other", ela: false, mem: false, attack: false, a: tb });
+          // Coup complet de Tribbie (AttackType Pursued) : CRIT tirée à chaque instance, avec ses bonus du moment (« Agneau égaré » passe par
+          // AllDamageTypeAddedRatio, DGT CRIT de l'équipe, PÉN). Vidéo du 2026-12-23 : ATQ normale 10 921 dont 2 × 1 091 lus à l'écran ; ultime 29 107 (sim 29 462 si tout est critique).
+          const d = this.hit(tb, fois * tb.max * PJ(tb, "ult.mult2", nv(tb, 0.12, "Ultra")), "quantum", [[zt, 1, 0]], { kind: "other", attack: false }) || 0;
           total += d; totalBoucle += d;
         }
       } else {
@@ -10357,8 +10363,9 @@ const nbElation = (s) => (s.elation ? s.elation.length : 0);
  */
 let GLOBAUX = { castorice: false, aion: false, sw999: false };
 function definirGlobaux(g) {
-  GLOBAUX = { castorice: !!(g && g.castorice), aion: !!(g && g.aion), sw999: !!(g && g.sw999) };
+  GLOBAUX = { castorice: !!(g && g.castorice), aion: (g && g.aion) || false, sw999: !!(g && g.sw999) };
 }
+/** VIT de base d'Aiôn ★ Aha sans cône (AvatarPromotionConfig 1511). Son effet global lit sa BaseSpeed, cône compris : 23065 donne +12 à +20 (EquipmentSkillConfig), donc 106 en S1. */
 const VIT_BASE_AION = 94;
 
 /**
@@ -10420,7 +10427,8 @@ function initAllegresse(s) {
 function ahaVit(s) {
   if (!s.aha) return;
   const v = s.elation.filter((x) => x.alive).map((x) => x.spd).sort((a, b) => b - a);
-  const base = (s.globaux && s.globaux.aion) || s.has("aion") ? VIT_BASE_AION : 80; // effet exclusif d'Aiôn ★ Aha
+  const aion = s.globaux && s.globaux.aion;
+  const base = Math.max(80, aion > 1 ? aion : aion || s.has("aion") ? VIT_BASE_AION : 80); // effet exclusif d'Aiôn ★ Aha
   const spd = base + (v[0] || 0) / 5 + (v[1] || 0) / 10 + (v[2] || 0) / 20 + (v[3] || 0) / 40 + (s.ahaVitBonus || 0);
   changerVit(s.aha, spd - s.aha.spd);
 }

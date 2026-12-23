@@ -291,10 +291,14 @@ function effetsEquipement(perso, sets, cone, st, res) {
     if (e.t === "poete" || e.t === "sacerdos") continue;
     if (e.spdMin && st.spd < e.spdMin) continue;
     if (e.resMin && res < e.resMin) continue;
-    if (e.crMin && (st.cr + st.crCond) * 100 < e.crMin) continue;
+    if (e.crMin && (st.cr + st.crCond) * 100 < e.crMin) {
+      const k = { dmgUlt: "ult", dmgFua: "fua", dmgBasic: "basic", dmgSkill: "skill" }[e.t];
+      if (k) out.push({ t: "dmgSiCr", v: e.v, seuil: e.crMin, kind: k }); // seuil peut-être franchi en combat
+      continue;
+    }
     if (!conditionsOk(e, st)) continue;
     if (e.t === "cdSiPv") {
-      if (st.hp >= e.seuil) out.push({ t: "cd", v: e.v });
+      out.push(st.hp >= e.seuil ? { t: "cd", v: e.v } : { t: "cdSiPv", v: e.v, seuil: e.seuil });
     } else if (e.t === "heros") {
       // Mnémosprite présent en permanence (Mem) : +6 % VIT et +30 % DGT CRIT ;
       // Castorice : seul Netherwing en profite, et seulement quand il est là.
@@ -577,10 +581,15 @@ export const KIT_PAR_ID_PUBLIC = KIT_PAR_ID;
  */
 export function globauxDuCompte(personnages) {
   const kits = new Set();
+  let vitAion = 0; // VIT de base d'Aiôn, cône compris (seuls 23036, 23044 et 23065 en donnent)
   for (const [id, p] of Object.entries(personnages || {})) {
     const k = (p && p.kit) || kitPour({ nom: (p && p.nom) || id, gameId: (p && p.gameId) || ALIAS_JEU[cle(id)] }) || KIT_PAR_NOM[cle(id)];
     if (k) kits.add(k);
     if (ALIAS_JEU[cle(id)] === "1511") kits.add("aion");
+    if (k === "aion" || ALIAS_JEU[cle(id)] === "1511") {
+      const c = p && p.cone;
+      vitAion = Number(p && p.base && p.base.spd) || 94 + (c && String(c.idJeu) === "23065" ? 10 + 2 * (Number(c.s) || 1) : 0);
+    }
   }
-  return { castorice: kits.has("castorice"), aion: kits.has("aion"), sw999: kits.has("sw999") };
+  return { castorice: kits.has("castorice"), aion: kits.has("aion") && (vitAion || true), sw999: kits.has("sw999") };
 }

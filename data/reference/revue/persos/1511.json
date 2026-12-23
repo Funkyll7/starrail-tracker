@@ -292,8 +292,8 @@
       "cle": "vitesse",
       "groupe": "Particularités",
       "titre": "Vitesse",
-      "jeu": "VIT de base 94.",
-      "sim": "VIT_ATQ.aion = 94 ; Aha (Instant) VIT_BASE_AION.",
+      "jeu": "VIT de base 94, sans cône. L'effet global lit la BaseSpeed cône compris : 23065 donne +12 à +20.",
+      "sim": "VIT_ATQ.aion = 94 ; Aha (Instant) : globauxDuCompte lit la VIT de base du compte, cône compris (106 en S1, confirmé par la vidéo du 2026-12-23), sinon VIT_BASE_AION.",
       "statut": "exact",
       "source": "texte du jeu"
     }

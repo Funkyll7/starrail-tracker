@@ -2392,6 +2392,13 @@ Ouvert : Hysilens / Kafka / Cygne noir en Fiction (26 723 pour 29 680) ; Toccata
 Résultat (F = 1, 200 combats) : Fiction Achéron 24 289 → 24 007 pour 27 320, Hysilens / Kafka / Cygne noir 26 413 → 25 377 pour 29 680, Achéron de `pfreel2` 27 851 → 27 224 pour 30 120, Castorice 16 913 pour 19 640. Chaos, Ombre et Arbitrage : médianes inchangées à moins de 1 %. L'écart de la Fiction grandit un peu : l'ancien modèle en cachait une partie.
 - **Ouvert** : écart commun de 10 à 15 % en Fiction ; effets de Pérégrine à la Rupture en rencontre ; VIT d'Aha.
 
+### 1.166.0 — Vidéo de Castorice comparée coup par coup, suite (2026-12-23)
+- **VIT d'Aha** : l'effet global d'Aiôn lit sa VIT de base **cône compris**. « Au premier écho d'Aha » donne +12 à +20 (EquipmentSkillConfig 23065, BaseSpeed) : 106 chez le joueur, pas 94. La vidéo demandait entre 100 et 109. Aha joue donc avant le Pionnier et lève la Malédiction du savoir à temps : premier dragon 645 931 → 999 915 pour 1 014 665.
+- **DGT additionnels de Tribbie** (zone de l'ultime) : calculés avec un CRIT moyen, sans la trace « Agneau égaré » (+72 % par cumul, 3 cumuls) ni les bonus de DGT CRIT de l'équipe. Ils passent maintenant par le calcul complet, un tirage par instance. Ultime : 29 462 si tout est critique, pour 29 107 à l'écran (avant : 22 107 au mieux).
+- **Seuils suivis en combat** (`OnAbilityPropertyChange`) : Tranquille demeure des os (PV max ≥ 5 000 : Tribbie passe le seuil grâce à sa zone ; coup adjacent 1 105 pour 1 091 à l'écran, 1 010 avant), Arène rutilante et Salsotto (CRIT : Phaénon a 66,4 % sur son panneau et passe 70 % avec Dimanche). Restent figés au départ : les seuils de VIT, de RÉS effets et de chances d'application.
+Résultat (F = 1, 200 combats) : Castorice en Fiction 16 913 → **19 799** (16 259-22 615) pour 19 640 ; Ombre 3 638 / 3 816, 3 755 / 3 700, 3 681 / 3 752, 2 931 / 2 849, Dimanche 2 505 / 2 368 ; Arbitrage 0 / 5 / 6 cycles (56 % de victoires au III) pour 2 / 5 / 6 ; Chaos 1037 0 / 6 / 4 pour 1 / 4 / 6 ; Fiction Achéron 24 007 / 27 320, Kafka 25 646 / 29 680, Achéron de `pfreel2` 27 428 / 30 120.
+- **Ouvert** : Fiction d'Achéron et de Kafka (−12 à −14 %, sans Tribbie) ; ultime du Pionnier 69 336 pour 80 892 ; Souffles de la technique.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
