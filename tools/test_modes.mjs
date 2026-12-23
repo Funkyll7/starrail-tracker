@@ -169,4 +169,11 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   enc.blesser(p, p.hp + 1);
   verif(p.phase === 2 && p.px.reduc === 0.9 && p.av === 0, "Pollux : phase 2, réduction rétablie, agit aussitôt");
 }
+{
+  // Multiplicateurs lus dans les capacités du jeu (tools/extraire_degats.py).
+  const c = Object.values(DATA.capacites);
+  const de = (nom, cle) => c.filter((x) => x.nom === nom && x.cle === cle && x.params.length);
+  verif(de("Tempête de glace", "Skill06").every((x) => x.mult === x.params[2]) && de("Massacre", "Skill01").some((x) => x.adj === x.params[0]), "Attaques ennemies : multiplicateurs et cibles adjacentes du jeu");
+  verif(de("Sourire joyeux", "Skill02").every((x) => x.coups === 4 && x.mult === x.params[0]), "Ascendante de la joie : quatre coups");
+}
 if (ko) process.exit(1);

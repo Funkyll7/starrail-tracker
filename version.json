@@ -1,10 +1,17 @@
 {
-  "version": "1.144.0",
+  "version": "1.145.0",
   "date": "2026-12-23",
   "notes": [
-    "Pollux (Arbitrage, Mémoire du chaos) suit enfin les règles du jeu : ses attaques ne tuent plus l'équipe d'un coup"
+    "Attaques ennemies : puissance relue dans les fichiers du jeu (diffusions, coups multiples, Hoolay)"
   ],
   "historique": [
+    {
+      "version": "1.145.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Attaques ennemies : puissance relue dans les fichiers du jeu (diffusions, coups multiples, Hoolay)"
+      ]
+    },
     {
       "version": "1.144.0",
       "date": "2026-12-23",

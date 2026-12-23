@@ -363,6 +363,11 @@
    "date": "2026-12-23",
    "mode": "tous",
    "constat": "1.144.0 : Pollux lu dans les fichiers (atrophie 15 % des PV max et non 150 %, bras, Bulle de désespoir, Parfum de mort, Sommeil profond, phase 2). Chaos 1035 étage 11, 1re moitié, F = 1, 60 combats : 4 équipes du compte perdaient toujours, elles gagnent en 1 à 2 cycles. Références sans Pollux inchangées : Castorice 19 283, Achéron 27 749, Kafka 3, Phaénon 7, Cavalier II 5, III 7. Achéron avec alliés immortels (test) : 28 989, 12 % atteignent 30 120 ; la survie explique donc environ la moitié de l'écart."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "1.145.0 : multiplicateurs des attaques ennemies relus dans les capacités du jeu (996 attaques des modes récents) : 42 diffusions frappent les voisins aussi fort que la cible (moitié avant), 22 capacités lisaient le mauvais paramètre ou nombre de coups, Ravage de la terre de Hoolay 50 % ATQ et touche ses loups. « Bain de sang » ne touche plus les unités sans PV (dragon de Dan Heng • PT…) : Cavalier I de l'Arbitrage 10 avec Kafka, Hysilens, Ruan Mei, Dan Heng • PT, 60 combats, F = 1 : 13 % → 80 % de victoires. Références inchangées à 200 combats (Castorice 19 283, Achéron 27 749, Kafka 3, Phaénon 7, Cavalier II 5, III 7)."
   }
  ],
  "runsReelles": [

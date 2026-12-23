@@ -2217,6 +2217,16 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Garde-fou (1.143.0)** : valide sous réserve. À vérifier : Draco spiritus ciblé ou à terre, Yabuli sans attaque de 337 à 852 AV, Rupture sans élément sur Yabuli.
 - Revue : clé en double `limite-cycles` corrigée.
 
+### 1.145.0 — Attaques ennemies relues, Bain de sang (2026-12-23)
+- **Audit** : 996 attaques ennemies des modes récents comparées à `DamagePercentage × HitSplitRatio` de leurs capacités (`Config/ConfigAbility/Monster`). Le simulateur prenait toujours `params[0]` pour la cible, et `params[1]` ou la moitié pour les voisins.
+- **Diffusion** (champ `adj`) : 42 capacités frappent les voisins aussi fort que la cible (Loup-soldat Griffe-obscure, Passé enchaîné, Zandar, Matriarche, Aiguillon inférieur, Métamorphe, Entité transcendantale…).
+- **Mauvais paramètre ou nombre de coups** (champs `mult`, `coups`) : Tempête de glace 0,12 → 1 ; Sectionnement de trancheuse 2 → 4,4 ; Synthèse de lupitoxine 1 → 1,2 ; Communion primordiale et Détruire l'ancien 1 → 4 ; Départ sans larmes 1 → 3 ; Zandar 3 → 19 coups ; Ascendante de la joie 1 → 4 coups ; Pluie douce 5 coups à 0,5 ; Immolation de Nikadory.
+- **Hoolay, Ravage de la terre** : 50 % ATQ (30 % avant), et ses loups sont retardés de 30 % et frappés à 1000 × ATQ.
+- **Bain de sang** (point du garde-fou) : les 500 PV étaient aussi retirés aux unités sans PV. Le dragon de Dan Heng • PT (`Avatar_DanHengPT_00_BE_Config` : BattleEvent) tombait « à terre » vers 80 AV et n'agissait plus. Cavalier I de l'Arbitrage 10 avec Kafka, Hysilens, Ruan Mei, Dan Heng • PT : 13 % → 80 % de victoires (60 combats, F = 1).
+- **Outil** : `python3 -I tools/extraire_degats.py <dépôt du jeu>`, à relancer après `extraire_modes.py` et `extraire_divisions.py`.
+- **Mesure** : les six références du joueur ne bougent pas.
+- **Reste, lu mais non codé** : Puissance de la calamité du Voleur de flammes (+1,6 par cumul), Châtiment céleste du Donateur (en % des PV max), Siphon de malheur (20 % des PV max des cibles sous Bonheur), Requiem ardent (PV de Corrosion), Assaut de l'Essaim (rebonds puis 200 %), aide des autres Ascendantes (35 %).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

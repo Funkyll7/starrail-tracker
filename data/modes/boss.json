@@ -218,8 +218,8 @@
   },
   "ravage": {
    "retard": 0.2,
-   "dgt": 0.3,
-   "source": "capacité 203401003 « Ravage de la terre » params [0,2 ; 0,3 ; 0,5] : retarde l'action de toutes les cibles (20 %) et DGT de foudre mineurs (30 % ATQ)"
+   "dgt": 0.5,
+   "source": "Monster_W2_LycanKing_00_Skill04_Phase02, params [0,2 ; 0,3 ; 0,5 ; 1000] : alliés retardés de 20 % et DGT de foudre 50 % ATQ ; ses loups retardés de 30 % et frappés à 1000 × ATQ"
   }
  },
  "Messager de la mort : Cauchemar de l'Essaim": {

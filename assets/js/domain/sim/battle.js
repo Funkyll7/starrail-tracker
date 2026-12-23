@@ -14026,7 +14026,7 @@ function jouerCapacite(s, e, c) {
     return;
   }
   const texte = c.texte || "";
-  if (!(c.elem && c.params && c.params[0] > 0) && !/Invoque (?:un |une |des |le |la )?[^.,;]+/i.test(texte) && !VERROU.test(texte)) {
+  if (!(c.elem && (c.mult > 0 || (c.params && c.params[0] > 0))) && !/Invoque (?:un |une |des |le |la )?[^.,;]+/i.test(texte) && !VERROU.test(texte)) {
     effetsLancerEnnemi(s, e, c);
     s.say(`${e.nom} : ${c.nom || c.cle} (sans DGT)`); // charge, buff, soin… : le tour est consommé
     return;
@@ -14063,7 +14063,7 @@ function attaqueEnnemie(s, e, c) {
   } else e.verrou = null;
   const fA = s.reducBoss(true);
   const fP = s.reducBoss(false);
-  const m0 = c.params[0];
+  const m0 = c.mult ?? c.params[0]; // mult / adj / coups : lus dans les capacités du jeu (tools/extraire_degats.py)
   const texte = c.texte || "";
   // « DGT d'atrophie » : un % des PV max de la cible (ni ATQ ni DÉF) ; « répartis de manière
   // équitable » : le multiplicateur total est partagé entre les cibles touchées.
@@ -14120,14 +14120,14 @@ function attaqueEnnemie(s, e, c) {
     const i = live.indexOf(a);
     cibles = [a, live[i - 1], live[i + 1]].filter(Boolean);
     coup(a, m0);
-    for (const b of cibles.slice(1)) coup(b, convertie ? m0 : c.params[1] > 0 && c.params[1] < m0 ? c.params[1] : m0 * 0.5);
+    for (const b of cibles.slice(1)) coup(b, convertie ? m0 : c.adj ?? (c.params[1] > 0 && c.params[1] < m0 ? c.params[1] : m0 * 0.5));
   } else if (c.cible === "balayage") {
     // « touche 3 cibles consécutives » en partant de la gauche ou de la droite de l'équipe
     const ordre = /à droite|par la droite/i.test(texte) ? [...live].reverse() : live;
     cibles = ordre.slice(0, 3);
     for (const a of cibles) coup(a, m0);
   } else if (c.cible === "aleatoire") {
-    const n = Math.max(1, Math.round(c.params[1] || 3));
+    const n = c.coups || Math.max(1, Math.round(c.params[1] || 3));
     for (let i = 0; i < n; i++) { const a = live[Math.floor(s.rand() * live.length)]; cibles.push(a); coup(a, m0); }
   } else if (/à 2 personnages cibles/i.test(texte) && live.length > 1) {
     // « 2 personnages cibles désignés » (Estampe sanglante infernale : encre sublime).
@@ -14299,6 +14299,12 @@ function iaNommee(s, e, CAP) {
     // Hoolay phase 2 : retarde l'action de tous les persos (mnémesprits compris), puis DGT de foudre à tous.
     for (const u of s.allies) if (u.alive && Number.isFinite(u.av)) u.av += (bd.ravage.retard * 10000) / u.spd;
     attaqueEnnemie(s, e, { ...c, elem: c.elem || "light", cible: "tous", params: [bd.ravage.dgt, ...(c.params || []).slice(1)] });
+    // AllTeammate : ses propres loups sont retardés (Skill04[1]) et frappés (Skill04[3] × ATQ), selon Monster_W2_LycanKing_00_Skill04_Phase02.
+    for (const x of s.enc.champ.slice()) {
+      if (!x.alive || x === e || x.intouchable || !(c.params[3] > 0)) continue;
+      x.av += (c.params[1] * 10000) / x.spd;
+      s.enc.blesser(x, dgtCamp(s.enc, { d: e.d, max: e.atq }, x, c.params[3], c.elem || "light"), false, true);
+    }
     return;
   }
   if (nom === "Allumage du four" && bd.four) { e.fourCharge = true; s.say(`${e.nom} : Allumage du four`); return; }
@@ -14986,7 +14992,8 @@ function paDebutTourAllie(s, u) {
   paDepart(s);
   // Bain de sang (ChallengePeakBattle_BaseAbility_0018) : OnPhase1 de toute cible alliée créée, sauf CastoriceServant ; LoseHP
   // « ConsumeShield » (le bouclier absorbe d'abord), sans plancher (coup fatal possible).
-  if (pa.bainDeSang && !(u.mem && u.owner && u.owner.name === "castorice")) {
+  // Dragon de Dan Heng • PT, comptes à rebours, Fuyuan… : unités de l'ordre d'action sans PV (BattleEvent), jamais touchées.
+  if (pa.bainDeSang && (u.mem || s.allies.includes(u)) && !(u.mem && u.owner && u.owner.name === "castorice")) {
     const ab = Math.min(u.shield || 0, pa.bainDeSang);
     u.shield = (u.shield || 0) - ab;
     u.hp -= pa.bainDeSang - ab;
