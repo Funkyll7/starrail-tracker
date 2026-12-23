@@ -292,6 +292,12 @@
    "mode": "tous",
    "constat": "1.132.0 (explosions au coup fatal, Armure de guerre, Philosophe, Lectueuse, Panache à la mort, suivi de Kafka au hasard sur une zone), F = 1 : Fiction 85 906 pour 91 640 (Castorice 19 372 pour 21 520, Achéron 26 534 pour 30 120, Louve 40 000). Chevalier 1 101 AV, 2 869 points (100 graines ; réel 1 291, 2 709). Arbitrage II 83 % (300 graines), III 8 % (12 graines). Chaos : Kafka 4 (4-9), Louve 0, Phaénon 8 (réel 7). Facteur Fiction 1,5 → 1,15 (Castorice 21 544, Achéron 27 095, total 88 639).",
    "reste": "Première Rupture du Chevalier trop tôt ; Kafka au Chaos ; Cavalier III ; Achéron en Fiction."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "chaos",
+   "constat": "1.133.0 (soin de l'Ivresse de Gallagher par ennemi touché ; Rockeur rebelle au Moment d'Aha), F = 1, nœud 1036 : Kafka 4 (3-9), 92 % de victoires sur 12 graines ; sur 24 graines, 3 cycles les 3 fois où personne ne tombe, 4 en général quand un allié tombe vers 100-133 AV. Autres modes inchangés.",
+   "reste": "Un allié tombe dans la plupart des graines ; score réel (2) probablement un meilleur essai : à confirmer."
   }
  ],
  "runsReelles": [

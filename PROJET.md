@@ -2109,6 +2109,12 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Fiction 2028 à F = 1 : 79 383 → 85 906 points (réel 91 640) ; facteur de Fiction 1,5 → 1,15.
 - Reste : 1re Rupture du Chevalier trop tôt (le combat finit à 1 101 AV pour 1 291), Kafka au Chaos (4 cycles pour 2), Cavalier III (Arbitrage garde 1,5), Achéron en Fiction ; autres effets de mort non simulés (Distributeur de chance, Limier doré, Chien-bulle, Masque de l'absence de pensée…).
 
+### 1.133.0 — Survie au Chaos : Gallagher et Rockeur rebelle (2026-12-23)
+- **Gallagher** : l'Ivresse est posée sur chaque ennemi (`MWAvatar_Gallagher_00_Skill03_DeBuffModifier`, `OnAfterBeingAttacked`) : l'assaillant est soigné une fois par ennemi ivre touché, et non une fois par attaque.
+- **Rockeur rebelle** (`Monster_W4_Claymore_02_Ability`) : au Moment d'Aha, Fanfare et charge annulée (Panache +10, DGT subis +40 % 2 tours) ; Hyper hype en Fanfare blesse ses propres alliés. Approches : Extase assimilée à un Gel sans DGT ; le rire d'Aha sans perso d'Allégresse est supposé déclencher le Moment.
+- Garde-fou (1.132.0) : la chute de 26 points du Chevalier à la 1re Rupture vient des ultimes de Hysilens et Kafka, pas de la Lance (0,5 point).
+- Chaos 1036, Kafka : 3 cycles quand personne ne tombe, 4 en médiane (réel 2, peut-être un meilleur essai).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

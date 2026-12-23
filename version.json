@@ -1,10 +1,17 @@
 {
-  "version": "1.132.0",
+  "version": "1.133.0",
   "date": "2026-12-23",
   "notes": [
-    "Effets de mort des ennemis, Armure de guerre, Fiction pure recalée à 1,15"
+    "Soins de Gallagher par ennemi touché, Rockeur rebelle au Moment d'Aha"
   ],
   "historique": [
+    {
+      "version": "1.133.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Soins de Gallagher par ennemi touché, Rockeur rebelle au Moment d'Aha"
+      ]
+    },
     {
       "version": "1.132.0",
       "date": "2026-12-23",

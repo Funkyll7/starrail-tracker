@@ -1511,9 +1511,11 @@ export class Battle {
       if (rb && owner.name !== "robin") this.gain(rb, PJ(rb, "talent.energie", E(rb, 2) ? 3 : 2)); // talent de Robin (E2 : +1), non fixe
       if (g.besot > 0) {
         const ga = this.get("gallagher");
-        this.heal(owner, PJ(ga, "talent.valeur2", nv(ga, 640, "Talent")) * (1 + (ga.healB || 0))); // bonus de soins de Gallagher (texte : soin de Gallagher)
+        // MWAvatar_Gallagher_00_Skill03_DeBuffModifier est posé sur chaque ennemi (OnAfterBeingAttacked) : un soin par ennemi ivre touché.
+        const nIvres = this.enc ? Math.max(1, new Set(targets.map((t) => t[0])).size) : 1;
+        this.heal(owner, nIvres * PJ(ga, "talent.valeur2", nv(ga, 640, "Talent")) * (1 + (ga.healB || 0))); // bonus de soins de Gallagher (texte : soin de Gallagher)
         // Trace « Santé ! » : Coup de fouet sur un ennemi ivre → le soin du talent s'applique aussi aux coéquipiers.
-        if (owner === ga && ga.fouet && kind === "basic" && T(ga, 3)) for (const x of this.allies) if (x !== ga) this.heal(x, PJ(ga, "talent.valeur2", nv(ga, 640, "Talent")) * (1 + (ga.healB || 0)));
+        if (owner === ga && ga.fouet && kind === "basic" && T(ga, 3)) for (const x of this.allies) if (x !== ga) this.heal(x, nIvres * PJ(ga, "talent.valeur2", nv(ga, 640, "Talent")) * (1 + (ga.healB || 0)));
       }
       if (lu && (lu.buffs.field || 0) > 0) {
         this.heal(owner, (lu.atk * PJ(lu, "talent.mult", nv(lu, 0.18, "Talent")) + PJ(lu, "talent.valeur", nv(lu, 240, "Talent"))) * (1 + lu.healB));
@@ -10287,6 +10289,7 @@ function comiComp(s, u, P) {
  * du jeu si elle est publiée.
  */
 function rireSansAllegresse(s, P) {
+  rockeurMomentAha(s);
   const u = s.ahaRire || (s.ahaRire = new U({ name: "aha", elem: "quantum", hp: 1, spd: 80, energy: null }));
   const v = s.enc.vivants().filter((e) => !e.intouchable);
   if (!v.length) return;
@@ -10316,6 +10319,7 @@ function feverTreve(s, P) {
   }
 }
 function ahaInstant(s, fixe = null) {
+  if ((s.elation && s.elation.length) || s.aha) rockeurMomentAha(s);
   const fev = !!(s.enc && s.enc.cfg.fever);
   const panAvant = s.panache || 0;
   if (fev && s.aha) feverTreve(s, fixe ?? s.panache ?? 0);
@@ -13035,6 +13039,7 @@ function vulnRencontre(enc, e) {
   if (e.ruptureSpeciale && e.broken) v += e.ruptureSpeciale.vuln;
   if (e.chev || (e.invocateur && e.invocateur.chev)) v += chevFrenesie(enc, e);
   if (e.aTerre) v += MECANOIDE.vuln;
+  if (e.vulnRock) v += e.vulnRock.v; // Rockeur : charge annulée
   if (e.vulnMort) v += e.vulnMort.v * e.vulnMort.n; // Aiguillon éliminé
   return v;
 }
@@ -13154,7 +13159,7 @@ function tourEnnemi0(s, e, CAP) {
   s.tourEnnemiEnCours = null;
   if (e.epi > 0) e.epi -= 1;
   if (e.implants) for (const k of Object.keys(e.implants)) if (e.implants[k] > 0) e.implants[k] -= 1; // Faiblesses implantées : tours de l'ennemi
-  for (const k of ["defBas", "vulnMort"]) if (e[k] && (e[k].t -= 1) <= 0) e[k] = null; // malus des explosions : durée en tours de la cible
+  for (const k of ["defBas", "vulnMort", "vulnRock"]) if (e[k] && (e[k].t -= 1) <= 0) e[k] = null; // malus des explosions : durée en tours de la cible
   if (e.kafkaE1 > 0) e.kafkaE1 -= 1; // Kafka E1 : 2 tours de la cible
   if (e.intrication) {
     const it = e.intrication;
@@ -13555,7 +13560,41 @@ function iaDuJeu(s, e, CAP) {
 }
 
 /** Lance la capacité c : sans DGT (charge, buff…) elle consomme quand même le tour (journal). */
+/**
+ * Rockeur rebelle au Moment d'Aha (Monster_W4_Claymore_02_Ability, OnListenElationTimeStart) : état Fanfare ; s'il chargeait
+ * (Répétitions), la charge tombe (Skill042) : Panache +params[1], DGT subis +params[2] pendant params[3] tours, sauf s'il est contrôlé.
+ */
+function rockeurMomentAha(s) {
+  if (!s.enc) return;
+  const CAP = s.enc.cfg.capacites || {};
+  for (const e of s.enc.champ || []) {
+    if (!e.alive || !(e.d.competences || []).some((id) => CAP[id] && CAP[id].nom === "Hyper hype")) continue;
+    e.fanfare = true;
+    const marque = "MModifier_Monster_W4_Claymore_02_Skill03_Mark";
+    if (!e.iaMods || !e.iaMods.has(marque) || e.broken || e.gel > 0) continue;
+    const c = (e.d.competences || []).map((id) => CAP[id]).find((k) => k && k.nom === "Répétitions");
+    e.iaMods.delete(marque);
+    if (!c) continue;
+    gainPanache(s, c.params[1]);
+    e.vulnRock = { v: c.params[2], t: c.params[3] };
+    s.say(`${e.nom} : charge annulée par le Moment d'Aha`);
+  }
+}
+/** Hyper hype ! en Fanfare (Skill052) : [.., chance d'Extase, cibles, tours, .., part des PV max, robustesse, Panache] sur @AllTeammate. */
+function hyperHype(s, e, c) {
+  const [, chance, nMax, , , part, rob, pan] = c.params;
+  e.fanfare = false;
+  for (const x of s.enc.champ.filter((y) => y.alive && y !== e && !y.intouchable)) explosionFrappe(s.enc, e, x, { part, elem: "imag", robV: rob, p: [] });
+  let n = 0;
+  for (const x of s.enc.champ.filter((y) => y.alive && y !== e && !y.intouchable && !estBoss(y)).sort(() => s.rand() - 0.5)) {
+    if (n >= nMax) break;
+    if (s.rand() < chance * (1 - (x.resEff || 0))) { n += 1; x.gel = 1; x.gelDgt = null; } // Extase : DisableAction 1 tour, assimilé au Gel sans DGT (approche)
+  }
+  gainPanache(s, pan);
+  s.say(`${e.nom} : Hyper hype ! en Fanfare`);
+}
 function jouerCapacite(s, e, c) {
+  if (c.nom === "Hyper hype" && e.fanfare && c.params.length >= 8) { noterRetard(e, c); hyperHype(s, e, c); return; }
   noterRetard(e, c);
   if (e.invocateur && e.invocateur.chev && e.nom === e.invocateur.chev.cfg.statues.honneur && /Couronne de lauriers/.test(c.texte || "")) {
     e.invocateur.chev.couronnes += 1; // Honneurs de la Reine rouge : 1 cumul de Couronne de lauriers au Chevalier
