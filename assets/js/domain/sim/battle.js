@@ -1086,15 +1086,18 @@ export class Battle {
     if (rb) cd += PJ(rb, "talent.valeur", nv(rb, 0.2, "Talent"));
     if (g.rm > 0) dmg += PJ(rmu, "comp.valeur", nv(rmu, 0.32, "BPSkill")) + (g.rmBonus || 0);
     const sd = this.get("sunday");
-    if (g.sun > 0 && owner.name === g.sun_t) dmg += PJ(sd, "comp.valeur", nv(sd, 0.3, "BPSkill")) + (owner.invoc ? PJ(sd, "comp.valeur2", nv(sd, 0.5, "BPSkill")) : 0);
-    if ((g.sunCr || 0) > 0 && owner.name === g.sun_t) {
+    // Bonus de Sunday : posés sur la cible et sur l'invocation PRÉSENTE au lancer (AbilityTargetServantOrSummoner). Une invocation créée ensuite n'en
+    // hérite pas : aucun de ses modificateurs n'a ServantInherit_ModifierContinuation, et Castorice ne copie au dragon que son propre talent (InfectModifier).
+    const dimComp = !a.mem || g.sunInv === a, dimUlt = !a.mem || g.beatInv === a;
+    if (g.sun > 0 && owner.name === g.sun_t && dimComp) dmg += PJ(sd, "comp.valeur", nv(sd, 0.3, "BPSkill")) + (g.sunInv || (owner.invoc && !estInvocateurMem(owner)) ? PJ(sd, "comp.valeur2", nv(sd, 0.5, "BPSkill")) : 0);
+    if ((g.sunCr || 0) > 0 && owner.name === g.sun_t && dimComp) {
       cr += PJ(sd, "talent.valeur", nv(sd, 0.2, "Talent")) * (g.sunCrN || 1);
       // Sunday E6 : chaque 1 % de CRIT au-delà de 100 % donne +2 % de DGT CRIT.
       if (E(sd, 6) && cr > 1) cd += 2 * (cr - 1);
     }
-    if (g.beat > 0 && owner.name === g.sun_t) cd += PJ(sd, "ult.valeur", nv(sd, 0.3, "Ultra")) * sd.cd + PJ(sd, "ult.valeur2", nv(sd, 0.12, "Ultra"));
+    if (g.beat > 0 && owner.name === g.sun_t && dimUlt) cd += PJ(sd, "ult.valeur", nv(sd, 0.3, "Ultra")) * sd.cd + PJ(sd, "ult.valeur2", nv(sd, 0.12, "Ultra"));
     // Sunday E2 : DGT des Béatifiés +30 %.
-    if (g.beat > 0 && owner.name === g.sun_t && E(sd, 2)) dmg += 0.3;
+    if (g.beat > 0 && owner.name === g.sun_t && dimUlt && E(sd, 2)) dmg += 0.3;
     if (g.sac > 0 && owner.name === g.sun_t) cd += 0.36;
     const cas = this.get("castorice");
     if (a.name === "castorice" || a.name === "netherwing") dmg += PJ(cas, "talent.valeur", nv(cas, 0.2, "Talent")) * g.talent;
@@ -1397,7 +1400,7 @@ export class Battle {
     // Soutien de Mem : DGT réels = 28 % des DGT infligés (+6 % à l'E4 du Pionnier).
     const rmcU = this.get("rmc");
     let tru = 1;
-    if (g.mem > 0 && owner.name === g.memCible && rmcU) {
+    if (g.mem > 0 && owner.name === g.memCible && rmcU && (!a.mem || E(rmcU, 1))) { // mnémesprit de la cible : seulement avec l'E1 (UltraBuff_Rank01Copy)
       // Soutien de Mem ; trace « Magnétisme » : +2 % par 10 d'énergie max au-delà de 100 (max +20 %).
       const magn = !T(rmcU, 3) ? 0 : Math.min(0.2, Math.max(0, Math.floor(((owner.ecost || 0) - 100) / 10)) * 0.02);
       tru += PJ(rmcU, "memo-soutien.valeur", nv(rmcU, 0.28, "MemospriteSkill")) + (E(rmcU, 4) && !(owner.ecost > 0) ? 0.06 : 0) + magn; // E4 : +6 % seulement pour une cible à 0 d'énergie max (texte du jeu)
@@ -1459,7 +1462,7 @@ export class Battle {
     }
     totalBoucle = total;
     // Dégâts additionnels : zone de Tribbie, concerto de Robin.
-    if (attack && g.zone > 0 && tb && a.name !== "tribbie") {
+    if (attack && g.zone > 0 && tb) { // MAvatar_Tribbie_00_SKL03_Buff_Buff : aura sur toute l'équipe, Tribbie comprise
       // DGT additionnels de la zone : 12 % des PV max de Tribbie PAR cible touchée.
       // E2 : 120 % des DGT initiaux et 1 instance de plus. E1 : DGT réels = 24 % de l'attaque.
       const fois = E(tb, 2) ? 2 * 1.2 : 1;
@@ -3468,14 +3471,19 @@ KITS.mem = {
       s.g.memc = 0;
       s.g.mem = 3;
       s.g.memCible = t.name;
-      if (t !== m) t.av = 0;
-      if (t.name === "castorice" && s.nw) s.nw.av = 0;
+      if (t !== m) t.av = 0; // ModifyActionDelay sur la seule cible (Skill11_Phase02) : Aile du néant n'est pas avancé
+      s.gain(p, 10); // SPBase 1800707 : 10 énergie pour le Pionnier
       s.cibler(p, [t]);
       s.say(`Mem : Soutien de Mem sur ${t.name}`);
       return;
     }
-    for (let i = 0; i < 4; i++) s.hit(m, m.atk * PJ(p, "memo-comp.mult", nv(p, 0.36, "MemospriteSkill")), "ice", [[cibleAlea(s), 1, 5]], { kind: "mem", attack: i === 0 });
-    s.hit(m, m.atk * PJ(p, "memo-comp.mult2", nv(p, 0.9, "MemospriteSkill")), "ice", AOE(10), { kind: "mem", attack: false });
+    // Une seule attaque (Skill01_Phase02) : 4 rebonds puis la zone, réglée une fois avec tous les ennemis touchés.
+    const touches = new Set();
+    const noter = (c) => { const e = s.enc ? s.enc.slot(c) : c; if (e) touches.add(e); };
+    for (let i = 0; i < 4; i++) { const c = cibleAlea(s); noter(c); s.hit(m, m.atk * PJ(p, "memo-comp.mult", nv(p, 0.36, "MemospriteSkill")), "ice", [[c, 1, 5]], { kind: "mem", attack: false }); }
+    for (const c of tousEnnemis(s)) noter(c);
+    s.hit(m, m.atk * PJ(p, "memo-comp.mult2", nv(p, 0.9, "MemospriteSkill")), "ice", AOE(10), { kind: "mem", touches });
+    s.gain(p, 10); // SPBase 1800701 : 10 énergie pour le Pionnier
     if (T(p, 2)) memCharge(s, 0.05); // trace « Petite parabole »
   },
 };
@@ -3488,7 +3496,7 @@ function tribbieUlt(s, a, free = false) {
     a.fuaDeja.clear();
     if (T(a, 2)) { // trace « Boule de cristal ailée » : PV max +9 % de la somme des PV max alliés ; texte du jeu : les PV actuels augmentent du même montant
       const max0 = a.max;
-      a.max = a.hp0 + 0.09 * s.allies.filter((x) => x !== a).reduce((t, x) => t + x.max, 0);
+      a.max = a.hp0 + 0.09 * s.allies.reduce((t, x) => t + (x === a ? a.hp0 : x.max), 0); // SKL03_PointB2 : somme de tous les personnages, Tribbie comprise (sans son propre bonus)
       if (a.max > max0) a.hp += a.max - max0;
     }
     s.hit(a, a.max * PJ(a, "ult.mult", nv(a, 0.3, "Ultra")), "quantum", AOE(20), { kind: "ult" });
@@ -3508,6 +3516,13 @@ KITS.tribbie = {
   ult: tribbieUlt,
   turn(s, a) {
     tribbieUlt(s, a);
+    // Révélation et zone : LifeStepMoment ModifierPhase1End, un tour de moins au DÉBUT du tour de Tribbie (texte du jeu).
+    s.g.numi = Math.max(0, s.g.numi - 1);
+    s.g.zone = Math.max(0, s.g.zone - 1);
+    if (a.max > a.hp0 && s.g.zone === 0) {
+      a.max = a.hp0;
+      a.hp = Math.min(a.hp, a.max);
+    }
     if (s.g.numi <= 1 && s.peutPC()) {
       s.depensePC();
       s.g.numi = PJ(a, "comp.duree", 3);
@@ -3523,12 +3538,6 @@ KITS.tribbie = {
       s.hit(a, a.max * m, "quantum", [[tgt, 1, 10], [cotes[0], m2 / m, 5], [cotes[1], m2 / m, 5]], { kind: "basic" });
       s.gain(a, PJ(a, "atq.energie", 20));
       a.lastBasic = true;
-    }
-    s.g.numi = Math.max(0, s.g.numi - 1);
-    s.g.zone = Math.max(0, s.g.zone - 1);
-    if (a.max > a.hp0 && s.g.zone === 0) {
-      a.max = a.hp0;
-      a.hp = Math.min(a.hp, a.max);
     }
   },
 };
@@ -3610,6 +3619,12 @@ function sundayTarget(s, soi = null) {
   const autre = (x) => x.name !== "sunday" && x !== soi;
   return s.allies.find((x) => autre(x) && x.role === "dps") || s.allies.find(autre);
 }
+/** Mnémesprit présent d'un allié (celui qui reçoit les bonus « et à son invocation » au moment du lancer). */
+function mnemespritDe(s, t) {
+  return (s.extra || []).find((x) => x.mem && x.owner === t && x.alive !== false) || null;
+}
+/** Invocateurs de mnémesprit : le bonus « a une invocation » n'existe que si le mnémesprit est là ; les autres invocations (Seigneur de la foudre, Numby…) sont permanentes. */
+const estInvocateurMem = (u) => ["castorice", "rmc", "aglaea", "hyacine", "nocterna", "cyrene"].includes(u.name);
 function sundayUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
@@ -3618,6 +3633,7 @@ function sundayUlt(s, a, free = false) {
     if (a.techSun) { a.techSun = false; techTempo(s, t, "dmg", 0.5, 2); } // technique : « une capacité » sur un allié, l'ultime comprise (AvatarSkillConfig 131307 : DGT +50 % 2 tours)
     s.g.beat = PJ(a, "ult.duree", 3);
     s.g.sun_t = t.name;
+    s.g.beatInv = mnemespritDe(s, t);
     // Ultime : régénère 20 % de l'énergie max de la cible ; trace « Quête du repos » : au moins 40.
     if (t.energy !== null && t.ecost) t.energy += Math.max(PJ(a, "ult.energie", 0.2) * t.ecost, T(a, 1) ? 40 : 0);
     // Phaénon A4 « Feu interne », 2e partie : bénéficier de la régénération d'énergie d'une capacité d'un coéquipier → +1 Flamme divine.
@@ -3653,12 +3669,12 @@ KITS.sunday = {
   ult: sundayUlt,
   turn(s, a) {
     sundayUlt(s, a);
+    if (s.g.beat > 0) s.g.beat -= 1; // Béatifié : un tour de moins au DÉBUT du tour de Sunday (Skill03_Link_ForCaster, ModifierPhase1End ; texte du jeu)
     const t = sundayTarget(s);
     if (!s.peutPC()) {
       s.hit(a, a.atk * PJ(a, "atq.mult", nv(a, 1, "Normal")), "imag", [[!s.arms.L.br ? "L" : "boss", 1, 10]], { kind: "basic" });
       s.gagnePC();
       s.gain(a, PJ(a, "atq.energie", 20));
-      if (s.g.beat > 0) s.g.beat -= 1;
       a.lastBasic = true;
       return;
     }
@@ -3668,13 +3684,13 @@ KITS.sunday = {
     if (T(a, 3)) s.dissiper(t); // « Paume de la rédemption »
     s.g.sun_t = t.name;
     s.g.sun = PJ(a, "comp.duree", 2);
+    s.g.sunInv = mnemespritDe(s, t);
     if (a.techSun) { a.techSun = false; techTempo(s, t, "dmg", 0.5, 2); } // technique : +50 % DGT 2 tours
     sundayTalent(s, a); // CRIT : décompté à la fin des tours de la cible (tourAllie), texte du jeu : 3 tours de la cible
     if (E(a, 1)) s.g.sunIgn = 2; // E1 : la cible ignore 16 % de DÉF (invocations 40 %), 2 tours (décompté dans tourAllie, tour de la cible)
     if (a.sacerdos) s.g.sac = 2;
     s.gain(a, PJ(a, "comp.energie", 30));
     coneAscension(s, a);
-    if (s.g.beat > 0) s.g.beat -= 1;
     a.lastSkill = true;
     t.av = 0;
     if (s.nw !== null && t.name === "castorice") s.nw.av = 0;

@@ -40,9 +40,9 @@
       "groupe": "Compétences",
       "titre": "Compétence — En avant les cadeaux",
       "jeu": "Tribbie gagne Révélation 3 tours (−1 au début de chacun de ses tours). Pendant Révélation : PÉN de RÉS de tous types +24 % pour tous les alliés. Énergie +30, 1 point de compétence.",
-      "sim": "Si g.numi ≤ 1 et un PC est disponible : depensePC(), g.numi = 3, gain(30). g.numi baisse de 1 à la fin de chaque tour de Tribbie. PÉN +nv(0,24, « BPSkill ») dans penEquipe(), degatsRupture() et encRupture().",
+      "sim": "Si g.numi ≤ 1 et un PC est disponible : depensePC(), g.numi = 3, gain(30). g.numi baisse de 1 au début de chaque tour de Tribbie. PÉN +nv(0,24, « BPSkill ») dans penEquipe(), degatsRupture() et encRupture().",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : PÉN 24 % relevée avec le niveau (E5) aussi dans degatsRupture et encRupture.",
+      "note": "Corrigé le 2026-12-14 : PÉN 24 % relevée avec le niveau (E5) aussi dans degatsRupture et encRupture. 1.155.0 : un tour de moins au début du tour de Tribbie (ModifierPhase1End).",
       "source": "texte du jeu",
       "params": [
         {
@@ -72,7 +72,7 @@
       "jeu": "Active une zone (2 tours, −1 au début de chaque tour de Tribbie) et inflige 30 % des PV max à tous les ennemis. Dans la zone, les ennemis subissent +30 % de DGT. Quand un allié attaque, la cible la plus riche en PV parmi les cibles touchées subit des DGT additionnels quantiques de 12 % des PV max de Tribbie par cible touchée. Coût 120, +5 énergie, robustesse 20.",
       "sim": "tribbieUlt : g.zone = 2, trace A4 (PV max et PV actuels), hit(PV max × 0,3, AOE 20), E6, mom(). hit() : DGT additionnels = fois × cibles × PV max × 12 % × (1 + CRIT espéré × DGT CRIT) × (1 + DGT de Tribbie) × DÉF × RÉS quantique et PÉN d'équipe × vulnérabilité × multiplicateur du boss (Rupture / faiblesses / Rêve de mort). Mode rencontre (1.140.0) : une instance par cible touchée, toutes sur la cible touchée en vie qui a le plus de PV (MAvatar_Tribbie_00_SKL03_Buff_Buff, OnAfterAttack).",
       "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : formule des DGT additionnels de la zone alignée sur la boucle principale (au lieu de la constante 1,1 et du seul facteur de Rupture). Reste : DÉF du coup déclencheur (pas celle de Tribbie), CRIT en espérance.",
+      "note": "Corrigé le 2026-12-14 : formule des DGT additionnels de la zone alignée sur la boucle principale (au lieu de la constante 1,1 et du seul facteur de Rupture). Reste : DÉF du coup déclencheur (pas celle de Tribbie), CRIT en espérance. 1.155.0 : la zone réagit aussi aux attaques de Tribbie (aura sur AllTeamMember) ; durée décomptée au début de son tour.",
       "source": "texte du jeu + AvatarSkillConfig 140303",
       "params": [
         {
@@ -150,7 +150,7 @@
       "jeu": "Pendant la zone, PV max de Tribbie +9 % de la somme des PV max de tous les alliés.",
       "sim": "tribbieUlt : a.max = PV de base + 9 % de la somme des PV max des alliés ; les PV actuels augmentent du même montant ; retour à la base quand la zone finit.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : PV actuels augmentés avec les PV max.",
+      "note": "Corrigé le 2026-12-14 : PV actuels augmentés avec les PV max. 1.155.0 : ses propres PV max comptent dans la somme (SKL03_PointB2).",
       "source": "texte du jeu"
     },
     {
@@ -159,8 +159,8 @@
       "titre": "A6 — Galet à la croisée",
       "jeu": "+30 énergie en début de combat. Après l'attaque d'un autre allié : +1,5 énergie par cible touchée.",
       "sim": "make() : energy += 30 × (1 + ERR). hit() : gain(1,5 × nb de cibles) si un autre que Tribbie attaque.",
-      "statut": "approche",
-      "note": "Le nombre de cibles est celui de la liste de cibles du coup (3 pour une zone, même si un emplacement est vide).",
+      "statut": "exact",
+      "note": "Le nombre de cibles est celui de la liste de cibles du coup (3 pour une zone, même si un emplacement est vide). 1.155.0 : le nombre de cibles est celui des ennemis distincts touchés par toute l'attaque.",
       "source": "texte du jeu"
     },
     {

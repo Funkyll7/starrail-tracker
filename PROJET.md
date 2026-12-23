@@ -2297,6 +2297,13 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Mesures** (F = 1, 200 combats) : Fiction, Castorice 13 731 → **14 387** (11 594-16 797) pour 21 520 ; Guide avec Tribbie 2 750 → **2 777** pour 2 849 / 2 745 ; avec Dimanche 2 676 → **2 679** pour 2 368.
 - **Garde-fou (1.153.0)** : Fiction trop lente en vague 1 (302 à 359 AV) ; écart entre Tribbie et Dimanche de 74 points en sim contre 380 à 480 en jeu : bonus de l'un ou de l'autre à vérifier. Vérifié : les comidégâts d'Aha en Fiction viennent de la règle du niveau (`MazeBuff` 3031223).
 
+### 1.155.0 — Audit de Mem, Dimanche, Tribbie et Castorice (2026-12-23)
+- **Dimanche** : ses bonus (DGT, CRIT, Béatifié) vont à la cible et à l'invocation présente au lancer. Un dragon invoqué ensuite n'en hérite pas : aucun de ses modificateurs n'a `ServantInherit_ModifierContinuation`, et l'ultime de Castorice ne copie que son propre talent (`InfectModifier`). Mobalytics : pas de bonus de Dimanche au 1er tour d'Aile du néant. Béatifié décompté au début du tour de Dimanche (1 PC rendu en trop avant).
+- **Tribbie** : sa zone réagit à ses propres attaques (`SKL03_Buff_Buff`, aura sur toute l'équipe) ; ses PV max comptent dans la trace +9 % (`SKL03_PointB2`) ; Révélation et zone décomptées au début de son tour (`ModifierPhase1End`).
+- **Mem** : 10 énergie au Pionnier par action (`SPBase` 1800701 et 1800707) ; « Du balai les méchants ! » est une seule attaque réglée avec tous les ennemis touchés (avant : un seul, donc Ferveur, zone et énergie de Tribbie sous-comptées) ; son Soutien n'avance que la cible, pas Aile du néant ; DGT réels du mnémesprit de la cible seulement avec l'E1.
+- **Mesures** (F = 1, 200 combats) : Guide avec Tribbie 2 777 → **2 819** (2 697-2 920) pour 2 849 / 2 745 ; avec Dimanche 2 679 → **2 556** (1 213-2 677) pour 2 368 ; Fiction, Castorice 14 387 → **16 026** (12 975-19 691) pour 21 520.
+- **Vérifié conforme** : multiplicateurs et ordre des Souffles, Cocon lunaire × 5, talent de Castorice copié au dragon, RÉS −20 %, Soutien de Mem +6 % à l'E4, robustesse de Mem.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

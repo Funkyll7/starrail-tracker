@@ -35,7 +35,7 @@
       "jeu": "Une cible alliée et son invocation agissent immédiatement et infligent 30 % de DGT en plus (80 % si la cible a une invocation), 2 tours. Récupère 1 point de compétence si utilisée sur le Béatifié. Pas d'action immédiate sur un perso de l'Harmonie. Énergie +30, coûte 1 point de compétence.",
       "sim": "turn : depensePC(), gagnePC() si Béatifié actif, dissiper (A6), g.sun_t = cible, g.sun = 2, talent (CRIT), E1, gain(30), cible.av = 0. hit() : dmg += 0,3 (+0,5 si invoc) pour la cible. tourAllie : g.sun −1 à la fin de chaque tour de la cible (tous les DPS).",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : g.sun n'était décompté que pour Castorice ; décompte désormais générique dans tourAllie (fin du tour de la cible), +30 % (+50 %) dure 2 tours pour tous.",
+      "note": "Corrigé le 2026-12-14 : g.sun n'était décompté que pour Castorice ; décompte désormais générique dans tourAllie (fin du tour de la cible), +30 % (+50 %) dure 2 tours pour tous. 1.155.0 : bonus donnés à la cible et à l'invocation présente au lancer ; une invocation créée ensuite n'en hérite pas (pas de ServantInherit_ModifierContinuation).",
       "source": "texte du jeu + AvatarSkillConfig 131302",
       "params": [
         {
@@ -71,7 +71,7 @@
       "jeu": "Rend 20 % de l'énergie max à un allié et lui (et son invocation) donne Béatifié 3 tours : DGT CRIT +30 % des DGT CRIT de Sunday + 12 %. Durée −1 au début de chaque tour de Sunday. Dernière cible seulement ; pas Sunday. Coût 130, +5 énergie.",
       "sim": "sundayUlt : cible = sundayTarget, g.beat = 3, énergie cible + max(20 % max, 40 si A2), E2 (2 PC), E6, tribbieFua(), mom(). hit() : cd += 0,3 × DGT CRIT de Sunday + 0,12 pour la cible.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : sundayUlt appelle maintenant tribbieFua() : l'ATQ de suivi de Tribbie part après l'ultime.",
+      "note": "Corrigé le 2026-12-14 : sundayUlt appelle maintenant tribbieFua() : l'ATQ de suivi de Tribbie part après l'ultime. 1.155.0 : Béatifié décompté au début du tour de Sunday ; seule l'invocation présente au lancer le reçoit.",
       "source": "texte du jeu",
       "params": [
         {
@@ -107,7 +107,7 @@
       "jeu": "À l'usage de la compétence, CRIT de la cible +20 % pendant 3 tours.",
       "sim": "sundayTalent : g.sunCr = 3 (E6 : 4, 3 cumuls) ; décompté à la fin de chaque tour de la cible (tourAllie) ; hit() : CRIT +20 % × cumuls pour la cible.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : décompte en tours de la cible (avant : tours de Sunday).",
+      "note": "Corrigé le 2026-12-14 : décompte en tours de la cible (avant : tours de Sunday). 1.155.0 : même règle pour l'invocation.",
       "source": "texte du jeu",
       "params": [
         {

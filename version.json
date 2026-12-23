@@ -1,10 +1,17 @@
 {
-  "version": "1.154.0",
+  "version": "1.155.0",
   "date": "2026-12-23",
   "notes": [
-    "Castorice : le bonus de dégâts des Souffles compte dès le premier"
+    "Mem, Dimanche, Tribbie et Castorice revus dans les fichiers du jeu : bonus, durées, énergie et zone de Tribbie"
   ],
   "historique": [
+    {
+      "version": "1.155.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Mem, Dimanche, Tribbie et Castorice revus dans les fichiers du jeu : bonus, durées, énergie et zone de Tribbie"
+      ]
+    },
     {
       "version": "1.154.0",
       "date": "2026-12-23",

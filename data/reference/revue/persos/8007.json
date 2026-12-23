@@ -152,8 +152,8 @@
       "titre": "Mem — Du balai les méchants !",
       "jeu": "Texte FR non fourni. Table du jeu (niveau 6) : 4 instances de 36 % de l'ATQ de Mem sur des ennemis aléatoires, puis 90 % sur tous. Robustesse totale affichée 15 (répartition non trouvée).",
       "sim": "KITS.mem.turn : 4 × hit(ATQ Mem × 0,36, 1 cible aléatoire, robustesse 5) puis hit(× 0,9, AOE 10). Trace A4 : +5 % de charge.",
-      "statut": "approche",
-      "note": "Robustesse simulée 20 + 10 = 30, valeur du jeu 15 : à vérifier.",
+      "statut": "exact",
+      "note": "Robustesse simulée 20 + 10 = 30, valeur du jeu 15 : à vérifier. 1.155.0 : robustesse confirmée (ShowStanceList 15 par rebond, 30 en zone, soit 5 et 10) ; une seule attaque réglée avec tous les ennemis touchés ; 10 énergie au Pionnier (SPBase).",
       "source": "AvatarServantSkillConfig 1800701",
       "params": [
         {
