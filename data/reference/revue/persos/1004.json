@@ -105,9 +105,9 @@
       "groupe": "Compétences",
       "titre": "Talent renforcé — Distorsion temporelle",
       "jeu": "Apesanteur : DÉF −40 %, VIT −5 %. Quand Welt frappe un ennemi ralenti : 1 instance de 100 % de l'ATQ (110 % à E5) en DGT additionnels. Version d'origine : 60 %.",
-      "sim": "weltTalent : DGT additionnels si le boss est ralenti (bossRalenti : Ralentissement, Emprisonnement, Apesanteur, bugVit) ; renforcé : 100 % (nv niveau).",
+      "sim": "weltTalent : 1 instance par coup sur chaque ennemi ralenti touché, ultime compris (Avatar_Welt_Passive01Modifier).",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : tous les ralentissements testés ; niveau du talent renforcé.",
+      "note": "Vérifié le 2026-12-23 (1.168.0) dans les fichiers du jeu.",
       "source": "texte du jeu 1100404",
       "params": [
         {
@@ -164,9 +164,9 @@
       "groupe": "Traces",
       "titre": "A4 — Jugement (renforcé)",
       "jeu": "ATQ normale ou compétence : 1 instance de DGT additionnels, 80 % du multiplicateur de l'ATQ normale / 120 % du multiplicateur de la compétence.",
-      "sim": "add() : 1 hit de ATQ × 0,8 × 1 (normale) ; ATQ × 1,2 × (0,72 × nb de frappes) (compétence).",
-      "statut": "approche",
-      "note": "Pour la compétence le code prend le multiplicateur TOTAL (5 × 72 % = 360 %, soit 432 % ajoutés). Si le texte vise le multiplicateur d'une frappe (72 %), l'ajout serait de 86 %. À confirmer en jeu. Voir écarts 4.",
+      "sim": "1 instance par ennemi touché : 80 % du multiplicateur de l'ATQ normale, 120 % d'UNE frappe de la compétence (M_Welt_SkillTree02).",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-23 (1.168.0) dans les fichiers du jeu.",
       "source": "traces-jeu.js 1004102",
       "params": [
         {

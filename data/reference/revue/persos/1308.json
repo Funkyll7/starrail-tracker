@@ -143,9 +143,9 @@
       "groupe": "Traces",
       "titre": "Trace A6 — Âme de tonnerre",
       "jeu": "DGT +30 % quand la Lame de pluie touche des cibles sous Étreinte écarlate (3 cumuls, 3 tours). Quand Vengeance du Styx se déclenche : 6 frappes de 25 % de l'ATQ en foudre sur des ennemis aléatoires, comptées comme DGT d'ultime.",
-      "sim": "Lame i : dmg_bonus 0,3 × (i+1) ; Vengeance : +0,9 ; 6 frappes de 25 % ATQ sur ennemis aléatoires, 0 de robustesse.",
-      "statut": "approche",
-      "note": "Le bonus n'existe que pendant l'ultime (le jeu le garde 3 tours pour ses autres actions).",
+      "sim": "Bonus posé avant chaque Lame (MAvatar_Acheron_00_PointB3_DamageUp), 3 cumuls, 3 tours, sur tous ses DGT ; 6 frappes de 25 % d'ATQ.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-23 (1.168.0) dans les fichiers du jeu.",
       "source": "texte du jeu",
       "params": [
         {

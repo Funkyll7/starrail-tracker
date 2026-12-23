@@ -532,7 +532,6 @@ export function statsPourSim(perso0, delta = {}, hypo = null, opts = {}) {
   const connus = sets.length > 0;
   const aEffet = (t) => effetsConfig(lireConfig(sets)).some((e) => e.t === t);
   st.crCond = (connus ? aEffet("poete") : Boolean(def.crCond)) ? bonusPoetesse(st.spd) : 0;
-  if (kit === "acheron") st.crCond = 0.18; // Izumo + Exploratrice (repris du calage Python)
   if (kit === "sunday") st.sacerdos = connus ? aEffet("sacerdos") : true;
   const cone = eq ? eq.cone : coneDe(perso);
   // VIT de BASE augmentée par le cône (Thus Burns the Dawn : +12 au S1) : compte pour les effets

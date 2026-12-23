@@ -2406,6 +2406,15 @@ Résultat (F = 1, 200 combats) : Castorice en Fiction 16 913 → **19 799** (16 
 Résultat (F = 1, 200 combats) : Fiction Kafka 25 646 → 27 021 (26 160-28 093) pour 29 680, Achéron 24 007 → 24 333 (23 542-25 508) pour 27 320, Castorice 19 664 (16 009-22 700) pour 19 640, Achéron de `pfreel2` 27 295 pour 30 120 ; Ombre 3 638 / 3 816, 3 736 / 3 700, 3 681 / 3 752, 2 931 / 2 849, Dimanche 2 499 / 2 368 ; Arbitrage 0 / 5 / 6 cycles pour 2 / 5 / 6 (87 % et 55 % de victoires aux II et III) ; Chaos 1037 0 / 6 / 5 pour 1 / 4 / 6.
 - **Ouvert** : mêmes effets d'arrivée pour Anaxa et La Grande Herta ; Fiction d'Achéron et de Kafka encore 9 à 11 % sous leurs records.
 
+### 1.168.0 — Zandar refait, Achéron et Welt corrigés (2026-12-23)
+- **Zandar** (Monster_W4_Theoroi_00_Ability.json) : l'ancienne version reposait sur une VIT supposée (90) et ignorait trois effets. Système d'évolution à 170 de VIT, 2 créatures par action ; seconde forme insérée dès 4 unités créées ; Marée noire à −40 % de PV, remplacée à chaque mort ; Solution à 10 morts ; **DGT subis +50 % par changement de forme** ; **Antinomie : l'allié touché agit tout de suite avec son ultime prêt**, contre 50 % de ses PV max. Chaos 1037 étage 11 : 6 → **4 cycles (4-5)** pour 4 en jeu.
+- **Achéron** : CRIT +18 % « repris du calage Python » retiré (Izumo était compté deux fois). Bonus d'Âme de tonnerre gardé 3 tours sur tous ses DGT. Bulle du vide (« Le long de la rive ») : malus posé à chaque attaque, donc +1 Rêve flétri par compétence, ATQ normale ou suivi.
+- **Exploratrice des abîmes** : palier de 12 % de DGT CRIT à 3 malus (absent) ; doublement pendant 1 tour du porteur, et non pendant l'action seulement.
+- **Welt** : talent sur chaque ennemi ralenti touché ; E1 renforcé (40 % du multiplicateur de l'ultime sur les cibles en Apesanteur).
+- **Cibles aléatoires** (Welt, Sampo, Asta, Jing Yuan, Le Dahlia, Yunli) : tirées parmi les ennemis présents ; avant, les coups sur un emplacement vide étaient perdus. Cibles adjacentes de Jing Yuan corrigées.
+Résultat (F = 1, 200 combats) : Fiction Achéron 24 333 → 25 215 (22 826-26 072) pour 27 320 (maximum 27 909 sur 1 000 combats, avant la refonte de Zandar, absent de ce mode) ; Achéron de `pfreel2` 27 522 pour 30 120. Autres modes inchangés.
+- **Ouvert** : VIT des deux unités de Zandar prises telles quelles (BattleEventConfig, `HardLevel` non interprété) ; Kafka en Fiction ; Phaénon ; Arbitrage I.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

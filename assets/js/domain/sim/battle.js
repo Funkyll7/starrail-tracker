@@ -458,6 +458,7 @@ export class Battle {
           case "energieAllieTour": u.lcQuid = (u.lcQuid || 0) + v; break;
           case "energieEquipeCompetence": u.lcShared = (u.lcShared || 0) + v; break;
           case "avanceApresBasique": u.lcMult = (u.lcMult || 0) + v; break;
+          case "bulleVide": u.lcBulle = true; break;
           case "prisonnier": u.prisonnier = (u.prisonnier || 0) + v; break;
           case "avanceApresUlt": u.lcAvUlt = (u.lcAvUlt || 0) + v; break;
           case "revelry": u.revelry = true; break; // Rives enivrantes : voir dotPersoDe
@@ -926,6 +927,7 @@ export class Battle {
     // Numéro de la capacité en cours pour le verrou du talent d'Achéron (RuondDeBuffCD) : une Rupture pendant le coup et un malus posé après comptent ensemble.
     const avant = this.capaEnCours;
     if (o.attack !== false && !o.dot && o.kind !== "dot") this.capaEnCours = this.attacks + 1;
+    if (!o.dot && o.kind !== "dot") bulleVide(this, a, targets);
     const res = this.hitCorr(a, base, elem, targets, o);
     this.capaEnCours = avant;
     return res;
@@ -1133,6 +1135,7 @@ export class Battle {
       if ((kind === "fua" || kind === "ult") && T(a, 2)) cd += PJ(a, "a4.valeur", 0.36);
     }
     // Tribbie : +72 % DGT par cumul après son ATQ de suivi (3 max, 3 tours).
+    if (a.name === "acheron" && (a.buffs.tonnerre || 0) > 0) dmg += PJ(a, "a6.valeur", 0.3) * (a.tonnerre || 0); // trace « Âme de tonnerre »
     if (a.name === "tribbie" && T(a, 1) && (a.buffs.agneau || 0) > 0) dmg += 0.72 * (a.agneau || 0); // trace « Agneau égaré »
     // Effets de cônes et de sets (cf. appliquerEffets).
     if (owner.dmgMemo && (owner.name === "rmc" || this.nw)) dmg += owner.dmgMemo;
@@ -2843,6 +2846,7 @@ export class Battle {
     if (u.name === "bronya") u.e4Tour = false;
     if (u.energieTour) this.gain(u, u.energieTour);
     if (u.name === "tribbie" && (u.buffs.agneau || 0) <= 0) u.agneau = 0;
+    if (u.name === "acheron" && (u.buffs.tonnerre || 0) <= 0) u.tonnerre = 0;
     if (u.name === "luocha" && u.cdAuto > 0) u.cdAuto -= 1;
     u.lastSkill = false;
     u.lastBasic = false;
@@ -2875,6 +2879,7 @@ export class Battle {
    */
   ultsPrets() {
     if (this.enc) this.enc.arrivees();
+    if (this.enc && !this.enUlts) zandarSuite(this);
     if (this.enUlts) return;
     // Un ultime peut en recharger un autre, placé avant lui dans l'ordre : la liste est reprise tant qu'un ultime est parti
     // (avant la 1.141.0 : un seul passage, l'allié rechargé attendait la fin de l'action suivante).
@@ -3259,6 +3264,12 @@ function emprisonner(s, r) {
   s.g.prison = Math.max(s.g.prison || 0, 1);
   if (s.enc) for (const e of s.enc.vivants()) if (!e.prison) { e.prison = 1; changerVit(e, -0.1 * e.vitBase); }
   retarder(s, r);
+}
+/** Ennemis adjacents à la cible `c` (emplacement ou ennemi). Hors rencontre : les deux autres emplacements. */
+function adjacents(s, c) {
+  if (!s.enc) return ["boss", "L", "R"].filter((x) => x !== c);
+  const v = s.enc.vivants(), i = v.indexOf(s.enc.slot(c));
+  return i < 0 ? [] : [v[i - 1], v[i + 1]].filter(Boolean).map((e) => s.enc.cleDe(e));
 }
 /** « Unité ennemie aléatoire » : même chance pour chaque ennemi ciblable présent (et non pour chacun des 3 emplacements). */
 function cibleAlea(s) {
@@ -4261,13 +4272,12 @@ function achUlt(s, a, free = false) {
     // et 6 frappes de 25 % ATQ sur des ennemis aléatoires.
     const alea = () => (s.enc ? s.choice(s.enc.vivants()) || "boss" : s.choice(["boss", "L", "R"]));
     for (let i = 0; i < 3; i++) {
-      const tonnerre = T(a, 3) ? PJ(a, "a6.valeur", 0.3) * (i + 1) : 0;
-      s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 0.24, "Ultra")), "light", [["boss", 1, 5]], { kind: "ult", ignore_weak: true, extra_mult: mult, dmg_bonus: tonnerre, attack: i === 0 });
-      s.hit(a, a.atk * PJ(a, "ult.mult2", nv(a, 0.6, "Ultra")), "light", AOE(0), { kind: "ult", ignore_weak: true, extra_mult: mult, dmg_bonus: tonnerre, attack: false });
+      if (T(a, 3)) { a.tonnerre = Math.min(3, (a.tonnerre || 0) + 1); a.buffs.tonnerre = 3; } // PointB3_DamageUp : posé avant le coup, 3 tours, tous ses DGT
+      s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 0.24, "Ultra")), "light", [["boss", 1, 5]], { kind: "ult", ignore_weak: true, extra_mult: mult, attack: i === 0 });
+      s.hit(a, a.atk * PJ(a, "ult.mult2", nv(a, 0.6, "Ultra")), "light", AOE(0), { kind: "ult", ignore_weak: true, extra_mult: mult, attack: false });
     }
-    const tonnerre = T(a, 3) ? PJ(a, "a6.valeur", 0.3) * 3 : 0;
-    s.hit(a, a.atk * PJ(a, "ult.mult3", nv(a, 1.2, "Ultra")), "light", AOE(5), { kind: "ult", ignore_weak: true, extra_mult: mult, dmg_bonus: tonnerre, attack: false });
-    if (T(a, 3)) for (let i = 0; i < 6; i++) s.hit(a, a.atk * PJ(a, "a6.mult", 0.25), "light", [[alea(), 1, 0]], { kind: "ult", extra_mult: mult, dmg_bonus: tonnerre, attack: false });
+    s.hit(a, a.atk * PJ(a, "ult.mult3", nv(a, 1.2, "Ultra")), "light", AOE(5), { kind: "ult", ignore_weak: true, extra_mult: mult, attack: false });
+    if (T(a, 3)) for (let i = 0; i < 6; i++) s.hit(a, a.atk * PJ(a, "a6.mult", 0.25), "light", [[alea(), 1, 0]], { kind: "ult", extra_mult: mult, attack: false });
     mom(s, a);
     tribbieFua(s, a);
     delete a.buffs.ult; // texte du jeu : RÉS −20 % seulement jusqu'à la fin de l'ultime (E6 : normale/compétence via commeUlt)
@@ -4289,6 +4299,19 @@ function reveAcheron(s, neuve = false) {
   ac.reveCap = capa;
   gagneReve(ac, 1);
 }
+/**
+ * « Le long de la rive » (MEquip_23024_Main, OnBeforeHit) : chaque attaque du porteur pose la Bulle du vide (malus, 1 tour) avant le coup.
+ * OnListenBeforeSkillUse lève l'écoute d'Achéron pour toute compétence, les siennes comprises (sauf l'ultime) : +1 Rêve flétri par capacité.
+ * Le malus posé double aussi l'Exploratrice des abîmes (MRelic_117_Sub, 1 tour du porteur).
+ */
+function bulleVide(s, a, targets) {
+  if (!a || !a.lcBulle) return;
+  if (s.enc) for (const [c] of targets) { const e = s.enc.slot(c); if (e) malusPoser(s, e, "bulleVide", 1); }
+  poseurMalus(s, a);
+  reveAcheron(s);
+}
+/** Exploratrice des abîmes 4 pièces : un malus posé par le porteur → effets doublés jusqu'à la fin de son prochain tour (ou du tour en cours s'il n'agit pas). */
+const poseurMalus = (s, a) => { a.buffs.plongeur = Math.max(a.buffs.plongeur || 0, s.acteur === a ? 2 : 1); };
 /** Rêve flétri : 9 au plus ; trace « Démon écarlate » : l'excédent devient Chemin de la réalisation (3 au plus), rendu après l'ultime. */
 function gagneReve(ac, n) {
   const avant = ac.stacks || 0;
@@ -6012,7 +6035,7 @@ KITS.sampo = {
       s.depensePC();
       const n = PJ(a, "comp.coups", 5) + (E(a, 1) ? 1 : 0);
       for (let i = 0; i < n; i++) {
-        const c = i === 0 ? "boss" : s.choice(["boss", "L", "R"]);
+        const c = i === 0 ? "boss" : cibleAlea(s);
         // robustesse : 1er coup 10 (Stance_One), rebonds 5 chacun (Stance_One × 0,5) (Avatar_Sampo_00_Skill02_Phase02, FireBullet_Ability ; AvatarSkillConfig 110802 ShowStanceList [30,0,0])
         s.hit(a, a.atk * PJ(a, "comp.mult", nv(a, 0.56, "BPSkill")), "wind", [[c, 1, i === 0 ? PJ(a, "comp.robustesse", 10) : PJ(a, "comp.robustesse2", 5)]], { kind: "skill", attack: i === 0 });
         sampoFaille(s, a, c);
@@ -6124,7 +6147,7 @@ KITS.asta = {
       s.depensePC();
       const cibles = [];
       for (let i = 0; i < PJ(a, "comp.coups", 5) + (E(a, 1) ? 1 : 0); i++) {
-        const c = i === 0 ? "boss" : s.choice(["boss", "L", "R"]);
+        const c = i === 0 ? "boss" : cibleAlea(s);
         cibles.push(c);
         s.hit(a, a.atk * PJ(a, "comp.mult", nv(a, 0.5, "BPSkill")), "fire", [[c, 1, PJ(a, "comp.robustesse", 5)]], { kind: "skill", attack: i === 0 });
       }
@@ -6605,21 +6628,33 @@ KITS.yanqing = {
  * +20 % par 10 % (max 80 %), +30 énergie au départ. E2 : +3 énergie par talent.
  */
 function weltTalent(s, a, c) {
-  if (c !== "boss" || !bossRalenti(s)) return; // texte du jeu : tout ennemi ralenti (Ralentissement, Emprisonnement, Apesanteur…)
+  // Avatar_Welt_Passive01Modifier (OnAfterHit) : chaque ennemi touché qui porte un ralentissement (STAT_SpeedDown), pas seulement la cible principale.
+  const e = s.enc ? s.enc.slot(c) : null;
+  if (s.enc ? !e || !avecMalusDe(s, e, () => bossRalenti(s)) : c !== "boss" || !bossRalenti(s)) return;
   s.hit(a, a.atk * PJ(a, "talent.mult", a.renforce ? nv(a, 1, "Talent") : nv(a, 0.6, "Talent")), "imag", [[c, 1, 0]], { kind: "other", attack: false });
   if (E(a, 2)) s.gain(a, PJ(a, "e2.energie", 3));
+}
+/** E1 renforcé (Rank01, params [0,4]) : compétence ou ultime sur un ennemi en Apesanteur → 1 instance de 40 % du multiplicateur de l'ultime, 1 fois par ennemi et par capacité. */
+function weltE1(s, a, cibles) {
+  if (!a.renforce || !E(a, 1)) return;
+  for (const c of cibles) {
+    const e = s.enc ? s.enc.slot(c) : null;
+    if (s.enc ? !e || !avecMalusDe(s, e, () => s.g.apesanteur > 0) : !(s.g.apesanteur > 0)) continue;
+    s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 1.5, "Ultra")) * PJ(a, "e1.valeur3", 0.4), "imag", [[c, 1, 0]], { kind: "other", attack: false });
+  }
 }
 function weltUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 1.5, "Ultra")), "imag", AOE(20), { kind: "ult" });
-    weltTalent(s, a, "boss");
+    for (const c of tousEnnemis(s)) weltTalent(s, a, c); // avant l'Emprisonnement, posé après les dégâts (Skill03_Phase02)
+    weltE1(s, a, tousEnnemis(s));
     emprisonner(s, PJ(a, "ult.avance", a.renforce ? 0.12 : 0.4));
     reveAcheron(s); // Emprisonnement
     if (a.renforce) s.g.apesanteur = PJ(a, "ult.duree", 2);
     else s.g.weltVuln = 2;
     s.gain(a, PJ(a, "ult.energie", a.renforce ? (T(a, 3) ? 5 : 0) : (T(a, 2) ? 10 : 0))); // +5 / +10 d'énergie venus de la trace (AvatarSkillTreeConfig 11004103 / 1004102), pas de base : l'ultime ne donne que ses 5 (déjà comptés)
-    if (E(a, 1)) a.e1Renf = 2;
+    if (E(a, 1) && !a.renforce) a.e1Renf = 2; // version d'origine
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -6652,13 +6687,14 @@ KITS.welt = {
       const m = PJ(a, "comp.mult", nv(a, 0.72, "BPSkill"));
       const touches = new Set();
       for (let i = 0; i < n; i++) {
-        const c = i === 0 ? "boss" : s.choice(["boss", "L", "R"]);
+        const c = i === 0 ? "boss" : cibleAlea(s);
         touches.add(c);
         s.hit(a, a.atk * m, "imag", [[c, 1, 10]], { kind: "skill", attack: i === 0 }); // robustesse 10 par frappe (Avatar_Advanced_Welt_00_Skill02 : les 5 frappes lisent Stance_One = 30/3)
         if (c === "boss" && appliqueSi(s, a, PJ(a, "comp.chance", 0.75) + (E(a, 4) ? PJ(a, "e4.chance", 0.35) : 0))) { s.g.lent = 2; s.g.lentV = PJ(a, "comp.valeur", 0.1); } // Welt : VIT −10 %
         weltTalent(s, a, c);
       }
       add(m, PJ(a, "a4.valeur2", 1.2), false, [...touches]);
+      weltE1(s, a, [...touches]);
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
@@ -7319,8 +7355,8 @@ KITS.seigneur = {
     const cr = (j.buffs.jyCr || 0) > 0 && T(j, 3) ? PJ(j, "a6.valeur", 0.1) : 0; // trace « Maréchal de guerre »
     const exDgt = 0; // Ex (+240 % DGT de Jing Yuan) : appliqué dans hit() à toutes ses attaques, frappes du Seigneur comprises
     for (let i = 0; i < n; i++) {
-      const c = s.choice(["boss", "L", "R"]);
-      const autres = ["boss", "L", "R"].filter((x) => x !== c).map((x) => [x, adj, 0]);
+      const c = cibleAlea(s);
+      const autres = adjacents(s, c).map((x) => [x, adj, 0]);
       s.g.jyE6 = E(j, 6) ? Math.min(3, i) : 0;
       s.hit(j, j.atk * PJ(j, "talent.mult", nv(j, 0.66, "Talent")), "light", [[c, 1, PJ(j, "talent.robustesse", 5)], ...autres], { kind: "fua", attack: i === 0, cd_bonus: n >= 6 && T(j, 1) ? PJ(j, "a2.valeur", 0.25) : 0, cr_bonus: cr, dmg_bonus: exDgt }); // « Choc de la bataille »
       if (E(j, 4)) s.gain(j, PJ(j, "e4.energie", 2));
@@ -7752,7 +7788,7 @@ function nbMalus(s) {
   if (s.enc && !s.malE && s.enc.slot("boss")) return avecMalusDe(s, s.enc.slot("boss"), () => nbMalus(s));
   const g = s.g;
   let n = s.nbDotsSur("boss");
-  for (const k of ["pela", "jq", "bsDef", "lukaVuln", "lent", "apesanteur", "fugueDef", "michaDef", "weltVuln", "prison", "hysVuln", "baiserTours", "luoE6", "avE2", "epiphanie", "embrume", "ratioMalus"]) if (g[k] > 0) n += 1;
+  for (const k of ["pela", "jq", "bsDef", "lukaVuln", "lent", "apesanteur", "fugueDef", "michaDef", "weltVuln", "prison", "hysVuln", "baiserTours", "luoE6", "avE2", "epiphanie", "embrume", "ratioMalus", "bulleVide"]) if (g[k] > 0) n += 1;
   if (g.couture === "boss") n += 1;
   for (const m of techListe(s)) if (m.n > 0) n += 1;
   if (g.dette) n += 1;
@@ -8385,7 +8421,7 @@ function dahliaSuivi(s, d) {
   d.suiviFait = true;
   const n = PJ(d, "talent.nb", 5) + (E(d, 4) ? PJ(d, "e4.nb", 5) : 0);
   for (let i = 0; i < n; i++) {
-    const c = s.choice(["boss", "L", "R"]);
+    const c = cibleAlea(s);
     const casse = c === "boss" && s.broken;
     s.hit(d, d.atk * PJ(d, "talent.mult", nv(d, 0.3, "Talent")), "fire", [[c, 1, PJ(d, "talent.robustesse", 3)]], { kind: "fua", attack: i === 0 });
     if (casse) s.pool -= NIV80 * 0.3 * (1 + d.brk) * PJ(d, "talent.valeur2", 2) * 0.5;
@@ -10027,7 +10063,12 @@ function lcPred(s, si, owner, tgt) {
     case "parFaiblesse": return Math.min(7, ELEMS7.filter((e) => s.hasWeak(tgt, e)).length);
     case "malus": return nbMalus(s) > 0 ? 1 : 0;
     case "deuxMalus": return nbMalus(s) >= 2 ? 1 : 0;
-    case "malusPose": return nbMalus(s) >= 2 && s.acteur && (s.acteur === owner || s.acteur.owner === owner) && nbMalus(s) > (s.malusDebutAction || 0) ? 1 : 0;
+    case "troisMalus": return nbMalus(s) >= 3 ? 1 : 0;
+    case "malusPose": case "malusPose2": case "malusPose3": {
+      const n = nbMalus(s);
+      if (s.acteur && (s.acteur === owner || s.acteur.owner === owner) && n > (s.malusDebutAction || 0)) poseurMalus(s, owner);
+      return (owner.buffs.plongeur || 0) > 0 && n >= (si === "malusPose3" ? 3 : si === "malusPose2" ? 2 : 0) ? 1 : 0;
+    }
     case "emprisonne": { const e = s.enc && s.enc.slot(tgt); return (e ? e.prison || (e.malus && e.malus.prison > 0) : s.g.prison > 0) ? 1 : 0; }
     case "defReduite": return defReduite(s) ? 1 : 0;
     case "faibleQuantique": return s.hasWeak(tgt, "quantum") ? 1 : 0;
@@ -11757,7 +11798,7 @@ export const TECHNIQUES = {
     u.stacks = (u.stacks || 0) + 1; } },
   aglaea: { g: "engage", prio: 84, f(s, u) {
     invoquerCostu(s, u); // texte du jeu : la technique invoque la Costumière (ATQ conjointe)
-    s.gain(u, PJ(u, "technique.energie", 30)); techDgt(s, u, PJ(u, "technique.mult", 1), "light", TOUT()); s.g.couture = s.choice(["boss", "L", "R"]); } },
+    s.gain(u, PJ(u, "technique.energie", 30)); techDgt(s, u, PJ(u, "technique.mult", 1), "light", TOUT()); s.g.couture = cibleAlea(s); } },
   archer: { g: "engage", prio: 80, f(s, u) { techDgt(s, u, PJ(u, "technique.mult", 2), "quantum", TOUT()); u.charges = (u.charges || 0) + 1; } },
   luciole: { g: "engage", prio: 80, f(s, u) {
     for (const c of tousEnnemis(s)) implanter(s, c, "fire", PJ(u, "technique.duree", 2));
@@ -11871,7 +11912,7 @@ export const TECHNIQUES = {
   herta: { g: "soutien", prio: 52, f(s, u) { techTempo(s, u, "atkPct", PJ(u, "technique.valeur", 0.4), PJ(u, "technique.duree", 3)); } },
   danheng: { g: "soutien", prio: 52, f(s, u) { techTempo(s, u, "atkPct", PJ(u, "technique.valeur", 0.4), PJ(u, "technique.duree", 3)); } },
   yanqing: { g: "soutien", prio: 50, f(s, u) { u.buffs.yqTech = PJ(u, "technique.duree", 2); } },
-  yunli: { g: "soutien", prio: 50, f(s, u) { u.techDmg = PJ(u, "technique.valeur", 0.8); yunliContre(s, u, s.choice(["boss", "L", "R"]), true); u.techDmg = 0; } }, // texte du jeu : Sens de l'éradication, DGT +80 %
+  yunli: { g: "soutien", prio: 50, f(s, u) { u.techDmg = PJ(u, "technique.valeur", 0.8); yunliContre(s, u, cibleAlea(s), true); u.techDmg = 0; } }, // texte du jeu : Sens de l'éradication, DGT +80 %
   mcharmo: { g: "soutien", prio: 48, f(s) { for (const x of s.allies) techTempo(s, x, "brkPct", 0.3, 2); } },
   gepard: { g: "soutien", prio: 46, f(s, u) { for (const x of s.allies) { x.shield = Math.max(x.shield || 0, PJ(u, "technique.valeur", 0.24) * u.df + PJ(u, "technique.valeur2", 150)); x.shGep = PJ(u, "technique.valeur", 0.24) * u.df + PJ(u, "technique.valeur2", 150); x.shFin = (x.toursJoues || 0) + PJ(u, "technique.duree", 2); } } }, // bouclier de la technique : 2 tours
   mcpreserv: { g: "soutien", prio: 44, f(s, u) { u.shield = Math.max(u.shield || 0, 0.3 * u.df + 384); } },
@@ -12249,11 +12290,15 @@ class Rencontre {
     const CAP = this.cfg.capacites || {};
     e.phases = Math.max(1, ...(e.d.competences || []).map((id) => Math.max(1, ...((CAP[id] && CAP[id].phases) || [1]))));
     // Zandar : ses deux « phases » sont des formes (évolutive / argumentative) sur une seule barre de PV,
-    // changées par le nombre d'unités générées et d'éliminations (zandarForme), pas par les PV.
+    // changées par le nombre d'unités générées et d'éliminations (zandarSuite), pas par les PV.
     const axiome = (e.d.competences || []).map((id) => CAP[id]).find((c) => c && c.nom === "Axiome Mythos");
     if (axiome) {
       const logos = (e.d.competences || []).map((id) => CAP[id]).find((c) => c && c.nom === "Logos ALG");
-      e.zandar = { seuil: (axiome.params && axiome.params[0]) || 4, seuilElim: (logos && logos.params && logos.params[1]) || 10, gen: 0, elim: 0, t: null, memVus: new Set() };
+      const p = (n) => { const x = (e.d.competences || []).map((id) => CAP[id]).find((c) => c && c.cle === n); return (x && x.params) || []; };
+      const tf = p("PassiveSkill03"), lg = (logos && logos.params) || [];
+      e.zandar = { seuil: (axiome.params && axiome.params[0]) || 4, delai: (axiome.params && axiome.params[1]) ?? 0.7, seuilElim: lg[2] || 10, pvPerdus: lg[0] ?? 0.4,
+        delais: tf.slice(1, 5).length === 4 ? tf.slice(1, 5) : [0, 0.5, 1, 1.5], parRecharge: tf[0] ?? 0.4, vuln: p("Skill16")[1] ?? 0.5, chatiment: p("Skill12")[0] ?? 0.2,
+        gen: 0, elim: 0, formes: 0, recharge: 0, morts: 0, memVus: new Set() };
       e.phases = 1;
       e.phase = 1;
     }
@@ -12338,6 +12383,7 @@ class Rencontre {
       if (e.bossData && e.bossData.membres && e.d.invocations) this.membres(e);
       if (e.d.ia === POLLUX_IA) polluxEntree(this, e);
       if (e.d.ia === GUIDE_IA) guideEntree(this, e);
+      if (e.zandar) zandarEntree(this, e);
       if (this.cfg && this.cfg.inebranlable && estBoss(e) && !e.chev) bossOmbre(this, e);
       if (globalThis.KBUF === 'alea') this.buffAleaVague();
     }
@@ -12775,7 +12821,7 @@ class Rencontre {
     philosopheMort(this, e);
     panacheMort(this, e);
     effetsMort(this, e);
-    if (!e.zandar) zandarElimination(this.s);
+    if (!e.zandar) zandarElimination(this.s, true);
     // Règle du jeu : le perso qui élimine un ennemi régénère 10 points d'énergie (Avatar_Common_Ability : Local_SPAdd, MDF_AddValue = 10).
     // Fiction pure : BattleEvent 31001, Local_SPAdd_Modify remplace cette valeur par 5 (même modificateur, Stacking « Replace »).
     const tueur = this.s.dernierAttaquant && (this.s.dernierAttaquant.mem ? this.s.dernierAttaquant.owner : this.s.dernierAttaquant);
@@ -13006,7 +13052,7 @@ class Rencontre {
  * malus sur la portée de la capacité (PORTEE_MALUS, textes du jeu), la lecture donne celui de l'ennemi en cours de calcul (s.malE) ou, sans
  * ennemi désigné, le plus long présent sur le terrain.
  */
-const MALUS_ENNEMI = ["swDef", "bugAtk", "bugDef", "bugVit", "swTous", "swRes", "fletri", "dahVuln", "anaxaDef", "rappaBrk", "murmure", "foxVuln", "mcVuln", "lent", "prison", "apesanteur", "weltVuln", "fugueDef", "pela", "jq", "jqN", "besot", "fouetAtk", "nerfs", "hysVuln", "michaDef", "guinaiE1", "bsDef", "lukaVuln", "luoE6", "avE2", "embrume", "ratioMalus", "baiserTours", "baiser", "pelaE4"];
+const MALUS_ENNEMI = ["swDef", "bugAtk", "bugDef", "bugVit", "swTous", "swRes", "fletri", "dahVuln", "anaxaDef", "rappaBrk", "murmure", "foxVuln", "mcVuln", "lent", "prison", "apesanteur", "weltVuln", "fugueDef", "pela", "jq", "jqN", "besot", "fouetAtk", "nerfs", "hysVuln", "michaDef", "guinaiE1", "bsDef", "lukaVuln", "luoE6", "avE2", "embrume", "ratioMalus", "baiserTours", "baiser", "pelaE4", "bulleVide"];
 /** Absent d'ici : tous les ennemis présents. « cible » : la cible principale ; « touches » : les ennemis touchés par la dernière attaque. */
 const PORTEE_MALUS = { bugAtk: "cible", bugDef: "cible", bugVit: "cible", swTous: "cible", swRes: "cible", lent: "cible", nerfs: "cible", fouetAtk: "cible", lukaVuln: "cible", ratioMalus: "cible", guinaiE1: "cible", baiser: "cible", baiserTours: "cible", pelaE4: "cible", avE2: "touches", bsDef: "touches", fugueDef: "touches", michaDef: "touches", anaxaDef: "touches", rappaBrk: "touches" };
 const MALUS_CUMULS = { jqN: "jq", baiser: "baiserTours" }; // nombre de cumuls : perdu avec la durée qui le porte
@@ -13827,6 +13873,7 @@ function faiblessesOmbre(enc, e) {
 }
 function vulnRencontre(enc, e) {
   let v = 0;
+  if (e.zandar) v += e.zandar.vuln * e.zandar.formes; // Formule de transfiguration : un cumul par changement de forme
   if (enc.cfg.inebranlable && estBoss(e) && e.broken) v += 1; // MCommon_SuperArmorBreak_IF : AllDamageTypeTakenRatio +100 % (StrongChallengeEX_Environment_Ability)
   if (e.ruptureSpeciale && e.broken) v += e.ruptureSpeciale.vuln;
   if (e.chev || (e.invocateur && e.invocateur.chev)) v += chevFrenesie(enc, e);
@@ -14534,55 +14581,150 @@ function etatsIARupture(e) {
 }
 
 /**
- * Zandar (Premier génie, Entéléchie), données du jeu (MonsterSkillConfig 4044010xx, BattleEvent 20024 / 20028) :
- *   - Forme évolutive : le « Système d'évolution de forme de vie mythique » (unité de l'ordre d'action) génère une
- *     créature titanique à chaque action ; après « Axiome Mythos » P1 = 4 unités générées (ou mnémesprits invoqués
- *     par l'équipe), Zandar prend la Forme argumentative (SET Méthode_de_démonstration).
- *   - Forme argumentative : des créatures de la Marée noire arrivent ; après « Logos ALG » P2 = 10 éliminations
- *     (unités de son équipe, persos à terre), il lance « Solution : Résultante du moteur premier » et revient à la
- *     Forme évolutive.
- * VIT du Système d'évolution : non lue (ZANDAR_VIT_GEN, hypothèse) ; il agit ici au tour de Zandar, à son rythme.
+ * Zandar (Premier génie, Entéléchie), d'après Config/ConfigAbility/Monster/Monster_W4_Theoroi_00_Ability.json :
+ *   - Forme évolutive (Phase1) : le Système d'évolution (BattleEvent 20024, VIT 170, entré à 70 % de son action) invoque DEUX créatures
+ *     titaniques par action, s'il reste moins de 6 unités. Chaque unité créée, mnémesprits de l'équipe compris, compte : à 4 (PassiveSkill01[0]),
+ *     Skill05 est inséré tout de suite.
+ *   - Skill05 : contrôles et Rupture levés, créatures éliminées, 4 unités de la Marée noire (délais 0 / 0,5 / 1 / 1,5 : PassiveSkill03[1..4]),
+ *     Zandar rejoue, DGT subis +50 % (DamageTakenUp, Skill16[1], cumulable et permanent), le Théorème de la Destruction (20028, VIT 210) entre.
+ *   - Forme argumentative (Phase2) : toute unité qui arrive perd 40 % de ses PV max (PassiveSkill02[0]) et chaque mort est remplacée (Phase2Summon).
+ *     À 10 morts, les deux camps confondus (PassiveSkill02[2]), Skill16 est inséré : DGT +40 % par renforcement, puis retour à la Forme évolutive et
+ *     DGT subis +50 % de plus.
+ *   - Antinomie (Reversion, Skill03 et Skill13) : l'allié agit tout de suite avec son ultime prêt, 1 tour. L'ultime lancé coûte 50 % de ses PV max
+ *     (bouclier compris) ; non lancé, l'énergie d'avant revient.
+ * Approche : la réduction de robustesse à l'arrivée (DamageStance 10, cible non précisée dans le fichier) n'est pas appliquée.
  */
-const ZANDAR_VIT_GEN = 90;
-function zandarForme(s, e, CAP) {
+const ZANDAR_VIT_EVOLUTION = 170, ZANDAR_VIT_THEOREME = 210;
+function zandarEntree(enc, e) {
   const z = e.zandar;
-  const enc = s.enc;
-  const inv = e.d.invocations || [];
-  // Mnémesprits invoqués par l'équipe : comptent comme des unités générées.
-  for (const m of s.extra || []) if (m && m.mem && m.alive && !z.memVus.has(m)) { z.memVus.add(m); if (e.phase === 1) z.gen += 1; }
-  if (z.t === null) z.t = s.t; // le Système d'évolution entre avec Zandar : 1re génération à sa 1re action
-  while (s.t >= z.t) {
-    z.t += 10000 / ZANDAR_VIT_GEN;
-    const nom = e.phase === 1 ? "Hoplite" : null;
-    const cle = e.phase === 1 ? inv.find((c) => enc.cfg.ennemis[c] && enc.cfg.ennemis[c].nom.includes(nom)) : inv.find((c) => enc.cfg.ennemis[c] && /Marée/.test(enc.cfg.ennemis[c].nom) && s.rand() < 0.5) || inv.find((c) => enc.cfg.ennemis[c] && /Marée/.test(enc.cfg.ennemis[c].nom));
-    if (cle && enc.invoquerCle(cle, e) && e.phase === 1) z.gen += 1;
-  }
-  if (e.phase === 1 && z.gen >= z.seuil) {
-    e.phase = 2;
-    z.gen = 0;
-    z.elim = 0;
-    s.say(`${e.nom} : SET Méthode_de_démonstration=Marée_noire (Forme argumentative)`);
-  }
-  if (e.phase === 2 && z.elim >= z.seuilElim) {
-    const sol = (e.d.competences || []).map((id) => CAP[id]).find((c) => c && c.cle === "Skill16");
-    if (sol) jouerCapacite(s, e, sol);
-    e.phase = 1;
-    z.elim = 0;
-    z.gen = 0;
-    s.say(`${e.nom} : Solution : Résultante du moteur premier (Forme évolutive)`);
-    return true;
-  }
-  return false;
+  const compte = { jeton: true, nom: "Système d'évolution", spd: ZANDAR_VIT_EVOLUTION, av: (z.delai * 10000) / ZANDAR_VIT_EVOLUTION, actif: () => e.alive && z.compte === compte,
+    agir: () => {
+      if (enc.champ.filter((x) => x.alive).length >= 6) return;
+      for (let i = 0; i < 2; i++) if (enc.invoquerCle((e.d.invocations || [])[0], e)) z.gen += 1;
+    } };
+  z.compte = compte;
+  enc.jetons = (enc.jetons || []).filter((j) => !j.zandar);
+  compte.zandar = true;
+  enc.jetons.push(compte);
 }
-function zandarElimination(s) {
+function zandarTempete(e, x) {
+  if (x.tempeteZ || x.invocateur !== e) return;
+  x.tempeteZ = e.zandar.chatiment;
+  x.d = { ...x.d, actions: 2 }; // Chevauche-tempête (MCommon_FastAction_Permanent) : une action de plus par tour
+}
+function zandarMaree(s, e, i, delai) {
+  const x = s.enc.invoquerCle((e.d.invocations || [])[i], e);
+  if (!x) return;
+  x.av = (delai * 10000) / x.spd;
+  x.hp = Math.max(1, x.hp - e.zandar.pvPerdus * x.max);
+  if (e.zandar.tempete) zandarTempete(e, x);
+}
+function zandarVider(s, e) {
+  for (const x of s.enc.champ) if (x.alive && x.invocateur === e) { x.alive = false; x.hp = 0; for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === x) delete s.dots[k]; }
+  s.enc.champ = s.enc.champ.filter((x) => x.alive);
+  if (s.enc.cible && !s.enc.cible.alive) s.enc.cible = null;
+}
+function zandarChange(s, e, phase) {
+  const z = e.zandar;
+  if (e.broken) { e.broken = false; e.tough = e.toughMax; }
+  e.phase = phase;
+  z.formes += 1;
+  z.gen = z.elim = z.morts = z.recharge = 0;
+  z.tempete = false;
+  if (e.iaEtat) e.iaEtat.vars.AIFlag = 1; else e.iaDepart = { ...(e.iaDepart || {}), AIFlag: 1 };
+}
+/** Insertions de Zandar, entre deux capacités : changement de forme, remplaçants de la Marée noire, Solution. */
+function zandarSuite(s) {
+  const enc = s.enc;
+  for (const e of enc.champ || []) {
+    const z = e.zandar;
+    if (!z || !e.alive || e.frais || z.enCours) continue;
+    z.enCours = true;
+    for (const m of s.extra || []) if (m && m.mem && m.alive && !z.memVus.has(m)) { z.memVus.add(m); if (e.phase === 1) z.gen += 1; }
+    if (e.phase === 1 && z.gen >= z.seuil) {
+      zandarVider(s, e);
+      zandarChange(s, e, 2);
+      for (const [i, d] of [[1, z.delais[0]], [1, z.delais[1]], [2, z.delais[2]], [1, z.delais[3]]]) zandarMaree(s, e, i, d);
+      e.av = 0;
+      const compte = { jeton: true, zandar: true, nom: "Théorème de la Destruction", spd: ZANDAR_VIT_THEOREME, av: 10000 / ZANDAR_VIT_THEOREME, actif: () => e.alive && z.compte === compte, agir: () => { z.recharge += 1; } };
+      z.compte = compte;
+      enc.jetons = (enc.jetons || []).filter((j) => !j.zandar);
+      enc.jetons.push(compte);
+      s.say(`${e.nom} : Forme argumentative (DGT subis +${Math.round(z.vuln * z.formes * 100)} %)`);
+    } else if (e.phase === 2 && z.elim >= z.seuilElim) {
+      const sol = (e.d.competences || []).map((id) => enc.cfg.capacites[id]).find((c) => c && c.cle === "Skill16");
+      if (sol) attaqueEnnemie(s, e, { ...sol, mult: (sol.mult ?? sol.params[0]) * (1 + z.parRecharge * z.recharge) });
+      zandarVider(s, e);
+      zandarChange(s, e, 1);
+      zandarEntree(enc, e);
+      s.say(`${e.nom} : Solution, Forme évolutive (DGT subis +${Math.round(z.vuln * z.formes * 100)} %)`);
+    } else if (e.phase === 2 && z.morts > 0) {
+      const n = Math.min(4, z.morts);
+      z.morts = 0;
+      for (let i = 0; i < n; i++) {
+        const hache = (e.d.invocations || [])[2];
+        const pris = enc.champ.some((x) => x.alive && x.cle === hache);
+        zandarMaree(s, e, s.rand() < 0.7 && !pris ? 2 : 1, z.delais[i % 2 ? 3 : 1]);
+      }
+    }
+    z.enCours = false;
+  }
+}
+function zandarElimination(s, ennemi = false) {
   const enc = s.enc;
   if (!enc || !enc.champ) return;
-  for (const z of enc.champ) if (z.alive && z.zandar && z.phase === 2) z.zandar.elim += 1;
+  for (const x of enc.champ) if (x.alive && x.zandar && x.phase === 2) { x.zandar.elim += 1; if (ennemi) x.zandar.morts += 1; }
+}
+/** Jauge d'ultime remplie par Antinomie : énergie, ou jauge spéciale (ModifySpecialSP au maximum). Rend un test « ultime lancé », ou null. */
+function jaugePleine(s, a) {
+  if (a.name === "acheron") { a.stacks = 9; return () => a.stacks < 9; }
+  if (a.name === "feixiao") { a.stacks = 12; return () => a.stacks < 12; }
+  if (a.name === "phainon") { a.flammes = Math.max(a.flammes || 0, 12); return () => !!a.khaslana; }
+  if (a.name === "castorice") { if (s.nw) return null; s.g.newbud = Math.max(s.g.newbud, NW_MAX); return () => !!s.nw; }
+  if (!Number.isFinite(a.energy) || !Number.isFinite(a.ecost)) return null;
+  const avant = a.energy, n = a.ecost;
+  a.energy = Math.max(avant, n);
+  const f = () => a.energy < n;
+  f.avant = avant;
+  return f;
+}
+function zandarAntinomie(s, e, c) {
+  const live = s.cibles().filter((a) => !a.mem && a.alive);
+  if (!live.length) { noterRetard(e, c); return; }
+  const l = [s.cibleBoss(live)];
+  if (c.cle === "Skill13") { const autres = live.filter((a) => a !== l[0]); if (autres.length) l.push(autres[Math.floor(s.rand() * autres.length)]); }
+  for (const a of l) {
+    e.verrou = a;
+    attaqueEnnemie(s, e, { ...c, cible: "unique", texte: "Inflige des DGT quantiques mineurs à une cible désignée." });
+    if (!a.alive || a.parti) continue;
+    const lance = jaugePleine(s, a);
+    if (a.malus) a.malus = a.malus.filter((m) => !BLOQUANTS.has(m.type)); // STAT_CTRL
+    a.av = 0;
+    if (lance) a.antinomie = { lance };
+    s.say(`Antinomie : ${a.name} agit, ultime prêt`);
+  }
+  e.verrou = null;
+}
+/** Ultime lancé sous Antinomie : −50 % des PV max, bouclier compris, sans tomber sous 1. */
+function antinomieCout(s, a) {
+  if (!a.antinomie || !a.antinomie.lance()) return;
+  a.antinomie = null;
+  if (!a.alive) return;
+  let d = 0.5 * a.max;
+  const sh = Math.min(a.shield || 0, d);
+  a.shield = (a.shield || 0) - sh;
+  d = Math.min(d - sh, a.hp - 1);
+  if (d > 0) s.lose(a, d, true);
+}
+function antinomieFin(s, a) {
+  antinomieCout(s, a);
+  if (!a.antinomie) return;
+  if (a.antinomie.lance.avant !== undefined) a.energy = a.antinomie.lance.avant; // non utilisé : ModifySPNew remet l'énergie d'avant
+  a.antinomie = null;
 }
 
 function iaDuJeu(s, e, CAP) {
   e.vengeArme = false; // la Hache corrodée agit : une autre pourra être armée
-  if (e.zandar && zandarForme(s, e, CAP)) return true; // Solution jouée : c'est son action
   const base = s.enc.cfg.ia && e.d.ia && s.enc.cfg.ia[e.d.ia];
   if (!base || e.canal || (e.bossData && e.bossData.folie)) return false;
   if (!e.iaEtat) { e.iaEtat = creerEtatIA(preparerIA(base)); if (e.iaDepart) Object.assign(e.iaEtat.vars, e.iaDepart); }
@@ -14802,6 +14944,17 @@ function jouerCapacite(s, e, c) {
       const g = Math.min(essaimP(s, e, "PassiveSkill01")[1], e.corrosion || 0);
       if (g > 0) { e.hp = Math.min(e.max, e.hp + g * e.max); e.corrosion -= g; }
       e.essaim.charge = 0; e.essaim.pret = false; e.omRetire = false;
+    }
+  }
+  if (e.zandar) {
+    if (c.cle === "Skill03" || c.cle === "Skill13") { zandarAntinomie(s, e, c); return; }
+    if (c.cle === "Skill12") { noterRetard(e, c); e.zandar.tempete = true; for (const x of s.enc.champ) if (x.alive && x !== e) zandarTempete(e, x); s.say(`${e.nom} : ${c.nom}`); return; }
+    if (c.cle === "Skill02") { // Illumination potentielle : une autre unité agit tout de suite
+      noterRetard(e, c);
+      const l = s.enc.champ.filter((x) => x.alive && x !== e && !x.illumine);
+      if (l.length) { const x = l[Math.floor(s.rand() * l.length)]; x.illumine = true; x.av = 0; }
+      s.say(`${e.nom} : ${c.nom}`);
+      return;
     }
   }
   if (c.nom === "Hyper hype" && e.fanfare && c.params.length >= 8) { noterRetard(e, c); hyperHype(s, e, c); return; }
@@ -15451,6 +15604,7 @@ function runRencontre(s, CAP, limiteAV) {
       tourEnnemi(s, u, CAP);
       if (u.px && u.px.parfum && u.alive) { const dv = u.px.s5[0] * u.vitBase; u.px.vit += dv; changerVit(u, dv); }
       if (u.alive) u.av = ((u.retardAction || 1) * 10000) / u.spd + Math.max(0, u.av);
+      if (u.alive && u.tempeteZ) u.hp = Math.max(1, u.hp - u.tempeteZ * u.max * (u.d.actions || 1)); // Châtiment de la Loi : 20 % des PV max après chaque capacité
       if (u.renfBras > 0 && u.alive && !u.renfNeuf && --u.renfBras <= 0) polluxFinRenfort(u);
       u.renfNeuf = false;
       if (u.alive && u.degel) { u.degel = false; u.av = Math.max(0, u.av - (0.5 * 10000) / u.spd); }
@@ -15461,7 +15615,8 @@ function runRencontre(s, CAP, limiteAV) {
       s.acteur = null;
       if (u.av <= 0) u.av = 10000 / u.spd;
       s.ultsPrets(); // comme après toute action
-    } else { s.tourAllie(u); s.ultsPrets(); }
+    } else { s.tourAllie(u); s.ultsPrets(); if (u.antinomie) antinomieFin(s, u); }
+    for (const a of s.allies) if (a.antinomie) antinomieCout(s, a);
     for (const x of enc.champ) if (x.px && x.alive && x.px.brise) guideBrise(s, x);
     for (const x of enc.champ) if (x.px && x.alive && x.px.pret && !x.broken) polluxCharge(s, x);
     // Contre-attaques différées (Contre de couple du Serpentes volans) et placement après Incubation.

@@ -266,6 +266,9 @@ if (t23006) {
 /* Le combat n'est pas terminé : après la compétence du porteur, DGT + au prochain allié à agir, 1 tour (MEquip_23003_Sub). */
 const t23003 = CONES.find((c) => c.idJeu === "23003");
 if (t23003 && !(t23003.effets || []).some((e) => e.t === "dmgAllieSuivant")) t23003.effets = [...(t23003.effets || []), { t: "dmgAllieSuivant", v: [0.3, 0.35, 0.4, 0.45, 0.5] }];
+/* Le long de la rive : la Bulle du vide est un malus posé à chaque attaque (MEquip_23024_Main) : Rêve flétri d'Achéron, Exploratrice des abîmes. */
+const t23024 = CONES.find((c) => c.idJeu === "23024");
+if (t23024 && !(t23024.effets || []).some((e) => e.t === "bulleVide")) t23024.effets = [...(t23024.effets || []), { t: "bulleVide", v: [1, 1, 1, 1, 1] }];
 /* Lumières nocturnes (Robin) : recharge par attaque alliée (5 cumuls, perdus à l'ultime) ; ATQ et DGT d'équipe posés par l'ultime. */
 const t23026 = CONES.find((c) => c.idJeu === "23026");
 if (t23026) {
