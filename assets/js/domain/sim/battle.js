@@ -256,16 +256,18 @@ export class Battle {
    * possible, et les DPS passent d'abord quand les points manquent.
    */
   peutPC(reserve = 0) {
-    if (this.sp < 1) return false;
+    const gratuit = !!this.acteur && COMP_GRATUITE.has(this.acteur.name);
+    if (this.sp < 1 && !gratuit) return false;
     if (this.enc) {
       // Auto-combat du jeu (Global_FactorGroups, DefaultBPSkill_PreCheck) : pas de réserve pour les DPS. Seule retenue : avec un soigneur dans
       // l'équipe et un allié sous 50 % de PV, les autres gardent le dernier point de compétence (sauf étiquette IgnoreBPFail : Luciole, Sparxie).
       const a = this.acteur;
       if (a && reservePC(this, a)) return false;
+      if (a && CHOIX_AUTO[a.name] && this.enc.prefereNormale && this.enc.prefereNormale(a)) return false;
       if (this.sp >= 2 || !a || SOIGNEURS_AUTO.has(a.name) || a.name === "luciole" || a.name === "sparxie") return true;
       return !this.allies.some((x) => x.alive && SOIGNEURS_AUTO.has(x.name)) || this.allies.every((x) => !x.alive || x.hp >= 0.5 * x.max);
     }
-    if (!reserve) return true;
+    if (!reserve || gratuit) return true;
     const u = this.acteur;
     if (!u || u.mem || !this.allies.includes(u)) return this.sp >= 1 + reserve;
     const horizon = 10000 / Math.max(1, u.spd); // jusqu'à son prochain tour
@@ -279,6 +281,7 @@ export class Battle {
   }
 
   depensePC(frisson = false) {
+    if (!frisson && this.acteur && COMP_GRATUITE.has(this.acteur.name)) return; // compétence sans coût (AvatarSkillConfig, BPNeed)
     this.pcAction = true;
     dhilExCompte(this); // Dan Heng • IL, Ex : chaque PC consommé par un allié compte pour l'ATQ de suivi (tous les 5)
     const sw = this.get("sw999");
@@ -11803,6 +11806,29 @@ function benedictionCycle(s) {
 const CHAMP_MAX = 5;
 /** Étiquette d'IA « BPHealingSkill » (ConfigCharacter/Avatar, AITagList). */
 const SOIGNEURS_AUTO = new Set(["march7p", "natasha", "lynx", "luocha", "bailu", "huohuo", "yunli", "lingsha", "gallagher", "hyacine", "mcpreserv"]);
+/** Compétences qui ne coûtent aucun point de compétence (AvatarSkillConfig, BPNeed absent ou -1) : 140702 / 140709, 140402 / 140409, 141302, 100802. */
+const COMP_GRATUITE = new Set(["castorice", "mydei", "nocterna", "arlan"]);
+/**
+ * Auto-combat : attaque normale ou compétence ? Le jeu compare la note des deux (ComplexSkillAIPreCheck de chaque Avatar_*_ComplexSkillAI).
+ * Ici, les personnages sans étiquette BPSkillPriority (celle-ci donne 99 999 à la compétence) dont les notes ne dépendent que de groupes communs.
+ * n / c : poids de la normale / de la compétence ; base (BaseWeight = 100), pv, faible, voisins (cf. cibleAuto), pc (AddNP_Common_BPSkill :
+ * 50 / 100 / 200 / 500 à 1 / 2 / 3 / 4 PC) ; min : seuil propre (Bronya, Jiaoqiu, Pela, Pionnier Allégresse).
+ */
+const CHOIX_AUTO = {
+  blackswan: { n: { base: 1 }, c: { base: 0.5, pc: 0.55 } }, // + 20 au plus (DebuffDefenceDownCount) : ne change pas le choix (97,5 < 100 à 1 PC)
+  himeko: { n: { base: 0.3, pv: 0.4, faible: 0.3 }, c: { faible: 0.2, voisins: 0.6, pc: 0.2 } },
+  serval: { n: { base: 0.3, pv: 0.4, faible: 0.3 }, c: { faible: 0.2, voisins: 0.6, pc: 0.2 } },
+  mcdestru: { n: { base: 0.4, pv: 0.3, faible: 0.3 }, c: { pv: 0.1, faible: 0.1, voisins: 0.6, pc: 0.2 } },
+  guinaifen: { n: { base: 0.2, pv: 0.5, faible: 0.3 }, c: { base: 0.3, voisins: 0.5, pc: 0.3 } },
+  xueyi: { n: { base: 0.3, pv: 0.4, faible: 0.3 }, c: { base: 0.2, pv: 0.1, voisins: 0.5, pc: 0.2 } },
+  cipher: { n: { base: 0.5, pv: 0.35 }, c: { pc: 0.2 } },
+  topaz: { n: { base: 0.6, pv: 0.4 }, c: { pc: 0.8, faible: 0.2 } },
+  herta: { n: { pv: 1 }, c: { base: 0.7, pc: 0.2 } },
+  sampo: { n: { base: 0.25, pv: 0.45, faible: 0.3 }, c: { base: 0.5, pv: 0.1, faible: 0.1, pc: 0.3 } },
+  bronya: { min: 2 },
+  jiaoqiu: { min: 3 },
+  mcelation: { min: 2 },
+};
 const RANG_FORCE = { Minion: 1, MinionLv2: 2, Elite: 3, LittleBoss: 4, BigBoss: 5 }; // rangs de MonsterTemplateConfig, dans l'ordre (GetStrengthLevel)
 let encId = 0;
 
@@ -12128,6 +12154,13 @@ class Rencontre {
     if (!t) return;
     const p = (t.comp && this.s.peutPC && this.s.peutPC() ? t.comp : null) || t.normale || t.comp;
     if (!p) return;
+    const { mieux } = this.noteCible(u, p);
+    if (mieux && this.chevBoss) this.cibleChev = mieux;
+    if (mieux) this.cible = mieux;
+  }
+
+  /** Meilleure cible et sa note pour des poids donnés (voir cibleAuto). */
+  noteCible(u, p) {
     const v = this.vivants();
     let mieux = null, max = -Infinity;
     v.forEach((e, i) => {
@@ -12139,8 +12172,17 @@ class Rencontre {
         + (p.voisins || 0) * (v[i - 1] && v[i + 1] ? 100 : 10) + (p.fort || 0) * 100 * rang;
       if (note > max) { max = note; mieux = e; }
     });
-    if (mieux && this.chevBoss) this.cibleChev = mieux;
-    if (mieux) this.cible = mieux;
+    return { mieux, max };
+  }
+
+  /** L'auto-combat préfère-t-il l'attaque normale à la compétence ? (CHOIX_AUTO) */
+  prefereNormale(u) {
+    const p = CHOIX_AUTO[u.name], pc = this.s.sp;
+    if (p.min) return pc < p.min;
+    const bp = pc >= 4 ? 500 : [0, 50, 100, 200][Math.max(0, Math.floor(pc))];
+    const n = 100 * (p.n.base || 0) + Math.max(0, this.noteCible(u, p.n).max);
+    const c = 100 * (p.c.base || 0) + (p.c.pc || 0) * bp + Math.max(0, this.noteCible(u, p.c).max);
+    return n > c;
   }
 
   /** Ennemi d'un emplacement (« boss », « L », « R ») ou ennemi donné directement. */

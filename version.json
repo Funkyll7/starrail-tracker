@@ -1,10 +1,17 @@
 {
-  "version": "1.150.0",
+  "version": "1.151.0",
   "date": "2026-12-23",
   "notes": [
-    "Mémoire du chaos et Arbitrage : plus aucun multiplicateur de dégâts"
+    "Castorice, Mydei, Nocterna et Arlan : compétence gratuite ; Fiction pure sans multiplicateur"
   ],
   "historique": [
+    {
+      "version": "1.151.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Castorice, Mydei, Nocterna et Arlan : compétence gratuite ; Fiction pure sans multiplicateur"
+      ]
+    },
     {
       "version": "1.150.0",
       "date": "2026-12-23",

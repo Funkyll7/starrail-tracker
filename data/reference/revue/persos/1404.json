@@ -73,7 +73,8 @@
           "defaut": 20,
           "unite": "robustesse"
         }
-      ]
+      ],
+      "note": "1.151.0 : ne coûte aucun point de compétence (AvatarSkillConfig, BPNeed absent ou -1), utilisable à 0 PC (COMP_GRATUITE)."
     },
     {
       "cle": "ult",

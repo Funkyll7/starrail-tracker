@@ -41,7 +41,7 @@
       "jeu": "Consomme 10 % des PV actuels, invoque Nox (ou le soigne de 50 % de ses PV max), DGT CRIT des mnémesprits +24 % de ceux de Nocterna pendant 2 tours, +2 Vestiges (+12 en Énigme sibylline). Énergie 30.",
       "sim": "battle.js KITS.nocterna / KITS.nox.turn : lose PJ(comp.pv, 10 %), noxInvoque (soin PJ(comp.soin, 50 %)), g.nocMemoCd = PJ(comp.duree, 2), Vestiges PJ(comp.vestiges, 2) (+ PJ(comp.vestiges2, 12) en Énigme), énergie PJ(comp.energie, 30) ; DGT CRIT dans hit : PJ(comp.valeur, nv 0.24) × DGT CRIT de Nocterna.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-15 : le pourcentage de DGT CRIT ne montait pas avec le niveau de la compétence (24 % fixe).",
+      "note": "Corrigé le 2026-12-15 : le pourcentage de DGT CRIT ne montait pas avec le niveau de la compétence (24 % fixe). 1.151.0 : ne coûte aucun point de compétence (AvatarSkillConfig, BPNeed absent ou -1), utilisable à 0 PC (COMP_GRATUITE).",
       "source": "AvatarSkillConfig 141302 (SPBase 30)",
       "params": [
         {

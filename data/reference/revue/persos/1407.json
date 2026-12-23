@@ -10,7 +10,7 @@
       "groupe": "Compétences",
       "titre": "ATQ normale — Oscillations de la mer du néant",
       "jeu": "Inflige des DGT quantiques égaux à 50 % des PV max de Castorice à un ennemi (niveau 6/6). Énergie : aucune (pas de barre d'énergie). Robustesse retirée : 10. Rapporte 1 point de compétence.",
-      "sim": "battle.js KITS.castorice.turn : utilisée seulement quand il n'y a plus de point de compétence. hit(PV max × 0,5 (nv « Normal »), quantique, 1 cible, robustesse 10), puis gagnePC(). Cible : l'ennemi R tant qu'il n'est pas en Rupture, sinon le boss.",
+      "sim": "battle.js KITS.castorice.turn : jamais utilisée en auto-combat, sauf dernier PC gardé pour un soigneur (compétence gratuite). hit(PV max × 0,5 (nv « Normal »), quantique, 1 cible, robustesse 10), puis gagnePC(). Cible : l'ennemi R tant qu'il n'est pas en Rupture, sinon le boss.",
       "statut": "exact",
       "note": "Le choix de la cible (R puis boss) est une règle du simulateur.",
       "source": "texte du jeu + AvatarSkillConfig 140701",
@@ -30,7 +30,7 @@
       "jeu": "Consomme 30 % des PV actuels de tous les alliés. Inflige des DGT quantiques égaux à 50 % des PV max de Castorice à la cible et 30 % de ses PV max aux cibles adjacentes. Si les PV sont insuffisants, ils tombent à 1. Remplacée par Étreinte du dragon funeste quand Aile du néant est présent. Robustesse : 20 sur la cible, 10 sur les adjacents. Coûte 1 point de compétence, pas d'énergie.",
       "sim": "KITS.castorice.turn, branche sans Aile du néant : depensePC(), lose(x, PV actuels × 0,3, consommation) pour tous les alliés (Castorice comprise). hit(PV max × 0,5, robustesse 20) sur la cible (R ou boss) et × 0,6 (= 30 %/50 %) sur les deux autres emplacements, robustesse 10.",
       "statut": "approche",
-      "note": "Le simulateur frappe toujours les 2 autres emplacements comme « adjacents ». Dans le jeu, un ennemi au bord n'a qu'un voisin. Les PV perdus alimentent Nouvelle pousse (talent), voir plus bas.",
+      "note": "Le simulateur frappe toujours les 2 autres emplacements comme « adjacents ». Dans le jeu, un ennemi au bord n'a qu'un voisin. Les PV perdus alimentent Nouvelle pousse (talent), voir plus bas. 1.151.0 : ne coûte aucun point de compétence (AvatarSkillConfig, BPNeed absent ou -1), utilisable à 0 PC (COMP_GRATUITE).",
       "source": "texte du jeu",
       "params": [
         {
@@ -80,7 +80,8 @@
           "defaut": 0.4,
           "unite": "× PV actuels"
         }
-      ]
+      ],
+      "note": "1.151.0 : ne coûte aucun point de compétence (AvatarSkillConfig, BPNeed absent ou -1), utilisable à 0 PC (COMP_GRATUITE)."
     },
     {
       "cle": "ult",

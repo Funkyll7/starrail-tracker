@@ -251,4 +251,16 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(a.malus.length === 1 && a.malus[0].type === "forteReverb" && allieBloque(a) && Math.abs(a.av - 70) < 1e-9, "Forte réverbération : action retardée de 70 %, ultime bloqué");
   verif(e.verrou === a && e.iaMods.size === 1, "Mandat spirituel : l'Envoyée verrouille la cible");
 }
+{
+  // Points de compétence en auto-combat : compétences gratuites (BPNeed -1) et notes comparées (ComplexSkillAIPreCheck).
+  const s = (nom, sp) => Object.assign(Object.create(Battle.prototype), { sp, spMax: 5, allies: [], g: {}, get: () => null, has: () => false, hasWeak: () => false, rinPC() {}, acteur: { name: nom, alive: true } });
+  const enc = { prefereNormale: Rencontre.prototype.prefereNormale, noteCible: Rencontre.prototype.noteCible, vivants: () => [{ hp: 100, max: 100, d: { rang: "BigBoss" } }] };
+  const peut = (nom, sp) => { const b = s(nom, sp); b.enc = { ...enc, s: b }; return b.peutPC(); };
+  verif(["castorice", "mydei", "nocterna", "arlan"].every((n) => peut(n, 0)), "Compétence gratuite : utilisable à 0 PC");
+  const b = s("castorice", 3);
+  b.depensePC();
+  verif(b.sp === 3, "Castorice : la compétence ne consomme aucun PC");
+  verif(!peut("blackswan", 1) && peut("blackswan", 2), "Cygne noir : compétence à partir de 2 PC (77,5 / 105 contre 100)");
+  verif(!peut("bronya", 1) && peut("bronya", 2) && !peut("jiaoqiu", 2) && peut("jiaoqiu", 3) && peut("kafka", 1), "Bronya 2 PC, Jiaoqiu 3 PC, Kafka dès 1 PC (BPSkillPriority)");
+}
 if (ko) process.exit(1);

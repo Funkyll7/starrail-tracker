@@ -42,7 +42,7 @@
       "jeu": "Consomme 15 % des PV max d'Arlan (ses PV tombent à 1 au plus bas) pour infliger 240 % de l'ATQ en DGT de foudre (264 % avec E3) à un ennemi. Coûte 1 PC, énergie +30, robustesse 20 (60 en affichage du jeu).",
       "sim": "turn : dépense 1 PC, s.lose(a, max × nv(a, 0.15, \"BPSkill\"), true) (plancher 1 PV, remplit la bulle comme Castorice), puis coup nv(a, 2.4, \"BPSkill\"), robustesse 20, dmg_bonus = talent + 10 % (E1, si PV <= 50 %). Énergie +30.",
       "statut": "exact",
-      "note": "La perte de PV est faite avant le coup : le bonus du talent tient compte des PV déjà perdus par la compétence.",
+      "note": "La perte de PV est faite avant le coup : le bonus du talent tient compte des PV déjà perdus par la compétence. 1.151.0 : ne coûte aucun point de compétence (AvatarSkillConfig, BPNeed absent ou -1), utilisable à 0 PC (COMP_GRATUITE).",
       "source": "AvatarSkillConfig 100802 (params [0.15, 2.4], SPBase 30)",
       "params": [
         {

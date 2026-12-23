@@ -2272,6 +2272,14 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Garde-fou 1.149.0**, points vérifiés : ultime de Castorice 16 AV après une Forte réverbération = Pare-feu de Louve d'argent, qui dissipe le contrôle une fois par vague ; second Netherwing juste après une Rupture = conforme (le texte ne bloque que le gain « via son talent »).
 - Encore ouvert : Dimanche au Guide (2 676 pour 2 368), première Rupture du Chevalier (236-334 AV pour ~490), Achéron en Fiction (27 749 pour 30 120).
 
+### 1.151.0 — Compétences gratuites, choix de l'auto-combat, Fiction sans multiplicateur (2026-12-23)
+- **Compétences sans coût** (`AvatarSkillConfig`, `BPNeed` absent ou -1) : Castorice (140702, 140709), Mydei (140402), Nocterna (141302), Arlan (100802). La sim leur retirait 1 PC à chaque fois et les faisait passer à l'attaque normale à 0 PC (`COMP_GRATUITE`).
+- **Attaque normale ou compétence** : l'auto-combat compare les notes `ComplexSkillAIPreCheck` (`CHOIX_AUTO`, `prefereNormale`) : Cygne noir et Bronya à partir de 2 PC, Jiaoqiu 3, Pionnier Allégresse 2, Cipher 4 ; Himeko, Serval, Topaz, Guinaifen, Xueyi, Herta, Sampo, Pionnier Destruction selon la cible. L'étiquette `BPSkillPriority` (Kafka, Phaénon, Castorice, Achéron, Feixiao…) donne 99 999 à la compétence : elle passe toujours. Approche : la valeur de l'étiquette n'est pas lisible, supposée 1.
+- **Écarté** : la règle des deux voisins pour Castorice (elle porte `BPSkillPriority`) ; `Castorice_00_BpSkillTeamHPCheck` (définie, jamais utilisée).
+- **Non tranché** : Dimanche à 1 PC sans Béatifié (`Mul_Sunday_10_CheckBPSkill` donne 0, mais `BPSkillPriority` passe peut-être avant). Pela : seuil de 4 PC sauf si l'ennemi a un bonus, non codé. Le Dahlia : étiquette posée selon sa zone, non codé.
+- **Fiction 1,1 → 1 : plus aucun mode n'a de multiplicateur.** Castorice 18 921 → 20 458 (18 400-24 000) pour 21 520. Achéron 27 749 pour 30 120 : le joueur visait le score maximal sans soigneur (confirmé le 2026-12-23), donc à comparer au haut de la distribution ; ses morts sont normales.
+- **Le Guide devient plus rapide** : Tribbie 2 866 → 2 905 (2 809-2 995), Dimanche 2 676 → 2 771 (1 755-2 834). Règle gardée car elle vient du jeu ; l'erreur est dans le combat du Guide.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

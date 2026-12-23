@@ -6,7 +6,7 @@
  "parMode": {
   "ombre": 1.0,
   "chaos": 1,
-  "fiction": 1.1,
+  "fiction": 1,
   "arbitrage": 1
  },
  "historique": [
@@ -393,6 +393,11 @@
    "date": "2026-12-23",
    "mode": "chaos",
    "constat": "1.150.0 : multiplicateurs du Chaos (1,1) et de l'Arbitrage (1,15) ramenés à 1. F = 1, 200 combats : Chaos 1036 Phaénon 7 (7-8) pour 7, Kafka 3 (3-4) pour 3 sur la vidéo ; Arbitrage 11 Cavalier II 5 pour 5 (équipe lue sur HoYoLAB : Hysilens, Kafka, Cygne noir, Gallagher), Cavalier III gagné dans la limite à 43 % (réel : gagné en 6 cycles), Roi juste. Reste la Fiction, 1,1."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "fiction",
+   "constat": "1.151.0 : compétences gratuites (BPNeed -1 : Castorice, Mydei, Nocterna, Arlan) et choix normale / compétence de l'auto-combat. Fiction ramenée de 1,1 à 1 : plus aucun mode n'a de multiplicateur. F = 1, 200 combats : Castorice 20 458 (18 400-24 000) pour 21 520 ; Achéron 27 749 (27 005-29 110) pour 30 120, score que le joueur a cherché à maximiser sans soigneur ; Guide avec Tribbie 2 905 (2 809-2 995) pour 2 849 / 2 745, avec Dimanche 2 771 (1 755-2 834) pour 2 368 : trop rapide, défaut du Guide encore inconnu. Chaos et Arbitrage inchangés."
   }
  ],
  "runsReelles": [
