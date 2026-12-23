@@ -2009,6 +2009,12 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
   Contrôle par l'agent garde-fou : le Cocon lunaire sans Castorice dans l'équipe est juste (texte du jeu : il suffit de l'avoir obtenue).
   Non repris : +1 Rêve flétri quand une Rupture seule pose un malus.
 
+- **2026-12-23 (1.115.0 — Castorice : soins et Nouvelle pousse)** — Fiction à F = 1 : 69 000 → 73 842 points (48 graines ; réel 91 640), Castorice 9 343 → 14 185 (réel 21 520) ; facteur 1,8 → 1,5.
+  **Trace « Marée noire confinée »** : la sim ne convertissait que les PV rendus ; le texte et `PointB1_HealTaxesListen` prennent la valeur du soin, 12 % du maximum au plus par allié et par action (avant : 12 % par soin).
+  **Auto-combat** : Castorice porte l'étiquette `OverHeal`, les soigneurs `BPHealingSkill` ; dès 2 points de compétence, équipe à 50 % de PV ou plus, ils la soignent (`soinExcedent` : Luocha, Gallagher, Bailu, Natasha, Lynx, Huohuo). Lingsha et Hyacine portent aussi l'étiquette mais ne sont pas encore traitées.
+  **À confirmer en jeu** : un soin sur Castorice à PV pleins fait-il monter sa jauge ? Aucune source trouvée ne le teste ; déduction seulement.
+  Garde-fou sur la 1.114.1 : aucune régression ; la vague 3 d'Achéron reste bloquée, et le Chevalier perd ses PV trop vite dès 159 AV.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

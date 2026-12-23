@@ -1,10 +1,17 @@
 {
-  "version": "1.114.1",
+  "version": "1.115.0",
   "date": "2026-12-23",
   "notes": [
-    "Achéron : Rêve flétri gagné comme dans les fichiers du jeu (états d'Hysilens, excédent rendu après l'ultime) ; Faiblesses implantées qui expirent ; zones de Himeko, Serval, Sampo, Hook et Guinaifen sur tous les ennemis"
+    "Castorice : la valeur entière des soins (excédent compris) donne de la Nouvelle pousse, et les soigneurs la soignent en auto dès 2 points de compétence, comme dans le jeu ; Fiction pure : multiplicateur 1,8 → 1,5"
   ],
   "historique": [
+    {
+      "version": "1.115.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Castorice : la valeur entière des soins (excédent compris) donne de la Nouvelle pousse, et les soigneurs la soignent en auto dès 2 points de compétence, comme dans le jeu ; Fiction pure : multiplicateur 1,8 → 1,5"
+      ]
+    },
     {
       "version": "1.114.1",
       "date": "2026-12-23",

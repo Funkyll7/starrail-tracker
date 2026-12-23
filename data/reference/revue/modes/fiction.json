@@ -244,6 +244,15 @@
    "sim": "Encounter.cibleAuto au début du tour de chaque allié (poids dans ia.json « _cibles »). Les facteurs propres à certains personnages ne sont pas repris ; la compétence est supposée utilisée s'il reste un point de compétence.",
    "statut": "approche",
    "source": "Config/ConfigAI/ComplexSkillAIGlobalGroup (Global_FactorGroups + Avatar/*)"
+  },
+  {
+   "cle": "soin-excedent",
+   "groupe": "Auto-combat",
+   "titre": "Castorice : soins et Nouvelle pousse",
+   "jeu": "100 % de la valeur des soins reçus devient de la Nouvelle pousse, 12 % du maximum au plus par allié et par action. En auto, avec 2 points de compétence ou plus et tous les alliés à 50 % des PV ou plus, un soigneur utilise sa compétence sur Castorice (étiquettes OverHeal et BPHealingSkill).",
+   "sim": "CORRIGÉ en 1.115.0 : seuls les PV réellement rendus comptaient, et les soigneurs attaquaient. Que l'excédent compte est déduit de l'étiquette « OverHeal » et du texte ; aucune source ne le teste explicitement.",
+   "statut": "approche",
+   "source": "Avatar_Castorice_00_Ability (PointB1_HealTaxesListen), Global_FactorGroups (DefaultBPSkill), ConfigCharacter/Avatar AITagList"
   }
  ]
 }

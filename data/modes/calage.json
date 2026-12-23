@@ -6,7 +6,7 @@
  "parMode": {
   "ombre": 1.0,
   "chaos": 1.2,
-  "fiction": 1.8,
+  "fiction": 1.5,
   "arbitrage": 1.5
  },
  "historique": [
@@ -166,6 +166,18 @@
    "mode": "fiction",
    "constat": "1.114.1, F = 1, 48 graines, compte du joueur : 69 000 (9 343 / 24 213 / 35 444) pour 91 640 (21 520 / 30 120 / 40 000). À 1,8 (12 graines) : 89 333. Le Rêve flétri d'Achéron suit les fichiers (6 ultimes au lieu de 3 sur un journal), mais le score ne monte presque pas : la vague 3 n'avance pas. Autres modes inchangés.",
    "reste": "Écart de dégâts ou d'actions toujours inexpliqué."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "fiction",
+   "constat": "1.115.0, F = 1, 48 graines, compte du joueur : 73 842 (14 185 / 24 213 / 35 444) pour 91 640 (21 520 / 30 120 / 40 000). À 1,5 (12 graines) : 90 351 (23 749 / 26 602 / 40 000) ; à 1,8 : 91 354. Autres modes inchangés, sauf Ombre nœud 2 (2 654 et 2 731, modèle à part).",
+   "avant": {
+    "fiction": 1.8
+   },
+   "apres": {
+    "fiction": 1.5
+   },
+   "reste": "À 1,5 Castorice est un peu trop haute et Achéron trop basse : l'écart restant n'est pas uniforme."
   }
  ],
  "runsReelles": [

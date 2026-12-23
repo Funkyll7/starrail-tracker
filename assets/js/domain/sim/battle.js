@@ -775,14 +775,21 @@ export class Battle {
       a.over -= c;
       amt -= c;
     }
+    const recu = amt; // valeur du soin, excédent compris
     const h = Math.min(amt, a.max - a.hp);
     a.hp += h;
     if (h > 0 && a.name === "mydei" && E(a, 2) && !a.sansCharge) { // E2 (texte du jeu) : 40 % des soins reçus convertis en charge, 40 points au plus par action
       const conv = Math.min(PJ(a, "e2.valeur", 0.4) * ((100 * h) / a.max), PJ(a, "e2.max", 40) - (a.e2Conv || 0));
       if (conv > 0) { a.e2Conv = (a.e2Conv || 0) + conv; mydeiCharge(this, a, conv); }
     }
-    if (h > 0 && this.has("castorice") && T(this.get("castorice"), 1)) { // trace « Marée noire confinée »
-      const conv = Math.min(h, 4080);
+    const cas = recu > 0 && a !== this.nw ? this.get("castorice") : null;
+    if (cas && T(cas, 1)) {
+      // Trace « Marée noire confinée » (MAvatar_Castorice_00_PointB1_HealTaxesListen) : 100 % de la valeur du soin, 12 % du maximum de
+      // Nouvelle pousse au plus par allié ; le total de chacun est remis à zéro après chaque capacité (compétence ou capacité insérée).
+      const cle = `${this.nActions || 0}|${this.attacks}`;
+      if (a.pousseCle !== cle) { a.pousseCle = cle; a.pousseSoin = 0; }
+      const conv = Math.max(0, Math.min(recu * PJ(cas, "a2.valeur", 1), PJ(cas, "a2.valeur2", 0.12) * NW_MAX - a.pousseSoin));
+      a.pousseSoin += conv;
       if (this.nw) this.nw.hp = Math.min(NW_MAX, this.nw.hp + conv);
       else this.g.newbud = Math.min(nwPlafond(this), this.g.newbud + conv);
     }
@@ -3352,9 +3359,10 @@ KITS.luocha = {
   ult: luochaUlt,
   turn(s, a) {
     luochaUlt(s, a);
-    const low = plusBas(s);
+    const excedent = soinExcedent(s);
+    const low = excedent || plusBas(s);
     // texte du jeu : seul le déclenchement AUTOMATIQUE a 2 tours de recharge (cdAuto) ; la compétence manuelle n'en a pas.
-    if (((low.hp - low.over) / low.max < 0.5 || low.over > 0) && s.peutPC(reserveSoin(low))) {
+    if ((excedent || (low.hp - low.over) / low.max < 0.5 || low.over > 0) && (excedent || s.peutPC(reserveSoin(low)))) {
       s.depensePC();
       luoSoin(s, a, low, false);
       s.gain(a, PJ(a, "comp.energie", 30));
@@ -3516,8 +3524,9 @@ KITS.gallagher = {
   ult: galUlt,
   turn(s, a) {
     galUlt(s, a);
-    const low = plusBas(s);
-    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(reserveSoin(low))) {
+    const excedent = soinExcedent(s);
+    const low = excedent || plusBas(s);
+    if ((excedent || (low.hp - low.over) / low.max < 0.6 || low.over > 0) && (excedent || s.peutPC(reserveSoin(low)))) {
       s.depensePC();
       s.heal(low, PJ(a, "comp.valeur", nv(a, 1600, "BPSkill")) * (1 + a.healB));
       s.cibler(a, [low], true);
@@ -4053,6 +4062,15 @@ KITS.kafka = {
  * Trace : DGT de tous les alliés +60 % de ses chances d'app. (max 72 %).
  */
 /** Soigneur : sous 50 % de PV, le soin passe avant les DPS (urgence : pas de réserve de PC). */
+/**
+ * Auto-combat avec Castorice (Global_FactorGroups, DefaultBPSkill) : elle porte l'étiquette « OverHeal » si sa trace « Marée noire confinée » est
+ * active. Un soigneur étiqueté « BPHealingSkill » (Luocha, Gallagher, Bailu, Natasha, Lynx, Huohuo…) utilise alors sa compétence sur elle dès
+ * 2 points de compétence, tant que tous les alliés ont 50 % de leurs PV ou plus.
+ */
+function soinExcedent(s) {
+  const c = s.enc && s.sp >= 2 ? s.get("castorice") : null;
+  return c && c.alive && T(c, 1) && s.allies.every((x) => !x.alive || x.hp >= 0.5 * x.max) ? c : null;
+}
 function reserveSoin(low) {
   return low && (low.hp - (low.over || 0)) / low.max < 0.5 ? 0 : 1;
 }
@@ -5113,8 +5131,9 @@ KITS.bailu = {
       if (x.revig === 0 && E(a, 1) && x.hp >= x.max) s.gain(x, PJ(a, "e1.energie", 8));
     }
     bailuUlt(s, a);
-    const low = plusBas(s);
-    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(reserveSoin(low))) {
+    const excedent = soinExcedent(s);
+    const low = excedent || plusBas(s);
+    if ((excedent || (low.hp - low.over) / low.max < 0.6 || low.over > 0) && (excedent || s.peutPC(reserveSoin(low)))) {
       s.depensePC();
       let f = 1;
       const soignes = [low];
@@ -5340,8 +5359,9 @@ KITS.natasha = {
   ult: natUlt,
   turn(s, a) {
     natUlt(s, a);
-    const low = plusBas(s);
-    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(reserveSoin(low))) {
+    const excedent = soinExcedent(s);
+    const low = excedent || plusBas(s);
+    if ((excedent || (low.hp - low.over) / low.max < 0.6 || low.over > 0) && (excedent || s.peutPC(reserveSoin(low)))) {
       s.depensePC();
       natSoin(s, a, low, PJ(a, "comp.valeur", nv(a, 0.105, "BPSkill")), PJ(a, "comp.valeur2", nv(a, 280, "BPSkill")));
       if (T(a, 1)) s.dissiper(low); // « Apaisement »
@@ -5681,8 +5701,9 @@ KITS.lynx = {
       x.instinct = 0;
     }
     lynxUlt(s, a);
-    const low = plusBas(s);
-    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0) && s.peutPC(reserveSoin(low))) {
+    const excedent = soinExcedent(s);
+    const low = excedent || plusBas(s);
+    if ((excedent || (low.hp - low.over) / low.max < 0.6 || low.over > 0) && (excedent || s.peutPC(reserveSoin(low)))) {
       s.depensePC();
       if (!low.instinct) {
         low.instinct = a.max * (PJ(a, "comp.valeur", nv(a, 0.075, "BPSkill")) + (E(a, 6) ? PJ(a, "e6.valeur", 0.06) : 0)) + PJ(a, "comp.valeur2", nv(a, 200, "BPSkill"));
@@ -7026,8 +7047,9 @@ KITS.huohuo = {
     if (a.divine > 0) a.divine -= 1;
     if (!(a.divine > 0)) huoVit(s, a, false);
     huoUlt(s, a);
-    const low = plusBas(s);
-    if (((low.hp - low.over) / low.max < 0.6 || low.over > 0 || !(a.divine > 0)) && s.peutPC(reserveSoin(low))) {
+    const excedent = soinExcedent(s);
+    const low = excedent || plusBas(s);
+    if ((excedent || (low.hp - low.over) / low.max < 0.6 || low.over > 0 || !(a.divine > 0)) && (excedent || s.peutPC(reserveSoin(low)))) {
       s.depensePC();
       const r = a.renforce;
       huoSoin(s, a, low, PJ(a, "comp.mult", r ? nv(a, 0.24, "BPSkill") : nv(a, 0.21, "BPSkill")), PJ(a, "comp.valeur", r ? nv(a, 640, "BPSkill") : nv(a, 560, "BPSkill")));
