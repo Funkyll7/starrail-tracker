@@ -2189,6 +2189,13 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Kafka au Chaos n'est plus un écart** : la vidéo du joueur (1.61.3, 1.61.4) montre 3 cycles (vague 1 ≈ 150-160 AV, vague 2 ≈ 320) ; la sim en fait 3 (162 et 346 en médiane, 30 combats). Le « 2 » est le record du nœud.
 - **Critère** : un record se compare au haut de la distribution (part des combats qui l'atteignent), pas à la médiane. Pour la Fiction pure, savoir si le score est un record et en combien d'essais reste à demander au joueur.
 
+### Chevalier d'argent : recherche sur la première Rupture (2026-12-23, moteur 1.141.0 inchangé)
+- **PV conformes à la vidéo** tant que le boss n'est pas en Rupture (bénédiction « fertilité », médiane de 40 combats) : 174 AV 91 % (vidéo 90), 270 AV 85 % (86), 285 AV 83 % (82), 338 AV 81 % (82). Après la Rupture, un combat suivi pas à pas : 60 → 16 % en 64 AV (vidéo : 77 → 31 % en 78 AV).
+- **L'écart est entièrement là** : quand les Boucliers arrivent à temps (274 AV, vidéo ~275), il reste 50 à 100 de robustesse sur 300 et les attaques de zone (Draco, ultime de Dan Heng • PT) brisent le boss entre 274 et 330 AV ; sur la vidéo il tient jusqu'à ~490.
+- Relu dans les fichiers, ne pas refaire : robustesse totale 810 + 90 = 900 (coefficients de niveau et d'élite à 1) ; Lance vaincue : 30 / 60 de robustesse à `AllTeammate` (0,3 puis 0,7) ; Protection posée par Skill11 seulement, retirée à la première mort ; provocation du Bouclier = restriction de sélection (`TargetSelectRestrictType: EnemySelect`), pas de blocage des zones ; aucune opération ne rend de robustesse au boss (`ResetStance` seulement en fin de Rupture).
+- Cause inconnue. Il faudrait la barre de robustesse du boss entre 50 et 280 AV sur une vidéo.
+- Garde-fou (1.141.0) : les deux ultimes d'Achéron à 209 AV (graine 2) sont normaux, 9 gains de 9 capacités distinctes après l'avance de Robin.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
