@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser } from "../assets/js/domain/sim/modes.js";
-import { dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges } from "../assets/js/domain/sim/battle.js";
+import { dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
@@ -239,5 +239,16 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
     const f = effetsBraises(bt);
     verif(f.ults || f.pc || f.avance || f.pv, `Braises ${x.id} : ${Object.keys(f).filter((k) => f[k]).join(", ")}`);
   }
+}
+{
+  // Réverbération (MCommon_Unstable → MCommon_Shake) : posée par Conjuration, muée par l'attaque suivante, action retardée de 70 %, ultime bloqué, Envoyée verrouillée.
+  const a = { name: "x", alive: true, spd: 100, av: 0, buffs: {}, malus: [] };
+  const e = { nom: "Envoyée spectrale aurumaton", alive: true, d: { ia: "Monster_W2_Valkyrie02_00_AI.json" } };
+  const s = Object.assign(Object.create(Battle.prototype), { rand: () => 0, say() {}, get: () => null, has: () => false, cibles: () => [a], g: {}, globaux: {}, enc: { champ: [e] } });
+  reverbApresAttaque(s, { nom: "y", d: {} }, { nom: "Conjuration", cle: "Skill02", params: [3.6, 0.7, 2] }, [a]);
+  verif(a.malus.length === 1 && a.malus[0].type === "reverb" && !allieBloque(a) && a.av === 0, "Réverbération posée, sans effet immédiat");
+  reverbApresAttaque(s, { nom: "y", d: {} }, { nom: "autre", cle: "Skill01", params: [1] }, [a]);
+  verif(a.malus.length === 1 && a.malus[0].type === "forteReverb" && allieBloque(a) && Math.abs(a.av - 70) < 1e-9, "Forte réverbération : action retardée de 70 %, ultime bloqué");
+  verif(e.verrou === a && e.iaMods.size === 1, "Mandat spirituel : l'Envoyée verrouille la cible");
 }
 if (ko) process.exit(1);

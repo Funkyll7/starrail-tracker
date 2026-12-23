@@ -3,7 +3,7 @@
  "nom": "Hoplite de la fureur divine",
  "groupe": "Fiction pure — saison actuelle",
  "sous": "Fiction pure « Fiction devenue réalité » : étage 3 (75) moitié 1 vague 1 (14 dans la liste de renforts), étage 4 (85) moitié 1 vague 1 (13 dans la liste de renforts)",
- "maj": "2026-12-14",
+ "maj": "2026-12-23",
  "resume": "Sbire (niveaux 75, 85) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Collision de la troisième orbite ». Bilan de la fiche : 1 exact, 3 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -30,7 +30,7 @@
    "groupe": "Coups",
    "titre": "Collision de la troisième orbite",
    "jeu": "« Collision de la troisième orbite » — Inflige des DGT physiques à une cible désignée. Tant que le nombre de cumuls d'Armure de guerre de cette unité n'est pas 0, elle a une chance d'appliquer Réverbération à la cible. Lorsque son nombre de cumuls d'Armure de guerre est de 0, c'est elle qui subit Réverbération. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [3, 0,4, 1, 0,4] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
-   "sim": "Jouée dans le cycle simulé (position 1/1). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 3 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "sim": "Avec Armure de guerre : 40 % de chances de poser Réverbération (retard 40 %). Forte réverbération : action retardée, puis tour perdu (reverbApresAttaque, battle.js).",
    "statut": "approche",
    "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
    "note": "effets du texte non simulés : « Tant que le nombre de cumuls d'Armure de guerre de cette unité n'est pas 0, elle a une chance d'appliquer Réverbération à la cible » | « Lorsque son nombre de cumuls d'Armure de guerre est de 0, c'est elle qui subit Réverbération »"

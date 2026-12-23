@@ -2256,6 +2256,14 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Approches** : l'allié qui agit au moment de la Rupture n'est pas avancé ; Louve d'argent Niv. 999 déjà transformée n'est pas remplie.
 - Ruptures « (null) » du journal : Rupture forcée quand le Parfum est brisé, donc sans élément.
 
+### 1.149.0 — Réverbération, contrôles et Cyrène (2026-12-23)
+- **Réverbération** (absente avant) : posée par l'Envoyée spectrale, la Gardienne spectrale et l'Hoplite de la fureur divine (tant qu'il a son Armure de guerre) ; l'attaque ennemie suivante la change en Forte réverbération : action retardée de 70 % (40 % pour l'Hoplite), puis tour perdu. Le Mécanoïde civil SD pose directement la seconde (20 %). Sources : `MCommon_Unstable` et `MCommon_Shake` (`Monster_W2_Valkyrie01_00_Ability.json`), `DisableAction` sans LifeStepMoment, comme l'Étourdissement.
+- **Mandat spirituel** : dès qu'un allié est en Forte réverbération, l'Envoyée le verrouille ; son tour suivant n'a qu'une action, Mandat divin (400 % + 200 % ATQ), qui dissipe l'état.
+- **Contrôles** : Gel, Emprisonnement, Entrave et Forte réverbération empêchent l'ultime (`DisableAction`, `GlobalModifier_Common_Specific.json`). Khaslana est immunisé aux contrôles (texte du jeu).
+- **Cyrène** : son premier ultime remplit la jauge des coéquipiers (`SetMaxSPRatio` = 1) au lieu de leur offrir un ultime, comme les Braises de la 1.148.0.
+- **Mesure** (F = 1, 200 combats) : Chaos, Phaénon 7 (7-8) pour 7, 8 avant sur les mêmes tirages ; Kafka 3 (3-4). Fiction, Castorice 18 921 (15 006-21 897) pour 21 520 ; Achéron 27 749 (27 005-29 110) pour 30 120.
+- **Non suivi** : Réverbération que l'Hoplite s'inflige à lui-même sans Armure ; Asat Pramad (Jeu, set et match) et Magicoïde (Charme du bonheur).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

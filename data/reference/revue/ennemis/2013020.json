@@ -3,7 +3,7 @@
  "nom": "Envoyée spectrale aurumaton",
  "groupe": "Mémoire du chaos — saison actuelle",
  "sous": "Mémoire du chaos « Écho des ténèbres » : étage 1 (68) moitié 2 vague 1, étage 1 (68) moitié 2 vague 2, étage 4 (75) moitié 2 vague 1, étage 4 (75) moitié 2 vague 2",
- "maj": "2026-12-14",
+ "maj": "2026-12-23",
  "resume": "Élite (niveaux 68, 75) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Analyse et jugement ». Bilan de la fiche : 2 exact, 2 approché, 5 absent, 0 faux.",
  "capacites": [
   {
@@ -39,8 +39,8 @@
    "groupe": "Coups",
    "titre": "Conjuration",
    "jeu": "« Conjuration » — Inflige des DGT physiques à une cible unique, et a de fortes chances de lui infliger Réverbération. Quand les cibles affectées par Réverbération subissent une attaque, elles entrent en Forte réverbération et l'état Réverbération est dissipé. Les cibles affectées par Forte réverbération ne peuvent pas agir. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [3,6, 0,7, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
+   "sim": "70 % de chances de poser Réverbération (2 tours) sur la cible. Forte réverbération : action retardée, puis tour perdu (reverbApresAttaque, battle.js).",
+   "statut": "exact",
    "source": "data/modes/capacites.json",
    "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
   },
@@ -49,8 +49,8 @@
    "groupe": "Coups",
    "titre": "Yin Yang inversés",
    "jeu": "« Yin Yang inversés » — Inflige des DGT physiques à toutes les cibles, avec des chances de leur infliger Réverbération. Élément : physique. Cible (donnée du jeu) : tous. Paramètres du jeu : [3, 0,35, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
+   "sim": "35 % de chances de poser Réverbération sur 2 cibles (1 si l'équipe a moins de 3 membres en vie). Forte réverbération : action retardée, puis tour perdu (reverbApresAttaque, battle.js).",
+   "statut": "exact",
    "source": "data/modes/capacites.json",
    "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
   },
@@ -59,8 +59,8 @@
    "groupe": "Coups",
    "titre": "Mandat divin",
    "jeu": "« Mandat divin » — Inflige des DGT physiques massifs à un allié unique. Si la cible est affectée par Forte réverbération, elle subit des DGT physiques supplémentaires, et l'état Forte réverbération est dissipé. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [4, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 20.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
+   "sim": "400 % + 200 % ATQ, dissipe Forte réverbération. Forte réverbération : action retardée, puis tour perdu (reverbApresAttaque, battle.js).",
+   "statut": "exact",
    "source": "data/modes/capacites.json",
    "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
   },
@@ -69,8 +69,8 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Mandat spirituel",
    "jeu": "« Mandat spirituel » — Lorsqu'il y a des cibles affectées par Forte réverbération sur le champ de bataille, verrouille ces cibles et utilise Mandat divin sur elles lors de la prochaine action. Élément : physique. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
+   "sim": "Cible verrouillée, une seule action au tour suivant (envoyeeVerrou). Forte réverbération : action retardée, puis tour perdu (reverbApresAttaque, battle.js).",
+   "statut": "exact",
    "source": "data/modes/capacites.json"
   },
   {

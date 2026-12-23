@@ -2258,6 +2258,7 @@ export class Battle {
    */
   malusAllie(u, m) {
     if (m.controle && u.name === "mydei" && T(u, 2) && u.vendetta) return false; // « Trente tyrans »
+    if (m.controle && u.khaslana) return false; // talent de Khaslana : « immunisé aux malus de contrôle »
     const fx = this.get("fuxuan");
     if (m.controle && fx && T(fx, 3) && this.g.matrice > 0) {
       if (this.g.fxCtrlVu) return false; // « Liu Ren et le cycle sexagésimal »
@@ -2813,6 +2814,7 @@ export class Battle {
     const ordre = this.enc ? this.allies.map((x, i) => [x, i]).sort((p, q) => (PRIO_ULT[q[0].name] || 1) - (PRIO_ULT[p[0].name] || 1) || p[1] - q[1]).map((p) => p[0]) : this.allies;
     for (const x of ordre) {
       if (!x.alive || x.parti || x.mem || !KITS[x.name] || typeof KITS[x.name].ult !== "function") continue;
+      if (this.enc && allieBloque(x)) continue;
       if (x.name === "sw999") {
         // Ultime au Score caché (60) : à tout moment, puis avance de 100 % (elle rejoue tout de suite).
         if (!x.mvp && (x.score || 0) >= 60 && !this.tourEnnemiEnCours) { const av = this.acteur; this.acteur = x; swMvp(this, x); fwd(this, x, 1); this.acteur = av; }
@@ -8780,7 +8782,7 @@ function cyreneUlt(s, a, free = false) {
     a.hp *= 1 + PJ(a, "demiurge.pv", 0.24);
     cyreneHistoire(s, a); // Ode à l'Ego : +1 Histoire à l'invocation
     s.g.cyreneZone = 999;
-    for (const x of s.allies) if (x !== a && KITS[x.name]) KITS[x.name].ult(s, x, true);
+    remplirJauges(s, a); // Avatar_Cyrene_00_Skill03_Phase02 : ModifySPNew / ModifySpecialSP, SetMaxSPRatio 1, coéquipiers seulement
     if (E(a, 6)) for (const x of s.allies) fwd(s, x, PJ(a, "e6.avance2", 1)); // E6 : action de tous les alliés avancée de 100 %
   }
   cyreneDemiurge(s, a);
@@ -13351,9 +13353,9 @@ function braisesRupture(s, br) {
  * MaxSP − CurrentSP. La jauge est remplie, l'ultime n'est pas gratuit : il part ensuite normalement et consomme son coût. IgnoreBlock pour
  * les jauges spéciales. Maximums : AvatarConfig SPNeed. Louve d'argent Niv. 999 déjà transformée : non remplie (approche).
  */
-export function remplirJauges(s) {
+export function remplirJauges(s, sauf = null) {
   for (const a of s.allies) {
-    if (!a.alive || a.parti || a.mem) continue;
+    if (a === sauf || !a.alive || a.parti || a.mem) continue;
     if (a.energy !== null && a.energy !== undefined) a.energy = Math.max(a.energy, a.ecost || 0);
     else if (a.name === "castorice") s.g.newbud = Math.max(s.g.newbud, NW_MAX);
     else if (a.name === "acheron") a.stacks = Math.max(a.stacks || 0, 9);
@@ -13748,6 +13750,7 @@ const ACTIONS_JEU = {
 const regleActions = (e) => ACTIONS_JEU[String(e.d.ia || "").replace(/(_AI).*$/, "$1")] || null;
 function unDePlus(s, e) {
   if (globalThis.UNE_ACTION) return false;
+  if (e.iaMods && e.iaMods.has(MANDAT)) return false;
   const r = regleActions(e);
   if (r && r.etat) return !!(e.iaMods && e.iaMods.has(r.etat));
   if (!((e.actions || 1) > 1 || (e.d.actions > 1 && (e.phase || 1) >= (e.d.actionsPhase || 1)))) return false;
@@ -13851,6 +13854,7 @@ function tourEnnemi0(s, e, CAP) {
   }
   e.oneMore = false;
   e.actionSupp = false;
+  envoyeeVerrou(s, e);
   // Zone de Jiaoqiu, texte du jeu : chaque ennemi qui agit a 60 % de chances de base de recevoir 1 cumul de Charbons ardents, 1 fois par tour, 6 fois par zone.
   const jq = s.g.jqZone > 0 && s.get("jiaoqiu");
   if (jq && jq.alive && e.alive && (s.g.jqZoneN || 0) < 6 && appliqueSi(s, jq, PJ(jq, "ult.chance", nv(jq, 0.6, "Ultra")), enc.cleDe(e))) {
@@ -14069,7 +14073,9 @@ function etatsIARupture(e) {
   if (e.vengeArme) { e.vengeArme = false; if (e.iaEtat) e.iaEtat.vars.AIFlag = 1; } // Hache corrodée : AbortRevenge
   e.omRetire = false;
   regardFin(e);
+  if (e.d.ia === ENVOYEE_IA && e.iaEtat) { const v = e.iaEtat.vars, k = "W2_Valkyrie02_00_AICounter"; if (v[k] === 2 || v[k] === 4) v[k] -= 1; }
   if (!e.iaMods) return;
+  if (e.iaMods.delete(MANDAT)) e.verrou = null;
   for (const nom of [...e.iaMods]) if (ETATS_IA[nom] && ETATS_IA[nom].rupture) {
     e.iaMods.delete(nom);
     if (ETATS_IA[nom].puisCD) e.iaMods.add(ETATS_IA[nom].puisCD);
@@ -14145,6 +14151,7 @@ function iaDuJeu(s, e, CAP) {
     modificateur: (cible, nom) => {
       const moi = cible === "Caster" || cible === "ModifierOwnerEntity";
       if (moi && nom === "OneMore") return !!e.oneMore; // il reste une action après celle-ci
+      if (nom === "MCommon_Shake") return !!(e.verrou && aType(e.verrou, "forteReverb"));
       if (moi && e.iaMods && e.iaMods.has(nom)) return true; // posés par le simulateur (MODS_IA)
       const ph = moi && /_Phase(\d+)$/.exec(nom || "");
       if (ph) return (e.phase || 1) === Number(ph[1]); // Monster_…_Phase1 / _Phase2 : marqueur de phase
@@ -14411,6 +14418,7 @@ function attaqueEnnemie(s, e, c) {
   if (guide) guideSoif(e.px ? e : e.partageAvec, cibles);
   else if (pollux || (e.partageAvec && e.partageAvec.px)) polluxApres(s, e, c, cibles);
   s.apresAttaqueEnnemie("boss", cibles);
+  reverbApresAttaque(s, e, c, cibles);
   const ia = e.bossData && e.bossData.invocAttaque;
   if (ia && ia.capacites.includes(c.nom) && !s.enc.champ.some((x) => x.alive && x.invocateur === e && x.nom === ia.nom)) {
     s.enc.invoquer(ia.nom, e); // Voleur de flammes : Douleur de la séparation
@@ -14957,11 +14965,12 @@ function poserMalusEnnemi(s, e, a, m) {
   const pose = s.malusAllie(a, { nom: m.type, chance, controle: m.controle, dot: !m.controle, dissipable: true });
   if (!pose) return;
   const l = a.malus[a.malus.length - 1];
-  Object.assign(l, { type: m.type, tours: m.tours, src: e, v: m.v, elem: m.elem, extinction: m.extinction, pitie: m.pitie, perte: m.perte, soin: m.soin, resilience: m.resilience });
+  Object.assign(l, { type: m.type, tours: m.tours, retard: m.retard, src: e, v: m.v, elem: m.elem, extinction: m.extinction, pitie: m.pitie, perte: m.perte, soin: m.soin, resilience: m.resilience });
   const rc = m.type === "rancune" && e.bossData && e.bossData.rancune;
   if (rc) Object.assign(l, { tours: rc.tours, v: rc.v, extinction: rc.extinction, pitie: rc.pitie, perte: rc.perte, soin: rc.soin, resilience: rc.resilience });
   if (m.type === "empris") { a.av += (0.3 * 10000) / a.spd; changerVit(a, -0.1 * a.vitBase); l.vit = 0.1 * a.vitBase; }
   if (m.type === "entrave") a.av += (0.2 * 10000) / a.spd;
+  if (m.type === "forteReverb") a.av += (m.retard * 10000) / a.spd;
   s.say(`${a.name} subit ${m.type} (${e.nom})`);
   // Effet exclusif de Louve d'argent Niv. 999 (compte ou équipe) : après un contrôle ennemi sur un
   // allié, tous les alliés obtiennent Pare-feu (immunité aux contrôles ennemis, 1 tour) ; 1 fois par vague.
@@ -14977,19 +14986,65 @@ function poserMalusEnnemi(s, e, a, m) {
   }
 }
 /** Début du tour d'un allié : DoT et contrôles ennemis. Renvoie vrai si le tour est perdu (Gel). */
+const BLOQUANTS = new Set(["gel", "empris", "entrave", "forteReverb"]);
+/** Gel, Emprisonnement, Entrave et Forte réverbération portent DisableAction (GlobalModifier_Common_Specific.json) : pas d'ultime tant qu'ils durent. */
+export const allieBloque = (u) => !!u.malus && u.malus.some((m) => BLOQUANTS.has(m.type));
+
+/* Réverbération (MCommon_Unstable) : attaqué, l'allié passe en Forte réverbération (MCommon_Shake) : action retardée de 70 % (40 % ou 20 % selon
+ * l'ennemi) puis tour perdu (DisableAction, une durée, sans LifeStepMoment, comme l'Étourdissement). L'Envoyée spectrale verrouille alors une cible
+ * et lui réserve Mandat divin, seule action de son tour suivant (MMonster_W2_Valkyrie02_00_RemoveOneMore). */
+const ENVOYEE_IA = "Monster_W2_Valkyrie02_00_AI.json", MANDAT = "MMonster_W2_Valkyrie02_00_DynamicAI_ToastAndEffect";
+const aType = (a, type) => (a.malus || []).some((m) => m.type === type);
+function poserReverb(s, e, a, type, chance, tours, retard) {
+  if (!a || !a.alive || a.mem || aType(a, "reverb") || aType(a, "forteReverb")) return;
+  poserMalusEnnemi(s, e, a, { type, elem: "phys", controle: type === "forteReverb", chance, tours, v: 0, retard });
+}
+export function reverbApresAttaque(s, e, c, cibles) {
+  for (const a of new Set(cibles)) {
+    const m = a && a.alive && (a.malus || []).find((x) => x.type === "reverb");
+    if (!m) continue;
+    a.malus.splice(a.malus.indexOf(m), 1);
+    poserReverb(s, e, a, "forteReverb", Infinity, 1, m.retard);
+  }
+  if (e.d.ia === ENVOYEE_IA && (c.cle === "Skill04" || c.cle === "Skill06")) {
+    if (e.iaMods) e.iaMods.delete(MANDAT);
+    const a = cibles[0];
+    if (c.cle === "Skill04" && a && a.malus) a.malus = a.malus.filter((m) => m.type !== "forteReverb");
+  }
+  const p = c.params || [];
+  if (/^(Conjuration|Trancheuse du mal)$/.test(c.nom)) poserReverb(s, e, cibles[0], "reverb", p[1], p[2], 0.7);
+  else if (c.nom === "Yin Yang inversés") {
+    const l = s.cibles().filter((a) => !a.mem && !aType(a, "reverb") && !aType(a, "forteReverb"));
+    for (let n = s.cibles().length >= 3 ? 2 : 1; n > 0 && l.length; n--) poserReverb(s, e, l.splice(Math.floor(s.rand() * l.length), 1)[0], "reverb", p[1], p[2], 0.7);
+  } else if (c.nom === "Collision de la troisième orbite") {
+    const g = armureGuerreDe(s.enc, e);
+    if (g && g.n > 0) poserReverb(s, e, cibles[0], "reverb", p[1], p[2], p[3]);
+  } else if (c.nom === "Mouline-visage") poserReverb(s, e, cibles[0], "forteReverb", p[1], 1, p[3]);
+  for (const x of s.enc.champ) if (x !== e) envoyeeVerrou(s, x);
+}
+/** Hors de son tour ou à la fin de celui-ci : une cible en Forte réverbération est verrouillée. */
+function envoyeeVerrou(s, e) {
+  if (!e.alive || !e.d || e.d.ia !== ENVOYEE_IA || e.broken || e.gel > 0 || (e.iaMods && e.iaMods.has(MANDAT))) return;
+  const l = s.cibles().filter((a) => aType(a, "forteReverb"));
+  if (!l.length) return;
+  (e.iaMods ||= new Set()).add(MANDAT);
+  e.verrou = l[Math.floor(s.rand() * l.length)];
+  s.say(`${e.nom} verrouille ${e.verrou.name} (Mandat spirituel)`);
+}
 function malusDebutTour(s, u) {
   let perdu = false;
   for (const m of u.malus.slice()) {
     if (!m.type) continue;
     const e = m.src;
     if (m.type === "soif") { polluxSoif(s, u, m); continue; }
-    if (!m.controle && m.type !== "ralenti" && m.type !== "defmoins") {
+    if (!m.controle && m.type !== "ralenti" && m.type !== "defmoins" && m.type !== "reverb") {
       // DoT ennemi : Saignement en % des PV max, les autres en ATQ de l'ennemi (DÉF de l'allié).
       const df = dfEff(u);
       const brut = m.type === "saign" && m.v > 0 && m.v <= 0.3 ? u.max * m.v : (e ? e.atq : 0) * (m.v || 0.5) * (1 - df / (df + 200 + 10 * ((e && e.niv) || 80)));
       s.lose(u, brut * s.reducSubie(u, "ennemi"));
     }
     if (m.type === "gel") perdu = true;
+    if (m.type === "forteReverb") perdu = "reverb";
     if (m.type === "rancune") {
       // Rancune enflammée (statut du jeu + wiki) : DGT de feu au début du tour (200 % ATQ de Murata), puis :
       //  - Extinction des feux (1 PC) : chance de dissiper 33 % + (1 − 33 %) × échecs / 2 (garantie au 3e essai ;
@@ -15022,6 +15077,7 @@ function malusDebutTour(s, u) {
     }
   }
   if (perdu === "rancune") { u.av = 10000 / u.spd; s.say(`${u.name} : Résilience des flammes, tour passé`); }
+  else if (perdu === "reverb") { u.av = 10000 / u.spd; s.say(`${u.name} : Forte réverbération, tour perdu`); }
   else if (perdu) {
     u.av = (0.5 * 10000) / u.spd; // dégel : action avancée de 50 % ensuite
     s.say(`${u.name} gelé : tour perdu`);

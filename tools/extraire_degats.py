@@ -18,6 +18,7 @@ JEU = sys.argv[1]
 MAIN = {
     ("Tempête de glace", "Skill06"): lambda p: (p[2], None),  # Monster_W1_Mecha_Ice : 5 coups, Skill06[2]
     ("Sectionnement de trancheuse du mal", "Skill02"): lambda p: (p[0] + p[1], None),  # Monster_W2_Valkyrie01_01 : deux coups, sans condition
+    ("Mandat divin", "Skill04"): lambda p: (p[0] + p[1], None),  # Monster_W2_Valkyrie02_00 : jouée seulement contre Forte réverbération
     ("Synthèse de lupitoxine", "Skill04"): lambda p: (p[3], None),
     ("Ravage de la terre", "Skill04"): lambda p: (p[2], None),  # [0] = retard d'action
     ("Communion primordiale", "Skill04"): lambda p: (p[1], None),  # Monster_W5_Snakeman_00

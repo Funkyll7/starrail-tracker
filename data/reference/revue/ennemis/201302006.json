@@ -3,7 +3,7 @@
  "nom": "Envoyée spectrale aurumaton",
  "groupe": "Fiction pure — Volubilité",
  "sous": "Apparaît dans : Fiction pure « Chaos perfide » ; Fiction pure « Volubilité ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-23",
  "resume": "élite (niveaux 55, 75) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W2_Valkyrie02_00_AI.json). 6 capacités. Bilan de la fiche : 3 exact, 4 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -39,8 +39,8 @@
    "groupe": "Coups",
    "titre": "Conjuration",
    "jeu": "« Conjuration » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à une cible unique, et a de fortes chances de lui infliger Réverbération. Quand les cibles affectées par Réverbération subissent une attaque, elles entrent en Forte réverbération et l'état Réverbération est dissipé. Les cibles affectées par Forte réverbération ne peuvent pas agir. Élément : physique. Cible : une cible. Paramètres du jeu : [3.6, 0.7, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3,6, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Quand les cibles affectées par Réverbération subissent une attaque, elles entrent en Forte réverbération et l'état Réverbération est dissipé. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
+   "sim": "70 % de chances de poser Réverbération (2 tours) sur la cible. Forte réverbération : action retardée, puis tour perdu (reverbApresAttaque, battle.js).",
+   "statut": "exact",
    "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)"
   },
@@ -49,7 +49,7 @@
    "groupe": "Coups",
    "titre": "Yin Yang inversés",
    "jeu": "« Yin Yang inversés » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à toutes les cibles, avec des chances de leur infliger Réverbération. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [3, 0.35, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "sim": "35 % de chances de poser Réverbération sur 2 cibles (1 si l'équipe a moins de 3 membres en vie). Forte réverbération : action retardée, puis tour perdu (reverbApresAttaque, battle.js).",
    "statut": "exact",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)"
   },
@@ -58,8 +58,8 @@
    "groupe": "Coups",
    "titre": "Mandat divin",
    "jeu": "« Mandat divin » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques massifs à un allié unique. Si la cible est affectée par Forte réverbération, elle subit des DGT physiques supplémentaires, et l'état Forte réverbération est dissipé. Élément : physique. Cible : une cible. Paramètres du jeu : [4, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | NON appliqué : « Si la cible est affectée par Forte réverbération, elle subit des DGT physiques supplémentaires, et l'état Forte réverbération est dissipé. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
+   "sim": "400 % + 200 % ATQ, dissipe Forte réverbération. Forte réverbération : action retardée, puis tour perdu (reverbApresAttaque, battle.js).",
+   "statut": "exact",
    "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)"
   },
@@ -68,8 +68,8 @@
    "groupe": "Passifs et phases",
    "titre": "Mandat spirituel",
    "jeu": "« Mandat spirituel » (SkillP01, phase 1, recharge 1, délai initial 1) — Lorsqu'il y a des cibles affectées par Forte réverbération sur le champ de bataille, verrouille ces cibles et utilise Mandat divin sur elles lors de la prochaine action. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Lorsqu'il y a des cibles affectées par Forte réverbération sur le champ de bataille, verrouille ces cibles et utilise Mandat divin sur elles lors de la prochaine action. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
+   "sim": "Cible verrouillée, une seule action au tour suivant (envoyeeVerrou). Forte réverbération : action retardée, puis tour perdu (reverbApresAttaque, battle.js).",
+   "statut": "exact",
    "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)"
   },
