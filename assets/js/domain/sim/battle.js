@@ -686,8 +686,6 @@ export class Battle {
       a.shield = sh - ab;
       amt -= ab;
     }
-    // (Khaslana, « coup fatal → frappe finale » : sans objet ici, personne ne tombe à terre
-    // sur ce boss ; l'excédent de DGT devient de la Surcharge, cf. ci-dessous.)
     // Mode rencontre : un allié peut tomber à terre (sauf Aile du néant / Cocon lunaire, ci-dessous).
     const fatal = this.enc && !a.mem && !consume && amt >= a.hp && !(this.nw && a !== this.nw);
     const real = fatal ? a.hp : Math.min(amt, a.hp - 1);
@@ -2499,6 +2497,13 @@ export class Battle {
    * augmenté et qu'ils n'ont pas reçu de bouclier entre-temps (texte du jeu).
    */
   coupFatal(a) {
+    if (a.khaslana) {
+      // Khaslana, talent (AvatarSkillConfig 140805 [4, 0,25, 0,125…]) : ne tombe pas, récupère 25 % des PV max, frappe finale immédiate (−12,5 % par tour restant).
+      a.hp = PJ(a, "khaslana-talent.valeur2", 0.25) * a.max;
+      this.say("Khaslana : coup fatal annulé");
+      phFin(this, a, Math.max(0, 8 - (a.toursKh || 0)));
+      return;
+    }
     if (a.cocon) { a.hp = 1; a.cocon.hp = 1; return; } // déjà en Cocon lunaire : jugé au début de son tour
     if (a.name === "mydei" && a.vendetta) {
       // Mydei, talent (texte du jeu) : un coup fatal en Vendetta ne le fait pas tomber ; il perd toute sa charge, quitte la Vendetta et récupère 50 % de ses PV max ;

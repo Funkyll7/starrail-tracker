@@ -84,4 +84,12 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const s = (hp) => ({ enc: {}, has: () => false, allies: [{ alive: true, hp, over: 0, max: 100 }] });
   verif(ultSoinRetenu(s(51), { name: "gallagher" }) && !ultSoinRetenu(s(50), { name: "gallagher" }), "Gallagher : ultime gardé au-dessus de 50 % de PV");
 }
+{
+  // Arbitrage : 6 cycles écoulés permis → 300 + 6 × 100 = 900 AV.
+  const s = D("arbitrage").find((x) => x.id === 11), n = s.niveaux.find((x) => x.id === 1103);
+  const p = moitiesDe("arbitrage", s, n, "normal")[0];
+  const { team } = equipePourSim(["phainon", "robin", "danhengpermansorterrae", "sunday"], compte.personnages);
+  const r = simulerMoitie(team, "arbitrage", p.niv, p.moitie, { ...DATA, corruption: D("corruption"), boss: D("boss") }, 1, 1);
+  verif(r.av.limite === 900, `Arbitrage : limite de 900 AV (${r.av.limite})`);
+}
 if (ko) process.exit(1);

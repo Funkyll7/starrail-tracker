@@ -204,7 +204,9 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
   }
   const guide = mode === "ombre" && (moitie.vagues || []).flat().find((k) => DATA.ennemis[k] && DATA.ennemis[k].nom === "Guide de la putréfaction");
   if (guide) return ombreGuide(team, DATA.ennemis[guide], n, seed0, buffOmbre);
-  const cycles = niv.cycles || niv.tours || CYCLES_PAR_MODE[mode] || 10;
+  // Arbitrage : ChallengePeak_*_Turn_Limit (6, ou 2) est le nombre de cycles ÉCOULÉS permis. Le compteur part de 7 (ProgressValueList [3, 5] restants
+  // pour « 4 / 2 cycles ou moins ») et BattleTarget_TurnLimit_PeakBattle n'ajoute 1 qu'à la fin du tour du marqueur : 300 + 6 × 100 = 900 AV.
+  const cycles = (niv.cycles || niv.tours || CYCLES_PAR_MODE[mode] || 10) + (mode === "arbitrage" ? 1 : 0);
   const limite = mode === "ombre" ? AV_OMBRE : (mode === "arbitrage" ? 300 : 150) + 100 * (cycles - 1) // 1er cycle : 300 AV en Arbitrage, 150 ailleurs
     + (mode === "chaos" ? 150 * Math.max(0, (moitie.vagues || []).length - 1) : 0); // Chaos : chaque vague remet le cycle en cours à 150 AV (borne haute, la rencontre compte les cycles)
   const vagues = vaguesDe(moitie, DATA.ennemis);

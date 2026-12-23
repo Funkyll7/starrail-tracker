@@ -1,10 +1,17 @@
 {
-  "version": "1.134.0",
+  "version": "1.135.0",
   "date": "2026-12-23",
   "notes": [
-    "Auto-combat : ultimes lancés dans l'ordre de priorité du jeu, ultimes de soin gardés jusqu'à 50 % de PV ; effets de mort restants"
+    "Arbitrage : la vraie limite de cycles du jeu (900 AV) ; Phaénon ne tombe plus pendant sa transformation ; facteurs de calage réduits"
   ],
   "historique": [
+    {
+      "version": "1.135.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Arbitrage : la vraie limite de cycles du jeu (900 AV) ; Phaénon ne tombe plus pendant sa transformation ; facteurs de calage réduits"
+      ]
+    },
     {
       "version": "1.134.0",
       "date": "2026-12-23",
