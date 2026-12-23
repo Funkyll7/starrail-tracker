@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser } from "../assets/js/domain/sim/modes.js";
-import { dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC } from "../assets/js/domain/sim/battle.js";
+import { dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
@@ -110,5 +110,14 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(reservePC(s(["archer"], 6), u("kafka")) && !reservePC(s(["archer"], 7), u("kafka")), "Archer : les autres gardent les PC sous 7");
   verif(!reservePC(s(["archer"], 3), u("gallagher")) && !reservePC(s(["archer"], 3), u("aventurine", "Knight")) && !reservePC(s(["archer"], 3), u("archer")), "Archer : soigneurs et Préservation exemptés");
   verif(reservePC(s(["fuxuan"], 1, 1), u("kafka")) && !reservePC(s(["fuxuan"], 2, 1), u("kafka")) && !reservePC(s(["fuxuan"], 1, 2), u("kafka")), "Fu Xuan : dernier PC gardé au dernier tour de Matrice");
+}
+{
+  // Ultimes : B part et recharge A, placé avant lui ; A doit partir sans attendre l'action suivante, puis la boucle s'arrête.
+  const partis = [];
+  const A = { energy: 90, alive: true }, B = { energy: 100, alive: true };
+  const s = Object.create(Battle.prototype);
+  Object.assign(s, { g: {}, allies: [A, B], enc: null, passeUlts() { for (const x of [A, B]) if (x.energy >= 100) { partis.push(x === A ? "A" : "B"); x.energy = 5; if (x === B) A.energy += 10; } } });
+  s.ultsPrets();
+  verif(partis.join("") === "BA", "Ultimes : un ultime rechargé par un autre part aussitôt");
 }
 if (ko) process.exit(1);

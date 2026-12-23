@@ -338,6 +338,11 @@
    "date": "2026-12-23",
    "mode": "tous",
    "constat": "1.140.0 (zone de Tribbie : toutes les instances sur la cible touchée qui a le plus de PV ; énergie de Tribbie selon les ennemis réellement touchés ; explosion d'Aile du néant sans les renforts). F = 1, 200 combats : Castorice 18 378 → 17 515 (réel 21 520), Achéron 27 907 inchangée. Contradiction ouverte : série de Souffles = une seule attaque selon les fichiers, ≈ 8 700 points avec cette lecture (120 combats, max 13 732)."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "1.141.0 (ultimes : liste reprise tant qu'un ultime est parti, renforts admis entre deux ultimes, contrôle après l'Instant d'Aha). F = 1, 200 combats : Castorice 17 515 → 18 704 (réel 21 520), Achéron 27 907 → 27 764 (réel 30 120), Kafka 4, Phaénon 7, Cavalier II 5, III 7 inchangés. 12 combats : Chevalier 1 173 → 1 193 AV (réel 1 291)."
   }
  ],
  "runsReelles": [

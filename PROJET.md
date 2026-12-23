@@ -2177,6 +2177,12 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 
 - **Pistes fermées, ne pas refaire (2026-12-23)** : les renforts ne donnent pas de Rêve flétri à Achéron quand ils reçoivent un malus à l'arrivée (`MAvatar_Acheron_00_PassiveUltra` remet `MDF_SkillUseFlag` à 0 à la création d'un ennemi par le niveau) ; ses gains relevés sur un combat de Fiction pure sont conformes (1 par capacité, excédent de 3 au plus).
 
+### 1.141.0 — Un ultime rechargé par un autre part aussitôt
+- `ultsPrets` ne parcourait la liste qu'une fois : un allié rechargé par l'ultime d'un allié placé après lui attendait la fin de l'action suivante (vu : Tribbie à 131/120 d'énergie à 426 AV, ultime à 433). La liste est reprise tant qu'un ultime est parti ; les renforts entrent entre deux ultimes ; contrôle aussi après l'Instant d'Aha.
+- Approche : après un ultime, la fin de la liste passe avant la reprise du début (ordre exact du jeu non vérifié).
+- F = 1, 200 combats : Castorice 17 515 → 18 704 (réel 21 520) ; Achéron 27 907 → 27 764 (réel 30 120) ; Chaos et Arbitrage inchangés. 12 combats : Chevalier 1 173 → 1 193 AV (réel 1 291).
+- Vérifié, ne pas refaire : Hache corrodée, Flammes de la vengeance = 1 400 % ATQ divisés par le nombre de cibles (`SetDynamicValueByCharacterCount`), une Hache par mort ; la sim fait pareil.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

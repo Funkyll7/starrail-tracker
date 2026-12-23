@@ -2766,6 +2766,22 @@ export class Battle {
   ultsPrets() {
     if (this.enc) this.enc.arrivees();
     if (this.enUlts) return;
+    // Un ultime peut en recharger un autre, placé avant lui dans l'ordre : la liste est reprise tant qu'un ultime est parti
+    // (avant la 1.141.0 : un seul passage, l'allié rechargé attendait la fin de l'action suivante).
+    for (let i = 0; i < 20; i++) {
+      const avant = this.empreinteUlts();
+      this.passeUlts();
+      if (this.empreinteUlts() === avant || (this.enc && this.enc.finie)) break;
+      if (this.enc) this.enc.arrivees();
+    }
+  }
+
+  /** État des ressources d'ultime : inchangé après un passage = aucun ultime lancé. */
+  empreinteUlts() {
+    return `${this.g.newbud || 0}|${this.nw ? 1 : 0}|` + this.allies.map((x) => `${x.energy},${x.stacks || 0},${x.flammes || 0},${x.score || 0},${x.souh || 0},${x.remi || 0},${x.mvp ? 1 : 0},${x.khaslana ? 1 : 0},${x.alive ? 1 : 0}`).join("|");
+  }
+
+  passeUlts() {
     if (this.enc) for (const e of this.enc.champ || []) if (e.barriereArmee) this.enc.poserBarriere(e); // insérée avant tout ultime
     this.enUlts = true;
     const ordre = this.enc ? this.allies.map((x, i) => [x, i]).sort((p, q) => (PRIO_ULT[q[0].name] || 1) - (PRIO_ULT[p[0].name] || 1) || p[1] - q[1]).map((p) => p[0]) : this.allies;
@@ -14380,6 +14396,7 @@ function runRencontre(s, CAP, limiteAV) {
       ahaInstant(s);
       s.acteur = null;
       if (u.av <= 0) u.av = 10000 / u.spd;
+      s.ultsPrets(); // comme après toute action
     } else { s.tourAllie(u); s.ultsPrets(); }
     // Contre-attaques différées (Contre de couple du Serpentes volans) et placement après Incubation.
     while (enc.contres && enc.contres.length && s.allies.some((a) => a.alive)) {

@@ -1,10 +1,17 @@
 {
-  "version": "1.140.0",
+  "version": "1.141.0",
   "date": "2026-12-23",
   "notes": [
-    "Tribbie : les dégâts de sa zone visent l'ennemi touché qui a le plus de PV, comme dans le jeu"
+    "Un ultime rechargé par celui d'un allié part aussitôt, sans attendre l'action suivante"
   ],
   "historique": [
+    {
+      "version": "1.141.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Un ultime rechargé par celui d'un allié part aussitôt, sans attendre l'action suivante"
+      ]
+    },
     {
       "version": "1.140.0",
       "date": "2026-12-23",
