@@ -1,10 +1,17 @@
 {
-  "version": "1.169.0",
+  "version": "1.170.0",
   "date": "2026-12-23",
   "notes": [
-    "Cygne noir : les Arcanes s'entretiennent par leurs propres dégâts, comme dans le jeu"
+    "Cérydra et Phaénon : le Coup de main rejoue la compétence entière"
   ],
   "historique": [
+    {
+      "version": "1.170.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Cérydra et Phaénon : le Coup de main rejoue la compétence entière"
+      ]
+    },
     {
       "version": "1.169.0",
       "date": "2026-12-23",

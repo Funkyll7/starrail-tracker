@@ -2421,6 +2421,12 @@ Résultat (F = 1, 200 combats) : Fiction Achéron 24 333 → 25 215 (22 826-26 0
 Résultat (F = 1) : Fiction Kafka 27 021 → 27 368 (26 582-28 415, 200 combats) pour 29 680 ; sur 1 000 combats, maximum 29 731 (avant : 29 669). Arbitrage II : 87 → 95 % de victoires, médiane 6 cycles (5-6) pour 5. Chaos 1037 étage 12 : 5 (4-6) pour 6, inchangé. Chaos 1036 Kafka : 4 (4-5) pour 2, avant 4 (3-5).
 - **Ouvert** : la médiane de Kafka en Fiction reste 8 % sous le record.
 
+### 1.170.0 — Cérydra et Phaénon : Coup de main complet (2026-12-23)
+- **Coup de main** (MCommon_Windfury, GlobalModifier_Common_Specific.json) : le jeu relance la capacité **entière** après la première et ne retire la Noblesse qu'après les deux. Pour la Fondation de Khaslana (17 frappes), le simulateur ne rejouait que la première frappe et les 16 autres perdaient la Noblesse (DGT CRIT +72 %, PÉN +10 %). La copie de la Fondation utilise les Fléaux restants (0 à 3) ; celle de la compétence normale redonne 2 Flammes divines.
+- **Vidi** : +1 charge au premier ultime du décoré (absent jusqu'ici). **Calamité** : 1 charge et 5 d'énergie pour Cérydra, sans copie ; son contre ne donne plus de charge.
+Résultat (F = 1, 200 combats) : Ombre Phaénon 3 638 (3 605-3 728) → 3 638 (3 629-3 728) pour 3 816 : la médiane ne bouge pas, le boss tombe aux mêmes tours. Autres modes inchangés ; Chevalier 2 688 (60 combats) pour 2 709.
+- **Ouvert** : Phaénon reste 5 % sous le record de l'Ombre et à 8 cycles pour 7 au Chaos 1036 (équipe sans Cérydra). Copie complète à étendre aux autres décorés dont la compétence compte plusieurs frappes.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

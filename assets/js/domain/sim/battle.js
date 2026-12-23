@@ -587,7 +587,14 @@ export class Battle {
   }
 
   /** Après l'ultime d'un allié : effets de cône déclenchés par l'ultime. */
+  /** Cérydra, trace « Vidi » : +1 charge au premier ultime du décoré (une fois par combat, si la limite de 8 n'est pas atteinte). */
+  vidi(a) {
+    const ce = this.g.deco === a.name ? this.get("cerydra") : null;
+    if (ce && T(ce, 2) && !ce.vidiFait && ce.charge < 8) { ce.vidiFait = true; cerCharge(this, ce, 1); }
+  }
+
   apresUlt(a) {
+    if (!a.mem) this.vidi(a);
     if (this.enc && this.enc.panacheUlt && !a.mem) gainPanache(this, this.enc.panacheUlt); // bénédiction de l'étage
     if (this.buff === "chute" && !a.mem) gainPanache(this, 10); // Chute de la cité des démons : +10 Panache par ultime
     if (this.enc && this.enc.roi === "joie" && !a.mem && !a.joieRoi) { a.joieRoi = true; gainPanache(this, 30); } // Joie suprême (1 fois par perso)
@@ -1794,11 +1801,11 @@ export class Battle {
     }
     if (attack && g.deco === owner.name && this.has("cerydra") && !this.cerEnCours) {
       const ce = this.get("cerydra");
-      if (["basic", "skill"].includes(kind) && !this.cerCopie) {
+      if (["basic", "skill"].includes(kind) && !this.cerCopie && !oInit.contre) { // contre de la Calamité : pas une utilisation de compétence
         if (!(g.noblesse && kind === "skill")) cerCharge(this, ce, 1);
-        this.gain(ce, PJ(ce, "talent.energie", 5));
       }
-      if (g.noblesse && kind === "skill" && !this.cerCopie) {
+      if (["basic", "skill"].includes(kind) && !oInit.contre && T(ce, 3)) this.gain(ce, PJ(ce, "talent.energie", 5)); // PointB3_RecoverEnergy : OnBeforeSkillUse, copie comprise
+      if (g.noblesse && kind === "skill" && !this.cerCopie && owner.name !== "phainon") { // Phaénon : capacité entière rejouée, voir phCompetence
         // Coup de main, texte du jeu : la compétence du décoré est copiée et lancée une fois de plus (sans charge pour Cérydra), puis −6 charges.
         this.cerCopie = true;
         this.hit(a, base0, elem, targets, oInit);
@@ -5357,8 +5364,36 @@ KITS.draco = {
 function phFlammes(s, a, n) {
   a.flammes = Math.min(E(a, 6) ? 999 : 15, (a.flammes || 0) + n);
 }
+/**
+ * Compétence de Phaénon sur les ennemis sous Noblesse (Cérydra) : MCommon_Windfury relance la capacité ENTIÈRE après la première, et la Noblesse
+ * (DGT CRIT, PÉN de RÉS) ne tombe qu'après les deux. Avant la 1.170.0, seule la première des 17 frappes de la Fondation était rejouée et les autres
+ * perdaient la Noblesse.
+ */
+function phCompetence(s, a, jouer) {
+  const ce = s.g.deco === a.name && s.g.noblesse ? s.get("cerydra") : null;
+  jouer();
+  if (!ce) return;
+  const avant = s.cerCopie;
+  s.cerCopie = true;
+  if (a.alive && !(s.enc && s.enc.finie)) jouer();
+  s.cerCopie = avant;
+  ce.charge -= 6;
+  s.g.noblesse = ce.charge >= 6;
+}
+function phFondation(s, a) {
+  const n = Math.min(4, a.fleaux); // copie : Fléaux restants (Skill22_Energy), éventuellement aucun
+  if (n <= 0) return;
+  a.fleaux -= n;
+  const p0 = s.pool;
+  const alea = () => (s.enc ? s.choice(s.enc.vivants()) || "boss" : s.choice(["boss", "L", "R"])); // cible aléatoire parmi tous les ennemis
+  for (let i = 0; i < 4 * n; i++) s.hit(a, a.atk * PJ(a, "comp-fondation.mult", nv(a, 0.45, "BPSkill")), "phys", [[alea(), 1, 3]], { kind: "skill", attack: i === 0 });
+  if (n === 4) s.hit(a, (a.atk * PJ(a, "comp-fondation.mult2", nv(a, 4.5, "BPSkill"))) / 3, "phys", AOE(20), { kind: "skill", attack: false, reparti: true }); // part répartie : robustesse 20 par ennemi (AvatarSkillConfig 140811 ShowStanceList [10
+  if (E(a, 6)) s.pool -= 0.36 * (p0 - s.pool);
+  if (n === 4 && E(a, 2)) a.toursKh -= 1; // E2 : 1 tour supplémentaire
+}
 function phUlt(s, a, free = false) {
   if (a.khaslana || !(free || a.flammes >= 12)) return;
+  // Cérydra, trace « Vidi » (MAvatar_Cerydra_00_PointB2) : +1 charge au premier ultime du décoré, une fois par combat, si la limite n'est pas atteinte.
   // Cyrène, Ode au Porte-Monde : DGT CRIT +12 % par Flamme divine au-delà de 12 (72 % max).
   a.cdOde = a.odePorteMonde ? Math.min(0.72, 0.12 * Math.max(0, a.flammes - 12)) : 0;
   a.cd += a.cdOde;
@@ -5432,7 +5467,7 @@ function phFin(s, a, restants = 0) {
 }
 function phCalcinContre(s, a) {
   const k = 1 + 0.2 * s.g.calcin;
-  s.hit(a, a.atk * PJ(a, "comp-calamite.mult", nv(a, 0.4, "BPSkill")) * k, "phys", AOE(5), { kind: "skill" }); // robustesse 5 par ennemi (AvatarSkillConfig 140809 ShowStanceList [30,15,0] : Stance_All 15)
+  s.hit(a, a.atk * PJ(a, "comp-calamite.mult", nv(a, 0.4, "BPSkill")) * k, "phys", AOE(5), { kind: "skill", contre: true }); // robustesse 5 par ennemi (AvatarSkillConfig 140809 ShowStanceList [30,15,0] : Stance_All 15)
   for (let i = 0; i < 4; i++) s.hit(a, a.atk * PJ(a, "comp-calamite.mult2", nv(a, 0.3, "BPSkill")) * k, "phys", [[s.enc ? s.choice(s.enc.vivants()) || "boss" : cibleAlea(s), 1, 5]], { kind: "skill", attack: false });
   s.g.calcin = 0;
 }
@@ -5441,15 +5476,7 @@ function khaslanaTour(s, a) {
   if (s.g.calcin > 0) phCalcinContre(s, a);
   if (a.toursKh >= 8) return phFin(s, a, 0);
   if (a.fleaux >= 4) {
-    // Fondation : Jugement de la mort stellaire.
-    const n = Math.min(4, a.fleaux);
-    a.fleaux -= n;
-    const p0 = s.pool;
-    const alea = () => (s.enc ? s.choice(s.enc.vivants()) || "boss" : s.choice(["boss", "L", "R"])); // cible aléatoire parmi tous les ennemis
-    for (let i = 0; i < 4 * n; i++) s.hit(a, a.atk * PJ(a, "comp-fondation.mult", nv(a, 0.45, "BPSkill")), "phys", [[alea(), 1, 3]], { kind: "skill", attack: i === 0 });
-    if (n === 4) s.hit(a, (a.atk * PJ(a, "comp-fondation.mult2", nv(a, 4.5, "BPSkill"))) / 3, "phys", AOE(20), { kind: "skill", attack: false, reparti: true }); // part répartie : robustesse 20 par ennemi (AvatarSkillConfig 140811 ShowStanceList [10,60,0], Skill22_v2 : Stance_All)
-    if (E(a, 6)) s.pool -= 0.36 * (p0 - s.pool);
-    if (n === 4 && E(a, 2)) a.toursKh -= 1; // E2 : 1 tour supplémentaire
+    phCompetence(s, a, () => phFondation(s, a)); // Fondation : Jugement de la mort stellaire
   } else if (a.hp >= 0.1 * a.max) {
     // IA d'auto-combat du jeu (Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar/Avatar_Phainon_00_ComplexSkillAI) :
     // Fondation (Skill22) +1000 dès 4 Fléaux (Skill22_Energy ≥ 3,5) ; Calamité (Skill21) +100 à 3 ennemis ou plus,
@@ -5457,6 +5484,11 @@ function khaslanaTour(s, a) {
     // lance la Calamité, même sur un boss en Rupture (observé par le joueur, 2026-12-16) : on fait pareil.
     // Calamité : Décret calcinâme — Fléaux = nombre d'ennemis, tous les ennemis agissent tout de suite
     // (+1 Calcinâme par ennemi qui agit), puis contre.
+    if (s.g.deco === a.name && s.get("cerydra")) { // Skill21 est une compétence (SkillType Skill) sur soi : 1 charge et 5 d'énergie pour Cérydra, sans Coup de main
+      const ce = s.get("cerydra");
+      cerCharge(s, ce, 1);
+      if (T(ce, 3)) s.gain(ce, PJ(ce, "talent.energie", 5));
+    }
     if (s.enc) {
       const ennemis = s.enc.vivants();
       a.fleaux = Math.min(7, a.fleaux + ennemis.length);
@@ -5502,10 +5534,12 @@ KITS.phainon = {
     if (a.khaslana) return;
     if (s.peutPC()) {
       s.depensePC();
-      phFlammes(s, a, PJ(a, "comp.flammes", 2));
-      const m = PJ(a, "comp.mult", nv(a, 3, "BPSkill"));
-      const m2 = PJ(a, "comp.mult2", nv(a, 1.2, "BPSkill"));
-      s.hit(a, a.atk * m, "phys", [["boss", 1, 20], ["L", m2 / m, 10], ["R", m2 / m, 10]], { kind: "skill" });
+      phCompetence(s, a, () => {
+        phFlammes(s, a, PJ(a, "comp.flammes", 2));
+        const m = PJ(a, "comp.mult", nv(a, 3, "BPSkill"));
+        const m2 = PJ(a, "comp.mult2", nv(a, 1.2, "BPSkill"));
+        s.hit(a, a.atk * m, "phys", [["boss", 1, 20], ["L", m2 / m, 10], ["R", m2 / m, 10]], { kind: "skill" });
+      });
       a.lastSkill = true;
     } else {
       s.hit(a, a.atk * PJ(a, "atq.mult", nv(a, 1, "Normal")), "phys", [["boss", 1, 10]], { kind: "basic" });

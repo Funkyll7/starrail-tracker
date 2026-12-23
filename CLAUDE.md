@@ -51,7 +51,7 @@ Ils utilisent des identifiants de personnages en **slug** (`ruanmei` ≠ `rmc`, 
 - `pfreel2.mjs <F>` : Fiction pure ; `calarb.mjs` : Arbitrage ; `calroi.mjs`, `mocreel.mjs`, `ombrereel.mjs` : autres modes.
 (Certains chemins `/tmp` dans ces scripts sont à adapter ; les workflows de test navigateur utilisent Playwright + `python3 -m http.server 8765`.)
 
-## État du simulateur (2026-12-23, version 1.169.0)
+## État du simulateur (2026-12-23, version 1.170.0)
 Les ennemis jouent deux actions par tour quand le jeu le dit (`actions` dans `ennemis.json`). Mesures par nœud : dernière entrée de `calage.json` `historique`. Liste vivante : `PROJET.md` § 8 bis.
 Ouvert :
 1. Fiction pure : facteur 1 depuis la 1.151.0 ; Castorice 19 664 (16 009-22 700, 200 combats, 1.167.0 : VIT d'Aha cône compris, DGT additionnels de Tribbie) pour 19 640 dans la vidéo du joueur du 2026-12-23 (1.162.0 : trace d'histoire du Pionnier mal importée, attaques de Mem ; une série de Souffles = une seule attaque, vérifié) ; Achéron / Jiaoqiu / Welt / Robin 25 215 pour 27 320 (0,5 % des combats l'atteignent ; 1.168.0 ; 1.163.0 : tout malus donne un Rêve flétri) ; Hysilens / Kafka / Cygne noir 27 368 pour 29 680 (1.169.0) ; Achéron (équipe de `pfreel2`) 27 522 (26 603-28 966) pour 30 120 (score cherché au maximum, sans soigneur : ses morts sont normales) avec son eidolon d'affinité (le joueur l'a, mais l'import ne le donne pas : mettre `exEidolon: true` dans le compte de mesure) ; Louve d'argent juste (40 000). Le reste venait surtout des explosions d'ennemis au coup fatal et de l'Armure de guerre. PV de vague, horloge et relation HPParentChild vérifiés. À confirmer en jeu : l'excédent de soin remplit la jauge de Castorice.
