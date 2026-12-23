@@ -672,8 +672,11 @@ export class Battle {
     if (a.name === "mem" || a.ciblable) {
       const ab = consume ? 0 : Math.min(a.shield || 0, amt);
       a.shield = (a.shield || 0) - ab;
-      const real = Math.min(a.hp, amt - ab);
+      // Guide de la putréfaction : la Surcharge (NegativeBlood_Controller) est posée sur AllLightTeam, mnémesprits compris : PV bloqués à 1, le reste s'accumule.
+      const surcharge = this.enc && this.enc.guide && a !== this.nw;
+      const real = Math.min(surcharge ? Math.max(0, a.hp - 1) : a.hp, amt - ab);
       a.hp -= real;
+      if (surcharge && !consume && amt - ab > real) a.over = (a.over || 0) + amt - ab - real;
       if (real > 0 && a !== this.nw && this.has("castorice")) this.pousse(real);
       if (real > 0 && this.enc) polluxPerte(this, a, real);
       if (real > 0 && !this.frag && !this.broken) this.bubble = Math.min(100, this.bubble + ((0.2 * real) / a.max) * 100);
@@ -718,7 +721,7 @@ export class Battle {
     if (amt > real && this.nw && a !== this.nw) {
       this.nw.hp -= 5 * (amt - real);
       if (this.nw.hp <= 0) this.nw.hp = 0;
-    } else if (!consume && amt > real) a.over = Math.min(a.max * (this.P.OC ?? 0.5), a.over + amt - real);
+    } else if (!consume && amt > real) a.over = this.enc && this.enc.guide ? a.over + amt - real : Math.min(a.max * (this.P.OC ?? 0.5), a.over + amt - real); // Guide : « continue de s'accumuler » (ExtraEffectConfig), aucun plancher dans les fichiers
     // Luocha : un allié qui tombe à 50 % de PV ou moins reçoit automatiquement
     // l'effet de la compétence (sans tour ni PC), puis 2 tours de recharge.
     if (real > 0) luoAuto(this);
@@ -1370,7 +1373,7 @@ export class Battle {
     ign += (owner.defIgn || 0) + (o.def_ign2 || 0) + ((owner.defIgnKind && owner.defIgnKind[ela ? "elation" : o.dot ? "dot" : kind]) || 0) + (owner.defIgnKind && o.commeFua && kind !== "fua" ? owner.defIgnKind.fua || 0 : 0) + (owner.defIgnKind && o.commeUlt && kind !== "ult" ? owner.defIgnKind.ult || 0 : 0); // A4 / E6 de Feixiao : l'ultime compte comme ATQ de suivi, le suivi comme ultime
     pen += o.res_pen || 0;
     const defm = 100 / ((90 + 20) * Math.max(0, 1 - ign) + 100);
-    const over = owner.over > 0 ? 0.1 : 1;
+    const over = (a.mem ? a.over || 0 : owner.over) > 0 ? 0.1 : 1; // le Râle d'agonie est propre à chaque unité
     // Efficacité de Rupture (réduction de robustesse). L'EFFET de Rupture (owner.brk)
     // augmente les DGT de rupture, pas la robustesse retirée : il n'entre pas ici.
     let brkEff = 1 + (g.rm > 0 ? PJ(rmu, "comp.valeur2", nv(rmu, 0.5, "BPSkill")) : 0) + (this.buff === "momentum" && (owner.buffs.mom || 0) > 0 ? 1 : 0);
@@ -1381,7 +1384,7 @@ export class Battle {
     if (this.buff === "felicite" && this.allies.some((x) => x.voie === "Elation")) brkEff += 0.5; // Ombre : Félicité rayonnante
     if (owner.name === "rappa" && owner.sceau) brkEff += PJ(owner, "ult.valeur", 0.5); // forme du sceau : efficacité de Rupture +50 % (comptée ici une seule fois)
     if (o.brk_bonus) brkEff += o.brk_bonus; // compte aussi pour la conversion en rupture extrême contre une cible en Rupture
-    if (owner.over > 0) brkEff *= 0.5;
+    if ((a.mem ? a.over || 0 : owner.over) > 0) brkEff *= 0.5;
     if (owner.dmgKind) dmg += owner.dmgKind[o.dot ? "dot" : kind] || 0; // bonus par type de capacité (équipement)
     if (owner.dmgKind && o.commeFua && kind !== "fua") dmg += owner.dmgKind.fua || 0; // compte aussi comme ATQ de suivi (Moze, ultime de Feixiao A4)
     if (owner.dmgKind && o.commeUlt && kind !== "ult") dmg += owner.dmgKind.ult || 0; // E6 de Feixiao : le suivi compte comme DGT d'ultime
@@ -2656,7 +2659,7 @@ export class Battle {
       this.say(`${u.name} : Cocon lunaire dissipé`);
     }
     if (this.enc && this.enc.pa) { paDebutTourAllie(this, u); if (!u.alive) return; }
-    if (this.enc && this.enc.guide && !u.mem) { guideRale(this, u); if (!u.alive) return; }
+    if (this.enc && this.enc.guide && u !== this.nw) { guideRale(this, u); if (!u.alive) return; }
     if (u.malus && u.malus.length && malusDebutTour(this, u)) return; // gelé : le tour est perdu
     if (this.buff === "innervation" && !u.mem && u.hp <= u.max * 0.01) this.heal(u, u.max * 0.15);
     this.debutTour(u);
@@ -13629,7 +13632,7 @@ function polluxPhase(enc, e) {
  *   - Parfum : bouclier de p2[0] × PV max, entamé par tous les DGT (bras compris), l'équipe est soignée de p2[1] × part retirée ; vide ou Rupture :
  *     −p2[3] de ses PV max et Rupture forcée (robustesse à 0), les deux bras avec lui ;
  *   - Surcharge (SkillP01) : PV négatifs, DGT −90 %, efficacité de Rupture −50 %, coup fatal après 2 tours d'affilée ou par Morts sans fin.
- * Approches : plancher des PV négatifs (50 %, P.OC).
+ * PV négatifs sans plancher ; mnémesprits compris (AllLightTeam), sauf pour Mort dans la souffrance (RemoveServant).
  */
 function guideEntree(enc, e) {
   polluxEntree(enc, e);
@@ -13655,7 +13658,7 @@ function guideVuln(enc, e, px) {
 function guideSoif(e, cibles) {
   const p = e.px;
   for (const a of new Set(cibles)) {
-    if (!a || !a.alive || a.mem) continue;
+    if (!a || !a.alive) continue; // Skill01/02/03/06 : AllEnemy, mnémesprits compris (Skill05 ne les vise pas)
     a.malus ||= [];
     if (!a.malus.some((m) => m.type === "soif")) a.malus.push({ nom: "soif", type: "soif", dot: true, dissipable: false, tours: Infinity, src: e, v: p.p1[1], plus: p.p1[0] });
   }
@@ -13715,7 +13718,7 @@ function guideBrasRupture(s, m) {
   guideFaibles(s.enc, e);
   if (e.broken) return;
   const q = polluxP(s.enc, m, "SkillP01");
-  if (p.parfum) for (const a of s.allies) if (a.alive && !a.parti) s.heal(a, (a.over > 0 ? q[3] : q[2]) * a.max);
+  if (p.parfum) for (const a of s.equipe()) if (a.alive && !a.parti) s.heal(a, (a.over > 0 ? q[3] : q[2]) * a.max);
   e.tough -= q[0] / 3;
   p.horsCoup = true; // LoseHPByRatio : pas un coup, le bouclier du Parfum n'est pas entamé
   s.enc.blesser(e, Math.min(q[1] * e.max, e.hp - 1), false, true);
@@ -13746,12 +13749,18 @@ function guidePhase(enc, e) {
   e.av = 0;
 }
 /** Surcharge : au début du tour, un allié en Râle d'agonie depuis SkillP01[0] tours tombe. */
+/** Coup fatal du Râle d'agonie : un allié tombe (ou Cocon lunaire), un mnémesprit disparaît. */
+function guideFatal(s, u) {
+  u.rale = 0; u.over = 0; u.hp = 0;
+  if (!u.mem) s.coupFatal(u);
+  else if (u.disparition) u.disparition(s);
+  else memDisparait(s);
+}
 function guideRale(s, u) {
   if (!(u.over > 0)) { u.rale = 0; return; }
   u.rale = (u.rale || 0) + 1;
   if (u.rale <= s.enc.guide.px.p3[0]) return;
-  u.rale = 0; u.over = 0; u.hp = 0;
-  s.coupFatal(u);
+  guideFatal(s, u);
 }
 /** Amertume de la mort tardive (Skill04) : un bras (FriendSelect) renforcé 3 de ses tours, sorti de Rupture, robustesse rétablie, action avancée. */
 function polluxRenforce(s, e, c) {
@@ -13775,7 +13784,7 @@ function polluxSoif(s, u, m) {
   const e = m.src;
   const df = dfEff(u);
   const brut = e.atq * m.v * (1 + (m.plus * u.hp) / u.max) * (1 - df / (df + 200 + 10 * (e.niv || 80)));
-  s.lose(u, Math.min(brut * s.reducSubie(u, "ennemi"), (u.shield || 0) + u.hp - 1));
+  s.lose(u, e.px && e.px.guide ? brut * s.reducSubie(u, "ennemi") : Math.min(brut * s.reducSubie(u, "ennemi"), (u.shield || 0) + u.hp - 1)); // IsNonlethal chez Pollux, absent chez le Guide
 }
 
 function facteurEnnemi(enc, e) {
@@ -14401,7 +14410,7 @@ function noterRetard(e, c) {
 }
 function attaqueEnnemie(s, e, c) {
   noterRetard(e, c);
-  const live = s.cibles();
+  let live = s.cibles();
   if (!live.length) return;
   if (s.g.verrouTous && s.g.verrouTous.src === e) s.g.verrouTous = null; // fin du verrouillage commun
   // Verrouillage (« Lock On ») : la prochaine action vise la cible verrouillée, quelle que soit l'aggro.
@@ -14476,6 +14485,7 @@ function attaqueEnnemie(s, e, c) {
   };
   if (vol && vol.pc) s.sp = Math.max(0, s.sp - vol.pc);
   let cibles = [];
+  if (e.px && e.px.guide && c.cle === "Skill05") live = live.filter((a) => !a.mem); // AllEnemy.RemoveServant : les mnémesprits ne sont pas visés
   if (e.px && e.px.guide) for (const a of live) a.raleAvant = a.over > 0;
   if (c.cible === "tous") {
     cibles = live;
@@ -14512,7 +14522,7 @@ function attaqueEnnemie(s, e, c) {
   if (s.enc.pa && s.enc.pa.interference) for (const a of new Set(cibles)) if (a && a.alive && a.spd > 0) a.av += (s.enc.pa.interference[s.rand() < 0.5 ? 0 : 1] * 10000) / a.spd;
   effetsLancerEnnemi(s, e, c);
   const guide = (e.px && e.px.guide) || (e.partageAvec && e.partageAvec.px && e.partageAvec.px.guide);
-  if (guide && e.px && c.cle === "Skill06") for (const a of s.allies) if (a.alive && a.over > 0 && a.raleAvant) { a.rale = 0; a.over = 0; a.hp = 0; s.coupFatal(a); } // dégâts fatals aux cibles déjà en Râle d'agonie
+  if (guide && e.px && c.cle === "Skill06") for (const a of s.equipe()) if (a.alive && a.over > 0 && a.raleAvant) guideFatal(s, a); // dégâts fatals aux cibles déjà en Râle d'agonie
   if (guide) guideSoif(e.px ? e : e.partageAvec, cibles);
   else if (pollux || (e.partageAvec && e.partageAvec.px)) polluxApres(s, e, c, cibles);
   s.apresAttaqueEnnemie("boss", cibles);

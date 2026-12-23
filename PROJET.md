@@ -2317,6 +2317,14 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Mesures** (F = 1, 200 combats) : Guide avec Tribbie 2 817 → **2 771** (2 549-2 893) pour 2 849 / 2 745 ; avec Dimanche 2 582 → **1 686** (1 187-2 020) pour 2 368 ; Fiction, Castorice 16 415 → **15 856** (13 937-18 227) pour 21 520. Chaos : Phaénon **8** cycles (7-8) pour 7, depuis le Béatifié plus court de la 1.155.0.
 - **Écart ouvert** : avec Dimanche, 15 défaites sur 24 graines. « Mort dans la souffrance » met toute l'équipe en PV négatifs, puis la zone manque pendant un tour. Règle gardée car écrite dans les fichiers ; il manque de la survie ailleurs.
 
+### 1.158.0 — Guide de la putréfaction : Mem et la Surcharge de PV (2026-12-23)
+- **Mem** : « Mort dans la souffrance » vise `AllEnemy.RemoveServant` : les mnémesprits ne sont pas touchés. La Surcharge de PV (`SkillP01_NegativeBlood_Controller`) est posée sur `AllLightTeam`, mnémesprits compris : Mem reste à 1 PV au lieu de disparaître. Avant, il disparaissait à chaque Parfum de mort.
+- **Surcharge** : plus de plancher à 50 % (il était supposé ; texte du jeu : « continue de s'accumuler »).
+- **Râle d'agonie** : propre à chaque unité ; Aile du néant ne perd plus ses DGT quand Castorice est en PV négatifs.
+- **Soins et Soif** : un bras brisé pendant le Parfum soigne aussi Mem ; les DGT sur la durée du Guide peuvent dépasser les PV (pas d'`IsNonlethal`) et touchent aussi Mem.
+- **Mesures** (F = 1, 200 combats) : avec Tribbie 2 771 → **2 797** (2 691-2 903) pour 2 849 / 2 745 ; avec Dimanche 1 686 → **2 104** (1 260-2 309) pour 2 368.
+- **Écart ouvert** : 10 défaites sur 24 graines avec Dimanche (bénédiction momentum).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

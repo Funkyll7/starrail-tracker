@@ -428,6 +428,11 @@
    "date": "2026-12-23",
    "mode": "ombre",
    "constat": "1.157.0 : Luocha relu dans les fichiers (pas de Fleur de l'abîme zone active, durée 2 tours, soin automatique à 30 énergie et Mem compris, soin de l'attaquant). F = 1, 200 combats : Guide avec Tribbie 2 771 (2 549-2 893) pour 2 849 / 2 745 ; avec Dimanche 1 686 (1 187-2 020) pour 2 368 : 15 défaites sur 24 graines, écart OUVERT ; Fiction, Castorice 15 856 (13 937-18 227) pour 21 520. Chaos remesuré : Phaénon 8 cycles (7-8) pour 7 (7 avant la 1.155.0, Béatifié plus court), Kafka 3 (3-4)."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "ombre",
+   "constat": "1.158.0 : Guide de la putréfaction, Mem n'est pas visé par Mort dans la souffrance (AllEnemy.RemoveServant) et a droit à la Surcharge de PV (AllLightTeam) ; Surcharge sans plancher ; soin d'un bras brisé étendu aux mnémesprits. F = 1, 200 combats : avec Tribbie 2 797 (2 691-2 903) pour 2 849 / 2 745 ; avec Dimanche 2 104 (1 260-2 309) pour 2 368, encore 10 défaites sur 24 graines avec la bénédiction momentum."
   }
  ],
  "runsReelles": [

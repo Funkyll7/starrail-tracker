@@ -1,10 +1,17 @@
 {
-  "version": "1.157.0",
+  "version": "1.158.0",
   "date": "2026-12-23",
   "notes": [
-    "Luocha revu dans les fichiers du jeu : zone, durée, soin automatique et énergie"
+    "Guide de la putréfaction : Mem survit au Parfum de mort, PV négatifs comme en jeu"
   ],
   "historique": [
+    {
+      "version": "1.158.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Guide de la putréfaction : Mem survit au Parfum de mort, PV négatifs comme en jeu"
+      ]
+    },
     {
       "version": "1.157.0",
       "date": "2026-12-23",
