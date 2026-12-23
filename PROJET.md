@@ -2041,6 +2041,13 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
   Mesures à F = 1 : Roi 3 → **0 cycle** (réel 0), Fiction Louve 36 766 → **40 000** (réel 40 000), Ombre nœud 1 3 813 (réel 3 752), Arbitrage I 0 cycle. À surveiller : Louve au Chaos 1036, 0 cycle pour 3 en jeu.
   Reste non codé : Traces innées d'Aventurine • Croisette, d'Évanescia (excédent d'énergie), de Sparxie (Béatitude) et du Pionnier Allégresse (comicompétence supplémentaire).
 
+- **2026-12-23 (1.121.0 — avances de départ, cônes de Sunday et de Robin)** — Trace des actions de l'équipe de Phaénon :
+  **Avances de départ perdues** : tout bonus de VIT posé après la création du personnage remettait sa barre à `10000 / VIT` et effaçait son avance (Robin 25 %, Pionnier Souvenir 30 %, Dan Heng • PT 40 %…). Robin jouait à 76 AV au lieu de 57, après la transformation de Phaénon, donc pas avant 455 AV. La VIT change maintenant sans toucher à l'avance (`changerVit`).
+  **« Ascension terrestre »** (23034, `MEquip_23034_Main`) : +6 énergie par compétence ou ultime sur un allié, 1 PC toutes les 2 fois ; manquaient.
+  **« Lumières nocturnes »** (23026, `MEquip_23026_Main`) : ATQ et DGT d'équipe seulement après l'ultime de Robin, jusqu'à la fin de son tour suivant ; recharge par attaque alliée, perdue à l'ultime (tout était permanent).
+  Ultime de Cyrène tenté à tout moment (1.120.0).
+  Mesures à F = 1, 12 graines : Phaénon au Chaos 1036 9 → **7 cycles (réel 7)**, Arbitrage III 73 → 82 % (toujours perdu), Chevalier 760 AV (réel 1 291), Roi 0 cycle, Fiction 78 049 (48 graines : 77 759 contre 78 725 avant, dans le bruit).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

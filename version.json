@@ -1,10 +1,17 @@
 {
-  "version": "1.120.0",
+  "version": "1.121.0",
   "date": "2026-12-23",
   "notes": [
-    "Équipe Allégresse : Roi vaincu en 0 cycle comme en jeu, sans multiplicateur (Dette d'Allégresse, E2 d'Aha, tours supplémentaires, cônes d'Aha et de la Louve)"
+    "Avances de départ rétablies (Robin, Pionnier Souvenir, Dan Heng • PT) et cônes de Sunday et de Robin exacts : Phaénon en 7 cycles au Chaos, comme en jeu"
   ],
   "historique": [
+    {
+      "version": "1.121.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Avances de départ rétablies (Robin, Pionnier Souvenir, Dan Heng • PT) et cônes de Sunday et de Robin exacts : Phaénon en 7 cycles au Chaos, comme en jeu"
+      ]
+    },
     {
       "version": "1.120.0",
       "date": "2026-12-23",

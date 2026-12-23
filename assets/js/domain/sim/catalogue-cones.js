@@ -242,9 +242,17 @@ for (const [id, c] of Object.entries(CONES_JEU)) {
  * actifs dans les rencontres à plusieurs ennemis (modes de fin de jeu), sans effet sur un boss seul.
  */
 /* Cônes de l'Allégresse : Panache gagné avant la compétence (23065) ou l'ultime sur soi (23057), EquipmentSkillConfig S1 → S5. */
-for (const [idJeu, ef] of [["23065", { t: "panacheComp", v: [10, 12, 14, 16, 18] }], ["23057", { t: "panacheUltSoi", v: [20, 25, 30, 35, 40] }]]) {
+for (const [idJeu, ef] of [["23065", { t: "panacheComp", v: [10, 12, 14, 16, 18] }], ["23057", { t: "panacheUltSoi", v: [20, 25, 30, 35, 40] }],
+  // Ascension terrestre (Sunday) : énergie à chaque compétence ou ultime sur un seul allié, 1 PC toutes les 2 fois.
+  ["23034", { t: "ascension", v: [6, 6.5, 7, 7.5, 8] }]]) {
   const c = CONES.find((x) => x.idJeu === idJeu);
   if (c) c.effets = [...(c.effets || []), ef];
+}
+/* Lumières nocturnes (Robin) : recharge par attaque alliée (5 cumuls, perdus à l'ultime) ; ATQ et DGT d'équipe posés par l'ultime. */
+const t23026 = CONES.find((c) => c.idJeu === "23026");
+if (t23026) {
+  t23026.effets = t23026.effets.map((e) => ({ ...e, t: { errPct: "noctErr", atkPct: "noctAtk", dmg: "noctDmg" }[e.t] || e.t }));
+  t23026.approx = "exact sur Robin ; sur un autre personnage, conditions supposées remplies";
 }
 /* Retour aux ténèbres : après un coup critique, chance fixe de dissiper 1 bonus de la cible (texte du jeu). */
 const t21031 = CONES.find((c) => c.idJeu === "21031");

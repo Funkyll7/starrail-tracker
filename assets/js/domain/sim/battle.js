@@ -117,7 +117,7 @@ export class Battle {
     const aha = P.rencontre && P.rencontre.aideAha;
     if (aha) for (const x of this.allies) {
       x.atk += aha.atk; x.df += aha.def; x.max += aha.pv; x.hp += aha.pv; x.cd += aha.cd;
-      if (aha.vit) { x.spd += aha.vit; x.av = 10000 / x.spd; }
+      if (aha.vit) changerVit(x, aha.vit);
     }
     /** Techniques lancées hors combat (cf. TECHNIQUES / choisirTechniques). */
     this.techChoix = choisirTechniques(team, P);
@@ -376,6 +376,17 @@ export class Battle {
           }
           continue;
         }
+        // « Lumières nocturnes » (23026) sur Robin : ATQ et DGT d'équipe seulement après l'ultime, jusqu'à la fin de son tour
+        // suivant ; recharge d'énergie par attaque alliée (5 cumuls, perdus à l'ultime). MEquip_23026_Main / _Sub / _Sub2.
+        if (e.t.startsWith("noct")) {
+          if (u.name === "robin") {
+            const c = (u.lcNoct ||= { n: 0, actif: false });
+            c[e.t.slice(4).toLowerCase()] = e.t === "noctErr" ? v / 5 : v;
+          } else if (e.t === "noctDmg") for (const x of this.allies) x.dmg += v;
+          else if (e.t === "noctAtk") u.atk += u.batk * v;
+          else u.err += v;
+          continue;
+        }
         if (e.cible) {
           // Bonus que le porteur donne à l'allié qu'il soutient : celui que visent ses capacités (le DPS
           // principal, comme la compétence de Sunday), pas l'allié qui a le plus d'ATQ (c'était Robin, 4 208 ATQ,
@@ -399,7 +410,7 @@ export class Battle {
           case "dmg": u.dmg += v; break;
           case "dmgKhaslana": u.lcSoleil = (u.lcSoleil || 0) + v; break; // Thus Burns the Dawn : DGT + pendant Khaslana
           case "heal": u.healB += v; break;
-          case "spd": u.spd += v; u.av = 10000 / u.spd; break;
+          case "spd": changerVit(u, v); break; // garde les avances de départ (Robin : 25 %)
           case "atkAbs": u.atk += v; break;
           case "cdMemo": u.cdMemo = (u.cdMemo || 0) + v; break;
           case "dmgSiMemo": u.dmgMemo = (u.dmgMemo || 0) + v; break;
@@ -418,6 +429,7 @@ export class Battle {
           }
           case "avance": u.av = Math.max(0, u.av - (v * 10000) / u.spd); break;
           case "energieDebut": if (u.energy !== null) u.energy += v; break;
+          case "ascension": u.lcAscension = v; break; // Ascension terrestre : +v énergie, 1 PC toutes les 2 utilisations
           case "energieEquipeDebut": for (const x of this.allies) if (x.energy !== null) x.energy += v; break;
           // Effets déclenchés en cours de combat : on les note sur le porteur.
           case "messager": u.messagerN = (u.messagerN || 0) + v; break;
@@ -518,7 +530,7 @@ export class Battle {
       case "atkPct": x.atk += x.batk * v; break;
       case "hpPct": { const d = x.bhp * v; x.max += d; x.hp += d; break; }
       case "defPct": x.df += x.bdef * v; break;
-      case "spdPct": x.spd += x.vitBase * v; x.av = 10000 / x.spd; break;
+      case "spdPct": changerVit(x, x.vitBase * v); break;
       case "brkPct": x.brk += v; break;
       case "errPct": x.err += v; break;
       case "ehr": x.ehr += v; break;
@@ -1452,6 +1464,7 @@ export class Battle {
         for (const x of this.allies) this.heal(x, x.max * (this.P.Hh ?? 0.05));
       }
       if (this.has("tribbie") && a.name !== "tribbie" && T(this.get("tribbie"), 3)) this.gain(this.get("tribbie"), 1.5 * targets.length); // non fixe
+      if (rb && rb.lcNoct && rb.lcNoct.n < 5) { rb.lcNoct.n += 1; rb.err += rb.lcNoct.err || 0; }
       if (rb && owner.name !== "robin") this.gain(rb, PJ(rb, "talent.energie", E(rb, 2) ? 3 : 2)); // talent de Robin (E2 : +1), non fixe
       if (g.besot > 0) {
         const ga = this.get("gallagher");
@@ -3455,9 +3468,17 @@ function sundayUlt(s, a, free = false) {
     // Messager 4p : ultime sur un allié → +12 % VIT à l'équipe pendant 1 tour,
     // soit environ 10,7 % d'avance sur le prochain tour de chacun.
     if (a.messagerN) for (const x of s.allies) fwd(s, x, 0.107 * a.messagerN);
+    coneAscension(s, a);
     tribbieFua(s, a); // texte du jeu : l'ATQ de suivi de Tribbie part après l'ultime d'un allié
     mom(s, a);
   }
+}
+/** « Ascension terrestre » (23034, MEquip_23034_Main) : compétence ou ultime sur un seul allié → énergie, et 1 PC toutes les 2 fois. */
+function coneAscension(s, a) {
+  if (!a.lcAscension) return;
+  s.gain(a, a.lcAscension);
+  a.lcAscN = (a.lcAscN || 0) + 1;
+  if (a.lcAscN >= 2) { a.lcAscN = 0; s.gagnePC(); }
 }
 /** Talent de Sunday : CRIT +20 % pour la cible, 3 tours (E6 : 3 cumuls, 4 tours). */
 function sundayTalent(s, a) {
@@ -3489,6 +3510,7 @@ KITS.sunday = {
     if (E(a, 1)) s.g.sunIgn = 2; // E1 : la cible ignore 16 % de DÉF (invocations 40 %), 2 tours (décompté dans tourAllie, tour de la cible)
     if (a.sacerdos) s.g.sac = 2;
     s.gain(a, PJ(a, "comp.energie", 30));
+    coneAscension(s, a);
     if (s.g.beat > 0) s.g.beat -= 1;
     a.lastSkill = true;
     t.av = 0;
@@ -3656,8 +3678,19 @@ KITS.aventurine = {
 };
 
 /* --- Robin --- */
+/** Cône « Lumières nocturnes » : posé à l'ultime, retiré à la fin du tour suivant de Robin. */
+function nocturne(s, a, actif) {
+  const c = a.lcNoct;
+  if (actif) { a.err -= c.n * (c.err || 0); c.n = 0; }
+  if (c.actif === actif) return;
+  c.actif = actif;
+  const k = actif ? 1 : -1;
+  a.atk += k * a.batk * (c.atk || 0);
+  for (const x of s.allies) x.dmg += k * (c.dmg || 0);
+}
 function robinUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
+    if (a.lcNoct) nocturne(s, a, true);
     if (!free) a.energy = 5;
     s.g.conc = 1;
     s.cibler(a, s.allies);
@@ -3702,6 +3735,7 @@ KITS.robin = {
       a.lastBasic = true;
     }
     s.g.robin -= 1;
+    if (a.lcNoct && !(s.g.conc > 0)) nocturne(s, a, false);
   },
 };
 

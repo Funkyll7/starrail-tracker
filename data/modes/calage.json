@@ -220,6 +220,12 @@
    "mode": "tous",
    "constat": "1.120.0, F = 1, 12 graines : Roi 0 cycle (réel 0, confirmé par le joueur ; la référence « 2 cycles » était fausse) ; Fiction Louve 40 000 pour 40 000 ; Ombre nœud 1 (Aha) 3 813 pour 3 752 ; Arbitrage I 0 cycle, II 92 % en 5 cycles, III perdu à 73 % ; Chaos 3 / 0 / 9 (réel 2 / 3 / 7) ; Castorice, Achéron, Chevalier inchangés.",
    "reste": "Louve trop rapide au Chaos (0 pour 3 : date et équipement du run réel à confirmer) ; Phaénon ; Castorice et Achéron en Fiction ; Chevalier. À F = 1,3 l'Arbitrage III n'est gagné qu'à 25 % : facteur 1,5 gardé."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "1.121.0, F = 1, 12 graines : Chaos 3 / 0 / 7 (réel 2 / 3 / 7), Arbitrage I 0 cycle, II 92 % en 5, III 82 % (perdu), Roi 0 cycle, Fiction 13 818 / 24 231 / 40 000 (réel 21 520 / 30 120 / 40 000), Ombre 3 813 / 2 654 / 2 603, Chevalier 760 AV (réel 1 291).",
+   "reste": "Louve au Chaos (date du run réel à confirmer), Castorice et Achéron en Fiction, Arbitrage III, Chevalier."
   }
  ],
  "runsReelles": [
