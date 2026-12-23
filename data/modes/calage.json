@@ -343,6 +343,11 @@
    "date": "2026-12-23",
    "mode": "tous",
    "constat": "1.141.0 (ultimes : liste reprise tant qu'un ultime est parti, renforts admis entre deux ultimes, contrôle après l'Instant d'Aha). F = 1, 200 combats : Castorice 17 515 → 18 704 (réel 21 520), Achéron 27 907 → 27 764 (réel 30 120), Kafka 4, Phaénon 7, Cavalier II 5, III 7 inchangés. 12 combats : Chevalier 1 173 → 1 193 AV (réel 1 291)."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "Correction de mesure, moteur inchangé (1.141.0) : distribution.mjs et 6 autres scripts oubliaient les effets exclusifs du compte (definirGlobaux), que le site applique. F = 1, 200 combats, valeurs corrigées : Castorice 19 283 (p10 15 540, p90 22 505, 15,5 % atteignent 21 520), Achéron 28 088 (3 % atteignent 30 120), Kafka 3 cycles, Phaénon 7, Cavalier II 5, III 7. Kafka au Chaos (30 combats) : vague 1 162 AV et vague 2 346 en médiane, contre 150-160 et ≈ 320 sur la vidéo du joueur, 3 cycles des deux côtés ; le « 2 » est le record du nœud."
   }
  ],
  "runsReelles": [

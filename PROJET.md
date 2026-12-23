@@ -2183,6 +2183,12 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - F = 1, 200 combats : Castorice 17 515 → 18 704 (réel 21 520) ; Achéron 27 907 → 27 764 (réel 30 120) ; Chaos et Arbitrage inchangés. 12 combats : Chevalier 1 173 → 1 193 AV (réel 1 291).
 - Vérifié, ne pas refaire : Hache corrodée, Flammes de la vengeance = 1 400 % ATQ divisés par le nombre de cibles (`SetDynamicValueByCharacterCount`), une Hache par mort ; la sim fait pareil.
 
+### Mesures corrigées (2026-12-23, moteur 1.141.0 inchangé)
+- `distribution.mjs`, `chev12`, `chevlog`, `chevparts`, `calarb`, `calroi`, `rupt` oubliaient `definirGlobaux` : les effets exclusifs du compte (Cocon lunaire de Castorice…) manquaient, alors que le site les applique. `lireCompte()` s'en charge maintenant pour tous. **Les médianes « 200 combats » des versions précédentes étaient donc trop basses.**
+- Valeurs corrigées, F = 1, 200 combats : Castorice 19 283 (15,5 % des combats atteignent les 21 520 du joueur), Achéron 28 088 (3 % atteignent 30 120), Kafka au Chaos 3 cycles, Phaénon 7, Cavalier II 5, Cavalier III 7.
+- **Kafka au Chaos n'est plus un écart** : la vidéo du joueur (1.61.3, 1.61.4) montre 3 cycles (vague 1 ≈ 150-160 AV, vague 2 ≈ 320) ; la sim en fait 3 (162 et 346 en médiane, 30 combats). Le « 2 » est le record du nœud.
+- **Critère** : un record se compare au haut de la distribution (part des combats qui l'atteignent), pas à la médiane. Pour la Fiction pure, savoir si le score est un record et en combien d'essais reste à demander au joueur.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
