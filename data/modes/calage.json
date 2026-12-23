@@ -160,6 +160,12 @@
     "fiction": 1.8
    },
    "reste": "Castorice reste 2,3 fois trop basse en points ; PV et horloge étant vérifiés, il manque des dégâts ou des actions."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "fiction",
+   "constat": "1.114.1, F = 1, 48 graines, compte du joueur : 69 000 (9 343 / 24 213 / 35 444) pour 91 640 (21 520 / 30 120 / 40 000). À 1,8 (12 graines) : 89 333. Le Rêve flétri d'Achéron suit les fichiers (6 ultimes au lieu de 3 sur un journal), mais le score ne monte presque pas : la vague 3 n'avance pas. Autres modes inchangés.",
+   "reste": "Écart de dégâts ou d'actions toujours inexpliqué."
   }
  ],
  "runsReelles": [

@@ -1,10 +1,17 @@
 {
-  "version": "1.114.0",
-  "date": "2026-12-22",
+  "version": "1.114.1",
+  "date": "2026-12-23",
   "notes": [
-    "Fiction pure : 5 vrais ennemis en plus de l'Agrégat, coups qui ne se perdent plus sur lui ; zones et cibles aléatoires sur tous les ennemis dans tous les modes ; cible choisie comme l'auto-combat du jeu"
+    "Achéron : Rêve flétri gagné comme dans les fichiers du jeu (états d'Hysilens, excédent rendu après l'ultime) ; Faiblesses implantées qui expirent ; zones de Himeko, Serval, Sampo, Hook et Guinaifen sur tous les ennemis"
   ],
   "historique": [
+    {
+      "version": "1.114.1",
+      "date": "2026-12-23",
+      "notes": [
+        "Achéron : Rêve flétri gagné comme dans les fichiers du jeu (états d'Hysilens, excédent rendu après l'ultime) ; Faiblesses implantées qui expirent ; zones de Himeko, Serval, Sampo, Hook et Guinaifen sur tous les ennemis"
+      ]
+    },
     {
       "version": "1.114.0",
       "date": "2026-12-22",

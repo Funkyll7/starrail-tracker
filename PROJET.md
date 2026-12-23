@@ -2000,7 +2000,14 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
   **Cible de l'auto-combat** lue dans `ComplexSkillAIGlobalGroup` (`tools/extraire_cibles_auto.mjs`, 87 personnages) : PV bas, faiblesse / Rupture, 2 voisins. La sim visait toujours l'élite.
   **Vérifié sans erreur** : PV de vague, horloge de 450 AV sans remise à zéro, relation `HPParentChild`. L'essai d'une remise à zéro donnait un meilleur score (69 566) mais contredit les sources : rejeté.
   **Ce qui empire** : Chevalier 863 → 740 AV (réel 1 291), Chaos 1 à 4 cycles au lieu de 3 (réel 2).
-  Reste : les effets « à tous » de Himeko, Serval, Sampo, Hook, Guinaifen, Asta et La Grande Herta passent encore par 3 emplacements.
+  Reste : les effets « à tous » d'Asta et de La Grande Herta passent encore par 3 emplacements.
+
+- **2026-12-23 (1.114.1 — Achéron et effets « à tous »)** — Fiction à F = 1 : 69 000 points (48 graines ; réel 91 640), autres modes inchangés.
+  **Achéron** (`MAvatar_Acheron_00_PassiveUltra`, `OnListenDeBuffAdd`) : +1 Rêve flétri par capacité qui pose un malus, donc aussi quand le talent d'Hysilens réagit à une attaque alliée ; excédent gardé en Chemin de la réalisation (3 au plus) et rendu après l'ultime ; technique : +1 Chemin par vague, et non +1 après chaque ultime ; un gain de 0,5 par attaque, sans source, est retiré.
+  **Faiblesses implantées** : elles n'expiraient jamais en rencontre et restaient liées à une place ; elles suivent maintenant l'ennemi et ses tours.
+  **Zones** de Himeko, Serval, Sampo, Hook et Guinaifen sur tous les ennemis. **Zone de Jiaoqiu** : Charbons ardents quand un ennemi agit (absent avant).
+  Contrôle par l'agent garde-fou : le Cocon lunaire sans Castorice dans l'équipe est juste (texte du jeu : il suffit de l'avoir obtenue).
+  Non repris : +1 Rêve flétri quand une Rupture seule pose un malus.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 

@@ -825,8 +825,10 @@ export class Battle {
   hasWeak(target, elem) {
     if (target === "boss" && elem === "fire" && this.g.feuFaible > 0) return true;
     if (elem === "phys" && this.g.tombeau) return true; // Tombeau de fer (Khaslana) : Faiblesse physique à tous
+    if (this.g.toutesFaiblesses) return true; // Louve d'argent Niv. 999 E6
     if (this.g.sublime > 0) return true; // Sublimation (Anaxa) : toutes les Faiblesses
-    if (this.g.implant && this.g.implant[target] && this.g.implant[target][elem] > 0) return true;
+    if (this.enc) { const e = this.enc.slot(target); if (e && e.implants && e.implants[elem] > 0) return true; }
+    else if (this.g.implant && this.g.implant[target] && this.g.implant[target][elem] > 0) return true;
     if (elem === "quantum" && this.g.archerE2 > 0) return true; // Archer E2 : Faiblesse quantique
     if (this.enc) { const e = this.enc.slot(target); return !!(e && e.faibles.has(elem)); }
     if (target === "boss") return ["L", "R"].some((k) => this.arms[k].br && ARM_W[k].has(elem));
@@ -1418,7 +1420,7 @@ export class Battle {
     if (attack) {
       this.attacks += 1;
       this.hysRaz();
-      if (hy && hy.alive) hysEtats(this, hy, targets.map((t) => t[0]));
+      if (hy && hy.alive) { hysEtats(this, hy, targets.map((t) => t[0])); reveAcheron(this); } // états posés dans la capacité de l'assaillant → Rêve flétri
       if (g.alterEgo && owner.name === g.alterEgo) {
         const dh = this.get("danhengpt");
         // texte du jeu : trace A4 requise, et une seule fois par action de l'Alter ego (pas par coup)
@@ -1465,10 +1467,6 @@ export class Battle {
           fx.fuaFaite = true;
           this.fuaFeixiao = true;
         }
-      }
-      if (this.has("acheron") && g.pela + g.jq + g.bs > 0) {
-        const ac = this.get("acheron");
-        ac.stacks = Math.min(9, ac.stacks + 0.5);
       }
     }
     this.check();
@@ -1830,7 +1828,7 @@ export class Battle {
     this.himekoEnCours = true;
     hm.charge = 0;
     this.hit(hm, hm.atk * PJ(hm, "talent.mult", nv(hm, 1.4, "Talent")), "fire", AOE(PJ(hm, "talent.robustesse", 10)), { kind: "fua" });
-    himekoBrulure(this, hm, ["boss", "L", "R"]); // trace « Feu d'étoile » : après une attaque
+    himekoBrulure(this, hm, tousEnnemis(this)); // trace « Feu d'étoile » : après une attaque
     this.gain(hm, PJ(hm, "talent.energie", 10)); // énergie du suivi
     if (E(hm, 1)) {
       if (!((hm.buffs.e1Vit || 0) > 0)) changerVit(hm, PJ(hm, "e1.valeur", 0.2) * hm.vitBase);
@@ -2581,7 +2579,7 @@ export class Battle {
       u.e2Tour = 0;
     }
     if (u.name === "sunday" && E(u, 4)) this.gain(u, 8); // Sunday E4
-    if (u.name === "acheron" && E(u, 2)) u.stacks = Math.min(9, u.stacks + 1); // Achéron E2
+    if (u.name === "acheron" && E(u, 2)) gagneReve(u, 1); // Achéron E2
     if (this.g.invite === u.name) { // Invité d'honneur : −1 tour au début du tour de l'invité
       if (this.g.inviteT <= 0) this.g.invite = null;
       else this.g.inviteT -= 1;
@@ -3820,7 +3818,7 @@ function achUlt(s, a, free = false) {
     mom(s, a);
     tribbieFua(s, a);
     delete a.buffs.ult; // texte du jeu : RÉS −20 % seulement jusqu'à la fin de l'ultime (E6 : normale/compétence via commeUlt)
-    if (a.chemin) a.stacks = Math.min(9, a.stacks + 1); // Chemin de la réalisation : +1 Rêve flétri (et +1 Étreinte) après l'ultime
+    if (a.chemin) { a.stacks = Math.min(9, a.stacks + a.chemin); a.chemin = 0; } // Chemin de la réalisation : autant de Rêves flétris que de cumuls, puis l'effet disparaît
     s.say("Acheron ultime");
   }
 }
@@ -3828,9 +3826,19 @@ function achUlt(s, a, free = false) {
  * Talent d'Achéron : quand une unité applique un malus à un ennemi avec une de ses capacités, Achéron
  * gagne 1 Rêve flétri (1 fois par capacité utilisée).
  */
-function reveAcheron(s) {
+function reveAcheron(s, neuve = false) {
   const ac = s.get("acheron");
-  if (ac && ac.alive) ac.stacks = Math.min(9, (ac.stacks || 0) + 1);
+  if (!ac || !ac.alive || ac.buffs.ult) return; // rien pendant son propre ultime (Skill03_Special)
+  // 1 fois par capacité (RuondDeBuffCD, levé à chaque compétence ou capacité insérée) : même attaque = même capacité.
+  if (!neuve && ac.reveCap === s.attacks) return;
+  ac.reveCap = s.attacks;
+  gagneReve(ac, 1);
+}
+/** Rêve flétri : 9 au plus ; trace « Démon écarlate » : l'excédent devient Chemin de la réalisation (3 au plus), rendu après l'ultime. */
+function gagneReve(ac, n) {
+  const avant = ac.stacks || 0;
+  ac.stacks = Math.min(9, avant + n);
+  if (T(ac, 1)) ac.chemin = Math.min(PJ(ac, "a2.max", 3), (ac.chemin || 0) + avant + n - ac.stacks);
 }
 /**
  * Eidolon d'affinité d'Achéron « Regard omniscient » (jeu 4.7, AvatarExRankConfig 130801, params 3 / 1 / 1 / 0,8) :
@@ -3852,7 +3860,7 @@ function acheronEx(s, cibles) {
   const alea = () => (s.enc ? s.choice(s.enc.vivants()) || "boss" : s.choice(["boss", "L", "R"]));
   s.hit(ac, ac.atk * 3, "light", AOE(10), { kind: "ult", extra_mult: mult, attack: true });
   for (let i = 0; i < 6; i++) s.hit(ac, ac.atk * 0.8, "light", [[alea(), 1, 0]], { kind: "ult", extra_mult: mult, attack: false });
-  ac.stacks = Math.min(9, ac.stacks + 1);
+  gagneReve(ac, 1);
   s.say("Achéron ATQ de suivi (eidolon d'affinité)");
   s.exAchEnCours = false;
 }
@@ -3876,7 +3884,7 @@ KITS.acheron = {
     s.depensePC();
     const r = PJ(a, "comp.mult2", nv(a, 0.6, "BPSkill")) / PJ(a, "comp.mult", nv(a, 1.6, "BPSkill"));
     s.hit(a, a.atk * PJ(a, "comp.mult", nv(a, 1.6, "BPSkill")), "light", [["boss", 1, 20], ["L", r, 10], ["R", r, 10]], { kind: "skill", extra_mult: abime(s, a), commeUlt: E(a, 6), ignore_weak: E(a, 6) });
-    a.stacks = Math.min(9, a.stacks + 1);
+    gagneReve(a, 1);
     achUlt(s, a);
   },
 };
@@ -3898,13 +3906,13 @@ function nihil(name, elem, key, dmgmult) {
       s.g[key] = name === "pela" ? PJ(a, "ult.duree", 2) : name === "jiaoqiu" ? 2 : 3; // Pela, texte du jeu : Exposé (DÉF −40 %) posé par l'ultime seulement, 2 tours de l'ennemi (décompté dans bossTurn)
       if (name === "jiaoqiu") {
         s.g.jqZone = PJ(a, "ult.duree", 3);
+        s.g.jqZoneN = 0;
         jqCumul(s, a, 1); // l'ultime porte les cumuls au maximum présent, puis le talent en applique un
         charbons(s, a);
       }
       s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, dmgmult, "Ultra")), elem, AOE(20), { kind: "ult" });
       if (name === "pela") s.gain(a, PJ(a, "talent.energie", nv(a, 10, "Talent"))); // talent : +10 énergie si l'ennemi subit un malus (Exposé) après l'attaque
-      const ac = s.get("acheron");
-      if (ac) ac.stacks = Math.min(9, ac.stacks + 1);
+      reveAcheron(s);
       mom(s, a);
     }
   };
@@ -3952,8 +3960,7 @@ function nihil(name, elem, key, dmgmult) {
       s.gain(a, PJ(a, "comp.energie", 30));
       if (name === "pela" && nbMalus(s) > 0) s.gain(a, PJ(a, "talent.energie", nv(a, 10, "Talent"))); // talent de Pela : +10 énergie si l'ennemi subit un malus
       if (name !== "pela") s.g[key] = Math.max(s.g[key], 2); // (Pela : la compétence ne pose pas Exposé)
-      const ac = s.get("acheron");
-      if (ac) ac.stacks = Math.min(9, ac.stacks + 1);
+      reveAcheron(s);
       if (name !== "pela") s.g[key] = s.g[key] > 2 ? Math.max(0, s.g[key] - 1) : s.g[key];
     },
   };
@@ -4108,8 +4115,8 @@ function bsUlt(s, a, free = false) {
     s.g.epiphanie = PJ(a, "ult.duree", 2);
     s.g.bsE4 = false;
     if (s.enc) for (const e of s.enc.vivants()) e.epi = PJ(a, "ult.duree", 2); // Épiphanie sur tous les ennemis, 2 de leurs tours
-    reveAcheron(s); // Épiphanie
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 1.2, "Ultra")), "wind", AOE(20), { kind: "ult" });
+    reveAcheron(s); // Épiphanie
     if (T(a, 2)) s.g.bsDef = 3; // trace « Marc de café » : aussi après l'ultime
     mom(s, a);
     tribbieFua(s, a);
@@ -4242,7 +4249,7 @@ function himekoUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = PJ(a, "ult.energie", 5);
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 2.3, "Ultra")), "fire", AOE(PJ(a, "ult.robustesse", 20)), { kind: "ult" });
-    himekoBrulure(s, a, ["boss", "L", "R"]);
+    himekoBrulure(s, a, tousEnnemis(s));
     // E6, texte du jeu : 2 instances de 40 % des DGT initiaux sur un ennemi aléatoire (par hit(), bonus de DGT compris)
     if (E(a, 6)) for (let i = 0; i < 2; i++) s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 2.3, "Ultra")) * PJ(a, "e6.valeur", 0.4), "fire", ALEA(s), { kind: "ult", attack: false });
     mom(s, a);
@@ -4252,7 +4259,7 @@ function himekoUlt(s, a, free = false) {
 /** Himeko, trace « Feu d'étoile » : après une attaque, 50 % de chances de base de Brûlure (30 % ATQ, 2 tours). */
 function himekoBrulure(s, a, cibles) {
   if (!T(a, 1)) return;
-  for (const c of cibles) if (c === "boss" || !s.arms[c].br) if (appliqueSi(s, a, PJ(a, "a2.chance", 0.5), c)) s.poserDot(`brul:himeko:${c}`, { src: a, elem: "fire", mult: PJ(a, "a2.mult", 0.3), tours: PJ(a, "a2.duree", 2), cible: c });
+  for (const c of cibles) if (typeof c === "object" || c === "boss" || !s.arms[c].br) if (appliqueSi(s, a, PJ(a, "a2.chance", 0.5), c)) s.poserDot(cleDot("brul:himeko", c), { src: a, elem: "fire", mult: PJ(a, "a2.mult", 0.3), tours: PJ(a, "a2.duree", 2), cible: c });
 }
 KITS.himeko = {
   make: (s, st) => {
@@ -4279,7 +4286,7 @@ KITS.himeko = {
     const magma = T(a, 2) && dotSur(s, "boss", ["fire"]) ? PJ(a, "a4.valeur", 0.2) : 0;
     a.lastSkill = true; // avant le coup : E4 (Rupture par la compétence → +1 Charge) lit lastSkill pendant hit()
     s.hit(a, a.atk * m, "fire", [["boss", 1, PJ(a, "comp.robustesse", 20)], ["L", PJ(a, "comp.mult2", nv(a, 0.8, "BPSkill")) / m, 10], ["R", PJ(a, "comp.mult2", nv(a, 0.8, "BPSkill")) / m, 10]], { kind: "skill", dmg_bonus: magma });
-    himekoBrulure(s, a, ["boss", "L", "R"]);
+    himekoBrulure(s, a, tousEnnemis(s));
     s.gain(a, PJ(a, "comp.energie", 30));
   },
 };
@@ -5252,14 +5259,14 @@ KITS.luka = {
  * soin de 5 % PV max (E4 : Brûlure aux adjacents). E6 : DGT +20 % contre une cible qui brûle.
  */
 function hookBrule(s, a, cibles) {
-  for (const c of cibles) s.poserDot(`brul:hook:${c}`, { src: a, elem: "fire", mult: PJ(a, "comp.valeur", nv(a, 0.65, "BPSkill")), tours: E(a, 2) ? 3 : PJ(a, "comp.duree", 2), cible: c, bonus: E(a, 6) ? PJ(a, "e6.valeur", 0.2) : 0 }); // E6 : DGT de Hook +20 % sur les ennemis qui brûlent (aussi le DoT)
+  for (const c of cibles) s.poserDot(cleDot("brul:hook", c), { src: a, elem: "fire", mult: PJ(a, "comp.valeur", nv(a, 0.65, "BPSkill")), tours: E(a, 2) ? 3 : PJ(a, "comp.duree", 2), cible: c, bonus: E(a, 6) ? PJ(a, "e6.valeur", 0.2) : 0 }); // E6 : DGT de Hook +20 % sur les ennemis qui brûlent (aussi le DoT)
 }
 function hookTalent(s, a, c) {
-  if (!s.dots[`brul:hook:${c}`]) return;
+  if (!s.dots[cleDot("brul:hook", c)]) return;
   s.hit(a, a.atk * PJ(a, "talent.mult", nv(a, 1, "Talent")), "fire", [[c, 1, 0]], { kind: "other", attack: false, dmg_bonus: E(a, 6) ? PJ(a, "e6.valeur", 0.2) : 0 });
   s.gain(a, PJ(a, "talent.energie", 5));
   if (T(a, 1)) s.heal(a, a.max * PJ(a, "a2.valeur", 0.05)); // trace « Innocence »
-  if (E(a, 4)) hookBrule(s, a, ["boss", "L", "R"].filter((x) => x !== c));
+  if (E(a, 4)) hookBrule(s, a, tousEnnemis(s).filter((x) => x !== c));
 }
 function hookUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
@@ -5372,8 +5379,8 @@ function resEffetsDe(s, cible = "boss") {
  * brûle. E4 : +2 énergie par tic. */
 function guinaiBrule(s, a, cibles) {
   for (const c of cibles) {
-    const deja = Boolean(s.dots[`brul:guinai:${c}`]);
-    s.poserDot(`brul:guinai:${c}`, { src: a, elem: "fire", /* 218,208 % (AvatarSkillConfig 121002 Param[3]) */ mult: PJ(a, "dot.mult", nv(a, 2.18208, "BPSkill")) + (E(a, 2) && deja ? PJ(a, "e2.valeur", 0.4) : 0), tours: PJ(a, "dot.duree", 2), cible: c, guinai: true });
+    const deja = Boolean(s.dots[cleDot("brul:guinai", c)]);
+    s.poserDot(cleDot("brul:guinai", c), { src: a, elem: "fire", /* 218,208 % (AvatarSkillConfig 121002 Param[3]) */ mult: PJ(a, "dot.mult", nv(a, 2.18208, "BPSkill")) + (E(a, 2) && deja ? PJ(a, "e2.valeur", 0.4) : 0), tours: PJ(a, "dot.duree", 2), cible: c, guinai: true });
   }
 }
 function guinaiUlt(s, a, free = false) {
@@ -5399,7 +5406,7 @@ KITS.guinaifen = {
       s.depensePC();
       const m = PJ(a, "comp.mult", nv(a, 1.2, "BPSkill"));
       s.hit(a, a.atk * m, "fire", [["boss", 1, PJ(a, "comp.robustesse", 20)], ["L", PJ(a, "comp.mult2", nv(a, 0.4, "BPSkill")) / m, 10], ["R", PJ(a, "comp.mult2", nv(a, 0.4, "BPSkill")) / m, 10]], { kind: "skill", dmg_bonus: bonus });
-      guinaiBrule(s, a, ["boss", "L", "R"].filter((c) => appliqueSi(s, a, 1, c))); // texte du jeu : chance de base 100 % (soumise à la RÉS aux effets)
+      guinaiBrule(s, a, tousEnnemis(s).filter((c) => appliqueSi(s, a, 1, c))); // texte du jeu : chance de base 100 % (soumise à la RÉS aux effets)
       if (E(a, 1) && appliqueSi(s, a, 1, "boss")) s.g.guinaiE1 = PJ(a, "e1.duree", 2); // E1 : RÉS aux effets −10 % 2 tours
       s.gain(a, PJ(a, "comp.energie", 30));
       a.lastSkill = true;
@@ -5419,7 +5426,7 @@ KITS.guinaifen = {
  * la compétence fait exploser 8 % d'une Faille à 5 cumuls. */
 function sampoFaille(s, a, c) {
   if (!appliqueSi(s, a, PJ(a, "talent.chance", nv(a, 0.65, "Talent")), c)) return;
-  const k = `faille:sampo:${c}`;
+  const k = cleDot("faille:sampo", c);
   const n = Math.min(PJ(a, "talent.cumuls", 5), ((s.dots[k] && s.dots[k].cumuls) || 0) + 1);
   s.poserDot(k, { src: a, elem: "wind", cumuls: n, mult: (b, d) => d.cumuls * (PJ(a, "talent.valeur", nv(a, 0.52, "Talent")) + (E(a, 6) ? PJ(a, "e6.valeur", 0.15) : 0)), tours: PJ(a, "talent.duree", 3) + (T(a, 1) ? 1 : 0), cible: c }); // trace « Piège » : +1 tour
 }
@@ -5427,7 +5434,7 @@ function sampoUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 1.6, "Ultra")), "wind", AOE(20), { kind: "ult" });
-    for (const c of ["boss", "L", "R"]) sampoFaille(s, a, c);
+    for (const c of tousEnnemis(s)) sampoFaille(s, a, c);
     if (appliqueSi(s, a, 1, "boss")) { // texte du jeu : 100 % de chances de base, soumise à la RÉS aux effets ; +30 % (niveau) de DGT sur la durée subis, 2 tours
       s.g.dotVuln = PJ(a, "ult.duree", 2);
       s.g.dotVulnV = PJ(a, "ult.valeur", nv(a, 0.3, "Ultra"));
@@ -5472,10 +5479,10 @@ KITS.sampo = {
  * après une attaque, 72 % ATQ à chaque ennemi stupéfié (E2 : +4 énergie) ; +15 énergie au départ.
  * E1 : l'ATQ normale touche un adjacent à 60 % ; E6 : +30 % DGT contre un ennemi stupéfié. */
 function servalChoc(s, a, c) {
-  s.poserDot(`choc:serval:${c}`, { src: a, elem: "light", mult: PJ(a, "comp.valeur", nv(a, 1.04, "BPSkill")) * (E(a, 6) ? PJ(a, "e6.valeur2", 1.3) : 1), tours: 2, cible: c }); // E6 : DGT de Serval +30 % sur les ennemis stupéfiés (dont la Stupéfaction elle-même)
+  s.poserDot(cleDot("choc:serval", c), { src: a, elem: "light", mult: PJ(a, "comp.valeur", nv(a, 1.04, "BPSkill")) * (E(a, 6) ? PJ(a, "e6.valeur2", 1.3) : 1), tours: 2, cible: c }); // E6 : DGT de Serval +30 % sur les ennemis stupéfiés (dont la Stupéfaction elle-même)
 }
 function servalTalent(s, a) {
-  for (const c of ["boss", "L", "R"]) if (s.dots[`choc:serval:${c}`]) {
+  for (const c of tousEnnemis(s)) if (s.dots[cleDot("choc:serval", c)]) {
     s.hit(a, a.atk * PJ(a, "talent.mult", nv(a, 0.72, "Talent")), "light", [[c, 1, 0]], { kind: "other", attack: false, dmg_bonus: E(a, 6) ? PJ(a, "e6.valeur", 0.3) : 0 });
     if (E(a, 2)) s.gain(a, PJ(a, "e2.energie", 4));
   }
@@ -5485,7 +5492,7 @@ function servalUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 1.8, "Ultra")), "light", AOE(20), { kind: "ult", dmg_bonus: E(a, 6) && s.dots["choc:serval:boss"] ? PJ(a, "e6.valeur", 0.3) : 0 });
     for (const c of ["boss", "L", "R"]) {
-      const d = s.dots[`choc:serval:${c}`];
+      const d = s.dots[cleDot("choc:serval", c)];
       if (d) d.tours += PJ(a, "ult.duree", 2);
       else if (E(a, 4) && appliqueSi(s, a, 1, c)) servalChoc(s, a, c);
     }
@@ -5504,7 +5511,7 @@ KITS.serval = {
       s.depensePC();
       const m = PJ(a, "comp.mult", nv(a, 1.4, "BPSkill"));
       s.hit(a, a.atk * m, "light", [["boss", 1, 20], ["L", PJ(a, "comp.mult2", nv(a, 0.6, "BPSkill")) / m, 10], ["R", PJ(a, "comp.mult2", nv(a, 0.6, "BPSkill")) / m, 10]], { kind: "skill", dmg_bonus: e6 });
-      for (const c of ["boss", "L", "R"]) if (appliqueSi(s, a, PJ(a, "comp.chance", nv(a, 0.8, "BPSkill")) + (T(a, 1) && c === "boss" ? PJ(a, "a2.chance", 0.2) : 0), c)) servalChoc(s, a, c); // « Rock 'n' roll » : +20 % de chances pour la cible attaquée seulement
+      for (const c of tousEnnemis(s)) if (appliqueSi(s, a, PJ(a, "comp.chance", nv(a, 0.8, "BPSkill")) + (T(a, 1) && c === "boss" ? PJ(a, "a2.chance", 0.2) : 0), c)) servalChoc(s, a, c); // « Rock 'n' roll » : +20 % de chances pour la cible attaquée seulement
       s.gain(a, 30);
       a.lastSkill = true;
     } else {
@@ -7542,6 +7549,15 @@ KITS.jade = {
 /* Faiblesses implantées (Louve d'argent, Anaxa, Le Dahlia…) : g.implant[cible][élément] = tours. */
 function implanter(s, cible, elem, tours) {
   const g = s.g;
+  if (s.enc) { // rencontre : la Faiblesse reste sur l'ennemi touché et dure ses propres tours
+    const e = s.enc.slot(cible);
+    if (!e) return false;
+    const nouv = !s.hasWeak(e, elem);
+    e.implants ||= {};
+    e.implants[elem] = Math.max(e.implants[elem] || 0, tours);
+    if (nouv && s.has("dahlia")) dahliaImplant(s, cible);
+    return nouv;
+  }
   g.implant ||= { boss: {}, L: {}, R: {} };
   const neuf = !(g.implant[cible][elem] > 0) && !s.hasWeak(cible, elem);
   g.implant[cible][elem] = Math.max(g.implant[cible][elem] || 0, tours);
@@ -10562,6 +10578,7 @@ KITS.sw999 = {
   make: (s, st) => {
     const u = unit("sw999", "imag", st, { energy: null, score: 0, mvp: false, renf: 0, chance: 1 });
     if (E(u, 6)) {
+      s.g.toutesFaiblesses = true; // E6 : toutes les cibles, présentes et à venir
       s.g.implant ||= { boss: {}, L: {}, R: {} };
       for (const c of ["boss", "L", "R"]) for (const e of ["phys", "fire", "ice", "light", "wind", "quantum", "imag"]) s.g.implant[c][e] = 9999;
     }
@@ -11108,8 +11125,8 @@ export const TECHNIQUES = {
   himekonova: { g: "engage", prio: 94, cout: 2, deja: true },
   acheron: { g: "engage", prio: 90, f(s, u) {
     techDgt(s, u, PJ(u, "technique.mult", 2), "light", TOUT(), { ignore_weak: true });
-    u.stacks = Math.min(9, (u.stacks || 0) + 1);
-    u.chemin = true; } }, // texte du jeu : Chemin de la réalisation (début de vague) → +1 Rêve flétri après l'ultime
+    u.techChemin = true;
+    u.chemin = Math.min(3, (u.chemin || 0) + 1); } }, // texte du jeu : +1 Chemin de la réalisation au début de chaque vague (rendu en Rêve flétri après l'ultime)
   feixiao: { g: "engage", prio: 88, f(s, u) {
     techDgt(s, u, PJ(u, "technique.mult", 2) + 1 * 2, "wind", TOUT(), { cr_bonus: 1 }); // 3 ennemis attirés : +100 % par ennemi en plus
     u.stacks = (u.stacks || 0) + 1; } },
@@ -11118,7 +11135,7 @@ export const TECHNIQUES = {
     s.gain(u, PJ(u, "technique.energie", 30)); techDgt(s, u, PJ(u, "technique.mult", 1), "light", TOUT()); s.g.couture = s.choice(["boss", "L", "R"]); } },
   archer: { g: "engage", prio: 80, f(s, u) { techDgt(s, u, PJ(u, "technique.mult", 2), "quantum", TOUT()); u.charges = (u.charges || 0) + 1; } },
   luciole: { g: "engage", prio: 80, f(s, u) {
-    for (const c of ["boss", "L", "R"]) implanter(s, c, "fire", PJ(u, "technique.duree", 2));
+    for (const c of tousEnnemis(s)) implanter(s, c, "fire", PJ(u, "technique.duree", 2));
     techDgt(s, u, PJ(u, "technique.mult", 2), "fire", TOUT()); } },
   evanescia: { g: "engage", prio: 76, f(s, u) { techDgt(s, u, 1, "phys", TOUT()); gainCB(s, u, 20); } },
   avw: { g: "engage", prio: 76, f(s, u) {
@@ -11133,7 +11150,7 @@ export const TECHNIQUES = {
   bladem: { g: "engage", prio: 62, f(s, u) { s.g.provoc = { cible: u.name, n: 1 }; u.buffs.techReduc = 2; } },
   blade: { g: "engage", prio: 58, f(s, u) {
     const p = Math.min(u.hp - 1, 0.2 * u.max); s.lose(u, p, true); techDgt(s, u, 0.4, "wind", TOUT(), { surPV: true }); } },
-  kafka: { g: "engage", prio: 56, f(s, u) { techDgt(s, u, PJ(u, "technique.mult", 0.5), "light", TOUT()); stupefier(s, u, tousEnnemis(s)); reveAcheron(s); } },
+  kafka: { g: "engage", prio: 56, f(s, u) { techDgt(s, u, PJ(u, "technique.mult", 0.5), "light", TOUT()); stupefier(s, u, tousEnnemis(s)); reveAcheron(s, true); } },
   sushang: { g: "engage", prio: 50, f(s, u) { techDgt(s, u, PJ(u, "technique.mult", 0.8), "phys", TOUT()); } },
   xueyi: { g: "engage", prio: 50, f(s, u) { techDgt(s, u, PJ(u, "technique.mult", 0.8), "quantum", TOUT()); } },
   arlan: { g: "engage", prio: 48, f(s, u) { techDgt(s, u, PJ(u, "technique.mult", 0.8), "light", TOUT()); } },
@@ -11144,10 +11161,10 @@ export const TECHNIQUES = {
     s.g.baiserTours = Math.max(s.g.baiserTours || 0, 3); } },
   serval: { g: "engage", prio: 45, f(s, u) {
     techDgt(s, u, PJ(u, "technique.mult", 0.5), "light", UN(s));
-    for (const c of ["boss", "L", "R"]) s.poserDot(`choc:serval:${c}`, { src: u, elem: "light", mult: PJ(u, "technique.valeur", 0.5), tours: PJ(u, "technique.duree", 3), cible: c }); } }, // même clé que la compétence (qui l'écrase ensuite)
+    for (const c of tousEnnemis(s)) s.poserDot(cleDot("choc:serval", c), { src: u, elem: "light", mult: PJ(u, "technique.valeur", 0.5), tours: PJ(u, "technique.duree", 3), cible: c }); } }, // même clé que la compétence (qui l'écrase ensuite)
   hook: { g: "engage", prio: 45, f(s, u) {
     techDgt(s, u, 0.5, "fire", UN(s));
-    for (const c of ["boss", "L", "R"]) s.poserDot(`brul:hook:${c}`, { src: u, elem: "fire", mult: PJ(u, "technique.mult", 0.5), tours: PJ(u, "technique.duree", 3), cible: c, bonus: E(u, 6) ? PJ(u, "e6.valeur", 0.2) : 0 }); } }, // même clé que la compétence : elle la remplace
+    for (const c of tousEnnemis(s)) s.poserDot(cleDot("brul:hook", c), { src: u, elem: "fire", mult: PJ(u, "technique.mult", 0.5), tours: PJ(u, "technique.duree", 3), cible: c, bonus: E(u, 6) ? PJ(u, "e6.valeur", 0.2) : 0 }); } }, // même clé que la compétence : elle la remplace
   luka: { g: "engage", prio: 44, f(s, u) {
     techDgt(s, u, PJ(u, "technique.mult", 0.5), "phys", [["boss", 1, 20]]);
     s.poserDot("saign:luka", { src: u, elem: "phys", mult: PJ(u, "comp.valeur", nv(u, 3.38, "BPSkill")), tours: PJ(u, "comp.duree", 3), cible: "boss" });
@@ -11172,7 +11189,7 @@ export const TECHNIQUES = {
   rmc: { g: "dimension", prio: 60, f(s, u) {
     s.boss.av += 0.5 * 10000 / s.boss.spd; s.armu.av += 0.5 * 10000 / s.armu.spd;
     techDgt(s, u, 1, "ice", TOUT(0)); } }, // texte du jeu : pas de robustesse retirée
-  hysilens: { g: "dimension", prio: 58, f(s, u) { hysEtats(s, u, tousEnnemis(s), true); hysEtats(s, u, tousEnnemis(s), true); } }, // l'état supplémentaire d'E1 ne vaut que pour le talent
+  hysilens: { g: "dimension", prio: 58, f(s, u) { hysEtats(s, u, tousEnnemis(s), true); hysEtats(s, u, tousEnnemis(s), true); reveAcheron(s, true); } }, // l'état supplémentaire d'E1 ne vaut que pour le talent
   cyrene: { g: "dimension", prio: 56, f(s) { s.g.cyreneZone = Math.max(s.g.cyreneZone || 0, 2); } },
   dahlia: { g: "dimension", prio: 54, f(s) { s.g.dahZone = Math.max(s.g.dahZone || 0, 3); } },
   jingliu: { g: "dimension", prio: 52, f(s, u) { s.gain(u, PJ(u, "technique.energie", 15)); jlSyz(s, u, 1); if (!s.g.gel) s.g.gel = { src: u, mult: PJ(u, "technique.mult", 0.8) }; } },
@@ -11190,7 +11207,7 @@ export const TECHNIQUES = {
   ashveil: { g: "etat", prio: 62, f(s, u) { techDgt(s, u, PJ(u, "technique.mult", 1), "light", TOUT()); u.charges = Math.min(3, (u.charges || 0) + PJ(u, "technique.charges", 1)); } },
   anaxa: { g: "etat", prio: 60, f(s, u, ch) {
     const el = (ch && ch.engageur && ch.engageur.elem) || u.elem;
-    for (const c of ["boss", "L", "R"]) implanter(s, c, el, PJ(u, "technique.duree", 3)); } },
+    for (const c of tousEnnemis(s)) implanter(s, c, el, PJ(u, "technique.duree", 3)); } },
   jade: { g: "etat", prio: 58, f(s, u) { techDgt(s, u, PJ(u, "technique.mult", 0.5), "quantum", TOUT()); u.bien = Math.min(50, (u.bien || 0) + PJ(u, "technique.valeur", 15)); } },
   fugue: { g: "etat", prio: 52, f(s, u) { fwd(s, u, PJ(u, "technique.avance", 0.4)); s.g.fugueDef = Math.max(s.g.fugueDef || 0, PJ(u, "technique.duree", 2)); } },
   danhengpt: { g: "soutien", prio: 40, f(s, u) { dhComp(s, u); } },
@@ -11540,6 +11557,8 @@ class Rencontre {
     // Vague 1 de Fiction pure : l'Agrégat fictif ne se frappe pas, il perd 5 % par ennemi vaincu. Marqué avant le choix de la cible,
     // sinon il restait la cible principale de toute la vague (coups perdus).
     if (this.mode === "fiction" && this.iVague === 0) for (const e of liste) if (e.elite) e.intouchable = e.horsPlace = true;
+    const ach = this.iVague > 0 && this.s.get("acheron");
+    if (ach && ach.techChemin) ach.chemin = Math.min(3, (ach.chemin || 0) + 1); // technique : aussi au début des vagues suivantes
     this.file = liste;
     this.champ = [];
     this.remplir(true);
@@ -12689,6 +12708,7 @@ function tourEnnemi(s, e, CAP) {
   }
   s.tourEnnemiEnCours = null;
   if (e.epi > 0) e.epi -= 1;
+  if (e.implants) for (const k of Object.keys(e.implants)) if (e.implants[k] > 0) e.implants[k] -= 1; // Faiblesses implantées : tours de l'ennemi
   if (e.kafkaE1 > 0) e.kafkaE1 -= 1; // Kafka E1 : 2 tours de la cible
   if (e.intrication) {
     const it = e.intrication;
@@ -12732,6 +12752,14 @@ function tourEnnemi(s, e, CAP) {
   }
   e.oneMore = false;
   e.actionSupp = false;
+  // Zone de Jiaoqiu, texte du jeu : chaque ennemi qui agit a 60 % de chances de base de recevoir 1 cumul de Charbons ardents, 1 fois par tour, 6 fois par zone.
+  const jq = s.g.jqZone > 0 && s.get("jiaoqiu");
+  if (jq && jq.alive && e.alive && (s.g.jqZoneN || 0) < 6 && appliqueSi(s, jq, PJ(jq, "ult.chance", nv(jq, 0.6, "Ultra")), enc.cleDe(e))) {
+    s.g.jqZoneN = (s.g.jqZoneN || 0) + 1;
+    jqCumul(s, jq, 1, false);
+    charbons(s, jq);
+    reveAcheron(s, true);
+  }
   if (e.invocTour && e.alive) e.invocTour(); // unité d'invocation dans l'ordre d'action (approchée au tour du boss)
 }
 
