@@ -148,7 +148,8 @@ export class Battle {
       if (x.name === "yukong" && T(x, 1)) x.blocage = true; // « Archerion »
     }
     if (this.torture) for (const x of this.allies) if ((x.ehr || 0) >= 0.75) x.atk += x.batk;
-    if (this.departArcanes) ajoutArcanes(this, 1);
+    if (this.enc) entrees(this, true);
+    else if (this.departArcanes) ajoutArcanes(this, 1);
     if (this.zoneDepartHys) hysZone(this, this.get("hysilens")); // trace : zone au début du combat
     if (this.m7pDepart) { // March 7th E2, texte du jeu : bouclier 24 % DÉF + 320 à l'allié aux PV% les plus bas en entrant en combat, 3 tours
       const m7 = this.get("march7p");
@@ -232,10 +233,10 @@ export class Battle {
       // action immédiate, puis −40 % des PV actuels des alliés, convertis en PV du dragon. Les 30 % de Nouvelle pousse ne valent que SANS cette invocation.
       castoriceInvoque(this, this.get("castorice"), NW_MAX * 0.5);
       if (E(this.get("castorice"), 2)) this.get("castorice").av = 0;
-      for (const a of this.allies) this.lose(a, a.hp * 0.4, true);
     }
     initAllegresse(this); // Voie de l'Allégresse : Panache, Banger absolu, Aha
     appliquerTechniques(this);
+    if (this.has("castorice") && this.techOK("castorice")) for (const a of this.allies) if (a !== this.nw) this.lose(a, a.hp * 0.4, true); // priorité −81 : après les autres techniques
   }
 
   /** La technique de ce perso a-t-elle été utilisée avant le combat ? */
@@ -4357,7 +4358,7 @@ function charbons(s, jq, cibles = null) {
 function jqCumul(s, a, n, talent = true, cibles = null) {
   const max = E(a, 6) ? 9 : 5;
   if (s.enc) {
-    for (const e of cibles || cibleTouchees(s)) avecMalusDe(s, e, () => { s.g.jqN = Math.min(max, (s.g.jq > 0 ? s.g.jqN || 0 : 0) + n + (talent && E(a, 1) ? 1 : 0)); s.g.jq = 2; });
+    for (const e of cibles || cibleTouchees(s)) avecMalusDe(s, e, () => { if (s.g.jqZone > 0) s.g.jqMax = Math.max(s.g.jqMax || 0, Math.min(max, (s.g.jq > 0 ? s.g.jqN || 0 : 0) + n + (talent && E(a, 1) ? 1 : 0))); s.g.jqN = Math.min(max, (s.g.jq > 0 ? s.g.jqN || 0 : 0) + n + (talent && E(a, 1) ? 1 : 0)); s.g.jq = 2; });
     return;
   }
   s.g.jqN = Math.min(max, (s.g.jq > 0 ? s.g.jqN || 0 : 0) + n + (talent && E(a, 1) ? 1 : 0));
@@ -4371,6 +4372,7 @@ function nihil(name, elem, key, dmgmult) {
       if (name === "jiaoqiu") {
         s.g.jqZone = PJ(a, "ult.duree", 3);
         s.g.jqZoneN = 0;
+        s.g.jqMax = s.g.jqN || 0;
         if (s.enc) { // texte du jeu : cumuls portés au maximum présent sur le terrain, puis le talent en applique un à chacun
           const tous = s.enc.vivants();
           const n = s.g.jqN || 0;
@@ -4558,6 +4560,30 @@ function reserveSoin(low) {
   return low && (low.hp - (low.over || 0)) / low.max < 0.5 ? 0 : 1;
 }
 
+/**
+ * Malus posés aux ennemis qui entrent en combat (OnListenCharacterCreate des fichiers) : Cygne noir, trace « Marc de café »
+ * (M_BlackSwan_00_SkillTree02_AddDotOnCreate : 65 % de chances de base d'1 Arcane, 100 % de DÉF réduite) ; Jiaoqiu, trace B3
+ * (MAvatar_Jiaoqiu_00_Aura : zone active → Charbons ardents au maximum de cumuls atteint pendant la zone, 1 au moins) ; Le Dahlia E2.
+ */
+function entrees(s, debut = false) {
+  const neufs = s.enc.champ.filter((e) => e.alive && !e.entree && !e.intouchable);
+  if (!neufs.length) return;
+  for (const e of neufs) e.entree = true;
+  const bs = s.get("blackswan");
+  if (bs && bs.alive && T(bs, 2)) for (const e of neufs) {
+    if (appliqueSi(s, bs, PJ(bs, "a4.chance", 0.65), s.enc.cleDe(e))) ajoutArcanes(s, 1, [s.enc.cleDe(e)]);
+    avecMalusDe(s, e, () => { s.g.bsDef = PJ(bs, "comp.duree", 3); });
+  }
+  if (debut) return;
+  const jq = s.g.jqZone > 0 && s.get("jiaoqiu");
+  if (jq && T(jq, 3)) {
+    for (const e of neufs) avecMalusDe(s, e, () => { s.g.jqN = Math.max(1, s.g.jqMax || 0); s.g.jq = 2; });
+    charbons(s, jq, neufs);
+  }
+  const da = s.get("dahlia");
+  if (da && da.alive && E(da, 2)) for (const e of neufs) avecMalusDe(s, e, () => { s.g.fletri = PJ(da, "e2.duree", 3); });
+  if ((bs && T(bs, 2)) || jq) reveAcheron(s, true); // l'arrivée est une capacité insérée : 1 Rêve flétri par groupe de renforts
+}
 function ajoutArcanes(s, n, cibles = ["boss"]) {
   const bs = s.get("blackswan");
   if (s.enc) {
@@ -11895,6 +11921,12 @@ export function choisirTechniques(team, P = {}) {
   return ch;
 }
 
+/**
+ * Techniques qui frappent à l'entrée en combat. Priorités OnEnterBattle des fichiers : −60 pour ces coups (StageAbility_Maze_Kafka, Acheron, Jiaoqiu,
+ * PlayerBoy_30_Maze_Damage…), −80 pour les bonus et territoires (Luocha, Tribbie, Welt, Dimanche…), −81 pour les 40 % de PV de Castorice. La plus haute
+ * passe d'abord : dans la vidéo du 2026-12-23, le coup du Pionnier (6 172) précède le territoire de Luocha et la Révélation de Tribbie.
+ */
+const TECH_COUP = new Set("phainon acheron feixiao aglaea archer luciole evanescia avw rappa dhil silverwolf blade kafka sushang xueyi arlan gallagher pela guinaifen serval hook luka natasha asta seele gilgamesh jiaoqiu rmc sparxie argenti mydei ashveil jade cipher".split(" "));
 /** Applique les techniques choisies (celles marquées `deja` sont gérées dans le constructeur). */
 function appliquerTechniques(s) {
   const ch = s.techChoix;
@@ -11902,7 +11934,7 @@ function appliquerTechniques(s) {
   const ctx = { engageur: ch.engageur ? s.get(ch.engageur) : null, autres: Math.max(0, ch.noms.size - (ch.noms.has("march") ? 1 : 0)) };
   const ordre = [...ch.noms].sort((a, b) => {
     const r = (g) => ({ soutien: 0, dimension: 1, etat: 2, engage: 3 })[g];
-    return r(TECHNIQUES[a].g) - r(TECHNIQUES[b].g);
+    return TECH_COUP.has(b) - TECH_COUP.has(a) || r(TECHNIQUES[a].g) - r(TECHNIQUES[b].g);
   });
   for (const n of ordre) {
     const t = TECHNIQUES[n];
@@ -12374,6 +12406,7 @@ class Rencontre {
     if (!this.aFrais || this.verrou) return; // verrou : compétences « IsSkillInsertable: false » (Souffles d'Aile du néant), rien ne s'insère entre elles
     this.aFrais = false;
     for (const e of this.champ) e.frais = false;
+    if (this.s) entrees(this.s);
     if (!this.cible) this.choisirCible();
   }
 

@@ -167,8 +167,8 @@
       "groupe": "Traces",
       "titre": "Trace A6 — Torréfaction aromatique",
       "jeu": "Tant que la zone est active, les ennemis qui entrent en combat subissent Charbons ardents, avec le maximum de cumuls atteint pendant la zone (1 minimum).",
-      "sim": "Aucun code : le boss est présent dès le début et les cumuls sont supposés maximaux.",
-      "statut": "info",
+      "sim": "1.167.0 : entrees() : chaque renfort reçoit les Charbons ardents au maximum de cumuls atteint pendant la zone, 1 au moins (MAvatar_Jiaoqiu_00_Aura, OnListenCharacterCreate).",
+      "statut": "exact",
       "note": "Sans effet dans un combat à un seul boss.",
       "source": "texte du jeu"
     },

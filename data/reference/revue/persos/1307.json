@@ -158,8 +158,8 @@
       "groupe": "Traces",
       "titre": "Trace A4 — Marc de café",
       "jeu": "Quand un ennemi entre en combat : 65 % de chances d'1 cumul d'Arcanes et 100 % de chances de réduire sa DÉF (effet de la compétence, 3 tours). Après l'ATQ normale ou l'ultime : 100 % de chances d'appliquer la réduction de DÉF aux cibles touchées, 3 tours.",
-      "sim": "make : g.bsDef = 3 et departArcanes (1 cumul à l'ouverture, sans tirage) ; ATQ normale et ultime : g.bsDef = 3.",
-      "statut": "approche",
+      "sim": "1.167.0 : entrees() : à chaque ennemi qui entre, renforts compris, 65 % de chances de base d'1 Arcane et DÉF réduite 3 tours (M_BlackSwan_00_SkillTree02_AddDotOnCreate).",
+      "statut": "exact",
       "note": "Le cumul de départ est certain (jeu : 65 % de chances). DÉF réduite sur le boss seulement (3 compteurs en tours de Cygne noir).",
       "source": "texte du jeu"
     },

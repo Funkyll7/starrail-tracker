@@ -473,6 +473,11 @@
    "date": "2026-12-23",
    "mode": "tous",
    "constat": "1.166.0 : VIT d'Aha 106 (cône compris), DGT additionnels de Tribbie complets, seuils de CRIT et de PV dynamiques. F = 1, 200 combats : Castorice en Fiction 19 799 / 19 640, Achéron 24 007 / 27 320, Kafka 25 646 / 29 680, Louve 40 000, pfreel2 Achéron 27 428 / 30 120 ; Ombre 3 638 / 3 816, 3 755 / 3 700, 3 681 / 3 752, 2 931 / 2 849, Dimanche 2 505 / 2 368 ; Chevalier 2 664 (60 combats) / 2 709 ; Arbitrage 0 / 5 / 6 pour 2 / 5 / 6 ; Chaos 1037 0 / 6 / 4 pour 1 / 4 / 6."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "1.167.0 : malus à l'arrivée des renforts (Jiaoqiu, Cygne noir), coups de technique avant les bonus. F = 1, 200 combats : Fiction 20284 Kafka 27 021 / 29 680, Achéron 24 333 / 27 320, Louve 40 000 ; Castorice 19 664 / 19 640 ; pfreel2 Achéron 27 295 / 30 120 ; Ombre 3 638 / 3 816, 3 736 / 3 700, 3 681 / 3 752, 2 931 / 2 849, Dimanche 2 499 / 2 368 ; Chevalier 2 688 (60 combats) / 2 709 ; Arbitrage 0 / 5 / 6 pour 2 / 5 / 6 ; Chaos 1037 0 / 6 / 5 pour 1 / 4 / 6."
   }
  ],
  "runsReelles": [

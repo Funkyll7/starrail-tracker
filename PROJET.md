@@ -2399,6 +2399,13 @@ Résultat (F = 1, 200 combats) : Fiction Achéron 24 289 → 24 007 pour 27 320,
 Résultat (F = 1, 200 combats) : Castorice en Fiction 16 913 → **19 799** (16 259-22 615) pour 19 640 ; Ombre 3 638 / 3 816, 3 755 / 3 700, 3 681 / 3 752, 2 931 / 2 849, Dimanche 2 505 / 2 368 ; Arbitrage 0 / 5 / 6 cycles (56 % de victoires au III) pour 2 / 5 / 6 ; Chaos 1037 0 / 6 / 4 pour 1 / 4 / 6 ; Fiction Achéron 24 007 / 27 320, Kafka 25 646 / 29 680, Achéron de `pfreel2` 27 428 / 30 120.
 - **Ouvert** : Fiction d'Achéron et de Kafka (−12 à −14 %, sans Tribbie) ; ultime du Pionnier 69 336 pour 80 892 ; Souffles de la technique.
 
+### 1.167.0 — Renforts touchés dès l'arrivée, ordre des techniques (2026-12-23)
+- **Malus à l'arrivée** (`entrees`, OnListenCharacterCreate) : Jiaoqiu (zone active : Charbons ardents au maximum de cumuls atteint pendant la zone, 1 au moins) et le Cygne noir (65 % d'1 Arcane, DÉF réduite 3 tours) touchent chaque renfort. Avant, le premier n'était pas codé et le second ne valait qu'à l'ouverture. Le Dahlia E2 aussi. L'arrivée donne 1 Rêve flétri à Achéron par groupe de renforts.
+- **Ordre des techniques** : priorités OnEnterBattle des fichiers, −60 pour les coups, −80 pour les bonus et territoires, −81 pour les 40 % de PV de Castorice. Les coups de technique partent donc avant les bonus. Castorice faisait 4 Souffles, la vidéo en montre 3 : technique 398 902 → 291 726 pour **290 662** ; coup du Pionnier 11 657 → 6 257 pour **6 172**.
+- Lecture de la vidéo corrigée : « DÉGÂTS TOTAUX » comprend les DGT additionnels de Tribbie. Ultime du Pionnier : 81 046 (additionnels tous critiques) pour 80 892. L'écart noté en 1.166.0 n'existait pas.
+Résultat (F = 1, 200 combats) : Fiction Kafka 25 646 → 27 021 (26 160-28 093) pour 29 680, Achéron 24 007 → 24 333 (23 542-25 508) pour 27 320, Castorice 19 664 (16 009-22 700) pour 19 640, Achéron de `pfreel2` 27 295 pour 30 120 ; Ombre 3 638 / 3 816, 3 736 / 3 700, 3 681 / 3 752, 2 931 / 2 849, Dimanche 2 499 / 2 368 ; Arbitrage 0 / 5 / 6 cycles pour 2 / 5 / 6 (87 % et 55 % de victoires aux II et III) ; Chaos 1037 0 / 6 / 5 pour 1 / 4 / 6.
+- **Ouvert** : mêmes effets d'arrivée pour Anaxa et La Grande Herta ; Fiction d'Achéron et de Kafka encore 9 à 11 % sous leurs records.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

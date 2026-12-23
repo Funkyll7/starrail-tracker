@@ -1,10 +1,17 @@
 {
-  "version": "1.166.0",
+  "version": "1.167.0",
   "date": "2026-12-23",
   "notes": [
-    "Aha à sa vraie VIT, DGT additionnels de Tribbie complets, seuils de CRIT et de PV suivis en combat"
+    "Malus posés aux renforts dès leur arrivée, ordre réel des techniques"
   ],
   "historique": [
+    {
+      "version": "1.167.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Malus posés aux renforts dès leur arrivée, ordre réel des techniques"
+      ]
+    },
     {
       "version": "1.166.0",
       "date": "2026-12-23",
