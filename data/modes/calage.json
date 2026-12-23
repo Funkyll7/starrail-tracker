@@ -438,6 +438,11 @@
    "date": "2026-12-23",
    "mode": "tous",
    "constat": "1.159.0 : deuxième relecture de Dimanche et de Castorice (cumuls de Supplice du prêtre et d'Ascension terrestre, dernier PC gardé sans Béatifié, VIT +40 % suivie en continu, Souffles comptés par le talent, Aile du néant soignée par Luocha). F = 1, 200 combats : Fiction Castorice 15 856 → 15 995 (13 854-18 388) pour 21 520 ; Guide avec Tribbie 2 809 (2 646-2 901) pour 2 849 / 2 745, avec Dimanche 2 153 (1 471-2 299) pour 2 368 ; Chaos Phaénon 9 cycles (8-10) pour 7 (avant : 8) ; Arbitrage III 25 % de victoires (inchangé)."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "1.160.0, F = 1, compte du joueur. Phaénon (Avatar_Phainon_00_Ability) : une Flamme divine vient de toute capacité dont il est la CIBLE (TargetInfo du jeu), invocations comprises (ListenBattleEventSkill). Le Draco non renforcé vise toute l'équipe : +1 ; la compétence et l'ultime de Robin visent « Caster » : 0 (la sim faisait l'inverse). Même règle pour Tribbie, Ruan Mei, Yukong, Yao Guang, Lingsha, Pionnier Harmonie ; compétence de Dan Heng • PT : seul l'Alter ego est visé. Fin de transformation : VIT +15 % de la VIT de base pour toute l'équipe, Phaénon compris, un tour. Chaos Phaénon 8 (7-9) au lieu de 9 (8-10) pour 7 ; Arbitrage III 63 % de victoires, 6 cycles (5-7), au lieu de 25 % (réel : gagné en 6) ; Fiction, Ombre et Chevalier inchangés. Non adopté faute de certitude : Ultra_Robin_CheckTopAction (pas d'ultime quand l'unité qui a la main est un allié ; Phaénon repasserait à 9)."
   }
  ],
  "runsReelles": [

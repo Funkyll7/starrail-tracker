@@ -65,7 +65,7 @@
       "jeu": "Robin entre en Concerto, tous les alliés attaquent immédiatement. Pendant Concerto : ATQ de tous les alliés +22,8 % de l'ATQ de Robin + 200 ; après chaque attaque alliée, DGT physiques additionnels de 120 % de l'ATQ de Robin (1 fois), CRIT 100 %, DGT CRIT 150 %. Robin ne joue pas pendant Concerto (compte à rebours de VIT 90) puis agit tout de suite. Coût 160, +5 énergie.",
       "sim": "robinUlt : g.conc = 1, g.robinE6 = 8, E2 (VIT), x.av = 0 pour tous les alliés, a.av = 10000 / 90, tribbieFua(), mom(). hit() : base × (1 + (0,228 × ATQ Robin + 200) / ATQ de l'attaquant) pour les coups sur ATQ ; DGT additionnels = ATQ Robin × 1,2 × 2,5 (7 à E6) × (1 + DGT de Robin + 50 % de la compétence) × DÉF × (0,8 + penEquipe(phys)) × état de Rupture × vulnérabilité. Fin de Concerto au tour de Robin.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : tribbieFua() ajouté ; DGT additionnels avec bonus de DGT (DGT physiques de Robin, +50 % de la compétence) et PÉN d'équipe complète (penEquipe : Tribbie, Ruan Mei, Castorice, E1 de Robin, Luocha, Aventurine…).",
+      "note": "Corrigé le 2026-12-14 : tribbieFua() ajouté ; DGT additionnels avec bonus de DGT (DGT physiques de Robin, +50 % de la compétence) et PÉN d'équipe complète (penEquipe : Tribbie, Ruan Mei, Castorice, E1 de Robin, Luocha, Aventurine…). 1.160.0 : cible « Caster » dans le jeu : ne vise pas les alliés, donc aucune Flamme divine pour Phaénon.",
       "source": "texte du jeu + AvatarSkillConfig 130903",
       "params": [
         {

@@ -82,7 +82,7 @@
       "jeu": "Cumuler 12 Flammes divines active l'ultime. Jusqu'à 3 Flammes en excédent ; à la fin de la transformation, Phaénon obtient des Flammes selon l'excédent. Quand Phaénon est la cible d'une capacité d'une AUTRE UNITÉ, il obtient 1 Flamme divine ; si c'est un coéquipier, DGT CRIT +30 % pendant 3 tours (33 % au niv. 12).",
       "sim": "12 Flammes divines → ultime lancé dès qu'elles sont réunies, à tout moment (ultsPrets) ; +1 Flamme quand une capacité d'un coéquipier OU d'un ennemi le vise.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 (1.66.0).",
+      "note": "Corrigé le 2026-12-14 (1.66.0). 1.160.0 : une Flamme divine vient de la CIBLE de la capacité (TargetInfo), invocations comprises (ListenBattleEventSkill) : Draco non renforcé +1, Robin 0 (cible Caster).",
       "source": "texte du jeu"
     },
     {
@@ -322,7 +322,7 @@
       "jeu": "Pendant la transformation, les coéquipiers ne peuvent pas agir ni être visés.",
       "sim": "parti = true : exclus des tours, de cibles() (l.1942) et des ultimes forcés ; rendus à la fin.",
       "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : Les suivis de Kafka et d'Achéron (ex) ne partent plus quand l'allié est en Retrait (parti).",
+      "note": "Corrigé le 2026-12-14 : Les suivis de Kafka et d'Achéron (ex) ne partent plus quand l'allié est en Retrait (parti). 1.160.0 : à la fin, VIT +15 % de la VIT de base pour toute l'équipe, Phaénon compris, un tour (MAvatar_Phainon_00_UltraEnd_Property).",
       "source": "texte du jeu"
     },
     {

@@ -2347,9 +2347,10 @@ export class Battle {
     }
     return k;
   }
-  cibler(src, cibles, soinOuBouclier = false) {
+  /** Capacité d'une unité sur des alliés. `vise` : ils sont la cible de la capacité (TargetInfo du jeu) ; sinon ils n'en reçoivent que le soin ou le bouclier. */
+  cibler(src, cibles, soinOuBouclier = false, vise = true) {
     for (const x of cibles) {
-      if (x.name === "danheng" && x !== src && !(x.cdTalent > 0)) {
+      if (vise && x.name === "danheng" && x !== src && !(x.cdTalent > 0)) {
         x.penPrete = true;
         x.cdTalent = E(x, 2) ? 1 : PJ(x, "talent.duree", 2);
       }
@@ -2358,8 +2359,10 @@ export class Battle {
         x.souh = Math.min(10, x.souh + 1);
       }
       if (x.name !== "phainon" || x === src || x.khaslana) continue;
-      phFlammes(this, x, 1);
-      x.buffs.phCd = 3;
+      if (vise) {
+        phFlammes(this, x, 1);
+        if (!src || src.name !== "draco") x.buffs.phCd = 3; // DGT CRIT : seulement si la source est un personnage de l'équipe (Phainon_00_Passive_AsSkillTarget)
+      }
       if (soinOuBouclier && !x.feuFait && T(x, 2)) {
         x.feuFait = true;
         x.buffs.feuInterne = 4;
@@ -2713,6 +2716,7 @@ export class Battle {
         if (k === "m7pBouclierE2") u.shield = Math.max(0, (u.shield || 0) - (u.m7pSh2 || 0));
         if (k === "claraTech") u.aggroLc = (u.aggroLc || 0) - (u.claraTechAggro || 0); // fin de la technique de Clara
         if (k === "hyaE2") { changerVit(u, -(u.hyaE2V || 0)); u.hyaE2V = 0; } // fin de la VIT +30 % de l'E2 de Hyacine
+        if (k === "phVit") { changerVit(u, -(u.phVitV || 0)); u.phVitV = 0; } // fin de la VIT +15 % laissée par Khaslana
         if (k === "dahVit") { changerVit(u, -(u.dahVitV || 0)); u.dahVitV = 0; } // texte du jeu : VIT +30 % pendant 2 tours (trace « Changement de cavalier »), retirée à l'expiration
       }
     }
@@ -3565,7 +3569,7 @@ KITS.tribbie = {
       s.depensePC();
       s.g.numi = PJ(a, "comp.duree", 3);
       s.say("Tribbie compétence : Révélation");
-      s.cibler(a, s.allies);
+      // compétence de Tribbie : cible « Caster » dans le jeu (Avatar_Tribbie_00_Config), elle ne vise pas les alliés
       s.gain(a, PJ(a, "comp.energie", 30));
       a.lastSkill = true;
     } else {
@@ -3775,6 +3779,7 @@ function rmUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = 5;
     s.g.rmult = PJ(a, "ult.duree", E(a, 6) ? 3 : 2); // E6 : zone prolongée d'1 tour
+    s.cibler(a, s.allies); // cible « AllTeamMember » dans le jeu
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -3793,7 +3798,7 @@ KITS.ruanmei = {
     if (s.g.rm <= 1 && s.peutPC()) {
       s.depensePC();
       s.g.rm = PJ(a, "comp.duree", 3);
-      s.cibler(a, s.allies);
+      // compétence de Ruan Mei : cible « Caster » dans le jeu, elle ne vise pas les alliés
       s.gain(a, PJ(a, "comp.energie", 30));
       a.lastSkill = true;
     } else {
@@ -3978,7 +3983,7 @@ function robinUlt(s, a, free = false) {
     if (a.lcNoct) nocturne(s, a, true);
     if (!free) a.energy = 5;
     s.g.conc = 1;
-    s.cibler(a, s.allies);
+    // ultime de Robin : cible « Caster » dans le jeu (Avatar_Robin_00_Config), il ne vise pas les alliés
     s.g.robinE6 = 8; // E6 : 8 déclenchements renforcés par ultime
     // E2 : VIT +16 % de tous les alliés pendant le Concerto.
     if (E(a, 2) && !a.e2Vit) {
@@ -4010,7 +4015,7 @@ KITS.robin = {
     if (s.g.robin <= 1 && s.peutPC()) {
       s.depensePC();
       s.g.robin = PJ(a, "comp.duree", 3);
-      s.cibler(a, s.allies);
+      // compétence de Robin : cible « Caster » dans le jeu, elle ne vise pas les alliés
       s.gain(a, PJ(a, "comp.energie", T(a, 3) ? 35 : 30)); // trace « Passage séquentiel » : +5
       a.lastSkill = true;
     } else {
@@ -4699,6 +4704,7 @@ function bronyaUlt(s, a, free = false) {
     if (!free) a.energy = PJ(a, "ult.energie", 5);
     for (const x of s.allies) x.buffs.bronUlt = PJ(a, "ult.duree", 2); // durée décomptée aux tours de chaque allié
     s.g.bronCd = PJ(a, "ult.mult", nv(a, 0.16, "Ultra")) * a.cd + PJ(a, "ult.valeur2", nv(a, 0.2, "Ultra"));
+    s.cibler(a, s.allies); // cible « AllTeamMember » dans le jeu
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -5102,6 +5108,7 @@ function dhUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 3, "Ultra")), "phys", AOE(20), { kind: "ult" });
     for (const x of s.allies) dhBouclier(s, a, x, PJ(a, "ult.mult2", nv(a, 0.2, "Ultra")), PJ(a, "ult.valeur", nv(a, 400, "Ultra")));
+    s.cibler(a, s.allies, true, false); // l'ultime vise les ennemis : bouclier sans viser
     a.dracoRenf = PJ(a, "ult.cumuls", E(a, 2) ? 4 : 2);
     if (s.draco && E(a, 2)) s.draco.av = 0;
     const ae = s.get(s.g.alterEgo);
@@ -5118,7 +5125,7 @@ function dhUlt(s, a, free = false) {
 function dhComp(s, a) {
   dhAlter(s, a);
   for (const x of s.allies) dhBouclier(s, a, x, PJ(a, "comp.mult", nv(a, 0.2, "BPSkill")), PJ(a, "comp.valeur", nv(a, 400, "BPSkill")));
-  s.cibler(a, s.allies, true);
+  { const ae = s.get(s.g.alterEgo); s.cibler(a, ae ? [ae] : [], true); s.cibler(a, s.allies.filter((x) => x !== ae), true, false); } // cible « FriendSelect » : seul l'Alter ego est visé, les autres reçoivent le bouclier
   s.gain(a, PJ(a, "comp.energie", 30));
   a.lastSkill = true;
 }
@@ -5158,6 +5165,9 @@ KITS.draco = {
     for (const x of s.allies) dhBouclier(s, dh, x, PJ(dh, "talent.mult", nv(dh, 0.1, "Talent")), PJ(dh, "talent.valeur", nv(dh, 200, "Talent")), fois);
     const bas = s.allies.reduce((m, x) => ((x.shield || 0) < (m.shield || 0) ? x : m), s.allies[0]);
     if (T(dh, 3)) dhBouclier(s, dh, bas, PJ(dh, "a6.mult", 0.05), PJ(dh, "a6.valeur", 100), fois); // trace « Magnificence »
+    // Avatar_DanHengPT_00_BEModifier (OnPhase1) : sans renfort, la capacité insérée vise toute l'équipe (AbilityTarget AllTeamMember) ;
+    // renforcée, elle vise les ennemis. Le talent de Phaénon écoute aussi les capacités des invocations (ListenBattleEventSkill) : 1 Flamme divine.
+    s.cibler(d, s.allies, true, !renf);
     if (renf) {
       dh.dracoRenf -= 1;
       const ae = s.get(s.g.alterEgo);
@@ -5246,7 +5256,6 @@ function phFin(s, a, restants = 0) {
   s.compteKh = null;
   for (const x of s.allies) {
     x.parti = false;
-    fwd(s, x, 0.15 / 1.15); // VIT +15 % pendant 1 tour ≈ 13 % d'avance
   }
   if (T(a, 1)) phFlammes(s, a, 3);
   if (T(a, 3) && (a.aura || 0) < 2) {
@@ -5255,6 +5264,14 @@ function phFin(s, a, restants = 0) {
   }
   a.av = a.avGele != null ? a.avGele : 10000 / a.spd;
   a.avGele = null;
+  // MAvatar_Phainon_00_UltraEnd_Property (MReference_SpeedRatioUp, LifeTime 1) : VIT +15 % de la VIT de base de toute l'équipe,
+  // Phaénon compris, jusqu'à la fin du prochain tour de chacun.
+  for (const x of s.allies) {
+    if (!x.alive || x.buffs.phVit) continue;
+    x.phVitV = 0.15 * x.vitBase;
+    changerVit(x, x.phVitV);
+    x.buffs.phVit = 1;
+  }
   s.say(`Khaslana : frappe finale (${8 - restants}/8 tours), fin de la transformation`);
 }
 function phCalcinContre(s, a) {
@@ -7280,7 +7297,7 @@ KITS.yukong = {
       s.depensePC();
       s.g.cordes = PJ(a, "comp.cumuls", 2);
       s.g.cordesGarde = true;
-      s.cibler(a, s.allies);
+      // compétence de Yukong : cible « Caster » dans le jeu
       s.gain(a, PJ(a, "comp.energie", 30));
       a.lastSkill = true;
     } else {
@@ -7523,7 +7540,7 @@ KITS.yunli = {
  * ATQ normale +10 énergie ; un allié perd des PV et quelqu'un est à ≤ 60 % → suivi gratuit (2 tours). */
 function lingSoins(s, l, k, plat) {
   for (const x of s.equipe()) s.heal(x, (l.atk * k + plat) * (1 + l.healB + (T(l, 1) ? Math.min(0.2, 0.1 * l.brk) : 0))); // « Fumée écarlate »
-  s.cibler(l, s.allies, true);
+  s.cibler(l, s.allies, true, false); // compétence et ultime de Lingsha : cible « AllEnemy » dans le jeu, le soin ne vise pas
 }
 function fuyuanAttaque(s, l) {
   s.hit(l, l.atk * PJ(l, "talent.mult", nv(l, 0.75, "Talent")), "fire", AOE(PJ(l, "talent.robustesse", 10)), { kind: "fua" });
@@ -9092,7 +9109,7 @@ KITS.mcdestru = {
 function mcpBouclier(s, a) {
   const v = a.df * (PJ(a, "talent.mult", nv(a, 0.06, "Talent")) + (E(a, 2) ? PJ(a, "e2.valeur", 0.02) : 0)) + PJ(a, "talent.valeur", nv(a, 80, "Talent")) + (E(a, 2) ? PJ(a, "e2.valeur2", 27) : 0);
   for (const x of s.allies) x.shield = Math.min(3 * v, (x.shield || 0) + v);
-  s.cibler(a, s.allies, true);
+  s.cibler(a, s.allies, true, false); // cible « Caster » dans le jeu : bouclier sans viser
 }
 /** E6, texte du jeu : après l'ATQ normale renforcée ou l'ultime, DÉF +10 % (3 cumuls max). */
 function mcpE6(a) {
@@ -10774,7 +10791,7 @@ KITS.yaoguang = {
     if (!(a.zone > 0) && s.peutPC(1)) {
       s.depensePC();
       ygZone(s, a, true);
-      s.cibler(a, s.allies);
+      // compétence de Yao Guang : cible « Caster » dans le jeu
       gainPanache(s, PJ(a, "comp.cumuls", nv(a, 3, "BPSkill")));
       s.gain(a, PJ(a, "comp.energie", 30));
       a.lastSkill = true;

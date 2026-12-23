@@ -111,7 +111,7 @@
       "jeu": "Quand un allié devient Alter ego, invoque le Draco spiritus (VIT initiale 165). Quand le Draco agit : dissipe 1 malus de chaque allié, bouclier 10 % ATQ + 200 pendant 3 tours à tous (cumul ≤ 300 % de celui de la compétence). Disparaît si DHPT ou l'Alter ego tombe. (niv. 10 ; 11,5 % + 256,25 au niv. 12).",
       "sim": "unité « draco » (KITS.draco) : VIT 165, dhBouclier(0,1 × ATQ + 200) à tous à chaque action ; Draco avance de 15 % quand l'Alter ego attaque.",
       "statut": "approche",
-      "note": "Corrigé le 2026-12-16 (données du jeu) : robustesse de l'ATQ de suivi du Draco renforcé 10 → 20 (ShowStanceList 141404 [0,60,0]) ; non recoupé par la valeur dynamique MDF_Stance du BE (hachage non résolu)",
+      "note": "Corrigé le 2026-12-16 (données du jeu) : robustesse de l'ATQ de suivi du Draco renforcé 10 → 20 (ShowStanceList 141404 [0,60,0]) ; non recoupé par la valeur dynamique MDF_Stance du BE (hachage non résolu) 1.160.0 : le bouclier du Draco vise toute l'équipe (AbilityTarget AllTeamMember) et donne 1 Flamme divine à Phaénon ; à confirmer en jeu.",
       "source": "texte du jeu",
       "params": [
         {

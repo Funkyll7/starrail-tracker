@@ -2338,6 +2338,15 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Mesures** : F = 1, 200 combats : Fiction Castorice 15 856 → 15 995 (13 854-18 388) pour 21 520 ; Guide avec Tribbie 2 809 (2 646-2 901) pour 2 849 / 2 745, avec Dimanche 2 153 (1 471-2 299) pour 2 368 ; Chaos Phaénon 9 cycles (8-10) pour 7 (avant : 8) ; Arbitrage III 25 % de victoires (inchangé).
 - **Écart ouvert** : Phaénon s'éloigne du score réel (9 cycles pour 7). Les règles viennent des fichiers du jeu, elles restent ; il manque autre chose.
 
+### 1.160.0 (2026-12-23) — Phaénon : qui lui donne des Flammes divines
+- **Principe lu dans le jeu** (`Avatar_Phainon_00_PassiveSkill01`, `OnListenBeforeSkillUse`) : 1 Flamme divine quand Phaénon est dans la liste des cibles de la capacité d'une autre unité, invocations comprises (drapeau `ListenBattleEventSkill`). La cible est le `TargetInfo` de la capacité, pas les alliés qui reçoivent le bonus.
+- **Draco de Dan Heng • PT** : son bouclier vise toute l'équipe (`AbilityTarget AllTeamMember`) : +1 Flamme à chaque action non renforcée (0 avant). Pas de DGT CRIT, la source n'étant pas un personnage.
+- **Robin** : compétence et ultime visent « Caster » : 0 Flamme (la sim en donnait 1 chacun). Même correction pour les compétences de Tribbie, Ruan Mei, Yukong, Yao Guang, du Pionnier Harmonie et pour les soins de Lingsha. Les ultimes de Ruan Mei et de Bronya, qui visent toute l'équipe, en donnent 1.
+- **Dan Heng • PT** : la compétence ne vise que l'Alter ego ; les autres reçoivent seulement le bouclier.
+- **Fin de la transformation** : VIT +15 % de la VIT de base pour toute l'équipe, Phaénon compris, jusqu'à la fin du prochain tour de chacun (avant : avance fixe de 13 %, Phaénon oublié).
+- **Mesures** (F = 1) : Chaos Phaénon 9 → 8 cycles (7-9) pour 7 ; Arbitrage III 25 % → 63 % de victoires, 6 cycles (5-7), pour une victoire en 6 ; Ombre, Fiction, Chevalier et Arbitrage I / II inchangés.
+- **Non adopté** : `Ultra_Robin_CheckTopAction` (pas d'ultime quand l'unité qui a la main est un allié) : moment de l'évaluation incertain ; Phaénon repasserait à 9 cycles. À confirmer en jeu, comme la Flamme donnée par le Draco.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

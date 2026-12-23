@@ -1,10 +1,17 @@
 {
-  "version": "1.159.0",
+  "version": "1.160.0",
   "date": "2026-12-23",
   "notes": [
-    "Deuxième relecture de Dimanche et de Castorice dans les fichiers du jeu : cumuls de la relique et du cône de Dimanche, dernier point de compétence gardé, VIT de Castorice, talent et soins d'Aile du néant."
+    "Phaénon : Flammes divines selon la vraie cible des capacités (Draco oui, Robin non), VIT +15 % après la transformation"
   ],
   "historique": [
+    {
+      "version": "1.160.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Phaénon : Flammes divines selon la vraie cible des capacités (Draco oui, Robin non), VIT +15 % après la transformation"
+      ]
+    },
     {
       "version": "1.159.0",
       "date": "2026-12-23",
