@@ -39,9 +39,9 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Réjuvénation",
    "jeu": "« Réjuvénation » — Restaure un certain montant de PV après avoir subi un coup fatal. Cet effet n'a pas de limite de durée mais peut être dissipé. Cet effet ne peut se déclencher qu'1 fois par combat. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,5, 0, 0,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Rencontre.rejuvenation (battle.js) : au premier coup fatal, 50 % des PV max, malus dissipés et robustesse rétablie ; le reste de l'action en cours ne le touche plus. Non simulé : la dissipation de l'effet par un allié.",
+   "statut": "approche",
+   "source": "Config/ConfigAbility/Monster/Monster_W2_Abomi01_00_Ability.json"
   },
   {
    "cle": "coup-202201003",

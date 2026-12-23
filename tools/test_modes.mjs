@@ -120,4 +120,27 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   s.ultsPrets();
   verif(partis.join("") === "BA", "Ultimes : un ultime rechargé par un autre part aussitôt");
 }
+{
+  // Morts à effet : l'Ascendante se divise en 2 Préludes puis 2 Omegas (jamais plus de 5 unités) ; le Soldat frappé par le mara revient une fois à 50 %.
+  const enc = () => Object.assign(Object.create(Rencontre.prototype), {
+    champ: [], file: [], cfg: DATA, mode: "chaos", iVague: 0,
+    s: { say() {}, dots: {}, elation: [] },
+  });
+  const cleA = Object.keys(DATA.ennemis).find((k) => k.startsWith("5023010@95."));
+  const e1 = enc();
+  const grande = e1.creer({ d: DATA.ennemis[cleA], cle: cleA });
+  e1.champ.push(grande); grande.alive = false; e1.diviser(grande);
+  const [a, b] = e1.champ.filter((x) => x.alive);
+  verif(e1.champ.filter((x) => x.alive).length === 2 && a.nom.endsWith("Prélude") && Math.abs(a.hp / a.max - 0.85) < 1e-9 && Math.abs(a.tough / a.toughMax - 0.857) < 1e-9 && b.frais, "Ascendante de la joie : 2 Préludes à 85 % des PV");
+  a.alive = false; e1.diviser(a); b.alive = false; e1.diviser(b);
+  const om = e1.champ.filter((x) => x.alive);
+  verif(om.length === 4 && om.every((x) => x.nom.endsWith("Omega") && Math.abs(x.hp / x.max - 0.66) < 1e-9), "Ascendante de la joie : 4 Omegas à 66 % des PV");
+  om[0].alive = false; e1.diviser(om[0]);
+  verif(e1.champ.filter((x) => x.alive).length === 3, "Ascendante de la joie : Omega ne se divise pas");
+  const cleM = Object.keys(DATA.ennemis).find((k) => k.startsWith("2022010@95."));
+  const e2 = enc();
+  const mara = e2.creer({ d: DATA.ennemis[cleM], cle: cleM });
+  mara.hp = 0;
+  verif(e2.rejuvenation(mara) && mara.hp === mara.max * 0.5 && !e2.rejuvenation(mara), "Soldat frappé par le mara : revient une seule fois, à 50 % des PV");
+}
 if (ko) process.exit(1);

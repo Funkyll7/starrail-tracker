@@ -2196,6 +2196,12 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Cause inconnue. Il faudrait la barre de robustesse du boss entre 50 et 280 AV sur une vidéo.
 - Garde-fou (1.141.0) : les deux ultimes d'Achéron à 209 AV (graine 2) sont normaux, 9 gains de 9 capacités distinctes après l'avance de Robin.
 
+### 1.142.0 — Ascendante de la joie et Soldat frappé par le mara (2026-12-23)
+- **Fission sinistre** (`Monster_XP_Elite02_03_Ability.json`, `Deathrattle_LV1` / `LV2`) : la grande donne 2 Préludes à 85 % de leurs PV, chaque Prélude 2 Omegas à 66 %, tant que le camp compte moins de 5 unités. En tout, environ 4,5 fois les PV affichés. Absent jusqu'ici. Concerne le Chaos 1032 et 1037 et le Cavalier de l'Arbitrage 6, 8, 9, 10 et 11 : le simulateur y était trop optimiste.
+- Les petits viennent de `CustomValues` (SummonID1 / 2), pas de `SummonIDList` : `tools/extraire_divisions.py`, à relancer après `extraire_modes.py`.
+- **Réjuvénation** (`Monster_W2_Abomi01_00_Ability.json`) : le Soldat se relève une fois par combat à 50 % des PV, robustesse rétablie (`ResetStance`). Approche : la dissipation de l'effet par un allié n'est pas simulée.
+- `DCMCOOMJFNC` (valeurs 50 / 100, à la division) : type au nom masqué, propre à cet ennemi, sens inconnu, non simulé.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

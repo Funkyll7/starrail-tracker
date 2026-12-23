@@ -1,10 +1,17 @@
 {
-  "version": "1.141.0",
+  "version": "1.142.0",
   "date": "2026-12-23",
   "notes": [
-    "Un ultime rechargé par celui d'un allié part aussitôt, sans attendre l'action suivante"
+    "Ascendante de la joie : se divise en Préludes puis en Omegas. Soldat frappé par le mara : se relève une fois à 50 % des PV."
   ],
   "historique": [
+    {
+      "version": "1.142.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Ascendante de la joie : se divise en Préludes puis en Omegas. Soldat frappé par le mara : se relève une fois à 50 % des PV."
+      ]
+    },
     {
       "version": "1.141.0",
       "date": "2026-12-23",

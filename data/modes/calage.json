@@ -348,6 +348,11 @@
    "date": "2026-12-23",
    "mode": "tous",
    "constat": "Correction de mesure, moteur inchangé (1.141.0) : distribution.mjs et 6 autres scripts oubliaient les effets exclusifs du compte (definirGlobaux), que le site applique. F = 1, 200 combats, valeurs corrigées : Castorice 19 283 (p10 15 540, p90 22 505, 15,5 % atteignent 21 520), Achéron 28 088 (3 % atteignent 30 120), Kafka 3 cycles, Phaénon 7, Cavalier II 5, III 7. Kafka au Chaos (30 combats) : vague 1 162 AV et vague 2 346 en médiane, contre 150-160 et ≈ 320 sur la vidéo du joueur, 3 cycles des deux côtés ; le « 2 » est le record du nœud."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "1.142.0 : Ascendante de la joie divisée au coup fatal (2 Préludes à 85 % puis 4 Omegas à 66 % : environ 4,5 fois ses PV affichés au total) et Soldat frappé par le mara relevé une fois à 50 % des PV. Références réelles inchangées (aucune ne contient ces ennemis), F = 1, 200 combats : Castorice 19 283, Achéron 28 088, Kafka 3, Phaénon 7, Cavalier II 5, III 7."
   }
  ],
  "runsReelles": [

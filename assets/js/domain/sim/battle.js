@@ -12409,6 +12409,7 @@ class Rencontre {
       if (this.mode === "arbitrage" && e.phase === 3 && String(e.d.ia || "").startsWith("Monster_W5_AsatPramad_00")) mecanoideCree(this, e);
       return;
     }
+    if (this.rejuvenation(e)) return;
     e.alive = false;
     e.hp = 0;
     if (e.invocateur && e.invocateur.chev) chevStatueMorte(this, e);
@@ -12476,6 +12477,7 @@ class Rencontre {
     if (estBoss(e) || (e.bossData && (e.bossData.peinture || e.bossData.frenesie))) {
       for (const x of this.champ) if (x.invocateur === e && x.alive) { x.alive = false; x.hp = 0; if (x.devore) finDevoration(s, x, null); }
     }
+    this.diviser(e);
     if (s.ennemiVaincu) s.ennemiVaincu(s.dernierAttaquant || s.acteur || null);
     if (this.mode === "fiction" && this.lie && e !== this.lie && this.lie.alive) {
       // Vague 1 : l'Agrégat fictif perd 5 % par ennemi vaincu ; vagues 2 / 3 : 3 % des PV max en DGT réels.
@@ -12502,6 +12504,57 @@ class Rencontre {
     if (this.cible === e) this.cible = null;
     if (!this.champ.some((x) => x.alive) && !this.file.length) this.nouvelleVague();
     else this.choisirCible();
+  }
+
+  /**
+   * Soldat frappé par le mara, « Réjuvénation » (Monster_W2_Abomi01_00_Revive, OnLimboWaitHeal, ReviveTimes = 1) : au premier coup fatal,
+   * capacité insérée après l'action en cours : malus dissipés, PV rendus à 50 % des PV max (params[0]), robustesse rétablie (ResetStance).
+   */
+  rejuvenation(e) {
+    if (e.revenu) return false;
+    const CAP = this.cfg.capacites || {};
+    const c = (e.d.competences || []).map((id) => CAP[id]).find((x) => x && x.nom === "Réjuvénation");
+    if (!c) return false;
+    e.revenu = true;
+    e.transition = this.cleAction(); // le reste de l'action qui l'a abattu ne le touche plus
+    e.hp = e.max * c.params[0];
+    e.broken = false;
+    e.tough = e.toughMax;
+    for (const [k, d] of Object.entries(this.s.dots)) if (d.ennemi === e) delete this.s.dots[k];
+    this.s.say(`${e.nom} : Réjuvénation (${Math.round(c.params[0] * 100)} % des PV)`);
+    return true;
+  }
+
+  /**
+   * Ascendante de la joie, « Fission sinistre » (Modifier_Monster_XP_Elite02_03_Deathrattle) : au coup fatal, 2 petits de part et d'autre tant que
+   * le camp compte moins de 5 unités (SummonMonsterNum), à 85 % puis 66 % de leurs PV max (InitHP_LV1 / LV2) et 85,7 % puis 57,1 % de leur
+   * robustesse, premiers tours à 40 % et 120 % de la jauge (DelayRatio), AIFlag = 7 ; 5 Panache. Omega ne se divise pas.
+   */
+  diviser(e) {
+    const rang = e.rangDivision || 0;
+    const cle = e.d.division && e.d.division[0];
+    const petits = rang === 0 ? cle : rang === 1 ? e.petitsSuivants : null;
+    const CAP = this.cfg.capacites || {};
+    const c = petits && (e.d.competences || []).map((id) => CAP[id]).find((x) => x && x.nom === "Fission sinistre");
+    const d = c && this.cfg.ennemis && this.cfg.ennemis[petits];
+    if (!d) return;
+    const [pv1, av1, av2, pv2, av3, av4, panache, rob1, rob2] = c.params;
+    const [pv, rob, delais] = rang === 0 ? [pv1, rob1, [av1, av2]] : [pv2, rob2, [av3, av4]];
+    for (const [i, delai] of delais.entries()) {
+      if (this.champ.filter((x) => x.alive && !x.horsPlace).length >= CHAMP_MAX) break;
+      const x = this.creer({ d, cle: petits }, true);
+      x.rangDivision = rang + 1;
+      if (rang === 0) x.petitsSuivants = e.d.division[1];
+      x.iaDepart = { AIFlag: 7 };
+      x.hp = x.max * pv;
+      x.tough = x.toughMax * rob;
+      x.av = (10000 / x.spd) * delai;
+      x.frais = true; // capacité insérée : elle attend la fin de l'action en cours
+      this.aFrais = true;
+      this.champ.splice(this.champ.indexOf(e) + (i ? 0 : 1), 0, x);
+      this.s.say(`${e.nom} se divise : ${x.nom}`);
+    }
+    gainPanache(this.s, panache);
   }
 
   /** Rupture de faiblesse d'un ennemi : retard de 25 %, DGT de rupture et effet de l'élément. */
@@ -13669,7 +13722,7 @@ function iaDuJeu(s, e, CAP) {
   if (e.zandar && zandarForme(s, e, CAP)) return true; // Solution jouée : c'est son action
   const base = s.enc.cfg.ia && e.d.ia && s.enc.cfg.ia[e.d.ia];
   if (!base || e.canal || (e.bossData && e.bossData.folie)) return false;
-  if (!e.iaEtat) e.iaEtat = creerEtatIA(preparerIA(base));
+  if (!e.iaEtat) { e.iaEtat = creerEtatIA(preparerIA(base)); if (e.iaDepart) Object.assign(e.iaEtat.vars, e.iaDepart); }
   const enc = s.enc;
   const vivants = enc.champ.filter((x) => x.alive);
   const ctx = {

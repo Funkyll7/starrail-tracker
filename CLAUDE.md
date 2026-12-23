@@ -50,7 +50,7 @@ Ils utilisent des identifiants de personnages en **slug** (`ruanmei` ≠ `rmc`, 
 - `pfreel2.mjs <F>` : Fiction pure ; `calarb.mjs` : Arbitrage ; `calroi.mjs`, `mocreel.mjs`, `ombrereel.mjs` : autres modes.
 (Certains chemins `/tmp` dans ces scripts sont à adapter ; les workflows de test navigateur utilisent Playwright + `python3 -m http.server 8765`.)
 
-## État du simulateur (2026-12-23, version 1.141.0)
+## État du simulateur (2026-12-23, version 1.142.0)
 Les ennemis jouent deux actions par tour quand le jeu le dit (`actions` dans `ennemis.json`). Mesures par nœud : dernière entrée de `calage.json` `historique`. Liste vivante : `PROJET.md` § 8 bis.
 Ouvert :
 1. Fiction pure : facteur 1,1 ; à F = 1 : Castorice ≈ 19 300 (15 500-22 500, 200 combats ; 15 % atteignent le réel) pour 21 520 (contradiction ouverte sur ses Souffles : PROJET.md 1.140.0), Achéron ≈ 28 100 (3 % atteignent le réel) pour 30 120 avec son eidolon d'affinité (le joueur l'a : `exEidolon: true`) ; Louve d'argent juste (40 000). Le reste venait surtout des explosions d'ennemis au coup fatal et de l'Armure de guerre. PV de vague, horloge et relation HPParentChild vérifiés. À confirmer en jeu : l'excédent de soin remplit la jauge de Castorice.

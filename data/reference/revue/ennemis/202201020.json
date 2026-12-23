@@ -40,10 +40,10 @@
    "groupe": "Passifs et phases",
    "titre": "Réjuvénation",
    "jeu": "« Réjuvénation » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Restaure un certain montant de PV après avoir subi un coup fatal. Cet effet n'a pas de limite de durée mais peut être dissipé. Cet effet ne peut se déclencher qu'1 fois par combat. Paramètres du jeu : [0.5, 0, 0.5].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
+   "sim": "Rencontre.rejuvenation (battle.js) : au premier coup fatal, 50 % des PV max, malus dissipés et robustesse rétablie. Non simulé : la dissipation de l'effet par un allié.",
+   "statut": "approche",
    "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Config/ConfigAbility/Monster/Monster_W2_Abomi01_00_Ability.json"
   },
   {
    "cle": "coup-202201003",

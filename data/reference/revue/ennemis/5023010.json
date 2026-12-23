@@ -68,9 +68,9 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Fission sinistre",
    "jeu": "« Fission sinistre » — Lorsque cette unité subit un coup fatal, se divise et génère 2 Ascendantes de la joie : Prélude et accorde une certaine quantité de Panache aux alliés. Lorsqu' Ascendante de la joie : Prélude subit un coup fatal, elle se divise et génère 2 Ascendantes de la joie : Omega et accorde une certaine quantité de Panache aux alliés. Ascendante de la joie : Omega ne se divise pas. Élément : vent. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,85, 0,4, 1,2, 0,66, 0,4, 1,2, 5, 0,857, 0,571] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Rencontre.diviser (battle.js) : 2 Préludes à 85 % des PV et 85,7 % de la robustesse, puis 2 Omegas chacun à 66 % et 57,1 %, tant que le camp compte moins de 5 unités ; premiers tours à 40 % et 120 % de la jauge, AIFlag = 7 ; 5 Panache à chaque division.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster/Monster_XP_Elite02_03_Ability.json"
   },
   {
    "cle": "apparition",
