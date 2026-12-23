@@ -2202,6 +2202,12 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Réjuvénation** (`Monster_W2_Abomi01_00_Ability.json`) : le Soldat se relève une fois par combat à 50 % des PV, robustesse rétablie (`ResetStance`). Approche : la dissipation de l'effet par un allié n'est pas simulée.
 - `DCMCOOMJFNC` (valeurs 50 / 100, à la division) : type au nom masqué, propre à cet ennemi, sens inconnu, non simulé.
 
+### 1.143.0 — Sauvegarde du Crève-cœur et de la Carapace (2026-12-23)
+- `passifsEnnemi` ne reconnaissait qu'une des deux formulations du jeu. Le **Crève-cœur** (20 unités en vague 2 d'Achéron, Fiction 2028-4) et la **Carapace de colère réprimée** n'avaient donc ni leurs −60 % de DGT hors Rupture, ni les +50 % et le retard de 75 % en Rupture (`MCommon_SuperArmor` / `MCommon_SuperArmorBreak`, posés par `SkillP01`).
+- **Voile éphémère** (Ombre en décomposition, Chaos 1036-12) : −10 % sauf DoT et comidégâts.
+- Achéron passe de 28 088 à 27 749 pour 30 120 : la règle est sûre, l'écart vient donc d'ailleurs.
+- Relevé, non simulé : Division méiotique de l'Aiguillon juvénile (une copie, à 50 % de la jauge). En Fiction pure le camp est presque toujours plein (5), l'effet y est probablement faible, non mesuré. Lotus de la Destruction et Ombre de Feixiao ont une Sauvegarde à part, non simulée.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

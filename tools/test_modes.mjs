@@ -141,6 +141,9 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const e2 = enc();
   const mara = e2.creer({ d: DATA.ennemis[cleM], cle: cleM });
   mara.hp = 0;
+  const cleC = Object.keys(DATA.ennemis).find((k) => k.startsWith("3012020@95."));
+  const cc = e2.creer({ d: DATA.ennemis[cleC], cle: cleC });
+  verif(cc.reducHorsRupture === 0.6 && cc.ruptureSpeciale.vuln === 0.5 && cc.ruptureSpeciale.retard === 0.75, "Crève-cœur : Sauvegarde (−60 % hors Rupture, +50 % en Rupture)");
   verif(e2.rejuvenation(mara) && mara.hp === mara.max * 0.5 && !e2.rejuvenation(mara), "Soldat frappé par le mara : revient une seule fois, à 50 % des PV");
 }
 if (ko) process.exit(1);

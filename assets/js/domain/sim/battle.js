@@ -12598,7 +12598,7 @@ class Rencontre {
     if (e.ruptureSpeciale) {
       // Action retardée davantage et DGT à soi-même (Juge de l'Oubli).
       e.av += (e.ruptureSpeciale.retard * 10000) / e.spd;
-      this.blesser(e, e.max * e.ruptureSpeciale.pvMax, false, true);
+      if (e.ruptureSpeciale.pvMax > 0) this.blesser(e, e.max * e.ruptureSpeciale.pvMax, false, true);
     }
     if (s.surRupture) s.surRupture(par);
     if (this.cfg.inebranlable && estBoss(e)) {
@@ -12772,6 +12772,7 @@ function encCoup0(s, x) {
   const vTot = x.vuln + bsR + vFev;
   let d = x.base * x.m * (x.dmg + (x.ela ? 0 : bonusMode) + bonusRoi + dFev + (x.ela ? 0 : ames)) * x.crit * defm * resm * (x.vuln + bsR + vFev + va) * brm * x.over * x.tru * x.extra_mult * (x.o.extra2 || 1) * mitig;
   d *= facteurEnnemi(enc, e);
+  if (e.voile && !x.ela && x.kind !== "dot") d *= 1 - e.voile;
   // Chevalier d'argent : DamageSplit (20 % sur la statue, 80 % au Chevalier). Désactivé (boss.json, partage.actif = false) : aucun fichier
   // du jeu ne pose WMMonster_W2_Argenti_00_IF_DamageSplit_Boss (seule occurrence : sa définition). Gardé pour un éventuel retour.
   // DoT compris : OnBeforeBeingHitAll se déclenche aussi pour les DGT sur la durée (d'autres capacités du jeu y filtrent
@@ -14621,6 +14622,15 @@ function passifsEnnemi(enc, e, caps) {
         e.ruptureSpeciale = { retard: p[1], vuln: p[2], pvMax: p[3] };
       }
     }
+    // Sauvegarde des créatures mémorielles (Crève-cœur, Carapace de colère réprimée) : MCommon_SuperArmor (AllDamageReduce = SkillP01[0]) hors
+    // Rupture ; en Rupture, action retardée de SkillP01[1] en plus et MCommon_SuperArmorBreak (AllDamageTypeTakenRatio = SkillP01[2]).
+    if (/Réduit les DGT subis lorsque cette unité ne souffre pas de Rupture/i.test(t) && (c.params || []).length === 3 && c.cle === "SkillP01") {
+      e.reducHorsRupture = c.params[0];
+      e.ruptureSpeciale = { retard: c.params[1], vuln: c.params[2], pvMax: 0 };
+    }
+    // Voile éphémère (Ombre en décomposition) : Monster_XP_Elite02_01_DamageReduce, Defender_AllDamageReduce sur ATQ normale, compétence,
+    // ultime, suivi et capacités insérées ; les DoT et les comidégâts n'y sont pas.
+    if (c.nom === "Voile éphémère" && c.params && c.params[0] > 0) e.voile = c.params[0];
     // « Pour chaque invocation vaincue, réduit la robustesse de cette unité » (paramètre en tiers).
     if (/Pour chaque invocation vaincue, réduit la robustesse de cette unité/i.test(t)) {
       const v = (c.params || []).find((x) => x >= 30);

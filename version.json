@@ -1,10 +1,17 @@
 {
-  "version": "1.142.0",
+  "version": "1.143.0",
   "date": "2026-12-23",
   "notes": [
-    "Ascendante de la joie : se divise en Préludes puis en Omegas. Soldat frappé par le mara : se relève une fois à 50 % des PV."
+    "Crève-cœur et Carapace de colère réprimée : DGT réduits de 60 % hors Rupture, augmentés de 50 % en Rupture."
   ],
   "historique": [
+    {
+      "version": "1.143.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Crève-cœur et Carapace de colère réprimée : DGT réduits de 60 % hors Rupture, augmentés de 50 % en Rupture."
+      ]
+    },
     {
       "version": "1.142.0",
       "date": "2026-12-23",

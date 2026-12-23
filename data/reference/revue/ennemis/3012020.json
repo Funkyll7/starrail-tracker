@@ -40,9 +40,9 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Égide de l'indomptable",
    "jeu": "« Égide de l'indomptable » — Entre dans l'état Sauvegarde. Réduit les DGT subis lorsque cette unité ne souffre pas de Rupture de faiblesse. Si l'unité subit une Rupture de faiblesse, son action est retardée et les DGT qu'elle subit augmentent. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,6, 0,75, 0,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "passifsEnnemi (battle.js) : DGT subis −60 % hors Rupture (AllDamageReduce) ; en Rupture, action retardée de 75 % en plus et DGT subis +50 % (AllDamageTypeTakenRatio).",
+   "statut": "exact",
+   "source": "Config/ConfigGlobalModifier/GlobalModifier_Monster.json (MCommon_SuperArmor / MCommon_SuperArmorBreak)"
   },
   {
    "cle": "apparition",
