@@ -1,10 +1,17 @@
 {
-  "version": "1.163.0",
+  "version": "1.164.0",
   "date": "2026-12-23",
   "notes": [
-    "Achéron : Rêves flétris donnés par tous les malus (Welt, Aventurine, Lingsha, ruptures…), bénédiction Moment opportun, records reportés d'une saison à l'autre"
+    "Retards d'action rendus à tous les ennemis (techniques du Pionnier et de Sampo, Welt, Fossoyeur), Cocon lunaire de Castorice, Aha comparé à la vidéo"
   ],
   "historique": [
+    {
+      "version": "1.164.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Retards d'action rendus à tous les ennemis (techniques du Pionnier et de Sampo, Welt, Fossoyeur), Cocon lunaire de Castorice, Aha comparé à la vidéo"
+      ]
+    },
     {
       "version": "1.163.0",
       "date": "2026-12-23",

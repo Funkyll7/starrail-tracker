@@ -602,7 +602,7 @@ export class Battle {
     if (a.lcAvUlt > 0) fwd(this, a, a.lcAvUlt); // Aigle de la frontière du crépuscule 4p
     if (a.lcPsm) a.buffs.psm = a.lcPsmTours;
     if (a.lcPcUlt && (a.brk || 0) >= a.lcPcUlt - 1e-9) this.gagnePC(); // MEquip_23019_Main
-    if (a.lcDanse) for (const x of this.allies) fwd(this, x, a.lcDanse);
+    if (a.lcDanse) for (const x of avecMnemesprits(this)) fwd(this, x, a.lcDanse);
     if (a.lcVitUlt) for (const x of this.allies) fwd(this, x, a.lcVitUlt / (x.spd + a.lcVitUlt));
   }
 
@@ -837,6 +837,7 @@ export class Battle {
       a.souh = Math.min(10, a.souh + 1);
     }
     if (amt > 0 && this.has("robinest")) reSoin(this, a, soigneur);
+    if (amt > 0 && a.cocon) { a.cocon = null; this.say(`${a.name} : Cocon lunaire dissipé`); }
     if (a.over > 0) {
       const c = Math.min(a.over, amt);
       a.over -= c;
@@ -1164,7 +1165,7 @@ export class Battle {
     const tb = this.get("tribbie");
     // PÉN de RÉS : celle de l'équipe ici ; celle de `o.res_pen` (option du coup + bonus ajoutés
     // plus bas par les kits) est ajoutée juste avant le calcul (cf. « pen += o.res_pen »).
-    let pen = this.penEquipe(elem) + (this.enc && this.enc.roi === "marteau" && (owner.buffs.marteau || 0) > 0 ? 0.2 : 0)
+    let pen = this.penEquipe(elem, owner !== this.ahaRire) + (this.enc && this.enc.roi === "marteau" && (owner.buffs.marteau || 0) > 0 ? 0.2 : 0)
       + (this.enc && this.enc.roi === "serment" && owner === this.allies[0] && (kind === "skill" || kind === "ult") ? 0.5 : 0); // Serment du navigateur (saison 10) : PÉN de RÉS +50 % (compétence, ultime) du perso en position 1
     if (this.buff === "genie" && (elem === "wind" || elem === "light")) pen += 0.4; // Ombre : Génie littéraire (RÉS vent / foudre −40 %)
     if (a.name === "yanqing" && E(a, 4) && a.hp >= 0.8 * a.max) pen += PJ(a, "e4.valeur", 0.12);
@@ -1713,6 +1714,13 @@ export class Battle {
         this.boss.av += (0.04 * 10000) / this.boss.spd;
       }
     }
+    if (attack && this.enc && g.apesanteur > 0) for (const c of new Set(targets.map((x) => x[0]))) { // par cible en rencontre
+      const e = this.enc.slot(c);
+      if (e && e.alive && (e.apesRetards || 0) < 8) {
+        e.apesRetards = (e.apesRetards || 0) + 1;
+        e.av += (0.04 * 10000) / e.spd;
+      }
+    }
     if (attack && this.has("herta")) hertaTalent(this);
     if (kind === "skill" && owner.name === "archer" && this.has("rin") && this.sp <= 3 && !this.get("rin").jointeFaite && !this.rinEnCours) {
       const rin = this.get("rin");
@@ -1871,12 +1879,12 @@ export class Battle {
   }
 
   /** PÉN de RÉS / réductions de RÉS appliquées à toute l'équipe. */
-  penEquipe(elem) {
+  penEquipe(elem, allie = true) { // allie = false : Aha n'est pas un allié, il n'a que les baisses de RÉS des ennemis, pas les PÉN de l'équipe
     const g = this.g;
     let pen = 0;
-    if (g.numi > 0) pen += PJ(this.get("tribbie"), "comp.valeur", nv(this.get("tribbie"), 0.24, "BPSkill"));
-    if (g.rmult > 0) pen += PJ(this.get("ruanmei"), "ult.valeur", nv(this.get("ruanmei"), 0.25, "Ultra"));
-    if (g.conc > 0 && E(this.get("robin"), 1)) pen += 0.24; // Robin E1
+    if (allie && g.numi > 0) pen += PJ(this.get("tribbie"), "comp.valeur", nv(this.get("tribbie"), 0.24, "BPSkill"));
+    if (allie && g.rmult > 0) pen += PJ(this.get("ruanmei"), "ult.valeur", nv(this.get("ruanmei"), 0.25, "Ultra"));
+    if (allie && g.conc > 0 && E(this.get("robin"), 1)) pen += 0.24; // Robin E1
     if (this.nw) pen += nv(this.get("castorice"), 0.2, "Ultra"); // territoire : RÉS −20 % (relevé avec le niveau de l'ultime)
     if (g.luoE6 > 0) pen += 0.2; // Luocha E6 : toutes les RÉS −20 %
     if (g.hysZone > 0 && E(this.get("hysilens"), 4)) pen += PJ(this.get("hysilens"), "e4.valeur", 0.2); // Hysilens E4
@@ -1934,7 +1942,7 @@ export class Battle {
   }
 
   /** Rupture de faiblesse d'un ennemi : Charge de Himeko, E4 de Ruan Mei. */
-  surRupture(par) {
+  surRupture(par, e = null) {
     // Le Fossoyeur (texte du jeu) : la cible en Confrontation subit une Rupture (par n'importe qui) → +1 Avantage en poche, fin de la Confrontation
     const bhr = this.get("boothill");
     if (bhr && this.g.confront > 0) bhPoche(this, bhr);
@@ -1948,7 +1956,7 @@ export class Battle {
     const mch = this.get("mcharmo");
     if (mch) {
       this.gain(mch, PJ(mch, "talent.energie", 10));
-      if (T(mch, 3)) this.boss.av += (PJ(mch, "a6.valeur", 0.3) * 10000) / this.boss.spd; // trace « Chapeau bas »
+      if (T(mch, 3)) retarder(this, PJ(mch, "a6.valeur", 0.3), e ? [e] : null); // trace « Chapeau bas »
     }
     const rp = this.get("rappa");
     if (rp) {
@@ -2575,8 +2583,8 @@ export class Battle {
   /**
    * Coup fatal sur un allié (mode rencontre). Effet exclusif de Castorice (compte ou équipe) : une fois
    * par combat, tous les alliés qui subissent un coup fatal pendant cette action passent en Cocon
-   * lunaire ; ils continuent d'agir et tombent au début de leur prochain tour si leurs PV n'ont pas
-   * augmenté et qu'ils n'ont pas reçu de bouclier entre-temps (texte du jeu).
+   * lunaire (PV à 1). MAvatar_GlobalSkill_Castorice_DeathTime : tout gain de PV ou bouclier le dissipe aussitôt ; sinon l'allié agit
+   * une fois et tombe au début de son 2e tour (MDF_LifeTime >= 2). Il ne protège pas des coups fatals suivants (aucun verrou de PV).
    */
   coupFatal(a) {
     if (a.khaslana) {
@@ -2586,7 +2594,6 @@ export class Battle {
       phFin(this, a, Math.max(0, 8 - (a.toursKh || 0)));
       return;
     }
-    if (a.cocon) { a.hp = 1; a.cocon.hp = 1; return; } // déjà en Cocon lunaire : jugé au début de son tour
     if (a.name === "mydei" && a.vendetta) {
       // Mydei, talent (texte du jeu) : un coup fatal en Vendetta ne le fait pas tomber ; il perd toute sa charge, quitte la Vendetta et récupère 50 % de ses PV max ;
       // trace « Terre et eau » : il reste en Vendetta (3 fois par combat).
@@ -2637,7 +2644,7 @@ export class Battle {
     if (castorice && (!this.coconFait || this.coconFait === cle)) {
       this.coconFait = cle;
       a.hp = 1;
-      a.cocon = { hp: 1, shield: a.shield || 0 };
+      a.cocon = { n: 0, shield: a.shield || 0 };
       this.say(`${a.name} : Cocon lunaire (effet exclusif de Castorice)`);
       return;
     }
@@ -2683,10 +2690,12 @@ export class Battle {
     }
     if (u.avT > 0 && --u.avT <= 0) { u.shield = Math.max(0, (u.shield || 0) - (u.avSh || 0)); u.avSh = 0; } // Mise renforcée : 3 tours (texte du jeu)
     if (u.cocon) {
-      const sauve = u.hp > u.cocon.hp || (u.shield || 0) > u.cocon.shield;
-      u.cocon = null;
-      if (!sauve) { u.hp = 0; u.alive = false; this.say(`${u.name} à terre (Cocon lunaire)`); if (this.memU && this.memU.owner === u) memDisparait(this); return; }
-      this.say(`${u.name} : Cocon lunaire dissipé`);
+      const sauve = (u.shield || 0) > u.cocon.shield; // les soins le dissipent dans heal
+      u.cocon.n += 1;
+      const fini = u.cocon.n >= 2;
+      if (sauve || fini) u.cocon = null;
+      if (!sauve && fini) { u.hp = 0; u.alive = false; this.say(`${u.name} à terre (Cocon lunaire)`); if (this.memU && this.memU.owner === u) memDisparait(this); return; }
+      if (sauve) this.say(`${u.name} : Cocon lunaire dissipé`);
     }
     if (this.enc && this.enc.pa) { paDebutTourAllie(this, u); if (!u.alive) return; }
     if (this.enc && this.enc.guide && u !== this.nw) { guideRale(this, u); if (!u.alive) return; }
@@ -3142,6 +3151,8 @@ const PORTEURS = new Set(["acheron", "aglaea", "aion", "anaxa", "archer", "argen
 const KITS = {};
 export const KITS_SIMULES = KITS;
 
+/** AllLightTeam : les persos et leurs mnémesprits (Ability21018 ; vidéo du 2026-12-23 : Mem avancé par le cône de Tribbie). */
+const avecMnemesprits = (s) => [...s.allies, ...s.extra.filter((x) => x.mem && x.alive && !s.allies.includes(x))];
 function fwd(s, a, pct) {
   a.av = Math.max(0, a.av - (pct * 10000) / a.spd);
 }
@@ -3220,6 +3231,17 @@ function mom(s, a) {
 
 /** Cibles d'un effet « à tous les ennemis » : les 3 emplacements, plus les ennemis au-delà en mode rencontre (5 sur le terrain). */
 const tousEnnemis = (s) => (s.enc ? s.enc.vivants().map((e) => s.enc.cleDe(e)) : ["boss", "L", "R"]);
+/** Action des ennemis retardée de r (ModifyActionDelay). Mode rencontre : `cibles` ou tous les ennemis présents ; sinon le boss (et les bras). s.boss est factice en rencontre. */
+function retarder(s, r, cibles = null, bras = false) {
+  if (s.enc) { for (const e of cibles || s.enc.vivants()) e.av += (r * 10000) / e.spd; return; }
+  for (const u of bras ? [s.boss, s.armu] : [s.boss]) u.av += (r * 10000) / u.spd;
+}
+/** Emprisonnement posé par Welt : VIT −10 % jusqu'au prochain tour de l'ennemi, action retardée de r. */
+function emprisonner(s, r) {
+  s.g.prison = Math.max(s.g.prison || 0, 1);
+  if (s.enc) for (const e of s.enc.vivants()) if (!e.prison) { e.prison = 1; changerVit(e, -0.1 * e.spd); }
+  retarder(s, r);
+}
 /** « Unité ennemie aléatoire » : même chance pour chaque ennemi ciblable présent (et non pour chacun des 3 emplacements). */
 function cibleAlea(s) {
   if (!s.enc) return s.choice(["boss", "L", "R"]);
@@ -3574,7 +3596,7 @@ function tribbieUlt(s, a, free = false) {
     s.hit(a, a.max * PJ(a, "ult.mult", nv(a, 0.3, "Ultra")), "quantum", AOE(20), { kind: "ult" });
     if (E(a, 6)) tribbieFua(s); // E6 : ATQ de suivi du talent après son ultime
     // « Ça n'arrête pas de danser ! » : avance de 16 % (S1) à 24 % (S5).
-    if (a.danse) for (const x of s.allies) fwd(s, x, 0.14 + 0.02 * a.danse);
+    if (a.danse) for (const x of avecMnemesprits(s)) fwd(s, x, 0.14 + 0.02 * a.danse);
     mom(s, a);
     s.say("Tribbie ultime : zone");
   }
@@ -6531,8 +6553,7 @@ function weltUlt(s, a, free = false) {
     if (!free) a.energy = 5;
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 1.5, "Ultra")), "imag", AOE(20), { kind: "ult" });
     weltTalent(s, a, "boss");
-    s.boss.av += (PJ(a, "ult.avance", a.renforce ? 0.12 : 0.4) * 10000) / s.boss.spd;
-    s.g.prison = 1;
+    emprisonner(s, PJ(a, "ult.avance", a.renforce ? 0.12 : 0.4));
     reveAcheron(s); // Emprisonnement
     if (a.renforce) s.g.apesanteur = PJ(a, "ult.duree", 2);
     else s.g.weltVuln = 2;
@@ -8144,7 +8165,7 @@ function bhUlt(s, a, free = false) {
     if (!free) a.energy = PJ(a, "ult.energie", 5);
     implanter(s, "boss", "phys", PJ(a, "ult.duree", 2));
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 4, "Ultra")), "phys", [["boss", 1, PJ(a, "ult.robustesse", 30)]], bhOpts(s, a, "ult"));
-    s.boss.av += (PJ(a, "ult.avance", 0.4) * 10000) / s.boss.spd;
+    retarder(s, PJ(a, "ult.avance", 0.4), s.enc ? [s.enc.slot("boss")].filter(Boolean) : null);
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -10635,13 +10656,16 @@ const TREVE_MULT = 3.5;
 const TREVE_COUPS = 15;
 function feverTreve(s, P) {
   s.enc.arrivees();
-  const u = s.ahaRire || (s.ahaRire = new U({ name: "aha", elem: "imaginary", hp: 1, spd: 80, energy: null }));
+  const u = s.ahaRire || (s.ahaRire = new U({ name: "aha", elem: "imag", hp: 1, spd: 80, energy: null }));
+  s.ratApres = new Set(); // la Malédiction du savoir ne se lève qu'après toute la comicompétence (vidéo du 2026-12-23 : les 8 coups d'Aha sur les Lectueuses restent réduits de moitié)
   for (let i = 0; i < TREVE_COUPS; i++) {
     const vv = s.enc.vivants();
     if (!vv.length) break;
     const cible = vv[Math.floor(s.rand() * vv.length)]; // nouvelle cible aléatoire à chaque instance
-    hitEla(s, u, TREVE_MULT, "imaginary", [[cible, 1, 0]], P);
+    hitEla(s, u, TREVE_MULT, "imag", [[cible, 1, 0]], P);
   }
+  for (const e of s.ratApres) e.rat = null;
+  s.ratApres = null;
 }
 function ahaInstant(s, fixe = null) {
   if ((s.elation && s.elation.length) || s.aha) rockeurMomentAha(s);
@@ -11719,13 +11743,13 @@ export const TECHNIQUES = {
   aion: { g: "dimension", prio: 68, f(s, u) { if (typeof ahaInstant === "function") ahaInstant(s, PJ(u, "technique.valeur", 20)); } },
   jiaoqiu: { g: "dimension", prio: 64, f(s, u) { techDgt(s, u, PJ(u, "technique.mult", 1), "fire", TOUT()); jqCumul(s, u, 1); charbons(s, u); } },
   rmc: { g: "dimension", prio: 60, f(s, u) {
-    s.boss.av += 0.5 * 10000 / s.boss.spd; s.armu.av += 0.5 * 10000 / s.armu.spd;
+    retarder(s, 0.5, null, true); // texte du jeu : tous les ennemis
     techDgt(s, u, 1, "ice", TOUT(0)); } }, // texte du jeu : pas de robustesse retirée
   hysilens: { g: "dimension", prio: 58, f(s, u) { hysEtats(s, u, tousEnnemis(s), true); hysEtats(s, u, tousEnnemis(s), true); reveAcheron(s, true); } }, // l'état supplémentaire d'E1 ne vaut que pour le talent
   cyrene: { g: "dimension", prio: 56, f(s) { s.g.cyreneZone = Math.max(s.g.cyreneZone || 0, 2); } },
   dahlia: { g: "dimension", prio: 54, f(s) { s.g.dahZone = Math.max(s.g.dahZone || 0, 3); } },
   jingliu: { g: "dimension", prio: 52, f(s, u) { s.gain(u, PJ(u, "technique.energie", 15)); jlSyz(s, u, 1); if (!s.g.gel) s.g.gel = { src: u, mult: PJ(u, "technique.mult", 0.8) }; } },
-  welt: { g: "dimension", prio: 48, f(s, u) { s.g.prison = Math.max(s.g.prison || 0, 1); s.boss.av += PJ(u, "technique.avance", 0.2) * 10000 / s.boss.spd; } },
+  welt: { g: "dimension", prio: 48, f(s, u) { emprisonner(s, PJ(u, "technique.avance", 0.2)); } },
   micha: { g: "dimension", prio: 46, f(s, u) { u.frappes = Math.min(12, u.frappes + PJ(u, "technique.cumuls", 2)); } },
   ratio: { g: "dimension", prio: 44, f(s, u) { techMalus(s, "vit", PJ(u, "technique.valeur", 0.15), PJ(u, "technique.duree", 2)); } },
   himeko: { g: "dimension", prio: 42, f(s, u) { techMalus(s, "vuln", PJ(u, "technique.valeur", 0.1), PJ(u, "technique.duree", 2), "fire"); } },
@@ -11744,7 +11768,7 @@ export const TECHNIQUES = {
   fugue: { g: "etat", prio: 52, f(s, u) { fwd(s, u, PJ(u, "technique.avance", 0.4)); s.g.fugueDef = Math.max(s.g.fugueDef || 0, PJ(u, "technique.duree", 2)); } },
   danhengpt: { g: "soutien", prio: 40, f(s, u) { dhComp(s, u); } },
   huohuo: { g: "etat", prio: 38, f(s, u) { techMalus(s, "atk", PJ(u, "technique.valeur", 0.25), PJ(u, "technique.duree", 2)); } },
-  sampo: { g: "etat", prio: 36, f(s, u) { s.boss.av += PJ(u, "technique.avance", 0.25) * 10000 / s.boss.spd; s.armu.av += PJ(u, "technique.avance", 0.25) * 10000 / s.armu.spd; } },
+  sampo: { g: "etat", prio: 36, f(s, u) { retarder(s, PJ(u, "technique.avance", 0.25), null, true); } },
 
   // ——— soutiens : cumulables ———
   robinest: { g: "soutien", prio: 90, deja: true },
@@ -12866,7 +12890,7 @@ class Rencontre {
       if (e.ruptureSpeciale.pvMax > 0) this.blesser(e, e.max * e.ruptureSpeciale.pvMax, false, true);
     }
     if (this.exOmbre && this.exOmbre.boss === e && this.exOmbre.retard) e.av = Math.max(e.av, (this.exOmbre.retard * 10000) / e.spd);
-    if (s.surRupture) s.surRupture(par);
+    if (s.surRupture) s.surRupture(par, e);
     if (this.cfg.inebranlable && estBoss(e)) {
       // Braises destructrices : Rupture d'un ennemi avec Protection inébranlable → jauges d'ultime remplies (voir remplirJauges).
       const br = this.braises;
@@ -12971,7 +12995,7 @@ function encCoup(s, x) {
   const r = encCoup0(s, x);
   if (e && x.attack) armureGuerreTouchee(s, e, x);
   if (e && x.attack && e.d.ia === ESSAIM_IA) essaimCorrosion(s, e, x, pv0);
-  if (e && x.ela && ratDe(s.enc, e)) e.rat = null; // OnAfterBeingHitAll : comidégât subi, Malédiction du savoir levée
+  if (e && x.ela && ratDe(s.enc, e)) { if (s.ratApres) s.ratApres.add(e); else e.rat = null; } // OnAfterBeingHitAll : comidégât subi, Malédiction du savoir levée
   return r;
 }
 
@@ -13040,7 +13064,7 @@ function encCoup0(s, x) {
   if (enc.surge > 0) {
     const bf = enc.cfg.fever && enc.cfg.fever.buff;
     vFev = 0.5 + (bf === "euphorie" && x.ela ? 0.3 : 0);
-    if (!x.ela && ((bf === "fan" && x.mem) || (bf === "delire" && !x.mem))) dFev = 0.5;
+    if (!x.ela && ((bf === "fan" && x.mem) || bf === "delire")) dFev = 0.5;
   }
   const va = vulnRencontre(enc, e); // « DGT subis » propres à l'ennemi (Rupture du boss, Frénésie) : même catégorie que les autres vulnérabilités
   const vTot = x.vuln + bsR + vFev;
@@ -14052,6 +14076,7 @@ function tourEnnemi0(s, e, CAP) {
     e.intrication = 0;
     if (!e.alive) return;
   }
+  e.apesRetards = 0;
   if (e.prison) { e.prison = 0; e.spd = e.vitBase * (e.folieMult || 1); }
   if (e.broken) {
     if (e.fxAtqRupture) e.fxAtqPerm = 0; // bonus d'ATQ « dissipé en cas de Rupture »

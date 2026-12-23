@@ -2375,6 +2375,15 @@ Résultat (F = 1, 200 combats, eidolon d'affinité d'Achéron activé) : Fiction
 Attention : l'import HoYoLAB ne donne pas l'eidolon d'affinité, il faut le cocher dans la fiche d'Achéron.
 Ouvert : Hysilens / Kafka / Cygne noir en Fiction (26 723 pour 29 680) ; Toccata et Fugato non simulés ; Dimanche au Guide 1 935 pour 2 368.
 
+### 1.164.0 — Retards d'action, Cocon lunaire, Aha (2026-12-23)
+- **Retards d'action** : dans les vrais modes, `s.boss` est une unité factice. Les retards des techniques du Pionnier (−50 % à tous), de Sampo et de Welt, des ultimes de Welt et du Fossoyeur, et de la trace du Pionnier Harmonie n'avaient donc aucun effet. Nouvelle fonction `retarder`.
+- **Cocon lunaire de Castorice** : dissipé par tout soin ou bouclier, chute au 2e tour. Guide avec Dimanche : 1 935 → 2 505 pour 2 368 en jeu.
+- **Moment d'Aha** (vidéo du joueur) : pas de PÉN de l'équipe, RÉS imaginaire comptée, Malédiction du savoir levée après toute la comicompétence. 19 422 par coup pour 19 437, 6 992 pour 6 997.
+- « Ça n'arrête pas de danser ! » avance aussi les mnémesprits. « Délire » profite aux mnémesprits.
+- Fiction : Castorice 16 939 pour 19 640 (elle baisse : Aha était surévalué).
+- Outils : `tools/mesure/totaux.mjs` (« DÉGÂTS TOTAUX » par action), percentile du record dans `reels.mjs`.
+- **Ouvert** : Aha joue plus tôt en jeu (VIT 100 à 109 d'après la vidéo, 94 selon les fichiers) ; les malus globaux (`g.pela`, `g.jq`, `g.weltVuln`…) ne sont jamais décomptés en rencontre et touchent aussi les renforts.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

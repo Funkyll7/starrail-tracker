@@ -32,6 +32,7 @@ for (const [cle, r] of Object.entries(c.jeu || {})) {
   if (!niv) { console.log(cle, "étage introuvable", niveaux.map((e) => `${e.id}:${e.etage}`).join(" ")); continue; }
   const parts = moitiesDe(mode, saison, niv, r.tierce ? "stellaire" : "normal");
   let somme = 0;
+  const tirages = [];
   r.noeuds.forEach((n, i) => {
     const m = n.ids.map((id) => parJeu[id] || `?${id}`);
     const { team, manquants } = equipePourSim(m, c.personnages);
@@ -42,7 +43,14 @@ for (const [cle, r] of Object.entries(c.jeu || {})) {
     const x = simulerMoitie(team, mode, nv, p.moitie, DATA, N, 1);
     const pts = mode === "fiction" || mode === "ombre", v = pts ? x.points : x.cycles;
     somme += v.med;
-    console.log(`${cle} n${i + 1} ${m.join(",")} [${n.bonus || "-"}${mode === "ombre" && nv.buffsNoeud && !nv.buffsNoeud.length ? " INCONNUE" : ""}] réel ${pts ? n.score : n.cycles ?? "?"} sim ${v.med} (${v.p10}-${v.p90}) v${Math.round(x.victoire * 100)}%`);
+    const pc = (l, reel) => `, réel au percentile ${Math.round((l.filter((y) => y < reel).length + l.filter((y) => y === reel).length / 2) / l.length * 100)}`;
+    const lb = (x.bruts || []).map((b) => (pts ? b.points ?? b.score : b.cycles)).filter((y) => y != null);
+    if (!pts) tirages.push(lb);
+    const rang = lb.length && (pts ? n.score : n.cycles) != null ? pc(lb, pts ? n.score : n.cycles) : "";
+    console.log(`${cle} n${i + 1} ${m.join(",")} [${n.bonus || "-"}${mode === "ombre" && nv.buffsNoeud && !nv.buffsNoeud.length ? " INCONNUE" : ""}] réel ${pts ? n.score : n.cycles ?? "?"} sim ${v.med} (${v.p10}-${v.p90}) v${Math.round(x.victoire * 100)}%${rang}`);
   });
-  if (mode === "chaos") console.log(`${cle} total réel ${r.cycles} cycles, sim ${somme}`);
+  if (mode === "chaos" && tirages.length === r.noeuds.length) {
+    const t = tirages[0].map((y, k) => tirages.reduce((q, l) => q + (l[k] ?? 0), 0)).sort((a, b) => a - b);
+    console.log(`${cle} total réel ${r.cycles} cycles, sim ${t[Math.floor(t.length / 2)]} (${t[Math.floor(t.length * 0.1)]}-${t[Math.floor(t.length * 0.9)]}), ${Math.round(t.filter((y) => y <= r.cycles).length / t.length * 100)} % des combats en ${r.cycles} ou moins`);
+  }
 }

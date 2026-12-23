@@ -128,7 +128,7 @@
       "groupe": "Compétences",
       "titre": "Technique — Éblouissement",
       "jeu": "Aveugle les ennemis de la zone ; en entrant en combat contre un ennemi aveuglé : action de tous les ennemis retardée de 25% (100% fixe).",
-      "sim": "battle.js ~10194 : action du boss et de l'armure retardée de 25%.",
+      "sim": "TECHNIQUES.sampo : retarder() : en rencontre, tous les ennemis présents (1.164.0 ; avant, seul le boss factice était retardé, donc personne).",
       "statut": "exact",
       "source": "texte du jeu",
       "params": [

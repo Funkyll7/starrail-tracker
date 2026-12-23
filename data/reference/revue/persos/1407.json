@@ -388,10 +388,10 @@
       "cle": "cocon",
       "groupe": "Particularités",
       "titre": "Cocon lunaire (mode rencontre)",
-      "jeu": "Texte du jeu non fourni dans persos.json (effet de Castorice sur les coups fatals).",
-      "sim": "coupFatal() : une fois par combat, les alliés frappés à mort passent à 1 PV en Cocon lunaire et tombent au début de leur tour si leurs PV ou leur bouclier n'ont pas augmenté.",
-      "statut": "info",
-      "note": "Texte du jeu non trouvé dans la référence : la règle n'est pas vérifiable ici.",
+      "jeu": "MAvatar_GlobalSkill_Castorice_DeathTime (Avatar_GlobalSkill_Castorice_00_Ability.json) : l'allié frappé à mort reste à 1 PV en Cocon lunaire ; tout soin ou bouclier le dissipe aussitôt ; sinon il tombe au début de son 2e tour.",
+      "sim": "coupFatal(), heal() et boucliers : mêmes règles depuis la 1.164.0 (avant : un coup ultérieur annulait le soin, immunité indue, chute un tour trop tôt).",
+      "statut": "exact",
+      "note": "Lu dans les fichiers du jeu.",
       "source": "battle.js coupFatal"
     }
   ]

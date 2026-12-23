@@ -141,7 +141,7 @@
       "groupe": "Compétences",
       "titre": "Technique — Réveil des souvenirs",
       "jeu": "Dimension 10 s (Temps figé). En entrant en combat : action de tous les ennemis retardée de 50 %, puis 100 % de l'ATQ en glace à tous. Pas de robustesse (prydwen).",
-      "sim": "TECHNIQUES.rmc : boss.av et armu.av +50 % de retard, techDgt(ATQ × 1, glace, TOUT(0) = sans robustesse). Groupe exclusif « dimension ».",
+      "sim": "TECHNIQUES.rmc : retarder() : en rencontre, tous les ennemis présents (1.164.0 ; avant, seul le boss factice était retardé, donc personne). techDgt(ATQ × 1, glace, sans robustesse). Groupe exclusif « dimension ».",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : robustesse retirée supprimée.",
       "source": "texte du jeu + prydwen.gg/star-rail/characters/trailblazer-remembrance"

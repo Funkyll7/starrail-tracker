@@ -123,7 +123,7 @@
       "groupe": "Compétences",
       "titre": "Technique — Emprisonnement gravitationnel",
       "jeu": "Dimension 15 s ; Emprisonnement 1 tour (100 % de base) à l'entrée : action retardée de 20 %, VIT −10 %.",
-      "sim": "Technique welt : g.prison = 1, boss.av + 20 %.",
+      "sim": "emprisonner() : VIT −10 % jusqu'au prochain tour de chaque ennemi et action retardée (1.164.0 ; avant, sans effet en rencontre).",
       "statut": "exact",
       "source": "texte du jeu",
       "params": [
