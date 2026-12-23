@@ -1,10 +1,17 @@
 {
-  "version": "1.127.0",
+  "version": "1.128.0",
   "date": "2026-12-23",
   "notes": [
-    "Fiction pure : la première vague se termine bien au 20e ennemi vaincu"
+    "Sets Rives enivrantes et Glamoth : bonus calculés sur l'ATQ et la VIT en combat"
   ],
   "historique": [
+    {
+      "version": "1.128.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Sets Rives enivrantes et Glamoth : bonus calculés sur l'ATQ et la VIT en combat"
+      ]
+    },
     {
       "version": "1.127.0",
       "date": "2026-12-23",

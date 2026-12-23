@@ -38,6 +38,9 @@ const ARM_W = { L: new Set(["wind", "imag"]), R: new Set(["ice", "quantum"]) };
 const BOSS_ATK = 663;
 /** Constante de DGT de rupture au niveau 80 et multiplicateurs d'élément (formule du jeu). */
 const NIV80 = 3767.55;
+/** Bonus de DoT propre au porteur. Rives enivrantes (set 322) : +12 % à 2 400 d'ATQ, +24 % à 3 600, ATQ du moment et non du panneau
+ *  (RelicAbility.json, MRelic_322_Main : OnAbilityPropertyChange Attack ; ParamList [0,12, 2400, 3600, 0,12, 0,24]). */
+const dotPersoDe = (u) => (u.dotPerso || 0) + (u.revelry ? (u.atk >= 3600 ? 0.24 : u.atk >= 2400 ? 0.12 : 0) : 0);
 const MULT_ELEM = { phys: 2, fire: 2, ice: 1, light: 1, wind: 1.5, quantum: 0.5, imag: 0.5 };
 const NW_MAX = 34000;
 
@@ -449,6 +452,8 @@ export class Battle {
           case "avanceApresBasique": u.lcMult = (u.lcMult || 0) + v; break;
           case "prisonnier": u.prisonnier = (u.prisonnier || 0) + v; break;
           case "avanceApresUlt": u.lcAvUlt = (u.lcAvUlt || 0) + v; break;
+          case "revelry": u.revelry = true; break; // Rives enivrantes : voir dotPersoDe
+          case "dmgVit": u.dmgVit = true; break; // Glamoth : voir hit
           case "dotPerso": u.dotPerso = (u.dotPerso || 0) + v; break;
           case "erosion": u.lcErosion = (u.lcErosion || 0) + v; break; // Juste de la patience : Érosion (DoT de foudre, 1 tour)
           case "vulnDot": this.g.vulnDotLc = Math.max(this.g.vulnDotLc || 0, v); break; // Envoûtement : DoT subis +X % (vulnérabilité)
@@ -936,6 +941,7 @@ export class Battle {
     let vulnProie = 0;
     let cd = a.cd + cd_bonus;
     let dmg = 1 + a.dmg + dmg_bonus;
+    if (a.dmgVit) dmg += a.spd >= 160 ? 0.18 : a.spd >= 135 ? 0.12 : 0; // Glamoth : VIT du moment
     const bReg = this.allies.some((x) => x.reglesTemp && x.reglesTemp.length) ? bonusRegles(this, owner) : null;
     if (bReg) { dmg += bReg.dmg; o.def_ign2 = (o.def_ign2 || 0) + bReg.ign; }
     const rb = this.get("robin");
@@ -2033,7 +2039,7 @@ export class Battle {
       this.g.baiserTours = PJ(src, "talent.duree", 3);
       if (E(src, 4)) this.gain(src, PJ(src, "e4.energie", 2));
     }
-    const bonus = (d.bonus || 0) + (this.g.dotBonus || 0) + (src.dotPerso || 0);
+    const bonus = (d.bonus || 0) + (this.g.dotBonus || 0) + dotPersoDe(src);
     // « DoT subis +X % » et « DGT subis pendant leur tour » : vulnérabilité (même catégorie que les
     // autres DGT subis, additionnée), pas bonus de DGT. Kafka E1 (30 %, après chacune de ses
     // attaques), Sampo (30 %), Envoûtement du cône de Hysilens (5 % par malus, 30 % max),
@@ -4201,7 +4207,7 @@ function ajoutArcanes(s, n, cibles = ["boss"]) {
             // 180 % ATQ aux ennemis adjacents.
             const v = b.enc.vivants();
             const i = v.indexOf(d.ennemi);
-            for (const x of [v[i - 1], v[i + 1]]) if (x && i >= 0) b.hit(bs, bs.atk * PJ(bs, "talent.mult2", nv(bs, 1.8, "Talent")), "wind", [[x, 1, 0]], { kind: "dot", attack: false, dot: true, def_ign: 0.2, dmg_bonus: (b.g.dotBonus || 0) + (bs.dotPerso || 0), vuln_add: (b.g.kafkaE1 > 0 ? 0.3 : 0) + (b.g.dotVuln > 0 ? 0.3 : 0) + (b.g.vulnDotLc || 0), extra_mult: E(b.get("hysilens"), 1) ? 1.16 : 1 });
+            for (const x of [v[i - 1], v[i + 1]]) if (x && i >= 0) b.hit(bs, bs.atk * PJ(bs, "talent.mult2", nv(bs, 1.8, "Talent")), "wind", [[x, 1, 0]], { kind: "dot", attack: false, dot: true, def_ign: 0.2, dmg_bonus: (b.g.dotBonus || 0) + dotPersoDe(bs), vuln_add: (b.g.kafkaE1 > 0 ? 0.3 : 0) + (b.g.dotVuln > 0 ? 0.3 : 0) + (b.g.vulnDotLc || 0), extra_mult: E(b.get("hysilens"), 1) ? 1.16 : 1 });
             d.n = Math.min(50, d.n || 0);
             if (!(d.ennemi.epi > 0)) d.n = Math.max(1, Math.floor(d.n / 2));
           },
@@ -4223,7 +4229,7 @@ function ajoutArcanes(s, n, cibles = ["boss"]) {
       ign: () => 0.2,
       tick: (b) => {
         // 180 % aux cibles adjacentes (les deux bras, PV partagés).
-        for (const c of ["L", "R"]) b.hit(bs, bs.atk * PJ(bs, "talent.mult2", nv(bs, 1.8, "Talent")), "wind", [[c, 1, 0]], { kind: "dot", attack: false, dot: true, def_ign: 0.2, dmg_bonus: (b.g.dotBonus || 0) + (b.g.epiphanie > 0 ? 0.25 : 0) });
+        for (const c of ["L", "R"]) b.hit(bs, bs.atk * PJ(bs, "talent.mult2", nv(bs, 1.8, "Talent")), "wind", [[c, 1, 0]], { kind: "dot", attack: false, dot: true, def_ign: 0.2, dmg_bonus: (b.g.dotBonus || 0) + dotPersoDe(bs) + (b.g.epiphanie > 0 ? 0.25 : 0) });
         b.g.arcanes = Math.min(50, b.g.arcanes);
         if (!(b.g.epiphanie > 0)) b.g.arcanes = Math.max(1, Math.floor(b.g.arcanes / 2));
         if (b.g.epiphanie > 0) b.g.epiphanie -= 1;
@@ -13958,7 +13964,7 @@ function runRencontre(s, CAP, limiteAV) {
   return { av: s.t, cycles: enc.cycle(Math.max(0.001, s.t)), vaincu: enc.finie, morts: enc.morts, ko, progres, points: enc.pointsVague.reduce((t, v) => t + (v || 0), 0) };
 }
 
-export { Ennemi, Rencontre, runRencontre, definirGlobaux };
+export { Ennemi, Rencontre, runRencontre, definirGlobaux, dotPersoDe };
 
 
 /* ------------------------------------------------------------------------------------------

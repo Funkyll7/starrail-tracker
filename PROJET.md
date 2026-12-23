@@ -2077,6 +2077,11 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Mesure F = 1 : Castorice 13 818 → 14 267 (réel 21 520) ; Achéron 24 189 → 24 105 (30 120, variation due au hasard) ; Louve 40 000.
 - PV de vague recontrôlés (+4 / +9 / +42) : justes. Piste écartée : renforts sans bonus de PV.
 
+### 1.128.0 — Seuils des sets lus en combat (2026-12-23)
+- Rives enivrantes (set 322) : +12 % de DoT à 2 400 d'ATQ, +24 % à 3 600, sur l'ATQ du moment (`MRelic_322_Main`, OnAbilityPropertyChange Attack). Le simulateur lisait l'ATQ du panneau : Hysilens (3 285 au panneau, 4 669 en combat) et Kafka perdaient 12 points. Glamoth : VIT du moment, par le même principe (approche : modificateur non relu).
+- Mesure F = 1 : Achéron 24 105 → 25 394 (30 120) ; Chevalier 963 → 906 AV (1 291) : l'écart grandit, la règle est pourtant celle du jeu.
+- Arbitrage II : 83 % → 86 % de victoires sur 300 graines ; ne plus se fier au « 100 % » de 12 graines.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

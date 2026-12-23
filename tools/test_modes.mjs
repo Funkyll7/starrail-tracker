@@ -4,6 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser } from "../assets/js/domain/sim/modes.js";
+import { dotPersoDe } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
@@ -42,5 +43,10 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const fin = l.findIndex((x) => x.includes("Agrégat fictif vaincu"));
   const morts = l.slice(0, fin).filter((x) => / vaincu/.test(x)).length;
   verif(fin > 0 && morts === 20, `Fiction, vague 1 : l'Agrégat tombe au 20e ennemi vaincu (${morts})`);
+}
+{
+  // Rives enivrantes : seuils sur l'ATQ du moment (MRelic_322_Main, OnAbilityPropertyChange Attack), pas sur celle du panneau.
+  const v = [2399, 2400, 3599, 3600].map((atk) => dotPersoDe({ revelry: true, atk }));
+  verif(v.join() === "0,0.12,0.12,0.24", `Rives enivrantes : DoT selon l'ATQ en combat (${v.join(" / ")})`);
 }
 if (ko) process.exit(1);

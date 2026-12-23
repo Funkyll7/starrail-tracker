@@ -303,14 +303,10 @@ function effetsEquipement(perso, sets, cone, st, res) {
     } else if (e.t === "messager") {
       if (kit === "sunday") out.push({ t: "messager", v: 1 });
     } else if (e.t === "atkPct" && !e.equipe && !e.si && !e.debut) out.push({ t: "atkAbs", v: st.batk * e.v });
-    else if (e.t === "revelry") {
-      const v = st.atk >= 3600 ? 0.24 : st.atk >= 2400 ? 0.12 : 0;
-      if (v) out.push({ t: "dotPerso", v });
-    } else if (e.t === "pancosmic") out.push({ t: "atkAbs", v: st.batk * Math.min(0.25, 0.25 * (st.ehr || 0)) });
-    else if (e.t === "dmgVit") {
-      const v = st.spd >= 160 ? 0.18 : st.spd >= 135 ? 0.12 : 0;
-      if (v) out.push({ t: "dmg", v });
-    } else out.push(passer(e, echelle(e, e.v, st)));
+    else if (e.t === "revelry") out.push({ t: "revelry", v: 1 }); // seuils lus en combat (MRelic_322_Main : OnAbilityPropertyChange sur Attack)
+    else if (e.t === "pancosmic") out.push({ t: "atkAbs", v: st.batk * Math.min(0.25, 0.25 * (st.ehr || 0)) });
+    else if (e.t === "dmgVit") out.push({ t: "dmgVit", v: 1 }); // seuils lus en combat (VIT du moment)
+    else out.push(passer(e, echelle(e, e.v, st)));
   }
   if (cone && cone.cat) {
     for (const e of cone.cat.effets || []) {
