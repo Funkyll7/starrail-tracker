@@ -890,7 +890,12 @@ export class Battle {
    * targets : liste de [cible, multiplicateur relatif, robustesse], cible ∈ boss | L | R.
    */
   hit(a, base, elem, targets, o = {}) {
-    if (this.enc && this.enc.aFrais && o.attack !== false && !o.dot && o.kind !== "dot") this.enc.arrivees(); // nouvelle attaque
+    if (this.enc && o.attack !== false && !o.dot && o.kind !== "dot") {
+      // Nouvelle capacité → les renforts sont entrés. Les coups suivants de la même capacité (rebonds) ne les touchent pas.
+      const cle = `${a.name}|${o.kind || ""}|${this.nActions || 0}`;
+      if (this.enc.aFrais && this.enc.cleCapacite !== cle) this.enc.arrivees();
+      this.enc.cleCapacite = cle;
+    }
     o = { ...o };
     const oInit = { ...o }; // options d'origine (Coup de main de Cérydra : la copie repart des mêmes options)
     if (this.enc && targets.length === 1 && !this.enc.slot(targets[0][0])) {
@@ -3216,25 +3221,42 @@ KITS.netherwing = {
       s.say("Netherwing : Griffe");
       return;
     }
+    if (w.vitDouble) { w.vitDouble = false; w.spd /= 2; }
     let k = 0;
     const mults = [["mult", 0.24], ["mult2", 0.28], ["mult3", 0.34]].map(([k, m]) => PJ(c, `memo-comp-souffle.${k}`, nv(c, m, "MemospriteSkill")));
-    // Servant_CastoriceServant_00_Ability : chaque Souffle retire d'abord 25 % des PV max (minimum 1), puis frappe ; s'il laisse le dragon à 25 %
-    // ou moins (BPCost_3), le Souffle suivant est le dernier (BP_Explode), même si un soin est arrivé entre-temps.
+    // Servant_CastoriceServant_00_Ability : chaque Souffle retire 25 % des PV max (minimum 1), frappe, puis BP_OneMore_SkillChange contrôle les PV,
+    // soins reçus pendant le Souffle compris. À 25 % ou moins (BPCost_3), le Souffle suivant est le dernier (BP_Explode), sauf si un soin
+    // le fait repasser au-dessus : BP_Explode et BPCost_3 sont alors retirés. Souffles « IsSkillInsertable: false » : ultimes et renforts attendent.
     const cout = 0.25 * NW_MAX;
-    let dernier = w.hp <= cout && !((w.ardeur || 0) > 0), fini = false;
-    while (!fini && k < 8) {
-      fini = dernier;
+    let bas = w.hp <= cout, fini = !!w.explose && bas;
+    w.explose = false;
+    if (s.enc) s.enc.verrou = true;
+    while (!fini && k < 30) {
       const gratuit = (w.ardeur || 0) > 0;
+      fini = bas && !gratuit;
       if (!gratuit) w.hp = Math.max(1, w.hp - cout);
-      dernier = w.hp <= cout && (w.ardeur || 0) <= (gratuit ? 1 : 0);
       s.feverCle = null; // Ferveur : chaque Souffle est une attaque (OnAfterAttack), ses cibles comptent à nouveau
-      s.hit(w, c.max * mults[Math.min(k, 2)], "quantum", AOE(10), { kind: "mem", dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, extra_mult: e1, ignore_weak: e6 }); // trace « Aux confins du vent d'ouest »
+      s.hit(w, c.max * mults[Math.min((w.niveau || 0) + k, 2)], "quantum", AOE(10), { kind: "mem", dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, extra_mult: e1, ignore_weak: e6 }); // trace « Aux confins du vent d'ouest »
       if (gratuit) {
         w.ardeur -= 1; // Castorice E2 : le cumul paie le Souffle, Castorice avance de 100 %
         fwd(s, c, 1.0);
       }
       k += 1;
+      bas = w.hp <= cout;
+      if (!bas) fini = false;
+      if (s.enc && s.enc.finie) break;
+      if (s.enc && w.turns < 3 && !s.enc.vivants().length) {
+        // Plus aucun ennemi : fin du tour, Aile du néant reste. Trace « Torche inversée » : VIT +100 % pendant 1 tour.
+        s.enc.verrou = false;
+        w.explose = fini;
+        w.niveau = Math.min(2, (w.niveau || 0) + k);
+        if (T(c, 2)) { w.spd *= 2; w.vitDouble = true; }
+        s.attacks += 1;
+        s.say(`Netherwing : ${k} Souffles, plus d'ennemi, tour terminé`);
+        return;
+      }
     }
+    if (s.enc) { s.enc.verrou = false; s.enc.arrivees(); }
     const tgts = [];
     const rebonds = PJ(c, "memo-talent-ailes.cumuls", nv(c, 6, "MemospriteSkill")) + (e6 ? 3 : 0);
     for (let i = 0; i < rebonds; i++) tgts.push(cibleAlea(s));
@@ -3975,6 +3997,7 @@ KITS.moze = {
 /* --- Achéron (E1 CRIT +18 %, E2 Abîme −1 perso + Rêve flétri par tour, E4 vulnérabilité, E6 PÉN de RÉS) + Nihilité --- */
 function achUlt(s, a, free = false) {
   if (a.stacks >= 9 || free) {
+    if (s.enc) s.enc.arrivees(); // capacité distincte, même si elle suit un autre de ses ultimes
     if (!free) a.stacks = 0;
     a.buffs.ult = 1;
     const mult = abime(s, a);
@@ -12020,7 +12043,7 @@ class Rencontre {
 
   /** La capacité en cours est finie : les ennemis arrivés pendant qu'elle se jouait deviennent des cibles (voir remplir). */
   arrivees() {
-    if (!this.aFrais) return;
+    if (!this.aFrais || this.verrou) return; // verrou : compétences « IsSkillInsertable: false » (Souffles d'Aile du néant), rien ne s'insère entre elles
     this.aFrais = false;
     for (const e of this.champ) e.frais = false;
     if (!this.cible) this.choisirCible();

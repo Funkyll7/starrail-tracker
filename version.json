@@ -1,10 +1,17 @@
 {
-  "version": "1.138.1",
+  "version": "1.139.0",
   "date": "2026-12-23",
   "notes": [
-    "Fiction pure : une Hache corrodée qui vient d'arriver ne riposte plus à une mort qui la précède"
+    "Castorice : fin des Souffles d'Aile du néant comme dans le jeu (soins comptés, tour terminé sans ennemi)"
   ],
   "historique": [
+    {
+      "version": "1.139.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Castorice : fin des Souffles d'Aile du néant comme dans le jeu (soins comptés, tour terminé sans ennemi)"
+      ]
+    },
     {
       "version": "1.138.1",
       "date": "2026-12-23",

@@ -328,6 +328,11 @@
    "date": "2026-12-23",
    "mode": "fiction",
    "constat": "1.138.1 (une Hache corrodée arrivée pendant l'attaque n'est plus armée par une mort de cette attaque). F = 1, 200 combats : Achéron 27 895 → 27 907, Castorice inchangée (17 674)."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "fiction",
+   "constat": "1.139.0 (Aile du néant : seuil de 25 % contrôlé à la fin de chaque Souffle, soins compris ; ni ultime ni renfort entre deux Souffles ; tour terminé avec VIT +100 % si aucun ennemi ne reste). F = 1, 200 combats : Castorice 17 674 → 18 378 (réel 21 520), Achéron 27 907 inchangée (réel 30 120). Essai rejeté : ultimes entre deux Souffles (20 017), contraire à IsSkillInsertable: false."
   }
  ],
  "runsReelles": [

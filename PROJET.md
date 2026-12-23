@@ -2162,6 +2162,13 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 ### 1.138.1 — Hache corrodée : pas de riposte pour une mort qui précède son arrivée
 - Suite de la 1.137.0 : un renfort pas encore entré n'écoute pas les morts de l'attaque en cours (`armerVengeance`, `!x.frais`). F = 1, 200 combats : Achéron 27 895 → 27 907, Castorice 17 674 inchangée.
 
+### 1.139.0 — Castorice : fin des Souffles d'Aile du néant
+- Seuil de 25 % de PV contrôlé à la fin de chaque Souffle, soins reçus compris (`BP_OneMore_SkillChange`) ; avant, il l'était avant les coups. Un soin peut annuler le dernier Souffle.
+- Souffles `IsSkillInsertable: false` : ni ultime ni renfort entre deux Souffles (`Rencontre.verrou`). Si plus aucun ennemi n'est présent, le tour s'arrête sans explosion et la trace « Torche inversée » donne VIT +100 % pendant 1 tour.
+- Renforts : les coups suivants d'une même capacité ne les touchent plus.
+- F = 1, 200 combats : Castorice 17 674 → 18 378 (réel 21 520) ; Achéron 27 907, inchangée.
+- **Essai rejeté, ne pas refaire** : lancer les ultimes entre deux Souffles donne 20 017, mais le jeu l'interdit (fichier ci-dessus et wiki Fandom).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

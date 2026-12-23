@@ -98,7 +98,9 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const enc = Object.assign(Object.create(Rencontre.prototype), { champ: [], file: [e], mode: "fiction", iVague: 0, cible: null });
   enc.remplir();
   const pendant = enc.vivants().length;
-  enc.arrivees();
+  enc.verrou = true; enc.arrivees();
+  verif(enc.vivants().length === 0, "Renforts : bloqués entre deux Souffles d'Aile du néant");
+  enc.verrou = false; enc.arrivees();
   verif(pendant === 0 && enc.vivants().length === 1, "Renforts : ciblables seulement après l'attaque en cours");
 }
 {

@@ -142,11 +142,11 @@
       "cle": "memo-comp-souffle",
       "groupe": "Compétences",
       "titre": "Mnémesprit — Souffle des ombres",
-      "jeu": "Consomme 25 % des PV max d'Aile du néant et inflige 24 % des PV max de Castorice à tous les ennemis, sans finir le tour. Répété : multiplicateur 28 % puis 34 % (plafond). À ≤ 25 % de PV, l'utilisation fait tomber les PV à 1 et déclenche Ailes ravageuses de ruines. Robustesse : 10 (valeur issue d'un wiki).",
-      "sim": "netherwing.turn, boucle while (w.hp > 0, 8 max) : hit(PV max Castorice × [0,24 ; 0,28 ; 0,34][min(k,2)], AOE(10), E1, E6, trace A6) puis w.hp −= 8 500 (25 % de 34 000) ou consomme 1 Ardeur (E2).",
+      "jeu": "Consomme 25 % des PV max d'Aile du néant et inflige 24 % des PV max de Castorice à tous les ennemis, sans finir le tour. Répété : multiplicateur 28 % puis 34 % (plafond). À ≤ 25 % de PV, l'utilisation fait tomber les PV à 1 et déclenche Ailes ravageuses de ruines. Robustesse : 10 (valeur issue d'un wiki). Le seuil de 25 % est contrôlé à la fin de chaque Souffle, soins compris ; un soin peut annuler le dernier Souffle (BP_OneMore_SkillChange, CurrentHP OnChange). Aucun ultime ni renfort ne s'insère entre deux Souffles (IsSkillInsertable: false ; wiki Fandom, page Castorice/Combat). Si tous les ennemis présents meurent, le tour s'arrête sans explosion.",
+      "sim": "netherwing.turn : seuil contrôlé après chaque Souffle, Rencontre.verrou pendant la séquence, tour terminé si aucun ennemi n'est présent.",
       "statut": "exact",
-      "note": "Nombre de Souffles identique au jeu en partant de 34 000 PV (4 Souffles). La fin de boucle quand hp ≤ 0 équivaut au « PV à 1 + Ailes ».",
-      "source": "texte du jeu",
+      "note": "Relu le 2026-12-23. Non codé : fin du tour si tous les ennemis sont bloqués à un seuil de PV.",
+      "source": "fichiers du jeu, Servant_CastoriceServant_00",
       "params": [
         {
           "cle": "memo-comp-souffle.mult",
@@ -247,7 +247,7 @@
       "groupe": "Traces",
       "titre": "A4 — Torche inversée",
       "jeu": "PV de Castorice ≥ 50 % : VIT +40 %. Quand Aile du néant inflige un coup fatal à tous les ennemis (ou les réduit au maximum), sa VIT +100 % pendant 1 tour.",
-      "sim": "make() : changerVit(+0,4 × VIT de base) dès le début ; fin de tour de Castorice : changerVit vers spd0 + 0,4 × VIT de base si PV ≥ 50 %, sinon spd0 (jauge conservée). Ruan Mei ajoute son bonus à spd0. Le volet Aile du néant (+100 % VIT) reste absent (faible).",
+      "sim": "make() : changerVit(+0,4 × VIT de base) dès le début ; fin de tour de Castorice : changerVit vers spd0 + 0,4 × VIT de base si PV ≥ 50 %, sinon spd0 (jauge conservée). Ruan Mei ajoute son bonus à spd0. Aile du néant : VIT doublée jusqu'à son tour suivant quand un Souffle ne laisse aucun ennemi.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-14 : VIT +40 % appliquée au début du combat (avant : seulement en fin du 1er tour).",
       "source": "texte du jeu"
