@@ -1,10 +1,17 @@
 {
-  "version": "1.138.0",
+  "version": "1.138.1",
   "date": "2026-12-23",
   "notes": [
-    "Auto-combat : l'équipe garde ses points de compétence pour Archer, Rin et la Matrice de Fu Xuan"
+    "Fiction pure : une Hache corrodée qui vient d'arriver ne riposte plus à une mort qui la précède"
   ],
   "historique": [
+    {
+      "version": "1.138.1",
+      "date": "2026-12-23",
+      "notes": [
+        "Fiction pure : une Hache corrodée qui vient d'arriver ne riposte plus à une mort qui la précède"
+      ]
+    },
     {
       "version": "1.138.0",
       "date": "2026-12-23",

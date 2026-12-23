@@ -2159,6 +2159,9 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - F = 1, Chaos 1036, 40 combats : Archer, Sunday, Ruan Mei, Aventurine 15 → 82 % de victoires.
 - Écart de Castorice, vérifié sans défaut trouvé : choix d'Aile du néant, conversion des soins, soin de Luocha sur elle (règle du jeu, même à PV pleins).
 
+### 1.138.1 — Hache corrodée : pas de riposte pour une mort qui précède son arrivée
+- Suite de la 1.137.0 : un renfort pas encore entré n'écoute pas les morts de l'attaque en cours (`armerVengeance`, `!x.frais`). F = 1, 200 combats : Achéron 27 895 → 27 907, Castorice 17 674 inchangée.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

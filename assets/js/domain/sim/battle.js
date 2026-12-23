@@ -12297,7 +12297,7 @@ class Rencontre {
    */
   armerVengeance(mort) {
     if (this.champ.some((x) => x.alive && x.vengeArme)) return;
-    const l = this.champ.filter((x) => x.alive && x !== mort && x.vengeance && !x.broken && !(x.gel > 0) && !(x.prison > 0));
+    const l = this.champ.filter((x) => x.alive && !x.frais && x !== mort && x.vengeance && !x.broken && !(x.gel > 0) && !(x.prison > 0));
     if (!l.length) return;
     const x = l.length > 1 ? this.s.choice(l) : l[0];
     const base = this.cfg.ia && x.d.ia && this.cfg.ia[x.d.ia];

@@ -323,6 +323,11 @@
    "date": "2026-12-23",
    "mode": "tous",
    "constat": "1.138.0 (auto-combat : PC gardés pour Archer, Rin et la Matrice de Fu Xuan ; soin excédentaire sur Évernuit). F = 1, Chaos 1036 nœud 3, 40 combats : Archer, Sunday, Ruan Mei, Aventurine 15 → 82 % de victoires. Les combats réels de référence n'ont aucun de ces personnages : non remesurés."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "fiction",
+   "constat": "1.138.1 (une Hache corrodée arrivée pendant l'attaque n'est plus armée par une mort de cette attaque). F = 1, 200 combats : Achéron 27 895 → 27 907, Castorice inchangée (17 674)."
   }
  ],
  "runsReelles": [
