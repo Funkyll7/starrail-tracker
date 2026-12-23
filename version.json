@@ -1,10 +1,17 @@
 {
-  "version": "1.128.0",
+  "version": "1.129.0",
   "date": "2026-12-23",
   "notes": [
-    "Sets Rives enivrantes et Glamoth : bonus calculés sur l'ATQ et la VIT en combat"
+    "Chevalier d'argent : son balayage donne 10 points d'énergie, pas 40"
   ],
   "historique": [
+    {
+      "version": "1.129.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Chevalier d'argent : son balayage donne 10 points d'énergie, pas 40"
+      ]
+    },
     {
       "version": "1.128.0",
       "date": "2026-12-23",

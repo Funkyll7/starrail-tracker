@@ -420,7 +420,7 @@
    "balayage": {
     "coups": 4,
     "diviseur": 16,
-    "source": "jeu : Skill14_IF_Phase02 : 4 passages sur toute l'équipe, DamagePercentage = Skill14[0] (10) / 16 par frappe, soit 250 % d'ATQ par allié."
+    "source": "jeu : Skill14_IF_Phase02 : 4 passages sur toute l'équipe, DamagePercentage = Skill14[0] (10) / 16 par frappe, soit 250 % d'ATQ par allié. Énergie : SPHitRatio 0,0625 (1 / 16) par frappe × SPHitBase 40, soit 10 par allié."
    },
    "ames": {"phase1": 1, "phase2": 4, "dgt": 0.05, "source": "jeu : MMonster_W2_Argenti_IF_EX_PowerController (IFEX) : AllPowerFlag +1 au début, +3 en phase 2 ; Skill17 Âme libérée [0,05, 0,1] = MDF_LightPowerUp / MDF_DamageAddedRatio (Config_IF, ReadInfo) : statue renforcée tuée → DGT de toute l'équipe +5 %, cumulable."}, "diademe": {"base": 0.15, "ame": 0.25, "source": "jeu : ArgentiTotem_02 Skill01 [0,15, 0,25] × PV max de la statue."}, "destin": {
     "base": 3.2,

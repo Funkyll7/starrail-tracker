@@ -12716,7 +12716,7 @@ function chevCapacite(s, e, c, CAP) {
   const ch = e.chev;
   const enc = s.enc;
   const cf = ch.cfg;
-  const tous = (nom, mult, energie) => attaqueEnnemie(s, e, { nom, cible: "tous", elem: "phys", params: [mult], texte: "", energie: energie || 5, cle: c.cle });
+  const tous = (nom, mult, energie) => attaqueEnnemie(s, e, { nom, cible: "tous", elem: "phys", params: [mult], texte: "", energie: energie ?? 5, cle: c.cle });
   switch (c.cle) {
     case "Skill11":
       if (statuesDe(enc, e).filter((x) => x.nom === cf.statues.lance).length >= 4) return chevCapacite(s, e, capCle(e, CAP, "Skill14") || c, CAP);
@@ -12741,7 +12741,7 @@ function chevCapacite(s, e, c, CAP) {
       // Skill14_IF_Phase02 : AssistSkill01 de chaque statue de la Lance → DispelStatus [STAT_CTRL, DisableAction, Break] : elle sort de Rupture (partage rétabli par OnListenEndBreak).
       for (const st of statuesDe(enc, e)) if (st.nom === cf.statues.lance) chevSortieRupture(st);
       if (ch.premiereEpee) ch.premiereEpee = false; else chevAmes(s, e); // Sword_FirstFlag
-      tous(c.nom, (cf.balayage.coups * c.params[0]) / cf.balayage.diviseur, c.energie);
+      tous(c.nom, (cf.balayage.coups * c.params[0]) / cf.balayage.diviseur, (cf.balayage.coups * c.energie) / cf.balayage.diviseur); // SPHitRatio = 0,0625 par frappe : 40 × 4 / 16 = 10 d'énergie
       return;
     case "Skill15": {
       // Châtiment du bouclier : la statue n° i provoque l'allié en position i, prend la faiblesse de son élément et se protège (Diadème de protection).
@@ -13432,7 +13432,7 @@ function attaqueEnnemie(s, e, c) {
       const perfo = s.enc.pa && s.enc.pa.perforation && (a.shield || 0) > 0 ? 1 + s.enc.pa.perforation : 1;
       s.lose(a, atqE * m * defm * resm * fA * perfo * s.reducSubie(a, "ennemi") * (s.enc.pa && s.enc.pa.stabiliteSubis ? 1 - s.enc.pa.stabiliteSubis : 1));
     }
-    s.gain(a, c.energie || 5);
+    s.gain(a, c.energie ?? 5); // MonsterSkillConfig.SPHitBase ; absent des tables = 0 (19 attaques), 5 seulement pour une capacité sans fiche
     if (vol && a.energy !== null && a.energy !== undefined && !a.mem) a.energy = Math.max(0, a.energy - (vol.fixe || (a.ecost || 100) * vol.part));
     if (s.enc.pa) paAllieTouche(s, e, a);
   };

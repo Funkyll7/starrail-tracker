@@ -2082,6 +2082,11 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Mesure F = 1 : Achéron 24 105 → 25 394 (30 120) ; Chevalier 963 → 906 AV (1 291) : l'écart grandit, la règle est pourtant celle du jeu.
 - Arbitrage II : 83 % → 86 % de victoires sur 300 graines ; ne plus se fier au « 100 % » de 12 graines.
 
+### 1.129.0 — Énergie donnée par les attaques ennemies (2026-12-23)
+- Balayage de la lance (Chevalier, Skill14) : `SPHitRatio` = 1 / 16 par frappe, 4 frappes par allié, `SPHitBase` 40 → 10 d'énergie, pas 40. Les ultimes de Kafka et Hysilens partaient trop tôt. Piste ouverte par le garde-fou (statues vaincues trop tôt).
+- Attaques sans `SPHitBase` dans les tables (19) : 0 énergie au lieu de 5.
+- Chevalier 906 → 1 009 AV (réel 1 291) ; dans le journal, deux Lances tombent à 216 AV (vidéo : ~214).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
