@@ -2175,6 +2175,8 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - F = 1, 200 combats : Castorice 18 378 → 17 515 (réel 21 520) ; Achéron 27 907, inchangée.
 - **Contradiction ouverte** : une série de Souffles serait UNE seule attaque (`SkipAttackSettlement: true` ; texte du jeu et wiki : « lors d'une même attaque » ; le wiki dit aussi qu'un Souffle ne compte pas pour l'Armure de guerre ; Prydwen : pas plus de 4 Souffles sans eidolon). Avec cette lecture : ≈ 8 700 points, 13 732 au plus sur 120 combats, donc incompatible avec les 21 520 réels. La sim règle toujours à chaque Souffle (approche). À trancher en jeu : énergie de Tribbie et jauge de Ferveur pendant les Souffles.
 
+- **Pistes fermées, ne pas refaire (2026-12-23)** : les renforts ne donnent pas de Rêve flétri à Achéron quand ils reçoivent un malus à l'arrivée (`MAvatar_Acheron_00_PassiveUltra` remet `MDF_SkillUseFlag` à 0 à la création d'un ennemi par le niveau) ; ses gains relevés sur un combat de Fiction pure sont conformes (1 par capacité, excédent de 3 au plus).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
