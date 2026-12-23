@@ -3,7 +3,8 @@
  * la recherche rend des équipes sans perso en double, la difficulté Stellaire ajoute le nœud.
  */
 import { readFileSync } from "node:fs";
-import { meilleuresEquipes, moitiesDe, simulerMoitie } from "../assets/js/domain/sim/modes.js";
+import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser } from "../assets/js/domain/sim/modes.js";
+import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
 const DATA = { ennemis: D("ennemis"), capacites: D("capacites"), calage: D("calage"), ia: D("ia") };
@@ -28,4 +29,18 @@ for (const mode of ["chaos", "fiction", "ombre", "arbitrage"]) {
 const salle = D("chaos").find((x) => x.id === 100);
 verif(salle && salle.etages.length === 15, "Salle de l'oubli : 15 niveaux de Belobog");
 verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli : niveaux du Xianzhou");
+{
+  // Fiction pure, vague 1 : 20 morts × 5 % vident l'Agrégat fictif (un reste d'arrondi de 2e-11 PV exigeait un 21e mort avant la 1.127.0).
+  const s = D("fiction").find((x) => x.id === 2028), n = s.etages.find((e) => e.etage === 4);
+  const p = moitiesDe("fiction", s, n, "stellaire")[0];
+  const { team } = equipePourSim(["castorice", "rmc", "tribbie", "luocha"], compte.personnages);
+  const j = [];
+  journaliser(j);
+  simulerMoitie(team, "fiction", { ...p.niv, fever: { buff: "fan" } }, p.moitie, DATA, 1, 1);
+  journaliser(null);
+  const l = (j[0] || []).map((x) => (typeof x === "string" ? x : JSON.stringify(x)));
+  const fin = l.findIndex((x) => x.includes("Agrégat fictif vaincu"));
+  const morts = l.slice(0, fin).filter((x) => / vaincu/.test(x)).length;
+  verif(fin > 0 && morts === 20, `Fiction, vague 1 : l'Agrégat tombe au 20e ennemi vaincu (${morts})`);
+}
 if (ko) process.exit(1);

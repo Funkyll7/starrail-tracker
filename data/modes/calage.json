@@ -250,6 +250,12 @@
    "mode": "ombre",
    "constat": "1.126.0 (part des DGT de statue transférée au Chevalier : calculée avec sa RÉS et son état de Rupture), F = 1, 12 graines : Chevalier 963 AV, 3 082 points (réel 1 291 AV, 2 709). Sans aucune bénédiction : 1 016 AV, donc la bénédiction n'explique pas l'écart. Autres modes inchangés.",
    "reste": "Avant la première Rupture (375 AV sur la graine 1, ~490 en vidéo), les PV baissent encore ≈ 2 fois trop vite."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "fiction",
+   "constat": "1.127.0 (arrondi : l'Agrégat fictif tombe au 20e ennemi vaincu, plus au 21e), F = 1, 12 graines : total 78 372 (réel 91 640) ; Castorice 14 267 (21 520), Achéron 24 105 (30 120), Louve 40 000 (40 000). Autres modes inchangés.",
+   "reste": "PV de vague (+4 / +9 / +42) recontrôlés dans StageInfiniteWaveConfig et FantasticStory_Wave_Ability_0001 : justes. Piste écartée : renforts sans bonus de PV (SummonMonsterInfinite_Insert est une capacité insérée, le bonus est reposé)."
   }
  ],
  "runsReelles": [

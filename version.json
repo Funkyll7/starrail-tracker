@@ -1,10 +1,17 @@
 {
-  "version": "1.126.0",
+  "version": "1.127.0",
   "date": "2026-12-23",
   "notes": [
-    "Chevalier d'argent : les dégâts transférés par ses statues tiennent compte de sa propre résistance"
+    "Fiction pure : la première vague se termine bien au 20e ennemi vaincu"
   ],
   "historique": [
+    {
+      "version": "1.127.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Fiction pure : la première vague se termine bien au 20e ennemi vaincu"
+      ]
+    },
     {
       "version": "1.126.0",
       "date": "2026-12-23",

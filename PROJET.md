@@ -2072,6 +2072,11 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Mesure F = 1 : 956 → 963 AV. Sans bénédiction : 1 016 AV ; elle n'explique donc pas l'écart avec 1 291.
 - Garde-fou sur la 1.125.0 : seul le Chevalier a changé. Les Boucliers « évanouis » sont tués par la Rupture du boss (`Argenti_KillAllMonsters`) : règle du jeu.
 
+### 1.127.0 — Fiction pure : fin de la vague 1 (2026-12-23)
+- Trouvé par le garde-fou : l'Agrégat fictif restait en vie à « 0,0 % » après 20 ennemis vaincus. Cause : 20 × 5 % laissaient 2e-11 PV (arrondi), il fallait un 21e mort. Corrigé dans `blesser`, test ajouté dans `tools/test_modes.mjs`.
+- Mesure F = 1 : Castorice 13 818 → 14 267 (réel 21 520) ; Achéron 24 189 → 24 105 (30 120, variation due au hasard) ; Louve 40 000.
+- PV de vague recontrôlés (+4 / +9 / +42) : justes. Piste écartée : renforts sans bonus de PV.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
