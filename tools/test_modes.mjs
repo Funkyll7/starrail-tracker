@@ -146,4 +146,27 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(cc.reducHorsRupture === 0.6 && cc.ruptureSpeciale.vuln === 0.5 && cc.ruptureSpeciale.retard === 0.75, "Crève-cœur : Sauvegarde (−60 % hors Rupture, +50 % en Rupture)");
   verif(e2.rejuvenation(mara) && mara.hp === mara.max * 0.5 && !e2.rejuvenation(mara), "Soldat frappé par le mara : revient une seule fois, à 50 % des PV");
 }
+{
+  // Pollux (Chaos 1035) : bras à PV partagés, DGT −90 % au départ, Bulle de désespoir, Parfum de mort, phase 2.
+  const cle = Object.keys(DATA.ennemis).find((k) => k.startsWith("4014030@95."));
+  const a = { name: "kafka", alive: true, hp: 400, max: 1000 };
+  const enc = Object.assign(Object.create(Rencontre.prototype), {
+    champ: [], file: [], cfg: DATA, mode: "chaos", iVague: 0,
+    s: { t: 0, say() {}, dots: {}, elation: [], allies: [a], cibles: () => [a], heal(x, v) { x.hp = Math.min(x.max, x.hp + v); }, has: () => false, get: () => null },
+  });
+  enc.s.enc = enc;
+  enc.cleAction = () => "test";
+  enc.file.push(enc.creer({ d: DATA.ennemis[cle], cle }));
+  enc.remplir(true);
+  const p = enc.champ.find((x) => x.px);
+  verif(enc.champ.length === 3 && enc.champ[1] === p && enc.champ.every((x) => x === p || x.partageAvec === p) && p.px.reduc === 0.9, "Pollux : un bras de chaque côté, DGT subis −90 %");
+  enc.blesser(enc.champ[0], 1000);
+  verif(Math.abs(p.max - p.hp - 1000) < 1e-6, "Pollux : PV partagés avec ses bras");
+  p.px.parfum = true; p.px.reduc = 0; p.px.barre = p.px.barreMax = 0.65 * p.max;
+  const hp = p.hp;
+  enc.blesser(p, 0.65 * p.max);
+  verif(!p.px.parfum && Math.abs((hp - p.hp) / p.max - 0.77) < 1e-6 && a.hp === a.max, "Pollux : jauge vidée = −12 % des PV max et équipe soignée");
+  enc.blesser(p, p.hp + 1);
+  verif(p.phase === 2 && p.px.reduc === 0.9 && p.av === 0, "Pollux : phase 2, réduction rétablie, agit aussitôt");
+}
 if (ko) process.exit(1);

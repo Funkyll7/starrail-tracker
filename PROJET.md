@@ -2208,6 +2208,15 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Achéron passe de 28 088 à 27 749 pour 30 120 : la règle est sûre, l'écart vient donc d'ailleurs.
 - Relevé, non simulé : Division méiotique de l'Aiguillon juvénile (une copie, à 50 % de la jauge). En Fiction pure le camp est presque toujours plein (5), l'effet y est probablement faible, non mesuré. Lotus de la Destruction et Ombre de Feixiao ont une Sauvegarde à part, non simulée.
 
+### 1.144.0 — Pollux, Cadavre d'Aile du néant (2026-12-23)
+- **Erreur corrigée** : « DGT convertis en DGT d'atrophie » était lu comme 150 % des PV max ; le jeu dit 15 % des PV max + 100 % ATQ au-dessus de 50 % de PV, 300 % ATQ en dessous. Pollux était donc imbattable. Il est le seul ennemi concerné par ce texte.
+- **Mécanique codée** (`battle.js`, bloc `pollux*`, lu dans `Monster_W4_Pollux_00_Ability` et `_PolluxPart_00_Ability`) : deux Longs bras à PV partagés, DGT subis −90 % jusqu'au premier Parfum de mort de chaque phase, Bulle de désespoir, Mort dans la souffrance, Sommeil profond, jauge du Parfum de mort, bras renforcés, Soif de sang, phase 2.
+- **Mesure** : Chaos 1035 étage 11, 1re moitié, F = 1, 60 combats : quatre équipes du compte perdaient toujours, elles gagnent en 1 à 2 cycles. Aucun combat réel du joueur contre lui pour comparer.
+- **Approches** : fin de jauge jouée aussitôt, blocage des avances et retards en phase 2, dragon de Castorice non compté dans la Bulle.
+- **Achéron, Fiction pure** : avec des alliés immortels (test), médiane 28 989 au lieu de 27 749 et 12 % des combats atteignent 30 120. La survie de l'équipe sans soigneur explique environ la moitié de l'écart.
+- **Garde-fou (1.143.0)** : valide sous réserve. À vérifier : Draco spiritus ciblé ou à terre, Yabuli sans attaque de 337 à 852 AV, Rupture sans élément sur Yabuli.
+- Revue : clé en double `limite-cycles` corrigée.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

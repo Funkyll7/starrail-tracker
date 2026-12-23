@@ -358,6 +358,11 @@
    "date": "2026-12-23",
    "mode": "tous",
    "constat": "1.143.0 : Sauvegarde des créatures mémorielles (Crève-cœur, Carapace de colère réprimée) : −60 % de DGT hors Rupture, +50 % en Rupture ; Voile éphémère de l'Ombre en décomposition (−10 %, sauf DoT). F = 1, 200 combats : Castorice 19 283, Achéron 27 749 (28 088 avant ; 0,5 % atteignent 30 120), Kafka 3, Phaénon 7, Cavalier II 5, III 7."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "1.144.0 : Pollux lu dans les fichiers (atrophie 15 % des PV max et non 150 %, bras, Bulle de désespoir, Parfum de mort, Sommeil profond, phase 2). Chaos 1035 étage 11, 1re moitié, F = 1, 60 combats : 4 équipes du compte perdaient toujours, elles gagnent en 1 à 2 cycles. Références sans Pollux inchangées : Castorice 19 283, Achéron 27 749, Kafka 3, Phaénon 7, Cavalier II 5, III 7. Achéron avec alliés immortels (test) : 28 989, 12 % atteignent 30 120 ; la survie explique donc environ la moitié de l'écart."
   }
  ],
  "runsReelles": [

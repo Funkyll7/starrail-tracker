@@ -23,11 +23,11 @@
    "source": "ExcelOutput/ChallengePeakConfig.json, ChallengePeakBossConfig.json ; hsrtierlist.net/anomaly-arbitration/4-7"
   },
   {
-   "cle": "limite-cycles",
+   "cle": "limite-cycles-constantes",
    "groupe": "Règles du mode",
-   "titre": "Limite de cycles",
+   "titre": "Limite de cycles : constantes du jeu",
    "jeu": "6 cycles pour un Cavalier (I à III) et pour Échec et mat ; 2 cycles pour Échec et mat : Désespérance (stellaire). Constantes ChallengePeak_Mob_Turn_Limit = 6, ChallengePeak_Boss_Turn_Limit = 6, ChallengePeak_HardBoss_Turn_Limit = 2.",
-   "sim": "modes.js simulerMoitie : limite = (300 en Arbitrage, 150 ailleurs) + 100 × (cycles − 1) ; 800 AV pour 6 cycles, 400 AV pour 2. Correction du 2026-12-17 : la limite valait 650 AV, ce qui comptait perdues toutes les victoires entre 650 et 800 AV.",
+   "sim": "Constantes reprises telles quelles ; durée en AV : voir la règle « Limite de cycles » (900 AV depuis la 1.135.0 ; 650 puis 800 avant).",
    "statut": "exact",
    "source": "ExcelOutput/ChallengePeakCommonConst.json"
   },

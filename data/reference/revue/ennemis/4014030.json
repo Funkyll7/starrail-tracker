@@ -3,8 +3,8 @@
  "nom": "Pollux, Cadavre d'Aile du néant, Passeur d'âmes",
  "groupe": "Mémoire du chaos — Loup dévoreur de lune",
  "sous": "Apparaît dans : Arbitrage d'anomalie « Retour aux sources » ; Mémoire du chaos « Tempête purificatrice » ; Mémoire du chaos « Traversée de l'au-delà » ; Mémoire du chaos « Souffle de l'autre rive » ; Mémoire du chaos « Loup dévoreur de lune » ….",
- "maj": "2026-12-15",
- "resume": "petit boss (niveaux 92, 95) présent dans Arbitrage d'anomalie, Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W4_Pollux_00_AI.json). 8 capacités. Bilan de la fiche : 4 exact, 3 approché, 3 absent, 0 faux.",
+ "maj": "2026-12-23",
+ "resume": "petit boss (niveaux 92, 95) présent dans Arbitrage d'anomalie, Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W4_Pollux_00_AI.json). 8 capacités. Mécanique complète depuis la 1.144.0. Bilan de la fiche : 3 exact, 7 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -30,77 +30,72 @@
    "groupe": "Coups",
    "titre": "Poigne des déchus",
    "jeu": "« Poigne des déchus » (Skill01, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT quantiques à une cible unique. Ces DGT sont convertis en DGT d'atrophie quantiques contre les cibles qui ont un montant de PV supérieur à un certain pourcentage. Élément : quantique. Cible : une cible. Paramètres du jeu : [3, 0.15, 0.5, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
+   "sim": "≥ 50 % des PV : 15 % des PV max + 100 % ATQ, sans DÉF ni RÉS (ByBaseDamage) ; sinon 300 % ATQ. Avant la 1.144.0 : 150 % des PV max, à tort.",
    "statut": "exact",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability.json, Monster_W4_PolluxPart_00_Ability.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "coup-401403002",
    "groupe": "Coups",
    "titre": "Repos des âmes éternel",
    "jeu": "« Repos des âmes éternel » (Skill02, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT quantiques massifs à toutes les cibles. Les DGT sont répartis de manière équitable entre toutes les unités cibles. Ces DGT sont convertis en DGT d'atrophie quantiques contre les cibles qui ont un pourcentage de PV supérieur à un certain seuil. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [8, 0.1, 0.5, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 8 (réparti entre les cibles), réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
+   "sim": "≥ 50 % des PV : 10 % des PV max + 200 % ATQ répartis, sans DÉF ni RÉS ; sinon 800 % ATQ répartis. Avant la 1.144.0 : 150 % des PV max répartis, à tort.",
    "statut": "exact",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability.json, Monster_W4_PolluxPart_00_Ability.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "coup-401403003",
    "groupe": "Coups",
    "titre": "Adieu aux défunts",
    "jeu": "« Adieu aux défunts » (Skill03, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT d'atrophie quantiques à 3 cibles aléatoires. Élément : quantique. Cible : 3 coups sur des cibles tirées au hasard. Paramètres du jeu : [0.3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 0,3, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
-   "statut": "exact",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "3 cibles aléatoires, 30 % des PV max, non mortel. Tirage avec remise (le jeu marque ses cibles : cibles distinctes non vérifiées).",
+   "statut": "approche",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability.json, Monster_W4_PolluxPart_00_Ability.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "passif-401403004",
    "groupe": "Passifs et phases",
    "titre": "Amertume de la mort tardive",
    "jeu": "« Amertume de la mort tardive » (Skill04, phases 1/2, recharge 1, délai initial 1) — Le « Long bras de la miséricorde » entre dans l'état renforcé et avance son action pour une durée de 3 tours. Paramètres du jeu : [1, 3]. Énergie donnée à l'allié touché : 5.",
-   "sim": "NON appliqué : « Le « Long bras de la miséricorde » entre dans l'état renforcé et avance son action pour une durée de 3 tours. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Un Long bras renforcé pendant 3 de ses tours (attaque en diffusion), sorti de Rupture, robustesse rétablie, action avancée de 100 %. Choix du bras (non renforcé d'abord) supposé.",
+   "statut": "approche",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability.json, Monster_W4_PolluxPart_00_Ability.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "coup-401403005",
    "groupe": "Coups",
    "titre": "Mort dans la souffrance",
    "jeu": "« Mort dans la souffrance » (Skill05, phases 1/2, recharge 1, délai initial 1) — Entre dans l'état Parfum de mort et inflige des DGT d'atrophie quantiques massifs à tous les personnages cibles. Ces DGT sont non mortels et font entrer tous les personnages cibles dans l'état Sommeil profond. En phase 2, la robustesse de cette unité ne peut pas être réduite et elle est immunisée contre les effets de retard d'action des cibles jusqu'à sa prochaine action. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [0.05, 1, 1.2, 11, 0.5, 0.9] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 0,1, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Entre dans l'état Parfum de mort et inflige des DGT d'atrophie quantiques massifs à tous les personnages cibles. » (effet non interprété (valeur ou portée ambiguë)) ; « Ces DGT sont non mortels et font entrer tous les personnages cibles dans l'état Sommeil profond. » (effet non interprété (valeur ou portée ambiguë)) ; « En phase 2, la robustesse de cette unité ne peut pas être réduite et elle est immunisée contre les effets de retard d'action des cibles jusqu'à sa prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
+   "sim": "Alliés à 1 PV (non mortel), Sommeil profond (DGT −90 % × (1 − PV / 50 %)), Parfum de mort, action suivante retardée de 120 %, bras de 110 AV. En phase 2 : robustesse protégée jusqu'à son tour suivant ; blocage des avances et retards non suivi.",
    "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability.json, Monster_W4_PolluxPart_00_Ability.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "coup-401403006",
    "groupe": "Coups",
    "titre": "Morts sans fin",
    "jeu": "« Morts sans fin » (Skill06, phase 2, recharge 1, délai initial 1) — Inflige des DGT d'atrophie quantiques à toutes les cibles. Inflige des DGT d'atrophie quantiques supplémentaires aux cibles qui subissent Sommeil profond et retarde leur action, avec de fortes chances de leur infliger Enchevêtrement. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [0.3, 0.15, 0.5, 1, 2, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 0,3, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | « Inflige des DGT d'atrophie quantiques supplémentaires aux cibles qui subissent Sommeil profond et retarde leur action, avec de fortes chances de leur infliger Enchevêtrement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
+   "sim": "30 % des PV max à tous, +15 % et Enchevêtrement aux alliés en Sommeil profond. Durée et retard de l'Enchevêtrement : règles générales du simulateur.",
    "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability.json, Monster_W4_PolluxPart_00_Ability.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "passif-401403007",
    "groupe": "Passifs et phases",
    "titre": "Rêve de mort imminente",
    "jeu": "« Rêve de mort imminente » (PassiveSkill01, phases 1/2, recharge 1, délai initial 1) — Réduit les DGT initiaux subis par cette unité et « Le long bras de la miséricorde ». Chaque fois qu'une cible alliée perd des PV, elle accumule de la Bulle de désespoir. Lorsque la Bulle de désespoir atteint le maximum, avance l'action de cette unité et entre dans l'état Parfum de mort à son prochain tour. Dans cet état, supprime l'état de réduction de DGT de cette unité et du « Long bras de la miséricorde ». Quand l'effet Parfum de mort est dissipé, cette unité ne subit plus de DGT et restaure les PV des alliés. Paramètres du jeu : [1, 0.6, 0.45, 1, 1, 5].",
-   "sim": "NON appliqué : « Chaque fois qu'une cible alliée perd des PV, elle accumule de la Bulle de désespoir. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque la Bulle de désespoir atteint le maximum, avance l'action de cette unité et entre dans l'état Parfum de mort à son prochain tour. » (effet conditionnel ou propre au boss : non interprété) ; « Dans cet état, supprime l'état de réduction de DGT de cette unité et du « Long bras de la miséricorde ». » (effet non interprété (valeur ou portée ambiguë)) ; « Quand l'effet Parfum de mort est dissipé, cette unité ne subit plus de DGT et restaure les PV des alliés. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Bulle de désespoir : + part des PV max perdue par un allié × 0,45 ; pleine : action avancée de 100 %, une seule action (Mort dans la souffrance). DGT subis −90 % (Pollux et bras) jusqu'au premier Parfum de mort de chaque phase. PV perdus par le dragon de Castorice non comptés.",
+   "statut": "approche",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability.json, Monster_W4_PolluxPart_00_Ability.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "passif-401403008",
    "groupe": "Passifs et phases",
    "titre": "Ne pouvant m'arrêter devant la mort",
    "jeu": "« Ne pouvant m'arrêter devant la mort » (PassiveSkill02, phases 1/2, recharge 1, délai initial 1) — Quand Pollux ou le « Long bras de la miséricorde » touche une cible avec une capacité, applique un état de dégâts sur la durée qui ne peut pas être supprimé à la cible. Dans cet état, plus le pourcentage de PV de la cible est élevé, plus elle subit de DGT. Ces DGT sont non mortels. Paramètres du jeu : [0.65, 0.5, 1, 0.12, 0.9].",
-   "sim": "NON appliqué : « Quand Pollux ou le « Long bras de la miséricorde » touche une cible avec une capacité, applique un état de dégâts sur la durée qui ne peut pas être supprimé à la cible. » (effet conditionnel ou propre au boss : non interprété) ; « Dans cet état, plus le pourcentage de PV de la cible est élevé, plus elle subit de DGT. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Soif de sang : DoT permanent, 60 % ATQ × (1 + part de PV), non mortel, indissipable. Parfum de mort : jauge de 65 % des PV max, soigne l'équipe jusqu'à 50 % des PV max ; vide : Pollux perd 12 % de ses PV max, soin complet, action retardée de 100 % (joué aussitôt, le jeu attend la fin de l'action).",
+   "statut": "approche",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability.json, Monster_W4_PolluxPart_00_Ability.json ; paramètres : MonsterSkillConfig"
   }
  ],
  "genere": true

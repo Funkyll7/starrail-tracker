@@ -657,6 +657,7 @@ export class Battle {
       a.shield = (a.shield || 0) - ab;
       const real = Math.min(a.hp, amt - ab);
       a.hp -= real;
+      if (real > 0 && this.enc) polluxPerte(this, a, real);
       if (real > 0 && !this.frag && !this.broken) this.bubble = Math.min(100, this.bubble + ((0.2 * real) / a.max) * 100);
       if (a.hp <= 0) (a.disparition ? a.disparition(this) : memDisparait(this));
       return;
@@ -691,6 +692,7 @@ export class Battle {
     const fatal = this.enc && !a.mem && !consume && amt >= a.hp && !(this.nw && a !== this.nw);
     const real = fatal ? a.hp : Math.min(amt, a.hp - 1);
     a.hp -= real;
+    if (real > 0 && this.enc) polluxPerte(this, a, real);
     if (fatal) this.coupFatal(a);
     // Aile du néant, « Enveloppe du Cocon lunaire » : tant qu'il est là, les alliés ne
     // descendent pas sous 1 PV ; l'excédent est retiré à Aile du néant à 500 %.
@@ -12003,6 +12005,7 @@ class Rencontre {
       // en cours, dont la suite ne les touche pas. Une nouvelle vague arrive de même une fois l'action finie.
       if ((!debut || this.iVague > 0) && !globalThis.SANS_FRAIS) { e.frais = true; this.aFrais = true; }
       if (e.bossData && e.bossData.membres && e.d.invocations) this.membres(e);
+      if (e.d.ia === POLLUX_IA) polluxEntree(this, e);
       if (globalThis.KBUF === 'alea') this.buffAleaVague();
     }
   }
@@ -12104,7 +12107,7 @@ class Rencontre {
       const rang = RANG_FORCE[e.d.rang] || 2;
       const f = e.max > 0 ? e.hp / e.max : 1;
       const pv = (f <= 0.2 ? 100 : 100 - (99 * (f - 0.2)) / 0.8) * [1, 1.25, 1.1, 0.9, 0.7, 0.5][rang];
-      const note = (p.pv || 0) * pv + (p.faible || 0) * ((e.broken ? 50 : 0) + (u.elem && this.s.hasWeak(e, u.elem) && !(e.chev && e.chev.protege) ? 50 : 0))
+      const note = (p.pv || 0) * pv + (p.faible || 0) * ((e.broken ? 50 : 0) + (u.elem && this.s.hasWeak(e, u.elem) && !robProtegee(e) ? 50 : 0))
         + (p.voisins || 0) * (v[i - 1] && v[i + 1] ? 100 : 10) + (p.fort || 0) * 100 * rang;
       if (note > max) { max = note; mieux = e; }
     });
@@ -12200,6 +12203,7 @@ class Rencontre {
       if (e.hp <= 0) { this.mort(e); this.exploser(); }
       return;
     }
+    if (e.px && e.px.barre > 0) { polluxBarre(this, e, d); if (!e.alive || e.transition === this.cleAction()) return; }
     e.hp = Math.max(0, e.hp - d);
     if (e.hp < e.max * 1e-9) e.hp = 0; // reste d'arrondi : 20 × 5 % laissaient 2e-11 PV à l'Agrégat fictif, et la vague 1 attendait un 21e mort
     if (allie && this.s.has("aion")) e.dette = (e.dette || 0) + (DETTE_TAUX * (avant - e.hp)) / e.max; // Dette d'Allégresse (voir DETTE_TAUX)
@@ -12393,6 +12397,7 @@ class Rencontre {
       e.kafkaE1 = 0;
       e.epi = 0;
       if (e.chev) chevPhase(this.s, e);
+      if (e.px) polluxPhase(this, e);
       if (e.d.tueInvocPhase && !e.chev) {
         // ForceKill des invocations sur OnLimboWaitHeal (tools/extraire_morts_phase.py) : ni DGT, ni PC, ni énergie. Murata retire d'abord le Royaume.
         for (const x of this.champ) {
@@ -12566,6 +12571,8 @@ class Rencontre {
     e.broken = true;
     e.tough = 0;
     etatsIARupture(e);
+    if (e.renfBras > 0) polluxFinRenfort(e);
+    if (e.px) { e.px.seule = e.px.pret; if (polluxVar(e, "AIFlag") === 7) polluxVar(e, "AIFlag", 0); }
     if (e.devore) finDevoration(s, e, par); // Régurgitation sacrée : Dévoration dissipée par la Rupture
     if (e.tourbillon > 0) { e.tourbillon = 0; e.chargeVortex = false; } // Tourbillon : tous les cumuls perdus en Rupture
     if (e.armure > 0) e.armure -= 1; // Armure tenace : 1 cumul perdu à chaque robustesse à 0
@@ -12773,6 +12780,7 @@ function encCoup0(s, x) {
   let d = x.base * x.m * (x.dmg + (x.ela ? 0 : bonusMode) + bonusRoi + dFev + (x.ela ? 0 : ames)) * x.crit * defm * resm * (x.vuln + bsR + vFev + va) * brm * x.over * x.tru * x.extra_mult * (x.o.extra2 || 1) * mitig;
   d *= facteurEnnemi(enc, e);
   if (e.voile && !x.ela && x.kind !== "dot") d *= 1 - e.voile;
+  if (x.owner && x.owner.sommeil) d *= polluxSommeil(x);
   // Chevalier d'argent : DamageSplit (20 % sur la statue, 80 % au Chevalier). Désactivé (boss.json, partage.actif = false) : aucun fichier
   // du jeu ne pose WMMonster_W2_Argenti_00_IF_DamageSplit_Boss (seule occurrence : sa définition). Gardé pour un éventuel retour.
   // DoT compris : OnBeforeBeingHitAll se déclenche aussi pour les DGT sur la durée (d'autres capacités du jeu y filtrent
@@ -12813,7 +12821,7 @@ function encCoup0(s, x) {
   }
   // Robustesse et Rupture.
   if (x.attack && e.interruption && e.canal === "cours" && !e.tutorat) { e.canal = "recreation"; s.say(`${e.nom} : Canal de récréation`); }
-  if (x.tg > 0 && !(enc.pa && enc.pa.inebranlable) && !(e.barriere > 0) && !(e.chev && e.chev.protege)) {
+  if (x.tg > 0 && !(enc.pa && enc.pa.inebranlable) && !(e.barriere > 0) && !robProtegee(e)) {
     const faible = x.ignore_weak || s.hasWeak(e, x.elem) || x.o.faible;
     if (e.broken) {
       const sb = (x.owner.superRupture > 0 ? x.owner.superRupture : 0) + (s.has("fugue") ? PJ(s.get("fugue"), "talent.valeur", nv(s.get("fugue"), 1, "Talent")) : 0) + (s.g.soutienScene > 0 ? mchSuper(s) : 0)
@@ -13057,7 +13065,7 @@ function dgtCamp(enc, src, e, part, elem) {
 }
 function explosionFrappe(enc, src, e, x) {
   const d = dgtCamp(enc, src, e, x.part, x.elem);
-  const casse = !e.broken && !(e.barriere > 0) && !(e.chev && e.chev.protege) && !(enc.pa && enc.pa.inebranlable) && e.faibles.has(x.elem) && x.robV > 0 && (e.tough -= x.robV / 3) <= 0;
+  const casse = !e.broken && !(e.barriere > 0) && !robProtegee(e) && !(enc.pa && enc.pa.inebranlable) && e.faibles.has(x.elem) && x.robV > 0 && (e.tough -= x.robV / 3) <= 0;
   enc.blesser(e, d, false, true);
   if (!e.alive) return;
   if (casse && enc.s.dernierAttaquant) enc.casser(e, enc.s.dernierAttaquant, x.elem); // attribution au dernier attaquant : approche
@@ -13080,7 +13088,7 @@ function chevLanceMort(enc, st, c) {
     const def = (200 + 10 * st.d.niveau) / (200 + 10 * st.d.niveau + (e.d.def || 0));
     const res = 1 - Math.max(-1, Math.min(0.9, e.res.phys || 0));
     const d = st.max * part * def * res * (e.broken ? 1 : 0.9) * facteurEnnemi(enc, e) * (1 + vulnRencontre(enc, e));
-    const protege = e.chev && e.chev.protege;
+    const protege = robProtegee(e);
     const casse = !e.broken && !protege && e.faibles.has("phys") && (e.tough -= rob / 3) <= 0; // StanceValue 30 / 60 ; robustesse du moteur = valeur du jeu / 3
     enc.blesser(e, d, false, true);
     if (casse && e.alive && enc.s.dernierAttaquant) enc.casser(e, enc.s.dernierAttaquant, "phys");
@@ -13285,9 +13293,152 @@ function vulnRencontre(enc, e) {
   return v;
 }
 
+/**
+ * Pollux, Cadavre d'Aile du néant (Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability et _PolluxPart_00_Ability) :
+ *   - DGT subis −PassiveSkill02[4] (0,9) par Pollux et ses deux Longs bras, jusqu'au premier Parfum de mort de chaque phase ;
+ *   - PV partagés avec les bras (DefineHPSharedGroup) ;
+ *   - Bulle de désespoir (_EnergyValue) : + part des PV max perdue par un allié (mnémesprits compris) × PassiveSkill01[2] (0,45), hors
+ *     Parfum de mort ; pleine : une seule action au tour suivant (OneMorePerTurn retiré), action avancée de PassiveSkill01[3], AIFlag 100 ;
+ *   - Mort dans la souffrance (Skill05) : alliés à 1 PV, Sommeil profond, Parfum de mort, action suivante retardée de Skill05[2], bras de Skill05[3] ;
+ *   - Parfum de mort : jauge = PassiveSkill02[0] × PV max, qui baisse des DGT subis (les PV baissent aussi) et soigne l'équipe
+ *     (PassiveSkill02[1] × part retirée) ; vide : Pollux perd PassiveSkill02[3] de ses PV max, soin complet (PassiveSkill02[2]), action
+ *     retardée de PassiveSkill01[4] ; VIT +Skill05[0] par tour joué.
+ * Approches : fin de jauge jouée aussitôt (le jeu l'insère à la fin de l'action) ; blocage des avances et retards en phase 2 non suivi.
+ */
+const POLLUX_IA = "Monster_W4_Pollux_00_AI.json";
+const robProtegee = (e) => !!((e.chev && e.chev.protege) || (e.px && e.px.protege));
+const polluxP = (enc, e, cle) => {
+  const CAP = enc.cfg.capacites || {};
+  const c = (e.d.competences || []).map((id) => CAP[id]).find((x) => x && x.cle === cle);
+  return (c && c.params) || [];
+};
+function polluxVar(e, k, v) {
+  const o = e.iaEtat ? e.iaEtat.vars : (e.iaDepart ||= {});
+  if (v !== undefined) o[k] = v;
+  return o[k] || 0;
+}
+function polluxEntree(enc, e) {
+  e.px = { p1: polluxP(enc, e, "PassiveSkill01"), p2: polluxP(enc, e, "PassiveSkill02"), s5: polluxP(enc, e, "Skill05"), bulle: 0, barre: 0, vit: 0 };
+  e.px.reduc = e.px.p2[4] || 0;
+  (e.d.invocations || []).forEach((cle, i) => {
+    const d = enc.cfg.ennemis && enc.cfg.ennemis[cle];
+    if (!d) return;
+    const m = enc.creer({ d, cle }, true);
+    m.partageAvec = e;
+    m.invocateur = e;
+    m.av = ((i ? 1.3 : 1) * 10000) / m.spd; // SummonMonster : DelayRatio 1,3 pour le bras droit
+    enc.champ.splice(enc.champ.indexOf(e) + (i ? 1 : 0), 0, m); // un bras de chaque côté
+  });
+}
+const polluxBras = (enc, e) => enc.champ.filter((x) => x.partageAvec === e && x.alive);
+function polluxPerte(s, a, real) {
+  if (a.sommeil && (a.hp + real) / a.max >= a.sommeil.seuil) a.sommeil = null; // repassé au-dessus du seuil avant ce coup
+  for (const e of s.enc.champ || []) {
+    const p = e.px;
+    if (!p || !e.alive || p.parfum || p.etourdi || p.bulle >= 1) continue;
+    p.bulle = Math.min(1, p.bulle + (real / a.max) * p.p1[2]);
+    if (p.bulle > 1 - 1e-9) { p.bulle = 1; p.pret = p.seule = true; }
+    polluxVar(e, "_EnergyValue", p.bulle);
+  }
+}
+/** Fin d'un tour, Bulle pleine (OnListenTurnEnd, _ReadyToCharge). */
+function polluxCharge(s, e) {
+  const p = e.px;
+  p.pret = false;
+  p.drapeau = polluxVar(e, "AIFlag");
+  polluxVar(e, "AIFlag", 100);
+  e.av = Math.max(0, e.av - (p.p1[3] * 10000) / e.spd);
+  s.say(`${e.nom} : Bulle de désespoir pleine, action avancée`);
+}
+/** Sommeil profond : DGT −(1 − PV / seuil) × 90 % tant que l'allié est sous le seuil (pas ses mnémesprits). */
+function polluxDort(a) {
+  if (a.sommeil && (!a.sommeil.src.alive || a.hp / a.max >= a.sommeil.seuil)) a.sommeil = null;
+  return a.sommeil || null;
+}
+function polluxSommeil(x) {
+  const z = polluxDort(x.owner);
+  return z && x.kind !== "mem" ? 1 - (1 - x.owner.hp / x.owner.max / z.seuil) * z.v : 1;
+}
+function polluxApres(s, e, c, cibles) {
+  const p = (e.px || e.partageAvec.px);
+  // Soif de sang (ThirstBlood) : DGT sur la durée permanents, indissipables, posés sans jet de chance.
+  for (const a of new Set(cibles)) {
+    if (!a || !a.alive || a.mem) continue;
+    a.malus ||= [];
+    if (!a.malus.some((m) => m.type === "soif")) a.malus.push({ nom: "soif", type: "soif", dot: true, dissipable: false, tours: Infinity, src: e.px ? e : e.partageAvec, v: p.p1[1], plus: p.p1[0] });
+  }
+  if (!e.px) return;
+  if (c.cle === "Skill06") p.seule = false;
+  if (c.cle !== "Skill05") return;
+  for (const a of s.allies) if (a.alive && !a.mem) a.sommeil = { src: e, seuil: p.s5[4], v: p.s5[5] };
+  p.parfum = true;
+  p.reduc = 0;
+  p.barreMax = p.barre = p.p2[0] * e.max;
+  if (e.phase >= 2) { p.protege = true; polluxVar(e, "AIFlag", 7); } else { p.seule = false; polluxVar(e, "AIFlag", Math.max(0, p.drapeau || 0)); }
+  e.retardAction = (e.retardAction || 1) + p.s5[2];
+  for (const m of polluxBras(s.enc, e)) m.av += p.s5[3] * 10; // ModifyActionDelay AddValue (× 10 = AV affichée)
+  s.say(`${e.nom} : Parfum de mort`);
+}
+function polluxFinParfum(e) {
+  const p = e.px;
+  p.parfum = p.protege = p.seule = p.pret = false;
+  p.barre = p.bulle = 0;
+  if (p.vit) { changerVit(e, -p.vit); p.vit = 0; }
+  const f = polluxVar(e, "AIFlag");
+  if (f === 100 || f === 7) polluxVar(e, "AIFlag", 0);
+  polluxVar(e, "_EnergyValue", 0);
+}
+function polluxBarre(enc, e, d) {
+  const p = e.px;
+  const s = enc.s;
+  const ote = Math.min(p.barre, d) / p.barreMax;
+  p.barre -= d;
+  for (const a of s.cibles()) s.heal(a, ote * p.p2[1] * a.max);
+  if (p.barre > 0) return;
+  polluxFinParfum(e);
+  p.etourdi = true;
+  s.say(`${e.nom} : Parfum de mort brisé`);
+  for (const a of s.cibles()) s.heal(a, p.p2[2] * a.max);
+  e.av += (p.p1[4] * 10000) / e.spd;
+  enc.blesser(e, p.p2[3] * e.max, false, true);
+}
+/** Monster_W4_Pollux_00_PassiveSkill_Insert : phase 2. */
+function polluxPhase(enc, e) {
+  polluxFinParfum(e);
+  e.px.etourdi = false;
+  e.px.reduc = e.px.p2[4] || 0;
+  polluxVar(e, "AIFlag", 0);
+  e.av = 0; // SetActionDelay 0
+}
+/** Amertume de la mort tardive (Skill04) : un bras (FriendSelect) renforcé 3 de ses tours, sorti de Rupture, robustesse rétablie, action avancée. */
+function polluxRenforce(s, e, c) {
+  const l = polluxBras(s.enc, e);
+  const libres = l.filter((m) => !(m.renfBras > 0));
+  const m = (libres.length ? libres : l)[Math.floor(s.rand() * (libres.length || l.length))];
+  if (!m) return;
+  m.renfBras = c.params[1];
+  m.broken = false;
+  m.gel = 0;
+  m.tough = m.toughMax;
+  m.av = Math.max(0, m.av - (c.params[0] * 10000) / m.spd);
+  if (e.phase < 2 || l.every((x) => x.renfBras > 0)) e.px.fort = true;
+  s.say(`${e.nom} : ${c.nom} (${m.nom} renforcé)`);
+}
+function polluxFinRenfort(m) {
+  m.renfBras = 0;
+  if (m.partageAvec && m.partageAvec.px) m.partageAvec.px.fort = false;
+}
+function polluxSoif(s, u, m) {
+  const e = m.src;
+  const df = dfEff(u);
+  const brut = e.atq * m.v * (1 + (m.plus * u.hp) / u.max) * (1 - df / (df + 200 + 10 * (e.niv || 80)));
+  s.lose(u, Math.min(brut * s.reducSubie(u, "ennemi"), (u.shield || 0) + u.hp - 1));
+}
+
 function facteurEnnemi(enc, e) {
   let f = (enc.cfg.facteur || 1) * (1 + 0.5 * (enc.mayhem || 0)); // Chaos en milieu de partie (Arbitrage)
   if (enc.cfg.inebranlable && estBoss(e) && !e.broken) f *= 0.5; // MCommon_SuperArmor_IF : AllDamageReduce 0,5 ; en Rupture, voir vulnRencontre
+  { const px = e.px || (e.partageAvec && e.partageAvec.px); if (px && px.reduc) f *= 1 - px.reduc; }
   if (e.reducHorsRupture && !e.broken) f *= 1 - e.reducHorsRupture;
   if (e.reducCumuls > 0 && e.bossData && e.bossData.reducCumuls) f *= 1 - e.bossData.reducCumuls.v * e.reducCumuls;
   const rat = ratDe(enc, e);
@@ -13318,6 +13469,7 @@ function encRupture(s, u, elem, robMax, tgt, facteur) {
   let total = facteur * mult(u, elem);
   const rm = s.get("ruanmei");
   if (rm) total += (PJ(rm, "talent.mult", nv(rm, 1.2, "Talent")) + (E(rm, 6) ? 2 : 0)) * mult(rm, "ice");
+  if (u && u.sommeil) total *= polluxSommeil({ owner: u });
   total *= facteurEnnemi(s.enc, e) * (s.enc.cfg.inebranlable && estBoss(e) ? 1.15 : 1) * (s.enc.pa && s.enc.pa.inebranlable ? 0.5 : 1);
   s.enc.blesser(e, total);
   s.say(`DGT de rupture (${elem}) sur ${e.nom} : ${Math.round(total)}`);
@@ -13354,7 +13506,7 @@ function unDePlus(s, e) {
   const r = regleActions(e);
   if (r && r.etat) return !!(e.iaMods && e.iaMods.has(r.etat));
   if (!((e.actions || 1) > 1 || (e.d.actions > 1 && (e.phase || 1) >= (e.d.actionsPhase || 1)))) return false;
-  if (e.omRetire) return false;
+  if (e.omRetire || (e.px && e.px.seule)) return false;
   const bd = e.bossData || {};
   if (bd.ia) {
     // Charges des boss décrits dans boss.json : l'attaque chargée occupe seule le tour suivant.
@@ -13385,6 +13537,7 @@ function tourEnnemi(s, e, CAP) {
 function tourEnnemi0(s, e, CAP) {
   const enc = s.enc;
   e.retardAction = 1;
+  if (e.px) { e.px.protege = false; e.px.etourdi = false; } // OnPhase1 : fin de Strengthen_Property, Strengthen_Break et BreakMark
   // DoT au début du tour de l'ennemi (pendant son tour : Épiphanie du Cygne noir).
   s.hysRaz(e);
   s.tourEnnemiEnCours = e;
@@ -13492,6 +13645,8 @@ function iaEnnemi(s, e, CAP) {
  * ConfigAbility, 2026-12-15). Absent ici : le prédicat garde sa valeur par défaut (faux).
  */
 const MODS_IA = {};
+MODS_IA.Monster_W4_PolluxPart_00_Shield = (s, e) => e.renfBras > 0;
+MODS_IA.Monster_W4_Pollux_00_PartStrong = (s, e) => !!(e.px && e.px.fort);
 /**
  * Modificateurs d'état posés / retirés par les compétences elles-mêmes (ConfigAbility), suivis dans e.iaMods :
  *   ajout : clés de compétence qui le posent ; phase : posé à l'entrée dans cette phase ; retrait : clés qui le
@@ -13854,6 +14009,7 @@ function jouerCapacite(s, e, c) {
     return;
   }
   const sansDgt = (c) => e.canal && /(Bascule de l'état Canal de récréation à l'état Canal de cours|Fait passer [^.]*en état de Canal de cours)/i.test(c.texte || "");
+  if (e.px && c.cle === "Skill04") { polluxRenforce(s, e, c); return; }
   if (/Accorde une Barrière à une autre unité de son équipe/i.test(c.texte || "")) {
     const autres = s.enc.champ.filter((x) => x.alive && x !== e && !x.intouchable && !x.barrierePleine);
     if (autres.length) { const b = autres[Math.floor(s.rand() * autres.length)]; b.barrierePleine = true; s.say(`${e.nom} : Barrière sur ${b.nom}`); }
@@ -13912,8 +14068,13 @@ function attaqueEnnemie(s, e, c) {
   // « DGT d'atrophie » : un % des PV max de la cible (ni ATQ ni DÉF) ; « répartis de manière
   // équitable » : le multiplicateur total est partagé entre les cibles touchées.
   const atrophie = /atrophie/i.test(texte);
+  // « convertis en DGT d'atrophie contre les cibles au-dessus d'un seuil de PV » (Pollux et ses bras) : params = [ATQ sous le seuil,
+  // part des PV max, seuil, ATQ au-dessus du seuil] ; FinalFormulaType ByBaseDamage : ni DÉF ni RÉS au-dessus du seuil.
+  const convertie = /convertis en DGT d'atrophie/i.test(texte) && c.params.length >= 4;
+  const pollux = !!e.px;
+  const nonMortel = pollux && (c.cle === "Skill03" || c.cle === "Skill05"); // IsNonlethal
   const reparti = /répartis/i.test(texte);
-  const malus = malusDeCapacite(c);
+  const malus = pollux ? null : malusDeCapacite(c);
   // « réduit leur énergie » : le paramètre entier (ex. 15) est un montant fixe ; sinon, hypothèse
   // 10 % de l'énergie d'ultime. « points de compétence » : −1 PC (le texte ne chiffre pas).
   const vol = /réduit (leur|son|l')énergie|Réduit les points d'énergie/i.test(texte)
@@ -13931,7 +14092,13 @@ function attaqueEnnemie(s, e, c) {
     }
     if (malus && a.alive && !a.mem) poserMalusEnnemi(s, e, a, malus);
     if (a.alive && !a.mem) effetsParCoupEnnemi(s, e, a, c);
-    if (atrophie) s.lose(a, a.max * Math.min(1.5, m) * fP * s.reducSubie(a, "ennemi"));
+    if (pollux && c.cle === "Skill05") s.lose(a, Math.max(0, a.hp - 1)); // PV actuels − 1, non mortel
+    else if (convertie && a.hp >= c.params[2] * a.max) s.lose(a, c.params[1] * a.max + (c.params[3] * atqE) / (reparti ? Math.max(1, nb) : 1));
+    else if (pollux && c.cle === "Skill06") {
+      const dort = polluxDort(a);
+      s.lose(a, (c.params[0] + (dort ? c.params[1] : 0)) * a.max);
+      if (dort && a.alive && !a.mem) { const mk = malusDeCapacite(c); if (mk) poserMalusEnnemi(s, e, a, mk); }
+    } else if (atrophie && !convertie) s.lose(a, nonMortel ? Math.min((a.shield || 0) + a.hp - 1, a.max * m) : a.max * Math.min(1.5, m) * fP * s.reducSubie(a, "ennemi"));
     else {
       const df = dfEff(a);
       const defm = 1 - df / (df + 200 + 10 * e.niv);
@@ -13953,7 +14120,7 @@ function attaqueEnnemie(s, e, c) {
     const i = live.indexOf(a);
     cibles = [a, live[i - 1], live[i + 1]].filter(Boolean);
     coup(a, m0);
-    for (const b of cibles.slice(1)) coup(b, c.params[1] > 0 && c.params[1] < m0 ? c.params[1] : m0 * 0.5);
+    for (const b of cibles.slice(1)) coup(b, convertie ? m0 : c.params[1] > 0 && c.params[1] < m0 ? c.params[1] : m0 * 0.5);
   } else if (c.cible === "balayage") {
     // « touche 3 cibles consécutives » en partant de la gauche ou de la droite de l'équipe
     const ordre = /à droite|par la droite/i.test(texte) ? [...live].reverse() : live;
@@ -13978,6 +14145,7 @@ function attaqueEnnemie(s, e, c) {
   // touchée, 50 % de chance de 5 % de délai d'action, sinon 10 % (+ : 5 % ou 20 %).
   if (s.enc.pa && s.enc.pa.interference) for (const a of new Set(cibles)) if (a && a.alive && a.spd > 0) a.av += (s.enc.pa.interference[s.rand() < 0.5 ? 0 : 1] * 10000) / a.spd;
   effetsLancerEnnemi(s, e, c);
+  if (pollux || (e.partageAvec && e.partageAvec.px)) polluxApres(s, e, c, cibles);
   s.apresAttaqueEnnemie("boss", cibles);
   const ia = e.bossData && e.bossData.invocAttaque;
   if (ia && ia.capacites.includes(c.nom) && !s.enc.champ.some((x) => x.alive && x.invocateur === e && x.nom === ia.nom)) {
@@ -14442,7 +14610,10 @@ function runRencontre(s, CAP, limiteAV) {
       s.acteur = null;
       if (s.g.tech) for (const m of s.g.tech) if (u === enc.slot("boss")) m.n -= 1;
       tourEnnemi(s, u, CAP);
+      if (u.px && u.px.parfum && u.alive) { const dv = u.px.s5[0] * u.vitBase; u.px.vit += dv; changerVit(u, dv); }
       if (u.alive) u.av = ((u.retardAction || 1) * 10000) / u.spd + Math.max(0, u.av);
+      if (u.renfBras > 0 && u.alive && !u.renfNeuf && --u.renfBras <= 0) polluxFinRenfort(u);
+      u.renfNeuf = false;
       if (u.alive && u.degel) { u.degel = false; u.av = Math.max(0, u.av - (0.5 * 10000) / u.spd); }
       s.ultsPrets();
     } else if (u === s.aha) {
@@ -14452,6 +14623,7 @@ function runRencontre(s, CAP, limiteAV) {
       if (u.av <= 0) u.av = 10000 / u.spd;
       s.ultsPrets(); // comme après toute action
     } else { s.tourAllie(u); s.ultsPrets(); }
+    for (const x of enc.champ) if (x.px && x.alive && x.px.pret) polluxCharge(s, x);
     // Contre-attaques différées (Contre de couple du Serpentes volans) et placement après Incubation.
     while (enc.contres && enc.contres.length && s.allies.some((a) => a.alive)) {
       const e = enc.contres.shift();
@@ -14539,6 +14711,7 @@ function malusDebutTour(s, u) {
   for (const m of u.malus.slice()) {
     if (!m.type) continue;
     const e = m.src;
+    if (m.type === "soif") { polluxSoif(s, u, m); continue; }
     if (!m.controle && m.type !== "ralenti" && m.type !== "defmoins") {
       // DoT ennemi : Saignement en % des PV max, les autres en ATQ de l'ennemi (DÉF de l'allié).
       const df = dfEff(u);
