@@ -398,6 +398,11 @@
    "date": "2026-12-23",
    "mode": "fiction",
    "constat": "1.151.0 : compétences gratuites (BPNeed -1 : Castorice, Mydei, Nocterna, Arlan) et choix normale / compétence de l'auto-combat. Fiction ramenée de 1,1 à 1 : plus aucun mode n'a de multiplicateur. F = 1, 200 combats : Castorice 20 458 (18 400-24 000) pour 21 520 ; Achéron 27 749 (27 005-29 110) pour 30 120, score que le joueur a cherché à maximiser sans soigneur ; Guide avec Tribbie 2 905 (2 809-2 995) pour 2 849 / 2 745, avec Dimanche 2 771 (1 755-2 834) pour 2 368 : trop rapide, défaut du Guide encore inconnu. Chaos et Arbitrage inchangés."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "ombre",
+   "constat": "1.152.0 : une série de Souffles d'Aile du néant est une seule attaque, réglée une fois à la fin (4 Souffles à E0). F = 1, 200 combats : Guide avec Tribbie 2 680 (2 521-2 801) pour 2 849 / 2 745, avec Dimanche 2 433 (1 134-2 637) pour 2 368. Fiction, Castorice : 10 963 (8 338-13 906) pour 21 520 : il manque une règle propre à la Fiction, encore inconnue. Autres mesures inchangées."
   }
  ],
  "runsReelles": [

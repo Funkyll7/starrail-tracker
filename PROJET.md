@@ -2280,6 +2280,12 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Fiction 1,1 → 1 : plus aucun mode n'a de multiplicateur.** Castorice 18 921 → 20 458 (18 400-24 000) pour 21 520. Achéron 27 749 pour 30 120 : le joueur visait le score maximal sans soigneur (confirmé le 2026-12-23), donc à comparer au haut de la distribution ; ses morts sont normales.
 - **Le Guide devient plus rapide** : Tribbie 2 866 → 2 905 (2 809-2 995), Dimanche 2 676 → 2 771 (1 755-2 834). Règle gardée car elle vient du jeu ; l'erreur est dans le combat du Guide.
 
+### 1.152.0 — Une série de Souffles est une seule attaque (2026-12-23)
+- **Règle** : `SkillPerformFinish` `SkipAttackSettlement: true` entre deux Souffles ; soins de Luocha, énergie et zone de Tribbie, Ferveur (`Plus5AddOn_Servant`) sont tous sur `OnAfterAttack` : un seul règlement, après l'explosion, avec tous les ennemis touchés dans la série. Texte du jeu : « lors d'une même attaque ». Guides : KQM (« single action/attack »), Honey Hunter (Luocha ne soigne qu'une fois), Prydwen (4 Souffles sans eidolon) : la sim en fait maintenant 4, contre 6 à 7 avant.
+- **Guide** (F = 1, 200 combats) : Tribbie 2 905 → **2 680** (2 521-2 801) pour 2 849 / 2 745 ; Dimanche 2 771 → **2 433** (1 134-2 637) pour 2 368. Les deux équipes collent pour la première fois.
+- **Contradiction de la 1.140.0 tranchée** en faveur des fichiers. **Écart ouvert, prioritaire : Castorice en Fiction pure, 20 458 → 10 963 (8 338-13 906) pour 21 520.** Une règle propre à la Fiction manque ; en attendant, le site sous-estime Castorice dans ce mode.
+- **Essayé et écarté** : renforts entrant entre deux Souffles (13 987 au lieu de 12 605 dans l'essai) : contraire à `IsSkillInsertable: false`, et insuffisant.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

@@ -1,10 +1,17 @@
 {
-  "version": "1.151.0",
+  "version": "1.152.0",
   "date": "2026-12-23",
   "notes": [
-    "Castorice, Mydei, Nocterna et Arlan : compétence gratuite ; Fiction pure sans multiplicateur"
+    "Castorice : une série de Souffles compte comme une seule attaque (4 Souffles sans eidolon)"
   ],
   "historique": [
+    {
+      "version": "1.152.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Castorice : une série de Souffles compte comme une seule attaque (4 Souffles sans eidolon)"
+      ]
+    },
     {
       "version": "1.151.0",
       "date": "2026-12-23",

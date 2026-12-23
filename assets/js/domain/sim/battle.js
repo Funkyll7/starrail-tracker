@@ -946,7 +946,7 @@ export class Battle {
       if (autres.length) targets = [...targets, ...autres.map((e) => [e, targets[0][1], targets[0][2]])];
     }
     // Cibles touchées par l'attaque (SetDynamicValueByAttackTargetCount) : ennemis distincts, emplacements vides exclus.
-    const nTouches = (this.enc ? Math.max(1, new Set(targets.map(([t]) => this.enc.slot(t)).filter(Boolean)).size) : targets.length);
+    const nTouches = o.touches ? o.touches.size : (this.enc ? Math.max(1, new Set(targets.map(([t]) => this.enc.slot(t)).filter(Boolean)).size) : targets.length);
     // Attaque de zone : mêmes multiplicateurs sur boss / L / R (une attaque « cible + adjacents » a un multiplicateur principal, ou « adjacents : true »).
     const estZone = !o.adjacents && targets.length >= 3 && targets.every(([, m]) => m === targets[0][1]);
     const ela = o.elation != null; // comidégâts (Voie de l'Allégresse)
@@ -970,7 +970,7 @@ export class Battle {
         this.reglesAtq = false;
       }
     }
-    if (this.enc && this.enc.cfg.fever && attack && !dot && this.acteur === a) feverAttaque(this, a, kind, targets);
+    if (this.enc && this.enc.cfg.fever && attack && !dot && this.acteur === a) feverAttaque(this, a, kind, targets, o.touches);
     if (this.enc && this.enc.pa && attack && !dot) paAttaqueAllie(this, a);
     if (this.enc && this.enc.turb && attack && !dot && !a.mem) turbAction(this, a, kind);
     if (this.enc && this.enc.folie && attack && !dot) folieAttaqueAllie(this, a, kind);
@@ -3283,15 +3283,20 @@ KITS.netherwing = {
     let bas = w.hp <= cout, fini = !!w.explose && bas;
     w.explose = false;
     if (s.enc) s.enc.verrou = true;
-    // Point ouvert : les fichiers (SkillPerformFinish, SkipAttackSettlement: true) et le texte du jeu disent que toute la série est UNE attaque, donc
-    // un seul règlement « après l'attaque » (Tribbie, soins, Ferveur). Avec cette lecture, Castorice ferait ≈ 8 700 en Fiction pure (max 13 700)
-    // pour 21 520 réels : contradiction non résolue, un règlement par Souffle est gardé (approche). Voir PROJET.md, 1.140.0.
+    // Toute la série est UNE attaque (SkillPerformFinish, SkipAttackSettlement: true ; texte du jeu « lors d'une même attaque » ; guides KQM et
+    // Honey Hunter : un seul soin de Luocha) : Souffles et explosion sans règlement, puis regler() une fois (soins, Tribbie, Ferveur : OnAfterAttack).
+    const touches = new Set();
+    const regler = () => {
+      const o = { kind: "mem", ignore_weak: e6, touches };
+      if (touches.size) s.hit(w, 0, "quantum", AOE(0), o);
+    };
     while (!fini && k < 30) {
       const gratuit = (w.ardeur || 0) > 0;
       fini = bas && !gratuit;
       if (!gratuit) w.hp = Math.max(1, w.hp - cout);
-      s.feverCle = null; // Ferveur : un règlement par Souffle
-      s.hit(w, c.max * mults[Math.min((w.niveau || 0) + k, 2)], "quantum", AOE(10), { kind: "mem", dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, extra_mult: e1, ignore_weak: e6 }); // trace « Aux confins du vent d'ouest »
+      if (s.enc) for (const e of s.enc.vivants()) touches.add(e);
+      else touches.add("boss").add("L").add("R");
+      s.hit(w, c.max * mults[Math.min((w.niveau || 0) + k, 2)], "quantum", AOE(10), { kind: "mem", attack: false, dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, extra_mult: e1, ignore_weak: e6 }); // trace « Aux confins du vent d'ouest »
       if (gratuit) {
         w.ardeur -= 1; // Castorice E2 : le cumul paie le Souffle, Castorice avance de 100 %
         fwd(s, c, 1.0);
@@ -3306,7 +3311,7 @@ KITS.netherwing = {
         s.enc.verrou = false;
         w.niveau = Math.min(2, (w.niveau || 0) + k);
         if (T(c, 2)) { w.spd *= 2; w.vitDouble = true; }
-        s.attacks += 1;
+        regler();
         s.say(`Netherwing : ${k} Souffles, plus d'ennemi, tour terminé`);
         return;
       }
@@ -3317,9 +3322,8 @@ KITS.netherwing = {
     for (const t of tgts) {
       s.hit(w, c.max * PJ(c, "memo-talent-ailes.mult", nv(c, 0.4, "MemospriteTalent")), "quantum", [[t, 1, 5]], { kind: "mem", dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, attack: false, extra_mult: e1 * (w.odeMult || 1), ignore_weak: e6 });
     }
-    s.attacks += 1;
+    regler();
     if (s.enc) s.enc.verrou = false;
-    if (s.frag) s.bubble -= s.P.K;
     for (const x of s.allies) s.heal(x, c.max * PJ(c, "memo-talent-ailes.soin", nv(c, 0.06, "MemospriteSkill")) + PJ(c, "memo-talent-ailes.soin-plat", nv(c, 800, "MemospriteSkill")));
     s.say(`Netherwing : ${k} Souffles + explosion`);
     w.alive = false;
@@ -15271,7 +15275,7 @@ function feverFin(s) {
   if (s.aha) { s.ahaVitBonus = 0; ahaVit(s); }
   s.say("Fin de la Ferveur combative");
 }
-function feverAttaque(s, a, kind, targets) {
+function feverAttaque(s, a, kind, targets, touches = null) {
   const bf = s.enc.cfg.fever.buff;
   const fan = bf === "fan" && a.mem;
   const delire = bf === "delire" && !a.mem && (kind === "basic" || kind === "skill");
@@ -15279,7 +15283,8 @@ function feverAttaque(s, a, kind, targets) {
   else if (delire) { gainPanache(s, 1); a.feverComp = true; }
   // Texte court des bénédictions du jeu (MazeBuff 3031354 / 3031366, ParamList[2] = 3) : « pour chaque cible
   // ennemie touchée, l'escouade accumule 3 points de valeur de combat supplémentaires » (une fois par ennemi et par attaque).
-  if ((fan || delire) && targets) {
+  if ((fan || delire) && touches) feverJauge(s, 3 * touches.size); // série de Souffles : ennemis touchés dans toute l'attaque
+  else if ((fan || delire) && targets) {
     const cle = s.enc.cleAction() + "|" + a.name;
     if (s.feverCle !== cle) { s.feverCle = cle; s.feverVus = new Set(); }
     for (const [t] of targets) {
