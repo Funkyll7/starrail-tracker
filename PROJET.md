@@ -2015,6 +2015,11 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
   **À confirmer en jeu** : un soin sur Castorice à PV pleins fait-il monter sa jauge ? Aucune source trouvée ne le teste ; déduction seulement.
   Garde-fou sur la 1.114.1 : aucune régression ; la vague 3 d'Achéron reste bloquée, et le Chevalier perd ses PV trop vite dès 159 AV.
 
+- **2026-12-23 (1.116.0 — points de compétence de l'auto-combat, Souffles du dragon)** — À F = 1 : Fiction 73 036 (réel 91 640), Chevalier 805 AV (réel 1 291), Kafka en Chaos 3 cycles (réel 2), Arbitrage II gagné à 92 %. **Recul** : Arbitrage III, 73 % des PV contre 84 %.
+  **Points de compétence** : le jeu ne réserve rien aux DPS (`DefaultBPSkill_PreCheck`). Aventurine et Dan Heng • PT : compétence si un allié n'a pas de bouclier, sinon à 4 et 3 points ; Hysilens : 2 points si la vulnérabilité manque, sinon 5 ; Lingsha : Fuyuan à 1 action, 4 points ou allié sous 50 % ; Pionnier Souvenir : 4 points, ou Mem à soigner.
+  **Souffles du dragon** (signalé par le garde-fou) : PV retirés avant le soin ; un Souffle qui laisse le dragon à 25 % ou moins rend le suivant final. 5 Souffles avec Luocha au lieu de 6. Chaque Souffle est une compétence (`UseSkillOneMore`), donc le champ de Luocha soigne bien entre deux.
+  Reste : seuil de Mem à soigner (50 %) non lu dans les fichiers ; règles propres des autres personnages.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

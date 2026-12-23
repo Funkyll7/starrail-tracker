@@ -253,6 +253,15 @@
    "sim": "CORRIGÉ en 1.115.0 : seuls les PV réellement rendus comptaient, et les soigneurs attaquaient. Que l'excédent compte est déduit de l'étiquette « OverHeal » et du texte ; aucune source ne le teste explicitement.",
    "statut": "approche",
    "source": "Avatar_Castorice_00_Ability (PointB1_HealTaxesListen), Global_FactorGroups (DefaultBPSkill), ConfigCharacter/Avatar AITagList"
+  },
+  {
+   "cle": "pc-auto",
+   "groupe": "Auto-combat",
+   "titre": "Dépense des points de compétence",
+   "jeu": "Chaque personnage compare une note de compétence à une note d'attaque normale ; aucune réserve pour les DPS. Avec un soigneur et un allié sous 50 % de PV, les autres gardent le dernier point.",
+   "sim": "CORRIGÉ en 1.116.0 : la sim réservait des points aux DPS. Règles propres reprises pour Aventurine, Dan Heng • PT, Hysilens, Lingsha et le Pionnier Souvenir ; les autres gardent leur condition d'origine, sans réserve.",
+   "statut": "approche",
+   "source": "Global_FactorGroups (DefaultBPSkill_PreCheck, AddNP_Common_BPSkill), ComplexSkillAIGlobalGroup/Avatar/*"
   }
  ]
 }

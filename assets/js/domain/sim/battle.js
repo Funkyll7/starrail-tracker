@@ -254,6 +254,13 @@ export class Battle {
    */
   peutPC(reserve = 0) {
     if (this.sp < 1) return false;
+    if (this.enc) {
+      // Auto-combat du jeu (Global_FactorGroups, DefaultBPSkill_PreCheck) : pas de réserve pour les DPS. Seule retenue : avec un soigneur dans
+      // l'équipe et un allié sous 50 % de PV, les autres gardent le dernier point de compétence (sauf étiquette IgnoreBPFail : Luciole, Sparxie).
+      const a = this.acteur;
+      if (this.sp >= 2 || !a || SOIGNEURS_AUTO.has(a.name) || a.name === "luciole" || a.name === "sparxie") return true;
+      return !this.allies.some((x) => x.alive && SOIGNEURS_AUTO.has(x.name)) || this.allies.every((x) => !x.alive || x.hp >= 0.5 * x.max);
+    }
     if (!reserve) return true;
     const u = this.acteur;
     if (!u || u.mem || !this.allies.includes(u)) return this.sp >= 1 + reserve;
@@ -3114,13 +3121,21 @@ KITS.netherwing = {
     }
     let k = 0;
     const mults = [["mult", 0.24], ["mult2", 0.28], ["mult3", 0.34]].map(([k, m]) => PJ(c, `memo-comp-souffle.${k}`, nv(c, m, "MemospriteSkill")));
-    while (w.hp > 0 && k < 8) {
+    // Servant_CastoriceServant_00_Ability : chaque Souffle retire d'abord 25 % des PV max (minimum 1), puis frappe ; s'il laisse le dragon à 25 %
+    // ou moins (BPCost_3), le Souffle suivant est le dernier (BP_Explode), même si un soin est arrivé entre-temps.
+    const cout = 0.25 * NW_MAX;
+    let dernier = w.hp <= cout && !((w.ardeur || 0) > 0), fini = false;
+    while (!fini && k < 8) {
+      fini = dernier;
+      const gratuit = (w.ardeur || 0) > 0;
+      if (!gratuit) w.hp = Math.max(1, w.hp - cout);
+      dernier = w.hp <= cout && (w.ardeur || 0) <= (gratuit ? 1 : 0);
       s.feverCle = null; // Ferveur : chaque Souffle est une attaque (OnAfterAttack), ses cibles comptent à nouveau
       s.hit(w, c.max * mults[Math.min(k, 2)], "quantum", AOE(10), { kind: "mem", dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, extra_mult: e1, ignore_weak: e6 }); // trace « Aux confins du vent d'ouest »
-      if ((w.ardeur || 0) > 0) {
+      if (gratuit) {
         w.ardeur -= 1; // Castorice E2 : le cumul paie le Souffle, Castorice avance de 100 %
         fwd(s, c, 1.0);
-      } else w.hp -= 8500;
+      }
       k += 1;
     }
     const tgts = [];
@@ -3218,7 +3233,7 @@ KITS.rmc = {
       invoquerMem(s, a);
       s.gain(a, PJ(a, "comp.energie", 30));
       a.lastSkill = true;
-    } else if (m && m.hp < 0.5 * m.max && s.peutPC(1)) {
+    } else if (m && (m.hp < 0.5 * m.max || (s.enc && s.sp >= 4 && !(a.epopee > 0))) && s.peutPC(1)) { // auto-combat (AddNP_PlayerBoy_30_BPSkill) : dès 4 points de compétence, sinon pour soigner Mem ; l'ATQ renforcée passe avant (Skill11, poids 10)
       s.depensePC();
       s.heal(m, m.max * PJ(a, "comp.soin", nv(a, 0.6, "BPSkill")));
       memCharge(s, PJ(a, "comp.charge", nv(a, 0.1, "BPSkill")));
@@ -3603,7 +3618,8 @@ KITS.aventurine = {
   ult: avUlt,
   turn(s, a) {
     avUlt(s, a);
-    if (s.peutPC(1)) {
+    // Auto-combat (Mul_Aventurine_BuffBPSkill) : compétence si un allié n'a pas sa Mise renforcée, sinon à partir de 4 points de compétence
+    if ((!s.enc || s.sp >= 4 || s.allies.some((x) => x.alive && !((x.avSh || 0) > 0 && (x.shield || 0) > 0))) && s.peutPC(1)) {
       s.depensePC();
       for (const x of s.allies) avBouclier(a, x, bouclierAv(a));
       s.cibler(a, s.allies, true);
@@ -4663,7 +4679,8 @@ KITS.hysilens = {
   turn(s, a) {
     if (s.g.hysZone > 0) s.g.hysZone -= 1; // la durée baisse au début de son tour
     hysUlt(s, a);
-    if (s.peutPC()) {
+    // Auto-combat (MulpP_Harscyline_BPSkill_BPCheck) : 2 points au moins si la vulnérabilité manque, 5 si elle est déjà posée
+    if ((!s.enc || s.sp >= (s.g.hysVuln > 0 ? 5 : 2)) && s.peutPC()) {
       s.depensePC();
       s.g.hysVuln = PJ(a, "comp.duree", 3);
       s.hit(a, a.atk * PJ(a, "comp.mult", nv(a, 1.4, "BPSkill")), "phys", AOE(PJ(a, "comp.robustesse", 10)), { kind: "skill" });
@@ -4757,7 +4774,9 @@ KITS.danhengpt = {
     if (s.g.dhE1 > 0) s.g.dhE1 -= 1;
     dhUlt(s, a);
     const bas = Math.min(...s.allies.map((x) => x.shield || 0)) < a.atk * 0.2 + 400;
-    if ((!s.g.alterEgo || bas) && s.peutPC(1)) {
+    // Auto-combat (Mul_DanHengPT_BuffBPSkill) : compétence si un allié n'a plus de bouclier, sinon à partir de 3 points de compétence
+    const veut = s.enc ? s.sp >= 3 || !s.g.alterEgo || s.allies.some((x) => x.alive && !((x.shield || 0) > 0)) : !s.g.alterEgo || bas;
+    if (veut && s.peutPC(1)) {
       s.depensePC();
       dhComp(s, a);
     } else {
@@ -7176,7 +7195,8 @@ KITS.lingsha = {
     if (s.g.embrume > 0) s.g.embrume -= 1;
     if (a.cdUrg > 0) a.cdUrg -= 1;
     lingUlt(s, a);
-    if ((!s.fuyuan || s.fuyuan.actions <= 2) && s.peutPC(1)) {
+    // Auto-combat (Lingsha_*_Skill02) : Fuyuan à 1 action ou moins, 4 points de compétence, ou un allié sous 50 % de PV
+    if ((s.enc ? !s.fuyuan || s.fuyuan.actions <= 1 || s.sp >= 4 || s.allies.some((x) => x.alive && x.hp < 0.5 * x.max) : !s.fuyuan || s.fuyuan.actions <= 2) && s.peutPC(1)) {
       s.depensePC();
       s.hit(a, a.atk * PJ(a, "comp.mult", nv(a, 0.8, "BPSkill")), "fire", AOE(PJ(a, "comp.robustesse", 10)), { kind: "skill" });
       lingSoins(s, a, PJ(a, "comp.valeur", nv(a, 0.14, "BPSkill")), PJ(a, "comp.valeur2", nv(a, 420, "BPSkill")));
@@ -11474,6 +11494,8 @@ function benedictionCycle(s) {
   }
 }
 const CHAMP_MAX = 5;
+/** Étiquette d'IA « BPHealingSkill » (ConfigCharacter/Avatar, AITagList). */
+const SOIGNEURS_AUTO = new Set(["march7p", "natasha", "lynx", "luocha", "bailu", "huohuo", "yunli", "lingsha", "gallagher", "hyacine", "mcpreserv"]);
 const RANG_FORCE = { Minion: 1, MinionLv2: 2, Elite: 3, LittleBoss: 4, BigBoss: 5 }; // rangs de MonsterTemplateConfig, dans l'ordre (GetStrengthLevel)
 let encId = 0;
 

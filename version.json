@@ -1,10 +1,17 @@
 {
-  "version": "1.115.0",
+  "version": "1.116.0",
   "date": "2026-12-23",
   "notes": [
-    "Castorice : la valeur entière des soins (excédent compris) donne de la Nouvelle pousse, et les soigneurs la soignent en auto dès 2 points de compétence, comme dans le jeu ; Fiction pure : multiplicateur 1,8 → 1,5"
+    "Auto-combat : points de compétence dépensés comme dans le jeu (Aventurine, Dan Heng • PT, Hysilens, Lingsha, Pionnier Souvenir, sans réserve pour les DPS) ; dragon de Castorice : nombre de Souffles corrigé"
   ],
   "historique": [
+    {
+      "version": "1.116.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Auto-combat : points de compétence dépensés comme dans le jeu (Aventurine, Dan Heng • PT, Hysilens, Lingsha, Pionnier Souvenir, sans réserve pour les DPS) ; dragon de Castorice : nombre de Souffles corrigé"
+      ]
+    },
     {
       "version": "1.115.0",
       "date": "2026-12-23",

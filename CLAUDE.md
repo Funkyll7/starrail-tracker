@@ -48,12 +48,12 @@ Ils utilisent des identifiants de personnages en **slug** (`ruanmei` ≠ `rmc`, 
 - `pfreel2.mjs <F>` : Fiction pure ; `calarb.mjs` : Arbitrage ; `calroi.mjs`, `mocreel.mjs`, `ombrereel.mjs` : autres modes.
 (Certains chemins `/tmp` dans ces scripts sont à adapter ; les workflows de test navigateur utilisent Playwright + `python3 -m http.server 8765`.)
 
-## État du simulateur (2026-12-23, version 1.115.0)
+## État du simulateur (2026-12-23, version 1.116.0)
 Les ennemis jouent deux actions par tour quand le jeu le dit (`actions` dans `ennemis.json`). Mesures par nœud : dernière entrée de `calage.json` `historique`. Liste vivante : `PROJET.md` § 8 bis.
 Ouvert :
-1. Fiction pure : facteur 1,5 inexpliqué ; à F = 1 : Castorice 14 185 pour 21 520, Acheron 24 213 pour 30 120, Louve d'argent 35 444 pour 40 000. PV de vague, horloge et relation HPParentChild vérifiés. À confirmer en jeu : l'excédent de soin remplit la jauge de Castorice.
-2. Ombre nœud 3 (Chevalier 302401304) : 740 AV en sim contre 1 291 en jeu ; première Rupture à ~356 AV contre ~490. Avant elle, le boss perd ses PV ≈ 3 fois trop vite (cause inconnue) ; phase 2 ≈ 1,2 fois trop rapide. À confirmer en jeu : PV affichés du boss (sim : 13,2 M par phase) et bénédiction choisie. Vidéo réelle dans `calage.json` `runsReelles`.
+1. Fiction pure : facteur 1,5 inexpliqué ; à F = 1 : Castorice 12 702 pour 21 520, Acheron 24 782 pour 30 120, Louve d'argent 35 552 pour 40 000. PV de vague, horloge et relation HPParentChild vérifiés. À confirmer en jeu : l'excédent de soin remplit la jauge de Castorice.
+2. Ombre nœud 3 (Chevalier 302401304) : 805 AV en sim contre 1 291 en jeu ; première Rupture à ~356 AV contre ~490. Avant elle, le boss perd ses PV ≈ 3 fois trop vite (cause inconnue) ; phase 2 ≈ 1,2 fois trop rapide. À confirmer en jeu : PV affichés du boss (sim : 13,2 M par phase) et bénédiction choisie. Vidéo réelle dans `calage.json` `runsReelles`.
 3. Ombre nœud 2 (Guide) : modèle dédié `ombreGuide` calé à la main (K = 12), indépendant du facteur ; à remplacer par le moteur commun.
-4. Arbitrage à F = 1 : II gagné à 75 % en 5 cycles, III perdu (84 %), Roi 4 cycles pour 2. Piste : Yabuli (`MCommon_Monster_Floating_DamageReduceController`), renforts.
+4. Arbitrage à F = 1 : II gagné à 92 % en 5 cycles, III perdu (73 %), Roi 4 cycles pour 2. Piste : Yabuli (`MCommon_Monster_Floating_DamageReduceController`), renforts.
 5. Hoolay (Chaos 1036) : 11 cycles pour 7 avec Phaénon ; la règle de Calcinâme n'explique pas l'écart.
 Côté propriétaire : redéployer `clever-function` (import des étoiles Arbitrage), réimporter son compte via HoYoLAB.
