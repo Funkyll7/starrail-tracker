@@ -119,7 +119,7 @@
       "jeu": "Mem : VIT initiale 130, PV max = 80 % des PV max du Pionnier + 640. Mem gagne 1 % de charge pour 10 points d'énergie régénérés par tous les alliés.",
       "sim": "invoquerMem() : PV = nv(0,8) × PV max + 640 (E3 relevé), VIT 130, ATQ/CRIT/DGT CRIT du Pionnier recopiés à chaque tour de Mem. gain() : memCharge(énergie / 1000).",
       "statut": "approche",
-      "note": "Mem recopie l'ATQ et les CRIT du Pionnier : règle du simulateur non vérifiée (non écrite dans le texte). Les gains d'énergie qui passent hors de gain() (ex. énergie ajoutée directement) ne chargent pas Mem.",
+      "note": "Mem recopie l'ATQ et les CRIT du Pionnier : règle du simulateur non vérifiée (non écrite dans le texte). Les gains d'énergie qui passent hors de gain() (ex. énergie ajoutée directement) ne chargent pas Mem. 1.156.0 : charge à 100 % atteinte pendant le tour de Mem → il rejoue aussitôt (ModifyCurrentSkillDelayCost 0).",
       "source": "texte du jeu",
       "params": [
         {

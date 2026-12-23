@@ -2304,6 +2304,12 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **Mesures** (F = 1, 200 combats) : Guide avec Tribbie 2 777 → **2 819** (2 697-2 920) pour 2 849 / 2 745 ; avec Dimanche 2 679 → **2 556** (1 213-2 677) pour 2 368 ; Fiction, Castorice 14 387 → **16 026** (12 975-19 691) pour 21 520.
 - **Vérifié conforme** : multiplicateurs et ordre des Souffles, Cocon lunaire × 5, talent de Castorice copié au dragon, RÉS −20 %, Soutien de Mem +6 % à l'E4, robustesse de Mem.
 
+### 1.156.0 — Mem rejoue aussitôt à 100 % de charge, journal plus complet (2026-12-23)
+- **Règle** : charge à 100 % pendant le tour de Mem → `ModifyCurrentSkillDelayCost` 0 (`MServant_PlayerBoyServant_30_Passive`) : il rejoue tout de suite avec « Laisse-moi t'aider ! ». La sim remettait son compteur à un tour entier. Trouvé grâce au garde-fou (« trou suspect » entre deux Soutiens).
+- **Mesures** (F = 1, 200 combats) : Fiction, Castorice 16 026 → **16 415** (14 126-19 891) pour 21 520 ; Guide avec Tribbie **2 817** pour 2 849 / 2 745 ; avec Dimanche **2 582** (1 533-2 685) pour 2 368.
+- **Journal** : actions de Dimanche, de Tribbie et du Pionnier (énergie, charge de Mem, points de compétence).
+- **Vu sans être tranché** : défaites avec Dimanche (2 graines sur 24) : « Morts sans fin » du Guide met trois alliés au Cocon lunaire, puis ils tombent un à un.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

@@ -418,6 +418,11 @@
    "date": "2026-12-23",
    "mode": "ombre",
    "constat": "1.155.0 : audit de Mem, du Pionnier, de Dimanche, de Tribbie et de Castorice dans les fichiers du jeu (8 règles corrigées). F = 1, 200 combats : Guide avec Tribbie 2 819 (2 697-2 920) pour 2 849 / 2 745, avec Dimanche 2 556 (1 213-2 677) pour 2 368 ; Fiction, Castorice 16 026 (12 975-19 691) pour 21 520. Chevalier 2 665 et Arbitrage (II 5 cycles, III 25 % de victoires, Roi 0 cycle) remesurés sur la 1.154.0, équipes sans ces personnages sauf Dimanche (III)."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "fiction",
+   "constat": "1.156.0 : Mem rejoue aussitôt quand sa charge atteint 100 % pendant son propre tour. F = 1, 200 combats : Fiction, Castorice 16 415 (14 126-19 891) pour 21 520 ; Guide avec Tribbie 2 817 (2 725-2 927) pour 2 849 / 2 745, avec Dimanche 2 582 (1 533-2 685) pour 2 368. Arbitrage remesuré sur la 1.155.0 : II 5 cycles, III 25 % de victoires, Roi 0 cycle."
   }
  ],
  "runsReelles": [

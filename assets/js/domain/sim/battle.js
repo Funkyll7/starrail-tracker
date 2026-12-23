@@ -2704,7 +2704,8 @@ export class Battle {
         if (k === "dahVit") { changerVit(u, -(u.dahVitV || 0)); u.dahVitV = 0; } // texte du jeu : VIT +30 % pendant 2 tours (trace « Changement de cavalier »), retirée à l'expiration
       }
     }
-    if (u.alive && u.av <= 0) u.av = 10000 / u.spd;
+    // Mem à 100 % de charge pendant son propre tour : ModifyCurrentSkillDelayCost 0 (MServant_PlayerBoyServant_30_Passive), il rejoue aussitôt.
+    if (u.alive && u.av <= 0 && !(u === this.memU && this.g.memPret)) u.av = 10000 / u.spd;
     this.finTour(u);
   }
 
@@ -3237,7 +3238,7 @@ KITS.castorice = {
       s.hit(a, a.max * PJ(a, "atq.mult", nv(a, 0.5, "Normal")), "quantum", [[tgt, 1, 10]], { kind: "basic" });
       s.gagnePC();
       a.lastBasic = true;
-      s.say("Castorice attaque normale (plus de PC)");
+      s.say(`Castorice attaque normale (PC ${s.sp})`);
     } else if (s.nw !== null) {
       // Compétence renforcée « Étreinte du dragon funeste » (E1 : ×1,2 / ×1,4 sous 80 % / 50 % PV).
       s.depensePC();
@@ -3425,6 +3426,7 @@ KITS.rmc = {
   turn(s, a) {
     rmcUlt(s, a);
     const m = s.memU;
+    s.say(`Pionnier joue (énergie ${Math.round(a.energy)}, charge de Mem ${Math.round(100 * (s.g.memc || 0))} %, PC ${s.sp})`);
     const tgt = !s.enc && !s.arms.R.br ? "R" : "boss";
     if (!m && s.peutPC()) {
       s.depensePC();
@@ -3526,10 +3528,12 @@ KITS.tribbie = {
     if (s.g.numi <= 1 && s.peutPC()) {
       s.depensePC();
       s.g.numi = PJ(a, "comp.duree", 3);
+      s.say("Tribbie compétence : Révélation");
       s.cibler(a, s.allies);
       s.gain(a, PJ(a, "comp.energie", 30));
       a.lastSkill = true;
     } else {
+      s.say("Tribbie attaque normale");
       s.gagnePC();
       const tgt = !s.enc && !s.arms.R.br ? "R" : "boss";
       const cotes = ["boss", "L", "R"].filter((x) => x !== tgt);
@@ -3634,6 +3638,7 @@ function sundayUlt(s, a, free = false) {
     s.g.beat = PJ(a, "ult.duree", 3);
     s.g.sun_t = t.name;
     s.g.beatInv = mnemespritDe(s, t);
+    s.say(`Sunday ultime : Béatifié sur ${t.name}`);
     // Ultime : régénère 20 % de l'énergie max de la cible ; trace « Quête du repos » : au moins 40.
     if (t.energy !== null && t.ecost) t.energy += Math.max(PJ(a, "ult.energie", 0.2) * t.ecost, T(a, 1) ? 40 : 0);
     // Phaénon A4 « Feu interne », 2e partie : bénéficier de la régénération d'énergie d'une capacité d'un coéquipier → +1 Flamme divine.
@@ -3672,6 +3677,7 @@ KITS.sunday = {
     if (s.g.beat > 0) s.g.beat -= 1; // Béatifié : un tour de moins au DÉBUT du tour de Sunday (Skill03_Link_ForCaster, ModifierPhase1End ; texte du jeu)
     const t = sundayTarget(s);
     if (!s.peutPC()) {
+      s.say(`Sunday attaque normale (PC ${s.sp})`);
       s.hit(a, a.atk * PJ(a, "atq.mult", nv(a, 1, "Normal")), "imag", [[!s.arms.L.br ? "L" : "boss", 1, 10]], { kind: "basic" });
       s.gagnePC();
       s.gain(a, PJ(a, "atq.energie", 20));
@@ -3685,6 +3691,7 @@ KITS.sunday = {
     s.g.sun_t = t.name;
     s.g.sun = PJ(a, "comp.duree", 2);
     s.g.sunInv = mnemespritDe(s, t);
+    s.say(`Sunday compétence sur ${t.name} (Béatifié ${s.g.beat}, PC ${s.sp})`);
     if (a.techSun) { a.techSun = false; techTempo(s, t, "dmg", 0.5, 2); } // technique : +50 % DGT 2 tours
     sundayTalent(s, a); // CRIT : décompté à la fin des tours de la cible (tourAllie), texte du jeu : 3 tours de la cible
     if (E(a, 1)) s.g.sunIgn = 2; // E1 : la cible ignore 16 % de DÉF (invocations 40 %), 2 tours (décompté dans tourAllie, tour de la cible)
