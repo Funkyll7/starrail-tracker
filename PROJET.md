@@ -2067,6 +2067,11 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Mesure F = 1 : Chevalier 804 → 956 AV (réel 1 291). Autres modes inchangés.
 - Garde-fou (résultats seuls) sur la 1.124.0 : aucune régression autre que le Chevalier 821 → 804 ; il désignait l'avant-Rupture de la phase 1, où se trouvait cette erreur.
 
+### 1.126.0 — Dégâts partagés du Chevalier (2026-12-23)
+- La part (80 %) des DGT de statue transférée au Chevalier est calculée avec sa RÉS (foudre 60 %, vent et quantique 40 %) et son état de Rupture, pas ceux de la statue. Sources : `HitDamageSplit` sur OnBeforeBeingHitAll avec garde `ByIsSplitDamage` ; guide Fu Xuan de KeqingMains (partage avant DÉF et réductions, puis défenses du receveur). La RÉS n'y est pas nommée : déduction.
+- Mesure F = 1 : 956 → 963 AV. Sans bénédiction : 1 016 AV ; elle n'explique donc pas l'écart avec 1 291.
+- Garde-fou sur la 1.125.0 : seul le Chevalier a changé. Les Boucliers « évanouis » sont tués par la Rupture du boss (`Argenti_KillAllMonsters`) : règle du jeu.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

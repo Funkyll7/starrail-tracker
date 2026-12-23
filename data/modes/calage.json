@@ -244,6 +244,12 @@
    "mode": "ombre",
    "constat": "1.125.0 (Frénésie douce du Chevalier à 400 AV puis tous les 200 AV, au lieu de 40 / 20 : GlobalActionDelay compte en dixièmes d'AV), F = 1, 12 graines : Chevalier 956 AV, 3 085 points (réel 1 291 AV, 2 709) ; 804 AV avant. Autres modes inchangés.",
    "reste": "Avant la première Rupture (375 AV sur la graine 1, ~490 en vidéo), le boss perd encore ses PV environ 2 fois trop vite."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "ombre",
+   "constat": "1.126.0 (part des DGT de statue transférée au Chevalier : calculée avec sa RÉS et son état de Rupture), F = 1, 12 graines : Chevalier 963 AV, 3 082 points (réel 1 291 AV, 2 709). Sans aucune bénédiction : 1 016 AV, donc la bénédiction n'explique pas l'écart. Autres modes inchangés.",
+   "reste": "Avant la première Rupture (375 AV sur la graine 1, ~490 en vidéo), les PV baissent encore ≈ 2 fois trop vite."
   }
  ],
  "runsReelles": [

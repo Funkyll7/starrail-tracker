@@ -338,7 +338,7 @@
    "partage": {
     "cible": 0.2,
     "boss": 0.8,
-    "source": "jeu : WMMonster_W2_Argenti_00_IF_DamageSplit_Ohters (OnBeforeBeingHitAll, HitDamageSplit SelfSplitRatio 0,2 / TargetSplitRatio 0,8 vers le Chevalier), retiré à la Rupture de la cible (OnBeingBreak), rétabli par DamageSplit_Boss à OnListenEndBreak. Les DGT partagés vont aux PV du Chevalier sans nouvelle réduction (hypothèse : le fichier ne dit pas si la DÉF / RÉS du Chevalier s'y appliquent).",
+    "source": "jeu : WMMonster_W2_Argenti_00_IF_DamageSplit_Ohters (OnBeforeBeingHitAll, HitDamageSplit SelfSplitRatio 0,2 / TargetSplitRatio 0,8 vers le Chevalier), retiré à la Rupture de la cible (OnBeingBreak), rétabli par DamageSplit_Boss à OnListenEndBreak. La part transférée est calculée avec la RÉS, les réductions et l'état de Rupture du Chevalier : le partage précède le calcul (OnBeforeBeingHitAll, garde ByIsSplitDamage), comme pour Fu Xuan, dont le guide KeqingMains dit que le partage a lieu avant DÉF et réductions, puis se calcule avec les défenses du receveur (la RÉS n'y est pas citée nommément : déduction).",
     "dot": "DoT partagés aussi : HitDamageSplit est sur OnBeforeBeingHitAll sans filtre de type d'attaque ; cet évènement se déclenche pour les DoT (d'autres abilities du jeu y filtrent AttackTypes [DOT], ex. Level_RogueBuff_Ability_Sandworm_S1 / Miracle_S1). Vérifié le 2026-12-17 après une remarque du joueur."
    },
    "protection": {

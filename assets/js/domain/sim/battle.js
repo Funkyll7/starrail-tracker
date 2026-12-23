@@ -12491,6 +12491,9 @@ function encCoup(s, x) {
   // Les 80 % arrivent sur le Chevalier : il leur applique ses propres atténuations (Protection inébranlable −50 % hors Rupture /
   // +100 % en Rupture, état de défense, Égide, Frénésie), à la place de celles de la statue déjà comptées dans d.
   if (cb && !globalThis.SANS_RED_PART) partBoss *= (facteurEnnemi(enc, cb) * (vTot + vulnRencontre(enc, cb))) / Math.max(1e-9, facteurEnnemi(enc, e) * (vTot + va));
+  // Le partage se fait avant DÉF, RÉS et réductions (OnBeforeBeingHitAll ; ByIsSplitDamage : la part transférée repasse par le calcul
+  // du receveur ; même mécanisme que Fu Xuan, hsr.keqingmains.com/fu-xuan) : RÉS et état de Rupture du Chevalier, pas ceux de la statue.
+  if (cb) partBoss *= ((1 - Math.max(-1, Math.min(0.9, (cb.res[x.elem] || 0) - x.pen))) / Math.max(1e-9, resm)) * ((cb.broken ? 1 : 0.9) / brm);
   if (cb) d *= cb.chev.cfg.partage.cible;
   if (enc.pa) d = paDegatsSubis(s, e, x, d);
   if (e.barrierePleine && x.attack && x.owner && x.owner.lcTenebres && s.rand() < Math.min(1, x.owner.cr || 0) * x.owner.lcTenebres) {

@@ -1,10 +1,17 @@
 {
-  "version": "1.125.0",
+  "version": "1.126.0",
   "date": "2026-12-23",
   "notes": [
-    "Chevalier d'argent : la Frénésie douce commence à 400 AV (et non 40), l'équipe ne reçoit plus +40 % de dégâts dès le début"
+    "Chevalier d'argent : les dégâts transférés par ses statues tiennent compte de sa propre résistance"
   ],
   "historique": [
+    {
+      "version": "1.126.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Chevalier d'argent : les dégâts transférés par ses statues tiennent compte de sa propre résistance"
+      ]
+    },
     {
       "version": "1.125.0",
       "date": "2026-12-23",
