@@ -1,10 +1,17 @@
 {
-  "version": "1.139.0",
+  "version": "1.140.0",
   "date": "2026-12-23",
   "notes": [
-    "Castorice : fin des Souffles d'Aile du néant comme dans le jeu (soins comptés, tour terminé sans ennemi)"
+    "Tribbie : les dégâts de sa zone visent l'ennemi touché qui a le plus de PV, comme dans le jeu"
   ],
   "historique": [
+    {
+      "version": "1.140.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Tribbie : les dégâts de sa zone visent l'ennemi touché qui a le plus de PV, comme dans le jeu"
+      ]
+    },
     {
       "version": "1.139.0",
       "date": "2026-12-23",

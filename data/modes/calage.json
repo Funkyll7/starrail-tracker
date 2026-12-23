@@ -333,6 +333,11 @@
    "date": "2026-12-23",
    "mode": "fiction",
    "constat": "1.139.0 (Aile du néant : seuil de 25 % contrôlé à la fin de chaque Souffle, soins compris ; ni ultime ni renfort entre deux Souffles ; tour terminé avec VIT +100 % si aucun ennemi ne reste). F = 1, 200 combats : Castorice 17 674 → 18 378 (réel 21 520), Achéron 27 907 inchangée (réel 30 120). Essai rejeté : ultimes entre deux Souffles (20 017), contraire à IsSkillInsertable: false."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "1.140.0 (zone de Tribbie : toutes les instances sur la cible touchée qui a le plus de PV ; énergie de Tribbie selon les ennemis réellement touchés ; explosion d'Aile du néant sans les renforts). F = 1, 200 combats : Castorice 18 378 → 17 515 (réel 21 520), Achéron 27 907 inchangée. Contradiction ouverte : série de Souffles = une seule attaque selon les fichiers, ≈ 8 700 points avec cette lecture (120 combats, max 13 732)."
   }
  ],
  "runsReelles": [

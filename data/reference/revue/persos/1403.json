@@ -70,7 +70,7 @@
       "groupe": "Compétences",
       "titre": "Ultime — Ça va déménager",
       "jeu": "Active une zone (2 tours, −1 au début de chaque tour de Tribbie) et inflige 30 % des PV max à tous les ennemis. Dans la zone, les ennemis subissent +30 % de DGT. Quand un allié attaque, la cible la plus riche en PV parmi les cibles touchées subit des DGT additionnels quantiques de 12 % des PV max de Tribbie par cible touchée. Coût 120, +5 énergie, robustesse 20.",
-      "sim": "tribbieUlt : g.zone = 2, trace A4 (PV max et PV actuels), hit(PV max × 0,3, AOE 20), E6, mom(). hit() : DGT additionnels = fois × cibles × PV max × 12 % × (1 + CRIT espéré × DGT CRIT) × (1 + DGT de Tribbie) × DÉF × RÉS quantique et PÉN d'équipe × vulnérabilité × multiplicateur du boss (Rupture / faiblesses / Rêve de mort).",
+      "sim": "tribbieUlt : g.zone = 2, trace A4 (PV max et PV actuels), hit(PV max × 0,3, AOE 20), E6, mom(). hit() : DGT additionnels = fois × cibles × PV max × 12 % × (1 + CRIT espéré × DGT CRIT) × (1 + DGT de Tribbie) × DÉF × RÉS quantique et PÉN d'équipe × vulnérabilité × multiplicateur du boss (Rupture / faiblesses / Rêve de mort). Mode rencontre (1.140.0) : une instance par cible touchée, toutes sur la cible touchée en vie qui a le plus de PV (MAvatar_Tribbie_00_SKL03_Buff_Buff, OnAfterAttack).",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : formule des DGT additionnels de la zone alignée sur la boucle principale (au lieu de la constante 1,1 et du seul facteur de Rupture). Reste : DÉF du coup déclencheur (pas celle de Tribbie), CRIT en espérance.",
       "source": "texte du jeu + AvatarSkillConfig 140303",

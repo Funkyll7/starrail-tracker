@@ -917,6 +917,8 @@ export class Battle {
       const autres = this.enc.vivants().filter((e) => !deja.has(e));
       if (autres.length) targets = [...targets, ...autres.map((e) => [e, targets[0][1], targets[0][2]])];
     }
+    // Cibles touchées par l'attaque (SetDynamicValueByAttackTargetCount) : ennemis distincts, emplacements vides exclus.
+    const nTouches = (this.enc ? Math.max(1, new Set(targets.map(([t]) => this.enc.slot(t)).filter(Boolean)).size) : targets.length);
     // Attaque de zone : mêmes multiplicateurs sur boss / L / R (une attaque « cible + adjacents » a un multiplicateur principal, ou « adjacents : true »).
     const estZone = !o.adjacents && targets.length >= 3 && targets.every(([, m]) => m === targets[0][1]);
     const ela = o.elation != null; // comidégâts (Voie de l'Allégresse)
@@ -1419,8 +1421,11 @@ export class Battle {
       // E2 : 120 % des DGT initiaux et 1 instance de plus. E1 : DGT réels = 24 % de l'attaque.
       const fois = E(tb, 2) ? 2 * 1.2 : 1;
       if (this.enc) {
-        // Rencontre : DGT additionnels de quantique sur chaque cible touchée, formule des vrais ennemis.
-        for (const [tgt] of targets) {
+        // MAvatar_Tribbie_00_SKL03_Buff_Buff (OnAfterAttack) : une instance par cible touchée, toutes sur LA cible touchée encore en vie qui a
+        // le plus de PV (choisie une fois), formule des vrais ennemis.
+        const zt = targets.map(([t]) => this.enc.slot(t)).filter(Boolean).sort((x, y) => y.hp - x.hp)[0];
+        for (let i = 0; zt && zt.alive && i < nTouches; i++) {
+          const tgt = zt;
           const d = encCoup(this, { tgt, m: 1, tg: 0, crit: 1 + Math.min(1, tb.cr) * tb.cd, base: fois * tb.max * PJ(tb, "ult.mult2", nv(tb, 0.12, "Ultra")), dmg: 1 + (tb.dmg || 0), ign: 0, pen: 0, vuln, over: 1, tru: 1, extra_mult: 1, owner: tb, elem: "quantum", brkEff: 1, ignore_weak: false, o: {}, kind: "other", ela: false, mem: false, attack: false, a: tb });
           total += d; totalBoucle += d;
         }
@@ -1501,7 +1506,7 @@ export class Battle {
         this.bubble -= this.P.K;
         for (const x of this.allies) this.heal(x, x.max * (this.P.Hh ?? 0.05));
       }
-      if (this.has("tribbie") && a.name !== "tribbie" && T(this.get("tribbie"), 3)) this.gain(this.get("tribbie"), 1.5 * targets.length); // non fixe
+      if (this.has("tribbie") && a.name !== "tribbie" && T(this.get("tribbie"), 3)) this.gain(this.get("tribbie"), 1.5 * nTouches); // non fixe
       if (g.lcEnvoutVit && !owner.mem && owner.vitBase && !(owner.lcTemp || []).some((b) => b.env && b.fin > (owner.toursJoues || 0) + 2)) {
         // Envoûtement : attaquer une cible envoûtée → VIT +10 % pendant 3 tours, renouvelé à chaque attaque.
         const b = (owner.lcTemp || []).find((x) => x.env);
@@ -3231,11 +3236,14 @@ KITS.netherwing = {
     let bas = w.hp <= cout, fini = !!w.explose && bas;
     w.explose = false;
     if (s.enc) s.enc.verrou = true;
+    // Point ouvert : les fichiers (SkillPerformFinish, SkipAttackSettlement: true) et le texte du jeu disent que toute la série est UNE attaque, donc
+    // un seul règlement « après l'attaque » (Tribbie, soins, Ferveur). Avec cette lecture, Castorice ferait ≈ 8 700 en Fiction pure (max 13 700)
+    // pour 21 520 réels : contradiction non résolue, un règlement par Souffle est gardé (approche). Voir PROJET.md, 1.140.0.
     while (!fini && k < 30) {
       const gratuit = (w.ardeur || 0) > 0;
       fini = bas && !gratuit;
       if (!gratuit) w.hp = Math.max(1, w.hp - cout);
-      s.feverCle = null; // Ferveur : chaque Souffle est une attaque (OnAfterAttack), ses cibles comptent à nouveau
+      s.feverCle = null; // Ferveur : un règlement par Souffle
       s.hit(w, c.max * mults[Math.min((w.niveau || 0) + k, 2)], "quantum", AOE(10), { kind: "mem", dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, extra_mult: e1, ignore_weak: e6 }); // trace « Aux confins du vent d'ouest »
       if (gratuit) {
         w.ardeur -= 1; // Castorice E2 : le cumul paie le Souffle, Castorice avance de 100 %
@@ -3247,8 +3255,8 @@ KITS.netherwing = {
       if (s.enc && s.enc.finie) break;
       if (s.enc && w.turns < 3 && !s.enc.vivants().length) {
         // Plus aucun ennemi : fin du tour, Aile du néant reste. Trace « Torche inversée » : VIT +100 % pendant 1 tour.
-        s.enc.verrou = false;
         w.explose = fini;
+        s.enc.verrou = false;
         w.niveau = Math.min(2, (w.niveau || 0) + k);
         if (T(c, 2)) { w.spd *= 2; w.vitDouble = true; }
         s.attacks += 1;
@@ -3256,14 +3264,14 @@ KITS.netherwing = {
         return;
       }
     }
-    if (s.enc) { s.enc.verrou = false; s.enc.arrivees(); }
-    const tgts = [];
+    const tgts = []; // « Ailes ravageuses » (Skill23) : non insérable aussi, donc sans les renforts
     const rebonds = PJ(c, "memo-talent-ailes.cumuls", nv(c, 6, "MemospriteSkill")) + (e6 ? 3 : 0);
     for (let i = 0; i < rebonds; i++) tgts.push(cibleAlea(s));
     for (const t of tgts) {
       s.hit(w, c.max * PJ(c, "memo-talent-ailes.mult", nv(c, 0.4, "MemospriteTalent")), "quantum", [[t, 1, 5]], { kind: "mem", dmg_bonus: T(c, 3) ? 0.3 * Math.min(k, 6) : 0, attack: false, extra_mult: e1 * (w.odeMult || 1), ignore_weak: e6 });
     }
     s.attacks += 1;
+    if (s.enc) s.enc.verrou = false;
     if (s.frag) s.bubble -= s.P.K;
     for (const x of s.allies) s.heal(x, c.max * PJ(c, "memo-talent-ailes.soin", nv(c, 0.06, "MemospriteSkill")) + PJ(c, "memo-talent-ailes.soin-plat", nv(c, 800, "MemospriteSkill")));
     s.say(`Netherwing : ${k} Souffles + explosion`);

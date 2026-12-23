@@ -2169,6 +2169,12 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - F = 1, 200 combats : Castorice 17 674 → 18 378 (réel 21 520) ; Achéron 27 907, inchangée.
 - **Essai rejeté, ne pas refaire** : lancer les ultimes entre deux Souffles donne 20 017, mais le jeu l'interdit (fichier ci-dessus et wiki Fandom).
 
+### 1.140.0 — Zone de Tribbie ; contradiction ouverte sur les Souffles de Castorice
+- Zone de Tribbie (`MAvatar_Tribbie_00_SKL03_Buff_Buff`) : une instance par cible touchée, toutes sur la cible touchée en vie qui a le plus de PV. Avant : une par cible, chacune sur la sienne.
+- Énergie de Tribbie : 1,5 par ennemi réellement touché (emplacements vides exclus). Explosion d'Aile du néant (Skill23, non insérable) : sans les renforts.
+- F = 1, 200 combats : Castorice 18 378 → 17 515 (réel 21 520) ; Achéron 27 907, inchangée.
+- **Contradiction ouverte** : une série de Souffles serait UNE seule attaque (`SkipAttackSettlement: true` ; texte du jeu et wiki : « lors d'une même attaque » ; le wiki dit aussi qu'un Souffle ne compte pas pour l'Armure de guerre ; Prydwen : pas plus de 4 Souffles sans eidolon). Avec cette lecture : ≈ 8 700 points, 13 732 au plus sur 120 combats, donc incompatible avec les 21 520 réels. La sim règle toujours à chaque Souffle (approche). À trancher en jeu : énergie de Tribbie et jauge de Ferveur pendant les Souffles.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
