@@ -2048,6 +2048,9 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
   Ultime de Cyrène tenté à tout moment (1.120.0).
   Mesures à F = 1, 12 graines : Phaénon au Chaos 1036 9 → **7 cycles (réel 7)**, Arbitrage III 73 → 82 % (toujours perdu), Chevalier 760 AV (réel 1 291), Roi 0 cycle, Fiction 78 049 (48 graines : 77 759 contre 78 725 avant, dans le bruit).
 
+- **2026-12-23 (1.122.0 — cône de Hysilens, garde-fou)** — « Ce pourquoi chantent les océans » (23047, `MEquip_23047_Sub2`) : DoT subis +5 % par malus de Hysilens présent sur la cible (6 au plus) au lieu de +30 % permanents ; VIT +10 % aux seuls alliés qui attaquent, 3 tours (Ruan Mei la recevait sans attaquer). F = 1, 12 graines : Chevalier 760 → 821 AV (réel 1 291), Kafka au Chaos 3 → 4 cycles (réel 2), Arbitrage II 92 → 83 %.
+  **Garde-fou** (1.121.0) : la Louve à 0 cycle au Chaos (réel 3) est l'écart à éclaircir ; tant que la date et l'équipement de ce run ne sont pas connus, la justesse du Roi et de la Fiction peut venir en partie d'un excès de dégâts. Fausses alertes vérifiées : phases du Roi à 90 % (Dette d'Allégresse), « 0/20 » (nom de la capacité, pas un compteur ; les canaux basculent bien).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

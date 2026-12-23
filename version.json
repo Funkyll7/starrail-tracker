@@ -1,10 +1,17 @@
 {
-  "version": "1.121.0",
+  "version": "1.122.0",
   "date": "2026-12-23",
   "notes": [
-    "Avances de départ rétablies (Robin, Pionnier Souvenir, Dan Heng • PT) et cônes de Sunday et de Robin exacts : Phaénon en 7 cycles au Chaos, comme en jeu"
+    "Cône de Hysilens : l'Envoûtement dépend de ses malus sur la cible, et la vitesse ne va qu'aux alliés qui attaquent"
   ],
   "historique": [
+    {
+      "version": "1.122.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Cône de Hysilens : l'Envoûtement dépend de ses malus sur la cible, et la vitesse ne va qu'aux alliés qui attaquent"
+      ]
+    },
     {
       "version": "1.121.0",
       "date": "2026-12-23",

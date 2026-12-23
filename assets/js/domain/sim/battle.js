@@ -430,6 +430,8 @@ export class Battle {
           case "avance": u.av = Math.max(0, u.av - (v * 10000) / u.spd); break;
           case "energieDebut": if (u.energy !== null) u.energy += v; break;
           case "ascension": u.lcAscension = v; break; // Ascension terrestre : +v énergie, 1 PC toutes les 2 utilisations
+          case "envoutement": this.g.lcEnvout = { src: u, v }; break; // cône de Hysilens : DoT subis + v/6 par malus du porteur (6 max)
+          case "envoutementVit": this.g.lcEnvoutVit = v; break;
           case "energieEquipeDebut": for (const x of this.allies) if (x.energy !== null) x.energy += v; break;
           // Effets déclenchés en cours de combat : on les note sur le porteur.
           case "messager": u.messagerN = (u.messagerN || 0) + v; break;
@@ -552,6 +554,19 @@ export class Battle {
       }
       default: break;
     }
+  }
+
+  /**
+   * « Ce pourquoi chantent les océans » (23047, MEquip_23047_Sub2) : +5 % de DoT subis par malus du porteur sur la cible, 6 au plus ;
+   * l'Envoûtement lui-même est un malus du porteur. Une cible sans malus du porteur n'est pas envoûtée.
+   */
+  envoutement(cible) {
+    const { src, v } = this.g.lcEnvout;
+    let n = 0;
+    const suf = cible && typeof cible === "object" ? `#${cible.id}` : `:${cible}`;
+    for (const k in this.dots) if (this.dots[k] && this.dots[k].src === src && k.endsWith(suf)) n += 1;
+    if (src.name === "hysilens") n += (this.g.hysVuln > 0 ? 1 : 0) + (this.g.hysZone > 0 ? 1 : 0);
+    return n ? (v / 6) * Math.min(6, n + 1) : 0;
   }
 
   /** Après l'ultime d'un allié : effets de cône déclenchés par l'ultime. */
@@ -1464,6 +1479,17 @@ export class Battle {
         for (const x of this.allies) this.heal(x, x.max * (this.P.Hh ?? 0.05));
       }
       if (this.has("tribbie") && a.name !== "tribbie" && T(this.get("tribbie"), 3)) this.gain(this.get("tribbie"), 1.5 * targets.length); // non fixe
+      if (g.lcEnvoutVit && !owner.mem && owner.vitBase && !(owner.lcTemp || []).some((b) => b.env && b.fin > (owner.toursJoues || 0) + 2)) {
+        // Envoûtement : attaquer une cible envoûtée → VIT +10 % pendant 3 tours, renouvelé à chaque attaque.
+        const b = (owner.lcTemp || []).find((x) => x.env);
+        const fin = (owner.toursJoues || 0) + 3;
+        if (b) b.fin = fin;
+        else {
+          const dv = owner.vitBase * g.lcEnvoutVit;
+          changerVit(owner, dv);
+          (owner.lcTemp ||= []).push({ t: "spd", v: dv, fin, env: true });
+        }
+      }
       if (rb && rb.lcNoct && rb.lcNoct.n < 5) { rb.lcNoct.n += 1; rb.err += rb.lcNoct.err || 0; }
       if (rb && owner.name !== "robin") this.gain(rb, PJ(rb, "talent.energie", E(rb, 2) ? 3 : 2)); // talent de Robin (E2 : +1), non fixe
       if (g.besot > 0) {
@@ -2006,7 +2032,7 @@ export class Battle {
     // Épiphanie du Cygne noir (25 % pendant le tour de l'ennemi).
     const surCible = this.enc && d.ennemi ? d.ennemi : null;
     const epi = !this.bsEpiTous && this.tourEnnemiEnCours && (surCible ? surCible === this.tourEnnemiEnCours && surCible.epi > 0 : this.g.epiphanie > 0);
-    const vulnDot = ((surCible ? surCible.kafkaE1 > 0 : this.g.kafkaE1 > 0) ? 0.3 : 0) + (this.g.dotVuln > 0 ? this.g.dotVulnV || 0.3 : 0) + (this.g.vulnDotLc || 0) + (epi ? 0.25 : 0);
+    const vulnDot = ((surCible ? surCible.kafkaE1 > 0 : this.g.kafkaE1 > 0) ? 0.3 : 0) + (this.g.dotVuln > 0 ? this.g.dotVulnV || 0.3 : 0) + (this.g.vulnDotLc || 0) + (this.g.lcEnvout ? this.envoutement(d.cible) : 0) + (epi ? 0.25 : 0);
     const e1 = E(this.get("hysilens"), 1) ? PJ(this.get("hysilens"), "e1.valeur", 1.16) : 1; // Hysilens E1 : DoT des alliés ×1,16
     this.hit(src, base, d.elem, [[cible, 1, 0]], { kind: "dot", attack: false, dot: true, dmg_bonus: bonus, vuln_add: vulnDot, def_ign: d.ign ? d.ign(this, d) : 0, extra_mult: d.rupture ? 1 : e1, rupture: !!d.rupture });
     // Talent de Cygne noir : chaque instance de DoT a 65 % de chances d'ajouter 1 Arcane (à cette cible).

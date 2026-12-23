@@ -226,6 +226,12 @@
    "mode": "tous",
    "constat": "1.121.0, F = 1, 12 graines : Chaos 3 / 0 / 7 (réel 2 / 3 / 7), Arbitrage I 0 cycle, II 92 % en 5, III 82 % (perdu), Roi 0 cycle, Fiction 13 818 / 24 231 / 40 000 (réel 21 520 / 30 120 / 40 000), Ombre 3 813 / 2 654 / 2 603, Chevalier 760 AV (réel 1 291).",
    "reste": "Louve au Chaos (date du run réel à confirmer), Castorice et Achéron en Fiction, Arbitrage III, Chevalier."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "1.122.0 (cône de Hysilens exact), F = 1, 12 graines : Chaos 4 / 0 / 7 (réel 2 / 3 / 7), Arbitrage I 0 cycle, II 83 % en 5, III perdu (82 %), Roi 0 cycle, Fiction 13 818 / 24 149 / 40 000, Ombre 3 813 / 2 654 / 2 603, Chevalier 821 AV.",
+   "reste": "Kafka au Chaos, Louve au Chaos, Castorice et Achéron en Fiction, Arbitrage III, Chevalier."
   }
  ],
  "runsReelles": [

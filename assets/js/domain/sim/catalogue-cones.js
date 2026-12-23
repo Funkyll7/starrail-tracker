@@ -248,6 +248,12 @@ for (const [idJeu, ef] of [["23065", { t: "panacheComp", v: [10, 12, 14, 16, 18]
   const c = CONES.find((x) => x.idJeu === idJeu);
   if (c) c.effets = [...(c.effets || []), ef];
 }
+/* Ce pourquoi chantent les océans (Hysilens) : Envoûtement selon les malus du porteur ; VIT des seuls alliés qui attaquent. */
+const t23047 = CONES.find((c) => c.idJeu === "23047");
+if (t23047) {
+  t23047.effets = t23047.effets.map(({ equipe, ...e }) => ({ ...e, t: { vulnDot: "envoutement", spdPct: "envoutementVit" }[e.t] || e.t }));
+  t23047.approx = "la VIT est donnée dès qu’un allié attaque, sans vérifier que la cible est envoûtée";
+}
 /* Lumières nocturnes (Robin) : recharge par attaque alliée (5 cumuls, perdus à l'ultime) ; ATQ et DGT d'équipe posés par l'ultime. */
 const t23026 = CONES.find((c) => c.idJeu === "23026");
 if (t23026) {
