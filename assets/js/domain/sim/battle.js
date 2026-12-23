@@ -432,6 +432,9 @@ export class Battle {
           case "ascension": u.lcAscension = v; break; // Ascension terrestre : +v énergie, 1 PC toutes les 2 utilisations
           case "envoutement": this.g.lcEnvout = { src: u, v }; break; // cône de Hysilens : DoT subis + v/6 par malus du porteur (6 max)
           case "envoutementVit": this.g.lcEnvoutVit = v; break;
+          case "vitParAttaque": u.lcVitAtt = v; u.lcVitAttN = 0; u.lcVitAttMax = e.max || 3; break; // Juste de la patience : VIT + par attaque
+          case "energieVague": this.g.lcEnergieVague = Math.max(this.g.lcEnergieVague || 0, v); break; // Reflet du passé : même effet non cumulable
+          case "pcUltRupture": u.lcPcUlt = v; break; // Reflet du passé : 1 PC à l'ultime si effet de Rupture ≥ v
           case "energieEquipeDebut": for (const x of this.allies) if (x.energy !== null) x.energy += v; break;
           // Effets déclenchés en cours de combat : on les note sur le porteur.
           case "messager": u.messagerN = (u.messagerN || 0) + v; break;
@@ -588,6 +591,7 @@ export class Battle {
     if (a.lcJapper) a.lcJapperN = Math.max(0, a.lcJapperN - 1); // Japper Soie : −1 cumul après l'ultime
     if (a.lcAvUlt > 0) fwd(this, a, a.lcAvUlt); // Aigle de la frontière du crépuscule 4p
     if (a.lcPsm) a.buffs.psm = a.lcPsmTours;
+    if (a.lcPcUlt && (a.brk || 0) >= a.lcPcUlt - 1e-9) this.gagnePC(); // MEquip_23019_Main
     if (a.lcDanse) for (const x of this.allies) fwd(this, x, a.lcDanse);
     if (a.lcVitUlt) for (const x of this.allies) fwd(this, x, a.lcVitUlt / (x.spd + a.lcVitUlt));
   }
@@ -1454,6 +1458,10 @@ export class Battle {
     if (attack && a.lcEnergieAtt && !a.lcEnergieAttFait) {
       this.gain(a, a.lcEnergieAtt);
       a.lcEnergieAttFait = true;
+    }
+    if (attack && a.lcVitAtt && a.lcVitAttN < a.lcVitAttMax) { // MEquip_23006_Main (OnAfterAttack) : un cumul par attaque
+      const cleV = `${this.nActions || 0}|${kind || ""}`;
+      if (a.lcVitAttCle !== cleV) { a.lcVitAttCle = cleV; a.lcVitAttN += 1; changerVit(a, a.lcVitAtt * a.vitBase); }
     }
     if (attack && owner.lcErosion) {
       // Juste de la patience : une cible touchée qui n'a pas d'Érosion la reçoit (DoT de foudre
@@ -2719,6 +2727,7 @@ export class Battle {
    */
   ultsPrets() {
     if (this.enUlts) return;
+    if (this.enc) for (const e of this.enc.champ || []) if (e.barriereArmee) this.enc.poserBarriere(e); // insérée avant tout ultime
     this.enUlts = true;
     for (const x of this.allies) {
       if (!x.alive || x.parti || x.mem || !KITS[x.name] || typeof KITS[x.name].ult !== "function") continue;
@@ -11710,6 +11719,7 @@ class Rencontre {
   nouvelleVague() {
     this.iVague += 1;
     if (this.iVague > 0) declencherRegles(this.s, "debutVague", null, apiRegles(this.s));
+    if (this.iVague > 0 && this.iVague < this.vagues.length && this.s.g.lcEnergieVague) for (const x of this.s.allies) if (x.alive && !x.mem && x.energy != null) x.energy += this.s.g.lcEnergieVague; // MEquip_23019_Sub2
     this.mortsVague = 0;
     if (this.mode === "chaos" && this.iVague > 0 && this.iVague < this.vagues.length) {
       this.avancerCycles(this.s.t);
@@ -11995,24 +12005,15 @@ class Rencontre {
     }
     const bar = e.bossData && e.bossData.barriere;
     if (bar) {
+      if (e.barriereArmee && e.barriereArmee !== this.cleAction()) this.poserBarriere(e);
       if (!e.barriere && !e.barriereFaite && e.hp - d <= e.max * bar.seuil) {
-        // Monster_W5_Fallen_00_LockHP : à PV ≤ seuil (PassiveSkill01[1] / PassiveSkill02[0] = 0,7), Skill05 / Skill07 posent
-        // Monster_W5_FallenPart_00_SpecialShield : un bouclier de 0,65 × PV max (PassiveSkill01[2] / PassiveSkill02[1]).
-        e.hp = e.max * bar.seuil;
-        e.barriere = e.max * bar.pool;
-        e.barriereMax = e.barriere;
-        e.barriereFaite = true;
-        e.barriereCharge = 0; // ChargeValue (Germes éliminés depuis la dernière action de Déséquilibre homéostasique)
-        e.barriereSomme = 0; // ChargeRatioSum (part du bouclier retirée par Déséquilibre homéostasique)
-        const ph = e.phase >= 2 ? bar.phase2 || bar : bar;
-        const vit = ph.vitDeseq || bar.vitDeseq;
-        if (vit) {
-          const dq = { jeton: true, nom: "Déséquilibre homéostasique", spd: vit, av: 10000 / vit, actif: () => e.alive && e.barriere > 0, agir: () => this.desequilibre(e, bar) };
-          e.deseq = dq;
-          this.jetons = this.jetons || [];
-          this.jetons.push(dq);
-        }
-        this.s.say(`${e.nom} : Barrière hémato-encéphalique`);
+        // Monster_W5_Fallen_00_LockHP : à PV ≤ seuil (PassiveSkill01[1] / PassiveSkill02[0] = 0,7), Skill05 / Skill07 sont insérées
+        // (TurnInsertAbility : à la fin de l'action en cours). D'ici là les PV baissent encore, jusqu'au plancher de
+        // Monster_W5_Fallen_00_HardLockHP (PassiveSkill01[6] / PassiveSkill02[6] = 0,3).
+        const retire = Math.max(0, e.hp - Math.max(e.max * (bar.plancher ?? bar.seuil), e.hp - d));
+        e.hp -= retire;
+        if (allie && this.s.has("aion")) e.dette = (e.dette || 0) + (DETTE_TAUX * retire) / e.max;
+        if (!e.barriereArmee) e.barriereArmee = this.cleAction();
         return;
       }
       if (e.barriere > 0) {
@@ -12047,6 +12048,29 @@ class Rencontre {
     if (e.hp <= 0) this.mort(e);
   }
 
+  /** Skill05 / Skill07 de Yabuli : pose Monster_W5_FallenPart_00_SpecialShield, bouclier de 0,65 × PV max
+   *  (PassiveSkill01[2] / PassiveSkill02[1]), et lève le plancher de PV. */
+  poserBarriere(e) {
+    e.barriereArmee = null;
+    const bar = e.bossData && e.bossData.barriere;
+    if (!bar || !e.alive || e.barriereFaite) return;
+    e.barriere = e.max * bar.pool;
+    e.barriereMax = e.barriere;
+    e.barriereFaite = true;
+    e.barriereCharge = 0; // ChargeValue (Germes éliminés depuis la dernière action de Déséquilibre homéostasique)
+    e.barriereSomme = 0; // ChargeRatioSum (part du bouclier retirée par Déséquilibre homéostasique)
+    const ph = e.phase >= 2 ? bar.phase2 || bar : bar;
+    const vit = ph.vitDeseq || bar.vitDeseq;
+    if (vit) {
+      const dq = { jeton: true, nom: "Déséquilibre homéostasique", spd: vit, av: 10000 / vit, actif: () => e.alive && e.barriere > 0, agir: () => this.desequilibre(e, bar) };
+      e.deseq = dq;
+      this.jetons = this.jetons || [];
+      this.jetons.push(dq);
+    }
+    if (ph.vitPlus && !e.barriereVit) { e.barriereVit = ph.vitPlus * (e.vitBase || e.spd); changerVit(e, e.barriereVit); } // Monster_W5_Fallen_00_SpeedUp
+    this.s.say(`${e.nom} : Barrière hémato-encéphalique`);
+  }
+
   /** Déséquilibre homéostasique (BattleEventAbility_Monster_W5_Fallen_00_BrokenEffect) : retire au bouclier
    *  0,65 × PV max × (a + b × ChargeValue) (a, b = PassiveSkill01[8], [7] en phase 1 ; PassiveSkill02[8], [7] en phase 2). */
   desequilibre(e, bar) {
@@ -12074,6 +12098,8 @@ class Rencontre {
     const ph = e.phase >= 2 ? bar.phase2 || bar : bar;
     const perte = e.max * ph.pertePv * Math.max(0, 1 - (e.barriereSomme || 0));
     e.hp = Math.max(1, e.hp - perte);
+    if (ph.retard) e.av += (ph.retard * 10000) / e.spd; // ModifyActionDelay (PassiveSkill02[4])
+    if (e.barriereVit) { changerVit(e, -e.barriereVit); e.barriereVit = 0; }
     this.s.say(`${e.nom} : barrière dissipée (−${Math.round(perte)} PV)`);
   }
 
@@ -12164,6 +12190,7 @@ class Rencontre {
       e.dette = dette;
       e.hp = e.max * (1 - dette);
       e.barriere = null;
+      e.barriereArmee = null;
       e.barriereFaite = false;
       e.broken = false;
       e.tough = e.toughMax;

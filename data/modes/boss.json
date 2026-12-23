@@ -6,7 +6,7 @@
    "source": "Config/ConfigCharacter/Monster/Monster_W5_Fallen_00_Config.json PhaseList[1].PhaseMaxHPRatio = PassiveSkill01[5] = 2 (MonsterSkillConfig 503401005) ; le wiki disait déjà +100 %."
   },
   "barriere": {
-   "seuil": 0.7,
+   "seuil": 0.7, "plancher": 0.3,
    "pool": 0.65,
    "reducHorsAllegresse": 0.75,
    "pertePv": 0.35,
@@ -17,7 +17,7 @@
    "phase2": {
     "vitDeseq": 40,
     "deseqBase": 0.025,
-    "deseqParCharge": 0.05,
+    "deseqParCharge": 0.05, "vitPlus": 0.5, "retard": 1,
     "pertePv": 0.35
    },
    "rupture": true,
@@ -25,7 +25,7 @@
   },
   "simule": "partiel",
   "aRelever": [
-   "Condition d'activation de MCommon_Monster_Floating_DamageReduceController (PassiveSkill04 [0,3 ; 0,2 ; 0,98 ; 1])",
+   "Réglé : MCommon_Monster_Floating_DamageReduceController (PassiveSkill04) n'est posé que par Monster_W5_Fallen_00_Main, réservé à la variante d'histoire 5034011 (CustomValueTags « Main ») : absent du Chaos et de l'Arbitrage",
    "VIT de Lysisgénèse et nombre de Germes par action (2 en phases 1 et 2 d'après SummonMonster)",
    "Mise à jour de ChargeRatioSum dans les cas intermédiaires de Déséquilibre homéostasique"
   ]

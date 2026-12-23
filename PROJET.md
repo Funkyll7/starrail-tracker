@@ -2056,11 +2056,17 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
   Relu et confirmé : PV des vagues (×5 / ×10 / ×43, `StageInfiniteWaveConfig`), 3 points de jauge par cible et par attaque.
   Achéron en Fiction (24 099 sur 48 graines, réel 30 120) : toute l'équipe, sans soigneur, tombe en vague 3. Test sans mort (PV × 100) : 26 964 ; les morts expliquent donc environ la moitié de l'écart, le reste vient des dégâts.
 
+### 1.124.0 — Yabuli et cônes (2026-12-23)
+- Yabuli (`Monster_W5_Fallen_00_LockHP` / `HardLockHP`, PassiveSkill01[6] et 02[6] = 0,3) : la barrière est insérée à la fin de l'action qui fait passer sous 70 % des PV ; d'ici là les PV descendent jusqu'à 30 %. Phase 2 : VIT +50 % sous barrière, action retardée de 100 % à la dissipation.
+- `MCommon_Monster_Floating_DamageReduceController` : posé seulement par `Monster_W5_Fallen_00_Main` (variante d'histoire 5034011, « Main »). Rien à appliquer au Chaos ni à l'Arbitrage.
+- Cônes (`EquipmemtAbility.json`) : 23006 (VIT +4,8 % par attaque, 3 cumuls, au lieu du total dès le départ), 23019 (1 PC à l'ultime si Rupture ≥ 150 %, +10 énergie à chaque vague), 23003 (DGT +30 % au prochain allié après la compétence).
+- Mesures F = 1 : voir `calage.json` `historique`. Aucun écart majeur résolu : Arbitrage II passe de 83 à 100 %, Chevalier de 821 à 804 AV.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
 - Phaénon : kit (KITS.phainon) à comparer aux tables du jeu (Cavalier III de l'Arbitrage, Mémoire du chaos).
-- Arbitrage : Joie suprême (Mécanoïde épéiste, BattleEvent 60061, valeurs de charge non résolues) ; Asat Pramad, Murata, Personnel bananacadémique ; Yabuli (contrôleur de réduction flottante 0,3 / 0,2 / 0,98 / 1, Lysisgénèse) ; Marteau et l'Enclume (bouclier posé sur soi) ; b-s10, b-autres, n-invocations, e-cav2 / e-cav3 / e-roi ; objectif F = 1 (1,5 aujourd'hui).
+- Arbitrage : Joie suprême (Mécanoïde épéiste, BattleEvent 60061, valeurs de charge non résolues) ; Asat Pramad, Murata, Personnel bananacadémique ; Yabuli (Lysisgénèse ; la réduction flottante ne concerne que la variante d'histoire 5034011) ; Marteau et l'Enclume (bouclier posé sur soi) ; b-s10, b-autres, n-invocations, e-cav2 / e-cav3 / e-roi ; objectif F = 1 (1,5 aujourd'hui).
 - Fiction pure : déficit de DGT restant (F = 2,3), saison précédente 2027, capacités propres des ennemis.
 - Tout ce qui restera « approche » après les passes Mémoire du chaos et Fantômes.
 - Relevés de l'agent (2026-12-17), à implémenter :

@@ -94,7 +94,7 @@ export const CONES = [
   {
     id: "psim", voie: "Harmonie", r: 5, nom: "Past Self in Mirror", fr: "Reflet du passé", motif: /past self|reflet du passe/,
     base: { hp: 1058, atk: 529, def: 529 }, stats: { brk: [60, 70, 80, 90, 100] },
-    effets: [{ t: "dmgEquipeSurUlt", v: [0.24, 0.28, 0.32, 0.36, 0.4], tours: 3 }, { t: "energieEquipeDebut", v: [10, 12.5, 15, 17.5, 20] }],
+    effets: [{ t: "dmgEquipeSurUlt", v: [0.24, 0.28, 0.32, 0.36, 0.4], tours: 3 }, { t: "energieEquipeDebut", v: [10, 12.5, 15, 17.5, 20] }, { t: "energieVague", v: [10, 12.5, 15, 17.5, 20] }, { t: "pcUltRupture", v: [1.5, 1.5, 1.5, 1.5, 1.5] }],
     texte: "Rupture +60–100 % ; ultime : équipe +24–40 % DGT 3 tours ; +10–20 énergie à tous au départ",
   },
   {
@@ -254,6 +254,15 @@ if (t23047) {
   t23047.effets = t23047.effets.map(({ equipe, ...e }) => ({ ...e, t: { vulnDot: "envoutement", spdPct: "envoutementVit" }[e.t] || e.t }));
   t23047.approx = "la VIT est donnée dès qu’un allié attaque, sans vérifier que la cible est envoûtée";
 }
+/* Juste de la patience (Kafka) : la VIT monte d'un cumul après chaque attaque (3 max), pas dès le départ (MEquip_23006_Main). */
+const t23006 = CONES.find((c) => c.idJeu === "23006");
+if (t23006) {
+  t23006.effets = t23006.effets.map((e) => (e.t === "spdPct" ? { ...e, t: "vitParAttaque", v: e.v.map((x) => x / 3), max: 3 } : e));
+  t23006.approx = undefined;
+}
+/* Le combat n'est pas terminé : après la compétence du porteur, DGT + au prochain allié à agir, 1 tour (MEquip_23003_Sub). */
+const t23003 = CONES.find((c) => c.idJeu === "23003");
+if (t23003 && !(t23003.effets || []).some((e) => e.t === "dmgAllieSuivant")) t23003.effets = [...(t23003.effets || []), { t: "dmgAllieSuivant", v: [0.3, 0.35, 0.4, 0.45, 0.5] }];
 /* Lumières nocturnes (Robin) : recharge par attaque alliée (5 cumuls, perdus à l'ultime) ; ATQ et DGT d'équipe posés par l'ultime. */
 const t23026 = CONES.find((c) => c.idJeu === "23026");
 if (t23026) {
