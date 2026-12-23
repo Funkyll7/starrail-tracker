@@ -1,10 +1,17 @@
 {
-  "version": "1.133.0",
+  "version": "1.134.0",
   "date": "2026-12-23",
   "notes": [
-    "Soins de Gallagher par ennemi touché, Rockeur rebelle au Moment d'Aha"
+    "Auto-combat : ultimes lancés dans l'ordre de priorité du jeu, ultimes de soin gardés jusqu'à 50 % de PV ; effets de mort restants"
   ],
   "historique": [
+    {
+      "version": "1.134.0",
+      "date": "2026-12-23",
+      "notes": [
+        "Auto-combat : ultimes lancés dans l'ordre de priorité du jeu, ultimes de soin gardés jusqu'à 50 % de PV ; effets de mort restants"
+      ]
+    },
     {
       "version": "1.133.0",
       "date": "2026-12-23",

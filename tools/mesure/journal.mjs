@@ -1,4 +1,4 @@
-// Journal d'un combat : node tools/mesure/journal.mjs <mode> <saison> <niveau : id, étage ou rang -1> <moitié 0..2> '["perso",…]' [facteur] ; GREP=motif MAX=lignes DIFF=stellaire
+// Journal d'un combat : node tools/mesure/journal.mjs <mode> <saison> <niveau : id, étage ou rang -1> <moitié 0..2> '["perso",…]' [facteur] ; Arbitrage : donner l'id du niveau (le dernier, -1, est le Roi) ; GREP=motif MAX=lignes DIFF=stellaire
 import { readFileSync } from "node:fs";
 import { lireCompte, R } from "./compte.mjs";
 import { definirGlobaux } from "../../assets/js/domain/sim/battle.js";

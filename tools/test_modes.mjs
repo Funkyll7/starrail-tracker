@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser } from "../assets/js/domain/sim/modes.js";
-import { dotPersoDe, passeEtat, explosionDe, armureGuerreDe } from "../assets/js/domain/sim/battle.js";
+import { dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
@@ -76,5 +76,12 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(!explosionDe(ennemi("Lectueuse"), DATA.capacites), "Lectueuse : pas d'explosion au coup fatal");
   const g = armureGuerreDe(enc, ennemi("Hoplite de la fureur divine"));
   verif(g && [g.max, g.retard, g.reduc, g.apres, g.energie, g.dgt].join() === "3,0.3,0.1,0.1,0.06,0.3", "Hoplite : Armure de guerre à 3 cumuls, 30 % des PV max à la destruction");
+}
+{
+  // Auto-combat : ordre des ultimes (AIUltraSkillPriority) et ultimes de soin gardés jusqu'à 50 % de PV (Ultra_*_TeamHPCheck).
+  const o = ["acheron", "robin", "tribbie", "kafka", "hysilens"].sort((a, b) => PRIO_ULT[b] - PRIO_ULT[a]);
+  verif(o.join() === "tribbie,robin,hysilens,kafka,acheron", `Ordre des ultimes : ${o.join(" > ")}`);
+  const s = (hp) => ({ enc: {}, has: () => false, allies: [{ alive: true, hp, over: 0, max: 100 }] });
+  verif(ultSoinRetenu(s(51), { name: "gallagher" }) && !ultSoinRetenu(s(50), { name: "gallagher" }), "Gallagher : ultime gardé au-dessus de 50 % de PV");
 }
 if (ko) process.exit(1);

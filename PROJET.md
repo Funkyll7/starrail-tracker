@@ -2115,6 +2115,13 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - Garde-fou (1.132.0) : la chute de 26 points du Chevalier à la 1re Rupture vient des ultimes de Hysilens et Kafka, pas de la Lance (0,5 point).
 - Chaos 1036, Kafka : 3 cycles quand personne ne tombe, 4 en médiane (réel 2, peut-être un meilleur essai).
 
+### 1.134.0 — Auto-combat : ordre et retenue des ultimes (2026-12-23)
+- **Ordre des ultimes** quand plusieurs sont prêts : `AIUltraSkillPriority` (`Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar`), paliers confirmés par la page « Auto-Battle » du wiki (Tribbie, Aha, Cyrène > `OnlyBuff` > `DamageAndBuff` > `DamageBeforeHeal` > `AddHP` > `DamageAfterHeal` > le reste ; puis ordre de l'équipe). Avant : ordre de l'équipe seul.
+- **Ultimes de soin** (Natasha, Bailu, Lynx, Gallagher) : gardés tant qu'aucun allié n'est à 50 % de PV ou moins (`Ultra_*_TeamHPCheck`) ; Gallagher les lance tout de suite avec un buff de super rupture.
+- **Gallagher** : soin à 50 % de PV (60 % avant), pas sur lui-même (poids × 0,1), après l'ATQ renforcée sur une cible en Ivresse.
+- **Effets de mort** : Limier doré, Chien-bulle, Masque de l'absence de pensée, Distributeur de chance, « L'Honneur » (pas la variante du Chevalier, sans bonus au tueur) ; Bouclier vaincu du Chevalier : 10 % des PV max à l'équipe, 2 tours. Approches : Saignement du Chien-bulle et Éperon de l'Alchimiste non simulés.
+- **Achéron** : une explosion ennemie qui pose un malus donne 1 Rêve flétri (`MAvatar_Acheron_00_PassiveUltra`).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17

@@ -298,6 +298,11 @@
    "mode": "chaos",
    "constat": "1.133.0 (soin de l'Ivresse de Gallagher par ennemi touché ; Rockeur rebelle au Moment d'Aha), F = 1, nœud 1036 : Kafka 4 (3-9), 92 % de victoires sur 12 graines ; sur 24 graines, 3 cycles les 3 fois où personne ne tombe, 4 en général quand un allié tombe vers 100-133 AV. Autres modes inchangés.",
    "reste": "Un allié tombe dans la plupart des graines ; score réel (2) probablement un meilleur essai : à confirmer."
+  },
+  {
+   "date": "2026-12-23",
+   "mode": "tous",
+   "constat": "1.134.0 (ordre des ultimes et ultimes de soin de l'auto-combat, IA de Gallagher, effets de mort restants, Rêve flétri sur les explosions), F = 1 : Kafka au Chaos 3 cycles (3-4), 100 % de victoires (4 (3-9), 92 % avant ; réel 2) ; Chevalier 1 146 AV, 2 852 points (100 graines ; réel 1 291, 2 709) ; Fiction 86 491 (réel 91 640 ; Castorice 19 296, Achéron 27 195, Louve 40 000) ; Arbitrage II 89 % (300 graines), III 0 % (12 graines), Roi 0 cycle ; Ombre 3 813 / 2 654 / 2 603."
   }
  ],
  "runsReelles": [

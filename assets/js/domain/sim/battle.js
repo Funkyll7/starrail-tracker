@@ -1203,6 +1203,7 @@ export class Battle {
     }
     if ((a.name === "nocterna" || a.name === "nox") && ((a.mem ? a.owner : a).buffs.nocCd || 0) > 0) cd += (T(a.mem ? a.owner : a, 1) ? PJ(a.mem ? a.owner : a, "a2.cd", 0.15) : 0) + ((a.mem ? a.owner : a).buffs.nocTalent > 0 ? PJ(a.mem ? a.owner : a, "talent.valeur", nv(a.mem ? a.owner : a, 0.6, "Talent")) : 0);
     if ((a.buffs && a.buffs.livre > 0)) dmg += a.livreDgt || 0; // Philosophe éliminé
+    if (a.buffs && a.buffs.honneurMort > 0) dmg += a.honneurV || 0; // « L'Honneur » vaincue
     if (this.has("cyrene")) {
       dmg += PJ(this.get("cyrene"), "talent.valeur", nv(this.get("cyrene"), 0.2, "Talent")); // niveau du talent : 22 % à E3 (AvatarSkillConfig 141504 niveau 12 : 0,22)
       if (this.get("cyrene").spd >= PJ(this.get("cyrene"), "a6.seuil", 180) && T(this.get("cyrene"), 3)) dmg += PJ(this.get("cyrene"), "a6.valeur", 0.2); // trace « Causalité dans la trichotomie »
@@ -2628,6 +2629,7 @@ export class Battle {
         if (k === "avE4") { u.df -= u.avE4Df || 0; u.avE4Df = 0; } // fin de la DÉF +40 % de l'E4 d'Aventurine
         if (k === "fxVit") changerVit(u, -0.08 * u.vitBase); // texte du jeu : VIT +8 % de l'E4 pendant 2 tours de Feixiao (retirée à l'expiration)
         if (k === "xyE4") { u.brk -= PJ(u, "e4.valeur", 0.4); u.dmg -= u.xyE4Dmg || 0; u.xyE4Dmg = 0; } // fin de l'E4 de Xueyi
+        if (k === "statueB") u.shield = Math.max(0, (u.shield || 0) - (u.statueBv || 0));
         if (k === "m7pBouclier") u.shield = Math.max(0, (u.shield || 0) - (u.m7pSh || 0));
         if (k === "m7pBouclierE2") u.shield = Math.max(0, (u.shield || 0) - (u.m7pSh2 || 0));
         if (k === "claraTech") u.aggroLc = (u.aggroLc || 0) - (u.claraTechAggro || 0); // fin de la technique de Clara
@@ -2747,7 +2749,8 @@ export class Battle {
     if (this.enUlts) return;
     if (this.enc) for (const e of this.enc.champ || []) if (e.barriereArmee) this.enc.poserBarriere(e); // insérée avant tout ultime
     this.enUlts = true;
-    for (const x of this.allies) {
+    const ordre = this.enc ? this.allies.map((x, i) => [x, i]).sort((p, q) => (PRIO_ULT[q[0].name] || 1) - (PRIO_ULT[p[0].name] || 1) || p[1] - q[1]).map((p) => p[0]) : this.allies;
+    for (const x of ordre) {
       if (!x.alive || x.parti || x.mem || !KITS[x.name] || typeof KITS[x.name].ult !== "function") continue;
       if (x.name === "sw999") {
         // Ultime au Score caché (60) : à tout moment, puis avance de 100 % (elle rejoue tout de suite).
@@ -3610,8 +3613,33 @@ KITS.ruanmei = {
 };
 
 /* --- Gallagher (E1 énergie de départ, E4 Ivresse +1 tour, E6 effet et efficacité de Rupture +20 %) --- */
+/**
+ * Ordre des ultimes en auto-combat quand plusieurs sont prêts : AIUltraSkillPriority des Avatar_*_ComplexSkillAI, dans l'ordre des paliers
+ * de la page « Auto-Battle » du wiki (7 : sans étiquette ou ChargeAllOtherSP ; 6 : OnlyBuff ; 5 : DamageAndBuff ; 4 : DamageBeforeHeal ;
+ * 3 : AddHP ; 2 : DamageAfterHeal ; 1 : le reste). À palier égal : ordre de l'équipe, de gauche à droite.
+ */
+const PRIO_ULT = {};
+for (const [n, noms] of Object.entries({
+  7: "tribbie aion cyrene",
+  6: "asta bronya castorice gepard hanya clara march7p mcpreserv robin ruanmei sparkle topaz perle yunli bladem luciole sw999",
+  5: "avw aventurine boothill jiaoqiu anaxa danhengpt rin cerydra gallagher lingsha luka luocha march sampo silverwolf welt blackswan hysilens pela yukong mcelation",
+  4: "evanescia gilgamesh argenti ashveil jingyuan theherta arlan cipher dhil herta jingliu mydei mcdestru qingque sparxie himeko jade kafka blade xueyi",
+  3: "bailu lynx natasha serval hyacine",
+  2: "rappa acheron archer danheng ratio nocterna fuxuan guinaifen himekonova hook misha moze seele sushang yanqing feixiao rmc saber aglaea fugue",
+})) for (const x of noms.split(" ")) PRIO_ULT[x] = Number(n);
+
+/**
+ * Ultimes de soin (Natasha, Bailu, Lynx, Gallagher : Ultra_*_TeamHPCheck) : gardés jusqu'à ce qu'un allié soit à 50 % de ses PV ou moins.
+ * Exception du jeu pour Gallagher : lancé tout de suite si l'équipe a un buff de super rupture (STAT_SuperBreakBuff).
+ */
+function ultSoinRetenu(s, a) {
+  if (!s.enc) return false;
+  if (a.name === "gallagher" && ((a.superRupture || 0) > 0 || s.has("fugue") || s.has("mcharmo"))) return false;
+  return !s.allies.some((x) => x.alive && !x.parti && x.hp - (x.over || 0) <= 0.5 * x.max);
+}
+
 function galUlt(s, a, free = false) {
-  if (free || a.energy >= a.ecost) {
+  if (free || (a.energy >= a.ecost && !ultSoinRetenu(s, a))) {
     if (!free) a.energy = 5;
     s.g.besot = PJ(a, "ult.duree", E(a, 4) ? 3 : 2);
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 1.5, "Ultra")), "fire", AOE(20), { kind: "ult" });
@@ -3634,8 +3662,16 @@ KITS.gallagher = {
   turn(s, a) {
     galUlt(s, a);
     const excedent = soinExcedent(s);
-    const low = excedent || plusBas(s);
-    if ((excedent || (low.hp - low.over) / low.max < 0.6 || low.over > 0) && (excedent || s.peutPC(reserveSoin(low)))) {
+    let low = excedent || plusBas(s);
+    let soigne = excedent || (low.hp - low.over) / low.max < 0.6 || low.over > 0;
+    if (s.enc && !excedent) {
+      // Base_Gallagher_SingleHeal : allié à 50 % de PV ou moins, le plus blessé d'abord ; poids ×0,1 sur lui-même (l'attaque l'emporte alors).
+      const r = (x) => (x.hp - (x.over || 0)) / x.max;
+      low = s.allies.filter((x) => x.alive && !x.parti && x !== a && r(x) <= 0.5).sort((p, q) => r(p) - r(q))[0];
+      // ATQ normale renforcée sur une cible en Ivresse : 500 × 2 avec la trace A6 (Gallagher_Common_FindDebuff_Skill11), devant le soin (500 à 600).
+      soigne = !!low && !(a.fouet && s.g.besot > 0 && T(a, 3));
+    }
+    if (soigne && (excedent || s.peutPC(reserveSoin(low)))) {
       s.depensePC();
       s.heal(low, PJ(a, "comp.valeur", nv(a, 1600, "BPSkill")) * (1 + a.healB));
       s.cibler(a, [low], true);
@@ -3950,6 +3986,7 @@ function achUlt(s, a, free = false) {
     tribbieFua(s, a);
     delete a.buffs.ult; // texte du jeu : RÉS −20 % seulement jusqu'à la fin de l'ultime (E6 : normale/compétence via commeUlt)
     if (a.chemin) { a.stacks = Math.min(9, a.stacks + a.chemin); a.chemin = 0; } // Chemin de la réalisation : autant de Rêves flétris que de cumuls, puis l'effet disparaît
+    if (a.reveApres) { gagneReve(a, a.reveApres); a.reveApres = 0; }
     s.say("Acheron ultime");
   }
 }
@@ -5235,7 +5272,7 @@ function bailuSoin(s, a, x, k, plat, f = 1) {
   s.cibler(a, [x], true);
 }
 function bailuUlt(s, a, free = false) {
-  if (free || a.energy >= a.ecost) {
+  if (free || (a.energy >= a.ecost && !ultSoinRetenu(s, a))) {
     if (!free) a.energy = PJ(a, "ult.energie", 5);
     for (const x of s.allies) {
       bailuSoin(s, a, x, PJ(a, "ult.valeur", nv(a, 0.135, "Ultra")), PJ(a, "ult.valeur2", nv(a, 360, "Ultra")));
@@ -5469,7 +5506,7 @@ function natSoin(s, a, x, k, plat) {
   s.cibler(a, [x], true);
 }
 function natUlt(s, a, free = false) {
-  if (free || a.energy >= a.ecost) {
+  if (free || (a.energy >= a.ecost && !ultSoinRetenu(s, a))) {
     if (!free) a.energy = PJ(a, "ult.energie", 5);
     for (const x of s.allies) {
       if (E(a, 2) && (x.hp - x.over) / x.max <= 0.3) x.hot = { src: a, k: PJ(a, "e2.valeur", 0.06), plat: PJ(a, "e2.valeur2", 160), tours: PJ(a, "e2.duree", 1) };
@@ -5815,7 +5852,7 @@ function lynxHot(s, a, x) {
   };
 }
 function lynxUlt(s, a, free = false) {
-  if (free || a.energy >= a.ecost) {
+  if (free || (a.energy >= a.ecost && !ultSoinRetenu(s, a))) {
     if (!free) a.energy = PJ(a, "ult.energie", 5);
     for (const x of s.allies) {
       lynxSoin(s, a, x, PJ(a, "ult.valeur", nv(a, 0.135, "Ultra")), PJ(a, "ult.valeur2", nv(a, 360, "Ultra")));
@@ -12095,10 +12132,15 @@ class Rencontre {
     this.explose = true; // tué par un ennemi : pas d'énergie pour l'équipe
     while (this.aExploser.length) {
       const { e, x, cibles } = this.aExploser.shift();
+      let pose = false; // malus posé par cette explosion
       for (const c of cibles) {
         if (!c.alive || !this.champ.includes(c)) continue;
-        explosionFrappe(this, e, c, x);
+        if (explosionFrappe(this, e, c, x)) pose = true;
       }
+      // Achéron (MAvatar_Acheron_00_PassiveUltra, OnListenInsertAbilityStart sans filtre d'équipe) : une capacité insérée, même
+      // ennemie, qui pose un malus sur un ennemi donne 1 Rêve flétri ; l'explosion se joue après l'ultime en cours.
+      const ac = pose && this.s.get("acheron");
+      if (ac && ac.alive) { if (ac.buffs.ult) ac.reveApres = (ac.reveApres || 0) + 1; else gagneReve(ac, 1); }
     }
     this.explose = false;
   }
@@ -12283,6 +12325,7 @@ class Rencontre {
     this.preparerExplosion(e);
     philosopheMort(this, e);
     panacheMort(this, e);
+    effetsMort(this, e);
     if (!e.zandar) zandarElimination(this.s);
     // Règle du jeu : le perso qui élimine un ennemi régénère 10 points d'énergie (Avatar_Common_Ability : Local_SPAdd, MDF_AddValue = 10).
     // Fiction pure : BattleEvent 31001, Local_SPAdd_Modify remplace cette valeur par 5 (même modificateur, Stacking « Replace »).
@@ -12509,6 +12552,7 @@ function noterSource(x, d, s, e, partBoss = 0) {
 
 function encCoup(s, x) {
   const e = s.enc.slot(x.tgt);
+  s.enc.kindCoup = x.kind || null; // type d'attaque du coup fatal (Distributeur de chance)
   const r = encCoup0(s, x);
   if (e && x.attack) armureGuerreTouchee(s, e, x);
   if (e && x.ela && ratDe(s.enc, e)) e.rat = null; // OnAfterBeingHitAll : comidégât subi, Malédiction du savoir levée
@@ -12740,6 +12784,15 @@ function chevStatueMorte(enc, st) {
   if (nbVivants(enc) === 1) st.invocateur.inselectable = false; // Skill09_IF_BOSS_Modifier, OnListenCharacterDie : seul en jeu → de nouveau sélectionnable
   enc.cible = null;
   if (st.nom === ch.cfg.statues.lance) chevLanceMort(enc, st, ch.cfg.lanceMort);
+  if (st.nom === ch.cfg.statues.bouclier) {
+    // Monster_W2_ArgentiTotem_02_IF_SkillP01_Phase01 : bouclier de 10 % des PV max (302104202) à toute l'équipe, 2 tours.
+    for (const a of enc.s.allies) if (a.alive && !a.parti) {
+      a.shield = Math.max(0, (a.shield || 0) - ((a.buffs.statueB || 0) > 0 ? a.statueBv || 0 : 0));
+      a.statueBv = 0.1 * a.max;
+      a.shield += a.statueBv;
+      a.buffs.statueB = 2;
+    }
+  }
 }
 
 /** Lectueuse, « Malédiction du savoir » [DGT infligés, DGT subis en moins, seuil de Panache] : MMonster_W5_JK_00_Power, posé dès l'arrivée. */
@@ -12770,6 +12823,46 @@ function panacheMort(enc, e) {
   }
 }
 
+/**
+ * Autres effets au coup fatal, lus dans Config/ConfigAbility/Monster :
+ *  - Limier doré (W2_Beast01_00) : SetActionDelay 0 sur @CasterAdjoinEntity ; Chien-bulle (W2_Beast01_03) : VIT +params[1] des voisins, params[0] tours ;
+ *  - Masque de l'absence de pensée (XP_Minion03_00) : énergie à toute l'équipe ;
+ *  - Distributeur de chance (W1_Mecha01_02) : ATQ normale ou DoT → PC ; compétence, suivi ou mnémesprit → énergie ; ultime → les deux ;
+ *  - « L'Honneur » (W2_ArgentiTotem_01) : DGT du tueur +params[0] par cumul pendant params[3] tours (Âme libérée non suivie : 1 cumul).
+ * Non simulés : Saignement du Chien-bulle, Éperon du tonnerre de l'Alchimiste.
+ */
+function effetsMort(enc, e) {
+  const s = enc.s;
+  const CAP = enc.cfg.capacites || {};
+  const caps = (e.d.competences || []).map((id) => CAP[id]).filter(Boolean);
+  const cap = (nom) => caps.find((c) => c.nom === nom);
+  const i = enc.champ.indexOf(e);
+  const voisins = () => [enc.champ[i - 1], enc.champ[i + 1]].filter((x) => x && x.alive && x !== e && !x.intouchable);
+  const energie = (v) => { for (const a of s.allies) if (a.alive && !a.mem && a.energy !== null && a.energy !== undefined) s.gain(a, v); };
+  if (cap("Hallali")) for (const x of voisins()) if (!x.broken) x.av = 0;
+  const h = cap("Hyperglycémie");
+  if (h) for (const x of voisins()) {
+    if (!((x.buffs.sucre || 0) > 0)) { x.sucreV = h.params[1] * x.vitBase; changerVit(x, x.sucreV); }
+    x.buffs.sucre = h.params[0];
+  }
+  const m = cap("Explosion d'énergie");
+  if (m) energie(m.params[0]);
+  const k = enc.explose ? null : enc.kindCoup;
+  const pioche = cap("Mauvaise pioche"), gain = cap("Joli gain"), jackpot = cap("Jackpot !");
+  if (pioche && gain && jackpot && k) {
+    if (k === "ult") { s.gagnePC(jackpot.params[0]); energie(jackpot.params[1]); }
+    else if (k === "basic" || k === "dot") s.gagnePC(pioche.params[0]);
+    else energie(gain.params[0]);
+  }
+  const p = cap("Pierre de fondation effondrée");
+  const a = s.dernierAttaquant;
+  // Variante « _IF » (3021022, statues du Chevalier) : SkillP01 n'y pose aucun bonus au tueur (IF_SkillP01_Phase01 : MMonster_W2_Argenti_00_IF_Power_Trigger seul).
+  if (p && e.d.id !== 3021022 && !(e.invocateur && e.invocateur.chev) && !enc.explose && a && a.alive && s.allies.includes(a)) {
+    a.honneurV = p.params[0] * ((a.buffs.honneurMort || 0) > 0 ? Math.round((a.honneurV || 0) / p.params[0]) + p.params[1] : p.params[1]);
+    a.buffs.honneurMort = p.params[3];
+  }
+}
+
 /** Philosophe de la fureur divine, « Flamme de vie éternelle » [VIT, DGT, tours] : BookKillerListener (OnBeforeDying) renforce l'allié qui l'élimine. */
 function philosopheMort(enc, e) {
   if (enc.explose) return;
@@ -12796,6 +12889,7 @@ const EXPLOSIONS = {
   "Élégie de l'entomon": { elem: "wind", rob: 5, vuln: [2, 3, 1], max: 4 },
   "Éloge de la décomposition": { elem: "quantum", rob: 5, vuln: [2, 3, 1], max: 4 },
   "Tel est le destin des bulles": { elem: "quantum", rob: 1, adj: true },
+  Hyperglycémie: { elem: "phys", part: 5, robFixe: 30, adj: true }, // Chien-bulle (Monster_W2_Beast01_03_Skill02) : StanceValue 30 ; VIT dans effetsMort
   "Chaînes de destruction": { elem: "fire", rob: 1, adj: true },
 };
 export function explosionDe(e, CAP) {
@@ -12805,7 +12899,7 @@ export function explosionDe(e, CAP) {
   for (const id of e.d.competences || []) {
     const c = CAP[id];
     const m = c && EXPLOSIONS[c.nom];
-    if (m && c.params && c.params[0] > 0) { e.explosion = { ...m, id, nom: c.nom, part: c.params[0], p: c.params, robV: c.params[m.rob] || 0 }; break; }
+    if (m && c.params && c.params[0] > 0) { e.explosion = { ...m, id, nom: c.nom, part: c.params[m.part || 0], p: c.params, robV: m.robFixe || c.params[m.rob] || 0 }; break; }
   }
   return e.explosion;
 }
@@ -12826,7 +12920,9 @@ function explosionFrappe(enc, src, e, x) {
   if (m && enc.s.rand() < (x.p[m[2]] || 0) * (1 - (e.resEff || 0))) {
     if (x.def) e.defBas = { v: x.p[m[0]], t: x.p[m[1]] };
     else e.vulnMort = { v: x.p[m[0]], t: x.p[m[1]], n: Math.min(x.p[x.max] || 1, ((e.vulnMort && e.vulnMort.n) || 0) + 1) };
+    return true;
   }
+  return false;
 }
 
 /** Amour du destin fatal (ArgentiTotem_00_IF_SkillP01) : la Lance vaincue frappe @AllTeammate, donc le Chevalier et les autres statues. */
@@ -13180,7 +13276,7 @@ function tourEnnemi0(s, e, CAP) {
     s.say(`${e.nom} gelé : tour perdu`);
     return;
   }
-  for (const k of Object.keys(e.buffs)) if (--e.buffs[k] <= 0) delete e.buffs[k];
+  for (const k of Object.keys(e.buffs)) if (--e.buffs[k] <= 0) { delete e.buffs[k]; if (k === "sucre") changerVit(e, -(e.sucreV || 0)); }
   if (enc.pa) {
     if (e.enrage) { e.spd = e.vitBase * (e.folieMult || 1); e.enrage = 0; } // Enrager : cumuls dissipés au début du tour
     e.perfection = 0;
@@ -14229,7 +14325,7 @@ function runRencontre(s, CAP, limiteAV) {
   return { av: s.t, cycles: enc.cycle(Math.max(0.001, s.t)), vaincu: enc.finie, morts: enc.morts, ko, progres, points: enc.pointsVague.reduce((t, v) => t + (v || 0), 0) };
 }
 
-export { Ennemi, Rencontre, runRencontre, definirGlobaux, dotPersoDe };
+export { Ennemi, Rencontre, runRencontre, definirGlobaux, dotPersoDe, PRIO_ULT, ultSoinRetenu };
 
 
 /* ------------------------------------------------------------------------------------------
