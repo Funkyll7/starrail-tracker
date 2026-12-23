@@ -47,9 +47,9 @@
    "groupe": "Passifs et phases",
    "titre": "Fracture amère",
    "jeu": "« Fracture amère » (SkillP01, phase 1, recharge 1, délai initial 1) — Lorsqu'une autre unité de son équipe est vaincue, cette unité agit immédiatement et utilise Flammes de la vengeance une fois. Lorsque plusieurs Haches corrodées de la Marée noire se trouvent sur le champ de bataille, le talent Fracture amère ne s'active qu'une seule fois. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Lorsqu'une autre unité de son équipe est vaincue, cette unité agit immédiatement et utilise Flammes de la vengeance une fois. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque plusieurs Haches corrodées de la Marée noire se trouvent sur le champ de bataille, le talent Fracture amère ne s'active qu'une seule fois. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
+   "sim": "Encounter.armerVengeance() : une seule Hache au hasard, ni en Rupture ni contrôlée, action immédiate avec Flammes de la vengeance ; annulé par la Rupture.",
+   "statut": "exact",
+   "note": "2026-12-23 (1.123.0) : lu dans Monster_W2_Valkyrie01_02_Ability.json.",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)"
   }
  ],

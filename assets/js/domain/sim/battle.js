@@ -9903,6 +9903,11 @@ function lcFinTour(s, u) {
     }
     if (u.lastSkill) u.lcOmbrePret = true;
   }
+  // Délire (Fiction pure) : +1 Panache après toute compétence, même sans attaque (…_2210_plus2_sub2, OnAfterSkillUse) ; les attaques l'ont déjà donné.
+  if (s.enc && s.enc.cfg.fever && s.enc.cfg.fever.buff === "delire") {
+    if (u.lastSkill && !u.mem && !u.feverComp) gainPanache(s, 1);
+    u.feverComp = false;
+  }
   // Nous nous reverrons : après l'ATQ normale ou la compétence, x % ATQ sur un ennemi attaqué au hasard.
   if (u.lcRevoir && (u.lastBasic || u.lastSkill)) s.hit(u, u.atk * u.lcRevoir, u.elem, [[cibleAuHasard(s), 1, 0]], { kind: "other", attack: false });
   // Le froid raccourci par la chaleur : ATQ normale ou compétence → soin de x % des PV max à tous.
@@ -12119,7 +12124,26 @@ class Rencontre {
     return `${this.s.t}|${a ? a.name : ""}`;
   }
 
+  /**
+   * Hache corrodée, « Fracture amère » (MMonster_W2_Valkyrie01_02_SkillP01) : quand un autre ennemi meurt, UNE Hache au hasard (ni en Rupture
+   * ni contrôlée) prend son tour aussitôt (SetActionDelay 0) et y utilise Flammes de la vengeance (AIFlag = 2). Aucune autre tant qu'elle n'a pas
+   * agi ; Rupture ou contrôle annulent (AbortRevenge). Les morts de la vague précédente ne comptent pas pour la nouvelle vague.
+   */
+  armerVengeance(mort) {
+    if (this.champ.some((x) => x.alive && x.vengeArme)) return;
+    const l = this.champ.filter((x) => x.alive && x !== mort && x.vengeance && !x.broken && !(x.gel > 0) && !(x.prison > 0));
+    if (!l.length) return;
+    const x = l.length > 1 ? this.s.choice(l) : l[0];
+    const base = this.cfg.ia && x.d.ia && this.cfg.ia[x.d.ia];
+    if (!base) return;
+    if (!x.iaEtat) x.iaEtat = creerEtatIA(preparerIA(base));
+    x.iaEtat.vars.AIFlag = 2;
+    x.vengeArme = true;
+    x.av = 0;
+  }
+
   mort(e) {
+    const vague0 = this.iVague;
     if (e.vorace && !e.etatVorace && e.phase >= e.phases) {
       // Premier coup fatal d'un ennemi corrompu : il revient avec des PV max ajustés.
       e.etatVorace = true;
@@ -12251,8 +12275,7 @@ class Rencontre {
       this.file = [];
     }
     this.champ = this.champ.filter((x) => x.alive);
-    // « Lorsqu'une autre unité de son équipe est vaincue, cette unité agit immédiatement ».
-    for (const x of this.champ) if (x.alive && x.vengeance && x !== e) iaEnnemi(this.s, x, this.cfg.capacites || {});
+    if (this.iVague === vague0) this.armerVengeance(e);
     if (this.mode === "fiction" && this.file.length === 0 && this.lie && this.lie.alive) {
       // Renforts continus : la liste de la vague recommence.
       this.file = this.vagues[this.iVague].filter((d) => !RANGS_ELITE.has((d.d || d).rang)).map((d) => this.creer(d));
@@ -13137,6 +13160,7 @@ function etatsIAPhase(e) {
   for (const [nom, r] of Object.entries(ETATS_IA)) if (r.phase === e.iaPhaseVue && etatDe(e, nom)) m.add(nom);
 }
 function etatsIARupture(e) {
+  if (e.vengeArme) { e.vengeArme = false; if (e.iaEtat) e.iaEtat.vars.AIFlag = 1; } // Hache corrodée : AbortRevenge
   e.omRetire = false;
   regardFin(e);
   if (!e.iaMods) return;
@@ -13194,6 +13218,7 @@ function zandarElimination(s) {
 }
 
 function iaDuJeu(s, e, CAP) {
+  e.vengeArme = false; // la Hache corrodée agit : une autre pourra être armée
   if (e.zandar && zandarForme(s, e, CAP)) return true; // Solution jouée : c'est son action
   const base = s.enc.cfg.ia && e.d.ia && s.enc.cfg.ia[e.d.ia];
   if (!base || e.canal || (e.bossData && e.bossData.folie)) return false;
@@ -14155,7 +14180,7 @@ function feverAttaque(s, a, kind, targets) {
   const fan = bf === "fan" && a.mem;
   const delire = bf === "delire" && !a.mem && (kind === "basic" || kind === "skill");
   if (fan) gainPanache(s, 2);
-  else if (delire) gainPanache(s, 1);
+  else if (delire) { gainPanache(s, 1); a.feverComp = true; }
   // Texte court des bénédictions du jeu (MazeBuff 3031354 / 3031366, ParamList[2] = 3) : « pour chaque cible
   // ennemie touchée, l'escouade accumule 3 points de valeur de combat supplémentaires » (une fois par ennemi et par attaque).
   if ((fan || delire) && targets) {

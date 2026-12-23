@@ -115,7 +115,7 @@
    "jeu": "« Après qu'une cible alliée utilise son ATQ normale ou sa compétence, obtient 1 point de Panache. Pendant la Ferveur, DGT infligés de la cible alliée +50 %. » Texte court : « pour chaque cible ennemie touchée par une ATQ normale ou une compétence, l'escouade accumule 3 points de valeur de combat supplémentaires » (ParamList [0,5, 1, 3]).",
    "sim": "+1 Panache par ATQ normale / compétence d'un allié (existait) ; CORRIGÉ : +3 valeur de combat par ennemi touché (une fois par ennemi et par attaque, feverAttaque) ; avant : absent. +50 % de DGT infligés : CORRIGÉ en bonus de DGT additif, et sans effet sur les comidégâts (avant : ×1,5 final sur tout).",
    "statut": "exact",
-   "note": "Le comptage « par cible touchée » utilise les 3 emplacements de cible du moteur (boss / L / R) : sous-estime les attaques de zone sur 5 ennemis.",
+   "note": "Relu le 2026-12-23 (Modifier_FantasticStory_BaseAbility_2210_Plus2AddOn_Sub, plus2_sub2) : 3 points × cibles à chaque attaque ; hit() étend la zone aux 5 ennemis. Le Panache vient aussi des compétences sans attaque (Robin), ajouté en 1.123.0.",
    "source": "MazeBuff 3031354 + TextMapFR (BuffSimpleDesc)"
   },
   {

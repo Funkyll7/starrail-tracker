@@ -2051,6 +2051,11 @@ Signalé par le joueur : le cône de Louve d'argent Niv. 999 (« Terrain de jeu 
 - **2026-12-23 (1.122.0 — cône de Hysilens, garde-fou)** — « Ce pourquoi chantent les océans » (23047, `MEquip_23047_Sub2`) : DoT subis +5 % par malus de Hysilens présent sur la cible (6 au plus) au lieu de +30 % permanents ; VIT +10 % aux seuls alliés qui attaquent, 3 tours (Ruan Mei la recevait sans attaquer). F = 1, 12 graines : Chevalier 760 → 821 AV (réel 1 291), Kafka au Chaos 3 → 4 cycles (réel 2), Arbitrage II 92 → 83 %.
   **Garde-fou** (1.121.0) : la Louve à 0 cycle au Chaos (réel 3) est l'écart à éclaircir ; tant que la date et l'équipement de ce run ne sont pas connus, la justesse du Roi et de la Fiction peut venir en partie d'un excès de dégâts. Fausses alertes vérifiées : phases du Roi à 90 % (Dette d'Allégresse), « 0/20 » (nom de la capacité, pas un compteur ; les canaux basculent bien).
 
+- **2026-12-23 (1.123.0 — Hache corrodée, Fiction pure)** — « Fracture amère » (`MMonster_W2_Valkyrie01_02_SkillP01`) : à chaque mort d'un autre ennemi, UNE Hache au hasard (ni en Rupture ni contrôlée) prend son tour et lance Flammes de la vengeance ; la Rupture ou un contrôle annule. Avant : toutes les Haches frappaient, avec l'attaque unique ×3, et la mort de l'ancienne vague faisait agir celles de la nouvelle. L'ennemi est cité 436 fois dans les étages des modes.
+  Délire : +1 Panache aussi pour une compétence sans attaque (Robin) (`…_2210_plus2_sub2`, OnAfterSkillUse).
+  Relu et confirmé : PV des vagues (×5 / ×10 / ×43, `StageInfiniteWaveConfig`), 3 points de jauge par cible et par attaque.
+  Achéron en Fiction (24 099 sur 48 graines, réel 30 120) : toute l'équipe, sans soigneur, tombe en vague 3. Test sans mort (PV × 100) : 26 964 ; les morts expliquent donc environ la moitié de l'écart, le reste vient des dégâts.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
