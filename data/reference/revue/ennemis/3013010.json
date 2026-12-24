@@ -86,11 +86,11 @@
    "cle": "turbulence",
    "groupe": "Particularités",
    "titre": "Turbulence mémorielle (bénédiction de l'étage, Chaos)",
-   "jeu": "La bénédiction « Turbulence mémorielle » inflige, au début de chaque cycle, des DGT réels à une cible ennemie aléatoire par frappe accumulée (max 15). Les données du jeu n'indiquent pas ici la part des PV retirée par frappe.",
-   "sim": "Le code (benedictionCycle, battle.js l.10369 ; TURBULENCE_PCT l.10274) retire par frappe 2 % des PV max à cet ennemi (élite ; barème du code : sbire 12 %, élite 2 %, boss 1,2 %).",
-   "statut": "approche",
-   "note": "les pourcentages 12 % / 2 % / 1,2 % sont des valeurs du code dont la source n'est pas citée dans ce dossier ; à confirmer",
-   "source": "battle.js TURBULENCE_PCT"
+   "jeu": "La Turbulence mémorielle inflige, au début de chaque cycle, des DGT réels à une cible ennemie aléatoire par frappe accumulée (15 au plus). Part des PV max par frappe, lue dans le fichier de la bénédiction (MazeBuff) : 12 % pour un sbire, 2 % pour une élite, 1,2 % pour un boss.",
+   "sim": "Chaque frappe retire cette même part des PV max, selon le rang de la cible (saison 3030151 : 15 %, 2,5 % et 1,5 %).",
+   "statut": "exact",
+   "source": "ExcelOutput MazeBuff (3030145, 3030146, 3030150, 3030151)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "cible-elite",

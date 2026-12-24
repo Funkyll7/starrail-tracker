@@ -39,8 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Capacité 302401303 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [1, 0.5, 0.5] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W2_Argenti_00_AI_IF.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401304",
@@ -63,16 +65,20 @@
    "groupe": "Passifs et phases",
    "titre": "Capacité 302401306 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [3] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W2_Argenti_00_AI_IF.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401307",
    "groupe": "Passifs et phases",
    "titre": "Capacité 302401307 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W2_Argenti_00_AI_IF.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401308",
@@ -151,8 +157,10 @@
    "groupe": "Passifs et phases",
    "titre": "Âme libérée",
    "jeu": "Le Chevalier d'argent de la galanterie vertueuse applique Âme libérée à la statue invoquée. Lorsque l'unité avec Âme libérée est éliminée, applique Renforcement de l'âme à toutes les cibles alliées et augmente les DGT infligés. Si le Chevalier d'argent de la galanterie vertueuse récupère Âme libérée, les DGT qu'il inflige augmentent pendant ce tour. Paramètres du jeu [0.05, 0.1] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W2_Argenti_00_AI_IF.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401319",

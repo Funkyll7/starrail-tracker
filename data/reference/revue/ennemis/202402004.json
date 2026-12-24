@@ -49,10 +49,10 @@
    "groupe": "Passifs et phases",
    "titre": "Hésitation",
    "jeu": "« Hésitation » (Skill02, phase 1, recharge 1, délai initial 1) — Essaie d'utiliser une capacité, mais rien ne se passe. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Essaie d'utiliser une capacité, mais rien ne se passe. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_Common_SequenceThree_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

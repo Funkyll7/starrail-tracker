@@ -76,10 +76,10 @@
    "groupe": "Coups",
    "titre": "Esprit d'équipe",
    "jeu": "« Esprit d'équipe » (Skill05, phase 1, recharge 1, délai initial 1) — Invoque un Agent de terrain ou un Agent de sécurité, et accorde 1 point de performance à tous les Agents de terrain et Agents de sécurité. Paramètres du jeu : [1, 0.5].",
-   "sim": "« Invoque un Agent de terrain ou un Agent de sécurité, et accorde 1 point de performance à tous les Agents de terrain et Agents de sécurité. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W1_Mecha03_02_AI_Pingshu.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-803301007",

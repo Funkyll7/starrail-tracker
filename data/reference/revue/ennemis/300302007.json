@@ -3,7 +3,7 @@
  "nom": "Limogorille de la Troupe Chocmar",
  "groupe": "Fiction pure — saison actuelle",
  "sous": "Fiction pure « Fiction devenue réalité » : étage 3 (75) moitié 2 vague 2 (1 dans la liste de renforts)",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Élite (niveau 75) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Frappe simienne » → « Frappe simienne ». Bilan de la fiche : 1 exact, 2 approché, 5 absent, 0 faux.",
  "capacites": [
   {
@@ -50,10 +50,10 @@
    "groupe": "Coups",
    "titre": "Félicitâme à gogo",
    "jeu": "« Félicitâme à gogo » — Invoque 2 Chiens-bulles. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,25, 0,75] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Invocations lues dans le fichier de la capacité : si unités dans son camp ≤ 4 : 1 × Chien-bulle de la Troupe Chocmar (arrive à 25 % de sa jauge d'action), 1 × Chien-bulle de la Troupe Chocmar (arrive à 75 % de sa jauge d'action) ; elles disparaissent avec lui.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300302004",
@@ -98,9 +98,10 @@
    "groupe": "Particularités",
    "titre": "Unités invocables (SummonIDList)",
    "jeu": "Le jeu lie à cet ennemi : Chien-bulle de la Troupe Chocmar (niveau de la rencontre).",
-   "sim": "Le code n'invoque rien depuis ces capacités : il ne joue que les capacités à DGT. Les invocations n'existent que pour les boss de boss.json.",
-   "statut": "absent",
-   "source": "data/modes/ennemis.json"
+   "sim": "Invocations jouées comme dans le fichier de la capacité (SummonMonster : nombre, unité, délai d'arrivée, condition de place) : Chien-bulle de la Troupe Chocmar.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility et MonsterConfig (CustomValues)",
+   "maj": "2026-12-24"
   }
  ]
 }

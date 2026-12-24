@@ -1,12 +1,23 @@
 {
-  "version": "1.177.0",
+  "version": "1.178.0",
   "date": "2026-12-24",
   "notes": [
-    "Créature mémorielle : Douleur lancinante frappe 3 fois, plus une fois par cumul de Brasier obscur (8 au plus), au lieu d'une seule fois.",
-    "Glace tombée du ciel : Pluie de l'Hiver éternel ne peut geler que 1 ou 2 cibles au hasard, et Lamentation glaciale frappe plus fort une cible gelée.",
-    "Ennemis : les attaques qui dépendent d'un état (phase, Gel, bouclier) sont lues dans les fichiers du jeu et jouées avec leur condition."
+    "Simulateur : après un changement de phase, la plupart des boss agissent tout de suite, comme dans le jeu (275 fiches d'ennemis concernées).",
+    "Simulateur : les invocations de 85 capacités ennemies suivent les fichiers du jeu (nombre, unité, délai d'arrivée, place libre), y compris la division des Aiguillons juvéniles.",
+    "Simulateur : mécaniques refaites d'après les fichiers pour le Phare, le Voleur de flammes, la Demoiselle des vagues déchaînées, la Matriarche, l'Enfant du vide, le Griffon de l'étoile noire, le Brasérosaure, l'Aiguillon cinglant, le Rockeur et l'Avant-garde de la fureur divine.",
+    "Simulateur : les malus ennemis de DÉF, de RÉS, de VIT et de PV max bloqués sont appliqués pour 17 capacités de plus."
   ],
   "historique": [
+    {
+      "version": "1.178.0",
+      "date": "2026-12-24",
+      "notes": [
+        "Simulateur : après un changement de phase, la plupart des boss agissent tout de suite, comme dans le jeu (275 fiches d'ennemis concernées).",
+        "Simulateur : les invocations de 85 capacités ennemies suivent les fichiers du jeu (nombre, unité, délai d'arrivée, place libre), y compris la division des Aiguillons juvéniles.",
+        "Simulateur : mécaniques refaites d'après les fichiers pour le Phare, le Voleur de flammes, la Demoiselle des vagues déchaînées, la Matriarche, l'Enfant du vide, le Griffon de l'étoile noire, le Brasérosaure, l'Aiguillon cinglant, le Rockeur et l'Avant-garde de la fureur divine.",
+        "Simulateur : les malus ennemis de DÉF, de RÉS, de VIT et de PV max bloqués sont appliqués pour 17 capacités de plus."
+      ]
+    },
     {
       "version": "1.177.0",
       "date": "2026-12-24",

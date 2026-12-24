@@ -59,10 +59,10 @@
    "groupe": "Coups",
    "titre": "Lamentation glaciale",
    "jeu": "« Lamentation glaciale » — Inflige des DGT de glace à une cible unique. Il y a une chance de lui infliger l'effet Gelé si l'utilisateur est dans l'état Point de congélation. Élément : glace. Cible (donnée du jeu) : unique. Paramètres du jeu : [2,5, 3, 1, 1, 1] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 3/3). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,5 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (glace) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « Il y a une chance de lui infliger l'effet Gelé si l'utilisateur est dans l'état Point de congélation »"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_XP_Elite01_01_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",
@@ -77,11 +77,11 @@
    "cle": "turbulence",
    "groupe": "Particularités",
    "titre": "Turbulence mémorielle (bénédiction de l'étage, Chaos)",
-   "jeu": "La bénédiction « Turbulence mémorielle » inflige, au début de chaque cycle, des DGT réels à une cible ennemie aléatoire par frappe accumulée (max 15). Les données du jeu n'indiquent pas ici la part des PV retirée par frappe.",
-   "sim": "Le code (benedictionCycle, battle.js l.10369 ; TURBULENCE_PCT l.10274) retire par frappe 2 % des PV max à cet ennemi (élite ; barème du code : sbire 12 %, élite 2 %, boss 1,2 %).",
-   "statut": "approche",
-   "note": "les pourcentages 12 % / 2 % / 1,2 % sont des valeurs du code dont la source n'est pas citée dans ce dossier ; à confirmer",
-   "source": "battle.js TURBULENCE_PCT"
+   "jeu": "La Turbulence mémorielle inflige, au début de chaque cycle, des DGT réels à une cible ennemie aléatoire par frappe accumulée (15 au plus). Part des PV max par frappe, lue dans le fichier de la bénédiction (MazeBuff) : 12 % pour un sbire, 2 % pour une élite, 1,2 % pour un boss.",
+   "sim": "Chaque frappe retire cette même part des PV max, selon le rang de la cible (saison 3030151 : 15 %, 2,5 % et 1,5 %).",
+   "statut": "exact",
+   "source": "ExcelOutput MazeBuff (3030145, 3030146, 3030150, 3030151)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "cible-elite",

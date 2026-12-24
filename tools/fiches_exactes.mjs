@@ -44,7 +44,7 @@ function utilisees(ia, d) {
   return s;
 }
 const MAL = { faille: "Faille du vent", choc: "Choc", brulure: "Brûlure", saign: "Saignement", empris: "Emprisonnement", gel: "Gel", entrave: "Enchevêtrement", fusion: "Fusion", congelation: "Congélation", reve: "Rêve étrange", indignation: "Indignation" };
-const PROP = { AttackAddedRatio: "ATQ", SpeedAddedRatio: "VIT", SpeedDelta: "VIT", DefenceAddedRatio: "DÉF", AllDamageTypeAddedRatio: "DGT infligés", AllDamageTypeTakenRatio: "DGT subis", AllDamageReduce: "réduction de DGT subis", AllDamageTypeResistance: "RÉS à tous les types", CriticalDamageBase: "DGT CRIT", FatigueRatio: "DGT infligés réduits", PhysicalResistanceDelta: "RÉS physique", FireResistanceDelta: "RÉS au feu", IceResistanceDelta: "RÉS à la glace", ThunderResistanceDelta: "RÉS à la foudre", WindResistanceDelta: "RÉS au vent", QuantumResistanceDelta: "RÉS quantique", ImaginaryResistanceDelta: "RÉS imaginaire" };
+const PROP = { AttackAddedRatio: "ATQ", SpeedAddedRatio: "VIT", SpeedDelta: "VIT", DefenceAddedRatio: "DÉF", AllDamageTypeAddedRatio: "DGT infligés", AllDamageTypeTakenRatio: "DGT subis", AllDamageReduce: "réduction de DGT subis", AllDamageTypeResistance: "RÉS à tous les types", CriticalDamageBase: "DGT CRIT", FatigueRatio: "DGT infligés réduits", DirtyHPRatio: "PV max bloqués (ni soin ni PV au-delà)", PhysicalResistanceDelta: "RÉS physique", FireResistanceDelta: "RÉS au feu", IceResistanceDelta: "RÉS à la glace", ThunderResistanceDelta: "RÉS à la foudre", WindResistanceDelta: "RÉS au vent", QuantumResistanceDelta: "RÉS quantique", ImaginaryResistanceDelta: "RÉS imaginaire" };
 const SUR = { Caster: "lui-même", AllTeamMember: "son équipe", AllDarkTeam: "son équipe", AllTeammate: "ses alliés", CasterSummonedMinions: "ses invocations", LastSummonMonsters: "l'unité invoquée", "Caster + CasterSummonedMinions": "lui et ses invocations", CasterSummoner: "son invocateur", AllieEntity: "un de ses alliés", AbilityTargetEntity: "la cible", AbilityTargetAdjoinEntity: "les cibles adjacentes", AbilityTargetAndAdjoinEntity: "la cible et ses voisines", SkillTargetEntityList: "les cibles" };
 const signe = (v) => `${v > 0 ? "+" : "−"}${pct(Math.abs(v))}`;
 function effetTexte(x) { return effetTexte0(x).replace(/ de un /g, " d'un "); }
@@ -97,7 +97,36 @@ function filetTexte(c) {
   const reste = phrasesDe(c.texte).filter((p) => !/prochaine action|action suivante|prochain tour|tour suivant|état de charge|Commence à charger/i.test(p)).join(" ");
   return /chance|appliqu|augment|réduit|réduire|retarde|dissipe|verrouill|bouclier|soign|restaure|charge|convert|immédiatement|supplémentaire|Provo|énergie|accumul|absorb|bénéficie|Entre dans/i.test(reste);
 }
+const SANS_APPELS = new RegExp(/const SANS_APPELS = \/(.*)\/;/.exec(code)[1]);
+const COMPTES = { AllTeamMember: "unités dans son camp", AllDarkTeam: "unités dans son camp", AllTeammate: "autres unités dans son camp", CasterSummonedMinions: "de ses invocations sur le terrain", AllLightTeam: "alliés en vie", "AllLightTeam.RemoveServant": "alliés en vie" };
+/** Invocations lues (champ « appels ») en une phrase ; null si une condition n'est pas suivie par le moteur. */
+function texteAppels(c, d) {
+  if (/"(inconnu|mod)"|"\?"/.test(JSON.stringify(c.appels).replace(/"Monster_W4_Griffin_00_NoSummon"/, "").replace(/\{"non":\{"mod":,"sur":"Caster"\}\}/, "{}"))) return null;
+  const nomDe = (q) => { const k = (d.invocVar || {})[q] || (d.invocations || []).find((x) => x.startsWith(`${q}@`)) || (d.invocations || []).find((x) => ENN[x] && (c.texte || "").toLowerCase().includes(ENN[x].nom.toLowerCase())) || (d.invocations || [])[0]; return ENN[k] && ENN[k].nom; };
+  const si = (x) => x.et ? x.et.map(si).join(" et ") : x.ou ? x.ou.map(si).join(" ou ") : x.non ? (Object.keys(x.non).length ? `sauf si ${si(x.non)}` : "toujours") : x.nb ? `${COMPTES[x.nb] || x.nb} ${OPS[x.op]} ${x.v}` : x.phase ? `phase ${OPS[x.phase]} ${x.v}` : x.alea !== undefined ? `une fois sur ${Math.round(1 / x.alea)}` : x.id ? "variante concernée" : x.var ? `compteur interne ${OPS[x.op]} ${x.v}` : "";
+  let ok = true;
+  const f = (l) => l.map((p) => {
+    if (p.inv) { const n = p.inv.map(nomDe); if (n.some((x) => !x)) ok = false;
+      return `${n.length} × ${n[0]}${p.d !== undefined ? ` (arrive à ${pct(p.d)} de sa jauge d'action)` : " (délai d'entrée de l'unité : InitialDelayRatio)"}`; }
+    if (p.si) { const a = f(p.a), s = f(p.s || []); return `${a ? `si ${si(p.si)} : ${a}` : ""}${a && s ? " ; sinon " : s ? `sauf si ${si(p.si)} : ` : ""}${s}`; }
+    if (p.n) return `${p.n} fois : ${f(p.f)}`;
+    if (p.choix) return `au hasard, ${p.choix.map(([w, x]) => `poids ${w} : ${f(x)}`).join(" | ")}`;
+    if (p.tue) return "les invocations déjà là disparaissent";
+    if (p.perte !== undefined) return `il perd ${pct(p.perte)} de ses PV max`;
+    return "";
+  }).filter((x, i, l) => x && l[i - 1] !== x || (x && !/disparaissent/.test(x))).join(", ");
+  const t = f(c.appels);
+  return ok && t ? `Invocations lues dans le fichier de la capacité : ${t}${c.appelsLies ? " ; elles disparaissent avec lui" : ""}` : null;
+}
+const OPS = { "<": "<", "<=": "≤", ">": ">", ">=": "≥", "==": "=", "!=": "≠" };
 export function capaciteExacte(c, d) {
+  if (c && c.appels && c.effets && !SANS_APPELS.test(d.ia || "")) {
+    const t = texteAppels(c, d), reste = (c.autres || []).filter((x) => x !== "SummonMonster" && !(x === "OwnerEntityAddAbility" && c.appelsLies));
+    if (!t || reste.length) return null;
+    const { appels, autres, ...x } = c;
+    const s = capaciteExacte({ ...x, texte: "", effets: c.effets.filter((y) => !/^(meurt|perte)$/.test(y.op)) }, d);
+    return s && `${s.replace(/\.$/, "")} ; ${t}.`;
+  }
   if (!c || !c.effets || c.autres || c.dgtLu === "ecart" || BOSS[d.nom] || /^(Passive|SkillP)/.test(c.cle)) return null;
   if (!c.effets.every(effetApplique) || /nvoque/.test(c.texte || "")) return null;
   // Filet : le texte annonce un effet, mais rien n'a été lu (hors charge et annonce de la prochaine action, que l'IA conduit) → on ne conclut pas.

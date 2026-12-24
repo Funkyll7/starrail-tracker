@@ -3,7 +3,7 @@
  "nom": "Lieutenant de la crinière d'argent",
  "groupe": "Fiction pure — Moulin aux rumeurs",
  "sous": "Apparaît dans : Fiction pure « Chaos perfide » ; Fiction pure « Prose fictive » ; Fiction pure « Moulin aux rumeurs ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "élite (niveaux 55, 75, 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W1_Soldier03_00_AI_Pingshu.json). 4 capacités. Bilan de la fiche : 4 exact, 1 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -57,10 +57,10 @@
    "groupe": "Passifs et phases",
    "titre": "Renforts",
    "jeu": "« Renforts » (Skill08, phase 1, recharge 1, délai initial 1) — Invoque des Soldats de la crinière d'argent ou des Tireurs de la crinière d'argent. Paramètres du jeu : [].",
-   "sim": "« Invoque des Soldats de la crinière d'argent ou des Tireurs de la crinière d'argent. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W1_Soldier03_00_AI_Pingshu.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

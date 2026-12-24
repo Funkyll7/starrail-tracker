@@ -3,7 +3,7 @@
  "nom": "Brasérosaure de la Troupe Chocmar",
  "groupe": "Fiction pure — Néologisme nébuleux",
  "sous": "Apparaît dans : Fiction pure « Néologisme nébuleux ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "élite (niveau 85) présent dans Fiction pure. Modélisé à la main dans boss.json. 7 capacités. Bilan de la fiche : 1 exact, 8 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -80,10 +80,10 @@
    "groupe": "Passifs et phases",
    "titre": "Cuisine au feu de bois",
    "jeu": "« Cuisine au feu de bois » (Skill03, phase 1, recharge 1, délai initial 1) — Lorsque cette unité n'est pas en état de charge, elle agit immédiatement lorsque Chauffage du four atteint un certain nombre de cumuls, et utilise Allumage du four. Paramètres du jeu : [6].",
-   "sim": "NON appliqué : « Lorsque cette unité n'est pas en état de charge, elle agit immédiatement lorsque Chauffage du four atteint un certain nombre de cumuls, et utilise Allumage du four. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W3_Dinosaur_00_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-300301007",

@@ -106,9 +106,10 @@
    "groupe": "Particularités",
    "titre": "Unités invocables (SummonIDList)",
    "jeu": "Le jeu lie à cet ennemi : Aigle météorique, Aigle météorique, Aigle météorique, Aigle météorique (niveau de la rencontre).",
-   "sim": "Le code n'invoque rien depuis ces capacités : il ne joue que les capacités à DGT. Les invocations n'existent que pour les boss de boss.json.",
-   "statut": "absent",
-   "source": "data/modes/ennemis.json"
+   "sim": "Invocations jouées comme dans le fichier de la capacité (SummonMonster : nombre, unité, délai d'arrivée, condition de place) : Aigle météorique.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility et MonsterConfig (CustomValues)",
+   "maj": "2026-12-24"
   }
  ]
 }

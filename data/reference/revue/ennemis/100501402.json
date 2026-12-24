@@ -29,10 +29,10 @@
    "groupe": "Coups",
    "titre": "Froid brise-os",
    "jeu": "« Froid brise-os » (Skill01, recharge 1, délai initial 1) — Inflige des DGT de glace à une cible unique. Élément : glace. Cible : une cible. Paramètres du jeu : [3.2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3,2, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W1_CocoliaP2_00_IF_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100501402",
@@ -59,10 +59,10 @@
    "groupe": "Coups",
    "titre": "Skill04",
    "jeu": "« Skill04 » (Skill04, recharge 1, délai initial 1) — (pas de texte) Élément : glace. Cible : —. Paramètres du jeu : [3.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W1_CocoliaP2_00_IF_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-100501405",

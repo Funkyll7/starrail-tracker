@@ -31,10 +31,10 @@
    "groupe": "Coups",
    "titre": "Rituel partagé : Tempête de la mort",
    "jeu": "« Rituel partagé : Tempête de la mort » — Inflige des DGT physiques mineurs à une cible unique et aux unités adjacentes. Élément : physique. Cible (donnée du jeu) : diffusion. Paramètres du jeu : [1,6, 1] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 5.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_Common_SequenceThree_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403202402",

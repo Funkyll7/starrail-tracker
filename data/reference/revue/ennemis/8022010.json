@@ -39,19 +39,20 @@
    "groupe": "Coups",
    "titre": "Division méiotique",
    "jeu": "« Division méiotique » — L'unité crée 1 réplique d'elle-même. Cet effet peut se déclencher à nouveau après 2 tours. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "Au début de son tour, s'il y a moins de 5 ennemis, l'unité appelle son double (délai 0,5), puis attend 2 tours ; sans place ou au sortir d'une Rupture, elle réessaie au tour suivant.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-802201004",
    "groupe": "Passifs et phases",
    "titre": "Passif — Élégie de l'entomon",
    "jeu": "« Élégie de l'entomon » — En cas de coup fatal, inflige des DGT de vent à toutes les unités de son équipe, avec de fortes chances d'augmenter légèrement les DGT qu'elles subissent. Élément : vent. Cible (donnée du jeu) : tous. Paramètres du jeu : [0,5, 1, 0,1, 3, 10, 30] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "À sa mort : DGT de vent sur ses PV max (params[0]) à chaque unité de son camp, 30 de robustesse, DGT subis +10 % par cumul (params[1] cumuls par mort, 10 au plus, 3 tours).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "internes",

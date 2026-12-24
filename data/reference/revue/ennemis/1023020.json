@@ -39,10 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Invocation d'outrechose",
    "jeu": "« Invocation d'outrechose » (Skill05, phase 1, recharge 1, délai initial 1) — Invoque deux Marcheurs de l'ombre de l'Hiver éternel. Paramètres du jeu : [].",
-   "sim": "« Invoque deux Marcheurs de l'ombre de l'Hiver éternel. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Invocations lues dans le fichier de la capacité : 2 × Marcheur de l'ombre de l'Hiver éternel (arrive à 50 % de sa jauge d'action) ; elles disparaissent avec lui.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-102302006",

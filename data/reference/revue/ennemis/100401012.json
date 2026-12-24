@@ -65,8 +65,10 @@
    "groupe": "Passifs et phases",
    "titre": "Capacité 100401006 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W1_CocoliaP1_00_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ia",

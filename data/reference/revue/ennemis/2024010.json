@@ -3,7 +3,7 @@
  "nom": "Cerf d'ébène de l'Abondance",
  "groupe": "Mémoire du chaos — Dispersion des rêves",
  "sous": "Apparaît dans : Mémoire du chaos « La suppression des racines divines » ; Mémoire du chaos « Mystère des profondeurs de l'espace » ; Mémoire du chaos « Lumière du renouveau » ; Mémoire du chaos « Veillée pantagruélique » ; Mémoire du chaos « Dispersion des rêves » ….",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveaux 70, 78, 80, 82, 88, 90, 92, 95) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Xuanlu_00_AI.json). 9 capacités. Bilan de la fiche : 4 exact, 5 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -29,40 +29,40 @@
    "groupe": "Passifs et phases",
    "titre": "Ramification du Vent hivernal",
    "jeu": "« Ramification du Vent hivernal » (Skill01, phases 1/2, recharge 1, délai initial 1) — Invoque la branche de l'Arbre d'ambroisie « Rameau du Vent hivernal ». Paramètres du jeu : [0.5].",
-   "sim": "« Invoque la branche de l'Arbre d'ambroisie « Rameau du Vent hivernal ». » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Invocations lues dans le fichier de la capacité : 1 × Rameau du Vent hivernal (arrive à 50 % de sa jauge d'action) ; elles disparaissent avec lui.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-202401002",
    "groupe": "Passifs et phases",
    "titre": "Ramification de la Feuille d'automne",
    "jeu": "« Ramification de la Feuille d'automne » (Skill02, phases 1/2, recharge 1, délai initial 1) — Invoque la branche de l'Arbre d'ambroisie « Rameau de la Feuille d'automne ». Paramètres du jeu : [0].",
-   "sim": "« Invoque la branche de l'Arbre d'ambroisie « Rameau de la Feuille d'automne ». » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Invocations lues dans le fichier de la capacité : 1 × Rameau de la Feuille d'automne (arrive à 0 % de sa jauge d'action) ; elles disparaissent avec lui.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-202401003",
    "groupe": "Passifs et phases",
    "titre": "Ramification des Fleurs glorieuses",
    "jeu": "« Ramification des Fleurs glorieuses » (Skill03, phase 2, recharge 1, délai initial 1) — Invoque la branche de l'Arbre d'ambroisie « Rameau des Fleurs glorieuses ». Paramètres du jeu : [1].",
-   "sim": "« Invoque la branche de l'Arbre d'ambroisie « Rameau des Fleurs glorieuses ». » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Invocations lues dans le fichier de la capacité : 1 × Rameau des Fleurs glorieuses (arrive à 100 % de sa jauge d'action) ; elles disparaissent avec lui.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-202401004",
    "groupe": "Passifs et phases",
    "titre": "Ramification des Fruits d'abondance",
    "jeu": "« Ramification des Fruits d'abondance » (Skill04, phase 2, recharge 1, délai initial 1) — Invoque la branche de l'Arbre d'ambroisie « Rameau des Fruits d'abondance ». Paramètres du jeu : [0].",
-   "sim": "« Invoque la branche de l'Arbre d'ambroisie « Rameau des Fruits d'abondance ». » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Invocations lues dans le fichier de la capacité : 1 × Rameau des Fruits d'abondance (arrive à 0 % de sa jauge d'action) ; elles disparaissent avec lui.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202401005",

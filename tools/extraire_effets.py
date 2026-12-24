@@ -422,6 +422,9 @@ if __name__ == "__main__":
     # capacités codées à la main dans le moteur : elles gardent leur propre code
     MAIN = {str(x) for v in E.values() if v["nom"] in B for x in v.get("competences", [])}
     MAIN |= {k for k, c in C.items() if (c["nom"] and c["nom"] in code) or k in code}
+    # … sauf celles dont le code à la main ne joue pas les effets (son nom n'y apparaît que pour l'ordre d'IA ou les DGT)
+    LUS = {100202002, 202303005, 801221201, 801221401, 405301002, 502302001, 801202001, 503401004, 100401005, 501402004, 501402304}
+    MAIN -= {str(x) for x in LUS}
     DGTS = {} # coups lus, par capacité (--comparer)
     LUES = {} # capacités codées à la main : lues pour comparaison (--comparer), jamais écrites
     for c in C.values(): # état d'origine avant relecture

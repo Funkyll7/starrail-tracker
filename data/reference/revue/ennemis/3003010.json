@@ -3,7 +3,7 @@
  "nom": "Brasérosaure de la Troupe Chocmar",
  "groupe": "Mémoire du chaos — saison actuelle 1037",
  "sous": "aussi Arbitrage, Fiction",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Brasérosaure de la Troupe Chocmar : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -59,8 +59,10 @@
    "groupe": "Passifs et phases",
    "titre": "Cuisine au feu de bois",
    "jeu": "Lorsque cette unité n'est pas en état de charge, elle agit immédiatement lorsque Chauffage du four atteint un certain nombre de cumuls, et utilise Allumage du four. Paramètres du jeu [6] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W3_Dinosaur_00_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-300301007",

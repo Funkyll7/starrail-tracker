@@ -2499,6 +2499,20 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Pluie de l'Hiver éternel : gel de 2 cibles au hasard, 1 à 2 alliés ou moins (`nb`). Avant : jet sur toute l'équipe.
 - `essai()` des IA : tient compte des variables écrites par les capacités ; Glace tombée du ciel 2 → 40 tours sur 40.
 
+### 1.178.0 — Invocations, changements de phase et Essaim lus dans le jeu
+
+- `tools/extraire_delais_phase.py` → `delaiPhase` dans `ennemis.json` : `SetActionDelay` de la capacité insérée quand les PV d'une phase tombent à 0.
+  275 ennemis ; presque toujours 0 (action immédiate), 0,05 pour Bourrasque glaciale de la désillusion, 1 pour le Parieur décadent. Avant : jauge gardée.
+- `tools/extraire_invocations.py` et `tools/extraire_appels.py` → `invocVar`, `appels` (`jouerAppels`) : nombre, unité, délai, conditions, `ForceKill`, PV payés.
+- Mécaniques codées d'après les fichiers : Phare (8033020), Voleur de flammes (4034010/14), Repos au bord des eaux et Fièvre de la Marée noire, Avant-garde,
+  Rockeur, Griffon et ses Archers (4033030), Matriarche (4053020), Enfant du vide (4052020, Ruée), Brasérosaure (3003010 : Accident de cuisine = 30 % de ses PV
+  max pour lui, 5 % pour les autres ; avant, 600 % d'ATQ réduits par la DÉF).
+- Aiguillon cinglant (8024011/13) : Assaut de l'Essaim (0 DGT avant, faute de paramètres), détonation des DoT, `division()` des juvéniles.
+  La Transmission de phéromone n'est posée que par les modèles 8024010 / 8024012 : sans effet ici, donc volontairement non simulée.
+- Élégie de l'entomon : 2 cumuls de vulnérabilité par mort (params[1] = `LayerAddWhenStack`, pas une chance) ; Flamme de bougie : un malus par lanceur.
+- `extraire_effets.py`, liste `LUS` : effets lus appliqués aussi pour des capacités citées dans le moteur.
+- Fiches : 32 lignes de turbulence, 11 d'invocations, une centaine de capacités passées en exact.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

@@ -111,7 +111,7 @@ export const CIBLES_EFFET = {
   AbilityTargetEntity: "n", AbilityTargetAdjoinEntity: "n", AbilityTargetAndAdjoinEntity: "n", SkillTargetEntityList: "n", AllEnemy: "n", AllEnemyWithUnSelectable: "n", "AllEnemy.RemoveServant": "n", AllLightTeam: "n", "AllLightTeam.RemoveServant": "n", AllLightTeamOnlyAddSPOnceForServant: "n",
 };
 const PROPS_E = /^(AttackAddedRatio|SpeedAddedRatio|SpeedDelta|DefenceAddedRatio|AllDamageTypeAddedRatio|AllDamageTypeTakenRatio|AllDamageReduce|AllDamageTypeResistance|(Physical|Fire|Ice|Thunder|Wind|Quantum|Imaginary)ResistanceDelta)$/;
-const PROPS_N = /^(AttackAddedRatio|SpeedAddedRatio|DefenceAddedRatio|AllDamageTypeAddedRatio|AllDamageReduce|AllDamageTypeTakenRatio|CriticalDamageBase|FatigueRatio|IceResistanceDelta)$/;
+const PROPS_N = /^(AttackAddedRatio|SpeedAddedRatio|DefenceAddedRatio|AllDamageTypeAddedRatio|AllDamageReduce|AllDamageTypeTakenRatio|CriticalDamageBase|FatigueRatio|DirtyHPRatio|AllDamageTypeResistance|(Physical|Fire|Ice|Thunder|Wind|Quantum|Imaginary)ResistanceDelta)$/;
 /** Vrai si battle.js applique cet effet tel quel (effetsJeu) ; sinon la fiche le dit. */
 export function effetApplique(x) {
   if (x.si) return false;

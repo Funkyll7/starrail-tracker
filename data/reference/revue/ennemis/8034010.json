@@ -98,10 +98,10 @@
    "groupe": "Coups",
    "titre": "Stratégie des paris",
    "jeu": "« Stratégie des paris » (Skill08, phases 1/2, recharge 1, délai initial 1) — Chaque fois qu'une cible remporte le pari, elle bénéficie de l'effet Coup de chance, ce qui augmente les DGT infligés. Chaque fois qu'une cible perd le pari, elle se voit appliquer l'effet Pas de chance, ce qui augmente les DGT qu'elle subit. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Chaque fois qu'une cible remporte le pari, elle bénéficie de l'effet Coup de chance, ce qui augmente les DGT infligés. » (effet conditionnel ou propre au boss : non interprété) ; « Chaque fois qu'une cible perd le pari, elle se voit appliquer l'effet Pas de chance, ce qui augmente les DGT qu'elle subit. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W3_Aventurine_00_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-803401009",

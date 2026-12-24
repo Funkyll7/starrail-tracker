@@ -30,30 +30,30 @@
    "groupe": "Coups",
    "titre": "Balayage gauche !",
    "jeu": "« Balayage gauche ! » — Utilise une attaque de balayage qui touche 3 cibles alliées consécutives en partant de la cible alliée la plus à gauche, et inflige des DGT imaginaires mineurs. Élément : imaginaire. Cible (donnée du jeu) : autre. Paramètres du jeu : [2,8] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 1/3). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,8 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (imaginaire) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "faux",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "le jeu touche 3 cibles consécutives (balayage depuis la gauche ou la droite) ; le code frappe UNE cible tirée selon l'aggro ; effets du texte non simulés : « et inflige des DGT imaginaires mineurs »"
+   "sim": "DGT : 280 % de l'ATQ à 3 cibles qui se suivent, en partant de la gauche.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501301002",
    "groupe": "Coups",
    "titre": "Balayage droit !",
    "jeu": "« Balayage droit ! » — Utilise une attaque de balayage qui touche 3 cibles consécutives en partant de la cible la plus à droite, et inflige des DGT imaginaires mineurs. Élément : imaginaire. Cible (donnée du jeu) : autre. Paramètres du jeu : [2,8] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 2/3). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,8 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (imaginaire) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "faux",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "le jeu touche 3 cibles consécutives (balayage depuis la gauche ou la droite) ; le code frappe UNE cible tirée selon l'aggro ; effets du texte non simulés : « et inflige des DGT imaginaires mineurs »"
+   "sim": "DGT : 280 % de l'ATQ à 3 cibles qui se suivent, en partant de la droite.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501301003",
    "groupe": "Coups",
    "titre": "Répétitions",
    "jeu": "« Répétitions » — Entre en état de charge et utilise Tout casser ! lors de la prochaine action. Lorsque le Moment d'Aha se déclenche, dissipe immédiatement l'état de charge, accorde du Panache aux alliés et augmente les DGT subis. Cible (donnée du jeu) : autre. Paramètres du jeu : [6, 10, 0,4, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans DGT (tour de préparation). Le code passe directement aux capacités à DGT : le tour de charge n'existe pas.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "le tour passé à se préparer n'est pas simulé : l'ennemi attaque plus souvent que dans le jeu"
+   "sim": "Entre en charge ; Tout casser ! suit à l'action d'après. Un Moment d'Aha annule la charge : +10 de Panache pour l'équipe et DGT subis +40 % pendant 2 tours. La Rupture l'annule aussi.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501301004",
@@ -95,11 +95,11 @@
    "cle": "turbulence",
    "groupe": "Particularités",
    "titre": "Turbulence mémorielle (bénédiction de l'étage, Chaos)",
-   "jeu": "La bénédiction « Turbulence mémorielle » inflige, au début de chaque cycle, des DGT réels à une cible ennemie aléatoire par frappe accumulée (max 15). Les données du jeu n'indiquent pas ici la part des PV retirée par frappe.",
-   "sim": "Le code (benedictionCycle, battle.js l.10369 ; TURBULENCE_PCT l.10274) retire par frappe 2 % des PV max à cet ennemi (élite ; barème du code : sbire 12 %, élite 2 %, boss 1,2 %).",
-   "statut": "approche",
-   "note": "les pourcentages 12 % / 2 % / 1,2 % sont des valeurs du code dont la source n'est pas citée dans ce dossier ; à confirmer",
-   "source": "battle.js TURBULENCE_PCT"
+   "jeu": "La Turbulence mémorielle inflige, au début de chaque cycle, des DGT réels à une cible ennemie aléatoire par frappe accumulée (15 au plus). Part des PV max par frappe, lue dans le fichier de la bénédiction (MazeBuff) : 12 % pour un sbire, 2 % pour une élite, 1,2 % pour un boss.",
+   "sim": "Chaque frappe retire cette même part des PV max, selon le rang de la cible (saison 3030151 : 15 %, 2,5 % et 1,5 %).",
+   "statut": "exact",
+   "source": "ExcelOutput MazeBuff (3030145, 3030146, 3030150, 3030151)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "cible-elite",

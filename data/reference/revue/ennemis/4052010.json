@@ -30,10 +30,10 @@
    "groupe": "Coups",
    "titre": "Ourlet flottant de l'ondine",
    "jeu": "« Ourlet flottant de l'ondine » — Inflige des DGT de glace mineurs à toutes les cibles. Dans l'état Délectation de la Destruction, applique Fièvre de la Marée noire aux cibles touchées, transformant une partie des DGT infligés en dégâts sur la durée pendant un certain nombre de tours. Élément : glace. Cible (donnée du jeu) : tous. Paramètres du jeu : [1,8, 0,7] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 1/1). Touche chaque allié en vie : ATQ de l'ennemi × 1,8 sur chacun ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (glace) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « Dans l'état Délectation de la Destruction, applique Fièvre de la Marée noire aux cibles touchées, transformant une partie des DGT infligés en dégâts sur la durée pendant un certain nombre de tours »"
+   "sim": "DGT : 180 % de l'ATQ à tous ; pendant la Délectation de la Destruction, 70 % deviennent la Fièvre de la Marée noire, un DoT de 2 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-405201002",
@@ -50,9 +50,10 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Repos au bord des eaux",
    "jeu": "« Repos au bord des eaux » — Avance l'action après avoir subi un certain nombre d'attaques provenant d'ATQ normale, de compétence, d'ultime ou de compétence du mnémesprit. Dans l'état Délectation de la Destruction, le nombre d'attaques nécessaires pour avancer l'action est réduit. Cible (donnée du jeu) : autre. Paramètres du jeu : [5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Repos au bord des eaux : 5 attaques reçues (attaque normale, compétence, ultime ou mnémesprit) lui font reprendre son action tout de suite. Le seuil baisse pendant la Délectation de la Destruction.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "internes",

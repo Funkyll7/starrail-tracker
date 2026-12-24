@@ -407,5 +407,16 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(cap["803401203"].effets.some((x) => x.op === "energie" && x.fixedaddvalue === -10), "Réduction des profits : −10 énergie");
   verif(!(cap["102302009"].effets || []).some((x) => x.prop === "SpeedAddedRatio"), "Congélation : appliquée une seule fois");
   verif(cap["501402006"].effets.some((x) => x.op === "panache" && x.v === 8), "Roi Pom-Pom en alliage : Nettoyage saturé donne 8 Panache");
+  // 1.178.0 : invocations, changements de phase et mécaniques lues dans les fichiers
+  const cleDe = (id) => { const l = Object.keys(DATAE.ennemis).filter((k) => k.startsWith(`${id}@`)); return l.filter((k) => DATAE.ennemis[k].invocations).pop() || l.pop(); };
+  const aig = seul(cleDe(8024011));
+  verif(/invoque Aiguillon juvénile/.test(aig) && /Division méiotique/.test(aig), "Aiguillon cinglant : invocations lues et division des juvéniles");
+  verif(/Assaut de l'Essaim \(tous\)/.test(seul(cleDe(8024013))), "Assaut de l'Essaim inflige des DGT même sans compagnon");
+  verif(/Allumage du four[^]*Grillade/.test(seul(cleDe(3003010))), "Brasérosaure : Allumage du four, puis Grillade");
+  verif(/invoque Enfant du vide[^]*Enfant du vide/.test(seul(cleDe(4053020))), "Matriarche : Enfants du vide invoqués");
+  verif(/invoque Archer/.test(seul(cleDe(4033030))), "Griffon de l'étoile noire : Archers invoqués");
+  const dp = (id) => (Object.values(DATAE.ennemis).find((x) => x.id === id) || {}).delaiPhase;
+  verif(dp(2034010)["2"] === 0 && dp(100401401)["2"] === 0.05 && dp(803401201)["2"] === 1, "Délai d'action au changement de phase lu dans le jeu");
+  verif(cap["300301005"].params[1] === 0.3 && !cap["300301005"].effets, "Accident de cuisine : codé à la main, 30 % des PV max");
 }
 if (ko) process.exit(1);

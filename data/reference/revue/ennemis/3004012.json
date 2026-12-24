@@ -3,7 +3,7 @@
  "nom": "Représentation du passé, présent et de l'éternel",
  "groupe": "Mémoire du chaos — Brèche dans la digue",
  "sous": "Apparaît dans : Arbitrage d'anomalie « Phase finale omnitronique » ; Mémoire du chaos « Brèche dans la digue ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveaux 92, 95) présent dans Arbitrage d'anomalie, Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W3_FigureBoss_00_AI.json). 5 capacités. Bilan de la fiche : 2 exact, 0 approché, 4 absent, 0 faux.",
  "capacites": [
   {
@@ -49,10 +49,10 @@
    "groupe": "Coups",
    "titre": "Unification du divin",
    "jeu": "« Unification du divin » (Skill03, phase 2, recharge 1, délai initial 1) — Toutes les Marionnettes de l'Ordre deviennent des Juges, ce qui leur confère une action supplémentaire à chaque tour et une légère augmentation de VIT. Lorsque la cible subit une Rupture de faiblesse, son action est retardée. Si toutes les Marionnettes de l'Ordre subissent une Rupture de faiblesse, cette unité subit des DGT et les actions de toutes les Marionnettes de l'Ordre sont retardées, tout en augmentant les DGT qu'elles subissent. Lorsqu'une Marionnette de l'Ordre se rétablit d'une Rupture de faiblesse, elle devient le nouveau Juge. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Toutes les Marionnettes de l'Ordre deviennent des Juges, ce qui leur confère une action supplémentaire à chaque tour et une légère augmentation de VIT. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque la cible subit une Rupture de faiblesse, son action est retardée. » (effet conditionnel ou propre au boss : non interprété) ; « Si toutes les Marionnettes de l'Ordre subissent une Rupture de faiblesse, cette unité subit des DGT et les actions de toutes les Marionnettes de l'Ordre sont retardées, tout en augmentant les DGT qu'elles subissent. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsqu'une Marionnette de l'Ordre se rétablit d'une Rupture de faiblesse, elle devient le nouveau Juge. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W3_FigureBoss_00_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300401204",
@@ -69,10 +69,10 @@
    "groupe": "Coups",
    "titre": "Danse de la loi unique",
    "jeu": "« Danse de la loi unique » (Skill05, phase 2, recharge 1, délai initial 1) — Fortes chances d'appliquer Banquet déchaîné ou Banquet tonitruant à toutes les cibles. Fortes chances d'appliquer l'effet Rêve étrange à toutes les cibles, ce qui inflige des DGT physiques massifs. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Fortes chances d'appliquer Banquet déchaîné ou Banquet tonitruant à toutes les cibles. » (effet non interprété (valeur ou portée ambiguë)) ; « Fortes chances d'appliquer l'effet Rêve étrange à toutes les cibles, ce qui inflige des DGT physiques massifs. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W3_FigureBoss_00_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

@@ -3,7 +3,7 @@
  "nom": "Bananassistant bananacadémique",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "sbire (niveaux 60, 70, 80, 90) hors modes (monde / donjon). Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 6 capacités. Bilan de la fiche : 2 exact, 2 approché, 3 absent, 0 faux.",
  "capacites": [
   {
@@ -30,10 +30,10 @@
    "groupe": "Coups",
    "titre": "Bananenseignement approprié",
    "jeu": "« Bananenseignement approprié » (Skill01, phase 1, recharge 1, délai initial 1) — Un allié aléatoire régénère de l'énergie lors du passage de Canal de cours à Canal de récréation. Paramètres du jeu : [0.2].",
-   "sim": "NON appliqué : « Un allié aléatoire régénère de l'énergie lors du passage de Canal de cours à Canal de récréation. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W3_TV_02_AI_IF.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300201202",

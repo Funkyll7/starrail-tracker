@@ -29,8 +29,10 @@
    "groupe": "Coups",
    "titre": "Équipement de guerre",
    "jeu": "Inflige des DGT de vent mineurs à une cible unique. Si la cible souffre de Faille du vent, Faille du vent inflige immédiatement ses DGT en 1 fois. Paramètres du jeu [3] ; élément wind ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 20.",
-   "sim": "attaqueEnnemie : ATQ × 3 × DÉF/RÉS de l'allié ; énergie donnée 20 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "8 coups qui totalisent ATQ × 3 sur une cible, puis chaque dégât sur la durée de cette cible est infligé une fois aussitôt (PoisonDamage, taux 1).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-802401103",
@@ -47,81 +49,100 @@
    "groupe": "Passifs et phases",
    "titre": "Propagation",
    "jeu": "Invoque des Aiguillons cinglants. Paramètres du jeu [] ; élément aucun ; cible autre ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Invocations jouées selon le fichier : nombre, unité et délai d'arrivée selon la phase. Aucun bonus de DGT : le fichier ne le pose que si le lanceur est du modèle 8024010 ou 8024012, pas pour cette variante.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-802401105",
    "groupe": "Passifs et phases",
    "titre": "Ordre de préparation",
    "jeu": "Entre en état de charge. Déclenche Assaut de l'Essaim lors de la prochaine action. Paramètres du jeu [] ; élément aucun ; cible autre ; phases [2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "État de charge : la Rupture l'annule (AIFlag remis à 1) ; l'action suivante est Assaut de l'Essaim.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-802401106",
    "groupe": "Coups",
    "titre": "Assaut de l'Essaim",
    "jeu": "Dissipe tous les malus de contrôle et les Ruptures de faiblesse qui affectent les Aiguillons cinglants. Inflige des DGT de vent à la cible, et fait en sorte qu'elle ait de fortes chances de subir 1 cumul de Faille du vent à chaque fois qu'elle est attaquée. Paramètres du jeu [1.8, 1, 2, 1, 5] ; élément wind ; cible tous ; phases [2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 1.8 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "Les compagnons de l'Essaim perdent leurs contrôles et sortent de Rupture ; puis 3 frappes + 1 par compagnon (4 au plus) à ATQ × 1,8, la première sur la cible provoquée ou tirée, les autres au hasard, 5 d'énergie et 1 cumul de Faille du vent chacune ; enfin ATQ × 2 à toute l'équipe avec 1 cumul de Faille du vent.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-802401107",
    "groupe": "Coups",
    "titre": "Assaut de l'Essaim",
    "jeu": "Dissipe tous les malus de contrôle et les Ruptures de faiblesse qui affectent les Aiguillons cinglants. Inflige des DGT de vent à la cible, et fait en sorte qu'elle ait de fortes chances de subir 1 cumul de Faille du vent à chaque fois qu'elle est attaquée. Paramètres du jeu [] ; élément wind ; cible tous ; phases [] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 0 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "Version sans compagnon : seulement la frappe d'équipe, ATQ × 2 (Skill06, params[2]) et 1 cumul de Faille du vent.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-802401108",
    "groupe": "Passifs et phases",
    "titre": "Transmission de phéromone",
    "jeu": "Pour chaque Aiguillon cinglant présent sur le champ de bataille, tous les Aiguillons cinglants gagne 1 cumul d'Augmentation des DGT. Une seule Transmission de phéromone à la fois peut prendre effet en combat. Paramètres du jeu [0.08, 0.08] ; élément aucun ; cible tous ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Sans effet pour cette variante : le bonus de DGT par apparition n'est posé que si le lanceur est du modèle 8024010 ou 8024012 ; ce boss est du modèle 8024011 ou 8024013.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-802401109",
    "groupe": "Passifs et phases",
    "titre": "Élégie de l'entomon",
    "jeu": "En cas de coup fatal, inflige des DGT de vent à toutes les unités de son équipe, avec de fortes chances d'augmenter légèrement les DGT qu'elles subissent. Paramètres du jeu [0.4, 2, 0.1, 3, 10, 30] ; élément wind ; cible tous ; phases [2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "À sa mort : DGT de vent de 40 % de ses PV max à chaque unité de son camp, 30 de robustesse, et DGT subis +10 % par cumul (2 cumuls par mort, 10 au plus, 3 tours décomptés à la fin du tour).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-802401110",
    "groupe": "Coups",
    "titre": "Capacité 802401110 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [2, 1] ; élément wind ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 2 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "Jamais lancée : aucune décision de l'IA ni aucun modificateur ne l'appelle.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-802401111",
    "groupe": "Passifs et phases",
    "titre": "Propagation",
    "jeu": "Invoque des Aiguillons cinglants. Paramètres du jeu [] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Réservée à la phase 3 (SpecialSummon), que cette variante n'atteint pas : jamais lancée.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ia",
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_SW_Boss_00_AI_A.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nDECISION Decision01 | and(ByCompareMonsterPhase{\"CompareType\": \"Equal\", \"CompareValue\": 1}, AIFlag Equal 1)\n  SET AIFlag = 2\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllDarkTeam\"}, \"CompareType\": \"Less\", \"CompareNumber\": 5}\n   THEN\n      USE Skill04\n   ELSE\n      USE Skill03\nDECISION Decision01 | and(ByCompareMonsterPhase{\"CompareType\": \"Equal\", \"CompareValue\": 1}, AIFlag Equal 2)\n  SET AIFlag = 3\n  USE Skill01\nDECISION Decision01 | and(ByCompareMonsterPhase{\"CompareType\": \"Equal\", \"CompareValue\": 1}, AIFlag Equal 3)\n  SET AIFlag = 4\n  USE Skill03\nDECISION Decision01 | and(ByCompareMonsterPhase{\"CompareType\": \"Equal\", \"CompareValue\": 1}, AIFlag Equal 4)\n  SET AIFlag = 5\n  IF and(ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllDarkTeam\"}, \"CompareType\": \"Less\", \"CompareNumber\": 5}, ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllDarkTeam\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByCheckCustomValueBool\", \"TargetType\": {\"$typ)\n   THEN\n      USE Skill04\n   ELSE\n      USE Skill01\nDECISION Decision01 | and(ByCompareMonsterPhase{\"CompareType\": \"Equal\", \"CompareValue\": 1}, AIFlag Equal 5)\n  SET AIFlag = 6\n  SelectAISkillTarget {\"SkillName\": \"Skill02\"}\n    AIModifierNameSelector {\"ModifierName\": \"WMonster_TY_Elite01_00_DOT_Poison\", \"RandomWhenEquals\": true}\n  USE Skill02\nDECISION Decision01 | and(ByCompareMonsterPhase{\"CompareType\": \"Equal\", \"CompareValue\": 1}, AIFlag Equal 6)\n  SET AIFlag = 1\n  IF and(ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllDarkTeam\"}, \"CompareType\": \"Less\", \"CompareNumber\": 5}, ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllDarkTeam\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByCheckCustomValueBool\", \"TargetType\": {\"$typ)\n   THEN\n      USE Skill04\n   ELSE\n      USE Skill03\nDECISION Decision01 | and(ByCompareMonsterPhase{\"CompareType\": \"Equal\", \"CompareValue\": 2}, AIFlag Equal 1)\n  SET AIFlag = 2\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllDarkTeam\"}, \"CompareType\": \"Less\", \"CompareNumber\": 5}\n   THEN\n      USE Skill04\n   ELSE\n      USE Skill03\nDECISION Decision01 | and(ByCompareMonsterPhase{\"CompareType\": \"Equal\", \"CompareValue\": 2}, AIFlag Equal 2)\n  SET AIFlag = 3\n  USE Skill02\nDECISION Decision01 | and(ByCompareMonsterPhase{\"CompareType\": \"Equal\", \"CompareValue\": 2}, AIFlag Equal 3)\n  SET AIFlag = 4\n  IF and(ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllDarkTeam\"}, \"CompareType\": \"Less\", \"CompareNumber\": 5}, ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllDarkTeam\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByCheckCustomValueBool\", \"TargetType\": {\"$typ)\n   THEN\n      USE Skill04\n   ELSE\n      USE Skill03\nDECISION Decision01 | and(ByCompareMonsterPhase{\"CompareType\": \"Equal\", \"CompareValue\": 2}, AIFlag Equal 4)\n  IF mod:OneMore\n   THEN\n      SET AIFlag = 4\n      USE Skill01\n   ELSE\n      IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllDarkTeam\"}, \"CompareType\": \"Less\", \"CompareNumber\": 3}\n       THEN\n          SET AIFlag = 7\n          SelectAISkillTarget {\"SkillName\": \"Skill02\"}\n            AIModifierNameSelector {\"ModifierName\": \"WMonster_TY_Elite01_00_DOT_Poison\", \"RandomWhenEquals\": true}",
-   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
-   "statut": "faux",
-   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+   "sim": "Ordre lu dans le fichier d'IA du boss (Monster_SW_Boss_00_AI, _A ou _B) : suite par AIFlag et par phase, 2 actions par tour (OneMorePerTurn), retour au début à la Rupture et au changement de phase ; les compagnons comptés sont les unités étiquetées SW_Minion et SW_Boss.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "boss-json",
    "groupe": "Particularités",
    "titre": "Mécaniques modélisées à la main (boss.json)",
    "jeu": "Transmission de phéromone : +1 cumul de DGT (8 % ?) par Aiguillon cinglant sur le terrain. Phase 2 : Assaut de l'Essaim (dissipe contrôles et Ruptures des Aiguillons, Faille du vent à chaque coup subi). Élégie de l'entomon : à sa mort, DGT de vent à son camp et vulnérabilité.",
-   "sim": "Champs boss.json : simule. simule = non (IA générique)",
-   "statut": "absent"
+   "sim": "Conduit par l'IA et les capacités lues ; boss.json ne garde qu'une description.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ]
 }

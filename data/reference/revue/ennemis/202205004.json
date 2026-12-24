@@ -39,10 +39,10 @@
    "groupe": "Coups",
    "titre": "Hurlement de ralliement",
    "jeu": "« Hurlement de ralliement » — Invoque 1 Hyène des ombres avec le même montant de PV que le lanceur. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,8] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_Common_SequenceThree_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "internes",
@@ -77,9 +77,10 @@
    "groupe": "Particularités",
    "titre": "Unités invocables (SummonIDList)",
    "jeu": "Le jeu lie à cet ennemi : Hyène des ombres (niveau de la rencontre).",
-   "sim": "Le code n'invoque rien depuis ces capacités : il ne joue que les capacités à DGT. Les invocations n'existent que pour les boss de boss.json.",
-   "statut": "absent",
-   "source": "data/modes/ennemis.json"
+   "sim": "Invocations jouées comme dans le fichier de la capacité (SummonMonster : nombre, unité, délai d'arrivée, condition de place) : Hyène des ombres.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility et MonsterConfig (CustomValues)",
+   "maj": "2026-12-24"
   }
  ]
 }

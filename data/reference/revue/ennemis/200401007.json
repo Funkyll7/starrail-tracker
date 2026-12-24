@@ -69,10 +69,10 @@
    "groupe": "Passifs et phases",
    "titre": "Tremblement",
    "jeu": "« Tremblement » (Skill04, phase 1, recharge 1, délai initial 1) — Si la cible est sous l'effet Stupéfaction, lui inflige des DGT de Stupéfaction 1 fois. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Si la cible est sous l'effet Stupéfaction, lui inflige des DGT de Stupéfaction 1 fois. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W2_Kafka_00_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200401006",

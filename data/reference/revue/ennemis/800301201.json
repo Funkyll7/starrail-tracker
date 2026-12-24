@@ -40,10 +40,10 @@
    "groupe": "Passifs et phases",
    "titre": "Condensation cristalline",
    "jeu": "« Condensation cristalline » (Skill02, phase 1, recharge 1, délai initial 1) — Entre dans l'état Point de congélation. Pluie de l'Hiver éternel peut être utilisée lors des attaques suivantes et accorde 1 cumul de Cristallinité au personnage. Paramètres du jeu : [0, 0, 120, 0.1].",
-   "sim": "NON appliqué : « Entre dans l'état Point de congélation. » (effet non interprété (valeur ou portée ambiguë)) ; « Pluie de l'Hiver éternel peut être utilisée lors des attaques suivantes et accorde 1 cumul de Cristallinité au personnage. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_XP_Elite01_01_AI_IF.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800301203",
@@ -60,20 +60,20 @@
    "groupe": "Coups",
    "titre": "Lamentation glaciale",
    "jeu": "« Lamentation glaciale » (Skill04, recharge 1, délai initial 1) — Inflige des DGT de glace à une cible unique. Il y a une chance de lui infliger l'effet Gelé si l'utilisateur est dans l'état Point de congélation. Élément : glace. Cible : une cible. Paramètres du jeu : [2, 2.2, 1, 1, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Il y a une chance de lui infliger l'effet Gelé si l'utilisateur est dans l'état Point de congélation. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_XP_Elite01_01_AI_IF.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800301205",
    "groupe": "Coups",
    "titre": "Skill05",
    "jeu": "« Skill05 » (Skill05, recharge 1, délai initial 1) — (pas de texte) Élément : glace. Cible : —. Paramètres du jeu : [3, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_XP_Elite01_01_AI_IF.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800301206",

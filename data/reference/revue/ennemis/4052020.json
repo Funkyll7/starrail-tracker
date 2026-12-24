@@ -3,7 +3,7 @@
  "nom": "Enfant du vide",
  "groupe": "Mémoire du chaos — saison actuelle 1037",
  "sous": "invocation de la Matriarche ; aussi Fiction",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Enfant du vide : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -19,41 +19,50 @@
    "groupe": "Coups",
    "titre": "Obsession des rêves putrides",
    "jeu": "Inflige des DGT quantiques mineurs à une cible désignée. Si un Enfant du vide est dans l'état Ruée du vide sur le champ de bataille, inflige des DGT quantiques supplémentaires. Paramètres du jeu [2, 2] ; élément quantum ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 2 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT : 200 % de l'ATQ à une cible ; pendant une Ruée du vide, il vise la cible désignée et frappe une deuxième fois à 200 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-405202002",
    "groupe": "Passifs et phases",
    "titre": "Ruée du vide",
    "jeu": "Entre dans l'état Ruée du vide et verrouille une cible. Dans cet état, les autres Enfants du vide attaquent en priorité la cible verrouillée. L'état Ruée du vide se dissipe lorsque cette unité subit une Rupture de faiblesse ou un coup fatal. Paramètres du jeu [1] ; élément aucun ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Désigne une cible et cesse d'agir ; les autres Enfants la visent et frappent deux fois. Prend fin à sa Rupture, à sa mort, s'il reste seul ou si la cible tombe ; pas de nouvelle Ruée avant que tout le camp ait joué un tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-405202003",
    "groupe": "Passifs et phases",
    "titre": "Tel est le destin des bulles",
    "jeu": "Inflige des DGT quantiques aux cibles adjacentes en cas de coup fatal. Paramètres du jeu [0.2, 30] ; élément aucun ; cible diffusion ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Au coup fatal : DGT égaux à 20 % de ses PV max aux unités voisines de son camp.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-405202004",
    "groupe": "Passifs et phases",
    "titre": "Repos au bord des eaux",
    "jeu": "Avance l'action après avoir subi un certain nombre d'attaques provenant d'ATQ normale, de compétence, d'ultime ou de compétence du mnémesprit. Dans l'état Délectation de la Destruction, le nombre d'attaques nécessaires pour avancer l'action est réduit. Paramètres du jeu [4] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Repos au bord des eaux : 4 attaques reçues (attaque normale, compétence, ultime ou mnémesprit) lui font reprendre son action tout de suite. Le seuil baisse pendant la Délectation de la Destruction.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ia",
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_SW_Minion01_03_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP Phase01\nDECISION 指挥 | AIFlag Equal 1\n  IF and(NOT mod:MMonster_SW_Minion01_03_CommandMarkLevel, NOT mod:MMonster_SW_Minion01_03_CommandMarkLevelCD, NOT mod:MMonster_SW_Minion01_03_CommandMarkDarkTeam, ByCompareTargetCount{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetSequence\", \"Sequence\": [{\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllDarkTeam\"}, {\"$type\": \"RPG.GameCore.Targ)\n   THEN\n      SET AIFlag = 1\n      USE Skill02\n   ELSE\n      SET AIFlag = 1\n      SelectAISkillTarget {\"SkillName\": \"Skill01\"}\n        AIModifierNameSelector {\"ModifierName\": \"MMonster_SW_Minion01_03_CommandMarkTarget\"}\n      USE Skill01\n",
-   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
-   "statut": "faux",
-   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+   "sim": "Ordre lu dans l'IA du jeu : Ruée du vide s'il y a au moins deux Enfants, aucune Ruée en cours et aucun temps de recharge ; sinon Obsession des rêves putrides.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ]
 }

@@ -3,7 +3,7 @@
  "nom": "Rejeton du théophage",
  "groupe": "Mémoire du chaos — saison actuelle 1037",
  "sous": "aussi Arbitrage (Niveau caché) ; variante 502302001 = invocation de Murata",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "Rejeton du théophage : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -37,8 +37,10 @@
    "groupe": "Passifs et phases",
    "titre": "Rite de l'expiation",
    "jeu": "Lorsque l'état Dévoration appliqué par cette unité est dissipé, augmente l'ATQ de l'unité alliée qui a dissipé l'état Dévoration. Paramètres du jeu [0.5, 3] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W5_Eater_00_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-502302004",

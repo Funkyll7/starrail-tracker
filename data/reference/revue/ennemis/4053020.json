@@ -3,7 +3,7 @@
  "nom": "Matriarche de la tempête de l'Essaim",
  "groupe": "Mémoire du chaos — saison actuelle 1037",
  "sous": "aussi Arbitrage (Niveau caché)",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Matriarche de la tempête de l'Essaim : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -35,8 +35,10 @@
    "groupe": "Passifs et phases",
    "titre": "Gestation de la tempête",
    "jeu": "Ajoute Incubation à l'ordre d'action et applique Frénésie de reproduction à cette unité. Lorsqu'Incubation agit, utilise Parturition des marées. Paramètres du jeu [0.25, 0.5, 0.1, 4, 0.05, 0.3, 0.3] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Place Incubation dans l'ordre d'action. La Matriarche ne joue plus et subit 30 % de DGT en moins par attaque. Au seuil d'attaques reçues ou à la Rupture, tous les Enfants arrivent aussitôt, à 50 % de leurs PV et à DÉF −30 % ; elle perd 5 % de ses PV max et Incubation recule de 10 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-405302004",
@@ -51,25 +53,30 @@
    "groupe": "Passifs et phases",
    "titre": "Parturition des marées",
    "jeu": "Invoque un Enfant du vide et lui applique Œil du Maelström. Si un Enfant du vide est sur le champ de bataille, la Matriarche de la tempête de l'Essaim utilise continuellement La pluie est née pour tomber jusqu'à ce que tous les Enfants du vide soient vaincus. Paramètres du jeu [] ; élément aucun ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Quand Incubation agit : la Rupture et les contrôles de la Matriarche prennent fin, puis les Enfants restants (4 au plus) arrivent avec l'Œil du Maelström, qui annule la première attaque reçue sauf les DoT. Sa robustesse ne baisse plus tant qu'un Enfant est en vie.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-405302006",
    "groupe": "Passifs et phases",
    "titre": "Repos au bord des eaux",
    "jeu": "Avance l'action après avoir subi un certain nombre d'attaques provenant d'ATQ normale, de compétence, d'ultime ou de compétence du mnémesprit. Dans l'état Délectation de la Destruction, le nombre d'attaques nécessaires pour avancer l'action est réduit. Paramètres du jeu [4, 2] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Repos au bord des eaux : 4 attaques reçues (attaque normale, compétence, ultime ou mnémesprit) lui font reprendre son action tout de suite. Le seuil baisse pendant la Délectation de la Destruction.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ia",
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_W4_Unicorn_01_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP new phase\nDECISION Decision01 | AIFlag Equal 1\n  SET AIFlag = 2\n  USE Skill01\nDECISION Decision01 | AIFlag Equal 2\n  SET AIFlag = 3\n  USE Skill02\nDECISION Decision01 | AIFlag Equal 3\n  SET AIFlag = 4\n  USE Skill01\nDECISION Decision01 | AIFlag Equal 4\n  IF mod:OneMore\n   THEN\n      SET AIFlag = 4\n      USE Skill01\n   ELSE\n      SET AIFlag = 5\n      USE Skill03\nDECISION Decision01 | AIFlag Equal 5\n  SET AIFlag = 5\n  USE Skill05\nDECISION Decision01 | AIFlag Equal 6\n  SET AIFlag = 6\n  USE Skill04\n",
-   "sim": "boss.json « ia » (ordre en hypothèse) : {\"1\": [\"Rejet de l'ombre abyssale\", \"Gestation de la tempête\", \"Pleurs sur le rivage\"], \"source\": \"hypothèse d'ordre\"}",
-   "statut": "approche",
-   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+   "sim": "Ordre lu dans l'IA du jeu : Rejet, Pleurs, Rejet, Gestation ; puis La pluie est née pour tomber, deux fois par tour, tant qu'un Enfant du vide est en vie.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ]
 }

@@ -3,7 +3,7 @@
  "nom": "Personnel bananacadémique de la Forêt des merveilles",
  "groupe": "Arbitrage — saison actuelle (Niveau caché)",
  "sous": "aussi chaos",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Personnel bananacadémique de la Forêt des merveilles : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -19,8 +19,10 @@
    "groupe": "Passifs et phases",
    "titre": "Fierté de la troupe de singes",
    "jeu": "Au cours de ce combat, le Personnel bananacadémique de la Forêt des merveilles partage ses PV avec tous les représentants bananacadémiques. Paramètres du jeu [0.1, 0.4, 0.7] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W3_FigureBoss_00_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300402002",

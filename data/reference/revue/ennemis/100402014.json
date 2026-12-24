@@ -57,8 +57,10 @@
    "groupe": "Passifs et phases",
    "titre": "Soutien de siège",
    "jeu": "Invoque des Tireurs de la crinière d'argent ou des Canonniers de la crinière d'argent et verrouille une cible unique pour toutes les attaques. Paramètres du jeu [2] ; élément aucun ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_Common_SequenceThree_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ia",

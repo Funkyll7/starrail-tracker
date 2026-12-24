@@ -3,7 +3,7 @@
  "nom": "Voleur de flammes de la lame des ténèbres",
  "groupe": "Fiction pure — Fiction devenue réalité",
  "sous": "Apparaît dans : Fiction pure « Régularité structurelle » ; Fiction pure « Récit subjectif » ; Fiction pure « Mots imaginaires » ; Fiction pure « Fiction devenue réalité ».",
- "maj": "2026-12-23",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveaux 75, 85) présent dans Fiction pure. Modélisé à la main dans boss.json. 10 capacités. Bilan de la fiche : 1 exact, 11 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -20,50 +20,50 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_FireProwler_00_AI_FantasticStory.json.",
-   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : reducCumuls, invocAttaque, simule, aRelever) ; l'IA lue dans le jeu ne le pilote pas.",
-   "statut": "approche",
-   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
-   "source": "data/modes/boss.json"
+   "sim": "Ordre lu dans l'IA du jeu, phases et variables comprises.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403401401",
    "groupe": "Coups",
    "titre": "Tempête de la mort",
    "jeu": "« Tempête de la mort » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à une cible désignée et aux cibles adjacentes. Élément : physique. Cible : une cible et ses voisines. Paramètres du jeu : [4, 2, 0, 8, 0.05] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 400 % de l'ATQ (cibles adjacentes : 200 %). Aucun Réceptacle n'arrive dans cette version, comme dans son IA.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403401402",
    "groupe": "Coups",
    "titre": "Destin déclinant",
    "jeu": "« Destin déclinant » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à toutes les cibles. Convertit une partie des PV réduits des cibles attaquées en Corrosion. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Convertit une partie des PV réduits des cibles attaquées en Corrosion. » (effet non interprété (valeur ou portée ambiguë)) Corrosion : 80 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +30 % (corroder, battle.js).",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 300 % de l'ATQ à tous, dont une part devient Corrosion. Aucun Réceptacle n'arrive dans cette version, comme dans son IA.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403401403",
    "groupe": "Passifs et phases",
    "titre": "Croisée des chemins",
    "jeu": "« Croisée des chemins » (Skill03, recharge 1, délai initial 1) — Fait entrer le Réceptacle d'anéantissement dans l'état Rituel partagé. Utilise Lamentation des ténèbres dans un certain nombre de tours. Paramètres du jeu : [0].",
-   "sim": "NON appliqué : « Fait entrer le Réceptacle d'anéantissement dans l'état Rituel partagé. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Lamentation des ténèbres dans un certain nombre de tours. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais choisie par l'IA de cette version, donc jamais jouée.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403401404",
    "groupe": "Passifs et phases",
    "titre": "Lamentation des ténèbres",
    "jeu": "« Lamentation des ténèbres » (Skill06, recharge 1, délai initial 1) — Lance Tempête de la mort ou Destin déclinant en synchronisation avec les Réceptacles d'anéantissement au cours d'une ATQ conjointe. Puis, absorbe les Réceptacles d'anéantissement, ce qui soigne cette unité et lui accorde de la Puissance de la calamité. Paramètres du jeu : []. Énergie donnée à l'allié touché : 10.",
-   "sim": "NON appliqué : « Lance Tempête de la mort ou Destin déclinant en synchronisation avec les Réceptacles d'anéantissement au cours d'une ATQ conjointe. » (effet non interprété (valeur ou portée ambiguë)) ; « Puis, absorbe les Réceptacles d'anéantissement, ce qui soigne cette unité et lui accorde de la Puissance de la calamité. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais choisie par l'IA de cette version, donc jamais jouée.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403401405",
@@ -80,20 +80,20 @@
    "groupe": "Coups",
    "titre": "Souffrance inévitable",
    "jeu": "« Souffrance inévitable » (Skill05, recharge 1, délai initial 1) — Consomme tous les cumuls de Puissance de la calamité et inflige plusieurs instances de DGT physiques mineurs à toutes les cibles, puis des DGT physiques mineurs à toutes les cibles. Paramètres du jeu : [1, 1, 3]. Énergie donnée à l'allié touché : 15.",
-   "sim": "NON appliqué : « Consomme tous les cumuls de Puissance de la calamité et inflige plusieurs instances de DGT physiques mineurs à toutes les cibles, puis des DGT physiques mineurs à toutes les cibles. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "1 coup de 100 % de l'ATQ à tous par cumul (8 coups au plus), puis un dernier de 300 %. Tous les cumuls sont consommés.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403401407",
    "groupe": "Coups",
    "titre": "Départ sans larmes",
    "jeu": "« Départ sans larmes » (Skill07, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à toutes les cibles et consomme tous les cumuls de Puissance de la calamité pour infliger plusieurs instances de DGT physiques mineurs supplémentaires. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [1, 0.4, 3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Un coup de 40 % de l'ATQ à tous par cumul, puis un dernier de 300 % ; la charge prend fin.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403401408",

@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_Claymore_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : UseSkill01 (score 0.5) — AIFlag == 1 : si (condition « ByTargetAliveState » (non évaluée) OU condition « ByTargetAliveState » (non évaluée) OU condition « ByTargetAliveState » (non évaluée)) : utilise « Du voile céleste à l'aube » sinon utilise « De l'aube au voile céleste » || UseSkill05 (score 0.5) — AIFlag == 5 : utilise « Éveil du tombeau » || UseSkill02 (score 0.5) — AIFlag == 2 : si (condition « ByTargetAliveState » (non évaluée) OU condition « ByTargetAliveState » (non évaluée) OU condition « ByTargetAliveState » (non évaluée)) : utilise « De l'aube au voile céleste » sinon utilise « Du voile céleste à l'aube » || UseSkill03 (score 0.5) — AIFlag == 3 : si modificateur « OneMore » présent (Caster) ET NON (modificateur « MMonster_W4_Claymore_00_314070 » présent (Caster)) : si (condition « ByTargetAliveState » (non évaluée) OU condition « ByTargetAliveState » (non évaluée) OU condition « ByTargetAliveState » (non évaluée)) : utilise « Du voile céleste à l'aube » sinon utilise « De l'aube au voile céleste » sinon utilise « Courroux du lion » || UseSkill04 (score 0.5) — AIFlag == 4 : utilise « Engloutissement de la mer écarlate »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W4_Claymore_00_AI.json"
+   "sim": "Ordre lu dans l'IA du jeu.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401301001",
@@ -60,30 +60,30 @@
    "groupe": "Coups",
    "titre": "Engloutissement de la mer écarlate",
    "jeu": "« Engloutissement de la mer écarlate » (Skill04, phase 1, recharge 1, délai initial 1) — Absorbe les Hoplites de la fureur divine, puis inflige des DGT imaginaires massifs à toutes les cibles et leur applique Vulnérabilité. Les DGT et l'état Vulnérabilité sont répartis de manière équitable entre les cibles. Plus d'Hoplites de la fureur divine sont absorbés, plus les DGT infligés sont importants. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [12, 1.2, 4, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 12 (réparti entre les cibles), réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | NON appliqué : « Absorbe les Hoplites de la fureur divine, puis inflige des DGT imaginaires massifs à toutes les cibles et leur applique Vulnérabilité. » (effet non interprété (valeur ou portée ambiguë)) ; « Les DGT et l'état Vulnérabilité sont répartis de manière équitable entre les cibles. » (effet non interprété (valeur ou portée ambiguë)) ; « Plus d'Hoplites de la fureur divine sont absorbés, plus les DGT infligés sont importants. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Absorbe jusqu'à 2 Hoplites, puis inflige 1 200 % de l'ATQ (+400 % par Hoplite) répartis entre toutes les cibles ; une vulnérabilité de 120 % est répartie de la même façon, pendant 2 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401301005",
    "groupe": "Passifs et phases",
    "titre": "Éveil du tombeau",
    "jeu": "« Éveil du tombeau » (Skill05, phase 1, recharge 1, délai initial 1) — Invoque un Hoplite de la fureur divine. Paramètres du jeu : [].",
-   "sim": "« Invoque un Hoplite de la fureur divine. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Invocations lues dans le fichier de la capacité : si unités dans son camp ≤ 3 : 2 × Hoplite de la fureur divine (délai d'entrée de l'unité : InitialDelayRatio) ; sinon si unités dans son camp ≤ 4 : 1 × Hoplite de la fureur divine (délai d'entrée de l'unité : InitialDelayRatio) ; elles disparaissent avec lui.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401301006",
    "groupe": "Passifs et phases",
    "titre": "Protection de la cité",
    "jeu": "« Protection de la cité » (PassiveSkillInitiate, phase 1, recharge 1, délai initial 1) — Réduit les DGT que cette unité subit lorsqu'elle bénéficie d'un certain nombre de cumuls d'Armure de guerre. Perd 1 cumul d'Armure de guerre lorsque cette unité est attaquée. L'Armure de guerre est détruite lorsque les cumuls tombent à 0, ce qui inflige des DGT imaginaires massifs à cette unité et retarde son action. La cible qui a détruit l'Armure de guerre régénère de l'énergie. Après la destruction de l'Armure de guerre, cette unité subit également des DGT imaginaires mineurs supplémentaires lorsqu'elle est attaquée. Armure de guerre est restaurée au nombre de cumuls maximum à la fin du tour de cette unité. Paramètres du jeu : [6, 0.2, 0.1, 0.03, 0.15, 0.15]. Énergie donnée à l'allié touché : 15.",
-   "sim": "NON appliqué : « Réduit les DGT que cette unité subit lorsqu'elle bénéficie d'un certain nombre de cumuls d'Armure de guerre. » (effet non interprété (valeur ou portée ambiguë)) ; « Perd 1 cumul d'Armure de guerre lorsque cette unité est attaquée. » (effet non interprété (valeur ou portée ambiguë)) ; « L'Armure de guerre est détruite lorsque les cumuls tombent à 0, ce qui inflige des DGT imaginaires massifs à cette unité et retarde son action. » (effet non interprété (valeur ou portée ambiguë)) ; « La cible qui a détruit l'Armure de guerre régénère de l'énergie. » (effet non interprété (valeur ou portée ambiguë)) ; « Après la destruction de l'Armure de guerre, cette unité subit également des DGT imaginaires mineurs supplémentaires lorsqu'elle est attaquée. » (effet conditionnel ou propre au boss : non interprété) ; « Armure de guerre est restaurée au nombre de cumuls maximum à la fin du tour de cette unité. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Armure de guerre de 6 cumuls : DGT subis −10 %, −1 cumul par attaque reçue. Détruite, elle lui inflige des DGT en part de ses PV max, rend de l'énergie et recule son action de 20 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

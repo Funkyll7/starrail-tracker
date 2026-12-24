@@ -40,10 +40,10 @@
    "groupe": "Coups",
    "titre": "Mâchoire du loup",
    "jeu": "« Mâchoire du loup » (Skill02, phase 1, recharge 1, délai initial 1) — Lorsqu'une unité de son équipe lance une attaque, applique 1 cumul de Soif de sang aux unités de son équipe capables d'entrer en Folie lunaire. Lorsque Soif de sang atteint un certain nombre de cumuls, les unités entrent en état de Folie lunaire.\\nUn compte à rebours pour Folie lunaire apparaît alors dans l'ordre d'action. Toutes les unités de l'équipe quittent l'état Folie lunaire au début du tour du compte à rebours. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [0.3, 1, 2, 6, 0.3, 3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 0,3, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Lorsqu'une unité de son équipe lance une attaque, applique 1 cumul de Soif de sang aux unités de son équipe capables d'entrer en Folie lunaire. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque Soif de sang atteint un certain nombre de cumuls, les unités entrent en état de Folie lunaire.\\nUn compte à rebours pour Folie lunaire apparaît alors dans l'ordre d'action. » (effet conditionnel ou propre au boss : non interprété) ; « Toutes les unités de l'équipe quittent l'état Folie lunaire au début du tour du compte à rebours. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_Common_SequenceThree_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

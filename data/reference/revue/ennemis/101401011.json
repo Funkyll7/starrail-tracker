@@ -49,10 +49,10 @@
    "groupe": "Coups",
    "titre": "Étreinte oppressive",
    "jeu": "« Étreinte oppressive » (Skill03, recharge 1, délai initial 1) — Contraint une cible unique, l'empêchant d'agir ou d'être ciblée. La Contrainte est dissipée si l'Unité de bras robotique auxiliaire subit une Rupture de faiblesse. Paramètres du jeu : []. Énergie donnée à l'allié touché : 10.",
-   "sim": "NON appliqué : « La Contrainte est dissipée si l'Unité de bras robotique auxiliaire subit une Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W1_Svarog_00_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-101401004",
@@ -89,10 +89,10 @@
    "groupe": "Passifs et phases",
    "titre": "Déploiement d'amélioration",
    "jeu": "« Déploiement d'amélioration » (Skill07, phase 1, recharge 1, délai initial 1) — Invoque une Unité de bras robotique auxiliaire. Paramètres du jeu : [].",
-   "sim": "« Invoque une Unité de bras robotique auxiliaire. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Invocations lues dans le fichier de la capacité : si de ses invocations sur le terrain < 1 : 1 × Unité de bras robotique auxiliaire (arrive à 0 % de sa jauge d'action) ; elles disparaissent avec lui.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-101401008",

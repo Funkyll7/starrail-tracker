@@ -40,10 +40,10 @@
    "groupe": "Coups",
    "titre": "Mâchoire du loup",
    "jeu": "« Mâchoire du loup » — Lorsqu'une unité de son équipe lance une attaque, applique 1 cumul de Soif de sang aux unités de son équipe capables d'entrer en Folie lunaire. Lorsque Soif de sang atteint un certain nombre de cumuls, les unités entrent en état de Folie lunaire.\\nUn compte à rebours pour Folie lunaire apparaît alors dans l'ordre d'action. Toutes les unités de l'équipe quittent l'état Folie lunaire au début du tour du compte à rebours. Élément : physique. Cible (donnée du jeu) : tous. Paramètres du jeu : [0,3, 0,4, 6, 3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_Common_SequenceThree_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

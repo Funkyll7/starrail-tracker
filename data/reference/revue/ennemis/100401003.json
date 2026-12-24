@@ -40,10 +40,10 @@
    "groupe": "Passifs et phases",
    "titre": "Présage du Gel éternel",
    "jeu": "« Présage du Gel éternel » (Skill02, phase 1, recharge 1, délai initial 1) — Invoque des Lances de glace. Paramètres du jeu : [].",
-   "sim": "« Invoque des Lances de glace. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W1_CocoliaP1_00_AI_Pingshu.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100401003",
@@ -80,10 +80,10 @@
    "groupe": "Passifs et phases",
    "titre": "Skill07",
    "jeu": "« Skill07 » (Skill07, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W1_CocoliaP1_00_AI_Pingshu.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

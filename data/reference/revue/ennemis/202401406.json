@@ -40,30 +40,30 @@
    "groupe": "Passifs et phases",
    "titre": "Ramification de la Feuille d'automne",
    "jeu": "« Ramification de la Feuille d'automne » (Skill02, phase 1, recharge 1, délai initial 1) — Invoque la branche de l'Arbre d'ambroisie « Rameau de la Feuille d'automne ». Paramètres du jeu : [0].",
-   "sim": "« Invoque la branche de l'Arbre d'ambroisie « Rameau de la Feuille d'automne ». » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_Common_SequenceThree_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-202401403",
    "groupe": "Passifs et phases",
    "titre": "Ramification des Fleurs glorieuses",
    "jeu": "« Ramification des Fleurs glorieuses » (Skill03, phase 1, recharge 1, délai initial 1) — Invoque la branche de l'Arbre d'ambroisie « Rameau des Fleurs glorieuses ». Paramètres du jeu : [1].",
-   "sim": "« Invoque la branche de l'Arbre d'ambroisie « Rameau des Fleurs glorieuses ». » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_Common_SequenceThree_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-202401404",
    "groupe": "Passifs et phases",
    "titre": "Ramification des Fruits d'abondance",
    "jeu": "« Ramification des Fruits d'abondance » (Skill04, phase 1, recharge 1, délai initial 1) — Invoque la branche de l'Arbre d'ambroisie « Rameau des Fruits d'abondance ». Paramètres du jeu : [0].",
-   "sim": "« Invoque la branche de l'Arbre d'ambroisie « Rameau des Fruits d'abondance ». » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_Common_SequenceThree_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202401405",
@@ -98,10 +98,10 @@
    "groupe": "Coups",
    "titre": "Coup de corne flamboyant",
    "jeu": "« Coup de corne flamboyant » (Skill08, phase 1, recharge 1, délai initial 1) — Utilise immédiatement cette capacité lorsqu'il y a deux Fruits d'abondance sur le terrain. Inflige des DGT de foudre à toutes les cibles. Pour chaque « Branche de l'Arbre d'ambroisie » sur le terrain, les DGT infligés augmentent. Après utilisation de la capacité, toutes les « Branches de l'Arbre d'ambroisie » disparaissent du terrain. Élément : foudre. Cible : toute l'équipe. Paramètres du jeu : [3.5, 0.25] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | NON appliqué : « Utilise immédiatement cette capacité lorsqu'il y a deux Fruits d'abondance sur le terrain. » (effet non interprété (valeur ou portée ambiguë)) ; « Pour chaque « Branche de l'Arbre d'ambroisie » sur le terrain, les DGT infligés augmentent. » (effet non interprété (valeur ou portée ambiguë)) ; « Après utilisation de la capacité, toutes les « Branches de l'Arbre d'ambroisie » disparaissent du terrain. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_Common_SequenceThree_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-202401409",

@@ -50,10 +50,10 @@
    "groupe": "Passifs et phases",
    "titre": "Skill03",
    "jeu": "« Skill03 » (Skill03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [1, 0.5, 0.5].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W2_Argenti_00_AI_IF.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302401304",
@@ -80,20 +80,20 @@
    "groupe": "Passifs et phases",
    "titre": "Skill06",
    "jeu": "« Skill06 » (Skill06, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [3].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W2_Argenti_00_AI_IF.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302401307",
    "groupe": "Passifs et phases",
    "titre": "Skill07",
    "jeu": "« Skill07 » (Skill07, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W2_Argenti_00_AI_IF.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302401308",
@@ -190,10 +190,10 @@
    "groupe": "Coups",
    "titre": "Âme libérée",
    "jeu": "« Âme libérée » (Skill17, phases 1/2, recharge 1, délai initial 1) — Le Chevalier d'argent de la galanterie vertueuse applique Âme libérée à la statue invoquée. Lorsque l'unité avec Âme libérée est éliminée, applique Renforcement de l'âme à toutes les cibles alliées et augmente les DGT infligés. Si le Chevalier d'argent de la galanterie vertueuse récupère Âme libérée, les DGT qu'il inflige augmentent pendant ce tour. Paramètres du jeu : [0.05, 0.1].",
-   "sim": "NON appliqué : « Le Chevalier d'argent de la galanterie vertueuse applique Âme libérée à la statue invoquée. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque l'unité avec Âme libérée est éliminée, applique Renforcement de l'âme à toutes les cibles alliées et augmente les DGT infligés. » (effet conditionnel ou propre au boss : non interprété) ; « Si le Chevalier d'argent de la galanterie vertueuse récupère Âme libérée, les DGT qu'il inflige augmentent pendant ce tour. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W2_Argenti_00_AI_IF.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401319",

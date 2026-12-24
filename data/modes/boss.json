@@ -96,14 +96,6 @@
    "perte": "Réceptacle d'anéantissement",
    "source": "guide (jovixie, combat d'histoire 3.1) : 8 cumuls de −5 % de DGT subis, 1 perdu par Réceptacle vaincu ; jeu : statut « Réduc. de DGT » (« chaque cumul réduit les DGT subis de #1 % ; consomme 1 cumul à chaque Réceptacle éliminé »). Valeurs confirmées par les paramètres de Destin déclinant / Tempête de la mort [4, 2, 0,05, 8, 0,05] (Monster_W4_FireProwler_00_Ability : #Skill01_P3_AllDamageReduce = 0,05 par cumul, #Skill01_P4_MaxLayer = 8)."
   },
-  "invocAttaque": {
-   "capacites": [
-    "Tempête de la mort",
-    "Destin déclinant"
-   ],
-   "nom": "Réceptacle d'anéantissement",
-   "source": "jeu : « Douleur de la séparation » — invoque un Réceptacle à chaque Tempête de la mort / Destin déclinant (le coût en PV, paramètre 16, n'est pas simulé)."
-  },
   "simule": "partiel",
   "aRelever": [
    "Nombre de cumuls de réduction de DGT et valeur par cumul (8 × 5 % dans l'histoire)",
@@ -246,7 +238,7 @@
   ]
  },
  "Aiguillon cinglant de l'Essaim": {
-  "simule": "non (IA générique)",
+  "simule": "oui (IA et capacités lues dans le jeu, 1.178.0)",
   "mecanique": "Transmission de phéromone : +1 cumul de DGT (8 % ?) par Aiguillon cinglant sur le terrain. Phase 2 : Assaut de l'Essaim (dissipe contrôles et Ruptures des Aiguillons, Faille du vent à chaque coup subi). Élégie de l'entomon : à sa mort, DGT de vent à son camp et vulnérabilité.",
   "aRelever": [
    "Valeur du cumul de Transmission de phéromone"
@@ -534,9 +526,10 @@
    "max": 4,
    "pv": 0.05,
    "incubation": 1.5,
-   "source": "jeu : Gestation de la tempête [0,25, 0,5, 0,1, 4, 0,05, 0,3, 0,3] = DelayRatio, InitHP, ?, SummonCount, LoseHPRatio, AllDamageTypeResistance, DefenceAddedRatio (noms retrouvés par hachage dans Monster_W4_Unicorn_01_Ability) : Frénésie (MMonster_W4_Unicorn_01_MuteSpeed, Defender_AllDamageReduce) réduit les DGT de 30 %, PV consommés 5 % (LoseHPByRatio), Enfant du vide invoqué à 50 % de PV (DÉF −30 % non modélisée) et à 25 % du délai ; Repos au bord des eaux [4, 2] (4 attaques ; 2 = SummonCount) ; wiki : Incubation a la VIT de la Matriarche, placée à 150 % de sa VA de base, la Matriarche agit juste après ; Parturition invoque jusqu'à 4 Enfants du vide avec Œil du Maelström (immunité à tous les DGT sauf DoT, dissipée après une attaque) ; tant qu'un Enfant est en vie, elle lance La pluie est née pour tomber. Retard d'Incubation 10 % : hypothèse sur le sens du 3e paramètre.",
+   "source": "jeu : Gestation de la tempête [0,25, 0,5, 0,1, 4, 0,05, 0,3, 0,3] = DelayRatio, InitHP, ?, SummonCount, LoseHPRatio, AllDamageTypeResistance, DefenceAddedRatio (noms retrouvés par hachage dans Monster_W4_Unicorn_01_Ability) : Frénésie (MMonster_W4_Unicorn_01_MuteSpeed, Defender_AllDamageReduce) réduit les DGT de 30 %, PV consommés 5 % (LoseHPByRatio), Enfant du vide invoqué à 50 % de PV et à DÉF −30 % et à 25 % du délai ; Repos au bord des eaux [4, 2] (4 attaques ; 2 = SummonCount) ; wiki : Incubation a la VIT de la Matriarche, placée à 150 % de sa VA de base, la Matriarche agit juste après ; Parturition invoque jusqu'à 4 Enfants du vide avec Œil du Maelström (immunité à tous les DGT sauf DoT, dissipée après une attaque) ; tant qu'un Enfant est en vie, elle lance La pluie est née pour tomber. Retard d'Incubation 10 % : hypothèse sur le sens du 3e paramètre.",
    "pvInit": 0.5,
-   "delaiInvoc": 0.25
+   "delaiInvoc": 0.25,
+   "defInvoc": 0.3
   },
   "simule": "oui (sens de certains paramètres en hypothèse)"
  },
@@ -578,8 +571,7 @@
   },
   "four": {
    "seuil": 6,
-   "accident": 6,
-   "source": "jeu : Four infernal (+1 Chauffage du four à chaque attaque subie ou DoT subi), Cuisine au feu de bois [6] (à 6 cumuls, hors charge : agit immédiatement et utilise Allumage du four), Allumage du four (charge ; à l'action suivante : Grillade [6,2] sur toute l'équipe alliée si moins de 6 cumuls, sinon Accident de cuisine [6] sur toute SON équipe, puis cumuls remis à zéro). DÉF −30 % d'Accident de cuisine non simulée."
+   "source": "jeu : Monster_W3_Dinosaur_00_Ability. +1 Chauffage du four par attaque ou DoT subi (sauf en Rupture) ; à 6 (Skill03[0]), Allumage du four aussitôt et un délai entier avant la Grillade ; 6 de plus pendant la charge (Skill05[0]) : Accident de cuisine aussitôt, 30 % de ses PV max pour lui, 5 % pour chaque autre unité de son camp, DÉF −50 %. La Rupture remet tout à zéro."
   },
   "simule": "oui (ordre des capacités en hypothèse)"
  }

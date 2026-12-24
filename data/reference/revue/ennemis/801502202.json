@@ -150,10 +150,10 @@
    "groupe": "Coups",
    "titre": "Condamnation éternelle",
    "jeu": "« Condamnation éternelle » (Skill14, phase 2, recharge 1, délai initial 1) — Inflige des DGT imaginaires aux cibles verrouillées. Les DGT augmentent en fonction du nombre de cibles verrouillées. Élément : imaginaire. Cible : —. Paramètres du jeu : [5.5, 5.5, 6, 6] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 30.",
-   "sim": "DGT : ATQ de l'ennemi × 5,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 30 | « Les DGT augmentent en fonction du nombre de cibles verrouillées. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W2_Huanlong_00_AI_IF.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-801502215",

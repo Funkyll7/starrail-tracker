@@ -58,10 +58,10 @@
    "groupe": "Passifs et phases",
    "titre": "Floraison bourgeonnante",
    "jeu": "« Floraison bourgeonnante » (Skill04, phase 1, recharge 1, délai initial 1) — Invoque le Lotus de l'Abondance. Paramètres du jeu : [0.5, 1].",
-   "sim": "« Invoque le Lotus de l'Abondance. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Invocations lues dans le fichier de la capacité : 1 × Lotus de l'Abondance (arrive à 50 % de sa jauge d'action), sauf si de ses invocations sur le terrain ≥ 2 : 1 × Lotus de l'Abondance (arrive à 100 % de sa jauge d'action) ; elles disparaissent avec lui.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801502105",
@@ -154,10 +154,10 @@
    "groupe": "Coups",
    "titre": "Skill14",
    "jeu": "« Skill14 » (Skill14, recharge 1, délai initial 1) — (pas de texte) Élément : imaginaire. Cible : —. Paramètres du jeu : [1.35] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 1,4, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W2_Huanlong_00_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

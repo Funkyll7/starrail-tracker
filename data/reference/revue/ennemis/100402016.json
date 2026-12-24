@@ -70,10 +70,10 @@
    "groupe": "Coups",
    "titre": "Soutien de siège",
    "jeu": "« Soutien de siège » (Skill12, phase 1, recharge 1, délai initial 1) — Invoque des Tireurs de la crinière d'argent ou des Canonniers de la crinière d'argent et verrouille une cible unique pour toutes les attaques. Paramètres du jeu : [2].",
-   "sim": "« Invoque des Tireurs de la crinière d'argent ou des Canonniers de la crinière d'argent et verrouille une cible unique pour toutes les attaques. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_Common_SequenceThree_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

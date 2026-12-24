@@ -39,48 +39,50 @@
    "groupe": "Coups",
    "titre": "Pluie d'hydromel stellaire",
    "jeu": "« Pluie d'hydromel stellaire » — Inflige des DGT de glace mineurs à toutes les cibles. A de fortes chances de réduire la DÉF des cibles et toutes leurs RÉS de type. Élément : glace. Cible (donnée du jeu) : tous. Paramètres du jeu : [2, 1, 0,15, 2, 0,15] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « A de fortes chances de réduire la DÉF des cibles et toutes leurs RÉS de type. » → chance de base 100 % (réduite par la RÉS aux effets), DÉF −15 % de la DÉF de base, 2 tours de la cible (pas de cumul)",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "maj": "2026-12-15"
+   "sim": "DGT : 200 % de l'ATQ, comme dans le fichier de la capacité ; DÉF −15 % sur toute l'équipe du joueur, 2 tours ; RÉS à tous les types −15 % sur toute l'équipe du joueur, 2 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-405301003",
    "groupe": "Coups",
    "titre": "Mélodie de l'invitation",
    "jeu": "« Mélodie de l'invitation » — Invoque la Servante des marées. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,25] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : la capacité n'a pas de multiplicateur de DGT, le code ne la joue pas (le filtre de iaEnnemi ne garde que les capacités à DGT, les verrouillages et les barrières accordées à un autre). Aucune invocation n'est produite.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "aucune invocation depuis cette capacité"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Invocations lues dans le fichier de la capacité : si unités dans son camp < 5 : 2 × Servante des marées (arrive à 25 % de sa jauge d'action) ; elles disparaissent avec lui.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-405301004",
    "groupe": "Coups",
    "titre": "Entends le don des Océans",
    "jeu": "« Entends le don des Océans » — Entre dans l'état Désir d'une danse partagée. Utilise Étreinte maritime à chaque action. Si elles ne sont pas dans l'état Délectation de la Destruction, les unités de son équipe pouvant entrer dans l'état Délectation de la Destruction le font. Cet état transforme une partie des DGT subis en dégâts sur la durée pendant un certain nombre de tours.\\nUn compte à rebours de Délectation de la Destruction apparaît dans l'ordre d'action. Au début du tour du compte à rebours, dissipe l'état Délectation de la Destruction de toutes les unités de son équipe. Cible (donnée du jeu) : tous. Paramètres du jeu : [1, 0,7] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Entre en charge et pose la Délectation de la Destruction : seuil de Repos au bord des eaux abaissé, et une part des DGT reçus par son camp devient des DGT sur la durée. La Rupture annule la charge.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-405301005",
    "groupe": "Coups",
    "titre": "Étreinte maritime",
    "jeu": "« Étreinte maritime » — Inflige des DGT de glace mineurs à toutes les cibles. Dans l'état Délectation de la Destruction, applique Fièvre de la Marée noire aux cibles touchées, transformant une partie des DGT infligés en dégâts sur la durée pendant un certain nombre de tours. Élément : glace. Cible (donnée du jeu) : tous. Paramètres du jeu : [2,5, 0,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 3/3). Touche chaque allié en vie : ATQ de l'ennemi × 2,5 sur chacun ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (glace) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « Dans l'état Délectation de la Destruction, applique Fièvre de la Marée noire aux cibles touchées, transformant une partie des DGT infligés en dégâts sur la durée pendant un certain nombre de tours »"
+   "sim": "DGT : 250 % de l'ATQ à tous, dont 50 % deviennent la Fièvre de la Marée noire, un DoT de 2 tours (50 % du total par tour) retiré quand les PV sont pleins.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-405301006",
    "groupe": "Passifs et phases",
    "titre": "Passif — Repos au bord des eaux",
    "jeu": "« Repos au bord des eaux » — Avance l'action après avoir subi un certain nombre d'attaques provenant d'ATQ normale, de compétence, d'ultime ou de compétence du mnémesprit. Dans l'état Délectation de la Destruction, le nombre d'attaques nécessaires pour avancer l'action est réduit. Cible (donnée du jeu) : autre. Paramètres du jeu : [5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Repos au bord des eaux : 5 attaques reçues (attaque normale, compétence, ultime ou mnémesprit) lui font reprendre son action tout de suite. Le seuil baisse pendant la Délectation de la Destruction.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "internes",
@@ -104,11 +106,11 @@
    "cle": "turbulence",
    "groupe": "Particularités",
    "titre": "Turbulence mémorielle (bénédiction de l'étage, Chaos)",
-   "jeu": "La bénédiction « Turbulence mémorielle » inflige, au début de chaque cycle, des DGT réels à une cible ennemie aléatoire par frappe accumulée (max 15). Les données du jeu n'indiquent pas ici la part des PV retirée par frappe.",
-   "sim": "Le code (benedictionCycle, battle.js l.10369 ; TURBULENCE_PCT l.10274) retire par frappe 2 % des PV max à cet ennemi (élite ; barème du code : sbire 12 %, élite 2 %, boss 1,2 %).",
-   "statut": "approche",
-   "note": "les pourcentages 12 % / 2 % / 1,2 % sont des valeurs du code dont la source n'est pas citée dans ce dossier ; à confirmer",
-   "source": "battle.js TURBULENCE_PCT"
+   "jeu": "La Turbulence mémorielle inflige, au début de chaque cycle, des DGT réels à une cible ennemie aléatoire par frappe accumulée (15 au plus). Part des PV max par frappe, lue dans le fichier de la bénédiction (MazeBuff) : 12 % pour un sbire, 2 % pour une élite, 1,2 % pour un boss.",
+   "sim": "Chaque frappe retire cette même part des PV max, selon le rang de la cible (saison 3030151 : 15 %, 2,5 % et 1,5 %).",
+   "statut": "exact",
+   "source": "ExcelOutput MazeBuff (3030145, 3030146, 3030150, 3030151)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "cible-elite",
@@ -124,9 +126,10 @@
    "groupe": "Particularités",
    "titre": "Unités invocables (SummonIDList)",
    "jeu": "Le jeu lie à cet ennemi : Servante des marées (niveau de la rencontre).",
-   "sim": "Le code n'invoque rien depuis ces capacités : il ne joue que les capacités à DGT. Les invocations n'existent que pour les boss de boss.json.",
-   "statut": "absent",
-   "source": "data/modes/ennemis.json"
+   "sim": "Invocations jouées comme dans le fichier de la capacité (SummonMonster : nombre, unité, délai d'arrivée, condition de place) : Servante des marées.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility et MonsterConfig (CustomValues)",
+   "maj": "2026-12-24"
   }
  ]
 }

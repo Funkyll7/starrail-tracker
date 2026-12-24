@@ -3,7 +3,7 @@
  "nom": "Automate grizzly",
  "groupe": "Mémoire du chaos — Épreuves de l'Hiver éternel",
  "sous": "Apparaît dans : Mémoire du chaos « Brèche dans la digue » ; Mémoire du chaos « Cybermystère » ; Mémoire du chaos « Grande finale » ; Mémoire du chaos « Le devoir d'agir » ; Mémoire du chaos « Histoire de fantômes de l'académie » ….",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "élite (niveaux 44, 60, 68, 70, 73, 75, 76, 78, 80, 82, 83, 85, 88, 90, 92) présent dans Mémoire du chaos, Donjons (échos, boss de monde). Joue ses capacités selon son fichier d'IA (Monster_W1_Mecha03_00_AI.json). 6 capacités. Bilan de la fiche : 4 exact, 1 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -29,10 +29,10 @@
    "groupe": "Passifs et phases",
    "titre": "Ordre de détonation",
    "jeu": "« Ordre de détonation » (Skill05, phase 1, recharge 1, délai initial 1) — Invoque un Automate araignée. Paramètres du jeu : [].",
-   "sim": "« Invoque un Automate araignée. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Invocations lues dans le fichier de la capacité : si unités dans son camp ≤ 3 : si compteur interne = 1 : 2 × Automate araignée (arrive à 0 % de sa jauge d'action) ; sinon 2 × Automate araignée (arrive à 0 % de sa jauge d'action) ; elles disparaissent avec lui.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-101301002",

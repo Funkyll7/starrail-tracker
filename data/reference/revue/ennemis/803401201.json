@@ -58,20 +58,20 @@
    "groupe": "Coups",
    "titre": "Les paris sont ouverts",
    "jeu": "« Les paris sont ouverts » (Skill04, recharge 1, délai initial 1) — Invoque « Tout ou rien » et fait participer une cible unique au pari. Chaque fois qu'un Tout ou rien est attaqué par une cible qui participe au pari, la cible se voit attribuer un chiffre aléatoire entre 1 et 6. Lorsqu'une cible qui participe au pari a terminé son tour, les cibles dont le chiffre est inférieur à celui d'Aventurine du Stratagème sont considérées comme ayant perdu le pari et sont attaquées, tandis que celles dont le chiffre est supérieur à celui d'Aventurine du Stratagème sont considérées comme ayant remporté le pari et leur ultime est activé. D'autre part, les cibles qui n'ont pas participé au pari sont affectées par l'effet « Observateur silencieux » qui se dissipe à la fin du pari. Paramètres du jeu : [1.5, 0].",
-   "sim": "« Invoque « Tout ou rien » et fait participer une cible unique au pari. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Chaque fois qu'un Tout ou rien est attaqué par une cible qui participe au pari, la cible se voit attribuer un chiffre aléatoire entre 1 et 6. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsqu'une cible qui participe au pari a terminé son tour, les cibles dont le chiffre est inférieur à celui d'Aventurine du Stratagème sont considérées comme ayant perdu le pari et sont attaquées, tandis que celles dont le chiffre est supérieur à celui d'Aventurine du Stratagème sont considérées comme ayant remporté le pari et leur ultime est activé. » (effet conditionnel ou propre au boss : non interprété) ; « D'autre part, les cibles qui n'ont pas participé au pari sont affectées par l'effet « Observateur silencieux » qui se dissipe à la fin du pari. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W3_Aventurine_00_AI_IF.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-803401205",
    "groupe": "Coups",
    "titre": "Fête des parieurs",
    "jeu": "« Fête des parieurs » (Skill05, recharge 1, délai initial 1) — Invoque Tout ou rien et fait participer toutes les cibles au pari. Chaque fois qu'un Tout ou rien est attaqué, la cible qui a lancé l'attaque se voit attribuer un chiffre aléatoire entre 1 et 6. Lors du prochain tour d'Aventurine du Stratagème, les cibles dont le chiffre est inférieur à celui d'Aventurine du Stratagème sont considérées comme ayant perdu le pari et sont attaquées, tandis que celles dont le chiffre est supérieur à celui d'Aventurine du Stratagème sont considérées comme ayant gagné le pari et leur ultime est activé. Paramètres du jeu : [0.5, 0.2, 2, 2].",
-   "sim": "« Invoque Tout ou rien et fait participer toutes les cibles au pari. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Chaque fois qu'un Tout ou rien est attaqué, la cible qui a lancé l'attaque se voit attribuer un chiffre aléatoire entre 1 et 6. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W3_Aventurine_00_AI_IF.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-803401206",
@@ -88,20 +88,20 @@
    "groupe": "Coups",
    "titre": "Le vainqueur remporte la mise",
    "jeu": "« Le vainqueur remporte la mise » (Skill07, recharge 1, délai initial 1) — Inflige des DGT imaginaires à toutes les cibles qui ont perdu le pari, avec de fortes chances d'appliquer Emprisonnement aux cibles attaquées. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [5.7, 1, 0.3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 5,7, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | « Inflige des DGT imaginaires à toutes les cibles qui ont perdu le pari, avec de fortes chances d'appliquer Emprisonnement aux cibles attaquées. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W3_Aventurine_00_AI_IF.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-803401208",
    "groupe": "Coups",
    "titre": "Stratégie des paris",
    "jeu": "« Stratégie des paris » (Skill08, recharge 1, délai initial 1) — Chaque fois qu'une cible remporte le pari, elle bénéficie de l'effet Coup de chance, ce qui augmente les DGT infligés. Chaque fois qu'une cible perd le pari, elle se voit appliquer l'effet Pas de chance, ce qui augmente les DGT qu'elle subit. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Chaque fois qu'une cible remporte le pari, elle bénéficie de l'effet Coup de chance, ce qui augmente les DGT infligés. » (effet conditionnel ou propre au boss : non interprété) ; « Chaque fois qu'une cible perd le pari, elle se voit appliquer l'effet Pas de chance, ce qui augmente les DGT qu'elle subit. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W3_Aventurine_00_AI_IF.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-803401209",

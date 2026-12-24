@@ -30,39 +30,40 @@
    "groupe": "Coups",
    "titre": "Lumière noire",
    "jeu": "« Lumière noire » — Inflige des DGT de vent à toutes les cibles. Convertit une partie des PV réduits des cibles attaquées en Corrosion. Élément : vent. Cible (donnée du jeu) : tous. Paramètres du jeu : [3, 0,5, 0,2, 0, 0,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 1/2). Touche chaque allié en vie : ATQ de l'ennemi × 3 sur chacun ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (vent) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10 Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « Convertit une partie des PV réduits des cibles attaquées en Corrosion »"
+   "sim": "DGT : 300 % de l'ATQ à tous ; la moitié des PV perdus devient de la Corrosion.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403303002",
    "groupe": "Coups",
    "titre": "Icône de l'Éternuitée",
    "jeu": "« Icône de l'Éternuitée » — Invoque un Archer de l'étoile noire. Cette unité perd une partie de ses PV lorsque l'Archer de l'étoile noire est éliminé. L'Archer de l'étoile noire n'agit pas activement, mais lance une attaque après que cette unité a attaqué. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,7, 0,8, 0,12] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : la capacité n'a pas de multiplicateur de DGT, le code ne la joue pas (le filtre de iaEnnemi ne garde que les capacités à DGT, les verrouillages et les barrières accordées à un autre). Aucune invocation n'est produite.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "aucune invocation depuis cette capacité"
+   "sim": "Fait venir 2 Archers de l'étoile noire (PV × 0,7 ; ATQ × 0,8). Ils n'agissent pas seuls : chacun tire une fois après chaque attaque du Griffon. À la mort d'un Archer, le Griffon perd 12 % de ses PV max.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403303003",
    "groupe": "Coups",
    "titre": "Prophétie de l'éclipse",
    "jeu": "« Prophétie de l'éclipse » — Entre dans l'état Vient le vent mauvais et utilise Requiem ardent lors de la prochaine action. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Aucun DGT : une seule action ce tour-ci, puis Requiem ardent. La Rupture annule la charge.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403303004",
    "groupe": "Coups",
    "titre": "Requiem ardent",
    "jeu": "« Requiem ardent » — Inflige des DGT de vent à toutes les cibles alliées. Plus les PV de Corrosion d'une cible sont élevés, plus les DGT qu'elle reçoit sont élevés. Toutes les cibles perdent immédiatement tous leurs PV de Corrosion. Élément : vent. Cible (donnée du jeu) : tous. Paramètres du jeu : [4,5, 1] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 2/2). Touche chaque allié en vie : ATQ de l'ennemi × 4,5 sur chacun ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (vent) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « Plus les PV de Corrosion d'une cible sont élevés, plus les DGT qu'elle reçoit sont élevés » | « Toutes les cibles perdent immédiatement tous leurs PV de Corrosion »"
+   "sim": "DGT : 450 % de l'ATQ à tous, plus la Corrosion de la cible en DGT ; toute la Corrosion disparaît ensuite.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",
@@ -77,11 +78,11 @@
    "cle": "turbulence",
    "groupe": "Particularités",
    "titre": "Turbulence mémorielle (bénédiction de l'étage, Chaos)",
-   "jeu": "La bénédiction « Turbulence mémorielle » inflige, au début de chaque cycle, des DGT réels à une cible ennemie aléatoire par frappe accumulée (max 15). Les données du jeu n'indiquent pas ici la part des PV retirée par frappe.",
-   "sim": "Le code (benedictionCycle, battle.js l.10369 ; TURBULENCE_PCT l.10274) retire par frappe 2 % des PV max à cet ennemi (élite ; barème du code : sbire 12 %, élite 2 %, boss 1,2 %).",
-   "statut": "approche",
-   "note": "les pourcentages 12 % / 2 % / 1,2 % sont des valeurs du code dont la source n'est pas citée dans ce dossier ; à confirmer",
-   "source": "battle.js TURBULENCE_PCT"
+   "jeu": "La Turbulence mémorielle inflige, au début de chaque cycle, des DGT réels à une cible ennemie aléatoire par frappe accumulée (15 au plus). Part des PV max par frappe, lue dans le fichier de la bénédiction (MazeBuff) : 12 % pour un sbire, 2 % pour une élite, 1,2 % pour un boss.",
+   "sim": "Chaque frappe retire cette même part des PV max, selon le rang de la cible (saison 3030151 : 15 %, 2,5 % et 1,5 %).",
+   "statut": "exact",
+   "source": "ExcelOutput MazeBuff (3030145, 3030146, 3030150, 3030151)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "cible-elite",
@@ -97,9 +98,10 @@
    "groupe": "Particularités",
    "titre": "Unités invocables (SummonIDList)",
    "jeu": "Le jeu lie à cet ennemi : Archer de l'Étoile noire (niveau de la rencontre).",
-   "sim": "Le code n'invoque rien depuis ces capacités : il ne joue que les capacités à DGT. Les invocations n'existent que pour les boss de boss.json.",
-   "statut": "absent",
-   "source": "data/modes/ennemis.json"
+   "sim": "Invocations jouées comme dans le fichier de la capacité (SummonMonster : nombre, unité, délai d'arrivée, condition de place) : Archer de l'Étoile noire.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility et MonsterConfig (CustomValues)",
+   "maj": "2026-12-24"
   }
  ]
 }

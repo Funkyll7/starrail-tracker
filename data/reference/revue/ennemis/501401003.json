@@ -40,10 +40,10 @@
    "groupe": "Coups",
    "titre": "À vos claviers !",
    "jeu": "« À vos claviers ! » (Skill062, phase 2, recharge 1, délai initial 1) — Lorsque le Battle Boost prend fin, si tous les ennemis de son équipe sur le terrain secondaire sont éliminés, augmente les DGT subis par toutes les unités de son équipe, retarde leur action, accorde des points de compétence, et accorde à Aha 1 tour supplémentaire où une quantité fixe de Panache est prise en compte. Ce tour ne consomme pas de Panache. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Lorsque le Battle Boost prend fin, si tous les ennemis de son équipe sur le terrain secondaire sont éliminés, augmente les DGT subis par toutes les unités de son équipe, retarde leur action, accorde des points de compétence, et accorde à Aha 1 tour supplémentaire où une quantité fixe de Panache est prise en compte. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W5_Vtuber_00_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501401008",

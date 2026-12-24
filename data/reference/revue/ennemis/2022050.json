@@ -39,10 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Hurlement de ralliement",
    "jeu": "« Hurlement de ralliement » (Skill02, phase 1, recharge 1, délai initial 1) — Invoque 1 Hyène des ombres avec le même montant de PV que le lanceur. Paramètres du jeu : [0.8].",
-   "sim": "« Invoque 1 Hyène des ombres avec le même montant de PV que le lanceur. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Invocations lues dans le fichier de la capacité : si unités dans son camp ≤ 4 : 1 × Hyène des ombres (arrive à 80 % de sa jauge d'action).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-202205003",

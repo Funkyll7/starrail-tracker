@@ -3,7 +3,7 @@
  "nom": "Lieutenant de la crinière d'argent",
  "groupe": "Fiction pure — saison actuelle",
  "sous": "Fiction pure « Fiction devenue réalité » : étage 1 (55) moitié 1 vague 2 (1 dans la liste de renforts)",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Élite (niveau 55) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Assaut » → « Transperçage ». Bilan de la fiche : 3 exact, 2 approché, 3 absent, 0 faux.",
  "capacites": [
   {
@@ -57,10 +57,10 @@
    "groupe": "Coups",
    "titre": "Renforts",
    "jeu": "« Renforts » — Invoque des Soldats de la crinière d'argent ou des Tireurs de la crinière d'argent. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : la capacité n'a pas de multiplicateur de DGT, le code ne la joue pas (le filtre de iaEnnemi ne garde que les capacités à DGT, les verrouillages et les barrières accordées à un autre). Aucune invocation n'est produite.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "aucune invocation depuis cette capacité"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_W1_Soldier03_00_AI_Pingshu.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",
@@ -95,9 +95,10 @@
    "groupe": "Particularités",
    "titre": "Unités invocables (SummonIDList)",
    "jeu": "Le jeu lie à cet ennemi : Soldat de la crinière d'argent, Soldat de la crinière d'argent (niveau de la rencontre).",
-   "sim": "Le code n'invoque rien depuis ces capacités : il ne joue que les capacités à DGT. Les invocations n'existent que pour les boss de boss.json.",
-   "statut": "absent",
-   "source": "data/modes/ennemis.json"
+   "sim": "Invocations jouées comme dans le fichier de la capacité (SummonMonster : nombre, unité, délai d'arrivée, condition de place) : Soldat de la crinière d'argent.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility et MonsterConfig (CustomValues)",
+   "maj": "2026-12-24"
   }
  ]
 }

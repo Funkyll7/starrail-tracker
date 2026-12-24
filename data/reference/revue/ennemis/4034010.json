@@ -3,7 +3,7 @@
  "nom": "Voleur de flammes de la lame des ténèbres",
  "groupe": "Mémoire du chaos — saison actuelle 1037",
  "sous": "aussi Fiction 2028 (4034014), Arbitrage",
- "maj": "2026-12-23",
+ "maj": "2026-12-24",
  "resume": "Ses coups physiques n'ont pas de DamageType dans la table : le simulateur les filtre et le Voleur n'attaque jamais en mode rencontre.",
  "capacites": [
   {
@@ -19,72 +19,90 @@
    "groupe": "Passifs et phases",
    "titre": "Tempête de la mort",
    "jeu": "Inflige des DGT physiques à une cible unique désignée et aux unités adjacentes. Paramètres du jeu [4, 2, 0.05, 8, 0.05] ; élément physique (DamageType absent de la table) ; cible diffusion ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "Filtre battle.js iaEnnemi (ligne ~11142) : `c.elem && params[0] > 0`. elem vaut null pour les DGT physiques sans DamageType : la capacité n'est JAMAIS lancée.",
-   "statut": "faux"
+   "sim": "DGT : 400 % de l'ATQ (cibles adjacentes : 200 %), puis 2 Réceptacles de ce type arrivent (4 en phase 2), payés en PV.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403401002",
    "groupe": "Passifs et phases",
    "titre": "Destin déclinant",
    "jeu": "Inflige des DGT physiques à toutes les cibles. Convertit une partie des PV réduits des cibles attaquées en Corrosion. Paramètres du jeu [3] ; élément physique (DamageType absent de la table) ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "Filtre battle.js iaEnnemi (ligne ~11142) : `c.elem && params[0] > 0`. elem vaut null pour les DGT physiques sans DamageType : la capacité n'est JAMAIS lancée. Corrosion : 80 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +30 % (corroder, battle.js).",
-   "statut": "faux"
+   "sim": "DGT : 300 % de l'ATQ à tous, dont une part devient Corrosion, puis 2 Réceptacles de ce type arrivent (4 en phase 2), payés en PV.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403401003",
    "groupe": "Passifs et phases",
    "titre": "Croisée des chemins",
    "jeu": "Fait entrer le Réceptacle d'anéantissement dans l'état Rituel partagé. Utilise Lamentation des ténèbres dans un certain nombre de tours. Paramètres du jeu [0.5] ; élément aucun ; cible autre ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Prépare les Réceptacles : ils frapperont avec lui à la Lamentation des ténèbres.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403401004",
    "groupe": "Passifs et phases",
    "titre": "Lamentation des ténèbres",
    "jeu": "Lance Tempête de la mort ou Destin déclinant en synchronisation avec les Réceptacles d'anéantissement au cours d'une ATQ conjointe. Puis, absorbe les Réceptacles d'anéantissement, ce qui soigne cette unité et lui accorde de la Puissance de la calamité. Paramètres du jeu [] ; élément aucun ; cible autre ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Frappe avec tous les Réceptacles d'un type (un coup de plus par Réceptacle), les absorbe, reprend leurs PV et gagne 1 cumul de Puissance de la calamité pour chacun.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403401005",
    "groupe": "Passifs et phases",
    "titre": "Lamentation silencieuse",
    "jeu": "Obtient de la Puissance de la calamité et entre dans l'état Lamentation silencieuse. Utilise Départ sans larmes lors de la prochaine action. Paramètres du jeu [8, 0.05, 2.5] ; élément aucun ; cible autre ; phases [2] ; énergie donnée par coup touché (SPHitBase) 15.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Gagne 8 cumuls et fait venir 4 Réceptacles à 5 % de leurs PV. La Rupture annule la charge.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403401006",
    "groupe": "Passifs et phases",
    "titre": "Souffrance inévitable",
    "jeu": "Consomme tous les cumuls de Puissance de la calamité et inflige plusieurs instances de DGT physiques mineurs à toutes les cibles. Le nombre d'instances de DGT augmente en fonction du nombre de cumuls de Puissance de la calamité consommés. Puis, inflige des DGT physiques mineurs à toutes les cibles. Paramètres du jeu [2, 1, 2] ; élément physique (DamageType absent de la table) ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 20.",
-   "sim": "Filtre battle.js iaEnnemi (ligne ~11142) : `c.elem && params[0] > 0`. elem vaut null pour les DGT physiques sans DamageType : la capacité n'est JAMAIS lancée.",
-   "statut": "faux"
+   "sim": "2 coups de 100 % de l'ATQ à tous par cumul (8 coups au plus), puis un dernier de 200 %. Tous les cumuls sont consommés.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403401007",
    "groupe": "Passifs et phases",
    "titre": "Départ sans larmes",
    "jeu": "Inflige des DGT physiques à toutes les cibles et consomme tous les cumuls de Puissance de la calamité pour infliger plusieurs instances de DGT physiques mineurs supplémentaires. Le nombre d'instances de DGT augmente en fonction du nombre de cumuls de Puissance de la calamité consommés. Paramètres du jeu [1, 1.6, 3] ; élément physique (DamageType absent de la table) ; cible tous ; phases [2] ; énergie donnée par coup touché (SPHitBase) 15.",
-   "sim": "Filtre battle.js iaEnnemi (ligne ~11142) : `c.elem && params[0] > 0`. elem vaut null pour les DGT physiques sans DamageType : la capacité n'est JAMAIS lancée.",
-   "statut": "faux"
+   "sim": "Un coup de 160 % de l'ATQ à tous par cumul, puis un dernier de 300 % ; les Réceptacles restants lui rendent leurs PV et la charge prend fin.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403401008",
    "groupe": "Passifs et phases",
    "titre": "Douleur de la séparation",
    "jeu": "Lors de l'utilisation de Tempête de la mort ou de Destin déclinant, consomme des PV pour invoquer un Réceptacle d'anéantissement et convertit les PV consommés en Tourment enchaîné. Si le Réceptacle d'anéantissement invoqué par cette attaque est éliminé, inflige des DGT physiques supplémentaires à cette unité. Lorsque cette unité utilise à nouveau Tempête de la mort ou Destin déclinant, le Réceptacle d'anéantissement invoqué par cette capacité attaque en même temps que cette unité. Puis, cette unité absorbe le Réceptacle d'anéantissement, ce qui restaure les PV convertis en Tourment enchaîné et accorde de la Puissance de la calamité à cette unité. Paramètres du jeu [0, 16] ; élément aucun ; cible autre ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Chaque Réceptacle invoqué lui coûte 6 % de ses PV max (2 % pendant la Lamentation silencieuse), multiplié par la part de PV du Réceptacle. Ce coût ne peut pas le tuer.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403401009",
    "groupe": "Passifs et phases",
    "titre": "Sacrifice perdu",
    "jeu": "Lors de la Lamentation silencieuse, consomme des PV pour invoquer un Réceptacle d'anéantissement et convertit les PV consommés en Tourment enchaîné. Tant que le nombre de cumuls de Puissance de la calamité est supérieur à 0, lorsque le Réceptacle d'anéantissement subit un coup fatal, consomme immédiatement 1 cumul de Puissance de la calamité et un pourcentage de PV pour réinvoquer un Réceptacle d'anéantissement. Lors de l'utilisation de Départ sans larmes, absorbe le Réceptacle d'anéantissement et restaure les PV précédemment convertis en Tourment enchaîné. Paramètres du jeu [0.6, 0.8, 0.3, 1, 0.2] ; élément aucun ; cible autre ; phases [2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Pendant la charge, un Réceptacle éliminé retire 1 cumul et revient aussitôt.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403401010",
@@ -99,9 +117,10 @@
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_W4_FireProwler_00_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nDECISION UseSkill01 | and(Phase_Flag Equal 1, AIFlag Equal 1)\n  SET AIFlag = 2\n  IF SkillFlag Equal 1\n   THEN\n      SetDynamicValue {}\n      USE Skill01\n   ELSE\n      SetDynamicValue {}\n      USE Skill02\nDECISION UseSkill01 | and(Phase_Flag Equal 1, AIFlag Equal 2)\n  SET AIFlag = 3\n  IF SkillFlag Equal 1\n   THEN\n      SetDynamicValue {}\n      USE Skill01\n   ELSE\n      SetDynamicValue {}\n      USE Skill02\nDECISION UseSkill03 | and(Phase_Flag Equal 1, AIFlag Equal 3)\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"CasterSummonedMinions\"}, \"CompareType\": \"Greater\", \"CompareNumber\": 0}\n   THEN\n      SET AIFlag = 4\n      USE Skill03\n   ELSE\n      SET AIFlag = 2\n      IF SkillFlag Equal 1\n       THEN\n          SetDynamicValue {}\n          USE Skill01\n       ELSE\n          SetDynamicValue {}\n          USE Skill02\nDECISION UseSkill06 | and(Phase_Flag Equal 1, AIFlag Equal 4)\n  SET AIFlag = 5\n  USE Skill06\nDECISION UseSkill06 | and(Phase_Flag Equal 1, AIFlag Equal 5)\n  SET AIFlag = 6\n  USE Skill06\nDECISION UseSkill05 | and(Phase_Flag Equal 1, AIFlag Equal 6)\n  SET AIFlag = 1\n  USE Skill05\nDECISION UseSkill04 | and(Phase_Flag Equal 2, AIFlag Equal 4)\n  RemoveModifier {}\n  RemoveModifier {}\n  SET AIFlag = 5\n  USE Skill04\nDECISION UseSkill07 | and(Phase_Flag Equal 2, AIFlag Equal 5)\n  SET AIFlag = 1\n  USE Skill07\nDECISION UseSkill01 | and(Phase_Flag Equal 2, AIFlag Equal 1)\n  SET AIFlag = 2\n  IF SkillFlag Equal 1\n   THEN\n      SetDynamicValue {}\n      USE Skill01\n   ELSE\n      SetDynamicValue {}\n      USE Skill02\nDECISION UseSkill03 | and(Phase_Flag Equal 2, AIFlag Equal 2)\n  SET AIFlag = 3",
-   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
-   "statut": "faux",
-   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+   "sim": "Ordre lu dans l'IA du jeu, phases et variables comprises.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ]
 }

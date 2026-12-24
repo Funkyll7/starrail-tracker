@@ -40,40 +40,40 @@
    "groupe": "Coups",
    "titre": "Caresse du clair de lune",
    "jeu": "« Caresse du clair de lune » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT de foudre à une cible unique et aux unités adjacentes. Si la cible principale est sous l'effet Stupéfaction, inflige Stupéfaction aux unités adjacentes. Élément : foudre. Cible : une cible et ses voisines. Paramètres du jeu : [3, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Si la cible principale est sous l'effet Stupéfaction, inflige Stupéfaction aux unités adjacentes. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_Common_SequenceThree_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200401003",
    "groupe": "Coups",
    "titre": "Moquerie silencieuse et acérée",
    "jeu": "« Moquerie silencieuse et acérée » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT de foudre mineurs à toutes les cibles. Élément : foudre. Cible : toute l'équipe. Paramètres du jeu : [2.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_Common_SequenceThree_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200401004",
    "groupe": "Coups",
    "titre": "Chuchotement de l'esprit",
    "jeu": "« Chuchotement de l'esprit » (Skill05, phase 1, recharge 1, délai initial 1) — A de fortes chances de dominer une cible unique et d'avancer son action pour attaquer immédiatement un de ses alliés au hasard. Paramètres du jeu : [2, 2, 1.5, 0.5, 1.2]. Énergie donnée à l'allié touché : 15.",
-   "sim": "NON appliqué : « A de fortes chances de dominer une cible unique et d'avancer son action pour attaquer immédiatement un de ses alliés au hasard. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_Common_SequenceThree_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-200401005",
    "groupe": "Passifs et phases",
    "titre": "Tremblement",
    "jeu": "« Tremblement » (Skill04, phase 1, recharge 1, délai initial 1) — Si la cible est sous l'effet Stupéfaction, lui inflige des DGT de Stupéfaction 1 fois. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Si la cible est sous l'effet Stupéfaction, lui inflige des DGT de Stupéfaction 1 fois. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_Common_SequenceThree_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200401006",

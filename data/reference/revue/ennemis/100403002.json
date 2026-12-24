@@ -49,10 +49,10 @@
    "groupe": "Passifs et phases",
    "titre": "Renforts coordonnés",
    "jeu": "« Renforts coordonnés » (Skill03, phase 1, recharge 1, délai initial 1) — Invoque des Soldats de la crinière d'argent ou des Tireurs de la crinière d'argent. Paramètres du jeu : [].",
-   "sim": "« Invoque des Soldats de la crinière d'argent ou des Tireurs de la crinière d'argent. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Invocations lues dans le fichier de la capacité : si compteur interne = 0 : 1 × Soldat de la crinière d'argent (délai d'entrée de l'unité : InitialDelayRatio), 1 × Tireur de la crinière d'argent (délai d'entrée de l'unité : InitialDelayRatio) ; sinon si compteur interne = 0 : 1 × Soldat de la crinière d'argent (arrive à 0 % de sa jauge d'action) ; sinon 1 × Tireur de la crinière d'argent (arrive à 0 % de sa jauge d'action) ; elles disparaissent avec lui.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100403004",

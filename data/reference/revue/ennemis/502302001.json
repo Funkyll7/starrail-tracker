@@ -50,10 +50,10 @@
    "groupe": "Passifs et phases",
    "titre": "Rite de l'expiation",
    "jeu": "« Rite de l'expiation » (Skill03, phase 1, recharge 1, délai initial 1) — Lorsque l'état Dévoration appliqué par cette unité est dissipé, augmente l'ATQ de l'unité alliée qui a dissipé l'état Dévoration. Paramètres du jeu : [0.5, 3].",
-   "sim": "NON appliqué : « Lorsque l'état Dévoration appliqué par cette unité est dissipé, augmente l'ATQ de l'unité alliée qui a dissipé l'état Dévoration. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (Monster_Common_SequenceThree_AI.json) et Config/ConfigAbility",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-502302004",

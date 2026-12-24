@@ -39,49 +39,50 @@
    "groupe": "Coups",
    "titre": "Pluie d'hydromel stellaire",
    "jeu": "« Pluie d'hydromel stellaire » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace mineurs à toutes les cibles. A de fortes chances de réduire la DÉF des cibles et toutes leurs RÉS de type. Élément : glace. Cible : toute l'équipe. Paramètres du jeu : [2, 1, 0.15, 2, 0.15] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « A de fortes chances de réduire la DÉF des cibles et toutes leurs RÉS de type. » → chance de base 100 % (réduite par la RÉS aux effets), DÉF −15 % de la DÉF de base, 2 tours de la cible (pas de cumul)",
-   "statut": "approche",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 200 % de l'ATQ, comme dans le fichier de la capacité ; DÉF −15 % sur toute l'équipe du joueur, 2 tours ; RÉS à tous les types −15 % sur toute l'équipe du joueur, 2 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-405301003",
    "groupe": "Passifs et phases",
    "titre": "Mélodie de l'invitation",
    "jeu": "« Mélodie de l'invitation » (Skill03, phase 1, recharge 1, délai initial 1) — Invoque la Servante des marées. Paramètres du jeu : [0.25].",
-   "sim": "« Invoque la Servante des marées. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Invocations lues dans le fichier de la capacité : si unités dans son camp < 5 : 2 × Servante des marées (arrive à 25 % de sa jauge d'action) ; elles disparaissent avec lui.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-405301004",
    "groupe": "Coups",
    "titre": "Entends le don des Océans",
    "jeu": "« Entends le don des Océans » (Skill04, phase 1, recharge 1, délai initial 1) — Entre dans l'état Désir d'une danse partagée. Utilise Étreinte maritime à chaque action. Si elles ne sont pas dans l'état Délectation de la Destruction, les unités de son équipe pouvant entrer dans l'état Délectation de la Destruction le font. Cet état transforme une partie des DGT subis en dégâts sur la durée pendant un certain nombre de tours.\\nUn compte à rebours de Délectation de la Destruction apparaît dans l'ordre d'action. Au début du tour du compte à rebours, dissipe l'état Délectation de la Destruction de toutes les unités de son équipe. Paramètres du jeu : [1, 0.7].",
-   "sim": "NON appliqué : « Entre dans l'état Désir d'une danse partagée. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Étreinte maritime à chaque action. » (effet non interprété (valeur ou portée ambiguë)) ; « Si elles ne sont pas dans l'état Délectation de la Destruction, les unités de son équipe pouvant entrer dans l'état Délectation de la Destruction le font. » (effet conditionnel ou propre au boss : non interprété) ; « Cet état transforme une partie des DGT subis en dégâts sur la durée pendant un certain nombre de tours.\\nUn compte à rebours de Délectation de la Destruction apparaît dans l'ordre d'action. » (effet non interprété (valeur ou portée ambiguë)) ; « Au début du tour du compte à rebours, dissipe l'état Délectation de la Destruction de toutes les unités de son équipe. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Entre en charge et pose la Délectation de la Destruction : seuil de Repos au bord des eaux abaissé, et une part des DGT reçus par son camp devient des DGT sur la durée. La Rupture annule la charge.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-405301005",
    "groupe": "Coups",
    "titre": "Étreinte maritime",
    "jeu": "« Étreinte maritime » (Skill05, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace mineurs à toutes les cibles. Dans l'état Délectation de la Destruction, applique Fièvre de la Marée noire aux cibles touchées, transformant une partie des DGT infligés en dégâts sur la durée pendant un certain nombre de tours. Élément : glace. Cible : toute l'équipe. Paramètres du jeu : [2.5, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Dans l'état Délectation de la Destruction, applique Fièvre de la Marée noire aux cibles touchées, transformant une partie des DGT infligés en dégâts sur la durée pendant un certain nombre de tours. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 250 % de l'ATQ à tous, dont 50 % deviennent la Fièvre de la Marée noire, un DoT de 2 tours (50 % du total par tour) retiré quand les PV sont pleins.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-405301006",
    "groupe": "Passifs et phases",
    "titre": "Repos au bord des eaux",
    "jeu": "« Repos au bord des eaux » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Avance l'action après avoir subi un certain nombre d'attaques provenant d'ATQ normale, de compétence, d'ultime ou de compétence du mnémesprit. Dans l'état Délectation de la Destruction, le nombre d'attaques nécessaires pour avancer l'action est réduit. Paramètres du jeu : [5].",
-   "sim": "NON appliqué : « Avance l'action après avoir subi un certain nombre d'attaques provenant d'ATQ normale, de compétence, d'ultime ou de compétence du mnémesprit. » (effet non interprété (valeur ou portée ambiguë)) ; « Dans l'état Délectation de la Destruction, le nombre d'attaques nécessaires pour avancer l'action est réduit. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Repos au bord des eaux : 5 attaques reçues (attaque normale, compétence, ultime ou mnémesprit) lui font reprendre son action tout de suite. Le seuil baisse pendant la Délectation de la Destruction.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-405301007",
