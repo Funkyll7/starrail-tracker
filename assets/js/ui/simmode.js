@@ -84,7 +84,8 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
         mode: modeId, saison, niv: etage, difficulte: etat.difficulte, profondeur: etat.profondeur,
         personnages: persosPourCalcul(ctx.compte), DATA: { ennemis, capacites, calage, corruption, boss, ia, aideAha: niveauAideAha(ctx.compte) },
         inventaire: ctx.compte.inventaireCones(trouverCone),
-        equipesRef: prydwen && prydwen.equipes,
+        // Départs de la recherche : d'abord les équipes du joueur (meilleures simulations et équipes jouées en jeu), puis les plus jouées.
+        equipesRef: { compte: equipesDuCompte(ctx.compte, modeId, saison.id), ...((prydwen && prydwen.equipes) || {}) },
         forces: forcesMode(modeId, prydwen),
       }, (p) => {
         if (chargement) chargement.maj(p);
@@ -135,14 +136,15 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
     direct.hidden = true;
     vider(resultat);
     const r = etat.res[cleRes(modeId, saison, etage, etat.difficulte)];
-    if (r) resultat.append(...[bandeauScenario(ctx.compte), rendreResultat(ctx, modeId, etage, r)].filter(Boolean));
+    if (r) resultat.append(...[bandeauScenario(ctx.compte), rendreResultat(ctx, modeId, etage, r, !!opts.compact)].filter(Boolean));
   };
   if (opts.compact) {
     const r = etat.res[cleRes(modeId, saison, etage, etat.difficulte)];
     sec.classList.add("sim-compacte");
     sec.append(...[
       h("div", { class: "sim-boutons" }, ...boutons), prog.el, direct,
-      r && Array.isArray(r.etoiles) ? bilanEtoiles(r.etoiles.filter(Boolean).length, r.etoiles.length, null) : null,
+      r && !r.essais && Array.isArray(r.etoiles) ? bilanEtoiles(r.etoiles.filter(Boolean).length, r.etoiles.length, null) : null,
+      r ? blocEssais(r, modeId) : null,
       h("details", { class: "sim-detail" }, h("summary", {}, r ? "Détail : cônes, reliques, améliorations" : "Options de la recherche"),
         h("p", { class: "aide" }, `${parties.length} équipe${parties.length > 1 ? "s" : ""}, sans perso en double. Techniques lancées, points de compétence façon combat auto.`),
         blocScenario(ctx, () => { etat.res = {}; ctx.rafraichir(); }), resultat)].filter(Boolean));
@@ -159,6 +161,16 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
 }
 
 const ETOILE = "★";
+
+/** Équipes déjà connues du joueur pour cette saison : une recherche au temps limité ne doit jamais finir sur moins bien qu'elles. */
+function equipesDuCompte(compte, modeId, saisonId) {
+  const { jeu = {}, meilleures = {} } = (compte && compte.data) || {};
+  const pre = `${modeId}|${saisonId}|`;
+  const parId = new Map(Object.entries((compte && compte.personnages) || {}).map(([id, p]) => [String(p.gameId), id]));
+  const de = (o, f) => Object.entries(o).filter(([k, v]) => k.startsWith(pre) && v).flatMap(([, v]) => f(v));
+  return [...de(meilleures, (v) => v.equipes || []), ...de(jeu, (v) => (v.noeuds || []).map((n) => (n.ids || []).map((x) => parId.get(String(x))).filter(Boolean)))]
+    .filter((e) => e.length === 4).map((membres) => ({ membres }));
+}
 
 /**
  * Force de chaque perso dans le mode (0 à 1), d'après Prydwen : score moyen des 2 dernières phases pour la
@@ -232,6 +244,36 @@ function bilanEtoiles(n, max, total) {
     h("b", {}, ` ${n} / ${max} étoiles`), total ? h("span", { class: "bilan-total" }, total) : null);
 }
 
+/** Chances en % : jamais « 100 % » ni « 0 % » par simple arrondi. */
+const pct = (x) => `${Math.round(x * 100)} %`;
+
+/** L'équipe retenue rejouée 100 fois : chances d'avoir toutes les étoiles, puis minimum / médiane / maximum de l'étage et de chaque nœud. */
+export function blocEssais(r, modeId = null) {
+  const x = r && r.essais;
+  if (!x) return null;
+  const fiction = modeId === "fiction"; // la Fiction pure se joue aux points : pas de victoire ni de défaite
+  const pts = x.cle === "points";
+  const mot = pts ? "points" : "cycles";
+  // En cycles, le minimum est le meilleur combat ; en points, c'est le maximum.
+  const trois = (v) => [["Minimum", v.min], ["Médiane", v.med], ["Maximum", v.max]];
+  const mieux = x.repartition.reduce((m, p, e) => (p > 0 ? e : m), 0);
+  const ligne = (nom, v, fort) => h("tr", { class: fort ? "essais-total" : null }, h("th", { scope: "row" }, nom),
+    ...trois(v).map(([, n], i) => h("td", {}, !pts && v.victoire < [1e-9, 0.5, 1][i] ? "perdu" : nb(n))), fiction ? null : h("td", {}, pct(v.victoire)));
+  return h("section", { class: "essais" },
+    h("div", { class: "essais-tete" },
+      h("div", { class: `essais-chance${x.etoilesMax >= 0.8 ? " sur" : x.etoilesMax < 0.3 ? " risque" : ""}` },
+        h("b", {}, pct(x.etoilesMax)), h("span", {}, `de réussite pour les ${x.max_etoiles} étoiles`),
+        mieux < x.max_etoiles ? h("small", {}, `Au mieux ${mieux} étoiles, dans ${pct(x.repartition[mieux])} des combats`) : null),
+      h("div", { class: "essais-trois" }, ...trois(x).map(([nom, n]) => h("div", {}, h("span", {}, nom), h("b", {}, nb(n)), h("small", {}, mot))))),
+    h("div", { class: "essais-barre", role: "img", "aria-label": x.repartition.map((p, e) => `${e} étoiles : ${pct(p)}`).join(", ") },
+      ...x.repartition.map((p, e) => (p > 0 ? h("i", { class: `e${x.max_etoiles - e}`, style: `flex-grow:${p}`, title: `${e} étoile${e > 1 ? "s" : ""} : ${pct(p)}` }, "") : null))),
+    h("p", { class: "essais-legende" }, ...x.repartition.map((p, e) => (p > 0 ? h("span", {}, h("i", { class: `e${x.max_etoiles - e}` }), `${e} étoile${e > 1 ? "s" : ""} : ${pct(p)}`) : null)).reverse()),
+    x.noeuds.length > 1 ? h("table", { class: "essais-noeuds" },
+      h("thead", {}, h("tr", {}, h("th", {}, `En ${mot}`), h("th", {}, "Min."), h("th", {}, "Méd."), h("th", {}, "Max."), fiction ? null : h("th", {}, "Gagné"))),
+      h("tbody", {}, ...x.noeuds.map((v, k) => ligne(`Nœud ${k + 1}`, v)))) : null,
+    h("p", { class: "aide" }, `Équipe rejouée ${x.n} fois en auto-combat. ${pts ? "Points" : "Cycles"} additionnés sur tout l'étage${pts ? "" : " ; un nœud perdu compte un cycle de plus que sa limite"}.`));
+}
+
 /** Un perso d'une équipe : portrait, nom, cône (Sx) et sets de reliques, lisibles sur mobile. */
 function ficheMembre(ctx, id, cone, sets, propose = false, nonEssayes = false) {
   const p = ctx.compte.personnages[id];
@@ -266,7 +308,7 @@ export function niveauAideAha(compte) {
   return Number.isFinite(v) ? v : 3;
 }
 
-function rendreResultat(ctx, modeId, etage, r) {
+function rendreResultat(ctx, modeId, etage, r, compact = false) {
   const div = h("div", {});
   if (!r.equipes || !r.equipes.length) {
     div.append(h("p", { class: "alerte" }, r.message || "Aucune équipe trouvée."));
@@ -282,6 +324,7 @@ function rendreResultat(ctx, modeId, etage, r) {
       : `${nb(r.total.med)} cycles utilisés au total${cmax ? ` sur ${cmax} (${nb(Math.max(0, cmax - r.total.med))} restants)` : ""}`) : null;
     div.append(bilanEtoiles(r.etoiles.filter(Boolean).length, r.etoiles.length, tot));
   }
+  if (r.essais && !compact) div.append(blocEssais(r, modeId));
   for (const e of r.equipes) {
     const x = e.resultat;
     const v = enPoints ? x.points : x.cycles;

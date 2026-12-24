@@ -10,7 +10,7 @@ import { equipePourSim, globauxDuCompte } from "./sim/profils.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
-import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference, gagneNote } from "./sim/modes.js";
+import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference, gagneNote, bilanEssais } from "./sim/modes.js";
 
 let worker = null;
 let compteur = 0;
@@ -468,8 +468,10 @@ export async function simulerMode(data, progres = () => {}) {
     const tEquip = Date.now();
     progres({ etape: "simulation finale", fait: 0, total: 1 });
     const [res] = await executerSur(pool.slice(0, 1), [{ type: "mode-finir", data: { ...propre, trouvees, choix } }]);
-    return { ...res, duree: Date.now() - t0, workers: pool.length, reparti, profondeur: profond ? "approfondie" : "rapide",
-      phases: { equipes: tEq - t0, combinaison: tReeq - tEq, repartition: tEquipDebut - tReeq, equipement: tEquip - tEquipDebut, finale: Date.now() - tEquip, autre: (tReeq - tEq) } };
+    const tCent = Date.now();
+    const essais = await centEssais(pool, propre, res, parties, objectifs, cyclesMax, progres);
+    return { ...res, essais, duree: Date.now() - t0, workers: pool.length, reparti, profondeur: profond ? "approfondie" : "rapide",
+      phases: { equipes: tEq - t0, combinaison: tReeq - tEq, repartition: tEquipDebut - tReeq, equipement: tEquip - tEquipDebut, finale: tCent - tEquip, essais: Date.now() - tCent, autre: (tReeq - tEq) } };
   } finally {
     for (const w of pool) w.terminate();
   }
@@ -480,6 +482,23 @@ export async function simulerMode(data, progres = () => {}) {
  * meilleures vues jusqu'ici. Priorité : étoiles estimées, puis nœuds gagnés, puis note. Un nœud sans équipe
  * compatible reste vide (« en recherche »).
  */
+/** L'équipe retenue rejouée 100 fois par nœud, sur tous les cœurs : minimum, médiane, maximum et chances d'avoir toutes les étoiles. */
+export const NB_ESSAIS = 100;
+async function centEssais(pool, propre, res, parties, objectifs, cyclesMax, progres) {
+  if (!res || !res.equipes || !res.equipes.length || res.equipes.length < parties.length) return null;
+  const PAS = 5;
+  const { mode, saison, niv, difficulte, personnages, DATA } = propre;
+  const taches = [];
+  for (let deb = 0; deb < NB_ESSAIS; deb += PAS) {
+    res.equipes.forEach((equipe, k) => taches.push({ type: "mode-rejouer", data: { tache: { k, equipe, deb, n: PAS } } }));
+  }
+  progres({ etape: "100 combats", fait: 0, total: taches.length });
+  await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, DATA } }))); // une fois par cœur
+  const l = await executerSur(pool, taches, (f, t) => progres({ etape: "100 combats", fait: f, total: t }));
+  const parNoeud = res.equipes.map((_, k) => l.filter((x, i) => taches[i].data.tache.k === k).flat());
+  return bilanEssais(mode, objectifs, parNoeud, cyclesMax);
+}
+
 /** Aperçu tiré d'une répartition déjà faite (combinerEquipesMode) : mêmes champs qu'apercuSansDoublon. */
 function apercuDe(trouvees, objectifs, cyclesMax) {
   if (!trouvees || !trouvees.equipes || !trouvees.equipes.length) return null;

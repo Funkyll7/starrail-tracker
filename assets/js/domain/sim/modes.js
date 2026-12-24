@@ -798,7 +798,7 @@ export function finirMode(args, equipesTrouvees, choix = []) {
       : fever && nivK.fever ? (nivK.fever.buffs || []).find((b) => ({ "Euphorie": "euphorie", "Délire": "delire", "Fan de devinettes": "fan" })[b.nom] === fever) : null;
     const roi = (f.r && f.r.buffRoi) || (parties[k].niv.buffsRoi ? buffRoi(equipePourSim(c.membres, personnages).team, parties[k].niv.buffsRoi) : "");
     return {
-      membres: c.membres, moitie: k + 1, supplementaire: !!parties[k].supplementaire, resultat: f.r, buffPF: fever, buffRoi: roi,
+      membres: c.membres, moitie: k + 1, supplementaire: !!parties[k].supplementaire, resultat: f.r, buffPF: fever, buffRoi: roi, buffOmbre: (f.r && f.r.buffOmbre) || null,
       bonus: bonus ? { nom: bonus.nom, texte: bonus.texte || "" } : null,
       cones: conesEq, equipements, gain: choix.length ? { note: f.note - base.note, avant: base.r } : null,
     };
@@ -807,6 +807,49 @@ export function finirMode(args, equipesTrouvees, choix = []) {
   const objectifs = objectifsEtage(mode, parties);
   const etoiles = etoilesDe(objectifs, equipes.map((e) => estDe(e.resultat)), parties[0].niv.cycles || 0);
   return { parties: parties.length, equipes, total: totalMode(mode, equipes), stellaire: args.difficulte === "stellaire", objectifs, etoiles, hypos };
+}
+
+/* ----------------------- 100 combats de l'équipe retenue ----------------------- */
+
+/**
+ * Rejoue l'équipe retenue d'un nœud : n combats (graines deb, deb + 1…), mêmes équipements et même bénédiction que le résultat final.
+ * Rend un combat par entrée : { victoire: 0 | 1, cycles, points, ko }.
+ */
+export function rejouerNoeud(args, { k, equipe, deb = 0, n = 10 }) {
+  const p = moitiesDe(args.mode, args.saison, args.niv, args.difficulte)[k];
+  const hypos = Object.fromEntries(Object.entries(equipe.equipements || {}).map(([id, x]) => [id, x.hypo]).filter(([, x]) => x));
+  const { team } = equipePourSim(equipe.membres, args.personnages, {}, hypos);
+  const niv = { ...p.niv };
+  if (niv.fever && equipe.buffPF) niv.fever = { ...niv.fever, buff: equipe.buffPF };
+  if (niv.buffsRoi && equipe.buffRoi) niv.roiChoisi = equipe.buffRoi;
+  const r = simulerMoitie(team, args.mode, niv, p.moitie, args.DATA, n, 5000 + k * 1000 + deb, equipe.buffOmbre || undefined);
+  return r.bruts.map((x) => ({ victoire: x.vaincu ? 1 : 0, cycles: x.cycles, points: x.points, ko: x.ko || 0 }));
+}
+
+/** Minimum, médiane et maximum d'une série. */
+export function minMedMax(l) {
+  const t = l.slice().sort((a, b) => a - b);
+  return { min: t[0], med: t[Math.floor(t.length / 2)], max: t[t.length - 1] };
+}
+
+/**
+ * Bilan de N essais de l'étage entier : l'essai i réunit le combat i de chaque nœud. parNoeud : [[{ victoire, cycles, points, ko }…]…].
+ * etoilesMax : part des essais qui donnent TOUTES les étoiles ; gagnes : part des essais où chaque nœud est vaincu.
+ */
+export function bilanEssais(mode, objectifs, parNoeud, cyclesMax) {
+  const n = Math.min(...parNoeud.map((l) => l.length));
+  const cle = mode === "fiction" || mode === "ombre" ? "points" : "cycles";
+  const essais = Array.from({ length: n }, (_, i) => {
+    const l = parNoeud.map((x) => x[i]);
+    return { total: l.reduce((t, x) => t + x[cle], 0), gagne: l.every((x) => x.victoire), etoiles: nbEtoiles(etoilesDe(objectifs, l, cyclesMax)) };
+  });
+  return {
+    n, cle, ...minMedMax(essais.map((x) => x.total)), max_etoiles: objectifs.length,
+    etoilesMax: essais.filter((x) => objectifs.length && x.etoiles === objectifs.length).length / n,
+    gagnes: essais.filter((x) => x.gagne).length / n,
+    repartition: Array.from({ length: objectifs.length + 1 }, (_, e) => essais.filter((x) => x.etoiles === e).length / n),
+    noeuds: parNoeud.map((l) => ({ ...minMedMax(l.map((x) => x[cle])), victoire: l.filter((x) => x.victoire).length / l.length })),
+  };
 }
 
 /* ----------------------- améliorations sans nouveau perso ----------------------- */

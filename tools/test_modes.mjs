@@ -264,4 +264,14 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(!/Connexion/.test(jeu(["ellen", "tribbie", "robin", "luocha"])), "Sans Astra Yao : pas de Connexion n° 0");
   verif(!/\((?:[7-9]|1\d) Morsures\)/.test(jeu(["ellen", "astrayao", "robin", "luocha"], 6)), "Morsures : 6 au plus, même à E6");
 }
+{
+  // 100 combats : minimum, médiane, maximum et part des combats qui donnent toutes les étoiles.
+  const { bilanEssais } = await import("../assets/js/domain/sim/modes.js");
+  const n = (cycles, victoire = true, ko = 0) => ({ cycles, points: 0, victoire, ko });
+  const obj = [{ type: "restants", valeur: 20 }, { type: "restants", valeur: 10 }, { type: "ko", valeur: null }];
+  const b = bilanEssais("chaos", obj, [[n(4), n(5), n(6), n(4)], [n(4), n(6), n(5), n(4, true, 1)]], 30);
+  verif(b.n === 4 && b.min === 8 && b.max === 11, "100 combats : minimum et maximum de l'étage entier");
+  verif(b.repartition.reduce((x, y) => x + y, 0) === 1 && b.etoilesMax === b.repartition[3], "100 combats : la répartition des étoiles fait 100 %");
+  verif(b.etoilesMax < 1, "100 combats : un combat trop long ou avec un mort n'a pas toutes les étoiles");
+}
 if (ko) process.exit(1);

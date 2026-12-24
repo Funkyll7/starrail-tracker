@@ -1227,6 +1227,7 @@ export class Battle {
     const br = this.enc ? this.enc.braises : { skill: 0.25, ult: 0, comi: 0.15 };
     if (br) {
       if (kind === "skill") vuln += br.skill;
+      if (kind === "basic" || o.commeBasique) vuln += br.basic || 0;
       if (kind === "ult") vuln += br.ult;
       if (kind === "elation") vuln += br.comi;
     }
@@ -12455,7 +12456,7 @@ function appliquerTechniques(s) {
 const DELAI_RENFORT = 0.3; // Fiction pure : BattleEvent 31001, ParamList[0]
 const RANGS_ELITE = new Set(["Elite", "LittleBoss", "BigBoss"]);
 /** Turbulence mémorielle : DGT réels par frappe en % des PV max [sbire, élite, boss] (MazeBuff ParamList). */
-const TURBULENCE_PCT = { 3030145: [0.12, 0.02, 0.012], 3030146: [0.12, 0.02, 0.012], 3030150: [0.12, 0.02, 0.012], defaut: [0.12, 0.02, 0.012] };
+const TURBULENCE_PCT = { 3030145: [0.12, 0.02, 0.012], 3030146: [0.12, 0.02, 0.012], 3030150: [0.12, 0.02, 0.012], 3030151: [0.15, 0.025, 0.015], defaut: [0.12, 0.02, 0.012] };
 
 /* --- Folie lunaire (Hoolay et Loups-soldats) — textes du jeu + wiki (fandom « Borisin Warhead: Hoolay »,
  * « Status Effect ») : Soif de sang partagée (+1 par attaque de leur camp), Folie lunaire à 6 cumuls
@@ -12669,8 +12670,9 @@ class Rencontre {
     // jauges d'ultime remplies (3022) ou Aha obtient un tour supplémentaire de 10 Panache (3021) ; DGT subis majorés.
     this.braises = cfg.mode === "ombre" && /Braises destructrices|Protection inébranlable/.test(bt) ? {
       skill: Number((/DGT de compétence subis par toutes les cibles ennemies de (\d+)\s?%/.exec(bt) || [0, 0])[1]) / 100,
+      basic: Number((/DGT d'ATQ normale subis par toutes les cibles ennemies augmentent de (\d+)\s?%/.exec(bt) || [0, 0])[1]) / 100,
       ult: Number((/DGT d'ultime infligés à tous les ennemis de (\d+)\s?%/.exec(bt) || [0, 0])[1]) / 100,
-      comi: Number((/comidégâts(?: subis)? de (\d+)\s?%/.exec(bt) || [0, 0])[1]) / 100,
+      comi: Number((/comidégâts(?: subis)?(?: par toutes les cibles ennemies)? de (\d+)\s?%/.exec(bt) || [0, 0])[1]) / 100,
       ...effetsBraises(bt),
       ahaTour: /tour supplémentaire/.test(bt) ? Number((/(\d+) points? de Panache/.exec(bt) || [0, 10])[1]) : 0,
     } : null;
@@ -13173,15 +13175,18 @@ class Rencontre {
     this.cdUlt = v && /^Augmente les DGT critiques/.test(p1) && /ultime/.test(p1) ? Number(v[1]) / 100 : 0;
     this.turb = null;
     if (/Turbulence mémorielle/.test(bt)) {
-      const apres = /Après[^.]*/.exec(bt)[0];
+      // « Après qu'un personnage a utilisé… » ou (1038) « Lorsqu'une cible ennemie subit une Rupture… » : +1 frappe, +1 de plus dès le rang élite.
+      const apres = (/(?:Après|Lorsqu)[^.]*/.exec(bt) || [""])[0];
+      const rupture = /subit une Rupture/.test(apres);
       const kinds = [];
       if (/ATQ normale/.test(apres)) kinds.push("basic");
       if (/ultime/.test(apres)) kinds.push("ult");
       if (/ATQ de suivi/.test(apres)) kinds.push("fua");
       this.turb = {
         kinds, par: Number((/ajoute (\d+) frappe/.exec(apres) || [0, 1])[1]),
-        max: Number((/(?:jusqu'à|maximum de) (\d+)/.exec(apres) || [0, 15])[1]),
+        max: Number((/(?:jusqu'à un maximum de|jusqu'à|maximum de) (\d+)/.exec(bt) || [0, 15])[1]),
         pct: TURBULENCE_PCT[id] || TURBULENCE_PCT.defaut, n: 0, vues: new Set(),
+        rupture: rupture ? 1 : 0, ruptureElite: rupture ? Number((/élite ou de rang supérieur, ajoute (\d+) frappe/.exec(bt) || [0, 0])[1]) : 0,
       };
     }
     this.tourbillon = /comicompétence Tourbillon euphorique/.test(bt) ? Number((/équivalents à (\d+)\s?%/.exec(bt) || [0, 100])[1]) / 100 : 0;
@@ -13471,6 +13476,7 @@ class Rencontre {
     }
     if (this.exOmbre && this.exOmbre.boss === e && this.exOmbre.retard) e.av = Math.max(e.av, (this.exOmbre.retard * 10000) / e.spd);
     if (s.surRupture) s.surRupture(par, e);
+    if (this.turb && this.turb.rupture) this.turb.n = Math.min(this.turb.max, this.turb.n + this.turb.rupture + (/Elite|Boss/.test(e.d.rang || "") ? this.turb.ruptureElite : 0));
     if (this.cfg.inebranlable && estBoss(e)) {
       // Braises destructrices : Rupture d'un ennemi avec Protection inébranlable → jauges d'ultime remplies (voir remplirJauges).
       const br = this.braises;

@@ -11,7 +11,9 @@ import { equipePourSim, globauxDuCompte } from "./profils.js";
 import { optimiser } from "./palier.js";
 import { optimiserTout } from "./optimiseur.js";
 import { criblerMorceau, finir, rechercheLocale, completerBuffs } from "./recherche.js";
-import { meilleuresEquipes, chercherPartieMode, optimiserMembreMode, finirMode, ameliorerEtage } from "./modes.js";
+import { meilleuresEquipes, chercherPartieMode, optimiserMembreMode, finirMode, ameliorerEtage, rejouerNoeud } from "./modes.js";
+
+let donnees = null;
 
 self.onmessage = (e) => {
   const { id, type, data } = e.data;
@@ -44,6 +46,11 @@ self.onmessage = (e) => {
         try { res.ameliorations = ameliorerEtage(data, res, data.profondeur === "approfondie" ? { n: 8, pasMax: 10 } : { n: 4, pasMax: 6 }); } catch (err) { res.ameliorations = { erreur: String(err && err.message) }; }
       }
       delete res.hypos;
+    } else if (type === "mode-donnees") {
+      donnees = data; // compte et ennemis gardés : les tâches « mode-rejouer » n'envoient que l'équipe
+      res = true;
+    } else if (type === "mode-rejouer") {
+      res = rejouerNoeud(donnees, data.tache);
     } else if (type === "mode") {
       res = meilleuresEquipes({ ...data, onProgress: (p) => self.postMessage({ id, type: "progres", p }) });
     } else if (type === "tout") {

@@ -1,7 +1,7 @@
 {
  "nom": "Mécaniques du jeu",
  "maj": "2026-12-14",
- "resume": "Règles générales de Honkai: Star Rail 4.7 (tours, cycles, énergie, dégâts, effets, ennemis) comparées au simulateur. Le cœur de la formule de dégâts, de la Rupture, de l'énergie et de l'aggro est fidèle. Écarts principaux : Gel d'ennemi mal signé, ultimes lancés dès qu'ils sont chargés, contrôles sans RÉS par type, et un facteur de calage (×1,25 à ×3) qui compense un écart de DGT encore inexpliqué.",
+ "resume": "Règles générales de Honkai: Star Rail 4.7 (tours, cycles, énergie, dégâts, effets, ennemis) comparées au simulateur. Le cœur de la formule de dégâts, de la Rupture, de l'énergie et de l'aggro est fidèle. Écarts principaux : Gel d'ennemi mal signé, ultimes lancés dès qu'ils sont chargés, contrôles sans RÉS par type. Aucun facteur de calage depuis la 1.151.0 : le simulateur utilise les chiffres du jeu.",
  "capacites": [
   {
    "cle": "vit-av",
@@ -174,7 +174,7 @@
    "sim": "facteurEnnemi : DGT alliés × calage.parMode (ombre 2,5 ; chaos 1,5 ; fiction 1,25 ; arbitrage 3) en mode rencontre. Rustine pour coller aux runs réelles.",
    "statut": "faux",
    "source": "data/modes/calage.json",
-   "note": "L'écart de fond (DGT trop faibles d'un facteur 1,25 à 3) n'est pas expliqué. Voir ecarts/mecaniques.md."
+   "note": "L'ancien écart de DGT (facteur 1,25 à 3) est expliqué et corrigé : facteur 1 dans tous les modes depuis la 1.151.0."
   },
   {
    "cle": "buff-mode",

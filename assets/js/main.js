@@ -22,13 +22,14 @@ import { installerBandeau, accueillirNouvelleVersion } from "./ui/maj.js";
 
 /** Menu du haut (comme le menu du jeu). Les pages des modes s'ouvrent depuis l'accueil. */
 const ONGLETS = {
-  accueil: { titre: "Accueil", rendre: rendreAccueil },
+  accueil: { titre: "Modes", rendre: rendreAccueil },
   personnages: { titre: "Personnages", rendre: rendrePersonnages },
   base: { titre: "Base", rendre: rendreBase },
   savoir: { titre: "Savoir", rendre: rendreSavoir },
   reglages: { titre: "Réglages", rendre: rendreReglages },
   hoyolab: { titre: "Lier HoYoLAB", rendre: rendreHoyolab },
 };
+const MENU = ["accueil", "personnages", "base"];
 const PAGES_MODES = Object.fromEntries(MODES.map((m) => [`mode-${m.id}`, m.id]));
 /** Anciennes adresses (?onglet=equipes…) → nouvelles pages. */
 const ANCIENS = { compte: ["personnages"], equipes: ["mode-ombre", "equipes"], runs: ["mode-ombre", "runs"], palier: ["mode-ombre", "palier"], top3: ["mode-ombre", "top3"] };
@@ -83,6 +84,8 @@ const ctx = {
     const o = ONGLETS[ctx.onglet] || PAGES_MODES[ctx.onglet] ? ctx.onglet : "accueil";
     const menu = PAGES_MODES[o] ? "accueil" : o;
     for (const b of document.querySelectorAll(".onglets button")) b.setAttribute("aria-current", b.dataset.onglet === menu ? "page" : "false");
+    const mc = $(".menu-compte");
+    if (mc) mc.classList.toggle("actif", !MENU.includes(menu));
     // Garder la position de lecture : un nouveau rendu (synchro, fermeture d'une fiche…) ne doit pas
     // ramener en haut de la page. Seul un changement d'onglet (aller) y remonte.
     const y = window.scrollY;
@@ -117,10 +120,17 @@ function lireOnglet() {
 function construireEntete() {
   const nav = $(".onglets");
   vider(nav);
+  // Trois liens au menu ; le reste (HoYoLAB, Savoir, Réglages) est rangé sous « Mon compte ».
+  const boite = h("div", { class: "menu-compte-liste" });
+  const plus = h("details", { class: "menu-compte" },
+    h("summary", {}, h("span", { class: "onglet-ico", style: `--ico: url("../img/icones/nav-reglages.webp")`, "aria-hidden": "true" }), h("span", { class: "onglet-nom" }, "Mon compte")), boite);
+  document.addEventListener("click", (e) => { if (!plus.contains(e.target)) plus.open = false; });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && plus.open) { plus.open = false; plus.firstChild.focus(); } });
   for (const [k, o] of Object.entries(ONGLETS)) {
-    nav.append(h("button", { type: "button", dataset: { onglet: k }, onclick: () => ctx.aller(k) },
+    (MENU.includes(k) ? nav : boite).append(h("button", { type: "button", dataset: { onglet: k }, onclick: () => { plus.open = false; ctx.aller(k); } },
       h("span", { class: "onglet-ico", style: `--ico: url("../img/icones/nav-${k}.webp")`, "aria-hidden": "true" }), h("span", { class: "onglet-nom" }, o.titre)));
   }
+  nav.append(plus);
   const pastille = $("#sync");
   const textes = { off: "local", idle: "dépôt", ok: "à jour", busy: "envoi…", pending: "en attente", attente: "hors ligne", error: "erreur" };
   const afficher = () => {

@@ -50,10 +50,10 @@ export function rendreBase(ctx, vue) {
   const corps = h("div", { class: "base-corps" });
   vue.append(
     h("section", { class: "bloc" },
-      h("h2", {}, "Base de données du jeu (4.7)"),
-      h("p", { class: "aide" }, "Données lues dans les fichiers du jeu 4.7 (Mar-7th/StarRailRes, DimbreathBot/TurnBasedGameData). Les stats des ennemis sont celles de la rencontre (niveau et élite de l'étage)."),
+      h("h2", {}, "Base de données du jeu (4.8)"),
+      h("p", { class: "aide" }, "Données lues dans les fichiers du jeu, version 4.8. Les stats des ennemis sont celles de la rencontre (niveau et élite de l'étage)."),
       h("div", { class: "options base-sections" }, Object.entries(sections).map(([k, t]) =>
-        h("button", { type: "button", class: `btn btn-petit${etat.section === k ? " btn-primaire" : ""}`, onclick: () => { etat.section = k; etat.sel = null; ctx.rafraichir(); } }, t)))),
+        h("button", { type: "button", class: `btn btn-petit${etat.section === k ? " actif" : ""}`, onclick: () => { etat.section = k; etat.sel = null; ctx.rafraichir(); } }, t)))),
     corps
   );
   const rendre = { modes: rendreModes, persos: rendrePersosJeu, cones: rendreCones, sets: rendreSets }[etat.section];

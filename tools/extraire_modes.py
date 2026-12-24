@@ -374,12 +374,12 @@ for g in GRP:
     etages = []
     for m in sorted([x for x in MAZ if x["GroupID"] == g["GroupID"]], key=lambda x: x.get("Floor", 0)):
         etages.append({
-            "id": m["ID"], "nom": txt(m["Name"]), "etage": m.get("Floor"), "cycles": m.get("ChallengeCountDown"),
+            "id": m["ID"], "nom": txt(m.get("Name")), "etage": m.get("Floor"), "cycles": m.get("ChallengeCountDown"),
             "objectifs": objectifs(TGT, m.get("ChallengeTargetID", [])),
             "buff": buff(m.get("MazeBuffID")), "moities": moities(m),
         })
     etages += tierce("ChallengeMazeTierce", {e["id"] for e in etages}, TGT, cycles=True)
-    chaos.append({"id": g["GroupID"], "nom": txt(g["GroupName"]), "dates": dates(S_MAZE, g.get("ScheduleDataID")), "etages": etages})
+    chaos.append({"id": g["GroupID"], "nom": txt(g.get("GroupName")), "dates": dates(S_MAZE, g.get("ScheduleDataID")), "etages": etages})
 
 # --- Fiction pure ---
 S_STORY = {s["ID"]: s for s in charger("ScheduleDataChallengeStory")}
@@ -393,12 +393,12 @@ for g in charger("ChallengeStoryGroupConfig"):
     for m in sorted([y for y in charger("ChallengeStoryMazeConfig") if y["GroupID"] == g["GroupID"]], key=lambda y: y.get("Floor", 0)):
         mx = SMX.get(m["ID"], {})
         etages.append({
-            "id": m["ID"], "nom": txt(m["Name"]), "etage": m.get("Floor"), "tours": mx.get("TurnLimit"), "score": mx.get("ClearScore"),
+            "id": m["ID"], "nom": txt(m.get("Name")), "etage": m.get("Floor"), "tours": mx.get("TurnLimit"), "score": mx.get("ClearScore"),
             "objectifs": objectifs(TGT_S, m.get("ChallengeTargetID", [])), "moities": moities(m, True),
         })
     etages += tierce("ChallengeStoryMazeTierce", {e["id"] for e in etages}, TGT_S, score=True, infos=True)
     fiction.append({
-        "id": g["GroupID"], "nom": txt(g["GroupName"]), "type": x.get("StoryType"), "dates": dates(S_STORY, g.get("ScheduleDataID")),
+        "id": g["GroupID"], "nom": txt(g.get("GroupName")), "type": x.get("StoryType"), "dates": dates(S_STORY, g.get("ScheduleDataID")),
         "buff": buff(g.get("MazeBuffID")), "buffsAuChoix": [b for b in (buff(i) for i in x.get("BuffList", [])) if b],
         "buffsSecondaires": [b for b in (buff(i) for i in x.get("SubMazeBuffList", [])) if b], "etages": etages,
     })
@@ -415,12 +415,12 @@ for g in charger("ChallengeBossGroupConfig"):
     etages = []
     for m in sorted([y for y in charger("ChallengeBossMazeConfig") if y["GroupID"] == g["GroupID"]], key=lambda y: y.get("Floor", 0)):
         etages.append({
-            "id": m["ID"], "nom": txt(m["Name"]), "etage": m.get("Floor"),
+            "id": m["ID"], "nom": txt(m.get("Name")), "etage": m.get("Floor"),
             "objectifs": objectifs(TGT_B, m.get("ChallengeTargetID", [])), "buff": buff(m.get("MazeBuffID")), "moities": moities(m),
         })
     etages += tierce("ChallengeBossMazeTierce", {e["id"] for e in etages}, TGT_B)
     ombre.append({
-        "id": g["GroupID"], "nom": txt(g["GroupName"]), "dates": dates(S_BOSS, g.get("ScheduleDataID")),
+        "id": g["GroupID"], "nom": txt(g.get("GroupName")), "dates": dates(S_BOSS, g.get("ScheduleDataID")),
         "buffsAuChoix": [[b for b in (buff(i) for i in x.get(f"BuffList{k}", [])) if b] for k in (1, 2, 3) if x.get(f"BuffList{k}")],
         "etages": etages,
     })

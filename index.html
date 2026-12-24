@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Layrical — simulateur d'équipes pour Honkai: Star Rail</title>
   <meta name="description" content="Suivi perso Honkai: Star Rail : import du compte par UID, équipes, runs, et stats à farmer pour atteindre un score.">
+  <script>{ let p; try { p = localStorage.getItem("srt.palette"); } catch {} document.documentElement.dataset.palette = p || "penacony"; }</script>
   <meta name="theme-color" content="#0d0e13">
   <meta name="apple-mobile-web-app-title" content="Layrical">
   <meta name="application-name" content="Layrical">
@@ -14,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Unbounded:wght@700;800&display=swap">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="modulepreload" href="assets/js/main.js">
   <link rel="modulepreload" href="assets/js/config.js">
@@ -57,7 +58,6 @@
         <img src="assets/img/favicon.svg" alt="" width="28" height="28">
         <span>
           <span class="marque-nom">Layrical</span>
-          <span class="marque-sous">Compte, modes de jeu et simulation</span>
         </span>
       </button>
       <nav class="onglets" aria-label="Menu"></nav>

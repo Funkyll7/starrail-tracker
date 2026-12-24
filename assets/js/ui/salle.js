@@ -206,9 +206,13 @@ function ajusterTailleCristaux(chemin, n, largeurUnite) {
     const zoom = (rangs) => Math.min(1.9, l / (Math.ceil(n / rangs) * largeurUnite), hdispo / (rangs * 235));
     // 12 étages : deux rangées de 6 quand la place le permet (cristaux bien plus grands qu'en une seule ligne).
     const deux = n > 8 && zoom(2) > zoom(1) * 1.15 && zoom(2) > 1.1;
-    const z = Math.max(1, zoom(deux ? 2 : 1));
+    // Tous les étages visibles sans défilement jusqu'à 60 % de la taille ; en dessous (téléphone), on défile, en partant du dernier étage.
+    const l1 = l / (n * largeurUnite);
+    const tient = l1 >= 0.6;
+    const z = tient ? Math.max(Math.min(1, l1), zoom(deux ? 2 : 1)) : 1;
+    if (!tient && !chemin.dataset.place) { chemin.dataset.place = "1"; chemin.scrollLeft = chemin.scrollWidth; }
     chemin.style.setProperty("--zoom-cristal", z.toFixed(3));
-    chemin.classList.toggle("chemin-agrandi", z > 1.02);
+    chemin.classList.toggle("chemin-agrandi", tient && Math.abs(z - 1) > 0.02);
     chemin.classList.toggle("chemin-2rangs", deux && z > 1.02);
     chemin.style.setProperty("--par-rang", String(Math.ceil(n / 2)));
   });
@@ -435,7 +439,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
   };
 
   const complet = eq.every((r) => r.every(Boolean));
-  const btnSim = h("button", { type: "button", class: "btn btn-primaire", disabled: !complet || !compte }, "Tester mes équipes");
+  const btnSim = h("button", { type: "button", class: "btn", disabled: !complet || !compte }, "Tester mes équipes");
   if (etat.comparerJeu) { etat.comparerJeu = false; if (complet && compte) setTimeout(() => btnSim.click(), 0); }
   btnSim.onclick = async () => {
     btnSim.disabled = true;

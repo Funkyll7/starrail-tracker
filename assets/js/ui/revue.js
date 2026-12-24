@@ -114,13 +114,13 @@ export function blocRevue(ctx, fiche, prefixe, edit = null) {
   };
   const compte = (st) => caps.filter((c) => c.statut === st).length;
   const filtres = h("div", { class: "segment revue-filtres", role: "group" },
-    [["tout", "Tout"], ["ecarts", "Approché / absent / écart"], ["croix", "Mes croix ✗"]].map(([k, t]) => h("button", { type: "button", "aria-selected": String(k === filtre), onclick: (e) => { filtre = k; for (const b of filtres.children) b.setAttribute("aria-selected", String(b === e.currentTarget)); rendre(); } }, t)));
+    [["tout", "Tout"], ["ecarts", "Approché / absent / écart"], ["croix", "Mes croix ✗"]].filter(([k]) => k !== "croix" || (ctx.estAdmin && ctx.estAdmin())).map(([k, t]) => h("button", { type: "button", "aria-selected": String(k === filtre), onclick: (e) => { filtre = k; for (const b of filtres.children) b.setAttribute("aria-selected", String(b === e.currentTarget)); rendre(); } }, t)));
   rendre();
   return h("div", { class: "revue" },
     fiche.resume ? h("p", { class: "revue-resume" }, fiche.resume) : null,
     h("p", { class: "revue-compteurs" },
       ...["exact", "approche", "absent", "faux"].map((st) => h("span", { class: `revue-statut st-${st}` }, `${STATUTS[st][0]} ${compte(st)}`)),
       h("span", { class: "aide" }, ` · revue du ${fiche.maj || "?"}`)),
-    h("p", { class: "aide" }, "Touche la case à gauche d'une capacité pour y mettre une croix rouge ✗ si le simulateur se trompe par rapport au jeu (tu peux préciser en dessous)."),
+    ctx.estAdmin && ctx.estAdmin() && h("p", { class: "aide" }, "Touche la case à gauche d'une capacité pour y mettre une croix rouge ✗ si le simulateur se trompe par rapport au jeu (tu peux préciser en dessous)."),
     filtres, zone);
 }

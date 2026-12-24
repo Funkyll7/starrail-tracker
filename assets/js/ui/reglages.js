@@ -6,6 +6,7 @@ import { h, vider, remplir, toast, nb, dialogue } from "../core/dom.js";
 import { CONFIG, APP_VERSION } from "../config.js";
 import { miseAJour, comparerVersions, notesEntre } from "../core/maj.js";
 import { listeNotes } from "./maj.js";
+import { PALETTES, paletteActuelle, choisirPalette } from "../core/palette.js";
 import { BUFFS } from "./commun.js";
 import { convertirHoyolab, importerDansCompte } from "../domain/hoyolab.js";
 import { etoilesDepuisHoyolab } from "../domain/performances.js";
@@ -357,6 +358,12 @@ export function rendreReglages(ctx, racine) {
               h("li", {}, "Permissions → Contents : Read and write. (Facultatif : Actions : Read and write, pour lancer l'import UID côté GitHub.)"),
               h("li", {}, "Colle le jeton ici. Il reste dans ce navigateur uniquement.")),
             h("div", { class: "ligne" }, jeton, h("button", { class: "btn btn-primaire", type: "button", onclick: connecter }, "Connecter")))),
+    h("section", { class: "carte" },
+      h("h2", {}, "Couleurs du site"),
+      h("div", { class: "palettes", role: "group", "aria-label": "Couleurs du site" }, ...PALETTES.map((p) => h("button", {
+        type: "button", class: "palette", "aria-pressed": String(p.id === paletteActuelle()),
+        onclick: (e) => { choisirPalette(p.id); for (const b of e.currentTarget.parentElement.children) b.setAttribute("aria-pressed", String(b === e.currentTarget)); },
+      }, h("span", { class: "palette-tons", "aria-hidden": "true" }, ...p.couleurs.map((c) => h("i", { style: `background:${c}` }))), p.nom)))),
     h("section", { class: "carte" },
       h("h2", {}, "Sauvegardes"),
       h("p", { class: "aide" }, "Télécharger : copie de ton compte. Fusionner : ajoute un compte.json exporté à celui-ci. Oublier : efface la copie gardée dans ce navigateur (rien n'est supprimé dans ton compte en ligne)."),
