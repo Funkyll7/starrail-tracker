@@ -39,10 +39,10 @@
    "groupe": "Coups",
    "titre": "Hallali",
    "jeu": "« Hallali » (SkillP01, phase 1, recharge 1, délai initial 1) — En cas de coup fatal, avance l'action des unités alliées adjacentes. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « En cas de coup fatal, avance l'action des unités alliées adjacentes. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Au coup fatal, les voisins qui ne sont pas en Rupture agissent immédiatement.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

@@ -39,10 +39,10 @@
    "groupe": "Coups",
    "titre": "Flamme de bougie",
    "jeu": "« Flamme de bougie » (SkillP01, phase 1, recharge 1, délai initial 1) — En cas de coup fatal, inflige des DGT de feu à toutes les unités de son équipe, avec de fortes chances de réduire leur DÉF. Élément : feu. Cible : toute l'équipe. Paramètres du jeu : [0.4, 1, 0.3, 2, 30] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "Explose à sa mort : DGT selon ses PV max, robustesse ; Rupture attribuée au dernier attaquant (approche).",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Explosion au coup fatal sur son camp, avec baisse de DÉF par Poisson-dragon éliminé.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

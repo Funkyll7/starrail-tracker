@@ -3,7 +3,7 @@
  "nom": "Distorseur des Rangers du néant",
  "groupe": "Fiction pure — saison actuelle",
  "sous": "Fiction pure « Fiction devenue réalité » : étage 2 (65) moitié 1 vague 3 (20 dans la liste de renforts)",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Sbire (niveau 65) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Commandement de la Nihilité » → « Frappe du néant sans ombre ». Bilan de la fiche : 2 exact, 3 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -20,20 +20,20 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_AML_Minion03_00_AI.json. Séquence d'IA (AISkillSequence) : « Commandement de la Nihilité » → « Frappe du néant sans ombre » (en boucle). Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01 (score 0.9) — si (nombre d'unités (son équipe) ≥ 1 ET ByCompareAliveEnemyNumber ET nombre d'unités (l'équipe alliée) = 0) ET Skill01 utilisable (délai initial 1, recharge 1) : utilise « Commandement de la Nihilité » || UseSkill02 (score 0.1) — si Skill02 utilisable (délai initial 1, recharge 1) : choisit la cible de « Frappe du néant sans ombre » (MMonster_AML_Minion03_00_Target) ; utilise « Frappe du néant sans ombre »",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste « sequence » du jeu, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Commandement de la Nihilité » → « Frappe du néant sans ombre ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "approche",
-   "source": "Config/ConfigAI/Monster_AML_Minion03_00_AI.json + data/modes/ennemis.json",
-   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+   "sim": "IA du jeu jouée telle quelle, filtre de la cible déjà marquée compris.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_AML_Minion03_00_AI.json",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801202001",
    "groupe": "Coups",
    "titre": "Commandement de la Nihilité",
    "jeu": "« Commandement de la Nihilité » — Verrouille une unité aléatoire de votre équipe, faisant d'elle la cible des prochaines attaques de tous les ennemis. Élément : quantique. Cible (donnée du jeu) : tous. Paramètres du jeu : [1, 0,1] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Jouée dans le cycle simulé (position 1/2). Touche chaque allié en vie : ATQ de l'ennemi × 1 sur chacun ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (quantique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 5 (0 dans les données, le code met 5 par défaut) ; verrouille aussi une cible (le code choisit une cible au hasard selon l'aggro et lui réserve la prochaine attaque)",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "énergie 0 dans les données : le code donne 5 par défaut ; effets du texte non simulés : « faisant d'elle la cible des prochaines attaques de tous les ennemis »"
+   "sim": "Une cible tirée au sort subit 10 % de DGT de plus et devient la cible de tout le camp ennemi, jusqu'à la prochaine Frappe du Distorseur ou sa mort.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801202002",

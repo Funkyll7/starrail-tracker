@@ -30,20 +30,20 @@
    "groupe": "Coups",
    "titre": "Ainsi va le Chevalier de la Beauté",
    "jeu": "« Ainsi va le Chevalier de la Beauté » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à toutes les cibles. Augmente les DGT infligés lorsque l'état Âme libérée est actif. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [2.4, 4] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2,4, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Augmente les DGT infligés lorsque l'état Âme libérée est actif. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "240 % d'ATQ à toute l'équipe, 400 % avec l'Âme libérée.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302103002",
    "groupe": "Coups",
    "titre": "Amour du destin fatal",
    "jeu": "« Amour du destin fatal » (SkillP01, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à toutes les unités de son équipe lorsque cette unité subit un coup fatal. Augmente les DGT infligés lorsque l'état Âme libérée est actif. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [0.6, 30, 0.8, 60] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 0,6, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Augmente les DGT infligés lorsque l'état Âme libérée est actif. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Au coup fatal, à tout son camp : 60 % de ses PV max et 30 de robustesse, 80 % et 60 avec l'Âme libérée.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

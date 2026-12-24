@@ -39,39 +39,40 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Cagnotte Chocmar",
    "jeu": "« Cagnotte Chocmar » — En cas de coup fatal provenant du type d'attaque désigné, déclenche différents effets en fonction du type d'attaque. En cas d'attaques simultanées de types différents, les effets sont déclenchés dans l'ordre suivant : Mauvaise pioche, Joli gain et Jackpot !. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Le type du coup fatal choisit l'effet : ATQ normale ou DoT, puis compétence, suivi ou mnémesprit, puis ultime.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300202003",
    "groupe": "Coups",
    "titre": "Mauvaise pioche",
    "jeu": "« Mauvaise pioche » — Restaure des points de compétence pour les cibles après avoir subi un coup fatal de la part d'une ATQ normale ou de dégâts sur la durée. Cible (donnée du jeu) : autre. Paramètres du jeu : [2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "2 points de compétence rendus.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300202004",
    "groupe": "Coups",
    "titre": "Joli gain",
    "jeu": "« Joli gain » — Régénère de l'énergie pour toutes les cibles après avoir subi un coup fatal de la part d'une compétence, de la compétence d'un mnémesprit ou d'une ATQ de suivi. Cible (donnée du jeu) : tous. Paramètres du jeu : [20] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "20 d'énergie à toute l'équipe.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300202005",
    "groupe": "Coups",
    "titre": "Jackpot !",
    "jeu": "« Jackpot ! » — Régénère de l'énergie et des points de compétence pour toutes les cibles après avoir subi un coup fatal de la part d'un ultime. Cible (donnée du jeu) : tous. Paramètres du jeu : [2, 20] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "2 points de compétence et 20 d'énergie à toute l'équipe.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

@@ -88,6 +88,12 @@ def cle_var(nom, cible=None):
     return nom if c in ("Caster", "") else f"{c}:{nom}"
 
 
+def filtre_de(t):
+    """Filtres d'une suite de cibles (TargetFilter) : ajoutés au compte ou à la recherche d'un modificateur."""
+    l = [vers_pred(x["Predicate"]) for x in t.get("Sequence", []) if court(x) == "TargetFilter" and x.get("Predicate")]
+    return {} if not l else {"filtre": l[0] if len(l) == 1 else {"et": l}}
+
+
 def vers_pred(p):
     T = court(p)
     if T in ("ByAnd", "ByAny"):
@@ -102,17 +108,26 @@ def vers_pred(p):
     if T == "ByCompareCharacterNumber":
         r = {"nb": alias(p["TargetType"]), "op": OPS[p["CompareType"]], "v": val(p.get("CompareNumber"))}
         if p.get("Predicate"):
-            r["filtre"] = True
+            r["filtre"] = vers_pred(p["Predicate"])  # évalué pour chaque unité comptée (cible « ParamEntity »)
         return r
     if T == "ByCompareTargetCount":
-        return {"nb": alias(p["TargetType"]), "op": OPS[p["CompareType"]], "v": val(p.get("Number")), "filtre": True}
+        return {"nb": alias(p["TargetType"]), "op": OPS[p["CompareType"]], "v": val(p.get("Number")), **filtre_de(p["TargetType"])}
     if T == "ByCompareAliveEnemyNumber":
         return {"nb": "AllEnemy", "op": OPS[p["CompareType"]], "v": val(p.get("CompareValue"))}
     if T == "ByIsContainModifier":
-        r = {"mod": val(p["ModifierName"]), "cible": alias(p.get("TargetType"))}
+        r = {"mod": val(p["ModifierName"]), "cible": alias(p.get("TargetType")), **filtre_de(p.get("TargetType") or {})}
         return {"non": r} if p.get("Inverse") else r
     if T == "ByContainBehaviorFlag":
         r = {"drap": p.get("Flag") or "|".join(p.get("Flags") or []), "cible": alias(p.get("TargetType"))}
+        return {"non": r} if p.get("Inverse") else r
+    if T == "ByCompareMonsterID":
+        r = {"id": val(p.get("TargetMonsterID")), "cible": alias(p.get("TargetType"))}
+        return {"non": r} if p.get("Inverse") else r
+    if T == "ByCompareMonsterRank":
+        return {"rang": OPS[p["CompareType"]], "v": val(p.get("CompareValue")) if isinstance(p.get("CompareValue"), dict) else p.get("CompareValue", 0), "cible": alias(p.get("TargetType"))}
+    if T == "ByCheckCustomValueBool":
+        k = p.get("Key") or {}
+        r = {"etiq": k.get("Hash") if isinstance(k, dict) else k, "cible": alias(p.get("TargetType"))}
         return {"non": r} if p.get("Inverse") else r
     if T == "ByRandomChance":
         return {"alea": val(p.get("Chance"))}
@@ -359,7 +374,25 @@ def valeurs_initiales(ia_par_nom):
             ia["auPhase"] = au_phase
 
 
+def decisions_seules(dossier):
+    """python3 tools/extraire_ia.py --decisions <dossier Config/ConfigAI> : ne réécrit que les décisions de ia.json (variables et états conservés)."""
+    p = os.path.join(ICI, "data", "modes", "ia.json")
+    ia = json.load(open(p, encoding="utf-8"))
+    n = 0
+    for nom, x in ia.items():
+        f = os.path.join(dossier, nom)
+        if not os.path.exists(f):
+            continue
+        y = convertir(json.load(open(f, encoding="utf-8")))
+        n += y["decisions"] != x["decisions"]
+        x["decisions"], x["inconnus"], x["etat"] = y["decisions"], y["inconnus"], etat_de(y)
+    json.dump(ia, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(n, "IA dont les décisions changent")
+
+
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "--decisions":
+        return decisions_seules(sys.argv[2])
     ennemis = json.load(open(os.path.join(DOSSIER, "ennemis.json"), encoding="utf-8"))
     noms = sorted({v["ia"] for v in ennemis.values() if v.get("ia")})
     sortie = {}

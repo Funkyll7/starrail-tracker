@@ -30,20 +30,20 @@
    "groupe": "Coups",
    "titre": "Diadème de protection",
    "jeu": "« Diadème de protection » (Skill01, phase 1, recharge 1, délai initial 1) — Confère une barrière à Argenti. Confère une barrière à toutes les unités de l'équipe lorsque l'état Âme libérée est actif. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Confère une barrière à toutes les unités de l'équipe lorsque l'état Âme libérée est actif. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Barrière sur Argenti (tout le camp avec l'Âme libérée) : tous les DGT d'une attaque annulés, sauf les DoT.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302104002",
    "groupe": "Coups",
    "titre": "Imitation de désir insatiable",
    "jeu": "« Imitation de désir insatiable » (SkillP01, phase 1, recharge 1, délai initial 1) — Confère une barrière à l'assaillant lorsque l'unité subit un coup fatal. Confère une barrière à toutes les cibles lorsque l'état Âme libérée est actif. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Confère une barrière à toutes les cibles lorsque l'état Âme libérée est actif. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Barrière sur l'assaillant (toute l'équipe avec l'Âme libérée) : tous les DGT d'une attaque annulés, sauf les DoT.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

@@ -3,7 +3,7 @@
  "nom": "Vagabond",
  "groupe": "Fiction pure — saison actuelle",
  "sous": "Fiction pure « Fiction devenue réalité » : étage 1 (55) moitié 2 vague 1 (14 dans la liste de renforts)",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "Sbire (niveau 55) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Attaque à la pelle ». Bilan de la fiche : 2 exact, 2 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W1_Soldier01_03_AI.json. Aucune séquence fixe dans les données : le choix des capacités est décrit par l'IA ci-dessous. Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01 (score 0.1) — si Skill01 utilisable (délai initial 1, recharge 1) : utilise « Attaque à la pelle » || UseSkill02 (score 0.9) — si nombre d'unités (son équipe) ≥ 1 ET Skill02 utilisable (délai initial 1, recharge 2) : choisit la cible de « Inspiration » (AIComposeSelector) ; utilise « Inspiration »",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste des capacités du jeu dans l'ordre des identifiants, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Attaque à la pelle ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "approche",
-   "source": "Config/ConfigAI/Monster_W1_Soldier01_03_AI.json + data/modes/ennemis.json",
-   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+   "sim": "IA du jeu jouée telle quelle.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W1_Soldier01_03_AI.json",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100202001",
@@ -39,10 +39,10 @@
    "groupe": "Coups",
    "titre": "Inspiration",
    "jeu": "« Inspiration » — Augmente l'ATQ d'une unité de son équipe et lui permet d'agir immédiatement. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,3, 0, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "« Augmente l'ATQ d'une unité de son équipe et lui permet d'agir immédiatement. » → ATQ +30 % pendant 2 tours d'un autre ennemi tiré au hasard, qui agit tout de suite",
-   "statut": "approche",
-   "source": "data/modes/capacites.json",
-   "maj": "2026-12-15"
+   "sim": "L'allié visé gagne 30 % d'ATQ pendant 2 tours et agit immédiatement.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

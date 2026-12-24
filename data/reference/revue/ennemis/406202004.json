@@ -39,20 +39,20 @@
    "groupe": "Passifs et phases",
    "titre": "Tache de sang impur",
    "jeu": "« Tache de sang impur » (SkillP01, phase 1, recharge 1, délai initial 1) — En début de combat, entre dans l'état Tache de sang impur. Paramètres du jeu : [0.5].",
-   "sim": "NON appliqué : « En début de combat, entre dans l'état Tache de sang impur. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Après son attaque, 50 % des DGT infligés à chaque cible reviennent au début du tour de celle-ci (DoT sans DÉF ni RÉS).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406202003",
    "groupe": "Coups",
    "titre": "Sang impur partagé",
    "jeu": "« Sang impur partagé » (SkillP02, phase 1, recharge 1, délai initial 1) — En cas de coup fatal, applique l'état Tache de sang impur aux unités de son équipe adjacentes. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « En cas de coup fatal, applique l'état Tache de sang impur aux unités de son équipe adjacentes. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Au coup fatal, les deux voisins vivants reçoivent la Tache de sang impur.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

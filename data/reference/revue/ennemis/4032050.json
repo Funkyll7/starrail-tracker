@@ -39,10 +39,10 @@
    "groupe": "Coups",
    "titre": "Fin prédestinée",
    "jeu": "« Fin prédestinée » (SkillP01, phase 1, recharge 1, délai initial 1) — Lorsqu'une attaque de cette unité inflige des DGT à une cible, convertit une partie des PV réduits de la cible en Corrosion. Paramètres du jeu : [0.5, 0.2, 0, 0.5].",
-   "sim": "NON appliqué : « Lorsqu'une attaque de cette unité inflige des DGT à une cible, convertit une partie des PV réduits de la cible en Corrosion. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Part des PV perdus convertie en Corrosion, avec soin et Renouveau lus dans ses paramètres.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

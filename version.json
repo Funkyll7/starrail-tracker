@@ -1,13 +1,21 @@
 {
-  "version": "1.178.0",
+  "version": "1.179.0",
   "date": "2026-12-24",
   "notes": [
-    "Simulateur : après un changement de phase, la plupart des boss agissent tout de suite, comme dans le jeu (275 fiches d'ennemis concernées).",
-    "Simulateur : les invocations de 85 capacités ennemies suivent les fichiers du jeu (nombre, unité, délai d'arrivée, place libre), y compris la division des Aiguillons juvéniles.",
-    "Simulateur : mécaniques refaites d'après les fichiers pour le Phare, le Voleur de flammes, la Demoiselle des vagues déchaînées, la Matriarche, l'Enfant du vide, le Griffon de l'étoile noire, le Brasérosaure, l'Aiguillon cinglant, le Rockeur et l'Avant-garde de la fureur divine.",
-    "Simulateur : les malus ennemis de DÉF, de RÉS, de VIT et de PV max bloqués sont appliqués pour 17 capacités de plus."
+    "Simulateur : les ennemis comptent désormais les alliés et les cibles comme en jeu avant de choisir une attaque ; 29 comportements corrigés, dont l'Ombre gardienne, qui pose enfin ses Bannissements",
+    "Simulateur : mécaniques propres d'une vingtaine d'ennemis ajoutées (Portefoudre, Argenti et ses statues, Gardien aurumaton, agents de la Paix, Chien-bulle, Distorseur…)",
+    "Fiches ennemis : 108 lignes de plus vérifiées dans les fichiers du jeu"
   ],
   "historique": [
+    {
+      "version": "1.179.0",
+      "date": "2026-12-24",
+      "notes": [
+        "Simulateur : les ennemis comptent désormais les alliés et les cibles comme en jeu avant de choisir une attaque ; 29 comportements corrigés, dont l'Ombre gardienne, qui pose enfin ses Bannissements",
+        "Simulateur : mécaniques propres d'une vingtaine d'ennemis ajoutées (Portefoudre, Argenti et ses statues, Gardien aurumaton, agents de la Paix, Chien-bulle, Distorseur…)",
+        "Fiches ennemis : 108 lignes de plus vérifiées dans les fichiers du jeu"
+      ]
+    },
     {
       "version": "1.178.0",
       "date": "2026-12-24",

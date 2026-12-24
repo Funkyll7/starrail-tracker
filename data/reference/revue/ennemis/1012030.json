@@ -30,10 +30,10 @@
    "groupe": "Coups",
    "titre": "Champ de force instable",
    "jeu": "« Champ de force instable » — Inflige des DGT physiques à une cible unique, et accorde une Barrière à l'unité. La Barrière annule tous les DGT subis à l'exception des dégâts sur la durée jusqu'à ce que l'unité soit attaquée (les DGT de l'attaque étant annulés). Élément : physique. Cible (donnée du jeu) : tous. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
-   "sim": "Jouée dans le cycle simulé (position 1/1). Touche chaque allié en vie : ATQ de l'ennemi × 3 sur chacun ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
-   "statut": "faux",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "le texte dit « cible unique » mais la donnée de cible est « tous » : le code frappe TOUTE l'équipe ; effets du texte non simulés : « et accorde une Barrière à l'unité » | « La Barrière annule tous les DGT subis à l'exception des dégâts sur la durée jusqu'à ce que l'unité soit attaquée (les DGT de l'attaque étant annulés) »"
+   "sim": "DGT, puis barrière sur lui-même : tous les DGT de la prochaine attaque reçue sont annulés, sauf les DoT.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

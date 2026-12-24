@@ -122,6 +122,8 @@ def corrosion(e, c, cfg, idx, par):
     p = c.get("params") or []
     if c["nom"] == "Contre de couple" and len(p) > 3:
         return [p[1], p[2], 0, p[3]]  # Mnémesprit d'ichor : Serpentes volans, capacité insérée
+    if c["nom"] == "Rituel partagé : Destin déclinant" and len(p) == 4:
+        return [p[1], p[3], 0, p[2]]  # Monster_W4_FireProwler_01_Skill02_Phase02_FantasticStory
     noms = [s.get("EntryAbility") for s in cfg.get("SkillList") or [] if s.get("Name") == c["cle"]]
     for n in noms:
         base = re.sub(r"_Phase0\d$", "", n or "")

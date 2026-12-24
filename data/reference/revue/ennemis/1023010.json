@@ -21,10 +21,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W1_Mecha04_01_AI.json. Séquence d'IA (AISkillSequence) : « Lame cramoisie » → « Lame de combustion » (en boucle). Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill06 (score 0.5) — si (Monster_W1_Mecha_Fire_AICounter_01 = 1 OU Monster_W1_Mecha_Fire_AICounter_01 = 4) : si Monster_W1_Mecha_Fire_AICounter_01 = 1 alors [Monster_W1_Mecha_Fire_AICounter_01 := 2] sinon [Monster_W1_Mecha_Fire_AICounter_01 := 3] ; utilise « Lame cramoisie » || UseSkill07 (score 0.5) — si (Monster_W1_Mecha_Fire_AICounter_01 = 2 OU (lui-même a l'effet Monster_W1_Mecha_Fire_Burning ET Monster_W1_Mecha_Fire_AICounter_01 = 3)) : si Monster_W1_Mecha_Fire_AICounter_01 = 2 alors [Monster_W1_Mecha_Fire_AICounter_01 := 3] sinon [Monster_W1_Mecha_Fire_AICounter_01 := 4] ; choisit la cible de « Lame de combustion » (MCommon_DOT_Burn) ; utilise « Lame de combustion » || UseSkill01 (score 1) — si (lui-même a l'effet Monster_W1_Mecha_Fire_Burning ET lui-même a l'effet Monster_W1_Mecha_Fire_Burning_CD ET (Monster_W1_Mecha_Fire_AICounter_01 = 3 OU Monster_W1_Mecha_Fire_AICounter_01 = 4)) : utilise « Opération à haute température » || UseSkill02 (score 0.5) — si ((lui-même a l'effet Monster_W1_Mecha_Fire_Burning ET Monster_W1_Mecha_Fire_AICounter_01 = 3)) : Monster_W1_Mecha_Fire_AICounter_01 := 4 ; utilise « Cendres dansantes »",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste « sequence » du jeu, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Lame cramoisie » → « Lame de combustion ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "approche",
+   "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
+   "statut": "exact",
    "source": "Config/ConfigAI/Monster_W1_Mecha04_01_AI.json + data/modes/ennemis.json",
-   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-102301001",
@@ -50,9 +50,10 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Fusion",
    "jeu": "« Fusion » — Gagne un bonus de DGT après avoir attaqué une cible touchée par Brûlure. Cible (donnée du jeu) : unique. Paramètres du jeu : [0,06, 3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "+6 % de DGT après une attaque sur une cible sous Brûlure, 3 tours, 5 cumuls, retiré à la Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-102301004",

@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_AML_Elite01_01_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : Monster_AML_Elite01_01_AICounter_01, Monster_AML_Elite01_01_AICounter_02). Règles : UseSkill03 (score 0.5) — Monster_AML_Elite01_01_AICounter_01 == 3 ET Monster_AML_Elite01_01_AICounter_02 == 1 : utilise « Marcheur du vent » || UseSkill04 (score 0.5) — Monster_AML_Elite01_01_AICounter_01 == 4 ET Monster_AML_Elite01_01_AICounter_02 == 1 : si modificateur « OneMore » présent (Caster) : utilise « Marcheur du vent » sinon utilise « Arc courbe-vent » || UseSkill05 (score 0.5) — Monster_AML_Elite01_01_AICounter_01 == 5 ET Monster_AML_Elite01_01_AICounter_02 == 2 : si nombre d'unités (AllLightTeam) >= 1 : utilise « Tempête de vent » sinon utilise « Tempête de vent » || UseSkill01 (score 0.5) — Monster_AML_Elite01_01_AICounter_01 == 1 ET Monster_AML_Elite01_01_AICounter_02 == 3 : utilise « Météore vigilant » || UseSkill01-2 (score 0.5) — Monster_AML_Elite01_01_AICounter_01 == 11 ET Monster_AML_Elite01_01_AICounter_02 == 3 : si modificateur « OneMore » présent (Caster) : utilise « Marcheur du vent » sinon utilise « Météore vigilant »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_AML_Elite01_01_AI.json"
+   "sim": "IA du jeu jouée ; la Rupture remet ses deux compteurs à 3 et 1.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_AML_Elite01_01_AI.json",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800305001",
@@ -50,40 +50,40 @@
    "groupe": "Coups",
    "titre": "Arc courbe-vent",
    "jeu": "« Arc courbe-vent » (Skill04, phase 1, recharge 1, délai initial 1) — Entre en état de charge et verrouille toutes les cibles qui subissent actuellement Faille du vent. Lance Tempête de vent lors de la prochaine action. Paramètres du jeu : [].",
-   "sim": "« Entre en état de charge et verrouille toutes les cibles qui subissent actuellement Faille du vent. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Vise les porteurs de Faille du vent ; une seule action au tour de charge.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800305004",
    "groupe": "Coups",
    "titre": "Tempête de vent",
    "jeu": "« Tempête de vent » (Skill05, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent aux cibles qui subissent Faille du vent. Cette capacité échoue si aucun membre de l'équipe de la cible ne subit Faille du vent. Élément : vent. Cible : —. Paramètres du jeu : [4.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 4,5, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Cette capacité échoue si aucun membre de l'équipe de la cible ne subit Faille du vent. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT aux seules cibles visées, qui ne le sont plus ensuite ; deux actions rendues.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-800305005",
    "groupe": "Passifs et phases",
    "titre": "Tempête cyclonique",
    "jeu": "« Tempête cyclonique » (PassiveSkillInitiate, phase 1, recharge 1, délai initial 1) — Augmente légèrement l'ATQ après avoir attaqué une cible qui subit Faille du vent. Ce bonus est dissipé en cas de Rupture de faiblesse. Paramètres du jeu : [0.08, 2, 5, 0.75, 2, 5].",
-   "sim": "« Augmente légèrement l'ATQ après avoir attaqué une cible qui subit Faille du vent. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Ce bonus est dissipé en cas de Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "+8 % d'ATQ par coup porté à une cible déjà sous Faille du vent, 2 tours, 5 cumuls, retiré à la Rupture ; celle-ci retarde aussi son action de 50 % de plus.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-800305006",
    "groupe": "Passifs et phases",
    "titre": "Tempête de vent",
    "jeu": "« Tempête de vent » (Skill06, recharge 1, délai initial 1) — Inflige des DGT de vent aux cibles qui subissent Faille du vent. Cette capacité échoue si aucun membre de l'équipe de la cible ne subit Faille du vent. Paramètres du jeu : []. Énergie donnée à l'allié touché : 10.",
-   "sim": "« Cette capacité échoue si aucun membre de l'équipe de la cible ne subit Faille du vent. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucune cible visée : la capacité échoue et rend les deux actions.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

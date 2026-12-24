@@ -39,30 +39,30 @@
    "groupe": "Coups",
    "titre": "Pluie douce ❤ Comme tu me manques",
    "jeu": "« Pluie douce ❤ Comme tu me manques » (Skill02, phase 1, recharge 1, délai initial 1) — En cas de coup fatal lors dans l'état Jour de pluie, inflige des DGT de foudre mineurs successifs à des cibles aléatoires, avec de fortes chances de leur appliquer Stupéfaction. Élément : foudre. Cible : 2 coups sur des cibles tirées au hasard. Paramètres du jeu : [1, 2, 1, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « En cas de coup fatal lors dans l'état Jour de pluie, inflige des DGT de foudre mineurs successifs à des cibles aléatoires, avec de fortes chances de leur appliquer Stupéfaction. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Au coup fatal sous la pluie : 5 coups de 50 % (le premier sur la cible choisie, les autres au hasard) avec Électrocution.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501210003",
    "groupe": "Coups",
    "titre": "Premier baiser ❤ Ciel ensoleillé",
    "jeu": "« Premier baiser ❤ Ciel ensoleillé » (Skill03, phase 1, recharge 1, délai initial 1) — En cas de coup fatal dans l'état Jour radieux, augmente les DGT critiques de tous les alliés. Paramètres du jeu : [0.25, 2].",
-   "sim": "NON appliqué : « En cas de coup fatal dans l'état Jour radieux, augmente les DGT critiques de tous les alliés. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Au coup fatal sous le soleil : +25 % de DGT CRIT à notre équipe, 2 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-501210004",
    "groupe": "Passifs et phases",
    "titre": "Coeur dévoué ❤ Après la pluie, le beau temps",
    "jeu": "« Coeur dévoué ❤ Après la pluie, le beau temps » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — En entrant en combat, commence dans l'état Jour de pluie. Après avoir subi des comidégâts ou après l'utilisation d'une comicompétence par une unité, entre dans l'état Jour radieux, retarde son action et accorde du Panache aux alliés. Paramètres du jeu : [1, 2, 0.25].",
-   "sim": "NON appliqué : « En entrant en combat, commence dans l'état Jour de pluie. » (effet non interprété (valeur ou portée ambiguë)) ; « Après avoir subi des comidégâts ou après l'utilisation d'une comicompétence par une unité, entre dans l'état Jour radieux, retarde son action et accorde du Panache aux alliés. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jour de pluie au départ ; comidégâts ou comicompétence : Jour radieux, 2 de Panache, action retardée de 25 %, jusqu'à son prochain tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

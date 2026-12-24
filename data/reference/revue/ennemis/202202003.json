@@ -3,7 +3,7 @@
  "nom": "Alchimiste interne des Disciples du Sanctus Medicus",
  "groupe": "Mémoire du chaos — Le voyage du Navis Astriger",
  "sous": "Apparaît dans : Mémoire du chaos « Le voyage du Navis Astriger ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "sbire (niveau 70) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Abomi02_00_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 1 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W2_Abomi02_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AttackCount). Règles : UseSkill01 (score 0.9) — nombre d'unités (AllEnemy) > 0 ET AttackCount < 2 : utilise « Noyau d'ensemencement » || UseSkill02 (score 0.1) — Skill02 utilisable (délai initial 1, recharge 1) : utilise « Règne du tonnerre »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W2_Abomi02_00_AI.json"
+   "sim": "IA du jeu jouée, filtre des cibles déjà marquées compris.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W2_Abomi02_00_AI.json",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202202001",
@@ -48,10 +48,10 @@
    "groupe": "Passifs et phases",
    "titre": "Rupture de noyau",
    "jeu": "« Rupture de noyau » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Lorsqu'elle reçoit un coup fatal, cette unité inflige des DGT de foudre à toutes les cibles auxquelles elle a infligé Éperon du tonnerre, ce qui supprime Éperon du tonnerre de ces cibles. Élément : foudre. Cible : toute l'équipe. Paramètres du jeu : [4.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 4,5, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | NON appliqué : « Lorsqu'elle reçoit un coup fatal, cette unité inflige des DGT de foudre à toutes les cibles auxquelles elle a infligé Éperon du tonnerre, ce qui supprime Éperon du tonnerre de ces cibles. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Au coup fatal, 450 % d'ATQ à chaque cible marquée par Éperon du tonnerre, puis la marque tombe.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

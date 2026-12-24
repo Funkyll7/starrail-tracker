@@ -59,10 +59,10 @@
    "groupe": "Passifs et phases",
    "titre": "Chaînes de destruction",
    "jeu": "« Chaînes de destruction » (PassiveSkillInitiate, phase 1, recharge 1, délai initial 1) — Inflige des DGT de feu aux unités adjacentes en cas de coup fatal. Élément : feu. Cible : une cible et ses voisines. Paramètres du jeu : [1.2, 60] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 1,2, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Explosion au coup fatal sur les voisins : part des PV max et robustesse lues dans ses paramètres.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

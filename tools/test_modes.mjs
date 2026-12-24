@@ -418,5 +418,11 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const dp = (id) => (Object.values(DATAE.ennemis).find((x) => x.id === id) || {}).delaiPhase;
   verif(dp(2034010)["2"] === 0 && dp(100401401)["2"] === 0.05 && dp(803401201)["2"] === 1, "Délai d'action au changement de phase lu dans le jeu");
   verif(cap["300301005"].params[1] === 0.3 && !cap["300301005"].effets, "Accident de cuisine : codé à la main, 30 % des PV max");
+  // 1.179.0 : comportements propres (ennemis-propres.js) et comptes filtrés des IA
+  verif(/Bannissement/.test(seul(cleDe(8003030))), "Ombre gardienne : pose ses Bannissements");
+  verif(/Arc courbe-vent[^]*Tempête de vent/.test(seul(cleDe(8003050))), "Portefoudre : vise, puis Tempête de vent");
+  verif(/Lance et Bouclier[^]*Âme tenace sur/.test(seul(cleDe(3024010))), "Argenti : statues invoquées, puis Âme libérée");
+  verif(/invoque Agent[^]*Entretien d'évaluation \(/.test(seul(cleDe(8033010))), "Chef d'équipe : agents invoqués, puis pièces volées");
+  verif(cap["403202402"].corr && cap["403202402"].corr[0] === 0.6, "Rituel partagé : 60 % des PV perdus en Corrosion");
 }
 if (ko) process.exit(1);

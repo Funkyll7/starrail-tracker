@@ -49,10 +49,10 @@
    "groupe": "Passifs et phases",
    "titre": "Le serment de la poubelle",
    "jeu": "« Le serment de la poubelle » (SkillP01, phase 1, recharge 1, délai initial 1) — Lorsque cette unité subit une Rupture de faiblesse, elle quitte le combat. Lorsqu'elle est attaquée, une Faiblesse correspondant au type de l'attaque est appliquée, avec un maximum de 2 Faiblesses applicables. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Lorsque cette unité subit une Rupture de faiblesse, elle quitte le combat. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsqu'elle est attaquée, une Faiblesse correspondant au type de l'attaque est appliquée, avec un maximum de 2 Faiblesses applicables. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Une Faiblesse du type de l'attaquant par attaque reçue, 2 au plus ; la Rupture l'élimine.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

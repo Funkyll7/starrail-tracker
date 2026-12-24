@@ -40,9 +40,10 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Flamme de bougie",
    "jeu": "« Flamme de bougie » — En cas de coup fatal, inflige des DGT de feu à toutes les unités de son équipe, avec de fortes chances de réduire leur DÉF. Élément : feu. Cible (donnée du jeu) : tous. Paramètres du jeu : [0,4, 1, 0,3, 2, 30] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 5.",
-   "sim": "Explose à sa mort : DGT selon ses PV max, robustesse ; Rupture attribuée au dernier attaquant (approche).",
-   "statut": "approche",
-   "source": "data/modes/capacites.json"
+   "sim": "Explosion au coup fatal sur son camp, avec baisse de DÉF par Poisson-dragon éliminé.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

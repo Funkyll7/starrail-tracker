@@ -3,7 +3,7 @@
  "nom": "Béatitude suprême inversée : Archilotus malfaisant",
  "groupe": "Fiction pure — saison actuelle 2028",
  "sous": "aussi chaos 1034, Arbitrage (5024010)",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Béatitude suprême inversée : Archilotus malfaisant : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -19,8 +19,10 @@
    "groupe": "Coups",
    "titre": "Pistil de faille",
    "jeu": "Inflige des DGT de foudre à une cible désignée. Paramètres du jeu [4] ; élément light ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 15.",
-   "sim": "attaqueEnnemie : ATQ × 4 × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT : 400 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-502401403",

@@ -13,7 +13,10 @@ const essai = process.argv.includes("--essai");
 const MAJ = "2026-12-24";
 const code = readFileSync(new URL("assets/js/domain/sim/battle.js", R), "utf-8");
 const cles = (nom) => { const i = code.indexOf(`const ${nom} = {`); return i < 0 ? "" : code.slice(i, code.indexOf("\n};", i)); };
-const SUIVIS = (code.match(/^MODS_IA\.\w+/gm) || []).join(" ") + cles("ETATS_IA");
+const EFFETS_NOMMES = [...new Set(Object.values(CAP).flatMap((c) => (c.effets || []).filter((x) => x.op === "stat").map((x) => x.mod)))].join(" ");
+const PROPRE = readFileSync(new URL("assets/js/domain/sim/ennemis-propres.js", R), "utf-8");
+const SUIVIS = (code.match(/^MODS_IA\.\w+/gm) || []).join(" ") + cles("ETATS_IA") + cles("PORTE") + PROPRE;
+const DRAPEAUX = /^(Break|STAT_CTRL|DisableAction|Stealth)$/;
 const pct = (x) => `${Math.round(x * 1000) / 10} %`.replace(".", ",");
 const NB = /^(AllLightTeam|AllEnemy)|^(AllDarkTeam|AllTeamMember|AllTeammate|CasterSummonedMinions)$/;
 
@@ -21,10 +24,13 @@ let POSES = new Set(); // modificateurs suivis par les règles « pose / retire 
 function condOk(o) {
   if (Array.isArray(o)) return o.every(condOk);
   if (!o || typeof o !== "object") return true;
-  if (o.inconnu !== undefined || o.filtre !== undefined) return false;
+  if (o.si && !(o.alors || []).length && !(o.sinon || []).length) return true; // choix de cible seulement : aucune capacité n'en dépend
+  if (o.inconnu !== undefined) return false;
+  if (o.cible === "ParamEntity") return o.mod !== undefined ? SUIVIS.includes(o.mod) || EFFETS_NOMMES.includes(o.mod) : o.drap !== undefined ? DRAPEAUX.test(o.drap) : o.etiq !== undefined ? cles("ETIQ_IA").includes(String(o.etiq).replace("-", "")) : true;
+  if (o.filtre !== undefined) { const { filtre, ...reste } = o; return condOk(filtre) && (reste.mod !== undefined ? SUIVIS.includes(reste.mod) || EFFETS_NOMMES.includes(reste.mod) : /^(AllLightTeam|AllEnemy|AllDarkTeam|AllTeamMember|AllTeammate|CasterSummonedMinions)/.test(reste.nb)); }
   if (o.mod !== undefined) { const moi = o.cible === "Caster" || o.cible === "ModifierOwnerEntity"; if (!(o.mod === "MCommon_Shake" || (moi && (o.mod === "OneMore" || /_Phase\d+$/.test(o.mod))) || (moi && POSES.has(o.mod)) || SUIVIS.includes(o.mod))) return false; }
   if (o.nb !== undefined && !NB.test(o.nb)) return false;
-  if (o.drap !== undefined && !(o.drap === "Break" && /^Caster(Summoner)?$/.test(o.cible))) return false;
+  if (o.drap !== undefined && !(DRAPEAUX.test(o.drap) && /^Caster(Summoner)?$/.test(o.cible))) return false;
   return Object.values(o).every(condOk);
 }
 const feuilles = (l, out = []) => { for (const d of l || []) d.decisions ? feuilles(d.decisions, out) : out.push(d); return out; };

@@ -3,7 +3,7 @@
  "nom": "Vagabond",
  "groupe": "Mémoire du chaos — Le devoir d'agir",
  "sous": "Apparaît dans : Mémoire du chaos « Loin de chez soi » ; Mémoire du chaos « Souffle de l'autre rive » ; Mémoire du chaos « Le devoir d'agir ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "sbire (niveaux 75, 88) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W1_Soldier01_03_AI.json). 2 capacités. Bilan de la fiche : 2 exact, 2 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W1_Soldier01_03_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Règles : UseSkill01 (score 0.1) — Skill01 utilisable (délai initial 1, recharge 1) : utilise « Attaque à la pelle » || UseSkill02 (score 0.9) — nombre d'unités (AllTeammate) >= 1 ET Skill02 utilisable (délai initial 1, recharge 2) : utilise « Inspiration »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W1_Soldier01_03_AI.json"
+   "sim": "IA du jeu jouée telle quelle.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W1_Soldier01_03_AI.json",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100202001",
@@ -39,9 +39,10 @@
    "groupe": "Coups",
    "titre": "Inspiration",
    "jeu": "« Inspiration » (Skill02, phase 1, recharge 1, délai initial 1) — Augmente l'ATQ d'une unité de son équipe et lui permet d'agir immédiatement. Paramètres du jeu : [0.3, 0, 2].",
-   "sim": "« Augmente l'ATQ d'une unité de son équipe et lui permet d'agir immédiatement. » → ATQ +30 % pendant 2 tours d'un autre ennemi tiré au hasard, qui agit tout de suite",
-   "statut": "approche",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "L'allié visé gagne 30 % d'ATQ pendant 2 tours et agit immédiatement.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

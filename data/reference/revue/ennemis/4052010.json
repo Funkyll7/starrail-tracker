@@ -40,10 +40,10 @@
    "groupe": "Coups",
    "titre": "Insupportable solitude de la Rivière des âmes",
    "jeu": "« Insupportable solitude de la Rivière des âmes » — Inflige des DGT de glace à toutes les unités de son équipe en cas de coup fatal. Élément : glace. Cible (donnée du jeu) : tous. Paramètres du jeu : [0,15, 30] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "Explosion au coup fatal sur son camp : part des PV max et robustesse lues dans ses paramètres.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-405201003",

@@ -39,19 +39,20 @@
    "groupe": "Coups",
    "titre": "Hyperglycémie",
    "jeu": "« Hyperglycémie » — Augmente la VIT des unités adjacentes de son équipe, leur inflige des DGT physiques et leur applique Saignement lorsque cette unité subit un coup fatal. Cible (donnée du jeu) : diffusion. Paramètres du jeu : [2, 0,3, 2, 0,025, 100, 0,01] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "Voisins : 1 % de ses PV max en DGT physiques et 30 de robustesse, VIT +30 % pendant 2 tours, Saignement par cumul de Félicibriété.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-300203003",
    "groupe": "Passifs et phases",
    "titre": "Passif — Convivialité",
    "jeu": "« Convivialité » — Après avoir été attaqué ou avoir subi des effets de dégâts sur la durée, gagne un cumul de Félicibriété. Chaque cumul augmente les DGT infligés. Cible (donnée du jeu) : autre. Paramètres du jeu : [4] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Un cumul par attaque et par DoT subis, 4 au plus ; chaque cumul ajoute sa part au multiplicateur de son attaque.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

@@ -39,9 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Amélioration des performances",
    "jeu": "« Amélioration des performances » — Reçoit 1 point de performance après chaque attaque. L'assaillant peut voler des points de performance à cette unité lorsqu'il lui inflige une Rupture de faiblesse ou un coup fatal. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Une attaque sur deux porte le bonus de 50 % (la pièce gagnée après une attaque sert à la suivante). Rupture ou coup fatal : l'assaillant la prend jusqu'à la fin de sa prochaine attaque.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "internes",

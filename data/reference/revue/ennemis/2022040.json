@@ -39,9 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Hallali",
    "jeu": "« Hallali » — En cas de coup fatal, avance l'action des unités alliées adjacentes. Cible (donnée du jeu) : diffusion. énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Au coup fatal, les voisins qui ne sont pas en Rupture agissent immédiatement.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

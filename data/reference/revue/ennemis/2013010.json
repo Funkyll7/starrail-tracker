@@ -20,30 +20,30 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W2_Mecha03_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : W2_Mecha03_00_AICounter). Règles : UseSkill01 (score 0.5) — (W2_Mecha03_00_AICounter == 1) : utilise « Dissuasion » || UseSkill02 (score 0.5) — W2_Mecha03_00_AICounter == 2 ET modificateur « OneMore » présent (Caster) : utilise « Restriction » || UseSkill03 (score 0.5) — W2_Mecha03_00_AICounter == 2 ET NON (modificateur « OneMore » présent (Caster)) : utilise « Enchaînement »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W2_Mecha03_00_AI.json"
+   "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W2_Mecha03_00_AI.json",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-201301001",
    "groupe": "Passifs et phases",
    "titre": "Protocole de sanction",
    "jeu": "« Protocole de sanction » (SkillP01, phase 1, recharge 1, délai initial 1) — Le niveau du taux de sanction augmente lorsque votre équipe utilise des compétences ou des ultimes. Quand le taux de sanction atteint son seuil maximal, entre en Mode de sanction et invoque des Poissons-dragons illuminés. Paramètres du jeu : [30].",
-   "sim": "NON appliqué : « Le niveau du taux de sanction augmente lorsque votre équipe utilise des compétences ou des ultimes. » (effet non interprété (valeur ou portée ambiguë)) ; « Quand le taux de sanction atteint son seuil maximal, entre en Mode de sanction et invoque des Poissons-dragons illuminés. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Le taux monte à chaque compétence ou ultime de notre équipe ; au maximum, Mode de sanction et un Poisson-dragon de chaque côté.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-201301002",
    "groupe": "Coups",
    "titre": "Dissuasion",
    "jeu": "« Dissuasion » (Skill01, phase 1, recharge 1, délai initial 1) — Augmente le niveau du taux de sanction et inflige des DGT imaginaires mineurs à toutes les cibles. A de fortes chances d'appliquer Affaiblissement aux cibles. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [1.5, 0.6, 0.2, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 1,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « A de fortes chances d'appliquer Affaiblissement aux cibles. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT à toute l'équipe, Affaiblissement et hausse du taux de sanction.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-201301003",

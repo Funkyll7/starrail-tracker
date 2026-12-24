@@ -39,10 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Amélioration des performances",
    "jeu": "« Amélioration des performances » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Reçoit 1 point de performance après chaque attaque. L'assaillant peut voler des points de performance à cette unité lorsqu'il lui inflige une Rupture de faiblesse ou un coup fatal. Paramètres du jeu : [0.5].",
-   "sim": "NON appliqué : « L'assaillant peut voler des points de performance à cette unité lorsqu'il lui inflige une Rupture de faiblesse ou un coup fatal. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Une attaque sur deux porte le bonus de 50 % (la pièce gagnée après une attaque sert à la suivante). Rupture ou coup fatal : l'assaillant la prend jusqu'à la fin de sa prochaine attaque.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-803201003",

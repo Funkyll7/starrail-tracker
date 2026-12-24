@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_XP_Elite02_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : Monster_XP_Elite02_00_AIFlag, Monster_XP_Elite02_00_AIFlag_02). Règles : UseSkill01 (score 0.5) — Monster_XP_Elite02_00_AIFlag == 1 : utilise « Réminiscence de la foudre » || UseSkill03 (score 0.5) — Monster_XP_Elite02_00_AIFlag == 2 : si nombre d'unités (AllEnemy) > 0 : utilise « Condamnation de la foudre » sinon si nombre d'unités (AllEnemy) > 0 : utilise « Condamnation de la foudre » sinon si nombre d'unités (AllEnemy) > 0 : utilise « Condamnation de la foudre » sinon si modificateur « OneMore » présent (Caster) : si nombre d'unités (AllTeamMember) <= 1 : si points de compétence <= 2 : utilise « Bannissement de silence » sinon si tirage 0.7 : utilise « Bannissement de désarmement » sinon utilise « Bannissement de silence » sinon si tirage 0.6 : utilise « Bannissement de tranquillité » sinon si points de compétence <= 2 : utilise « Bannissement de silence » sinon si tirage 0.7 : utilise « Bannissement de désarmement » sinon utilise « Bannissement de silence » sinon si nombre d'unités (AllTeamMember) <= 1 : si points de compétence <= 2 : utilise « Bannissement de silence » sinon si tirage 0.6 : utilise « Bannissement de désarmement » sinon utilise « Bannissement de silence » sinon si tirage 0.6 : utilise « Bannissement de tranquillité » sinon si points de compétence <= 2 : utilise « Bannissement de silence » sinon si tirage 0.6 : utilise « Bannissement de désarmement » sinon utilise « Bannissement de silence » || UseSkill03 (score 0.5) — Monster_XP_Elite02_00_AIFlag == 3 : si nombre d'unités (AllEnemy) > 0 : utilise « Réminiscence de la foudre » sinon si nombre d'unités (AllEnemy) > 0 : utilise « Réminiscence de la foudre » sinon si nombre d'unités (AllEnemy) > 0 : utilise « Réminiscence de la foudre » sinon si nombre d'unités (AllTeamMember) <= 1 : si points de compétence <= 2 : utilise « Bannissement de silence » sinon si tirage 0.7 : utilise « Bannissement de désarmement » sinon utilise « Bannissement de silence » sinon si tirage 0.3 : utilise « Bannissement de tranquillité » sinon si points de compétence <= 2 : utilise « Bannissement de silence » sinon si tirage 0.7 : utilise « Bannissement de désarmement » sinon utilise « Bannissement de silence » || UseSkill02 (score 0.5) — Monster_XP_Elite02_00_AIFlag == 4 ET Monster_XP_Elite02_00_AIFlag_02 == 0 : si modificateur « OneMore » présent (Caster) : utilise « Réminiscence de la foudre » sinon utilise « Condamnation de la foudre » || UseSkill06 (score 0.5) — Monster_XP_Elite02_00_AIFlag == 4 ET Monster_XP_Elite02_00_AIFlag_02 == 1 : si modificateur « OneMore » présent (Caster) : utilise « Condamnation de la foudre » sinon utilise « Sentence de l'orage » || UseSkill01 (score 0.5) — Monster_XP_Elite02_00_AIFlag == 5 ET Monster_XP_Elite02_00_AIFlag_02 == 0 : utilise « Réminiscence de la foudre » || UseSkill02 (score 0.5) — Monster_XP_Elite02_00_AIFlag == 5 ET Monster_XP_Elite02_00_AIFlag_02 == 1 : utilise « Condamnation de la foudre » || UseSkill06 (score 0.5) — Monster_XP_Elite02_00_AIFlag == 6 : utilise « Sentence de l'orage »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_XP_Elite02_00_AI.json"
+   "sim": "IA du jeu jouée, comptes filtrés compris (nombre d'alliés portant chaque Édit).",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_XP_Elite02_00_AI.json",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800303001",
@@ -48,30 +48,30 @@
    "groupe": "Passifs et phases",
    "titre": "Bannissement de tranquillité",
    "jeu": "« Bannissement de tranquillité » (Skill03, phase 1, recharge 1, délai initial 1) — Votre équipe se voit imposer une interdiction d'attaquer l'Ombre gardienne. Si un personnage brave cette interdiction, il subit immédiatement 1 attaque. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Si un personnage brave cette interdiction, il subit immédiatement 1 attaque. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Édit posé sur les personnages (mnémesprits exclus), 1 tour : attaquer l'Ombre gardienne déclenche Châtiment inéluctable.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-800303004",
    "groupe": "Passifs et phases",
    "titre": "Bannissement de désarmement",
    "jeu": "« Bannissement de désarmement » (Skill04, phase 1, recharge 1, délai initial 1) — Votre équipe se voit imposer une interdiction d'utiliser l'ATQ normale. Si un personnage brave cette interdiction, il subit immédiatement 1 attaque. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Votre équipe se voit imposer une interdiction d'utiliser l'ATQ normale. » (effet non interprété (valeur ou portée ambiguë)) ; « Si un personnage brave cette interdiction, il subit immédiatement 1 attaque. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Édit posé sur les personnages (mnémesprits exclus), 1 tour : une ATQ normale déclenche Châtiment inéluctable.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-800303005",
    "groupe": "Passifs et phases",
    "titre": "Bannissement de silence",
    "jeu": "« Bannissement de silence » (Skill05, phase 1, recharge 1, délai initial 1) — Votre équipe se voit imposer une interdiction d'utiliser la compétence. Si un personnage brave cette interdiction, il subit immédiatement 1 attaque. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Votre équipe se voit imposer une interdiction d'utiliser la compétence. » (effet non interprété (valeur ou portée ambiguë)) ; « Si un personnage brave cette interdiction, il subit immédiatement 1 attaque. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Édit posé sur les personnages (mnémesprits exclus), 1 tour : une compétence déclenche Châtiment inéluctable.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800303006",
@@ -88,10 +88,10 @@
    "groupe": "Coups",
    "titre": "Châtiment inéluctable",
    "jeu": "« Châtiment inéluctable » (Skill07, phase 1, recharge 1, délai initial 1) — Inflige des DGT de foudre aux personnages qui transgressent le bannissement. Élément : foudre. Cible : —. Paramètres du jeu : [3.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Capacité insérée sur le personnage qui brave l'interdit, si l'Ombre n'est ni contrôlée ni en Rupture ; l'Édit bravé tombe.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-800303008",

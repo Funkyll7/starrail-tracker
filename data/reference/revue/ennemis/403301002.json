@@ -3,7 +3,7 @@
  "nom": "Démon corrodé de la Marée noire",
  "groupe": "Fiction pure — Mots imaginaires",
  "sous": "Apparaît dans : Fiction pure « Structure en trois actes » ; Fiction pure « Quand le mensonge devient vérité » ; Fiction pure « Affaire fictive » ; Fiction pure « Genèse des zones » ; Fiction pure « Mots imaginaires » ….",
- "maj": "2026-12-23",
+ "maj": "2026-12-24",
  "resume": "élite (niveaux 55, 65, 75, 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_XP_Elite01_02_AI.json). 7 capacités. Bilan de la fiche : 1 exact, 4 approché, 4 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_XP_Elite01_02_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : UseSkill01 (score 0.5) — (AIFlag == 1) : utilise « Effondrement corrompu » || UseSkill02 (score 0.5) — (AIFlag == 2) : utilise « Déclin de la corruption » || UseSkill03 (score 0.5) — (AIFlag == 3) : si nombre d'unités (AllEnemy) > 0 : utilise « Absorption de souillures » sinon utilise « Absorption de souillures » || UseSkill04 (score 0.5) — (AIFlag == 4) : si modificateur « MMonster_XP_Elite01_02_Charge_Complete » présent (Caster) : si modificateur « OneMore » présent (Caster) : utilise « Effondrement corrompu » sinon utilise « Déchéance » sinon utilise « Déclin de la corruption » || UseSkill05 (score 0.5) — (AIFlag == 5) : utilise « Déferlement de corrosion »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_XP_Elite01_02_AI.json"
+   "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_XP_Elite01_02_AI.json",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403301001",

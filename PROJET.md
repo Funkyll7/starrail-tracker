@@ -2513,6 +2513,12 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - `extraire_effets.py`, liste `LUS` : effets lus appliqués aussi pour des capacités citées dans le moteur.
 - Fiches : 32 lignes de turbulence, 11 d'invocations, une centaine de capacités passées en exact.
 
+### 1.179.0 — comptes filtrés des IA et mécaniques propres d'ennemis (2026-12-24)
+- `ia-ennemi.js` / `extraire_ia.py` : les comptes d'unités des IA (« alliés portant tel effet ») évaluent leur filtre ; 29 IA changent.
+- `ennemis-propres.js` (nouveau) : registre des mécaniques lues dans `ConfigAbility/Monster` (par fichier d'IA, ou par compétence pour l'IA commune) : Ombre gardienne, Portefoudre, Insatiable vanité, Canonnier, Distorseur, Argenti et ses trois statues (Âme libérée), Chef d'équipe et agents, Canis lupus d'ichor, Poubelle, Brigade des magical girls, Automate scarabée, Chien-bulle ; dans `battle.js` : Rôdeur brûlant, Métamorphe, Alchimiste, Gardien aurumaton.
+- Corrosion du Réceptacle d'anéantissement (Destin déclinant) : 60 %.
+- Fiches : 1 963 lignes non exactes restantes (1 274 approche, 663 absent, 26 faux). Reste du groupe commun : Comédiologue, Sépulcre, parties de Dimanche, Aventurine et Cocolia.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

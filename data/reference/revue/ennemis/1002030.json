@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W1_Soldier04_00_AI.json. Aucune séquence fixe dans les données : le choix des capacités est décrit par l'IA ci-dessous. Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01 (score 0.1) — si Skill01 utilisable (délai initial 1, recharge 1) : utilise « Tir de barrage » || UseSkill01-2 (score 0.5) — si lui-même a l'effet MMonster_W1_Soldier04_00_SkillP01_Supported : utilise « Tir de barrage » || UseSkill02 (score 1) — si nombre d'unités (son équipe) ≥ 1 ET Skill02 utilisable (délai initial 2, recharge 2) : choisit la cible de « Tir de couverture » (AIComposeSelector) ; utilise « Tir de couverture »",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste des capacités du jeu dans l'ordre des identifiants, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Tir de barrage ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "approche",
-   "source": "Config/ConfigAI/Monster_W1_Soldier04_00_AI.json + data/modes/ennemis.json",
-   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+   "sim": "IA du jeu jouée, filtre de l'allié soutenu compris.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W1_Soldier04_00_AI.json",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100203001",
@@ -49,9 +49,10 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Tir de couverture",
    "jeu": "« Tir de couverture » — Accorde son soutien à une unité de son équipe. Lance une ATQ de suivi qui inflige des DGT physiques mineurs à la cible attaquée et aux unités adjacentes lorsque cette unité attaque. Cible (donnée du jeu) : diffusion. Paramètres du jeu : [2,2, 1,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 12.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Un allié soutenu : quand il attaque à son tour, le Canonnier insère une ATQ de suivi (220 % et 150 % aux voisins) ; la Rupture ou la mort retire le soutien.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Monster (aptitudes et modificateurs), ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

@@ -40,12 +40,12 @@ function evaluerP(p, st, ctx) {
   }
   if (p.phase !== undefined) return num(p.v) ? OPS[p.phase](ctx.phase || 1, p.v) : false;
   if (p.nb !== undefined) {
-    const n = ctx.nombre ? ctx.nombre(p.nb) : undefined;
+    const n = ctx.nombre ? ctx.nombre(p.nb, p.filtre) : undefined;
     return num(n) && num(p.v) ? OPS[p.op](n, p.v) : false;
   }
   if (p.mod !== undefined) {
     if (p.cible === "Caster" && st.mods.has(p.mod)) return true;
-    const r = ctx.modificateur ? ctx.modificateur(p.cible, p.mod) : undefined;
+    const r = ctx.modificateur ? ctx.modificateur(p.cible, p.mod, p.filtre) : undefined;
     return r === undefined ? false : !!r;
   }
   if (p.drap !== undefined) {
