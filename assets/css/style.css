@@ -1927,6 +1927,9 @@ h1, h2 { letter-spacing: -.02em; }
 .scene-etages + .etage .ennemis { background: linear-gradient(#22304a, #131d2e); }
 @media (max-width: 760px) { .scene-cristal { padding-inline: 8px; } .scene-etage[aria-current="true"] .scene-forme { scale: 1.12; } }
 @media (min-width: 761px) { .heros { overflow-x: clip; } .heros-scene { translate: 24px 0; } }
+/* Les cheveux de Bronya fondent dans le fond après le bord du texte : --fondu = distance entre le bord gauche de l'image et la fin du titre. */
+@media (min-width: 761px) { .heros-scene { --fondu: max(0px, calc(110px + (1440px - 100vw) * .66)); --rampe: clamp(60px, calc(170px - (1440px - 100vw) * .6), 170px); -webkit-mask-image: linear-gradient(90deg, transparent var(--fondu), #000 calc(var(--fondu) + var(--rampe))); mask-image: linear-gradient(90deg, transparent var(--fondu), #000 calc(var(--fondu) + var(--rampe))); } }
+@media (max-width: 1100px) and (min-width: 761px) { .heros-scene { --fondu: calc(1416px - 112vw); } }
 .scene-etages .segment { flex: 0 0 auto; order: 3; } .scene-chaos .saison-tete::after { content: ""; flex: 1 0 100%; order: 2; height: 0; margin-top: -12px; }
 .scene-etages + .etage .ennemi { align-self: stretch; }
 @media (max-width: 760px) { .saison-tete p { font-size: .92rem; } .scene-etages .segment { flex: 1 1 100%; } }
