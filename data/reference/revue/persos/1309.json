@@ -123,8 +123,8 @@
       "titre": "Technique — Prélude à l'ivresse",
       "jeu": "Dimension 15 s : +5 énergie au début de chaque vague si le combat est engagé dans la dimension.",
       "sim": "TECHNIQUES.robin (groupe dimension) : gain(5) au début du combat.",
-      "statut": "approche",
-      "note": "Une seule vague simulée ; groupe exclusif « dimension » avec les autres techniques.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 (1.173.0) : la technique est rejouée au début de chaque vague, comme le modificateur du jeu (OnEnterBattle).",
       "source": "texte du jeu"
     },
     {

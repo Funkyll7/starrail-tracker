@@ -167,8 +167,8 @@
       "titre": "Technique — Δ Manœuvre d'incinération météoritique",
       "jeu": "Vol libre 5 s puis plongeon : applique Faiblesse au feu 2 tours aux ennemis au début de chaque vague, puis inflige 200 % de l'ATQ en DGT de feu à tous les ennemis (20 de robustesse).",
       "sim": "TECHNIQUES.luciole (battle.js, ~l. 10084) : Faiblesse au feu 2 tours posée sur boss/L/R une seule fois, puis techDgt 200 % ATQ de feu sur tous, 20 de robustesse.",
-      "statut": "approche",
-      "note": "La Faiblesse est posée une fois au début du combat, pas à chaque vague.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 (1.173.0) : la technique est rejouée au début de chaque vague, comme le modificateur du jeu (OnEnterBattle).",
       "source": "texte du jeu",
       "params": [
         {

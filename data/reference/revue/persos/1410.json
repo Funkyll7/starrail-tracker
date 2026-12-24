@@ -266,16 +266,15 @@
       "groupe": "Eidolons",
       "titre": "E6 — Quand reviendras-tu de ton lit abyssal",
       "jeu": "Zone active : le maximum de déclenchements du DoT de zone passe à 12 et le multiplicateur de DGT infligés augmente de 20 %.",
-      "sim": "Limite 12, mult 80 % × 1,2 = 96 %.",
-      "statut": "approche",
-      "note": "« +20 % » lu comme ×1,2 (96 %) ; si c'est +20 points (100 %), le code sous-estime de 4 %. Non confirmé.",
-      "source": "texte du jeu",
+      "sim": "Limite 12 ; multiplicateur 80 % + 20 % = 100 % (le jeu additionne ; avant la 1.173.0, × 1,2 = 96 %).",
+      "statut": "exact",
+      "source": "Avatar_Harscyline_00_Ability.json, Skill03_DOTDamagePercentage",
       "params": [
         {
           "cle": "e6.valeur",
-          "lib": "Multiplicateur du DoT de zone",
-          "defaut": 1.2,
-          "unite": "×"
+          "lib": "Points ajoutés au multiplicateur du DoT de zone",
+          "defaut": 0.2,
+          "unite": ""
         }
       ]
     },

@@ -2447,6 +2447,18 @@ Publiée après l'accord du joueur (« je suis ok pour tout ce que tu as fait av
 Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louve 999 / Aha 100 % de victoires, 3 802 points ; Hysilens / Kafka 34 % ; Castorice, Achéron, Phaénon arrêtés en phase 2. Aucune référence réelle avant le 28 décembre. Combats réels rejoués (100 combats) : autres modes inchangés, voir `calage.json`.
 - **Ouvert** : Super idole (nœud supplémentaire de l'Ombre 3023) : « Battle Boost » à coder ; index de départ des cycles d'invocation de l'Immortel supposés.
 
+### 1.173.0 — Site en anglais, Super idole, énergie d'ultime (2026-12-24)
+- **Langues** : anglais par défaut, français au choix, langue liée au compte (`core/langue.js`, `data/en/*.json`). Interface, noms du jeu, notes de version et toutes les fiches de revue.
+- **Super idole (Ombre 3023, nœud supplémentaire)** : `idole*` dans `battle.js`, d'après `Monster_W5_Vtuber_00_Ability_IF.json` et `VtuberPart01/02`. 200 combats : équipe Aha 99,5 %, 3 625 points ; les autres équipes du compte perdent l'allié envoyé seul. Aucune référence réelle avant le 28/12.
+- **Mort répétée d'un allié** : `coupFatal` ne se rejoue plus sur un allié déjà vaincu.
+- **Énergie** : `ModifySPNew` relu pour tous les personnages. `AddValue` et `AddRatio` sont multipliés par la régénération, `FixedAddValue` et `FixedAddMaxSPRatio` ne le sont pas. Corrigés : les 5 points de l'ultime (`energieUlt`, tous les personnages), Bailu E1, Cérydra E1, La Grande Herta A2 (`gainFixe`), Pionnier Destruction A2.
+- **Aventurine** (`Avatar_Aventurine_00_Ability.json`) : CRIT recalculé avec la DÉF, Pari acquis si la Mise est là avant l'attaque, « Bingo ! » passe par `avParis`, second bouclier choisi avant la pose (sans bouclier et PV les plus bas, sinon plus petit bouclier). Les probabilités de sa technique ne sont pas dans les fichiers.
+- **Hysilens E6** : 80 % + 20 % = 100 % (`Skill03_DOTDamagePercentage`, addition), et non × 1,2.
+- **Techniques « au début de chaque vague »** : `techVagues` était lu mais jamais rempli ; Phaénon, Achéron, Feixiao, Luciole (dégâts et robustesse) , Robin (5 énergie), la Louve d'argent Niv. 999 (Butin légendaire) et Himeko • Nova (compétence gratuite) rejouent leur technique à chaque vague (modificateur sur `OnEnterBattle`, `ByCompareWaveCount`). `SANS_TECH_VAGUE` pour comparer. Énergie de la technique de Phaénon : fixe.
+- **Ruan Mei A6** recalculée en direct (sa trace d'équipe +20 % et son E4 comptent) ; **Tribbie E1** : les 24 % vont en DGT réels à la cible touchée qui a le plus de PV.
+- **Mesure** (`reels.mjs`, 100 combats, F = 1) : Fiction Hysilens / Kafka / Cygne noir / Aventurine 27 537 pour 29 680 (27 305 avant) ; Achéron / Jiaoqiu / Welt / Robin 25 356 (22 954-26 829) pour 27 320 (25 173 avant) ; Arbitrage III gagné à 61 % (46 % avant) ; les autres références inchangées.
+- **Non trouvé** : l'énergie de départ à 50 % n'est ni dans les fichiers, ni confirmée sur le web ; vidéo du joueur trop petite pour lire les jauges.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

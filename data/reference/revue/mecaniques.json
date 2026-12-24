@@ -1,7 +1,7 @@
 {
  "nom": "Mécaniques du jeu",
  "maj": "2026-12-14",
- "resume": "Règles générales de Honkai: Star Rail 4.7 (tours, cycles, énergie, dégâts, effets, ennemis) comparées au simulateur. Le cœur de la formule de dégâts, de la Rupture, de l'énergie et de l'aggro est fidèle. Écarts principaux : Gel d'ennemi mal signé, ultimes lancés dès qu'ils sont chargés, contrôles sans RÉS par type. Aucun facteur de calage depuis la 1.151.0 : le simulateur utilise les chiffres du jeu.",
+ "resume": "Règles générales de Honkai: Star Rail (tours, cycles, énergie, dégâts, effets, ennemis) comparées au simulateur. Formule de dégâts, Rupture, énergie et aggro suivent le jeu, sans aucun multiplicateur. Les fiches « approche » restantes portent sur l'ordre exact des actions insérées, les choix de l'auto-combat et quelques règles que ses fichiers ne montrent pas.",
  "capacites": [
   {
    "cle": "vit-av",
@@ -106,7 +106,7 @@
    "sim": "nCycle = 1, finCycle = 150 ; chaque cycle suivant +100 (Rencontre.cycle / avancerCycles). Arbitrage d'anomalie : premier cycle de 300 AV.",
    "statut": "exact",
    "source": "https://hsrquartz.pages.dev/02.-Essential-Guides/Turn-based-Combat",
-   "note": "Le 300 AV d'Arbitrage vient du calage maison (calage.json), pas d'une source externe trouvée."
+   "note": "Le 300 AV d'Arbitrage vient des parties réelles du joueur, pas d'une source externe trouvée."
   },
   {
    "cle": "cycles-comptes",
@@ -144,7 +144,7 @@
    "sim": "Un ennemi « lié » (élite) donne les points : vague 1 jusqu'à 8 000, vagues 2 et 3 jusqu'à 16 000, proportionnels aux PV retirés (pointsLie). Chaque ennemi vaincu retire 5 % (vague 1) ou 3 % (vagues 2, 3) des PV max du lié. Plafond 40 000.",
    "statut": "approche",
    "source": "https://www.icy-veins.com/honkai-star-rail/pure-fiction",
-   "note": "Modèle déduit des captures du joueur, pas de la table de score du jeu. Calage ×1,25 (calage.json)."
+   "note": "Modèle déduit des captures du joueur, pas de la table de score du jeu."
   },
   {
    "cle": "ombre",
@@ -154,7 +154,7 @@
    "sim": "Jauge AV_OMBRE = 2000. Points = 2000 × part de PV retirée + (si boss vaincu) 2000 − AV écoulée (1 000 par phase). Nœud Guide de la putréfaction : modèle dédié (ombreGuide / simulate) avec les PV du jeu.",
    "statut": "approche",
    "source": "https://www.icy-veins.com/honkai-star-rail/apocalyptic-shadow",
-   "note": "2000 AV et 1 000 points par phase viennent du calage, non d'une source. Calage ×2,5 (nœud 1)."
+   "note": "2000 AV et 1 000 points par phase viennent des parties réelles du joueur, non d'une source."
   },
   {
    "cle": "arbitrage",
@@ -164,7 +164,7 @@
    "sim": "Premier cycle 300 AV, gardé entre vagues. PV et ATQ lus dans les données (table d'élite). Chaos en milieu de partie : à partir du cycle 3, +50 % cumulable (enc.mayhem) appliqué aux DGT des alliés. Bénédiction du Roi : Joie suprême, Baiser de fin, Le Marteau et l'Enclume (partiel).",
    "statut": "approche",
    "source": "données du jeu 4.7 (ExcelOutput, dépôt tbgd) ; wiki « Middlegame Mayhem » cité dans le code",
-   "note": "Le code applique le Chaos en milieu de partie comme +50 % aux DGT des alliés (facteurEnnemi). Sens à confirmer en jeu. Calage ×3."
+   "note": "Le code applique le Chaos en milieu de partie comme +50 % aux DGT des alliés (facteurEnnemi). Sens à confirmer en jeu."
   },
   {
    "cle": "calage",
@@ -423,7 +423,7 @@
    "groupe": "Dégâts",
    "titre": "Rupture physique : Saignement",
    "jeu": "Saignement 2 tours. DGT = min(16 % des PV max (7 % élite et boss), 2 × base de rupture × coefficient de robustesse) × (1 + effet de Rupture).",
-   "sim": "poserDot rupt:phys : min(PVmax × (élite ? 7 % : 16 %), 2 × 3767,55 × (0,5 + rob/40)) × be, 2 tours.",
+   "sim": "poserDot rupt:phys : min(PVmax × (7 % sur une élite, 16 % sinon), 2 × 3767,55 × (0,5 + rob/40)) × be, 2 tours.",
    "statut": "exact",
    "source": "https://www.hoyolab.com/article/18525394"
   },
@@ -459,7 +459,7 @@
    "groupe": "Dégâts",
    "titre": "Rupture vent : Cisaillement",
    "jeu": "Cisaillement 2 tours, jusqu'à 5 cumuls. 1 cumul sur un ennemi normal, 3 sur élite et boss. 1 × base par cumul.",
-   "sim": "poserDot rupt:wind : (élite ? 3 : 1) × 3767,55 × be, 2 tours (un seul DoT, multiplié).",
+   "sim": "poserDot rupt:wind : (3 sur une élite, 1 sinon) × 3767,55 × be, 2 tours (un seul DoT, multiplié).",
    "statut": "exact",
    "source": "https://honkai-star-rail.fandom.com/wiki/Toughness ; https://www.hoyolab.com/article/18525394",
    "note": "Pas de cumul au-delà de la Rupture (5 max non modélisé)."

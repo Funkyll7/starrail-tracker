@@ -1,334 +1,334 @@
 {
- "id": "1506",
- "nom": "Louve d'argent Niv. 999",
- "cleSim": "sw999",
- "maj": "2026-12-14",
- "resume": "Perso de l'Allégresse (imaginaire), 5 étoiles. Elle utilise le Score caché au lieu de l'énergie : à 60 elle entre en MVP incontestée et enchaîne 3 ATQ normales renforcées. Le simulateur modélise bien le Score, les Butins légendaires, la comicompétence et E1/E2/E6. Écarts principaux : l'avance d'action de 100 % de l'ultime n'est pas appliquée (l'ultime part seulement à son propre tour), E4 absent, technique à 99 Banger non reprise, valeurs du talent non relevées par E5.",
- "capacites": [
-  {
-   "cle": "atq",
-   "groupe": "Compétences",
-   "titre": "ATQ normale — Un poing, c'est tout !",
-   "jeu": "DGT imaginaires de 100 % de l'ATQ (niv. 6, 110 % avec E3) sur un ennemi. Sous Banger absolu : en plus 40 % de comidégâts imaginaires sur la cible (talent). Gagne 1 point de compétence. Robustesse 10.",
-   "sim": "battle.js KITS.sw999.turn, branche sans PC : hit 100 % ATQ sur le boss (robustesse 10), +1 PC, puis comidégâts 40 % (hitEla, nv Talent) si Banger > 0.",
-   "statut": "exact",
-   "source": "texte du jeu + AvatarSkillConfig 150601",
-   "params": [
+  "id": "1506",
+  "nom": "Louve d'argent Niv. 999",
+  "cleSim": "sw999",
+  "maj": "2026-12-14",
+  "resume": "Perso de l'Allégresse (imaginaire), 5 étoiles. Elle utilise le Score caché au lieu de l'énergie : à 60 elle entre en MVP incontestée et enchaîne 3 ATQ normales renforcées. Le simulateur modélise bien le Score, les Butins légendaires, la comicompétence et E1/E2/E6. Écarts principaux : l'avance d'action de 100 % de l'ultime n'est pas appliquée (l'ultime part seulement à son propre tour), E4 absent, technique à 99 Banger non reprise, valeurs du talent non relevées par E5.",
+  "capacites": [
     {
-     "cle": "atq.mult",
-     "lib": "Multiplicateur",
-     "defaut": 1,
-     "unite": "× ATQ"
-    }
-   ]
-  },
-  {
-   "cle": "comp",
-   "groupe": "Compétences",
-   "titre": "Compétence — Piou piou piou !",
-   "jeu": "Accorde 5 points de Panache et inflige 160 % de l'ATQ en DGT imaginaires à tous les ennemis (niv. 10 ; 176 % à E3). Sous Banger absolu : 40 % de comidégâts sur la cible attaquée. Coûte 1 PC, robustesse 10 sur chaque ennemi.",
-   "sim": "turn : dépense 1 PC, gainPanache(5), hit 160 % AOE(10), puis 40 % de comidégâts sur les 3 emplacements si Banger > 0. Le Panache donne du Score (swScore dans gainPanache).",
-   "statut": "exact",
-   "source": "texte du jeu + AvatarSkillConfig 150602",
-   "params": [
-    {
-     "cle": "comp.mult",
-     "lib": "Multiplicateur",
-     "defaut": 1.6,
-     "unite": "× ATQ"
+      "cle": "atq",
+      "groupe": "Compétences",
+      "titre": "ATQ normale — Un poing, c'est tout !",
+      "jeu": "DGT imaginaires de 100 % de l'ATQ (niv. 6, 110 % avec E3) sur un ennemi. Sous Banger absolu : en plus 40 % de comidégâts imaginaires sur la cible (talent). Gagne 1 point de compétence. Robustesse 10.",
+      "sim": "battle.js KITS.sw999.turn, branche sans PC : hit 100 % ATQ sur le boss (robustesse 10), +1 PC, puis comidégâts 40 % (hitEla, nv Talent) si Banger > 0.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 150601",
+      "params": [
+        {
+          "cle": "atq.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
-     "cle": "comp.cumuls",
-     "lib": "Panache accordé",
-     "defaut": 5,
-     "unite": "Panache"
-    }
-   ]
-  },
-  {
-   "cle": "ult",
-   "groupe": "Compétences",
-   "titre": "Ultime — Mode MVP activé !",
-   "jeu": "Coût : 60 de Score caché (pas d'énergie). Entre en état MVP incontestée et avance son action de 100 %. Dans l'état, une zone est déployée : quand elle bénéficie de Banger absolu, chaque PC consommé par un allié dans la zone peut déclencher 1 Butin légendaire (90 % de comidégâts répartis entre tous les ennemis, 99 % à E5, plus un effet au hasard : Giga épée = DGT réels 20 % ; Bomb'œuf = +2 PC ; Biz'haricot = +3 Panache). Chance de départ 100 %, puis divisée par 5 après chaque succès. Si la cible est vaincue avant le déclenchement, il se reporte sur un ennemi qui entre en combat.",
-   "sim": "Ultime dès 60 de Score caché, à tout moment (ultsPrets), puis avance de 100 % : elle rejoue tout de suite.",
-   "statut": "exact",
-   "note": "Corrigé le 2026-12-14 (1.66.0) : avant, seulement au début de son tour et sans avance.",
-   "source": "texte du jeu + battle.js KITS.sw999.turn",
-   "params": [
-    {
-     "cle": "ult.mult",
-     "lib": "Butin légendaire : comidégâts",
-     "defaut": 0.9,
-     "unite": "× ATQ"
+      "cle": "comp",
+      "groupe": "Compétences",
+      "titre": "Compétence — Piou piou piou !",
+      "jeu": "Accorde 5 points de Panache et inflige 160 % de l'ATQ en DGT imaginaires à tous les ennemis (niv. 10 ; 176 % à E3). Sous Banger absolu : 40 % de comidégâts sur la cible attaquée. Coûte 1 PC, robustesse 10 sur chaque ennemi.",
+      "sim": "turn : dépense 1 PC, gainPanache(5), hit 160 % AOE(10), puis 40 % de comidégâts sur les 3 emplacements si Banger > 0. Le Panache donne du Score (swScore dans gainPanache).",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 150602",
+      "params": [
+        {
+          "cle": "comp.mult",
+          "lib": "Multiplicateur",
+          "defaut": 1.6,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comp.cumuls",
+          "lib": "Panache accordé",
+          "defaut": 5,
+          "unite": "Panache"
+        }
+      ]
     },
     {
-     "cle": "ult.cumuls",
-     "lib": "Utilisations d'ATQ renforcée",
-     "defaut": 3,
-     "unite": "utilisations"
-    }
-   ]
-  },
-  {
-   "cle": "atq-renforcee",
-   "groupe": "Compétences",
-   "titre": "ATQ normale renforcée — Niveau bonus : Mode Louve αlpha",
-   "jeu": "Uniquement en MVP. 240 % de l'ATQ (264 % à E3) répartis en 100 rebonds sur des ennemis uniques au hasard. En cours de série elle s'interrompt 3 fois pour déclencher 1 Butin légendaire (3 en tout). Si tous les ennemis tombent, la capacité s'arrête, puis tour supplémentaire quand de nouveaux ennemis arrivent (1re fois par tour : bonus prolongés de 1 tour). Frappe finale : 100 % de l'ATQ répartis entre tous les ennemis. Pas de PC récupéré. Par tranche de 60 Score : +15 % des DGT initiaux, 2 cumuls max. Sous Banger : les DGT deviennent des comidégâts, même multiplicateur. Après 3 utilisations elle quitte le MVP et le Score retombe à 0. Robustesse totale affichée 50 [30,30,0] dans les données.",
-   "sim": "turn() en MVP : 240 % (÷3 sur AOE) et 100 % avec reparti:true (total partagé entre les ennemis présents en mode rencontre). 1.118.0 : robustesse 50 au total (10 partagés entre les rebonds, 10 par Butin, 10 au coup final) — AvatarSkillConfig 150608, Skill11_Shoot_Stance.",
-   "statut": "exact",
-   "note": "Corrigé le 2026-12-14 : répartition en mode rencontre.",
-   "source": "texte du jeu + AvatarSkillConfig 150608",
-   "params": [
-    {
-     "cle": "atq-renforcee.mult",
-     "lib": "Multiplicateur (rebonds)",
-     "defaut": 2.4,
-     "unite": "× ATQ"
+      "cle": "ult",
+      "groupe": "Compétences",
+      "titre": "Ultime — Mode MVP activé !",
+      "jeu": "Coût : 60 de Score caché (pas d'énergie). Entre en état MVP incontestée et avance son action de 100 %. Dans l'état, une zone est déployée : quand elle bénéficie de Banger absolu, chaque PC consommé par un allié dans la zone peut déclencher 1 Butin légendaire (90 % de comidégâts répartis entre tous les ennemis, 99 % à E5, plus un effet au hasard : Giga épée = DGT réels 20 % ; Bomb'œuf = +2 PC ; Biz'haricot = +3 Panache). Chance de départ 100 %, puis divisée par 5 après chaque succès. Si la cible est vaincue avant le déclenchement, il se reporte sur un ennemi qui entre en combat.",
+      "sim": "Ultime dès 60 de Score caché, à tout moment (ultsPrets), puis avance de 100 % : elle rejoue tout de suite.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 (1.66.0) : avant, seulement au début de son tour et sans avance.",
+      "source": "texte du jeu + battle.js KITS.sw999.turn",
+      "params": [
+        {
+          "cle": "ult.mult",
+          "lib": "Butin légendaire : comidégâts",
+          "defaut": 0.9,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "ult.cumuls",
+          "lib": "Utilisations d'ATQ renforcée",
+          "defaut": 3,
+          "unite": "utilisations"
+        }
+      ]
     },
     {
-     "cle": "atq-renforcee.mult2",
-     "lib": "Multiplicateur (frappe finale)",
-     "defaut": 1,
-     "unite": "× ATQ"
-    }
-   ]
-  },
-  {
-   "cle": "talent",
-   "groupe": "Compétences",
-   "titre": "Talent — Hard carry (Score caché)",
-   "jeu": "60 de Score active l'ultime, 240 d'excédent possible (300 max). Chaque point de Panache gagné donne autant de Score. Chaque point de Score : +0,40 % de chances de CRIT (0,44 % à E5) ; à 100 % de CRIT, +0,80 % de DGT CRIT par point (0,88 % à E5). En MVP : immunité aux malus de contrôle, pas d'ultime, ATQ normale et comicompétence renforcées ; 3 ATQ renforcées puis sortie, Score remis à 0. Sous Banger : l'ATQ normale et la compétence font 40 % de comidégâts sur la cible attaquée.",
-   "sim": "swScore / modsAllegresse : CRIT +nv(0,004)/Score puis DGT CRIT +nv(0,008)/Score (niveau du talent, E5).",
-   "statut": "exact",
-   "note": "Corrigé le 2026-12-14 : niveau du talent (E5) pris en compte.",
-   "source": "texte du jeu + battle.js modsAllegresse",
-   "params": [
-    {
-     "cle": "talent.mult",
-     "lib": "Comidégâts sous Banger absolu",
-     "defaut": 0.4,
-     "unite": "× ATQ"
-    }
-   ]
-  },
-  {
-   "cle": "comicomp",
-   "groupe": "Compétences",
-   "titre": "Comicompétences — Move de PGM / Honkai Impact",
-   "jeu": "Hors MVP, Move de PGM : +15 Score caché. En MVP, Honkai Impact : 6 instances de 45 % de comidégâts imaginaires sur un ennemi au hasard chacune, puis chance de Butin remise à 100 %. Niveaux relevés par E3 et E5 (+1 chacun).",
-   "sim": "KITS.sw999.elation : en MVP 6 × hitEla 0,9 (niveau max 10) sur ALEA avec Panache comptabilisé ×5 si E4 ; sinon +15 Score ; seuils A4 sur le Panache comptabilisé (×5 en MVP à E4). 1.118.0 : robustesse 10 par instance (AvatarSkillConfig 150621, Skill41).",
-   "statut": "exact",
-   "source": "texte du jeu 150620/150621",
-   "note": "Corrigé le 2026-12-14 : multiplicateur du niveau max (0,9 au lieu de 0,45) et E4.",
-   "params": [
-    {
-     "cle": "comicomp.mult",
-     "lib": "Multiplicateur par instance",
-     "defaut": 0.9,
-     "unite": "× ATQ"
+      "cle": "atq-renforcee",
+      "groupe": "Compétences",
+      "titre": "ATQ normale renforcée — Niveau bonus : Mode Louve αlpha",
+      "jeu": "Uniquement en MVP. 240 % de l'ATQ (264 % à E3) répartis en 100 rebonds sur des ennemis uniques au hasard. En cours de série elle s'interrompt 3 fois pour déclencher 1 Butin légendaire (3 en tout). Si tous les ennemis tombent, la capacité s'arrête, puis tour supplémentaire quand de nouveaux ennemis arrivent (1re fois par tour : bonus prolongés de 1 tour). Frappe finale : 100 % de l'ATQ répartis entre tous les ennemis. Pas de PC récupéré. Par tranche de 60 Score : +15 % des DGT initiaux, 2 cumuls max. Sous Banger : les DGT deviennent des comidégâts, même multiplicateur. Après 3 utilisations elle quitte le MVP et le Score retombe à 0. Robustesse totale affichée 50 [30,30,0] dans les données.",
+      "sim": "turn() en MVP : 240 % (÷3 sur AOE) et 100 % avec reparti:true (total partagé entre les ennemis présents en mode rencontre). 1.118.0 : robustesse 50 au total (10 partagés entre les rebonds, 10 par Butin, 10 au coup final) — AvatarSkillConfig 150608, Skill11_Shoot_Stance.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : répartition en mode rencontre.",
+      "source": "texte du jeu + AvatarSkillConfig 150608",
+      "params": [
+        {
+          "cle": "atq-renforcee.mult",
+          "lib": "Multiplicateur (rebonds)",
+          "defaut": 2.4,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "atq-renforcee.mult2",
+          "lib": "Multiplicateur (frappe finale)",
+          "defaut": 1,
+          "unite": "× ATQ"
+        }
+      ]
     },
     {
-     "cle": "comicomp.valeur",
-     "lib": "Score gagné hors MVP",
-     "defaut": 15,
-     "unite": "Score"
-    }
-   ]
-  },
-  {
-   "cle": "technique",
-   "groupe": "Compétences",
-   "titre": "Technique — Ça, c'est meta !",
-   "jeu": "Invoque le Biz'haricot (ne consomme pas de point de technique) : terrifie et tue sans combat les ennemis normaux. À l'entrée en combat, 1 Butin légendaire est déclenché au début de chaque vague, et ses comidégâts comptent 99 points fixes de Banger absolu.",
-   "sim": "TECHNIQUES.sw999 : swButin(s, u, 99) (Butin légendaire avec Panache comptabilisé 99).",
-   "statut": "exact",
-   "note": "Corrigé le 2026-12-14 : Butin à 99 Banger.",
-   "source": "texte du jeu 150607 + battle.js ligne ~10179",
-   "params": [
+      "cle": "talent",
+      "groupe": "Compétences",
+      "titre": "Talent — Hard carry (Score caché)",
+      "jeu": "60 de Score active l'ultime, 240 d'excédent possible (300 max). Chaque point de Panache gagné donne autant de Score. Chaque point de Score : +0,40 % de chances de CRIT (0,44 % à E5) ; à 100 % de CRIT, +0,80 % de DGT CRIT par point (0,88 % à E5). En MVP : immunité aux malus de contrôle, pas d'ultime, ATQ normale et comicompétence renforcées ; 3 ATQ renforcées puis sortie, Score remis à 0. Sous Banger : l'ATQ normale et la compétence font 40 % de comidégâts sur la cible attaquée.",
+      "sim": "swScore / modsAllegresse : CRIT +nv(0,004)/Score puis DGT CRIT +nv(0,008)/Score (niveau du talent, E5).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : niveau du talent (E5) pris en compte.",
+      "source": "texte du jeu + battle.js modsAllegresse",
+      "params": [
+        {
+          "cle": "talent.mult",
+          "lib": "Comidégâts sous Banger absolu",
+          "defaut": 0.4,
+          "unite": "× ATQ"
+        }
+      ]
+    },
     {
-     "cle": "technique.valeur",
-     "lib": "Banger absolu du Butin",
-     "defaut": 99,
-     "unite": "Banger"
-    }
-   ]
-  },
-  {
-   "cle": "a2",
-   "groupe": "Traces",
-   "titre": "A2 — Speedrun de la mauvaise fin",
-   "jeu": "VIT ≥ 160 : Allégresse +50 %, puis +2 % par point de VIT au-dessus (100 points comptés au plus, soit +250 % max).",
-   "sim": "allegresse() : si spd ≥ 160 et T(u,1) : +0,5 + 0,02 × min(100, floor(spd − 160)).",
-   "statut": "exact",
-   "source": "traces-jeu.js 1506101"
-  },
-  {
-   "cle": "a4",
-   "groupe": "Traces",
-   "titre": "A4 — Vraie fin débloquée",
-   "jeu": "Si le Panache comptabilisé par la comicompétence est ≥ 20 : +20 Score ; s'il est ≥ 40 : encore +20.",
-   "sim": "elation() : P ≥ 20 → swScore +20, P ≥ 40 → +20 (T(a,2)), en MVP comme hors MVP.",
-   "statut": "exact",
-   "note": "Avec E4 (×5 Panache pour Honkai Impact) les seuils devraient se tester sur la valeur multipliée ; E4 n'est pas codé.",
-   "source": "traces-jeu.js 1506102",
-   "params": [
+      "cle": "comicomp",
+      "groupe": "Compétences",
+      "titre": "Comicompétences — Move de PGM / Honkai Impact",
+      "jeu": "Hors MVP, Move de PGM : +15 Score caché. En MVP, Honkai Impact : 6 instances de 45 % de comidégâts imaginaires sur un ennemi au hasard chacune, puis chance de Butin remise à 100 %. Niveaux relevés par E3 et E5 (+1 chacun).",
+      "sim": "KITS.sw999.elation : en MVP 6 × hitEla 0,9 (niveau max 10) sur ALEA avec Panache comptabilisé ×5 si E4 ; sinon +15 Score ; seuils A4 sur le Panache comptabilisé (×5 en MVP à E4). 1.118.0 : robustesse 10 par instance (AvatarSkillConfig 150621, Skill41).",
+      "statut": "exact",
+      "source": "texte du jeu 150620/150621",
+      "note": "Corrigé le 2026-12-14 : multiplicateur du niveau max (0,9 au lieu de 0,45) et E4.",
+      "params": [
+        {
+          "cle": "comicomp.mult",
+          "lib": "Multiplicateur par instance",
+          "defaut": 0.9,
+          "unite": "× ATQ"
+        },
+        {
+          "cle": "comicomp.valeur",
+          "lib": "Score gagné hors MVP",
+          "defaut": 15,
+          "unite": "Score"
+        }
+      ]
+    },
     {
-     "cle": "a4.valeur",
-     "lib": "Score par palier de Panache",
-     "defaut": 20,
-     "unite": "Score"
-    }
-   ]
-  },
-  {
-   "cle": "a6",
-   "groupe": "Traces",
-   "titre": "A6 — Complétionniste",
-   "jeu": "Entrer en MVP incontestée accorde 20 Score caché.",
-   "sim": "swMvp : si T(a,3), swScore +20.",
-   "statut": "exact",
-   "source": "traces-jeu.js 1506103",
-   "params": [
+      "cle": "technique",
+      "groupe": "Compétences",
+      "titre": "Technique — Ça, c'est meta !",
+      "jeu": "Invoque le Biz'haricot (ne consomme pas de point de technique) : terrifie et tue sans combat les ennemis normaux. À l'entrée en combat, 1 Butin légendaire est déclenché au début de chaque vague, et ses comidégâts comptent 99 points fixes de Banger absolu.",
+      "sim": "TECHNIQUES.sw999 : swButin(s, u, 99) (Butin légendaire avec Panache comptabilisé 99).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : Butin à 99 Banger. Vérifié le 2026-12-24 (1.173.0) : la technique est rejouée au début de chaque vague, comme le modificateur du jeu (OnEnterBattle).",
+      "source": "texte du jeu 150607 + battle.js ligne ~10179",
+      "params": [
+        {
+          "cle": "technique.valeur",
+          "lib": "Banger absolu du Butin",
+          "defaut": 99,
+          "unite": "Banger"
+        }
+      ]
+    },
     {
-     "cle": "a6.valeur",
-     "lib": "Score à l'entrée en MVP",
-     "defaut": 20,
-     "unite": "Score"
-    }
-   ]
-  },
-  {
-   "cle": "mineures",
-   "groupe": "Traces",
-   "titre": "Traces mineures (10)",
-   "jeu": "CRIT +18,7 % (2,7+2,7+4+4+5,3), VIT +9 (2+3+4), DGT d'Allégresse +10 % (4+6).",
-   "sim": "Les stats viennent du panneau du compte ; profils.js ajusterMineures ne retire/ajoute que les nœuds décochés (cr, spd, ElationDamageAddedRatioBase → elation). Cohérent avec les valeurs du jeu.",
-   "statut": "exact",
-   "source": "traces-jeu.js 1506201-210"
-  },
-  {
-   "cle": "ascension",
-   "groupe": "Traces",
-   "titre": "Trace innée — Facettes de l'Allégresse ★ Mirage holographique",
-   "jeu": "En Ascension de l'Allégresse : excédent de Score jusqu'à 999 ; DGT CRIT +40 % ; chaque point de Taquinerie (Banger absolu renforcé) donne en plus 40 % de Score caché.",
-   "sim": "Pendant les Facettes : plafond total de Score 360 (999 avec l'E2 d'Aiôn), DGT CRIT +40 %, Score = 20 % (40 %) de chaque gain de Banger.",
-   "statut": "exact",
-   "note": "2026-12-23 (1.120.0) : gain de Score par la Taquinerie codé (MAvatar_SilverWolf999_00_Nihilux_AhaArrival, ElationEchoPoint).",
-   "source": "Avatar_SilverWolf999_00_Ability.json, AvatarSkillConfig 150629"
-  },
-  {
-   "cle": "e1",
-   "groupe": "Eidolons",
-   "titre": "E1 — Édition d'éther : Eidolon +1",
-   "jeu": "Les ennemis de la zone subissent 20 % de DGT en plus. En sortant du MVP, 20 % du Score est conservé.",
-   "sim": "modsAllegresse : vuln +0,2 si sw.mvp et E1 (pour tous les coups alliés). swMvp sortie : score = 0,2 × score.",
-   "statut": "exact",
-   "source": "texte du jeu",
-   "params": [
+      "cle": "a2",
+      "groupe": "Traces",
+      "titre": "A2 — Speedrun de la mauvaise fin",
+      "jeu": "VIT ≥ 160 : Allégresse +50 %, puis +2 % par point de VIT au-dessus (100 points comptés au plus, soit +250 % max).",
+      "sim": "allegresse() : si spd ≥ 160 et T(u,1) : +0,5 + 0,02 × min(100, floor(spd − 160)).",
+      "statut": "exact",
+      "source": "traces-jeu.js 1506101"
+    },
     {
-     "cle": "e1.valeur",
-     "lib": "Score conservé en sortant du MVP",
-     "defaut": 0.2,
-     "unite": "fraction"
+      "cle": "a4",
+      "groupe": "Traces",
+      "titre": "A4 — Vraie fin débloquée",
+      "jeu": "Si le Panache comptabilisé par la comicompétence est ≥ 20 : +20 Score ; s'il est ≥ 40 : encore +20.",
+      "sim": "elation() : P ≥ 20 → swScore +20, P ≥ 40 → +20 (T(a,2)), en MVP comme hors MVP.",
+      "statut": "exact",
+      "note": "Avec E4 (×5 Panache pour Honkai Impact) les seuils devraient se tester sur la valeur multipliée ; E4 n'est pas codé.",
+      "source": "traces-jeu.js 1506102",
+      "params": [
+        {
+          "cle": "a4.valeur",
+          "lib": "Score par palier de Panache",
+          "defaut": 20,
+          "unite": "Score"
+        }
+      ]
+    },
+    {
+      "cle": "a6",
+      "groupe": "Traces",
+      "titre": "A6 — Complétionniste",
+      "jeu": "Entrer en MVP incontestée accorde 20 Score caché.",
+      "sim": "swMvp : si T(a,3), swScore +20.",
+      "statut": "exact",
+      "source": "traces-jeu.js 1506103",
+      "params": [
+        {
+          "cle": "a6.valeur",
+          "lib": "Score à l'entrée en MVP",
+          "defaut": 20,
+          "unite": "Score"
+        }
+      ]
+    },
+    {
+      "cle": "mineures",
+      "groupe": "Traces",
+      "titre": "Traces mineures (10)",
+      "jeu": "CRIT +18,7 % (2,7+2,7+4+4+5,3), VIT +9 (2+3+4), DGT d'Allégresse +10 % (4+6).",
+      "sim": "Les stats viennent du panneau du compte ; profils.js ajusterMineures ne retire/ajoute que les nœuds décochés (cr, spd, ElationDamageAddedRatioBase → elation). Cohérent avec les valeurs du jeu.",
+      "statut": "exact",
+      "source": "traces-jeu.js 1506201-210"
+    },
+    {
+      "cle": "ascension",
+      "groupe": "Traces",
+      "titre": "Trace innée — Facettes de l'Allégresse ★ Mirage holographique",
+      "jeu": "En Ascension de l'Allégresse : excédent de Score jusqu'à 999 ; DGT CRIT +40 % ; chaque point de Taquinerie (Banger absolu renforcé) donne en plus 40 % de Score caché.",
+      "sim": "Pendant les Facettes : plafond total de Score 360 (999 avec l'E2 d'Aiôn), DGT CRIT +40 %, Score = 20 % (40 %) de chaque gain de Banger.",
+      "statut": "exact",
+      "note": "2026-12-23 (1.120.0) : gain de Score par la Taquinerie codé (MAvatar_SilverWolf999_00_Nihilux_AhaArrival, ElationEchoPoint).",
+      "source": "Avatar_SilverWolf999_00_Ability.json, AvatarSkillConfig 150629"
+    },
+    {
+      "cle": "e1",
+      "groupe": "Eidolons",
+      "titre": "E1 — Édition d'éther : Eidolon +1",
+      "jeu": "Les ennemis de la zone subissent 20 % de DGT en plus. En sortant du MVP, 20 % du Score est conservé.",
+      "sim": "modsAllegresse : vuln +0,2 si sw.mvp et E1 (pour tous les coups alliés). swMvp sortie : score = 0,2 × score.",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "params": [
+        {
+          "cle": "e1.valeur",
+          "lib": "Score conservé en sortant du MVP",
+          "defaut": 0.2,
+          "unite": "fraction"
+        }
+      ]
+    },
+    {
+      "cle": "e2",
+      "groupe": "Eidolons",
+      "titre": "E2 — C'est une fonctionnalité, pas un bug",
+      "jeu": "Entrer en MVP prolonge tous les bonus de 1 tour. En MVP, chaque tranche de 120 Score obtenus (Score initial compris) donne 1 tour supplémentaire et 1 utilisation d'ATQ renforcée de plus.",
+      "sim": "swScore compte 120 de Score → +1 ATQ renforcée et 1 tour inséré dès la fin de l'action en cours, quelle que soit l'unité qui joue (ultsPrets) ; ce tour ne décompte ni les bonus ni le Banger.",
+      "statut": "exact",
+      "note": "2026-12-23 (1.120.0) : TurnInsertAction (MAvatar_SilverWolf999_00_Rank02_SumScore). Avant, une avance de 100 % consommait la durée des bonus.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e3",
+      "groupe": "Eidolons",
+      "titre": "E3 — Max Niv. 15 ? Selon qui ?",
+      "jeu": "Compétence +2 (15 max), ATQ normale +1 (10 max), comicompétence +1 (15 max).",
+      "sim": "Pris en charge par nv() / niveaux-comp.js.",
+      "statut": "exact",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e4",
+      "groupe": "Eidolons",
+      "titre": "E4 — Veni, vidi, one-shot",
+      "jeu": "Multiplie par 5 le Panache comptabilisé pour les comidégâts d'Honkai Impact.",
+      "sim": "elation() : en MVP, le Panache passé à hitEla et aux seuils A4 est multiplié par 5 si E4.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : E4 codé.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e5",
+      "groupe": "Eidolons",
+      "titre": "E5 — L'ATQ normale est le nouvel ultime",
+      "jeu": "Ultime +2 (15 max), talent +2 (15 max), comicompétence +1 (15 max).",
+      "sim": "Butin (0,9 → 0,99) et comidégâts 40 % → 44 % via nv() ; mais CRIT/DGT CRIT par Score restent à 0,004/0,008.",
+      "statut": "approche",
+      "note": "Voir talent.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "e6",
+      "groupe": "Eidolons",
+      "titre": "E6 — Solo maxxing !",
+      "jeu": "Les comidégâts de l'ATQ renforcée s'égaient de 50 %. À l'entrée d'un ennemi : Faiblesse absolue (faiblesse à tous les types, RÉS de base à 0 ; si déjà 0, RÉS du type −20 %).",
+      "sim": "egaie : +0,5 si o.renforce ; make : implants de faiblesse 9999 sur tous les types ; modsAllegresse : pen += RES[elem] (ou 0,2).",
+      "statut": "approche",
+      "note": "Les 3 Butins ne reçoivent pas les +50 % (pas de flag renforce), alors qu'ils ont lieu pendant l'ATQ renforcée : lecture du texte incertaine.",
+      "source": "texte du jeu"
+    },
+    {
+      "cle": "energie",
+      "groupe": "Particularités",
+      "titre": "Énergie / Score",
+      "jeu": "Énergie 60 = coût de l'ultime en Score caché. Pas de gain d'énergie par action.",
+      "sim": "unit(..., energy: null) : aucune énergie ; Score géré par swScore.",
+      "statut": "exact",
+      "source": "AvatarConfig SPNeed 60"
+    },
+    {
+      "cle": "vitesse",
+      "groupe": "Particularités",
+      "titre": "VIT de base",
+      "jeu": "VIT de base 110 (niv. 80).",
+      "sim": "Stats du compte ; défaut sans compte 170 (DEFAUTS.sw999, valeur totale d'équipement).",
+      "statut": "info",
+      "source": "persos.json base80"
+    },
+    {
+      "cle": "pare-feu",
+      "groupe": "Particularités",
+      "titre": "Effet exclusif — Pare-feu",
+      "jeu": "Effet propre au compte (hors équipe) : après un contrôle ennemi sur un allié, tous les alliés obtiennent Pare-feu (immunité aux contrôles, 1 tour). Non présent dans les textes FR fournis.",
+      "sim": "battle.js ~11697 : 1 fois par vague, tous les alliés buffs.pareFeu = 1 et le contrôle posé est retiré. Actif dès que le compte possède le perso (globaux.sw999).",
+      "statut": "info",
+      "note": "Texte de l'effet exclusif non trouvé dans persos.json ; comportement non vérifiable ici.",
+      "source": "battle.js"
+    },
+    {
+      "cle": "ordre",
+      "groupe": "Particularités",
+      "titre": "Ordre d'action et fréquence d'ultime",
+      "jeu": "L'ultime peut être lancé dès 60 Score, à tout moment ; elle agit ensuite immédiatement (avance 100 %).",
+      "sim": "ultsPrets() : sw999 lance son ultime dès 60 Score, à tout moment, puis fwd(1) (avance 100 %).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-14 : ultime au Score possible à tout moment (corrigé par ailleurs).",
+      "source": "battle.js turn / ultsPrets"
+    },
+    {
+      "cle": "butin-giga",
+      "groupe": "Particularités",
+      "titre": "Giga épée qui tue",
+      "jeu": "DGT réels = 20 % du total des DGT infligés à la cible ennemie ayant le plus de PV.",
+      "sim": "s.pool −= 0,2 × d, d = total des comidégâts du Butin sur tous les ennemis.",
+      "statut": "approche",
+      "note": "Si le texte vise les DGT reçus par la seule cible la plus vivante, le code surestime d'un facteur jusqu'à 3 en multi-cibles. Exact face à un seul ennemi.",
+      "source": "texte du jeu"
     }
-   ]
-  },
-  {
-   "cle": "e2",
-   "groupe": "Eidolons",
-   "titre": "E2 — C'est une fonctionnalité, pas un bug",
-   "jeu": "Entrer en MVP prolonge tous les bonus de 1 tour. En MVP, chaque tranche de 120 Score obtenus (Score initial compris) donne 1 tour supplémentaire et 1 utilisation d'ATQ renforcée de plus.",
-   "sim": "swScore compte 120 de Score → +1 ATQ renforcée et 1 tour inséré dès la fin de l'action en cours, quelle que soit l'unité qui joue (ultsPrets) ; ce tour ne décompte ni les bonus ni le Banger.",
-   "statut": "exact",
-   "note": "2026-12-23 (1.120.0) : TurnInsertAction (MAvatar_SilverWolf999_00_Rank02_SumScore). Avant, une avance de 100 % consommait la durée des bonus.",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e3",
-   "groupe": "Eidolons",
-   "titre": "E3 — Max Niv. 15 ? Selon qui ?",
-   "jeu": "Compétence +2 (15 max), ATQ normale +1 (10 max), comicompétence +1 (15 max).",
-   "sim": "Pris en charge par nv() / niveaux-comp.js.",
-   "statut": "exact",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e4",
-   "groupe": "Eidolons",
-   "titre": "E4 — Veni, vidi, one-shot",
-   "jeu": "Multiplie par 5 le Panache comptabilisé pour les comidégâts d'Honkai Impact.",
-   "sim": "elation() : en MVP, le Panache passé à hitEla et aux seuils A4 est multiplié par 5 si E4.",
-   "statut": "exact",
-   "note": "Corrigé le 2026-12-14 : E4 codé.",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e5",
-   "groupe": "Eidolons",
-   "titre": "E5 — L'ATQ normale est le nouvel ultime",
-   "jeu": "Ultime +2 (15 max), talent +2 (15 max), comicompétence +1 (15 max).",
-   "sim": "Butin (0,9 → 0,99) et comidégâts 40 % → 44 % via nv() ; mais CRIT/DGT CRIT par Score restent à 0,004/0,008.",
-   "statut": "approche",
-   "note": "Voir talent.",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "e6",
-   "groupe": "Eidolons",
-   "titre": "E6 — Solo maxxing !",
-   "jeu": "Les comidégâts de l'ATQ renforcée s'égaient de 50 %. À l'entrée d'un ennemi : Faiblesse absolue (faiblesse à tous les types, RÉS de base à 0 ; si déjà 0, RÉS du type −20 %).",
-   "sim": "egaie : +0,5 si o.renforce ; make : implants de faiblesse 9999 sur tous les types ; modsAllegresse : pen += RES[elem] (ou 0,2).",
-   "statut": "approche",
-   "note": "Les 3 Butins ne reçoivent pas les +50 % (pas de flag renforce), alors qu'ils ont lieu pendant l'ATQ renforcée : lecture du texte incertaine.",
-   "source": "texte du jeu"
-  },
-  {
-   "cle": "energie",
-   "groupe": "Particularités",
-   "titre": "Énergie / Score",
-   "jeu": "Énergie 60 = coût de l'ultime en Score caché. Pas de gain d'énergie par action.",
-   "sim": "unit(..., energy: null) : aucune énergie ; Score géré par swScore.",
-   "statut": "exact",
-   "source": "AvatarConfig SPNeed 60"
-  },
-  {
-   "cle": "vitesse",
-   "groupe": "Particularités",
-   "titre": "VIT de base",
-   "jeu": "VIT de base 110 (niv. 80).",
-   "sim": "Stats du compte ; défaut sans compte 170 (DEFAUTS.sw999, valeur totale d'équipement).",
-   "statut": "info",
-   "source": "persos.json base80"
-  },
-  {
-   "cle": "pare-feu",
-   "groupe": "Particularités",
-   "titre": "Effet exclusif — Pare-feu",
-   "jeu": "Effet propre au compte (hors équipe) : après un contrôle ennemi sur un allié, tous les alliés obtiennent Pare-feu (immunité aux contrôles, 1 tour). Non présent dans les textes FR fournis.",
-   "sim": "battle.js ~11697 : 1 fois par vague, tous les alliés buffs.pareFeu = 1 et le contrôle posé est retiré. Actif dès que le compte possède le perso (globaux.sw999).",
-   "statut": "info",
-   "note": "Texte de l'effet exclusif non trouvé dans persos.json ; comportement non vérifiable ici.",
-   "source": "battle.js"
-  },
-  {
-   "cle": "ordre",
-   "groupe": "Particularités",
-   "titre": "Ordre d'action et fréquence d'ultime",
-   "jeu": "L'ultime peut être lancé dès 60 Score, à tout moment ; elle agit ensuite immédiatement (avance 100 %).",
-   "sim": "ultsPrets() : sw999 lance son ultime dès 60 Score, à tout moment, puis fwd(1) (avance 100 %).",
-   "statut": "exact",
-   "note": "Corrigé le 2026-12-14 : ultime au Score possible à tout moment (corrigé par ailleurs).",
-   "source": "battle.js turn / ultsPrets"
-  },
-  {
-   "cle": "butin-giga",
-   "groupe": "Particularités",
-   "titre": "Giga épée qui tue",
-   "jeu": "DGT réels = 20 % du total des DGT infligés à la cible ennemie ayant le plus de PV.",
-   "sim": "s.pool −= 0,2 × d, d = total des comidégâts du Butin sur tous les ennemis.",
-   "statut": "approche",
-   "note": "Si le texte vise les DGT reçus par la seule cible la plus vivante, le code surestime d'un facteur jusqu'à 3 en multi-cibles. Exact face à un seul ennemi.",
-   "source": "texte du jeu"
-  }
- ]
+  ]
 }

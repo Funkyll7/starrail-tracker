@@ -177,9 +177,9 @@
       "groupe": "Eidolons",
       "titre": "E1 — Fête de la cuillère à sucre",
       "jeu": "Zone active, après l'attaque d'un allié : DGT réels = 24 % du total des DGT de l'attaque, sur les cibles qui ont subi des DGT additionnels.",
-      "sim": "hit() : total × 1,24 quand la zone a déclenché.",
-      "statut": "approche",
-      "note": "Les 24 % s'appliquent à toute l'attaque (toutes les cibles), pas seulement à la cible touchée par la zone.",
+      "sim": "hit() : 24 % du total de l'attaque infligés en DGT réels à la cible touchée qui a le plus de PV.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 (Rank01Listener) : 24 % des DGT de l'attaque en DGT réels, sur la cible touchée qui a le plus de PV.",
       "source": "texte du jeu"
     },
     {

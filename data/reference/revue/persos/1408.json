@@ -188,7 +188,7 @@
       "jeu": "Augmente la limite de PT de 3. Consomme 2 PT et attaque tous les ennemis de la zone. Après l'entrée en combat : régénère 25 énergie des alliés, Phaénon obtient 2 FLÉAUX et récupère 1 PC. 200 % ATQ à tous les ennemis au début de chaque vague. Un ennemi normal touché est éliminé sans combat.",
       "sim": "Au début du combat : +25 énergie aux alliés, 2 Fléaux (conservés à la transformation, 7 max), +1 PC, 200 % ATQ physiques à tous.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 (1.66.0) : avant, 2 Flammes divines au lieu de 2 Fléaux.",
+      "note": "Corrigé le 2026-12-14 (1.66.0) : avant, 2 Flammes divines au lieu de 2 Fléaux. Vérifié le 2026-12-24 (1.173.0) : la technique est rejouée au début de chaque vague, comme le modificateur du jeu (OnEnterBattle).",
       "source": "texte du jeu"
     },
     {

@@ -1,13 +1,27 @@
 {
-  "version": "1.172.0",
+  "version": "1.173.0",
   "date": "2026-12-24",
   "notes": [
-    "Nouveau visage du site : page d'accueil avec les personnages officiels, couleurs et disposition refaites, étages en cristaux et en oiseaux améliorés.",
-    "Après chaque recherche, l'équipe trouvée rejoue le combat 100 fois : minimum, médiane, maximum, répartition et pourcentage de combats avec toutes les étoiles.",
-    "Nouvelle saison de l'Arbitrage (Cavaliers et Roi 12), images d'Ellen et d'Astra Yao avec leurs cônes.",
-    "Simulateur : Maîtresse de la domination, Invincible dévasté et Immortel crépusculaire avec leurs vraies règles, prêts pour l'Ombre du 28 décembre."
+    "Le site est maintenant disponible en anglais, en entier. L'anglais est la langue par défaut, le français se choisit en un clic, et ce choix est lié à ton compte : il te suit d'un appareil à l'autre.",
+    "Ombre apocalyptique, saison du 28 décembre : la Super idole du nœud supplémentaire est simulée d'après les fichiers du jeu (Battle Boost, Ports de sortie, terrain secondaire où un allié se bat seul).",
+    "Énergie : les 5 points rendus par l'ultime sont maintenant multipliés par la régénération d'énergie, comme dans le jeu, pour tous les personnages.",
+    "Aventurine : ses chances de coup critique suivent sa DÉF pendant le combat, « Bingo ! » peut lancer sa riposte, et le second bouclier va au bon allié.",
+    "Hysilens E6 : le DoT de sa zone passe à 100 % au lieu de 96 %. Bailu E1, Cérydra E1 et La Grande Herta : leurs gains d'énergie fixes ne sont plus gonflés.",
+    "Phaénon, Achéron, Feixiao, Luciole, Robin, la Louve d'argent Niv. 999 et Himeko • Nova rejouent leur technique au début de chaque vague, comme dans le jeu. Un allié déjà vaincu ne peut plus être vaincu une seconde fois dans le même combat."
   ],
   "historique": [
+    {
+      "version": "1.173.0",
+      "date": "2026-12-24",
+      "notes": [
+        "Le site est maintenant disponible en anglais, en entier. L'anglais est la langue par défaut, le français se choisit en un clic, et ce choix est lié à ton compte : il te suit d'un appareil à l'autre.",
+        "Ombre apocalyptique, saison du 28 décembre : la Super idole du nœud supplémentaire est simulée d'après les fichiers du jeu (Battle Boost, Ports de sortie, terrain secondaire où un allié se bat seul).",
+        "Énergie : les 5 points rendus par l'ultime sont maintenant multipliés par la régénération d'énergie, comme dans le jeu, pour tous les personnages.",
+        "Aventurine : ses chances de coup critique suivent sa DÉF pendant le combat, « Bingo ! » peut lancer sa riposte, et le second bouclier va au bon allié.",
+        "Hysilens E6 : le DoT de sa zone passe à 100 % au lieu de 96 %. Bailu E1, Cérydra E1 et La Grande Herta : leurs gains d'énergie fixes ne sont plus gonflés.",
+        "Phaénon, Achéron, Feixiao, Luciole, Robin, la Louve d'argent Niv. 999 et Himeko • Nova rejouent leur technique au début de chaque vague, comme dans le jeu. Un allié déjà vaincu ne peut plus être vaincu une seconde fois dans le même combat."
+      ]
+    },
     {
       "version": "1.172.0",
       "date": "2026-12-24",

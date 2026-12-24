@@ -231,9 +231,9 @@
       "titre": "E4 — Recitativo",
       "jeu": "Quand un ennemi subit des DGT de Stupéfaction infligés par Kafka, elle régénère 2 énergie en plus.",
       "sim": "battle.js dotFrappe : si d.choc et E(src,4) : gain(src, 2) à chaque instance de DGT de Stupéfaction, tics ET explosions comprises (ultime, compétence, suivi A6), par ennemi.",
-      "statut": "approche",
-      "note": "Le gain passe par gain() donc multiplié par la RÉG de Kafka. Le jeu ne dit pas si la RÉG s'applique à ce gain (non trouvé).",
-      "source": "texte du jeu"
+      "statut": "exact",
+      "note": "Le jeu multiplie ce gain par la régénération d'énergie (ModifySPNew, champ AddValue).",
+      "source": "Avatar_Kafka_00_Ability.json, MAvatar_Kafka_00_Rank04_Sub"
     },
     {
       "cle": "e5",

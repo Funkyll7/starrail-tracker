@@ -93,7 +93,7 @@
       "jeu": "Engage le combat. Inflige 200 % de l'ATQ en foudre à tous les ennemis en réduisant la robustesse sans tenir compte des faiblesses (rupture de foudre si brisé). Au début de chaque vague : Chemin de la réalisation, qui donne après l'ultime +1 Rêve flétri et +1 Étreinte écarlate.",
       "sim": "Table des techniques : techDgt 200 % ATQ foudre, tous les ennemis, ignore_weak, +1 Rêve ; u.chemin = true → après chaque ultime +1 Rêve (Chemin de la réalisation).",
       "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : +1 Rêve flétri après l'ultime (achUlt) si la technique a été lancée. Reste : l'Étreinte écarlate associée n'est pas suivie.",
+      "note": "Corrigé le 2026-12-14 : +1 Rêve flétri après l'ultime (achUlt) si la technique a été lancée. Reste : l'Étreinte écarlate associée n'est pas suivie. Vérifié le 2026-12-24 (1.173.0) : la technique est rejouée au début de chaque vague, comme le modificateur du jeu (OnEnterBattle).",
       "source": "texte du jeu",
       "params": [
         {
@@ -109,9 +109,9 @@
       "groupe": "Traces",
       "titre": "Trace A2 — Démon écarlate",
       "jeu": "5 points de Rêve flétri et 5 cumuls d'Étreinte écarlate en début de combat. Au-delà de la limite de Rêve, chaque point en trop donne 1 cumul de Chemin de la réalisation (3 max).",
-      "sim": "make : stacks = 5 (0 si la trace est coupée).",
-      "statut": "approche",
-      "note": "Chemin de la réalisation par excès de Rêve : non codé (le Rêve est plafonné à 9).",
+      "sim": "gagneReve() : 9 Rêves au plus ; l'excédent devient Chemin de la réalisation (3 au plus), rendu après l'ultime. 5 Rêves au départ.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 (MAvatar_Acheron_00_UltraSkillSpareCount_PointB1) : l'ancienne remarque « non codé » était périmée.",
       "source": "texte du jeu"
     },
     {

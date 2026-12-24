@@ -284,8 +284,8 @@
       "titre": "Technique — Croisière d'exploration stellaire",
       "jeu": "Limite de points de technique +3. Compétence lancée au début de chaque vague ; attaque des ennemis de zone (élimine les ennemis normaux).",
       "sim": "hnDepart : semaphore = 3 et utilisations pleines au début du combat ; budget de points de technique +3.",
-      "statut": "approche",
-      "note": "Compétence relancée à chaque vague : seulement au début du premier combat dans le simulateur.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 (1.173.0) : la technique est rejouée au début de chaque vague, comme le modificateur du jeu (OnEnterBattle).",
       "source": "texte du jeu"
     },
     {

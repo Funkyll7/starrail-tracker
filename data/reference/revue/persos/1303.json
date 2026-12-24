@@ -136,18 +136,18 @@
       "titre": "A4 — Rêveries du temps qui passe",
       "jeu": "+5 énergie au début du tour de Ruan Mei.",
       "sim": "turn : gain(5) si trace 2 (multiplié par 1 + ERR).",
-      "statut": "approche",
-      "note": "L'ERR s'applique au gain dans gain() ; le jeu peut le traiter comme fixe.",
-      "source": "texte du jeu"
+      "statut": "exact",
+      "note": "Le jeu multiplie ce gain par la régénération d'énergie (ModifySPNew, champ AddValue).",
+      "source": "Avatar_RuanMei_00_Ability.json, RuanMei_Tree02_RecoverSP"
     },
     {
       "cle": "a6",
       "groupe": "Traces",
       "titre": "A6 — Bougie sur les flots",
       "jeu": "Pour chaque 10 % d'effet de Rupture de Ruan Mei au-delà de 120 %, la compétence donne +6 % de DGT d'équipe en plus (max +36 %).",
-      "sim": "make() : g.rmBonus = min(0,36, floor((brk − 1,2) × 10) × 0,06), ajouté aux DGT pendant Tonalité.",
-      "statut": "approche",
-      "note": "Calculé une seule fois au début du combat avec l'effet de Rupture du panneau (avant A2 +20 % et avant l'E4).",
+      "sim": "bonusRuanMei() : min(0,36, floor((effet de Rupture actuel − 1,2) × 10) × 0,06), ajouté aux DGT pendant Tonalité.",
+      "statut": "exact",
+      "note": "Recalculé à chaque changement de son effet de Rupture, comme dans le jeu (Avatar_RuanMei_Tree03_BreakDamageAddedValueShow, OnAbilityPropertyChange) : trace d'équipe +20 % et E4 comprises. Vérifié le 2026-12-24.",
       "source": "texte du jeu"
     },
     {

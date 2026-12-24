@@ -238,10 +238,9 @@
       "groupe": "Traces",
       "titre": "A2 — Marée noire confinée",
       "jeu": "Quand un allié (sauf Aile du néant) est soigné, 100 % du soin devient Nouvelle pousse (ou PV d'Aile du néant s'il est là). Maximum par cible : 12 % du max de Nouvelle pousse, remis à zéro après chaque action d'un allié.",
-      "sim": "heal() : si trace A2, conv = min(soin réellement reçu, 4 080) (= 12 % de 34 000) ajouté à g.newbud ou nw.hp.",
-      "statut": "approche",
-      "note": "Le plafond de 4 080 s'applique par soin, pas cumulé par cible entre deux actions. Seul le soin réellement reçu compte (le jeu parle de la valeur du soin).",
-      "source": "texte du jeu"
+      "sim": "heal() : 100 % de la valeur du soin, excédent compris, va à Nouvelle pousse (ou aux PV d'Aile du néant). Plafond de 12 % du maximum par allié, cumulé, remis à zéro après chaque capacité.",
+      "statut": "exact",
+      "source": "Avatar_Castorice_00_Ability.json, PointB1_HealTaxesListen"
     },
     {
       "cle": "a4",
