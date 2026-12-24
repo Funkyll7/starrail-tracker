@@ -1,6 +1,7 @@
 // Journal d'un combat : node tools/mesure/journal.mjs <mode> <saison> <niveau : id, étage ou rang -1> <moitié 0..2> '["perso",…]' [facteur] ; Arbitrage : donner l'id du niveau (le dernier, -1, est le Roi) ; GREP=motif MAX=lignes DIFF=stellaire
 import { readFileSync } from "node:fs";
 import { lireCompte, R } from "./compte.mjs";
+if (process.env.SANS_NIKADOR) globalThis.SANS_NIKADOR = 1;
 import { definirGlobaux } from "../../assets/js/domain/sim/battle.js";
 import { globauxDuCompte, equipePourSim } from "../../assets/js/domain/sim/profils.js";
 import { moitiesDe, simulerMoitie, journaliser } from "../../assets/js/domain/sim/modes.js";

@@ -310,6 +310,7 @@ export class Battle {
       mi.frappes = Math.min(10, mi.frappes + 1);
       this.gain(mi, PJ(mi, "talent.energie", 2));
     }
+    nikGloire(this);
     this.sp = Math.max(0, this.sp - 1);
     if (this.acteur) {
       this.pcTour = (this.pcTour || 0) + 1;
@@ -1040,6 +1041,7 @@ export class Battle {
     let cr = a.cr + cr_bonus;
     let vulnProie = 0;
     let cd = a.cd + cd_bonus;
+    if (this.enc && this.enc.nik) cd += this.enc.nik.nik.cd * (((owner.mem ? owner.owner : owner) || {}).gloire || 0); // Gloire (CriticalDamageBase)
     let dmg = 1 + a.dmg + dmg_bonus;
     if (a.dmgVit) dmg += a.spd >= 160 ? 0.18 : a.spd >= 135 ? 0.12 : 0; // Glamoth : VIT du moment
     const bReg = this.allies.some((x) => x.reglesTemp && x.reglesTemp.length) ? bonusRegles(this, owner) : null;
@@ -1187,6 +1189,10 @@ export class Battle {
     if ((kind === "skill" || kind === "ult") && this.buff === "chute") dmg += 0.5; // Ombre : Chute de la cité des démons
     if ((kind === "skill" || kind === "ult") && this.buff === "fertilite") dmg += 0.3 + (owner === this.allies[0] ? 0.3 : 0); // Ombre : Terre de fertilité
     if (this.buff === "momentum" && (a.buffs.mom || 0) > 0) cd += 0.4;
+    if (this.buff === "colere" && kind === "skill" && (owner.buffs.colere || 0) > 0) cd += 0.5; // Ombre : Colère alpine
+    if (this.buff === "reverie" && this.extra.filter((x) => x.alive && x.mem).length >= 3) dmg += 0.6; // Ombre : Rêverie noire d'une vie passée
+    if (this.buff === "esprit" && kind === "basic") dmg += 0.5; // Ombre : Bataille de l'esprit
+    if (this.buff === "pret" && elem === "phys") dmg += 0.5; // Ombre : Prêt au combat
     let vulnEla = 0;
     if (this.elation && this.elation.length) {
       o.crAvant = cr;
@@ -1210,7 +1216,10 @@ export class Battle {
       + ((owner.buffs.glutPen || 0) > 0 ? owner.glutPenV : 0) // Grande main du destin
       + (this.enc && this.enc.roi === "nettoyage" && kind === "basic" ? 0.6 : 0) // Place au nettoyage (saison 12)
       + (this.enc && this.enc.roi === "serment" && owner === this.allies[0] && (kind === "skill" || kind === "ult") ? 0.5 : 0); // Serment du navigateur (saison 10) : PÉN de RÉS +50 % (compétence, ultime) du perso en position 1
-    if (this.buff === "genie" && (elem === "wind" || elem === "light")) pen += 0.4; // Ombre : Génie littéraire (RÉS vent / foudre −40 %)
+    if (this.buff === "genie" && (elem === "wind" || elem === "light")) pen += 0.4;
+    if (this.buff === "pret" && elem === "phys") pen += 0.2; // Ombre : Prêt au combat (RÉS physique −20 %)
+    if (this.buff === "souplesse" && kind === "elation") pen += 0.15; // Ombre : La souplesse vainc la fermeté
+    // Ombre : Génie littéraire (RÉS vent / foudre −40 %)
     if (a.name === "yanqing" && E(a, 4) && a.hp >= 0.8 * a.max) pen += PJ(a, "e4.valeur", 0.12);
     if (owner.name === "castorice" && E(owner, 6)) pen += 0.2; // Castorice E6 : PÉN de RÉS quantique +20 %
     if (a.name === "acheron" && ((a.buffs.ult || 0) > 0 || (commeUlt && E(a, 6)))) pen += nv(a, 0.2, "Talent") + (E(a, 6) ? 0.2 : 0);
@@ -3266,6 +3275,7 @@ function mom(s, a) {
   if (a && a.surcharge && !a.mem) declencherRegles(s, "apresUltime", a, apiRegles(s));
   if (a.lcPostOp && !a.postOpActif) { a.postOpActif = a.lcPostOp; a.healB += a.lcPostOp; }
   if (s.buff === "momentum") a.buffs.mom = 3;
+  if (s.buff === "colere" && !a.mem) a.buffs.colere = 2;
   const gi = s.get("gilgamesh");
   if (gi && a !== gi) {
     gi.buffs.gilUlt = PJ(gi, "talent.duree", 3) + 1;
@@ -12857,6 +12867,7 @@ class Rencontre {
       if (e.d.ia === INDULGENCE_IA && !globalThis.SANS_INDULGENCE) glutEntree(this, e);
       if (e.zandar) zandarEntree(this, e);
       if (this.cfg && this.cfg.inebranlable && estBoss(e) && !e.chev) bossOmbre(this, e);
+      if (e.d.ia === NIK_IA && !globalThis.SANS_NIKADOR) nikEntree(this, e);
       if (globalThis.KBUF === 'alea') this.buffAleaVague();
     }
   }
@@ -12999,7 +13010,7 @@ class Rencontre {
 
   /** Unités dont les PV comptent : les représentants à PV partagés ne comptent pas (la barre est celle du noyau). */
   comptes() {
-    return this.champ.filter((e) => e.alive && !e.partageAvec && !(e.invocateur && e.invocateur.chev) && (!e.intouchable || (e.bossData && e.bossData.membres)));
+    return this.champ.filter((e) => e.alive && !e.partageAvec && !(e.invocateur && (e.invocateur.chev || e.invocateur.nik)) && (!e.intouchable || (e.bossData && e.bossData.membres)));
   }
 
   pvTotal() {
@@ -13292,6 +13303,7 @@ class Rencontre {
       if (e.pam) pamPhase(this, e);
       if (e.mde) maitressePhase(this, e);
       if (e.glut) glutPhase(this, e);
+      if (e.nik) nikPhase(this, e);
       if (this.exOmbre && this.exOmbre.boss === e) this.exOmbre.t0 = this.s.t; // OnHPChange à 0 PV : _StartActionDelay
       if (e.d.tueInvocPhase && !e.chev) {
         // ForceKill des invocations sur OnLimboWaitHeal (tools/extraire_morts_phase.py) : ni DGT, ni PC, ni énergie. Murata retire d'abord le Royaume.
@@ -13330,12 +13342,15 @@ class Rencontre {
     if (this.folie && e.capableFolie && e !== this.folie.chef) { e.alive = false; hoolayVit(this.s); } // un loup de moins
     this.morts += 1;
     this.mortsVague += 1;
+    if (this.s.buff === "chaosEnch") this.enchev = Math.min(5, (this.enchev || 0) + 1); // Ombre : Chaos enchevêtré
+    if (this.s.buff === "esprit" && !this.explose && tueur && this.s.allies.includes(tueur) && tueur.alive) fwd(this.s, tueur, 0.1); // Ombre : Bataille de l'esprit
     const s = this.s;
     for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === e) delete s.dots[k];
     s.say(`${e.nom} vaincu`);
     const inv = e.invocateur;
     if (inv && inv.alive && inv.mde) maitresseInvocMorte(this, inv, e);
     if (e.tasse && inv && inv.alive) glutTasseMorte(this, e);
+    if (inv && inv.nik && inv.alive) nikConquisMort(this, inv, e, tueur);
     if (inv && inv.alive) {
       if (inv.robParInvocation && !inv.broken && inv.tough > 0) {
         inv.tough = Math.max(0, inv.tough - inv.robParInvocation);
@@ -13508,6 +13523,7 @@ class Rencontre {
     }
     s.say(`Rupture : ${e.nom} (${elem})`);
     if (e.chev) chevRupture(s, e);
+    nikRupture(s, e, par);
     if (e.ruptureSpeciale) {
       // Action retardée davantage et DGT à soi-même (Juge de l'Oubli).
       e.av += (e.ruptureSpeciale.retard * 10000) / e.spd;
@@ -13751,6 +13767,7 @@ export function armureGuerreDe(enc, e) {
 function armureGuerreTouchee(s, e, x) {
   const g = armureGuerreDe(s.enc, e);
   if (!g || !e.alive) return;
+  if (g.gloire) { nikTouchee(s, e, x, g); return; }
   const cle = `${s.nActions || 0}|${s.t}|${x.owner ? x.owner.name : ""}|${x.kind || ""}`;
   if (g.cle === cle) return; // OnAfterBeingAttacked : une fois par attaque
   g.cle = cle;
@@ -13763,6 +13780,192 @@ function armureGuerreTouchee(s, e, x) {
     s.say(`${e.nom} : Armure de guerre détruite`);
     s.enc.blesser(e, e.max * g.dgt, false, true);
   } else s.enc.blesser(e, e.max * g.apres, false, true);
+}
+
+/* --- L'Invincible dévasté (Nikador), Ombre 3023 et suivantes ---
+ * Lu dans Monster_W4_Nikadory_00_Ability_IF.json, Monster_W4_Nikadory_00_AI_IF.json et Monster_W4_Hearse_00_AI_IF.json :
+ *   - Armure de guerre (StoneShieldController) : tant qu'il reste des cumuls, DGT subis réduits ; chaque attaque en retire autant que l'assaillant a
+ *     de Gloire. À 0 : PC, retard d'action, DGT imaginaires (part des PV max, ByBaseDamage), robustesse perdue de force. Ensuite, petite part
+ *     des PV max à chaque attaque. La Rupture détruit aussi l'armure. Recharge à la fin de son tour (surraffinée : seulement à 0) ;
+ *   - Gloire (Brave) : 1 au départ, +1 par PC consommé par l'allié, DGT CRIT ; un mnémesprit a celle de son invocateur. Ramenée à 1 après
+ *     Royaumes balayés, à la sortie de Rupture en phase 1 et au changement de phase. Limite de PC : 999 (BPMax) ;
+ *   - Le Donateur (corbillard, non sélectionnable, PV partagés) agit après lui et invoque 4 Conquis : un tour sur deux en phase 1, à chaque
+ *     tour en phase 2. Conquis éliminé : le boss perd une part de ses PV max et de la robustesse, même protégée ;
+ *   - phase 2 : une compétence renforcée par Conquis à l'Armure surraffinée intacte (Act1Flag à Act4Flag), charge, puis Châtiment céleste du Conflit ;
+ *   - difficulté 4 (SkillEX04) : par Conquis présent, DGT subis −10 % et DGT infligés +5 % pour tout le camp ennemi.
+ * Approche : le premier coup d'une attaque retire les cumuls (le jeu : après l'attaque).
+ */
+const PANACHE_ARMURE = (s) => (s.buff === "souplesse" ? 3 : 0); // Ombre : La souplesse vainc la fermeté
+const NIK_IA = "Monster_W4_Nikadory_00_AI_IF.json";
+const nikConquis = (enc, e) => enc.champ.filter((x) => x.alive && x.invocateur === e);
+const nikGarde = (max, p) => ({ gloire: true, n: max, max, retard: p[1], dgt: p[2], pc: p[3], reduc: p[4], apres: p[5], rob: (p[6] || 0) / 3 });
+function nikGloire(s, n = 1) {
+  const a = s.enc && s.enc.nik && s.acteur;
+  const u = a && (a.mem ? a.owner : a);
+  if (u && s.sp >= 1) u.gloire = (u.gloire || 0) + n;
+}
+function nikRazGloire(s) { for (const a of s.allies) if (!a.mem) a.gloire = 1; }
+function nikEntree(enc, e) {
+  const P = (k) => polluxP(enc, e, k);
+  const h = (() => { const d = enc.cfg.ennemis[(e.d.invocations || [])[0]]; return d ? { d, c: d.competences.map((id) => enc.cfg.capacites[id]) } : null; })();
+  const hp = (k) => (h && (h.c.find((c) => c && c.cle === k) || {}).params) || [];
+  const conquis = h && enc.cfg.ennemis[(h.d.invocations || [])[0]] ? h.d.invocations[0] : null;
+  const pvP2 = conquis ? (enc.cfg.ennemis[conquis].competences.map((id) => enc.cfg.capacites[id]).find((c) => c && c.cle === "SkillP02") || {}).params : null;
+  const hard = difficulteOmbre(e);
+  e.nik = { p1: P("SkillP01"), p2: P("SkillP02"), surMax: hard >= 3 ? P("SkillEX03")[0] || P("SkillP02")[0] : P("SkillP02")[0], cd: P("SkillP03")[0] || 0.02, parEnnemi: hard >= 4 ? P("SkillEX04") : null,
+    h1: hp("Skill01"), h3: hp("Skill03"), nomH3: ((h && h.c.find((c) => c && c.cle === "Skill03")) || {}).nom, conquis, pvP2: (pvP2 && pvP2[5]) || 0, a: 1, i: 0, ha: 1, tours: 0, actes: 0, charge: false, ultra: false, premiere: true };
+  e.guerre = nikGarde(e.nik.p1[0], e.nik.p1);
+  enc.nik = e;
+  enc.s.spMax = 999;
+  nikRazGloire(enc.s);
+  const c = capCle(e, enc.cfg.capacites, "Skill05"); // SkillP01_Insert01 : cri de bataille, DGT de Skill05[0] à toute l'équipe
+  if (c) attaqueEnnemie(enc.s, e, { ...c, nom: "entrée en scène", texte: "", params: [c.params[0]] });
+}
+/** AllDamageTypeAddedRatio du boss : charge de Royaumes balayés (Skill05[3]) et Conquis présents (SkillEX04[1]). */
+function nikDgt(enc, e) {
+  const n = e.nik;
+  return 1 + (n.charge ? n.bonusCharge || 0 : 0) + (n.parEnnemi ? n.parEnnemi[1] * nikConquis(enc, e).length : 0);
+}
+/** Robustesse retirée de force (DamageStance ForceStanceDamage, IgnoreMuteBreak). */
+function nikRob(enc, e, v) {
+  if (!e.alive || e.broken || !(v > 0)) return;
+  e.tough = Math.max(0, e.tough - v);
+  if (e.tough <= 0) enc.casser(e, null, null);
+}
+function nikBrise(s, e, g, u, rupture) {
+  g.n = 0;
+  s.gagnePC(g.pc || 0);
+  if (g.bonus && u) u.gloire = (u.gloire || 0) + g.bonus;
+  if (e.nik && g.charge) e.nik.charge = false;
+  if (Number.isFinite(e.av)) e.av += ((g.retard || 0) * 10000) / e.spd;
+  s.say(`${e.nom} : Armure de guerre détruite`);
+  if (PANACHE_ARMURE(s)) gainPanache(s, PANACHE_ARMURE(s));
+  s.enc.blesser(e, e.max * g.dgt, false, true);
+  if (!rupture) nikRob(s.enc, e, g.rob);
+}
+function nikTouchee(s, e, x, g) {
+  const cle = `${s.nActions || 0}|${s.t}|${x.owner ? x.owner.name : ""}|${x.kind || ""}`;
+  if (g.cle === cle) return;
+  g.cle = cle;
+  const u = x.owner && x.owner.mem ? x.owner.owner : x.owner;
+  if (g.n <= 0) { if (!(g.ruptureCle === cle)) s.enc.blesser(e, e.max * g.apres, false, true); return; }
+  const b = (u && u.gloire) || 0;
+  if (g.n <= b) nikBrise(s, e, g, u, false); else g.n -= b;
+}
+function nikRupture(s, e, par) {
+  const g = e.guerre;
+  if (!g || !g.gloire) return;
+  const u = par && par.mem ? par.owner : par;
+  if (g.n > 0) nikBrise(s, e, g, u && s.allies.includes(u) ? u : null, true);
+  const n = e.nik;
+  if (n) { n.a = 1; n.i = 0; n.ha = 1; n.actes = 0; n.charge = false; n.ultra = false; } // RemoveOneMore, OnBeingBreak
+}
+function nikSortie(s, e) {
+  if (e.phase < 2) nikRazGloire(s); // BraveController, OnEndBreak
+  e.guerre = e.phase >= 2 ? nikSur(e) : nikGarde(e.nik.p1[0], e.nik.p1);
+}
+const nikSur = (e) => { const n = e.nik, p = n.p2; return { ...nikGarde(n.surMax, n.p1), pc: p[1], bonus: p[2], retard: p[3], rob: p[4] / 3 }; };
+function nikRetirer(enc, e) {
+  for (const x of nikConquis(enc, e)) {
+    x.alive = false; x.hp = 0;
+    for (const [k, d] of Object.entries(enc.s.dots)) if (d.ennemi === x) delete enc.s.dots[k];
+  }
+  enc.champ = enc.champ.filter((x) => x.alive);
+  enc.cible = null;
+}
+function nikPhase(enc, e) {
+  const n = e.nik;
+  nikRetirer(enc, e);
+  nikRazGloire(enc.s);
+  Object.assign(n, { a: 1, i: 0, ha: 1, actes: 0, charge: false, ultra: false, premiere: true });
+  e.guerre = nikSur(e);
+  e.av = 0; // PassiveSkill_Insert : SetActionDelay 0
+}
+function nikConquisMort(enc, e, x, u) {
+  const n = e.nik, g = x.guerre;
+  if (g && g.n > 0) {
+    enc.s.gagnePC(g.pc || 0);
+    if (g.bonus && u && !u.mem) u.gloire = (u.gloire || 0) + g.bonus;
+    if (PANACHE_ARMURE(enc.s)) gainPanache(enc.s, PANACHE_ARMURE(enc.s));
+    g.n = 0;
+  }
+  enc.blesser(e, e.max * n.h1[e.phase >= 2 ? 13 : 12], true, true); // LoseHPByRatio
+  nikRob(enc, e, n.h1[14] / 3);
+}
+/** Le Donateur, Skill01 : 2 Conquis de chaque côté du boss, les anciens sont retirés sans récompense. */
+function nikInvoquer(s, e) {
+  const enc = s.enc, n = e.nik, p = n.h1;
+  nikRetirer(enc, e);
+  if (!n.conquis) return;
+  for (let i = 0; i < 4 && nbVivants(enc) < CHAMP_MAX; i++) {
+    const x = enc.creer({ d: enc.cfg.ennemis[n.conquis], cle: n.conquis }, true);
+    x.invocateur = e;
+    x.av = Infinity; // MuteSpeed, SetEntityActionState false : il n'agit jamais
+    if (e.phase >= 2) { x.max *= 1 + n.pvP2; x.hp = x.max; }
+    x.guerre = nikGarde(p[0], p);
+    if (e.phase >= 2) Object.assign(x.guerre, { n: p[7], max: p[7], pc: p[8], bonus: p[9], retard: p[10], rob: p[11] / 3 });
+    if (i % 2) enc.champ.push(x); else enc.champ.unshift(x);
+  }
+  n.actes = 4;
+  enc.cible = null;
+  s.say(`${e.nom} : Soumets-toi ou meurs (4 Conquis)`);
+}
+/** Fin du tour du boss : recharge de l'armure (OnPhase2), compteur d'IA, puis tour lié du Donateur. */
+function nikFinTour(s, e) {
+  const n = e.nik, enc = s.enc;
+  n.i = 0;
+  if (e.broken) return;
+  if (e.phase < 2) {
+    if (!n.charge) e.guerre = { ...nikGarde(n.p1[0], n.p1), cle: e.guerre.cle };
+    n.tours = 1 - n.tours; // MDF_TurnCount : 0 au départ
+    if (n.tours === 0) nikInvoquer(s, e);
+    return;
+  }
+  if (e.guerre.n <= 0) e.guerre = { ...nikSur(e), cle: e.guerre.cle };
+  n.a = n.a >= 3 ? 1 : n.a + 1;
+  if (n.a === 3 && !n.ultra) n.a = 2;
+  if (!s.allies.some((a) => a.alive)) return;
+  if (!n.premiere) {
+    if (n.ha === 3) {
+      const intactes = nikConquis(enc, e).filter((x) => x.guerre && x.guerre.n > 0).length;
+      attaqueEnnemie(s, e, { nom: n.nomH3 || "Châtiment céleste du Conflit", cible: "tous", elem: "imag", params: [n.h3[0] + n.h3[1] * intactes], texte: "", energie: 20, cle: "Skill03" });
+      n.ultra = false;
+    } else nikRetirer(enc, e); // Puissance des déchus (Skill04)
+  }
+  n.premiere = false;
+  nikInvoquer(s, e);
+  n.ha = n.a;
+}
+function nikIA(s, e, CAP) {
+  const n = e.nik;
+  const jouer = (cle) => {
+    const c = capCle(e, CAP, cle);
+    if (!c) return;
+    const p = c.params;
+    const o = { ...c };
+    if (cle === "Skill04" || cle === "Skill14") o.tournant = true;
+    if (cle === "Skill11" || cle === "Skill14") o.retardCible = p[2];
+    if (cle === "Skill12" || cle === "Skill13") o.retardCible = p[1];
+    attaqueEnnemie(s, e, o);
+    if (cle === "Skill05" && e.alive) {
+      if (e.phase < 2) { n.charge = true; n.bonusCharge = p[3]; e.guerre = { ...nikGarde(p[1], n.p1), reduc: p[2], charge: true }; } else n.ultra = true;
+    }
+    if (cle === "Skill06") { n.charge = false; nikRazGloire(s); }
+  };
+  const i = n.i++;
+  if (e.phase < 2) {
+    jouer(["Skill02", "Skill03", "Skill04", "Skill05", "Skill06", "Skill01"][n.a - 1]);
+    n.a = (n.a % 6) + 1;
+    e.oneMoreAjout = i === 0;
+    return;
+  }
+  if (n.a === 3) return; // Skill00 : le Donateur frappe seul
+  const actes = Math.min(n.actes, nikConquis(s.enc, e).filter((x) => x.guerre && x.guerre.n > 0).length);
+  const f = (k) => actes >= 5 - k; // ActkFlag : retiré dès qu'il reste moins de 5 − k armures surraffinées
+  const suite = n.a === 1 ? [f(1) ? "Skill11" : "Skill01", f(2) ? "Skill12" : "Skill02", f(3) ? "Skill13" : "Skill03", f(4) ? "Skill14" : "Skill04"]
+    : [f(1) ? "Skill11" : "Skill01", f(2) ? "Skill12" : "Skill02", f(3) ? "Skill14" : "Skill04", "Skill05"];
+  jouer(suite[i]);
+  e.oneMoreAjout = i < 3;
 }
 
 function encCoup0(s, x) {
@@ -14772,7 +14975,7 @@ function glutPhase(enc, e) {
   }
 }
 const GUIDE_IA = "Monster_W4_Pollux_00_IF_AI.json";
-const robProtegee = (e) => !!((e.chev && e.chev.protege) || (e.px && e.px.protege) || ((e.aurora || e.pam) && auroraRob(e)));
+const robProtegee = (e) => !!((e.chev && e.chev.protege) || (e.px && e.px.protege) || ((e.aurora || e.pam) && auroraRob(e)) || (e.nik && e.phase >= 2 && e.guerre && e.guerre.n > 0));
 const polluxP = (enc, e, cle) => {
   const CAP = enc.cfg.capacites || {};
   const c = (e.d.competences || []).map((id) => CAP[id]).find((x) => x && x.cle === cle);
@@ -15211,6 +15414,7 @@ function facteurEnnemi(enc, e) {
   }
   const ga = armureGuerreDe(enc, e);
   if (ga && ga.n > 0) f *= 1 - ga.reduc;
+  { const b = e.nik ? e : e.invocateur; if (b && b.nik && b.nik.parEnnemi) f *= 1 - b.nik.parEnnemi[0] * nikConquis(enc, b).length; } // SkillEX04
   if (e.frenesieOn) f *= 1 - e.bossData.frenesie.reduc; // Frénésie de reproduction : DGT subis réduits
   if (e.aurora && e.aurora.bouclier) f *= e.invocateur && difficulteOmbre(e.invocateur) >= 4 ? 1 - AURORA_REDUC : 1; // SkillEX04 (HardLevel ≥ 4) : AllDamageReduce 0,75 sous Champ de force
   if (e.lavage > 0) f *= Math.max(0, 1 - (e.bossData.lavage.reduc[e.phase] || e.bossData.lavage.reduc["1"]) * e.lavage); // Antibactérien durable
@@ -15226,7 +15430,7 @@ function encRupture(s, u, elem, robMax, tgt, facteur) {
     const ign = Math.min(1, (x.defIgn || 0) + ((x.defIgnKind && x.defIgnKind.rupture) || 0) + (x.cavalerie > 0 && x.brk >= 1.5 ? 0.1 : 0));
     const defm = 100 / ((e.niv + 20) * (1 - ign) + 100);
     const resm = 1 - Math.max(-1, Math.min(0.9, (e.res[el] || 0) - (s.g.numi > 0 ? PJ(s.get("tribbie"), "comp.valeur", nv(s.get("tribbie"), 0.24, "BPSkill")) : 0) - (s.g.rmult > 0 ? PJ(s.get("ruanmei"), "ult.valeur", nv(s.get("ruanmei"), 0.25, "Ultra")) : 0)));
-    const vuln = 1 + (s.g.zone > 0 ? PJ(s.get("tribbie"), "ult.valeur", 0.3) : 0) + s.vulnJiaoqiu() + (s.g.besot > 0 ? PJ(s.get("gallagher"), "talent.valeur", nv(s.get("gallagher"), 0.12, "Talent")) : 0) + (s.g.embrume > 0 ? 0.25 : 0) + (s.g.vulnGen || 0) + vulnRencontre(s.enc, e) + techSomme(s, "vuln", el);
+    const vuln = 1 + 0.05 * (s.enc.enchev || 0) + (s.g.zone > 0 ? PJ(s.get("tribbie"), "ult.valeur", 0.3) : 0) + s.vulnJiaoqiu() + (s.g.besot > 0 ? PJ(s.get("gallagher"), "talent.valeur", nv(s.get("gallagher"), 0.12, "Talent")) : 0) + (s.g.embrume > 0 ? 0.25 : 0) + (s.g.vulnGen || 0) + vulnRencontre(s.enc, e) + techSomme(s, "vuln", el);
     const kindB = (x.dmgKind && x.dmgKind.rupture) || 0;
     return NIV80 * MULT_ELEM[el] * (0.5 + robMax / 40) * (1 + x.brk + kindB) * defm * resm * vuln * (x.over > 0 ? 0.1 : 1);
   };
@@ -15268,6 +15472,7 @@ const ACTIONS_JEU = {
 const regleActions = (e) => ACTIONS_JEU[String(e.d.ia || "").replace(/(_AI).*$/, "$1")] || null;
 function unDePlus(s, e) {
   if (globalThis.UNE_ACTION) return false;
+  if (e.nik) return false; // nikIA compte ses actions
   if (e.iaMods && e.iaMods.has(MANDAT)) return false;
   const r = regleActions(e);
   if (r && r.etat) return !!(e.iaMods && e.iaMods.has(r.etat));
@@ -15294,6 +15499,7 @@ function capSuivante(e) {
 
 /** Tour d'un ennemi : sortie de Rupture, DoT, gel, puis la capacité suivante de sa séquence d'IA. */
 function tourEnnemi(s, e, CAP) {
+  if (e.invocateur && e.invocateur.nik) return; // Le Conquis ne peut pas agir (MonsterSkill 401206101, SetEntityActionState false)
   s.enc.arrivees();
   const gele = e.gel > 0;
   s.tourDe = e;
@@ -15301,7 +15507,8 @@ function tourEnnemi(s, e, CAP) {
   s.tourDe = null;
   malusTour(s, e);
   const g = armureGuerreDe(s.enc, e);
-  if (g && e.alive && !gele && !e.broken) g.n = g.max; // OnPhase2 : rétablie à la fin de son tour, sauf contrôle ou Rupture
+  if (e.nik && e.alive && !gele) nikFinTour(s, e);
+  else if (g && !g.gloire && e.alive && !gele && !e.broken) g.n = g.max; // OnPhase2 : rétablie à la fin de son tour, sauf contrôle ou Rupture
   return r;
 }
 function tourEnnemi0(s, e, CAP) {
@@ -15341,6 +15548,7 @@ function tourEnnemi0(s, e, CAP) {
     e.broken = false;
     e.essaimVuln = 0;
     e.tough = e.toughMax; // sortie de Rupture : robustesse rétablie, puis l'ennemi agit
+    if (e.nik) nikSortie(s, e);
     if (e.px && e.px.guide) guideSortie(s.enc, e);
     else if (e.partageAvec && e.partageAvec.px && e.partageAvec.px.guide) { e.broken = false; guideFaibles(s.enc, e.partageAvec); }
   }
@@ -15402,6 +15610,7 @@ const VERROU = /verrouill/i;
 function iaEnnemi(s, e, CAP) {
   if (e.membre) return membreBanane(s, e, CAP);
   if (e.chev) return chevIA(s, e, CAP);
+  if (e.nik) return nikIA(s, e, CAP);
   if (e.bossData && e.bossData.ia) return iaNommee(s, e, CAP);
   if (iaDuJeu(s, e, CAP)) return;
   const sansDgt = (c) => e.canal && /(Bascule de l'état Canal de récréation à l'état Canal de cours|Fait passer [^.]*en état de Canal de cours)/i.test(c.texte || "");
@@ -16084,7 +16293,7 @@ function attaqueEnnemie(s, e, c) {
     : null;
   // ATQ de l'ennemi : Rapport bananacadémique (+20 %, 1 tour), Royaume supra-humain (DGT +10 % par cumul).
   const pe = e.invocateur && e.invocateur.bossData && e.invocateur.bossData.peinture;
-  const atqE = e.atq * (1 + (ratDe(s.enc, e) ? ratDe(s.enc, e).atq : 0)) * (1 + ((e.buffs.rapportAtq || 0) > 0 ? e.rapportAtqV || 0 : 0)) * (1 + (pe ? pe.dgt * (e.royaume || 0) : 0)) * (e.lavage > 0 ? 1 + e.bossData.lavage.dgt : 1) * (1 + (e.fxAtqPerm || 0) + ((e.buffs.fxAtq || 0) > 0 ? e.fxAtqV || 0 : 0));
+  const atqE = e.atq * (1 + (ratDe(s.enc, e) ? ratDe(s.enc, e).atq : 0)) * (1 + ((e.buffs.rapportAtq || 0) > 0 ? e.rapportAtqV || 0 : 0)) * (1 + (pe ? pe.dgt * (e.royaume || 0) : 0)) * (e.lavage > 0 ? 1 + e.bossData.lavage.dgt : 1) * (1 + (e.fxAtqPerm || 0) + ((e.buffs.fxAtq || 0) > 0 ? e.fxAtqV || 0 : 0)) * (e.nik ? nikDgt(s.enc, e) : 1);
   const robBouclier = /Si la cible possède un bouclier, réduit (?:à la place )?sa propre robustesse/i.test(texte) ? (c.params || []).find((x) => x >= 30) / 3 : 0;
   const coup = (a, mult, nb = 1) => {
     if (!c.corr) return coup0(a, mult, nb);
@@ -16139,6 +16348,7 @@ function attaqueEnnemie(s, e, c) {
     for (const a of cibles) coup(a, m0);
   } else if (c.cible === "aleatoire") {
     const n = c.coups || Math.max(1, Math.round(c.params[1] || 3));
+    if (c.tournant) { let l = []; for (let i = 0; i < n; i++) { l = l.filter((x) => x.alive); if (!l.length) l = live.filter((x) => x.alive); if (!l.length) break; const a = l.splice(Math.floor(s.rand() * l.length), 1)[0]; cibles.push(a); coup(a, m0); } } else
     if (c.distinctes) { const l = [...live]; for (let i = 0; i < n && l.length; i++) { const a = l.splice(Math.floor(s.rand() * l.length), 1)[0]; cibles.push(a); coup(a, m0); } } else
     for (let i = 0; i < n; i++) { const a = live[Math.floor(s.rand() * live.length)]; cibles.push(a); coup(a, m0); }
   } else if (/à 2 personnages cibles/i.test(texte) && live.length > 1) {
@@ -16153,6 +16363,7 @@ function attaqueEnnemie(s, e, c) {
     coup(a, m0);
   }
   s.say(`${e.nom} : ${c.nom || "attaque"} (${c.cible})`);
+  if (c.retardCible) for (const a of new Set(cibles)) if (a && a.alive) a.av += (c.retardCible * 10000) / a.spd; // ModifyActionDelay sur les alliés
   if (e.essaim) for (let i = essaimPetits(s.enc, e).length; i > 0; i--) for (const a of cibles) if (a && a.alive) coup(a, c.params[c.params.length - 1]);
   if (e.invocateur && e.invocateur.essaim) essaimCharge(s, e.invocateur);
   // Interférence (ChallengePeakBattle_BaseAbility_0009, OnAfterAttack sur AttackTargetList) : une seule fois par attaque et par cible
