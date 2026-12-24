@@ -39,10 +39,10 @@
    "groupe": "Coups",
    "titre": "Caresse du clair de lune",
    "jeu": "« Caresse du clair de lune » (Skill02, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT de foudre à une cible unique et aux cibles adjacentes. Si la cible principale est sous l'effet Stupéfaction, inflige Stupéfaction aux cibles adjacentes. Élément : foudre. Cible : une cible et ses voisines. Paramètres du jeu : [2.5, 1.75] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Si la cible principale est sous l'effet Stupéfaction, inflige Stupéfaction aux cibles adjacentes. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT à la cible et aux adjacentes ; si la cible était stupéfiée, Stupéfaction aux adjacentes ; un tic de Stupéfaction en plus sur chaque cible touchée qui la portait déjà",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200401403",
@@ -68,50 +68,50 @@
    "groupe": "Coups",
    "titre": "Murmure furieux du déchu",
    "jeu": "« Murmure furieux du déchu » (Skill04, phase 2, recharge 1, délai initial 1) — Inflige des DGT de foudre à une cible unique, avec une chance d'infliger Stupéfaction à la cible. En parallèle, inflige des DGT de foudre à toute autre cible sous l'effet de Stupéfaction. Élément : foudre. Cible : une cible. Paramètres du jeu : [2.5, 1.2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT de foudre à une cible unique, avec une chance d'infliger Stupéfaction à la cible. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | « En parallèle, inflige des DGT de foudre à toute autre cible sous l'effet de Stupéfaction. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Cible au hasard ou provocation : params[0] et Stupéfaction ; les autres cibles stupéfiées subissent params[1] ; un tic de Stupéfaction en plus sur celles qui la portaient déjà",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200401406",
    "groupe": "Coups",
    "titre": "Suggestion psychologique",
    "jeu": "« Suggestion psychologique » (Skill07, phase 2, recharge 1, délai initial 1) — Inflige Suggestion psychologique à plusieurs cibles, et ajoute Révélation à l'ordre d'action. Lors de la prochaine action de Révélation, toutes les cibles atteintes de Suggestion psychologique deviennent dominées. Paramètres du jeu : [1.5, 1, 1.2].",
-   "sim": "NON appliqué : « Lors de la prochaine action de Révélation, toutes les cibles atteintes de Suggestion psychologique deviennent dominées. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Marque 2 alliés au hasard et place Révélation dans l'ordre d'action (params[0] délai, VIT du boss) ; à son action, ils sont dominés et agissent aussitôt ; annulée par la Rupture du boss",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-200401407",
    "groupe": "Passifs et phases",
    "titre": "Tremblement",
    "jeu": "« Tremblement » (PassiveSkill03, phases 1/2, recharge 1, délai initial 1) — Si la cible est sous l'effet Stupéfaction, lui inflige des DGT de Stupéfaction 1 fois. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Si la cible est sous l'effet Stupéfaction, lui inflige des DGT de Stupéfaction 1 fois. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Un tic de Stupéfaction en plus sur les cibles déjà stupéfiées (Skill02, Skill04, Skill06)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200401408",
    "groupe": "Coups",
    "titre": "Cruauté",
    "jeu": "« Cruauté » (Skill06, phases 1/2, recharge 1, délai initial 1) — Lorsque des unités de son équipe ou des cibles dominées attaquent la cible principale stupéfiée, lance une attaque de foudre supplémentaire. Élément : foudre. Cible : —. Paramètres du jeu : [1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Lorsque des unités de son équipe ou des cibles dominées attaquent la cible principale stupéfiée, lance une attaque de foudre supplémentaire. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Après la capacité d'un autre ennemi sur une cible principale stupéfiée, ou l'attaque d'un dominé sur un allié stupéfié : DGT de foudre et un tic de Stupéfaction, sauf boss contrôlé ou en Rupture",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200401409",
    "groupe": "Coups",
    "titre": "Préparation des marionnettes",
    "jeu": "« Préparation des marionnettes » (SkillIF01, phases 1/2, recharge 1, délai initial 1) — Applique Folie aux invocations. Élément : foudre. Cible : —. Paramètres du jeu : [4, 2, 0, 3, 0.75, 1.25] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Applique Folie aux invocations. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Folie : compteur à params[3] au départ, +1 par tour du boss, params[0] au plus ; au début du tour d'une invocation, params[1] dépensés, et son état renforcé s'active",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-200401410",

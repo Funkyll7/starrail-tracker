@@ -11,20 +11,20 @@
    "groupe": "Statistiques",
    "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
    "jeu": "Rang : Elite (élite). niveau 73 : PV 109 326, ATQ 470,8, DÉF 930, VIT 110, robustesse 100, RÉS aux effets 29,2 %. Faiblesses : feu, vent, quantique. RÉS élémentaires (hors faiblesses) : physique 20 %, glace 40 %, foudre 20 %, imaginaire 20 %. RÉS aux contrôles du jeu : {\"STAT_CTRL_Frozen\": 1}.",
-   "sim": "Le code lit directement ces valeurs (Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial) — battle.js class Ennemi (l.10399). Il n'utilise PAS la DÉF du fichier : il la recalcule avec le niveau (DÉF = 200 + 10 × niveau), ce qui redonne exactement la valeur du jeu pour tous les niveaux listés. Les DGT reçus sont multipliés par le calage global du mode (calage.json : chaos ×1,5 ; fiction ×1,25 ; arbitrage ×3), noté dans calage.json « ne devrait pas exister ».",
-   "statut": "approche",
-   "note": "les RÉS aux contrôles du jeu ne sont pas lues par le code",
-   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+   "sim": "Le code lit directement ces valeurs dans les données du jeu : PV, ATQ, VIT, robustesse, faiblesses, RÉS par type, RÉS aux effets et RÉS aux contrôles (DebuffResist)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ia",
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_XP_Elite01_01_AI.json. Aucune séquence fixe dans les données : le choix des capacités est décrit par l'IA ci-dessous. Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01 (score 0.5) — si (Monster_XP_Elite01_01_AIFlag = 1 ET Phase_Flag = 1) : Monster_XP_Elite01_01_AIFlag := 2 ; utilise « Lamentation glaciale » || UseSkill02 (score 1) — si (Monster_XP_Elite01_01_AIFlag = 2 ET Phase_Flag = 1) : Monster_XP_Elite01_01_AIFlag := 3 ; utilise « Absorption du givre » || UseSkill03 (score 0.5) — si (Monster_XP_Elite01_01_AIFlag = 3 ET Phase_Flag = 2) : Monster_XP_Elite01_01_AIFlag := 1 ; utilise « Pluie de l'Hiver éternel » || UseSkill01 (score 0.5) — si (Monster_XP_Elite01_01_AIFlag = 1 ET Phase_Flag = 2) : choisit la cible de « Lamentation glaciale » (MCommon_CTRL_Frozen) ; Monster_XP_Elite01_01_AIFlag := 3 ; utilise « Lamentation glaciale »",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste des capacités du jeu dans l'ordre des identifiants, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Lamentation glaciale » → « Pluie de l'Hiver éternel » → « Lamentation glaciale ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "approche",
-   "source": "Config/ConfigAI/Monster_XP_Elite01_01_AI.json + data/modes/ennemis.json",
-   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+   "sim": "IA du jeu rejouée : Phase_Flag posé par Skill02, remis à 1 avec AIFlag à la Rupture",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800301001",
@@ -41,9 +41,10 @@
    "groupe": "Coups",
    "titre": "Absorption du givre",
    "jeu": "« Absorption du givre » — Entre dans l'état Point de congélation. Pluie de l'Hiver éternel peut être utilisée lors des attaques suivantes. Élément : glace. Cible (donnée du jeu) : autre. Paramètres du jeu : [0, 0, 120] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Entre en Point de congélation : les capacités renforcées sont utilisées jusqu'à la Rupture",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800301003",

@@ -49,16 +49,20 @@
    "groupe": "Passifs et phases",
    "titre": "Capacité 302401304 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [3] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Jamais lancée : ni l'IA ni une autre capacité du Chevalier de l'Ombre ne l'appelle.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401305",
    "groupe": "Coups",
    "titre": "Hymne aux intrépides",
    "jeu": "Inflige des DGT physiques à toutes les cibles. Paramètres du jeu [4.5] ; élément phys ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 4.5 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "450 % d'ATQ à toute l'équipe, dans l'ordre de l'IA du jeu.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401306",
@@ -85,72 +89,90 @@
    "groupe": "Passifs et phases",
    "titre": "Capacité 302401308 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [1.5] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Jamais lancée : ni l'IA ni une autre capacité du Chevalier de l'Ombre ne l'appelle.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302401310",
    "groupe": "Passifs et phases",
    "titre": "Capacité 302401310 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [0.12] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Paramètre lu par aucune aptitude du Chevalier de l'Ombre : sans effet.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401311",
    "groupe": "Coups",
    "titre": "Invocation de lance",
    "jeu": "Invoque 4 statues de la Lance. Si 4 statues de la Lance existent déjà sur le champ de bataille, utilise Balayage de la lance. Paramètres du jeu [0.25, 0.5, 0.7, 0.75] ; élément phys ; cible autre ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 15.",
-   "sim": "attaqueEnnemie : ATQ × 0.25 × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "4 Lances aux délais du jeu, état de défense (DGT subis −10 %), Protection à 5 ennemis en jeu, Âme libérée sur une statue (4 en phase 2 dès la difficulté 3). Avec 4 Lances déjà en jeu : Balayage de la lance.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401312",
    "groupe": "Coups",
    "titre": "Invocation de bouclier",
    "jeu": "Invoque 4 statues du Bouclier. Paramètres du jeu [0.5, 0.7, 0.75, 1] ; élément phys ; cible autre ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 0.5 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "4 Boucliers aux délais du jeu, état d'attaque (DGT +10 %, VIT +5 %), Âme libérée sur une statue (4 en phase 2 dès la difficulté 3).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401313",
    "groupe": "Passifs et phases",
    "titre": "Honneurs multiples",
    "jeu": "Invoque 4 statues de l'Honneur. Paramètres du jeu [0.75, 1, 1.25, 1.25] ; élément aucun ; cible autre ; phases [2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "4 statues de l'Honneur aux délais du jeu, toutes avec l'Âme libérée.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401314",
    "groupe": "Coups",
    "titre": "Balayage de la lance",
    "jeu": "Libère la puissance de la statue de la Lance et inflige des DGT physiques à toutes les cibles. Paramètres du jeu [10] ; élément phys ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 40.",
-   "sim": "attaqueEnnemie : ATQ × 10 × DÉF/RÉS de l'allié ; énergie donnée 40 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "4 passages de 62,5 % d'ATQ sur toute l'équipe ; les Lances sortent de Rupture ; une Âme libérée de plus, sauf juste après une invocation de Boucliers ou d'Honneurs.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401315",
    "groupe": "Coups",
    "titre": "Châtiment du bouclier",
    "jeu": "Libère la puissance de la statue du Bouclier, ordonne à la statue du Bouclier de provoquer le personnage cible qui lui fait face et ajuste le type de faiblesse de la statue en fonction de celle de la cible. Paramètres du jeu [1] ; élément phys ; cible autre ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 1 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "Chaque Bouclier provoque l'allié de même rang, prend la faiblesse de son élément (RÉS −20 %) et se pose un bouclier.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401316",
    "groupe": "Passifs et phases",
    "titre": "Force de l'honneur",
    "jeu": "Entre dans un état où l'unité ne peut pas être sélectionnée. Utilise Destin inéluctable au tour suivant. Paramètres du jeu [] ; élément aucun ; cible autre ; phases [2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Non sélectionnable jusqu'à son prochain tour, ou jusqu'à ce que toutes les statues soient tombées.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401317",
    "groupe": "Passifs et phases",
    "titre": "Âme retrouvée",
    "jeu": "Récupère l'état Âme libérée de toutes les statues et renforce cette unité en fonction du nombre d'Âmes libérées. Dure 1 tour. Paramètres du jeu [0.08] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Récupère toutes les Âmes libérées (DGT +8 % chacune jusqu'à la fin de son tour), puis élimine les statues. En posture de la Lance, elles sont aussi récupérées au début de chacun de ses tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401318",
@@ -167,81 +189,100 @@
    "groupe": "Coups",
    "titre": "Destin inéluctable",
    "jeu": "Inflige des DGT physiques à toutes les cibles. D'autre part, inflige des DGT physiques 1 fois pour chaque cumul de Couronne de lauriers. Paramètres du jeu [3.2, 1] ; élément phys ; cible tous ; phases [2] ; énergie donnée par coup touché (SPHitBase) 15.",
-   "sim": "attaqueEnnemie : ATQ × 3.2 × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "320 % d'ATQ à toute l'équipe, +100 % par Couronne de lauriers (4 au plus, perdues à la Rupture).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302401320",
    "groupe": "Passifs et phases",
    "titre": "Capacité 302401320 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [0.2] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Première action à 20 % de la jauge.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302401321",
    "groupe": "Passifs et phases",
    "titre": "Capacité 302401321 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Sans paramètre ni effet de combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401322",
    "groupe": "Passifs et phases",
    "titre": "Force irrésistible",
    "jeu": "Le Chevalier d'argent de la galanterie vertueuse subit considérablement moins de DGT. Cependant, lorsqu'il subit une Rupture de faiblesse, son action est davantage retardée et il subit des DGT supplémentaires. D'autre part, les alliés récupèrent des points de compétence et leur ultime est activé. Paramètres du jeu [0.5, 1, 1.5] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "DGT subis −50 % hors Rupture, +100 % en Rupture, action repoussée à au moins 150 % de la jauge ; points de compétence et énergie rendus à la Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401323",
    "groupe": "Passifs et phases",
    "titre": "Revers de fortune",
    "jeu": "Le Chevalier d'argent de la galanterie vertueuse peut changer de posture de combat et invoquer différentes statues sur le champ de bataille. Lorsque des personnages éliminent des statues dans l'état Âme libérée, les DGT infligés par l'équipe lors du combat augmentent. Paramètres du jeu [0.05, 0.1, 0.1] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "État de défense, état d'attaque ou Honneurs selon les statues invoquées ; chaque statue vaincue avec l'Âme libérée donne +5 % de DGT à l'équipe, cumulable.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401324",
    "groupe": "Passifs et phases",
    "titre": "Retournement de situation",
    "jeu": "Lorsque le Chevalier d'argent de la galanterie vertueuse utilise Âme libérée, il cible toutes les statues. Paramètres du jeu [] ; élément aucun ; cible tous ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Dès la difficulté 3 : 4 Âmes libérées par pose en phase 2 au lieu d'une.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401325",
    "groupe": "Passifs et phases",
    "titre": "Égide stellaire",
    "jeu": "Réduit les DGT subis par les ennemis et augmente les DGT qu'ils infligent pour chaque unité ennemie en dehors du Chevalier d'argent de la galanterie vertueuse. Paramètres du jeu [0.05, 0.03] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "À la difficulté 4, par autre ennemi en jeu (5 au plus) : DGT subis −5 % et DGT infligés +3 % pour tout le camp.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401326",
    "groupe": "Passifs et phases",
    "titre": "Capacité 302401326 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [40, 20, 4, 0.1] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Après 400 AV puis toutes les 200 AV : DGT subis +10 %, 4 couches au plus ; repart de zéro au changement de phase.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ia",
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_W2_Argenti_00_AI_IF.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP Monster_W2_Argenti_00_IF_Phase01\nGROUP Monster_W2_Argenti_00_IF_Phase01\nDECISION UseSkill01 | and(AIFlag Equal 1)\n  SET AIFlag = 2\n  USE Skill11\nDECISION UseSkill01 | and(AIFlag Equal 9)\n  AddModifier {}\n  SET AIFlag = 2\n  USE Skill11\nDECISION UseSkill01 | and(AIFlag Equal 2)\n  SET AIFlag = 11\n  USE Skill14\nDECISION UseSkill01 | and(AIFlag Equal 11)\n  SET AIFlag = 12\n  IF ByCompareTargetCount{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllDarkTeam\"}, \"AliveOnly\": true, \"Number\": 5, \"CompareType\": \"GreaterEqual\"}\n   THEN\n      USE Skill14\n   ELSE\n      USE Skill11\nDECISION UseSkill01 | and(AIFlag Equal 12)\n  SET AIFlag = 21\n  USE Skill01\nDECISION UseSkill01 | and(AIFlag Equal 21)\n  SET AIFlag = 22\n  IF ByCompareTargetCount{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllDarkTeam\"}, \"AliveOnly\": true, \"Number\": 5, \"CompareType\": \"GreaterEqual\"}\n   THEN\n      USE Skill14\n   ELSE\n      USE Skill11\nDECISION UseSkill01 | and(AIFlag Equal 22)\n  SET AIFlag = 31\n  USE Skill01\nDECISION UseSkill01 | and(AIFlag Equal 31)\n  IF ByCompareTargetCount{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllDarkTeam\"}, \"AliveOnly\": true, \"Number\": 1, \"CompareType\": \"Equal\"}\n   THEN\n      AddModifier {}\n      SET AIFlag = 1\n      SET SAIFlag = 2\n      USE Skill01\n   ELSE\n      AddModifier {}\n      SET AIFlag = 1\n      SET SAIFlag = 2\n      USE Skill16\nGROUP Monster_W2_Argenti_00_IF_Phase01\nDECISION UseSkill01 | and(AIFlag Equal 1)\n  AddModifier {}\n  SET AIFlag = 2\n  USE Skill12\nDECISION UseSkill01 | and(AIFlag Equal 2)\n  SET AIFlag = 11\n  USE Skill15\nDECISION UseSkill01 | and(AIFlag Equal 11)\n  SET AIFlag = 12\n  USE Skill02\nDECISION UseSkill01 | and(AIFlag Equal 12)\n  SET AIFlag = 21\n  USE Skill05\nDECISION UseSkill01 | and(AIFlag Equal 21)\n  SET AIFlag = 22",
-   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
-   "statut": "faux",
-   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+   "sim": "Ordre du jeu joué pas à pas (AIFlag, SAIFlag, action supplémentaire) : Rupture = retour au début et posture inversée ; changement de phase = Honneurs multiples.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "boss-json",
    "groupe": "Particularités",
    "titre": "Mécaniques modélisées à la main (boss.json)",
    "jeu": "Postures (Fureur chevaleresque : DGT subis −, 4 statues de la Lance → Protection ; Moisson dorée : DGT et VIT + ; Médaille d'élégance : non sélectionnable jusqu'à ce que les statues tombent, puis Destin inéluctable). Égide stellaire : par ennemi hors Chevalier, DGT + 5 % et DGT subis − 3 % (paramètres 0,05 / 0,03).",
-   "sim": "Champs boss.json : simule. simule = non (Ombre)",
-   "statut": "absent"
+   "sim": "Postures, Protection, Égide, Âmes libérées et Frénésie jouées avec les valeurs du jeu.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ]
 }

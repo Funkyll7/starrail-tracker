@@ -3,7 +3,7 @@
  "nom": "Mnémesprit d'ichor : Juge de l'Oubli",
  "groupe": "Mémoire du chaos — saison 1036",
  "sous": "aussi Fiction 2023",
- "maj": "2026-12-23",
+ "maj": "2026-12-24",
  "resume": "Mnémesprit d'ichor : Juge de l'Oubli : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -27,8 +27,10 @@
    "groupe": "Passifs et phases",
    "titre": "Exécution sur place",
    "jeu": "Invoque Mnémesprit d'ichor : Phasianus. Pour chaque invocation vaincue, réduit la robustesse de cette unité. Paramètres du jeu [0.1, 2, 180, 0.5] ; élément aucun ; cible autre ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Invoque 2 Phasianus (première action à 10 % et 50 % de leur jauge) s'il reste de la place ; chacun, vaincu, lui retire 180 de robustesse.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406401003",
@@ -51,49 +53,60 @@
    "groupe": "Coups",
    "titre": "Tenailles de sang impur",
    "jeu": "Inflige des DGT imaginaires massifs à toutes les cibles et convertit une partie des PV perdus en Corrosion. Paramètres du jeu [4, 0.5, 0.2, 0.5] ; élément imag ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 4 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu. Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
-   "statut": "approche"
+   "sim": "400 % d'ATQ à toute l'équipe, 50 % des PV perdus convertis en Corrosion.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406401006",
    "groupe": "Passifs et phases",
    "titre": "Désignation du coupable",
    "jeu": "Entre en état de Charge. Lors de la prochaine action, utilise Décapitation de sang impur. Peut sélectionner 1 personnage allié qui recevra les dégâts les plus élevés de Décapitation de sang impur et Corruption de sang impur. Paramètres du jeu [1] ; élément aucun ; cible autre ; phases [2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Un allié est désigné ; en auto, celui dont les PV multipliés par le bouclier sont les plus hauts (règle d'auto-combat du jeu). La Rupture annule la charge.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406401007",
    "groupe": "Coups",
    "titre": "Décapitation de sang impur",
    "jeu": "Inflige des dégâts de type imaginaire aux personnages cibles non sélectionnés avec Désignation du coupable. Inflige des dégâts massifs de type imaginaire aux personnages cibles sélectionnés avec Désignation du coupable et applique la Corruption de sang impur en fonction de la quantité de dégâts (non absorbés par le bouclier) subis par les personnages sélectionnés. Paramètres du jeu [14, 4.5, 0.5] ; élément imag ; cible autre ; phases [2] ; énergie donnée par coup touché (SPHitBase) 15.",
-   "sim": "attaqueEnnemie : ATQ × 14 × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "1 400 % d'ATQ à l'allié désigné, dont 50 % reviennent au début de son tour ; 450 % à tous les autres.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-406401008",
    "groupe": "Passifs et phases",
    "titre": "Jugement accéléré",
    "jeu": "Réduit les DGT subis lorsque l'unité n'est pas en état de Rupture de faiblesse. Lorsque cette unité subit une Rupture de faiblesse, son action est retardée davantage et elle s'inflige des DGT imaginaires massifs. Lorsqu'elle est en état de Rupture de faiblesse, cette unité subit plus de DGT. Paramètres du jeu [0.5, 2, 0.5, 0.2] ; élément aucun ; cible autre ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "DGT subis −50 % hors Rupture ; en Rupture, +50 %, action retardée de 200 % de plus et 20 % de ses PV max perdus.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ia",
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_W4_Serpent_01_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nDECISION UseSkill01 | and(Phase_Flag Equal 1, AIFlag Equal 1)\n  SelectAISkillTarget {\"SkillName\": \"Skill03\"}\n    AITaskTargetTypeSelector {}\n  SET AIFlag = 2\n  USE Skill03\nDECISION UseSkill01 | and(mod:MMonster_W4_Serpent_01_Charge01, AttackFlag Equal 1)\n  SelectAISkillTarget {\"SkillName\": \"Skill01\"}\n    AIModifierNameSelector {\"ModifierName\": \"MMonster_W4_Serpent_01_Charge01_Target\"}\n      TargetAlias {\"Alias\": \"Caster\"}\n  SET AttackFlag = None\n  USE Skill01\nDECISION UseSkill01 | and(mod:MMonster_W4_Serpent_01_Charge01, AttackFlag Equal 2)\n  SelectAISkillTarget {\"SkillName\": \"Skill04\"}\n    AIModifierNameSelector {\"ModifierName\": \"MMonster_W4_Serpent_01_Charge01_Target\"}\n      TargetAlias {\"Alias\": \"Caster\"}\n  SET AttackFlag = None\n  USE Skill04\nDECISION UseSkill01 | and(Phase_Flag Equal 1, AIFlag Equal 2)\n  SET AIFlag = 3\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllTeamMember\"}, \"CompareType\": \"Less\", \"CompareNumber\": 5}\n   THEN\n      USE Skill02\n   ELSE\n      USE Skill05\nDECISION UseSkill01 | and(Phase_Flag Equal 1, AIFlag Equal 3)\n  SET AIFlag = 4\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllTeamMember\"}, \"CompareType\": \"Less\", \"CompareNumber\": 5}\n   THEN\n      USE Skill02\n   ELSE\n      USE Skill05\nDECISION UseSkill01 | and(Phase_Flag Equal 1, AIFlag Equal 4)\n  SET AIFlag = 1\n  USE Skill05\nDECISION UseSkill01 | and(Phase_Flag Equal 2, AIFlag Equal 1)\n  SET AIFlag = 2\n  USE Skill05\nDECISION UseSkill01 | and(Phase_Flag Equal 2, AIFlag Equal 2)\n  SET AIFlag = 3\n  USE Skill02\nDECISION UseSkill01 | and(Phase_Flag Equal 2, AIFlag Equal 3)\n  IF mod:OneMore\n   THEN\n      SET AIFlag = 4\n      USE Skill06\n   ELSE\n      SET AIFlag = 3\n      USE Skill05\nDECISION UseSkill01 | and(Phase_Flag Equal 2, AIFlag Equal 4)\n  SelectAISkillTarget {\"SkillName\": \"Skill07\"}\n    AIModifierNameSelector {\"ModifierName\": \"MMonster_W4_Serpent_01_Charge02_Target\"}\n  SET AIFlag = 5\n  USE Skill07\nDECISION UseSkill01 | and(Phase_Flag Equal 2, AIFlag Equal 5)\n  SelectAISkillTarget {\"SkillName\": \"Skill03\"}\n    AITaskTargetTypeSelector {}\n  SET AIFlag = 6\n  USE Skill03\nDECISION UseSkill01 | and(Phase_Flag Equal 2, AIFlag Equal 6)\n  SET AIFlag = 7",
-   "sim": "1.117.0 : départ Phase_Flag 1 / AIFlag 1 (CustomValues), puis AIFlag 1 et Phase_Flag = phase au changement de phase. Phase 1 : Regard (Broyage, Broyage, Scie), Exécution, Exécution, Tenailles. Reste à relire : relève par la Voracité.",
-   "statut": "approche",
-   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+   "sim": "IA du jeu jouée pas à pas dans les deux phases, actions supplémentaires du Regard comprises.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "boss-json",
    "groupe": "Particularités",
    "titre": "Mécaniques modélisées à la main (boss.json)",
    "jeu": "Jugement accéléré −50 % hors Rupture ; en Rupture +50 %, retard 200 %, 20 % PV max à soi ; −60 robustesse par Phasianus vaincu et par coup sur cible avec bouclier (wiki = paramètres du jeu).",
-   "sim": "Champs boss.json : simule. simule = oui",
-   "statut": "approche"
+   "sim": "Mécaniques jouées avec les paramètres du jeu.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ]
 }

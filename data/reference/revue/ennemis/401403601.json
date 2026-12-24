@@ -3,7 +3,7 @@
  "nom": "Guide de la putréfaction",
  "groupe": "Ombre apocalyptique — Brouillard du néant du navigateur",
  "sous": "Apparaît dans : Ombre apocalyptique « Tempête du brouillard du néant » ; Ombre apocalyptique « Domination du brouillard du néant » ; Ombre apocalyptique « Brouillard du néant du navigateur ».",
- "maj": "2026-12-23",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveau 60) présent dans Ombre apocalyptique. Modélisé à la main dans boss.json. 16 capacités. Bilan de la fiche : 1 exact, 17 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_Pollux_00_IF_AI.json.",
-   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : simule, mecanique, aRelever) ; l'IA lue dans le jeu ne le pilote pas.",
-   "statut": "approche",
-   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
-   "source": "data/modes/boss.json"
+   "sim": "IA du jeu rejouée : deux capacités par tour, drapeaux de phase, Parfum de mort et marque UltraReadyMark compris",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401403601",
@@ -110,60 +110,60 @@
    "groupe": "Passifs et phases",
    "titre": "SkillEX01",
    "jeu": "« SkillEX01 » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1, 1.5].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT subis −50 % hors Rupture, +100 % en Rupture, action repoussée à au moins 150 % de la jauge ; points de compétence et énergie rendus à la Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401403610",
    "groupe": "Passifs et phases",
    "titre": "SkillEX02",
    "jeu": "« SkillEX02 » (SkillEX02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Simple marque sans effet dans les fichiers du jeu : rien à appliquer",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401403611",
    "groupe": "Passifs et phases",
    "titre": "SkillEX03",
    "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Simple marque sans effet dans les fichiers du jeu : rien à appliquer",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401403612",
    "groupe": "Passifs et phases",
    "titre": "SkillEX04",
    "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.2, 0.05].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Niveau 4 : DGT subis −params[0], puis +params[1] par faiblesse, pour lui et ses Longs bras (WeaknessCount)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401403613",
    "groupe": "Passifs et phases",
    "titre": "SkillEX05",
    "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Après 400 AV puis toutes les 200 AV : DGT subis +10 %, 4 couches au plus ; repart de zéro au changement de phase.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401403614",
    "groupe": "Coups",
    "titre": "Combat à mort",
    "jeu": "« Combat à mort » (SkillP01, phases 1/2, recharge 1, délai initial 1) — Applique l'état Surcharge à toutes les cibles en combat. Réduit considérablement l'efficacité de Rupture de faiblesse et les DGT infligés par les cibles dans l'état Râle d'agonie. De plus, Si les cibles demeurent dans l'état Râle d'agonie pendant un certain nombre de tours consécutifs, elles subissent un coup fatal. Paramètres du jeu : [2, 0.9, 0.5].",
-   "sim": "PV négatifs (Surcharge) : DGT −90 %, efficacité de Rupture −50 %, coup fatal après deux tours d'affilée. Plancher des PV négatifs à 50 % : hypothèse.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
+   "sim": "Surcharge : PV négatifs possibles ; en Râle d'agonie, DGT −params[1] et efficacité de Rupture −params[2] ; l'allié tombe après params[0] tours d'affilée",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401403615",

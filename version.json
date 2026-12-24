@@ -1,12 +1,19 @@
 {
-  "version": "1.179.0",
+  "version": "1.180.0",
   "date": "2026-12-24",
   "notes": [
-    "Simulateur : les ennemis comptent désormais les alliés et les cibles comme en jeu avant de choisir une attaque ; 29 comportements corrigés, dont l'Ombre gardienne, qui pose enfin ses Bannissements",
-    "Simulateur : mécaniques propres d'une vingtaine d'ennemis ajoutées (Portefoudre, Argenti et ses statues, Gardien aurumaton, agents de la Paix, Chien-bulle, Distorseur…)",
-    "Fiches ennemis : 108 lignes de plus vérifiées dans les fichiers du jeu"
+    "Simulateur : boss de l'Ombre relus dans les fichiers du jeu et rejoués (Chevalier d'argent, Juge de l'Oubli, Juge du gouffre, Guide de la putréfaction, Maîtresse de la domination, Yabuli)",
+    "Simulateur : élites et ennemis du Chaos, de la Fiction pure et de l'Arbitrage rejoués avec leurs propres règles (Serpentes volans, Roi Pom-Pom, Météores, Démon corrodé, Pégase sélène, Griffon du zénith, Ombre en décomposition, Rejeton du théophage, Limogorille)"
   ],
   "historique": [
+    {
+      "version": "1.180.0",
+      "date": "2026-12-24",
+      "notes": [
+        "Simulateur : boss de l'Ombre relus dans les fichiers du jeu et rejoués (Chevalier d'argent, Juge de l'Oubli, Juge du gouffre, Guide de la putréfaction, Maîtresse de la domination, Yabuli)",
+        "Simulateur : élites et ennemis du Chaos, de la Fiction pure et de l'Arbitrage rejoués avec leurs propres règles (Serpentes volans, Roi Pom-Pom, Météores, Démon corrodé, Pégase sélène, Griffon du zénith, Ombre en décomposition, Rejeton du théophage, Limogorille)"
+      ]
+    },
     {
       "version": "1.179.0",
       "date": "2026-12-24",

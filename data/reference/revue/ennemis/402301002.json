@@ -39,30 +39,30 @@
    "groupe": "Coups",
    "titre": "Annonce de l'aube",
    "jeu": "« Annonce de l'aube » — Inflige des DGT de feu mineurs à 3 cibles consécutives, en commençant par la gauche de l'équipe, applique la Marque d'Aquila aux cibles touchées et invoque l'Aigle météorique. Élément : feu. Cible (donnée du jeu) : autre. Paramètres du jeu : [2,6, 0,5, 0,8, 1,1, 1,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 2/4). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,6 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (feu) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "faux",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "le jeu touche 3 cibles consécutives (balayage depuis la gauche ou la droite) ; le code frappe UNE cible tirée selon l'aggro ; effets du texte non simulés : « en commençant par la gauche de l'équipe, applique la Marque d'Aquila aux cibles touchées et invoque l'Aigle météorique »"
+   "sim": "3 cibles à partir de la gauche, chacune params[0] et Marque d'Aquila ; les anciens Aigles météoriques disparaissent, 4 arrivent avec des délais de params[1] à params[4]",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-402301003",
    "groupe": "Coups",
    "titre": "Illumination de l'avenir",
    "jeu": "« Illumination de l'avenir » — Verrouille 1 cible et entre dans l'état Illumination de l'avenir. La capacité Gloire à Aquila est utilisée lors de la prochaine action. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Jouée dans le cycle simulé (position 3/4) : le code verrouille une cible tirée selon l'aggro ; la prochaine attaque de l'ennemi vise cette cible. Aucun autre effet de la capacité n'est modélisé.",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "seul le verrouillage est simulé ; l'état de charge / le reste du texte ne l'est pas"
+   "sim": "Verrouille une cible, un porteur de la Marque d'Aquila d'abord",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-402301004",
    "groupe": "Coups",
    "titre": "Gloire à Aquila",
    "jeu": "« Gloire à Aquila » — Inflige des DGT de feu aux cibles verrouillées et aux cibles adjacentes, et applique la Marque d'Aquila aux cibles touchées. Élément : feu. Cible (donnée du jeu) : diffusion. Paramètres du jeu : [4, 3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 20.",
-   "sim": "Jouée dans le cycle simulé (position 4/4). Cible principale tirée selon l'aggro : ATQ de l'ennemi × 4 ; voisins directs : × 3 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (feu) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 20 ; verrouille aussi une cible (le code choisit une cible au hasard selon l'aggro et lui réserve la prochaine attaque)",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « et applique la Marque d'Aquila aux cibles touchées »"
+   "sim": "params[0] sur la cible verrouillée, params[1] sur ses voisines, puis Marque d'Aquila sur chaque cible touchée",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "internes",

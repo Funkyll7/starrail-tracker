@@ -3,7 +3,7 @@
  "nom": "Mnémesprit d'ichor : Serpentes volans",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
- "maj": "2026-12-23",
+ "maj": "2026-12-24",
  "resume": "élite (niveaux 90) hors modes (monde / donjon). Modélisé à la main dans boss.json. 6 capacités. Bilan de la fiche : 1 exact, 7 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -20,20 +20,20 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_Serpent_00_AI.json.",
-   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : ia, tourbillon, simule) ; l'IA lue dans le jeu ne le pilote pas.",
-   "statut": "approche",
-   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
-   "source": "data/modes/boss.json"
+   "sim": "IA du jeu jouée pas à pas, action supplémentaire comprise.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406301001",
    "groupe": "Coups",
    "titre": "Fouet de sang impur",
    "jeu": "« Fouet de sang impur » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires à une cible désignée. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [3.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 350 % de l'ATQ, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406301002",
@@ -50,40 +50,40 @@
    "groupe": "Passifs et phases",
    "titre": "Avertissement menaçant",
    "jeu": "« Avertissement menaçant » (Skill03, phase 1, recharge 1, délai initial 1) — Entre en état de charge et obtient Tourbillon. Si Tourbillon est toujours en possession lors de la prochaine action, utilise Vortex de sang impur. Paramètres du jeu : [5].",
-   "sim": "NON appliqué : « Entre en état de charge et obtient Tourbillon. » (effet non interprété (valeur ou portée ambiguë)) ; « Si Tourbillon est toujours en possession lors de la prochaine action, utilise Vortex de sang impur. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "5 cumuls de Tourbillon, action supplémentaire retirée pendant la charge, Vortex à l'action suivante s'il en reste.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406301004",
    "groupe": "Coups",
    "titre": "Vortex de sang impur",
    "jeu": "« Vortex de sang impur » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires à tous les alliés et convertit une partie des PV perdus en Corrosion. Plus il y a de cumuls de Tourbillon, plus les dégâts sont importants. Ensuite, perd tous les cumuls de Tourbillon. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [3.5, 0.5, 0.2, 0.5, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Inflige des DGT imaginaires à tous les alliés et convertit une partie des PV perdus en Corrosion. » (effet non interprété (valeur ou portée ambiguë)) ; « Plus il y a de cumuls de Tourbillon, plus les dégâts sont importants. » (effet non interprété (valeur ou portée ambiguë)) ; « Ensuite, perd tous les cumuls de Tourbillon. » (effet non interprété (valeur ou portée ambiguë)) Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Puissance de base plus un bonus par cumul de Tourbillon restant, 50 % des PV perdus convertis en Corrosion ; tous les cumuls sont ensuite perdus.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406301005",
    "groupe": "Coups",
    "titre": "Contre de couple",
    "jeu": "« Contre de couple » (Skill05, phase 1, recharge 1, délai initial 1) — Inflige des DGT à tous les alliés et convertit une partie des PV perdus en Corrosion. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [1.5, 0.5, 0.2, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 1,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Inflige des DGT à tous les alliés et convertit une partie des PV perdus en Corrosion. » (effet non interprété (valeur ou portée ambiguë)) Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Riposte sur toute l'équipe, 50 % des PV perdus convertis en Corrosion.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-406301006",
    "groupe": "Passifs et phases",
    "titre": "Charge en spirale",
    "jeu": "« Charge en spirale » (PassiveSkillInitiate, phase 1, recharge 1, délai initial 1) — Lorsque l'unité subit des attaques d'alliés, si les cumuls de Tourbillon ne sont pas à 0, utilise Contre de couple et perd 1 cumul de Tourbillon. Chaque allié peut activer cet effet une seule fois par tour. Lorsque les cumuls de Tourbillon atteignent 0, l'état de Chargement se dissipe. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Lorsque l'unité subit des attaques d'alliés, si les cumuls de Tourbillon ne sont pas à 0, utilise Contre de couple et perd 1 cumul de Tourbillon. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque les cumuls de Tourbillon atteignent 0, l'état de Chargement se dissipe. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Chaque personnage et chaque mnémesprit déclenche au plus une riposte par tour, sauf si l'ennemi est contrôlé ou en Rupture ; chaque riposte retire 1 cumul, et la charge prend fin à 0 ou à la Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

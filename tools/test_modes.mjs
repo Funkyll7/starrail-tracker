@@ -423,6 +423,14 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(/Arc courbe-vent[^]*Tempête de vent/.test(seul(cleDe(8003050))), "Portefoudre : vise, puis Tempête de vent");
   verif(/Lance et Bouclier[^]*Âme tenace sur/.test(seul(cleDe(3024010))), "Argenti : statues invoquées, puis Âme libérée");
   verif(/invoque Agent[^]*Entretien d'évaluation \(/.test(seul(cleDe(8033010))), "Chef d'équipe : agents invoqués, puis pièces volées");
+  // 1.180.0 : boss de l'Ombre 3021-3022, élites du Chaos et de la Fiction
+  verif(/verrouille \w+ et \w+[^]*Six pleines lunes[^]*deuxième Marque d'Oronyx/.test(seul(cleDe(4023020))), "Pégase sélène : 2 cibles verrouillées, Marques d'Oronyx");
+  verif(/Gloire à Aquila[^]*deuxième Marque d'Aquila/.test(seul(cleDe(4023010))), "Griffon du zénith : Marques d'Aquila");
+  verif(/Souillure 3[^]*Déferlement/.test(seul(cleDe(4033010))), "Démon corrodé : charge par Corrosion absorbée");
+  verif(/Reliure de l'âge d'or \(9\)[^]*Libération de l'âge d'or \(aleatoire\)/.test(seul(cleDe(8003040))), "Ombre en décomposition : un coup par cran restant");
+  verif(/Festin sacrificiel, Dévoration sur/.test(seul(cleDe(5023020))) && /Dévoration dissipée/.test(seul(cleDe(5023020))), "Rejeton du théophage : Dévoration, puis dissipée");
+  verif(/Fontaine de célébration[^]*Boissons à volonté/.test(seul(cleDe(3003020))), "Limogorille : charge, puis 4 boules");
+  verif(/Absorption flamboyante[^]*Pluie de flammes/.test(seul(cleDe(8003020))) && /Absorption du givre[^]*Pluie de l'Hiver/.test(seul(cleDe(8003010))), "Météores : état renforcé, puis attaques renforcées");
   verif(cap["403202402"].corr && cap["403202402"].corr[0] === 0.6, "Rituel partagé : 60 % des PV perdus en Corrosion");
 }
 if (ko) process.exit(1);

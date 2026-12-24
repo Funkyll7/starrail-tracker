@@ -30,20 +30,20 @@
    "groupe": "Passifs et phases",
    "titre": "Diadème de protection",
    "jeu": "« Diadème de protection » (Skill01, phase 1, recharge 1, délai initial 1) — Applique un bouclier à cette unité. La valeur de bouclier augmente lorsqu'elle est dans l'état Âme libérée. Paramètres du jeu : [0.15, 0.25, 0.5].",
-   "sim": "NON appliqué : « Applique un bouclier à cette unité. » (effet non interprété (valeur ou portée ambiguë)) ; « La valeur de bouclier augmente lorsqu'elle est dans l'état Âme libérée. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Bouclier de 15 % de ses PV max, 25 % avec l'Âme libérée.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302104202",
    "groupe": "Coups",
    "titre": "Imitation de désir insatiable",
    "jeu": "« Imitation de désir insatiable » (SkillP01, phase 1, recharge 1, délai initial 1) — Accorde à toutes les cibles un bouclier cumulable en cas de coup fatal. Paramètres du jeu : [0.1].",
-   "sim": "NON appliqué : « Accorde à toutes les cibles un bouclier cumulable en cas de coup fatal. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Au coup fatal, bouclier de 10 % des PV max à toute l'équipe, 2 tours, cumulable.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

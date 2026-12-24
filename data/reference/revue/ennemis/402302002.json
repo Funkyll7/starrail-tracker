@@ -39,30 +39,30 @@
    "groupe": "Coups",
    "titre": "Triple croissant de lune",
    "jeu": "« Triple croissant de lune » — Inflige des DGT quantiques mineurs à 3 cibles consécutives, en commençant par la droite de l'équipe, et applique la Marque d'Oronyx aux cibles touchées. Élément : quantique. Cible (donnée du jeu) : autre. Paramètres du jeu : [2,6] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 2/4). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,6 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (quantique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "faux",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "le jeu touche 3 cibles consécutives (balayage depuis la gauche ou la droite) ; le code frappe UNE cible tirée selon l'aggro ; effets du texte non simulés : « en commençant par la droite de l'équipe, et applique la Marque d'Oronyx aux cibles touchées »"
+   "sim": "3 cibles à partir de la droite, chacune params[0] ; puis Marque d'Oronyx sur chaque cible touchée",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-402302003",
    "groupe": "Coups",
    "titre": "Double premier croissant",
    "jeu": "« Double premier croissant » — Verrouille 2 cibles et entre dans l'état Double premier croissant. La capacité Six pleines lunes est utilisée lors de la prochaine action. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Jouée dans le cycle simulé (position 3/4) : le code verrouille une cible tirée selon l'aggro ; la prochaine attaque de l'ennemi vise cette cible. Aucun autre effet de la capacité n'est modélisé.",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "seul le verrouillage est simulé ; l'état de charge / le reste du texte ne l'est pas"
+   "sim": "Verrouille 2 cibles, celles qui portent déjà la Marque d'Oronyx d'abord ; une seule action par tour jusqu'à Six pleines lunes",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-402302004",
    "groupe": "Coups",
    "titre": "Six pleines lunes",
    "jeu": "« Six pleines lunes » — Inflige des DGT quantiques aux cibles verrouillées et applique la Marque d'Oronyx aux cibles touchées. Élément : quantique. Cible (donnée du jeu) : autre. Paramètres du jeu : [4,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 20.",
-   "sim": "Jouée dans le cycle simulé (position 4/4). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 4,5 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (quantique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 20 ; verrouille aussi une cible (le code choisit une cible au hasard selon l'aggro et lui réserve la prochaine attaque)",
-   "statut": "faux",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "le jeu vise des cibles précises (verrouillées / affectées) ; le code frappe une seule cible tirée au hasard selon l'aggro ; effets du texte non simulés : « et applique la Marque d'Oronyx aux cibles touchées »"
+   "sim": "Chaque cible verrouillée subit params[0] une fois (toutes les frappes sur le provocateur en cas de Provocation), puis reçoit la Marque d'Oronyx",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "internes",

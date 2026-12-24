@@ -3,7 +3,7 @@
  "nom": "Griffon du zénith",
  "groupe": "Mémoire du chaos — Singeries",
  "sous": "Apparaît dans : Arbitrage d'anomalie « Dissonance » ; Donjons (échos, boss de monde) « Ombre stagnante : Forme de cendres » ; Mémoire du chaos « Souffle de l'autre rive » ; Mémoire du chaos « Loup dévoreur de lune » ; Mémoire du chaos « Singeries » ….",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "élite (niveaux 75, 80, 88, 95, 100, 120) présent dans Arbitrage d'anomalie, Donjons (échos, boss de monde), Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W4_Griffin_00_AI.json). 6 capacités. Bilan de la fiche : 3 exact, 3 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -38,30 +38,30 @@
    "groupe": "Coups",
    "titre": "Annonce de l'aube",
    "jeu": "« Annonce de l'aube » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT de feu mineurs à 3 cibles consécutives, en commençant par la gauche de l'équipe, applique la Marque d'Aquila aux cibles touchées et invoque l'Aigle météorique. Élément : feu. Cible : 3 cibles consécutives. Paramètres du jeu : [2.6, 0.5, 0.8, 1.1, 1.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2,6, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT de feu mineurs à 3 cibles consécutives, en commençant par la gauche de l'équipe, applique la Marque d'Aquila aux cibles touchées et invoque l'Aigle météorique. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "3 cibles à partir de la gauche, chacune params[0] et Marque d'Aquila ; les anciens Aigles météoriques disparaissent, 4 arrivent avec des délais de params[1] à params[4]",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-402301003",
    "groupe": "Passifs et phases",
    "titre": "Illumination de l'avenir",
    "jeu": "« Illumination de l'avenir » (Skill03, phase 1, recharge 1, délai initial 1) — Verrouille 1 cible et entre dans l'état Illumination de l'avenir. La capacité Gloire à Aquila est utilisée lors de la prochaine action. Paramètres du jeu : [].",
-   "sim": "« Verrouille 1 cible et entre dans l'état Illumination de l'avenir. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Verrouille une cible, un porteur de la Marque d'Aquila d'abord",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-402301004",
    "groupe": "Coups",
    "titre": "Gloire à Aquila",
    "jeu": "« Gloire à Aquila » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT de feu aux cibles verrouillées et aux cibles adjacentes, et applique la Marque d'Aquila aux cibles touchées. Élément : feu. Cible : une cible et ses voisines. Paramètres du jeu : [4, 3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | « Inflige des DGT de feu aux cibles verrouillées et aux cibles adjacentes, et applique la Marque d'Aquila aux cibles touchées. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "params[0] sur la cible verrouillée, params[1] sur ses voisines, puis Marque d'Aquila sur chaque cible touchée",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-402301005",

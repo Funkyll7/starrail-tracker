@@ -32,7 +32,7 @@ import { AGGRO, KITS_AUTO } from "./kits-auto.js";
 import { P as PJ, bonusRegles, declencher as declencherRegles, decompter as decompterRegles, multJoueur } from "./regles-joueur.js";
 import { creerEtat as creerEtatIA, prochaine as prochaineIA, preparer as preparerIA } from "./ia-ennemi.js";
 import { effetsDe as effetsEnnemi, effetApplique, CIBLES_EFFET } from "./effets-ennemi.js";
-import { propreDe, jouerPropre, avantPropre, apresPropre, rupturePropre, mortPropre, finTourPropre, ecouteSubi, subiPropre, allieAttaque, allieCompetence, allieComi, debutTourPropre, avantTouchePropre, ajusterPropre, dotPropre } from "./ennemis-propres.js";
+import { marqueUltime, marqueVictoire, domineTour, maitresseFolie, limboPropre, riposteRempart, delabreMalus, fusionAgit, germeAllieTour, decompMoins, phasePropre, pommeApres, propreDe, jouerPropre, avantPropre, apresPropre, rupturePropre, mortPropre, finTourPropre, ecouteSubi, subiPropre, allieAttaque, allieCompetence, allieComi, debutTourPropre, avantTouchePropre, ajusterPropre, dotPropre } from "./ennemis-propres.js";
 
 export const RES = { phys: 0.2, fire: 0.2, ice: 0, light: 0.2, wind: 0, quantum: 0, imag: 0 };
 const ARM_W = { L: new Set(["wind", "imag"]), R: new Set(["ice", "quantum"]) };
@@ -2434,6 +2434,7 @@ export class Battle {
    */
   ennemiVaincu(par) {
     const tueur = par && (par.mem ? par.owner : par);
+    if (this.enc) marqueVictoire(this, tueur);
     const ka = this.get("kafka");
     if (ka && T(ka, 2) && Object.values(this.dots).some((d) => d.choc)) this.gain(ka, 5); // « Pillage »
     const hy = this.get("hanya");
@@ -2500,8 +2501,8 @@ export class Battle {
     let l = this.allies.filter((a) => a.alive && !a.parti);
     const sansMoze = l.filter((a) => !(a.name === "moze" && this.g.proie > 0)); // texte du jeu : Moze en Retrait ne peut pas être ciblé
     if (sansMoze.length) l = sansMoze;
-    if (this.memU && this.memU.alive) l.push(this.memU);
-    for (const x of this.extra) if (x.ciblable && x.alive && x !== this.memU) l.push(x);
+    if (this.memU && this.memU.alive && !this.memU.parti) l.push(this.memU);
+    for (const x of this.extra) if (x.ciblable && x.alive && !x.parti && x !== this.memU) l.push(x);
     if (this.tourDe && this.tourDe.terrain) { const b = idoleDe(this.tourDe).idole.boost; return b ? l.filter((x) => auteurDe(x) === b.allie) : []; }
     return l;
   }
@@ -2822,7 +2823,8 @@ export class Battle {
     this.pcAction = false;
     if (this.enc) this.enc.cibleAuto(u);
     const jouer = () => { if (!hnAllie(this, u)) KITS[u.name].turn(this, u); };
-    if (this.enc && aType(u, "indignation")) indigneTour(this, u, jouer); else jouer();
+    if (this.enc && aType(u, "domine")) domineTour(this, u); else if (this.enc && aType(u, "indignation")) indigneTour(this, u, jouer); else jouer();
+    if (u.decomp) decompMoins(u);
     if (u.lastSkill || u.lastBasic) ellenAllie(this, u);
     this.acteur = null;
     if (this.dhilExFile > 0) dhilExSuivi(this, u);
@@ -3331,6 +3333,8 @@ function apiRegles(s) {
 }
 
 function mom(s, a) {
+  if (a && a.decomp) decompMoins(a);
+  if (a) marqueUltime(a);
   if (a && a.surcharge && !a.mem) declencherRegles(s, "apresUltime", a, apiRegles(s));
   if (a.lcPostOp && !a.postOpActif) { a.postOpActif = a.lcPostOp; a.healB += a.lcPostOp; }
   if (s.buff === "momentum") a.buffs.mom = 3;
@@ -4420,6 +4424,7 @@ function achUlt(s, a, free = false) {
  * gagne 1 Rêve flétri (1 fois par capacité utilisée).
  */
 function reveAcheron(s, neuve = false) {
+  if (s.enc && s.enc.delabre) delabreMalus(s);
   const ac = s.get("acheron");
   if (!ac || !ac.alive || ac.buffs.ult) return; // rien pendant son propre ultime (Skill03_Special)
   // 1 fois par capacité (RuondDeBuffCD, levé à chaque compétence ou capacité insérée) : même attaque = même capacité.
@@ -6587,6 +6592,7 @@ KITS.aglaea = {
     }
   },
 };
+KITS.germeallie = { make: () => null, ult: () => {}, turn: germeAllieTour }; // personnage assimilé (Yabuli)
 KITS.costumiere = {
   make: () => null,
   ult: () => {},
@@ -10877,6 +10883,7 @@ function lcPerte(s, a, real, consume) {
 /** Fin du tour d'un allié : effets de cônes liés à l'action qu'il vient de faire. */
 function lcFinTour(s, u) {
   u.toursJoues = (u.toursJoues || 0) + 1;
+  s.nTour = (s.nTour || 0) + 1;
   if (u.shFin && u.toursJoues >= u.shFin) { // fin des boucliers à durée de Gepard (ultime 3 tours, technique 2 tours)
     u.shield = Math.max(0, (u.shield || 0) - (u.shGep || 0));
     u.shFin = 0;
@@ -11109,15 +11116,8 @@ function tickCB(s, u) {
 /** Pommy allié (Le conducteur martyr) : 1 charge par Panache ; 80 charges → −1 Antibactérien ; plus aucun → sortie du Lavage, 10 % PV max. */
 function pommyCharge(s, n) {
   for (const e of s.enc.champ) {
+    if (e.pomme) { if (e.alive && e.pomme.ne) e.pomme.charges = Math.min(POMMY_MAX, e.pomme.charges + n); continue; }
     if (e.pam) { if (e.alive) e.pam.charges = Math.min(POMMY_MAX, e.pam.charges + n); continue; } // Ombre : Pommy est une vraie unité (pamApres)
-    const lv = e.alive && e.lavage > 0 && e.bossData && e.bossData.lavage;
-    if (!lv) continue;
-    e.pommy = (e.pommy || 0) + n;
-    while (e.lavage > 0 && e.pommy >= lv.charges) {
-      e.pommy -= lv.charges;
-      e.lavage -= 1;
-      if (e.lavage === 0) { s.enc.blesser(e, e.max * lv.sortie); s.say(`${e.nom} quitte le Lavage vapeur`); }
-    }
   }
 }
 
@@ -13132,7 +13132,7 @@ class Rencontre {
 
   /** Unités dont les PV comptent : les représentants à PV partagés ne comptent pas (la barre est celle du noyau). */
   comptes() {
-    return this.champ.filter((e) => e.alive && !e.partageAvec && !(e.invocateur && (e.invocateur.chev || e.invocateur.nik || e.invocateur.xuan || e.invocateur.idole)) && (!e.intouchable || (e.bossData && e.bossData.membres)));
+    return this.champ.filter((e) => e.alive && !e.partageAvec && !(e.invocateur && (e.invocateur.chev || e.invocateur.nik || e.invocateur.xuan || e.invocateur.idole || e.invocateur.jugeIF)) && (!e.intouchable || e.scission || (e.bossData && e.bossData.membres)));
   }
 
   pvTotal() {
@@ -13427,6 +13427,7 @@ class Rencontre {
       if (e.chev) chevPhase(this.s, e);
       if (e.px) polluxPhase(this, e);
       if (e.pam) pamPhase(this, e);
+      phasePropre(this.s, e);
       if (e.mde) maitressePhase(this, e);
       if (e.glut) glutPhase(this, e);
       if (e.nik) nikPhase(this, e);
@@ -13451,6 +13452,7 @@ class Rencontre {
       return;
     }
     if (this.rejuvenation(e)) return;
+    if (e.fusion && limboPropre(this.s, e)) return;
     e.alive = false;
     e.hp = 0;
     if (e.invocateur && e.invocateur.chev) chevStatueMorte(this, e);
@@ -13618,7 +13620,7 @@ class Rencontre {
     if (g && g.av < Infinity) g.av += (e.partageAvec.bossData.gala.retard * 10000) / g.spd; // Gala légèrement retardé
     e.broken = true;
     e.tough = 0;
-    if (e.pam) { e.pam.charge = false; e.iSeq = 0; } // AIController_IF, OnBeingBreak : charge et protection retirées, AIFlag = 1
+    if (e.pam) { e.pam.charge = false; if (e.iaEtat) e.iaEtat.vars.AIFlag = 1; } // AIController_IF, OnBeingBreak : charge et protection retirées, AIFlag = 1
     if (e.aurora) { e.omRetire = false; e.iaDepart = { AIFlag: 1 }; if (e.iaEtat) e.iaEtat.vars.AIFlag = 1; } // BreakListener
     if (e.vf) vfRupture(s, e);
     mareeDecharge(e);
@@ -13635,7 +13637,7 @@ class Rencontre {
     else if (e.partageAvec && e.partageAvec.px && e.partageAvec.px.guide) guideBrasRupture(s, e);
     if (e.px && !e.px.guide) { e.px.seule = e.px.pret; if (polluxVar(e, "AIFlag") === 7) polluxVar(e, "AIFlag", 0); }
     if (e.devore) finDevoration(s, e, par); // Régurgitation sacrée : Dévoration dissipée par la Rupture
-    if (e.tourbillon > 0) { e.tourbillon = 0; e.chargeVortex = false; } // Tourbillon : tous les cumuls perdus en Rupture
+    if (e.tourbillon > 0) tourbillonFin(e); // Tourbillon : tous les cumuls perdus en Rupture
     if (e.armure > 0) e.armure -= 1; // Armure tenace : 1 cumul perdu à chaque robustesse à 0
     e.perfection = 0;
     const be = 1 + (par ? par.brk || 0 : 0);
@@ -13736,6 +13738,7 @@ function malusPorteurs(s, k) {
 function malusPoser(s, e, k, v) {
   const m = (e.malus ||= {});
   if (s.tourDe === e) (e.malusNeufs ||= new Set()).add(k); // posé pendant son propre tour : pas décompté à la fin de celui-ci
+  if (s.enc && s.enc.delabre && malusVaut(v) > 0) delabreMalus(s);
   if (malusVaut(v) > 0) m[k] = v && typeof v === "object" ? { ...v } : v; else delete m[k];
   if (!MALUS_VIT[k]) return;
   const f = malusVaut(v) > 0 ? MALUS_VIT[k](s) : 0;
@@ -14758,9 +14761,29 @@ function chevFacteur(enc, e) {
   const boss = e.chev ? e : e.invocateur;
   const ch = boss.chev;
   const c = ch.cfg;
-  let f = 1 - c.egide.reduc * Math.min(c.egide.max, statuesDe(enc, boss).length);
+  let f = difficulteOmbre(boss) >= 4 ? 1 - c.egide.reduc * Math.min(c.egide.max, statuesDe(enc, boss).length) : 1; // SkillEX04 : difficulté 4
   if (e === boss && ch.etat === "defense" && !e.broken) f *= 1 - c.etats.defense;
   return f;
+}
+
+/**
+ * DGT infligés en plus (AllDamageTypeAddedRatio, additionnés) : Égide stellaire (SkillEX04[1] par autre ennemi), état d'attaque (SkillEX02[1]),
+ * Âmes récupérées (MMonster_W2_Argenti_IF_EX_PowerUpDark, Skill16[0] par couche, retiré à la fin de son tour) ; statue à l'Âme libérée : Skill17[1].
+ */
+function chevDgt(enc, e) {
+  const boss = e.chev ? e : e.invocateur;
+  const ch = boss.chev, c = ch.cfg;
+  let v = difficulteOmbre(boss) >= 4 ? c.egide.degats * Math.min(c.egide.max, statuesDe(enc, boss).length) : 0;
+  if (e === boss) v += (ch.etat === "attaque" ? c.etats.attaque.degats : 0) + (ch.recup || 0) * c.ames.recup;
+  else if (e.ame) v += c.ames.statue;
+  return v;
+}
+/** Posture du Chevalier ; l'état d'attaque porte aussi VIT +5 % (SkillEX02[0]). */
+function chevEtat(e, etat) {
+  const ch = e.chev, vit = ch.cfg.etats.attaque.vit * (e.vitBase || e.spd);
+  if (ch.etat === "attaque" && etat !== "attaque") changerVit(e, -vit);
+  if (ch.etat !== "attaque" && etat === "attaque") changerVit(e, vit);
+  ch.etat = etat;
 }
 
 /** Frénésie douce du Chevalier : AllDamageTypeTakenRatio +10 % par couche, à toute l'équipe ennemie. */
@@ -14789,7 +14812,8 @@ function chevTuerStatues(enc, boss) {
 function chevRupture(s, e) {
   const ch = e.chev;
   e.av = Math.max(e.av, (ch.cfg.armure.retardRupture * 10000) / e.spd);
-  ch.etat = null;
+  chevEtat(e, null);
+  ch.couronnes = 0; // FlowerPower : remis à 0 par OnBeingBreak
   ch.a = 1;
   ch.S = ch.S >= 2 ? 1 : 2;
   e.inselectable = false;
@@ -14800,14 +14824,14 @@ function chevRupture(s, e) {
 function chevPhase(s, e) {
   const ch = e.chev;
   chevTuerStatues(s.enc, e);
-  ch.a = 1; ch.S = 3; ch.etat = null; ch.couronnes = 0; ch.t0 = s.t;
+  ch.a = 1; ch.S = 3; chevEtat(e, null); ch.couronnes = 0; ch.t0 = s.t;
   e.inselectable = false;
 }
 
 /** Une statue tombe : moins de 5 ennemis vivants → la Protection est retirée. */
 function chevStatueMorte(enc, st) {
   const ch = st.invocateur.chev;
-  if (st.ame && st.nom !== ch.cfg.statues.honneur) ch.ames = (ch.ames || 0) + 1; // Renforcement de l'âme : toute l'équipe +5 % de DGT par statue (« L'Honneur » porte Power_Mute)
+  if (st.ame) ch.ames = (ch.ames || 0) + 1; // Renforcement de l'âme : toute l'équipe +5 % de DGT par statue vaincue avec l'Âme libérée (« L'Honneur » : par son propre SkillP01, Power_Mute évite le doublon)
   if (nbVivants(enc) < ch.cfg.protection.vivants) ch.protege = false;
   if (nbVivants(enc) === 1) st.invocateur.inselectable = false; // Skill09_IF_BOSS_Modifier, OnListenCharacterDie : seul en jeu → de nouveau sélectionnable
   enc.cible = null;
@@ -14815,9 +14839,10 @@ function chevStatueMorte(enc, st) {
   if (st.nom === ch.cfg.statues.bouclier) {
     // Monster_W2_ArgentiTotem_02_IF_SkillP01_Phase01 : bouclier de 10 % des PV max (302104202) à toute l'équipe, 2 tours.
     for (const a of enc.s.allies) if (a.alive && !a.parti) {
-      a.shield = Math.max(0, (a.shield || 0) - ((a.buffs.statueB || 0) > 0 ? a.statueBv || 0 : 0));
-      a.statueBv = 0.1 * a.max;
-      a.shield += a.statueBv;
+      // +10 % ajoutés au bouclier restant et durée relancée (ModifyShieldMax + ModifyShield). PowerFlag n'est jamais posé en _IF : la branche « Âme libérée » ne sert pas.
+      const deja = (a.buffs.statueB || 0) > 0 && a.statueBv > 0, v = 0.1 * a.max;
+      a.statueBv = (deja ? a.statueBv : 0) + v;
+      a.shield = (a.shield || 0) + v;
       a.buffs.statueB = 2;
     }
   }
@@ -14961,7 +14986,7 @@ export function explosionFrappe(enc, src, e, x) {
 /** Amour du destin fatal (ArgentiTotem_00_IF_SkillP01) : la Lance vaincue frappe @AllTeammate, donc le Chevalier et les autres statues. */
 function chevLanceMort(enc, st, c) {
   if (!c) return;
-  const [part, rob] = st.ame ? c.ame : c.base;
+  const [part, rob] = c.base; // PowerFlag teste MMonster_W2_Argenti_00_Power(_RL), jamais posés en _IF : la variante « Âme libérée » ne se produit pas
   const cibles = enc.champ.filter((x) => x.alive && x !== st);
   for (const e of cibles) {
     if (!e.alive || !enc.champ.includes(e)) continue; // éliminée entre-temps par une autre Lance
@@ -15033,7 +15058,16 @@ function chevAme(st) {
 function chevAmes(s, e) {
   const c = e.chev.cfg.ames;
   const l = statuesDe(s.enc, e).filter((x) => !x.ame).sort((a, b) => b.av - a.av);
-  for (const st of l.slice(0, e.phase >= 2 ? c.phase2 : c.phase1)) chevAme(st);
+  for (const st of l.slice(0, e.phase >= 2 && difficulteOmbre(e) >= 3 ? c.phase2 : c.phase1)) chevAme(st);
+}
+
+/** Collect_Power : chaque statue rend son Âme libérée, le Chevalier gagne une couche de DGT +8 % jusqu'à la fin de son tour. */
+function chevRecolte(s, e) {
+  const l = statuesDe(s.enc, e).filter((x) => x.ame);
+  if (!l.length) return;
+  for (const x of l) x.ame = false;
+  e.chev.recup = (e.chev.recup || 0) + l.length;
+  s.say(`${e.nom} : ${l.length} Âme(s) libérée(s) récupérée(s)`);
 }
 
 /** Diadème de protection (statue du Bouclier) : bouclier de 15 % de ses PV max, 25 % avec Âme libérée ; Stacking Replace. */
@@ -15052,7 +15086,7 @@ function chevCapacite(s, e, c, CAP) {
     case "Skill11":
       if (statuesDe(enc, e).filter((x) => x.nom === cf.statues.lance).length >= 4) return chevCapacite(s, e, capCle(e, CAP, "Skill14") || c, CAP);
       chevInvoquer(s, e, "lance", "Skill11");
-      ch.etat = "defense";
+      chevEtat(e, "defense");
       ch.protege = nbVivants(enc) === cf.protection.vivants; // MMonster_W2_Argenti_00_IF_Protect
       chevAmes(s, e);
       return;
@@ -15060,13 +15094,13 @@ function chevCapacite(s, e, c, CAP) {
       chevInvoquer(s, e, "bouclier", "Skill12");
       ch.premiereEpee = true;
       chevAmes(s, e);
-      ch.etat = "attaque";
+      chevEtat(e, "attaque");
       return;
     case "Skill13":
       chevInvoquer(s, e, "honneur", "Skill13");
       ch.premiereEpee = true;
       for (const st of statuesDe(enc, e)) chevAme(st); // PowerAddMax : toutes les statues
-      ch.etat = "ultra";
+      chevEtat(e, "ultra");
       return;
     case "Skill14":
       // Skill14_IF_Phase02 : AssistSkill01 de chaque statue de la Lance → DispelStatus [STAT_CTRL, DisableAction, Break] : elle sort de Rupture (partage rétabli par OnListenEndBreak).
@@ -15093,7 +15127,8 @@ function chevCapacite(s, e, c, CAP) {
       return;
     }
     case "Skill16":
-      ch.etat = null;
+      chevEtat(e, null);
+      chevRecolte(s, e);
       chevTuerStatues(enc, e); // Monster_W2_Argenti_00_Skill16_IF_Phase02 : ForceKill @AllTeammate (sans récompense de mise à mort)
       ch.protege = false;
       s.say(`${e.nom} : ${c.nom}`);
@@ -15276,7 +15311,7 @@ const POLLUX_IA = "Monster_W4_Pollux_00_AI.json";
  *     SkillEX02[4] de VIT (SummonFenzy) ; Rupture d'une invocation : action retardée de SkillEX02[2], OneMorePerTurn retiré ;
  *   - MMonster_W2_Kafka_IF_EnemyCount (HardLevel ≥ 3) : tous les ennemis réduisent les DGT subis de SkillEX03[0] par invocation vivante.
  * Faiblesses des invocations : les deux éléments sans RÉS (données du monstre), non remplies dans les fiches.
- * Non simulé : attaques d'assistance (Skill05 / Skill07, Pursuit), qui ne touchent que les alliés.
+ * Domination, Cruauté, Révélation et Folie : MAITRESSE dans ennemis-propres.js.
  */
 const KAFKA_IA = "Monster_W2_Kafka_00_IF03_AI.json";
 const KAFKA_INVOC = { 800302201: ["phys", "imag"], 800301201: ["fire", "wind"], 300301401: ["phys", "imag"], 301301201: ["fire", "wind"] };
@@ -15304,6 +15339,7 @@ function maitresseTour(enc, e) {
   else e.mde.attente += 1;
 }
 function maitressePhase(enc, e) {
+  e.mde.folie = null; // AssistController reposé : compteur de départ
   for (const x of maitresseInvocs(enc, e)) {
     x.alive = false; x.hp = 0; // ForceKill sans effet de mort
     for (const [k, d] of Object.entries(enc.s.dots)) if (d.ennemi === x) delete enc.s.dots[k];
@@ -15625,7 +15661,7 @@ function glutPhase(enc, e) {
   }
 }
 const GUIDE_IA = "Monster_W4_Pollux_00_IF_AI.json";
-const robProtegee = (e) => !!(e.sanction || (e.chev && e.chev.protege) || (e.px && e.px.protege) || ((e.aurora || e.pam) && auroraRob(e)) || (e.nik && e.phase >= 2 && e.guerre && e.guerre.n > 0) || e.buffs.xuanGarde > 0 || (e.idole && e.idole.verrou) || (e.phareDe && e.phareDe.phare > 0) || (e.bossData && e.bossData.frenesie && !e.incub && e.enc0 && e.enc0.champ.some((x) => x.alive && x.invocateur === e)) || (e.barrierePleine && e.invocateur && e.invocateur.bossData && e.invocateur.bossData.frenesie));
+const robProtegee = (e) => !!(e.sanction || e.weakControl || e.barriere > 0 || (e.pomme && e.pomme.charge) || (e.chev && e.chev.protege) || (e.px && e.px.protege) || ((e.aurora || e.pam) && auroraRob(e)) || (e.nik && e.phase >= 2 && e.guerre && e.guerre.n > 0) || e.buffs.xuanGarde > 0 || (e.idole && e.idole.verrou) || (e.phareDe && e.phareDe.phare > 0) || (e.bossData && e.bossData.frenesie && !e.incub && e.enc0 && e.enc0.champ.some((x) => x.alive && x.invocateur === e)) || (e.barrierePleine && e.invocateur && e.invocateur.bossData && e.invocateur.bossData.frenesie));
 const polluxP = (enc, e, cle) => {
   const CAP = enc.cfg.capacites || {};
   const c = (e.d.competences || []).map((id) => CAP[id]).find((x) => x && x.cle === cle);
@@ -15792,6 +15828,7 @@ function guideParfum(s, e) {
   p.parfum = true; p.reduc = 0; p.protege = false;
   p.barreMax = p.barre = p.p2[0] * e.max;
   polluxVar(e, "AIFlag", (e.phase || 1) >= 2 ? 3 : 1);
+  if ((e.phase || 1) >= 2) e.ultiPret = s.nTour; // UltraReadyMark, retiré à la fin du tour en cours (OnListenTurnEnd)
   e.av = (p.s5[2] * 10000) / e.spd;
   const dv = p.s5[0] * e.vitBase; p.vit += dv; changerVit(e, dv);
   for (const m of polluxBras(s.enc, e)) { m.broken = false; m.tough = m.toughMax; } // PolluxPart_00_IF_Shield : ExitBreakState, ResetStance
@@ -15990,7 +16027,7 @@ function auroraElem(enc, e, elem) {
 }
 const auroraRob = (e) => !!((e.aurora && e.aurora.bouclier) || (e.pam && (e.pam.charge || auroraMembres(e.pam.enc, e).some((r) => r.aurora.bouclier))));
 /** DGT quantiques de Pommy (part de ses PV max) : DÉF, RÉS, réductions et vulnérabilités de la cible. */
-function pommyDgt(enc, e, src, part) {
+export function pommyDgt(enc, e, src, part) {
   const def = 100 / (e.niv + 20 + 100);
   const res = 1 - Math.max(-1, Math.min(0.9, e.res.quantum || 0));
   return src.pam.pv * part * def * res * (e.broken ? 1 : 0.9) * facteurEnnemi(enc, e) * auroraElem(enc, e, "quantum") * (1 + vulnRencontre(enc, e));
@@ -16106,6 +16143,7 @@ function encRupture(s, u, elem, robMax, tgt, facteur) {
  *   etat : posé seulement tant que l'état est actif.
  */
 const ACTIONS_JEU = {
+  Monster_W2_Beast02_01_AI: { seul: { AIFlag: [4, 5] } }, // Skill04 et Skill02 : RemoveModifier OneMore
   Monster_W1_CocoliaP1_00_AI: { seul: { AIFlag: [3, 5, 6] } },
   Monster_W1_Gepard_00_AI: { seul: { Gepard_AICounter: [5] } },
   Monster_W1_Mecha03_00_AI: { seul: { AIFlag: [4, 5] } },
@@ -16121,6 +16159,7 @@ const ACTIONS_JEU = {
   Monster_W4_FireProwler_00_AI: { retire: ["Skill04"], rend: ["Skill07"] },
   Monster_W4_Griffin_00_AI: { retire: ["Skill03"], rend: ["Skill04"] },
   Monster_W4_Griffin_01_AI: { retire: ["Skill03"], rend: ["Skill04"] },
+  Monster_W4_Serpent_00_AI: { retire: ["Skill03"], rend: ["Skill04"], rupture: true },
   Monster_W4_Unicorn_00_AI: { retire: ["Skill03"], rend: ["Skill04"] },
   Monster_W5_Ranger_00_AI: { retire: ["Skill03"], rend: ["Skill05"] },
   Monster_W5_Ripper_00_AI: { retire: ["Skill05"], rend: ["Skill06"] },
@@ -16142,7 +16181,7 @@ function unDePlus(s, e) {
   const bd = e.bossData || {};
   if (bd.ia) {
     // Charges des boss décrits dans boss.json : l'attaque chargée occupe seule le tour suivant.
-    if ((bd.tourbillon && e.chargeVortex) || (bd.four && e.fourCharge)) return false;
+    if (bd.four && e.fourCharge) return false;
     if (bd.frenesie && (e.incub || s.enc.champ.some((x) => x.alive && x.invocateur === e))) return false; // Unicorn_01 : Skill03 le retire, UltraReady détruit le rend
     if ((bd.seules || []).includes(capSuivante(e))) return false;
   }
@@ -16183,6 +16222,7 @@ function tourEnnemi(s, e, CAP) {
   return r;
 }
 function tourEnnemi0(s, e, CAP) {
+  s.nTour = (s.nTour || 0) + 1;
   const enc = s.enc;
   e.retardAction = 1;
   if (e.px && !e.px.guide) { e.px.protege = false; e.px.etourdi = false; } // OnPhase1 : fin de Strengthen_Property, Strengthen_Break et BreakMark
@@ -16203,6 +16243,7 @@ function tourEnnemi0(s, e, CAP) {
   s.tourEnnemiEnCours = null;
   malusTour(s, e, true);
   debutTourPropre(s, e);
+  if (e.chev && e.chev.S === 1 && e.chev.a !== 31) chevRecolte(s, e); // PowerCollecterController (OnPhase1) : posture de la Lance, toutes les Âmes libérées sont récupérées
   if (e.faim > 0 && --e.faim <= 0) changerVit(e, -e.faimV); // Faim primale
   if (e.epi > 0) e.epi -= 1;
   if (e.implants) for (const k of Object.keys(e.implants)) if (e.implants[k] > 0) e.implants[k] -= 1; // Faiblesses implantées : tours de l'ennemi
@@ -16231,6 +16272,7 @@ function tourEnnemi0(s, e, CAP) {
     if (e.px && e.px.guide) guideSortie(s.enc, e);
     else if (e.partageAvec && e.partageAvec.px && e.partageAvec.px.guide) { e.broken = false; guideFaibles(s.enc, e.partageAvec); }
   }
+  if (e.mde || (e.invocateur && e.invocateur.mde)) maitresseFolie(s, e, !sortie && !(e.gel > 0));
   if (e.mde) maitresseTour(enc, e);
   if (e.glut) glutTour(enc, e);
   if (e.invocateur && e.invocateur.xuan && xuanBranche(e) !== 3 && xuanAura(enc, e.invocateur, 3)) e.hp = Math.min(e.max, e.hp + e.invocateur.xuan.p3[2] * e.max); // aura des Fleurs glorieuses
@@ -16281,6 +16323,7 @@ function tourEnnemi0(s, e, CAP) {
   }
   if (e.sanction) gardienFinTour(e);
   finTourPropre(s, e);
+  if (e.chev) e.chev.recup = 0; // PowerUpDark : retiré à OnPhase2
   if (e.fx) e.fx = e.fx.filter((x) => x.fin === undefined || --x.fin > 0); // durées décomptées à la fin du tour
   e.oneMore = false;
   e.actionSupp = false;
@@ -16332,11 +16375,13 @@ function iaEnnemi(s, e, CAP) {
  * ConfigAbility, 2026-12-15). Absent ici : le prédicat garde sa valeur par défaut (faux).
  */
 const MODS_IA = {};
+MODS_IA.MMonster_XP_Elite01_02_Charge_Complete = (s, e) => (e.souillure || 0) >= capEnn(s, e, "SkillP01").params[0];
 MODS_IA.MMonster_W5_Peacock_00_SkillP01_Colorful = (s, e) => !!(e.paon && e.paon.chroma);
 MODS_IA.MMonster_W5_Peacock_00_SkillP01_Colorless = (s, e) => !(e.paon && e.paon.chroma);
 /** Variables d'IA écrites par le moteur lui-même, événements compris : [IA, variables]. */
 const VARS_IA_MOTEUR = { Monster_W1_Mecha04_01_AI: ["Monster_W1_Mecha_Fire_AICounter_01"], Monster_W2_Mecha03_00_AI: ["W2_Mecha03_00_AICounter"], Monster_W3_TV_00_AI: ["FlopSide", "AIFlag"] };
 MODS_IA.MMonster_W4_Pollux_00_IF_Strengthen = (s, e) => !!(e.px && e.px.parfum);
+MODS_IA.MMonster_W4_Pollux_00_IF_UltraReadyMark = (s, e) => e.ultiPret !== undefined && e.ultiPret === s.nTour;
 MODS_IA.MMonster_W4_PolluxPart_00_IF_Shield = (s, e) => !!(e.partageAvec && e.partageAvec.px && e.partageAvec.px.parfum);
 MODS_IA.MMonster_SW_Minion01_03_CommandMarkDarkTeam = (s, e) => !!e.rueeCD;
 MODS_IA.Monster_W4_PolluxPart_00_Shield = (s, e) => e.renfBras > 0;
@@ -16359,8 +16404,6 @@ const ETATS_IA = {
   MModifier_Monster_W4_Claymore_02_Skill03_Mark: { ajout: ["Skill03"], retrait: ["Skill04"], rupture: true, niveau: true },
   // Phasianus : Résonance (Skill02) posée sur tous les Phasianus présents (phasianusApres), retirée par la Rupture.
   MMonster_W4_Turkey_00_Skill02_Power: { ajout: ["Skill02"], rupture: true },
-  // Démon corrodé de la Marée noire : 3 Absorptions (Skill03) → charge complète, consommée par Déferlement (Skill05).
-  MMonster_XP_Elite01_02_Charge_Complete: { compte: "Skill03", seuil: 3, retrait: ["Skill05"] },
   // Projection de la mort : Crépuscule (Skill04) jusqu'au coup fatal (Skill05) ou la Rupture.
   Modifier_W3_Death_00_HuntingMode: { ajout: ["Skill04"], retrait: ["Skill05"], rupture: true },
 };
@@ -16478,6 +16521,7 @@ const RESONANCE = "MMonster_W4_Turkey_00_Skill02_Power";
 function phasianusApres(s, e, cle, c) {
   if (!/^Monster_W4_Turkey_00_AI/.test(e.d.ia || "")) return;
   const autres = s.enc.champ.filter((x) => x !== e && x.alive && x.nom === e.nom);
+  if (cle === "Skill02") fusionAgit(e);
   if (cle === "Skill02") for (const x of autres) if (!x.broken) (x.iaMods ||= new Set()).add(RESONANCE);
   if (cle === "Skill01" && c && c.params && c.params[1] > 0) {
     for (const x of autres) {
@@ -16537,6 +16581,7 @@ function etatsIAPhase(e) {
 }
 /** Cumuls gagnés par capacité et perdus à la Rupture (Brasier obscur : MMonster_W3_Dinosaur_01_Common_Growth, MaxLayer 5, OnBeingBreak). */
 const CUMULS = { "Monster_W3_Dinosaur_01_AI.json": { gain: { Skill01: 1, Skill06: 1, Skill04: 3 }, max: 5 } };
+CUMULS["Monster_W3_Dinosaur_01_AI_IF.json"] = CUMULS["Monster_W3_Dinosaur_01_AI.json"];
 function etatsIARupture(e) {
   if (e.cumuls) e.cumuls = 0;
   if (e.vengeArme) { e.vengeArme = false; if (e.iaEtat) e.iaEtat.vars.AIFlag = 1; } // Hache corrodée : AbortRevenge
@@ -16737,7 +16782,7 @@ function iaDuJeu(s, e, CAP) {
   const enc = s.enc;
   const vivants = enc.champ.filter((x) => x.alive);
   const ctx = {
-    phase: e.phase,
+    phase: e.d.ia === "Monster_W5_Witch_00_AI.json" && e.invocateur ? e.invocateur.phase || 1 : e.phase, // Germes : ByCompareMonsterPhase lit Yabuli
     rand: () => s.rand(),
     pc: s.sp,
     nombre: (a, filtre) => {
@@ -16745,6 +16790,7 @@ function iaDuJeu(s, e, CAP) {
       if (/^(AllLightTeam|AllEnemy)/.test(a)) return s.cibles().length;
       if (a === "AllDarkTeam" || a === "AllTeamMember") return vivants.length;
       if (a === "AllTeammate" && AIGUILLON.has(e.d.ia)) return compagnonsEssaim(s, e).length;
+      if (/_Self$/.test(a)) return vivants.filter((x) => x.d.ia && x.d.ia.startsWith(a.slice(0, -5))).length; // TargetUniqueName posé par l'unité elle-même
       if (a === "AllTeammate") return vivants.filter((x) => x !== e).length;
       if (a === "CasterSummonedMinions") return vivants.filter((x) => x.invocateur === e).length;
       return undefined;
@@ -17328,15 +17374,16 @@ function jouerCapacite(s, e, c0) {
       return;
     }
   }
-  if (e.d.ia === "Monster_W4_Claymore_00_AI.json" && c.cle === "Skill04") { noterRetard(e, c); avantGarde(s, e, c); return; }
+  if (/^Monster_W4_Claymore_00_AI/.test(e.d.ia) && c.cle === "Skill04") { noterRetard(e, c); avantGarde(s, e, c); return; }
   if (e.d.ia === "Monster_W4_Claymore_02_AI.json" && c.cle === "Skill05" && !e.fanfare) { noterRetard(e, c); rockeurHype(s, e, c); return; }
   if (c.nom === "Hyper hype" && e.fanfare && c.params.length >= 8) { noterRetard(e, c); hyperHype(s, e, c); return; }
   noterRetard(e, c);
   if (e.invocateur && e.invocateur.chev && e.nom === e.invocateur.chev.cfg.statues.honneur && /Couronne de lauriers/.test(c.texte || "")) {
-    e.invocateur.chev.couronnes += 1; // Honneurs de la Reine rouge : 1 cumul de Couronne de lauriers au Chevalier
+    e.invocateur.chev.recup = (e.invocateur.chev.recup || 0) + 1; // PowerUpDark : une couche par statue de l'Honneur
+    e.invocateur.chev.couronnes = Math.min(4, e.invocateur.chev.couronnes + 1); // Honneurs de la Reine rouge : 1 cumul de Couronne de lauriers au Chevalier
     s.say(`${e.nom} : Couronne de lauriers (${e.invocateur.chev.couronnes})`);
     // ArgentiTotem_01_IF_Skill01_Phase02 : la statue se tue après avoir donné sa Couronne (ForceKill @Caster, sans récompense de mise à mort).
-    e.alive = false; e.hp = 0;
+    e.alive = false; e.hp = 0; e.ame = false; // IF_Power retiré avant ForceKill : pas de Renforcement de l'âme
     for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === e) delete s.dots[k];
     s.enc.champ = s.enc.champ.filter((x) => x.alive);
     chevStatueMorte(s.enc, e);
@@ -17509,8 +17556,8 @@ export function attaqueEnnemie(s, e, c) {
     : null;
   // ATQ de l'ennemi : Rapport bananacadémique (+20 %, 1 tour), Royaume supra-humain (DGT +10 % par cumul).
   const pe = e.invocateur && e.invocateur.bossData && e.invocateur.bossData.peinture;
-  const atqE = e.atq * (e.terrain ? idoleDgtEnnemi(s, e) : 1) * (1 + (ratDe(s.enc, e) ? ratDe(s.enc, e).atq : 0)) * (1 + ((e.buffs.rapportAtq || 0) > 0 ? e.rapportAtqV || 0 : 0)) * (1 + (pe ? pe.dgt * (e.royaume || 0) : 0)) * (e.lavage > 0 ? 1 + e.bossData.lavage.dgt : 1) * (1 + (e.fxAtqPerm || 0) + ((e.buffs.fxAtq || 0) > 0 ? e.fxAtqV || 0 : 0) + (e.fx ? fxStat(e, "AttackAddedRatio") : 0)) * (1 + (e.fx ? fxStat(e, "AllDamageTypeAddedRatio") : 0)) * (e.nik ? nikDgt(s.enc, e) : 1) * (xuanDe(e) && xuanEx4(s.enc, xuanDe(e), e) ? 1 + xuanDe(e).xuan.ex4[1] : 1);
-  const robBouclier = /Si la cible possède un bouclier, réduit (?:à la place )?sa propre robustesse/i.test(texte) ? (c.params || []).find((x) => x >= 30) / 3 : 0;
+  const atqE = e.atq * (e.terrain ? idoleDgtEnnemi(s, e) : 1) * (1 + (ratDe(s.enc, e) ? ratDe(s.enc, e).atq : 0)) * (1 + ((e.buffs.rapportAtq || 0) > 0 ? e.rapportAtqV || 0 : 0)) * (1 + (pe ? pe.dgt * (e.royaume || 0) : 0)) * (e.lavage > 0 ? 1 + e.bossData.lavage.dgt : 1) * (1 + (e.fxAtqPerm || 0) + ((e.buffs.fxAtq || 0) > 0 ? e.fxAtqV || 0 : 0) + (e.fx ? fxStat(e, "AttackAddedRatio") : 0)) * (1 + (e.fx ? fxStat(e, "AllDamageTypeAddedRatio") : 0)) * (e.nik ? nikDgt(s.enc, e) : 1) * (e.chev || (e.invocateur && e.invocateur.chev) ? 1 + chevDgt(s.enc, e) : 1) * (xuanDe(e) && xuanEx4(s.enc, xuanDe(e), e) ? 1 + xuanDe(e).xuan.ex4[1] : 1);
+  const robBouclier = /Si la cible possède un bouclier, réduit (?:à la place )?sa propre robustesse/i.test(texte) || (e.jugeIF && (c.cle === "Skill01" || c.cle === "Skill04")) ? (c.params || []).find((x) => x >= 30) / 3 : 0;
   let enCoup = c.energie;
   const coup = (a, mult, nb = 1) => {
     if (globalThis.TRACE_COUPS) globalThis.TRACE_COUPS(e, c, a, mult, cibles, nb); // contrôle des fiches (tools)
@@ -17525,6 +17572,7 @@ export function attaqueEnnemie(s, e, c) {
     if (robBouclier && (a.shield || 0) > 0 && !e.broken) {
       // Juge de l'Oubli : sur une cible avec bouclier, il réduit sa propre robustesse (pas sous 1).
       e.tough = Math.max(Math.min(1, e.tough), e.tough - robBouclier);
+      riposteRempart(s, e);
     }
     if (a.malus && a.alive) for (const x of a.malus) if (x.type === "entrave" || x.type === "fusion") x.coups = (x.coups || 0) + 1; // Enchevêtrement : DGT +1 cran par attaque subie
     if (malus && a.alive && !a.mem) {
@@ -17581,7 +17629,7 @@ export function attaqueEnnemie(s, e, c) {
     for (const a of live) if (a.alive) { cibles.push(a); coup(a, c.params[2]); }
   } else if (c.cible === "tous") {
     cibles = live;
-    for (const a of live) coup(a, m0, live.length);
+    for (const a of live) coup(a, c.multDe ? c.multDe(a) : m0, live.length);
   } else if (c.cible === "diffusion") {
     const a = verrouillee || s.cibleBoss(live);
     const i = live.indexOf(a);
@@ -17683,6 +17731,7 @@ function poserRalenti(s, e, a, v, tours, chance) {
   if (!a || !a.alive || a.mem || !a.vitBase) return;
   if (!s.malusAllie(a, { nom: "ralenti", chance, controle: false, dot: false, dissipable: true })) return;
   const l = a.malus[a.malus.length - 1];
+  retirerMalus(a, (x) => !(x.type === "ralenti" && x.src === e)); // Stacking ReplaceByCaster
   Object.assign(l, { type: "ralenti", tours, src: e, vit: v * a.vitBase });
   changerVit(a, -v * a.vitBase);
   s.say(`${a.name} : Ralenti (${e.nom})`);
@@ -17736,7 +17785,7 @@ function effetsJeu(s, e, c, cibles = []) {
   const voisins = (cibles[0] ? cibles.slice(1) : []);
   for (const x of c.effets) {
     if (!effetApplique(x)) continue;
-    if (x.op === "panache") { if (x.v > 0 && !(e.bossData && e.bossData.lavage)) gainPanache(s, x.v); continue; } // Pom-Pom a son propre décompte (jouerSpecial)
+    if (x.op === "panache") { if (x.v > 0) gainPanache(s, x.v); continue; }
     if (x.op === "pc") { s.sp = Math.max(0, Math.min(s.spMax || 5, s.sp + x.v)); s.say(`${e.nom} : points de compétence ${x.v > 0 ? "+" : ""}${x.v}`); continue; }
     if (CIBLES_EFFET[x.sur] === "n") {
       const tous = s.equipe().filter((a, i, l) => vivant(a) && l.indexOf(a) === i);
@@ -17882,19 +17931,6 @@ function capNommee(e, CAP, nom) {
  */
 function iaNommee(s, e, CAP) {
   const bd = e.bossData;
-  const tb = bd.tourbillon;
-  if (tb && e.chargeVortex) {
-    // Charge du Serpentes volans : s'il a encore du Tourbillon, Vortex de sang impur (plus de cumuls, plus de DGT).
-    e.chargeVortex = false;
-    const c = capNommee(e, CAP, "Vortex de sang impur");
-    if (c && e.tourbillon > 0) {
-      const m = tb.vortex + tb.parCumul * e.tourbillon;
-      e.tourbillon = 0;
-      attaqueEnnemie(s, e, { ...c, params: [m, ...(c.params || []).slice(1)] });
-      return;
-    }
-    e.tourbillon = 0;
-  }
   if (bd.frenesie && s.enc.champ.some((x) => x.alive && x.invocateur === e)) {
     // Tant qu'un Enfant du vide est en vie, la Matriarche lance La pluie est née pour tomber.
     const c = capNommee(e, CAP, "La pluie est née pour tomber");
@@ -17908,6 +17944,7 @@ function iaNommee(s, e, CAP) {
     if (c) attaqueEnnemie(s, e, c);
     return;
   }
+  if (bd.four && e.d.ia === "Monster_W3_Dinosaur_00_AI_IF.json") { const c = capEnn(s, e, "Skill01"); if (c) attaqueEnnemie(s, e, c); return; } // version IF : AIFlag reste à 1
   if (bd.iaBoucle && e.iSeqPhase !== e.phase) { if (e.iSeqPhase) e.iSeq = 0; e.iSeqPhase = e.phase; } // ordre exact : chaque phase repart au début de sa suite
   let nom = capSuivante(e);
   e.iSeq += 1;
@@ -17915,15 +17952,6 @@ function iaNommee(s, e, CAP) {
   if (nom === "Festin sacrificiel" && bd.devoration && e.devore) nom = "Banquet des bêtes";
   const c = capNommee(e, CAP, nom);
   if (!c) return;
-  if (nom === "Mode stérilisation haute température" && bd.lavage) { e.lavage = bd.lavage.cumuls[e.phase] || bd.lavage.cumuls["1"]; s.say(`${e.nom} : Lavage vapeur (${e.lavage} Antibactérien)`); return; }
-  if (e.pam && c.cle === "Skill05") { noterRetard(e, c); e.pam.charge = true; s.say(`${e.nom} : ${nom} (Faiblesse protégée)`); return; }
-  if (e.pam && c.cle === "Skill06") e.pam.charge = false;
-  if (bd.lavage && bd.lavage.panache[nom]) {
-    const vises = attaqueEnnemie(s, e, c) || [];
-    if (e.pam && c.cle === "Skill04") for (const a of vises) if (a && a.alive && !a.mem) a.savon = c.params;
-    gainPanache(s, bd.lavage.panache[nom]);
-    return;
-  }
   if (nom === "Ravage de la terre" && bd.ravage) {
     // Hoolay phase 2 : retarde l'action de tous les persos (mnémesprits compris), puis DGT de foudre à tous.
     for (const u of s.allies) if (u.alive && Number.isFinite(u.av)) u.av += (bd.ravage.retard * 10000) / u.spd;
@@ -17940,13 +17968,6 @@ function iaNommee(s, e, CAP) {
   if (nom === "Peinture d'horreurs oniriques" && bd.peinture) return peinture(s, e, CAP);
   if (nom === "Festin sacrificiel" && bd.devoration) return festin(s, e);
   if (nom === "Gestation de la tempête" && bd.frenesie) return gestation(s, e);
-  if (nom === "Avertissement menaçant" && tb) {
-    e.tourbillon = tb.n;
-    e.chargeVortex = true;
-    e.contreVus = new Set();
-    s.say(`${e.nom} : Avertissement menaçant (Tourbillon ${tb.n})`);
-    return;
-  }
   attaqueEnnemie(s, e, c);
 }
 
@@ -17970,33 +17991,48 @@ function peinture(s, e, CAP) {
 }
 
 /** Rejeton : Festin sacrificiel — vole 50 % de l'ATQ (plafond 1000) du perso le plus fort. */
-function festin(s, e) {
-  const dv = e.bossData.devoration;
+function festin(s, e) { // Skill02 : [part de PV max bloquée, part de l'ATQ de base volée, plafond, attaques, ATQ gagnée]
   if (e.devore) return;
-  const live = s.cibles().filter((a) => !a.mem && !a.devorePar && a.atk > 0);
+  const live = s.cibles().filter((a) => !a.mem && !a.devorePar); // AllLightTeam.RemoveServant, sans MMonster_W5_Eater_00_Skill02_Ate
   if (!live.length) return;
-  const a = live.reduce((m, x) => (x.atk > m.atk ? x : m));
-  const vol = Math.min(dv.plafond, a.atk * dv.vol);
+  const p = capEnn(s, e, "Skill02").params;
+  const a = s.cibleBoss(live);
+  const vol = Math.min(p[2], (a.batk || a.atk) * p[1]); // BaseAttack
   a.atk -= vol;
   a.devorePar = e;
-  e.atq += vol;
-  e.devore = { a, vol, rendu: 0, n: 0, cles: new Set() };
+  const sale = { type: "devoration", nom: "devoration", sale: p[0], src: e, dissipable: false, tours: Infinity };
+  (a.malus ||= []).push(sale);
+  a.hp = Math.min(a.hp, siphonPlafond(a));
+  const force = { mod: "MMonster_W5_Eater_00_Skill02_Attack", prop: "AttackAddedRatio", v: p[4], n: 1, src: e };
+  (e.fx ||= []).push(force);
+  e.devore = { a, vol, sale, force, p, reste: p[3] };
   s.say(`${e.nom} : Festin sacrificiel, Dévoration sur ${a.name} (ATQ −${Math.round(vol)})`);
 }
+/** Une attaque subie : un cran rendu (ATQ, PV bloqués et soin de p[0]/p[3] des PV max). */
+function regurgite(s, e, o) {
+  const d = e.devore, k = d.p[3];
+  d.reste -= 1;
+  d.a.atk += d.vol / k;
+  d.sale.sale = (d.p[0] * d.reste) / k;
+  d.force.v = (d.p[4] * d.reste) / k;
+  s.heal(d.a, (d.a.max * d.p[0]) / k);
+  if (d.reste <= 0) finDevoration(s, e, o);
+}
 
-/** Fin de la Dévoration : l'ATQ restante revient au perso ; celui qui l'a dissipée gagne 50 % de l'ATQ volée (3 tours). */
+/** Fin de la Dévoration : ce qui reste est rendu ; celui qui l'a dissipée gagne Skill03[0] de l'ATQ volée (AttackConvert, Skill03[1] tours). */
 function finDevoration(s, e, par) {
   const d = e.devore;
   if (!d) return;
-  const dv = e.bossData.devoration;
-  const reste = d.vol - d.rendu;
-  d.a.atk += reste;
-  e.atq -= reste;
-  d.a.devorePar = null;
   e.devore = null;
+  d.a.atk += (d.vol * d.reste) / d.p[3];
+  d.a.devorePar = null;
+  d.a.malus = (d.a.malus || []).filter((m) => m !== d.sale);
+  e.fx = (e.fx || []).filter((x) => x !== d.force);
+  if (d.a.alive && d.sale.sale > 0) s.heal(d.a, d.a.max * d.sale.sale);
+  const r = capEnn(s, e, "Skill03").params;
   const q = par && (par.mem || par.owner && !s.allies.includes(par) ? par.owner : par);
-  if (q && q.alive && q.batk) techTempo(s, q, "atkPct", (dv.bonus * d.vol) / q.batk, dv.tours);
-  s.say(`${e.nom} : Dévoration dissipée${q ? ` (${q.name} ATQ +${Math.round(dv.bonus * d.vol)})` : ""}`);
+  if (q && q.alive && q.batk) techTempo(s, q, "atkPct", (r[0] * d.vol) / q.batk, r[1]);
+  s.say(`${e.nom} : Dévoration dissipée${q ? ` (${q.name} ATQ +${Math.round(r[0] * d.vol)})` : ""}`);
 }
 
 /**
@@ -18044,6 +18080,7 @@ function fourSeuil(s, e, CAP) {
     return;
   }
   e.fourCharge = false;
+  e.folieM = false; // KillBonus03 : retiré avec la Fureur
   const c = capNommee(e, CAP, "Accident de cuisine");
   s.say(`${e.nom} : Accident de cuisine`);
   for (const x of s.enc.champ.filter((y) => y.alive && y !== e && !y.intouchable)) s.enc.blesser(x, e.max * c.params[2], true);
@@ -18110,6 +18147,12 @@ function parturition(s, e) {
   s.say(`${e.nom} : Parturition des marées (${n} Enfant(s) du vide)`);
 }
 
+/** Serpentes volans, MMonster_W4_Serpent_00_Charge, OnDestroy : AIFlag 3 ou 4 → 4, sinon 1 ; OneMorePerTurn rendu. */
+export function tourbillonFin(e) {
+  e.tourbillon = 0;
+  e.omRetire = false;
+  if (e.iaEtat) e.iaEtat.vars.AIFlag = e.iaEtat.vars.AIFlag === 3 || e.iaEtat.vars.AIFlag === 4 ? 4 : 1;
+}
 /**
  * Réactions d'un ennemi à une attaque d'un perso (une fois par action) : Régurgitation sacrée (Rejeton),
  * Repos au bord des eaux (Matriarche), Charge en spirale (Serpentes volans : Contre de couple).
@@ -18123,14 +18166,7 @@ function reactionsAttaque(s, e, x) {
   xuanTouche(s, e, x);
   if (e.port) idoleTouche(s, e);
   if (MAREE_P[e.d.id] && !(e.bossData && e.bossData.frenesie)) mareeTouche(s, e, x);
-  const d = e.devore;
-  if (d) {
-    const dv = e.bossData.devoration;
-    d.n += 1;
-    const r = d.vol / dv.attaques;
-    d.a.atk += r; d.rendu += r; e.atq -= r;
-    if (d.n >= dv.attaques) finDevoration(s, e, o);
-  }
+  if (e.devore) regurgite(s, e, o);
   const fr = e.bossData && e.bossData.frenesie;
   if (fr && (["basic", "skill", "ult"].includes(x.kind) || (x.owner && x.owner.mem))) {
     e.coupsRecus = (e.coupsRecus || 0) + 1;
@@ -18144,13 +18180,12 @@ function reactionsAttaque(s, e, x) {
     }
   }
   if (e.tourbillon > 0 && o) {
-    const k = `${o.name}|${o.toursJoues || 0}`;
-    e.contreVus = e.contreVus || new Set();
-    if (!e.contreVus.has(k)) {
-      e.contreVus.add(k);
+    if (!e.contreVus || e.contreVus.tour !== s.nTour) { e.contreVus = new Set(); e.contreVus.tour = s.nTour; } // OnListenTurnBegin (tour de n'importe quelle unité) : marques retirées
+    if (!e.contreVus.has(x.owner) && !e.broken && !(e.gel > 0) && !(e.prison > 0)) { // personnage et mnémesprit comptés à part (AvatarMark, ServantMark)
+      e.contreVus.add(x.owner);
       e.tourbillon -= 1;
       (enc.contres ||= []).push(e);
-      if (e.tourbillon <= 0) e.chargeVortex = false; // Chargement dissipé
+      if (e.tourbillon <= 0) tourbillonFin(e);
     }
   }
 }
@@ -18269,13 +18304,17 @@ function runRencontre(s, CAP, limiteAV) {
     }
     const units = [];
     for (const a of s.allies) if (a.alive && !a.parti) units.push(a);
-    for (const x of s.extra) if (x.alive) units.push(x); // le Draco spiritus de Dan Heng • PT agit aussi pendant Khaslana (confirmé en jeu)
+    for (const x of s.extra) if (x.alive && !x.parti) units.push(x); // le Draco spiritus de Dan Heng • PT agit aussi pendant Khaslana (confirmé en jeu)
     if (enc.idole) idoleSuite(s);
     const ennemis = enc.champ.filter((e) => e.alive && !e.intouchable && !e.frais);
     units.push(...ennemis);
     for (const x of enc.champ) if (x.alive && x.gala && x.gala.av < Infinity) units.push(x.gala);
     for (const x of enc.champ) if (x.alive && x.incub) units.push(x.incub);
     for (const j of enc.jetons || []) if (j.actif()) units.push(j);
+    if (enc.assimile && !s.allies.some((a) => a.alive && !a.parti)) { // Monster_W5_Fallen_00_Passive : plus aucun personnage non assimilé, combat perdu (Level_ManualLose)
+      for (const a of s.allies) a.alive = false;
+      s.say("Tous les personnages sont assimilés : combat perdu");
+    }
     if (!s.allies.some((a) => a.alive)) break;
     let u = units[0];
     for (const x of units) if (x.av < u.av) u = x;
@@ -18335,6 +18374,7 @@ function runRencontre(s, CAP, limiteAV) {
     if (enc.glut && enc.glut.alive) glutInsere(s, enc.glut);
     if (u.savon) savonApres(s, u);
     pamApres(s);
+    pommeApres(s);
     if (enc.idole) idoleSuite(s);
     for (const x of enc.champ) if (x.px && x.alive && x.px.pret && !x.broken) polluxCharge(s, x);
     // Contre-attaques différées (Contre de couple du Serpentes volans) et placement après Incubation.
@@ -18342,7 +18382,7 @@ function runRencontre(s, CAP, limiteAV) {
       const e = enc.contres.shift();
       if (e.contreSur) { xuanContre(s, e, CAP); continue; }
       if (e.bossData && e.bossData.four) { if (e.fourImmediat) fourSeuil(s, e, CAP); continue; }
-      const c = e.alive && e.bossData && e.bossData.tourbillon && capNommee(e, CAP, e.bossData.tourbillon.contre);
+      const c = e.alive && !e.broken && e.d.ia === "Monster_W4_Serpent_00_AI.json" && capCle(e, CAP, "Skill05"); // Contre de couple
       if (c) attaqueEnnemie(s, e, c);
     }
     for (const x of enc.champ) if (x.alive && x.placeApresIncub && x.incub) x.av = x.incub.av + 0.01;
@@ -18354,7 +18394,7 @@ function runRencontre(s, CAP, limiteAV) {
   return { av: s.t, cycles: enc.cycle(Math.max(0.001, s.t)), vaincu: enc.finie, morts: enc.morts, ko, progres, points: enc.pointsVague.reduce((t, v) => t + (v || 0), 0) };
 }
 
-export { VARS_IA_MOTEUR, reservePC, Ennemi, Rencontre, runRencontre, definirGlobaux, dotPersoDe, PRIO_ULT, ultSoinRetenu };
+export { poserMalusEnnemi, dgtMalus, dfEff, U, VARS_IA_MOTEUR, reservePC, Ennemi, Rencontre, runRencontre, definirGlobaux, dotPersoDe, PRIO_ULT, ultSoinRetenu };
 
 
 /* ------------------------------------------------------------------------------------------
@@ -18482,7 +18522,7 @@ function poserMalusEnnemi(s, e, a, m) {
   }
 }
 /** Début du tour d'un allié : DoT et contrôles ennemis. Renvoie vrai si le tour est perdu (Gel). */
-const BLOQUANTS = new Set(["gel", "reve", "empris", "entrave", "fusion", "forteReverb", "indignation"]);
+const BLOQUANTS = new Set(["gel", "reve", "empris", "entrave", "fusion", "forteReverb", "indignation", "domine"]);
 /** Gel, Emprisonnement, Entrave et Forte réverbération portent DisableAction (GlobalModifier_Common_Specific.json) : pas d'ultime tant qu'ils durent. */
 export const allieBloque = (u) => !!u.malus && u.malus.some((m) => BLOQUANTS.has(m.type));
 

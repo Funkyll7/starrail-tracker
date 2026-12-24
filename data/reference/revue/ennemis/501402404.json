@@ -3,7 +3,7 @@
  "nom": "Le conducteur martyr",
  "groupe": "Apocalypse — saison actuelle 3022",
  "sous": "nœud 1",
- "maj": "2026-12-23",
+ "maj": "2026-12-24",
  "resume": "Le conducteur martyr : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -27,8 +27,10 @@
    "groupe": "Coups",
    "titre": "Mode stérilisation haute température",
    "jeu": "Entre dans l'état Lavage vapeur, ce qui augmente les DGT infligés par cette unité, et accorde un nombre défini de cumuls d'Antibactérien durable, ce qui réduit les DGT subis par cette unité. Une fois tous les cumuls d'Antibactérien durable supprimés, quitte l'état Lavage vapeur et subit des DGT massifs. Paramètres du jeu [0.3, 2, 0.44, 0.1, 4, 0.22] ; élément quantum ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "attaqueEnnemie : ATQ × 0.3 × DÉF/RÉS de l'allié ; énergie donnée 5 (valeur par défaut `|| 5`) par cible touchée. Écart : énergie 0 dans le jeu.",
-   "statut": "faux"
+   "sim": "DGT infligés +30 % et cumuls d'Antibactérien durable (2 en phase 1, 4 en phase 2 ; −44 % puis −22 % de DGT subis chacun) ; au dernier cumul retiré, 10 % des PV max perdus et fin de l'état.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501402402",
@@ -67,32 +69,40 @@
    "groupe": "Passifs et phases",
    "titre": "Révolte des autolaveuses",
    "jeu": "Au début de chaque phase, le Responsable du protocole invoque des renforts pour les deux camps. Chaque fois qu'un allié gagne 1 point de Panache, le Pommy en alliage allié accumule 1 charge. Une fois #1[i] charges cumulées, il peut utiliser son ATQ normale renforcée pour supprimer 1 cumul de l'effet Antibactérien durable du conducteur martyr et ignorer l'effet Faiblesse protégée pour réduire sa robustesse. Il ne peut exister au maximum que 1 Pommy en alliage allié, et ce dernier ne peut être ciblé par aucun des deux camps. Paramètres du jeu [80, 0, 0, 10] ; élément quantum ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Pommy allié à 110 de VIT : 80 Panaches gagnés lui donnent une frappe renforcée qui retire un cumul d'Antibactérien.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-501402409",
    "groupe": "Passifs et phases",
    "titre": "Eau de Javel innovante",
    "jeu": "Lorsque l'Escadron Aurora bénéficie de Champ de force Aurora, Le conducteur martyr obtient un effet d'immunité aux DGT du même type que celui du membre de l'Escadron Aurora correspondant, ainsi que l'effet Faiblesse protégée. Lorsqu'un membre de l'Escadron Aurora est éliminé par une cible alliée, Pommy en alliage obtient immédiatement 1 tour supplémentaire, durant lequel il peut utiliser son ATQ normale renforcée. Paramètres du jeu [1.2, 1.75, 1.2, 0.3, 0.6, 0.9] ; élément quantum ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Escadron Aurora : 2 membres en phase 1, 4 en phase 2 ; immunité du boss au type de chaque membre sous Champ de force et robustesse protégée.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501402411",
    "groupe": "Passifs et phases",
    "titre": "Capacité 501402411 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [0.5, 1, 1.5] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "DGT subis −50 % hors Rupture, +100 % en Rupture, action repoussée à au moins 150 % de la jauge ; points de compétence et énergie rendus à la Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501402415",
    "groupe": "Passifs et phases",
    "titre": "Capacité 501402415 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [40, 20, 4, 0.1] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Après 400 AV puis toutes les 200 AV : DGT subis +10 %, 4 couches au plus ; repart de zéro au changement de phase.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501402414",
@@ -107,17 +117,20 @@
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_W5_Pam_00_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP Monster_W5_Pam_00_AI_Phase1\nDECISION Decision01 | AIFlag Equal 1\n  SET AIFlag = 2\n  USE Skill01\nDECISION Decision02 | AIFlag Equal 2\n  IF mod:OneMore\n   THEN\n      SET AIFlag = 2\n      USE Skill01\n   ELSE\n      SET AIFlag = 3\n      USE Skill03\nDECISION Decision02 | AIFlag Equal 4\n  IF mod:OneMore\n   THEN\n      SET AIFlag = 4\n      USE Skill01\n   ELSE\n      SET AIFlag = 3\n      USE Skill02\nDECISION Decision01 | AIFlag Equal 3\n  SET AIFlag = 4\n  USE Skill01\nGROUP Monster_W5_Pam_00_AI_Phase2\nDECISION Decision01 | AIFlag Equal 1\n  SET AIFlag = 2\n  USE Skill04\nDECISION Decision02 | AIFlag Equal 2\n  IF mod:OneMore\n   THEN\n      SET AIFlag = 2\n      USE Skill01\n   ELSE\n      SET AIFlag = 3\n      USE Skill02\nDECISION Decision03 | AIFlag Equal 3\n  SET AIFlag = 4\n  USE Skill02\nDECISION Decision04 | AIFlag Equal 4\n  IF mod:OneMore\n   THEN\n      SET AIFlag = 4\n      USE Skill02\n   ELSE\n      SET AIFlag = 5\n      USE Skill05\nDECISION Decision05 | AIFlag Equal 5\n  SET AIFlag = 6\n  USE Skill06\nDECISION Decision07 | AIFlag Equal 7\n  SET AIFlag = 8\n  USE Skill04\nDECISION Decision06 | AIFlag Equal 6\n  IF mod:OneMore\n   THEN\n      SET AIFlag = 8\n      USE Skill01\n   ELSE\n      SET AIFlag = 7\n      USE Skill01",
-   "sim": "boss.json « ia » (ordre en hypothèse) : {\"1\": [\"Mode stérilisation haute température\", \"Cisailles de la rectification psychique\", \"Purge sans angle mort\"], \"2\": [\"Mode stérilisation haute température\", \"Cisailles de la rectification psychique\", \"Puissance du savon\", \"Préparation du service...\", \"Nettoyage saturé\"], \"source\": \"hypothèse : Lavage vapeur en 1re action de chaque phase, puis à chaque tour de rotation\"}",
-   "statut": "approche",
-   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+   "sim": "IA du jeu jouée pas à pas dans les deux phases ; la Rupture la ramène au début.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "boss-json",
    "groupe": "Particularités",
    "titre": "Mécaniques modélisées à la main (boss.json)",
    "jeu": "Lavage vapeur : DGT infligés +, cumuls d'Antibactérien durable (DGT subis −, robustesse figée) ; Pommy en alliage allié (1 charge par Panache gagné, 80 charges → ATQ renforcée qui retire 1 cumul) ; Escadron Aurora : immunité du même type que le membre, Faiblesse protégée.",
-   "sim": "Lavage vapeur, Antibactérien, Pommy (unité à 110 de VIT), Escadron Aurora, Faiblesse protégée et Puissance du savon (1.171.0). Reste : Révolte des autolaveuses.",
-   "statut": "approche"
+   "sim": "Mécaniques jouées avec les paramètres du jeu.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ]
 }

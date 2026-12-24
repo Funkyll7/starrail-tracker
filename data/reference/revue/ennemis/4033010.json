@@ -30,66 +30,70 @@
    "groupe": "Coups",
    "titre": "Effondrement corrompu",
    "jeu": "« Effondrement corrompu » — Inflige des DGT physiques à une cible désignée. Convertit une partie des PV perdus par la cible attaquée en Corrosion. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 1/3). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 3 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10 Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « Convertit une partie des PV perdus par la cible attaquée en Corrosion »"
+   "sim": "DGT physiques, puis Corrosion : SkillP01[1] des PV perdus",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403301002",
    "groupe": "Coups",
    "titre": "Déclin de la corruption",
    "jeu": "« Déclin de la corruption » — Inflige des DGT physiques successifs à un allié aléatoire. Convertit une partie des PV perdus par la cible attaquée en Corrosion. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [2,4, 4] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 2/3). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,4 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « Convertit une partie des PV perdus par la cible attaquée en Corrosion »"
+   "sim": "5 projectiles, jamais deux de suite sur la même cible, chacun params[0] et Corrosion",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403301003",
    "groupe": "Coups",
    "titre": "Absorption de souillures",
    "jeu": "« Absorption de souillures » — Absorbe l'état Corrosion de la cible. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Retire la Corrosion de tous ; une Souillure par cible absorbée, SkillP01[0] au plus",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403301004",
    "groupe": "Coups",
    "titre": "Déchéance",
    "jeu": "« Déchéance » — Entre dans l'état Dégénérescence sinistre. Utilise Déferlement de corrosion lors de la prochaine action. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Charge : une seule action par tour, puis Déferlement",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403301005",
    "groupe": "Coups",
    "titre": "Déferlement de corrosion",
    "jeu": "« Déferlement de corrosion » — Inflige des DGT physiques à toutes les cibles et convertit directement un pourcentage des PV max de toutes les cibles en Corrosion. Élément : physique. Cible (donnée du jeu) : tous. Paramètres du jeu : [4,5, 0,2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
-   "sim": "Jouée dans le cycle simulé (position 3/3). Touche chaque allié en vie : ATQ de l'ennemi × 4,5 sur chacun ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 15 Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « et convertit directement un pourcentage des PV max de toutes les cibles en Corrosion »"
+   "sim": "DGT à tous, puis chacun perd params[1] de ses PV max (1 PV au moins), récupérables comme Corrosion ; Souillure à 0",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403301006",
    "groupe": "Passifs et phases",
    "titre": "Passif — Contamination",
    "jeu": "« Contamination » — À chaque absorption de la Corrosion d'une cible, applique 1 cumul de Souillure au Démon corrodé de la Marée noire. Lorsque Souillure atteint un certain nombre de cumuls, le Démon corrodé de la Marée noire utilise Déchéance lors de sa prochaine action et supprime tous les cumuls de Souillure. Cible (donnée du jeu) : tous. Paramètres du jeu : [3, 0,5, 0,2, 0, 0,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "À params[0] Souillures, Déchéance à sa prochaine action ; part convertie params[1], récupération params[2], Renouveau params[4]",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403301007",
    "groupe": "Coups",
    "titre": "Absorption de souillures",
    "jeu": "« Absorption de souillures » — Échec de l'absorption de l'état Corrosion de la cible. La DÉF de cette unité est réduite. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,3, 1] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Sans Corrosion à absorber : DÉF −params[0] pendant params[1] tour",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

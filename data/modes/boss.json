@@ -272,7 +272,7 @@
   "simule": "oui (Barrière sur un allié : annule tous les DGT sauf DoT jusqu'à la prochaine attaque reçue)"
  },
  "Guide de la putréfaction": {
-  "simule": "non (Ombre : modèle du boss d'Ombre)",
+  "simule": "oui (moteur commun, fichiers du jeu)",
   "mecanique": "PV partagés avec les 2 Longs bras ; Rêve de mort : réduction des DGT initiaux et Protection de robustesse ; Bulle de désespoir (+ quand les persos perdent des PV) → Parfum de mort (VIT +, réduction levée) ; quand Parfum de mort se dissipe, Rupture directe. Surcharge (PV ≥ 1, Râle d'agonie : DGT et efficacité de Rupture réduits, coup fatal après N tours). Longs bras en Rupture : leur faiblesse s'ajoute à tous.",
   "aRelever": [
    "Réduction des DGT dans Rêve de mort",
@@ -285,25 +285,6 @@
   "aRelever": [
    "Nombre de cumuls d'Antibactérien et réduction par cumul"
   ],
-  "ia": {
-   "1": [
-    "Cisailles de la rectification psychique",
-    "Mode stérilisation haute température",
-    "Cisailles de la rectification psychique",
-    "Purge sans angle mort"
-   ],
-   "2": [
-    "Puissance du savon",
-    "Purge sans angle mort",
-    "Purge sans angle mort",
-    "Préparation du service...",
-    "Nettoyage saturé",
-    "Cisailles de la rectification psychique",
-    "Puissance du savon",
-    "Purge sans angle mort"
-   ],
-   "source": "jeu : Config/ConfigAI/Monster_W5_Pam_00_AI.json lu en entier (2 actions par tour) : phase 1, Skill01 Skill03 puis Skill01 Skill02 en boucle ; phase 2, Skill04 Skill02, puis en boucle Skill02 Skill05, Skill06 Skill01, Skill04 Skill02."
-  },
   "lavage": {
    "dgt": 0.3,
    "cumuls": {
@@ -316,11 +297,6 @@
    },
    "sortie": 0.1,
    "charges": 80,
-   "panache": {
-    "Purge sans angle mort": 3,
-    "Nettoyage saturé": 8,
-    "Puissance du savon": 2
-   },
    "pommy": {
     "vit": 110,
     "pv80": 13321,
@@ -449,11 +425,7 @@
      0.2,
      30
     ],
-    "ame": [
-     0.4,
-     60
-    ],
-    "source": "jeu : Monster_W2_ArgentiTotem_00_IF_SkillP01_Phase01 (302103202 Amour du destin fatal [0,2, 30, 0,4, 60]) : DamageByAttackProperty @AllTeammate, FormulaType ByMaxHP (PV max de la Lance), StanceValue 30 / 60 (Âme libérée), physique. Rupture éventuelle attribuée au dernier attaquant : approche."
+    "source": "jeu : Monster_W2_ArgentiTotem_00_IF_SkillP01_Phase01 (302103202 Amour du destin fatal [0,2, 30, 0,4, 60]) : DamageByAttackProperty @AllTeammate, FormulaType ByMaxHP (PV max de la Lance), StanceValue 30, physique ; les valeurs « Âme libérée » (0,4 et 60) dépendent de PowerFlag, jamais posé en _IF. Rupture éventuelle attribuée au dernier attaquant : approche."
    },
    "balayage": {
     "coups": 4,
@@ -464,6 +436,8 @@
     "phase1": 1,
     "phase2": 4,
     "dgt": 0.05,
+    "statue": 0.1,
+    "recup": 0.08,
     "source": "jeu : MMonster_W2_Argenti_IF_EX_PowerController (IFEX) : AllPowerFlag +1 au début, +3 en phase 2 ; Skill17 Âme libérée [0,05, 0,1] = MDF_LightPowerUp / MDF_DamageAddedRatio (Config_IF, ReadInfo) : statue renforcée tuée → DGT de toute l'équipe +5 %, cumulable."
    },
    "diademe": {
@@ -478,12 +452,9 @@
    },
    "ia": "Monster_W2_Argenti_00_AI_IF.json (tableau lu fichier par fichier : AIFlag / SAIFlag, OneMore ; Rupture : AIFlag = 1 et SAIFlag 2 ↔ 1 ; changement de phase : AIFlag = 1, SAIFlag = 3 ; SkillP02 [0,2] : première action à 20 % de la jauge)",
    "premiereAction": 0.2,
-   "nonSimule": [
-    "bonus de DGT du Chevalier quand il récupère des Âmes libérées (Skill16 [0,08], 1 tour) et des statues renforcées (+10 %)",
-    "bonus de DÉF de la Protection (valeur absente des fichiers)",
-    "bouclier de 10 % des PV max donné à l'équipe du JOUEUR (@AllLightTeam) pendant 2 tours par une statue du Bouclier vaincue (Imitation de désir insatiable)",
-    "effet du bouclier des statues sur leur robustesse (SetResilience, sens non établi)",
-    "BonusATQ d'AttackState"
+   "exclus": [
+    "bonus de DÉF de la Protection : aucune valeur dans les fichiers du jeu, donc nul",
+    "SetResilience des statues (valeurs A et D) : réaction visuelle aux coups"
    ]
   },
   "aRelever": [
@@ -500,14 +471,14 @@
    "source": "jeu : Config/ConfigAI/Monster_W5_Eater_00_AI.json (Skill01, puis Skill02 Festin sacrificiel sauf si une Dévoration est déjà en cours chez le Rejeton → Skill04 Banquet des bêtes)"
   },
   "devoration": {
-   "vol": 0.5,
+   "vol": 1,
    "plafond": 1000,
    "attaques": 6,
    "bonus": 0.5,
    "tours": 3,
-   "source": "jeu : Festin sacrificiel [0,5, 1, 1000, 6, 0,5] (vole 50 % de l'ATQ, plafond 1000, dissipé après 6 attaques reçues ou une Rupture) ; Rite de l'expiation [0,5, 3] : l'allié qui dissipe gagne 50 % de l'ATQ volée pendant 3 tours ; Régurgitation : chaque attaque reçue rend 1/6 de l'ATQ volée."
+   "source": "jeu : Festin sacrificiel [0,5, 1, 1000, 6, 0,5] (50 % des PV max bloqués, 100 % de l'ATQ de base volée, plafond 1000, dissipé après 6 attaques reçues ou une Rupture ; le Rejeton gagne 50 % d'ATQ) ; Rite de l'expiation [0,5, 3] : l'allié qui dissipe gagne 50 % de l'ATQ volée pendant 3 tours ; Régurgitation : chaque attaque reçue rend 1/6 de l'ATQ volée."
   },
-  "simule": "oui (ordre d'IA en hypothèse)"
+  "simule": "oui (moteur commun, fichiers du jeu)"
  },
  "Matriarche de la tempête de l'Essaim": {
   "ia": {
@@ -540,25 +511,6 @@
   },
   "simule": "oui"
  },
- "Mnémesprit d'ichor : Serpentes volans": {
-  "ia": {
-   "1": [
-    "Crachat de sang impur",
-    "Avertissement menaçant",
-    "Fouet de sang impur",
-    "Avertissement menaçant"
-   ],
-   "source": "jeu : Config/ConfigAI/Monster_W4_Serpent_00_AI.json (AIFlag 1→6 : Skill02, Skill03, Skill04, Skill01, Skill03, Skill04 ; Vortex = Skill04 joué à l'action suivant l'Avertissement)"
-  },
-  "tourbillon": {
-   "n": 5,
-   "vortex": 3.5,
-   "parCumul": 0.5,
-   "contre": "Contre de couple",
-   "source": "jeu : Avertissement menaçant [5] (5 cumuls de Tourbillon), Vortex [3,5, 0,5, …] (plus de cumuls = plus de DGT : +50 % d'ATQ par cumul, hypothèse), Contre de couple [1,5] à chaque attaque d'un allié (1 fois par allié et par tour), −1 cumul ; Rupture : tous les cumuls perdus. Corrosion (PV perdus non soignables) non simulée. DGT du Vortex = P1 + P2 × cumuls (expression 01 00 01 01 01 02 04 02 de Skill04 : Skill04_P1 + P2 × cumuls), confirmé par Monster_W4_Serpent_00_Ability."
-  },
-  "simule": "partiel (Corrosion non simulée)"
- },
  "Brasérosaure de la Troupe Chocmar": {
   "ia": {
    "1": [
@@ -573,6 +525,6 @@
    "seuil": 6,
    "source": "jeu : Monster_W3_Dinosaur_00_Ability. +1 Chauffage du four par attaque ou DoT subi (sauf en Rupture) ; à 6 (Skill03[0]), Allumage du four aussitôt et un délai entier avant la Grillade ; 6 de plus pendant la charge (Skill05[0]) : Accident de cuisine aussitôt, 30 % de ses PV max pour lui, 5 % pour chaque autre unité de son camp, DÉF −50 %. La Rupture remet tout à zéro."
   },
-  "simule": "oui (ordre des capacités en hypothèse)"
+  "simule": "oui"
  }
 }

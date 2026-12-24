@@ -11,10 +11,10 @@
    "groupe": "Statistiques",
    "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
    "jeu": "Rang : MinionLv2 (sbire). niveau 55 : PV 5 222, ATQ 143,1, DÉF 750, VIT 100, robustesse 20, RÉS aux effets 12 % | niveau 70 : PV 13 251, ATQ 435,8, DÉF 900, VIT 110, robustesse 20, RÉS aux effets 18 % | niveau 82 : PV 29 111, ATQ 563,4, DÉF 1 020, VIT 120, robustesse 20, RÉS aux effets 20 % | niveau 85 : PV 26 263, ATQ 425,3, DÉF 1 050, VIT 120, robustesse 20, RÉS aux effets 20 %. Faiblesses : physique, feu, quantique. RÉS élémentaires (hors faiblesses) : glace 40 %, foudre 20 %, vent 20 %, imaginaire 20 %. RÉS aux contrôles du jeu : {\"STAT_CTRL_Frozen\": 1}.",
-   "sim": "Le code lit directement ces valeurs (Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial) — battle.js class Ennemi (l.10399). Il n'utilise PAS la DÉF du fichier : il la recalcule avec le niveau (DÉF = 200 + 10 × niveau), ce qui redonne exactement la valeur du jeu pour tous les niveaux listés. Les DGT reçus sont multipliés par le calage global du mode (calage.json : chaos ×1,5 ; fiction ×1,25 ; arbitrage ×3), noté dans calage.json « ne devrait pas exister ».",
-   "statut": "approche",
-   "note": "les RÉS aux contrôles du jeu ne sont pas lues par le code",
-   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+   "sim": "Le code lit directement ces valeurs dans les données du jeu : PV, ATQ, VIT, robustesse, faiblesses, RÉS par type, RÉS aux effets et RÉS aux contrôles (DebuffResist)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ia",

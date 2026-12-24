@@ -21,10 +21,9 @@
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_DawnsEye_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : 扩散 (score 1) — AIFlag == 1 : utilise « Trois mille lieues sous les flammes » || 扩散 (score 1) — AIFlag == 3 : utilise « Souffle du Mois de l'Éterjournée » || 扩散 (score 1) — AIFlag == 8 : utilise « Splendeur, dessin des nuages célestes » || 扩散 (score 1) — AIFlag == 5 : utilise « Furie, incinération de l'aube et du crépuscule » || 小AOE (score 1) — AIFlag == 2 : si NON (modificateur « OneMore » présent (Caster)) : utilise « Feux atmosphériques » sinon utilise « Feux atmosphériques » || 扩散 (score 1) — AIFlag == 7 : utilise « Trois mille lieues sous les flammes » || 蓄力 (score 1) — AIFlag == 4 : si NON (modificateur « OneMore » présent (Caster)) : utilise « Splendeur, dessin des nuages célestes » sinon utilise « Souffle du Mois de l'Éterjournée » || 扩散 (score 1) — AIFlag == 1 : utilise « Foudre au loin » || 扩散 (score 1) — AIFlag == 3 : utilise « Lumières du Mois des Opportunités » || 扩散 (score 1) — AIFlag == 8 : utilise « Coup de tonnerre, tremblement des éléments » || 扩散 (score 1) — AIFlag == 5 : utilise « Colère, déchirement du ciel éternel » || 小AOE (score 1) — AIFlag == 2 : si NON (modificateur « OneMore » présent (Caster)) : utilise « Perce-tonnerre » sinon utilise « Perce-tonnerre » || … (7 autres décisions)",
    "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
-   "statut": "approche",
+   "statut": "exact",
    "source": "Config/ConfigAI/Monster_W4_DawnsEye_00_AI.json",
-   "maj": "2026-12-24",
-   "note": "Une variable de cette IA est aussi écrite par un événement que le moteur ne suit pas encore."
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401501101",

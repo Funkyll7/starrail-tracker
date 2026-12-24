@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_XP_Elite01_00_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : Phase_Flag, AIFlag). Règles : UseSkill01 (score 0.5) — (Phase_Flag == 1 ET AIFlag == 1) : utilise « Enfer de flammes » || UseSkill07 (score 0.5) — (Phase_Flag == 1 ET AIFlag == 2) : utilise « Fonte en fusion » || UseSkill05 (score 0.5) — (Phase_Flag == 2 ET AIFlag == 1) : utilise « Pluie de flammes purificatrices » || UseSkill08 (score 0.5) — (Phase_Flag == 2 ET AIFlag == 2) : si modificateur « OneMore » présent (Caster) : utilise « Pluie de flammes purificatrices » sinon utilise « Alerte à la bombe » || UseSkill09 (score 0.5) — (Phase_Flag == 2 ET AIFlag == 3) : utilise « Bombardement » || UseSkill07 (score 0.5) — (Phase_Flag == 2 ET AIFlag == 4) : utilise « Fonte en fusion »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_XP_Elite01_00_AI_IF.json"
+   "sim": "IA du jeu rejouée, avec Phase_Flag et AIFlag posés par la Folie et remis à 1 à la Rupture",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800302201",
@@ -58,29 +58,30 @@
    "groupe": "Coups",
    "titre": "Fonte en fusion",
    "jeu": "« Fonte en fusion » (Skill07, phase 1, recharge 1, délai initial 1) — Augmente l'ATQ de cette unité. Paramètres du jeu : [0.3].",
-   "sim": "« Augmente l'ATQ de cette unité. » → ATQ +30 % (1er paramètre), sans limite de durée",
-   "statut": "approche",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ATQ +params[0], 3 cumuls au plus, perdus à la Rupture",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800302205",
    "groupe": "Coups",
    "titre": "Alerte à la bombe",
    "jeu": "« Alerte à la bombe » (Skill08, phase 1, recharge 1, délai initial 1) — Commence à charger, et absorbe tous les états d'Embrasement dans la zone adverse. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Commence à charger, et absorbe tous les états d'Embrasement dans la zone adverse. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Retire les Embrasements qu'il a posés et compte leur nombre",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800302206",
    "groupe": "Coups",
    "titre": "Bombardement",
    "jeu": "« Bombardement » (Skill09, phase 1, recharge 1, délai initial 1) — Inflige des DGT de feu, et a de fortes chances d'appliquer Embrasement à toutes les cibles. Plus il y a d'Embrasements absorbés par cette attaque, plus elle infligera de DGT. Élément : feu. Cible : toute l'équipe. Paramètres du jeu : [3.5, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | NON appliqué : « Inflige des DGT de feu, et a de fortes chances d'appliquer Embrasement à toutes les cibles. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT de feu à tous : params[0] + params[1] par Embrasement absorbé, puis Embrasement à tous",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W3_Figure_02_AI_Solo.json. Séquence d'IA (AISkillSequence) : « Flagellation purificatrice » → « Réprimande des masses » → « Messagère porteuse de chaînes » → « Évangile de la cage » → « 300303005 » (en boucle). Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01 (score 1) — si (AIFlag = 1) : AIFlag := 2 ; utilise « Flagellation purificatrice » || UseSkill01 (score 1) — si (AIFlag = 2) : AIFlag := 3 ; utilise « Réprimande des masses » || UseSkill01 (score 1) — si (AIFlag = 3) : AIFlag := 4 ; utilise « Réprimande des masses » || UseSkill01 (score 1) — si (AIFlag = 4) : si lui-même a l'effet OneMore alors [AIFlag := 4 ; utilise « Réprimande des masses »] sinon [AIFlag := 5 ; utilise « Messagère porteuse de chaînes »] || UseSkill01 (score 1) — si (AIFlag = 5) : AIFlag := 6 ; utilise « Évangile de la cage » || UseSkill01 (score 1) — si (AIFlag = 6) : AIFlag := 1 ; utilise « Flagellation purificatrice » || UseSkill01 (score 1) — si (AIFlag = 7) : AIFlag := 6 ; utilise « Réprimande des masses » || UseSkill01 (score 1) — si (AIFlag = 10) : AIFlag := 1 ; utilise « Skill07 »",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste « sequence » du jeu, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Flagellation purificatrice » → « Réprimande des masses » → « Messagère porteuse de chaînes » → « Évangile de la cage ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "approche",
+   "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
+   "statut": "exact",
    "source": "Config/ConfigAI/Monster_W3_Figure_02_AI_Solo.json + data/modes/ennemis.json",
-   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300303001",

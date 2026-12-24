@@ -30,30 +30,30 @@
    "groupe": "Coups",
    "titre": "Rite de la métamorphose",
    "jeu": "« Rite de la métamorphose » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent en continu à une cible aléatoire, avec de fortes chances d'appliquer Faille du vent aux cibles touchées. Élément : vent. Cible : une cible. Paramètres du jeu : [1, 1, 3, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | « Inflige des DGT de vent en continu à une cible aléatoire, avec de fortes chances d'appliquer Faille du vent aux cibles touchées. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT de vent à une cible, puis Faille du vent (chance params[1], params[2] tours, params[3] par tour, 5 cumuls)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202303202",
    "groupe": "Coups",
    "titre": "Guidée par Vulturnus",
    "jeu": "« Guidée par Vulturnus » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent à une cible désignée et aux cibles adjacentes, avec de fortes chances de leur appliquer Faille du vent. Élément : vent. Cible : une cible et ses voisines. Paramètres du jeu : [1.5, 1, 3, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 1,5, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT de vent à une cible désignée et aux cibles adjacentes, avec de fortes chances de leur appliquer Faille du vent. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT de vent à la cible et à ses voisines, puis Faille du vent (chance params[1], params[2] tours, params[3] par tour)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202303203",
    "groupe": "Coups",
    "titre": "Épines arborescentes",
    "jeu": "« Épines arborescentes » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent à une cible désignée, avec de fortes chances d'appliquer Faille du vent aux cibles attaquées. Élément : vent. Cible : une cible. Paramètres du jeu : [3, 1, 3, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT de vent à une cible désignée, avec de fortes chances d'appliquer Faille du vent aux cibles attaquées. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT de vent à une cible, puis Faille du vent (chance params[1], params[2] tours, params[3] par tour)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202303204",

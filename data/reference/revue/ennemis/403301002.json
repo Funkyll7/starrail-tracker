@@ -30,70 +30,70 @@
    "groupe": "Coups",
    "titre": "Effondrement corrompu",
    "jeu": "« Effondrement corrompu » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à une cible désignée. Convertit une partie des PV perdus par la cible attaquée en Corrosion. Élément : physique. Cible : une cible. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Convertit une partie des PV perdus par la cible attaquée en Corrosion. » (effet non interprété (valeur ou portée ambiguë)) Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT physiques, puis Corrosion : SkillP01[1] des PV perdus",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403301002",
    "groupe": "Coups",
    "titre": "Déclin de la corruption",
    "jeu": "« Déclin de la corruption » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques successifs à un allié aléatoire. Convertit une partie des PV perdus par la cible attaquée en Corrosion. Élément : physique. Cible : une cible. Paramètres du jeu : [2.4, 4] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2,4, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Convertit une partie des PV perdus par la cible attaquée en Corrosion. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "5 projectiles, jamais deux de suite sur la même cible, chacun params[0] et Corrosion",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403301003",
    "groupe": "Passifs et phases",
    "titre": "Absorption de souillures",
    "jeu": "« Absorption de souillures » (Skill03, phase 1, recharge 1, délai initial 1) — Absorbe l'état Corrosion de la cible. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Absorbe l'état Corrosion de la cible. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Retire la Corrosion de tous ; une Souillure par cible absorbée, SkillP01[0] au plus",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403301004",
    "groupe": "Passifs et phases",
    "titre": "Déchéance",
    "jeu": "« Déchéance » (Skill04, phase 1, recharge 1, délai initial 1) — Entre dans l'état Dégénérescence sinistre. Utilise Déferlement de corrosion lors de la prochaine action. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre dans l'état Dégénérescence sinistre. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Déferlement de corrosion lors de la prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Charge : une seule action par tour, puis Déferlement",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403301005",
    "groupe": "Coups",
    "titre": "Déferlement de corrosion",
    "jeu": "« Déferlement de corrosion » (Skill05, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à toutes les cibles et convertit directement un pourcentage des PV max de toutes les cibles en Corrosion. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [4.5, 0.2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 4,5, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | NON appliqué : « Inflige des DGT physiques à toutes les cibles et convertit directement un pourcentage des PV max de toutes les cibles en Corrosion. » (effet non interprété (valeur ou portée ambiguë)) Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT à tous, puis chacun perd params[1] de ses PV max (1 PV au moins), récupérables comme Corrosion ; Souillure à 0",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403301006",
    "groupe": "Coups",
    "titre": "Contamination",
    "jeu": "« Contamination » (SkillP01, phase 1, recharge 1, délai initial 1) — À chaque absorption de la Corrosion d'une cible, applique 1 cumul de Souillure au Démon corrodé de la Marée noire. Lorsque Souillure atteint un certain nombre de cumuls, le Démon corrodé de la Marée noire utilise Déchéance lors de sa prochaine action et supprime tous les cumuls de Souillure. Paramètres du jeu : [3, 0.5, 0.2, 0, 0.5].",
-   "sim": "NON appliqué : « À chaque absorption de la Corrosion d'une cible, applique 1 cumul de Souillure au Démon corrodé de la Marée noire. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque Souillure atteint un certain nombre de cumuls, le Démon corrodé de la Marée noire utilise Déchéance lors de sa prochaine action et supprime tous les cumuls de Souillure. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "À params[0] Souillures, Déchéance à sa prochaine action ; part convertie params[1], récupération params[2], Renouveau params[4]",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403301007",
    "groupe": "Passifs et phases",
    "titre": "Absorption de souillures",
    "jeu": "« Absorption de souillures » (Skill06, recharge 1, délai initial 1) — Échec de l'absorption de l'état Corrosion de la cible. La DÉF de cette unité est réduite. Paramètres du jeu : [0.3, 1].",
-   "sim": "NON appliqué : « Échec de l'absorption de l'état Corrosion de la cible. » (effet non interprété (valeur ou portée ambiguë)) ; « La DÉF de cette unité est réduite. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Sans Corrosion à absorber : DÉF −params[0] pendant params[1] tour",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

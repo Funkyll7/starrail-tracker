@@ -138,10 +138,10 @@
    "groupe": "Coups",
    "titre": "Force irrésistible",
    "jeu": "« Force irrésistible » (SkillEX01, recharge 1, délai initial 1) — Les DGT subis par la Bourrasque glaciale de la désillusion, mère de la tromperie sont considérablement réduits. Cependant, après avoir subi une Rupture de faiblesse, son action est retardée, elle subit plus de DGT, et elle régénère les points de compétence et active les ultimes de tous les alliés. Paramètres du jeu : [0.5, 1, 1.5].",
-   "sim": "NON appliqué : « Les DGT subis par la Bourrasque glaciale de la désillusion, mère de la tromperie sont considérablement réduits. » (effet non interprété (valeur ou portée ambiguë)) ; « Cependant, après avoir subi une Rupture de faiblesse, son action est retardée, elle subit plus de DGT, et elle régénère les points de compétence et active les ultimes de tous les alliés. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT subis −50 % hors Rupture, +100 % en Rupture, action repoussée à au moins 150 % de la jauge ; points de compétence et énergie rendus à la Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-100501414",

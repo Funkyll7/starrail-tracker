@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_XP_Elite01_01_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : Monster_XP_Elite01_01_AIFlag, Phase_Flag). Règles : UseSkill01 (score 0.5) — Monster_XP_Elite01_01_AIFlag == 1 ET Phase_Flag == 1 : utilise « Lamentation glaciale » || UseSkill02 (score 1) — Monster_XP_Elite01_01_AIFlag == 2 ET Phase_Flag == 1 : utilise « Absorption du givre » || UseSkill03 (score 0.5) — Monster_XP_Elite01_01_AIFlag == 3 ET Phase_Flag == 2 : utilise « Pluie de l'Hiver éternel » || UseSkill01 (score 0.5) — Monster_XP_Elite01_01_AIFlag == 1 ET Phase_Flag == 2 : utilise « Lamentation glaciale »",
-   "sim": "Le fichier d'IA est lu mais ne tourne pas seul (2/40 tours jouables : variable posée par le jeu ou action supplémentaire « OneMore » non reproduite). Repli : ancienne boucle, les capacités à DGT de la liste, une par tour, dans l'ordre.",
-   "statut": "approche",
-   "note": "IA non rejouée : l'ordre réel des capacités peut différer.",
-   "source": "Config/ConfigAI/Monster_XP_Elite01_01_AI.json"
+   "sim": "IA du jeu rejouée : Phase_Flag posé par Skill02, remis à 1 avec AIFlag à la Rupture",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800301001",
@@ -40,10 +40,10 @@
    "groupe": "Passifs et phases",
    "titre": "Absorption du givre",
    "jeu": "« Absorption du givre » (Skill02, phase 1, recharge 1, délai initial 1) — Entre dans l'état Point de congélation. Pluie de l'Hiver éternel peut être utilisée lors des attaques suivantes. Paramètres du jeu : [0, 0, 120].",
-   "sim": "NON appliqué : « Entre dans l'état Point de congélation. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Entre en Point de congélation : les capacités renforcées sont utilisées jusqu'à la Rupture",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800301003",

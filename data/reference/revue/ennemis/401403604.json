@@ -3,7 +3,7 @@
  "nom": "Guide de la putréfaction",
  "groupe": "Apocalypse — saison actuelle 3022",
  "sous": "nœud 2",
- "maj": "2026-12-23",
+ "maj": "2026-12-24",
  "resume": "Guide de la putréfaction : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -91,49 +91,60 @@
    "groupe": "Passifs et phases",
    "titre": "Capacité 401403609 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [0.5, 1, 1.5] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "DGT subis −50 % hors Rupture, +100 % en Rupture, action repoussée à au moins 150 % de la jauge ; points de compétence et énergie rendus à la Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401403610",
    "groupe": "Passifs et phases",
    "titre": "Capacité 401403610 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Simple marque sans effet dans les fichiers du jeu : rien à appliquer",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401403611",
    "groupe": "Passifs et phases",
    "titre": "Capacité 401403611 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Simple marque sans effet dans les fichiers du jeu : rien à appliquer",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401403612",
    "groupe": "Passifs et phases",
    "titre": "Capacité 401403612 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [0.2, 0.05] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Niveau 4 : DGT subis −params[0], puis +params[1] par faiblesse, pour lui et ses Longs bras (WeaknessCount)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401403613",
    "groupe": "Passifs et phases",
    "titre": "Capacité 401403613 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [40, 20, 4, 0.1] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Après 400 AV puis toutes les 200 AV : DGT subis +10 %, 4 couches au plus ; repart de zéro au changement de phase.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401403614",
    "groupe": "Passifs et phases",
    "titre": "Combat à mort",
    "jeu": "Applique l'état Surcharge à toutes les cibles en combat. Réduit considérablement l'efficacité de Rupture de faiblesse et les DGT infligés par les cibles dans l'état Râle d'agonie. De plus, Si les cibles demeurent dans l'état Râle d'agonie pendant un certain nombre de tours consécutifs, elles subissent un coup fatal. Paramètres du jeu [2, 0.9, 0.5] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "PV négatifs (Surcharge) : DGT −90 %, efficacité de Rupture −50 %, coup fatal après deux tours d'affilée. Plancher des PV négatifs à 50 % : hypothèse.",
-   "statut": "approche",
-   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
+   "sim": "Surcharge : PV négatifs possibles ; en Râle d'agonie, DGT −params[1] et efficacité de Rupture −params[2] ; l'allié tombe après params[0] tours d'affilée",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401403615",
@@ -158,17 +169,20 @@
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_W4_Pollux_00_IF_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP Monster_W4_Pollux_00_IF_DecisionGroup_Phase1_Normal\nDECISION UseSkill01 | mod:OneMore\n  USE Skill01\nDECISION UseSkill03 | and(NOT mod:OneMore, AIFlag Equal 1)\n  SetDynamicValue {}\n  USE Skill03\nDECISION UseSkill02 | and(NOT mod:OneMore, AIFlag Equal 2)\n  SetDynamicValue {}\n  USE Skill02\nGROUP Monster_W4_Pollux_00_IF_DecisionGroup_Phase1_Strengthen\nDECISION UseSkill01 | mod:OneMore\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"CasterSummonedMinions\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByContainBehaviorFlag\", \"TargetType\n   THEN\n      IF AIFlagSkill04 Equal 0\n       THEN\n          SetDynamicValue {}\n          USE Skill04\n       ELSE\n          SetDynamicValue {}\n          USE Skill01\n   ELSE\n      SetDynamicValue {}\n      USE Skill01\nDECISION UseSkill03 | and(NOT mod:OneMore, AIFlag Equal 1)\n  SetDynamicValue {}\n  USE Skill03\nDECISION UseSkill02 | and(NOT mod:OneMore, AIFlag Equal 2)\n  SetDynamicValue {}\n  USE Skill02\nGROUP Monster_W4_Pollux_00_IF_DecisionGroup_Phase2_Normal\nDECISION UseSkill01 | mod:OneMore\n  USE Skill01\nDECISION UseSkill03 | and(NOT mod:OneMore, AIFlag Equal 1)\n  SetDynamicValue {}\n  USE Skill03\nDECISION UseSkill02 | and(NOT mod:OneMore, AIFlag Equal 2)\n  SetDynamicValue {}\n  USE Skill02\nGROUP Monster_W4_Pollux_00_IF_DecisionGroup_Phase2_Strengthen\nDECISION UseSkill06 | AIFlag Equal 3\n  IF mod:MMonster_W4_Pollux_00_IF_UltraReadyMark\n   THEN\n      SetDynamicValue {}\n      USE Skill01\n   ELSE\n      SetDynamicValue {}\n      USE Skill06\nDECISION UseSkill01 | mod:OneMore\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"CasterSummonedMinions\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByContainBehaviorFlag\", \"TargetType\n   THEN\n      IF AIFlagSkill04 Equal 0\n       THEN\n          SetDynamicValue {}\n          USE Skill04\n       ELSE\n          SetDynamicValue {}\n          USE Skill01\n   ELSE\n      SetDynamicValue {}\n      USE Skill01",
-   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
-   "statut": "faux",
-   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+   "sim": "IA du jeu rejouée : deux capacités par tour, drapeaux de phase, Parfum de mort et marque UltraReadyMark compris",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "boss-json",
    "groupe": "Particularités",
    "titre": "Mécaniques modélisées à la main (boss.json)",
    "jeu": "PV partagés avec les 2 Longs bras ; Rêve de mort : réduction des DGT initiaux et Protection de robustesse ; Bulle de désespoir (+ quand les persos perdent des PV) → Parfum de mort (VIT +, réduction levée) ; quand Parfum de mort se dissipe, Rupture directe. Surcharge (PV ≥ 1, Râle d'agonie : DGT et efficacité de Rupture réduits, coup fatal après N tours). Longs bras en Rupture : leur faiblesse s'ajoute à tous.",
-   "sim": "Champs boss.json : simule. simule = non (Ombre : modèle du boss d'Ombre)",
-   "statut": "absent"
+   "sim": "Boss joué par le moteur commun d'après les fichiers du jeu (PV partagés, Bulle de désespoir, Parfum de mort, Surcharge)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ]
 }

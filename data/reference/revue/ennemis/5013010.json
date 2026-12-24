@@ -69,18 +69,20 @@
    "groupe": "Coups",
    "titre": "Hyper hype",
    "jeu": "« Hyper hype » — Si cette unité n'est pas dans l'état Fanfare, augmente la VIT des cibles de son équipe (à l'exception de son unité). Si cette unité est dans l'état Fanfare, inflige des DGT imaginaires aux cibles de son équipe (à l'exception de cette unité) avec des chances d'appliquer l'état Extase, et accorde du Panache aux alliés. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,5, 0,5, 2, 1, 1, 0,1, 120, 10] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Hors Fanfare : VIT +params[0] de ses alliés pendant params[4] tour, et attaque du Rockeur au début de leur tour. En Fanfare : params[5] des PV max et params[6] de robustesse à chacun, Extase (chance params[1], params[2] cibles), Panache +params[7]",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-501301006",
    "groupe": "Passifs et phases",
    "titre": "Passif — Maniaphonie",
    "jeu": "« Maniaphonie » — Lorsque le Moment d'Aha est activé, cette unité obtient l'état « Fanfare », ce qui rend les effets de « Hyper hype ! » encore plus comiques. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "État Fanfare au Moment d'Aha, retiré par Hyper hype",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

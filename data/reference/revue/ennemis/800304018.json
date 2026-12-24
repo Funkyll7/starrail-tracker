@@ -3,7 +3,7 @@
  "nom": "Ombre en décomposition",
  "groupe": "Fiction pure — Affaire fictive",
  "sous": "Apparaît dans : Fiction pure « Récit subjectif » ; Fiction pure « Collection épique » ; Fiction pure « Affaire fictive ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "élite (niveaux 65) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_XP_Elite02_01_AI.json). 7 capacités. Bilan de la fiche : 3 exact, 3 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_XP_Elite02_01_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : Monster_XP_Elite02_01_AIFlag, Monster_XP_Elite02_01_AIFlag_02). Règles : Decision01 (score 0.5) — Monster_XP_Elite02_01_AIFlag == 0 : utilise « Skill01 » || Decision01 (score 0.5) — Monster_XP_Elite02_01_AIFlag == 1 : utilise « Pointes dorées éphémères » || Decision02 (score 0.5) — Monster_XP_Elite02_01_AIFlag == 2 : utilise « Pointes dorées éphémères » || Decision03 (score 0.5) — Monster_XP_Elite02_01_AIFlag == 3 : utilise « Châtiment éphémère » || Decision04 (score 0.5) — Monster_XP_Elite02_01_AIFlag == 4 : utilise « Reliure de l'âge d'or » || Decision05 (score 0.5) — Monster_XP_Elite02_01_AIFlag == 5 : si EnergyLayer == 0 : utilise « Libération de l'âge d'or » sinon utilise « Libération de l'âge d'or » || Decision06 (score 0.5) — Monster_XP_Elite02_01_AIFlag == 6 : utilise « Châtiment éphémère » || Decision07 (score 0.5) — Monster_XP_Elite02_01_AIFlag == 7 : si modificateur « Monster_XP_Elite02_01_Battle_02 » présent (Caster) : si modificateur « Monster_XP_Elite02_01_Accelerate » présent (Caster) : si condition « ByCompareModifierValue » (non évaluée) : utilise « Pointes dorées éphémères » sinon si condition « ByCompareModifierValue » (non évaluée) : si Monster_XP_Elite02_01_AIFlag_02 == 0 : utilise « Châtiment éphémère » sinon utilise « Pointes dorées éphémères » sinon utilise « Libération de l'âge d'or » sinon utilise « Pointes dorées éphémères » sinon utilise « Skill01 »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_XP_Elite02_01_AI.json"
+   "sim": "IA du jeu rejouée : chaque compteur écrit par une capacité ou par la Rupture est suivi (Config/ConfigAI)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-800304001",
@@ -57,30 +57,30 @@
    "groupe": "Passifs et phases",
    "titre": "Reliure de l'âge d'or",
    "jeu": "« Reliure de l'âge d'or » (Skill05, phase 1, recharge 1, délai initial 1) — Entre en état de charge et bénéficie de 9 cumuls de Jauge de Réminiscence. Lance Libération de l'âge d'or lors de la prochaine action. Chaque fois que cette unité est attaquée, elle perd 1 cumul de Jauge de Réminiscence. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre en état de charge et bénéficie de 9 cumuls de Jauge de Réminiscence. » (effet non interprété (valeur ou portée ambiguë)) ; « Chaque fois que cette unité est attaquée, elle perd 1 cumul de Jauge de Réminiscence. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Une seule action par tour ; 9 crans de Jauge de Réminiscence, un de moins par attaque subie, 0 à la Rupture",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800304005",
    "groupe": "Coups",
    "titre": "Libération de l'âge d'or",
    "jeu": "« Libération de l'âge d'or » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires successifs mineurs à une cible aléatoire. Le nombre d'attaques est égal au nombre de cumuls restants de « Jauge de Réminiscence ». S'il n'en reste plus, cette capacité échoue. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [2.25] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 2,3, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Le nombre d'attaques est égal au nombre de cumuls restants de « Jauge de Réminiscence ». » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Un coup de params[0] sur une cible aléatoire par cran restant ; sans cran, la capacité échoue",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-800304006",
    "groupe": "Passifs et phases",
    "titre": "Voile éphémère",
    "jeu": "« Voile éphémère » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Réduit légèrement les DGT d'ATQ normale, de compétence, d'ultime et d'ATQ de suivi subis par cette unité, et a une faible chance d'infliger l'effet Emprisonnement à la cible attaquée par l'Ombre en décomposition. Paramètres du jeu : [0.1, 0.2, 0.5].",
-   "sim": "« Réduit légèrement les DGT d'ATQ normale, de compétence, d'ultime et d'ATQ de suivi subis par cette unité, et a une faible chance d'infliger l'effet Emprisonnement à la cible attaquée par l'Ombre en décomposition. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT d'ATQ normale, compétence, ultime et suivi subis −params[0] ; Emprisonnement (chance params[1], retard params[2], 1 tour) sur une cible touchée qui ne l'a pas déjà",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-800304007",

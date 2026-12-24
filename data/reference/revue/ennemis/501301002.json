@@ -30,30 +30,30 @@
    "groupe": "Coups",
    "titre": "Balayage gauche !",
    "jeu": "« Balayage gauche ! » — Utilise une attaque de balayage qui touche 3 cibles alliées consécutives en partant de la cible alliée la plus à gauche, et inflige des DGT imaginaires mineurs. Élément : imaginaire. Cible (donnée du jeu) : autre. Paramètres du jeu : [2,8] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 1/3). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,8 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (imaginaire) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "faux",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "le jeu touche 3 cibles consécutives (balayage depuis la gauche ou la droite) ; le code frappe UNE cible tirée selon l'aggro ; effets du texte non simulés : « et inflige des DGT imaginaires mineurs »"
+   "sim": "3 cibles à partir de la gauche, chacune params[0]",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501301002",
    "groupe": "Coups",
    "titre": "Balayage droit !",
    "jeu": "« Balayage droit ! » — Utilise une attaque de balayage qui touche 3 cibles consécutives en partant de la cible la plus à droite, et inflige des DGT imaginaires mineurs. Élément : imaginaire. Cible (donnée du jeu) : autre. Paramètres du jeu : [2,8] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 2/3). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,8 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (imaginaire) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "faux",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "le jeu touche 3 cibles consécutives (balayage depuis la gauche ou la droite) ; le code frappe UNE cible tirée selon l'aggro ; effets du texte non simulés : « et inflige des DGT imaginaires mineurs »"
+   "sim": "3 cibles à partir de la droite, chacune params[0]",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501301003",
    "groupe": "Coups",
    "titre": "Répétitions",
    "jeu": "« Répétitions » — Entre en état de charge et utilise Tout casser ! lors de la prochaine action. Lorsque le Moment d'Aha se déclenche, dissipe immédiatement l'état de charge, accorde du Panache aux alliés et augmente les DGT subis. Cible (donnée du jeu) : autre. Paramètres du jeu : [6, 10, 0,4, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans DGT (tour de préparation). Le code passe directement aux capacités à DGT : le tour de charge n'existe pas.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "le tour passé à se préparer n'est pas simulé : l'ennemi attaque plus souvent que dans le jeu"
+   "sim": "Charge : une seule action par tour, puis Tout casser. Au Moment d'Aha, charge annulée (sauf contrôle) : Panache +params[1], DGT subis +params[2] pendant params[3] tours",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501301004",
@@ -69,18 +69,20 @@
    "groupe": "Coups",
    "titre": "Hyper hype",
    "jeu": "« Hyper hype » — Si cette unité n'est pas dans l'état Fanfare, augmente la VIT des cibles de son équipe (à l'exception de son unité). Si cette unité est dans l'état Fanfare, inflige des DGT imaginaires aux cibles de son équipe (à l'exception de cette unité) avec des chances d'appliquer l'état Extase, et accorde du Panache aux alliés. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,5, 0,5, 2, 1, 1, 0,1, 120, 10] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Hors Fanfare : VIT +params[0] de ses alliés pendant params[4] tour, et attaque du Rockeur au début de leur tour. En Fanfare : params[5] des PV max et params[6] de robustesse à chacun, Extase (chance params[1], params[2] cibles), Panache +params[7]",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-501301006",
    "groupe": "Passifs et phases",
    "titre": "Passif — Maniaphonie",
    "jeu": "« Maniaphonie » — Lorsque le Moment d'Aha est activé, cette unité obtient l'état « Fanfare », ce qui rend les effets de « Hyper hype ! » encore plus comiques. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "État Fanfare au Moment d'Aha, retiré par Hyper hype",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

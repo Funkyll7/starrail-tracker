@@ -11,16 +11,20 @@
    "groupe": "Statistiques",
    "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
    "jeu": "Niv. 95 (5034010@95.3.349) : PV 6284840, ATQ 688.1, DÉF 1150, VIT 237.6, robustesse 360, faiblesses ice, quantum, imag, RÉS élémentaires {\"phys\": 0.2, \"fire\": 0.2, \"light\": 0.2, \"wind\": 0.2}, RÉS effets 40 %, RÉS contrôles {\"STAT_CTRL\": 1}. 2 phase(s) d'après PhaseList.",
-   "sim": "Lues telles quelles dans ennemis.json (classe Ennemi, battle.js ~10399) ; PV × calage par mode (calage.json) ; PV de phase 2 ×2 (boss.json).",
-   "statut": "approche"
+   "sim": "PV, ATQ, robustesse, faiblesses et RÉS du jeu ; phase 2 : PV max × 2 (PassiveSkill01[5]). Phase 1 : VIT 0 (Monster_W5_Fallen_00_Stop), il ne joue pas.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-503401001",
    "groupe": "Coups",
    "titre": "Marque de la prédation",
    "jeu": "Inflige des DGT quantiques mineurs à un personnage cible désigné, et lui applique 1 cumul de Décomposition de la divinité déchue. Paramètres du jeu [5] ; élément quantum ; cible autre ; phases [2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 5 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT 500 % de l'ATQ à une cible tirée selon la menace (l'IA ne désigne personne), +1 cumul de Décomposition de la divinité déchue (3 cumuls : assimilation de 2 actions), +1 Œil.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-503401002",
@@ -37,66 +41,80 @@
    "groupe": "Passifs et phases",
    "titre": "Macroécosystème",
    "jeu": "Dévore le Germe de la bête déchaînée pour augmenter les DGT infligés par cette unité et restaurer ses PV. Paramètres du jeu [0.1, 2, 0.04, 5] ; élément aucun ; cible autre ; phases [2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Dévore tous les Germes de Lysisgénèse, sans la perte de 2 % des PV ; pour chacun, DGT +10 % (2 tours, 5 cumuls au plus) et soin de 4 % des PV max ; +1 Œil.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-503401004",
    "groupe": "Coups",
    "titre": "Tous sont en moi",
    "jeu": "Inflige des DGT quantiques massifs à toutes les cibles avec de fortes chances de leur appliquer Dévoration d'essence. Paramètres du jeu [5, 0.1] ; élément quantum ; cible tous ; phases [2] ; énergie donnée par coup touché (SPHitBase) 20.",
-   "sim": "attaqueEnnemie : ATQ × 5 × DÉF/RÉS de l'allié ; énergie donnée 20 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT 500 % de l'ATQ à toutes les cibles et Dévoration d'essence (10 % des PV max bloqués par cumul, 5 au plus) ; Yeux remis à 0, IA remise à 1.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-503401005",
    "groupe": "Passifs et phases",
    "titre": "Réponse collective au stress",
    "jeu": "Lorsque cette unité est attaquée pendant la cérémonie, avance l'action de tous les Germes de la bête déchaînée, et Sang de la déchéance divine n'est pas affecté par les effets d'avance d'action. Paramètres du jeu [0.08, 0.7, 0.65, 0.75, 0.35, 2, 0.3, 0.1, 0.05, 66] ; élément aucun ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Phase 1 : chaque attaque d'un personnage avance tous les Germes de 8 % et désigne l'assaillant ; à 70 % des PV, barrière de 65 % des PV max (plancher 30 %), DGT hors comidégâts −75 %, Déséquilibre homéostasique VIT 66 (5 % + 10 % par Germe éliminé), 35 % des PV max perdus à la dissipation, Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-503401006",
    "groupe": "Passifs et phases",
    "titre": "Mille facettes de l'œil de la bête",
    "jeu": "Obtient 1 Œil de la Voracité après chaque action. À la fin du tour, si le nombre d'Yeux de la Voracité atteint un certain seuil, utilise immédiatement Tous sont en moi. Lors de l'obtention de Barrière hémato-encéphalique, la VIT augmente considérablement. Paramètres du jeu [0.7, 0.65, 0.75, 0.35, 1, 0.5, 0.3, 0.05, 0.025, 40] ; élément aucun ; cible autre ; phases [2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Phase 2 : lui et Lysisgénèse agissent aussitôt, « Tous sont en moi » insérée (annulée par la Rupture ou un contrôle), puis à chaque fin de tour avec 6 Yeux ; barrière avec VIT +50 %, Déséquilibre VIT 40 (2,5 % + 5 % par Germe), action retardée de 100 % à la dissipation.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-503401007",
    "groupe": "Passifs et phases",
    "titre": "Rêve d'embryons",
    "jeu": "Ajoute Lysisgénèse à l'ordre d'action. Chaque fois que Lysisgénèse agit, invoque un Germe de la bête déchaînée. Lorsque Sang de la déchéance divine est sur le champ de bataille, les attaques du Germe de la bête déchaînée appliquent également Décomposition de la divinité déchue et Dévoration d'essence. Lorsque le Germe de la bête déchaînée est éliminé, les PV de Sang de la déchéance divine diminuent. Lorsqu'il est attaqué, force le Germe de la bête déchaînée à concentrer ses attaques sur le personnage assaillant. Lorsque tous les personnages cibles sont dans l'état Illusion fantôme, le combat est perdu. Paramètres du jeu [3, 2, 3, 0.02] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Lysisgénèse (VIT 100, première action immédiate) invoque 2 Germes par action à moins de 6 unités, délai entier en phase 1, moitié en phase 2. 3 cumuls de Décomposition : le personnage et ses invocations se retirent, un Germe allié à PV pleins joue 2 fois à sa place, puis le personnage revient (aussi après un coup fatal). Plus aucun personnage non assimilé : combat perdu. Germe éliminé : −2 % des PV max de Yabuli.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-503401008",
    "groupe": "Passifs et phases",
    "titre": "Barrière hémato-encéphalique",
    "jeu": "Lorsque les PV tombent en dessous d'une certaine valeur, cette unité obtient Barrière hémato-encéphalique, la robustesse ne peut plus être réduite et tous les DGT subis sont considérablement réduits. L'efficacité des comidégâts pour dissiper la Barrière hémato-encéphalique augmente considérablement. Lors de l'obtention de Barrière hémato-encéphalique, ajoute Déséquilibre homéostasique à la barre d'action. Éliminer un Germe de la bête déchaînée augmente la charge de Déséquilibre homéostasique. Lorsque Déséquilibre homéostasique agit, inflige des DGT à la Barrière hémato-encéphalique en fonction de la charge accumulée. Lorsque la Barrière hémato-encéphalique est dissipée, cette unité subit une quantité massive de DGT. Paramètres du jeu [0.3, 0.2, 0.98, 1] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "La robustesse ne baisse plus pendant la barrière (Monster_Common_WeakControl, MuteBreak). Les quatre paramètres ne servent qu'à la réduction flottante de la variante d'histoire 5034011 (Monster_W5_Fallen_00_Main) : sans effet ici.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ia",
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_W5_Fallen_00_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nDECISION Decision01 | and(AIFlag Equal 1, ByCompareMonsterPhase{\"CompareType\": \"Equal\", \"CompareValue\": 1})\n  USE Skill05\nDECISION Decision01 | and(AIFlag Equal 1, ByCompareMonsterPhase{\"CompareType\": \"GreaterEqual\", \"CompareValue\": 2})\n  SET AIFlag = 2\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllLightTeam\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByIsContainModifier\", \"TargetType\": {\"$type\"\n   THEN\n      USE Skill01\n   ELSE\n      USE Skill02\nDECISION Decision01 | and(AIFlag Equal 2, ByCompareMonsterPhase{\"CompareType\": \"GreaterEqual\", \"CompareValue\": 2})\n  SET AIFlag = 3\n  USE Skill02\nDECISION Decision01 | and(AIFlag Equal 3, ByCompareMonsterPhase{\"CompareType\": \"GreaterEqual\", \"CompareValue\": 2})\n  SET AIFlag = 1\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllDarkTeam\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByIsContainModifier\", \"TargetType\": {\"$type\":\n   THEN\n      USE Skill03\n   ELSE\n      IF mod:OneMore\n       THEN\n          USE Skill02\n       ELSE\n          IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllLightTeam\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByIsContainModifier\", \"TargetType\": {\"$type\"\n           THEN\n              USE Skill01\n           ELSE\n              USE Skill02\nDECISION Decision01 | and(AIFlag Equal 4, ByCompareMonsterPhase{\"CompareType\": \"GreaterEqual\", \"CompareValue\": 2})\n  SET AIFlag = 1\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllLightTeam\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByIsContainModifier\", \"TargetType\": {\"$type\"\n   THEN\n      USE Skill01\n   ELSE\n      USE Skill02\nDECISION Decision01 | and(AIFlag Equal 5, ByCompareMonsterPhase{\"CompareType\": \"GreaterEqual\", \"CompareValue\": 2})\n  SET AIFlag = 1\n  USE Skill04\n",
-   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
-   "statut": "faux",
-   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+   "sim": "IA du jeu en phase 2 : Marque de la prédation, Hurlement de la faim, puis Macroécosystème s'il reste des Germes (sinon Hurlement ou Marque) ; 2 actions par tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ordre-phase2",
    "groupe": "Comportement",
    "titre": "Ordre des coups phase 2",
    "jeu": "IA : (Marque de la prédation + Hurlement de la faim), Hurlement, (Macroécosystème + Hurlement + Marque + Hurlement), (Marque + Hurlement) ; Tous sont en moi dès que les Yeux de la Voracité atteignent le seuil.",
-   "sim": "Cycle générique Marque (DGT 500 % sur un perso), Hurlement 180 %, Tous sont en moi 500 % sans condition d'Yeux de la Voracité.",
-   "statut": "faux",
-   "note": "Source : Monster_W5_Fallen_00_AI.json."
+   "sim": "« Tous sont en moi » à l'entrée, puis la séquence du fichier d'IA, et de nouveau « Tous sont en moi » à 6 Yeux de la Voracité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ]
 }

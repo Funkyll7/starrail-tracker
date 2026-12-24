@@ -48,10 +48,10 @@
    "groupe": "Passifs et phases",
    "titre": "Dysfonctionnement du circuit",
    "jeu": "« Dysfonctionnement du circuit » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Lorsqu'une cible subit un coup fatal, accorde du Panache. Élément : quantique. Cible : une cible. Paramètres du jeu : [5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 5, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Lorsqu'une cible subit un coup fatal, accorde du Panache. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "À sa mort, l'équipe gagne 5 Panaches.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

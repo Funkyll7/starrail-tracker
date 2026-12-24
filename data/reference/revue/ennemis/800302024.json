@@ -3,7 +3,7 @@
  "nom": "Brasier tombé du ciel",
  "groupe": "Mémoire du chaos — Loin de chez soi",
  "sous": "Apparaît dans : Mémoire du chaos « Loin de chez soi ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "élite (niveau 95) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_XP_Elite01_00_AI.json). 4 capacités. Bilan de la fiche : 4 exact, 0 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -38,10 +38,10 @@
    "groupe": "Passifs et phases",
    "titre": "Absorption flamboyante",
    "jeu": "« Absorption flamboyante » (Skill03, phase 1, recharge 1, délai initial 1) — Entre dans l'état Combustion spontanée. Pluie de flammes purificatrices peut être utilisée lors des attaques suivantes. Paramètres du jeu : [0, 0, 60, 0].",
-   "sim": "NON appliqué : « Entre dans l'état Combustion spontanée. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Entre en Combustion spontanée : Skill05 et Skill07 remplacent Skill01 jusqu'à la Rupture",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800302003",
@@ -57,10 +57,10 @@
    "groupe": "Coups",
    "titre": "Fusion liquide",
    "jeu": "« Fusion liquide » (Skill07, phase 1, recharge 1, délai initial 1) — Augmente l'ATQ. Ce bonus est dissipé en cas de Rupture de faiblesse. Paramètres du jeu : [0.3].",
-   "sim": "« Augmente l'ATQ. » → ATQ +30 % (1er paramètre), sans limite de durée, dissipé à la Rupture | NON appliqué : « Ce bonus est dissipé en cas de Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ATQ +params[0], 3 cumuls au plus, perdus à la Rupture",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

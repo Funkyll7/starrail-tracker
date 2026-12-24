@@ -20,30 +20,30 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W2_Beast02_01_AI.json. Séquence d'IA (AISkillSequence) : « Frappe simienne » → « Frappe simienne » (en boucle). Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01 (score 0.5) — si AIFlag = 1 : utilise « Soda en édition limitée » || UseSkill05 (score 0.5) — si (AIFlag = 2) : si nombre d'unités (son équipe) ≤ 3 alors [utilise « Félicitâme à gogo »] sinon [utilise « Soda en édition limitée »] || UseSkill02 (score 0.5) — si AIFlag = 3 : utilise « Soda en édition limitée » || UseSkill03 (score 0.5) — si AIFlag = 4 : utilise « Fontaine de célébration » || UseSkill04 (score 0.5) — si (AIFlag = 5) : AIFlag := 1 ; utilise « Boissons à volonté » || UseSkill05 (score 0.5) — si (AIFlag = 6) : si nombre d'unités (son équipe) ≤ 3 alors [AIFlag := 4 ; utilise « Félicitâme à gogo »] sinon [AIFlag := 4 ; utilise « Soda en édition limitée »]",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste « sequence » du jeu, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Frappe simienne » → « Frappe simienne ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "approche",
-   "source": "Config/ConfigAI/Monster_W2_Beast02_01_AI.json + data/modes/ennemis.json",
-   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+   "sim": "IA du jeu rejouée : chaque compteur écrit par une capacité ou par la Rupture est suivi (Config/ConfigAI)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300302001",
    "groupe": "Coups",
    "titre": "Soda en édition limitée",
    "jeu": "« Soda en édition limitée » — Inflige des DGT de glace à une cible unique. Si la cible a un bouclier, elle inflige en plus des DGT de glace à cette unité avec de fortes chances de réduire sa DÉF. Élément : glace. Cible (donnée du jeu) : unique. Paramètres du jeu : [3,8, 0,08, 1,5, 0,2, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "params[0] ; une cible sous bouclier renvoie la boule : params[1] des PV max de l'ennemi et DÉF −params[3] (chance params[2], params[4] tours)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300302002",
    "groupe": "Coups",
    "titre": "Boissons à volonté",
    "jeu": "« Boissons à volonté » — Inflige 4 frappes de DGT de glace à une cible unique aléatoire. Si la cible a un bouclier, elle s'inflige en plus des DGT de glace avec de fortes chances de réduire sa DÉF. Élément : glace. Cible (donnée du jeu) : unique. Paramètres du jeu : [3,6, 0,08, 1,5, 0,2, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "4 boules, la première sur la cible, les autres au hasard ; chaque boule renvoyée par un bouclier le blesse comme Skill01",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300302003",
@@ -60,10 +60,10 @@
    "groupe": "Coups",
    "titre": "Fontaine de célébration",
    "jeu": "« Fontaine de célébration » — Entre en état de charge et gagne Protection de robustesse. Utilise Boissons à volonté lors de la prochaine action. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "Robustesse et faiblesses protégées jusqu'à Boissons à volonté ; plus d'action ce tour-ci",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

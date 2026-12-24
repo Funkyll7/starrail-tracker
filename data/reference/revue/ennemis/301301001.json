@@ -39,10 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Pluie de réprimandes",
    "jeu": "« Pluie de réprimandes » (Skill04, phase 1, recharge 1, délai initial 1) — Gagne 3 cumuls de Brasier obscur. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Gagne 3 cumuls de Brasier obscur. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "3 cumuls de Brasier obscur (5 au plus, perdus à la Rupture)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-301301003",
@@ -68,10 +68,10 @@
    "groupe": "Passifs et phases",
    "titre": "Enveloppe désincarnée",
    "jeu": "« Enveloppe désincarnée » (SkillP01, phase 1, recharge 1, délai initial 1) — Entre dans l'état Sauvegarde. Réduit les DGT subis lorsque cette unité ne souffre pas de Rupture de faiblesse. Si l'unité subit une Rupture de faiblesse, son action est encore retardée et les DGT qu'elle subit augmentent. Paramètres du jeu : [0.6, 0.75, 0.5].",
-   "sim": "NON appliqué : « Entre dans l'état Sauvegarde. » (effet non interprété (valeur ou portée ambiguë)) ; « Réduit les DGT subis lorsque cette unité ne souffre pas de Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë)) ; « Si l'unité subit une Rupture de faiblesse, son action est encore retardée et les DGT qu'elle subit augmentent. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Hors Rupture : DGT subis −params[0]. À la Rupture : action retardée de params[1] en plus et DGT subis +params[2] jusqu'à la fin de la Rupture",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

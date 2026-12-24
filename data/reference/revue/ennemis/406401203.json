@@ -3,7 +3,7 @@
  "nom": "Juge du gouffre des égarés",
  "groupe": "Ombre apocalyptique — Domination de l'oubli",
  "sous": "Apparaît dans : Ombre apocalyptique « Tempête de l'oubli » ; Ombre apocalyptique « Domination de l'oubli ».",
- "maj": "2026-12-23",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveau 80) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W4_Serpent_01_AI.json). 16 capacités. Bilan de la fiche : 1 exact, 6 approché, 6 absent, 0 faux.",
  "capacites": [
   {
@@ -20,110 +20,110 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_Serpent_01_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag, Phase_Flag, AttackFlag). Règles : UseSkill01 (score 0.5) — Phase_Flag == 1 ET AIFlag == 1 : utilise « Regard de sang impur » || UseSkill01 (score 1) — modificateur « MMonster_W4_Serpent_01_Charge01 » présent (Caster) ET AttackFlag == 1 : utilise « Broyage de sang impur » || UseSkill01 (score 1) — modificateur « MMonster_W4_Serpent_01_Charge01 » présent (Caster) ET AttackFlag == 2 : utilise « Scie de sang impur » || UseSkill01 (score 0.5) — Phase_Flag == 1 ET AIFlag == 2 : si nombre d'unités (AllTeamMember) < 5 : utilise « Exécution sur place » sinon utilise « Tenailles de sang impur » || UseSkill01 (score 0.5) — Phase_Flag == 1 ET AIFlag == 3 : si nombre d'unités (AllTeamMember) < 5 : utilise « Exécution sur place » sinon utilise « Tenailles de sang impur » || UseSkill01 (score 0.5) — Phase_Flag == 1 ET AIFlag == 4 : utilise « Tenailles de sang impur » || UseSkill01 (score 0.5) — Phase_Flag == 2 ET AIFlag == 1 : utilise « Tenailles de sang impur » || UseSkill01 (score 0.5) — Phase_Flag == 2 ET AIFlag == 2 : utilise « Exécution sur place » || UseSkill01 (score 0.5) — Phase_Flag == 2 ET AIFlag == 3 : si modificateur « OneMore » présent (Caster) : utilise « Désignation du coupable » sinon utilise « Tenailles de sang impur » || UseSkill01 (score 1.5) — Phase_Flag == 2 ET AIFlag == 4 : utilise « Décapitation de sang impur » || UseSkill01 (score 0.5) — Phase_Flag == 2 ET AIFlag == 5 : utilise « Regard de sang impur » || UseSkill01 (score 0.5) — Phase_Flag == 2 ET AIFlag == 6 : si nombre d'unités (AllTeamMember) < 5 : utilise « Exécution sur place » sinon utilise « Tenailles de sang impur » || … (2 autres décisions)",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W4_Serpent_01_AI.json"
+   "sim": "IA du jeu rejouée : ordre, charges et drapeaux de phase (retour à AIFlag 1 et Phase_Flag 2 au changement de phase)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406401201",
    "groupe": "Coups",
    "titre": "Broyage de sang impur",
    "jeu": "« Broyage de sang impur » (Skill01, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT imaginaires à une cible désignée. Si la cible bénéficie d'un bouclier, déclenche Riposte du rempart. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [4, 180, 0] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Si la cible bénéficie d'un bouclier, déclenche Riposte du rempart. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT × params[0] sur la cible verrouillée ; si elle a un bouclier, robustesse −params[1] (jamais sous 1 pendant son tour) et une Riposte du rempart ; −1 charge",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-406401202",
    "groupe": "Passifs et phases",
    "titre": "Exécution sur place",
    "jeu": "« Exécution sur place » (Skill02, phases 1/2, recharge 1, délai initial 1) — Invoque Mnémesprit d'ichor : Phasianus. Lorsque chaque invocation est éliminée, déclenche Riposte du rempart. Paramètres du jeu : [0, 0, 120, 0.5].",
-   "sim": "« Invoque Mnémesprit d'ichor : Phasianus. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Lorsque chaque invocation est éliminée, déclenche Riposte du rempart. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "4 Phasianus si son camp compte moins de 5 unités (terrain limité à 5), délais params[0] et params[3] ; chaque Phasianus éliminé hors Rupture : robustesse −params[2] et une Riposte du rempart",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-406401203",
    "groupe": "Passifs et phases",
    "titre": "Regard de sang impur",
    "jeu": "« Regard de sang impur » (Skill03, phases 1/2, recharge 1, délai initial 1) — Verrouille un personnage désigné, augmente la VIT de cette unité et utilise Broyage de sang impur et Scie de sang impur sur la cible pendant plusieurs tours. Réalise 1 action supplémentaire après l'utilisation de cette capacité. Paramètres du jeu : [0.5, 0, 3].",
-   "sim": "« Verrouille un personnage désigné, augmente la VIT de cette unité et utilise Broyage de sang impur et Scie de sang impur sur la cible pendant plusieurs tours. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Verrouille une cible, 3 charges, VIT +50 %, une action de plus par tour ; retiré par la Rupture",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406401204",
    "groupe": "Coups",
    "titre": "Scie de sang impur",
    "jeu": "« Scie de sang impur » (Skill04, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT imaginaires massifs à une cible alliée désignée. Une partie des PV perdus par la cible se transforme en Corrosion. Si la cible bénéficie d'un bouclier, déclenche Riposte du rempart. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [6, 180] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 6, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | NON appliqué : « Une partie des PV perdus par la cible se transforme en Corrosion. » (effet non interprété (valeur ou portée ambiguë)) ; « Si la cible bénéficie d'un bouclier, déclenche Riposte du rempart. » (effet conditionnel ou propre au boss : non interprété) Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT × params[0] à la dernière charge ; bouclier : robustesse −params[1] et une Riposte du rempart ; fin des charges",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406401205",
    "groupe": "Coups",
    "titre": "Tenailles de sang impur",
    "jeu": "« Tenailles de sang impur » (Skill05, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT imaginaires massifs à toutes les cibles et convertit une partie des PV perdus en Corrosion. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [3.5, 0.5, 0.2, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Inflige des DGT imaginaires massifs à toutes les cibles et convertit une partie des PV perdus en Corrosion. » (effet non interprété (valeur ou portée ambiguë)) Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT de zone × params[0], conversion des DGT subis params[1] à [3] (Corrosion)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-406401206",
    "groupe": "Passifs et phases",
    "titre": "Désignation du coupable",
    "jeu": "« Désignation du coupable » (Skill06, phase 2, recharge 1, délai initial 1) — Entre en état de charge. Lors de la prochaine action, utilise Décapitation de sang impur. Peut sélectionner 1 cible qui recevra les DGT les plus élevés de Décapitation de sang impur et Corruption de sang impur. Paramètres du jeu : [1].",
-   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « Lors de la prochaine action, utilise Décapitation de sang impur. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Désignation du coupable : en auto, l'allié au plus grand produit PV × bouclier (BattleEvent 20030)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406401207",
    "groupe": "Coups",
    "titre": "Décapitation de sang impur",
    "jeu": "« Décapitation de sang impur » (Skill07, phase 2, recharge 1, délai initial 1) — Inflige des DGT imaginaires aux personnages cibles non sélectionnés avec Désignation du coupable. Inflige des DGT imaginaires massifs aux personnages cibles sélectionnés avec Désignation du coupable et applique Corruption de sang impur en fonction de la quantité de DGT (non absorbés par le bouclier) subis par les personnages sélectionnés. Élément : imaginaire. Cible : —. Paramètres du jeu : [12, 4, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 12, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | NON appliqué : « Inflige des DGT imaginaires massifs aux personnages cibles sélectionnés avec Désignation du coupable et applique Corruption de sang impur en fonction de la quantité de DGT (non absorbés par le bouclier) subis par les personnages sélectionnés. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Coupable : params[0], puis params[2] des DGT subis au début de son tour ; les autres : params[1]",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-406401208",
    "groupe": "Passifs et phases",
    "titre": "Peau dure",
    "jeu": "« Peau dure » (SkillP01, phases 1/2, recharge 1, délai initial 1) — En début de combat et lors de l'entrée dans une nouvelle phase, cette unité entre dans l'état Défense renforcée, ce qui augmente considérablement sa DÉF. Après une Rupture de faiblesse, dissipe l'état Défense renforcée. Paramètres du jeu : [1.5].",
-   "sim": "NON appliqué : « En début de combat et lors de l'entrée dans une nouvelle phase, cette unité entre dans l'état Défense renforcée, ce qui augmente considérablement sa DÉF. » (effet non interprété (valeur ou portée ambiguë)) ; « Après une Rupture de faiblesse, dissipe l'état Défense renforcée. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DÉF +params[0] au départ et à chaque phase, jusqu'à la Rupture",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-406401209",
    "groupe": "Passifs et phases",
    "titre": "Riposte du rempart",
    "jeu": "« Riposte du rempart » (SkillP02, phases 1/2, recharge 1, délai initial 1) — Déclencher Riposte du rempart applique 1 cumul de réduction de DÉF à cette unité. Paramètres du jeu : [0.25].",
-   "sim": "NON appliqué : « Déclencher Riposte du rempart applique 1 cumul de réduction de DÉF à cette unité. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DÉF −params[0] par Riposte du rempart, cumulable, jusqu'à la fin de la Rupture ou au changement de phase",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406401211",
    "groupe": "Coups",
    "titre": "Scission de singularité",
    "jeu": "« Scission de singularité » (SkillP03, phases 1/2, recharge 1, délai initial 1) — Au début du combat et lors d'un changement de Phase, cette unité se divise en Mnémesprit d'ichor : Phasianus, Mnémesprit d'ichor : Canis lupus et Mnémesprit d'ichor : Serpentes volans, et ces mnémesprits d'ichor gagnent Fusion monoforme, tandis que cette unité gagne Lignée fragile.\\nAprès qu'un mnémesprit d'ichor avec Fusion monoforme agit, la Lignée fragile de cette unité est réduite de 1.\\nLorsque tous les mnémesprits d'ichor avec Fusion monoforme entrent dans l'état Mort simulée, ils fusionnent à nouveau pour devenir le Juge du gouffre des égarés, réduisant la robustesse du Juge du gouffre des égarés en fonction du montant restant de Lignée fragile. Paramètres du jeu : [0, 0.25, 0.75, 0.5, 1, 48, 1440].",
-   "sim": "NON appliqué : « Au début du combat et lors d'un changement de Phase, cette unité se divise en Mnémesprit d'ichor : Phasianus, Mnémesprit d'ichor : Canis lupus et Mnémesprit d'ichor : Serpentes volans, et ces mnémesprits d'ichor gagnent Fusion monoforme, tandis que cette unité gagne Lignée fragile.\\nAprès qu'un mnémesprit d'ichor avec Fusion monoforme agit, la Lignée fragile de cette unité est réduite de 1.\\nLorsque tous les mnémesprits d'ichor avec Fusion monoforme entrent dans l'état Mort simulée, ils fusionnent à nouveau pour devenir le Juge du gouffre des égarés, réduisant la robustesse du Juge du gouffre des égarés en fonction du montant restant de Lignée fragile. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Départ et phase 2 : il quitte le terrain, 5 Mnémesprits (délais params[0] à [4]) ; à 0 PV, Mort simulée ; tous à terre : retour, robustesse −params[6] × points / params[5] (−1 point par action d'un Mnémesprit)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-406401213",
@@ -180,10 +180,10 @@
    "groupe": "Coups",
    "titre": "Réceptacle délabré",
    "jeu": "« Réceptacle délabré » (SkillP04, phases 1/2, recharge 1, délai initial 1) — Cette unité et ses invocations obtiennent Réceptacle délabré. Si une cible attaque une unité alliée avec Réceptacle délabré et applique un malus, réduit légèrement la robustesse de cette unité ennemie et lui inflige des DGT réels. Paramètres du jeu : [45, 0.005].",
-   "sim": "NON appliqué : « Si une cible attaque une unité alliée avec Réceptacle délabré et applique un malus, réduit légèrement la robustesse de cette unité ennemie et lui inflige des DGT réels. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Attaque et malus d'un allié dans la même capacité : robustesse −params[0] et DGT réels de params[1] × PV max, une fois par capacité",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

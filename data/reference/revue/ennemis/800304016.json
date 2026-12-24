@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_XP_Elite02_01_AI.json. Aucune séquence fixe dans les données : le choix des capacités est décrit par l'IA ci-dessous. Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : Decision01 (score 0.5) — si Monster_XP_Elite02_01_AIFlag = 0 : Monster_XP_Elite02_01_AIFlag := 1 ; utilise « Skill01 » || Decision01 (score 0.5) — si Monster_XP_Elite02_01_AIFlag = 1 : Monster_XP_Elite02_01_AIFlag := 3 ; utilise « Pointes dorées éphémères » || Decision02 (score 0.5) — si Monster_XP_Elite02_01_AIFlag = 2 : Monster_XP_Elite02_01_AIFlag := 3 ; utilise « Pointes dorées éphémères » || Decision03 (score 0.5) — si Monster_XP_Elite02_01_AIFlag = 3 : Monster_XP_Elite02_01_AIFlag := 4 ; utilise « Châtiment éphémère » || Decision04 (score 0.5) — si Monster_XP_Elite02_01_AIFlag = 4 : Monster_XP_Elite02_01_AIFlag := 5 ; utilise « Reliure de l'âge d'or » || Decision05 (score 0.5) — si Monster_XP_Elite02_01_AIFlag = 5 : Monster_XP_Elite02_01_AIFlag := 6 ; si EnergyLayer = 0 alors [utilise « Libération de l'âge d'or »] sinon [utilise « Libération de l'âge d'or »] || Decision06 (score 0.5) — si Monster_XP_Elite02_01_AIFlag = 6 : Monster_XP_Elite02_01_AIFlag := 1 ; utilise « Châtiment éphémère » || Decision07 (score 0.5) — si Monster_XP_Elite02_01_AIFlag = 7 : Monster_XP_Elite02_01_AIFlag := 5 ; si lui-même a l'effet Monster_XP_Elite02_01_Battle_02 alors [si lui-même a l'effet Monster_XP_Elite02_01_Accelerate alors [si ByCompareModifierValue alors [utilise « Pointes dorées éphémères »] sinon [si ByCompareModifierValue alors [si Monster_XP_Elite02_01_AIFlag_02 = 0 alors [Monster_XP_Elite02_01_AIFlag_02 := 1 ; utilise « Châtiment éphémère »] sinon [utilise « Pointes dorées éphémères »]] sinon [utilise « Libération de l'âge d'or »]]] sinon [utilise « Pointes dorées éphémères »]] sinon [utilise « Skill01 »]",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste des capacités du jeu dans l'ordre des identifiants, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Pointes dorées éphémères » → « Châtiment éphémère » → « Libération de l'âge d'or ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "approche",
-   "source": "Config/ConfigAI/Monster_XP_Elite02_01_AI.json + data/modes/ennemis.json",
-   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+   "sim": "IA du jeu rejouée : chaque compteur écrit par une capacité ou par la Rupture est suivi (Config/ConfigAI)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800304002",
@@ -48,29 +48,30 @@
    "groupe": "Coups",
    "titre": "Reliure de l'âge d'or",
    "jeu": "« Reliure de l'âge d'or » — Entre en état de charge et bénéficie de 9 cumuls de Jauge de Réminiscence. Lance Libération de l'âge d'or lors de la prochaine action. Chaque fois que cette unité est attaquée, elle perd 1 cumul de Jauge de Réminiscence. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans DGT (tour de préparation). Le code passe directement aux capacités à DGT : le tour de charge n'existe pas.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "le tour passé à se préparer n'est pas simulé : l'ennemi attaque plus souvent que dans le jeu"
+   "sim": "Une seule action par tour ; 9 crans de Jauge de Réminiscence, un de moins par attaque subie, 0 à la Rupture",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800304005",
    "groupe": "Coups",
    "titre": "Libération de l'âge d'or",
    "jeu": "« Libération de l'âge d'or » — Inflige des DGT imaginaires successifs mineurs à une cible aléatoire. Le nombre d'attaques est égal au nombre de cumuls restants de « Jauge de Réminiscence ». S'il n'en reste plus, cette capacité échoue. Élément : imaginaire. Cible (donnée du jeu) : unique. Paramètres du jeu : [2,25] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 5.",
-   "sim": "Jouée dans le cycle simulé (position 3/3). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,25 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (imaginaire) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « Le nombre d'attaques est égal au nombre de cumuls restants de « Jauge de Réminiscence » » | « S'il n'en reste plus, cette capacité échoue »"
+   "sim": "Un coup de params[0] sur une cible aléatoire par cran restant ; sans cran, la capacité échoue",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-800304006",
    "groupe": "Passifs et phases",
    "titre": "Passif — Voile éphémère",
    "jeu": "« Voile éphémère » — Réduit légèrement les DGT d'ATQ normale, de compétence, d'ultime et d'ATQ de suivi subis par cette unité, et a une faible chance d'infliger l'effet Emprisonnement à la cible attaquée par l'Ombre en décomposition. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,1, 0,2, 0,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "encCoup0 (battle.js) : −10 % sur tous les DGT sauf DoT et comidégâts. Non simulé : la chance de 20 % d'Emprisonnement sur ses cibles.",
-   "statut": "approche",
-   "source": "Config/ConfigAbility/Monster/Monster_XP_Elite02_01_Ability.json"
+   "sim": "DGT d'ATQ normale, compétence, ultime et suivi subis −params[0] ; Emprisonnement (chance params[1], retard params[2], 1 tour) sur une cible touchée qui ne l'a pas déjà",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800304007",

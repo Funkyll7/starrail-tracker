@@ -2519,6 +2519,14 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Corrosion du Réceptacle d'anéantissement (Destin déclinant) : 60 %.
 - Fiches : 1 963 lignes non exactes restantes (1 274 approche, 663 absent, 26 faux). Reste du groupe commun : Comédiologue, Sépulcre, parties de Dimanche, Aventurine et Cocolia.
 
+### 1.180.0 — boss de l'Ombre et élites rejoués d'après leurs fichiers (2026-12-24)
+- `ennemis-propres.js` : Juge de l'Oubli et du gouffre, Guide de la putréfaction, Maîtresse de la domination et ses quatre élites (Folie, domination, Révélation), Serpentes volans, Roi Pom-Pom, Conducteur martyr, Yabuli et ses Germes, Météores de feu et de glace, Démon corrodé (charge par Corrosion absorbée), Pégase sélène et Griffon du zénith (Marques d'Oronyx et d'Aquila), Ombre en décomposition, Limogorille.
+- Rejeton du théophage, corrigé : la cible suit la menace (et non la plus forte ATQ), il vole 100 % de l'ATQ de base (1 000 au plus), bloque 50 % des PV max et gagne 50 % d'ATQ ; chaque attaque reçue rend un sixième, avec un soin.
+- Avant-garde de la fureur divine : la variante de Fiction pure partage aussi ses DGT et sa vulnérabilité.
+- RÉS aux contrôles des ennemis : déjà lues dans le jeu, fiches corrigées.
+- Mesures (100 combats) : Chaos 1037 0/1, 3/4, 5/6 ; Ombre 3 728/3 816, 3 780/3 700, 3 691/3 752, 2 931/2 849 ; Arbitrage I 1/2 mais 66 % de victoires (97 % avant la relecture de Yabuli), II 6/5 (90 %), III 6/6 (60 %) ; Fiction 40 000 ×3, 27 521/29 680, 25 551/27 320. Chevalier : 2 584 pour 2 709.
+- Fiches : 1 526 lignes non exactes restantes (1 116 ennemis, 363 personnages, 24 modes, 23 mécaniques).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

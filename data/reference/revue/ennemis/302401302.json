@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W2_Argenti_00_AI_IF.json.",
-   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : simule, mecanique, aRelever) ; l'IA lue dans le jeu ne le pilote pas.",
-   "statut": "approche",
-   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
-   "source": "data/modes/boss.json"
+   "sim": "Ordre du jeu joué pas à pas (AIFlag, SAIFlag, action supplémentaire) : Rupture = retour au début et posture inversée ; changement de phase = Honneurs multiples.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401301",
@@ -60,20 +60,20 @@
    "groupe": "Passifs et phases",
    "titre": "Skill04",
    "jeu": "« Skill04 » (Skill04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [3].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée : ni l'IA ni une autre capacité du Chevalier de l'Ombre ne l'appelle.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401305",
    "groupe": "Coups",
    "titre": "Hymne aux intrépides",
    "jeu": "« Hymne aux intrépides » (Skill05, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT physiques à toutes les cibles. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [4.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 4,5, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "450 % d'ATQ à toute l'équipe, dans l'ordre de l'IA du jeu.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302401306",
@@ -100,90 +100,90 @@
    "groupe": "Passifs et phases",
    "titre": "Skill08",
    "jeu": "« Skill08 » (Skill08, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [1.5].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée : ni l'IA ni une autre capacité du Chevalier de l'Ombre ne l'appelle.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302401310",
    "groupe": "Passifs et phases",
    "titre": "SkillP01",
    "jeu": "« SkillP01 » (SkillP01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.12].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Paramètre lu par aucune aptitude du Chevalier de l'Ombre : sans effet.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401311",
    "groupe": "Coups",
    "titre": "Invocation de lance",
    "jeu": "« Invocation de lance » (Skill11, phases 1/2, recharge 1, délai initial 1) — Invoque 4 statues de la Lance. Si 4 statues de la Lance existent déjà sur le champ de bataille, utilise Balayage de la lance. Élément : physique. Cible : —. Paramètres du jeu : [0.25, 0.5, 0.7, 0.75] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 0,3, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Invoque 4 statues de la Lance. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Si 4 statues de la Lance existent déjà sur le champ de bataille, utilise Balayage de la lance. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "4 Lances aux délais du jeu, état de défense (DGT subis −10 %), Protection à 5 ennemis en jeu, Âme libérée sur une statue (4 en phase 2 dès la difficulté 3). Avec 4 Lances déjà en jeu : Balayage de la lance.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401312",
    "groupe": "Coups",
    "titre": "Invocation de bouclier",
    "jeu": "« Invocation de bouclier » (Skill12, phases 1/2, recharge 1, délai initial 1) — Invoque 4 statues du Bouclier. Élément : physique. Cible : —. Paramètres du jeu : [0.5, 0.7, 0.75, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 0,5, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Invoque 4 statues du Bouclier. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "4 Boucliers aux délais du jeu, état d'attaque (DGT +10 %, VIT +5 %), Âme libérée sur une statue (4 en phase 2 dès la difficulté 3).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302401313",
    "groupe": "Passifs et phases",
    "titre": "Honneurs multiples",
    "jeu": "« Honneurs multiples » (Skill13, phase 2, recharge 1, délai initial 1) — Invoque 4 statues de l'Honneur. Paramètres du jeu : [0.75, 1, 1.25, 1.25].",
-   "sim": "« Invoque 4 statues de l'Honneur. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "4 statues de l'Honneur aux délais du jeu, toutes avec l'Âme libérée.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401314",
    "groupe": "Coups",
    "titre": "Balayage de la lance",
    "jeu": "« Balayage de la lance » (Skill14, phases 1/2, recharge 1, délai initial 1) — Libère la puissance de la statue de la Lance et inflige des DGT physiques à toutes les cibles. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [10] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 40.",
-   "sim": "DGT : ATQ de l'ennemi × 10, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 40",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "4 passages de 62,5 % d'ATQ sur toute l'équipe ; les Lances sortent de Rupture ; une Âme libérée de plus, sauf juste après une invocation de Boucliers ou d'Honneurs.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401315",
    "groupe": "Coups",
    "titre": "Châtiment du bouclier",
    "jeu": "« Châtiment du bouclier » (Skill15, phases 1/2, recharge 1, délai initial 1) — Libère la puissance de la statue du Bouclier, ordonne à la statue du Bouclier de provoquer le personnage cible qui lui fait face et ajuste le type de faiblesse de la statue en fonction de celle de la cible. Élément : physique. Cible : —. Paramètres du jeu : [1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Libère la puissance de la statue du Bouclier, ordonne à la statue du Bouclier de provoquer le personnage cible qui lui fait face et ajuste le type de faiblesse de la statue en fonction de celle de la cible. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Chaque Bouclier provoque l'allié de même rang, prend la faiblesse de son élément (RÉS −20 %) et se pose un bouclier.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302401316",
    "groupe": "Passifs et phases",
    "titre": "Force de l'honneur",
    "jeu": "« Force de l'honneur » (Skill09, phase 2, recharge 1, délai initial 1) — Entre dans un état où l'unité ne peut pas être sélectionnée. Utilise Destin inéluctable au tour suivant. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre dans un état où l'unité ne peut pas être sélectionnée. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Destin inéluctable au tour suivant. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Non sélectionnable jusqu'à son prochain tour, ou jusqu'à ce que toutes les statues soient tombées.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401317",
    "groupe": "Coups",
    "titre": "Âme retrouvée",
    "jeu": "« Âme retrouvée » (Skill16, phases 1/2, recharge 1, délai initial 1) — Récupère l'état Âme libérée de toutes les statues et renforce cette unité en fonction du nombre d'Âmes libérées. Dure 1 tour. Paramètres du jeu : [0.08].",
-   "sim": "NON appliqué : « Récupère l'état Âme libérée de toutes les statues et renforce cette unité en fonction du nombre d'Âmes libérées. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Récupère toutes les Âmes libérées (DGT +8 % chacune jusqu'à la fin de son tour), puis élimine les statues. En posture de la Lance, elles sont aussi récupérées au début de chacun de ses tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401318",
@@ -200,80 +200,80 @@
    "groupe": "Coups",
    "titre": "Destin inéluctable",
    "jeu": "« Destin inéluctable » (Skill10, phase 2, recharge 1, délai initial 1) — Inflige des DGT physiques à toutes les cibles. D'autre part, inflige des DGT physiques 1 fois pour chaque cumul de Couronne de lauriers. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [3.2, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 3,2, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | NON appliqué : « D'autre part, inflige des DGT physiques 1 fois pour chaque cumul de Couronne de lauriers. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "320 % d'ATQ à toute l'équipe, +100 % par Couronne de lauriers (4 au plus, perdues à la Rupture).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302401320",
    "groupe": "Passifs et phases",
    "titre": "SkillP02",
    "jeu": "« SkillP02 » (SkillP02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.2].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Première action à 20 % de la jauge.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302401321",
    "groupe": "Passifs et phases",
    "titre": "SkillP03",
    "jeu": "« SkillP03 » (SkillP03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Sans paramètre ni effet de combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302401322",
    "groupe": "Passifs et phases",
    "titre": "Force irrésistible",
    "jeu": "« Force irrésistible » (SkillEX01, recharge 1, délai initial 1) — Le Chevalier d'argent de la galanterie vertueuse subit considérablement moins de DGT. Cependant, lorsqu'il subit une Rupture de faiblesse, son action est davantage retardée et il subit des DGT supplémentaires. D'autre part, les alliés récupèrent des points de compétence et leur ultime est activé. Paramètres du jeu : [0.5, 1, 1.5].",
-   "sim": "NON appliqué : « Cependant, lorsqu'il subit une Rupture de faiblesse, son action est davantage retardée et il subit des DGT supplémentaires. » (effet non interprété (valeur ou portée ambiguë)) ; « D'autre part, les alliés récupèrent des points de compétence et leur ultime est activé. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT subis −50 % hors Rupture, +100 % en Rupture, action repoussée à au moins 150 % de la jauge ; points de compétence et énergie rendus à la Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302401323",
    "groupe": "Passifs et phases",
    "titre": "Revers de fortune",
    "jeu": "« Revers de fortune » (SkillEX02, recharge 1, délai initial 1) — Le Chevalier d'argent de la galanterie vertueuse peut changer de posture de combat et invoquer différentes statues sur le champ de bataille. Lorsque des personnages éliminent des statues dans l'état Âme libérée, les DGT infligés par l'équipe lors du combat augmentent. Paramètres du jeu : [0.05, 0.1, 0.1].",
-   "sim": "« Le Chevalier d'argent de la galanterie vertueuse peut changer de posture de combat et invoquer différentes statues sur le champ de bataille. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Lorsque des personnages éliminent des statues dans l'état Âme libérée, les DGT infligés par l'équipe lors du combat augmentent. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "État de défense, état d'attaque ou Honneurs selon les statues invoquées ; chaque statue vaincue avec l'Âme libérée donne +5 % de DGT à l'équipe, cumulable.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401324",
    "groupe": "Coups",
    "titre": "Retournement de situation",
    "jeu": "« Retournement de situation » (SkillEX03, recharge 1, délai initial 1) — Lorsque le Chevalier d'argent de la galanterie vertueuse utilise Âme libérée, il cible toutes les statues. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Lorsque le Chevalier d'argent de la galanterie vertueuse utilise Âme libérée, il cible toutes les statues. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Dès la difficulté 3 : 4 Âmes libérées par pose en phase 2 au lieu d'une.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302401325",
    "groupe": "Passifs et phases",
    "titre": "Égide stellaire",
    "jeu": "« Égide stellaire » (SkillEX04, recharge 1, délai initial 1) — Réduit les DGT subis par les ennemis et augmente les DGT qu'ils infligent pour chaque unité ennemie en dehors du Chevalier d'argent de la galanterie vertueuse. Paramètres du jeu : [0.05, 0.03].",
-   "sim": "NON appliqué : « Réduit les DGT subis par les ennemis et augmente les DGT qu'ils infligent pour chaque unité ennemie en dehors du Chevalier d'argent de la galanterie vertueuse. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "À la difficulté 4, par autre ennemi en jeu (5 au plus) : DGT subis −5 % et DGT infligés +3 % pour tout le camp.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302401326",
    "groupe": "Passifs et phases",
    "titre": "SkillEX05",
    "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Après 400 AV puis toutes les 200 AV : DGT subis +10 %, 4 couches au plus ; repart de zéro au changement de phase.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

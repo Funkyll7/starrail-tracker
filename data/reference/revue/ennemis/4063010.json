@@ -3,7 +3,7 @@
  "nom": "Mnémesprit d'ichor : Serpentes volans",
  "groupe": "Mémoire du chaos — saison actuelle 1037",
  "sous": "aussi Arbitrage, Fiction",
- "maj": "2026-12-23",
+ "maj": "2026-12-24",
  "resume": "Mnémesprit d'ichor : Serpentes volans : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -35,8 +35,10 @@
    "groupe": "Passifs et phases",
    "titre": "Avertissement menaçant",
    "jeu": "Entre en état de charge et obtient Tourbillon. Si Tourbillon est toujours en possession lors de la prochaine action, utilise Vortex de sang impur. Paramètres du jeu [5] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "5 cumuls de Tourbillon, action supplémentaire retirée pendant la charge, Vortex à l'action suivante s'il en reste.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406301004",
@@ -59,17 +61,20 @@
    "groupe": "Passifs et phases",
    "titre": "Charge en spirale",
    "jeu": "Lorsque l'unité subit des attaques d'alliés, si les cumuls de Tourbillon ne sont pas à 0, utilise Contre de couple et perd 1 cumul de Tourbillon. Chaque allié peut activer cet effet une seule fois par tour. Lorsque les cumuls de Tourbillon atteignent 0, l'état de Chargement se dissipe. Paramètres du jeu [] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Chaque personnage et chaque mnémesprit déclenche au plus une riposte par tour, sauf si l'ennemi est contrôlé ou en Rupture ; chaque riposte retire 1 cumul, et la charge prend fin à 0 ou à la Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ia",
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_W4_Serpent_00_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP new phase\nDECISION 弹射 | AIFlag Equal 1\n  SET AIFlag = 2\n  USE Skill02\nDECISION 蓄力1 | AIFlag Equal 2\n  IF mod:OneMore\n   THEN\n      SET AIFlag = 2\n      USE Skill01\n   ELSE\n      SET AIFlag = 3\n      USE Skill03\nDECISION 大招 | AIFlag Equal 3\n  SET AIFlag = 4\n  USE Skill04\nDECISION 单攻 | AIFlag Equal 4\n  SET AIFlag = 5\n  USE Skill01\nDECISION 蓄力 | AIFlag Equal 5\n  IF mod:OneMore\n   THEN\n      SET AIFlag = 5\n      USE Skill02\n   ELSE\n      SET AIFlag = 6\n      USE Skill03\nDECISION 大招 | AIFlag Equal 6\n  SET AIFlag = 1\n  USE Skill04\n",
-   "sim": "boss.json « ia » (ordre en hypothèse) : {\"1\": [\"Fouet de sang impur\", \"Crachat de sang impur\", \"Avertissement menaçant\"], \"source\": \"hypothèse d'ordre\"}",
-   "statut": "approche",
-   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+   "sim": "IA du jeu jouée pas à pas, action supplémentaire comprise.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ]
 }

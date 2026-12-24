@@ -30,20 +30,20 @@
    "groupe": "Coups",
    "titre": "Du voile céleste à l'aube",
    "jeu": "« Du voile céleste à l'aube » — Utilise une attaque de balayage qui touche 3 cibles consécutives en partant de la cible la plus à gauche, et inflige des DGT imaginaires mineurs. Élément : imaginaire. Cible (donnée du jeu) : autre. Paramètres du jeu : [2,8] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 1/3). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,8 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (imaginaire) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "faux",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "le jeu touche 3 cibles consécutives (balayage depuis la gauche ou la droite) ; le code frappe UNE cible tirée selon l'aggro ; effets du texte non simulés : « et inflige des DGT imaginaires mineurs »"
+   "sim": "3 cibles à partir de la gauche, chacune params[0]",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401301202",
    "groupe": "Coups",
    "titre": "De l'aube au voile céleste",
    "jeu": "« De l'aube au voile céleste » — Utilise une attaque de balayage qui touche 3 cibles consécutives en partant de la cible la plus à droite, et inflige des DGT imaginaires mineurs. Élément : imaginaire. Cible (donnée du jeu) : autre. Paramètres du jeu : [2,8] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 2/3). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,8 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (imaginaire) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "faux",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "le jeu touche 3 cibles consécutives (balayage depuis la gauche ou la droite) ; le code frappe UNE cible tirée selon l'aggro ; effets du texte non simulés : « et inflige des DGT imaginaires mineurs »"
+   "sim": "3 cibles à partir de la droite, chacune params[0]",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401301203",
@@ -60,19 +60,20 @@
    "groupe": "Coups",
    "titre": "Engloutissement de la mer écarlate",
    "jeu": "« Engloutissement de la mer écarlate » — Inflige des DGT imaginaires massifs à toutes les cibles et leur inflige Vulnérabilité. Les DGT et l'état Vulnérabilité sont répartis de manière équitable entre les cibles. Élément : imaginaire. Cible (donnée du jeu) : tous. Paramètres du jeu : [12, 1,2, 4, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 20.",
-   "sim": "Jouée dans le cycle simulé (position 3/3). Touche toute l'équipe ; multiplicateur 12 réparti entre les cibles (÷ nombre de cibles en vie), soit ATQ de l'ennemi × 12 ÷ N par cible ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (imaginaire) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 20",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « et leur inflige Vulnérabilité »"
+   "sim": "DGT params[0] (+params[2] par invocation absorbée, 2 au plus) et vulnérabilité params[1], partagés entre les cibles, params[3] tours",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401301205",
    "groupe": "Passifs et phases",
    "titre": "Passif — Protection de la cité",
    "jeu": "« Protection de la cité » — Réduit les DGT que cette unité subit lorsqu'elle bénéficie d'un certain nombre de cumuls d'Armure de guerre. Perd 1 cumul d'Armure de guerre lorsque cette unité est attaquée. L'Armure de guerre est détruite lorsque les cumuls tombent à 0, ce qui inflige des DGT imaginaires massifs à cette unité et retarde son action. La cible qui a détruit l'Armure de guerre régénère de l'énergie. Après la destruction de l'Armure de guerre, cette unité subit également des DGT imaginaires mineurs supplémentaires lorsqu'elle est attaquée. Armure de guerre est restaurée au nombre de cumuls maximum à la fin du tour de cette unité. Cible (donnée du jeu) : autre. Paramètres du jeu : [6, 0,2, 0,1, 0,015, 0,15, 0,05] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Armure de guerre : params[0] crans, un de moins par attaque ; détruite : retard params[1], énergie params[4] à l'attaquant, params[5] des PV max, puis params[3] par attaque ; crans rendus à la fin de son tour",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

@@ -50,10 +50,10 @@
    "groupe": "Passifs et phases",
    "titre": "Répétitions",
    "jeu": "« Répétitions » (Skill03, phase 1, recharge 1, délai initial 1) — Entre en état de charge et utilise Tout casser ! lors de la prochaine action. Lorsque le Moment d'Aha se déclenche, dissipe immédiatement l'état de charge, accorde du Panache aux alliés et augmente les DGT subis. Paramètres du jeu : [6, 10, 0.4, 2].",
-   "sim": "NON appliqué : « Entre en état de charge et utilise Tout casser ! » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque le Moment d'Aha se déclenche, dissipe immédiatement l'état de charge, accorde du Panache aux alliés et augmente les DGT subis. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Charge : une seule action par tour, puis Tout casser. Au Moment d'Aha, charge annulée (sauf contrôle) : Panache +params[1], DGT subis +params[2] pendant params[3] tours",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501301004",
@@ -69,20 +69,20 @@
    "groupe": "Passifs et phases",
    "titre": "Hyper hype",
    "jeu": "« Hyper hype » (Skill05, phase 1, recharge 1, délai initial 1) — Si cette unité n'est pas dans l'état Fanfare, augmente la VIT des cibles de son équipe (à l'exception de son unité). Si cette unité est dans l'état Fanfare, inflige des DGT imaginaires aux cibles de son équipe (à l'exception de cette unité) avec des chances d'appliquer l'état Extase, et accorde du Panache aux alliés. Paramètres du jeu : [0.5, 0.5, 2, 1, 1, 0.1, 120, 10].",
-   "sim": "NON appliqué : « Si cette unité n'est pas dans l'état Fanfare, augmente la VIT des cibles de son équipe (à l'exception de son unité). » (effet conditionnel ou propre au boss : non interprété) ; « Si cette unité est dans l'état Fanfare, inflige des DGT imaginaires aux cibles de son équipe (à l'exception de cette unité) avec des chances d'appliquer l'état Extase, et accorde du Panache aux alliés. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Hors Fanfare : VIT +params[0] de ses alliés pendant params[4] tour, et attaque du Rockeur au début de leur tour. En Fanfare : params[5] des PV max et params[6] de robustesse à chacun, Extase (chance params[1], params[2] cibles), Panache +params[7]",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-501301006",
    "groupe": "Passifs et phases",
    "titre": "Maniaphonie",
    "jeu": "« Maniaphonie » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Lorsque le Moment d'Aha est activé, cette unité obtient l'état « Fanfare », ce qui rend les effets de « Hyper hype ! » encore plus comiques. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Lorsque le Moment d'Aha est activé, cette unité obtient l'état « Fanfare », ce qui rend les effets de « Hyper hype ! » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "État Fanfare au Moment d'Aha, retiré par Hyper hype",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

@@ -30,29 +30,30 @@
    "groupe": "Coups",
    "titre": "Vengeance mûrie",
    "jeu": "« Vengeance mûrie » — Inflige des DGT quantiques à une cible unique et gagne 1 cumul de Brasier obscur. Élément : quantique. Cible (donnée du jeu) : unique. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 1/3). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 3 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (quantique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « et gagne 1 cumul de Brasier obscur »"
+   "sim": "DGT quantiques à une cible et 1 cumul de Brasier obscur (5 au plus, perdus à la Rupture)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-301301002",
    "groupe": "Coups",
    "titre": "Pluie de réprimandes",
    "jeu": "« Pluie de réprimandes » — Gagne 3 cumuls de Brasier obscur. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "3 cumuls de Brasier obscur (5 au plus, perdus à la Rupture)",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-301301003",
    "groupe": "Coups",
    "titre": "Vague de rancunes",
    "jeu": "« Vague de rancunes » — Inflige des DGT quantiques mineurs à toutes les cibles et gagne 1 cumul de Brasier obscur. Élément : quantique. Cible (donnée du jeu) : tous. Paramètres du jeu : [1,8] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 2/3). Touche chaque allié en vie : ATQ de l'ennemi × 1,8 sur chacun ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (quantique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « et gagne 1 cumul de Brasier obscur »"
+   "sim": "DGT quantiques à toutes les cibles et 1 cumul de Brasier obscur",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-301301004",
