@@ -3,7 +3,7 @@
  "nom": "Glace tombée du ciel",
  "groupe": "Fiction pure — Volubilité",
  "sous": "Apparaît dans : Fiction pure « Volubilité ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "élite (niveaux 55, 75) présent dans Fiction pure. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 4 capacités. Bilan de la fiche : 1 exact, 4 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -30,10 +30,10 @@
    "groupe": "Coups",
    "titre": "Lamentation glaciale",
    "jeu": "« Lamentation glaciale » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace mineurs à une cible unique. Lorsque la cible est déjà gelée et que cette unité est dans l'état Point de congélation, inflige des DGT de glace supplémentaires. Élément : glace. Cible : une cible. Paramètres du jeu : [2.5, 2.5, 1, 0, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Lorsque la cible est déjà gelée et que cette unité est dans l'état Point de congélation, inflige des DGT de glace supplémentaires. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT selon l'état, comme dans le fichier de la capacité : 250 % de l'ATQ (cible principale) + 100 % de l'ATQ (cible principale, Phase_Flag = 2 et cible principale avec Gel).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-800301002",
@@ -50,10 +50,10 @@
    "groupe": "Coups",
    "titre": "Pluie de l'Hiver éternel",
    "jeu": "« Pluie de l'Hiver éternel » (Skill03, phase 1, recharge 1, délai initial 1) — Cette capacité n'est disponible que lorsque l'état Point de congélation est actif. Inflige des DGT de glace mineurs à toutes les cibles, avec une chance de les geler. Élément : glace. Cible : toute l'équipe. Paramètres du jeu : [2, 2, 0.6, 1, 1, 120] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT de glace mineurs à toutes les cibles, avec une chance de les geler. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Cette capacité n'est disponible que lorsque l'état Point de congélation est actif. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 200 % de l'ATQ, comme dans le fichier de la capacité ; Gel : chance de base 60 %, 2 cibles au hasard (1 s'il reste 2 alliés ou moins), si Phase_Flag = 2, 1 tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800301004",

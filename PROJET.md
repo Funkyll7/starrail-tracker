@@ -2490,6 +2490,15 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - `tools/tracer_coups.mjs` : multiplicateurs réellement joués par le moteur, comparés au fichier par `fiches_exactes.mjs` (`LUES=<cache>`).
 - Capacités dont la lecture est ambiguë (`HitSplitRatio` partiel, valeur sous condition, bouclier) : non corrigées, fiche jaune.
 
+### 1.177.0 — Attaques d'ennemis soumises à une condition
+
+- `frappes` dans `capacites.json` : `[{sur, v, si}]`, lu par `conditionnels()` de `tools/extraire_effets.py`, joué par `dgtFrappes` / `siDgt` (`battle.js`).
+  Une condition que le moteur ne sait pas évaluer laisse la capacité en « ecart » (fiche jaune). Deux branches aux mêmes coups = pas de condition.
+- Douleur lancinante (Créature mémorielle, Mémoire du chaos et Fiction) : 3 frappes + 1 par cumul de Brasier obscur (`CUMULS`, 5 au plus, perdus à la Rupture),
+  jamais deux de suite sur la même cible. Avant : une seule frappe. La variante « _IF » (301301201) reste à lire (renfort de l'équipe, plafond inconnu).
+- Pluie de l'Hiver éternel : gel de 2 cibles au hasard, 1 à 2 alliés ou moins (`nb`). Avant : jet sur toute l'équipe.
+- `essai()` des IA : tient compte des variables écrites par les capacités ; Glace tombée du ciel 2 → 40 tours sur 40.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

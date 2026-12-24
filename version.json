@@ -1,12 +1,21 @@
 {
-  "version": "1.176.0",
+  "version": "1.177.0",
   "date": "2026-12-24",
   "notes": [
-    "Ennemis : cibles, nombre de frappes et multiplicateurs de leurs attaques viennent des fichiers du jeu. Exemple : Ordre d'abattage frappe 10 fois pour 400 % de l'ATQ, plus une fois pour 50 %.",
-    "Ennemis : pertes d'énergie d'équipe, Panache, Rêve étrange, Indignation et cumuls de Faille du vent sont joués comme en jeu.",
-    "Fiches des ennemis : environ 170 lignes jaunes de plus sont passées en vert."
+    "Créature mémorielle : Douleur lancinante frappe 3 fois, plus une fois par cumul de Brasier obscur (8 au plus), au lieu d'une seule fois.",
+    "Glace tombée du ciel : Pluie de l'Hiver éternel ne peut geler que 1 ou 2 cibles au hasard, et Lamentation glaciale frappe plus fort une cible gelée.",
+    "Ennemis : les attaques qui dépendent d'un état (phase, Gel, bouclier) sont lues dans les fichiers du jeu et jouées avec leur condition."
   ],
   "historique": [
+    {
+      "version": "1.177.0",
+      "date": "2026-12-24",
+      "notes": [
+        "Créature mémorielle : Douleur lancinante frappe 3 fois, plus une fois par cumul de Brasier obscur (8 au plus), au lieu d'une seule fois.",
+        "Glace tombée du ciel : Pluie de l'Hiver éternel ne peut geler que 1 ou 2 cibles au hasard, et Lamentation glaciale frappe plus fort une cible gelée.",
+        "Ennemis : les attaques qui dépendent d'un état (phase, Gel, bouclier) sont lues dans les fichiers du jeu et jouées avec leur condition."
+      ]
+    },
     {
       "version": "1.176.0",
       "date": "2026-12-24",

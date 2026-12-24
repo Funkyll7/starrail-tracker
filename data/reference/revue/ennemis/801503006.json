@@ -19,8 +19,10 @@
    "groupe": "Passifs et phases",
    "titre": "Farce existentielle",
    "jeu": "Inflige des DGT à toutes les cibles. Paramètres du jeu [2.5] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "DGT : 250 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503002",

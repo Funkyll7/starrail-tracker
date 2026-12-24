@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser } from "../assets/js/domain/sim/modes.js";
-import { dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque } from "../assets/js/domain/sim/battle.js";
+import { siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
@@ -395,6 +395,13 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const cap = DATAE.capacites, faille = (id) => cap[id].malus.find((m) => m.type === "faille");
   verif(faille("802401101").aj === 2, "Aiguillon cinglant : 2 cumuls de Faille du vent par application (LayerAddWhenStack)");
   verif(cap["101302001"].malus[0].max === 10 && faille("300305001").max === 3, "Plafonds de cumuls lus dans MaxLayer");
+  verif(cap["301301004"].cumul === true && cap["301301004"].cible === "aleatoire", "Douleur lancinante : 3 frappes + 1 par cumul de Brasier obscur");
+  {
+    const f = cap["800301001"].frappes, e = (ph) => ({ iaEtat: { vars: { Phase_Flag: ph } } }), gele = { malus: [{ type: "gel" }] }, libre = { malus: [] };
+    const tot = (ph, a) => f.reduce((n, x) => n + ((x.si || []).every((y) => siDgt(e(ph), y, a, a)) ? x.v : 0), 0);
+    verif(tot(1, gele) === 2.5 && tot(2, libre) === 2.5 && tot(2, gele) === 3.5, "Lamentation glaciale : +100 % si Point de congélation et cible gelée");
+  }
+  verif(cap["800301003"].malus.length === 1 && cap["800301003"].malus[0].nb === 2, "Pluie de l'Hiver éternel : 2 cibles gelées au plus");
   verif(cap["101302001"].mult === 4 && cap["101302001"].malus[0].jets === 10, "Ordre d'abattage : 10 frappes de 40 %, un jet de Saignement par frappe");
   verif(cap["800303006"].cible === "aleatoire" && cap["800303006"].coups === 8, "Sentence de l'orage : 8 frappes au hasard");
   verif(cap["803401203"].effets.some((x) => x.op === "energie" && x.fixedaddvalue === -10), "Réduction des profits : −10 énergie");

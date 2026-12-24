@@ -48,11 +48,11 @@ from hash import h as HACHE
 
 class Env:
     """Variables visibles : celles du personnage (ReadInfo) et celles passées au modificateur."""
-    def __init__(s, dyn, comp, id=0): s.dyn, s.comp, s.loc, s.id, s.param_, s.reparti = dyn, comp, {}, id, None, False
+    def __init__(s, dyn, comp, id=0): s.dyn, s.comp, s.loc, s.id, s.param_, s.reparti, s.conds = dyn, comp, {}, id, None, False, (); s.vars, s.mods = set(), set()
     def param(s, k, i):
         p = s.comp.get(k, {}).get("params", []); return p[i] if i < len(p) else 0
     def avec(s, d):
-        e = Env(s.dyn, s.comp, s.id); e.loc = {**s.loc, **d}; e.param_ = s.param_; e.reparti = s.reparti; return e
+        e = Env(s.dyn, s.comp, s.id); e.loc = {**s.loc, **d}; e.vars, e.mods = s.vars, s.mods; e.param_ = s.param_; e.reparti = s.reparti; e.conds = s.conds; return e
     def var(s, x):
         x = str(x)
         if x in s.loc: return s.loc[x]
@@ -149,7 +149,54 @@ def entiers():
     s = {}
     for x in DGT: s[(x[0], x[1])] = s.get((x[0], x[1]), 0) + x[2]
     for j, x in enumerate(DGT):
-        if s[(x[0], x[1])] < .97 and not x[3] and x[1]: DGT[j] = (x[0], x[1], x[2] / s[(x[0], x[1])], x[3], x[4])
+        if s[(x[0], x[1])] < .97 and not x[3] and x[1]: DGT[j] = (x[0], x[1], x[2] / s[(x[0], x[1])], x[3], x[4], x[5])
+sans = lambda x, r: None if x[5] is None else x[5][:r] + x[5][r + 1:]  # conditions du coup, sans le test de rang r
+simple = lambda i, j, r: [(x[:4], str(sans(x, r))) for x in DGT[i:j]]
+MALUS_COMMUNS = {"MCommon_CTRL_Frozen": "gel", "MCommon_DOT_Poison": "faille", "MCommon_DOT_Electric": "choc", "MCommon_DOT_Burn": "brulure", "MCommon_DOT_Bleed": "saign", "MCommon_Confine": "empris"}
+def atome(p, env):
+    """Condition d'un coup, évaluable par le moteur (siDgt) : « type@cible », {"var", "op", "v"}, {"et"|"ou"|"non"} ; « ? » si le moteur ne sait pas."""
+    if not isinstance(p, dict): return "?"
+    n = genre(p); r = "?"; al = (p.get("TargetType") or {}).get("Alias")
+    if al == "ParamEntity": ou_ = "cible"
+    elif al in ("AbilityTargetEntity", "ProjectileHitEntity"): ou_ = "principale"
+    else: ou_ = "lanceur" if al in (None, "Caster") else None
+    if "PredicateList" in p:
+        l = [atome(x, env) for x in p["PredicateList"]]
+        if n == "ByAnd": l = [x for x in l if x != "vrai"]; r = "vrai" if not l else {"et": l}
+        else: r = "vrai" if "vrai" in l else {"ou": l}
+    elif n == "ByNot": r = {"non": atome(p.get("Predicate"), env)}
+    elif n == "ByIsContainModifier" and ou_:
+        m = str(nom(p.get("ModifierName")))
+        if m in MALUS_COMMUNS and ou_ != "lanceur": r = MALUS_COMMUNS[m] + "@" + ou_
+        elif ou_ == "lanceur" and m in env.mods: r = "mod:" + m
+    elif n == "ByContainBehaviorFlag" and nom(p.get("Flag")) == "Shield" and ou_ in ("cible", "principale"): r = "bouclier@" + ou_
+    elif n == "ByCompareHPRatio" and p.get("CompareType") == "Greater" and expr(p.get("CompareValue"), env) in (0, None): r = "vrai"
+    elif n == "ByCompareDynamicValue" and ou_ == "lanceur" and nom(p.get("DynamicKey")) in env.vars and expr(p.get("CompareValue"), env) is not None:
+        r = {"var": nom(p["DynamicKey"]), "op": p.get("CompareType") or "Equal", "v": expr(p["CompareValue"], env)}
+    return {"non": r} if p.get("Inverse") else r
+def inconnu(a):
+    if isinstance(a, dict): return any(inconnu(x) for k in ("et", "ou") for x in a.get(k, [])) or "non" in a and inconnu(a["non"])
+    return a == "?"
+SUR = {"AbilityTargetEntity": "principale", "ProjectileHitEntity": "principale", "AbilityTargetAdjoinEntity": "voisins", "AbilityTargetAndAdjoinEntity": "touches", "AllEnemy": "tous", "AllLightTeam": "tous"}
+def conditionnels(c):
+    """Coups avec leur condition : [{sur, v, si}], ou None s'il reste un coup que le moteur ne saurait pas jouer."""
+    if not DGT or re.search("Passive|SkillP", c["cle"]) or not any(x[5] for x in DGT): return None
+    r = []
+    for al, v, part, form, _, cs in DGT:
+        if v is None or form or cs is None or al not in SUR or any(inconnu(x) for x in cs): return None
+        si = [x for x in cs if x != "vrai"]
+        d = next((y for y in r if y["sur"] == SUR[al] and y.get("si", []) == si), None)
+        if d: d["v"] += v * part
+        else: r.append({"sur": SUR[al], "v": v * part, **({"si": si} if si else {})})
+    for y in r: y["v"] = round(y["v"], 3)
+    for y in list(r): # mêmes DGT que le test soit vrai ou faux : pas de condition
+        for j, k in enumerate(y.get("si", [])):
+            z = next((z for z in r if z is not y and z["sur"] == y["sur"] and z["v"] == y["v"] and z.get("si") == y["si"][:j] + [{"non": k}] + y["si"][j + 1:]), None)
+            if z:
+                r.remove(z); y["si"] = y["si"][:j] + y["si"][j + 1:]
+                if not y["si"]: del y["si"]
+                break
+    return r
 HASARD = re.compile(r"(AllEnemy|AllLightTeam|TauntOrRandomEnemy)#1$")
 def deriver(c):
     """(cible, mult, adj, coups) lus dans le fichier quand les coups sont sans ambiguïté, sinon None."""
@@ -178,7 +225,7 @@ def compare(c):
     if not DGT: return "ecart" if frappe else "aucun"
     if c.get("cible") == "aleatoire" and deriver(c): return "ok" if deriver(c)[3] == c.get("coups") and deriver(c)[1] == c.get("mult", p[0]) else "ecart"
     if any(x[1] is None or x[3] for x in DGT): return "ecart"
-    D = [tuple(x) for x in DGT]
+    D = [tuple(x[:5]) for x in DGT]
     if any(x[4] for x in D): # deux branches d'un même test avec les mêmes coups (cinématique, cible au milieu…) : une seule est jouée
         k = [x for x in D if x[4]]
         if any(k.count(x) % 2 for x in k) or re.search(r"\bfois\b", c.get("texte") or ""): return "ecart"
@@ -201,7 +248,7 @@ def marche(o, env, cs, sortie, cible=None, vus=frozenset(), meta=None):
         for x in o: marche(x, env, cs, sortie, cible, vus, meta)
         return
     if not isinstance(o, dict): return
-    n = genre(o)
+    n = genre(o); deb = None
     def pousse(**k):
         r = {a: b for a, b in k.items() if b is not None}
         if meta: r.update({a: b for a, b in meta.items() if b is not None})
@@ -215,6 +262,7 @@ def marche(o, env, cs, sortie, cible=None, vus=frozenset(), meta=None):
         a = alias(o); e2 = env.avec({}); e2.param_ = env.param_ if a == "ParamEntity" else a
         mx_ = expr(o.get("MaxNumber"), env)
         if mx_: e2.param_ += f"#{int(mx_)}"
+        if o.get("Predicate"): e2.conds += (atome(o["Predicate"], e2),)
         c2 = cs + ([pred(o["Predicate"])] if o.get("Predicate") and not IGNORE.search(pred(o["Predicate"])) else [])
         for k in ("TaskList", "SuccessTaskList", "FailedTaskList", "NoTargetTaskList"):
             if k in o and k != "NoTargetTaskList" and k != "FailedTaskList": marche(o[k], e2, c2, sortie, cible, vus, meta)
@@ -228,7 +276,7 @@ def marche(o, env, cs, sortie, cible=None, vus=frozenset(), meta=None):
     if re.match(r"(Condition)?Loop", n or "") and not (isinstance(o.get("_vu"), bool)):
         i = len(DGT); marche({**o, "_vu": True}, env, cs, sortie, cible, vus, meta)
         k = expr(o.get("MaxLoopCount"), env) if n.startswith("LoopExecute") else None
-        for j in range(i, len(DGT)): DGT[j] = (*DGT[j][:2], DGT[j][2] * (k or 1), DGT[j][3], DGT[j][4] or not k) # frappes répétées ; nombre inconnu : « ecart »
+        for j in range(i, len(DGT)): DGT[j] = (*DGT[j][:2], DGT[j][2] * (k or 1), DGT[j][3], DGT[j][4] or not k, DGT[j][5] if k else None) # frappes répétées ; nombre inconnu : « ecart »
         return
     if n == "JDOLDFECMPL": # points de Panache (variables nommées d'après les textes « accorde du Panache »)
         v = expr(o.get("AJHHCOHFIFA"), env)
@@ -263,7 +311,7 @@ def marche(o, env, cs, sortie, cible=None, vus=frozenset(), meta=None):
     if n == "DamageByAttackProperty":
         a = o.get("AttackProperty") or {}; sp = expr(a.get("HitSplitRatio"), env); al = alias(o)
         DGT.append((env.param_ if al == "ParamEntity" and env.param_ else al, expr(a.get("DamagePercentage"), env), 1 if sp is None else sp,
-                    bool(a.get("FormulaType") or a.get("FinalFormulaType") or a.get("DamageValue")), bool(cs) or bool(vus)))
+                    bool(a.get("FormulaType") or a.get("FinalFormulaType") or a.get("DamageValue")), bool(cs) or bool(vus), None if vus else env.conds))
     if n == "SetDynamicValue" and nom(o.get("DynamicKey")):
         v = None if cs and not env.reparti else expr(o.get("Value"), env) # sous condition : valeur inconnue (« répartis » : le moteur divise lui-même)
         if v is not None or cs: env.loc[str(HACHE(nom(o["DynamicKey"])))] = v
@@ -290,7 +338,15 @@ def marche(o, env, cs, sortie, cible=None, vus=frozenset(), meta=None):
                 if st == (k == "SuccessTaskList"): marche(v, env, cs, sortie, cible, vus, meta)
                 continue
             x = pred(o["Predicate"])
-            if not IGNORE.search(x): c = cs + [x if k == "SuccessTaskList" else "non(" + x + ")"]
+            if not IGNORE.search(x):
+                c = cs + [x if k == "SuccessTaskList" else "non(" + x + ")"]; at = atome(o["Predicate"], env)
+                av, env.conds = env.conds, env.conds + (at if k == "SuccessTaskList" else {"non": at},); i = len(DGT)
+                marche(v, env, c, sortie, cible, vus, meta); env.conds = av
+                # test sans effet sur les DGT (cinématique, plan de caméra) : les deux branches ont les mêmes coups, une seule est gardée
+                if k == "SuccessTaskList": deb = i, len(DGT)
+                elif inconnu(at) and deb and DGT[deb[0]:deb[1]] and simple(deb[0], deb[1], len(av)) == simple(i, len(DGT), len(av)):
+                    DGT[deb[0]:] = [(*x[:4], bool(sans(x, len(av))) or bool(vus), sans(x, len(av))) for x in DGT[deb[0]:deb[1]]]
+                continue
         marche(v, env, c, sortie, cible, vus, meta)
 def lancees(entree):
     """Capacités jouées par le lancer lui-même (TriggerAbility en chaîne) : les versions « Insert » sont d'autres lancers."""
@@ -372,8 +428,8 @@ if __name__ == "__main__":
         if "avant" in c:
             for a in ("cible", "mult", "adj", "coups"): c.pop(a, None)
             c.update(c.pop("avant"))
-    for c in C.values(): c.pop("effets", None); c.pop("autres", None); c.pop("dgtLu", None)
-    faits, vus = set(), set()
+    for c in C.values(): c.pop("frappes", None); c.pop("cumul", None); c.pop("effets", None); c.pop("autres", None); c.pop("dgtLu", None)
+    faits, vus = set(), set(); IA = json.load(open(f"{ICI}/data/modes/ia.json"))
     for v in E.values():
         i = str(v["id"])
         if i in vus or i not in M: continue
@@ -389,6 +445,8 @@ if __name__ == "__main__":
             AUTRES.clear(); DGT.clear()
             ent = next((x.get("EntryAbility") for x in c.get("SkillList") or [] if x.get("Name") == s["Skill"]), None)
             en = Env(dyn, comp, int(i)); en.reparti = bool(re.search("répartis", cap.get("texte") or ""))
+            ia = IA.get(v.get("ia")) or {}; en.vars = set(ia.get("vars") or {}) - set(ia.get("etatsNonLus") or []) | ({"Phase_Flag"} if "Phase_Flag" in (ia.get("vars") or {}) else set())
+            en.mods = {m for x in ia.get("etats") or [] for k in ("pose", "retire") for m in ([x[k]] if isinstance(x.get(k), str) else x.get(k) or [])}
             env2 = en.avec({})
             l = capacite(atteintes(s["AbilityList"], ent), en, ent)
             if not DGT: AUTRES.clear(); l = capacite(atteintes(s["AbilityList"], ent), env2) # coups lancés autrement que par TriggerAbility (Asat, phase 3)
@@ -402,10 +460,16 @@ if __name__ == "__main__":
                 if cap["dgtLu"] == "ecart":
                     relire(cap)
                     if "avant" in cap: cap["dgtLu"] = compare(cap)
+                    f = conditionnels(cap) if cap["dgtLu"] == "ecart" else None
+                    if f:
+                        cap["frappes"] = f; cap["dgtLu"] = "ok"; t = {y["sur"] for y in f}
+                        cap["avant"] = {"cible": cap["cible"]}; cap["cible"] = "tous" if "tous" in t else "diffusion" if t & {"voisins", "touches"} else "unique"
                 for x in l: # états que ni « malus » ni « effets » ne couvrent (Fureur, Sommeil, Provocation…)
                     if x["op"] == "etat" and re.search("STAT_(?!DOT|CTRL_Frozen|CTRL_Sleep|Crazy|Confine|Entangle|CTRL(,|$))", x.get("drap") or "") and not re.search("STAT_(DOT|CTRL_Frozen|CTRL_Sleep|Crazy|Confine|Entangle)", x["drap"]): AUTRES.add(x["mod"])
+            if s["AbilityList"] and any(x == "Monster_W3_Dinosaur_01_Skill07_Phase02" for x in s["AbilityList"]) and i[:7] != "3013013": # nombre de frappes = paramètre + cumuls de Brasier obscur
+                cap.setdefault("avant", {"cible": cap["cible"]}); cap["cible"] = "aleatoire"; cap["cumul"] = True; cap["dgtLu"] = "ok"
             if cap.get("corr"): AUTRES.discard("MMonster_AML_Minion02_01_RallyHP_Controller_V2") # Corrosion : champ « corr »
-            DGTS[str(cap["id"])] = [list(x) for x in DGT]
+            DGTS[str(cap["id"])] = [list(x[:5]) for x in DGT]
             if str(cap["id"]) in MAIN: LUES[str(cap["id"])] = {"effets": branche_res(garde(l, vise), cap.get("texte") or ""), "etats": sorted({x["mod"] for x in l if x["op"] == "etat" and x.get("mod")}), "autres": sorted(AUTRES), "dgtLu": compare(cap), "dgt": [str(x) for x in DGT]}
             if str(cap["id"]) not in MAIN and AUTRES: cap["autres"] = sorted(AUTRES)
     if "--comparer" in sys.argv: json.dump(DGTS, open(os.path.join(CACHE, "dgts.json"), "w"), ensure_ascii=False)

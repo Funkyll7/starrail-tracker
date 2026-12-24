@@ -30,10 +30,10 @@
    "groupe": "Coups",
    "titre": "Farce existentielle",
    "jeu": "« Farce existentielle » (Skill01, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT à toutes les cibles. Paramètres du jeu : [2.5]. Énergie donnée à l'allié touché : 10.",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 250 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503002",

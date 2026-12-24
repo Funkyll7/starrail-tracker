@@ -229,7 +229,10 @@ export function essai(ia, vars, n, phase) {
   const trace = [];
   for (let i = 0; i < n; i++) {
     trace.push(JSON.stringify(st.vars, Object.keys(st.vars).sort()));
-    if (prochaine(ia, st, ctx)) ok += 1;
+    const r = prochaine(ia, st, ctx);
+    if (!r) continue;
+    ok += 1;
+    for (const x of ia.etats || []) if (x.def && !x.si && x.quand === r.cle) Object.assign(st.vars, x.def); // variables écrites par la capacité elle-même
   }
   return { ok, trace, st };
 }

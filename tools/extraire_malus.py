@@ -105,9 +105,9 @@ def lire(path):
         if "PredicateList" in p: return n + "(" + ",".join(pred(x) for x in p["PredicateList"]) + ")"
         ex = [str(p[a].get("Value", "") if isinstance(p[a], dict) else p[a]) for a in ("ModifierName", "DynamicKey", "Flag", "Inverse") if p.get(a) is not None]
         return n + ":" + "/".join(ex)
-    def marche(o, nom, conds, abi="", fois=1):
+    def marche(o, nom, conds, abi="", fois=1, nb=None):
         if isinstance(o, list):
-            for x in o: marche(x, nom, conds, abi, fois)
+            for x in o: marche(x, nom, conds, abi, fois, nb)
         if not isinstance(o, dict): return
         if o.get("$type", "").endswith(".AddModifier"):
             n = o.get("ModifierName"); n = (n.get("Value") if isinstance(n, dict) else n) or ""
@@ -117,12 +117,14 @@ def lire(path):
                 d = {k: expr(v) for k, v in dv.items() if isinstance(v, (dict, int, float))}
                 out.append({"cle": nom, "type": t[1], "chance": expr(o["Chance"]), "tours": expr(o.get("LifeTime")), "v": d.get(t[2]) if t[2] else None, "max": t[3], "aj": expr(o["LayerAddWhenStack"]) if o.get("LayerAddWhenStack") else None, "mx": expr(o["MaxLayer"]) if o.get("MaxLayer") else None,
                     "plaf": d.get("Modifier_Tear_MaxPercentage"), "retard": d.get("MDF_ActionDelayRatio"), "vit": d.get("MDF_SpeedDownRatio"), "subis": d.get("MDF_AllDamageAddedRatio"), "resGlace": d.get("MDF_IceResistanceRatio_PerLayer"),
-                    "sur": {"AbilityTargetEntity": "principale", "AbilityTargetAdjoinEntity": "voisins"}.get((o.get("TargetType") or {}).get("Alias"), "touches"), "conds": conds, "abi": abi, "fois": fois})
+                    "sur": {"AbilityTargetEntity": "principale", "AbilityTargetAdjoinEntity": "voisins"}.get((o.get("TargetType") or {}).get("Alias"), "touches"), "conds": conds, "abi": abi, "fois": fois, "nb": nb if (o.get("TargetType") or {}).get("Alias") == "ParamEntity" else None})
         pr = pred(o["Predicate"]) if o.get("Predicate") else None
         if o.get("$type", "").endswith(".RandomConfig"): conds = conds + ["CHOIX"] # RandomConfig : une seule branche est jouée
         if o.get("$type", "").startswith("RPG.GameCore.LoopExecute"): k = expr(o.get("MaxLoopCount")); fois *= int(k) if isinstance(k, (int, float)) and k > 1 else 1
+        if o.get("$type", "").endswith(".Retarget"): # cibles tirées dans l'équipe : au plus MaxNumber
+            k = expr(o.get("MaxNumber")); nb = int(k) if isinstance(k, (int, float)) and k > 0 and re.match("AllEnemy|AllLightTeam", (o.get("TargetType") or {}).get("Alias", "")) else None
         for k, v in o.items():
-            marche(v, nom, conds + [pr] if pr and k in ("SuccessTaskList", "TaskList") else conds + ["NON " + pr] if pr and k == "FailedTaskList" else conds, abi, fois)
+            marche(v, nom, conds + [pr] if pr and k in ("SuccessTaskList", "TaskList") else conds + ["NON " + pr] if pr and k == "FailedTaskList" else conds, abi, fois, nb)
     for n, a in par.items():
         if n not in noms: continue
         m = re.search(r"_((?:SkillP|PassiveSkill|Skill)\d+)(?:_|$)", n)
@@ -159,6 +161,9 @@ for i, path in chars.items():
             if m["max"] > 1:
                 e["max"] = val(m["mx"]) or m["max"]
                 if (val(m["aj"]) or 0) > 1: e["aj"] = val(m["aj"]) # LayerAddWhenStack : cumuls ajoutés par application
+            if m.get("nb") and m["type"] == "gel" and c.get("cible") == "tous": # gel de quelques cibles tirées au hasard : 2 s'il reste plus de 2 alliés, sinon 1
+                if any(x["type"] == "gel" for x in l): continue
+                e["nb"] = m["nb"]
             si = condition([x for x in m["conds"] if x != "CHOIX"])
             if "CHOIX" in m["conds"]: e["choix"] = 1
             if si == "jamais": continue

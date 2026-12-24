@@ -16472,7 +16472,10 @@ function etatsIAPhase(e) {
   e.iaPhaseVue = e.phase || 1;
   for (const [nom, r] of Object.entries(ETATS_IA)) if (r.phase === e.iaPhaseVue && etatDe(e, nom)) m.add(nom);
 }
+/** Cumuls gagnés par capacité et perdus à la Rupture (Brasier obscur : MMonster_W3_Dinosaur_01_Common_Growth, MaxLayer 5, OnBeingBreak). */
+const CUMULS = { "Monster_W3_Dinosaur_01_AI.json": { gain: { Skill01: 1, Skill06: 1, Skill04: 3 }, max: 5 } };
 function etatsIARupture(e) {
+  if (e.cumuls) e.cumuls = 0;
   if (e.vengeArme) { e.vengeArme = false; if (e.iaEtat) e.iaEtat.vars.AIFlag = 1; } // Hache corrodée : AbortRevenge
   e.omRetire = false;
   regardFin(e);
@@ -16710,6 +16713,8 @@ function iaDuJeu(s, e, CAP) {
   if (!c) return false;
   jouerCapacite(s, e, c);
   etatsIAJeu(s, e, r.cle);
+  const cu = CUMULS[e.d.ia];
+  if (cu && cu.gain[r.cle]) e.cumuls = Math.min(cu.max, (e.cumuls || 0) + cu.gain[r.cle]);
   if (e.d.ia === ECRAN_IA && r.cle === "Skill03") ecranBascule(s, e);
   e.derniereCle = r.cle;
   phasianusApres(s, e, r.cle, c);
@@ -16988,7 +16993,7 @@ function attaqueEnnemie(s, e, c) {
     if (malus && a.alive && !a.mem) {
       const fusions = malus.filter((x) => x.type === "fusion");
       if (fusions.length) { if (!nbFusion || cibles.indexOf(a) < nbFusion) poserFusion(s, e, a, fusions); }
-      else for (const x of malus) if (malusVise(s, e, a, x, c, cibles[0])) for (let i = 0; i < (x.jets || 1) && a.alive; i++) poserMalusEnnemi(s, e, a, x); // jets : un par frappe
+      else for (const x of malus) if (!x.nb && malusVise(s, e, a, x, c, cibles[0])) for (let i = 0; i < (x.jets || 1) && a.alive; i++) poserMalusEnnemi(s, e, a, x); // jets : un par frappe
     }
     if (a.alive && !a.mem) effetsParCoupEnnemi(s, e, a, c);
     if (pollux && c.cle === "Skill05") s.lose(a, Math.max(0, a.hp - 1)); // PV actuels − 1, non mortel
@@ -17014,7 +17019,14 @@ function attaqueEnnemie(s, e, c) {
   const pvAvant = new Map(live.map((a) => [a, a.hp / a.max]));
   if (e.px && e.px.guide && c.cle === "Skill05") live = live.filter((a) => !a.mem); // AllEnemy.RemoveServant : les mnémesprits ne sont pas visés
   if (e.px && e.px.guide) for (const a of live) a.raleAvant = a.over > 0;
-  if (c.cible === "tous") {
+  if (c.frappes) {
+    // Coups soumis à une condition (phase, Gel, bouclier…), lus dans la capacité du jeu : une cible sans coup n'est pas touchée.
+    const p = c.cible === "tous" ? null : verrouillee || s.cibleBoss(live), i = live.indexOf(p);
+    const l = c.cible === "tous" ? [...live] : c.cible === "unique" ? [p] : [p, live[i - 1], live[i + 1]].filter(Boolean);
+    const plan = l.map((a) => [a, dgtFrappes(e, c.frappes, a, p)]).filter((x) => x[1] > 0); // conditions lues avant les coups et leurs malus
+    cibles = plan.map((x) => x[0]);
+    for (const [a, m] of plan) coup(a, m, plan.length);
+  } else if (c.cible === "tous") {
     cibles = live;
     for (const a of live) coup(a, m0, live.length);
   } else if (c.cible === "diffusion") {
@@ -17030,7 +17042,14 @@ function attaqueEnnemie(s, e, c) {
     for (const a of cibles) coup(a, m0);
   } else if (c.cible === "aleatoire") {
     const n = c.coups || Math.max(1, Math.round(c.params[1] || 3));
-    if (c.tournant) { let l = []; for (let i = 0; i < n; i++) { l = l.filter((x) => x.alive); if (!l.length) l = live.filter((x) => x.alive); if (!l.length) break; const a = l.splice(Math.floor(s.rand() * l.length), 1)[0]; cibles.push(a); coup(a, m0); } } else
+    if (c.cumul) { // Créature mémorielle (Skill07) : params[1] frappes + 1 par cumul, jamais deux de suite sur la même cible (Skill07_HitTag)
+      let der = null;
+      for (let i = 0; i < Math.round(c.params[1]) + (e.cumuls || 0); i++) {
+        const v = live.filter((x) => x.alive), l = v.length > 1 ? v.filter((x) => x !== der) : v;
+        if (!l.length) break;
+        der = l[Math.floor(s.rand() * l.length)]; cibles.push(der); coup(der, m0);
+      }
+    } else if (c.tournant) { let l = []; for (let i = 0; i < n; i++) { l = l.filter((x) => x.alive); if (!l.length) l = live.filter((x) => x.alive); if (!l.length) break; const a = l.splice(Math.floor(s.rand() * l.length), 1)[0]; cibles.push(a); coup(a, m0); } } else
     if (c.distinctes) { const l = [...live]; for (let i = 0; i < n && l.length; i++) { const a = l.splice(Math.floor(s.rand() * l.length), 1)[0]; cibles.push(a); coup(a, m0); } } else
     for (let i = 0; i < n; i++) { const a = live[Math.floor(s.rand() * live.length)]; cibles.push(a); coup(a, m0); }
   } else if (/à 2 personnages cibles/i.test(texte) && live.length > 1) {
@@ -17043,6 +17062,10 @@ function attaqueEnnemie(s, e, c) {
     const a = verrouillee || s.cibleBoss(live);
     cibles = [a];
     coup(a, m0);
+  }
+  for (const x of malus || []) if (x.nb && malusVise(s, e, cibles[0], x, c, cibles[0])) { // nb cibles tirées au hasard parmi celles qui n'ont pas déjà ce malus ; une seule à 2 alliés ou moins
+    const l = cibles.filter((a) => a && a.alive && !a.mem && !aType(a, x.type));
+    for (let i = s.cibles().length > 2 ? x.nb : 1; i > 0 && l.length; i--) poserMalusEnnemi(s, e, l.splice(Math.floor(s.rand() * l.length), 1)[0], x);
   }
   s.say(`${e.nom} : ${c.nom || "attaque"} (${c.cible})`);
   if (c.retardCible) for (const a of new Set(cibles)) if (a && a.alive) a.av += (c.retardCible * 10000) / a.spd; // ModifyActionDelay sur les alliés
@@ -17188,6 +17211,21 @@ function effetsJeu(s, e, c, cibles = []) {
   if (l) s.enc.exploser();
 }
 /** Capacité sans DGT : ses cibles, et les malus que le fichier lui fait poser (Rêve étrange, etc.). */
+const COMPARE = { Equal: (a, b) => a === b, NotEqual: (a, b) => a !== b, Greater: (a, b) => a > b, GreaterEqual: (a, b) => a >= b, Less: (a, b) => a < b, LessEqual: (a, b) => a <= b };
+/** Condition d'un coup (champ « si » de « frappes », tools/extraire_effets.py). `a` : cible du coup ; `p` : cible principale. */
+export function siDgt(e, si, a, p) {
+  if (typeof si === "object") {
+    if (si.et) return si.et.every((x) => siDgt(e, x, a, p));
+    if (si.ou) return si.ou.some((x) => siDgt(e, x, a, p));
+    if (si.non) return !siDgt(e, si.non, a, p);
+    return !!e.iaEtat && COMPARE[si.op](Number(e.iaEtat.vars[si.var]) || 0, si.v);
+  }
+  if (si === "vrai") return true;
+  if (si.startsWith("mod:")) return !!(e.iaMods && e.iaMods.has(si.slice(4)));
+  const [type, sur] = si.split("@"), u = sur === "principale" ? p : a;
+  return !!u && (type === "bouclier" ? (u.shield || 0) > 0 : aType(u, type));
+}
+const dgtFrappes = (e, l, a, p) => l.reduce((t, f) => t + ((f.sur === "tous" || f.sur === "touches" || (f.sur === "principale") === (a === p)) && (f.si || []).every((x) => siDgt(e, x, a, p)) ? f.v : 0), 0);
 function malusSansDgt(s, e, c) {
   if (!["unique", "diffusion", "tous"].includes(c.cible)) return [];
   const live = s.cibles();

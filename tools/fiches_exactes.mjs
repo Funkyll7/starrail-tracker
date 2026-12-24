@@ -79,8 +79,18 @@ export function bossExacte(c) {
   if (!(c.malus || []).length && filetTexte(c)) return null;
   return `${texteDgt(c)}${(c.malus || []).map((y) => ` ; ${texteMalus(y)}`).join("")}${pan ? pan.map((y) => ` ; ${effetTexte(y)}`).join("") : ""}. Le multiplicateur que joue le moteur est mesuré en combat.`;
 }
-const texteDgt = (c) => `DGT : ${c.cible === "aleatoire" && c.coups ? `${c.coups} frappes de ` : ""}${pct(c.mult ?? c.params[0])} de l'ATQ${c.cible === "diffusion" ? ` (cibles adjacentes : ${pct(c.adj ?? (c.params[1] > 0 && c.params[1] < (c.mult ?? c.params[0]) ? c.params[1] : (c.mult ?? c.params[0]) / 2))})` : ""}, comme dans le fichier de la capacité`;
-const texteMalus = (m) => `${MAL[m.type] || m.type} : chance de base ${pct(m.chance ?? 1)}${m.jets ? `, ${m.jets} jets` : ""}${m.tours ? `, ${m.tours} tour${m.tours > 1 ? "s" : ""}` : ""}${m.aj ? `, ${m.aj} cumuls par application` : ""}${m.max ? ` (${m.max} cumuls au plus)` : ""}`;
+const NOM_SI = { gel: "Gel", faille: "Faille du vent", choc: "Choc", brulure: "Brûlure", saign: "Saignement", empris: "Emprisonnement", bouclier: "bouclier" };
+const OPP = { Equal: "=", NotEqual: "≠", Greater: ">", GreaterEqual: "≥", Less: "<", LessEqual: "≤" };
+function texteSi(x, non = false) {
+  if (x.non) return texteSi(x.non, !non);
+  if (x.et || x.ou) return `${non ? "sauf si " : ""}${(x.et || x.ou).map((y) => texteSi(y)).join(x.et ? " et " : " ou ")}`;
+  if (x.var) return `${non ? "sauf si " : ""}${x.var} ${OPP[x.op]} ${x.v}`;
+  const [t, u] = x.split("@");
+  return `${non ? "sauf si " : ""}${u === "principale" ? "cible principale" : "cible"} avec ${NOM_SI[t] || t}`;
+}
+const texteDgt = (c) => c.frappes ? `DGT selon l'état, comme dans le fichier de la capacité : ${c.frappes.map((f) => `${pct(f.v)} de l'ATQ (${[{ principale: "cible principale", voisins: "cibles adjacentes", touches: "cible et voisines", tous: "toutes les cibles" }[f.sur], ...(f.si || []).map((x) => texteSi(x))].join(", ")})`).join(" + ")}`
+  : c.cumul ? `DGT : ${c.params[1]} frappes de ${pct(c.params[0])} de l'ATQ, plus une par cumul (5 au plus, perdus à la Rupture), jamais deux de suite sur la même cible, comme dans le fichier de la capacité` : `DGT : ${c.cible === "aleatoire" && c.coups ? `${c.coups} frappes de ` : ""}${pct(c.mult ?? c.params[0])} de l'ATQ${c.cible === "diffusion" ? ` (cibles adjacentes : ${pct(c.adj ?? (c.params[1] > 0 && c.params[1] < (c.mult ?? c.params[0]) ? c.params[1] : (c.mult ?? c.params[0]) / 2))})` : ""}, comme dans le fichier de la capacité`;
+const texteMalus = (m) => `${MAL[m.type] || m.type} : chance de base ${pct(m.chance ?? 1)}${m.jets ? `, ${m.jets} jets` : ""}${m.nb ? `, ${m.nb} cibles au hasard (1 s'il reste 2 alliés ou moins)` : ""}${(m.si || "") === "var:Phase_Flag=2" ? ", si Phase_Flag = 2" : ""}${m.tours ? `, ${m.tours} tour${m.tours > 1 ? "s" : ""}` : ""}${m.aj ? `, ${m.aj} cumuls par application` : ""}${m.max ? ` (${m.max} cumuls au plus)` : ""}`;
 /** Vrai si le texte annonce un effet alors que rien n'a été lu (hors charge et annonce de la prochaine action, que l'IA conduit). */
 function filetTexte(c) {
   if (/Protection de|cumul|absorb|Suggestion|Peut sélectionner|dans l'état|qui subissent/i.test(c.texte || "")) return true;
@@ -91,13 +101,13 @@ export function capaciteExacte(c, d) {
   if (!c || !c.effets || c.autres || c.dgtLu === "ecart" || BOSS[d.nom] || /^(Passive|SkillP)/.test(c.cle)) return null;
   if (!c.effets.every(effetApplique) || /nvoque/.test(c.texte || "")) return null;
   // Filet : le texte annonce un effet, mais rien n'a été lu (hors charge et annonce de la prochaine action, que l'IA conduit) → on ne conclut pas.
-  if (!c.effets.length && !(c.malus || []).length && filetTexte(c)) return null;
+  if (!c.effets.length && !(c.malus || []).length && !c.frappes && !c.cumul && filetTexte(c)) return null;
   const ia = d.ia && IA[d.ia];
   if (!ia || !ia.essai || ia.essai.ok !== ia.essai.sur || !utilisees(ia, d).has(c.cle)) return null; // un doute sur l'ordre reste sur la ligne d'IA
   const t = [];
   if (c.dgtLu === "ok") t.push(texteDgt(c));
   else t.push("Aucun DGT, comme dans le fichier de la capacité");
-  for (const m of c.malus || []) t.push(texteMalus(m));
+  for (const m of new Set((c.malus || []).map(texteMalus))) t.push(m); // cible et voisines : même malus, une seule phrase
   for (const x of c.effets) t.push(effetTexte(x));
   return t.join(" ; ") + ".";
 }
@@ -120,7 +130,7 @@ if (process.argv[1] && process.argv[1].endsWith("fiches_exactes.mjs")) {
       } else {
         const c = CAP[r.cle.replace(/^(coup|passif)-/, "")], t = capaciteExacte(c, d) || bossExacte(c);
         if (!t) continue;
-        r.sim = t; r.source = "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)";
+        r.sim = t; if (r.manque) r.manque = ""; r.source = "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)";
         n.coup += 1;
       }
       r.statut = "exact"; delete r.note; r.maj = MAJ; ch = true;
