@@ -65,9 +65,8 @@
       "titre": "Ultime — Roi de la roulette",
       "jeu": "Récupère entre 1 et 7 Paris aveugles au hasard et applique « Sur les nerfs » à un ennemi pendant 3 tours. Inflige 270 % de la DÉF en DGT imaginaires à la cible (niv. 10/10 ; 324 % au niv. 15 avec E3). Quand un allié touche une cible sous « Sur les nerfs », ses DGT critiques augmentent de 15 % (18 % au niv. 15). Coût : 110 énergie ; énergie rendue après l'ultime : 5. Robustesse retirée : 30 (90 affichés).",
       "sim": "avUlt : g.nerfs = 3 (décompté dans bossTurn), hit(DÉF × 2,7), E1 bouclier, avParis(1 + rand × 7) : 1 à 7 Paris aveugles.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : Paris aveugles gagnés ; « Sur les nerfs » décompté en tours du boss.",
-      "source": "texte du jeu + AvatarSkillConfig 130403",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 130403 ; Avatar_Aventurine_00_Ability.json",
       "params": [
         {
           "cle": "ult.mult",
@@ -94,10 +93,9 @@
       "groupe": "Compétences",
       "titre": "Talent — Visé juste (ATQ de suivi)",
       "jeu": "Tout allié sous Mise renforcée gagne 50 % de RÉS aux effets ; chaque fois qu'il est attaqué, Aventurine gagne 1 Pari aveugle. Sous Mise renforcée, Aventurine résiste à un contrôle tous les 2 tours et gagne 1 Pari de plus quand il est attaqué. À 7 Paris, il les dépense tous et lance une ATQ de suivi de 7 frappes de 25 % de sa DÉF (niv. 10/10 ; 31,25 % au niv. 15 avec E5) sur un ennemi au hasard à chaque frappe. Maximum 10 Paris. Énergie : 1. Robustesse : 3 par frappe.",
-      "sim": "apresAttaqueEnnemie : +1 Pari par attaque subie par un allié sous Mise renforcée (+2 pour Aventurine) ; ATQ de suivi (avContre) dès 7, plafond 10, surplus conservé. Forfait +3 par tour supprimé.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : rythme basé sur les attaques subies.",
-      "source": "texte du jeu + AvatarSkillConfig 130404",
+      "sim": "apresAttaqueEnnemie : +1 Pari par attaque subie par un allié qui avait une Mise renforcée avant l'attaque (+2 pour Aventurine) ; ATQ de suivi (avContre) dès 7, plafond 10, surplus conservé.",
+      "statut": "exact",
+      "source": "texte du jeu + AvatarSkillConfig 130404 ; Avatar_Aventurine_00_Ability.json",
       "params": [
         {
           "cle": "talent.mult",
@@ -120,8 +118,8 @@
       "jeu": "Avant le combat suivant, la DÉF de tous les alliés augmente pendant 3 tours : 24 % (probable), 36 % (très probable) ou 60 % (peu probable). En cas de réutilisation, on garde la valeur la plus haute.",
       "sim": "battle.js table des techniques : aventurine → techTempo(allié, defPct, 0,36, 3 tours) pour chaque allié.",
       "statut": "approche",
-      "note": "Valeur fixe de 36 % au lieu du tirage 24/36/60 %. La DÉF gagnée n'est pas recomptée dans le bonus de CRIT « Par ricochet » (calculé une seule fois à la création).",
-      "source": "texte du jeu",
+      "note": "Le tirage existe bien dans le jeu (LocalPlayer_Aventurine_MazeSkill), mais ses trois probabilités n'y sont pas écrites (valeurs à 0). Le simulateur prend 36 %, le résultat « très probable » du texte.",
+      "source": "texte du jeu ; Avatar_Aventurine_00_Ability.json",
       "params": [
         {
           "cle": "technique.valeur",
@@ -142,10 +140,9 @@
       "groupe": "Traces",
       "titre": "Trace A2 — Par ricochet",
       "jeu": "+2 % de chances de coup critique par tranche de 100 de DÉF au-dessus de 1600, jusqu'à +48 %.",
-      "sim": "KITS.aventurine.make : cr += min(0,48, floor((DÉF − 1600) / 100) × 0,02), avec la DÉF du panneau du compte.",
-      "statut": "approche",
-      "note": "Calculé une fois au début du combat : les hausses de DÉF en cours de combat (technique, E4 +40 % de DÉF de base) ne font pas monter le CRIT.",
-      "source": "texte du jeu",
+      "sim": "ricochet() : +2 % par tranche de 100 de DÉF au-delà de 1 600, 48 % au plus, recalculé à chaque coup avec la DÉF du moment.",
+      "statut": "exact",
+      "source": "texte du jeu ; Avatar_Aventurine_00_Ability.json",
       "params": [
         {
           "cle": "a2.valeur",
@@ -166,10 +163,9 @@
       "groupe": "Traces",
       "titre": "Trace A4 — En veine",
       "jeu": "Au début du combat, accorde à tous les alliés un bouclier de Mise renforcée égal à 100 % de celui de la compétence, pendant 3 tours.",
-      "sim": "make : s.boucliersDepart = bouclierAv(u), posé sur chaque allié à l'ouverture du combat (battle.js ligne 115).",
-      "statut": "approche",
-      "note": "Même écart que la compétence : durée de 3 tours non modélisée.",
-      "source": "texte du jeu"
+      "sim": "s.boucliersDepart : 100 % de la Mise de la compétence sur chaque allié au début du combat, 3 tours de l'allié.",
+      "statut": "exact",
+      "source": "texte du jeu ; Avatar_Aventurine_00_Ability.json"
     },
     {
       "cle": "a6",
@@ -272,10 +268,9 @@
       "groupe": "Eidolons",
       "titre": "E6 — Jeu de chasse",
       "jeu": "Les DGT d'Aventurine augmentent de 50 % par coéquipier qui a un bouclier, jusqu'à +150 %.",
-      "sim": "battle.js ligne ~795 : si l'attaquant est Aventurine, DGT + min(1,5 ; 0,5 × nombre d'autres alliés avec bouclier > 0).",
-      "statut": "approche",
-      "note": "Comme les boucliers n'expirent pas, le +150 % est presque toujours actif. Surestimé par rapport au jeu (bouclier de 3 tours).",
-      "source": "texte du jeu"
+      "sim": "DGT d'Aventurine +50 % par autre allié sous bouclier, 150 % au plus. Les Mises renforcées expirent après 3 tours de l'allié.",
+      "statut": "exact",
+      "source": "texte du jeu ; Avatar_Aventurine_00_Ability.json"
     },
     {
       "cle": "energie",
@@ -301,10 +296,9 @@
       "groupe": "Particularités",
       "titre": "Paris aveugles : gain par coups reçus",
       "jeu": "+1 Pari par attaque subie par un allié sous Mise renforcée (+2 pour Aventurine lui-même), +1 par ATQ de suivi d'un allié sous bouclier (3 par tour), 1 à 7 à l'ultime. Plafond 10.",
-      "sim": "avParis() / avContre() : compteur a.stacks (10 max), ATQ de suivi dès 7 Paris.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : forfait supprimé ; Paris par attaques subies.",
-      "source": "texte du jeu"
+      "sim": "avParis() : compteur de 10 au plus, ATQ de suivi dès 7. « Bingo ! » : +1 par ATQ de suivi d'un allié sous Mise renforcée, 3 par tour d'Aventurine.",
+      "statut": "exact",
+      "source": "texte du jeu ; Avatar_Aventurine_00_Ability.json"
     }
   ]
 }

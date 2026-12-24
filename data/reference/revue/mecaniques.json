@@ -171,10 +171,9 @@
    "groupe": "Cycles et modes",
    "titre": "Facteur de calage des DGT",
    "jeu": "Aucun : le jeu n'a pas de multiplicateur de DGT par mode.",
-   "sim": "facteurEnnemi : DGT alliés × calage.parMode (ombre 2,5 ; chaos 1,5 ; fiction 1,25 ; arbitrage 3) en mode rencontre. Rustine pour coller aux runs réelles.",
-   "statut": "faux",
-   "source": "data/modes/calage.json",
-   "note": "L'ancien écart de DGT (facteur 1,25 à 3) est expliqué et corrigé : facteur 1 dans tous les modes depuis la 1.151.0."
+   "sim": "Aucun multiplicateur : calage.parMode vaut 1 dans les quatre modes depuis la 1.151.0. Les DGT suivent les chiffres du jeu.",
+   "statut": "exact",
+   "source": "data/modes/calage.json"
   },
   {
    "cle": "buff-mode",
@@ -221,10 +220,9 @@
    "groupe": "Énergie",
    "titre": "Énergie maximale",
    "jeu": "Chaque perso a sa propre énergie max (de 90 à 360). L'ultime demande l'énergie pleine (sauf exceptions : Argenti, Yunli).",
-   "sim": "U.energy / ecost (coût de l'ultime). Lue des données (AvatarConfig.SPNeed). ultsPrets : ultime si energy ≥ ecost. gain() ne plafonne pas l'énergie à ecost.",
-   "statut": "approche",
-   "source": "https://honkai-star-rail.fandom.com/wiki/Energy ; données du jeu 4.7 (ExcelOutput, dépôt tbgd)",
-   "note": "Pas de plafond : l'énergie peut dépasser le maximum jusqu'à l'ultime. Sans effet tant que l'ultime part tout de suite."
+   "sim": "L'énergie au-delà du coût de l'ultime est perdue quand il part (remise à energieUlt). Les ultimes à plusieurs paliers retirent leur propre coût.",
+   "statut": "exact",
+   "source": "AvatarConfig.SPNeed"
   },
   {
    "cle": "energie-atq",
@@ -249,10 +247,9 @@
    "groupe": "Énergie",
    "titre": "Énergie : après l'ultime",
    "jeu": "+5 énergie après l'ultime (SPBase 5). Prydwen : la RER augmente tous les gains.",
-   "sim": "Après l'ultime, a.energy = 5 (fixe, sans la RER).",
-   "statut": "approche",
-   "source": "https://www.prydwen.gg/star-rail/guides/combat-and-exploration ; données du jeu 4.7 (ExcelOutput, dépôt tbgd)",
-   "note": "Si la RER s'applique aussi au +5, il manque 5 × RER (ex. 0,97 énergie à 19,4 %). Impact faible."
+   "sim": "energieUlt() : 5 × (1 + régénération d'énergie), comme toute compétence. Avant la 1.173.0, 5 sans la régénération.",
+   "statut": "exact",
+   "source": "AvatarSkillConfig, champ SPBase des compétences de type Ultra (5 pour 106 ultimes)"
   },
   {
    "cle": "energie-kill",
@@ -268,10 +265,9 @@
    "groupe": "Énergie",
    "titre": "Énergie : être touché",
    "jeu": "Le montant dépend du coup ennemi (SPHitBase : 5, 10, 15, 20, 25… selon la capacité).",
-   "sim": "attaqueEnnemie : gain(a, c.energie || 5) par cible touchée. c.energie = SPHitBase extrait. Boss d'origine (bossTurn) : +10 à tous les alliés vivants, touchés ou non.",
-   "statut": "approche",
-   "source": "https://www.prydwen.gg/star-rail/guides/combat-and-exploration ; MonsterSkillConfig.SPHitBase",
-   "note": "Une capacité sans SPHitBase donne 5 au lieu de 0 (hypothèse). Le modèle de boss d'origine donne 10 à toute l'équipe."
+   "sim": "attaqueEnnemie : énergie de la capacité (MonsterSkillConfig, SPHitBase), 0 si le jeu n'en donne pas, multipliée par la régénération d'énergie.",
+   "statut": "exact",
+   "source": "MonsterSkillConfig.SPHitBase"
   },
   {
    "cle": "err",
@@ -445,10 +441,9 @@
    "groupe": "Dégâts",
    "titre": "Rupture glace : Gel",
    "jeu": "Gel 1 tour : DGT de 1 × base, l'ennemi perd son tour, puis son action est AVANCÉE de 50 %.",
-   "sim": "e.gel = 1 ; au tour de l'ennemi : DGT, tour perdu, puis av += 0,5 × 10000 / VIT (tourEnnemi) ; l'action suivante tombe à 1,5 tour au lieu de 0,5.",
-   "statut": "faux",
-   "source": "https://www.prydwen.gg/star-rail/guides/elements ; https://hsr.keqingmains.com/?p=43621",
-   "note": "Signe inversé : le code RETARDE de 50 % au lieu d'avancer. Voir ecarts/mecaniques.md."
+   "sim": "Au tour de l'ennemi gelé : DGT de Gel, tour perdu, puis action suivante avancée de 50 % (e.degel, tourEnnemi0).",
+   "statut": "exact",
+   "source": "https://www.prydwen.gg/star-rail/guides/elements ; https://hsr.keqingmains.com/?p=43621"
   },
   {
    "cle": "rupture-foudre",
@@ -474,10 +469,9 @@
    "groupe": "Dégâts",
    "titre": "Rupture quantique : Intrication",
    "jeu": "Intrication 1 tour. +1 cumul par coup reçu, 5 max. DGT = 0,6 × base × coefficient de robustesse × cumuls, au début du tour de la cible.",
-   "sim": "e.intrication = {n:1, v: 0,6 × 3767,55 × be × toughM} ; au tour : v × min(5, n).",
-   "statut": "faux",
-   "source": "https://honkai-star-rail.fandom.com/wiki/Toughness ; https://www.hoyolab.com/article/18525394",
-   "note": "Le cumul n (fixé à 1 dans casser()) n'est jamais incrémenté : le +1 par coup reçu manque, donc DGT d'Intrication sous-estimés jusqu'à ×5."
+   "sim": "Départ à 1 cumul, +1 par attaque subie, 5 au plus ; au tour de l'ennemi, DGT de base × cumuls (encCoup, tourEnnemi0).",
+   "statut": "exact",
+   "source": "https://honkai-star-rail.fandom.com/wiki/Toughness ; https://www.hoyolab.com/article/18525394"
   },
   {
    "cle": "rupture-imaginaire",

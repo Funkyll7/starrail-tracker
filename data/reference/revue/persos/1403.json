@@ -243,7 +243,7 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Ultime 120. ATQ +20, compétence +30, ultime +5, ATQ de suivi +5.",
-      "sim": "ecost 120, départ 60 + 30 (trace). +10 par attaque ennemie reçue (valeur commune). ATQ de suivi : +5.",
+      "sim": "ecost 120, départ 60 + 30 (trace). énergie de l'attaque ennemie reçue (SPHitBase). ATQ de suivi : +5.",
       "statut": "approche",
       "note": "Corrigé le 2026-12-14 : énergie de l'ATQ de suivi ajoutée ; énergie de départ à 50 % et +10 par coup reçu non vérifiés.",
       "source": "AvatarSkillConfig SPBase"

@@ -238,9 +238,9 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Ultime 100. ATQ +20, compétence +30, ultime +5.",
-      "sim": "ecost 100, départ 50 (50 %). +10 par attaque ennemie reçue (valeur commune).",
+      "sim": "ecost 100, départ 50 (50 %). énergie de l'attaque ennemie reçue (SPHitBase).",
       "statut": "approche",
-      "note": "Énergie de départ et gain en étant touché non vérifiés.",
+      "note": "Gain en étant touché : lu dans le jeu, attaque par attaque (MonsterSkillConfig, SPHitBase). Énergie de départ à 50 % : non trouvée dans les fichiers du jeu.",
       "source": "AvatarSkillConfig SPBase"
     },
     {
