@@ -1,10 +1,23 @@
 {
-  "version": "1.171.0",
-  "date": "2026-12-23",
+  "version": "1.172.0",
+  "date": "2026-12-24",
   "notes": [
-    "Ellen et Astra Yao jouables dans le simulateur (kits, Connexion n° 0, cônes), Pom-Pom de l'Ombre complet, bonus d'ATQ additionnés comme en jeu"
+    "Nouveau visage du site : page d'accueil avec les personnages officiels, couleurs et disposition refaites, étages en cristaux et en oiseaux améliorés.",
+    "Après chaque recherche, l'équipe trouvée rejoue le combat 100 fois : minimum, médiane, maximum, répartition et pourcentage de combats avec toutes les étoiles.",
+    "Nouvelle saison de l'Arbitrage (Cavaliers et Roi 12), images d'Ellen et d'Astra Yao avec leurs cônes.",
+    "Simulateur : Maîtresse de la domination, Invincible dévasté et Immortel crépusculaire avec leurs vraies règles, prêts pour l'Ombre du 28 décembre."
   ],
   "historique": [
+    {
+      "version": "1.172.0",
+      "date": "2026-12-24",
+      "notes": [
+        "Nouveau visage du site : page d'accueil avec les personnages officiels, couleurs et disposition refaites, étages en cristaux et en oiseaux améliorés.",
+        "Après chaque recherche, l'équipe trouvée rejoue le combat 100 fois : minimum, médiane, maximum, répartition et pourcentage de combats avec toutes les étoiles.",
+        "Nouvelle saison de l'Arbitrage (Cavaliers et Roi 12), images d'Ellen et d'Astra Yao avec leurs cônes.",
+        "Simulateur : Maîtresse de la domination, Invincible dévasté et Immortel crépusculaire avec leurs vraies règles, prêts pour l'Ombre du 28 décembre."
+      ]
+    },
     {
       "version": "1.171.0",
       "date": "2026-12-23",

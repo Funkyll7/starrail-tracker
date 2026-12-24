@@ -2435,7 +2435,21 @@ Résultat (F = 1, 200 combats) : Ombre Phaénon 3 638 (3 605-3 728) → 3 638 (3
 Résultat (F = 1, 200 combats) : Louve 3 681 → 3 743 pour 3 752 ; Arbitrage III 6 (55 %) → 7 (50 % en 6-7 cycles) pour 6 ; autres modes inchangés.
 - **Ouvert** : aucun combat réel d'Ellen ou d'Astra Yao pour comparer ; icônes absentes de StarRailRes ; set 135 « Garde loyale de l'impératrice » sans texte ni valeurs dans les fichiers ; Ombre 3021 (Kafka, « Maîtresse de la domination ») : invocations et partage des DGT à coder.
 
+### 1.172.0 — Refonte du site, 100 combats, saison 4.8 et boss de l'Ombre 3023 (2026-12-24)
+Publiée après l'accord du joueur (« je suis ok pour tout ce que tu as fait avant après »).
+- **Refonte** : accueil, navigation, page d'un mode, personnages et base ; étages en cristaux (Chaos) et en oiseaux (Fiction) redessinés. Image d'accueil `assets/img/accueil.webp` : dessins officiels uniquement, choisie par le joueur ; elle fond dans le fond après le texte (`--fondu`, `--rampe` dans `style.css`).
+- **100 combats** après chaque recherche : minimum, médiane, maximum, répartition, pourcentage de combats au maximum d'étoiles.
+- **Recherche** : équipes connues du compte prises en compte, Voie manquante. **Images** : Ellen, Astra Yao, leurs cônes, Roi et fond de l'Arbitrage 12.
+- **Arbitrage 12** : Voracité, Esclaffade, surcharges de capacités par saison. Roi 12 : équipe Allégresse 100 % en 0-1 cycle, le joueur l'a fait en 0.
+- **Maîtresse de la domination** : invocations, PV liés, faiblesses transmises. **Invincible dévasté** (Ombre 3023, nœud 1) : Armure de guerre, Gloire, Conquis, phase 2 ; six bénédictions de l'Ombre.
+- **Immortel crépusculaire** (Ombre 3023, nœud 2) : invocations continues, DGT réels et robustesse à chaque mort, Pouvoir de subsistance, auras des Branches, contre, Indignation, Bras droits et transfert de faiblesses, Coup de corne flamboyant, Siphon du prana. Interrupteur `SANS_XUANLU`. Mesure : `tools/mesure/ombre23.mjs <nœud> [N]`.
+- **Énergie** d'Aventurine et du Dahlia corrigée.
+Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louve 999 / Aha 100 % de victoires, 3 802 points ; Hysilens / Kafka 34 % ; Castorice, Achéron, Phaénon arrêtés en phase 2. Aucune référence réelle avant le 28 décembre. Combats réels rejoués (100 combats) : autres modes inchangés, voir `calage.json`.
+- **Ouvert** : Super idole (nœud supplémentaire de l'Ombre 3023) : « Battle Boost » à coder ; index de départ des cycles d'invocation de l'Immortel supposés.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
+
+- **Traduction anglaise du site entier** (demande du joueur, 2026-12-24) : anglais par défaut à l'arrivée, français au choix. À faire juste après la refonte (1.172.0).
 
 ### Revue du simulateur : dernière passe de l'agent (après Mémoire du chaos et Fantômes) — demandé le 2026-12-17
 - Phaénon : kit (KITS.phainon) à comparer aux tables du jeu (Cavalier III de l'Arbitrage, Mémoire du chaos).
