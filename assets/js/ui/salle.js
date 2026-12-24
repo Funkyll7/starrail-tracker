@@ -10,6 +10,7 @@
  */
 import { h, vider, toast } from "../core/dom.js";
 import { charger } from "./base.js";
+import { ELEMENTS } from "./commun.js";
 import { imgPerso, imgElement, urlMonstre } from "./images.js";
 import { persosPourCalcul, selectStats } from "./scenario.js";
 import { blocSimulation, resultatSim, equipementEquipe, niveauAideAha } from "./simmode.js";
@@ -127,6 +128,7 @@ function saisonCourante(D) {
 
 function dessiner(ctx, corps, D) {
   COMPTE = ctx.compte || null;
+  if (!vueJeu()) return dessinerListe(ctx, corps, D);
   if (MODE === "ombre") return dessinerOmbre(ctx, corps, D);
   if (MODE === "arbitrage") return dessinerArbitrage(ctx, corps, D);
   const redessiner = () => dessiner(ctx, corps, D);
@@ -167,9 +169,133 @@ function dessiner(ctx, corps, D) {
     : [h("span", { class: "moc-tunnel", "aria-hidden": "true" })];
   const fond = m.saison ? fondJeu(D, m.saison) : fondJeu(D, saison.id, MODE === "fiction" ? "rgba(10,6,4,.15), rgba(10,6,4,.6)" : undefined);
   const scene = h("section", { class: `salle salle-${MODE}${fond ? " avec-fond" : ""}`, style: fond }, ...(fond ? [] : decor), nav, h("div", { class: "salle-centre" }, entete, chemin, bas));
-  vider(corps).append(scene);
+  vider(corps).append(scene, boutonVue(redessiner));
   const etage = etages.find((e) => e.id === etat.etage);
   if (etage) corps.append(fiche(ctx, D, saison, etage, redessiner));
+}
+
+const NOM_MODE = { chaos: "Salle de l'oubli", fiction: "Fiction pure", ombre: "Fantômes de l'apocalypse", arbitrage: "Arbitrage d'anomalie" };
+/** Deux présentations : liste des étages avec la fiche à côté (par défaut), ou l'écran façon jeu (cristaux, oiseaux, échiquier). */
+const CLE_VUE = "srt.vue-modes";
+/** Mémoire du chaos et Fiction pure : cristaux et oiseaux sont déjà dans l'écran principal, pas de seconde vue. */
+const enScene = () => MODE === "chaos" || MODE === "fiction";
+const vueJeu = () => { if (enScene()) return false; try { return localStorage.getItem(CLE_VUE) === "jeu"; } catch { return false; } };
+function boutonVue(redessiner) {
+  return h("button", { type: "button", class: "lien-vue", onclick: () => { const jeu = vueJeu(); try { localStorage.setItem(CLE_VUE, jeu ? "liste" : "jeu"); } catch { /* rien */ } etat.etage = null; redessiner(); } },
+    vueJeu() ? "Revenir à la liste des étages" : "Voir l'écran façon jeu");
+}
+
+/** Les 3 Cavaliers d'une saison d'Arbitrage se jouent ensemble : 3 équipes différentes, une seule fiche. */
+function groupeCavaliers(saison) {
+  const cav = (saison.niveaux || []).filter((n) => !n.boss);
+  return cav.length < 2 ? null : {
+    id: `${saison.id}-cavaliers`, nom: "Les 3 Cavaliers", cavaliers: cav, niveau: cav[0].niveau, objectifs: [],
+    particularites: cav.flatMap((c) => (c.particularites || []).map((x) => ({ ...x, nom: `${c.nom} — ${x.nom}` }))),
+  };
+}
+
+/** Liste des étages à gauche, étage choisi à droite (ennemis, faiblesses, objectifs, un seul bouton), résultats en dessous. */
+function dessinerListe(ctx, corps, D) {
+  const redessiner = () => dessiner(ctx, corps, D);
+  const arb = MODE === "arbitrage";
+  const m = MEMOIRES.find((x) => x.id === etat.memoire) || MEMOIRES[0];
+  const saison = arb ? (() => { const l = D.chaos.slice().sort((a, b) => b.id - a.id); return l.find((s) => s.id === etat.saison) || l[0]; })() : saisonCourante(D);
+  if (arb || m.saisons) etat.saison = saison.id;
+  const roi = arb && (saison.niveaux || []).find((n) => n.boss);
+  const cavaliers = arb && groupeCavaliers(saison);
+  const etages = arb ? [cavaliers, roi].filter(Boolean) : (saison.etages || []).filter((e) => e.etage !== 99).sort((a, b) => numEtage(a) - numEtage(b));
+  const etage = etages.find((e) => e.id === etat.vu) || etages[etages.length - 1];
+  if (!etage) { vider(corps).append(h("p", { class: "vide" }, "Aucun étage connu pour cette saison.")); return; }
+  const stellaire = !arb && aStellaireEtage(saison, etage);
+  const stell = stellaire && !!etat.stellaire;
+  const diff = stell ? "stellaire" : "normal";
+  const nomDe = (e) => (e.cavaliers ? "Les 3 Cavaliers" : e.boss ? "Le Roi" : `Étage ${numEtage(e)}`);
+
+  const etoilesDuRail = (e) => {
+    if (e.cavaliers) { const n = e.cavaliers.reduce((t, c) => t + etoilesEtage(saison, c).filter(Boolean).length, 0); return [h("span", { class: "rail-total" }, `${n} / ${e.cavaliers.length * 3}`)]; }
+    const l = etoilesEtage(saison, e).map((x) => h("span", { class: x ? "on" : "off" }, "✦"));
+    if (!arb && aStellaireEtage(saison, e)) l.push(h("span", { class: `etoile4 ${(etoilesJeu(saison, e) || {}).extra > 0 || (etat.res[cleEtage(saison, e) + "|s"] || {}).etoiles?.[3] ? "on" : "off"}`, title: "4e étoile (Stellaire)" }, etoileStellaire()));
+    return l;
+  };
+  const n = etages.length, hauteur = (i) => Math.sin(i * 1.3 + 0.6); // même vague que le chemin tracé derrière
+  const rail = enScene() ? h("nav", { class: `scene-chemin scene-${MODES_JEU[MODE].forme}`, "aria-label": "Étages", style: `--n:${n}` },
+    svg(`<svg viewBox="0 0 ${n} 2" preserveAspectRatio="none"><polyline points="${etages.map((e, i) => `${i + 0.5},${(1 + hauteur(i)).toFixed(3)}`).join(" ")}"/></svg>`, "scene-trace"),
+    etages.map((e, i) => {
+      const forme = MODES_JEU[MODE].forme, et = etoilesEtage(saison, e).filter(Boolean).length;
+      return h("button", { type: "button", class: `scene-etage forme-${i % 3}${et ? "" : " vide"}`, style: `--y:${hauteur(i).toFixed(3)};--i:${i}`,
+        "aria-current": e === etage ? "true" : "false", "aria-label": `${nomDe(e)}, ${et} étoile${et > 1 ? "s" : ""}`, onclick: () => { etat.vu = e.id; redessiner(); } },
+        figure(forme, forme === "oiseau" ? SVG_OISEAU : SVG_CRISTAL[i % 3], "scene-forme"),
+        h("b", {}, String(numEtage(e)).padStart(2, "0")), h("span", { class: "cristal-etoiles" }, ...etoilesDuRail(e)));
+    })) : h("nav", { class: `rail-etages${etages.length < 5 ? " rail-court" : ""}`, "aria-label": "Étages" }, etages.map((e) =>
+    h("button", { type: "button", "aria-current": e === etage ? "true" : "false", "aria-label": nomDe(e), onclick: () => { etat.vu = e.id; redessiner(); } },
+      h("b", {}, arb ? nomDe(e) : String(numEtage(e))), h("span", { class: "cristal-etoiles" }, ...etoilesDuRail(e)))));
+
+  const parties = moitiesDe(MODE, saison, etage, diff);
+  const objectifs = stell || etage.cavaliers ? objectifsEtage(MODE, parties) : objectifsDe(MODE, etage);
+  const sim = resultatSim(MODE, saison, etage, diff);
+  const jeu = etoilesJeu(saison, etage, false);
+  const faites = jeu && !stell ? [0, 1, 2].map((i) => i < (jeu.etoiles || 0)) : sim && Array.isArray(sim.etoiles) ? sim.etoiles : [];
+  const fond = m.saison ? fondJeu(D, m.saison) : fondJeu(D, saison.id);
+  const ennemi = (p, k) => {
+    const e = teteMoitie(p.moitie, D.ennemis), src = e && urlMonstre(e.icone);
+    const types = (p.moitie.faiblesses && p.moitie.faiblesses.length ? p.moitie.faiblesses : p.niv.faiblesses) || [];
+    return h("figure", { class: "ennemi" },
+      src ? h("img", { class: "ennemi-img", src, alt: "", referrerpolicy: "no-referrer", decoding: "async", onerror: (ev) => ev.currentTarget.remove() }) : null,
+      h("figcaption", {}, h("span", {}, `${parties.length > 1 ? `Nœud ${k + 1} · ` : ""}niv. ${p.moitie.niveau || etage.niveau || "?"}`), h("b", {}, e ? e.nom : "Ennemi inconnu"),
+        types.length ? h("ul", { class: "faiblesses", "aria-label": "Faiblesses" }, types.map((x) => h("li", {}, imgElement(ELEM_SITE(x), "img-icone"), (ELEMENTS[ELEM_SITE(x)] || {}).nom || x))) : null));
+  };
+  const cta = h("button", { type: "button", class: "btn-hero" }, "Trouver mon équipe");
+  const options = h("div", { class: "etage-options-corps" });
+  const bonus = [...(etage.particularites || []).map((x) => h("p", {}, h("b", {}, `${x.nom} : `), x.texte)),
+    etage.buff ? h("p", {}, etage.buff.texte) : saison.buff ? h("p", {}, saison.buff.texte) : null].filter(Boolean);
+  const resultats = ctx.compte ? blocSimulation(ctx, MODE, saison, etage, diff, { page: true, bouton: cta, options,
+    surFin: (r) => {
+      // Les équipes trouvées servent aussi de départ à la composition à la main.
+      if (r && r.equipes && r.equipes.length) {
+        const cle = cleEtage(saison, etage) + (stell ? "|s" : "");
+        etat.equipes[cle] = parties.map((_, k) => [0, 1, 2, 3].map((j) => (r.equipes[k] && r.equipes[k].membres[j]) || null));
+        (etat.finFiche ||= {})[cle] = r;
+        delete etat.res[cle];
+      }
+      redessiner();
+      const zone = corps.querySelector(".sim-page");
+      if (zone) zone.scrollIntoView({ behavior: "smooth", block: "start" });
+    } }) : null;
+  options.append(
+    h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Stats des persos"), selectStats(() => { etat.res = {}; redessiner(); })),
+    h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Aide d'Aha"),
+      h("select", { onchange: (e) => { ctx.compte && ctx.compte.enregistrerJoueur({ aideAha: Number(e.target.value) }); etat.res = {}; redessiner(); } },
+        [3, 2, 1, 0].map((n) => h("option", { value: n, selected: niveauAideAha(ctx.compte) === n }, n ? `niv. ${n}` : "aucune")))));
+  const panneau = h("section", { class: "etage", "aria-label": nomDe(etage) },
+    h("header", { class: "etage-tete" },
+      h("h3", {}, nomDe(etage)),
+      stellaire ? h("label", { class: "interrupteur" }, h("input", { type: "checkbox", role: "switch", checked: stell, onchange: (e) => { etat.stellaire = e.target.checked; redessiner(); } }), h("span", {}, "Stellaire")) : null),
+    h("div", { class: `ennemis ennemis-${parties.length}`, style: enScene() ? null : fond || null }, parties.map(ennemi)),
+    h("div", { class: "etage-bas" },
+      h("div", {}, h("h4", {}, "Objectifs"),
+        h("ul", { class: "objectifs" }, objectifs.map((o, i) => h("li", { class: faites[i] ? "atteint" : "" }, o.special ? etoileStellaire() : h("span", { "aria-hidden": "true" }, "✦"), String(o.texte).replace(/Pas plus de 0 personnage à terre/, "Aucun personnage à terre"))))),
+      h("div", { class: "etage-actions" }, cta, resultats && resultats.charge,
+        h("button", { type: "button", class: "lien-vue", onclick: () => { etat.etage = etage.id; redessiner(); } }, "Composer mes équipes à la main"))),
+    h("div", { class: "etage-plis" },
+      bonus.length ? h("details", {}, h("summary", {}, "Bonus de l'étage"), h("div", {}, bonus)) : null,
+      h("details", {}, h("summary", {}, "Réglages de la recherche"), options)));
+
+  const decor = m.saison ? D.decors && D.decors[MODE] && D.decors[MODE][m.saison] : D.decors && D.decors[MODE] && D.decors[MODE][saison.id];
+  const fondBandeau = decor ? `background-image: linear-gradient(90deg, var(--bg) 25%, color-mix(in srgb, var(--bg) 45%, transparent)), url("${decor}")` : null;
+  const total = arb ? null : etages.reduce((t, e) => t + etoilesEtage(saison, e).filter(Boolean).length, 0);
+  const tete = h("header", { class: "saison-tete", style: enScene() ? null : fondBandeau },
+      h("img", { class: "saison-embleme", src: `assets/img/icones/mode-${MODE}.webp`, alt: "", decoding: "async" }),
+      h("div", {}, h("h2", {}, NOM_MODE[MODE]),
+        h("p", {}, [saison.dates ? (new Date(`${saison.dates.fin.replace(" ", "T")}+01:00`) > new Date() ? `Se termine dans ${resteAvant(saison.dates.fin)}` : `Terminée le ${date(saison.dates.fin)}`) : m.lieu, total !== null ? `${total}/${etages.length * 3} étoiles` : null].filter(Boolean).join(" · "))),
+      MEMOIRES.length > 1 ? h("div", { class: "segment", role: "group", "aria-label": "Mémoires" }, MEMOIRES.map((x) => h("button", { type: "button", "aria-selected": String(x.id === etat.memoire), onclick: () => { etat.memoire = x.id; etat.vu = null; etat.menu = false; redessiner(); } }, x.nom))) : null,
+      arb || m.saisons ? menuSaisons(D, saison, redessiner) : null);
+  vider(corps).append(...(enScene()
+    ? [h("section", { class: `scene-etages scene-${MODE}`, style: decor ? `background-image: linear-gradient(180deg, rgba(8, 12, 24, .72), rgba(8, 12, 24, .08) 42%, rgba(8, 12, 24, .1) 60%, var(--bg)), url("${decor}")` : null }, tete, rail), panneau]
+    : [tete, h("div", { class: "etages-vue" }, rail, panneau)]),
+    ...[resultats, enScene() ? null : boutonVue(redessiner)].filter(Boolean));
+  const courant = rail.querySelector('[aria-current="true"]');
+  if (courant && rail.scrollWidth > rail.clientWidth) rail.scrollLeft = courant.offsetLeft - rail.clientWidth / 2 + courant.offsetWidth / 2;
+  if (etat.etage === etage.id) corps.append(fiche(ctx, D, saison, etage, redessiner));
 }
 
 /** Menu déroulant des saisons, façon jeu (bouton doré, liste qui se déplie). */
@@ -182,7 +308,7 @@ function menuSaisons(D, saison, redessiner) {
     etat.menu ? h("ul", { class: "menu-jeu-liste", role: "listbox" }, liste.map((s) =>
       h("li", {}, h("button", { type: "button", role: "option", "aria-selected": String(s.id === saison.id),
         onclick: () => { etat.saison = s.id; etat.etage = null; etat.menu = false; redessiner(); } },
-        h("span", {}, s.nom), h("small", {}, s.dates ? `${date(s.dates.debut)} → ${date(s.dates.fin)}${s.dates.debut <= t && t < s.dates.fin ? " · en cours" : ""}` : `saison ${s.id}`))))) : null);
+        h("span", {}, s.nom), h("small", {}, s.dates && Number(s.dates.debut.slice(0, 4)) > new Date().getFullYear() + 2 ? "date pas encore annoncée" : s.dates ? `${date(s.dates.debut)} → ${date(s.dates.fin)}${s.dates.debut <= t && t < s.dates.fin ? " · en cours" : ""}` : `saison ${s.id}`))))) : null);
 }
 
 /** Étoile officielle du mode Stellaire (textures du jeu : ChallengeTierceModeStarColor), pour la 4e étoile. */
@@ -605,7 +731,7 @@ function dessinerOmbre(ctx, corps, D) {
         h("span", { class: "cristal-etoiles" }, et.map((x) => h("span", { class: x ? "on" : "off" }, "✦")),
           aStellaireEtage(saison, e) ? h("span", { class: `etoile4 ${(etoilesJeu(saison, e) || {}).extra > 0 || (etat.res[cleEtage(saison, e) + "|s"] || {}).etoiles?.[3] ? "on" : "off"}`, title: "4e étoile (Stellaire)" }, etoileStellaire()) : null));
     })));
-  vider(corps).append(scene);
+  vider(corps).append(scene, boutonVue(redessiner));
   if (etat.etage === etage.id) corps.append(fiche(ctx, D, saison, etage, redessiner));
 }
 
@@ -633,10 +759,7 @@ function dessinerArbitrage(ctx, corps, D) {
   const cav = niveaux.filter((n) => !n.boss);
   // Comme en jeu : 3 équipes différentes pour les 3 Cavaliers (aucun perso réutilisé), puis le Roi au choix libre.
   // Les Cavaliers s'ouvrent donc ensemble, dans une seule fiche à 3 nœuds.
-  const cavaliers = cav.length > 1 ? {
-    id: `${saison.id}-cavaliers`, nom: "Les 3 Cavaliers", cavaliers: cav, niveau: cav[0].niveau, objectifs: [],
-    particularites: cav.flatMap((c) => (c.particularites || []).map((x) => ({ ...x, nom: `${c.nom} — ${x.nom}` }))),
-  } : null;
+  const cavaliers = groupeCavaliers(saison);
   const fondA = fondJeu(D, saison.id, "rgba(4,4,20,.1), rgba(4,4,20,.55)");
   // Fond « Arbitrage_<saison> » : le Roi y figure déjà, pas de portrait par-dessus.
   // Fond générique (pas de bannière pour cette saison) : le boss actuel passe au premier plan du décor.
@@ -654,7 +777,7 @@ function dessinerArbitrage(ctx, corps, D) {
       cav[2] ? piece(cav[2], 2) : null),
     h("div", { class: "arb-bas" }, h("span", { class: "salle-total" }, "✦ ", String(total), h("small", {}, `/${cav.length * 3}`)),
       roi ? h("span", { class: "salle-total arb-roi" }, "✧ ", String(etoilesEtage(saison, roi).filter(Boolean).length), h("small", {}, "/3")) : null));
-  vider(corps).append(scene);
+  vider(corps).append(scene, boutonVue(redessiner));
   const n = cavaliers && etat.etage === cavaliers.id ? cavaliers : niveaux.find((x) => x.id === etat.etage);
   if (n) corps.append(fiche(ctx, D, saison, n, redessiner));
 }

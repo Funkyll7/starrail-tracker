@@ -846,6 +846,7 @@ export function bilanEssais(mode, objectifs, parNoeud, cyclesMax) {
   });
   return {
     n, cle, ...minMedMax(essais.map((x) => x.total)), max_etoiles: objectifs.length,
+    combats: essais, // un par combat : { total, gagne, etoiles }, pour la répartition affichée
     etoilesMax: essais.filter((x) => objectifs.length && x.etoiles === objectifs.length).length / n,
     gagnes: essais.filter((x) => x.gagne).length / n,
     repartition: Array.from({ length: objectifs.length + 1 }, (_, e) => essais.filter((x) => x.etoiles === e).length / n),

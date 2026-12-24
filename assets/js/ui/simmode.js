@@ -61,16 +61,26 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
       type: "button", "aria-selected": String(etat.profondeur === v),
       onclick: () => { etat.profondeur = v; ctx.rafraichir(); },
     }, lib)));
+  if (opts.page) {
+    // Page d'un étage : le grand bouton du panneau lance la recherche ; les résultats s'affichent dessous, en pleine largeur.
+    const charge = barreChargement();
+    sec.classList.add("sim-page");
+    opts.options.append(forcee ? "" : diff, h("div", { class: "champ" }, h("span", { class: "champ-label" }, "Recherche"), choixProfondeur), blocScenario(ctx, () => { etat.res = {}; ctx.rafraichir(); }));
+    opts.charge = charge;
+    sec.charge = charge.el;
+  }
   const boutons = opts.compact ? [["rapide", "Simuler · rapide"], ["approfondie", "Simuler · approfondi"]].map(([v, lib]) => h("button", {
     class: `btn ${v === "rapide" ? "btn-primaire" : ""}`, type: "button",
     title: v === "rapide" ? "≈ 20 s, voisinage limité" : "Tous les persos à chaque place, tous les sets et cônes, sans limite de temps",
     onclick: () => { etat.profondeur = v; lancer.onclick(); },
   }, lib)) : [];
-  const chargement = opts.compact ? barreChargement() : null;
-  if (chargement) (opts.zoneProgression || sec).append(chargement.el);
+  const chargement = opts.page ? opts.charge : opts.compact ? barreChargement() : null;
+  if (opts.page) opts.bouton.onclick = () => lancer.onclick();
+  if (chargement && !opts.page) (opts.zoneProgression || sec).append(chargement.el);
   lancer.onclick = async () => {
     if (Object.keys(ctx.compte.personnages).length < 4) { toast("Ajoute au moins 4 personnages (onglet Personnages) pour lancer une simulation."); return; }
     lancer.disabled = true;
+    if (opts.page) { opts.bouton.disabled = true; opts.bouton.textContent = "Recherche en cours…"; }
     boutons.forEach((b) => { b.disabled = true; });
     if (chargement) chargement.demarrer();
     else prog.el.hidden = false;
@@ -103,6 +113,7 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
       toast(`Simulation impossible : ${e.message}`);
     } finally {
       lancer.disabled = false;
+      if (opts.page) { opts.bouton.disabled = false; opts.bouton.textContent = "Trouver mon équipe"; }
       boutons.forEach((b) => { b.disabled = false; });
       if (chargement) chargement.arreter();
       prog.el.hidden = true;
@@ -149,6 +160,11 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
       h("details", { class: "sim-detail" }, h("summary", {}, r ? "Détail : cônes, reliques, améliorations" : "Options de la recherche"),
         h("p", { class: "aide" }, `${parties.length} équipe${parties.length > 1 ? "s" : ""}, sans perso en double. Techniques lancées, points de compétence façon combat auto.`),
         blocScenario(ctx, () => { etat.res = {}; ctx.rafraichir(); }), resultat)].filter(Boolean));
+    afficher();
+    return sec;
+  }
+  if (opts.page) {
+    sec.append(direct, resultat);
     afficher();
     return sec;
   }
@@ -262,6 +278,47 @@ function bilanEtoiles(n, max, total) {
 /** Chances en % : jamais « 100 % » ni « 0 % » par simple arrondi. */
 const pct = (x) => `${Math.round(x * 100)} %`;
 
+/** Pas lisible (1, 2, 5 × 10ⁿ) pour couvrir `etendue` en `nb` barres au plus. */
+function pasLisible(etendue, max, entier) {
+  if (entier && etendue < max) return 1;
+  const brut = Math.max(1, etendue / max), d = 10 ** Math.floor(Math.log10(brut));
+  return [1, 2, 5, 10].map((k) => k * d).find((x) => x >= brut);
+}
+
+/** Répartition des combats rejoués : une barre par nombre de cycles (ou tranche de points), les combats perdus à part. */
+export function histogramme(x, sansDefaite = false) {
+  if (!x.combats || !x.combats.length) return null;
+  const pts = x.cle === "points", n = x.combats.length;
+  const joues = x.combats.filter((c) => pts || sansDefaite || c.gagne), perdus = n - joues.length;
+  const complet = (c) => x.max_etoiles > 0 && c.etoiles === x.max_etoiles;
+  const barres = [];
+  if (joues.length) {
+    const v = joues.map((c) => c.total), min = Math.min(...v), max = Math.max(...v);
+    const pas = pasLisible(max - min, 7, !pts), deb = Math.floor(min / pas) * pas;
+    for (let a = deb; a <= max; a += pas) {
+      const l = joues.filter((c) => c.total >= a && c.total < a + pas);
+      barres.push({ nom: pas === 1 ? nb(a) : pts ? nb(a) : `${nb(a)}-${nb(a + pas - 1)}`, plein: l.filter(complet).length, reste: l.filter((c) => !complet(c)).length });
+    }
+  }
+  if (perdus) barres.push({ nom: "perdu", perdu: perdus, plein: 0, reste: 0 });
+  const haut = Math.max(...barres.map((b) => b.plein + b.reste + (b.perdu || 0)));
+  const mot = pts ? "points" : "cycles";
+  const txt = (b) => (b.perdu ? `Perdu : ${pct(b.perdu / n)}` : `${pts ? `À partir de ${b.nom}` : b.nom} ${mot} : ${pct((b.plein + b.reste) / n)}, dont ${pct(b.plein / n)} avec toutes les étoiles`);
+  return h("figure", { class: "histo" },
+    h("figcaption", {}, `Répartition des ${n} combats`),
+    h("div", { class: "histo-barres", role: "img", "aria-label": barres.map(txt).join(" ; ") }, ...barres.map((b) => {
+      const t = b.plein + b.reste + (b.perdu || 0);
+      return h("div", { class: "histo-col", title: txt(b) },
+        h("b", {}, t ? pct(t / n) : ""),
+        h("span", { class: "histo-pile", style: `height:${(t / haut) * 72}px` },
+          b.reste ? h("i", { class: "reste", style: `flex-grow:${b.reste}` }) : null, b.plein ? h("i", { class: "plein", style: `flex-grow:${b.plein}` }) : null, b.perdu ? h("i", { class: "perdu", style: "flex-grow:1" }) : null),
+        h("small", {}, b.nom));
+    })),
+    h("p", { class: "histo-legende" }, h("span", {}, pts ? "Points" : "Cycles"),
+      barres.some((b) => b.plein) ? h("span", {}, h("i", { class: "plein" }), `${x.max_etoiles} étoiles`) : null,
+      barres.some((b) => b.reste) ? h("span", {}, h("i", { class: "reste" }), "étoiles manquantes") : null));
+}
+
 /** L'équipe retenue rejouée 100 fois : chances d'avoir toutes les étoiles, puis minimum / médiane / maximum de l'étage et de chaque nœud. */
 export function blocEssais(r, modeId = null) {
   const x = r && r.essais;
@@ -279,7 +336,8 @@ export function blocEssais(r, modeId = null) {
       h("div", { class: `essais-chance${x.etoilesMax >= 0.8 ? " sur" : x.etoilesMax < 0.3 ? " risque" : ""}` },
         h("b", {}, pct(x.etoilesMax)), h("span", {}, `de réussite pour les ${x.max_etoiles} étoiles`),
         mieux < x.max_etoiles ? h("small", {}, `Au mieux ${mieux} étoiles, dans ${pct(x.repartition[mieux])} des combats`) : null),
-      h("div", { class: "essais-trois" }, ...trois(x).map(([nom, n]) => h("div", {}, h("span", {}, nom), h("b", {}, nb(n)), h("small", {}, Math.abs(n) < 2 ? mot.slice(0, -1) : mot))))),
+      h("div", { class: "essais-trois" }, ...trois(x).map(([nom, n]) => h("div", {}, h("span", {}, nom), h("b", {}, nb(n)), h("small", {}, Math.abs(n) < 2 ? mot.slice(0, -1) : mot)))),
+      histogramme(x, fiction)),
     h("div", { class: "essais-barre", role: "img", "aria-label": x.repartition.map((p, e) => `${e} étoiles : ${pct(p)}`).join(", ") },
       ...x.repartition.map((p, e) => (p > 0 ? h("i", { class: `e${x.max_etoiles - e}`, style: `flex-grow:${p}`, title: `${e} étoile${e > 1 ? "s" : ""} : ${pct(p)}` }, "") : null))),
     h("p", { class: "essais-legende" }, ...x.repartition.map((p, e) => (p > 0 ? h("span", {}, h("i", { class: `e${x.max_etoiles - e}` }), `${e} étoile${e > 1 ? "s" : ""} : ${pct(p)}`) : null)).reverse()),
@@ -290,16 +348,16 @@ export function blocEssais(r, modeId = null) {
 }
 
 /** Un perso d'une équipe : portrait, nom, cône (Sx) et sets de reliques, lisibles sur mobile. */
-function ficheMembre(ctx, id, cone, sets, propose = false, nonEssayes = false) {
+function ficheMembre(ctx, id, cone, sets, propose = false, nonEssayes = false, image = "icon") {
   const p = ctx.compte.personnages[id];
   const setsTxt = sets && sets.length ? sets.map((x) => `${x.nom} ${x.n}p`).join(" + ") : null;
   return h("div", { class: "membre-mode" },
-    imgPerso(p, "icon", "membre-img"),
+    imgPerso(p, image, "membre-img"),
     h("div", { class: "membre-txt" },
       h("b", { class: "membre-nom" }, nomPerso(ctx.compte, id)),
       cone ? h("span", { class: "membre-cone", title: `${cone.nom} S${cone.s}` }, imgCone(cone.nom, "icon", "membre-mini"), h("span", {}, `${cone.fr || cone.nom} S${cone.s}`)) : h("span", { class: "membre-cone aide" }, "sans cône"),
       setsTxt ? h("span", { class: "membre-sets", title: propose ? "Sets proposés (différents de ceux enregistrés)" : "Sets enregistrés" },
-        ...sets.map((x) => imgSet(x.nom, "membre-mini")), h("span", {}, `${propose ? "→ " : ""}${setsTxt}`)) : h("span", { class: "membre-sets aide" }, "sets inconnus"),
+        ...sets.map((x) => imgSet(x.nom, "membre-mini")), image === "preview" ? h("span", {}, sets.map((x) => h("span", { class: "set-ligne" }, `${propose ? "→ " : ""}${x.nom} ${x.n}p`))) : h("span", {}, `${propose ? "→ " : ""}${setsTxt}`)) : h("span", { class: "membre-sets aide" }, "sets inconnus"),
       nonEssayes ? h("span", { class: "aide membre-sets", title: "Sets actuels inconnus : leurs bonus ne peuvent pas être retirés du panneau, donc les autres sets ne sont pas essayés." }, "sets non essayés") : null));
 }
 
@@ -337,9 +395,12 @@ function rendreResultat(ctx, modeId, etage, r, compact = false) {
     const cmax = r.equipes[0] && r.equipes[0].resultat ? r.equipes[0].resultat.cyclesMax : null;
     const tot = r.total ? (enPoints ? `${nb(r.total.med)} points au total`
       : `${nb(r.total.med)} cycles utilisés au total${cmax ? ` sur ${cmax} (${nb(Math.max(0, cmax - r.total.med))} restants)` : ""}`) : null;
-    div.append(bilanEtoiles(r.etoiles.filter(Boolean).length, r.etoiles.length, tot));
+    if (compact || !r.essais) div.append(bilanEtoiles(r.etoiles.filter(Boolean).length, r.etoiles.length, tot)); // sinon les 100 combats le disent déjà
   }
   if (r.essais && !compact) div.append(blocEssais(r, modeId));
+  const plus = h("details", { class: "calcul-detail" }, h("summary", {}, "Détails du calcul"));
+  const grille = h("div", { class: "noeuds-grille" }); // une colonne par nœud
+  div.append(grille);
   for (const e of r.equipes) {
     const x = e.resultat;
     const v = enPoints ? x.points : x.cycles;
@@ -356,18 +417,18 @@ function rendreResultat(ctx, modeId, etage, r, compact = false) {
         const sets = eq && eq.sets && eq.sets.length ? eq.sets : null;
         const propose = !!(eq && eq.hypo && eq.hypo.sets);
         const c = e.cones && e.cones[id] ? coneParId(e.cones[id].id) : null;
-        return ficheMembre(ctx, id, c ? { nom: c.nom, fr: c.nomFr || (c.fr && !c.fr.startsWith("cône") ? c.fr : null), s: e.cones[id].s } : null, sets, propose, eq && !eq.setsEssayes);
+        return ficheMembre(ctx, id, c ? { nom: c.nom, fr: c.nomFr || (c.fr && !c.fr.startsWith("cône") ? c.fr : null), s: e.cones[id].s } : null, sets, propose, eq && !eq.setsEssayes, compact ? "icon" : "preview");
       })),
       e.gain && Math.abs(e.gain.note) >= 1 ? h("p", { class: "aide" }, `Équipement proposé : ${enPoints ? `${e.gain.note > 0 ? "+" : ""}${nb(e.gain.note)} points` : `${e.gain.note > 0 ? "+" : ""}${nb(e.gain.note)} (AV épargnée)`} par rapport à l'équipement enregistré (${enPoints ? `${nb(e.gain.avant.points.med)} points` : `${nb(e.gain.avant.cycles.med)} cycles`} avant).`) : null,
       h("p", { class: "variations" },
         h("span", { title: "1 combat sur 10 fait moins bien" }, `p10 ${nb(v.p10)}`), " · ",
-        h("b", {}, `médiane ${nb(v.med)} ${unite}`), " · ",
+        h("b", {}, `médiane ${nb(v.med)} ${v.med < 2 && !enPoints ? "cycle écoulé" : unite}`), " · ",
         h("span", { title: "1 combat sur 10 fait mieux" }, `p90 ${nb(v.p90)}`)),
       enPoints || x.victoire >= 0.5 ? null : h("p", { class: "aide" }, `Avancée médiane : ${Math.round((x.progres ? x.progres.med : 0) * 100)} % des PV ennemis.`));
-    div.append(carte);
+    grille.append(carte);
   }
   if (r.total && r.equipes.length > 1) {
-    div.append(h("p", { class: "total-mode" }, h("b", {}, `Total : ${nb(r.total.med)} ${unite}`), ` (p10 ${nb(r.total.p10)} · p90 ${nb(r.total.p90)})`));
+    plus.append(h("p", { class: "total-mode" }, h("b", {}, `Total : ${nb(r.total.med)} ${unite}`), ` (p10 ${nb(r.total.p10)} · p90 ${nb(r.total.p90)})`));
   }
   const etoiles = etoilesVisees(modeId, objectifs, r);
   if (etoiles) div.append(h("p", { class: "etoiles-mode" }, etoiles));
@@ -376,16 +437,17 @@ function rendreResultat(ctx, modeId, etage, r, compact = false) {
     if (n < r.etoiles.length) div.append(h("p", { class: "aide" }, `Maximum (${r.etoiles.length} étoiles) pas atteint : voici la meilleure répartition possible avec les persos du compte (priorité : étoiles, puis nœuds gagnés, puis score).`));
   }
   if (r.ameliorations) div.append(blocAmeliorations(ctx, modeId, r.ameliorations));
-  if (r.reparti) div.append(h("p", { class: "aide" }, "✔ Persos redistribués entre les nœuds : un nœud restait perdu ou une étoile manquait parce qu'un autre nœud prenait des persos clés. Priorité : le maximum d'étoiles, puis gagner partout, puis le meilleur score."));
-  else if (r.equipes && r.equipes.some((e) => e.resultat && e.resultat.victoire < 0.5)) div.append(h("p", { class: "aide" }, "Un nœud reste perdu : aucune répartition des persos du compte ne le gagne en simulation."));
+  div.append(plus);
+  if (r.reparti) plus.append(h("p", { class: "aide" }, "✔ Persos redistribués entre les nœuds : un nœud restait perdu ou une étoile manquait parce qu'un autre nœud prenait des persos clés. Priorité : le maximum d'étoiles, puis gagner partout, puis le meilleur score."));
+  else if (r.equipes && r.equipes.some((e) => e.resultat && e.resultat.victoire < 0.5)) plus.append(h("p", { class: "aide" }, "Un nœud reste perdu : aucune répartition des persos du compte ne le gagne en simulation."));
   if (r.duree) {
     const ph = r.phases ? ` (équipes ${nb(r.phases.equipes / 1000, 1)} s${r.phases.repartition > 50 ? `, répartition entre nœuds ${nb(r.phases.repartition / 1000, 1)} s` : ""}${r.phases.autre > 300 ? `, divers ${nb(r.phases.autre / 1000, 1)} s` : ""}, équipement ${nb(r.phases.equipement / 1000, 1)} s, simulation finale ${nb(r.phases.finale / 1000, 1)} s)` : "";
     const quoi = r.profondeur === "approfondie"
       ? "recherche approfondie : chaque perso essayé à chaque place, puis tous les sets de reliques, planaires et cônes de chaque perso croisés"
       : "recherche rapide : équipes, puis sets de reliques, planaires et cônes de chaque perso (5 meilleurs croisés)";
-    div.append(h("p", { class: "aide" }, `Calculé en ${nb(r.duree / 1000, 1)} s sur ${r.workers} cœur${r.workers > 1 ? "s" : ""}${ph} : ${quoi}, un exemplaire de cône par perso.`));
+    plus.append(h("p", { class: "aide" }, `Calculé en ${nb(r.duree / 1000, 1)} s sur ${r.workers} cœur${r.workers > 1 ? "s" : ""}${ph} : ${quoi}, un exemplaire de cône par perso.`));
   }
-  div.append(h("p", { class: "aide" }, `Calage du modèle : ×${r.calage ? r.calage.facteurDegats : "?"} sur les DGT (runs réelles de l'Ombre apocalyptique). ${r.calage ? r.calage.note : ""}`));
+  plus.append(h("p", { class: "aide" }, `Calage du modèle : ×${r.calage ? r.calage.facteurDegats : "?"} sur les DGT (runs réelles de l'Ombre apocalyptique). ${r.calage ? r.calage.note : ""}`));
   return div;
 }
 

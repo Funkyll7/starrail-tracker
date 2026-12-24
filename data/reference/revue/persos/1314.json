@@ -316,8 +316,8 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Énergie max 140. ATQ normale +20, compétence +30, ultime +5, suivi du talent +10.",
-      "sim": "unit() : démarre à 70, coût 140. +20 / +30 / ultime remet à 5. Alliés vivants +10 chaque fois que le boss attaque (battle.js ~l.1837). Le suivi ne rend pas d'énergie.",
-      "statut": "approche",
+      "sim": "unit() : démarre à 70, coût 140. +20 / +30 / ultime remet à 5 ; +10 par ATQ de suivi (SPBase 131404 = 10, réparti sur 5 coups de HitSplitRatio 0,15 × 4 + 0,4).",
+      "statut": "exact",
       "note": "Valeur retenue le 2026-12-14 en attendant une vérification en jeu (sources contradictoires). Énergie de l'ATQ de suivi : 10.",
       "source": "AvatarConfig 1314 / AvatarSkillConfig"
     },

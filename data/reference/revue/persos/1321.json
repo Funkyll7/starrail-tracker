@@ -404,8 +404,8 @@
       "cle": "energie",
       "groupe": "Particularités",
       "titre": "Énergie",
-      "jeu": "Énergie max 130. ATQ 20, compétence 30, ultime 5, +35 en entrant en combat.",
-      "sim": "Énergie de départ 65 + 35.",
+      "jeu": "Énergie max 130. ATQ 20, compétence 30, ultime 5, +35 en entrant en combat, ATQ de suivi +2 par rebond (AvatarSkillConfig 132104 SPBase 2).",
+      "sim": "Énergie de départ 65 + 35 ; +2 par rebond de l'ATQ de suivi (dahliaSuivi).",
       "statut": "exact",
       "source": "AvatarConfig 1321"
     },

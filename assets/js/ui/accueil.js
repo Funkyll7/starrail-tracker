@@ -1,8 +1,8 @@
 /**
  * accueil.js — page d'accueil (les quatre modes de jeu) et page de chaque mode.
  *
- * Accueil : ce que fait le site, une grande illustration et UN bouton (la saison qui finit le plus tôt), puis les
- * quatre modes, le plus urgent en grand. Saison en cours et dates : data/modes/index.json (données du jeu 4.7).
+ * Accueil : ce que fait le site, l'équipe du joueur en grande illustration et UN bouton (la saison qui finit le plus tôt),
+ * puis les quatre modes sur une rangée, le plus urgent en premier. Saison en cours et dates : data/modes/index.json (données du jeu 4.7).
  *
  * Page d'un mode : en-tête du mode, puis ses sous-onglets. Pour les Fantômes de l'apocalypse
  * (le mode simulé) : Saison, Équipes, Palier, Top 3, Runs ; pour les autres : Saison.
@@ -59,18 +59,6 @@ function resteJusqua(fin) {
   return j > 0 ? `${j} j ${hres} h` : `${hres} h`;
 }
 
-/** Ce que le compte sait du mode : meilleur total des Fantômes de l'apocalypse. */
-function statutMode(ctx, mode) {
-  if (mode.id !== "ombre") return mode.resume;
-  const { compte } = ctx;
-  const n1 = compte.meilleurScore(1);
-  const n2 = compte.meilleurScore(2);
-  if (!Number.isFinite(n1) || !Number.isFinite(n2)) return "Nœud 2 simulé · " + mode.resume;
-  const objectif = (compte.data.palier && compte.data.palier.objectifTotal) || 6600;
-  return `Meilleur total ${nb(n1 + n2)}${n1 + n2 >= objectif ? " ✓" : ` / ${nb(objectif)}`} · Nœud 2 simulé`;
-}
-
-
 /* --------------------------------- accueil --------------------------------- */
 
 /** Résultat du compte pour la saison : étoiles en jeu (import HoYoLAB), sinon meilleure simulation ; null si rien. */
@@ -104,8 +92,12 @@ function equipesMode(ctx, mode, s) {
 /** Équipe de la vitrine quand le compte est vide : simple exemple, sans aucun résultat affiché. */
 const EXEMPLE = [[1408, "Phaénon"], [1313, "Dimanche"], [1309, "Robin"], [1414, "Dan Heng • Permansor Terrae"]].map(([gameId, nom]) => ({ gameId, nom }));
 
-/** Réseau d'étoiles de l'Express : trait fin derrière la vitrine (dessin original). */
-const RESEAU = '<svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" aria-hidden="true"><g stroke-width="1.5"><circle cx="905" cy="330" r="150"/><circle cx="905" cy="330" r="262"/><circle cx="905" cy="330" r="392"/><circle cx="905" cy="330" r="540" stroke-dasharray="3 12"/><path d="M-20 610 L250 610 L430 430 L700 430 L905 225 L1220 225"/><path d="M-20 90 L330 90 L520 280 L760 280 L1010 530 L1220 530"/><path d="M610 -20 L610 170 L810 370 L810 720"/></g><g fill="currentColor" stroke="none"><circle cx="250" cy="610" r="7"/><circle cx="700" cy="430" r="7"/><circle cx="330" cy="90" r="7"/><circle cx="1010" cy="530" r="7"/><circle cx="610" cy="170" r="7"/></g></svg>';
+/** Petite silhouette de train au bout du filet des modes. */
+function train() {
+  const s = h("span", { class: "train", "aria-hidden": "true" });
+  s.innerHTML = '<svg viewBox="0 0 120 20" width="120" height="20"><path fill="currentColor" fill-rule="evenodd" d="M0 17 14 8Q19 4 27 4H60V16H4ZM62 4H116Q120 4 120 8V16H62ZM24 7 20 11H32V7ZM36 7H42V11H36ZM46 7H52V11H46ZM67 7H73V11H67ZM77 7H83V11H77ZM87 7H93V11H87ZM97 7H103V11H97ZM107 7H113V11H107Z"/><path stroke="currentColor" stroke-width="1.5" d="M0 19H120"/></svg>';
+  return s;
+}
 
 export function rendreAccueil(ctx, vue) {
   const zone = h("section", { class: "accueil" });
@@ -125,36 +117,26 @@ export function rendreAccueil(ctx, vue) {
       const d = decors[m.id];
       return d && ((s && d[s.id]) || Object.values(d).filter((x) => typeof x === "string").pop());
     };
-    const reseau = h("div", { class: "vitrine-reseau" });
-    reseau.innerHTML = RESEAU;
-
-    const arret = (x, i) => {
+    const carte = (x) => {
       const { m, s } = x;
-      const b = bilanMode(ctx, m, s), url = decor(x), boss = ((affiches[m.id] || {})[s && s.id] || []).slice(0, i === 0 ? 3 : 2);
-      const reste = Number.isFinite(fin(x)) ? resteJusqua(s.dates.fin).split(" ").slice(0, 2) : null;
-      return h("button", { type: "button", class: `arret arret-${i + 1}`, onclick: aller(m) },
-        h("span", { class: "arret-scene", style: url ? `background-image:url("${url}")` : null },
-          ...boss.map((e) => h("img", { src: `assets/img/ennemis/${e.image}.webp`, alt: e.nom, title: e.nom, loading: "lazy", decoding: "async" }))),
-        h("span", { class: "arret-infos" },
-          h("span", { class: "arret-noms" }, h("b", {}, m.nom), h("span", {}, s ? s.nom : m.resume)),
-          reste ? h("span", { class: "arret-reste" }, h("b", {}, reste[0]), h("span", {}, reste[1] === "j" ? "jours restants" : "heures restantes")) : null,
-          x.equipes.length ? h("span", { class: "arret-equipes" }, ...x.equipes.slice(0, 3).map((e) => h("span", { title: `${e.titre}, équipe ${e.source}` }, ...e.membres.map((p) => imgPerso(p, "icon", ""))))) : h("span", { class: "arret-equipes arret-vide" }, m.resume),
-          b ? h("span", { class: "arret-bilan" }, h("b", {}, b.valeur), ` ${b.texte}`) : null));
+      const b = bilanMode(ctx, m, s), url = decor(x), boss = ((affiches[m.id] || {})[s && s.id] || [])[0];
+      return h("button", { type: "button", class: "mode-carte", dataset: { mode: m.id }, onclick: aller(m) },
+        h("span", { class: "mode-scene", style: url ? `background-image:url("${url}")` : null },
+          boss ? h("img", { src: `assets/img/ennemis/${boss.image}.webp`, alt: "", title: boss.nom, decoding: "async" }) : null),
+        h("span", { class: "mode-infos" },
+          h("b", {}, m.nom),
+          h("span", {}, Number.isFinite(fin(x)) ? `Encore ${resteJusqua(s.dates.fin).replace(/(\d+) j .*/, (_, j) => `${j} jour${j > 1 ? "s" : ""}`)}` : s ? s.nom : ""),
+          b ? h("span", { class: "mode-bilan" }, b.valeur) : null));
     };
-
     vider(zone).append(
-      h("header", { class: "vitrine" },
-        reseau,
-        h("div", { class: "vitrine-texte" },
+      h("header", { class: "heros" },
+        h("img", { class: "heros-scene", src: "assets/img/accueil.webp", alt: "Bronya, le Pionnier, Himeko et Dan Heng devant l'Express astral", decoding: "async", fetchpriority: "high" }),
+        h("div", { class: "heros-texte" },
+          h("p", { class: "heros-jeu" }, "Honkai: Star Rail"),
           h("h1", {}, "Ta meilleure équipe"),
-          h("p", {}, "Choisis un étage de Star Rail. Le site essaie tes personnages, garde la meilleure équipe et rejoue le combat 100 fois."),
-          h("button", { type: "button", class: "btn-hero", onclick: aller(tete.m) }, "Trouver mon équipe")),
-        h("div", { class: "vitrine-equipe" },
-          h("div", { class: "panneaux" }, ...eq.membres.map((p, i) => h("figure", { class: "panneau", style: `--i:${i}` },
-            h("span", { class: "panneau-fond" }), imgPerso(p, "preview", ""), h("figcaption", {}, String(p.nom).split(" • ")[0])))),
-          montree ? h("p", { class: "vitrine-legende" }, eq.score ? h("b", {}, eq.score) : null, ` ${montree.m.nom}, ${eq.titre.toLowerCase()} · équipe ${eq.source}`) : null)),
-      h("h2", { class: "trajet-titre" }, "Prochains arrêts"),
-      h("div", { class: "trajet" }, ...l.map(arret)));
+          h("p", {}, "Notre outil reprend les règles de chaque mode, trouve ta meilleure équipe pour chaque étage et rejoue le combat 100 fois."),
+          h("button", { type: "button", class: "btn-hero", onclick: aller(tete.m) }, "Trouver mon équipe", h("span", { class: "fleche", "aria-hidden": "true" }, "→")))),
+      h("section", { class: "modes" }, h("h2", {}, "Modes de jeu", train()), h("div", { class: "modes-rangee" }, ...l.map(carte)), h("div", { class: "voie", "aria-hidden": "true" }, h("i"), h("i"), h("i"))));
   };
   remplir();
   for (const [url, f] of [["data/modes/index.json", (d) => { index = d; }], ["data/decors.json", (d) => { decors = d; }], ["data/affiches.json", (d) => { affiches = d; }]]) {
@@ -165,7 +147,7 @@ export function rendreAccueil(ctx, vue) {
 /* ------------------------------- page d'un mode ------------------------------- */
 
 const SOUS_ONGLETS_OMBRE = {
-  salle: { titre: "Fantômes", rendre: (ctx, corps) => rendreSalle(ctx, corps, "ombre") },
+  salle: { titre: "Étages", rendre: (ctx, corps) => rendreSalle(ctx, corps, "ombre") },
   saison: { titre: "Saison", rendre: (ctx, corps) => rendreSaison(ctx, corps, "ombre") },
   equipes: { titre: "Équipes", rendre: rendreEquipes },
   palier: { titre: "Palier", rendre: rendrePalier },
@@ -181,15 +163,11 @@ export function rendreMode(ctx, vue, id) {
     : m.id === "fiction" ? { salle: { titre: "Étages", rendre: (c, corps) => rendreSalle(c, corps, "fiction") }, saison: { titre: "Données", rendre: (c, corps) => rendreSaison(c, corps, m.id) } }
     : { saison: { titre: "Saison", rendre: (c, corps) => rendreSaison(c, corps, m.id) } };
   const actif = sous[ctx.sous] ? ctx.sous : m.simule ? "salle" : ["chaos", "fiction", "arbitrage"].includes(m.id) ? "salle" : "saison";
-  const entete = h("section", { class: "entete-mode" },
-    h("button", { type: "button", class: "lien-retour", onclick: () => ctx.aller("accueil") }, "‹ Modes"),
-    emblemeMode(m.id, "embleme embleme-petit"),
-    h("div", {},
-      h("h2", {}, m.nom),
-      h("p", { class: "aide" }, statutMode(ctx, m))),
-    h("nav", { class: "sous-onglets", "aria-label": `Sections — ${m.nom}` },
-      Object.entries(sous).map(([k, o]) => h("button", { type: "button", "aria-current": k === actif ? "page" : "false", onclick: () => ctx.aller(`mode-${m.id}`, { sous: k }) }, o.titre))));
+  const lateral = h("nav", { class: "modes-lateral", "aria-label": "Modes de jeu" }, MODES.map((x) =>
+    h("button", { type: "button", "aria-current": x.id === m.id ? "page" : "false", onclick: () => ctx.aller(`mode-${x.id}`) }, emblemeMode(x.id, "embleme embleme-petit"), h("span", {}, x.nom))));
+  const entete = h("nav", { class: "sous-onglets", "aria-label": `Sections — ${m.nom}` },
+    Object.entries(sous).map(([k, o]) => h("button", { type: "button", "aria-current": k === actif ? "page" : "false", onclick: () => ctx.aller(`mode-${m.id}`, { sous: k }) }, o.titre)));
   const corps = h("div", { class: "corps-mode" });
-  vue.append(entete, corps);
+  vue.append(h("div", { class: "mode-page" }, lateral, h("div", { class: "mode-principal" }, entete, corps)));
   sous[actif].rendre(ctx, corps);
 }

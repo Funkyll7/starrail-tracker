@@ -31,6 +31,7 @@ const COQUILLE = [
   "./index.html",
   "./manifest.webmanifest",
   "./assets/css/style.css",
+  "./assets/fonts/figtree-latin-wght-normal.woff2",
   "./assets/img/favicon.svg",
   "./assets/img/icon-192.png",
   "./data/compte.json",

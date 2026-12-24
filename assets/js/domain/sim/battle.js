@@ -4057,7 +4057,10 @@ function avContre(s, a) {
     a.buffs.avE4 = 2;
   }
   const n = PJ(a, "talent.coups", 7) + (E(a, 4) ? 3 : 0);
-  for (let i = 0; i < n; i++) s.hit(a, a.df * PJ(a, "talent.mult", nv(a, 0.25, "Talent")), "imag", [[cibleAlea(s), 1, 3]], { kind: "fua", attack: false });
+  for (let i = 0; i < n; i++) {
+    s.hit(a, a.df * PJ(a, "talent.mult", nv(a, 0.25, "Talent")), "imag", [[cibleAlea(s), 1, 3]], { kind: "fua", attack: false });
+    s.gain(a, 1); // AvatarSkillConfig 130404 SPBase 1, SPHitRatio 1 par frappe (PassiveSkill01_InsertAbilityPhase02) : +1 énergie par rebond
+  }
   s.attacks += 1;
   if (T(a, 3)) { // trace « Bingo ! » : Mise renforcée de 7 % DÉF + 96 à tous, et autant au plus faible
     const v = a.df * PJ(a, "a6.valeur", 0.072) + PJ(a, "a6.valeur2", 96); // 7,2 % DÉF + 96 (AvatarSkillTreeConfig 1304 PointB3 [0.072, 96, 3, 0.072, 96])
@@ -8528,7 +8531,7 @@ function jadeCharge(s, a, n) {
     s.jadeEnCours = true;
     s.hit(a, a.atk * (PJ(a, "talent.mult", nv(a, 1.2, "Talent")) + (a.renfSuivi > 0 ? PJ(a, "ult.mult2", nv(a, 0.8, "Ultra")) : 0)), "quantum", AOE(PJ(a, "talent.robustesse", 10)), { kind: "fua", ...jadeOpts(s, a), dmg_bonus: E(a, 1) ? PJ(a, "e1.valeur", 0.32) : 0 });
     if (a.renfSuivi > 0) a.renfSuivi -= 1;
-    s.gain(a, PJ(a, "talent.energie", 10)); // énergie de l'ATQ de suivi : 10 retenu (à confirmer en jeu, SPBase possiblement par coup)
+    s.gain(a, PJ(a, "talent.energie", 10)); // énergie de l'ATQ de suivi : SPBase 131404 = 10 × HitSplitRatio des 5 coups (0,15 × 4 + 0,4 = 1)
     jadeBien(a, PJ(a, "talent.valeur", 5));
     s.jadeEnCours = false;
   }
@@ -8867,6 +8870,7 @@ function dahliaSuivi(s, d) {
     const c = cibleAlea(s);
     const casse = c === "boss" && s.broken;
     s.hit(d, d.atk * PJ(d, "talent.mult", nv(d, 0.3, "Talent")), "fire", [[c, 1, PJ(d, "talent.robustesse", 3)]], { kind: "fua", attack: i === 0 });
+    s.gain(d, 2); // AvatarSkillConfig 132104 SPBase 2, SPHitRatio 1 par rebond (Avatar_Constance_00_Insert_Phase02)
     if (casse) s.pool -= NIV80 * 0.3 * (1 + d.brk) * PJ(d, "talent.valeur2", 2) * 0.5;
   }
   d.suivis = (d.suivis || 0) + 1;

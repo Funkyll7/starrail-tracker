@@ -15,7 +15,7 @@
  */
 
 import { h, vider, nb, toast } from "../core/dom.js";
-import { imgPerso, imgCone, imgElement, imgVoie, rarete, urlJeu } from "./images.js";
+import { imgPerso, imgCone, imgSet, imgElement, imgVoie, rarete, urlJeu } from "./images.js";
 import { ELEMENTS, pastilleElement, etoiles, genre } from "./commun.js";
 import { blocImport, blocReliques, blocTraces, editerPerso, chargerDonneesJeu } from "./persos.js";
 import { couvertureDe } from "./scenario.js";
@@ -29,7 +29,9 @@ import { doublons } from "../domain/mihomo.js";
 import { competencesNiveaux, NIVEAU_MAX_COMP } from "../domain/sim/eidolons.js";
 import { listeBuilds, statsSansSets, copierBuild, CHAMPS_BUILD } from "../domain/sim/builds.js";
 import { CAVERNES, PLANAIRES, TYPES_2P, lireConfig, configVersSets, libelleConfig } from "../domain/sim/sets.js";
-const etat = { vue: "persos", filtre: "", element: "", importOuvert: false, voieCone: "", possedes: false, persosPossedes: null };
+const etat = { vue: "persos", filtre: "", element: "", importOuvert: false, voieCone: "", possedes: false, persosPossedes: null, choisi: null };
+/** Écran assez large pour garder la fiche résumée à côté de la liste. */
+const COTE = "(min-width: 1100px)";
 
 
 let conesJeu = null;
@@ -61,7 +63,7 @@ export function rendrePersonnages(ctx, vue) {
       h("button", { type: "button", role: "tab", "aria-selected": String(etat.vue === k), onclick: () => { etat.vue = k; ctx.rafraichir(); } }, t)));
   const filtresEl = h("div", { class: "filtres-elements" },
     h("button", { type: "button", class: `filtre-el tous${etat.element ? "" : " actif"}`, title: "Tous", onclick: () => { etat.element = ""; remplir(); majFiltres(); } }, "Tous"),
-    Object.entries(ELEMENTS).map(([k, e]) => h("button", { type: "button", class: `filtre-el${etat.element === k ? " actif" : ""}`, title: e.nom, dataset: { el: k }, onclick: () => { etat.element = etat.element === k ? "" : k; remplir(); majFiltres(); } }, imgElement(k) || pastilleElement(k))));
+    Object.entries(ELEMENTS).map(([k, e]) => h("button", { type: "button", class: `filtre-el${etat.element === k ? " actif" : ""}`, title: e.nom, "aria-label": e.nom, dataset: { el: k }, onclick: () => { etat.element = etat.element === k ? "" : k; remplir(); majFiltres(); } }, imgElement(k) || pastilleElement(k), h("span", {}, e.nom))));
   const majFiltres = () => { for (const b of filtresEl.querySelectorAll(".filtre-el")) b.classList.toggle("actif", (b.dataset.el || "") === etat.element); };
   const recherche = h("input", { type: "search", placeholder: etat.vue === "persos" ? "Chercher un perso…" : "Chercher un cône…", value: etat.filtre, "aria-label": "Chercher" });
   recherche.addEventListener("input", () => { etat.filtre = recherche.value; remplir(); });
@@ -74,17 +76,27 @@ export function rendrePersonnages(ctx, vue) {
   // Compte vide : tous les persos du jeu d'office ; sinon les persos possédés (interrupteur).
   if (etat.persosPossedes === null) etat.persosPossedes = persos.length > 0;
   const seulement = h("label", { class: "interrupteur" }, h("input", { type: "checkbox", checked: etat.persosPossedes, onchange: (e) => { etat.persosPossedes = e.target.checked; remplir(); } }), " Possédés seulement");
-  const outils = h("section", { class: "outils-persos" }, seg, filtresEl, h("span", { class: "espace" }), seulement, recherche,
-    h("button", { type: "button", class: "btn btn-primaire", onclick: () => { etat.importOuvert = !etat.importOuvert; zoneImport.hidden = !etat.importOuvert; } }, "Importer la vitrine"),
-    h("button", { type: "button", class: "btn", onclick: () => editerPerso(ctx, null) }, "+ Ajouter"));
-  const grille = h("div", { class: "grille-tuiles" });
+  const outils = h("section", { class: "outils-persos outils-liste" }, seg, recherche, seulement, h("span", { class: "espace" }),
+    h("button", { type: "button", class: "btn", onclick: () => { etat.importOuvert = !etat.importOuvert; zoneImport.hidden = !etat.importOuvert; } }, "Importer la vitrine"),
+    h("button", { type: "button", class: "btn", onclick: () => editerPerso(ctx, null) }, "+ Ajouter"), filtresEl);
+  const grille = h("div", { class: "grille-tuiles grille-persos" });
+  const cote = h("aside", { class: "perso-cote", "aria-label": "Perso choisi" });
+  const choisir = (id, liste) => {
+    if (!window.matchMedia(COTE).matches) return ouvrirFiche(ctx, id, "details", liste.map((x) => x.id));
+    etat.choisi = id;
+    for (const t of grille.children) t.setAttribute("aria-pressed", String(t.dataset.id === id));
+    vider(cote).append(resumePerso(ctx, compte.personnages[id], liste));
+  };
   let jeu = [];
   const remplir = () => {
     vider(grille);
     const f = cle(etat.filtre);
     const garde = (p) => (!f || cle(p.nom).includes(f)) && (!etat.element || p.element === etat.element);
     const liste = persos.filter(garde);
-    for (const p of liste) grille.append(tuilePerso(ctx, p, liste));
+    for (const p of liste) grille.append(tuilePerso(ctx, p, liste, choisir));
+    const montre = liste.find((p) => p.id === etat.choisi) || liste[0];
+    cote.hidden = !montre;
+    if (montre && window.matchMedia(COTE).matches) choisir(montre.id, liste);
     // Persos du jeu pas encore dans le compte : grisés, un clic les ajoute (puis ouvre leur fiche).
     const manquants = etat.persosPossedes ? [] : jeu.filter((x) => garde(x) && !dejaPossede(compte.personnages, x))
       .sort((a, b) => (b.rarete - a.rarete) || a.nom.localeCompare(b.nom, "fr"));
@@ -106,7 +118,7 @@ export function rendrePersonnages(ctx, vue) {
     remplir();
   });
   remplir();
-  ajout(vue, outils, zoneImport, grille);
+  ajout(vue, h("div", { class: "persos-page" }, h("div", { class: "persos-liste" }, outils, zoneImport, grille), cote));
 }
 
 const VOIES_CONES = ["Destruction", "Chasse", "Érudition", "Harmonie", "Nihilité", "Préservation", "Abondance", "Souvenir", "Allégresse"];
@@ -192,8 +204,24 @@ function tuileAjout(ctx, x) {
     h("span", { class: "tuile-nom" }, x.nom));
 }
 
-function tuilePerso(ctx, p, liste) {
-  return h("button", { type: "button", class: `tuile ${rarete(p.rarete)}`, onclick: () => ouvrirFiche(ctx, p.id, "details", liste.map((x) => x.id)), title: p.nom },
+/** Résumé à côté de la liste : illustration, cône, sets, stats du panneau, et l'accès à la fiche complète. */
+function resumePerso(ctx, p, liste) {
+  const q = panneauCourant(p);
+  const s = aDesStats(p) ? ajusterMineures(q, q.stats || {}, p.traces || null) : p.stats || {};
+  const cone = p.cone && trouverCone(p.cone.nom);
+  const nomCone = cone && cone.fr && !cone.fr.startsWith("cône") ? cone.fr : p.cone && p.cone.nom;
+  const stats = [["PV", s.hp, 0, ""], ["ATQ", s.atk, 0, ""], ["DÉF", s.def, 0, ""], ["VIT", s.spd, 0, ""], ["Taux CRIT", s.cr, 1, " %"], ["DGT CRIT", s.cd, 1, " %"], ["Effet de Rupture", s.brk, 1, " %"], ["Chances d'app.", s.ehr, 1, " %"]];
+  return h("div", { class: "resume" },
+    h("div", { class: "resume-scene" }, imgPerso(p, "preview", "resume-art"),
+      h("div", {}, h("h2", {}, p.nom), h("p", {}, [ELEMENTS[p.element]?.nom, p.voie].filter(Boolean).join(" · ")), etoiles(p.rarete), h("p", { class: "resume-niv" }, `Niv. ${p.niveau || 80} · E${p.eidolon ?? 0}`))),
+    h("button", { type: "button", class: "btn btn-primaire resume-ouvrir", onclick: () => ouvrirFiche(ctx, p.id, "details", liste.map((x) => x.id)) }, "Ouvrir la fiche"),
+    p.cone ? h("div", { class: "resume-ligne" }, imgCone(p.cone.nom, "icon", "resume-ico"), h("span", {}, h("b", {}, nomCone), h("small", {}, `Niv. ${p.cone.niveau || 80} · S${p.cone.s || 1}`))) : null,
+    ...(p.sets || []).map((x) => h("div", { class: "resume-ligne" }, imgSet(x.nom, "resume-ico"), h("span", {}, h("b", {}, x.nom), h("small", {}, `${x.n} pièces`)))),
+    Number.isFinite(s.atk) ? h("dl", { class: "resume-stats" }, stats.filter(([, v]) => Number.isFinite(v)).map(([nom, v, dec, suf]) => h("div", {}, h("dt", {}, nom), h("dd", {}, `${nb(v, dec)}${suf}`)))) : h("p", { class: "aide" }, "Pas encore de stats : importe la vitrine ou remplis sa fiche."));
+}
+
+function tuilePerso(ctx, p, liste, choisir) {
+  return h("button", { type: "button", class: `tuile ${rarete(p.rarete)}`, dataset: { id: p.id }, "aria-pressed": "false", onclick: () => choisir(p.id, liste), title: p.nom },
     h("span", { class: "tuile-portrait" },
       imgPerso(p, "icon", "tuile-img"),
       p.element ? h("span", { class: "tuile-el" }, imgElement(p.element) || pastilleElement(p.element)) : null,

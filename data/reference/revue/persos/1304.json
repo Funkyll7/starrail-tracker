@@ -281,9 +281,9 @@
       "cle": "energie",
       "groupe": "Particularités",
       "titre": "Énergie",
-      "jeu": "Énergie max 110. Gains : ATQ normale 20, compétence 30, ultime 5 (rendu après usage), ATQ de suivi 1. Pas d'énergie gagnée en étant attaqué (il gagne des Paris à la place).",
-      "sim": "ecost 110, énergie de départ 55. +20 / +30 / reste à 5 après l'ultime. Aucun gain pour l'ATQ de suivi (1).",
-      "statut": "approche",
+      "jeu": "Énergie max 110. ATQ normale 20, compétence 30, ultime 5 (rendu après usage), ATQ de suivi 1 par rebond (AvatarSkillConfig 130404 SPBase 1 ; SPHitRatio 1 dans PassiveSkill01_InsertAbilityPhase02) : 7 par série, 10 à E4.",
+      "sim": "ecost 110, départ 55. +20 / +30 / reste à 5 après l'ultime ; +1 par rebond de l'ATQ de suivi (avContre).",
+      "statut": "exact",
       "note": "Énergie de l'ATQ de suivi (1) non comptée : effet négligeable.",
       "source": "AvatarConfig 1304 ; AvatarSkillConfig 1304"
     },

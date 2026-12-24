@@ -3,6 +3,7 @@
  * sous :root[data-palette="…"] ; index.html applique le choix avant le premier affichage.
  */
 export const PALETTES = [
+  { id: "ivoire", nom: "Ivoire et marine", couleurs: ["#f6f4f1", "#1c2a3a", "#c52f37"] },
   { id: "penacony", nom: "Penacony", couleurs: ["#2036d8", "#ffd23f", "#fff7df"] },
   { id: "express", nom: "Express astral", couleurs: ["#b3202f", "#ffd9a0", "#fff3e4"] },
   { id: "xianzhou", nom: "Xianzhou", couleurs: ["#07615a", "#ffa873", "#effbea"] },
