@@ -638,10 +638,11 @@ function dessinerArbitrage(ctx, corps, D) {
     particularites: cav.flatMap((c) => (c.particularites || []).map((x) => ({ ...x, nom: `${c.nom} — ${x.nom}` }))),
   } : null;
   const fondA = fondJeu(D, saison.id, "rgba(4,4,20,.1), rgba(4,4,20,.55)");
+  // Fond « Arbitrage_<saison> » : le Roi y figure déjà, pas de portrait par-dessus.
   // Fond générique (pas de bannière pour cette saison) : le boss actuel passe au premier plan du décor.
   const generique = /AbyssAlternationBgNew/.test(fondA);
   const scene = h("section", { class: `salle salle-arbitrage${fondA ? " avec-fond" : ""}${generique ? " fond-generique" : ""}`, style: fondA },
-    src ? h("div", { class: "arb-fond" }, h("img", { src, alt: teteRoi.nom, referrerpolicy: "no-referrer", onerror: (ev) => ev.currentTarget.remove() })) : null,
+    src && !/Arbitrage_\d+\.webp/.test(fondA) ? h("div", { class: "arb-fond" }, h("img", { src, alt: teteRoi.nom, referrerpolicy: "no-referrer", onerror: (ev) => ev.currentTarget.remove() })) : null,
     h("div", { class: "arb-entete" },
       h("p", { class: "salle-surtitre" }, iconeJeu(D, "arbitrage", "icone-titre"), "Arbitrage d'anomalie"),
       h("h2", { class: "salle-titre" }, saison.nom),

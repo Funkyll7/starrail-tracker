@@ -77,5 +77,9 @@ out["icones"] = {
     "arbitrage": ic(None, r"challengepeak/challengepeakicon_\d+\.png$"),
     "sablier": ecrire(trouver("SpriteOutput/UI/ChallengeBoss/ChallengeBossQuestHourglass1.png"), 600, 80),
 }
+# Fonds fournis à la main (assets/img/decors/Arbitrage_<saison>.webp) : prioritaires sur le fond générique.
+for f in os.listdir(SORTIE):
+    if re.fullmatch(r"Arbitrage_\d+\.webp", f):
+        out["arbitrage"][re.search(r"\d+", f)[0]] = f"assets/img/decors/{f}"
 json.dump(out, open(os.path.join(RACINE, "data", "decors.json"), "w"), ensure_ascii=False, indent=1)
 print(len(faits), "images →", SORTIE)
