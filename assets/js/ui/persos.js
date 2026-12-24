@@ -14,6 +14,7 @@ import { NOM_KIT, cle, kitAutoDe, progression } from "../domain/sim/profils.js";
 import { rollsActuels } from "../domain/sim/palier.js";
 import { CONES, trouverCone, seulementS1 } from "../domain/sim/catalogue-cones.js";
 import { ELEMENTS, pastilleElement, etoiles, badgeSim, badgeSource, champ, genre, libelleMineure } from "./commun.js";
+import { t as trad } from "../core/langue.js";
 
 const etat = { filtre: "", simulesSeulement: false, apercu: null, secours: false, message: "" };
 
@@ -74,7 +75,7 @@ export function blocImport(ctx) {
 
   const lire = async () => {
     bouton.disabled = true;
-    msg.textContent = "Lecture du profil…";
+    msg.textContent = trad("Lecture du profil…");
     try {
       const res = await importerUid(uid.value.trim());
       etat.apercu = res;
@@ -218,7 +219,7 @@ function blocListe(ctx) {
     const f = cle(etat.filtre);
     const liste = compte
       .listePersos()
-      .filter((p) => (!f || cle(p.nom).includes(f)) && (!etat.simulesSeulement || p.kit));
+      .filter((p) => (!f || cle(`${p.nom} ${trad(p.nom)}`).includes(f)) && (!etat.simulesSeulement || p.kit));
     if (!liste.length) grille.append(h("p", { class: "vide" }, "Aucun perso ne correspond."));
     for (const p of liste) grille.append(cartePerso(ctx, p));
   };
@@ -389,7 +390,7 @@ export function editerPerso(ctx, id) {
   };
 
   const supprimer = () => {
-    if (!confirm(`Retirer ${p.nom} du compte ? (récupérable dans l'historique du dépôt)`)) return;
+    if (!confirm(trad(`Retirer ${p.nom} du compte ? (récupérable dans l'historique du dépôt)`))) return;
     compte.supprimerPerso(p.id);
     d.close();
     ctx.rafraichir();

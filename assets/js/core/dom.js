@@ -1,3 +1,8 @@
+import { t, suivre, EN, LOCALE } from "./langue.js";
+
+/** Attributs lus par l'utilisateur, donc traduits. */
+const TRADUITS = new Set(["title", "alt", "placeholder", "aria-label"]);
+
 /**
  * dom.js — fabriquer du DOM sans framework.
  *
@@ -16,6 +21,7 @@ export function h(tag, attrs = {}, ...enfants) {
     else if (k === "style" && typeof v === "object") Object.assign(el.style, v);
     else if (k === "dataset") Object.assign(el.dataset, v);
     else if (k in el && typeof v !== "string") el[k] = v;
+    else if (TRADUITS.has(k) && typeof v === "string") { el.setAttribute(k, t(v)); suivre(el, k, v); }
     else el.setAttribute(k, v === true ? "" : String(v));
   }
   ajouter(el, enfants);
@@ -27,7 +33,13 @@ function ajouter(el, enfants) {
     if (e === null || e === undefined || e === false) continue;
     if (Array.isArray(e)) ajouter(el, e);
     else if (e instanceof Node) el.appendChild(e);
-    else el.appendChild(document.createTextNode(String(e)));
+    else {
+      // Une option sans « value » se lit par son texte : elle garde sa valeur française.
+      if (EN && el.tagName === "OPTION" && !el.hasAttribute("value")) el.value = String(e);
+      const n = document.createTextNode(t(String(e)));
+      el.appendChild(n);
+      suivre(n, null, String(e));
+    }
   }
 }
 
@@ -35,7 +47,7 @@ function ajouter(el, enfants) {
 export function svg(tag, attrs = {}, ...enfants) {
   const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined) el.setAttribute(k, String(v));
-  for (const e of enfants.flat()) if (e) el.appendChild(e instanceof Node ? e : document.createTextNode(String(e)));
+  for (const e of enfants.flat()) if (e) el.appendChild(e instanceof Node ? e : document.createTextNode(t(String(e))));
   return el;
 }
 
@@ -73,10 +85,10 @@ export function toast(message, type = "info", duree = 3500) {
   setTimeout(() => t.remove(), duree + 400);
 }
 
-/** Nombre à la française : 1 234,5. */
+/** Nombre écrit selon la langue du site : 1 234,5 ou 1,234.5. */
 export function nb(v, dec = 0) {
   if (v === null || v === undefined || !Number.isFinite(Number(v))) return "—";
-  return Number(v).toLocaleString("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  return Number(v).toLocaleString(LOCALE, { minimumFractionDigits: dec, maximumFractionDigits: dec });
 }
 
 export function pct(v, dec = 0) {

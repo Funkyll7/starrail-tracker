@@ -6,6 +6,7 @@
 
 import { h, vider } from "../core/dom.js";
 import { ALORS, KINDS, QUAND, STATS, aDesReglages } from "../domain/sim/regles-joueur.js";
+import { t as trad } from "../core/langue.js";
 
 export function panneauReglages(p, changer) {
   const boite = h("details", { class: "reglages-joueur" });
@@ -13,7 +14,7 @@ export function panneauReglages(p, changer) {
   const s = () => (p.surcharge = p.surcharge || { mult: {}, stats: {}, regles: [] });
   const titre = () => `Mes réglages du simulateur${aDesReglages(p) ? " — actifs" : ""}`;
   const resume = h("summary", {}, titre());
-  const maj = () => { resume.textContent = titre(); changer(); };
+  const maj = () => { resume.textContent = trad(titre()); changer(); };
 
   const champ = (lib, val, unite, set, pas = "any") => {
     const i = h("input", { type: "number", step: pas, value: Number.isFinite(val) ? val : "", placeholder: "—", class: "rj-nombre" });
@@ -35,7 +36,7 @@ export function panneauReglages(p, changer) {
       h("h4", {}, "Règles « quand … alors … »"),
       ...x.regles.map((r, i) => ligneRegle(r, () => { x.regles.splice(i, 1); maj(); rendre(); }, maj)),
       h("button", { type: "button", class: "btn", onclick: () => { x.regles.push({ id: "r" + Date.now().toString(36), actif: true, quand: "debutTour", alors: "bonusDgt", valeur: 20, tours: 1 }); maj(); rendre(); } }, "+ Ajouter une règle"),
-      aDesReglages(p) ? h("button", { type: "button", class: "btn btn-danger rj-tout", onclick: () => { if (confirm("Effacer tous mes réglages de ce perso ?")) { delete p.surcharge; maj(); rendre(); } } }, "Tout effacer") : null,
+      aDesReglages(p) ? h("button", { type: "button", class: "btn btn-danger rj-tout", onclick: () => { if (confirm(trad("Effacer tous mes réglages de ce perso ?"))) { delete p.surcharge; maj(); rendre(); } } }, "Tout effacer") : null,
     );
   };
   boite.append(resume, corps);
@@ -58,7 +59,7 @@ function ligneRegle(r, supprimer, maj) {
   const duree = h("span", { class: "rj-duree" });
   const rendreDuree = () => {
     const a = ALORS[r.alors] || {};
-    unite.textContent = a.u || "";
+    unite.textContent = trad(a.u || "");
     vider(duree).append(...(a.duree ? ["pendant ", num(r.tours ?? 1, (v) => (r.tours = v), "rj-nombre rj-court"), " tour(s)"] : []));
   };
   rendreDuree();

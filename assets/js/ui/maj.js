@@ -6,6 +6,7 @@
 import { APP_VERSION, CONFIG } from "../config.js";
 import { h, dialogue, toast } from "../core/dom.js";
 import { miseAJour, notesEntre, comparerVersions, lireVersionDistante } from "../core/maj.js";
+import { t as trad, LOCALE, dictionnaire } from "../core/langue.js";
 
 const IGNOREE = "srt.maj-ignoree"; // sessionStorage : « plus tard » vaut pour cet onglet
 
@@ -26,12 +27,13 @@ function ecrire(stock, cle, v) {
 
 const dateFr = (d) => {
   const t = Date.parse(d);
-  return Number.isFinite(t) ? new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : d || "";
+  return Number.isFinite(t) ? new Date(t).toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric" }) : d || "";
 };
 
 /** Liste des versions et de leurs notes. */
 export function listeNotes(entrees) {
   if (!entrees.length) return h("p", { class: "aide" }, "Pas de notes pour cette version.");
+  dictionnaire("fiches"); // les notes se traduisent quand il arrive
   return h("div", { class: "maj-notes" },
     entrees.map((e) =>
       h("section", {},
@@ -66,7 +68,7 @@ export function installerBandeau() {
       bouton));
   bouton.addEventListener("click", async () => {
     bouton.disabled = true;
-    bouton.textContent = "Mise à jour…";
+    bouton.textContent = trad("Mise à jour…");
     await miseAJour.appliquer();
   });
   document.body.prepend(bandeau);
@@ -74,9 +76,9 @@ export function installerBandeau() {
   const rendre = (m) => {
     const v = m.versionDistante;
     const nouvelle = v && comparerVersions(v, APP_VERSION) > 0;
-    texte.textContent = nouvelle
+    texte.textContent = trad(nouvelle
       ? `Nouvelle version ${v} disponible (tu as la ${APP_VERSION}).`
-      : "Une nouvelle version du site est prête.";
+      : "Une nouvelle version du site est prête.");
     const ignoree = lire(sessionStorage, IGNOREE) === (v || "sw");
     bandeau.hidden = !m.disponible || ignoree;
   };

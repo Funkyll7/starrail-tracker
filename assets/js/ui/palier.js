@@ -16,6 +16,7 @@ import { VOIE_KIT } from "../domain/sim/catalogue-cones.js";
 import { NOM_STAT } from "../domain/mihomo.js";
 import { BUFFS, champ, histogramme, progression, nomPerso } from "./commun.js";
 import { blocScenario, persosPourCalcul, bandeauScenario } from "./scenario.js";
+import { t as trad } from "../core/langue.js";
 
 const etat = { resultat: null, enCours: false, equipe: null, options: { cones: true, sets: true, stats: true } };
 
@@ -56,7 +57,7 @@ export function rendrePalier(ctx, racine) {
       h("input", { type: "checkbox", checked: etat.options[k], onchange: (e) => (etat.options[k] = e.target.checked) }), ` ${texte}`);
   const majCible = () => {
     const c = (parseInt(objectif.value, 10) || 0) - (parseInt(n1.value, 10) || 0);
-    cible.textContent = Number.isFinite(c) ? nb(c) : "—";
+    cible.textContent = trad(Number.isFinite(c) ? nb(c) : "—");
     return c;
   };
   objectif.addEventListener("input", majCible);

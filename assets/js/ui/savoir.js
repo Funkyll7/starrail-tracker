@@ -7,6 +7,7 @@
 import { h, vider } from "../core/dom.js";
 import { blocRevue, chargerFicheEnnemi, chargerFicheMode, chargerFichePerso, chargerIndexRevue, chargerMecaniques, nbCroix } from "./revue.js";
 import { imgPerso } from "./images.js";
+import { t as trad } from "../core/langue.js";
 
 const SOUS = [["mecaniques", "Mécaniques du jeu"], ["modes", "Modes de jeu"], ["bestiaire", "Bestiaire"], ["kits", "Kits des persos"], ["croix", "Mes croix ✗"]];
 
@@ -43,7 +44,7 @@ function liste(ctx, corps, entrees, chargerFiche, prefixe, vignette, editDe = nu
     const q = recherche.value.trim().toLowerCase();
     vider(zone);
     let groupe = null;
-    for (const e of entrees.filter((x) => !q || (x.nom + " " + (x.groupe || "")).toLowerCase().includes(q))) {
+    for (const e of entrees.filter((x) => !q || (`${x.nom} ${trad(x.nom)} ${x.groupe || ""}`).toLowerCase().includes(q))) {
       if (e.groupe && e.groupe !== groupe) zone.append(h("h3", { class: "savoir-groupe" }, (groupe = e.groupe)));
       const n = nbCroix(ctx.compte, `${prefixe}${e.id}:`);
       const det = h("details", { class: "savoir-entree" },
@@ -76,7 +77,7 @@ function persoDe(ctx, e) {
 
 function kits(ctx, corps, idx) {
   const entrees = (idx.persos || []).map((p) => ({ ...p, groupe: persoDe(ctx, p) ? "Dans ton compte" : "Autres" }))
-    .sort((a, b) => (a.groupe === b.groupe ? a.nom.localeCompare(b.nom) : a.groupe === "Dans ton compte" ? -1 : 1));
+    .sort((a, b) => (a.groupe === b.groupe ? trad(a.nom).localeCompare(trad(b.nom)) : a.groupe === "Dans ton compte" ? -1 : 1));
   liste(ctx, corps, entrees, chargerFichePerso, "perso:", (e) => {
     const p = persoDe(ctx, e);
     return p ? imgPerso(p, "icon", "savoir-vignette") : null;

@@ -29,6 +29,7 @@ import { doublons } from "../domain/mihomo.js";
 import { competencesNiveaux, NIVEAU_MAX_COMP } from "../domain/sim/eidolons.js";
 import { listeBuilds, statsSansSets, copierBuild, CHAMPS_BUILD } from "../domain/sim/builds.js";
 import { CAVERNES, PLANAIRES, TYPES_2P, lireConfig, configVersSets, libelleConfig } from "../domain/sim/sets.js";
+import { t as trad } from "../core/langue.js";
 const etat = { vue: "persos", filtre: "", element: "", importOuvert: false, voieCone: "", possedes: false, persosPossedes: null, choisi: null };
 /** Écran assez large pour garder la fiche résumée à côté de la liste. */
 const COTE = "(min-width: 1100px)";
@@ -91,7 +92,7 @@ export function rendrePersonnages(ctx, vue) {
   const remplir = () => {
     vider(grille);
     const f = cle(etat.filtre);
-    const garde = (p) => (!f || cle(p.nom).includes(f)) && (!etat.element || p.element === etat.element);
+    const garde = (p) => (!f || cle(`${p.nom} ${trad(p.nom)}`).includes(f)) && (!etat.element || p.element === etat.element);
     const liste = persos.filter(garde);
     for (const p of liste) grille.append(tuilePerso(ctx, p, liste, choisir));
     const montre = liste.find((p) => p.id === etat.choisi) || liste[0];
@@ -99,7 +100,7 @@ export function rendrePersonnages(ctx, vue) {
     if (montre && window.matchMedia(COTE).matches) choisir(montre.id, liste);
     // Persos du jeu pas encore dans le compte : grisés, un clic les ajoute (puis ouvre leur fiche).
     const manquants = etat.persosPossedes ? [] : jeu.filter((x) => garde(x) && !dejaPossede(compte.personnages, x))
-      .sort((a, b) => (b.rarete - a.rarete) || a.nom.localeCompare(b.nom, "fr"));
+      .sort((a, b) => (b.rarete - a.rarete) || trad(a.nom).localeCompare(trad(b.nom)));
     for (const x of manquants) grille.append(tuileAjout(ctx, x));
     if (!liste.length && !manquants.length) grille.append(h("p", { class: "vide" }, etat.persosPossedes && !persos.length ? "Aucun perso pour l'instant : décoche « Possédés seulement » pour les ajouter, ou importe-les depuis l'onglet Lier HoYoLAB." : "Aucun perso ne correspond."));
   };
@@ -170,12 +171,12 @@ function inventaireCones(ctx) {
     for (const b of voies.querySelectorAll(".filtre-el")) b.classList.toggle("actif", (b.dataset.voie || "") === etat.voieCone);
     const f = cle(etat.filtre);
     const liste = CONES.filter((c) => (!etat.voieCone || c.voie === etat.voieCone)
-      && (!f || cle(c.nom).includes(f) || cle(c.fr || "").includes(f))
+      && (!f || cle(`${c.nom} ${trad(c.nom)}`).includes(f) || cle(c.fr || "").includes(f))
       && (!etat.possedes || (inv.get(c.id) && inv.get(c.id).n > 0)))
-      .sort((a, b) => (b.r - a.r) || (a.fr || a.nom).localeCompare(b.fr || b.nom, "fr"));
+      .sort((a, b) => (b.r - a.r) || (trad(a.fr || a.nom)).localeCompare(trad(b.fr || b.nom)));
     for (const c of liste) grille.append(tuile(c));
     if (!liste.length) grille.append(h("p", { class: "vide" }, "Aucun cône ne correspond."));
-    compteur.textContent = `${[...inv.values()].filter((c) => c.n > 0).length} cônes possédés`;
+    compteur.textContent = trad(`${[...inv.values()].filter((c) => c.n > 0).length} cônes possédés`);
   };
   recherche.addEventListener("input", () => { etat.filtre = recherche.value; maj(); });
   maj();
@@ -259,7 +260,7 @@ export function ouvrirFiche(ctx, id, onglet = "details", ordre = null) {
   const g = (t) => genre(t, fem);
 
   const fermer = (forcer = false) => {
-    if (modifie && !forcer && !confirm("Fermer sans enregistrer les changements ?")) return false;
+    if (modifie && !forcer && !confirm(trad("Fermer sans enregistrer les changements ?"))) return false;
     fond.remove();
     document.removeEventListener("keydown", clavier);
     document.body.classList.remove("fiche-ouverte");
@@ -274,7 +275,7 @@ export function ouvrirFiche(ctx, id, onglet = "details", ordre = null) {
     majPied();
   };
   const retirer = () => {
-    if (!confirm(`Retirer ${p.nom} du compte ? Il disparaît de la liste, des équipes proposées et des simulations. (Récupérable dans l'historique du dépôt, ou en le réimportant.)`)) return;
+    if (!confirm(trad(`Retirer ${p.nom} du compte ? Il disparaît de la liste, des équipes proposées et des simulations. (Récupérable dans l'historique du dépôt, ou en le réimportant.)`))) return;
     compte.supprimerPerso(id);
     toast(`${p.nom} retiré du compte.`, "ok");
     sauve = true;
@@ -352,7 +353,7 @@ function curseurNiveau(titre, valeur, surChange) {
   const poser = (v) => {
     v = Math.max(1, Math.min(80, Math.round(v)));
     range.value = v;
-    sortie.textContent = v;
+    sortie.textContent = trad(v);
     range.style.setProperty("--p", `${((v - 1) / 79) * 100}%`);
     surChange(v);
   };
@@ -546,7 +547,7 @@ function ongletBuilds(ctx, p, el, changer) {
             } }, "Copier"),
             perso ? h("button", { type: "button", class: "btn", onclick: () => { edition = edition === b.id ? null : b.id; rendre(); } }, edition === b.id ? "Fermer" : "Modifier") : null,
             perso ? h("button", { type: "button", class: "btn", onclick: () => {
-              if (!confirm(`Supprimer le build « ${b.nom} » ?`)) return;
+              if (!confirm(trad(`Supprimer le build « ${b.nom} » ?`))) return;
               p.builds = (p.builds || []).filter((x) => x.id !== b.id);
               if (p.buildChoisi === b.id) p.buildChoisi = "reliques";
               changer();
@@ -663,10 +664,10 @@ function blocTechnique(p, id, tech, changer, g) {
   Promise.all([import("../domain/sim/battle.js"), import("../domain/sim/eidolons.js")]).then(([b, eid]) => {
     const kit = Object.keys(eid.ID_KIT).find((k) => eid.ID_KIT[k] === String(id)) || Object.keys(b.TECHNIQUES).find((k) => k === p.kit);
     const t = kit && b.TECHNIQUES[kit];
-    if (!t) { ligne.textContent = "Effet non modélisé dans la simulation."; return; }
+    if (!t) { ligne.textContent = trad("Effet non modélisé dans la simulation."); return; }
     const [nomG, regle] = GROUPES_TECH[t.g] || ["", ""];
     const cout = Number.isFinite(t.cout) ? t.cout : 1;
-    ligne.textContent = `${nomG} · ${cout} point${cout > 1 ? "s" : ""} de technique · ${regle}.${t.note ? " " + t.note + "." : ""}`;
+    ligne.textContent = trad(`${nomG} · ${cout} point${cout > 1 ? "s" : ""} de technique · ${regle}.${t.note ? " " + t.note + "." : ""}`);
   }).catch(() => { ligne.textContent = ""; });
   return sec;
 }
@@ -696,7 +697,7 @@ function ongletEidolons(ctx, p, el, changer, g) {
       const r = p.eidolon ?? 0;
       vider(ciel).append(eclatsEidolons({ p, id, perso: c, g, vrais, ex, apres: () => { maj(); changer(); } }));
       const rangActuel = el.querySelector(".rang-actuel");
-      if (rangActuel) rangActuel.textContent = `E${r}`;
+      if (rangActuel) rangActuel.textContent = trad(`E${r}`);
       vider(textes).append(...(c ? c.eidolons : []).map((e) => h("li", { class: e.rang <= r ? "actif" : "" },
         h("span", { class: `couv couv-${couv[e.rang] === "exact" ? "ok" : couv[e.rang] === "approché" ? "app" : "non"}`, title: couv[e.rang] }, { exact: "✓", approché: "≈", "non modélisé": "–" }[couv[e.rang]] || "–"),
         " ", id ? h("img", { class: "eido-icone", src: urlJeu(`icon/skill/${id}_rank${e.rang}.png`), alt: "", loading: "lazy", referrerpolicy: "no-referrer", onerror: (ev) => ev.currentTarget.remove() }) : null,

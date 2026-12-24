@@ -64,6 +64,8 @@ export function fusionner(a, b) {
   const ca = String(a.conesMaj || "") >= String(b.conesMaj || "") ? a : b;
   out.cones = structuredClone(ca.cones || []);
   out.conesMaj = ca.conesMaj || out.conesMaj;
+  // Langue du site choisie par le joueur : le dernier choix gagne.
+  if (a.langue || b.langue) out.langue = structuredClone(a.langue && b.langue ? plusRecent(a.langue, b.langue) : a.langue || b.langue);
   // Historique des vœux gardé (le jeu n'en montre que 6 mois) : union des deux côtés, sans doublon.
   if ((a.voeux && a.voeux.length) || (b.voeux && b.voeux.length)) out.voeux = unionVoeux(a.voeux, b.voeux);
   // Étoiles en jeu (import HoYoLAB) : la plus récente ; meilleures simulations : la meilleure des deux.
@@ -272,6 +274,17 @@ export class Compte {
     const i = this.data.runs.findIndex((x) => x.id === id);
     if (i >= 0) this.data.runs[i] = { id, supprime: true, maj: maintenant() };
     this.modifier("suppression de run");
+  }
+
+  /** Langue du site (« en » ou « fr ») : gardée dans le compte, donc retrouvée sur tous les appareils. */
+  get langue() {
+    const l = this.data.langue;
+    return l && (l.valeur === "fr" || l.valeur === "en") ? l.valeur : null;
+  }
+
+  enregistrerLangue(valeur) {
+    this.data.langue = { valeur, maj: maintenant() };
+    this.modifier("langue du site");
   }
 
   enregistrerPalier(p) {

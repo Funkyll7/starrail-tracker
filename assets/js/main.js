@@ -19,6 +19,7 @@ import { rendreSavoir } from "./ui/savoir.js";
 import { rendreAccueil, rendreMode, MODES } from "./ui/accueil.js";
 import { miseAJour } from "./core/maj.js";
 import { installerBandeau, accueillirNouvelleVersion } from "./ui/maj.js";
+import { t as trad, EN, changerLangue, langueChargee } from "./core/langue.js";
 
 /** Menu du haut (comme le menu du jeu). Les pages des modes s'ouvrent depuis l'accueil. */
 const ONGLETS = {
@@ -53,9 +54,9 @@ const ctx = {
     const j = compte.data && compte.data.joueur || {};
     if (j.hoyolab && j.uid) {
       vider(b).append(j.pseudo || "Mon compte", h("small", { class: "onglet-uid" }, `UID ${j.uid}`));
-      b.parentElement.title = `${j.pseudo || ""} · UID ${j.uid} — compte HoYoLAB lié`;
+      b.parentElement.title = trad(`${j.pseudo || ""} · UID ${j.uid} — compte HoYoLAB lié`);
     } else {
-      b.textContent = "Lier HoYoLAB";
+      b.textContent = trad("Lier HoYoLAB");
       b.parentElement.title = "";
     }
   },
@@ -136,7 +137,7 @@ function construireEntete() {
   const afficher = () => {
     const e = nuage.etat;
     pastille.dataset.statut = e.statut;
-    pastille.title = e.message || (e.statut === "off" ? "Pas connecté : le compte reste dans ce navigateur." : "");
+    pastille.title = trad(e.message || (e.statut === "off" ? "Pas connecté : le compte reste dans ce navigateur." : ""));
     // Connecté : photo de profil Discord (anneau de couleur = état de l'enregistrement) ; sinon le texte d'état.
     const url = nuage.configure && nuage.avatar;
     pastille.classList.toggle("pastille-avatar", Boolean(url));
@@ -144,7 +145,7 @@ function construireEntete() {
       vider(pastille).append(h("img", { src: url, alt: nuage.nom || "Mon compte", referrerpolicy: "no-referrer", onerror: (ev) => { ev.currentTarget.replaceWith(document.createTextNode("compte ✓")); } }));
       pastille.setAttribute("aria-label", `${nuage.nom || "Mon compte"} — ${textes[e.statut] || e.statut}`);
     } else {
-      pastille.textContent = nuage.configure && e.statut === "ok" ? "compte ✓" : textes[e.statut] || e.statut;
+      pastille.textContent = trad(nuage.configure && e.statut === "ok" ? "compte ✓" : textes[e.statut] || e.statut);
       pastille.removeAttribute("aria-label");
     }
   };
@@ -156,8 +157,31 @@ function construireEntete() {
   $("#marque").addEventListener("click", () => ctx.aller("accueil"));
 }
 
+/** Langue choisie : écrite dans le compte (donc retrouvée ailleurs), envoyée si connecté, puis page rechargée. */
+async function choisirLangue(l) {
+  compte.enregistrerLangue(l);
+  const s = actif();
+  if (s.configure) await Promise.race([s.envoyer().catch(() => {}), new Promise((ok) => setTimeout(ok, 3000))]); // non parti : renvoyé à la prochaine connexion
+  changerLangue(l);
+}
+/** La langue du compte l'emporte sur celle de ce navigateur. */
+function suivreLangueDuCompte() {
+  if (compte.langue && compte.langue !== (EN ? "en" : "fr")) changerLangue(compte.langue);
+}
+
+/** Bouton EN / FR de l'en-tête : la page se recharge dans l'autre langue. */
+function boutonLangue() {
+  const autre = EN ? "fr" : "en";
+  const titre = EN ? "Passer le site en français" : "Switch the site to English";
+  $("#sync").before(h("button", { class: "bouton-langue", type: "button", id: "langue", lang: autre, "aria-label": titre, title: titre, onclick: () => choisirLangue(autre) },
+    h("span", { class: EN ? "actif" : "" }, "EN"), h("span", { class: EN ? "" : "actif" }, "FR")));
+  if (!EN) document.title = "Layrical — simulateur d'équipes pour Honkai: Star Rail";
+}
+
 async function demarrer() {
+  await langueChargee;
   construireEntete();
+  boutonLangue();
   try {
     const r = await fetch(CONFIG.boss, { cache: "no-cache" });
     ctx.boss = await r.json();
@@ -166,6 +190,7 @@ async function demarrer() {
     return;
   }
   await Promise.all([compte.charger(), chargerImages()]);
+  suivreLangueDuCompte();
 
   // Toute modification locale part vers le dépôt (avec un délai, pour
   // regrouper une rafale de changements en un seul commit).
@@ -173,7 +198,7 @@ async function demarrer() {
     oublierResultats();
     oublierPredictions();
     if (raison !== "charge" && raison !== "distant") actif().planifier(raison);
-    if (raison === "distant") ctx.rafraichir();
+    if (raison === "distant") { suivreLangueDuCompte(); ctx.rafraichir(); }
     ctx.majOngletHoyolab();
   });
   ctx.rafraichir();

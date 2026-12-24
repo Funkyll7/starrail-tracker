@@ -1,8 +1,8 @@
 {
-  "name": "Layrical — simulateur d'équipes pour Honkai: Star Rail",
+  "name": "Layrical — team simulator for Honkai: Star Rail",
   "short_name": "Layrical",
-  "description": "Compte Honkai: Star Rail, équipes, runs et stats à farmer pour un palier de score.",
-  "lang": "fr",
+  "description": "Honkai: Star Rail account, teams, runs and stats to farm for a target score.",
+  "lang": "en",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

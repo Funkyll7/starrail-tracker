@@ -9,6 +9,7 @@
 import { h, vider, remplir, toast, nb, dialogue, uid, aujourdhui } from "../core/dom.js";
 import { calculer } from "../domain/calcul.js";
 import { BUFFS, selectPerso, selectBuff, champ, nomPerso } from "./commun.js";
+import { t as trad } from "../core/langue.js";
 
 const predictions = new Map();
 
@@ -136,7 +137,7 @@ function editerRun(ctx, id) {
     ctx.rafraichir();
   };
   const supprimer = () => {
-    if (!confirm("Supprimer cette run ?")) return;
+    if (!confirm(trad("Supprimer cette run ?"))) return;
     compte.supprimerRun(r.id);
     d.close();
     ctx.rafraichir();

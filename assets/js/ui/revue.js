@@ -12,11 +12,12 @@
  */
 
 import { h, vider } from "../core/dom.js";
+import { dictionnaire } from "../core/langue.js";
 
 const cache = new Map();
 function charger(chemin) {
   if (!cache.has(chemin)) cache.set(chemin, fetch(chemin, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
-  return cache.get(chemin);
+  return Promise.all([cache.get(chemin), dictionnaire("fiches")]).then(([d]) => d);
 }
 export const chargerIndexRevue = () => charger("data/reference/revue/index.json").then((x) => x || { persos: [], ennemis: [], mecaniques: false });
 export const chargerFichePerso = (id) => charger(`data/reference/revue/persos/${id}.json`);

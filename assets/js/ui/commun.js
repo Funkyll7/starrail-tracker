@@ -4,6 +4,7 @@
 
 import { h, svg, nb } from "../core/dom.js";
 import { niveauSim } from "../domain/sim/profils.js";
+import { t as trad, LOCALE } from "../core/langue.js";
 
 export const ELEMENTS = {
   quantum: { nom: "Quantique", c: "var(--el-quantum)" },
@@ -50,7 +51,7 @@ export function badgeSim(p) {
 
 export function badgeSource(p) {
   if (p.source === "uid") {
-    const d = p.importeLe ? new Date(p.importeLe).toLocaleDateString("fr-FR") : "";
+    const d = p.importeLe ? new Date(p.importeLe).toLocaleDateString(LOCALE) : "";
     return h("span", { class: "badge badge-uid", title: "Importé depuis la vitrine du profil" }, `UID ${d}`);
   }
   if (p.source === "manuel") return h("span", { class: "badge" }, "manuel");
@@ -127,7 +128,7 @@ export function progression() {
     maj(f, message) {
       barre.style.width = `${Math.round(Math.min(1, f) * 100)}%`;
       el.setAttribute("aria-valuenow", Math.round(f * 100));
-      txt.textContent = message || "";
+      txt.textContent = trad(message || "");
     },
   };
 }

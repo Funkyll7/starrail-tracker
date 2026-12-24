@@ -38,6 +38,7 @@ export async function importerEtoilesJeu(nuage, compte) {
   return { total, texte: `${total} niveaux mis à jour${bilan.length ? ` (saison en cours : ${bilan.join(", ")})` : ""}.${erreurs.length ? ` Non lus : ${erreurs.join(" · ")}` : ""}` };
 }
 import { chargerPersosJeu, aCompleter } from "../domain/groupes.js";
+import { t as trad } from "../core/langue.js";
 
 /** Carte « Version du site » : version installée, vérification, historique. */
 function carteVersion() {
@@ -49,10 +50,10 @@ function carteVersion() {
   const rendre = () => {
     const v = miseAJour.versionDistante;
     if (miseAJour.disponible) {
-      etat.textContent = v && comparerVersions(v, APP_VERSION) > 0 ? `Version ${v} disponible.` : "Une nouvelle version du site est prête.";
+      etat.textContent = trad(v && comparerVersions(v, APP_VERSION) > 0 ? `Version ${v} disponible.` : "Une nouvelle version du site est prête.");
       appliquer.hidden = false;
     } else {
-      etat.textContent = v ? "Tu as la dernière version." : "Version en ligne inconnue (hors ligne ?).";
+      etat.textContent = trad(v ? "Tu as la dernière version." : "Version en ligne inconnue (hors ligne ?).");
       appliquer.hidden = true;
     }
     if (miseAJour.distante) {
@@ -62,10 +63,10 @@ function carteVersion() {
   };
   bouton.addEventListener("click", async () => {
     bouton.disabled = true;
-    bouton.textContent = "Vérification…";
+    bouton.textContent = trad("Vérification…");
     const dispo = await miseAJour.verifier();
     bouton.disabled = false;
-    bouton.textContent = "Vérifier les mises à jour";
+    bouton.textContent = trad("Vérifier les mises à jour");
     rendre();
     toast(dispo ? "Une mise à jour est disponible." : miseAJour.versionDistante ? "Déjà à jour." : "Impossible de joindre le site (hors ligne ?).", dispo ? "ok" : "info");
   });
@@ -98,7 +99,7 @@ function navigateur() {
 function popupInstallation(firefox) {
   const nav = firefox ? { nom: "Firefox", page: "about:debugging#/runtime/this-firefox", firefox: true } : navigateur();
   const copier = h("button", { type: "button", class: "btn btn-mini", onclick: async () => {
-    try { await navigator.clipboard.writeText(nav.page); copier.textContent = "Copié ✓"; } catch { copier.textContent = "Copie impossible"; }
+    try { await navigator.clipboard.writeText(nav.page); copier.textContent = trad("Copié ✓"); } catch { copier.textContent = trad("Copie impossible"); }
   } }, "Copier");
   const etape = (n, titre, ...texte) => h("li", { class: "etape" }, h("span", { class: "etape-num" }, String(n)), h("div", {}, h("b", {}, titre), ...texte));
   const etapes = nav.firefox
@@ -169,7 +170,7 @@ export function carteHoyolab(ctx) {
       }
       const res = h("p", { class: "aide" });
       const tester = h("button", { class: "btn btn-primaire", type: "button", onclick: async () => {
-        tester.disabled = true; res.textContent = "Lecture de tes persos sur HoYoLAB…";
+        tester.disabled = true; res.textContent = trad("Lecture de tes persos sur HoYoLAB…");
         try {
           const [r, sets] = await Promise.all([nuage.hoyolab({ action: "lire", quoi: "persos" }), fetch("data/reference/sets.json").then((x) => x.json()).then((x) => x.sets || {})]);
           const { persos, inconnus } = convertirHoyolab(r.data, sets);
@@ -177,7 +178,7 @@ export function carteHoyolab(ctx) {
           // HoYoLAB ne renvoie qu'une March 7th et une Voie du Pionnier : les autres du groupe, au même niveau.
           const plus = aCompleter(compte.personnages, await chargerPersosJeu());
           if (plus.length) compte.enregistrerPersos(plus, `persos liés (${plus.map((p) => p.nom).join(", ")})`);
-          res.textContent = `${n} persos importés depuis HoYoLAB : niveau, eidolons, cône et superposition, reliques et sous-stats, traces, stats du panneau.${inconnus.length ? ` Stats non reconnues (ignorées) : ${inconnus.join(", ")}.` : ""}`;
+          res.textContent = trad(`${n} persos importés depuis HoYoLAB : niveau, eidolons, cône et superposition, reliques et sous-stats, traces, stats du panneau.${inconnus.length ? ` Stats non reconnues (ignorées) : ${inconnus.join(", ")}.` : ""}`);
           // March 7th : chacune est-elle bien renvoyée par HoYoLAB, et avec quels eidolons ?
           const m7 = [[1001, "March 7th (Préservation)"], [1224, "March 7th (Chasse)"]].map(([id, nom]) => {
             const lu = persos.find((p) => Number(p.gameId) === id);
@@ -186,7 +187,7 @@ export function carteHoyolab(ctx) {
           if (persos.some((p) => [1001, 1224].includes(Number(p.gameId))) || compte.listePersos().some((p) => [1001, 1224].includes(Number(p.gameId)))) res.after(h("p", { class: "aide" }, m7.join(" · ")));
           // Pionnier : HoYoLAB ne lit que la Voie active ; état de chaque Voie (lue maintenant, import précédent, à faire).
           const actives = persos.filter((p) => Number(p.gameId) >= 8000).map((p) => p.voie);
-          const voies = compte.listePersos().filter((p) => Number(p.gameId) >= 8000 || /^mc|^rmc$/.test(p.kit || "")).sort((a, b) => (a.voie || "").localeCompare(b.voie || "", "fr"));
+          const voies = compte.listePersos().filter((p) => Number(p.gameId) >= 8000 || /^mc|^rmc$/.test(p.kit || "")).sort((a, b) => (trad(a.voie || "")).localeCompare(trad(b.voie || "")));
           if (voies.length) {
             const lignes = voies.map((p) => h("li", {}, h("b", {}, p.voie || p.nom), " : ",
               actives.includes(p.voie) ? `lue maintenant (E${p.eidolon ?? 0})`
@@ -199,13 +200,13 @@ export function carteHoyolab(ctx) {
           toast(`${n} persos importés.`, "ok");
           // Dans la foulée : les étoiles obtenues en jeu dans chaque mode.
           importerEtoilesJeu(nuage, compte).then((b) => res.after(h("p", { class: "aide" }, `Étoiles en jeu : ${b.texte}`))).catch(() => {});
-        } catch (e) { res.textContent = `Erreur : ${e.message}`; }
+        } catch (e) { res.textContent = trad(`Erreur : ${e.message}`); }
         tester.disabled = false;
       } }, "Importer mes persos");
       const etoilesBtn = h("button", { class: "btn", type: "button", onclick: async () => {
-        etoilesBtn.disabled = true; res.textContent = "Lecture de tes étoiles en jeu (Mémoire du chaos, Fiction pure, Fantômes, Arbitrage)…";
-        try { const b = await importerEtoilesJeu(nuage, compte); res.textContent = `Étoiles en jeu : ${b.texte}`; toast("Étoiles en jeu importées.", "ok"); }
-        catch (e) { res.textContent = `Erreur : ${e.message}`; }
+        etoilesBtn.disabled = true; res.textContent = trad("Lecture de tes étoiles en jeu (Mémoire du chaos, Fiction pure, Fantômes, Arbitrage)…");
+        try { const b = await importerEtoilesJeu(nuage, compte); res.textContent = trad(`Étoiles en jeu : ${b.texte}`); toast("Étoiles en jeu importées.", "ok"); }
+        catch (e) { res.textContent = trad(`Erreur : ${e.message}`); }
         etoilesBtn.disabled = false;
       } }, "Importer mes étoiles en jeu");
       const delier = h("button", { class: "btn", type: "button", onclick: async () => {
@@ -222,13 +223,13 @@ export function carteHoyolab(ctx) {
     const ext = document.documentElement.dataset.layricalExt;
     const resExt = h("p", { class: "aide" });
     const lierExt = h("button", { class: "btn btn-primaire", type: "button", onclick: async () => {
-      lierExt.disabled = true; resExt.textContent = "Lecture de ta session HoYoLAB par l'extension…";
+      lierExt.disabled = true; resExt.textContent = trad("Lecture de ta session HoYoLAB par l'extension…");
       try {
         const r = await demanderExtension({ type: "lier", jeton: await nuage.jeton(), uid: (compte.data.joueur && compte.data.joueur.uid) || "" });
         if (!r.ok) throw new Error(r.erreur);
         toast("Compte HoYoLAB lié.", "ok");
         afficher(r);
-      } catch (e) { resExt.textContent = `Erreur : ${e.message}`; }
+      } catch (e) { resExt.textContent = trad(`Erreur : ${e.message}`); }
       lierExt.disabled = false;
     } }, "Lier avec l'extension");
     corps.append(ext
@@ -327,7 +328,7 @@ export function rendreReglages(ctx, racine) {
   };
 
   const viderCache = () => {
-    if (!confirm("Oublier la copie locale du compte dans CE navigateur ? Le dépôt n'est pas touché ; ce qui n'a pas été envoyé sera perdu.")) return;
+    if (!confirm(trad("Oublier la copie locale du compte dans CE navigateur ? Le dépôt n'est pas touché ; ce qui n'a pas été envoyé sera perdu."))) return;
     try {
       localStorage.removeItem(CONFIG.storage.compte);
       localStorage.removeItem(CONFIG.storage.sale);

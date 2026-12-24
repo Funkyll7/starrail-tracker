@@ -13,6 +13,7 @@ import { persosPourCalcul, blocScenario, bandeauScenario } from "./scenario.js";
 import { moitiesDe, objectifsDe } from "../domain/sim/modes.js";
 import { trouverCone, coneParId } from "../domain/sim/catalogue-cones.js";
 import { imgCone } from "./images.js";
+import { t as trad } from "../core/langue.js";
 
 const etat = { difficulte: "normal", res: {} };
 const cleRes = (modeId, saison, etage, d) => `${modeId}|${saison.id}|${etage.id}|${d}`;
@@ -80,7 +81,7 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
   lancer.onclick = async () => {
     if (Object.keys(ctx.compte.personnages).length < 4) { toast("Ajoute au moins 4 personnages (onglet Personnages) pour lancer une simulation."); return; }
     lancer.disabled = true;
-    if (opts.page) { opts.bouton.disabled = true; opts.bouton.textContent = "Recherche en cours…"; }
+    if (opts.page) { opts.bouton.disabled = true; opts.bouton.textContent = trad("Recherche en cours…"); }
     boutons.forEach((b) => { b.disabled = true; });
     if (chargement) chargement.demarrer();
     else prog.el.hidden = false;
@@ -113,7 +114,7 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
       toast(`Simulation impossible : ${e.message}`);
     } finally {
       lancer.disabled = false;
-      if (opts.page) { opts.bouton.disabled = false; opts.bouton.textContent = "Trouver mon équipe"; }
+      if (opts.page) { opts.bouton.disabled = false; opts.bouton.textContent = trad("Trouver mon équipe"); }
       boutons.forEach((b) => { b.disabled = false; });
       if (chargement) chargement.arreter();
       prog.el.hidden = true;
@@ -239,12 +240,12 @@ function barreChargement() {
   const afficher = (v) => {
     val = Math.max(val, Math.min(99, v));
     barre.style.width = `${val}%`;
-    pct.textContent = `${Math.floor(val)} %`;
+    pct.textContent = trad(`${Math.floor(val)} %`);
     el.setAttribute("aria-valuenow", Math.floor(val));
   };
   const tourner = () => {
     const ph = phase || PHASES[0];
-    phrase.textContent = ph.phrases[tour++ % ph.phrases.length];
+    phrase.textContent = trad(ph.phrases[tour++ % ph.phrases.length]);
     // Dernière phase sans progression mesurée : on avance doucement vers 99 %.
     if (ph.cle === "simulation finale") afficher(ph.de + (ph.a - ph.de) * (1 - Math.exp(-(Date.now() - depuis) / 20000)));
   };
@@ -447,7 +448,8 @@ function rendreResultat(ctx, modeId, etage, r, compact = false) {
       : "recherche rapide : équipes, puis sets de reliques, planaires et cônes de chaque perso (5 meilleurs croisés)";
     plus.append(h("p", { class: "aide" }, `Calculé en ${nb(r.duree / 1000, 1)} s sur ${r.workers} cœur${r.workers > 1 ? "s" : ""}${ph} : ${quoi}, un exemplaire de cône par perso.`));
   }
-  plus.append(h("p", { class: "aide" }, `Calage du modèle : ×${r.calage ? r.calage.facteurDegats : "?"} sur les DGT (runs réelles de l'Ombre apocalyptique). ${r.calage ? r.calage.note : ""}`));
+  const facteur = r.calage?.parMode?.[r.mode] ?? 1;
+  plus.append(h("p", { class: "aide" }, facteur === 1 ? "Aucun multiplicateur de calage : les DGT suivent les chiffres du jeu." : `Calage du modèle : ×${facteur} sur les DGT.`));
   return div;
 }
 

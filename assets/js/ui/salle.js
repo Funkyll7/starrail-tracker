@@ -17,6 +17,7 @@ import { blocSimulation, resultatSim, equipementEquipe, niveauAideAha } from "./
 import { cleNiveau, perfDeResultat, meilleureQue } from "../domain/performances.js";
 import { moitiesDe, objectifsDe, objectifsEtage, simulerMoitie } from "../domain/sim/modes.js";
 import { equipePourSim, niveauSim } from "../domain/sim/profils.js";
+import { t as trad, LOCALE } from "../core/langue.js";
 
 /** Les deux écrans façon jeu : Salle de l'oubli (cristaux) et Fiction pure (oiseaux de papier). */
 const MODES_JEU = {
@@ -349,7 +350,7 @@ function ajusterTailleCristaux(chemin, n, largeurUnite) {
 function blocPerfs(ctx, saison, etage, stell, eq, redessiner) {
   const pts = MODE === "fiction" || MODE === "ombre";
   const etoiles = (n, max, extra) => "★".repeat(n) + "☆".repeat(Math.max(0, max - n)) + (extra ? " +✦" : "");
-  const mesure = (x) => (pts ? (x.points != null ? `${Number(x.points).toLocaleString("fr-FR")} points` : "") : x.cycles != null ? `${x.cycles} cycle${x.cycles > 1 ? "s" : ""}` : "");
+  const mesure = (x) => (pts ? (x.points != null ? `${Number(x.points).toLocaleString(LOCALE)} points` : "") : x.cycles != null ? `${x.cycles} cycle${x.cycles > 1 ? "s" : ""}` : "");
   const j = etoilesJeu(saison, etage, MODE === "arbitrage" && stell);
   const m = meilleureSim(saison, etage, stell);
   const nom = (id) => (ctx.compte && ctx.compte.personnages[id] ? ctx.compte.personnages[id].nom : id);
@@ -371,7 +372,7 @@ function blocPerfs(ctx, saison, etage, stell, eq, redessiner) {
   };
   const noeudsJeu = j && Array.isArray(j.noeuds) && j.noeuds.length === eq.length ? j.noeuds : null;
   const ligneJeu = noeudsJeu ? h("p", { class: "aide" }, h("b", {}, "Tes équipes en jeu : "),
-    noeudsJeu.map((n, k) => `N${k + 1} ${n.ids.map((g) => { const id = idDuJeu(g); return id ? nom(id) : `#${g}`; }).join(", ")}${n.score != null ? ` → ${Number(n.score).toLocaleString("fr-FR")}` : n.cycles != null ? ` → ${n.cycles} cycles` : ""}`).join(" | "), " ",
+    noeudsJeu.map((n, k) => `N${k + 1} ${n.ids.map((g) => { const id = idDuJeu(g); return id ? nom(id) : `#${g}`; }).join(", ")}${n.score != null ? ` → ${Number(n.score).toLocaleString(LOCALE)}` : n.cycles != null ? ` → ${n.cycles} cycles` : ""}`).join(" | "), " ",
     h("button", { type: "button", class: "btn btn-mini", onclick: () => {
       noeudsJeu.forEach((n, k) => { eq[k] = [0, 1, 2, 3].map((i) => idDuJeu(n.ids[i]) || null); });
       etat.place = null; etat.comparerJeu = true; redessiner();
@@ -430,7 +431,7 @@ function cristal(saison, etage, i, ouvrir) {
       // Le dernier étage a toujours son emplacement de 4e étoile (Stellaire), obtenue ou non.
       aStellaireEtage(saison, etage)
         ? h("span", { class: `etoile4 ${(etoilesJeu(saison, etage) || {}).extra > 0 || (etat.res[cleEtage(saison, etage) + "|s"] || {}).etoiles?.[3] ? "on" : "off"}`, title: "4e étoile (Stellaire)" }, etoileStellaire()) : null),
-    oiseau && r ? h("span", { class: "oiseau-score" }, `Score : ${Math.round(r.total).toLocaleString("fr-FR")}`) : null);
+    oiseau && r ? h("span", { class: "oiseau-score" }, `Score : ${Math.round(r.total).toLocaleString(LOCALE)}`) : null);
 }
 
 /** Ennemi mis en avant pour une moitié : le boss, sinon l'élite, sinon le premier. */
@@ -509,13 +510,13 @@ function fiche(ctx, D, saison, etage, redessiner) {
     const ae = !res && auto && auto.equipes && auto.equipes[k];
     const memeEquipe = ae && ae.membres && ae.membres.every((id, j) => eq[k][j] === id);
     const resLigne = h("p", { class: "ligne-res" }, res && res.equipes && res.equipes[k] ? resumeMoitie(res.equipes[k])
-      : memeEquipe && ae.resultat ? (ae.resultat.victoire < 0.5 && !enPoints ? "défaite" : enPoints ? `${Math.round(ae.resultat.points.med).toLocaleString("fr-FR")} points` : (ae.resultat.cycles.med === 0 ? "victoire dès le 1er cycle" : `${ae.resultat.cycles.med} cycle${ae.resultat.cycles.med > 1 ? "s" : ""}`)) : "");
+      : memeEquipe && ae.resultat ? (ae.resultat.victoire < 0.5 && !enPoints ? "défaite" : enPoints ? `${Math.round(ae.resultat.points.med).toLocaleString(LOCALE)} points` : (ae.resultat.cycles.med === 0 ? "victoire dès le 1er cycle" : `${ae.resultat.cycles.med} cycle${ae.resultat.cycles.med > 1 ? "s" : ""}`)) : "");
     // Écart avec le jeu : même équipe que celle jouée en jeu (import HoYoLAB) → score réel à côté du simulé.
     const jN = (etoilesJeu(saison, etage, MODE === "arbitrage" && stell) || {}).noeuds;
     const nJ = jN && jN.length === parties.length ? jN[k] : null;
     if (res && res.equipes && res.equipes[k] && nJ && enPoints && nJ.score != null) {
       const sim = res.equipes[k].points.med;
-      resLigne.append(h("b", { class: "ecart-jeu" }, ` · jeu ${Number(nJ.score).toLocaleString("fr-FR")} (simulé ${sim >= nJ.score ? "+" : ""}${Math.round(((sim - nJ.score) / Math.max(1, nJ.score)) * 100)} %)`));
+      resLigne.append(h("b", { class: "ecart-jeu" }, ` · jeu ${Number(nJ.score).toLocaleString(LOCALE)} (simulé ${sim >= nJ.score ? "+" : ""}${Math.round(((sim - nJ.score) / Math.max(1, nJ.score)) * 100)} %)`));
     }
     resLigne.hidden = !resLigne.textContent;
     // Fin de la recherche automatique : cônes et reliques à mettre sur chaque perso, sous ses places.
@@ -541,13 +542,13 @@ function fiche(ctx, D, saison, etage, redessiner) {
     if (!membres) {
       eq[k] = eq[k].map((id) => (id && utilisesAilleurs.has(id) ? null : id));
       vider(zones[k].places).append(...placesDe(k));
-      zones[k].resLigne.textContent = "recherche en cours…"; zones[k].resLigne.hidden = false;
+      zones[k].resLigne.textContent = trad("recherche en cours…"); zones[k].resLigne.hidden = false;
       return;
     }
     eq[k] = [0, 1, 2, 3].map((j) => membres[j] || null);
     vider(zones[k].places).append(...placesDe(k));
     if (est) {
-      zones[k].resLigne.textContent = est.victoire >= 0.5 ? (enPoints ? `${Math.round(est.points).toLocaleString("fr-FR")} points` : (est.cycles === 0 ? "victoire dès le 1er cycle" : `${est.cycles} cycle${est.cycles > 1 ? "s" : ""}`)) : "défaite";
+      zones[k].resLigne.textContent = trad(est.victoire >= 0.5 ? (enPoints ? `${Math.round(est.points).toLocaleString(LOCALE)} points` : (est.cycles === 0 ? "victoire dès le 1er cycle" : `${est.cycles} cycle${est.cycles > 1 ? "s" : ""}`)) : "défaite");
       zones[k].resLigne.hidden = false;
     }
   };
@@ -570,7 +571,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
   if (etat.comparerJeu) { etat.comparerJeu = false; if (complet && compte) setTimeout(() => btnSim.click(), 0); }
   btnSim.onclick = async () => {
     btnSim.disabled = true;
-    btnSim.textContent = "Simulation…";
+    btnSim.textContent = trad("Simulation…");
     try {
       etat.res[cle] = await simulerEquipes(ctx, saison, etage, parties, eq, objectifs);
       // Équipes testées à la main : elles comptent aussi pour la meilleure performance.
@@ -625,7 +626,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
         onchange: (e) => { etat.stellaire = e.target.checked; etat.place = null; redessiner(); } }), h("span", {}, "Stellaire")) : null),
     lignes,
     h("div", { class: "fiche-actions" }, btnSim,
-      res ? h("span", { class: "fiche-total" }, `Total : ${MODE === "fiction" || MODE === "ombre" ? `${Math.round(res.total).toLocaleString("fr-FR")} points` : `${res.total} cycle(s)`} · ${res.etoiles.filter(Boolean).length} ✦`) : null),
+      res ? h("span", { class: "fiche-total" }, `Total : ${MODE === "fiction" || MODE === "ombre" ? `${Math.round(res.total).toLocaleString(LOCALE)} points` : `${res.total} cycle(s)`} · ${res.etoiles.filter(Boolean).length} ✦`) : null),
     compte && etage.etage !== 99 ? h("div", { class: "fiche-auto" }, h("p", { class: "fiche-auto-titre" }, "Chercher les meilleures équipes du compte"),
       blocSimulation(ctx, MODE, saison, etage, stell ? "stellaire" : "normal", { compact: true, surApercu, surFin, zoneProgression })) : null,
     popBonus);
@@ -638,7 +639,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
 
 function resumeMoitie(r) {
   if (!r) return "";
-  if (MODE === "fiction" || MODE === "ombre") return `${Math.round(r.points.med).toLocaleString("fr-FR")} points (de ${Math.round(r.points.p10).toLocaleString("fr-FR")} à ${Math.round(r.points.p90).toLocaleString("fr-FR")})${r.ko ? ` · ${r.ko} à terre` : ""}`;
+  if (MODE === "fiction" || MODE === "ombre") return `${Math.round(r.points.med).toLocaleString(LOCALE)} points (de ${Math.round(r.points.p10).toLocaleString(LOCALE)} à ${Math.round(r.points.p90).toLocaleString(LOCALE)})${r.ko ? ` · ${r.ko} à terre` : ""}`;
   const v = Math.round(r.victoire * 100);
   return `${r.cycles.med} cycle(s) écoulé(s) (de ${r.cycles.p10} à ${r.cycles.p90}) · victoire ${v} %${r.ko ? ` · ${r.ko} à terre` : ""}`;
 }

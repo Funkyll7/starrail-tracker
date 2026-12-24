@@ -16,6 +16,7 @@ import { BUFFS, BUFFS_AIDE, champ, histogramme, progression, pastilleElement, no
 import { blocOptions } from "./palier.js";
 import { blocScenario, persosPourCalcul, bandeauScenario } from "./scenario.js";
 import { cibleNoeud2 } from "./equipes.js";
+import { t as trad, LOCALE } from "../core/langue.js";
 
 const etat = { resultat: null, enCours: false, exclus: [] };
 
@@ -41,7 +42,7 @@ export function rendreTop3(ctx, racine) {
       h("label", { class: "case" },
         h("input", { type: "checkbox", checked: etat.exclus.includes(id), onchange: (e) => {
           etat.exclus = e.target.checked ? [...etat.exclus, id] : etat.exclus.filter((x) => x !== id);
-          compteur.textContent = texteEssais();
+          compteur.textContent = trad(texteEssais());
         } }),
         " ", pastilleElement(persos[id].element), ` ${persos[id].nom}${niveauSim(persos[id]) === "auto" ? " *" : ""}`)));
 
@@ -112,7 +113,7 @@ function carte(ctx, m, rang, cible) {
   const { compte } = ctx;
   const enregistrer = () => {
     const notes = [
-      `Top ${rang} du ${new Date().toLocaleDateString("fr-FR")} : ${nb(m.optimisee.med)} points simulés (médiane) avec l'équipement proposé, ${nb(m.telle.med)} telle quelle.`,
+      `Top ${rang} du ${new Date().toLocaleDateString(LOCALE)} : ${nb(m.optimisee.med)} points simulés (médiane) avec l'équipement proposé, ${nb(m.telle.med)} telle quelle.`,
       ...m.changements.map((c) => `${nomPerso(compte, c.perso)} : ${c.quoi}`),
     ].join(" ");
     compte.enregistrerEquipe({ id: `eq-${uid()}`, nom: `Top ${rang} — ${m.membres.map((id) => nomPerso(compte, id)).join(" / ")}`, mode: "as-4.7", noeud: 2, membres: m.membres, buff: m.buff, notes });

@@ -7,6 +7,7 @@ import { h, vider, remplir, toast, nb, pct, dialogue, uid } from "../core/dom.js
 import { calculer } from "../domain/calcul.js";
 import { blocScenario, persosPourCalcul, bandeauScenario } from "./scenario.js";
 import { BUFFS, BUFFS_AIDE, selectPerso, selectBuff, champ, histogramme, nomPerso, pastilleElement } from "./commun.js";
+import { t as trad } from "../core/langue.js";
 
 /** Résultats gardés entre deux rendus (clé : id d'équipe). */
 const resultats = new Map();
@@ -22,7 +23,7 @@ export function rendreEquipes(ctx, racine) {
   const { compte } = ctx;
   vider(racine);
   const cible = cibleNoeud2(compte);
-  const equipes = compte.equipes.slice().sort((a, b) => (a.noeud || 0) - (b.noeud || 0) || a.nom.localeCompare(b.nom, "fr"));
+  const equipes = compte.equipes.slice().sort((a, b) => (a.noeud || 0) - (b.noeud || 0) || trad(a.nom).localeCompare(trad(b.nom)));
   remplir(racine, 
     h("section", { class: "ligne entete-liste" },
       h("h2", {}, "Équipes"),
@@ -46,13 +47,13 @@ function carteEquipe(ctx, e, cible) {
   if (res) remplir(zone, bandeauScenario(compte), blocResultat(res, cible));
   const simuler = async (btn) => {
     btn.disabled = true;
-    zone.textContent = "Simulation…";
+    zone.textContent = trad("Simulation…");
     try {
       const r = await calculer("simuler", { membres: e.membres, personnages: persosPourCalcul(compte), buff: e.buff, ensemble: ctx.boss.calage.ensemble, n: 80 });
       resultats.set(e.id, r);
       remplir(vider(zone), bandeauScenario(compte), blocResultat(r, cible));
     } catch (err) {
-      zone.textContent = err.message;
+      zone.textContent = trad(err.message);
     }
     btn.disabled = false;
   };
@@ -154,9 +155,9 @@ async function voirCombat(ctx, e) {
   dialogue(`${e.nom} — un combat simulé`, h("div", {}, h("p", { class: "aide" }, "Un tirage au hasard parmi les combats possibles (calage central du boss). Relance pour en voir un autre."), pre));
   try {
     const r = await calculer("combat", { membres: e.membres, personnages: persosPourCalcul(ctx.compte), buff: e.buff, ensemble: ctx.boss.calage.ensemble, seed: graine });
-    pre.textContent = `${r.log.join("\n")}\n\nRésultat : ${nb(r.score)} points${r.av ? ` (boss vaincu à ${nb(r.av)} AV)` : " (boss pas vaincu)"}`;
+    pre.textContent = trad(`${r.log.join("\n")}\n\nRésultat : ${nb(r.score)} points${r.av ? ` (boss vaincu à ${nb(r.av)} AV)` : " (boss pas vaincu)"}`);
   } catch (err) {
-    pre.textContent = err.message;
+    pre.textContent = trad(err.message);
   }
 }
 
@@ -197,7 +198,7 @@ function editerEquipe(ctx, id, dupliquer = false) {
     ctx.rafraichir();
   };
   const supprimer = () => {
-    if (!confirm(`Supprimer l'équipe « ${e.nom} » ?`)) return;
+    if (!confirm(trad(`Supprimer l'équipe « ${e.nom} » ?`))) return;
     compte.supprimerEquipe(e.id);
     d.close();
     ctx.rafraichir();

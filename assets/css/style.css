@@ -1934,3 +1934,9 @@ h1, h2 { letter-spacing: -.02em; }
 .scene-etages + .etage .ennemi { align-self: stretch; }
 @media (max-width: 760px) { .saison-tete p { font-size: .92rem; } .scene-etages .segment { flex: 1 1 100%; } }
 @media (min-width: 761px) { .scene-etages + .etage .ennemi figcaption { min-height: 140px; } }
+
+/* Bouton de langue EN / FR (en-tête) */
+.bouton-langue { display: inline-flex; margin-left: auto; padding: 2px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 6px; background: rgba(0, 0, 0, .25); font: inherit; font-size: .75rem; font-weight: 700; cursor: pointer; color: rgba(255, 255, 255, .72); }
+.bouton-langue span { padding: 5px 8px; border-radius: 4px; line-height: 1; }
+.bouton-langue .actif { background: #fff; color: #16202e; }
+.bouton-langue:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

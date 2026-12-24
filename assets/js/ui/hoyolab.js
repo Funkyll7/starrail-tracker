@@ -7,6 +7,7 @@ import { h, toast } from "../core/dom.js";
 import { carteHoyolab, demanderExtension } from "./reglages.js";
 import { lireLienVoeux, lireHistorique, conesDesVoeux, fusionnerCones } from "../domain/voeux.js";
 import { comparerVersions } from "../core/maj.js";
+import { t as trad } from "../core/langue.js";
 
 const COMMANDE_PS = `iex (irm 'https://funkyll7.github.io/starrail-tracker/assets/outils/voeux-ps1.txt')`;
 
@@ -38,9 +39,9 @@ function carteVoeux(ctx) {
     const base = lireLienVoeux(texte);
     if (!base) { toast("Aucun lien d'historique des vœux trouvé (il contient « authkey= »).", "erreur"); return; }
     boutons.forEach((b) => { b.disabled = true; });
-    etat.textContent = "Lecture de l'historique…";
+    etat.textContent = trad("Lecture de l'historique…");
     try {
-      const voeux = await lireHistorique(base, obtenir, (p) => { etat.textContent = `Bannière ${p.banniere} : page ${p.pages} · ${p.voeux} vœux lus`; });
+      const voeux = await lireHistorique(base, obtenir, (p) => { etat.textContent = trad(`Bannière ${p.banniere} : page ${p.pages} · ${p.voeux} vœux lus`); });
       const compte = ctx.compte;
       // Le jeu ne montre que 6 mois : chaque import s'ajoute à l'historique gardé dans le compte, et les cônes
       // sont comptés sur tout cet historique (les anciens vœux ne se perdent plus).
@@ -49,10 +50,10 @@ function carteVoeux(ctx) {
       const { liste, ajoutes, augmentes } = fusionnerCones(compte.data.cones, cones);
       compte.enregistrerCones(liste);
       const c4 = cones.length;
-      etat.textContent = `${voeux.length} vœux lus (${garde.nouveaux} nouveaux 4★/5★ gardés, ${garde.total} au total dans ton compte) · ${c4} cônes 4★/5★ différents trouvés · ${ajoutes} ajoutés, ${augmentes} superpositions relevées${inconnus.length ? ` · inconnus du site : ${inconnus.slice(0, 5).join(", ")}` : ""}. Superposition estimée : 1 doublon = +1 S (le jeu ne dit pas lesquels ont servi d'expérience) ; corrige si besoin dans Personnages → Cônes.`;
+      etat.textContent = trad(`${voeux.length} vœux lus (${garde.nouveaux} nouveaux 4★/5★ gardés, ${garde.total} au total dans ton compte) · ${c4} cônes 4★/5★ différents trouvés · ${ajoutes} ajoutés, ${augmentes} superpositions relevées${inconnus.length ? ` · inconnus du site : ${inconnus.slice(0, 5).join(", ")}` : ""}. Superposition estimée : 1 doublon = +1 S (le jeu ne dit pas lesquels ont servi d'expérience) ; corrige si besoin dans Personnages → Cônes.`);
       toast(`${ajoutes} cônes ajoutés depuis l'historique des vœux.`, "ok");
     } catch (e) {
-      etat.textContent = e.message;
+      etat.textContent = trad(e.message);
       toast(e.message, "erreur");
     } finally {
       boutons.forEach((b) => { b.disabled = false; });

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Layrical — simulateur d'équipes pour Honkai: Star Rail</title>
-  <meta name="description" content="Suivi perso Honkai: Star Rail : import du compte par UID, équipes, runs, et stats à farmer pour atteindre un score.">
+  <title>Layrical — team simulator for Honkai: Star Rail</title>
+  <meta name="description" content="Honkai: Star Rail team simulator: import your account, find your best team for every endgame stage and replay the fight 100 times.">
   <script>{ let p; try { p = localStorage.getItem("srt.palette"); } catch {} document.documentElement.dataset.palette = p || "ivoire"; }</script>
   <meta name="theme-color" content="#0d0e13">
   <meta name="apple-mobile-web-app-title" content="Layrical">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="modulepreload" href="assets/js/main.js">
   <link rel="modulepreload" href="assets/js/config.js">
+  <link rel="modulepreload" href="assets/js/core/langue.js">
   <link rel="modulepreload" href="assets/js/core/dom.js">
   <link rel="modulepreload" href="assets/js/domain/compte.js">
   <link rel="modulepreload" href="assets/js/domain/sync.js">
@@ -52,20 +53,20 @@
 <body>
   <header class="entete">
     <div class="entete-ligne">
-      <button class="marque" type="button" id="marque" aria-label="Accueil">
+      <button class="marque" type="button" id="marque" aria-label="Home">
         <img src="assets/img/favicon.svg" alt="" width="28" height="28">
         <span>
           <span class="marque-nom">Layrical</span>
         </span>
       </button>
       <nav class="onglets" aria-label="Menu"></nav>
-      <button id="sync" class="pastille-sync" type="button" data-statut="off">local</button>
+      <button id="sync" class="pastille-sync" type="button" data-statut="off"></button>
     </div>
   </header>
   <main id="vue" class="vue">
-    <p class="aide">Chargement…</p>
+    <p class="aide">Loading…</p>
   </main>
-  <noscript><p class="alerte">Ce site a besoin de JavaScript.</p></noscript>
+  <noscript><p class="alerte">This site needs JavaScript.</p></noscript>
   <script type="module" src="assets/js/main.js"></script>
 </body>
 </html>

@@ -20,6 +20,7 @@ import { CAVERNES, PLANAIRES, TYPES_2P } from "../domain/sim/sets.js";
 import { CONES_JEU, SETS_JEU } from "../domain/sim/equipement-jeu.js";
 import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
 import { blocSimulation } from "./simmode.js";
+import { t as trad } from "../core/langue.js";
 
 const NOM_STAT_BASE = { atk_pct: "ATQ", hp_pct: "PV", def_pct: "DÉF", cr: "CRIT", cd: "DGT CRIT", spd_pct: "VIT", spd: "VIT", ehr: "chances d'app.", res: "RÉS effets", brk: "Rupture", heal: "soins", err: "RÉG", dmg: "DGT", elation: "Allégresse" };
 const cache = new Map();
@@ -287,7 +288,7 @@ const passe = (x) => (!etat.voie || x.voie === etat.voie || x.voie === VOIES[eta
 async function rendrePersosJeu(ctx, corps) {
   const { persos } = await charger("data/reference/persos.json");
   vider(corps);
-  const liste = Object.values(persos).filter((p) => !/\{NICKNAME\}/.test(p.nom) || true).sort((a, b) => b.rarete - a.rarete || a.nom.localeCompare(b.nom, "fr"));
+  const liste = Object.values(persos).filter((p) => !/\{NICKNAME\}/.test(p.nom) || true).sort((a, b) => b.rarete - a.rarete || trad(a.nom).localeCompare(trad(b.nom)));
   corps.append(h("section", { class: "bloc" }, filtres(ctx, Object.keys(VOIES)),
     h("p", { class: "aide" }, `${liste.length} persos dans le jeu. Tous ont un kit écrit à la main dans le simulateur ; l'onglet Compte permet de choisir leurs eidolons et leurs traces.`)));
   const grille = h("div", { class: "base-grille" });
@@ -325,22 +326,91 @@ const NOMS_EFFETS = {
   dmgEquipeSurUlt: "DGT de l'équipe après l'ultime", avanceEquipeSurUlt: "action de l'équipe avancée à l'ultime", dmgAllieSuivant: "DGT du prochain allié",
   energieAttaque: "énergie par attaque", energieParCible: "énergie par cible touchée", vitEquipeSurUlt: "VIT de l'équipe à l'ultime",
   memeElementTous: "DGT des alliés du même type", dmgAllieMem: "DGT de l'allié soutenu", equipeDmgSiRmc: "DGT de l'équipe (Pionnier Souvenir)",
+  addApresBasiqueCompetence: "DGT additionnels après une ATQ normale ou une compétence",
+  addBasiqueApresCompetence: "DGT additionnels de l'ATQ normale après une compétence",
+  aggroPct: "aggro",
+  ancrage: "DGT CRIT avec un compagnon",
+  ascension: "énergie de l'allié soutenu",
+  atkApresFua: "ATQ après une ATQ de suivi",
+  atkCumulAttaque: "ATQ par attaque lancée",
+  atkCumulFua: "ATQ par coup d'ATQ de suivi",
+  atkNormale: "ATQ avant une ATQ normale",
+  avanceApresBasique: "action avancée après une ATQ normale",
+  avanceApresUlt: "action avancée après l'ultime",
+  boissonIgn: "DÉF ignorée (boisson)",
+  encasAtk: "ATQ (boisson)",
+  brkFeu: "effet de Rupture contre une cible faible au feu",
+  brulureTouche: "DGT de la Brûlure posée quand le porteur est touché",
+  cdApresUlt: "DGT CRIT après l'ultime",
+  cdBouclierEquipe: "DGT CRIT de l'équipe sous bouclier",
+  cdDeuxFaibles: "DGT CRIT après avoir touché deux cibles faibles",
+  cdSiPv: "DGT CRIT si les PV max suffisent",
+  crMemeVoie: "CRIT si un allié suit la même voie",
+  crParPertePv: "CRIT par perte de PV",
+  crPremiereAttaque: "CRIT jusqu'à la première attaque",
+  defPvBas: "DÉF quand les PV sont bas",
+  defUlt: "DÉF ajoutée à l'ultime",
+  dgtSubis: "DGT subis",
+  dmgApresUlt: "DGT après l'ultime",
+  dmgElation: "comidégâts",
+  dmgKhaslana: "DGT pendant Khaslana",
+  dmgParDef: "DGT par tranche de 100 DÉF",
+  dmgRupture: "DGT de rupture",
+  dmgSkillApresUlt: "DGT de la compétence qui suit l'ultime",
+  dmgUltApresFua: "DGT d'ultime après une ATQ de suivi",
+  dotApresUlt: "DGT sur la durée après l'ultime",
+  energieAllieTour: "énergie d'un allié au tour du porteur",
+  energieAttaqueTouche: "énergie en attaquant ou en étant touché",
+  energieCompetence: "énergie par compétence",
+  energieDebutTourPvBas: "énergie au début du tour, PV bas",
+  energieDefReduite: "énergie en touchant un ennemi à la DÉF réduite",
+  energieEquipeCompetence: "énergie de l'équipe par compétence",
+  energieRupture: "énergie quand un ennemi est en Rupture",
+  energieRuptureFaite: "énergie par Rupture faite",
+  energieVague: "énergie de l'équipe à chaque vague",
+  envoutementVit: "VIT de l'équipe (Envoûtement)",
+  envoutement: "DGT sur la durée subis par les ennemis (Envoûtement)",
+  erosion: "DGT sur la durée d'Érosion",
+  noctAtk: "ATQ (Nocturne)",
+  noctErr: "RÉG (Nocturne)",
+  noctDmg: "DGT (Nocturne)",
+  panacheComp: "Panache par compétence",
+  panacheUltSoi: "Panache à l'ultime",
+  pcDebut: "point de compétence au départ",
+  premierAtk: "ATQ du premier personnage",
+  resEquipe: "RÉS de type de l'équipe",
+  riviereDgt: "DGT avant d'être touché",
+  riviereVit: "VIT avant d'être touché",
+  soinBasique: "soin après une ATQ normale",
+  soinDebutTourPvBas: "soin au début du tour, PV bas",
+  soinEquipeBasComp: "soin de l'allié le plus bas après une compétence",
+  soinRupture: "soin par Rupture",
+  soinUlt: "soin à l'ultime",
+  soinsUlt: "soins de l'ultime",
+  spdPct: "VIT",
+  tengoku: "DGT CRIT après trois points de compétence dépensés",
+  vitParAttaque: "VIT par attaque",
+  vulnDot: "DGT sur la durée subis par les ennemis",
+  memeElement: "DGT des alliés du même type",
+  duran: "DGT d'ATQ de suivi par cumul",
+  duranCd: "DGT CRIT au maximum de cumuls",
 };
-const SANS_POURCENT = new Set(["energieDebut", "spd", "energieEquipeDebut", "energieAttaque", "energieParCible", "vitEquipeSurUlt", "energieAllieTour", "energieEquipeCompetence"]);
+const SANS_POURCENT = { has: (t) => /^(energie|panache|pcDebut|ascension$|spd$|vitEquipeSurUlt$)/.test(t) }; // valeurs en points
 
 export function libelleEffet(e, s = 1) {
   const v = aS(e.v, s);
-  if (v === undefined || v === null) return NOMS_EFFETS[e.t] || e.t;
+  if (!NOMS_EFFETS[e.t]) return "effet propre (voir le texte)";
+  if (v === undefined || v === null) return NOMS_EFFETS[e.t];
   const pct = !SANS_POURCENT.has(e.t);
   const portee = e.equipe ? " (équipe)" : e.cible ? " (allié soutenu)" : "";
   const parE = e.parEnergie ? " par point d'énergie max" : "";
-  return `${NOMS_EFFETS[e.t] || e.t}${portee} ${v >= 0 ? "+" : ""}${pct ? `${nb(v * 100, v < 0.01 ? 2 : 1)} %` : nb(v, 1)}${parE}`;
+  return `${NOMS_EFFETS[e.t]}${portee} ${v >= 0 ? "+" : ""}${pct ? `${nb(v * 100, v < 0.01 ? 2 : 1)} %` : nb(v, 1)}${parE}`;
 }
 
 async function rendreCones(ctx, corps) {
   const { cones } = await charger("data/reference/cones.json");
   vider(corps);
-  const liste = Object.values(cones).sort((a, b) => b.rarete - a.rarete || a.nom.localeCompare(b.nom, "fr"));
+  const liste = Object.values(cones).sort((a, b) => b.rarete - a.rarete || trad(a.nom).localeCompare(trad(b.nom)));
   corps.append(h("section", { class: "bloc" }, filtres(ctx, Object.keys(VOIES)),
     h("p", { class: "aide" }, `${liste.length} cônes. « simulé ✓ » : effet vérifié à la main ; « simulé ≈ » : effet chiffré lu dans le texte du jeu, conditions supposées remplies.`)));
   const grille = h("div", { class: "base-grille" });
@@ -368,7 +438,7 @@ async function rendreCones(ctx, corps) {
 async function rendreSets(ctx, corps) {
   const { sets } = await charger("data/reference/sets.json");
   vider(corps);
-  const liste = Object.values(sets).sort((a, b) => a.planaire - b.planaire || a.nom.localeCompare(b.nom, "fr"));
+  const liste = Object.values(sets).sort((a, b) => a.planaire - b.planaire || trad(a.nom).localeCompare(trad(b.nom)));
   corps.append(h("section", { class: "bloc" },
     h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Recherche"),
       h("input", { type: "search", value: etat.filtre, oninput: (e) => { etat.filtre = e.target.value; clearTimeout(etat.t); etat.t = setTimeout(() => ctx.rafraichir(), 250); } })),
