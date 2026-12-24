@@ -326,4 +326,20 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const p2 = texte.split("crépusculaire : phase 2")[1] || "";
   verif(!/crépusculaire invoque (Soldat|Balistaire)/.test(p2), "Immortel crépusculaire : que des Branches en phase 2");
 }
+{
+  // Super idole (Ombre 3023, nœud supplémentaire) : Battle Boost gagné et perdu, phase 2, Ports, terrains séparés.
+  const st = { hp: 9000, atk: 5000, df: 1800, spd: 150, cr: 1, cd: 2, dmg: 0.6, brk: 0, err: 0, heal: 0, ehr: 0.4, elation: 0, batk: 700, bdef: 500, bhp: 1200, effets: [], eidolon: 0 };
+  const o = D("ombre").find((x) => String(x.id) === "3023"), part = moitiesDe("ombre", o, o.etages.find((x) => x.etage === 99), "normal")[0];
+  const joue = (facteurDegats, atq) => {
+    const DATAS = { ennemis: D("ennemis"), capacites: D("capacites"), calage: { facteurDegats, parMode: {} }, corruption: D("corruption"), boss: D("boss"), ia: D("ia") };
+    const j = []; journaliser(j);
+    simulerMoitie(["acheron", "jiaoqiu", "robin", "luocha"].map((k) => ({ kit: k, id: k, st: { ...st, atk: atq } })), "ombre", part.niv, part.moitie, DATAS, 1, 1, "colere");
+    journaliser(null);
+    return j[0].join("\n");
+  };
+  const fort = joue(3, 60000), faible = joue(1, 500);
+  for (const m of ["Battle Boost, \\w+ sur le terrain secondaire", "Lectueuse vaincu", "terrain secondaire gagné", "projecteurs : phase 2"]) verif(new RegExp(m).test(fort), `Super idole : ${m}`);
+  verif(/terrain secondaire perdu/.test(faible) && /Armée des commentaires/.test(faible), "Super idole : terrain perdu, l'équipe est frappée");
+  verif(!/\| Port de sortie \d : /.test(fort), "Super idole : les Ports n'attaquent pas");
+}
 if (ko) process.exit(1);

@@ -3,7 +3,7 @@
  "nom": "Super idole : Sous les projecteurs",
  "groupe": "Ombre apocalyptique — Idole des locustes",
  "sous": "Apparaît dans : Ombre apocalyptique « Idole des locustes ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveau 60) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W5_Vtuber_00_AI.json). 16 capacités. Bilan de la fiche : 3 exact, 3 approché, 7 absent, 0 faux.",
  "capacites": [
   {
@@ -20,40 +20,36 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W5_Vtuber_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Skill02/03 (score 1) — AIFlag == 2 : si modificateur « OneMore » présent (Caster) : utilise « Faites péter ! » sinon utilise « À vos micros ! » || Skill01 (score 1) — AIFlag == 1 : utilise « Combat en ligne ! » || Skill01 (score 1) — AIFlag == -1 : utilise « Combat en ligne ! » || Skill02 (score 1) — AIFlag == 0 : utilise « Faites péter ! » || Skill04 (score 1) — AIFlag == 3 : utilise « Partagez ! » || Skill02 (score 1) — AIFlag == 1 : utilise « Faites péter ! » || Skill03 (score 1) — AIFlag == 2 : si modificateur « OneMore » présent (Caster) : utilise « Combat en ligne ! » sinon utilise « À vos micros ! » || Skill02 (score 1) — AIFlag == -1 : utilise « Faites péter ! » || Skill01 (score 1) — AIFlag == 0 : utilise « Combat en ligne ! » || Skill04 (score 1) — AIFlag == 3 : utilise « Partagez ! »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W5_Vtuber_00_AI.json"
+   "sim": "Fichier d'IA suivi à la lettre (idoleIA) : phase 1, Combat en ligne puis À vos micros ; phase 2, Faites péter puis À vos micros ; une seule action par tour pendant le Battle Boost (Partagez) ; après un Boost, un tour à deux attaques avant de reprendre le cycle.",
+   "statut": "exact",
+   "source": "Monster_W5_Vtuber_00_Ability_IF.json, Monster_W5_Vtuber_00_Ability.json, Monster_W5_VtuberPart01/02_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
   },
   {
    "cle": "coup-501401406",
    "groupe": "Coups",
    "titre": "À vos claviers !",
    "jeu": "« À vos claviers ! » (Skill06, phase 1, recharge 1, délai initial 1) — Lorsque le Battle Boost prend fin, si toutes les unités de son équipe sur le terrain secondaire sont éliminées, augmente les DGT subis par toutes les cibles de son équipe, retarde leur action, accorde des points de compétence, et permet à Aha d'obtenir immédiatement 1 tour supplémentaire où une quantité fixe de Panache est comptabilisée. Ce tour supplémentaire ne consomme pas de Panache. Si toutes les unités de son équipe du terrain secondaire ne sont pas éliminées lorsque le Battle Boost prend fin, inflige des DGT quantiques considérables aux personnages cibles sur le terrain secondaire et leur applique l'état Enchevêtrement. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [1, 2, 6, 1, 20, 6, 0.5, 0.5, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Lorsque le Battle Boost prend fin, si toutes les unités de son équipe sur le terrain secondaire sont éliminées, augmente les DGT subis par toutes les cibles de son équipe, retarde leur action, accorde des points de compétence, et permet à Aha d'obtenir immédiatement 1 tour supplémentaire où une quantité fixe de Panache est comptabilisée. » (effet conditionnel ou propre au boss : non interprété) ; « Si toutes les unités de son équipe du terrain secondaire ne sont pas éliminées lorsque le Battle Boost prend fin, inflige des DGT quantiques considérables aux personnages cibles sur le terrain secondaire et leur applique l'état Enchevêtrement. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Terrain secondaire gagné : boss et Ports DGT subis +100 % pendant 2 tours, action retardée de 50 %, +6 PC, Moment d'Aha à 20 Panaches sans les consommer, verrou de robustesse retiré, robustesse −200 (600 dans les données du jeu), −10 % des PV max. Terrain perdu en phase 1 : 600 % de l'ATQ sur l'allié du terrain et Enchevêtrement 1 tour, puis DGT subis réduits de 60 % × part des PV restants jusqu'au prochain Boost.",
+   "statut": "exact",
+   "source": "Monster_W5_Vtuber_00_Ability_IF.json, Monster_W5_Vtuber_00_Ability.json, Monster_W5_VtuberPart01/02_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
   },
   {
    "cle": "coup-501401407",
    "groupe": "Coups",
    "titre": "À vos claviers !",
    "jeu": "« À vos claviers ! » (Skill062, phase 2, recharge 1, délai initial 1) — Lorsque le Battle Boost prend fin, si tous les ennemis de son équipe sur le terrain secondaire sont éliminés, augmente les DGT subis par toutes les unités de son équipe, retarde leur action, accorde des points de compétence, et accorde à Aha 1 tour supplémentaire où une quantité fixe de Panache est prise en compte. Ce tour ne consomme pas de Panache. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Lorsque le Battle Boost prend fin, si tous les ennemis de son équipe sur le terrain secondaire sont éliminés, augmente les DGT subis par toutes les unités de son équipe, retarde leur action, accorde des points de compétence, et accorde à Aha 1 tour supplémentaire où une quantité fixe de Panache est prise en compte. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Même effet que la version de phase 1 (idoleFin).",
+   "statut": "exact",
+   "source": "Monster_W5_Vtuber_00_Ability_IF.json, Monster_W5_Vtuber_00_Ability.json, Monster_W5_VtuberPart01/02_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
   },
   {
    "cle": "coup-501401408",
    "groupe": "Coups",
    "titre": "Armée des commentaires !",
    "jeu": "« Armée des commentaires ! » (Skill07, phase 2, recharge 1, délai initial 1) — Lorsque le Battle Boost prend fin, si les unités de son équipe sur le terrain secondaire ne sont pas éliminées, inflige des DGT quantiques à toutes les cibles et a une chance d'appliquer des pénalités aléatoires de l'Armée des commentaires. Plus le pourcentage de PV restant des unités de son équipe sur le terrain secondaire est élevé, plus les DGT infligés et la probabilité d'application de pénalité sont importants. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [12, 2, 0.1, 2, 1.2, 1, 0.5, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 12, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Lorsque le Battle Boost prend fin, si les unités de son équipe sur le terrain secondaire ne sont pas éliminées, inflige des DGT quantiques à toutes les cibles et a une chance d'appliquer des pénalités aléatoires de l'Armée des commentaires. » (effet conditionnel ou propre au boss : non interprété) ; « Plus le pourcentage de PV restant des unités de son équipe sur le terrain secondaire est élevé, plus les DGT infligés et la probabilité d'application de pénalité sont importants. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Terrain perdu en phase 2 : 1 200 % de l'ATQ × part des PV restants sur toute l'équipe, trois tirages parmi ATQ, DÉF, VIT et DGT −10 % pendant 2 tours, Enchevêtrement 1 tour, puis DGT subis réduits de 60 % × part des PV restants jusqu'au prochain Boost.",
+   "statut": "exact",
+   "source": "Monster_W5_Vtuber_00_Ability_IF.json, Monster_W5_Vtuber_00_Ability.json, Monster_W5_VtuberPart01/02_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
   },
   {
    "cle": "coup-501401401",
@@ -78,110 +74,99 @@
    "groupe": "Coups",
    "titre": "À vos micros !",
    "jeu": "« À vos micros ! » (Skill03, phases 1/2, recharge 1, délai initial 1) — Commence un Battle Boost, et sélectionne un personnage cible qui entre dans le terrain secondaire tandis que les autres personnages restent dans le terrain principal pour apporter leur soutien. Pendant le Battle Boost, les comicompétences ne peuvent cibler que les unités de son équipe dans le terrain secondaire. Un compte à rebours du Battle Boost apparaît dans l'ordre d'action.\\nLe Battle Boost se dissipe lorsque l'une de ces conditions est remplie : le compte à rebours se termine, le personnage cible dans le terrain secondaire subit un coup fatal, toutes les unités de son équipe dans le terrain secondaire sont éliminées, ou aucun personnage cible ne peut combattre dans le terrain secondaire. Paramètres du jeu : [0.6, 0, 3, 0.3, 0.6, 0.3].",
-   "sim": "NON appliqué : « Commence un Battle Boost, et sélectionne un personnage cible qui entre dans le terrain secondaire tandis que les autres personnages restent dans le terrain principal pour apporter leur soutien. » (effet non interprété (valeur ou portée ambiguë)) ; « Pendant le Battle Boost, les comicompétences ne peuvent cibler que les unités de son équipe dans le terrain secondaire. » (effet conditionnel ou propre au boss : non interprété) ; « Un compte à rebours du Battle Boost apparaît dans l'ordre d'action.\\nLe Battle Boost se dissipe lorsque l'une de ces conditions est remplie : le compte à rebours se termine, le personnage cible dans le terrain secondaire subit un coup fatal, toutes les unités de son équipe dans le terrain secondaire sont éliminées, ou aucun personnage cible ne peut combattre dans le terrain secondaire. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Battle Boost : un allié passe seul sur le terrain secondaire et agit aussitôt ; 3 Lectueuses en phase 1, Modo et 2 Rockeurs en phase 2 ; compte à rebours de VIT 40 (250 AV) ; les autres alliés n'atteignent que le boss et ses Ports, à DGT subis −60 %. L'allié est tiré au hasard, un porteur de dégâts comptant double (événement 20040, Base_Common_CompareDPTWithDamageCarry). Reste approché : la puissance de combat qui pondère ce tirage est prise égale pour tous.",
+   "statut": "approche",
+   "source": "Monster_W5_Vtuber_00_Ability_IF.json, Monster_W5_Vtuber_00_Ability.json, Monster_W5_VtuberPart01/02_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
   },
   {
    "cle": "passif-501401404",
    "groupe": "Passifs et phases",
    "titre": "Partagez !",
    "jeu": "« Partagez ! » (Skill04, phases 1/2, recharge 1, délai initial 1) — Applique l'état Pic de viewers aux unités de son équipe sur le terrain secondaire, ce qui avance leur action et augmente leurs chances de coup critique. Paramètres du jeu : [0.25, 0.25, 1].",
-   "sim": "NON appliqué : « Applique l'état Pic de viewers aux unités de son équipe sur le terrain secondaire, ce qui avance leur action et augmente leurs chances de coup critique. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Partagez : ennemis du terrain secondaire avancés de 25 %, chances de coup critique +25 % pendant 1 tour (DGT CRIT de base des monstres : 20 %).",
+   "statut": "exact",
+   "source": "Monster_W5_Vtuber_00_Ability_IF.json, Monster_W5_Vtuber_00_Ability.json, Monster_W5_VtuberPart01/02_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
   },
   {
    "cle": "passif-501401409",
    "groupe": "Passifs et phases",
    "titre": "Ajustement du niveau d'affinité",
    "jeu": "« Ajustement du niveau d'affinité » (PassiveSkill01, phases 1/2, recharge 1, délai initial 1) — Une fois le Battle Boost activé, attaquer le Port de sortie 1 augmente la Popularité alliée, tandis qu'attaquer le Port de sortie 2 diminue la Popularité ennemie. Lorsque la Popularité alliée augmente, avance l'action du Port de sortie 1, et lorsque la Popularité ennemie diminue, avance l'action du Port de sortie 2. Paramètres du jeu : [3, 0.3, 0.6, 4, 0, 5, 0.15, 600, 0.1].",
-   "sim": "NON appliqué : « Une fois le Battle Boost activé, attaquer le Port de sortie 1 augmente la Popularité alliée, tandis qu'attaquer le Port de sortie 2 diminue la Popularité ennemie. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque la Popularité alliée augmente, avance l'action du Port de sortie 1, et lorsque la Popularité ennemie diminue, avance l'action du Port de sortie 2. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Une attaque sur un Port change son compteur et le fait agir aussitôt. Port 1 : PÉN de RÉS de l'allié du terrain, jusqu'à +30 %. Port 2 : bonus de DGT des ennemis du terrain, de +60 % à 0. Compteurs de 4 puis 5 à partir de la difficulté 3 (SkillEX03), sinon 3 puis 4.",
+   "statut": "exact",
+   "source": "Monster_W5_Vtuber_00_Ability_IF.json, Monster_W5_Vtuber_00_Ability.json, Monster_W5_VtuberPart01/02_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
   },
   {
    "cle": "passif-501401410",
    "groupe": "Passifs et phases",
    "titre": "Fans en délire",
    "jeu": "« Fans en délire » (PassiveSkill02, phases 1/2, recharge 1, délai initial 1) — Une fois le Battle Boost activé, réduit les DGT subis par les unités de son équipe sur le terrain principal et les rend immunisées contre les malus de contrôle. Lorsque le Battle Boost prend fin, si toutes les unités de son équipe à sur le terrain secondaire sont éliminées, supprime cet effet. Sinon, en fonction du pourcentage de PV restant des unités de son équipe sur le terrain secondaire, une partie de l'effet de réduction de DGT est conservée jusqu'à la prochaine activation du Battle Boost. Si les PV de cette unité tombent à un certain pourcentage sans avoir encore activé de Battle Boost, avance son action. Paramètres du jeu : [0.75].",
-   "sim": "NON appliqué : « Une fois le Battle Boost activé, réduit les DGT subis par les unités de son équipe sur le terrain principal et les rend immunisées contre les malus de contrôle. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque le Battle Boost prend fin, si toutes les unités de son équipe à sur le terrain secondaire sont éliminées, supprime cet effet. » (effet conditionnel ou propre au boss : non interprété) ; « Si les PV de cette unité tombent à un certain pourcentage sans avoir encore activé de Battle Boost, avance son action. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Premier passage à 75 % des PV avant le premier Boost de la phase : le boss agit aussitôt. Pendant le Boost, contrôles sans effet.",
+   "statut": "exact",
+   "source": "Monster_W5_Vtuber_00_Ability_IF.json, Monster_W5_Vtuber_00_Ability.json, Monster_W5_VtuberPart01/02_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
   },
   {
    "cle": "passif-501401411",
    "groupe": "Passifs et phases",
    "titre": "SkillEX01",
    "jeu": "« SkillEX01 » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1, 1.5].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Protection inébranlable : boss et Ports DGT subis −50 % hors Rupture du boss, +100 % pendant ; Rupture : action retardée de 150 AV.",
+   "statut": "exact",
+   "source": "Monster_W5_Vtuber_00_Ability_IF.json, Monster_W5_Vtuber_00_Ability.json, Monster_W5_VtuberPart01/02_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
   },
   {
    "cle": "passif-501401412",
    "groupe": "Passifs et phases",
    "titre": "SkillEX02",
    "jeu": "« SkillEX02 » (SkillEX02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-   "sim": "Aucun effet simulable lu dans le texte.",
+   "sim": "Vide dans les fichiers du jeu : aucun effet à appliquer.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Monster_W5_Vtuber_00_Ability_IF.json, Monster_W5_Vtuber_00_Ability.json, Monster_W5_VtuberPart01/02_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
   },
   {
    "cle": "passif-501401413",
    "groupe": "Passifs et phases",
    "titre": "SkillEX03",
    "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [4, 5].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Difficulté 3 et plus : compteurs de Popularité de 4 (phase 1) et 5 (phase 2).",
+   "statut": "exact",
+   "source": "Monster_W5_Vtuber_00_Ability_IF.json, Monster_W5_Vtuber_00_Ability.json, Monster_W5_VtuberPart01/02_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
   },
   {
    "cle": "passif-501401414",
    "groupe": "Passifs et phases",
    "titre": "SkillEX04",
    "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.1].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Difficulté 4 : DGT subis par tous les ennemis −10 % par Port dont le bonus reste à prendre, pendant le Boost.",
+   "statut": "exact",
+   "source": "Monster_W5_Vtuber_00_Ability_IF.json, Monster_W5_Vtuber_00_Ability.json, Monster_W5_VtuberPart01/02_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
   },
   {
    "cle": "passif-501401415",
    "groupe": "Passifs et phases",
    "titre": "SkillEX05",
    "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Frénésie commune aux boss de l'Ombre : DGT subis +10 % après 400 AV, puis tous les 200 AV, 4 fois au plus, compteur remis à zéro au changement de phase.",
+   "statut": "exact",
+   "source": "Monster_W5_Vtuber_00_Ability_IF.json, Monster_W5_Vtuber_00_Ability.json, Monster_W5_VtuberPart01/02_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
   },
   {
    "cle": "coup-501401416",
    "groupe": "Coups",
    "titre": "Super idole",
    "jeu": "« Super idole » (SkillP01, phases 1/2, recharge 1, délai initial 1) — Au début du tour de cette unité, la Popularité alliée et la Popularité ennemie sont toutes deux réinitialisées à leur état initial.\\nLorsque par une attaque la Popularité alliée atteint sa limite maximale ou que la Popularité ennemie atteint sa limite minimum, réduit les PV de toutes les cibles ennemies sur le terrain secondaire et gagne une certaine quantité de Panache.\\nLorsque toutes les cibles ennemies sur le terrain secondaire sont éliminées, réduit considérablement la robustesse et les PV de Super Idole : Sous les projecteurs. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Au début du tour de cette unité, la Popularité alliée et la Popularité ennemie sont toutes deux réinitialisées à leur état initial.\\nLorsque par une attaque la Popularité alliée atteint sa limite maximale ou que la Popularité ennemie atteint sa limite minimum, réduit les PV de toutes les cibles ennemies sur le terrain secondaire et gagne une certaine quantité de Panache.\\nLorsque toutes les cibles ennemies sur le terrain secondaire sont éliminées, réduit considérablement la robustesse et les PV de Super Idole : Sous les projecteurs. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Compteurs remis à zéro au début du tour du boss. Un compteur au bout : ennemis du terrain −15 % de leurs PV max et +5 Panaches, une fois jusqu'au prochain tour du boss.",
+   "statut": "exact",
+   "source": "Monster_W5_Vtuber_00_Ability_IF.json, Monster_W5_Vtuber_00_Ability.json, Monster_W5_VtuberPart01/02_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
   },
   {
    "cle": "passif-501401417",
    "groupe": "Passifs et phases",
    "titre": "Streamer dévoué",
    "jeu": "« Streamer dévoué » (SkillP02, phases 1/2, recharge 1, délai initial 1) — Au début du combat, cette unité entre dans l'état Robustesse verrouillée. À la fin du Battle Boost, cette unité dissipe l'état Robustesse verrouillée. Au début du Battle Boost ou lors d'un changement de phase, cette unité entre à nouveau dans l'état Robustesse verrouillée. Paramètres du jeu : [].",
-   "sim": "« À la fin du Battle Boost, cette unité dissipe l'état Robustesse verrouillée. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Au début du combat, cette unité entre dans l'état Robustesse verrouillée. » (effet conditionnel ou propre au boss : non interprété) ; « Au début du Battle Boost ou lors d'un changement de phase, cette unité entre à nouveau dans l'état Robustesse verrouillée. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Robustesse verrouillée au départ, pendant le Boost, au changement de phase et à la sortie de Rupture ; retirée à la fin du Boost.",
+   "statut": "exact",
+   "source": "Monster_W5_Vtuber_00_Ability_IF.json, Monster_W5_Vtuber_00_Ability.json, Monster_W5_VtuberPart01/02_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
   }
  ],
  "genere": true
