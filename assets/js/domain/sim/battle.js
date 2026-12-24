@@ -867,7 +867,7 @@ export class Battle {
       amt -= c;
     }
     const recu = amt; // valeur du soin, excédent compris
-    const h = Math.min(amt, a.max - a.hp);
+    const h = Math.max(0, Math.min(amt, siphonPlafond(a) - a.hp));
     a.hp += h;
     if (h > 0 && a.name === "castorice") torcheCastorice(a);
     if (h > 0 && a.rally && a.hp / a.max >= a.rally.r - 1e-9) { a.renouveau = a.rally.ren; a.rally = null; }
@@ -2779,7 +2779,8 @@ export class Battle {
     this.nActions = (this.nActions || 0) + 1;
     this.pcAction = false;
     if (this.enc) this.enc.cibleAuto(u);
-    if (!hnAllie(this, u)) KITS[u.name].turn(this, u);
+    const jouer = () => { if (!hnAllie(this, u)) KITS[u.name].turn(this, u); };
+    if (this.enc && aType(u, "indignation")) indigneTour(this, u, jouer); else jouer();
     if (u.lastSkill || u.lastBasic) ellenAllie(this, u);
     this.acteur = null;
     if (this.dhilExFile > 0) dhilExSuivi(this, u);
@@ -12868,6 +12869,7 @@ class Rencontre {
       if (e.zandar) zandarEntree(this, e);
       if (this.cfg && this.cfg.inebranlable && estBoss(e) && !e.chev) bossOmbre(this, e);
       if (e.d.ia === NIK_IA && !globalThis.SANS_NIKADOR) nikEntree(this, e);
+      if (e.d.ia === XUAN_IA && !globalThis.SANS_XUANLU) xuanEntree(this, e);
       if (globalThis.KBUF === 'alea') this.buffAleaVague();
     }
   }
@@ -13010,7 +13012,7 @@ class Rencontre {
 
   /** Unités dont les PV comptent : les représentants à PV partagés ne comptent pas (la barre est celle du noyau). */
   comptes() {
-    return this.champ.filter((e) => e.alive && !e.partageAvec && !(e.invocateur && (e.invocateur.chev || e.invocateur.nik)) && (!e.intouchable || (e.bossData && e.bossData.membres)));
+    return this.champ.filter((e) => e.alive && !e.partageAvec && !(e.invocateur && (e.invocateur.chev || e.invocateur.nik || e.invocateur.xuan)) && (!e.intouchable || (e.bossData && e.bossData.membres)));
   }
 
   pvTotal() {
@@ -13316,6 +13318,7 @@ class Rencontre {
         this.champ = this.champ.filter((x) => x.alive);
         this.cible = null;
       }
+      if (e.xuan) xuanPhase(this, e);
       if (this.pa && this.pa.ecailles) e.ecailles = this.pa.ecailles.n; // Écailles réinitialisées au changement de phase
       this.s.say(`${e.nom} : phase ${e.phase}`);
       if (this.mode === "arbitrage" && e.phase === 3 && String(e.d.ia || "").startsWith("Monster_W5_AsatPramad_00")) mecanoideCree(this, e);
@@ -13351,6 +13354,7 @@ class Rencontre {
     if (inv && inv.alive && inv.mde) maitresseInvocMorte(this, inv, e);
     if (e.tasse && inv && inv.alive) glutTasseMorte(this, e);
     if (inv && inv.nik && inv.alive) nikConquisMort(this, inv, e, tueur);
+    if (inv && inv.xuan && inv.alive) xuanMort(this, inv, e, tueur);
     if (inv && inv.alive) {
       if (inv.robParInvocation && !inv.broken && inv.tough > 0) {
         inv.tough = Math.max(0, inv.tough - inv.robParInvocation);
@@ -13531,6 +13535,8 @@ class Rencontre {
     }
     if (e.invocateur && e.invocateur.mde) { e.av += (e.invocateur.mde.retard * 10000) / e.spd; e.omRetire = true; }
     if (this.exOmbre && this.exOmbre.boss === e && this.exOmbre.retard) e.av = Math.max(e.av, (this.exOmbre.retard * 10000) / e.spd);
+    if (e.xuan) xuanRupture(this, e);
+    if (e.feuille) e.feuille = null; // MMonster_W2_Xuanlu_02_Break : contre retiré, AIFlag = 1
     if (s.surRupture) s.surRupture(par, e);
     if (this.turb && this.turb.rupture) this.turb.n = Math.min(this.turb.max, this.turb.n + this.turb.rupture + (/Elite|Boss/.test(e.d.rang || "") ? this.turb.ruptureElite : 0));
     if (this.cfg.inebranlable && estBoss(e)) {
@@ -13968,6 +13974,207 @@ function nikIA(s, e, CAP) {
   e.oneMoreAjout = i < 3;
 }
 
+/* --- L'Immortel crépusculaire (Xuanlu), Ombre 3023, nœud 2 ---
+ * Lu dans Monster_W2_Xuanlu_00_Ability_IF.json, _AI_IF.json et _Config_IF.json ; Monster_W2_Xuanlu_01/02/03_Ability.json (variantes _RL) :
+ *   - 4 invocations en permanence : Abominations et Branches de l'Arbre d'ambroisie ; chaque mort lui inflige des DGT réels (part des PV max) et
+ *     retire sa robustesse (même protégée), puis une nouvelle invocation entre à la fin de l'action ;
+ *   - Branche tuée : DGT +10 % cumulables pour l'assaillant (SkillP04). Auras des Branches : Vent hivernal (DGT des alliés sous Indignation −70 %
+ *     sur les autres ennemis), Feuille d'automne (action +6 % après chaque attaque subie), Fleurs glorieuses (soin de 5 % des PV max) ;
+ *   - invocations : DGT subis −50 % tant que lui n'est pas en Rupture, +100 % pendant sa Rupture ; elles agissent alors juste après lui ;
+ *   - phase 2 : plus aucune faiblesse, DGT subis −45 % par Bras droit (Enfant immortel, Demoiselle immortelle) ; un Bras droit mort transfère ses
+ *     faiblesses. Le Rameau des Fruits charge Coup de corne flamboyant : à 3, il agit immédiatement ;
+ *   - difficulté 4 (SkillEX04) : tant qu'une Branche 1 à 3 vit, DGT subis −20 % et DGT infligés +20 % pour les ennemis hors Rupture.
+ * Approche : les index de départ des cycles d'invocation (0 dans la configuration) sont pris au premier rang.
+ */
+const XUAN_IA = "Monster_W2_Xuanlu_00_AI_IF.json";
+const xuanDe = (e) => (e.xuan ? e : e.invocateur && e.invocateur.xuan ? e.invocateur : null);
+const xuanServ = (enc, b) => enc.champ.filter((x) => x.alive && x.invocateur === b);
+/** Branche : 1 Vent hivernal, 2 Feuille d'automne, 3 Fleurs glorieuses, 4 Fruits d'abondance ; 0 pour les autres. */
+const xuanBranche = (x) => { const n = Math.floor(x.d.id / 1000) - 202206; return n >= 1 && n <= 4 ? n : 0; };
+const xuanAura = (enc, b, n) => xuanServ(enc, b).some((x) => xuanBranche(x) === n);
+const xuanEx4 = (enc, b, e) => !!b.xuan.ex4 && !e.broken && [1, 2, 3].some((n) => xuanAura(enc, b, n));
+const xuanBras = (x) => x.d.rang === "Elite";
+function xuanCreer(enc, e, i, ratio, ou) {
+  const cle = (e.d.invocations || [])[i - 1], d = cle && enc.cfg.ennemis[cle];
+  if (!d || xuanServ(enc, e).length >= CHAMP_MAX - 1) return null;
+  const x = enc.creer({ d, cle }, true);
+  x.invocateur = e;
+  x.av = (ratio * 10000) / x.spd;
+  if (e.broken) x.av = e.av + 0.1; // InfiniteSummon : ActionDelay du boss + 0,01
+  const ib = enc.champ.indexOf(e);
+  if (ou === "premier") enc.champ.unshift(x);
+  else if (ou === "avant") enc.champ.splice(ib, 0, x);
+  else if (ou === "apres") enc.champ.splice(ib + 1, 0, x);
+  else enc.champ.push(x);
+  return x;
+}
+function xuanEntree(enc, e) {
+  const P = (k) => polluxP(enc, e, k), hard = difficulteOmbre(e);
+  e.xuan = { p1: P("SkillP01"), p2: P("SkillP02"), p3: P("SkillP03"), p4: P("SkillP04"), ex1: P("SkillEX01"), ex4: hard >= 4 ? P("SkillEX04") : null,
+    delai: hard >= 3 ? 0 : P("SkillEX03")[0] || 0.5, garde: P("Skill07")[0] || 0, max: P("Skill08")[2] || 3, flag: 1, charge: 0, ultra: false, m: 0, b: 0 };
+  const p = e.xuan.p1;
+  xuanCreer(enc, e, 6, p[0], "avant");
+  xuanCreer(enc, e, 6, p[1], "apres");
+  xuanCreer(enc, e, 5, p[2], "dernier");
+  xuanCreer(enc, e, 1, p[3], "premier");
+}
+/** InfiniteSummon : à la fin de l'action, jusqu'à 4 invocations. Phase 1 : 3 Abominations puis 1 Branche ; phase 2 : Branches seulement. */
+function xuanReinvoquer(enc, e) {
+  const n = e.xuan;
+  while (xuanServ(enc, e).length < CHAMP_MAX - 1) {
+    let i;
+    if (e.phase >= 2) i = [2, 3, 1, 4][n.b++ % 4];
+    else if (n.m % 4 < 3) i = [6, 5, 6][n.m++ % 4];
+    else { n.m += 1; i = [2, 3, 1][n.b++ % 3]; }
+    const x = xuanCreer(enc, e, i, n.delai, "dernier");
+    if (!x) return;
+    x.frais = true; enc.aFrais = true;
+    enc.s.say(`${e.nom} invoque ${x.nom}`);
+  }
+}
+function xuanMort(enc, e, x, tueur) {
+  const n = e.xuan, p = n.p1, br = xuanBranche(x), bras = xuanBras(x);
+  if (br && tueur) { tueur.dmg = (tueur.dmg || 0) + n.p4[0]; enc.s.say(`${tueur.name} : Pouvoir de subsistance (DGT +${Math.round(n.p4[0] * 100)} %)`); }
+  if (bras) for (const y of [e, ...xuanServ(enc, e).filter(xuanBras)]) for (const f of x.faiblesses0 || x.d.faiblesses) y.faibles.add(f);
+  const phase = e.phase;
+  nikRob(enc, e, p[bras ? 10 : 8] / 3);
+  enc.blesser(e, e.max * p[bras ? 11 : 9], true, true); // DGT réels ByBaseDamage
+  if (e.alive && e.phase === phase) xuanReinvoquer(enc, e);
+}
+function xuanPhase(enc, e) {
+  const n = e.xuan, p = n.p1;
+  for (const x of xuanServ(enc, e)) { // ForceKill : ni DGT, ni énergie
+    x.alive = false; x.hp = 0;
+    for (const [k, d] of Object.entries(enc.s.dots)) if (d.ennemi === x) delete enc.s.dots[k];
+  }
+  enc.champ = enc.champ.filter((x) => x.alive);
+  enc.cible = null;
+  for (const a of enc.s.allies) if (a.malus) a.malus = a.malus.filter((m) => m.type !== "indignation");
+  Object.assign(n, { flag: 1, charge: 0, ultra: false, b: 0 });
+  delete e.buffs.xuanGarde;
+  e.av = 0; // PhaseChange01to02 : SetActionDelay 0
+  e.faibles = new Set();
+  for (const x of [xuanCreer(enc, e, 7, p[4], "avant"), xuanCreer(enc, e, 8, p[5], "apres"), xuanCreer(enc, e, 4, p[6], "premier"), xuanCreer(enc, e, 4, p[7], "dernier")]) if (x) { x.frais = true; enc.aFrais = true; }
+}
+/** Fin de la Rupture du boss : les invocations en sortent aussi (ExitBreakState), contrôles retirés. */
+function xuanSortie(enc, e) {
+  for (const x of xuanServ(enc, e)) { if (x.broken) { x.broken = false; x.tough = x.toughMax; } x.gel = 0; x.prison = 0; }
+}
+function xuanRupture(enc, e) {
+  const n = e.xuan;
+  if (n.flag % 2 === 0) n.flag -= 1;
+  n.charge = 0; n.ultra = false;
+  delete e.buffs.xuanGarde;
+  for (const x of xuanServ(enc, e)) x.av = e.av + 0.1;
+}
+/** Réductions propres au boss et à ses invocations (AllDamageReduce). */
+function xuanFacteur(enc, b, e) {
+  const n = b.xuan;
+  let f = 1;
+  if (e === b) f *= 1 - Math.min(2, xuanServ(enc, b).filter(xuanBras).length) * (n.p2[0] || 0);
+  else if (!b.broken) f *= 1 - (n.ex1[0] || 0);
+  if (xuanEx4(enc, b, e)) f *= 1 - n.ex4[0];
+  return f;
+}
+/** Attaque subie (une fois par attaque) : aura et contre de la Feuille d'automne. */
+function xuanTouche(s, e, x) {
+  const b = xuanDe(e), enc = s.enc;
+  if (!b) return;
+  if (xuanBranche(e) !== 2 && xuanAura(enc, b, 2)) e.av = Math.max(0, e.av - (b.xuan.p3[1] * 10000) / e.spd);
+  const u = x.owner && !x.owner.parti ? x.owner : null;
+  if (e.feuille && e.feuille.contre && !e.contreSur && u) { e.contreSur = u; (enc.contres ||= []).push(e); }
+}
+function xuanContre(s, e, CAP) {
+  const u = e.contreSur;
+  e.contreSur = null;
+  const c = capCle(e, CAP, "Skill03");
+  if (!e.alive || e.broken || e.gel > 0 || !c || !u.alive) return;
+  e.verrou = u;
+  attaqueEnnemie(s, e, c);
+}
+function xuanIA(s, e, CAP) {
+  const n = e.xuan, enc = s.enc;
+  const cle = n.ultra ? "Skill08" : ["Skill05", "Skill06", "Skill05", "Skill07", "Skill06", "Skill09"][n.flag - 1];
+  const c = capCle(e, CAP, cle);
+  if (n.ultra) { n.ultra = false; n.charge = 0; e.oneMoreAjout = false; } else { n.flag = (n.flag % 6) + 1; e.oneMoreAjout = !e.actionSupp; }
+  if (!c) return;
+  noterRetard(e, c);
+  if (cle === "Skill07") { e.buffs.xuanGarde = c.params[1]; s.say(`${e.nom} : ${c.nom}`); return; }
+  if (cle === "Skill09") {
+    for (const x of xuanServ(enc, e)) x.hp = Math.min(x.max, x.hp + c.params[0] * e.max);
+    s.say(`${e.nom} : ${c.nom}`);
+    return;
+  }
+  if (cle === "Skill08") {
+    const nb = xuanServ(enc, e).filter((x) => x.d.rang === "MinionLv2").length;
+    attaqueEnnemie(s, e, { ...c, mult: c.params[0] * (1 + c.params[1] * nb) });
+    return;
+  }
+  attaqueEnnemie(s, e, c);
+}
+/** Actions des Branches ; renvoie faux pour les autres invocations (IA du jeu). */
+function xuanBrancheIA(s, e, CAP) {
+  const b = e.invocateur, br = xuanBranche(e), enc = s.enc;
+  if (!br) return false;
+  const c = (k) => capCle(e, CAP, k);
+  if (br === 1) {
+    const k = c("Skill01");
+    if (!k) return true;
+    noterRetard(e, k);
+    const cibles = attaqueEnnemie(s, e, k) || [];
+    for (const a of cibles) if (a && a.alive && !a.mem && !aType(a, "indignation")) poserMalusEnnemi(s, e, a, { type: "indignation", elem: "wind", controle: true, chance: 1, tours: 1, v: 0 });
+  } else if (br === 2) {
+    if (!e.feuille) { e.feuille = { contre: true }; noterRetard(e, c("Skill02")); s.say(`${e.nom} : état de contre`); return true; }
+    const k = c("Skill01");
+    if (k && !(b.buffs.fxAtq > 0)) { b.fxAtqV = k.params[0]; b.buffs.fxAtq = k.params[1]; noterRetard(e, k); s.say(`${e.nom} : ATQ de ${b.nom} +${Math.round(k.params[0] * 100)} %`); } else { noterRetard(e, c("Skill03")); attaqueEnnemie(s, e, c("Skill03")); }
+  } else if (br === 3) {
+    const k = c("Skill01");
+    noterRetard(e, k);
+    for (const x of enc.champ) if (x.alive) x.hp = Math.min(x.max, x.hp + k.params[0] * e.max); // HealByHealerMaxHP, AllTeamMember
+    s.say(`${e.nom} : soin`);
+  } else {
+    const n = b.xuan;
+    s.say(`${e.nom} : fruit d'abondance`);
+    if (b.alive && b.phase >= 2 && !b.broken) {
+      n.charge = Math.min(n.max, n.charge + 1);
+      if (n.charge >= n.max && !n.ultra) { n.ultra = true; b.av = 0; }
+    }
+  }
+  return true;
+}
+/** Indignation (MCommon_CTRL_Crazy) : pendant ce tour, attaque de base sur un ennemi au hasard, sans compétence ni ultime. */
+function indigneTour(s, u, jouer) {
+  const sp = s.sp, v = s.enc.vivants();
+  if (v.length) s.enc.cible = v[Math.floor(s.rand() * v.length)];
+  s.sp = 0;
+  u.indigne = true;
+  s.say(`${u.name} : Indignation, attaque un ennemi au hasard`);
+  jouer();
+  u.indigne = false;
+  s.sp = Math.min(s.spMax || 5, sp + s.sp);
+  u.malus = (u.malus || []).filter((m) => m.type !== "indignation");
+  s.enc.cible = null;
+  s.enc.choisirCible();
+}
+/** Siphon du prana (Monster_XP_Elite02_02_IF_DirtyHPListener) : les PV perdus sous les attaques ennemies ne peuvent plus être soignés ; durée rétablie. */
+function siphonApres(s, e, c, cibles, avant) {
+  if (e.d.ia === "Monster_XP_Elite02_02_AI_IF.json" && c.cle === "Skill05") {
+    for (const a of cibles) if (a && a.alive && !a.mem && s.malusAllie(a, { nom: "siphon", chance: c.params[2], controle: false, dot: false, dissipable: true })) {
+      const l = a.malus[a.malus.length - 1];
+      Object.assign(l, { type: "siphon", tours: c.params[1], src: e, part: Math.min(0.99, ((a.malus.find((m) => m !== l && m.type === "siphon") || {}).part || 0) + c.params[0]) });
+      a.malus = a.malus.filter((m) => m === l || m.type !== "siphon");
+      a.hp = Math.min(a.hp, a.max * (1 - l.part));
+    }
+    return;
+  }
+  for (const a of new Set(cibles)) {
+    const l = a && a.alive && (a.malus || []).find((m) => m.type === "siphon");
+    const perdu = l ? (avant.get(a) || 0) - a.hp / a.max : 0;
+    if (perdu > 0 && l.src.alive) { l.part = Math.min(0.99, l.part + perdu); l.tours = 2; }
+  }
+}
+const siphonPlafond = (a) => { const l = a.malus && a.malus.find((m) => m.type === "siphon"); return l ? a.max * (1 - l.part) : a.max; };
+
 function encCoup0(s, x) {
   const enc = s.enc;
   const e = enc.slot(x.tgt);
@@ -13976,7 +14183,7 @@ function encCoup0(s, x) {
   if (e.intrication && x.attack) e.intrication.n = Math.min(5, e.intrication.n + 1); // Intrication : +1 cumul par attaque subie (5 max)
   if (x.attack && s.pcAction && e.iaMods && e.iaMods.has("Monster_W3_Sam_00_Enhance")) samFusion(s, e);
   const lvA = 80;
-  const defm = (lvA + 20) / ((e.niv + 20) * Math.max(0, 1 - x.ign - (e.defBas ? e.defBas.v : 0)) + lvA + 20); // DÉF baissée par l'explosion d'un Poisson-dragon
+  const defm = (lvA + 20) / ((e.niv + 20) * Math.max(0, 1 - x.ign - (e.defBas ? e.defBas.v : 0) + (e.buffs.xuanGarde > 0 ? e.xuan.garde : 0)) + lvA + 20); // DÉF baissée par l'explosion d'un Poisson-dragon
   const res = Math.max(-1, Math.min(0.9, (e.res[x.elem] || 0) - x.pen));
   const resm = 1 - res;
   const brm = e.broken ? 1 : 0.9;
@@ -14023,6 +14230,7 @@ function encCoup0(s, x) {
   if (cb) partBoss *= ((1 - Math.max(-1, Math.min(0.9, (cb.res[x.elem] || 0) - x.pen))) / Math.max(1e-9, resm)) * ((cb.broken ? 1 : 0.9) / brm);
   if (partBoss) d *= cb.chev.cfg.partage.cible;
   if (enc.pa) d = paDegatsSubis(s, e, x, d);
+  if (x.owner && x.owner.indigne) { const b = xuanDe(e); if (b && xuanBranche(e) !== 1 && xuanAura(enc, b, 1)) d *= 1 - b.xuan.p3[0]; } // aura du Vent hivernal
   if (e.barrierePleine && x.attack && x.owner && x.owner.lcTenebres && s.rand() < Math.min(1, x.owner.cr || 0) * x.owner.lcTenebres) {
     e.barrierePleine = false; // Retour aux ténèbres : un coup critique a une chance fixe de dissiper 1 bonus
     s.say(`${x.owner.name} dissipe la Barrière de ${e.nom}`);
@@ -14600,6 +14808,7 @@ function vulnRencontre(enc, e) {
   { const px = e.px || (e.partageAvec && e.partageAvec.px); if (px && px.guide) v += guideVuln(enc, e, px); }
   if (e.essaimVuln) v += e.essaimVuln; // Cauchemar de l'Essaim : fin de la Réplication
   if (e.vulnRock) v += e.vulnRock.v; // Rockeur : charge annulée
+  if (e.invocateur && e.invocateur.xuan && e.invocateur.broken) v += e.invocateur.xuan.ex1[1] || 0; // MinionsSuperArmorBreak
   if (e.vulnMort) v += e.vulnMort.v * e.vulnMort.n; // Aiguillon éliminé
   return v;
 }
@@ -14975,7 +15184,7 @@ function glutPhase(enc, e) {
   }
 }
 const GUIDE_IA = "Monster_W4_Pollux_00_IF_AI.json";
-const robProtegee = (e) => !!((e.chev && e.chev.protege) || (e.px && e.px.protege) || ((e.aurora || e.pam) && auroraRob(e)) || (e.nik && e.phase >= 2 && e.guerre && e.guerre.n > 0));
+const robProtegee = (e) => !!((e.chev && e.chev.protege) || (e.px && e.px.protege) || ((e.aurora || e.pam) && auroraRob(e)) || (e.nik && e.phase >= 2 && e.guerre && e.guerre.n > 0) || e.buffs.xuanGarde > 0);
 const polluxP = (enc, e, cle) => {
   const CAP = enc.cfg.capacites || {};
   const c = (e.d.competences || []).map((id) => CAP[id]).find((x) => x && x.cle === cle);
@@ -15415,6 +15624,7 @@ function facteurEnnemi(enc, e) {
   const ga = armureGuerreDe(enc, e);
   if (ga && ga.n > 0) f *= 1 - ga.reduc;
   { const b = e.nik ? e : e.invocateur; if (b && b.nik && b.nik.parEnnemi) f *= 1 - b.nik.parEnnemi[0] * nikConquis(enc, b).length; } // SkillEX04
+  { const b = xuanDe(e); if (b) f *= xuanFacteur(enc, b, e); }
   if (e.frenesieOn) f *= 1 - e.bossData.frenesie.reduc; // Frénésie de reproduction : DGT subis réduits
   if (e.aurora && e.aurora.bouclier) f *= e.invocateur && difficulteOmbre(e.invocateur) >= 4 ? 1 - AURORA_REDUC : 1; // SkillEX04 (HardLevel ≥ 4) : AllDamageReduce 0,75 sous Champ de force
   if (e.lavage > 0) f *= Math.max(0, 1 - (e.bossData.lavage.reduc[e.phase] || e.bossData.lavage.reduc["1"]) * e.lavage); // Antibactérien durable
@@ -15472,7 +15682,7 @@ const ACTIONS_JEU = {
 const regleActions = (e) => ACTIONS_JEU[String(e.d.ia || "").replace(/(_AI).*$/, "$1")] || null;
 function unDePlus(s, e) {
   if (globalThis.UNE_ACTION) return false;
-  if (e.nik) return false; // nikIA compte ses actions
+  if (e.nik || e.xuan) return false; // nikIA et xuanIA comptent leurs actions
   if (e.iaMods && e.iaMods.has(MANDAT)) return false;
   const r = regleActions(e);
   if (r && r.etat) return !!(e.iaMods && e.iaMods.has(r.etat));
@@ -15549,11 +15759,14 @@ function tourEnnemi0(s, e, CAP) {
     e.essaimVuln = 0;
     e.tough = e.toughMax; // sortie de Rupture : robustesse rétablie, puis l'ennemi agit
     if (e.nik) nikSortie(s, e);
+    if (e.xuan) xuanSortie(s.enc, e);
     if (e.px && e.px.guide) guideSortie(s.enc, e);
     else if (e.partageAvec && e.partageAvec.px && e.partageAvec.px.guide) { e.broken = false; guideFaibles(s.enc, e.partageAvec); }
   }
   if (e.mde) maitresseTour(enc, e);
   if (e.glut) glutTour(enc, e);
+  if (e.invocateur && e.invocateur.xuan && xuanBranche(e) !== 3 && xuanAura(enc, e.invocateur, 3)) e.hp = Math.min(e.max, e.hp + e.invocateur.xuan.p3[2] * e.max); // aura des Fleurs glorieuses
+  if (e.xuan && e.gel > 0 && e.xuan.flag % 2 === 0) e.xuan.flag -= 1;
   if (e.gel > 0) {
     e.gel = 0;
     if (e.gelDgt) enc.blesser(e, e.gelDgt.v);
@@ -15611,6 +15824,8 @@ function iaEnnemi(s, e, CAP) {
   if (e.membre) return membreBanane(s, e, CAP);
   if (e.chev) return chevIA(s, e, CAP);
   if (e.nik) return nikIA(s, e, CAP);
+  if (e.xuan) return xuanIA(s, e, CAP);
+  if (e.invocateur && e.invocateur.xuan && xuanBrancheIA(s, e, CAP)) return;
   if (e.bossData && e.bossData.ia) return iaNommee(s, e, CAP);
   if (iaDuJeu(s, e, CAP)) return;
   const sansDgt = (c) => e.canal && /(Bascule de l'état Canal de récréation à l'état Canal de cours|Fait passer [^.]*en état de Canal de cours)/i.test(c.texte || "");
@@ -16293,7 +16508,7 @@ function attaqueEnnemie(s, e, c) {
     : null;
   // ATQ de l'ennemi : Rapport bananacadémique (+20 %, 1 tour), Royaume supra-humain (DGT +10 % par cumul).
   const pe = e.invocateur && e.invocateur.bossData && e.invocateur.bossData.peinture;
-  const atqE = e.atq * (1 + (ratDe(s.enc, e) ? ratDe(s.enc, e).atq : 0)) * (1 + ((e.buffs.rapportAtq || 0) > 0 ? e.rapportAtqV || 0 : 0)) * (1 + (pe ? pe.dgt * (e.royaume || 0) : 0)) * (e.lavage > 0 ? 1 + e.bossData.lavage.dgt : 1) * (1 + (e.fxAtqPerm || 0) + ((e.buffs.fxAtq || 0) > 0 ? e.fxAtqV || 0 : 0)) * (e.nik ? nikDgt(s.enc, e) : 1);
+  const atqE = e.atq * (1 + (ratDe(s.enc, e) ? ratDe(s.enc, e).atq : 0)) * (1 + ((e.buffs.rapportAtq || 0) > 0 ? e.rapportAtqV || 0 : 0)) * (1 + (pe ? pe.dgt * (e.royaume || 0) : 0)) * (e.lavage > 0 ? 1 + e.bossData.lavage.dgt : 1) * (1 + (e.fxAtqPerm || 0) + ((e.buffs.fxAtq || 0) > 0 ? e.fxAtqV || 0 : 0)) * (e.nik ? nikDgt(s.enc, e) : 1) * (xuanDe(e) && xuanEx4(s.enc, xuanDe(e), e) ? 1 + xuanDe(e).xuan.ex4[1] : 1);
   const robBouclier = /Si la cible possède un bouclier, réduit (?:à la place )?sa propre robustesse/i.test(texte) ? (c.params || []).find((x) => x >= 30) / 3 : 0;
   const coup = (a, mult, nb = 1) => {
     if (!c.corr) return coup0(a, mult, nb);
@@ -16330,6 +16545,7 @@ function attaqueEnnemie(s, e, c) {
   };
   if (vol && vol.pc) s.sp = Math.max(0, s.sp - vol.pc);
   let cibles = [];
+  const pvAvant = new Map(live.map((a) => [a, a.hp / a.max]));
   if (e.px && e.px.guide && c.cle === "Skill05") live = live.filter((a) => !a.mem); // AllEnemy.RemoveServant : les mnémesprits ne sont pas visés
   if (e.px && e.px.guide) for (const a of live) a.raleAvant = a.over > 0;
   if (c.cible === "tous") {
@@ -16374,6 +16590,7 @@ function attaqueEnnemie(s, e, c) {
   if (guide && e.px && c.cle === "Skill06") for (const a of s.equipe()) if (a.alive && a.over > 0 && a.raleAvant) guideFatal(s, a); // dégâts fatals aux cibles déjà en Râle d'agonie
   if (guide) guideSoif(e.px ? e : e.partageAvec, cibles);
   else if (pollux || (e.partageAvec && e.partageAvec.px)) polluxApres(s, e, c, cibles);
+  siphonApres(s, e, c, cibles, pvAvant);
   s.apresAttaqueEnnemie("boss", cibles);
   reverbApresAttaque(s, e, c, cibles);
   const ia = e.bossData && e.bossData.invocAttaque;
@@ -16654,6 +16871,7 @@ function reactionsAttaque(s, e, x) {
   const cle = `${s.t}|${x.owner ? x.owner.name : ""}|${x.kind || ""}`;
   if (e.derniereAttaque === cle) return;
   e.derniereAttaque = cle;
+  xuanTouche(s, e, x);
   const d = e.devore;
   if (d) {
     const dv = e.bossData.devoration;
@@ -16875,6 +17093,7 @@ function runRencontre(s, CAP, limiteAV) {
     // Contre-attaques différées (Contre de couple du Serpentes volans) et placement après Incubation.
     while (enc.contres && enc.contres.length && s.allies.some((a) => a.alive)) {
       const e = enc.contres.shift();
+      if (e.contreSur) { xuanContre(s, e, CAP); continue; }
       if (e.fourImmediat) {
         e.fourImmediat = false;
         if (e.alive && !e.fourCharge) { e.fourCharge = true; s.say(`${e.nom} : Allumage du four (agit immédiatement)`); }
@@ -16955,7 +17174,7 @@ function poserMalusEnnemi(s, e, a, m) {
   }
 }
 /** Début du tour d'un allié : DoT et contrôles ennemis. Renvoie vrai si le tour est perdu (Gel). */
-const BLOQUANTS = new Set(["gel", "empris", "entrave", "forteReverb"]);
+const BLOQUANTS = new Set(["gel", "empris", "entrave", "forteReverb", "indignation"]);
 /** Gel, Emprisonnement, Entrave et Forte réverbération portent DisableAction (GlobalModifier_Common_Specific.json) : pas d'ultime tant qu'ils durent. */
 export const allieBloque = (u) => !!u.malus && u.malus.some((m) => BLOQUANTS.has(m.type));
 
@@ -17006,7 +17225,8 @@ function malusDebutTour(s, u) {
     if (!m.type) continue;
     const e = m.src;
     if (m.type === "soif") { polluxSoif(s, u, m); continue; }
-    if (!m.controle && m.type !== "ralenti" && m.type !== "defmoins" && m.type !== "reverb") {
+    if (m.type === "indignation") continue; // retirée après l'attaque forcée (indigneTour)
+    if (!m.controle && m.type !== "ralenti" && m.type !== "defmoins" && m.type !== "reverb" && m.type !== "siphon") {
       // DoT ennemi : Saignement en % des PV max, les autres en ATQ de l'ennemi (DÉF de l'allié).
       const df = dfEff(u);
       const brut = m.type === "saign" && m.v > 0 && m.v <= 0.3 ? u.max * m.v : (e ? e.atq : 0) * (m.v || 0.5) * (1 - df / (df + 200 + 10 * ((e && e.niv) || 80)));

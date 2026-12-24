@@ -313,4 +313,17 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   for (const m of ["Soumets-toi ou meurs \\(4 Conquis\\)", "dévasté : Armure de guerre détruite", "dévasté : phase 2"]) verif(new RegExp(m).test(texte), `Invincible dévasté : ${m}`);
   verif(!/Le Conquis : Triomphe/.test(texte), "Le Conquis n'agit jamais");
 }
+{
+  // L'Immortel crépusculaire (Ombre 3023) : invocations continues, Pouvoir de subsistance, phase 2.
+  const st = { hp: 9000, atk: 5000, df: 1800, spd: 150, cr: 1, cd: 2, dmg: 0.6, brk: 0, err: 0, heal: 0, ehr: 0.4, elation: 0, batk: 700, bdef: 500, bhp: 1200, effets: [], eidolon: 0 };
+  const o = D("ombre").find((x) => String(x.id) === "3023"), part = moitiesDe("ombre", o, o.etages.find((x) => x.etage === 4), "normal")[1];
+  const DATAX = { ennemis: D("ennemis"), capacites: D("capacites"), calage: { facteurDegats: 3, parMode: {} }, corruption: D("corruption"), boss: D("boss"), ia: D("ia") };
+  const j = []; journaliser(j);
+  simulerMoitie(["acheron", "jiaoqiu", "robin", "luocha"].map((k) => ({ kit: k, id: k, st: { ...st } })), "ombre", part.niv, part.moitie, DATAX, 1, 1, "colere");
+  journaliser(null);
+  const texte = j[0].join("\n");
+  for (const m of ["crépusculaire invoque Soldat", "crépusculaire invoque Rameau", "Pouvoir de subsistance", "crépusculaire : phase 2", "Demoiselle immortelle"]) verif(new RegExp(m).test(texte), `Immortel crépusculaire : ${m}`);
+  const p2 = texte.split("crépusculaire : phase 2")[1] || "";
+  verif(!/crépusculaire invoque (Soldat|Balistaire)/.test(p2), "Immortel crépusculaire : que des Branches en phase 2");
+}
 if (ko) process.exit(1);
