@@ -30,7 +30,7 @@ export const MODES = [
   { id: "chaos", nom: "Salle de l'oubli", lieu: "Mémoire du chaos · Xianzhou · Belobog", resume: "Mémoire du chaos (12 étages, 2 équipes) et les mémoires de Xianzhou et de Belobog" },
   { id: "fiction", nom: "Fiction pure", lieu: "Trésors de lumière", resume: "4 niveaux · 2 équipes · score par vagues d'ennemis" },
   { id: "ombre", nom: "Fantômes de l'apocalypse", lieu: "Trésors de lumière", resume: "4 niveaux · 2 nœuds · score contre un boss", simule: true },
-  { id: "arbitrage", nom: "Arbitrage d'anomalie", lieu: "Défi ultime", resume: "3 Cavaliers puis le Roi en échec · ennemis niv. 95", boss: true },
+  { id: "arbitrage", nom: "Arbitrage d'anomalie", lieu: "Défi ultime", resume: "3 Cavaliers puis le Roi en échec · ennemis niv. 95 à 100", boss: true },
 ];
 
 export function emblemeMode(id, classe = "embleme") {

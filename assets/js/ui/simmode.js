@@ -69,6 +69,7 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
   const chargement = opts.compact ? barreChargement() : null;
   if (chargement) (opts.zoneProgression || sec).append(chargement.el);
   lancer.onclick = async () => {
+    if (Object.keys(ctx.compte.personnages).length < 4) { toast("Ajoute au moins 4 personnages (onglet Personnages) pour lancer une simulation."); return; }
     lancer.disabled = true;
     boutons.forEach((b) => { b.disabled = true; });
     if (chargement) chargement.demarrer();
@@ -162,14 +163,28 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
 
 const ETOILE = "★";
 
-/** Équipes déjà connues du joueur pour cette saison : une recherche au temps limité ne doit jamais finir sur moins bien qu'elles. */
+/**
+ * Équipes déjà connues du joueur : une recherche au temps limité ne doit jamais finir sur moins bien qu'elles. Celles de cette saison d'abord,
+ * puis ses plus récentes des autres saisons et modes (12 au plus) : sans elles, une saison jamais jouée partait de zéro et ratait son équipe habituelle.
+ */
 function equipesDuCompte(compte, modeId, saisonId) {
   const { jeu = {}, meilleures = {} } = (compte && compte.data) || {};
   const pre = `${modeId}|${saisonId}|`;
   const parId = new Map(Object.entries((compte && compte.personnages) || {}).map(([id, p]) => [String(p.gameId), id]));
   const de = (o, f) => Object.entries(o).filter(([k, v]) => k.startsWith(pre) && v).flatMap(([, v]) => f(v));
-  return [...de(meilleures, (v) => v.equipes || []), ...de(jeu, (v) => (v.noeuds || []).map((n) => (n.ids || []).map((x) => parId.get(String(x))).filter(Boolean)))]
-    .filter((e) => e.length === 4).map((membres) => ({ membres }));
+  const jouees = (v) => (v.noeuds || []).map((n) => (n.ids || []).map((x) => parId.get(String(x))).filter(Boolean));
+  const saison = [...de(meilleures, (v) => v.equipes || []), ...de(jeu, jouees)].filter((e) => e.length === 4);
+  const cle = (e) => e.slice().sort().join(",");
+  const vu = new Set(saison.map(cle));
+  const recent = (k) => k.split("|").slice(1).map((x) => parseInt(x, 10) || 0);
+  const ailleurs = [];
+  // Les numéros de saison ne se comparent qu'au sein d'un mode : on prend tour à tour dans chaque mode, du plus récent au plus ancien.
+  const parMode = ["arbitrage", "chaos", "ombre", "fiction"].map((m) => Object.entries(jeu).filter(([k, v]) => k.startsWith(`${m}|`) && !k.startsWith(pre) && v && !/^chaos\|(100|900)\|/.test(k))
+    .sort(([a], [b]) => { const x = recent(a), y = recent(b); return y[0] - x[0] || y[1] - x[1]; }).flatMap(([, v]) => jouees(v)).filter((e) => e.length === 4));
+  for (let i = 0; ailleurs.length < 12 && parMode.some((l) => i < l.length); i++) for (const l of parMode) {
+    if (l[i] && ailleurs.length < 12 && !vu.has(cle(l[i]))) { vu.add(cle(l[i])); ailleurs.push(l[i]); }
+  }
+  return [...saison, ...ailleurs].map((membres) => ({ membres }));
 }
 
 /**
@@ -255,7 +270,7 @@ export function blocEssais(r, modeId = null) {
   const pts = x.cle === "points";
   const mot = pts ? "points" : "cycles";
   // En cycles, le minimum est le meilleur combat ; en points, c'est le maximum.
-  const trois = (v) => [["Minimum", v.min], ["Médiane", v.med], ["Maximum", v.max]];
+  const trois = (v) => [[pts ? "Minimum (pire)" : "Minimum (meilleur)", v.min], ["Médiane", v.med], [pts ? "Maximum (meilleur)" : "Maximum (pire)", v.max]];
   const mieux = x.repartition.reduce((m, p, e) => (p > 0 ? e : m), 0);
   const ligne = (nom, v, fort) => h("tr", { class: fort ? "essais-total" : null }, h("th", { scope: "row" }, nom),
     ...trois(v).map(([, n], i) => h("td", {}, !pts && v.victoire < [1e-9, 0.5, 1][i] ? "perdu" : nb(n))), fiction ? null : h("td", {}, pct(v.victoire)));
@@ -264,7 +279,7 @@ export function blocEssais(r, modeId = null) {
       h("div", { class: `essais-chance${x.etoilesMax >= 0.8 ? " sur" : x.etoilesMax < 0.3 ? " risque" : ""}` },
         h("b", {}, pct(x.etoilesMax)), h("span", {}, `de réussite pour les ${x.max_etoiles} étoiles`),
         mieux < x.max_etoiles ? h("small", {}, `Au mieux ${mieux} étoiles, dans ${pct(x.repartition[mieux])} des combats`) : null),
-      h("div", { class: "essais-trois" }, ...trois(x).map(([nom, n]) => h("div", {}, h("span", {}, nom), h("b", {}, nb(n)), h("small", {}, mot))))),
+      h("div", { class: "essais-trois" }, ...trois(x).map(([nom, n]) => h("div", {}, h("span", {}, nom), h("b", {}, nb(n)), h("small", {}, Math.abs(n) < 2 ? mot.slice(0, -1) : mot))))),
     h("div", { class: "essais-barre", role: "img", "aria-label": x.repartition.map((p, e) => `${e} étoiles : ${pct(p)}`).join(", ") },
       ...x.repartition.map((p, e) => (p > 0 ? h("i", { class: `e${x.max_etoiles - e}`, style: `flex-grow:${p}`, title: `${e} étoile${e > 1 ? "s" : ""} : ${pct(p)}` }, "") : null))),
     h("p", { class: "essais-legende" }, ...x.repartition.map((p, e) => (p > 0 ? h("span", {}, h("i", { class: `e${x.max_etoiles - e}` }), `${e} étoile${e > 1 ? "s" : ""} : ${pct(p)}`) : null)).reverse()),

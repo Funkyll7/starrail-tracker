@@ -324,7 +324,8 @@ function teteMoitie(moitie, ennemis) {
 function portrait(e) {
   const p = h("div", { class: "tete-ennemi" });
   const src = e && urlMonstre(e.icone);
-  if (src) p.append(h("img", { src, alt: e.nom, loading: "lazy", referrerpolicy: "no-referrer", onerror: (ev) => ev.currentTarget.remove() }));
+  const initiale = () => h("span", {}, e.nom.slice(0, 1));
+  if (src) p.append(h("img", { src, alt: e.nom, loading: "lazy", referrerpolicy: "no-referrer", onerror: (ev) => ev.currentTarget.replaceWith(initiale()) }));
   else p.append(h("span", {}, e ? e.nom.slice(0, 1) : "?"));
   return p;
 }
@@ -403,7 +404,7 @@ function fiche(ctx, D, saison, etage, redessiner) {
         h("span", { class: "ligne-niv" }, `Niv. ${p.moitie.niveau || etage.niveau || "?"}`),
         h("small", { class: "aide" }, tete ? tete.nom : "")),
       h("div", { class: "ligne-types" }, h("small", {}, "Types recommandés"),
-        h("div", {}, (p.moitie.faiblesses || []).map((x) => imgElement(ELEM_SITE(x), "img-icone")))),
+        h("div", {}, ((p.moitie.faiblesses && p.moitie.faiblesses.length ? p.moitie.faiblesses : p.niv.faiblesses) || []).map((x) => imgElement(ELEM_SITE(x), "img-icone")))),
       places, resLigne, equipement);
   });
   // Recherche automatique : les meilleures équipes trouvées vont directement dans les places de chaque nœud.

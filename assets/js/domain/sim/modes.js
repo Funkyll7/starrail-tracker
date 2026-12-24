@@ -348,6 +348,7 @@ export function buffRoi(team, buffs) {
   const noms = (buffs || []).map((b) => b.nom);
   const ela = team.filter((m) => MNEMESPRITS_ELA.has(m.kit)).length;
   if (ela >= 2 && noms.includes("Joie suprême")) return "Joie suprême";
+  if (ela >= 2 && noms.includes("Esclaffade")) return "Esclaffade";
   return noms.includes("Baiser de fin") ? "Baiser de fin" : noms[0] || "";
 }
 const MNEMESPRITS_ELA = new Set(["sparxie", "yaoguang", "perle", "evanescia", "sw999", "aion", "avw", "mcelation"]);

@@ -10932,6 +10932,7 @@ function initAllegresse(s) {
   }
   // Ombre : Heure magique — Allégresse de tous les alliés +10 / 20 / 30 / 60 % selon 1 / 2 / 3 / 4 persos de l'Allégresse.
   if (s.buff === "heure") for (const x of s.allies) x.elation = (x.elation || 0) + [0, 0.1, 0.2, 0.3, 0.6][Math.min(4, el.length)];
+  if (s.enc && s.enc.roi === "esclaffade") for (const x of s.allies) x.elation = (x.elation || 0) + 0.5; // Esclaffade (Roi 12) : Allégresse de tous +50 %
   for (const u of el) u.cb = [];
   s.panache = el.length;
   const aha = new U({ name: "aha", elem: "quantum", hp: 1, spd: 100, energy: null });
@@ -11231,6 +11232,7 @@ function feverTreve(s, P) {
 }
 function ahaInstant(s, fixe = null) {
   if ((s.elation && s.elation.length) || s.aha) rockeurMomentAha(s);
+  if (s.enc && s.enc.roi === "esclaffade") gainPanache(s, 10); // Esclaffade : +10 Panaches au début du Moment d'Aha
   const fev = !!(s.enc && s.enc.cfg.fever);
   const panAvant = s.panache || 0;
   if (fev && s.aha) feverTreve(s, fixe ?? s.panache ?? 0);

@@ -15,6 +15,15 @@
 import { sessionProbable } from "./nuage.js";
 import { CONFIG } from "../config.js";
 import { maintenant } from "../core/dom.js";
+import { VOIE_KIT } from "./sim/catalogue-cones.js";
+import { kitPour } from "./sim/profils.js";
+
+/** Voie manquante, retrouvée d'après le kit (rien n'est changé si le perso est inconnu). */
+function avecVoie(p) {
+  const v = VOIE_KIT[p.kit || kitPour(p)];
+  if (v) p.voie = v;
+  return p;
+}
 
 const CLE_BASE_VIDE = "srt.base-vide-1";
 const UID_FUNKYLL = "716650153";
@@ -174,7 +183,8 @@ export class Compte {
 
   get personnages() {
     const out = {};
-    for (const [id, p] of Object.entries(this.data.personnages)) if (!p.supprime) out[id] = p;
+    // HoYoLAB ne donne pas la Voie : sans elle, la recherche essayait des cônes d'autres Voies et la fiche restait incomplète.
+    for (const [id, p] of Object.entries(this.data.personnages)) if (!p.supprime) out[id] = p.voie ? p : avecVoie(p);
     return out;
   }
 

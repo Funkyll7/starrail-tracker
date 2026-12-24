@@ -296,5 +296,9 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const texte = j[0].join("\n");
   for (const m of ["Jeu de mains !", "Roulette du destin", "la Voracité le relève|Corrosion de la Voracité niv. du boss", "indulgence : phase 3"]) verif(new RegExp(m).test(texte), `Roi 12 : ${m}`);
   verif(Number.isFinite(r.victoire), "Roi 12 : résultat fini");
+  // « Esclaffade » (Allégresse +50 %, +10 Panaches au Moment d'Aha) est la bénédiction d'une équipe Allégresse.
+  const ste = { ...st, atk: 3000, elation: 1.5 };
+  const e = simulerMoitie(["sw999", "aion", "yaoguang", "danhengpt"].map((k) => ({ kit: k, id: k, st: { ...ste } })), "arbitrage", part.niv, part.moitie, { ...DATAR, calage: { facteurDegats: 1, parMode: {} } }, 2, 1);
+  verif(e.buffRoi === "Esclaffade", "Roi 12 : Esclaffade choisie par l'équipe Allégresse");
 }
 if (ko) process.exit(1);
