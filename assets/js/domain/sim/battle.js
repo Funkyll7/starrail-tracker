@@ -605,6 +605,7 @@ export class Battle {
       a.buffs.lcMelodie = 4;
     }
     if (!a.mem) this.vidi(a);
+    glutCompetence(this, a);
     if (this.enc && this.enc.panacheUlt && !a.mem) gainPanache(this, this.enc.panacheUlt); // bénédiction de l'étage
     if (this.buff === "chute" && !a.mem) gainPanache(this, 10); // Chute de la cité des démons : +10 Panache par ultime
     if (this.enc && this.enc.roi === "joie" && !a.mem && !a.joieRoi) { a.joieRoi = true; gainPanache(this, 30); } // Joie suprême (1 fois par perso)
@@ -1206,6 +1207,8 @@ export class Battle {
     // PÉN de RÉS : celle de l'équipe ici ; celle de `o.res_pen` (option du coup + bonus ajoutés
     // plus bas par les kits) est ajoutée juste avant le calcul (cf. « pen += o.res_pen »).
     let pen = this.penEquipe(elem, owner !== this.ahaRire) + (this.enc && this.enc.roi === "marteau" && (owner.buffs.marteau || 0) > 0 ? 0.2 : 0)
+      + ((owner.buffs.glutPen || 0) > 0 ? owner.glutPenV : 0) // Grande main du destin
+      + (this.enc && this.enc.roi === "nettoyage" && kind === "basic" ? 0.6 : 0) // Place au nettoyage (saison 12)
       + (this.enc && this.enc.roi === "serment" && owner === this.allies[0] && (kind === "skill" || kind === "ult") ? 0.5 : 0); // Serment du navigateur (saison 10) : PÉN de RÉS +50 % (compétence, ultime) du perso en position 1
     if (this.buff === "genie" && (elem === "wind" || elem === "light")) pen += 0.4; // Ombre : Génie littéraire (RÉS vent / foudre −40 %)
     if (a.name === "yanqing" && E(a, 4) && a.hp >= 0.8 * a.max) pen += PJ(a, "e4.valeur", 0.12);
@@ -5481,7 +5484,7 @@ function phFin(s, a, restants = 0) {
   }
   s.compteKh = null;
   for (const x of s.allies) {
-    x.parti = false;
+    x.parti = !!(s.enc && s.enc.glut && s.enc.glut.glut.jeu && s.enc.glut.glut.jeu.cible === x);
   }
   if (T(a, 1)) phFlammes(s, a, 3);
   if (T(a, 3) && (a.aura || 0) < 2) {
@@ -10543,6 +10546,7 @@ function lcCondHit(s, owner, a, kind, targets, o, elem, attack) {
     const k = lcPred(s, c.si, c.src, tgt);
     if (k) lcAjoute(r, c.t, c.v * k, kind, o);
   }
+  if (s.enc && s.enc.glut && s.enc.glut.phase === 3 && s.enc.glut.glut.tete === "panache") r.cr += glutP(s.enc, s.enc.glut, "PassiveSkill03")[9]; // Comédie
   // --- Sets ---
   if (owner.lcDiff && !owner.lcDiff.fini) {
     r.cr += owner.lcDiff.v; // Différenciateur céleste : jusqu'à la fin de la 1re attaque
@@ -11022,9 +11026,10 @@ function pommyCharge(s, n) {
 function gainPanache(s, n) {
   if (s.enc && s.enc.cfg.fever && n > 0) feverJauge(s, FEVER_PANACHE); // MazeBuff 3031222 : +2 valeur de combat par changement de Panache
   if (!(n > 0)) return;
-  if (!s.elation || !s.elation.length) { if (s.aha) s.panache = (s.panache || 0) + n; if (s.enc) pommyCharge(s, n); return; } // Fever sans Allégresse : Panache de l'escouade
+  if (!s.elation || !s.elation.length) { if (s.aha || (s.enc && s.enc.glut)) { s.panache = (s.panache || 0) + n; if (s.enc && s.enc.glut) glutTete(s, s.enc.glut); } if (s.enc) pommyCharge(s, n); return; } // Fever sans Allégresse : Panache de l'escouade
   s.panache += n;
   if (s.enc) pommyCharge(s, n);
+  if (s.enc && s.enc.glut) glutTete(s, s.enc.glut);
   const sw = s.get("sw999");
   if (sw) swScore(s, sw, n);
   const ai = s.get("aion");
@@ -11230,7 +11235,7 @@ function ahaInstant(s, fixe = null) {
   const panAvant = s.panache || 0;
   if (fev && s.aha) feverTreve(s, fixe ?? s.panache ?? 0);
   if (!s.elation || !s.elation.length) {
-    if (fixe == null) {
+    if (fixe == null && !(s.enc && s.enc.glut && s.enc.glut.alive && s.enc.glut.phase === 3)) {
       s.panache = 0; // Panache converti
       if (fev && panAvant !== 0) feverJauge(s, FEVER_PANACHE); // OnElationPointChange part aussi à la baisse (voir gainPanache)
     }
@@ -11248,7 +11253,7 @@ function ahaInstant(s, fixe = null) {
   s.enAha = false;
   for (const u of s.elation) if (u.alive) gainCB(s, u, P, "aha");
   s.ahaVitBonus = fev && s.enc.surge > 0 ? s.enc.feverVit : 0; // la VIT d'Aha de la Ferveur dure autant que la Ferveur (ToBE_02 retiré à la fin de l'aura)
-  if (fixe == null) {
+  if (fixe == null && !(s.enc && s.enc.glut && s.enc.glut.alive && s.enc.glut.phase === 3)) { // MLevel_ElationTime_NoConsume
     // Le Panache est converti ; il revient au nombre de persos de l'Allégresse
     // (Ascension : la Béatitude récupère 10 % de la Béatitude consommée).
     s.panache = nbElation(s) + (s.facettes > 0 ? 0.1 * P : 0);
@@ -12685,7 +12690,7 @@ class Rencontre {
     // Bénédiction du Roi (Arbitrage, Échec et mat) choisie avant le combat.
     const roi = cfg.buffRoi || "";
     this.roi = /^Joie suprême/.test(roi) ? "joie" : /^Baiser de fin/.test(roi) ? "baiser" : /^Le Marteau/.test(roi) ? "marteau"
-      : /^Nuit d'extase/.test(roi) ? "extase" : /^Serment du navigateur/.test(roi) ? "serment" : "";
+      : /^Nuit d'extase/.test(roi) ? "extase" : /^Serment du navigateur/.test(roi) ? "serment" : /^Place au nettoyage/.test(roi) ? "nettoyage" : /^Esclaffade/.test(roi) ? "esclaffade" : "";
     this.pa = lireParticularites(cfg.particularites || []);
     this.nouvelleVague();
   }
@@ -12758,7 +12763,9 @@ class Rencontre {
       e.phases = 1;
       e.phase = 1;
     }
-    const bd = this.cfg.boss && this.cfg.boss[e.nom];
+    let bd = this.cfg.boss && this.cfg.boss[e.nom];
+    const va = bd && bd.variantes && bd.variantes[e.d.id]; // paramètres propres à une variante (OverrideSkillParams)
+    if (va) { bd = { ...bd }; for (const [k, v] of Object.entries(va)) bd[k] = { ...bd[k], ...v }; }
     if (bd) e.bossData = bd; // avant les passifs (ex. Invocation de la meute à VIT fixe)
     passifsEnnemi(this, e, (e.d.competences || []).map((id) => CAP[id]).filter(Boolean));
     if (this.pa) { e.armure = this.pa.armure || 0; e.ecailles = this.pa.ecailles ? this.pa.ecailles.n : 0; }
@@ -12773,6 +12780,7 @@ class Rencontre {
     if (bd && bd.pvPartages && !this.partage) this.partage = e; // PV partagés avec les autres ennemis
     const co = this.cfg.corruption;
     e.maxOrig = e.max;
+    e.toughOrig = e.toughMax;
     if (co && co.regle && !e.invocation) {
       const vise = !co.noms || co.noms.includes(e.nom);
       if (vise) {
@@ -12840,6 +12848,7 @@ class Rencontre {
       if (e.d.ia === POLLUX_IA) polluxEntree(this, e);
       if (e.d.ia === GUIDE_IA) guideEntree(this, e);
       if (e.d.ia === KAFKA_IA && !globalThis.SANS_MAITRESSE) maitresseEntree(this, e);
+      if (e.d.ia === INDULGENCE_IA && !globalThis.SANS_INDULGENCE) glutEntree(this, e);
       if (e.zandar) zandarEntree(this, e);
       if (this.cfg && this.cfg.inebranlable && estBoss(e) && !e.chev) bossOmbre(this, e);
       if (globalThis.KBUF === 'alea') this.buffAleaVague();
@@ -12916,7 +12925,7 @@ class Rencontre {
   choisirCible() {
     if (this.chevBoss && this.chevBoss.alive) { this.cible = chevCible(this, this.chevBoss); return this.cible; }
     if (this.cible && this.cible.alive && !this.cible.intouchable) return this.cible;
-    const v = this.vivants();
+    const v = this.vivants().filter((x) => !x.inselectable);
     v.sort((a, b) => (b.elite - a.elite) || (b.hp - a.hp));
     this.cible = v[0] || null;
     return this.cible;
@@ -12948,6 +12957,7 @@ class Rencontre {
     let mieux = null, max = -Infinity;
     v.forEach((e, i) => {
       if (e.inselectable) return;
+      if (this.glut && this.glut.glut.jeu) { const pr = (x) => (x === this.glut ? -1 : x.priorite || 0); if (v.some((x) => !x.inselectable && pr(x) > pr(e))) return; }
       const rang = RANG_FORCE[e.d.rang] || 2;
       const f = e.max > 0 ? e.hp / e.max : 1;
       const pv = (f <= 0.2 ? 100 : 100 - (99 * (f - 0.2)) / 0.8) * [1, 1.25, 1.1, 0.9, 0.7, 0.5][rang];
@@ -13009,6 +13019,8 @@ class Rencontre {
     // Changement de phase : le surplus de l'action en cours est perdu (la nouvelle barre arrive après l'action).
     if (e.transition && e.transition === this.cleAction()) return;
     if (this.partage && e !== this.partage && e.nom === this.partage.nom && this.partage.alive) { this.blesser(this.partage, d, sansPoints, interne, ela, allie); return; }
+    // PV partagés à 0 : le reste de l'attaque qui a fini la phase est perdu, la phase suivante commence pleine.
+    if (e.partageAvec && e.partageAvec.glut && e.partageAvec.glut.phaseCle === `${this.cleAction()}|${this.s.nActions || 0}`) return;
     if (e.partageAvec && e.partageAvec.alive) { this.blesser(e.partageAvec, d, sansPoints, true, ela, allie); return; }
     if (e.bouclierSt > 0) {
       const abs = Math.min(d, e.bouclierSt);
@@ -13040,19 +13052,25 @@ class Rencontre {
     }
     const avant = e.hp;
     e.dernierCoup = d; // DGT du dernier coup, surplus compris (_FinalDamage)
+    if (e.tasse) glutTasseTouchee(this, e);
     if (e.etatVorace) {
-      // Corrosion de la Voracité : PV −200 % des DGT, PV max −50 % de cette perte. DGT d'Allégresse : suppression ×4
-      // (Honkai Star Rail Zeta, données du jeu : DGT supplémentaires nécessaires = PV × 1,2 × (1 − 0,25) / 4 avec
-      // l'Allégresse ; ×2 supposé avant).
-      e.hp = Math.max(0, e.hp - 2 * d);
-      e.max = Math.max(1, e.max - d * (ela ? 4 : 1) - (allie && this.s.has("aion") ? DETTE_TAUX * Math.min(avant, 2 * d) : 0));
-      e.hp = Math.min(e.hp, e.max); // les PV ne dépassent jamais les PV max : avec l'Allégresse, PV / 4 de DGT suffisent (formule ci-dessus)
-      if (e.hp <= 0 && e.vorace.regle.repetees && e.max > e.vorace.regle.seuil * e.maxVorace0 && (e.releves || 1) < (e.vorace.regle.relevesMax || 99)) {
-        e.releves = (e.releves || 1) + 1; // le premier retour compte (StageMonsterInvasionParam : 3 retours max aux niveaux 3-4)
-        e.hp = e.max; // nouvelle résurrection (niveaux 3 et 4)
+      // Engouffrement (GlobalModifier_Common_Gluttony, MCommon_Gluttony_LV1-4 et _Unique, OnHPChange) : un coup de D sur H PV retire en plus
+      // min(D × r, H × r / (1 + r)) aux PV, et supprime d'autant les PV max. r = ParamList[2] (1), ou ParamList[3] pour les comidégâts : 1 aux niveaux 1-2,
+      // 3 aux niveaux 3-4 (ce 3 était pris à tort pour un nombre maximal de retours). Au coup fatal, retour avec les PV max restants tant que
+      // la part supprimée n'atteint pas ParamList[0].
+      const reg = e.vorace.regle;
+      const r = ela || (this.coupNormal && this.roi === "nettoyage") ? reg.comi ?? 1 : 1;
+      const conv = reg.unique && e.max <= reg.seuil * e.maxVorace0 ? 0 : Math.min(d * r, (avant * r) / (1 + r)); // _Unique : LockActive retiré au seuil
+      const perte = Math.min(avant, d + conv);
+      e.hp = Math.max(0, avant - perte);
+      e.max = Math.max(1, e.max - conv - (allie && this.s.has("aion") ? DETTE_TAUX * perte : 0));
+      e.hp = Math.min(e.hp, e.max);
+      if (e.hp <= 0 && (reg.repetees || reg.unique) && e.max > reg.seuil * e.maxVorace0) {
+        e.hp = e.max;
+        if (e.glut && e.glut.instant) e.glut.instant.av = 0;
         this.s.say(`${e.nom} : la Voracité le relève (PV max ${Math.round(e.max)})`);
       }
-      if (this.mode === "fiction" && e === this.lie && !sansPoints) this.pointsLie(Math.max(0, avant - e.hp) / 2);
+      if (this.mode === "fiction" && e === this.lie && !sansPoints) this.pointsLie(perte / (1 + r));
       if (e.hp <= 0) { this.mort(e); this.exploser(); }
       return;
     }
@@ -13062,6 +13080,7 @@ class Rencontre {
     if (e.hp < e.max * 1e-9) e.hp = 0; // reste d'arrondi : 20 × 5 % laissaient 2e-11 PV à l'Agrégat fictif, et la vague 1 attendait un 21e mort
     if (allie && this.s.has("aion")) e.dette = (e.dette || 0) + (DETTE_TAUX * (avant - e.hp)) / e.max; // Dette d'Allégresse (voir DETTE_TAUX)
     if (this.mode === "fiction" && e === this.lie && !sansPoints) this.pointsLie(avant - e.hp);
+    if (e.glut) glutPerte(e, avant - e.hp);
     if (e.invocateur && e.invocateur.mde && e.invocateur.alive) this.blesser(e.invocateur, avant - e.hp, false, true, false, allie);
     if (!e.alive) return; // emportée par la mort ou le changement de phase du boss
     if (e.hp <= 0) { this.mort(e); this.exploser(); }
@@ -13221,7 +13240,12 @@ class Rencontre {
 
   mort(e) {
     const vague0 = this.iVague;
-    if (e.vorace && !e.etatVorace && e.phase >= e.phases) {
+    if (e.glut && e.phase === 2 && !e.etatVorace && !e.vorace) { // Désir primitif dévorant (PassiveSkill01 : [part à supprimer, PV au retour, r, r des comidégâts, PV au retour du boss])
+      const p = glutP(this, e, "PassiveSkill01");
+      e.vorace = { niveau: "du boss", regle: { unique: true, seuil: 1 - p[0], comi: p[3], pv: p[4], pvBoss: p[4] } };
+      e.glut.instant.av = 0;
+    }
+    if (e.vorace && !e.etatVorace && (e.phase >= e.phases || e.vorace.regle.unique)) {
       // Premier coup fatal d'un ennemi corrompu : il revient avec des PV max ajustés.
       e.etatVorace = true;
       e.maxVorace0 = e.maxOrig * (e.bossData && e.bossData.pvVorace ? e.bossData.pvVorace.v : estBoss(e) ? e.vorace.regle.pvBoss : e.vorace.regle.pv);
@@ -13235,8 +13259,9 @@ class Rencontre {
       e.phase += 1;
       e.transition = this.cleAction();
       if (e.gala && e.phase === 2) e.gala.av = 10000 / e.gala.spd;
-      if (e.bossData && e.bossData.pvPhase2 && e.phase === 2) e.max *= e.bossData.pvPhase2.v;
-      if (e.bossData && e.bossData.pvPhases) e.max = e.maxOrig * (e.bossData.pvPhases.v[e.phase - 1] ?? 1); // PV de chaque phase (× PV de la phase 1)
+      // PhaseList[].PhaseMaxHPRatio / PhaseStanceRatio du monstre (tools/extraire_surcharges.py) : multiples des valeurs de la phase 1.
+      const rp = e.d.phasesRatio;
+      if (rp && !globalThis.SANS_RATIO) { e.max = e.maxOrig * (rp.pv[e.phase - 1] ?? 1); e.toughMax = e.toughOrig * (rp.rob[e.phase - 1] ?? 1); }
       const dette = Math.min(DETTE_PHASE, e.dette || 0);
       e.dette = dette;
       e.hp = e.max * (1 - dette);
@@ -13260,6 +13285,7 @@ class Rencontre {
       if (e.px) polluxPhase(this, e);
       if (e.pam) pamPhase(this, e);
       if (e.mde) maitressePhase(this, e);
+      if (e.glut) glutPhase(this, e);
       if (this.exOmbre && this.exOmbre.boss === e) this.exOmbre.t0 = this.s.t; // OnHPChange à 0 PV : _StartActionDelay
       if (e.d.tueInvocPhase && !e.chev) {
         // ForceKill des invocations sur OnLimboWaitHeal (tools/extraire_morts_phase.py) : ni DGT, ni PC, ni énergie. Murata retire d'abord le Royaume.
@@ -13303,6 +13329,7 @@ class Rencontre {
     s.say(`${e.nom} vaincu`);
     const inv = e.invocateur;
     if (inv && inv.alive && inv.mde) maitresseInvocMorte(this, inv, e);
+    if (e.tasse && inv && inv.alive) glutTasseMorte(this, e);
     if (inv && inv.alive) {
       if (inv.robParInvocation && !inv.broken && inv.tough > 0) {
         inv.tough = Math.max(0, inv.tough - inv.robParInvocation);
@@ -13438,6 +13465,7 @@ class Rencontre {
     if (e.pam) { e.pam.charge = false; e.iSeq = 0; } // AIController_IF, OnBeingBreak : charge et protection retirées, AIFlag = 1
     if (e.aurora) { e.omRetire = false; e.iaDepart = { AIFlag: 1 }; if (e.iaEtat) e.iaEtat.vars.AIFlag = 1; } // BreakListener
     etatsIARupture(e);
+    if (e.glut) { if (e.glut.jeu) glutFinJeu(this, e); if (e.glut.charge === 2) { e.glut.charge = 1; if (e.iaEtat) e.iaEtat.vars.AIFlag = 4; } }
     if (e.d.ia === ESSAIM_IA && e.iaEtat) { e.iaEtat.vars.AIFlag = essaimPetits(this, e).length ? 3 : 1; if (e.essaim) e.essaim.pret = false; e.omRetire = false; }
     if (e.renfBras > 0) polluxFinRenfort(e);
     if (e.px && e.px.guide) guideRupture(s, e);
@@ -13823,7 +13851,9 @@ function encCoup0(s, x) {
       e.tough -= x.tg * x.brkEff;
       if (e.tough <= 0) {
         if (globalThis.SOURCES) noterSource(x, d + partBoss, s, e, partBoss);
+        enc.coupNormal = x.kind === "basic";
         enc.blesser(e, d, false, false, !!x.ela);
+        enc.coupNormal = false;
         if (partBoss > 0 && cb.alive) enc.blesser(cb, partBoss, false, true, !!x.ela, true);
         if (e.alive) enc.casser(e, x.owner, x.elem);
         return d + partBoss;
@@ -13831,7 +13861,9 @@ function encCoup0(s, x) {
     }
   }
   if (globalThis.SOURCES) noterSource(x, d + partBoss, s, e, partBoss);
+  enc.coupNormal = x.kind === "basic";
   enc.blesser(e, d, false, false, !!x.ela);
+  enc.coupNormal = false;
   if (partBoss > 0 && cb.alive) enc.blesser(cb, partBoss, false, true, !!x.ela, true);
   return d + partBoss;
 }
@@ -14432,6 +14464,307 @@ function maitresseInvocMorte(enc, e, x) {
   e.tough = Math.max(0, e.tough - e.mde.rob);
   if (e.tough <= 0) enc.casser(e, null, null);
 }
+/* --- Crâne divin de l'indulgence, Roi de l'Arbitrage 12 (jeu 4.8) ---
+ * Lu dans Monster_W5_Gluttony_00_Ability / _01_Ability, GlobalModifier_Common_Gluttony, Monster_W5_Gluttony_00_AI et BattleEventSkillConfig 6005101 :
+ *   - deux mains à PV partagés avec le boss (DefineHPSharedGroup), sorties de Rupture et de contrôle à chaque tour du boss ;
+ *   - phase 1, Jeu de mains ! : un allié est caché dans une Grande main du destin sur 2 (sur 4 les fois suivantes) ; il n'agit plus (jauge figée) et n'est
+ *     plus ciblable, les mains d'origine non plus, et le boss n'a plus qu'une action par tour. L'auto-combat vise d'abord ces mains (STAT_AITargetHigherPriority) ;
+ *     au premier coup reçu, la mauvaise passe en dernier. Bonne main détruite : allié libéré, +P2 Panaches, PÉN de RÉS +P3 pendant P4 tours ;
+ *     mauvaise main : DGT de P5 × ATQ à tous. Moment d'Aha : l'auto-combat désigne la bonne main (BattleEvent20053_AutoLock). Sinon Mort et vol à
+ *     la tire (P1 × ATQ) au tour suivant. La Rupture du boss met fin au jeu ;
+ *   - phase 2 : Roulette (P1 × 2^n × ATQ par tir, explosion à 33 % × n : P2 × 2^n des PV max du boss, +P6 Panaches) ; À ton tour ! : tirer = P1 × 2^n des PV max
+ *     du boss, explosion à 33 % × n − min(0,5 % × Panache, 40 %) = P2 × 2^n des PV max perdus et énergie vidée ; l'auto-combat (_AI_ShouldGiveUp) s'arrête
+ *     quand un joueur ne survivrait pas. Instant d'indulgence (VIT 100) : libère le boss, comidégâts à tous ;
+ *   - Désir primitif dévorant : au coup fatal de la phase 2, PV rendus (× P5) puis Engouffrement (voir blesser) jusqu'à P1 supprimé ;
+ *   - phase 3 : PV × 2,35, VIT × 200/160, une action par tour. Démence contre Panache (plus consommé) : Démence en tête, DGT du boss +10 % et chaque attaque
+ *     retire des PV max ; Panache en tête, toute l'équipe avance de 50 %, taux CRIT +100 %. Tous les 35 % de PV perdus, Larmes nées pour mourir (ou Farce
+ *     délirante, chargée) tout de suite. Assistance (BattleEvent 60051) : 8 % d'énergie par capacité alliée ; à 100, 4 % des PV max, 15 de robustesse, +66 Panaches ;
+ *     DGT finaux de l'équipe +0,2 % par Panache.
+ */
+const INDULGENCE_IA = "Monster_W5_Gluttony_00_AI.json";
+const INDULGENCE_BE = { vit: 100, assistDgt: 0.04, assistRob: 5 }; // BattleEventConfig 20043 ; BattleEventSkillConfig 6005101 [0,04 ; 15]
+const glutP = (enc, e, cle) => polluxP(enc, e, cle);
+function glutCap(s, e, cle) {
+  const CAP = s.enc.cfg.capacites || {};
+  return (e.d.competences || []).map((id) => CAP[id]).find((x) => x && x.cle === cle);
+}
+function glutEntree(enc, e) {
+  if (!glutP(enc, e, "Skill03").length) return;
+  e.glut = { jeu: null, premiere1: true, premiere2: true, mains: [], perdu: 0, demence: 0, tete: null, charge: 0, energie: 0, insere: false, folie: new Map() };
+  enc.glut = e;
+  for (const cle of e.d.invocations || []) {
+    const d = enc.cfg.ennemis && enc.cfg.ennemis[cle];
+    if (!d) continue;
+    const m = enc.creer({ d, cle }, true);
+    m.partageAvec = e; m.invocateur = e; m.horsPlace = true; m.av = Infinity; m.glutBras = true;
+    e.glut.mains.push(m);
+  }
+  const [g, dr] = e.glut.mains, i = enc.champ.indexOf(e);
+  if (g) enc.champ.splice(i, 0, g);
+  if (dr) enc.champ.push(dr);
+}
+/** OnAllowAction / OnEndBreak du boss : ses mains sortent de Rupture. */
+function glutTour(enc, e) {
+  for (const m of e.glut.mains) if (m.alive && m.broken) { m.broken = false; m.tough = m.toughMax; m.av = Infinity; }
+  for (const m of e.glut.mains) m.av = Infinity;
+}
+const glutRetire = (enc, l) => {
+  for (const x of l) {
+    x.alive = false; x.hp = 0;
+    for (const [k, d] of Object.entries(enc.s.dots)) if (d.ennemi === x) delete enc.s.dots[k];
+  }
+  enc.champ = enc.champ.filter((x) => x.alive);
+  if (l.includes(enc.cible)) enc.cible = null;
+};
+function glutJeu(s, e) {
+  const enc = s.enc, g = e.glut;
+  const live = s.cibles().filter((a) => !a.mem && s.allies.includes(a));
+  if (!live.length) return;
+  const cible = s.cibleBoss(live);
+  const cles = (g.premiere1 ? [0, 1] : [0, 0, 1, 1]).map((i) => Object.keys(enc.cfg.ennemis).find((k) => k.startsWith(`50320${2 + i}301@`) && k.split("@")[1] === e.cle.split("@")[1]));
+  const bonne = Math.floor(s.rand() * cles.length);
+  const tasses = [];
+  cles.forEach((cle, i) => {
+    const d = cle && enc.cfg.ennemis[cle];
+    if (!d) return;
+    const x = enc.creer({ d, cle }, true);
+    x.invocateur = e; x.horsPlace = true; x.av = Infinity; x.priorite = 1; x.tasse = i === bonne ? "bonne" : "mauvaise";
+    x.faibles = new Set([...x.faibles, ...e.faibles]); // InheritSummonerWeakness
+    tasses.push(x);
+  });
+  if (!tasses.length) return;
+  const demi = Math.ceil(tasses.length / 2);
+  enc.champ.unshift(...tasses.slice(0, demi));
+  enc.champ.push(...tasses.slice(demi));
+  g.premiere1 = false;
+  g.jeu = { cible, tasses };
+  cible.parti = true;
+  for (const m of g.mains) { m.intouchable = true; m.inselectable = true; }
+  e.omRetire = true;
+  enc.cible = tasses[0];
+  s.say(`${e.nom} : Jeu de mains ! (${cible.name} caché dans une main sur ${tasses.length})`);
+  if (!s.cibles().some((a) => !a.mem && s.allies.includes(a))) { glutVol(s, e); }
+}
+function glutFinJeu(enc, e) {
+  const g = e.glut, j = g.jeu;
+  if (!j) return;
+  g.jeu = null;
+  j.cible.parti = false;
+  for (const m of g.mains) { m.intouchable = false; m.inselectable = false; }
+  glutRetire(enc, j.tasses.filter((x) => x.alive));
+  e.omRetire = false;
+  if (e.iaEtat) e.iaEtat.vars.AIFlag = 4;
+  enc.cible = null;
+}
+/** Mort et vol à la tire : P1 × ATQ à l'allié caché, puis fin du jeu. */
+function glutVol(s, e) {
+  const j = e.glut.jeu;
+  if (!j) return;
+  const c = glutCap(s, e, "Skill04"), a = j.cible;
+  a.parti = false;
+  if (a.alive) glutFrappe(s, e, c, glutP(s.enc, e, "Skill03")[0], a);
+  glutFinJeu(s.enc, e);
+}
+/** Une attaque avec le multiplicateur donné ; « a » = cible unique imposée. */
+function glutFrappe(s, e, c, mult, a = null) {
+  const g = e.glut, k = g.tete === "demence" ? 1 + glutP(s.enc, e, "PassiveSkill03")[0] : 1;
+  if (a) e.verrou = a;
+  attaqueEnnemie(s, e, { ...c, elem: "quantum", params: [mult * k], mult: undefined, adj: undefined, coups: undefined, texte: a ? "Inflige des DGT quantiques à une cible." : "Inflige des DGT quantiques à toutes les cibles.", cible: a ? "unique" : "tous" });
+  if (g.tete === "demence") for (const x of s.equipe()) if (x.alive && !x.parti) glutFolie(s, e, x, glutP(s.enc, e, "PassiveSkill03")[5]);
+}
+/** Crazy : part des PV max retirée (DirtyHPRatio). */
+function glutFolie(s, e, x, d) {
+  const f = e.glut.folie, v = f.get(x) || { n: 0, max0: x.max };
+  const n = Math.max(0, Math.min(0.95, v.n + d));
+  x.max -= (n - v.n) * v.max0;
+  x.hp = Math.min(x.hp, x.max);
+  if (n > 0) f.set(x, { n, max0: v.max0 }); else f.delete(x);
+}
+/** Coup reçu par une Grande main du destin (serrée), une fois par attaque. */
+function glutTasseTouchee(enc, x) {
+  const e = x.invocateur, j = e.glut && e.glut.jeu;
+  if (!j) return;
+  const cle = `${enc.cleAction()}|${enc.s.nActions || 0}`;
+  if (x.toucheeCle === cle) return;
+  x.toucheeCle = cle;
+  for (const y of j.tasses) y.priorite = y.tasse === "bonne" ? 1 : -1;
+  if (x.tasse === "bonne" && j.cible.alive) enc.s.lose(j.cible, Math.min(glutP(enc, e, "Skill03")[5] * j.cible.max, Math.max(0, j.cible.hp + (j.cible.shield || 0) - 1)));
+  if (!enc.cible || enc.cible.priorite === -1) enc.cible = j.tasses.find((y) => y.alive && y.tasse === "bonne") || enc.cible;
+}
+function glutTasseMorte(enc, x) {
+  const e = x.invocateur, s = enc.s, p = glutP(enc, e, "Skill03");
+  if (!e.glut || !e.glut.jeu) return;
+  if (x.tasse === "bonne") {
+    glutFinJeu(enc, e);
+    gainPanache(s, p[1]);
+    for (const a of s.equipe()) { a.buffs.glutPen = p[3]; a.glutPenV = p[2]; }
+    s.say(`${e.nom} : bonne main détruite (+${p[1]} Panaches, PÉN de RÉS +${Math.round(p[2] * 100)} %)`);
+  } else {
+    s.say(`${e.nom} : mauvaise main détruite`);
+    glutFrappe(s, e, glutCap(s, e, "Skill03"), p[4]);
+  }
+}
+/** Après l'action d'Aha : l'auto-combat désigne la bonne main. */
+function glutAha(s) {
+  const e = s.enc && s.enc.glut, j = e && e.alive && e.glut.jeu;
+  const x = j && j.tasses.find((y) => y.alive && y.tasse === "bonne");
+  if (x) { x.alive = false; x.hp = 0; glutTasseMorte(s.enc, x); }
+}
+function glutRoulette(s, e) {
+  const p = glutP(s.enc, e, "Skill06"), c = glutCap(s, e, "Skill06");
+  const live = s.cibles();
+  if (!live.length) return;
+  const a = s.cibleBoss(live);
+  for (let n = 1, tirs = 0; n < 10 && a.alive; n++) {
+    if (tirs >= p[2] - p[3] || s.rand() < p[4] * n) {
+      s.enc.blesser(e, Math.max(0, Math.min(p[1] * p[6] ** n * e.max, e.hp - 1)), false, true);
+      gainPanache(s, p[5]);
+      s.say(`${e.nom} : Roulette du destin, explosion au tir ${n}`);
+      return;
+    }
+    tirs += 1;
+    glutFrappe(s, e, c, p[0] * p[6] ** n, a);
+  }
+}
+function glutTonTour(s, e) {
+  const p = glutP(s.enc, e, "Skill07"), g = e.glut;
+  const live = s.cibles();
+  if (!live.length) return;
+  const l = g.premiere2 ? [s.cibleBoss(live)] : live;
+  g.premiere2 = false;
+  for (let n = 1, tirs = 0; n < 12 && e.alive && e.phase === 2; n++) {
+    const boum = Math.max(0, Math.min(1, p[4] * n - Math.min(p[7] * (s.panache || 0), p[8]))), perte = p[1] * p[6] ** n;
+    if (boum > 0 && l.some((a) => a.hp <= perte * a.max)) { s.say(`${e.nom} : À ton tour ! (l'équipe passe au tir ${n})`); return; }
+    if (tirs >= p[2] - p[3] || s.rand() < boum) {
+      for (const a of l) { s.lose(a, perte * a.max); if (a.energy !== null && a.energy !== undefined && !a.mem) a.energy = 0; }
+      gainPanache(s, p[5]);
+      s.say(`${e.nom} : À ton tour !, explosion au tir ${n}`);
+      return;
+    }
+    tirs += 1;
+    const avait = e.etatVorace;
+    s.enc.blesser(e, p[0] * p[6] ** n * e.max, false, true);
+    if (!avait && e.etatVorace) return; // Invasion02_Pending : le jeu s'arrête
+  }
+}
+/** Une capacité choisie par l'IA du jeu. */
+function glutJoue(s, e, cle) {
+  const enc = s.enc, g = e.glut;
+  const c = glutCap(s, e, cle.replace(/^(Skill09|Skill10)2$/, "$1"));
+  if (!c) return false;
+  noterRetard(e, c);
+  switch (cle) {
+    case "Skill03": glutJeu(s, e); break;
+    case "Skill04": glutVol(s, e); break;
+    case "Skill06": glutRoulette(s, e); break;
+    case "Skill07": glutTonTour(s, e); break;
+    case "Skill09": case "Skill092": glutDemence(s, e, c.params[2]); glutFrappe(s, e, c, c.params[cle === "Skill092" ? 1 : 0]); break;
+    case "Skill10": case "Skill102": glutLarmes(s, e); break;
+    case "Skill11": glutFarce(s, e); break;
+    default: glutFrappe(s, e, c, c.params[0]);
+  }
+  if (!["Skill03", "Skill06", "Skill07"].includes(cle)) s.say(`${e.nom} : ${c.nom}`);
+  return true;
+}
+function glutLarmes(s, e) {
+  glutDemence(s, e, glutP(s.enc, e, "Skill10")[1]);
+  e.glut.charge = Math.min(2, e.glut.charge + 1); // Charge01 puis Charge02
+}
+function glutFarce(s, e) {
+  const p = glutP(s.enc, e, "Skill11");
+  glutDemence(s, e, p[2]);
+  glutFrappe(s, e, glutCap(s, e, "Skill11"), p[0]);
+  for (const a of s.cibles()) if (!a.mem && a.energy !== null && a.energy !== undefined) a.energy = Math.max(0, a.energy - p[1] * (a.ecost || 100));
+  e.glut.charge = 1;
+}
+function glutDemence(s, e, n) {
+  const g = e.glut;
+  g.demence += n * (g.tete === "panache" ? 1 + glutP(s.enc, e, "Skill10")[3] : 1);
+  glutTete(s, e);
+}
+/** Growth : qui mène, de la Démence ou du Panache (égalité : rien ne change). */
+function glutTete(s, e) {
+  const g = e.glut, P = s.panache || 0, q = glutP(s.enc, e, "PassiveSkill03");
+  if (e.phase < 3 || !e.alive) return;
+  if (!g.tete) { g.tete = P >= g.demence ? "panache" : "demence"; return; } // InitSilentLead : ni avance ni retard
+  if (P > g.demence && g.tete !== "panache") {
+    g.tete = "panache";
+    for (const x of s.equipe()) if (!x.parti) fwd(s, x, q[7]);
+    s.say(`Panache ${Math.round(P)} > Démence ${Math.round(g.demence)} : Comédie (l'équipe avance, taux CRIT +100 %)`);
+  } else if (g.demence > P && g.tete !== "demence") {
+    g.tete = "demence";
+    e.av = Math.max(0, e.av - (q[6] * 10000) / e.spd);
+    s.say(`Démence ${Math.round(g.demence)} > Panache ${Math.round(P)} : ${e.nom} avance`);
+  }
+}
+/** Une capacité alliée vient d'être utilisée : énergie de l'assistance, Folie réduite par l'attaque de l'unité si le Panache mène. */
+function glutCompetence(s, a, ela = false) {
+  const e = s.enc && s.enc.glut;
+  if (!e || !e.alive || e.phase < 3) return;
+  const g = e.glut, q = glutP(s.enc, e, "PassiveSkill03");
+  if (g.tete === "panache") for (const x of [...g.folie.keys()]) glutFolie(s, e, x, -q[8]);
+  g.energie += ela ? q[3] : q[4];
+  if (g.energie < 1 - 1e-9 || g.assiste) return;
+  g.assiste = true;
+  g.energie = 0;
+  s.enc.blesser(e, INDULGENCE_BE.assistDgt * e.max * (1 + q[1] * (s.panache || 0)), false, true);
+  if (e.alive && !e.broken) {
+    e.tough = Math.max(0, e.tough - INDULGENCE_BE.assistRob);
+    if (e.tough <= 0) s.enc.casser(e, null, null);
+  }
+  gainPanache(s, q[2]);
+  g.assiste = false;
+}
+/** Growth, OnHPChange : tous les 35 % de PV max perdus. */
+function glutPerte(e, d) {
+  if (e.phase < 3 || e.glut.insere) return;
+  e.glut.perdu += d / e.max;
+  if (e.glut.perdu >= e.glut.seuil - 1e-9) { e.glut.perdu = 0; e.glut.insere = true; }
+}
+/** À la fin de l'action en cours : capacité insérée. */
+function glutInsere(s, e) {
+  const g = e.glut;
+  if (!g.insere) return;
+  g.insere = false;
+  glutLibere(e);
+  const v = e.iaEtat && e.iaEtat.vars;
+  if (g.charge >= 2) { if (v) v.AIFlag = 4; glutFarce(s, e); } else { if (v) v.AIFlag = g.charge ? 5 : 3; glutLarmes(s, e); }
+  s.say(`${e.nom} : capacité insérée (35 % des PV perdus)`);
+}
+function glutLibere(e) {
+  if (e.broken) { e.broken = false; e.tough = e.toughMax; }
+  e.gel = 0;
+}
+function glutPhase(enc, e) {
+  const s = enc.s, g = e.glut;
+  g.phaseCle = `${enc.cleAction()}|${s.nActions || 0}`;
+  glutFinJeu(enc, e);
+  for (const m of g.mains) { m.broken = false; m.tough = m.toughMax; }
+  if (e.iaEtat) e.iaEtat.vars.AIFlag = 1;
+  e.av = 0;
+  if (e.phase === 2) {
+    const j = { jeton: true, spd: INDULGENCE_BE.vit, av: 10000 / INDULGENCE_BE.vit, actif: () => e.alive && e.phase === 2 };
+    j.agir = () => {
+      for (const x of enc.vivants()) glutLibere(x);
+      s.say("Instant d'indulgence : Amuse-bouche divin");
+      glutFrappe(s, e, glutCap(s, e, "Skill08"), glutP(enc, e, "Skill08")[0]);
+    };
+    g.instant = j;
+    (enc.jetons ||= []).push(j);
+  } else if (e.phase === 3) {
+    enc.jetons = (enc.jetons || []).filter((j) => j !== g.instant);
+    glutRetire(enc, g.mains);
+    g.mains = [];
+    e.etatVorace = false;
+    e.vorace = null;
+    const p4 = glutP(enc, e, "PassiveSkill04");
+    changerVit(e, ((p4[5] || 200) / (p4[8] || 160) - 1) * e.vitBase);
+    g.seuil = p4[0] || 0.35;
+    e.omRetire = true; // WaveTransition retire OneMorePerTurn
+    g.demence = glutP(enc, e, "Skill10")[0];
+    glutTete(s, e);
+  }
+}
 const GUIDE_IA = "Monster_W4_Pollux_00_IF_AI.json";
 const robProtegee = (e) => !!((e.chev && e.chev.protege) || (e.px && e.px.protege) || ((e.aurora || e.pam) && auroraRob(e)));
 const polluxP = (enc, e, cle) => {
@@ -14857,6 +15190,7 @@ function savonApres(s, u) {
 
 function facteurEnnemi(enc, e) {
   let f = (enc.cfg.facteur || 1) * (1 + 0.5 * (enc.mayhem || 0)); // Chaos en milieu de partie (Arbitrage)
+  if (enc.glut && enc.glut.phase === 3) f *= 1 + glutP(enc, enc.glut, "PassiveSkill03")[1] * (enc.s.panache || 0); // Assistance : DGT finaux par Panache
   if (enc.cfg.inebranlable && estBoss(e) && !e.broken) f *= 0.5; // MCommon_SuperArmor_IF : AllDamageReduce 0,5 ; en Rupture, voir vulnRencontre
   { const px = e.px || (e.partageAvec && e.partageAvec.px); if (px && px.reduc && !(px.guide && e !== px.boss)) f *= 1 - px.reduc;
     if (px && px.guide && e !== px.boss && enc.cfg.inebranlable && !px.boss.broken) f *= 0.5; } // MinionsSuperArmor (SkillEX01[0])
@@ -15005,6 +15339,7 @@ function tourEnnemi0(s, e, CAP) {
     else if (e.partageAvec && e.partageAvec.px && e.partageAvec.px.guide) { e.broken = false; guideFaibles(s.enc, e.partageAvec); }
   }
   if (e.mde) maitresseTour(enc, e);
+  if (e.glut) glutTour(enc, e);
   if (e.gel > 0) {
     e.gel = 0;
     if (e.gelDgt) enc.blesser(e, e.gelDgt.v);
@@ -15466,6 +15801,7 @@ function iaDuJeu(s, e, CAP) {
   etatsIAPhase(e);
   const r = prochaineIA(base, e.iaEtat, ctx);
   if (e.iaEtat.mods.delete("OneMore")) e.oneMoreAjout = true;
+  if (r && r.cle && e.glut && glutJoue(s, e, r.cle)) return true;
   if (r && r.cle) {
     etatsIAApresCompetence(e, r.cle);
     regardApres(s, e, r.cle, CAP);
@@ -16308,12 +16644,14 @@ function runRencontre(s, CAP, limiteAV) {
     } else if (u === s.aha) {
       s.acteur = u;
       ahaInstant(s);
+      glutAha(s);
       s.acteur = null;
       if (u.av <= 0) u.av = 10000 / u.spd;
       s.ultsPrets(); // comme après toute action
-    } else { s.tourAllie(u); s.ultsPrets(); if (u.antinomie) antinomieFin(s, u); }
+    } else { s.tourAllie(u); glutCompetence(s, u); s.ultsPrets(); if (u.antinomie) antinomieFin(s, u); }
     for (const a of s.allies) if (a.antinomie) antinomieCout(s, a);
     for (const x of enc.champ) if (x.px && x.alive && x.px.brise) guideBrise(s, x);
+    if (enc.glut && enc.glut.alive) glutInsere(s, enc.glut);
     if (u.savon) savonApres(s, u);
     pamApres(s);
     for (const x of enc.champ) if (x.px && x.alive && x.px.pret && !x.broken) polluxCharge(s, x);

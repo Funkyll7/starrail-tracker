@@ -285,4 +285,16 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const texte = j[0].join("\n");
   verif(/domination invoque Brasier/.test(texte) && /domination invoque Glace/.test(texte), "Maîtresse de la domination : deux élites invoquées en phase 1");
 }
+{
+  // Roi de l'Arbitrage 12 (Crâne divin de l'indulgence) : jeu de mains, roulette, Désir primitif dévorant, phase 3.
+  const st = { hp: 9000, atk: 9000, df: 1800, spd: 160, cr: 1, cd: 2.5, dmg: 1, brk: 0, err: 0, heal: 0, ehr: 0.4, elation: 0, batk: 700, bdef: 500, bhp: 1200, effets: [], eidolon: 0 };
+  const o = D("arbitrage").find((x) => x.id === 12), part = moitiesDe("arbitrage", o, o.niveaux.find((x) => x.boss), "normal")[0];
+  const DATAR = { ennemis: D("ennemis"), capacites: D("capacites"), calage: { facteurDegats: 3, parMode: {} }, corruption: D("corruption"), boss: D("boss"), ia: D("ia") };
+  const j = []; journaliser(j);
+  const r = simulerMoitie(["ellen", "astrayao", "robin", "luocha"].map((k) => ({ kit: k, id: k, st: { ...st } })), "arbitrage", part.niv, part.moitie, DATAR, 1, 1);
+  journaliser(null);
+  const texte = j[0].join("\n");
+  for (const m of ["Jeu de mains !", "Roulette du destin", "la Voracité le relève|Corrosion de la Voracité niv. du boss", "indulgence : phase 3"]) verif(new RegExp(m).test(texte), `Roi 12 : ${m}`);
+  verif(Number.isFinite(r.victoire), "Roi 12 : résultat fini");
+}
 if (ko) process.exit(1);

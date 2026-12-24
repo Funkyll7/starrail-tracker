@@ -1,12 +1,9 @@
 {
  "_note": "Mécaniques propres aux boss, avec la source de chaque valeur. « jeu » = paramètres de la capacité dans les fichiers du jeu (le sens est déduit du texte), « wiki » = wiki HSR, « guide » = guides 4.6 / 4.7. Chaque boss : « simule » (oui / partiel / non) et « aRelever » (valeurs à lire en jeu dans le statut, appui long sur l'ennemi en combat).",
  "Yabuli, sang de la déchéance divine": {
-  "pvPhase2": {
-   "v": 2,
-   "source": "Config/ConfigCharacter/Monster/Monster_W5_Fallen_00_Config.json PhaseList[1].PhaseMaxHPRatio = PassiveSkill01[5] = 2 (MonsterSkillConfig 503401005) ; le wiki disait déjà +100 %."
-  },
   "barriere": {
-   "seuil": 0.7, "plancher": 0.3,
+   "seuil": 0.7,
+   "plancher": 0.3,
    "pool": 0.65,
    "reducHorsAllegresse": 0.75,
    "pertePv": 0.35,
@@ -17,7 +14,9 @@
    "phase2": {
     "vitDeseq": 40,
     "deseqBase": 0.025,
-    "deseqParCharge": 0.05, "vitPlus": 0.5, "retard": 1,
+    "deseqParCharge": 0.05,
+    "vitPlus": 0.5,
+    "retard": 1,
     "pertePv": 0.35
    },
    "rupture": true,
@@ -28,7 +27,14 @@
    "Réglé : MCommon_Monster_Floating_DamageReduceController (PassiveSkill04) n'est posé que par Monster_W5_Fallen_00_Main, réservé à la variante d'histoire 5034011 (CustomValueTags « Main ») : absent du Chaos et de l'Arbitrage",
    "VIT de Lysisgénèse et nombre de Germes par action (2 en phases 1 et 2 d'après SummonMonster)",
    "Mise à jour de ChargeRatioSum dans les cas intermédiaires de Déséquilibre homéostasique"
-  ]
+  ],
+  "variantes": {
+   "503401002": {
+    "barriere": {
+     "pool": 0.95
+    }
+   }
+  }
  },
  "Personnel bananacadémique de la Forêt des merveilles": {
   "pvPartages": {
@@ -165,7 +171,14 @@
   },
   "seules": [
    "Paysage magistral : Murata dévorant le ciel"
-  ]
+  ],
+  "variantes": {
+   "501403002": {
+    "peinture": {
+     "pvMurata": 0.07
+    }
+   }
+  }
  },
  "Mukhtar guerrier borissien Hoolay": {
   "simule": "oui (Folie lunaire, Colère, meute)",
@@ -247,14 +260,6 @@
    "VIT de « Que le spectacle commence » et d'« Entrée en scène »",
    "Bénédiction du Roi que tu choisis en général"
   ],
-  "pvPhases": {
-   "v": [
-    1,
-    1,
-    1.9
-   ],
-   "source": "namu.wiki (Arbitrage 4.7, Échec et mat) : P1 16 768 365, P2 16 768 365, P3 31 859 894 (= 1,9 × P1 ; Désespérance : 86 546 400 / 86 546 400 / 164 438 160) ; le 1,9 est aussi un paramètre d'« Incarnation aux trois visages »."
-  },
   "pvVorace": {
    "v": 0.4,
    "source": "namu.wiki : « Gluttony HP +6 707 346 » (Désespérance +34 618 560), soit 40 % des PV de la phase 1 : barre de la Corrosion de la Voracité."
@@ -328,9 +333,28 @@
     "vit": 110,
     "pv80": 13321,
     "retard": 0.6,
-    "normale": { "part": 4, "rob": 30, "panache": 5 },
-    "renforcee": { "reels": 0.015, "part": 3, "rob": 300 },
-    "delais": { "1": [1.2, 0.6], "2": [1.2, 0.3, 0.6, 0.9] },
+    "normale": {
+     "part": 4,
+     "rob": 30,
+     "panache": 5
+    },
+    "renforcee": {
+     "reels": 0.015,
+     "part": 3,
+     "rob": 300
+    },
+    "delais": {
+     "1": [
+      1.2,
+      0.6
+     ],
+     "2": [
+      1.2,
+      0.3,
+      0.6,
+      0.9
+     ]
+    },
     "source": "jeu (Ombre) : BattleEventConfig 20058, Avatar_W5_PamPart Skill01 / Skill11, BattleEventAbility_W5_Pam_SummonMonster_IF et _Phase02_IF, PassiveSkill03 ; HardLevelGroup 1 niveau 80 : HPRatio 148,01."
    },
    "source": "wiki Fandom (The Long-Suffering Conductor) : Lavage vapeur DGT infligés +30 %, 2 / 4 cumuls d'Antibactérien à −44 % / −22 % de DGT subis chacun en phase 1 / 2, sortie = 10 % des PV max ; Pommy allié : 80 charges (1 par Panache gagné) → ATQ renforcée qui retire 1 cumul. Jeu : Purge / Savon / Nettoyage donnent 3 / 2 / 8 Panaches (Skill02[1], Skill04[4], Skill06[1])."
@@ -344,7 +368,9 @@
   "simule": "oui (valeurs du jeu : Monster_W2_Argenti_00_Ability_IF / _IFEX, IA Monster_W2_Argenti_00_AI_IF ; voir « non simulé » ci-dessous)",
   "mecanique": "Postures (Fureur chevaleresque : DGT subis −, 4 statues de la Lance → Protection ; Moisson dorée : DGT et VIT + ; Médaille d'élégance : non sélectionnable jusqu'à ce que les statues tombent, puis Destin inéluctable). Égide stellaire : par autre ennemi vivant, DGT subis −5 % et DGT infligés +3 % (SkillEX04 [0,05, 0,03] ; ordre lu dans le modèle EnemyCount_AddModifier du fichier IFEX de Kafka, identique à celui du texte de la compétence).",
   "chevalier": {
-   "partage": {"actif": false, "pourquoiInactif": "WMMonster_W2_Argenti_00_IF_DamageSplit_Boss est défini mais jamais posé : ni son nom ni son hash (-1157964422) n'apparaissent ailleurs dans Config ou ExcelOutput, et aucun texte du jeu ne parle de partage. Le joueur l'avait constaté (les DoT ne passent pas par les statues). Sans lui, les PV du boss avant Rupture suivent la vidéo.",
+   "partage": {
+    "actif": false,
+    "pourquoiInactif": "WMMonster_W2_Argenti_00_IF_DamageSplit_Boss est défini mais jamais posé : ni son nom ni son hash (-1157964422) n'apparaissent ailleurs dans Config ou ExcelOutput, et aucun texte du jeu ne parle de partage. Le joueur l'avait constaté (les DoT ne passent pas par les statues). Sans lui, les PV du boss avant Rupture suivent la vidéo.",
     "cible": 0.2,
     "boss": 0.8,
     "source": "jeu : WMMonster_W2_Argenti_00_IF_DamageSplit_Ohters (OnBeforeBeingHitAll, HitDamageSplit SelfSplitRatio 0,2 / TargetSplitRatio 0,8 vers le Chevalier), retiré à la Rupture de la cible (OnBeingBreak), rétabli par DamageSplit_Boss à OnListenEndBreak. La part transférée est calculée avec la RÉS, les réductions et l'état de Rupture du Chevalier : le partage précède le calcul (OnBeforeBeingHitAll, garde ByIsSplitDamage), comme pour Fu Xuan, dont le guide KeqingMains dit que le partage a lieu avant DÉF et réductions, puis se calcule avec les défenses du receveur (la RÉS n'y est pas citée nommément : déduction).",
@@ -426,19 +452,47 @@
     },
     "source": "jeu : Argenti_SummonAllMonsters (ordre d'invocation 01, 02, 04, 03 ; deux tirages à 50 % : 01 / 02 / 04 / 03 = indices 2 / 3 / 0 / 1 ou 3 / 2 / 1 / 0 des paramètres de la compétence), Monster_W2_Argenti_00_IF_Sword01-04 (faiblesses, RÉS −0,2) posées par Skill11 et Skill13 seulement ; Skill15 donne à chaque statue du Bouclier la faiblesse de sa cible."
    },
-   "lanceMort": {"base": [0.2, 30], "ame": [0.4, 60], "source": "jeu : Monster_W2_ArgentiTotem_00_IF_SkillP01_Phase01 (302103202 Amour du destin fatal [0,2, 30, 0,4, 60]) : DamageByAttackProperty @AllTeammate, FormulaType ByMaxHP (PV max de la Lance), StanceValue 30 / 60 (Âme libérée), physique. Rupture éventuelle attribuée au dernier attaquant : approche."}, "balayage": {
+   "lanceMort": {
+    "base": [
+     0.2,
+     30
+    ],
+    "ame": [
+     0.4,
+     60
+    ],
+    "source": "jeu : Monster_W2_ArgentiTotem_00_IF_SkillP01_Phase01 (302103202 Amour du destin fatal [0,2, 30, 0,4, 60]) : DamageByAttackProperty @AllTeammate, FormulaType ByMaxHP (PV max de la Lance), StanceValue 30 / 60 (Âme libérée), physique. Rupture éventuelle attribuée au dernier attaquant : approche."
+   },
+   "balayage": {
     "coups": 4,
     "diviseur": 16,
     "source": "jeu : Skill14_IF_Phase02 : 4 passages sur toute l'équipe, DamagePercentage = Skill14[0] (10) / 16 par frappe, soit 250 % d'ATQ par allié. Énergie : SPHitRatio 0,0625 (1 / 16) par frappe × SPHitBase 40, soit 10 par allié."
    },
-   "ames": {"phase1": 1, "phase2": 4, "dgt": 0.05, "source": "jeu : MMonster_W2_Argenti_IF_EX_PowerController (IFEX) : AllPowerFlag +1 au début, +3 en phase 2 ; Skill17 Âme libérée [0,05, 0,1] = MDF_LightPowerUp / MDF_DamageAddedRatio (Config_IF, ReadInfo) : statue renforcée tuée → DGT de toute l'équipe +5 %, cumulable."}, "diademe": {"base": 0.15, "ame": 0.25, "source": "jeu : ArgentiTotem_02 Skill01 [0,15, 0,25] × PV max de la statue."}, "destin": {
+   "ames": {
+    "phase1": 1,
+    "phase2": 4,
+    "dgt": 0.05,
+    "source": "jeu : MMonster_W2_Argenti_IF_EX_PowerController (IFEX) : AllPowerFlag +1 au début, +3 en phase 2 ; Skill17 Âme libérée [0,05, 0,1] = MDF_LightPowerUp / MDF_DamageAddedRatio (Config_IF, ReadInfo) : statue renforcée tuée → DGT de toute l'équipe +5 %, cumulable."
+   },
+   "diademe": {
+    "base": 0.15,
+    "ame": 0.25,
+    "source": "jeu : ArgentiTotem_02 Skill01 [0,15, 0,25] × PV max de la statue."
+   },
+   "destin": {
     "base": 3.2,
     "parCouronne": 1,
     "source": "jeu : Skill10 Destin inéluctable [3,2, 1] : 320 % d'ATQ à toute l'équipe + 100 % par cumul de Couronne de lauriers (posé au Chevalier par chaque statue de l'Honneur à son tour)."
    },
    "ia": "Monster_W2_Argenti_00_AI_IF.json (tableau lu fichier par fichier : AIFlag / SAIFlag, OneMore ; Rupture : AIFlag = 1 et SAIFlag 2 ↔ 1 ; changement de phase : AIFlag = 1, SAIFlag = 3 ; SkillP02 [0,2] : première action à 20 % de la jauge)",
    "premiereAction": 0.2,
-   "nonSimule": ["bonus de DGT du Chevalier quand il récupère des Âmes libérées (Skill16 [0,08], 1 tour) et des statues renforcées (+10 %)", "bonus de DÉF de la Protection (valeur absente des fichiers)", "bouclier de 10 % des PV max donné à l'équipe du JOUEUR (@AllLightTeam) pendant 2 tours par une statue du Bouclier vaincue (Imitation de désir insatiable)", "effet du bouclier des statues sur leur robustesse (SetResilience, sens non établi)", "BonusATQ d'AttackState"]
+   "nonSimule": [
+    "bonus de DGT du Chevalier quand il récupère des Âmes libérées (Skill16 [0,08], 1 tour) et des statues renforcées (+10 %)",
+    "bonus de DÉF de la Protection (valeur absente des fichiers)",
+    "bouclier de 10 % des PV max donné à l'équipe du JOUEUR (@AllLightTeam) pendant 2 tours par une statue du Bouclier vaincue (Imitation de désir insatiable)",
+    "effet du bouclier des statues sur leur robustesse (SetResilience, sens non établi)",
+    "BonusATQ d'AttackState"
+   ]
   },
   "aRelever": [
    "Réduction de DGT de Fureur chevaleresque",

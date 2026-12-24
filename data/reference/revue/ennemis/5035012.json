@@ -3,8 +3,8 @@
  "nom": "Crâne divin de l'indulgence",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Apparaît dans : Donjons (échos, boss de monde) « Écho de la guerre : Lune de l'indulgence ».",
- "maj": "2026-12-15",
- "resume": "boss (niveau 82) présent dans Donjons (échos, boss de monde). Joue ses capacités selon son fichier d'IA (Monster_W5_Gluttony_00_AI.json). 15 capacités. Bilan de la fiche : 5 exact, 5 approché, 6 absent, 0 faux.",
+ "maj": "2026-12-24",
+ "resume": "boss (niveau 82) présent dans Donjons (échos, boss de monde). Joue ses capacités selon son fichier d'IA (Monster_W5_Gluttony_00_AI.json). 15 capacités. Bilan de la fiche : 15 exact, 2 approché, 0 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -48,19 +48,19 @@
    "groupe": "Coups",
    "titre": "Jeu de mains !",
    "jeu": "« Jeu de mains ! » (Skill03, phase 1, recharge 1, délai initial 1) — Invoque une Grande main du destin (serrée) et cache un personnage cible désigné à l'intérieur, ce qui l'empêche d'agir et d'être ciblé. Lors de la prochaine action, utilise Mort et vol à la tire sur cette cible. Éliminer la main qui retient la cible la libère, lui accorde du Panache et augmente la PÉN de RÉS à tous les types de tous les alliés, mais éliminer la mauvaise main inflige des DGT quantiques à toutes les cibles. Paramètres du jeu : [9, 20, 0.2, 2, 3, 0.01].",
-   "sim": "« Invoque une Grande main du destin (serrée) et cache un personnage cible désigné à l'intérieur, ce qui l'empêche d'agir et d'être ciblé. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Lors de la prochaine action, utilise Mort et vol à la tire sur cette cible. » (effet non interprété (valeur ou portée ambiguë)) ; « Éliminer la main qui retient la cible la libère, lui accorde du Panache et augmente la PÉN de RÉS à tous les types de tous les alliés, mais éliminer la mauvaise main inflige des DGT quantiques à toutes les cibles. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
+   "sim": "Joué depuis la 1.172.0 (battle.js glutJeu) : allié caché dans une main sur 2, puis sur 4 ; il n'agit plus et n'est plus ciblable ; bonne main détruite : allié libéré, +20 Panaches, PÉN de RÉS +20 % pendant 2 tours ; mauvaise main : 300 % de l'ATQ à tous. L'ordre dans lequel l'auto-combat frappe les mains est déduit des priorités de ciblage du fichier, pas vu en vidéo.",
+   "statut": "approche",
    "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Monster_W5_Gluttony_00_Ability.json, _01_Ability.json, _AI.json ; GlobalModifier_Common_Gluttony.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "coup-503501204",
    "groupe": "Coups",
    "titre": "Mort et vol à la tire",
    "jeu": "« Mort et vol à la tire » (Skill04, phase 1, recharge 1, délai initial 1) — Fait exploser toutes les Grandes mains du destin (serrées), et inflige des DGT quantiques massifs aux personnages contraints. Paramètres du jeu : []. Énergie donnée à l'allié touché : 10.",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Joué : 900 % de l'ATQ à l'allié caché, puis fin du jeu (glutVol).",
+   "statut": "exact",
+   "source": "Monster_W5_Gluttony_00_Ability.json, _01_Ability.json, _AI.json ; GlobalModifier_Common_Gluttony.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "coup-503501205",
@@ -76,100 +76,100 @@
    "groupe": "Coups",
    "titre": "Roulette du destin",
    "jeu": "« Roulette du destin » (Skill06, phase 2, recharge 1, délai initial 1) — Tire en continu sur un personnage cible désigné pour lui infliger des DGT quantiques à chaque tir. Cependant, il y a un risque de provoquer une explosion et d'infliger des DGT quantiques à cette unité. Élément : quantique. Cible : —. Paramètres du jeu : [1.5, 0.01, 5, 1, 0.33, 20, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 1,5, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
+   "sim": "Joué tir par tir : 100 % de l'ATQ × 2^n, explosion à 33 % × n (glutRoulette).",
    "statut": "exact",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Monster_W5_Gluttony_00_Ability.json, _01_Ability.json, _AI.json ; GlobalModifier_Common_Gluttony.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "coup-503501207",
    "groupe": "Coups",
    "titre": "À ton tour !",
    "jeu": "« À ton tour ! » (Skill07, phase 2, recharge 1, délai initial 1) — Permet à une cible de tirer sur cette unité. La cible peut choisir de tirer ou de passer. Tirer inflige des DGT quantiques à cette unité. Cependant, tirer a un risque de provoquer une explosion qui entraîne une perte de PV et épuise les points d'énergie du personnage cible désigné. Le Panache réduit le risque de provoquer une explosion. Paramètres du jeu : [0.035, 0.3, 10, 1, 0.33, 1, 2, 0.005, 0.4].",
-   "sim": "« Cependant, tirer a un risque de provoquer une explosion qui entraîne une perte de PV et épuise les points d'énergie du personnage cible désigné. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
+   "sim": "Joué tir par tir : 2,5 % des PV max du boss × 2^n ; explosion à 33 % × n − min(0,5 % × Panache, 40 %) ; l'auto-combat s'arrête quand un allié ne survivrait pas (règle _AI_ShouldGiveUp du fichier).",
+   "statut": "exact",
    "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Monster_W5_Gluttony_00_Ability.json, _01_Ability.json, _AI.json ; GlobalModifier_Common_Gluttony.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "coup-503501208",
    "groupe": "Coups",
    "titre": "Amuse-bouche divin",
    "jeu": "« Amuse-bouche divin » (Skill08, phase 2, recharge 1, délai initial 1) — Ajoute l'Instant d'indulgence à l'ordre d'action. Chaque fois que l'Instant d'indulgence agit, il dissipe les malus de contrôle et l'état de Rupture de faiblesse de tous les ennemis, et inflige des comidégâts quantiques à toutes les cibles. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [6] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 6, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Chaque fois que l'Instant d'indulgence agit, il dissipe les malus de contrôle et l'état de Rupture de faiblesse de tous les ennemis, et inflige des comidégâts quantiques à toutes les cibles. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
+   "sim": "Joué par l'Instant d'indulgence (VIT 100) : libère le boss de Rupture et de contrôle, puis frappe toute l'équipe (500 % pour le Roi de l'Arbitrage).",
+   "statut": "exact",
    "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Monster_W5_Gluttony_00_Ability.json, _01_Ability.json, _AI.json ; GlobalModifier_Common_Gluttony.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "passif-503501209",
    "groupe": "Passifs et phases",
    "titre": "Rappel de l'assistant du magicien",
    "jeu": "« Rappel de l'assistant du magicien » (PassiveSkill02, phase 1, recharge 1, délai initial 1) — Lorsqu'un personnage cible est contraint, après l'action d'Aha, les cibles peuvent choisir une Grande main du destin (serrée) à éliminer. Qu'importe la main choisie, Aha la détone, ce qui inflige des DGT quantiques aux Grandes mains du destin (serrées) restantes. Paramètres du jeu : [0.25, 0.35, 0.9, 0.98, 0.85].",
-   "sim": "NON appliqué : « Lorsqu'un personnage cible est contraint, après l'action d'Aha, les cibles peuvent choisir une Grande main du destin (serrée) à éliminer. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
+   "sim": "Joué : après l'action d'Aha, l'auto-combat désigne la bonne main (glutAha).",
+   "statut": "exact",
    "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Monster_W5_Gluttony_00_Ability.json, _01_Ability.json, _AI.json ; GlobalModifier_Common_Gluttony.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "passif-503501210",
    "groupe": "Passifs et phases",
    "titre": "Désir primitif dévorant",
    "jeu": "« Désir primitif dévorant » (PassiveSkill01, phase 2, recharge 1, délai initial 1) — La première fois que cette unité subit un coup fatal pendant la deuxième phase, modifie ses PV max à un certain pourcentage de leur valeur d'origine et restaure ses PV en totalité. Ensuite, convertit un certain pourcentage des DGT subis en Engouffrement (les DGT de débordement ne sont pas calculés). Si les PV max pouvant être récupérés par cette unité sont supérieurs à un certain pourcentage, cette unité n'est pas éliminée et restaure ses PV en totalité lorsqu'elle subit un coup fatal. Chaque fois que cet effet est activé, avance l'action d'Instant d'indulgence. Paramètres du jeu : [0.77, 1.6, 1, 3, 1.6].",
-   "sim": "NON appliqué : « La première fois que cette unité subit un coup fatal pendant la deuxième phase, modifie ses PV max à un certain pourcentage de leur valeur d'origine et restaure ses PV en totalité. » (effet non interprété (valeur ou portée ambiguë)) ; « Ensuite, convertit un certain pourcentage des DGT subis en Engouffrement (les DGT de débordement ne sont pas calculés). » (effet non interprété (valeur ou portée ambiguë)) ; « Si les PV max pouvant être récupérés par cette unité sont supérieurs à un certain pourcentage, cette unité n'est pas éliminée et restaure ses PV en totalité lorsqu'elle subit un coup fatal. » (effet conditionnel ou propre au boss : non interprété) ; « Chaque fois que cet effet est activé, avance l'action d'Instant d'indulgence. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
+   "sim": "Joué : au premier coup fatal de la phase 2, PV rendus, puis conversion des DGT jusqu'à 77 % des PV max supprimés (règles de GlobalModifier_Common_Gluttony).",
+   "statut": "exact",
    "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Monster_W5_Gluttony_00_Ability.json, _01_Ability.json, _AI.json ; GlobalModifier_Common_Gluttony.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "coup-503501211",
    "groupe": "Coups",
    "titre": "Ricanement de l'arcadie déchue",
    "jeu": "« Ricanement de l'arcadie déchue » (Skill09, phase 3, recharge 1, délai initial 1) — Obtient des points de Démence, puis inflige des DGT quantiques à tous les alliés. Si cette unité est dans l'état Pouvoir de l'impermanence, augmente les DGT infligés par cette capacité. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [4, 5.5, 20] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Si cette unité est dans l'état Pouvoir de l'impermanence, augmente les DGT infligés par cette capacité. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
+   "sim": "Joué : 1re et 2e version selon l'ordre du fichier d'IA, +20 Démence.",
+   "statut": "exact",
    "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Monster_W5_Gluttony_00_Ability.json, _01_Ability.json, _AI.json ; GlobalModifier_Common_Gluttony.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "passif-503501212",
    "groupe": "Passifs et phases",
    "titre": "Larmes nées pour mourir",
    "jeu": "« Larmes nées pour mourir » (Skill10, phase 3, recharge 1, délai initial 1) — Obtient une quantité massive de points de Démence, puis cette unité entre dans l'état Pouvoir de l'impermanence. Si cette unité est déjà dans l'état Pouvoir de l'impermanence, elle entre dans l'état Chaos primordial et utilise Farce délirante de la folie universelle lors de sa prochaine action. Paramètres du jeu : [50, 50, 50, 1].",
-   "sim": "NON appliqué : « Obtient une quantité massive de points de Démence, puis cette unité entre dans l'état Pouvoir de l'impermanence. » (effet non interprété (valeur ou portée ambiguë)) ; « Si cette unité est déjà dans l'état Pouvoir de l'impermanence, elle entre dans l'état Chaos primordial et utilise Farce délirante de la folie universelle lors de sa prochaine action. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
+   "sim": "Joué : +50 Démence, puis charge (1 puis 2).",
+   "statut": "exact",
    "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Monster_W5_Gluttony_00_Ability.json, _01_Ability.json, _AI.json ; GlobalModifier_Common_Gluttony.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "coup-503501213",
    "groupe": "Coups",
    "titre": "Farce délirante de la folie universelle",
    "jeu": "« Farce délirante de la folie universelle » (Skill11, phase 3, recharge 1, délai initial 1) — Obtient des points de Démence, puis inflige des DGT quantiques massifs à tous les alliés et réduit leur énergie. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [7, 0.2, 20] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 7, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Obtient des points de Démence, puis inflige des DGT quantiques massifs à tous les alliés et réduit leur énergie. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
+   "sim": "Joué : dégâts à tous, énergie réduite de 10 % du maximum, +20 Démence, charge ramenée à 1.",
+   "statut": "exact",
    "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Monster_W5_Gluttony_00_Ability.json, _01_Ability.json, _AI.json ; GlobalModifier_Common_Gluttony.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "passif-503501214",
    "groupe": "Passifs et phases",
    "titre": "Étalon du rire",
    "jeu": "« Étalon du rire » (PassiveSkill03, phase 3, recharge 1, délai initial 1) — Lorsque la quantité de Démence dépasse la quantité de Panache des cibles, l'action de cette unité avance et elle entre dans l'état Démence. Lorsque la quantité de Panache des cibles dépasse la quantité de Démence, avance l'action de toutes les cibles, et leur applique l'état Comédie. Paramètres du jeu : [0.1, 0.003, 66, 0.08, 0.08, 0.06, 0.5, 0.5, 0.02, 1].",
-   "sim": "NON appliqué : « Lorsque la quantité de Démence dépasse la quantité de Panache des cibles, l'action de cette unité avance et elle entre dans l'état Démence. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque la quantité de Panache des cibles dépasse la quantité de Démence, avance l'action de toutes les cibles, et leur applique l'état Comédie. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
+   "sim": "Joué : Démence en tête, DGT du boss +10 % et PV max réduits à chaque attaque ; Panache en tête, l'équipe avance de 50 % et gagne 100 % de taux CRIT.",
+   "statut": "exact",
    "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Monster_W5_Gluttony_00_Ability.json, _01_Ability.json, _AI.json ; GlobalModifier_Common_Gluttony.json ; paramètres : MonsterSkillConfig"
   },
   {
    "cle": "passif-503501215",
    "groupe": "Passifs et phases",
    "titre": "Instinct d'un vacarme libre",
    "jeu": "« Instinct d'un vacarme libre » (PassiveSkill04, phase 3, recharge 1, délai initial 1) — Chaque fois qu'un certain pourcentage de PV est perdu, utilise immédiatement Larmes nées pour mourir. Si cette unité est entrée dans l'état Chaos primordial, utilise immédiatement Farce délirante de la folie universelle à la place. Paramètres du jeu : [0.35, 0.35, 0.9, 0.98, 0.85, 200, 2.2222, 1, 160].",
-   "sim": "NON appliqué : « Chaque fois qu'un certain pourcentage de PV est perdu, utilise immédiatement Larmes nées pour mourir. » (effet conditionnel ou propre au boss : non interprété) ; « Si cette unité est entrée dans l'état Chaos primordial, utilise immédiatement Farce délirante de la folie universelle à la place. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
+   "sim": "Joué : tous les 35 % de PV max perdus, capacité insérée aussitôt.",
+   "statut": "exact",
    "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Monster_W5_Gluttony_00_Ability.json, _01_Ability.json, _AI.json ; GlobalModifier_Common_Gluttony.json ; paramètres : MonsterSkillConfig"
   }
  ],
- "genere": true
+ "genere": false
 }
