@@ -2459,6 +2459,13 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - **Mesure** (`reels.mjs`, 100 combats, F = 1) : Fiction Hysilens / Kafka / Cygne noir / Aventurine 27 537 pour 29 680 (27 305 avant) ; Achéron / Jiaoqiu / Welt / Robin 25 356 (22 954-26 829) pour 27 320 (25 173 avant) ; Arbitrage III gagné à 61 % (46 % avant) ; les autres références inchangées.
 - **Non trouvé** : l'énergie de départ à 50 % n'est ni dans les fichiers, ni confirmée sur le web ; vidéo du joueur trop petite pour lire les jauges.
 
+### 1.174.0 — Gel des personnages et insensibilité aux états
+- **Gel** : `s.g.gel` était noté mais jamais lu en rencontre. `poserGel` pose l'état sur l'ennemi visé (RÉS aux effets × RÉS propre au contrôle), inflige les DGT de glace à son tour, puis le tour est perdu. Gepard (E2 compris), March 7th (chaque ennemi touché), Yanqing, Micha (cible de chaque frappe), Jingliu (technique, tous).
+- **DoT** : Brûlure, Choc et Faille du vent refusés aux ennemis insensibles (`DebuffResist` = 1 : Engeances, Marcheur de l'ombre de l'Incinération…).
+- **Louve d'argent Niv. 999** : les 20 % de DGT réels du Butin vont à l'ennemi qui a le plus de PV.
+- **Étoile stellaire** : deux lignes HoYoLAB du même étage (normale, `is_tierce`) s'écrasaient ; `fusionnerEtoiles` les réunit, l'id du nœud supplémentaire est ramené au dernier étage, la 4e étoile est aussi lue en tête de réponse ou déduite de l'objectif spécial, et reste après un nouvel import. Réglable à la main. `jeuLu` : trace courte de la réponse dans l'export.
+- **Mesure** (`reels.mjs`, 60 combats) : toutes les références du joueur inchangées (aucune ne contient ces personnages).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

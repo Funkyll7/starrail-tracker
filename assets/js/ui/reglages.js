@@ -23,17 +23,20 @@ export async function importerEtoilesJeu(nuage, compte) {
   const bilan = [], erreurs = [];
   let total = 0;
   for (const mode of ["chaos", "fiction", "ombre", "arbitrage"]) {
-    let n = 0, et = 0;
+    let n = 0, et = 0, st = 0;
     for (const ancien of [false, true]) {
       try {
         const r = await nuage.hoyolab({ action: "lire", quoi: mode, ancien });
         const entrees = etoilesDepuisHoyolab(mode, r.data, saisons[mode]);
+        // Trace courte de la réponse (sans aucun identifiant) : permet de voir dans un export pourquoi une étoile manque.
+        if (!ancien && r.data) (compte.data.jeuLu ||= {})[mode] = { extra: r.data.extra_star_num ?? null, etages: (r.data.all_floor_detail || []).slice(0, 3)
+          .map((f) => ({ id: f.maze_id, etoiles: f.star_num, extra: f.extra_star_num ?? null, tierce: f.is_tierce ?? null, cycles: f.round_num ?? null, noeuds: Object.keys(f).filter((k) => /node|tierce/.test(k)) })) };
         n += compte.enregistrerEtoilesJeu(entrees);
-        if (!ancien) et = entrees.reduce((s, e) => s + (e.val.etoiles || 0) + (e.val.extra || 0), 0);
+        if (!ancien) { et = entrees.reduce((s, e) => s + (e.val.etoiles || 0), 0); st = entrees.reduce((s, e) => s + (e.val.extra || 0), 0); }
       } catch (e) { if (!ancien) erreurs.push(`${noms[mode]} : ${e.message}`); }
     }
     total += n;
-    if (n) bilan.push(`${noms[mode]} ${et}★`);
+    if (n) bilan.push(`${noms[mode]} ${et}★${st ? " + ✦" : ""}`);
   }
   return { total, texte: `${total} niveaux mis à jour${bilan.length ? ` (saison en cours : ${bilan.join(", ")})` : ""}.${erreurs.length ? ` Non lus : ${erreurs.join(" · ")}` : ""}` };
 }

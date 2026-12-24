@@ -40,6 +40,28 @@ function indexEtages(saisons) {
   return m;
 }
 
+/** L'objectif spécial (4e étoile) du nœud supplémentaire est-il rempli par cette partie Stellaire ? */
+function specialRempli(saison, etage, val) {
+  const n = (saison.etages || []).find((e) => e.apres === etage.id && e.objectifSpecial);
+  if (!n || !val.tierce || val.etoiles < 3) return false;
+  const pts = /(\d[\d\s]*)\s*points/.exec(n.objectifSpecial), cyc = /(\d+)\s*cycles?[^.]*restants/.exec(n.objectifSpecial);
+  if (pts) return val.points >= Number(pts[1].replace(/\s/g, ""));
+  return !!(cyc && n.cycles && val.cycles > 0 && n.cycles - val.cycles >= Number(cyc[1]));
+}
+
+/**
+ * Deux relevés du même étage : partie normale et partie Stellaire (is_tierce), ou deux saisons lues à la suite. Rien ne se perd : la
+ * normale garde la place principale, la Stellaire va dans `stellaire`, et la 4e étoile (`extra`) est gardée d'où qu'elle vienne.
+ */
+export function fusionnerEtoiles(a, b) {
+  if (!a) return b;
+  const extra = Math.max(a.extra || 0, b.extra || 0);
+  const detail = (v) => ({ etoiles: v.etoiles, ...(v.cycles != null ? { cycles: v.cycles } : {}), ...(v.points != null ? { points: v.points } : {}), ...(v.noeuds ? { noeuds: v.noeuds } : {}) });
+  if (!!a.tierce === !!b.tierce) return { ...a, ...b, extra, ...(a.stellaire || b.stellaire ? { stellaire: b.stellaire || a.stellaire } : {}) };
+  const [n, s] = a.tierce ? [b, a] : [a, b];
+  return { ...n, etoiles: Math.max(n.etoiles || 0, s.etoiles || 0), extra, stellaire: detail(s) };
+}
+
 /**
  * Réponse HoYoLAB d'un mode → entrées { cle, val }. `saisons` : données du site pour ce mode
  * (data/modes/chaos.json filtré, fiction.json, ombre.json, arbitrage.json).
@@ -84,14 +106,34 @@ export function etoilesDepuisHoyolab(mode, data, saisons) {
       if (e) t = { saison: saisonAnnoncee, etage: e };
     }
     if (!t) continue;
+    // Partie Stellaire rendue sous l'id du nœud supplémentaire : elle compte pour le dernier étage, celui que le site affiche.
+    let tierce = !!f.is_tierce;
+    if (t.etage.etage === 99) {
+      const base = (t.saison.etages || []).find((e) => e.id === t.etage.apres);
+      if (!base) continue;
+      t = { saison: t.saison, etage: base };
+      tierce = true;
+    }
     // Équipes jouées en jeu (ids du jeu) et score de chaque nœud : pour rejouer exactement la run dans le simulateur.
     const noeuds = ["node_1", "node_2", "node_3"].filter((k) => f[k] && (f[k].avatars || []).length)
       .map((k) => ({ ids: f[k].avatars.map((a) => String(a.id)), score: f[k].score != null ? Number(f[k].score) : null, bonus: (f[k].buff && (f[k].buff.name_mi18n || f[k].buff.name)) || null }));
     const points = enPoints(mode) ? ["node_1", "node_2", "node_3"].reduce((s, k) => s + (f[k] && Number(f[k].score) ? Number(f[k].score) : 0), 0) : null;
-    sortie.push({ cle: cleNiveau(mode, t.saison.id, t.etage.id), val: {
-      etoiles: Number(f.star_num) || 0, extra: Number(f.extra_star_num) || 0, tierce: !!f.is_tierce,
-      ...(enPoints(mode) ? { points } : { cycles: Number(f.round_num) || null }), ...(noeuds.length ? { noeuds } : {}), date, source: "hoyolab" } });
+    const nb = Number(f.star_num) || 0;
+    const val = {
+      etoiles: Math.min(3, nb), extra: Math.max(Number(f.extra_star_num) || 0, nb > 3 ? 1 : 0), tierce,
+      ...(enPoints(mode) ? { points } : { cycles: Number(f.round_num) || null }), ...(noeuds.length ? { noeuds } : {}), date, source: "hoyolab" };
+    if (!val.extra && specialRempli(t.saison, t.etage, val)) val.extra = 1;
+    const cle = cleNiveau(mode, t.saison.id, t.etage.id);
+    const deja = sortie.find((x) => x.cle === cle);
+    if (deja) deja.val = fusionnerEtoiles(deja.val, val);
+    else sortie.push({ cle, val, stellaire: (t.saison.etages || []).some((e) => e.apres === t.etage.id) });
   }
+  // 4e étoile annoncée pour la saison (extra_star_num en tête de réponse) mais sur aucun étage : elle appartient au dernier.
+  if (Number(data.extra_star_num) > 0 && !sortie.some((x) => x.val.extra > 0)) {
+    const d = sortie.find((x) => x.stellaire);
+    if (d) d.val.extra = 1;
+  }
+  for (const x of sortie) delete x.stellaire;
   return sortie;
 }
 

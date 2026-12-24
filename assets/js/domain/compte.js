@@ -323,7 +323,12 @@ export class Compte {
   enregistrerEtoilesJeu(entrees) {
     if (!entrees.length) return 0;
     this.data.jeu = { ...(this.data.jeu || {}) };
-    for (const { cle, val } of entrees) this.data.jeu[cle] = val;
+    for (const { cle, val } of entrees) {
+      const avant = this.data.jeu[cle];
+      // Un import n'efface jamais la 4e étoile (Stellaire) déjà connue ni la partie qui l'a donnée.
+      this.data.jeu[cle] = avant && val.source === "hoyolab"
+        ? { ...val, extra: Math.max(val.extra || 0, avant.extra || 0), ...(val.stellaire || avant.stellaire ? { stellaire: val.stellaire || avant.stellaire } : {}) } : val;
+    }
     this.modifier("étoiles en jeu");
     return entrees.length;
   }

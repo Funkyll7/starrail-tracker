@@ -325,9 +325,9 @@
       "groupe": "Particularités",
       "titre": "Giga épée qui tue",
       "jeu": "DGT réels = 20 % du total des DGT infligés à la cible ennemie ayant le plus de PV.",
-      "sim": "s.pool −= 0,2 × d, d = total des comidégâts du Butin sur tous les ennemis.",
-      "statut": "approche",
-      "note": "Si le texte vise les DGT reçus par la seule cible la plus vivante, le code surestime d'un facteur jusqu'à 3 en multi-cibles. Exact face à un seul ennemi.",
+      "sim": "swButin() : 20 % du total des comidégâts du Butin, en DGT réels, sur l'ennemi en vie qui a le plus de PV.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 (_M_SilverWolf999_00_Item1_Listener) : total de toutes les cibles, puis SortByHP. Avant : sur la cible principale.",
       "source": "texte du jeu"
     }
   ]

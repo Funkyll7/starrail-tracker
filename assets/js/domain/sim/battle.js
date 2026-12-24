@@ -5883,8 +5883,7 @@ KITS.gepard = {
     if (s.peutPC(1)) {
       s.depensePC();
       s.hit(a, a.atk * PJ(a, "comp.mult", nv(a, 2, "BPSkill")), "ice", [["boss", 1, PJ(a, "comp.robustesse", 20)]], { kind: "skill" });
-      const ch = (PJ(a, "comp.chance", nv(a, 0.65, "BPSkill")) + (E(a, 1) ? PJ(a, "e1.valeur", 0.35) : 0)) * (1 + (a.ehr || 0)) * (1 - resEffetsDe(s, "boss"));
-      if (s.rand() < ch) s.g.gel = { src: a, mult: PJ(a, "comp.valeur", nv(a, 0.6, "BPSkill")) };
+      poserGel(s, a, PJ(a, "comp.chance", nv(a, 0.65, "BPSkill")) + (E(a, 1) ? PJ(a, "e1.valeur", 0.35) : 0), PJ(a, "comp.valeur", nv(a, 0.6, "BPSkill")));
       s.gain(a, PJ(a, "comp.energie", 30));
       a.lastSkill = true;
     } else {
@@ -6080,12 +6079,25 @@ export function passeEtat(e, elem) {
 function etatRupturePose(s, par, e, elem, cible) {
   return s.rand() < 1.5 * (1 + (par.ehr || 0)) * (1 - resEffetsDe(s, cible)) * passeEtat(e, elem);
 }
-function appliqueSi(s, src, base, cible = "boss") {
-  const pose = s.rand() < Math.min(1, base * (1 + (src.ehr || 0)) * (1 - resEffetsDe(s, cible)));
+function appliqueSi(s, src, base, cible = "boss", etat = null) {
+  const e = etat && s.enc ? s.enc.slot(cible) : null; // `etat` : élément de l'état posé, pour la résistance propre de l'ennemi à cet état
+  const pose = s.rand() < Math.min(1, base * (1 + (src.ehr || 0)) * (1 - resEffetsDe(s, cible)) * (e ? passeEtat(e, etat) : 1));
   // Achéron, MAvatar_Acheron_00_OnListenDeBuffAdd : tout statut « Debuff » posé sur un ennemi pendant une capacité, quel qu'en soit l'auteur.
   if (pose && s.acteur) reveAcheron(s);
   return pose;
 }
+/** Gel posé par un kit (MCommon_CTRL_Frozen) : RÉS aux effets et RÉS propre au contrôle ; DGT de glace puis tour perdu au tour de l'ennemi. */
+function poserGel(s, src, base, mult, cible = "boss") {
+  if (!appliqueSi(s, src, base, cible, "ice")) return false;
+  if (!s.enc) { s.g.gel = { src, mult }; return true; }
+  const e = s.enc.slot(cible);
+  if (!e) return false;
+  e.gel = 1;
+  e.gelDgt = { src, mult };
+  return true;
+}
+/** La cible est-elle gelée ? */
+const estGele = (s, c = "boss") => { if (!s.enc) return !!s.g.gel; const e = s.enc.slot(c); return !!(e && e.gel > 0); };
 /** RÉS aux effets réelle de la cible (données du jeu) en mode rencontre ; 40 % pour le boss du modèle simple. */
 function resEffetsDe(s, cible = "boss") {
   const e = s.enc && s.enc.slot ? s.enc.slot(cible) || s.enc.slot("boss") : null;
@@ -6704,7 +6716,7 @@ function yqSuivi(s, a, cible) {
   s.yqEnCours = true;
   s.hit(a, a.atk * PJ(a, "talent.mult", nv(a, 0.5, "Talent")), "ice", [[cible, 1, 10]], { kind: "fua" }); // robustesse 10 (jeu)
   s.gain(a, PJ(a, "talent.energie", 10)); // énergie de l'ATQ de suivi (SPBase 10)
-  if (cible === "boss" && appliqueSi(s, a, PJ(a, "talent.valeur", 0.65))) s.g.gel = { src: a, mult: nv(a, 0.5, "Talent") };
+  poserGel(s, a, PJ(a, "talent.valeur", 0.65), nv(a, 0.5, "Talent"), cible);
   s.yqEnCours = false;
 }
 function yqUlt(s, a, free = false) {
@@ -6727,7 +6739,7 @@ KITS.yanqing = {
   },
   /** E1 « Coupe franche » : attaquer un ennemi gelé → DGT additionnels de glace 60 % ATQ (texte du jeu). */
   coupeFranche(s, a, c) {
-    if (E(a, 1) && s.g.gel && c === "boss") s.hit(a, a.atk * PJ(a, "e1.valeur", 0.6), "ice", [[c, 1, 0]], { kind: "other", attack: false });
+    if (E(a, 1) && estGele(s, c) && (s.enc || c === "boss")) s.hit(a, a.atk * PJ(a, "e1.valeur", 0.6), "ice", [[c, 1, 0]], { kind: "other", attack: false });
   },
   ult: yqUlt,
   turn(s, a) {
@@ -7239,7 +7251,7 @@ KITS.xueyi = {
 function hertaUlt13(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = energieUlt(a, PJ(a, "ult.energie", 5));
-    s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 2, "Ultra")), "ice", AOE(PJ(a, "ult.robustesse", 20)), { kind: "ult", dmg_bonus: s.g.gel && T(a, 3) ? PJ(a, "a6.valeur", 0.2) : 0 }); // trace « Glaçage »
+    s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 2, "Ultra")), "ice", AOE(PJ(a, "ult.robustesse", 20)), { kind: "ult", dmg_bonus: estGele(s) && T(a, 3) ? PJ(a, "a6.valeur", 0.2) : 0 }); // trace « Glaçage »
     if (E(a, 6)) a.buffs.hertaE6 = 2;
     mom(s, a);
     tribbieFua(s, a);
@@ -8299,7 +8311,7 @@ function nbMalus(s) {
   if (g.couture === "boss") n += 1;
   for (const m of techListe(s)) if (m.n > 0) n += 1;
   if (g.dette) n += 1;
-  if (g.gel) n += 1;
+  if (estGele(s)) n += 1;
   return n;
 }
 
@@ -8542,9 +8554,11 @@ function michaUlt(s, a, free = false) {
     const ehr0 = a.ehr || 0;
     a.ehr = ehr0 + (T(a, 2) ? PJ(a, "a4.valeur", 0.6) : 0); // trace « Verrouillage »
     for (let i = 0; i < n; i++) {
-      if (appliqueSi(s, a, PJ(a, "ult.chance", 0.2) + (i === 0 && T(a, 1) ? PJ(a, "a2.chance", 0.8) : 0))) s.g.gel = { src: a, mult: PJ(a, "ult.valeur", 0.3) }; // trace « Libération »
+      const c = i === 0 ? "boss" : cibleAlea(s);
+      if (s.enc && !s.enc.slot(c)) break;
+      poserGel(s, a, PJ(a, "ult.chance", 0.2) + (i === 0 && T(a, 1) ? PJ(a, "a2.chance", 0.8) : 0), PJ(a, "ult.valeur", 0.3), c); // trace « Libération »
       if (E(a, 2) && appliqueSi(s, a, PJ(a, "e2.chance", 0.24))) s.g.michaDef = 3; // DÉF −16 % (et non −18 % de Pérégrine)
-      s.hit(a, a.atk * (PJ(a, "ult.mult", nv(a, 0.6, "Ultra")) + (E(a, 4) ? PJ(a, "e4.valeur", 0.06) : 0)), "ice", [[i === 0 ? "boss" : cibleAlea(s), 1, i === 0 ? PJ(a, "ult.robustesse", 10) : PJ(a, "ult.robustesse2", 5)]], { kind: "ult", attack: i === 0, cd_bonus: s.g.gel && T(a, 3) ? PJ(a, "a6.valeur", 0.3) : 0, dmg_bonus: E(a, 6) ? PJ(a, "e6.valeur", 0.3) : 0 }); // « Transmission » ; robustesse 10 puis 5 par rebond (gabarit Skill03_SingleAttack, Arg01_StanceRatio 1 / 0,5)
+      s.hit(a, a.atk * (PJ(a, "ult.mult", nv(a, 0.6, "Ultra")) + (E(a, 4) ? PJ(a, "e4.valeur", 0.06) : 0)), "ice", [[c, 1, i === 0 ? PJ(a, "ult.robustesse", 10) : PJ(a, "ult.robustesse2", 5)]], { kind: "ult", attack: i === 0, cd_bonus: estGele(s, c) && T(a, 3) ? PJ(a, "a6.valeur", 0.3) : 0, dmg_bonus: E(a, 6) ? PJ(a, "e6.valeur", 0.3) : 0 }); // « Transmission » ; robustesse 10 puis 5 par rebond (gabarit Skill03_SingleAttack, Arg01_StanceRatio 1 / 0,5)
     }
     a.ehr = ehr0;
     a.frappes = 3;
@@ -9700,10 +9714,9 @@ function m7pUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = energieUlt(a, PJ(a, "ult.energie", 5));
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 1.5, "Ultra")), "ice", AOE(PJ(a, "ult.robustesse", 20)), { kind: "ult" });
-    if (appliqueSi(s, a, PJ(a, "ult.chance", nv(a, 0.5, "Ultra")) + (T(a, 3) ? PJ(a, "a6.valeur", 0.15) : 0))) { // trace « Sortilège de glace »
-      s.g.gel = { src: a, mult: PJ(a, "ult.valeur", nv(a, 0.6, "Ultra")) };
-      if (E(a, 1)) s.gain(a, PJ(a, "e1.energie", 6));
-    }
+    // Chaque ennemi touché a sa propre chance (trace « Sortilège de glace » : +15 %) ; E1 : 6 énergie par ennemi gelé.
+    for (const c of s.enc ? s.enc.vivants() : ["boss"])
+      if (poserGel(s, a, PJ(a, "ult.chance", nv(a, 0.5, "Ultra")) + (T(a, 3) ? PJ(a, "a6.valeur", 0.15) : 0), PJ(a, "ult.valeur", nv(a, 0.6, "Ultra")), c) && E(a, 1)) s.gain(a, PJ(a, "e1.energie", 6));
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -11742,7 +11755,10 @@ function swButin(s, a, P = null) {
   const cb = P ?? cbTotal(a); // technique : Butin à 99 Banger (texte du jeu)
   const d = hitEla(s, a, PJ(a, "ult.mult", nv(a, 0.9, "Ultra")), "imag", PARTAGE(10), cb, { reparti: true }) || 0; // robustesse 10 à chaque ennemi (AvatarSkillConfig 150610 / 150612 / 150618 : ShowStanceList [0, 30, 0])
   const r = s.rand();
-  if (r < 1 / 3) s.pool -= 0.2 * d;
+  if (r < 1 / 3) { // Item1_Listener : 20 % du total en DGT réels, sur l'ennemi en vie qui a le plus de PV
+    const z = s.enc ? s.enc.vivants().sort((x, y) => y.hp - x.hp)[0] : null;
+    if (z) s.enc.degats(z, 0.2 * d); else s.pool -= 0.2 * d;
+  }
   else if (r < 2 / 3) s.gagnePC(2);
   else gainPanache(s, 3);
 }
@@ -12383,7 +12399,10 @@ export const TECHNIQUES = {
   natasha: { g: "engage", prio: 42, f(s, u) { techDgt(s, u, PJ(u, "technique.mult", 0.8), "phys", UN(s)); techMalus(s, "dgt", PJ(u, "technique.valeur", 0.3), PJ(u, "technique.duree", 1)); } },
   asta: { g: "engage", prio: 40, f(s, u) { techDgt(s, u, PJ(u, "technique.mult", 0.5), "fire", TOUT()); } },
   hanya: { g: "engage", prio: 40, f(s, u) { if (s.rand() < 1 / 3) { s.g.fardeau = PJ(u, "comp.cumuls", 2); s.g.fardeauCoups = 0; } } },
-  march7p: { g: "engage", prio: 38, f(s, u) { if (s.rand() < PJ(u, "technique.chance", 1 / 3) && !s.g.gel) s.g.gel = { src: u, mult: PJ(u, "technique.mult", 0.5) }; } },
+  march7p: { g: "engage", prio: 38, f(s, u) { 
+    // 100 % de chances de base sur un ennemi au hasard parmi ceux qui ne sont pas insensibles au Gel (ByCompareResistChance).
+    const v = s.enc ? s.enc.vivants().filter((e) => passeEtat(e, "ice") > 0) : ["boss"];
+    if (v.length) poserGel(s, u, PJ(u, "technique.chance", s.enc ? 1 : 1 / 3), PJ(u, "technique.mult", 0.5), s.choice(v)); } },
   moze: { g: "engage", prio: 36, f(s, u) { techTempo(s, u, "dmg", PJ(u, "technique.valeur", 0.3), PJ(u, "technique.duree", 2)); } },
   seele: { g: "engage", prio: 36, f(s, u) {
     u.buffs.renf = u.renforce ? 3 : 1;
@@ -12403,7 +12422,7 @@ export const TECHNIQUES = {
   hysilens: { g: "dimension", prio: 58, f(s, u) { hysEtats(s, u, tousEnnemis(s), true); hysEtats(s, u, tousEnnemis(s), true); reveAcheron(s, true); } }, // l'état supplémentaire d'E1 ne vaut que pour le talent
   cyrene: { g: "dimension", prio: 56, f(s) { s.g.cyreneZone = Math.max(s.g.cyreneZone || 0, 2); } },
   dahlia: { g: "dimension", prio: 54, f(s) { s.g.dahZone = Math.max(s.g.dahZone || 0, 3); } },
-  jingliu: { g: "dimension", prio: 52, f(s, u) { s.gain(u, PJ(u, "technique.energie", 15)); jlSyz(s, u, 1); if (!s.g.gel) s.g.gel = { src: u, mult: PJ(u, "technique.mult", 0.8) }; } },
+  jingliu: { g: "dimension", prio: 52, f(s, u) { s.gain(u, PJ(u, "technique.energie", 15)); jlSyz(s, u, 1); for (const c of s.enc ? s.enc.vivants() : ["boss"]) poserGel(s, u, PJ(u, "technique.chance", 1), PJ(u, "technique.mult", 0.8), c); } },
   welt: { g: "dimension", prio: 48, f(s, u) { emprisonner(s, PJ(u, "technique.avance", 0.2)); } },
   micha: { g: "dimension", prio: 46, f(s, u) { u.frappes = Math.min(12, u.frappes + PJ(u, "technique.cumuls", 2)); } },
   ratio: { g: "dimension", prio: 44, f(s, u) { techMalus(s, "vit", PJ(u, "technique.valeur", 0.15), PJ(u, "technique.duree", 2)); } },
@@ -13797,6 +13816,8 @@ function installerRencontre(s, cfg) {
   s.poserDot = (cle, d) => {
     if (!d.ennemi) d.ennemi = enc.slot(d.cible || "boss");
     if (!d.ennemi) return;
+    // Ennemi insensible (DebuffResist = 1) à cet état : Brûlure, Choc ou Faille du vent. Arcanes et Érosion ont leur propre état.
+    if (!/^(arcanes|erosion)/.test(cle) && ["fire", "light", "wind"].includes(d.elem) && passeEtat(d.ennemi, d.elem) <= 0) return;
     if (cle.includes("#")) { poser(cle, d); return; }
     const m = /^(.*):(boss|L|R)$/.exec(cle);
     poser(`${m ? m[1] : cle}#${d.ennemi.id}`, d);
@@ -16069,11 +16090,19 @@ function tourEnnemi0(s, e, CAP) {
   if (e.glut) glutTour(enc, e);
   if (e.invocateur && e.invocateur.xuan && xuanBranche(e) !== 3 && xuanAura(enc, e.invocateur, 3)) e.hp = Math.min(e.max, e.hp + e.invocateur.xuan.p3[2] * e.max); // aura des Fleurs glorieuses
   if (e.xuan && e.gel > 0 && e.xuan.flag % 2 === 0) e.xuan.flag -= 1;
+  if (e.gepE2) { changerVit(e, e.gepE2); e.gepE2 = 0; }
   if (e.gel > 0) {
     e.gel = 0;
-    if (e.gelDgt) enc.blesser(e, e.gelDgt.v);
+    const gd = e.gelDgt;
+    e.gelDgt = null;
+    if (gd && gd.mult) {
+      s.hit(gd.src, (gd.src.name === "jingliu" && gd.src.renforce ? gd.src.max : gd.src.atk) * gd.mult, "ice", [[e, 1, 0]], { kind: "other", attack: false });
+      // Gepard E2 « Froid persistant » : VIT −20 % pendant 1 tour après le dégel.
+      if (gd.src.name === "gepard" && E(gd.src, 2)) { e.gepE2 = PJ(gd.src, "e2.valeur", 0.2) * e.vitBase; changerVit(e, -e.gepE2); }
+    } else if (gd) enc.blesser(e, gd.v);
+    if (!e.alive) return;
     e.degel = true; // fin du Gel : tour perdu, puis action suivante AVANCÉE de 50 % (règle du jeu)
-    s.say(`${e.nom} gelé : tour perdu`);
+    s.say(`${e.nom} gelé${gd && gd.mult ? ` par ${gd.src.name}` : ""} : tour perdu`);
     return;
   }
   for (const k of Object.keys(e.buffs)) if (--e.buffs[k] <= 0) { delete e.buffs[k]; if (k === "sucre") changerVit(e, -(e.sucreV || 0)); }

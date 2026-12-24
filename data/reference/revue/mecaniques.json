@@ -273,11 +273,11 @@
    "cle": "err",
    "groupe": "Énergie",
    "titre": "Régénération d'énergie (RER)",
-   "jeu": "La RER multiplie les gains d'énergie des actions (ATQ, compétence, kill, coups reçus). Les gains fixes d'effets précis ne sont pas multipliés (liste non trouvée).",
-   "sim": "gain(a, x) : énergie += x × (1 + err). Les gains « fixes » écrivent directement a.energy += v (ex. départ de Tribbie, Sunday E1). Le +5 après ultime n'est pas multiplié.",
-   "statut": "approche",
-   "source": "https://www.prydwen.gg/star-rail/guides/combat-and-exploration ; https://honkai-star-rail.fandom.com/wiki/Energy_Regeneration_Rate",
-   "note": "Liste des gains non multipliés non trouvée : le code suit les textes des kits."
+   "jeu": "Le jeu distingue deux gains (ModifySPNew) : AddValue et AddRatio suivent la régénération d'énergie ; FixedAddValue et FixedAddMaxSPRatio sont fixes.",
+   "sim": "gain() suit la régénération, gainFixe() non ; les 5 points après un ultime la suivent aussi (energieUlt).",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "note": "Vérifié le 2026-12-24 dans les capacités de tous les personnages."
   },
   {
    "cle": "corde",
@@ -534,9 +534,10 @@
    "groupe": "Effets",
    "titre": "Contrôle sur les boss",
    "jeu": "Les boss ont des RÉS par type de contrôle (DebuffResist). Beaucoup sont immunisés ou très résistants.",
-   "sim": "Non modélisé : les contrôles alliés passent comme sur un ennemi normal (RÉS aux effets seulement). 1 142 ennemis sur 4 073 portent une RÉS par effet dans les données.",
-   "statut": "absent",
-   "source": "données du jeu 4.7 (ExcelOutput, dépôt tbgd) (MonsterConfig.DebuffResist)"
+   "sim": "poserGel() et appliqueSi() : RÉS propre de l'ennemi au contrôle (MonsterConfig.DebuffResist) pour le Gel ; poserDot() refuse Brûlure, Choc et Faille du vent aux ennemis insensibles.",
+   "statut": "exact",
+   "source": "texte du jeu",
+   "note": "Vérifié le 2026-12-24 (1.174.0). Avant, seuls les effets de Rupture suivaient ces résistances."
   },
   {
    "cle": "rupture-effets-chance",

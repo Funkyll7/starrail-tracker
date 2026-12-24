@@ -68,6 +68,18 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(v.join() === "0,0,0,1,1", `Chevalier d'argent : insensible aux contrôles (${v.join(" / ")})`);
 }
 {
+  // Gel posé par un personnage : l'ennemi perd son tour (avant la 1.174.0, il était noté sans jamais agir en mode réel) ; DoT refusé par un ennemi insensible.
+  const j = [];
+  journaliser(j);
+  const s = D("chaos").find((x) => x.id === 1037), p = moitiesDe("chaos", s, s.etages[7], "normal")[0];
+  simulerMoitie(["gepard", "march7p", "yanqing", "luocha"].map((kit) => ({ kit, st: {} })), "chaos", p.niv, p.moitie, DATA, 3, 1);
+  journaliser(null);
+  const gels = j.flat().filter((x) => /gelé par (gepard|march7p|yanqing) : tour perdu/.test(x)).length;
+  verif(gels > 0, `Gel posé par un personnage : ${gels} tours ennemis perdus`);
+  const enc = { d: Object.values(DATA.ennemis).find((x) => x.nom === "Engeance de flammes") };
+  verif(passeEtat(enc, "fire") === 0 && passeEtat(enc, "light") === 1, "Engeance de flammes : insensible à la Brûlure, pas au Choc");
+}
+{
   // Effets de mort et Armure de guerre : paramètres lus dans les capacités du jeu.
   const enc = { cfg: { capacites: DATA.capacites } };
   const ennemi = (nom) => ({ d: Object.values(DATA.ennemis).find((x) => x.nom === nom) });

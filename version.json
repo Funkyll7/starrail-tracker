@@ -1,15 +1,21 @@
 {
-  "version": "1.173.0",
+  "version": "1.174.0",
   "date": "2026-12-24",
   "notes": [
-    "Le site est maintenant disponible en anglais, en entier. L'anglais est la langue par défaut, le français se choisit en un clic, et ce choix est lié à ton compte : il te suit d'un appareil à l'autre.",
-    "Ombre apocalyptique, saison du 28 décembre : la Super idole du nœud supplémentaire est simulée d'après les fichiers du jeu (Battle Boost, Ports de sortie, terrain secondaire où un allié se bat seul).",
-    "Énergie : les 5 points rendus par l'ultime sont maintenant multipliés par la régénération d'énergie, comme dans le jeu, pour tous les personnages.",
-    "Aventurine : ses chances de coup critique suivent sa DÉF pendant le combat, « Bingo ! » peut lancer sa riposte, et le second bouclier va au bon allié.",
-    "Hysilens E6 : le DoT de sa zone passe à 100 % au lieu de 96 %. Bailu E1, Cérydra E1 et La Grande Herta : leurs gains d'énergie fixes ne sont plus gonflés.",
-    "Phaénon, Achéron, Feixiao, Luciole, Robin, la Louve d'argent Niv. 999 et Himeko • Nova rejouent leur technique au début de chaque vague, comme dans le jeu. Un allié déjà vaincu ne peut plus être vaincu une seconde fois dans le même combat."
+    "Étoile prismatique (mode stellaire) : l'import HoYoLAB garde maintenant celle du Chaos, de la Fiction pure et de l'Ombre, et tu peux aussi l'allumer d'un clic dans la fiche de l'étage.",
+    "Le Gel posé par Gepard, March 7th, Yanqing, Micha et Jingliu fait vraiment perdre son tour à l'ennemi, selon sa résistance.",
+    "Les ennemis insensibles à la Brûlure, au Choc ou à la Faille du vent ne les subissent plus."
   ],
   "historique": [
+    {
+      "version": "1.174.0",
+      "date": "2026-12-24",
+      "notes": [
+        "Étoile prismatique (mode stellaire) : l'import HoYoLAB garde maintenant celle du Chaos, de la Fiction pure et de l'Ombre, et tu peux aussi l'allumer d'un clic dans la fiche de l'étage.",
+        "Le Gel posé par Gepard, March 7th, Yanqing, Micha et Jingliu fait vraiment perdre son tour à l'ennemi, selon sa résistance.",
+        "Les ennemis insensibles à la Brûlure, au Choc ou à la Faille du vent ne les subissent plus."
+      ]
+    },
     {
       "version": "1.173.0",
       "date": "2026-12-24",

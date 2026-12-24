@@ -235,7 +235,9 @@ function dessinerListe(ctx, corps, D) {
   const objectifs = stell || etage.cavaliers ? objectifsEtage(MODE, parties) : objectifsDe(MODE, etage);
   const sim = resultatSim(MODE, saison, etage, diff);
   const jeu = etoilesJeu(saison, etage, false);
-  const faites = jeu && !stell ? [0, 1, 2].map((i) => i < (jeu.etoiles || 0)) : sim && Array.isArray(sim.etoiles) ? sim.etoiles : [];
+  const jeuStell = jeu && (jeu.stellaire || (jeu.tierce ? jeu : null)); // partie Stellaire jouée en jeu
+  const faites = jeu && !stell ? [0, 1, 2].map((i) => i < (jeu.etoiles || 0))
+    : jeu && !arb && (jeu.extra > 0 || jeuStell) ? [0, 1, 2, 3].map((i) => (i === 3 ? jeu.extra > 0 : jeu.extra > 0 || i < (jeuStell.etoiles || 0))) : sim && Array.isArray(sim.etoiles) ? sim.etoiles : [];
   const fond = m.saison ? fondJeu(D, m.saison) : fondJeu(D, saison.id);
   const ennemi = (p, k) => {
     const e = teteMoitie(p.moitie, D.ennemis), src = e && urlMonstre(e.icone);
@@ -359,6 +361,11 @@ function blocPerfs(ctx, saison, etage, stell, eq, redessiner) {
     ctx.compte.enregistrerEtoilesJeu([{ cle: cleNiveau(MODE, saison.id, etage.id, MODE === "arbitrage" && stell), val: { ...(j || {}), etoiles: n, extra: (j && j.extra) || 0, date: new Date().toISOString().slice(0, 10), source: "manuel" } }]);
     redessiner();
   };
+  const reglerStellaire = () => {
+    if (!ctx.compte) return;
+    ctx.compte.enregistrerEtoilesJeu([{ cle: cleNiveau(MODE, saison.id, etage.id), val: { etoiles: 3, ...(j || {}), extra: (j && j.extra) > 0 ? 0 : 1, date: new Date().toISOString().slice(0, 10), source: "manuel" } }]);
+    redessiner();
+  };
   // Équipes jouées en jeu (import HoYoLAB) : les replacer et les simuler pour comparer au score réel.
   // Id du jeu → perso du compte : par gameId, sinon par nom (comptes importés avant les gameId).
   if (!PERSOS_JEU) fetch("data/reference/persos.json").then((r) => r.json()).then((d) => { PERSOS_JEU = d.persos || {}; }).catch(() => { PERSOS_JEU = {}; });
@@ -370,7 +377,7 @@ function blocPerfs(ctx, saison, etage, stell, eq, redessiner) {
     if (!p && ref) p = liste.find((x) => !x.gameId && [ref.nom, ref.nomEn].some((n) => n && norm(n) === norm(x.nom)));
     return p ? p.id : null;
   };
-  const noeudsJeu = j && Array.isArray(j.noeuds) && j.noeuds.length === eq.length ? j.noeuds : null;
+  const noeudsJeu = [j && j.noeuds, j && j.stellaire && j.stellaire.noeuds].find((n) => Array.isArray(n) && n.length === eq.length) || null;
   const ligneJeu = noeudsJeu ? h("p", { class: "aide" }, h("b", {}, "Tes équipes en jeu : "),
     noeudsJeu.map((n, k) => `N${k + 1} ${n.ids.map((g) => { const id = idDuJeu(g); return id ? nom(id) : `#${g}`; }).join(", ")}${n.score != null ? ` → ${Number(n.score).toLocaleString(LOCALE)}` : n.cycles != null ? ` → ${n.cycles} cycles` : ""}`).join(" | "), " ",
     h("button", { type: "button", class: "btn btn-mini", onclick: () => {
@@ -381,8 +388,8 @@ function blocPerfs(ctx, saison, etage, stell, eq, redessiner) {
     h("p", {}, h("b", {}, "En jeu : "),
       // Étoiles cliquables : réglage à la main (Mémoires de Xianzhou / Belobog, absentes de HoYoLAB, ou correction).
       h("span", { class: "etoiles-jeu", role: "group", "aria-label": "Étoiles obtenues en jeu" }, [1, 2, 3].map((n) => h("button", { type: "button", class: `etoile-jeu${j && (j.etoiles || 0) >= n ? " on" : ""}`, title: `${n} étoile${n > 1 ? "s" : ""} en jeu`,
-        onclick: () => { regler(j && j.etoiles === n ? n - 1 : n); } }, "★"))),
-      j && (j.extra || 0) > 0 ? " +✦" : "", j && mesure(j) ? ` · ${mesure(j)}` : "",
+        onclick: () => { regler(j && j.etoiles === n ? n - 1 : n); } }, "★")),
+        MODE !== "arbitrage" && aStellaireEtage(saison, etage) ? h("button", { type: "button", class: `etoile-jeu etoile4 ${j && j.extra > 0 ? "on" : "off"}`, title: "Étoile prismatique en jeu", "aria-label": "Étoile prismatique en jeu", "aria-pressed": String(!!(j && j.extra > 0)), onclick: reglerStellaire }, etoileStellaire()) : null), j && mesure(j) ? ` · ${mesure(j)}` : "",
       h("small", { class: "aide" }, j ? (j.source === "manuel" ? " (réglé à la main)" : ` (import HoYoLAB du ${j.date})`)
         : COMPTE && etage.id && MODE === "chaos" && MEMOIRES.find((x) => x.id === etat.memoire)?.saison ? " Mémoire permanente : HoYoLAB ne la donne pas, clique sur les étoiles."
         : " pas encore importé — Lier HoYoLAB → « Importer mes étoiles en jeu », ou clique sur les étoiles.")),

@@ -316,3 +316,33 @@ import { comparerVersions, notesEntre } from "../assets/js/core/maj.js";
     assert.equal(tracesImportees(8007, [{ id: "8007101", level: 1 }])[2], false);
   });
 }
+{
+  // Étoile stellaire : HoYoLAB peut rendre deux lignes pour le dernier étage (partie normale, partie Stellaire) ; la dernière lue effaçait l'autre.
+  const { etoilesDepuisHoyolab } = await import("../assets/js/domain/performances.js");
+  const { Compte } = await import("../assets/js/domain/compte.js");
+  const lireMode = (m) => JSON.parse(readFileSync(new URL(`../data/modes/${m}.json`, import.meta.url)));
+  const chaos = lireMode("chaos"), ombre = lireMode("ombre");
+  const eq = (n) => ({ avatars: [1, 2, 3, 4].map((i) => ({ id: n * 10 + i })) });
+  const normale = { maze_id: 5612, star_num: 3, extra_star_num: 0, is_tierce: false, round_num: 6, node_1: eq(1), node_2: eq(2) };
+  const stellaire = { maze_id: 5612, star_num: 3, extra_star_num: 1, is_tierce: true, round_num: 9, node_1: eq(1), node_2: eq(2), node_3: eq(3) };
+  const lire = (l, tete = {}) => etoilesDepuisHoyolab("chaos", { groups: [{ schedule_id: 1037 }], all_floor_detail: l, ...tete }, chaos);
+  ok("Étoile stellaire du Chaos : gardée quel que soit l'ordre des lignes, ou sous l'id du nœud supplémentaire", () => {
+    for (const l of [[normale, stellaire], [stellaire, normale], [normale, { ...stellaire, maze_id: 5613 }]]) {
+      const e = lire(l);
+      assert.equal(e.length, 1); assert.equal(e[0].cle, "chaos|1037|5612");
+      assert.equal(e[0].val.extra, 1); assert.equal(e[0].val.noeuds.length, 2); assert.equal(e[0].val.stellaire.noeuds.length, 3);
+    }
+  });
+  ok("Étoile stellaire : annoncée en tête de réponse ou déduite du score ; jamais inventée", () => {
+    assert.equal(lire([normale], { extra_star_num: 1 })[0].val.extra, 1);
+    assert.equal(lire([normale])[0].val.extra, 0);
+    const n = (score) => ({ ...eq(1), score });
+    const om = (s) => etoilesDepuisHoyolab("ombre", { groups: [{ schedule_id: 3022 }], all_floor_detail: [{ maze_id: 30224, star_num: 3, is_tierce: true, node_1: n(s), node_2: n(3500), node_3: n(3000) }] }, ombre)[0].val.extra;
+    assert.equal(om(3700), 1); assert.equal(om(3600), 0);
+  });
+  ok("Étoile stellaire : un nouvel import ne l'efface pas", () => {
+    const c = { data: { jeu: { a: { etoiles: 3, extra: 1 } } }, modifier() {} };
+    Compte.prototype.enregistrerEtoilesJeu.call(c, [{ cle: "a", val: { etoiles: 3, extra: 0, source: "hoyolab" } }]);
+    assert.equal(c.data.jeu.a.extra, 1);
+  });
+}
