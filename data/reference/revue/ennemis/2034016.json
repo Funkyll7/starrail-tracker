@@ -3,7 +3,7 @@
  "nom": "Mukhtar guerrier borissien Hoolay",
  "groupe": "Fiction pure — Genèse des zones",
  "sous": "Apparaît dans : Fiction pure « Structure en trois actes » ; Fiction pure « Collection épique » ; Fiction pure « Genèse des zones ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveau 85) présent dans Fiction pure. Modélisé à la main dans boss.json. 8 capacités. Bilan de la fiche : 1 exact, 9 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -30,20 +30,20 @@
    "groupe": "Coups",
    "titre": "Lame du croc brisé",
    "jeu": "« Lame du croc brisé » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT de foudre à une cible désignée. Élément : foudre. Cible : une cible. Paramètres du jeu : [2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 200 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-203401602",
    "groupe": "Coups",
    "titre": "Tranchant de la griffe de fer",
    "jeu": "« Tranchant de la griffe de fer » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT de foudre à une cible désignée et aux cibles adjacentes. Élément : foudre. Cible : une cible et ses voisines. Paramètres du jeu : [1.8, 1.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 1,8, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 180 % de l'ATQ (cibles adjacentes : 150 %), comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-203401603",
@@ -60,10 +60,10 @@
    "groupe": "Coups",
    "titre": "Décimation des tempêtes rugissantes",
    "jeu": "« Décimation des tempêtes rugissantes » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT de foudre à toutes les cibles. Élément : foudre. Cible : toute l'équipe. Paramètres du jeu : [2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 200 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-203401605",

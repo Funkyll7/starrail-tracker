@@ -3,7 +3,7 @@
  "nom": "Chevalier d'argent de la galanterie vertueuse",
  "groupe": "Apocalypse — saison actuelle 3022",
  "sous": "aussi saison 3019",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Chevalier d'argent de la galanterie vertueuse : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -19,16 +19,20 @@
    "groupe": "Coups",
    "titre": "Piété",
    "jeu": "Inflige des DGT physiques à une cible unique. Paramètres du jeu [3.6] ; élément phys ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 15.",
-   "sim": "attaqueEnnemie : ATQ × 3.6 × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT : 360 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401302",
    "groupe": "Coups",
    "titre": "Souffle de dévotion",
    "jeu": "Inflige des DGT physiques à une cible unique et aux unités adjacentes. Paramètres du jeu [3.5, 2.5] ; élément phys ; cible diffusion ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 3.5 (voisins ×2.5) × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT : 350 % de l'ATQ (cibles adjacentes : 250 %), comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302401303",

@@ -3,7 +3,7 @@
  "nom": "Mukhtar guerrier borissien Hoolay",
  "groupe": "Mémoire du chaos — saison 1036 (précédente)",
  "sous": "aussi Fiction 2026, saisons chaos antérieures",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Boss à 2 phases. Le simulateur modélise Folie lunaire, Colère et meute (boss.json), mais pas l'ordre d'IA du jeu (cycle de 3 coups au lieu de 4 en phase 1 et 6 en phase 2) et pas Ravage de la terre.",
  "capacites": [
   {
@@ -19,16 +19,20 @@
    "groupe": "Coups",
    "titre": "Lame du croc brisé",
    "jeu": "Inflige des DGT de foudre à une cible unique. Paramètres du jeu [2] ; élément light ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 2 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT : 200 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-203401002",
    "groupe": "Coups",
    "titre": "Tranchant de la griffe de fer",
    "jeu": "Inflige des DGT de foudre à une cible unique et aux unités adjacentes. Paramètres du jeu [1.8, 1.5] ; élément light ; cible diffusion ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 15.",
-   "sim": "attaqueEnnemie : ATQ × 1.8 (voisins ×1.5) × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT : 180 % de l'ATQ (cibles adjacentes : 150 %), comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-203401003",
@@ -43,8 +47,10 @@
    "groupe": "Coups",
    "titre": "Décimation des tempêtes rugissantes",
    "jeu": "Inflige des DGT de foudre à toutes les cibles. Paramètres du jeu [2] ; élément light ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 15.",
-   "sim": "attaqueEnnemie : ATQ × 2 × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT : 200 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-203401005",

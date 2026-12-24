@@ -3,7 +3,7 @@
  "nom": "Aiguillon cinglant de l'Essaim",
  "groupe": "Fiction pure — Genèse des zones",
  "sous": "Apparaît dans : Fiction pure « Prophétie autoréalisatrice » ; Fiction pure « Analyse narrative » ; Fiction pure « Roman sans texte » ; Fiction pure « Genèse des zones ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveau 85) présent dans Fiction pure. Modélisé à la main dans boss.json. 11 capacités. Bilan de la fiche : 1 exact, 12 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -30,10 +30,10 @@
    "groupe": "Coups",
    "titre": "L'heure est au combat",
    "jeu": "« L'heure est au combat » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent mineurs à une cible désignée, avec de fortes chances de lui appliquer 2 cumuls de Faille du vent. Élément : vent. Cible : une cible. Paramètres du jeu : [2.5, 2, 0.5, 3, 5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT de vent mineurs à une cible désignée, avec de fortes chances de lui appliquer 2 cumuls de Faille du vent. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 250 % de l'ATQ, comme dans le fichier de la capacité ; Faille du vent : chance de base 100 %, 3 tours, 2 cumuls par application (5 cumuls au plus). Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-802401302",
@@ -50,10 +50,10 @@
    "groupe": "Coups",
    "titre": "Tempête de l'Essaim",
    "jeu": "« Tempête de l'Essaim » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent à toutes les cibles, avec de fortes chances de provoquer Faille du vent. Élément : vent. Cible : toute l'équipe. Paramètres du jeu : [2, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT de vent à toutes les cibles, avec de fortes chances de provoquer Faille du vent. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 200 % de l'ATQ, comme dans le fichier de la capacité ; Faille du vent : chance de base 100 %, 3 tours (5 cumuls au plus). Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-802401304",

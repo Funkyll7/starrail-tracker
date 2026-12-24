@@ -3,7 +3,7 @@
  "nom": "Asat Pramad, Seigneur du Samvartasthâyi",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Apparaît dans : Donjons (échos, boss de monde) « Écho de la guerre de La Comédie de l'apocalypse ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "boss (niveau 82) présent dans Donjons (échos, boss de monde). Modélisé à la main dans boss.json. 14 capacités. Bilan de la fiche : 1 exact, 15 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -40,30 +40,30 @@
    "groupe": "Coups",
    "titre": "Regard sarcastique",
    "jeu": "« Regard sarcastique » (Skill02, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT quantiques à une cible désignée. Élément : quantique. Cible : une cible. Paramètres du jeu : [3.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 350 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503003",
    "groupe": "Coups",
    "titre": "Joie de la nihilité",
    "jeu": "« Joie de la nihilité » (Skill01P3, phase 3, recharge 1, délai initial 1) — Inflige des DGT à toutes les cibles. Paramètres du jeu : [2.5]. Énergie donnée à l'allié touché : 10.",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 250 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503004",
    "groupe": "Coups",
    "titre": "Triple mépris",
    "jeu": "« Triple mépris » (Skill02P3, phase 3, recharge 1, délai initial 1) — Inflige des DGT à toutes les cibles. Paramètres du jeu : [3.5]. Énergie donnée à l'allié touché : 10.",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 350 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503005",

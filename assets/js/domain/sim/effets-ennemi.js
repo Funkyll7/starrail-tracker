@@ -117,12 +117,15 @@ export function effetApplique(x) {
   if (x.si) return false;
   const camp = CIBLES_EFFET[x.sur];
   if (x.op === "pc") return typeof x.v === "number";
+  if (x.op === "panache") return x.v >= 0; // un vol (v < 0) n'est pas joué
   if (!camp) return false;
   if (x.op === "stat") return typeof x.v === "number" && (camp === "e" ? PROPS_E : PROPS_N).test(x.prop);
   if (x.op === "action") return typeof x.v === "number";
   if (x.op === "soin") return camp === "e" && typeof x.pct === "number" && /HealBy(Healer|Target)MaxHP/.test(x.base || "");
   if (x.op === "energie") return camp === "n" && ["addvalue", "addmaxspratio", "fixedaddvalue", "fixedaddmaxspratio"].some((k) => typeof x[k] === "number");
   if (x.op === "robustesse") return camp === "e" && x.plein && x.v === undefined;
+  if (x.op === "meurt") return x.sur === "Caster" || x.sur === "CasterSummonedMinions";
+  if (x.op === "perte") return x.sur === "Caster" && /^(MaxHP|CurrentHP)$/.test(x.base || "");
   if (x.op === "dissipe") return camp === "e";
   return false;
 }

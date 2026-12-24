@@ -375,4 +375,30 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(/terrain secondaire perdu/.test(faible) && /Armée des commentaires/.test(faible), "Super idole : terrain perdu, l'équipe est frappée");
   verif(!/\| Port de sortie \d : /.test(fort), "Super idole : les Ports n'attaquent pas");
 }
+{
+  // Un ennemi seul face à quatre soutiens : ce que ses fichiers posent (malus, Panache) et l'ordre de ses capacités.
+  const st = { hp: 9000, atk: 1200, df: 1800, spd: 110, cr: 0.05, cd: 0.5, dmg: 0, brk: 0, err: 0, heal: 0, ehr: 0, elation: 0, batk: 600, bdef: 500, bhp: 1200, effets: [], eidolon: 0 };
+  const DATAE = { ennemis: D("ennemis"), capacites: D("capacites"), calage: { facteurDegats: 1, parMode: {} }, corruption: D("corruption"), boss: D("boss"), ia: D("ia") };
+  const s = D("chaos").find((x) => x.id === 1037), part = moitiesDe("chaos", s, s.etages[7], "normal")[0];
+  const seul = (cle) => {
+    const j = []; journaliser(j);
+    const m = JSON.parse(JSON.stringify(part.moitie)); m.vagues = [[cle]];
+    simulerMoitie(["natasha", "bailu", "lynx", "luocha"].map((k) => ({ kit: k, id: k, st: { ...st } })), "chaos", part.niv, m, DATAE, 1, 1);
+    journaliser(null);
+    return j.flat().join("\n");
+  };
+  verif(/subit reve/.test(seul("3025016@100.3.354")), "Septimus : Rêve étrange posé");
+  verif(/subit indignation/.test(seul("2022070@80.1.81")), "Rameau du Vent hivernal : Indignation posée");
+  const paon = seul("5013030@90.3.282");
+  globalThis.SANS_PAON = true; const sansPaon = seul("5013030@90.3.282"); globalThis.SANS_PAON = false;
+  verif(paon !== sansPaon, "Pictopaon : la mécanique des Peintures change le combat");
+  const cap = DATAE.capacites, faille = (id) => cap[id].malus.find((m) => m.type === "faille");
+  verif(faille("802401101").aj === 2, "Aiguillon cinglant : 2 cumuls de Faille du vent par application (LayerAddWhenStack)");
+  verif(cap["101302001"].malus[0].max === 10 && faille("300305001").max === 3, "Plafonds de cumuls lus dans MaxLayer");
+  verif(cap["101302001"].mult === 4 && cap["101302001"].malus[0].jets === 10, "Ordre d'abattage : 10 frappes de 40 %, un jet de Saignement par frappe");
+  verif(cap["800303006"].cible === "aleatoire" && cap["800303006"].coups === 8, "Sentence de l'orage : 8 frappes au hasard");
+  verif(cap["803401203"].effets.some((x) => x.op === "energie" && x.fixedaddvalue === -10), "Réduction des profits : −10 énergie");
+  verif(!(cap["102302009"].effets || []).some((x) => x.prop === "SpeedAddedRatio"), "Congélation : appliquée une seule fois");
+  verif(cap["501402006"].effets.some((x) => x.op === "panache" && x.v === 8), "Roi Pom-Pom en alliage : Nettoyage saturé donne 8 Panache");
+}
 if (ko) process.exit(1);

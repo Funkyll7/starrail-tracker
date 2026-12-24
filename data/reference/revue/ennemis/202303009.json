@@ -30,10 +30,10 @@
    "groupe": "Coups",
    "titre": "Rite de la métamorphose",
    "jeu": "« Rite de la métamorphose » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent en continu à une cible aléatoire, avec de fortes chances d'appliquer Faille du vent. Élément : vent. Cible : une cible. Paramètres du jeu : [1, 1, 3, 0.7] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | « Inflige des DGT de vent en continu à une cible aléatoire, avec de fortes chances d'appliquer Faille du vent. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 3 frappes de 100 % de l'ATQ, comme dans le fichier de la capacité ; Faille du vent : chance de base 100 %, 3 tours (5 cumuls au plus).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202303002",

@@ -48,10 +48,10 @@
    "groupe": "Coups",
    "titre": "Vaneggiando",
    "jeu": "« Vaneggiando » (Skill03, phases 1/2, recharge 1, délai initial 1) — A de fortes chances de faire entrer une cible unique dans l'état Rêve étrange. Paramètres du jeu : [2, 2].",
-   "sim": "NON appliqué : « A de fortes chances de faire entrer une cible unique dans l'état Rêve étrange. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Rêve étrange : chance de base 200 %, 2 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302501204",

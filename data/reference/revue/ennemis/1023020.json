@@ -49,7 +49,7 @@
    "groupe": "Coups",
    "titre": "Tempête de glace",
    "jeu": "« Tempête de glace » (Skill06, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace à toutes les cibles, avec de fortes chances de leur infliger l'état Congélation. Élément : glace. Cible : toute l'équipe. Paramètres du jeu : [0.12, 0.2, 1, 3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : 100 % de l'ATQ, comme dans le fichier de la capacité ; Congélation : chance de base 100 %, 99 tours ; RÉS à la glace −20 % sur toute l'équipe du joueur, 5 cumuls au plus ; VIT −12 % sur toute l'équipe du joueur, 5 cumuls au plus.",
+   "sim": "DGT : 100 % de l'ATQ, comme dans le fichier de la capacité ; Congélation : chance de base 100 %, 99 tours (3 cumuls au plus).",
    "statut": "exact",
    "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
    "maj": "2026-12-24"
@@ -79,10 +79,10 @@
    "groupe": "Coups",
    "titre": "Roue broyeuse des glaces",
    "jeu": "« Roue broyeuse des glaces » (Skill09, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace à une cible unique, avec de fortes chances de lui infliger l'état Congélation. Élément : glace. Cible : une cible. Paramètres du jeu : [5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 5, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | NON appliqué : « Inflige des DGT de glace à une cible unique, avec de fortes chances de lui infliger l'état Congélation. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 500 % de l'ATQ, comme dans le fichier de la capacité ; Congélation : chance de base 100 %, 99 tours (3 cumuls au plus).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-102302010",

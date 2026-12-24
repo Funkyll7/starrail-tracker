@@ -30,7 +30,7 @@
    "groupe": "Coups",
    "titre": "Émission de variété",
    "jeu": "« Émission de variété » — Régénère l'énergie d'une cible. Cette capacité ne peut être utilisée que dans l'état Chaîne de variété. Cible (donnée du jeu) : unique. Paramètres du jeu : [0,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Aucun DGT, comme dans le fichier de la capacité ; énergie modifiée sur la cible.",
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; énergie +50 % du maximum sur la cible.",
    "statut": "exact",
    "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
    "maj": "2026-12-24"
@@ -40,10 +40,10 @@
    "groupe": "Coups",
    "titre": "Film d'horreur",
    "jeu": "« Film d'horreur » — Inflige des DGT quantiques mineurs à toutes les cibles et réduit leur énergie. Cette capacité ne peut être utilisée que dans l'état Chaîne d'horreur. Élément : quantique. Cible (donnée du jeu) : tous. Paramètres du jeu : [1,6, 0,2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Jouée dans le cycle simulé (position 1/1). Touche chaque allié en vie : ATQ de l'ennemi × 1,6 sur chacun ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (quantique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 5 (0 dans les données, le code met 5 par défaut)",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "énergie 0 dans les données : le code donne 5 par défaut ; effets du texte non simulés : « et réduit leur énergie » | « Cette capacité ne peut être utilisée que dans l'état Chaîne d'horreur »"
+   "sim": "DGT : 160 % de l'ATQ, comme dans le fichier de la capacité ; énergie −20 % du maximum sur toute l'équipe du joueur.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300201003",

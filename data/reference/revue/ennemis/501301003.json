@@ -30,20 +30,20 @@
    "groupe": "Coups",
    "titre": "Balayage gauche !",
    "jeu": "« Balayage gauche ! » (Skill01, phase 1, recharge 1, délai initial 1) — Utilise une attaque de balayage qui touche 3 cibles alliées consécutives en partant de la cible alliée la plus à gauche, et inflige des DGT imaginaires mineurs. Élément : imaginaire. Cible : 3 cibles consécutives. Paramètres du jeu : [2.8] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2,8, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Utilise une attaque de balayage qui touche 3 cibles alliées consécutives en partant de la cible alliée la plus à gauche, et inflige des DGT imaginaires mineurs. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 280 % de l'ATQ, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501301002",
    "groupe": "Coups",
    "titre": "Balayage droit !",
    "jeu": "« Balayage droit ! » (Skill02, phase 1, recharge 1, délai initial 1) — Utilise une attaque de balayage qui touche 3 cibles consécutives en partant de la cible la plus à droite, et inflige des DGT imaginaires mineurs. Élément : imaginaire. Cible : 3 cibles consécutives. Paramètres du jeu : [2.8] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2,8, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Utilise une attaque de balayage qui touche 3 cibles consécutives en partant de la cible la plus à droite, et inflige des DGT imaginaires mineurs. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 280 % de l'ATQ, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-501301003",

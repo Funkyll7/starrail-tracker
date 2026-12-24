@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W1_CocoliaP2_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : Cocolia_AICounter). Règles : UseSkill01 (score 1) — phase == 1 ET (Cocolia_AICounter == 1 OU Cocolia_AICounter == 5 OU Cocolia_AICounter == 6 OU Cocolia_AICounter == 7) : utilise « Froid brise-os » || UseSkill02 (score 1) — phase == 1 ET (Cocolia_AICounter == 4 OU Cocolia_AICounter == 10) : utilise « Appel de l'annihilateur sans cœur » || UseSkill06 (score 1) — phase == 1 ET (Cocolia_AICounter == 3 OU Cocolia_AICounter == 9) : utilise « Courant glaçant du déchirement d'âme » || UseSkill10 (score 1) — phase == 1 ET (Cocolia_AICounter == 2 OU Cocolia_AICounter == 8) : utilise « Héraut de l'anéantissement » || UseSkill07 (score 1) — phase == 2 ET Cocolia_AICounter == 1 : utilise « Accord de genèse » || UseSkill08 (score 1) — phase == 2 ET Cocolia_AICounter == 2 : utilise « Prélude du créateur » || UseSkill09 (score 1) — phase == 2 ET Cocolia_AICounter == 3 : utilise « Dernier chœur de la genèse »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W1_CocoliaP2_00_AI.json"
+   "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W1_CocoliaP2_00_AI.json",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100501201",

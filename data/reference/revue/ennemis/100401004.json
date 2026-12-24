@@ -3,7 +3,7 @@
  "nom": "Cocolia",
  "groupe": "Mémoire du chaos — Chroniques des nuits blanches",
  "sous": "Apparaît dans : Mémoire du chaos « Veillée pantagruélique » ; Mémoire du chaos « Chroniques des nuits blanches ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveaux 78, 92, 95) présent dans Mémoire du chaos. Modélisé à la main dans boss.json. 6 capacités. Bilan de la fiche : 1 exact, 7 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -30,10 +30,10 @@
    "groupe": "Coups",
    "titre": "Gel de la coagulation des os percés",
    "jeu": "« Gel de la coagulation des os percés » (Skill06, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace à une cible unique. Élément : glace. Cible : une cible. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 300 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-100401002",
@@ -50,20 +50,20 @@
    "groupe": "Coups",
    "titre": "Châtiment de l'hiver sans fin",
    "jeu": "« Châtiment de l'hiver sans fin » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace massifs à toutes les cibles. Élément : glace. Cible : toute l'équipe. Paramètres du jeu : [5, 0] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 5, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 500 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100401004",
    "groupe": "Coups",
    "titre": "Gel blanc de l'isolement éternel",
    "jeu": "« Gel blanc de l'isolement éternel » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace mineurs à une cible unique, avec de fortes chances de lui infliger l'effet Gelé. Élément : glace. Cible : une cible. Paramètres du jeu : [1.5, 2, 1.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 1,5, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT de glace mineurs à une cible unique, avec de fortes chances de lui infliger l'effet Gelé. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 150 % de l'ATQ, comme dans le fichier de la capacité ; Gel : chance de base 100 %, 2 tours. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100401005",

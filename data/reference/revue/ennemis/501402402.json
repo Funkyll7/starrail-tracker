@@ -3,7 +3,7 @@
  "nom": "Le conducteur martyr",
  "groupe": "Ombre apocalyptique — Brouillard du néant du navigateur",
  "sous": "Apparaît dans : Ombre apocalyptique « Brouillard du néant du navigateur ».",
- "maj": "2026-12-23",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveau 70) présent dans Ombre apocalyptique. Modélisé à la main dans boss.json. 11 capacités. Bilan de la fiche : 1 exact, 12 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -30,10 +30,10 @@
    "groupe": "Coups",
    "titre": "Cisailles de la rectification psychique",
    "jeu": "« Cisailles de la rectification psychique » (Skill01, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT quantiques mineurs à une cible désignée. Élément : quantique. Cible : une cible. Paramètres du jeu : [3, 0] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 300 % de l'ATQ, comme dans le fichier de la capacité ; aucun Panache. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501402403",
@@ -50,10 +50,10 @@
    "groupe": "Coups",
    "titre": "Purge sans angle mort",
    "jeu": "« Purge sans angle mort » (Skill02, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT quantiques à toutes les cibles et accorde du Panache aux alliés. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [3, 3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 300 % de l'ATQ, comme dans le fichier de la capacité ; Panache +3 pour l'équipe. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501402404",
@@ -80,10 +80,10 @@
    "groupe": "Coups",
    "titre": "Nettoyage saturé",
    "jeu": "« Nettoyage saturé » (Skill06, phase 2, recharge 1, délai initial 1) — Inflige des DGT quantiques massifs à toutes les cibles et accorde du Panache aux alliés. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [5, 8] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 5, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 500 % de l'ATQ, comme dans le fichier de la capacité ; Panache +8 pour l'équipe. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-501402408",

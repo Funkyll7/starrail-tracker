@@ -3,7 +3,7 @@
  "nom": "Asat Pramad, Seigneur du Samvartasthâyi",
  "groupe": "Arbitrage — saison actuelle (Niveau caché)",
  "sous": "niv. 120 : 801503006@120.3.169",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Asat Pramad, Seigneur du Samvartasthâyi : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -27,24 +27,30 @@
    "groupe": "Passifs et phases",
    "titre": "Regard sarcastique",
    "jeu": "Inflige des DGT quantiques à une cible désignée. Paramètres du jeu [3.5] ; élément aucun ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "DGT : 350 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503003",
    "groupe": "Passifs et phases",
    "titre": "Joie de la nihilité",
    "jeu": "Inflige des DGT à toutes les cibles. Paramètres du jeu [2.5] ; élément aucun ; cible tous ; phases [3] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "DGT : 250 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503004",
    "groupe": "Passifs et phases",
    "titre": "Triple mépris",
    "jeu": "Inflige des DGT à toutes les cibles. Paramètres du jeu [3.5] ; élément aucun ; cible tous ; phases [3] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "DGT : 350 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503005",

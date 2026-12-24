@@ -3,7 +3,7 @@
  "nom": "Cocolia",
  "groupe": "Fiction pure — saison actuelle 2028",
  "sous": "aussi chaos, Arbitrage (Le retour de la légion)",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Cocolia : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -19,8 +19,10 @@
    "groupe": "Coups",
    "titre": "Gel de la coagulation des os percés",
    "jeu": "Inflige des DGT de glace à une cible unique. Paramètres du jeu [3] ; élément ice ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 3 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT : 300 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100401002",
@@ -35,16 +37,20 @@
    "groupe": "Coups",
    "titre": "Châtiment de l'hiver sans fin",
    "jeu": "Inflige des DGT de glace massifs à toutes les cibles. Paramètres du jeu [5, 0] ; élément ice ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 20.",
-   "sim": "attaqueEnnemie : ATQ × 5 × DÉF/RÉS de l'allié ; énergie donnée 20 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT : 500 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100401004",
    "groupe": "Coups",
    "titre": "Gel blanc de l'isolement éternel",
    "jeu": "Inflige des DGT de glace mineurs à une cible unique, avec de fortes chances de lui infliger l'effet Gelé. Paramètres du jeu [1.5, 2, 1.5] ; élément ice ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 1.5 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT : 150 % de l'ATQ, comme dans le fichier de la capacité ; Gel : chance de base 100 %, 2 tours. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100401005",

@@ -48,11 +48,11 @@ from hash import h as HACHE
 
 class Env:
     """Variables visibles : celles du personnage (ReadInfo) et celles passées au modificateur."""
-    def __init__(s, dyn, comp, id=0): s.dyn, s.comp, s.loc, s.id, s.param_ = dyn, comp, {}, id, None
+    def __init__(s, dyn, comp, id=0): s.dyn, s.comp, s.loc, s.id, s.param_, s.reparti = dyn, comp, {}, id, None, False
     def param(s, k, i):
         p = s.comp.get(k, {}).get("params", []); return p[i] if i < len(p) else 0
     def avec(s, d):
-        e = Env(s.dyn, s.comp, s.id); e.loc = {**s.loc, **d}; e.param_ = s.param_; return e
+        e = Env(s.dyn, s.comp, s.id); e.loc = {**s.loc, **d}; e.param_ = s.param_; e.reparti = s.reparti; return e
     def var(s, x):
         x = str(x)
         if x in s.loc: return s.loc[x]
@@ -73,12 +73,15 @@ def expr(v, env):
         o = op[i]
         if o == 0: pile.append(fx[op[i + 1]]); i += 2
         elif o == 1:
+            if hs[op[i + 1]] == -1226284721: pile.append("ent"); i += 2; continue # fonction « partie entière »
             x = env.var(hs[op[i + 1]]); pile.append(x); i += 2
             if x is None: return None
         elif o in (2, 3, 4, 5):
             if len(pile) < 2: return None
             b, a = pile.pop(), pile.pop()
             pile.append(a + b if o == 2 else a - b if o == 3 else a * b if o == 4 else (a / b if b else 0)); i += 1
+        elif o == 14 and pile: pile.append(-pile.pop()); i += 1
+        elif o == 16 and op[i + 1] == 1 and len(pile) > 1 and pile[-2] == "ent": x = pile.pop(); pile[-1] = int(x // 1); i += 2
         else: return None
     return round(pile[-1], 6) if pile else None
 def pred(p):
@@ -112,6 +115,8 @@ IGNORE = re.compile(r"ByInTurnBasedGameModeState|ByIsTargetValid")
 def alias(o):
     t = o.get("TargetType") or {}
     return t.get("Alias") or genre(t) or "?"
+def ou_simple(o, env):
+    a = alias(o); return env.param_ if a == "ParamEntity" and env.param_ else "Caster" if a == "?" and not o.get("TargetType") else a
 def stat(o, env, modif):
     k = o.get("Property"); v = expr(o.get("PropertyValue", o.get("Value")), env)
     return k, v
@@ -135,15 +140,55 @@ AUTRES, DGT = set(), []
 NON_LUES = {"LoseHPByRatio", "LoseHP", "SetHP", "ModifyShield", "ModifyShieldMax", "StackWeakness", "SetStanceCount", "TriggerStanceCountDown", "TurnInsertAbility", "TurnInsertAction", "TurnInsertAbilityCondition",
             "ModifyCurrentSkillDelayCost", "DefineHPSharedGroup", "ClearHPSharedGroup", "SetBossPluralityHP", "ModifySpecialSP", "SetActionDelayNearTarget", "ForceKill", "SetDieImmediately", "EscapeFromBattle",
             "SetupActionDelayLink", "CreateBattleEvent", "SwitchBattleArea", "AddStageAbilityByName", "ApplyOperation", "SetModifierValue", "OwnerEntityAddAbility", "UnlockTargetHP", "ReinitProperty", "SummonMonster"}
+# Opérations aux noms brouillés dans les fichiers : décor, caméra, sons, bulles de texte. Toute autre bloque « exact ».
+DECOR = {"PBEMMHIOJBO", "EONGCCMIMIJ", "EPJLDNFONEE", "BENHFIGIMGL", "FFHMNHPIJNH", "OPBLGCPAKKI", "LHOKPKHEBIK", "CLMMOEFOCNP", "MBFDBNPKBBM", "FKNPFPOFKPI", "ACNFHAKPMIK",
+         "MHJOIIOMENF", "GIFBHKAGPEG", "MOPOKJECALI", "EOCFKGFAPHJ", "OCGIILEOOKF", "BMLOBBDPFCO"}
 CHOIX = {"SwitchCaseByDynamicValue", "SwitchCase", "RandomConfig"} # une seule branche est jouée
+def entiers():
+    """HitSplitRatio découpe UN coup ; quand l'animation répète la frappe (total lu < 1), le coup entier est joué."""
+    s = {}
+    for x in DGT: s[(x[0], x[1])] = s.get((x[0], x[1]), 0) + x[2]
+    for j, x in enumerate(DGT):
+        if s[(x[0], x[1])] < .97 and not x[3] and x[1]: DGT[j] = (x[0], x[1], x[2] / s[(x[0], x[1])], x[3], x[4])
+HASARD = re.compile(r"(AllEnemy|AllLightTeam|TauntOrRandomEnemy)#1$")
+def deriver(c):
+    """(cible, mult, adj, coups) lus dans le fichier quand les coups sont sans ambiguïté, sinon None."""
+    if not DGT or any(x[1] is None or x[3] or x[4] for x in DGT) or re.search("Passive|SkillP", c["cle"]): return None
+    al = {x[0] for x in DGT}
+    tot = lambda a: round(sum(x[1] * x[2] for x in DGT if x[0] in a), 3)
+    if all(HASARD.match(a) for a in al):
+        v = {round(x[1], 4) for x in DGT}; n = round(sum(x[2] for x in DGT))
+        return ("aleatoire", v.pop(), None, n) if len(v) == 1 and n > 1 else None
+    if al <= {"AbilityTargetEntity"}: return ("unique", tot(al), None, None)
+    if al <= {"AllEnemy", "AllLightTeam"} and len(al) == 1: return ("tous", tot(al), None, None)
+    if "AbilityTargetEntity" in al and al <= {"AbilityTargetEntity", "AbilityTargetAdjoinEntity"}: return ("diffusion", tot({"AbilityTargetEntity"}), tot({"AbilityTargetAdjoinEntity"}), None)
+    return None
+def relire(c):
+    """Corrige cible et multiplicateurs d'après le fichier ; « avant » garde les valeurs d'origine (relecture possible)."""
+    d = deriver(c)
+    if not d or c["cible"] == "balayage" or not d[1]: return
+    arr = lambda x: None if x is None else round(round(x / .05) * .05, 4) if abs(x / .05 - round(x / .05)) < .21 else round(x, 4) # parts 0,33 + 0,33 + 0,34 : arrondi
+    k = ("cible", "mult", "adj", "coups"); n = {a: arr(b) if a in ("mult", "adj") else b for a, b in zip(k, d) if b is not None}
+    c["avant"] = {a: c[a] for a in k if a in c}
+    for a in k: c.pop(a, None)
+    c.update(n)
 def compare(c):
     """DGT du fichier face à ce que joue battle.js : « ok », « aucun » (ni l'un ni l'autre), sinon « ecart »."""
     p = c["params"] or [0]; frappe = bool(c["elem"] and p[0] > 0)
     if not DGT: return "ecart" if frappe else "aucun"
-    if any(x[1] is None or x[3] or x[4] for x in DGT): return "ecart"
+    if c.get("cible") == "aleatoire" and deriver(c): return "ok" if deriver(c)[3] == c.get("coups") and deriver(c)[1] == c.get("mult", p[0]) else "ecart"
+    if any(x[1] is None or x[3] for x in DGT): return "ecart"
+    D = [tuple(x) for x in DGT]
+    if any(x[4] for x in D): # deux branches d'un même test avec les mêmes coups (cinématique, cible au milieu…) : une seule est jouée
+        k = [x for x in D if x[4]]
+        if any(k.count(x) % 2 for x in k) or re.search(r"\bfois\b", c.get("texte") or ""): return "ecart"
+        D = [x for x in D if not x[4]] + [x for x in dict.fromkeys(k) for _ in range(k.count(x) // 2)]
     m = {}
-    for al, v, sp, *_ in DGT: m[al] = m.get(al, 0) + v * sp
-    t = {"tous": ("AllEnemy", "AllLightTeam", "AllEnemyWithUnSelectable"), "unique": ("AbilityTargetEntity",), "diffusion": ("AbilityTargetEntity",)}.get(c["cible"])
+    for al, v, sp, *_ in D: m[al] = m.get(al, 0) + v * sp
+    if c["cible"] == "balayage": # trois cibles consécutives, même part chacune
+        g = [m.get(x, 0) for x in ("AbilityTargetLeftEntity", "AbilityTargetEntity", "AbilityTargetRightEntity")]
+        return "ok" if len(m) == 3 and all(abs(x - p[0]) < .01 for x in g) else "ecart"
+    t = {"autre": ("AbilityTargetEntity",), "tous": ("AllEnemy", "AllLightTeam", "AllEnemyWithUnSelectable"), "unique": ("AbilityTargetEntity",), "diffusion": ("AbilityTargetEntity",)}.get(c["cible"])
     if not t: return "ecart"
     m0 = c.get("mult", p[0]); adj = 0
     if c["cible"] == "diffusion": adj = c["adj"] if c.get("adj") is not None else p[1] if len(p) > 1 and 0 < p[1] < m0 else m0 / 2
@@ -174,18 +219,35 @@ def marche(o, env, cs, sortie, cible=None, vus=frozenset(), meta=None):
         for k in ("TaskList", "SuccessTaskList", "FailedTaskList", "NoTargetTaskList"):
             if k in o and k != "NoTargetTaskList" and k != "FailedTaskList": marche(o[k], e2, c2, sortie, cible, vus, meta)
         return
-    if n in NON_LUES: AUTRES.add(n)
+    if n in ("ForceKill", "SetDieImmediately", "EscapeFromBattle") and ou_simple(o, env) in ("Caster", "CasterSummonedMinions"):
+        pousse(op="meurt", sur=ou_simple(o, env)); return
+    if n == "LoseHPByRatio" and ou_simple(o, env) == "Caster" and expr(o.get("Ratio"), env) is not None:
+        pousse(op="perte", sur="Caster", pct=expr(o["Ratio"], env), base=o.get("RatioType"), plancher=expr(o.get("Floor"), env)); return
+    if n == "ModifyCurrentSkillDelayCost" and expr(o.get("NormalizedValue"), env) is not None:
+        pousse(op="action", sur="Caster", v=expr(o["NormalizedValue"], env), fixe=True if o.get("ModifyFunction") == "Set" else None); return
+    if re.match(r"(Condition)?Loop", n or "") and not (isinstance(o.get("_vu"), bool)):
+        i = len(DGT); marche({**o, "_vu": True}, env, cs, sortie, cible, vus, meta)
+        k = expr(o.get("MaxLoopCount"), env) if n.startswith("LoopExecute") else None
+        for j in range(i, len(DGT)): DGT[j] = (*DGT[j][:2], DGT[j][2] * (k or 1), DGT[j][3], DGT[j][4] or not k) # frappes répétées ; nombre inconnu : « ecart »
+        return
+    if n == "JDOLDFECMPL": # points de Panache (variables nommées d'après les textes « accorde du Panache »)
+        v = expr(o.get("AJHHCOHFIFA"), env)
+        if o.get("FKCKKFALPBK") == "EGFCFCBHJJP" and v is not None: pousse(op="panache", sur="AllEnemy", v=v)
+        else: AUTRES.add(n)
+        return
+    if n in NON_LUES or re.fullmatch(r"[A-Z]{11}", n or "") and n not in DECOR: AUTRES.add(n)
     if n in CHOIX: cs = cs + [n]
     if n == "AddModifier":
         m = nom(o.get("ModifierName")); d = MODS.get(m)
-        if d is None and not re.search("Effect|Camera|HUD|HPBar|MuteHitFly|APShow|BGM", str(m)): AUTRES.add(m) # définition introuvable : jamais « exact »
+        if m in ("MCommon_CTRL_Sleep", "Monster_W1_Mecha03_01_Frozen"): d = None # Congélation (« congelation ») et Rêve étrange : défini dans l'Ability de Dimanche ; lu par extraire_malus.py (« reve »)
+        elif d is None and not re.search("Effect|Camera|HUD|HPBar|MuteHitFly|APShow|BGM", str(m)): AUTRES.add(m) # définition introuvable : jamais « exact »
         if d is not None and m not in vus:
-            if m not in COMMUNS and actif(m) and not re.search("STAT_(DOT|CTRL_Frozen|Confine|Entangle)", ",".join(map(str, d.get("BehaviorFlagList") or []))): AUTRES.add(m) # DoT et contrôles : champ « malus »
+            if m not in COMMUNS and actif(m) and not re.search("STAT_(DOT|CTRL_Frozen|CTRL_Sleep|Crazy|Confine|Entangle)", ",".join(map(str, d.get("BehaviorFlagList") or []))): AUTRES.add(m) # DoT et contrôles : champ « malus »
             dv = o.get("DynamicValues") or {}; dv = dv.get("Floats") or dv
             loc = {str(HACHE(k)): expr(v, env) for k, v in dv.items() if isinstance(v, (dict, int, float))}
             e2 = env.avec({k: v for k, v in loc.items() if v is not None})
             tours = expr(o.get("LifeTime"), env) if o.get("LifeTime") else expr(d.get("LifeTime"), env) if d.get("LifeTime") else None
-            mx = expr(d.get("MaxLayer"), env) if d.get("MaxLayer") else None
+            mx = expr(o.get("MaxLayer") or d.get("MaxLayer"), env) if o.get("MaxLayer") or d.get("MaxLayer") else None # AddModifier passe avant la définition
             # un cumul = une couche : valeur d'une couche
             e2.loc.setdefault(str(HACHE("_Layer")), 1); e2.loc.setdefault(str(HACHE("ModifierLayers")), 1); e2.loc.setdefault(str(HACHE("MDF_Layer")), 1)
             mt = {"mod": m, "tours": tours, "debut": True if tours and d.get("LifeStepMoment") == "ModifierPhase1End" else None, "chance": expr(o.get("Chance"), env), "max": mx if mx and mx > 1 else None,
@@ -203,8 +265,8 @@ def marche(o, env, cs, sortie, cible=None, vus=frozenset(), meta=None):
         DGT.append((env.param_ if al == "ParamEntity" and env.param_ else al, expr(a.get("DamagePercentage"), env), 1 if sp is None else sp,
                     bool(a.get("FormulaType") or a.get("FinalFormulaType") or a.get("DamageValue")), bool(cs) or bool(vus)))
     if n == "SetDynamicValue" and nom(o.get("DynamicKey")):
-        v = expr(o.get("Value"), env)
-        if v is not None: env.loc[str(HACHE(nom(o["DynamicKey"])))] = v
+        v = None if cs and not env.reparti else expr(o.get("Value"), env) # sous condition : valeur inconnue (« répartis » : le moteur divise lui-même)
+        if v is not None or cs: env.loc[str(HACHE(nom(o["DynamicKey"])))] = v
     if n == "StackProperty":
         k, v = stat(o, env, meta)
         pousse(op="stat", sur=ou(), prop=k, v=v)
@@ -230,11 +292,27 @@ def marche(o, env, cs, sortie, cible=None, vus=frozenset(), meta=None):
             x = pred(o["Predicate"])
             if not IGNORE.search(x): c = cs + [x if k == "SuccessTaskList" else "non(" + x + ")"]
         marche(v, env, c, sortie, cible, vus, meta)
-def capacite(noms, env):
-    s = []
+def lancees(entree):
+    """Capacités jouées par le lancer lui-même (TriggerAbility en chaîne) : les versions « Insert » sont d'autres lancers."""
+    vu, pile = set(), [entree]
+    def f(o):
+        if isinstance(o, dict):
+            if genre(o) == "TriggerAbility": pile.append(nom(o.get("AbilityName")))
+            for x in o.values(): f(x)
+        elif isinstance(o, list): [f(x) for x in o]
+    while pile:
+        n = pile.pop()
+        if n in ABI and n not in vu: vu.add(n); f(ABI[n])
+    return vu
+def capacite(noms, env, entree=None):
+    s = []; direct = lancees(entree); blocs = []
     for a in noms:
-        ab = ABI.get(a)
+        ab = ABI.get(a); n = len(DGT)
         if ab and "Camera" not in a: marche({k: v for k, v in ab.items() if k != "Modifiers"}, env, [], s)
+        tot = {}
+        for x in DGT[n:]: tot[(x[0], x[1], x[3])] = round(tot.get((x[0], x[1], x[3]), 0) + x[2], 2)
+        if direct and a not in direct or tot and tot in blocs: del DGT[n:] # effets gardés ; coups d'un autre lancer, ou de l'autre branche (cible avec ou sans bouclier), écartés
+        blocs.append(tot)
     return s
 AMI = re.compile("Team|Friend|Dark|Summon|Caster")
 def garde(l, vise):
@@ -267,11 +345,33 @@ def branche_res(l, texte):
             if cle(x) in [cle(y) for y in s]: continue
         s.append(x)
     return s
+def cites(o, r):
+    if isinstance(o, dict): [cites(x, r) for x in o.values()]
+    elif isinstance(o, list): [cites(x, r) for x in o]
+    elif isinstance(o, str) and (o in ABI or o in MODS): r.add(o)
+    return r
+def atteintes(liste, entree):
+    """Capacités de AbilityList vraiment lancées depuis EntryAbility : une config IF liste aussi les versions de base, jamais jouées."""
+    if entree not in ABI: return liste
+    vu, pile = set(), [entree]
+    while pile:
+        n = pile.pop()
+        if n in vu: continue
+        vu.add(n); pile += list(cites(ABI.get(n) or MODS.get(n), set()))
+    base = lambda n: re.sub(r"_(IF|RL|RS|LL|RLElite|RLBoss|FateRin|FantasticStory|Weekly)(?=_|$)", "", n)
+    jouees = {base(n) for n in liste if n in vu}
+    return [n for n in liste if n in vu or base(n) not in jouees]
 if __name__ == "__main__":
     B = json.load(open(f"{ICI}/data/modes/boss.json")); code = open(f"{ICI}/assets/js/domain/sim/battle.js").read()
     # capacités codées à la main dans le moteur : elles gardent leur propre code
     MAIN = {str(x) for v in E.values() if v["nom"] in B for x in v.get("competences", [])}
     MAIN |= {k for k, c in C.items() if (c["nom"] and c["nom"] in code) or k in code}
+    DGTS = {} # coups lus, par capacité (--comparer)
+    LUES = {} # capacités codées à la main : lues pour comparaison (--comparer), jamais écrites
+    for c in C.values(): # état d'origine avant relecture
+        if "avant" in c:
+            for a in ("cible", "mult", "adj", "coups"): c.pop(a, None)
+            c.update(c.pop("avant"))
     for c in C.values(): c.pop("effets", None); c.pop("autres", None); c.pop("dgtLu", None)
     faits, vus = set(), set()
     for v in E.values():
@@ -287,15 +387,29 @@ if __name__ == "__main__":
             if not cap or str(cap["id"]) in faits: continue
             faits.add(str(cap["id"]))
             AUTRES.clear(); DGT.clear()
-            l = capacite(s["AbilityList"], Env(dyn, comp, int(i)))
+            ent = next((x.get("EntryAbility") for x in c.get("SkillList") or [] if x.get("Name") == s["Skill"]), None)
+            en = Env(dyn, comp, int(i)); en.reparti = bool(re.search("répartis", cap.get("texte") or ""))
+            env2 = en.avec({})
+            l = capacite(atteintes(s["AbilityList"], ent), en, ent)
+            if not DGT: AUTRES.clear(); l = capacite(atteintes(s["AbilityList"], ent), env2) # coups lancés autrement que par TriggerAbility (Asat, phase 3)
+            for x in l: # Poubelle vénérable : MDF_AttackAddRatioCurrent = paramètre × 2 par pose précédente
+                if x.get("mod") == "Monster_W3_Junk_00_AttackAddRatio1": x["v"] = cap["params"][0]; x["double"] = True
+            entiers()
             vise = next(((x.get("TargetInfo") or {}).get("TargetType") for x in c.get("SkillList") or [] if x.get("Name") == s["Skill"]), "")
             if str(cap["id"]) not in MAIN: cap["effets"] = branche_res(garde(l, vise), cap.get("texte") or "")
             if str(cap["id"]) not in MAIN:
                 cap["dgtLu"] = compare(cap)
+                if cap["dgtLu"] == "ecart":
+                    relire(cap)
+                    if "avant" in cap: cap["dgtLu"] = compare(cap)
                 for x in l: # états que ni « malus » ni « effets » ne couvrent (Fureur, Sommeil, Provocation…)
-                    if x["op"] == "etat" and re.search("STAT_(?!DOT|CTRL_Frozen|Confine|Entangle|CTRL(,|$))", x.get("drap") or "") and not re.search("STAT_(DOT|CTRL_Frozen|Confine|Entangle)", x["drap"]): AUTRES.add(x["mod"])
+                    if x["op"] == "etat" and re.search("STAT_(?!DOT|CTRL_Frozen|CTRL_Sleep|Crazy|Confine|Entangle|CTRL(,|$))", x.get("drap") or "") and not re.search("STAT_(DOT|CTRL_Frozen|CTRL_Sleep|Crazy|Confine|Entangle)", x["drap"]): AUTRES.add(x["mod"])
             if cap.get("corr"): AUTRES.discard("MMonster_AML_Minion02_01_RallyHP_Controller_V2") # Corrosion : champ « corr »
+            DGTS[str(cap["id"])] = [list(x) for x in DGT]
+            if str(cap["id"]) in MAIN: LUES[str(cap["id"])] = {"effets": branche_res(garde(l, vise), cap.get("texte") or ""), "etats": sorted({x["mod"] for x in l if x["op"] == "etat" and x.get("mod")}), "autres": sorted(AUTRES), "dgtLu": compare(cap), "dgt": [str(x) for x in DGT]}
             if str(cap["id"]) not in MAIN and AUTRES: cap["autres"] = sorted(AUTRES)
+    if "--comparer" in sys.argv: json.dump(DGTS, open(os.path.join(CACHE, "dgts.json"), "w"), ensure_ascii=False)
+    if "--comparer" in sys.argv: json.dump(LUES, open(os.path.join(CACHE, "main.json"), "w"), ensure_ascii=False)
     if "--essai" in sys.argv:
         json.dump({k: c.get("effets") for k, c in C.items() if k in faits}, open(os.path.join(CACHE, "effets.json"), "w"), ensure_ascii=False)
     else: open(pc, "w").write(json.dumps(C, ensure_ascii=False, separators=(",", ":")))

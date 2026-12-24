@@ -38,10 +38,10 @@
    "groupe": "Coups",
    "titre": "Ténèbres infinies",
    "jeu": "« Ténèbres infinies » (Skill02, phase 1, recharge 1, délai initial 1) — Fortes chances d'appliquer Rêve étrange à une cible unique. Paramètres du jeu : [1.2, 2, 0.5, 0.35]. Énergie donnée à l'allié touché : 10.",
-   "sim": "NON appliqué : « Fortes chances d'appliquer Rêve étrange à une cible unique. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Rêve étrange : chance de base 120 %, 2 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300304003",
@@ -67,10 +67,10 @@
    "groupe": "Coups",
    "titre": "Douce tranquillité céleste",
    "jeu": "« Douce tranquillité céleste » (Skill05, phase 1, recharge 1, délai initial 1) — Fortes chances d'appliquer Rêve étrange à toutes les cibles. Paramètres du jeu : [0.5, 0.5, 2]. Énergie donnée à l'allié touché : 15.",
-   "sim": "NON appliqué : « Fortes chances d'appliquer Rêve étrange à toutes les cibles. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Rêve étrange : chance de base 50 %, 2 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-300304006",

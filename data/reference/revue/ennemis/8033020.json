@@ -21,9 +21,10 @@
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_Claymore_04_AI.json. Aucune séquence fixe dans les données : le choix des capacités est décrit par l'IA ci-dessous. Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : [groupe pas à pas] Decision05 (score 1) — si AIFlag = 6 : AIFlag := 7 ; utilise « Anéantissement du mal » || [groupe pas à pas] Decision06 (score 1) — si AIFlag = 7 : AIFlag := 1 ; utilise « Balayage radieux » || [groupe pas à pas] Decision01 (score 1) — si AIFlag = 1 : si nombre d'unités (AllDarkTeam) < 5 alors [AIFlag := 5 ; utilise « Ligne de front vertueuse »] sinon [AIFlag := 5 ; utilise « Balayage radieux »] || [groupe pas à pas] Decision02 (score 1) — si AIFlag = 5 : si lui-même a l'effet OneMore alors [AIFlag := 5 ; utilise « Balayage radieux »] sinon [AIFlag := 6 ; utilise « Justice inflexible »]",
    "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
-   "statut": "exact",
+   "statut": "approche",
    "source": "Config/ConfigAI/Monster_W4_Claymore_04_AI.json + data/modes/ennemis.json",
-   "maj": "2026-12-24"
+   "maj": "2026-12-24",
+   "note": "Une variable de cette IA est aussi écrite par un événement que le moteur ne suit pas encore."
   },
   {
    "cle": "coup-803302001",

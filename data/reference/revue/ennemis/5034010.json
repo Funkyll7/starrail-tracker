@@ -3,7 +3,7 @@
  "nom": "Yabuli, sang de la déchéance divine",
  "groupe": "Arbitrage — saison actuelle (Niveau caché)",
  "sous": "niv. 100/120 : 503401002 ; chaos 1036",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Phase 1 = cérémonie avec Germes (invoqués par Lysisgénèse), phase 2 = Yabuli attaque. Le simulateur laisse Yabuli sans action en phase 1 (aucun coup de phase 1) et n'applique pas l'ordre d'IA de la phase 2.",
  "capacites": [
   {
@@ -27,8 +27,10 @@
    "groupe": "Coups",
    "titre": "Hurlement de la faim",
    "jeu": "Inflige des DGT quantiques à toutes les cibles. Paramètres du jeu [1.8] ; élément quantum ; cible tous ; phases [2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 1.8 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT : 180 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-503401003",

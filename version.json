@@ -1,12 +1,21 @@
 {
-  "version": "1.175.0",
+  "version": "1.176.0",
   "date": "2026-12-24",
   "notes": [
-    "Ennemis : les malus, leurs chances, leurs durées et leurs effets (retards d'action, ATQ, DÉF, VIT, RÉS, soins) viennent maintenant des fichiers du jeu, plus du texte. Environ 1 200 capacités relues.",
-    "Ennemis : leur niveau augmente leur chance de poser un malus, comme en jeu (+32 % au niveau 90).",
-    "Fiches des ennemis : 471 lignes jaunes sont passées en vert après comparaison avec les fichiers du jeu."
+    "Ennemis : cibles, nombre de frappes et multiplicateurs de leurs attaques viennent des fichiers du jeu. Exemple : Ordre d'abattage frappe 10 fois pour 400 % de l'ATQ, plus une fois pour 50 %.",
+    "Ennemis : pertes d'énergie d'équipe, Panache, Rêve étrange, Indignation et cumuls de Faille du vent sont joués comme en jeu.",
+    "Fiches des ennemis : environ 170 lignes jaunes de plus sont passées en vert."
   ],
   "historique": [
+    {
+      "version": "1.176.0",
+      "date": "2026-12-24",
+      "notes": [
+        "Ennemis : cibles, nombre de frappes et multiplicateurs de leurs attaques viennent des fichiers du jeu. Exemple : Ordre d'abattage frappe 10 fois pour 400 % de l'ATQ, plus une fois pour 50 %.",
+        "Ennemis : pertes d'énergie d'équipe, Panache, Rêve étrange, Indignation et cumuls de Faille du vent sont joués comme en jeu.",
+        "Fiches des ennemis : environ 170 lignes jaunes de plus sont passées en vert."
+      ]
+    },
     {
       "version": "1.175.0",
       "date": "2026-12-24",

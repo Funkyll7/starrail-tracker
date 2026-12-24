@@ -39,9 +39,10 @@
    "groupe": "Coups",
    "titre": "Ténèbres infinies",
    "jeu": "« Ténèbres infinies » — Fortes chances d'appliquer Rêve étrange à une cible unique. Cible (donnée du jeu) : unique. Paramètres du jeu : [1,2, 2, 0,5, 0,35] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Rêve étrange : chance de base 120 %, 2 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300304003",
@@ -67,9 +68,10 @@
    "groupe": "Coups",
    "titre": "Douce tranquillité céleste",
    "jeu": "« Douce tranquillité céleste » — Fortes chances d'appliquer Rêve étrange à toutes les cibles. Cible (donnée du jeu) : tous. Paramètres du jeu : [0,5, 0,5, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; Rêve étrange : chance de base 50 %, 2 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "internes",

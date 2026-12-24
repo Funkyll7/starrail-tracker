@@ -3,7 +3,7 @@
  "nom": "Aiguillon cinglant de l'Essaim",
  "groupe": "Mémoire du chaos — saison 1036",
  "sous": "invocation du Cauchemar de l'Essaim",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Aiguillon cinglant de l'Essaim : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -19,8 +19,10 @@
    "groupe": "Coups",
    "titre": "L'heure est au combat",
    "jeu": "Inflige des DGT de vent mineurs à une cible unique, avec de fortes chances d'appliquer 2 cumuls de Faille du vent. Paramètres du jeu [2.5, 2, 0.5, 3, 5] ; élément wind ; cible unique ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 2.5 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT : 250 % de l'ATQ, comme dans le fichier de la capacité ; Faille du vent : chance de base 100 %, 3 tours, 2 cumuls par application (5 cumuls au plus). Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-802401102",
@@ -35,8 +37,10 @@
    "groupe": "Coups",
    "titre": "Tempête de l'Essaim",
    "jeu": "Inflige des DGT de vent à toutes les cibles, avec de fortes chances de provoquer Faille du vent. Paramètres du jeu [2, 1] ; élément wind ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 2 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT : 200 % de l'ATQ, comme dans le fichier de la capacité ; Faille du vent : chance de base 100 %, 3 tours (5 cumuls au plus). Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-802401104",

@@ -1799,6 +1799,10 @@ export class Battle {
         e.av += (0.04 * 10000) / e.spd;
       }
     }
+    if (this.enc && this.enc.paonApres) { // OnAfterBeingAttackedEnd : une fois par attaque et par cible
+      const l = this.enc.paonApres; this.enc.paonApres = null;
+      for (const e of new Set(l.map((y) => y[0]))) { const h = l.filter((y) => y[0] === e).map((y) => y[1]); if (!e.paon) ecranBascule(this, e); else paonTouche(this, e, { ...h[0], attack: h.some((y) => y.attack), ela: h.some((y) => y.ela) }); }
+    }
     if (attack && this.has("herta")) hertaTalent(this);
     if (kind === "skill" && owner.name === "archer" && this.has("rin") && this.sp <= 3 && !this.get("rin").jointeFaite && !this.rinEnCours) {
       const rin = this.get("rin");
@@ -12965,6 +12969,7 @@ class Rencontre {
       if (e.zandar) zandarEntree(this, e);
       if (this.cfg && this.cfg.inebranlable && estBoss(e) && !e.chev) bossOmbre(this, e);
       if (e.d.ia === NIK_IA && !globalThis.SANS_NIKADOR) nikEntree(this, e);
+      if (e.d.ia === PAON_IA && !globalThis.SANS_PAON) paonEntree(this, e);
       if (e.d.ia === XUAN_IA && !globalThis.SANS_XUANLU) xuanEntree(this, e);
       if (e.d.ia === IDOLE_IA && this.cfg && this.cfg.inebranlable && !globalThis.SANS_IDOLE) idoleEntree(this, e);
       if (globalThis.KBUF === 'alea') this.buffAleaVague();
@@ -13590,6 +13595,7 @@ class Rencontre {
     e.tough = 0;
     if (e.pam) { e.pam.charge = false; e.iSeq = 0; } // AIController_IF, OnBeingBreak : charge et protection retirées, AIFlag = 1
     if (e.aurora) { e.omRetire = false; e.iaDepart = { AIFlag: 1 }; if (e.iaEtat) e.iaEtat.vars.AIFlag = 1; } // BreakListener
+    if (e.paon) paonRupture(s, e);
     etatsIAJeu(this.s, e, "rupture");
     etatsIARupture(e);
     if (e.glut) { if (e.glut.jeu) glutFinJeu(this, e); if (e.glut.charge === 2) { e.glut.charge = 1; if (e.iaEtat) e.iaEtat.vars.AIFlag = 4; } }
@@ -14257,7 +14263,7 @@ function indigneTour(s, u, jouer) {
   jouer();
   u.indigne = false;
   s.sp = Math.min(s.spMax || 5, sp + s.sp);
-  u.malus = (u.malus || []).filter((m) => m.type !== "indignation");
+  u.malus = (u.malus || []).filter((m) => m.type !== "indignation" || --m.tours > 0);
   s.enc.cible = null;
   s.enc.choisirCible();
 }
@@ -14279,6 +14285,73 @@ function indigneTour(s, u, jouer) {
 const IDOLE_IA = "Monster_W5_Vtuber_00_AI.json";
 const idoleDe = (e) => (e.idole ? e : e.partageAvec && e.partageAvec.idole ? e.partageAvec : e.invocateur && e.invocateur.idole ? e.invocateur : null);
 const auteurDe = (u) => (u && u.owner ? u.owner : u);
+/**
+ * Pictopaon (Monster_W5_Peacock_00_Ability.json, SkillP01_ColorStateController, Colorless, Colorful) :
+ *   - Incolore : robustesse bloquée à 1, toutes les RÉS +SkillP01[0] ; chaque attaque alliée subie donne 1 Peinture du type de l'attaquant,
+ *     + SkillP01[6] si elle inflige des comidégâts ; à 6, état Chroma (Insert01) ;
+ *   - Chroma : Faiblesse et RÉS −SkillP01[1] pour chaque type présent (1 couche par type), Panache + SkillP01[7] × nombre de Peintures du type
+ *     majoritaire, deux actions par tour ; Balayage et Danse consomment 1 Peinture, Fusion toutes : SkillP01[2] × ATQ de DGT additionnels par
+ *     Peinture, +SkillP01[4] si la cible n'est pas du même type ;
+ *   - sans Peinture à la fin du tour : retour en Incolore ; Rupture : RÉS rendue, et chaque Peinture restante inflige SkillP01[3] des PV max
+ *     (ByMaxHP, ByBaseDamage : ni DÉF ni RÉS) ; sortie de Rupture : RÉS et état Incolore.
+ */
+/** Écrantateur (Monster_W3_TV_00_FlopHandler) : chaque attaque subie change de chaîne ; contrôlé ou en Rupture, il reste en Chaîne d'horreur (−1). */
+const ECRAN_IA = "Monster_W3_TV_00_AI.json";
+function ecranBascule(s, e) {
+  if (!e.alive) return;
+  const o = e.iaEtat ? e.iaEtat.vars : (e.iaDepart ||= {}), av = o.FlopSide ?? -1;
+  o.AIFlag = 0; // MMonster_W3_TV_00_Flop, OnStack
+  o.FlopSide = e.broken || e.gel > 0 || e.prison ? -1 : -av;
+  if (o.FlopSide !== av) s.say(`${e.nom} : Chaîne ${o.FlopSide > 0 ? "de variété" : "d'horreur"}`);
+}
+const PAON_IA = "Monster_W5_Peacock_00_AI.json";
+function paonRes(e, v, types) { for (const k of types || ["phys", "fire", "ice", "light", "wind", "quantum", "imag"]) e.res[k] = (e.res[k] || 0) + v; }
+function paonEntree(enc, e) {
+  e.res = { ...e.res };
+  e.paon = { p: polluxP(enc, e, "SkillP01"), chroma: false, l: [], types: [] };
+  if (!e.paon.p.length) { e.paon = null; return; }
+  paonRes(e, e.paon.p[0]);
+}
+function paonTouche(s, e, x) {
+  const n = e.paon, cle = s.enc.cleAction();
+  if (n.chroma || e.broken || !e.alive || !x.owner) return;
+  let k = 0;
+  if (x.attack) { k = 1; n.cle = cle; n.ela = false; }
+  if (x.ela && n.cle === cle && !n.ela) { k += n.p[6]; n.ela = true; }
+  const el = (x.owner.mem && x.owner.owner ? x.owner.owner.elem : x.owner.elem) || x.elem;
+  for (let i = 0; i < k && n.l.length < 6; i++) n.l.push(el);
+  if (n.l.length >= 6) paonChroma(s, e);
+}
+function paonChroma(s, e) {
+  const n = e.paon;
+  n.chroma = true;
+  n.types = [...new Set(n.l)];
+  n.ajout = n.types.filter((k) => !e.faibles.has(k));
+  for (const k of n.types) e.faibles.add(k);
+  paonRes(e, -n.p[1], n.types);
+  const maj = Math.max(...n.types.map((k) => n.l.filter((y) => y === k).length));
+  s.say(`${e.nom} : état Chroma (${n.types.join(", ")})`);
+  gainPanache(s, n.p[7] * maj);
+}
+function paonIncolore(s, e) {
+  const n = e.paon;
+  if (n.chroma) { for (const k of n.ajout) e.faibles.delete(k); paonRes(e, n.p[1], n.types); s.say(`${e.nom} : état Incolore`); }
+  Object.assign(n, { chroma: false, l: [], types: [] });
+}
+function paonPeinture(s, e, c, cibles) {
+  const n = e.paon;
+  if (!n.chroma || !["Skill03", "Skill04", "Skill05"].includes(c.cle)) return;
+  for (const el of n.l.splice(c.cle === "Skill05" ? 0 : -1).reverse()) for (const a of new Set(cibles)) if (a && a.alive) {
+    const df = dfEff(a), type = a.elem || (a.owner && a.owner.elem);
+    s.lose(a, e.atq * n.p[2] * (1 + (type !== el ? n.p[4] : 0)) * (1 - df / (df + 200 + 10 * e.niv)) * (1 - ((a.resElem && a.resElem[el]) || 0)) * s.reducSubie(a, "ennemi"));
+  }
+}
+function paonRupture(s, e) {
+  const n = e.paon, k = n.l.length;
+  paonRes(e, -n.p[0]);
+  n.l = [];
+  if (n.chroma && k) { s.say(`${e.nom} : ${k} Peintures éclatent`); s.enc.blesser(e, e.max * n.p[3] * k, true, true); }
+}
 function idoleEntree(enc, e) {
   const P = (k) => polluxP(enc, e, k), hard = difficulteOmbre(e);
   e.idole = { p: P("PassiveSkill01"), s3: P("Skill03"), s4: P("Skill04"), s6: P("Skill06"), s7: P("Skill07"), ex1: P("SkillEX01"), seuil: P("PassiveSkill02")[0],
@@ -14581,6 +14654,7 @@ function encCoup0(s, x) {
   // Robustesse et Rupture.
   if (x.attack && e.partageAvec && e.partageAvec.px && e.partageAvec.px.guide) guideRiposte(s, e, x);
   if (x.attack && e.interruption && e.canal === "cours" && !e.tutorat) { e.canal = "recreation"; s.say(`${e.nom} : Canal de récréation`); }
+  if ((e.paon && (x.attack || x.ela)) || (x.attack && e.d.ia === ECRAN_IA)) (enc.paonApres ||= []).push([e, x]);
   if (x.tg > 0 && !(enc.pa && enc.pa.inebranlable) && !(e.barriere > 0) && !robProtegee(e)) {
     const faible = x.ignore_weak || s.hasWeak(e, x.elem) || x.o.faible;
     if (e.broken) {
@@ -14589,6 +14663,7 @@ function encCoup0(s, x) {
       if (sb) d += NIV80 * ((x.tg * x.brkEff) / 10) * (1 + x.owner.brk) * sb * defm * resm * (vTot + va) * facteurEnnemi(enc, e);
     } else if (faible) {
       e.tough -= x.tg * x.brkEff;
+      if (e.paon && !e.paon.chroma) e.tough = Math.max(e.tough, 1 / 3); // LockStance
       if (e.tough <= 0) {
         if (globalThis.SOURCES) noterSource(x, d + partBoss, s, e, partBoss);
         enc.coupNormal = x.kind === "basic";
@@ -16010,6 +16085,7 @@ const regleActions = (e) => ACTIONS_JEU[String(e.d.ia || "").replace(/(_AI).*$/,
 function unDePlus(s, e) {
   if (globalThis.UNE_ACTION) return false;
   if (e.nik || e.xuan) return false; // nikIA et xuanIA comptent leurs actions
+  if (e.paon) return e.paon.chroma; // Insert01 pose OneMorePerTurn, Insert02 le retire
   if (e.idole) return !e.idole.boost; // OneMorePerTurn retiré pendant le Battle Boost
   if (e.iaMods && e.iaMods.has(MANDAT)) return false;
   const r = regleActions(e);
@@ -16045,6 +16121,7 @@ function tourEnnemi(s, e, CAP) {
   const r = tourEnnemi0(s, e, CAP);
   s.tourDe = null;
   if (e.idole && e.idole.vuln > 0) e.idole.vuln -= 1;
+  if (e.paon && e.paon.chroma && !e.broken && !e.paon.l.length) paonIncolore(s, e); // Colorful, OnPhase2
   if (e.viewers > 0) e.viewers -= 1;
   malusTour(s, e);
   const g = armureGuerreDe(s.enc, e);
@@ -16090,6 +16167,7 @@ function tourEnnemi0(s, e, CAP) {
     etatsIAJeu(s, e, "fin"); // OnEndBreak, OnStanceReset
     e.essaimVuln = 0;
     e.tough = e.toughMax; // sortie de Rupture : robustesse rétablie, puis l'ennemi agit
+    if (e.paon) { paonIncolore(s, e); paonRes(e, e.paon.p[0]); }
     if (e.nik) nikSortie(s, e);
     if (e.xuan) xuanSortie(s.enc, e);
     if (e.idole) { e.idole.verrou = true; for (const x of e.idole.ports) { x.broken = false; x.tough = x.toughMax; } } // OnEndBreak
@@ -16192,6 +16270,10 @@ function iaEnnemi(s, e, CAP) {
  * ConfigAbility, 2026-12-15). Absent ici : le prédicat garde sa valeur par défaut (faux).
  */
 const MODS_IA = {};
+MODS_IA.MMonster_W5_Peacock_00_SkillP01_Colorful = (s, e) => !!(e.paon && e.paon.chroma);
+MODS_IA.MMonster_W5_Peacock_00_SkillP01_Colorless = (s, e) => !(e.paon && e.paon.chroma);
+/** Variables d'IA écrites par le moteur lui-même, événements compris : [IA, variables]. */
+const VARS_IA_MOTEUR = { Monster_W3_TV_00_AI: ["FlopSide", "AIFlag"] };
 MODS_IA.MMonster_W4_Pollux_00_IF_Strengthen = (s, e) => !!(e.px && e.px.parfum);
 MODS_IA.MMonster_W4_PolluxPart_00_IF_Shield = (s, e) => !!(e.partageAvec && e.partageAvec.px && e.partageAvec.px.parfum);
 MODS_IA.Monster_W4_PolluxPart_00_Shield = (s, e) => e.renfBras > 0;
@@ -16367,13 +16449,22 @@ function condEtatIA(e, c, v) {
   const [g, op, d] = c[0] === "phase" ? [e.phase || 1, c[1], c[2]] : [v[c[1]] ?? 0, c[2], c[3]];
   return op === "==" ? g === d : op === "!=" ? g !== d : op === ">" ? g > d : op === ">=" ? g >= d : op === "<" ? g < d : g <= d;
 }
+/** Modificateur testé par l'IA et suivi par les règles « pose / retire » d'ia.json (ceux d'ETATS_IA et de MODS_IA restent codés plus haut). */
+function modIALu(base, nom) {
+  if (globalThis.SANS_ETATS_IA || ETATS_IA[nom] || MODS_IA[nom] || nom === REGARD || nom === MANDAT) return false;
+  return (base.etats || []).some((r) => r.pose === nom);
+}
 /** Variables d'IA écrites par une capacité (« SkillNN »), par la Rupture (« rupture ») ou par sa fin (« fin »). */
 function etatsIAJeu(s, e, quand) {
   const base = s.enc && s.enc.cfg.ia && e.d && e.d.ia && s.enc.cfg.ia[e.d.ia];
   if (!base || !base.etats || globalThis.SANS_ETATS_IA) return;
+  if (quand !== "debut" && !e.iaDebut) etatsIAJeu(s, e, "debut"); // passifs d'entrée en combat
+  e.iaDebut = true;
   const v = e.iaEtat ? e.iaEtat.vars : { ...base.vars, ...(e.iaDepart || {}) };
   const l = base.etats.filter((r) => r.quand === quand && (!r.si || condEtatIA(e, r.si, v)));
-  for (const r of l) if (e.iaEtat) Object.assign(e.iaEtat.vars, r.def); else e.iaDepart = { ...(e.iaDepart || {}), ...r.def };
+  for (const r of l) if (r.pose || r.retire) {
+    if (modIALu(base, r.pose || r.retire)) { const m = (e.iaMods ||= new Set()); if (r.pose) m.add(r.pose); else m.delete(r.retire); }
+  } else if (e.iaEtat) Object.assign(e.iaEtat.vars, r.def); else e.iaDepart = { ...(e.iaDepart || {}), ...r.def };
 }
 function etatsIAPhase(e) {
   const m = (e.iaMods ||= new Set());
@@ -16541,7 +16632,7 @@ function iaDuJeu(s, e, CAP) {
   e.vengeArme = false; // la Hache corrodée agit : une autre pourra être armée
   const base = s.enc.cfg.ia && e.d.ia && s.enc.cfg.ia[e.d.ia];
   if (!base || e.canal || (e.bossData && e.bossData.folie)) return false;
-  if (!e.iaEtat) { e.iaEtat = creerEtatIA(preparerIA(base)); if (e.iaDepart) Object.assign(e.iaEtat.vars, e.iaDepart); }
+  if (!e.iaEtat) { e.iaEtat = creerEtatIA(preparerIA(base)); if (e.iaDepart) Object.assign(e.iaEtat.vars, e.iaDepart); if (!e.iaDebut) etatsIAJeu(s, e, "debut"); }
   const enc = s.enc;
   const vivants = enc.champ.filter((x) => x.alive);
   const ctx = {
@@ -16563,6 +16654,7 @@ function iaDuJeu(s, e, CAP) {
       const ph = moi && /_Phase(\d+)$/.exec(nom || "");
       if (ph) return (e.phase || 1) === Number(ph[1]); // Monster_…_Phase1 / _Phase2 : marqueur de phase
       if (moi && MODS_IA[nom]) return !!MODS_IA[nom](s, e);
+      if (moi && modIALu(base, nom)) return false;
       if (cible === "LevelEntity" && ETATS_IA[nom] && ETATS_IA[nom].niveau) return enc.champ.some((x) => x.alive && x.iaMods && x.iaMods.has(nom));
       return undefined;
     },
@@ -16618,6 +16710,7 @@ function iaDuJeu(s, e, CAP) {
   if (!c) return false;
   jouerCapacite(s, e, c);
   etatsIAJeu(s, e, r.cle);
+  if (e.d.ia === ECRAN_IA && r.cle === "Skill03") ecranBascule(s, e);
   e.derniereCle = r.cle;
   phasianusApres(s, e, r.cle, c);
   return true;
@@ -16813,7 +16906,7 @@ function jouerCapacite(s, e, c) {
   const texte = c.texte || "";
   if (!(c.elem && (c.mult > 0 || (c.params && c.params[0] > 0))) && !/Invoque (?:un |une |des |le |la )?[^.,;]+/i.test(texte) && !VERROU.test(texte)) {
     effetsLancerEnnemi(s, e, c);
-    effetsJeu(s, e, c);
+    effetsJeu(s, e, c, malusSansDgt(s, e, c));
     s.say(`${e.nom} : ${c.nom || c.cle} (sans DGT)`); // charge, buff, soin… : le tour est consommé
     return;
   }
@@ -16854,7 +16947,7 @@ function attaqueEnnemie(s, e, c) {
   } else e.verrou = null;
   const fA = avecMalusDe(s, e, () => s.reducBoss(true));
   const fP = avecMalusDe(s, e, () => s.reducBoss(false));
-  const m0 = SANS_DGT.has(`${c.nom}|${c.cle}`) ? 0 : c.mult ?? c.params[0]; // mult / adj / coups : lus dans les capacités du jeu (tools/extraire_degats.py)
+  const m0 = SANS_DGT.has(`${c.nom}|${c.cle}`) ? 0 : c.mult ?? c.params[0] ?? 0; // mult / adj / coups : lus dans les capacités du jeu (tools/extraire_degats.py)
   const texte = c.texte || "";
   // « DGT d'atrophie » : un % des PV max de la cible (ni ATQ ni DÉF) ; « répartis de manière
   // équitable » : le multiplicateur total est partagé entre les cibles touchées.
@@ -16879,6 +16972,7 @@ function attaqueEnnemie(s, e, c) {
   const atqE = e.atq * (e.terrain ? idoleDgtEnnemi(s, e) : 1) * (1 + (ratDe(s.enc, e) ? ratDe(s.enc, e).atq : 0)) * (1 + ((e.buffs.rapportAtq || 0) > 0 ? e.rapportAtqV || 0 : 0)) * (1 + (pe ? pe.dgt * (e.royaume || 0) : 0)) * (e.lavage > 0 ? 1 + e.bossData.lavage.dgt : 1) * (1 + (e.fxAtqPerm || 0) + ((e.buffs.fxAtq || 0) > 0 ? e.fxAtqV || 0 : 0) + (e.fx ? fxStat(e, "AttackAddedRatio") : 0)) * (1 + (e.fx ? fxStat(e, "AllDamageTypeAddedRatio") : 0)) * (e.nik ? nikDgt(s.enc, e) : 1) * (xuanDe(e) && xuanEx4(s.enc, xuanDe(e), e) ? 1 + xuanDe(e).xuan.ex4[1] : 1);
   const robBouclier = /Si la cible possède un bouclier, réduit (?:à la place )?sa propre robustesse/i.test(texte) ? (c.params || []).find((x) => x >= 30) / 3 : 0;
   const coup = (a, mult, nb = 1) => {
+    if (globalThis.TRACE_COUPS) globalThis.TRACE_COUPS(e, c, a, mult, cibles, nb); // contrôle des fiches (tools)
     if (!c.corr) return coup0(a, mult, nb);
     const avant = a.hp / a.max;
     coup0(a, mult, nb);
@@ -16894,7 +16988,7 @@ function attaqueEnnemie(s, e, c) {
     if (malus && a.alive && !a.mem) {
       const fusions = malus.filter((x) => x.type === "fusion");
       if (fusions.length) { if (!nbFusion || cibles.indexOf(a) < nbFusion) poserFusion(s, e, a, fusions); }
-      else for (const x of malus) if (malusVise(s, e, a, x, c, cibles[0])) poserMalusEnnemi(s, e, a, x);
+      else for (const x of malus) if (malusVise(s, e, a, x, c, cibles[0])) for (let i = 0; i < (x.jets || 1) && a.alive; i++) poserMalusEnnemi(s, e, a, x); // jets : un par frappe
     }
     if (a.alive && !a.mem) effetsParCoupEnnemi(s, e, a, c);
     if (pollux && c.cle === "Skill05") s.lose(a, Math.max(0, a.hp - 1)); // PV actuels − 1, non mortel
@@ -16912,7 +17006,7 @@ function attaqueEnnemie(s, e, c) {
       s.lose(a, atqE * m * defm * resm * fA * perfo * s.reducSubie(a, "ennemi") * (s.enc.pa && s.enc.pa.stabiliteSubis ? 1 - s.enc.pa.stabiliteSubis : 1));
     }
     if (c.plusPv && a.alive) s.lose(a, (mult === c.adj ? c.plusAdj : c.plusPv) * a.max * fP * s.reducSubie(a, "ennemi")); // Guide : DGT d'atrophie en plus
-    s.gain(a, c.energie ?? 5); // MonsterSkillConfig.SPHitBase ; absent des tables = 0 (19 attaques), 5 seulement pour une capacité sans fiche
+    s.gain(a, c.energie ?? (m0 > 0 ? 5 : 0)); // MonsterSkillConfig.SPHitBase ; absent des tables = 0 (19 attaques), 5 seulement pour une capacité sans fiche
     if (vol && a.energy !== null && a.energy !== undefined && !a.mem) a.energy = Math.max(0, a.energy - (vol.fixe || (a.ecost || 100) * vol.part));
     if (s.enc.pa) paAllieTouche(s, e, a);
   };
@@ -16958,7 +17052,9 @@ function attaqueEnnemie(s, e, c) {
   // touchée, 50 % de chance de 5 % de délai d'action, sinon 10 % (+ : 5 % ou 20 %).
   if (s.enc.pa && s.enc.pa.interference) for (const a of new Set(cibles)) if (a && a.alive && a.spd > 0) a.av += (s.enc.pa.interference[s.rand() < 0.5 ? 0 : 1] * 10000) / a.spd;
   effetsLancerEnnemi(s, e, c);
+  if (m0 > 0) for (const a of new Set(cibles)) if (a && aType(a, "reve")) { retirerMalus(a, (m) => m.type !== "reve"); s.say(`${a.name} : Rêve étrange dissipé`); } // OnAfterBeingAttacked
   effetsJeu(s, e, c, cibles);
+  if (e.paon) paonPeinture(s, e, c, cibles);
   const guide = (e.px && e.px.guide) || (e.partageAvec && e.partageAvec.px && e.partageAvec.px.guide);
   if (guide && e.px && c.cle === "Skill06") for (const a of s.equipe()) if (a.alive && a.over > 0 && a.raleAvant) guideFatal(s, a); // dégâts fatals aux cibles déjà en Râle d'agonie
   if (guide) guideSoif(e.px ? e : e.partageAvec, cibles);
@@ -17060,6 +17156,7 @@ function effetsJeu(s, e, c, cibles = []) {
   const voisins = (cibles[0] ? cibles.slice(1) : []);
   for (const x of c.effets) {
     if (!effetApplique(x)) continue;
+    if (x.op === "panache") { if (x.v > 0 && !(e.bossData && e.bossData.lavage)) gainPanache(s, x.v); continue; } // Pom-Pom a son propre décompte (jouerSpecial)
     if (x.op === "pc") { s.sp = Math.max(0, Math.min(s.spMax || 5, s.sp + x.v)); s.say(`${e.nom} : points de compétence ${x.v > 0 ? "+" : ""}${x.v}`); continue; }
     if (CIBLES_EFFET[x.sur] === "n") {
       const tous = s.equipe().filter((a, i, l) => vivant(a) && l.indexOf(a) === i);
@@ -17079,12 +17176,34 @@ function effetsJeu(s, e, c, cibles = []) {
     else qui = camp().filter((u) => !u.intouchable);
     for (const u of qui) if (vivant(u)) effetSurEnnemi(s, e, u, x);
   }
+  // ForceKill / SetDieImmediately : la mort arrive à la fin de la capacité, sans énergie pour l'équipe.
+  const l = e.aMourir; e.aMourir = null;
+  for (const u of new Set(l || [])) if (u.alive) {
+    const avant = s.enc.explose;
+    s.enc.explose = true; u.hp = 0;
+    s.enc.mort(u);
+    s.enc.explose = avant;
+    s.say(`${u.nom} disparaît (${e.nom})`);
+  }
+  if (l) s.enc.exploser();
+}
+/** Capacité sans DGT : ses cibles, et les malus que le fichier lui fait poser (Rêve étrange, etc.). */
+function malusSansDgt(s, e, c) {
+  if (!["unique", "diffusion", "tous"].includes(c.cible)) return [];
+  const live = s.cibles();
+  if (!live.length) return [];
+  const a = c.cible === "tous" ? live[0] : s.cibleBoss(live), i = live.indexOf(a);
+  const cibles = c.cible === "tous" ? live : c.cible === "unique" ? [a] : [a, live[i - 1], live[i + 1]].filter(Boolean);
+  let l = c.malus && c.malus.length ? malusDeCapacite(c) : [];
+  if (l.some((m) => m.choix)) l = [l[Math.floor(s.rand() * l.length)]];
+  for (const x of cibles) if (!x.mem) for (const m of l) if (malusVise(s, e, x, m, c, a)) poserMalusEnnemi(s, e, x, m);
+  return cibles;
 }
 function effetSurEnnemi(s, e, u, x) {
   if (x.op === "stat") {
     const l = u.fx || (u.fx = []);
     let y = l.find((z) => z.mod === x.mod && z.prop === x.prop);
-    if (y) { fxVitesse(u, y, -1); y.n = Math.min(x.max || 1, y.n + 1); y.v = x.v; } else l.push((y = { mod: x.mod, prop: x.prop, v: x.v, n: 1, el: ELEM_RES[(/^(\w+)ResistanceDelta$/.exec(x.prop) || [])[1]] }));
+    if (y) { fxVitesse(u, y, -1); y.n = Math.min(x.max || 1, y.n + 1); y.v = x.double ? y.v * 2 : x.v; } else l.push((y = { mod: x.mod, prop: x.prop, v: x.v, n: 1, el: ELEM_RES[(/^(\w+)ResistanceDelta$/.exec(x.prop) || [])[1]] }));
     y.tours = x.tours ? x.tours + 1 : undefined; // posé pendant son tour : décompté au début des suivants
     fxVitesse(u, y, 1);
     s.say(`${u.nom} : ${x.prop} ${x.v > 0 ? "+" : ""}${Math.round(x.v * 1000) / 10}${x.prop === "SpeedDelta" ? "" : " %"} (${e.nom})`);
@@ -17095,6 +17214,8 @@ function effetSurEnnemi(s, e, u, x) {
     u.hp = Math.min(u.max, u.hp + x.pct * (/Healer/.test(x.base) ? e.max : u.max));
     s.say(`${u.nom} : soigné de ${Math.round(x.pct * 100)} % (${e.nom})`);
   } else if (x.op === "robustesse") { if (!u.broken) u.tough = u.toughMax; }
+  else if (x.op === "perte") u.hp = Math.max(Math.min(u.hp, x.plancher || 1), u.hp - x.pct * (x.base === "CurrentHP" ? u.hp : u.max));
+  else if (x.op === "meurt") e.aMourir = (e.aMourir || []).concat(u);
   else if (x.op === "dissipe") { u.gel = 0; u.prison = 0; }
 }
 function effetSurAllie(s, e, a, x) {
@@ -17574,7 +17695,7 @@ function runRencontre(s, CAP, limiteAV) {
   return { av: s.t, cycles: enc.cycle(Math.max(0.001, s.t)), vaincu: enc.finie, morts: enc.morts, ko, progres, points: enc.pointsVague.reduce((t, v) => t + (v || 0), 0) };
 }
 
-export { reservePC, Ennemi, Rencontre, runRencontre, definirGlobaux, dotPersoDe, PRIO_ULT, ultSoinRetenu };
+export { VARS_IA_MOTEUR, reservePC, Ennemi, Rencontre, runRencontre, definirGlobaux, dotPersoDe, PRIO_ULT, ultSoinRetenu };
 
 
 /* ------------------------------------------------------------------------------------------
@@ -17595,8 +17716,8 @@ const MALUS_ENNEMIS = [
   // Murata Graphia : Rancune enflammée (contrôle du jeu, liste des contrôles) — voir malusDebutTour.
   ["rancune", /(appliquer|infliger|avec)[^.]*rancune enflammée/i, "fire", true],
 ];
-const ELEM_MALUS = { gel: "ice", empris: "imag", entrave: "quantum", fusion: "quantum", faille: "wind", saign: "phys", brulure: "fire", choc: "light", congelation: "ice" };
-const CONTROLES = new Set(["gel", "empris", "entrave", "fusion"]);
+const ELEM_MALUS = { gel: "ice", empris: "imag", entrave: "quantum", fusion: "quantum", faille: "wind", saign: "phys", brulure: "fire", choc: "light", congelation: "ice", reve: null, indignation: null };
+const CONTROLES = new Set(["gel", "empris", "entrave", "fusion", "reve", "indignation"]);
 /** Malus posés par une capacité : champ « malus » lu dans les fichiers du jeu (tools/extraire_malus.py), sinon le texte. */
 function malusDeCapacite(c) {
   if (c.malus && c.malus.length) return c.malus.map((m) => ({ ...m, elem: ELEM_MALUS[m.type], controle: CONTROLES.has(m.type) }));
@@ -17673,7 +17794,8 @@ function poserMalusEnnemi(s, e, a, m) {
   const pose = s.malusAllie(a, { nom: m.type, chance, controle: m.controle, dot: !m.controle, dissipable: true, src: e });
   if (!pose) return;
   const l = a.malus[a.malus.length - 1];
-  if (ancien) { retirerMalus(a, (x) => x !== ancien); l.couches = Math.min(m.max || 1, (ancien.couches || 1) + 1); }
+  if (ancien) retirerMalus(a, (x) => x !== ancien);
+  if (ancien || m.aj) l.couches = Math.min(m.max || 1, (ancien ? ancien.couches || 1 : 0) + (m.aj || 1)); // LayerAddWhenStack
   Object.assign(l, { type: m.type, tours: m.tours, retard: m.retard, src: e, v: m.v, plaf: m.plaf, elem: m.elem, extinction: m.extinction, pitie: m.pitie, perte: m.perte, soin: m.soin, resilience: m.resilience });
   const rc = m.type === "rancune" && e.bossData && e.bossData.rancune;
   if (rc) Object.assign(l, { tours: rc.tours, v: rc.v, extinction: rc.extinction, pitie: rc.pitie, perte: rc.perte, soin: rc.soin, resilience: rc.resilience });
@@ -17682,6 +17804,7 @@ function poserMalusEnnemi(s, e, a, m) {
     const v = (m.sur ? m.vit || 0 : 0.1) * (a.vitBase || 0);
     if (v) { changerVit(a, -v); l.vit = v; }
   }
+  if (m.type === "reve") l.subis = m.subis || 0; // MCommon_CTRL_Sleep_AllDamageTakenUp, retiré après l'attaque subie
   if (m.type === "congelation" && a.vitBase) { const v = m.v * (l.couches || 1) * a.vitBase; changerVit(a, -v); l.vit = v; }
   if (m.type === "entrave") a.av += ((m.retard || 0.2) * 10000) / a.spd;
   if (m.type === "forteReverb") a.av += (m.retard * 10000) / a.spd;
@@ -17700,7 +17823,7 @@ function poserMalusEnnemi(s, e, a, m) {
   }
 }
 /** Début du tour d'un allié : DoT et contrôles ennemis. Renvoie vrai si le tour est perdu (Gel). */
-const BLOQUANTS = new Set(["gel", "empris", "entrave", "fusion", "forteReverb", "indignation"]);
+const BLOQUANTS = new Set(["gel", "reve", "empris", "entrave", "fusion", "forteReverb", "indignation"]);
 /** Gel, Emprisonnement, Entrave et Forte réverbération portent DisableAction (GlobalModifier_Common_Specific.json) : pas d'ultime tant qu'ils durent. */
 export const allieBloque = (u) => !!u.malus && u.malus.some((m) => BLOQUANTS.has(m.type));
 
@@ -17755,6 +17878,7 @@ function malusDebutTour(s, u) {
     // DoT, et DGT du Gel et de l'Enchevêtrement (GlobalModifier_Common_Specific.json, OnPhase1).
     if (ELEM_MALUS[m.type] && m.type !== "empris" && m.type !== "congelation") { dgtMalus(s, u, m); if (!u.alive) break; }
     if (m.type === "gel") perdu = true;
+    if (m.type === "reve") { perdu = "reve"; if (m.v) s.heal(u, m.v * u.max); } // OnPhase1 : HealHP, tour perdu
     if (m.type === "forteReverb") perdu = "reverb";
     if (m.type === "rancune") {
       // Rancune enflammée (statut du jeu + wiki) : DGT de feu au début du tour (200 % ATQ de Murata), puis :
@@ -17792,6 +17916,7 @@ function malusDebutTour(s, u) {
     }
   }
   if (perdu === "rancune") { u.av = 10000 / u.spd; s.say(`${u.name} : Résilience des flammes, tour passé`); }
+  else if (perdu === "reve") { u.av = 10000 / u.spd; s.say(`${u.name} : Rêve étrange, tour perdu`); }
   else if (perdu === "reverb") { u.av = 10000 / u.spd; s.say(`${u.name} : Forte réverbération, tour perdu`); }
   else if (perdu) {
     u.av = (0.5 * 10000) / u.spd; // dégel : action avancée de 50 % ensuite

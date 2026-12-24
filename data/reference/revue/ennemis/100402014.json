@@ -3,7 +3,7 @@
  "nom": "Gepard",
  "groupe": "Fiction pure — saison actuelle 2028",
  "sous": "aussi chaos, Apocalypse 3018",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Gepard : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -19,16 +19,20 @@
    "groupe": "Coups",
    "titre": "Poing de la conviction",
    "jeu": "Inflige des DGT de glace mineurs à une cible unique. Paramètres du jeu [3] ; élément ice ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 3 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT : 300 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100402002",
    "groupe": "Coups",
    "titre": "Frappe de givre",
    "jeu": "Inflige des DGT de glace à une cible unique. Paramètres du jeu [4.5] ; élément ice ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 15.",
-   "sim": "attaqueEnnemie : ATQ × 4.5 × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT : 450 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100402003",
@@ -43,8 +47,10 @@
    "groupe": "Coups",
    "titre": "Chute d'eau glacée",
    "jeu": "Inflige des DGT de glace à toutes les cibles. Paramètres du jeu [3.5] ; élément ice ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 15.",
-   "sim": "attaqueEnnemie : ATQ × 3.5 × DÉF/RÉS de l'allié ; énergie donnée 15 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT : 350 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100402005",

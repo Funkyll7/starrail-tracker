@@ -3,7 +3,7 @@
  "nom": "Aventurine du Stratagème (Dix cœurs de pierre)",
  "groupe": "Mémoire du chaos — Conflit de la Création",
  "sous": "Apparaît dans : Mémoire du chaos « Chroniques des nuits blanches » ; Mémoire du chaos « Dispersion des rêves » ; Mémoire du chaos « Le grand sommeil » ; Mémoire du chaos « Danse avec les rêves » ; Mémoire du chaos « Conflit de la Création ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveaux 73, 85, 92, 95) présent dans Mémoire du chaos. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 9 capacités. Bilan de la fiche : 3 exact, 4 approché, 3 absent, 0 faux.",
  "capacites": [
   {
@@ -48,10 +48,10 @@
    "groupe": "Coups",
    "titre": "Fontaine de points",
    "jeu": "« Fontaine de points » (Skill03, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT imaginaires mineurs à toutes les cibles et réduit leur énergie. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [2.5, 10] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Inflige des DGT imaginaires mineurs à toutes les cibles et réduit leur énergie. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 250 % de l'ATQ, comme dans le fichier de la capacité ; énergie −10 sur toute l'équipe du joueur.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-803401004",

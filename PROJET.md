@@ -2480,6 +2480,16 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Ordre des outils : `extraire_malus.py`, `extraire_ia_etats.py`, `extraire_effets.py`, `fiches_exactes.mjs`, `index_revue.mjs`.
 - Interrupteurs de mesure : `SANS_ETATS_IA`, `SANS_EFFETS_JEU`.
 
+### 1.176.0 — Attaques des ennemis lues frappe par frappe
+
+- `tools/extraire_effets.py --comparer` relit `cible`, `mult`, `adj`, `coups` dans la capacité du jeu quand la lecture est sans ambiguïté ; l'ancienne valeur reste dans `avant`.
+  Corrigés : Ordre d'abattage 4 (10 frappes) au lieu de 0,5 ; Sentence de l'orage 8 frappes au hasard ; Rite de la métamorphose 3 ; Champ de force instable et
+  Racines enchevêtrées sur une cible ; Chute d'étoile (deux valeurs inversées) ; pertes d'énergie d'équipe ignorées (valeurs négatives).
+- `tools/extraire_malus.py` : cumuls ajoutés par application (`aj`), plafond réel (`max`), un jet par frappe (`jets`). Rêve étrange, Indignation, Panache joués.
+- Congélation : ne passe que par `malus` ; elle aurait compté deux fois via `effets`.
+- `tools/tracer_coups.mjs` : multiplicateurs réellement joués par le moteur, comparés au fichier par `fiches_exactes.mjs` (`LUES=<cache>`).
+- Capacités dont la lecture est ambiguë (`HitSplitRatio` partiel, valeur sous condition, bouclier) : non corrigées, fiche jaune.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

@@ -3,7 +3,7 @@
  "nom": "Yabuli, sang de la déchéance divine",
  "groupe": "Arbitrage d'anomalie — Retour aux sources",
  "sous": "Apparaît dans : Arbitrage d'anomalie « Retour aux sources ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveaux 100, 120) présent dans Arbitrage d'anomalie. Modélisé à la main dans boss.json. 8 capacités. Bilan de la fiche : 1 exact, 9 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -40,10 +40,10 @@
    "groupe": "Coups",
    "titre": "Hurlement de la faim",
    "jeu": "« Hurlement de la faim » (Skill02, phase 2, recharge 1, délai initial 1) — Inflige des DGT quantiques à toutes les cibles. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [1.8] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 1,8, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 180 % de l'ATQ, comme dans le fichier de la capacité. Le multiplicateur que joue le moteur est mesuré en combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-503401003",
