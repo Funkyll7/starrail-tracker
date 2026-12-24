@@ -146,20 +146,20 @@
       "groupe": "Traces",
       "titre": "A2 — Torture",
       "jeu": "Quand les chances d'appliquer des effets d'un allié sont ≥ 75 %, Kafka augmente l'ATQ de cet allié de 100 %.",
-      "sim": "battle.js Battle constructeur (l.135) : si T(kafka,1), pour chaque allié avec ehr ≥ 0,75 au départ : atk += batk (ATQ de base).",
-      "statut": "approche",
-      "note": "Condition lue une seule fois au début du combat sur les chances d'app. du panneau ; l'ATQ ajoutée est « batk » (ATQ de base du panneau, estimée à 45 % de l'ATQ si absente). Les chances d'app. gagnées en combat ne rouvrent pas la condition. Inclut Kafka elle-même.",
-      "source": "texte du jeu"
+      "sim": "torture() : ATQ +100 % de l'ATQ de base pour chaque allié dont les chances d'application sont ≥ 75 %, Kafka et mnémesprits compris ; condition revue à chaque changement de ses chances d'application (gagnée ou perdue).",
+      "statut": "exact",
+      "note": "Vérifié et corrigé le 2026-12-24 : la condition n'était lue qu'au début du combat.",
+      "source": "Avatar_Advanced_Kafka_00_Ability.json, MAvatar_Advanced_Kafka_00_PointB1_Sub (OnAbilityPropertyChange StatusProbability), _PointB1_Effect"
     },
     {
       "cle": "a4",
       "groupe": "Traces",
       "titre": "A4 — Pillage",
       "jeu": "Quand un ennemi sous Stupéfaction est vaincu, Kafka régénère 5 énergie en plus.",
-      "sim": "battle.js ennemiVaincu() : si T(kafka,2) et qu'un DoT de Stupéfaction existe n'importe où, +5 énergie.",
-      "statut": "approche",
-      "note": "Ne vérifie pas que l'ennemi vaincu portait lui-même la Stupéfaction. Peu d'effet : n'est appelée que pour la mort du boss / des ennemis en rencontre.",
-      "source": "texte du jeu"
+      "sim": "mortPersos() : quand un ennemi qui porte un état de foudre (Stupéfaction, choc de Rupture, Arcanes renforcées de Cygne noir) est vaincu par l'équipe, Kafka régénère 5 d'énergie (× régénération).",
+      "statut": "exact",
+      "note": "Vérifié et corrigé le 2026-12-24 : en rencontre, les états de l'ennemi vaincu étaient effacés avant le test, donc le gain venait d'un autre ennemi ou manquait.",
+      "source": "Avatar_Advanced_Kafka_00_Ability.json, MAvatar_Advanced_Kafka_Tree02 (OnListenCharacterDie, STAT_DOT_Electric) ; Avatar_Advanced_BlackSwan_00_Ability.json, _00_DOT (OnStack)"
     },
     {
       "cle": "a6",
@@ -193,10 +193,10 @@
       "groupe": "Eidolons",
       "titre": "E1 — Da capo",
       "jeu": "Quand Kafka attaque, 100 % de chances de base que la cible subisse 30 % de DGT sur la durée en plus pendant 2 tours.",
-      "sim": "battle.js kafkaE1Pose : après chacune de ses attaques (base, compétence, ultime, suivi), pose par ennemi touché (chance de base contre la RÉS aux effets, appliqueSi) e.kafkaE1 = 2, utilisé comme vulnérabilité DoT +30 % dans dotFrappe(). Décompté à chaque tour de l'ennemi (battle.js l.11099).",
-      "statut": "approche",
-      "note": "Mode boss seul (sans rencontre) : le drapeau global s.g.kafkaE1 est décompté à CHAQUE tour de Kafka, pas à chaque tour de la cible : la durée réelle diffère un peu. Posée avant l'explosion des DoT de la même action (voir compétence).",
-      "source": "texte du jeu"
+      "sim": "kafkaE1Pose : à chacune de ses attaques, par ennemi touché, 100 % de chances de base (appliqueSi) de subir +30 % de DGT sur la durée pendant 2 tours ; posé avant l'explosion des états de la même attaque ; décompté à chaque tour de l'ennemi.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : le modificateur est posé avant les DGT et avant TriggerModifierCustomEvent, comme ici.",
+      "source": "Avatar_Advanced_Kafka_00_Ability.json, PassiveAtk_Ability et MAvatar_Advanced_Kafka_PassiveDotDamage_Rank01 (OnBeforeBeingHitAll, DOT) ; AvatarRankConfig 1100501 [1, 0,3, 2]"
     },
     {
       "cle": "e2",
@@ -258,10 +258,10 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Énergie max 120. Gains : ATQ normale 20, compétence 30, suivi 10, ultime 5 (SPBase de AvatarSkillConfig). Gain en recevant un coup : non trouvé dans les données lues.",
-      "sim": "unit(…, {energy:60, ecost:120}) : départ à 50 %, 120 pour l'ultime ; gains 20 / 30 / 10 par s.gain ; ultime remet l'énergie à 5. Aucun gain quand elle est frappée (non modélisé).",
+      "sim": "60 au départ, coût 120. Gains 20 / 30 / 10 ; l'ultime laisse 5 ; énergie de chaque attaque ennemie reçue (SPHitBase) ; +10 par ennemi éliminé.",
       "statut": "approche",
-      "note": "Gain en étant frappée absent (Kafka est rarement ciblée). Départ à 50 % : hypothèse du simulateur, non vérifiée dans les données.",
-      "source": "texte du jeu"
+      "note": "Gains vérifiés (AvatarSkillConfigLD SPBase 20 / 30 / 5 / 10 ; MonsterSkillConfig SPHitBase). Reste jaune : l'énergie de départ à 50 % n'est ni dans les fichiers, ni confirmée par une source web accessible.",
+      "source": "AvatarSkillConfig 1100501 à 1100504 ; MonsterSkillConfig SPHitBase"
     },
     {
       "cle": "vitesse",
@@ -291,5 +291,5 @@
       "source": "texte du jeu"
     }
   ],
-  "maj": "2026-12-14"
+  "maj": "2026-12-24"
 }

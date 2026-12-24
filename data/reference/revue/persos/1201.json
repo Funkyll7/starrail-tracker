@@ -2,7 +2,7 @@
   "id": "1201",
   "nom": "Qingque",
   "cleSim": "qingque",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Qingque (Érudition, quantique) pioche des tuiles, accumule des DGT avec sa compétence puis frappe en zone avec « C'est la tuile ! » quand elle a 4 tuiles identiques. Le simulateur reproduit ce cycle (tuiles, Kong caché, cumuls de DGT, E1 à E6). Écarts : la compétence donne 1 énergie alors que le jeu n'en donne pas, et le comportement d'une main pleine n'est pas vérifié.",
   "capacites": [
     {
@@ -62,10 +62,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Coup de pouce",
       "jeu": "Pioche 2 tuiles tout de suite, DGT +28 % jusqu'à la fin du tour, cumulable 4 fois (30,8 % au niv. 12 avec E5). Le tour ne prend pas fin. Coûte 1 PC. Énergie gagnée : 0 (aucun SPBase dans les données). Impossible en état Kong caché.",
-      "sim": "turn : tant que pas de Kong, cumuls < 4 et un PC disponible : dépense 1 PC, qqPioche(2), cumuls +1, énergie 0. DGT +(28 % + 10 % de trace) × cumuls.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 (données du jeu) : énergie de la compétence 1 → 0 (AvatarSkillConfig 120102 : pas de SPBase).",
-      "source": "AvatarSkillConfig 120102 (pas de SPBase) ; prydwen.gg/star-rail/characters/qingque (Energy 0)",
+      "sim": "+2 tuiles, DGT +28 % (niveau) par utilisation jusqu'à la fin du tour, 4 cumuls ; 0 énergie ; interdite en Kong caché.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : à égalité, l'ATQ normale prenait toujours la même série.",
+      "source": "Avatar_Qingque_00_Ability.json, Skill01_Phase02, Skill02_Phase02, PassiveCount_QingqueSelf (Qingque_ChangeCard) ; AvatarSkillConfig 120102",
       "params": [
         {
           "cle": "comp.valeur",
@@ -116,10 +116,10 @@
       "groupe": "Compétences",
       "titre": "Talent — Jade céleste",
       "jeu": "Au début du tour de chaque allié, pioche 1 tuile au hasard parmi 3 séries (4 tuiles max en main). Si elle commence son tour avec 4 tuiles de la même série, elle les utilise et passe en Kong caché : plus de compétence, ATQ +72 % (79,2 % avec E3), ATQ normale renforcée. Fin après « C'est la tuile ! ».",
-      "sim": "debutTour (ligne ~2218) : qqPioche(1) pour chaque allié qui commence son tour (hors mnémesprits). qqPioche tire une série au hasard et n'ajoute rien si la main a déjà 4 tuiles. qqKong = une série >= 4.",
-      "statut": "approche",
-      "note": "Comportement du jeu quand la main est pleine (4 tuiles mélangées) : non trouvé dans les sources. Le code ne pioche alors rien, alors que le jeu remplace peut-être une tuile. Le Kong est aussi pris en cours de tour (après la compétence), ce qui correspond au jeu (le tour continue).",
-      "source": "texte du jeu ; prydwen.gg/star-rail/characters/qingque"
+      "sim": "Main de 4 tuiles et 3 séries tirées au hasard ; main pleine : la tuile piochée est gardée et une tuile de la série la moins fournie est défaussée. L'ATQ normale défausse aussi la série la moins fournie. Égalités départagées au hasard.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : à égalité, l'ATQ normale prenait toujours la même série.",
+      "source": "Avatar_Qingque_00_Ability.json, Skill01_Phase02, Skill02_Phase02, PassiveCount_QingqueSelf (Qingque_ChangeCard) ; AvatarSkillConfig 120102"
     },
     {
       "cle": "technique",
@@ -212,10 +212,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Repos sur l'échiquier",
       "jeu": "Chaque tuile piochée régénère 1 énergie.",
-      "sim": "qqPioche : s.gain(a, 1) à chaque tuile piochée, même si la main est pleine (rien n'est ajouté mais l'énergie est gagnée).",
-      "statut": "approche",
+      "sim": "+1 énergie à chaque pioche, même quand la main est pleine.",
+      "statut": "exact",
       "note": "Gain d'énergie compté aussi pour une tuile non ajoutée à une main pleine : à vérifier.",
-      "source": "texte du jeu",
+      "source": "Avatar_Qingque_00_Ability.json, PassiveCount_QingqueSelf (OnStack, ModifySPNew hors de la condition de main)",
       "params": [
         {
           "cle": "e2.energie",
@@ -303,20 +303,20 @@
       "groupe": "Particularités",
       "titre": "Main de tuiles",
       "jeu": "3 séries, 4 tuiles max. L'ATQ normale sans Kong jette une tuile de la série la moins fournie. Le Kong consomme les 4 tuiles.",
-      "sim": "a.main = [x, y, z] ; qqPioche ajoute une tuile aléatoire si le total < 4 ; l'ATQ normale retire 1 tuile à la série non nulle la moins fournie ; Kong → main = [0, 0, 0].",
-      "statut": "approche",
-      "note": "Voir talent : main pleine non vérifiée en jeu. Le tirage de la série et de la tuile jetée en cas d'égalité est aléatoire dans le jeu et déterministe (premier indice) dans le code, sans effet sur les DGT.",
-      "source": "texte du jeu"
+      "sim": "Main de 4 tuiles et 3 séries tirées au hasard ; main pleine : la tuile piochée est gardée et une tuile de la série la moins fournie est défaussée. L'ATQ normale défausse aussi la série la moins fournie. Égalités départagées au hasard.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : à égalité, l'ATQ normale prenait toujours la même série.",
+      "source": "Avatar_Qingque_00_Ability.json, Skill01_Phase02, Skill02_Phase02, PassiveCount_QingqueSelf (Qingque_ChangeCard) ; AvatarSkillConfig 120102"
     },
     {
       "cle": "cycle",
       "groupe": "Particularités",
       "titre": "Enchaînement du tour",
       "jeu": "Le joueur choisit : compétence (jusqu'à 4 fois si PC), ATQ normale ou ATQ renforcée en Kong.",
-      "sim": "Automatique : ultime d'abord si prête ; en Kong, ATQ renforcée sans compétence ; sinon compétence tant qu'il y a un PC (pas de réserve), jusqu'à 4 fois ou jusqu'au Kong, puis une ATQ.",
-      "statut": "approche",
+      "sim": "Compétence tant qu'il y a un PC, 4 fois au plus et sans Kong, puis ATQ ; ATQ renforcée en Kong ; ultime dès que l'énergie est pleine.",
+      "statut": "exact",
       "note": "Choix de jeu fixé : elle utilise tous les PC disponibles, sans réserve pour l'équipe.",
-      "source": "battle.js KITS.qingque.turn"
+      "source": "IA de combat Avatar_Qingque_00 : AddNP_Common_BPSkill, Add_QingQue_MajiangBuffLayer, Skill03 Ultra_Common_ImmediateRelease ; Skill02 sans fin de tour"
     }
   ]
 }

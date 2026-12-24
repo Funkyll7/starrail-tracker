@@ -67,10 +67,10 @@
    "groupe": "Coups",
    "titre": "Algorithme du massacre",
    "jeu": "« Algorithme du massacre » — Inflige des DGT physiques à une cible unique et aux unités adjacentes. Inflige des DGT supplémentaires lorsque la cible entre dans l'état Emprise de la peur ou Terrifié. Élément : physique. Cible (donnée du jeu) : diffusion. Paramètres du jeu : [3,2, 1,8, 1,8] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
-   "sim": "Jouée dans le cycle simulé (position 4/4). Cible principale tirée selon l'aggro : ATQ de l'ennemi × 3,2 ; voisins directs : × 1,8 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « Inflige des DGT supplémentaires lorsque la cible entre dans l'état Emprise de la peur ou Terrifié »"
+   "sim": "DGT : ATQ de l'ennemi × 3,2, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-203301006",

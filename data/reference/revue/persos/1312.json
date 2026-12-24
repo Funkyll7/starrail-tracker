@@ -2,7 +2,7 @@
   "id": "1312",
   "nom": "Micha",
   "cleSim": "micha",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Destruction de glace (5 étoiles) : son ultime fait 3 frappes de base (10 au plus) qui peuvent geler ; chaque compétence et chaque point de compétence dépensé par un allié ajoute une frappe. Le simulateur modélise frappes, gel, traces et eidolons. Points douteux : sa propre compétence ajoute probablement 2 frappes au lieu d'1, la robustesse par frappe (5) n'est pas confirmée, et E1 est fixé à +3 frappes.",
   "capacites": [
     {
@@ -33,10 +33,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — À votre service !",
       "jeu": "+1 frappe par action pour le prochain ultime. DGT de glace de 200 % de l'ATQ sur un ennemi et 80 % sur les adjacents. Énergie +30, robustesse 20 (10 sur les adjacents), coût 1 PC.",
-      "sim": "battle.js turn : a.frappes + 1 (10 max), 200 % sur le boss (robustesse 20), 80 % sur L et R (robustesse 10), +30 énergie, 1 PC. E6 : +1 PC rendu à la prochaine compétence.",
-      "statut": "approche",
-      "note": "Valeur retenue le 2026-12-14 en attendant une vérification en jeu (sources contradictoires). Compétence : +1 frappe et +1 énergie d'ultime par PC (le cumul via depensePC est gardé tel quel).",
-      "source": "texte du jeu + AvatarSkillConfig 131202",
+      "sim": "+1 frappe (compétence) et +1 frappe et +2 énergie pour le PC dépensé (talent), 10 frappes au plus. 200 % sur la cible (robustesse 20), 80 % sur les adjacents (10), +30 énergie. E6 : +1 PC à la prochaine compétence.",
+      "statut": "exact",
+      "note": "Vérifié dans les fichiers du jeu le 2026-12-24.",
+      "source": "Avatar_Misha_00 : Skill02_Phase02 et passif (un PC dépensé par l'équipe, lui compris)",
       "params": [
         {
           "cle": "comp.mult",
@@ -63,10 +63,10 @@
       "groupe": "Compétences",
       "titre": "Ultime — J—Je vais être en retard !",
       "jeu": "3 frappes par action par défaut (10 au plus). 1re frappe : 60 % de l'ATQ sur un ennemi désigné ; les autres : 60 % chacune sur un ennemi aléatoire. 20 % de chances de base de geler la cible 1 tour avant chaque frappe. Un ennemi gelé ne peut pas agir et subit 30 % de l'ATQ en DGT de glace additionnels au début de son tour. Le nombre de frappes revient à 3 après l'ultime. Coût 100 énergie, rend 5.",
-      "sim": "battle.js michaUlt : n = min(10, frappes + E1) frappes de nv(a, 0.6, « Ultra ») × ATQ (+0,06 E4), 1re sur le boss puis cible au hasard, robustesse 5 par frappe. Chaque frappe : appliqueSi(0,2) → s.g.gel = {mult 0,3}. Au début du tour du boss gelé : 30 % ATQ de glace, tour perdu. Frappes remises à 3, énergie à 5.",
-      "statut": "approche",
-      "note": "Robustesse par frappe : le code met 5 ; AvatarSkillConfig 131203 indique 10 et prydwen.gg « 10 pour l'ultime entière » : total par frappe non confirmé. Le gel est un état unique du boss (pas par ennemi).",
-      "source": "https://www.prydwen.gg/star-rail/characters/misha + AvatarSkillConfig 131203",
+      "sim": "3 frappes + frappes gagnées (10 au plus), puis E1 (+1 par ennemi, 5 au plus) ajoutée après ce plafond. 1re frappe sur la cible (robustesse 10), les autres au hasard (5 chacune). Gel tiré avant chaque frappe, ennemi par ennemi.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : l'E1 était comprise dans le plafond de 10.",
+      "source": "Avatar_Misha_00_Skill03_Phase02 (Skill03_Hit_Count)",
       "params": [
         {
           "cle": "ult.mult",
@@ -117,10 +117,10 @@
       "groupe": "Compétences",
       "titre": "Technique — Pas si vite !",
       "jeu": "Dimension de 15 s : Prison onirique, les ennemis arrêtent d'agir. Le prochain ultime de Micha gagne 2 frappes à l'entrée en combat contre des ennemis sous Prison onirique.",
-      "sim": "battle.js tableau des techniques, micha : u.frappes = min(12, frappes + 2).",
-      "statut": "approche",
-      "note": "La Prison onirique (ennemis immobiles) n'est pas modélisée ; le plafond de 12 frappes est ramené à 10 à l'ultime.",
-      "source": "texte du jeu",
+      "sim": "+2 frappes au prochain ultime, 10 au plus. La technique sert à engager le combat : les ennemis sont donc sous Prison onirique.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : plafond intermédiaire de 12 ramené à 10. L'arrêt des ennemis hors combat est sans objet.",
+      "source": "Avatar_Misha_00, SkillMaze",
       "params": [
         {
           "cle": "technique.cumuls",
@@ -169,10 +169,10 @@
       "groupe": "Traces",
       "titre": "A6 — Transmission",
       "jeu": "DGT CRIT +30 % contre les ennemis gelés.",
-      "sim": "battle.js michaUlt : cd_bonus 0,3 si s.g.gel (T(a, 3)). Seulement pour les frappes de l'ultime.",
-      "statut": "approche",
-      "note": "Ne s'applique qu'à l'ultime ; ses autres coups (ATQ normale, compétence) n'ont pas le bonus.",
-      "source": "texte du jeu",
+      "sim": "DGT CRIT +30 % contre chaque ennemi gelé, pour tous ses DGT (ATQ normale, compétence, ultime), cible par cible.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : ne valait que pour l'ultime.",
+      "source": "Avatar_Misha_00 : M_Misha_00_Tree03, OnBeforeHitAll",
       "params": [
         {
           "cle": "a6.valeur",
@@ -257,10 +257,10 @@
       "groupe": "Eidolons",
       "titre": "E5 — Genèse du premier amour",
       "jeu": "Compétence +2 niveaux, talent +2 niveaux (max 15).",
-      "sim": "nv() sur « BPSkill ». Le talent n'a pas de valeur chiffrée à monter dans le code (énergie 2 fixe : 2,2 au niveau 12).",
-      "statut": "approche",
-      "note": "Énergie du talent figée à 2 (2,2 avec E5).",
-      "source": "texte du jeu"
+      "sim": "Compétence et talent au niveau supérieur, énergie du talent comprise (2,2 par PC au niveau 12).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : énergie du talent figée à 2.",
+      "source": "Avatar_Misha_00 ; AvatarSkillConfig 131204"
     },
     {
       "cle": "e6",
@@ -303,10 +303,10 @@
       "groupe": "Particularités",
       "titre": "Gel du boss",
       "jeu": "Un ennemi gelé ne peut pas agir ; il subit 30 % ATQ au début de son tour.",
-      "sim": "battle.js bossTurn : g.gel posé ; au tour du boss : DGT de glace puis le tour est perdu (return).",
-      "statut": "approche",
-      "note": "Le gel dure jusqu'au prochain tour du boss ; ennemi unique.",
-      "source": "battle.js bossTurn"
+      "sim": "Gel suivi ennemi par ennemi : DGT de glace (30 % de l'ATQ) au début de son tour, puis tour perdu.",
+      "statut": "exact",
+      "note": "Fiche périmée, code relu le 2026-12-24.",
+      "source": "MCommon_CTRL_Frozen"
     }
   ]
 }

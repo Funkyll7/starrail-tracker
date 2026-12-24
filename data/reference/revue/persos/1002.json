@@ -2,7 +2,7 @@
   "id": "1002",
   "nom": "Dan Heng",
   "cleSim": "danheng",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Dan Heng (Chasse, vent) est un DPS à cible unique : compétence qui ralentit sur coup critique, ultime renforcée contre un ennemi ralenti, talent de PÉN de RÉS. Le simulateur reproduit ces effets. Principal écart : la trace A4 (VIT +20 %) peut perdre de la VIT de façon permanente à cause de la gestion de sa durée ; le ralentissement vaut 10 % au lieu de 12 %.",
   "capacites": [
     {
@@ -40,10 +40,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Lance perce-nuages : Torrent",
       "jeu": "DGT de vent = 260 % de l'ATQ (286 % avec E3) sur un ennemi. Si le coup est critique, 100 % de chances de base de réduire la VIT de la cible de 12 % pendant 2 tours. Coûte 1 PC, énergie +30, robustesse 20 (60 en affichage du jeu).",
-      "sim": "turn : dépense 1 PC, coup nv(a, 2.6, \"BPSkill\"), robustesse 20, puis tirage s.rand() < taux CRIT (+12 % si E1) → s.g.lent = 2. Le ralentissement fait baisser la VIT du boss de 10 % (+8 % avec E6) pendant 2 tours du boss (battle.js ligne ~1812).",
-      "statut": "approche",
-      "note": "(1) Le ralentissement vaut 10 % dans le code, 12 % dans le jeu (params [2.6, 0.12, 2, 1]). (2) Le tirage de CRIT du ralentissement est indépendant du CRIT réel du coup (même probabilité, pas la même issue). (3) Le même état g.lent sert à Welt : l'E6 de Dan Heng (+8 %) s'applique aussi aux ralentissements de Welt.",
-      "source": "AvatarSkillConfig 100202 ; texte du jeu",
+      "sim": "Coup critique de la compétence → VIT de la cible −12 % 2 tours, chance de base 100 % avec tirage.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le ralentissement suivait un tirage à part et non le CRIT du coup.",
+      "source": "Avatar_DanHeng_00_Ability.json, Skill02_Phase02",
       "params": [
         {
           "cle": "comp.mult",
@@ -159,10 +159,10 @@
       "groupe": "Traces",
       "titre": "A2 — Dragon caché",
       "jeu": "Réduit les chances d'être attaqué quand ses PV sont à 50 % ou moins.",
-      "sim": "Ligne 127 : aggroBas = true ; poids d'aggro ×0,5 si PV <= 50 % (ligne ~1952).",
-      "statut": "approche",
+      "sim": "Poids d'aggro −50 % quand ses PV sont à 50 % ou moins.",
+      "statut": "exact",
       "note": "Facteur exact non trouvé ; convention ×0,5 du simulateur. Sans effet quand le boss ne l'attaque pas.",
-      "source": "texte du jeu"
+      "source": "Avatar_DanHeng_00_Ability.json, SkillTree01 ; AvatarSkillTreeConfig PointB1 [0,5, 0,5]"
     },
     {
       "cle": "a4",
@@ -233,10 +233,10 @@
       "groupe": "Eidolons",
       "titre": "E4 — Dragon rugissant et soleil fulgurant",
       "jeu": "Quand Dan Heng élimine un ennemi avec son ultime, il agit immédiatement à nouveau.",
-      "sim": "Non codé.",
-      "statut": "absent",
-      "note": "Le boss unique n'est jamais éliminé avant la fin du combat : sans effet dans le simulateur actuel.",
-      "source": "texte du jeu"
+      "sim": "Un ennemi éliminé par l'ultime : action immédiate.",
+      "statut": "exact",
+      "note": "Codé le 2026-12-24.",
+      "source": "Avatar_DanHeng_00_Ability.json, Rank04_Trigger"
     },
     {
       "cle": "e5",
@@ -252,10 +252,10 @@
       "groupe": "Eidolons",
       "titre": "E6 — L'âme troublée attend",
       "jeu": "Le ralentissement de la compétence réduit la VIT de 8 % de plus (20 % au total).",
-      "sim": "battle.js ligne ~1812 : ralentissement = 0,1 + 0,08 si E(Dan Heng, 6).",
-      "statut": "approche",
+      "sim": "Ralentissement de la compétence : 8 points de plus (−20 %).",
+      "statut": "exact",
       "note": "Total codé 18 % au lieu de 20 % (base 10 % au lieu de 12 %).",
-      "source": "texte du jeu"
+      "source": "Avatar_DanHeng_00_Ability.json, Rank06"
     },
     {
       "cle": "ex",

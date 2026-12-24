@@ -2,7 +2,7 @@
   "id": "1206",
   "nom": "Sushang",
   "cleSim": "sushang",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Sushang (Chasse, physique) est une DPS à cible unique qui enchaîne compétence, Posture de l'épée et ultime qui la fait rejouer. Le simulateur reproduit bien les DGT, la Posture et l'ultime. Le point faible est le talent : le bonus de VIT de Rupture est permanent dans le code, alors qu'il dure 2 tours dans le jeu.",
   "capacites": [
     {
@@ -70,10 +70,10 @@
       "groupe": "Compétences",
       "titre": "Ultime — Forme de Taixu : Héraut de l'aube",
       "jeu": "DGT physiques = 320 % de l'ATQ (345,6 % avec E3) sur un ennemi, et Sushang agit immédiatement à nouveau. ATQ +30 % (32,4 % au niv. 12) et 2 chances de plus de déclencher Posture avec la compétence pendant 2 tours ; ces Postures supplémentaires infligent 50 % des DGT initiaux. Coût 120, énergie rendue 5, robustesse 30 (90 en affichage du jeu).",
-      "sim": "suUlt : énergie = 5, coup nv(a, 3.2, \"Ultra\") sur le boss (robustesse 30), buffs.suUlt = 2, av = 0 (rejoue tout de suite), mom(), tribbieFua(). Dans turn : ATQ + 0,3 × ATQ de base tant que suUlt > 0, et 2 tirages de Posture supplémentaires (33 % ou garantie en Rupture) à 50 % des DGT.",
-      "statut": "approche",
+      "sim": "DGT, action immédiate, ATQ +30 % (niveau) et 2 Postures à 50 % de plus pendant 2 tours, celui de l'ultime compris.",
+      "statut": "exact",
       "note": "Corrigé le 2026-12-15 (données du jeu) : durée 3 → 2 tours (AvatarSkillConfig 120603 Param [3.2, 2, 0.5, 0.3], LifeTime = #Skill03_P2_LifeTime = 2). Reste : le +30 % d'ATQ écrit 0.3 en dur (pas de nv) ; le surplus d'énergie est perdu.",
-      "source": "AvatarSkillConfig 120603 (params [3.2, 2, 0.5, 0.3]) ; niveaux-comp.js 120603",
+      "source": "Avatar_Sushang_00_Ability.json, Skill03_Phase02 (SetActionDelay 0, UltraBuff LifeStepImmediately) et Skill02_Phase02",
       "params": [
         {
           "cle": "ult.mult",
@@ -147,10 +147,10 @@
       "groupe": "Traces",
       "titre": "A2 — Cœur pur",
       "jeu": "Réduit les chances d'être attaquée par les ennemis quand ses PV sont à 50 % ou moins.",
-      "sim": "Ligne 127 : x.aggroBas = true ; ligne 1952 : le poids d'aggro est ×0,5 si PV <= 50 % (convention du simulateur). Ne joue que dans les modes où les ennemis attaquent.",
-      "statut": "approche",
-      "note": "Le facteur exact de la réduction n'a pas été trouvé ; le simulateur utilise 0,5.",
-      "source": "texte du jeu"
+      "sim": "Poids d'aggro −50 % quand ses PV sont à 50 % ou moins.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : le facteur est dans les fichiers.",
+      "source": "Avatar_Sushang_00_Ability.json, Sushang_00_LowHP_AggroDown (PointB1 [0,5, 0,5])"
     },
     {
       "cle": "a4",
@@ -207,20 +207,20 @@
       "groupe": "Eidolons",
       "titre": "E1 — Tranchant aiguisé",
       "jeu": "Rend 1 PC après avoir utilisé la compétence contre un ennemi en Rupture.",
-      "sim": "turn : if (E(a, 1) && s.broken) s.gagnePC(), testé après le coup.",
-      "statut": "approche",
-      "note": "Test après le coup : un ennemi cassé par la compétence elle-même donne le PC, ce que le jeu ne fait peut-être pas.",
-      "source": "texte du jeu"
+      "sim": "+1 PC si la cible était déjà en Rupture avant les DGT de la compétence.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le test se faisait après le coup.",
+      "source": "Avatar_Sushang_00_Ability.json, BP_BreakCheck_Before (posé avant les DGT)"
     },
     {
       "cle": "e2",
       "groupe": "Eidolons",
       "titre": "E2 — Surentraînée",
       "jeu": "Après avoir déclenché Posture de l'épée, les DGT subis par Sushang -20 % pendant 1 tour.",
-      "sim": "Non codé (aucun E(a, 2) dans KITS.sushang).",
-      "statut": "absent",
-      "note": "Défensif : sans effet quand le boss ne frappe pas ; utile dans les modes d'ennemis qui attaquent.",
-      "source": "texte du jeu"
+      "sim": "Après une Posture de l'épée : DGT subis −20 % pendant 1 tour, non relancé tant que l'effet est actif.",
+      "statut": "exact",
+      "note": "Codé le 2026-12-24.",
+      "source": "Avatar_Sushang_00_Ability.json, Skill02_Phase02 (Sushang_00_Rank02_Buff, LifeTime 1)"
     },
     {
       "cle": "e3",
@@ -301,10 +301,10 @@
       "groupe": "Particularités",
       "titre": "Choix compétence ou ATQ normale",
       "jeu": "Le joueur choisit selon les PC.",
-      "sim": "Compétence dès qu'il y a 1 PC (peutPC() sans réserve pour l'équipe), sinon ATQ normale. L'ultime est lancé au début du tour si l'énergie suffit.",
-      "statut": "approche",
+      "sim": "Compétence dès qu'un PC est disponible, sinon ATQ normale ; ultime dès que l'énergie est pleine.",
+      "statut": "exact",
       "note": "Politique fixe : aucune économie de PC pour les autres membres de l'équipe.",
-      "source": "battle.js KITS.sushang.turn"
+      "source": "IA de combat Avatar_Sushang_00 : DefaultBPSkill_PreCheck, AddNP_Common_BPSkill ; Skill03 Ultra_Common_ImmediateRelease"
     }
   ]
 }

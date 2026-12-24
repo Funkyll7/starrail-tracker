@@ -2,7 +2,7 @@
   "id": "1225",
   "nom": "Pérégrine",
   "cleSim": "fugue",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Harmonie de feu (5 étoiles, Rupture) : donne Prière foxienne à un allié (effet de Rupture +30 %, robustesse sans faiblesse, DÉF de la cible −18 %), ajoute une Marque de feu de 40 % de robustesse et convertit la robustesse retirée après Rupture en DGT de rupture extrême. Le simulateur modélise bien la Prière, la Marque et la rupture extrême. Écarts : E1 et E6 incomplets, bonus de niveau (E3, E5) non appliqués, A6 sans cumuls.",
   "capacites": [
     {
@@ -56,10 +56,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Félicité méritée",
       "jeu": "Donne Prière foxienne à un allié et met Pérégrine en Brûlure ardente 3 tours (−1 au début de chaque tour de Pérégrine). Prière : effet de Rupture de l'allié +30 % ; il peut retirer 50 % de la robustesse normale à un ennemi sans la faiblesse correspondante (pas cumulable avec une autre réduction qui ignore les faiblesses) ; quand il attaque, 100 % de chances de base de baisser la DÉF de la cible de 18 % pendant 2 tours. Prière sur la cible la plus récente seulement. Énergie +30, coût 1 PC.",
-      "sim": "battle.js turn : g.priere = sundayTarget, a.ardente = 3, +30 énergie, 1 PC. Effet de Rupture +0,3 pour la cible (battle.js ~l.1624, DGT de rupture seulement). Robustesse sans faiblesse : 50 % (l.1178). DÉF −18 % 2 tours à chaque attaque du béni (l.1435 puis def_ign2 0,18, l.1048). Pas de relance de la compétence tant que Brûlure ardente dure.",
-      "statut": "approche",
-      "note": "Valeurs figées au niveau 10 : à E3 (compétence niveau 12) l'effet de Rupture passe à 33 % et la DÉF à −20 %, non appliqué. L'effet de Rupture +30 % n'entre que dans les DGT de rupture, pas dans la rupture extrême (qui lit seulement la stat de Rupture).",
-      "source": "texte du jeu + AvatarSkillConfig 122502",
+      "sim": "Prière foxienne sur un allié (sundayTarget), Brûlure ardente 3 tours décomptés au début des tours de Pérégrine ; la Prière part avec elle. Le béni : effet de Rupture +30 % (DGT de rupture, rupture extrême, DoT de Rupture : effetRupture), moitié de la robustesse retirée sans la Faiblesse, DÉF −18 % 2 tours sur chaque ennemi attaqué, posée avant les DGT avec 100 % de chances de base.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : en rencontre, l'effet de Rupture et la réduction de robustesse sans faiblesse n'étaient pas appliqués ; la DÉF baissait après l'attaque.",
+      "source": "Avatar_Fugue_00_Skill02_Phase02 ; MAvatar_Fugue_00_BPSkill (BreakDamageAddedRatioBase, ForceStanceBreakRatio) ; MAvatar_Fugue_00_RedStance (OnBeforeBeingAttacked)",
       "params": [
         {
           "cle": "comp.valeur",
@@ -115,10 +115,10 @@
       "groupe": "Compétences",
       "titre": "Talent — Vertu mère de fortune (Marque de feu)",
       "jeu": "Les ennemis reçoivent une Marque de feu des nuages égale à 40 % de leur robustesse max. Quand la robustesse initiale tombe à 0, la Marque peut continuer à être réduite à 0 : l'ennemi subit alors de nouveau des DGT de rupture de faiblesse.",
-      "sim": "battle.js pop() : g.marque = marqueMax (320 = 40 % de 800) à chaque Rupture ; battle.js l.1174 : après la Rupture, chaque robustesse retirée réduit la Marque ; à 0 : degatsRupture(owner, elem, 800).",
-      "statut": "approche",
-      "note": "La seconde Rupture ne fait que les DGT de rupture : pas de retard de l'ennemi (A2), pas de +3 énergie (E2), pas de bonus d'A6 ni d'effet de feu (brûlure). La réduction de la Marque ne vérifie pas la faiblesse du coup (à vérifier en jeu).",
-      "source": "texte du jeu + AvatarSkillConfig 122504",
+      "sim": "Rencontre : à chaque Rupture, Marque = 40 % de la robustesse max de l'ennemi ; la robustesse retirée ensuite l'entame ; à 0, nouveaux DGT de rupture. Rupture extrême 100 % (niveau du talent).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : la Marque n'existait pas en rencontre. Reste jaune : les fichiers (StackRedStance) ne disent pas si vider la Marque relance le retard (A2), l'énergie (E2) et A6 ; le simulateur ne les relance pas.",
+      "source": "MAvatar_Fugue_00_RedStance (StackRedStance)",
       "params": [
         {
           "cle": "talent.valeur",
@@ -172,10 +172,10 @@
       "groupe": "Traces",
       "titre": "A2 — Renaissance de Verdoyaume",
       "jeu": "Quand un allié inflige une Rupture : l'action de l'ennemi est retardée de 15 % de plus.",
-      "sim": "battle.js pop() : boss.av += 0,15 si T(fug, 1).",
-      "statut": "approche",
-      "note": "Seulement à la Rupture initiale du boss ; pas à la seconde Rupture de la Marque ni à la Rupture des bras.",
-      "source": "texte du jeu",
+      "sim": "fugueRupture : action de l'ennemi retardée de 15 % à chaque Rupture infligée par l'équipe, quel que soit l'ennemi.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : absent en rencontre. Reste jaune : effet au vidage de la Marque non établi (voir talent).",
+      "source": "MAvatar_Fugue_00_PointB1_Listen (OnListenBreak)",
       "params": [
         {
           "cle": "a2.avance",
@@ -207,10 +207,10 @@
       "groupe": "Traces",
       "titre": "A6 — Étoile primordiale",
       "jeu": "Quand un ennemi subit une Rupture : effet de Rupture des alliés (sauf Pérégrine) +6 % (+12 % si son effet de Rupture ≥ 220 %), 2 tours, cumulable 2 fois.",
-      "sim": "pop() : x.buffs.fugueBrk = 3 et x.fugueN (2 cumuls max) ; bonus 6 % (12 % si effet de Rupture ≥ 220 %) × cumuls, dans les DGT de rupture.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : deuxième cumul ajouté (12 % / 24 %). Reste : non posé par la seconde Rupture (Marque) ; effets de la seconde Rupture (A2, E2) non appliqués.",
-      "source": "texte du jeu",
+      "sim": "fugueRupture : avant les DGT de la Rupture, effet de Rupture des autres alliés +6 % (+18 % si celui de Pérégrine atteint 220 %), 2 tours, 2 cumuls.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : absent en rencontre ; à 220 % les fichiers additionnent 6 % et 12 %. Reste jaune : effet au vidage de la Marque non établi (voir talent).",
+      "source": "MAvatar_Fugue_00_PointB3_Sub03 (OnBeforeBeingBreak, MDF_Sub3_MaxPropertyRatio)",
       "params": [
         {
           "cle": "a6.valeur",
@@ -258,10 +258,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Présage synonyme de vertu",
       "jeu": "+3 énergie quand un ennemi subit une Rupture. Après l'ultime : les actions de tous les alliés avancent de 24 %.",
-      "sim": "battle.js pop() : s.gain(fug, 3) ; fugueUlt : fwd(s, x, 0,24) pour tous les alliés.",
-      "statut": "approche",
-      "note": "+3 énergie seulement à la Rupture du boss (pas à celle des bras ni de la Marque).",
-      "source": "texte du jeu",
+      "sim": "fugueRupture : +3 énergie à chaque Rupture ; ultime : alliés avancés de 24 %.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : l'énergie manquait en rencontre. Reste jaune : effet au vidage de la Marque non établi (voir talent).",
+      "source": "MAvatar_Fugue_00_Rank02_Listen (OnListenBreak, OnAfterSkillUse)",
       "params": [
         {
           "cle": "e2.energie",
@@ -282,10 +282,10 @@
       "groupe": "Eidolons",
       "titre": "E3 — Esprit protégé par la vérité",
       "jeu": "Compétence +2 niveaux (max 15), ATQ normale +1 niveau (max 10).",
-      "sim": "nv(fugue, 0,3 / 0,18, BPSkill) : +30 % de Rupture et DÉF ignorée relevés avec le niveau de la compétence.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : niveaux E3 appliqués (rupture extrême du talent non relevée).",
-      "source": "texte du jeu"
+      "sim": "nv(…, « BPSkill ») sur l'effet de Rupture de la Prière et la baisse de DÉF, nv(…, « Normal ») sur l'ATQ normale.",
+      "statut": "exact",
+      "note": "La rupture extrême relève du talent (E5), pas de cet eidolon.",
+      "source": "AvatarSkillConfig 122502 niveau 12"
     },
     {
       "cle": "e4",
@@ -309,20 +309,20 @@
       "groupe": "Eidolons",
       "titre": "E5 — Nuages colorés annonciateurs de fortune",
       "jeu": "Ultime +2 niveaux, talent +2 niveaux (max 15).",
-      "sim": "nv() sur l'ultime. Talent : voir « rupture-extreme » (110 %, 44 % de Marque non appliqués).",
-      "statut": "approche",
-      "note": "Talent non monté (rupture extrême 110 %).",
-      "source": "texte du jeu"
+      "sim": "nv() sur l'ultime ; talent : rupture extrême 110 % et Marque 44 % au niveau 12 (nv(…, « Talent »)).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24.",
+      "source": "AvatarSkillConfig 122504 niveau 12"
     },
     {
       "cle": "e6",
       "groupe": "Eidolons",
       "titre": "E6 — Vision prophétique de la prospérité et du déclin",
       "jeu": "Efficacité de Rupture de Pérégrine +50 %. En Brûlure ardente, Prière foxienne s'applique à tous les alliés.",
-      "sim": "estBeni() : la Prière vaut pour tous les alliés pendant l'état Ardente (+30 % Rupture, E4 +20 %, DÉF −18 %, E1).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : effets de la Prière étendus à E6.",
-      "source": "texte du jeu",
+      "sim": "Efficacité de Rupture de Pérégrine +50 % ; en Brûlure ardente, estBeni() vaut pour toute l'équipe : effet de Rupture, moitié de robustesse sans faiblesse, DÉF, E1 et E4.",
+      "statut": "exact",
+      "note": "Vérifié dans les fichiers du jeu le 2026-12-24.",
+      "source": "MAvatar_Fugue_00_Rank06 ; MAvatar_Fugue_00_Rank06_Listen (AllTeamMember)",
       "params": [
         {
           "cle": "e6.valeur",

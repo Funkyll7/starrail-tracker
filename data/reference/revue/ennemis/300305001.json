@@ -30,20 +30,20 @@
    "groupe": "Coups",
    "titre": "Sang versé",
    "jeu": "« Sang versé » (Skill01, phase 1, recharge 1, délai initial 1) — Fortes chances d'appliquer Banquet déchaîné ou Banquet tonitruant à une cible unique. Élément : vent. Cible : une cible. Paramètres du jeu : [1, 2, 1.2, 3, 3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Fortes chances d'appliquer Banquet déchaîné ou Banquet tonitruant à une cible unique. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jouée dans le cycle simulé (position 1/6). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 1 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (vent) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300305002",
    "groupe": "Coups",
    "titre": "Festin destiné",
    "jeu": "« Festin destiné » (Skill02, phase 1, recharge 1, délai initial 1) — Fortes chances d'appliquer Banquet déchaîné ou Banquet tonitruant à toutes les cibles. Élément : vent. Cible : toute l'équipe. Paramètres du jeu : [1, 2, 1.2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Fortes chances d'appliquer Banquet déchaîné ou Banquet tonitruant à toutes les cibles. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jouée dans le cycle simulé (position 2/6). Touche chaque allié en vie : ATQ de l'ennemi × 1 sur chacun ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (vent) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300305003",

@@ -2,7 +2,7 @@
   "id": "1220",
   "nom": "Feixiao",
   "cleSim": "feixiao",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "DPS de la voie Chasse (vent) qui n'utilise pas d'énergie : elle gagne 1 point de Chimère volante toutes les 2 attaques alliées, lance une ATQ de suivi après chaque coéquipier et un ultime à 6 points. Le simulateur reprend les multiplicateurs, la gestion des points, l'E1 et l'E6. Écarts : son ultime ne compte pas comme une ATQ de suivi pour les bonus de suivi (trace A4), la robustesse de l'ultime est trop forte et l'ultime n'est lancé que pendant son propre tour.",
   "capacites": [
     {
@@ -57,10 +57,10 @@
       "groupe": "Compétences",
       "titre": "Ultime — Fracture du monde",
       "jeu": "Utilisable à partir de 6 points de Chimère volante. Inflige 700 % de l'ATQ au total à un ennemi (niv. 10/10) : 6 frappes d'Éclair tonitruant des étoiles ou de Hache de guerre céleste (60 % + 30 % de plus selon que la cible est brisée ou non, soit 90 % par frappe), puis une frappe de 160 %. Ignore les faiblesses pour réduire la robustesse ; si la cible n'est pas brisée, efficacité de Rupture +100 %. Robustesse : 5 par frappe, soit 30 au total (pas de valeur séparée pour la frappe finale). Pas d'énergie.",
-      "sim": "fxUlt : 6 frappes + frappe finale (robustesse 0 : 30 au total), commeFua si A4. ultsPrets() lance l'ultime dès 6 points de Chimère volante, à tout moment.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : robustesse 30 au lieu de 40 ; ultime hors de son tour.",
-      "source": "texte du jeu + AvatarSkillConfig 122003 / 122008 / 122009 + prydwen.gg/star-rail/characters/feixiao",
+      "sim": "Dès 6 points : 6 frappes de 90 % (60 % + 30 %, la variante adaptée à l'état de la cible), robustesse 5 chacune sans faiblesse, efficacité de Rupture +100 % tant que la cible n'est pas en Rupture, puis 160 % sans robustesse. DGT d'ATQ de suivi avec l'A4.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le +100 % restait actif sur une cible en Rupture. Le jeu présélectionne lui-même la variante adaptée (UseSkillOneMore selon l'état Break).",
+      "source": "Avatar_Feixiao_00 : Skill03_Phase02, MAvatar_Feixiao_00_Ultramode_StanceBreakPreshow ; AvatarSkillConfig 122008, 122009, 122014",
       "params": [
         {
           "cle": "ult.mult",
@@ -129,10 +129,10 @@
       "groupe": "Compétences",
       "titre": "Technique — Manifestation de tempête",
       "jeu": "Charge intrépide 20 s. Entrée en combat : +1 point de Chimère volante. Début de chaque vague : 200 % de l'ATQ en DGT de vent à tous les ennemis (critique garanti), +100 % par ennemi attiré en plus (max 1000 %).",
-      "sim": "Table des techniques (l. 10078) : 400 % ATQ (3 ennemis supposés) en vent sur boss, bras gauche et bras droit, critique garanti, +1 point.",
-      "statut": "approche",
-      "note": "Le nombre d'ennemis attirés est fixé à 3 (200 % + 2 × 100 %). Vérifié le 2026-12-24 (1.173.0) : la technique est rejouée au début de chaque vague, comme le modificateur du jeu (OnEnterBattle).",
-      "source": "texte du jeu",
+      "sim": "200 % de l'ATQ en vent à tous les ennemis au début de chaque vague, critique garanti ; +1 point de Chimère volante au premier combat ; robustesse 10 à partir de la 2e vague.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le +100 % par groupe d'ennemis attiré en plus était compté 2 fois sans raison. Dans les modes de fin de jeu, un combat vient d'un seul groupe (WaveStageCount = 1).",
+      "source": "Avatar_Feixiao_00_Ability.json, StageAbility_Maze_Feixiao_00_Modifier_Attack et _GainSP ; AvatarSkillConfig 122007 [20, 0,5, 2, 1, 1, 10]",
       "params": [
         {
           "cle": "technique.mult",
@@ -147,10 +147,10 @@
       "groupe": "Traces",
       "titre": "Trace A2 — Connexion céleste",
       "jeu": "3 points de Chimère volante au début du combat. Si l'ATQ de suivi du talent n'a pas été déclenchée au tour précédent, une attaque de plus est comptée au début du tour pour gagner 1 point.",
-      "sim": "debutTour : +0,5 point de Chimère si pas d'ATQ de suivi au tour précédent (trace).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : attaque supplémentaire de début de tour ajoutée.",
-      "source": "texte du jeu"
+      "sim": "3 points au départ. Au début de chacun de ses tours, le premier compris, si l'ATQ de suivi du talent n'a pas eu lieu depuis le précédent : +0,5 point (une attaque comptée).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le premier tour était exclu.",
+      "source": "Avatar_Feixiao_00 : MAvatar_Feixiao_00_InsertIsReady (posé dès PassiveSkill01), OnPhase1 du passif"
     },
     {
       "cle": "a4",
@@ -279,10 +279,10 @@
       "groupe": "Eidolons",
       "titre": "E6 — Retour à la terre ancestrale",
       "jeu": "PÉN de RÉS +20 % (tous types) aux DGT d'ultime de Feixiao. L'ATQ de suivi du talent compte aussi comme DGT d'ultime et son multiplicateur augmente de 140 % (110 % → 250 %).",
-      "sim": "fxSuivi : commeUlt → PÉN +20 %, dmgKind.ult et defIgnKind.ult ajoutés.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : bonus d'ultime copiés sur l'ATQ de suivi.",
-      "source": "texte du jeu",
+      "sim": "PÉN de RÉS +20 % à l'ultime et à l'ATQ de suivi du talent, qui compte comme DGT d'ultime ; son multiplicateur gagne 140 points (110 % → 250 %).",
+      "statut": "exact",
+      "note": "Vérifié dans les fichiers du jeu le 2026-12-24.",
+      "source": "Avatar_Feixiao_00 : M_Feixiao_00_Rank06 (OnBeforeHitAll, AttackType Ultra) ; Rank06 [0.2, 1.4]",
       "params": [
         {
           "cle": "e6.mult",

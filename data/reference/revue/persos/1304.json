@@ -2,7 +2,7 @@
   "id": "1304",
   "nom": "Aventurine",
   "cleSim": "aventurine",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Protecteur de la voie Préservation (imaginaire, DÉF) : boucliers « Mise renforcée » pour toute l'équipe, ATQ de suivi de 7 frappes quand ses Paris aveugles sont pleins, et bonus de DGT critiques via l'ultime. Le simulateur modélise bien boucliers, ultime, ATQ de suivi et eidolons chiffrés. Les écarts viennent des Paris aveugles (gain forfaitaire de 3 par tour, rien à l'ultime), de la durée des boucliers (jamais expirés) et du malus « Sur les nerfs » appliqué à toutes les cibles.",
   "capacites": [
     {
@@ -118,7 +118,7 @@
       "jeu": "Avant le combat suivant, la DÉF de tous les alliés augmente pendant 3 tours : 24 % (probable), 36 % (très probable) ou 60 % (peu probable). En cas de réutilisation, on garde la valeur la plus haute.",
       "sim": "battle.js table des techniques : aventurine → techTempo(allié, defPct, 0,36, 3 tours) pour chaque allié.",
       "statut": "approche",
-      "note": "Le tirage existe bien dans le jeu (LocalPlayer_Aventurine_MazeSkill), mais ses trois probabilités n'y sont pas écrites (valeurs à 0). Le simulateur prend 36 %, le résultat « très probable » du texte.",
+      "note": "Le jeu a trois variantes (SkillMazeInLevel_00 à _02 : 24, 36 et 60 %, 3 tours), mais la probabilité de chacune n'est pas dans les fichiers. Le simulateur prend 36 %, le résultat « très probable » du texte.",
       "source": "texte du jeu ; Avatar_Aventurine_00_Ability.json",
       "params": [
         {
@@ -216,10 +216,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Rationalité limitée",
       "jeu": "Quand il utilise l'ATQ normale, réduit de 12 % toutes les RÉS de la cible pendant 3 tours.",
-      "sim": "ATQ normale : s.g.avE2 = 3 ; pendant ce temps, la PÉN de RÉS des coups alliés augmente de 12 % (lignes ~1219 et ~1493). Le compteur baisse de 1 à chaque tour d'Aventurine.",
-      "statut": "approche",
-      "note": "Durée décomptée sur ses tours (3 − 1 dès la fin de l'action) au lieu des tours de l'ennemi. Le malus s'applique à tous les coups, pas seulement à la cible.",
-      "source": "texte du jeu",
+      "sim": "Avant les DGT de l'ATQ normale, toutes les RÉS de la cible −12 % pendant 3 tours de cette cible.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le malus était posé après les DGT ; il est propre à l'ennemi frappé et décompté à ses tours.",
+      "source": "Avatar_Aventurine_00_Ability.json, Skill01_Phase02, MAvatar_Aventurine_Rank02_ResistanceDown ; AvatarRankConfig 130402 [1,2, 0,12, 3]",
       "params": [
         {
           "cle": "e2.valeur",

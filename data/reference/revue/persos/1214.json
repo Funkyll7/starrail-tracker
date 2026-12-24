@@ -2,7 +2,7 @@
   "id": "1214",
   "nom": "Xueyi",
   "cleSim": "xueyi",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Destruction quantique (4 étoiles) : frappe seule sur la cible, accumule du Karma en retirant de la robustesse, puis lance une ATQ de suivi de 3 coups. Le simulateur modélise bien le cœur du kit (cumuls de Karma, suivi, excédent d'A6, E1, E6). Deux écarts : l'effet de E4 (Rupture +40 %) est posé mais jamais lu, et le soin de E2 est absent.",
   "capacites": [
     {
@@ -10,10 +10,10 @@
       "groupe": "Compétences",
       "titre": "ATQ normale — Pique scindemara",
       "jeu": "DGT quantiques de 100 % de l'ATQ (niveau 6) sur un ennemi. Énergie gagnée : 20. Robustesse retirée : 10. Gagne 1 cumul de Karma (1 cumul par tranche de robustesse retirée).",
-      "sim": "battle.js KITS.xueyi.turn : coup de nv(a, 1, « Normal ») × ATQ sur le bras R (robustesse 10), +1 Karma, +1 point de compétence, +20 énergie.",
-      "statut": "approche",
-      "note": "Chiffres identiques. Le coup part sur le bras R et non sur le corps du boss (modèle à 3 emplacements du simulateur). Le niveau de l'ATQ monte avec E3 via nv() (niveaux-comp).",
-      "source": "texte du jeu + AvatarSkillConfig 121401 (SPBase 20, robustesse 10)",
+      "sim": "100 % de l'ATQ sur la cible choisie par l'auto-combat, robustesse 10. Karma : 1 par tranche de 10 de robustesse retirée.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le coup partait sur l'emplacement de droite.",
+      "source": "Avatar_Xueyi_00_Ability.json, Skill01_Phase02",
       "params": [
         {
           "cle": "atq.mult",
@@ -64,9 +64,9 @@
       "groupe": "Compétences",
       "titre": "Ultime — Châtiment divin",
       "jeu": "DGT quantiques de 250 % de l'ATQ sur un ennemi. Ignore les types de faiblesse et réduit la robustesse de la cible. En cas de Rupture, l'effet de Rupture quantique se déclenche. Plus la robustesse de la cible est faible, plus les DGT montent, jusqu'à +60 %. Coût 120 énergie, rend 5 énergie. Robustesse : 40.",
-      "sim": "battle.js xueyiUlt : 250 % × ATQ sur le boss (robustesse 40, ignore_weak). Bonus de DGT = 60 % × (1 − robustesse restante / 800), plus 10 % si la robustesse est ≥ 400 (A4). Énergie remise à 5. +4 Karma. Lance ensuite mom() et tribbieFua().",
+      "sim": "250 % (niveau), ignore les faiblesses. En rencontre : DGT +15 % par tranche de 10 de robustesse retirée (robustesse restante de la cible comprise), 60 % au plus ; trace A4 si la cible a au moins 50 % de sa robustesse max. E4 posé avant les DGT.",
       "statut": "approche",
-      "note": "Le jeu ne détaille pas la formule exacte du bonus « plus la robustesse est faible » (paramètres 0,15 et 0,6, formule non trouvée). Le simulateur la remplace par une courbe linéaire sur la robustesse du boss (0 à 60 %). À valider en jeu. L'effet de Rupture quantique (intrication) n'est modélisé qu'en mode rencontre (casser(), case « quantum »), pas contre le boss à bulle.",
+      "note": "Corrigé le 2026-12-24 d'après Skill03_AddAttackRatio (0,15 par 30, plafond 0,6). Reste jaune : les fichiers ne disent pas si le calcul s'arrête à la robustesse restante.",
       "source": "texte du jeu + AvatarSkillConfig 121403",
       "params": [
         {
@@ -147,10 +147,10 @@
       "groupe": "Traces",
       "titre": "A2 — Présage clairvoyant",
       "jeu": "Les DGT de Xueyi augmentent de 100 % de son effet de Rupture, au maximum +240 %.",
-      "sim": "battle.js KITS.xueyi.make : u.dmg += min(2.4, u.brk) à la création de l'unité.",
-      "statut": "approche",
-      "note": "Valeur figée à l'entrée en combat : un bonus d'effet de Rupture gagné pendant le combat (E4, buffs d'équipe) n'augmente pas les DGT.",
-      "source": "texte du jeu"
+      "sim": "DGT + 100 % de l'effet de Rupture (240 % au plus), relu à chaque coup, bonus de combat compris.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : valeur figée à la création.",
+      "source": "Avatar_Xueyi_00_Ability.json, Xueyi_Passive_SkillTree01 (OnAbilityPropertyChange, BreakDamageAddedRatio)"
     },
     {
       "cle": "a4",
@@ -217,10 +217,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Perturbation mentale",
       "jeu": "Le suivi du talent retire de la robustesse quel que soit le type de faiblesse. Xueyi récupère 5 % de ses PV max. L'effet de Rupture quantique se déclenche si le suivi provoque une Rupture.",
-      "sim": "battle.js xueyiKarma : ignore_weak: E(a, 2) sur les 3 coups. Aucun soin de 5 % des PV max.",
-      "statut": "approche",
-      "note": "Robustesse sans faiblesse : fait. Soin de 5 % PV max : absent (ajouter s.heal(a, a.max * 0.05) à chaque suivi). L'intrication quantique suit la règle générale de la Rupture.",
-      "source": "texte du jeu"
+      "sim": "Chaque suivi du talent ignore les faiblesses et rend 5 % des PV max à Xueyi.",
+      "statut": "exact",
+      "note": "Soin codé le 2026-12-24.",
+      "source": "Avatar_Xueyi_00_Ability.json, PassiveAtk_Insert02 (HealHP Rank02[0])"
     },
     {
       "cle": "e3",
@@ -282,7 +282,7 @@
       "jeu": "Énergie max 120. ATQ normale +20, compétence +30, ultime +5, suivi du talent +2 (SPBase 2).",
       "sim": "ecost 120, départ 60 ; +20 / +30 ; ATQ de suivi : +6 au total (Prydwen).",
       "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : énergie du suivi ajoutée (6 par suivi).",
+      "note": "Suivi vérifié le 2026-12-24 : SPBase 2 par coup, 3 coups (AvatarSkillConfig 121404). Reste jaune : le départ à 50 % n'est pas prouvé par les fichiers.",
       "source": "AvatarSkillConfig / battle.js"
     },
     {
@@ -299,10 +299,10 @@
       "groupe": "Particularités",
       "titre": "Ultime lancé à chaque Rupture",
       "jeu": "L'ultime se lance quand l'énergie est pleine, à la demande du joueur.",
-      "sim": "Au début de son tour (xueyiUlt avant l'action) si énergie ≥ 120, et gratuitement (free = true) à chaque Rupture du boss (pop()).",
-      "statut": "approche",
+      "sim": "En rencontre (tous les modes de fin de jeu), l'ultime part quand l'énergie est pleine ; aucune Rupture n'en donne un gratuit.",
+      "statut": "exact",
       "note": "Choix du modèle (tous les ultimes partent à la Rupture), pas une règle du jeu. Le coup gratuit ne consomme pas l'énergie.",
-      "source": "battle.js pop(), KITS.xueyi.turn"
+      "source": "battle.js, xueyiUlt ; l'ultime gratuit de pop() ne concerne que l'ancien modèle à trois emplacements"
     }
   ]
 }

@@ -1,11 +1,21 @@
 {
-  "version": "1.180.0",
+  "version": "1.181.0",
   "date": "2026-12-24",
   "notes": [
-    "Simulateur : boss de l'Ombre relus dans les fichiers du jeu et rejoués (Chevalier d'argent, Juge de l'Oubli, Juge du gouffre, Guide de la putréfaction, Maîtresse de la domination, Yabuli)",
-    "Simulateur : élites et ennemis du Chaos, de la Fiction pure et de l'Arbitrage rejoués avec leurs propres règles (Serpentes volans, Roi Pom-Pom, Météores, Démon corrodé, Pégase sélène, Griffon du zénith, Ombre en décomposition, Rejeton du théophage, Limogorille)"
+    "Simulateur : les 66 fiches de personnages relues dans les fichiers du jeu, 209 lignes de plus exactes (Phaénon, Luciole, Feixiao, Achéron, Aglaé, Castorice, les Pionniers et d'autres)",
+    "Simulateur : les boss à plusieurs barres de robustesse les ont toutes ; vider une barre donne des DGT de Rupture, seule la dernière brise le boss",
+    "Simulateur : Projection de la mort (Sommeil mortel et Sépulcres), Cauchemar de l'Essaim et Voleur de flammes de l'apocalypse joués d'après leurs fichiers"
   ],
   "historique": [
+    {
+      "version": "1.181.0",
+      "date": "2026-12-24",
+      "notes": [
+        "Simulateur : les 66 fiches de personnages relues dans les fichiers du jeu, 209 lignes de plus exactes (Phaénon, Luciole, Feixiao, Achéron, Aglaé, Castorice, les Pionniers et d'autres)",
+        "Simulateur : les boss à plusieurs barres de robustesse les ont toutes ; vider une barre donne des DGT de Rupture, seule la dernière brise le boss",
+        "Simulateur : Projection de la mort (Sommeil mortel et Sépulcres), Cauchemar de l'Essaim et Voleur de flammes de l'apocalypse joués d'après leurs fichiers"
+      ]
+    },
     {
       "version": "1.180.0",
       "date": "2026-12-24",

@@ -431,6 +431,7 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(/Festin sacrificiel, Dévoration sur/.test(seul(cleDe(5023020))) && /Dévoration dissipée/.test(seul(cleDe(5023020))), "Rejeton du théophage : Dévoration, puis dissipée");
   verif(/Fontaine de célébration[^]*Boissons à volonté/.test(seul(cleDe(3003020))), "Limogorille : charge, puis 4 boules");
   verif(/Absorption flamboyante[^]*Pluie de flammes/.test(seul(cleDe(8003020))) && /Absorption du givre[^]*Pluie de l'Hiver/.test(seul(cleDe(8003010))), "Météores : état renforcé, puis attaques renforcées");
+  verif(/Sommeil mortel[^]*Sépulcre sinistre/.test(seul(cleDe(3014020))), "Projection de la mort : Sommeil mortel et Sépulcre");
   verif(cap["403202402"].corr && cap["403202402"].corr[0] === 0.6, "Rituel partagé : 60 % des PV perdus en Corrosion");
 }
 if (ko) process.exit(1);

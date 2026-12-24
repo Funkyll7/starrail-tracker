@@ -2,7 +2,7 @@
   "id": "1009",
   "nom": "Asta",
   "cleSim": "asta",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Soutien feu (Harmonie) : Chargement qui donne de l'ATQ à toute l'équipe, ultime de VIT, DGT de feu +18%. Le simulateur modélise bien Chargement, l'ATQ d'équipe, la VIT, A2, A6 et les eidolons. Écart principal : la compétence donne +30 énergie au lieu de +6.",
   "capacites": [
     {
@@ -39,10 +39,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Tempête de météores",
       "jeu": "DGT de feu 50% de l'ATQ sur un ennemi, puis 4 instances supplémentaires de 50% sur des ennemis aléatoires. Énergie +6. Robustesse affichée : 10. Coûte 1 PC.",
-      "sim": "KITS.asta.turn : 5 coups de nv(0,5, BPSkill) (le 1er sur le boss, les autres sur boss / gauche / droite au hasard), robustesse 5 par coup, +30 énergie, puis Chargement.",
-      "statut": "faux",
-      "note": "Énergie : +30 dans le code, +6 dans le jeu (SPBase 6). Robustesse : 5 par coup (25 au total) contre 10 affichés par le jeu (à confirmer coup par coup).",
-      "source": "AvatarSkillConfig 100902 (SPBase 6, StanceDamageDisplay 10)",
+      "sim": "5 coups (E1 : 6) ; 6 énergie par coup, soit 30, et 36 à E1. Premier coup sur la cible, les autres au hasard.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le 6e coup de l'E1 ne rendait pas d'énergie.",
+      "source": "AvatarSkillConfig 100902 (SPBase 6, SPHitRatio 1 par coup) ; Avatar_Asta_00_Ability.json, Skill02_Phase02",
       "params": [
         {
           "cle": "comp.mult",
@@ -75,10 +75,10 @@
       "groupe": "Compétences",
       "titre": "Ultime — Bénédiction astrale",
       "jeu": "Coût 120. VIT de tous les alliés +50 pendant 2 tours. Énergie +5.",
-      "sim": "battle.js astaUlt : énergie remise à 5 ; changerVit +50 à chaque allié (une seule fois), s.g.astaVit = 2 ; retiré au 2e tour d'Asta suivant.",
-      "statut": "approche",
-      "note": "La durée est comptée en tours d'Asta, pas en tours de chaque allié.",
-      "source": "texte du jeu",
+      "sim": "VIT +50 (niveau de l'ultime) à tous les alliés pendant 2 tours de chacun, retirée à la fin de son 2e tour.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : la VIT était retirée au tour d'Asta.",
+      "source": "Avatar_Asta_00_Ability.json, Skill03_Phase02",
       "params": [
         {
           "cle": "ult.valeur",
@@ -237,10 +237,10 @@
       "groupe": "Eidolons",
       "titre": "E4 — Manifestation de l'aurore",
       "jeu": "Régénération d'énergie +15% avec 2 cumuls ou plus.",
-      "sim": "a.err = errBase + 0,15 si charge >= 2, recalculé au début du tour d'Asta.",
-      "statut": "approche",
-      "note": "Le taux n'est mis à jour qu'au début de son tour (le jeu : en continu).",
-      "source": "texte du jeu",
+      "sim": "Récupération d'énergie +15 % suivie en continu : active dès que le talent a 2 cumuls, perdue en dessous.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24.",
+      "source": "Avatar_Asta_00_Ability.json, Rank04",
       "params": [
         {
           "cle": "e4.valeur",

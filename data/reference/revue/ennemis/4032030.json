@@ -40,20 +40,20 @@
    "groupe": "Coups",
    "titre": "Flammes de la vengeance",
    "jeu": "« Flammes de la vengeance » — Inflige des DGT de feu à toutes les cibles. Les DGT sont répartis de manière équitable entre les cibles. Élément : feu. Cible (donnée du jeu) : tous. Paramètres du jeu : [14] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "DGT : ATQ de l'ennemi × 14 (réparti entre les cibles), réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403203003",
    "groupe": "Passifs et phases",
    "titre": "Passif — Fracture amère",
    "jeu": "« Fracture amère » — Lorsqu'une autre unité de son équipe est vaincue, cette unité agit immédiatement et utilise Flammes de la vengeance une fois. Lorsque plusieurs Haches corrodées de la Marée noire se trouvent sur le champ de bataille, le talent Fracture amère ne s'active qu'une seule fois. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Reconnu par passifsEnnemi (battle.js l.11775) : quand une autre unité de son camp est vaincue, l'ennemi agit aussitôt (une action de son cycle). Pas de limite à une seule activation : chaque Hache concernée agit.",
-   "statut": "approche",
-   "source": "data/modes/capacites.json",
-   "note": "le jeu précise que le talent ne s'active qu'une seule fois quand plusieurs Haches sont présentes"
+   "sim": "Encounter.armerVengeance() : une seule Hache au hasard, ni en Rupture ni contrôlée, action immédiate avec Flammes de la vengeance ; annulé par la Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

@@ -2,7 +2,7 @@
   "id": "1402",
   "nom": "Aglaé",
   "cleSim": "aglaea",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Principale foudre (Souvenir) qui joue avec son mnémesprit, la Costumière. Le simulateur modélise bien la Costumière (unité à part, VIT, PV, cumuls de VIT), la Posture de suprématie, le compte à rebours et l'ATQ conjointe. Écarts : énergie de la compétence (30 au lieu de 20), énergie de l'E1 absente, technique qui n'invoque pas la Costumière, E4 et E6 incomplets.",
   "capacites": [
     {
@@ -123,10 +123,10 @@
       "groupe": "Compétences",
       "titre": "Talent — Doigts de la rose dorée (Point de couture)",
       "jeu": "La Costumière a une VIT initiale de 35% de la VIT d'Aglaé et des PV max de 66% des PV max d'Aglaé + 720. Quand la Costumière est sur le terrain, les attaques d'Aglaé posent Point de couture sur la cible. Après avoir attaqué un ennemi sous Point de couture : DGT additionnels de foudre = 30% de l'ATQ d'Aglaé. Point de couture ne reste que sur la cible la plus récente.",
-      "sim": "battle.js invoquerCostu (5081) : VIT 0,35 × VIT d'Aglaé, PV nv(0,66)×PV max + 720, aggro 100, ciblable. battle.js ~1355 : si Aglaé attaque avec la Costumière présente, DGT additionnels 30% si la cible est déjà marquée, puis g.couture = cette cible (une seule marque).",
-      "statut": "approche",
-      "note": "À confirmer en jeu : le simulateur ne déclenche pas les DGT additionnels sur l'attaque qui pose la marque (seule la 2e attaque sur la même cible les déclenche). Le texte FR ne tranche pas. Seules les attaques d'Aglaé posent/consomment la marque ; celles de la Costumière non.",
-      "source": "texte du jeu ; ordre de pose non trouvé de façon certaine (prydwen ne le précise pas)",
+      "sim": "Costumière : VIT 35 % de celle d'Aglaé, PV 66 % + 720. Les attaques d'Aglaé posent Point de couture sur leur cible (un seul ennemi marqué) avant les DGT ; toute attaque d'Aglaé sur cette cible déclenche 30 % de son ATQ, dès celle qui pose la marque.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : la première attaque ne déclenchait rien.",
+      "source": "Avatar_Aglaea_00 : Skill01_Phase02 (marque avant les DGT) ; MAvatar_Aglaea_00_GoldenSword_Mark, OnAfterBeingAttacked",
       "params": [
         {
           "cle": "talent.mult",
@@ -212,10 +212,10 @@
       "groupe": "Compétences",
       "titre": "Talent du mnémesprit — Corps forgé par les larmes",
       "jeu": "Après avoir attaqué un ennemi sous Point de couture, la Costumière gagne +55 de VIT, cumulable 6 fois. Elle lance Piège de couture automatiquement. L'invocation avance son action de 100%. À sa disparition, Aglaé récupère 20 énergie.",
-      "sim": "battle.js costuVit (5098) : +55 de VIT par cumul (nv MemospriteTalent), max 6 (7 avec E4), seulement après son tour si une marque existe. Avancée 100% : c.av = 0. Disparition : s.gain(a, 20) (costuDisparait).",
-      "statut": "approche",
-      "note": "Le cumul est accordé si une marque existe sur n'importe quelle cible (g.couture), alors que la Costumière frappe toujours le boss : sans conséquence tant que la marque est sur le boss. Aucun cumul pendant l'ATQ conjointe.",
-      "source": "texte du jeu",
+      "sim": "+55 VIT par cumul (6, 7 à l'E4) après chaque attaque de la Costumière qui touche la cible marquée, attaque conjointe comprise. Action avancée de 100 % à l'invocation, +20 énergie pour Aglaé à sa disparition.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : aucun cumul pendant l'attaque conjointe, et la marque n'était pas reliée à un ennemi précis.",
+      "source": "Servant_AglaeaServant_00 : MServant_AglaeaServant_Passive (OnAfterHit, OnAfterAttack)",
       "params": [
         {
           "cle": "memo-talent.valeur",
@@ -316,10 +316,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Naviguer sur le radeau des yeux",
       "jeu": "Quand Aglaé ou la Costumière agit, leurs DGT ignorent 14% de la DÉF, cumulable 3 fois. Dure jusqu'à ce qu'une autre unité utilise une capacité.",
-      "sim": "battle.js ~1101 + debutTour (~2216) : e2Act +1 au début de chaque tour d'Aglaé ou de la Costumière (3 max), remis à 0 au début du tour d'un autre allié (hors mnémesprit). DÉF ignorée = 14% × cumuls.",
-      "statut": "approche",
-      "note": "La remise à zéro se fait au début du tour d'un autre allié et non quand il utilise une capacité (un ultime hors tour n'efface pas la marque).",
-      "source": "texte du jeu",
+      "sim": "+1 cumul (3 au plus) à chaque tour d'Aglaé ou de la Costumière et à chaque ultime d'Aglaé, 14 % de DÉF ignorée par cumul ; remis à zéro dès qu'une autre unité agit (tour ou ultime d'un allié, mnémesprit, ennemi).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : ultimes, mnémesprits et ennemis n'effaçaient pas les cumuls.",
+      "source": "Avatar_Aglaea_00 : MAvatar_Aglaea_Rank02_Listen",
       "params": [
         {
           "cle": "e2.valeur",
@@ -340,10 +340,10 @@
       "groupe": "Eidolons",
       "titre": "E3 — Offrande de la perle figée",
       "jeu": "Compétence +2 niveaux (max 15), ATQ normale +1 (max 10), talent du mnémesprit +1 (max 10).",
-      "sim": "Niveaux gérés par nv() (eidolons.js / niveaux-comp.js) sur les valeurs d'ATQ et de VIT. Exception : le soin de la compétence (0,5 en dur).",
-      "statut": "approche",
-      "note": "Soin de la compétence non scalé (55% au niv. 12).",
-      "source": "texte du jeu"
+      "sim": "Toutes les valeurs suivent le niveau, soin de la compétence et VIT de la Posture compris.",
+      "statut": "exact",
+      "note": "Fiche périmée, code relu le 2026-12-24.",
+      "source": "AvatarSkillConfig 140201 à 140209"
     },
     {
       "cle": "e4",
@@ -360,10 +360,10 @@
       "groupe": "Eidolons",
       "titre": "E5 — Tissage sous le linceul du malheur",
       "jeu": "Ultime +2 niveaux (max 15), talent +2 (max 15), compétence du mnémesprit +1 (max 10).",
-      "sim": "Niveaux gérés par nv() pour le talent (30%, 66%, 720) et la compétence du mnémesprit. Le +15% de VIT de l'ultime est en dur.",
-      "statut": "approche",
-      "note": "VIT de Posture non scalée par le niveau d'ultime (16% au niv. 12).",
-      "source": "texte du jeu"
+      "sim": "Toutes les valeurs suivent le niveau, soin de la compétence et VIT de la Posture compris.",
+      "statut": "exact",
+      "note": "Fiche périmée, code relu le 2026-12-24.",
+      "source": "AvatarSkillConfig 140201 à 140209"
     },
     {
       "cle": "e6",
@@ -399,10 +399,10 @@
       "groupe": "Particularités",
       "titre": "La Costumière comme unité (ordre d'action, ciblage)",
       "jeu": "Mnémesprit qui joue dans l'ordre d'action avec sa propre VIT (35% de celle d'Aglaé + 55 par cumul). Elle peut être ciblée et détruite ; elle disparaît alors.",
-      "sim": "U « costumiere » ajoutée à s.extra, ciblable, aggro 100. Sa VIT et ses PV suivent la formule. Si elle est détruite, c.disparition → costuDisparait (énergie +20, Posture dissipée).",
+      "sim": "Unité à part, ciblable, aggro 125. Sa VIT et ses PV suivent la formule du jeu. Détruite : énergie +20 et Posture dissipée. ATQ et CRIT recopiés d'Aglaé à chaque tour.",
       "statut": "approche",
-      "note": "Valeur d'aggro (100) non trouvée dans le jeu. L'ATQ/CC de la Costumière sont recopiés de ceux d'Aglaé à chaque tour de la Costumière (le jeu : non trouvé).",
-      "source": "code"
+      "note": "Aggro corrigée le 2026-12-24 (100 → 125, AvatarServantConfig 11402). Reste jaune : les fichiers ne disent pas quand l'ATQ et les CRIT de l'invocateur sont relus.",
+      "source": "AvatarServantConfig 11402"
     },
     {
       "cle": "cyrene",

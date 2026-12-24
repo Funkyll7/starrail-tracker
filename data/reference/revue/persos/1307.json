@@ -2,7 +2,7 @@
   "id": "1307",
   "nom": "Cygne noir",
   "cleSim": "blackswan",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Soutien de la Nihilité (vent) basé sur Arcanes, un DoT de 240 % ATQ + 12 % par cumul qui ignore 20 % de DÉF, et sur la réduction de DÉF de sa compétence. Le simulateur implémente la version renforcée du kit (jeu 4.7) : Arcanes, Épiphanie, chances d'application avec RÉS aux effets du boss. Écarts : l'ATQ normale utilise 60 % (version de base) au lieu de 100 %, la vulnérabilité d'Épiphanie ne s'applique qu'aux DoT pendant le tour ennemi, et la compétence retire 10 de robustesse au lieu de 20 sur la cible.",
   "capacites": [
     {
@@ -33,11 +33,11 @@
       "cle": "comp",
       "groupe": "Compétences",
       "titre": "Compétence — Décadence du faux crépuscule",
-      "jeu": "90 % de l'ATQ en DGT de vent à la cible et aux adjacentes (niv. 10/10 ; 112,5 % au niv. 15 avec E3), 100 % de chances de base de réduire leur DÉF de 20,8 % pendant 3 tours (23,8 % au niv. 15). (Version de base : en plus 1 cumul d'Arcanes à 100 %.) Coûte 1 point. Énergie : 30. Robustesse : 20 sur la cible, 10 sur les adjacentes.",
-      "sim": "hit(ATQ × nv(0,9, BPSkill), vent, boss à 20 de robustesse + bras gauche et droit à 10), +30 énergie, g.bsDef = 3 : DÉF du boss −20,8 % (traitée comme PÉN de DÉF), Rêve flétri +1 pour Achéron.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse 10 → 20 sur la cible (AvatarSkillConfig 1130702 ShowStanceList [60, 0, 30]) ; 10 sur les adjacents.",
-      "source": "texte du jeu + AvatarSkillConfig 130702",
+      "jeu": "90 % de l'ATQ en DGT de vent à la cible et aux adjacentes (niv. 10/10 ; 112,5 % au niv. 15 avec E3), puis 100 % de chances de base de réduire leur DÉF de 20,8 % pendant 3 tours (23,8 % au niv. 15). Énergie : 30. Robustesse : 20 sur la cible, 10 sur les adjacentes. (Version de base : en plus 1 cumul d'Arcanes à 100 %.)",
+      "sim": "hit(ATQ × nv(0,9), vent, cible robustesse 20, adjacents 10), +30 énergie, puis bsDefPose : DÉF −20,8 % 3 tours sur chaque ennemi touché, 100 % de chances de base ; +1 Rêve flétri d'Achéron.",
+      "statut": "exact",
+      "note": "Vérifié et corrigé le 2026-12-24 : la DÉF réduite était posée sans tirage.",
+      "source": "Avatar_Advanced_BlackSwan_00_Ability.json, Skill02_Phase02, MAvatar_Advanced_BlackSwan_00_DefenceDown ; AvatarSkillConfig 1130702 [0,9, 3, 1, 0,208]",
       "params": [
         {
           "cle": "comp.mult",
@@ -209,11 +209,11 @@
       "cle": "e2",
       "groupe": "Eidolons",
       "titre": "E2 — Ne pleurez pas pour moi",
-      "jeu": "Quand un ennemi sous Arcanes est vaincu, 100 % de chances d'appliquer 6 cumuls d'Arcanes aux adjacents.",
-      "sim": "Aucun code.",
-      "statut": "absent",
-      "note": "Peu d'effet sur un boss : sans objet tant qu'aucun bras n'est vaincu.",
-      "source": "texte du jeu"
+      "jeu": "Version renforcée : quand un ennemi entre en combat, 100 % de chances de base de lui appliquer 30 cumuls d'Arcanes. (Version d'origine : un ennemi sous Arcanes vaincu en donne 6 aux adjacents, 100 % de chances de base.)",
+      "sim": "entrees() : 30 cumuls à chaque ennemi au début du combat puis à chaque arrivée, 100 % de chances de base. Version d'origine : mortPersos(), 6 cumuls aux voisins.",
+      "statut": "exact",
+      "note": "Codé le 2026-12-24 (absent avant) ; l'ancienne fiche ne citait que la version d'origine.",
+      "source": "Avatar_Advanced_BlackSwan_00_Ability.json, MAvatar_Advanced_BlackSwan_00_Rank02 et _Rank02_AddDotOnCreate ; AvatarEnhancedRank 1130702 [1, 30]"
     },
     {
       "cle": "e3",
@@ -228,11 +228,11 @@
       "cle": "e4",
       "groupe": "Eidolons",
       "titre": "E4 — Cadeau des pleurs",
-      "jeu": "RÉS aux effets des ennemis sous Épiphanie −10 %. Cygne noir récupère 8 d'énergie au début de leur tour et à leur élimination (1 fois par Épiphanie).",
-      "sim": "bossTurn l. 1836 : +8 énergie, une fois par Épiphanie (g.bsE4).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 (données du jeu) : RÉS aux effets −10 % → −20 % en version renforcée (AvatarRankConfigLD 1130704 Param [0.2, 8]). Énergie 8 inchangée. E2 (Param [1, 30]) et E6 (Param [1, 0.65, 1, 30]) de la version renforcée : texte non lu, E6 garde les 50 % du kit d'origine.",
-      "source": "texte du jeu"
+      "jeu": "Version renforcée : les ennemis sous Épiphanie subissent 20 % de DGT en plus. Au début de leur tour et à leur élimination, Cygne noir régénère 8 d'énergie. (Version d'origine : RÉS aux effets −10 %, énergie 1 fois par Épiphanie.)",
+      "sim": "Renforcée : +20 % de DGT subis ajoutés aux 25 % de l'Épiphanie ; +8 d'énergie à chaque début de tour d'un ennemi sous Épiphanie (hysRaz) et à son élimination (mortPersos). D'origine : RÉS aux effets −10 %, une fois par Épiphanie.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le paramètre 0,2 était lu comme une baisse de RÉS aux effets ; le modificateur l'ajoute aux DGT subis. L'énergie n'existait qu'en mode boss.",
+      "source": "Avatar_Advanced_BlackSwan_00_Ability.json, Skill03_Phase02 (MDF_PropertyValue), _DOT_Rank04_AddSP, _Rank04_Listener ; AvatarEnhancedRank 1130704"
     },
     {
       "cle": "e5",
@@ -247,10 +247,11 @@
       "cle": "e6",
       "groupe": "Eidolons",
       "titre": "E6 — Panthéon miséricordieux des masses pitoyables",
-      "jeu": "Quand un coéquipier attaque un ennemi, 65 % de chances de lui appliquer 1 cumul d'Arcanes. À chaque application d'Arcanes, 50 % de chances fixes d'1 cumul de plus.",
-      "sim": "hit() l. 1286 : tirage 65 % par cible touchée par un coéquipier ; ajoutArcanes : 50 % d'1 cumul en plus (l. 3540 et 3550).",
+      "jeu": "Version renforcée : limite de cumuls d'Arcanes +30. Quand un coéquipier attaque un ennemi, 65 % de chances de base de lui appliquer 1 cumul. Chaque cumul appliqué en donne 1 de plus. (Version d'origine : 50 % de chances fixes d'1 cumul de plus.)",
+      "sim": "hit() : tirage 65 % par cible touchée par un coéquipier ; ajoutArcanes : +1 par cumul posé, seuil porté à 80 (version d'origine : 50 % d'1 cumul, seuil 50).",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "Avatar_Advanced_BlackSwan_00_Ability.json, PassiveSkill01 (DOT_Layer_Threshold), modèle TAvatar_Advanced_BlackSwan_AddDOT, MAvatar_Advanced_BlackSwan_00_Rank06 ; AvatarEnhancedRank 1130706",
+      "note": "Corrigé le 2026-12-24 : la version renforcée utilisait l'effet d'origine."
     },
     {
       "cle": "energie",
@@ -275,10 +276,10 @@
       "groupe": "Particularités",
       "titre": "Chances d'application (EHR contre RÉS aux effets)",
       "jeu": "Toute application d'Arcanes est soumise à : chance de base × (1 + EHR) × (1 − RÉS aux effets de la cible).",
-      "sim": "appliqueSi() : min(1 ; base × (1 + EHR) × (1 − RÉS aux effets)), RÉS aux effets du boss fixée à RES_EFFETS_BOSS (40 %) ou celle de l'ennemi en mode rencontre.",
-      "statut": "approche",
-      "note": "Chances tirées au sort : résultats variables d'un combat à l'autre.",
-      "source": "battle.js l. 4726"
+      "sim": "appliqueSi() : min(1 ; base × (1 + chances d'application) × (1 − RÉS aux effets) × (1 − RÉS propre à l'état)), RÉS de chaque ennemi lue dans ses données ; tirage à chaque pose, comme dans le jeu.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : le hasard est celui du jeu, ce n'est pas une approximation.",
+      "source": "texte du jeu ; Avatar_Advanced_BlackSwan_00_Ability.json (Chance des AddModifier) ; data/modes/ennemis.json (resEff, resControle)"
     }
   ]
 }

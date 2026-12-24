@@ -2,7 +2,7 @@
   "id": "1004",
   "nom": "Welt",
   "cleSim": "welt",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "DPS/contrôle de l'Érudition (imaginaire), version renforcée 4.7 par défaut (Apesanteur). Le simulateur gère les deux versions (st.renforce). Écarts : cumuls d'Acharnement partagés et jamais remis à zéro, retard de 4 % d'Apesanteur absent, DGT additionnels de la trace Jugement possiblement surévalués, talent limité aux ralentissements de sa compétence.",
   "capacites": [
     {
@@ -32,11 +32,11 @@
       "cle": "comp",
       "groupe": "Compétences",
       "titre": "Compétence renforcée — Frontière du vide",
-      "jeu": "72 % de l'ATQ (79,2 % à E3) sur la cible puis 4 frappes de 72 % sur des ennemis au hasard (5 au total ; 6 avec E6). Chaque frappe : 75 % de chances de base de réduire la VIT de 10 % pendant 2 tours (E4 : +35 %). Énergie : 6 par frappe dans les données (30 pour 5 frappes). Robustesse 10 sur la 1re frappe ; autres non trouvées. Version d'origine : 3 frappes.",
-      "sim": "turn : n = 5 (3 si version d'origine) + 1 (E6) frappes de 72 %, robustesse 10 par frappe ; ralentissement g.lent = 2 sur le boss (appliqueSi 0,75 + 0,35 à E4) ; talent à chaque frappe sur le boss ; +30 énergie.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse des frappes 2 à 5 : 5 → 10 (Avatar_Advanced_Welt_00_Skill02 : chaque frappe lit Stance_One, sans facteur).",
-      "source": "texte du jeu 1100402 + AvatarSkillConfig",
+      "jeu": "72 % de l'ATQ (79,2 % à E3) sur la cible puis 4 frappes de 72 % sur des ennemis au hasard (5 au total). Chaque frappe : 75 % de chances de base de réduire la VIT de l'ennemi frappé de 10 % pendant 2 tours. Énergie : 6 par frappe. Robustesse 10 par frappe. Version d'origine : 3 frappes.",
+      "sim": "5 frappes de 72 % (3 d'origine, +1 à l'E6 d'origine), robustesse 10 chacune ; ralentissement tiré pour chaque ennemi frappé ; talent à chaque frappe ; +30 énergie.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le ralentissement n'était posé que sur la cible principale, et l'E6 renforcé ajoutait à tort une 6e frappe.",
+      "source": "Avatar_Advanced_Welt_00_Ability.json, Skill02_Phase02, Avatar_Advanced_Welt_Skill02_ListenModifier ; AvatarSkillConfig 1100402 [0,72, 0,75, 0,1, 2]",
       "params": [
         {
           "cle": "comp.mult",
@@ -219,11 +219,11 @@
       "cle": "e1",
       "groupe": "Eidolons",
       "titre": "E1 — Héritage d'honneur",
-      "jeu": "Après l'ultime, les 2 prochaines ATQ normales / compétences infligent 1 instance additionnelle : 50 % du multiplicateur de l'ATQ normale / 80 % de celui de la compétence.",
-      "sim": "e1Renf = 2 ; add() : ATQ × mult × (0,5 ou 0,8).",
-      "statut": "approche",
-      "note": "Même question de multiplicateur total que A4 pour la compétence.",
-      "source": "texte du jeu",
+      "jeu": "Version renforcée : une cible en Apesanteur touchée par une compétence ou un ultime subit 1 instance de DGT additionnels de 40 % du multiplicateur de l'ultime, 1 fois par cible et par attaque. (Version d'origine : après l'ultime, les 2 prochaines ATQ normales / compétences infligent 50 % / 80 % de leur multiplicateur.)",
+      "sim": "weltE1 : 40 % du multiplicateur de l'ultime sur chaque ennemi en Apesanteur touché par la compétence ou l'ultime, une fois par attaque. Version d'origine : e1Renf = 2.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : le code était juste, l'ancienne fiche décrivait la version d'origine.",
+      "source": "Avatar_Advanced_Welt_00_Ability.json, Welt_Passive01Modifier (OnAfterHit, Rank01_HitMark) ; AvatarEnhancedRank 1100401 [0,4]",
       "params": [
         {
           "cle": "e1.valeur",
@@ -269,11 +269,11 @@
       "cle": "e4",
       "groupe": "Eidolons",
       "titre": "E4 — Au nom de la justice",
-      "jeu": "Chances de base de ralentir de la compétence +35 %.",
-      "sim": "0,75 + 0,35 = 1,10 (additif).",
-      "statut": "approche",
-      "note": "Lecture additive ; une lecture multiplicative donnerait 1,0125. Sans effet de plafond.",
-      "source": "texte du jeu",
+      "jeu": "Version renforcée : toutes les RÉS de type des ennemis en Apesanteur −30 %. (Version d'origine : chances de base de ralentir de la compétence +35 %.)",
+      "sim": "malusCoup : PÉN de RÉS +30 % contre un ennemi en Apesanteur. Version d'origine : 0,75 + 0,35.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : la version renforcée utilisait l'effet d'origine.",
+      "source": "Avatar_Advanced_Welt_00_Ability.json, MAvatar_Advanced_Welt_00_Weightless (AllDamageTypeResistance) ; AvatarEnhancedRank 1100404 [0,3]",
       "params": [
         {
           "cle": "e4.chance",
@@ -288,19 +288,20 @@
       "groupe": "Eidolons",
       "titre": "E5 — Pouvoir de la bonté",
       "jeu": "Ultime +2 (15), talent +2 (15).",
-      "sim": "Ultime via nv() ; talent renforcé fixe à 100 %.",
-      "statut": "approche",
-      "note": "Talent renforcé non relevé (110 %).",
-      "source": "texte du jeu"
+      "sim": "Ultime et talent par nv() (niveau du compte + eidolon) : talent renforcé 100 % au niv. 10, 110 % au niv. 12.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : weltTalent lit nv(a, 1, \"Talent\"), la remarque « fixe à 100 % » était périmée.",
+      "source": "AvatarSkillConfig 1100403, 1100404 ; battle.js weltTalent"
     },
     {
       "cle": "e6",
       "groupe": "Eidolons",
       "titre": "E6 — Perspective de gloire",
-      "jeu": "Compétence : 1 frappe de plus sur un ennemi au hasard.",
-      "sim": "n = 6 frappes.",
+      "jeu": "Version renforcée : quand la compétence ou l'ultime attaque une cible ralentie, CRIT +30 % et DGT CRIT +60 %. (Version d'origine : 1 frappe de plus à la compétence.)",
+      "sim": "hit0 : CRIT +30 % et DGT CRIT +60 % cible par cible, si elle porte un ralentissement. Version d'origine : 6e frappe.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "Avatar_Advanced_Welt_00_Ability.json, MAvatar_Welt_00_Rank06_SlowCrit (OnBeforeHit) ; AvatarEnhancedRank 1100406 [0,3, 0,6]",
+      "note": "Corrigé le 2026-12-24 : la version renforcée utilisait l'effet d'origine."
     },
     {
       "cle": "energie",

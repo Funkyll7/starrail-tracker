@@ -2,7 +2,7 @@
   "id": "1308",
   "nom": "Achéron",
   "cleSim": "acheron",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "DPS de la Nihilité (foudre) sans énergie : 9 points de Rêve flétri pour un ultime de 3 Lames de pluie et de la Vengeance du Styx. Corrigé le 2026-12-14 : trace Abîme compte tout perso de la Nihilité, E4 profite à tous les alliés, RÉS −20 % limitée à l'ultime, ultime lancé dès 9 Rêves à tout moment. Restent : suivi des cumuls d'Étreinte écarlate, Chemin de la réalisation, robustesse des DGT de zone.",
   "capacites": [
     {
@@ -27,10 +27,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Éclair multiple",
       "jeu": "Gagne 1 point de Rêve flétri, applique 1 cumul d'Étreinte écarlate à la cible, inflige 160 % de l'ATQ en foudre à la cible (niv. 10/10 ; 200 % au niv. 15) et 60 % aux cibles adjacentes (75 % au niv. 15). Coûte 1 point de compétence. Robustesse : 20 sur la cible, 10 sur les adjacentes.",
-      "sim": "hit(ATQ × nv(1,6, BPSkill), foudre, boss 20, bras gauche et droit 10 avec le rapport 0,6 / 1,6, Abîme), stacks (Rêve) +1.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : Suivi de l'Étreinte écarlate ennemi par ennemi laissé : Étreinte et Rêve montent et descendent ensemble, les Lames retirent 3 + 3 + 3 cumuls à 9 Rêves : écart négligeable (60 % par Lame hors ultime gratuit à moins de 9 cumuls).",
-      "source": "texte du jeu + AvatarSkillConfig 130802",
+      "sim": "hit(ATQ × nv(1,6), foudre, cible robustesse 20, deux adjacents × 0,6 / 1,6 robustesse 10, Abîme), +1 Rêve flétri et +1 Étreinte écarlate sur la cible. Cumuls d'Étreinte suivis ennemi par ennemi (etreintes) : un par point de Rêve gagné sous le maximum ; ceux d'un ennemi parti passent à un autre. Cible de l'auto-combat : 20 par malus (5 au plus) et 200 × cumuls / 9 s'ajoutent aux notes (noteEtreinte).",
+      "statut": "exact",
+      "note": "Vérifié et corrigé le 2026-12-24 : l'Étreinte n'était pas suivie par ennemi.",
+      "source": "Avatar_Acheron_00_Ability.json, Skill02_Phase02, Acheron_AddFlower_Skill, Acheron_LimboTransfer ; Avatar_Acheron_00_ComplexSkillAI.json, Add01_Acheron_CheckBuff ; AvatarSkillConfig 130802",
       "params": [
         {
           "cle": "comp.mult",
@@ -51,10 +51,10 @@
       "groupe": "Compétences",
       "titre": "Ultime — Rêve flétri écarlate",
       "jeu": "Utilisable à 9 points de Rêve flétri. Déclenche 3 fois Lame de pluie puis 1 fois Vengeance du Styx : 372 % de l'ATQ sur la cible et 300 % sur les autres (niv. 10/10 ; E3 : niv. 12). Lame de pluie : 24 % sur la cible, retire jusqu'à 3 cumuls d'Étreinte écarlate, puis 15 % à tous les ennemis, jusqu'à 60 % selon les cumuls retirés. Vengeance du Styx : 120 % à tous, retire tous les cumuls. Étreinte écarlate ne peut pas être posée pendant l'ultime. Robustesse retirée sans tenir compte des faiblesses ; chaque Lame : 5 (affichage de zone 5 en plus : non trouvé en détail), Vengeance : 5 ; total 20 sur la cible.",
-      "sim": "achUlt : 3 × [hit(24 % ATQ, cible) + hit(60 % ATQ, tous)] puis hit(120 % ATQ, tous) ; Abîme, ignore_weak. Rêve remis à 0 ; buffs.ult supprimé à la fin de l'ultime. ultsPrets() lance l'ultime dès 9 Rêves (hors tour ennemi).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : ultime hors de son tour ; RÉS −20 % seulement pendant l'ultime. Reste : hypothèse haute de 60 % à chaque Lame.",
-      "source": "texte du jeu + AvatarSkillConfig 130803 / 130814-130817",
+      "sim": "achUlt : 3 × [24 % ATQ sur l'ennemi qui porte le plus d'Étreinte (robustesse 5), puis, s'il en porte, 3 cumuls au plus retirés et 15 % + 15 % par cumul sur tous (robustesse 5 chacun)], puis 120 % sur tous (robustesse 5) et tous les cumuls retirés ; Abîme, faiblesse ignorée. Une Lame sur une cible sans Étreinte ne frappe pas les autres et ne donne pas Âme de tonnerre.",
+      "statut": "exact",
+      "note": "Vérifié et corrigé le 2026-12-24 : le coup de zone valait toujours 60 % et ne retirait pas de robustesse (le jeu : ShowStanceList 15 / 15 pour chaque Lame).",
+      "source": "Avatar_Acheron_00_Ability.json, Skill31 à Skill34_Phase02, modèles Acheron_TiggerFlower et Acheron_HitFlower ; IA : Add01_Acheron_CheckFlowers ; AvatarSkillConfig 130814-130817",
       "params": [
         {
           "cle": "ult.mult",
@@ -81,20 +81,20 @@
       "groupe": "Compétences",
       "titre": "Talent — Pluie de feuillages rouges",
       "jeu": "Ultime à 9 points de Rêve flétri. Pendant l'ultime : robustesse réduite quelles que soient les faiblesses et RÉS de type des ennemis −20 % (niv. 10/10 ; 25 % au niv. 15) jusqu'à la fin de l'ultime. Quand une unité applique un malus avec une capacité, Achéron gagne 1 Rêve flétri et applique 1 Étreinte écarlate (1 fois par capacité). Les cumuls d'un ennemi parti ou vaincu passent à l'ennemi qui en a le plus.",
-      "sim": "PÉN de RÉS +nv(20 %) pendant l'ultime (buffs.ult, supprimé juste après) ; avec E6 aussi sur normale/compétence (commeUlt). +1 Rêve par capacité de malus des alliés (liste codée) + forfait 0,5.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : baisse de RÉS limitée à l'ultime. Reste : liste de malus codée à la main.",
-      "source": "texte du jeu + AvatarSkillConfig 130804"
+      "sim": "RÉS −nv(20 %) pendant l'ultime seulement. +1 Rêve flétri et +1 Étreinte par capacité qui pose un malus sur un ennemi, quel que soit l'auteur (reveAcheron, appelée par chaque pose de malus et une fois par capacité), jamais pendant son ultime. L'Étreinte va à une cible de la capacité : le plus de cumuls, puis le rang, puis le nombre de malus.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : le forfait de 0,5 cité par l'ancienne fiche n'existe plus ; l'Étreinte est suivie par ennemi.",
+      "source": "Avatar_Acheron_00_Ability.json, MAvatar_Acheron_00_PassiveUltra (OnListenModifierOnStack), _OnListenDeBuffAdd, _RuondDeBuffCD, alias AcheronPassiveSkillTarget"
     },
     {
       "cle": "technique",
       "groupe": "Compétences",
       "titre": "Technique — Chemin de la réalisation",
       "jeu": "Engage le combat. Inflige 200 % de l'ATQ en foudre à tous les ennemis en réduisant la robustesse sans tenir compte des faiblesses (rupture de foudre si brisé). Au début de chaque vague : Chemin de la réalisation, qui donne après l'ultime +1 Rêve flétri et +1 Étreinte écarlate.",
-      "sim": "Table des techniques : techDgt 200 % ATQ foudre, tous les ennemis, ignore_weak, +1 Rêve ; u.chemin = true → après chaque ultime +1 Rêve (Chemin de la réalisation).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : +1 Rêve flétri après l'ultime (achUlt) si la technique a été lancée. Reste : l'Étreinte écarlate associée n'est pas suivie. Vérifié le 2026-12-24 (1.173.0) : la technique est rejouée au début de chaque vague, comme le modificateur du jeu (OnEnterBattle).",
-      "source": "texte du jeu",
+      "sim": "200 % ATQ foudre sur tous, faiblesse ignorée, rejouée à chaque vague ; +1 cumul de Chemin de la réalisation par vague (3 au plus), rendu après l'ultime en autant de Rêve flétri et d'Étreinte écarlate.",
+      "statut": "exact",
+      "note": "Vérifié et corrigé le 2026-12-24 : l'Étreinte associée est maintenant posée.",
+      "source": "Avatar_Acheron_00_Ability.json, SkillMazeInLevel, MAvatar_Acheron_00_UltraSkillSpareCount(_PointB1)",
       "params": [
         {
           "cle": "technique.mult",
@@ -176,10 +176,10 @@
       "groupe": "Eidolons",
       "titre": "E1 — Révélation des sommets silencieux",
       "jeu": "CRIT +18 % contre les ennemis affectés par des malus.",
-      "sim": "hit() l. 804 : cr + 0,18 pour Achéron, en permanence.",
-      "statut": "approche",
-      "note": "Suppose le boss toujours sous malus (Étreinte écarlate), sans test réel.",
-      "source": "texte du jeu"
+      "sim": "hit0 : CRIT +18 % cible par cible, seulement si elle porte un malus. L'Étreinte écarlate n'en est pas un (« Other ») ; la RÉS −20 % de l'ultime et l'E4 en sont.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le bonus était permanent.",
+      "source": "Avatar_Acheron_00_Ability.json, MAvatar_Acheron_00_Rank01_Listen (OnBeforeHitAll, SetDynamicValueByStatusCount) ; AvatarStatusConfig 10013081 (Other), 10013082 (Debuff)"
     },
     {
       "cle": "e2",
@@ -233,10 +233,10 @@
       "groupe": "Eidolons",
       "titre": "Eidolon d'affinité — Regard omniscient",
       "jeu": "Après qu'un coéquipier a attaqué une cible avec Étreinte écarlate : ATQ de suivi de 300 % de l'ATQ sur tous les ennemis puis 6 frappes de 80 % sur ennemis aléatoires, +1 Rêve et +1 Étreinte ; comptée comme DGT d'ultime ; Abîme s'applique ; 1 fois par tour.",
-      "sim": "acheronEx() : 300 % AOE(10) puis 6 × 80 %, kind ult, ×Abîme, +1 Rêve, 1 fois par tour (compteur remis à zéro à son tour).",
-      "statut": "approche",
-      "note": "Vérifié le 2026-12-23 (Avatar_Acheron_00_Ability.json, ExRank01) : robustesse 30 par ennemi (10 dans le moteur), traité comme un ultime, 6 frappes, compteur remis à zéro au début de son tour. Reste approché : l'Étreinte écarlate n'est pas suivie ennemi par ennemi (supposée présente tant que le Rêve est > 0).",
-      "source": "ex-eidolons.json ; battle.js l. 3322"
+      "sim": "acheronEx() : après l'attaque d'un coéquipier sur une cible sous Étreinte écarlate, 300 % ATQ sur tous (robustesse 10) puis 6 × 80 % au hasard, traités comme un ultime, × Abîme, +1 Rêve et +1 Étreinte ; 1 fois par tour, compteur remis à zéro au début de son tour.",
+      "statut": "exact",
+      "note": "Vérifié et corrigé le 2026-12-24 : la condition regarde l'Étreinte de chaque cible touchée, plus seulement les Rêves d'Achéron.",
+      "source": "Avatar_Acheron_00_Ability.json, MAvatar_Acheron_00_ExRank01_Listener, ExRank01_Insert_Phase02 ; AvatarExRankConfig 130801"
     },
     {
       "cle": "energie",

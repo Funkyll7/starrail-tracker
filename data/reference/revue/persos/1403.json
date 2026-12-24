@@ -2,7 +2,7 @@
   "id": "1403",
   "nom": "Tribbie",
   "cleSim": "tribbie",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Soutien quantique : PÉN de RÉS d'équipe (compétence), zone de vulnérabilité et de DGT additionnels (ultime), ATQ de suivi quand un allié lance son ultime. Corrigé le 2026-12-14 : énergie +5 de l'ATQ de suivi, ATQ de suivi déclenchée par tous les ultimes alliés (appel dans mom()), PÉN 24 % relevée avec le niveau partout. Restent approchés : DGT additionnels de la zone en formule simplifiée, E1 appliquée à toute l'attaque, A4 sans PV actuels.",
   "capacites": [
     {
@@ -10,10 +10,10 @@
       "groupe": "Compétences",
       "titre": "ATQ normale — Fusée des étoiles",
       "jeu": "DGT quantiques = 30 % des PV max de Tribbie sur la cible, 15 % sur les adjacents (niveau 6/6). Énergie +20, robustesse 10 sur la cible et 5 sur les adjacents, +1 point de compétence.",
-      "sim": "KITS.tribbie.turn : hit(PV max × 0,3, cible R ou boss robustesse 10, deux autres emplacements à ×0,5 robustesse 5), gagnePC(), gain(20).",
-      "statut": "approche",
-      "note": "Toujours 2 adjacents (un ennemi au bord n'en a qu'un). Jouée seulement quand la compétence n'est pas nécessaire.",
-      "source": "texte du jeu + AvatarSkillConfig 140301",
+      "sim": "KITS.tribbie.turn : hit(PV max × 0,3, cible robustesse 10, voisins réels × 0,5 robustesse 5), +1 point de compétence, +20 énergie. En rencontre, un ennemi au bord n'a qu'un voisin.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : les voisins sont ceux de la rencontre, l'ancienne remarque ne valait que pour le mode boss.",
+      "source": "Avatar_Tribbie_00_Ability.json, Skill01_Phase02 (AbilityTargetAdjoinEntity) ; AvatarSkillConfig 140301 [0,3, 0,15]",
       "params": [
         {
           "cle": "atq.mult",
@@ -70,10 +70,10 @@
       "groupe": "Compétences",
       "titre": "Ultime — Ça va déménager",
       "jeu": "Active une zone (2 tours, −1 au début de chaque tour de Tribbie) et inflige 30 % des PV max à tous les ennemis. Dans la zone, les ennemis subissent +30 % de DGT. Quand un allié attaque, la cible la plus riche en PV parmi les cibles touchées subit des DGT additionnels quantiques de 12 % des PV max de Tribbie par cible touchée. Coût 120, +5 énergie, robustesse 20.",
-      "sim": "tribbieUlt : g.zone = 2, trace A4 (PV max et PV actuels), hit(PV max × 0,3, AOE 20), E6, mom(). hit() : DGT additionnels = fois × cibles × PV max × 12 % × (1 + CRIT espéré × DGT CRIT) × (1 + DGT de Tribbie) × DÉF × RÉS quantique et PÉN d'équipe × vulnérabilité × multiplicateur du boss (Rupture / faiblesses / Rêve de mort). Mode rencontre (1.140.0) : une instance par cible touchée, toutes sur la cible touchée en vie qui a le plus de PV (MAvatar_Tribbie_00_SKL03_Buff_Buff, OnAfterAttack).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : formule des DGT additionnels de la zone alignée sur la boucle principale (au lieu de la constante 1,1 et du seul facteur de Rupture). 1.166.0 (vrais modes) : coup complet de Tribbie, CRIT tirée à chaque instance, Agneau égaré et bonus de l'équipe compris ; ultime 29 107 dans la vidéo. 1.155.0 : la zone réagit aussi aux attaques de Tribbie (aura sur AllTeamMember) ; durée décomptée au début de son tour.",
-      "source": "texte du jeu + AvatarSkillConfig 140303",
+      "sim": "tribbieUlt : zone de 2 tours décomptée au début de son tour, trace A4, 30 % des PV max sur tous (robustesse 20). Après chaque attaque d'un allié : une instance quantique de 12 % des PV max par cible touchée, toutes sur la cible touchée la plus riche en PV, CRIT tirée à chaque instance.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 dans les fichiers, et recoupé avec la vidéo du 2026-12-23 (1 091 par instance).",
+      "source": "Avatar_Tribbie_00_Ability.json, MAvatar_Tribbie_00_SKL03_Buff (ModifierPhase1End) et _SKL03_Buff_Buff (OnAfterAttack) ; AvatarSkillConfig 140303",
       "params": [
         {
           "cle": "ult.mult",
@@ -186,11 +186,11 @@
       "cle": "e2",
       "groupe": "Eidolons",
       "titre": "E2 — Guide d'exploration des rêves",
-      "jeu": "DGT additionnels de la zone à 120 % des DGT initiaux, +1 instance.",
-      "sim": "fois = 2 × 1,2.",
-      "statut": "approche",
-      "note": "Lecture « 120 % » = ×1,2 par instance, 2 instances.",
-      "source": "texte du jeu"
+      "jeu": "DGT additionnels de la zone à 120 % des DGT initiaux, et 1 instance de plus par attaque.",
+      "sim": "(cibles touchées + 1) instances à 120 %.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le nombre d'instances était doublé (2 par cible) ; le jeu ajoute 1 au total de l'attaque (MDF_Count + Rank02[1]). Avec 1 cible : 2 instances, sans changement ; avec 5 cibles : 6 au lieu de 10.",
+      "source": "Avatar_Tribbie_00_Ability.json, MAvatar_Tribbie_00_SKL03_Buff_Buff (OnAfterAttack) ; AvatarRankConfig 140302 [1,2, 1]"
     },
     {
       "cle": "e3",

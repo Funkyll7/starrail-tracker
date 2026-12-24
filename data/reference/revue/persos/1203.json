@@ -2,7 +2,7 @@
   "id": "1203",
   "nom": "Luocha",
   "cleSim": "luocha",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Soigneur imaginaire : compétence de soin + Fleur de l'abîme, zone qui soigne à chaque attaque alliée, ultime offensif. Corrigé le 2026-12-14 : le soin « Sanctifié » n'est plus doublé ni appliqué sans la trace. Restent : compétence manuelle bridée à 1 tour sur 2, durée de zone à confirmer en jeu, soin automatique sans E2 ni dissipation.",
   "capacites": [
     {
@@ -33,10 +33,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Prière de la Fleur de l'abîme",
       "jeu": "Soigne une cible alliée de 60 % de l'ATQ de Luocha + 800 et donne 1 cumul de Fleur de l'abîme à Luocha. Quand un allié passe à 50 % de PV ou moins, l'effet se déclenche tout seul (sans point de compétence), à nouveau possible après 2 tours. Énergie +30, coûte 1 point de compétence.",
-      "sim": "turn : si l'allié le plus bas < 50 % PV (ou surplus) et PC dispo : depensePC(), luoSoin() (soin, E2, A2, cumul de Fleur), +30 énergie, sans recharge manuelle. Soin automatique : lose() → luoSoin() (même effet, recharge cdAuto = 2).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : luoSoin() factorisée (E2 ×1,3 / bouclier, A2 dissipation, cible visée pour Phainon) utilisée par la compétence manuelle et le soin automatique ; recharge cd_skill manuelle supprimée (seul le déclenchement automatique a 2 tours de recharge). Reste : énergie du soin automatique (non confirmée) et choix du moment (politique). 1.157.0 : le soin automatique rend aussi 30 énergie (ModifySPNew dans Skill02_Phase02 ; Prydwen) et vise l'allié au plus bas % de PV, Mem compris.",
-      "source": "texte du jeu + AvatarSkillConfig 120302",
+      "sim": "Soin 60 % ATQ + 800, +1 Fleur, +30 énergie. Automatique à 50 % de PV ou moins, sans PC, avec le même effet et la même énergie ; recharge 2 tours.",
+      "statut": "exact",
+      "note": "Vérifié dans les fichiers du jeu le 2026-12-24.",
+      "source": "Avatar_Luocha_00_Skill02_Phase02, lancée aussi par Skill02_InsertAbility",
       "params": [
         {
           "cle": "comp.mult",
@@ -81,10 +81,10 @@
       "groupe": "Compétences",
       "titre": "Talent — Cycle de la vie",
       "jeu": "À 2 cumuls de Fleur de l'abîme, ils sont tous consommés et Luocha déploie une zone de 2 tours. Quand un allié attaque un ennemi dans la zone, il récupère 18 % de l'ATQ de Luocha + 240 PV. La zone disparaît si Luocha tombe.",
-      "sim": "luoFleur() : aucun cumul tant que la zone est là ; à 2 cumuls, zone de 2 tours (le tour en cours de Luocha ne compte pas). hit() : soin de l'attaquant lui-même (Mem compris) à chaque attaque alliée.",
-      "statut": "approche",
-      "note": "1.157.0 : pas de cumul zone active (Skill02/Skill03_Phase02, ByIsContainModifier HealHPArea) ; durée 2 (SkillP01[2]), sans LifeStepMoment donc décomptée en fin de tour. Reste à confirmer en jeu : le tour où la zone est posée ne compte pas.",
-      "source": "texte du jeu + AvatarSkillConfig 120304",
+      "sim": "luoFleur() : aucun cumul tant que la zone est là ; à 2 cumuls, zone de 2 tours, décomptée à la fin des tours de Luocha (le tour où il la pose ne compte pas) ; soin de l'attaquant à chaque attaque alliée, traces A4 comprises.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : la zone n'a pas de LifeStepMoment, donc fin de tour, et un effet posé pendant son propre tour n'est pas décompté ce tour-là (règle générale du moteur du jeu).",
+      "source": "Avatar_Luocha_00_Ability.json, PassiveSkill01, MAvatar_Luocha_00_Passive01_HealHPArea et _HealHP (OnAfterAttack)",
       "params": [
         {
           "cle": "talent.mult",
@@ -111,10 +111,10 @@
       "groupe": "Compétences",
       "titre": "Technique — Miséricorde d'un fou",
       "jeu": "Déclenche l'effet du talent (zone) au début du combat suivant.",
-      "sim": "TECHNIQUES.luocha : buffs.field = 2 au début du combat.",
-      "statut": "approche",
-      "note": "Durée de zone : même remarque que le talent.",
-      "source": "texte du jeu"
+      "sim": "Zone de 2 tours au début du combat, première vague seulement.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : la technique pose 2 cumuls de Fleur, ce qui déploie la zone aussitôt.",
+      "source": "Avatar_Luocha_00_Ability.json, SkillMaze_Luocha_Modifier (OnEnterBattle, CompareWaveCount 1)"
     },
     {
       "cle": "a2",
@@ -182,10 +182,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Cadeau de pureté",
       "jeu": "Soins +30 % si la cible a moins de 50 % de PV ; sinon bouclier de 18 % de l'ATQ + 240 pendant 2 tours.",
-      "sim": "turn : soin × 1,3 si < 50 % ; sinon shield = max(shield, ATQ × 0,18 + 240). Durée du bouclier non limitée à 2 tours.",
-      "statut": "approche",
-      "note": "Bouclier sans expiration à 2 tours ; absent du soin automatique.",
-      "source": "texte du jeu"
+      "sim": "luoSoin (compétence et soin automatique) : soin ×1,3 si la cible est à moins de 50 % de PV ; sinon bouclier de 18 % de l'ATQ + 240, retiré après 2 tours de la cible.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le bouclier n'expirait jamais.",
+      "source": "Avatar_Luocha_00_Ability.json, Skill02_Phase02, MAvatar_Luocha_00_Skill02_Shield ; AvatarRankConfig 120302 [0,3, 0,18, 240, 2]"
     },
     {
       "cle": "e3",
@@ -219,10 +219,10 @@
       "groupe": "Eidolons",
       "titre": "E6 — Retour à la poussière",
       "jeu": "100 % de chances fixes : toutes les RÉS des ennemis −20 % pendant 2 tours, à l'ultime.",
-      "sim": "g.luoE6 = 2 ; penEquipe() +0,2 ; −1 à chaque tour de Luocha.",
-      "statut": "approche",
-      "note": "Durée comptée en tours de Luocha ; le jeu compte les tours des ennemis.",
-      "source": "texte du jeu"
+      "sim": "À l'ultime, toutes les RÉS −20 % sur chaque ennemi, 2 tours de cet ennemi (malus luoE6, un par ennemi).",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : en rencontre la durée est bien comptée en tours de l'ennemi ; l'ancienne remarque ne valait que pour le mode boss.",
+      "source": "Avatar_Luocha_00_Ability.json, MAvatar_Luocha_00_Rank06_AllDamageTypeResistance ; AvatarRankConfig 120306 [1, 0,2, 2]"
     },
     {
       "cle": "ex",

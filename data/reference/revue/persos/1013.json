@@ -2,7 +2,7 @@
   "id": "1013",
   "nom": "Herta",
   "cleSim": "herta",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Érudition de glace (4 étoiles) : attaques de zone, plus fortes sur un ennemi en bonne santé, et ATQ de suivi quand un ennemi passe sous 50 % de PV. Le simulateur couvre tout le kit. Seule approximation de fond : le suivi part une fois par phase du boss (le jeu : une fois par ennemi), et il ne rend pas l'énergie du jeu (à vérifier).",
   "capacites": [
     {
@@ -103,10 +103,10 @@
       "groupe": "Compétences",
       "titre": "Talent — La chance a tourné !",
       "jeu": "Quand l'attaque d'un allié fait passer les PV d'un ennemi à 50 % ou moins : ATQ de suivi de 40 % de l'ATQ de Herta sur tous les ennemis. Robustesse 5 par ennemi, énergie +5 (SPBase 5).",
-      "sim": "battle.js hertaTalent (appelée à chaque attaque alliée, l.~1370) : si les PV du boss ≤ 50 % et pas encore fait dans cette phase : nv(h, 0.4, « Talent ») × ATQ sur AOE(5).",
-      "statut": "approche",
-      "note": "Une seule fois par phase du boss (le jeu : une fois par ennemi qui franchit 50 %). Pas d'énergie pour le suivi (SPBase 5 : peut être par coup ou par action, total en jeu non vérifié).",
-      "source": "texte du jeu + AvatarSkillConfig 101304",
+      "sim": "Chaque ennemi qui passe à 50 % de PV ou moins sous l'attaque d'un allié déclenche un suivi sur tous les ennemis ; +5 énergie par suivi.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : un seul suivi partait quand plusieurs ennemis passaient le seuil ensemble.",
+      "source": "Avatar_Herta_00_Ability.json, PassiveSkill01",
       "params": [
         {
           "cle": "talent.mult",

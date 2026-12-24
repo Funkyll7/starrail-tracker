@@ -30,10 +30,10 @@
    "groupe": "Coups",
    "titre": "Morsure",
    "jeu": "« Morsure » — Inflige des DGT physiques à une cible unique. Si cette unité est dans l'état Folie lunaire, attaque la cible et restaure les PV de cette unité. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [2,8] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 1/1). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,8 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « Si cette unité est dans l'état Folie lunaire, attaque la cible et restaure les PV de cette unité »"
+   "sim": "DGT : ATQ de l'ennemi × 2,8, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-203202002",

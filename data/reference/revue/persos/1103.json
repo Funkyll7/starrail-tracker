@@ -2,7 +2,7 @@
   "id": "1103",
   "nom": "Serval",
   "cleSim": "serval",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Serval (Érudition, foudre) est une DPS de zone qui pose Stupéfaction (DGT sur la durée) et déclenche un DGT additionnel sur chaque ennemi stupéfié après ses attaques. Le simulateur modélise bien la compétence, l'ultime, le talent et les eidolons. Écarts mineurs : E6 ne s'applique pas aux DGT de la Stupéfaction ni à l'écho d'E1, la technique pose une Stupéfaction à part, et la trace A2 s'applique aux adjacents.",
   "capacites": [
     {
@@ -195,10 +195,10 @@
       "groupe": "Eidolons",
       "titre": "E1 — Écho",
       "jeu": "L'ATQ normale inflige 60 % de ses DGT à un ennemi adjacent aléatoire de la cible.",
-      "sim": "Branche ATQ normale : coup supplémentaire nv(a, 1, \"Normal\") × 0,6 sur L ou R, kind other, robustesse 0.",
-      "statut": "approche",
-      "note": "Le coup d'écho ne reçoit pas le +30 % DGT d'E6 et sa robustesse (0) n'est pas vérifiée.",
-      "source": "texte du jeu",
+      "sim": "L'ATQ normale touche aussi un ennemi adjacent au hasard : 60 % des DGT, robustesse 10.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 (robustesse et choix d'un adjacent réel).",
+      "source": "Avatar_Serval_00_Ability.json, Rank01",
       "params": [
         {
           "cle": "e1.valeur",

@@ -2,7 +2,7 @@
   "id": "1502",
   "nom": "Yao Guang",
   "cleSim": "yaoguang",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Soutien de l'Allégresse (Elation, physique) : zone qui augmente l'Allégresse de l'équipe, Panache pour Aha, Belle aubaine (comidégâts après chaque attaque alliée sous Banger absolu) et comicompétence. Le moteur est complet ; l'écart principal est que la comicompétence utilise les multiplicateurs du niveau 1 (50% et 5 x 10%) au lieu du niveau 10 (100% et 5 x 20%).",
   "capacites": [
     {
@@ -216,10 +216,10 @@
       "groupe": "Traces",
       "titre": "Facettes de l'Allégresse — Télépathie",
       "jeu": "En Ascension de l'Allégresse : Belle aubaine +40% de sa valeur ; après l'ultime : +30 énergie et +10 Béatitude.",
-      "sim": "innees(s) : Belle aubaine x1,4 ; ygUlt : +30 énergie, +10 Panache/Béatitude.",
-      "statut": "approche",
-      "note": "Prydwen cite +12 énergie au lieu de 30 (texte FR : 30, retenu).",
-      "source": "texte du jeu",
+      "sim": "Belle aubaine ×1,4 pendant l'Ascension ; après l'ultime, +30 énergie (fixe) et +10 Béatitude.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : 30 est la valeur du fichier au niveau 2 de la Trace innée.",
+      "source": "AvatarSkillConfig 150229 niv. 2 [0,4, 30, 0, 10] ; Avatar_YaoGuang_00_Ability.json (ModifySPNew FixedAddValue SkillAha[1])",
       "params": [
         {
           "cle": "ascension.energie",
@@ -274,10 +274,10 @@
       "groupe": "Eidolons",
       "titre": "E3 — Le cosmos reflété dans les signes",
       "jeu": "Compétence +2 (max 15), ATQ normale +1 (max 10), comicompétence +1 (max 15).",
-      "sim": "nv() pour ATQ normale / talent ; comicompétence via rapportComi.",
-      "statut": "approche",
-      "note": "Voir l'écart de base de la comicompétence.",
-      "source": "texte du jeu"
+      "sim": "ATQ normale et compétence par nv(), comicompétence par rapportNiveau (niveau du compte + eidolon).",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : comicompétence 100 % au niv. 10, 110 % au niv. 12.",
+      "source": "AvatarSkillConfig 150220 niv. 10 [1, 1, 0,16, 3, 5, 0,2] et niv. 12 [1, 1,1, …, 0,22]"
     },
     {
       "cle": "e4",

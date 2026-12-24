@@ -2,7 +2,7 @@
   "id": "8003",
   "nom": "Pionnier·ère Préservation",
   "cleSim": "mcpreserv",
-  "maj": "2026-12-15",
+  "maj": "2026-12-24",
   "resume": "Tank de feu : accumule de la Volonté du magma en encaissant, ATQ renforcée sur DÉF, boucliers pour toute l'équipe. Corrigé : A6 (ATQ +15 %) et E6 (DÉF +10 % par cumul) étaient absents.",
   "capacites": [
     {
@@ -81,10 +81,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Ambre incandescent",
       "jeu": "Réduction de DGT +50 %, +1 Volonté du magma, provoque tous les ennemis 1 tour (100 % de chance). A2 : DGT subis de tous −15 % 1 tour. Énergie +30.",
-      "sim": "Utilisée si un PC est disponible et PV < 70 % : −1 PC, magma +1, aggro ×1000, DGT subis ×0,5 (2 tours), mcpReduc 2 (A2) ; énergie +30.",
+      "sim": "Si un PC est disponible et que ses PV sont sous 70 % : +1 magma, provocation, DGT subis −50 % ; A2 : −15 % pour chaque allié pendant 1 tour du porteur. Énergie +30.",
       "statut": "approche",
-      "note": "Le moment d'utilisation (PV < 70 %) est une heuristique du simulateur.",
-      "source": "AvatarSkillConfig 800402",
+      "note": "A2 corrigée le 2026-12-24 (décomptée par attaque ennemie, pas par tour du porteur). Reste jaune : moment d'utilisation choisi par le simulateur.",
+      "source": "Avatar_PlayerBoy_10_Skill02_Phase02",
       "params": [
         {
           "cle": "comp.valeur",
@@ -141,10 +141,10 @@
       "groupe": "Compétences",
       "titre": "Talent — Trésor des Architectes",
       "jeu": "+1 Volonté du magma à chaque coup reçu (8 max). À ≥ 4 : ATQ normale renforcée. ATQ normale / compétence / ultime : bouclier de 6 % de la DÉF + 80 à tous les alliés (2 tours).",
-      "sim": "lose() : magma +1 ; mcpBouclier : bouclier (DÉF × 0,06 + 80) à tous, cumulable jusqu'à 3 fois.",
-      "statut": "approche",
-      "note": "Durée du bouclier (2 tours) et plafond cumulé (3×) simplifiés : le bouclier n'expire pas par durée dans le simulateur.",
-      "source": "AvatarSkillConfig 800404",
+      "sim": "+1 Volonté du magma par attaque reçue (8 au plus). Bouclier 6 % DÉF + 80 à tous, 2 tours de chaque porteur, remplacé et jamais cumulé.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le bouclier n'expirait pas et se cumulait jusqu'à 3 fois.",
+      "source": "Avatar_PlayerBoy_10 : MWAvatar_PlayerBoy_10_Shield (LifeTime 2, Stacking Replace)",
       "params": [
         {
           "cle": "talent.mult",

@@ -2,7 +2,7 @@
   "id": "1108",
   "nom": "Sampo",
   "cleSim": "sampo",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Sous-DPS vent (Nihilité) à dégâts sur la durée : Faille du vent (5 cumuls, 52% de l'ATQ par cumul), compétence rebondissante, ultime qui augmente les DoT subis. Le simulateur code bien les valeurs. Écarts : énergie de la compétence (+30 au lieu de +6), E2 absent, E4 appliqué une seule fois, vulnérabilité d'ultime non liée au niveau.",
   "capacites": [
     {
@@ -206,10 +206,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Enthousiasme contagieux",
       "jeu": "Vaincre un ennemi sous Faille du vent : 100% de chances de base de poser 1 cumul de Faille à tous les ennemis.",
-      "sim": "Non codé.",
-      "statut": "absent",
-      "note": "Sans effet contre un boss seul ; utile avec adds.",
-      "source": "texte du jeu"
+      "sim": "Un ennemi sous un état de vent est éliminé par l'équipe : 100 % de chances de base de poser 1 cumul de Faille du vent à chacun des autres ennemis.",
+      "statut": "exact",
+      "note": "Codé le 2026-12-24.",
+      "source": "Avatar_Sampo_00_Ability.json, Rank02"
     },
     {
       "cle": "e3",
@@ -243,20 +243,20 @@
       "groupe": "Eidolons",
       "titre": "E5 — TRÈS gros cachet !",
       "jeu": "Ultime +2 (max 15), talent +2 (max 15).",
-      "sim": "nv(1,6, Ultra), nv(0,65 / 0,52, Talent). La vulnérabilité aux DoT de l'ultime reste à 0,3.",
-      "statut": "approche",
+      "sim": "Niveaux d'ultime et de talent +2 lus par nv() pour l'ultime, la vulnérabilité aux DoT et la Faille.",
+      "statut": "exact",
       "note": "0,3 en dur (0,35 au niv. 15).",
-      "source": "texte du jeu"
+      "source": "AvatarRankConfig 110805 ; AvatarSkillConfig 110803 et 110804"
     },
     {
       "cle": "e6",
       "groupe": "Eidolons",
       "titre": "E6 — Envol des dépenses",
       "jeu": "Multiplicateur de Faille du vent +15%.",
-      "sim": "mult par cumul = 0,52 + 0,15.",
-      "statut": "approche",
+      "sim": "Multiplicateur de la Faille du vent +15 points par cumul (52 % → 67 %).",
+      "statut": "exact",
       "note": "Ajouté en points (+15 points) ; une lecture relative donnerait 0,52 x 1,15.",
-      "source": "texte du jeu",
+      "source": "Avatar_Sampo_00_Ability.json, Rank06 (valeur ajoutée au multiplicateur) ; AvatarRankConfig 110806 Param [0,15]",
       "params": [
         {
           "cle": "e6.valeur",

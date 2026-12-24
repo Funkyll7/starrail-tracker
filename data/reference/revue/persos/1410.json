@@ -2,7 +2,7 @@
   "id": "1410",
   "nom": "Hysilens",
   "cleSim": "hysilens",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "DPS de DoT de l'Érudition (physique) : son talent pose des DoT à chaque attaque alliée, sa zone ajoute des DoT physiques et réduit DÉF. Bien modélisée (états, zone, compteur de 8, traces, E1-E6). Points faibles : durée de la vulnérabilité de la compétence, DoT de saignement supposé plafonné, E6 « +20 % » interprété en ×1,2.",
   "capacites": [
     {
@@ -204,10 +204,10 @@
       "groupe": "Eidolons",
       "titre": "E1 — Vous demandez pourquoi mon cœur souffre",
       "jeu": "Tant qu'elle est sur le terrain, les DoT des alliés valent 116 %. Un état supplémentaire (parmi les 4) coexiste avec l'état du talent.",
-      "sim": "dotFrappe : extra_mult 1,16 sur tout DoT ; hysEtats pose une 2e instance du MÊME état (clé « k2 »).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : état supplémentaire exclu de la technique. Reste : E1 DoT alliés ×1,16 inchangé.",
-      "source": "texte du jeu",
+      "sim": "dotFrappe : ×1,16 indépendant sur tout DGT sur la durée d'un allié ; hysEtats pose une 2e instance du même état, au talent comme à la technique, avec 100 % de chances de base chacune.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : la technique pose aussi la 2e instance (RandomDOT_Maze, branche Rank01) ; l'ancienne version l'excluait. Tirage de chances ajouté.",
+      "source": "Avatar_Harscyline_00_Ability.json, MAvatar_Harscyline_00_Rank01_DamageUp, modèles Harscyline_00_RandomDOT_PassiveRandomDOT et _RandomDOT_Maze",
       "params": [
         {
           "cle": "e1.valeur",

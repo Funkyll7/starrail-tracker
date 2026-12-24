@@ -40,10 +40,10 @@
    "groupe": "Coups",
    "titre": "Crachat de sang impur",
    "jeu": "« Crachat de sang impur » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires à une cible désignée et aux cibles adjacentes. Élément : imaginaire. Cible : une cible et ses voisines. Paramètres du jeu : [3, 2.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "attaqueEnnemie : ATQ × 3 (voisins ×2.5) × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-406301003",

@@ -13,7 +13,7 @@
  *   subi   (s, e, coups, total) après une attaque de notre équipe qui l'a touché (coups : { owner, kind, attack… }, total : DGT reçus hors DoT et Rupture)
  * et, pour toute l'équipe ennemie : allieAttaque(s, a, kind, touches) et allieCompetence(s, a).
  */
-import { poserMalusEnnemi, dgtMalus, dfEff, attaqueEnnemie, capEnn, gardienLibre as libre, noterRetard, porteMod, etatDissipe, tuerEnnemis, gainPanache, dgtCamp, explosionFrappe, tourbillonFin, pommyDgt, U } from "./battle.js";
+import { poserMalusEnnemi, phFin, dgtMalus, dfEff, attaqueEnnemie, capEnn, gardienLibre as libre, noterRetard, porteMod, etatDissipe, tuerEnnemis, gainPanache, dgtCamp, explosionFrappe, tourbillonFin, pommyDgt, U, changerVit, tourSupFile } from "./battle.js";
 
 const ia = (e) => e.d.ia;
 /** Capacité insérée : jouée dès que l'action en cours est finie (enc.arrivees). */
@@ -75,6 +75,7 @@ export const PROPRES = {
   get "Monster_XP_Elite01_02_AI.json"() { return DEMON; },
   get "Monster_XP_Elite02_01_AI.json"() { return OMBRE; },
   get "Monster_W2_Beast02_01_AI.json"() { return LIMOGORILLE; },
+  get "Monster_W3_Death_00_AI.json"() { return MORT; },
   get "Monster_W4_Unicorn_00_AI.json"() { return PEGASE; },
   get "Monster_W4_Griffin_00_AI.json"() { return GRIFFON; },
   get "Monster_W3_Dinosaur_01_AI_IF.json"() { return CARAPACE_IF; },
@@ -83,6 +84,8 @@ export const PROPRES = {
   get "Monster_W5_PamPart_00_AI.json"() { return POMMY_ENNEMI; },
   get "Monster_W4_Serpent_00_AI.json"() { return SERPENTES; },
   get "Monster_W4_Serpent_01_AI.json"() { return JUGE; },
+  get "Monster_W4_FireProwler_00_AI_IF.json"() { return VOLEUR_IF; },
+  get "Monster_W4_FireProwler_01_AI_IF.json"() { return RECEPTACLE_IF; },
   get "Monster_W2_Argenti_00_AI.json"() { return ARGENTI; },
   // Rôdeur brûlant : seule la variante 1023011 remet son compteur à 1 à la Rupture (OnBeingBreak).
   "Monster_W1_Mecha04_01_AI.json": {
@@ -289,6 +292,176 @@ const JUGE = {
     differer(s, () => jugeScission(s, e));
   },
 };
+
+/* --- Voleur de flammes de l'apocalypse (Ombre apocalyptique, Monster_W4_FireProwler_00_Ability_IF) --------------------------------------------------
+ * Deux barres de robustesse. Tant qu'il est enchaîné, notre équipe ne peut pas les réduire (IF_LockStance) : chaque Réceptacle éliminé en retire
+ * SkillP01[5]. Une barre vidée, ou 8 débuts de tour passés (LMCountDown), et il se libère (IF_Limit) : ATQ + SkillP01[0], VIT + SkillP01[1], une seule action
+ * par tour, robustesse réductible, SkillP01[2] retiré par Réceptacle éliminé. Il se charge alors (6 cumuls en phase 1, Skill04[0] ensuite) avec quatre
+ * Réceptacles qui agissent ; chacun éliminé retire un cumul puis revient (IF_HPBack) ; à 0 cumul, l'attaque part tout de suite. */
+const VF_LIMITE = "MMonster_W4_FireProwler_00_IF_Limit", VF_BONUS = "MMonster_W4_FireProwler_01_IF_Bonus";
+const vfiInvocs = (s, e, type) => s.enc.champ.filter((x) => x.alive && x.invocateur === e && x.vfi && (!type || x.vfi === type));
+function vfiVide(s, e, l = vfiInvocs(s, e)) { // ForceKill sous IF_DuringSkill : aucune réaction
+  for (const x of l) {
+    x.alive = false; x.hp = 0;
+    for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === x) delete s.dots[k];
+    if (s.enc.cible === x) s.enc.cible = null;
+  }
+  s.enc.champ = s.enc.champ.filter((x) => !l.includes(x));
+}
+function vfiInvoque(s, e, type) {
+  const x = s.enc.invoquerCle((e.d.invocVar || {})[`SummonID_${type}`], e);
+  if (x) { x.vfi = type; x.lie = true; }
+  return x;
+}
+/** IF_Bonus : PV + SkillP03[1], action à SkillP03[0]. */
+function vfiBonus(s, e, x) {
+  const p = cap(s, e, "SkillP03").params;
+  (x.iaMods ||= new Set()).add(VF_BONUS);
+  x.max *= 1 + p[1]; x.hp = x.max;
+  x.av = (p[0] * 10000) / x.spd;
+}
+/** IF_Activated03 : délai SkillP02[1], [3], [5] à tour de rôle, en plus du délai d'arrivée. */
+function vfiReceptacle(s, e, base) {
+  const x = vfiInvoque(s, e, 3), v = e.voleurIF;
+  if (!x) return null;
+  x.av = ((base + cap(s, e, "SkillP02").params[2 * v.rang - 1]) * 10000) / x.spd;
+  v.rang = (v.rang % 3) + 1;
+  return x;
+}
+function vfiCharge(s, e, c, n) {
+  noterRetard(e, c);
+  vfiVide(s, e);
+  const v = e.voleurIF;
+  v.cumuls += n; v.rang = 1; v.bonus = 2; e.omRetire = true;
+  s.say(`${e.nom} : ${c.nom} (${v.cumuls} cumuls)`);
+  const l = [0, 1, 2, 3].map(() => vfiReceptacle(s, e, 1)).filter(Boolean);
+  if (l.length) vfiBonus(s, e, l[Math.floor(s.rand() * l.length)]);
+  return true;
+}
+function vfiEnchaine(e) {
+  const v = e.voleurIF;
+  if (v.limite && v.vit) { changerVit(e, -v.vit); v.vit = 0; }
+  v.limite = false; v.cumuls = 0;
+  otePar(e, VF_LIMITE);
+  e.iaMods.delete(VF_LIMITE);
+  e.omRetire = false;
+}
+const VOLEUR_IF = {
+  debut(s, e) {
+    e.voleurIF = { cumuls: 0, assist: 1, limite: false, rang: 1, bonus: 2 };
+    e.robParInvocation = 0; e.weakControl = true; e.iaMods ||= new Set();
+  },
+  debutTour(s, e) {
+    if (e.broken) return;
+    if (!e.voleurIF.limite) e.weakControl = true; // OnEndBreak
+    const n = e.iaEtat ? e.iaEtat.vars.LMCountDown : (e.iaDepart || {}).LMCountDown;
+    varsIA(e, { LMCountDown: Math.max(0, (n ?? 8) - 1) });
+  },
+  barre(s, e) { // OnBeingStanceCountDown
+    if (e.voleurIF.limite) return;
+    vfiVide(s, e);
+    e.gel = 0; e.av = 0;
+    varsIA(e, { LMCountDown: 0 });
+  },
+  rupture(s, e) { vfiVide(s, e); vfiEnchaine(e); varsIA(e, { LMCountDown: 8, AIFlag: 1 }); },
+  phase(s, e) {
+    vfiVide(s, e); vfiEnchaine(e);
+    e.voleurIF.assist = 1; e.weakControl = true; e.av = 0;
+    varsIA(e, { LMCountDown: 8, AIFlag: 1, Phase_Flag: 2 });
+  },
+  caps: {
+    Skill08(s, e, c) { // PassiveSkillInitiate_LMin_Phase02 : encore une action ce tour
+      const v = e.voleurIF, p = cap(s, e, "SkillP01").params;
+      noterRetard(e, c); vfiVide(s, e);
+      v.limite = true; e.weakControl = false; e.iaMods.add(VF_LIMITE);
+      (e.fx ||= []).push({ mod: VF_LIMITE, prop: "AttackAddedRatio", v: p[0], n: 1, src: e });
+      v.vit = p[1] * e.vitBase; changerVit(e, v.vit);
+      varsIA(e, { AIFlag: 1, SkillFlag: 1 });
+      e.omRetire = false;
+      s.say(`${e.nom} : ${c.nom}`);
+      return true;
+    },
+    Skill01: (s, e, c) => vfiFrappe(s, e, c, 1),
+    Skill02: (s, e, c) => vfiFrappe(s, e, c, 2),
+    Skill03(s, e, c) {
+      noterRetard(e, c);
+      if (e.phase >= 2) e.retardAction = (e.retardAction ?? 1) + c.params[0]; // seulement à la dernière action du tour
+      s.say(`${e.nom} : ${c.nom}`);
+      return true;
+    },
+    Skill06(s, e, c) { // un coup de plus par Réceptacle du type, qui disparaît
+      const v = e.voleurIF, type = v.assist, l = vfiInvocs(s, e).filter((x) => x.vfi === type || (e.phase >= 2 && x.vfi === 3)).slice(0, e.phase >= 2 ? 4 : 2);
+      const cle = type === 1 ? "Skill01" : "Skill02", b = vfiCorr(s, e, cap(s, e, cle)), p = l.length ? cap(s, l[0], cle).params : null;
+      v.assist = 3 - type;
+      noterRetard(e, c);
+      vfiVide(s, e, l);
+      attaqueEnnemie(s, e, { ...b, id: c.id, nom: c.nom, cle: c.cle, retard: c.retard, energie: b.energie * (1 + 0.5 * l.length),
+        params: b.params.map((x, i) => (i < (type === 1 ? 2 : 1) ? x + l.length * (p ? p[i] : 0) : x)) });
+      return true;
+    },
+    Skill031: (s, e, c) => vfiCharge(s, e, c, 6),
+    Skill04: (s, e, c) => vfiCharge(s, e, c, c.params[0]),
+    Skill05(s, e, c) {
+      const v = e.voleurIF, n = Math.min(8, v.cumuls * c.params[0]);
+      vfiVide(s, e); v.cumuls = 0;
+      attaqueEnnemie(s, e, { ...c, params: [n * c.params[1] + c.params[2]] });
+      e.omRetire = false; // OneMorePerTurn rendu
+      return true;
+    },
+    Skill07(s, e, c) {
+      const v = e.voleurIF, n = v.cumuls * c.params[0];
+      v.cumuls = 0;
+      attaqueEnnemie(s, e, { ...c, params: [n * c.params[1] + c.params[2]] });
+      vfiVide(s, e);
+      return true;
+    },
+  },
+};
+const vfiCorr = (s, e, c) => (c.corr ? { ...c, corr: [cap(s, e, "PassiveSkill02").params[e.phase >= 2 ? 1 : 0], ...c.corr.slice(1)] } : c);
+function vfiFrappe(s, e, c, type) {
+  attaqueEnnemie(s, e, vfiCorr(s, e, c));
+  const v = e.iaEtat ? e.iaEtat.vars.AIFlag : 1;
+  if (e.alive && !e.voleurIF.limite && v !== 1 && !vfiInvocs(s, e, type).length) { vfiInvoque(s, e, type); vfiInvoque(s, e, type); }
+  return true;
+}
+const RECEPTACLE_IF = {
+  // IF_SuperArmor : AllDamageReduce PassiveSkill01[2], jamais retiré (à la Rupture du maître, les Réceptacles disparaissent).
+  debut(s, x) { (x.fx ||= []).push({ mod: "MMonster_W4_FireProwler_01_IF_SuperArmor", prop: "AllDamageReduce", v: cap(s, x, "PassiveSkill01").params[2], n: 1, src: x }); },
+  caps: {
+    Skill04(s, x, c) { // Retour aux flammes : il se sacrifie, son maître gagne un cumul, un autre prend sa place
+      const e = x.invocateur;
+      attaqueEnnemie(s, x, c);
+      if (!e || !e.voleurIF || !e.alive || !x.alive) return true;
+      vfiVide(s, e, [x]);
+      if (e.voleurIF.limite) { e.voleurIF.cumuls += 1; vfiRevient(s, e); }
+      return true;
+    },
+  },
+  mort(s, x) {
+    const e = x.invocateur;
+    if (!e || !e.alive || !e.voleurIF || !x.vfi) return;
+    const v = e.voleurIF, p = cap(s, e, "SkillP01").params, bonus = !!(x.iaMods && x.iaMods.has(VF_BONUS)), a = x.tueur;
+    s.enc.champ = s.enc.champ.filter((y) => y !== x);
+    e.hp = Math.max(1, e.hp - cap(s, e, "PassiveSkill01").params[2] * e.max);
+    if (v.limite) {
+      if (v.cumuls > 0) { v.cumuls -= 1; if (!v.cumuls) e.av = 0; }
+      if (x.vfi === 3) vfiRevient(s, e);
+      if (!(bonus && Number(e.d.id) % 10 >= 3)) robMoins(s, e, p[2]); // SkillEX03 (difficulté 3 et 4) : pas pour le bonus
+    } else robMoins(s, e, p[5]);
+    if (bonus && a && a.alive && !a.parti) { // IF_Bonus_InsertAction : DGT + SkillP01[4] (5 cumuls au plus, 1 tour) et une action
+      a.vfDgt = { v: p[4], n: Math.min(5, ((a.buffs.vfDgt || 0) > 0 && a.vfDgt ? a.vfDgt.n : 0) + 1) };
+      a.buffs.vfDgt = s.acteur === a ? 2 : 1;
+      s.say(`${a.name} : action supplémentaire (Réceptacle bonus)`);
+      if (!a.mem) tourSupFile(s, a);
+    }
+  },
+};
+/** SummonMonster DelayRatio 0 ; le bonus revient une fois sur trois (TaskList_…_SummonBounsCheck, SkillP03[2]). */
+function vfiRevient(s, e) {
+  const x = vfiReceptacle(s, e, 0), v = e.voleurIF;
+  if (!x) return;
+  if (v.bonus < cap(s, e, "SkillP03").params[2]) v.bonus += 1; else { vfiBonus(s, e, x); v.bonus = 1; }
+}
 
 /* --- Juge du gouffre des égarés (Ombre apocalyptique, Monster_W4_Serpent_01_Ability_IF) ---------------------------------------------------------------
  * SkillP03, au début du combat et au changement de phase : il quitte le terrain, 5 Mnémesprits arrivent (Phasianus, Canis lupus, Serpentes volans, Canis
@@ -722,7 +895,7 @@ const ARGENTI = {
 };
 
 /** Par compétence plutôt que par fichier d'IA : modèles qui partagent l'IA commune. */
-const PAR_CAPACITE = { 803301007: CHEF, 803201002: AGENT, 803202002: AGENT, 406202002: SANG, 300205003: POUBELLE, 501210004: MAGIQUE, 101203001: SCARABEE, 300203003: CHIEN };
+const PAR_CAPACITE = { 803301007: CHEF, 803201002: AGENT, 803202002: AGENT, 406202002: SANG, 300205003: POUBELLE, 501210004: MAGIQUE, 101203001: SCARABEE, 300203003: CHIEN, get 301203003() { return SEPULCRE; } };
 /** Statues : seulement celles d'Argenti (le Chevalier d'argent a les siennes, chevStatue…). */
 /* --- Maîtresse de la domination (Ombre apocalyptique) et ses élites ------------------------------------------------------------------------------------
  * Monster_W2_Kafka_00_IFEX_Ability, _IF_Ability, _Ability ; Monster_XP_Elite01_00/01_Ability(_IF) ; Monster_W3_Dinosaur_00/01_Ability(_IF).
@@ -1015,6 +1188,116 @@ const OMBRE = {
   rupture(s, e) { if (e.reminisc > 0) { e.reminisc = 0; varsIA(e, { EnergyLayer: 0 }); } e.av += 2500 / e.spd; },
 };
 /**
+ * Projection de la mort (Monster_W3_Death_00_Ability) et ses Sépulcres sinistres (Monster_W3_DeathPart_00_Ability).
+ *   - Crépuscule (Skill04, HuntingMode) : la [PassiveSkill02][0]e ATQ normale, compétence ou ultime de l'équipe déclenche Skill05 sur son auteur ;
+ *     Rupture : état retiré, AIFlag 3 en phase 1, 6 ensuite ;
+ *   - Nuit tombante (Skill06, ChargeShoot) : verrouille les deux premiers personnages qui agissent, frappés par Skill07 (sinon deux au hasard) ;
+ *   - coup fatal : Sommeil mortel (LockTargetHP, Death_Control_Modifier) ; mort réelle avec 5 unités ou plus dans son camp ;
+ *   - Sommeil mortel : hors combat, un Sépulcre par dormeur ; Sépulcre détruit : +Skill05[0] des PV max et +Skill05[1] d'énergie ;
+ *   - Sépulcre : SkillP01[0] barres ; une de moins par attaque reçue, par DGT de Rupture et par DGT continus.
+ */
+const camp37 = (s) => s.enc.champ.filter((x) => x.alive && !x.horsPlace).length;
+function endormir(s, e, a) {
+  a.hp = 1; a.over = 0;
+  a.sepulcre = e; a.parti = true;
+  if (a.khaslana) { phFin(s, a, 0, true); a.hp = 1; a.parti = true; } // la transformation s'arrête, l'équipe revient
+  for (const x of s.extra || []) if (x.owner === a && !x.mem) x.parti = true; // GetBattleEvent : VIT 0
+  s.say(`${a.name} : Sommeil mortel (${e.nom})`);
+  const x = s.enc.invoquerCle((e.d.invocations || [])[0], e);
+  if (x) { x.av = Infinity; x.dormeur = a; x.lie = true; x.barres = cap(s, x, "SkillP01").params[0]; }
+  if (!s.allies.some((y) => y.alive && !y.parti && !y.mem)) { // toutes les cibles endormies ou à terre : défaite
+    for (const y of s.allies) y.alive = false;
+    s.say("Toute l'équipe est en Sommeil mortel : combat perdu");
+  }
+}
+function reveiller(s, a) {
+  const e = a.sepulcre;
+  if (!e) return;
+  a.sepulcre = null; a.parti = false;
+  for (const x of s.extra || []) if (x.owner === a && !x.mem) x.parti = false;
+  if (!a.alive) return;
+  const p = cap(s, e, "Skill05").params;
+  if (a.energy !== null && a.energy !== undefined) a.energy = Math.max(a.energy, Math.min(a.ecost || 100, a.energy + p[1]));
+  s.heal(a, p[0] * a.max);
+  s.say(`${a.name} se réveille`);
+}
+function coupMortel(s, e, a, tue) {
+  if (!a.alive || a.parti) return;
+  if (tue) s.coupFatal(a); else endormir(s, e, a);
+}
+function finCrepuscule(s, e) { e.crepuscule = null; }
+function detruireSepulcres(s, e) {
+  for (const x of s.enc.champ) if (x.alive && x.invocateur === e && x.dormeur) { x.alive = false; x.hp = 0; }
+  for (const a of s.allies) if (a.sepulcre === e) reveiller(s, a);
+}
+const MORT = {
+  caps: {
+    Skill04(s, e, c) { noterRetard(e, c); e.crepuscule = { n: 0 }; s.say(`${e.nom} : ${c.nom}`); return true; },
+    Skill06(s, e, c) {
+      noterRetard(e, c);
+      if (e.phase >= 2) for (const a of s.allies) if (a.alive && !a.mem && a.energy !== null && a.energy !== undefined) a.energy = Math.max(a.energy, a.ecost || 100);
+      e.nuit = { verrous: [], reste: 2 };
+      s.say(`${e.nom} : ${c.nom}`);
+      return true;
+    },
+    Skill07(s, e, c) {
+      noterRetard(e, c);
+      const live = s.cibles().filter((a) => !a.mem && s.allies.includes(a));
+      let l = ((e.nuit && e.nuit.verrous) || []).filter((a) => live.includes(a));
+      if (!l.length) { const r = [...live]; while (r.length && l.length < 2) l.push(r.splice(Math.floor(s.rand() * r.length), 1)[0]); }
+      l.sort((a, b) => live.indexOf(a) - live.indexOf(b));
+      e.nuit = null;
+      if (e.fx) e.fx = e.fx.filter((x) => x.mod !== "Monster_W3_Death_00_AllDamageUp");
+      s.say(`${e.nom} : ${c.nom}`);
+      const n = camp37(s);
+      l.forEach((a, i) => coupMortel(s, e, a, n >= 5 || (n === 4 && i > 0)));
+      return true;
+    },
+  },
+  action(s, e, a) {
+    const n = e.nuit;
+    if (n && !e.broken && n.reste > 0 && !n.verrous.includes(a)) { n.verrous.push(a); n.reste -= 1; }
+    const h = e.crepuscule;
+    if (!h || h.pret || !libre(e)) return;
+    h.n += 1;
+    if (h.n < cap(s, e, "PassiveSkill02").params[0]) return;
+    h.pret = true;
+    differer(s, () => {
+      if (e.crepuscule !== h) return;
+      if (!e.alive || !libre(e)) { h.pret = false; return; }
+      finCrepuscule(s, e);
+      if (e.fx) e.fx = e.fx.filter((x) => x.mod !== "Monster_W3_Death_00_AllDamageUp");
+      s.say(`${e.nom} : ${cap(s, e, "Skill05").nom} (${a.name})`);
+      coupMortel(s, e, a, camp37(s) >= 5);
+    });
+  },
+  rupture(s, e) {
+    if (e.fx) e.fx = e.fx.filter((x) => x.mod !== "Monster_W3_Death_00_AllDamageUp");
+    if (e.crepuscule) { finCrepuscule(s, e); varsIA(e, { AIFlag: e.phase >= 2 ? 6 : 3 }); }
+  },
+  phase(s, e) { finCrepuscule(s, e); e.nuit = null; detruireSepulcres(s, e); },
+  mort(s, e) { detruireSepulcres(s, e); },
+};
+/** Une barre de moins ; la dernière réveille le dormeur. */
+export function barreSepulcre(s, x) {
+  if (!x.alive || !(x.barres > 0)) return;
+  x.barres -= 1;
+  x.barreOk = true;
+  s.enc.blesser(x, x.barres > 0 ? x.max / cap(s, x, "SkillP01").params[0] : x.hp + 1, false, true);
+  x.barreOk = false;
+}
+const SEPULCRE = {
+  subi(s, x) { barreSepulcre(s, x); },
+  dot(s, x) { barreSepulcre(s, x); },
+  rupture(s, x) { barreSepulcre(s, x); },
+  mort(s, x) { const a = x.dormeur; x.dormeur = null; if (a) reveiller(s, a); },
+};
+/** Fin d'une ATQ normale, d'une compétence ou d'un ultime d'un de nos personnages. */
+export function actionAlliee(s, a) {
+  if (!a || a.mem || !s.enc) return;
+  for (const e of s.enc.champ) if (e.alive) { const p = propreDe(e); if (p && p.action) p.action(s, e, a); }
+}
+/**
  * Limogorille de la Troupe Chocmar (Monster_W2_Beast02_01_Ability) : une cible protégée par un bouclier renvoie la boule ; l'attaquant
  * subit alors [1] de ses PV max en DGT de glace et une DÉF −[3] (chance de base [2], [4] tours).
  */
@@ -1134,6 +1417,8 @@ export function rupturePropre(s, e) {
   if (e.couronne) { for (const el of e.couronne.poses) e.faibles.delete(el); e.couronne = null; e.iaMods.delete(COURONNE); }
   if (p && p.rupture) p.rupture(s, e);
 }
+/** Une barre de robustesse vidée avant la dernière (OnBeingStanceCountDown). */
+export function barrePropre(s, e) { const p = propreDe(e); if (p && p.barre) p.barre(s, e); }
 export function phasePropre(s, e) { const p = propreDe(e); if (p && p.phase) p.phase(s, e); }
 export function mortPropre(s, e) {
   const p = propreDe(e);

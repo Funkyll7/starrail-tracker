@@ -2,7 +2,7 @@
   "id": "1412",
   "nom": "Cérydra",
   "cleSim": "cerydra",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Soutien du Vent (5 étoiles, Harmonie) : donne la Décoration militaire à un allié (ATQ +24 % de la sienne, DÉF/PÉN, DGT additionnels) et gagne de la charge pour faire évoluer la Décoration en Noblesse. Le simulateur modélise la Décoration, la charge, le talent, l'ultime et les traces. Écart majeur : le « Coup de main » (compétence jouée deux fois par le décoré sous Noblesse) n'est pas modélisé, et l'E2 / E6 de Cérydra sont incomplets.",
   "capacites": [
     {
@@ -33,10 +33,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Promotion en reine",
       "jeu": "Accorde Décoration militaire à un allié (Cérydra gagne 1 charge, 8 max). À 6 charges la Décoration devient Noblesse (les contrôles sont dissipés) : le porteur gagne DGT CRIT de compétence +72 % et PÉN de RÉS +10 %, et sa compétence sur un ennemi déclenche un Coup de main. Après le Coup de main : −6 charges, retour en Décoration. Énergie +30. Coût 1 PC.",
-      "sim": "battle.js cerComp : s.g.deco = cible, ATQ du décoré +24 % de l'ATQ de Cérydra (g.decoAtk), +1 charge (cerCharge, 8 max, ≥ 6 = g.noblesse), charge remise à 0 si la cible change, +30 énergie. Noblesse : battle.js l.995, la compétence du décoré a DGT CRIT +72 % et PÉN +10 % ; l.1423 −6 charges après cette compétence.",
+      "sim": "cerComp : Décoration, ATQ du décoré +24 % de l'ATQ de Cérydra, +1 charge (8 max), charge à 0 si la cible change, +30 énergie. À 6 charges, Noblesse : DGT CRIT de compétence +72 %, PÉN +10 %, Coup de main (voir cette ligne), puis −6 charges.",
       "statut": "approche",
-      "note": "La Décoration, la charge et la Noblesse sont corrects. Le Coup de main (la compétence du décoré est copiée et jouée deux fois) est absent : une seule frappe par compétence sous Noblesse. Les contrôles dissipés n'existent pas dans le simulateur.",
-      "source": "texte du jeu + AvatarSkillConfig 141202",
+      "note": "Remis en jaune le 2026-12-24 : la levée des contrôles de l'allié visé (DispelStatus, STAT_CTRL) à 6 charges n'est pas codée.",
+      "source": "Avatar_Cerydra_00_Ability.json, Skill02_Others_Phase02 et Template_ReachPromotionRank01",
       "params": [
         {
           "cle": "comp.energie",
@@ -51,10 +51,10 @@
       "groupe": "Particularités",
       "titre": "Coup de main (Noblesse)",
       "jeu": "Sous Noblesse, quand le décoré utilise sa compétence sur un ennemi, il la copie et la lance immédiatement, puis lance la compétence d'origine (« copie et utilise immédiatement la capacité sur le point d'être utilisée, puis utilise la capacité d'origine »). Cérydra ne gagne pas de charge pendant le Coup de main. Source : prydwen.gg/star-rail/characters/cerydra.",
-      "sim": "Phaénon : phCompetence relance la capacité entière (compétence : +2 Flammes ; Fondation : Fléaux restants), Noblesse gardée sur les deux, puis −6 charges. Calamité (vise soi-même) : pas de copie. Autres persos : le premier coup de la compétence est rejoué (cerCopie).",
-      "statut": "approche",
-      "note": "Vérifié le 2026-12-23 (1.170.0) pour Phaénon : MCommon_Windfury, Avatar_Phainon_00_Skill22. Reste : les autres décorés dont la compétence compte plusieurs frappes.",
-      "source": "https://www.prydwen.gg/star-rail/characters/cerydra",
+      "sim": "cerCoupDeMain : toutes les frappes de la compétence du décoré et son énergie sont rejouées une fois, sous Noblesse, sans charge pour Cérydra, puis −6 charges. Phaénon : phCompetence (Fondation et Flammes comprises).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : pour les décorés autres que Phaénon, seule la première frappe était rejouée et la Noblesse tombait avant les suivantes.",
+      "source": "Avatar_Cerydra_00_Ability.json, _Skill02_Target_Lv2 (OnListenModifierRemove, −Skill02[3]) ; MCommon_Windfury (_ReplaySkill)",
       "params": [
         {
           "cle": "coup-de-main.valeur",
@@ -188,10 +188,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Rêves d'un peuple à forger",
       "jeu": "Le décoré inflige 40 % de DGT en plus. Tant qu'un coéquipier est décoré, les DGT de Cérydra augmentent de 160 %.",
-      "sim": "l.998 : le décoré a +0,4 de DGT. Cérydra : dmg_bonus 1,6 sur son ATQ normale et son ultime seulement.",
-      "statut": "approche",
-      "note": "Le +160 % n'est pas appliqué aux DGT additionnels du talent : à vérifier en jeu (le texte parle de « DGT de Cérydra » ; prydwen précise que le DGT additionnel du talent « n'est pas considéré comme une attaque »).",
-      "source": "texte du jeu + prydwen.gg"
+      "sim": "Décoré : DGT +40 %. Cérydra : DGT +160 % sur tous ses DGT tant qu'un coéquipier est décoré, DGT additionnels du talent compris.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le modificateur monte sa statistique de DGT (AllDamageTypeAddedRatio), il vaut donc aussi pour les DGT additionnels, qui en étaient privés.",
+      "source": "Avatar_Cerydra_00_Ability.json, MAvatar_Cerydra_00_Rank02_DamageAddedBuff_Self ; AvatarRankConfig 141202 [0,4, 1,6]"
     },
     {
       "cle": "e3",
@@ -225,10 +225,10 @@
       "groupe": "Eidolons",
       "titre": "E6 — Un voyage nous menant vers les étoiles",
       "jeu": "Le décoré gagne PÉN de RÉS +20 % et le multiplicateur des DGT additionnels du talent augmente de 300 %. Quand un coéquipier est décoré, la PÉN de RÉS de Cérydra augmente de 20 %.",
-      "sim": "hit() : PÉN +20 % du décoré et, pour Cérydra, +20 % quand un coéquipier est décoré (res_pen). Multiplicateur du DGT additionnel +300 % déjà présent.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : PÉN de Cérydra ajoutée.",
-      "source": "texte du jeu"
+      "sim": "PÉN de RÉS +20 % du décoré, et de Cérydra si un coéquipier est décoré ; DGT additionnel du talent 60 % + 300 %.",
+      "statut": "exact",
+      "note": "Vérifié dans les fichiers du jeu le 2026-12-24.",
+      "source": "Avatar_Cerydra_00_Rank06 et MAvatar_Cerydra_00_Rank06_AllDamageTypePenetrate"
     },
     {
       "cle": "energie",

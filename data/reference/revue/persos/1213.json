@@ -2,7 +2,7 @@
   "id": "1213",
   "nom": "Dan Heng • Imbibitor Lunae",
   "cleSim": "dhil",
-  "maj": "2026-12-15",
+  "maj": "2026-12-24",
   "resume": "DPS de l'Imaginaire (Destruction) : l'ATQ normale se renforce jusqu'à 3 niveaux (jusqu'à 7 frappes), Écailles sacrées à la place des PC, Cœur vertueux. Corrigé le 2026-12-15 : le Rugissement dominateur ne touche plus l'ultime, E4 (cumuls conservés), robustesse de l'ultime (20), et l'eidolon d'affinité Ex est codé (ATQ de suivi tous les 5 PC consommés). Restent à confirmer : durée des cumuls de Cœur vertueux après l'attaque Ex, robustesse de cette attaque.",
   "capacites": [
     {
@@ -337,10 +337,10 @@
       "groupe": "Eidolons",
       "titre": "E4 — Bénédiction du zéphyr",
       "jeu": "Le bonus de Rugissement dominateur dure jusqu'à la fin du prochain tour de l'unité.",
-      "sim": "Corrigé : les cumuls du tour précédent (a.rugirPrev) s'ajoutent à ceux du tour courant (4 max) pour Lance divine / Bond fulgurant.",
-      "statut": "approche",
+      "sim": "Les cumuls de Rugissement dominateur restent jusqu'à la fin du tour suivant (4 au plus au total).",
+      "statut": "exact",
       "note": "Corrigé le 2026-12-15 : E4 absent.",
-      "source": "texte du jeu"
+      "source": "Avatar_DanHengIL_00_Ability.json, Skill02_CriticalDamage (LifeTime = SkillRank_Rank04_LifeTime, LifeStepImmediately)"
     },
     {
       "cle": "e5",
@@ -373,10 +373,10 @@
       "groupe": "Eidolons",
       "titre": "Eidolon d'affinité — Coucher de lune en paix",
       "jeu": "Limite d'Écailles sacrées +1. Tous les 5 PC consommés par les alliés : ATQ de suivi, DGT de Dan Heng +240 % pendant 3 tours, puis attaque de 6 frappes de 500 % de l'ATQ sur tous les ennemis (compte comme ATQ normale), +1 Écaille sacrée.",
-      "sim": "Codé le 2026-12-15 : depensePC compte chaque PC consommé (Écailles comprises), tous les 5 la file dhilExFile déclenche dhilExSuivi après l'action en cours : buff +240 % (3 tours), 6 frappes, total 500 % sur la cible et les adjacents, kind « basic », +1 Écaille, plafond d'Écailles 4.",
-      "statut": "approche",
-      "note": "Robustesse de l'attaque (30) supposée ; cumuls de Cœur vertueux remis à 0 après cette attaque ; le +240 % s'applique à toute attaque de Dan Heng pendant 3 tours. À confirmer en jeu.",
-      "source": "data/reference/ex-eidolons.json",
+      "sim": "Tous les 5 PC consommés : DGT +240 % 3 tours, puis 6 frappes qui totalisent 500 % de l'ATQ et 10 de robustesse à tous les ennemis, comptées comme ATQ normale ; +1 Écaille, +5 énergie. Chaque frappe donne aussi Cœur vertueux.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : énergie absente, cumuls de Cœur vertueux effacés.",
+      "source": "Avatar_DanHengIL_00_Ability.json, ExRank01_InsertPhase02 (HitSplitRatio 5 × 0,16 + 0,2 ; StanceValue 30 ; ModifySPNew 5) ; AvatarRankConfig, eidolon d'affinité 121301",
       "params": [
         {
           "cle": "ex.cumuls",

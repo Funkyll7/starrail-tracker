@@ -2,7 +2,7 @@
   "id": "1015",
   "nom": "Archer",
   "cleSim": "archer",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Rôle : attaquant unique quantique qui dépense beaucoup de PC. Le simulateur modélise bien la Connexion de circuits (5 compétences, cumuls), les charges du talent, les traces et tous les eidolons ; le point à vérifier est le coût en PC de la compétence.",
   "capacites": [
     {
@@ -40,10 +40,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Caladbolg II : Épée spirale factice",
       "jeu": "Entre dans l'état Connexion de circuits. Inflige 360 % de l'ATQ en DGT quantiques (niv. 10/10). Dans l'état, la compétence ne termine pas le tour et ses DGT augmentent de 100 % par utilisation précédente (2 cumuls max, 3 en E6). L'état se dissipe après 5 compétences, quand il manque des PC, ou quand une vague est vidée. Robustesse : 20. Énergie : 30 par compétence.",
-      "sim": "battle.js KITS.archer.turn : boucle jusqu'à 5 compétences tant que s.peutPC() ; chaque coup : ATQ × nv(3,6), 20 de robustesse, +30 énergie, cumul de circuit (+nv(1) de DGT par cumul, 2 max, 3 en E6, l. 813-816), E1 si la 3e compétence, E6 ignore 20 % de DÉF. 1 PC dépensé par compétence.",
-      "statut": "approche",
+      "sim": "Coût 2 PC, 5 utilisations de suite au plus, le tour ne s'arrête que quand les PC manquent ; +DGT à chaque répétition.",
+      "statut": "exact",
       "note": "Le coût en PC par compétence est de 1 dans le code (le texte du jeu ne le donne pas ; les guides parlent d'une « consommation massive de PC », valeur de 2 PC non confirmée : à vérifier).",
-      "source": "texte du jeu + prydwen.gg",
+      "source": "AvatarSkillConfigLD 101502 (BPNeed 2) ; Avatar_Archer_00_Ability.json, Skill02",
       "params": [
         {
           "cle": "comp.mult",
@@ -183,10 +183,10 @@
       "groupe": "Traces",
       "titre": "A6 — Gardien",
       "jeu": "Quand un allié gagne un PC et qu'il y a au moins 4 PC, les DGT CRIT d'Archer augmentent de 120 % pendant 1 tour.",
-      "sim": "gagnePC() (l. 273-279) : si PC ≥ 4 après gain, buffs.gardien = 1 ; hit() : +1,2 de DGT CRIT tant que le buff dure.",
-      "statut": "approche",
-      "note": "Durée « 1 tour » comptée par le système de buffs (Archer). Le gain de PC par les PC de départ ou ceux d'Archer lui-même compte aussi.",
-      "source": "texte du jeu",
+      "sim": "Quand les PC de l'équipe atteignent 4 ou plus après un gain : DGT CRIT +120 % pendant 1 tour d'Archer (2 tours comptés si le gain a lieu pendant son propre tour).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 (durée).",
+      "source": "Avatar_Archer_00_Ability.json, PointB3 (OnListenBpChange)",
       "params": [
         {
           "cle": "a6.valeur",
@@ -281,9 +281,9 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Énergie max 220. Départ à 50 %. ATQ normale +20, compétence +30 (chaque), ultime +5, ATQ de suivi du talent +5.",
-      "sim": "ecost 220, départ 110. +20 / +30 chaque compétence / ultime remet à 5. Talent : pas de +5.",
+      "sim": "ecost 220, départ 110. +20, +30 par compétence, +5 par suivi du talent ; l'ultime remet à 5.",
       "statut": "approche",
-      "note": "Manque : +5 par suivi du talent.",
+      "note": "Suivi vérifié. Reste jaune : le départ à 50 % n'est pas prouvé par les fichiers.",
       "source": "prydwen.gg"
     },
     {

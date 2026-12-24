@@ -2,7 +2,7 @@
   "id": "1215",
   "nom": "Hanya",
   "cleSim": "hanya",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Rôle : soutien qui rend des PC et amplifie un allié. Le simulateur modélise bien Fardeau, l'ultime, les traces et E2-E6 ; seul le moment d'application du bonus du talent est à vérifier.",
   "capacites": [
     {
@@ -110,10 +110,10 @@
       "groupe": "Compétences",
       "titre": "Talent — Châtiment",
       "jeu": "Quand un allié lance une ATQ normale, compétence ou ultime sur un ennemi sous Fardeau, ses DGT augmentent de 30 % pendant 2 tours (niv. 10/10).",
-      "sim": "hit() l. 1352 : buffs.hanyaDgt = 2 après le coup ; DGT +nv(0,3) (+0,1 en E6) tant que le buff dure (l. 827).",
-      "statut": "approche",
-      "note": "Le bonus est posé après le calcul du coup qui le déclenche : la 1re attaque sur Fardeau n'en profite pas. Je n'ai pas pu confirmer si le jeu l'applique à ce même coup (à vérifier).",
-      "source": "texte du jeu",
+      "sim": "Une ATQ normale, compétence ou ultime allié qui vise l'ennemi sous Fardeau : DGT +30 % (E6 : +10 points) 2 tours, posés avant l'attaque, qui en profite. Un seul ennemi sous Fardeau à la fois.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le bonus arrivait après le coup, et le Fardeau suivait l'emplacement au lieu de l'ennemi.",
+      "source": "Avatar_Hanya_00_Ability.json, Hanya_BpZhanYin (OnListenBeforeSkillUse)",
       "params": [
         {
           "cle": "talent.valeur",
@@ -134,10 +134,10 @@
       "groupe": "Compétences",
       "titre": "Technique — Jugement de l'au-delà",
       "jeu": "Engage le combat et pose Fardeau (comme la compétence) sur un ennemi au hasard.",
-      "sim": "TECHNIQUES.hanya (l. 10145) : 1 chance sur 3 de poser Fardeau (2 déclenchements) sur le boss.",
-      "statut": "approche",
-      "note": "Le hasard « 1 chance sur 3 » représente le tirage entre 3 ennemis ; aucun DGT de technique.",
-      "source": "texte du jeu"
+      "sim": "Fardeau sur un ennemi au hasard au début du combat.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : 1 chance sur 3 de le poser sur la cible principale.",
+      "source": "Avatar_Hanya_00_Ability.json, StageAbility_Maze_Hanya_Modifier (ByRandom, MaxNumber 1)"
     },
     {
       "cle": "a2",
@@ -161,10 +161,10 @@
       "groupe": "Traces",
       "titre": "A4 — Au-delà",
       "jeu": "+1 PC quand des ennemis sous Fardeau sont éliminés et que la récupération a été déclenchée ≤ 1 fois.",
-      "sim": "ennemiVaincu() l. 1898 (1 fois). Jamais déclenchée : aucun ennemi n'est éliminé avant la fin (R_VAINCU).",
-      "statut": "approche",
-      "note": "Codée, sans effet sur ce boss.",
-      "source": "texte du jeu"
+      "sim": "L'ennemi sous Fardeau meurt : +1 PC (le Fardeau disparaît au 2e déclenchement, la condition « 1 fois au plus » est donc toujours vraie).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : l'effet ne se produisait pas en rencontre.",
+      "source": "Avatar_Hanya_00_Ability.json, Hanya_BpZhanYin (OnBeforeDying)"
     },
     {
       "cle": "a6",
@@ -197,10 +197,10 @@
       "groupe": "Eidolons",
       "titre": "E1 — Une seule pensée",
       "jeu": "Quand l'allié sous l'ultime élimine un ennemi, l'action de Hanya est avancée de 15 % (1 fois par tour).",
-      "sim": "Non codé : aucun ennemi n'est éliminé avant la fin.",
-      "statut": "absent",
-      "note": "Sans effet sur ce boss.",
-      "source": "texte du jeu"
+      "sim": "L'allié sous l'ultime de Hanya élimine un ennemi : action de Hanya avancée de 15 %, une fois par tour de Hanya.",
+      "statut": "exact",
+      "note": "Codé le 2026-12-24.",
+      "source": "Avatar_Hanya_00_Ability.json, Rank01_Other (OnTriggerDeath) et Rank01 (OnPhase2)"
     },
     {
       "cle": "e2",

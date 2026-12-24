@@ -308,9 +308,9 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Max 120. ATQ +20, compétence +30, suivi +10, ultime +5, +5 par ennemi vaincu par l'ultime.",
-      "sim": "energy 60 au départ ; +20 / +30 ; ultime → 5 ; suivi +10 absent.",
+      "sim": "ATQ +20, compétence +30, ultime +5, suivi +10, +5 par ennemi éliminé par l'ultime. Départ à 60 (50 %).",
       "statut": "approche",
-      "note": "Suivi +10 et ultime +5 par kill absents.",
+      "note": "+5 par élimination codé le 2026-12-24 (Avatar_Himeko_00_Ability.json, OnTriggerDeath). Reste jaune : le départ à 50 % n'est pas prouvé par les fichiers.",
       "source": "texte du jeu"
     },
     {
@@ -323,5 +323,5 @@
       "source": "texte du jeu"
     }
   ],
-  "maj": "2026-12-14"
+  "maj": "2026-12-24"
 }

@@ -2,7 +2,7 @@
   "id": "1101",
   "nom": "Bronya",
   "cleSim": "bronya",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Soutien de l'Harmonie (vent) : fait rejouer le DPS avec +66 % de DGT, ultime ATQ +55 % et DGT CRIT, +10 % de DGT d'équipe en trace. Bien modélisée. Écarts : durée de l'ultime comptée en tours de Bronya, avance du talent sans niveau, ATQ de suivi d'E4 avec CRIT garanti sans condition.",
   "capacites": [
     {
@@ -10,10 +10,10 @@
       "groupe": "Compétences",
       "titre": "ATQ normale — Tir du mistral",
       "jeu": "100 % de l'ATQ (110 % à E5) vent sur un ennemi. +20 énergie, robustesse 10. Talent : l'action suivante est avancée de 30 % (33 % à E3).",
-      "sim": "turn sans PC : hit 100 %, CRIT garanti (A2), +1 PC, +20 énergie, avanceBasique = vrai (30 % fixe).",
-      "statut": "approche",
-      "note": "L'avance vaut toujours 30 % : elle ne suit pas le niveau du talent (33 % à E3). Voir écarts 2.",
-      "source": "texte du jeu 110101/110104",
+      "sim": "100 % de l'ATQ, CRIT garanti (A2), +1 point, +20 énergie ; action suivante avancée selon le niveau du talent (30 % au niv. 10, 33 % au niv. 12).",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : l'avance suit bien le niveau, l'ancienne remarque était périmée.",
+      "source": "AvatarSkillConfig 110104 ; battle.js KITS.bronya (nv 0,3 Talent)",
       "params": [
         {
           "cle": "atq.mult",

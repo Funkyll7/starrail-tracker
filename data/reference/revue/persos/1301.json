@@ -2,7 +2,7 @@
   "id": "1301",
   "nom": "Gallagher",
   "cleSim": "gallagher",
-  "maj": "2026-12-23",
+  "maj": "2026-12-24",
   "resume": "Soigneur de la voie Abondance (feu) : soin direct de 1600 PV, ultime qui applique Ivresse à tous les ennemis (DGT de rupture subis +12 %, soin de l'assaillant 640 PV par attaque) et Coup de fouet renforcé. Corrigé le 2026-12-14 : Ivresse relevée avec le niveau (E5) et décomptée en tours de l'ennemi, ATQ de la cible −15 % du Coup de fouet, A2 avec l'effet de Rupture de l'E6.",
   "capacites": [
     {
@@ -57,10 +57,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Cuvée spéciale",
       "jeu": "Soigne immédiatement 1600 PV à un allié (niv. 10/10 ; 1768 avec E3). Coûte 1 point de compétence. Énergie gagnée : 30. Les soins sont augmentés par la trace A2 (50 % de l'effet de Rupture, max 75 %).",
-      "sim": "Si l'allié le plus abîmé est sous 60 % de PV (ou en surcharge) et qu'un point est disponible : s.heal(allié, nv(1600, BPSkill) × (1 + bonus de soins de Gallagher)), +30 énergie, 1 point dépensé.",
-      "statut": "approche",
-      "note": "Règle d'emploi propre au simulateur (soin seulement sous 60 % de PV ; réserve de points selon reserveSoin). Pas de retrait de malus (E2) : voir E2.",
-      "source": "texte du jeu + AvatarSkillConfig 130102",
+      "sim": "Soin de 1600 PV (niveau du compte) × bonus de soins sur l'allié le plus blessé à 50 % de PV ou moins, −1 point, +30 énergie ; E2 comprise.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : la règle d'emploi est celle de l'auto-combat du jeu.",
+      "source": "Avatar_Gallagher_00_Ability.json, Skill02_Phase02 ; IA Base_Gallagher_SingleHeal",
       "params": [
         {
           "cle": "comp.valeur",
@@ -213,10 +213,10 @@
       "groupe": "Eidolons",
       "titre": "E1 — B-52",
       "jeu": "En entrant en combat, régénère 20 points d'énergie et gagne 50 % de RÉS aux effets.",
-      "sim": "make : énergie + 20 × (1 + RER).",
-      "statut": "approche",
-      "note": "RÉS aux effets sans effet en simulation. La régénération d'énergie est multipliée par le RER du perso : c'est le comportement du jeu pour une régénération d'énergie, mais à vérifier (non trouvé).",
-      "source": "texte du jeu",
+      "sim": "+20 énergie au départ (× régénération), RÉS aux effets +50 % (lue quand un ennemi pose un malus).",
+      "statut": "exact",
+      "note": "Vérifié et corrigé le 2026-12-24 : AddValue est bien multiplié par la régénération d'énergie ; la RÉS aux effets manquait.",
+      "source": "Avatar_Gallagher_00_Ability.json, Gallagher_00_Rank01_Modifier (OnEnterBattle, ModifySPNew AddValue) et _Rank01_AddStatusModifier",
       "params": [
         {
           "cle": "e1.energie",
@@ -231,10 +231,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Souffle du dragon",
       "jeu": "Quand la compétence est utilisée, supprime 1 malus de l'allié ciblé et lui donne +30 % de RÉS aux effets pendant 2 tours.",
-      "sim": "Aucun code : le boss n'inflige pas de malus dissipable aux alliés (battle.js, commentaire sur Mort hâtée).",
-      "statut": "absent",
-      "note": "Sans effet sur le score : aucun malus à retirer, la RÉS aux effets n'est pas simulée.",
-      "source": "texte du jeu"
+      "sim": "À la compétence : 1 malus retiré à l'allié soigné, puis RÉS aux effets +30 % pendant 2 tours.",
+      "statut": "exact",
+      "note": "Codé le 2026-12-24 (absent avant).",
+      "source": "Avatar_Gallagher_00_Ability.json, Skill02_Phase02, MWGallagher_00_Skill02_StatusResModifier ; AvatarRankConfig 130102 [1, 0,3, 2]"
     },
     {
       "cle": "e3",

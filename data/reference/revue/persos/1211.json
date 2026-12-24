@@ -2,7 +2,7 @@
   "id": "1211",
   "nom": "Bailu",
   "cleSim": "bailu",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Rôle : soigneuse. Le simulateur modélise bien les soins de la compétence et de l'ultime, la Revigoration et ses soins de talent, les traces et E1-E4 ; le sauvetage au coup fatal (talent, E6) est absent.",
   "capacites": [
     {
@@ -165,10 +165,10 @@
       "groupe": "Traces",
       "titre": "A2 — Analectes du Qihuang",
       "jeu": "Un soin au-delà des PV max : PV max de la cible +10 % pendant 2 tours.",
-      "sim": "bailuSoin : x.max += 10 % 2 tours quand le soin dépasse les PV manquants (retiré en fin de durée, l. 8770).",
-      "statut": "approche",
-      "note": "Condition « soin supérieur aux PV manquants » : le jeu parle de soin au-delà du maximum (sur-soin) ; équivalent.",
-      "source": "texte du jeu"
+      "sim": "Soin de Bailu au-delà des PV max : PV max +10 % des PV de base pendant 2 tours.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : 10 % des PV de base et non des PV totaux.",
+      "source": "Avatar_Bailu_00_Ability.json, PointB1 (Result_OverflowHealAmount > 0) et PointB1_HPIncrease (HPAddedRatio)"
     },
     {
       "cle": "a4",
@@ -210,10 +210,10 @@
       "groupe": "Eidolons",
       "titre": "E1 — Eau d'ambroisie",
       "jeu": "Si l'allié est à PV max quand Revigoration se termine, il récupère 8 d'énergie.",
-      "sim": "turn() : à la fin de revig, si PV pleins, gain(x, 8) (avec RTE de l'allié).",
-      "statut": "approche",
-      "note": "Évalué aux tours de Bailu, pas à la fin réelle de l'effet chez l'allié.",
-      "source": "texte du jeu (persos.json)",
+      "sim": "Revigoration décomptée aux tours de l'allié ; si elle finit avec les PV pleins, +8 énergie (gain fixe).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : décomptée aux tours de Bailu.",
+      "source": "Avatar_Bailu_00_Ability.json, Bailu_Heal_Mark",
       "params": [
         {
           "cle": "e1.energie",

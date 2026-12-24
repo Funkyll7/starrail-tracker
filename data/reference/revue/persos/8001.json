@@ -2,7 +2,7 @@
   "id": "8001",
   "nom": "Pionnier·ère Destruction",
   "cleSim": "mcdestru",
-  "maj": "2026-12-15",
+  "maj": "2026-12-24",
   "resume": "DPS physique à Rupture : l'ATQ monte à chaque Rupture (2 cumuls), compétence et ultime en zone. Corrigé : adjacents de la compétence (125 %), robustesse de l'ultime et DÉF de A4 en double. Mode de l'ultime figé sur Home run final.",
   "capacites": [
     {
@@ -69,10 +69,10 @@
       "groupe": "Compétences",
       "titre": "Ultime — Lançeur·se de poussière d'étoile",
       "jeu": "Au choix : Frappe écrasante : Coup d'adieu, 450 % de l'ATQ sur un ennemi (robustesse 90, affichage 30) ; ou Home run final, 270 % sur la cible et 162 % sur les adjacents (robustesse 60 / 60, affichage 20 / 20). A6 : +25 % sur la cible principale du Home run. Énergie max 120.",
-      "sim": "mcdUlt : toujours Home run final : hit(ATQ × 2,7 × 1,25, adjacents 1,62), robustesse 20 / 20 / 20, énergie remise à 5.",
+      "sim": "Toujours Home run final : 270 % (× 1,25 avec l'A6) et 162 % sur les adjacents, robustesse 20 chacun, énergie remise à 5.",
       "statut": "approche",
-      "note": "Le mode est figé sur Home run final : sur une cible unique, Coup d'adieu (450 %) serait plus fort que le Home run (270 % × 1,25 = 337 %). Corrigé le 2026-12-15 : robustesse de la cible 30 → 20.",
-      "source": "AvatarSkillConfig 800203 / 800208 / 800209",
+      "note": "Le jeu choisit entre les deux ultimes par des poids (Skill11 : BaseWeight 0,5 et WeakBreak 0,3 ; Skill21 : voisins 0,9 et WeakBreak 0,1) dont la formule commune n'est pas établie.",
+      "source": "Avatar_PlayerBoy_00, SkillMap de l'IA",
       "params": [
         {
           "cle": "ult.mult",
@@ -186,20 +186,20 @@
       "groupe": "Eidolons",
       "titre": "E1 — Étoile tombée du ciel",
       "jeu": "Ennemis vaincus par l'ultime : +10 énergie (1 fois par attaque).",
-      "sim": "Absent (les ennemis vaincus par l'ultime ne sont pas suivis).",
-      "statut": "absent",
-      "note": "Effet faible : l'énergie de l'ultime est remise à 5 puis gagnée par les attaques.",
-      "source": "texte du jeu"
+      "sim": "+10 énergie quand l'ultime élimine un ennemi, une fois par ultime.",
+      "statut": "exact",
+      "note": "Ajouté le 2026-12-24.",
+      "source": "Avatar_PlayerBoy_00 : PlayerBoy_Rank01_Check_Modifier"
     },
     {
       "cle": "e2",
       "groupe": "Eidolons",
       "titre": "E2 — À son corps défendant",
       "jeu": "Attaquer des ennemis à faiblesse physique : restaure 5 % de l'ATQ en PV.",
-      "sim": "Absent.",
-      "statut": "absent",
-      "note": "Soin faible, sans effet sur les DGT.",
-      "source": "texte du jeu"
+      "sim": "Après une attaque qui a touché un ennemi à faiblesse physique : soin de 5 % de l'ATQ.",
+      "statut": "exact",
+      "note": "Ajouté le 2026-12-24.",
+      "source": "Avatar_PlayerBoy_00 : MAvatar_PlayerBoy_00_Rank02_Heal_Check"
     },
     {
       "cle": "e3",
@@ -241,10 +241,10 @@
       "groupe": "Eidolons",
       "titre": "E6 — Une volonté de pionnier",
       "jeu": "Le talent se déclenche aussi quand il élimine un ennemi.",
-      "sim": "Absent (aucun ennemi n'est suivi comme éliminé).",
-      "statut": "absent",
-      "note": "Effet faible : une seule cible principale dans le simulateur.",
-      "source": "texte du jeu"
+      "sim": "Un ennemi éliminé donne aussi un cumul du talent (ATQ +20 %, DÉF +10 % avec la trace), 2 au plus.",
+      "statut": "exact",
+      "note": "Ajouté le 2026-12-24.",
+      "source": "Avatar_PlayerBoy_00 : M_Player_PassiveSkill, OnTriggerDeath"
     },
     {
       "cle": "energie",

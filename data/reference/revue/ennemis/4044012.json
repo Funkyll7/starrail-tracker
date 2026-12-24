@@ -3,7 +3,7 @@
  "nom": "Premier génie, Entéléchie, Zandar",
  "groupe": "Fiction pure — Quand le mensonge devient vérité",
  "sous": "Apparaît dans : Fiction pure « Règle de syntaxe » ; Fiction pure « Quand le mensonge devient vérité ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveau 85) présent dans Fiction pure. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 13 capacités. Bilan de la fiche : 5 exact, 4 approché, 4 absent, 0 faux.",
  "capacites": [
   {
@@ -48,10 +48,10 @@
    "groupe": "Coups",
    "titre": "Antinomie de l'Érudition",
    "jeu": "« Antinomie de l'Érudition » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT quantiques mineurs à une cible désignée, avance son action et dissipe les malus de contrôle dont elle est affectée. D'autre part, lui applique Antinomie. Élément : quantique. Cible : une cible. Paramètres du jeu : [2, 1, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Inflige des DGT quantiques mineurs à une cible désignée, avance son action et dissipe les malus de contrôle dont elle est affectée. » (effet non interprété (valeur ou portée ambiguë)) ; « D'autre part, lui applique Antinomie. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "zandarAntinomie : DGT, puis l'allié agit tout de suite avec son ultime prêt (Reversion) ; ultime lancé = −50 % des PV max, bouclier compris ; non lancé, l'énergie d'avant revient.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-404401204",
@@ -85,20 +85,20 @@
    "groupe": "Coups",
    "titre": "DEFRAG Optimisation_de_la_vie",
    "jeu": "« DEFRAG Optimisation_de_la_vie » (Skill12, phase 2, recharge 1, délai initial 1) — Lorsque cette unité est en Forme argumentative, accorde de façon permanente les effets Chevauche-tempête et Châtiment de la Loi à toutes les unités ennemies (à l'exception de cette unité). Paramètres du jeu : [0.2].",
-   "sim": "NON appliqué : « Lorsque cette unité est en Forme argumentative, accorde de façon permanente les effets Chevauche-tempête et Châtiment de la Loi à toutes les unités ennemies (à l'exception de cette unité). » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "zandarTempete : une action de plus par tour, −20 % des PV max par action (plancher 1).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-404401208",
    "groupe": "Coups",
    "titre": "Création && Destruction",
    "jeu": "« Création && Destruction » (Skill13, phase 2, recharge 1, délai initial 1) — Inflige des DGT quantiques mineurs à 2 cibles, avance leur action et dissipe les malus de contrôle dont elles sont affectées. D'autre part, leur applique l'effet Antinomie. Élément : quantique. Cible : —. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Inflige des DGT quantiques mineurs à 2 cibles, avance leur action et dissipe les malus de contrôle dont elles sont affectées. » (effet non interprété (valeur ou portée ambiguë)) ; « D'autre part, leur applique l'effet Antinomie. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "zandarAntinomie : même effet sur 2 alliés (un par aggro, un au hasard).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-404401209",
@@ -134,20 +134,20 @@
    "groupe": "Passifs et phases",
    "titre": "Logos ALG",
    "jeu": "« Logos ALG » (PassiveSkill02, phase 2, recharge 1, délai initial 1) — Actuellement en Forme argumentative. CALL Théorème_de_la_Destruction sera généré dans l'ordre d'action. Chaque fois que CALL Théorème_de_la_Destruction agit, il renforce la prochaine Solution : Résultante du moteur premier de Zandar. Zandar utilisera Solution : Résultante du moteur premier après une série d'éliminations d'unités de son équipe, de mises à terre de personnages ou de disparition de mnémesprits. Paramètres du jeu : [0.4, 10, 10, 1].",
-   "sim": "NON appliqué : « Chaque fois que CALL Théorème_de_la_Destruction agit, il renforce la prochaine Solution : Résultante du moteur premier de Zandar. » (effet conditionnel ou propre au boss : non interprété) ; « Zandar utilisera Solution : Résultante du moteur premier après une série d'éliminations d'unités de son équipe, de mises à terre de personnages ou de disparition de mnémesprits. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "zandarSuite : 4 unités de la Marée noire à −40 % de PV, remplacées à chaque mort ; 10 morts des deux camps → Solution, +40 % de DGT par renforcement (BattleEvent 20028, VIT 210).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-404401213",
    "groupe": "Passifs et phases",
    "titre": "Formule de transfiguration",
    "jeu": "« Formule de transfiguration » (PassiveSkill03, phases 1/2, recharge 1, délai initial 1) — Chaque changement de forme augmente les DGT subis pas cette unité. Paramètres du jeu : [0.4, 0, 0.5, 1, 1.5, 5].",
-   "sim": "NON appliqué : « Chaque changement de forme augmente les DGT subis pas cette unité. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "vulnRencontre : DGT subis +50 % par changement de forme, permanent (DamageTakenUp, valeur lue dans Skill16[1]).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

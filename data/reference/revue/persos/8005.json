@@ -2,7 +2,7 @@
   "id": "8005",
   "nom": "Pionnier·ère Harmonie",
   "cleSim": "mcharmo",
-  "maj": "2026-12-15",
+  "maj": "2026-12-24",
   "resume": "Soutien de Rupture : Soutien sur scène augmente l'effet de Rupture et convertit la robustesse retirée en DGT de rupture extrême. Corrigé : bonus de A2 selon le nombre d'ennemis (fixe avant), E2 absent.",
   "capacites": [
     {
@@ -39,10 +39,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Pluie d'applaudissements",
       "jeu": "50 % de l'ATQ sur un ennemi désigné, puis 4 instances de 50 % sur des ennemis aléatoires. A4 : robustesse de la 1re instance +100 %. Énergie : SPBase 6 par instance (30 au total pour 5 instances), robustesse 30 (10).",
-      "sim": "5 × hit(ATQ × 0,5), 1re sur la cible (robustesse 10, 20 avec A4), les autres aléatoires (robustesse 5) ; énergie +30 ; E1 : +1 PC la 1re fois ; E6 : +2 instances.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 (données du jeu) : énergie 30 fixe → 6 par instance (SPBase 6, AvatarSkillConfig 800502), soit 42 avec les 2 instances de l'E6. Robustesse des instances suivantes 5 vérifiée (Stance_One × 0,5).",
-      "source": "AvatarSkillConfig 800602",
+      "sim": "5 instances de 50 % (7 à l'E6) : la 1re sur la cible (robustesse 10, 20 avec l'A4), les autres au hasard (5) ; 6 énergie par instance.",
+      "statut": "exact",
+      "note": "Vérifié dans les fichiers du jeu le 2026-12-24.",
+      "source": "Avatar_PlayerBoy_20_Skill02_Phase02 (Bounce_Count = 4 + Rank06)",
       "params": [
         {
           "cle": "comp.mult",

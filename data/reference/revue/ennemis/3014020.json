@@ -58,40 +58,40 @@
    "groupe": "Passifs et phases",
    "titre": "Disparition de la lumière",
    "jeu": "« Disparition de la lumière » (Skill04, phase 1, recharge 1, délai initial 1) — Entre dans l'état Crépuscule. L'unité gagne 1 cumul à chaque fois qu'un personnage utilise une ATQ normale, une compétence ou un ultime. Après avoir atteint 3 cumuls de Crépuscule, l'unité utilise immédiatement Perte du crépuscule sur la dernière cible à avoir agi. Cet effet est supprimé après avoir utilisé Perte du crépuscule une fois ou après avoir subi une Rupture de faiblesse. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre dans l'état Crépuscule. » (effet non interprété (valeur ou portée ambiguë)) ; « L'unité gagne 1 cumul à chaque fois qu'un personnage utilise une ATQ normale, une compétence ou un ultime. » (effet non interprété (valeur ou portée ambiguë)) ; « Après avoir atteint 3 cumuls de Crépuscule, l'unité utilise immédiatement Perte du crépuscule sur la dernière cible à avoir agi. » (effet conditionnel ou propre au boss : non interprété) ; « Cet effet est supprimé après avoir utilisé Perte du crépuscule une fois ou après avoir subi une Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Crépuscule : la 3e ATQ normale, compétence ou ultime de l'équipe déclenche Perte du crépuscule sur son auteur. La Rupture retire l'état.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-301402005",
    "groupe": "Passifs et phases",
    "titre": "Perte du crépuscule",
    "jeu": "« Perte du crépuscule » (Skill05, phase 1, recharge 1, délai initial 1) — Inflige immédiatement un coup fatal à la dernière cible à avoir utilisé une ATQ normale, une compétence ou un ultime, et lui applique Sommeil mortel. Paramètres du jeu : [0.5, 300, 1, 0].",
-   "sim": "NON appliqué : « Inflige immédiatement un coup fatal à la dernière cible à avoir utilisé une ATQ normale, une compétence ou un ultime, et lui applique Sommeil mortel. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Coup fatal au dernier personnage qui a agi : Sommeil mortel, ou mort réelle s'il y a 5 unités ou plus dans son camp.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-301402006",
    "groupe": "Coups",
    "titre": "Arrivée de la nuit",
    "jeu": "« Arrivée de la nuit » (Skill06, phase 2, recharge 1, délai initial 1) — Entre dans l'état Nuit tombante, régénère des points d'énergie pour toutes les cibles et verrouille 2 cibles dont l'action suit. Utilise Retour à la poussière lors de l'action suivante. Paramètres du jeu : [].",
-   "sim": "« Entre dans l'état Nuit tombante, régénère des points d'énergie pour toutes les cibles et verrouille 2 cibles dont l'action suit. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Utilise Retour à la poussière lors de l'action suivante. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Phase 2 : énergie de l'équipe remplie. Verrouille les deux premiers personnages différents qui agissent ensuite.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-301402007",
    "groupe": "Coups",
    "titre": "Retour à la poussière",
    "jeu": "« Retour à la poussière » (Skill07, phase 2, recharge 1, délai initial 1) — Inflige immédiatement un coup fatal à toutes les cibles verrouillées et leur inflige Sommeil mortel. S'il n'y a pas de cible verrouillée, inflige un coup fatal à 2 cibles aléatoires et leur inflige Sommeil mortel. Paramètres du jeu : [].",
-   "sim": "« Inflige immédiatement un coup fatal à toutes les cibles verrouillées et leur inflige Sommeil mortel. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | « S'il n'y a pas de cible verrouillée, inflige un coup fatal à 2 cibles aléatoires et leur inflige Sommeil mortel. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Coup fatal aux personnages verrouillés, sinon à deux personnages au hasard : Sommeil mortel. Avec 4 unités dans son camp, le second meurt vraiment ; avec 5, les deux.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-301402008",
@@ -108,10 +108,10 @@
    "groupe": "Passifs et phases",
    "titre": "Désolation sans lamentation",
    "jeu": "« Désolation sans lamentation » (PassiveSkill02, phases 1/2, recharge 1, délai initial 1) — Chaque fois qu'une cible entre dans l'état Sommeil mortel, elle donne naissance à un Sépulcre sinistre correspondant. Lorsque toutes les cibles sont dans l'état Sommeil mortel ou à terre, le combat est considéré comme une défaite. Paramètres du jeu : [3].",
-   "sim": "NON appliqué : « Chaque fois qu'une cible entre dans l'état Sommeil mortel, elle donne naissance à un Sépulcre sinistre correspondant. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque toutes les cibles sont dans l'état Sommeil mortel ou à terre, le combat est considéré comme une défaite. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Chaque dormeur quitte le combat et fait venir un Sépulcre sinistre. Toute l'équipe endormie ou à terre : combat perdu. Les Sépulcres disparaissent au changement de phase, ce qui réveille les dormeurs.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

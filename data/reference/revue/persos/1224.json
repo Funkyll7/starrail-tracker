@@ -2,7 +2,7 @@
   "id": "1224",
   "nom": "March 7th (Imaginaire)",
   "cleSim": "march",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "March 7th de la Chasse (imaginaire) est une petite soutien-DPS : elle désigne un Maître, accumule des charges à chaque attaque du Maître, puis lance une ATQ normale renforcée à frappes multiples. Le simulateur modélise bien les charges, l'ATQ renforcée, l'ultime et E1 à E6. Écarts : la robustesse de l'ATQ normale est divisée par 2, et le niveau de la compétence (E3) n'est pas appliqué à la VIT ni aux DGT supplémentaires du Maître.",
   "capacites": [
     {
@@ -70,10 +70,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Maître, c'est l'heure du thé !",
       "jeu": "Désigne un allié (pas March) comme Maître : VIT +10 % (niv. 10/10 ; 12 % au niv. 15 avec E3). Seule la dernière cible compte. Effet de Voie, à chaque ATQ normale de March ou frappe de son ATQ renforcée : Maître Érudition / Destruction / Chasse / Souvenir / Allégresse → DGT additionnels du type du Maître = 20 % de l'ATQ de March (25 % au niv. 15) ; Maître Harmonie / Nihilité / Préservation / Abondance → réduction de robustesse de cette instance +100 %. Coûte 1 PC, énergie +30.",
-      "sim": "KITS.march.turn : si aucun Maître et 1 PC disponible, dépense 1 PC, Maître = sundayTarget (DPS prioritaire de la liste PRIORITE_DPS, puis DPS, puis n'importe quel allié), VIT +0,1 × VIT de base (changerVit), énergie +30. Elle ne s'en sert qu'une fois. marchFrappe : si la Voie du Maître est dans VOIES_DPS (Mage, Warrior, Rogue, Memory, Elation) : coup additionnel 20 % ATQ du type du Maître, sans robustesse ; sinon robustesse ×2.",
-      "statut": "approche",
-      "note": "Les valeurs 0.1 (VIT) et 0.2 (DGT additionnels) sont écrites en dur : pas de nv(a, …, \"BPSkill\"), donc E3 (niv. 12 : VIT +10,8 % et 22 % de DGT supplémentaires) et le niveau de compétence réglé dans la fiche ne sont pas pris en compte. Elle ne change jamais de Maître et n'en désigne un que si elle a un PC.",
-      "source": "texte du jeu ; AvatarSkillConfig 122402 (params niv. 10 [0.1, 0.2, 1], niv. 15 [0.12, 0.25, 1])",
+      "sim": "KITS.march.turn : 1 PC, Maître = sundayTarget, VIT +10 % (niveau de la compétence), +30 énergie. marchFrappe : Voie Érudition / Destruction / Chasse / Souvenir / Allégresse → coup additionnel de 20 % de l'ATQ du type du Maître à chaque frappe ; autres Voies → robustesse +100 % sur l'ATQ normale.",
+      "statut": "exact",
+      "note": "La remarque sur les valeurs figées était périmée (nv(a, …, « BPSkill »)). Le choix de l'allié est noté à part (choix-maitre).",
+      "source": "Mar_7th_10_Jianshi (gabarit) ; MAvatar_Mar_7th_10_Skill02_Master ; MAvatar_Mar_7th_10_Skill02_Master_SpeedUp",
       "params": [
         {
           "cle": "comp.valeur",
@@ -136,10 +136,10 @@
       "groupe": "Compétences",
       "titre": "Talent — J'ai compris, Maître !",
       "jeu": "+1 charge chaque fois que le Maître utilise une attaque ou un ultime. À 7 charges ou plus : March agit immédiatement, DGT +80 % (niv. 10/10 ; 100 % au niv. 15 avec E5), son ATQ normale devient renforcée et elle ne peut plus utiliser sa compétence. Maximum 10 charges.",
-      "sim": "battle.js ligne 1454 (dans hit) : quand le Maître fait un coup avec attack: true, marchCharge(+1) ; marchCharge plafonne à 10, et à >= 7 met pret = true et av = 0 (agit tout de suite). Le bonus de DGT est nv(a, 0.8, \"Talent\") passé aux frappes renforcées.",
-      "statut": "approche",
-      "note": "Le +80 % de DGT s'applique aux frappes de March mais pas au coup additionnel du Maître (a.atk × 0.2), qui est aussi un DGT de March : à vérifier en jeu. Les suivis du Maître comptent comme attaques dans le code (tout hit avec attack: true) ; le jeu dit « utilise une attaque ou un ultime ».",
-      "source": "texte du jeu ; AvatarSkillConfig 122404 (params [7, 0.8, 10])",
+      "sim": "hit() : +1 charge à chaque attaque du Maître (suivis compris) ; mom() : +1 charge aussi pour un ultime du Maître sans attaque ; 10 au plus ; à 7, March agit aussitôt et ATQ normale renforcée. Tant que les charges sont à 7 ou plus, DGT +80 % sur tous ses DGT, coup additionnel, suivi d'E2 et ultime compris.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : ultime sans attaque, bonus de DGT sur le coup additionnel et l'ultime.",
+      "source": "MAvatar_Mar_7th_10_Enhance (AllDamageTypeAddedRatio) ; MAvatar_Mar_7th_10_Skill02_Master (OnAfterAttack, OnAfterSkillUse) ; Mar_7th_10_GainEnergyWithCheck",
       "params": [
         {
           "cle": "talent.valeur",
@@ -248,10 +248,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Flot de fleurets",
       "jeu": "Quand le Maître utilise son ATQ normale ou sa compétence pour attaquer un ennemi, March lance un suivi imaginaire de 60 % de son ATQ sur la cible principale, déclenche l'effet de la Voie du Maître et gagne 1 charge. Une fois par tour.",
-      "sim": "battle.js ligne 1457 (dans hit) : si E(mc, 2), kind basic ou skill du Maître, e2Tour faux, pas déjà en cours : marchFrappe(0.6, kind fua, attack: false) puis marchCharge(+1). e2Tour est remis à faux à la fin de chaque tour de March.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 (données du jeu) : +5 énergie ajoutés à chaque suivi d'E2 (Avatar_Mar_7th_10_Rank02_Insert_Phase02 : ModifySPNew 0,4 + 0,6 × valeur ; AvatarRankConfig 122402 Param [0.6, 5, 1, 15]). Une fois par tour compté par tour de March. Robustesse du suivi : 5 (15 affichés).",
-      "source": "texte du jeu",
+      "sim": "Une fois par tour de March, après l'ATQ normale ou la compétence du Maître : suivi de 60 % sur la cible du Maître, ou sur un ennemi au hasard si sa capacité visait tous les ennemis ; effet du Maître, +1 charge, +5 énergie.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : cible, et le suivi compte comme une attaque.",
+      "source": "Avatar_Mar_7th_10 : Rank02_Insert_SelectTarget et Rank02_Insert_Phase02",
       "params": [
         {
           "cle": "e2.mult",

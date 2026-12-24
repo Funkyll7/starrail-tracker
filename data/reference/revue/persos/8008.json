@@ -2,7 +2,7 @@
   "id": "8008",
   "nom": "Pionnier·ère Souvenir",
   "cleSim": "rmc",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Soutien glace avec le mnémesprit Mem : Mem se charge avec l'énergie de l'équipe, puis avance le DPS de 100 % et lui donne des DGT réels. Corrigé le 2026-12-14 : E4 limité aux cibles à 0 d'énergie max (charge +3 % pour tout allié sans énergie), énergie de l'ATQ renforcée (30), technique sans retrait de robustesse, E2 pour tout mnémesprit allié, +40 % de charge de A2 soumis à la trace. Restent : répartition de la robustesse de l'ATQ renforcée et du « Du balai les méchants ! ».",
   "capacites": [
     {
@@ -33,10 +33,10 @@
       "groupe": "Compétences",
       "titre": "ATQ normale renforcée — Ensemble, traçons demain !",
       "jeu": "Consomme 1 cumul d'Épopée, dissipe les malus de contrôle de Mem. Le Pionnier et Mem lancent une ATQ conjointe : 120 % de l'ATQ du Pionnier et 120 % de l'ATQ de Mem à tous les ennemis, puis Mem gagne 10 % de charge. Énergie +30 (SPBase 30), robustesse 10, +1 point de compétence.",
-      "sim": "Branche `m && a.epopee > 0` : epopee −1 ; hit(ATQ Pionnier × 1,2, AOE robustesse 10) + hit(ATQ Mem × 1,2, AOE robustesse 5) ; memCharge(0,1) ; gagnePC() ; gain(a, 30). Cyrène (Ode à la Création) : Menuet en plus.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : énergie 30 (SPBase 800808). Reste : robustesse 10 + 5 au lieu de 10 (répartition non trouvée, non corrigé).",
-      "source": "AvatarSkillConfig 800808",
+      "sim": "1 Épopée consommée ; 120 % de l'ATQ du Pionnier et 120 % de celle de Mem sur tous, robustesse 5 + 5 (la moitié chacun) ; Mem +10 % de charge ; +1 point ; +30 énergie.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : robustesse partagée en deux par le jeu, déjà codée.",
+      "source": "Avatar_PlayerBoy_30_Ability.json, Skill11_Phase01 (Skill11_Stance = robustesse / 2) et Skill11_Phase02 ; AvatarSkillConfig 800708 / 800808",
       "params": [
         {
           "cle": "atq-renforcee.mult",
@@ -63,10 +63,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Je te choisis !",
       "jeu": "Invoque Mem. Si Mem est déjà là, il récupère 60 % de ses PV max et gagne 10 % de charge. Énergie +30, coûte 1 point de compétence, pas de robustesse.",
-      "sim": "Branche 1 : sans Mem et PC dispo → depensePC(), invoquerMem(), gain(30). Branche 2 : Mem sous 50 % de PV et peutPC(1) → heal(Mem, 60 % PV max), memCharge(0,1), gain(30).",
-      "statut": "approche",
-      "note": "Le soin de Mem n'est joué que si Mem est sous 50 % de PV (règle du simulateur).",
-      "source": "texte du jeu",
+      "sim": "Sans Mem : l'invoque. Avec Mem : soin de 60 % de ses PV max et +10 % de charge, dès 4 points de compétence (sans Épopée) ou s'il est sous 50 % de PV. +30 énergie, 1 point.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : le choix suit l'auto-combat du jeu.",
+      "source": "AvatarSkillConfig 800702 / 800802 ; IA AddNP_PlayerBoy_30_BPSkill",
       "params": [
         {
           "cle": "comp.soin",
@@ -117,10 +117,10 @@
       "groupe": "Compétences",
       "titre": "Talent — Compagnon tout-puissant",
       "jeu": "Mem : VIT initiale 130, PV max = 80 % des PV max du Pionnier + 640. Mem gagne 1 % de charge pour 10 points d'énergie régénérés par tous les alliés.",
-      "sim": "invoquerMem() : PV = nv(0,8) × PV max + 640 (E3 relevé), VIT 130, ATQ/CRIT/DGT CRIT du Pionnier recopiés à chaque tour de Mem. gain() : memCharge(énergie / 1000).",
+      "sim": "Mem : PV 80 % + 640, VIT 130, aggro 100. Charge : 1 % pour 10 points d'énergie réellement gagnés par un allié, gains fixes compris, sans ce qui dépasse la jauge.",
       "statut": "approche",
-      "note": "Mem recopie l'ATQ et les CRIT du Pionnier : règle du simulateur non vérifiée (non écrite dans le texte). Les gains d'énergie qui passent hors de gain() (ex. énergie ajoutée directement) ne chargent pas Mem. 1.156.0 : charge à 100 % atteinte pendant le tour de Mem → il rejoue aussitôt (ModifyCurrentSkillDelayCost 0).",
-      "source": "texte du jeu",
+      "note": "Corrigé le 2026-12-24 : les gains fixes ne comptaient pas et le surplus comptait. Reste jaune : les fichiers ne disent pas quand l'ATQ et les CRIT du Pionnier sont relus.",
+      "source": "Avatar_PlayerBoy_30 : MAvatar_PlayerBoy_30_Halo_ListenSPChange ; AvatarServantConfig 18007",
       "params": [
         {
           "cle": "talent.pv",

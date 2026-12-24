@@ -205,6 +205,8 @@ def ennemi(mid, niveau, hlg, elite):
         # n'est documenté nulle part de façon sûre, donc on l'expose à part.
         "vitFixe": V(m.get("SpeedModifyValue")) or 0,
         "robustesse": round((V(tp.get("StanceBase")) * (V(m.get("StanceModifyRatio")) or 1) + V(m.get("StanceModifyValue"))) * r("Stance") * h("Stance") / 3, 1),
+        # StanceCount : nombre de barres de robustesse (de « robustesse » chacune) à vider avant la Rupture.
+        **({"barresRobustesse": tp["StanceCount"]} if (tp.get("StanceCount") or 1) > 1 else {}),
         "faiblesses": [ELEM.get(x, x) for x in m.get("StanceWeakList", [])],
         "res": {ELEM.get(d["DamageType"], d["DamageType"]): round(V(d["Value"]), 3) for d in m.get("DamageTypeResistance", [])},
         "resEffets": round(V(tp.get("StatusResistanceBase")) + V(hl.get("StatusResistance")), 3),

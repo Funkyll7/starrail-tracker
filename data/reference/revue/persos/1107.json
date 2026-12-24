@@ -2,7 +2,7 @@
   "id": "1107",
   "nom": "Clara",
   "cleSim": "clara",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "DPS de la Destruction (physique) basée sur les contres de Svarog quand elle est attaquée. Le simulateur modélise contres, marques, ultime renforcé, E1-E6 et la réduction de DGT. Écarts mineurs : robustesse des adjacents, E4 appliqué après le premier coup.",
   "capacites": [
     {
@@ -273,10 +273,10 @@
       "groupe": "Eidolons",
       "titre": "E4 — Chaleur familiale",
       "jeu": "Quand Clara est touchée, DGT subis −30 % jusqu'au début de son prochain tour.",
-      "sim": "apresAttaqueEnnemie : e4Garde = vrai après le coup, appliqué aux coups suivants.",
-      "statut": "approche",
+      "sim": "DGT subis −30 % jusqu'au début de son prochain tour après avoir été touchée ; le coup qui la déclenche n'en profite pas.",
+      "statut": "exact",
       "note": "Le coup qui déclenche l'effet n'en profite pas dans le code ; le jeu ne dit pas clairement s'il en profite.",
-      "source": "texte du jeu",
+      "source": "Avatar_Klara_00_Ability.json, Rank04 (OnAfterBeingAttacked)",
       "params": [
         {
           "cle": "e4.valeur",

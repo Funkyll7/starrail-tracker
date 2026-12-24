@@ -2,7 +2,7 @@
   "id": "1109",
   "nom": "Hook",
   "cleSim": "hook",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "DPS 4 étoiles de feu, centré sur la Brûlure et une compétence renforcée après l'ultime. Le simulateur reproduit les multiplicateurs et E1-E6. Écarts : la Brûlure de la technique est une autre clé que celle de la compétence (talent et E6 ne la voient pas, double dégât possible), la compétence renforcée pose la Brûlure à tous au lieu de la cible seule, E6 n'agit pas sur la Brûlure.",
   "capacites": [
     {
@@ -39,10 +39,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Hé ! Tu te souviens de moi ?",
       "jeu": "240 % de l'ATQ (264 % à E3) sur un ennemi, 100 % de chances de base d'infliger Brûlure 2 tours : DoT de feu de 65 % de l'ATQ (71,5 % à E3) au début de chaque tour. +30 énergie, robustesse 20.",
-      "sim": "turn : hit 240 % robustesse 20, hookBrule (65 %, 2 tours, 3 avec E2), +30 énergie. Le talent est testé AVANT le coup.",
-      "statut": "approche",
-      "note": "Le talent n'agit que si la Brûlure existait avant le coup. En jeu l'ordre exact (Brûlure posée puis talent) n'est pas confirmé. Brûlure posée sans test de résistance aux effets.",
-      "source": "texte du jeu + AvatarSkillConfig 110902",
+      "sim": "Brûlure avec tirage ; version renforcée : la cible et ses adjacents réels.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24.",
+      "source": "Avatar_Hook_00_Ability.json, Skill02_Phase02 et Skill21_Phase02",
       "params": [
         {
           "cle": "comp.mult",
@@ -134,10 +134,10 @@
       "groupe": "Compétences",
       "titre": "Talent — Ha ! De l'huile sur le feu !",
       "jeu": "Quand Hook attaque une cible sous Brûlure : DGT de feu additionnels 100 % de l'ATQ (110 % à E5) et +5 énergie.",
-      "sim": "hookTalent : si s.dots[`brul:hook:${c}`] existe, hit 100 % (nv Talent), +5 énergie, A2 soin 5 %, E4 Brûlure aux adjacents. Seule la cible boss est testée (hors ultime : « boss »).",
-      "statut": "approche",
-      "note": "La Brûlure de la technique (clé brul:hookT) n'est pas reconnue. Un seul déclenchement par action, sur le boss.",
-      "source": "texte du jeu 110904",
+      "sim": "Après les DGT, coup additionnel et +5 énergie contre toute cible sous Brûlure, quel que soit l'allié qui l'a posée.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : seules ses propres Brûlures comptaient.",
+      "source": "Avatar_Hook_00_Ability.json, PassiveSkill01 (STAT_DOT_Burn)",
       "params": [
         {
           "cle": "talent.mult",

@@ -2527,6 +2527,14 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Mesures (100 combats) : Chaos 1037 0/1, 3/4, 5/6 ; Ombre 3 728/3 816, 3 780/3 700, 3 691/3 752, 2 931/2 849 ; Arbitrage I 1/2 mais 66 % de victoires (97 % avant la relecture de Yabuli), II 6/5 (90 %), III 6/6 (60 %) ; Fiction 40 000 ×3, 27 521/29 680, 25 551/27 320. Chevalier : 2 584 pour 2 709.
 - Fiches : 1 526 lignes non exactes restantes (1 116 ennemis, 363 personnages, 24 modes, 23 mécaniques).
 
+### 1.181.0 — personnages relus, barres de robustesse multiples, Projection de la mort et Voleur de flammes (2026-12-24)
+- Personnages : 66 fiches relues, 1 468 → 1 677 lignes exactes ; `tools/test_persos.mjs` (18 contrôles) ajouté à `npm test`.
+- Barres de robustesse multiples (`StanceCount` → `barresRobustesse`, 36 ennemis) : une barre vidée donne des DGT de Rupture sans briser ; seule la dernière brise. Report de l'excédent d'une barre à la suivante : aucun trouvé dans les fichiers.
+- Projection de la mort (Crépuscule, Nuit tombante, Sommeil mortel, Sépulcres), Cauchemar de l'Essaim, Voleur de flammes de l'apocalypse et ses Réceptacles : `ennemis-propres.js`. Khaslana endormi : la transformation s'arrête sans frappe finale (`MAvatar_Phainon_00_Ultra`, drapeau UnOperable) et l'équipe revient.
+- Mesures (100 combats) : Chaos 1037 1/1, 3/4, 4/6 ; Ombre 3 734/3 816, 3 577/3 700, 3 697/3 752, 2 952/2 849 ; Arbitrage I 1/2 (66 % de victoires), II 6/5 (94 %), III 6/6 (63 %), Roi 0/0 ; Fiction 40 000 ×3, 27 980/29 680, 25 427/27 320. Chevalier : 2 775 pour 2 709.
+- **Écart ouvert : Chaos 1036, nœud supplémentaire, Phaénon 13 cycles (11-15) pour 7** (8 avec une seule barre de robustesse) : les 4 barres du Juge sont prouvées, l'ancienne erreur cachait donc un autre écart. Piste : DGT de Khaslana. Ne pas compenser par un facteur.
+- Fiches : 1 180 lignes non exactes restantes (979 ennemis, 154 personnages, 24 modes, 23 mécaniques).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

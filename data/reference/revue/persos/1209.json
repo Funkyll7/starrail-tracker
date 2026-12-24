@@ -2,7 +2,7 @@
   "id": "1209",
   "nom": "Yanqing",
   "cleSim": "yanqing",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "DPS glace (Chasse) : Osmose avec l'acier, ATQ de suivi à 60% qui peut geler, bonus de CC à l'ultime. Le simulateur modélise bien l'Osmose (perdue au premier coup reçu), le gel du boss, l'ultime et E4. Écarts : l'énergie et la robustesse de l'ATQ de suivi, E1, E2 et E6 non codés.",
   "capacites": [
     {
@@ -152,10 +152,10 @@
       "groupe": "Compétences",
       "titre": "Technique — La seule et unique lame",
       "jeu": "Après la technique, DGT +30% pendant 2 tours contre les ennemis dont les PV sont ≥ 50% au début du combat suivant.",
-      "sim": "battle.js ~10191 : buffs.yqTech = 2 ; battle.js ~1099 : DGT +30% tant que les PV du boss sont ≥ 50% (testé à chaque coup).",
-      "statut": "approche",
-      "note": "Le jeu teste la condition au début du combat ; le simulateur la teste à chaque coup (le bonus s'arrête quand le boss passe sous 50%).",
-      "source": "texte du jeu",
+      "sim": "DGT +30 % pendant 2 tours contre chaque ennemi dont les PV sont à 50 % ou plus au moment du coup.",
+      "statut": "exact",
+      "note": "Confirmé le 2026-12-24 : le jeu teste bien à chaque coup, ennemi par ennemi.",
+      "source": "Avatar_Yanqing_00_Ability.json, MazeSkill_AttackRatioUp (OnBeforeHitAll, CompareHPRatio)",
       "params": [
         {
           "cle": "technique.valeur",
@@ -176,10 +176,10 @@
       "groupe": "Traces",
       "titre": "A2 — La cerise sur le couteau",
       "jeu": "Quand Yanqing attaque, DGT additionnels de glace = 30% de l'ATQ aux ennemis qui ont une faiblesse à la glace.",
-      "sim": "KITS.yanqing.cerise : 30% de l'ATQ après l'ATQ normale, la compétence et l'ultime, si la cible a la faiblesse glace (T(a,1)).",
-      "statut": "approche",
-      "note": "Pas déclenché par l'ATQ de suivi du talent (à confirmer : le jeu parle de « quand Yanqing attaque »).",
-      "source": "texte du jeu",
+      "sim": "Après chaque attaque, suivi du talent compris : 30 % de l'ATQ en glace si la cible est faible à la glace.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le suivi ne la déclenchait pas.",
+      "source": "Avatar_Yanqing_00_Ability.json, M_Yanqing_Tree01 (OnAfterAttack)",
       "params": [
         {
           "cle": "a2.valeur",
@@ -211,10 +211,10 @@
       "groupe": "Traces",
       "titre": "A6 — Lame rapide",
       "jeu": "En cas de coup critique, VIT +10% pendant 2 tours.",
-      "sim": "KITS.yanqing.turn (5326) : un seul jet par action, probabilité min(1, CC + 20%) ; si réussi : VIT +10% de la VIT de base, durée 2 tours (buffs.yqVit = 3, retrait au début du tour suivant).",
-      "statut": "approche",
-      "note": "Le jet utilise toujours CC+20% même sans Osmose (ATQ normale) et ne compte pas chaque coup (ATQ de suivi, DGT additionnels).",
-      "source": "texte du jeu",
+      "sim": "Chaque coup critique réel, suivi compris : VIT +10 % 2 tours.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : un tirage à part remplaçait le CRIT du coup.",
+      "source": "Avatar_Yanqing_00_Ability.json, M_Yanqing_Tree03 (OnAfterHit, IsDamageCritical)",
       "params": [
         {
           "cle": "a6.valeur",
@@ -315,10 +315,10 @@
       "groupe": "Eidolons",
       "titre": "E6 — Combattant habile",
       "jeu": "Si les bonus d'Osmose ou de l'ultime sont actifs quand un ennemi est vaincu, leur durée est prolongée de 1 tour.",
-      "sim": "Non codé.",
-      "statut": "absent",
-      "note": "Effet faible sur un combat de boss où l'on ne vainc pas d'ennemi (les bras ne sont pas « vaincus »).",
-      "source": "texte du jeu"
+      "sim": "Yanqing élimine un ennemi : Osmose et bonus de l'ultime prolongés de 1 tour s'ils sont actifs.",
+      "statut": "exact",
+      "note": "Codé le 2026-12-24.",
+      "source": "Avatar_Yanqing_00_Ability.json, FrozenMark et Skill03_Buff (OnTriggerDeath)"
     },
     {
       "cle": "energie",

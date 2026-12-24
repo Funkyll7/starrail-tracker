@@ -32,10 +32,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Terre, mère de vie",
       "jeu": "1 PC. Désigne l'Alter ego (dernière cible) et accorde à tous un bouclier de 20 % ATQ + 400 pendant 3 tours (niv. 10 ; 23 % + 512,5 au niv. 12) ; les boucliers de DHPT se cumulent jusqu'à 300 % du bouclier de la compétence. Énergie +30. Pas de robustesse.",
-      "sim": "dhComp : dhAlter (Alter ego = sundayTarget : le DPS prioritaire ; crée Draco VIT 165), dhBouclier(0,2 × ATQ + 400) à tous, plafond 3 × bouclier de compétence, cibler(…), +30 énergie. turn : compétence seulement si pas d'Alter ego ou si le plus petit bouclier < 20 % ATQ + 400, sinon ATQ normale.",
-      "statut": "approche",
-      "note": "Durée des boucliers (3 tours) non décomptée : ils sont rafraîchis en continu. Le choix de l'Alter ego et le moment de la compétence sont des règles du simulateur.",
-      "source": "texte du jeu",
+      "sim": "dhComp : Alter ego (DPS prioritaire), bouclier à toute l'équipe, cumulable jusqu'à 300 %, durée remise à 3 tours du porteur à chaque pose puis bouclier perdu ; +30 énergie. Auto-combat du jeu : compétence si un allié n'a plus de bouclier, sinon à partir de 3 points.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : la durée de 3 tours est maintenant décomptée.",
+      "source": "Avatar_DanHengPT_00_Ability.json, Skill02_Phase02, DanHengPT_AddShield, MAvatar_DanHengPT_00_Shield (StackShield) ; IA Mul_DanHengPT_BuffBPSkill",
       "params": [
         {
           "cle": "comp.mult",
@@ -109,10 +109,10 @@
       "groupe": "Compétences",
       "titre": "Talent — Formes de vertu manifestes",
       "jeu": "Quand un allié devient Alter ego, invoque le Draco spiritus (VIT initiale 165). Quand le Draco agit : dissipe 1 malus de chaque allié, bouclier 10 % ATQ + 200 pendant 3 tours à tous (cumul ≤ 300 % de celui de la compétence). Disparaît si DHPT ou l'Alter ego tombe. (niv. 10 ; 11,5 % + 256,25 au niv. 12).",
-      "sim": "unité « draco » (KITS.draco) : VIT 165, dhBouclier(0,1 × ATQ + 200) à tous à chaque action ; Draco avance de 15 % quand l'Alter ego attaque.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-16 (données du jeu) : robustesse de l'ATQ de suivi du Draco renforcé 10 → 20 (ShowStanceList 141404 [0,60,0]) ; non recoupé par la valeur dynamique MDF_Stance du BE (hachage non résolu) 1.160.0 : le bouclier du Draco vise toute l'équipe (AbilityTarget AllTeamMember) et donne 1 Flamme divine à Phaénon ; à confirmer en jeu.",
-      "source": "texte du jeu",
+      "sim": "Draco (VIT 165) : à chaque action, 1 malus retiré à chaque allié, bouclier de 10 % ATQ + 200 à tous pendant 3 tours. Sans renfort, sa capacité vise l'équipe (1 Flamme divine à Phaénon) ; renforcée, elle vise les ennemis (robustesse 20).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le malus retiré à chaque action n'était pas codé.",
+      "source": "Avatar_DanHengPT_00_Ability.json, MAvatar_DanHengPT_00_BEModifier (OnPhase1), BE_InsertShield_Phase02 et BE_InsertAttack_Phase02",
       "params": [
         {
           "cle": "talent.mult",
@@ -160,10 +160,10 @@
       "groupe": "Traces",
       "titre": "A4 — Exubérance",
       "jeu": "Début du combat : action de DHPT avancée de 40 %. Quand l'Alter ego attaque : +6 énergie à DHPT et action du Draco avancée de 15 %.",
-      "sim": "Énergie +6 et avance du Draco de 15 % seulement avec la trace A4, une fois par action de l'Alter ego (marqueur nActions).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : trace A4 exigée et déclenchement par action et non par coup.",
-      "source": "texte du jeu",
+      "sim": "Départ avancé de 40 % ; +6 énergie et Draco avancé de 15 % à chaque attaque de l'Alter ego.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24.",
+      "source": "Avatar_DanHengPT_00_Ability.json, MAvatar_DanHengPT_00_LongLing ; PointB2 [0,4, 6, 0,15]",
       "params": [
         {
           "cle": "a4.energie",
@@ -232,10 +232,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Garde des pionniers",
       "jeu": "Draco renforcé : 2 actions de plus (4) ; après l'ultime, action du Draco avancée de 100 % ; DGT additionnels de l'Alter ego et boucliers du Draco renforcé à 200 %.",
-      "sim": "dhUlt : dracoRenf = 4, draco.av = 0 ; KITS.draco : fois = 2 (boucliers et DGT additionnels de 80 %).",
-      "statut": "approche",
-      "note": "Le doublement n'est pas appliqué aux 40 % de l'A6 (le texte parle de « DGT additionnels » en général : à confirmer).",
-      "source": "texte du jeu"
+      "sim": "Ultime : +4 actions renforcées (ajoutées à celles qui restent), Draco avancé de 100 %. Boucliers du Draco renforcé ×2, DGT additionnels de l'Alter ego ×2 : les 80 % sur tous et les 40 % de l'A6, sur l'ennemi qui a le plus de PV.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : les 40 % de l'A6 sont doublés aussi, et visent l'ennemi aux PV les plus élevés ; les actions renforcées s'ajoutent.",
+      "source": "Avatar_DanHengPT_00_Ability.json, PassiveSkill01 (SkillTree_PointB3_OwnerDamagePercentage = PointB3[0] × Rank02[1]), Skill03_Phase02 (DanHengPT_Passive_Count)"
     },
     {
       "cle": "e3",
@@ -306,11 +306,11 @@
       "groupe": "Particularités",
       "titre": "Ordre des actions Draco / ultime",
       "jeu": "Après l'ultime (E2), le Draco avance de 100 % ; Draco avancé de 15 % à chaque attaque de l'Alter ego.",
-      "sim": "dhUlt : draco.av = 0 (E2). fwd(draco, 0,15) par appel de hit() de l'Alter ego.",
-      "statut": "approche",
-      "note": "L'avance de 15 % est appliquée par appel de hit() et non par action de l'Alter ego.",
-      "source": "texte du jeu"
+      "sim": "E2 : Draco à 0 après l'ultime. Avance de 15 % une fois par attaque de l'Alter ego (marqueur d'action).",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : l'avance est bien comptée par action, l'ancienne remarque était périmée.",
+      "source": "Avatar_DanHengPT_00_Ability.json, MAvatar_DanHengPT_00_LongLing"
     }
   ],
-  "maj": "2026-12-14"
+  "maj": "2026-12-24"
 }

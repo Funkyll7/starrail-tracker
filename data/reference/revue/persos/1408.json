@@ -90,10 +90,10 @@
       "groupe": "Compétences",
       "titre": "Talent (Khaslana) — Destin : Corps divin",
       "jeu": "À la transformation : 4 Fléaux. Si la transformation se fait pendant le tour d'un allié, tous les bonus de cet allié durent 1 tour de plus et son tour prend fin. Immunisé au contrôle ; 1 ATQ normale renforcée et 2 compétences renforcées ; pas d'ultime. ATQ +80 %, PV max +270 % (88 % / 297 % au niv. 12), restaure 20 % des PV max après chaque attaque. Coup fatal : ne tombe pas, restaure 25 % des PV max puis frappe finale (multiplicateur −12,5 % du multiplicateur initial par tour supplémentaire restant). Fin : VIT +15 % à tous les alliés 1 tour.",
-      "sim": "phUlt : a.fleaux = 4 ; atk += nv(0,8) × ATQ de base ; max/hp += nv(2,7) × PV de base (1435,9 si inconnu) ; heal 20 % PV max après chaque action de Khaslana (khaslanaTour) ; phFin : retrait de ces bonus, VIT +15 % ≈ avance de 13 % pour les alliés. Contrôle : ce boss n'en inflige pas. Coup fatal : non modélisé (coupFatal tue l'unité).",
-      "statut": "approche",
-      "note": "Non modélisés : bonus de l'allié prolongés / tour de l'allié interrompu si la transformation arrive pendant son tour ; protection contre le coup fatal (PV +25 % + frappe finale réduite). Le premier est dans l'ordre des effets ; le second est rare (PV +270 %). Les Fléaux de la technique sont écrasés par « fleaux = 4 » (voir technique).",
-      "source": "texte du jeu",
+      "sim": "4 Fléaux (+ ceux de la technique, 7 max) ; ATQ +80 %, PV max +270 % ; soin de 20 % des PV max après chaque action. Coup fatal : PV à 25 % du max, puis frappe finale immédiate, −12,5 % par tour restant. Transformé pendant le tour d'un allié : les effets encore actifs de cet allié durent 1 tour de plus.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 (tour de plus pour l'allié). Reste jaune : un effet de l'allié qui finissait justement ce tour-là n'est pas prolongé, car le simulateur lance l'ultime après le décompte de fin de tour, le jeu avant.",
+      "source": "Avatar_Phainon_00_Ability.json, MAvatar_Phainon_00_Ultra (OnStack, SetModifierValue LifeTime +1 ; OnLimboWaitHeal), Skill31_SelectTarget_OnLimbo",
       "params": [
         {
           "cle": "khaslana-talent.atq",
@@ -205,10 +205,10 @@
       "groupe": "Traces",
       "titre": "A4 — Feu interne",
       "jeu": "Après avoir reçu un soin ou un bouclier d'un coéquipier : DGT +45 % 4 tours (pas de répétition dans le même tour). Quand il bénéficie de la régénération d'énergie d'une compétence d'un coéquipier : +1 Flamme divine.",
-      "sim": "battle.js cibler(src, cibles, soinOuBouclier) : si T(2) et pas déjà fait ce tour (x.feuFait, remis à faux au début du tour de Phaénon) : buffs.feuInterne = 4 → dmg +0,45 dans hit() (l.821). Flamme pour l'énergie reçue : battle.js gain() (toute régénération d'énergie par une capacité d'un coéquipier, 1 fois par capacité) et ultime de Sunday.",
-      "statut": "approche",
-      "note": "Relu le 2026-12-17 (Avatar_Phainon_00_Ability.json, SkillTree02 : OnSPChange d'une capacité d'un coéquipier → Phainon_00_Passive_ChargeEnergyToGainSP) : la 2e partie est maintenant codée pour tout coéquipier. Mesure à F = 1 inchangée (Mémoire du chaos 1036 : 4 / 3 / 10 cycles).",
-      "source": "texte du jeu"
+      "sim": "Soin ou bouclier d'un coéquipier : DGT +45 % pendant 4 tours, une fois par tour. Énergie régénérée par une capacité d'un coéquipier, quelle qu'elle soit : +1 Flamme divine, une fois par capacité.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 (déjà codé pour tout coéquipier depuis la 1.160.0).",
+      "source": "Avatar_Phainon_00_Ability.json, MAvatar_Phainon_00_SkillTree02 (OnAfterBeingHeal, OnListenInitShield) et _SubListener (OnSPChange) ; PointB2 [0,45, 4, 1]"
     },
     {
       "cle": "a6",
@@ -234,10 +234,10 @@
       "groupe": "Eidolons",
       "titre": "E1 — Feu et lumière sont vice et vertu",
       "jeu": "Le pourcentage hérité de la VIT de base pour le tour supplémentaire passe à 66 % ; +1,5 % par ennemi éliminé dans le combat, max 84 %. L'ultime augmente les DGT CRIT de 50 % pendant 3 tours.",
-      "sim": "phUlt : VIT du compte à rebours = 8 × min(0,84, 0,66 + 0,015 × morts) × VIT de base (morts = ennemis éliminés en rencontre ; 0 en mode boss). buffs.phE1 = 3 → cd +0,5 dans hit() (l.822).",
-      "statut": "approche",
-      "note": "Dépend de l'interprétation de la durée (voir ultime). Le compte du compte est E1 : actif.",
-      "source": "texte du jeu"
+      "sim": "phRatio : 66 % + 1,5 % par ennemi éliminé par l'équipe (84 % max), VIT des tours supplémentaires relevée tout de suite, même pendant la transformation. DGT CRIT +50 % 3 tours à l'ultime.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : la VIT était fixée au moment de l'ultime, et les ennemis morts sans l'équipe comptaient aussi.",
+      "source": "Avatar_Phainon_00_Ability.json, MAvatar_Phainon_00_Rank01 (OnListenCharacterDie, OnBeforeSkillUse) ; AvatarRankConfig 140801 [0,015, 0,5, 3, 0,84, 0,66]"
     },
     {
       "cle": "e2",
@@ -281,30 +281,30 @@
       "groupe": "Eidolons",
       "titre": "E6 — Les braises d'antan brûlent encore",
       "jeu": "Plus de limite aux Flammes en excédent. 6 Flammes au début du combat. Après Fondation : DGT réels +36 % des DGT totaux de l'attaque sur la cible aux PV les plus élevés.",
-      "sim": "make : flammes = 6 (+1 A2). phFlammes : plafond 999. khaslanaTour : s.pool -= 0,36 × (DGT de la Fondation), appliqué au boss (en rencontre, via enc.degats sur « boss »).",
-      "statut": "approche",
-      "note": "Pas de sélection de la cible aux PV les plus élevés (le « boss »). Pas d'effet de DGT réels sur les bonus (conforme).",
-      "source": "texte du jeu"
+      "sim": "6 Flammes au départ, aucune limite ; après chaque Fondation, DGT réels de 36 % de tous ses DGT, sur l'ennemi en vie qui a le plus de PV.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : l'effet visait l'ennemi principal.",
+      "source": "Avatar_Phainon_00_Ability.json, MAvatar_Phainon_00_Skill22_Rank06Listener (OnAfterAttack, SortByHP.SelectLast) ; AvatarRankConfig 140806 [0,36, 6]"
     },
     {
       "cle": "energie",
       "groupe": "Particularités",
       "titre": "Énergie / Flammes divines",
       "jeu": "Pas d'énergie utile (ultime = 12, gains ATQ / comp / ult = 0). Flammes : +1 de départ (A2), +2 par compétence, +1 par capacité qui le vise (allié ou ennemi), +1 si un coéquipier lui régénère de l'énergie (A4), +3 fin de transformation (A2). Les alliés reçoivent 25 énergie de sa technique.",
-      "sim": "Flammes dans a.flammes ; +1 par capacité qui le vise (apresAttaqueEnnemie pour les ennemis, cibler pour les alliés) ; A4 : codée pour l'ultime de Sunday seulement.",
-      "statut": "approche",
-      "note": "Relu le 2026-12-17 dans Config/ConfigAbility/Avatar/Avatar_Phainon_00_Ability.json (PassiveSkill01, OnListenBeforeSkillUse puis modèle Phainon_00_Passive_AsSkillTarget → ModifySpecialSP +1, sinon dépassement ; DGT CRIT seulement si la source est un allié) : toute capacité d'une autre unité qui le vise, ennemie comprise, donne 1 Flamme (une fois par capacité). Le simulateur le fait déjà (battle.js apresAttaqueEnnemie, l. 2275 : ennemis ; cibler() : alliés). Reste non codée : la Flamme de l'A4 pour la régénération d'énergie hors ultime de Sunday.",
-      "source": "texte du jeu"
+      "sim": "Pas d'énergie : Flammes divines dans a.flammes. +1 de départ, +2 par compétence, +1 par capacité qui le vise (alliés et ennemis), +1 par capacité d'un coéquipier qui lui régénère de l'énergie, +3 en fin de transformation. Technique : 25 d'énergie aux alliés.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : la Flamme de l'A4 est codée pour tout coéquipier, l'ancienne remarque était périmée.",
+      "source": "Avatar_Phainon_00_Ability.json, PassiveSkill01 (OnListenBeforeSkillUse), Phainon_00_Passive_ChargeEnergyToGainSP"
     },
     {
       "cle": "ordre",
       "groupe": "Particularités",
       "titre": "Ordre des effets et file d'actions",
       "jeu": "Transformation : coéquipiers en Retrait, Faiblesse physique, 4 Fléaux, 8 tours supplémentaires ; frappe finale au début du dernier ; fin : VIT +15 % aux alliés (1 tour), +3 Flammes (A2), ATQ +50 % (A6) puis Phaénon reprend son tour.",
-      "sim": "phUlt crée comptekh (c.av = 0 : premier tour immédiat) et met a.av = 99999. khaslanaTour est appelé à chaque tour de comptekh ; phFin supprime comptekh, fwd(alliés, 0,13), a.av = 10000 / VIT.",
-      "statut": "approche",
-      "note": "Le premier tour de Khaslana est joué tout de suite après l'ultime ; la VIT +15 % est rendue par une avance de 13 % de tour ; Phaénon repart à AV pleine. Aucun de ces trois points n'est confirmé par les données lues.",
-      "source": "texte du jeu"
+      "sim": "8 tours supplémentaires, le premier immédiat, les autres espacés d'un septième de tour à 60 % de la VIT de base ; frappe finale au 8e. Fin : +3 Flammes, ATQ +50 %, VIT +15 % à toute l'équipe pour un tour. Barre d'action de Phaénon remise à zéro s'il s'est transformé pendant son tour, sinon rendue telle quelle.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 dans les fichiers : les trois points de l'ancienne remarque sont confirmés ou corrigés depuis (1.160.0).",
+      "source": "Avatar_Phainon_00_Ability.json, Skill03_Phase02 (8 × CreateBattleEvent 11408), MAvatar_Phainon_00_Ultra_ActionBarManager (ResetActionDelay), _UltraEnd_Property"
     },
     {
       "cle": "vitesse",
@@ -320,10 +320,10 @@
       "groupe": "Particularités",
       "titre": "Coéquipiers en Retrait",
       "jeu": "Pendant la transformation, les coéquipiers ne peuvent pas agir ni être visés.",
-      "sim": "parti = true : exclus des tours, de cibles() (l.1942) et des ultimes forcés ; rendus à la fin.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : Les suivis de Kafka et d'Achéron (ex) ne partent plus quand l'allié est en Retrait (parti). 1.160.0 : à la fin, VIT +15 % de la VIT de base pour toute l'équipe, Phaénon compris, un tour (MAvatar_Phainon_00_UltraEnd_Property).",
-      "source": "texte du jeu"
+      "sim": "parti = true : pas de tour, pas d'ultime, pas de suivi, hors des cibles des ennemis ; tous rendus à la fin.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24.",
+      "source": "Avatar_Phainon_00_Ability.json, MAvatar_Phainon_00_Ultra_TeamStealth"
     },
     {
       "cle": "coup-fatal",
@@ -334,5 +334,5 @@
       "statut": "exact"
     }
   ],
-  "maj": "2026-12-23"
+  "maj": "2026-12-24"
 }

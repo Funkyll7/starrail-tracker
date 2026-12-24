@@ -32,10 +32,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Aux portes de la connaissance",
       "jeu": "Glace 70 % ATQ sur la cible + 1 cumul d'Interprétation ; puis 70 % sur les cibles touchées et leurs adjacentes, répété 2 fois (niv. 10 ; 77 % avec E3). 1 PC. Énergie +30. Robustesse 45 / 30 (15 / 10).",
-      "sim": "battle.js KITS.theherta.turn (sans renforcement) : un seul hit 0,7 × ATQ : cible R (rob. 20), L à 50 %, boss à 50 % ; +30 énergie. Pas de cumul d'Interprétation ni de répétition ×2.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : robustesse de la cible principale 15 (au lieu de 20). Reste : répétition ×2 des 70 % non reprise.",
-      "source": "texte du jeu",
+      "sim": "hertaEclats : 70 % sur la cible (+1 Interprétation), puis 70 % sur la cible et ses adjacents, puis 70 % sur ceux-ci et leurs propres adjacents ; robustesse 5 par coup (15 affichés) ; +30 énergie.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : répétitions reprises en rencontre.",
+      "source": "gabarit Avatar_TheHerta_00_SKL02 (SKL02_Mark, SKL02_Mark_Pre)",
       "params": [
         {
           "cle": "comp.mult",
@@ -56,10 +56,10 @@
       "groupe": "Compétences",
       "titre": "Compétence renforcée — Écoutez bien",
       "jeu": "Consomme 1 Inspiration. Glace 80 % ATQ sur la cible + 1 cumul d'Interprétation ; 80 % répété 2 fois sur cibles touchées + adjacentes ; puis 40 % à tous. Talent : multiplicateur +8 % (cible) / +4 % (autres) par cumul d'Interprétation, +8 % / +4 % de plus avec ≥ 2 persos d'Érudition ; après l'attaque la cible repasse à 1 cumul (E1 : 15). 1 PC. Énergie +30. Robustesse 60 / 30 + 20 à tous.",
-      "sim": "KITS.theherta.turn : si a.inspi > 0 (−1 par usage) : 80 % + 8 % (16 % avec 2 Érudits) par cumul d'Interprétation de la cible principale (rob. 20), 2 × 80 % sur boss + bras, puis 40 % + 4 % (8 %) par cumul à tous ; cumuls de la cible principale réinitialisés à 1 (E1 : 15) ; +1 cumul appliqué par la compétence.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-16 (données du jeu) : robustesse 20 sur la cible + 0 aux répétitions → 5 (1er coup) + 10 (répétitions) + 5 (zone), total 20 (Avatar_TheHerta_00_Skill21_Phase02 : 15 fixe par instance en unités d'affichage ; ShowStanceList 140109 [60,0,30])",
-      "source": "texte du jeu",
+      "sim": "Mêmes 3 coups à 80 %, puis tous les ennemis : 40 % + 8 % par cumul sur la cible, 40 % + 4 % sur les autres (doublé avec 2 Érudits). Cumuls lus avant le coup sur la cible ; elle repasse à 1 (E1 : 15), puis reçoit ceux de la compétence.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le bonus par cumul était compté sur le premier coup et une seconde fois sur la zone ; cumuls réels en rencontre au lieu de 25 / 37 supposés.",
+      "source": "Avatar_TheHerta_00_Skill21_Phase02",
       "params": [
         {
           "cle": "comp-renforcee.mult",
@@ -128,10 +128,10 @@
       "groupe": "Compétences",
       "titre": "Talent — Donne-moi ça",
       "jeu": "Applique 1 cumul d'Interprétation aux ennemis qui entrent en combat ; 25 cumuls à un ennemi aléatoire (élite en priorité) à chaque vague. Voir bonus de la compétence renforcée ; 42 cumuls max ; cumuls transférés à la mort / départ d'un ennemi. Énergie +30 (talent). (niv. 10 ; 8 % → 9,2 % avec E3).",
-      "sim": "hertaInterp / hertaAttaque : compteurs par ennemi (boss, bras L, R) : +1 à l'entrée, +25 sur le boss au début, +1 par attaque alliée sur chaque cible touchée, plafond 42, reset à 1 (E1 : 15).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : cumuls dynamiques au lieu de 25/37 constants. Reste : mode rencontre : estimation 25/37 conservée ; transferts à la défaite d'un ennemi absents.",
-      "source": "texte du jeu",
+      "sim": "Cumuls portés par chaque ennemi (e.interp) : +1 à l'entrée, +25 au début de la vague sur le rang puis les PV les plus hauts, 42 au plus ; à la mort, ils passent un à un aux autres, rang puis PV d'abord ; l'ultime les redistribue, les plus gros vers le rang puis les PV les plus hauts.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : estimation constante remplacée. Reprise du texte du jeu pour « à chaque vague ».",
+      "source": "MAvatar_TheHerta_00_Passive_MagicMark (OnBeforeDying), _MagicMark_Caster, _ExtraMark ; Avatar_TheHerta_00_Skill03_Phase02",
       "params": [
         {
           "cle": "talent.cumuls",
@@ -170,10 +170,10 @@
       "groupe": "Traces",
       "titre": "A2 — Honnêteté indifférente",
       "jeu": "Quand un allié attaque : 1 cumul d'Interprétation par cible touchée ; Herta récupère 3 énergie par cible touchée (5 max). Compétence renforcée avec 42 cumuls sur la cible : DGT de glace +50 %.",
-      "sim": "hertaAttaque : +1 Interprétation par cible touchée et +3 énergie par cible (5 max) à chaque attaque alliée ; +50 % DGT de glace seulement avec 42 cumuls sur la cible principale.",
+      "sim": "hertaTouche : à chaque attaque alliée, +1 cumul et +3 énergie par ennemi distinct touché (5 comptés au plus) ; compétence renforcée : DGT +50 % si les cumuls lus (E1 compris) atteignent 42.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : 50 % conditionné à 42 cumuls ; énergie par attaque alliée ajoutée.",
-      "source": "texte du jeu",
+      "note": "Vérifié dans les fichiers du jeu le 2026-12-24.",
+      "source": "MAvatar_TheHerta_00_SkillTree01_Regen ; MAvatar_TheHerta_00_PointB1_42",
       "params": [
         {
           "cle": "a2.cumuls",
@@ -200,10 +200,10 @@
       "groupe": "Traces",
       "titre": "A4 — Message aux confins du savoir",
       "jeu": "DGT CRIT +80 % de tous les alliés en début de combat avec ≥ 2 persos d'Érudition ; au moins 3 cibles comptées pour A2 ; +1 cumul (+2 si Érudition) sur la cible la plus chargée après une attaque.",
-      "sim": "hertaAttaque : +1 cumul sur la cible la plus chargée (+2 si l'assaillant est de l'Érudition) ; au moins 3 cibles comptées pour l'énergie ; CRIT +80 % si 2 Érudits (constructeur).",
+      "sim": "Seulement avec 2 persos de l'Érudition : DGT CRIT de l'équipe +80 %, 3 cibles comptées au moins pour l'énergie, et après chaque attaque +1 cumul (+2 si l'attaquant est de l'Érudition) sur l'ennemi attaqué le plus chargé sous le plafond.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : cumuls A4 et énergie minimale de 3 cibles.",
-      "source": "texte du jeu",
+      "note": "Corrigé le 2026-12-24 : la condition des 2 Érudits manquait pour l'énergie et les cumuls.",
+      "source": "MAvatar_TheHerta_00_SkillTree02 ; MAvatar_TheHerta_00_PointB2_Ally",
       "params": [
         {
           "cle": "a4.cumuls",
@@ -224,10 +224,10 @@
       "groupe": "Traces",
       "titre": "A6 — Paysage de la théorie des cordes",
       "jeu": "Chaque cumul d'Interprétation appliqué donne 1 Réponse (99 max) ; à l'ultime, +1 % du multiplicateur par Réponse.",
-      "sim": "hertaUlt : +1 % de DGT de l'ultime par cumul de Réponse (+1 par cumul d'Interprétation appliqué, 99 max).",
+      "sim": "hertaUlt : +1 % au multiplicateur de l'ultime par Réponse (1 par cumul posé, 99 au plus), décompte réel.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : décompte réel de la Réponse (en combat de boss). Reste : mode rencontre : estimation 40/80 %.",
-      "source": "texte du jeu",
+      "note": "Corrigé le 2026-12-24 : c'était un bonus de DGT, et 40 / 80 supposés en rencontre.",
+      "source": "Avatar_TheHerta_00_Skill03_Phase02 (_SKL03_EXTRADAMAGE)",
       "params": [
         {
           "cle": "a6.valeur",
@@ -275,10 +275,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Clé des vents",
       "jeu": "+1 Inspiration à l'entrée en combat et après l'ultime ; après la compétence renforcée, prochaine action avancée de 35 %.",
-      "sim": "make : a.inspi = 1 en entrant en combat ; ultime : +1 ; renforcée : avance de 35 %.",
+      "sim": "1 Inspiration à l'entrée, 1 de plus à chaque ultime (2 au total, 4 au plus) ; compétence renforcée : prochaine action avancée de 35 %.",
       "statut": "exact",
-      "source": "texte du jeu",
-      "note": "Corrigé le 2026-12-14 : 1 Inspiration à l'entrée en combat.",
+      "source": "Avatar_TheHerta_00_Skill03_Phase02 et Skill21_Phase02 (Rank02)",
+      "note": "Corrigé le 2026-12-24 : l'Inspiration de plus à l'ultime manquait.",
       "params": [
         {
           "cle": "e2.avance",
@@ -328,10 +328,10 @@
       "groupe": "Eidolons",
       "titre": "E6 — Appât de la réponse",
       "jeu": "PÉN de RÉS glace +20 % ; ultime +140 % / 250 % / 400 % selon 3+ / 2 / 1 ennemis.",
-      "sim": "hertaUlt : +1,4 au multiplicateur (cas 3 ennemis) et res_pen 0,2.",
-      "statut": "approche",
-      "note": "Toujours +140 % (cas 3 ennemis) ; pas de +250 % / +400 % quand il reste 2 / 1 ennemi.",
-      "source": "texte du jeu",
+      "sim": "PÉN de RÉS glace +20 % ; multiplicateur de l'ultime +140 % / +250 % / +400 % selon 3 ennemis et plus / 2 / 1.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24.",
+      "source": "Avatar_TheHerta_00_Skill03_Phase02 (Rank06) ; MAvatar_TheHerta_00_Rank06_Buff",
       "params": [
         {
           "cle": "e6.valeur",
@@ -377,5 +377,5 @@
       "source": "texte du jeu"
     }
   ],
-  "maj": "2026-12-14"
+  "maj": "2026-12-24"
 }

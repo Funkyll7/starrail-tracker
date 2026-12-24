@@ -2,7 +2,7 @@
   "id": "8010",
   "nom": "Pionnier·ère Allégresse",
   "cleSim": "mcelation",
-  "maj": "2026-12-15",
+  "maj": "2026-12-24",
   "resume": "Soutien d'Allégresse : ultime donne Panache et Banger, DGT CRIT et comicompétence à l'allié. Corrigé : robustesse de la compétence et du coup réparti (10/5 → 20), énergie de la comicompétence (+5).",
   "capacites": [
     {
@@ -39,10 +39,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Compétence d'allégresse",
       "jeu": "60 % de l'ATQ sur tous les ennemis (robustesse 60, affichage 20), puis un coup d'allégresse (talent) si le Pionnier a du Banger, puis +20 Banger. Énergie +30.",
-      "sim": "hit(ATQ × 0,6, AOE robustesse 20), hitEla talent 30 %, gainCB 20 (+2 par comicompétence alliée, A6), énergie +30.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 : robustesse de la compétence 10 → 20 (texte du jeu : 60). Cumul de A6 « +2 par comicompétence alliée » à confirmer en jeu (le texte parle d'un seul +2).",
-      "source": "AvatarSkillConfig 801002",
+      "sim": "+2 Banger si le marqueur de l'A6 est présent, 60 % de l'ATQ sur tous (robustesse 20), comidégâts de 30 % si le Pionnier a du Banger (Banger le plus élevé de l'équipe), puis +20 Banger. Énergie +30.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le +2 de l'A6 arrivait après les DGT.",
+      "source": "Avatar_PlayerBoy_40_Skill02_Phase02",
       "params": [
         {
           "cle": "comp.mult",
@@ -216,20 +216,21 @@
       "cle": "a4",
       "groupe": "Traces",
       "titre": "A4 — Rappel",
-      "jeu": "Banger supplémentaire pour la comicompétence.",
-      "sim": "gainCB +2.",
-      "statut": "approche",
-      "source": "texte du jeu"
+      "jeu": "CRIT +15 %. Après l'ultime : +1 PC.",
+      "sim": "CRIT +15 % à la création, +1 PC à chaque ultime.",
+      "statut": "exact",
+      "source": "Avatar_PlayerBoy_40 : PointB2 [0.15, 1], MAvatar_PlayerBoy_40_SkillTree02",
+      "note": "Description du jeu corrigée le 2026-12-24 (elle parlait de Banger)."
     },
     {
       "cle": "a6",
       "groupe": "Traces",
       "titre": "A6 — Aha, attaque !",
-      "jeu": "Chaque comicompétence alliée donne +2 Banger à la prochaine compétence.",
-      "sim": "bonusComp : cumul par comicompétence.",
-      "statut": "approche",
-      "note": "Le texte parle d'un seul +2 ; le simulateur cumule. À confirmer en jeu.",
-      "source": "texte du jeu",
+      "jeu": "Après une comicompétence alliée, la prochaine compétence donne +2 Banger de plus (non cumulable).",
+      "sim": "Marqueur unique, consommé par la compétence suivante : +2 Banger avant ses DGT.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24.",
+      "source": "Avatar_PlayerBoy_40 : MAvatar_Player_40_PointB3_P1Mark (Stacking Replace)",
       "params": [
         {
           "cle": "a6.valeur",

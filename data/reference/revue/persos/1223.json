@@ -86,10 +86,10 @@
       "groupe": "Compétences",
       "titre": "Talent — Assaut des plumes",
       "jeu": "Moze est en Retrait tant qu'une Proie existe. Quand un allié attaque la Proie : 1 instance de DGT additionnels foudre 30 % ATQ (33 % au niv. 12) et −1 charge. Tous les 3 points de charge consommés : ATQ de suivi foudre 160 % ATQ (176 %) sur la Proie, sans consommer de charge. Proie dissipée à charge 0. Énergie +10 par suivi.",
-      "sim": "hit() : attaque alliée sur le boss Proie → mozeAttaqueAllie : DGT additionnels 30 % ATQ (niveau), charge −1, E1 +2 énergie ; tous les 3 points consommés : mozeSuivi (160 %, +10 énergie) ; charge 0 → mozeDissipe.",
-      "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : charge, DGT additionnels par attaque alliée, suivi tous les 3 points, +10 énergie par suivi, dissipation à charge 0, Retrait. Reste : Moze reste ciblable par l'aggro (non modélisé).",
-      "source": "texte du jeu",
+      "sim": "Toute attaque alliée sur la Proie, Moze compris : 30 % de l'ATQ, +2 énergie (E1) et −1 charge ; ses ATQ de suivi et sa compétence ne consomment pas de charge. Suivi de 160 % tous les 3 points. La Proie est un ennemi précis ; vaincue, le Retrait prend fin.",
+      "statut": "approche",
+      "note": "Corrigé le 2026-12-24 (Proie suivie par ennemi, attaques de Moze comptées). Reste jaune : l'ordre entre la fin de la compétence et la remise à 9 charges n'est pas établi.",
+      "source": "Avatar_Moze_00 : MAvatar_Moze_00_Skill02_ShadowTargetModifier, OnAfterBeingAttacked",
       "params": [
         {
           "cle": "talent.mult",
@@ -229,10 +229,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Héraut du châtiment",
       "jeu": "DGT CRIT +40 % quand tous les alliés infligent des DGT à la Proie.",
-      "sim": "hit() l.798 : cd +0,4 si g.proie > 0, pour tous les coups.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : Retrait : Moze n'est plus ciblable par les attaques ennemies tant que la Proie existe (cibles()). E2 « tous les alliés » : non vérifié.",
-      "source": "texte du jeu",
+      "sim": "DGT CRIT +40 % pour tous les alliés contre la seule Proie, dès la compétence qui la désigne.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le bonus valait contre tous les ennemis.",
+      "source": "Avatar_Moze_00 : MAvatar_Moze_00_Skill02_ShadowTargetModifier, OnBeforeBeingHitAll",
       "params": [
         {
           "cle": "e2.valeur",
@@ -281,11 +281,11 @@
       "cle": "e6",
       "groupe": "Eidolons",
       "titre": "E6 — Rassembleur de loyauté",
-      "jeu": "Multiplicateur de l'ATQ de suivi +25 %.",
-      "sim": "mozeSuivi : ×1,25 pour tous les suivis, y compris celui de l'ultime.",
+      "jeu": "Multiplicateur de l'ATQ de suivi +25 points (160 % → 185 %).",
+      "sim": "ATQ de suivi à 185 %, y compris celle de l'ultime.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : appliqué au suivi de l'ultime.",
-      "source": "texte du jeu",
+      "note": "Corrigé le 2026-12-24 : le code multipliait par 1,25 (200 %).",
+      "source": "Avatar_Moze_00_PassiveSkill01 : MDF_InsertDamagePercentage = SkillP01[2] + Rank06[0]",
       "params": [
         {
           "cle": "e6.valeur",
@@ -315,5 +315,5 @@
       "source": "texte du jeu"
     }
   ],
-  "maj": "2026-12-14"
+  "maj": "2026-12-24"
 }

@@ -30,10 +30,10 @@
    "groupe": "Passifs et phases",
    "titre": "Éveil du repos des morts",
    "jeu": "« Éveil du repos des morts » (Skill01, phase 1, recharge 1, délai initial 1) — Lorsque le Sépulcre sinistre subit un coup fatal, il dissipe l'effet Sommeil mortel de la cible correspondante, ce qui restaure des PV et régénère de l'énergie. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Lorsque le Sépulcre sinistre subit un coup fatal, il dissipe l'effet Sommeil mortel de la cible correspondante, ce qui restaure des PV et régénère de l'énergie. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Sépulcre détruit : le dormeur revient avec 50 % de ses PV max rendus et 300 points d'énergie.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-301203002",
@@ -49,10 +49,10 @@
    "groupe": "Passifs et phases",
    "titre": "Continuité éternelle",
    "jeu": "« Continuité éternelle » (SkillP01, phase 1, recharge 1, délai initial 1) — Le Sépulcre sinistre dispose d'un certain nombre de barres de PV. Chaque fois qu'il est attaqué, qu'il subit une Rupture de faiblesse ou qu'il subit des dégâts sur la durée, il perd 1 barre de PV. Paramètres du jeu : [5].",
-   "sim": "NON appliqué : « Chaque fois qu'il est attaqué, qu'il subit une Rupture de faiblesse ou qu'il subit des dégâts sur la durée, il perd 1 barre de PV. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "5 barres : une de moins par attaque reçue, par DGT de Rupture et par DGT continus ; le montant des DGT ne compte pas.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

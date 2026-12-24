@@ -2,7 +2,7 @@
   "id": "1506",
   "nom": "Louve d'argent Niv. 999",
   "cleSim": "sw999",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Perso de l'Allégresse (imaginaire), 5 étoiles. Elle utilise le Score caché au lieu de l'énergie : à 60 elle entre en MVP incontestée et enchaîne 3 ATQ normales renforcées. Le simulateur modélise bien le Score, les Butins légendaires, la comicompétence et E1/E2/E6. Écarts principaux : l'avance d'action de 100 % de l'ultime n'est pas appliquée (l'ultime part seulement à son propre tour), E4 absent, technique à 99 Banger non reprise, valeurs du talent non relevées par E5.",
   "capacites": [
     {
@@ -267,20 +267,20 @@
       "groupe": "Eidolons",
       "titre": "E5 — L'ATQ normale est le nouvel ultime",
       "jeu": "Ultime +2 (15 max), talent +2 (15 max), comicompétence +1 (15 max).",
-      "sim": "Butin (0,9 → 0,99) et comidégâts 40 % → 44 % via nv() ; mais CRIT/DGT CRIT par Score restent à 0,004/0,008.",
-      "statut": "approche",
-      "note": "Voir talent.",
-      "source": "texte du jeu"
+      "sim": "Ultime, talent et comicompétence par niveau : Butin 99 %, comidégâts 44 %, CRIT +0,44 % et DGT CRIT +0,88 % par point de Score au niv. 12.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : le CRIT par Score suit le niveau (nv(0,004) et nv(0,008)), l'ancienne remarque était périmée.",
+      "source": "AvatarSkillConfig 150604 niv. 12 [60, 240, 0,44, 0,0044, 3, 0,0088], 150621 niv. 12 [0,99, 6]"
     },
     {
       "cle": "e6",
       "groupe": "Eidolons",
       "titre": "E6 — Solo maxxing !",
       "jeu": "Les comidégâts de l'ATQ renforcée s'égaient de 50 %. À l'entrée d'un ennemi : Faiblesse absolue (faiblesse à tous les types, RÉS de base à 0 ; si déjà 0, RÉS du type −20 %).",
-      "sim": "egaie : +0,5 si o.renforce ; make : implants de faiblesse 9999 sur tous les types ; modsAllegresse : pen += RES[elem] (ou 0,2).",
-      "statut": "approche",
-      "note": "Les 3 Butins ne reçoivent pas les +50 % (pas de flag renforce), alors qu'ils ont lieu pendant l'ATQ renforcée : lecture du texte incertaine.",
-      "source": "texte du jeu"
+      "sim": "Faiblesse à tous les types, RÉS à 0 (−20 % si elle était à 0). Comidégâts égayés de 50 % pendant toute l'ATQ renforcée, Butins compris.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : les 3 Butins lancés pendant l'ATQ renforcée ne recevaient ni les +50 % de l'E6, ni le bonus de Score (+15 % par 60 points, 30 % max).",
+      "source": "Avatar_SilverWolf999_00_Ability.json, _M_SilverWolf999_00_IsDuringSkill11 (OnStack Rank06, OnBeforeHitAll), MAvatar_SilverWolf999_00_Rank06"
     },
     {
       "cle": "energie",

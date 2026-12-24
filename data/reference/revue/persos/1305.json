@@ -2,7 +2,7 @@
   "id": "1305",
   "nom": "Dr Ratio",
   "cleSim": "ratio",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Chasse imaginaire (5 étoiles) : compétence à 150 % qui peut déclencher un suivi de 270 %, d'autant plus qu'il y a de malus sur la cible ; l'ultime pose Folie du sage (suivi à chaque attaque alliée). Le simulateur couvre tout le kit. Écarts : Synthèse est recalculée à chaque coup (le jeu l'accumule en cumuls permanents), le suivi ne rend pas d'énergie, et le coup additionnel de E2 n'a pas les bonus de CRIT.",
   "capacites": [
     {
@@ -103,10 +103,10 @@
       "groupe": "Compétences",
       "titre": "Talent — Cogito, Ergo Sum",
       "jeu": "40 % de chances fixes de lancer un suivi de 270 % de l'ATQ sur la cible quand il utilise sa compétence, +20 % par malus. Si la cible meurt avant, le suivi part sur un autre ennemi. Énergie +5, robustesse 10.",
-      "sim": "battle.js ratioSuivi : nv(a, 2.7, « Talent ») × ATQ sur le boss (robustesse 10), ratioOpts. Pas d'énergie de base.",
-      "statut": "approche",
-      "note": "Le suivi ne rend pas ses 5 énergie (SPBase 5, AvatarSkillConfig 130504). Les 15 énergie de E4 sont bien comptées.",
-      "source": "texte du jeu + AvatarSkillConfig 130504",
+      "sim": "Tirage 40 % + 20 % par malus déjà présent sur la cible, fait avant les DGT de la compétence ; suivi de 270 % (niveau), +5 énergie. Cible vaincue : un autre ennemi au hasard.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le tirage comptait le malus d'Inférence posé par cette même compétence.",
+      "source": "Avatar_Dr_Ratio_00_Ability.json, Skill02_Phase02 et PassiveSkill01_Insert_Phase01",
       "params": [
         {
           "cle": "talent.mult",
@@ -162,10 +162,10 @@
       "groupe": "Traces",
       "titre": "A2 — Synthèse",
       "jeu": "Quand Dr Ratio utilise sa compétence : CRIT +2,5 % et DGT CRIT +5 % par malus sur la cible, cumulable 6 fois.",
-      "sim": "comp : a.synth = min(6 ou 10, synth + nbMalus) avant le coup ; ratioOpts lit a.synth (CRIT 2,5 % / DGT CRIT 5 % par cumul).",
-      "statut": "approche",
+      "sim": "+1 cumul par malus de la cible à chaque compétence, avant les DGT ; 6 cumuls au plus (E1 : 10), conservés.",
+      "statut": "exact",
       "note": "Corrigé le 2026-12-14 : cumuls permanents au lieu de recalculés à chaque coup.",
-      "source": "https://www.prydwen.gg/star-rail/characters/dr-ratio",
+      "source": "Avatar_Dr_Ratio_00_Ability.json, Skill02_Phase02 (Skill03_PointB1_Buff)",
       "params": [
         {
           "cle": "a2.valeur",
@@ -234,20 +234,20 @@
       "groupe": "Eidolons",
       "titre": "E1 — L'arrogance engendre le malheur",
       "jeu": "Le maximum de cumuls de Synthèse augmente de 4 (10) et il gagne 4 cumuls au début du combat.",
-      "sim": "make : synth = 4 au départ ; plafond 10.",
-      "statut": "approche",
+      "sim": "Plafond 10 et 4 cumuls au début du combat.",
+      "statut": "exact",
       "note": "Corrigé le 2026-12-14 : 4 cumuls de départ, conservés.",
-      "source": "texte du jeu"
+      "source": "Avatar_Dr_Ratio_00_Ability.json, Rank01 (OnEnterBattle, LayerAddWhenStack 4)"
     },
     {
       "cle": "e2",
       "groupe": "Eidolons",
       "titre": "E2 — Le diable est dans les détails",
       "jeu": "Quand le suivi du talent touche : DGT additionnels imaginaires de 20 % de l'ATQ par malus, 4 fois au maximum.",
-      "sim": "ratioSuivi : coup additionnel 20 % ATQ × malus (4 max) avec ratioOpts (Synthèse, Déduction).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : bonus de Ratio ajoutés.",
-      "source": "texte du jeu",
+      "sim": "Après le suivi : un coup additionnel de 20 % de l'ATQ par malus de la cible, 4 au plus, chacun avec son propre tirage critique.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : un seul coup groupé auparavant.",
+      "source": "Avatar_Dr_Ratio_00_PassiveSkill01_Insert_Phase02 (boucle _DebuffCount)",
       "params": [
         {
           "cle": "e2.valeur",
@@ -339,10 +339,10 @@
       "groupe": "Particularités",
       "titre": "Folie du sage — condition de déclenchement",
       "jeu": "Quand un allié attaque la cible marquée, 2 fois au plus ; la cible est la dernière cible de l'ultime.",
-      "sim": "battle.js l.1436 : attaque alliée (attack = true), cible « boss » uniquement, hors Ratio, pas pendant un suivi de Ratio. Le sage ne suit pas une cible précise : tout coup sur le boss compte.",
-      "statut": "approche",
-      "note": "Contre les bras L et R : aucun déclenchement ; avec plusieurs ennemis en mode rencontre, la cible marquée n'est pas suivie.",
-      "source": "battle.js"
+      "sim": "Marque posée sur la cible de l'ultime, une seule à la fois ; un allié attaque cet ennemi : suivi de Ratio contre lui, 2 fois (E6 : 3).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : la marque suivait l'emplacement de la cible, pas l'ennemi.",
+      "source": "Avatar_Dr_Ratio_00_Ability.json, Skill03_Phase02 (Skill03_TheFool)"
     }
   ]
 }

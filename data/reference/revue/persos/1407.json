@@ -2,7 +2,7 @@
   "id": "1407",
   "nom": "Castorice",
   "cleSim": "castorice",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "DPS quantique (mnémesprit Aile du néant) qui se charge en perdant des PV d'équipe. Corrigé le 2026-12-14 : talent en cumuls progressifs (3 max) avec durée de 3 tours de Castorice, trace de VIT +40 % dès le début du combat (jauge conservée), RÉS −20 % du territoire relevée avec le niveau. Restent : ultime possible à 50 % de Nouvelle pousse à la Rupture (règle du mode, à confirmer), Nouvelle pousse max fixe, rebonds des Ailes lus avec la mauvaise table, technique « invoquée » non simulée.",
   "capacites": [
     {
@@ -28,10 +28,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Caresse du papillon",
       "jeu": "Consomme 30 % des PV actuels de tous les alliés. Inflige des DGT quantiques égaux à 50 % des PV max de Castorice à la cible et 30 % de ses PV max aux cibles adjacentes. Si les PV sont insuffisants, ils tombent à 1. Remplacée par Étreinte du dragon funeste quand Aile du néant est présent. Robustesse : 20 sur la cible, 10 sur les adjacents. Coûte 1 point de compétence, pas d'énergie.",
-      "sim": "KITS.castorice.turn, branche sans Aile du néant : depensePC(), lose(x, PV actuels × 0,3, consommation) pour tous les alliés (Castorice comprise). hit(PV max × 0,5, robustesse 20) sur la cible (R ou boss) et × 0,6 (= 30 %/50 %) sur les deux autres emplacements, robustesse 10.",
-      "statut": "approche",
-      "note": "Le simulateur frappe toujours les 2 autres emplacements comme « adjacents ». Dans le jeu, un ennemi au bord n'a qu'un voisin. Les PV perdus alimentent Nouvelle pousse (talent), voir plus bas. 1.151.0 : ne coûte aucun point de compétence (AvatarSkillConfig, BPNeed absent ou -1), utilisable à 0 PC (COMP_GRATUITE).",
-      "source": "texte du jeu",
+      "sim": "−30 % des PV actuels à toute l'équipe, puis PV max × 0,5 sur la cible (robustesse 20) et × 0,3 sur ses voisins réels (robustesse 10) ; aucun point de compétence.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : en rencontre, un ennemi au bord n'a qu'un voisin ; l'ancienne remarque ne valait que pour le mode boss.",
+      "source": "AvatarSkillConfig 140702 [0,3, 0,5, 0,3], ShowStanceList [60, 0, 30] ; Avatar_Castorice_00_Ability.json",
       "params": [
         {
           "cle": "comp.mult",
@@ -116,10 +116,10 @@
       "groupe": "Compétences",
       "titre": "Technique — Prélude à la mort",
       "jeu": "Brouillard du néant 20 s. Attaquer engage le combat, invoque Aile du néant (avance 100 %, territoire) avec des PV = 50 % du max de Nouvelle pousse, et consomme 40 % des PV actuels de tous les alliés. Si Aile du néant n'est pas invoqué, Castorice obtient 30 % du max de Nouvelle pousse.",
-      "sim": "battle.js ~l.189 : si la technique est activée, g.newbud = 30 % de 34 000 et tous les alliés perdent 40 % de leurs PV actuels (qui s'ajoutent aussi à Nouvelle pousse).",
-      "statut": "approche",
-      "note": "Seule la branche « sans invocation » est simulée. La branche qui invoque Aile du néant dès le début n'existe pas. La perte de 40 % ajoute de la Nouvelle pousse en plus des 30 % (à confirmer dans le jeu).",
-      "source": "texte du jeu"
+      "sim": "castoriceInvoque : Aile du néant à 50 % du maximum de Nouvelle pousse, action immédiate (Castorice aussi avec l'E2), territoire actif ; puis −40 % des PV actuels des alliés après les autres techniques, convertis en PV du dragon.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-24 : la branche qui invoque Aile du néant est bien simulée. Les 30 % de Nouvelle pousse ne valent que sans cette invocation, donc jamais ici.",
+      "source": "Avatar_Castorice_00_Ability.json, SkillMazeInLevel et StageAbility_Maze_Castorice_00_Modifier (OnEnterBattle, priorité −81) ; AvatarSkillConfig 140707 [0,4, 0,5, 20, 0,3]"
     },
     {
       "cle": "memo-comp-griffe",
@@ -144,10 +144,10 @@
       "groupe": "Compétences",
       "titre": "Mnémesprit — Souffle des ombres",
       "jeu": "Consomme 25 % des PV max d'Aile du néant et inflige 24 % des PV max de Castorice à tous les ennemis, sans finir le tour. Répété : multiplicateur 28 % puis 34 % (plafond). À ≤ 25 % de PV, l'utilisation fait tomber les PV à 1 et déclenche Ailes ravageuses de ruines. Robustesse : 10 (valeur issue d'un wiki). Le seuil de 25 % est contrôlé à la fin de chaque Souffle, soins compris ; un soin peut annuler le dernier Souffle (BP_OneMore_SkillChange, CurrentHP OnChange). Aucun ultime ni renfort ne s'insère entre deux Souffles (IsSkillInsertable: false ; wiki Fandom, page Castorice/Combat). Si tous les ennemis présents meurent, le tour s'arrête sans explosion.",
-      "sim": "netherwing.turn : seuil contrôlé après chaque Souffle, Rencontre.verrou pendant la séquence, tour terminé si aucun ennemi n'est présent.",
-      "statut": "approche",
-      "note": "Contradiction ouverte : SkipAttackSettlement: true et le texte du jeu font de la série de Souffles UNE seule attaque (un règlement « après l'attaque », donc 4 Souffles sans autre soin, comme l'écrit Prydwen). La sim règle encore à chaque Souffle, car la lecture stricte donne ≈ 8 700 points en Fiction pure pour 21 520 réels. À trancher en jeu : l'énergie de Tribbie monte-t-elle après chaque Souffle ? Non codé : fin du tour si tous les ennemis sont bloqués à un seuil de PV. 1.152.0 : toute la série est une seule attaque, réglée une fois à la fin (SkipAttackSettlement) ; 4 Souffles à E0.",
-      "source": "fichiers du jeu, Servant_CastoriceServant_00",
+      "sim": "netherwing.turn : seuil contrôlé après chaque Souffle, rien ne s'insère pendant la série, une seule attaque réglée à la fin (soins, zone de Tribbie, Ferveur) ; tour terminé sans explosion si aucun ennemi n'est présent.",
+      "statut": "exact",
+      "note": "Tranché : toute la série est UNE attaque (SkipAttackSettlement: true ; vidéo du joueur du 2026-12-23), codé depuis la 1.152.0 ; l'ancienne contradiction est levée. Non codé : fin du tour si tous les ennemis sont bloqués à un seuil de PV.",
+      "source": "Servant_CastoriceServant_00_Ability.json, SkillPerformFinish et BP_OneMore_SkillChange",
       "params": [
         {
           "cle": "memo-comp-souffle.mult",
@@ -275,10 +275,10 @@
       "groupe": "Eidolons",
       "titre": "E1 — Demoiselle des terres glacées",
       "jeu": "Si les PV actuels de la cible ennemie sont ≤ 80 % / ≤ 50 % du max, les DGT d'Étreinte du dragon funeste, Griffe, Souffle et Ailes ravageuses valent 120 % / 140 %.",
-      "sim": "castoriceE1() : ×1,2 si PV du boss ≤ 80 %, ×1,4 si ≤ 50 % ; passé en extra_mult aux 4 capacités concernées.",
-      "statut": "approche",
-      "note": "Le calcul utilise le pourcentage de PV du boss entier (pas de chaque ennemi / bras).",
-      "source": "texte du jeu"
+      "sim": "casE1Frac : ×1,2 si l'ennemi frappé est à ≤ 80 % de ses PV, ×1,4 à ≤ 50 %, lu pour chaque ennemi au moment de chaque coup.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le pourcentage de PV de l'ennemi principal servait pour tous.",
+      "source": "AvatarRankConfig 140701 [0,8, 0,5, 1,2, 1,4] ; Avatar_Castorice_00_Ability.json (CastoriceServant_Rank01_HPRatio01 / 02)"
     },
     {
       "cle": "e2",
@@ -322,10 +322,10 @@
       "groupe": "Eidolons",
       "titre": "E6 — Déferlement du temps",
       "jeu": "Quand Castorice ou Aile du néant infligent des DGT, PÉN de RÉS quantique +20 %. Aile du néant peut ignorer la faiblesse pour réduire la robustesse ; sa Rupture déclenche l'effet de Rupture quantique ; Ailes ravageuses +3 rebonds.",
-      "sim": "hit() : pen += 0,2 pour Castorice/Aile du néant. ignore_weak = E6 sur les coups d'Aile du néant. Rebonds 6 + 3.",
-      "statut": "approche",
-      "note": "L'effet de Rupture quantique déclenché par Aile du néant (Intrication) n'est pas simulé : seul le retrait de robustesse l'est. Impact faible.",
-      "source": "texte du jeu"
+      "sim": "PÉN de RÉS quantique +20 % ; Aile du néant réduit la robustesse sans faiblesse et sa Rupture pose l'Intrication ; Ailes ravageuses : +3 rebonds.",
+      "statut": "exact",
+      "note": "Fiche périmée : la Rupture d'Aile du néant suit la règle commune, Intrication comprise.",
+      "source": "Servant_CastoriceServant_00 : Rank06_ForceStanceDamage ; Rank06 [0.2, 3]"
     },
     {
       "cle": "ex",

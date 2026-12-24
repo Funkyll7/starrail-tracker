@@ -2,7 +2,7 @@
   "id": "1210",
   "nom": "Guinaifen",
   "cleSim": "guinaifen",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Sous-DPS feu (Nihilité) basé sur les dégâts sur la durée : Brûlure (compétence, ATQ normale), explosion à l'ultime, Baiser enflammé (vulnérabilité). Le simulateur couvre bien le cœur du kit. Écarts : E1 absent, Brûlure de la compétence toujours appliquée (aucun jet), Baiser et énergie E4 non déclenchés par l'explosion de l'ultime.",
   "capacites": [
     {
@@ -110,10 +110,10 @@
       "groupe": "Compétences",
       "titre": "Talent — Chapeau l'artiste (Baiser enflammé)",
       "jeu": "Après que la Brûlure a infligé des DGT à un ennemi : 100% de chances de base de lui poser Baiser enflammé : DGT subis +7%, 3 tours, cumulable 3 fois.",
-      "sim": "battle.js dotFrappe (1710) : à chaque tic complet d'une Brûlure de Guinaifen, g.baiser +1 (3 max, 4 avec E6), g.baiserTours = 3 ; vulnérabilité +7% x cumuls (~1067). Pas de jet de chance.",
-      "statut": "approche",
-      "note": "Un seul compteur pour tout le terrain (pas par ennemi). Ni le Baiser ni l'énergie E4 ne sont déclenchés par l'explosion de l'ultime (fraction 0,92 ≠ 1) : le jeu parle de « DGT infligés par la Brûlure » sans exclure l'explosion (à confirmer). Aucun jet d'application (100% de base x EHR x RÉS).",
-      "source": "texte du jeu",
+      "sim": "Toute Brûlure qui inflige des DGT, tic ou explosion, quel que soit l'allié : Baiser enflammé posé juste avant ces DGT sur cet ennemi, 100 % de chances de base ; DGT subis +7 %, 3 cumuls, 3 tours.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : seuls les tics de ses Brûlures comptaient, sans tirage.",
+      "source": "Avatar_Guinaifen_00_Ability.json, Guinaifen_00_Oil (OnBeforeBeingHitAll, STAT_DOT_Burn) et Oil_Sub",
       "params": [
         {
           "cle": "talent.valeur",
@@ -140,9 +140,9 @@
       "groupe": "Compétences",
       "titre": "Technique — Démonstration de talent",
       "jeu": "Engage le combat. 4 coups de 50% de l'ATQ sur une cible aléatoire, chacun avec 100% de chances de base de poser Baiser enflammé.",
-      "sim": "battle.js ~10127 : 4 x techDgt 50% sur une cible aléatoire (robustesse 5), +1 cumul de Baiser si la cible est le boss, baiserTours >= 3. Pas de jet de chance.",
-      "statut": "approche",
-      "source": "texte du jeu (robustesse du jeu : 20 au total, non répartie)",
+      "sim": "4 coups de 50 % de l'ATQ, chacun sur un ennemi au hasard, avec Baiser enflammé sur l'ennemi touché (tirage à 100 % de chances de base).",
+      "statut": "exact",
+      "source": "Avatar_Guinaifen_00_Ability.json, MazeSkill_Modifier",
       "params": [
         {
           "cle": "technique.mult",
@@ -150,7 +150,8 @@
           "defaut": 0.5,
           "unite": "× ATQ"
         }
-      ]
+      ],
+      "note": "Corrigé le 2026-12-24."
     },
     {
       "cle": "a2",
@@ -191,10 +192,10 @@
       "groupe": "Traces",
       "titre": "A6 — Marche sur le feu",
       "jeu": "+20% de DGT contre les ennemis brûlés.",
-      "sim": "dmg_bonus +0,2 sur l'ATQ normale, la compétence et l'ultime si le boss a une Brûlure de Guinaifen.",
+      "sim": "ATQ normale, compétence et ultime : +20 % contre chaque cible sous Brûlure, quel qu'en soit l'auteur. Les tics de DoT ne le reçoivent pas.",
       "statut": "approche",
-      "note": "Les DGT des Brûlures elles-mêmes ne reçoivent pas ce bonus dans le code (à confirmer si le jeu l'applique aux DoT : prydwen le traite comme un bonus de DGT général).",
-      "source": "texte du jeu",
+      "note": "Le jeu applique OnBeforeHitAll à « ses DGT » contre un ennemi brûlé ; rien dans les fichiers ne dit si ce rappel vaut pour les DGT sur la durée.",
+      "source": "Avatar_Guinaifen_00_Ability.json, SkillTree03 (OnBeforeHitAll)",
       "params": [
         {
           "cle": "a6.valeur",
@@ -242,10 +243,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Se brosser les dents en sifflant",
       "jeu": "ATQ normale et compétence : +40% au multiplicateur de la Brûlure sur les cibles déjà brûlées.",
-      "sim": "guinaiBrule : mult + 0,4 si E2 et Brûlure déjà présente (valeur absolue ajoutée au 218%).",
-      "statut": "approche",
-      "note": "Ambiguïté : « +40% » est ajouté en points (2,58) ; une lecture relative donnerait 2,18 x 1,4 = 3,05.",
-      "source": "texte du jeu",
+      "sim": "Cible déjà sous une Brûlure, quel qu'en soit l'auteur : multiplicateur 218,208 % + 40 points.",
+      "statut": "exact",
+      "note": "Tranché le 2026-12-24 : addition au multiplicateur.",
+      "source": "Avatar_Guinaifen_00_Ability.json, Skill02_Phase02 (Modifier_Burn_DamagePercentage = Skill02[3] + Rank02[0])",
       "params": [
         {
           "cle": "e2.valeur",
@@ -269,10 +270,10 @@
       "groupe": "Eidolons",
       "titre": "E4 — Bloquer des projectiles avec la tête",
       "jeu": "+2 énergie à chaque fois que ses Brûlures infligent des DGT.",
-      "sim": "dotFrappe : +2 énergie par tic complet (fraction 1) d'une Brûlure de Guinaifen.",
-      "statut": "approche",
-      "note": "Pas d'énergie pour l'explosion de l'ultime (voir talent).",
-      "source": "texte du jeu",
+      "sim": "+2 énergie à chaque DGT d'une Brûlure de Guinaifen, explosions comprises.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : les explosions ne comptaient pas.",
+      "source": "Avatar_Guinaifen_00_Ability.json, Rank04 (OnAfterBeingHitAll, DOT de feu)",
       "params": [
         {
           "cle": "e4.energie",

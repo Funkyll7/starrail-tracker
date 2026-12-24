@@ -40,10 +40,10 @@
    "groupe": "Passifs et phases",
    "titre": "Retour de bâton",
    "jeu": "« Retour de bâton » (Skill02, phase 1, recharge 1, délai initial 1) — Entre en état de contre : lorsqu'il est attaqué, lance immédiatement Feuille articulée sur l'assaillant. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre en état de contre : lorsqu'il est attaqué, lance immédiatement Feuille articulée sur l'assaillant. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "État de contre : une riposte par tour joué, retiré par la Rupture (xuanTouche, xuanContre).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202208003",

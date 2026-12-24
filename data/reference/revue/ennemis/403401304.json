@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_FireProwler_00_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag, LMCountDown). Règles : UseSkill05 (score 1) — LMCountDown == 0 : utilise « Destruction des chaînes » || UseSkill01 (score 0.5) — LMCountDown != 0 ET (AIFlag == 1 OU AIFlag == 2) : si SkillFlag == 1 : utilise « Tempête de la mort » sinon utilise « Destin déclinant » || UseSkill03 (score 0.5) — LMCountDown != 0 ET AIFlag == 3 : si nombre d'unités (CasterSummonedMinions) > 0 : utilise « Croisée des chemins » sinon si SkillFlag == 1 : utilise « Tempête de la mort » sinon utilise « Destin déclinant » || UseSkill06 (score 0.5) — LMCountDown != 0 ET AIFlag == 4 : utilise « Lamentation des ténèbres » || UseSkill06 (score 0.5) — LMCountDown != 0 ET AIFlag == 5 : utilise « Lamentation des ténèbres » || UseSkill01 (score 0.5) — LMCountDown != 0 ET AIFlag == 6 : utilise « Tempête de la mort » || UseSkill03 (score 0.5) — AIFlag == 1 : utilise « Pleurs moribonds » || UseSkill05 (score 0.5) — AIFlag == 2 : utilise « Souffrance inévitable » || UseSkill05 (score 1) — LMCountDown == 0 : utilise « Destruction des chaînes » || UseSkill01 (score 0.5) — LMCountDown != 0 ET (AIFlag == 1 OU AIFlag == 2) : si SkillFlag == 1 : utilise « Tempête de la mort » sinon utilise « Destin déclinant » || UseSkill03 (score 0.5) — LMCountDown != 0 ET AIFlag == 3 : si nombre d'unités (CasterSummonedMinions) > 0 : utilise « Croisée des chemins » sinon si SkillFlag == 1 : utilise « Tempête de la mort » sinon utilise « Destin déclinant » || UseSkill06 (score 0.5) — LMCountDown != 0 ET AIFlag == 4 : utilise « Lamentation des ténèbres » || … (4 autres décisions)",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W4_FireProwler_00_AI_IF.json"
+   "sim": "Ordre du fichier d'IA du jeu : enchaîné, Destin déclinant et Tempête de la mort à tour de rôle, Croisée des chemins, deux Lamentations des ténèbres, Tempête de la mort ; à son 8e tour, ou dès qu'une barre de robustesse est vidée, Destruction des chaînes. Libéré, il se charge puis lance Souffrance inévitable (phase 1) ou Départ sans larmes (phase 2).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403401301",
@@ -49,80 +49,80 @@
    "groupe": "Passifs et phases",
    "titre": "Croisée des chemins",
    "jeu": "« Croisée des chemins » (Skill03, phases 1/2, recharge 1, délai initial 1) — Fait entrer le Réceptacle d'anéantissement dans l'état Rituel partagé. Paramètres du jeu : [1.5].",
-   "sim": "NON appliqué : « Fait entrer le Réceptacle d'anéantissement dans l'état Rituel partagé. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Prépare les Réceptacles, sans DGT. En phase 2, son action suivante est retardée de 150 % de plus.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403401304",
    "groupe": "Passifs et phases",
    "titre": "Lamentation des ténèbres",
    "jeu": "« Lamentation des ténèbres » (Skill06, phases 1/2, recharge 1, délai initial 1) — Lance Tempête de la mort ou Destin déclinant avec le Réceptacle d'anéantissement dans une ATQ conjointe, puis absorbe le Réceptacle d'anéantissement. Paramètres du jeu : []. Énergie donnée à l'allié touché : 10.",
-   "sim": "NON appliqué : « Lance Tempête de la mort ou Destin déclinant avec le Réceptacle d'anéantissement dans une ATQ conjointe, puis absorbe le Réceptacle d'anéantissement. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Tempête de la mort ou Destin déclinant à tour de rôle, avec un coup de plus par Réceptacle du même type (2 au plus en phase 1, 4 en phase 2) ; ces Réceptacles disparaissent.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403401305",
    "groupe": "Passifs et phases",
    "titre": "Pleurs moribonds",
    "jeu": "« Pleurs moribonds » (Skill031, phase 1, recharge 1, délai initial 1) — Obtient de la Puissance de la calamité et entre dans l'état Pleurs moribonds. Lance Souffrance inévitable lors de la prochaine action. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Obtient de la Puissance de la calamité et entre dans l'état Pleurs moribonds. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "6 cumuls de Puissance de la calamité et 4 Réceptacles qui agissent, dont un bonus. Une seule action par tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403401306",
    "groupe": "Passifs et phases",
    "titre": "Lamentation silencieuse",
    "jeu": "« Lamentation silencieuse » (Skill04, phase 2, recharge 1, délai initial 1) — Obtient de la Puissance de la calamité et entre dans l'état Lamentation silencieuse. Utilise Départ sans larmes lors de la prochaine action. Paramètres du jeu : [8, 0.003, 2.5].",
-   "sim": "NON appliqué : « Obtient de la Puissance de la calamité et entre dans l'état Lamentation silencieuse. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Départ sans larmes lors de la prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "8 cumuls de Puissance de la calamité et 4 Réceptacles qui agissent, dont un bonus. Une seule action par tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403401307",
    "groupe": "Coups",
    "titre": "Souffrance inévitable",
    "jeu": "« Souffrance inévitable » (Skill05, phase 1, recharge 1, délai initial 1) — Consomme tous les cumuls de Puissance de la calamité et inflige plusieurs instances de DGT physiques mineurs à toutes les cibles. Le nombre d'instances de DGT augmente en fonction du nombre de cumuls de Puissance de la calamité consommés. Puis, inflige des DGT physiques mineurs à toutes les cibles. Paramètres du jeu : [2, 0.2, 2]. Énergie donnée à l'allié touché : 20.",
-   "sim": "NON appliqué : « Consomme tous les cumuls de Puissance de la calamité et inflige plusieurs instances de DGT physiques mineurs à toutes les cibles. » (effet non interprété (valeur ou portée ambiguë)) ; « Le nombre d'instances de DGT augmente en fonction du nombre de cumuls de Puissance de la calamité consommés. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ATQ × 0,2 par coup, 2 coups par cumul (8 au plus), puis ATQ × 2 à toute l'équipe. Les Réceptacles disparaissent et il rejoue aussitôt.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403401308",
    "groupe": "Coups",
    "titre": "Départ sans larmes",
    "jeu": "« Départ sans larmes » (Skill07, phase 2, recharge 1, délai initial 1) — Inflige des DGT physiques à toutes les cibles et consomme tous les cumuls de Puissance de la calamité pour infliger plusieurs instances de DGT physiques mineurs supplémentaires. Le nombre d'instances de DGT augmente en fonction du nombre de cumuls de Puissance de la calamité consommés. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [1, 0.4, 2.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | NON appliqué : « Le nombre d'instances de DGT augmente en fonction du nombre de cumuls de Puissance de la calamité consommés. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ATQ × 2,5 à toute l'équipe, puis ATQ × 0,4 par cumul. Les Réceptacles disparaissent.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403401309",
    "groupe": "Passifs et phases",
    "titre": "Douleur de la séparation",
    "jeu": "« Douleur de la séparation » (PassiveSkill01, phases 1/2, recharge 1, délai initial 1) — Lors de l'utilisation de Tempête de la mort ou Destin déclinant, invoque un Réceptacle d'anéantissement. Lorsque le Réceptacle d'anéantissement est éliminé, cette unité perd des PV. Lorsque cette unité utilise une nouvelle fois Tempête de la mort ou Destin déclinant, lance une attaque conjointe avec le Réceptacle d'anéantissement invoqué par cette attaque avant de l'absorber. Paramètres du jeu : [135, 16, 0.003].",
-   "sim": "« Lors de l'utilisation de Tempête de la mort ou Destin déclinant, invoque un Réceptacle d'anéantissement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Lorsque le Réceptacle d'anéantissement est éliminé, cette unité perd des PV. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque cette unité utilise une nouvelle fois Tempête de la mort ou Destin déclinant, lance une attaque conjointe avec le Réceptacle d'anéantissement invoqué par cette attaque avant de l'absorber. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Tempête de la mort et Destin déclinant invoquent 2 Réceptacles s'il n'en reste pas de ce type. Chaque Réceptacle éliminé lui coûte 0,3 % de ses PV max, sans pouvoir le tuer.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403401310",
    "groupe": "Passifs et phases",
    "titre": "Sacrifice perdu",
    "jeu": "« Sacrifice perdu » (PassiveSkill02, phases 1/2, recharge 1, délai initial 1) — Lors de l'utilisation de Pleurs moribonds ou Lamentation silencieuse, invoque un Réceptacle d'anéantissement. Lorsque le Voleur de flammes de l'apocalypse est dans l'état Destruction des chaînes et que le Réceptacle d'anéantissement subit un coup fatal, réinvoque immédiatement le Réceptacle d'anéantissement et réduit la robustesse du Voleur de flammes de l'apocalypse. Paramètres du jeu : [0.6, 0.8, 0.3, 1, 0.2].",
-   "sim": "« Lors de l'utilisation de Pleurs moribonds ou Lamentation silencieuse, invoque un Réceptacle d'anéantissement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Lorsque le Voleur de flammes de l'apocalypse est dans l'état Destruction des chaînes et que le Réceptacle d'anéantissement subit un coup fatal, réinvoque immédiatement le Réceptacle d'anéantissement et réduit la robustesse du Voleur de flammes de l'apocalypse. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Un Réceptacle éliminé pendant la charge retire 1 cumul et revient ; à 0 cumul, l'attaque chargée part tout de suite. Corrosion : 60 % des PV perdus en phase 1, 80 % en phase 2.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403401311",
@@ -179,20 +179,20 @@
    "groupe": "Passifs et phases",
    "titre": "Destruction des chaînes",
    "jeu": "« Destruction des chaînes » (Skill08, phases 1/2, recharge 1, délai initial 1) — Entre dans l'état Destruction des chaînes, invoque 4 Réceptacles d'anéantissement et leur applique Entrave. Paramètres du jeu : [].",
-   "sim": "« Entre dans l'état Destruction des chaînes, invoque 4 Réceptacles d'anéantissement et leur applique Entrave. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Entre dans l'état libéré : ATQ +25 %, VIT +25 %, robustesse réductible, puis une autre action dans le même tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403401317",
    "groupe": "Coups",
    "titre": "Résurrection de la calamité",
    "jeu": "« Résurrection de la calamité » (SkillP01, phases 1/2, recharge 1, délai initial 1) — Après avoir perdu la première couche de robustesse, dissipe tous les malus de contrôle, entre dans l'état Destruction des chaînes et agit immédiatement. La robustesse ne peut pas descendre en dessous d'1 cumul avant d'entrer dans l'état Destruction des chaînes. Paramètres du jeu : [0.25, 0.25, 95, 0.1, 0.5, 225].",
-   "sim": "NON appliqué : « Après avoir perdu la première couche de robustesse, dissipe tous les malus de contrôle, entre dans l'état Destruction des chaînes et agit immédiatement. » (effet conditionnel ou propre au boss : non interprété) ; « La robustesse ne peut pas descendre en dessous d'1 cumul avant d'entrer dans l'état Destruction des chaînes. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Deux barres de robustesse de 300. Enchaîné, seule l'élimination d'un Réceptacle les réduit (75) ; libéré, notre équipe les réduit aussi, et chaque Réceptacle éliminé en retire 31,7. Première barre vidée : contrôles dissipés, action immédiate et état libéré. Éliminer le Réceptacle bonus donne une action supplémentaire et DGT +50 % (5 cumuls au plus, 1 tour).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403401318",

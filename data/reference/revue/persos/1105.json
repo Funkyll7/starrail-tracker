@@ -2,7 +2,7 @@
   "id": "1105",
   "nom": "Natasha",
   "cleSim": "natasha",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Rôle : soigneuse. Le simulateur modélise bien la compétence et son soin continu, l'ultime, le talent, les traces et E1-E4 ; écarts mineurs sur le niveau du talent (E5) et E6.",
   "capacites": [
     {
@@ -144,10 +144,10 @@
       "groupe": "Traces",
       "titre": "A2 — Apaisement",
       "jeu": "La compétence supprime 1 malus de l'allié ciblé.",
-      "sim": "turn() : s.dissiper(low). Sans effet sur ce boss (aucun malus dissipable, R_DISS).",
-      "statut": "approche",
-      "note": "Codée, aucun effet dans le combat du boss.",
-      "source": "texte du jeu"
+      "sim": "La compétence retire 1 malus de l'allié soigné.",
+      "statut": "exact",
+      "note": "Vérifié dans les fichiers du jeu le 2026-12-24.",
+      "source": "Avatar_Natasha_00 : DispelStatus Numbers PointB1[0] = 1"
     },
     {
       "cle": "a4",
@@ -220,10 +220,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Recherche clinique",
       "jeu": "Après l'ultime, soins continus aux alliés à ≤ 30 % de PV pendant 1 tour : 6 % des PV max de Natasha + 160 au début de leur tour.",
-      "sim": "natUlt : x.hot = 6 % + 160, 1 tour, pour les alliés ≤ 30 %.",
-      "statut": "approche",
-      "note": "Le soin continu de l'ultime écrase celui de la compétence sur le même allié (un seul emplacement).",
-      "source": "texte du jeu",
+      "sim": "Ultime : soin continu à part pour les alliés à 30 % de PV ou moins, 6 % des PV max + 160 par tour, pendant 1 tour, cumulé avec celui de la compétence.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : les deux soins continus étaient fondus.",
+      "source": "Avatar_Natasha_00_Ability.json, Rank02",
       "params": [
         {
           "cle": "e2.valeur",
@@ -286,10 +286,10 @@
       "groupe": "Eidolons",
       "titre": "E6 — Grâce du docteur",
       "jeu": "L'ATQ normale inflige 40 % des PV max en DGT physiques supplémentaires.",
-      "sim": "Ajoutés au multiplicateur de l'ATQ normale (même coup, donc même CRIT et mêmes bonus).",
-      "statut": "approche",
-      "note": "Le jeu inflige des DGT supplémentaires distincts ; leur sensibilité aux bonus (CRIT, ATQ) peut différer.",
-      "source": "texte du jeu",
+      "sim": "ATQ normale : coup séparé de DGT physiques égal à 40 % des PV max, avec son propre CRIT.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24.",
+      "source": "Avatar_Natasha_00_Ability.json, Rank06",
       "params": [
         {
           "cle": "e6.valeur",

@@ -2,7 +2,7 @@
   "id": "1303",
   "nom": "Ruan Mei",
   "cleSim": "ruanmei",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Soutien de glace orienté Rupture : +32 % de DGT d'équipe et +50 % d'efficacité de Rupture (compétence), zone de PÉN de RÉS (ultime), VIT +10 % d'équipe et DGT de rupture à chaque Rupture (talent). Corrigé le 2026-12-14 : Floraison incomplète modélisée (boss seul), VIT d'équipe sans effacer l'avance d'action, PÉN et VIT relevées avec le niveau. Reste : A6 calculé une seule fois, Floraison absente en rencontre.",
   "capacites": [
     {
@@ -69,10 +69,10 @@
       "groupe": "Compétences",
       "titre": "Ultime — Ondée de pétales",
       "jeu": "Zone de 2 tours (−1 au début de son tour) : PÉN de RÉS de tous types +25 % pour les alliés dans la zone, et leurs attaques appliquent Floraison incomplète : quand l'ennemi tente de se remettre d'une Rupture, son état de Rupture est prolongé et son action retardée de 20 % de l'effet de Rupture de Ruan Mei + 10 %, avec des DGT de rupture de 50 % de ses DGT de rupture de glace. Une seule fois par Rupture. Coût 130, +5 énergie.",
-      "sim": "rmUlt : g.rmult = 2 (3 à E6), mom(), tribbieFua(). penEquipe() : +nv(0,25) tant que rmult > 0 (aussi dans degatsRupture / encRupture, plus en dur). bossTurn(true) : à la sortie de Rupture du boss, si la zone est active et Floraison pas encore déclenchée : Rupture prolongée (le boss n'agit pas), action retardée de (0,2 × effet de Rupture + 0,1) × intervalle, DGT de rupture de glace de Ruan Mei × 0,5 (sans le talent), une fois par Rupture.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : Floraison incomplète ajoutée pour le boss (non-rencontre) ; approximation : suppose l'ennemi marqué dès que la zone est active à sa tentative de sortie ; absente dans le mode rencontres. PÉN relevée avec le niveau (E3).",
-      "source": "texte du jeu + AvatarSkillConfig 130303",
+      "sim": "rmUlt : zone de 2 tours (3 à l'E6) décomptée au début de son tour, PÉN de toutes les RÉS +25 %. Chaque ennemi attaqué sous la zone porte Floraison incomplète, 1 fois par Rupture : à sa sortie de Rupture, il reste en Rupture, perd ce tour, subit 50 % des DGT de rupture de glace de Ruan Mei et rejoue après 20 % de l'effet de Rupture + 10 % d'un tour.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : Floraison incomplète n'existait que pour le boss seul, pas dans les rencontres (tous les vrais modes).",
+      "source": "Avatar_RuanMei_00_Ability.json, MAvatar_RuanMei_PassiveArea (OnListenAfterAttack), _PassiveArea_Enemy (BreakExtend, OnCustomEvent), _PassiveArea_EnemyCD, TriggerImprintEffect",
       "params": [
         {
           "cle": "ult.valeur",
@@ -173,10 +173,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Promenade au bord des roseaux",
       "jeu": "ATQ de tous les alliés +40 % quand ils frappent un ennemi en Rupture.",
-      "sim": "hit() : base × (1 + 0,4 × ATQ de base / ATQ) si le boss est en Rupture, pour les coups qui dépendent de l'ATQ.",
-      "statut": "approche",
-      "note": "Ne s'applique pas aux coups sur les bras brisés.",
-      "source": "texte du jeu"
+      "sim": "ATQ de l'attaquant +40 % (de son ATQ de base), lue pour chaque ennemi frappé en Rupture.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : l'état de l'ennemi principal servait pour toutes les cibles.",
+      "source": "Avatar_RuanMei_00_Ability.json, Avatar_RuanMei_AttackBreakEnemyAttackUp (OnBeforeHitAll) ; AvatarRankConfig 130302 [0,4]"
     },
     {
       "cle": "e3",

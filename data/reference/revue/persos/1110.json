@@ -2,7 +2,7 @@
   "id": "1110",
   "nom": "Lynx",
   "cleSim": "lynx",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Soigneuse quantique (Abondance) : Instinct de survie (PV max + soin), soins continus du talent, soin d'équipe à l'ultime. Le simulateur code correctement les soins et les valeurs. Écarts : E4 (ATQ de la cible d'Instinct) absent bien que cité dans l'en-tête du kit, aggro d'Instinct et dissipation non modélisées.",
   "capacites": [
     {
@@ -33,10 +33,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Sardines en conserve",
       "jeu": "Applique Instinct de survie (2 tours) à un allié : PV max +7,5% des PV max de Lynx + 200 ; si Destruction ou Préservation, aggro considérablement augmentée. Soigne la cible de 12% des PV max de Lynx + 320. Coûte 1 PC, énergie +30.",
-      "sim": "KITS.lynx.turn : cible = allié le plus bas (< 60% PV ou bouclier) ; PV max + 0,075 x PV max de Lynx + 200 (E6 + 0,06), buffs.instinct = 2, soin 12% + 320, soin continu, +30 énergie. Cible choisie par la rotation, pas par le joueur.",
-      "statut": "approche",
-      "note": "Aggro de Destruction/Préservation : non modélisée (s.cibler générique). Les PV max ajoutés sont retirés au début du tour suivant de Lynx, pas à l'expiration exacte.",
-      "source": "texte du jeu + AvatarSkillConfig 111002 (SPBase 30)",
+      "sim": "Instinct de survie : PV max de l'allié augmentés pendant 2 de ses tours ; aggro +500 % s'il est Destruction ou Préservation ; E6 : RÉS aux effets +30 %.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 (durée aux tours de l'allié, aggro).",
+      "source": "Avatar_Lynx_00_Ability.json, Skill02_Phase02",
       "params": [
         {
           "cle": "comp.valeur",

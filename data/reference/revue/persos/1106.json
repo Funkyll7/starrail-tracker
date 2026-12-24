@@ -2,7 +2,7 @@
   "id": "1106",
   "nom": "Pela",
   "cleSim": "pela",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Soutien de la Nihilité (glace) : retire un bonus de l'ennemi et, avec son ultime, applique Exposé (DÉF −40 %) à tous les ennemis. Corrigé le 2026-12-14 : Exposé n'est posé que par l'ultime et dure 2 tours de l'ennemi (décompté dans bossTurn), le talent donne +10 énergie quand l'ennemi est sous malus, E6 testé sur nbMalus. Restent : A6, E1, E2 (bonus ennemi non modélisé).",
   "capacites": [
     {
@@ -171,7 +171,7 @@
       "jeu": "Quand la compétence supprime un bonus, la prochaine attaque inflige 20 % de DGT en plus.",
       "sim": "Aucun code.",
       "statut": "absent",
-      "note": "Dépend d'un bonus à retirer sur le boss, non modélisé.",
+      "note": "Les bonus des ennemis ne sont pas classés dissipables ou non dans le moteur (partie ennemis) : DispelStatus de Avatar_Pela_00_Skill02_Phase02 ne peut pas être joué.",
       "source": "texte du jeu"
     },
     {
@@ -188,10 +188,10 @@
       "groupe": "Eidolons",
       "titre": "E1 — Rapport de victoire",
       "jeu": "Quand un ennemi est vaincu, Pela régénère 5 points d'énergie.",
-      "sim": "Aucun code.",
-      "statut": "absent",
-      "note": "Pas d'ennemi vaincu avant la fin du boss.",
-      "source": "texte du jeu"
+      "sim": "+5 énergie à chaque ennemi éliminé par Pela.",
+      "statut": "exact",
+      "note": "Codé le 2026-12-24.",
+      "source": "Avatar_Pela_00_Ability.json, SkillRank01 (OnTriggerDeath)"
     },
     {
       "cle": "e2",
@@ -200,7 +200,7 @@
       "jeu": "Quand la compétence retire un bonus, VIT +10 % pendant 2 tours.",
       "sim": "Aucun code.",
       "statut": "absent",
-      "note": "Lié à un bonus retiré, non modélisé.",
+      "note": "Les bonus des ennemis ne sont pas classés dissipables ou non dans le moteur (partie ennemis) : DispelStatus de Avatar_Pela_00_Skill02_Phase02 ne peut pas être joué.",
       "source": "texte du jeu"
     },
     {

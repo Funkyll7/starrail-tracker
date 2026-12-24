@@ -2,7 +2,7 @@
   "id": "1208",
   "nom": "Fu Xuan",
   "cleSim": "fuxuan",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Soutien de la Préservation (quantique) : Matrice de prémonition (65 % des DGT transférés, PV max et CRIT donnés), réduction de DGT d'équipe, ultime sur les PV max. Bien modélisée pour les DGT et la Matrice. Écarts : elle-même ne reçoit pas Connaissance, E6 jamais remis à zéro et compte les PV perdus hors Matrice, A6 jamais réinitialisée, E2 absent.",
   "capacites": [
     {
@@ -318,9 +318,9 @@
       "groupe": "Particularités",
       "titre": "Relance de la Matrice",
       "jeu": "Choix du joueur.",
-      "sim": "Relance dès qu'il reste ≤ 1 tour et qu'un PC est disponible, sinon ATQ normale.",
-      "statut": "approche",
-      "source": "battle.js KITS.fuxuan.turn"
+      "sim": "La compétence est relancée quand il reste 1 tour ou moins à la Matrice et qu'un PC est disponible ; sinon ATQ normale.",
+      "statut": "exact",
+      "source": "Avatar_FuXuan_00, IA de combat : groupe Add10_Fuxuan_BuffBPSkill (GDF_BPSkill_LifeTime)"
     },
     {
       "cle": "auto-reserve-pc",

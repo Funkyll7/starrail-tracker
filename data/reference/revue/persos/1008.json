@@ -2,7 +2,7 @@
   "id": "1008",
   "nom": "Arlan",
   "cleSim": "arlan",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Arlan (Destruction, foudre) est un DPS qui sacrifie ses PV : sa compétence consomme 15 % de ses PV max et son talent augmente ses DGT jusqu'à +72 % selon les PV manquants. Le simulateur reproduit bien ce cycle. Écarts : la robustesse de l'ultime sur la cible principale (30 au lieu de 20) et la partie « adjacents » d'E6 ; les effets défensifs (E2, E4, A6) ne sont pas codés.",
   "capacites": [
     {
@@ -165,10 +165,10 @@
       "groupe": "Traces",
       "titre": "A4 — Endurance",
       "jeu": "Les chances de résister aux malus de DGT sur la durée +50 %.",
-      "sim": "Ligne ~132 : x.resDot = 0,5 si T(x, 2).",
-      "statut": "approche",
+      "sim": "Résistance de 50 % aux états de DGT sur la durée.",
+      "statut": "exact",
       "note": "Posée, mais le boss n'a pas de DoT à chance d'application connue : effet nul en pratique.",
-      "source": "texte du jeu"
+      "source": "Avatar_Arlan_00_Ability.json, SkillTree02 (StackStatusResistance, STAT_DOT, 0,5)"
     },
     {
       "cle": "a6",
@@ -211,10 +211,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Libération",
       "jeu": "La compétence ou l'ultime supprime 1 malus d'Arlan.",
-      "sim": "Non codé (Arlan ne reçoit aucun malus dans le simulateur).",
-      "statut": "absent",
-      "note": "Sans effet sur les DGT.",
-      "source": "texte du jeu"
+      "sim": "Compétence et ultime dissipent 1 malus d'Arlan.",
+      "statut": "exact",
+      "note": "Codé le 2026-12-24.",
+      "source": "Avatar_Arlan_00_Ability.json, Rank02"
     },
     {
       "cle": "e3",
@@ -230,10 +230,10 @@
       "groupe": "Eidolons",
       "titre": "E4 — Retournement de situation",
       "jeu": "Sur un coup fatal, au lieu de tomber, Arlan restaure 25 % de ses PV max (une fois, ou 2 tours).",
-      "sim": "Non codé.",
-      "statut": "absent",
-      "note": "Défensif ; n'a d'effet que dans les modes où Arlan peut tomber (rencontres).",
-      "source": "texte du jeu"
+      "sim": "Pendant ses 2 premiers tours, un coup fatal le laisse à 25 % de ses PV max, une fois.",
+      "statut": "exact",
+      "note": "Codé le 2026-12-24.",
+      "source": "Avatar_Arlan_00_Ability.json, Rank04"
     },
     {
       "cle": "e5",

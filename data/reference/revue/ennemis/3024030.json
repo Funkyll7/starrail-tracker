@@ -3,7 +3,7 @@
  "nom": "Messager de la mort : Cauchemar de l'Essaim",
  "groupe": "Mémoire du chaos — saison actuelle 1037",
  "sous": "aussi Arbitrage (Retour aux sources)",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Messager de la mort : Cauchemar de l'Essaim : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -19,97 +19,120 @@
    "groupe": "Coups",
    "titre": "Élytres malins",
    "jeu": "Inflige des DGT de feu mineurs à une cible désignée. Paramètres du jeu [2.4, 0.3] ; élément fire ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 2.4 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "ATQ × 2,4 sur une cible ; en Réplication, une frappe de 30 % de plus par Aiguillon en vie.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302403002",
    "groupe": "Coups",
    "titre": "Appendices voraces",
    "jeu": "Inflige des DGT de feu mineurs à une cible alliée désignée et aux cibles adjacentes. Paramètres du jeu [2.4, 1.8, 0.3] ; élément fire ; cible diffusion ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 2.4 (voisins ×1.8) × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "ATQ × 2,4 (voisins × 1,8) ; en Réplication, une frappe de 30 % de plus sur les mêmes cibles par Aiguillon en vie.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302403003",
    "groupe": "Coups",
    "titre": "Empiéter, Mutiler, Rassasier",
    "jeu": "Inflige des DGT de feu à une cible désignée. Paramètres du jeu [3, 0.4] ; élément fire ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 3 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "ATQ × 3 sur une cible ; en Réplication, une frappe de 40 % de plus par Aiguillon en vie.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302403004",
    "groupe": "Coups",
    "titre": "Déchirer, Putréfier, Engorger",
    "jeu": "Entre dans l'état Réplication, augmente sa VIT, invoque un Aiguillon juvénile et lui applique Évolution rapide. Un personnage allié et son invocation peuvent agir immédiatement et entrer dans l'état Némésis, ce qui augmente leur effet de Rupture. Lorsqu'une cible alliée qui ne bénéficie pas de Némésis attaque une cible ennemie dans l'état Évolution rapide, elle ne peut pas appliquer d'effets de coup critique. Paramètres du jeu [0.5, 0.5, 2, 2] ; élément fire ; cible unique ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 0.5 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "Réplication : VIT +50 %, 4 Aiguillons invoqués autour de lui. Le personnage principal de l'équipe agit aussitôt avec Némésis (effet de Rupture +200 %, mnémesprit compris). Aucun DGT.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302403005",
    "groupe": "Coups",
    "titre": "Marée primordiale, Essaim de la Mort",
    "jeu": "Inflige des DGT de feu massifs à toutes les cibles. Paramètres du jeu [3, 0.5] ; élément fire ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 3 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "ATQ × 3 à toute l'équipe, et 50 % de plus par Aiguillon en vie. Rend jusqu'à 10 % des PV max pris sur la Corrosion.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302403006",
    "groupe": "Coups",
    "titre": "Faim primale",
    "jeu": "Augmente la VIT de l'Aiguillon juvénile invoquée par cette unité. Paramètres du jeu [20, 2] ; élément fire ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 20 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "VIT des Aiguillons +20 pendant 2 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302403007",
    "groupe": "Passifs et phases",
    "titre": "Carapace tumultueuse",
    "jeu": "Lorsque le Messager de la mort : Cauchemar de l'Essaim est attaqué, une partie des PV perdus est convertie en Corrosion. Lorsque le Messager de la mort : Cauchemar de l'Essaim utilise Marée primordiale, Essaim de la Mort, il récupère un montant de PV équivalent à la valeur de Corrosion. Paramètres du jeu [0.01, 0.1, 0.15] ; élément fire ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Par attaque reçue, la part des PV perdus jusqu'à 1 % des PV max devient Corrosion, 15 % au plus.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302403008",
    "groupe": "Passifs et phases",
    "titre": "Symbiose, Essaim, Dévoreur",
    "jeu": "Après être entré dans l'état Réplication, le terrain entre en Combustion. L'état Réplication est dissipé lorsque tous les Aiguillons juvéniles invoqués sont éliminés. Lorsque l'état Réplication est dissipé, dissipe l'état Corrosion et le Messager de la mort : Cauchemar de l'Essaim subit des DGT supplémentaires. Paramètres du jeu [] ; élément fire ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Dernier Aiguillon éliminé : fin de la Réplication et de la Corrosion, Rupture forcée, DGT subis +50 % jusqu'à la sortie de Rupture, action retardée.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302403009",
    "groupe": "Passifs et phases",
    "titre": "Fléau universel, Hurlement biophage",
    "jeu": "Après être entré dans l'état Réplication, chaque fois que cette unité lance une attaque, elle inflige des DGT de feu mineurs supplémentaires en fonction du nombre d'Aiguillons juvéniles sur le champ de bataille. Lorsqu'un Aiguillon juvénile lance une attaque, le Messager de la mort : Cauchemar de l'Essaim gagne un cumul d'Instinct de mort. Après avoir accumulé un certain nombre d'Instincts de mort, le Messager de la mort : Cauchemar de l'Essaim agit immédiatement, utilise Marée primordiale, Essaim de la Mort et dissipe tous les cumuls d'Instinct de mort. L'Aiguillon juvénile attaque en priorité les personnages alliés dans l'état Némésis. Paramètres du jeu [1, 5, 0.75, 0.25] ; élément fire ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Instinct de mort : départ à 1, +1 par attaque d'un Aiguillon ; à 5, action immédiate et Marée primordiale seule. Aiguillons : premiers tours à 75 %, puis +25 % chacun. Pas de coup critique sur eux sans Némésis.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302403010",
    "groupe": "Coups",
    "titre": "Capacité 302403010 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [] ; élément fire ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 0 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "Posture d'entrée, sans DGT.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ia",
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_W3_Sam_01_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP Phase01\nDECISION 单攻 | AIFlag Equal 1\n  SET AIFlag = 2\n  USE Skill01Pre\nDECISION 变身 | AIFlag Equal 2\n  SET AIFlag = 3\n  USE Skill04\nDECISION 超单攻 | AIFlag Equal 3\n  SET AIFlag = 4\n  USE Skill03\nDECISION 提速 | AIFlag Equal 4\n  SET AIFlag = 5\n  USE Skill06\nDECISION 单攻 | AIFlag Equal 5\n  SET AIFlag = 6\n  USE Skill01\nDECISION 扩散 | AIFlag Equal 6\n  SET AIFlag = 3\n  USE Skill02\nDECISION 群攻 | AIFlag Equal 7\n  SET AIFlag = 5\n  USE Skill05\n",
-   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
-   "statut": "faux",
-   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+   "sim": "Ordre du jeu suivi (AIFlag 1 à 7) : entrée, Réplication, puis Empiéter, Faim primale, Élytres, Appendices ; Marée primordiale dès 5 Instincts de mort.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "boss-json",
    "groupe": "Particularités",
    "titre": "Mécaniques modélisées à la main (boss.json)",
    "jeu": "Carapace tumultueuse : une partie des PV perdus devient Corrosion, rendue quand il lance Marée primordiale. Réplication (après Déchirer, Putréfier, Engorger) : VIT +, invoque un Aiguillon juvénile (Évolution rapide), un perso devient Némésis (effet de Rupture +, agit immédiatement), les autres ne peuvent pas faire de coups critiques sur les cibles en Évolution rapide ; terrain en Combustion ; Réplication dissipée quand tous les Aiguillons sont éliminés → Corrosion dissipée et DGT supplémentaires subis. Instinct de mort : +1 par attaque d'Aiguillon, au seuil il agit immédiatement (Marée primordiale). Paramètres : [0,01, 0,1, 0,15], [1, 5, 0,75, 0,25].",
-   "sim": "Champs boss.json : simule. simule = non (IA générique)",
-   "statut": "absent"
+   "sim": "Joué par le moteur commun d'après ses fichiers.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ]
 }

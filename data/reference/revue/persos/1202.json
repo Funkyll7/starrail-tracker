@@ -2,7 +2,7 @@
   "id": "1202",
   "nom": "Tingyun",
   "cleSim": "tingyun",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Soutien foudre (Harmonie) : bénédiction sur le DPS (ATQ plafonnée, DGT additionnels), énergie et DGT +50% à l'ultime. Le simulateur code bien toutes les valeurs. Seuls écarts : durée de la bénédiction comptée en tours de Tingyun, E2 non codé (sans effet sur un boss unique).",
   "capacites": [
     {
@@ -191,11 +191,11 @@
       "cle": "e1",
       "groupe": "Eidolons",
       "titre": "E1 — Bénédiction de vivacité",
-      "jeu": "VIT de l'allié béni +20% pendant 1 tour après l'ultime.",
-      "sim": "tingUlt : VIT +20% de la base, buffs.tingE1 = 2, retirée à un tour de Tingyun suivant.",
-      "statut": "approche",
-      "note": "Retrait compté au tour de Tingyun et pas du béni.",
-      "source": "texte du jeu",
+      "jeu": "L'allié sous Bénédiction gagne VIT +20 % pendant 1 tour après avoir utilisé son propre ultime.",
+      "sim": "L'allié sous Bénédiction utilise son ultime : VIT +20 % pendant 1 de ses tours.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : la VIT partait à l'ultime de Tingyun et ne finissait qu'au tour de Tingyun.",
+      "source": "Avatar_Tingyun_00_Ability.json, Passive_LeiLing (OnAfterSkillUse Ultra) et Rank01_SpeedUp",
       "params": [
         {
           "cle": "e1.valeur",
@@ -210,10 +210,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Généreuse donatrice",
       "jeu": "L'allié béni régénère 5 énergie après avoir éliminé un ennemi (1 fois par tour).",
-      "sim": "Non codé.",
-      "statut": "absent",
-      "note": "Sans effet sur un combat contre un boss seul.",
-      "source": "texte du jeu"
+      "sim": "L'allié sous Bénédiction élimine un ennemi : +5 énergie, une fois par tour de cet allié.",
+      "statut": "exact",
+      "note": "Codé le 2026-12-24.",
+      "source": "Avatar_Tingyun_00_Ability.json, Passive_LeiLing_Rank02 (OnTriggerDeath, remise à zéro par OnAllowAction)"
     },
     {
       "cle": "e3",
@@ -229,10 +229,10 @@
       "groupe": "Eidolons",
       "titre": "E4 — Versatilité joviale",
       "jeu": "Le multiplicateur de DGT de la bénédiction +20%.",
-      "sim": "DGT additionnels de la bénédiction : 0,4 + 0,2 = 60% de l'ATQ du béni (~1348).",
-      "statut": "approche",
-      "note": "Lecture « +20 points » (40% → 60%). Le texte pourrait aussi viser le bonus d'ATQ (50% → 70%) : non tranché.",
-      "source": "texte du jeu",
+      "sim": "DGT additionnels de la Bénédiction : 40 % + 20 points = 60 % de l'ATQ du béni, sur un ennemi attaqué au hasard.",
+      "statut": "exact",
+      "note": "Tranché le 2026-12-24 : la valeur s'ajoute au multiplicateur de DGT.",
+      "source": "Avatar_Tingyun_00_Ability.json, Passive_LeiLing_Rank04 (DamagePercentage = MDF_Passive_DamagePercentage + MDF_Rank04_DamagePercentage)",
       "params": [
         {
           "cle": "e4.valeur",

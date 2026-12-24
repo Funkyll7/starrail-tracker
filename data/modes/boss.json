@@ -228,7 +228,7 @@
   }
  },
  "Messager de la mort : Cauchemar de l'Essaim": {
-  "simule": "non (IA générique)",
+  "simule": "oui (moteur commun, fichiers du jeu)",
   "mecanique": "Carapace tumultueuse : une partie des PV perdus devient Corrosion, rendue quand il lance Marée primordiale. Réplication (après Déchirer, Putréfier, Engorger) : VIT +, invoque un Aiguillon juvénile (Évolution rapide), un perso devient Némésis (effet de Rupture +, agit immédiatement), les autres ne peuvent pas faire de coups critiques sur les cibles en Évolution rapide ; terrain en Combustion ; Réplication dissipée quand tous les Aiguillons sont éliminés → Corrosion dissipée et DGT supplémentaires subis. Instinct de mort : +1 par attaque d'Aiguillon, au seuil il agit immédiatement (Marée primordiale). Paramètres : [0,01, 0,1, 0,15], [1, 5, 0,75, 0,25].",
   "aRelever": [
    "Part des PV convertie en Corrosion",

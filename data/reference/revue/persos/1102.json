@@ -2,7 +2,7 @@
   "id": "1102",
   "nom": "Seele",
   "cleSim": "seele",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Rôle : attaquante unique quantique. Le simulateur utilise par défaut la version renforcée (compétence 360 %, ultime 720 %, compétence automatique à ≤ 50 % PV) ; points faibles : multiplicateurs en dur (E3/E5), pas de coup de technique, pas de talent par élimination.",
   "capacites": [
     {
@@ -104,10 +104,10 @@
       "groupe": "Compétences",
       "titre": "Talent (version renforcée) — Résurgence",
       "jeu": "Quand elle élimine un ennemi avec son ATQ normale, sa compétence ou son ultime, Seele passe en état renforcé et joue un tour supplémentaire. Dans l'état renforcé, ses DGT augmentent de 80 % pendant 3 tours (niv. 10/10). Une élimination pendant le tour supplémentaire ne le redéclenche pas.",
-      "sim": "Bonus +80 % de DGT (nv Talent) lu dans le calcul de dégâts (l. 808-810) tant que buffs.renf > 0. Élimination, état renforcé par élimination et tour supplémentaire : non simulés (seul le boss est tué, à la fin).",
-      "statut": "approche",
-      "note": "Le bonus de DGT existe via l'ultime et la technique ; le déclenchement par élimination n'existe pas (aucun ennemi n'est éliminé avant la fin du combat).",
-      "source": "texte du jeu (talent 1110204)",
+      "sim": "Seele élimine un ennemi (coup de Seele) : tour supplémentaire immédiat et état renforcé (DGT, PÉN de la trace A4) ; un seul tour supplémentaire à la fois. Le tour supplémentaire ne décompte pas ses effets.",
+      "statut": "exact",
+      "note": "Codé le 2026-12-24 : le tour supplémentaire n'existait pas en rencontre. Constaté dans le journal d'un combat de Fiction pure.",
+      "source": "Avatar_Advanced_Seele_00_Ability.json, talent : OnTriggerDeath puis tour inséré",
       "params": [
         {
           "cle": "talent.valeur",
@@ -140,10 +140,10 @@
       "groupe": "Traces",
       "titre": "A2 — Ombre dans la nuit",
       "jeu": "Éliminer un ennemi augmente les DGT de 50 %, cumulable 3 fois, 3 tours.",
-      "sim": "kill() (l. 1906) : 3 cumuls à +50 % de DGT. Sans effet en pratique : aucun ennemi n'est éliminé avant la fin.",
-      "statut": "approche",
-      "note": "Codée mais jamais déclenchée (RAISON_SANS_EFFET.seele).",
-      "source": "texte du jeu",
+      "sim": "Chaque ennemi éliminé par Seele : DGT +50 %, 3 cumuls, 3 tours (version renforcée seulement).",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : le tour en cours était compté dans la durée.",
+      "source": "Avatar_Advanced_Seele_00_Ability.json, SkillTree01 (OnTriggerDeath) et KillDamageRatio ; PointB1 [0,5, 3, 3]",
       "params": [
         {
           "cle": "a2.valeur",
@@ -252,10 +252,10 @@
       "groupe": "Eidolons",
       "titre": "E4 — Phantasme d'un instant",
       "jeu": "Seele régénère 15 énergie en éliminant un ennemi.",
-      "sim": "Non codé (aucune élimination avant la fin).",
-      "statut": "absent",
-      "note": "Impact nul sur le boss seul.",
-      "source": "texte du jeu"
+      "sim": "+15 énergie à chaque ennemi éliminé par Seele.",
+      "statut": "exact",
+      "note": "Codé le 2026-12-24.",
+      "source": "Avatar_Advanced_Seele_00_Ability.json, Rank04 (OnTriggerDeath, ModifySPNew 15)"
     },
     {
       "cle": "e5",
@@ -272,10 +272,10 @@
       "groupe": "Eidolons",
       "titre": "E6 — Ébranlements éclatants",
       "jeu": "Après l'ultime, applique Volée de papillons 3 tours (1 en version d'origine) à la cible : chaque attaque subie ajoute des DGT quantiques de 30 % (15 % d'origine) des DGT de l'ultime (le talent ne se déclenche pas sur ces DGT).",
-      "sim": "s.g.papillons = 3 tours (version renforcée ; 1 en version d'origine) après l'ultime, papillonsDgt = 30 % (15 % d'origine) des DGT de l'ultime ; chaque attaque sur le boss en retire autant ; compte à rebours à chaque tour du boss.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 (données du jeu) : 15 % / 1 tour → 30 % / 3 tours en version renforcée (AvatarRankConfigLD 1110206 Param [0.3, 3]).",
-      "source": "texte du jeu",
+      "sim": "Papillons par ennemi : chaque attaque subie ajoute des DGT réels ; un ennemi marqué éliminé, par n'importe quel allié, donne à Seele l'état renforcé et un tour supplémentaire.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : la marque était globale.",
+      "source": "Avatar_Advanced_Seele_00_Ability.json, Rank06",
       "params": [
         {
           "cle": "e6.valeur",

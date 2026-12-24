@@ -2,7 +2,7 @@
   "id": "1111",
   "nom": "Luka",
   "cleSim": "luka",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Rôle : attaquant physique à Saignement. Le simulateur gère bien la Soif de combat, le Saignement, l'ATQ renforcée, les traces et E1-E5 ; l'E6 du compte est sous-estimée (8 % en tout au lieu de 8 % par coup).",
   "capacites": [
     {
@@ -69,10 +69,10 @@
       "groupe": "Compétences",
       "titre": "Compétence — Poing lacérateur",
       "jeu": "120 % de l'ATQ en DGT physiques, 100 % de chances de base d'infliger Saignement 3 tours : 24 % des PV max de la cible au début de son tour, plafonné à 338 % de l'ATQ de Luka (niv. 10/10). Robustesse : 20. Énergie : 30. +1 Soif.",
-      "sim": "turn() : si le boss ne saigne pas et PC dispo : ATQ × nv(1,2), 20 de robustesse, Saignement posé en s.dots (mult nv(3,38) × ATQ, 3 tours : le plafond est supposé atteint sur le boss), +1 Soif (+1 en E2 si Faiblesse physique), +30 énergie.",
-      "statut": "approche",
-      "note": "Le saignement est toujours posé (100 % de chances, sans test de RÉS aux effets) ; la compétence n'est relancée que quand le saignement est terminé.",
-      "source": "texte du jeu + AvatarSkillConfig 111102",
+      "sim": "DGT puis Saignement (100 % de chances de base, tirage) : 24 % des PV max de l'ennemi, 338 % de l'ATQ au plus, 3 tours, un par ennemi. +1 Soif de combat.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24 : en rencontre, le Saignement n'était pas relu, donc jamais reconnu ni explosé.",
+      "source": "Avatar_Luka_00_Ability.json, Skill02_Phase02 ; AvatarSkillConfig 111102",
       "params": [
         {
           "cle": "comp.mult",
@@ -105,10 +105,10 @@
       "groupe": "Compétences",
       "titre": "Ultime — Coup de grâce",
       "jeu": "Énergie max 130. Accorde 2 cumuls de Soif, 100 % de chances de base d'augmenter de 20 % les DGT subis par la cible pendant 3 tours, puis inflige 330 % de l'ATQ en DGT physiques (niv. 10/10). Robustesse : 30. Énergie après ultime : +5.",
-      "sim": "lukaUlt : +2 Soif, g.lukaVuln = 3 (vulnérabilité +nv(0,2) sur le boss), ATQ × nv(3,3), 30 de robustesse, énergie remise à 5.",
-      "statut": "approche",
+      "sim": "+2 Soif, DGT subis par la cible +20 % (niveau) 3 tours, avec tirage à 100 % de chances de base, posés avant les DGT.",
+      "statut": "exact",
       "note": "La vulnérabilité dure 3 tours de Luka (décomptés à son tour) et non 3 tours de la cible ; sans test de chance.",
-      "source": "texte du jeu + AvatarSkillConfig 111103",
+      "source": "Avatar_Luka_00_Ability.json, Skill03_Phase02",
       "params": [
         {
           "cle": "ult.mult",
@@ -150,10 +150,10 @@
       "groupe": "Compétences",
       "titre": "Technique — Anticipation",
       "jeu": "Engage le combat : 50 % de l'ATQ en DGT physiques à un ennemi au hasard, 100 % de chances de Saignement, puis +1 cumul de Soif.",
-      "sim": "TECHNIQUES.luka (l. 10136) : techDgt 50 % ATQ sur le boss (20 de robustesse), Saignement posé, +1 Soif.",
-      "statut": "approche",
-      "note": "Le jeu vise un ennemi au hasard ; le code vise le boss.",
-      "source": "texte du jeu",
+      "sim": "50 % de l'ATQ et Saignement sur un ennemi au hasard, +1 Soif.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-24.",
+      "source": "Avatar_Luka_00_Ability.json, SkillMazeInLevel",
       "params": [
         {
           "cle": "technique.mult",
@@ -170,7 +170,7 @@
       "jeu": "La compétence dissipe 1 bonus de la cible.",
       "sim": "Non codé : les états du boss ne sont pas des bonus dissipables (TRACES_SANS_EFFET.luka).",
       "statut": "absent",
-      "note": "Sans effet sur ce boss.",
+      "note": "Les bonus des ennemis ne sont pas classés dissipables ou non dans le moteur (partie ennemis).",
       "source": "texte du jeu"
     },
     {
@@ -178,10 +178,10 @@
       "groupe": "Traces",
       "titre": "A4 — Freinage cyclique",
       "jeu": "+3 énergie pour chaque cumul de Soif obtenu.",
-      "sim": "lukaSoif : gain(a, 3 × cumuls réellement gagnés) (RTE appliquée).",
-      "statut": "approche",
+      "sim": "+3 énergie par cumul de Soif réellement gagné (4 au plus).",
+      "statut": "exact",
       "note": "Le jeu donne +3 par cumul obtenu ; le code ne compte que ceux qui ne dépassent pas le maximum de 4. À vérifier : le texte ne précise pas ce cas.",
-      "source": "texte du jeu",
+      "source": "Avatar_Luka_00_Ability.json, SkillTree02 et ReloadBullet",
       "params": [
         {
           "cle": "a4.energie",

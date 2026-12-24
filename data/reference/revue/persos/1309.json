@@ -2,7 +2,7 @@
   "id": "1309",
   "nom": "Robin",
   "cleSim": "robin",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Soutien physique : +50 % de DGT d'équipe (compétence), +20 % de DGT CRIT d'équipe (talent), et un ultime qui fait agir tout le monde, donne de l'ATQ et ajoute des DGT physiques après chaque attaque alliée. Corrigé le 2026-12-14 : l'ultime déclenche l'ATQ de suivi de Tribbie, les DGT additionnels reprennent les bonus de DGT et la PÉN d'équipe, l'avance de départ (A2) n'est plus effacée par Ruan Mei.",
   "capacites": [
     {
@@ -178,10 +178,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Thé d'après-midi pour deux",
       "jeu": "Concerto actif : VIT de tous les alliés +16 %. Énergie du talent +1.",
-      "sim": "robinUlt : changerVit(+0,16 × VIT de base) pour les autres ; retiré à la fin de Concerto. Talent : 3 énergie.",
-      "statut": "approche",
-      "note": "Robin elle-même ne reçoit pas le +16 % (elle ne joue pas pendant Concerto, sans effet).",
-      "source": "texte du jeu"
+      "sim": "VIT +16 % des alliés pendant le Concerto ; énergie du talent 3 au lieu de 2.",
+      "statut": "exact",
+      "note": "Vérifié dans les fichiers du jeu le 2026-12-24.",
+      "source": "Avatar_Robin_00 : MAvatar_Robin_00_SkillRank02_Buff et PassiveSkill01_setSp"
     },
     {
       "cle": "e3",

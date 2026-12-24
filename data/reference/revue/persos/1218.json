@@ -2,7 +2,7 @@
   "id": "1218",
   "nom": "Jiaoqiu",
   "cleSim": "jiaoqiu",
-  "maj": "2026-12-14",
+  "maj": "2026-12-24",
   "resume": "Soutien de la Nihilité (feu) : Charbons ardents (DGT subis +15 % puis +5 % par cumul, brûlure de 180 % ATQ par tour) et zone d'ultime (+15 % de DGT d'ultime subis). Corrigé le 2026-12-14 : cumuls comptés un à un (g.jqN, 5 ou 9 à E6) avec durée de 2 tours, zone d'ultime +15 %, coût d'ultime 100, ATQ normale applique Charbons ardents. Reste : cumuls de zone (60 %) non simulés.",
   "capacites": [
     {
@@ -63,10 +63,10 @@
       "groupe": "Compétences",
       "titre": "Ultime — Arcanes pyrogramiques",
       "jeu": "Aligne les cumuls de Charbons ardents de tous les ennemis sur le maximum présent, active une zone de 3 tours et inflige 100 % de l'ATQ en DGT de feu à tous les ennemis (niv. 10/10 ; 120 % au niv. 15). Dans la zone, les ennemis subissent 15 % de DGT d'ultime en plus et ont 60 % de chances de recevoir 1 cumul à chaque action (6 fois max). Durée de la zone : 3 tours, −1 au début de chaque tour de Jiaoqiu. Coût : 100 énergie ; énergie rendue après usage : 5. Robustesse : 20 par ennemi.",
-      "sim": "ult() de nihil : énergie remise à 5, g.jq = 2, g.jqZone = 3, jqCumul, charbons(), hit(ATQ × nv(1, Ultra), feu, tous les ennemis). hit() : vuln += nv(0,15, Ultra) pour les coups d'ultime tant que g.jqZone > 0. Coût 100.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : coût 100 ; +15 % de DGT d'ultime subis ajouté. Cumuls de zone (60 % par action, 6 fois) non simulés.",
-      "source": "texte du jeu + AvatarConfig 1218 (SPNeed 100) + AvatarSkillConfig 121803",
+      "sim": "ult() : cumuls de tous les ennemis portés au maximum présent, zone de 3 tours (décomptée au début de son tour), +1 cumul du talent à chacun, puis 100 % ATQ feu sur tous (robustesse 20). Zone : DGT d'ultime subis +15 % ; un ennemi qui agit a 60 % de chances de base de prendre 1 cumul (6 par zone, remis à 6 à chaque ultime).",
+      "statut": "exact",
+      "note": "Vérifié et corrigé le 2026-12-24 : la zone était décomptée après l'ultime lancé pendant son tour. Les cumuls de zone sont bien simulés.",
+      "source": "Avatar_Jiaoqiu_00_Ability.json, Skill03_Phase02, MAvatar_Jiaoqiu_00_Aura (ModifierPhase1End, _Max_Count_Left) ; AvatarSkillConfig 121803 [1, 0,6, 0,15, 3, 6]",
       "params": [
         {
           "cle": "ult.mult",
@@ -278,10 +278,10 @@
       "groupe": "Particularités",
       "titre": "Lien avec Achéron",
       "jeu": "Chaque malus posé par une capacité de Jiaoqiu donne 1 Rêve flétri à Achéron et compte pour Abîme.",
-      "sim": "+1 Rêve à l'ATQ normale, la compétence et l'ultime ; +0,5 Rêve par attaque alliée tant que g.jq > 0 ; Jiaoqiu compte dans abime().",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : +1 Rêve ajouté à l'ATQ normale. Le forfait de 0,5 est toujours possiblement redondant.",
-      "source": "battle.js l. 1296, 3340, 3380"
+      "sim": "reveAcheron : +1 Rêve flétri (et +1 Étreinte) par capacité qui pose un malus : ATQ normale, compétence, ultime, cumul de zone au tour d'un ennemi, arrivée d'un ennemi sous la zone. Jiaoqiu (Nihilité) compte pour Abîme.",
+      "statut": "exact",
+      "note": "Vérifié et corrigé le 2026-12-24 : l'ATQ normale ajoutait 1 Rêve sans passer par la limite d'un par capacité ; le forfait de 0,5 n'existe plus.",
+      "source": "Avatar_Acheron_00_Ability.json, _OnListenDeBuffAdd, _RuondDeBuffCD ; Avatar_Jiaoqiu_00_Ability.json, _Debuff_Flavor"
     }
   ]
 }

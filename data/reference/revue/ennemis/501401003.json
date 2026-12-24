@@ -30,10 +30,10 @@
    "groupe": "Coups",
    "titre": "À vos claviers !",
    "jeu": "« À vos claviers ! » (Skill06, phase 1, recharge 1, délai initial 1) — Lorsque le Battle Boost prend fin, si toutes les unités de son équipe sur le terrain secondaire sont éliminées, augmente les DGT subis par toutes les cibles de son équipe, retarde leur action, accorde des points de compétence, et permet à Aha d'obtenir immédiatement 1 tour supplémentaire où une quantité fixe de Panache est comptabilisée. Ce tour supplémentaire ne consomme pas de Panache. Si toutes les unités de son équipe du terrain secondaire ne sont pas éliminées lorsque le Battle Boost prend fin, inflige des DGT quantiques considérables aux personnages cibles sur le terrain secondaire et leur applique l'état Enchevêtrement. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [1, 2, 6, 1, 20, 6, 0.5, 0.5, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Lorsque le Battle Boost prend fin, si toutes les unités de son équipe sur le terrain secondaire sont éliminées, augmente les DGT subis par toutes les cibles de son équipe, retarde leur action, accorde des points de compétence, et permet à Aha d'obtenir immédiatement 1 tour supplémentaire où une quantité fixe de Panache est comptabilisée. » (effet conditionnel ou propre au boss : non interprété) ; « Si toutes les unités de son équipe du terrain secondaire ne sont pas éliminées lorsque le Battle Boost prend fin, inflige des DGT quantiques considérables aux personnages cibles sur le terrain secondaire et leur applique l'état Enchevêtrement. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Terrain secondaire gagné : boss et Ports DGT subis +100 % pendant 2 tours, action retardée de 50 %, +6 PC, Moment d'Aha à 20 Panaches sans les consommer, verrou de robustesse retiré, robustesse −200 (600 dans les données du jeu), −10 % des PV max. Terrain perdu en phase 1 : 600 % de l'ATQ sur l'allié du terrain et Enchevêtrement 1 tour, puis DGT subis réduits de 60 % × part des PV restants jusqu'au prochain Boost.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501401007",
@@ -50,10 +50,10 @@
    "groupe": "Coups",
    "titre": "Armée des commentaires !",
    "jeu": "« Armée des commentaires ! » (Skill07, phase 2, recharge 1, délai initial 1) — Lorsque le Battle Boost prend fin, si les unités de son équipe sur le terrain secondaire ne sont pas éliminées, inflige des DGT quantiques à toutes les cibles et a une chance d'appliquer des pénalités aléatoires de l'Armée des commentaires. Plus le pourcentage de PV restant des unités de son équipe sur le terrain secondaire est élevé, plus les DGT infligés et la probabilité d'application de pénalité sont importants. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [12, 2, 0.1, 2, 1.2, 1, 0.5, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 12, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Lorsque le Battle Boost prend fin, si les unités de son équipe sur le terrain secondaire ne sont pas éliminées, inflige des DGT quantiques à toutes les cibles et a une chance d'appliquer des pénalités aléatoires de l'Armée des commentaires. » (effet conditionnel ou propre au boss : non interprété) ; « Plus le pourcentage de PV restant des unités de son équipe sur le terrain secondaire est élevé, plus les DGT infligés et la probabilité d'application de pénalité sont importants. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Terrain perdu en phase 2 : 1 200 % de l'ATQ × part des PV restants sur toute l'équipe, trois tirages parmi ATQ, DÉF, VIT et DGT −10 % pendant 2 tours, Enchevêtrement 1 tour, puis DGT subis réduits de 60 % × part des PV restants jusqu'au prochain Boost.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501401001",
@@ -88,10 +88,10 @@
    "groupe": "Passifs et phases",
    "titre": "Partagez !",
    "jeu": "« Partagez ! » (Skill04, phases 1/2, recharge 1, délai initial 1) — Applique l'état Pic de viewers aux unités de son équipe sur le terrain secondaire, ce qui avance leur action et augmente leurs chances de coup critique. Paramètres du jeu : [0.25, 0.25, 1].",
-   "sim": "NON appliqué : « Applique l'état Pic de viewers aux unités de son équipe sur le terrain secondaire, ce qui avance leur action et augmente leurs chances de coup critique. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Partagez : ennemis du terrain secondaire avancés de 25 %, chances de coup critique +25 % pendant 1 tour (DGT CRIT de base des monstres : 20 %).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-501401009",
@@ -108,10 +108,10 @@
    "groupe": "Passifs et phases",
    "titre": "Fans en délire",
    "jeu": "« Fans en délire » (PassiveSkill02, phases 1/2, recharge 1, délai initial 1) — Une fois le Battle Boost activé, réduit les DGT subis par les unités de son équipe sur le terrain principal et les rend immunisées contre les malus de contrôle. Lorsque le Battle Boost prend fin, si toutes les unités de son équipe à sur le terrain secondaire sont éliminées, supprime cet effet. Sinon, en fonction du pourcentage de PV restant des unités de son équipe sur le terrain secondaire, une partie de l'effet de réduction de DGT est conservée jusqu'à la prochaine activation du Battle Boost. Si les PV de cette unité tombent à un certain pourcentage sans avoir encore activé de Battle Boost, avance son action. Paramètres du jeu : [0.75].",
-   "sim": "NON appliqué : « Une fois le Battle Boost activé, réduit les DGT subis par les unités de son équipe sur le terrain principal et les rend immunisées contre les malus de contrôle. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque le Battle Boost prend fin, si toutes les unités de son équipe à sur le terrain secondaire sont éliminées, supprime cet effet. » (effet conditionnel ou propre au boss : non interprété) ; « Si les PV de cette unité tombent à un certain pourcentage sans avoir encore activé de Battle Boost, avance son action. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Premier passage à 75 % des PV avant le premier Boost de la phase : le boss agit aussitôt. Pendant le Boost, contrôles sans effet.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true
