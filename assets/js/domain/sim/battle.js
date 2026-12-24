@@ -12839,6 +12839,7 @@ class Rencontre {
       if (e.bossData && e.bossData.membres && e.d.invocations) this.membres(e);
       if (e.d.ia === POLLUX_IA) polluxEntree(this, e);
       if (e.d.ia === GUIDE_IA) guideEntree(this, e);
+      if (e.d.ia === KAFKA_IA && !globalThis.SANS_MAITRESSE) maitresseEntree(this, e);
       if (e.zandar) zandarEntree(this, e);
       if (this.cfg && this.cfg.inebranlable && estBoss(e) && !e.chev) bossOmbre(this, e);
       if (globalThis.KBUF === 'alea') this.buffAleaVague();
@@ -13061,6 +13062,8 @@ class Rencontre {
     if (e.hp < e.max * 1e-9) e.hp = 0; // reste d'arrondi : 20 × 5 % laissaient 2e-11 PV à l'Agrégat fictif, et la vague 1 attendait un 21e mort
     if (allie && this.s.has("aion")) e.dette = (e.dette || 0) + (DETTE_TAUX * (avant - e.hp)) / e.max; // Dette d'Allégresse (voir DETTE_TAUX)
     if (this.mode === "fiction" && e === this.lie && !sansPoints) this.pointsLie(avant - e.hp);
+    if (e.invocateur && e.invocateur.mde && e.invocateur.alive) this.blesser(e.invocateur, avant - e.hp, false, true, false, allie);
+    if (!e.alive) return; // emportée par la mort ou le changement de phase du boss
     if (e.hp <= 0) { this.mort(e); this.exploser(); }
   }
 
@@ -13256,6 +13259,7 @@ class Rencontre {
       if (e.chev) chevPhase(this.s, e);
       if (e.px) polluxPhase(this, e);
       if (e.pam) pamPhase(this, e);
+      if (e.mde) maitressePhase(this, e);
       if (this.exOmbre && this.exOmbre.boss === e) this.exOmbre.t0 = this.s.t; // OnHPChange à 0 PV : _StartActionDelay
       if (e.d.tueInvocPhase && !e.chev) {
         // ForceKill des invocations sur OnLimboWaitHeal (tools/extraire_morts_phase.py) : ni DGT, ni PC, ni énergie. Murata retire d'abord le Royaume.
@@ -13298,6 +13302,7 @@ class Rencontre {
     for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === e) delete s.dots[k];
     s.say(`${e.nom} vaincu`);
     const inv = e.invocateur;
+    if (inv && inv.alive && inv.mde) maitresseInvocMorte(this, inv, e);
     if (inv && inv.alive) {
       if (inv.robParInvocation && !inv.broken && inv.tough > 0) {
         inv.tough = Math.max(0, inv.tough - inv.robParInvocation);
@@ -13474,6 +13479,7 @@ class Rencontre {
       e.av += (e.ruptureSpeciale.retard * 10000) / e.spd;
       if (e.ruptureSpeciale.pvMax > 0) this.blesser(e, e.max * e.ruptureSpeciale.pvMax, false, true);
     }
+    if (e.invocateur && e.invocateur.mde) { e.av += (e.invocateur.mde.retard * 10000) / e.spd; e.omRetire = true; }
     if (this.exOmbre && this.exOmbre.boss === e && this.exOmbre.retard) e.av = Math.max(e.av, (this.exOmbre.retard * 10000) / e.spd);
     if (s.surRupture) s.surRupture(par, e);
     if (this.turb && this.turb.rupture) this.turb.n = Math.min(this.turb.max, this.turb.n + this.turb.rupture + (/Elite|Boss/.test(e.d.rang || "") ? this.turb.ruptureElite : 0));
@@ -14348,6 +14354,7 @@ function vulnRencontre(enc, e) {
   if (e.chev || (e.invocateur && e.invocateur.chev)) v += chevFrenesie(enc, e);
   else if (enc.exOmbre) v += frenesieOmbre(enc) + Math.max(0, -faiblessesOmbre(enc, e));
   if (e.aTerre) v += MECANOIDE.vuln;
+  if (e.mdeVuln) v += e.mdeVuln; // Maîtresse de la domination : l'autre invocation est morte
   if (e.aurora && e.aurora.faible > 0) v += e.aurora.vuln; // Découragement
   { const px = e.px || (e.partageAvec && e.partageAvec.px); if (px && px.guide) v += guideVuln(enc, e, px); }
   if (e.essaimVuln) v += e.essaimVuln; // Cauchemar de l'Essaim : fin de la Réplication
@@ -14369,6 +14376,62 @@ function vulnRencontre(enc, e) {
  * Approches : fin de jauge jouée aussitôt (le jeu l'insère à la fin de l'action) ; blocage des avances et retards en phase 2 non suivi.
  */
 const POLLUX_IA = "Monster_W4_Pollux_00_AI.json";
+/**
+ * Maîtresse de la domination (Ombre apocalyptique, Monster_W2_Kafka_00_IFEX_Ability.json) :
+ *   - Monster_W2_Kafka_00_IF03_Summon : MDF_Wait +1 au début du combat et à chaque début de tour du boss resté seul ; à 2, deux élites arrivent
+ *     (phase 1 : 800302201 et 800301201 ; phase 2 : 300301401 et 301301201, aussitôt après le changement de phase) ; délais : SkillIF01 ;
+ *   - SummonHitDamageSplit : chaque PV perdu par une invocation est aussi retiré au boss (LoseHP, sans réduction) ;
+ *   - mort d'une invocation : robustesse du boss −SkillEX02[0], ses faiblesses passent à l'autre, qui subit +SkillEX02[3] de DGT et gagne
+ *     SkillEX02[4] de VIT (SummonFenzy) ; Rupture d'une invocation : action retardée de SkillEX02[2], OneMorePerTurn retiré ;
+ *   - MMonster_W2_Kafka_IF_EnemyCount (HardLevel ≥ 3) : tous les ennemis réduisent les DGT subis de SkillEX03[0] par invocation vivante.
+ * Faiblesses des invocations : les deux éléments sans RÉS (données du monstre), non remplies dans les fiches.
+ * Non simulé : attaques d'assistance (Skill05 / Skill07, Pursuit), qui ne touchent que les alliés.
+ */
+const KAFKA_IA = "Monster_W2_Kafka_00_IF03_AI.json";
+const KAFKA_INVOC = { 800302201: ["phys", "imag"], 800301201: ["fire", "wind"], 300301401: ["phys", "imag"], 301301201: ["fire", "wind"] };
+function maitresseEntree(enc, e) {
+  const p = polluxP(enc, e, "SkillEX02"), d = polluxP(enc, e, "SkillIF01");
+  e.mde = { attente: 1, rob: (p[0] || 240) / 3, retard: p[2] ?? 1, vuln: p[3] ?? 0.5, vit: p[4] ?? 0.5, delais: [d[4] ?? 0.75, d[5] ?? 1.25],
+    reduc: e.d.id % 10 >= 3 ? polluxP(enc, e, "SkillEX03")[0] || 0 : 0 };
+}
+const maitresseInvocs = (enc, e) => enc.champ.filter((x) => x.alive && x.invocateur === e);
+function maitresseInvoque(enc, e) {
+  const l = (e.d.invocations || []).slice(e.phase >= 2 ? 2 : 0, e.phase >= 2 ? 4 : 2);
+  l.forEach((cle, i) => {
+    const x = enc.invoquerCle(cle, e);
+    if (!x) return;
+    x.faibles = new Set(KAFKA_INVOC[x.d.id] || []);
+    x.av = ((e.phase >= 2 ? [0, 0.75][i] : e.mde.delais[i]) * 10000) / x.spd;
+  });
+  e.mde.attente = 0;
+  if (e.iaEtat) e.iaEtat.vars.AIFlag = 1;
+}
+/** OnPhase1 du boss. */
+function maitresseTour(enc, e) {
+  if (maitresseInvocs(enc, e).length) return;
+  if (e.mde.attente >= 2) maitresseInvoque(enc, e);
+  else e.mde.attente += 1;
+}
+function maitressePhase(enc, e) {
+  for (const x of maitresseInvocs(enc, e)) {
+    x.alive = false; x.hp = 0; // ForceKill sans effet de mort
+    for (const [k, d] of Object.entries(enc.s.dots)) if (d.ennemi === x) delete enc.s.dots[k];
+  }
+  enc.champ = enc.champ.filter((x) => x.alive);
+  enc.cible = null;
+  maitresseInvoque(enc, e);
+  e.av = 0;
+}
+function maitresseInvocMorte(enc, e, x) {
+  for (const y of maitresseInvocs(enc, e)) {
+    for (const f of x.faibles) y.faibles.add(f);
+    y.mdeVuln = e.mde.vuln;
+    changerVit(y, e.mde.vit * y.vitBase);
+  }
+  if (e.broken || !(e.tough > 0)) return;
+  e.tough = Math.max(0, e.tough - e.mde.rob);
+  if (e.tough <= 0) enc.casser(e, null, null);
+}
 const GUIDE_IA = "Monster_W4_Pollux_00_IF_AI.json";
 const robProtegee = (e) => !!((e.chev && e.chev.protege) || (e.px && e.px.protege) || ((e.aurora || e.pam) && auroraRob(e)));
 const polluxP = (enc, e, cle) => {
@@ -14799,6 +14862,7 @@ function facteurEnnemi(enc, e) {
     if (px && px.guide && e !== px.boss && enc.cfg.inebranlable && !px.boss.broken) f *= 0.5; } // MinionsSuperArmor (SkillEX01[0])
   if (enc.exOmbre && enc.exOmbre.faiblesses) f *= 1 - Math.max(0, faiblessesOmbre(enc, e));
   if (e.reducHorsRupture && !e.broken) f *= 1 - e.reducHorsRupture;
+  { const b = e.mde ? e : e.invocateur; if (b && b.mde && b.mde.reduc) f *= 1 - b.mde.reduc * Math.min(5, maitresseInvocs(enc, b).length); }
   if (e.reducCumuls > 0 && e.bossData && e.bossData.reducCumuls) f *= 1 - e.bossData.reducCumuls.v * e.reducCumuls;
   const rat = ratDe(enc, e);
   if (rat) {
@@ -14940,6 +15004,7 @@ function tourEnnemi0(s, e, CAP) {
     if (e.px && e.px.guide) guideSortie(s.enc, e);
     else if (e.partageAvec && e.partageAvec.px && e.partageAvec.px.guide) { e.broken = false; guideFaibles(s.enc, e.partageAvec); }
   }
+  if (e.mde) maitresseTour(enc, e);
   if (e.gel > 0) {
     e.gel = 0;
     if (e.gelDgt) enc.blesser(e, e.gelDgt.v);

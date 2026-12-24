@@ -3,8 +3,8 @@
  "nom": "Maîtresse de la domination",
  "groupe": "Ombre apocalyptique — Domination de l'oubli",
  "sous": "Apparaît dans : Ombre apocalyptique « Domination du mal » ; Ombre apocalyptique « Contrôle souverain » ; Ombre apocalyptique « Mistral glacial » ; Ombre apocalyptique « Domination du brouillard du néant » ; Ombre apocalyptique « Domination de l'oubli ».",
- "maj": "2026-12-15",
- "resume": "petit boss (niveaux 90) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W2_Kafka_00_IF03_AI.json). 14 capacités. Bilan de la fiche : 3 exact, 5 approché, 4 absent, 0 faux.",
+ "maj": "2026-12-24",
+ "resume": "petit boss (niveaux 90) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W2_Kafka_00_IF03_AI.json). 14 capacités. Bilan de la fiche : 5 exact, 5 approché, 3 absent, 0 faux.",
  "capacites": [
   {
    "cle": "stats",
@@ -128,8 +128,8 @@
    "groupe": "Coups",
    "titre": "Correspondant des âmes",
    "jeu": "« Correspondant des âmes » (SkillEX02, phases 1/2, recharge 1, délai initial 1) — Invoque 2 ennemis élites pour l'aider au combat. Lorsqu'un allié inflige des DGT à une invocation, il réduit également les PV de la Maîtresse de la domination d'un montant équivalent. Lorsqu'une invocation subit une Rupture de faiblesse, son action est retardée. Après avoir éliminé une invocation, son type de faiblesse est transféré aux autres invocations toujours en combat, et elle leur applique Regard sanguin. Paramètres du jeu : [240, 0, 1, 0.5, 0.5, 0].",
-   "sim": "« Invoque 2 ennemis élites pour l'aider au combat. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Lorsqu'un allié inflige des DGT à une invocation, il réduit également les PV de la Maîtresse de la domination d'un montant équivalent. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsqu'une invocation subit une Rupture de faiblesse, son action est retardée. » (effet conditionnel ou propre au boss : non interprété) ; « Après avoir éliminé une invocation, son type de faiblesse est transféré aux autres invocations toujours en combat, et elle leur applique Regard sanguin. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
+   "sim": "Codé depuis la 1.172.0 (maitresseEntree) : deux élites quand le boss reste seul deux débuts de tour, PV perdus aussi retirés au boss, robustesse −240 à chaque invocation tuée, faiblesses transmises, DGT subis +50 % et VIT +50 % pour l'invocation restante. Source : Monster_W2_Kafka_00_IFEX_Ability.json.",
+   "statut": "exact",
    "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)"
   },
@@ -138,8 +138,8 @@
    "groupe": "Passifs et phases",
    "titre": "SkillEX03",
    "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.25].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
+   "sim": "DGT subis −25 % par invocation vivante, pour tous les ennemis, aux niveaux 3 et 4 de difficulté (MMonster_W2_Kafka_IF_EnemyCount).",
+   "statut": "exact",
    "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)"
   },

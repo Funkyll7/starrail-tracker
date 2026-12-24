@@ -274,4 +274,15 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(b.repartition.reduce((x, y) => x + y, 0) === 1 && b.etoilesMax === b.repartition[3], "100 combats : la répartition des étoiles fait 100 %");
   verif(b.etoilesMax < 1, "100 combats : un combat trop long ou avec un mort n'a pas toutes les étoiles");
 }
+{
+  // Maîtresse de la domination (Ombre 3021) : deux invocations par phase, PV liés au boss.
+  const st = { hp: 6000, atk: 4500, df: 1500, spd: 134, cr: 0.8, cd: 1.6, dmg: 0.4, brk: 0, err: 0, heal: 0, ehr: 0.4, elation: 0, batk: 700, bdef: 500, bhp: 1200, effets: [], eidolon: 0 };
+  const o = D("ombre").find((x) => String(x.id) === "3021"), part = moitiesDe("ombre", o, o.etages.find((x) => String(x.id) === "30213"), "normal")[0];
+  const DATAK = { ennemis: D("ennemis"), capacites: D("capacites"), calage: { facteurDegats: 1, parMode: {} }, corruption: D("corruption"), boss: D("boss"), ia: D("ia") };
+  const j = []; journaliser(j);
+  simulerMoitie(["ellen", "astrayao", "robin", "luocha"].map((k) => ({ kit: k, id: k, st: { ...st } })), "ombre", part.niv, part.moitie, DATAK, 1, 1);
+  journaliser(null);
+  const texte = j[0].join("\n");
+  verif(/domination invoque Brasier/.test(texte) && /domination invoque Glace/.test(texte), "Maîtresse de la domination : deux élites invoquées en phase 1");
+}
 if (ko) process.exit(1);
