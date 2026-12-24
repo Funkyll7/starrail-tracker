@@ -3,7 +3,7 @@
  "nom": "Hache corrodée de la Marée noire",
  "groupe": "Fiction pure — saison actuelle",
  "sous": "Fiction pure « Fiction devenue réalité » : étage 3 (75) moitié 1 vague 3 (20 dans la liste de renforts), étage 4 (85) moitié 2 vague 3 (20 dans la liste de renforts)",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Sbire (niveaux 75, 85) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Pointe de la Destruction ». Bilan de la fiche : 1 exact, 3 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -30,10 +30,10 @@
    "groupe": "Coups",
    "titre": "Hache flamboyante de la colère",
    "jeu": "« Hache flamboyante de la colère » — Inflige des DGT de feu à une cible désignée. Élément : feu. Cible (donnée du jeu) : unique. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "DGT : 300 % de l'ATQ, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403203002",

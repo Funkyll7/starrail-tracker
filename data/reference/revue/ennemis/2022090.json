@@ -3,7 +3,7 @@
  "nom": "Rameau des Fleurs glorieuses",
  "groupe": "Fiction pure — Collection épique",
  "sous": "Apparaît dans : Fiction pure « Expression d'éloquence » ; Fiction pure « Sans fondement » ; Mémoire du chaos « Marées de l'abysse écailleux » ; Fiction pure « Diffamation » ; Fiction pure « Collection épique » ….",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "sbire (niveaux 70, 78, 80, 82, 85, 88, 90, 92, 95) présent dans Mémoire du chaos, Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W2_Xuanlu_03_AI.json). 1 capacité. Bilan de la fiche : 2 exact, 1 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -29,9 +29,10 @@
    "groupe": "Coups",
    "titre": "Ultime printemps",
    "jeu": "« Ultime printemps » (Skill01, phase 1, recharge 1, délai initial 1) — Restaure immédiatement des PV à toutes les unités de son équipe. Paramètres du jeu : [0.25].",
-   "sim": "« Restaure immédiatement des PV à toutes les unités de son équipe. » → soin de 25 % des PV max à chaque ennemi vivant",
-   "statut": "approche",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; soin de 25 % des PV max sur son équipe.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

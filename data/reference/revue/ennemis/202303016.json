@@ -3,7 +3,7 @@
  "nom": "Entité transcendantale",
  "groupe": "Fiction pure — Mots imaginaires",
  "sous": "Apparaît dans : Fiction pure « Récit d'un monde virtuel » ; Fiction pure « Concepts illusoires » ; Fiction pure « Affaire fictive » ; Fiction pure « Genèse des zones » ; Fiction pure « Mots imaginaires » ….",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "élite (niveaux 55, 65, 75, 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_XP_Elite02_02_AI.json). 5 capacités. Bilan de la fiche : 2 exact, 4 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -40,30 +40,30 @@
    "groupe": "Coups",
    "titre": "Guidée par Vulturnus",
    "jeu": "« Guidée par Vulturnus » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent aux alliés ciblés et adjacents, avec de fortes chances de causer Faille du vent. Élément : vent. Cible : une cible et ses voisines. Paramètres du jeu : [2, 1, 3, 0.7] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT de vent aux alliés ciblés et adjacents, avec de fortes chances de causer Faille du vent. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 200 % de l'ATQ (cibles adjacentes : 200 %), comme dans le fichier de la capacité ; Faille du vent : chance de base 100 %, 3 tours ; Faille du vent : chance de base 100 %, 3 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202303003",
    "groupe": "Coups",
    "titre": "Épines arborescentes",
    "jeu": "« Épines arborescentes » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent à une cible unique, avec de fortes chances de causer Faille du vent. Élément : vent. Cible : une cible. Paramètres du jeu : [3, 1, 3, 0.7] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT de vent à une cible unique, avec de fortes chances de causer Faille du vent. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 300 % de l'ATQ, comme dans le fichier de la capacité ; Faille du vent : chance de base 100 %, 3 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202303004",
    "groupe": "Coups",
    "titre": "Rite de soumission au prana",
    "jeu": "« Rite de soumission au prana » (Skill04, phase 1, recharge 1, délai initial 1) — Entre en état de Japa. Lance Piège de prana noir sur toutes les cibles lors de la prochaine action. Paramètres du jeu : []. Énergie donnée à l'allié touché : 10.",
-   "sim": "NON appliqué : « Entre en état de Japa. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202303005",

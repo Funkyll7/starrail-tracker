@@ -3,7 +3,7 @@
  "nom": "Provocatrice rusée",
  "groupe": "Ombre apocalyptique — Nuée de locustes",
  "sous": "Apparaît dans : Ombre apocalyptique « Incitation au jeu » ; Ombre apocalyptique « Nuée de locustes ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "boss (niveaux 80) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W2_Huanlong_00_AI_IF.json). 23 capacités. Bilan de la fiche : 8 exact, 7 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -140,10 +140,10 @@
    "groupe": "Coups",
    "titre": "Néant",
    "jeu": "« Néant » (Skill13, phase 2, recharge 1, délai initial 1) — Verrouille toutes les cibles. Tous les Lotus utilisent Condamnation éternelle lors de la prochaine action. Paramètres du jeu : [2].",
-   "sim": "« Verrouille toutes les cibles. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Tous les Lotus utilisent Condamnation éternelle lors de la prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; délai d'action de ses invocations fixé à 200 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801502214",

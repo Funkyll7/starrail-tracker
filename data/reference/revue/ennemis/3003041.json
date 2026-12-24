@@ -3,7 +3,7 @@
  "nom": "« Futur harmonieux »",
  "groupe": "Mémoire du chaos — Pilier de la genèse",
  "sous": "Apparaît dans : Mémoire du chaos « Le grand sommeil » ; Mémoire du chaos « Marées de l'abysse écailleux » ; Mémoire du chaos « Souffle de l'autre rive » ; Mémoire du chaos « Dilemme du parieur » ; Mémoire du chaos « Pilier de la genèse » ….",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "élite (niveaux 75, 78, 85, 88, 90, 92, 95) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W3_Figure_00_AI.json). 7 capacités. Bilan de la fiche : 3 exact, 2 approché, 3 absent, 0 faux.",
  "capacites": [
   {
@@ -58,10 +58,10 @@
    "groupe": "Passifs et phases",
    "titre": "Nuit sacrée",
    "jeu": "« Nuit sacrée » (Skill04, phase 1, recharge 1, délai initial 1) — Entre en état de charge. Utilise Douce tranquillité céleste lors de la prochaine action. Paramètres du jeu : []. Énergie donnée à l'allié touché : 10.",
-   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Douce tranquillité céleste lors de la prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300304105",

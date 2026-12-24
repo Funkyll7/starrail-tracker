@@ -3,7 +3,7 @@
  "nom": "Bourrasque glaciale de la désillusion",
  "groupe": "Ombre apocalyptique — Tempête de l'oubli",
  "sous": "Apparaît dans : Ombre apocalyptique « Chevaliers cyclone » ; Ombre apocalyptique « Primate de Hurlevent » ; Ombre apocalyptique « Mistral glacial » ; Ombre apocalyptique « Tempête du brouillard du néant » ; Ombre apocalyptique « Tempête de l'oubli ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveaux 60) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W1_CocoliaP1_00_IF_02_AI.json). 13 capacités. Bilan de la fiche : 3 exact, 5 approché, 5 absent, 0 faux.",
  "capacites": [
   {
@@ -68,10 +68,10 @@
    "groupe": "Coups",
    "titre": "Colère des saints des terres d'hiver",
    "jeu": "« Colère des saints des terres d'hiver » (Skill05, phases 1/2, recharge 1, délai initial 1) — Entre en état de charge. La prochaine action lance « Châtiment de l'hiver sans fin » sur toutes les cibles. Paramètres du jeu : [0.3].",
-   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; DGT infligés +30 % sur un de ses alliés, 1 tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100401406",

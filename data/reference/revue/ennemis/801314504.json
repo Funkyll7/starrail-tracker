@@ -3,7 +3,7 @@
  "nom": "Moteur d'antimatière",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "élite (niveaux 90) hors modes (monde / donjon). Joue ses capacités selon son fichier d'IA (Monster_AML_Boss_00_Part2_AI_IF.json). 10 capacités. Bilan de la fiche : 3 exact, 2 approché, 7 absent, 0 faux.",
  "capacites": [
   {
@@ -69,10 +69,10 @@
    "groupe": "Coups",
    "titre": "Précurseur de cataclysme",
    "jeu": "« Précurseur de cataclysme » (Skill11, phase 2, recharge 1, délai initial 1) — Entre en état de charge. La prochaine action utilise « Apocalypse imminente » sur toutes les cibles. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « La prochaine action utilise « Apocalypse imminente » sur toutes les cibles. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801314506",

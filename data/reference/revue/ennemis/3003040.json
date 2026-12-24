@@ -3,7 +3,7 @@
  "nom": "« Futur harmonieux »",
  "groupe": "Mémoire du chaos — saison actuelle",
  "sous": "Mémoire du chaos « Écho des ténèbres » : étage 7 (82) moitié 1 vague 1, étage 7 (82) moitié 1 vague 2",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Élite (niveau 82) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Lumière radieuse » → « Grâce rédemptrice » → « Skill07 ». Bilan de la fiche : 3 exact, 2 approché, 3 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W3_Figure_00_AI_Solo.json. Aucune séquence fixe dans les données : le choix des capacités est décrit par l'IA ci-dessous. Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01 (score 1) — si (AIFlag = 1) : AIFlag := 2 ; choisit la cible de « Lumière radieuse » (MCommon_CTRL_Sleep) ; utilise « Lumière radieuse » || UseSkill01 (score 1) — si (AIFlag = 2) : AIFlag := 3 ; choisit la cible de « Ténèbres infinies » (MCommon_CTRL_Sleep) ; utilise « Ténèbres infinies » || UseSkill01 (score 1) — si (AIFlag = 3) : AIFlag := 4 ; choisit la cible de « Grâce rédemptrice » (MCommon_CTRL_Sleep) ; utilise « Grâce rédemptrice » || UseSkill01 (score 1) — si (AIFlag = 4) : AIFlag := 5 ; utilise « Nuit sacrée » || UseSkill01 (score 1) — si (AIFlag = 5) : AIFlag := 6 ; utilise « Douce tranquillité céleste » || UseSkill01 (score 1) — si (AIFlag = 6) : AIFlag := 1 ; choisit la cible de « Lumière radieuse » (MCommon_CTRL_Sleep) ; utilise « Lumière radieuse »",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste des capacités du jeu dans l'ordre des identifiants, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Lumière radieuse » → « Grâce rédemptrice » → « Skill07 ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "approche",
+   "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
+   "statut": "exact",
    "source": "Config/ConfigAI/Monster_W3_Figure_00_AI_Solo.json + data/modes/ennemis.json",
-   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300304001",
@@ -57,10 +57,10 @@
    "groupe": "Coups",
    "titre": "Nuit sacrée",
    "jeu": "« Nuit sacrée » — Entre en état de charge. Utilise Douce tranquillité céleste lors de la prochaine action. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 10.",
-   "sim": "Ignorée : capacité sans DGT (tour de préparation). Le code passe directement aux capacités à DGT : le tour de charge n'existe pas.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "le tour passé à se préparer n'est pas simulé : l'ennemi attaque plus souvent que dans le jeu"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300304005",

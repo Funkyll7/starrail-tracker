@@ -3,7 +3,7 @@
  "nom": "Lieutenant des Chevaliers des nuages : Yanqing",
  "groupe": "Mémoire du chaos — Le mara et le néant",
  "sous": "Apparaît dans : Mémoire du chaos « La route des rêves » ; Mémoire du chaos « Un tir venu du ciel » ; Mémoire du chaos « Le mara et le néant ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveau 90) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Yanqing_00_AI.json). 7 capacités. Bilan de la fiche : 5 exact, 2 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -48,10 +48,10 @@
    "groupe": "Coups",
    "titre": "Épine de fer",
    "jeu": "« Épine de fer » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace à une cible unique, avec de fortes chances de lui infliger l'effet Gelé. Élément : glace. Cible : une cible. Paramètres du jeu : [4, 1, 1, 1.2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT de glace à une cible unique, avec de fortes chances de lui infliger l'effet Gelé. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 400 % de l'ATQ, comme dans le fichier de la capacité ; Gel : chance de base 100 %, 1 tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200402004",
@@ -67,10 +67,10 @@
    "groupe": "Coups",
    "titre": "Progression du qi",
    "jeu": "« Progression du qi » (Skill05, phase 1, recharge 1, délai initial 1) — Entre en état de charge. Lance Lacération en cascade sur toutes les cibles lors de l'action suivante. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200402006",

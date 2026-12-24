@@ -3,7 +3,7 @@
  "nom": "Demoiselle des vagues déchaînées",
  "groupe": "Mémoire du chaos — saison actuelle",
  "sous": "Mémoire du chaos « Écho des ténèbres » : étage 2 (70) moitié 1 vague 1, étage 2 (70) moitié 1 vague 2",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "Élite (niveau 70) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Corruption enivrée » → « Pluie d'hydromel stellaire » → « Étreinte maritime ». Bilan de la fiche : 2 exact, 4 approché, 4 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_Manta_00_AI.json. Aucune séquence fixe dans les données : le choix des capacités est décrit par l'IA ci-dessous. Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01 (score 0.5) — si AIFlag = 1 : AIFlag := 2 ; utilise « Corruption enivrée » || UseSkill02 (score 0.5) — si AIFlag = 2 : AIFlag := 3 ; utilise « Pluie d'hydromel stellaire » || UseSkill03 (score 0.5) — si AIFlag = 3 : AIFlag := 4 ; si nombre d'unités (AllTeamMember) < 5 alors [utilise « Mélodie de l'invitation »] sinon [utilise « Corruption enivrée »] || UseSkill04 (score 0.5) — si AIFlag = 4 : si ModifierOwnerEntity a l'effet OneMore alors [AIFlag := 4 ; utilise « Corruption enivrée »] sinon [AIFlag := 5 ; utilise « Entends le don des Océans » ; retire l'effet OneMorePerTurn] || UseSkill05 (score 0.5) — si AIFlag = 5 : si lui-même a l'effet OneMore alors [utilise « Pluie d'hydromel stellaire »] sinon [AIFlag := 5 ; utilise « Étreinte maritime »]",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste des capacités du jeu dans l'ordre des identifiants, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Corruption enivrée » → « Pluie d'hydromel stellaire » → « Étreinte maritime ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "approche",
+   "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
+   "statut": "exact",
    "source": "Config/ConfigAI/Monster_W4_Manta_00_AI.json + data/modes/ennemis.json",
-   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-405301001",

@@ -3,7 +3,7 @@
  "nom": "@SparxmaniaOfficiel",
  "groupe": "Arbitrage d'anomalie — Crise cyber",
  "sous": "Apparaît dans : Arbitrage d'anomalie « Crise cyber ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveau 120) présent dans Arbitrage d'anomalie. Joue ses capacités selon son fichier d'IA (Monster_W5_Vtuber_00_AI.json). 9 capacités. Bilan de la fiche : 3 exact, 3 approché, 5 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W5_Vtuber_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Skill02/03 (score 1) — AIFlag == 2 : si modificateur « OneMore » présent (Caster) : utilise « Rythme endiablé » sinon utilise « À vos micros ! » || Skill01 (score 1) — AIFlag == 1 : utilise « Combat en ligne ! » || Skill01 (score 1) — AIFlag == -1 : utilise « Combat en ligne ! » || Skill02 (score 1) — AIFlag == 0 : utilise « Rythme endiablé » || Skill04 (score 1) — AIFlag == 3 : utilise « Partagez ! » || Skill02 (score 1) — AIFlag == 1 : utilise « Rythme endiablé » || Skill03 (score 1) — AIFlag == 2 : si modificateur « OneMore » présent (Caster) : utilise « Combat en ligne ! » sinon utilise « À vos micros ! » || Skill02 (score 1) — AIFlag == -1 : utilise « Rythme endiablé » || Skill01 (score 1) — AIFlag == 0 : utilise « Combat en ligne ! » || Skill04 (score 1) — AIFlag == 3 : utilise « Partagez ! »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W5_Vtuber_00_AI.json"
+   "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W5_Vtuber_00_AI.json",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501401006",

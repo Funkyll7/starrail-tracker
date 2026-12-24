@@ -3,7 +3,7 @@
  "nom": "Avant-garde de la fureur divine",
  "groupe": "Mémoire du chaos — saison actuelle",
  "sous": "Mémoire du chaos « Écho des ténèbres » : étage 11 (92) moitié 2 vague 1, étage 12 (95) moitié 2 vague 1, étage 6 (80) moitié 1 vague 2",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Élite (niveaux 80, 92, 95) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Du voile céleste à l'aube » → « De l'aube au voile céleste » → « Engloutissement de la mer écarlate ». Bilan de la fiche : 1 exact, 3 approché, 4 absent, 2 faux.",
  "capacites": [
   {
@@ -50,10 +50,10 @@
    "groupe": "Coups",
    "titre": "Courroux du lion",
    "jeu": "« Courroux du lion » — Entre en état de charge. Utilise Engloutissement de la mer écarlate au prochain tour. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans DGT (tour de préparation). Le code passe directement aux capacités à DGT : le tour de charge n'existe pas.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "le tour passé à se préparer n'est pas simulé : l'ennemi attaque plus souvent que dans le jeu"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401301004",

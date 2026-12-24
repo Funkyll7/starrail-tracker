@@ -3,7 +3,7 @@
  "nom": "Escadron Aurora : Braziécarlate",
  "groupe": "Arbitrage d'anomalie — Retour aux sources",
  "sous": "Apparaît dans : Arbitrage d'anomalie « Syntaxe du bonheur » ; Arbitrage d'anomalie « Rire fredonnant » ; Arbitrage d'anomalie « Retour aux sources ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "élite (niveaux 95) présent dans Arbitrage d'anomalie. Joue ses capacités selon son fichier d'IA (Monster_W5_Ranger_00_AI.json). 5 capacités. Bilan de la fiche : 5 exact, 0 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -66,10 +66,10 @@
    "groupe": "Passifs et phases",
    "titre": "Dispersion de l'aube",
    "jeu": "« Dispersion de l'aube » (Skill05, phase 1, recharge 1, délai initial 1) — Dissipe Champ de force Aurora et applique Découragement à cette unité, ce qui augmente les DGT subis et réduit la RÉS au feu. Paramètres du jeu : [0.3, 0.4, 2]. Énergie donnée à l'allié touché : 10.",
-   "sim": "NON appliqué : « Dissipe Champ de force Aurora et applique Découragement à cette unité, ce qui augmente les DGT subis et réduit la RÉS au feu. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; DGT subis +30 % sur lui-même, 2 tours ; RÉS au feu −40 % sur lui-même, 2 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

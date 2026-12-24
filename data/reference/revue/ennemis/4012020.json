@@ -3,7 +3,7 @@
  "nom": "Philosophe de la fureur divine",
  "groupe": "Fiction pure — saison actuelle",
  "sous": "Fiction pure « Fiction devenue réalité » : étage 4 (85) moitié 2 vague 1 (14 dans la liste de renforts)",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Sbire (niveau 85) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « La guerre est la source de toute chose ». Bilan de la fiche : 2 exact, 2 approché, 3 absent, 0 faux.",
  "capacites": [
   {
@@ -30,9 +30,10 @@
    "groupe": "Coups",
    "titre": "Guerre juste",
    "jeu": "« Guerre juste » — Entre dans l'état Prédication, ce qui augmente les DGT infligés et la VIT d'une unité de son équipe. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,3, 0,3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; VIT +30 % sur un de ses alliés ; DGT infligés +30 % sur un de ses alliés.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401202002",

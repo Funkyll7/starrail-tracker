@@ -3,7 +3,7 @@
  "nom": "Griffon de l'étoile noire",
  "groupe": "Mémoire du chaos — saison actuelle",
  "sous": "Mémoire du chaos « Écho des ténèbres » : étage 12 (95) moitié 1 vague 1",
- "maj": "2026-12-23",
+ "maj": "2026-12-24",
  "resume": "Élite (niveau 95) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Lumière noire » → « Requiem ardent ». Bilan de la fiche : 1 exact, 4 approché, 3 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_Griffin_01_AI.json. Aucune séquence fixe dans les données : le choix des capacités est décrit par l'IA ci-dessous. Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : Decision01 (score 0.5) — si (AIFlag = 1) : AIFlag := 2 ; utilise « Lumière noire » || Decision02 (score 0.5) — si (AIFlag = 2) : si lui-même a l'effet OneMore alors [utilise « Lumière noire »] sinon [AIFlag := 3 ; si nombre d'unités (son équipe) ≥ 4 alors [utilise « Lumière noire »] sinon [utilise « Icône de l'Éternuitée »]] || Decision03 (score 0.5) — si (AIFlag = 3) : AIFlag := 4 ; utilise « Lumière noire » || Decision04 (score 0.5) — si (AIFlag = 4) : si lui-même a l'effet OneMore alors [utilise « Lumière noire »] sinon [retire l'effet OneMore ; AIFlag := 5 ; utilise « Prophétie de l'éclipse »] || Decision05 (score 0.5) — si (AIFlag = 5) : AIFlag := 1 ; utilise « Requiem ardent »",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste des capacités du jeu dans l'ordre des identifiants, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Lumière noire » → « Requiem ardent ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "approche",
+   "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
+   "statut": "exact",
    "source": "Config/ConfigAI/Monster_W4_Griffin_01_AI.json + data/modes/ennemis.json",
-   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403303001",

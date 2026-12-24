@@ -3,7 +3,7 @@
  "nom": "Tisseuse imaginaire",
  "groupe": "Fiction pure — saison actuelle",
  "sous": "Fiction pure « Fiction devenue réalité » : étage 1 (55) moitié 1 vague 3 (20 dans la liste de renforts)",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Sbire (niveau 55) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Répercussion phonique » → « Faisceau lyrique » → « Déchaînement mélodique ». Bilan de la fiche : 3 exact, 3 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -48,10 +48,10 @@
    "groupe": "Coups",
    "titre": "Répercussion phonique",
    "jeu": "« Répercussion phonique » — Inflige des DGT imaginaires à une cible unique et aux unités adjacentes, et entre en Position défensive. Utilise Déchaînement mélodique et augmente massivement les DGT infligés lors du prochain tour. Élément : imaginaire. Cible (donnée du jeu) : diffusion. Paramètres du jeu : [2,5, 1] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 1/3). Cible principale tirée selon l'aggro : ATQ de l'ennemi × 2,5 ; voisins directs : × 1 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (imaginaire) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « et entre en Position défensive » | « Utilise Déchaînement mélodique et augmente massivement les DGT infligés lors du prochain tour »"
+   "sim": "DGT : 250 % de l'ATQ (cibles adjacentes : 250 %), comme dans le fichier de la capacité ; DGT infligés +100 % sur lui-même.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-800201004",

@@ -3,7 +3,7 @@
  "nom": "Rôdeur glacial",
  "groupe": "Mémoire du chaos — Épreuves de l'Hiver éternel",
  "sous": "Apparaît dans : Mémoire du chaos « Brèche dans la digue » ; Mémoire du chaos « Cybermystère » ; Mémoire du chaos « Grande finale » ; Mémoire du chaos « Le devoir d'agir » ; Mémoire du chaos « Histoire de fantômes de l'académie » ….",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "élite (niveaux 55, 68, 70, 73, 75, 78, 80, 82, 83, 85, 88, 90, 92, 95) présent dans Mémoire du chaos, Donjons (échos, boss de monde). Joue ses capacités selon son fichier d'IA (Monster_W1_Mecha03_01_AI.json). 7 capacités. Bilan de la fiche : 2 exact, 4 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W1_Mecha03_01_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : Monster_W1_Mecha03_01_AICounter_01, Monster_SummonFlag). Règles : Decision01 (score 0.5) — Monster_W1_Mecha03_01_AICounter_01 == 1 : si nombre d'unités (AllTeamMember) <= 4 ET nombre d'unités (CasterSummonedMinions) == 0 : utilise « Invocation d'outrechose » sinon utilise « Poing de roue de glace » || Decision02 (score 0.5) — Monster_W1_Mecha03_01_AICounter_01 == 2 : utilise « Tempête de glace » || Decision03 (score 0.5) — Monster_W1_Mecha03_01_AICounter_01 == 3 : utilise « Poing de roue de glace » || Decision04 (score 0.5) — Monster_W1_Mecha03_01_AICounter_01 == 4 : si modificateur « OneMore » présent (Caster) : utilise « Tempête de glace » sinon si nombre d'unités (CasterSummonedMinions) < 1 : utilise « Dévoreur d'outrechose » sinon utilise « Dévoreur d'outrechose » || UseSkill01 (score 0.5) — Monster_W1_Mecha03_01_AICounter_01 == 9 : utilise « Poing de roue de glace » || UseSkill09 (score 0.5) — Monster_W1_Mecha03_01_AICounter_01 == 7 : utilise « Roue broyeuse des glaces » || UseSkill01 (score 0.5) — Monster_W1_Mecha03_01_AICounter_01 == 8 : si nombre d'unités (AllTeamMember) <= 4 ET nombre d'unités (CasterSummonedMinions) == 0 : utilise « Invocation d'outrechose » sinon utilise « Tempête de glace »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W1_Mecha03_01_AI.json"
+   "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W1_Mecha03_01_AI.json",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-102302001",
@@ -49,10 +49,10 @@
    "groupe": "Coups",
    "titre": "Tempête de glace",
    "jeu": "« Tempête de glace » (Skill06, phase 1, recharge 1, délai initial 1) — Inflige des DGT de glace à toutes les cibles, avec de fortes chances de leur infliger l'état Congélation. Élément : glace. Cible : toute l'équipe. Paramètres du jeu : [0.12, 0.2, 1, 3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 0,1, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Inflige des DGT de glace à toutes les cibles, avec de fortes chances de leur infliger l'état Congélation. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 100 % de l'ATQ, comme dans le fichier de la capacité ; Congélation : chance de base 100 %, 99 tours ; RÉS à la glace −20 % sur toute l'équipe du joueur, 5 cumuls au plus ; VIT −12 % sur toute l'équipe du joueur, 5 cumuls au plus.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-102302007",
@@ -69,10 +69,10 @@
    "groupe": "Coups",
    "titre": "Dévoreur d'outrechose",
    "jeu": "« Dévoreur d'outrechose » (Skill08, recharge 1, délai initial 1) — Dévore 1 Marcheur de l'ombre de l'Hiver éternel pour augmenter l'ATQ et verrouille une cible unique. S'il n'y a pas de Marcheur de l'ombre de l'Hiver éternel sur le champ de bataille, la DÉF est réduite. Paramètres du jeu : [0.5].",
-   "sim": "« Dévore 1 Marcheur de l'ombre de l'Hiver éternel pour augmenter l'ATQ et verrouille une cible unique. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « S'il n'y a pas de Marcheur de l'ombre de l'Hiver éternel sur le champ de bataille, la DÉF est réduite. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; DÉF −50 % sur lui-même, 1 tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-102302009",

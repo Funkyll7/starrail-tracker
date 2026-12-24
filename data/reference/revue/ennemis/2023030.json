@@ -3,7 +3,7 @@
  "nom": "Entité transcendantale",
  "groupe": "Mémoire du chaos — saison actuelle",
  "sous": "Mémoire du chaos « Écho des ténèbres » : étage 5 (78) moitié 2 vague 2",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Élite (niveau 78) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Rite de la métamorphose » → « Guidée par Vulturnus » → « Épines arborescentes » → « Piège de prana noir ». Bilan de la fiche : 5 exact, 2 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -57,9 +57,10 @@
    "groupe": "Coups",
    "titre": "Rite de soumission au prana",
    "jeu": "« Rite de soumission au prana » — Entre en état de Japa. Lance Piège de prana noir sur toutes les cibles lors de la prochaine action. Élément : vent. Cible (donnée du jeu) : tous. énergie donnée à l'allié touché : 10.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202303005",

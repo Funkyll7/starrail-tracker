@@ -29,10 +29,10 @@
    "groupe": "Coups",
    "titre": "Tumulte de minuit",
    "jeu": "« Tumulte de minuit » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT de foudre à une cible unique, avec une chance de lui infliger l'effet Stupéfaction. Élément : foudre. Cible : une cible. Paramètres du jeu : [2.5, 1, 3, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT de foudre à une cible unique, avec une chance de lui infliger l'effet Stupéfaction. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 250 % de l'ATQ, comme dans le fichier de la capacité ; Choc : chance de base 100 %, 3 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200401402",
@@ -58,10 +58,10 @@
    "groupe": "Coups",
    "titre": "Chuchotement de l'esprit",
    "jeu": "« Chuchotement de l'esprit » (Skill05, phase 1, recharge 1, délai initial 1) — A de fortes chances de dominer une cible unique et d'avancer son action pour utiliser immédiatement son ATQ normale sur un allié aléatoire. Paramètres du jeu : [1, 2.5, 1.5, 0.5, 1.2]. Énergie donnée à l'allié touché : 15.",
-   "sim": "NON appliqué : « A de fortes chances de dominer une cible unique et d'avancer son action pour utiliser immédiatement son ATQ normale sur un allié aléatoire. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; action de la cible avancée de 100 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200401405",

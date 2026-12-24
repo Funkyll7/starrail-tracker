@@ -3,7 +3,7 @@
  "nom": "Soldat frappé par le mara",
  "groupe": "Mémoire du chaos — saison actuelle",
  "sous": "Mémoire du chaos « Écho des ténèbres » : étage 3 (73) moitié 1 vague 1, étage 8 (85) moitié 1 vague 1 ; Fiction pure « Fiction devenue réalité » : étage 1 (55) moitié 1 vague 3 (20 dans la liste de renforts)",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Sbire (niveaux 55, 73, 85) présent dans : Mémoire du chaos « Écho des ténèbres », Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Vent impitoyable ». Bilan de la fiche : 2 exact, 3 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -48,10 +48,10 @@
    "groupe": "Coups",
    "titre": "Vent impitoyable",
    "jeu": "« Vent impitoyable » — Inflige des DGT de vent mineurs à une cible unique, avec de fortes chances d'appliquer Faille du vent. Élément : vent. Cible (donnée du jeu) : unique. Paramètres du jeu : [2, 2, 3, 0,5, 1] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "DGT : 200 % de l'ATQ, comme dans le fichier de la capacité ; Faille du vent : chance de base 100 %, 3 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

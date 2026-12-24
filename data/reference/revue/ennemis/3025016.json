@@ -3,7 +3,7 @@
  "nom": "Septimus « Chœur de l'Harmonie »",
  "groupe": "Arbitrage d'anomalie — Dissonance",
  "sous": "Apparaît dans : Arbitrage d'anomalie « Dissonance ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "boss (niveaux 100, 120) présent dans Arbitrage d'anomalie. Joue ses capacités selon son fichier d'IA (Monster_W3_Sunday_00_AI.json). 14 capacités. Bilan de la fiche : 3 exact, 4 approché, 8 absent, 0 faux.",
  "capacites": [
   {
@@ -58,10 +58,10 @@
    "groupe": "Passifs et phases",
    "titre": "Accelerando",
    "jeu": "« Accelerando » (Skill04, phase 1, recharge 1, délai initial 1) — Entre en état de charge. Utilise Volteggiando au tour suivant. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Volteggiando au tour suivant. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302501605",
@@ -88,10 +88,10 @@
    "groupe": "Coups",
    "titre": "Volteggiando",
    "jeu": "« Volteggiando » (Skill052, recharge 1, délai initial 1) — Tous les Échos des rêves passés qui peuvent agir infligent des DGT imaginaires à une cible unique. S'il n'y a pas d'Échos des rêves passés qui puisse agir, cette capacité ne peut pas être lancée. Restaure la robustesse des Échos des rêves passés après avoir utilisé cette capacité. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Restaure la robustesse des Échos des rêves passés après avoir utilisé cette capacité. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; robustesse rétablie sur ses alliés.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302501608",

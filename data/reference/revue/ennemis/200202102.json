@@ -3,7 +3,7 @@
  "nom": "Épée volante",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "sbire (niveaux 73, 78, 85, 90, 92, 95) hors modes (monde / donjon). Joue ses capacités selon son fichier d'IA (Monster_Common_SequenceThree_AI.json). 1 capacité. Bilan de la fiche : 2 exact, 1 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_Common_SequenceThree_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Il joue la liste de capacités de l'ennemi dans l'ordre, en boucle (Frappe de jade).",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « partiel », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour. UseSequencedSkill : capacités de la liste en boucle, en sautant celles d'une autre phase ; « Utilise X lors de l'action suivante » enchaîne X.",
-   "statut": "approche",
-   "note": "Interprétation « partiel » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_Common_SequenceThree_AI.json"
+   "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_Common_SequenceThree_AI.json",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200202101",

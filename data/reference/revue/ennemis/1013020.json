@@ -3,7 +3,7 @@
  "nom": "Automate loup",
  "groupe": "Mémoire du chaos — saison actuelle",
  "sous": "Mémoire du chaos « Écho des ténèbres » : étage 10 (90) moitié 2 vague 1, étage 2 (70) moitié 2 vague 1, étage 2 (70) moitié 2 vague 2",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Élite (niveaux 70, 90) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Ordre d'abattage » → « Verrouillage de la cible » → « Ordre de désintégration » → « Démantèlement ». Bilan de la fiche : 3 exact, 4 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -40,9 +40,10 @@
    "groupe": "Coups",
    "titre": "Verrouillage de la cible",
    "jeu": "« Verrouillage de la cible » — Verrouille une cible unique et lance Ordre d'abattage sur cette cible lors de sa prochaine action. Cible (donnée du jeu) : unique. énergie donnée à l'allié touché : 0.",
-   "sim": "Jouée dans le cycle simulé (position 2/4) : le code verrouille une cible tirée selon l'aggro ; la prochaine attaque de l'ennemi vise cette cible. Aucun autre effet de la capacité n'est modélisé.",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-101302003",

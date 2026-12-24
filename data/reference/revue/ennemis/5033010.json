@@ -3,7 +3,7 @@
  "nom": "Protoplasme de Rampant des profondeurs",
  "groupe": "Arbitrage d'anomalie — saison actuelle",
  "sous": "Arbitrage d'anomalie « Niveau caché » : Cavalier (I) (niveau 95) vague 1",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Élite (niveau 95) présent dans : Arbitrage d'anomalie « Niveau caché ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Prédation interceptée ». Bilan de la fiche : 2 exact, 1 approché, 3 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W5_Snakeman_00_AI.json. Séquence d'IA (AISkillSequence) : « Prédation interceptée » (en boucle). Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : [groupe pas à pas] 蓄力 (score 1) — si AIFlag = 2 : AIFlag := 3 ; utilise « Leurre mimétique lumineux » || [groupe pas à pas] 扩散 (score 1) — si AIFlag = 1 : AIFlag := 2 ; choisit la cible de « Souffle de la faim » (MMonster_W5_Snakeman_00_Fossil01) ; utilise « Souffle de la faim » || [groupe pas à pas] 魔眼 (score 1) — si AIFlag = 3 : AIFlag := 4 ; utilise « Communion primordiale » || [groupe pas à pas] 弹射 (score 1) — si AIFlag = 4 : AIFlag := 1 ; utilise « Prédation interceptée »",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste « sequence » du jeu, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Prédation interceptée ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "approche",
+   "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
+   "statut": "exact",
    "source": "Config/ConfigAI/Monster_W5_Snakeman_00_AI.json + data/modes/ennemis.json",
-   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-503301001",
@@ -59,10 +59,10 @@
    "groupe": "Coups",
    "titre": "Leurre mimétique lumineux",
    "jeu": "« Leurre mimétique lumineux » — Entre en état de charge. Utilise Communion primordiale au tour suivant. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

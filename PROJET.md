@@ -2466,6 +2466,20 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - **Étoile stellaire** : deux lignes HoYoLAB du même étage (normale, `is_tierce`) s'écrasaient ; `fusionnerEtoiles` les réunit, l'id du nœud supplémentaire est ramené au dernier étage, la 4e étoile est aussi lue en tête de réponse ou déduite de l'objectif spécial, et reste après un nouvel import. Réglable à la main. `jeuLu` : trace courte de la réponse dans l'export.
 - **Mesure** (`reels.mjs`, 60 combats) : toutes les références du joueur inchangées (aucune ne contient ces personnages).
 
+### 1.175.0 — Malus, effets et états d'IA des ennemis lus dans les fichiers du jeu
+
+- **Malus** (`tools/extraire_malus.py` → `malus` de `capacites.json`) : chance, durée, multiplicateur, cumuls, cible et condition reliés à leur paramètre
+  par `ReadInfo`. L'ancienne lecture par position se trompait sur environ la moitié des capacités comparables. Un malus par lanceur (`ReplaceByCaster`).
+  « Sang versé » / « Festin destiné » : Faille du vent **ou** Choc (`RandomConfig`), pas les deux.
+- **Effets sans DGT** (`tools/extraire_effets.py` → `effets`, `autres`, `dgtLu`) : retards et avances d'action, ATQ, DÉF, VIT, RÉS, DGT infligés ou subis, soins,
+  énergie, PC. `effetsJeu` dans `battle.js` les applique ; ceux qui ont une condition non évaluée ne sont pas joués et la fiche reste jaune.
+  `autres` liste ce que le lecteur ne traduit pas ; `dgtLu` compare les multiplicateurs du moteur à ceux du fichier.
+- **États d'IA** (`tools/extraire_ia_etats.py` → `etats` de `ia.json`) : variables écrites par une compétence, par la Rupture ou à sa fin.
+- **Chance de poser un malus** : + 0,8 % par niveau d'ennemi au-dessus de 50 (`HardLevelGroup.StatusProbability`), 50 % au niveau 120.
+- **Fiches** (`tools/fiches_exactes.mjs`) : 259 lignes d'IA et 212 capacités passent en « exact », chacune sur contrôle, pas par motif.
+- Ordre des outils : `extraire_malus.py`, `extraire_ia_etats.py`, `extraire_effets.py`, `fiches_exactes.mjs`, `index_revue.mjs`.
+- Interrupteurs de mesure : `SANS_ETATS_IA`, `SANS_EFFETS_JEU`.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

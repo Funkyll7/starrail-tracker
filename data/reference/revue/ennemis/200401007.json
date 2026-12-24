@@ -3,7 +3,7 @@
  "nom": "Kafka, la Chasseuse de Stellaron",
  "groupe": "Mémoire du chaos — Le devoir d'agir",
  "sous": "Apparaît dans : Mémoire du chaos « Loin de chez soi » ; Mémoire du chaos « Dilemme du parieur » ; Mémoire du chaos « Cybermystère » ; Mémoire du chaos « Grande finale » ; Mémoire du chaos « Le devoir d'agir » ….",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveaux 78, 90, 92, 95) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Kafka_00_AI.json). 6 capacités. Bilan de la fiche : 2 exact, 4 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -20,30 +20,30 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W2_Kafka_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Decision01 (score 0.5) — AIFlag == 1 : utilise « Tumulte de minuit » || Decision02 (score 0.5) — AIFlag == 2 : utilise « Chuchotement de l'esprit » || Decision03 (score 0.5) — AIFlag == 3 : utilise « Caresse du clair de lune » || Decision04 (score 0.5) — AIFlag == 4 : utilise « Tumulte de minuit » || Decision05 (score 0.5) — AIFlag == 5 : utilise « Caresse du clair de lune » || Decision06 (score 0.5) — AIFlag == 6 : utilise « Moquerie silencieuse et acérée »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W2_Kafka_00_AI.json"
+   "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W2_Kafka_00_AI.json",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200401001",
    "groupe": "Coups",
    "titre": "Tumulte de minuit",
    "jeu": "« Tumulte de minuit » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT de foudre mineurs à une cible unique, avec de fortes chances de lui infliger l'effet Stupéfaction. Élément : foudre. Cible : une cible. Paramètres du jeu : [2.5, 1, 3, 0.75] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT de foudre mineurs à une cible unique, avec de fortes chances de lui infliger l'effet Stupéfaction. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 250 % de l'ATQ, comme dans le fichier de la capacité ; Choc : chance de base 100 %, 3 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200401002",
    "groupe": "Coups",
    "titre": "Caresse du clair de lune",
    "jeu": "« Caresse du clair de lune » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT de foudre à une cible unique et aux unités adjacentes. Si la cible principale est sous l'effet Stupéfaction, inflige Stupéfaction aux unités adjacentes. Élément : foudre. Cible : une cible et ses voisines. Paramètres du jeu : [3, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Si la cible principale est sous l'effet Stupéfaction, inflige Stupéfaction aux unités adjacentes. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 300 % de l'ATQ (cibles adjacentes : 200 %), comme dans le fichier de la capacité ; Choc : chance de base 100 %, 3 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200401003",
@@ -59,10 +59,10 @@
    "groupe": "Coups",
    "titre": "Chuchotement de l'esprit",
    "jeu": "« Chuchotement de l'esprit » (Skill05, phase 1, recharge 1, délai initial 1) — A de fortes chances de dominer une cible unique et d'avancer son action pour attaquer immédiatement un de ses alliés au hasard. Paramètres du jeu : [2, 2, 1.5, 0.5, 1.2]. Énergie donnée à l'allié touché : 15.",
-   "sim": "NON appliqué : « A de fortes chances de dominer une cible unique et d'avancer son action pour attaquer immédiatement un de ses alliés au hasard. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; action de la cible avancée de 100 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-200401005",

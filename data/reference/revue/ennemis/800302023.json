@@ -3,7 +3,7 @@
  "nom": "Brasier tombé du ciel",
  "groupe": "Fiction pure — saison actuelle",
  "sous": "Fiction pure « Fiction devenue réalité » : étage 1 (55) moitié 1 vague 3 (1 dans la liste de renforts)",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Élite (niveau 55) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Enfer de flammes » → « Pluie de flammes purificatrices ». Bilan de la fiche : 0 exact, 5 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -31,10 +31,10 @@
    "groupe": "Coups",
    "titre": "Enfer de flammes",
    "jeu": "« Enfer de flammes » — Inflige des DGT de feu mineurs à une cible unique, et a de fortes chances de lui infliger Embrasement. Élément : feu. Cible (donnée du jeu) : unique. Paramètres du jeu : [2,5, 1, 2, 0,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 1/2). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,5 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (feu) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « et a de fortes chances de lui infliger Embrasement »"
+   "sim": "DGT : 250 % de l'ATQ, comme dans le fichier de la capacité ; Brûlure : chance de base 100 %, 2 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-800302002",

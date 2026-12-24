@@ -3,7 +3,7 @@
  "nom": "Patrouilleur des Chevaliers des nuages",
  "groupe": "Fiction pure — saison actuelle",
  "sous": "Fiction pure « Fiction devenue réalité » : étage 1 (55) moitié 2 vague 2 (20 dans la liste de renforts), étage 3 (75) moitié 2 vague 2 (59 dans la liste de renforts)",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "Sbire (niveaux 55, 75) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Lame des nuages ». Bilan de la fiche : 2 exact, 2 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -20,21 +20,20 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_Common_SequenceThree_AI.json. Séquence d'IA (AISkillSequence) : « Lame des nuages » (en boucle). IA « séquence » : l'ennemi joue ces capacités dans l'ordre, une par action.",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « partiel », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour. UseSequencedSkill : capacités de la liste en boucle, en sautant celles d'une autre phase ; « Utilise X lors de l'action suivante » enchaîne X.",
-   "statut": "approche",
+   "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
+   "statut": "exact",
    "source": "Config/ConfigAI/Monster_Common_SequenceThree_AI.json + data/modes/ennemis.json",
-   "note": "Interprétation « partiel » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "maj": "2026-12-15"
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200201001",
    "groupe": "Coups",
    "titre": "Lame des nuages",
    "jeu": "« Lame des nuages » — Inflige des DGT de vent mineurs à une cible unique avec de fortes chances d'augmenter légèrement les DGT qu'elle subit. Élément : vent. Cible (donnée du jeu) : unique. Paramètres du jeu : [2,5, 1, 2, 0,25] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
-   "sim": "Jouée dans le cycle simulé (position 1/1). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2,5 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (vent) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « avec de fortes chances d'augmenter légèrement les DGT qu'elle subit »"
+   "sim": "DGT : 250 % de l'ATQ, comme dans le fichier de la capacité ; DGT subis +25 % sur la cible, 2 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "internes",

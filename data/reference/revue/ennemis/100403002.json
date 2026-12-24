@@ -3,7 +3,7 @@
  "nom": "Bronya",
  "groupe": "Mémoire du chaos — Brèche dans la digue",
  "sous": "Apparaît dans : Mémoire du chaos « Chroniques des nuits blanches » ; Mémoire du chaos « Brèche dans la digue ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveaux 92, 95) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W1_Bronya_00_AI.json). 4 capacités. Bilan de la fiche : 2 exact, 3 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W1_Bronya_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : Bronya_AICounter_Act2). Règles : UseSkill01 (score 1) — modificateur « OneMore » présent (Caster) : utilise « Tir du mistral » || UseSkill02 (score 1) — NON (modificateur « OneMore » présent (Caster)) ET Bronya_AICounter_Act2 == 2 ET nombre d'unités (AllTeammate) >= 1 : utilise « Redéploiement de combat » || UseSkill03 (score 1) — NON (modificateur « OneMore » présent (Caster)) ET Bronya_AICounter_Act2 == 2 ET nombre d'unités (AllTeammate) == 0 : utilise « Renforts coordonnés » || UseSkill04 (score 1) — NON (modificateur « OneMore » présent (Caster)) ET Bronya_AICounter_Act2 == 1 : utilise « Tir de barrage »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W1_Bronya_00_AI.json"
+   "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W1_Bronya_00_AI.json",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100403001",
@@ -39,10 +39,10 @@
    "groupe": "Coups",
    "titre": "Redéploiement de combat",
    "jeu": "« Redéploiement de combat » (Skill02, phase 1, recharge 1, délai initial 1) — Dissipe tous les malus d'une unité de son équipe (à l'exception de Bronya), et lui permet d'agir immédiatement. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Dissipe tous les malus d'une unité de son équipe (à l'exception de Bronya), et lui permet d'agir immédiatement. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; malus retirés sur un de ses alliés ; délai d'action d'un de ses alliés fixé à 0 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-100403003",
@@ -59,9 +59,10 @@
    "groupe": "Coups",
    "titre": "Tir de barrage",
    "jeu": "« Tir de barrage » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent à une cible unique et retarde son action. Élément : vent. Cible : une cible. Paramètres du jeu : [5, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 5, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT de vent à une cible unique et retarde son action. » → retard d'action de la cible : 50 % (2e paramètre)",
-   "statut": "approche",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 500 % de l'ATQ, comme dans le fichier de la capacité ; action de la cible retardée de 50 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

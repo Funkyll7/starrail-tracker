@@ -3,7 +3,7 @@
  "nom": "Gardien aurumaton",
  "groupe": "Mémoire du chaos — Le voyage du Navis Astriger",
  "sous": "Apparaît dans : Mémoire du chaos « Le voyage du Navis Astriger ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "élite (niveau 70) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W2_Mecha03_00_AI.json). 4 capacités. Bilan de la fiche : 2 exact, 3 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -59,10 +59,10 @@
    "groupe": "Coups",
    "titre": "Enchaînement",
    "jeu": "« Enchaînement » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires massifs à une cible unique, avec de fortes chances d'appliquer Emprisonnement. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [5, 1, 1, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT imaginaires massifs à une cible unique, avec de fortes chances d'appliquer Emprisonnement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : 500 % de l'ATQ, comme dans le fichier de la capacité ; Emprisonnement : chance de base 100 %, 1 tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

@@ -3,7 +3,7 @@
  "nom": "Masque de l'absence de pensée",
  "groupe": "Mémoire du chaos — Épreuves de l'Hiver éternel",
  "sous": "Apparaît dans : Mémoire du chaos « Lutte de la pluie de larmes » ; Mémoire du chaos « Traces du Sanctus Medicus » ; Fiction pure « Expression d'éloquence » ; Mémoire du chaos « Chroniques des nuits blanches » ; Mémoire du chaos « Marées de l'abysse écailleux » ….",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "sbire (niveaux 65, 68, 70, 73, 80, 82, 88, 90) présent dans Donjons (échos, boss de monde), Mémoire du chaos, Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_XP_Minion03_00_AI.json). 3 capacités. Bilan de la fiche : 3 exact, 0 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -38,10 +38,10 @@
    "groupe": "Coups",
    "titre": "Charge concentrée",
    "jeu": "« Charge concentrée » (Skill02, phase 1, recharge 1, délai initial 1) — Augmente l'ATQ de toutes les unités de son équipe. Paramètres du jeu : [0.3, 2].",
-   "sim": "NON appliqué : « Augmente l'ATQ de toutes les unités de son équipe. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; ATQ +30 % sur son équipe, 2 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-800103003",

@@ -3,7 +3,7 @@
  "nom": "Ombre en décomposition",
  "groupe": "Mémoire du chaos — saison actuelle",
  "sous": "Mémoire du chaos « Écho des ténèbres » : étage 10 (90) moitié 1 vague 1, étage 8 (85) moitié 2 vague 2",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Élite (niveaux 85, 90) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Pointes dorées éphémères » → « Châtiment éphémère » → « Libération de l'âge d'or ». Bilan de la fiche : 3 exact, 3 approché, 3 absent, 0 faux.",
  "capacites": [
   {
@@ -77,9 +77,10 @@
    "groupe": "Coups",
    "titre": "Libération de l'âge d'or",
    "jeu": "« Libération de l'âge d'or » —  Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "internes",

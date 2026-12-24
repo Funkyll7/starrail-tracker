@@ -3,7 +3,7 @@
  "nom": "Rôdeur brûlant",
  "groupe": "Mémoire du chaos — saison actuelle",
  "sous": "Mémoire du chaos « Écho des ténèbres » : étage 10 (90) moitié 2 vague 1, étage 2 (70) moitié 2 vague 2",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Élite (niveaux 70, 90) présent dans : Mémoire du chaos « Écho des ténèbres ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Lame cramoisie » → « Lame de combustion ». Bilan de la fiche : 1 exact, 4 approché, 3 absent, 0 faux.",
  "capacites": [
   {
@@ -40,10 +40,10 @@
    "groupe": "Coups",
    "titre": "Lame de combustion",
    "jeu": "« Lame de combustion » — Inflige des DGT de feu à un ennemi unique et aux unités adjacentes. Cette attaque touche en priorité les cibles affectées par l'état Brûlure. Élément : feu. Cible (donnée du jeu) : diffusion. Paramètres du jeu : [4, 2,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
-   "sim": "Jouée dans le cycle simulé (position 2/2). Cible principale tirée selon l'aggro : ATQ de l'ennemi × 4 ; voisins directs : × 2,5 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (feu) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « Cette attaque touche en priorité les cibles affectées par l'état Brûlure »"
+   "sim": "DGT : 400 % de l'ATQ (cibles adjacentes : 250 %), comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-102301003",

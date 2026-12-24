@@ -100,6 +100,29 @@ const _cache = new WeakMap();
 export function effetsDe(c) {
   if (!c) return { phrases: [], cible: [], lancer: [], attaque: [] };
   let r = _cache.get(c);
-  if (!r) { r = analyserCapacite(c); _cache.set(c, r); }
+  if (!r) { r = c.effets ? { phrases: [], cible: [], lancer: [], attaque: analyserCapacite(c).attaque } : analyserCapacite(c); _cache.set(c, r); }
   return r;
+}
+
+// ── Effets lus dans Config/ConfigAbility (tools/extraire_effets.py, champ « effets ») ───────────────────────────
+/** Cibles que le moteur sait désigner : « n » = nos personnages, « e » = le camp ennemi. */
+export const CIBLES_EFFET = {
+  Caster: "e", AllTeamMember: "e", AllTeammate: "e", AllDarkTeam: "e", CasterSummonedMinions: "e", LastSummonMonsters: "e", "Caster + CasterSummonedMinions": "e", CasterSummoner: "e", AllieEntity: "e",
+  AbilityTargetEntity: "n", AbilityTargetAdjoinEntity: "n", AbilityTargetAndAdjoinEntity: "n", SkillTargetEntityList: "n", AllEnemy: "n", AllEnemyWithUnSelectable: "n", "AllEnemy.RemoveServant": "n", AllLightTeam: "n", "AllLightTeam.RemoveServant": "n", AllLightTeamOnlyAddSPOnceForServant: "n",
+};
+const PROPS_E = /^(AttackAddedRatio|SpeedAddedRatio|SpeedDelta|DefenceAddedRatio|AllDamageTypeAddedRatio|AllDamageTypeTakenRatio|AllDamageReduce|AllDamageTypeResistance|(Physical|Fire|Ice|Thunder|Wind|Quantum|Imaginary)ResistanceDelta)$/;
+const PROPS_N = /^(AttackAddedRatio|SpeedAddedRatio|DefenceAddedRatio|AllDamageTypeAddedRatio|AllDamageReduce|AllDamageTypeTakenRatio|CriticalDamageBase|FatigueRatio|IceResistanceDelta)$/;
+/** Vrai si battle.js applique cet effet tel quel (effetsJeu) ; sinon la fiche le dit. */
+export function effetApplique(x) {
+  if (x.si) return false;
+  const camp = CIBLES_EFFET[x.sur];
+  if (x.op === "pc") return typeof x.v === "number";
+  if (!camp) return false;
+  if (x.op === "stat") return typeof x.v === "number" && (camp === "e" ? PROPS_E : PROPS_N).test(x.prop);
+  if (x.op === "action") return typeof x.v === "number";
+  if (x.op === "soin") return camp === "e" && typeof x.pct === "number" && /HealBy(Healer|Target)MaxHP/.test(x.base || "");
+  if (x.op === "energie") return camp === "n" && ["addvalue", "addmaxspratio", "fixedaddvalue", "fixedaddmaxspratio"].some((k) => typeof x[k] === "number");
+  if (x.op === "robustesse") return camp === "e" && x.plein && x.v === undefined;
+  if (x.op === "dissipe") return camp === "e";
+  return false;
 }

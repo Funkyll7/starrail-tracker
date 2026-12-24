@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W5_Gluttony_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : 惩罚 (score 1) — AIFlag == 3 : utilise « Mort et vol à la tire » || 普攻 (score 1) — AIFlag == 1 : utilise « Spectacle de marionnettes du destin » || 群攻 (score 1) — AIFlag == 4 : utilise « Sacrement masticatoire » || 转杯子 (score 1) — AIFlag == 2 : si modificateur « OneMore » présent (Caster) : utilise « Spectacle de marionnettes du destin » sinon utilise « Jeu de mains ! » || 转杯子 (score 1) — AIFlag == 5 : si modificateur « OneMore » présent (Caster) : utilise « Spectacle de marionnettes du destin » sinon utilise « Jeu de mains ! » || 惩罚 (score 1) — AIFlag == 6 : utilise « Mort et vol à la tire » || 群攻 (score 1) — AIFlag == 3 : utilise « Cadeaux pour tout le monde » || 开枪 (score 1) — AIFlag == 1 : utilise « Roulette du destin » || 交枪 (score 1) — AIFlag == 2 : utilise « À ton tour ! » || 普攻 (score 1) — AIFlag == 4 : utilise « Spectacle de marionnettes du destin » || 普攻 (score 1) — AIFlag == 1 : utilise « Ricanement de l'arcadie déchue » || 成长 (score 1) — AIFlag == 2 : utilise « Larmes nées pour mourir » || … (3 autres décisions)",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W5_Gluttony_00_AI.json"
+   "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W5_Gluttony_00_AI.json",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-503501201",

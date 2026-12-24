@@ -3,7 +3,7 @@
  "nom": "Avant-garde de la fureur divine",
  "groupe": "Mémoire du chaos — Loin de chez soi",
  "sous": "Apparaît dans : Mémoire du chaos « Loin de chez soi ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "élite (niveau 95) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W4_Claymore_00_AI.json). 6 capacités. Bilan de la fiche : 1 exact, 5 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -50,10 +50,10 @@
    "groupe": "Passifs et phases",
    "titre": "Courroux du lion",
    "jeu": "« Courroux du lion » (Skill03, phase 1, recharge 1, délai initial 1) — Entre en état de charge. Utilise Engloutissement de la mer écarlate au prochain tour. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Engloutissement de la mer écarlate au prochain tour. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401301004",

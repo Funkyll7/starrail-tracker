@@ -3,7 +3,7 @@
  "nom": "Canonnier de la crinière d'argent",
  "groupe": "Mémoire du chaos — saison actuelle",
  "sous": "Mémoire du chaos « Écho des ténèbres » : étage 1 (68) moitié 2 vague 1, étage 6 (80) moitié 2 vague 1 ; Fiction pure « Fiction devenue réalité » : étage 1 (55) moitié 1 vague 2 (20 dans la liste de renforts), étage 2 (65) moitié 2 vague 3 (20 dans la liste de renforts), étage 4 (85) moitié 1 vague 3 (20 dans la liste de renforts)",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Sbire (niveaux 55, 65, 68, 80, 85) présent dans : Mémoire du chaos « Écho des ténèbres », Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Tir de barrage ». Bilan de la fiche : 2 exact, 3 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -39,9 +39,10 @@
    "groupe": "Coups",
    "titre": "Tir de couverture",
    "jeu": "« Tir de couverture » — Accorde son soutien à une unité de son équipe. Lance une ATQ de suivi qui inflige des DGT physiques mineurs à la cible attaquée et aux unités adjacentes lorsque cette unité attaque. Cible (donnée du jeu) : diffusion. énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-100203003",

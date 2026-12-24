@@ -3,7 +3,7 @@
  "nom": "Chef d'orchestre cacophonique",
  "groupe": "Ombre apocalyptique — Contrôle souverain",
  "sous": "Apparaît dans : Ombre apocalyptique « Contrôle souverain ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "boss (niveau 80) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W3_Sunday_00_IF_AI.json). 20 capacités. Bilan de la fiche : 3 exact, 4 approché, 8 absent, 0 faux.",
  "capacites": [
   {
@@ -58,20 +58,20 @@
    "groupe": "Passifs et phases",
    "titre": "Variation",
    "jeu": "« Variation » (Skill04, phase 1, recharge 1, délai initial 1) — Entre en état de charge. Utilise Danse dans les rêves au tour suivant. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Danse dans les rêves au tour suivant. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302501305",
    "groupe": "Coups",
    "titre": "Mélisme",
    "jeu": "« Mélisme » (Skill042, phase 1, recharge 1, délai initial 1) — Entre en état de charge. Utilise Chant sous la pluie au tour suivant, tout en restaurant la robustesse de tous les Échos des rêves passés. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Chant sous la pluie au tour suivant, tout en restaurant la robustesse de tous les Échos des rêves passés. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; robustesse rétablie sur ses alliés.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302501306",
@@ -108,10 +108,10 @@
    "groupe": "Passifs et phases",
    "titre": "Portée sonore",
    "jeu": "« Portée sonore » (Skill07, phase 1, recharge 1, délai initial 1) — Entre dans l'état « Un avec la lumière », gagne un bouclier et augmente les DGT infligés. Paramètres du jeu : [0.09, 0.2].",
-   "sim": "NON appliqué : « Entre dans l'état « Un avec la lumière », gagne un bouclier et augmente les DGT infligés. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; DGT infligés +20 % sur lui-même.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302501310",

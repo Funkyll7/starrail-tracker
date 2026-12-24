@@ -3,7 +3,7 @@
  "nom": "Rameau de la Feuille d'automne",
  "groupe": "Fiction pure — Affaire fictive",
  "sous": "Apparaît dans : Fiction pure « Expression d'éloquence » ; Fiction pure « Sans fondement » ; Fiction pure « Diffamation » ; Fiction pure « Affaire fictive ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "sbire (niveaux 70, 78, 80, 82, 85, 88, 90, 92, 95) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W2_Xuanlu_02_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 1 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -30,10 +30,10 @@
    "groupe": "Passifs et phases",
    "titre": "Engendrement",
    "jeu": "« Engendrement » (Skill01, phase 1, recharge 1, délai initial 1) — Renforce le Cerf d'ébène de l'Abondance et augmente légèrement son ATQ. Paramètres du jeu : [0.2, 2].",
-   "sim": "NON appliqué : « Renforce le Cerf d'ébène de l'Abondance et augmente légèrement son ATQ. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; ATQ +20 % sur un de ses alliés, 2 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-202208002",

@@ -68,6 +68,27 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(v.join() === "0,0,0,1,1", `Chevalier d'argent : insensible aux contrôles (${v.join(" / ")})`);
 }
 {
+  // Malus ennemis lus dans ConfigAbility (tools/extraire_malus.py) : valeurs reliées à leur paramètre, jamais devinées par l'ordre.
+  const c = DATA.capacites, m = (id) => (c[id].malus || [])[0] || {};
+  verif(m("102301001").chance === 1 && m("102301001").tours === 3 && m("102301001").v === 0.5, "Malus : Brûlure du Rôdeur brûlant 100 %, 3 tours, 50 % d'ATQ");
+  verif(m("202205001").type === "choc" && m("202205001").v === 1.5, "Malus : Choc à 150 % d'ATQ (et non une chance de 150 %)");
+  verif(m("801301005").type === "entrave" && m("801301005").retard === 0.5, "Malus : Enchevêtrement du Piétineur, action retardée de 50 %");
+  verif(m("203201001").type === "saign" && m("203201001").plaf === 5, "Malus : Saignement plafonné à 5 × ATQ");
+  // Probabilité d'application des ennemis (HardLevelGroup.StatusProbability) : 32 % au niveau 90.
+  const u = { name: "x", resEff: 0.4, buffs: {} }, faux = { get: () => null, g: {}, enc: { champ: [{ niv: 90 }] }, tir: 0, rand() { return this.tir; } };
+  const pose = (tir) => { faux.tir = tir; return Battle.prototype.malusAllie.call(faux, u, { chance: 1 }); };
+  verif(pose(0.79) && !pose(0.8), "Malus : chance 100 % × 1,32 × (1 − 40 % de RÉS) = 79,2 %");
+  verif(DATA.ia["Monster_XP_Elite01_01_AI.json"].etats.some((r) => r.quand === "Skill02" && r.def.Phase_Flag === 2), "IA : Point de congélation posé par Absorption du givre");
+}
+{
+  // Effets ennemis lus dans ConfigAbility (tools/extraire_effets.py), au lieu du texte français.
+  const f = (id) => DATA.capacites[id].effets || [];
+  verif(f("102201001").some((x) => x.op === "action" && x.v === 0.5 && x.sur === "AbilityTargetEntity"), "Effets : Écrasement givrant retarde la cible de 50 %");
+  verif(f("501305205").filter((x) => /Resistance/.test(x.prop)).map((x) => `${x.prop} ${x.v}`).join() === "FireResistanceDelta -0.6", "Effets : Braziécarlate ne perd que sa RÉS au feu");
+  verif(f("101401004").some((x) => x.prop === "DefenceAddedRatio" && x.v < 0 && x.sur === "AllEnemy"), "Effets : Bombardement efficace réduit la DÉF de l'équipe");
+  verif(DATA.capacites["300305001"].malus.every((x) => x.choix), "Malus : Sang versé pose Faille du vent ou Choc, pas les deux");
+}
+{
   // Gel posé par un personnage : l'ennemi perd son tour (avant la 1.174.0, il était noté sans jamais agir en mode réel) ; DoT refusé par un ennemi insensible.
   const j = [];
   journaliser(j);

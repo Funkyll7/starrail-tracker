@@ -1,12 +1,21 @@
 {
-  "version": "1.174.0",
+  "version": "1.175.0",
   "date": "2026-12-24",
   "notes": [
-    "Étoile prismatique (mode stellaire) : l'import HoYoLAB garde maintenant celle du Chaos, de la Fiction pure et de l'Ombre, et tu peux aussi l'allumer d'un clic dans la fiche de l'étage.",
-    "Le Gel posé par Gepard, March 7th, Yanqing, Micha et Jingliu fait vraiment perdre son tour à l'ennemi, selon sa résistance.",
-    "Les ennemis insensibles à la Brûlure, au Choc ou à la Faille du vent ne les subissent plus."
+    "Ennemis : les malus, leurs chances, leurs durées et leurs effets (retards d'action, ATQ, DÉF, VIT, RÉS, soins) viennent maintenant des fichiers du jeu, plus du texte. Environ 1 200 capacités relues.",
+    "Ennemis : leur niveau augmente leur chance de poser un malus, comme en jeu (+32 % au niveau 90).",
+    "Fiches des ennemis : 471 lignes jaunes sont passées en vert après comparaison avec les fichiers du jeu."
   ],
   "historique": [
+    {
+      "version": "1.175.0",
+      "date": "2026-12-24",
+      "notes": [
+        "Ennemis : les malus, leurs chances, leurs durées et leurs effets (retards d'action, ATQ, DÉF, VIT, RÉS, soins) viennent maintenant des fichiers du jeu, plus du texte. Environ 1 200 capacités relues.",
+        "Ennemis : leur niveau augmente leur chance de poser un malus, comme en jeu (+32 % au niveau 90).",
+        "Fiches des ennemis : 471 lignes jaunes sont passées en vert après comparaison avec les fichiers du jeu."
+      ]
+    },
     {
       "version": "1.174.0",
       "date": "2026-12-24",

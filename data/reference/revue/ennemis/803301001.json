@@ -3,7 +3,7 @@
  "nom": "Chef d'équipe",
  "groupe": "Fiction pure — Sans fondement",
  "sous": "Apparaît dans : Fiction pure « Facéties de Youci » ; Fiction pure « Contes de l'oiseau captif » ; Fiction pure « Sans fondement ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "élite (niveaux 55, 75, 85) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W1_Mecha03_02_AI_Pingshu.json). 7 capacités. Bilan de la fiche : 4 exact, 2 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W1_Mecha03_02_AI_Pingshu.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Decision01 (score 0.5) — AIFlag == 1 : utilise « Discipliné » || Decision01 (score 0.5) — AIFlag == 2 : si modificateur « OneMore » présent (Caster) : utilise « Discipliné » sinon si nombre d'unités (AllTeammate) >= 1 : utilise « Réduction des coûts » sinon utilise « Réduction des coûts » || Decision01 (score 0.5) — AIFlag == 3 : utilise « Entretien d'évaluation » || Decision01 (score 0.5) — AIFlag == 4 : si modificateur « OneMore » présent (Caster) : utilise « Discipliné » sinon utilise « En formation... » || Decision01 (score 0.5) — AIFlag == 5 : utilise « Choc des cultures du travail » || Decision01 (score 0.5) — AIFlag == 6 : si modificateur « OneMore » présent (Caster) : utilise « Discipliné » sinon si nombre d'unités (AllTeammate) >= 1 : utilise « Réduction des coûts » sinon utilise « Réduction des coûts » || Decision01 (score 0.5) — AIFlag == 7 : utilise « Entretien d'évaluation » || Decision01 (score 0.5) — AIFlag == 8 : si modificateur « OneMore » présent (Caster) : utilise « Discipliné » sinon utilise « Réduction des coûts » || Decision01 (score 0.5) — AIFlag == 9 : si nombre d'unités (AllTeammate) >= 1 : utilise « Réduction des coûts » sinon utilise « Réduction des coûts » || Decision01 (score 0.5) — AIFlag == 10 : utilise « Discipliné »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W1_Mecha03_02_AI_Pingshu.json"
+   "sim": "Le moteur fait tourner ce fichier d'IA : chaque condition est évaluée (variables, phase, nombre d'unités, action supplémentaire, points de compétence) et chaque variable écrite par une capacité ou par la Rupture est suivie. La cible suit la menace.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W1_Mecha03_02_AI_Pingshu.json",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-803301001",
@@ -48,10 +48,10 @@
    "groupe": "Passifs et phases",
    "titre": "En formation...",
    "jeu": "« En formation... » (Skill02, phase 1, recharge 1, délai initial 1) — Entre en état de charge. Utilise Choc des cultures du travail lors de la prochaine action. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Choc des cultures du travail lors de la prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-803301004",

@@ -3,7 +3,7 @@
  "nom": "Créature mémorielle « Projection de la mort »",
  "groupe": "Mémoire du chaos — Écho des ténèbres",
  "sous": "Apparaît dans : Arbitrage d'anomalie « Phase finale omnitronique » ; Mémoire du chaos « Inception » ; Mémoire du chaos « Nostalgie des rêves » ; Mémoire du chaos « Marées de l'abysse écailleux » ; Mémoire du chaos « Écho des ténèbres ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveaux 73, 85, 90, 95) présent dans Arbitrage d'anomalie, Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W3_Death_00_AI.json). 9 capacités. Bilan de la fiche : 3 exact, 2 approché, 5 absent, 0 faux.",
  "capacites": [
   {
@@ -48,10 +48,10 @@
    "groupe": "Passifs et phases",
    "titre": "Nécrologie mordante",
    "jeu": "« Nécrologie mordante » (Skill03, phases 1/2, recharge 1, délai initial 1) — Augmente considérablement les DGT infligés pendant 1 tour. Cet effet est supprimé lorsque cette unité subit une Rupture de faiblesse. Paramètres du jeu : [1, 1].",
-   "sim": "NON appliqué : « Augmente considérablement les DGT infligés pendant 1 tour. » (effet non interprété (valeur ou portée ambiguë)) ; « Cet effet est supprimé lorsque cette unité subit une Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; DGT infligés +100 % sur lui-même, 1 tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-301402004",
