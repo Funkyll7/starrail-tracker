@@ -1601,3 +1601,6 @@ button, input, select, textarea { font-family: inherit; }
   .fiche-identite h2 { font-size: 1.25rem; overflow-wrap: anywhere; }
   .fiche-nav { left: 1rem; right: auto; bottom: .6rem; flex-direction: column; gap: .35rem; align-items: stretch; }
 }
+
+/* Roi sur l'échiquier : bords de l'illustration fondus dans le décor. */
+.arb-fond img, .salle-arbitrage.fond-generique .arb-fond img { -webkit-mask-image: radial-gradient(circle closest-side, #000 55%, transparent 100%); mask-image: radial-gradient(circle closest-side, #000 55%, transparent 100%); }
