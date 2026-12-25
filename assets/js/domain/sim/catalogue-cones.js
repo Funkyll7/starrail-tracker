@@ -27,6 +27,7 @@
  * `approx` : texte qui dit ce qui est simplifié.
  */
 
+import { ETATS } from "./etats-cones.js";
 import { CONES_JEU } from "./equipement-jeu.js";
 import { ID_KIT } from "./eidolons.js";
 import { KITS_AUTO } from "./kits-auto.js";
@@ -324,6 +325,25 @@ for (const id of ["20000", "20004", "21003", "21008", "21009", "21016", "21022",
   if (c) c.approx = undefined;
 }
 
+/* Cônes à déclencheur, durée ou cumuls (etats-cones.js) : seuls les effets permanents restent ici. */
+const PERMANENTS = {
+  21006: [{ t: "dmgFua", v: serie(0.24, 0.48) }],
+  21017: [{ t: "dmgBasic", v: serie(0.24, 0.48) }, { t: "dmgSkill", v: serie(0.24, 0.48) }],
+  23010: [{ t: "dmgSkill", v: serie(0.18, 0.3) }, { t: "dmgUlt", v: serie(0.18, 0.3) }],
+  23016: [{ t: "dmgFua", v: serie(0.3, 0.5) }],
+  23033: [{ t: "energieDebut", v: serie(30, 40) }],
+  23058: [{ t: "errPct", v: serie(0.1, 0.16) }],
+  23060: [{ t: "defIgn", v: serie(0.32, 0.48) }],
+  23063: [{ t: "avance", v: serie(0.3, 0.4) }],
+};
+const DONNE = new Set(["equipe", "coequipiers", "cible", "soutien", "invocateurs", "touches", "ennemis", "ennemi", "toucheHasard"]);
+for (const [id, defs] of Object.entries(ETATS)) {
+  const c = CONES.find((x) => String(x.idJeu) === id);
+  if (!c) continue;
+  c.effets = [...(PERMANENTS[id] || []), { t: "etats", id, v: serie(1, 1), donne: defs.some((d) => DONNE.has(d.sur) || d.equipe) }];
+  c.approx = undefined;
+}
+
 const EFFETS_ELIMINATION = {
   20007: [{ t: "atkPct", v: [0.24, 0.3, 0.36, 0.42, 0.48], tue: true, tours: 3 }], // Flèche plongeante
   20014: [{ t: "spdPct", v: [0.1, 0.12, 0.14, 0.16, 0.18], tue: true, tours: 2 }], // Résistance
@@ -338,6 +358,13 @@ for (const [id, eff] of Object.entries(EFFETS_ELIMINATION)) {
     c.effets = eff;
     c.approx = "effet à l'élimination d'un ennemi (rencontres à plusieurs ennemis)";
   }
+}
+
+/* Conditions suivies en combat ou effets permanents, relus un par un (4.8) : plus d'approximation. */
+for (const id of ("20002 20003 20006 20007 20009 20010 20011 20012 20013 20014 20016 20017 20018 20019 21002 21012 21013 21019 21020 21023 21024 21026 21027 "
+  + "21029 21030 21033 21034 21038 21039 21043 21044 21046 21048 21056 21058 21060 21062 21066 22000 22004 22009 23009 23012 23013 23018 23027 23044 23061 23066 23067").split(" ")) {
+  const c = CONES.find((x) => String(x.idJeu) === id);
+  if (c) c.approx = undefined;
 }
 
 /** Voie de chaque kit simulé (pour savoir quels cônes il peut porter avec effet) : tous les kits. */

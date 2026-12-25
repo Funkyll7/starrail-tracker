@@ -125,7 +125,8 @@ export function rendreAccueil(ctx, vue) {
       return h("button", { type: "button", class: "mode-carte", dataset: { mode: m.id }, onclick: aller(m) },
         // Un seul ennemi par carte : l'illustration du Roi se suffit, et celles de la Fiction pure (un personnage au centre) sont cadrées sur leur bord droit, vide.
         h("span", { class: `mode-scene${/ChallengeThemeBg/.test(url || "") ? " mode-scene-decor" : ""}`, style: url ? `background-image:url("${url}")` : null },
-          boss && !/Arbitrage_\d/.test(url || "") ? h("img", { src: `assets/img/ennemis/${boss.image}.webp`, alt: "", title: boss.nom, decoding: "async" }) : null),
+          boss && !/Arbitrage_\d/.test(url || "") ? h("img", { src: `assets/img/ennemis-hd/${boss.image}.webp`, alt: "", title: boss.nom, decoding: "async",
+            onerror: (e) => { e.target.onerror = null; e.target.src = `assets/img/ennemis/${boss.image}.webp`; } }) : null),
         emblemeMode(m.id, "mode-logo"),
         h("span", { class: "mode-infos" },
           h("b", {}, m.nom),

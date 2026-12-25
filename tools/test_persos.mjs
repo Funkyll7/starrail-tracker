@@ -189,6 +189,31 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
     c.a.buffs.lcIrrep = 1; const i1 = coup(c, "basic");
     verif(i1 > i0 * 1.1, `23002 : ×${(i1 / i0).toFixed(3)} tant que l'effet dure`);
   }
+  { // Cônes à déclencheur (etats-cones.js) : posés au bon moment, cumulés, puis retirés
+    const E = (id) => [{ t: "etats", id, v: 1, sup: 1 }];
+    const attaque = (c, kind, e = c.e) => { const d = coup(c, kind, e); fin(c); return d; };
+    const tour = (c) => { c.a.lastSkill = c.a.lastBasic = false; c.s.finTour(c.a); };
+    let c = cone("seele", E("21005")); const a0 = c.a.atk, r = [1, 2, 3, 4, 5].map(() => (attaque(c, "basic"), (c.a.atk - a0) / c.a.batk));
+    verif(pres(r[0], 0.12) && pres(r[2], 0.36) && pres(r[4], 0.36), `21005 : ATQ +12 % après chaque attaque, 3 fois au plus (${r[4].toFixed(2)})`);
+    c = cone("seele", E("23015")); const b0 = attaque(cone("seele", []), "basic"), b1 = attaque(c, "basic");
+    verif(b1 > b0 * 1.02, `23015 : la première ATQ normale en profite déjà ×${(b1 / b0).toFixed(3)}`);
+    c = cone("seele", E("23010")); const f0 = attaque(c, "fua"); attaque(c, "skill"); const f1 = attaque(c, "fua"), f2 = attaque(c, "fua");
+    verif(f1 > f0 * 1.2 && pres(f2, f0), `23010 : ATQ de suivi ×${(f1 / f0).toFixed(3)} après une compétence, une seule fois`);
+    c = cone("seele", E("23030")); const g0 = attaque(c, "fua"); attaque(c, "ult"); const g1 = attaque(c, "fua"); tour(c); tour(c); const g2 = attaque(c, "fua");
+    verif(g1 > g0 * 1.15 && pres(g2, g0), `23030 : ×${(g1 / g0).toFixed(3)} après l'ultime, perdu au bout de 2 tours`);
+    c = cone("welt", E("21061")); c.s.rand = () => 0; const m0 = attaque(c, "basic"), m1 = attaque(c, "basic"), m2 = attaque(c, "basic", c.f);
+    verif(m1 > m0 * 1.05 && pres(m2, m0), `21061 : cible touchée ×${(m1 / m0).toFixed(3)}, les autres non`);
+    c = cone("welt", E("23007")); c.s.rand = () => 0; attaque(c, "basic"); const p1 = attaque(c, "basic");
+    verif(Object.keys(c.e.etatsC || {}).length === 1 && p1 > 0, "23007 : Code éther posé une fois");
+    c = cone("seele", E("23014")); const h0 = attaque(c, "basic"); for (let i = 0; i < 4; i++) c.s.lose(c.s.get("ruanmei"), 10, true); const h1 = attaque(c, "basic"), h2 = attaque(c, "basic");
+    verif(h1 > h0 * 1.3 && pres(h2, h0), `23014 : 3 Éclipses ×${(h1 / h0).toFixed(3)}, consommées par l'attaque`);
+    c = cone("seele", [{ t: "seuil", v: 0.08, quoi: "atkPct", stat: "spd", min: 120, equipe: true }]); const al = c.s.get("ruanmei");
+    c.a.spd = 110; c.s.debutTour(c.a); const s0 = al.atk; c.a.spd = 125; c.s.debutTour(c.a); const s1 = al.atk; c.a.spd = 110; c.s.debutTour(c.a);
+    verif(pres(s1 - s0, 0.08 * al.batk) && pres(al.atk, s0), "seuil de VIT : bonus d'équipe posé puis retiré pendant le combat");
+    c = cone("bronya", E("23021"), { seele: {} }); const x = c.s.get("seele"), cd0 = x.cd; for (let i = 0; i < 3; i++) tour(c);
+    verif(pres(cd0 - x.cd, 0.28), "23021 : Masque de 3 tours, pour les coéquipiers");
+    c.s.acteur = c.a; c.s.sp = 0; for (let i = 0; i < 4; i++) c.s.gagnePC(); verif(pres(x.cd, cd0), "23021 : Masque de retour après 4 PC rendus");
+  }
 }
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");

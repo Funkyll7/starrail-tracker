@@ -289,6 +289,8 @@ function effetsEquipement(perso, sets, cone, st, res) {
   const baseVit = baseDe(perso, "spd").v;
   for (const e of effetsConfig(lireConfig(sets))) {
     if (e.t === "poete" || e.t === "sacerdos") continue;
+    const dyn = seuilSuivi(e, e.v);
+    if (dyn) { out.push(dyn); continue; }
     if (e.spdMin && st.spd < e.spdMin) continue;
     if (e.resMin && res < e.resMin) continue;
     if (e.crMin && (st.cr + st.crCond) * 100 < e.crMin) {
@@ -314,7 +316,8 @@ function effetsEquipement(perso, sets, cone, st, res) {
   }
   if (cone && cone.cat) {
     for (const e of cone.cat.effets || []) {
-      const v = aS(e.v, cone.s);
+      const v = aS(e.v, cone.s), dyn = seuilSuivi(e, v);
+      if (dyn) { out.push(dyn); continue; }
       if (!conditionsOk(e, st) || (e.spdMin && st.spd < e.spdMin) || (e.crMin && (st.cr + st.crCond) * 100 < e.crMin)) continue;
       if (e.t === "castoriceSig" || e.t === "danse") {
         // Effets directs pour leur porteur attitré ; ailleurs :
@@ -341,6 +344,7 @@ function passer(e, v, s = 1) {
   if (e.equipe) o.equipe = true;
   if (e.cible) o.cible = true;
   for (const k of ["parEnergie", "auDela", "energieMin", "si", "debut", "seuil", "tue", "tours", "max"]) if (e[k] !== undefined) o[k] = e[k];
+  if (e.t === "etats") Object.assign(o, { id: e.id, sup: s, donne: e.donne });
   if (e.plafondV !== undefined) o.plafondV = aS(e.plafondV, s);
   for (const k of ["ehr", "soinAtk", "basique"]) if (e[k] !== undefined) o[k] = aS(e[k], s); // 2e valeur du cône, selon la superposition
   return o;
@@ -398,6 +402,18 @@ export function sansMineures(perso, stats) {
 }
 
 /** Seuils lus dans les textes du jeu (ATQ ≥ X, effet de Rupture ≥ X %, RÉS ≥ X %). */
+/**
+ * Seuils de stat relus à chaque changement pendant le combat (OnAbilityPropertyChange de RelicAbility.json et d'Equip) :
+ * VIT 120 du Vaisseau, effet de Rupture 150 %… Ceux lus une seule fois au départ (action avancée) restent figés.
+ */
+const SEUILS = { spdMin: ["spd", 1], resMin: ["res", 100], ehrMin: ["ehr", 100], brkMin: ["brk", 100], elationMin: ["elation", 100] };
+const SUIVI = { equipeAtk: "atkPct", equipeCd: "cd", atkPct: "atkPct", defPct: "defPct", brkPct: "brkPct", cd: "cd", heal: "heal", spdPct: "spdPct" };
+function seuilSuivi(e, v) {
+  const k = Object.keys(SEUILS).find((x) => e[x]);
+  if (!k || !SUIVI[e.t]) return null;
+  return { t: "seuil", v, quoi: SUIVI[e.t], stat: SEUILS[k][0], min: e[k] / SEUILS[k][1], equipe: !!e.equipe || e.t.startsWith("equipe") };
+}
+
 function conditionsOk(e, st) {
   if (e.atkMin && st.atk < e.atkMin) return false;
   if (e.ehrMin && (st.ehr || 0) * 100 < e.ehrMin) return false;
@@ -409,7 +425,7 @@ function conditionsOk(e, st) {
 /** Somme par type : `nouveau − ancien`, sans les entrées nulles. */
 function difference(nouveau, ancien) {
   const m = new Map();
-  const cleE = (e) => `${e.t}|${e.tours || ""}|${e.equipe ? "eq" : ""}|${e.si || ""}|${e.debut || ""}`;
+  const cleE = (e) => `${e.t}|${e.tours || ""}|${e.equipe ? "eq" : ""}|${e.si || ""}|${e.debut || ""}|${e.id || ""}|${e.quoi || ""}${e.stat || ""}${e.min || ""}`;
   for (const e of nouveau) m.set(cleE(e), { ...e, v: (m.get(cleE(e))?.v || 0) + e.v });
   for (const e of ancien) m.set(cleE(e), { ...e, v: (m.get(cleE(e))?.v || 0) - e.v });
   return [...m.values()].filter((e) => Math.abs(e.v) > 1e-9);
@@ -499,6 +515,7 @@ export function statsPourSim(perso0, delta = {}, hypo = null, opts = {}) {
       err: pct(s.err >= 100 ? s.err - 100 : s.err, 0), // imports HoYoLAB antérieurs à 1.112.0 : total (124,4) au lieu du bonus (24,4)
       heal: pct(s.heal, 0),
       ehr: pct(s.ehr, def.ehr ?? 0),
+      resEff: pct(s.res, 0), // RÉS aux effets du panneau : malus des ennemis (malusAllie)
       elation: pct(s.elation, def.elation ?? 0),
     };
     st.batk = perso.base && perso.base.atk > 0 ? perso.base.atk : st.atk * 0.45;

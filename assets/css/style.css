@@ -1975,3 +1975,7 @@ h1, h2 { letter-spacing: -.02em; }
 .mode-scene img { left: 0; right: auto; top: 0; width: 100%; height: auto; margin-top: -10%; }
 .mode-carte[data-mode="ombre"] .mode-scene img { margin-top: -20%; }
 .mode-scene[style*="belobog"] { background-size: auto 128%; background-position: 53% 80%; }
+/* Carte sans portrait détaché (Roi de l'Arbitrage) : c'est l'illustration entière qui grossit au survol, comme les ennemis des autres cartes */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .mode-scene:not(:has(img)) { transition: scale .3s ease-out; transform-origin: 70% 100%; } .mode-carte:hover .mode-scene:not(:has(img)) { scale: 1.06; } }
+/* Grand écran : l'image d'accueil va jusqu'au bord droit, et les cheveux de Bronya ne sont plus effacés (la place ne manque pas) */
+@media (min-width: 1700px) { .heros-scene { right: 0; --fondu: 0px; --rampe: 40px; } }

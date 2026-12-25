@@ -2598,6 +2598,8 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Dimanche E1 : l'étiquette de DGT 39 (invocation) donne 40 % de DÉF ignorée, comme pour un mnémesprit ; le moteur ne le faisait que pour les mnémesprits. Attaques concernées, lues dans les `AttackData` : Numby, Seigneur-foudre, Fuyuan, Requinbou, Dragon de Dan Heng PT (et ses DGT additionnels).
 - Cônes à condition (`EFFETS_RELUS` de `catalogue-cones.js`, `lcRelus` / `lcRelusFin` de `battle.js`) : 21001, 21010, 21053, 21064, 22002, 22006, 23000, 23002, 23003, 23004, 23029, 23036, 23046, 23047, 24000, 24004 relus dans Config/ConfigAbility/Equip (4.8).
 - `nbMalus` (ByStatusCount) : liste refaite d'après AvatarStatusConfig (StatusType Debuff), zones comprises. Aucune référence réelle ne bouge de plus de 0,5 % (200 combats).
+- `etats-cones.js` : moteur d'états déclaratif des cônes (déclencheur, durée, cumuls, cible), relu dans Config/ConfigAbility/Equip (4.8). Restent `approx` : 21031 et 23026.
+- `resEff` du panneau transmise au combat (`malusAllie`) : elle valait 0. Seuils de stat des ensembles et de 23027 relus en combat (`majSeuils`).
 - Comparaison des fichiers de combat entre l'ancien extrait et la 4.8, terminée : les derniers écarts (Pionnier Allégresse, Dimanche E1, Rin, Sam, œil de l'aube) sont des libellés, des cadrages ou des fins de combat d'histoire, sans règle à changer. Chaos 1036, nœud supplémentaire : toujours 11 cycles (9-13) pour 7.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
