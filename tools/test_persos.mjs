@@ -139,5 +139,56 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   const fua = dgt(true, "fua") / dgt(false, "fua"), comp = dgt(true, "skill") / dgt(false, "skill");
   verif(comp > 1.05 && fua > comp * 1.1, `Dimanche E1 : Seigneur-foudre ×${fua.toFixed(3)}, compétence ×${comp.toFixed(3)}`);
 }
+{ // Cônes à condition (Config/ConfigAbility/Equip) : effets passés comme le fait profils.js, condition suivie en combat
+  const cone = (kit, effets, autres = { ruanmei: {} }) => {
+    const s = sansCrit(combat({ [kit]: { effets }, ...autres })), a = s.get(kit);
+    for (const e of s.enc.champ) { e.hp = e.max = 1e12; e.tough = 1e6; }
+    return { s, a, e: s.enc.champ[0], f: s.enc.champ[1] };
+  };
+  const coup = (c, kind, e = c.e) => { c.s.nActions = (c.s.nActions || 0) + 1; return perte(e, () => c.s.hit(c.a, 1000, c.a.elem, [[e, 1, 0]], { kind })); };
+  const fin = (c) => { const l = c.s.enc.differe || []; c.s.enc.differe = []; for (const g of l) g(); };
+  { // 23004
+    const c = cone("welt", [{ t: "dmg", v: 0.24, si: "malus" }, { t: "atkComp", v: 0.24, ehr: 0.18 }]);
+    const sans = coup(c, "basic"); c.e.malus = { lent: 2 }; const avec = coup(c, "basic"), comp = coup(c, "skill");
+    verif(avec > sans * 1.05 && comp > avec * 1.05, `23004 : malus de la cible ×${(avec / sans).toFixed(3)}, ATQ de la compétence ×${(comp / avec).toFixed(3)}`);
+  }
+  { // 21001 : par malus, 3 au plus
+    const c = cone("kafka", [{ t: "dmg", v: 0.12, si: "parMalus3" }]), r = [];
+    for (const m of [{}, { lent: 2 }, { lent: 2, pela: 2 }]) { c.e.malus = { ...m }; if (m.pela) c.e.malus = { lent: 2, bugAtk: 2 }; r.push(coup(c, "basic")); }
+    verif(r[1] > r[0] * 1.02 && r[2] > r[1] * 1.02, `21001 : ${r.map((x) => (x / r[0]).toFixed(3)).join(" / ")}`);
+  }
+  { // 21010 : même cible, remis à zéro au changement
+    const c = cone("seele", [{ t: "memeCible", v: 0.08 }]);
+    const r = [1, 2, 3, 4, 5, 6, 7].map(() => coup(c, "basic")), autre = coup(c, "basic", c.f), retour = coup(c, "basic");
+    verif(r[1] > r[0] && r[5] > r[4] && pres(r[6], r[5]) && pres(retour, r[0]) && autre > 0, `21010 : 5 cumuls ×${(r[5] / r[0]).toFixed(3)}, perdus en changeant de cible`);
+  }
+  { // 23029 : Sans défense puis Cerné
+    const c = cone("jiaoqiu", [{ t: "sansDefense", v: 0.1 }, { t: "cerne", v: 0.14 }]); c.a.ehr = 9;
+    c.s.rand = () => 0;
+    const r0 = coup(c, "basic"); fin(c);
+    const m1 = { ...(c.e.malus || {}) }; const r1 = coup(c, "basic");
+    c.e.malus.jq = 2; fin(c); const m2 = { ...c.e.malus };
+    verif(m1.lcSansDef > 0 && !m1.lcCerne && r1 > r0 * 1.05 && m2.lcCerne > 0 && !m2.lcSansDef, `23029 : Sans défense ×${(r1 / r0).toFixed(3)}, puis Cerné avec un DoT du porteur`);
+  }
+  { // 21053 : seul un allié sous bouclier en profite
+    const c = cone("danhengpt", [{ t: "dmg", v: 0.12, equipe: true, si: "attaquantBouclier" }], { seele: {} });
+    c.a = c.s.get("seele"); c.a.shield = 0; const r0 = coup(c, "basic"); c.a.shield = 500; const r1 = coup(c, "basic");
+    verif(r1 > r0 * 1.05, `21053 : allié sous bouclier ×${(r1 / r0).toFixed(3)}`);
+  }
+  { // 24000, 24004, 23046, 22002, 23000, 23036, 23002
+    let c = cone("seele", [{ t: "atkParAttaque", v: 0.08, max: 4 }, { t: "dmgApresRupture", v: 0.12 }]);
+    const r = [1, 2, 3, 4, 5].map(() => coup(c, "basic")); c.s.surRupture(c.a, c.e); const rr = coup(c, "basic");
+    verif(r[3] > r[0] && pres(r[4], r[3]) && rr > r[4] * 1.05, `24000 : 4 cumuls ×${(r[3] / r[0]).toFixed(3)}, après Rupture ×${(rr / r[4]).toFixed(3)}`);
+    c = cone("seele", [{ t: "atkParCible", v: 0.04 }]); const t0 = coup(c, "basic"); fin(c); const t1 = coup(c, "basic");
+    verif(t1 > t0, `24004 : ATQ par cible de l'attaque précédente ×${(t1 / t0).toFixed(3)}`);
+    c = cone("seele", [{ t: "dmgRuptureCamp", v: 0.3 }]); const n0 = coup(c, "basic"); c.s.surRupture(c.s.get("ruanmei"), c.e); const n1 = coup(c, "basic");
+    verif(n1 > n0 * 1.1, `23000 : Rupture par un allié ×${(n1 / n0).toFixed(3)}`);
+    c = cone("seele", [{ t: "tapisserie", v: 0.09, basique: 0.09 }]); c.a.cr = 10; for (let i = 0; i < 7; i++) { coup(c, "skill"); fin(c); }
+    verif(c.a.lcTapis.n === 6 && coup(c, "basic") > coup(c, "skill"), "23036 : 6 cumuls, bonus d'ATQ normale à 6");
+    c = cone("seele", [{ t: "irreprochable", v: 0.24, soinAtk: 0.08 }]); c.a.hp = 100; const i0 = coup(c, "basic");
+    c.a.buffs.lcIrrep = 1; const i1 = coup(c, "basic");
+    verif(i1 > i0 * 1.1, `23002 : ×${(i1 / i0).toFixed(3)} tant que l'effet dure`);
+  }
+}
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");

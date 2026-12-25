@@ -258,7 +258,7 @@ if (t23034) t23034.effets = t23034.effets.map((e) => (e.t === "dmg" && e.cible ?
 const t23047 = CONES.find((c) => c.idJeu === "23047");
 if (t23047) {
   t23047.effets = t23047.effets.map(({ equipe, ...e }) => ({ ...e, t: { vulnDot: "envoutement", spdPct: "envoutementVit" }[e.t] || e.t }));
-  t23047.approx = "la VIT est donnée dès qu’un allié attaque, sans vérifier que la cible est envoûtée";
+  t23047.approx = undefined; // chance de base 80 %, portée au-delà de 100 % par l'EHR du porteur attitré
 }
 /* Juste de la patience (Kafka) : la VIT monte d'un cumul après chaque attaque (3 max), pas dès le départ (MEquip_23006_Main). */
 const t23006 = CONES.find((c) => c.idJeu === "23006");
@@ -291,6 +291,37 @@ const t23044 = CONES.find((c) => c.id === "j23044");
 if (t23044) {
   t23044.effets = (t23044.effets || []).map((e) => (e.t === "dmg" ? { ...e, t: "dmgKhaslana" } : e));
   t23044.approx = "Soleil ardent : DGT + pendant Khaslana uniquement";
+}
+
+/*
+ * Cônes dont la condition est suivie en combat (Config/ConfigAbility/Equip, version 4.8 ; valeurs S1 → S5 d'EquipmentSkillConfig).
+ */
+const serie = (a, b) => [0, 1, 2, 3, 4].map((i) => a + ((b - a) * i) / 4);
+const EFFETS_RELUS = {
+  21001: [{ t: "dmg", v: serie(0.12, 0.24), si: "parMalus3" }], // Bonne nuit et dors bien : par malus de la cible
+  21010: [{ t: "memeCible", v: serie(0.08, 0.16) }], // Coup d'épée
+  21053: [{ t: "dmg", v: serie(0.12, 0.2), equipe: true, si: "attaquantBouclier" }], // Une route à jamais paisible
+  21064: [{ t: "vulnComidgt", v: serie(0.06, 0.1) }],
+  22002: [{ t: "dmgPostUlt", v: serie(0.18, 0.3) }],
+  23000: [{ t: "atkParEnnemi", v: serie(0.09, 0.15) }, { t: "dmgRuptureCamp", v: serie(0.3, 0.5) }],
+  23002: [{ t: "irreprochable", v: serie(0.24, 0.4), soinAtk: serie(0.08, 0.12) }],
+  23003: [{ t: "dmgAllieSuivant", v: serie(0.3, 0.5) }, { t: "pcUltAllie", v: serie(1, 1) }],
+  23004: [{ t: "dmg", v: serie(0.24, 0.4), si: "malus" }, { t: "atkComp", v: serie(0.24, 0.4), ehr: serie(0.18, 0.3) }],
+  23029: [{ t: "sansDefense", v: serie(0.1, 0.18) }, { t: "cerne", v: serie(0.14, 0.22) }],
+  23036: [{ t: "tapisserie", v: serie(0.09, 0.15), basique: serie(0.09, 0.15) }],
+  23046: [{ t: "atkPct", v: serie(0.4, 0.8), si: "pcMax6" }, { t: "atkParCompetence", v: serie(0.1, 0.2), max: 4 }],
+  24000: [{ t: "atkParAttaque", v: serie(0.08, 0.16), max: 4 }, { t: "dmgApresRupture", v: serie(0.12, 0.24) }],
+  24004: [{ t: "atkParCible", v: serie(0.04, 0.08) }, { t: "vitTroisCibles", v: serie(0.08, 0.16) }],
+};
+for (const [id, eff] of Object.entries(EFFETS_RELUS)) {
+  const c = CONES.find((x) => String(x.idJeu) === id);
+  if (c) { c.effets = eff; c.approx = undefined; }
+}
+{ const c = CONES.find((x) => x.idJeu === "22006"); if (c) c.effets = [...c.effets, { t: "tracons", v: serie(0.6, 1) }]; }
+/* Relus sans écart avec le jeu : bonus de départ, conditions suivies, effets permanents. */
+for (const id of ["20000", "20004", "21003", "21008", "21009", "21016", "21022", "21040", "23024", "23034", "23057", "23065", "24001", "24002", "24003"]) {
+  const c = CONES.find((x) => String(x.idJeu) === id);
+  if (c) c.approx = undefined;
 }
 
 const EFFETS_ELIMINATION = {

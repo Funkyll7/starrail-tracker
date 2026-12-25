@@ -367,7 +367,7 @@ export class Battle {
         }
         // Cônes à condition suivie en combat (cf. lcPred) : appliqués au moment du coup.
         if (e.si) {
-          if (e.equipe) (this.g.lcEquipe ||= []).push({ src: u, t: e.t, v, si: e.si });
+          if (e.equipe) { (this.g.lcEquipe ||= []).push({ src: u, t: e.t, v, si: e.si }); if (e.si === "attaquantBouclier") u.donEquip = true; }
           else (u.lcCond ||= []).push({ t: e.t, v, si: e.si });
           continue;
         }
@@ -459,6 +459,24 @@ export class Battle {
           case "energieEquipeCompetence": u.lcShared = (u.lcShared || 0) + v; break;
           case "avanceApresBasique": u.lcMult = (u.lcMult || 0) + v; break;
           case "bulleVide": u.lcBulle = true; break;
+          // Cônes à condition relus dans Config/ConfigAbility/Equip (4.8) : état suivi en combat au lieu d'un bonus permanent.
+          case "atkComp": u.lcMonde = { atk: v, ehr: e.ehr || 0 }; break; // 23004
+          case "sansDefense": u.lcPrintemps = { ...(u.lcPrintemps || {}), v1: v }; this.g.lcPrint = u.lcPrintemps; break; // 23029
+          case "cerne": u.lcPrintemps = { ...(u.lcPrintemps || {}), v2: v }; this.g.lcPrint = u.lcPrintemps; break;
+          case "vulnComidgt": u.lcYao = v; this.g.lcYaoV = v; break; // 21064
+          case "tracons": u.lcTracons = v; break; // 22006
+          case "memeCible": u.lcMeme = { v, n: 0, e: null }; break; // 21010
+          case "dmgPostUlt": u.lcPostUlt = v; break; // 22002
+          case "irreprochable": u.lcIrrep = { v, soin: e.soinAtk }; break; // 23002
+          case "atkParAttaque": u.lcFeu = { v, n: 0, max: e.max }; break; // 24000
+          case "dmgApresRupture": u.lcFeuRupt = v; break;
+          case "atkParCible": u.lcTraces = { v, n: 0 }; break; // 24004
+          case "vitTroisCibles": u.lcTracesVit = v; break;
+          case "atkParEnnemi": u.lcNuit = v; break; // 23000
+          case "dmgRuptureCamp": u.lcNuitRupt = v; break;
+          case "tapisserie": u.lcTapis = { cd: v, n: 0, basique: e.basique || 0 }; break; // 23036
+          case "atkParCompetence": u.lcEnfer = { v, n: 0, max: e.max }; break; // 23046
+          case "pcUltAllie": u.lcCombat = { cd: false }; break; // 23003
           case "prisonnier": u.prisonnier = (u.prisonnier || 0) + v; break;
           case "avanceApresUlt": u.lcAvUlt = (u.lcAvUlt || 0) + v; break;
           case "revelry": u.revelry = true; break; // Rives enivrantes : voir dotPersoDe
@@ -540,6 +558,7 @@ export class Battle {
     });
     // Prête à éclore : les persos qui partagent leur Voie avec un autre allié, DGT CRIT + (non cumulable).
     if (this.g.lcBloom) for (const x of this.allies) if (x.voie && this.allies.some((y) => y !== x && y.voie === x.voie)) x.cd += this.g.lcBloom;
+    for (const x of this.allies) x.lcRelus = LC_RELUS.some((k) => x[k]);
     for (const x of this.allies) x.lcActif = Object.keys(x).some((k) => k.startsWith("lc") && x[k]);
     if (this.g.pcDebut) this.sp = Math.min(this.spMax || 5, this.sp + this.g.pcDebut); // Passant du nuage errant
   }
@@ -617,6 +636,11 @@ export class Battle {
     if (a.lcAide && a.lcAideN >= 2) {
       a.lcAideN = 0; // Capitaine : ultime avec 2 cumuls → ATQ + x % 1 tour
       a.buffs.lcAide = this.tours(a, 1);
+    }
+    if (a.lcPostUlt) a.buffs.lcPostUlt = this.tours(a, 1); // 22002, OnAfterSkillUse
+    if (a.lcCombat && ULT_ALLIES.has(a.name)) { // 23003 : ultime visant un allié → 1 PC, une fois sur deux
+      if (a.lcCombat.cd) a.lcCombat.cd = false;
+      else { this.gagnePC(); a.lcCombat.cd = true; }
     }
     if (a.lcForge) a.lcForgeArme = true; // Lave de Forgefeu : l'attaque suivante
     if (a.lcErudit) a.lcEruditArme = true; // Érudit : la compétence suivante
@@ -1728,7 +1752,7 @@ export class Battle {
         for (const x of this.equipe()) this.heal(x, x.max * (this.P.Hh ?? 0.05));
       }
       if (this.has("tribbie") && a.name !== "tribbie" && T(this.get("tribbie"), 3)) this.gain(this.get("tribbie"), 1.5 * nTouches); // non fixe
-      if (g.lcEnvoutVit && !owner.mem && owner.vitBase && !(owner.lcTemp || []).some((b) => b.env && b.fin > (owner.toursJoues || 0) + 2)) {
+      if (g.lcEnvoutVit && g.lcEnvout && targets.some(([c]) => { const e = this.enc ? this.enc.slot(c) : c; return e && (this.enc ? avecMalusDe(this, e, () => this.envoutement(e)) : this.envoutement(c)) > 0; }) && !owner.mem && owner.vitBase && !(owner.lcTemp || []).some((b) => b.env && b.fin > (owner.toursJoues || 0) + 2)) {
         // Envoûtement : attaquer une cible envoûtée → VIT +10 % pendant 3 tours, renouvelé à chaque attaque.
         const b = (owner.lcTemp || []).find((x) => x.env);
         const fin = (owner.toursJoues || 0) + 3;
@@ -2136,6 +2160,8 @@ export class Battle {
     // Le Fossoyeur (texte du jeu) : la cible en Confrontation subit une Rupture (par n'importe qui) → +1 Avantage en poche, fin de la Confrontation
     const bhr = this.get("boothill");
     if (bhr && this.g.confront > 0 && (!this.enc || !e || e === this.g.confrontE)) bhPoche(this, bhr);
+    if (par && par.lcFeuRupt) par.buffs.lcFeuRupt = this.tours(par, 2); // 24000, OnTriggerBreak
+    for (const x of this.allies) if (x.lcNuitRupt) x.buffs.lcNuitRupt = this.tours(x, 1); // 23000, OnListenBreak
     if (par && par.lcSoinRupt) this.heal(par, par.max * par.lcSoinRupt); // Pionnier
     if (par && par.lcEnergieRupt) this.gain(par, par.lcEnergieRupt); // Voleur de météorite filante
     const mcd = this.get("mcdestru");
@@ -2558,6 +2584,7 @@ export class Battle {
   ennemiVaincu(par) {
     const tueur = par && (par.mem ? par.owner : par);
     if (this.enc) marqueVictoire(this, tueur);
+    if (tueur) lcIrreprochable(this, tueur);
     if (this.enc && this.enc.pa && this.enc.pa.absorption && par && !par.mem && par.energy !== null && par.energy !== undefined) par.energy = par.energy + 10; // 0005, OnBeforeDying : +10 fixes à l'auteur
     if (this.enc && this.enc.roi === "acier" && par) tueur.roiTues = (tueur.roiTues || 0) + 1; // Brise-acier (OnTriggerDeath)
     const ka = this.get("kafka");
@@ -3916,8 +3943,8 @@ KITS.rmc = {
       a.epopee -= 1;
       const mr = PJ(a, "atq-renforcee.mult", nv(a, 1.2, "Normal"));
       const visees = s.enc ? new Set(s.enc.vivants()) : null;
-      s.hit(a, a.atk * mr, "ice", AOE(5), { kind: "basic" }); // Avatar_PlayerBoy_30_Skill11 : StanceValue = robustesse / 2 pour lui, l'autre moitié pour Mem (Skill11_Stance)
-      s.hit(m, m.atk * mr, "ice", AOE(5), { kind: "basic", attack: false });
+      s.hit(a, a.atk * mr, "ice", AOE(5), { kind: "basic", dmg_bonus: a.lcTracons || 0 }); // Avatar_PlayerBoy_30_Skill11 : StanceValue = robustesse / 2 pour lui, l'autre moitié pour Mem (Skill11_Stance)
+      s.hit(m, m.atk * mr, "ice", AOE(5), { kind: "basic", attack: false, dmg_bonus: a.lcTracons || 0 });
       conjointeMem(s, m, visees);
       if (cyBeni(s, "rmc")) cyreneMenuet(s, s.get("cyrene")); // Ode à la Création
       memCharge(s, PJ(a, "atq-renforcee.charge", nv(a, 0.1, "Normal")));
@@ -6761,7 +6788,7 @@ function etatRupturePose(s, par, e, elem, cible) {
 }
 function appliqueSi(s, src, base, cible = "boss", etat = null) {
   const e = etat && s.enc ? s.enc.slot(cible) : null; // `etat` : élément de l'état posé, pour la résistance propre de l'ennemi à cet état
-  const pose = s.rand() < Math.min(1, base * (1 + (src.ehr || 0)) * (1 - resEffetsDe(s, cible)) * (e ? passeEtat(e, etat) : 1));
+  const pose = s.rand() < Math.min(1, base * (1 + (src.ehr || 0) + (src.lcMonde && s.acteur === src && src.lcKind === "skill" ? src.lcMonde.ehr : 0)) * (1 - resEffetsDe(s, cible)) * (e ? passeEtat(e, etat) : 1));
   // Achéron, MAvatar_Acheron_00_OnListenDeBuffAdd : tout statut « Debuff » posé sur un ennemi pendant une capacité, quel qu'en soit l'auteur.
   if (pose && s.acteur) reveAcheron(s);
   return pose;
@@ -9151,13 +9178,23 @@ KITS.fuyuan = {
 };
 
 
-/* Nombre de malus portés par le boss (Dr Ratio, Pioneer…) : DoT + états posés par les kits. */
+/*
+ * Nombre de malus portés par le boss (ByStatusCount du jeu) : DoT + tout état d'AvatarStatusConfig de StatusType « Debuff » présent sur l'ennemi,
+ * zones comprises (Tribbie, Hysilens, Dahlia, Nocterna posent un état sur chaque ennemi). La vulnérabilité de Rin n'a pas de statut : pas comptée.
+ */
+const MALUS_COMPTES = ["pela", "jq", "bsDef", "lukaVuln", "lent", "apesanteur", "fugueDef", "michaDef", "weltVuln", "prison", "hysVuln", "baiserTours", "luoE6", "avE2", "epiphanie", "embrume", "ratioMalus", "bulleVide",
+  "lcSansDef", "lcCerne", "lcYaoVuln", "swDef", "bugAtk", "bugDef", "bugVit", "swTous", "fletri", "dahVuln", "anaxaDef", "rappaBrk", "murmure", "foxVuln", "mcVuln", "besot", "fouetAtk", "nerfs", "guinaiE1", "pelaE4",
+  "ciphVuln", "affaibli", "lienInc", "zone", "hysZone", "dahZone"];
 const nbMalusDe = (s, c) => { const e = s.enc && s.enc.slot(c); return e ? avecMalusDe(s, e, () => nbMalus(s)) : nbMalus(s); };
 function nbMalus(s) {
   if (s.enc && !s.malE && s.enc.slot("boss")) return avecMalusDe(s, s.enc.slot("boss"), () => nbMalus(s));
   const g = s.g;
   let n = s.nbDotsSur("boss");
-  for (const k of ["pela", "jq", "bsDef", "lukaVuln", "lent", "apesanteur", "fugueDef", "michaDef", "weltVuln", "prison", "hysVuln", "baiserTours", "luoE6", "avE2", "epiphanie", "embrume", "ratioMalus", "bulleVide"]) if (g[k] > 0) n += 1;
+  for (const k of MALUS_COMPTES) if (g[k] > 0) n += 1;
+  if (g.swRes && g.swRes.tours > 0) n += 1;
+  if (g.enigmeSib !== undefined) n += 1;
+  if (g.lcEnvout && s.malE && s.envoutement(s.malE) > 0) n += 1; // Envoûtement (MEquip_23047_Sub2)
+  { const sw = s.get("silverwolf"), sk = s.get("sparkle"); if (sw && sw.alive && sw.renforce && E(sw, 2)) n += 1; if (sk && sk.renforce && g.fanta > 0) n += 1; }
   if (g.couture && (g.couture === "boss" || g.couture === s.malE)) n += 1;
   for (const m of techListe(s)) if (m.n > 0) n += 1;
   if (g.dette && (!s.enc || (s.malE || s.enc.slot("boss")) === g.detteE)) n += 1;
@@ -9616,14 +9653,8 @@ function swBug(s, a) {
   const k = ["bugAtk", "bugDef", "bugVit"][Math.floor(s.rand() * 3)];
   s.g[k] = PJ(a, "talent.duree", 3) + (T(a, 1) ? 1 : 0); // trace « Générer » : +1 tour
 }
-/** Malus sur la cible, y compris ceux de Louve d'argent elle-même (texte du jeu E1/E4/E6 : « chaque malus actuellement subi »). */
-function swMalus(s) {
-  if (s.enc && !s.malE && s.enc.slot("boss")) return avecMalusDe(s, s.enc.slot("boss"), () => swMalus(s));
-  const g = s.g;
-  return nbMalus(s) + (g.swDef > 0 ? 1 : 0) + (g.bugAtk > 0 ? 1 : 0) + (g.bugDef > 0 ? 1 : 0) + (g.bugVit > 0 ? 1 : 0) + (g.swTous > 0 ? 1 : 0) + (g.swRes && g.swRes.tours > 0 ? 1 : 0);
-}
 function swOpts(s, a, kind) {
-  return { kind, dmg_bonus: E(a, 6) ? Math.min(PJ(a, "e6.plafond", 1), PJ(a, "e6.valeur", 0.2) * swMalus(s)) : 0 };
+  return { kind, dmg_bonus: E(a, 6) ? Math.min(PJ(a, "e6.plafond", 1), PJ(a, "e6.valeur", 0.2) * nbMalus(s)) : 0 };
 }
 /** Bug au hasard sur chaque ennemi touché par l'attaque de Louve d'argent. */
 function swBugs(s, a, tous) {
@@ -9639,7 +9670,7 @@ function swUlt(s, a, free = false) {
     else s.g.swDef = PJ(a, "ult.duree", 3);
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 3.8, "Ultra")), "quantum", a.renforce ? AOE(PJ(a, "ult.robustesse", 20)) : [["boss", 1, PJ(a, "ult.robustesse", 30)]], swOpts(s, a, "ult")); // renforcée : 20 par cible (AvatarSkillConfig 1100603 ShowStanceList [0,60,0]) ; base : 30 (100603 [90,0,0])
     // Après l'attaque (Rank01, Rank04, OnAfterAttack) : malus de tous les ennemis touchés pour l'énergie (5 au total), malus de chacun pour les DGT additionnels.
-    const compte = vises ? vises.filter((e) => e.alive).map((e) => [e, avecMalusDe(s, e, () => swMalus(s))]) : [["boss", swMalus(s)]];
+    const compte = vises ? vises.filter((e) => e.alive).map((e) => [e, avecMalusDe(s, e, () => nbMalus(s))]) : [["boss", nbMalus(s)]];
     if (E(a, 1)) s.gain(a, PJ(a, "e1.valeur", 7) * Math.min(PJ(a, "e1.cumuls", 5), compte.reduce((n, x) => n + x[1], 0)));
     if (E(a, 4)) for (const [e, n] of compte) if (n > 0) s.hit(a, a.atk * PJ(a, "e4.mult", 0.2) * Math.min(PJ(a, "e4.cumuls", 5), n), "quantum", [[vises ? s.enc.cleDe(e) : e, 1, 0]], { kind: "other", attack: false });
     reveAcheron(s); // DÉF réduite
@@ -11887,9 +11918,11 @@ function lcPred(s, si, owner, tgt) {
     case "deuxEnnemisMax": return 1 + (s.arms.L.br ? 0 : 1) + (s.arms.R.br ? 0 : 1) <= 2 ? 1 : 0;
     case "parBouclier": return s.allies.filter((x) => x.alive && (x.shield || 0) > 0).length;
     case "parFaiblesse": return Math.min(7, ELEMS7.filter((e) => s.hasWeak(tgt, e)).length);
-    case "malus": return nbMalus(s) > 0 ? 1 : 0;
-    case "deuxMalus": return nbMalus(s) >= 2 ? 1 : 0;
-    case "troisMalus": return nbMalus(s) >= 3 ? 1 : 0;
+    case "malus": return nbMalusDe(s, tgt) > 0 ? 1 : 0;
+    case "parMalus3": return Math.min(3, nbMalusDe(s, tgt));
+    case "pcMax6": return (s.spMax || 5) >= 6 ? 1 : 0;
+    case "deuxMalus": return nbMalusDe(s, tgt) >= 2 ? 1 : 0;
+    case "troisMalus": return nbMalusDe(s, tgt) >= 3 ? 1 : 0;
     case "malusPose": case "malusPose2": case "malusPose3": {
       const n = nbMalus(s);
       if (s.acteur && (s.acteur === owner || s.acteur.owner === owner) && n > (s.malusDebutAction || 0)) poseurMalus(s, owner);
@@ -11916,6 +11949,70 @@ function lcAjoute(r, t, v, kind, o) {
   else if (KIND_DMG[t] && KIND_DMG[t] === (o.dot ? "dot" : kind)) r.dmg += v;
 }
 
+/** Cônes relus dans Config/ConfigAbility/Equip : bonus du coup en cours ; les cumuls posés avant l'attaque (OnBeforeAttack) le sont ici. */
+function lcRelus(s, u, a, kind, targets, o, attack) {
+  const r = { dmg: 0, atk: 0, cd: 0 }, b = u.buffs;
+  if (u.lcMonde && attack) u.lcKind = kind;
+  if (u.lcMonde && kind === "skill" && !o.dot) r.atk += u.lcMonde.atk;
+  if (u.lcMeme && !o.dot && targets.length) { // OnBeforeHit : la cible change → cumuls perdus ; OnAfterHit : +1 (5 au plus)
+    const de = (c) => (s.enc && typeof c === "string" ? s.enc.slot(c) : c), m = u.lcMeme, e = de(targets[0][0]);
+    if (m.e !== e) { m.e = e; m.n = 0; }
+    r.dmg += m.v * m.n;
+    m.n = Math.min(5, m.n + 1);
+    const d = de(targets[targets.length - 1][0]);
+    if (d !== e) { m.e = d; m.n = 1; }
+  }
+  if (u.lcPostUlt && (b.lcPostUlt || 0) > 0) r.dmg += u.lcPostUlt;
+  if (u.lcIrrep && (b.lcIrrep || 0) > 0) r.dmg += u.lcIrrep.v;
+  if (u.lcFeu) {
+    const cle = `${s.nActions || 0}|${kind}`;
+    if (attack && !o.dot && u.lcFeu.cle !== cle) { u.lcFeu.cle = cle; u.lcFeu.n = Math.min(u.lcFeu.max, u.lcFeu.n + 1); }
+    r.atk += u.lcFeu.v * u.lcFeu.n;
+  }
+  if (u.lcFeuRupt && (b.lcFeuRupt || 0) > 0) r.dmg += u.lcFeuRupt;
+  if (u.lcTraces) r.atk += u.lcTraces.v * u.lcTraces.n;
+  if (u.lcNuit) r.atk += u.lcNuit * Math.min(5, s.enc ? s.enc.vivants().length : 1 + (s.arms.L.br ? 0 : 1) + (s.arms.R.br ? 0 : 1));
+  if (u.lcNuitRupt && (b.lcNuitRupt || 0) > 0) r.dmg += u.lcNuitRupt;
+  if (u.lcTapis) { r.cd += u.lcTapis.cd * u.lcTapis.n; if (u.lcTapis.n >= 6 && kind === "basic") r.dmg += u.lcTapis.basique * 6; }
+  if (u.lcEnfer) r.atk += u.lcEnfer.v * u.lcEnfer.n;
+  return r;
+}
+/** Fin d'une attaque (OnAfterAttack), une fois par attaque : cumuls des cônes relus. */
+function lcRelusFin(s, a, u, targets, kind) {
+  const cle = `${s.nActions || 0}|${a.name}|${kind}`;
+  const vus = targets.map(([c]) => (s.enc && typeof c === "string" ? s.enc.slot(c) : c)).filter(Boolean);
+  if (u.lcRelusCle === cle) { for (const e of vus) u.lcRelusVus.add(e); return; }
+  u.lcRelusCle = cle;
+  const vises = u.lcRelusVus = new Set(vus);
+  if (s.enc) differer(s, () => lcRelusApres(s, a, u, vises, kind)); else lcRelusApres(s, a, u, vises, kind);
+}
+function lcRelusApres(s, a, u, vises, kind) {
+  if (u.lcTapis) u.lcTapis.n = Math.min(6, u.lcTapis.n + 1);
+  if (a !== u || !u.alive) return;
+  if (u.lcTraces) u.lcTraces.n = Math.min(5, vises.size);
+  if (u.lcTracesVit && vises.size >= 3) {
+    if (!((u.buffs.lcTracesVit || 0) > 0)) { u.lcTracesDv = u.lcTracesVit * u.vitBase; changerVit(u, u.lcTracesDv); }
+    u.buffs.lcTracesVit = s.tours(u, 1);
+  }
+  if (u.lcPrintemps && s.enc && ["basic", "skill", "ult"].includes(kind)) for (const e of vises) {
+    // 23029 : Sans défense, puis Cerné dans la même attaque si la cible porte un DoT du porteur (Cendres torréfiées compte).
+    if (!e.alive || (e.malus && e.malus.lcCerne > 0)) continue;
+    const c = s.enc.cleDe(e), n = 2;
+    if (appliqueSi(s, u, 0.6, c)) malusPoser(s, e, "lcSansDef", n);
+    const dot = (e.malus && e.malus.lcSansDef > 0) && ((u.name === "jiaoqiu" && e.malus.jq > 0) || Object.values(s.dots).some((d) => d.ennemi === e && d.src === u));
+    if (dot && appliqueSi(s, u, 0.6, c)) { malusPoser(s, e, "lcSansDef", 0); malusPoser(s, e, "lcCerne", n); }
+  }
+}
+/** 23002 : touché ou ennemi vaincu → soin et DGT +, jusqu'à la fin du prochain tour ; pas de nouveau déclenchement tant que l'effet dure. */
+function lcIrreprochable(s, u) {
+  if (!u.lcIrrep || !u.alive || (u.buffs.lcIrrep || 0) > 0) return;
+  s.heal(u, u.lcIrrep.soin * u.atk);
+  u.buffs.lcIrrep = s.tours(u, 1);
+}
+/** Ultimes qui visent des alliés. */
+const ULT_ALLIES = new Set(["bronya", "ruanmei", "robin", "sunday", "yukong", "hanya", "sparkle", "tingyun", "asta", "mcharmo"]);
+const LC_RELUS = ["lcMonde", "lcMeme", "lcPostUlt", "lcIrrep", "lcFeu", "lcFeuRupt", "lcTraces", "lcTracesVit", "lcNuit", "lcNuitRupt", "lcTapis", "lcEnfer", "lcPrintemps"];
+
 /** Bonus de cônes et de sets au moment d'un coup : { dmg, cr, cd, atk, base, ign }. */
 function lcCondHit(s, owner, a, kind, targets, o, elem, attack) {
   const r = { dmg: 0, cr: 0, cd: 0, atk: 0, base: 0, ign: 0 };
@@ -11925,7 +12022,8 @@ function lcCondHit(s, owner, a, kind, targets, o, elem, attack) {
     if (k) lcAjoute(r, c.t, c.v * k, kind, o);
   }
   for (const c of s.g.lcEquipe || []) {
-    const k = lcPred(s, c.si, c.src, tgt);
+    // Une route à jamais paisible (21053) : c'est l'attaquant qui doit porter un bouclier ; l'effet part avec le porteur du cône.
+    const k = c.si === "attaquantBouclier" ? (c.src.alive && (a.shield || 0) > 0 ? 1 : 0) : lcPred(s, c.si, c.src, tgt);
     if (k) lcAjoute(r, c.t, c.v * k, kind, o);
   }
   if (s.enc && s.enc.glut && s.enc.glut.phase === 3 && s.enc.glut.glut.tete === "panache") r.cr += glutP(s.enc, s.enc.glut, "PassiveSkill03")[9]; // Comédie
@@ -11944,6 +12042,8 @@ function lcCondHit(s, owner, a, kind, targets, o, elem, attack) {
     const b = Math.max(0, ...s.allies.filter((x) => x.lcBruine && (x.buffs.lcBruine || 0) > 0).map((x) => x.lcBruine));
     r.cd += b; // Bruine : DGT CRIT de tous les alliés (non cumulable)
   }
+  const cond = owner.lcRelus ? lcRelus(s, owner, a, kind, targets, o, attack) : null;
+  if (cond) { r.dmg += cond.dmg; r.atk += cond.atk; r.cd += cond.cd; }
   if (owner.lcCdUlt && ((owner.buffs.lcCdUlt || 0) > 0 || (kind === "ult" && owner === a))) r.cd += owner.lcCdUlt;
   if (owner.lcAide && ((owner.buffs.lcAide || 0) > 0 || (kind === "ult" && owner.lcAideN >= 2))) r.atk += owner.lcAide;
   if (owner.lcBoxe) r.atk += owner.lcBoxe * owner.lcBoxeN;
@@ -12043,6 +12143,7 @@ function cibleAuHasard(s) {
 function lcApresCoup(s, a, owner, targets, elem, kind) {
   const u = owner;
   const t = s.t;
+  if (u.lcRelus) lcRelusFin(s, a, u, targets, kind);
   // Cyrène, Ode au Porte-Monde : après une attaque de Khaslana, 5 DGT additionnels de feu (10 % ATQ).
   if (u.name === "phainon" && u.khaslana && u.odePorteMonde && u.odeT !== t && !s.odeEnCours) {
     u.odeT = t;
@@ -12114,6 +12215,7 @@ function lcApresCoup(s, a, owner, targets, elem, kind) {
 
 /** Un allié vient d'être attaqué par `src` (boss, L, R). */
 function lcAttaque(s, x, src) {
+  lcIrreprochable(s, x);
   if (x.lcBoxe && x.lcBoxeT !== s.t) {
     x.lcBoxeT = s.t;
     x.lcBoxeN = Math.min(5, x.lcBoxeN + 1);
@@ -12186,6 +12288,8 @@ function lcFinTour(s, u) {
     }
     u.lcTemp = u.lcTemp.filter((b) => b.fin > u.toursJoues);
   }
+  if (u.lcTracesDv && !((u.buffs.lcTracesVit || 0) > 0)) { changerVit(u, -u.lcTracesDv); u.lcTracesDv = 0; }
+  if (u.lcEnfer && u.lastSkill) u.lcEnfer.n = Math.min(u.lcEnfer.max, u.lcEnfer.n + 1);
   for (const k of ["lcFlammesCd", "lcTextureCd", "lcDormirCd"]) if (u[k] > 0) u[k] -= 1;
   if (u.lcRiv && !u.lcRiv.actif) {
     if (u.lcRiv.attente) {
@@ -12555,6 +12659,7 @@ function comiComp(s, u, P) {
   s.acteur = null;
   const r0 = s.rapportComi;
   if (s.enc) allieComi(s, u);
+  if (u.lcYao) s.g.lcYaoVuln = 2; // 21064, OnBeforeSkillUse : tous les ennemis, 2 tours
   s.rapportComi = rapportNiveau(u, "ElationDamage"); // niveau de comicompétence choisi
   const richesse = s.buff === "richesse" && u === s.allies[0]; // Empire de la richesse : position 1
   if (richesse) s.egaieTmp = 0.2;
@@ -15063,7 +15168,7 @@ class Rencontre {
  * malus sur la portée de la capacité (PORTEE_MALUS, textes du jeu), la lecture donne celui de l'ennemi en cours de calcul (s.malE) ou, sans
  * ennemi désigné, le plus long présent sur le terrain.
  */
-const MALUS_ENNEMI = ["swDef", "bugAtk", "bugDef", "bugVit", "swTous", "swRes", "fletri", "dahVuln", "anaxaDef", "rappaBrk", "murmure", "foxVuln", "mcVuln", "lent", "prison", "apesanteur", "weltVuln", "fugueDef", "pela", "jq", "jqN", "besot", "fouetAtk", "nerfs", "hysVuln", "michaDef", "guinaiE1", "bsDef", "lukaVuln", "luoE6", "avE2", "embrume", "ratioMalus", "baiserTours", "baiser", "pelaE4", "bulleVide", "affaibli", "ciphVuln", "lienInc", "rinVuln"];
+const MALUS_ENNEMI = ["swDef", "bugAtk", "bugDef", "bugVit", "swTous", "swRes", "fletri", "dahVuln", "anaxaDef", "rappaBrk", "murmure", "foxVuln", "mcVuln", "lcSansDef", "lcCerne", "lcYaoVuln", "lent", "prison", "apesanteur", "weltVuln", "fugueDef", "pela", "jq", "jqN", "besot", "fouetAtk", "nerfs", "hysVuln", "michaDef", "guinaiE1", "bsDef", "lukaVuln", "luoE6", "avE2", "embrume", "ratioMalus", "baiserTours", "baiser", "pelaE4", "bulleVide", "affaibli", "ciphVuln", "lienInc", "rinVuln"];
 /** Absent d'ici : tous les ennemis présents. « cible » : la cible principale ; « touches » : les ennemis touchés par la dernière attaque. */
 const PORTEE_MALUS = { bugAtk: "cible", bugDef: "cible", bugVit: "cible", swTous: "cible", swRes: "cible", lent: "cible", nerfs: "cible", fouetAtk: "cible", lukaVuln: "cible", ratioMalus: "cible", guinaiE1: "cible", baiser: "cible", baiserTours: "cible", pelaE4: "cible", avE2: "touches", bsDef: "touches", fugueDef: "touches", michaDef: "touches", anaxaDef: "touches", rappaBrk: "touches" };
 const MALUS_CUMULS = { jqN: "jq", baiser: "baiserTours" }; // nombre de cumuls : perdu avec la durée qui le porte
@@ -15146,6 +15251,8 @@ function malusCoup(s, e, x) {
     if (g.mcVuln > 0) vuln += 0.1;
     if (g.foxVuln > 0) vuln += PJ(s.get("evanescia"), "a4.valeur", 0.12);
     vuln += s.vulnJiaoqiu();
+    if (g.lcPrint) vuln += g.lcCerne > 0 ? g.lcPrint.v2 : g.lcSansDef > 0 ? g.lcPrint.v1 : 0; // 23029
+    if (g.lcYaoVuln > 0 && x.kind === "elation") vuln += g.lcYaoV; // 21064 : comidégâts seulement
     if (g.fugueDef > 0) ign += PJ(s.get("fugue"), "comp.valeur2", nv(s.get("fugue"), 0.18, "BPSkill"));
     if (g.michaDef > 0) ign += PJ(s.get("micha"), "e2.valeur", 0.16);
     if (g.pela > 0) ign += PJ(s.get("pela"), "ult.valeur", nv(s.get("pela"), 0.4, "Ultra"));

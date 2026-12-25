@@ -342,6 +342,7 @@ function passer(e, v, s = 1) {
   if (e.cible) o.cible = true;
   for (const k of ["parEnergie", "auDela", "energieMin", "si", "debut", "seuil", "tue", "tours", "max"]) if (e[k] !== undefined) o[k] = e[k];
   if (e.plafondV !== undefined) o.plafondV = aS(e.plafondV, s);
+  for (const k of ["ehr", "soinAtk", "basique"]) if (e[k] !== undefined) o[k] = aS(e[k], s); // 2e valeur du cône, selon la superposition
   return o;
 }
 
