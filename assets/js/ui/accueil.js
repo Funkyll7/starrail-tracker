@@ -121,8 +121,8 @@ export function rendreAccueil(ctx, vue) {
       const { m, s } = x;
       const b = bilanMode(ctx, m, s), url = decor(x), boss = ((affiches[m.id] || {})[s && s.id] || [])[0];
       return h("button", { type: "button", class: "mode-carte", dataset: { mode: m.id }, onclick: aller(m) },
-        // Un seul ennemi par carte : l'illustration du Roi se suffit, et celles de la Fiction pure (déjà un personnage) sont floutées derrière le boss.
-        h("span", { class: `mode-scene${/ChallengeThemeBg/.test(url || "") ? " mode-scene-floue" : ""}`, style: url ? `background-image:url("${url}")` : null },
+        // Un seul ennemi par carte : l'illustration du Roi se suffit, et celles de la Fiction pure (un personnage au centre) sont cadrées sur leur bord droit, vide.
+        h("span", { class: `mode-scene${/ChallengeThemeBg/.test(url || "") ? " mode-scene-decor" : ""}`, style: url ? `background-image:url("${url}")` : null },
           boss && !/Arbitrage_\d/.test(url || "") ? h("img", { src: `assets/img/ennemis/${boss.image}.webp`, alt: "", title: boss.nom, decoding: "async" }) : null),
         emblemeMode(m.id, "mode-logo"),
         h("span", { class: "mode-infos" },

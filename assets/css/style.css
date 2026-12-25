@@ -1965,8 +1965,8 @@ h1, h2 { letter-spacing: -.02em; }
 /* Cartes de l'accueil : logo officiel du mode en haut à gauche, un seul ennemi par carte (demande du joueur, 2026-12-25) */
 .mode-logo { position: absolute; left: 10px; top: 10px; width: 56px; height: 56px; filter: drop-shadow(0 1px 5px rgba(0, 0, 0, .65)); }
 .mode-logo :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
-.mode-scene-floue { overflow: hidden; }
-.mode-scene-floue::before { content: ""; position: absolute; inset: -30px; background: inherit; filter: blur(16px); }
+.mode-scene-decor, .mode-scene-decor::before { background-size: 225% auto; background-position: 100% 12%; } /* bord droit du décor : la partie sans personnage */
+.mode-scene-decor::before { content: ""; position: absolute; inset: 0; background-image: inherit; filter: brightness(1.75) saturate(1.15); }
 @media (max-width: 760px) { .mode-logo { width: 44px; height: 44px; left: 8px; top: 8px; } }
 /* Les portraits du jeu s'arrêtent net sur les côtés : ennemi sur toute la largeur, pour que la coupe tombe au bord de la carte */
 .mode-scene img { left: 0; right: auto; top: 0; width: 100%; height: auto; margin-top: -10%; }
