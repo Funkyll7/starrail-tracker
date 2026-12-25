@@ -1968,3 +1968,6 @@ h1, h2 { letter-spacing: -.02em; }
 .mode-scene-floue { overflow: hidden; }
 .mode-scene-floue::before { content: ""; position: absolute; inset: -30px; background: inherit; filter: blur(16px); }
 @media (max-width: 760px) { .mode-logo { width: 44px; height: 44px; left: 8px; top: 8px; } }
+/* Les portraits du jeu s'arrêtent net sur les côtés : ennemi sur toute la largeur, pour que la coupe tombe au bord de la carte */
+.mode-scene img { left: 0; right: auto; top: 0; width: 100%; height: auto; margin-top: -10%; }
+.mode-carte[data-mode="ombre"] .mode-scene img { margin-top: -20%; }
