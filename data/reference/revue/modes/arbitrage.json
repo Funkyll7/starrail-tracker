@@ -237,7 +237,7 @@
    "groupe": "Étages / nœuds",
    "titre": "Saison 10 « Retour aux sources » (précédente)",
    "jeu": "Cavalier I : Bain de sang (Ascendante + Escadron Aurora : Cobaltitude ; Roi Pom-Pom en alliage). Cavalier II : Confinement + (2 cumuls, −20 % de DGT chacun, −1 par ultime) et Enrager (+30 % de VIT ennemie par ultime allié, 4 max, dissipé au tour de l'ennemi) ; Escadron Aurora ×2 puis Pollux. Cavalier III : Blocage (6 attaques → Emprisonnement 1 tour + −30 % d'énergie) ; Matriarche + Singe maléfique, puis Cauchemar de l'Essaim. Échec et mat : Bain de sang + Perforation (DGT +200 % sur une cible avec bouclier, +400 % en Désespérance) ; Pégase sélène + Phare, puis Yabuli ; Désespérance : Ténacité (bouclier ennemi 1 % des PV max à chaque attaque subie).",
-   "sim": "lireParticularites lit chaque texte (Confinement, Enrager, Blocage, Perforation, Ténacité…) ; paDebutTourAllie / paAttaqueAllie / paUltAllie les appliquent. Aucune corruption en saison 10.",
+   "sim": "lireParticularites lit chaque texte (Confinement, Enrager, Blocage, Perforation, Ténacité…) ; paDebutTourAllie / paFinAttaque / paUltAllie les appliquent. Aucune corruption en saison 10.",
    "statut": "exact",
    "note": "Les 3 bénédictions de la saison 10 (Nuit d'extase, Serment du navigateur, Endocytose) n'étaient pas simulées : Nuit d'extase et Serment ajoutés (voir « b-s10 »). Aucun résultat réel du joueur pour la saison 10."
   },

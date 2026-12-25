@@ -10,7 +10,10 @@
     "Ennemis à plusieurs barres de robustesse : une perte forcée (Juge du gouffre des égarés, Voleur de flammes) passe maintenant à la barre suivante au lieu d'être coupée.",
     "Robustesse : les rebonds de Phaénon et d'Aventurine retirent 3,33 au lieu de 3, la comicompétence de Sparxie 6,67 au lieu de 6.",
     "Qingque ne gagne plus 30 d'énergie à chaque pioche ; Robin • Estivaria gagne bien 30 d'énergie avec sa compétence. Les deux valeurs étaient inversées.",
-    "Fantômes de l'apocalypse du 28 décembre : les renforts de l'Immortel crépusculaire arrivent avec les délais de la version 4.8 ; ils n'agissent plus dès leur apparition."
+    "Fantômes de l'apocalypse du 28 décembre : les renforts de l'Immortel crépusculaire arrivent avec les délais de la version 4.8 ; ils n'agissent plus dès leur apparition.",
+    "Arbitrage d'anomalie : toutes les règles de saison ont été relues dans les fichiers du jeu et corrigées. « Oubli » et « Sous bonne garde » n'étaient jamais appliquées ; Inversion, Absorption d'énergie, Ténacité, Diminution, Affûtage, Provocation, Blocage, Fracture et Armure tenace l'étaient mal.",
+    "Auto-combat : les ennemis que le jeu met en dernier choix (Cauchemar de l'Essaim pendant la Réplication, Avatar du ciel protégé…) ne sont plus visés en premier.",
+    "Cygne noir renforcée : ses éclats sur les ennemis voisins ignorent toujours 20 % de DÉF, comme dans la version 4.8."
   ],
   "historique": [
     {
@@ -25,7 +28,10 @@
         "Ennemis à plusieurs barres de robustesse : une perte forcée (Juge du gouffre des égarés, Voleur de flammes) passe maintenant à la barre suivante au lieu d'être coupée.",
         "Robustesse : les rebonds de Phaénon et d'Aventurine retirent 3,33 au lieu de 3, la comicompétence de Sparxie 6,67 au lieu de 6.",
         "Qingque ne gagne plus 30 d'énergie à chaque pioche ; Robin • Estivaria gagne bien 30 d'énergie avec sa compétence. Les deux valeurs étaient inversées.",
-        "Fantômes de l'apocalypse du 28 décembre : les renforts de l'Immortel crépusculaire arrivent avec les délais de la version 4.8 ; ils n'agissent plus dès leur apparition."
+        "Fantômes de l'apocalypse du 28 décembre : les renforts de l'Immortel crépusculaire arrivent avec les délais de la version 4.8 ; ils n'agissent plus dès leur apparition.",
+        "Arbitrage d'anomalie : toutes les règles de saison ont été relues dans les fichiers du jeu et corrigées. « Oubli » et « Sous bonne garde » n'étaient jamais appliquées ; Inversion, Absorption d'énergie, Ténacité, Diminution, Affûtage, Provocation, Blocage, Fracture et Armure tenace l'étaient mal.",
+        "Auto-combat : les ennemis que le jeu met en dernier choix (Cauchemar de l'Essaim pendant la Réplication, Avatar du ciel protégé…) ne sont plus visés en premier.",
+        "Cygne noir renforcée : ses éclats sur les ennemis voisins ignorent toujours 20 % de DÉF, comme dans la version 4.8."
       ]
     },
     {

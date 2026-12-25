@@ -278,6 +278,7 @@ export class Battle {
     if (!frisson && this.acteur && COMP_GRATUITE.has(this.acteur.name)) return; // compétence sans coût (AvatarSkillConfig, BPNeed)
     this.pcAction = true;
     this.pcN = (this.pcN || 0) + 1;
+    if (this.enc && this.enc.pa && this.enc.pa.affutage) for (const x of this.allies) if (x.affutage > 0) x.affutage -= 1; // 0015 : 1 cumul par PC consommé
     if (this.enc) allieCompetence(this, this.acteur);
     dhilExCompte(this); // Dan Heng • IL, Ex : chaque PC consommé par un allié compte pour l'ATQ de suivi (tous les 5)
     const sw = this.get("sw999");
@@ -837,6 +838,7 @@ export class Battle {
     if (this.enc && this.enc.roi === "marteau" && amt > 0 && this.acteur && this.acteur !== a && a.buffs) a.buffs.marteau = 2;
     if (this.enc && this.enc.braises && this.enc.braises.soin && a.name) amt *= 1 + this.enc.braises.soin; // Braises de la saison 3009
     if (this.enc && this.enc.pa && this.enc.pa.soins) amt *= 1 - this.enc.pa.soins; // Anéantissement
+    if (this.enc && this.enc.pa && this.enc.pa.fracture && amt > 0) paFractureFin(this, a, par);
     if (E(this.get("castorice"), 4)) amt *= 1.2; // Castorice E4 : soins reçus +20 %
     if (a.name === "bladem" && a.courroux && T(a, 2)) amt *= 1.5; // trace « Âme par mille fois reforgée »
     if (a.name === "blade" && T(a, 2) && amt > 0) { // trace « Morts sans fin »
@@ -903,9 +905,8 @@ export class Battle {
     if (a.energy === null) return;
     if (x > 0) immobileGagne(a, x * (1 + (a.err || 0)));
     if (this.cerEnr && this.cerEnr.a === a && this.cerEnr.ops.length && !this.cerCopie && !this.capaEnCours) this.cerEnr.ops.push(() => this.gain(a, x)); // énergie de la compétence copiée
-    let e = x * (1 + (a.err || 0) + (a.name === "yanqing" && E(a, 2) && (a.buffs.osmose || 0) > 0 ? PJ(a, "e2.valeur", 0.1) : 0)); // Yanqing E2 : +10 % de régénération sous Osmose
-    // Diminution (Arbitrage) : régénération d'énergie réduite hors de son tour pendant 2 tours.
-    if (this.enc && this.enc.pa && this.enc.pa.diminution && (a.buffs.diminution || 0) > 0 && this.acteur !== a) e *= 1 - this.enc.pa.diminution;
+    const dim = this.enc && this.enc.pa && this.enc.pa.diminution && (a.buffs.diminution || 0) > 0 && this.acteur !== a ? this.enc.pa.diminution : 0; // Diminution (0013, SPRatioBase) : hors de son tour, pendant 2 tours
+    let e = x * Math.max(0, 1 - dim + (a.err || 0) + (a.name === "yanqing" && E(a, 2) && (a.buffs.osmose || 0) > 0 ? PJ(a, "e2.valeur", 0.1) : 0)); // Yanqing E2 : +10 % de régénération sous Osmose
     if (a.name === "evanescia" && !a.miroir) {
       evaEnergie(this, a, e, true); // énergie régénérée → autant de Banger absolu
       return;
@@ -1069,7 +1070,6 @@ export class Battle {
     }
     // Fan (Plus5AddOn_Servant : OnAfterAttack du mnémesprit) : toute attaque d'un mnémesprit compte, même l'ultime du Pionnier que Mem porte.
     if (this.enc && this.enc.cfg.fever && attack && !dot && (a.mem || this.acteur === a)) feverAttaque(this, a, kind, targets, o.touches);
-    if (this.enc && this.enc.pa && attack && !dot) paAttaqueAllie(this, a);
     if (this.enc && this.enc.turb && attack && !dot && !a.mem) turbAction(this, a, kind);
     if (this.enc && this.enc.folie && attack && !dot) folieAttaqueAllie(this, a, kind);
     if (this.enc && attack && (kind === "skill" || kind === "ult")) gardienAttaque(this, a, kind);
@@ -2558,6 +2558,7 @@ export class Battle {
   ennemiVaincu(par) {
     const tueur = par && (par.mem ? par.owner : par);
     if (this.enc) marqueVictoire(this, tueur);
+    if (this.enc && this.enc.pa && this.enc.pa.absorption && par && !par.mem && par.energy !== null && par.energy !== undefined) par.energy = par.energy + 10; // 0005, OnBeforeDying : +10 fixes à l'auteur
     if (this.enc && this.enc.roi === "acier" && par) tueur.roiTues = (tueur.roiTues || 0) + 1; // Brise-acier (OnTriggerDeath)
     const ka = this.get("kafka");
     if (!this.enc && ka && T(ka, 2) && Object.values(this.dots).some((d) => d.elem === "light")) this.gain(ka, 5); // « Pillage » (en rencontre : mortPersos)
@@ -4383,6 +4384,7 @@ function boucPose(s, x, cle, v, par = null) {
   if (!((x.shield || 0) > 0) || !x.boucs) x.boucs = {};
   x.boucs[cle] = v;
   boucMax(x);
+  if (s.enc && s.enc.pa && s.enc.pa.fracture) paFractureFin(s, x, par);
   if (par && par !== x && x.buffs) {
     x.boucAutre = true;
     if (s.enc && s.enc.roi === "marteau") x.buffs.marteau = s.tours(x, 2);
@@ -5210,9 +5212,9 @@ function ajoutArcanes(s, n, cibles = ["boss"]) {
             const v = b.enc.vivants();
             const i = v.indexOf(d.ennemi);
             // Version renforcée (MAvatar_Advanced_BlackSwan_00_DOT) : éclats de type « DOT », donc comme tout DGT sur la durée ils peuvent ajouter
-            // 1 Arcane au voisin et déclenchent la zone de Hysilens ; DÉF ignorée (20 %) seulement si le voisin porte Arcanes (OnBeforeBeingHitAll).
+            // 1 Arcane au voisin et déclenchent la zone de Hysilens ; DÉF ignorée (20 %) même si le voisin n'a pas d'Arcanes (4.8 : écoute posée sur Cygne noir, OnListenBeforeHitAll, coups nommés BlackSwan_DOT).
             if (bs.renforce) {
-              if (i >= 0) for (const x of [v[i - 1], v[i + 1]]) if (x) b.dotFrappe({ src: bs, elem: "wind", ennemi: x, cible: x, mult: PJ(bs, "talent.mult2", nv(bs, 1.8, "Talent")), ign: () => (b.dots[`arcanes#${x.id}`] ? 0.2 : 0) }, 1);
+              if (i >= 0) for (const x of [v[i - 1], v[i + 1]]) if (x) b.dotFrappe({ src: bs, elem: "wind", ennemi: x, cible: x, mult: PJ(bs, "talent.mult2", nv(bs, 1.8, "Talent")), ign: () => 0.2 }, 1);
             } else if ((d.n || 0) >= 3) for (const x of [v[i - 1], v[i + 1]]) if (x && i >= 0) b.hit(bs, bs.atk * PJ(bs, "talent.mult2", nv(bs, 1.8, "Talent")), "wind", [[x, 1, 0]], { kind: "dot", attack: false, dot: true, def_ign: 0.2, dmg_bonus: (b.g.dotBonus || 0) + dotPersoDe(bs), vuln_add: (b.g.kafkaE1 > 0 ? 0.3 : 0) + (b.g.dotVuln > 0 ? 0.3 : 0) + (b.g.vulnDotLc || 0), extra_mult: E(b.get("hysilens"), 1) ? 1.16 : 1 });
             d.n = Math.min(bs.renforce && E(bs, 6) ? 80 : 50, d.n || 0); // E6 renforcé : seuil +30
             if (!(d.ennemi.epi > 0)) {
@@ -12664,6 +12666,7 @@ function ahaSequence(s, fixe) {
   }
   ahaVit(s);
   roiFinAha(s);
+  paFinAha(s);
 }
 
 /**
@@ -14155,6 +14158,8 @@ class Rencontre {
     const e = new Ennemi(d.d || d, d.cle);
     if (cb) e.corb = cb.corb;
     if (invocation) e.invocation = true;
+    // « Sous bonne garde » (Modifier_ChallengePeakBattle_BaseAbility_0004_02) : sous le rang élite, PV et robustesse bloqués, RÉS aux effets +100 %.
+    if (this.mode === "arbitrage" && this.cfg.elitesSeules && (RANG_FORCE[e.d.rang] || 2) < 3) { e.bonneGarde = true; e.resEff += 1; }
     // Fiction pure : FantasticStory_Wave_Ability_0001 (StageInfiniteWaveConfig.ParamList = [ATQ, PV]) : MFantasticStory_Wave_Ability_0001_Enemy
     // applique AttackAddedRatio = ParamList[0] et HPAddedRatio = ParamList[1] à chaque ennemi sélectionnable de la vague (donc pas à l'Agrégat fictif).
     const vi = this.mode === "fiction" && this.cfg.vaguesInfo && this.cfg.vaguesInfo[Math.max(0, this.iVague)];
@@ -14375,7 +14380,8 @@ class Rencontre {
     v.forEach((e, i) => {
       if (e.inselectable) return;
       // STAT_AITargetHigherPriority (Client de Cipher, Appât d'Ashveil, parties du boss) : passe avant toutes les autres notes.
-      const pr = (x) => (this.glut && this.glut.glut.jeu ? (x === this.glut ? -1 : x.priorite || 0) : 0) + (x === this.s.g.client || x === this.s.g.appatE ? 1 : 0);
+      // Aussi : membre en résonance de la Sombre générale. STAT_AITargetLowerPriority (passe après tous les autres) : Cauchemar de l'Essaim pendant la Réplication, Avatar du ciel protégé par ses Corbeaux, sbires de « Sous bonne garde ».
+      const pr = (x) => (this.glut && this.glut.glut.jeu ? (x === this.glut ? -1 : x.priorite || 0) : 0) + (x === this.s.g.client || x === this.s.g.appatE || x.karLien ? 1 : 0) - (x.essaim || (x.oe && x.oe.bloc) || x.bonneGarde ? 1 : 0);
       if (v.some((x) => !x.inselectable && pr(x) > pr(e))) return;
       const rang = RANG_FORCE[e.d.rang] || 2;
       const f = e.max > 0 ? e.hp / e.max : 1;
@@ -14432,7 +14438,7 @@ class Rencontre {
   }
 
   blesser(e, d, sansPoints = false, interne = false, ela = false, allie = !interne) {
-    if (!e.alive || !(d > 0)) return;
+    if (!e.alive || !(d > 0) || e.bonneGarde) return;
     if (e.barrAsat && !interne && this.kindCoup !== "dot") { // barrière (BlockDamageExcludeDot) : bloque une attaque entière
       if (!e.barrUse) { e.barrUse = true; differer(this.s, () => { e.barrAsat = false; e.barrUse = false; }); }
       return;
@@ -14749,7 +14755,8 @@ class Rencontre {
       if (e.vf) { e.vf = null; e.reducCumuls = e.bossData.reducCumuls ? e.bossData.reducCumuls.n : 0; } // ChangePhase1 : TimePower retiré, réduction de DGT remise à 8
       if (e.xuan) xuanPhase(this, e);
       if (e.idole) idolePhase(this, e);
-      if (this.pa && this.pa.ecailles) e.ecailles = this.pa.ecailles.n; // Écailles réinitialisées au changement de phase
+      if (this.pa && this.pa.ecailles && RANG_FORCE[e.d.rang] >= 4) for (const x of this.champ) if (x.alive) x.ecailles = this.pa.ecailles.n; // 0021 : phase d'un boss, Écailles rendues à tout le camp
+      if (this.pa && this.pa.armurePhase) e.armure = this.pa.armure; // Armure tenace + et ++ (EnhancedAbility_0001)
       this.s.say(`${e.nom} : phase ${e.phase}`);
       if (this.mode === "arbitrage" && e.phase === 3 && String(e.d.ia || "").startsWith("Monster_W5_AsatPramad_00")) mecanoideCree(this, e);
       return;
@@ -14928,6 +14935,7 @@ class Rencontre {
       // des barres de 360. Coup d'un allié : aucune source ne montre de report, l'excédent est perdu.
       const reste = par ? 0 : Math.min(0, e.tough);
       e.barresRob -= 1;
+      if (e.armure > 0) e.armure -= 1; // OnBeingStanceCountDown : chaque barre compte
       e.tough = e.toughMax + reste;
       this.s.say(`Barre de robustesse vidée : ${e.nom} (reste ${e.barresRob})`);
       if (this.roi === "regne") e.roiBris = Math.min(4, (e.roiBris || 0) + 1);
@@ -17160,7 +17168,7 @@ function glutPhase(enc, e) {
   }
 }
 const GUIDE_IA = "Monster_W4_Pollux_00_IF_AI.json";
-const robProtegee = (e) => !!(e.barrAsat || oeProtege(e) || hlProtege(e) || e.ferRang !== undefined || (e.fer && e.fer.charge) || e.avtDef || e.garnison || (e.barriereRob && e.barrierePleine) || e.sanction || (e.fx && e.fx.some((x) => x.mod === "MMonster_W2_Yanqing_00_Skill02_UnknownWeakPoint_Core")) || e.samProt || (e.skara && e.skara.charge && e.skara.IF) || (e.fx && e.fx.some((x) => x.mod === "MMonster_W2_Xuanlu_00_Skill07_NoWeakness")) || e.weakControl || e.barriere > 0 || (e.pomme && e.pomme.charge) || (e.chev && e.chev.protege) || (e.px && e.px.protege) || ((e.aurora || e.pam) && auroraRob(e)) || (e.nik && e.phase >= 2 && e.guerre && e.guerre.n > 0) || e.buffs.xuanGarde > 0 || (e.idole && e.idole.verrou) || (e.phareDe && e.phareDe.phare > 0) || (e.bossData && e.bossData.frenesie && !e.incub && e.enc0 && e.enc0.champ.some((x) => x.alive && x.invocateur === e)) || (e.barrierePleine && e.invocateur && e.invocateur.bossData && e.invocateur.bossData.frenesie));
+const robProtegee = (e) => !!(e.barrAsat || e.bonneGarde || oeProtege(e) || hlProtege(e) || e.ferRang !== undefined || (e.fer && e.fer.charge) || e.avtDef || e.garnison || (e.barriereRob && e.barrierePleine) || e.sanction || (e.fx && e.fx.some((x) => x.mod === "MMonster_W2_Yanqing_00_Skill02_UnknownWeakPoint_Core")) || e.samProt || (e.skara && e.skara.charge && e.skara.IF) || (e.fx && e.fx.some((x) => x.mod === "MMonster_W2_Xuanlu_00_Skill07_NoWeakness")) || e.weakControl || e.barriere > 0 || (e.pomme && e.pomme.charge) || (e.chev && e.chev.protege) || (e.px && e.px.protege) || ((e.aurora || e.pam) && auroraRob(e)) || (e.nik && e.phase >= 2 && e.guerre && e.guerre.n > 0) || e.buffs.xuanGarde > 0 || (e.idole && e.idole.verrou) || (e.phareDe && e.phareDe.phare > 0) || (e.bossData && e.bossData.frenesie && !e.incub && e.enc0 && e.enc0.champ.some((x) => x.alive && x.invocateur === e)) || (e.barrierePleine && e.invocateur && e.invocateur.bossData && e.invocateur.bossData.frenesie));
 const polluxP = (enc, e, cle) => {
   const CAP = enc.cfg.capacites || {};
   const c = (e.d.competences || []).map((id) => CAP[id]).find((x) => x && x.cle === cle);
@@ -17875,7 +17883,7 @@ function tourEnnemi0(s, e, CAP) {
   fxDecompte(e);
   for (const k of Object.keys(e.buffs)) if (--e.buffs[k] <= 0) { delete e.buffs[k]; if (k === "sucre") changerVit(e, -(e.sucreV || 0)); }
   if (enc.pa) {
-    if (e.enrage) { e.spd = e.vitBase * (e.folieMult || 1); e.enrage = 0; } // Enrager : cumuls dissipés au début du tour
+    if (e.enrage) { changerVit(e, -enc.pa.enrager.v * e.vitBase * e.enrage); e.enrage = 0; } // Enrager : cumuls dissipés au début du tour
     e.perfection = 0;
     e.attaquesSubies = 0;
   }
@@ -20441,7 +20449,7 @@ function feverAttaque(s, a, kind, targets, touches = null) {
  * Absorption d'énergie, Armure tenace, L'union fait la force, Provocation, Équilibre, Diminution,
  * Fracture, Perfectionnement éternel, Brise-élan, Tempérament, Affûtage.
  * ------------------------------------------------------------------------------------------ */
-function lireParticularites(liste) {
+export function lireParticularites(liste) {
   if (!liste.length) return null;
   const pa = {};
   const num = (t, r, i = 1) => { const m = r.exec(t); return m ? Number(String(m[i]).replace(",", ".")) : null; };
@@ -20461,7 +20469,8 @@ function lireParticularites(liste) {
     else if (/^Stabilité/.test(n)) { pa.stabilite = num(t, /infligés par toutes les cibles alliées de (\d+)%/) / 100; pa.stabiliteSubis = num(t, /DGT subis de (\d+)%/) / 100; }
     else if (/^Inversion/.test(n)) pa.inversion = num(t, /(\d+)% de ses propres PV max/) / 100;
     else if (/^Absorption d'énergie/.test(n)) pa.absorption = num(t, /perd (\d+) points d'énergie/);
-    else if (/^Armure tenace/.test(n)) pa.armure = num(t, /de (\d+) cumuls/);
+    else if (/^Armure tenace/.test(n)) { pa.armure = num(t, /de (\d+) cumuls/); pa.armurePhase = /réinitialisent à chaque phase/.test(t); }
+    else if (/^Oubli/.test(n)) pa.oubli = num(t, /de (\d+)%/) / 100;
     else if (/^L'union fait la force/.test(n)) pa.union = num(t, /réduits de (\d+)%/) / 100;
     else if (/^Provocation/.test(n)) pa.provocation = num(t, /attaquée (\d+) fois/);
     else if (/^Équilibre/.test(n)) pa.equilibre = { haut: num(t, /, (\d+) personnage/) || 1 };
@@ -20482,8 +20491,9 @@ function paDepart(s) {
   pa.departFait = true;
   const persos = s.allies.filter((a) => !a.mem);
   for (const a of persos) {
-    if (pa.restes) a.hp = Math.max(1, a.hp - a.max * pa.restes);
-    if (pa.diminution) { a.energy = (a.energy || 0) * (1 - pa.diminution); a.buffs.diminution = 2; }
+    if (pa.restes) s.lose(a, a.max * pa.restes, true); // 0030 : LoseHPByRatio, plancher 1 PV, bouclier non consommé
+    if (pa.diminution) { if (a.energy !== null && a.energy !== undefined) a.energy = Math.max(0, a.energy - pa.diminution * (a.ecost || 0)); // 0013 : FixedAddMaxSPRatio, part du MAXIMUM
+      a.buffs.diminution = 2; }
     if (pa.confinement) a.confinement = pa.confinement.n;
     if (pa.affutage) a.affutage = pa.affutage.n;
   }
@@ -20501,26 +20511,50 @@ function paDebutTourAllie(s, u) {
   // « ConsumeShield » (le bouclier absorbe d'abord), sans plancher (coup fatal possible).
   // Dragon de Dan Heng • PT, comptes à rebours, Fuyuan… : unités de l'ordre d'action sans PV (BattleEvent), jamais touchées.
   if (pa.bainDeSang && (u.mem || s.allies.includes(u)) && !(u.mem && u.owner && u.owner.name === "castorice")) {
-    const ab = boucCoup(u, pa.bainDeSang);
-    u.hp -= pa.bainDeSang - ab;
-    if (u.hp <= 0 && !u.mem) s.coupFatal(u);
-    else if (u.hp <= 0) (u.disparition ? u.disparition(s) : memDisparait(s));
+    s.lose(u, pa.bainDeSang); // une vraie perte de PV : elle compte pour Castorice, Blade, Hyacine…
+    if (!u.alive) return;
   }
-  if (u.mem) return;
   u.blocage = 0;
 }
-function paAttaqueAllie(s, a) {
-  const pa = s.enc.pa;
-  const u = a.mem ? a.owner : a;
-  if (!u) return;
-  if (pa.inversion) u.hp = Math.max(1, u.hp - u.max * pa.inversion);
-  if (pa.absorption && u.energy != null && u.energy < u.ecost) u.energy = Math.max(0, u.energy - pa.absorption);
-  if (pa.blocage && !a.mem) {
+/** Premier coup d'une attaque sur un ennemi : l'attaque est suivie jusqu'à sa fin (OnAfterBeingAttacked de chaque ennemi, OnAfterAttack de l'attaquant). */
+function paTouche(s, e, x) {
+  const enc = s.enc, pa = enc.pa;
+  let z = enc.paAtt;
+  if (!z || z.cle !== s.touchesCle || z.u !== x.owner) {
+    z = enc.paAtt = { cle: s.touchesCle, u: x.owner, l: new Map() };
+    const y = z;
+    differer(s, () => { if (enc.paAtt === y) enc.paAtt = null; paFinAttaque(s, y); });
+  }
+  if (!z.l.has(e)) {
+    z.l.set(e, false);
+    if (pa.tenacite) e.bouclierPa = e.max * pa.tenacite; // 0024 : OnBeforeBeingAttacked, bouclier remplacé (Stacking Replace), pas ajouté
+  }
+  if (x.kind === "fua") z.l.set(e, true); // AttackType Insert
+}
+function paFinAttaque(s, z) {
+  const pa = s.enc.pa, u = z.u;
+  for (const [e, suivi] of z.l) {
+    if (e.alive) {
+      if (pa.ecailles && e.ecailles > 0) e.ecailles -= 1; // 0021
+      if (pa.perfection && !e.broken) e.perfection = Math.min(10, (e.perfection || 0) + 1); // 0012
+      if (pa.briseElan) e.briseElan = suivi ? Math.max(0, (e.briseElan || 0) - 5) : Math.min(10, (e.briseElan || 0) + 1); // 0019
+      if (pa.provocation) { // 0008 : SetActionDelay 0, l'ennemi joue son tour plus tôt (pas un tour de plus) ; compteur remis à 0 au début de ce tour
+        e.attaquesSubies = (e.attaquesSubies || 0) + 1;
+        if (e.attaquesSubies >= pa.provocation && Number.isFinite(e.av)) e.av = 0;
+      }
+    }
+    if (!u || !u.alive) continue;
+    // 0003 et 0005 sont posées sur chaque ennemi : l'attaquant (mnémesprit compris pour les PV) paie une fois par ennemi touché.
+    if (pa.inversion && u.max > 0) s.lose(u, Math.min(u.max * pa.inversion, Math.max(0, (u.shield || 0) + u.hp - 1)));
+    if (pa.absorption && !u.mem && u.energy > 0 && u.energy < u.ecost) u.energy = Math.max(0, u.energy - pa.absorption);
+  }
+  if (pa.blocage && u && u.alive) { // 0022 : OnAfterAttack de tout allié
     u.blocage = (u.blocage || 0) + 1;
     if (u.blocage >= pa.blocage.n) {
       u.blocage = 0;
-      u.av += (0.3 * 10000) / u.spd; // Emprisonnement 1 tour (retard)
-      u.energy = Math.max(0, (u.energy || 0) - pa.blocage.energie * (u.ecost || 0));
+      const src = s.enc.vivants()[0];
+      if (src && s.allies.includes(u)) poserMalusEnnemi(s, src, u, { type: "empris", controle: true, chance: 99, tours: 1, retard: 0.2, v: 0 });
+      if (!u.mem && u.energy !== null && u.energy !== undefined) u.energy = Math.max(0, u.energy - pa.blocage.energie * (u.ecost || 0));
     }
   }
 }
@@ -20530,46 +20564,47 @@ function paUltAllie(s, a) {
   if (pa.enrager) for (const e of s.enc.vivants()) {
     if ((e.enrage || 0) >= pa.enrager.max) continue;
     e.enrage = (e.enrage || 0) + 1;
-    e.spd = e.vitBase * (1 + pa.enrager.v * e.enrage);
+    changerVit(e, pa.enrager.v * e.vitBase); // SpeedAddedRatio : l'action en cours est avancée d'autant
   }
 }
 /** Multiplicateurs de DGT subis par l'ennemi (et de critique) selon les particularités. */
 function paDegatsSubis(s, e, x, d) {
   const pa = s.enc.pa;
-  const u = x.owner;
+  const mem = !!(x.owner && x.owner.mem), u = mem ? x.owner.owner || x.owner : x.owner; // Confinement et Affûtage : mêmes cumuls pour le mnémesprit (GetServant)
   let cd = x.crit > 1 ? x.crit - 1 : 0;
   let cdRed = 0;
   if (pa.ecailles && e.ecailles > 0) d *= 1 - pa.ecailles.v * e.ecailles;
   if (e.armure > 0) d *= 1 - 0.15 * e.armure;
   if (pa.union) { const n = s.allies.filter((a) => a.alive).length + s.extra.filter((y) => y.alive && y.mem).length; d *= 1 - Math.max(0, pa.union - 0.2 * Math.max(0, n - 4)); }
-  if (pa.stabilite) d *= 1 - pa.stabilite;
-  if (u && u.confinement > 0 && pa.confinement) d *= 1 - pa.confinement.v * u.confinement;
+  const fatigue = (pa.stabilite || 0) + (u && u.confinement > 0 && pa.confinement ? pa.confinement.v * u.confinement : 0); // FatigueRatio : les deux s'additionnent
+  if (fatigue) d *= Math.max(0, 1 - fatigue);
+  if (pa.oubli && mem) cdRed += pa.oubli; // 0027
   if (pa.perfection && e.perfection > 0) { d *= 1 - pa.perfection.v * e.perfection; cdRed += pa.perfection.cd * e.perfection; }
   if (pa.briseElan && e.briseElan > 0) { d *= 1 - pa.briseElan.v * e.briseElan; cdRed += pa.briseElan.cd * e.briseElan; }
   if (pa.temperament) cdRed += pa.temperament * 100 * (1 - e.hp / e.max);
   if (pa.affutage && u && u.affutage > 0) cdRed += pa.affutage.v * u.affutage;
   if (cd > 0 && cdRed > 0) d *= (1 + Math.max(0, cd - cdRed)) / (1 + cd);
-  const cleAttaque = `${s.t}|${(u && u.name) || ""}|${x.kind || ""}`;
-  if (x.attack && e.derniereAttaque !== cleAttaque) {
-    // Cumuls posés par l'attaque (après le calcul de ce coup) : une fois par attaque, pas par coup
-    // (« chaque fois qu'elles sont attaquées »).
-    e.derniereAttaque = cleAttaque;
-    if (pa.ecailles && e.ecailles > 0) e.ecailles -= 1;
-    if (pa.perfection && !e.broken) e.perfection = Math.min(10, (e.perfection || 0) + 1);
-    if (pa.briseElan) e.briseElan = x.kind === "fua" ? Math.max(0, (e.briseElan || 0) - 5) : Math.min(10, (e.briseElan || 0) + 1);
-    if (pa.tenacite) e.bouclierPa = (e.bouclierPa || 0) + e.max * pa.tenacite;
-    if (pa.provocation) {
-      e.attaquesSubies = (e.attaquesSubies || 0) + 1;
-      if (e.attaquesSubies >= pa.provocation && e.alive) { e.attaquesSubies = 0; iaEnnemi(s, e, s.enc.cfg.capacites || {}); }
-    }
-  }
+  if (x.attack) paTouche(s, e, x); // les cumuls changent à la fin de l'attaque
   if (e.bouclierPa > 0) { const a = Math.min(e.bouclierPa, d); e.bouclierPa -= a; d -= a; } // Ténacité
   return d;
+}
+/** Soin ou bouclier donné par un autre allié : Fracture retirée aux deux (0007, OnAfterBeingHeal et OnModifierOnStack). */
+function paFractureFin(s, a, par) {
+  const h = par && par.mem ? par.owner : par;
+  if (!h || h === a || !s.allies.includes(h)) return;
+  a.fracture = 0; h.fracture = 0;
+}
+/** Fin du Moment d'Aha (OnListenElationTimeEnd) : Brise-élan perd 5 cumuls. */
+function paFinAha(s) {
+  if (s.enc && s.enc.pa && s.enc.pa.briseElan) for (const e of s.enc.vivants()) e.briseElan = Math.max(0, (e.briseElan || 0) - 5);
 }
 function paAllieTouche(s, e, a) {
   const pa = s.enc.pa;
   if (pa.fracture && a.alive) {
+    // 0007 : un cumul par attaque subie (OnBeforeBeingAttacked), perte de PV après l'attaque (bouclier compris, sans plancher).
+    if (a.fractureVue === s.attaqueEnCours && s.attaqueEnCours) return;
+    a.fractureVue = s.attaqueEnCours;
     a.fracture = (a.fracture || 0) + 1;
-    a.hp = Math.max(1, a.hp - a.max * pa.fracture * a.fracture);
+    differer(s, () => { if (a.alive && a.fracture > 0) s.lose(a, a.max * pa.fracture * a.fracture); });
   }
 }

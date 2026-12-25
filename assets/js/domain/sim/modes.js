@@ -225,7 +225,7 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
     boss: DATA.boss || null,
     inebranlable: mode === "ombre",
     facteur: (DATA.calage && ((DATA.calage.parMode || {})[mode] || DATA.calage.facteurDegats)) || 1,
-    elitesSeules: /Sous bonne garde/.test(parts),
+    elitesSeules: (niv.particularites || []).some((p) => /pas des ennemis élites/.test(p.texte)), // MazeBuff 3033004, « Sous bonne garde »
     fever: niv.fever ? { regle: niv.fever.regle || "aha", buff: niv.fever.buff || ((niv.fever.regle || "aha") === "aha" ? buffFever(team) : null) } : null,
     vaguesInfo: mode === "fiction" ? moitie.vaguesInfo || null : null, // StageInfiniteWaveConfig : bonus d'ATQ / de PV de chaque vague
     buffOmbre: buffOmbre || null,

@@ -359,3 +359,30 @@ import { comparerVersions, notesEntre } from "../assets/js/core/maj.js";
     assert.equal(c.data.jeu.a.extra, 1);
   });
 }
+{
+  // Arbitrage : règles de saison (« particularités ») relues le 2026-12-25 dans Level_ChallengePeakBattle.
+  const { lireParticularites } = await import("../assets/js/domain/sim/battle.js");
+  const { moitiesDe, simulerMoitie } = await import("../assets/js/domain/sim/modes.js");
+  const { equipePourSim } = await import("../assets/js/domain/sim/profils.js");
+  const lire = (m) => JSON.parse(readFileSync(new URL(`../data/modes/${m}.json`, import.meta.url)));
+  const saisons = lire("arbitrage");
+  const regles = saisons.flatMap((s) => s.niveaux.flatMap((n) => [...(n.particularites || []), ...((n.difficile || {}).particularites || [])]));
+  ok("Arbitrage : chaque règle de saison est lue par le moteur, sans valeur illisible", () => {
+    for (const r of regles) {
+      if (/^Sous bonne garde/.test(r.nom)) { assert.match(r.texte, /pas des ennemis élites/); continue; }
+      const pa = lireParticularites([r]);
+      assert.ok(Object.keys(pa).length, `règle non lue : ${r.nom}`);
+      assert.ok(!/null/.test(JSON.stringify(pa)), `valeur illisible : ${r.nom} ${JSON.stringify(pa)}`);
+    }
+  });
+  ok("Arbitrage : Oubli −150 % de DGT CRIT ; seules Armure tenace + et ++ reviennent à chaque phase", () => {
+    assert.equal(lireParticularites([regles.find((r) => r.nom === "Oubli")]).oubli, 1.5);
+    assert.equal(lireParticularites([regles.find((r) => r.nom === "Armure tenace")]).armurePhase, false);
+    assert.equal(lireParticularites([regles.find((r) => r.nom === "Armure tenace++")]).armurePhase, true);
+  });
+  ok("Arbitrage : un combat par niveau de chaque saison, sans plantage", () => {
+    const DATA = { ennemis: lire("ennemis"), capacites: lire("capacites"), calage: lire("calage"), ia: lire("ia"), corruption: lire("corruption"), boss: lire("boss") };
+    const { team } = equipePourSim(["castorice", "tribbie", "rmc", "hyacine"], {});
+    for (const s of saisons) for (const n of s.niveaux) for (const p of moitiesDe("arbitrage", s, n, "normal")) assert.ok(simulerMoitie(team, "arbitrage", p.niv, p.moitie, DATA, 1, 7));
+  });
+}

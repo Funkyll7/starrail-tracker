@@ -2586,6 +2586,16 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - `modeMain` n'est plus réglable dans la fiche : `centEssais` rejoue l'équipe en auto puis à la main (`rejouerNoeud` `main`), résultat dans `essais.main`. La recherche, elle, choisit toujours en auto.
 - `compte.js` `fusionner` : `exEidolon` garde le dernier choix (`exMaj`) ; `jeuLu` n'est plus perdu au rechargement ; `jeuLu.eidolons` note les noms de champs qu'HoYoLAB donne pour Achéron.
 
+- Arbitrage, règles de saison (`ChallengePeakBattle_BaseAbility_0001` à `_0030`, version 4.8), relues une à une :
+  - « Sous bonne garde » (saison 1) : la condition cherchait le nom dans les textes, elle n'était jamais vraie ; « Oubli » (saison 12) n'était pas lue.
+  - Inversion et Absorption sont posées sur chaque ennemi : l'attaquant paie une fois par ennemi touché ; +10 d'énergie fixe à l'élimination ; une jauge pleine ou vide ne perd rien.
+  - Ténacité : bouclier posé avant l'attaque et remplacé, pas ajouté. Diminution : part du maximum d'énergie, pas de l'énergie présente. Affûtage : 1 cumul par PC consommé.
+  - Provocation : l'ennemi avance son tour (`SetActionDelay` 0), il ne joue pas un tour de plus. Blocage : vrai Emprisonnement (résistances comprises). Enrager : l'action en cours avance avec la VIT.
+  - Fracture : un cumul par attaque, retirée par le soin ou le bouclier d'un autre allié. Brise-élan : −5 à la fin du Moment d'Aha. Écailles rendues à tout le camp quand un boss change de phase. Armure tenace : 1 cumul par barre de robustesse, rendue à chaque phase pour + et ++.
+  - Confinement et Affûtage s'appliquent aussi aux mnémesprits ; Confinement et Stabilité s'additionnent (`FatigueRatio`). Les pertes de PV de Bain de sang et de Restes corrompus passent par `lose` (Castorice, Blade, Hyacine).
+- Cibles de l'auto-combat : `STAT_AITargetLowerPriority` met un ennemi en dernier (`Global_FactorGroups.json`) : Essaim, Avatar du ciel, « Sous bonne garde », Sombre générale en résonance.
+- Tests : chaque règle de saison doit être lue ; un combat par niveau des 12 saisons.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
