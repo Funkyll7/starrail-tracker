@@ -1943,3 +1943,28 @@ h1, h2 { letter-spacing: -.02em; }
 .bouton-langue span { padding: 5px 8px; border-radius: 4px; line-height: 1; }
 .bouton-langue .actif { background: #fff; color: #16202e; }
 .bouton-langue:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* =============================================================================
+   Palette « Penacony, minuit » : mode sombre choisi par le joueur le 2026-12-25 parmi six maquettes. Indigo profond, jaune vif, rose en second.
+   Image d'accueil détourée (accueil-nuit.webp) : le fond crème de l'image d'origine ferait tache.
+   ========================================================================== */
+:root[data-palette="minuit"] {
+  color-scheme: dark;
+  --bg: #121030; --champ: #2b2762; --champ-2: #1e1b48; --vif: #ffd23f; --encre-vif: #171436; --titre: #f5f1ff; --sur-champ: #f5f1ff;
+  --text: #f5f1ff; --muted: #b1acd6; --or: #ffd23f; --or-2: #ffe48a; --lien: #ff8fb8; --barre: #ffd23f; --gold: var(--or); --gold-2: var(--or-2); --accent: var(--lien);
+  --bg-raised: #1e1b48; --bg-sunken: #0c0a22; --bg-inset: rgba(245, 241, 255, .07); --line: rgba(245, 241, 255, .15); --line-fort: rgba(245, 241, 255, .36);
+  --ok: #6fd3a0; --warn: #f0b955; --bad: #ff7f8c;
+}
+[data-palette="minuit"] .entete { background: #0c0a22; }
+[data-palette="minuit"] .heros { background: var(--bg); }
+[data-palette="minuit"] .heros-scene { content: url("../img/accueil-nuit.webp"); }
+[data-palette="minuit"] .mode-carte { background: var(--champ-2); }
+[data-palette="minuit"] :is(.mode-infos, .mode-carte:hover .mode-infos) { background: linear-gradient(transparent, rgba(18, 16, 48, .86) 34%, #121030); }
+[data-palette="minuit"] .mode-infos > span:not(.mode-bilan) { color: var(--muted); }
+
+/* Cartes de l'accueil : logo officiel du mode en haut à gauche, un seul ennemi par carte (demande du joueur, 2026-12-25) */
+.mode-logo { position: absolute; left: 10px; top: 10px; width: 56px; height: 56px; filter: drop-shadow(0 1px 5px rgba(0, 0, 0, .65)); }
+.mode-logo :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
+.mode-scene-floue { overflow: hidden; }
+.mode-scene-floue::before { content: ""; position: absolute; inset: -30px; background: inherit; filter: blur(16px); }
+@media (max-width: 760px) { .mode-logo { width: 44px; height: 44px; left: 8px; top: 8px; } }

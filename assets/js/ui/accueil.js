@@ -121,8 +121,10 @@ export function rendreAccueil(ctx, vue) {
       const { m, s } = x;
       const b = bilanMode(ctx, m, s), url = decor(x), boss = ((affiches[m.id] || {})[s && s.id] || [])[0];
       return h("button", { type: "button", class: "mode-carte", dataset: { mode: m.id }, onclick: aller(m) },
-        h("span", { class: "mode-scene", style: url ? `background-image:url("${url}")` : null },
-          boss ? h("img", { src: `assets/img/ennemis/${boss.image}.webp`, alt: "", title: boss.nom, decoding: "async" }) : null),
+        // Un seul ennemi par carte : l'illustration du Roi se suffit, et celles de la Fiction pure (déjà un personnage) sont floutées derrière le boss.
+        h("span", { class: `mode-scene${/ChallengeThemeBg/.test(url || "") ? " mode-scene-floue" : ""}`, style: url ? `background-image:url("${url}")` : null },
+          boss && !/Arbitrage_\d/.test(url || "") ? h("img", { src: `assets/img/ennemis/${boss.image}.webp`, alt: "", title: boss.nom, decoding: "async" }) : null),
+        emblemeMode(m.id, "mode-logo"),
         h("span", { class: "mode-infos" },
           h("b", {}, m.nom),
           h("span", {}, Number.isFinite(fin(x)) ? `Encore ${resteJusqua(s.dates.fin).replace(/(\d+) j .*/, (_, j) => `${j} jour${j > 1 ? "s" : ""}`)}` : s ? s.nom : ""),

@@ -2543,6 +2543,12 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
   * Écarté : attendre les bonus de Dimanche et / ou de Robin avant l'ultime de Phaénon (60 combats par réglage : 10 cycles
     dans tous les cas, non codé). Corrosion : le code suit la règle déjà notée dans `corruption.json`, rien changé.
 
+- **2026-12-25** — palette « Penacony, minuit (sombre) » (`minuit`), choisie par le joueur parmi les six maquettes de mode sombre :
+  bouton dans Mon compte → Couleurs du site, « Ivoire et marine » reste la palette par défaut. Image d'accueil détourée
+  `assets/img/accueil-nuit.webp`, affichée par la feuille de style seulement avec cette palette.
+  Cartes de l'accueil : logo officiel de chaque mode, un seul ennemi par carte. Les décors de la Fiction pure et de l'Arbitrage 12
+  contenaient déjà un personnage ; l'Arbitrage montrait Sam (un Cavalier) au lieu du Roi.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
