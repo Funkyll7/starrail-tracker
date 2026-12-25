@@ -135,7 +135,7 @@ export function rendreAccueil(ctx, vue) {
     };
     vider(zone).append(
       h("header", { class: "heros" },
-        h("img", { class: "heros-scene", src: "assets/img/accueil.webp", alt: "Bronya, le Pionnier, Himeko et Dan Heng devant l'Express astral", decoding: "async", fetchpriority: "high" }),
+        h("img", { class: "heros-scene", src: "assets/img/accueil-nuit.webp", alt: "Bronya, le Pionnier, Himeko et Dan Heng devant l'Express astral", decoding: "async", fetchpriority: "high" }),
         h("div", { class: "heros-texte" },
           h("p", { class: "heros-jeu" }, "Honkai: Star Rail"),
           h("h1", {}, "Ta meilleure équipe"),

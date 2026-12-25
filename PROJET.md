@@ -2600,6 +2600,7 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - `nbMalus` (ByStatusCount) : liste refaite d'après AvatarStatusConfig (StatusType Debuff), zones comprises. Aucune référence réelle ne bouge de plus de 0,5 % (200 combats).
 - `etats-cones.js` : moteur d'états déclaratif des cônes (déclencheur, durée, cumuls, cible), relu dans Config/ConfigAbility/Equip (4.8). Restent `approx` : 21031 et 23026.
 - `resEff` du panneau transmise au combat (`malusAllie`) : elle valait 0. Seuils de stat des ensembles et de 23027 relus en combat (`majSeuils`).
+- Accueil : `tools/detourer_accueil.py` (détourage de l'image officielle en taille d'origine), `tools/portraits_nets.py` (`assets/img/ennemis-hd`, 376 x 512).
 - Comparaison des fichiers de combat entre l'ancien extrait et la 4.8, terminée : les derniers écarts (Pionnier Allégresse, Dimanche E1, Rin, Sam, œil de l'aube) sont des libellés, des cadrages ou des fins de combat d'histoire, sans règle à changer. Chaos 1036, nœud supplémentaire : toujours 11 cycles (9-13) pour 7.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
