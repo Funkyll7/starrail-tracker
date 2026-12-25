@@ -179,7 +179,7 @@
       "jeu": "À la compétence : la cible ignore 16 % de la DÉF ennemie (ses invocations 40 %) pendant 2 tours.",
       "sim": "g.sunIgn = 2 à la compétence ; décompté dans tourAllie à la fin du tour de la cible ; hit() : ign += 0,16 (0,4 pour un mnémesprit).",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : sunIgn n'était jamais décompté avec E1 ; désormais 2 tours de la cible.",
+      "note": "Corrigé le 2026-12-14 : sunIgn n'était jamais décompté avec E1 ; désormais 2 tours de la cible. Le 2026-12-25 : les 40 % valent aussi pour les DGT d'invocation sans mnémesprit (Numby, Seigneur-foudre, Fuyuan, Requinbou, Dragon de Dan Heng • PT).",
       "source": "texte du jeu"
     },
     {

@@ -1495,7 +1495,7 @@ export class Battle {
     if (cyBeni(this, "cipher")) ign += cyV(this, this.enc ? (targets.length && this.enc.slot(targets[0][0]) === g.client ? 0.2 : 0.12) : targets.length && targets[0][0] === "boss" ? 0.2 : 0.12); // Cyrène, Ode à la Ruse
     if ((owner.name === "aglaea") && E(owner, 2)) ign += PJ(owner, "e2.valeur", 0.14) * Math.min(PJ(owner, "e2.cumuls", 3), owner.e2Act || 0);
     if (g.numi > 0 && E(tb, 4)) ign += 0.18; // Tribbie E4
-    if ((g.sunIgn || 0) > 0 && owner.name === g.sun_t) ign += a.mem ? 0.4 : 0.16; // Sunday E1
+    if ((g.sunIgn || 0) > 0 && owner.name === g.sun_t && dimComp) ign += a.mem || o.inv || (kind === "fua" && !o.commeBasique && INVOCATEURS_FUA.has(owner.name)) ? 0.4 : 0.16; // Sunday E1 : 40 % pour un mnémesprit ou un DGT d'invocation (étiquette de DGT du jeu)
     if (g.hysZone > 0) ign += nv(hy, 0.25, "Ultra"); // zone de Hysilens : DÉF −25 %
     if (g.hysZone > 0 && E(hy, 2) && owner !== hy) dmg += hy.violon || 0; // Hysilens E2
     // Dan Heng • PT : Alter ego (E1 PÉN de RÉS +18 %, E6 DÉF ignorée 12 %).
@@ -4140,6 +4140,8 @@ function mnemespritDe(s, t) {
   return (s.extra || []).find((x) => x.mem && x.owner === t && x.alive !== false) || null;
 }
 /** Invocateurs de mnémesprit : le bonus « a une invocation » n'existe que si le mnémesprit est là ; les autres invocations (Seigneur de la foudre, Numby…) sont permanentes. */
+/** Attaques de suivi portant l'étiquette « DGT d'invocation » : Numby, Seigneur-foudre, Fuyuan, Requinbou, Dragon de Dan Heng PT. */
+const INVOCATEURS_FUA = new Set(["topaz", "jingyuan", "lingsha", "ellen", "danhengpt"]);
 const estInvocateurMem = (u) => ["castorice", "rmc", "aglaea", "hyacine", "nocterna", "cyrene"].includes(u.name);
 /** Cumuls posés par chaque compétence ou ultime de Sunday sur sa cible et sur l'invocation présente : « Supplice du prêtre » (relique) et Hymne (cône 23034). */
 function cumulsDimanche(s, a, t) {
@@ -5996,7 +5998,7 @@ function dhUlt(s, a, free = false) {
       s.gagnePC();
       s.g.dhE1 = 3;
     }
-    if (E(a, 6) && ae) s.hit(ae, ae.atk * PJ(a, "e6.mult", 3.3), ae.elem, AOE(0), { kind: "other", attack: false });
+    if (E(a, 6) && ae) s.hit(ae, ae.atk * PJ(a, "e6.mult", 3.3), ae.elem, AOE(0), { kind: "other", attack: false, inv: true });
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -6056,11 +6058,11 @@ KITS.draco = {
       const ae = s.get(s.g.alterEgo);
       s.hit(dh, dh.atk * PJ(dh, "ult.mult3", nv(dh, 0.8, "Ultra")), "phys", AOE(PJ(dh, "ult.robustesse2", 20)), { kind: "fua" }); // robustesse 20 (AvatarSkillConfig 141404 ShowStanceList [0,60,0] : seule attaque du talent, portée par le Draco renforcé), et non 10
       if (ae) {
-        s.hit(ae, ae.atk * PJ(dh, "ult.mult4", nv(dh, 0.8, "Ultra")) * (E(dh, 2) ? 2 : 1), ae.elem, AOE(0), { kind: "other", attack: false });
+        s.hit(ae, ae.atk * PJ(dh, "ult.mult4", nv(dh, 0.8, "Ultra")) * (E(dh, 2) ? 2 : 1), ae.elem, AOE(0), { kind: "other", attack: false, inv: true });
         // texte du jeu : les 40 % de l'A6 (Magnificence) exigent la trace ; cible = PV les plus élevés (boss ici)
         // E2 : ×2 aussi (SkillTree_PointB3_OwnerDamagePercentage = PointB3[0] × Rank02[1]).
         const cb = s.enc ? s.enc.vivants().sort((x, y) => y.hp - x.hp)[0] : "boss";
-        if (T(dh, 3) && cb) s.hit(ae, ae.atk * PJ(dh, "a6.mult2", 0.4) * (E(dh, 2) ? 2 : 1), ae.elem, [[cb, 1, 0]], { kind: "other", attack: false });
+        if (T(dh, 3) && cb) s.hit(ae, ae.atk * PJ(dh, "a6.mult2", 0.4) * (E(dh, 2) ? 2 : 1), ae.elem, [[cb, 1, 0]], { kind: "other", attack: false, inv: true });
         if (dh.odeCoups > 0) { // Ode à la Terre : les 3 prochaines attaques du Draco, 80 % du bouclier de l'Alter ego
           dh.odeCoups -= 1;
           if (ae.shield > 0) s.hit(ae, ae.shield * cyV(s, 0.8), ae.elem, AOE(0), { kind: "other", attack: false });

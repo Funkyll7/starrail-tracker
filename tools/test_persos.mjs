@@ -129,5 +129,15 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   verif(gains.qingque && gains.qingque.has(20) && !gains.qingque.has(30), "Qingque : pas d'énergie en piochant");
   verif(gains.robinest && gains.robinest.has(30), "Robin • Estivaria : 30 d'énergie avec la compétence");
 }
+{ // Dimanche E1 : 40 % de DÉF ignorée pour les DGT d'invocation (étiquette du jeu), 16 % pour les autres
+  const dgt = (e1, kind) => {
+    const s = sansCrit(combat({ jingyuan: {}, sunday: { eidolon: 1 } })), a = s.get("jingyuan"), e = s.enc.champ[0];
+    s.g.sun_t = "jingyuan"; s.g.sunIgn = e1 ? 2 : 0;
+    e.hp = e.max = 1e12; e.tough = 1e6;
+    return perte(e, () => s.hit(a, 1000, "light", [[e, 1, 0]], { kind }));
+  };
+  const fua = dgt(true, "fua") / dgt(false, "fua"), comp = dgt(true, "skill") / dgt(false, "skill");
+  verif(comp > 1.05 && fua > comp * 1.1, `Dimanche E1 : Seigneur-foudre ×${fua.toFixed(3)}, compétence ×${comp.toFixed(3)}`);
+}
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");

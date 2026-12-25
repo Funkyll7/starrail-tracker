@@ -2595,6 +2595,7 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
   - Confinement et Affûtage s'appliquent aussi aux mnémesprits ; Confinement et Stabilité s'additionnent (`FatigueRatio`). Les pertes de PV de Bain de sang et de Restes corrompus passent par `lose` (Castorice, Blade, Hyacine).
 - Cibles de l'auto-combat : `STAT_AITargetLowerPriority` met un ennemi en dernier (`Global_FactorGroups.json`) : Essaim, Avatar du ciel, « Sous bonne garde », Sombre générale en résonance.
 - Tests : chaque règle de saison doit être lue ; un combat par niveau des 12 saisons.
+- Dimanche E1 : l'étiquette de DGT 39 (invocation) donne 40 % de DÉF ignorée, comme pour un mnémesprit ; le moteur ne le faisait que pour les mnémesprits. Attaques concernées, lues dans les `AttackData` : Numby, Seigneur-foudre, Fuyuan, Requinbou, Dragon de Dan Heng PT (et ses DGT additionnels).
 - Comparaison des fichiers de combat entre l'ancien extrait et la 4.8, terminée : les derniers écarts (Pionnier Allégresse, Dimanche E1, Rin, Sam, œil de l'aube) sont des libellés, des cadrages ou des fins de combat d'histoire, sans règle à changer. Chaos 1036, nœud supplémentaire : toujours 11 cycles (9-13) pour 7.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)

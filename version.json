@@ -13,7 +13,8 @@
     "Fantômes de l'apocalypse du 28 décembre : les renforts de l'Immortel crépusculaire arrivent avec les délais de la version 4.8 ; ils n'agissent plus dès leur apparition.",
     "Arbitrage d'anomalie : toutes les règles de saison ont été relues dans les fichiers du jeu et corrigées. « Oubli » et « Sous bonne garde » n'étaient jamais appliquées ; Inversion, Absorption d'énergie, Ténacité, Diminution, Affûtage, Provocation, Blocage, Fracture et Armure tenace l'étaient mal.",
     "Auto-combat : les ennemis que le jeu met en dernier choix (Cauchemar de l'Essaim pendant la Réplication, Avatar du ciel protégé…) ne sont plus visés en premier.",
-    "Cygne noir renforcée : ses éclats sur les ennemis voisins ignorent toujours 20 % de DÉF, comme dans la version 4.8."
+    "Cygne noir renforcée : ses éclats sur les ennemis voisins ignorent toujours 20 % de DÉF, comme dans la version 4.8.",
+    "Dimanche E1 : les attaques de Numby, du Seigneur-foudre, de Fuyuan, de Requinbou et du Dragon de Dan Heng • PT ignorent 40 % de DÉF, comme les mnémesprits, au lieu de 16 %."
   ],
   "historique": [
     {
@@ -31,7 +32,8 @@
         "Fantômes de l'apocalypse du 28 décembre : les renforts de l'Immortel crépusculaire arrivent avec les délais de la version 4.8 ; ils n'agissent plus dès leur apparition.",
         "Arbitrage d'anomalie : toutes les règles de saison ont été relues dans les fichiers du jeu et corrigées. « Oubli » et « Sous bonne garde » n'étaient jamais appliquées ; Inversion, Absorption d'énergie, Ténacité, Diminution, Affûtage, Provocation, Blocage, Fracture et Armure tenace l'étaient mal.",
         "Auto-combat : les ennemis que le jeu met en dernier choix (Cauchemar de l'Essaim pendant la Réplication, Avatar du ciel protégé…) ne sont plus visés en premier.",
-        "Cygne noir renforcée : ses éclats sur les ennemis voisins ignorent toujours 20 % de DÉF, comme dans la version 4.8."
+        "Cygne noir renforcée : ses éclats sur les ennemis voisins ignorent toujours 20 % de DÉF, comme dans la version 4.8.",
+        "Dimanche E1 : les attaques de Numby, du Seigneur-foudre, de Fuyuan, de Requinbou et du Dragon de Dan Heng • PT ignorent 40 % de DÉF, comme les mnémesprits, au lieu de 16 %."
       ]
     },
     {
