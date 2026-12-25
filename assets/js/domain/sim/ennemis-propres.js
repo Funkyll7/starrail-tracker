@@ -2334,7 +2334,7 @@ const ORDRE = {
     let l = s.enc.champ.filter((x) => x.alive && rangFigure(x));
     if (!l.length) {
       l = (e.d.invocations || []).slice().reverse().map((k) => s.enc.creer({ d: s.enc.cfg.ennemis[k], cle: k }, true));
-      for (const x of l) { x.invocateur = e; x.av = (10000 / x.spd) * (x.d.delaiInitial || 1); }
+      for (const x of l) { x.invocateur = e; x.av = (10000 / x.spd) * (x.d.delaiInitial ?? 1); }
       s.enc.champ.push(...l);
     }
     for (const x of l) { x.partageAvec = e; x.ordreDe = e; }

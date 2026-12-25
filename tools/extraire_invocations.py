@@ -54,7 +54,7 @@ def variante(mid, suf):
     e.update(id=mid, niveau=niv, pv=round(p("HP") * q("HP")), atq=round(p("Attack") * q("Attack"), 1), vitFixe=V(m.get("SpeedModifyValue")) or 0,
              vit=round(p("Speed") * q("Speed") + V(m.get("SpeedModifyValue")), 2), robustesse=round((p("Stance") + V(m.get("StanceModifyValue"))) * q("Stance") / 3, 1),
              competences=m.get("SkillList", []), resEffets=round(V(t.get("StatusResistanceBase")) + V(hl.get("StatusResistance")), 3),
-             delaiInitial=V(t.get("InitialDelayRatio")) or 1)
+             delaiInitial=V(t.get("InitialDelayRatio")) or 0)
     e["def"] = round(p("Defence") * q("Defence"))
     e["faiblesses"] = [EL.get(x, x) for x in m.get("StanceWeakList", [])]
     e["res"] = {EL.get(d["DamageType"], d["DamageType"]): round(V(d["Value"]), 3) for d in m.get("DamageTypeResistance", [])}

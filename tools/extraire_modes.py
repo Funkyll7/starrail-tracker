@@ -217,7 +217,7 @@ def ennemi(mid, niveau, hlg, elite):
         "competences": [x for x in m.get("SkillList", []) if capacite(x)],
         "sequence": [list(x.values())[0] for x in (m.get("OverrideAISkillSequence") or tp.get("AISkillSequence") or []) if x],
         "ia": os.path.basename(m.get("OverrideAIPath") or tp.get("AIPath") or "") or None,
-        "delaiInitial": V(tp.get("InitialDelayRatio")) or 1,
+        "delaiInitial": V(tp.get("InitialDelayRatio")) or 0,
         "icone": base_icone(tp.get("RoundIconPath") or tp.get("IconPath")),
         "figure": base_icone(tp.get("ImagePath")),
     }

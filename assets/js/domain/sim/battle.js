@@ -14040,7 +14040,7 @@ class Ennemi {
     this.df = d.def;
     this.spd = d.vit;
     this.vitBase = d.vit;
-    this.av = (10000 / this.spd) * (d.delaiInitial || 1);
+    this.av = (10000 / this.spd) * (d.delaiInitial ?? 1);
     this.toughMax = d.robustesse || 0;
     this.tough = this.toughMax;
     if (d.barresRobustesse) this.barresRob = d.barresRobustesse;
@@ -14278,7 +14278,7 @@ class Rencontre {
     // liste de la vague privée de l'Agrégat (134 niveaux sur 149 le montrent).
     while (this.champ.filter((x) => !x.horsPlace).length < CHAMP_MAX && this.file.length) {
       const e = this.file.shift();
-      e.av = e.chev ? (e.chev.cfg.premiereAction * 10000) / e.spd : (10000 / e.spd) * (e.d.delaiInitial || 1); // Chevalier : SetActionDelay SkillP02[0]
+      e.av = e.chev ? (e.chev.cfg.premiereAction * 10000) / e.spd : (10000 / e.spd) * (e.d.delaiInitial ?? 1); // Chevalier : SetActionDelay SkillP02[0]
       // Renforts de la Fiction pure : SummonMonster DelayRatio = BattleEvent 31001, ParamList[0] = 0,3 (BattleEventAbility_SummonMonsterInfinite_Insert) :
       // ils entrent à 30 % de leur jauge ; les ennemis du début de vague gardent leur délai initial.
       if (this.mode === "fiction" && !debut && !globalThis.SANS_DELAI_RENFORT) e.av = (10000 / e.spd) * DELAI_RENFORT;
@@ -15766,7 +15766,7 @@ function idoleEntree(enc, e) {
     const x = enc.creer({ d, cle }, true);
     x.partageAvec = e;
     x.port = i + 1;
-    x.av = ((d.delaiInitial || 1) * 10000) / x.spd;
+    x.av = ((d.delaiInitial ?? 1) * 10000) / x.spd;
     enc.champ.splice(i ? enc.champ.indexOf(e) + 1 : ib, 0, x);
     e.idole.ports.push(x);
   });
@@ -18491,7 +18491,7 @@ function jouerAppels(s, e, pas, venus = [], texte = "") {
     } else if (p.inv) for (const q of p.inv) {
       const cle = appelCle(s, e, q, texte), x = cle && s.enc.invoquerCle(cle, e);
       if (!x) continue;
-      x.av = ((p.d ?? (x.d.delaiInitial || 1)) * 10000) / x.spd; // DelayRatio ; absent : délai initial de l'unité
+      x.av = ((p.d ?? (x.d.delaiInitial ?? 1)) * 10000) / x.spd; // DelayRatio ; absent : délai initial de l'unité
       venus.push(x);
     } else if (p.delai !== undefined) { for (const x of venus.slice(-1)) x.av = (p.delai * 10000) / x.spd; }
     else if (p.tue) { const l = s.enc.champ.filter((x) => x.alive && x.invocateur === e); if (l.length) { e.aMourir = l; effetsJeu(s, e, { effets: [] }, []); } }
@@ -19066,7 +19066,7 @@ function gardienSanction(s, e) {
   if (e.iaEtat) e.iaEtat.vars.W2_Mecha03_00_AICounter = 2; else e.iaDepart = { W2_Mecha03_00_AICounter: 2 };
   s.say(`${e.nom} : Mode de sanction`);
   const cle = Object.values(e.d.invocVar || {})[0];
-  for (let i = 0; i < 2 && cle; i++) if (s.enc.champ.filter((x) => x.alive && x !== e).length <= 3) { const x = s.enc.invoquerCle(cle, e); if (x) { x.av = (x.d.delaiInitial || 1) * 10000 / x.spd; x.lie = true; } }
+  for (let i = 0; i < 2 && cle; i++) if (s.enc.champ.filter((x) => x.alive && x !== e).length <= 3) { const x = s.enc.invoquerCle(cle, e); if (x) { x.av = (x.d.delaiInitial ?? 1) * 10000 / x.spd; x.lie = true; } }
 }
 function gardienFinTour(e) {
   if (!e.sanction || --e.sanction > 0) return;
