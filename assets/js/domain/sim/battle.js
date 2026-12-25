@@ -14792,7 +14792,7 @@ class Rencontre {
     if (e.d.id === 4032024 || e.d.id === 403202401) for (const b of this.champ) if (b.alive && b.vf && b.vf.cumuls > 0) b.vf.cumuls -= 1; // Repeat_FantasticStory, OnDestroy
     if (inv && inv.alive) {
       if (inv.robParInvocation && !inv.broken && inv.tough > 0) {
-        inv.tough = Math.max(0, inv.tough - inv.robParInvocation);
+        inv.tough -= inv.robParInvocation;
         if (inv.tough <= 0) this.casser(inv, null, null); // Rupture sans élément (pas de DGT de rupture)
       }
       if (inv.reducCumuls > 0 && inv.bossData && inv.bossData.reducCumuls && inv.bossData.reducCumuls.perte === e.nom) {
@@ -14924,12 +14924,16 @@ class Rencontre {
     if (e.barresRob > 1 && !e.broken && !forcee) {
       // Plusieurs barres de robustesse (StanceCount) : une barre vidée avant la dernière ne donne que les DGT de Rupture de
       // l'attaquant (TriggerStanceCountDown, GlobalTaskListTemplate StanceCountDown_*) ; ni état de Rupture, ni retard, ni effet.
+      // Perte forcée (DamageStance) : l'excédent passe aux barres suivantes, le Juge du gouffre perdant jusqu'à SkillP03[6] = 1 440 d'un coup pour
+      // des barres de 360. Coup d'un allié : aucune source ne montre de report, l'excédent est perdu.
+      const reste = par ? 0 : Math.min(0, e.tough);
       e.barresRob -= 1;
-      e.tough = e.toughMax;
+      e.tough = e.toughMax + reste;
       this.s.say(`Barre de robustesse vidée : ${e.nom} (reste ${e.barresRob})`);
       if (this.roi === "regne") e.roiBris = Math.min(4, (e.roiBris || 0) + 1);
       if (par) this.s.degatsRupture(par, elem, e.toughMax, this.cleDe(e), 1);
       if (e.alive) barrePropre(this.s, e);
+      if (e.alive && !e.broken && e.tough <= 0) this.casser(e, par, elem);
       return;
     }
     if (e.d.barresRobustesse) e.barresRob = e.d.barresRobustesse; // toutes rendues à la sortie de Rupture

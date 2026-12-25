@@ -487,4 +487,14 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(noteMoitie("chaos", r(1, 400)) > noteMoitie("chaos", r(1, 1500)), "note : à victoires égales, la plus rapide gagne");
   verif(seJoueALaMain({ kit: "phainon" }, "x") && !seJoueALaMain({ kit: "kafka" }, "x"), "à la main : Phaénon et Robin seulement");
 }
+{
+  // Barres de robustesse multiples : une perte forcée passe à la barre suivante, l'excédent d'un coup d'allié est perdu.
+  const faux = () => ({ s: { say() {}, degatsRupture() {} }, cleDe: () => "k", casser: Rencontre.prototype.casser });
+  const e1 = { nom: "x", d: { barresRobustesse: 8 }, barresRob: 8, tough: 120 - 480 + 60, toughMax: 120, alive: true };
+  faux().casser(e1, null, null);
+  verif(e1.barresRob === 5 && e1.tough === 60, `barres : perte forcée de 420 sur 8 barres de 120 (reste ${e1.barresRob}, ${e1.tough})`);
+  const e2 = { nom: "x", d: { barresRobustesse: 4 }, barresRob: 4, tough: -50, toughMax: 120, alive: true };
+  faux().casser(e2, { name: "a" }, "phys");
+  verif(e2.barresRob === 3 && e2.tough === 120, "barres : l'excédent d'un coup d'allié est perdu");
+}
 if (ko) process.exit(1);

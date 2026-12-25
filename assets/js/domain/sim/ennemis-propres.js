@@ -909,7 +909,7 @@ function jugeRetour(s, e) {
 }
 function robMoins(s, e, v) {
   if (e.broken || !(e.tough > 0)) return;
-  e.tough = Math.max(0, e.tough - v / 3);
+  e.tough -= v / 3; // l'excédent passe à la barre suivante (casser)
   if (e.tough <= 0) s.enc.casser(e, null, null);
 }
 /** Riposte du rempart : −P02[0] de DÉF, cumulable. */
