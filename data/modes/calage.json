@@ -598,6 +598,16 @@
    "date": "2026-12-25",
    "mode": "tous",
    "constat": "1.183.0, cônes en états, RÉS aux effets du panneau et seuils des ensembles suivis en combat (200 combats, F = 1) : Fiction 20284 n1 27 841 pour 29 680, n2 25 472 pour 27 320 ; Chaos 1037 étage 12 4 cycles (3-6) pour 6 ; Ombre 30224 n2 2 968 pour 2 849 ; Arbitrage 1, 6, 6 cycles pour 2, 5, 6."
+  },
+  {
+   "date": "2026-12-25",
+   "mode": "tous",
+   "constat": "1.183.0, Envoûtement compté par ennemi et cibles propres de l'auto-combat (200 combats, F = 1) : Fiction 20284 n1 27 968 pour 29 680, n2 25 472 pour 27 320 et 24 260 ; Chaos 1037 étage 12 5 cycles (3-10) pour 6, étage 11 4 pour 4 ; Ombre 30223 3 792 et 3 656 pour 3 816 et 3 700, 30224 3 756 et 2 968 pour 3 752 et 2 849 ; Arbitrage 11 : 1, 5, 6 cycles pour 2, 5, 6 ; Arbitrage 12 (première mesure) : 7 cycles pour 4, 6 pour 6."
+  },
+  {
+   "date": "2026-12-25",
+   "mode": "arbitrage",
+   "constat": "1.183.0, soins reçus additionnés au bonus du soigneur (200 combats, F = 1) : Arbitrage 12 Cavalier I 4 cycles (4-7, 75 % de victoires) pour 4, au lieu de 7 (1 %). Les autres nœuds réels sont inchangés."
   }
  ],
  "runsReelles": [
@@ -644,6 +654,15 @@
    "niveau": "Roi",
    "equipe": "Aha / Louve d'argent Niv. 999 / Yao Guang / Dan Heng • Permansor Terrae",
    "detail": "0 cycle, indiqué par le joueur."
+  },
+  {
+   "date": "2026-12-25",
+   "mode": "fiction",
+   "saison": 2028,
+   "niveau": "IV",
+   "equipe": "nœud 1 : Hysilens / Kafka / Cygne noir / Aventurine ; nœud 2 : Achéron / Jiaoqiu / Welt / Robin",
+   "detail": "29 680 et 24 260, en auto-combat. Nœud 1 : 7 ultimes de Kafka, 4 de Hysilens, 3 du Cygne noir, 3 d'Aventurine (simulateur : 6,3 / 3,8 / 3,0 / 3,0).",
+   "source": "deux vidéos du joueur, 2026-12-25"
   }
  ]
 }

@@ -21,7 +21,11 @@
     "Cônes : une soixantaine de plus sont suivis pendant le combat (déclencheur, durée, cumuls, cible) au lieu d'être comptés en permanence. Il n'en reste que deux signalés comme approchés.",
     "RÉS aux effets : celle de la fiche du personnage n'était jamais utilisée en combat. Les ennemis posaient donc trop souvent leurs malus sur les personnages qui en ont beaucoup (Luocha, Aventurine).",
     "Ornements planaires : les seuils (VIT 120, effet de Rupture, RÉS aux effets…) sont relus pendant le combat, plus seulement au départ.",
-    "Accueil : personnages détourés proprement (mèches de Bronya comprises), image en pleine résolution jusqu'au bord droit des grands écrans, portraits d'ennemis deux fois plus nets, et la carte de l'Arbitrage grossit au survol comme les autres."
+    "Accueil : personnages détourés proprement (mèches de Bronya comprises), image en pleine résolution jusqu'au bord droit des grands écrans, portraits d'ennemis deux fois plus nets, et la carte de l'Arbitrage grossit au survol comme les autres.",
+    "Envoûtement (cône de Hysilens) : le bonus se compte maintenant sur chaque ennemi touché. En vrai combat, il restait à +10 % au lieu de +30 % sur presque tous les dégâts sur la durée.",
+    "Auto-combat : Kafka, Cygne noir, Topaz, Dr Ratio, Moze, Louve d'argent et Boothill choisissent leur cible avec leurs propres critères, et une vingtaine d'ultimes visent leur propre cible au lieu de celle de l'action précédente.",
+    "Hook et Gepard : le choix entre attaque normale et compétence suit les conditions du jeu.",
+    "Soins reçus : les hausses et les baisses de soins (Sam, Anéantissement, Mydéimos, Blade…) s'additionnent au bonus de soins du soigneur au lieu de multiplier tout le soin. Contre Sam, les équipes survivent comme en jeu."
   ],
   "historique": [
     {
@@ -47,7 +51,11 @@
         "Cônes : une soixantaine de plus sont suivis pendant le combat (déclencheur, durée, cumuls, cible) au lieu d'être comptés en permanence. Il n'en reste que deux signalés comme approchés.",
         "RÉS aux effets : celle de la fiche du personnage n'était jamais utilisée en combat. Les ennemis posaient donc trop souvent leurs malus sur les personnages qui en ont beaucoup (Luocha, Aventurine).",
         "Ornements planaires : les seuils (VIT 120, effet de Rupture, RÉS aux effets…) sont relus pendant le combat, plus seulement au départ.",
-        "Accueil : personnages détourés proprement (mèches de Bronya comprises), image en pleine résolution jusqu'au bord droit des grands écrans, portraits d'ennemis deux fois plus nets, et la carte de l'Arbitrage grossit au survol comme les autres."
+        "Accueil : personnages détourés proprement (mèches de Bronya comprises), image en pleine résolution jusqu'au bord droit des grands écrans, portraits d'ennemis deux fois plus nets, et la carte de l'Arbitrage grossit au survol comme les autres.",
+        "Envoûtement (cône de Hysilens) : le bonus se compte maintenant sur chaque ennemi touché. En vrai combat, il restait à +10 % au lieu de +30 % sur presque tous les dégâts sur la durée.",
+        "Auto-combat : Kafka, Cygne noir, Topaz, Dr Ratio, Moze, Louve d'argent et Boothill choisissent leur cible avec leurs propres critères, et une vingtaine d'ultimes visent leur propre cible au lieu de celle de l'action précédente.",
+        "Hook et Gepard : le choix entre attaque normale et compétence suit les conditions du jeu.",
+        "Soins reçus : les hausses et les baisses de soins (Sam, Anéantissement, Mydéimos, Blade…) s'additionnent au bonus de soins du soigneur au lieu de multiplier tout le soin. Contre Sam, les équipes survivent comme en jeu."
       ]
     },
     {

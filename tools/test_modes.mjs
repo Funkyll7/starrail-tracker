@@ -454,7 +454,7 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   // 1.182.0 : Anti-créateur (roi de l'Arbitrage) et Provocatrice rusée (Ombre)
   const fer = seul(cleDe(403501001), ["kafka", "hysilens", "lynx", "luocha"]);
   verif(/subit immobilite/.test(fer) && /Soutien de Cyrène/.test(fer) && /limite de points de compétence 4/.test(fer), "Anti-créateur : Immobilité, Soutien de Cyrène et Haine amphoréenne");
-  verif(/Lien jumeau \(2 Lotus\)[^]*bonus/.test(seul(cleDe(801502204), ["kafka", "hysilens", "lynx", "luocha"])), "Provocatrice rusée : Lotus invoqués, bonus à leur mort");
+  verif(/Lien jumeau \(2 Lotus\)[^]*bonus/.test(seul(cleDe(801502204), ["kafka", "hysilens", "lynx", "luocha"], 4000)), "Provocatrice rusée : Lotus invoqués, bonus à leur mort");
   // 1.182.0 : Septimus et le Chef d'orchestre cacophonique
   verif(/invoque Écho des rêves passés[^]*Marche dans la lumière[^]*Au commencement était la parole \(6\)/.test(seul(cleDe(302501304), ["kafka", "hysilens", "lynx", "luocha"], 20000)), "Chef d'orchestre : Échos, bouclier d'équipe, puis charge de 7 tours");
   verif(/invoque Écho des rêves passés[^]*Marche dans la lumière/.test(seul(cleDe(3025016))), "Septimus : Échos et bouclier d'équipe");

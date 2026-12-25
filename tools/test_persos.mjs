@@ -214,6 +214,23 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
     verif(pres(cd0 - x.cd, 0.28), "23021 : Masque de 3 tours, pour les coéquipiers");
     c.s.acteur = c.a; c.s.sp = 0; for (let i = 0; i < 4; i++) c.s.gagnePC(); verif(pres(x.cd, cd0), "23021 : Masque de retour après 4 PC rendus");
   }
+  { // Envoûtement (cône de Hysilens) : compté sur l'ennemi touché, où qu'il soit, et pas sur l'emplacement
+    const c = cone("hysilens", [{ t: "envoutement", v: 0.3 }]);
+    for (const k of ["vent", "vent2", "choc", "choc2", "saign"]) c.s.poserDot(`hys:${k}#${c.f.id}`, { src: c.a, elem: "wind", mult: 0.25, tours: 2, cible: c.f, ennemi: c.f });
+    c.s.g.hysZone = 0; c.s.g.hysVuln = 0;
+    verif(pres(c.s.envoutement(c.f), 0.3) && c.s.envoutement(c.e) === 0, `23047 : 5 états + Envoûtement = +30 % sur la cible (${c.s.envoutement(c.f)}), rien sur l'autre`);
+  }
+  { // Soins : bonus du soigneur + soins reçus - réduction, additionnés (Combustion secondaire de Sam)
+    const c = cone("seele", [], { gallagher: {} }), g = c.s.get("gallagher"), a = c.a; g.healB = 1;
+    const soin = () => { a.hp = 1; a.over = 0; c.s.heal(a, 200, g); return a.hp - 1; };
+    const n0 = soin(); c.s.enc.sam = { e: c.e, soin: 0.9 }; const n1 = soin(); g.healB = 0; const n2 = soin(); c.s.enc.sam = null;
+    verif(pres(n0, 200) && pres(n1, 110) && pres(n2, 20), `soins reçus -90 % : ${n0} → ${n1.toFixed(0)} avec +100 % de bonus de soins, ${n2.toFixed(0)} sans`);
+  }
+  { // Cible de l'ultime : ses propres poids, puis retour à la cible du tour
+    const c = cone("aventurine", []); const n = c.s.enc; c.e.d = { ...c.e.d, rang: "MinionLv2" }; c.f.d = { ...c.f.d, rang: "LittleBoss" }; n.cible = c.e;
+    n.cibleUlt(c.a); const u = n.cible; n.finCibleUlt(c.a);
+    verif(u === c.f && n.cible === c.e, "ultime d'Aventurine : vise le rang le plus fort, puis l'équipe reprend sa cible");
+  }
 }
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");

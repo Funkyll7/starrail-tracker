@@ -613,6 +613,7 @@ export class Battle {
   envoutement(cible) {
     const { src, v } = this.g.lcEnvout;
     let n = 0;
+    if (this.enc && typeof cible === "string") cible = this.enc.slot(cible) || cible; // en rencontre, les DoT sont rangés par ennemi, pas par emplacement
     const suf = cible && typeof cible === "object" ? `#${cible.id}` : `:${cible}`;
     for (const k in this.dots) if (this.dots[k] && this.dots[k].src === src && k.endsWith(suf)) n += 1;
     if (src.name === "hysilens") n += (this.g.hysVuln > 0 ? 1 : 0) + (this.g.hysZone > 0 ? 1 : 0);
@@ -867,19 +868,27 @@ export class Battle {
     }
   }
 
-  heal(a, amt, par = this.acteur) {
+  /**
+   * Soin de `par` à `a` ; `amt` contient déjà le bonus de soins de `par` (healB + `plus`). Les soins reçus (HealTakenRatio) et la baisse des soins prodigués
+   * (HealRatioBase) s'ADDITIONNENT à ce bonus dans un même multiplicateur : 1 + bonus du soigneur + soins reçus − réduction (wiki, page « Healing »).
+   */
+  heal(a, amt, par = this.acteur, plus = 0) {
     if (a.noye || (a.malus && contraint(a))) return; // DisableHealHP
-    if (this.enc && this.enc.sam && amt > 0 && par && (par.owner || par) !== a) amt *= 1 - this.enc.sam.soin; // Monster_W3_Sam_00_BurningBP : soins d'un autre que soi
-    if (this.enc && this.enc.roi === "marteau" && amt > 0 && this.acteur && this.acteur !== a && a.buffs) a.buffs.marteau = 2;
-    if (this.enc && this.enc.braises && this.enc.braises.soin && a.name) amt *= 1 + this.enc.braises.soin; // Braises de la saison 3009
-    if (this.enc && this.enc.pa && this.enc.pa.soins) amt *= 1 - this.enc.pa.soins; // Anéantissement
-    if (this.enc && this.enc.pa && this.enc.pa.fracture && amt > 0) paFractureFin(this, a, par);
-    if (E(this.get("castorice"), 4)) amt *= 1.2; // Castorice E4 : soins reçus +20 %
-    if (a.name === "bladem" && a.courroux && T(a, 2)) amt *= 1.5; // trace « Âme par mille fois reforgée »
-    if (a.name === "blade" && T(a, 2) && amt > 0) { // trace « Morts sans fin »
-      amt *= 1.2;
-      a.perdu = (a.perdu || 0) + 0.25 * amt;
+    if (amt > 0) {
+      const x = this.enc, pa = x && x.pa, q = par && (par.owner || par);
+      let recu = 0;
+      if (x && x.sam && q && q !== a) recu -= x.sam.soin; // Monster_W3_Sam_00_BurningBP : soins d'un autre que soi
+      if (x && x.braises && x.braises.soin && a.name) recu += x.braises.soin; // Braises de la saison 3009
+      if (pa && pa.soins) recu -= pa.soins; // Anéantissement
+      if (E(this.get("castorice"), 4)) recu += 0.2; // Castorice E4
+      if (a.name === "bladem" && a.courroux && T(a, 2)) recu += 0.5; // trace « Âme par mille fois reforgée »
+      if (a.name === "blade" && T(a, 2)) recu += 0.2; // trace « Morts sans fin »
+      if (a.soinRecu) recu += a.soinRecu; // Mydei, trace A6
+      if (recu) { const h = 1 + ((q && q.healB) || 0) + plus; amt *= Math.max(0, h + recu) / h; }
     }
+    if (this.enc && this.enc.roi === "marteau" && amt > 0 && this.acteur && this.acteur !== a && a.buffs) a.buffs.marteau = 2;
+    if (this.enc && this.enc.pa && this.enc.pa.fracture && amt > 0) paFractureFin(this, a, par);
+    if (a.name === "blade" && T(a, 2) && amt > 0) a.perdu = (a.perdu || 0) + 0.25 * amt; // trace « Morts sans fin »
     if (this.etatsActifs && amt > 0 && a.name) { const h = par && porteurDe(par); if (h) lcEtat(this, h, "soin", { cible: a }); lcEtat(this, a, "pv"); }
     if (this.acteur && this.acteur.lcTemps && amt > 0) this.acteur.lcTempsRec += amt; // Le temps n'attend personne
     // Valkyrie du soleil et de la foudre : le porteur (ou son mnémesprit) soigne un autre allié → Bruine 2 tours.
@@ -2405,7 +2414,7 @@ export class Battle {
     // Épiphanie du Cygne noir (25 % pendant le tour de l'ennemi).
     const surCible = this.enc && d.ennemi ? d.ennemi : null;
     const epi = !this.bsEpiTous && this.tourEnnemiEnCours && (surCible ? surCible === this.tourEnnemiEnCours && surCible.epi > 0 : this.g.epiphanie > 0);
-    const vulnDot = ((surCible ? surCible.kafkaE1 > 0 : this.g.kafkaE1 > 0) ? 0.3 : 0) + (surCible && surCible.sampoDot ? surCible.sampoDot.v : 0) + (this.g.dotVuln > 0 ? this.g.dotVulnV || 0.3 : 0) + (this.g.vulnDotLc || 0) + (this.g.lcEnvout ? this.envoutement(d.cible) : 0) + (epi ? 0.25 : 0);
+    const vulnDot = ((surCible ? surCible.kafkaE1 > 0 : this.g.kafkaE1 > 0) ? 0.3 : 0) + (surCible && surCible.sampoDot ? surCible.sampoDot.v : 0) + (this.g.dotVuln > 0 ? this.g.dotVulnV || 0.3 : 0) + (this.g.vulnDotLc || 0) + (this.g.lcEnvout ? this.envoutement(surCible || d.cible) : 0) + (epi ? 0.25 : 0);
     const e1 = E(this.get("hysilens"), 1) ? PJ(this.get("hysilens"), "e1.valeur", 1.16) : 1; // Hysilens E1 : DoT des alliés ×1,16
     this.hit(src, base, d.elem, [[cible, 1, 0]], { kind: "dot", attack: false, dot: true, dmg_bonus: bonus, vuln_add: vulnDot, def_ign: d.ign ? d.ign(this, d) : 0, extra_mult: d.rupture ? 1 : e1, rupture: !!d.rupture });
     // Talent de Cygne noir : chaque instance de DoT a 65 % de chances d'ajouter 1 Arcane (à cette cible).
@@ -2794,6 +2803,7 @@ export class Battle {
 
   /** @returns {number|null} AV au moment de la victoire, ou null si le boss survit. */
   run(limit = 2000) {
+    COMBAT = this;
     let it = 0;
     let ci = 0; // points de contrôle de l'abandon (recherche seulement, voir poserAbandon)
     const traj = (DERNIERE_TRAJ = []);
@@ -3506,8 +3516,11 @@ function unit(name, elem, st, extra = {}) {
 }
 
 /** Énergie rendue par l'ultime : SPBase 5 (AvatarSkillConfig, AttackType Ultra), multipliée par la régénération d'énergie comme toute compétence. */
+/** Combat en cours : l'ultime choisit sa cible au moment où il part (energieUlt). */
+let COMBAT = null;
 const energieUlt = (a, v = 5) => {
   if (a.etSim) etatCapacite(a.etSim, a, "ult"); // l'ultime commence : états posés avant ses effets
+  if (COMBAT && COMBAT.enc && COMBAT.allies.includes(a)) COMBAT.enc.cibleUlt(a);
   return globalThis.SANS_RER_ULT ? v : v * (1 + (a.err || 0));
 };
 /** Énergie fixe (ModifySPNew, champs FixedAddValue / FixedAddMaxSPRatio) : la régénération d'énergie ne la change pas. AddValue et AddRatio, eux, passent par gain(). */
@@ -3551,6 +3564,7 @@ function fwd(s, a, pct) {
  * Puis +72 % DGT par cumul (3 max, 3 tours).
  */
 function tribbieFua(s, auteur = null) {
+  if (auteur && s.enc) s.enc.finCibleUlt(auteur);
   if (!s.has("tribbie")) return;
   const t = s.get("tribbie");
   if (auteur) {
@@ -4634,7 +4648,7 @@ function fxSuivi(s, fx, cible) {
 }
 function fxUlt(s, a, free = false) {
   if (a.stacks >= 6 || free) {
-    if (!free) a.stacks -= 6;
+    if (!free) { a.stacks -= 6; if (s.enc) s.enc.cibleUlt(a); }
     const atk = atkFx(a);
     const tgt = "boss";
     const casse = () => (s.enc ? !!(s.enc.slot("boss") || {}).broken : s.broken); // Ultramode_StanceBreakPreshow : efficacité de Rupture +100 % retirée dès que la cible est en Rupture
@@ -6515,7 +6529,7 @@ function bailuSoin(s, a, x, k, plat, f = 1) {
     x.max += x.bailuMax;
     x.buffs.bailuMax = s.tours(x, 2);
   } else if (T(a, 1) && montant > x.max - x.hp) x.buffs.bailuMax = s.tours(x, 2);
-  s.heal(x, montant);
+  s.heal(x, montant, a, (a.buffs.bailuE2 || 0) > 0 ? PJ(a, "e2.valeur", 0.15) : 0);
   s.cibler(a, [x], true);
 }
 function bailuUlt(s, a, free = false) {
@@ -6757,7 +6771,7 @@ KITS.hook = {
  */
 function natSoin(s, a, x, k, plat) {
   const bas = (x.hp - x.over) / x.max <= 0.3 ? 1 + PJ(a, "talent.valeur", nv(a, 0.5, "Talent")) : 1; // texte du jeu : +50 % de soin (55 % au niveau 12, E5)
-  s.heal(x, (a.max * k + plat) * bas * (1 + a.healB + (T(a, 2) ? PJ(a, "a4.valeur", 0.1) : 0)), a); // trace « Guérisseuse »
+  s.heal(x, (a.max * k + plat) * bas * (1 + a.healB + (T(a, 2) ? PJ(a, "a4.valeur", 0.1) : 0)), a, T(a, 2) ? PJ(a, "a4.valeur", 0.1) : 0); // trace « Guérisseuse »
   s.cibler(a, [x], true);
 }
 function natUlt(s, a, free = false) {
@@ -8965,7 +8979,7 @@ function huoSoin(s, a, x, k, plat) {
   const manque = Math.max(0, 1 - (x.hp - x.over) / x.max);
   const e4 = E(a, 4) ? PJ(a, "e4.valeur", 0.8) * manque : 0; // E4, texte du jeu : soins de la compétence et du talent jusqu'à +80 % selon les PV manquants de la cible (progression linéaire supposée)
   const e1 = a.renforce && E(a, 1) && a.divine > 0 ? PJ(a, "e1.soin", 0.2) : 0; // 1121701 : soins +20 % sous Intervention divine
-  s.heal(x, (a.max * k + plat) * (1 + a.healB + e4 + e1), a);
+  s.heal(x, (a.max * k + plat) * (1 + a.healB + e4 + e1), a, e4 + e1);
   if (E(a, 6)) x.buffs.huoE6 = s.tours(x, PJ(a, "e6.duree", 2));
   s.cibler(a, [x], true);
 }
@@ -9121,7 +9135,7 @@ KITS.yunli = {
  * tous 3 tours). Traces : ATQ +25 % de l'effet de Rupture (max 50 %), soins +10 % (max 20 %) ;
  * ATQ normale +10 énergie ; un allié perd des PV et quelqu'un est à ≤ 60 % → suivi gratuit (2 tours). */
 function lingSoins(s, l, k, plat) {
-  for (const x of s.equipe()) s.heal(x, (l.atk * k + plat) * (1 + l.healB + (T(l, 1) ? Math.min(0.2, 0.1 * l.brk) : 0)), l); // « Fumée écarlate »
+  for (const x of s.equipe()) s.heal(x, (l.atk * k + plat) * (1 + l.healB + (T(l, 1) ? Math.min(0.2, 0.1 * l.brk) : 0)), l, T(l, 1) ? Math.min(0.2, 0.1 * l.brk) : 0); // « Fumée écarlate »
   s.cibler(l, s.allies, true, false); // compétence et ultime de Lingsha : cible « AllEnemy » dans le jeu, le soin ne vise pas
 }
 /** Lingsha_Passive_Target : au hasard parmi les ennemis faibles au feu qui ont encore de la robustesse, sinon les faibles au feu, sinon tous. */
@@ -9137,7 +9151,7 @@ function fuyuanAttaque(s, l) {
   if (E(l, 6)) for (let i = 0; i < PJ(l, "e6.cumuls", 4); i++) s.hit(l, l.atk * PJ(l, "e6.mult", 0.5), "fire", [[fuyuanCible(s), 1, 5]], { kind: "fua", attack: false }); // texte du jeu : chaque instance réduit la robustesse de 5 (3 auparavant)
   lingSoins(s, l, PJ(l, "talent.valeur", nv(l, 0.12, "Talent")), PJ(l, "talent.valeur2", nv(l, 360, "Talent")));
   for (const x of s.allies) s.dissiper(x); // texte du jeu : Fuyuan dissipe 1 malus de tous les alliés
-  if (E(l, 4)) s.heal(plusBas(s), PJ(l, "e4.valeur", 0.4) * l.atk * (1 + l.healB + (T(l, 1) ? Math.min(0.2, 0.1 * l.brk) : 0)), l);
+  if (E(l, 4)) s.heal(plusBas(s), PJ(l, "e4.valeur", 0.4) * l.atk * (1 + l.healB + (T(l, 1) ? Math.min(0.2, 0.1 * l.brk) : 0)), l, T(l, 1) ? Math.min(0.2, 0.1 * l.brk) : 0);
 }
 function lingFuyuan(s, l, n) {
   if (!s.fuyuan) {
@@ -10111,7 +10125,7 @@ KITS.mydei = {
     const u = unit("mydei", "imag", st, { energy: 80, ecost: 160, charge: 0 });
     const tranches = !T(u, 3) ? 0 : Math.min(PJ(u, "a6.max", 40), Math.max(0, Math.floor((u.max - PJ(u, "a6.seuil", 4000)) / 100))); // trace « Tunique funeste »
     u.cr += PJ(u, "a6.valeur", 0.012) * tranches;
-    u.healB += PJ(u, "a6.valeur3", 0.0075) * tranches;
+    u.soinRecu = (u.soinRecu || 0) + PJ(u, "a6.valeur3", 0.0075) * tranches; // Avatar_Mydeimos_00_SkillTree03_Sub : HealTakenRatio
     if (E(u, 6)) mydeiCharge(s, u, PJ(u, "e6.charge", 100));
     return u;
   },
@@ -10368,7 +10382,7 @@ function hyaSoin(s, a, x, k, plat) {
   hyaVit(s, a);
   const bas = T(a, 1) && (x.hp - (x.over || 0)) / x.max <= 0.5 ? PJ(a, "a2.valeur", 0.25) : 0;
   const v = (a.max * k + plat) * (1 + a.healB + bas + (a.a6Soin || 0));
-  s.heal(x, v);
+  s.heal(x, v, a, bas + (a.a6Soin || 0));
   const od = s.get("hyacine"); // Cyrène, Ode au Ciel : +72 % du soin en plus dans le compte d'Ica
   s.g.soinsHya = (s.g.soinsHya || 0) + v * (1 + (od && od.odeCiel > 0 && cyVivante(s) ? cyV(s, 0.72) : 0));
   a.icaDgt = Math.min(PJ(a, "talent.cumuls", 3), (a.icaDgtT > 0 ? a.icaDgt || 0 : 0) + 1);
@@ -13104,9 +13118,9 @@ KITS.yaoguang = {
  * +15 % ; E6 PÉN +20 % en Apprentissage profond, +240 % de comidégâts. */
 function perleSoin(s, a, k, plat) {
   const amt = (a.df * k + plat) * (1 + a.healB + 0.2 * allegresse(s, a));
-  for (const x of s.equipe()) s.heal(x, amt);
+  for (const x of s.equipe()) s.heal(x, amt, a, 0.2 * allegresse(s, a));
   const bas = s.allies.filter((x) => x.alive).sort((x, y) => (x.hp - x.over) / x.max - (y.hp - y.over) / y.max)[0];
-  if (bas) s.heal(bas, amt);
+  if (bas) s.heal(bas, amt, a, 0.2 * allegresse(s, a));
   s.cibler(a, s.allies, true);
 }
 /**
@@ -14207,6 +14221,31 @@ const COMP_GRATUITE = new Set(["castorice", "mydei", "nocterna", "arlan"]);
  * n / c : poids de la normale / de la compétence ; base (BaseWeight = 100), pv, faible, voisins (cf. cibleAuto), pc (AddNP_Common_BPSkill :
  * 50 / 100 / 200 / 500 à 1 / 2 / 3 / 4 PC) ; min : seuil propre (Bronya, Jiaoqiu, Pela, Pionnier Allégresse).
  */
+const dotsDe = (s, e) => Object.values(s.dots).filter((d) => d.ennemi === e);
+const malusDe = (s, e) => Math.min(100, 20 * avecMalusDe(s, e, () => nbMalus(s))); // ModifierTypeNumber Debuff : 0 à 100 pour 0 à 5 malus
+const etatsCygne = (s, e) => { const l = dotsDe(s, e).filter((d) => !d.arc); return 15 * ["phys", "fire", "light", "wind"].filter((x) => l.some((d) => d.elem === x)).length; };
+/** Notes de cible propres à un personnage (GroupsMap de son ComplexSkillAI ou Global_FactorGroups), ajoutées aux poids de « _cibles ». */
+const PLUS_CIBLE = {
+  kafka: { comp: (s, e) => { const n = dotsDe(s, e).length; return n ? 0.5 * (100 + ((n - 1) * 1900) / 99) : 0; } }, // Add01_Common_BuffDOT : nombre d'états STAT_DOT
+  blackswan: { normale: etatsCygne, comp: etatsCygne }, // Saignement, Brûlure, Stupéfaction, Faille du vent : 15 chacun
+  topaz: { normale: (s, e) => (e === s.g.detteE ? 50 : 0), comp: (s, e) => (e === s.g.detteE ? 80 : 0) }, // MAvatar_Topaz_BETargetTag
+  hook: { comp: (s, e) => (dotsDe(s, e).some((d) => d.elem === "fire") ? 0 : 10) }, // Add10_Common_BuffBurn : 100 sans Brûlure, 0 avec
+  ratio: { comp: (s, e) => 0.6 * malusDe(s, e) + (s.g.folie > 0 && s.g.folieE === e ? 30 : 0) },
+  moze: { comp: (s, e) => 50 * (1 - e.hp / Math.max(1, e.max)) },
+  silverwolf: { normale: (s, e) => 0.4 * malusDe(s, e), comp: (s, e, u) => (u.renforce ? 0.9 * [0, 14, 18, 120, 160, 200][RANG_FORCE[e.d.rang] || 2] + 0.01 * noteUltPV(e) : 0) },
+  boothill: { comp: (s, e, u) => (e.tough > 0 && s.hasWeak(e, u.elem) ? 25 * [10, 20, 30, 40].filter((x) => e.tough <= x).length : 0) + ((u.poche || 0) >= 3 && (RANG_FORCE[e.d.rang] || 2) >= 3 ? 100 : 0) },
+};
+/** Ultra_Common_SingleAttack : note selon les PV de la cible (1 000 au plus, à 70 %). */
+const noteUltPV = (e) => { const f = e.max > 0 ? e.hp / e.max : 1; return f <= 0.2 ? 2500 * f : f <= 0.7 ? 500 + 1000 * (f - 0.2) : 1000 - (2500 * (f - 0.7)) / 3; };
+/** Cible de l'ultime en auto-combat (Skill03 de chaque Avatar_*_ComplexSkillAI) : u = Ultra_Common_SingleAttack ; les autres poids comme cibleAuto. */
+const CIBLE_ULT = {
+  archer: { fort: 2, u: 1 }, arlan: { voisins: 1, u: 0.3 }, aventurine: { u: 0.2, faible: 0.8, fort: 2 }, cipher: { fort: 20, u: 1 }, dhil: { voisins: 1, u: 0.1 },
+  danheng: { u: 0.3 }, ratio: { u: 1, fort: 3, plus: (s, e) => 3 * malusDe(s, e) }, hook: { u: 1 }, luka: { u: 1 }, seele: { u: 1 }, yanqing: { u: 1 }, yukong: { u: 1 },
+  feixiao: { fort: 20, u: 1, plus: (s, e, u) => (e.broken ? 500 : 0) + (s.hasWeak(e, u.elem) ? 500 : 0) }, march7p: { u: 1, fort: 1 }, rin: { fort: 20, u: 1 },
+  jingliu: { pv: 0.1, faible: 0.2, voisins: 0.7 }, blade: { pv: 0.1, faible: 0.2, voisins: 0.7 }, saber: { pv: 0.1, faible: 0.2, voisins: 0.7 }, sushang: { pv: 1 },
+  mydei: { pv: 0.1, faible: 0.2, voisins: 10, fort: 1 }, xueyi: { u: 1, fort: 1, plus: (s, e) => (e.broken ? 0 : 300) }, silverwolf: { plus: (s, e) => [0, 400, 600, 1000, 1600, 2000][RANG_FORCE[e.d.rang] || 2] },
+  moze: { u: 1, fort: 1, plus: (s, e, u) => (e === s.g.proieE ? 5000 : 0) + (s.hasWeak(e, u.elem) && !e.broken ? 25 : 0) },
+};
 const CHOIX_AUTO = {
   cyrene: { n: { base: 0.3, pv: 0.7 }, c: { base: 0.9, pc: 0.1 } },
   blackswan: { n: { base: 1 }, c: { base: 0.5, pc: 0.55 } }, // + 20 au plus (DebuffDefenceDownCount) : ne change pas le choix (97,5 < 100 à 1 PC)
@@ -14224,8 +14263,8 @@ const CHOIX_AUTO = {
   mcelation: { min: 2 },
   danheng: { n: { base: 0.4, pv: 0.2, faible: 0.4 }, c: { pv: 0.2, faible: 0.5, pc: 0.3 } },
   luka: { n: { base: 0.3, pv: 0.4, faible: 0.3 }, renf: (u) => u.soif >= 2, nR: { base: 0.2, plus: (s, e) => (dotSur(s, e, ["phys"]) ? 80 : 0) }, c: { pv: 0.2, faible: 0.5, pc: 0.3 } },
-  hook: { n: { base: 0.2, pv: 0.5, faible: 0.3 }, c: { pv: 0.2, faible: 0.6, pc: 0.2, plus: (s, e) => (dotSur(s, e, ["fire"]) ? 10 : 0) } },
-  gepard: { n: { base: 0.3, pv: 0.4, faible: 0.3 }, c: { pv: 0.25, faible: 0.45, pc: 0.3, plus: (s, e) => (e.gel > 0 ? 10 : 0) } },
+  hook: { n: { base: 0.2, pv: 0.5, faible: 0.3 }, c: { pv: 0.2, faible: 0.6, pc: 0.2, plus: PLUS_CIBLE.hook.comp } },
+  gepard: { n: { base: 0.3, pv: 0.4, faible: 0.3 }, c: { base: 0.1, pv: 0.25, faible: 0.45, pc: 0.3 } },
   seele: { n: { base: 0.2, pv: 0.5, faible: 0.3 }, c: { pv: 0.1, faible: 0.4, pc: 0.4, fixe: (s, u) => ((u.buffs.seeleVit || 0) > 0 ? 0 : 20) } },
   sushang: { n: { base: 0.2, pv: 0.5, faible: 0.3 }, c: { pv: 0.1, faible: 0.3, pc: 0.35, plus: (s, e) => (e.broken ? 40 : 12) } }, // AddNP_Sushang_BPSkill_Break : 30, ou 100 en Rupture (× 0,4)
   welt: { n: { base: 0.3, pv: 0.4, faible: 0.3 }, c: { base: 0.3, pv: 0.2, faible: 0.3, pc: 0.2, plus: (s) => 10 / Math.max(1, s.enc.vivants().length) } }, // part de l'ATQ × VIT du camp, prise égale entre les ennemis
@@ -14592,9 +14631,29 @@ class Rencontre {
     if (!t) return;
     const p = (t.comp && this.s.peutPC && this.s.peutPC() ? t.comp : null) || t.normale || t.comp;
     if (!p) return;
-    const { mieux } = this.noteCible(u, p);
+    const plus = (PLUS_CIBLE[u.name] || {})[p === t.comp ? "comp" : "normale"];
+    const { mieux } = this.noteCible(u, plus ? { ...p, plus } : p);
     if (mieux && this.chevBoss) this.cibleChev = mieux;
     if (mieux) this.cible = mieux;
+  }
+
+  /** L'ultime vise selon ses propres poids (CIBLE_ULT), puis l'équipe reprend sa cible (finCibleUlt). */
+  cibleUlt(u) {
+    const p = CIBLE_ULT[u.name];
+    if (!p || globalThis.SANS_CIBLE_AUTO || this.champ.some((x) => x.alive && x.duelNoir && dansDuel(x, u))) return;
+    const { mieux } = this.noteCible(u, p);
+    if (!mieux) return;
+    this.avantUlt = { u, cible: this.cible, chev: this.cibleChev };
+    this.cible = mieux;
+    if (this.chevBoss) this.cibleChev = mieux;
+  }
+  finCibleUlt(u) {
+    const a = this.avantUlt;
+    if (!a || a.u !== u) return;
+    this.avantUlt = null;
+    this.cible = a.cible && a.cible.alive ? a.cible : null;
+    this.cibleChev = a.chev && a.chev.alive ? a.chev : null;
+    if (!this.cible && this.s.acteur && this.s.allies.includes(this.s.acteur)) this.cibleAuto(this.s.acteur);
   }
 
   /** Meilleure cible et sa note pour des poids donnés (voir cibleAuto). */
@@ -14611,7 +14670,7 @@ class Rencontre {
       const f = e.max > 0 ? e.hp / e.max : 1;
       const pv = (f <= 0.2 ? 100 : 100 - (99 * (f - 0.2)) / 0.8) * [1, 1.25, 1.1, 0.9, 0.7, 0.5][rang];
       const note = (p.pv || 0) * pv + (p.faible || 0) * ((e.broken ? 50 : 0) + (u.elem && this.s.hasWeak(e, u.elem) && !robProtegee(e) ? 50 : 0))
-        + (p.voisins || 0) * (v[i - 1] && v[i + 1] ? 100 : 10) + (p.fort || 0) * 100 * rang + (u.name === "acheron" ? noteEtreinte(this.s, u, e, p) : 0) + (p.plus ? p.plus(this.s, e, u) : 0);
+        + (p.voisins || 0) * (v[i - 1] && v[i + 1] ? 100 : 10) + (p.fort || 0) * 100 * rang + (u.name === "acheron" ? noteEtreinte(this.s, u, e, p) : 0) + (p.u ? p.u * noteUltPV(e) : 0) + (p.plus ? p.plus(this.s, e, u) : 0);
       if (note > max) { max = note; mieux = e; }
     });
     return { mieux, max };
@@ -15397,6 +15456,7 @@ function malusCoup(s, e, x) {
 function installerRencontre(s, cfg) {
   const enc = new Rencontre(s, cfg);
   s.enc = enc;
+  COMBAT = s;
   s.buff = cfg.buff || cfg.buffOmbre || null;
   installerMalus(s);
   const def = (k, get, set) => Object.defineProperty(s, k, { get, set: set || (() => {}), configurable: true, enumerable: true });
