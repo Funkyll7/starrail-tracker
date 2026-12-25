@@ -1971,3 +1971,4 @@ h1, h2 { letter-spacing: -.02em; }
 /* Les portraits du jeu s'arrêtent net sur les côtés : ennemi sur toute la largeur, pour que la coupe tombe au bord de la carte */
 .mode-scene img { left: 0; right: auto; top: 0; width: 100%; height: auto; margin-top: -10%; }
 .mode-carte[data-mode="ombre"] .mode-scene img { margin-top: -20%; }
+.mode-scene[style*="belobog"] { background-size: auto 128%; background-position: 53% 80%; }

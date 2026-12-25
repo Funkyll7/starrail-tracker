@@ -119,7 +119,9 @@ export function rendreAccueil(ctx, vue) {
     };
     const carte = (x) => {
       const { m, s } = x;
-      const b = bilanMode(ctx, m, s), url = decor(x), boss = ((affiches[m.id] || {})[s && s.id] || [])[0];
+      const b = bilanMode(ctx, m, s), boss = ((affiches[m.id] || {})[s && s.id] || [])[0];
+      // Gepard, Cocolia, Bronya (Monster_1004…) : décor de Belobog fourni par le joueur, sans personnage au centre.
+      const url = m.id === "fiction" && boss && /^Monster_1004/.test(boss.image) ? "assets/img/decors/belobog.webp" : decor(x);
       return h("button", { type: "button", class: "mode-carte", dataset: { mode: m.id }, onclick: aller(m) },
         // Un seul ennemi par carte : l'illustration du Roi se suffit, et celles de la Fiction pure (un personnage au centre) sont cadrées sur leur bord droit, vide.
         h("span", { class: `mode-scene${/ChallengeThemeBg/.test(url || "") ? " mode-scene-decor" : ""}`, style: url ? `background-image:url("${url}")` : null },

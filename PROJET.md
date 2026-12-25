@@ -2548,6 +2548,8 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
   `assets/img/accueil-nuit.webp`, affichée par la feuille de style seulement avec cette palette.
   Cartes de l'accueil : logo officiel de chaque mode, un seul ennemi par carte. Les décors de la Fiction pure et de l'Arbitrage 12
   contenaient déjà un personnage ; l'Arbitrage montrait Sam (un Cavalier) au lieu du Roi.
+  Fiction pure : décor de Belobog fourni par le joueur (`assets/img/decors/belobog.webp`) pour Gepard, Cocolia et Bronya ;
+  pour les autres ennemis, bord droit (vide) de l'illustration de la saison.
   Ennemi sur toute la largeur de la carte : les portraits du jeu (188 × 256) s'arrêtent net sur les côtés, la coupe tombe au bord.
 - **2026-12-25** — barres de robustesse multiples relues dans `GlobalTaskListTemplate` (`StanceCountDown_*`) : une barre intermédiaire
   n'inflige que les DGT de Rupture, sans état ni retard. La règle de la 1.181.0 est juste ; l'écart de Phaénon (Chaos 1036) vient d'ailleurs.
