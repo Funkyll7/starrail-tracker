@@ -2535,6 +2535,14 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - **Écart ouvert : Chaos 1036, nœud supplémentaire, Phaénon 13 cycles (11-15) pour 7** (8 avec une seule barre de robustesse) : les 4 barres du Juge sont prouvées, l'ancienne erreur cachait donc un autre écart. Piste : DGT de Khaslana. Ne pas compenser par un facteur.
 - Fiches : 1 180 lignes non exactes restantes (979 ennemis, 154 personnages, 24 modes, 23 mécaniques).
 
+- **2026-12-25** — mesures avec Phaénon et Robin joués à la main (`MAIN=1 node tools/mesure/reels.mjs`, 100 combats, F = 1).
+  Seuls les nœuds où ils jouent changent : Ombre 30223 n1 3 744 → 3 793 (réel 3 816), Arbitrage III 7 → 6 cycles
+  (réel 6 ; 42 % → 58 % de victoires), Fiction 20284 n2 25 507 → 25 988 (réel 27 320).
+  * Chaos 1036, nœud supplémentaire, toujours ouvert : 10 cycles (p10-p90 9-13) pour 7 ; sur 300 combats le minimum est 8,
+    donc l'écart n'est pas de la chance. Auto : 15 (13-17).
+  * Écarté : attendre les bonus de Dimanche et / ou de Robin avant l'ultime de Phaénon (60 combats par réglage : 10 cycles
+    dans tous les cas, non codé). Corrosion : le code suit la règle déjà notée dans `corruption.json`, rien changé.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

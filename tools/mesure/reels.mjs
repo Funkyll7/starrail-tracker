@@ -7,6 +7,7 @@ import { definirGlobaux } from "../../assets/js/domain/sim/battle.js";
 import { globauxDuCompte, equipePourSim } from "../../assets/js/domain/sim/profils.js";
 import { simulerMoitie, moitiesDe } from "../../assets/js/domain/sim/modes.js";
 const c = lireCompte();
+if (process.env.MAIN) for (const k of ["phainon", "robin"]) if (c.personnages[k]) c.personnages[k].modeMain = true; // MAIN=1 : Phaénon et Robin joués à la main
 definirGlobaux(globauxDuCompte(c.personnages));
 const D = (f) => JSON.parse(readFileSync(R + "data/modes/" + f + ".json"));
 const DATA = { ennemis: D("ennemis"), capacites: D("capacites"), calage: { facteurDegats: 1, parMode: {} }, corruption: D("corruption"), boss: D("boss"), ia: D("ia") };
