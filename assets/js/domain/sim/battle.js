@@ -14167,7 +14167,7 @@ class Rencontre {
       e.atq *= 1 + vi.atq;
     }
     const CAP = this.cfg.capacites || {};
-    e.phases = Math.max(1, ...(e.d.competences || []).map((id) => Math.max(1, ...((CAP[id] && CAP[id].phases) || [1]))));
+    e.phases = e.d.barres || Math.max(1, ...(e.d.competences || []).map((id) => Math.max(1, ...((CAP[id] && CAP[id].phases) || [1]))));
     // Zandar : ses deux « phases » sont des formes (évolutive / argumentative) sur une seule barre de PV,
     // changées par le nombre d'unités générées et d'éliminations (zandarSuite), pas par les PV.
     const axiome = (e.d.competences || []).map((id) => CAP[id]).find((c) => c && c.nom === "Axiome Mythos");
@@ -14689,7 +14689,7 @@ class Rencontre {
     if (e.vorace && !e.etatVorace && (e.phase >= e.phases || e.vorace.regle.unique)) {
       // Premier coup fatal d'un ennemi corrompu : il revient avec des PV max ajustés.
       e.etatVorace = true;
-      e.maxVorace0 = e.maxOrig * (e.bossData && e.bossData.pvVorace ? e.bossData.pvVorace.v : estBoss(e) ? e.vorace.regle.pvBoss : e.vorace.regle.pv);
+      e.maxVorace0 = e.maxOrig * (e.bossData && e.bossData.pvVorace ? e.bossData.pvVorace.v : e.phases > 1 ? e.vorace.regle.pvBoss : e.vorace.regle.pv); // GlobalModifier_Common_Gluttony : MDF_HealHPRatio = 2e paramètre, 5e si MaxMonsterPhase > 1, quel que soit le rang
       e.max = e.maxVorace0;
       e.hp = e.max;
       e.transition = this.cleAction(); // LockTargetHP, puis retour à OnAfterBeingAttackedEnd / OnListenAfterAction : la fin de l'attaque est perdue
