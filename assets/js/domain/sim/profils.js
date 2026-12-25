@@ -517,6 +517,7 @@ export function statsPourSim(perso0, delta = {}, hypo = null, opts = {}) {
   st.renforce = perso.renforce !== false; // version renforcée du kit quand elle existe
   st.technique = perso.technique !== false; // technique lancée hors combat avant l'entrée en combat
   if (perso0.surcharge) { st.surcharge = perso0.surcharge; appliquerStats(st, perso0.surcharge); } // réglages du joueur (regles-joueur.js)
+  st.main = perso.modeMain === true; // joué à la main au lieu de l'auto-combat (Phaénon : phBossRompu)
   st.exEidolon = perso.exEidolon === true || opts.exEidolon === true; // eidolon d'affinité (Ex, jeu 4.7)
   // Niveaux de compétence (ATQ normale, compétence, ultime, talent, comicompétence, mnémesprit) ;
   // absents = niveau max (la simulation l'a toujours supposé).

@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser } from "../assets/js/domain/sim/modes.js";
-import { siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque } from "../assets/js/domain/sim/battle.js";
+import { siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phBossRompu, robinAttend } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
@@ -116,6 +116,23 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(o.join() === "tribbie,robin,hysilens,kafka,acheron", `Ordre des ultimes : ${o.join(" > ")}`);
   const s = (hp) => ({ enc: {}, has: () => false, allies: [{ alive: true, hp, over: 0, max: 100 }] });
   verif(ultSoinRetenu(s(51), { name: "gallagher" }) && !ultSoinRetenu(s(50), { name: "gallagher" }), "Gallagher : ultime gardé au-dessus de 50 % de PV");
+}
+{
+  // Phaénon à la main : la Calamité est retenue quand l'ennemi principal (et lui seul) est en Rupture ; jamais en auto-combat.
+  const boss = { d: { rang: "LittleBoss" }, max: 10, broken: true }, sbire = { d: { rang: "MinionLv2" }, max: 99, broken: false };
+  const s = { enc: { vivants: () => [sbire, boss] } };
+  verif(phBossRompu(s, { main: true }) === boss, "Phaénon à la main : boss en Rupture reconnu");
+  verif(phBossRompu(s, {}) === null, "Phaénon en auto-combat : Calamité permise sur un boss en Rupture");
+  boss.broken = false; sbire.broken = true;
+  verif(phBossRompu(s, { main: true }) === null, "Phaénon à la main : un sbire en Rupture ne retient pas la Calamité");
+}
+{
+  // Robin à la main : l'ultime attend que chaque autre allié ait joué ; un allié en Retrait n'est pas attendu.
+  const rob = { name: "robin", alive: true, main: true, av: 50 }, x = { alive: true, av: 10, aJoue: true }, y = { alive: true, av: 90 };
+  const s = { enc: {}, allies: [rob, x, y], extra: [], enUlts: true };
+  verif(robinAttend(s, rob) === true, "Robin à la main : attend le dernier allié");
+  y.aJoue = true; verif(robinAttend(s, rob) === false, "Robin à la main : ultime une fois que tous ont joué");
+  y.aJoue = false; y.parti = true; verif(robinAttend(s, rob) === false, "Robin à la main : allié en Retrait non attendu");
 }
 {
   // Arbitrage : 6 cycles écoulés permis → 300 + 6 × 100 = 900 AV.

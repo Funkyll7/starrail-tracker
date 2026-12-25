@@ -2553,7 +2553,15 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
   - Chevalier d'argent : équipe réelle du nœud 3 = Hysilens / Kafka / Ruan Mei / Dan Heng • PT (2 709 pts, ≈ 1 290 AV) ; modèle 1.110.0 : 3 440 (≈ 560 AV). Journal : la Rupture fait chuter le boss très vite (36 % → 0 en 67 AV) ; vérifier la vulnérabilité en Rupture (+100 % ?), les PV de la phase 2, les DoT sur les statues, la défense de la Protection.
   - Chevalier d'argent, mesures du 2026-12-17 : jamais cassé + sans Frénésie = 2 740 pts (≈ 1 267 AV, réel 2 709) ; simulation normale 3 440-3 470 (2 Ruptures à 231 et 533 AV). Robustesse retirée au Chevalier (une run) : Draco de Dan Heng • PT (suivi, 20 en zone) 570, ultime Hysilens 330, ultime DH•PT 270, basique DH•PT 225, compétence Hysilens 225 ; Kafka 0, Ruan Mei 45 (statue). Le joueur : « Kafka et Ruan Mei ne peuvent pas endommager sa barre donc c'est long ». Pistes : fréquence réelle du Draco / robustesse de ses coups, Protection (ClearWeakness / MuteBreak tant que 5 ennemis vivent) et statues qui meurent trop vite (la 1re Lance meurt à 55 AV après sa Rupture), Frénésie en ×10 (testée seule : sans effet tant que les Ruptures restent), robustesse (810 + StanceModifyValue) / 3 = 300 (extracteur à corriger pour 478 monstres, à valider), Braises destructrices (MazeBuff 3110018 : Rupture d'un ennemi à Protection inébranlable → dissipe les contrôles et active l'ultime de tous les alliés ; DGT de compétence subis +25 %, comidégâts +15 %).
 
-### Idée pour plus tard : réglage « joueur expérimenté » (2026-12-16)
+### Réglage « Façon de jouer » : auto-combat ou à la main (2026-12-25, demandé par le joueur)
+Sur la fiche de Phaénon et de Robin (`modeMain`, auto par défaut). Phaénon à la main : pas de Calamité tant que l'ennemi principal est en Rupture. Robin à la main : ultime gardé jusqu'à ce que chaque autre allié ait joué une fois.
+60 combats, F = 1, médiane (p10-p90), auto → Phaénon seul → Robin seul → les deux :
+- Chaos 1036, nœud supplémentaire (réel 7 cycles) : 15 (13-17) → 12 (10-14) → 13 (12-15) → 10 (9-13) ;
+- Ombre 30213, première moitié (réel 3 816) : 3 744 → 3 744 → 3 793 → 3 793 (3 792-3 811) ;
+- Arbitrage III (réel 6 cycles) : 7 → 7 → 6 → 6 (45 % de victoires en auto, 55 % avec Robin).
+Reste ouvert : 10 cycles pour 7 au Chaos 1036 ; attendre les bonus de Sunday et de Robin avant l'ultime de Phaénon n'est pas codé.
+
+### Idée d'origine : réglage « joueur expérimenté » (2026-12-16)
 Le joueur l'approuve pour plus tard, sans le faire maintenant. Il s'agit d'appliquer les réflexes d'un joueur qui reprend la main, à comparer avec l'auto-combat :
 - l'ultime de Robin est gardé jusqu'à ce que tous les autres aient joué, puis tous rejouent (avance 100 %) ;
 - pas de Calamité de Khaslana quand un ennemi est en Rupture ;

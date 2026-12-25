@@ -1872,5 +1872,10 @@
  "Intrication 1 tour. +1 cumul par coup reçu, 5 max. DGT = 0,6 × base × coefficient de robustesse × cumuls, au début du tour de la cible.": "Entanglement for 1 turn. +1 stack per hit taken, 5 max. DMG = 0.6 × base × Toughness coefficient × stacks, at the start of the target's turn.",
  "Arbitrage d'anomalie « {0} » : Cavalier ({1}) (niveau {2}) vague {3}": "Anomaly Arbitration \"{0}\": Knight ({1}) (Lv. {2}) wave {3}",
  "Arbitrage d'anomalie « {0} » : Cavalier ({1}) (niveau {2}) vague {3}.": "Anomaly Arbitration \"{0}\": Knight ({1}) (Lv. {2}) wave {3}.",
- "Étoile prismatique en jeu": "Prismatic Star in game"
+ "Étoile prismatique en jeu": "Prismatic Star in game",
+ "Façon de jouer": "Play style",
+ "Auto-combat": "Auto-battle",
+ "À la main": "Manual",
+ "À la main : quand le boss est en Rupture, Khaslana garde l'attaque normale au lieu de Calamité, qui ferait agir les ennemis tout de suite et relèverait le boss plus tôt.": "Manual: while the boss is Weakness Broken, Khaslana sticks to the Basic ATK instead of Calamity, which would make enemies act at once and let the boss recover sooner.",
+ "À la main : Robin garde son ultime jusqu'à ce que chaque autre allié ait joué une fois, puis les fait tous rejouer.": "Manual: Robin holds her Ultimate until every other ally has acted once, then makes them all act again."
 }

@@ -2999,6 +2999,7 @@ export class Battle {
     if (u.decomp) decompMoins(u);
     if (this.enc && (u.lastSkill || u.lastBasic)) actionAlliee(this, u, u.lastSkill ? "skill" : "basic");
     if (this.enc) finTourAllie(this, u);
+    u.aJoue = true; // lu par robinAttend (Robin à la main)
     if (u.lastSkill || u.lastBasic) ellenAllie(this, u);
     this.acteur = null;
     if (this.dhilExFile > 0) dhilExSuivi(this, u);
@@ -3453,7 +3454,7 @@ function unit(name, elem, st, extra = {}) {
   const lvComp = st.niveauxComp && Object.keys(st.niveauxComp).length ? { ...st.niveauxComp } : null; // niveaux de compétence réglés
   const bhp = Number.isFinite(st.bhp) ? st.bhp : v.hp * 0.45;
   const bdef = Number.isFinite(st.bdef) ? st.bdef : v.df * 0.45;
-  return new U({ name, elem, ...v, cr, hp0: v.hp, batk, bhp, bdef, healB, sacerdos, fleur, vitBase, scaleAtk, eid, idJeu, niv, lvComp, aggro, renforce, ex, traces, surcharge: st.surcharge || null, ...extra });
+  return new U({ name, elem, ...v, cr, hp0: v.hp, batk, bhp, bdef, healB, sacerdos, fleur, vitBase, scaleAtk, eid, idJeu, niv, lvComp, aggro, renforce, ex, main: st.main === true, traces, surcharge: st.surcharge || null, ...extra });
 }
 
 /** Énergie rendue par l'ultime : SPBase 5 (AvatarSkillConfig, AttackType Ultra), multipliée par la régénération d'énergie comme toute compétence. */
@@ -4489,9 +4490,12 @@ function nocturne(s, a, actif) {
  * Auto-combat, Ultra_Robin_CheckTopAction : pas d'ultime quand Robin est elle-même la prochaine à jouer (« TargetIsActor » = le lanceur,
  * comme dans Ultra_Tingyun_RemoveSelf et Add_Jade_SelfSource) : elle joue d'abord, puis lance son ultime, qui avance les autres.
  */
-function robinAttend(s, a) {
+export function robinAttend(s, a) {
   if (!s.enc || globalThis.SANSROB) return false;
   if (s.acteur === a && !s.enUlts) return true; // début de son propre tour
+  // Robin jouée à la main (réglage de la fiche, décrit par le joueur le 2026-12-25) : l'ultime attend que chaque autre allié ait joué une fois
+  // depuis le précédent, puis les ramène tous en avant. Un allié absent (Retrait) ou à terre n'est pas attendu.
+  if (a.main) return s.allies.some((x) => x !== a && !x.mem && x.alive && !x.parti && !x.aJoue);
   for (const x of [...s.allies, ...(s.extra || [])]) if (x !== a && x.alive && !x.parti && x.av < a.av) return false;
   return true;
 }
@@ -4499,6 +4503,7 @@ function robinUlt(s, a, free = false) {
   if (free || (a.energy >= a.ecost && !robinAttend(s, a))) {
     if (a.lcNoct) nocturne(s, a, true);
     if (!free) a.energy = energieUlt(a);
+    for (const x of s.allies) x.aJoue = false; // nouveau tour de table pour Robin à la main
     s.g.conc = 1;
     // ultime de Robin : cible « Caster » dans le jeu (Avatar_Robin_00_Config), il ne vise pas les alliés
     s.g.robinE6 = 8; // E6 : 8 déclenchements renforcés par ultime
@@ -6125,6 +6130,7 @@ function phUlt(s, a, free = false) {
   a.cd += a.cdOde;
   if (a.flammes >= 12) a.flammes -= 12;
   a.khaslana = true;
+  a.aJoue = true; // la transformation compte comme son action (Robin à la main)
   // MAvatar_Phainon_00_Ultra (OnStack) : transformé pendant le tour d'un allié, les effets positifs de cet allié durent 1 tour de plus.
   const hote = a.ultHorsTour && s.dernierTour;
   if (hote && hote !== a && hote.alive) {
@@ -6214,14 +6220,25 @@ function phCalcinContre(s, a) {
   for (let i = 0; i < 4; i++) s.hit(a, a.atk * PJ(a, "comp-calamite.mult2", nv(a, 0.3, "BPSkill")) * k, "phys", [[s.enc ? s.choice(s.enc.vivants()) || "boss" : cibleAlea(s), 1, 5]], { kind: "skill", attack: false });
   s.g.calcin = 0;
 }
+/**
+ * Phaénon joué à la main (réglage de la fiche, demandé par le joueur le 2026-12-25) : tant que l'ennemi principal est en Rupture, pas de Calamité.
+ * Elle ferait agir tous les ennemis tout de suite, donc sortirait le boss de sa Rupture ; le joueur frappe à l'ATQ normale renforcée.
+ * Rend l'ennemi principal (rang le plus haut, puis PV max) s'il est en Rupture, sinon null. L'auto-combat ne passe jamais par ici.
+ */
+export function phBossRompu(s, a) {
+  if (!a.main || !s.enc) return null;
+  const p = s.enc.vivants().filter((e) => !e.inselectable).sort((x, y) => (RANG_FORCE[y.d.rang] || 2) - (RANG_FORCE[x.d.rang] || 2) || y.max - x.max)[0];
+  return p && p.broken ? p : null;
+}
 function khaslanaTour(s, a) {
   a.toursKh += 1;
+  let rompu = null;
   if (a.feuEternel) s.lose(a, a.hp * 0.15, true); // Feu éternel : 15 % des PV actuels au début du tour supplémentaire
   if (s.g.calcin > 0) phCalcinContre(s, a);
   if (a.toursKh >= 8) return phFin(s, a, 0);
   if (a.fleaux >= 4) {
     phCompetence(s, a, () => phFondation(s, a)); // Fondation : Jugement de la mort stellaire
-  } else if (a.hp >= 0.1 * a.max) {
+  } else if (!(rompu = phBossRompu(s, a)) && a.hp >= 0.1 * a.max) {
     // IA d'auto-combat du jeu (Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar/Avatar_Phainon_00_ComplexSkillAI) :
     // Fondation (Skill22) +1000 dès 4 Fléaux (Skill22_Energy ≥ 3,5) ; Calamité (Skill21) +100 à 3 ennemis ou plus,
     // à égalité avec l'ATQ renforcée (Skill11) sinon, et quasi exclue sous 10 % de PV. À égalité, l'auto-combat
@@ -6258,6 +6275,7 @@ function khaslanaTour(s, a) {
     if (a.khaslana) phCalcinContre(s, a);
   } else {
     a.fleaux += 2;
+    if (rompu) s.enc.cible = rompu;
     const m = PJ(a, "atq-renforcee.mult", nv(a, 2.5, "Normal"));
     const m2 = PJ(a, "atq-renforcee.mult2", nv(a, 0.75, "Normal"));
     s.hit(a, a.atk * m, "phys", [["boss", 1, 30], ["L", m2 / m, 20], ["R", m2 / m, 20]], { kind: "basic" }); // robustesse 30 / 20 (AvatarSkillConfig 140808 ShowStanceList [90,0,60])
