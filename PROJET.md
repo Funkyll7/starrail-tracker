@@ -2558,6 +2558,15 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
   cartes de l'accueil, réglage « Façon de jouer », technique d'Aventurine, Yabuli, Vestiges du rire. Écart ouvert : Chaos 1036,
   nœud supplémentaire, Phaénon et Robin à la main : 10 cycles (9-13) pour 7.
 
+- **2026-12-25** — après la 1.182.0 (branche) : un ennemi corrompu (Corrosion de la Voracité) revient à la **fin** de l'attaque qui l'abat
+  (`GlobalModifier_Common_Gluttony` : LockTargetHP, puis retour à OnAfterBeingAttackedEnd / OnListenAfterAction) ; les coups restants sont perdus.
+  Mesures (F = 1) : Chaos 1036, nœud supplémentaire 10 → 11 cycles (10-14, minimum 8 sur 300) pour 7 ; Arbitrage II 5 → 6 (93 → 85 % de victoires) pour 5 ; le reste inchangé.
+  Relu et conforme pour le Juge de l'Oubli : 4 barres de 120 (wiki, Toughness/Data), taux de 1,44 (MaxMonsterPhase > 1), Jugement accéléré
+  (seulement à la vraie Rupture), −60 par Phasianus. Sans effet sur l'écart : seuil d'ennemis de la Calamité (1 à 9), coup sur bouclier traversant les barres.
+  Nombre de phases comparé au `MaxMonsterPhase` du jeu sur 688 ennemis : juste (les membres du Destructeur et de l'Anti-créateur suivent leur boss).
+  Les 7 cycles réels ne sont plus dans l'export du compte (ni équipement de l'époque, ni vidéo) : à rejuger avec l'Immortel crépusculaire (3 barres).
+  Garde-fou : refuse Chaos 1036 et Fiction 20284 nœud 1 ; doute sur Chaos 1037 étage 12, Ombre 30223 n2, 30224 n2, Arbitrage II, Fiction 20284 n2.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

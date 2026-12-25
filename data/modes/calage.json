@@ -553,6 +553,11 @@
    "date": "2026-12-25",
    "mode": "tous",
    "constat": "1.182.0, F = 1, 100 combats par nœud réel, Phaénon et Robin à la main : Chaos 1037 1/1 (88 %), 4/4 (92 %), 4/6 (87 %) ; Ombre 3 793/3 816, 3 555/3 700, 3 756/3 752, 2 962/2 849 ; Arbitrage 11 I 1/2 (78 % de victoires), II 5/5 (93 %), III 6/6 (58 %) ; Fiction 40 000 ×2, 27 895/29 680, 25 988/27 320. Chaos 1036, nœud supplémentaire : 10 (9-13) pour 7, minimum 8 sur 300 combats."
+  },
+  {
+   "date": "2026-12-25",
+   "mode": "tous",
+   "constat": "Après la 1.182.0 : retour des ennemis corrompus à la fin de l'attaque. F = 1 : Chaos 1036, nœud supplémentaire, 300 combats : 11 (10-14) pour 7 ; Arbitrage II 6 (5-7), 85 % de victoires, pour 5 ; autres nœuds réels inchangés."
   }
  ],
  "runsReelles": [

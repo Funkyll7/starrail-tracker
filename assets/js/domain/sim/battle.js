@@ -14506,6 +14506,7 @@ class Rencontre {
       e.hp = Math.min(e.hp, e.max);
       if (e.hp <= 0 && (reg.repetees || reg.unique) && e.max > reg.seuil * e.maxVorace0) {
         e.hp = e.max;
+        e.transition = this.cleAction(); // LockTargetHP, puis retour à OnAfterBeingAttackedEnd / OnListenAfterAction : la fin de l'attaque est perdue
         if (e.glut && e.glut.instant) e.glut.instant.av = 0;
         this.s.say(`${e.nom} : la Voracité le relève (PV max ${Math.round(e.max)})`);
       }
@@ -14691,6 +14692,7 @@ class Rencontre {
       e.maxVorace0 = e.maxOrig * (e.bossData && e.bossData.pvVorace ? e.bossData.pvVorace.v : estBoss(e) ? e.vorace.regle.pvBoss : e.vorace.regle.pv);
       e.max = e.maxVorace0;
       e.hp = e.max;
+      e.transition = this.cleAction(); // LockTargetHP, puis retour à OnAfterBeingAttackedEnd / OnListenAfterAction : la fin de l'attaque est perdue
       this.s.say(`${e.nom} : Corrosion de la Voracité niv. ${e.vorace.niveau} (PV ${Math.round(e.max)})`);
       return;
     }

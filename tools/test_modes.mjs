@@ -458,4 +458,26 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(/invoque Écho des rêves passés[^]*Marche dans la lumière/.test(seul(cleDe(3025016))), "Septimus : Échos et bouclier d'équipe");
   verif(cap["403202402"].corr && cap["403202402"].corr[0] === 0.6, "Rituel partagé : 60 % des PV perdus en Corrosion");
 }
+{
+  // Corrosion de la Voracité : retour à la fin de l'attaque (OnAfterBeingAttackedEnd), les coups restants sont perdus.
+  const cle = Object.keys(DATA.ennemis).find((k) => k.startsWith("4063010@95."));
+  let action = "a1";
+  const enc = Object.assign(Object.create(Rencontre.prototype), {
+    champ: [], file: [], cfg: DATA, mode: "chaos", iVague: 0,
+    s: { t: 0, say() {}, dots: {}, elation: [], allies: [], cibles: () => [], has: () => false, get: () => null },
+  });
+  enc.s.enc = enc;
+  enc.cleAction = () => action;
+  enc.file.push(enc.creer({ d: DATA.ennemis[cle], cle }));
+  enc.remplir(true);
+  const e = enc.champ[0];
+  e.vorace = { niveau: 3, regle: D("corruption").regles.niveaux["3"] };
+  enc.blesser(e, e.hp + 1);
+  verif(e.etatVorace && Math.abs(e.max / e.maxOrig - 0.8) < 1e-9 && e.hp === e.max, "Corrosion niv. 3 : retour à 80 % des PV pour un élite");
+  enc.blesser(e, 1000);
+  verif(e.hp === e.max, "Corrosion : la fin de l'attaque qui l'a abattu est perdue");
+  action = "a2";
+  enc.blesser(e, 1000);
+  verif(Math.abs(e.max - e.hp - 1000) < 1e-3, "Corrosion : l'attaque suivante compte");
+}
 if (ko) process.exit(1);
