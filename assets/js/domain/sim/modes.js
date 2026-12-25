@@ -262,7 +262,8 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
     points: { p10: q(pts, 0.1), med: q(pts, 0.5), p90: q(pts, 0.9) },
     ko: q(tri("ko"), 0.5),
     progres: { p10: q(pro, 0.1), med: q(pro, 0.5), p90: q(pro, 0.9) },
-    av: { moy: avs.reduce((t, x) => t + x, 0) / Math.max(1, avs.length), limite }, traj,
+    // juste : un combat perdu compte toute la limite (sinon une équipe qui meurt vite « gagnait du temps »).
+    av: { moy: avs.reduce((t, x) => t + x, 0) / Math.max(1, avs.length), juste: res.reduce((t, x) => t + (x.vaincu ? x.av : limite), 0) / n, limite }, traj,
     bruts: res,
   };
 }
@@ -311,7 +312,7 @@ export function noteMoitie(mode, r) {
   // Victoire : 1 000 + AV épargnée (moyenne, plus fine que les cycles entiers) ; sinon l'avancée.
   // Chaque perso à terre (médiane) coûte 2 cycles d'AV : l'étoile « personne à terre » compte plus qu'un peu de
   // vitesse ; la note reste au-dessus de 1 000 (victoire).
-  if (r.victoire >= 0.5) return 1000 + Math.max(1, (r.av ? r.av.limite - r.av.moy : (r.cyclesMax + 1 - r.cycles.med) * 100) - KO_PENALITE_AV * (r.ko || 0));
+  if (r.victoire >= 0.5) return 1000 + Math.max(1, (r.av ? r.av.limite - (r.av.juste ?? r.av.moy) : (r.cyclesMax + 1 - r.cycles.med) * 100) - KO_PENALITE_AV * (r.ko || 0));
   return r.victoire * 500 + r.progres.med * 500;
 }
 
@@ -684,6 +685,7 @@ export function combinerEquipesMode(args, candidats, { absents = false } = {}) {
   const objectifs = objectifsEtage(args.mode, parties);
   const cyclesMax = parties[0].niv.cycles || 0;
   const E = 1e9; // une étoile vaut plus que tout le reste
+  const enTemps = args.mode !== "fiction" && args.mode !== "ombre";
   const nMax = parties.length > 2 ? 60 : 100; // 3 nœuds : 60³ combinaisons au plus
   const tries = candidats.map((l) => diversifier((l || []).slice().sort((a, b) => valeur(args.mode, b.note) - valeur(args.mode, a.note)), nMax));
   const maxReste = new Array(parties.length + 1).fill(0);
@@ -697,7 +699,9 @@ export function combinerEquipesMode(args, candidats, { absents = false } = {}) {
     if (k === parties.length) {
       const absent = acc.some((c) => c === ABSENT);
       const et = absent ? 0 : nbEtoiles(etoilesDe(objectifs, acc.map((c) => c.est || null), cyclesMax));
-      const s = score0 + et * E + bonusGagnes(acc);
+      // Chances de gagner tout l'étage : trois étoiles obtenues une fois sur deux ne valent pas trois étoiles sûres.
+      const chance = enTemps && !absent ? acc.reduce((t, c) => t * (c.est ? c.est.victoire : 1), 1) : 1;
+      const s = score0 + et * chance * E + bonusGagnes(acc);
       if (!best || s > best.score) best = { score: s, etoiles: et, note: acc.reduce((t, c) => t + c.note, 0), equipes: acc.slice() };
       return;
     }
@@ -822,10 +826,17 @@ export function finirMode(args, equipesTrouvees, choix = []) {
  * Rejoue l'équipe retenue d'un nœud : n combats (graines deb, deb + 1…), mêmes équipements et même bénédiction que le résultat final.
  * Rend un combat par entrée : { victoire: 0 | 1, cycles, points, ko }.
  */
-export function rejouerNoeud(args, { k, equipe, deb = 0, n = 10 }) {
+/** Personnages que le joueur mène autrement que l'auto-combat (battle.js : phBossRompu, robinAttend). */
+const KITS_MAIN = new Set(["phainon", "robin"]);
+export const seJoueALaMain = (p, id) => !!p && KITS_MAIN.has(p.kit || id);
+
+/** Rejoue une équipe retenue. `main` : Phaénon et Robin joués à la main au lieu de l'auto-combat (essai séparé). */
+export function rejouerNoeud(args, { k, equipe, deb = 0, n = 10, main = false }) {
   const p = moitiesDe(args.mode, args.saison, args.niv, args.difficulte)[k];
+  const persos = { ...args.personnages };
+  for (const id of equipe.membres) if (seJoueALaMain(persos[id], id)) persos[id] = { ...persos[id], modeMain: main };
   const hypos = Object.fromEntries(Object.entries(equipe.equipements || {}).map(([id, x]) => [id, x.hypo]).filter(([, x]) => x));
-  const { team } = equipePourSim(equipe.membres, args.personnages, {}, hypos);
+  const { team } = equipePourSim(equipe.membres, persos, {}, hypos);
   const niv = { ...p.niv };
   if (niv.fever && equipe.buffPF) niv.fever = { ...niv.fever, buff: equipe.buffPF };
   if (niv.buffsRoi && equipe.buffRoi) niv.roiChoisi = equipe.buffRoi;
@@ -906,7 +917,7 @@ function appliquerLevier(p, lev, delta) {
  * plus (étoiles, puis cycles gagnés / points). Jusqu’à 10 pas, arrêt au maximum d'étoiles ou sans progrès.
  * Leviers : niveau 80 (perso et cône), traces majeures, niveaux de compétence, +5 jets d'une sous-stat.
  */
-export function ameliorerEtage(args, fini, { n = 8, pasMax = 10 } = {}) {
+export function ameliorerEtage(args, fini, { n = 8, pasMax = 10, duree = Infinity } = {}) {
   const { mode, DATA } = args;
   const parties = moitiesDe(mode, args.saison, args.niv, args.difficulte);
   const objectifs = objectifsEtage(mode, parties);
@@ -940,7 +951,8 @@ export function ameliorerEtage(args, fini, { n = 8, pasMax = 10 } = {}) {
   const depart = mesure(ests);
   const etapes = [];
   let cour = depart;
-  for (let pas = 0; pas < pasMax && cour.et < nMax; pas++) {
+  const fin = t0 + duree; // la recherche rapide ne doit pas attendre des minutes ici
+  for (let pas = 0; pas < pasMax && cour.et < nMax && Date.now() < fin; pas++) {
     // Deux temps : tous les leviers en 2 combats (tri), puis les 6 meilleurs en n combats (décision).
     const essais = [];
     fini.equipes.forEach((e, k) => {
@@ -949,6 +961,7 @@ export function ameliorerEtage(args, fini, { n = 8, pasMax = 10 } = {}) {
         if (!p) continue;
         for (const lev of leviersPerso(p)) {
           const cle = `${id}|${lev.type}|${lev.stat || ""}`;
+          if (Date.now() >= fin) continue;
           if ((usage[cle] || 0) >= (lev.type === "stat" ? PAS_MAX_PAR_STAT : 1)) continue;
           const a = appliquerLevier(p, lev, deltas[id] || {});
           const est = evalNoeud(k, { ...persos, [id]: a.p }, { ...deltas, [id]: a.delta }, 2);

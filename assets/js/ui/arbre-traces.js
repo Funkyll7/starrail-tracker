@@ -192,7 +192,7 @@ export function chargerEx() {
  * visage. Toucher l'éclat k règle le rang (re-toucher le rang actuel le retire). Les persos qui ont
  * un eidolon d'affinité (Ex) ont un 7e éclat qui se coche à part.
  */
-export function eclatsEidolons({ p, id, perso, g, apres, vrais, ex }) {
+export function eclatsEidolons({ p, id, perso, g, apres, vrais, ex, surEx = null }) {
   const r = p.eidolon ?? 0;
   const portrait = urlJeu(`image/character_portrait/${id}.png`);
   const eids = (perso && perso.eidolons) || [];
@@ -212,6 +212,6 @@ export function eclatsEidolons({ p, id, perso, g, apres, vrais, ex }) {
       clic: () => { p.eidolon = k <= r ? k - 1 : k; apres(); } });
   });
   if (ex) liste.push(eclat({ cle: "ex", on: p.exEidolon === true, titre: `Eidolon d'affinité — ${ex.nom}`, num: "Ex", nom: ex.nom, pos: "50% 18%", cls: "ex",
-    clic: () => { p.exEidolon = !(p.exEidolon === true); apres(); } }));
+    clic: () => { p.exEidolon = !(p.exEidolon === true); p.exMaj = new Date().toISOString(); if (surEx) surEx(); apres(); } }));
   return h("div", { class: `eclats${ex ? " avec-ex" : ""}`, role: "group", "aria-label": "Rang d'eidolon" }, liste);
 }

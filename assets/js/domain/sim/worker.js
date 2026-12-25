@@ -43,7 +43,7 @@ self.onmessage = (e) => {
       res = finirMode({ ...data, onProgress: () => {} }, data.trouvees, data.choix || []);
       // Étoiles manquantes : chemin d'améliorations avec les persos du compte (niveaux, traces, compétences, reliques).
       if (res.etoiles && res.etoiles.some((x) => !x)) {
-        try { res.ameliorations = ameliorerEtage(data, res, data.profondeur === "approfondie" ? { n: 8, pasMax: 10 } : { n: 4, pasMax: 6 }); } catch (err) { res.ameliorations = { erreur: String(err && err.message) }; }
+        try { res.ameliorations = ameliorerEtage(data, res, data.profondeur === "approfondie" ? { n: 8, pasMax: 10, duree: 90000 } : { n: 4, pasMax: 6, duree: 12000 }); } catch (err) { res.ameliorations = { erreur: String(err && err.message) }; }
       }
       delete res.hypos;
     } else if (type === "mode-donnees") {

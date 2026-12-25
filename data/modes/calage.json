@@ -558,6 +558,11 @@
    "date": "2026-12-25",
    "mode": "tous",
    "constat": "Après la 1.182.0 : retour des ennemis corrompus à la fin de l'attaque. F = 1 : Chaos 1036, nœud supplémentaire, 300 combats : 11 (10-14) pour 7 ; Arbitrage II 6 (5-7), 85 % de victoires, pour 5 ; autres nœuds réels inchangés."
+  },
+  {
+   "date": "2026-12-25",
+   "mode": "tous",
+   "constat": "1.183.0 : recherche d'équipes. Un combat perdu compte toute la limite, et la coupure du croisement ne juge plus perdante une équipe lente. Chaos 1037 stellaire de zéro : 85 à 93 % de victoires (38 à 62 % avant). Les records avec Phaénon restent à comparer avec l'essai « à la main ». Chaos 1036 (7 cycles) : le joueur n'a plus de trace du combat, référence non vérifiable."
   }
  ],
  "runsReelles": [

@@ -95,6 +95,19 @@ ok("fusion : la modif la plus récente gagne, entité par entité", () => {
   assert.equal(f.runs.length, 1);
 });
 
+ok("fusion : l'eidolon Ex coché à la main survit à un import plus récent venu d'un autre appareil", () => {
+  const vide = { equipes: [], runs: [], joueur: {}, palier: {} };
+  const coche = { ...vide, personnages: { x: { id: "x", eidolon: 0, exEidolon: true, exMaj: "2026-12-24", maj: "2026-12-24" } } };
+  const importe = { ...vide, personnages: { x: { id: "x", eidolon: 1, maj: "2026-12-25" } }, jeuLu: { chaos: { extra: 1 } } };
+  for (const f of [fusionner(coche, importe), fusionner(importe, coche)]) {
+    assert.equal(f.personnages.x.eidolon, 1);
+    assert.equal(f.personnages.x.exEidolon, true);
+    assert.equal(f.jeuLu.chaos.extra, 1);
+  }
+  const decoche = { ...vide, personnages: { x: { id: "x", exEidolon: false, exMaj: "2026-12-26", maj: "2026-12-20" } } };
+  assert.equal(fusionner(coche, decoche).personnages.x.exEidolon, false);
+});
+
 ok("fusion : une suppression récente n'est pas ressuscitée", () => {
   const a = { personnages: { x: { id: "x", supprime: true, maj: "2026-02-01" } }, equipes: [], runs: [], joueur: {}, palier: {} };
   const b = { personnages: { x: { id: "x", nom: "X", maj: "2026-01-01" } }, equipes: [], runs: [], joueur: {}, palier: {} };

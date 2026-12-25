@@ -178,6 +178,9 @@ export function carteHoyolab(ctx) {
           const [r, sets] = await Promise.all([nuage.hoyolab({ action: "lire", quoi: "persos" }), fetch("data/reference/sets.json").then((x) => x.json()).then((x) => x.sets || {})]);
           const { persos, inconnus } = convertirHoyolab(r.data, sets);
           const n = importerDansCompte(compte, persos);
+          // Trace courte (noms de champs seulement, aucun identifiant) : montre dans un export si HoYoLAB donne l'eidolon Ex d'Achéron.
+          const ach = ((r.data && r.data.avatar_list) || []).find((a) => Number(a.id) === 1308);
+          if (ach) (compte.data.jeuLu ||= {}).eidolons = { champs: Object.keys(ach), rank: ach.rank ?? null, ranks: (ach.ranks || []).map((e) => ({ champs: Object.keys(e), pos: e.pos ?? null, ouvert: e.is_unlocked ?? null })) };
           // HoYoLAB ne renvoie qu'une March 7th et une Voie du Pionnier : les autres du groupe, au même niveau.
           const plus = aCompleter(compte.personnages, await chargerPersosJeu());
           if (plus.length) compte.enregistrerPersos(plus, `persos liés (${plus.map((p) => p.nom).join(", ")})`);

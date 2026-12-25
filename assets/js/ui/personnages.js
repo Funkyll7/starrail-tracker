@@ -388,11 +388,6 @@ function ligneStat(label, v, dec = 0, suffixe = "") {
 
 /* ------------------------------- onglets ------------------------------- */
 
-/** Personnages réglables « à la main » (p.modeMain, lu par profils.js) : ce que le réglage change. */
-const AIDE_MAIN = {
-  phainon: "À la main : quand le boss est en Rupture, Khaslana garde l'attaque normale au lieu de Calamité, qui ferait agir les ennemis tout de suite et relèverait le boss plus tôt.",
-  robin: "À la main : Robin garde son ultime jusqu'à ce que chaque autre allié ait joué une fois, puis les fait tous rejouer.",
-};
 function ongletDetails(ctx, p, el, changer) {
   const stats = h("div", { class: "fiche-stats" });
   const majStats = () => {
@@ -428,13 +423,6 @@ function ongletDetails(ctx, p, el, changer) {
       ? "Changer le niveau, l'élévation, le cône ou les traces recalcule PV, ATQ, DÉF et les autres stats pour la simulation, à partir du panneau importé."
       : "Pas encore de stats : importe la vitrine, ou saisis le panneau à la main."),
     h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Modèle de simulation"), kit),
-    AIDE_MAIN[p.kit || p.id] ? [
-      h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Façon de jouer"),
-        h("select", { onchange: (e) => { p.modeMain = e.target.value === "main"; changer(); } },
-          h("option", { value: "auto", selected: p.modeMain !== true }, "Auto-combat"),
-          h("option", { value: "main", selected: p.modeMain === true }, "À la main"))),
-      h("p", { class: "aide" }, AIDE_MAIN[p.kit || p.id]),
-    ] : null,
     h("div", { class: "ligne" }, h("button", { type: "button", class: "btn", onclick: () => editerPerso(ctx, p.id) }, "Saisir le panneau à la main…")));
 }
 
@@ -707,7 +695,9 @@ function ongletEidolons(ctx, p, el, changer, g) {
     const textes = h("ol", { class: "liste-eidolons" });
     const maj = () => {
       const r = p.eidolon ?? 0;
-      vider(ciel).append(eclatsEidolons({ p, id, perso: c, g, vrais, ex, apres: () => { maj(); changer(); } }));
+      vider(ciel).append(eclatsEidolons({ p, id, perso: c, g, vrais, ex, apres: () => { maj(); changer(); },
+        // L'eidolon Ex n'est pas donné par HoYoLAB : il est enregistré dès qu'on le coche, sans attendre « Enregistrer ».
+        surEx: () => { const garde = ctx.compte.personnages[p.id]; if (garde) ctx.compte.enregistrerPerso({ ...garde, exEidolon: p.exEidolon, exMaj: p.exMaj }); } }));
       const rangActuel = el.querySelector(".rang-actuel");
       if (rangActuel) rangActuel.textContent = trad(`E${r}`);
       vider(textes).append(...(c ? c.eidolons : []).map((e) => h("li", { class: e.rang <= r ? "actif" : "" },

@@ -66,6 +66,8 @@ export function fusionner(a, b) {
   out.conesMaj = ca.conesMaj || out.conesMaj;
   // Langue du site choisie par le joueur : le dernier choix gagne.
   if (a.langue || b.langue) out.langue = structuredClone(a.langue && b.langue ? plusRecent(a.langue, b.langue) : a.langue || b.langue);
+  // Trace courte du dernier import (diagnostic) : perdue à chaque rechargement avant la 1.183.0.
+  if (a.jeuLu || b.jeuLu) out.jeuLu = structuredClone(out.maj === a.maj ? { ...b.jeuLu, ...a.jeuLu } : { ...a.jeuLu, ...b.jeuLu });
   // Historique des vœux gardé (le jeu n'en montre que 6 mois) : union des deux côtés, sans doublon.
   if ((a.voeux && a.voeux.length) || (b.voeux && b.voeux.length)) out.voeux = unionVoeux(a.voeux, b.voeux);
   // Étoiles en jeu (import HoYoLAB) : la plus récente ; meilleures simulations : la meilleure des deux.
@@ -87,6 +89,13 @@ export function fusionner(a, b) {
     const x = (a.personnages || {})[id];
     const y = (b.personnages || {})[id];
     out.personnages[id] = structuredClone(x && y ? plusRecent(x, y) : x || y);
+    // Eidolon Ex coché à la main (HoYoLAB ne le donne pas) : le dernier choix du joueur gagne, même si un import
+    // plus récent, fait sur un appareil qui ne l'avait pas encore reçu, remplace le reste de la fiche.
+    if (x && y && (x.exEidolon !== undefined || y.exEidolon !== undefined)) {
+      const e = x.exEidolon === undefined ? y : y.exEidolon === undefined ? x : String(x.exMaj || "") !== String(y.exMaj || "") ? (String(x.exMaj || "") > String(y.exMaj || "") ? x : y) : plusRecent(x, y);
+      out.personnages[id].exEidolon = e.exEidolon;
+      if (e.exMaj) out.personnages[id].exMaj = e.exMaj; else delete out.personnages[id].exMaj;
+    }
   }
   for (const coll of ["equipes", "runs"]) {
     const m = new Map();

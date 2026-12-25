@@ -1878,5 +1878,10 @@
  "Auto-combat": "Auto-battle",
  "À la main": "Manual",
  "À la main : quand le boss est en Rupture, Khaslana garde l'attaque normale au lieu de Calamité, qui ferait agir les ennemis tout de suite et relèverait le boss plus tôt.": "Manual: while the boss is Weakness Broken, Khaslana sticks to the Basic ATK instead of Calamity, which would make enemies act at once and let the boss recover sooner.",
- "À la main : Robin garde son ultime jusqu'à ce que chaque autre allié ait joué une fois, puis les fait tous rejouer.": "Manual: Robin holds her Ultimate until every other ally has acted once, then makes them all act again."
+ "À la main : Robin garde son ultime jusqu'à ce que chaque autre allié ait joué une fois, puis les fait tous rejouer.": "Manual: Robin holds her Ultimate until every other ally has acted once, then makes them all act again.",
+ "Équipe rejouée {0} fois {1}. {2} additionnés sur tout l'étage{3}.": "Team replayed {0} times {1}. {2} added up over the whole stage{3}.",
+ "en auto-combat": "in auto-battle",
+ "En auto-combat": "In auto-battle",
+ "Phaénon garde son attaque normale renforcée, au lieu de Calamité, quand le boss est en Rupture.": "Phainon keeps his Enhanced Basic ATK instead of Calamity while the boss is Weakness Broken.",
+ "Robin garde son ultime jusqu'à ce que chaque autre allié ait joué, puis les fait tous rejouer.": "Robin holds her Ultimate until every other ally has acted, then makes them all act again."
 }

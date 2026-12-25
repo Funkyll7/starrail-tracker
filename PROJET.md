@@ -2567,6 +2567,12 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
   Les 7 cycles réels ne sont plus dans l'export du compte (ni équipement de l'époque, ni vidéo) : à rejuger avec l'Immortel crépusculaire (3 barres).
   Garde-fou : refuse Chaos 1036 et Fiction 20284 nœud 1 ; doute sur Chaos 1037 étage 12, Ombre 30223 n2, 30224 n2, Arbitrage II, Fiction 20284 n2.
 
+### 1.183.0 : retours du joueur du 2026-12-25
+- `style.css` : `.etage-actions .charge { position: static }` retirait l'ancrage de la barre de progression, dont le remplissage couvrait toute la page.
+- Recherche (`modes.js`, `calcul.js`) : la note compte un combat perdu comme toute la limite d'AV (`av.juste`) ; les étoiles d'une répartition sont pondérées par les chances de gagner tout l'étage ; la coupure du croisement va jusqu'au dernier objectif de cycles, et non au plus exigeant (Phaénon, 15 à 17 cycles, était noté perdant). Chaos 1037 stellaire de zéro : 85 à 93 % de victoires (38 à 62 % avant), en 55 à 60 s sur 4 cœurs au lieu de 107. Reste : 30 cycles restants hors d'atteinte.
+- `modeMain` n'est plus réglable dans la fiche : `centEssais` rejoue l'équipe en auto puis à la main (`rejouerNoeud` `main`), résultat dans `essais.main`. La recherche, elle, choisit toujours en auto.
+- `compte.js` `fusionner` : `exEidolon` garde le dernier choix (`exMaj`) ; `jeuLu` n'est plus perdu au rechargement ; `jeuLu.eidolons` note les noms de champs qu'HoYoLAB donne pour Achéron.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

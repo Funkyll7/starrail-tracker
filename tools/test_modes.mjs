@@ -3,7 +3,7 @@
  * la recherche rend des équipes sans perso en double, la difficulté Stellaire ajoute le nœud.
  */
 import { readFileSync } from "node:fs";
-import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser } from "../assets/js/domain/sim/modes.js";
+import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser, noteMoitie, seJoueALaMain } from "../assets/js/domain/sim/modes.js";
 import { siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phBossRompu, robinAttend } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 const R = new URL("..", import.meta.url).pathname;
@@ -479,5 +479,12 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   action = "a2";
   enc.blesser(e, 1000);
   verif(Math.abs(e.max - e.hp - 1000) < 1e-3, "Corrosion : l'attaque suivante compte");
+}
+// Recherche d'équipes : une victoire sur deux ne vaut pas une victoire sûre (Chaos 1037 stellaire : équipe à 62 % retenue).
+{
+  const r = (victoire, moy) => ({ victoire, cycles: { med: 3 }, cyclesMax: 45, ko: 0, av: { moy, juste: victoire * moy + (1 - victoire) * 4550, limite: 4550 } });
+  verif(noteMoitie("chaos", r(0.6, 400)) < noteMoitie("chaos", r(1, 1500)), "note : 60 % de victoires en 400 AV vaut moins que 100 % en 1 500 AV");
+  verif(noteMoitie("chaos", r(1, 400)) > noteMoitie("chaos", r(1, 1500)), "note : à victoires égales, la plus rapide gagne");
+  verif(seJoueALaMain({ kit: "phainon" }, "x") && !seJoueALaMain({ kit: "kafka" }, "x"), "à la main : Phaénon et Robin seulement");
 }
 if (ko) process.exit(1);

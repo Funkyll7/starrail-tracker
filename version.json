@@ -1,13 +1,25 @@
 {
-  "version": "1.182.0",
+  "version": "1.183.0",
   "date": "2026-12-25",
   "notes": [
-    "Nouveau mode sombre « Penacony, minuit », dans Mon compte → Couleurs du site.",
-    "Accueil : le logo de chaque mode et un seul ennemi par carte, celui de la saison en cours.",
-    "Façon de jouer : Phaénon et Robin peuvent être simulés à la main ou en auto-combat, au choix dans leur fiche.",
-    "Simulateur : technique d'Aventurine, Yabuli et Vestiges du rire relus dans les fichiers du jeu."
+    "Barre de progression : le remplissage doré reste dans la barre, au lieu de recouvrir tout le site.",
+    "Recherche d'équipes : une équipe qui gagne une fois sur deux ne vaut plus une équipe qui gagne toujours, et une équipe lente mais gagnante n'est plus notée perdante. Elle est aussi environ deux fois plus rapide en stellaire.",
+    "Phaénon et Robin : le réglage « Façon de jouer » quitte leur fiche. Quand l'un d'eux est dans l'équipe trouvée, les 100 combats sont joués en auto, puis à la main, et les deux résultats s'affichent côte à côte.",
+    "Eidolon Ex d'Achéron : enregistré dès qu'on le coche, et un import ne l'efface plus.",
+    "Corrosion de la Voracité : un ennemi corrompu revient à la fin de l'attaque qui l'abat, comme dans le jeu."
   ],
   "historique": [
+    {
+      "version": "1.183.0",
+      "date": "2026-12-25",
+      "notes": [
+        "Barre de progression : le remplissage doré reste dans la barre, au lieu de recouvrir tout le site.",
+        "Recherche d'équipes : une équipe qui gagne une fois sur deux ne vaut plus une équipe qui gagne toujours, et une équipe lente mais gagnante n'est plus notée perdante. Elle est aussi environ deux fois plus rapide en stellaire.",
+        "Phaénon et Robin : le réglage « Façon de jouer » quitte leur fiche. Quand l'un d'eux est dans l'équipe trouvée, les 100 combats sont joués en auto, puis à la main, et les deux résultats s'affichent côte à côte.",
+        "Eidolon Ex d'Achéron : enregistré dès qu'on le coche, et un import ne l'efface plus.",
+        "Corrosion de la Voracité : un ennemi corrompu revient à la fin de l'attaque qui l'abat, comme dans le jeu."
+      ]
+    },
     {
       "version": "1.182.0",
       "date": "2026-12-25",

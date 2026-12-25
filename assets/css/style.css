@@ -1375,6 +1375,9 @@ label.fiche-stats { display: flex; align-items: center; gap: 6px; color: var(--m
 
 /* 100 combats de l'équipe retenue : chances d'avoir toutes les étoiles, minimum / médiane / maximum. */
 .essais { margin: .8rem 0; padding: 1rem; border-radius: 12px; background: var(--bg-inset); border: 1px solid var(--line); display: grid; gap: .8rem; }
+.essais-deux { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; }
+.histo b, .histo span { white-space: nowrap; }
+.essais-titre { margin: 0; font-size: 1.1rem; }
 .essais-tete { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; }
 .essais-chance { display: grid; line-height: 1.15; color: var(--gold-2); }
 .essais-chance b { font-size: 2.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -1617,7 +1620,7 @@ button, input, select, textarea { font-family: inherit; }
 .btn-hero:disabled { opacity: .7; cursor: progress; }
 .lien-vue { justify-self: start; padding: 8px 0; border: 0; background: none; color: var(--titre); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .etage-actions .lien-vue { justify-self: center; }
-.etage-actions .charge { position: static; margin: 0; }
+.etage-actions .charge { margin: 0; }
 .etage-plis { display: grid; border-top: 1px solid var(--line); }
 .etage-plis details + details { border-top: 1px solid var(--line); }
 .etage-plis summary { padding: 12px 20px; cursor: pointer; font-weight: 600; }

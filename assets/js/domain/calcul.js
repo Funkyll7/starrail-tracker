@@ -10,7 +10,7 @@ import { equipePourSim, globauxDuCompte } from "./sim/profils.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
-import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference, gagneNote, bilanEssais } from "./sim/modes.js";
+import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference, gagneNote, bilanEssais, seJoueALaMain } from "./sim/modes.js";
 
 let worker = null;
 let compteur = 0;
@@ -331,10 +331,11 @@ export async function simulerMode(data, progres = () => {}) {
         amorcesParCarry(candidats, k, Object.keys(propre.personnages)).forEach((m) => ajouter({ membres: m }));
         return { k, amorces };
       }).filter((t) => t.amorces.length);
-      // Coupure du croisement : cycles au-delà desquels l'étage ne peut plus avoir l'objectif de cycles restants le
-      // plus exigeant (hors objectif spécial) ; 1er cycle 150 VA, puis 100.
+      // Coupure du croisement : cycles au-delà desquels l'étage n'a plus AUCUN objectif de cycles restants ; 1er cycle
+      // 150 VA, puis 100. Avant la 1.183.0, l'objectif le plus exigeant (15 cycles en stellaire) : Phaénon, gagnant en 15 à
+      // 17 cycles, était arrêté avant la fin et noté perdant.
       const restants = objectifs.filter((o) => o.type === "restants" && !o.special).map((o) => o.valeur);
-      const nC = cyclesMax && restants.length ? cyclesMax - Math.max(...restants) : 0;
+      const nC = cyclesMax && restants.length ? cyclesMax - Math.min(...restants) : 0;
       const coupureFixe = nC > 0 ? 150 + 100 * (nC - 1) : Infinity;
       if (croise.length) {
         const finX = Date.now() + (profond ? CROISEMENT_APPROFONDI_MS : CROISEMENT_MS);
@@ -489,14 +490,22 @@ async function centEssais(pool, propre, res, parties, objectifs, cyclesMax, prog
   const PAS = 5;
   const { mode, saison, niv, difficulte, personnages, DATA } = propre;
   const taches = [];
+  const aLaMain = res.equipes.map((e) => e.membres.some((id) => seJoueALaMain(personnages[id], id)));
   for (let deb = 0; deb < NB_ESSAIS; deb += PAS) {
     res.equipes.forEach((equipe, k) => taches.push({ type: "mode-rejouer", data: { tache: { k, equipe, deb, n: PAS } } }));
+    // Essai séparé à la main : seuls les nœuds de Phaénon ou de Robin changent, les autres reprennent leurs combats en auto.
+    res.equipes.forEach((equipe, k) => { if (aLaMain[k]) taches.push({ type: "mode-rejouer", data: { tache: { k, equipe, deb, n: PAS, main: true } } }); });
   }
   progres({ etape: "100 combats", fait: 0, total: taches.length });
   await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, DATA } }))); // une fois par cœur
   const l = await executerSur(pool, taches, (f, t) => progres({ etape: "100 combats", fait: f, total: t }));
-  const parNoeud = res.equipes.map((_, k) => l.filter((x, i) => taches[i].data.tache.k === k).flat());
-  return bilanEssais(mode, objectifs, parNoeud, cyclesMax);
+  const tirages = (k, main) => l.filter((x, i) => taches[i].data.tache.k === k && !!taches[i].data.tache.main === main).flat();
+  const bilan = bilanEssais(mode, objectifs, res.equipes.map((_, k) => tirages(k, false)), cyclesMax);
+  if (aLaMain.some(Boolean)) {
+    bilan.main = bilanEssais(mode, objectifs, res.equipes.map((_, k) => tirages(k, aLaMain[k])), cyclesMax);
+    bilan.main.persos = [...new Set(res.equipes.flatMap((e) => e.membres.filter((id) => seJoueALaMain(personnages[id], id))))];
+  }
+  return bilan;
 }
 
 /** Aperçu tiré d'une répartition déjà faite (combinerEquipesMode) : mêmes champs qu'apercuSansDoublon. */

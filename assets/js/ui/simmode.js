@@ -324,6 +324,18 @@ export function histogramme(x, sansDefaite = false) {
 export function blocEssais(r, modeId = null) {
   const x = r && r.essais;
   if (!x) return null;
+  if (!x.main) return essaisDe(x, modeId);
+  // Phaénon ou Robin dans l'équipe : le même étage joué de deux façons, l'une après l'autre.
+  return h("div", { class: "essais-deux" }, essaisDe(x, modeId, "En auto-combat"), essaisDe(x.main, modeId, "À la main", AIDE_MAIN.filter(([id]) => x.main.persos.includes(id)).map(([, t]) => t)));
+}
+
+/** Ce que change le jeu à la main (battle.js : phBossRompu, robinAttend). */
+const AIDE_MAIN = [
+  ["phainon", "Phaénon garde son attaque normale renforcée, au lieu de Calamité, quand le boss est en Rupture."],
+  ["robin", "Robin garde son ultime jusqu'à ce que chaque autre allié ait joué, puis les fait tous rejouer."],
+];
+
+function essaisDe(x, modeId, titre = null, aides = null) {
   const fiction = modeId === "fiction"; // la Fiction pure se joue aux points : pas de victoire ni de défaite
   const pts = x.cle === "points";
   const mot = pts ? "points" : "cycles";
@@ -333,6 +345,8 @@ export function blocEssais(r, modeId = null) {
   const ligne = (nom, v, fort) => h("tr", { class: fort ? "essais-total" : null }, h("th", { scope: "row" }, nom),
     ...trois(v).map(([, n], i) => h("td", {}, !pts && v.victoire < [1e-9, 0.5, 1][i] ? "perdu" : nb(n))), fiction ? null : h("td", {}, pct(v.victoire)));
   return h("section", { class: "essais" },
+    titre ? h("h4", { class: "essais-titre" }, titre) : null,
+    ...(aides || []).map((t) => h("p", { class: "aide" }, t)),
     h("div", { class: "essais-tete" },
       h("div", { class: `essais-chance${x.etoilesMax >= 0.8 ? " sur" : x.etoilesMax < 0.3 ? " risque" : ""}` },
         h("b", {}, pct(x.etoilesMax)), h("span", {}, `de réussite pour les ${x.max_etoiles} étoiles`),
@@ -345,7 +359,7 @@ export function blocEssais(r, modeId = null) {
     x.noeuds.length > 1 ? h("table", { class: "essais-noeuds" },
       h("thead", {}, h("tr", {}, h("th", {}, `En ${mot}`), h("th", {}, "Min."), h("th", {}, "Méd."), h("th", {}, "Max."), fiction ? null : h("th", {}, "Gagné"))),
       h("tbody", {}, ...x.noeuds.map((v, k) => ligne(`Nœud ${k + 1}`, v)))) : null,
-    h("p", { class: "aide" }, `Équipe rejouée ${x.n} fois en auto-combat. ${pts ? "Points" : "Cycles"} additionnés sur tout l'étage${pts ? "" : " ; un nœud perdu compte un cycle de plus que sa limite"}.`));
+    h("p", { class: "aide" }, `Équipe rejouée ${x.n} fois ${aides ? "à la main" : "en auto-combat"}. ${pts ? "Points" : "Cycles"} additionnés sur tout l'étage${pts ? "" : " ; un nœud perdu compte un cycle de plus que sa limite"}.`));
 }
 
 /** Un perso d'une équipe : portrait, nom, cône (Sx) et sets de reliques, lisibles sur mobile. */
