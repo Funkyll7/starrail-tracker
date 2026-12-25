@@ -2554,6 +2554,10 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - **2026-12-25** — barres de robustesse multiples relues dans `GlobalTaskListTemplate` (`StanceCountDown_*`) : une barre intermédiaire
   n'inflige que les DGT de Rupture, sans état ni retard. La règle de la 1.181.0 est juste ; l'écart de Phaénon (Chaos 1036) vient d'ailleurs.
 
+- **2026-12-25** — version 1.182.0, mise en ligne avec l'accord du joueur (première depuis la 1.173.0) : palette « Penacony, minuit »,
+  cartes de l'accueil, réglage « Façon de jouer », technique d'Aventurine, Yabuli, Vestiges du rire. Écart ouvert : Chaos 1036,
+  nœud supplémentaire, Phaénon et Robin à la main : 10 cycles (9-13) pour 7.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

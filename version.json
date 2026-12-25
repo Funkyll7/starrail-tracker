@@ -1,12 +1,23 @@
 {
-  "version": "1.181.0",
-  "date": "2026-12-24",
+  "version": "1.182.0",
+  "date": "2026-12-25",
   "notes": [
-    "Simulateur : les 66 fiches de personnages relues dans les fichiers du jeu, 209 lignes de plus exactes (Phaénon, Luciole, Feixiao, Achéron, Aglaé, Castorice, les Pionniers et d'autres)",
-    "Simulateur : les boss à plusieurs barres de robustesse les ont toutes ; vider une barre donne des DGT de Rupture, seule la dernière brise le boss",
-    "Simulateur : Projection de la mort (Sommeil mortel et Sépulcres), Cauchemar de l'Essaim et Voleur de flammes de l'apocalypse joués d'après leurs fichiers"
+    "Nouveau mode sombre « Penacony, minuit », dans Mon compte → Couleurs du site.",
+    "Accueil : le logo de chaque mode et un seul ennemi par carte, celui de la saison en cours.",
+    "Façon de jouer : Phaénon et Robin peuvent être simulés à la main ou en auto-combat, au choix dans leur fiche.",
+    "Simulateur : technique d'Aventurine, Yabuli et Vestiges du rire relus dans les fichiers du jeu."
   ],
   "historique": [
+    {
+      "version": "1.182.0",
+      "date": "2026-12-25",
+      "notes": [
+        "Nouveau mode sombre « Penacony, minuit », dans Mon compte → Couleurs du site.",
+        "Accueil : le logo de chaque mode et un seul ennemi par carte, celui de la saison en cours.",
+        "Façon de jouer : Phaénon et Robin peuvent être simulés à la main ou en auto-combat, au choix dans leur fiche.",
+        "Simulateur : technique d'Aventurine, Yabuli et Vestiges du rire relus dans les fichiers du jeu."
+      ]
+    },
     {
       "version": "1.181.0",
       "date": "2026-12-24",
