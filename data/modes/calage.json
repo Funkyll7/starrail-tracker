@@ -568,6 +568,11 @@
    "date": "2026-12-25",
    "mode": "ombre",
    "constat": "1.183.0 : barres de robustesse multiples, une perte forcée passe à la barre suivante (le Juge du gouffre perd jusqu'à 1 440 d'un coup, SkillP03[6], pour des barres de 360). Ombre 30223, nœud 2 (100 combats, F = 1) : 3 648 (3 598-3 684) pour 3 700, avant 3 555 (3 518-3 605). Chaos 1036, nœud supplémentaire : 8 à 15 cycles, médiane 11, pour 7 : inchangé."
+  },
+  {
+   "date": "2026-12-25",
+   "mode": "tous",
+   "constat": "1.183.0 : robustesse par rebond de Phaénon (Fondation) et d'Aventurine (Visé juste) à 10 / 3 au lieu de 3 (ShowStanceList). 100 combats par nœud, F = 1 : aucun nœud ne change de plus de 60 points (Fiction 20284, nœud 1 : 27 841 pour 29 680)."
   }
  ],
  "runsReelles": [

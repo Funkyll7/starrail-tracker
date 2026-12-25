@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { Battle, KITS_SIMULES as KITS } from "../assets/js/domain/sim/battle.js";
-import { moitiesDe, vaguesDe } from "../assets/js/domain/sim/modes.js";
+import { moitiesDe, simulerMoitie, vaguesDe } from "../assets/js/domain/sim/modes.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
 const ENNEMIS = D("ennemis"), CAP = D("capacites"), IA = D("ia"), CALAGE = D("calage");
@@ -111,6 +111,14 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   const s = combat({ danhengpt: {}, ruanmei: {} });
   s.acteur = s.get("danhengpt"); ult(s, "danhengpt");
   verif(s.get("ruanmei").buffs.dhBouclier === 3, "Dan Heng • PT : boucliers de 3 tours du porteur");
+}
+{ // ShowStanceList [10, …] : 10 / 3 de robustesse par rebond (Visé juste d'Aventurine)
+  const vus = [], hit = Battle.prototype.hit;
+  Battle.prototype.hit = function (u, m, el, cibles, o) { if (o && o.kind === "fua" && u.name === "aventurine") vus.push(cibles[0][2]); return hit.apply(this, arguments); };
+  const p = moitiesDe("chaos", S, N, "normal")[0];
+  simulerMoitie([{ kit: "aventurine", st: {} }, { kit: "ruanmei", st: {} }], "chaos", p.niv, p.moitie, { ennemis: ENNEMIS, capacites: CAP, calage: CALAGE, corruption: D("corruption"), boss: D("boss"), ia: IA }, 1, 1);
+  Battle.prototype.hit = hit;
+  verif(vus.length > 0 && vus.every((x) => pres(x, 10 / 3)), `Aventurine : 3,33 de robustesse par rebond (${vus.length} rebonds)`);
 }
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");

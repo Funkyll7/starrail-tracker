@@ -4429,7 +4429,7 @@ function avContre(s, a) {
   }
   const n = PJ(a, "talent.coups", 7) + (E(a, 4) ? 3 : 0);
   for (let i = 0; i < n; i++) {
-    s.hit(a, a.df * PJ(a, "talent.mult", nv(a, 0.25, "Talent")), "imag", [[cibleAlea(s), 1, 3]], { kind: "fua", attack: false });
+    s.hit(a, a.df * PJ(a, "talent.mult", nv(a, 0.25, "Talent")), "imag", [[cibleAlea(s), 1, 10 / 3]], { kind: "fua", attack: false }); // ShowStanceList [10, 0, 0]
     s.gain(a, 1); // AvatarSkillConfig 130404 SPBase 1, SPHitRatio 1 par frappe (PassiveSkill01_InsertAbilityPhase02) : +1 énergie par rebond
   }
   s.attacks += 1;
@@ -6111,7 +6111,7 @@ function phFondation(s, a) {
   const p0 = s.pool;
   let tot = 0;
   const alea = () => (s.enc ? s.choice(s.enc.vivants()) || "boss" : s.choice(["boss", "L", "R"])); // cible aléatoire parmi tous les ennemis
-  for (let i = 0; i < 4 * n; i++) tot += s.hit(a, a.atk * PJ(a, "comp-fondation.mult", nv(a, 0.45, "BPSkill")), "phys", [[alea(), 1, 3]], { kind: "skill", attack: i === 0 }) || 0;
+  for (let i = 0; i < 4 * n; i++) tot += s.hit(a, a.atk * PJ(a, "comp-fondation.mult", nv(a, 0.45, "BPSkill")), "phys", [[alea(), 1, 10 / 3]], { kind: "skill", attack: i === 0 }) || 0;
   if (n === 4) tot += s.hit(a, (a.atk * PJ(a, "comp-fondation.mult2", nv(a, 4.5, "BPSkill"))) / 3, "phys", AOE(20), { kind: "skill", attack: false, reparti: true }); // part répartie : robustesse 20 par ennemi (AvatarSkillConfig 140811 ShowStanceList [10
   // E6 (Skill22_Rank06Listener, OnAfterAttack) : DGT réels de 36 % de toute l'attaque, sur l'ennemi en vie qui a le plus de PV.
   if (E(a, 6) && s.enc) { const e = s.enc.vivants().sort((x, y) => y.hp - x.hp)[0]; if (e) s.enc.degats(e, PJ(a, "e6.valeur", 0.36) * tot); }

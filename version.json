@@ -7,7 +7,8 @@
     "Phaénon et Robin : le réglage « Façon de jouer » quitte leur fiche. Quand l'un d'eux est dans l'équipe trouvée, les 100 combats sont joués en auto, puis à la main, et les deux résultats s'affichent côte à côte.",
     "Eidolon Ex d'Achéron : enregistré dès qu'on le coche, et un import ne l'efface plus.",
     "Corrosion de la Voracité : un ennemi corrompu revient à la fin de l'attaque qui l'abat, comme dans le jeu.",
-    "Ennemis à plusieurs barres de robustesse : une perte forcée (Juge du gouffre des égarés, Voleur de flammes) passe maintenant à la barre suivante au lieu d'être coupée."
+    "Ennemis à plusieurs barres de robustesse : une perte forcée (Juge du gouffre des égarés, Voleur de flammes) passe maintenant à la barre suivante au lieu d'être coupée.",
+    "Phaénon et Aventurine : les frappes à rebond de Fondation et de Visé juste retirent 3,33 de robustesse, plus 3."
   ],
   "historique": [
     {
@@ -19,7 +20,8 @@
         "Phaénon et Robin : le réglage « Façon de jouer » quitte leur fiche. Quand l'un d'eux est dans l'équipe trouvée, les 100 combats sont joués en auto, puis à la main, et les deux résultats s'affichent côte à côte.",
         "Eidolon Ex d'Achéron : enregistré dès qu'on le coche, et un import ne l'efface plus.",
         "Corrosion de la Voracité : un ennemi corrompu revient à la fin de l'attaque qui l'abat, comme dans le jeu.",
-        "Ennemis à plusieurs barres de robustesse : une perte forcée (Juge du gouffre des égarés, Voleur de flammes) passe maintenant à la barre suivante au lieu d'être coupée."
+        "Ennemis à plusieurs barres de robustesse : une perte forcée (Juge du gouffre des égarés, Voleur de flammes) passe maintenant à la barre suivante au lieu d'être coupée.",
+        "Phaénon et Aventurine : les frappes à rebond de Fondation et de Visé juste retirent 3,33 de robustesse, plus 3."
       ]
     },
     {
