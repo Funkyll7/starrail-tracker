@@ -2537,7 +2537,7 @@ export class Battle {
       if (this.g.fxCtrlVu) return false; // « Liu Ren et le cycle sexagésimal »
       this.g.fxCtrlVu = true;
     }
-    const res = (u.resEff || 0) + (this.has("perle") && T(this.get("perle"), 2) && cbTotal(this.get("perle")) > 0 ? PJ(this.get("perle"), "a4.valeur", 0.5) : 0) + (u.malus || []).reduce((v, x) => v + (x.re || 0), 0) + ((u.buffs.galRes || 0) > 0 ? PJ(this.get("gallagher"), "e2.valeur", 0.3) : 0) + (u.name === "yanqing" && T(u, 2) && (u.buffs.osmose || 0) > 0 ? PJ(u, "a4.valeur", 0.2) : 0);
+    const res = (u.resEff || 0) + (this.has("perle") && T(this.get("perle"), 2) && cbTotal(this.get("perle")) > 0 ? PJ(this.get("perle"), "a4.res", 0.5) : 0) + (u.malus || []).reduce((v, x) => v + (x.re || 0), 0) + ((u.buffs.galRes || 0) > 0 ? PJ(this.get("gallagher"), "e2.valeur", 0.3) : 0) + (u.name === "yanqing" && T(u, 2) && (u.buffs.osmose || 0) > 0 ? PJ(u, "a4.valeur", 0.2) : 0);
     // HardLevelGroup.StatusProbability : +0,8 % par niveau d'ennemi au-dessus de 50 (32 % au niveau 90, 36 % au 95 ; 50 % au 120).
     const nivE = (m.src && m.src.niv) || (this.enc && this.enc.champ && this.enc.champ[0] && this.enc.champ[0].niv) || 50;
     const ehrE = nivE >= 120 ? 0.5 : Math.max(0, 0.008 * (nivE - 50));
@@ -13001,7 +13001,7 @@ function evaEnergie(s, u, e, versCB) {
   while (u.acc >= seuil && !u.renardEnCours) {
     u.acc -= seuil;
     u.renardEnCours = true;
-    s.hit(u, u.atk * PJ(u, "talent.mult", nv(u, 1, "Talent")), "phys", AOE(PJ(u, "talent.robustesse", 10)), { kind: "fua" });
+    s.hit(u, u.atk * PJ(u, "talent.multAtq", nv(u, 1, "Talent")), "phys", AOE(PJ(u, "talent.robustesse", 10)), { kind: "fua" });
     if (T(u, 2)) s.g.foxVuln = PJ(u, "a4.duree", 3); // trace « Jugement final »
     const cb = cbTotal(u);
     if (cb > 0) hitEla(s, u, PJ(u, "talent.mult4", nv(u, 0.25, "Talent")), "phys", AOE(0), cb);
@@ -15492,7 +15492,7 @@ function nikIA(s, e, CAP) {
  *   - invocations : DGT subis −50 % tant que lui n'est pas en Rupture, +100 % pendant sa Rupture ; elles agissent alors juste après lui ;
  *   - phase 2 : plus aucune faiblesse, DGT subis −45 % par Bras droit (Enfant immortel, Demoiselle immortelle) ; un Bras droit mort transfère ses
  *     faiblesses. Le Rameau des Fruits charge Coup de corne flamboyant : à 3, il agit immédiatement ;
- *   - difficulté 4 (SkillEX04) : tant qu'une Branche 1 à 3 vit, DGT subis −20 % et DGT infligés +20 % pour les ennemis hors Rupture.
+ *   - difficulté 4 (SkillEX04) : tant qu'une Branche 1 à 3 vit, DGT subis −20 % et DGT infligés +10 % pour les ennemis hors Rupture.
  * Approche : les index de départ des cycles d'invocation (0 dans la configuration) sont pris au premier rang.
  */
 const XUAN_IA = "Monster_W2_Xuanlu_00_AI_IF.json";
@@ -15521,7 +15521,7 @@ function xuanCreer(enc, e, i, ratio, ou) {
 function xuanEntree(enc, e) {
   const P = (k) => polluxP(enc, e, k), hard = difficulteOmbre(e);
   e.xuan = { p1: P("SkillP01"), p2: P("SkillP02"), p3: P("SkillP03"), p4: P("SkillP04"), ex1: P("SkillEX01"), ex4: hard >= 4 ? P("SkillEX04") : null,
-    delai: hard >= 3 ? 0 : P("SkillEX03")[0] || 0.5, garde: P("Skill07")[0] || 0, max: P("Skill08")[2] || 3, flag: 1, charge: 0, ultra: false, m: 0, b: 0 };
+    delai: hard >= 3 ? P("SkillEX03")[0] ?? 0 : P("SkillP01")[12] || 0.5, garde: P("Skill07")[0] || 0, max: P("Skill08")[2] || 3, flag: 1, charge: 0, ultra: false, m: 0, b: 0 };
   const p = e.xuan.p1;
   xuanCreer(enc, e, 6, p[0], "avant");
   xuanCreer(enc, e, 6, p[1], "apres");

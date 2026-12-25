@@ -375,6 +375,8 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   for (const m of ["crépusculaire invoque Soldat", "crépusculaire invoque Rameau", "Pouvoir de subsistance", "crépusculaire : phase 2", "Demoiselle immortelle"]) verif(new RegExp(m).test(texte), `Immortel crépusculaire : ${m}`);
   const p2 = texte.split("crépusculaire : phase 2")[1] || "";
   verif(!/crépusculaire invoque (Soldat|Balistaire)/.test(p2), "Immortel crépusculaire : que des Branches en phase 2");
+  const cx = DATAX.capacites, prm = (i) => (cx[i] || {}).params || [];
+  verif(prm("202401616")[0] === 0.25 && prm("202401610")[1] === 0.5 && prm("202401617")[1] === 0.1, "Immortel crépusculaire : paramètres de la 4.8");
 }
 {
   // Super idole (Ombre 3023, nœud supplémentaire) : Battle Boost gagné et perdu, phase 2, Ports, terrains séparés.

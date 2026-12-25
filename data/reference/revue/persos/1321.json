@@ -71,7 +71,7 @@
         {
           "cle": "comp.robustesse",
           "lib": "Robustesse sur la cible",
-          "defaut": 20,
+          "defaut": 10,
           "unite": "robustesse"
         },
         {

@@ -59,7 +59,7 @@
         {
           "cle": "atq-renforcee.energie",
           "lib": "Énergie gagnée",
-          "defaut": 20,
+          "defaut": 30,
           "unite": "énergie"
         },
         {
@@ -116,7 +116,7 @@
       "groupe": "Compétences",
       "titre": "Ultime — Excalibur",
       "jeu": "280 % de l'ATQ sur tous les ennemis puis 10 instances de 110 % sur un ennemi aléatoire (niv. 10). L'ATQ normale suivante devient Libération du sceptre doré. Coût 360 énergie.",
-      "sim": "saberUlt : 280 % AOE robustesse 40, puis 10 × 110 % sur un ennemi aléatoire (robustesse 3 par frappe, non prouvée), énergie = excédent (120 max, 200 avec E6) + 5, puis ATQ normale renforcée.",
+      "sim": "saberUlt : 280 % AOE robustesse 40, puis 10 × 110 % sur un ennemi aléatoire (robustesse 2 par frappe), énergie = excédent (120 max, 200 avec E6) + 5, puis ATQ normale renforcée.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse de la frappe de zone 20 → 40 (AvatarSkillConfig 101403 ShowStanceList [60,120,0] ; la 1re frappe utilise Stance_All). La robustesse des 10 frappes aléatoires (Stance_One × nombre d'instances) reste non tranchée.",
       "source": "texte du jeu",
@@ -148,7 +148,7 @@
         {
           "cle": "ult.robustesse",
           "lib": "Robustesse (zone)",
-          "defaut": 20,
+          "defaut": 40,
           "unite": "points"
         }
       ]

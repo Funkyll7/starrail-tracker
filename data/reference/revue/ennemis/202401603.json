@@ -109,8 +109,8 @@
    "cle": "passif-202401610",
    "groupe": "Passifs et phases",
    "titre": "Aux cieux nous demeurons",
-   "jeu": "« Aux cieux nous demeurons » (SkillP01, phase 1, recharge 1, délai initial 1) — Au début du combat, invoque des Abominations de l'Abondance et une Branche de l'Arbre d'ambroisie.\\nLorsqu'une invocation est éliminée, inflige des DGT réels mineurs à cette unité, réduit légèrement sa robustesse, puis invoque immédiatement de nouvelles Abominations de l'Abondance ou une nouvelle Branche de l'Arbre d'ambroisie. Paramètres du jeu : [0, 0.25, 0.5, 0.25, 0.25, 0.5, 0, 0.5, 60, 0.008, 480, 0.08, 0.5].",
-   "sim": "Invocations du début [Vent hivernal, Balistaire, boss, Balistaire, Soldat mara], délais 0,25 / 0 / 0,25 / 0,5 ; chaque mort : DGT réels de 0,8 % des PV max et 60 de robustesse (Bras droit : 8 % et 480), même si la robustesse est protégée, puis réinvocation en fin d'action jusqu'à 4 invocations (3 Abominations puis 1 Branche ; la suite des Branches est écrite dans les fichiers). Seule limite : le départ de la suite Balistaire, Soldat mara, Balistaire manque dans les fichiers (pris au premier).",
+   "jeu": "« Aux cieux nous demeurons » (SkillP01, phase 1, recharge 1, délai initial 1) — Au début du combat, invoque des Abominations de l'Abondance et une Branche de l'Arbre d'ambroisie.\\nLorsqu'une invocation est éliminée, inflige des DGT réels mineurs à cette unité, réduit légèrement sa robustesse, puis invoque immédiatement de nouvelles Abominations de l'Abondance ou une nouvelle Branche de l'Arbre d'ambroisie. Paramètres du jeu : [0, 0.5, 0.75, 0.25, 0.25, 0.5, 0, 0.75, 60, 0.008, 480, 0.08, 0.5].",
+   "sim": "Invocations du début [Vent hivernal, Balistaire, boss, Balistaire, Soldat mara], délais 0,25 / 0 / 0,5 / 0,75 ; chaque mort : DGT réels de 0,8 % des PV max et 60 de robustesse (Bras droit : 8 % et 480), même si la robustesse est protégée, puis réinvocation en fin d'action jusqu'à 4 invocations (3 Abominations puis 1 Branche ; la suite des Branches est écrite dans les fichiers). Seule limite : le départ de la suite Balistaire, Soldat mara, Balistaire manque dans les fichiers (pris au premier).",
    "statut": "approche",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"
@@ -166,8 +166,8 @@
    "cle": "passif-202401616",
    "groupe": "Passifs et phases",
    "titre": "SkillEX03",
-   "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0].",
-   "sim": "Difficulté 3 et plus : les réinvocations agissent immédiatement (délai 0 au lieu de 0,5).",
+   "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.25].",
+   "sim": "Difficulté 3 et plus : les réinvocations agissent après un quart de tour (délai 0,25 au lieu de 0,5, valeur de la 4.8).",
    "statut": "exact",
    "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
   },
@@ -175,8 +175,8 @@
    "cle": "passif-202401617",
    "groupe": "Passifs et phases",
    "titre": "SkillEX04",
-   "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.2, 0.2].",
-   "sim": "Difficulté 4 : tant qu'une Branche 1 à 3 vit, ennemis hors Rupture : DGT subis −20 %, DGT infligés +20 % (xuanEx4).",
+   "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.2, 0.1].",
+   "sim": "Difficulté 4 : tant qu'une Branche 1 à 3 vit, ennemis hors Rupture : DGT subis −20 %, DGT infligés +10 % (xuanEx4).",
    "statut": "exact",
    "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
   },

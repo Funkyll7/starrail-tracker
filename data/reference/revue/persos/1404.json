@@ -118,7 +118,7 @@
         {
           "cle": "ult.robustesse",
           "lib": "Robustesse sur la cible",
-          "defaut": 30,
+          "defaut": 20,
           "unite": "robustesse"
         },
         {
