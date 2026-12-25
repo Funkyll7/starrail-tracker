@@ -29,8 +29,10 @@
    "groupe": "Passifs et phases",
    "titre": "Présage du Gel éternel",
    "jeu": "Invoque des Lances de glace. Paramètres du jeu [] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Invoque deux Lances de glace si elle est seule : la première agit aussitôt, l'autre après 50 % de son délai.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100401003",
@@ -57,8 +59,10 @@
    "groupe": "Passifs et phases",
    "titre": "Colère des saints des terres d'hiver",
    "jeu": "Entre en état de charge. La prochaine action lance « Châtiment de l'hiver sans fin » sur toutes les cibles. Paramètres du jeu [0.25] ; élément aucun ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Se donne DGT +25 % pour Châtiment de l'hiver sans fin. Une Rupture retire ce bonus et fait recommencer la charge (Straight_AIControl).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100401006",
@@ -75,9 +79,10 @@
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_W1_CocoliaP1_00_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nDECISION UseSkill01 | any(and(Phase_Flag Equal 1, AIFlag Equal 1))\n  SET AIFlag = 2\n  USE Skill06\nDECISION UseSkill02 | any(and(Phase_Flag Equal 1, AIFlag Equal 2))\n  SET AIFlag = 3\n  USE Skill06\nDECISION UseSkill03 | any(and(Phase_Flag Equal 1, AIFlag Equal 3, ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllTeammate\"}, \"CompareType\": \"Less\", \"CompareNumber\": 1}))\n  SET AIFlag = 4\n  USE Skill02\nDECISION UseSkill03_2 | any(and(Phase_Flag Equal 1, AIFlag Equal 3, ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllTeammate\"}, \"CompareType\": \"GreaterEqual\", \"CompareNumber\": 1}))\n  SET AIFlag = 4\n  USE Skill06\nDECISION UseSkill04 | any(and(Phase_Flag Equal 1, AIFlag Equal 4))\n  SET AIFlag = 5\n  USE Skill04\nDECISION UseSkill05 | any(and(Phase_Flag Equal 1, AIFlag Equal 5))\n  SET AIFlag = 6\n  USE Skill05\nDECISION UseSkill06 | any(and(Phase_Flag Equal 1, AIFlag Equal 6))\n  SET AIFlag = 1\n  USE Skill03\n",
-   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
-   "statut": "faux",
-   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+   "sim": "Deux Gel de la coagulation, puis Présage (la même attaque s'il lui reste une lance), Gel blanc, Colère des saints, Châtiment, et recommence. Deux actions par tour, sauf aux tours de Présage et de Châtiment (Monster_W1_CocoliaP1_00_RemoveOneMore).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ]
 }

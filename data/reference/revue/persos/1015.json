@@ -281,10 +281,10 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Énergie max 220. Départ à 50 %. ATQ normale +20, compétence +30 (chaque), ultime +5, ATQ de suivi du talent +5.",
-      "sim": "ecost 220, départ 110. +20, +30 par compétence, +5 par suivi du talent ; l'ultime remet à 5.",
-      "statut": "approche",
-      "note": "Suivi vérifié. Reste jaune : le départ à 50 % n'est pas prouvé par les fichiers.",
-      "source": "prydwen.gg"
+      "sim": "Départ à 50 % du maximum. ATQ normale +20, compétence +30, ultime +5 après avoir vidé la jauge ; énergie de chaque attaque ennemie reçue selon l'attaque ; +10 par ennemi éliminé. Suivi +5.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Fiction pure) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
+      "maj": "2026-12-25"
     },
     {
       "cle": "vitesse",

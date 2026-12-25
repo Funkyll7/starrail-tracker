@@ -175,10 +175,9 @@
       "groupe": "Traces",
       "titre": "A6 — Protection",
       "jeu": "S'il entre en combat à 50 % de PV ou moins, annule les DGT subis (sauf DoT) jusqu'à être attaqué.",
-      "sim": "Non codé.",
-      "statut": "absent",
-      "note": "Défensif, et Arlan entre en combat à plus de 50 % de PV : sans effet sur le score.",
-      "source": "texte du jeu"
+      "sim": "Sans effet ici, comme en jeu : tous les combats simulés commencent avec Arlan à PV pleins, donc au-dessus de 50 %.",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar et ExcelOutput/MonsterStatusConfig.json"
     },
     {
       "cle": "mineures",
@@ -276,10 +275,10 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Énergie max 110. Gains : ATQ normale 20, compétence 30, ultime 5.",
-      "sim": "ecost 110, départ 55 (règle commune 50 %). Gains 20 / 30 / 5 comme le jeu. Aucun gain en recevant un coup n'est codé.",
-      "statut": "approche",
-      "note": "Pas d'énergie en étant frappé (Arlan s'inflige des PV mais ne gagne rien) ; surplus perdu à l'ultime.",
-      "source": "AvatarConfig 1008 ; AvatarSkillConfig (SPBase)"
+      "sim": "Départ à 50 % du maximum. ATQ normale +20, compétence +30, ultime +5 après avoir vidé la jauge ; énergie de chaque attaque ennemie reçue selon l'attaque ; +10 par ennemi éliminé.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Fiction pure) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
+      "maj": "2026-12-25"
     },
     {
       "cle": "vitesse",

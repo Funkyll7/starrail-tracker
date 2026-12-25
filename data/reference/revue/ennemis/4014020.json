@@ -3,7 +3,7 @@
  "nom": "Le Donateur, capitaine des Légions, Lance de la Fureur",
  "groupe": "Mémoire du chaos — Écho des ténèbres",
  "sous": "Apparaît dans : Mémoire du chaos « Loin de chez soi » ; Mémoire du chaos « Souffle de l'autre rive » ; Mémoire du chaos « Pilier de la genèse » ; Mémoire du chaos « Grande finale » ; Mémoire du chaos « Écho des ténèbres » ….",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveaux 90, 92, 95) présent dans Arbitrage d'anomalie, Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W4_Hearse_00_AI.json). 4 capacités. Bilan de la fiche : 2 exact, 2 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -29,40 +29,40 @@
    "groupe": "Coups",
    "titre": "Fléau des vaincus",
    "jeu": "« Fléau des vaincus » (Skill01, phases 1/2, recharge 1, délai initial 1) — Chacun des personnages cibles génère 1 Conquérir ou être conquis, et se voit appliquer l'état Conquis. Conquis diminue les PV max pouvant être restaurés du personnage affecté. Réduire les PV de l'unité Conquérir ou être conquis correspondante restaure un pourcentage équivalent des PV max pouvant être restaurés du personnage correspondant. Élément : imaginaire. Cible : —. Paramètres du jeu : [0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 0,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Chacun des personnages cibles génère 1 Conquérir ou être conquis, et se voit appliquer l'état Conquis. » (effet non interprété (valeur ou portée ambiguë)) ; « Conquis diminue les PV max pouvant être restaurés du personnage affecté. » (effet non interprété (valeur ou portée ambiguë)) ; « Réduire les PV de l'unité Conquérir ou être conquis correspondante restaure un pourcentage équivalent des PV max pouvant être restaurés du personnage correspondant. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Le Donateur n'est pas ciblable et partage ses PV avec Nikador. Il joue juste après lui : aux tours 1, 2, 4, 6… de la phase 1, à chaque tour en phase 2. Aucun DGT : les Conquis restants sont retirés, puis un nouveau arrive par personnage (PV +20 % en phase 2). Tant que le sien est là, le personnage a 50 % de ses PV max bloqués, en proportion des PV restants du Conquis.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401402002",
    "groupe": "Coups",
    "titre": "Gloire aux défunts",
    "jeu": "« Gloire aux défunts » (Skill02, phase 2, recharge 1, délai initial 1) — Applique Terreur du Conflit à tous les personnages cibles. Lorsque Conquis est dissipé, la Terreur du Conflit correspondante est dissipée également. Paramètres du jeu : [0.1].",
-   "sim": "NON appliqué : « Applique Terreur du Conflit à tous les personnages cibles. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque Conquis est dissipé, la Terreur du Conflit correspondante est dissipée également. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Phase 2, juste après Fléau des vaincus : DGT subis +10 % pour chaque personnage, jusqu'à la mort de son Conquis ou jusqu'au Châtiment céleste.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401402003",
    "groupe": "Coups",
    "titre": "Châtiment céleste du Conflit",
    "jeu": "« Châtiment céleste du Conflit » (Skill03, phase 2, recharge 1, délai initial 1) — Contrôle le « Dieu impétueux, Roi fou, incarnation du Conflit », et inflige des DGT imaginaires à toutes les cibles alliées, équivalents à un pourcentage de leurs PV max. Ces DGT ignorent la DÉF des cibles, avec de fortes chances d'appliquer Emprisonnement aux cibles dans l'état Conquis. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [0.9, 1.5, 0.3, 0.15, 0.3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 0,9, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | « Ces DGT ignorent la DÉF des cibles, avec de fortes chances d'appliquer Emprisonnement aux cibles dans l'état Conquis. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Contrôle le « Dieu impétueux, Roi fou, incarnation du Conflit », et inflige des DGT imaginaires à toutes les cibles alliées, équivalents à un pourcentage de leurs PV max. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Phase 2, au tour suivant, juste après Puissance des déchus : DGT imaginaires de 90 % des PV max de chaque personnage, −15 points par Conquis manquant, +30 points si les 4 étaient là ; la DÉF ne compte pas. Emprisonnement (150 % de chances de base, 1 tour, action retardée de 30 %) à ceux qui ont encore la Terreur du Conflit. PV bloqués et Terreur prennent fin ensuite.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401402004",
    "groupe": "Passifs et phases",
    "titre": "Puissance des déchus",
    "jeu": "« Puissance des déchus » (Skill04, phase 2, recharge 1, délai initial 1) — Absorbe le « Conquérir ou être conquis » restant pour renforcer le « Dieu impétueux, Roi fou, incarnation du Conflit ». D'autre part, accorde Protection de robustesse au « Dieu impétueux, Roi fou, incarnation du Conflit » et dissipe ses malus de contrôle et de Rupture de faiblesse. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « D'autre part, accorde Protection de robustesse au « Dieu impétueux, Roi fou, incarnation du Conflit » et dissipe ses malus de contrôle et de Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Phase 2 : retire les Conquis restants (comptés pour le Châtiment céleste), dissipe les contrôles de Nikador et le sort de Rupture, robustesse remise au maximum. La protection ne dure que jusqu'au Châtiment, joué dans le même tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

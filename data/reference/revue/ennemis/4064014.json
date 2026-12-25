@@ -3,7 +3,7 @@
  "nom": "Mnémesprit d'ichor : Juge de l'Oubli",
  "groupe": "Fiction pure — Concepts illusoires",
  "sous": "Apparaît dans : Fiction pure « Concepts illusoires ».",
- "maj": "2026-12-23",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveau 85) présent dans Fiction pure. Modélisé à la main dans boss.json. 7 capacités. Bilan de la fiche : 1 exact, 8 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -20,80 +20,80 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_Serpent_01_AI_FS.json.",
-   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : simule, mecanique, aRelever) ; l'IA lue dans le jeu ne le pilote pas.",
-   "statut": "approche",
-   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
-   "source": "data/modes/boss.json"
+   "sim": "Regard de sang, deux Broyages, Scie, deux Tenailles, Désignation du coupable, Décapitation, et recommence (Monster_W4_Serpent_01_AI_FS). Deux actions par tour, trois avec le Regard.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406401401",
    "groupe": "Coups",
    "titre": "Broyage de sang impur",
    "jeu": "« Broyage de sang impur » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires massifs à une cible alliée désignée. Si la cible bénéficie d'un bouclier, réduit sa propre robustesse à la place. Cet effet de réduction de robustesse ne peut pas réduire la robustesse en dessous de 1. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [4.5, 120, 0] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 4,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Si la cible bénéficie d'un bouclier, réduit sa propre robustesse à la place. » (effet conditionnel ou propre au boss : non interprété) ; « Cet effet de réduction de robustesse ne peut pas réduire la robustesse en dessous de 1. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "450 % de l'ATQ (imaginaire) sur la cible verrouillée ; si elle a un bouclier, robustesse −40, sans passer sous le minimum ; −1 charge.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-406401403",
    "groupe": "Passifs et phases",
    "titre": "Regard de sang impur",
    "jeu": "« Regard de sang impur » (Skill03, phase 1, recharge 1, délai initial 1) — Verrouille un personnage désigné, augmente la VIT de cette unité et utilise Broyage de sang impur et Scie de sang impur sur la cible pendant plusieurs tours. Réalise 1 action supplémentaire après l'utilisation de cette capacité. Paramètres du jeu : [0.5, 0, 3].",
-   "sim": "« Verrouille un personnage désigné, augmente la VIT de cette unité et utilise Broyage de sang impur et Scie de sang impur sur la cible pendant plusieurs tours. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Verrouille une cible : 3 charges, VIT +50 %, une action de plus par tour ; retiré par la Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406401404",
    "groupe": "Coups",
    "titre": "Scie de sang impur",
    "jeu": "« Scie de sang impur » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires massifs à une cible alliée désignée. Une partie des PV perdus par la cible se transforme en Corrosion. Si la cible bénéficie d'un bouclier, réduit à la place sa propre robustesse. Cet effet de réduction de robustesse ne peut pas réduire la robustesse en dessous de 1. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [6, 120] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 6, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | NON appliqué : « Une partie des PV perdus par la cible se transforme en Corrosion. » (effet non interprété (valeur ou portée ambiguë)) ; « Si la cible bénéficie d'un bouclier, réduit à la place sa propre robustesse. » (effet conditionnel ou propre au boss : non interprété) ; « Cet effet de réduction de robustesse ne peut pas réduire la robustesse en dessous de 1. » (effet non interprété (valeur ou portée ambiguë)) Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "600 % de l'ATQ à la dernière charge ; si la cible a un bouclier, robustesse −40 ; fin du Regard.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406401405",
    "groupe": "Coups",
    "titre": "Tenailles de sang impur",
    "jeu": "« Tenailles de sang impur » (Skill05, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires massifs à toutes les cibles et convertit une partie des PV perdus en Corrosion. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [4, 0.5, 0.2, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Inflige des DGT imaginaires massifs à toutes les cibles et convertit une partie des PV perdus en Corrosion. » (effet non interprété (valeur ou portée ambiguë)) Corrosion : 50 % des PV perdus récupérables, 20 % de l'écart par cible touchée, puis Renouveau +50 % (corroder, battle.js).",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "400 % de l'ATQ à toute l'équipe ; 50 % des PV perdus deviennent de la Corrosion.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-406401406",
    "groupe": "Passifs et phases",
    "titre": "Désignation du coupable",
    "jeu": "« Désignation du coupable » (Skill06, phase 1, recharge 1, délai initial 1) — Entre en état de charge. Lors de la prochaine action, utilise Décapitation de sang impur. Peut sélectionner 1 cible qui recevra les DGT les plus élevés de Décapitation de sang impur et Corruption de sang impur. Paramètres du jeu : [1].",
-   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « Lors de la prochaine action, utilise Décapitation de sang impur. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Désigne un allié ; en auto, celui au plus grand produit PV × bouclier (BattleEvent 20030). La Rupture annule la charge.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-406401407",
    "groupe": "Coups",
    "titre": "Décapitation de sang impur",
    "jeu": "« Décapitation de sang impur » (Skill07, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires aux personnages cibles non sélectionnés avec Désignation du coupable. Inflige des DGT imaginaires massifs aux personnages cibles sélectionnés avec Désignation du coupable et applique Corruption de sang impur en fonction de la quantité de DGT (non absorbés par le bouclier) subis par les personnages sélectionnés. Élément : imaginaire. Cible : —. Paramètres du jeu : [12, 4.5, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 12, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | NON appliqué : « Inflige des DGT imaginaires massifs aux personnages cibles sélectionnés avec Désignation du coupable et applique Corruption de sang impur en fonction de la quantité de DGT (non absorbés par le bouclier) subis par les personnages sélectionnés. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "1 200 % de l'ATQ à l'allié désigné, dont 50 % reviennent au début de son tour ; 450 % à tous les autres.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-406401408",
    "groupe": "Passifs et phases",
    "titre": "Jugement accéléré",
    "jeu": "« Jugement accéléré » (PassiveSkillInitiate, phase 1, recharge 1, délai initial 1) — Réduit les DGT subis lorsque l'unité n'est pas en état de Rupture de faiblesse. Lorsque cette unité subit une Rupture de faiblesse, son action est retardée davantage et elle s'inflige des DGT imaginaires massifs. Lorsqu'elle est en état de Rupture de faiblesse, cette unité subit plus de DGT. Paramètres du jeu : [0.2, 1, 0.2, 0.05].",
-   "sim": "NON appliqué : « Réduit les DGT subis lorsque l'unité n'est pas en état de Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque cette unité subit une Rupture de faiblesse, son action est retardée davantage et elle s'inflige des DGT imaginaires massifs. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsqu'elle est en état de Rupture de faiblesse, cette unité subit plus de DGT. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT subis −20 % hors Rupture ; en Rupture, +20 %, action retardée de 100 % de plus et 5 % de ses PV max perdus.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

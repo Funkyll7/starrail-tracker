@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W3_Clock_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : UseSkill01 (score 0.5) — AIFlag == 1 : si condition « ByCompareSkillUsageLimit » (non évaluée) : utilise « Réveil programmé » sinon utilise « Réveil musclé » || UseSkill02 (score 0.5) — AIFlag == 2 : utilise « Debout là-dedans » || UseSkill03 (score 0.5) — AIFlag == 3 : utilise « Réveil musclé »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage, une valeur initiale devinée) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W3_Clock_00_AI.json"
+   "sim": "Réveil programmé au plus une fois par 120 AV pour tout le camp, puis Debout là-dedans et Réveil musclé dans le même tour. Rupture : retour au début.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-300204001",

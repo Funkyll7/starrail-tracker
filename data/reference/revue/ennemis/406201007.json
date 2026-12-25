@@ -39,10 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Résonance de sang impur",
    "jeu": "« Résonance de sang impur » (Skill02, phase 1, recharge 1, délai initial 1) — Fait entrer cette unité et les autres Mnémesprits d'ichor : Phasianus présents sur le terrain dans l'état Résonance de sang impur. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Fait entrer cette unité et les autres Mnémesprits d'ichor : Phasianus présents sur le terrain dans l'état Résonance de sang impur. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Pose la Résonance sur lui et sur les autres Phasianus libres (ni Rupture ni contrôle) ; quand l'un attaque, les autres porteurs l'assistent. Perdue à la Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

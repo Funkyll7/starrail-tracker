@@ -60,20 +60,20 @@
    "groupe": "Passifs et phases",
    "titre": "Opération à haute température",
    "jeu": "« Opération à haute température » (Skill01, phase 1, recharge 1, délai initial 1) — Augmente légèrement l'ATQ et fortement la VIT. Ce bonus est dissipé en cas de Rupture de faiblesse. Paramètres du jeu : [0.2, 100].",
-   "sim": "NON appliqué : « Augmente légèrement l'ATQ et fortement la VIT. » (effet non interprété (valeur ou portée ambiguë)) ; « Ce bonus est dissipé en cas de Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ATQ +20 % et VIT +100 jusqu'à la Rupture (ou sa dissipation) ; il doit ensuite attaquer une fois avant de pouvoir le refaire.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-102301005",
    "groupe": "Coups",
    "titre": "Cendres dansantes",
    "jeu": "« Cendres dansantes » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT de feu à toutes les cibles. Les cibles qui souffrent de l'état Brûlure subissent des DGT de feu supplémentaires et voient cet état supprimé. Élément : feu. Cible : toute l'équipe. Paramètres du jeu : [3, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Les cibles qui souffrent de l'état Brûlure subissent des DGT de feu supplémentaires et voient cet état supprimé. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "300 % de l'ATQ à tous, +200 % aux cibles sous Brûlure, qui perdent alors leur Brûlure.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

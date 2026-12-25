@@ -57,20 +57,20 @@
    "groupe": "Coups",
    "titre": "Flèche en spirale",
    "jeu": "« Flèche en spirale » (Skill04, phase 1, recharge 1, délai initial 1) — Verrouille une cible unique. Lance Fin de l'arc sur cette cible lors de la prochaine action. Paramètres du jeu : [].",
-   "sim": "« Verrouille une cible unique. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Verrouille une cible (AML_Elite01_00_Aim) ; la capacité suivante la vise.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801301005",
    "groupe": "Coups",
    "titre": "Fin de l'arc",
    "jeu": "« Fin de l'arc » (Skill05, phase 1, recharge 1, délai initial 1) — Inflige des DGT quantiques massifs à une cible unique, avec de fortes chances de lui infliger Enchevêtrement. Élément : quantique. Cible : une cible. Paramètres du jeu : [6, 0.5, 0.8] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 25.",
-   "sim": "DGT : ATQ de l'ennemi × 6, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 25 | « Inflige des DGT quantiques massifs à une cible unique, avec de fortes chances de lui infliger Enchevêtrement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "6 × ATQ à la cible verrouillée ; Enchevêtrement (chance de base 100 %, 1 tour) : action retardée de 50 %, puis 0,8 × ATQ de DGT. Verrou retiré en cas de Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

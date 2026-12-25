@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W2_Feixiao_00_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Decision01 (score 0.5) — phase == 1 ET AIFlag == 1 : si modificateur « Monster_W2_Feixiao_00_IF_Skill09_Prepare » présent (Caster) : utilise « Malédiction fragmentâme » sinon utilise « Lame à projectile : Dent de sabre » || Decision01 (score 0.5) — phase == 1 ET AIFlag == 2 : utilise « Étreinte divine » || Decision01 (score 0.5) — phase == 1 ET AIFlag == 3 : si modificateur « Monster_W2_Feixiao_00_IF_Skill09_Prepare » présent (Caster) : utilise « Malédiction fragmentâme » sinon utilise « Lame à projectile : Dent de sabre » || Decision01 (score 0.5) — phase == 1 ET AIFlag == 4 : utilise « Grande hache : Griffe de fer » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 1 : si modificateur « Monster_W2_Feixiao_00_IF_Skill09_Prepare » présent (Caster) : utilise « Malédiction fragmentâme » sinon utilise « Grande hache : Griffe de fer » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 2 : utilise « Étreinte divine » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 3 : si modificateur « Monster_W2_Feixiao_00_IF_Skill09_Prepare » présent (Caster) : utilise « Malédiction fragmentâme » sinon utilise « Lame à projectile : Dent de sabre » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 4 : si modificateur « OneMore » présent (Caster) : utilise « Lame à projectile : Dent de sabre » sinon utilise « Linceul de tempête » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 5 : utilise « Balayage des cieux et gouffre de la terre » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 6 : si modificateur « Monster_W2_Feixiao_00_IF_Skill09_Prepare » présent (Caster) : utilise « Malédiction fragmentâme » sinon utilise « Lame à projectile : Dent de sabre »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W2_Feixiao_00_AI_IF.json"
+   "sim": "Le moteur fait tourner ce fichier (ia-ennemi.js), deux actions par tour ; Malédiction fragmentâme remplace Dent de sabre (ou Griffe de fer) quand son compte à rebours est à 1 ou moins et qu'il reste au moins deux personnages.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-203501201",
@@ -58,40 +58,40 @@
    "groupe": "Coups",
    "titre": "Linceul de tempête",
    "jeu": "« Linceul de tempête » (Skill07, phase 2, recharge 1, délai initial 1) — Entre en résonance avec toutes les parties de la Bête intérieure de l'Éclipse et dissipe leur état de Rupture de faiblesse. Cette unité ne peut pas être attaquée avant sa prochaine action. Elle utilise Balayage des cieux et gouffre de la terre sur toutes les cibles lors de sa prochaine action. Paramètres du jeu : [2].",
-   "sim": "NON appliqué : « Entre en résonance avec toutes les parties de la Bête intérieure de l'Éclipse et dissipe leur état de Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë)) ; « Elle utilise Balayage des cieux et gouffre de la terre sur toutes les cibles lors de sa prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, KARMA : les trois membres sortent de Rupture et de contrôle, leur action est retardée de deux tours de la générale ; elle n'est plus ciblable jusqu'à son tour (une Rupture de la Bête l'y ramène) et la charge met fin à son tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-203501205",
    "groupe": "Coups",
    "titre": "Balayage des cieux et gouffre de la terre",
    "jeu": "« Balayage des cieux et gouffre de la terre » (Skill08, phase 2, recharge 1, délai initial 1) — Inflige des DGT de vent massifs à toutes les cibles et renforce cette unité en fonction des parties qui ne sont pas en état de Rupture de faiblesse. Chaque partie qui ne subit pas une Rupture de faiblesse augmente les DGT infligés via cette capacité, et cette capacité renforce les parties qui ne subissent pas de Rupture de faiblesse. Élément : vent. Cible : toute l'équipe. Paramètres du jeu : [3.5, 1.5, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | NON appliqué : « Chaque partie qui ne subit pas une Rupture de faiblesse augmente les DGT infligés via cette capacité, et cette capacité renforce les parties qui ne subissent pas de Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, KARMA : 350 % de l'ATQ à toutes les cibles, +150 % si les Griffes n'ont pas subi de Rupture pendant la charge, +100 % pour la Gueule (Indignation sur 2 cibles au hasard, 2 tours) et +100 % pour la Queue (Affaiblissement, DGT −20 %, 2 tours).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-203501206",
    "groupe": "Coups",
    "titre": "Malédiction fragmentâme",
    "jeu": "« Malédiction fragmentâme » (Skill09, phases 1/2, recharge 1, délai initial 1) — Les alliés peuvent sélectionner un personnage. Inflige ensuite des DGT de vent au personnage sélectionné et lui applique l'état Malédiction. Dans l'état Malédiction, le personnage allié et son invocation sont en Retrait. D'autre part, invoque le Loup sanguinolent pour remplacer le personnage en retrait au combat. Le Loup sanguinolent est considéré comme un personnage cible. Élément : vent. Cible : —. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « D'autre part, invoque le Loup sanguinolent pour remplacer le personnage en retrait au combat. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Inflige ensuite des DGT de vent au personnage sélectionné et lui applique l'état Malédiction. » (effet non interprété (valeur ou portée ambiguë)) ; « Dans l'état Malédiction, le personnage allié et son invocation sont en Retrait. » (effet non interprété (valeur ou portée ambiguë))",
+   "sim": "Tout est joué (ennemis-propres.js, KARMA et loupNe) : DGT de vent, personnage et invocation en retrait, Loup sanguinolent à sa place. Seule limite : la puissance de combat, qui pondère le tirage du personnage dans le jeu, n'est écrite dans aucun fichier ; elle est prise égale pour tous, un porteur de dégâts comptant double. En phase 1, le tour de la première Malédiction dépend aussi d'un compteur dont la valeur de départ manque dans les fichiers (prise à 0).",
    "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-203501207",
    "groupe": "Passifs et phases",
    "titre": "Connivence",
    "jeu": "« Connivence » (PassiveSkill01, phases 1/2, recharge 1, délai initial 1) — Le tour supplémentaire de la Sombre générale du karma entre en résonance avec les membres de la Bête impitoyable corrompue. La Résonance dissipe l'état de Rupture de faiblesse des membres et renforce leur prochaine action. La Résonance de la Gueule dévore-nuages a de fortes chances de faire entrer tous les alliés dans l'état Indignation. La Résonance des Griffes de fracture dimensionnelle augmente considérablement les DGT. La Résonance de la Queue purificatrice de monde a de fortes chances de faire entrer tous les alliés dans l'état Affaiblissement. Paramètres du jeu : [120, 0.1].",
-   "sim": "NON appliqué : « La Résonance dissipe l'état de Rupture de faiblesse des membres et renforce leur prochaine action. » (effet non interprété (valeur ou portée ambiguë)) ; « La Résonance de la Gueule dévore-nuages a de fortes chances de faire entrer tous les alliés dans l'état Indignation. » (effet non interprété (valeur ou portée ambiguë)) ; « La Résonance de la Queue purificatrice de monde a de fortes chances de faire entrer tous les alliés dans l'état Affaiblissement. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, KARMA : Étreinte divine choisit les deux membres les plus lents, les sort de Rupture et de contrôle, et place avant chacun une Résonance (VIT 120) : Gueule 360 % à tous et Indignation sur 2 cibles, Griffes 480 % en diffusion, Queue 360 % à tous et Affaiblissement ; le membre repart d'une jauge entière. Résonance perdue : 250 % sur une cible. Un membre dont la résonance a pris fin avance toute l'équipe de 10 % à sa Rupture suivante.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-203501208",

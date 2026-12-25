@@ -30,18 +30,20 @@
    "groupe": "Coups",
    "titre": "Première floraison",
    "jeu": "« Première floraison » — Accorde 1 cumul de Sourire malicieux à Béatitude suprême inversée : Archilotus malfaisant. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "À chacun de ses tours, 1 cumul de Sourire malicieux pour l'Archilotus : DGT +10 % par cumul, 10 au plus.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-502201003",
    "groupe": "Passifs et phases",
    "titre": "Passif — Raillerie fatale",
    "jeu": "« Raillerie fatale » — Après avoir subi un coup fatal, accorde du Panache aux alliés. Cible (donnée du jeu) : autre. Paramètres du jeu : [5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "À sa mort, 5 Panache pour l'équipe.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

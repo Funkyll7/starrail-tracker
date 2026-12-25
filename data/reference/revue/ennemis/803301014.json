@@ -78,10 +78,10 @@
    "groupe": "Coups",
    "titre": "Esprit d'équipe",
    "jeu": "« Esprit d'équipe » (Skill05, phase 1, recharge 1, délai initial 1) — Invoque un Agent de terrain ou un Agent de sécurité, et accorde 1 point de performance à tous les Agents de terrain et Agents de sécurité. Paramètres du jeu : [1, 0.5].",
-   "sim": "« Invoque un Agent de terrain ou un Agent de sécurité, et accorde 1 point de performance à tous les Agents de terrain et Agents de sécurité. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Invoque un Agent de sécurité ou un Agent de terrain (délais 50 % et 100 %, sans dépasser 5 ennemis) et donne 1 point de performance (DGT +50 %) à chaque agent qui n'en a pas.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-803301007",

@@ -39,20 +39,20 @@
    "groupe": "Coups",
    "titre": "Souffle de la faim",
    "jeu": "« Souffle de la faim » — Inflige des DGT de vent à un allié désigné et aux cibles adjacentes, et a de fortes chances de leur appliquer Toxine bestiale. Élément : vent. Cible (donnée du jeu) : diffusion. Paramètres du jeu : [3,5, 2, 0,75, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "DGT : 8 coups, ATQ de l'ennemi × 3,5 au total sur la cible et ses voisines. Toxine bestiale 2 tours (chance de base de 200 %) : DGT infligés −75 %. Lancer une comicompétence ou mettre l'ennemi en Rupture la retire et donne une action immédiate. Énergie donnée à chaque allié touché : 10.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-503301004",
    "groupe": "Coups",
    "titre": "Communion primordiale",
    "jeu": "« Communion primordiale » — Inflige des DGT de vent mineurs à toutes les cibles alliées et applique Paralysie aux cibles alliées affectées par Toxine bestiale. Élément : vent. Cible (donnée du jeu) : tous. Paramètres du jeu : [1, 4, 30] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "DGT : ATQ de l'ennemi × 4 à toute l'équipe. Toute cible sous Toxine bestiale passe en Paralysie : 1 tour perdu et 30 points d'énergie retirés. Énergie donnée à chaque allié touché : 10.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-503301003",

@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W2_Huanlong_00_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag, Phase_Flag, SummonTimes). Règles : Decision00 (score 0.5) — AIFlag == 0 ET phase == 1 : utilise « Lien jumeau » || Decision01 (score 0.5) — AIFlag == 1 ET phase == 1 ET Phase_Flag == 1 : utilise « Claquement de doigts : Formation éolienne » || Decision03 (score 0.5) — AIFlag == 2 ET phase == 1 ET Phase_Flag == 1 : utilise « Balayage de purification » || Decision01 (score 0.5) — AIFlag == 3 ET phase == 1 ET Phase_Flag == 1 : utilise « Claquement de doigts : Formation éolienne » || Decision02 (score 0.5) — AIFlag == 4 ET phase == 1 ET Phase_Flag == 1 : utilise « Racines enchevêtrées : Puissance de l'Abondance » || Decision01 (score 0.5) — AIFlag == 5 ET phase == 1 ET Phase_Flag == 1 : utilise « Chute d'étoile, larme de lune : Puissance de la Destruction » || Decision00 (score 0.5) — AIFlag == 0 ET phase == 1 : utilise « Lien jumeau » || Decision02 (score 0.5) — AIFlag == 1 ET phase == 1 ET Phase_Flag == 2 : utilise « Claquement de doigts : Tonnerre rugissant » || Decision03 (score 0.5) — AIFlag == 2 ET phase == 1 ET Phase_Flag == 2 : utilise « Racines enchevêtrées : Pouvoir du ravage » || Decision02 (score 0.5) — AIFlag == 3 ET phase == 1 ET Phase_Flag == 2 : utilise « Claquement de doigts : Tonnerre rugissant » || Decision03 (score 0.5) — AIFlag == 4 ET phase == 1 ET Phase_Flag == 2 : utilise « Racines enchevêtrées : Pouvoir du ravage » || Decision01 (score 0.5) — AIFlag == 5 ET phase == 1 ET Phase_Flag == 2 : utilise « Chute d'étoile, larme de lune : Puissance de l'Abondance » || … (6 autres décisions)",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage, une valeur initiale devinée) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W2_Huanlong_00_AI_IF.json"
+   "sim": "Le moteur fait tourner ce fichier (ia-ennemi.js). Phase 1 : Lien jumeau, puis les attaques de la forme en cours, puis Chute d'étoile change de forme. Phase 2 : Lien jumeau, Néant, Fureur, Apothéose de l'Arbre ; Douleur primordiale ouvre les cycles suivants. Trois actions au premier tour et après certaines invocations, deux ensuite.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801502201",
@@ -48,18 +48,20 @@
    "groupe": "Coups",
    "titre": "Racines enchevêtrées : Puissance de l'Abondance",
    "jeu": "« Racines enchevêtrées : Puissance de l'Abondance » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT de vent à une cible unique et retarde son action. D'autre part, fait attaquer tous les Lotus de l'Abondance sur le champ de bataille en mesure d'agir. Élément : vent. Cible : toute l'équipe. Paramètres du jeu : [3, 0.1, 5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | « Inflige des DGT de vent à une cible unique et retarde son action. » → retard d'action de la cible : 10 % (2e paramètre)",
-   "statut": "approche",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, HUANLONG : DGT de vent à 1 cible, action retardée de 10 %, −5 énergie par Lotus de l'Abondance ni en Rupture ni contrôlé.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801502204",
    "groupe": "Coups",
    "titre": "Racines enchevêtrées : Pouvoir du ravage",
    "jeu": "« Racines enchevêtrées : Pouvoir du ravage » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT de foudre à une cible unique et retarde son action. D'autre part, permet à tous les Lotus de la Destruction sur le champ de bataille en mesure d'agir de lancer une attaque. Élément : foudre. Cible : toute l'équipe. Paramètres du jeu : [3, 0.1, 0.25, 2, 1.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT de foudre à une cible unique et retarde son action. » → retard d'action de la cible : 10 % (2e paramètre)",
-   "statut": "approche",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, HUANLONG : DGT de foudre à 1 cible, action retardée de 10 %, et 25 % de PV max bloqués pendant 2 tours (chance de base 150 %) par Lotus de la Destruction ni en Rupture ni contrôlé.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801502205",
@@ -93,10 +95,10 @@
    "groupe": "Passifs et phases",
    "titre": "Lien jumeau",
    "jeu": "« Lien jumeau » (Skill08, phase 1, recharge 1, délai initial 1) — Invoque le Lotus de l'Abondance et le Lotus de la Destruction. Paramètres du jeu : [].",
-   "sim": "« Invoque le Lotus de l'Abondance et le Lotus de la Destruction. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, HUANLONG : 2 Lotus au premier emploi, puis complète jusqu'à 4 (noirs à gauche, blancs à droite), délais 0,5 / 1 / 2 / 1,5. Protection de robustesse jusqu'à la mort d'un Lotus. Dès la difficulté 3, les Lotus restants reprennent 25 % de PV et leur robustesse.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801502209",
@@ -121,19 +123,20 @@
    "groupe": "Passifs et phases",
    "titre": "Lien jumeau",
    "jeu": "« Lien jumeau » (Skill11, phase 2, recharge 1, délai initial 1) — Invoque le Lotus de l'Abondance et le Lotus de la Destruction. Paramètres du jeu : [].",
-   "sim": "« Invoque le Lotus de l'Abondance et le Lotus de la Destruction. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, HUANLONG : 4 nouveaux Lotus au délai 2 (les anciens disparaissent) : 2 noirs et 2 blancs, puis 4 de la couleur du bonus en cours, puis 4 de l'autre. Protection de robustesse jusqu'à la mort d'un Lotus ; +20 % de PV max à la difficulté 4.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801502212",
    "groupe": "Coups",
    "titre": "Racines enchevêtrées : Douleur primordiale",
    "jeu": "« Racines enchevêtrées : Douleur primordiale » (Skill12, phase 2, recharge 1, délai initial 1) — Inflige des DGT imaginaires à toutes les cibles et retarde leur action. D'autre part, permet à tous les Lotus sur le champ de bataille en mesure d'agir de lancer une attaque. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [2.5, 0.1, 5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | « Inflige des DGT imaginaires à toutes les cibles et retarde leur action. » → retard d'action de la cible : 10 % (2e paramètre)",
-   "statut": "approche",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, HUANLONG : DGT imaginaires à toute l'équipe, action retardée de 10 % ; chaque Lotus prêt retire 5 énergie ou bloque 25 % de PV max au personnage de son rang.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801502213",

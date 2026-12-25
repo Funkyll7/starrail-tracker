@@ -49,10 +49,10 @@
    "groupe": "Coups",
    "titre": "Messagère porteuse de chaînes",
    "jeu": "« Messagère porteuse de chaînes » — Verrouille une cible et entre en état de charge. Utilise Évangile de la cage lors de l'action suivante. Lorsque cette unité est en état de charge, si elle est attaquée par une autre cible, elle verrouille également l'assaillant. Retarde l'action de cette unité lorsqu'elle subit Rupture de faiblesse en état de charge. Élément : physique. Cible (donnée du jeu) : unique. énergie donnée à l'allié touché : 0.",
-   "sim": "Jouée dans le cycle simulé (position 3/4) : le code verrouille une cible tirée selon l'aggro ; la prochaine attaque de l'ennemi vise cette cible. Aucun autre effet de la capacité n'est modélisé.",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "seul le verrouillage est simulé ; l'état de charge / le reste du texte ne l'est pas"
+   "sim": "Simulé : enchaîne un personnage au hasard ; chaque assaillant pas encore enchaîné le devient (4 au plus) ; si plus personne n'est enchaîné, une nouvelle cible est tirée. Rupture : charge perdue, action retardée de 50 % de plus. Évangile de la cage partage ses DGT entre les seules cibles enchaînées.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300303004",

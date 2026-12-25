@@ -48,20 +48,20 @@
    "groupe": "Coups",
    "titre": "Coupe remplie",
    "jeu": "« Coupe remplie » — Entre en état de charge, avec de fortes chances d'appliquer Banquet déchaîné ou Banquet tonitruant à toutes les cibles. Utilise « Purification des péchés » lors de la prochaine action. Élément : vent. Cible (donnée du jeu) : tous. Paramètres du jeu : [1, 2, 1,2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 4/6). Touche chaque allié en vie : ATQ de l'ennemi × 1 sur chacun ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (vent) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « avec de fortes chances d'appliquer Banquet déchaîné ou Banquet tonitruant à toutes les cibles » | « Utilise « Purification des péchés » lors de la prochaine action »"
+   "sim": "Aucun DGT. Faille de vent ET Choc (chance de base 100 %, 120 % de l'ATQ, 2 tours) sur chaque membre de l'équipe ; si tous les DoT de l'équipe disparaissent avant Purification des péchés, la séquence repart à Festin destiné.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300305005",
    "groupe": "Coups",
    "titre": "Purification des péchés",
    "jeu": "« Purification des péchés » — Provoque immédiatement tous les dégâts sur la durée actuellement actifs sur toutes les cibles une fois et dissipe tous les effets de dégâts sur la durée sur toutes les cibles. Élément : vent. Cible (donnée du jeu) : tous. Paramètres du jeu : [1,25] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
-   "sim": "Jouée dans le cycle simulé (position 5/6). Touche chaque allié en vie : ATQ de l'ennemi × 1,25 sur chacun ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (vent) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « et dissipe tous les effets de dégâts sur la durée sur toutes les cibles »"
+   "sim": "Aucun DGT propre. Tous les DoT de chaque personnage se déclenchent aussitôt à 125 %, puis sont retirés.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "internes",

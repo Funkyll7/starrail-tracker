@@ -48,10 +48,10 @@
    "groupe": "Coups",
    "titre": "Messagère porteuse de chaînes",
    "jeu": "« Messagère porteuse de chaînes » (Skill04, phase 1, recharge 1, délai initial 1) — Verrouille une cible et entre en état de charge. Utilise Évangile de la cage lors de l'action suivante. Lorsque cette unité est en état de charge, si elle est attaquée par une autre cible, elle verrouille également l'assaillant. Retarde l'action de cette unité lorsqu'elle subit Rupture de faiblesse en état de charge. Paramètres du jeu : [].",
-   "sim": "« Verrouille une cible et entre en état de charge. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Utilise Évangile de la cage lors de l'action suivante. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque cette unité est en état de charge, si elle est attaquée par une autre cible, elle verrouille également l'assaillant. » (effet conditionnel ou propre au boss : non interprété) ; « Retarde l'action de cette unité lorsqu'elle subit Rupture de faiblesse en état de charge. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Enchaîne un personnage au hasard ; chaque assaillant pas encore enchaîné le devient (4 au plus) ; si plus personne n'est enchaîné, une nouvelle cible est tirée. Rupture : charge perdue, action retardée de 50 % de plus. Évangile de la cage partage ses DGT entre les seules cibles enchaînées.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300303004",

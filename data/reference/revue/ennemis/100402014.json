@@ -39,8 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Champ d'aura de la garnison",
    "jeu": "Accorde une Barrière à une autre unité de son équipe. La Barrière annule tous les DGT subis à l'exception des dégâts sur la durée jusqu'à ce que l'unité soit attaquée (les DGT de l'attaque étant annulés). Paramètres du jeu [] ; élément aucun ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "ennemis-propres.js, GEPARD : une Barrière sur toutes les autres unités de son camp : elle annule les DGT directs jusqu'à la fin de l'attaque reçue ; les dégâts sur la durée passent.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100402004",
@@ -67,9 +69,10 @@
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_Common_SequenceThree_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nDECISION UseSequenceSkill | \n  UseSequencedSkill {}\n",
-   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
-   "statut": "faux",
-   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+   "sim": "ennemis-propres.js, GEPARD : suite fixe du fichier, lue par l'interpréteur (Frappe de givre, Champ d'aura, Poing de la conviction, Chute d'eau glacée), deux actions par tour ; vérifiée au journal de combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ]
 }

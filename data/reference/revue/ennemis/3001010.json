@@ -30,10 +30,10 @@
    "groupe": "Coups",
    "titre": "Lancer de dé",
    "jeu": "« Lancer de dé » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques mineurs à une cible unique, avec une chance de réduire sa RÉS aux effets. Élément : physique. Cible : une cible. Paramètres du jeu : [2.5, 0.2, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Inflige des DGT physiques mineurs à une cible unique, avec une chance de réduire sa RÉS aux effets. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "250 % de l'ATQ sur une cible, puis RÉS aux effets −20 % pendant 1 tour (chance de base 100 %).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

@@ -29,20 +29,20 @@
    "groupe": "Coups",
    "titre": "Passez de bananes vacances",
    "jeu": "« Passez de bananes vacances » (Skill01, phase 1, recharge 1, délai initial 1) — Régénère l'énergie d'une cible désignée. Cette capacité ne peut être utilisée que dans l'état Canal de récréation. Paramètres du jeu : [0.5].",
-   "sim": "NON appliqué : « Régénère l'énergie d'une cible désignée. » (effet non interprété (valeur ou portée ambiguë)) ; « Cette capacité ne peut être utilisée que dans l'état Canal de récréation. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "En récréation : +50 % de l'énergie max de la cible désignée.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300201102",
    "groupe": "Coups",
    "titre": "Semestre cauchebananardesque",
    "jeu": "« Semestre cauchebananardesque » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT quantiques mineurs à toutes les cibles alliées et réduit leur énergie. Ne peut être utilisé que dans l'état Canal de cours. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [1.5, 15] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 1,5, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Inflige des DGT quantiques mineurs à toutes les cibles alliées et réduit leur énergie. » (effet non interprété (valeur ou portée ambiguë)) ; « Ne peut être utilisé que dans l'état Canal de cours. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "1,5 × ATQ quantique à tous et −15 d'énergie.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-300201103",
@@ -59,10 +59,10 @@
    "groupe": "Passifs et phases",
    "titre": "Interruption du bananaprogramme",
    "jeu": "« Interruption du bananaprogramme » (SkillP01, phase 1, recharge 1, délai initial 1) — Bascule de l'état Canal de cours à l'état Canal de récréation après avoir été attaqué. Une fois dans l'état Canal de récréation, il n'est pas possible de basculer à un autre état après avoir été attaqué. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Bascule de l'état Canal de cours à l'état Canal de récréation après avoir été attaqué. » (effet non interprété (valeur ou portée ambiguë)) ; « Une fois dans l'état Canal de récréation, il n'est pas possible de basculer à un autre état après avoir été attaqué. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Passe en Canal de récréation dès qu'il est attaqué, contrôlé ou en Rupture (Flop, AIFlag = 0), sauf sous Soutien scolaire. Deux actions par tour en récréation.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300201105",

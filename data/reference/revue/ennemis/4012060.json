@@ -30,19 +30,20 @@
    "groupe": "Passifs et phases",
    "titre": "Tyran des vaincus",
    "jeu": "« Tyran des vaincus » (Skill01, phase 1, recharge 1, délai initial 1) — Conquérir ou être conquis n'agira pas. Paramètres du jeu : [1, 0, 0.135, 0.135, 1.2].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "N'agit jamais. Lié à un personnage : subit +100 % de DGT de ce personnage et de son mnémesprit. PV +20 % en phase 2. Disparaît sans récompense si ce personnage est mis KO.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401206002",
    "groupe": "Passifs et phases",
    "titre": "Porteur de toutes les blessures",
    "jeu": "« Porteur de toutes les blessures » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Les DGT subis augmentent considérablement en cas d'attaque par une cible avec l'état Conquis. Consomme les PV de « Le Donateur, capitaine des Légions, Lance de la Fureur » en cas de coup fatal. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Les DGT subis augmentent considérablement en cas d'attaque par une cible avec l'état Conquis. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Éliminé par notre équipe : Nikador (PV partagés avec le Donateur) perd 13,5 % de ses PV max, et le personnage lié récupère ses PV max bloqués et perd la Terreur du Conflit.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

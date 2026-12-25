@@ -3,7 +3,7 @@
  "nom": "Dieu impétueux, Roi fou, incarnation du Conflit",
  "groupe": "Mémoire du chaos — Conflit de la Création",
  "sous": "Apparaît dans : Mémoire du chaos « Conflit de la Création ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveau 90) présent dans Mémoire du chaos. Joue ses capacités selon son fichier d'IA (Monster_W4_Nikadory_00_AI.json). 12 capacités. Bilan de la fiche : 8 exact, 2 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_Nikadory_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Decision01 (score 0.5) — phase == 1 ET AIFlag == 1 ET modificateur « Monster_W4_Nikadory_00_WithHearse » présent (Caster) : utilise « Survie des eaux mortes » || Decision01 (score 0.5) — phase == 1 ET AIFlag == 2 ET modificateur « Monster_W4_Nikadory_00_WithHearse » présent (Caster) : utilise « Bûcher des hautes tombes » || Decision01 (score 0.5) — phase == 1 ET AIFlag == 3 ET modificateur « Monster_W4_Nikadory_00_WithHearse » présent (Caster) : utilise « Immolation du jour et de la nuit » || Decision01 (score 0.5) — phase == 1 ET AIFlag == 4 ET modificateur « Monster_W4_Nikadory_00_WithHearse » présent (Caster) : si modificateur « OneMore » présent (Caster) : utilise « Survie des eaux mortes » sinon utilise « Calamité éternelle » || Decision01 (score 0.5) — phase == 1 ET AIFlag == 5 ET modificateur « Monster_W4_Nikadory_00_WithHearse » présent (Caster) : utilise « Royaumes balayés et légions décimées » || Decision01 (score 0.5) — phase == 1 ET AIFlag == 6 ET modificateur « Monster_W4_Nikadory_00_WithHearse » présent (Caster) : utilise « Épine pourfendeuse de monde » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 1 ET modificateur « Monster_W4_Nikadory_00_WithHearse » présent (Caster) : utilise « Immolation du jour et de la nuit » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 2 ET modificateur « Monster_W4_Nikadory_00_WithHearse » présent (Caster) : si modificateur « OneMore » présent (Caster) : utilise « Survie des eaux mortes » sinon utilise « Calamité éternelle » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 3 ET modificateur « Monster_W4_Nikadory_00_WithHearse » présent (Caster) : si modificateur « Monster_W4_Nikadory_00_UltraPrepare » présent (Caster) : utilise « Royaumes balayés et légions décimées » sinon utilise « Bûcher des hautes tombes » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 4 ET modificateur « Monster_W4_Nikadory_00_WithHearse » présent (Caster) : si modificateur « OneMore » présent (Caster) : utilise « Bûcher des hautes tombes » sinon utilise « Épine pourfendeuse de monde » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 5 ET modificateur « Monster_W4_Nikadory_00_WithHearse » présent (Caster) : utilise « Survie des eaux mortes » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 6 ET modificateur « Monster_W4_Nikadory_00_WithHearse » présent (Caster) : si modificateur « OneMore » présent (Caster) : utilise « Épine pourfendeuse de monde » sinon utilise « Bûcher des hautes tombes » || … (13 autres décisions)",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W4_Nikadory_00_AI.json"
+   "sim": "Suite du fichier d'IA, 2 actions par tour. Phase 1 : Lance-éclair, Flammes, puis Lance perce-ciel, Calamité, Faille, Flammes en boucle. Phase 2 : Survie, Bûcher, Immolation, Calamité (Survie si une autre action suit), Royaumes balayés, Épine. Changement de phase : action immédiate, suite reprise au début.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401401001",
@@ -75,9 +75,10 @@
    "groupe": "Coups",
    "titre": "Bûcher des hautes tombes",
    "jeu": "« Bûcher des hautes tombes » (Skill13, phase 2, recharge 1, délai initial 1) — Inflige des DGT imaginaires à toutes les cibles. Paramètres du jeu : []. Énergie donnée à l'allié touché : 10.",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : ATQ de l'ennemi × 1,8 imaginaires à toute l'équipe (Flammes inextinguibles, 2e valeur), en 5 coups de 20 % ; énergie donnée à chaque allié touché : 10.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401401007",
@@ -93,19 +94,20 @@
    "groupe": "Coups",
    "titre": "Immolation du jour et de la nuit",
    "jeu": "« Immolation du jour et de la nuit » (Skill14, phase 2, recharge 1, délai initial 1) — Inflige des DGT imaginaires mineurs successifs à des cibles aléatoires uniques. Paramètres du jeu : []. Énergie donnée à l'allié touché : 5.",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "10 frappes imaginaires d'ATQ × 0,9 : la première selon l'aggro, les suivantes tirées au hasard parmi ceux qui n'ont pas encore été touchés, puis on recommence. Énergie : 5 par frappe.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401401009",
    "groupe": "Coups",
    "titre": "Calamité éternelle",
    "jeu": "« Calamité éternelle » (Skill05, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT imaginaires à toutes les cibles alliées et applique Gloire. D'autre part, cette unité obtient Corps titanique. Lorsque le nombre de cumuls de Corps titanique tombe à 0, cette unité subit des DGT imaginaires massifs, voit son action retardée et régénère de l'énergie pour toutes les cibles. Bénéficier de Corps titanique augmente considérablement les DGT infligés par la prochaine attaque, avec de fortes chances d'appliquer Emprisonnement aux cibles attaquées. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [0.8, 12, 0.3, 0.15] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 0,8, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | « Bénéficier de Corps titanique augmente considérablement les DGT infligés par la prochaine attaque, avec de fortes chances d'appliquer Emprisonnement aux cibles attaquées. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Inflige des DGT imaginaires à toutes les cibles alliées et applique Gloire. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque le nombre de cumuls de Corps titanique tombe à 0, cette unité subit des DGT imaginaires massifs, voit son action retardée et régénère de l'énergie pour toutes les cibles. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : ATQ × 0,8 imaginaires à toute l'équipe. L'Armure de guerre est remplacée par Corps titanique : 12 cumuls, DGT subis −30 % ; Gloire pour toute l'équipe ; ses DGT +20 % jusqu'à la fin de sa prochaine attaque, qui a 60 % de chances de base d'Emprisonner chaque cible touchée (1 tour, action retardée de 30 %). Chaque attaque retire autant de cumuls que l'assaillant a de Gloire. À 0 : action retardée de 10 %, 15 % de l'énergie max à toute l'équipe, DGT imaginaires de 10 % de ses PV max, et la charge est perdue.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401401010",
@@ -121,20 +123,20 @@
    "groupe": "Passifs et phases",
    "titre": "Protection de la cité",
    "jeu": "« Protection de la cité » (PassiveSkill01, phases 1/2, recharge 1, délai initial 1) — Réduit les DGT que cette unité subit lorsqu'elle bénéficie d'un certain nombre de cumuls d'Armure de guerre. Perd 1 cumul d'Armure de guerre lorsque cette unité est attaquée. L'Armure de guerre est détruite lorsque les cumuls tombent à 0, ce qui inflige des DGT imaginaires massifs à cette unité et retarde son action. La cible qui a détruit l'Armure de guerre régénère de l'énergie. Après la destruction de l'Armure de guerre, cette unité subit également des DGT imaginaires mineurs supplémentaires lorsqu'elle est attaquée. Armure de guerre est restaurée au nombre de cumuls maximum à la fin du tour de cette unité. Paramètres du jeu : [7, 0.1, 0.1, 0.15, 0.1, 0.01].",
-   "sim": "NON appliqué : « Réduit les DGT que cette unité subit lorsqu'elle bénéficie d'un certain nombre de cumuls d'Armure de guerre. » (effet non interprété (valeur ou portée ambiguë)) ; « Perd 1 cumul d'Armure de guerre lorsque cette unité est attaquée. » (effet non interprété (valeur ou portée ambiguë)) ; « L'Armure de guerre est détruite lorsque les cumuls tombent à 0, ce qui inflige des DGT imaginaires massifs à cette unité et retarde son action. » (effet non interprété (valeur ou portée ambiguë)) ; « La cible qui a détruit l'Armure de guerre régénère de l'énergie. » (effet non interprété (valeur ou portée ambiguë)) ; « Après la destruction de l'Armure de guerre, cette unité subit également des DGT imaginaires mineurs supplémentaires lorsqu'elle est attaquée. » (effet conditionnel ou propre au boss : non interprété) ; « Armure de guerre est restaurée au nombre de cumuls maximum à la fin du tour de cette unité. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Armure de guerre : 7 cumuls, DGT subis −10 % tant qu'il en reste ; chaque attaque en retire 1. Au dernier : action retardée de 10 %, DGT imaginaires de 10 % de ses PV max (ni DÉF, ni RÉS, ni réductions), 15 % de l'énergie max à l'assaillant. Ensuite 1 % de ses PV max par attaque subie. Remise à 7 à la fin de son tour, sauf contrôle ou Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401401012",
    "groupe": "Passifs et phases",
    "titre": "Plutôt mourir au combat que revenir avec les honneurs",
    "jeu": "« Plutôt mourir au combat que revenir avec les honneurs » (PassiveSkill02, phases 1/2, recharge 1, délai initial 1) — Applique Gloire à toutes les cibles lors de l'utilisation de Calamité éternelle. Chaque cumul de Gloire augmente les DGT infligés et le taux de régénération d'énergie. Lorsque la cible affectée utilise sa compétence ou son ultime, Gloire peut se cumuler. L'état Gloire appliqué à toutes les cibles est dissipé après la prochaine action du « Dieu impétueux, Roi fou, incarnation du Conflit ». Paramètres du jeu : [0.3, 2, 0.1, 0.2, 0.6, 0.3].",
-   "sim": "NON appliqué : « Applique Gloire à toutes les cibles lors de l'utilisation de Calamité éternelle. » (effet non interprété (valeur ou portée ambiguë)) ; « Chaque cumul de Gloire augmente les DGT infligés et le taux de régénération d'énergie. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque la cible affectée utilise sa compétence ou son ultime, Gloire peut se cumuler. » (effet conditionnel ou propre au boss : non interprété) ; « L'état Gloire appliqué à toutes les cibles est dissipé après la prochaine action du « Dieu impétueux, Roi fou, incarnation du Conflit ». » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Gloire, donnée par Calamité éternelle : DGT +30 %, régénération d'énergie +10 % et par cumul, 2 cumuls au plus ; +1 juste avant une compétence (PC consommé) ou un ultime. Un mnémesprit partage celle de son invocateur. Retirée après l'attaque chargée et au changement de phase.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

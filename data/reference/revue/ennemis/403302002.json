@@ -3,7 +3,7 @@
  "nom": "Champion de la Marée noire",
  "groupe": "Fiction pure — Genèse des zones",
  "sous": "Apparaît dans : Fiction pure « Structure en trois actes » ; Fiction pure « Quand le mensonge devient vérité » ; Fiction pure « Affaire fictive » ; Fiction pure « Genèse des zones ».",
- "maj": "2026-12-23",
+ "maj": "2026-12-24",
  "resume": "élite (niveaux 65) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W4_Claymore_01_AI.json). 5 capacités. Bilan de la fiche : 4 exact, 1 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_Claymore_01_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : UseSkill01 (score 0.5) — AIFlag == 1 : utilise « Courant de l'effroi » || UseSkill02 (score 0.5) — AIFlag == 2 : si nombre d'unités (AllDarkTeam) == 0 : utilise « Affrontement létal » sinon utilise « Courant de l'effroi » || UseSkill03 (score 0.5) — (AIFlag == 3 OU AIFlag == 4 OU AIFlag == 5) : utilise « Stature » || UseSkill04 (score 0.5) — AIFlag == 6 : utilise « Brise-esprit »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage, une valeur initiale devinée) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W4_Claymore_01_AI.json"
+   "sim": "Ordre du fichier : Courant de l'effroi ; Affrontement létal et Stature dans le même tour ; Stature deux fois ; Brise-esprit. Un duel gagné remet la séquence au début.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403302001",
@@ -39,10 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Affrontement létal",
    "jeu": "« Affrontement létal » (Skill02, phase 1, recharge 1, délai initial 1) — Applique l'état Duel à cette unité, à un personnage allié désigné et à son invocation. Utilise Brise-esprit après 3 tours, en ciblant prioritairement l'unité ayant le plus grand nombre de bonus. Paramètres du jeu : [0.3, 0.5, 0.5, 0.5, 0.2, 0.2].",
-   "sim": "NON appliqué : « Applique l'état Duel à cette unité, à un personnage allié désigné et à son invocation. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Brise-esprit après 3 tours, en ciblant prioritairement l'unité ayant le plus grand nombre de bonus. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Duel avec l'allié qui a le plus de bonus : VIT +50 % aux deux, DGT échangés avec les autres −50 %, DGT +20 % par attaque lancée. Quand la cible a infligé 30 % des PV max, ou à la Rupture, le duel est gagné : DGT de toute l'équipe +20 % pendant 2 tours. Si la cible tombe, il joue aussitôt Brise-esprit.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403302003",
@@ -67,10 +67,10 @@
    "groupe": "Coups",
    "titre": "Fin prédestinée",
    "jeu": "« Fin prédestinée » (SkillP01, phase 1, recharge 1, délai initial 1) — Lorsqu'une attaque de cette unité inflige des DGT à une cible, convertit une partie des PV réduits de la cible en Corrosion. Paramètres du jeu : [0.5, 0.2, 0, 0.5].",
-   "sim": "NON appliqué : « Lorsqu'une attaque de cette unité inflige des DGT à une cible, convertit une partie des PV réduits de la cible en Corrosion. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Corrosion sur Stature et Brise-esprit : 50 % des PV perdus deviennent récupérables, 20 % rendus par cible touchée, puis Renouveau (DGT +50 % pour l'attaque suivante).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

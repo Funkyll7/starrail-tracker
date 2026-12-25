@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W2_Abomi01_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Règles : Decision01 (score 0.1) — Skill01 utilisable (délai initial 1, recharge 1) : si modificateur « Monster_W2_Abomi01_00_Revive » présent (Caster) : utilise « Vent impitoyable » sinon utilise « Vent impitoyable »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W2_Abomi01_00_AI.json"
+   "sim": "Vent impitoyable à chaque tour (deux animations selon qu'il porte encore Réjuvénation, mêmes valeurs).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202201001",
@@ -40,10 +40,10 @@
    "groupe": "Passifs et phases",
    "titre": "Réjuvénation",
    "jeu": "« Réjuvénation » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Restaure un certain montant de PV après avoir subi un coup fatal. Cet effet n'a pas de limite de durée mais peut être dissipé. Cet effet ne peut se déclencher qu'1 fois par combat. Paramètres du jeu : [0.5, 0, 0.5].",
-   "sim": "Rencontre.rejuvenation (battle.js) : au premier coup fatal, 50 % des PV max, malus dissipés et robustesse rétablie. Non simulé : la dissipation de l'effet par un allié.",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "Config/ConfigAbility/Monster/Monster_W2_Abomi01_00_Ability.json"
+   "sim": "Au premier coup fatal : malus retirés, PV rendus à 50 %, robustesse rétablie, une fois. L'effet est un bonus dissipable : la compétence de Pela, celle de Luka (trace A2) ou l'ultime de Luocha l'enlèvent.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202201003",

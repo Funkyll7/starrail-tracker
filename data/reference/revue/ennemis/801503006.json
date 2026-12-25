@@ -59,97 +59,120 @@
    "groupe": "Coups",
    "titre": "Préparation du Scud",
    "jeu": "Entre en état de charge. Applique 4 cumuls de Scud aux personnages cibles. Paramètres du jeu [3, 0.15, 5, 0.6, 0, 0] ; élément quantum ; cible autre ; phases [1, 2, 3] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 3 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "4 cumuls de Scud : d'abord un par personnage qui n'en porte pas, puis au hasard (4 au plus chacun). En auto-combat, le porteur lance un Scud dès que les PV les plus bas de l'équipe, bouclier compris, dépassent 55 % : Siphon du prana ([1] de PV max bloqués par cumul, [2] cumuls au plus) sur les alliés sans bouclier, DGT quantiques de [0] à toute l'équipe, puis Forte réverbération sur le porteur ([3] de chances). Une Rupture en phase 1 ou 2 retire tous les Scuds.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503006",
    "groupe": "Coups",
    "titre": "Carnaval des Scuds",
    "jeu": "Fait exploser tous les Scuds. Paramètres du jeu [5.6] ; élément quantum ; cible tous ; phases [1, 2, 3] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 5.6 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "Chaque Scud restant explose l'un après l'autre : Siphon du prana sur les alliés sans bouclier, puis DGT quantiques de [0] à toute l'équipe.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503007",
    "groupe": "Coups",
    "titre": "Duel des destinées convergentes",
    "jeu": "Lance plusieurs dés, en sélectionne un pour appliquer son effet sur les alliés, tandis que les effets restants s'appliquent sur les ennemis. Paramètres du jeu [] ; élément quantum ; cible autre ; phases [2, 3] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "attaqueEnnemie : ATQ × 0 × DÉF/RÉS de l'allié ; énergie donnée 5 (valeur par défaut `|| 5`) par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu. Écart : énergie 0 dans le jeu.",
-   "statut": "faux"
+   "sim": "Arbitrage : deux jeux de trois dés en alternance (Moment d'Aha, barrière, DGT ; puis Affaiblissement, bouclier, DGT). Le dé choisi profite à l'équipe, les deux autres au camp ennemi : ultime du boss avancé, barrière qui bloque une attaque, bouclier de 5 % des PV max, Affaiblissement de 30 % pendant 2 tours, ou DGT de feu de 300 % et Forte réverbération à 90 %. Reste à confirmer : l'auto-combat est supposé garder le dé au poids AutoSelectWeight le plus haut (Moment d'Aha avec un personnage de l'Allégresse, sinon DGT).",
+   "statut": "approche",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503008",
    "groupe": "Coups",
    "titre": "Jeu, set et match",
    "jeu": "Inflige des DGT imaginaires à toutes les cibles alliées, avec de fortes chances d'appliquer Forte réverbération à une cible aléatoire. Paramètres du jeu [3, 0.6] ; élément imag ; cible tous ; phases [3] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 3 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "DGT imaginaires de [0] à toute l'équipe, puis Forte réverbération sur une cible au hasard ([1] de chances, 1 tour, sans retard).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503009",
    "groupe": "Coups",
    "titre": "Que ce voyage nous mène vers la Destruction",
    "jeu": "Inflige des DGT quantiques massifs à toutes les cibles. Paramètres du jeu [5.6] ; élément quantum ; cible tous ; phases [2] ; énergie donnée par coup touché (SPHitBase) 20.",
-   "sim": "attaqueEnnemie : ATQ × 5.6 × DÉF/RÉS de l'allié ; énergie donnée 20 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "Lancée par « Que le spectacle commence » en phase 2 : [0] de l'ATQ en DGT quantiques à toute l'équipe, 20 d'énergie par cible.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503010",
    "groupe": "Coups",
    "titre": "Que l'Allégresse retourne au silence",
    "jeu": "Inflige des DGT quantiques massifs à toutes les cibles. Paramètres du jeu [5.6, 0.35] ; élément quantum ; cible tous ; phases [3] ; énergie donnée par coup touché (SPHitBase) 20.",
-   "sim": "attaqueEnnemie : ATQ × 5.6 × DÉF/RÉS de l'allié ; énergie donnée 20 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "Lancée par « Que le spectacle commence » en phase 3 : [0] de l'ATQ en DGT quantiques à toute l'équipe. L'événement gagne [1] de VIT dans cette phase.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-801503011",
    "groupe": "Passifs et phases",
    "titre": "Incarnation aux trois visages",
    "jeu": "Dans ce combat, Asat Pramad, Seigneur du Samvartasthâyi porte trois visages : Formation, Existence et Décadence. Chaque visage dispose de sa propre capacité unique. Paramètres du jeu [1, 1.1, 1.9, 1.7, 0, 0.35] ; élément quantum ; cible autre ; phases [1, 2, 3] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "PV ×[1] en phase 2 et ×[2] en phase 3. VIT +[5] en phase 3. Deux actions par tour dès la phase 1. Formation agit par son propre événement (VIT 120, Scuds puis explosion), Existence aussi (VIT 140, dés), Décadence joue l'IA.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-801503012",
    "groupe": "Passifs et phases",
    "titre": "Blagues infernales",
    "jeu": "Ajoute Que le spectacle commence à l'ordre d'action. Chaque fois que Que le spectacle commence agit, dissipe les malus de contrôle et l'état de Rupture de faiblesse d'Asat Pramad, Seigneur du Samvartasthâyi et utilise Que ce voyage nous mène vers la Destruction. Paramètres du jeu [] ; élément quantum ; cible autre ; phases [2] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "« Que le spectacle commence » : événement 20046, VIT 95, première action après une jauge entière. Il lève la Rupture et les contrôles d'Asat Pramad, puis lance la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-801503013",
    "groupe": "Passifs et phases",
    "titre": "Trois visages en un",
    "jeu": "Durant cette phase, Formation, Existence et Décadence partagent leurs PV, et les faces Formation et Existence ne peuvent pas être ciblées. Chaque fois que l'unité Que le spectacle commence agit, dissipe les malus de contrôle et l'état de Rupture de faiblesse d'Asat Pramad, Seigneur du Samvartasthâyi et utilise Que l'Allégresse retourne au silence. Paramètres du jeu [] ; élément quantum ; cible autre ; phases [3] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Phase 3 : une seule barre de PV pour les trois visages, seul Décadence peut être ciblé. Les Comédiologues restants disparaissent. « Que le spectacle commence » lève la Rupture et les contrôles, puis lance « Que l'Allégresse retourne au silence ».",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-801503014",
    "groupe": "Passifs et phases",
    "titre": "Première partie",
    "jeu": "Ajoute Entrée en scène à l'ordre d'action. Chaque fois qu'Entrée en scène agit, invoque un Comédiologue. Paramètres du jeu [0.35, 0.25, 0.15, 0.3] ; élément quantum ; cible autre ; phases [1, 2, 3] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "« Entrée en scène » : événement 20045, VIT 115 (+[2] en phase 2, +[3] en phase 3), agit dès le début et à chaque changement de phase. Il invoque jusqu'à 4 Comédiologues tant que le camp compte moins de 5 unités, les trois visages compris.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ia",
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_W5_AsatPramad_00_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP Phase01\nDECISION 单攻 | AIFlag Equal 4\n  SET AIFlag = 1\n  USE Skill02\nDECISION AOE | AIFlag Equal 1\n  SET AIFlag = 2\n  USE Skill01\nDECISION 起爆准备 | AIFlag Equal 2\n  SET AIFlag = 3\n  USE Skill03\nDECISION 起爆 | AIFlag Equal 3\n  SET AIFlag = 4\n  USE Skill04\nDECISION 单攻 | AIFlag Equal 6\n  SET AIFlag = 7\n  USE Skill02\nDECISION AOE | AIFlag Equal 5\n  SET AIFlag = 6\n  USE Skill01\nDECISION 起爆准备 | AIFlag Equal 7\n  SET AIFlag = 8\n  USE Skill03\nDECISION 起爆 | AIFlag Equal 8\n  SET AIFlag = 9\n  USE Skill04\nDECISION 单攻 | AIFlag Equal 11\n  SET AIFlag = 12\n  USE Skill02\nDECISION AOE | AIFlag Equal 10\n  SET AIFlag = 11\n  USE Skill01\nDECISION 起爆准备 | AIFlag Equal 12\n  SET AIFlag = 10\n  USE Skill05\nDECISION 起爆 | AIFlag Equal 9\n  SET AIFlag = 5\n  USE Skill07\nDECISION 单攻 | AIFlag Equal 14\n  SET AIFlag = 15\n  USE Skill02\nDECISION AOE | AIFlag Equal 13\n  SET AIFlag = 14\n  USE Skill01\nDECISION 起爆准备 | AIFlag Equal 15\n  SET AIFlag = 16\n  USE Skill06\nDECISION 起爆 | AIFlag Equal 16\n  SET AIFlag = 13\n  USE Skill08\nDECISION 单攻 | AIFlag Equal 20\n  SET AIFlag = 21\n  USE Skill02\nDECISION AOE | AIFlag Equal 21\n  SET AIFlag = 1\n  USE Skill01\nGROUP Phase02\nDECISION 起爆准备 | AIFlag Equal 2\n  SET AIFlag = 3\n  USE Skill03\nDECISION 单攻 | AIFlag Equal 1",
-   "sim": "1.117.1 : départ AIFlag 5 (CustomValues), phase 2 AIFlag 1, phase 3 : visage ciblable à AIFlag 1 (Joie de la nihilité, Jeu set et match, Triple mépris, Jeu set et match). Les deux autres visages et « Que le spectacle commence » restent à relire.",
-   "statut": "approche",
-   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+   "sim": "Ordre du fichier d'IA, deux actions par tour. Départ à AIFlag 20 : Regard sarcastique et Farce existentielle, puis la boucle de la phase 1. Phase 2 : dés au changement de phase, puis boucle à partir d'AIFlag 1. Phase 3 : Joie de la nihilité, Jeu, set et match, Triple mépris, Jeu, set et match. Une Rupture ramène à AIFlag 1.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "boss-json",
    "groupe": "Particularités",
    "titre": "Mécaniques modélisées à la main (boss.json)",
    "jeu": "Trois visages (Formation, Existence, Décadence) avec chacun sa capacité ; phase 3 : PV partagés, Formation et Existence non ciblables. Scud : 4 cumuls posés, quand le perso utilise Scud → DGT massifs à toute l'équipe, Forte réverbération (retard, ne peut pas agir), Siphon du prana sans bouclier/barrière. Duel des destinées convergentes : dés, un effet pour l'équipe, les autres pour les ennemis (dont Mise au tapis : DGT subis +). Que le spectacle commence (ordre d'action) : dissipe contrôles et Rupture d'Asat, lance son attaque de phase. Entrée en scène : invoque un Comédiologue. Paramètres : Incarnation [1, 1,1, 1,9, 1,7, 0, 0,35], Première partie [0,35, 0,25, 0,15, 0,3].",
-   "sim": "Champs boss.json : simule. simule = partiel (bénédiction du Roi, IA générique)",
-   "statut": "approche"
+   "sim": "Scuds, dés, trois visages, « Que le spectacle commence » et « Entrée en scène » sont joués par le moteur d'après Monster_W5_AsatPramad_00_Ability.json. Mécanoïde épéiste (événement 60061) en phase 3 de l'Arbitrage.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ]
 }

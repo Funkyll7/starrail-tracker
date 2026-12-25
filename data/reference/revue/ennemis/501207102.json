@@ -30,10 +30,10 @@
    "groupe": "Passifs et phases",
    "titre": "Toujours plus d'abonnés",
    "jeu": "« Toujours plus d'abonnés » (Skill01, phase 1, recharge 1, délai initial 1) — Si la Popularité alliée augmente, accorde Engagement allié aux cibles alliées sur le terrain secondaire. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Si la Popularité alliée augmente, accorde Engagement allié aux cibles alliées sur le terrain secondaire. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "battle.js (bloc « Super idole », idoleTouche / idolePort) : attaqué pendant le Battle Boost, le Port 1 gagne 1 Popularité alliée et agit aussitôt ; son action applique la PÉN de RÉS correspondante à l'allié du terrain secondaire.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

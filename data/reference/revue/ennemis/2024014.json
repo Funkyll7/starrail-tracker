@@ -30,10 +30,10 @@
    "groupe": "Passifs et phases",
    "titre": "Ramification du Vent hivernal",
    "jeu": "« Ramification du Vent hivernal » (Skill01, phase 1, recharge 1, délai initial 1) — Invoque la branche de l'Arbre d'ambroisie « Rameau du Vent hivernal ». Paramètres du jeu : [0.5].",
-   "sim": "« Invoque la branche de l'Arbre d'ambroisie « Rameau du Vent hivernal ». » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée ici : cette version suit une liste fixe de capacités (Brame mélodieux, Caresse du vent, Brame, Gaine de feuille résistante, Brame, Caresse) où elle ne figure pas.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-202401402",
@@ -88,10 +88,10 @@
    "groupe": "Passifs et phases",
    "titre": "Gaine de feuille résistante",
    "jeu": "« Gaine de feuille résistante » (Skill07, phase 1, recharge 1, délai initial 1) — Augmente la DÉF. La robustesse ne peut pas être réduite. Paramètres du jeu : [2, 1].",
-   "sim": "NON appliqué : « Augmente la DÉF. » (effet non interprété (valeur ou portée ambiguë)) ; « La robustesse ne peut pas être réduite. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DÉF +200 % et robustesse protégée jusqu'à la fin de son tour suivant.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202401408",

@@ -40,10 +40,10 @@
    "groupe": "Passifs et phases",
    "titre": "Double pari",
    "jeu": "« Double pari » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Après avoir été vaincu, les points des cibles seront multipliés par deux. D'autre part, réduit la robustesse du Parieur décadent, et lui fait perdre un certain montant de PV. Paramètres du jeu : [60, 0.03].",
-   "sim": "NON appliqué : « Après avoir été vaincu, les points des cibles seront multipliés par deux. » (effet conditionnel ou propre au boss : non interprété) ; « D'autre part, réduit la robustesse du Parieur décadent, et lui fait perdre un certain montant de PV. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, AVT_DE : vaincu, il double les points de l'équipe (100 au plus), retire au Parieur décadent 60 de robustesse (valeur du jeu, même si elle est protégée) et 3 % de ses PV max (jamais sous 1 PV). Il n'est jamais protégé.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

@@ -58,9 +58,10 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Armure imaginaire",
    "jeu": "« Armure imaginaire » — Subit des DGT réduits pour les attaques autres que celles du type de faiblesse. Cible (donnée du jeu) : autre. Paramètres du jeu : [0] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Sans effet dans le jeu : la réduction (XP_Minion02_00_Armor) est définie mais aucun fichier ne la pose ; seul un effet visuel est ajouté (recherche dans tout Config).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

@@ -30,10 +30,10 @@
    "groupe": "Passifs et phases",
    "titre": "Abonnés en chute",
    "jeu": "« Abonnés en chute » (Skill01, phase 1, recharge 1, délai initial 1) — Si la Popularité ennemie diminue, dissipe l'Engagement ennemi des cibles ennemies du terrain secondaire. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Si la Popularité ennemie diminue, dissipe l'Engagement ennemi des cibles ennemies du terrain secondaire. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "battle.js (bloc « Super idole », idoleTouche / idolePort) : attaqué pendant le Battle Boost, le Port 2 perd 1 Popularité ennemie et agit aussitôt ; son action réduit d'autant le bonus de DGT des ennemis du terrain secondaire.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

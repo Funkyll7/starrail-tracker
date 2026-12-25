@@ -3,7 +3,7 @@
  "nom": "Premier génie, Entéléchie, Zandar",
  "groupe": "Mémoire du chaos — Écho des ténèbres",
  "sous": "Apparaît dans : Mémoire du chaos « Erreur de catégorie » ; Mémoire du chaos « Singeries » ; Mémoire du chaos « Cybermystère » ; Mémoire du chaos « Le devoir d'agir » ; Mémoire du chaos « Écho des ténèbres » ….",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveaux 90, 92, 95, 100, 120) présent dans Arbitrage d'anomalie, Mémoire du chaos. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 13 capacités. Bilan de la fiche : 5 exact, 4 approché, 4 absent, 0 faux.",
  "capacites": [
   {
@@ -39,10 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Conjecture d'une illumination potentielle",
    "jeu": "« Conjecture d'une illumination potentielle » (Skill02, phase 1, recharge 1, délai initial 1) — Accorde l'effet Illumination potentielle à une unité ennemie désignée et la fait agir immédiatement. Paramètres du jeu : [0.3, 0.5].",
-   "sim": "Une autre unité agit tout de suite. Ses DGT +30 % et son soin de 50 % ne sont pas appliqués.",
-   "statut": "approche",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
-   "note": null
+   "sim": "Une autre unité de son camp, tirée au sort, agit tout de suite. Elle garde l'Illumination potentielle : DGT infligés +30 % et 50 % de ses PV max rendus au début de chacun de ses tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-404401003",
@@ -115,10 +115,10 @@
    "groupe": "Coups",
    "titre": "Solution : Résultante du moteur premier",
    "jeu": "« Solution : Résultante du moteur premier » (Skill16, phase 2, recharge 1, délai initial 1) — Inflige des DGT quantiques massifs répartis de manière équitable entre toutes les cibles. Les DGT augmentent en fonction du nombre de renforcements, et ont de fortes chances d'infliger Enchevêtrement aux cibles selon le nombre de renforcements. D'autre part, prend la Forme évolutive. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [18, 0.5, 1, 0.5, 0.6, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 18 (réparti entre les cibles), réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Les DGT augmentent en fonction du nombre de renforcements, et ont de fortes chances d'infliger Enchevêtrement aux cibles selon le nombre de renforcements. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : ATQ de l'ennemi × 18, répartis entre toutes les cibles, +40 % par renforcement. Une cible tirée au sort par renforcement subit Enchevêtrement (1 tour, action retardée de 50 %, ATQ × 0,6 par cumul). Zandar repasse ensuite en Forme évolutive. Énergie donnée à chaque allié touché : 15.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-404401011",

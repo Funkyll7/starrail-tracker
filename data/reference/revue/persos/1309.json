@@ -234,10 +234,10 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Ultime 160. ATQ +20, compétence +30 (+5 avec A6), ultime +5.",
-      "sim": "ecost 160, départ 80 (50 %). énergie de l'attaque ennemie reçue (SPHitBase).",
-      "statut": "approche",
-      "note": "Gain en étant touché : lu dans le jeu, attaque par attaque (MonsterSkillConfig, SPHitBase). Énergie de départ à 50 % : non trouvée dans les fichiers du jeu.",
-      "source": "AvatarSkillConfig SPBase"
+      "sim": "Départ à 50 % du maximum. ATQ normale +20, compétence +30, ultime +5 après avoir vidé la jauge ; énergie de chaque attaque ennemie reçue selon l'attaque ; +10 par ennemi éliminé.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Fiction pure) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
+      "maj": "2026-12-25"
     },
     {
       "cle": "vitesse",

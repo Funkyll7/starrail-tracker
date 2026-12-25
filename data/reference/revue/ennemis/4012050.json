@@ -3,7 +3,7 @@
  "nom": "Bartholos le « Pickpo-spectre »",
  "groupe": "Mémoire du chaos — Le devoir d'agir",
  "sous": "Apparaît dans : Mémoire du chaos « Dilemme du parieur » ; Mémoire du chaos « Pilier de la genèse » ; Mémoire du chaos « Erreur de catégorie » ; Mémoire du chaos « Cybermystère » ; Mémoire du chaos « Le devoir d'agir ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "sbire (niveaux 70, 75, 82, 88, 92) présent dans Mémoire du chaos. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 4 capacités. Bilan de la fiche : 1 exact, 1 approché, 4 absent, 0 faux.",
  "capacites": [
   {
@@ -20,50 +20,50 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_Mascot_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Règles : UseSkillCondition01 (score 1) — (AIFlag == 1 OU modificateur « MMonster_W4_Mascot_00_EscapingCharge00 » présent (Caster)) : si ForwardReverseFlag == 0 : utilise « Énigme à jeux de mots répétés » sinon utilise « Énigme à jeux de mots répétés » || UseSkillCondition02 (score 1) — (AIFlag == 2 OU modificateur « MMonster_W4_Mascot_00_EscapingCharge01 » présent (Caster)) : si ForwardReverseFlag == 0 : utilise « Énigme à jeux de mots répétés » sinon utilise « Énigme à jeux de mots répétés » || UseSkillCondition03 (score 1) — (AIFlag == 3 OU modificateur « MMonster_W4_Mascot_00_EscapingCharge02 » présent (Caster)) : si ForwardReverseFlag == 0 : utilise « Énigme à jeux de mots répétés » sinon utilise « Énigme à jeux de mots répétés » || UseSkillCondition01 (score 1) — Sequence_i == 1 : aucune capacité || UseSkillCondition02 (score 1) — Sequence_i == 2 : aucune capacité || UseSkillCondition03 (score 1) — (Sequence_i == 3 OU Sequence_i == 0.5) : aucune capacité",
-   "sim": "Le fichier d'IA est lu mais ne tourne pas seul (0/40 tours jouables : variable posée par le jeu ou action supplémentaire « OneMore » non reproduite). Repli : ancienne boucle, les capacités à DGT de la liste, une par tour, dans l'ordre.",
-   "statut": "approche",
-   "note": "IA non rejouée : l'ordre réel des capacités peut différer.",
-   "source": "Config/ConfigAI/Monster_W4_Mascot_00_AI.json"
+   "sim": "Lue à la main (l'IA passe par un SwitchCase) : les énigmes se suivent dans l'ordre des CustomValues AISequence du monstre (2, 1, 3), une nouvelle à chaque tour et après chaque bonne réponse.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401205001",
    "groupe": "Passifs et phases",
    "titre": "Énigme à jeux de mots répétés",
    "jeu": "« Énigme à jeux de mots répétés » (Skill01, phase 1, recharge 1, délai initial 1) — Bartholos pose une énigme, et entre dans l'état Poseur d'énigme. Les alliés peuvent utiliser l'ATQ normale, la compétence ou l'ultime pour y répondre. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Bartholos pose une énigme, et entre dans l'état Poseur d'énigme. » (effet non interprété (valeur ou portée ambiguë)) ; « Les alliés peuvent utiliser l'ATQ normale, la compétence ou l'ultime pour y répondre. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js BARTHOLOS : énigme résolue par une ATQ normale (MMonster_W4_Mascot_00_EscapingCharge00).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401205002",
    "groupe": "Passifs et phases",
    "titre": "Énigme à jeux de mots répétés",
    "jeu": "« Énigme à jeux de mots répétés » (Skill02, recharge 1, délai initial 1) — Bartholos pose une énigme, et entre dans l'état Poseur d'énigme. Les alliés peuvent utiliser l'ATQ normale, la compétence ou l'ultime pour y répondre. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Bartholos pose une énigme, et entre dans l'état Poseur d'énigme. » (effet non interprété (valeur ou portée ambiguë)) ; « Les alliés peuvent utiliser l'ATQ normale, la compétence ou l'ultime pour y répondre. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js BARTHOLOS : énigme résolue par une compétence (EscapingCharge01).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401205003",
    "groupe": "Passifs et phases",
    "titre": "Énigme à jeux de mots répétés",
    "jeu": "« Énigme à jeux de mots répétés » (Skill03, recharge 1, délai initial 1) — Bartholos pose une énigme, et entre dans l'état Poseur d'énigme. Les alliés peuvent utiliser l'ATQ normale, la compétence ou l'ultime pour y répondre. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Bartholos pose une énigme, et entre dans l'état Poseur d'énigme. » (effet non interprété (valeur ou portée ambiguë)) ; « Les alliés peuvent utiliser l'ATQ normale, la compétence ou l'ultime pour y répondre. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js BARTHOLOS : énigme résolue par un ultime (EscapingCharge02).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-401205004",
    "groupe": "Coups",
    "titre": "Boucle d'explication",
    "jeu": "« Boucle d'explication » (SkillP01, phase 1, recharge 1, délai initial 1) — Utilisez la méthode d'attaque attendue pour résoudre l'énigme de Bartholos. Une fois l'énigme résolue, Bartholos change d'énigme et subit des DGT physiques équivalents à un certain pourcentage de ses PV max. Les DGT infligés par toutes les cibles augmentent lorsque Bartholos quitte le combat. Paramètres du jeu : [0.35, 0.2, 0.9].",
-   "sim": "NON appliqué : « Utilisez la méthode d'attaque attendue pour résoudre l'énigme de Bartholos. » (effet non interprété (valeur ou portée ambiguë)) ; « Une fois l'énigme résolue, Bartholos change d'énigme et subit des DGT physiques équivalents à un certain pourcentage de ses PV max. » (effet conditionnel ou propre au boss : non interprété) ; « Les DGT infligés par toutes les cibles augmentent lorsque Bartholos quitte le combat. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js BARTHOLOS : la bonne attaque lui inflige 35 % de ses PV max (ByBaseDamage) et pose l'énigme suivante, son action repartant d'un tour complet ; DGT subis −90 % et robustesse protégée le reste du temps ; vaincu, DGT de toute notre équipe +20 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

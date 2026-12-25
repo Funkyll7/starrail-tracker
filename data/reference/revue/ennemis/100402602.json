@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W1_Gepard_00_IF_04_AI.json.",
-   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : simule) ; l'IA lue dans le jeu ne le pilote pas.",
-   "statut": "approche",
-   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
-   "source": "data/modes/boss.json"
+   "sim": "Le moteur fait tourner ce fichier d'IA (AIFlag de 101 à 104, puis boucle 1 à 4 ; deux actions par tour ; la Rupture remet 101).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100402601",
@@ -50,30 +50,30 @@
    "groupe": "Coups",
    "titre": "Champ d'aura de la garnison",
    "jeu": "« Champ d'aura de la garnison » (Skill03, phase 1, recharge 1, délai initial 1) — Déclenche un bouclier collectif qui absorbe les DGT subis par toutes les unités de son équipe, tout en protégeant toutes les unités de son équipe (à l'exception de cette unité) contre la réduction de robustesse. Paramètres du jeu : [1, 0.48, 0.3, 0.5, 1.1].",
-   "sim": "NON appliqué : « Déclenche un bouclier collectif qui absorbe les DGT subis par toutes les unités de son équipe, tout en protégeant toutes les unités de son équipe (à l'exception de cette unité) contre la réduction de robustesse. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js GEPARD_IF : bouclier commun de 48 % de ses PV max pour tout son camp ; robustesse des autres unités protégée. Brisé, ou Gepard en Rupture : il perd 30 % de ses PV max, passe en Rupture avec les unités sans rang d'élite, et leurs actions repartent d'un tour complet.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100402607",
    "groupe": "Coups",
    "titre": "Skill07",
    "jeu": "« Skill07 » (Skill07, recharge 1, délai initial 1) — (pas de texte) Élément : glace. Cible : —. Paramètres du jeu : [4.2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 4,2, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js GEPARD_IF : riposte de La loi du talion : 420 % de l'ATQ sur l'assaillant, réduits par sa DÉF, sa RÉS (glace) et ses réductions de DGT subis.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100402608",
    "groupe": "Coups",
    "titre": "La loi du talion",
    "jeu": "« La loi du talion » (Skill08, phase 1, recharge 1, délai initial 1) — Entre en état de contre pendant 1 tour. Si une cible l'attaque pendant cet état, utilise immédiatement la Frappe de givre sur l'assaillant. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre en état de contre pendant 1 tour. » (effet non interprété (valeur ou portée ambiguë)) ; « Si une cible l'attaque pendant cet état, utilise immédiatement la Frappe de givre sur l'assaillant. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js GEPARD_IF : jusqu'à la fin de son tour suivant, une riposte par attaque reçue (MMonster_W1_Gepard_00_RL_ListenBeingAttacked), hors contrôle et Rupture ; la Rupture y met fin.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

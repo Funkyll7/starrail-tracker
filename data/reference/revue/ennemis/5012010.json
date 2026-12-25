@@ -39,18 +39,20 @@
    "groupe": "Coups",
    "titre": "Charme du bonheur",
    "jeu": "« Charme du bonheur » — Active aléatoirement l'un des effets suivants : augmente l'ATQ de cette unité, avance l'action de toutes les cibles de son équipe, ou applique Forte réverbération à toutes les unités alliées à l'exception de cette unité. Cible (donnée du jeu) : tous. Paramètres du jeu : [0,5, 0,5, 0,25, 0,33, 0,33, 0,34] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Un seul effet tiré (33 %, 33 %, 34 %) : ATQ +50 %, action de tout son camp avancée de 50 %, ou Forte réverbération sur ses équipiers (action retardée de 25 %, tour perdu).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-501201003",
    "groupe": "Passifs et phases",
    "titre": "Passif — Magie du sourire",
    "jeu": "« Magie du sourire » — Lorsque cette unité subit une attaque pour la première fois, accorde du Panache aux alliés, et utilise Charme du bonheur. Cible (donnée du jeu) : autre. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "À la première attaque reçue hors contrôle et Rupture : 3 points de Panache pour notre équipe, puis Charme du bonheur. Une seule fois.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

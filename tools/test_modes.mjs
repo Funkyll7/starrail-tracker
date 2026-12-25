@@ -249,7 +249,7 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(b && enc.exOmbre.frenesie.join() === "40,20,4,0.1", "Ombre : Frénésie douce lue pour le Conducteur martyr");
   b.av = 0;
   enc.casser(b, null, null);
-  verif(Math.abs(b.av - 15000 / b.spd) < 1e-6, "Ombre : boss en Rupture repoussé à 150 % de jauge");
+  verif(Math.abs(b.av - 150) < 1e-6, "Ombre : boss en Rupture repoussé à 150 AV (SetActionDelay Value 1,5)");
 }
 {
   // Corrosion (RallyHP_V2) : moitié des PV perdus récupérable, 20 % de l'écart par cible touchée, puis Renouveau (+50 %).
@@ -380,10 +380,10 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const st = { hp: 9000, atk: 1200, df: 1800, spd: 110, cr: 0.05, cd: 0.5, dmg: 0, brk: 0, err: 0, heal: 0, ehr: 0, elation: 0, batk: 600, bdef: 500, bhp: 1200, effets: [], eidolon: 0 };
   const DATAE = { ennemis: D("ennemis"), capacites: D("capacites"), calage: { facteurDegats: 1, parMode: {} }, corruption: D("corruption"), boss: D("boss"), ia: D("ia") };
   const s = D("chaos").find((x) => x.id === 1037), part = moitiesDe("chaos", s, s.etages[7], "normal")[0];
-  const seul = (cle) => {
+  const seul = (cle, eq = ["natasha", "bailu", "lynx", "luocha"]) => {
     const j = []; journaliser(j);
     const m = JSON.parse(JSON.stringify(part.moitie)); m.vagues = [[cle]];
-    simulerMoitie(["natasha", "bailu", "lynx", "luocha"].map((k) => ({ kit: k, id: k, st: { ...st } })), "chaos", part.niv, m, DATAE, 1, 1);
+    simulerMoitie(eq.map((k) => ({ kit: k, id: k, st: { ...st } })), "chaos", part.niv, m, DATAE, 1, 1);
     journaliser(null);
     return j.flat().join("\n");
   };
@@ -432,6 +432,13 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(/Fontaine de célébration[^]*Boissons à volonté/.test(seul(cleDe(3003020))), "Limogorille : charge, puis 4 boules");
   verif(/Absorption flamboyante[^]*Pluie de flammes/.test(seul(cleDe(8003020))) && /Absorption du givre[^]*Pluie de l'Hiver/.test(seul(cleDe(8003010))), "Météores : état renforcé, puis attaques renforcées");
   verif(/Sommeil mortel[^]*Sépulcre sinistre/.test(seul(cleDe(3014020))), "Projection de la mort : Sommeil mortel et Sépulcre");
+  // 1.182.0 : Anti-créateur (roi de l'Arbitrage) et Provocatrice rusée (Ombre)
+  const fer = seul(cleDe(403501001), ["kafka", "hysilens", "lynx", "luocha"]);
+  verif(/subit immobilite/.test(fer) && /Soutien de Cyrène/.test(fer) && /limite de points de compétence 4/.test(fer), "Anti-créateur : Immobilité, Soutien de Cyrène et Haine amphoréenne");
+  verif(/Lien jumeau \(2 Lotus\)[^]*bonus/.test(seul(cleDe(801502204), ["kafka", "hysilens", "lynx", "luocha"])), "Provocatrice rusée : Lotus invoqués, bonus à leur mort");
+  // 1.182.0 : Septimus et le Chef d'orchestre cacophonique
+  verif(/invoque Écho des rêves passés[^]*Marche dans la lumière[^]*Au commencement était la parole \(6\)/.test(seul(cleDe(302501304), ["kafka", "gallagher", "lynx", "luocha"])), "Chef d'orchestre : Échos, bouclier d'équipe, puis charge de 7 tours");
+  verif(/invoque Écho des rêves passés[^]*Marche dans la lumière/.test(seul(cleDe(3025016))), "Septimus : Échos et bouclier d'équipe");
   verif(cap["403202402"].corr && cap["403202402"].corr[0] === 0.6, "Rituel partagé : 60 % des PV perdus en Corrosion");
 }
 if (ko) process.exit(1);

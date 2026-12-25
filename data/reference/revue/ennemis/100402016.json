@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_Common_SequenceThree_AI.json.",
-   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : simule) ; l'IA lue dans le jeu ne le pilote pas.",
-   "statut": "approche",
-   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
-   "source": "data/modes/boss.json"
+   "sim": "ennemis-propres.js, GEPARD : suite fixe du fichier, lue par l'interpréteur (Frappe de givre, Champ d'aura, Poing de la conviction, Chute d'eau glacée), deux actions par tour ; vérifiée au journal de combat.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100402001",
@@ -50,10 +50,10 @@
    "groupe": "Coups",
    "titre": "Champ d'aura de la garnison",
    "jeu": "« Champ d'aura de la garnison » (Skill03, phase 1, recharge 1, délai initial 1) — Accorde une Barrière à une autre unité de son équipe. La Barrière annule tous les DGT subis à l'exception des dégâts sur la durée jusqu'à ce que l'unité soit attaquée (les DGT de l'attaque étant annulés). Paramètres du jeu : [].",
-   "sim": "NON appliqué : « La Barrière annule tous les DGT subis à l'exception des dégâts sur la durée jusqu'à ce que l'unité soit attaquée (les DGT de l'attaque étant annulés). » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, GEPARD : une Barrière sur toutes les autres unités de son camp : elle annule les DGT directs jusqu'à la fin de l'attaque reçue ; les dégâts sur la durée passent.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100402004",

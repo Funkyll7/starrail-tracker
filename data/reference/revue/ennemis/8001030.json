@@ -48,10 +48,10 @@
    "groupe": "Passifs et phases",
    "titre": "Explosion d'énergie",
    "jeu": "« Explosion d'énergie » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Régénère l'énergie de toutes les cibles lorsque cette unité subit un coup fatal. Paramètres du jeu : [15].",
-   "sim": "NON appliqué : « Régénère l'énergie de toutes les cibles lorsque cette unité subit un coup fatal. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "battle.js effetsMort : à sa mort, 15 points d'énergie à chaque personnage, multipliés par sa régénération (ModifySPNew AddValue).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

@@ -48,9 +48,10 @@
    "groupe": "Coups",
    "titre": "Volonté Aurora",
    "jeu": "« Volonté Aurora » — Applique Champ de force Aurora à cette unité. Dans cet état, l'Escadron Aurora utilise Danse de l'Aurolame en continu et gagne une immunité aux malus de contrôle la robustesse. La robustesse de cette unité ne peut pas être réduite. Si cette unité subit une attaque de type quantique, elle agit immédiatement. Lorsque l'Escadron Aurora est dans l'état Champ de force Aurora, après avoir été attaqué un certain nombre de fois, cette unité lance Dispersion de l'aube. Cible (donnée du jeu) : autre. Paramètres du jeu : [7, 1] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Champ de force Aurora (MMonster_W5_Ranger_00_Shield) : robustesse protégée, une seule action par tour. Chaque attaque reçue le charge d'un cran ; une attaque de son propre type le fait agir aussitôt (Danse de l'Aurolame) ; à 7 charges il agit aussitôt et joue Dispersion de l'aube.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501304004",

@@ -3,7 +3,7 @@
  "nom": "Ombre de Feixiao",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Apparaît dans : Donjons (échos, boss de monde) « Écho de la guerre : Affrontement de la Bête intérieure ».",
- "maj": "2026-12-24",
+ "maj": "2026-12-25",
  "resume": "boss (niveau 82) présent dans Donjons (échos, boss de monde). Joue ses capacités selon son fichier d'IA (Monster_W2_Feixiao_00_AI.json). 9 capacités. Bilan de la fiche : 3 exact, 3 approché, 3 absent, 0 faux.",
  "capacites": [
   {
@@ -58,20 +58,20 @@
    "groupe": "Coups",
    "titre": "Linceul de tempête",
    "jeu": "« Linceul de tempête » (Skill07, phase 3, recharge 1, délai initial 1) — Entre en résonance avec toutes les parties de la Bête intérieure de l'Éclipse et dissipe leur état de Rupture de faiblesse. Cette unité ne peut pas être attaquée avant sa prochaine action. Elle utilise Balayage des cieux et gouffre de la terre sur toutes les cibles lors de sa prochaine action. Paramètres du jeu : [1.75].",
-   "sim": "NON appliqué : « Entre en résonance avec toutes les parties de la Bête intérieure de l'Éclipse et dissipe leur état de Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë)) ; « Elle utilise Balayage des cieux et gouffre de la terre sur toutes les cibles lors de sa prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
+   "statut": "info",
+   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-203501005",
    "groupe": "Coups",
    "titre": "Balayage des cieux et gouffre de la terre",
    "jeu": "« Balayage des cieux et gouffre de la terre » (Skill08, phase 3, recharge 1, délai initial 1) — Inflige des DGT de vent massifs à toutes les cibles et renforce cette unité en fonction des parties qui ne sont pas en état de Rupture de faiblesse. Chaque partie qui ne subit pas une Rupture de faiblesse augmente les DGT infligés via cette capacité, et cette capacité renforce les parties qui ne subissent pas de Rupture de faiblesse. Élément : vent. Cible : toute l'équipe. Paramètres du jeu : [4.5, 3.5, 2.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 4,5, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | NON appliqué : « Chaque partie qui ne subit pas une Rupture de faiblesse augmente les DGT infligés via cette capacité, et cette capacité renforce les parties qui ne subissent pas de Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
+   "statut": "info",
+   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-203501006",
@@ -87,20 +87,20 @@
    "groupe": "Passifs et phases",
    "titre": "Lien avec la bête",
    "jeu": "« Lien avec la bête » (PassiveSkill01, phases 2/3, recharge 1, délai initial 1) — L'action supplémentaire de l'Ombre de Feixiao la fait entrer en résonance avec les parties de la Bête intérieure de l'Éclipse. Cette résonance permet aux parties de la Bête intérieure de l'Éclipse de récupérer un certain montant de robustesse, mais augmente le montant de robustesse perdu lors d'une attaque. La prochaine action est renforcée. La résonance de la Gueule dévore-nuages a de fortes chances d'appliquer Indignation à toutes les cibles. La résonance des Griffes de fracture dimensionnelle augmente considérablement les DGT. La résonance de la Queue purificatrice de monde a de fortes chances d'appliquer Affaiblissement à toutes les cibles. Paramètres du jeu : [120, 0.2].",
-   "sim": "NON appliqué : « Cette résonance permet aux parties de la Bête intérieure de l'Éclipse de récupérer un certain montant de robustesse, mais augmente le montant de robustesse perdu lors d'une attaque. » (effet non interprété (valeur ou portée ambiguë)) ; « La résonance de la Gueule dévore-nuages a de fortes chances d'appliquer Indignation à toutes les cibles. » (effet non interprété (valeur ou portée ambiguë)) ; « La résonance de la Queue purificatrice de monde a de fortes chances d'appliquer Affaiblissement à toutes les cibles. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
+   "statut": "info",
+   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-203501008",
    "groupe": "Passifs et phases",
    "titre": "Sauvegarde",
    "jeu": "« Sauvegarde » (PassiveSkill02, phases 1/2/3, recharge 1, délai initial 1) — Entre dans l'état Sauvegarde. Réduit les DGT subis lorsque cette unité ne souffre pas de Rupture de faiblesse. Si l'unité subit une Rupture de faiblesse, son action est retardée et les DGT qu'elle subit augmentent. Paramètres du jeu : [0.6, 0.75, 0.5, 0.9, 0.7, 0.35].",
-   "sim": "NON appliqué : « Entre dans l'état Sauvegarde. » (effet non interprété (valeur ou portée ambiguë)) ; « Réduit les DGT subis lorsque cette unité ne souffre pas de Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë)) ; « Si l'unité subit une Rupture de faiblesse, son action est retardée et les DGT qu'elle subit augmentent. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
+   "statut": "info",
+   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-203501009",

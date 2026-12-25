@@ -3,7 +3,7 @@
  "nom": "Essaim de dévoreurs d'étoiles couvre-cieux",
  "groupe": "Ombre apocalyptique — Idole des locustes",
  "sous": "Apparaît dans : Ombre apocalyptique « Nuée de locustes » ; Ombre apocalyptique « Seigneur de guerre des sauterelles » ; Ombre apocalyptique « Idole des locustes ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "boss (niveaux 70) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_SW_Boss_01_AI_IF.json). 16 capacités. Bilan de la fiche : 4 exact, 3 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_SW_Boss_01_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : UseSkill07 (score 0.5) — (AIFlag == 1 OU AIFlag == 4) : si modificateur « MMonster_SW_Boss_01_IF_SwarmArmor » présent (Caster) : utilise « Cannibalisme » sinon si AIFlag == 1 : utilise « Canon du Roi de l'Essaim » sinon utilise « Faisceau de la mort par pyrolyse » || UseSkill01 (score 0.5) — AIFlag == 2 : utilise « Canon du Roi de l'Essaim » || UseSkill02 (score 0.5) — (AIFlag == 3 OU AIFlag == 6) : utilise « Poison irradiant » || UseSkill07 (score 0.5) — AIFlag == 5 : utilise « Faisceau de la mort par pyrolyse » || UseSkill07 (score 0.5) — (AIFlag == 1 OU AIFlag == 4 OU AIFlag == 7) : si modificateur « MMonster_SW_Boss_01_IF_SwarmArmor » présent (Caster) : utilise « Cannibalisme » sinon si AIFlag == 1 : utilise « Canon du Roi de l'Essaim » sinon si AIFlag == 4 : utilise « Faisceau de la mort par pyrolyse » sinon utilise « Œuf d'effondrement stellaire » || UseSkill01 (score 0.5) — AIFlag == 2 : utilise « Canon du Roi de l'Essaim » || UseSkill02 (score 0.5) — (AIFlag == 3) : utilise « Poison irradiant » || UseSkill07 (score 0.5) — AIFlag == 5 : utilise « Faisceau de la mort par pyrolyse » || UseSkill05 (score 0.5) — AIFlag == 6 : si modificateur « OneMore » présent (Caster) : si condition « ByCompareModifierValue » (non évaluée) : si modificateur « MMonster_SW_Boss_01_IF_SwarmArmor » présent (Caster) : utilise « Cannibalisme » sinon utilise « Canon du Roi de l'Essaim » sinon utilise « Faisceau de la mort par pyrolyse » sinon utilise « Nid d'incubation » || UseSkill06 (score 0.5) — AIFlag == 8 : utilise « Œuf d'effondrement stellaire »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage, une valeur initiale devinée) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_SW_Boss_01_AI_IF.json"
+   "sim": "IA lue dans le fichier du jeu : phase 1 — Cannibalisme (si des Œufs restent), Canon, Poison irradiant, Cannibalisme, Faisceau, Poison ; phase 2 — la même chose, puis Nid d'incubation et Œuf d'effondrement stellaire. 3 actions par tour avec des Œufs d'insecte, 2 quand ils sont épuisés, 1 de moins autour du Nid d'incubation. Rupture ou contrôle : la séquence est reprise.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-802501101",
@@ -39,10 +39,10 @@
    "groupe": "Coups",
    "titre": "Poison irradiant",
    "jeu": "« Poison irradiant » (Skill02, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT quantiques à une cible désignée unique, avec de fortes chances de lui infliger Enchevêtrement. Invoque également 1 Aiguillon perforant. Élément : quantique. Cible : une cible. Paramètres du jeu : [3, 0.5, 0.6, 1, 0] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT quantiques à une cible désignée unique, avec de fortes chances de lui infliger Enchevêtrement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | « Invoque également 1 Aiguillon perforant. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "300 % de l'ATQ sur une cible, Enchevêtrement (chance de base 100 %, action retardée de 50 %, 60 % de l'ATQ, 1 tour), puis un Aiguillon perforant invoqué, prêt à agir, s'il y a moins de 5 ennemis.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-802501103",
@@ -86,10 +86,10 @@
    "groupe": "Coups",
    "titre": "Nid d'incubation",
    "jeu": "« Nid d'incubation » (Skill05, phase 2, recharge 1, délai initial 1) — Entre en état de charge. Obtient Protection de robustesse et un certain nombre d'Œuf d'insecte jusqu'à la prochaine action. Lance Œuf d'effondrement stellaire sur toutes les cibles lors de la prochaine action. Paramètres du jeu : [0, 0.05].",
-   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « Obtient Protection de robustesse et un certain nombre d'Œuf d'insecte jusqu'à la prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Charge l'Œuf d'effondrement stellaire : 7 Œufs d'insecte (10 en difficulté 4) et robustesse protégée jusqu'à l'attaque ; les explosions d'Aiguillons passent la protection.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-802501108",
@@ -106,20 +106,20 @@
    "groupe": "Passifs et phases",
    "titre": "PassiveSkill01",
    "jeu": "« PassiveSkill01 » (PassiveSkill01, recharge 1, délai initial 1) — (pas de texte) Élément : quantique. Cible : —. Paramètres du jeu : [0.15, 1, 0.1, 3, 10, 60] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 0,2, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucune aptitude du boss ne lit ces valeurs : elles servent à ses Aiguillons, qui ont leur propre ligne.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-802501110",
    "groupe": "Coups",
    "titre": "Dévoré par l'Essaim",
    "jeu": "« Dévoré par l'Essaim » (SkillP01, phases 1/2, recharge 1, délai initial 1) — Fait appel à des invocations de l'Essaim après avoir été attaqué. Lorsque cette unité subit une Rupture de faiblesse, elle inflige des DGT quantiques à toutes les unités de son équipe, augmente les DGT subis par les unités de son équipe (à l'exception de cette unité) et les fait passer en état de Rupture de faiblesse. Paramètres du jeu : [0.5, 0.8, 1.1, 0.6].",
-   "sim": "NON appliqué : « Lorsque cette unité subit une Rupture de faiblesse, elle inflige des DGT quantiques à toutes les unités de son équipe, augmente les DGT subis par les unités de son équipe (à l'exception de cette unité) et les fait passer en état de Rupture de faiblesse. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Après chaque attaque reçue, s'il y a moins de 5 ennemis : un Aiguillon perforant (phase 1) ou deux (phase 2 : un inférieur et un perforant la première fois, puis une fois sur deux, sinon deux perforants) ; délais 50 / 80 / 110 % (40 / 30 / 30 %) et 60 % pour l'inférieur. Rupture : 5 % de ses PV max en DGT quantiques à tout son camp, lui compris ; les autres passent en Rupture et leurs DGT subis augmentent de 3 cumuls (+10 % chacun, 3 tours).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-802501111",

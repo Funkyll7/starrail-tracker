@@ -228,7 +228,11 @@ def vers_decision(d):
     if T == "AIStepperDecisionGroupConfig":
         return {"groupe": d.get("DecisionGroupName"), "axes": vers_axes(d.get("ConsiderAxisList")),
                 "decisions": [vers_decision(x) for x in d.get("DecisionList", [])]}
-    return {"nom": d.get("DecisionName"), "axes": vers_axes(d.get("ConsiderAxisList")), "taches": vers_taches([d.get("RootTask")])}
+    r = {"nom": d.get("DecisionName"), "axes": vers_axes(d.get("ConsiderAxisList")), "taches": vers_taches([d.get("RootTask")])}
+    w = (d.get("Weight") or {}).get("Value")  # poids de la décision : seuls les poids > 1 changent un choix (Cerf d'ébène : 99 pour Coup de corne flamboyant)
+    if isinstance(w, (int, float)) and w > 1:
+        r["poids"] = w
+    return r
 
 
 def convertir(brut):

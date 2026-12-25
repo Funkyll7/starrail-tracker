@@ -50,10 +50,10 @@
    "groupe": "Passifs et phases",
    "titre": "Retour à la source",
    "jeu": "« Retour à la source » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Rend 3 points de compétence à la cible après avoir subi un coup fatal. Paramètres du jeu : [3].",
-   "sim": "NON appliqué : « Rend 3 points de compétence à la cible après avoir subi un coup fatal. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "À sa mort, 3 points de compétence pour l'équipe.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

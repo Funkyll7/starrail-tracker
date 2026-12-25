@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_Theoroi_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Decision01 (score 0.5) — AIFlag == 1 ET modificateur « Monster_W4_Theoroi_00_Phase1 » présent (Caster) : utilise « Théorie du déplacement céleste » || Decision01 (score 0.5) — AIFlag == 2 ET modificateur « Monster_W4_Theoroi_00_Phase1 » présent (Caster) : si nombre d'unités (AllTeammate) < 1 : utilise « Méthode d'inférence de géométrie imaginaire » sinon utilise « Conjecture d'une illumination potentielle » || Decision01 (score 0.5) — AIFlag == 3 ET modificateur « Monster_W4_Theoroi_00_Phase1 » présent (Caster) : utilise « Méthode d'inférence de géométrie imaginaire » || Decision01 (score 0.5) — AIFlag == 4 ET modificateur « Monster_W4_Theoroi_00_Phase1 » présent (Caster) : si modificateur « OneMore » présent (Caster) : utilise « Théorie du déplacement céleste » sinon utilise « Antinomie de l'Érudition » || Decision01 (score 0.5) — AIFlag == 1 ET modificateur « Monster_W4_Theoroi_00_Phase2 » présent (Caster) : utilise « DEFRAG Optimisation_de_la_vie » || Decision01 (score 0.5) — AIFlag == 2 ET modificateur « Monster_W4_Theoroi_00_Phase2 » présent (Caster) : si modificateur « OneMore » présent (Caster) : utilise « FORMAT Zone_défectueuse » sinon utilise « Création && Destruction » || Decision01 (score 0.5) — AIFlag == 3 ET modificateur « Monster_W4_Theoroi_00_Phase2 » présent (Caster) : utilise « DEL Intrusion_de_variable » || Decision01 (score 0.5) — AIFlag == 4 ET modificateur « Monster_W4_Theoroi_00_Phase2 » présent (Caster) : utilise « FORMAT Zone_défectueuse » || Decision01 (score 0.5) — AIFlag == 5 ET modificateur « Monster_W4_Theoroi_00_Phase2 » présent (Caster) : utilise « DEL Intrusion_de_variable » || Decision01 (score 0.5) — AIFlag == 6 ET modificateur « Monster_W4_Theoroi_00_Phase2 » présent (Caster) : utilise « Création && Destruction »",
-   "sim": "Le fichier d'IA est lu mais ne tourne pas seul (0/40 tours jouables : variable posée par le jeu ou action supplémentaire « OneMore » non reproduite). Repli : ancienne boucle, les capacités à DGT de la liste, une par tour, dans l'ordre.",
-   "statut": "approche",
-   "note": "IA non rejouée : l'ordre réel des capacités peut différer.",
-   "source": "Config/ConfigAI/Monster_W4_Theoroi_00_AI.json"
+   "sim": "Suite du fichier d'IA, 2 actions par tour, reprise au début à chaque changement de forme. Forme évolutive : Théorie, Conjecture (Méthode s'il est seul), Méthode, Antinomie. Forme argumentative : DEFRAG, Création, DEL, FORMAT, DEL, Création.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-404401201",
@@ -39,9 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Conjecture d'une illumination potentielle",
    "jeu": "« Conjecture d'une illumination potentielle » (Skill02, phase 1, recharge 1, délai initial 1) — Accorde l'effet Illumination potentielle à une unité de son équipe désignée et la fait agir immédiatement. Paramètres du jeu : [0.3, 0.5].",
-   "sim": "Aucun effet simulable lu dans le texte.",
-   "statut": "info",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Une autre unité de son camp, tirée au sort, agit tout de suite. Elle garde l'Illumination potentielle : DGT infligés +30 % et 50 % de ses PV max rendus au début de chacun de ses tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-404401203",
@@ -114,20 +115,20 @@
    "groupe": "Coups",
    "titre": "Solution : Résultante du moteur premier",
    "jeu": "« Solution : Résultante du moteur premier » (Skill16, phase 2, recharge 1, délai initial 1) — Inflige des DGT quantiques massifs répartis de manière équitable entre toutes les cibles. Les DGT augmentent en fonction du nombre de renforcements, et ont de fortes chances d'infliger Enchevêtrement aux cibles selon le nombre de renforcements. D'autre part, prend la Forme évolutive. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [18, 0.1, 1, 0.5, 0.6, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 18 (réparti entre les cibles), réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Les DGT augmentent en fonction du nombre de renforcements, et ont de fortes chances d'infliger Enchevêtrement aux cibles selon le nombre de renforcements. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT : ATQ de l'ennemi × 18, répartis entre toutes les cibles, +40 % par renforcement. Une cible tirée au sort par renforcement subit Enchevêtrement (1 tour, action retardée de 50 %, ATQ × 0,6 par cumul). Zandar repasse ensuite en Forme évolutive. Énergie donnée à chaque allié touché : 15.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-404401211",
    "groupe": "Passifs et phases",
    "titre": "Axiome Mythos",
    "jeu": "« Axiome Mythos » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Actuellement en Forme évolutive. Après la génération d'un certain nombre d'unités de son équipe sur le champ de bataille ou l'invocation des mnémesprits cibles, Zandar utilisera SET Méthode_de_démonstration=Marée_noire. Paramètres du jeu : [6, 0.7].",
-   "sim": "NON appliqué : « Après la génération d'un certain nombre d'unités de son équipe sur le champ de bataille ou l'invocation des mnémesprits cibles, Zandar utilisera SET Méthode_de_démonstration=Marée_noire. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Pas de Système d'évolution en Fiction pure : chaque renfort de vague (après la première action) et chaque mnémesprit de l'équipe comptent. À 6, la Forme argumentative est prise tout de suite.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-404401212",

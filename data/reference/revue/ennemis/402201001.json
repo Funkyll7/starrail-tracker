@@ -3,7 +3,7 @@
  "nom": "Aigle météorique",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "sbire (niveaux 80, 95) hors modes (monde / donjon). Joue ses capacités selon son fichier d'IA (Monster_W4_Harpy_00_AI.json). 2 capacités. Bilan de la fiche : 2 exact, 1 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_Harpy_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Règles : Decision01 (score ?) — toujours : si condition « ByCompareSkillUsageLimit » (non évaluée) ET _ListenSkillUsed == 1 ET nombre d'unités (AllTeammate>TargetFilter) >= 1 : utilise « Éclat des météores » sinon utilise « Fissure du ciel nocturne »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W4_Harpy_00_AI.json"
+   "sim": "Aigle météorique : la première capacité d'un Aigle est l'attaque ; ensuite Éclat des météores si un compagnon n'a pas Chevauche-tempête et si la capacité n'a pas servi depuis 120 AV, sinon l'attaque (Monster_W4_Harpy_00_AI.json).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-402201001",
@@ -39,10 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Éclat des météores",
    "jeu": "« Éclat des météores » (Skill02, phase 1, recharge 1, délai initial 1) — Applique 1 cumul de Chevauche-tempête à une unité de son équipe. Les cibles dans l'état Chevauche-tempête agissent immédiatement à la fin de leur tour. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Applique 1 cumul de Chevauche-tempête à une unité de son équipe. » (effet non interprété (valeur ou portée ambiguë)) ; « Les cibles dans l'état Chevauche-tempête agissent immédiatement à la fin de leur tour. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Chevauche-tempête sur un compagnon tiré au hasard parmi ceux qui ne l'ont pas : à la fin de son prochain tour il rejoue aussitôt, une fois. Retiré par la Rupture (MCommon_FastAction).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

@@ -296,10 +296,10 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Énergie max 110. ATQ normale +20, compétence +30, ultime +5, suivi +5.",
-      "sim": "unit() : démarre à 55, coût 110. +20 / +30 / ultime remet à 5. Alliés vivants +10 chaque fois que le boss attaque (~l.1837).",
-      "statut": "approche",
-      "note": "Valeur retenue le 2026-12-14 en attendant une vérification en jeu (sources contradictoires). Énergie de l'ATQ de suivi : 5.",
-      "source": "AvatarConfig 1013 / AvatarSkillConfig"
+      "sim": "Départ à 50 % du maximum. ATQ normale +20, compétence +30, ultime +5 après avoir vidé la jauge ; énergie de chaque attaque ennemie reçue selon l'attaque ; +10 par ennemi éliminé. Suivi +5.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Fiction pure) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
+      "maj": "2026-12-25"
     },
     {
       "cle": "vitesse",

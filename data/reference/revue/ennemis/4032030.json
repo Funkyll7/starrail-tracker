@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W2_Valkyrie01_02_AI.json. Séquence d'IA (AISkillSequence) : « Pointe de la Destruction » (en boucle). Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01 (score 0.5) — si AIFlag = 1 : utilise « Hache flamboyante de la colère » || UseSkill02 (score 0.5) — si AIFlag = 2 : AIFlag := 1 ; utilise « Flammes de la vengeance »",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste « sequence » du jeu, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Pointe de la Destruction ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "approche",
-   "source": "Config/ConfigAI/Monster_W2_Valkyrie01_02_AI.json + data/modes/ennemis.json",
-   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+   "sim": "Suite du fichier d'IA : première capacité en boucle ; la seconde n'est jouée que lorsque la Vengeance l'a armée.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403203001",

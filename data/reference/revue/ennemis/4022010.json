@@ -3,7 +3,7 @@
  "nom": "Aigle météorique",
  "groupe": "Fiction pure — saison actuelle",
  "sous": "Fiction pure « Fiction devenue réalité » : étage 2 (65) moitié 2 vague 1 (13 dans la liste de renforts), étage 2 (65) moitié 2 vague 3 (20 dans la liste de renforts), étage 3 (75) moitié 1 vague 1 (13 dans la liste de renforts), étage 4 (85) moitié 2 vague 1 (13 dans la liste de renforts)",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Sbire (niveaux 65, 75, 85) présent dans : Fiction pure « Fiction devenue réalité ». Le simulateur lit ses statistiques telles quelles et lui fait jouer en boucle : « Fissure du ciel nocturne ». Bilan de la fiche : 2 exact, 2 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_Harpy_00_AI.json. Aucune séquence fixe dans les données : le choix des capacités est décrit par l'IA ci-dessous. Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : Decision01 (score None) — si toujours : si (ByCompareSkillUsageLimit ET _ListenSkillUsed = 1 ET ByCompareTargetCount) alors [choisit la cible de « Éclat des météores » (AIComposeSelector) ; utilise « Éclat des météores »] sinon [utilise « Fissure du ciel nocturne »]",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste des capacités du jeu dans l'ordre des identifiants, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Fissure du ciel nocturne ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "approche",
-   "source": "Config/ConfigAI/Monster_W4_Harpy_00_AI.json + data/modes/ennemis.json",
-   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+   "sim": "Aigle météorique : la première capacité d'un Aigle est l'attaque ; ensuite Éclat des météores si un compagnon n'a pas Chevauche-tempête et si la capacité n'a pas servi depuis 120 AV, sinon l'attaque (Monster_W4_Harpy_00_AI.json).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-402201001",
@@ -39,9 +39,10 @@
    "groupe": "Coups",
    "titre": "Éclat des météores",
    "jeu": "« Éclat des météores » — Applique 1 cumul de Chevauche-tempête à une unité de son équipe. Les cibles dans l'état Chevauche-tempête agissent immédiatement à la fin de leur tour. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Chevauche-tempête sur un compagnon tiré au hasard parmi ceux qui ne l'ont pas : à la fin de son prochain tour il rejoue aussitôt, une fois. Retiré par la Rupture (MCommon_FastAction).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

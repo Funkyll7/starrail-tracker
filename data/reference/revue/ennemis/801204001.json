@@ -39,20 +39,20 @@
    "groupe": "Passifs et phases",
    "titre": "Dernier rideau",
    "jeu": "« Dernier rideau » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Applique Noyau tragique aux cibles en cas de coup fatal. Paramètres du jeu : [1.5].",
-   "sim": "NON appliqué : « Applique Noyau tragique aux cibles en cas de coup fatal. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "À sa mort, l'équipe reçoit un bouclier commun de 150 % de l'ATQ de base ; les boucliers de plusieurs Comédiologues s'ajoutent.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801204003",
    "groupe": "Coups",
    "titre": "Florilège de comiques",
    "jeu": "« Florilège de comiques » (Skill01Multi, phase 1, recharge 1, délai initial 1) — Ajoute Florilège de comiques à l'ordre d'action. Chaque fois que Florilège de comiques passe à l'action, tous les Comédiologues attaquent simultanément. Paramètres du jeu : []. Énergie donnée à l'allié touché : 5.",
-   "sim": "NON appliqué : « Chaque fois que Florilège de comiques passe à l'action, tous les Comédiologues attaquent simultanément. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Événement commun à la VIT de base d'un Comédiologue : tous ceux qui ne sont ni contrôlés ni en Rupture frappent chacun une cible différente (Analyse du Panache), puis le groupe entier sort de Rupture et de contrôle. Aucun n'a de tour à lui.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

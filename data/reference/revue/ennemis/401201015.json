@@ -3,7 +3,7 @@
  "nom": "Hoplite de la fureur divine",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
- "maj": "2026-12-23",
+ "maj": "2026-12-24",
  "resume": "sbire (niveaux 85, 90, 92, 95, 100, 120) hors modes (monde / donjon). Joue ses capacités selon son fichier d'IA (Monster_W4_Strongman_00_AI.json). 2 capacités. Bilan de la fiche : 2 exact, 1 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -29,10 +29,10 @@
    "groupe": "Coups",
    "titre": "Collision de la troisième orbite",
    "jeu": "« Collision de la troisième orbite » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à une cible désignée. Tant que le nombre de cumuls d'Armure de guerre de cette unité n'est pas 0, elle a une chance d'appliquer Réverbération à la cible. Lorsque son nombre de cumuls d'Armure de guerre est de 0, c'est elle qui subit Réverbération. Élément : physique. Cible : une cible. Paramètres du jeu : [3, 0.4, 1, 0.4] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "Avec Armure de guerre : 40 % de chances de poser Réverbération (retard 40 %). Forte réverbération : action retardée, puis tour perdu (reverbApresAttaque, battle.js).",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT sur une cible. Avec Armure de guerre : 40 % de chances de poser Réverbération, 1 tour. Sans Armure : il se met lui-même en Réverbération ; attaqué, son action recule de 40 % et il perd son tour suivant.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401201002",

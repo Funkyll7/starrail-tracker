@@ -3,7 +3,7 @@
  "nom": "Seigneur loup de la tempête",
  "groupe": "Ombre apocalyptique — Domination de l'oubli",
  "sous": "Apparaît dans : Ombre apocalyptique « Seigneur de guerre des sauterelles » ; Ombre apocalyptique « Mukhtar guerrier lupin » ; Ombre apocalyptique « Domination de l'oubli ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveaux 90) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W2_LycanKing_00_AI_IF.json). 14 capacités. Bilan de la fiche : 6 exact, 2 approché, 3 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W2_LycanKing_00_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Decision1-1 (score 0.5) — NON (modificateur « MMonster_W2_Lycan_RageMarkV2 » présent (Caster)) ET AIFlag == 1 : si phase == 1 : utilise « Tranchant de la griffe de fer » sinon utilise « Ravage de la terre » || Decision1-1 (score 0.5) — NON (modificateur « MMonster_W2_Lycan_RageMarkV2 » présent (Caster)) ET AIFlag == 2 : utilise « Décimation des tempêtes rugissantes » || Decision1-1 (score 0.5) — NON (modificateur « MMonster_W2_Lycan_RageMarkV2 » présent (Caster)) ET AIFlag == 3 : si phase == 1 : utilise « Lame du croc brisé » sinon utilise « Ravage de la terre » || Decision1-1 (score 0.5) — NON (modificateur « MMonster_W2_Lycan_RageMarkV2 » présent (Caster)) ET AIFlag == 4 : utilise « Décimation des tempêtes rugissantes » || Decision1-1 (score 0.5) — AIFlag == 0 : utilise « Mode un contre un » || Decision1-1 (score 0.5) — modificateur « MMonster_W2_Lycan_RageMarkV2 » présent (Caster) ET AIFlag == 2 : utilise « Lame du croc brisé » || Decision1-1 (score 0.5) — modificateur « MMonster_W2_Lycan_RageMarkV2 » présent (Caster) ET AIFlag == 3 : utilise « Tranchant de la griffe de fer » || Decision1-1 (score 0.5) — modificateur « MMonster_W2_Lycan_RageMarkV2 » présent (Caster) ET AIFlag == 4 : si phase == 1 : utilise « Reflet sanglant de la chasse lupine » sinon utilise « Décimation des tempêtes rugissantes » || Decision1-1 (score 0.5) — modificateur « MMonster_W2_Lycan_RageMarkV2 » présent (Caster) ET AIFlag == 1 : si phase == 1 : utilise « Décimation des tempêtes rugissantes » sinon utilise « Lame du croc brisé » || Decision1-1 (score 0.5) — modificateur « MMonster_W2_Lycan_RageMarkV2 » présent (Caster) ET AIFlag == 5 : utilise « Reflet sanglant de la chasse lupine »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W2_LycanKing_00_AI_IF.json"
+   "sim": "IA du jeu suivie (Monster_W2_LycanKing_00_AI_IF.json) : hors duel Skill02, Skill03, Skill01, Skill03 (Skill04 à la place des ATQ simples en phase 2) ; Skill08 dès que la Soif de sang est au maximum ; en duel Skill01, Skill02, puis Skill05 quand il reste 1 Colère.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-203401401",
@@ -75,40 +75,40 @@
    "groupe": "Passifs et phases",
    "titre": "Hurlement de la faim sanglante",
    "jeu": "« Hurlement de la faim sanglante » (SkillP01, phases 1/2, recharge 1, délai initial 1) — La robustesse de Hoolay ne peut pas être réduite avant d'entrer dans l'état Dévoration lunaire. Lorsqu'une unité de son équipe lance une attaque, les unités de son équipe capables d'entrer dans l'état Dévoration lunaire reçoivent 1 cumul de Soif de sang. Lorsque Soif de sang atteint un certain nombre de cumuls, Hoolay entre dans l'état Dévoration lunaire et utilise le Mode un contre un. Paramètres du jeu : [4, 4, 5, 4].",
-   "sim": "NON appliqué : « La robustesse de Hoolay ne peut pas être réduite avant d'entrer dans l'état Dévoration lunaire. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsqu'une unité de son équipe lance une attaque, les unités de son équipe capables d'entrer dans l'état Dévoration lunaire reçoivent 1 cumul de Soif de sang. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque Soif de sang atteint un certain nombre de cumuls, Hoolay entre dans l'état Dévoration lunaire et utilise le Mode un contre un. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Simulé : robustesse protégée hors duel, +1 Soif de sang par attaque de son camp ou loup abattu ; à 5, il sort de Rupture et de contrôle et agit aussitôt.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-203401407",
    "groupe": "Passifs et phases",
    "titre": "Clameur des loups",
    "jeu": "« Clameur des loups » (SkillP02, phases 1/2, recharge 1, délai initial 1) — Quand Hoolay entre dans l'état Dévoration lunaire, il subit moins de DGT, sa robustesse peut être réduite, et il s'applique Colère à lui-même. Le nombre de cumuls initiaux de Colère diminue de 1 à la fin du tour de chaque cible. Cette unité quitte l'état Dévoration lunaire lorsque le nombre de cumuls de Colère tombe à 0. Paramètres du jeu : [4, 4, 3, 0.06, 2, 0.6]. Énergie donnée à l'allié touché : 10.",
-   "sim": "NON appliqué : « Quand Hoolay entre dans l'état Dévoration lunaire, il subit moins de DGT, sa robustesse peut être réduite, et il s'applique Colère à lui-même. » (effet conditionnel ou propre au boss : non interprété) ; « Le nombre de cumuls initiaux de Colère diminue de 1 à la fin du tour de chaque cible. » (effet non interprété (valeur ou portée ambiguë)) ; « Cette unité quitte l'état Dévoration lunaire lorsque le nombre de cumuls de Colère tombe à 0. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Simulé : en duel, DGT +300 %, DGT subis −60 % (−75 % en difficulté 4), 2 points de compétence rendus, perte de 6 % des PV max à chaque attaque ; Colère 4, −1 à chacun de ses tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-203401408",
    "groupe": "Coups",
    "titre": "Pacte de la tempête",
    "jeu": "« Pacte de la tempête » (SkillP03, phases 1/2, recharge 1, délai initial 1) — Chaque fois qu'une cible inflige un coup fatal à une autre unité de son équipe, Hoolay subit des DGT, sa robustesse est réduite, et un cumul de Sang bouillonnant est appliqué à tous les personnages cibles. D'autre part, applique 1 cumul de Soif de sang à toutes les unités de son équipe capables d'entrer dans l'état Dévoration lunaire et invoque un Loup-soldat Griffe-obscure ou un Loup-soldat Dévore-lune. Paramètres du jeu : [0, 1.15, 1.33, 90, 0.03].",
-   "sim": "« D'autre part, applique 1 cumul de Soif de sang à toutes les unités de son équipe capables d'entrer dans l'état Dévoration lunaire et invoque un Loup-soldat Griffe-obscure ou un Loup-soldat Dévore-lune. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Chaque fois qu'une cible inflige un coup fatal à une autre unité de son équipe, Hoolay subit des DGT, sa robustesse est réduite, et un cumul de Sang bouillonnant est appliqué à tous les personnages cibles. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Simulé : loup abattu par l'équipe = −3 % des PV max et −30 de robustesse pour Hoolay, 1 Sang bouillonnant par personnage (5 au plus), loup remplacé aussitôt (deux loups, 75 % de Griffe-obscure).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-203401409",
    "groupe": "Coups",
    "titre": "Mode un contre un",
    "jeu": "« Mode un contre un » (Skill08, phases 1/2, recharge 1, délai initial 1) — Entre dans le Mode un contre un, ce qui augmente les DGT infligés par Hoolay. Les alliés peuvent sélectionner un personnage et son invocation pour entrer dans le Mode un contre un. Après la sélection, l'allié désigné subit des DGT de foudre, et l'état Retrait est appliqué aux autres alliés et unités de l'équipe de Hoolay jusqu'à ce que la Colère soit épuisée. Lorsque l'allié choisi entre dans le Mode un contre un, son équipe récupère des points de compétence, et ses PV max et son ATQ augmentent en fonction du total des PV max et de l'ATQ de tous les personnages alliés tout en activant l'effet Sang bouillonnant. Hoolay gagne alors Ardeur guerrière en fonction du nombre de cumuls de Sang bouillonnant. Les cumuls de Sang bouillonnant de tous les personnages alliés sont supprimés à la fin du Mode un contre un. Élément : foudre. Cible : toute l'équipe. Paramètres du jeu : [2, 0.15, 5, 5, 0.05, 0.05] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Entre dans le Mode un contre un, ce qui augmente les DGT infligés par Hoolay. » (effet non interprété (valeur ou portée ambiguë)) ; « Après la sélection, l'allié désigné subit des DGT de foudre, et l'état Retrait est appliqué aux autres alliés et unités de l'équipe de Hoolay jusqu'à ce que la Colère soit épuisée. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque l'allié choisi entre dans le Mode un contre un, son équipe récupère des points de compétence, et ses PV max et son ATQ augmentent en fonction du total des PV max et de l'ATQ de tous les personnages alliés tout en activant l'effet Sang bouillonnant. » (effet conditionnel ou propre au boss : non interprété) ; « Hoolay gagne alors Ardeur guerrière en fonction du nombre de cumuls de Sang bouillonnant. » (effet non interprété (valeur ou portée ambiguë)) ; « Les cumuls de Sang bouillonnant de tous les personnages alliés sont supprimés à la fin du Mode un contre un. » (effet non interprété (valeur ou portée ambiguë))",
+   "sim": "Tout est joué (ennemis-propres.js, duelDebut à duelFin) : un personnage et son invocation restent seuls face à Hoolay, avec les PV max et l'ATQ de toute l'équipe, +PC, cumuls de Sang bouillonnant (soin, robustesse, DGT et effet de Rupture), autres unités retirées et figées, fin quand la Colère est épuisée. Seule limite : la puissance de combat, qui pondère le tirage du personnage dans le jeu, n'est écrite dans aucun fichier ; elle est prise égale pour tous, un porteur de dégâts comptant double.",
    "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-203401410",

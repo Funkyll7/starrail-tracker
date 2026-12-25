@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W2_Xuanlu_02_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Decision01 (score 1) — AIFlag == 1 : utilise « Retour de bâton » || Decision02 (score 1) — AIFlag == 2 ET NON (modificateur « MMonster_W2_Xuanlu_02_Buff » présent (AllDarkTeam>TargetFilter)) : utilise « Engendrement » || Decision03 (score 1) — AIFlag == 2 ET modificateur « MMonster_W2_Xuanlu_02_Buff » présent (AllDarkTeam>TargetFilter) : utilise « Feuille articulée »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W2_Xuanlu_02_AI.json"
+   "sim": "Premier tour, et premier tour après une Rupture : Retour de bâton. Ensuite : Engendrement si le Cerf n'a pas encore son bonus d'ATQ, sinon son attaque.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-202208001",

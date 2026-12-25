@@ -3,7 +3,7 @@
  "nom": "Rameau des Fruits d'abondance",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "sbire (niveaux 70, 78, 80, 82, 85, 88, 90, 92, 95) hors modes (monde / donjon). Joue ses capacités selon son fichier d'IA (Monster_W2_Xuanlu_04_AI.json). 2 capacités. Bilan de la fiche : 2 exact, 0 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -29,20 +29,20 @@
    "groupe": "Passifs et phases",
    "titre": "Fruits bruts",
    "jeu": "« Fruits bruts » (Skill01, phase 1, recharge 1, délai initial 1) — Produit des Fruits d'abondance pour accumuler de l'énergie pour le Cerf d'ébène de l'Abondance afin qu'il lance Coup de corne flamboyant. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Produit des Fruits d'abondance pour accumuler de l'énergie pour le Cerf d'ébène de l'Abondance afin qu'il lance Coup de corne flamboyant. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Premier tour : prépare les fruits, sans autre effet.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-202210002",
    "groupe": "Passifs et phases",
    "titre": "Fruits mûrs",
    "jeu": "« Fruits mûrs » (Skill02, phase 1, recharge 1, délai initial 1) — Produit des Fruits d'abondance pour accumuler de l'énergie pour le Cerf d'ébène de l'Abondance afin qu'il lance Coup de corne flamboyant. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Produit des Fruits d'abondance pour accumuler de l'énergie pour le Cerf d'ébène de l'Abondance afin qu'il lance Coup de corne flamboyant. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Tours suivants : le Cerf agit immédiatement et lance Coup de corne flamboyant.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

@@ -142,9 +142,18 @@ E = json.loads(brut)
 PHASE = {
     "Monster_W5_Fallen_00_Config": 2,  # Yabuli : Monster_W5_Fallen_00_PassiveSkill_Insert (passage en phase 2)
     "Monster_W4_Hearse_00_Config": 2,  # Le Donateur : Monster_W4_Hearse_00_PassiveSkill_Insert
-    "Monster_W5_AsatPramad_00_Config": 2,  # Asat Pramad : Monster_W5_AsatPramad_00_PassiveSkill_Phase01toPhase02
 }
+# Présente dès le début, mais posée par une aptitude passive au nom inattendu (lu à la main).
+DEBUT = {
+    "Monster_W1_CocoliaP1_00_Config",  # Cocolia : Boss_Cocolia_IceValue → Boss_Cocolia_IceValueManage (OnCreate)
+    "Monster_W5_AsatPramad_00_Config",  # Asat Pramad : Monster_W5_AsatPramad_00_SkillP01, hors des étages 2344 à 2350 de l'histoire
+}
+for m in M:
+    if T[M[m]["MonsterTemplateID"]]["JsonConfig"].split("/")[-1][:-5] in DEBUT:
+        res[m] = 2
 for e in E.values():
+    if e["id"] not in M:  # monstre plus récent que ce MonsterConfig : valeur gardée
+        continue
     e.pop("actions", None)
     e.pop("actionsPhase", None)
     if e["id"] in res:

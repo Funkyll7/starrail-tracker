@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W1_Mecha04_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : WMonster_W1_Mecha_02_AIFlag_P2, Monster_W1_Mecha04_00_InsertFlag). Règles : UseSkill11 (score 0.5) — (Monster_W1_Mecha04_00_InsertFlag == 1) : utilise « Démantèlement » || UseSkill07 (score 0.5) — WMonster_W1_Mecha_02_AIFlag_P2 == 2 : si modificateur « OneMore » présent (Caster) : utilise « Ordre de désintégration » sinon utilise « Verrouillage de la cible » || UseSkill06 (score 0.5) — (WMonster_W1_Mecha_02_AIFlag_P2 == 3) : utilise « Ordre d'abattage » || UseSkill09 (score 0.5) — (WMonster_W1_Mecha_02_AIFlag_P2 == 1) : utilise « Ordre de désintégration »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W1_Mecha04_00_AI.json"
+   "sim": "Deux Ordres de désintégration au premier tour, dont le second remplacé par le verrouillage d'une cible, puis Ordre d'abattage sur elle ; si elle n'a pas de bouclier, une action de plus : Démantèlement sur l'allié qui a le plus haut pourcentage de PV (Monster_W1_Mecha04_00_AI.json).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-101302001",

@@ -59,10 +59,10 @@
    "groupe": "Coups",
    "titre": "Dévoreur d'outrechose",
    "jeu": "« Dévoreur d'outrechose » (Skill07, phase 1, recharge 1, délai initial 1) — Dévore 1 Marcheur de l'ombre de l'Hiver éternel pour augmenter l'ATQ et verrouille une cible unique. S'il n'y a pas de Marcheur de l'ombre de l'Hiver éternel sur le champ de bataille, la DÉF est réduite. Paramètres du jeu : [0.5].",
-   "sim": "« Dévore 1 Marcheur de l'ombre de l'Hiver éternel pour augmenter l'ATQ et verrouille une cible unique. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « S'il n'y a pas de Marcheur de l'ombre de l'Hiver éternel sur le champ de bataille, la DÉF est réduite. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Dévore un Marcheur de l'ombre au hasard : ATQ +50 % pour son attaque suivante, et verrouille la cible de Roue broyeuse des glaces. Sans Marcheur, il joue la variante Skill08 : DÉF −50 % jusqu'à son tour suivant.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-102302008",

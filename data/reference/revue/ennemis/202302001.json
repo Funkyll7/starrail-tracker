@@ -49,20 +49,20 @@
    "groupe": "Passifs et phases",
    "titre": "Majesté flamboyante",
    "jeu": "« Majesté flamboyante » (Skill03, phase 1, recharge 1, délai initial 1) — Augmente les DGT infligés. Effet cumulable. Paramètres du jeu : [0.2, 2, 3].",
-   "sim": "NON appliqué : « Augmente les DGT infligés. » (effet non interprété (valeur ou portée ambiguë)) ; « Effet cumulable. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT infligés +20 % par cumul, 3 cumuls au plus, 2 tours (Common_Layer_DamageUP).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202302004",
    "groupe": "Coups",
    "titre": "Rugissement féroce",
    "jeu": "« Rugissement féroce » (Skill04, phase 1, recharge 1, délai initial 1) — Gagne 3 cumuls de Vitalité et désigne une cible aléatoire pour la Surveillance. Tant que la Vitalité n'est pas épuisée, toute cible qui utilise sa compétence devient la nouvelle cible surveillée. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Gagne 3 cumuls de Vitalité et désigne une cible aléatoire pour la Surveillance. » (effet non interprété (valeur ou portée ambiguë)) ; « Tant que la Vitalité n'est pas épuisée, toute cible qui utilise sa compétence devient la nouvelle cible surveillée. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "3 Vitalités et une cible sous Surveillance. Tant qu'il en reste, un allié qui lance sa compétence devient la cible surveillée. Frappe simienne et l'attaque finale visent cette cible et dépensent une Vitalité. Rugissement féroce occupe seul son tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-202302005",

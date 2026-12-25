@@ -60,20 +60,20 @@
    "groupe": "Coups",
    "titre": "Opération à haute température",
    "jeu": "« Opération à haute température » — Augmente légèrement l'ATQ et fortement la VIT. Ce bonus est dissipé en cas de Rupture de faiblesse. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,2, 100] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "ATQ +20 % et VIT +100 jusqu'à la Rupture (ou sa dissipation) ; il doit ensuite attaquer une fois avant de pouvoir le refaire.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-102301005",
    "groupe": "Coups",
    "titre": "Cendres dansantes",
    "jeu": "« Cendres dansantes » — Inflige des DGT de feu à toutes les cibles. Les cibles qui souffrent de l'état Brûlure subissent des DGT de feu supplémentaires et voient cet état supprimé. Élément : feu. Cible (donnée du jeu) : tous. Paramètres du jeu : [3, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "300 % de l'ATQ à tous, +200 % aux cibles sous Brûlure, qui perdent alors leur Brûlure.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

@@ -89,7 +89,7 @@ function score(d, st, ctx) {
     if (!ok) return null;
     sc += num(a.s) ? a.s : 0;
   }
-  return sc;
+  return sc * (d.poids || 1);
 }
 
 /** Meilleure décision (feuille) : descend dans les groupes, première en cas d'égalité. */
@@ -115,7 +115,7 @@ function executer(taches, st, ctx, res) {
     if (t.use !== undefined) { if (!res.use) res.use = t.use; res.utilisees.push(t.use); }
     else if (t.seq) res.seq = true;
     else if (t.def !== undefined || t.set !== undefined) { const k = t.def !== undefined ? t.def : t.set; if (num(t.v)) st.vars[k] = t.v; }
-    else if (t.decl !== undefined) { if (st.vars[t.decl] === undefined) st.vars[t.decl] = 0; }
+    else if (t.decl !== undefined) st.vars[t.decl] = 0; // DefineDynamicValue sans ResetValue : remis à 0
     else if (t.add !== undefined) {
       if (num(t.v)) {
         let v = (st.vars[t.add] || 0) + t.v;

@@ -3,7 +3,7 @@
  "nom": "Asat Pramad, Seigneur du Samvartasthâyi",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Apparaît dans : Donjons (échos, boss de monde) « Écho de la guerre de La Comédie de l'apocalypse ».",
- "maj": "2026-12-24",
+ "maj": "2026-12-25",
  "resume": "boss (niveau 82) présent dans Donjons (échos, boss de monde). Modélisé à la main dans boss.json. 14 capacités. Bilan de la fiche : 1 exact, 15 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W5_AsatPramad_00_AI.json.",
-   "sim": "1.117.1 : départ AIFlag 5 (CustomValues), phase 2 AIFlag 1, phase 3 : visage ciblable à AIFlag 1 (Joie de la nihilité, Jeu set et match, Triple mépris, Jeu set et match). Les deux autres visages et « Que le spectacle commence » restent à relire.",
-   "statut": "approche",
-   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
-   "source": "data/modes/boss.json"
+   "sim": "Ordre du fichier d'IA, deux actions par tour. Départ à AIFlag 20 : Regard sarcastique et Farce existentielle, puis la boucle de la phase 1. Phase 2 : dés au changement de phase, puis boucle à partir d'AIFlag 1. Phase 3 : Joie de la nihilité, Jeu, set et match, Triple mépris, Jeu, set et match. Une Rupture ramène à AIFlag 1.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503001",
@@ -70,100 +70,100 @@
    "groupe": "Coups",
    "titre": "Préparation du Scud",
    "jeu": "« Préparation du Scud » (Skill03, phases 1/2/3, recharge 1, délai initial 1) — Entre en état de charge. Applique 4 cumuls de Scud aux personnages cibles. Élément : quantique. Cible : —. Paramètres du jeu : [3, 0.15, 5, 0.6, 0, 0] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « Applique 4 cumuls de Scud aux personnages cibles. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "4 cumuls de Scud : d'abord un par personnage qui n'en porte pas, puis au hasard (4 au plus chacun). En auto-combat, le porteur lance un Scud dès que les PV les plus bas de l'équipe, bouclier compris, dépassent 55 % : Siphon du prana ([1] de PV max bloqués par cumul, [2] cumuls au plus) sur les alliés sans bouclier, DGT quantiques de [0] à toute l'équipe, puis Forte réverbération sur le porteur ([3] de chances). Une Rupture en phase 1 ou 2 retire tous les Scuds.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503006",
    "groupe": "Coups",
    "titre": "Carnaval des Scuds",
    "jeu": "« Carnaval des Scuds » (Skill04, phases 1/2/3, recharge 1, délai initial 1) — Fait exploser tous les Scuds. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [5.6] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 5,6, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Chaque Scud restant explose l'un après l'autre : Siphon du prana sur les alliés sans bouclier, puis DGT quantiques de [0] à toute l'équipe.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-801503007",
    "groupe": "Passifs et phases",
    "titre": "Duel des destinées convergentes",
    "jeu": "« Duel des destinées convergentes » (Skill05, phases 2/3, recharge 1, délai initial 1) — Lance plusieurs dés, en sélectionne un pour appliquer son effet sur les alliés, tandis que les effets restants s'appliquent sur les ennemis. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Lance plusieurs dés, en sélectionne un pour appliquer son effet sur les alliés, tandis que les effets restants s'appliquent sur les ennemis. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
+   "statut": "info",
+   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-801503008",
    "groupe": "Coups",
    "titre": "Jeu, set et match",
    "jeu": "« Jeu, set et match » (Skill06, phase 3, recharge 1, délai initial 1) — Inflige des DGT imaginaires à toutes les cibles alliées, avec de fortes chances d'appliquer Forte réverbération à une cible aléatoire. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [3, 0.6] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Inflige des DGT imaginaires à toutes les cibles alliées, avec de fortes chances d'appliquer Forte réverbération à une cible aléatoire. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "DGT imaginaires de [0] à toute l'équipe, puis Forte réverbération sur une cible au hasard ([1] de chances, 1 tour, sans retard).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503009",
    "groupe": "Coups",
    "titre": "Que ce voyage nous mène vers la Destruction",
    "jeu": "« Que ce voyage nous mène vers la Destruction » (Skill07, phase 2, recharge 1, délai initial 1) — Inflige des DGT quantiques massifs à toutes les cibles. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [5.6] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 5,6, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Lancée par « Que le spectacle commence » en phase 2 : [0] de l'ATQ en DGT quantiques à toute l'équipe, 20 d'énergie par cible.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503010",
    "groupe": "Coups",
    "titre": "Que l'Allégresse retourne au silence",
    "jeu": "« Que l'Allégresse retourne au silence » (Skill08, phase 3, recharge 1, délai initial 1) — Inflige des DGT quantiques massifs à toutes les cibles. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [5.6, 0.35] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 5,6, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Lancée par « Que le spectacle commence » en phase 3 : [0] de l'ATQ en DGT quantiques à toute l'équipe. L'événement gagne [1] de VIT dans cette phase.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503011",
    "groupe": "Coups",
    "titre": "Incarnation aux trois visages",
    "jeu": "« Incarnation aux trois visages » (SkillP01, phases 1/2/3, recharge 1, délai initial 1) — Dans ce combat, Asat Pramad, Seigneur du Samvartasthâyi porte trois visages : Formation, Existence et Décadence. Chaque visage dispose de sa propre capacité unique. Élément : quantique. Cible : —. Paramètres du jeu : [1, 1.1, 1.9, 1.7, 0, 0.35] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
+   "statut": "info",
+   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-801503012",
    "groupe": "Passifs et phases",
    "titre": "Blagues infernales",
    "jeu": "« Blagues infernales » (SkillP02, phase 2, recharge 1, délai initial 1) — Ajoute Que le spectacle commence à l'ordre d'action. Chaque fois que Que le spectacle commence agit, dissipe les malus de contrôle et l'état de Rupture de faiblesse d'Asat Pramad, Seigneur du Samvartasthâyi et utilise Que ce voyage nous mène vers la Destruction. Paramètres du jeu : []. Énergie donnée à l'allié touché : 10.",
-   "sim": "NON appliqué : « Chaque fois que Que le spectacle commence agit, dissipe les malus de contrôle et l'état de Rupture de faiblesse d'Asat Pramad, Seigneur du Samvartasthâyi et utilise Que ce voyage nous mène vers la Destruction. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "« Que le spectacle commence » : événement 20046, VIT 95, première action après une jauge entière. Il lève la Rupture et les contrôles d'Asat Pramad, puis lance la capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-801503013",
    "groupe": "Passifs et phases",
    "titre": "Trois visages en un",
    "jeu": "« Trois visages en un » (SkillP03, phase 3, recharge 1, délai initial 1) — Durant cette phase, Formation, Existence et Décadence partagent leurs PV, et les faces Formation et Existence ne peuvent pas être ciblées. Chaque fois que l'unité Que le spectacle commence agit, dissipe les malus de contrôle et l'état de Rupture de faiblesse d'Asat Pramad, Seigneur du Samvartasthâyi et utilise Que l'Allégresse retourne au silence. Paramètres du jeu : []. Énergie donnée à l'allié touché : 10.",
-   "sim": "NON appliqué : « Chaque fois que l'unité Que le spectacle commence agit, dissipe les malus de contrôle et l'état de Rupture de faiblesse d'Asat Pramad, Seigneur du Samvartasthâyi et utilise Que l'Allégresse retourne au silence. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Phase 3 : une seule barre de PV pour les trois visages, seul Décadence peut être ciblé. Les Comédiologues restants disparaissent. « Que le spectacle commence » lève la Rupture et les contrôles, puis lance « Que l'Allégresse retourne au silence ».",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801503014",
    "groupe": "Coups",
    "titre": "Première partie",
    "jeu": "« Première partie » (SkillP04, phases 1/2/3, recharge 1, délai initial 1) — Ajoute Entrée en scène à l'ordre d'action. Chaque fois qu'Entrée en scène agit, invoque un Comédiologue. Élément : quantique. Cible : —. Paramètres du jeu : [0.35, 0.25, 0.15, 0.3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 0,4, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Chaque fois qu'Entrée en scène agit, invoque un Comédiologue. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
+   "statut": "info",
+   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "maj": "2026-12-25"
   }
  ],
  "genere": true

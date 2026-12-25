@@ -39,10 +39,10 @@
    "groupe": "Coups",
    "titre": "Poursuite impitoyable",
    "jeu": "« Poursuite impitoyable » (SkillP01, recharge 1, délai initial 1) — Verrouille une cible. Certaines des capacités de Cocolia (illusion) sont libérées une fois supplémentaire sur la cible verrouillée jusqu'à ce que la Lance du gel éternel (illusion) subisse une Rupture de faiblesse ou soit vaincue. Élément : glace. Cible : une cible. Paramètres du jeu : [2.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | « Verrouille une cible. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | « Certaines des capacités de Cocolia (illusion) sont libérées une fois supplémentaire sur la cible verrouillée jusqu'à ce que la Lance du gel éternel (illusion) subisse une Rupture de faiblesse ou soit vaincue. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, COCO_LANCE : pas de DGT propres. La Lance verrouille un allié (de préférence ni gelé ni déjà verrouillé) à son arrivée et au début de son tour, jusqu'à sa Rupture ou sa mort ; Cocolia rejoue sur lui ses attaques à cible unique.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

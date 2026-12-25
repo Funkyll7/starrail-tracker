@@ -3,7 +3,7 @@
  "nom": "Mythos emprisonné",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "sbire (niveaux 100, 120) hors modes (monde / donjon). Joue ses capacités selon son fichier d'IA (Monster_W4_IronTombCorePart_00_AI.json). 6 capacités. Bilan de la fiche : 2 exact, 3 approché, 3 absent, 0 faux.",
  "capacites": [
   {
@@ -29,58 +29,60 @@
    "groupe": "Coups",
    "titre": "Provocation de la frénésie",
    "jeu": "« Provocation de la frénésie » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires à une cible unique et retarde son action. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [3, 0.25, 0.05] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT imaginaires à une cible unique et retarde son action. » → retard d'action de la cible : 25 % (2e paramètre)",
-   "statut": "approche",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, FER : DGT imaginaires à 1 cible et action retardée de 25 % ; Haine +3 à +5 % selon la variante.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403206002",
    "groupe": "Passifs et phases",
    "titre": "Malédiction blasphématoire",
    "jeu": "« Malédiction blasphématoire » (Skill02, phase 1, recharge 1, délai initial 1) — Verrouille 1 cible alliée, entre dans l'état Libération du soulagement et l'Anti-créateur utilise Périr hors des cavernes lors de sa prochaine action. Paramètres du jeu : [].",
-   "sim": "« Verrouille 1 cible alliée, entre dans l'état Libération du soulagement et l'Anti-créateur utilise Périr hors des cavernes lors de sa prochaine action. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, FER : marque 1 personnage (jamais un mnémesprit) : l'Anti-créateur jouera Périr hors des cavernes. La marque tombe avec la Blessure béante de Mythos ou la Rupture de l'Anti-créateur.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403206003",
    "groupe": "Coups",
    "titre": "Échos de la tragédie",
    "jeu": "« Échos de la tragédie » (Skill03, phases 2/3, recharge 1, délai initial 1) — Inflige des DGT imaginaires à une cible unique et retarde son action. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [3, 0.25, 0.05] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT imaginaires à une cible unique et retarde son action. » → retard d'action de la cible : 25 % (2e paramètre)",
-   "statut": "approche",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, FER : DGT imaginaires à 1 cible et action retardée de 25 % ; la Haine monte du dernier paramètre.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403206004",
    "groupe": "Passifs et phases",
    "titre": "Malheur éternel en feu",
    "jeu": "« Malheur éternel en feu » (Skill022, phases 2/3, recharge 1, délai initial 1) — Verrouille 2 cibles et entre dans l'état Libération du soulagement. L'Anti-créateur utilise Incinération de la prison de l'esprit lors de sa prochaine action. Paramètres du jeu : [].",
-   "sim": "« Verrouille 2 cibles et entre dans l'état Libération du soulagement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « L'Anti-créateur utilise Incinération de la prison de l'esprit lors de sa prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, FER : marque 2 personnages : l'Anti-créateur jouera Incinération de la prison de l'esprit.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403206005",
    "groupe": "Passifs et phases",
    "titre": "Récurrence éternelle",
    "jeu": "« Récurrence éternelle » (PassiveSkill01, phases 2/3, recharge 1, délai initial 1) — Lorsque cette unité entre dans l'état Blessure béante, restaure tous les PV et dissipe l'état Blessure béante lors de sa prochaine action. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Lorsque cette unité entre dans l'état Blessure béante, restaure tous les PV et dissipe l'état Blessure béante lors de sa prochaine action. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, FER : Dès la phase 2, à sa prochaine action, l'unité en Blessure béante retrouve tous ses PV et reprend la même étape que l'Anti-créateur. En phase 1, elle reste en Blessure béante jusqu'au changement de phase (PassiveSkill03).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403206006",
    "groupe": "Passifs et phases",
    "titre": "Immortel",
    "jeu": "« Immortel » (PassiveSkill02, phases 1/2/3, recharge 1, délai initial 1) — Immunisé contre les effets d'altération de la barre d'action, à l'exception de ceux de l'Anti-créateur. Mythos ne peut pas être éliminé. En cas de coup fatal, cette unité entre dans l'état Blessure béante, ce qui fait avancer les actions de tous les alliés et dissipe l'état Immobilité. Paramètres du jeu : [0.2].",
-   "sim": "NON appliqué : « Immunisé contre les effets d'altération de la barre d'action, à l'exception de ceux de l'Anti-créateur. » (effet non interprété (valeur ou portée ambiguë)) ; « En cas de coup fatal, cette unité entre dans l'état Blessure béante, ce qui fait avancer les actions de tous les alliés et dissipe l'état Immobilité. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, FER : jamais éliminé ; tous ses DGT subis vont aussi à l'Anti-créateur, et il agit juste après lui. À 0 PV : Blessure béante, sa marque tombe et l'action de toute l'équipe avance de 20 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

@@ -3,7 +3,7 @@
  "nom": "Réceptacle d'anéantissement",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "sbire (niveaux 90, 92, 95) hors modes (monde / donjon). Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 4 capacités. Bilan de la fiche : 2 exact, 2 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_FireProwler_01_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Règles : UseSkill01 (score 0.5) — SkillIndex == 1 : utilise « Rituel partagé : Tempête de la mort » || UseSkill02 (score 0.5) — SkillIndex == 2 : utilise « Rituel partagé : Destin déclinant » || UseSkill03 (score 0.5) — SkillIndex == 3 : utilise « Skill03 » || UseSkill04 (score 0.5) — SkillIndex == 4 : utilise « Skill04 » || UseSkill05 (score 0.5) — SkillIndex == 5 : utilise « Skill05 »",
-   "sim": "Le fichier d'IA est lu mais ne tourne pas seul (0/40 tours jouables : variable posée par le jeu ou action supplémentaire « OneMore » non reproduite). Repli : ancienne boucle, les capacités à DGT de la liste, une par tour, dans l'ordre.",
-   "statut": "approche",
-   "note": "IA non rejouée : l'ordre réel des capacités peut différer.",
-   "source": "Config/ConfigAI/Monster_W4_FireProwler_01_AI.json"
+   "sim": "N'agit jamais seul : sa VIT est de 0. C'est le Voleur de flammes qui lance ses coups pendant Lamentation des ténèbres.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403202001",
@@ -39,30 +39,30 @@
    "groupe": "Coups",
    "titre": "Rituel partagé : Destin déclinant",
    "jeu": "« Rituel partagé : Destin déclinant » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques mineurs à tous les alliés. Convertit une partie des PV perdus par les cibles touchées en Corrosion. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 0,5, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Convertit une partie des PV perdus par les cibles touchées en Corrosion. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Coup ajouté à celui de son maître pendant Lamentation des ténèbres : ATQ × 0,5 à toute l'équipe.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403202003",
    "groupe": "Passifs et phases",
    "titre": "Priez pour moi",
    "jeu": "« Priez pour moi » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Résiste aux malus de contrôle. Lorsque le Voleur de flammes de la lame des ténèbres utilise à nouveau Tempête de la mort ou Destin déclinant, si cette unité a été invoquée par cette attaque, elle attaque conjointement avec le Voleur de flammes de la lame des ténèbres. Puis, cette unité est absorbée par le Voleur de flammes de la lame des ténèbres, ce qui restaure les PV convertis en Tourment enchaîné et lui accorde de la Puissance de la calamité. Paramètres du jeu : [1, 0.06].",
-   "sim": "NON appliqué : « Lorsque le Voleur de flammes de la lame des ténèbres utilise à nouveau Tempête de la mort ou Destin déclinant, si cette unité a été invoquée par cette attaque, elle attaque conjointement avec le Voleur de flammes de la lame des ténèbres. » (effet conditionnel ou propre au boss : non interprété) ; « Puis, cette unité est absorbée par le Voleur de flammes de la lame des ténèbres, ce qui restaure les PV convertis en Tourment enchaîné et lui accorde de la Puissance de la calamité. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Immunisé aux contrôles. À la Lamentation des ténèbres, il frappe avec son maître, qui l'absorbe : PV rendus et 1 cumul de Puissance de la calamité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403202004",
    "groupe": "Passifs et phases",
    "titre": "Derniers hommages",
    "jeu": "« Derniers hommages » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Lorsque cette unité subit un coup fatal, si le nombre de cumuls de Puissance de la calamité du Voleur de flammes de la lame des ténèbres est supérieur à 0, cette unité est immédiatement réinvoquée. Cependant, le Voleur de flammes de la lame des ténèbres perd 1 cumul de Puissance de la calamité ainsi qu'un certain pourcentage de PV. Lorsque le Voleur de flammes de la lame des ténèbres utilise Départ sans larmes, il absorbe cette unité et restaure les PV précédemment convertis en Tourment enchaîné. Paramètres du jeu : [1, 0.02].",
-   "sim": "NON appliqué : « Lorsque cette unité subit un coup fatal, si le nombre de cumuls de Puissance de la calamité du Voleur de flammes de la lame des ténèbres est supérieur à 0, cette unité est immédiatement réinvoquée. » (effet conditionnel ou propre au boss : non interprété) ; « Cependant, le Voleur de flammes de la lame des ténèbres perd 1 cumul de Puissance de la calamité ainsi qu'un certain pourcentage de PV. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque le Voleur de flammes de la lame des ténèbres utilise Départ sans larmes, il absorbe cette unité et restaure les PV précédemment convertis en Tourment enchaîné. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Pendant la charge de son maître, éliminé, il lui retire 1 cumul et un autre prend sa place contre 2 % des PV max de son maître. Les restants sont absorbés à Départ sans larmes, qui rend ces PV.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

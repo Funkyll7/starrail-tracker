@@ -30,10 +30,10 @@
    "groupe": "Coups",
    "titre": "Flèches de lamentation",
    "jeu": "« Flèches de lamentation » (Skill01, phase 1, recharge 1, délai initial 1) — Lance plusieurs attaques en commençant par les cibles situées sur la droite et en attaquant en priorité tous les membres de l'équipe 1 fois. Les attaques restantes ciblent aléatoirement des unités uniques. Chaque attaque inflige des DGT de foudre mineurs. Lorsqu'une unité est touchée par cette capacité plus d'une fois, lui inflige des DGT de foudre supplémentaires. Le nombre d'attaques de la prochaine instance de Flèches de lamentation est réduit lorsque le nombre de cumuls d'Armure de guerre tombe à 0. Élément : foudre. Cible : toute l'équipe. Paramètres du jeu : [1, 5, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 8.",
-   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 8 | NON appliqué : « Les attaques restantes ciblent aléatoirement des unités uniques. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsqu'une unité est touchée par cette capacité plus d'une fois, lui inflige des DGT de foudre supplémentaires. » (effet conditionnel ou propre au boss : non interprété) ; « Le nombre d'attaques de la prochaine instance de Flèches de lamentation est réduit lorsque le nombre de cumuls d'Armure de guerre tombe à 0. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Sans Armure de guerre : un seul tir de 100 % de l'ATQ. Avec : 5 tirs ; chaque allié en reçoit un, de droite à gauche, puis les tirs restants visent un allié au hasard pour 100 % + 200 % de l'ATQ et la moitié de l'énergie.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401203002",

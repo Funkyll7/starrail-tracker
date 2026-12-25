@@ -169,10 +169,9 @@
       "groupe": "Traces",
       "titre": "Trace A6 — Anéantissement",
       "jeu": "Quand la compétence supprime un bonus, la prochaine attaque inflige 20 % de DGT en plus.",
-      "sim": "Aucun code.",
-      "statut": "absent",
-      "note": "Les bonus des ennemis ne sont pas classés dissipables ou non dans le moteur (partie ennemis) : DispelStatus de Avatar_Pela_00_Skill02_Phase02 ne peut pas être joué.",
-      "source": "texte du jeu"
+      "sim": "Quand la compétence retire un bonus dissipable de l'ennemi (liste du jeu : MonsterStatusConfig, CanDispel), les DGT de l'attaque suivante augmentent de 20 %.",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar et ExcelOutput/MonsterStatusConfig.json"
     },
     {
       "cle": "mineures",
@@ -198,10 +197,9 @@
       "groupe": "Eidolons",
       "titre": "E2 — Charge inflexible",
       "jeu": "Quand la compétence retire un bonus, VIT +10 % pendant 2 tours.",
-      "sim": "Aucun code.",
-      "statut": "absent",
-      "note": "Les bonus des ennemis ne sont pas classés dissipables ou non dans le moteur (partie ennemis) : DispelStatus de Avatar_Pela_00_Skill02_Phase02 ne peut pas être joué.",
-      "source": "texte du jeu"
+      "sim": "Quand la compétence retire un bonus : VIT +10 % pendant 2 tours.",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar et ExcelOutput/MonsterStatusConfig.json"
     },
     {
       "cle": "e3",

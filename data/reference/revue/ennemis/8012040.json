@@ -39,19 +39,20 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Dernier rideau",
    "jeu": "« Dernier rideau » — Applique Noyau tragique aux cibles en cas de coup fatal. Cible (donnée du jeu) : autre. Paramètres du jeu : [1,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "À sa mort, l'équipe reçoit un bouclier commun de 150 % de l'ATQ de base ; les boucliers de plusieurs Comédiologues s'ajoutent.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-801204003",
    "groupe": "Coups",
    "titre": "Florilège de comiques",
    "jeu": "« Florilège de comiques » — Ajoute Florilège de comiques à l'ordre d'action. Chaque fois que Florilège de comiques passe à l'action, tous les Comédiologues attaquent simultanément. Cible (donnée du jeu) : tous. énergie donnée à l'allié touché : 5.",
-   "sim": "Absente de la liste « sequence » du jeu : le code n'utilise que cette liste, la capacité n'est donc jamais jouée.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json",
-   "note": "la capacité n'est pas dans la séquence d'IA extraite ; l'IA du jeu peut pourtant l'utiliser (voir l'entrée Comportement)"
+   "sim": "Événement commun à la VIT de base d'un Comédiologue : tous ceux qui ne sont ni contrôlés ni en Rupture frappent chacun une cible différente (Analyse du Panache), puis le groupe entier sort de Rupture et de contrôle. Aucun n'a de tour à lui.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W1_Svarog_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : DecisionFlag). Règles : Decision01 (score 0.5) — DecisionFlag == 1 : utilise « Coup de poing bannisseur » || Decision02 (score 0.5) — DecisionFlag == 2 : utilise « Faisceau brûlant » || Decision03 (score 0.5) — DecisionFlag == 3 : si nombre d'unités (CasterSummonedMinions) < 1 ET NON (modificateur « Monster_W1_SvarogPart_00_CD » présent (Caster)) : utilise « Déploiement d'amélioration » sinon utilise « Faisceau brûlant » || Decision04 (score 0.5) — DecisionFlag == 4 : utilise « Bombardement efficace »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W1_Svarog_00_AI.json"
+   "sim": "Le moteur fait tourner ce fichier d'IA : cycle de 4 décisions, deux actions par tour ; Déploiement d'amélioration si aucun bras n'est là et qu'aucun n'est tombé depuis son dernier tour (Monster_W1_SvarogPart_00_CD, 1 tour), sinon Faisceau brûlant.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-101401001",
@@ -59,7 +59,7 @@
    "groupe": "Coups",
    "titre": "Bombardement efficace",
    "jeu": "« Bombardement efficace » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques massifs à toutes les cibles, avec de fortes chances de réduire leur DÉF. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [0.2, 0.3, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 2.",
-   "sim": "DGT : 20 % de l'ATQ, comme dans le fichier de la capacité ; DÉF −30 % sur toute l'équipe du joueur, 2 tours.",
+   "sim": "DGT : 12 projectiles de 20 % de l'ATQ, soit 240 % sur chaque personnage (FireWaveProjectile, Count 12, PerProjectileDamage) ; DÉF −30 % sur toute l'équipe du joueur, 2 tours.",
    "statut": "exact",
    "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
    "maj": "2026-12-24"

@@ -60,9 +60,10 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Clash-canal",
    "jeu": "« Clash-canal » — Bascule de l'état Chaîne de variété à l'état Chaîne d'horreur après avoir été attaqué, ou inversement. Cible (donnée du jeu) : autre. énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Après chaque attaque subie, passe de la Chaîne d'horreur à la Chaîne de variété, ou l'inverse ; en Rupture ou sous contrôle, reste en Chaîne d'horreur (Monster_W3_TV_00_FlopHandler).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

@@ -120,6 +120,8 @@ for v in E.values():
 # StanceBreak_Sign, variable interne vraie quand l'état est actif), dont OnDestroy remet Phase_Flag à 1.
 SUPPLEMENT = {"Monster_XP_Elite01_00_AI": {"Phase_Flag": 1, "AIFlag": 1}, "Monster_XP_Elite01_01_AI": {"Phase_Flag": 1}}
 inseres(list(ABI.values())); inseres(list(MODS.values()))
+# Aptitude insérée à la fin du duel (Champion de la Marée noire), pas après Skill02 : codée dans ennemis-propres.js.
+FIN_DE_DUEL = {f"Monster_W4_Claymore_01_Skill02_InsertAbility_Phase0{i}" for i in (1, 2)}
 nr = nn = 0
 for ia, d in IA.items():
     d.pop("etats", None); d.pop("etatsNonLus", None); d.pop("etatsAilleurs", None)
@@ -130,7 +132,7 @@ for ia, d in IA.items():
     for x in c.get("SkillAbilityList") or []:
         for a in x["AbilityList"]:
             ab = ABI.get(a)
-            if not ab or not re.fullmatch(r"Skill\d+", x["Skill"]): continue
+            if not ab or a in FIN_DE_DUEL or not re.fullmatch(r"Skill\d+", x["Skill"]): continue
             marche({k: v for k, v in ab.items() if k != "Modifiers"}, vars, "", x["Skill"], [], frozenset(), s)
             for m in portes(ab, []):
                 evenements(MODS[m], vars, {"OnBeingBreak"}, "rupture", [["apres", x["Skill"]]], frozenset({m}), s)

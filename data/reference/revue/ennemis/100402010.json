@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W1_Gepard_00_AI.json.",
-   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : simule) ; l'IA lue dans le jeu ne le pilote pas.",
-   "statut": "approche",
-   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
-   "source": "data/modes/boss.json"
+   "sim": "Le moteur fait tourner ce fichier d'IA : Poing, Frappe de givre, Soutien de siège, Champ d'aura (deux actions par tour), puis Chute d'eau glacée seule ; la Rupture ramène au début.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100402001",
@@ -50,10 +50,10 @@
    "groupe": "Coups",
    "titre": "Champ d'aura de la garnison",
    "jeu": "« Champ d'aura de la garnison » (Skill03, phase 1, recharge 1, délai initial 1) — Accorde une Barrière à une autre unité de son équipe. La Barrière annule tous les DGT subis à l'exception des dégâts sur la durée jusqu'à ce que l'unité soit attaquée (les DGT de l'attaque étant annulés). Paramètres du jeu : [].",
-   "sim": "NON appliqué : « La Barrière annule tous les DGT subis à l'exception des dégâts sur la durée jusqu'à ce que l'unité soit attaquée (les DGT de l'attaque étant annulés). » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js GEPARD : Barrière sur toutes les autres unités de son camp (AddModifier AllTeammate) : l'attaque suivante ne leur inflige aucun DGT ni réduction de robustesse, puis la Barrière tombe ; les DoT passent.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100402004",
@@ -70,10 +70,10 @@
    "groupe": "Coups",
    "titre": "Soutien de siège",
    "jeu": "« Soutien de siège » (Skill12, phase 1, recharge 1, délai initial 1) — Invoque des Tireurs de la crinière d'argent ou des Canonniers de la crinière d'argent et verrouille une cible unique pour toutes les attaques. Paramètres du jeu : [2].",
-   "sim": "« Invoque des Tireurs de la crinière d'argent ou des Canonniers de la crinière d'argent et verrouille une cible unique pour toutes les attaques. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js GEPARD : appelle tour à tour 1 Canonnier (agit aussitôt) puis 2 Tireurs, s'il a 3 équipiers ou moins ; la cible désignée est attaquée par tout son camp pendant 2 de ses tours (Monster_Gepard_Attack_Sign, TeamAction).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

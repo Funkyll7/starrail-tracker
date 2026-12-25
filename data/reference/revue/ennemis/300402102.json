@@ -3,7 +3,7 @@
  "nom": "Singe bananenflammé",
  "groupe": "Ombre apocalyptique — Cavalier primate",
  "sous": "Apparaît dans : Ombre apocalyptique « Primate de Hurlevent » ; Ombre apocalyptique « Primate parieur » ; Ombre apocalyptique « Cavalier primate ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "petit boss (niveaux 70) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W3_FigureBoss_00_AI.json). 10 capacités. Bilan de la fiche : 2 exact, 0 approché, 3 absent, 0 faux.",
  "capacites": [
   {
@@ -39,20 +39,20 @@
    "groupe": "Coups",
    "titre": "Programme bananacadémique",
    "jeu": "« Programme bananacadémique » (Skill02, phase 2, recharge 1, délai initial 1) — Ajoute Gala de fin d'année à l'ordre d'action. À chacune de ses actions, dissipe tous les malus de contrôle et les états de Rupture de faiblesse sur tous les représentants bananacadémiques présents sur le champ de bataille, fait passer tous les représentants bananacadémiques présents sur le champ de bataille du Canal de récréation au Canal de cours et déclenche « Rapport bananacadémique à l'attention du Docteur ». Paramètres du jeu : [100, 0.1, 0.75].",
-   "sim": "NON appliqué : « À chacune de ses actions, dissipe tous les malus de contrôle et les états de Rupture de faiblesse sur tous les représentants bananacadémiques présents sur le champ de bataille, fait passer tous les représentants bananacadémiques présents sur le champ de bataille du Canal de récréation au Canal de cours et déclenche « Rapport bananacadémique à l'attention du Docteur ». » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Gala de fin d'année en phase 2 : VIT 100, premier délai 75 % de jauge ; à la Rupture du Singe, sa prochaine action est à 225 AV. À chaque action : Ruptures levées, contrôles retirés, retour en cours, puis Rapport. Fichier du jeu Monster_W3_Theater_00_Ability_IF.json.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300402103",
    "groupe": "Coups",
    "titre": "Rapport bananacadémique à l'attention du Docteur",
    "jeu": "« Rapport bananacadémique à l'attention du Docteur » (Skill08, phase 2, recharge 1, délai initial 1) — Augmente l'ATQ de toutes les unités de son équipe. Réduit les points d'énergie et points de compétence de toutes les unités cibles, et inflige des DGT quantiques et des DGT de feu à toutes les unités cibles, avec une chance de leur appliquer Ralenti et de fortes chances de leur appliquer Brûlure. Paramètres du jeu : [1.5, 0, 1, 0.5, 2, 0.15].",
-   "sim": "« Réduit les points d'énergie et points de compétence de toutes les unités cibles, et inflige des DGT quantiques et des DGT de feu à toutes les unités cibles, avec une chance de leur appliquer Ralenti et de fortes chances de leur appliquer Brûlure. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Augmente l'ATQ de toutes les unités de son équipe. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Rapport de l'Ôdiapason, DGT réduits de 15 % par Rupture d'un représentant depuis le précédent ; énergie, PC et ATQ comme leurs lignes. Les autres paramètres sont les délais d'entrée et de phase 2 : Ôdiapason 1,5, Bananassistants 0 et 1, Tisserêve 0,5, Fortune 2 jauges.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-300402104",
@@ -118,10 +118,10 @@
    "groupe": "Coups",
    "titre": "Examen de routine",
    "jeu": "« Examen de routine » (SkillP01, phases 1/2, recharge 1, délai initial 1) — La robustesse du Singe bananenflammé est réduite lorsqu'une unité ennemie dans l'état Canal de cours bascule dans l'état Canal de récréation après avoir subi une Rupture de faiblesse ou après avoir accumulé suffisamment de points de changement. La réduction de robustesse du Singe bananenflammé est plus importante si vous attaquez une cible ennemie alors que toutes les unités ennemies sont dans l'état Canal de récréation. Lorsque le Singe bananenflammé subit une Rupture de faiblesse, tous les ennemis en subissent une aussi, et le Singe bananenflammé entre dans l'état Défense brisée. Paramètres du jeu : [56, 56, 56, 56, 6, 0].",
-   "sim": "NON appliqué : « La robustesse du Singe bananenflammé est réduite lorsqu'une unité ennemie dans l'état Canal de cours bascule dans l'état Canal de récréation après avoir subi une Rupture de faiblesse ou après avoir accumulé suffisamment de points de changement. » (effet non interprété (valeur ou portée ambiguë)) ; « La réduction de robustesse du Singe bananenflammé est plus importante si vous attaquez une cible ennemie alors que toutes les unités ennemies sont dans l'état Canal de récréation. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque le Singe bananenflammé subit une Rupture de faiblesse, tous les ennemis en subissent une aussi, et le Singe bananenflammé entre dans l'état Défense brisée. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "À chaque passage en récréation d'un représentant, robustesse du Singe −56. Rupture du Singe : tous les représentants en Rupture (prochaine action à 150 AV plus 0 à 1,6 jauge), DGT subis +100 % ; la sortie de Rupture du premier y met fin pour tous.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

@@ -39,9 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Gros plan grotesque",
    "jeu": "« Gros plan grotesque » — Lorsque cette unité subit un coup fatal, elle prend une photo et reçoit une note selon les DGT infligés par le coup fatal, accordant de l'Allégresse. D'autre part, accorde aux alliés du Panache. Cible (donnée du jeu) : autre. Paramètres du jeu : [1, 0,5, 10, 5, 3, 0,5, 0,2, 0,1, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Panache selon la note ; bonus d'Allégresse multiples ramenés au meilleur (approche).",
-   "statut": "approche",
-   "source": "data/modes/capacites.json"
+   "sim": "À sa mort, note selon les DGT de l'attaque fatale (surplus compris) rapportés à ses PV max : 100 % ou plus, 10 Panache et Allégresse +50 % ; 50 % ou plus (30 % dans certaines versions), 5 et +20 % ; sinon 3 et +10 %. L'Allégresse va au personnage qui l'abat (au hasard si un DoT le tue), 2 tours, et les bonus de plusieurs photos s'ajoutent.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

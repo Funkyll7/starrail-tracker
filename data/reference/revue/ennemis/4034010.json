@@ -109,8 +109,10 @@
    "groupe": "Passifs et phases",
    "titre": "Irrévocabilité des adieux",
    "jeu": "Reçoit un certain nombre de cumuls de réduction de DGT, ce qui réduit les DGT subis par cette unité. Perd 1 cumul après la défaite d'1 Réceptacle d'anéantissement. Paramètres du jeu [] ; élément aucun ; cible autre ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "8 cumuls au départ et au changement de phase : chacun réduit de 5 % les DGT subis. Un Réceptacle éliminé en retire 1.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ia",

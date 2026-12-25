@@ -30,9 +30,10 @@
    "groupe": "Coups",
    "titre": "Luminosité nocturne",
    "jeu": "« Luminosité nocturne » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT de feu mineurs à toutes les cibles, avec de fortes chances de réduire leur DÉF. Élément : feu. Cible : toute l'équipe. Paramètres du jeu : [1.5, 0.8, 0.3, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 1,5, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | « Inflige des DGT de feu mineurs à toutes les cibles, avec de fortes chances de réduire leur DÉF. » → chance de base 80 % (réduite par la RÉS aux effets), DÉF −30 % de la DÉF de base, 2 tours de la cible (pas de cumul)",
-   "statut": "approche",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "150 % de l'ATQ sur toute l'équipe, puis DÉF −30 % pendant 2 tours (chance de base 80 %) : sur 2 personnages au hasard qui ne l'ont pas s'il y en a plus de 2 en jeu, sinon sur 1.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-201201002",

@@ -280,10 +280,10 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Énergie max 120. ATQ normale +20, compétence +30, ultime +5, suivi du talent +2 (SPBase 2).",
-      "sim": "ecost 120, départ 60 ; +20 / +30 ; ATQ de suivi : +6 au total (Prydwen).",
-      "statut": "approche",
-      "note": "Suivi vérifié le 2026-12-24 : SPBase 2 par coup, 3 coups (AvatarSkillConfig 121404). Reste jaune : le départ à 50 % n'est pas prouvé par les fichiers.",
-      "source": "AvatarSkillConfig / battle.js"
+      "sim": "Départ à 50 % du maximum. ATQ normale +20, compétence +30, ultime +5 après avoir vidé la jauge ; énergie de chaque attaque ennemie reçue selon l'attaque ; +10 par ennemi éliminé. Suivi : 2 par coup, 3 coups.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Fiction pure) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
+      "maj": "2026-12-25"
     },
     {
       "cle": "vitesse",

@@ -40,10 +40,10 @@
    "groupe": "Coups",
    "titre": "Come In Incubo",
    "jeu": "« Come In Incubo » (SkillP01, phase 1, recharge 1, délai initial 1) — Tous les DGT infligés à cette unité sont subis à la place par le Chef d'orchestre cacophonique. Paramètres du jeu : [120].",
-   "sim": "NON appliqué : « Tous les DGT infligés à cette unité sont subis à la place par le Chef d'orchestre cacophonique. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "PV partagés avec le Chef d'orchestre : tous ses DGT subis lui reviennent. Brisé, il lui retire 120 de robustesse.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

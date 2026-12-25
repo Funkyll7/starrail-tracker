@@ -79,10 +79,10 @@
    "groupe": "Coups",
    "titre": "Cruauté",
    "jeu": "« Cruauté » (Skill06, phase 1, recharge 1, délai initial 1) — Lorsque des unités de son équipe (à l'exception de Kafka) ou des cibles dominées attaquent la cible principale stupéfiée, lance une attaque de foudre supplémentaire. Cet effet ne peut être déclenché qu'1 fois par tour. Élément : foudre. Cible : —. Paramètres du jeu : [1, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 1, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Lorsque des unités de son équipe (à l'exception de Kafka) ou des cibles dominées attaquent la cible principale stupéfiée, lance une attaque de foudre supplémentaire. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Après l'action d'un autre ennemi sur une cible qui porte Stupéfaction, ou quand un personnage dominé frappe un équipier stupéfié : attaque immédiate de 100 % de l'ATQ sur cette cible, puis un déclenchement de sa Stupéfaction ; une fois par action, jamais pendant une Rupture ou un contrôle de Kafka.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

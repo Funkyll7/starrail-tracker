@@ -3,7 +3,7 @@
  "nom": "Aiguillon perforant",
  "groupe": "Fiction pure — Affaire fictive",
  "sous": "Apparaît dans : Fiction pure « Affaire fictive ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "sbire (niveaux 75, 82) présent dans Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_SW_Minion01_02_AI.json). 2 capacités. Bilan de la fiche : 2 exact, 2 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -29,20 +29,20 @@
    "groupe": "Coups",
    "titre": "Choc des cornes",
    "jeu": "« Choc des cornes » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT quantiques à une cible unique, en priorisant celles qui subissent Enchevêtrement. Applique également un cumul supplémentaire d'Enchevêtrement. Élément : quantique. Cible : une cible. Paramètres du jeu : [3.2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 3,2, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Applique également un cumul supplémentaire d'Enchevêtrement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "320 % de l'ATQ en deux coups sur une cible, en priorité une cible enchevêtrée ; l'Enchevêtrement de la cible gagne un cran entre les deux.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-802203002",
    "groupe": "Passifs et phases",
    "titre": "Éloge de la décomposition",
    "jeu": "« Éloge de la décomposition » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT quantiques à toutes les unités de son équipe en cas de coup fatal et augmente les DGT qu'elles subissent. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [0.6, 1, 0.1, 3, 10, 30] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 0,6, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "À sa mort : 60 % de ses PV max en DGT quantiques à toutes les unités de son équipe et 30 de robustesse ; DGT subis +10 % par cumul (+1 cumul, 10 au plus) pendant 3 tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

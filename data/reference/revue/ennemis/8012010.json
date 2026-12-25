@@ -3,7 +3,7 @@
  "nom": "Reaver des Rangers du néant",
  "groupe": "Mémoire du chaos — Épreuves de l'Hiver éternel",
  "sous": "Apparaît dans : Fiction pure « Récit d'un monde virtuel » ; Fiction pure « Affaire fictive » ; Fiction pure « Genèse des zones » ; Fiction pure « Mots imaginaires » ; Mémoire du chaos « Loi du plus fort » ….",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "sbire (niveaux 32, 55, 65, 68, 70, 73, 75, 80, 82, 85, 90) présent dans Mémoire du chaos, Donjons (échos, boss de monde), Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_AML_Minion02_00_AI.json). 3 capacités. Bilan de la fiche : 4 exact, 0 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -47,10 +47,10 @@
    "groupe": "Passifs et phases",
    "titre": "PassiveSkill01",
    "jeu": "« PassiveSkill01 » (PassiveSkill01, recharge 1, délai initial 1) — Augmente la VIT après une attaque. Paramètres du jeu : [0.35, 2, 3].",
-   "sim": "NON appliqué : « Augmente la VIT après une attaque. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Modificateur défini (Monster_AML_Minion02_00_PassiveSpeedUp) mais posé par aucune aptitude du jeu : la VIT ne change pas.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

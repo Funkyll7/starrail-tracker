@@ -47,10 +47,10 @@
    "groupe": "Passifs et phases",
    "titre": "Bouclier réfléchissant",
    "jeu": "« Bouclier réfléchissant » (Skill07, phase 1, recharge 1, délai initial 1) — Entre en état de contre. Lorsqu'il est attaqué par un personnage unique, agit immédiatement et lance Transperçage sur l'assaillant. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre en état de contre. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsqu'il est attaqué par un personnage unique, agit immédiatement et lance Transperçage sur l'assaillant. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Contre (ListenBeingAttacked) : la première attaque reçue, hors contrôle et Rupture, fait agir le Lieutenant sur l'assaillant (Transperçage), puis son action est remise à une jauge pleine et la séquence repart à Assaut.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-100301004",

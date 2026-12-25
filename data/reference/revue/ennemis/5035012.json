@@ -3,7 +3,7 @@
  "nom": "Crâne divin de l'indulgence",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Apparaît dans : Donjons (échos, boss de monde) « Écho de la guerre : Lune de l'indulgence ».",
- "maj": "2026-12-24",
+ "maj": "2026-12-25",
  "resume": "boss (niveau 82) présent dans Donjons (échos, boss de monde). Joue ses capacités selon son fichier d'IA (Monster_W5_Gluttony_00_AI.json). 15 capacités. Bilan de la fiche : 15 exact, 2 approché, 0 absent, 0 faux.",
  "capacites": [
   {
@@ -48,10 +48,10 @@
    "groupe": "Coups",
    "titre": "Jeu de mains !",
    "jeu": "« Jeu de mains ! » (Skill03, phase 1, recharge 1, délai initial 1) — Invoque une Grande main du destin (serrée) et cache un personnage cible désigné à l'intérieur, ce qui l'empêche d'agir et d'être ciblé. Lors de la prochaine action, utilise Mort et vol à la tire sur cette cible. Éliminer la main qui retient la cible la libère, lui accorde du Panache et augmente la PÉN de RÉS à tous les types de tous les alliés, mais éliminer la mauvaise main inflige des DGT quantiques à toutes les cibles. Paramètres du jeu : [9, 20, 0.2, 2, 3, 0.01].",
-   "sim": "Joué depuis la 1.172.0 (battle.js glutJeu) : allié caché dans une main sur 2, puis sur 4 ; il n'agit plus et n'est plus ciblable ; bonne main détruite : allié libéré, +20 Panaches, PÉN de RÉS +20 % pendant 2 tours ; mauvaise main : 300 % de l'ATQ à tous. L'ordre dans lequel l'auto-combat frappe les mains est déduit des priorités de ciblage du fichier, pas vu en vidéo.",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "Monster_W5_Gluttony_00_Ability.json, _01_Ability.json, _AI.json ; GlobalModifier_Common_Gluttony.json ; paramètres : MonsterSkillConfig"
+   "sim": "Pas joué : cet ennemi n'apparaît que dans les Échos de la guerre, un mode que le simulateur ne joue pas. Aucun résultat du site n'en dépend.",
+   "statut": "info",
+   "source": "data/modes (saisons du Chaos, de la Fiction, de l'Ombre et de l'Arbitrage)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-503501204",

@@ -3,7 +3,7 @@
  "nom": "Anti-créateur, Incarnation de la haine",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Apparaît dans : Donjons (échos, boss de monde) « Écho de la guerre : Tombe rouillée de la carcasse de fer ».",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "boss (niveau 82) présent dans Donjons (échos, boss de monde). Joue ses capacités selon son fichier d'IA (Monster_W4_IronTombCore_00_AI.json). 12 capacités. Bilan de la fiche : 3 exact, 6 approché, 4 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_IronTombCore_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Decision04 (score 1) — AIFlag == 4 : utilise « Tissu de souffrance et de mort » || Decision03 (score 1) — AIFlag == 3 : si modificateur « MMonster_W4_IronTombCorePart_00_Skill02_Charge » présent (Caster) : utilise « Périr hors des cavernes » sinon utilise « Pluie de sang et de cicatrices » || Decision01 (score 1) — AIFlag == 1 : utilise « Pluie de sang et de cicatrices » || Decision02 (score 1) — AIFlag == 2 : si modificateur « MMonster_W4_IronTombCorePart_01_Skill02_Charge » présent (Caster) : utilise « Résistance à la tyrannie » sinon utilise « Pluie de sang et de cicatrices » || Decision03 (score 1) — AIFlag == 3 : si modificateur « MMonster_W4_IronTombCorePart_00_Skill02_Charge » présent (Caster) : utilise « Incinération de la prison de l'esprit » sinon utilise « Pluie de sang et de cicatrices » || Decision01 (score 1) — AIFlag == 1 : utilise « Tissu de souffrance et de mort » || Decision02 (score 1) — AIFlag == 2 : si modificateur « MMonster_W4_IronTombCorePart_01_Skill02_Charge » présent (Caster) : utilise « La Couronne de divinité tombera » sinon utilise « Pluie de sang et de cicatrices » || Decision04 (score 1) — AIFlag == 4 : utilise « Pluie de sang et de cicatrices » || Decision02 (score 1) — AIFlag == 20 : utilise « Résister et détruire » || Decision01 (score 1) — AIFlag == 21 : utilise « Incandescence des cieux, abandon du monde » || Decision01 (score 1) — AIFlag == 11 : utilise « Tissu de souffrance et de mort » || Decision01 (score 1) — AIFlag == 99 : utilise « Skill062 » || … (11 autres décisions)",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W4_IronTombCore_00_AI.json"
+   "sim": "Le moteur fait tourner ce fichier (ia-ennemi.js). Rébellion et Libération du soulagement choisissent Résistance à la tyrannie, Périr hors des cavernes, La Couronne de divinité tombera ou Incinération de la prison de l'esprit ; sans marque, l'attaque ordinaire est jouée. Rupture : retour à l'étape 1. Phase 3 : Incandescence des cieux d'abord.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403501001",
@@ -48,90 +48,90 @@
    "groupe": "Coups",
    "titre": "Résistance à la tyrannie",
    "jeu": "« Résistance à la tyrannie » (Skill03, phase 1, recharge 1, délai initial 1) — Inflige des DGT quantiques à la cible verrouillée et réduit ses points d'énergie. Élément : quantique. Cible : —. Paramètres du jeu : [4.5, 0.5, 0.08] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 4,5, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | « Inflige des DGT quantiques à la cible verrouillée et réduit ses points d'énergie. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, FER : DGT au personnage marqué par Logos, puis −50 % de son énergie max. Haine amphoréenne +6 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403501004",
    "groupe": "Coups",
    "titre": "Périr hors des cavernes",
    "jeu": "« Périr hors des cavernes » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires à la cible verrouillée et lui applique l'état Immobilité. Élément : imaginaire. Cible : —. Paramètres du jeu : [5, 0.08, 3, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT imaginaires à la cible verrouillée et lui applique l'état Immobilité. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, FER : DGT au personnage marqué par Mythos, puis Immobilité : jauge figée et aucun ultime. Les 100 points de déblocage baissent de 3 fois la part d'énergie gagnée et de 2 fois la part de jauge avancée ; à 0, l'état est dissipé. Haine +6 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403501005",
    "groupe": "Coups",
    "titre": "La Couronne de divinité tombera",
    "jeu": "« La Couronne de divinité tombera » (Skill05, phases 2/3, recharge 1, délai initial 1) — Inflige des DGT quantiques massifs à toutes les cibles et réduit leurs points d'énergie. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [5, 0.5, 0.08] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 5, réduits par la DÉF de l'allié, sa RÉS (quantique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | « Inflige des DGT quantiques massifs à toutes les cibles et réduit leurs points d'énergie. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, FER : DGT quantiques à toute l'équipe, −50 % de l'énergie max de chacun, Haine +6 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403501006",
    "groupe": "Coups",
    "titre": "Incinération de la prison de l'esprit",
    "jeu": "« Incinération de la prison de l'esprit » (Skill06, phases 2/3, recharge 1, délai initial 1) — Inflige des DGT imaginaires massifs et applique l'état Immobilité à la cible verrouillée. Élément : imaginaire. Cible : —. Paramètres du jeu : [5, 0.08, 3, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | « Inflige des DGT imaginaires massifs et applique l'état Immobilité à la cible verrouillée. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, FER : DGT aux 2 personnages marqués par Mythos (2 au hasard sans marque), puis Immobilité ; l'énergie gagnée compte 5 fois. Haine +6 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403501007",
    "groupe": "Coups",
    "titre": "Résister et détruire",
    "jeu": "« Résister et détruire » (Skill07, phase 3, recharge 1, délai initial 1) — Entre dans l'état Résister et détruire, restaure entièrement les PV de Mythos et Logos, ne peut pas être attaqué avant la prochaine action et utilise Incandescence des cieux, abandon du monde sur toutes les cibles lors de la prochaine action. L'état Résister et détruire peut être dissipé lorsque tous les Mythos et Logos entrent dans l'état Blessure béante. Paramètres du jeu : [6, 10].",
-   "sim": "NON appliqué : « Entre dans l'état Résister et détruire, restaure entièrement les PV de Mythos et Logos, ne peut pas être attaqué avant la prochaine action et utilise Incandescence des cieux, abandon du monde sur toutes les cibles lors de la prochaine action. » (effet non interprété (valeur ou portée ambiguë)) ; « L'état Résister et détruire peut être dissipé lorsque tous les Mythos et Logos entrent dans l'état Blessure béante. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, FER : charge : inciblable, robustesse protégée, PV bloqués à 1 au moins. Mythos et Logos sont soignés et ne jouent pas. Si les deux passent en Blessure béante, la charge tombe et l'Anti-créateur entre en Rupture (Skill082).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403501008",
    "groupe": "Coups",
    "titre": "Incandescence des cieux, abandon du monde",
    "jeu": "« Incandescence des cieux, abandon du monde » (Skill08, phase 3, recharge 1, délai initial 1) — Inflige des DGT physiques massifs à toutes les cibles. Si Mythos n'est pas dans l'état Blessure béante, applique l'état Immobilité à un personnage cible aléatoire. Si Logos n'est pas dans l'état Blessure béante, réduit les points d'énergie de toutes les cibles. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [9, 0.2, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 9, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | NON appliqué : « Si Mythos n'est pas dans l'état Blessure béante, applique l'état Immobilité à un personnage cible aléatoire. » (effet conditionnel ou propre au boss : non interprété) ; « Si Logos n'est pas dans l'état Blessure béante, réduit les points d'énergie de toutes les cibles. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, FER : DGT à toute l'équipe, Haine +20 % ; si Mythos n'est pas en Blessure béante, Immobilité sur 1 personnage au hasard ; si Logos ne l'est pas, −50 % de l'énergie max de chacun.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403501009",
    "groupe": "Passifs et phases",
    "titre": "Haine amphoréenne",
    "jeu": "« Haine amphoréenne » (PassiveSkill01, phases 1/2/3, recharge 1, délai initial 1) — Les capacités offensives de l'Anti-créateur, Mythos ou Logos augmentent la Haine amphoréenne. Lorsque la Haine amphoréenne augmente, Tombeau de fer utilise Chute de l'Érudition, ce qui réduit la limite de points de compétence et les PV max pouvant être régénérés par les cibles. Cet effet se dissipe lorsque la Haine amphoréenne diminue. Lorsque la Haine amphoréenne atteint sa limite maximum, utilise immédiatement Cendres de la Genèse universelle. Moins il y a d'alliés sur le terrain, moins la Haine amphoréenne augmente. Paramètres du jeu : [0.35, 0.6, 0.85, 0, 0.1].",
-   "sim": "NON appliqué : « Lorsque la Haine amphoréenne augmente, Tombeau de fer utilise Chute de l'Érudition, ce qui réduit la limite de points de compétence et les PV max pouvant être régénérés par les cibles. » (effet conditionnel ou propre au boss : non interprété) ; « Cet effet se dissipe lorsque la Haine amphoréenne diminue. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque la Haine amphoréenne atteint sa limite maximum, utilise immédiatement Cendres de la Genèse universelle. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, FER : Haine de 0 à 100 %, montée par chaque attaque des trois unités (×1 à 4 personnages, ×0,9 à 3, ×0,8 à 2, ×0,5 seul). À 35, 60 et 85 % : limite de PC −1, −2, −4 et PV max récupérables −10, −20, −40 %. Au moins 35 % à chaque changement de phase. 8 ultimes de l'équipe déclenchent l'aide de Cyrène, qui rend 20 % de Haine ; son Soutien (VIT 70) remplit une jauge et lève l'Immobilité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403501010",
    "groupe": "Passifs et phases",
    "titre": "Trente millions de cycles de péchés",
    "jeu": "« Trente millions de cycles de péchés » (PassiveSkill02, phases 1/2/3, recharge 1, délai initial 1) — Lorsque Mythos ou Logos subissent des DGT, l'Anti-créateur en subit également. L'Anti-créateur, Mythos et Logos bénéficient d'un effet initial de réduction de DGT. L'effet de réduction de DGT diminue chaque fois que Mythos et Logos entrent dans l'état Blessure béante. Lorsque les deux entrent simultanément dans l'état Blessure béante, cet effet est supprimé. Paramètres du jeu : [0.5, 0.35, 1, 1.25, 1].",
-   "sim": "NON appliqué : « Lorsque Mythos ou Logos subissent des DGT, l'Anti-créateur en subit également. » (effet conditionnel ou propre au boss : non interprété) ; « L'effet de réduction de DGT diminue chaque fois que Mythos et Logos entrent dans l'état Blessure béante. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque les deux entrent simultanément dans l'état Blessure béante, cet effet est supprimé. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, FER : DGT subis par les trois unités −50 % sans Blessure béante, −35 % avec une, sans réduction avec deux. PV de la phase 2 ×1,25.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403501011",
    "groupe": "Passifs et phases",
    "titre": "Cendres de la Genèse universelle",
    "jeu": "« Cendres de la Genèse universelle » (Skill09, phases 1/2/3, recharge 1, délai initial 1) — Lorsque la Haine amphoréenne atteint sa limite maximum, le combat se solde par un échec. Paramètres du jeu : [0.3, 0.8, 0.9].",
-   "sim": "NON appliqué : « Lorsque la Haine amphoréenne atteint sa limite maximum, le combat se solde par un échec. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, FER : à 100 % de Haine amphoréenne, l'équipe est éliminée et le combat est perdu.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403501012",

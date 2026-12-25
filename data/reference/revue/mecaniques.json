@@ -225,6 +225,17 @@
    "source": "AvatarConfig.SPNeed"
   },
   {
+   "groupe": "Énergie",
+   "cle": "energie-depart",
+   "titre": "Énergie : début du combat",
+   "jeu": "« Avant chaque combat, les PV, les PC et l'énergie sont ramenés à une valeur fixée » (texte du jeu). Les fichiers ne donnent pas la valeur.",
+   "sim": "50 % de l'énergie maximale dans les quatre modes, plus les traces et cônes qui en donnent au début.",
+   "statut": "approche",
+   "note": "50 % vu sur la vidéo du joueur en Fiction pure (jauges de Tribbie, Luocha et du Pionnier à moitié). Pas encore vu en vidéo dans la Mémoire du chaos, l'Ombre et l'Arbitrage.",
+   "source": "TextMap du jeu ; vidéo du joueur du 2026-12-23",
+   "maj": "2026-12-25"
+  },
+  {
    "cle": "energie-atq",
    "groupe": "Énergie",
    "titre": "Énergie : ATQ normale",

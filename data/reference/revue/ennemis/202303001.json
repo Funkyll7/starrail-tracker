@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_XP_Elite02_02_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag, SpecialFlag). Règles : UseSkill01-1-11 (score 0.9) — SpecialFlag == 2 : utilise « Rite de soumission au prana » || UseSkill03-1-12 (score 0.9) — SpecialFlag == 1 : utilise « Piège de prana noir » || Action1-1 (score 0.5) — AIFlag == 1 : utilise « Épines arborescentes » || Action1-2 (score 0.5) — AIFlag == 2 : utilise « Guidée par Vulturnus » || Action2-1 (score 0.5) — AIFlag == 3 : utilise « Rite de la métamorphose » || Action2-2 (score 0.5) — AIFlag == 4 : si modificateur « Monster_XP_Elite02_02_MuteDirtyHP » présent (Caster) : utilise « Épines arborescentes » sinon si modificateur « OneMore » présent (Caster) : utilise « Épines arborescentes » sinon utilise « Rite de soumission au prana » || Action3-1 (score 0.5) — AIFlag == 5 : utilise « Piège de prana noir » || Action3-2 (score 0.5) — AIFlag == 6 : utilise « Épines arborescentes »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_XP_Elite02_02_AI.json"
+   "sim": "Deux actions par tour, cycle de trois tours lu dans Monster_XP_Elite02_02_AI.json : Épines puis Guidée par Vulturnus, Rite de la métamorphose puis Rite de soumission, Piège puis Épines. La Rupture ramène au Rite de soumission s'il était prêt.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202303001",

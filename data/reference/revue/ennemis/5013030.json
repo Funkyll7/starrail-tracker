@@ -3,7 +3,7 @@
  "nom": "Pictopaon",
  "groupe": "Mémoire du chaos — Histoire de fantômes de l'académie",
  "sous": "Apparaît dans : Donjons (échos, boss de monde) « Caverne de la corrosion : Voie de la Possession » ; Mémoire du chaos « Cybermystère » ; Mémoire du chaos « Grande finale » ; Mémoire du chaos « Le devoir d'agir » ; Mémoire du chaos « Histoire de fantômes de l'académie » ….",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "élite (niveaux 78, 82, 90, 92, 95) présent dans Arbitrage d'anomalie, Donjons (échos, boss de monde), Mémoire du chaos. Fichier d'IA non rejouable : ancienne boucle (capacités à DGT dans l'ordre). 7 capacités. Bilan de la fiche : 5 exact, 1 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W5_Peacock_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : aucune). Règles : UseSkill01 (score 0.5) — modificateur « MMonster_W5_Peacock_00_SkillP01_Colorless » présent (Caster) : utilise « Coup chroma » || UseSkill03 (score 0.5) — modificateur « MMonster_W5_Peacock_00_SkillP01_Colorful » présent (Caster) ET modificateur « OneMore » présent (Caster) : utilise « Balayage de teintes » || UseSkill04 (score 0.5) — modificateur « MMonster_W5_Peacock_00_SkillP01_Colorful » présent (Caster) ET NON (modificateur « OneMore » présent (Caster)) ET AIFlag == 1 : utilise « Danse de splendeurs » || UseSkill05 (score 0.5) — modificateur « MMonster_W5_Peacock_00_SkillP01_Colorful » présent (Caster) ET NON (modificateur « OneMore » présent (Caster)) ET AIFlag == 2 : utilise « Fusion des palettes »",
-   "sim": "Le fichier d'IA est lu mais ne tourne pas seul (0/40 tours jouables : variable posée par le jeu ou action supplémentaire « OneMore » non reproduite). Repli : ancienne boucle, les capacités à DGT de la liste, une par tour, dans l'ordre.",
-   "statut": "approche",
-   "note": "IA non rejouée : l'ordre réel des capacités peut différer.",
-   "source": "Config/ConfigAI/Monster_W5_Peacock_00_AI.json"
+   "sim": "battle.js (Pictopaon) : Coup chroma en Incolore ; en Chroma, deux actions par tour parmi Balayage, Danse et Fusion, selon ce fichier d'IA dont les modificateurs d'état sont suivis par le simulateur.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501303001",
@@ -66,10 +66,10 @@
    "groupe": "Coups",
    "titre": "Tétra-teintes",
    "jeu": "« Tétra-teintes » (SkillP01, phase 1, recharge 1, délai initial 1) — Après que cette unité a subi une attaque d'une cible alliée dans l'état Incolore, accorde 1 point de Peinture correspondant au type de l'assaillant. Si l'attaque inflige des comidégâts, accorde une certaine quantité de Peinture supplémentaire.\\nBascule dans l'état Chroma après avoir cumulé 6 points de Peinture.\\nDans l'état Incolore, la robustesse ne peut pas descendre en dessous de 1 point.\\nAugmente toutes les RÉS de type. Subir une Rupture de faiblesse dissipe cet effet et sortir de l'état de Rupture de faiblesse l'applique à nouveau. Paramètres du jeu : [0.4, 0.6, 1, 0.03, 0.5, 1, 2, 5].",
-   "sim": "NON appliqué : « Après que cette unité a subi une attaque d'une cible alliée dans l'état Incolore, accorde 1 point de Peinture correspondant au type de l'assaillant. » (effet conditionnel ou propre au boss : non interprété) ; « Si l'attaque inflige des comidégâts, accorde une certaine quantité de Peinture supplémentaire.\\nBascule dans l'état Chroma après avoir cumulé 6 points de Peinture.\\nDans l'état Incolore, la robustesse ne peut pas descendre en dessous de 1 point.\\nAugmente toutes les RÉS de type. » (effet conditionnel ou propre au boss : non interprété) ; « Subir une Rupture de faiblesse dissipe cet effet et sortir de l'état de Rupture de faiblesse l'applique à nouveau. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "battle.js paonTouche / paonChroma / paonPeinture : chaque attaque subie en Incolore donne 1 Peinture du type de l'assaillant, +2 si elle inflige des comidégâts ; à 6, état Chroma. RÉS +40 % à tous les types hors Rupture. En Chroma, ses attaques consomment des Peintures : 100 % de l'ATQ en DGT additionnels par Peinture, +50 % si la cible n'est pas de ce type ; en Rupture, chaque Peinture restante lui inflige 3 % de ses PV max.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501303006",
@@ -85,10 +85,10 @@
    "groupe": "Passifs et phases",
    "titre": "L'Art de la couleur",
    "jeu": "« L'Art de la couleur » (SkillP03, phase 1, recharge 1, délai initial 1) — Lors de l'entrée en état Chroma, accorde un nombre fixe de points de Panache aux alliés selon le type de Peinture présent en majorité. Ensuite, selon le type de Peinture, obtient la Faiblesse de type correspondante et réduit la RÉS au type correspondant.\\nÀ la fin du tour dans l'état Chroma, si toute la Peinture a été consommée, bascule dans l'état Incolore. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Lors de l'entrée en état Chroma, accorde un nombre fixe de points de Panache aux alliés selon le type de Peinture présent en majorité. » (effet non interprété (valeur ou portée ambiguë)) ; « Ensuite, selon le type de Peinture, obtient la Faiblesse de type correspondante et réduit la RÉS au type correspondant.\\nÀ la fin du tour dans l'état Chroma, si toute la Peinture a été consommée, bascule dans l'état Incolore. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "battle.js paonChroma / paonIncolore : à l'entrée en Chroma, 5 points de Panache par Peinture du type majoritaire ; Faiblesse et RÉS −60 % aux types présents ; sans Peinture à la fin du tour, retour en Incolore.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

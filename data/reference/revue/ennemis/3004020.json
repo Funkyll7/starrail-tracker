@@ -29,33 +29,40 @@
    "groupe": "Passifs et phases",
    "titre": "Programme bananacadémique",
    "jeu": "Ajoute Gala de fin d'année à l'ordre d'action. À chacune de ses actions, dissipe tous les malus de contrôle et les états de Rupture de faiblesse sur tous les représentants bananacadémiques présents sur le champ de bataille, fait passer tous les représentants bananacadémiques présents sur le champ de bataille du Canal de récréation au Canal de cours et déclenche « Rapport bananacadémique à l'attention du Docteur ». Chaque fois qu'un représentant bananacadémique subit une Rupture de faiblesse, l'action du Gala de fin d'année est légèrement retardée. Paramètres du jeu [100, 0.15, 0.75] ; élément aucun ; cible tous ; phases [2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "À l'entrée en phase 2, Gala de fin d'année dans l'ordre d'action : VIT 100, premier délai 75 % de jauge, retardé de 15 % à chaque Rupture d'un représentant. À chaque action : Ruptures levées, contrôles retirés, retour en Canal de cours, puis Rapport.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300402003",
    "groupe": "Passifs et phases",
    "titre": "Rapport bananacadémique à l'attention du Docteur",
    "jeu": "Augmente l'ATQ de toutes les unités ennemies. Réduit les points d'énergie et de compétence de toutes les unités alliées et inflige des DGT quantiques et des DGT de feu à toutes les unités alliées, avec une chance de leur appliquer Ralenti et de fortes chances de leur appliquer Brûlure. Paramètres du jeu [0.4, 0.8, 1.5, 1.8, 1.1] ; élément aucun ; cible tous ; phases [2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Rapport : DGT de feu puis deux fois quantiques à tous, Ralenti et Brûlure (valeurs de l'Ôdiapason), −10 d'énergie par Bananassistant, −1 PC (Fortune), ATQ des représentants +20 % 1 tour (Tisserêve). Les paramètres de cette ligne sont les délais d'entrée : Ôdiapason 0,4, Bananassistants 0,8 et 1,5, Tisserêve 1,8, Fortune 1,1 jauge.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300402004",
    "groupe": "Passifs et phases",
    "titre": "Capacité 300402004 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [0, 0, 0, 0] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "PuzzleAbility (trois voisins en récréation) est définie dans le fichier mais jamais appelée, et ses paramètres valent 0 : aucun effet.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ia",
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_W3_FigureBoss_00_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nDECISION UseSkill01 | and(EnhanceLevel LessEqual 1, AIFlag Equal 1)\n  SET AIFlag = 2\n  USE Skill02\nDECISION UseSkill07 | and(EnhanceLevel LessEqual 1, AIFlag Equal 2)\n  SET AIFlag = 1\n  USE Skill01\nDECISION UseSkill01 | and(EnhanceLevel GreaterEqual 2, AIFlag Equal 1)\n  SET AIFlag = 2\n  USE Skill02\nDECISION UseSkill07 | and(EnhanceLevel GreaterEqual 2, AIFlag Equal 2)\n  SET AIFlag = 3\n  USE Skill07\nDECISION UseSkill06 | and(EnhanceLevel GreaterEqual 2, AIFlag Equal 3)\n  SET AIFlag = 4\n  USE Skill06\nDECISION UseSkill08 | and(EnhanceLevel GreaterEqual 2, AIFlag Equal 4)\n  SET AIFlag = 1\n  USE Skill01\n",
-   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
-   "statut": "faux",
-   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+   "sim": "Non ciblable et sans action propre ; PV communs aux cinq représentants. Fichier du jeu Monster_W3_Theater_00_Ability.json.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ]
 }

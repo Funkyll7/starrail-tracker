@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W2_LycanMecha_00_AI.json. Aucune séquence fixe dans les données : le choix des capacités est décrit par l'IA ci-dessous. Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01 (score 0.5) — si (AIFlag = 1 ET Phase_Flag = 1) : AIFlag := 2 ; utilise « Griffes bioniques » || UseSkill02 (score 0.5) — si (AIFlag = 2 ET Phase_Flag = 1) : AIFlag := 1 ; utilise « Rugissement tonitruant » || UseSkill04 (score 0.5) — si (AIFlag = 4 ET Phase_Flag = 2) : AIFlag := 5 ; utilise « Synthèse de lupitoxine » || UseSkill05 (score 0.5) — si (AIFlag = 5 ET Phase_Flag = 2) : AIFlag := 4 ; utilise « Algorithme du massacre »",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste des capacités du jeu dans l'ordre des identifiants, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Griffes bioniques » → « Rugissement tonitruant » → « Synthèse de lupitoxine » → « Algorithme du massacre ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "approche",
-   "source": "Config/ConfigAI/Monster_W2_LycanMecha_00_AI.json + data/modes/ennemis.json",
-   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+   "sim": "IA du jeu suivie : hors Folie lunaire Skill01 puis Skill02 ; en Folie, Skill04 puis Skill05.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-203301001",
@@ -48,19 +48,20 @@
    "groupe": "Coups",
    "titre": "Imitation de la folie lunaire",
    "jeu": "« Imitation de la folie lunaire » — Entre en état de Folie lunaire. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,3, 4] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Simulé : en Folie lunaire, VIT +30 % et une seule action par tour, jusqu'à la fin du compte à rebours (VIT 60) ou la Rupture (Monster_W2_LycanMecha_00_Ability.json et Monster_W2_Lycan_00_Ability.json).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-203301004",
    "groupe": "Coups",
    "titre": "Synthèse de lupitoxine",
    "jeu": "« Synthèse de lupitoxine » — Inflige des DGT physiques mineurs à toutes les cibles, avec de fortes chances d'appliquer Emprise de la peur à tous les alliés. Élément : physique. Cible (donnée du jeu) : tous. Paramètres du jeu : [1, 0, 0, 1,2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 20.",
-   "sim": "Jouée dans le cycle simulé (position 3/4). Touche chaque allié en vie : ATQ de l'ennemi × 1 sur chacun ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 20",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « avec de fortes chances d'appliquer Emprise de la peur à tous les alliés »"
+   "sim": "Simulé : DGT à toute l'équipe puis Emprise de la peur (2 tours) à ceux qui ne l'ont pas ; attaquer le Cercueil la dissipe, sinon le personnage devient Terrifié et perd son tour. L'énergie retirée vaut 0 dans les paramètres.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-203301005",
@@ -77,9 +78,10 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Instinct borissien",
    "jeu": "« Instinct borissien » — Réduit le nombre de cumuls de Soif de sang nécessaires pour entrer dans l'état Folie lunaire. Lorsqu'une unité de son équipe lance une attaque, applique 1 cumul de Soif de sang aux unités de son équipe pouvant entrer en Folie lunaire. Lorsque Soif de sang atteint un certain nombre de cumuls, les unités entrent en état de Folie lunaire.\\nUn compte à rebours pour Folie lunaire apparaît alors dans l'ordre d'action. Toutes les unités de l'équipe quittent l'état Folie lunaire au début du tour du compte à rebours. Cible (donnée du jeu) : tous. Paramètres du jeu : [6, 2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Simulé : +1 Soif de sang à chaque attaque de son camp, Folie lunaire à 6, seuil réduit de 2 dès l'arrivée du premier Cercueil (Monster_W2_LycanMecha_00_Ability.json et Monster_W2_Lycan_00_Ability.json).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

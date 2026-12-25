@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W1_CocoliaP1_00_AI_Pingshu.json.",
-   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : simule) ; l'IA lue dans le jeu ne le pilote pas.",
-   "statut": "approche",
-   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
-   "source": "data/modes/boss.json"
+   "sim": "Gel de la coagulation et Gel blanc, deux fois, puis Colère des saints, Châtiment, et recommence. Deux actions par tour, sauf quand la suivante est le 3e coup, la charge ou Châtiment (Monster_W1_CocoliaP1_00_RemoveOneMore).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100401001",
@@ -70,10 +70,10 @@
    "groupe": "Coups",
    "titre": "Colère des saints des terres d'hiver",
    "jeu": "« Colère des saints des terres d'hiver » (Skill05, phase 1, recharge 1, délai initial 1) — Entre en état de charge. La prochaine action lance « Châtiment de l'hiver sans fin » sur toutes les cibles. Paramètres du jeu : [0.25].",
-   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Se donne DGT +25 % pour Châtiment de l'hiver sans fin. Une Rupture retire ce bonus et fait recommencer la charge (Straight_AIControl).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-100401006",

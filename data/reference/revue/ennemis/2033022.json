@@ -3,7 +3,7 @@
  "nom": "Bête impitoyable corrompue",
  "groupe": "Autres ennemis (mondes)",
  "sous": "Absent des modes de la version (ennemi de monde ou de donjon).",
- "maj": "2026-12-15",
+ "maj": "2026-12-24",
  "resume": "élite (niveaux 60, 70, 80, 90) hors modes (monde / donjon). Joue ses capacités selon son fichier d'IA (Monster_W2_FeixiaoPart_00_AI.json). 2 capacités. Bilan de la fiche : 2 exact, 0 approché, 1 absent, 0 faux.",
  "capacites": [
   {
@@ -39,10 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Synchronisation",
    "jeu": "« Synchronisation » (PassiveSkill02, phases 1/2, recharge 1, délai initial 1) — Lorsque Gueule dévore-nuages, Griffes de fracture dimensionnelle, Queue purificatrice de monde et Sombre générale du karma subissent une Rupture de faiblesse, réduit la robustesse de la Bête impitoyable corrompue. Paramètres du jeu : []. Énergie donnée à l'allié touché : 10.",
-   "sim": "NON appliqué : « Lorsque Gueule dévore-nuages, Griffes de fracture dimensionnelle, Queue purificatrice de monde et Sombre générale du karma subissent une Rupture de faiblesse, réduit la robustesse de la Bête impitoyable corrompue. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, KARMA : chaque Rupture de la générale ou d'un membre retire 40 de robustesse à la Bête. À 0 : tout le camp passe en Rupture, la Protection inébranlable tombe (DGT subis +100 %), les Braises se déclenchent et les actions repartent au plus tôt à 180, 170, 150 et 160 AV de gauche à droite. La Bête se relève à la première sortie de Rupture du camp.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

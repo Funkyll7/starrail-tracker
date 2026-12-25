@@ -39,9 +39,10 @@
    "groupe": "Coups",
    "titre": "Garde",
    "jeu": "« Garde » — Applique Loyauté à une unité de son équipe désignée. Lorsqu'une cible avec Loyauté subit une attaque, transfère les DGT de cette attaque à l'Agent K-N1 et accorde du Panache aux alliés. Cible (donnée du jeu) : unique. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Loyauté sur l'équipier du plus haut rang (Élite au plus) qui ne l'a pas : les DGT de la prochaine attaque qu'il subit vont entièrement à l'Agent K-N1, puis l'équipe gagne 3 de Panache et l'état se termine. Relancée tant qu'aucun équipier ne la porte, sinon Arrestation.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

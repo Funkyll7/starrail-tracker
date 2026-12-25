@@ -57,40 +57,40 @@
    "groupe": "Coups",
    "titre": "DHGDR : Combustion secondaire",
    "jeu": "« DHGDR : Combustion secondaire » (Skill04, phase 1, recharge 1, délai initial 1) — Consomme des PV pour entrer dans l'état Combustion secondaire et dissipe l'effet Faiblesse protégée. Devient nettement plus puissant dans cet état, mais toutes les attaques consomment des PV. Paramètres du jeu : [0.5, 0.03, 180, 0.28, 0.5, 5].",
-   "sim": "NON appliqué : « Consomme des PV pour entrer dans l'état Combustion secondaire et dissipe l'effet Faiblesse protégée. » (effet non interprété (valeur ou portée ambiguë)) ; « Devient nettement plus puissant dans cet état, mais toutes les attaques consomment des PV. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "−3 % de ses PV max, VIT +50 %, deux actions par tour et 5 points de fusion ; robustesse et faiblesses protégées avant cette première charge seulement (WeakPointProtected).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302402005",
    "groupe": "Coups",
    "titre": "DHGDR : Surcharge supernova",
    "jeu": "« DHGDR : Surcharge supernova » (Skill05, phase 1, recharge 1, délai initial 1) — Inflige des DGT de feu à toutes les cibles avec de fortes chances de leur infliger Brûlure. Élément : feu. Cible : toute l'équipe. Paramètres du jeu : [2.7, 1.2, 3, 0.8] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 2,7, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | « Inflige des DGT de feu à toutes les cibles avec de fortes chances de leur infliger Brûlure. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "270 % de l'ATQ à toute l'équipe (feu) ; en Combustion secondaire, Brûlure (chance de base 120 %, 80 % de l'ATQ, 3 tours) et −1 % de ses PV max par capacité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302402006",
    "groupe": "Passifs et phases",
    "titre": "SGE : Cœur en fusion",
    "jeu": "« SGE : Cœur en fusion » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Après être entré en Combustion secondaire, le champ de bataille et les points de compétence des cibles deviennent calcinés. Lorsqu'une cible utilise des points de compétence calcinés, elle perd des PV et inflige un montant fixe de DGT de feu supplémentaires équivalents à un pourcentage fixe des DGT initiaux. Lorsque la cible est soignée par une source autre qu'elle-même, le montant de PV restaurés est considérablement réduit. Paramètres du jeu : [0.01, 1.5, 0.3, 1.6, 0.9].",
-   "sim": "NON appliqué : « Après être entré en Combustion secondaire, le champ de bataille et les points de compétence des cibles deviennent calcinés. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsqu'une cible utilise des points de compétence calcinés, elle perd des PV et inflige un montant fixe de DGT de feu supplémentaires équivalents à un pourcentage fixe des DGT initiaux. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque la cible est soignée par une source autre qu'elle-même, le montant de PV restaurés est considérablement réduit. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Pendant la Combustion secondaire : une capacité qui consomme des PC blesse son lanceur (feu, 160 % de l'ATQ de Sam, jamais mortel) et chaque cible touchée subit en plus 30 % des DGT de l'attaque ; soins venus d'un autre que soi −90 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302402007",
    "groupe": "Passifs et phases",
    "titre": "SGE : Moteur en fusion",
    "jeu": "« SGE : Moteur en fusion » (Skill06, phase 1, recharge 1, délai initial 1) — Lorsqu'il est dans l'état Combustion secondaire, Sam dispose d'énergie de fusion. Il perd une certaine quantité de cette énergie à chaque fois qu'il est attaqué avec des compétences qui utilisent des points de compétence. L'effet Combustion secondaire disparaît lorsque l'énergie de fusion est épuisée ou lorsque l'unité subit une Rupture de faiblesse. Sam subit alors des DGT supplémentaires et restaure les points de compétence dans leur intégralité. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Lorsqu'il est dans l'état Combustion secondaire, Sam dispose d'énergie de fusion. » (effet conditionnel ou propre au boss : non interprété) ; « Il perd une certaine quantité de cette énergie à chaque fois qu'il est attaqué avec des compétences qui utilisent des points de compétence. » (effet non interprété (valeur ou portée ambiguë)) ; « L'effet Combustion secondaire disparaît lorsque l'énergie de fusion est épuisée ou lorsque l'unité subit une Rupture de faiblesse. » (effet non interprété (valeur ou portée ambiguë)) ; « Sam subit alors des DGT supplémentaires et restaure les points de compétence dans leur intégralité. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Chaque PC consommé par une attaque qui touche Sam ôte 1 point de fusion. À 0 ou à la Rupture : Sam est brisé, tous les PC sont rendus, DGT subis +50 % jusqu'à la fin de la Rupture, et la séquence repart de Déluge de feu.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

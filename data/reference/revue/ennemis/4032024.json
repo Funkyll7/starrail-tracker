@@ -41,28 +41,30 @@
    "groupe": "Coups",
    "titre": "Rituel partagé : Destin déclinant",
    "jeu": "« Rituel partagé : Destin déclinant » — Inflige des DGT physiques mineurs à toutes les cibles. Convertit une partie des PV réduits des cibles touchées en Corrosion. Élément : physique. Cible (donnée du jeu) : tous. Paramètres du jeu : [1,6, 0,6, 0,3, 0,2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 5.",
-   "sim": "Jouée dans le cycle simulé (position 1/1). Touche chaque allié en vie : ATQ de l'ennemi × 1,6 sur chacun ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « Convertit une partie des PV réduits des cibles touchées en Corrosion »"
+   "sim": "160 % de l'ATQ sur toute l'équipe ; 60 % des PV perdus deviennent de la Corrosion (Renouveau : DGT +30 %, soin de 20 % des DGT infligés).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403202403",
    "groupe": "Passifs et phases",
    "titre": "Passif — Priez pour moi",
    "jeu": "« Priez pour moi » — Résistance aux malus de contrôle. Cible (donnée du jeu) : autre. Paramètres du jeu : [1, 0,06] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Résistance de 100 % aux effets de contrôle (StackStatusResistance STAT_CTRL).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403202404",
    "groupe": "Passifs et phases",
    "titre": "Passif — Derniers hommages",
    "jeu": "« Derniers hommages » — Lorsque cette unité subit un coup fatal, si le nombre de cumuls de Puissance de la calamité du Voleur de flammes de la lame des ténèbres est supérieur à 0, il perd immédiatement 1 cumul de Puissance de la calamité. Cible (donnée du jeu) : autre. Paramètres du jeu : [1, 0,02] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Non modélisé : le code ne lit pas ce passif (seuls quelques textes précis sont reconnus par passifsEnnemi, ce n'est pas le cas ici).",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "À sa mort, le Voleur de flammes perd 1 cumul de Puissance de la calamité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "apparition",

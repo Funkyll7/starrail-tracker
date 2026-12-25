@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W3_Aventurine_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Decision01 (score 0.5) — phase == 1 ET AIFlag == 1 : utilise « Mise importante » || Decision01 (score 0.5) — phase == 1 ET AIFlag == 2 : utilise « Fontaine de points » || Decision01 (score 0.5) — phase == 1 ET AIFlag == 3 : utilise « Diversification des investissements » || Decision01 (score 0.5) — phase == 1 ET AIFlag == 4 : si modificateur « OneMore » présent (Caster) : utilise « Mise importante » sinon utilise « Les paris sont ouverts » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 1 : utilise « Diversification des investissements » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 2 : utilise « Mise importante » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 3 : utilise « Fontaine de points » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 4 : si modificateur « OneMore » présent (Caster) : utilise « Diversification des investissements » sinon utilise « Fête des parieurs » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 5 : si nombre d'unités (Monster_W3_Aventurine_00_Skill07_Target) > 0 : utilise « Le vainqueur remporte la mise » sinon utilise « Mise importante » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 6 : utilise « Diversification des investissements » || Decision01 (score 0.5) — phase == 2 ET AIFlag == 7 : utilise « Diversification des investissements »",
-   "sim": "Le fichier d'IA est lu mais ne tourne pas seul (0/40 tours jouables : variable posée par le jeu ou action supplémentaire « OneMore » non reproduite). Repli : ancienne boucle, les capacités à DGT de la liste, une par tour, dans l'ordre.",
-   "statut": "approche",
-   "note": "IA non rejouée : l'ordre réel des capacités peut différer.",
-   "source": "Config/ConfigAI/Monster_W3_Aventurine_00_AI.json"
+   "sim": "Le moteur fait tourner ce fichier (ia-ennemi.js), deux actions par tour. Phase 1 : Mise importante, Fontaine de points, Diversification, Les paris sont ouverts ; reprise du début en Rupture. Phase 2 : Le vainqueur remporte la mise n'est jouée que s'il y a au moins un perdant, sinon Mise importante.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-803401001",
@@ -58,40 +58,40 @@
    "groupe": "Coups",
    "titre": "Les paris sont ouverts",
    "jeu": "« Les paris sont ouverts » (Skill04, phase 1, recharge 1, délai initial 1) — Invoque « Tout ou rien » et fait participer une cible unique au pari. Chaque fois qu'un Tout ou rien est attaqué par une cible qui participe au pari, la cible se voit attribuer un chiffre aléatoire entre 1 et 6. Lorsqu'une cible qui participe au pari a terminé son tour, les cibles dont le chiffre est inférieur à celui d'Aventurine du Stratagème sont considérées comme ayant perdu le pari et sont attaquées, tandis que celles dont le chiffre est supérieur à celui d'Aventurine du Stratagème sont considérées comme ayant remporté le pari et leur ultime est activé. D'autre part, les cibles qui n'ont pas participé au pari sont affectées par l'effet « Observateur silencieux » qui se dissipe à la fin du pari. Paramètres du jeu : [1.5, 0].",
-   "sim": "« Invoque « Tout ou rien » et fait participer une cible unique au pari. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Chaque fois qu'un Tout ou rien est attaqué par une cible qui participe au pari, la cible se voit attribuer un chiffre aléatoire entre 1 et 6. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsqu'une cible qui participe au pari a terminé son tour, les cibles dont le chiffre est inférieur à celui d'Aventurine du Stratagème sont considérées comme ayant perdu le pari et sont attaquées, tandis que celles dont le chiffre est supérieur à celui d'Aventurine du Stratagème sont considérées comme ayant remporté le pari et leur ultime est activé. » (effet conditionnel ou propre au boss : non interprété) ; « D'autre part, les cibles qui n'ont pas participé au pari sont affectées par l'effet « Observateur silencieux » qui se dissipe à la fin du pari. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, AVENTURINE : 2 « Tout ou rien » (insensibles aux DGT) ; une cible joue aussitôt et parie, les autres ne peuvent pas utiliser leur ultime pendant ce temps. Score d'Aventurine : deux dés liés, 6 le plus souvent. Chaque attaque du parieur tire un dé à 6 faces par « Tout ou rien » touché. À la fin de son tour : score supérieur, jauge d'ultime remplie et DGT infligés +50 % (2 tours) ; égal, rien ; inférieur, DGT subis +20 % (2 tours) et Fin de la partie. Annulé en Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-803401005",
    "groupe": "Coups",
    "titre": "Fête des parieurs",
    "jeu": "« Fête des parieurs » (Skill05, phase 2, recharge 1, délai initial 1) — Invoque Tout ou rien et fait participer toutes les cibles au pari. Chaque fois qu'un Tout ou rien est attaqué, la cible qui a lancé l'attaque se voit attribuer un chiffre aléatoire entre 1 et 6. Lors du prochain tour d'Aventurine du Stratagème, les cibles dont le chiffre est inférieur à celui d'Aventurine du Stratagème sont considérées comme ayant perdu le pari et sont attaquées, tandis que celles dont le chiffre est supérieur à celui d'Aventurine du Stratagème sont considérées comme ayant gagné le pari et leur ultime est activé. Paramètres du jeu : [0.5, 0.2, 2, 2].",
-   "sim": "« Invoque Tout ou rien et fait participer toutes les cibles au pari. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Chaque fois qu'un Tout ou rien est attaqué, la cible qui a lancé l'attaque se voit attribuer un chiffre aléatoire entre 1 et 6. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, AVENTURINE : 4 « Tout ou rien », toute l'équipe parie et joue aussitôt. Règlement au début du tour suivant d'Aventurine : score supérieur, jauge d'ultime remplie et DGT infligés +50 % (2 tours) ; égal, rien ; inférieur, DGT subis +20 % (2 tours) et cible de l'attaque suivante. Un mnémesprit parie avec son invocateur.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-803401006",
    "groupe": "Coups",
    "titre": "Fin de la partie",
    "jeu": "« Fin de la partie » (Skill06, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires à la cible qui a perdu le pari, avec de fortes chances de lui appliquer Emprisonnement. Élément : imaginaire. Cible : —. Paramètres du jeu : [5.7, 1, 0.3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 5,7, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | « Inflige des DGT imaginaires à la cible qui a perdu le pari, avec de fortes chances de lui appliquer Emprisonnement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, AVENTURINE : 570 % de l'ATQ au perdant du pari, puis Emprisonnement (chance de base 100 %, action retardée de 30 %, 1 tour). N'a pas lieu si Aventurine est en Rupture ou sous contrôle.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-803401007",
    "groupe": "Coups",
    "titre": "Le vainqueur remporte la mise",
    "jeu": "« Le vainqueur remporte la mise » (Skill07, phase 2, recharge 1, délai initial 1) — Inflige des DGT imaginaires à toutes les cibles qui ont perdu le pari, avec de fortes chances d'appliquer Emprisonnement aux cibles attaquées. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [5.7, 1, 0.3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 5,7, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | « Inflige des DGT imaginaires à toutes les cibles qui ont perdu le pari, avec de fortes chances d'appliquer Emprisonnement aux cibles attaquées. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, AVENTURINE : 570 % de l'ATQ à chaque perdant du pari seulement, puis Emprisonnement (chance de base 100 %, action retardée de 30 %, 1 tour).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-803401008",

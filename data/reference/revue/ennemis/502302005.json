@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_Common_SequenceThree_AI.json.",
-   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : ia, devoration, simule) ; l'IA lue dans le jeu ne le pilote pas.",
-   "statut": "approche",
-   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
-   "source": "data/modes/boss.json"
+   "sim": "IA à suite fixe (OverrideAISkillSequence = Rite de la dévoration seul) : le Rejeton invoqué par Murata lance Rite de la dévoration à chacune de ses deux actions ; Festin sacrificiel et Banquet des bêtes n'appartiennent qu'au Rejeton indépendant (5023020).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-502302001",

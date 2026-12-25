@@ -30,10 +30,10 @@
    "groupe": "Passifs et phases",
    "titre": "Puissance persistante du Léviathan",
    "jeu": "« Puissance persistante du Léviathan » (SkillP01, phases 1/2, recharge 1, délai initial 1) — Le Destructeur d'étoiles ne peut pas subir d'attaque directe tant que le Moteur d'antimatière, la Main droite du désastre et la Main gauche de l'aube n'ont pas été détruits. Le Destructeur d'étoiles perd des PV équivalents aux DGT subis par ses membres. Paramètres du jeu : [1, 1.5, 0.5, 0.6, 1, 15].",
-   "sim": "NON appliqué : « Le Destructeur d'étoiles perd des PV équivalents aux DGT subis par ses membres. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, AML_BOSS / AML_MOTEUR / AML_MAIN : boss non ciblable qui perd les PV que perdent ses trois membres (premières actions à 50, 60 et 100 % de jauge). Les trois à terre : il tombe en Rupture, devient ciblable, subit +100 % de DGT, et les reconstruit à son tour suivant. PV vidés : phase 2, membres reconstruits aussitôt.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-801501202",

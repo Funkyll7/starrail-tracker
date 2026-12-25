@@ -117,6 +117,8 @@ def cible_de(texte):
         return "balayage"
     if "adjacent" in t:
         return "diffusion"
+    if re.search(r"quantiques mineurs successifs à une cible aléatoire", t):  # Zandar, version Fiction (404401204, 209) : même capacité que la version de base
+        return "aleatoire"
     if "cible unique" in t or "une cible" in t or "un allié" in t:
         return "unique"
     if "aléatoire" in t or "rebond" in t:

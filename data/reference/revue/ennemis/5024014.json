@@ -29,65 +29,80 @@
    "groupe": "Coups",
    "titre": "Siphon de malheur",
    "jeu": "Absorbe les PV de toutes les cibles affectées par Bonheur ou Marionnette du bonheur et les convertit en PV pour cette unité. Paramètres du jeu [0.2, 0.005] ; élément light ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 0.2 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "Chaque porteur de Bonheur ou de Marionnette du bonheur perd 20 % de ses PV max (ni DÉF, ni RÉS, ni réduction) ; l'Archilotus récupère 0,5 % de ses PV max par cible.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-502401404",
    "groupe": "Coups",
    "titre": "Dispersion malfaisante",
    "jeu": "Inflige des DGT de foudre à plusieurs personnages alliés aléatoires et applique l'effet Bonheur. Lorsque le nombre de cumuls de Bonheur atteint #2[i] à la fin d'un tour, la cible devient une Marionnette du bonheur. Si le nombre de cumuls de Bonheur tombe à 0, dissipe l'effet et le remplace par Scission inversée. Paramètres du jeu [2, 6, 3, 2, 2, 0.25, 0.75, 0.8, 2, 2] ; élément light ; cible aleatoire ; phases [1] ; énergie donnée par coup touché (SPHitBase) 10.",
-   "sim": "attaqueEnnemie : ATQ × 2 × DÉF/RÉS de l'allié ; énergie donnée 10 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "200 % de l'ATQ sur 2 personnages en phase 1, 4 ensuite et en Fiction pure (ceux qui ne sont pas des Marionnettes d'abord, sans les mnémesprits), puis 2 cumuls de Bonheur pour 3 tours (8 au plus). Le porteur gagne 2 cumuls au début de son tour, qui fait aussi venir jusqu'à 2 Lotus (délais 25 % puis 75 %, 5 ennemis au plus) ; il en perd 1 après chacune de ses attaques et par ennemi abattu. À 0 : DGT CRIT +80 % pendant 2 tours, et aucune Marionnette pendant ce temps. À 6 en fin de tour : Marionnette du bonheur.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-502401405",
    "groupe": "Passifs et phases",
    "titre": "Éclosion imminente",
    "jeu": "Entre en état de charge. Utilise Étreinte euphorique au tour suivant. Paramètres du jeu [] ; élément aucun ; cible autre ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Charge : aucune autre action ce tour ; Étreinte euphorique au tour suivant, sauf Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-502401406",
    "groupe": "Coups",
    "titre": "Étreinte euphorique",
    "jeu": "Inflige des DGT de foudre massifs à tous les personnages cibles. Si cette unité est dans l'état Sourire malicieux, applique l'état Marionnette du bonheur à toutes les cibles. Paramètres du jeu [6, 1, 2, 2, 0.1, 10] ; élément light ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 20.",
-   "sim": "attaqueEnnemie : ATQ × 6 × DÉF/RÉS de l'allié ; énergie donnée 20 par cible touchée. Dans le cycle générique : ordre de la liste de compétences, pas celui de l'IA du jeu.",
-   "statut": "approche"
+   "sim": "600 % de l'ATQ sur toute l'équipe. Avec au moins 1 cumul de Sourire malicieux, tous les personnages deviennent des Marionnettes pour 1 tour. Marionnette : ni ultime ni attaque de suivi ; à son tour, 50 % de chances d'attaquer un ennemi au hasard, sinon un équipier ; 2 Panache, ou 10 sur un coup fort (10 % de chances).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-502401407",
    "groupe": "Passifs et phases",
    "titre": "Fini de rire",
    "jeu": "Après avoir éliminé un certain nombre de cibles ennemies, déclenche Fini de rire, ce qui augmente les DGT subis par toutes les cibles ennemies et dissipe l'effet Sourire malicieux de Béatitude suprême inversée : Archilotus malfaisant. Paramètres du jeu [6, 0.2, 5, 0.1, 10, 2] ; élément aucun ; cible tous ; phases [1] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Toutes les 6 morts dans son camp : DGT subis par ses alliés et lui +20 % (5 cumuls, 2 tours), et Sourire malicieux retiré.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-502401408",
    "groupe": "Passifs et phases",
    "titre": "Capacité 502401408 (sans nom dans le jeu)",
    "jeu": " Paramètres du jeu [0.5, 3, 2, 0.5, 1.5, 9] ; élément aucun ; cible autre ; phases [] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "Valeurs de la Marionnette : 50 % de chances de viser un ennemi ; 300 % de l'ATQ du boss contre un équipier, selon la part d'ATQ du personnage dans l'équipe (0,5 à 2) ; coup fort × 1,5 contre un équipier, DGT +900 % contre un ennemi sans rang d'élite.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ia",
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_W5_Ripper_00_AI_FantasticStory.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP new phase\nDECISION Decision01 | AIFlag Equal 1\n  SET AIFlag = 2\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllLightTeam\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByAny\", \"PredicateList\": [{\"$type\": \"RPG.Gam\n   THEN\n      USE Skill03\n   ELSE\n      USE Skill01\nDECISION Decision01 | AIFlag Equal 2\n  SET AIFlag = 3\n  USE Skill04\nDECISION Decision01 | AIFlag Equal 3\n  SET AIFlag = 4\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllLightTeam\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByAny\", \"PredicateList\": [{\"$type\": \"RPG.Gam\n   THEN\n      USE Skill03\n   ELSE\n      USE Skill01\nDECISION Decision01 | AIFlag Equal 4\n  IF mod:OneMore\n   THEN\n      SET AIFlag = 4\n      USE Skill01\n   ELSE\n      SET AIFlag = 5\n      USE Skill05\nDECISION Decision01 | AIFlag Equal 5\n  SET AIFlag = 1\n  USE Skill06\nDECISION Decision01 | AIFlag Equal 6\n  SET AIFlag = 4\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllLightTeam\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByAny\", \"PredicateList\": [{\"$type\": \"RPG.Gam\n   THEN\n      USE Skill03\n   ELSE\n      USE Skill04\n",
-   "sim": "Aucun ordre fixe : cycle sur la liste des compétences (filtrées : élément + multiplicateur > 0, phase en cours) dans l'ordre de la table, 1 action par tour.",
-   "statut": "faux",
-   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+   "sim": "Ordre joué par l'interpréteur d'IA : Siphon de malheur au lieu de Pistil de faille dès qu'un personnage porte Bonheur ou Marionnette du bonheur ; charge puis Étreinte euphorique ; une Rupture pendant la charge l'annule.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "boss-json",
    "groupe": "Particularités",
    "titre": "Mécaniques modélisées à la main (boss.json)",
    "jeu": "Bonheur (cumuls sur les persos, au seuil : Marionnette du bonheur, ne peut pas agir) ; Siphon de malheur (vole des PV) ; Fini de rire après N ennemis éliminés : DGT subis + pour tout son camp et Sourire malicieux dissipé ; Étreinte euphorique (phase 2).",
-   "sim": "Champs boss.json : simule. simule = non (IA générique)",
-   "statut": "absent"
+   "sim": "Tout est joué par ennemis-propres.js (RIPPER, LOTUS) : cumuls de Bonheur et Marionnette du bonheur au seuil, Siphon de malheur, Fini de rire après les ennemis éliminés, Sourire malicieux, Étreinte euphorique en phase 2. Le champ boss.json n'est qu'un rappel.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ]
 }

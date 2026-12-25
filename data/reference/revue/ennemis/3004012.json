@@ -39,10 +39,10 @@
    "groupe": "Coups",
    "titre": "Appel de la Grâce",
    "jeu": "« Appel de la Grâce » (Skill01, phase 1, recharge 1, délai initial 1) — Désigne une Marionnettes de l'Ordre au début du combat comme Juge, ce qui lui accorde une action supplémentaire à chaque tour et une légère augmentation de VIT. Lorsque cette unité subit une Rupture de faiblesse, son action est retardée et elle désigne une nouvelle Marionnette de l'Ordre comme Juge. Si toutes les Marionnettes de l'Ordre subissent une Rupture de faiblesse, cette unité subit des DGT et les actions de toutes les Marionnettes de l'Ordre sont retardées, tout en augmentant les DGT qu'elles subissent. Lorsqu'une Marionnette de l'Ordre se rétablit d'une Rupture de faiblesse, elle devient le nouveau Juge. Paramètres du jeu : [1.75, 0.1, 0.15, 1, 0.5].",
-   "sim": "NON appliqué : « Désigne une Marionnettes de l'Ordre au début du combat comme Juge, ce qui lui accorde une action supplémentaire à chaque tour et une légère augmentation de VIT. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque cette unité subit une Rupture de faiblesse, son action est retardée et elle désigne une nouvelle Marionnette de l'Ordre comme Juge. » (effet conditionnel ou propre au boss : non interprété) ; « Si toutes les Marionnettes de l'Ordre subissent une Rupture de faiblesse, cette unité subit des DGT et les actions de toutes les Marionnettes de l'Ordre sont retardées, tout en augmentant les DGT qu'elles subissent. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsqu'une Marionnette de l'Ordre se rétablit d'une Rupture de faiblesse, elle devient le nouveau Juge. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Simulé : la Marionnette du milieu (Futur harmonieux) est le premier Juge : une action de plus par tour et VIT +10 %. À sa Rupture, son action est retardée de 175 % de plus et une autre Marionnette, tirée au hasard parmi celles qui ne sont pas en Rupture, devient Juge. Si toutes sont en Rupture : chacune perd 15 % de ses PV max (barre commune), actions retardées de 100 %, DGT subis +50 % pendant 1 tour. Sortie de Rupture : elle devient Juge si aucune ne l'est (toujours en phase 2).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300401203",
@@ -59,10 +59,10 @@
    "groupe": "Coups",
    "titre": "Loi du Commandement",
    "jeu": "« Loi du Commandement » (Skill02, phase 2, recharge 1, délai initial 1) — Ajoute Commandement à l'ordre d'action. Commandement dissipe tous les malus de contrôle et les effets de Rupture de faiblesse des Marionnettes de l'Ordre sur le champ de bataille à chacune de ses actions et déclenche Danse de la loi unique. Chaque fois qu'une Marionnette de l'Ordre subit une Rupture de faiblesse, l'action de Commandement est légèrement retardée. Paramètres du jeu : [70, 0.25].",
-   "sim": "NON appliqué : « Commandement dissipe tous les malus de contrôle et les effets de Rupture de faiblesse des Marionnettes de l'Ordre sur le champ de bataille à chacune de ses actions et déclenche Danse de la loi unique. » (effet non interprété (valeur ou portée ambiguë)) ; « Chaque fois qu'une Marionnette de l'Ordre subit une Rupture de faiblesse, l'action de Commandement est légèrement retardée. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Simulé : phase 2, Commandement entre dans l'ordre d'action (VIT 70) et agit aussitôt, puis à chaque tour : Ruptures et contrôles dissipés, ordre d'action des Marionnettes remis (0, 67 % puis 133 % de jauge), puis Danse de la loi unique. Chaque Rupture d'une Marionnette retarde Commandement de 25 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300401205",

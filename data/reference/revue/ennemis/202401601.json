@@ -1,201 +1,203 @@
 {
-  "id": "202401601",
-  "nom": "Immortel crépusculaire",
-  "groupe": "Ombre apocalyptique — Loup céleste",
-  "sous": "Apparaît dans : Ombre apocalyptique « Loup céleste ».",
-  "maj": "2026-12-15",
-  "resume": "petit boss (niveau 60) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W2_Xuanlu_00_AI_IF.json). 19 capacités. Bilan de la fiche : 4 exact, 5 approché, 7 absent, 0 faux.",
-  "capacites": [
-    {
-      "cle": "stats",
-      "groupe": "Statistiques",
-      "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
-      "jeu": "Rang : LittleBoss (petit boss). Niveau 60 : PV 549 175, ATQ 253,7, DÉF 800, VIT 120, robustesse 240, RÉS aux effets 34 %, RÉS aux contrôles STAT_CTRL_Frozen 50 %, STAT_Confine 50 %. Faiblesses : physique, feu, glace, quantique. RÉS élémentaires (hors faiblesses) : foudre 40 %, vent 40 %, imaginaire 40 %.",
-      "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
-      "statut": "exact",
-      "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
-    },
-    {
-      "cle": "ia",
-      "groupe": "Comportement",
-      "titre": "Ordre des capacités et ciblage (IA)",
-      "jeu": "Fichier d'IA du jeu : Monster_W2_Xuanlu_00_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : UseSkill05 (score 0.5) — (AIFlag == 1 OU AIFlag == 3) : utilise « Brame mélodieux » || UseSkill06 (score 1) — (AIFlag == 2 OU AIFlag == 5) : utilise « Caresse du vent » || UseSkill07 (score 0.5) — AIFlag == 4 : utilise « Gaine de feuille résistante » || UseSkill09 (score 0.5) — (AIFlag == 6) : utilise « Renaissance » || UseSkill05 (score 0.5) — (AIFlag == 1 OU AIFlag == 3) : utilise « Brame mélodieux » || UseSkill06 (score 1) — (AIFlag == 2 OU AIFlag == 5) : utilise « Caresse du vent » || UseSkill07 (score 0.5) — AIFlag == 4 : utilise « Gaine de feuille résistante » || UseSkill09 (score 0.5) — (AIFlag == 6) : utilise « Renaissance » || UseSkill08 (score 1) — CanUseUltra_IF == 1 : utilise « Coup de corne flamboyant »",
-      "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « complet », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-      "statut": "exact",
-      "source": "Config/ConfigAI/Monster_W2_Xuanlu_00_AI_IF.json"
-    },
-    {
-      "cle": "coup-202401605",
-      "groupe": "Coups",
-      "titre": "Brame mélodieux",
-      "jeu": "« Brame mélodieux » (Skill05, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT de foudre à une cible désignée. Élément : foudre. Cible : une cible. Paramètres du jeu : [3.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-      "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20",
-      "statut": "exact",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu)"
-    },
-    {
-      "cle": "coup-202401606",
-      "groupe": "Coups",
-      "titre": "Caresse du vent",
-      "jeu": "« Caresse du vent » (Skill06, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT de vent mineurs à toutes les cibles. Élément : vent. Cible : toute l'équipe. Paramètres du jeu : [2.8] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-      "sim": "DGT : ATQ de l'ennemi × 2,8, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
-      "statut": "exact",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu)"
-    },
-    {
-      "cle": "passif-202401607",
-      "groupe": "Passifs et phases",
-      "titre": "Gaine de feuille résistante",
-      "jeu": "« Gaine de feuille résistante » (Skill07, phases 1/2, recharge 1, délai initial 1) — Augmente la DÉF. La robustesse de cette unité ne peut pas être réduite. Paramètres du jeu : [2, 1].",
-      "sim": "Skill07 : DÉF +200 % et robustesse protégée jusqu'à la fin de son prochain tour, retirées par la Rupture (xuanIA, encCoup0, robProtegee).",
-      "statut": "exact",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
-    },
-    {
-      "cle": "coup-202401608",
-      "groupe": "Coups",
-      "titre": "Coup de corne flamboyant",
-      "jeu": "« Coup de corne flamboyant » (Skill08, phase 2, recharge 1, délai initial 1) — Après que le Rameau des Fruits d'abondance a utilisé une capacité, l'Immortel crépusculaire gagne 1 charge. Lorsque la limite de charge est atteinte, cette capacité est immédiatement utilisée pour infliger des DGT de foudre à toutes les cibles. Plus il y a de Branches de l'Arbre d'ambroisie sur le champ de bataille, plus les DGT infligés sont élevés. Élément : foudre. Cible : toute l'équipe. Paramètres du jeu : [4, 0.2, 3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-      "sim": "Phase 2 : 4 × ATQ × (1 + 0,2 par sbire vivant), foudre, tous ; lancé immédiatement et seul quand le Rameau des Fruits a chargé 3 fois ; Rupture : charge remise à 0 (xuanIA, xuanBrancheIA).",
-      "statut": "exact",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
-    },
-    {
-      "cle": "coup-202401609",
-      "groupe": "Coups",
-      "titre": "Renaissance",
-      "jeu": "« Renaissance » (Skill09, phases 1/2, recharge 1, délai initial 1) — Toutes les invocations restaurent des PV équivalents à un pourcentage fixe des PV max de l'Immortel crépusculaire. Paramètres du jeu : [0.015].",
-      "sim": "Chaque invocation regagne 1,5 % des PV max du boss (xuanIA).",
-      "statut": "exact",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
-    },
-    {
-      "cle": "passif-202401601",
-      "groupe": "Passifs et phases",
-      "titre": "Ramification du Vent hivernal",
-      "jeu": "« Ramification du Vent hivernal » (Skill01, recharge 1, délai initial 1) — Invoque la branche de l'Arbre d'ambroisie « Rameau du Vent hivernal ». Paramètres du jeu : [0.5].",
-      "sim": "Vent hivernal : invoqué au début (délai 0,25) puis dans le cycle des Branches (xuanEntree, xuanReinvoquer).",
-      "statut": "exact",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
-    },
-    {
-      "cle": "passif-202401602",
-      "groupe": "Passifs et phases",
-      "titre": "Ramification de la Feuille d'automne",
-      "jeu": "« Ramification de la Feuille d'automne » (Skill02, recharge 1, délai initial 1) — Invoque la branche de l'Arbre d'ambroisie « Rameau de la Feuille d'automne ». Paramètres du jeu : [0].",
-      "sim": "Feuille d'automne : invoquée dans le cycle des Branches (xuanReinvoquer).",
-      "statut": "exact",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
-    },
-    {
-      "cle": "passif-202401603",
-      "groupe": "Passifs et phases",
-      "titre": "Ramification des Fleurs glorieuses",
-      "jeu": "« Ramification des Fleurs glorieuses » (Skill03, recharge 1, délai initial 1) — Invoque la branche de l'Arbre d'ambroisie « Rameau des Fleurs glorieuses ». Paramètres du jeu : [1].",
-      "sim": "Fleurs glorieuses : invoquées dans le cycle des Branches (xuanReinvoquer).",
-      "statut": "exact",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
-    },
-    {
-      "cle": "passif-202401604",
-      "groupe": "Passifs et phases",
-      "titre": "Ramification des Fruits d'abondance",
-      "jeu": "« Ramification des Fruits d'abondance » (Skill04, recharge 1, délai initial 1) — Invoque la branche de l'Arbre d'ambroisie « Rameau des Fruits d'abondance ». Paramètres du jeu : [0].",
-      "sim": "Fruits d'abondance : deux à l'entrée en phase 2, puis dans le cycle des Branches (xuanPhase, xuanReinvoquer).",
-      "statut": "exact",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
-    },
-    {
-      "cle": "passif-202401610",
-      "groupe": "Passifs et phases",
-      "titre": "Aux cieux nous demeurons",
-      "jeu": "« Aux cieux nous demeurons » (SkillP01, phase 1, recharge 1, délai initial 1) — Au début du combat, invoque des Abominations de l'Abondance et une Branche de l'Arbre d'ambroisie.\\nLorsqu'une invocation est éliminée, inflige des DGT réels mineurs à cette unité, réduit légèrement sa robustesse, puis invoque immédiatement de nouvelles Abominations de l'Abondance ou une nouvelle Branche de l'Arbre d'ambroisie. Paramètres du jeu : [0, 0.25, 0.5, 0.25, 0.25, 0.5, 0, 0.5, 60, 0.008, 480, 0.08, 0.5].",
-      "sim": "Invocations du début [Vent hivernal, Balistaire, boss, Balistaire, Soldat mara], délais 0,25 / 0 / 0,25 / 0,5 ; chaque mort : DGT réels de 0,8 % des PV max et 60 de robustesse (Bras droit : 8 % et 480), même si la robustesse est protégée, puis réinvocation en fin d'action jusqu'à 4 invocations (3 Abominations puis 1 Branche). Approche : rang de départ des cycles (0 dans la configuration) pris au premier.",
-      "statut": "approche",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
-    },
-    {
-      "cle": "passif-202401611",
-      "groupe": "Passifs et phases",
-      "titre": "Aux cieux nous demeurons (renforcé)",
-      "jeu": "« Aux cieux nous demeurons (renforcé) » (SkillP02, phase 2, recharge 1, délai initial 1) — Lors du changement de phase, invoque l'Enfant immortel, la Demoiselle immortelle et une Branche de l'Arbre d'ambroisie. Applique également Bras droit à l'Enfant immortel et la Demoiselle immortelle. Lorsqu'un Bras droit est sur le champ de bataille, les DGT subis par l'Immortel crépusculaire sont considérablement réduits.\\nLorsqu'une invocation est éliminée, inflige des DGT réels mineurs à cette unité et réduit une faible quantité de sa robustesse. Si l'unité éliminée est un Bras droit, inflige à la place des DGT réels massifs à cette unité et réduit massivement sa robustesse, puis invoque immédiatement une nouvelle Branche de l'Arbre d'ambroisie. Paramètres du jeu : [0.45].",
-      "sim": "Phase 2 : anciennes invocations retirées sans récompense, Enfant immortel, Demoiselle immortelle et deux Rameaux des Fruits ; action du boss immédiate ; DGT subis −45 % par Bras droit vivant ; réinvocations de Branches seulement. Approche : rang de départ du cycle.",
-      "statut": "approche",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
-    },
-    {
-      "cle": "coup-202401612",
-      "groupe": "Coups",
-      "titre": "Pouvoir d'élévation",
-      "jeu": "« Pouvoir d'élévation » (SkillP03, phases 1/2, recharge 1, délai initial 1) — Lorsque le Rameau du Vent hivernal, le Rameau de la Feuille d'automne et le Rameau des Fleurs glorieuses sont sur le champ de bataille, ils appliquent l'effet unique Aura sur les autres unités.\\nRameau du Vent hivernal : les DGT infligés par les unités alliées affectées par l'état Indignation à toutes les unités ennemies autres que le Rameau du Vent hivernal sont considérablement réduits.\\nRameau de la Feuille d'automne : toutes les unités ennemies autres que le Rameau de la Feuille d'automne voient leurs actions légèrement avancées après avoir été attaquées.\\nRameau des Fleurs glorieuses : au début de leur tour, toutes les unités ennemies autres que le Rameau des Fleurs glorieuses et Immortel crépusculaire récupèrent une faible quantité de PV. Paramètres du jeu : [0.7, 0.06, 0.05].",
-      "sim": "Auras tant que la Branche vit : Vent hivernal, DGT des alliés sous Indignation −70 % sur les autres ennemis ; Feuille d'automne, action +6 % après chaque attaque subie ; Fleurs glorieuses, soin de 5 % des PV max au début du tour (xuanFacteur, xuanTouche, tourEnnemi).",
-      "statut": "exact",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
-    },
-    {
-      "cle": "passif-202401613",
-      "groupe": "Passifs et phases",
-      "titre": "Pouvoir de subsistance",
-      "jeu": "« Pouvoir de subsistance » (SkillP04, phases 1/2, recharge 1, délai initial 1) — Lorsqu'une unité cible élimine une Branche de l'Arbre d'ambroisie, elle gagne 1 cumul de Pouvoir de subsistance, ce qui augmente ses DGT infligés. Paramètres du jeu : [0.1].",
-      "sim": "Branche éliminée : DGT +10 % cumulables pour l'assaillant (xuanMort).",
-      "statut": "exact",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
-    },
-    {
-      "cle": "passif-202401614",
-      "groupe": "Passifs et phases",
-      "titre": "SkillEX01",
-      "jeu": "« SkillEX01 » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1, 1.5].",
-      "sim": "Invocations : DGT subis −50 % hors de la Rupture du boss, +100 % pendant ; elles agissent alors juste après lui (xuanFacteur, vulnRencontre, xuanRupture).",
-      "statut": "exact",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
-    },
-    {
-      "cle": "passif-202401615",
-      "groupe": "Passifs et phases",
-      "titre": "SkillEX02",
-      "jeu": "« SkillEX02 » (SkillEX02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
-      "sim": "Aucun effet simulable lu dans le texte.",
-      "statut": "info",
-      "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu)"
-    },
-    {
-      "cle": "passif-202401616",
-      "groupe": "Passifs et phases",
-      "titre": "SkillEX03",
-      "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0].",
-      "sim": "Difficulté 3 et plus : les réinvocations agissent immédiatement (délai 0 au lieu de 0,5).",
-      "statut": "exact",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
-    },
-    {
-      "cle": "passif-202401617",
-      "groupe": "Passifs et phases",
-      "titre": "SkillEX04",
-      "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.2, 0.2].",
-      "sim": "Difficulté 4 : tant qu'une Branche 1 à 3 vit, ennemis hors Rupture : DGT subis −20 %, DGT infligés +20 % (xuanEx4).",
-      "statut": "exact",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
-    },
-    {
-      "cle": "passif-202401618",
-      "groupe": "Passifs et phases",
-      "titre": "SkillEX05",
-      "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
-      "sim": "Frénésie des boss de l'Ombre, commune à tous (bossOmbre).",
-      "statut": "exact",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
-    },
-    {
-      "cle": "passif-202401619",
-      "groupe": "Passifs et phases",
-      "titre": "Fuite énergétique",
-      "jeu": "« Fuite énergétique » (SkillP05, phase 2, recharge 1, délai initial 1) — L'Immortel crépusculaire transfère le type de faiblesse de cette unité aux Bras droits. Lorsqu'un Bras droit est éliminé, il transfère le type de faiblesse de cette unité à l'Immortel crépusculaire et aux autres Bras droits. Paramètres du jeu : [].",
-      "sim": "Phase 2 : le boss n'a plus de faiblesse ; un Bras droit éliminé transfère les siennes au boss et à l'autre Bras droit (xuanPhase, xuanMort).",
-      "statut": "exact",
-      "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
-    }
-  ],
-  "genere": true
+ "id": "202401601",
+ "nom": "Immortel crépusculaire",
+ "groupe": "Ombre apocalyptique — Loup céleste",
+ "sous": "Apparaît dans : Ombre apocalyptique « Loup céleste ».",
+ "maj": "2026-12-24",
+ "resume": "petit boss (niveau 60) présent dans Ombre apocalyptique. Joue ses capacités selon son fichier d'IA (Monster_W2_Xuanlu_00_AI_IF.json). 19 capacités. Bilan de la fiche : 4 exact, 5 approché, 7 absent, 0 faux.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : LittleBoss (petit boss). Niveau 60 : PV 549 175, ATQ 253,7, DÉF 800, VIT 120, robustesse 240, RÉS aux effets 34 %, RÉS aux contrôles STAT_CTRL_Frozen 50 %, STAT_Confine 50 %. Faiblesses : physique, feu, glace, quantique. RÉS élémentaires (hors faiblesses) : foudre 40 %, vent 40 %, imaginaire 40 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W2_Xuanlu_00_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : UseSkill05 (score 0.5) — (AIFlag == 1 OU AIFlag == 3) : utilise « Brame mélodieux » || UseSkill06 (score 1) — (AIFlag == 2 OU AIFlag == 5) : utilise « Caresse du vent » || UseSkill07 (score 0.5) — AIFlag == 4 : utilise « Gaine de feuille résistante » || UseSkill09 (score 0.5) — (AIFlag == 6) : utilise « Renaissance » || UseSkill05 (score 0.5) — (AIFlag == 1 OU AIFlag == 3) : utilise « Brame mélodieux » || UseSkill06 (score 1) — (AIFlag == 2 OU AIFlag == 5) : utilise « Caresse du vent » || UseSkill07 (score 0.5) — AIFlag == 4 : utilise « Gaine de feuille résistante » || UseSkill09 (score 0.5) — (AIFlag == 6) : utilise « Renaissance » || UseSkill08 (score 1) — CanUseUltra_IF == 1 : utilise « Coup de corne flamboyant »",
+   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « complet », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W2_Xuanlu_00_AI_IF.json"
+  },
+  {
+   "cle": "coup-202401605",
+   "groupe": "Coups",
+   "titre": "Brame mélodieux",
+   "jeu": "« Brame mélodieux » (Skill05, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT de foudre à une cible désignée. Élément : foudre. Cible : une cible. Paramètres du jeu : [3.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
+   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (foudre) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "coup-202401606",
+   "groupe": "Coups",
+   "titre": "Caresse du vent",
+   "jeu": "« Caresse du vent » (Skill06, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT de vent mineurs à toutes les cibles. Élément : vent. Cible : toute l'équipe. Paramètres du jeu : [2.8] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
+   "sim": "DGT : ATQ de l'ennemi × 2,8, réduits par la DÉF de l'allié, sa RÉS (vent) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-202401607",
+   "groupe": "Passifs et phases",
+   "titre": "Gaine de feuille résistante",
+   "jeu": "« Gaine de feuille résistante » (Skill07, phases 1/2, recharge 1, délai initial 1) — Augmente la DÉF. La robustesse de cette unité ne peut pas être réduite. Paramètres du jeu : [2, 1].",
+   "sim": "Skill07 : DÉF +200 % et robustesse protégée jusqu'à la fin de son prochain tour, retirées par la Rupture (xuanIA, encCoup0, robProtegee).",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
+  },
+  {
+   "cle": "coup-202401608",
+   "groupe": "Coups",
+   "titre": "Coup de corne flamboyant",
+   "jeu": "« Coup de corne flamboyant » (Skill08, phase 2, recharge 1, délai initial 1) — Après que le Rameau des Fruits d'abondance a utilisé une capacité, l'Immortel crépusculaire gagne 1 charge. Lorsque la limite de charge est atteinte, cette capacité est immédiatement utilisée pour infliger des DGT de foudre à toutes les cibles. Plus il y a de Branches de l'Arbre d'ambroisie sur le champ de bataille, plus les DGT infligés sont élevés. Élément : foudre. Cible : toute l'équipe. Paramètres du jeu : [4, 0.2, 3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
+   "sim": "Phase 2 : 4 × ATQ × (1 + 0,2 par sbire vivant), foudre, tous ; lancé immédiatement et seul quand le Rameau des Fruits a chargé 3 fois ; Rupture : charge remise à 0 (xuanIA, xuanBrancheIA).",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
+  },
+  {
+   "cle": "coup-202401609",
+   "groupe": "Coups",
+   "titre": "Renaissance",
+   "jeu": "« Renaissance » (Skill09, phases 1/2, recharge 1, délai initial 1) — Toutes les invocations restaurent des PV équivalents à un pourcentage fixe des PV max de l'Immortel crépusculaire. Paramètres du jeu : [0.015].",
+   "sim": "Chaque invocation regagne 1,5 % des PV max du boss (xuanIA).",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
+  },
+  {
+   "cle": "passif-202401601",
+   "groupe": "Passifs et phases",
+   "titre": "Ramification du Vent hivernal",
+   "jeu": "« Ramification du Vent hivernal » (Skill01, recharge 1, délai initial 1) — Invoque la branche de l'Arbre d'ambroisie « Rameau du Vent hivernal ». Paramètres du jeu : [0.5].",
+   "sim": "Vent hivernal : invoqué au début (délai 0,25) puis dans le cycle des Branches (xuanEntree, xuanReinvoquer).",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
+  },
+  {
+   "cle": "passif-202401602",
+   "groupe": "Passifs et phases",
+   "titre": "Ramification de la Feuille d'automne",
+   "jeu": "« Ramification de la Feuille d'automne » (Skill02, recharge 1, délai initial 1) — Invoque la branche de l'Arbre d'ambroisie « Rameau de la Feuille d'automne ». Paramètres du jeu : [0].",
+   "sim": "Feuille d'automne : invoquée dans le cycle des Branches (xuanReinvoquer).",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
+  },
+  {
+   "cle": "passif-202401603",
+   "groupe": "Passifs et phases",
+   "titre": "Ramification des Fleurs glorieuses",
+   "jeu": "« Ramification des Fleurs glorieuses » (Skill03, recharge 1, délai initial 1) — Invoque la branche de l'Arbre d'ambroisie « Rameau des Fleurs glorieuses ». Paramètres du jeu : [1].",
+   "sim": "Fleurs glorieuses : invoquées dans le cycle des Branches (xuanReinvoquer).",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
+  },
+  {
+   "cle": "passif-202401604",
+   "groupe": "Passifs et phases",
+   "titre": "Ramification des Fruits d'abondance",
+   "jeu": "« Ramification des Fruits d'abondance » (Skill04, recharge 1, délai initial 1) — Invoque la branche de l'Arbre d'ambroisie « Rameau des Fruits d'abondance ». Paramètres du jeu : [0].",
+   "sim": "Fruits d'abondance : deux à l'entrée en phase 2, puis dans le cycle des Branches (xuanPhase, xuanReinvoquer).",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
+  },
+  {
+   "cle": "passif-202401610",
+   "groupe": "Passifs et phases",
+   "titre": "Aux cieux nous demeurons",
+   "jeu": "« Aux cieux nous demeurons » (SkillP01, phase 1, recharge 1, délai initial 1) — Au début du combat, invoque des Abominations de l'Abondance et une Branche de l'Arbre d'ambroisie.\\nLorsqu'une invocation est éliminée, inflige des DGT réels mineurs à cette unité, réduit légèrement sa robustesse, puis invoque immédiatement de nouvelles Abominations de l'Abondance ou une nouvelle Branche de l'Arbre d'ambroisie. Paramètres du jeu : [0, 0.25, 0.5, 0.25, 0.25, 0.5, 0, 0.5, 60, 0.008, 480, 0.08, 0.5].",
+   "sim": "Invocations du début [Vent hivernal, Balistaire, boss, Balistaire, Soldat mara], délais 0,25 / 0 / 0,25 / 0,5 ; chaque mort : DGT réels de 0,8 % des PV max et 60 de robustesse (Bras droit : 8 % et 480), même si la robustesse est protégée, puis réinvocation en fin d'action jusqu'à 4 invocations (3 Abominations puis 1 Branche ; la suite des Branches est écrite dans les fichiers). Seule limite : le départ de la suite Balistaire, Soldat mara, Balistaire manque dans les fichiers (pris au premier).",
+   "statut": "approche",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
+  },
+  {
+   "cle": "passif-202401611",
+   "groupe": "Passifs et phases",
+   "titre": "Aux cieux nous demeurons (renforcé)",
+   "jeu": "« Aux cieux nous demeurons (renforcé) » (SkillP02, phase 2, recharge 1, délai initial 1) — Lors du changement de phase, invoque l'Enfant immortel, la Demoiselle immortelle et une Branche de l'Arbre d'ambroisie. Applique également Bras droit à l'Enfant immortel et la Demoiselle immortelle. Lorsqu'un Bras droit est sur le champ de bataille, les DGT subis par l'Immortel crépusculaire sont considérablement réduits.\\nLorsqu'une invocation est éliminée, inflige des DGT réels mineurs à cette unité et réduit une faible quantité de sa robustesse. Si l'unité éliminée est un Bras droit, inflige à la place des DGT réels massifs à cette unité et réduit massivement sa robustesse, puis invoque immédiatement une nouvelle Branche de l'Arbre d'ambroisie. Paramètres du jeu : [0.45].",
+   "sim": "Phase 2 : anciennes invocations retirées sans récompense, Enfant immortel, Demoiselle immortelle et deux Rameaux des Fruits ; le boss agit aussitôt ; DGT subis −45 % par Bras droit vivant ; ensuite les Branches reviennent dans l'ordre Feuille d'automne, Fleurs, Vent hivernal, Fruits, à la place du dernier mort.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
+  },
+  {
+   "cle": "coup-202401612",
+   "groupe": "Coups",
+   "titre": "Pouvoir d'élévation",
+   "jeu": "« Pouvoir d'élévation » (SkillP03, phases 1/2, recharge 1, délai initial 1) — Lorsque le Rameau du Vent hivernal, le Rameau de la Feuille d'automne et le Rameau des Fleurs glorieuses sont sur le champ de bataille, ils appliquent l'effet unique Aura sur les autres unités.\\nRameau du Vent hivernal : les DGT infligés par les unités alliées affectées par l'état Indignation à toutes les unités ennemies autres que le Rameau du Vent hivernal sont considérablement réduits.\\nRameau de la Feuille d'automne : toutes les unités ennemies autres que le Rameau de la Feuille d'automne voient leurs actions légèrement avancées après avoir été attaquées.\\nRameau des Fleurs glorieuses : au début de leur tour, toutes les unités ennemies autres que le Rameau des Fleurs glorieuses et Immortel crépusculaire récupèrent une faible quantité de PV. Paramètres du jeu : [0.7, 0.06, 0.05].",
+   "sim": "Auras tant que la Branche vit : Vent hivernal, DGT des alliés sous Indignation −70 % sur les autres ennemis ; Feuille d'automne, action +6 % après chaque attaque subie ; Fleurs glorieuses, soin de 5 % des PV max au début du tour (xuanFacteur, xuanTouche, tourEnnemi).",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
+  },
+  {
+   "cle": "passif-202401613",
+   "groupe": "Passifs et phases",
+   "titre": "Pouvoir de subsistance",
+   "jeu": "« Pouvoir de subsistance » (SkillP04, phases 1/2, recharge 1, délai initial 1) — Lorsqu'une unité cible élimine une Branche de l'Arbre d'ambroisie, elle gagne 1 cumul de Pouvoir de subsistance, ce qui augmente ses DGT infligés. Paramètres du jeu : [0.1].",
+   "sim": "Branche éliminée : DGT +10 % cumulables pour l'assaillant (xuanMort).",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
+  },
+  {
+   "cle": "passif-202401614",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX01",
+   "jeu": "« SkillEX01 » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1, 1.5].",
+   "sim": "Invocations : DGT subis −50 % hors de la Rupture du boss, +100 % pendant ; elles agissent alors juste après lui (xuanFacteur, vulnRencontre, xuanRupture).",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
+  },
+  {
+   "cle": "passif-202401615",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX02",
+   "jeu": "« SkillEX02 » (SkillEX02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
+   "sim": "Aucun effet simulable lu dans le texte.",
+   "statut": "info",
+   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-202401616",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX03",
+   "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0].",
+   "sim": "Difficulté 3 et plus : les réinvocations agissent immédiatement (délai 0 au lieu de 0,5).",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
+  },
+  {
+   "cle": "passif-202401617",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX04",
+   "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.2, 0.2].",
+   "sim": "Difficulté 4 : tant qu'une Branche 1 à 3 vit, ennemis hors Rupture : DGT subis −20 %, DGT infligés +20 % (xuanEx4).",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
+  },
+  {
+   "cle": "passif-202401618",
+   "groupe": "Passifs et phases",
+   "titre": "SkillEX05",
+   "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
+   "sim": "Frénésie des boss de l'Ombre, commune à tous (bossOmbre).",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
+  },
+  {
+   "cle": "passif-202401619",
+   "groupe": "Passifs et phases",
+   "titre": "Fuite énergétique",
+   "jeu": "« Fuite énergétique » (SkillP05, phase 2, recharge 1, délai initial 1) — L'Immortel crépusculaire transfère le type de faiblesse de cette unité aux Bras droits. Lorsqu'un Bras droit est éliminé, il transfère le type de faiblesse de cette unité à l'Immortel crépusculaire et aux autres Bras droits. Paramètres du jeu : [].",
+   "sim": "Phase 2 : le boss n'a plus de faiblesse ; un Bras droit éliminé transfère les siennes au boss et à l'autre Bras droit (xuanPhase, xuanMort).",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu) ; relu dans Monster_W2_Xuanlu_00_Ability_IF.json le 24/12/2026"
+  }
+ ],
+ "genere": true
 }

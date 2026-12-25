@@ -57,20 +57,20 @@
    "groupe": "Passifs et phases",
    "titre": "Invocation mara",
    "jeu": "« Invocation mara » (Skill04, phase 1, recharge 1, délai initial 1) — Consomme des PV pour invoquer des Soldats frappés par le mara. Paramètres du jeu : [0.1].",
-   "sim": "« Consomme des PV pour invoquer des Soldats frappés par le mara. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Perd 10 % de ses PV max (jamais sous 1) et invoque deux Soldats frappés par le mara s'il a 3 équipiers ou moins.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202301005",
    "groupe": "Coups",
    "titre": "Drainage de vitalité",
    "jeu": "« Drainage de vitalité » (SkillP01, phase 1, recharge 1, délai initial 1) — Lorsque d'autres unités de son équipe avec Renaissance sont sur le champ de bataille, bénéficie de Frappe drainante, ce qui régénère des PV lorsqu'une cible est touchée. Paramètres du jeu : [0.025].",
-   "sim": "NON appliqué : « Lorsque d'autres unités de son équipe avec Renaissance sont sur le champ de bataille, bénéficie de Frappe drainante, ce qui régénère des PV lorsqu'une cible est touchée. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Posé par Invocation mara tant qu'un équipier porte Renaissance : chaque coup lui rend 2,5 % de ses PV max.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

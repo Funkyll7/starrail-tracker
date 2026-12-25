@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_XP_Elite02_02_AI.json. Aucune séquence fixe dans les données : le choix des capacités est décrit par l'IA ci-dessous. Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : UseSkill01-1-11 (score 0.9) — si (SpecialFlag = 2) : SpecialFlag := 1 ; utilise « Rite de soumission au prana » || UseSkill03-1-12 (score 0.9) — si (SpecialFlag = 1) : SpecialFlag := None ; utilise « Piège de prana noir » || Action1-1 (score 0.5) — si (AIFlag = 1) : AIFlag := 2 ; utilise « Épines arborescentes » || Action1-2 (score 0.5) — si (AIFlag = 2) : AIFlag := 3 ; utilise « Guidée par Vulturnus » || Action2-1 (score 0.5) — si (AIFlag = 3) : AIFlag := 4 ; utilise « Rite de la métamorphose » || Action2-2 (score 0.5) — si (AIFlag = 4) : si lui-même a l'effet Monster_XP_Elite02_02_MuteDirtyHP alors [AIFlag := 1 ; utilise « Épines arborescentes »] sinon [si lui-même a l'effet OneMore alors [AIFlag := 4 ; utilise « Épines arborescentes »] sinon [AIFlag := 5 ; utilise « Rite de soumission au prana »]] || Action3-1 (score 0.5) — si (AIFlag = 5) : AIFlag := 6 ; utilise « Piège de prana noir » || Action3-2 (score 0.5) — si (AIFlag = 6) : si lui-même a l'effet OneMore alors [AIFlag := 2] sinon [AIFlag := 1] ; utilise « Épines arborescentes »",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste des capacités du jeu dans l'ordre des identifiants, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Rite de la métamorphose » → « Guidée par Vulturnus » → « Épines arborescentes » → « Piège de prana noir ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "approche",
-   "source": "Config/ConfigAI/Monster_XP_Elite02_02_AI.json + data/modes/ennemis.json",
-   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+   "sim": "Deux actions par tour, cycle de trois tours lu dans Monster_XP_Elite02_02_AI.json : Épines puis Guidée par Vulturnus, Rite de la métamorphose puis Rite de soumission, Piège puis Épines. La Rupture ramène au Rite de soumission s'il était prêt.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202303001",

@@ -271,10 +271,10 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Max 120. ATQ normale +20, compétence +6, ultime +5 (+10 avec A4).",
-      "sim": "Départ 60. +20 / +30 (erreur) / ultime remis à 5 (+10 A4).",
-      "statut": "approche",
-      "note": "Valeur retenue le 2026-12-14 en attendant une vérification en jeu (sources contradictoires). Énergie de la compétence : 30 au total (6 par coup × 5).",
-      "source": "AvatarSkillConfig 11080x"
+      "sim": "Départ à 50 % du maximum. ATQ normale +20, compétence +30, ultime +5 après avoir vidé la jauge ; énergie de chaque attaque ennemie reçue selon l'attaque ; +10 par ennemi éliminé. Compétence : 6 par coup, soit 30, et 36 avec l'E1.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Fiction pure) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
+      "maj": "2026-12-25"
     },
     {
       "cle": "vitesse",

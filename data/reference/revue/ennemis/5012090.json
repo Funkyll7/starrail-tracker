@@ -3,7 +3,7 @@
  "nom": "Mécanoïde civil SD",
  "groupe": "Fiction pure — Quand le mensonge devient vérité",
  "sous": "Apparaît dans : Arbitrage d'anomalie « Rire fredonnant » ; Donjons (échos, boss de monde) « Calice pourpre : Bourgeon de l'Érudition » ; Donjons (échos, boss de monde) « Calice pourpre : Bourgeon de la Destruction » ; Donjons (échos, boss de monde) « Caverne de la corrosion : Voie de l'Observation » ; Fiction pure « Quand le mensonge devient vérité » ….",
- "maj": "2026-12-23",
+ "maj": "2026-12-24",
  "resume": "sbire (niveaux 65, 80, 82, 95, 100, 120) présent dans Arbitrage d'anomalie, Donjons (échos, boss de monde), Fiction pure. Joue ses capacités selon son fichier d'IA (Monster_W3_Clock_03_AI.json). 3 capacités. Bilan de la fiche : 2 exact, 1 approché, 2 absent, 0 faux.",
  "capacites": [
   {
@@ -29,10 +29,10 @@
    "groupe": "Passifs et phases",
    "titre": "Force en amélioration",
    "jeu": "« Force en amélioration » (Skill01, phase 1, recharge 1, délai initial 1) — Entre dans l'état Force améliorée. Utilise Mouline-visage au prochain tour. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre dans l'état Force améliorée. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Mouline-visage au prochain tour. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js CIVIL_SD : Force améliorée, puis Mouline-visage au tour suivant ; retirée s'il est en Rupture ou contrôlé à la fin de son action (Monster_W3_Clock_03_Charge).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501209002",
@@ -49,10 +49,10 @@
    "groupe": "Passifs et phases",
    "titre": "Erreur d'identification des cibles",
    "jeu": "« Erreur d'identification des cibles » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Lorsque cette unité est dans l'état Force améliorée, elle agit immédiatement après avoir été attaquée. A de faibles chances d'infliger des DGT physiques à une cible ennemie aléatoire adjacente à cette unité et accorde du Panache aux alliés. Sinon, utilise Mouline-visage sur une cible alliée aléatoire. Si les DGT subis lors de cette attaque sont des comidégâts, l'attaque cible toujours une cible ennemie. Cet effet ne peut se déclencher qu'une seule fois durant chaque activation de l'état Force améliorée. Paramètres du jeu : [0.5, 5, 0.25].",
-   "sim": "NON appliqué : « Lorsque cette unité est dans l'état Force améliorée, elle agit immédiatement après avoir été attaquée. » (effet conditionnel ou propre au boss : non interprété) ; « Sinon, utilise Mouline-visage sur une cible alliée aléatoire. » (effet non interprété (valeur ou portée ambiguë)) ; « Si les DGT subis lors de cette attaque sont des comidégâts, l'attaque cible toujours une cible ennemie. » (effet conditionnel ou propre au boss : non interprété) ; « Cet effet ne peut se déclencher qu'une seule fois durant chaque activation de l'état Force améliorée. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js CIVIL_SD : en Force améliorée, il agit dès qu'il est attaqué (hors contrôle et Rupture). À la première attaque reçue, 25 % de chances (toujours si elle inflige des comidégâts) de viser un voisin de son camp : DGT physiques de 50 % de ses PV max, 30 de robustesse et +5 Panache pour l'équipe ; sinon Mouline-visage (Monster_W3_Clock_03_Ability).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

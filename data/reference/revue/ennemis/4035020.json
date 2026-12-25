@@ -30,10 +30,10 @@
    "groupe": "Passifs et phases",
    "titre": "Chute de l'Érudition",
    "jeu": "« Chute de l'Érudition » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Applique l'état Appel du chaos à toutes les cibles, réduisant leurs PV max pouvant être restaurés et leur limite de points de compétence pouvant être récupérés. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Applique l'état Appel du chaos à toutes les cibles, réduisant leurs PV max pouvant être restaurés et leur limite de points de compétence pouvant être récupérés. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Décor du combat : aucun PV à vider, aucune action (IA vide). Son Appel du chaos est joué avec la Haine amphoréenne (ennemis-propres.js, ferChaos).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

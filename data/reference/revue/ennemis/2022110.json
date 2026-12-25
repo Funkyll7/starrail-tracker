@@ -48,10 +48,10 @@
    "groupe": "Passifs et phases",
    "titre": "Folie",
    "jeu": "« Folie » (SkillP01, phase 1, recharge 1, délai initial 1) — Entre en état de Folie en début de combat. Dans cet état, utilise Sectionnement de trancheuse du mal. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre en état de Folie en début de combat. » (effet non interprété (valeur ou portée ambiguë)) ; « Dans cet état, utilise Sectionnement de trancheuse du mal. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Entrée en Folie : le modificateur du jeu (SkillP01_ComboAttack) ne porte aucun effet, il marque seulement l'état ; Sectionnement est choisi par l'IA.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

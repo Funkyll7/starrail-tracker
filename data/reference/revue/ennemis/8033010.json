@@ -76,20 +76,20 @@
    "groupe": "Coups",
    "titre": "Esprit d'équipe",
    "jeu": "« Esprit d'équipe » (Skill05, phase 1, recharge 1, délai initial 1) — Invoque un Agent de terrain ou un Agent de sécurité, et accorde 1 point de performance à tous les Agents de terrain et Agents de sécurité. Paramètres du jeu : [1, 0.5].",
-   "sim": "« Invoque un Agent de terrain ou un Agent de sécurité, et accorde 1 point de performance à tous les Agents de terrain et Agents de sécurité. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Esprit d'équipe, jouée quand il reste 3 autres ennemis ou moins : invoque un Agent de sécurité (délai 50 %), un Agent de terrain (délai 100 %) et un troisième agent tiré à pile ou face, dans la limite de 5 ennemis sur le terrain ; puis donne 1 point de performance (DGT +50 %) à chaque agent qui n'en a pas.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-803301007",
    "groupe": "Passifs et phases",
    "titre": "Amélioration des performances",
    "jeu": "« Amélioration des performances » (PassiveSkillInitiate, phase 1, recharge 1, délai initial 1) — Reçoit 1 point de performance après chaque attaque. L'assaillant peut voler des points de performance à cette unité lorsqu'il lui inflige une Rupture de faiblesse ou un coup fatal. Paramètres du jeu : [0.5].",
-   "sim": "NON appliqué : « L'assaillant peut voler des points de performance à cette unité lorsqu'il lui inflige une Rupture de faiblesse ou un coup fatal. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Même pièce que les agents, 3 au plus : bonus de 50 % par pièce, prise par l'assaillant à la Rupture ou au coup fatal.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W5_Painter_00_AI.json.",
-   "sim": "Cet ennemi est modélisé à la main dans data/modes/boss.json (champs : simule, mecanique, aRelever, ia, peinture, rancune) ; l'IA lue dans le jeu ne le pilote pas.",
-   "statut": "approche",
-   "note": "Modélisation manuelle : voir boss.json et les fiches des boss de modes pour le détail.",
-   "source": "data/modes/boss.json"
+   "sim": "Le moteur fait tourner ce fichier (ia-ennemi.js) : phase 1, Estampe de cendres écarlates puis Estampe sanglante infernale, puis Peinture et Estampe ; phase 2, Paysage magistral seul dans son tour quand AIFlag vaut 4, puis le cycle Peinture, Estampe, encre sublime.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501403001",
@@ -60,10 +60,10 @@
    "groupe": "Coups",
    "titre": "Peinture d'horreurs oniriques",
    "jeu": "« Peinture d'horreurs oniriques » (Skill05, phases 1/2, recharge 1, délai initial 1) — Invoque Rejeton du théophage et applique Royaume supra-humain à toutes les invocations, puis permet aux invocations avec au moins 2 cumuls de Royaume supra-humain d'agir immédiatement. Paramètres du jeu : [0, 0.5, 0.01, 0.05, 1, 0.1].",
-   "sim": "« Invoque Rejeton du théophage et applique Royaume supra-humain à toutes les invocations, puis permet aux invocations avec au moins 2 cumuls de Royaume supra-humain d'agir immédiatement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "battle.js, peinture : au plus 2 Rejetons, un à droite (agit aussitôt) et un à gauche (à 50 % de sa jauge) ; +1 Royaume supra-humain à tous, et ceux qui en ont 2 ou plus passent à 0 AV pour jouer un vrai tour. À leur mort, Murata perd la part prévue de ses propres PV max et l'équipe gagne 1 PC. Ces Rejetons ne lancent que Rite de la dévoration (OverrideAISkillSequence).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501403006",
@@ -80,10 +80,10 @@
    "groupe": "Passifs et phases",
    "titre": "Rancune éternelle",
    "jeu": "« Rancune éternelle » (SkillP01, phases 1/2, recharge 1, délai initial 1) — Certaines capacités de cette unité appliquent Rancune enflammée aux personnages cibles attaqués. Paramètres du jeu : [0.7, 0.3, 0.33, 2, 0.3].",
-   "sim": "« Certaines capacités de cette unité appliquent Rancune enflammée aux personnages cibles attaqués. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "battle.js, malusDebutTour : 200 % de l'ATQ de Murata en feu au début du tour, puis Extinction des feux (1 PC) : 33 %, 66,5 %, puis 100 % de réussite, 30 % des PV max perdus à chaque échec et rendus au succès, essais répétés dans le même tour tant qu'il reste des PC (règle de l'auto-combat) ; sans PC, Résilience des flammes : tour passé, DGT subis −70 % pendant 1 tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

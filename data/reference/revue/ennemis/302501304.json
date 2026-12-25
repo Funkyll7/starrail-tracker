@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W3_Sunday_00_IF_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : UseSkill01 (score 0.4) — (AIFlag == 1 OU AIFlag == 7) : utilise « Grazioso » || UseSkill02 (score 0.4) — (AIFlag == 5 OU AIFlag == 11) : utilise « Maestoso » || UseSkill03 (score 0.4) — (AIFlag == 6 OU AIFlag == 12) : utilise « Vaneggiando » || UseSkill04 (score 0.4) — (AIFlag == 2) : utilise « Variation » || UseSkill05 (score 0.4) — (AIFlag == 3) : si Skill05AssistNumber >= 1 : utilise « Danse dans les rêves » sinon utilise « Danse dans les rêves » || UseSkill042 (score 0.4) — (AIFlag == 8) : utilise « Mélisme » || UseSkill06 (score 0.4) — (AIFlag == 9) : si Skill05AssistNumber >= 1 : utilise « Chant sous la pluie » sinon utilise « Danse dans les rêves » || UseSkill07 (score 0.4) — (AIFlag == 4 OU AIFlag == 10) : utilise « Portée sonore » || UseSkill09 (score 0.5) — (W3_Sunday_00_TimePause_ActionCounter >= 1 OU NON (modificateur « MMonster_W3_Sunday_00_Skill08_TheWorld_V4 » présent (Caster))) : utilise « Au commencement était la parole » || UseSkill10 (score 0.6) — W3_Sunday_00_TimePause_ActionCounter <= 0 ET modificateur « MMonster_W3_Sunday_00_IF_Skill08_TheWorld_V4 » présent (Caster) : utilise « Au commencement était l'action »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W3_Sunday_00_IF_AI.json"
+   "sim": "Ordre du fichier d'IA du jeu : phase 1 en 12 actions, phase 2 en charge continue. Après une Rupture en phase 1, il reprend à la première ou à la septième action.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302501301",
@@ -78,30 +78,30 @@
    "groupe": "Coups",
    "titre": "Danse dans les rêves",
    "jeu": "« Danse dans les rêves » (Skill05, phase 1, recharge 1, délai initial 1) — Tous les Échos des rêves passés capables d'agir infligent des DGT imaginaires à un allié désigné. Si aucun Écho des rêves passés ne peut agir, la capacité échoue et la robustesse est considérablement réduite. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [2, 240] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | NON appliqué : « Si aucun Écho des rêves passés ne peut agir, la capacité échoue et la robustesse est considérablement réduite. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ATQ × 2 sur une cible par Écho en état d'agir.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302501307",
    "groupe": "Coups",
    "titre": "Danse dans les rêves",
    "jeu": "« Danse dans les rêves » (Skill052, recharge 1, délai initial 1) — Tous les Échos des rêves passés capables d'agir infligent des DGT imaginaires à un allié désigné. Si aucun Écho des rêves passés ne peut agir, la capacité échoue et la robustesse est considérablement réduite. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Si aucun Écho des rêves passés ne peut agir, la capacité échoue et la robustesse est considérablement réduite. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Sans Écho en état d'agir, l'attaque échoue et lui coûte 240 de robustesse.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302501308",
    "groupe": "Coups",
    "titre": "Chant sous la pluie",
    "jeu": "« Chant sous la pluie » (Skill06, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires à tous les alliés. Tous les Échos des rêves passés infligent également des DGT imaginaires à tous les alliés. Si aucun Écho des rêves passés ne peut agir, la capacité échoue et la robustesse est considérablement réduite. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [3.5, 3, 0.5, 240] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 3,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | NON appliqué : « Si aucun Écho des rêves passés ne peut agir, la capacité échoue et la robustesse est considérablement réduite. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ATQ × 3,5 à toute l'équipe, plus ATQ × 0,5 par Écho en état d'agir. Au premier chant, personne ne peut tomber à terre.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302501309",
@@ -128,40 +128,40 @@
    "groupe": "Passifs et phases",
    "titre": "Au commencement était la parole",
    "jeu": "« Au commencement était la parole » (Skill09, phase 2, recharge 1, délai initial 1) — Entre en état de charge. Dans 7 tours, utilise « Au commencement était l'action ». Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « Dans 7 tours, utilise « Au commencement était l'action ». » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Phase 2 : compte 7 tours de charge. Chaque tour arrive aussitôt après l'action d'un allié ; la Rupture n'interrompt pas le compte.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302501312",
    "groupe": "Coups",
    "titre": "Au commencement était l'action",
    "jeu": "« Au commencement était l'action » (Skill10, phase 2, recharge 1, délai initial 1) — Inflige des DGT imaginaires massifs à toutes les cibles. Cette application de DGT ignore la DÉF des cibles. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [4] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | NON appliqué : « Cette application de DGT ignore la DÉF des cibles. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ATQ × 4 à toute l'équipe, sans tenir compte de la DÉF. La charge recommence ensuite.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302501313",
    "groupe": "Passifs et phases",
    "titre": "Projection de résonance",
    "jeu": "« Projection de résonance » (SkillP01, phase 2, recharge 1, délai initial 1) — Lorsque le Chef d'orchestre cacophonique est dans l'état « Au commencement était la force », il agit immédiatement après chacune des actions des cibles alliées, devient immunisé contre les effets de retard d'action infligés par les cibles alliées, et le compte à rebours de « Au commencement était l'action » n'est pas interrompu lorsque cette unité subit une Rupture de faiblesse. Paramètres du jeu : [10, 10, 1].",
-   "sim": "NON appliqué : « Lorsque le Chef d'orchestre cacophonique est dans l'état « Au commencement était la force », il agit immédiatement après chacune des actions des cibles alliées, devient immunisé contre les effets de retard d'action infligés par les cibles alliées, et le compte à rebours de « Au commencement était l'action » n'est pas interrompu lorsque cette unité subit une Rupture de faiblesse. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "En charge, il agit après chaque action d'un allié. Un Écho brisé lui retire 120 de robustesse.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302501314",
    "groupe": "Coups",
    "titre": "Éveil du grand rêve",
    "jeu": "« Éveil du grand rêve » (SkillP02, phases 1/2, recharge 1, délai initial 1) — Le Chef d'orchestre cacophonique invoque 4 Échos des rêves passés. Tous les DGT que subissent les Échos des rêves passés sont transférés au Chef d'orchestre cacophonique. D'autre part, tous les Échos des rêves passés qui subissent actuellement une Rupture de faiblesse récupèrent de la robustesse après chaque tour de cette unité. À chaque couche de robustesse de cette unité épuisée, applique Marche dans la lumière aux cibles. Paramètres du jeu : [1.5, 0.25, 0].",
-   "sim": "« Le Chef d'orchestre cacophonique invoque 4 Échos des rêves passés. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « D'autre part, tous les Échos des rêves passés qui subissent actuellement une Rupture de faiblesse récupèrent de la robustesse après chaque tour de cette unité. » (effet non interprété (valeur ou portée ambiguë)) ; « À chaque couche de robustesse de cette unité épuisée, applique Marche dans la lumière aux cibles. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "4 Échos aux PV partagés. Chaque barre de robustesse vidée donne un bouclier commun à l'équipe : ATQ de base × 1,5, puis de moins en moins à mesure qu'il grossit. En phase 2, les Échos brisés se relèvent à la fin de chacun de ses tours.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302501315",

@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W3_Figure_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : UseSkill01 (score 1) — NON (modificateur « MMonster_W3_DollElite_Commnon_TheChosenOne » présent (Caster)) ET AIFlag == 1 : utilise « Ténèbres infinies » || UseSkill01 (score 1) — NON (modificateur « MMonster_W3_DollElite_Commnon_TheChosenOne » présent (Caster)) ET AIFlag == 2 : utilise « Ténèbres infinies » || UseSkill01 (score 1) — NON (modificateur « MMonster_W3_DollElite_Commnon_TheChosenOne » présent (Caster)) ET AIFlag == 3 : utilise « Nuit sacrée » || UseSkill01 (score 1) — NON (modificateur « MMonster_W3_DollElite_Commnon_TheChosenOne » présent (Caster)) ET AIFlag == 4 : utilise « Douce tranquillité céleste » || UseSkill01 (score 1) — modificateur « MMonster_W3_DollElite_Commnon_TheChosenOne » présent (Caster) ET AIFlag == 1 : utilise « Lumière radieuse » || UseSkill01 (score 1) — modificateur « MMonster_W3_DollElite_Commnon_TheChosenOne » présent (Caster) ET AIFlag == 2 : si modificateur « OneMore » présent (Caster) : utilise « Lumière radieuse » sinon utilise « Ténèbres infinies » || UseSkill01 (score 1) — modificateur « MMonster_W3_DollElite_Commnon_TheChosenOne » présent (Caster) ET AIFlag == 3 : utilise « Grâce rédemptrice » || UseSkill01 (score 1) — modificateur « MMonster_W3_DollElite_Commnon_TheChosenOne » présent (Caster) ET AIFlag == 4 : si modificateur « OneMore » présent (Caster) : utilise « Grâce rédemptrice » sinon utilise « Nuit sacrée » || UseSkill01 (score 1) — modificateur « MMonster_W3_DollElite_Commnon_TheChosenOne » présent (Caster) ET AIFlag == 5 : utilise « Douce tranquillité céleste » || UseSkill01 (score 1) — modificateur « MMonster_W3_DollElite_Commnon_TheChosenOne » présent (Caster) ET AIFlag == 6 : si modificateur « OneMore » présent (Caster) : utilise « Ténèbres infinies » sinon utilise « Grâce rédemptrice »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W3_Figure_00_AI.json"
+   "sim": "IA du jeu suivie (Monster_W3_Figure_00_AI.json) : Skill02, Skill02, Skill04, Skill05 ; suite propre au Juge quand la Représentation est là. La Rupture ramène au début de la suite.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300304101",

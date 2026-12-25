@@ -48,11 +48,11 @@ from hash import h as HACHE
 
 class Env:
     """Variables visibles : celles du personnage (ReadInfo) et celles passées au modificateur."""
-    def __init__(s, dyn, comp, id=0): s.dyn, s.comp, s.loc, s.id, s.param_, s.reparti, s.conds = dyn, comp, {}, id, None, False, (); s.vars, s.mods = set(), set()
+    def __init__(s, dyn, comp, id=0): s.dyn, s.comp, s.loc, s.id, s.param_, s.reparti, s.conds, s.nc = dyn, comp, {}, id, None, False, (), 0; s.vars, s.mods = set(), set()
     def param(s, k, i):
         p = s.comp.get(k, {}).get("params", []); return p[i] if i < len(p) else 0
     def avec(s, d):
-        e = Env(s.dyn, s.comp, s.id); e.loc = {**s.loc, **d}; e.vars, e.mods = s.vars, s.mods; e.param_ = s.param_; e.reparti = s.reparti; e.conds = s.conds; return e
+        e = Env(s.dyn, s.comp, s.id); e.loc = {**s.loc, **d}; e.vars, e.mods = s.vars, s.mods; e.param_ = s.param_; e.reparti = s.reparti; e.conds = s.conds; e.nc = s.nc; return e
     def var(s, x):
         x = str(x)
         if x in s.loc: return s.loc[x]
@@ -144,6 +144,11 @@ NON_LUES = {"LoseHPByRatio", "LoseHP", "SetHP", "ModifyShield", "ModifyShieldMax
 DECOR = {"PBEMMHIOJBO", "EONGCCMIMIJ", "EPJLDNFONEE", "BENHFIGIMGL", "FFHMNHPIJNH", "OPBLGCPAKKI", "LHOKPKHEBIK", "CLMMOEFOCNP", "MBFDBNPKBBM", "FKNPFPOFKPI", "ACNFHAKPMIK",
          "MHJOIIOMENF", "GIFBHKAGPEG", "MOPOKJECALI", "EOCFKGFAPHJ", "OCGIILEOOKF", "BMLOBBDPFCO"}
 CHOIX = {"SwitchCaseByDynamicValue", "SwitchCase", "RandomConfig"} # une seule branche est jouée
+def coups_par_cible(l):
+    """[coups sur la cible principale, coups sur un voisin ou sur chaque cible d'une attaque de zone], coups sous condition exclus (OnAfterBeingHit)."""
+    pr = sum(1 for x in l if not x[4] and str(x[0]).split(".")[0] in ("AbilityTargetEntity", "AllEnemy", "AllLightTeam", "AbilityTargetList", "AbilityTargetEntityList"))
+    au = sum(1 for x in l if not x[4] and str(x[0]).split(".")[0] in ("AbilityTargetAdjoinEntity", "AllEnemy", "AllLightTeam", "AbilityTargetList", "AbilityTargetEntityList"))
+    return [max(1, pr), max(1, au)]
 def entiers():
     """HitSplitRatio découpe UN coup ; quand l'animation répète la frappe (total lu < 1), le coup entier est joué."""
     s = {}
@@ -273,6 +278,10 @@ def marche(o, env, cs, sortie, cible=None, vus=frozenset(), meta=None):
         pousse(op="perte", sur="Caster", pct=expr(o["Ratio"], env), base=o.get("RatioType"), plancher=expr(o.get("Floor"), env)); return
     if n == "ModifyCurrentSkillDelayCost" and expr(o.get("NormalizedValue"), env) is not None:
         pousse(op="action", sur="Caster", v=expr(o["NormalizedValue"], env), fixe=True if o.get("ModifyFunction") == "Set" else None); return
+    if n == "FireWaveProjectile" and not isinstance(o.get("_vu"), bool): # PerProjectileDamage : une fois par projectile (Bombardement efficace : 12 × 20 %)
+        i = len(DGT); marche({**o, "_vu": True}, env, cs, sortie, cible, vus, meta)
+        k = expr(o.get("Count"), env) or o.get("Count") or 1
+        DGT.extend(DGT[i:] * (int(k) - 1)); return
     if re.match(r"(Condition)?Loop", n or "") and not (isinstance(o.get("_vu"), bool)):
         i = len(DGT); marche({**o, "_vu": True}, env, cs, sortie, cible, vus, meta)
         k = expr(o.get("MaxLoopCount"), env) if n.startswith("LoopExecute") else None
@@ -300,6 +309,7 @@ def marche(o, env, cs, sortie, cible=None, vus=frozenset(), meta=None):
             e2.loc.setdefault(str(HACHE("_Layer")), 1); e2.loc.setdefault(str(HACHE("ModifierLayers")), 1); e2.loc.setdefault(str(HACHE("MDF_Layer")), 1)
             mt = {"mod": m, "tours": tours, "debut": True if tours and d.get("LifeStepMoment") == "ModifierPhase1End" else None, "chance": expr(o.get("Chance"), env), "max": mx if mx and mx > 1 else None,
                   "drap": ",".join(x for x in d.get("BehaviorFlagList") or [] if str(x).startswith(("STAT_", "Disable"))) or None}
+            e2.nc = len(cs) # les conditions de la pose valent pour tout le modificateur
             avant = len(sortie)
             for cb in d.get("_CallbackList") or []:
                 if cb.get("Event") in ("OnCreate", "OnStack", "OnStart"): marche(cb.get("CallbackConfig"), e2, cs, sortie, ou(), vus | {m}, mt)
@@ -312,8 +322,10 @@ def marche(o, env, cs, sortie, cible=None, vus=frozenset(), meta=None):
         a = o.get("AttackProperty") or {}; sp = expr(a.get("HitSplitRatio"), env); al = alias(o)
         DGT.append((env.param_ if al == "ParamEntity" and env.param_ else al, expr(a.get("DamagePercentage"), env), 1 if sp is None else sp,
                     bool(a.get("FormulaType") or a.get("FinalFormulaType") or a.get("DamageValue")), bool(cs) or bool(vus), None if vus else env.conds))
+    if n == "SetDynamicValueByModifierValue" and o.get("ValueType") == "Layer" and nom(o.get("DynamicKey")):
+        env.loc[str(HACHE(nom(o["DynamicKey"])))] = expr(o.get("Multiplier"), env) or 1 # un cumul = une couche
     if n == "SetDynamicValue" and nom(o.get("DynamicKey")):
-        v = None if cs and not env.reparti else expr(o.get("Value"), env) # sous condition : valeur inconnue (« répartis » : le moteur divise lui-même)
+        v = None if len(cs) > env.nc and not env.reparti else expr(o.get("Value"), env) # sous condition : valeur inconnue (« répartis » : le moteur divise lui-même)
         if v is not None or cs: env.loc[str(HACHE(nom(o["DynamicKey"])))] = v
     if n == "StackProperty":
         k, v = stat(o, env, meta)
@@ -378,7 +390,8 @@ def garde(l, vise):
         if x["op"] in ("etat", "invoque") or "GridFight" in str(x.get("sur")): continue
         if re.search("STAT_(CTRL|DOT|Confine|Entangle)", x.get("drap") or "") and not x.get("prop", "").endswith("ResistanceDelta"): continue
         y = {k: v for k, v in x.items() if k != "drap"}
-        if str(y.get("sur")).startswith("AbilityTarget") and AMI.search(vise or ""): y["sur"] = y["sur"].replace("AbilityTarget", "Allie")
+        if y.get("sur") == "AbilityTargetEntity" and vise == "Caster": y["sur"] = "Caster" # capacité lancée sur soi
+        elif str(y.get("sur")).startswith("AbilityTarget") and AMI.search(vise or ""): y["sur"] = y["sur"].replace("AbilityTarget", "Allie")
         if y not in r: r.append(y)
     return r
 NOM_RES = {"Physical": "physique", "Fire": "feu", "Ice": "glace", "Thunder": "foudre", "Wind": "vent", "Quantum": "quantique", "Imaginary": "imaginaire"}
@@ -473,6 +486,8 @@ if __name__ == "__main__":
                 cap.setdefault("avant", {"cible": cap["cible"]}); cap["cible"] = "aleatoire"; cap["cumul"] = True; cap["dgtLu"] = "ok"
             if cap.get("corr"): AUTRES.discard("MMonster_AML_Minion02_01_RallyHP_Controller_V2") # Corrosion : champ « corr »
             DGTS[str(cap["id"])] = [list(x[:5]) for x in DGT]
+            cap.pop("nh", None); nh = coups_par_cible(DGT)
+            if nh != [1, 1]: cap["nh"] = nh # coups par cible
             if str(cap["id"]) in MAIN: LUES[str(cap["id"])] = {"effets": branche_res(garde(l, vise), cap.get("texte") or ""), "etats": sorted({x["mod"] for x in l if x["op"] == "etat" and x.get("mod")}), "autres": sorted(AUTRES), "dgtLu": compare(cap), "dgt": [str(x) for x in DGT]}
             if str(cap["id"]) not in MAIN and AUTRES: cap["autres"] = sorted(AUTRES)
     if "--comparer" in sys.argv: json.dump(DGTS, open(os.path.join(CACHE, "dgts.json"), "w"), ensure_ascii=False)

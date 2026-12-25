@@ -168,10 +168,9 @@
       "groupe": "Traces",
       "titre": "A2 — Surcharge cinétique",
       "jeu": "La compétence dissipe 1 bonus de la cible.",
-      "sim": "Non codé : les états du boss ne sont pas des bonus dissipables (TRACES_SANS_EFFET.luka).",
-      "statut": "absent",
-      "note": "Les bonus des ennemis ne sont pas classés dissipables ou non dans le moteur (partie ennemis).",
-      "source": "texte du jeu"
+      "sim": "La compétence retire 1 bonus dissipable de la cible, le plus récent d'abord, avant les DGT.",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar et ExcelOutput/MonsterStatusConfig.json"
     },
     {
       "cle": "a4",

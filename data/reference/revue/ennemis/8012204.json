@@ -40,10 +40,10 @@
    "groupe": "Passifs et phases",
    "titre": "Non destruction",
    "jeu": "« Non destruction » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Après avoir reçu un coup fatal, l'équipe régénère de l'énergie. D'autre part, inflige un montant de DGT fixe à la Provocatrice rusée et augmente le niveau de bonus de l'Abondance des cibles. Le bonus de l'Abondance augmente les DGT infligés par les personnages. Paramètres du jeu : [0.04, 165, 10].",
-   "sim": "NON appliqué : « Après avoir reçu un coup fatal, l'équipe régénère de l'énergie. » (effet conditionnel ou propre au boss : non interprété) ; « Le bonus de l'Abondance augmente les DGT infligés par les personnages. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, HUANLONG : HL_LOTUS : à sa mort, +10 énergie à toute l'équipe, la Provocatrice perd 4 % de ses PV max (3,3 % en phase 2) et 55 de robustesse (45 en phase 2), sa Protection de robustesse tombe et le bonus de l'Abondance monte d'un niveau (+20 % de DGT, 8 niveaux) si celui de la Destruction n'est pas actif.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-801220403",

@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W3_Aventurine_00_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : UseSkill01 (score 0.4) — (AIFlag == 1 OU AIFlag == 6) : utilise « Mise importante » || UseSkill03 (score 0.4) — (AIFlag == 3) : utilise « Réduction des profits » || UseSkill02 (score 0.4) — (AIFlag == 2) : utilise « Diversification des investissements » || UseSkill11 (score 0.4) — (AIFlag == 4) : si (nombre d'unités (CasterSummonedMinions) <= 1 OU NON (modificateur « MMonster_W3_Aventurine_00_IF_Defence_Protect » présent (Caster))) : utilise « Mise importante » sinon utilise « Mises au flop » || UseSkill13 (score 0.4) — (AIFlag == 5) : si modificateur « MMonster_W3_Aventurine_00_IF_Skill11_BonusController » présent (Caster) : utilise « Pari osé » sinon utilise « Mise importante » || UseSkill01 (score 0.4) — (AIFlag == 1 OU AIFlag == 6) : utilise « Mise importante » || UseSkill03 (score 0.4) — (AIFlag == 3) : utilise « Réduction des profits » || UseSkill02 (score 0.4) — (AIFlag == 2) : utilise « Diversification des investissements » || UseSkill12 (score 0.4) — (AIFlag == 4) : si modificateur « OneMore » présent (Caster) : utilise « Réduction des profits » sinon si (nombre d'unités (CasterSummonedMinions) <= 2 OU NON (modificateur « MMonster_W3_Aventurine_00_IF_Defence_Protect » présent (Caster))) : utilise « Mise importante » sinon utilise « Tapis » || UseSkill14 (score 0.4) — (AIFlag == 5) : si modificateur « MMonster_W3_Aventurine_00_IF_Skill12_BonusController » présent (Caster) : utilise « Voué à l'échec » sinon utilise « Mise importante »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W3_Aventurine_00_AI_IF.json"
+   "sim": "Le moteur fait tourner ce fichier (ia-ennemi.js), deux actions par tour, avec l'état réel : nombre de « Tout ou rien » présents, protection du boss, activation en cours. En Rupture, l'attaque interrompue est reprise (RemoveOnemore).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-803401201",
@@ -78,10 +78,10 @@
    "groupe": "Coups",
    "titre": "Fin de la partie",
    "jeu": "« Fin de la partie » (Skill06, recharge 1, délai initial 1) — Inflige des DGT imaginaires à la cible qui a perdu le pari, avec de fortes chances de lui appliquer Emprisonnement. Élément : imaginaire. Cible : —. Paramètres du jeu : [5.7, 1, 0.3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 5,7, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | « Inflige des DGT imaginaires à la cible qui a perdu le pari, avec de fortes chances de lui appliquer Emprisonnement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée, dans le jeu comme ici : son IA ne la choisit pas et aucune autre de ses capacités ne la déclenche.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-803401207",
@@ -118,40 +118,40 @@
    "groupe": "Coups",
    "titre": "Mises au flop",
    "jeu": "« Mises au flop » (Skill11, phase 1, recharge 1, délai initial 1) — Active deux « Tout ou rien », verrouille une cible unique et utilise Pari osé sur la cible verrouillée au tour suivant. Battez toutes les unités « Tout ou rien » activées pour empêcher l'utilisation de Pari osé et activer l'ultime d'une cible unique. Paramètres du jeu : [].",
-   "sim": "« Active deux « Tout ou rien », verrouille une cible unique et utilise Pari osé sur la cible verrouillée au tour suivant. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, AVENTURINE_IF : active les deux « Tout ou rien » aux points les plus bas (égalités au hasard) et verrouille une cible. Si tous les activés sont vaincus avant son action suivante, la jauge d'ultime d'un allié tiré au hasard est remplie et Pari osé n'a pas lieu.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-803401211",
    "groupe": "Coups",
    "titre": "Tapis",
    "jeu": "« Tapis » (Skill12, phase 2, recharge 1, délai initial 1) — Active toutes les unités « Tout ou rien », et utilise Voué à l'échec lors de la prochaine action. Éliminez toutes les unités « Tout ou rien » activées pour empêcher l'utilisation de Voué à l'échec et activer tous les ultimes des cibles. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Active toutes les unités « Tout ou rien », et utilise Voué à l'échec lors de la prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, AVENTURINE_IF : active tous les « Tout ou rien » présents. S'ils sont tous vaincus avant son action suivante, les jauges d'ultime de toute l'équipe sont remplies et Voué à l'échec n'a pas lieu.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-803401212",
    "groupe": "Coups",
    "titre": "Pari osé",
    "jeu": "« Pari osé » (Skill13, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires à une cible unique verrouillée avec de fortes chances d'infliger Emprisonnement. Élément : imaginaire. Cible : une cible. Paramètres du jeu : [3, 0.5, 0.2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 3, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | « Inflige des DGT imaginaires à une cible unique verrouillée avec de fortes chances d'infliger Emprisonnement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, AVENTURINE_IF : 300 % de l'ATQ par « Tout ou rien » activé encore présent, à la cible verrouillée, puis Emprisonnement (chance de base 50 % par activé, action retardée de 20 %, 1 tour).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-803401213",
    "groupe": "Coups",
    "titre": "Voué à l'échec",
    "jeu": "« Voué à l'échec » (Skill14, phase 2, recharge 1, délai initial 1) — Inflige des DGT imaginaires à toutes les cibles avec de fortes chances d'infliger Emprisonnement. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [1.5, 0.25, 0.2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 1,5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | « Inflige des DGT imaginaires à toutes les cibles avec de fortes chances d'infliger Emprisonnement. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, AVENTURINE_IF : 150 % de l'ATQ par « Tout ou rien » activé encore présent, à toutes les cibles, puis Emprisonnement (chance de base 25 % par activé, action retardée de 20 %, 1 tour).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-803401214",
@@ -208,30 +208,30 @@
    "groupe": "Coups",
    "titre": "Points",
    "jeu": "« Points » (SkillP02, phases 1/2, recharge 1, délai initial 1) — Au cours du combat, toutes les unités gagnent des points qui se réinitialisent entre chaque phase. Lorsque les points des cibles sont inférieurs à ceux des unités alliées, les DGT subis par les unités alliées sont considérablement réduits, et accorde Protection de robustesse. Lorsque les points des cibles sont supérieurs ou égaux à ceux des unités alliées, les DGT subis par les unités alliées sont augmentés. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Lorsque les points des cibles sont inférieurs à ceux des unités alliées, les DGT subis par les unités alliées sont considérablement réduits, et accorde Protection de robustesse. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque les points des cibles sont supérieurs ou égaux à ceux des unités alliées, les DGT subis par les unités alliées sont augmentés. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Tout est joué (ennemis-propres.js, AVENTURINE_IF) : points des deux camps, DGT subis réduits et robustesse protégée quand l'équipe est devant ou derrière, remise à zéro à chaque phase. Seule limite : le nombre de points de départ de la phase 1 manque dans les fichiers (pris à 9).",
+   "statut": "approche",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-803401220",
    "groupe": "Passifs et phases",
    "titre": "Suivi",
    "jeu": "« Suivi » (SkillP03, phase 1, recharge 1, délai initial 1) — En début de phase ou lorsqu'une invocation est vaincue, invoque jusqu'à #1[i] « Tout ou rien ». Paramètres du jeu : [6].",
-   "sim": "« En début de phase ou lorsqu'une invocation est vaincue, invoque jusqu'à #1[i] « Tout ou rien ». » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, AVENTURINE_IF : deux « Tout ou rien » au départ, puis un nouveau à chaque défaite, 6 en tout. Points, dans l'ordre : 7, 12, 5, 34, 18, 4. Réduction des profits est jouée avant la mise.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-803401221",
    "groupe": "Passifs et phases",
    "titre": "Pari aveugle",
    "jeu": "« Pari aveugle » (SkillP04, phase 2, recharge 1, délai initial 1) — En début de phase ou lorsqu'une invocation est vaincue, invoque jusqu'à #1[i] « Tout ou rien » ou « Tout ou rien : Bon augure ». Paramètres du jeu : [11].",
-   "sim": "« En début de phase ou lorsqu'une invocation est vaincue, invoque jusqu'à #1[i] « Tout ou rien » ou « Tout ou rien : Bon augure ». » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, AVENTURINE_IF : quatre « Tout ou rien » au départ, puis un nouveau à chaque défaite. Points, dans l'ordre : 5, 10, 30, 75, 8, 22, 8, 25, 12 ; après quatre remplacements, un « Bon augure » qui double les points de l'équipe. Réduction des profits est jouée avant la mise.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-803401222",

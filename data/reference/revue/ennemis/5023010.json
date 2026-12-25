@@ -39,29 +39,30 @@
    "groupe": "Coups",
    "titre": "Sourire joyeux",
    "jeu": "« Sourire joyeux » — Inflige plusieurs fois de suite des DGT de vent à des cibles uniques aléatoires, et chaque coup a une chance d'appliquer Béatitude suprême à la cible attaquée. Lorsque cette capacité est utilisée, si le champ de bataille compte d'autres Ascendantes de la joie, elles utilisent également cette capacité simultanément. Élément : vent. Cible (donnée du jeu) : aleatoire. Paramètres du jeu : [3, 0,5, 0,35, 0,7] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 5.",
-   "sim": "Jouée dans le cycle simulé (position 2/4). 1 frappe(s) sur des cibles tirées au hasard : ATQ de l'ennemi × 3 chacune ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (vent) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 5",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « et chaque coup a une chance d'appliquer Béatitude suprême à la cible attaquée » | « Lorsque cette capacité est utilisée, si le champ de bataille compte d'autres Ascendantes de la joie, elles utilisent également cette capacité simultanément » ; nombre de frappes lu dans le paramètre 2 (0,5) arrondi : peu fiable"
+   "sim": "ennemis-propres.js, ASCENDANTE : 4 frappes de 300 % de l'ATQ au hasard, de préférence sur une cible sans Béatitude suprême et jamais la même deux fois de suite ; chaque frappe pose Béatitude suprême (50 % de chance, sans RÉS aux effets). Chaque autre Ascendante libre (ni contrôlée, ni en Rupture) ajoute, à chaque frappe, une frappe de 35 % (DGT, énergie, chance) sur une autre cible.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-502301003",
    "groupe": "Coups",
    "titre": "Sourire épanoui",
    "jeu": "« Sourire épanoui » — Entre dans l'état Bourgeonnement. Lance Spirale euphorique sur toutes les cibles alliées lors de la prochaine action. Élément : vent. Cible (donnée du jeu) : tous. énergie donnée à l'allié touché : 0.",
-   "sim": "Ignorée : capacité sans multiplicateur de DGT ; effet non modélisé.",
-   "statut": "absent",
-   "source": "data/modes/capacites.json"
+   "sim": "Le moteur joue cette action sans effet, comme le jeu : elle occupe l'action et prépare Spirale euphorique, que l'IA du jeu choisit ensuite. Une Rupture avant l'attaque annule la charge (AIFlag 5 → 7).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-502301004",
    "groupe": "Coups",
    "titre": "Spirale euphorique",
    "jeu": "« Spirale euphorique » — Inflige des DGT à tous les alliés. Si une cible est affectée par Béatitude suprême, dissipe Béatitude suprême, retarde son action et réduit les points de compétence. Élément : vent. Cible (donnée du jeu) : tous. Paramètres du jeu : [5, 0,3, 1] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 3/4). Touche chaque allié en vie : ATQ de l'ennemi × 5 sur chacun ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (vent) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « Si une cible est affectée par Béatitude suprême, dissipe Béatitude suprême, retarde son action et réduit les points de compétence »"
+   "sim": "ennemis-propres.js, ASCENDANTE : 500 % de l'ATQ à toutes les cibles ; chaque cible sous Béatitude suprême la perd, fait perdre 1 point de compétence à l'équipe et voit son action retardée de 30 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-502301005",

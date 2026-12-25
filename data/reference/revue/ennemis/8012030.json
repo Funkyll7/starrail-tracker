@@ -39,10 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Barrière thermique",
    "jeu": "« Barrière thermique » (Skill02, phase 1, recharge 1, délai initial 1) — Dissipe l'effet Surchargé de cette unité. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Dissipe l'effet Surchargé de cette unité. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Tour sans attaque : retire Surchargé, l'IA rejoue alors Canon du néant (MMonster_AML_Minion04_00_Overheat). Le Détonateur posé par le Canon est joué : DGT additionnels de 75 % de son ATQ à chaque coup reçu, 4 attaques et 2 tours au plus.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

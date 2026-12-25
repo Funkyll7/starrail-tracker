@@ -70,10 +70,10 @@
    "groupe": "Passifs et phases",
    "titre": "Lamentation silencieuse",
    "jeu": "« Lamentation silencieuse » (Skill04, phase 1, recharge 1, délai initial 1) — Obtient de la Puissance de la calamité et entre dans l'état Lamentation silencieuse. Utilise Départ sans larmes lors de la prochaine action. Paramètres du jeu : [8, 0, 1.5]. Énergie donnée à l'allié touché : 15.",
-   "sim": "NON appliqué : « Obtient de la Puissance de la calamité et entre dans l'état Lamentation silencieuse. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Départ sans larmes lors de la prochaine action. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Gagne 8 cumuls de Puissance de la calamité, puis joue Départ sans larmes à 150 % d'une action de délai. Aucun Réceptacle invoqué en Fiction pure. La Rupture annule la charge et retire les cumuls.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-403401406",
@@ -100,30 +100,30 @@
    "groupe": "Passifs et phases",
    "titre": "Douleur de la séparation",
    "jeu": "« Douleur de la séparation » (PassiveSkill01, recharge 1, délai initial 1) — Lors de l'utilisation de Tempête de la mort ou de Destin déclinant, consomme des PV pour invoquer un Réceptacle d'anéantissement et convertit les PV consommés en Tourment enchaîné. Si le Réceptacle d'anéantissement invoqué par cette attaque est éliminé, inflige des DGT physiques supplémentaires à cette unité. Lorsque cette unité utilise à nouveau Tempête de la mort ou Destin déclinant, le Réceptacle d'anéantissement invoqué par cette capacité attaque en même temps que cette unité. Puis, cette unité absorbe le Réceptacle d'anéantissement, ce qui restaure les PV convertis en Tourment enchaîné et accorde de la Puissance de la calamité à cette unité. Paramètres du jeu : [100, 16].",
-   "sim": "« Lors de l'utilisation de Tempête de la mort ou de Destin déclinant, consomme des PV pour invoquer un Réceptacle d'anéantissement et convertit les PV consommés en Tourment enchaîné. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Si le Réceptacle d'anéantissement invoqué par cette attaque est éliminé, inflige des DGT physiques supplémentaires à cette unité. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque cette unité utilise à nouveau Tempête de la mort ou Destin déclinant, le Réceptacle d'anéantissement invoqué par cette capacité attaque en même temps que cette unité. » (effet conditionnel ou propre au boss : non interprété) ; « Puis, cette unité absorbe le Réceptacle d'anéantissement, ce qui restaure les PV convertis en Tourment enchaîné et accorde de la Puissance de la calamité à cette unité. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun effet en Fiction pure : le jeu n'y invoque aucun Réceptacle (condition du fichier), donc aucun PV n'est dépensé.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403401409",
    "groupe": "Passifs et phases",
    "titre": "Sacrifice perdu",
    "jeu": "« Sacrifice perdu » (PassiveSkill02, phase 1, recharge 1, délai initial 1) — Lorsque le nombre de cumuls de Puissance de la calamité n'est pas de 0, si un Réceptacle d'anéantissement subit un coup fatal, consomme immédiatement 1 cumul de Puissance de la calamité. Paramètres du jeu : [0.6, 0.8, 0.3, 1, 0.2].",
-   "sim": "NON appliqué : « Lorsque le nombre de cumuls de Puissance de la calamité n'est pas de 0, si un Réceptacle d'anéantissement subit un coup fatal, consomme immédiatement 1 cumul de Puissance de la calamité. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "En Fiction pure, chaque Réceptacle arrivé par les vagues retire 1 cumul de Puissance de la calamité quand il est éliminé, sans revenir.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403401410",
    "groupe": "Passifs et phases",
    "titre": "Irrévocabilité des adieux",
    "jeu": "« Irrévocabilité des adieux » (PassiveSkill03, recharge 1, délai initial 1) — Reçoit un certain nombre de cumuls de réduction de DGT, ce qui réduit les DGT subis par cette unité. Perd 1 cumul après la défaite d'1 Réceptacle d'anéantissement. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Reçoit un certain nombre de cumuls de réduction de DGT, ce qui réduit les DGT subis par cette unité. » (effet non interprété (valeur ou portée ambiguë)) ; « Perd 1 cumul après la défaite d'1 Réceptacle d'anéantissement. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun effet en Fiction pure : le jeu ne pose pas cette réduction de DGT (condition du fichier).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

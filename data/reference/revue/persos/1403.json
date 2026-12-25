@@ -243,10 +243,10 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Ultime 120. ATQ +20, compétence +30, ultime +5, ATQ de suivi +5.",
-      "sim": "ecost 120, départ 60 + 30 (trace). énergie de l'attaque ennemie reçue (SPHitBase). ATQ de suivi : +5.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : énergie de l'ATQ de suivi ajoutée ; énergie de départ à 50 % et +10 par coup reçu non vérifiés.",
-      "source": "AvatarSkillConfig SPBase"
+      "sim": "Départ à 50 % du maximum. ATQ normale +20, compétence +30, ultime +5 après avoir vidé la jauge ; énergie de chaque attaque ennemie reçue selon l'attaque ; +10 par ennemi éliminé. Suivi +5 ; trace +30 au départ.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Fiction pure) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
+      "maj": "2026-12-25"
     },
     {
       "cle": "vitesse",

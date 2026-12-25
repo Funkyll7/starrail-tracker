@@ -30,10 +30,10 @@
    "groupe": "Passifs et phases",
    "titre": "Pari",
    "jeu": "« Pari » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Après avoir été vaincue, les points de cette unité seront ajoutés aux cibles. D'autre part, réduit la robustesse du Parieur décadent, et lui fait perdre un certain montant de PV. Paramètres du jeu : [60, 0.03].",
-   "sim": "NON appliqué : « Après avoir été vaincue, les points de cette unité seront ajoutés aux cibles. » (effet conditionnel ou propre au boss : non interprété) ; « D'autre part, réduit la robustesse du Parieur décadent, et lui fait perdre un certain montant de PV. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js, AVT_DE : vaincu, il donne ses points à l'équipe, retire au Parieur décadent 60 de robustesse (valeur du jeu, même si elle est protégée) et 3 % de ses PV max (jamais sous 1 PV). Tant que l'équipe a moins de points que lui, il subit moins de DGT (−50 %, −95 % aux difficultés 3 et 4) et sa robustesse est protégée. Difficulté 4 : PV max +1 % par point.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-803203302",

@@ -37,57 +37,8 @@
   }
  },
  "Personnel bananacadémique de la Forêt des merveilles": {
-  "pvPartages": {
-   "v": true,
-   "source": "jeu : « partage ses PV avec tous les représentants bananacadémiques »"
-  },
-  "membres": {
-   "v": true,
-   "horsChamp": true,
-   "ordre": [
-    "Tisserêve",
-    "Bananassistant",
-    "Ôdiapason",
-    "Bananassistant",
-    "Fortune"
-   ],
-   "avance": {
-    "Ôdiapason": 0.6
-   },
-   "source": "wiki (page du boss, Arbitrage d'anomalie) : PV partagés avec 5 représentants de gauche à droite — Tisserêve, Bananassistant, Ôdiapason, Bananassistant, Fortune ; au début du combat, l'action de l'Ôdiapason est avancée de 60 %. Le Personnel lui-même n'est pas sur le terrain. Les PV du Personnel (1 396 631) = somme des PV des 5 représentants (837 979 + 4 × 139 663), cohérent avec les PV partagés."
-  },
-  "gala": {
-   "vit": null,
-   "retard": 0.15,
-   "source": "wiki : « End-of-Semester Dinner » a la même VIT de base que le Personnel (105,6) ; retardé de 15 % à chaque Rupture d'un représentant (impossible en Cavalier III, Inébranlable)."
-  },
-  "simule": "oui (valeurs du wiki, quelques hypothèses signalées)",
-  "aRelever": [
-   "Effet exact de « Oui aux singeries ! » (ATQ +20 % ?)",
-   "Durée de Soutien scolaire",
-   "Position du Gala de fin d'année au début de la phase 2"
-  ],
-  "rapport": {
-   "atq": 0.2,
-   "toursAtq": 1,
-   "energie": 0.2,
-   "pc": 1,
-   "quantique": 2.0,
-   "feu": 2.0,
-   "ralenti": 0.2,
-   "toursRalenti": 2,
-   "chanceRalenti": 0.5,
-   "brulure": true,
-   "source": "wiki : To the Doctor: Banacademic Report — ATQ de toutes les unités ennemies +20 % (1 tour), énergie −20 %, −1 PC, DGT quantiques 200 % ATQ + DGT de feu 200 % ATQ à toute l'équipe, chance de Ralenti (VIT −20 %, 2 tours) et fortes chances de Brûlure. Chance de base du Ralenti : 50 % (hypothèse, le wiki dit « une chance »)."
-  },
-  "recreation": {
-   "energie": 0.5,
-   "pc": 2,
-   "avance": 0.5,
-   "atq": 0.2,
-   "toursAtq": 2,
-   "source": "jeu (textes et paramètres des représentants) : Bananassistant en récréation, énergie +50 % (paramètre 0,5) à un perso ; Fortune en récréation +2 PC, en cours −1 PC ; Tisserêve en récréation avance l'action de toute l'équipe de 50 %, en cours celle des singes de 50 % ; Ôdiapason en récréation « Oui aux singeries » ATQ de l'équipe +20 % 2 tours (valeur des guides, paramètres du jeu [2, 0,1, 2] non interprétés) ou « Pas de singeries » (lui et un autre représentant repassent en cours, Soutien scolaire : ne bascule plus quand il est attaqué)."
-  }
+  "simule": "oui (fichier du jeu Monster_W3_Theater_00_Ability.json)",
+  "mecanique": "Non ciblable ; PV communs aux cinq représentants (Tisserêve, Bananassistant, Ôdiapason, Bananassistant, Fortune), qui passent du Canal de cours au Canal de récréation quand ils sont attaqués, contrôlés ou en Rupture. Phase 2 : Gala de fin d'année, une unité de l'ordre d'action."
  },
  "Voleur de flammes de la lame des ténèbres": {
   "reducCumuls": {
@@ -112,32 +63,8 @@
   ]
  },
  "Murata Graphia, Architecte de l'œuvre": {
-  "simule": "oui (ordre d'IA en hypothèse)",
+  "simule": "oui (moteur commun, fichiers du jeu)",
   "mecanique": "Rancune enflammée (contrôle) : DGT de feu au début du tour ; Extinction des feux (1 PC, chance de dissiper, DGT si échec, le tour continue) ou Résilience des flammes (tour passé, DGT subis réduits 1 tour). Peinture d'horreurs oniriques : invoque un Rejeton du théophage, Royaume supra-humain (PV max et DGT +, quand il s'éteint : DGT de feu à Murata et PC rendus). Paysage magistral : AoE + Rancune.",
-  "aRelever": [
-   "DGT de Rancune enflammée par tour et chance de réussite d'Extinction (le jeu dit qu'elle baisse quand les PV sont bas)",
-   "Réduction de DGT de Résilience (#1 %)",
-   "Effets chiffrés de Royaume supra-humain",
-   "Fréquence de Peinture d'horreurs oniriques"
-  ],
-  "ia": {
-   "1": [
-    "Estampe de cendres écarlates",
-    "Estampe sanglante infernale",
-    "Peinture d'horreurs oniriques",
-    "Estampe de cendres écarlates"
-   ],
-   "2": [
-    "Peinture d'horreurs oniriques",
-    "Estampe de cendres écarlates",
-    "Estampe de cendres écarlates",
-    "Estampe sanglante infernale : encre sublime",
-    "Peinture d'horreurs oniriques",
-    "Estampe de cendres écarlates",
-    "Paysage magistral : Murata dévorant le ciel"
-   ],
-   "source": "jeu : Config/ConfigAI/Monster_W5_Painter_00_AI.json lu en entier : phase 1, AIFlag 1 = Skill01 puis Skill02 (sans OneMore), AIFlag 2 = Skill05 puis Skill01 ; phase 2 : Skill05 Skill01, Skill01 Skill03, Skill05 Skill01, puis Skill06 seul (MMonster_W5_Painter_00_RemoveOneMore : AIFlag = 4)."
-  },
   "peinture": {
    "n": 2,
    "pv": 0.05,
@@ -157,13 +84,6 @@
    "resilience": 0.7,
    "source": "jeu : Estampe sanglante [4, 2, 1] (DGT 400 %, chance de base 200 %, 1 tour) ; Rancune éternelle [0,7, 0,3, 0,33, 2, 0,3] relue dans Monster_W5_Painter_00_Ability (noms de paramètres retrouvés par hachage) : P1 0,7 = Inferno_Skill01_DamagePercentage → MDF_AllDamageTypeResistance de Résilience (−70 % de DGT) ; P2 0,3 = Skill02_DamagePercentage → Extinction ratée : DOT de 30 % des PV max du perso (base, sans DÉF) ; P3 0,33 = Skill02_SuccessChance, chance réelle = P3 + (1 − P3) × échecs / 2 (ByRandomChance, expression postfixe ; opérateurs 03 = −, 05 = ÷ déduits) ; P4 2 = Phase1_DamagePercentage : DOT de 200 % ATQ au début du tour ; P5 0,3 = Skill02_Bonus_HPRatio : Extinction réussie → le perso récupère 30 % de ses PV max."
   },
-  "iaBoucle": {
-   "1": 0,
-   "2": 0
-  },
-  "seules": [
-   "Paysage magistral : Murata dévorant le ciel"
-  ],
   "variantes": {
    "501403002": {
     "peinture": {
@@ -174,57 +94,11 @@
  },
  "Mukhtar guerrier borissien Hoolay": {
   "simule": "oui (Folie lunaire, Colère, meute)",
-  "mecanique": "Folie lunaire : chaque attaque de son camp donne 1 Soif de sang (partagée) ; au seuil, Folie lunaire (VIT +, compte à rebours dans l'ordre d'action). En Folie : Colère +1 par attaque de son camp (+1 si c'est Hoolay), −1 par attaque d'un perso ; au seuil, Reflet sanglant de la chasse lupine (DGT massifs + Emprise de la peur) ; Colère à 0 par les persos → robustesse réduite (paramètre 180 = 60) et Colère remise à un nombre fixe. Phase 2 : Ravage de la terre (retarde tout le monde). Invocation de la meute dans l'ordre d'action (Loup-soldat), VIT + par loup ; retardée quand un ennemi entre en Folie lunaire. Paramètres du jeu : [0,4, 4, 6, 0,8], [8, 3, 180, 4, 0,25], [0, 0,15, 0,33].",
+  "mecanique": "Folie lunaire : chaque attaque de son camp donne 1 Soif de sang ; au seuil (6, ou 4 avec un Cercueil), tous les loups entrent en Folie lunaire pour un tour du compte à rebours (VIT 105). Hoolay agit aussitôt, VIT +40 % (+80 % en phase 2) ; ses loups jouent deux actions par tour. Colère : 3 au départ, +1 par attaque de son camp (+1 de plus pour les siennes), −1 par attaque de l'équipe ; à 8, Reflet sanglant de la chasse lupine et Emprise de la peur ; à 0, robustesse −60, action retardée de 25 % et Colère remise à 4. Phase 2 : chaque Folie commence par Ravage de la terre. Invocation de la meute dans l'ordre d'action (VIT 105) : 1 Loup-soldat, 2 en phase 2, s'il y a moins de 5 ennemis ; replacée juste après le compte à rebours quand une Folie commence.",
   "meute": {
    "vit": 105,
    "immediat": true,
-   "source": "jeu 2026-12-22 : ExcelOutput/BattleEventConfig 20008 (Invocation de la meute) Vitesse 105, PV de base 90, ATQ de base 100 (confirme la VIT 105) ; SkillP03 de Hoolay [0 ; 0,15 ; 0,33] : 0,15 = 15 % de la jauge à l'invocation, soit une avance de 85 % (confirme 0,85) ; les DelayRatio P3 à P6 de CreateBattleEvent 20008 sont des paramètres hachés (766341499, -1421474481, 134234511, -987810501) sans nom retrouvé, donc 0,77 reste non confirmé (0,33 de SkillP03 donnerait 0,67). wiki fandom « Borisin Warhead: Hoolay » : Summon the Pack acts at a fixed 105 SPD, and it immediately takes action when Hoolay spawns ; AV remise à sa base quand Hoolay entre en Folie lunaire ; « one summoned Wolftrooper has their action advanced forward by 85% (Phase 1 & 2), and the other summoned Wolftrooper … by 77% (Phase 2) »",
-   "avance": [
-    0.85,
-    0.77
-   ]
-  },
-  "folie": {
-   "capables": [
-    "Mukhtar guerrier borissien Hoolay",
-    "Loup-soldat"
-   ],
-   "seuilSoif": 6,
-   "vitChef": 0.4,
-   "vitLoups": 0.3,
-   "vitCompte": 105,
-   "colereDepart": 3,
-   "seuilColere": 8,
-   "colereRemise": 4,
-   "robColere": 60,
-   "coupColere": 203401005,
-   "ravage": null,
-   "soinNom": "Loup-soldat Dévore-lune",
-   "soin": 0.4,
-   "source": "jeu : Folie lunaire [0,4, 4, 6, 0,8] (VIT +40 %, 6 cumuls), Hurlement à la lune [8, 3, 180, 4, 0,25] (seuil 8, départ 3, robustesse 180/3 = 60, remise 4) ; wiki fandom : seuil 6, Colère 3 / 8 / 4, robustesse 60, VIT de Hoolay +40 % et des loups +30 % (Status Effect), compte à rebours VIT fixe 105 (Howling Casket : « from 105 to 60 »), loups en Folie : action supplémentaire chaque tour pendant la Folie de Hoolay, Eclipse (Dévore-lune) soigne 40 % de ses PV max. Non chiffré, non modélisé : légère hausse de VIT de Hoolay par loup présent.",
-   "vitParLoup": 0
-  },
-  "ia": {
-   "1": [
-    "Lame du croc brisé",
-    "Tranchant de la griffe de fer",
-    "Lame du croc brisé",
-    "Décimation des tempêtes rugissantes"
-   ],
-   "2": [
-    "Ravage de la terre",
-    "Tranchant de la griffe de fer",
-    "Lame du croc brisé",
-    "Tranchant de la griffe de fer",
-    "Lame du croc brisé",
-    "Décimation des tempêtes rugissantes"
-   ],
-   "source": "jeu 4.7 : Config/ConfigAI/Monster_W2_LycanKing_00_AI.json (drapeau AIFlag : phase 1 Skill01, Skill02, Skill01, Skill03 ; phase 2 Skill04, Skill02, Skill01, Skill02, Skill01, Skill03)"
-  },
-  "ravage": {
-   "retard": 0.2,
-   "dgt": 0.5,
-   "source": "Monster_W2_LycanKing_00_Skill04_Phase02, params [0,2 ; 0,3 ; 0,5 ; 1000] : alliés retardés de 20 % et DGT de foudre 50 % ATQ ; ses loups retardés de 30 % et frappés à 1000 × ATQ"
+   "source": "jeu : BattleEventConfig 20008 (Vitesse 105) ; Monster_W2_LycanKing_00_Ability.json et SkillP03 [VIT par loup ; délai du 1er loup ; délai du 2e]"
   }
  },
  "Messager de la mort : Cauchemar de l'Essaim": {
@@ -463,13 +337,6 @@
   ]
  },
  "Rejeton du théophage": {
-  "ia": {
-   "1": [
-    "Rite de la dévoration",
-    "Festin sacrificiel"
-   ],
-   "source": "jeu : Config/ConfigAI/Monster_W5_Eater_00_AI.json (Skill01, puis Skill02 Festin sacrificiel sauf si une Dévoration est déjà en cours chez le Rejeton → Skill04 Banquet des bêtes)"
-  },
   "devoration": {
    "vol": 1,
    "plafond": 1000,

@@ -64,6 +64,8 @@ def variante(mid, suf):
 
 
 n, rates = 0, set()
+IA = json.load(open("data/modes/ia.json", encoding="utf-8"))
+IA = IA.get("ia", IA)
 a_voir = list(ENN)  # grandit : une unité créée en route a aussi ses propres invocations
 for cle in a_voir:
     mid, suf = cle.split("@")
@@ -77,6 +79,12 @@ for cle in a_voir:
             r[nom] = k
         else:
             rates.add((int(mid), nom, v))
+    # Variables d'IA redéfinies par la variante (CustomValues de MonsterConfig), différentes de celles du modèle.
+    ia = IA.get(ENN[cle].get("ia") or "", {})
+    iv = {k: v for k, v in vals if isinstance(v, int) and (k in ia.get("vars", {}) or '"%s"' % k in json.dumps(ia.get("decisions"))) and k != "HardLevel" and ia.get("vars", {}).get(k, 0) != v}
+    ENN[cle].pop("iaVars", None)
+    if iv:
+        ENN[cle]["iaVars"] = iv
     if r:
         ENN[cle]["invocVar"] = r
         n += 1

@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W3_Sunday_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : UseSkill01 (score 0.4) — (AIFlag == 1 OU AIFlag == 5) : utilise « Grazioso » || UseSkill02 (score 0.4) — (AIFlag == 4) : utilise « Maestoso » || UseSkill03 (score 0.4) — (AIFlag == 6) : utilise « Vaneggiando » || UseSkill04 (score 0.4) — (AIFlag == 2) : utilise « Accelerando » || UseSkill05 (score 0.4) — (AIFlag == 3) : si Skill05AssistNumber >= 1 : utilise « Volteggiando » sinon utilise « Volteggiando » || UseSkill01 (score 0.4) — (AIFlag == 1 OU AIFlag == 8) : utilise « Grazioso » || UseSkill02 (score 0.4) — (AIFlag == 3 OU AIFlag == 5) : utilise « Maestoso » || UseSkill03 (score 0.4) — (AIFlag == 4) : utilise « Vaneggiando » || UseSkill042 (score 0.4) — (AIFlag == 6) : si modificateur « OneMore » présent (Caster) : utilise « Maestoso » sinon utilise « Accrescendo » || UseSkill06 (score 0.4) — (AIFlag == 7) : utilise « Tempestoso » || UseSkill07 (score 0.4) — (AIFlag == 2 OU AIFlag == 9) : utilise « Allargando » || UseSkill09 (score 0.5) — (W3_Sunday_00_TimePause_ActionCounter >= 1 OU NON (modificateur « MMonster_W3_Sunday_00_Skill08_TheWorld_V4 » présent (Caster))) : utilise « Au commencement était la parole » || … (1 autres décisions)",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W3_Sunday_00_AI.json"
+   "sim": "Ordre du fichier d'IA du jeu, une liste par phase. Le Tempestoso chargé et la dernière phase n'ont qu'une action par tour ; après une Rupture, la phase 1 reprend l'action d'avant et les autres repartent du début.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302501201",
@@ -68,20 +68,20 @@
    "groupe": "Passifs et phases",
    "titre": "Accrescendo",
    "jeu": "« Accrescendo » (Skill042, phase 2, recharge 1, délai initial 1) — Entre en état de charge. Utilise Tempestoso au tour suivant. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « Utilise Tempestoso au tour suivant. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Aucun DGT : sa prochaine action est Tempestoso, seule de son tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302501206",
    "groupe": "Coups",
    "titre": "Volteggiando",
    "jeu": "« Volteggiando » (Skill05, phase 1, recharge 1, délai initial 1) — Tous les Échos des rêves passés qui peuvent agir infligent des DGT imaginaires à une cible unique. S'il n'y a pas d'Échos des rêves passés qui puisse agir, cette capacité ne peut pas être lancée. Restaure la robustesse des Échos des rêves passés après avoir utilisé cette capacité. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [2.4] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité).",
-   "sim": "DGT : ATQ de l'ennemi × 2,4, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Restaure la robustesse des Échos des rêves passés après avoir utilisé cette capacité. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ATQ × 2,4 sur une cible par Écho en état d'agir, puis les Échos retrouvent leur robustesse.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302501207",
@@ -98,20 +98,20 @@
    "groupe": "Coups",
    "titre": "Tempestoso",
    "jeu": "« Tempestoso » (Skill06, phase 2, recharge 1, délai initial 1) — Inflige des DGT imaginaires à toutes les cibles et fait en sorte que tous les Échos des rêves passés qui peuvent agir infligent des DGT imaginaires à une cible unique. Restaure la robustesse des Échos des rêves passés après avoir utilisé cette capacité. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [5, 3, 0.75] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 5, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | NON appliqué : « Restaure la robustesse des Échos des rêves passés après avoir utilisé cette capacité. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ATQ × 5 à toute l'équipe, plus ATQ × 0,75 par Écho en état d'agir, puis les Échos retrouvent leur robustesse. Lancée aussi au passage en phase 2, avec ATQ × 3 de base.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302501209",
    "groupe": "Passifs et phases",
    "titre": "Allargando",
    "jeu": "« Allargando » (Skill07, phase 2, recharge 1, délai initial 1) — Entre dans l'état « Si nous vivons dans la lumière », gagne un bouclier, augmente les DGT infligés, réduit les DGT subis et sa robustesse ne peut plus être réduite. Paramètres du jeu : [0.125, 0.3, 0.75].",
-   "sim": "NON appliqué : « Entre dans l'état « Si nous vivons dans la lumière », gagne un bouclier, augmente les DGT infligés, réduit les DGT subis et sa robustesse ne peut plus être réduite. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Bouclier de 12,5 % de ses PV max. Tant qu'il tient : DGT infligés +30 %, DGT subis −75 %, robustesse protégée.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302501210",
@@ -128,40 +128,40 @@
    "groupe": "Passifs et phases",
    "titre": "Au commencement était la parole",
    "jeu": "« Au commencement était la parole » (Skill09, phase 3, recharge 1, délai initial 1) — Entre en état de charge. Dans 7 tours, utilise « Au commencement était l'action ». Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Entre en état de charge. » (effet non interprété (valeur ou portée ambiguë)) ; « Dans 7 tours, utilise « Au commencement était l'action ». » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Phase 3 : compte 7 tours de charge, chacun aussitôt après l'action d'un allié. La Rupture remet le compte à zéro.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302501212",
    "groupe": "Coups",
    "titre": "Au commencement était l'action",
    "jeu": "« Au commencement était l'action » (Skill10, phase 3, recharge 1, délai initial 1) — Inflige des DGT imaginaires massifs à toutes les cibles. Cette application de DGT ignore la DÉF des cibles. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [7] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "DGT : ATQ de l'ennemi × 7, réduits par la DÉF de l'allié, sa RÉS (imaginaire) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 15 | NON appliqué : « Cette application de DGT ignore la DÉF des cibles. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ATQ × 7 à toute l'équipe, sans tenir compte de la DÉF. La charge recommence ensuite.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-302501213",
    "groupe": "Coups",
    "titre": "Œuvre de la création",
    "jeu": "« Œuvre de la création » (SkillP01, phase 3, recharge 1, délai initial 1) — Sunday « Embryon de la philosophie » a des faiblesses à tous les types. Lorsque Septimus « Embryon de la philosophie » est dans l'état « Au commencement était la force », il agit immédiatement après chaque action entreprise par les cibles et devient immunisé aux effets de retardement de l'action qu'elles infligent. Lorsqu'il subit une Rupture de faiblesse, son action est retardée davantage. D'autre part, il applique Marche dans la lumière aux cibles lorsqu'un cumul de sa robustesse est supprimé. Paramètres du jeu : [0.3, 0.6, 9, 0.9].",
-   "sim": "NON appliqué : « Sunday « Embryon de la philosophie » a des faiblesses à tous les types. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque Septimus « Embryon de la philosophie » est dans l'état « Au commencement était la force », il agit immédiatement après chaque action entreprise par les cibles et devient immunisé aux effets de retardement de l'action qu'elles infligent. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsqu'il subit une Rupture de faiblesse, son action est retardée davantage. » (effet conditionnel ou propre au boss : non interprété) ; « D'autre part, il applique Marche dans la lumière aux cibles lorsqu'un cumul de sa robustesse est supprimé. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Phase 3 : Échos retirés, faiblesse à tous les types, DGT infligés +30 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-302501214",
    "groupe": "Passifs et phases",
    "titre": "Come Un Sogno",
    "jeu": "« Come Un Sogno » (SkillP02, phases 1/2, recharge 1, délai initial 1) — Septimus « Chœur de l'Harmonie » invoque 4 « Échos des rêves passés ». L'ensemble des DGT infligés aux Échos des rêves passés sont redistribués à Septimus « Chœur de l'Harmonie » à la place. Lorsque cette unité ou des Échos des rêves passés subissent une Rupture de faiblesse, leur action est retardée. De plus, à chaque fois que cette unité subit une Rupture de faiblesse, applique l'effet Marche dans la lumière aux cibles. Paramètres du jeu : [0.75, 0.5, 1, 4, 2].",
-   "sim": "« Septimus « Chœur de l'Harmonie » invoque 4 « Échos des rêves passés ». » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « L'ensemble des DGT infligés aux Échos des rêves passés sont redistribués à Septimus « Chœur de l'Harmonie » à la place. » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque cette unité ou des Échos des rêves passés subissent une Rupture de faiblesse, leur action est retardée. » (effet conditionnel ou propre au boss : non interprété) ; « De plus, à chaque fois que cette unité subit une Rupture de faiblesse, applique l'effet Marche dans la lumière aux cibles. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "4 Échos aux PV partagés. Chaque barre de robustesse vidée donne un bouclier commun à l'équipe : ATQ de base × 4. Rupture : son action recule de 75 % de plus (200 % en phase 3), celle d'un Écho brisé de 100 %.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

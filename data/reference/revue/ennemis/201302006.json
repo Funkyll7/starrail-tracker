@@ -78,10 +78,10 @@
    "groupe": "Coups",
    "titre": "Mandat divin",
    "jeu": "« Mandat divin » (Skill06, recharge 1, délai initial 1) — Inflige des DGT physiques massifs à un allié unique. Si la cible est affectée par Forte réverbération, elle subit des DGT physiques supplémentaires, et l'état Forte réverbération est dissipé. Élément : physique. Cible : une cible. Paramètres du jeu : [4] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 4, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | NON appliqué : « Si la cible est affectée par Forte réverbération, elle subit des DGT physiques supplémentaires, et l'état Forte réverbération est dissipé. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Joué au tour suivant quand sa cible verrouillée n'est plus en Forte réverbération : 400 % de l'ATQ. Si elle l'est encore, l'autre version inflige 400 % + 200 % et dissipe la Forte réverbération.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

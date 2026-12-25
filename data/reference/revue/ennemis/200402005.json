@@ -38,10 +38,10 @@
    "groupe": "Passifs et phases",
    "titre": "Retour de l'hirondelle",
    "jeu": "« Retour de l'hirondelle » (Skill02, phase 1, recharge 1, délai initial 1) — Invoque 4 Épées volantes et obtient l'effet Formation d'épée : augmente la VIT de Yanqing et confère Noyau de formation aux Épées volantes. Paramètres du jeu : [50, 0.1]. Énergie donnée à l'allié touché : 10.",
-   "sim": "« Invoque 4 Épées volantes et obtient l'effet Formation d'épée : augmente la VIT de Yanqing et confère Noyau de formation aux Épées volantes. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Jamais lancée : dans ce fichier d'IA (Monster_W2_Yanqing_00_AI_Pingshu), le 2e tour joue Épine de fer à la place.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200402003",

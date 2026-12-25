@@ -3,7 +3,7 @@
  "nom": "Murata Graphia, Architecte de l'œuvre",
  "groupe": "Arbitrage — saison actuelle (Niveau caché)",
  "sous": "niv. 100/120 : 501403002",
- "maj": "2026-12-14",
+ "maj": "2026-12-24",
  "resume": "Murata Graphia, Architecte de l'œuvre : fiche générée depuis les données du jeu (ennemis.json, capacites.json, fichier d'IA) comparées à battle.js ; voir les entrées en statut faux / absent.",
  "capacites": [
   {
@@ -43,8 +43,10 @@
    "groupe": "Passifs et phases",
    "titre": "Peinture d'horreurs oniriques",
    "jeu": "Invoque Rejeton du théophage et applique Royaume supra-humain à toutes les invocations, puis permet aux invocations avec au moins 2 cumuls de Royaume supra-humain d'agir immédiatement. Paramètres du jeu [0, 0.5, 0.01, 0.05, 1, 0.1] ; élément aucun ; cible tous ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "battle.js, peinture : au plus 2 Rejetons, un à droite (agit aussitôt) et un à gauche (à 50 % de sa jauge) ; +1 Royaume supra-humain à tous, et ceux qui en ont 2 ou plus passent à 0 AV pour jouer un vrai tour. À leur mort, Murata perd la part prévue de ses propres PV max et l'équipe gagne 1 PC. Ces Rejetons ne lancent que Rite de la dévoration (OverrideAISkillSequence).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-501403006",
@@ -59,25 +61,30 @@
    "groupe": "Passifs et phases",
    "titre": "Rancune éternelle",
    "jeu": "Certaines capacités de cette unité appliquent Rancune enflammée aux personnages cibles attaqués. Paramètres du jeu [0.7, 0.3, 0.33, 2, 0.3] ; élément aucun ; cible autre ; phases [1, 2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Pas de modélisation spécifique trouvée dans battle.js (capacité sans élément : exclue de l'IA générique).",
-   "statut": "absent"
+   "sim": "battle.js, malusDebutTour : 200 % de l'ATQ de Murata en feu au début du tour, puis Extinction des feux (1 PC) : 33 %, 66,5 %, puis 100 % de réussite, 30 % des PV max perdus à chaque échec et rendus au succès, essais répétés dans le même tour tant qu'il reste des PC (règle de l'auto-combat) ; sans PC, Résilience des flammes : tour passé, DGT subis −70 % pendant 1 tour.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "ia",
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_W5_Painter_00_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nGROUP Monster_W5_Painter_00_DecisionGroup_Phase01\nDECISION UseSkill01 | and(mod:OneMore, AIFlag Equal 1)\n  USE Skill01\nDECISION UseSkill02 | and(NOT mod:OneMore, AIFlag Equal 1)\n  SET AIFlag = 2\n  USE Skill02\nDECISION UseSkill05 | and(mod:OneMore, AIFlag Equal 2)\n  USE Skill05\nDECISION UseSkill01_2 | and(NOT mod:OneMore, AIFlag Equal 2)\n  SET AIFlag = 1\n  USE Skill01\nGROUP Monster_W5_Painter_00_DecisionGroup_Phase02\nDECISION UseSkill05 | and(mod:OneMore, any(AIFlag Equal 1, AIFlag Equal 3))\n  USE Skill05\nDECISION UseSkill01_2 | and(NOT mod:OneMore, any(AIFlag Equal 1, AIFlag Equal 3))\n  SetDynamicValueByAddValue {\"ContextScope\": \"TargetEntity\"}\n  USE Skill01\nDECISION UseSkill01 | and(mod:OneMore, AIFlag Equal 2)\n  USE Skill01\nDECISION UseSkill03 | and(NOT mod:OneMore, AIFlag Equal 2)\n  SET AIFlag = 3\n  USE Skill03\nDECISION UseSkill06 | and(AIFlag Equal 4, mod:MMonster_W5_Painter_00_Skill06Ready)\n  SET AIFlag = 1\n  USE Skill06\nDECISION UseSkill05_Main | and(AIFlag Equal 5, mod:MMonster_W5_Painter_00_Main_SpecialSkill)\n  SET AIFlag = 4\n  USE Skill05\n",
-   "sim": "boss.json « ia » (ordre en hypothèse) : {\"1\": [\"Estampe de cendres écarlates\", \"Estampe sanglante infernale\", \"Peinture d'horreurs oniriques\"], \"2\": [\"Estampe sanglante infernale : encre sublime\", \"Peinture d'horreurs oniriques\", \"Paysage magistral : Murata dévorant le ciel\", \"Estampe de cendres écarlates\"], \"source\": \"ordre d'IA non publié : hypothèse (chaque capacité de la phase une fois par cycle d'IA).\"}",
-   "statut": "approche",
-   "note": "Ordre du jeu lu dans l'IA (Config/ConfigAI) ; le simulateur ne le reproduit pas pas à pas."
+   "sim": "Le moteur fait tourner ce fichier (ia-ennemi.js) : phase 1, Estampe de cendres écarlates puis Estampe sanglante infernale, puis Peinture et Estampe ; phase 2, Paysage magistral seul dans son tour quand AIFlag vaut 4, puis le cycle Peinture, Estampe, encre sublime.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "boss-json",
    "groupe": "Particularités",
    "titre": "Mécaniques modélisées à la main (boss.json)",
    "jeu": "Rancune enflammée (contrôle) : DGT de feu au début du tour ; Extinction des feux (1 PC, chance de dissiper, DGT si échec, le tour continue) ou Résilience des flammes (tour passé, DGT subis réduits 1 tour). Peinture d'horreurs oniriques : invoque un Rejeton du théophage, Royaume supra-humain (PV max et DGT +, quand il s'éteint : DGT de feu à Murata et PC rendus). Paysage magistral : AoE + Rancune.",
-   "sim": "Champs boss.json : simule, ia, peinture, rancune. simule = oui (ordre d'IA en hypothèse)",
-   "statut": "approche"
+   "sim": "Rancune, Peinture et Paysage magistral sont joués par le moteur à partir des fichiers du jeu (ennemis-propres.js et battle.js) ; boss.json ne garde que les valeurs.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ]
 }

@@ -38,10 +38,10 @@
    "groupe": "Passifs et phases",
    "titre": "Retour de l'hirondelle",
    "jeu": "« Retour de l'hirondelle » (Skill02, phase 1, recharge 1, délai initial 1) — Invoque 4 Épées volantes et obtient l'effet Formation d'épée : augmente la VIT de Yanqing et confère Noyau de formation aux Épées volantes. Paramètres du jeu : [50, 0.1]. Énergie donnée à l'allié touché : 10.",
-   "sim": "« Invoque 4 Épées volantes et obtient l'effet Formation d'épée : augmente la VIT de Yanqing et confère Noyau de formation aux Épées volantes. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js YANQING : 4 Épées volantes (deux agissent aussitôt, deux à la moitié de leur jauge), une faiblesse chacune parmi vent, foudre et imaginaire (tirage 2/1/1), qui disparaissent quand elles subissent une Rupture. Formation d'épée : VIT +50, robustesse protégée ; les 4 vaincues, elle prend fin et il perd 10 % de ses PV max (Skill02_Insert_Over).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-200402003",

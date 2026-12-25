@@ -58,10 +58,10 @@
    "groupe": "Passifs et phases",
    "titre": "Armure imaginaire",
    "jeu": "« Armure imaginaire » (PassiveSkillInitiate, recharge 1, délai initial 1) — Subit des DGT réduits pour les attaques autres que celles du type de faiblesse. Paramètres du jeu : [0].",
-   "sim": "NON appliqué : « Subit des DGT réduits pour les attaques autres que celles du type de faiblesse. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Sans effet dans le jeu : la réduction (XP_Minion02_00_Armor) est définie mais aucun fichier ne la pose ; seul un effet visuel est ajouté (recherche dans tout Config).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

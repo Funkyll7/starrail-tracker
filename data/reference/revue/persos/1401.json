@@ -352,10 +352,10 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Max 220. ATQ +20, compétence +30, renforcée +30, ultime +5. Gains par traces : +3 par cible touchée.",
-      "sim": "energy 110 au départ (50 %) ; +20 / +30 / +30 ; ultime → 5.",
-      "statut": "approche",
-      "note": "Énergie des attaques alliées (A2) absente : l'ultime est plus lent que dans le jeu.",
-      "source": "texte du jeu"
+      "sim": "Départ à 50 % du maximum. ATQ normale +20, compétence +30, ultime +5 après avoir vidé la jauge ; énergie de chaque attaque ennemie reçue selon l'attaque ; +10 par ennemi éliminé. Compétence renforcée +30, talent +30 ; énergie des attaques alliées (trace A2) comptée par cible touchée.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Fiction pure) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
+      "maj": "2026-12-25"
     },
     {
       "cle": "inspiration",

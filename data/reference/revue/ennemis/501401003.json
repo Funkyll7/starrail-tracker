@@ -78,10 +78,10 @@
    "groupe": "Coups",
    "titre": "À vos micros !",
    "jeu": "« À vos micros ! » (Skill03, phases 1/2, recharge 1, délai initial 1) — Commence un Battle Boost, et sélectionne un personnage cible qui entre dans le terrain secondaire tandis que les autres personnages restent dans le terrain principal pour apporter leur soutien. Pendant le Battle Boost, les comicompétences ne peuvent cibler que les unités de son équipe dans le terrain secondaire. Un compte à rebours du Battle Boost apparaît dans l'ordre d'action.\\nLe Battle Boost se dissipe lorsque l'une de ces conditions est remplie : le compte à rebours se termine, le personnage cible dans le terrain secondaire subit un coup fatal, toutes les unités de son équipe dans le terrain secondaire sont éliminées, ou aucun personnage cible ne peut combattre dans le terrain secondaire. Paramètres du jeu : [0.6, 0, 4, 0.3, 0.6, 0.3].",
-   "sim": "NON appliqué : « Commence un Battle Boost, et sélectionne un personnage cible qui entre dans le terrain secondaire tandis que les autres personnages restent dans le terrain principal pour apporter leur soutien. » (effet non interprété (valeur ou portée ambiguë)) ; « Pendant le Battle Boost, les comicompétences ne peuvent cibler que les unités de son équipe dans le terrain secondaire. » (effet conditionnel ou propre au boss : non interprété) ; « Un compte à rebours du Battle Boost apparaît dans l'ordre d'action.\\nLe Battle Boost se dissipe lorsque l'une de ces conditions est remplie : le compte à rebours se termine, le personnage cible dans le terrain secondaire subit un coup fatal, toutes les unités de son équipe dans le terrain secondaire sont éliminées, ou aucun personnage cible ne peut combattre dans le terrain secondaire. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
+   "sim": "Battle Boost : un allié passe seul sur le terrain secondaire et agit aussitôt ; 3 Lectueuses en phase 1, Modo et 2 Lectueuses en phase 2 ; compte à rebours de VIT 40 (250 AV) ; les autres alliés n'atteignent que le boss et ses Ports, à DGT subis −60 %. L'allié est tiré au hasard, un porteur de dégâts comptant double (événement 20040, Base_Common_CompareDPTWithDamageCarry). Reste approché : la puissance de combat qui pondère ce tirage ; sa formule n'est pas dans les fichiers du jeu, elle est prise égale pour tous.",
+   "statut": "approche",
    "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "Monster_W5_Vtuber_00_Ability.json (Config/ConfigAbility/Monster) ; battle.js (bloc « Super idole »)"
   },
   {
    "cle": "passif-501401004",
@@ -98,10 +98,10 @@
    "groupe": "Passifs et phases",
    "titre": "Ajustement du niveau d'affinité",
    "jeu": "« Ajustement du niveau d'affinité » (PassiveSkill01, phases 1/2, recharge 1, délai initial 1) — Une fois le Battle Boost activé, attaquer le Port de sortie 1 augmente la Popularité alliée, tandis qu'attaquer le Port de sortie 2 diminue la Popularité ennemie. Lorsque la Popularité alliée augmente, avance l'action du Port de sortie 1, et lorsque la Popularité ennemie diminue, avance l'action du Port de sortie 2. Paramètres du jeu : [4, 0.2, 0.4].",
-   "sim": "NON appliqué : « Une fois le Battle Boost activé, attaquer le Port de sortie 1 augmente la Popularité alliée, tandis qu'attaquer le Port de sortie 2 diminue la Popularité ennemie. » (effet conditionnel ou propre au boss : non interprété) ; « Lorsque la Popularité alliée augmente, avance l'action du Port de sortie 1, et lorsque la Popularité ennemie diminue, avance l'action du Port de sortie 2. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "battle.js (bloc « Super idole », idoleTouche / idolePort) : chaque attaque sur un Port change son compteur (4 au plus) et le fait agir aussitôt ; son action donne l'effet : jusqu'à +20 % de PÉN de RÉS pour l'allié du terrain secondaire (Port 1), et le bonus de DGT de 40 % des ennemis du terrain baisse jusqu'à 0 (Port 2).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-501401010",

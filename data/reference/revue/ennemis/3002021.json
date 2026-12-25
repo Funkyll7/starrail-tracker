@@ -29,20 +29,20 @@
    "groupe": "Passifs et phases",
    "titre": "Les bons singes ont 20/20",
    "jeu": "« Les bons singes ont 20/20 » (Skill01, phase 1, recharge 1, délai initial 1) — Rend des points de compétence à l'équipe. Cette capacité ne peut être utilisée que dans l'état Canal de récréation. Paramètres du jeu : [2].",
-   "sim": "NON appliqué : « Rend des points de compétence à l'équipe. » (effet non interprété (valeur ou portée ambiguë)) ; « Cette capacité ne peut être utilisée que dans l'état Canal de récréation. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "En récréation : +2 PC.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-300202102",
    "groupe": "Passifs et phases",
    "titre": "Les méchants singes ont 0/20",
    "jeu": "« Les méchants singes ont 0/20 » (Skill02, phase 1, recharge 1, délai initial 1) — Réduit les points de compétence de l'équipe. Cette capacité ne peut être utilisée que dans l'état Canal de cours. Paramètres du jeu : [1].",
-   "sim": "NON appliqué : « Réduit les points de compétence de l'équipe. » (effet non interprété (valeur ou portée ambiguë)) ; « Cette capacité ne peut être utilisée que dans l'état Canal de cours. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "En cours : −1 PC.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-300202103",
@@ -59,10 +59,10 @@
    "groupe": "Passifs et phases",
    "titre": "Interruption du bananaprogramme",
    "jeu": "« Interruption du bananaprogramme » (PassiveSkill02, phase 1, recharge 1, délai initial 1) — Bascule de l'état Canal de cours à l'état Canal de récréation après avoir été attaqué. Une fois dans l'état Canal de récréation, il n'est pas possible de basculer à un autre état après avoir été attaqué. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Bascule de l'état Canal de cours à l'état Canal de récréation après avoir été attaqué. » (effet non interprété (valeur ou portée ambiguë)) ; « Une fois dans l'état Canal de récréation, il n'est pas possible de basculer à un autre état après avoir été attaqué. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Passe en Canal de récréation dès qu'il est attaqué, contrôlé ou en Rupture (Flop, AIFlag = 0), sauf sous Soutien scolaire. Deux actions par tour en récréation.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-300202105",

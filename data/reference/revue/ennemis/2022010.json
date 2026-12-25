@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W2_Abomi01_00_AI.json. Séquence d'IA (AISkillSequence) : « Vent impitoyable » (en boucle). Règles de l'IA (lecture automatique du fichier ; « AIFlag » / « …Counter » sont des compteurs d'état internes de l'IA ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte) : Decision01 (score 0.1) — si Skill01 utilisable (délai initial 1, recharge 1) : si lui-même a l'effet Monster_W2_Abomi01_00_Revive alors [utilise « Vent impitoyable »] sinon [utilise « Vent impitoyable »]",
-   "sim": "Le code (battle.js iaEnnemi l.11137, tourEnnemi l.11082) prend la liste « sequence » du jeu, ne garde que celles qui infligent des DGT (élément + multiplicateur > 0), les verrouillages et les barrières accordées à un autre, puis les joue en boucle, une par action : « Vent impitoyable ». Cible : tirage pondéré par l'aggro des alliés. Avant d'agir : DoT subis, sortie de Rupture (robustesse rétablie), Gel = tour perdu avec action retardée de 50 %.",
-   "statut": "approche",
-   "source": "Config/ConfigAI/Monster_W2_Abomi01_00_AI.json + data/modes/ennemis.json",
-   "note": "IA à états (compteurs, charge, verrouillage, conditions sur l'équipe) non reproduite : le code joue une simple boucle des capacités à DGT dans l'ordre des identifiants"
+   "sim": "Vent impitoyable à chaque tour (deux animations selon qu'il porte encore Réjuvénation, mêmes valeurs).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202201001",
@@ -39,9 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Passif — Réjuvénation",
    "jeu": "« Réjuvénation » — Restaure un certain montant de PV après avoir subi un coup fatal. Cet effet n'a pas de limite de durée mais peut être dissipé. Cet effet ne peut se déclencher qu'1 fois par combat. Cible (donnée du jeu) : autre. Paramètres du jeu : [0,5, 0, 0,5] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 0.",
-   "sim": "Rencontre.rejuvenation (battle.js) : au premier coup fatal, 50 % des PV max, malus dissipés et robustesse rétablie ; le reste de l'action en cours ne le touche plus. Non simulé : la dissipation de l'effet par un allié.",
-   "statut": "approche",
-   "source": "Config/ConfigAbility/Monster/Monster_W2_Abomi01_00_Ability.json"
+   "sim": "Au premier coup fatal : malus retirés, PV rendus à 50 %, robustesse rétablie, une fois. L'effet est un bonus dissipable : la compétence de Pela, celle de Luka (trace A2) ou l'ultime de Luocha l'enlèvent.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-202201003",

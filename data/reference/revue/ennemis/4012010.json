@@ -30,10 +30,10 @@
    "groupe": "Coups",
    "titre": "Collision de la troisième orbite",
    "jeu": "« Collision de la troisième orbite » — Inflige des DGT physiques à une cible désignée. Tant que le nombre de cumuls d'Armure de guerre de cette unité n'est pas 0, elle a une chance d'appliquer Réverbération à la cible. Lorsque son nombre de cumuls d'Armure de guerre est de 0, c'est elle qui subit Réverbération. Élément : physique. Cible (donnée du jeu) : unique. Paramètres du jeu : [3, 0,4, 1, 0,4] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
-   "sim": "Avec Armure de guerre : 40 % de chances de poser Réverbération (retard 40 %). Forte réverbération : action retardée, puis tour perdu (reverbApresAttaque, battle.js).",
-   "statut": "approche",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "effets du texte non simulés : « Tant que le nombre de cumuls d'Armure de guerre de cette unité n'est pas 0, elle a une chance d'appliquer Réverbération à la cible » | « Lorsque son nombre de cumuls d'Armure de guerre est de 0, c'est elle qui subit Réverbération »"
+   "sim": "DGT sur une cible. Avec Armure de guerre : 40 % de chances de poser Réverbération, 1 tour. Sans Armure : il se met lui-même en Réverbération ; attaqué, son action recule de 40 % et il perd son tour suivant.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-401201002",

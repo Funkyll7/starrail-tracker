@@ -39,10 +39,10 @@
    "groupe": "Passifs et phases",
    "titre": "Présage du Gel éternel",
    "jeu": "« Présage du Gel éternel » (Skill02, phases 1/2, recharge 1, délai initial 1) — Invoque des Lances de glace. Paramètres du jeu : [].",
-   "sim": "« Invoque des Lances de glace. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "battle.js / ennemis-propres.js, COCOLIA_IF : invoque seulement les Lances absentes (feu + foudre en tête, vent + quantique en queue) ; la première arrivée agit au bout de 25 % de sa jauge (50 % s'il en restait une). Une fois sur deux Lances absentes, c'est la première action du cycle.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100401403",
@@ -58,17 +58,17 @@
    "groupe": "Coups",
    "titre": "Gel blanc de l'isolement éternel",
    "jeu": "« Gel blanc de l'isolement éternel » (Skill04, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT de glace à une cible unique, avec de fortes chances de lui infliger l'effet Gelé. Élément : glace. Cible : une cible. Paramètres du jeu : [1.8, 0.5, 1, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 1,8, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Inflige des DGT de glace à une cible unique, avec de fortes chances de lui infliger l'effet Gelé. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "battle.js / ennemis-propres.js, COCOLIA_IF : Gel (chance de base 50 %, 1 tour, DGT de Gel portés à 220 % de l'ATQ par Bourrasque de la désillusion) puis DGT de 180 %, sur un allié ni gelé ni verrouillé si possible ; rejouée sur chaque allié verrouillé par une Lance.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100401405",
    "groupe": "Coups",
    "titre": "Colère des saints des terres d'hiver",
    "jeu": "« Colère des saints des terres d'hiver » (Skill05, phases 1/2, recharge 1, délai initial 1) — Entre en état de charge. La prochaine action lance « Châtiment de l'hiver sans fin » sur toutes les cibles. Paramètres du jeu : [0.3].",
-   "sim": "Aucun DGT, comme dans le fichier de la capacité ; DGT infligés +30 % sur un de ses alliés, 1 tour.",
+   "sim": "Aucun DGT, comme dans le fichier de la capacité ; DGT infligés +30 % sur elle-même, 1 tour.",
    "statut": "exact",
    "source": "Config/ConfigAbility (tools/extraire_malus.py, tools/extraire_effets.py)",
    "maj": "2026-12-24"
@@ -78,20 +78,20 @@
    "groupe": "Coups",
    "titre": "Glace réverbérante",
    "jeu": "« Glace réverbérante » (Skill07, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT de glace aux cibles gelées et aux unités adjacentes. Cela supprime également l'état Gelé de la cible principale. Si les unités adjacentes sont gelées, alors cette capacité est utilisée à nouveau sur la cible principale. Élément : glace. Cible : une cible et ses voisines. Paramètres du jeu : [2, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "DGT : ATQ de l'ennemi × 2, réduits par la DÉF de l'allié, sa RÉS (glace) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 10 | « Cela supprime également l'état Gelé de la cible principale. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Si les unités adjacentes sont gelées, alors cette capacité est utilisée à nouveau sur la cible principale. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "battle.js / ennemis-propres.js, COCOLIA_IF : frappe un allié gelé (220 % par Bourrasque de la désillusion) et ses voisins (100 %), lui retire Gelé, puis recommence sur un voisin gelé tant qu'il y en a un.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-100401407",
    "groupe": "Passifs et phases",
    "titre": "Froid intensifiant",
    "jeu": "« Froid intensifiant » (PassiveSkill01, recharge 1, délai initial 1) — Le lanceur et tous les objets invoqués bénéficient d'une augmentation de DGT pour chaque unité gelée dans l'équipe adverse. Paramètres du jeu : [1.5, 10, 1.125, 0, 1.66, 0.5].",
-   "sim": "« Le lanceur et tous les objets invoqués bénéficient d'une augmentation de DGT pour chaque unité gelée dans l'équipe adverse. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Sans effet dans le jeu pour ce boss : le bonus par unité gelée lit PassiveSkill01[3], qui vaut 0. Le simulateur n'ajoute rien.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-100401409",
@@ -118,30 +118,30 @@
    "groupe": "Passifs et phases",
    "titre": "Bourrasque de la désillusion",
    "jeu": "« Bourrasque de la désillusion » (SkillEX02, recharge 1, délai initial 1) — La Bourrasque glaciale de la désillusion transfère son propre type de faiblesse à la « Lance de glace ». Lorsque la « Lance de glace » est vaincue, la Bourrasque glaciale de la désillusion subit une réduction de robustesse supplémentaire. Paramètres du jeu : [2.2, 0.9, 60].",
-   "sim": "NON appliqué : « La Bourrasque glaciale de la désillusion transfère son propre type de faiblesse à la « Lance de glace ». » (effet non interprété (valeur ou portée ambiguë)) ; « Lorsque la « Lance de glace » est vaincue, la Bourrasque glaciale de la désillusion subit une réduction de robustesse supplémentaire. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "battle.js / ennemis-propres.js, COCOLIA_IF : robustesse maximale augmentée de SkillEX02[1], faiblesses passées aux Lances à l'invocation ; à la mort d'une Lance, Cocolia reprend ses deux faiblesses et perd SkillEX02[2] de robustesse.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-100401412",
    "groupe": "Passifs et phases",
    "titre": "Aucune échappatoire",
    "jeu": "« Aucune échappatoire » (SkillEX03, recharge 1, délai initial 1) — Lorsque la Bourrasque glaciale de la désillusion utilise Gel de la coagulation des os percés ou Gel blanc de l'isolement éternel, ces capacités se déclenchent également contre les cibles verrouillées par la Lance de glace. Paramètres du jeu : [].",
-   "sim": "NON appliqué : « Lorsque la Bourrasque glaciale de la désillusion utilise Gel de la coagulation des os percés ou Gel blanc de l'isolement éternel, ces capacités se déclenchent également contre les cibles verrouillées par la Lance de glace. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "battle.js / ennemis-propres.js, COCOLIA_IF : chaque Lance verrouille un allié à son arrivée et au début de son tour (perdu en Rupture ou à sa mort) ; Gel de la coagulation des os percés et Gel blanc de l'isolement éternel sont rejouées sur chaque allié verrouillé, sauf si Cocolia est contrôlée ou en Rupture.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-100401413",
    "groupe": "Coups",
    "titre": "Volonté tenace",
    "jeu": "« Volonté tenace » (SkillEX04, recharge 1, délai initial 1) — Réduit les DGT subis par toutes les unités de son équipe, mais augmente les DGT subis pour chaque type de faiblesse. Paramètres du jeu : [0.2, 0.05].",
-   "sim": "NON appliqué : « Réduit les DGT subis par toutes les unités de son équipe, mais augmente les DGT subis pour chaque type de faiblesse. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "battle.js, faiblessesOmbre : DGT subis réduits de 20 %, moins 5 points par type de faiblesse de l'unité (dernière difficulté seulement, comme dans le jeu).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-100401414",

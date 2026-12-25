@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W3_Dinosaur_00_Boss_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : FlopSide, AIFlag). Règles : Skill01 (score 1) — AIFlag == 0 ET FlopSide == 1 : si modificateur « OneMore » présent (Caster) : utilise « Oui aux singeries ! Activités extrascolaires ! » sinon utilise « Pas de singeries ! Soutien scolaire d'urgence ! » || Skill01 (score 1) — AIFlag == 1 ET FlopSide == 1 : si modificateur « OneMore » présent (Caster) : utilise « Oui aux singeries ! Activités extrascolaires ! » sinon utilise « Pas de singeries ! Soutien scolaire d'urgence ! » || Skill02 (score 1) — AIFlag == 0 ET FlopSide == -1 : utilise « Bananapunition collective ! Prenez ça ! » || Skill02 (score 1) — AIFlag == 1 ET FlopSide == -1 : utilise « Bananapunition physique ! Prenez ça ! »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W3_Dinosaur_00_Boss_AI.json"
+   "sim": "IA du jeu rejouée avec ses variables FlopSide (canal) et AIFlag ; deux actions par tour en permanence. Fichier du jeu Monster_W3_Theater_00_Ability.json.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300301301",
@@ -40,20 +40,20 @@
    "groupe": "Coups",
    "titre": "Bananapunition collective ! Prenez ça !",
    "jeu": "« Bananapunition collective ! Prenez ça ! » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT de feu mineurs à toutes les cibles, avec de fortes chances de leur appliquer Brûlure. Cette capacité ne peut être utilisée que dans l'état Canal de cours. Élément : feu. Cible : toute l'équipe. Paramètres du jeu : [2.5, 1, 0.5, 3, 3] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
-   "sim": "DGT : ATQ de l'ennemi × 2,5, réduits par la DÉF de l'allié, sa RÉS (feu) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 20 | « Inflige des DGT de feu mineurs à toutes les cibles, avec de fortes chances de leur appliquer Brûlure. » → traité par le code existant (malus de contrôle / DoT / énergie / invocation) ; chances et durées déduites des paramètres | NON appliqué : « Cette capacité ne peut être utilisée que dans l'état Canal de cours. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "2,5 × ATQ de feu à tous, Brûlure et Ralenti (chances et durées du fichier).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "coup-300301303",
    "groupe": "Coups",
    "titre": "Pas de singeries ! Soutien scolaire d'urgence !",
    "jeu": "« Pas de singeries ! Soutien scolaire d'urgence ! » (Skill07, phase 1, recharge 1, délai initial 1) — Fait passer une unité de son équipe aléatoire ainsi que cette unité en état de Canal de cours et lui applique Soutien scolaire. Cet effet peut être appliqué uniquement en état de Canal de récréation. Paramètres du jeu : []. Énergie donnée à l'allié touché : 5.",
-   "sim": "NON appliqué : « Fait passer une unité de son équipe aléatoire ainsi que cette unité en état de Canal de cours et lui applique Soutien scolaire. » (effet non interprété (valeur ou portée ambiguë)) ; « Cet effet peut être appliqué uniquement en état de Canal de récréation. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "absent",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Repasse en Canal de cours sous Soutien scolaire (1 tour), et y met 2 autres représentants (3 en phase 2), ceux en récréation d'abord, un seul des deux Bananassistants.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-300301304",
@@ -80,10 +80,10 @@
    "groupe": "Passifs et phases",
    "titre": "Bananaleçon pour les singes",
    "jeu": "« Bananaleçon pour les singes » (PassiveSkillInitiate, phase 1, recharge 1, délai initial 1) — Lorsqu'elle attaque, cette unité a une chance d'appliquer l'état Ralenti à la cible. Paramètres du jeu : [0, 0.5, 0.2, 2].",
-   "sim": "« Lorsqu'elle attaque, cette unité a une chance d'appliquer l'état Ralenti à la cible. » → à chaque attaque : chance de base 50 % (réduite par la RÉS aux effets), VIT −20 %, 2 tours de la cible",
-   "statut": "approche",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "Ralenti posé par chacune de ses attaques, lu capacité par capacité dans le fichier (50 %, −20 %, 2 tours).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-300301307",

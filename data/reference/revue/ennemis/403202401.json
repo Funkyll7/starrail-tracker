@@ -40,10 +40,10 @@
    "groupe": "Coups",
    "titre": "Rituel partagé : Destin déclinant",
    "jeu": "« Rituel partagé : Destin déclinant » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques mineurs à toutes les cibles. Convertit une partie des PV réduits des cibles touchées en Corrosion. Élément : physique. Cible : toute l'équipe. Paramètres du jeu : [1.6, 0.6, 0.3, 0.2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "DGT : ATQ de l'ennemi × 1,6, réduits par la DÉF de l'allié, sa RÉS (physique) et ses réductions de DGT subis ; énergie donnée à chaque allié touché : 5 | NON appliqué : « Convertit une partie des PV réduits des cibles touchées en Corrosion. » (effet non interprété (valeur ou portée ambiguë))",
-   "statut": "approche",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "160 % de l'ATQ sur toute l'équipe ; 60 % des PV perdus deviennent de la Corrosion (Renouveau : DGT +30 %, soin de 20 % des DGT infligés).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403202403",
@@ -60,10 +60,10 @@
    "groupe": "Passifs et phases",
    "titre": "Derniers hommages",
    "jeu": "« Derniers hommages » (PassiveSkill01, phase 1, recharge 1, délai initial 1) — Lorsque cette unité subit un coup fatal, si le nombre de cumuls de Puissance de la calamité du Voleur de flammes de la lame des ténèbres est supérieur à 0, il perd immédiatement 1 cumul de Puissance de la calamité. Paramètres du jeu : [1, 0.02].",
-   "sim": "NON appliqué : « Lorsque cette unité subit un coup fatal, si le nombre de cumuls de Puissance de la calamité du Voleur de flammes de la lame des ténèbres est supérieur à 0, il perd immédiatement 1 cumul de Puissance de la calamité. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "À sa mort, le Voleur de flammes perd 1 cumul de Puissance de la calamité.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true

@@ -284,10 +284,10 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Énergie max 100. ATQ normale +20, compétence +30, ultime +5, talent +2 par PC dépensé.",
-      "sim": "unit() : démarre à 50, coût 100. +20 / +30 / ultime remet à 5 ; +2 par PC (voir « comp »). Alliés vivants +10 chaque fois que le boss attaque (~l.1837).",
-      "statut": "approche",
-      "note": "Gain en recevant un coup : forfait de 10.",
-      "source": "AvatarConfig 1312 / AvatarSkillConfig"
+      "sim": "Départ à 50 % du maximum. ATQ normale +20, compétence +30, ultime +5 après avoir vidé la jauge ; énergie de chaque attaque ennemie reçue selon l'attaque ; +10 par ennemi éliminé. Talent : énergie par PC dépensé selon le niveau du talent (2 au niveau 10).",
+      "statut": "exact",
+      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Fiction pure) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
+      "maj": "2026-12-25"
     },
     {
       "cle": "vitesse",

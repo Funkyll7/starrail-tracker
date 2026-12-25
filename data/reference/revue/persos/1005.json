@@ -258,10 +258,10 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Énergie max 120. Gains : ATQ normale 20, compétence 30, suivi 10, ultime 5 (SPBase de AvatarSkillConfig). Gain en recevant un coup : non trouvé dans les données lues.",
-      "sim": "60 au départ, coût 120. Gains 20 / 30 / 10 ; l'ultime laisse 5 ; énergie de chaque attaque ennemie reçue (SPHitBase) ; +10 par ennemi éliminé.",
-      "statut": "approche",
-      "note": "Gains vérifiés (AvatarSkillConfigLD SPBase 20 / 30 / 5 / 10 ; MonsterSkillConfig SPHitBase). Reste jaune : l'énergie de départ à 50 % n'est ni dans les fichiers, ni confirmée par une source web accessible.",
-      "source": "AvatarSkillConfig 1100501 à 1100504 ; MonsterSkillConfig SPHitBase"
+      "sim": "Départ à 50 % du maximum. ATQ normale +20, compétence +30, ultime +5 après avoir vidé la jauge ; énergie de chaque attaque ennemie reçue selon l'attaque ; +10 par ennemi éliminé.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig du jeu (SPBase), MonsterSkillConfig (SPHitBase) ; vidéo du joueur du 2026-12-23 (Fiction pure) : jauges de Tribbie, Luocha et du Pionnier pleines à moitié avant le combat",
+      "maj": "2026-12-25"
     },
     {
       "cle": "vitesse",

@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_Scholar_01_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag, DarkTeamCount, DarkTeamStealthCount, StealthCondition). Règles : UseSkill01 (score 0.5) — AIFlag == 1 : si StealthCondition >= 1 : utilise « Aguet » sinon utilise « Raison brisée » || UseSkill03 (score 0.5) — AIFlag == 2 : si modificateur « MMonster_W4_Scholar_01_Stealth » présent (Caster) : utilise « Agitation insidieuse » sinon utilise « Raison brisée »",
-   "sim": "battle.js iaDuJeu() fait tourner ce fichier avec ia-ennemi.js (état « approx », 40 tours d'essai sans blocage, une valeur initiale devinée) ; la cible est choisie par le simulateur (aggro) et les capacités sans DGT (charge, soin, bonus) consomment le tour.",
-   "statut": "approche",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W4_Scholar_01_AI.json"
+   "sim": "Le moteur fait tourner ce fichier d'IA ; StealthCondition = entier(nombre d'unités de son camp / 2) − unités en Aguet : Aguet si elle vaut 1 ou plus, sinon Raison brisée ; Agitation insidieuse au tour suivant s'il est encore en Aguet (Monster_W4_Scholar_01_AI, expression décodée).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   },
   {
    "cle": "passif-403204001",
@@ -59,10 +59,10 @@
    "groupe": "Passifs et phases",
    "titre": "Imperfection",
    "jeu": "« Imperfection » (SkillP01, phase 1, recharge 1, délai initial 1) — Augmente les DGT subis par cette unité lorsqu'elle est dans l'état Aguet. Si l'état Aguet de cette unité est dissipé en raison d'une Rupture de faiblesse, son action est retardée, et l'effet de Vulnérabilité dure jusqu'au début de sa prochaine action. Paramètres du jeu : [0.5, 0.5]. Énergie donnée à l'allié touché : 10.",
-   "sim": "NON appliqué : « Augmente les DGT subis par cette unité lorsqu'elle est dans l'état Aguet. » (effet non interprété (valeur ou portée ambiguë)) ; « Si l'état Aguet de cette unité est dissipé en raison d'une Rupture de faiblesse, son action est retardée, et l'effet de Vulnérabilité dure jusqu'au début de sa prochaine action. » (effet conditionnel ou propre au boss : non interprété)",
-   "statut": "absent",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "sim": "ennemis-propres.js CONSEILLER : Aguet = pas de cible principale et DGT subis +50 %. Rupture : Aguet dissipé, action retardée de 50 % en plus, DGT subis +50 % jusqu'au début de son tour suivant. Aguet tombe aussi quand il ne reste plus d'ennemi hors Aguet (TaskList_W4_Scholar_01_OnDieOrEscape).",
+   "statut": "exact",
+   "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
+   "maj": "2026-12-24"
   }
  ],
  "genere": true
