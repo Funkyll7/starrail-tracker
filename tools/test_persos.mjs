@@ -120,5 +120,14 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   Battle.prototype.hit = hit;
   verif(vus.length > 0 && vus.every((x) => pres(x, 10 / 3)), `Aventurine : 3,33 de robustesse par rebond (${vus.length} rebonds)`);
 }
+{ // SPBase : la compétence de Qingque (120102) ne donne pas d'énergie, celle de Robin • Estivaria (151202) en donne 30
+  const gains = {}, gain = Battle.prototype.gain;
+  Battle.prototype.gain = function (a, x) { (gains[a.name] ||= new Set()).add(x); return gain.apply(this, arguments); };
+  const p = moitiesDe("chaos", S, N, "normal")[0];
+  for (const k of ["qingque", "robinest"]) simulerMoitie([{ kit: k, st: {} }, { kit: "aventurine", st: {} }], "chaos", p.niv, p.moitie, { ennemis: ENNEMIS, capacites: CAP, calage: CALAGE, corruption: D("corruption"), boss: D("boss"), ia: IA }, 1, 1);
+  Battle.prototype.gain = gain;
+  verif(gains.qingque && gains.qingque.has(20) && !gains.qingque.has(30), "Qingque : pas d'énergie en piochant");
+  verif(gains.robinest && gains.robinest.has(30), "Robin • Estivaria : 30 d'énergie avec la compétence");
+}
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");

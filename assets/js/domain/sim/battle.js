@@ -7739,7 +7739,7 @@ KITS.qingque = {
         }
         qqPioche(s, a, 2);
         a.cumuls += 1;
-        s.gain(a, PJ(a, "comp.energie", 30)); // AvatarSkillConfig 151202 (SPBase 30) et ModifySPNew AddRatio 1 dans Skill02_Phase02
+        s.gain(a, PJ(a, "comp.energie", 0)); // énergie 0 (AvatarSkillConfig 120102 : pas de SPBase)
         if (E(a, 4) && s.rand() < PJ(a, "e4.chance", 0.24)) autonome = true;
       }
     }
@@ -11726,7 +11726,7 @@ KITS.robinest = {
     if (s.peutPC()) { // auto-combat : la compétence (poids 1) passe devant l'ATQ normale (0,3) dès qu'il y a un PC
       s.depensePC();
       reInvoque(s, a);
-      s.gain(a, PJ(a, "comp.energie", 0)); // énergie 0 (AvatarSkillConfigLD 151202 : pas de SPBase) ; les +20 par Gazouilleur invoqué viennent de reInvoque
+      s.gain(a, PJ(a, "comp.energie", 30)); // AvatarSkillConfig 151202 (SPBase 30) et ModifySPNew AddRatio 1 dans Skill02_Phase02
       a.lastSkill = true;
     } else {
       s.hit(a, a.max * PJ(a, "atq.mult", nv(a, 0.5, "Normal")), "wind", [["boss", 1, PJ(a, "atq.robustesse", 10)]], { kind: "basic" });
@@ -12788,7 +12788,7 @@ KITS.sparxie = {
   },
   elation(s, a, P) {
     const f = 1 + (innees(s) ? innee(s, "sparxie")[4] : 0);
-    hitEla(s, a, PJ(a, "comicomp.mult", 0.5) * f, "fire", AOE(PJ(a, "comicomp.robustesse", 6)), P, { attack: true }); // texte du jeu : multiplicateur du niveau max 10 (la fiche du jeu donne le niveau 1, moitié moindre) ; robustesse 6 et énergie +5 (AvatarSkillConfig 150120)
+    hitEla(s, a, PJ(a, "comicomp.mult", 0.5) * f, "fire", AOE(PJ(a, "comicomp.robustesse", 20 / 3)), P, { attack: true }); // texte du jeu : multiplicateur du niveau max 10 (la fiche du jeu donne le niveau 1, moitié moindre) ; robustesse 20 / 3 et énergie +5 (AvatarSkillConfig 150120)
     s.gain(a, PJ(a, "comicomp.energie", 5));
     const n = PJ(a, "comicomp.instances", 20) + (E(a, 6) ? Math.min(PJ(a, "e6.cumuls", 40), Math.floor(P)) : 0);
     for (let i = 0; i < n; i++) hitEla(s, a, PJ(a, "comicomp.mult2", 0.25) * f, "fire", ALEA(s, 5 / 3), P); // robustesse 1,67 par rebond (AvatarSkillConfig 150120 : ShowStanceList [5, 20, 0])

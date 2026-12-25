@@ -573,6 +573,11 @@
    "date": "2026-12-25",
    "mode": "tous",
    "constat": "1.183.0 : robustesse par rebond de Phaénon (Fondation) et d'Aventurine (Visé juste) à 10 / 3 au lieu de 3 (ShowStanceList). 100 combats par nœud, F = 1 : aucun nœud ne change de plus de 60 points (Fiction 20284, nœud 1 : 27 841 pour 29 680)."
+  },
+  {
+   "date": "2026-12-25",
+   "mode": "tous",
+   "constat": "1.183.0 : robustesse et énergie de tous les personnages du moteur relevées en combat et comparées à AvatarSkillConfig (ShowStanceList, SPBase). Corrigés : Sparxie (6,67 au lieu de 6), Qingque (0 au lieu de 30 d'énergie par pioche), Robin • Estivaria (30 au lieu de 0). Aucun de ces trois n'est dans les équipes réelles du joueur : mesures inchangées."
   }
  ],
  "runsReelles": [

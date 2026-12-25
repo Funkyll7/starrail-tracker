@@ -8,7 +8,8 @@
     "Eidolon Ex d'Achéron : enregistré dès qu'on le coche, et un import ne l'efface plus.",
     "Corrosion de la Voracité : un ennemi corrompu revient à la fin de l'attaque qui l'abat, comme dans le jeu.",
     "Ennemis à plusieurs barres de robustesse : une perte forcée (Juge du gouffre des égarés, Voleur de flammes) passe maintenant à la barre suivante au lieu d'être coupée.",
-    "Phaénon et Aventurine : les frappes à rebond de Fondation et de Visé juste retirent 3,33 de robustesse, plus 3."
+    "Robustesse : les rebonds de Phaénon et d'Aventurine retirent 3,33 au lieu de 3, la comicompétence de Sparxie 6,67 au lieu de 6.",
+    "Qingque ne gagne plus 30 d'énergie à chaque pioche ; Robin • Estivaria gagne bien 30 d'énergie avec sa compétence. Les deux valeurs étaient inversées."
   ],
   "historique": [
     {
@@ -21,7 +22,8 @@
         "Eidolon Ex d'Achéron : enregistré dès qu'on le coche, et un import ne l'efface plus.",
         "Corrosion de la Voracité : un ennemi corrompu revient à la fin de l'attaque qui l'abat, comme dans le jeu.",
         "Ennemis à plusieurs barres de robustesse : une perte forcée (Juge du gouffre des égarés, Voleur de flammes) passe maintenant à la barre suivante au lieu d'être coupée.",
-        "Phaénon et Aventurine : les frappes à rebond de Fondation et de Visé juste retirent 3,33 de robustesse, plus 3."
+        "Robustesse : les rebonds de Phaénon et d'Aventurine retirent 3,33 au lieu de 3, la comicompétence de Sparxie 6,67 au lieu de 6.",
+        "Qingque ne gagne plus 30 d'énergie à chaque pioche ; Robin • Estivaria gagne bien 30 d'énergie avec sa compétence. Les deux valeurs étaient inversées."
       ]
     },
     {

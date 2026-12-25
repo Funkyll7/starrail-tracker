@@ -185,8 +185,8 @@
    "cle": "comicomp",
    "groupe": "Compétences",
    "titre": "Comicompétence — Retour sur scène acclamé !",
-   "jeu": "25 % de comidégâts de feu à tous les ennemis (niveau 1, 50 % au niveau 10) et 20 instances de 12,5 % (25 % au niveau 10) sur un ennemi aléatoire. +2 Frisson. Énergie +5, robustesse 20 (affichage 6).",
-   "sim": "hitEla(0,5 × f, AOE robustesse 6, attaque) ; énergie +5 ; 20 (+ min(40, Panache) à E6) instances ALEA de 0,25 × f ; Frisson +2. f = 2,2 si Ascension. 1.118.0 : robustesse 1,67 par rebond (AvatarSkillConfig 150120).",
+   "jeu": "25 % de comidégâts de feu à tous les ennemis (niveau 1, 50 % au niveau 10) et 20 instances de 12,5 % (25 % au niveau 10) sur un ennemi aléatoire. +2 Frisson. Énergie +5, robustesse 20 (6,67 affichées).",
+   "sim": "hitEla(0,5 × f, AOE robustesse 6,67, attaque) ; énergie +5 ; 20 (+ min(40, Panache) à E6) instances ALEA de 0,25 × f ; Frisson +2. f = 2,2 si Ascension. 1.118.0 : robustesse 1,67 par rebond (AvatarSkillConfig 150120).",
    "statut": "exact",
    "note": "Corrigé le 2026-12-15 : énergie +5 ajoutée (SPBase 5) et robustesse 10 → 6 (StanceDamageDisplay 6). Multiplicateurs du niveau 10 (la fiche du jeu donne le niveau 1).",
    "source": "AvatarSkillConfig 150120",
@@ -224,7 +224,7 @@
     {
      "cle": "comicomp.robustesse",
      "lib": "Robustesse retirée (tous)",
-     "defaut": 6,
+     "defaut": 6.67,
      "unite": "robustesse"
     }
    ]
