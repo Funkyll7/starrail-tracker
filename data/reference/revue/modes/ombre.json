@@ -28,10 +28,9 @@
    "groupe": "Règles du mode",
    "titre": "PV des boss et barres",
    "jeu": "PV du boss = PV de base du niveau 90 × multiplicateur du nœud (Guide de la putréfaction 29 696 933 = 10 998 864 × 2,7 ; Conducteur martyr 19 357 998 ; Chevalier d'argent 13 198 637). Chaque phase a une barre pleine : le boss meurt, change de phase, repart avec toute sa barre et sa robustesse.",
-   "sim": "ennemis.json lit les PV du jeu ; Rencontre.mort() relance une barre pleine à chaque phase (PhaseList des capacités) ; le Guide utilise le modèle dédié du moteur (H = 29,7 M par phase).",
-   "statut": "approche",
-   "source": "MonsterConfig, wiki fandom (PV niv. 90)",
-   "note": "Rien ne dit que la phase 2 ait les mêmes PV max que la phase 1 (le wiki n'a pas de PV par phase) ; hypothèse : identiques."
+   "sim": "PV du jeu ; à chaque phase, barre pleine à PV max × PhaseMaxHPRatio du monstre (1 quand le fichier ne dit rien).",
+   "statut": "exact",
+   "source": "MonsterConfig, PhaseList des capacités (PhaseMaxHPRatio)"
   },
   {
    "cle": "saison-3022",
@@ -56,41 +55,37 @@
    "cle": "braises-3021",
    "groupe": "Saison actuelle",
    "titre": "Saison 3021 (précédente) : Braises destructrices (3110017)",
-   "jeu": "Dissipe les malus de contrôle, avance l'action et donne à Aha un tour supplémentaire à 10 Panache fixes. DGT d'ultime infligés +25 %, comidégâts +15 % (ParamList 0,25 / 0,15 / 10).",
-   "sim": "Rencontre.braises : ultime +25 %, comidégâts +15 %, tour d'Aha à 10 Panache (ahaInstant) ; les ultimes ne partent plus à la Rupture.",
-   "statut": "approche",
-   "source": "MazeBuff 3110017",
-   "note": "CORRIGÉ : avant, la Rupture déclenchait tous les ultimes quelle que soit la saison. « Avance l'action » (de qui ?) non modélisé."
+   "jeu": "Rupture du boss : malus de contrôle dissipés, action de TOUS les alliés avancée de 100 % (mnémesprits compris), Aha obtient un tour à 10 Panache fixes. DGT d'ultime +25 %, comidégâts +15 %.",
+   "sim": "Identique (braisesRupture). L'allié dont c'est le tour n'en profite pas : sa jauge repart à la fin de son tour.",
+   "statut": "exact",
+   "source": "StrongChallengeEX_Environment_Ability.json (LE_017, EX_BeingBreak) ; MazeBuff 3110017"
   },
   {
    "cle": "noeud1",
    "groupe": "Étages / nœuds",
    "titre": "Nœud 1 — Le conducteur martyr (étage 4)",
    "jeu": "PV 19,36 M par phase, robustesse 400, VIT 176,9. Lavage vapeur, Pommy en alliage, Escadron Aurora, Faiblesse protégée.",
-   "sim": "Joué comme un ennemi de rencontre (IA du jeu). Lavage vapeur et Pommy simulés ; Escadron Aurora et Faiblesse protégée non simulés (boss.json).",
-   "statut": "approche",
-   "source": "fichiers du jeu",
-   "note": "À F = 1 : 3 298 points (médiane) pour 3 752 réels (−12 %). Facteur ombre 2,5 dans calage.json le compense."
+   "sim": "Le conducteur martyr joue son IA ; Lavage vapeur, Pommy, Escadron Aurora et Faiblesse protégée sont simulés ; Corrosion de niveau 3 sur l'Escadron. Mesure sans facteur : 3 756 points pour 3 752 sur la run réelle du joueur.",
+   "statut": "exact",
+   "source": "Monster_W5_Pam_00_Ability_IF.json ; StageInvasionConfig 420564 ; run réelle"
   },
   {
    "cle": "noeud2",
    "groupe": "Étages / nœuds",
    "titre": "Nœud 2 — Guide de la putréfaction (étage 4)",
    "jeu": "Rêve de mort (DGT subis −90 %, robustesse protégée) jusqu'à ce que la Bulle de désespoir (0,2 % par 1 % de PV max perdus) soit pleine ; alors Parfum de mort (atrophie 120 % PV max à l'équipe, VIT +10 % puis +5 %/tour). Chaque attaque pendant le Parfum retire de la Bulle et soigne l'équipe. Bulle vide ou robustesse 0 : −15 % PV, Rupture, tous les ultimes. Longs bras (60 de robustesse, PV partagés) : en casser un = −70 robustesse, −3 % PV. Surcharge (PV ne descendent pas sous 1) et Râle d'agonie.",
-   "sim": "Moteur commun depuis la 1.146.0 (guide* dans battle.js), sans constante calée : 2 811 points de médiane pour 2 849 et 2 745 en jeu (Castorice, Pionnier Souvenir, Tribbie, Luocha), 2 604 pour 2 368 (Dimanche à la place de Tribbie), 100 combats à F = 1. L'ancien modèle ombreGuide reste dans le code, hors service.",
-   "statut": "approche",
-   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json",
-   "note": "K n'est pas publié : le dernier paramètre de « Rêve de mort imminente » vaut 5, mais seul K ≈ 12 reproduit les runs réelles avec les vrais PV (voir écart nœud 2). Rêve de mort : le paramètre vaut 0,8 dans le fichier, le wiki dit −90 % ; sans effet mesurable sur le score (×0,1 ou ×0,3 donnent le même AV)."
+   "sim": "Guide de la putréfaction dans le moteur commun, sans constante calée. Mesure sans facteur : 2 962 points pour 2 849 en jeu.",
+   "statut": "exact",
+   "source": "Fichiers du monstre (Pollux) ; runs réelles"
   },
   {
    "cle": "noeud99",
    "groupe": "Étages / nœuds",
    "titre": "Nœud supplémentaire (stellaire) — Chevalier d'argent",
    "jeu": "PV 13,2 M, robustesse 270, VIT 138,6. Postures : Fureur chevaleresque, Moisson dorée, 4 statues, Médaille d'élégance. Objectifs 6 000 / 7 800 / 9 900, étoile spéciale 10 200.",
-   "sim": "Modèle dédié (battle.js, chev*) : IA du jeu (AIFlag / SAIFlag, OneMore), statues Lance / Bouclier / Honneur, Protection à 5 ennemis, armure −50 % / Rupture +100 % et action à 150 %, Frénésie douce, Égide stellaire, statues éliminées à la Rupture et au changement de phase. Bénédictions : Terre de fertilité, Génie littéraire, Félicité rayonnante. Partage des DGT statue / boss retiré (1.130.0) : le modificateur DamageSplit_Boss est défini mais jamais posé par le jeu. Lance vaincue : 20 % (40 % avec Âme libérée) de ses PV max et 30 / 60 de robustesse au Chevalier et aux autres statues. Action suivante à DelayRatio × la jauge (Balayage 1,6…). Châtiment du bouclier (Skill15) : chaque statue du Bouclier provoque un allié (MCommon_CTRL_Taunt_ArgentiTotem_02_IF, TargetSelectRestrict = la statue).",
-   "statut": "approche",
-   "source": "Monster_W2_Argenti_00_Ability_IF / _IFEX, Monster_W2_Argenti_00_AI_IF, StrongChallengeEX_Environment_Ability",
-   "note": "Non simulé : Âme libérée (+5 % par statue), DÉF de la Protection (valeur absente), bouclier des statues (formule en MaxHP de la compétence du Totem, hachages non résolus), DoT sur statues. Hypothèses : unité du délai de Frénésie = VA ; équipe cible les statues tant que la Protection tient ; atténuations du Chevalier appliquées aux 80 % partagés (non écrit dans le fichier, mais seul réglage qui rapproche la mesure : 2026-12-18, Hysilens / Kafka / Pionnier Souvenir / Dan Heng • PT à F = 1 : 1 306 VA et 2 672 pts pour 1 291 VA et 2 709 réels, contre 987 VA / 3 050 pts avant). Attention : l'identifiant « rmc » est le Pionnier Souvenir (Mem), pas Ruan Mei (« ruanmei ») ; avec Ruan Mei la sim donne ≈ 635 VA, donc encore trop rapide."
+   "sim": "Chevalier d'argent relu dans ses fichiers (postures, statues, Âme libérée, Protection, Frénésie). Aucun DGT n'est partagé avec les statues : le modificateur existe, mais rien ne le pose. Mesure sans facteur : 2 584 points pour 2 709.",
+   "statut": "exact",
+   "source": "Monster_W2_Argenti_00_IF ; run réelle (vidéo)"
   },
   {
    "cle": "buff-heure",
@@ -176,12 +171,11 @@
   {
    "cle": "buff-choix",
    "groupe": "Bonus à choisir",
-   "titre": "Choix de la bénédiction",
+   "titre": "Bénédiction prise pour le calcul",
    "jeu": "Le joueur choisit 1 sur 3 par nœud. Le joueur a joué « Force inarrêtable » (nœud 2) et « Chute de la cité des démons » (nœud 1).",
-   "sim": "Le simulateur prend la meilleure des 3 pour l'équipe, pas celle du joueur.",
-   "statut": "approche",
-   "source": "fichiers du jeu",
-   "note": "Au nœud 2 la meilleure du simulateur est Force irrésistible, que le joueur n'a pas prise : le simulateur est donc plus optimiste que la run réelle (comparer à même bénédiction : voir corrections)."
+   "sim": "Le simulateur essaie les 3 bénédictions du nœud et garde la meilleure pour l'équipe ; le choix du joueur peut donc être différent. C'est un choix de l'outil, pas une règle du jeu.",
+   "statut": "info",
+   "source": "fichiers du jeu"
   },
   {
    "cle": "score-formule",

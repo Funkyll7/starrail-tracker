@@ -80,9 +80,9 @@
       "groupe": "Compétences",
       "titre": "Ultime — Du ciel à la terre",
       "jeu": "Consomme 120 énergie (énergie max 240). Parade : Yunli provoque tous les ennemis jusqu'à la fin du prochain tour allié ou ennemi ; son prochain contre devient Sens de l'éradication (220 % sur la cible, 110 % sur les adjacents, puis 6 × 72 % sur des ennemis aléatoires, DGT CRIT +100 %). Sans contre, Sens de l'entaille (220 % / 110 %, sans les 6 frappes) à la fin de la Parade. DGT d'ultime. +5 énergie.",
-      "sim": "yunliUlt : −120 énergie +5, Parade ; yunliContre : Sens de l'éradication au premier coup reçu (robustesse 20 / 10, puis 6 × 72 % à robustesse 5), Sens de l'entaille au tour suivant de Yunli si aucun contre ; A2 : l'entaille suivante devient éradication.",
+      "sim": "Parade tenue jusqu'à la fin du tour suivant (allié ou ennemi) ; tous les ennemis sont provoqués pendant ce temps ; perdue si Yunli est contrôlée ; sans attaque reçue, l'Entaille part à la fin.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse des 6 frappes 3 → 5 (Avatar_Yunli_00_Skill03_SuperCounter : Stance_One × 0,25, ShowStanceList 122103 [60,0,30]). Durée exacte de la Parade toujours approchée (tenue jusqu'au tour de Yunli).",
+      "note": "Corrigé le 2026-12-25 : durée exacte codée.",
       "source": "texte du jeu ; AvatarSkillConfig 122103",
       "params": [
         {
@@ -128,10 +128,9 @@
       "groupe": "Compétences",
       "titre": "Talent — Représailles de la forge",
       "jeu": "Quand un ennemi attaque Yunli : +15 énergie et contre immédiat de 120 % de l'ATQ sur l'assaillant, 60 % sur les adjacents (150 % / 75 % niv. 15). +10 énergie par le contre, robustesse 10 / 10.",
-      "sim": "apresAttaqueEnnemie : +15 énergie, contre 120 % + 50 % adjacents (robustesse 10 / 10, corrigé), +10 énergie (corrigé).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 : robustesse des adjacents 5 → 10 ; +10 énergie du contre ajouté. Les adjacents reçoivent 50 % du contre au lieu de 60 %/120 % = 50 % : conforme (60/120).",
-      "source": "texte du jeu ; AvatarSkillConfig 122104",
+      "sim": "KITS.yunli : contre de 120 % sur l'assaillant et 60 % sur ses adjacents (une cible au hasard s'il est vaincu), robustesse 10 / 10 ; +15 énergie par coup subi, +10 par contre.",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar/Avatar_Yunli_00_Ability.json (Insert)",
       "params": [
         {
           "cle": "talent.mult",

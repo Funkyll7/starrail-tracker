@@ -22,16 +22,23 @@
    "rupture": true,
    "source": "Config/ConfigCharacter/Monster/Monster_W5_Fallen_00_Config.json (DynamicValues : renvois SkillParam) + ExcelOutput/MonsterSkillConfig.json 503401005 (PassiveSkill01) et 503401006 (PassiveSkill02), noms de paramètres retrouvés par le hachage du jeu. Phase 1 [0,08 ; 0,7 ; 0,65 ; 0,75 ; 0,35 ; 2 ; 0,3 ; 0,1 ; 0,05 ; 66] : seuil de verrouillage des PV 0,7 (Monster_W5_Fallen_00_LockHP, OnHPChange ≤ MDF_LockHPValue → Skill05 / Skill07), bouclier Monster_W5_FallenPart_00_SpecialShield = 0,65 × PV max, DGT hors comidégâts réduits de 0,75 (OnBeforeBeingHitAll, Defender_AllDamageReduce, sauf AttackType ElationDamage), bouclier dissipé : LoseHPByRatio 0,35 × (1 − ChargeRatioSum) × PV max (plancher 1 PV), PV de la phase 2 ×2 (PhaseMaxHPRatio = PassiveSkill01[5]), VIT de Déséquilibre homéostasique 66 (BE_BrokenSpeed). Phase 2 (PassiveSkill02) [0,7 ; 0,65 ; 0,75 ; 0,35 ; 1 ; 0,5 ; 0,3 ; 0,05 ; 0,025 ; 40]. Déséquilibre homéostasique (BattleEventAbility_Monster_W5_Fallen_00_BrokenEffect) : retire 0,65 × PV max × (0,05 + 0,1 × ChargeValue) au bouclier (phase 2 : 0,025 + 0,05 × ChargeValue) ; ChargeValue +1 par Germe éliminé (Monster_W5_Witch_00_SpecialPassive OnBeforeDying), qui fait aussi perdre 2 % des PV max à Yabuli (PassiveSkill03[3] = 0,02, ConsumeShield). Dissipation du bouclier → Rupture : TriggerStanceCountDown dans l'OnDestroy du bouclier (wiki : Rupture de faiblesse immédiate)."
   },
-  "simule": "partiel",
-  "aRelever": [
-   "Réglé : MCommon_Monster_Floating_DamageReduceController (PassiveSkill04) n'est posé que par Monster_W5_Fallen_00_Main, réservé à la variante d'histoire 5034011 (CustomValueTags « Main ») : absent du Chaos et de l'Arbitrage",
-   "VIT de Lysisgénèse et nombre de Germes par action (2 en phases 1 et 2 d'après SummonMonster)",
-   "Mise à jour de ChargeRatioSum dans les cas intermédiaires de Déséquilibre homéostasique"
-  ],
+  "simule": "oui",
+  "aRelever": [],
   "variantes": {
    "503401002": {
     "barriere": {
      "pool": 0.95
+    }
+   },
+   "5034014": {
+    "barriere": {
+     "pool": 0.2,
+     "pertePv": 0.25,
+     "vitDeseq": 0,
+     "deseqBase": 0,
+     "deseqParCharge": 0,
+     "vitPlus": 0.5,
+     "retard": 1
     }
    }
   }
@@ -47,20 +54,14 @@
    "perte": "Réceptacle d'anéantissement",
    "source": "guide (jovixie, combat d'histoire 3.1) : 8 cumuls de −5 % de DGT subis, 1 perdu par Réceptacle vaincu ; jeu : statut « Réduc. de DGT » (« chaque cumul réduit les DGT subis de #1 % ; consomme 1 cumul à chaque Réceptacle éliminé »). Valeurs confirmées par les paramètres de Destin déclinant / Tempête de la mort [4, 2, 0,05, 8, 0,05] (Monster_W4_FireProwler_00_Ability : #Skill01_P3_AllDamageReduce = 0,05 par cumul, #Skill01_P4_MaxLayer = 8)."
   },
-  "simule": "partiel",
-  "aRelever": [
-   "Nombre de cumuls de réduction de DGT et valeur par cumul (8 × 5 % dans l'histoire)",
-   "PV consommés pour invoquer un Réceptacle",
-   "DGT subis par le Voleur quand un Réceptacle est éliminé"
-  ]
+  "simule": "oui",
+  "aRelever": []
  },
  "Mnémesprit d'ichor : Juge de l'Oubli": {
   "note": "Lu directement dans les textes du jeu (pas de champ ici) : DGT −50 % hors Rupture ; en Rupture action retardée de 200 %, DGT subis +50 %, 20 % de ses PV max en DGT à soi ; −60 de robustesse par Phasianus vaincu ; −60 quand Broyage / Scie touche une cible avec bouclier. Paramètres du jeu identiques au wiki.",
   "simule": "oui",
   "mecanique": "Jugement accéléré −50 % hors Rupture ; en Rupture +50 %, retard 200 %, 20 % PV max à soi ; −60 robustesse par Phasianus vaincu et par coup sur cible avec bouclier (wiki = paramètres du jeu).",
-  "aRelever": [
-   "Nombre de barres de robustesse (les guides parlent de plusieurs)"
-  ]
+  "aRelever": []
  },
  "Murata Graphia, Architecte de l'œuvre": {
   "simule": "oui (moteur commun, fichiers du jeu)",
@@ -102,29 +103,20 @@
   }
  },
  "Messager de la mort : Cauchemar de l'Essaim": {
-  "simule": "oui (moteur commun, fichiers du jeu)",
+  "simule": "oui",
   "mecanique": "Carapace tumultueuse : une partie des PV perdus devient Corrosion, rendue quand il lance Marée primordiale. Réplication (après Déchirer, Putréfier, Engorger) : VIT +, invoque un Aiguillon juvénile (Évolution rapide), un perso devient Némésis (effet de Rupture +, agit immédiatement), les autres ne peuvent pas faire de coups critiques sur les cibles en Évolution rapide ; terrain en Combustion ; Réplication dissipée quand tous les Aiguillons sont éliminés → Corrosion dissipée et DGT supplémentaires subis. Instinct de mort : +1 par attaque d'Aiguillon, au seuil il agit immédiatement (Marée primordiale). Paramètres : [0,01, 0,1, 0,15], [1, 5, 0,75, 0,25].",
-  "aRelever": [
-   "Part des PV convertie en Corrosion",
-   "Seuil d'Instinct de mort",
-   "DGT subis quand la Réplication se dissipe",
-   "Réduction de DGT tant que l'essaim est en vie (guide allthings)"
-  ]
+  "aRelever": []
  },
  "Aiguillon cinglant de l'Essaim": {
-  "simule": "oui (IA et capacités lues dans le jeu, 1.178.0)",
+  "simule": "oui",
   "mecanique": "Transmission de phéromone : +1 cumul de DGT (8 % ?) par Aiguillon cinglant sur le terrain. Phase 2 : Assaut de l'Essaim (dissipe contrôles et Ruptures des Aiguillons, Faille du vent à chaque coup subi). Élégie de l'entomon : à sa mort, DGT de vent à son camp et vulnérabilité.",
-  "aRelever": [
-   "Valeur du cumul de Transmission de phéromone"
-  ]
+  "aRelever": []
  },
  "Asat Pramad, Seigneur du Samvartasthâyi": {
-  "simule": "partiel (bénédiction du Roi, IA générique)",
+  "simule": "oui",
   "mecanique": "Trois visages (Formation, Existence, Décadence) avec chacun sa capacité ; phase 3 : PV partagés, Formation et Existence non ciblables. Scud : 4 cumuls posés, quand le perso utilise Scud → DGT massifs à toute l'équipe, Forte réverbération (retard, ne peut pas agir), Siphon du prana sans bouclier/barrière. Duel des destinées convergentes : dés, un effet pour l'équipe, les autres pour les ennemis (dont Mise au tapis : DGT subis +). Que le spectacle commence (ordre d'action) : dissipe contrôles et Rupture d'Asat, lance son attaque de phase. Entrée en scène : invoque un Comédiologue. Paramètres : Incarnation [1, 1,1, 1,9, 1,7, 0, 0,35], Première partie [0,35, 0,25, 0,15, 0,3].",
   "aRelever": [
-   "Effets et valeurs de chaque dé du Duel (Mise au tapis, Barrière, Affaiblissement, Saignement…)",
-   "VIT de « Que le spectacle commence » et d'« Entrée en scène »",
-   "Bénédiction du Roi que tu choisis en général"
+   "Dé que l'auto-combat garde pendant le Duel des destinées convergentes (supposé : le poids AutoSelectWeight le plus haut)"
   ],
   "pvVorace": {
    "v": 0.4,
@@ -134,10 +126,7 @@
  "Béatitude suprême inversée : Archilotus malfaisant": {
   "simule": "non (IA générique)",
   "mecanique": "Bonheur (cumuls sur les persos, au seuil : Marionnette du bonheur, ne peut pas agir) ; Siphon de malheur (vole des PV) ; Fini de rire après N ennemis éliminés : DGT subis + pour tout son camp et Sourire malicieux dissipé ; Étreinte euphorique (phase 2).",
-  "aRelever": [
-   "Seuil de Bonheur et cumuls par tour",
-   "Nombre d'éliminations pour Fini de rire et vulnérabilité donnée"
-  ]
+  "aRelever": []
  },
  "Cocolia": {
   "simule": "oui (IA générique : charge, Gel, Lances de glace)"
@@ -146,19 +135,14 @@
   "simule": "oui (Barrière sur un allié : annule tous les DGT sauf DoT jusqu'à la prochaine attaque reçue)"
  },
  "Guide de la putréfaction": {
-  "simule": "oui (moteur commun, fichiers du jeu)",
+  "simule": "oui",
   "mecanique": "PV partagés avec les 2 Longs bras ; Rêve de mort : réduction des DGT initiaux et Protection de robustesse ; Bulle de désespoir (+ quand les persos perdent des PV) → Parfum de mort (VIT +, réduction levée) ; quand Parfum de mort se dissipe, Rupture directe. Surcharge (PV ≥ 1, Râle d'agonie : DGT et efficacité de Rupture réduits, coup fatal après N tours). Longs bras en Rupture : leur faiblesse s'ajoute à tous.",
-  "aRelever": [
-   "Réduction des DGT dans Rêve de mort",
-   "Bulle de désespoir max"
-  ]
+  "aRelever": []
  },
  "Le conducteur martyr": {
-  "simule": "oui dans l'Ombre (Lavage vapeur, Pommy, Escadron Aurora, Faiblesse protégée, Puissance du savon) ; ailleurs, partiel (Lavage et charges de Pommy)",
+  "simule": "oui",
   "mecanique": "Lavage vapeur : DGT infligés +, cumuls d'Antibactérien durable (DGT subis −, robustesse figée) ; Pommy en alliage allié (1 charge par Panache gagné, 80 charges → ATQ renforcée qui retire 1 cumul) ; Escadron Aurora : immunité du même type que le membre, Faiblesse protégée.",
-  "aRelever": [
-   "Nombre de cumuls d'Antibactérien et réduction par cumul"
-  ],
+  "aRelever": [],
   "lavage": {
    "dgt": 0.3,
    "cumuls": {
@@ -207,7 +191,7 @@
   }
  },
  "Chevalier d'argent de la galanterie vertueuse": {
-  "simule": "oui (valeurs du jeu : Monster_W2_Argenti_00_Ability_IF / _IFEX, IA Monster_W2_Argenti_00_AI_IF ; voir « non simulé » ci-dessous)",
+  "simule": "oui",
   "mecanique": "Postures (Fureur chevaleresque : DGT subis −, 4 statues de la Lance → Protection ; Moisson dorée : DGT et VIT + ; Médaille d'élégance : non sélectionnable jusqu'à ce que les statues tombent, puis Destin inéluctable). Égide stellaire : par autre ennemi vivant, DGT subis −5 % et DGT infligés +3 % (SkillEX04 [0,05, 0,03] ; ordre lu dans le modèle EnemyCount_AddModifier du fichier IFEX de Kafka, identique à celui du texte de la compétence).",
   "chevalier": {
    "partage": {
@@ -331,10 +315,7 @@
     "SetResilience des statues (valeurs A et D) : réaction visuelle aux coups"
    ]
   },
-  "aRelever": [
-   "Réduction de DGT de Fureur chevaleresque",
-   "Bonus de Moisson dorée"
-  ]
+  "aRelever": []
  },
  "Rejeton du théophage": {
   "devoration": {

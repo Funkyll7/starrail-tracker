@@ -354,11 +354,10 @@
     {
       "cle": "beni",
       "groupe": "Particularités",
-      "titre": "Choix du béni",
-      "jeu": "Le joueur choisit l'allié.",
-      "sim": "sundayTarget(s, a) : priorité aux DPS. La compétence n'est relancée qu'une fois la Brûlure ardente finie (3 tours).",
-      "statut": "approche",
-      "note": "Politique du simulateur.",
+      "titre": "Auto-combat : allié visé",
+      "jeu": "En manuel, le joueur choisit. En auto, le jeu multiplie la puissance de combat de chaque allié par son étiquette DamageCarry (fichiers ComplexSkillAI et AITagList).",
+      "sim": "battle.js etiquetteDPS / sundayTarget : même étiquette (Castorice 100, 10 avec son dragon ; Aglaé 1, 100 en Posture ; Gilgamesh 10 avec Saber ; Cyrène 10 à l'E6 ; perso sans étiquette 0). À étiquette égale, un ordre fixe remplace la puissance de combat, que l'export du jeu ne donne pas.",
+      "statut": "info",
       "source": "battle.js KITS.fugue.turn"
     }
   ]

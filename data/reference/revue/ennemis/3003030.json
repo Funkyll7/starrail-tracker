@@ -39,10 +39,10 @@
    "groupe": "Coups",
    "titre": "Réprimande des masses",
    "jeu": "« Réprimande des masses » — Inflige des DGT physiques mineurs à une cible désignée et aux cibles adjacentes. Élément : physique. Cible (donnée du jeu) : diffusion. Paramètres du jeu : [3, 0] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 2/4). Cible principale tirée selon l'aggro : ATQ de l'ennemi × 3 ; voisins directs : × 1,5 (50 % du multiplicateur : valeur supposée par le code, le paramètre 2 n'est pas inférieur au 1er) ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
+   "sim": "Jouée dans le cycle simulé (position 2/4). Cible principale tirée selon l'aggro : ATQ de l'ennemi × 3 ; voisins directs : × 3 (même multiplicateur dans le fichier de la capacité) ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10",
    "statut": "exact",
    "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "le multiplicateur des voisins est une hypothèse du code (moitié du principal)"
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-300303003",

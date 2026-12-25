@@ -177,9 +177,9 @@
       "groupe": "Traces",
       "titre": "A4 — Freinage cyclique",
       "jeu": "+3 énergie pour chaque cumul de Soif obtenu.",
-      "sim": "+3 énergie par cumul de Soif réellement gagné (4 au plus).",
+      "sim": "+3 énergie par cumul de Soif réellement gagné (4 au plus), multipliée par la récupération d'énergie.",
       "statut": "exact",
-      "note": "Le jeu donne +3 par cumul obtenu ; le code ne compte que ceux qui ne dépassent pas le maximum de 4. À vérifier : le texte ne précise pas ce cas.",
+      "note": "Corrigé le 2026-12-25 : règle lue : MAvatar_Luka_ReloadBullet compte seulement les cumuls qui ne dépassent pas 4 (4 − BulletCount).",
       "source": "Avatar_Luka_00_Ability.json, SkillTree02 et ReloadBullet",
       "params": [
         {
@@ -325,11 +325,10 @@
       "cle": "choix",
       "groupe": "Particularités",
       "titre": "Choix de l'action",
-      "jeu": "—",
-      "sim": "Renforcée dès 2 cumuls ; compétence seulement si le boss ne saigne pas ; sinon ATQ normale.",
-      "statut": "approche",
-      "note": "Choix de l'IA du simulateur (pas du jeu).",
-      "source": "code"
+      "jeu": "L'auto-combat compare les notes de l'ATQ normale (renforcée à 2 cumuls : 20, + 80 si la cible saigne) et de la compétence (PV, Faiblesse, points de compétence).",
+      "sim": "Même calcul, avec les poids du fichier d'IA de Luka.",
+      "statut": "exact",
+      "source": "Avatar_Luka_00_ComplexSkillAI (Add_Luka_ChargePoint)"
     }
   ]
 }

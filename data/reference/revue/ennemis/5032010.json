@@ -1,0 +1,47 @@
+{
+ "id": "5032010",
+ "nom": "Germe de la bête déchaînée",
+ "groupe": "Fiction pure — Royaume des mortels en peinture",
+ "sous": "Apparaît dans : Fiction pure « Royaume des mortels en peinture ».",
+ "maj": "2026-12-15",
+ "resume": "Sbire qui soigne et renforce Yabuli, ou un équipier quand il est absent.",
+ "capacites": [
+  {
+   "cle": "stats",
+   "groupe": "Statistiques",
+   "titre": "PV, ATQ, DÉF, VIT, robustesse, faiblesses, RÉS",
+   "jeu": "Rang : MinionLv2 (sbire). Niveau 85 : PV 52 526, ATQ 425,3, DÉF 1050, VIT 158,4, robustesse 30, RÉS aux effets 20 %. Faiblesses : feu, vent, imaginaire. RÉS élémentaires (hors faiblesses) : physique 20 %, glace 20 %, foudre 20 %, quantique 20 %.",
+   "sim": "Le code lit ces valeurs telles quelles (class Ennemi : PV, ATQ, VIT, robustesse, faiblesses, RÉS, RÉS aux effets, délai initial). La DÉF est recalculée avec le niveau (200 + 10 × niveau), ce qui redonne la valeur du jeu. Les DGT reçus passent par le calage du mode (calage.json).",
+   "statut": "exact",
+   "source": "data/modes/ennemis.json (extraction du jeu 4.7)"
+  },
+  {
+   "cle": "ia",
+   "groupe": "Comportement",
+   "titre": "Ordre des capacités et ciblage (IA)",
+   "jeu": "Fichier d'IA du jeu : Monster_W5_Witch_00_AI.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : Decision01 (score 0.5) — AIFlag == 1 ET nombre d'unités (Monster_W5_Fallen_00_Self) >= 1 ET phase == 1 : utilise « Contrôle de couplage préliminaire » || Decision01 (score 0.5) — AIFlag == 2 ET nombre d'unités (Monster_W5_Fallen_00_Self) >= 1 ET phase == 1 : si nombre d'unités (AllLightTeam) > 0 : utilise « Mort dans l'œuf » sinon utilise « Contrôle de couplage préliminaire » || Decision01 (score 0.5) — AIFlag == 1 ET nombre d'unités (Monster_W5_Fallen_00_Self) >= 1 ET phase >= 2 : utilise « Contrôle de couplage préliminaire » || Decision01 (score 0.5) — AIFlag == 2 ET nombre d'unités (Monster_W5_Fallen_00_Self) >= 1 ET phase >= 2 : si nombre d'unités (AllLightTeam) > 0 : utilise « Mort dans l'œuf » sinon utilise « Contrôle de couplage préliminaire » || Decision01 (score 0.5) — AIFlag == 1 : si nombre d'unités (AllTeammate) >= 1 : utilise « Contrôle de couplage préliminaire » sinon utilise « Mort dans l'œuf » || Decision01 (score 0.5) — AIFlag == 2 : utilise « Mort dans l'œuf »",
+   "sim": "IA du jeu, partagée avec les Germes de l'Arbitrage : Skill02 puis Skill01. Sous Yabuli, l'ordre d'attaque va au Germe qui équilibre attaquants et soutiens.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_W5_Witch_00_AI.json"
+  },
+  {
+   "cle": "coup-503201001",
+   "groupe": "Coups",
+   "titre": "Mort dans l'œuf",
+   "jeu": "« Mort dans l'œuf » (Skill01, phase 1, recharge 1, délai initial 1) — Inflige des DGT quantiques mineurs à un personnage cible désigné et lui applique 1 cumul de Décadence. Élément : quantique. Cible : —. Paramètres du jeu : [2.2, 3, 2, 3, 0.1, 0.1, 3, 5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
+   "sim": "DGT 220 % de l'ATQ au personnage désigné par Calibrage (sinon selon la menace), VIT −10 % (3 tours, 5 cumuls) ; quand Yabuli est là : +1 Décomposition de la divinité déchue et Dévoration d'essence (10 % des PV max bloqués, 5 cumuls).",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  },
+  {
+   "cle": "passif-503201002",
+   "groupe": "Passifs et phases",
+   "titre": "Contrôle de couplage préliminaire",
+   "jeu": "« Contrôle de couplage préliminaire » (Skill02, phase 1, recharge 1, délai initial 1) — Restaure les PV d'une unité de son équipe désignée et augmente ses DGT infligés. Paramètres du jeu : [0.02, 0.1, 2, 5].",
+   "sim": "Cible Yabuli : soin de 2 % de ses PV max et DGT +10 % (2 tours, 5 cumuls), puis Skill01 au tour suivant. Sans lui, une autre unité de son camp.",
+   "statut": "exact",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+  }
+ ],
+ "genere": true
+}

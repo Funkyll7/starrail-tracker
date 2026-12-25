@@ -30,19 +30,20 @@
    "groupe": "Coups",
    "titre": "Météore vigilant",
    "jeu": "« Météore vigilant » — Inflige des DGT de vent à une cible unique, et a de fortes chances d'appliquer Faille du vent. Élément : vent. Cible (donnée du jeu) : unique. Paramètres du jeu : [3] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 1/4). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 3 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (vent) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10 ; Faille du vent : chance de base 100 %, 2 tour(s), DGT de 50 % de l'ATQ de l'ennemi au début du tour de l'allié (paramètre non trouvé : le code prend 50 % par défaut)",
+   "sim": "Jouée dans le cycle simulé (position 1/4). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 3 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (vent) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10 ; Faille du vent : chance de base 100 %, 2 tours, DGT de 75 % de l'ATQ de l'ennemi au début du tour de l'allié, 5 cumuls au plus",
    "statut": "exact",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166"
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-800305002",
    "groupe": "Coups",
    "titre": "Marcheur du vent",
    "jeu": "« Marcheur du vent » — Inflige des DGT de vent mineurs à une cible unique et aux unités adjacentes, avec une chance d'infliger Faille du vent. Élément : vent. Cible (donnée du jeu) : diffusion. Paramètres du jeu : [2,2] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 2/4). Cible principale tirée selon l'aggro : ATQ de l'ennemi × 2,2 ; voisins directs : × 1,1 (50 % du multiplicateur : valeur supposée par le code, le paramètre 2 n'est pas inférieur au 1er) ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (vent) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10 ; Faille du vent : chance de base 50 %, 2 tour(s), DGT de 50 % de l'ATQ de l'ennemi au début du tour de l'allié (paramètre non trouvé : le code prend 50 % par défaut)",
+   "sim": "Jouée dans le cycle simulé (position 2/4). Cible principale tirée selon l'aggro : ATQ de l'ennemi × 2,2 ; voisins directs : × 2,2 (même multiplicateur dans le fichier de la capacité) ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (vent) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10 ; Faille du vent : chance de base 100 %, 2 tours, DGT de 75 % de l'ATQ de l'ennemi au début du tour de l'allié, 5 cumuls au plus (voisins compris)",
    "statut": "exact",
    "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "le multiplicateur des voisins est une hypothèse du code (moitié du principal)"
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-800305003",

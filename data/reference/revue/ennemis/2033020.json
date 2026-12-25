@@ -31,8 +31,8 @@
    "jeu": "« Rituel » (PassiveSkill01, phases 1/2/3, recharge 1, délai initial 1) — La Gueule dévore-nuages, les Griffes de fracture dimensionnelle et la Queue purificatrice de monde partagent leurs PV avec l'Ombre de Feixiao. Paramètres du jeu : []. Énergie donnée à l'allié touché : 10.",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   }
  ],
  "genere": true

@@ -71,7 +71,7 @@
       "jeu": "90 % de l'ATQ sur tous, puis consomme 3 Puissance minérale pour 90 % sur un ennemi aléatoire, jusqu'à 33 fois. Si les PC > 2 : les consomme jusqu'à 2, +2 Puissance par PC. Conditions : Puissance ≥ 15 ou PC ≥ 7.",
       "sim": "hit(ATQ × 0,9, AOE 20) ; conversion PC > 2 en Puissance (+2) ; boucle 3 Puissance → 0,9 × ATQ (aléatoire, robustesse 2), 33 max ; énergie +30 ; A4 : VIT +20 %.",
       "statut": "exact",
-      "note": "Énergie et robustesse supposées (30 / 20 / 2) : valeurs non trouvées dans la table du jeu. Les 4 PC gagnés par Rin à la technique ne sont pas concernés.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : énergie 30, robustesse 60 et 6 unités du jeu (20 et 2 affichés).",
       "source": "texte du jeu",
       "params": [
         {
@@ -128,11 +128,10 @@
       "cle": "ult",
       "groupe": "Compétences",
       "titre": "Ultime — An Gal Ta Ki Gal Šè",
-      "jeu": "600 % de l'ATQ sur un ennemi, 200 % sur les autres. +1 PC pour les alliés. DGT subis par tous les ennemis +20 % pendant 3 tours.",
-      "sim": "rinUlt : hit(ATQ × 6, adjacents × 2 / 6), +1 PC, g.rinVuln = 3 (vulnérabilité 20 %), A6 : +12 Puissance (E6 : 24), E6 : tour supplémentaire (av = 0).",
-      "statut": "approche",
-      "note": "À E6 le texte donne « 24 Puissance » en plus de A6 (12) : le simulateur remplace 12 par 24 (lecture à confirmer en jeu).",
-      "source": "texte du jeu",
+      "jeu": "600 % de l'ATQ sur un ennemi, 200 % sur les autres. +1 PC pour les alliés. DGT subis par tous les ennemis +20 % pendant 3 tours. Énergie +5.",
+      "sim": "rinUlt : +1 PC, +12 Puissance (A6), +24 de plus à l'E6, DGT subis +20 % sur tous les ennemis (malus propre à chacun, 3 de ses tours), puis 600 % sur la cible et 200 % sur tous les autres. E6 : 1 tour supplémentaire.",
+      "statut": "exact",
+      "source": "Avatar_TohsakaRin_00_Skill03_Phase02",
       "params": [
         {
           "cle": "ult.mult",
@@ -224,9 +223,8 @@
       "groupe": "Compétences",
       "titre": "Talent — Style Tohsaka libre",
       "jeu": "Après la compétence d'Archer (Caladbolg II) : s'il reste ≤ 3 PC (ou 5 lancers pendant Connexion de circuits), Rin et Archer lancent une ATQ conjointe sur tous : 300 % chacun, +4 PC. 1 fois par tour de Rin.",
-      "sim": "hit() : si Archer lance sa compétence avec PC ≤ 3 et que la conjointe n'a pas été faite : hit(Rin × 3, AOE robustesse 20) + hit(Archer × 3, sans robustesse), +4 PC.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 (données du jeu) : l'ATQ d'Archer de la conjointe ne retire plus 20 de robustesse (Insert_Phase02_Archer : aucune robustesse ; seule Rin retire 20, AvatarSkillConfig 150805 [0,60,0]). La condition « 5 lancers pendant Connexion de circuits » n'est pas modélisée.",
+      "sim": "hit() : après une compétence d'Archer, s'il reste 3 PC ou moins, ou si c'est la 5e de sa Connexion de circuits : Rin × 3 (robustesse 20, énergie +10), Archer × 3 (sans robustesse), +4 PC. De nouveau possible à la fin du tour de Rin.",
+      "statut": "exact",
       "source": "texte du jeu",
       "params": [
         {
@@ -337,10 +335,9 @@
       "groupe": "Eidolons",
       "titre": "E1 — Apprentie de Zelretch",
       "jeu": "Si une compétence renforcée consomme ≥ 30 Puissance : gagne autant de Gemmes obscures. Avec des Gemmes : compétence renforcée sans condition, qui consomme toutes les Gemmes, sans conversion de PC ni Puissance consommée.",
-      "sim": "À E1 : si Puissance consommée ≥ 30 → a.gemmes ; au tour suivant, compétence renforcée avec les Gemmes comme réserve (instances = Gemmes / 3), sans conversion de PC ni baisse de Puissance.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 : E1 ajouté. Lecture à confirmer en jeu : les Gemmes sont utilisées comme réserve pour les instances (le texte ne précise pas le nombre d'instances).",
-      "source": "texte du jeu",
+      "sim": "KITS.rin : si une compétence renforcée consomme ≥ 30 Puissance, Rin gagne autant de Gemmes obscures. La suivante est renforcée d'office : 1 instance par tranche de 3 Gemmes (33 au plus), sans convertir de PC ni consommer de Puissance, puis les Gemmes tombent à 0.",
+      "statut": "exact",
+      "source": "Avatar_TohsakaRin_00_Skill21_Phase02 (TMP_Shadow_Gem_Num)",
       "params": [
         {
           "cle": "e1.seuil",
@@ -450,9 +447,8 @@
       "groupe": "Particularités",
       "titre": "Auto-combat : PC réservés",
       "jeu": "Étiquette AdvancedBPReserve : les coéquipiers n'utilisent leur compétence qu'à partir de 7 PC, sauf soigneurs étiquetés et Préservation.",
-      "sim": "reservePC",
-      "statut": "approche",
-      "note": "Présente dans AITagList ; sa valeur par défaut n'est pas dans l'export du jeu.",
+      "sim": "battle.js reservePC. L'étiquette AdvancedBPReserve figure dans la liste propre à Rin (AITagList) et aucune de ses capacités ne la change : elle est donc active dès le départ (à 0, elle n'aurait aucun effet).",
+      "statut": "exact",
       "source": "fichiers du jeu, Global_FactorGroups (DefaultBPSkill_PreCheck)"
     }
   ]

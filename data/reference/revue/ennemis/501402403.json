@@ -62,8 +62,9 @@
    "jeu": "« Puissance du savon » (Skill04, phase 2, recharge 1, délai initial 1) — Inflige des DGT de type quantique à toutes les cibles alliées, leur applique l'effet Le travail, y'a que ça de vrai ! et accorde du Panache. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [1.5, 1, 0.02, 5, 2, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
    "sim": "savonApres : la prochaine ATQ normale inflige 2 % des PV max et donne 5 Panaches ; la prochaine compétence rend 1 PC (1.171.0).",
    "statut": "exact",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-501402405",
@@ -72,8 +73,9 @@
    "jeu": "« Préparation du service... » (Skill05, phase 2, recharge 1, délai initial 1) — Entre dans l'état Prêt à l'action, obtient l'effet Faiblesse protégée et utilise Nettoyage saturé lors de la prochaine action. Paramètres du jeu : [].",
    "sim": "auroraArrive / auroraVolonte : Escadron Aurora (2 membres en phase 1, 4 en phase 2), Champ de force Aurora, action immédiate du boss (1.171.0).",
    "statut": "exact",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-501402406",

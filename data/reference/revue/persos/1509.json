@@ -40,9 +40,8 @@
       "groupe": "Compétences",
       "titre": "Compétence — Gate of Babylon",
       "jeu": "Reconnaissance du roi : DÉF ignorée +30 % 3 tours. 280 % de l'ATQ sur la cible, 140 % sur les adjacents. Seule compétence utilisable en Curiosité ; remet l'Intérêt à 0.",
-      "sim": "En Curiosité (avec PC) : −1 PC, buffs.roi = 3 (+1), hit(ATQ × 2,8, adjacents × 0,5, DÉF −30 %), Intérêt remis à 0 (VIT retirée), énergie +30 (+40 à E1).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 (données du jeu) : la compétence ne coûte plus de PC (AvatarSkillConfigLD 150902 BPNeed −1 ; avant : 1 PC et attaque normale si aucun PC).",
+      "sim": "KITS.gilgamesh : en Curiosité, compétence à chaque tour, sans PC (BPNeed −1). Reconnaissance du roi 3 tours, 280 % et 140 % (robustesse 20 et 10), Intérêt remis à 0, énergie +30 (+40 fixes à l'E1).",
+      "statut": "exact",
       "source": "texte du jeu",
       "params": [
         {
@@ -88,10 +87,9 @@
       "groupe": "Compétences",
       "titre": "Ultime — Enuma Elish",
       "jeu": "400 % de l'ATQ sur tous, puis 10 instances de 100 % sur un ennemi aléatoire. Énergie max 360.",
-      "sim": "gilUlt : hit(ATQ × 4, AOE 30) + 10 × hit(ATQ × (1 + 0,8 à E6), aléatoire, robustesse 3) ; A2 : +2 Intérêt ; E2 : +5 Intérêt ; E6 : DGT CRIT +100 % par Règle d'or.",
+      "sim": "gilUlt : hit(ATQ × 4, tous, robustesse 40) + 10 × hit(ATQ × (1 + 0,8 à l'E6), aléatoire, robustesse 2) ; A2 : +2 Intérêt ; E2 : +5 Intérêt ; E6 : DGT CRIT +100 % par Règle d'or.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-15 : E6 « Règle d'or » ajoutée (voir E6).",
-      "source": "texte du jeu",
+      "source": "AvatarSkillConfig 150903 (ShowStanceList 6 / 120)",
       "params": [
         {
           "cle": "ult.mult",
@@ -114,13 +112,13 @@
         {
           "cle": "ult.robustesse",
           "lib": "Robustesse retirée (tous)",
-          "defaut": 30,
+          "defaut": 40,
           "unite": "robustesse"
         },
         {
           "cle": "ult.robustesse2",
           "lib": "Robustesse par instance",
-          "defaut": 3,
+          "defaut": 2,
           "unite": "robustesse"
         }
       ]
@@ -153,9 +151,8 @@
       "groupe": "Compétences",
       "titre": "Talent — « Je t'autorise à frapper » (ATQ conjointe avec Saber)",
       "jeu": "Les attaques de Gilgamesh ou de Saber font monter un compteur ; à 8 : ATQ conjointe sur tous : 400 % de l'ATQ de Gilgamesh (foudre) et 600 % de celle de Saber (vent). +3 Intérêt, Saber +120 énergie, et son prochain ultime inflige 200 % des DGT.",
-      "sim": "gilJointe : hit(Gilgamesh × 4, AOE 20) + hit(Saber × 6, vent) ; Saber +120 énergie ; Intérêt +3 ; Saber ultX2 (prochain ultime ×2).",
+      "sim": "gilJointe : Gilgamesh × 4 (robustesse 20, énergie +10) + Saber × 6 en vent, sans robustesse ; Saber +120 énergie fixes et prochain ultime ×2 ; Intérêt +3.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-15 : l'ultime suivant de Saber à 200 % était absent. Seulement avec Saber dans l'équipe.",
       "source": "texte du jeu",
       "params": [
         {
@@ -278,7 +275,7 @@
       "jeu": "Reconnaissance du roi : DÉF ignorée aussi pour les alliés, et ATQ de Gilgamesh +60 %. +40 énergie avec la compétence.",
       "sim": "hit() : def_ign2 +0,3 pour les alliés ; ATQ de base +60 % pour Gilgamesh ; énergie +40 à la compétence.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-15 : ATQ +60 % et énergie +40 ajoutées (le +40 s'ajoute aux 30 de base : lecture à confirmer).",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : +40 énergie fixe à la compétence, en plus des 30 de base.",
       "source": "texte du jeu",
       "params": [
         {

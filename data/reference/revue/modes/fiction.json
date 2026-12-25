@@ -47,9 +47,8 @@
    "groupe": "Règles du mode",
    "titre": "Multiplicateur de calage (F)",
    "jeu": "Aucun dans le jeu.",
-   "sim": "calage.json : fiction 2,3 (ancien 0,8). À F = 1 après revue : 7 600 / 18 732 / 33 209 = 59 541 (réel 91 640) ; à F = 2,3 : 22 051 / 30 737 / 40 000 = 92 788.",
-   "statut": "info",
-   "note": "Écart global de DGT du simulateur (même ordre que les autres modes), pas une règle de la Fiction pure : toutes les règles du mode sont maintenant lues dans les tables. Mécanique manquante non trouvée."
+   "sim": "Facteur 1 depuis la 1.151.0 : aucun multiplicateur. Les écarts restants avec les parties réelles sont dans calage.json (historique).",
+   "statut": "info"
   },
   {
    "cle": "saison-nom",
@@ -184,12 +183,20 @@
   {
    "cle": "saison-prec",
    "groupe": "Étages / nœuds",
-   "titre": "Saison précédente : Mots imaginaires (2027)",
+   "titre": "Saison 2027 « Mots imaginaires »",
    "jeu": "19 oct. – 30 nov. 2026, type Fever. Valeur de combat : Application de malus (+1 par malus, 10 fois par cible) ; Trêve : RÉS aux effets −30 %, +20 % DGT subis à 4 malus ; Ferveur : DGT fixes par malus, +50 % DGT subis, Découragement (−1 % RÉS par cumul, 20 max). Bénédictions : Toccata (DGT d'ultime et de suivi +40 %, Découragement ×2, 50 cumuls), Rythme enjoué (Indulgence +15 % 2 tours, +40 Panache à l'entrée), Fugato (400 % d'un DoT actuel).",
-   "sim": "Non simulée : les bénédictions 2027 n'ont pas de clé (CLES de simulerMoitie ne connaît que Euphorie / Délire / Fan) ; la saison 2027 jouée aujourd'hui recevrait les règles 2028.",
-   "statut": "absent",
-   "note": "Non traité : demande les MazeBuff 3031225-3031229 / 3031359-3031362 et les bénédictions 2027, absentes de CLES. Hors du périmètre de cette passe.",
-   "source": "MazeBuff 3031225-3031229, 3031359-3031362"
+   "sim": "Ferveur « malus » (feverMalus, feverMalusEntree, feverMalusAttaque) : +1 de valeur de combat par malus posé (10 fois au plus par ennemi), RÉS aux effets −30 %, DGT subis +20 % dès 4 malus ; à l'entrée en Ferveur, 80 % des PV de l'événement (90 × HPRatio du niveau) en DGT réels par malus porté ; pendant, DGT subis +50 % et Découragement (−1 % de RÉS, 20 cumuls, 2 tours). Toccata (+40 %, 2 cumuls, 50 au plus, +1 par cible d'ultime ou de suivi), Fugato (400 % d'un DGT sur la durée au hasard), Rythme enjoué (Indulgence +15 %, 40 Panache, +3 par cible).",
+   "statut": "exact",
+   "source": "FantasticStoryHard_Ability_7.json (BaseAbility_2260, PlusAbility_2261 / 2262 / 2264) ; MazeBuff 3031226 à 3031229, 3031359, 3031360, 3031362"
+  },
+  {
+   "cle": "saisons-anciennes",
+   "groupe": "Étages / nœuds",
+   "titre": "Saisons 2011 à 2026 et saison 2029",
+   "jeu": "Chaque saison « Fever » a ses propres règles de valeur de combat, de Trêve et de Ferveur. Les saisons 2011 à 2026 ne se jouent plus. Pour la 2029, qui débute le 11 janvier 2027, les fichiers 4.8 renvoient encore aux anciennes bénédictions 3031210 à 3031214.",
+   "sim": "Seul le tronc commun est joué : jauge de 100, +5 par ennemi éliminé, Ferveur de 100 VA avec DGT subis +50 %. Les bénédictions de ces saisons ne sont pas simulées.",
+   "statut": "info",
+   "source": "MazeBuff ; ChallengeStoryGroupConfig"
   },
   {
    "cle": "ennemis-n1",
@@ -241,9 +248,9 @@
    "groupe": "Auto-combat",
    "titre": "Choix de la cible",
    "jeu": "Note par cible : PV bas, faiblesse / Rupture, 2 voisins, avec des poids par personnage.",
-   "sim": "Encounter.cibleAuto au début du tour de chaque allié (poids dans ia.json « _cibles »). Les facteurs propres à certains personnages ne sont pas repris ; la compétence est supposée utilisée s'il reste un point de compétence.",
-   "statut": "approche",
-   "source": "Config/ConfigAI/ComplexSkillAIGlobalGroup (Global_FactorGroups + Avatar/*)"
+   "sim": "Encounter.cibleAuto reprend la note de l'IA du jeu (poids de ia.json « _cibles », facteurs propres aux personnages compris) au début du tour de chaque allié.",
+   "statut": "exact",
+   "source": "Config/ConfigAI des personnages (poids de cible) ; voir la ligne « ciblage » des mécaniques"
   },
   {
    "cle": "soin-excedent",
@@ -259,9 +266,9 @@
    "groupe": "Auto-combat",
    "titre": "Dépense des points de compétence",
    "jeu": "Chaque personnage compare une note de compétence à une note d'attaque normale ; aucune réserve pour les DPS. Avec un soigneur et un allié sous 50 % de PV, les autres gardent le dernier point.",
-   "sim": "CORRIGÉ en 1.116.0 : la sim réservait des points aux DPS. Règles propres reprises pour Aventurine, Dan Heng • PT, Hysilens, Lingsha et le Pionnier Souvenir ; les autres gardent leur condition d'origine, sans réserve.",
-   "statut": "approche",
-   "source": "Global_FactorGroups (DefaultBPSkill_PreCheck, AddNP_Common_BPSkill), ComplexSkillAIGlobalGroup/Avatar/*"
+   "sim": "Note de compétence contre note d'attaque normale, personnage par personnage, avec la réserve du dernier point quand un allié est sous 50 % de PV et qu'un soigneur est présent ; les règles propres (DamageCarry, BPSkillPriority) sont reprises.",
+   "statut": "exact",
+   "source": "Config/ConfigAI des personnages"
   }
  ]
 }

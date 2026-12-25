@@ -36,7 +36,7 @@
       "jeu": "DGT physiques = 210 % de l'ATQ (231 % avec E5) sur un ennemi. 33 % de chances de déclencher Posture de l'épée au coup final : DGT physiques additionnels = 100 % de l'ATQ (110 % avec E5). Posture garantie si l'ennemi est en Rupture. Coûte 1 PC, énergie +30, robustesse 20 (60 en affichage du jeu).",
       "sim": "turn : dépense 1 PC, coup nv(a, 2.1, \"BPSkill\") sur le boss (robustesse 20), puis suPosture si boss en Rupture ou rand() < 0,33 ; suPosture = coup additionnel nv(a, 1, \"BPSkill\") × ATQ, physique, sans robustesse. Énergie +30.",
       "statut": "exact",
-      "note": "La Rupture est testée après le coup de la compétence : si ce coup casse l'ennemi, la Posture est garantie. Le jeu peut tester l'état avant le coup (non vérifié).",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : l'état de Rupture est contrôlé après les coups de la compétence : si elle casse l'ennemi, la Posture est assurée.",
       "source": "AvatarSkillConfig 120602 ; texte du jeu",
       "params": [
         {
@@ -72,7 +72,7 @@
       "jeu": "DGT physiques = 320 % de l'ATQ (345,6 % avec E3) sur un ennemi, et Sushang agit immédiatement à nouveau. ATQ +30 % (32,4 % au niv. 12) et 2 chances de plus de déclencher Posture avec la compétence pendant 2 tours ; ces Postures supplémentaires infligent 50 % des DGT initiaux. Coût 120, énergie rendue 5, robustesse 30 (90 en affichage du jeu).",
       "sim": "DGT, action immédiate, ATQ +30 % (niveau) et 2 Postures à 50 % de plus pendant 2 tours, celui de l'ultime compris.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-15 (données du jeu) : durée 3 → 2 tours (AvatarSkillConfig 120603 Param [3.2, 2, 0.5, 0.3], LifeTime = #Skill03_P2_LifeTime = 2). Reste : le +30 % d'ATQ écrit 0.3 en dur (pas de nv) ; le surplus d'énergie est perdu.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : Param [3,2 ; 2 ; 0,5 ; 0,3] : durée 2 tours, ATQ +30 % au niveau 10, suit le niveau de l'ultime.",
       "source": "Avatar_Sushang_00_Ability.json, Skill03_Phase02 (SetActionDelay 0, UltraBuff LifeStepImmediately) et Skill02_Phase02",
       "params": [
         {

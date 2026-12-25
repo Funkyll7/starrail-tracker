@@ -66,7 +66,7 @@
       "jeu": "Si Yukong a Rugissement des cordes à l'ultime : CRIT +28 % et DGT CRIT +65 % pour tous les alliés. DGT imaginaires de 380 % de l'ATQ sur un ennemi. Coût 130 énergie, rend 5. Robustesse 30.",
       "sim": "battle.js yukongUlt : 380 % × ATQ sur le boss (robustesse 30), énergie à 5 ; si g.cordes > 0 : g.yukongCrit = true → CRIT +0,28 et DGT CRIT +0,65 pour tous (hit() l.1056) jusqu'à la fin des cumuls.",
       "statut": "exact",
-      "note": "Durée du bonus de CRIT = durée des cumuls (à confirmer par le jeu, non précisé dans le texte).",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : le bonus de CRIT est retiré avec les cumuls (Flower, OnDestroy).",
       "source": "texte du jeu + AvatarSkillConfig 120703",
       "params": [
         {

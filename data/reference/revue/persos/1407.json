@@ -144,9 +144,9 @@
       "groupe": "Compétences",
       "titre": "Mnémesprit — Souffle des ombres",
       "jeu": "Consomme 25 % des PV max d'Aile du néant et inflige 24 % des PV max de Castorice à tous les ennemis, sans finir le tour. Répété : multiplicateur 28 % puis 34 % (plafond). À ≤ 25 % de PV, l'utilisation fait tomber les PV à 1 et déclenche Ailes ravageuses de ruines. Robustesse : 10 (valeur issue d'un wiki). Le seuil de 25 % est contrôlé à la fin de chaque Souffle, soins compris ; un soin peut annuler le dernier Souffle (BP_OneMore_SkillChange, CurrentHP OnChange). Aucun ultime ni renfort ne s'insère entre deux Souffles (IsSkillInsertable: false ; wiki Fandom, page Castorice/Combat). Si tous les ennemis présents meurent, le tour s'arrête sans explosion.",
-      "sim": "netherwing.turn : seuil contrôlé après chaque Souffle, rien ne s'insère pendant la série, une seule attaque réglée à la fin (soins, zone de Tribbie, Ferveur) ; tour terminé sans explosion si aucun ennemi n'est présent.",
+      "sim": "netherwing.turn : seuil contrôlé après chaque Souffle, rien ne s'insère pendant la série, une seule attaque réglée à la fin ; le tour finit sans explosion (et VIT +100 % pendant 1 tour) quand plus aucun ennemi ne peut perdre de PV : vaincus, ou bloqués à la fin de leur phase.",
       "statut": "exact",
-      "note": "Tranché : toute la série est UNE attaque (SkipAttackSettlement: true ; vidéo du joueur du 2026-12-23), codé depuis la 1.152.0 ; l'ancienne contradiction est levée. Non codé : fin du tour si tous les ennemis sont bloqués à un seuil de PV.",
+      "note": "Corrigé le 2026-12-25 : ennemis bloqués pris en compte (ByCheckTargetHPCanBeDamage).",
       "source": "Servant_CastoriceServant_00_Ability.json, SkillPerformFinish et BP_OneMore_SkillChange",
       "params": [
         {

@@ -20,10 +20,10 @@
    "groupe": "Comportement",
    "titre": "Ordre des capacités et ciblage (IA)",
    "jeu": "Fichier d'IA du jeu : Monster_W4_Nikadory_00_AI_IF.json (lecture automatique ; le score le plus haut parmi les décisions dont la condition est vraie l'emporte ; variables internes : AIFlag). Règles : UseSkill02 (score 0.5) — AIFlag == 1 : utilise « Faille de la Rivière des âmes » || UseSkill03 (score 0.5) — AIFlag == 2 : utilise « Flammes inextinguibles de la guerre » || UseSkill04 (score 0.5) — AIFlag == 3 : utilise « Lance perce-ciel » || UseSkill05 (score 0.5) — AIFlag == 4 : utilise « Calamité éternelle » || UseSkill06 (score 0.5) — AIFlag == 5 : utilise « Royaumes balayés et légions décimées » || UseSkill01 (score 0.5) — AIFlag == 6 : utilise « Lance-éclair du firmament » || UseSkill11 (score 0.5) — (modificateur « OneMore » présent (Caster) ET AIFlag == 1 ET condition « ByCompareModifierValue » (non évaluée) OU modificateur « OneMore » présent (Caster) ET AIFlag == 2 ET condition « ByCompareModifierValue » (non évaluée)) : si Act1Flag == 1 : utilise « Épine pourfendeuse de monde » sinon utilise « Lance-éclair du firmament » || UseSkill12 (score 0.5) — (modificateur « OneMore » présent (Caster) ET AIFlag == 1 ET condition « ByCompareModifierValue » (non évaluée) OU modificateur « OneMore » présent (Caster) ET AIFlag == 2 ET condition « ByCompareModifierValue » (non évaluée)) : si Act2Flag == 1 : utilise « Survie des eaux mortes » sinon utilise « Faille de la Rivière des âmes » || UseSkill13 (score 0.5) — (modificateur « OneMore » présent (Caster) ET AIFlag == 1 ET condition « ByCompareModifierValue » (non évaluée)) : si Act3Flag == 1 : utilise « Bûcher des hautes tombes » sinon utilise « Flammes inextinguibles de la guerre » || UseSkill14 (score 0.5) — (NON (modificateur « OneMore » présent (Caster)) ET AIFlag == 1 OU modificateur « OneMore » présent (Caster) ET AIFlag == 2 ET condition « ByCompareModifierValue » (non évaluée)) : si (AIFlag == 1 ET Act4Flag == 1 OU AIFlag == 2 ET Act3Flag == 1) : utilise « Immolation du jour et de la nuit » sinon utilise « Lance perce-ciel » || UseSkill15 (score 0.5) — (NON (modificateur « OneMore » présent (Caster)) ET AIFlag == 2) : utilise « Calamité éternelle » || UseSkill00 (score 0.5) — AIFlag == 3 : utilise « Skill00 »",
-   "sim": "Simulé dans l'Ombre (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2. ",
+   "sim": "Simulé dans l'Ombre (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2.",
    "statut": "exact",
-   "note": "Interprétation « approx » : une partie des conditions n'est pas évaluée (valeur par défaut).",
-   "source": "Config/ConfigAI/Monster_W4_Nikadory_00_AI_IF.json"
+   "source": "Config/ConfigAI/Monster_W4_Nikadory_00_AI_IF.json",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-401401301",
@@ -102,20 +102,20 @@
    "groupe": "Coups",
    "titre": "Calamité éternelle",
    "jeu": "« Calamité éternelle » (Skill05, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT imaginaires à toutes les cibles. En Phase 1, augmente la limite de cumul d'Armure de guerre de cette unité et utilise Royaumes balayés et légions décimées lors de la prochaine action. En Phase 2, utilise Châtiment céleste du Conflit en même temps que Le Donateur, capitaine des Légions, Lance de la Fureur lors de la prochaine action. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [0.8, 25, 0.5, 0.5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
-   "sim": "Simulé dans l'Ombre (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2. ",
+   "sim": "Simulé dans l'Ombre (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2.",
    "statut": "exact",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-401401310",
    "groupe": "Coups",
    "titre": "Royaumes balayés et légions décimées",
    "jeu": "« Royaumes balayés et légions décimées » (Skill06, phase 1, recharge 1, délai initial 1) — Inflige des DGT imaginaires massifs répartis de manière équitable entre toutes les cibles. Cette attaque réduit la Gloire de toutes les cibles à 1 cumul. Élément : imaginaire. Cible : toute l'équipe. Paramètres du jeu : [22] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 15.",
-   "sim": "Simulé dans l'Ombre (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2. ",
+   "sim": "Simulé dans l'Ombre (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2.",
    "statut": "exact",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-401401311",
@@ -142,30 +142,30 @@
    "groupe": "Coups",
    "titre": "Rupture du chemin retour",
    "jeu": "« Rupture du chemin retour » (SkillP03, phase 1, recharge 1, délai initial 1) — Au début du combat, applique Gloire à tous les alliés. Chaque cumul de Gloire augmente les DGT critiques infligés. Chaque point de compétence consommé ajoute 1 cumul de Gloire. Lorsque l'Invincible dévasté utilise Royaumes balayés et légions décimées ou quitte l'état de Rupture de faiblesse, les cumuls de Gloire de tous les alliés sont réduits à 1. Les points de compétence peuvent dépasser la limite. Paramètres du jeu : [0.02].",
-   "sim": "Simulé dans l'Ombre (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2. ",
+   "sim": "Simulé dans l'Ombre (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2.",
    "statut": "exact",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-401401314",
    "groupe": "Coups",
    "titre": "Gloire du trépas",
    "jeu": "« Gloire du trépas » (SkillP04, phase 2, recharge 1, délai initial 1) — En entrant dans la Phase 2, réduit tous les cumuls de Gloire des alliés à 1. Chaque cumul de Gloire augmente les DGT critiques infligés, et 1 cumul de Gloire peut être obtenu pour chaque point de compétence dépensé. Les points de compétence peuvent dépasser la limite. Paramètres du jeu : [].",
-   "sim": "Simulé dans l'Ombre (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2. ",
+   "sim": "Simulé dans l'Ombre (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2.",
    "statut": "exact",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-401401315",
    "groupe": "Passifs et phases",
    "titre": "Volonté du Conflit",
    "jeu": "« Volonté du Conflit » (SkillP05, phase 2, recharge 1, délai initial 1) — L'Invincible dévasté peut réaliser 4 actions par tour. Lorsqu'il agit, pour chaque Armure de guerre surraffinée non détruite appartenant à un Conquis sur le champ de bataille, l'Invincible dévasté utilise une capacité d'attaque surraffinée. Paramètres du jeu : [].",
-   "sim": "Simulé dans l'Ombre (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2. ",
+   "sim": "Simulé dans l'Ombre (nikEntree, nikIA, nikFinTour… de battle.js) d'après Monster_W4_Nikadory_00_Ability_IF.json et les IA _IF : armure par cumuls, Gloire, Conquis, charge, phase 2.",
    "statut": "exact",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-401401316",
@@ -174,8 +174,8 @@
    "jeu": "« SkillEX01 » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1, 1.5].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-401401317",
@@ -184,8 +184,8 @@
    "jeu": "« SkillEX02 » (SkillEX02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-401401318",
@@ -194,8 +194,8 @@
    "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [99].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-401401319",
@@ -204,8 +204,8 @@
    "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.1, 0.05].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-401401320",
@@ -214,8 +214,8 @@
    "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-401401321",

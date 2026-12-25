@@ -32,8 +32,9 @@
    "jeu": "« Poigne des déchus » (Skill01, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT quantiques à une cible alliée. Si le Guide de la putréfaction est dans l'état Parfum de mort, inflige également des DGT d'atrophie quantiques. Élément : quantique. Cible : une cible. Paramètres du jeu : [4, 0.15] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
    "sim": "guideCapacite : ATQ × 4, plus 15 % des PV max de la cible pendant le Parfum de mort.",
    "statut": "exact",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-401403602",
@@ -42,8 +43,9 @@
    "jeu": "« Repos des âmes éternel » (Skill02, phases 1/2, recharge 1, délai initial 1) — Inflige des DGT quantiques massifs à toutes les cibles, avec les dégâts répartis de manière équitable entre toutes les unités cibles. Si le Guide de la putréfaction est dans l'état Parfum de mort, inflige également des DGT d'atrophie quantiques à chaque cible. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [12, 0.15] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
    "sim": "guideCapacite : ATQ × 12 réparti entre les cibles, plus 15 % des PV max de chacune pendant le Parfum de mort.",
    "statut": "exact",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-401403603",
@@ -62,8 +64,9 @@
    "jeu": "« Amertume de la mort tardive » (Skill04, phases 1/2, recharge 1, délai initial 1) — Dissipe la Rupture de faiblesse de tous les Longs bras de la miséricorde en Rupture de faiblesse, restaure toute leur robustesse et les fait agir immédiatement. Paramètres du jeu : []. Énergie donnée à l'allié touché : 5.",
    "sim": "guideReveil : les bras en Rupture sont rétablis (robustesse pleine) et agissent aussitôt.",
    "statut": "exact",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-401403605",
@@ -72,8 +75,9 @@
    "jeu": "« Mort dans la souffrance » (Skill05, phases 1/2, recharge 1, délai initial 1) — Entre dans l'état Parfum de mort et inflige des DGT d'atrophie quantiques massifs à tous les personnages ciblés. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [0.05, 1.2, 2, 5] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
    "sim": "guideParfum : insérée dès que la Bulle est pleine, 120 % des PV max à tous, Parfum de mort, action suivante à deux jauges, VIT +5 % par tour.",
    "statut": "exact",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-401403606",
@@ -82,8 +86,9 @@
    "jeu": "« Morts sans fin » (Skill06, phase 2, recharge 1, délai initial 1) — Inflige des DGT d'atrophie quantiques à toutes les cibles. Inflige des dégâts fatals aux cibles dans l'état Râle d'agonie. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [0.8] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 5.",
    "sim": "80 % des PV max à tous ; les alliés déjà en Râle d'agonie tombent. Occupe seule le tour (RemoveOneMore).",
    "statut": "exact",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-401403607",
@@ -92,8 +97,9 @@
    "jeu": "« Rêve de mort imminente » (SkillP02, phases 1/2, recharge 1, délai initial 1) — Réduit les DGT initiaux subis par cette unité, et fait entrer dans l'état Protection de robustesse. Chaque fois qu'une cible perd des PV, elle accumule de la Bulle de désespoir. Lorsque la Bulle de désespoir atteint sa limite maximum, cette unité entre dans l'état Parfum de mort. Dans cet état, supprime l'état Réduction de DGT subis et l'état Protection de robustesse de cette unité. Quand l'effet Parfum de mort est dissipé, cette unité subit des DGT et tombe directement en état de Rupture de faiblesse. Paramètres du jeu : [1, 0.8, 0.2, 1, 0, 5].",
    "sim": "guideEntree : DGT subis −90 % et robustesse protégée hors Parfum ; Bulle +0,2 × part des PV max perdue par un allié.",
    "statut": "exact",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-401403608",
@@ -102,8 +108,9 @@
    "jeu": "« Tu ne peux t'arrêter devant la mort » (SkillP03, phases 1/2, recharge 1, délai initial 1) — Lorsque le Guide de la putréfaction ou le Long bras de la miséricorde touche une cible alliée avec une capacité, applique à la cible un état de dégâts sur la durée qui ne peut pas être dissipé. Dans cet état, plus le pourcentage de PV de la cible est élevé, plus elle subit de DGT. Paramètres du jeu : [0.3, 0.3, 0, 0.15, 0.9].",
    "sim": "guideSoif : DGT sur la durée permanents, ATQ × 0,8 × (1 + PV actuels / PV max) au début du tour de l'allié. Le Parfum brisé retire 15 % des PV max (SkillP03[3]).",
    "statut": "exact",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-401403609",
@@ -172,8 +179,9 @@
    "jeu": "« Représailles de flétrissure » (SkillP04, phases 1/2, recharge 1, délai initial 1) — Lorsque le Guide de la putréfaction est dans l'état Rêve de mort, accorde Représailles corrosives au Long bras de la miséricorde. Paramètres du jeu : [600].",
    "sim": "guideRiposte : 600 DGT fixes à l'attaquant d'un bras, une fois par attaque, hors Parfum et hors Rupture du Guide.",
    "statut": "exact",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-401403616",
@@ -182,8 +190,9 @@
    "jeu": "« Abîme dévoreur d'éclat » (SkillP05, phases 1/2, recharge 1, délai initial 1) — Le Guide de la putréfaction n'a aucune faiblesse. Lorsque le Long bras de la miséricorde est en état de Rupture de faiblesse, sa faiblesse initiale est ajoutée à toutes les autres cibles ennemies jusqu'à ce que le Long bras de la miséricorde quitte l'état de Rupture de faiblesse. Paramètres du jeu : [].",
    "sim": "guideFaibles : aucune faiblesse propre ; celles d'un bras en Rupture passent aux autres ennemis jusqu'à sa sortie de Rupture.",
    "statut": "exact",
-   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur. Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json"
+   "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
+   "source": "Config/ConfigAbility/Monster/Monster_W4_Pollux_00_Ability_IF.json",
+   "maj": "2026-12-25"
   }
  ],
  "genere": true

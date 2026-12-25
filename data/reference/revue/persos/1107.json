@@ -39,10 +39,9 @@
       "groupe": "Compétences",
       "titre": "Compétence — Svarog veille sur toi",
       "jeu": "120 % de l'ATQ (132 % à E3) sur tous les ennemis, +120 % supplémentaires sur les ennemis marqués d'une Marque de contre ; marques supprimées après usage (sauf E1). +30 énergie, robustesse 10.",
-      "sim": "turn : si PC et au moins une marque : hit 120 % AOE(10), puis 120 % sur les marqués (sans robustesse), marques effacées sauf E1.",
-      "statut": "approche",
-      "note": "Le code n'utilise la compétence que s'il existe une marque ; sinon ATQ normale (choix de jeu, pas une règle).",
-      "source": "texte du jeu 110702",
+      "sim": "120 % sur tous les ennemis (robustesse 10), puis 120 % sur les ennemis marqués ; marques effacées, sauf avec l'E1 ; +30 énergie. En rencontre, l'auto-combat compare les notes : points de compétence (× 0,3) et marques (25 par marque, 100 au plus) contre l'ATQ normale.",
+      "statut": "exact",
+      "source": "texte du jeu ; Avatar_Klara_00_ComplexSkillAI (Add01_Klara_BuffRevenge)",
       "params": [
         {
           "cle": "comp.mult",

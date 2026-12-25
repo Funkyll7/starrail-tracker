@@ -33,9 +33,8 @@
       "groupe": "Compétences",
       "titre": "Compétence — Promotion en reine",
       "jeu": "Accorde Décoration militaire à un allié (Cérydra gagne 1 charge, 8 max). À 6 charges la Décoration devient Noblesse (les contrôles sont dissipés) : le porteur gagne DGT CRIT de compétence +72 % et PÉN de RÉS +10 %, et sa compétence sur un ennemi déclenche un Coup de main. Après le Coup de main : −6 charges, retour en Décoration. Énergie +30. Coût 1 PC.",
-      "sim": "cerComp : Décoration, ATQ du décoré +24 % de l'ATQ de Cérydra, +1 charge (8 max), charge à 0 si la cible change, +30 énergie. À 6 charges, Noblesse : DGT CRIT de compétence +72 %, PÉN +10 %, Coup de main (voir cette ligne), puis −6 charges.",
-      "statut": "approche",
-      "note": "Remis en jaune le 2026-12-24 : la levée des contrôles de l'allié visé (DispelStatus, STAT_CTRL) à 6 charges n'est pas codée.",
+      "sim": "cerComp : Décoration, ATQ du décoré +24 % de l'ATQ de Cérydra, +1 charge (8 max), charge à 0 si la cible change, +30 énergie. À 6 charges, Noblesse : contrôles du porteur dissipés, DGT CRIT de compétence +72 %, PÉN +10 %, Coup de main, puis −6 charges. En auto-combat, avec un décoré, compétence à partir de 3 PC.",
+      "statut": "exact",
       "source": "Avatar_Cerydra_00_Ability.json, Skill02_Others_Phase02 et Template_ReachPromotionRank01",
       "params": [
         {
@@ -252,11 +251,10 @@
     {
       "cle": "deco-cible",
       "groupe": "Particularités",
-      "titre": "Choix du porteur de la Décoration",
-      "jeu": "Le joueur choisit l'allié. Charge à 0 si la cible change.",
-      "sim": "cerComp et cerUlt fixent g.decoAtk (ATQ du décoré +24 % de l'ATQ de Cérydra).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-14 : bonus d'ATQ aussi quand la Décoration vient de l'ultime.",
+      "titre": "Auto-combat : allié visé",
+      "jeu": "En manuel, le joueur choisit. En auto, le jeu multiplie la puissance de combat de chaque allié par son étiquette DamageCarry (fichiers ComplexSkillAI et AITagList).",
+      "sim": "battle.js etiquetteDPS / sundayTarget : même étiquette (Castorice 100, 10 avec son dragon ; Aglaé 1, 100 en Posture ; Gilgamesh 10 avec Saber ; Cyrène 10 à l'E6 ; perso sans étiquette 0). À étiquette égale, un ordre fixe remplace la puissance de combat, que l'export du jeu ne donne pas.",
+      "statut": "info",
       "source": "battle.js sundayTarget"
     }
   ]

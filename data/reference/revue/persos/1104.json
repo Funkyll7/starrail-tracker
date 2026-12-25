@@ -299,7 +299,7 @@
       "jeu": "Gelé : ne peut pas agir, subit 60 % ATQ de glace au début de son tour ; la chance dépend de l'EHR et de la RÉS aux effets.",
       "sim": "Le gel est posé sur l'ennemi visé ; la RÉS aux effets et la résistance au Gel de cet ennemi sont lues dans ses fiches.",
       "statut": "exact",
-      "note": "Valeur de RÉS aux effets du boss supposée.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : la RÉS aux effets et la RÉS au Gel sont celles de chaque ennemi (tables du jeu).",
       "source": "Avatar_Gepard_00_Ability.json, Skill02_Phase02 (MCommon_CTRL_Frozen) ; résistances dans MonsterConfig / MonsterTemplateConfig"
     }
   ]

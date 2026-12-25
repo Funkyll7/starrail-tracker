@@ -89,7 +89,7 @@
       "jeu": "Si l'ennemi subit un malus après l'attaque de Pela, elle régénère 10 points d'énergie de plus (niv. 10/10 ; 12,5 au niv. 15). 1 fois par attaque.",
       "sim": "nihil() : après l'ATQ normale, la compétence et l'ultime de Pela, gain(nv(10, Talent)) si nbMalus(s) > 0 (1 fois par attaque).",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : gain d'énergie ajouté (le gain passe par gain() donc multiplié par l'ERR : à confirmer si fixe).",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : ModifySPNew AddRatio : gain multiplié par la récupération d'énergie.",
       "source": "texte du jeu + AvatarSkillConfig 110604",
       "params": [
         {

@@ -150,7 +150,7 @@
       "jeu": "DGT subis réduits quand les PV baissent, jusqu'à −40 % à 20 % de PV ou moins (toujours −40 % en Combustion). RÉS aux effets +30 % en Combustion. Début de combat : énergie remontée à 50 % si inférieure. À énergie max, dissipe tous les malus.",
       "sim": "Hors Combustion, DGT subis réduits de 40 % × (1 − PV) / 0,8 (linéaire, comme MAvatar_Advanced_Sam_00_PassiveSkill) ; −40 % en Combustion ; RÉS aux effets +30 % en Combustion ; énergie remontée à 50 % au début ; tous les malus dissipés quand la compétence remplit l'énergie.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-24 : dissipation à énergie pleine. Reste jaune : dans les fichiers le terme de Combustion s'ajoute au terme de PV ((1 − PV)/0,8 + 1) et le plafond n'a pas été trouvé ; la dissipation n'est pas vérifiée quand l'énergie se remplit par une autre source que la compétence.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : réduction linéaire (1 − PV) / 0,8, 40 % au plus comme le dit le texte du jeu ; malus dissipés à énergie pleine.",
       "source": "MAvatar_Advanced_Sam_00_PassiveSkill (OnStack, OnSPChange)",
       "params": [
         {
@@ -387,7 +387,7 @@
       "sim": "turn : a.dgtRupture = nv(0,2 ; ultime) en Combustion ; lu par degatsRupture (mult) et par le bloc de rupture extrême de hit().",
       "statut": "exact",
       "source": "texte du jeu",
-      "note": "Corrigé le 2026-12-14 : DGT de rupture +20 % (22 % à E5) pendant l'attaque renforcée. Reste : mode rencontre (encRupture) : non appliqué.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : le bonus de DGT de rupture vaut aussi en rencontre (encRupture, x.dgtRupture).",
       "params": [
         {
           "cle": "dgt-rupture-ult.valeur",

@@ -67,11 +67,10 @@
     {
       "cle": "ult",
       "groupe": "Compétences",
-      "titre": "Ultime — Lançeur·se de poussière d'étoile",
+      "titre": "Ultime — Lanceur·se de poussière d'étoile",
       "jeu": "Au choix : Frappe écrasante : Coup d'adieu, 450 % de l'ATQ sur un ennemi (robustesse 90, affichage 30) ; ou Home run final, 270 % sur la cible et 162 % sur les adjacents (robustesse 60 / 60, affichage 20 / 20). A6 : +25 % sur la cible principale du Home run. Énergie max 120.",
-      "sim": "Toujours Home run final : 270 % (× 1,25 avec l'A6) et 162 % sur les adjacents, robustesse 20 chacun, énergie remise à 5.",
-      "statut": "approche",
-      "note": "Le jeu choisit entre les deux ultimes par des poids (Skill11 : BaseWeight 0,5 et WeakBreak 0,3 ; Skill21 : voisins 0,9 et WeakBreak 0,1) dont la formule commune n'est pas établie.",
+      "sim": "battle.js mcdUlt : l'auto-combat choisit entre les deux ultimes. Note de Coup d'adieu = 50 + 0,3 × (50 si la cible est en Rupture + 50 si elle a la Faiblesse) ; note de Home run = 0,9 × (100 avec deux voisins, 10 sinon) + 0,1 × (Rupture, Faiblesse). Coup d'adieu : 450 %, robustesse 30 sur un ennemi ; Home run : 270 % (+25 % avec l'A6) et 162 % sur les adjacents, robustesse 20. Énergie remise à 5.",
+      "statut": "exact",
       "source": "Avatar_PlayerBoy_00, SkillMap de l'IA",
       "params": [
         {

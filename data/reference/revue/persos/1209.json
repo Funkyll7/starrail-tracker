@@ -35,7 +35,7 @@
       "jeu": "DGT de glace = 220% de l'ATQ sur un ennemi (niv. 10) et active Osmose avec l'acier pendant 1 tour. Coûte 1 PC. Énergie +30. Robustesse 20.",
       "sim": "battle.js KITS.yanqing.turn (if peutPC) : 1 PC, coup à nv(2,2, BPSkill), robustesse 20, buffs.osmose = 2 (couvre l'action suivante), aggroMult 0,5, +30 énergie, puis trace A2 et ATQ de suivi.",
       "statut": "exact",
-      "note": "La baisse d'aggro (« moins susceptible d'être attaqué ») est codée à ×0,5 : valeur du jeu non trouvée.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : AggroBase −60 %, valeur appliquée.",
       "source": "texte du jeu + AvatarSkillConfig 120902 (SPBase 30, robustesse 20)",
       "params": [
         {
@@ -59,7 +59,7 @@
       "jeu": "Coût 140 énergie. Chances de CC +60%. Avec Osmose avec l'acier : DGT critiques +50% en plus. Ce bonus dure 1 tour, puis DGT de glace = 350% de l'ATQ sur un ennemi. Énergie +5. Robustesse 30.",
       "sim": "battle.js yqUlt (5288) : énergie remise à 5, buffs.yqUlt = 2, coup 350% (robustesse 30), CC +60% et DGT CRIT +50% si Osmose (battle.js ~833), trace A2 et ATQ de suivi.",
       "statut": "exact",
-      "note": "Le bonus est compté 2 fois comme l'Osmose (couvre l'action en cours et la suivante) : à confirmer en jeu pour une durée de « 1 tour » exacte.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : LifeTime 1 avec LifeStepImmediately : le bonus finit avec ce tour.",
       "source": "texte du jeu + AvatarSkillConfig 120903 (SPNeed 140, SPBase 5, robustesse 30)",
       "params": [
         {
@@ -118,7 +118,7 @@
       "jeu": "Quand Yanqing attaque un ennemi : 60% de chances fixes de lancer une ATQ de suivi de 50% de l'ATQ en glace, avec 65% de chances de base de geler 1 tour. L'ennemi gelé ne peut pas agir et subit 50% de l'ATQ en DGT de glace supplémentaires au début de chaque tour. Énergie +10, robustesse 10 (ATQ de suivi).",
       "sim": "yqSuivi : 60 % de chances, ATQ de suivi (nv 0,5), robustesse 10, +10 énergie, gel 65 % (DoT 50 %).",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : énergie +10 et robustesse 10 (au lieu de 3). Reste : A2 non déclenchée par l'ATQ de suivi : à confirmer.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : la trace se joue après chaque attaque de Yanqing, ATQ de suivi comprise.",
       "source": "texte du jeu + AvatarSkillConfig 120904 (SPBase 10, robustesse 10)",
       "params": [
         {

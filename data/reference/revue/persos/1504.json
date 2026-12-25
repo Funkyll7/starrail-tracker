@@ -39,9 +39,8 @@
       "groupe": "Compétences",
       "titre": "Compétence — Fouet du châtiment",
       "jeu": "Marque la cible comme Appât, 200 % de l'ATQ. Si elle l'était déjà : +100 % et +1 PC. Avec un Appât, DÉF de tous les ennemis −40 %. Sans Appât, marque l'ennemi aux PV les plus bas. Énergie +30, robustesse 60 (affichage 20).",
-      "sim": "Utilisée dès qu'un PC est disponible : g.appat = true ; hit(ATQ × (2 + 1 si déjà Appât), robustesse 20) ; +1 PC si déjà Appât ; +1 Gourmandise (A2) ; énergie +30. DÉF −40 % via def_ign2 tant que g.appat.",
-      "statut": "approche",
-      "note": "Le simulateur marque toujours le boss / la cible principale (pas la cible aux PV les plus bas) ; l'Appât ne disparaît jamais tant que le boss vit.",
+      "sim": "battle.js ashAppat et KITS.ashveil : toujours prioritaire en auto-combat (étiquette BPSkillPriority). La cible devient l'Appât, 200 % de l'ATQ, robustesse 20 ; si elle l'était déjà, second coup de 100 % et +1 PC. L'Appât existe toujours : à la mort du porteur il passe à l'ennemi aux PV les plus bas, et toute l'équipe le vise en auto-combat. DÉF −40 % à tous.",
+      "statut": "exact",
       "source": "AvatarSkillConfig 150402",
       "params": [
         {
@@ -81,9 +80,8 @@
       "groupe": "Compétences",
       "titre": "Ultime — Banquet de l'insatiable appétit",
       "jeu": "Marque l'Appât, 400 % de l'ATQ, puis 1 ATQ de suivi renforcée gratuite (sans charge) : avec ≥ 4 Gourmandise, en consomme 4 pour 200 % de l'ATQ, et continue sur un nouvel Appât tant qu'un coup fatal est infligé et que ≥ 4 Gourmandise restent. +3 charges. Énergie max 150, robustesse 90 (affichage 30).",
-      "sim": "ashUlt : hit(ATQ × 4, robustesse 30), A2 : +2 Gourmandise, ashSuivi(renforcée) = ATQ de suivi 200 % + (si ≥ 4 Gourmandise : −4, E2 : +35 % rendus, 200 %), charges +3 (3 max), E4 ATQ +40 %.",
-      "statut": "approche",
-      "note": "Pas d'enchaînement sur un nouvel Appât après un coup fatal (une seule instance de 200 % par ultime). Coups fatals et Gourmandise de A2 non modélisés.",
+      "sim": "battle.js ashUlt / ashSuivi : 400 % de l'ATQ, puis ATQ de suivi renforcée ; tant qu'il reste 4 Gourmandises et un ennemi, une instance de 200 % de plus sur l'Appât du moment (3 au plus avec 12 Gourmandises, 4 avec l'E2), puis +2 Gourmandises et +5 énergie. Charges +3 (3 max).",
+      "statut": "exact",
       "source": "AvatarSkillConfig 150403",
       "params": [
         {
@@ -188,9 +186,8 @@
       "groupe": "Traces",
       "titre": "A2 — Voie de la damnation",
       "jeu": "Compétence / ultime : +1 / +2 Gourmandise. ATQ de suivi : +1 Gourmandise par ennemi qui subit un coup fatal.",
-      "sim": "ashGour(1) à la compétence, ashGour(2) à l'ultime. Gourmandise par coup fatal non modélisée.",
-      "statut": "approche",
-      "note": "Coups fatals non comptés.",
+      "sim": "battle.js : +1 Gourmandise à la compétence, +2 à l'ultime, avant les DGT ; +1 par ennemi éliminé pendant une ATQ de suivi.",
+      "statut": "exact",
       "source": "texte du jeu",
       "params": [
         {

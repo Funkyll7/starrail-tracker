@@ -41,8 +41,8 @@
    "jeu": "« Mouline-visage » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à une cible désignée et accorde du Panache aux alliés. A une chance d'appliquer Forte réverbération à la cible touchée. Élément : physique. Cible : une cible. Paramètres du jeu : [3.5, 0.5, 2, 0.2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
    "sim": "50 % de chances de poser Forte réverbération (retard 20 %). Forte réverbération : action retardée, puis tour perdu (reverbApresAttaque, battle.js).",
    "statut": "exact",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-501209003",

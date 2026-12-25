@@ -34,9 +34,9 @@
       "groupe": "Compétences",
       "titre": "Compétence — Éradication des péchés",
       "jeu": "DGT quantiques de 140 % de l'ATQ sur un ennemi et 70 % de l'ATQ aux ennemis adjacents. Coûte 1 point de compétence. Énergie gagnée : 30. Robustesse : 20 sur la cible, 10 sur chaque adjacent.",
-      "sim": "battle.js KITS.xueyi.turn : coup de 140 % sur le boss (robustesse 20) avec 70 % sur les bras L et R (robustesse 10 chacun), coûte 1 PC, +30 énergie, +4 Karma (xueyiKarma(s, a, 4)).",
+      "sim": "140 % à la cible (robustesse 20), 70 % aux voisins (robustesse 10), 1 PC, +30 énergie ; Karma : 1 cumul par tranche de 10 de robustesse retirée par toute l'attaque, 1 au moins (xyGain).",
       "statut": "exact",
-      "note": "Les 4 cumuls de Karma sont une valeur fixe : 40 de robustesse au total, soit 4 cumuls d'après la règle « 1 cumul par tranche de 10 de robustesse » du simulateur. Le jeu n'affiche pas le détail par compétence (non trouvé) : à vérifier en jeu.",
+      "note": "Corrigé le 2026-12-25 : règle lue dans MAvatar_Xueyi_00_Passive_AddCount (tranche de 30 unités du jeu).",
       "source": "texte du jeu + AvatarSkillConfig 121402 (SPBase 30, robustesse 20)",
       "params": [
         {
@@ -64,10 +64,9 @@
       "groupe": "Compétences",
       "titre": "Ultime — Châtiment divin",
       "jeu": "DGT quantiques de 250 % de l'ATQ sur un ennemi. Ignore les types de faiblesse et réduit la robustesse de la cible. En cas de Rupture, l'effet de Rupture quantique se déclenche. Plus la robustesse de la cible est faible, plus les DGT montent, jusqu'à +60 %. Coût 120 énergie, rend 5 énergie. Robustesse : 40.",
-      "sim": "250 % (niveau), ignore les faiblesses. En rencontre : DGT +15 % par tranche de 10 de robustesse retirée (robustesse restante de la cible comprise), 60 % au plus ; trace A4 si la cible a au moins 50 % de sa robustesse max. E4 posé avant les DGT.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-24 d'après Skill03_AddAttackRatio (0,15 par 30, plafond 0,6). Reste jaune : les fichiers ne disent pas si le calcul s'arrête à la robustesse restante.",
-      "source": "texte du jeu + AvatarSkillConfig 121403",
+      "sim": "KITS.xueyi : robustesse 40 sans tenir compte de la Faiblesse ; bonus de DGT selon la robustesse réellement retirée, limitée à celle qui reste, 10 au minimum.",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar/Avatar_Xueyi_00_Ability.json (Skill03)",
       "params": [
         {
           "cle": "ult.mult",

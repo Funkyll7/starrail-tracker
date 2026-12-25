@@ -36,7 +36,7 @@
       "jeu": "3 frappes initiales de 80 % de l'ATQ (niv. 6/6 ; 112 % avec E3 ; imaginaire) sur un ennemi. Après la dernière frappe : 60 % de chances fixes d'une frappe de plus, jusqu'à 3 frappes supplémentaires. Chaque frappe déclenche l'effet de la Voie du Maître. Consomme 7 charges, ne rend pas de PC, énergie gagnée 30 (ne grimpe pas avec le nombre de frappes). Robustesse : 5 par frappe (15 en affichage du jeu).",
       "sim": "KITS.march.turn : si pret et charge >= 7, retire 7 charges ; n = 3 frappes (+2 après l'ultime) à nv(a, 0.8, \"Normal\") avec DGT +80 % du talent (dmg_bonus), puis jusqu'à 3 frappes en chaîne avec probabilité 60 % (80 % après l'ultime), arrêt au premier échec. Énergie +30, pas de PC. Chaque frappe passe par marchFrappe (effet du Maître, robustesse 5 ou 10).",
       "statut": "exact",
-      "note": "Le 1er coup seul compte comme « attaque » (attack: i === 0), ce qui est voulu. Le bonus +80 % de DGT n'est pas appliqué à la frappe supplémentaire du Maître (voir talent).",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : le +80 % de DGT vaut aussi pour les DGT supplémentaires dus à l'élément du Maître.",
       "source": "texte du jeu ; AvatarSkillConfig 122408 (SPBase 30, StanceDamageDisplay 5)",
       "params": [
         {
@@ -346,11 +346,10 @@
     {
       "cle": "choix-maitre",
       "groupe": "Particularités",
-      "titre": "Choix du Maître",
-      "jeu": "Le joueur choisit le Maître et peut le changer en réutilisant la compétence.",
-      "sim": "Choix automatique : sundayTarget (DPS prioritaire de la liste, puis premier DPS, puis premier allié). Une seule désignation par combat, à condition d'avoir 1 PC à son premier tour.",
-      "statut": "approche",
-      "note": "Sans PC au 1er tour, March joue sans Maître (pas de DGT additionnels, pas de charges) jusqu'à ce qu'un PC soit disponible.",
+      "titre": "Auto-combat : allié visé",
+      "jeu": "En manuel, le joueur choisit. En auto, le jeu multiplie la puissance de combat de chaque allié par son étiquette DamageCarry (fichiers ComplexSkillAI et AITagList).",
+      "sim": "battle.js etiquetteDPS / sundayTarget : même étiquette (Castorice 100, 10 avec son dragon ; Aglaé 1, 100 en Posture ; Gilgamesh 10 avec Saber ; Cyrène 10 à l'E6 ; perso sans étiquette 0). À étiquette égale, un ordre fixe remplace la puissance de combat, que l'export du jeu ne donne pas.",
+      "statut": "info",
       "source": "battle.js KITS.march.turn"
     }
   ]

@@ -30,10 +30,10 @@
    "groupe": "Coups",
    "titre": "Massacre",
    "jeu": "« Massacre » — Inflige des DGT physiques mineurs à une cible unique et aux cibles adjacentes. Si cette unité est dans l'état Folie lunaire, il y a de fortes chances d'infliger Saignement à la cible. Élément : physique. Cible (donnée du jeu) : diffusion. Paramètres du jeu : [1,8] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 10.",
-   "sim": "Jouée dans le cycle simulé (position 1/1). Cible principale tirée selon l'aggro : ATQ de l'ennemi × 1,8 ; voisins directs : × 0,9 (50 % du multiplicateur : valeur supposée par le code, le paramètre 2 n'est pas inférieur au 1er) ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10 ; Saignement : chance de base 100 %, 2 tour(s), DGT de 50 % de l'ATQ de l'ennemi au début du tour de l'allié (paramètre non trouvé : le code prend 50 % par défaut)",
+   "sim": "Jouée dans le cycle simulé (position 1/1). Cible principale tirée selon l'aggro : ATQ de l'ennemi × 1,8 ; voisins directs : × 1,8 (même multiplicateur dans le fichier de la capacité) ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (physique) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 10 ; Saignement : chance de base 100 %, 2 tours, DGT de 30 % des PV max de l'allié, au plus 500 % de l'ATQ de l'ennemi au début du tour de l'allié, seulement sur une cible marquée par la Folie lunaire (voisins compris)",
    "statut": "exact",
    "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
-   "note": "le multiplicateur des voisins est une hypothèse du code (moitié du principal)"
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-203201002",

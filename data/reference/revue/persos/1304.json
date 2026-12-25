@@ -116,9 +116,9 @@
       "groupe": "Compétences",
       "titre": "Technique — Rouge ou noir",
       "jeu": "Avant le combat suivant, la DÉF de tous les alliés augmente pendant 3 tours : 24 % (probable), 36 % (très probable) ou 60 % (peu probable). En cas de réutilisation, on garde la valeur la plus haute.",
-      "sim": "battle.js table des techniques : aventurine → techTempo(allié, defPct, 0,36, 3 tours) pour chaque allié.",
-      "statut": "approche",
-      "note": "Le jeu a trois variantes (SkillMazeInLevel_00 à _02 : 24, 36 et 60 %, 3 tours), mais la probabilité de chacune n'est pas dans les fichiers. Le simulateur prend 36 %, le résultat « très probable » du texte.",
+      "sim": "Technique utilisée une fois : tirage de 30 % pour DÉF +24 %, 60 % pour +36 %, 10 % pour +60 %, à tous les alliés pendant 3 tours.",
+      "statut": "exact",
+      "note": "Corrigé le 2026-12-25 : probabilités du wiki fandom (page The Red or the Black). Le fichier LocalPlayer_Aventurine_00_Ability confirme le tirage pondéré et le +60 % garanti après plusieurs usages ; le wiki dit 5, mais une seule utilisation est simulée.",
       "source": "texte du jeu ; Avatar_Aventurine_00_Ability.json",
       "params": [
         {
@@ -251,7 +251,7 @@
       "jeu": "Au déclenchement de l'ATQ de suivi du talent, la DÉF d'Aventurine augmente de 40 % pendant 2 tours et l'ATQ de suivi frappe 3 fois de plus (10 frappes).",
       "sim": "avContre : DÉF +40 % de la DÉF de base posée (buffs.avE4 = 2), retirée à l'expiration après 2 tours d'Aventurine ; vaut pour les boucliers, l'ultime et l'ATQ normale.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : DÉF +40 % durable 2 tours (avant : seulement pendant l'ATQ de suivi). Reste : CRIT de l'A2 calculé au départ.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : DÉF +40 % pendant 2 tours ; le CRIT de la trace est recalculé à chaque coup.",
       "source": "texte du jeu"
     },
     {

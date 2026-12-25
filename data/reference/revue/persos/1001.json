@@ -39,10 +39,9 @@
       "groupe": "Compétences",
       "titre": "Compétence — Par le pouvoir de la mignonnerie",
       "jeu": "Bouclier sur 1 allié : 57 % de la DÉF de March 7th + 760, 3 tours (66,5 % + 973,75 au niv. 15). Si l'allié a ≥ 30 % de PV, les ennemis le visent beaucoup plus. Coûte 1 PC, +30 énergie.",
-      "sim": "battle.js KITS.march7p.turn : si aucun bouclier de March n'est actif sur la cible (choix par sundayTarget) et 1 PC dispo : bouclier = DÉF × mult + valeur, durée 3 tours (+1 avec A4), aggro ×5 si ≥ 30 % PV, A2 dissipe 1 malus, +30 énergie.",
-      "statut": "approche",
-      "note": "Le choix de la cible (sundayTarget) est une heuristique : le joueur choisit en jeu. Le bouclier n'est pas relancé tant que le précédent dure.",
-      "source": "texte du jeu ; AvatarSkillConfig 100102",
+      "sim": "Bouclier = 57 % de la DÉF + 760 (selon le niveau), 3 tours (+1 avec A4), agressivité × 5 si l'allié a au moins 30 % de PV, A2 dissipe un malus, +30 énergie. En rencontre, la cible et le choix suivent l'auto-combat du jeu : note de chaque allié selon ses PV (110 à 90 jusqu'à 50 %, 95 à 90 jusqu'à 75 %, 50 à 0 au-delà), multipliée par 0,2 s'il porte déjà ce bouclier, comparée à la note de l'ATQ normale.",
+      "statut": "exact",
+      "source": "texte du jeu ; Avatar_Mar_7th_00_ComplexSkillAI (Base_Mar7th_SingleShield)",
       "params": [
         {
           "cle": "comp.mult",

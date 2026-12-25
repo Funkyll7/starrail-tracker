@@ -29,7 +29,7 @@
    "jeu": "Passer à la vague suivante remet l'AV du cycle en cours à 150 (sans changer son numéro). Pas en Fiction pure. Les AV des personnages sont remises à leur valeur de départ.",
    "sim": "Rencontre.nouvelleVague (mode chaos) : avancerCycles puis finCycle = t + 150 ; chaque allié vivant sauf Aha et Khaslana repart à 10000 / VIT.",
    "statut": "exact",
-   "note": "Exceptions Aha et Khaslana : choix du code d'après le wiki, non vérifié en jeu. On ne sait pas si le début de cycle (Aha, frappes de Turbulence) se rejoue à la nouvelle vague : le code dit non.",
+   "note": "Règle et exceptions (Moment d'Aha, compte à rebours de Khaslana) : wiki fandom, pages Forgotten Hall et Aha Instant.",
    "source": "https://hsrquartz.pages.dev/02.-Essential-Guides/Turn-based-Combat (« resets the current cycle's action value and makes its max 150 again »)"
   },
   {
@@ -37,9 +37,8 @@
    "groupe": "Règles du mode",
    "titre": "Réserve de cycles commune aux moitiés",
    "jeu": "Un seul compteur de cycles par étage : 30 cycles pour les deux moitiés ensemble (un seul ChallengeCountDown par étage) ; 45 cycles pour les trois combats du mode stellaire (2 moitiés + nœud 99). Run réelle 1036 étage 12 stellaire : 2 + 3 + 7 = 12 cycles utilisés → 33 restants, ce qui donne exactement l'objectif spécial « 33 cycles ou plus restants ».",
-   "sim": "Chaque moitié est simulée seule avec la limite entière (30 ou 45). Le total des cycles est la somme des moitiés. Les objectifs « cycles restants » (UI salle.js / simmode.js) calculaient 30 × 2 = 60 (45 × 3 = 135 dans salle.js au stellaire) : corrigé en réserve commune (cyclesMax − total).",
-   "statut": "approche",
-   "note": "Corrigé dans l'interface le 2026-12-14. Pour les étages normaux, la réserve commune de 30 est déduite des données (un seul compteur, objectifs 10 et 20 restants) et du stellaire ; pas de source externe trouvée. Le moteur ne réduit pas la limite de la 2e moitié du cycles déjà utilisés (sans effet tant que les équipes finissent bien avant la limite).",
+   "sim": "Chaque combat est joué seul, puis les cycles s'additionnent : objectifs et victoire sont jugés sur la réserve commune (30, ou 45 au stellaire). Au-delà de la réserve, l'étage est perdu.",
+   "statut": "exact",
    "source": "ChallengeMazeConfig.json, ChallengeMazeTierce.json ; run réelle du joueur"
   },
   {
@@ -65,20 +64,19 @@
    "groupe": "Règles du mode",
    "titre": "Corrosion de la Voracité : règles",
    "jeu": "Un ennemi corrompu n'est pas tué au premier coup fatal : il revient avec des PV ajustés. Niveau 2 : retour à 40 % des PV d'origine (boss et ennemis à plusieurs barres : 72 %), 1 retour, seuil 60 %. Niveau 3 : 80 % (boss 144 %), jusqu'à 3 retours, seuil 40 %. Dans cet état, les DGT retirent 200 % de leur valeur aux PV et 50 % de cette perte aux PV max.",
-   "sim": "Rencontre.mort / blesser : etatVorace, maxVorace0 = PV d'origine × (pv ou pvBoss), hp −2d, max −d, résurrections répétées aux niveaux 3-4 (relevesMax). corruption.json, règles : table StageMonsterInvasionParam. Les DGT d'Allégresse retirent le double aux PV max (hypothèse du dépôt).",
+   "sim": "Rencontre.mort / blesser : un coup de D sur H PV retire en plus min(D × r, H × r / (1 + r)) aux PV et autant aux PV max ; r = 1, ou 3 pour les DGT d'Allégresse aux niveaux 3 et 4. Au coup fatal, l'ennemi revient avec ses PV max restants tant que la part supprimée n'atteint pas le seuil.",
    "statut": "exact",
-   "note": "Le texte du jeu ne donne aucun chiffre (« un certain pourcentage »). La table MazeBuff 3034001-3034004 (StageInvasionBuff) donne d'autres chiffres [0,4 ; 0,1 ; …] : non retenue, car StageMonsterInvasionParam correspond au wiki et au chiffre relevé en jeu (+60 % de PV au niveau 3 pour une barre unique).",
+   "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : GlobalModifier_Common_Gluttony (MCommon_Gluttony_LV1 à LV4 et _Unique) et StageMonsterInvasionParam.",
    "source": "ExcelOutput/StageMonsterInvasionParam.json, StageInvasionConfig.json"
   },
   {
    "cle": "corrosion-ou",
    "groupe": "Règles du mode",
    "titre": "Corrosion de la Voracité : quels ennemis",
-   "jeu": "StageInvasionConfig (table du jeu) liste les ennemis corrompus par combat. Saison 1036 : étage 11, 2e moitié, niveau 2 : Aiguillon cinglant de l'Essaim (802401106) ; nœud 99, niveau 3 : Mnémesprit d'ichor : Juge de l'Oubli, Phasianus (invocation du Juge) et Serpentes volans. L'Envoyée spectrale aurumaton du nœud 99 n'est PAS corrompue. Saison 1037 : étage 11, 2e moitié, niveau 2 : Lieutenant de la crinière d'argent et Voleur de flammes de la lame des ténèbres ; nœud 99, niveau 3 : Roi Pom-Pom en alliage et Pommy en alliage. Icy Veins (4.7) confirme « Corrosion Level 3 » sur le Serpentes volans et le Juge de l'Oubli, pas sur l'Envoyée.",
-   "sim": "corruption.json, chaos : 1036 étage 11 (niv. 2, noms Aiguillon cinglant de l'Essaim), 1036 nœud 99 (niv. 3, noms Juge de l'Oubli + Serpentes volans), 1037 étage 11 (niv. 2) et 1037 nœud 99 (niv. 3, Roi Pom-Pom). Ajoutés le 2026-12-14 : avant, seul le nœud 99 de 1036 était corrompu et TOUS ses ennemis l'étaient (dont l'Envoyée), l'étage 11 des deux saisons ne l'était pas.",
-   "statut": "approche",
-   "note": "Les invocations (Phasianus, Pommy en alliage) figurent dans la liste du jeu avec un indicateur [1,0] mais le code ne corrompt jamais les invocations (Rencontre.creer) : non modélisé. Effet probablement faible (ennemis mineurs ; à confirmer).",
-   "source": "ExcelOutput/StageInvasionConfig.json (StageID 30126112, 30126123, 30127112, 30127123) ; https://www.icy-veins.com/honkai-star-rail/memory-of-chaos-stage-12"
+   "jeu": "StageInvasionConfig donne, pour chaque combat, les monstres corrompus et les occurrences touchées. Les monstres invoqués y figurent aussi (Phasianus, une fois sur deux ; Pommy en alliage). Saisons 1035 à 1038.",
+   "sim": "corruption.json reprend la table entière : par identifiant de monstre, par occurrence, invocations comprises, et seulement sur la moitié d'étage concernée (aide d'Aha comprise).",
+   "statut": "exact",
+   "source": "ExcelOutput/StageInvasionConfig.json, ChallengeMazeConfig.json"
   },
   {
    "cle": "dates",
@@ -103,11 +101,10 @@
    "cle": "buff-1037",
    "groupe": "Saison actuelle",
    "titre": "Saison 1037 : Turbulence mémorielle (ATQ normale + frappes)",
-   "jeu": "MazeBuff 3030150, ParamList [0,5 ; 1 ; 15 ; 0,12 ; 0,02 ; 0,012] : « Augmente les DGT d'ATQ normale infligés par les cibles alliées de 50 %. Après qu'un personnage allié a utilisé une ATQ normale, ajoute 1 frappe par action à la Turbulence mémorielle, jusqu'à un maximum de 15 frappes. Au début de chaque cycle, chaque frappe de la Turbulence mémorielle inflige 1 fois des DGT réels à une cible ennemie aléatoire. » Le texte ne dit pas la valeur des DGT réels.",
-   "sim": "lireBenediction : bonusType.basic = 0,5 (additif dans la catégorie « DGT infligés », hors comidégâts) ; turb : 1 frappe par action d'ATQ normale (une fois par action, pas pour les mnémesprits), plafond 15, les frappes restent d'un cycle à l'autre ; au début de chaque cycle, chaque frappe inflige des DGT réels = 12 % (sbire) / 2 % (élite) / 1,2 % (boss) des PV max d'une cible aléatoire (TURBULENCE_PCT[3030150]).",
-   "statut": "approche",
-   "note": "Le bonus +50 % et les frappes sont exacts. Les pourcentages de PV max sont une lecture des trois derniers paramètres de la ParamList (même ordre que 3030145) : à confirmer en jeu. À 15 frappes, ils pèsent beaucoup : 15 × 2 % = 30 % des PV max d'une élite par cycle. Non vérifié sur une run réelle (la saison commence aujourd'hui).",
-   "source": "ExcelOutput/MazeBuff.json (3030150) ; TextMapFR"
+   "jeu": "ATQ normale : DGT +50 %. Chaque ATQ normale d'un allié ajoute 1 frappe (15 au plus). Au début du cycle, chaque frappe inflige à un ennemi au hasard des DGT réels de 12 % (sbire), 2 % (élite) ou 1,2 % (boss) de ses PV de base ; puis le compteur revient à 0.",
+   "sim": "Identique. Corrigé : les frappes étaient gardées d'un cycle à l'autre, et calculées sur les PV réduits par la Corrosion.",
+   "statut": "exact",
+   "source": "BattleEventAbility_2.json, BattleEventAbility_Challenge_Month_50 ; BattleEventConfig 30150"
   },
   {
    "cle": "etoiles-chaos",
@@ -123,9 +120,8 @@
    "groupe": "Score / étoiles",
    "titre": "Nœud stellaire (nœud 99)",
    "jeu": "Débloqué après l'étage 12. 45 cycles pour les trois combats. Objectifs : au moins 15 cycles restants, au moins 30 cycles restants, aucun personnage à terre (cibles 601, 602, 603), plus l'objectif spécial « Obtenir 3 étoiles et gagner avec 33 cycles ou plus restants » (cible 600). Même buff de saison que l'étage ; ennemis corrompus au niveau 3.",
-   "sim": "moitiesDe (stellaire) : les deux moitiés de l'étage 12 + le nœud 99, buff de l'étage partout, 45 cycles, objectifs du nœud. L'objectif spécial n'est pas calculé par l'interface (affiché seulement).",
-   "statut": "approche",
-   "note": "Objectif spécial non évalué par l'interface.",
+   "sim": "Les deux moitiés de l'étage 12 et le nœud supplémentaire partagent 45 cycles ; les trois objectifs et l'objectif spécial (33 cycles restants) sont évalués.",
+   "statut": "exact",
    "source": "ExcelOutput/ChallengeMazeTierce.json, ChallengeTargetConfig.json"
   },
   {
@@ -141,9 +137,8 @@
    "groupe": "Score / étoiles",
    "titre": "Calage de DGT",
    "jeu": "Sans objet.",
-   "sim": "Mémoire du chaos : calage.json parMode.chaos = ×1,25 (réel 2 / 3 / 7 cycles ; sim 2 / 2 / 10-11 à ×1,25, 4 / 3 / 12 à ×1 après cette revue).",
-   "statut": "info",
-   "note": "L'écart restant à ×1 vient surtout de l'équipe de Phaénon (nœud 99) : 12 cycles simulés pour 7 réels. Sans la Corrosion le nœud donne 8 cycles : la Corrosion pèse 4 cycles dans le modèle ; le jeu ne la rend pas aussi lourde, ou Phaénon est sous-évalué. Causes non tranchées."
+   "sim": "Facteur 1 : aucun multiplicateur. Écart restant : Chaos 1036, équipe de Phaénon, 13 cycles pour 7 réels ; cause non trouvée.",
+   "statut": "info"
   },
   {
    "cle": "e1036-1",

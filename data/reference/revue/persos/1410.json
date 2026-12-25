@@ -112,7 +112,7 @@
       "jeu": "Quand un allié attaque : 100 % de chances de base d'appliquer Faille du vent, Saignement, Brûlure ou Stupéfaction aux ennemis touchés (priorité aux états différents), 2 tours. Vent / feu / foudre : 25 % de l'ATQ (27,5 % à E5) au début de chaque tour. Saignement : 20 % des PV max, plafond 25 % de l'ATQ.",
       "sim": "hysEtats : Saignement = min(0,25 × ATQ, 20 % PV max de l'ennemi) ; état supplémentaire d'E1 sur le talent seulement.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : plafond du Saignement (20 % PV max) ; E1 non appliqué par la technique.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : plafond du Saignement 20 % des PV max ; l'état d'E1 suit le talent.",
       "source": "texte du jeu 141004",
       "params": [
         {

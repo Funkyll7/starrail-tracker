@@ -278,7 +278,7 @@
       "jeu": "Dès l'activation de la Matrice, on enregistre le total des PV perdus par l'équipe. L'ultime gagne 200 % de ce total en DGT, plafonné à 120 % des PV max de Fu Xuan. Remis à zéro après l'ultime.",
       "sim": "battle.js blesser : s.pvPerdus ne compte que si g.matrice > 0 ; fuxuanUlt : +200 % (plafond 120 % PV max) puis s.pvPerdus = 0.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : total enregistré sous Matrice seulement et remis à zéro après l'ultime. Reste : pas de remise à zéro à chaque nouvelle activation (texte ambigu).",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : le compteur n'est remis à zéro qu'après l'ultime (OnAfterSkillUse, Ultra).",
       "source": "texte du jeu",
       "params": [
         {

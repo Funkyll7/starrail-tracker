@@ -32,8 +32,8 @@
    "jeu": "« Âme unique » (SkillP01, phase 1, recharge 1, délai initial 1) — Ne peut être ni sélectionné ni attaqué directement. Perd des PV quand d'autres ennemis sont éliminés sur le champ de bataille. Paramètres du jeu : [0.1].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-202402002",

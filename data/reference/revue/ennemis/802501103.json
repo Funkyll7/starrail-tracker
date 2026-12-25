@@ -69,8 +69,8 @@
    "jeu": "« Skill04 » (Skill04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0, 3, 0.1, 3, 10, 60].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-802501106",
@@ -98,8 +98,8 @@
    "jeu": "« Skill08 » (Skill08, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [1].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-802501109",
@@ -128,8 +128,8 @@
    "jeu": "« SkillEX01 » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1, 1.5].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-802501112",
@@ -138,8 +138,8 @@
    "jeu": "« SkillEX02 » (SkillEX02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-802501113",
@@ -148,8 +148,8 @@
    "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [2].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-802501114",
@@ -158,8 +158,8 @@
    "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [1, 3].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-802501115",
@@ -168,8 +168,8 @@
    "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-802501116",
@@ -178,8 +178,8 @@
    "jeu": "« Propagation infinie » (SkillP02, phases 1/2, recharge 1, délai initial 1) — Gagne un montant fixe d'œuf d'insecte à la fin de chaque tour. Perd 1 œuf d'insecte lorsque cette unité subit une attaque d'Élégie de l'entomon ou d'Élégie de la décomposition. Paramètres du jeu : [3, 0, 0, 7, 3, 150].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   }
  ],
  "genere": true

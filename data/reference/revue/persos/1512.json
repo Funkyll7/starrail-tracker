@@ -39,10 +39,9 @@
       "groupe": "Compétences",
       "titre": "Compétence — Âme inondée de soleil",
       "jeu": "Invoque le mnémesprit Bassie. Si un Gazouilleur est déjà là : restaure 100 % de leurs PV max et +6 entrain. Énergie +30.",
-      "sim": "Utilisée sans Gazouilleurs ou s'ils ont < 50 % PV (1 PC) : reInvoque ; soin 100 % et +6 entrain si déjà invoqués ; énergie +30.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 (données du jeu) : énergie de la compétence 30 → 0 (AvatarSkillConfigLD 151202 : pas de SPBase ; les +20 par Gazouilleur invoqué restent). Heuristique d'usage inchangée.",
-      "source": "AvatarSkillConfig 151202",
+      "sim": "À chaque tour tant qu'il reste un PC (poids 1 contre 0,3 pour l'ATQ normale) : reInvoque ; soin de 100 % et +6 entrain si les Gazouilleurs sont là ; énergie +30.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 151202 (SPBase 30) ; Avatar_RobinS_00_Skill02_Phase02 ; Avatar_RobinS_00_ComplexSkillAI",
       "params": [
         {
           "cle": "comp.valeur",
@@ -59,7 +58,7 @@
         {
           "cle": "comp.energie",
           "lib": "Énergie gagnée",
-          "defaut": 0,
+          "defaut": 30,
           "unite": "énergie"
         }
       ]
@@ -68,11 +67,10 @@
       "cle": "ult",
       "groupe": "Compétences",
       "titre": "Ultime — Immersion d'une rhapsodie bleue",
-      "jeu": "Avance l'action d'un allié de 100 % (sauf Robin), lui rend 20 % de son énergie max et lui donne Invité d'honneur (2 tours) : ses attaques (et celles de son mnémesprit) donnent +2 entrain à Robin. Utilisable aussi pendant la Liesse. E6 : jusqu'à 2 cumuls pendant la Liesse.",
-      "sim": "reUlt : allié (sundayTarget) av = 0, énergie + 0,2 × énergie max, g.invite, inviteT = 2 ; +2 entrain par attaque de l'invité.",
-      "statut": "approche",
-      "note": "E6 : cumul de l'ultime (2 fois) pendant la Liesse non simulé.",
-      "source": "AvatarSkillConfig 151203",
+      "jeu": "Avance l'action d'un allié de 100 % (sauf Robin), lui rend 20 % de son énergie max et lui donne Invité d'honneur (2 tours, −1 au début de chacun de ses tours) : ses attaques (et celles de son mnémesprit) donnent +2 entrain à Robin, mais il ne peut plus avancer l'action des autres alliés. Utilisable aussi pendant la Liesse.",
+      "sim": "reUlt : cible = allié à la plus forte étiquette DamageCarry, av = 0, énergie + 0,2 × énergie max, inviteT = 2 propre à chaque allié ; +2 entrain par attaque ; ses avances d'action sur les autres alliés sont annulées.",
+      "statut": "exact",
+      "source": "MAvatar_RobinS_00_Skill03_SpecialGuest ; TAvatar_RobinS_00_ActionDelayWhiteList",
       "params": [
         {
           "cle": "ult.energie",
@@ -146,10 +144,9 @@
       "groupe": "Compétences",
       "titre": "Mnémesprit — Quatuor gazouillant",
       "jeu": "Inflige 150 % des PV max des Gazouilleurs à tous les ennemis, au début de leur tour (Liesse).",
-      "sim": "gazouilleurs.turn : hit(PV max × 1,5 (× 2 à E6), AOE 10) ; E1 : DGT réels enregistrés.",
-      "statut": "approche",
-      "note": "Robustesse 10 vérifiée le 2026-12-15 (AvatarServantSkillConfig 1151201 ShowStanceList [0,30,0] → 10 sur tous).",
-      "source": "texte du jeu",
+      "sim": "gazouilleurs.turn : hit(PV max × 1,5 (× 2 à l'E6), tous, robustesse 10) ; énergie +20 pour Robin ; E1 : DGT réels sur l'ennemi aux PV les plus hauts.",
+      "statut": "exact",
+      "source": "AvatarServantSkillConfig 1151201 ; Servant_RobinSServant_00_Skill01_Phase02",
       "params": [
         {
           "cle": "memo-comp.mult",
@@ -229,9 +226,9 @@
       "groupe": "Compétences",
       "titre": "Mnémesprit — Au cœur des battements de la mer",
       "jeu": "Quand un Gazouilleur est invoqué : Robin régénère 20 énergie.",
-      "sim": "reInvoque / reEntrain : énergie +20 par membre invoqué.",
+      "sim": "reInvoque : énergie +20 à l'invocation du mnémesprit ; Battrie et Paddie n'en donnent pas (ce sont des partenaires, pas des mnémesprits).",
       "statut": "exact",
-      "source": "texte du jeu",
+      "source": "MServant_RobinSServant_00_BattleCry",
       "params": [
         {
           "cle": "memo-talent2.energie",
@@ -298,7 +295,7 @@
       "groupe": "Traces",
       "titre": "A2 — Accord d'emprunt",
       "jeu": "L'allié qui fait gagner de l'entrain : si son ATQ > celle de Robin : ATQ + (16 % + 0,4 % par entrain) des PV max de Robin ; sinon DGT CRIT + (40 % + 1,5 % par entrain). 2 tours.",
-      "sim": "reEntrain : reAtkV ou reCdV selon l'ATQ, 3 (2 + 1) tours.",
+      "sim": "reEntrain : reAtkV ou reCdV selon l'ATQ, 2 tours de l'allié.",
       "statut": "exact",
       "source": "texte du jeu",
       "params": [
@@ -403,7 +400,7 @@
       "groupe": "Eidolons",
       "titre": "E2 — Cœur d'une eau calme",
       "jeu": "PÉN de RÉS +18 % à tous les alliés. Entrain max +20. 1re fois par tour : +2 entrain.",
-      "sim": "reEntrain : plafond 70, +2 au premier gain du tour ; PÉN de RÉS +18 %.",
+      "sim": "reEntrain : plafond 70, +2 au premier gain de chaque allié pendant un tour ; PÉN de RÉS +18 %.",
       "statut": "exact",
       "source": "texte du jeu",
       "params": [
@@ -473,10 +470,9 @@
       "groupe": "Eidolons",
       "titre": "E6 — Chanson sans titre",
       "jeu": "Compétence du mnémesprit +100 %. L'ultime se cumule 2 fois pendant la Liesse. +140 énergie fixes à la 1re Liesse et à chaque tour du compte à rebours.",
-      "sim": "Gazouilleurs ×2 ; +140 énergie à l'entrée en Liesse (1 fois) et au compte à rebours. Cumul de l'ultime non simulé.",
-      "statut": "approche",
-      "note": "Absent : 2 cumuls de l'ultime en Liesse.",
-      "source": "texte du jeu",
+      "sim": "Gazouilleurs ×2 ; +140 énergie à la première Liesse et à chaque tour du compte à rebours. En Liesse, énergie max 280 : l'ultime se garde 2 fois, et l'auto ne reprend pas la même cible avant la fin de son tour.",
+      "statut": "exact",
+      "source": "MAvatar_RobinS_00_Rank06_MaxSP ; MAvatar_RobinS_00_Rank06_Skill03_AITargetLock",
       "params": [
         {
           "cle": "e6.valeur",

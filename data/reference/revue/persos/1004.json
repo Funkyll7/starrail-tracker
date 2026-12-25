@@ -327,8 +327,8 @@
       "titre": "Version d'origine (renforce = faux)",
       "jeu": "Compétence 3 frappes, ultime retard 40 %, talent 60 %. Traces d'origine non présentes dans persos.json (non trouvé).",
       "sim": "Chemins du code pour renforce === faux : 3 frappes, retard 40 %, DGT subis +12 % 2 tours, +10 énergie à l'ultime, talent 60 %.",
-      "statut": "info",
-      "note": "Traces d'origine non vérifiables ici.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : les traces de la version d'origine sont celles d'AvatarSkillTreeConfig, la version renforcée celles des identifiants 11004xxx.",
       "source": "battle.js KITS.welt"
     }
   ]

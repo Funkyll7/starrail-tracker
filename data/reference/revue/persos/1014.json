@@ -10,10 +10,9 @@
       "groupe": "Compétences",
       "titre": "ATQ normale — Invisible Air : Barrière du roi des vents",
       "jeu": "DGT de vent de 100 % de l'ATQ (140 % niv. 10 avec E3) sur 1 ennemi. Remplacée par Libération du sceptre doré après l'ultime.",
-      "sim": "battle.js KITS.saber.turn : 100 % ATQ, robustesse 10, +20 énergie, +1 PC ; E1 : +1 Résonance.",
-      "statut": "approche",
-      "note": "Énergie gagnée et robustesse non trouvées (données du jeu absentes pour Saber) : 20 / 10 supposés.",
-      "source": "texte du jeu",
+      "sim": "100 % de l'ATQ, robustesse 10, +20 énergie, +1 PC ; E1 : +1 Résonance.",
+      "statut": "exact",
+      "source": "texte du jeu ; AvatarSkillConfig 101401 (robustesse 30, soit 10 affichés ; SPBase 20)",
       "params": [
         {
           "cle": "atq.mult",
@@ -40,9 +39,9 @@
       "groupe": "Compétences",
       "titre": "ATQ normale renforcée — Libération du sceptre doré",
       "jeu": "Après l'ultime, seule cette attaque est possible : +2 Résonance cardinale, 150 % de l'ATQ sur tous les ennemis ; s'il reste 2 / 1 ennemis : +150 % / +220 % de l'ATQ sur tous.",
-      "sim": "turn (branche renf) : +2 Résonance, 150 % AOE robustesse 20, +30 énergie, +1 PC, rend le Déluge de magie.",
+      "sim": "turn (branche renf) : +2 Résonance, 150 % ATQ à tous (robustesse 20) ; s'il y a exactement 2 ennemis, +150 % d'ATQ de plus à tous, s'il n'y en a qu'un, +220 % (comptés avant le coup, sans robustesse) ; +30 énergie, +1 PC, rend le Déluge de magie.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-15 (données du jeu) : énergie 20 → 30 et +1 PC (AvatarSkillConfig 101408 SPBase 30, BPAdd 1). Le supplément à 2 / 1 ennemis (+150 % / +220 %) n'est pas simulé (un seul groupe d'ennemis supposé à 3).",
+      "note": "Corrigé le 2026-12-25 : supplément contre 1 ou 2 ennemis ajouté (Skill11_Phase02, S11_Alive_Count).",
       "source": "texte du jeu",
       "params": [
         {
@@ -76,10 +75,9 @@
       "groupe": "Compétences",
       "titre": "Compétence — Strike Air : Marteau du roi des vents",
       "jeu": "150 % de l'ATQ sur 1 ennemi, 75 % sur les adjacents. Si Saber a de la Résonance cardinale et peut remplir son énergie en la consommant : +14 % de multiplicateur par point, consomme toute la Résonance (8 énergie par point). Sinon : +3 Résonance. Coûte 1 PC.",
-      "sim": "battle.js KITS.saber.turn : « remplit » si énergie + résonance × 8 ≥ 360 ; multiplicateur 150 % + (14 % + 7 % avec E2) × Résonance ; énergie rendue = Résonance × 8 ; sinon +3 Résonance ; +30 énergie ; Déluge de magie → +1 PC et action immédiate.",
-      "statut": "approche",
-      "note": "Robustesse (20 / 10) et énergie (30) non trouvées. Corrigé le 2026-12-15 : E2 (+7 % par point) ajouté.",
-      "source": "texte du jeu ; AvatarSkillConfig absent",
+      "sim": "150 % de l'ATQ, 75 % aux adjacents, robustesse 20 / 10, +30 énergie. Si l'énergie + 8 par point de Résonance + 30 (× régénération) atteint le maximum : +14 % par point (E2 : +7 %) sur la cible et, en entier, sur les adjacents ; toute la Résonance est consommée (8 énergie fixe par point) et, avec Déluge de magie, +1 PC et action immédiate. Sinon : +3 Résonance.",
+      "statut": "exact",
+      "source": "texte du jeu ; Avatar_Saber_00_Ability (Skill02_Phase02) ; AvatarSkillConfig 101402",
       "params": [
         {
           "cle": "comp.mult",
@@ -160,10 +158,9 @@
       "groupe": "Compétences",
       "titre": "Talent — Noyau du réacteur dragon",
       "jeu": "1 Résonance cardinale en début de combat. Quand un allié lance son ultime : DGT de Saber +60 % pendant 2 tours et +3 Résonance. Chaque point consommé rend 8 énergie.",
-      "sim": "cibler / ultime allié (l. 2756) : +3 Résonance, DGT +60 % (buff saberUlt 3 = 2 tours), départ avec 1 point ; 8 énergie par point à la consommation.",
-      "statut": "approche",
-      "note": "Le point de départ ne compte pas dans les points « obtenus au cours du combat » (E2, A6) : à confirmer en jeu. L'ultime de Saber elle-même ne déclenche pas le talent.",
-      "source": "texte du jeu",
+      "sim": "1 point au départ, compté parmi les points obtenus (E2, A6). Chaque ultime du camp allié, celui de Saber compris : +3 Résonance et DGT +60 % pendant 2 tours, avant les DGT de l'ultime.",
+      "statut": "exact",
+      "source": "texte du jeu ; Avatar_Saber_00_Ability (MAvatar_Saber_00_PassiveSkill01 : aucun allié exclu, OnEnterBattle : SkillTree03_Buff_02 et Rank02_Buff)",
       "params": [
         {
           "cle": "talent.valeur",
@@ -208,10 +205,9 @@
       "groupe": "Traces",
       "titre": "Trace A4 — Bénédiction du lac",
       "jeu": "Excédent d'énergie jusqu'à 120. Après l'ultime l'excédent est converti. Énergie à 60 % minimum au début du combat.",
-      "sim": "Énergie de départ 216 (60 %) ; excédent conservé après l'ultime plafonné à 120 (200 avec E6).",
-      "statut": "approche",
-      "note": "Pas de plafond à l'accumulation.",
-      "source": "texte du jeu",
+      "sim": "Énergie portée à 216 (60 %) au début du combat. L'énergie au-delà du maximum est gardée, 120 au plus (200 avec l'E6), et rendue après l'ultime.",
+      "statut": "exact",
+      "source": "texte du jeu ; Avatar_Saber_00_Ability (Passive_StockSpValue, Passive_ReturnSpValue)",
       "params": [
         {
           "cle": "a4.plafond",

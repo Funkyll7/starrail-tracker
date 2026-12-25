@@ -81,10 +81,9 @@
       "groupe": "Compétences",
       "titre": "Ultime — Compte bloqué",
       "jeu": "Version renforcée : 120 % de chances de base de réduire la DÉF de tous les ennemis de 45 % pendant 3 tours ; 380 % de l'ATQ sur tous. Version de base : 1 cible, 100 %. Coût 110 énergie, +5 énergie, robustesse 30.",
-      "sim": "swUlt : DÉF −45 % (swDef = 3), 380 % ; renforcée : tous les ennemis, robustesse 20 par cible ; base : 1 cible, robustesse 30 ; Bug, énergie remise à 5.",
+      "sim": "DÉF −45 % 3 tours : un jet de 120 % de chances de base par ennemi, avant les DGT ; tous les ennemis dans la version renforcée ; puis un Bug sur chaque ennemi touché.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-15 (données du jeu) : robustesse de l'ultime renforcée 30 → 20 par cible (AvatarSkillConfig 1100603 ShowStanceList [0,60,0]). DÉF −45 % toujours appliquée à coup sûr.",
-      "source": "texte du jeu ; AvatarSkillConfig 100603",
+      "source": "Config/ConfigAbility/Avatar/Avatar_Silwolf_00_Ability.json (version renforcée, Ultra_DefenceRatioDown)",
       "params": [
         {
           "cle": "ult.mult",
@@ -123,10 +122,9 @@
       "groupe": "Compétences",
       "titre": "Talent — En attente de la réponse du système...",
       "jeu": "Chaque attaque a 100 % de chances de base (72 % en version de base) d'implanter un Bug aléatoire 3 tours : ATQ −10 %, DÉF −12 % (8 % en base) ou VIT −6 %. Quand un ennemi est éliminé, la Faiblesse de Louve est transférée à un autre ennemi (élites en priorité).",
-      "sim": "swBug : chance de base 100 %, Bug aléatoire parmi 3 (g.bugAtk / bugDef / bugVit), durée 3 (+1 avec A2).",
-      "statut": "approche",
-      "note": "Le transfert de la Faiblesse à la mort d'un ennemi n'est pas simulé (impact faible).",
-      "source": "texte du jeu ; AvatarSkillConfig 100604",
+      "sim": "Chance de base 100 % (72 % en version de base), un Bug au hasard parmi les trois, 3 tours (+1 avec A2). Version renforcée : à la mort de l'ennemi, la Faiblesse implantée passe à un autre ennemi qui ne la porte pas, élites et boss d'abord.",
+      "statut": "exact",
+      "source": "texte du jeu ; Avatar_Advanced_Silwolf_00 (PassiveSkill_RandomBug, WeakTypeTransfer)",
       "params": [
         {
           "cle": "talent.chance",
@@ -165,10 +163,9 @@
       "groupe": "Compétences",
       "titre": "Technique — Arrêt forcé du programme",
       "jeu": "Engage le combat : 80 % de l'ATQ sur tous les ennemis, ignore les Faiblesses, retire de la robustesse à tous ; les ennemis brisés subissent la Rupture quantique.",
-      "sim": "Table des techniques : techDgt 80 % AOE, ignore_weak.",
-      "statut": "approche",
-      "note": "Robustesse de la technique et Rupture quantique de la technique non détaillées.",
-      "source": "texte du jeu",
+      "sim": "80 % de l'ATQ sur tous les ennemis, robustesse 20, sans tenir compte des Faiblesses ; un ennemi brisé subit la Rupture quantique.",
+      "statut": "exact",
+      "source": "texte du jeu ; AvatarSkillConfig 100607 (ShowStanceList 60, soit 20 affichés, Quantum)",
       "params": [
         {
           "cle": "technique.mult",
@@ -228,10 +225,9 @@
       "groupe": "Eidolons",
       "titre": "E1 — Piratage psychologique",
       "jeu": "Ultime sur un ennemi : +7 énergie par malus de la cible, 5 fois max par ultime.",
-      "sim": "swUlt : 7 × min(5, malus), calculé après la DÉF −45 % ; les malus de Louve (DÉF, Bugs, RÉS) comptent (swMalus).",
+      "sim": "Après l'ultime : 7 énergie par malus, comptés sur tous les ennemis touchés, 5 au plus par ultime.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-15 : seuls les malus des autres persos étaient comptés.",
-      "source": "texte du jeu",
+      "source": "ExcelOutput/AvatarRankConfig.json 1100601",
       "params": [
         {
           "cle": "e1.valeur",
@@ -251,11 +247,10 @@
       "cle": "e2",
       "groupe": "Eidolons",
       "titre": "E2 — Machine zombie",
-      "jeu": "Un ennemi qui entre en combat perd 20 % de RÉS aux effets.",
-      "sim": "Corrigé : resEffetsDe() retire 20 % de RÉS aux effets pour tous les effets alliés si E2.",
+      "jeu": "Version renforcée : les ennemis subissent +20 % de DGT ; quand un allié attaque, 100 % de chances de base d'appliquer un Bug au hasard du talent à chaque cible.",
+      "sim": "DGT subis par tous les ennemis +20 % tant que Louve d'argent est en vie ; avant chaque attaque alliée, un Bug au hasard (100 % de chance de base) sur chaque ennemi visé.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-15 : E2 absent.",
-      "source": "texte du jeu",
+      "source": "ExcelOutput/AvatarRankConfig.json 1100602",
       "params": [
         {
           "cle": "e2.valeur",
@@ -279,10 +274,9 @@
       "groupe": "Eidolons",
       "titre": "E4 — Cyberattaque",
       "jeu": "Ultime : DGT quantiques additionnels de 20 % de l'ATQ par malus de la cible, 5 fois max.",
-      "sim": "swUlt : 20 % × min(5, malus) sur le boss, Bugs et DÉF −45 % compris.",
+      "sim": "Après l'ultime : DGT additionnels quantiques de 20 % de l'ATQ par malus (5 max), sur chaque ennemi touché selon ses propres malus.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-15 : comptait seulement les malus d'autres persos.",
-      "source": "texte du jeu",
+      "source": "ExcelOutput/AvatarRankConfig.json 1100604",
       "params": [
         {
           "cle": "e4.mult",

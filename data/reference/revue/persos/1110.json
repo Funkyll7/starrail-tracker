@@ -69,7 +69,7 @@
       "groupe": "Compétences",
       "titre": "Ultime — Plan de secours des Plaines des neiges",
       "jeu": "Coût 100. Dissipe 1 malus de tous les alliés et leur rend 13,5% des PV max de Lynx + 360. Énergie +5.",
-      "sim": "battle.js lynxUlt : énergie remise à 5 ; soin 13,5% + 360 à tous (E1 + healB) et soins continus du talent à tous. Dissipation non codée (aucun malus à dissiper).",
+      "sim": "Ultime : dissipe 1 malus de chaque allié (mnémesprits compris), puis soigne.",
       "statut": "exact",
       "source": "texte du jeu + AvatarSkillConfig 111003",
       "params": [
@@ -91,7 +91,8 @@
           "defaut": 5,
           "unite": "énergie"
         }
-      ]
+      ],
+      "note": "Corrigé le 2026-12-25 : dissipation ajoutée."
     },
     {
       "cle": "talent",
@@ -211,9 +212,10 @@
       "groupe": "Eidolons",
       "titre": "E2 — Réchaud portatif du midi",
       "jeu": "Les cibles sous Instinct de survie résistent à 1 malus.",
-      "sim": "Non codé (sans effet : aucun malus sur le boss).",
-      "statut": "info",
-      "source": "texte du jeu"
+      "sim": "E2 : l'allié porteur de l'Instinct de survie résiste à 1 malus (lynxResist).",
+      "statut": "exact",
+      "source": "texte du jeu",
+      "note": "Corrigé le 2026-12-25 : effet ajouté."
     },
     {
       "cle": "e3",

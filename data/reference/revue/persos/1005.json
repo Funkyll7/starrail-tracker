@@ -34,7 +34,7 @@
       "jeu": "Foudre : 160 % ATQ sur la cible, 60 % ATQ sur les ennemis adjacents (niv. 10/10 ; 176 % / 66 % au niv. 12 avec E3). Si la cible porte des DoT, chacun produit tout de suite 75 % de ses DGT initiaux ; pour les adjacents, 50 % (niv. 12 : 0,78 / 0,52 selon le tableau du jeu). Coûte 1 PC. Énergie +30. Robustesse : 60 sur la cible, 30 sur les adjacents (20 / 10 dans le simulateur).",
       "sim": "battle.js KITS.kafka.turn : 1 PC dépensé ; hit sur boss (×1, rob. 20) + L et R (×0,6/1,6, rob. 10), kind \"skill\" ; pose de l'E1 ; puis detoner(0,75) sur le boss et detoner(0,75×0,5/0,75) sur L et R ; +30 énergie ; +1 charge de suivi. Les valeurs suivent le niveau via nv().",
       "statut": "exact",
-      "note": "Ordre : DGT directs, puis E1 (+30 % de DoT subis), puis explosion des DoT : les DoT qui explosent profitent donc de l'E1 dans le simulateur. Le jeu ne précise pas l'ordre (non trouvé) ; sans ce point, l'écart serait de ~30 % sur ces explosions.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : l'E1 est posée avant les DGT, puis les coups, puis l'explosion des états : les états qui explosent en profitent.",
       "source": "texte du jeu",
       "params": [
         {
@@ -70,7 +70,7 @@
       "jeu": "Foudre : 80 % ATQ sur tous les ennemis (niv. 10 ; 86,4 % au niv. 12). Chaque ennemi touché : 100 % de chances de base d'être stupéfié 2 tours et de subir tout de suite 120 % des DGT initiaux de tous les DoT qu'il porte (Stupéfaction comprise). Stupéfaction : DoT de foudre 290 % ATQ au début de chaque tour de la cible (318,3 % au niv. 12). Coût 120 énergie ; énergie rendue 5. Robustesse : 60 par ennemi (20 dans le simulateur).",
       "sim": "battle.js KITS.kafka.ult = kafkaUlt : hit 0,8 ATQ sur les 3 emplacements (rob. 20, kind \"ult\") → pose de l'E1 → stupefier() (poserDot \"choc:<cible>\", 290 %, 2 tours, 3 avec E6) → detoner(1,2) sur tous les DoT → énergie remise à 5 (pas multipliée par la RÉG) → +1 charge de suivi → mom() / tribbieFua().",
       "statut": "exact",
-      "note": "Energie : l'ultime laisse 5 énergie sans multiplier par la RÉG ; le jeu ne dit pas si la RÉG s'applique à ces 5 points (non trouvé). Stupéfaction : l'ordre est bien « touche → pose → explosion à 120 % » comme le texte.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : ces 5 points sont la SPBase de la capacité (AddRatio 1), donc multipliés par la récupération d'énergie.",
       "source": "texte du jeu",
       "params": [
         {
@@ -130,7 +130,7 @@
       "jeu": "Attaque tous les ennemis dans la zone : foudre 50 % ATQ à tous en entrant en combat, 100 % de chances de base d'appliquer Stupéfaction 2 tours. Pas d'énergie.",
       "sim": "battle.js TECHNIQUES.kafka (≈ l.10100) : techDgt(0,5, foudre, tous) puis stupefier() sur les 3 emplacements (E6 : 3 tours, +156 %). Utilisée si la technique est cochée dans l'équipe.",
       "statut": "exact",
-      "note": "L'E1 n'est pas posée après la technique (le jeu dit « quand Kafka attaque » : non tranché). Aucune explosion de DoT à la technique, conforme au texte.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : la technique frappe et pose la Stupéfaction, sans explosion d'états.",
       "source": "texte du jeu",
       "params": [
         {

@@ -111,7 +111,7 @@
       "jeu": "5 points de Rêve flétri et 5 cumuls d'Étreinte écarlate en début de combat. Au-delà de la limite de Rêve, chaque point en trop donne 1 cumul de Chemin de la réalisation (3 max).",
       "sim": "gagneReve() : 9 Rêves au plus ; l'excédent devient Chemin de la réalisation (3 au plus), rendu après l'ultime. 5 Rêves au départ.",
       "statut": "exact",
-      "note": "Vérifié le 2026-12-24 (MAvatar_Acheron_00_UltraSkillSpareCount_PointB1) : l'ancienne remarque « non codé » était périmée.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : MAvatar_Acheron_00_UltraSkillSpareCount_PointB1.",
       "source": "texte du jeu"
     },
     {

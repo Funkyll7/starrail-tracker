@@ -129,10 +129,9 @@
       "groupe": "Compétences",
       "titre": "Talent — Qui craint Constance ?",
       "jeu": "Au début du combat : +35 d'énergie ; Partenaire de danse avec le coéquipier qui a engagé le combat (ensuite celui qui a le plus d'effet de Rupture). Après qu'un Partenaire attaque une cible en Rupture : la robustesse retirée est convertie en 60 % de DGT de rupture extrême. Quand l'AUTRE Partenaire attaque un ennemi : ATQ de suivi de 5 coups de 30 % sur ennemis aléatoires (robustesse 3 chacun), chaque coup sur ennemi en Rupture convertit la robustesse en 200 % de rupture extrême ; 1 fois par tour.",
-      "sim": "battle.js KITS.dahlia.make : énergie + PJ(talent.energie, 35) ; battle.js hit : sb + PJ(talent.valeur, 60 %) pour le Partenaire (coéquipier à l'effet de Rupture le plus élevé) ET Le Dahlia (hors son suivi) ; dahliaSuivi : PJ(talent.nb, 5) coups de PJ(talent.mult, nv 30 %), 200 % de rupture extrême approchés par une formule fixe, 1 fois par tour de Le Dahlia.",
-      "statut": "approche",
-      "note": "Le coéquipier est choisi au départ comme celui qui a le plus d'effet de Rupture (pas celui qui engage). Pas de changement de Partenaire en cours de combat. La conversion à 200 % du suivi est une formule approchée (× 0,5). Corrigé le 2026-12-15 : Le Dahlia est elle-même Partenaire de danse (60 % de rupture extrême sur ses propres attaques ; E6 +150 %).",
-      "source": "persos.json ; AvatarSkillConfig 132104 (stance 3)",
+      "sim": "dahDanse : Partenaire = l'allié qui engage le combat, sinon le plus grand effet de Rupture, repris à sa mort ; dahSuper : 60 % de rupture extrême ; dahliaSuivi : 5 coups à 200 %, une fois jusqu'à la fin de son tour ; +35 énergie au départ.",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar/Avatar_Constance_00_Ability.json (DancerManager, InsertCD)",
       "params": [
         {
           "cle": "talent.energie",
@@ -177,20 +176,18 @@
       "groupe": "Compétences",
       "titre": "Technique — Cœur tombal",
       "jeu": "Dimension spéciale 20 s ; en engageant dedans, Le Dahlia déploie la zone de sa compétence et convertit la robustesse retirée au début du combat en 60 % de rupture extrême contre les ennemis en Rupture.",
-      "sim": "battle.js, table des techniques : dahlia → g.dahZone = max(…, 3).",
-      "statut": "approche",
-      "note": "La conversion de la robustesse du début de combat en rupture extrême n'est pas modélisée (seule la zone l'est).",
-      "source": "persos.json (Maze)"
+      "sim": "Zone de la compétence dès le départ ; l'attaque qui engage le combat convertit sa robustesse en rupture extrême à 60 % sur les ennemis en Rupture.",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar/Avatar_Constance_00_Ability.json (MazeSkill_SuperBreak)"
     },
     {
       "cle": "a2",
       "groupe": "Traces",
       "titre": "A2 — Encore des obsèques",
       "jeu": "Au début du combat : effet de Rupture des autres personnages +24 % de celui du Dahlia + 50 % pendant 1 tour. Quand un coéquipier la soigne ou lui donne un bouclier : réactivé 3 tours (1 fois par tour).",
-      "sim": "battle.js KITS.dahlia / début de combat : x.buffs.dahBrk = PJ(a2.duree, 1), valeur PJ(a2.valeur, 24 %) × effet de Rupture + PJ(a2.valeur2, 50 %) ; heal : réactivé PJ(a2.duree2, 3) tours si un coéquipier la soigne.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 : la durée de départ était de 2 tours au lieu de 1 ; la réactivation par un soin est ajoutée. Les boucliers donnés au Dahlia ne réactivent pas l'effet (non modélisé).",
-      "source": "traces-jeu.js 1321101",
+      "sim": "dahA2 : effet de Rupture des autres +24 % du sien + 50 %, 1 tour au départ ; 3 tours à chaque soin ou bouclier reçu d'un coéquipier, une fois par tour.",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar/Avatar_Constance_00_Ability.json (Tree01_Property, OnAfterBeingHeal, OnListenInitShield)",
       "params": [
         {
           "cle": "a2.valeur",
@@ -239,11 +236,10 @@
       "cle": "a6",
       "groupe": "Traces",
       "titre": "A6 — Changement de cavalier",
-      "jeu": "Quand un allié applique une Faiblesse : VIT +30 % 2 tours. Une attaque d'un allié de feu qui applique une Faiblesse retire en plus 20 de robustesse fixes au feu ; énergie +10 % de l'énergie max (50 % au plus).",
-      "sim": "battle.js KITS.dahlia dahliaImplant : VIT du Dahlia +PJ(a6.valeur, 30 %) × VIT de base pour PJ(a6.duree, 2) tours ; −20 de robustesse et +10 % d'énergie max si l'attaquant est de feu.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 : la VIT +30 % ne disparaissait jamais (permanente) ; elle est retirée à l'expiration. Le jeu ne précise pas qui reçoit la VIT (le simulateur la donne au Dahlia).",
-      "source": "traces-jeu.js 1321103",
+      "jeu": "Quand un allié applique une Faiblesse : sa VIT +30 % 2 tours. Si un allié de feu en a posé une pendant son attaque : après celle-ci, 20 de robustesse fixes au feu sur chaque cible implantée, et il régénère 10 % de son énergie max (50 % au plus).",
+      "sim": "dahliaImplant : VIT +30 % 2 tours pour l'allié qui pose une Faiblesse ; allié de feu, après son attaque : 20 de robustesse fixes sur chaque cible implantée et 10 % de son énergie max (50 % au plus).",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar/Avatar_Constance_00_Ability.json (Tree03_AddWeaknessListener)",
       "params": [
         {
           "cle": "a6.valeur",
@@ -273,10 +269,9 @@
       "groupe": "Eidolons",
       "titre": "E1 — Floraison d'un bourgeon",
       "jeu": "Le multiplicateur de rupture extrême du talent s'applique à tous les alliés, le Partenaire ayant +40 % de plus. Après l'attaque d'un Partenaire : réduction de robustesse fixe de 25 % de la robustesse max de la cible (10 min, 300 max), 1 fois par ennemi.",
-      "sim": "battle.js KITS.dahlia / battle.js hit : rupture extrême pour tous les alliés, Partenaire × (1 + PJ(e1.valeur, 40 %)) ; réduction fixe PJ(e1.robustesse, 25 %) × robustesse max (min 10, max 300), 1 fois par ennemi.",
-      "statut": "approche",
-      "note": "« Multiplicateur supplémentaire de 40 % » est lu comme 60 % × 1,4 = 84 % ; il pourrait valoir 60 % + 40 % = 100 % : à confirmer en jeu. Corrigé le 2026-12-15 : la réduction de robustesse fixe n'était pas modélisée. Dans le simulateur, la robustesse max du boss vaut 800 (échelle propre).",
-      "source": "persos.json",
+      "sim": "dahSuper : 60 % pour tous les alliés, 60 % + 40 % = 100 % pour les Partenaires ; après l'attaque d'un Partenaire, 25 % de la robustesse max (10 à 300) sur chaque ennemi touché, une fois par barre de PV.",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar/Avatar_Constance_00_Ability.json (SubModifierList du Partenaire : somme ; Rank01_ReduceStance)",
       "params": [
         {
           "cle": "e1.valeur",
@@ -309,10 +304,9 @@
       "groupe": "Eidolons",
       "titre": "E2 — Fraîche, éthérée et bien-aimée",
       "jeu": "RÉS de type de tous les ennemis −20 % tant que Le Dahlia est présente. Les ennemis qui entrent en combat reçoivent Flétrissement 3 tours.",
-      "sim": "battle.js KITS.dahlia / battle.js hit : PÉN de RÉS + PJ(e2.valeur, 20 %) ; début de combat : g.fletri = PJ(e2.duree, 3) et Faiblesses des Partenaires.",
-      "statut": "approche",
-      "note": "Flétrissement n'est appliqué qu'aux ennemis de départ (pas à ceux des vagues suivantes). Corrigé le 2026-12-15 : Flétrissement de l'E2 manquait.",
-      "source": "persos.json",
+      "sim": "Toutes les RÉS des ennemis −20 % ; dahFletrirEntree : Flétrissement 3 tours et Faiblesses des Partenaires sur chaque ennemi qui entre, vagues suivantes comprises.",
+      "statut": "exact",
+      "source": "ExcelOutput/AvatarRankConfig.json 132102",
       "params": [
         {
           "cle": "e2.valeur",
@@ -371,10 +365,9 @@
       "groupe": "Eidolons",
       "titre": "E5 — Déchue, décomposée, détestée",
       "jeu": "Compétence +2 niveaux, talent +2 niveaux.",
-      "sim": "nv(a, …, \"BPSkill\" / \"Talent\") ; la rupture extrême du talent (60 % / 200 %) est fixe.",
-      "statut": "approche",
-      "note": "Les valeurs de rupture extrême du talent ne suivent pas le niveau 12.",
-      "source": "persos.json"
+      "sim": "nv(a, …) : compétence et talent au niveau 12 (33 %, rupture extrême 66 % et 220 %).",
+      "statut": "exact",
+      "source": "ExcelOutput/AvatarSkillConfig.json 132104 niveau 12"
     },
     {
       "cle": "e6",

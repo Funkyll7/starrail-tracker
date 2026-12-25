@@ -138,9 +138,8 @@
       "groupe": "Compétences",
       "titre": "Compétence — Déchaînement du dragon",
       "jeu": "Renforce l'ATQ normale (3 fois de suite max), sans PC, sans compter comme une compétence. Rugissement dominateur : +1 cumul avant chaque frappe de Lance divine / Bond fulgurant à partir de la 4e, DGT CRIT +12 % par cumul (15 % niv. 15), 4 max, jusqu'à la fin du tour.",
-      "sim": "turn() choisit directement le niveau de renforcement (jusqu'à 3 selon PC + Écailles). Rugissement : corrigé, uniquement pour Lance divine et Bond fulgurant (il touchait aussi l'ultime).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 : Rugissement appliqué à l'ultime à tort. Le renforcement est toujours poussé au maximum disponible (choix du joueur non simulé).",
+      "sim": "battle.js dhilNiveau : avant chaque amélioration, la note de la compétence (40 + 4 × 6 / 20 / 40 / 100 à 1 / 2 / 3 / 4 PC + 80 par Écaille) est comparée à celle de l'attaque du niveau atteint (PV et rang de la cible, Faiblesse, voisins), comme Avatar_DanHengIL_00_ComplexSkillAI. Une Écaille est dépensée avant un PC ; au niveau 3, l'attaque part.",
+      "statut": "exact",
       "source": "texte du jeu ; AvatarSkillConfig 121302",
       "params": [
         {

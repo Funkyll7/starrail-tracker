@@ -366,10 +366,9 @@
       "groupe": "Particularités",
       "titre": "Ascension de l'Allégresse (Facettes)",
       "jeu": "Jusqu'à 240 énergie excédentaires accumulées, rendues après l'ultime ; DÉF ignorée +24 % ; +150 % du multiplicateur de l'ultime par tranche de 480 de Taquinerie.",
-      "sim": "DÉF ignorée +24 % (modsAllegresse). Énergie excédentaire et bonus de l'ultime non modélisés.",
-      "statut": "approche",
-      "note": "Absent : énergie excédentaire (240) et bonus de multiplicateur de l'ultime.",
-      "source": "texte du jeu"
+      "sim": "evaEnergie / evaUlt : DÉF ignorée +24 % ; énergie en trop gardée (240 au plus) et rendue après l'ultime sans donner de Banger ; tous les 480 de Taquinerie gagnée, l'ultime suivant et ses comidégâts ont +150 % de multiplicateur.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 150529 ; MAvatar_Evanescia_00_Nihilux_AhaArrival"
     },
     {
       "cle": "energie",

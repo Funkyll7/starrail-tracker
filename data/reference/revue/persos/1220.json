@@ -93,9 +93,9 @@
       "groupe": "Compétences",
       "titre": "Talent — Traque-tonnerre",
       "jeu": "Ultime possible à 6 points de Chimère volante (max 12). 1 point toutes les 2 attaques d'un allié, ultime de Feixiao exclu. Après l'attaque d'un coéquipier, ATQ de suivi immédiate de 110 % de l'ATQ en DGT de vent sur la cible principale (ennemi au hasard s'il n'y en a pas), 1 fois par tour (compteur remis à zéro au début du tour de Feixiao) ; les DGT de Feixiao augmentent de 60 % pendant 2 tours (niv. 10/10 ; 132 % ATQ à E5). Robustesse : 5 (15 affichés). Pas d'énergie.",
-      "sim": "hit() l. 1287 : chaque attaque (sauf son ultime) ajoute 0,5 point (plafond 12) ; la première attaque d'un coéquipier par tour de Feixiao déclenche fxSuivi : hit(atkFx × nv(1,1, Talent), vent, 5 de robustesse) sur la cible touchée, puis buffs.fxdmg = 2 (+60 % de DGT, valeur de niveau). Compteur fuaFaite remis à faux au début de son tour.",
+      "sim": "ATQ de suivi du talent : +60 % de DGT posés avant le coup, qui en profite.",
       "statut": "exact",
-      "note": "Le +60 % de DGT est posé après l'ATQ de suivi : il ne profite pas à celle-ci (ordre non trouvé dans le jeu).",
+      "note": "Corrigé le 2026-12-25 : ordre lu dans les fichiers.",
       "source": "texte du jeu + AvatarSkillConfig 122004",
       "params": [
         {
@@ -175,9 +175,9 @@
       "groupe": "Traces",
       "titre": "Trace A6 — Fulgurance de la foudre",
       "jeu": "Quand la compétence est utilisée, ATQ +48 % pendant 3 tours.",
-      "sim": "buffs.fxatk = 3 après la frappe de la compétence ; atkFx = ATQ + 48 % de l'ATQ de base (l. 3193). La frappe de la compétence elle-même n'en profite pas, son ATQ de suivi si.",
+      "sim": "ATQ +48 % posée avant les DGT de la compétence.",
       "statut": "exact",
-      "note": "Moment d'application (avant ou après la frappe de la compétence) non trouvé dans le jeu.",
+      "note": "Corrigé le 2026-12-25 : ordre lu dans les fichiers.",
       "source": "texte du jeu",
       "params": [
         {
@@ -227,7 +227,7 @@
       "jeu": "Chaque fois qu'un allié déclenche une instance d'ATQ de suivi, Feixiao gagne 1 point de Chimère volante (6 fois par tour max).",
       "sim": "hit() l. 1278 : +1 point à chaque coup de type suivi (de tout allié, y compris Feixiao), 6 par tour, compteur e2Tour remis à zéro au début de son tour.",
       "statut": "exact",
-      "note": "Les ATQ de suivi de Feixiao comptent aussi (le texte dit « une cible alliée » : ambigu).",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : OnListenBeforeAttack, type Insert : toute ATQ de suivi du camp allié compte, celles de Feixiao comprises.",
       "source": "texte du jeu",
       "params": [
         {

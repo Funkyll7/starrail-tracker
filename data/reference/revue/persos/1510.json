@@ -67,22 +67,21 @@
       "cle": "soutien",
       "groupe": "Compétences",
       "titre": "Compétence de soutien — Explorer à tes côtés",
-      "jeu": "Par un allié : 80 % de l'ATQ de Himeko sur tous + 3 × 12 % sur un ennemi aléatoire. Par Himeko : 100 % + 4 × 18 %. Compte comme la compétence de Himeko. Énergie SPBase 18, robustesse 30 (10) et 15 par instance (5). Les compagnons pionniers non-Himeko activent un protocole (Verdict / Anéantissement).",
-      "sim": "hnSoutien : hit(ATQ × 0,8 ou 1, AOE 10) + 3 (4) × hit(0,12 ou 0,18, aléatoire, robustesse 5) ; Himeko : gratuite avec A2, sinon −1 utilisation ; énergie +18 pour Himeko, +4 pour l'allié qui l'utilise.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 : robustesse des instances 2 → 5 et énergie de la compétence de soutien de Himeko 30 → 18 (SPBase 151022). Le choix de l'allié qui utilise le soutien (Compagnon pionnier uniquement) est une heuristique du simulateur.",
-      "source": "AvatarSkillConfig 151022",
+      "jeu": "Par un allié : 160 % de l'ATQ de Himeko sur tous + 3 × 24 % sur un ennemi aléatoire. Par Himeko : 200 % + 4 × 32 % (talent niveau 10). Compte comme la compétence de Himeko. Énergie 18 pour Himeko, 4 pour l'allié. Robustesse 10, puis 5 par instance.",
+      "sim": "hnSoutien : hit(ATQ × 1,6 ou 2, tous, robustesse 10) + 3 (4) × hit(0,24 ou 0,32, aléatoire, robustesse 5). Himeko : +18 énergie à chaque soutien, même lancé par un allié ; gratuit pour elle avec l'A2. Un compagnon l'utilise dès qu'il a une utilisation, puis joue son tour supplémentaire.",
+      "statut": "exact",
+      "source": "AvatarSkillConfig 151022 ; Avatar_HimekoNova_00_SupportSkill_Phase02 ; HimekoNovaAssist_PreCheck",
       "params": [
         {
           "cle": "soutien.mult",
           "lib": "Multiplicateur (allié, tous)",
-          "defaut": 0.8,
+          "defaut": 1.6,
           "unite": "× ATQ"
         },
         {
           "cle": "soutien.mult3",
           "lib": "Multiplicateur d'une instance (allié)",
-          "defaut": 0.12,
+          "defaut": 0.24,
           "unite": "× ATQ"
         },
         {
@@ -94,13 +93,13 @@
         {
           "cle": "soutien.mult2",
           "lib": "Multiplicateur (Himeko, tous)",
-          "defaut": 1.0,
+          "defaut": 2,
           "unite": "× ATQ"
         },
         {
           "cle": "soutien.mult4",
           "lib": "Multiplicateur d'une instance (Himeko)",
-          "defaut": 0.18,
+          "defaut": 0.32,
           "unite": "× ATQ"
         },
         {
@@ -133,11 +132,10 @@
       "cle": "ult",
       "groupe": "Compétences",
       "titre": "Ultime — Nous aussi, nous poursuivons les étoiles",
-      "jeu": "Pilote l'Astroïde : 6 Rayons de particules hyperluminales (32 % sur tous, +1 Énergie primordiale, 3 max), puis Impulsion d'annihilation (jusqu'à 762 % sur la cible, 252 % sur les autres ; 3 instances de 30 % sur ennemi aléatoire selon l'Énergie primordiale) et coup de grâce : 3 instances de 80 %. Énergie max 150, robustesse 144 (48).",
-      "sim": "hnUlt : 6 × hit(ATQ × 0,32, AOE 2) ; hit(ATQ × 6,72, cible 30, adjacents 2,52) ; n coups aléatoires de 0,3 (0,6 avec A6), n = 3 (6 à E6) ; E6 : +1 instance de 160 % sur tous ; 3 × hit(0,8). Ignore la faiblesse, PÉN +20 %, DGT CRIT +80 %. Verdict : DGT +50 % (+50 % ultime).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 : le coup de grâce était multiplié par 1,3 sans raison (le ×1,3 de l'E2 est déjà appliqué), robustesse du Rayon 3 → 2, Énergie primordiale à 6 et instance de 160 % à E6. L'Énergie primordiale est simplifiée (toujours au plafond) ; la formule exacte du « 762 % » n'est pas publiée. A6 « +30 % » lu comme 30 % → 60 %.",
-      "source": "AvatarSkillConfig 151003 / 151008 / 151009 / 151014",
+      "jeu": "6 Rayons (32 % sur tous, +1 Énergie primordiale, 3 max). Impulsion : 20 % sur tous, plus 1 instance de 30 % sur un ennemi aléatoire par Énergie primordiale. Après le 6e Rayon : une Impulsion, puis 3 instances de 80 %. Au total, jusqu'à 762 % sur une cible et 252 % sur les autres. Énergie max 150.",
+      "sim": "hnUlt : l'auto tire une Impulsion dès 3 Énergie primordiale (6 à l'E6), sinon un Rayon. Avec l'A6 : Impulsion, 3 Rayons, Impulsion, 3 Rayons, Impulsion, coup de grâce. Robustesse 2 par Rayon et par Impulsion, 2 par instance, 4 par coup de grâce.",
+      "statut": "exact",
+      "source": "Avatar_HimekoNova_00_Ability (Skill11, Skill21, Skill12_End_Enter, Skill31) ; Avatar_HimekoNova_00_ComplexSkillAI",
       "params": [
         {
           "cle": "ult.rayons",
@@ -154,7 +152,7 @@
         {
           "cle": "ult.mult2",
           "lib": "Multiplicateur de l'Impulsion (cible)",
-          "defaut": 6.72,
+          "defaut": 0.2,
           "unite": "× ATQ"
         },
         {
@@ -196,7 +194,7 @@
         {
           "cle": "ult.robustesse2",
           "lib": "Robustesse retirée (Impulsion)",
-          "defaut": 30,
+          "defaut": 2,
           "unite": "robustesse"
         }
       ]
@@ -206,7 +204,7 @@
       "groupe": "Compétences",
       "titre": "Talent — Voyage commun sur un chemin brûlant",
       "jeu": "Territoire Vision de l'Astroïde : chaque allié a 1 utilisation de la compétence de soutien. PÉN de RÉS +20 %, DGT CRIT +80 % pour Himeko ; attaques qui ignorent la faiblesse (Rupture au feu). Un allié qui utilise le soutien regagne 4 énergie.",
-      "sim": "hnOpts : res_pen 0,2, cd_bonus 0,8, ignore_weak ; hnUses = 1 (2 à E2) ; énergie +4 à l'allié.",
+      "sim": "hnOpts : res_pen 0,2, cd_bonus 0,8, ignore_weak dès la première compétence de soutien (CoDrive_Base) ; hnUses = 1 (2 à l'E2) ; énergie +4 à l'allié.",
       "statut": "exact",
       "source": "texte du jeu",
       "params": [
@@ -234,22 +232,21 @@
       "cle": "verdict",
       "groupe": "Compétences",
       "titre": "Protocole de compagnon : Verdict",
-      "jeu": "Après un soutien d'un compagnon (Pionnier, Dan Heng, Sunday…) : DGT de Himeko +50 %, DGT d'ultime +50 % de plus. Après 2 ultimes de coéquipiers : 1 soutien gratuit.",
-      "sim": "protocole = « verdict » : dmg +0,5 (+0,5 ultime) pour Himeko ; ultsEq ≥ 2 (1 à E1) → hnLibre.",
-      "statut": "approche",
-      "note": "L'attribution des compagnons à un protocole (Verdict : Pionniers, Dan Heng, Sunday ; Anéantissement : March 7th, Welt) vient d'Icy Veins, pas du texte du jeu.",
-      "source": "texte du jeu",
+      "jeu": "Après un soutien d'un compagnon (Pionnier, Dan Heng, Sunday) : DGT de Himeko +100 %, DGT d'ultime +100 % de plus. Après 2 ultimes de coéquipiers : 1 soutien gratuit.",
+      "sim": "protocole « verdict » : dmg +1 (+1 pour l'ultime) pour Himeko ; tous les 2 ultimes de coéquipiers (1 à l'E1) → hnLibre.",
+      "statut": "exact",
+      "source": "GameCoreConstValue AstralExpress_Model_01 ; AvatarSkillConfig 151025",
       "params": [
         {
           "cle": "verdict.valeur",
           "lib": "DGT de Himeko",
-          "defaut": 0.5,
+          "defaut": 1,
           "unite": "× DGT"
         },
         {
           "cle": "verdict.valeur2",
           "lib": "DGT d'ultime en plus",
-          "defaut": 0.5,
+          "defaut": 1,
           "unite": "× DGT"
         }
       ]
@@ -258,22 +255,21 @@
       "cle": "aneant",
       "groupe": "Compétences",
       "titre": "Protocole de compagnon : Anéantissement",
-      "jeu": "DGT CRIT de tous +50 %, +50 % de plus pour les compétences. 1 charge par ennemi frappé par un allié ; à 9 : soutien gratuit.",
-      "sim": "protocole = « aneant » : cd +0,5 (+0,5 compétences) ; charge += cibles touchées ; à 9 (6 à E1) → hnLibre.",
-      "statut": "approche",
-      "note": "Mêmes réserves d'attribution que le Verdict.",
-      "source": "texte du jeu",
+      "jeu": "Après un soutien d'un compagnon (March 7th, Himeko, Welt, Nocterna) : DGT CRIT de tous +100 %, +100 % de plus pour les compétences. 1 charge par ennemi frappé par un allié ; à 9 : soutien gratuit.",
+      "sim": "protocole « aneant » : cd +1 (+1 pour les compétences) ; charge += ennemis touchés ; à 9 (6 à l'E1) → hnLibre, l'excédent est gardé.",
+      "statut": "exact",
+      "source": "GameCoreConstValue AstralExpress_Model_02 ; AvatarSkillConfig 151026",
       "params": [
         {
           "cle": "aneant.valeur",
           "lib": "DGT CRIT de tous",
-          "defaut": 0.5,
+          "defaut": 1,
           "unite": "× DGT CRIT"
         },
         {
           "cle": "aneant.valeur2",
           "lib": "DGT CRIT des compétences en plus",
-          "defaut": 0.5,
+          "defaut": 1,
           "unite": "× DGT CRIT"
         }
       ]
@@ -302,7 +298,7 @@
       "groupe": "Traces",
       "titre": "A4 — Rugissement du pouls de l'Astral Express",
       "jeu": "Un compagnon pionnier qui utilise le soutien obtient 1 tour supplémentaire pour son ultime (1 fois).",
-      "sim": "hnAllie : KITS[allié].ult() après le soutien.",
+      "sim": "hnAllie : tour supplémentaire complet pour le compagnon (tourSup), où il peut lancer son ultime.",
       "statut": "exact",
       "source": "texte du jeu"
     },
@@ -311,15 +307,14 @@
       "groupe": "Traces",
       "titre": "A6 — Silence millénaire des rails d'argent",
       "jeu": "À l'ultime : +3 Énergie primordiale. Avec ≥ 3 : Impulsion +30 % de multiplicateur sur les ennemis aléatoires.",
-      "sim": "hnUlt : coups aléatoires 0,3 → 0,6.",
-      "statut": "approche",
-      "note": "Lecture de « +30 % » : ajout de 30 points (0,3 → 0,6) ; pourrait aussi être × 1,3 (0,39).",
-      "source": "texte du jeu",
+      "sim": "hnUlt : +3 Énergie primordiale au départ ; avec ≥ 3, coups aléatoires de l'Impulsion 30 % + 30 % = 60 %.",
+      "statut": "exact",
+      "source": "HimekoNova_00_Skill12_B3_Damage (addition des deux valeurs)",
       "params": [
         {
           "cle": "a6.valeur",
           "lib": "Multiplicateur d'un coup aléatoire (avec A6)",
-          "defaut": 0.6,
+          "defaut": 0.3,
           "unite": "× ATQ"
         }
       ]
@@ -337,8 +332,8 @@
       "cle": "e1",
       "groupe": "Eidolons",
       "titre": "E1 — Notre chemin, c'est l'exploration pionnière",
-      "jeu": "+1 utilisation supplémentaire de la compétence de soutien du talent. Verdict : 1 ultime requis au lieu de 2. Anéantissement : charge requise −3. Soutien de Himeko : +1 instance.",
-      "sim": "hnCap +1 ; ultsEq ≥ 1 ; charge ≥ 6 ; +1 instance pour Himeko.",
+      "jeu": "+1 soutien gratuit par cycle d'ultime (3 au lieu de 2). Verdict : 1 ultime requis au lieu de 2. Anéantissement : charge requise −3. Soutien de Himeko : +1 instance.",
+      "sim": "hnLibresMax 3 ; ultsEq ≥ 1 ; charge ≥ 6 ; +1 instance pour Himeko.",
       "statut": "exact",
       "source": "texte du jeu"
     },
@@ -347,10 +342,9 @@
       "groupe": "Eidolons",
       "titre": "E2 — L'étendard, une voile à jamais déployée",
       "jeu": "Limite d'utilisations 2 ; DGT de l'ultime et du soutien ×1,3. +1 utilisation par début de tour sous Sémaphore. Les non-compagnons activent aussi A4.",
-      "sim": "extra_mult 1,3 ; hnCap 2 ; +2 utilisations par tour sous Sémaphore.",
-      "statut": "approche",
-      "note": "Absent : les non-compagnons ne peuvent pas utiliser le soutien dans le simulateur.",
-      "source": "texte du jeu",
+      "sim": "extra_mult 1,3 sur l'ultime et le soutien ; hnCap 2 ; +2 utilisations par tour sous Sémaphore ; les autres personnages utilisent aussi le soutien et obtiennent leur tour supplémentaire.",
+      "statut": "exact",
+      "source": "MAvatar_HimekoNova_00_Rank02_DamageAddedRatio",
       "params": [
         {
           "cle": "e2.valeur",
@@ -400,10 +394,9 @@
       "groupe": "Eidolons",
       "titre": "E6 — Notre serment est de naviguer vers les étoiles",
       "jeu": "PÉN de RÉS au feu +20 %. Énergie primordiale max 6. Soutien : DGT +75 % et +1 Énergie primordiale. Rayon : +1 Énergie primordiale en plus. Impulsion avec ≥ 6 : +1 instance de 160 % sur tous.",
-      "sim": "hnOpts : res_pen +0,2 ; soutien dmg +0,75 ; Impulsion : 6 coups aléatoires et instance de 160 %.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 : plafond de 6 et instance de 160 % ajoutés. L'Énergie primordiale gagnée par les soutiens n'est pas suivie (le plafond est toujours atteint avec les Rayons).",
-      "source": "texte du jeu",
+      "sim": "PÉN de RÉS au feu +20 % ; soutien : DGT +75 % et +1 Énergie primordiale ; Rayon : +2 au lieu de +1 ; plafond 6 ; Impulsion avec 6 : 1 instance de 160 % sur tous.",
+      "statut": "exact",
+      "source": "MAvatar_HimekoNova_00_Rank06",
       "params": [
         {
           "cle": "e6.valeur",

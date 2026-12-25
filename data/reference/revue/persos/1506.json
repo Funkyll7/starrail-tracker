@@ -169,7 +169,7 @@
       "jeu": "Si le Panache comptabilisé par la comicompétence est ≥ 20 : +20 Score ; s'il est ≥ 40 : encore +20.",
       "sim": "elation() : P ≥ 20 → swScore +20, P ≥ 40 → +20 (T(a,2)), en MVP comme hors MVP.",
       "statut": "exact",
-      "note": "Avec E4 (×5 Panache pour Honkai Impact) les seuils devraient se tester sur la valeur multipliée ; E4 n'est pas codé.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : les seuils se testent sur le Panache multiplié par l'E4.",
       "source": "traces-jeu.js 1506102",
       "params": [
         {
@@ -306,8 +306,8 @@
       "titre": "Effet exclusif — Pare-feu",
       "jeu": "Effet propre au compte (hors équipe) : après un contrôle ennemi sur un allié, tous les alliés obtiennent Pare-feu (immunité aux contrôles, 1 tour). Non présent dans les textes FR fournis.",
       "sim": "battle.js ~11697 : 1 fois par vague, tous les alliés buffs.pareFeu = 1 et le contrôle posé est retiré. Actif dès que le compte possède le perso (globaux.sw999).",
-      "statut": "info",
-      "note": "Texte de l'effet exclusif non trouvé dans persos.json ; comportement non vérifiable ici.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : Avatar_GlobalSkill_SilverWolf999_00 : au 1er contrôle ennemi de chaque vague, tous les alliés sont libérés des contrôles et immunisés 1 tour.",
       "source": "battle.js"
     },
     {

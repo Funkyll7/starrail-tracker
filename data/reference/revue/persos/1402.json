@@ -283,7 +283,7 @@
       "groupe": "Traces",
       "titre": "Traces mineures (10 nœuds)",
       "jeu": "Total : DGT de foudre +22,4% (3,2 + 3,2 + 4,8 + 4,8 + 6,4), taux de CC +12% (2,7 + 4 + 5,3), DÉF +12,5% (5 + 7,5).",
-      "sim": "profils.js ajusterMineures : le panneau importé est supposé déjà contenir les nœuds cochés ; chaque nœud décoché en retire le bonus (DGT foudre sur 'dmg', CC sur 'cr', DÉF % sur la base). Les données viennent de traces-jeu.js (identiques aux valeurs ci-contre).",
+      "sim": "Traces mineures : profils.js (ajusterMineures) part du panneau importé du compte et retire celles qui ne sont pas cochées.",
       "statut": "exact",
       "source": "persos.json statsTraces / TRACES_JEU[1402]"
     },
@@ -379,10 +379,9 @@
       "cle": "energie",
       "groupe": "Particularités",
       "titre": "Énergie",
-      "jeu": "Énergie max 350. Gains : ATQ normale +20, ATQ renforcée +20, compétence +20, ultime +5, technique +30, disparition de la Costumière +20, E1 +20 par attaque. Gain en recevant un coup : valeur générale du jeu, non relevée.",
-      "sim": "compétence +20, ATQ normale +20, ultime 350 ; +20 à la disparition de la Costumière ; E1 : +20 par attaque sur la cible marquée.",
+      "jeu": "Énergie max 350. Gains : ATQ normale +20, ATQ renforcée +20, compétence +20, ultime +5, technique +30, ATQ de la Costumière +10 (SPBase 1140201), disparition de la Costumière +20, E1 +20 par attaque.",
+      "sim": "battle.js : compétence +20, ATQ normale +20, ATQ de la Costumière +10, ultime 350 (remis à 5) ; +20 à la disparition de la Costumière ; E1 : +20 par attaque sur la cible marquée.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : compétence 20.",
       "source": "AvatarSkillConfig 1402xx (SPBase), prydwen"
     },
     {
@@ -390,7 +389,7 @@
       "groupe": "Particularités",
       "titre": "Vitesse",
       "jeu": "VIT de base 102 (niv. 80).",
-      "sim": "VIT_ATQ.aglaea = [102, true] : VIT de base 102. La VIT du panneau vient du compte (valeur par défaut 122).",
+      "sim": "La VIT vient du panneau du compte.",
       "statut": "exact",
       "source": "persos.json base80.spd"
     },
@@ -399,10 +398,9 @@
       "groupe": "Particularités",
       "titre": "La Costumière comme unité (ordre d'action, ciblage)",
       "jeu": "Mnémesprit qui joue dans l'ordre d'action avec sa propre VIT (35% de celle d'Aglaé + 55 par cumul). Elle peut être ciblée et détruite ; elle disparaît alors.",
-      "sim": "Unité à part, ciblable, aggro 125. Sa VIT et ses PV suivent la formule du jeu. Détruite : énergie +20 et Posture dissipée. ATQ et CRIT recopiés d'Aglaé à chaque tour.",
-      "statut": "approche",
-      "note": "Aggro corrigée le 2026-12-24 (100 → 125, AvatarServantConfig 11402). Reste jaune : les fichiers ne disent pas quand l'ATQ et les CRIT de l'invocateur sont relus.",
-      "source": "AvatarServantConfig 11402"
+      "sim": "Unité à part, ciblable, aggro 125. Sa VIT et ses PV suivent la formule du jeu. Détruite : énergie +20 et Posture dissipée. ATQ et CRIT = panneau d'Aglaé ; les bonus de combat sont posés séparément sur chacune.",
+      "statut": "exact",
+      "source": "AvatarServantConfig 11402 ; Avatar_Aglaea_00_Ability (chaque bonus est posé sur « Caster + CasterServant »)"
     },
     {
       "cle": "cyrene",

@@ -75,7 +75,7 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(m("801301005").type === "entrave" && m("801301005").retard === 0.5, "Malus : Enchevêtrement du Piétineur, action retardée de 50 %");
   verif(m("203201001").type === "saign" && m("203201001").plaf === 5, "Malus : Saignement plafonné à 5 × ATQ");
   // Probabilité d'application des ennemis (HardLevelGroup.StatusProbability) : 32 % au niveau 90.
-  const u = { name: "x", resEff: 0.4, buffs: {} }, faux = { get: () => null, g: {}, enc: { champ: [{ niv: 90 }] }, tir: 0, rand() { return this.tir; } };
+  const u = { name: "x", resEff: 0.4, buffs: {} }, faux = { get: () => null, has: () => false, g: {}, enc: { champ: [{ niv: 90 }] }, tir: 0, rand() { return this.tir; } };
   const pose = (tir) => { faux.tir = tir; return Battle.prototype.malusAllie.call(faux, u, { chance: 1 }); };
   verif(pose(0.79) && !pose(0.8), "Malus : chance 100 % × 1,32 × (1 − 40 % de RÉS) = 79,2 %");
   verif(DATA.ia["Monster_XP_Elite01_01_AI.json"].etats.some((r) => r.quand === "Skill02" && r.def.Phase_Flag === 2), "IA : Point de congélation posé par Absorption du givre");
@@ -309,7 +309,7 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
 }
 {
   // Maîtresse de la domination (Ombre 3021) : deux invocations par phase, PV liés au boss.
-  const st = { hp: 6000, atk: 4500, df: 1500, spd: 134, cr: 0.8, cd: 1.6, dmg: 0.4, brk: 0, err: 0, heal: 0, ehr: 0.4, elation: 0, batk: 700, bdef: 500, bhp: 1200, effets: [], eidolon: 0 };
+  const st = { hp: 6000, atk: 1800, df: 1500, spd: 134, cr: 0.8, cd: 1.6, dmg: 0.4, brk: 0, err: 0, heal: 0, ehr: 0.4, elation: 0, batk: 700, bdef: 500, bhp: 1200, effets: [], eidolon: 0 };
   const o = D("ombre").find((x) => String(x.id) === "3021"), part = moitiesDe("ombre", o, o.etages.find((x) => String(x.id) === "30213"), "normal")[0];
   const DATAK = { ennemis: D("ennemis"), capacites: D("capacites"), calage: { facteurDegats: 1, parMode: {} }, corruption: D("corruption"), boss: D("boss"), ia: D("ia") };
   const j = []; journaliser(j);
@@ -380,10 +380,10 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const st = { hp: 9000, atk: 1200, df: 1800, spd: 110, cr: 0.05, cd: 0.5, dmg: 0, brk: 0, err: 0, heal: 0, ehr: 0, elation: 0, batk: 600, bdef: 500, bhp: 1200, effets: [], eidolon: 0 };
   const DATAE = { ennemis: D("ennemis"), capacites: D("capacites"), calage: { facteurDegats: 1, parMode: {} }, corruption: D("corruption"), boss: D("boss"), ia: D("ia") };
   const s = D("chaos").find((x) => x.id === 1037), part = moitiesDe("chaos", s, s.etages[7], "normal")[0];
-  const seul = (cle, eq = ["natasha", "bailu", "lynx", "luocha"]) => {
+  const seul = (cle, eq = ["natasha", "bailu", "lynx", "luocha"], atk = st.atk) => {
     const j = []; journaliser(j);
     const m = JSON.parse(JSON.stringify(part.moitie)); m.vagues = [[cle]];
-    simulerMoitie(eq.map((k) => ({ kit: k, id: k, st: { ...st } })), "chaos", part.niv, m, DATAE, 1, 1);
+    simulerMoitie(eq.map((k) => ({ kit: k, id: k, st: { ...st, atk } })), "chaos", part.niv, m, DATAE, 1, 1);
     journaliser(null);
     return j.flat().join("\n");
   };
@@ -437,7 +437,7 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(/subit immobilite/.test(fer) && /Soutien de Cyrène/.test(fer) && /limite de points de compétence 4/.test(fer), "Anti-créateur : Immobilité, Soutien de Cyrène et Haine amphoréenne");
   verif(/Lien jumeau \(2 Lotus\)[^]*bonus/.test(seul(cleDe(801502204), ["kafka", "hysilens", "lynx", "luocha"])), "Provocatrice rusée : Lotus invoqués, bonus à leur mort");
   // 1.182.0 : Septimus et le Chef d'orchestre cacophonique
-  verif(/invoque Écho des rêves passés[^]*Marche dans la lumière[^]*Au commencement était la parole \(6\)/.test(seul(cleDe(302501304), ["kafka", "gallagher", "lynx", "luocha"])), "Chef d'orchestre : Échos, bouclier d'équipe, puis charge de 7 tours");
+  verif(/invoque Écho des rêves passés[^]*Marche dans la lumière[^]*Au commencement était la parole \(6\)/.test(seul(cleDe(302501304), ["kafka", "hysilens", "lynx", "luocha"], 20000)), "Chef d'orchestre : Échos, bouclier d'équipe, puis charge de 7 tours");
   verif(/invoque Écho des rêves passés[^]*Marche dans la lumière/.test(seul(cleDe(3025016))), "Septimus : Échos et bouclier d'équipe");
   verif(cap["403202402"].corr && cap["403202402"].corr[0] === 0.6, "Rituel partagé : 60 % des PV perdus en Corrosion");
 }

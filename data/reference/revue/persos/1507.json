@@ -10,9 +10,8 @@
       "groupe": "Compétences",
       "titre": "ATQ normale — Tuer d'une lame brisée",
       "jeu": "50 % des PV max (niveau 6) à un ennemi, Provocation 1 tour. Énergie +20, robustesse 30 (10). Sous Courroux éternel : « Lame trempée, âme damnée », 100 % des PV max.",
-      "sim": "hit(PV max × 0,5, robustesse 10), +1 PC, énergie +20 ; en Courroux sans PV : × 1.",
-      "statut": "approche",
-      "note": "La provocation n'est pas modélisée en combat normal (seulement via la technique).",
+      "sim": "KITS.bladem : hit(PV max × 0,5, robustesse 10), +1 PC, énergie +20 ; × 1 en Courroux quand Blade n'a plus que 1 PV. La cible est provoquée 1 tour (sans jet, comme dans le fichier du jeu).",
+      "statut": "exact",
       "source": "AvatarSkillConfig 150701",
       "params": [
         {
@@ -100,9 +99,8 @@
       "groupe": "Compétences",
       "titre": "Ultime — Fornax Ex Corpore",
       "jeu": "Lien incandescent sur tous les ennemis (DÉF −30 %, DGT subis +50 %, 2 tours). Consomme 20 % des PV max pour déployer une zone : Courroux éternel (CRIT +20 %, DGT CRIT +60 %, ATQ normale renforcée, compétence débloquée, ultime Tenax Per Ignem). Compte à rebours de VIT 70 qui ferme la zone. Coup fatal : ne tombe pas, dissipe la zone et récupère 50 % des PV max.",
-      "sim": "bmUlt : g.lienInc = 2 ; lose(20 % PV) ; courroux = true, CRIT +0,2, DGT CRIT +0,6 ; unité « comptebm » de VIT 70 ; fin de zone : bmFin (CRIT retirés, énergie remontée à 75 %).",
-      "statut": "approche",
-      "note": "Absent : survie au coup fatal (récupère 50 % des PV, quitte le Courroux). Énergie max 160, 5 après l'ultime.",
+      "sim": "bmUlt / bmFin : Lien incandescent sur tous (malus propre à chaque ennemi, 2 de ses tours), −20 % PV, Courroux (CRIT +20 %, DGT CRIT +60 %), compte à rebours de VIT 70. En Courroux, un coup fatal ne fait pas tomber Blade : zone dissipée, malus retirés, PV à 50 % du maximum.",
+      "statut": "exact",
       "source": "AvatarSkillConfig 150703",
       "params": [
         {
@@ -154,9 +152,8 @@
       "groupe": "Compétences",
       "titre": "Ultime de Courroux — Tenax Per Ignem",
       "jeu": "350 % des PV max à tous les ennemis (niveau 10). Robustesse 60 (20). E6 : multiplicateur jusqu'à 150 % de la valeur initiale.",
-      "sim": "bmUlt (en Courroux) : hit(PV max × 3,5, AOE 20, ultime ou ATQ de suivi à E2).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 : robustesse 30 → 20 (ShowStanceList 60). E6 : bonus de multiplicateur jusqu'à +150 % non modélisé (formule non trouvée).",
+      "sim": "bmUlt en Courroux : PV max × 3,5 sur tous, robustesse 20, comptée comme ultime (et aussi comme ATQ de suivi à l'E2) ; × 1,5 à l'E6.",
+      "statut": "exact",
       "source": "AvatarSkillConfig 150714",
       "params": [
         {
@@ -211,9 +208,8 @@
       "groupe": "Traces",
       "titre": "A2 — Corps par mille fois poli",
       "jeu": "80 énergie excédentaires conservables, rendus après l'ultime. Énergie remontée à 75 % au début du combat et à la fin de la zone. Énergie pleine : dissipe les malus.",
-      "sim": "make : énergie 120 (75 %) ; ultime : min(80, excédent) + 5 ; bmFin : énergie ≥ 75 %.",
-      "statut": "approche",
-      "note": "Dissipation des malus à l'énergie pleine non modélisée.",
+      "sim": "Énergie 120 au départ (75 %) ; à l'ultime, jusqu'à 80 d'énergie en trop rendus ; fin de zone : énergie remontée à 75 % ; énergie pleine : tous les malus dissipés.",
+      "statut": "exact",
       "source": "texte du jeu",
       "params": [
         {
@@ -352,10 +348,9 @@
       "cle": "e6",
       "groupe": "Eidolons",
       "titre": "E6 — Mort à l'immortalité",
-      "jeu": "En zone : +1 charge quand Blade subit des DGT ou consomme des PV (de nouveau possible après le tour de n'importe quelle cible). Multiplicateur de Tenax Per Ignem jusqu'à 150 % de la valeur initiale.",
-      "sim": "lose() : bmCharge(1) si zone. Bonus de Tenax Per Ignem non modélisé.",
-      "statut": "approche",
-      "note": "Absent : bonus du multiplicateur de Tenax Per Ignem (règle non trouvée) ; limite « une fois entre deux tours » non vérifiée.",
+      "jeu": "En zone : +1 charge quand Blade subit des DGT ou consomme des PV (de nouveau possible après le tour de n'importe quelle cible). Le multiplicateur de Tenax Per Ignem passe à 150 % de sa valeur initiale.",
+      "sim": "lose() : +1 charge, une seule fois jusqu'à la fin du tour d'une unité (Rank06_CD). Tenax Per Ignem × 1,5 (525 % des PV max).",
+      "statut": "exact",
       "source": "texte du jeu"
     },
     {

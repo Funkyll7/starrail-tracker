@@ -65,7 +65,7 @@
       "jeu": "Supprime 1 bonus de chaque ennemi et inflige 200 % de l'ATQ à tous les ennemis (niveau 10). +1 Fleur de l'abîme. Coût 100, énergie +5, robustesse 20.",
       "sim": "luochaUlt : hit(ATQ × nv 2, imaginaire, AOE 20, kind ult), E6, stacks +1, mom(), tribbieFua().",
       "statut": "exact",
-      "note": "La suppression d'un bonus ennemi n'est pas simulée (sans effet sur le boss). Énergie remise à 5 (reste perdu), convention commune.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : DispelStatus sur tous les ennemis avant les DGT, codé (dissiperBonus) ; énergie remise à 5 après l'ultime.",
       "source": "texte du jeu + AvatarSkillConfig 120303",
       "params": [
         {
@@ -256,11 +256,10 @@
       "cle": "reserve-pc",
       "groupe": "Particularités",
       "titre": "Usage des points de compétence",
-      "jeu": "Le joueur choisit.",
-      "sim": "reserveSoin() : si l'allié est sous 50 %, Luocha prend le PC en priorité ; sinon elle laisse les PC au DPS.",
-      "statut": "approche",
-      "note": "Règle du simulateur.",
-      "source": "battle.js"
+      "jeu": "L'auto-combat compare la note du soin (150 à 0 % de PV, 110 à 40 %, 80 à 60 %, 0 dès 70 %) à celle de l'ATQ normale.",
+      "sim": "Même calcul en rencontre ; il n'y a pas de point réservé aux DPS.",
+      "statut": "exact",
+      "source": "Avatar_Luocha_00_ComplexSkillAI (Base_Natasha_SingleHeal) ; DefaultBPSkill_PreCheck"
     }
   ]
 }

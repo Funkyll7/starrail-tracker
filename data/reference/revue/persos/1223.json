@@ -34,7 +34,7 @@
       "jeu": "Désigne une Proie (cible unique) : foudre 150 % ATQ (niv. 10 ; 165 % avec E5) ; gagne 9 points de charge. Impossible si aucun autre perso n'est en état de combattre (la Proie est dissipée). 1 PC. Énergie +30. Robustesse 60 (20 simulateur).",
       "sim": "turn : depensePC ; hit 1,5 × ATQ (rob. 20) ; g.proie = 1 (Proie jusqu'à charge 0) ; a.charge += 9 ; +30 énergie ; Moze en Retrait (av = ∞, ne joue plus, ult possible). Sans autre allié en état de combattre : pas de compétence, Proie dissipée, ATQ normale.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : charge de 9 points, Proie jusqu'à charge 0 (et non 3 tours), plus de suivis immédiats, Retrait modélisé par un tour supprimé, condition « seul sur le terrain ». Reste : le Retrait ne protège pas Moze de l'aggro (déjà non ciblé ici par avance d'action infinie seulement).",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : en Retrait, Moze ne peut pas être ciblé.",
       "source": "texte du jeu",
       "params": [
         {
@@ -64,7 +64,7 @@
       "jeu": "Foudre 270 % ATQ sur 1 ennemi (niv. 10 ; 291,6 % avec E3) et déclenche l'ATQ de suivi du talent sur cette cible (relancée sur un ennemi aléatoire si la cible est vaincue). Coût 120, énergie rendue 5. Robustesse 90 (30 simulateur).",
       "sim": "mozeUlt : énergie → 5, hit 2,7 × ATQ (rob. 30, kind ult, commeFua si A6), E4 : buffs.mozeE4 = 2, puis mozeSuivi (160 %, E6 ×1,25, +10 énergie, A2) sans consommer de charge.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : l'ultime lance désormais l'ATQ de suivi du talent. Reste : relance sur un ennemi aléatoire si la cible est vaincue : sans objet (boss).",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : si la cible est vaincue, l'ATQ de suivi part sur un ennemi au hasard, comme dans le jeu.",
       "source": "texte du jeu",
       "params": [
         {
@@ -86,10 +86,9 @@
       "groupe": "Compétences",
       "titre": "Talent — Assaut des plumes",
       "jeu": "Moze est en Retrait tant qu'une Proie existe. Quand un allié attaque la Proie : 1 instance de DGT additionnels foudre 30 % ATQ (33 % au niv. 12) et −1 charge. Tous les 3 points de charge consommés : ATQ de suivi foudre 160 % ATQ (176 %) sur la Proie, sans consommer de charge. Proie dissipée à charge 0. Énergie +10 par suivi.",
-      "sim": "Toute attaque alliée sur la Proie, Moze compris : 30 % de l'ATQ, +2 énergie (E1) et −1 charge ; ses ATQ de suivi et sa compétence ne consomment pas de charge. Suivi de 160 % tous les 3 points. La Proie est un ennemi précis ; vaincue, le Retrait prend fin.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-24 (Proie suivie par ennemi, attaques de Moze comptées). Reste jaune : l'ordre entre la fin de la compétence et la remise à 9 charges n'est pas établi.",
-      "source": "Avatar_Moze_00 : MAvatar_Moze_00_Skill02_ShadowTargetModifier, OnAfterBeingAttacked",
+      "sim": "KITS.moze : DGT additionnels à chaque attaque alliée sur la Proie, 1 charge ; tous les 3 passages, ATQ de suivi ; à 0 charge, la Proie est libérée ; la compétence remet 9 charges après ses DGT.",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar/Avatar_Moze_00_Ability.json (InShadowModifier)",
       "params": [
         {
           "cle": "talent.mult",

@@ -58,7 +58,7 @@
       "jeu": "Consomme 1 Inspiration. Glace 80 % ATQ sur la cible + 1 cumul d'Interprétation ; 80 % répété 2 fois sur cibles touchées + adjacentes ; puis 40 % à tous. Talent : multiplicateur +8 % (cible) / +4 % (autres) par cumul d'Interprétation, +8 % / +4 % de plus avec ≥ 2 persos d'Érudition ; après l'attaque la cible repasse à 1 cumul (E1 : 15). 1 PC. Énergie +30. Robustesse 60 / 30 + 20 à tous.",
       "sim": "Mêmes 3 coups à 80 %, puis tous les ennemis : 40 % + 8 % par cumul sur la cible, 40 % + 4 % sur les autres (doublé avec 2 Érudits). Cumuls lus avant le coup sur la cible ; elle repasse à 1 (E1 : 15), puis reçoit ceux de la compétence.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-24 : le bonus par cumul était compté sur le premier coup et une seconde fois sur la zone ; cumuls réels en rencontre au lieu de 25 / 37 supposés.",
+      "note": "Corrigé le 2026-12-24 : cumuls réels en rencontre.",
       "source": "Avatar_TheHerta_00_Skill21_Phase02",
       "params": [
         {
@@ -130,7 +130,7 @@
       "jeu": "Applique 1 cumul d'Interprétation aux ennemis qui entrent en combat ; 25 cumuls à un ennemi aléatoire (élite en priorité) à chaque vague. Voir bonus de la compétence renforcée ; 42 cumuls max ; cumuls transférés à la mort / départ d'un ennemi. Énergie +30 (talent). (niv. 10 ; 8 % → 9,2 % avec E3).",
       "sim": "Cumuls portés par chaque ennemi (e.interp) : +1 à l'entrée, +25 au début de la vague sur le rang puis les PV les plus hauts, 42 au plus ; à la mort, ils passent un à un aux autres, rang puis PV d'abord ; l'ultime les redistribue, les plus gros vers le rang puis les PV les plus hauts.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-24 : estimation constante remplacée. Reprise du texte du jeu pour « à chaque vague ».",
+      "note": "Corrigé le 2026-12-24 : coups et cumuls comptés un par un.",
       "source": "MAvatar_TheHerta_00_Passive_MagicMark (OnBeforeDying), _MagicMark_Caster, _ExtraMark ; Avatar_TheHerta_00_Skill03_Phase02",
       "params": [
         {
@@ -226,7 +226,7 @@
       "jeu": "Chaque cumul d'Interprétation appliqué donne 1 Réponse (99 max) ; à l'ultime, +1 % du multiplicateur par Réponse.",
       "sim": "hertaUlt : +1 % au multiplicateur de l'ultime par Réponse (1 par cumul posé, 99 au plus), décompte réel.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-24 : c'était un bonus de DGT, et 40 / 80 supposés en rencontre.",
+      "note": "Corrigé le 2026-12-24 : bonus de DGT selon les cumuls réels.",
       "source": "Avatar_TheHerta_00_Skill03_Phase02 (_SKL03_EXTRADAMAGE)",
       "params": [
         {

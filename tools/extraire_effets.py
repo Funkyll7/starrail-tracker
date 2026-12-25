@@ -100,9 +100,10 @@ def pred(p):
 def statique(p, env):
     """Condition décidable à la lecture (identité du monstre) : True, False, ou None."""
     n = genre(p); v = None
-    if n == "ByCompareMonsterID" and ((p.get("TargetType") or {}).get("Alias") in ("Caster", None)):
-        x = expr(p.get("MonsterID") or p.get("CompareValue") or p.get("ID"), env)
-        if x is None: x = nom(p.get("MonsterID"))
+    if n == "ByCompareMonsterID" and ((p.get("TargetType") or {}).get("Alias") in ("Caster", "ModifierOwnerEntity", None)):
+        mid = p.get("TargetMonsterID") or p.get("MonsterID")
+        x = expr(mid or p.get("CompareValue") or p.get("ID"), env)
+        if x is None: x = nom(mid)
         if isinstance(x, (int, float)): v = int(x) == env.id
     elif "PredicateList" in p:
         l = [statique(x, env) for x in p["PredicateList"]]

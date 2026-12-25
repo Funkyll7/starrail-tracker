@@ -128,10 +128,9 @@
    "groupe": "Compétences",
    "titre": "Talent — Migration du croissant",
    "jeu": "À 2 Syzygies : Migration spectrale (+1 Syzygie, action avancée de 100 %, CRIT +50 %). Syzygie 4 max. Chaque attaque en Migration consomme 5 % des PV max de chaque coéquipier (1 PV minimum). Clair de lune : +1 cumul quand un allié subit des DGT ou consomme des PV, DGT CRIT +44 % par cumul (5 max). 20 pertes de PV alliées = +1 Syzygie. Fin à 0 Syzygie.",
-   "sim": "jlSyz / jlConsomme / lose() : mêmes valeurs ; Migration à ≥ 2 Syzygies (+1, av = 0).",
-   "statut": "approche",
-   "note": "Les conditions « 1 fois par attaque subie et par cible » ne sont pas vérifiées. En version d'origine, la hausse d'ATQ liée aux PV consommés (540 %, plafond 180 % de l'ATQ de base) n'est pas simulée.",
-   "source": "texte du jeu ; AvatarSkillConfig 121204",
+   "sim": "jlSyz : Syzygie, Migration spectrale ; une perte de PV par allié et par attaque ennemie donne un Clair de lune (5 max), DGT CRIT +44 % chacun.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Avatar/Avatar_Jingliu_00_Ability.json (version renforcée)",
    "params": [
     {
      "cle": "talent.plafond",
@@ -188,7 +187,7 @@
    "groupe": "Traces",
    "titre": "Trace A2 — Royaume des morts",
    "jeu": "En Migration spectrale : RÉS aux effets +35 %, DGT de l'ultime +20 %.",
-   "sim": "dmg_bonus +20 % sur l'ultime en Migration. RÉS aux effets non simulée.",
+   "sim": "Ultime +20 % de DGT en Migration (jlOpts) et RÉS aux effets +35 % tant que dure la Migration.",
    "statut": "exact",
    "source": "texte du jeu",
    "params": [
@@ -198,7 +197,8 @@
      "defaut": 0.2,
      "unite": "fraction"
     }
-   ]
+   ],
+   "note": "Corrigé le 2026-12-25 : RÉS aux effets ajoutée (PointB1 [0,35 ; 0,2])."
   },
   {
    "cle": "a4",
@@ -253,16 +253,15 @@
    "cle": "e1",
    "groupe": "Eidolons",
    "titre": "E1 — Assaut des portes stellaires",
-   "jeu": "DGT CRIT +24 % pendant 1 tour après l'ultime ou la compétence renforcée. Si elle n'attaque qu'une cible : +100 % de l'ATQ en DGT de glace supplémentaires.",
-   "sim": "jlE1 : DGT CRIT +24 % 1 tour (ultime et compétence renforcée).",
-   "statut": "approche",
-   "note": "Les DGT supplémentaires sur cible unique (100 % ATQ) sont absents : non corrigé (contre un boss entouré de deux bras, la condition « une seule cible » dépend de la rencontre).",
-   "source": "texte du jeu",
+   "jeu": "Version renforcée : ultime ou compétence renforcée, DGT CRIT +36 % pendant 1 tour et 1 instance de DGT de glace de plus égale à 80 % des PV max sur l'ennemi désigné.",
+   "sim": "DGT CRIT +36 % 1 tour, posé avant les DGT de l'ultime et de la compétence renforcée ; 1 coup de glace de plus de 80 % des PV max sur la cible principale (24 % dans la version d'origine, sans coup en plus au même multiplicateur).",
+   "statut": "exact",
+   "source": "ExcelOutput/AvatarRankConfig.json 1121201",
    "params": [
     {
      "cle": "e1.valeur",
      "lib": "DGT CRIT en plus",
-     "defaut": 0.24,
+     "defaut": 0.36,
      "unite": "fraction"
     }
    ]
@@ -297,11 +296,10 @@
    "cle": "e4",
    "groupe": "Eidolons",
    "titre": "E4 — Lueur de la lance lunaire",
-   "jeu": "Version d'origine : en Migration, la hausse d'ATQ obtenue par les PV consommés est majorée de 90 % du total de PV consommés, plafond +30 %.",
-   "sim": "Aucun effet (la version renforcée n'a pas de hausse d'ATQ).",
-   "statut": "absent",
-   "note": "Texte de la version d'origine ; le texte de la version renforcée n'est pas fourni. Non codé.",
-   "source": "texte du jeu"
+   "jeu": "Version renforcée : en Migration spectrale, chaque cumul de Clair de lune augmente encore les DGT CRIT de 20 %.",
+   "sim": "Chaque Clair de lune donne 20 % de DGT CRIT de plus en Migration spectrale.",
+   "statut": "exact",
+   "source": "ExcelOutput/AvatarRankConfig.json 1121204"
   },
   {
    "cle": "e5",
@@ -316,15 +314,15 @@
    "cle": "e6",
    "groupe": "Eidolons",
    "titre": "E6 — Vide de l'éclipse",
-   "jeu": "En entrant en Migration : +1 Syzygie et limite +1. DGT CRIT +50 % en Migration.",
-   "sim": "jlSyz : +1 Syzygie et limite +1 ; cd_bonus +50 % en Migration.",
+   "jeu": "Version renforcée : à l'entrée en Migration spectrale, 2 cumuls de Syzygie de plus et limite +1 ; pendant la Migration, PÉN de RÉS à la glace +30 %.",
+   "sim": "jlSyz : +2 Syzygies à l'entrée, limite +1 ; PÉN de RÉS à la glace +30 % en Migration (DGT CRIT +50 % seulement dans la version d'origine).",
    "statut": "exact",
-   "source": "texte du jeu",
+   "source": "ExcelOutput/AvatarRankConfig.json 1121206",
    "params": [
     {
      "cle": "e6.valeur",
      "lib": "DGT CRIT en plus",
-     "defaut": 0.5,
+     "defaut": 0.3,
      "unite": "fraction"
     },
     {

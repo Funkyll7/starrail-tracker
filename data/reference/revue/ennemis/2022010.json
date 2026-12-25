@@ -30,9 +30,10 @@
    "groupe": "Coups",
    "titre": "Vent impitoyable",
    "jeu": "« Vent impitoyable » — Inflige des DGT de vent mineurs à une cible unique, avec de fortes chances d'appliquer Faille du vent. Élément : vent. Cible (donnée du jeu) : unique. Paramètres du jeu : [2, 2, 3, 0,5, 1] (le 1er est le multiplicateur d'ATQ lorsque la capacité inflige des DGT ; le sens des autres dépend de la capacité). énergie donnée à l'allié touché : 15.",
-   "sim": "Jouée dans le cycle simulé (position 1/1). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (vent) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 15 ; Faille du vent : chance de base 50 %, 1 tour(s), DGT de 50 % de l'ATQ de l'ennemi au début du tour de l'allié (paramètre non trouvé : le code prend 50 % par défaut)",
+   "sim": "Jouée dans le cycle simulé (position 1/1). Une cible tirée selon l'aggro (ou la cible verrouillée) : ATQ de l'ennemi × 2 ; puis réduction par la DÉF de l'allié (DÉF/(DÉF+200+10×niveau ennemi)), sa RÉS élémentaire (vent) et les réductions de DGT subis ; énergie donnée à chaque allié touché : 15 ; Faille du vent : chance de base 100 %, 3 tours, DGT de 50 % de l'ATQ de l'ennemi au début du tour de l'allié, 5 cumuls au plus, 2 posés à la fois",
    "statut": "exact",
-   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166"
+   "source": "data/modes/capacites.json ; code battle.js attaqueEnnemie l.11166",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-202201002",

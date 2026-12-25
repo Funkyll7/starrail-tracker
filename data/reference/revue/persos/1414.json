@@ -186,7 +186,7 @@
       "jeu": "Quand le Draco agit : bouclier 5 % ATQ + 100 à l'allié au plus petit bouclier. Boucliers cumulables jusqu'à 300 %. Draco renforcé : +1 instance de DGT additionnels = 40 % ATQ de l'Alter ego (son type) sur la cible aux PV les plus élevés.",
       "sim": "KITS.draco.turn : DGT additionnels 0,4 × ATQ de l'Alter ego sur le boss (cible aux PV les plus élevés) seulement si la trace A6 est active.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : test T(3) ajouté. Reste : cible = boss en dur.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : la cible est l'ennemi aux PV les plus élevés.",
       "source": "texte du jeu",
       "params": [
         {

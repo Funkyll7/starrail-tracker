@@ -173,7 +173,7 @@
       "jeu": "+1 Bien hypothéqué quand un ennemi entre en combat. +3 Bien hypothéqué au début du tour de l'Agent.",
       "sim": "entrees() : +1 Bien hypothéqué par ennemi qui entre (vagues et renforts) ; debutTour : +3 au début du tour de l'Agent.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-24 : 3 cumuls fixes au départ auparavant.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : 1 Bien hypothéqué par ennemi qui entre.",
       "source": "MAvatar_Jade_00_Passive_CharacterCreateRate ; MAvatar_Jade_00_PointB1_Passive"
     },
     {
@@ -333,11 +333,10 @@
     {
       "cle": "agent",
       "groupe": "Particularités",
-      "titre": "Choix de l'Agent",
-      "jeu": "Le joueur choisit l'allié.",
-      "sim": "sundayTarget(s, a) : priorité aux DPS (PRIORITE_DPS). Jade relance la compétence dès que l'Agent a expiré et qu'il y a un PC.",
-      "statut": "approche",
-      "note": "Politique du simulateur, pas une règle du jeu.",
+      "titre": "Auto-combat : allié visé",
+      "jeu": "En manuel, le joueur choisit. En auto, le jeu multiplie la puissance de combat de chaque allié par son étiquette DamageCarry (fichiers ComplexSkillAI et AITagList).",
+      "sim": "battle.js etiquetteDPS / sundayTarget : même étiquette (Castorice 100, 10 avec son dragon ; Aglaé 1, 100 en Posture ; Gilgamesh 10 avec Saber ; Cyrène 10 à l'E6 ; perso sans étiquette 0). À étiquette égale, un ordre fixe remplace la puissance de combat, que l'export du jeu ne donne pas.",
+      "statut": "info",
       "source": "battle.js KITS.jade.turn"
     }
   ]

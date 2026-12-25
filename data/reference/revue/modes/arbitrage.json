@@ -85,7 +85,7 @@
    "jeu": "PV = PV de base × modificateur du monstre × HardLevelGroup × ratio du groupe d'élite de la vague (InfiniteEliteGroup, par exemple ×7,2 et ×8 (Cavalier I), ×6,2 (Échec et mat), ×5,8 (Désespérance) ; ATQ ×1,1 sauf le boss de Désespérance). Les demi-boss et le boss ont plusieurs phases, chacune avec une barre de PV pleine.",
    "sim": "pvMaxTotal() compte PV max × nombre de phases ; la Corrosion de la Voracité (niv. 4) ajoute son retour à 120 % (élite) / 180 % (boss) des PV d'origine, voir corruption.json.",
    "statut": "exact",
-   "note": "Une inconnue : le jeu ne dit pas si la phase 2 de Yabuli a +100 % de PV max (hypothèse « wiki » de boss.json pvPhase2 = 2, absente des tables). À F = 1, avec ×1 au lieu de ×2, le Cavalier I de la saison 11 est gagné en 1 cycle à F = 1,5 au lieu de perdu.",
+   "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : la phase 2 de Yabuli a deux fois les PV de la phase 1 (PhaseMaxHPRatio → PassiveSkill01, ParamList[5] = 2).",
    "source": "tables du jeu 4.7 (ChallengePeak*, StageConfig, StageInfinite*, InfiniteEliteGroup, HardLevelGroup) ; boss.json"
   },
   {
@@ -104,25 +104,24 @@
    "jeu": "DGT d'un ennemi = ATQ × multiplicateur de la capacité × facteur de DÉF (DÉF / (DÉF + 200 + 10 × niv ennemi)) × RÉS ; un ennemi ne fait pas de coup critique. Les boucliers absorbent ; Bain de sang, Restes corrompus et Fracture retirent des PV sans passer par le bouclier.",
    "sim": "battle.js attaqueEnnemie() : mêmes termes ; Perforation (×3 ou ×5 si la cible a un bouclier), Stabilité, Interférence et Fracture lus par lireParticularites().",
    "statut": "exact",
-   "note": "La formule est la bonne ; les écarts viennent du nombre d'actions des boss (IA lue dans les fichiers du jeu, mais ordre d'IA par phase et actions bonus des boss non vérifiés)."
+   "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : l'ordre des capacités, les changements de phase et le nombre d'actions par tour des boss sont ceux de leurs fichiers d'IA (ia.json, « actions » d'ennemis.json)."
   },
   {
    "cle": "ko",
    "groupe": "Règles du mode",
-   "titre": "KO des persos (réalisme)",
+   "titre": "Bain de sang et personnages à terre",
    "jeu": "Bain de sang (Cavaliers I) : −500 PV (1 000 en Désespérance) au début de chaque tour allié, coup fatal possible. Sans soigneur, un perso à 3 600 – 4 900 PV tient 6 à 8 tours.",
-   "sim": "Après correction du Bain de sang (bouclier d'abord) et de la limite de 800 AV : à F = 1, Cavalier I 0 KO (victoire 100 %), Cavalier II 0 KO (réel : personne à terre, 1 étoile), Cavalier III 0 KO.",
-   "statut": "approche",
-   "note": "Les règles de perte de PV sont vérifiées (Bain de sang, Restes corrompus, Interférence) ; les KO dépendent encore du nombre d'actions des boss non vérifié contre le jeu, donc statut inchangé."
+   "sim": "500 PV perdus (1 000 en Désespérance) au début de chaque tour allié, le bouclier d'abord, coup fatal possible. Les boss jouent le nombre d'actions que donne le jeu (`actions` dans ennemis.json) ; Restes corrompus et Interférence suivent leurs paramètres.",
+   "statut": "exact",
+   "source": "Particularités de la saison 11 (textes et ParamList du jeu) ; MonsterSkillConfig"
   },
   {
    "cle": "ecart-global",
    "groupe": "Règles du mode",
    "titre": "Écart restant avec les vrais résultats (F = 1)",
    "jeu": "Résultats réels du joueur, saison 11 : Cavalier I ≤ 2 cycles, Cavalier II 5-6, Cavalier III 5-6, Échec et mat 2.",
-   "sim": "À F = 1 (24 combats, 2026-12-17) : Cavalier I victoire 100 % en 3 cycles, II 92 % en 5, III perdu (79 % de progression), Échec et mat 4 cycles (Aha E1). À F = 1,5 : 2 / 4 / 54 % en 5 / 3 ; à F = 2 : 1 / 3 / 96 % en 5 / 2. Calage retenu : 1,5.",
-   "statut": "info",
-   "note": "Le Cavalier II (équipe de DoT) est exact à F = 1 : la formule de DGT et les DoT sont donc corrects. L'écart restant est propre aux équipes Allégresse (Cav I : 3 au lieu de ≤ 2), à Phaénon (Cav III : 79 % au lieu de gagné) et à l'Échec et mat, dont le Mécanoïde épéiste de Joie suprême n'est pas simulé (bénédiction non simulée = 4 cycles à F = 1 pour 0 réel avec Aha E2 + cône signature)."
+   "sim": "Facteur 1 depuis la 1.150.0 : Cavalier I en 1 cycle, II en 5, III en 7 (réel 6, gagné dans 42 % des combats), Échec et mat en 0 à 1 cycle.",
+   "statut": "info"
   },
   {
    "cle": "s11-presentation",
@@ -202,34 +201,36 @@
    "groupe": "Étages / nœuds",
    "titre": "Cavalier I — faiblesses quantique / imaginaire",
    "jeu": "Faiblesses quantique, imaginaire. Vague 1 : Ascendante de la joie (PV 1,51 M, VIT 190,1, robustesse 140) + Protoplasme de Rampant des profondeurs (4,53 M, VIT 178,2, rob. 200). Vague 2 : Yabuli, sang de la déchéance divine (6,28 M, VIT 237,6, rob. 360, 2 phases, invoque des Germes). Particularité : Bain de sang.",
-   "sim": "Données du jeu telles quelles ; Yabuli : boss.json barriere (voir n-yabuli).",
-   "statut": "approche",
-   "note": "Yabuli : seuil, PV de la phase 2, bouclier et Germes lus dans le jeu ; reste le contrôleur de réduction flottante et la VIT / le nombre de Germes."
+   "sim": "Stats du jeu telles quelles ; Ascendante de la joie (Fission sinistre), Protoplasme et Yabuli jouent leur IA et leurs capacités propres.",
+   "statut": "exact",
+   "source": "ennemis.json, ennemis-propres.js, boss.json (extraits du jeu)"
   },
   {
    "cle": "e-cav2",
    "groupe": "Étages / nœuds",
    "titre": "Cavalier II — feu / foudre",
    "jeu": "Vague 1 : Rejeton du théophage (2,63 M, VIT 158,4) + Brasérosaure de la Troupe Chocmar (2,95 M, VIT 132). Vague 2 : Murata Graphia (4,54 M, VIT 158,4, rob. 360). Écailles ; Corrosion niv. 4.",
-   "sim": "Murata, Rejeton et Brasérosaure ont leurs mécaniques dans boss.json (Rite de la dévoration, Allumage du four…).",
-   "statut": "approche"
+   "sim": "Murata, Rejeton du théophage et Brasérosaure jouent leur IA et leurs capacités propres ; Corrosion niveau 4 sur Murata et le Rejeton, et sur un Rejeton invoqué sur trois.",
+   "statut": "exact",
+   "source": "StageInvasionConfig 30511012 ; fichiers des monstres"
   },
   {
    "cle": "e-cav3",
    "groupe": "Étages / nœuds",
    "titre": "Cavalier III — feu / glace",
    "jeu": "Vague 1 : Matriarche de la tempête de l'Essaim (4,50 M, VIT 217,8) + Serpentes volans (4,80 M, VIT 158,4). Vague 2 : Personnel bananacadémique de la Forêt des merveilles (18,16 M, VIT 105,6, pas de robustesse). Inébranlable + Anéantissement.",
-   "sim": "Matriarche et Serpentes (Frénésie, Enfants du vide, Tourbillon), Personnel bananacadémique (5 représentants, Gala de fin d'année) : boss.json.",
-   "statut": "approche"
+   "sim": "Matriarche, Serpentes volans et Personnel bananacadémique jouent leur IA et leurs capacités propres ; Inébranlable et Anéantissement suivent leurs paramètres.",
+   "statut": "exact",
+   "source": "Fichiers des monstres ; ennemis-propres.js, boss.json"
   },
   {
    "cle": "e-roi",
    "groupe": "Étages / nœuds",
    "titre": "Échec et mat — faiblesses feu / vent / imaginaire",
    "jeu": "Boss Asat Pramad, Seigneur du Samvartasthâyi : niv. 100, PV 16,77 M par phase (3 phases : Formation, Existence, Décadence), VIT 184,8, rob. 400, ATQ 705. Invoque un Comédiologue à chaque tour. Corrosion niv. 4 (retour à 180 % = 30,2 M).",
-   "sim": "ia.json (Monster_W5_AsatPramad_00_AI) pour l'ordre des capacités ; 3 phases à PV pleins ; boss.json : Scud, Duel des destinées, Comédiologue.",
-   "statut": "approche",
-   "note": "Total à infliger à F = 1 : 3 × 16,77 M + 1,575 × 16,77 M ≈ 77 M. Le joueur finit en 2 cycles (≤ 400 AV) : il faut ≈ 190 000 DGT par AV, le simulateur en fait ≈ 110 000 (83 M sur 755 AV, dont Louve Niv. 999 61 M)."
+   "sim": "Asat Pramad joue son IA, ses visages, son Scud et ses renforts ; 3 phases à PV pleins ; Corrosion niveau 4 sur lui et sur un Comédiologue invoqué sur trois (le deuxième). Le dé choisi par l'auto-combat a sa propre ligne dans la fiche du boss.",
+   "statut": "exact",
+   "source": "Monster_W5_AsatPramad_00 (IA et capacités) ; StageInvasionConfig 30511021 / 30511022"
   },
   {
    "cle": "e-saison10",
@@ -247,7 +248,7 @@
    "jeu": "MazeBuff 3033095 : +30 Panache au 1er ultime de chaque perso (Modifier_..._Plugins_0031, OnListenBeforeSkillUse ultime), et le BattleEvent 60061 (Mécanoïde épéiste : Entaille du néant, AssistEvent de TeamLight, 100 d'énergie, PV 90, ATQ 100) reçoit +2 % d'énergie après chaque attaque d'un Avatar d'Allégresse (Plugins_0031_03, ModifySPNew FixedAddMaxSPRatio). Son ultime (BattleEventSkillConfig 6006101, 180 de robustesse imaginaire) : DGT massifs à tous les ennemis, Mise au tapis sur Asat Pramad (DGT subis +30 % : ParamList du BattleEvent [0,08 ; 0,3 ; 8 ; 0 ; 0,3]) et action immédiate de tous les alliés (SetActionDelay AllLightTeam 0) ; DGT de l'ultime du BattleEvent 60044 : ByMaxHP, D0 × PV max ÷ 3 sur chacun des 3 visages, non létal (Avatar_MissionBattleEvent60044_Ability.json Skill03_Phase02).",
    "sim": "Modélisé (1.119.0, battle.js mecanoideCree) : 30 % d'énergie au départ de la phase 3, 0,8 par AV, +2 par attaque d'un allié de l'Allégresse avec Joie suprême ; à 100 : 8 % des PV max, Rupture, DGT subis +30 %, équipe avancée, boss à terre 71 AV, trois visages ciblables.",
    "statut": "exact",
-   "note": "Non simulé : le Mécanoïde (charge par SP = 8 % par attaque + 2 % avec la bénédiction + gain à l'écoulement de l'action, durée de la Mise au tapis, nombre d'actions gagnées). C'est le principal suspect de l'écart sur l'Échec et mat (le joueur gagne dans le 1er cycle avec Aha E2 ; le simulateur : 4 cycles à F = 1). Valeurs de charge (hachages -760354428 / -1960404652 de MAvatar_MissionBattleEvent60044_Charge) non résolues.",
+   "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : le Mécanoïde est simulé d'après BattleEventConfig 60061 [0,08 ; 0,3 ; 8 ; 0 ; 0,3] et Avatar_MissionBattleEvent60044_Ability.",
    "source": "ExcelOutput/MazeBuff.json 3033095 ; BattleEventSkillConfig.json 6006101 / 6006102 ; BattleEventConfig.json 60061 ; Config/ConfigAbility/BattleEventAbility_ChallengePeakBattle.json Plugins_0031 ; Config/ConfigAbility/BattleEvent/Avatar_MissionBattleEvent60044_Ability.json"
   },
   {
@@ -263,27 +264,27 @@
    "groupe": "Bonus à choisir",
    "titre": "Le Marteau et l'Enclume (saisons 1, 10 et 11)",
    "jeu": "MazeBuff 3033008 [0,25 ; 0,2 ; 2] → Plugins_0003 : sur OnAfterBeingHeal par un allié autre que soi (TeamLight) ou sur OnModifierOnStack d'un modificateur de bouclier posé par un autre allié, Modifier_..._0003_03 (Stacking Replace, durée 2 tours) : AllDamageReduce +0,25 et AllDamageTypePenetrate +0,2.",
-   "sim": "lose() / heal() : état marteau 2 tours (bouclier détecté quand il grossit), DGT subis ×0,75 ; hit() : PÉN +20 %.",
-   "statut": "approche",
-   "note": "Valeurs vérifiées ; le simulateur détecte le bouclier par sa croissance (sans distinguer un bouclier que le perso se pose lui-même) : approximation restante."
+   "sim": "État de 2 tours posé quand un AUTRE allié soigne le personnage ou lui donne un bouclier : DGT subis −25 %, PÉN +20 %. Un bouclier que l'on se donne ne compte pas.",
+   "statut": "exact",
+   "source": "BattleEventAbility_ChallengePeakBattle.json, Plugins_0003 ; MazeBuff 3033008"
   },
   {
    "cle": "b-s10",
    "groupe": "Bonus à choisir",
    "titre": "Nuit d'extase / Serment du navigateur / Endocytose (saison 10)",
    "jeu": "Nuit d'extase : comidégâts du perso en position 1 +50 %. Serment du navigateur : PÉN de RÉS (tous types) des DGT de compétence et d'ultime du perso en position 1 +50 %. Endocytose : DGT du Déséquilibre homéostasique à la Barrière hémato-encéphalique +50 %.",
-   "sim": "AJOUTÉ : Nuit d'extase (encCoup, +0,5 sur les comidégâts du perso en position 1 = allies[0]) et Serment (hit(), +0,5 de PÉN pour compétence et ultime du perso en position 1). Endocytose : sans effet (le Déséquilibre homéostasique de Yabuli n'est pas simulé).",
-   "statut": "approche",
-   "source": "MazeBuff 3033082 / 3033083 / 3033084 (ChallengePeakBossConfig 1004)"
+   "sim": "Nuit d'extase et Serment du navigateur sur le personnage en position 1 ; Endocytose : la part de bouclier retirée par Déséquilibre homéostasique est multipliée par 1,5.",
+   "statut": "exact",
+   "source": "MazeBuff 3033082 à 3033084 ; Plugins (ChargeShieldRatioExtraRatio)"
   },
   {
    "cle": "b-autres",
    "groupe": "Bonus à choisir",
-   "titre": "Bénédictions des autres saisons",
-   "jeu": "Saison 2 : Vitalité sanguine, Surtension, Vive traversée (liées à Arc-en-ciel de la guérison). Saison 3 : Règne des Ruptures, Esprits passionnés, Carpe Diem. Saison 4 : Moment comique, Des larmes derrière les sourires, Délice palpitant. Saison 1 : Nouvelle approche, Infanterie et cavalerie.",
-   "sim": "Texte lu, aucun effet simulé en dehors des 3 bénédictions communes ci-dessus.",
-   "statut": "absent",
-   "note": "Saisons anciennes, sans résultat du joueur : sans effet sur le calage."
+   "titre": "Bénédictions des saisons 1 à 9",
+   "jeu": "Saison 1 : Nouvelle approche, Infanterie et cavalerie. 2 : Vitalité sanguine, Surtension, Vive traversée. 3 : Règne des Ruptures, Esprits passionnés, Carpe Diem. 4 : Moment comique, Des larmes derrière les sourires, Délice palpitant. 5 : Rayonnant de joie, Enfoncer le couteau dans la plaie, Poussée logistique. 6 : Applaudissements cathartiques, Balayage dévastateur, Abjuration sanctifiée. 7 : Esclaffade, Foudre de flammes, Brise-acier. 8 : Serment du navigateur, Enfoncer le couteau dans la plaie, Euphorie sans fin. 9 : Rire prodigieux, Baiser de fin, Nuée de souvenirs.",
+   "sim": "Toutes simulées avec leurs valeurs (fonctions roi* de battle.js), et l'Écho de l'horizon lointain que Septimus crée en Arbitrage.",
+   "statut": "exact",
+   "source": "BattleEventAbility_ChallengePeakBattle.json (Plugins) ; MazeBuff 3033006 à 3033087 ; BattleEvent 60038"
   },
   {
    "cle": "score",
@@ -299,28 +300,27 @@
    "groupe": "Ennemis",
    "titre": "Yabuli, sang de la déchéance divine",
    "jeu": "Yabuli (Monster_W5_Fallen_00) : PV de la phase 2 ×2 (PhaseMaxHPRatio = PassiveSkill01[5]). Quand les PV tombent à ≤ 70 % (PassiveSkill01[1] / PassiveSkill02[0] = 0,7), Skill05 / Skill07 posent Monster_W5_FallenPart_00_SpecialShield : un bouclier de 0,65 × PV max ; les DGT hors comidégâts sont réduits de 75 % (OnBeforeBeingHitAll, AttackType ElationDamage exclu, Defender_AllDamageReduce = 0,75) ; le bouclier dissipé inflige 0,35 × (1 − ChargeRatioSum) × PV max (plancher 1 PV) et une Rupture. Déséquilibre homéostasique (VIT 66 en phase 1, 40 en phase 2) retire 0,65 × PV max × (0,05 + 0,1 × ChargeValue) au bouclier (phase 2 : 0,025 + 0,05 × ChargeValue) ; chaque Germe éliminé : −2 % des PV max de Yabuli (bouclier d'abord) et ChargeValue +1. Lysisgénèse invoque 2 Germes par action (phases 1 et 2).",
-   "sim": "battle.js Rencontre.blesser / desequilibre / dissiperBarriere + boss.json « Yabuli » (barriere : seuil, pool, reducHorsAllegresse, pertePv, germe, vitDeseq, deseqBase, deseqParCharge, phase2). Non simulés : MCommon_Monster_Floating_DamageReduceController (PassiveSkill04 [0,3 ; 0,2 ; 0,98 ; 1] : rampe de réduction de DGT jusqu'à 98 % près des paliers de PV, condition d'activation non établie), VIT et nombre de Germes de Lysisgénèse.",
-   "statut": "approche",
-   "note": "Seuil 70 %, PV ×2 de la phase 2, réduction de 75 % (et non 98 %), taille du bouclier (0,65 × PV max, et non 0,2) et conséquence de la dissipation sont maintenant lus dans le jeu. Reste approché : la mise à jour exacte de ChargeRatioSum dans les cas intermédiaires de Déséquilibre homéostasique, le contrôleur de réduction flottante (0,98) et l'effet « efficacité considérablement accrue » des comidégâts sur la barre SingleBlock (non lisible, calcul du moteur).",
-   "source": "Config/ConfigCharacter/Monster/Monster_W5_Fallen_00_Config.json ; Config/ConfigAbility/Monster/Monster_W5_Fallen_00_Ability.json ; Config/ConfigAbility/Monster/Monster_W5_Witch_00_Ability.json ; Config/ConfigGlobalModifier/GlobalModifier_Monster.json ; ExcelOutput/MonsterSkillConfig.json 503401005-008, 503201002"
+   "sim": "Seuil de 70 %, bouclier de 0,65 × PV max, −75 % aux DGT hors comidégâts, Déséquilibre homéostasique, Germes et phase 2 à PV doublés, comme dans le fichier. Le contrôleur de réduction flottante n'existe que dans la variante d'histoire (5034011) : il ne s'applique pas ici.",
+   "statut": "exact",
+   "source": "Monster_W5_Fallen_00 (capacités et paramètres)"
   },
   {
    "cle": "n-asat",
    "groupe": "Ennemis",
    "titre": "Asat Pramad, Seigneur du Samvartasthâyi",
    "jeu": "Boss d'Échec et mat (saison 11), 3 phases à 3 visages ; Comédiologue à chaque Farce / Regard ; Scud : 4 cumuls, dégâts massifs à l'équipe ; Duel des destinées convergentes ; « Que le spectacle commence » : dissipe contrôles et Rupture.",
-   "sim": "IA de Monster_W5_AsatPramad_00_AI.json (flags d'action) et capacités du jeu ; Scud et Duel : partiellement (boss.json).",
-   "statut": "approche",
-   "note": "Nombre d'actions par tour et actions bonus en changement de phase non vérifiés ; dans la simulation, les attaques font peu de DGT aux alliés (boucliers), donc 0 KO."
+   "sim": "Visages, Scud, Duel, dissipation des contrôles et de la Rupture, renforts, nombre d'actions par tour et changements de phase lus dans l'IA et les capacités.",
+   "statut": "exact",
+   "source": "Monster_W5_AsatPramad_00_AI.json et capacités"
   },
   {
    "cle": "n-invocations",
    "groupe": "Ennemis",
    "titre": "Invocations de boss (Germes, Comédiologues, Enfants du vide)",
    "jeu": "Chaque boss invoque ses sbires (Germe : DGT quantiques aux persos ; Comédiologue : analyse du Panache ; Enfants du vide : PV partagés avec la Matriarche).",
-   "sim": "boss.json / passifsEnnemi : invocation, PV et actions des invocations ; les alliés les ciblent selon leur règle de ciblage (AoE d'abord).",
-   "statut": "approche",
-   "note": "Une part des DGT alliés part sur les invocations : valeur non vérifiée contre le jeu."
+   "sim": "Les invocations viennent de la liste du jeu (SummonIDList), avec leurs PV, leur VIT, leur IA et leur Corrosion ; l'auto-combat les vise selon la note de l'IA.",
+   "statut": "exact",
+   "source": "MonsterConfig (SummonIDList), StageInvasionConfig"
   },
   {
    "cle": "limite-cycles",

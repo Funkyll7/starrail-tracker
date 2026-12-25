@@ -214,7 +214,7 @@
       "jeu": "Chaque tuile piochée régénère 1 énergie.",
       "sim": "+1 énergie à chaque pioche, même quand la main est pleine.",
       "statut": "exact",
-      "note": "Gain d'énergie compté aussi pour une tuile non ajoutée à une main pleine : à vérifier.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : MAvatar_QingQue_PassiveCount_QingqueSelf : le gain est donné à chaque pioche, main pleine comprise.",
       "source": "Avatar_Qingque_00_Ability.json, PassiveCount_QingqueSelf (OnStack, ModifySPNew hors de la condition de main)",
       "params": [
         {

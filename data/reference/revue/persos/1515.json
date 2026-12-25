@@ -295,10 +295,9 @@
    "groupe": "Eidolons",
    "titre": "E1 — Au son des tambours, le cœur des étoiles s'emballe",
    "jeu": "Zone active : après l'ATQ normale d'un personnage, DGT réels égaux à 24 % du total sur la cible touchée qui a le plus de PV. A4 passe à 20 énergie.",
-   "sim": "Identique ; calculé coup par coup.",
-   "statut": "approche",
+   "sim": "24 % du total de l'attaque en une instance, à la fin, sur la cible touchée qui a le plus de PV ; une Plongée à rebonds compte comme une seule attaque.",
+   "statut": "exact",
    "source": "Fichiers du jeu 4.8 : AvatarRankConfigLD, Avatar_Astra_00_Ability",
-   "note": "Sur une Plongée à rebonds, la cible aux PV les plus hauts est relue à chaque rebond au lieu d'une fois à la fin ; le total est le même.",
    "params": [
     {
      "cle": "e1.valeur",

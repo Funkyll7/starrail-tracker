@@ -31,8 +31,8 @@
    "jeu": "« Unité de l'Ordre » (Skill04, phases 1/2, recharge 1, délai initial 1) — La « Représentation du passé, présent et de l'éternel » partage ses PV avec toutes les Marionnettes de l'Ordre pendant le combat. Paramètres du jeu : [].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-300401202",

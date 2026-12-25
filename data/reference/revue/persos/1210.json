@@ -192,10 +192,9 @@
       "groupe": "Traces",
       "titre": "A6 — Marche sur le feu",
       "jeu": "+20% de DGT contre les ennemis brûlés.",
-      "sim": "ATQ normale, compétence et ultime : +20 % contre chaque cible sous Brûlure, quel qu'en soit l'auteur. Les tics de DoT ne le reçoivent pas.",
-      "statut": "approche",
-      "note": "Le jeu applique OnBeforeHitAll à « ses DGT » contre un ennemi brûlé ; rien dans les fichiers ne dit si ce rappel vaut pour les DGT sur la durée.",
-      "source": "Avatar_Guinaifen_00_Ability.json, SkillTree03 (OnBeforeHitAll)",
+      "sim": "+20 % contre chaque cible sous Brûlure, quel qu'en soit l'auteur : ATQ normale, compétence, ultime et ses propres Brûlures (pas les DGT de rupture).",
+      "statut": "exact",
+      "source": "MAvatar_Guinaifen_00_SkillTree03 (OnBeforeHitAll) ; l'évènement vaut aussi pour les DoT : MAvatar_Harscyline_00_Rank01_DamageUp y filtre le type DOT",
       "params": [
         {
           "cle": "a6.valeur",

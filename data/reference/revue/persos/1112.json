@@ -39,10 +39,9 @@
    "groupe": "Compétences",
    "titre": "Compétence — Des difficultés de paiement ?",
    "jeu": "Applique Reconnaissance de dette à 1 ennemi (DGT d'ATQ de suivi subis +50 %, uniquement sur la dernière cible) ; sans cible affectée au début d'un tour, elle s'applique à un ennemi aléatoire. Compti inflige 150 % de l'ATQ de Topaz à la cible (compte comme ATQ de suivi). +30 énergie, robustesse 20.",
-   "sim": "s.g.dette = true (la dette existe dès le départ) ; Compti frappe via comptiFrappe(), DGT de suivi +50 % sur le boss, +30 énergie, 1 PC.",
-   "statut": "approche",
-   "note": "Cible unique du modèle : la dette reste toujours sur le boss. L'attaque de Compti déclenchée par la compétence avance Compti de 50 % dans le code (comptiTour faux) : à confirmer en jeu.",
-   "source": "texte du jeu ; AvatarSkillConfig 111202",
+   "sim": "La Reconnaissance de dette est posée sur un seul ennemi ; sans porteur, elle va à un ennemi au hasard. DGT d'ATQ de suivi subis +50 % par ce seul ennemi. Compti le frappe (150 %, robustesse 20) et avance de 50 % ; en Inflation, l'attaque compte aussi comme compétence, donc 50 % de plus. +30 énergie, 1 PC.",
+   "statut": "exact",
+   "source": "texte du jeu ; Avatar_Topaz_00_Ability (BETargetTag, BETargetTagInsertHitFlag, BETargetTagHitFlag, FindNoTargetFlag)",
    "params": [
     {
      "cle": "comp.valeur",
@@ -272,10 +271,9 @@
    "groupe": "Eidolons",
    "titre": "E6 — Prime d'intéressement",
    "jeu": "Compti a 1 attaque de plus en Inflation exponentielle ; PÉN RÉS au feu +10 % quand il attaque.",
-   "sim": "inflation 3 attaques ; res_pen +10 % sur l'attaque de Compti en Inflation.",
-   "statut": "approche",
-   "note": "Le texte ne limite pas la PÉN à l'état Inflation ; le code ne l'applique qu'en Inflation (à confirmer en jeu).",
-   "source": "texte du jeu",
+   "sim": "3 attaques en Inflation ; PÉN de RÉS au feu +10 % pendant les attaques de Compti en Inflation.",
+   "statut": "exact",
+   "source": "texte du jeu ; Avatar_Topaz_00_Ability (Avatar_Topaz_BE_CriticalChance : FirePenetrate, posé seulement avec UltraEnhance)",
    "params": [
     {
      "cle": "e6.valeur",

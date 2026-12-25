@@ -104,10 +104,9 @@
       "groupe": "Compétences",
       "titre": "ATQ normale renforcée — Ningu : Lame de pétale d'exorcisme",
       "jeu": "3 frappes (1 encre). Frappes 1 et 2 : 100 % de l'ATQ sur l'ennemi désigné, 50 % sur les adjacents. Frappe 3 : 100 % sur tous. Ne rend pas de PC. Énergie 20 (5 + 5 + 10). Robustesse : 25 sur la cible et 15 sur les adjacents au total (10 + 10 + 5 ; 50 % de moins sans Faiblesse imaginaire), ×1,5 avec l'efficacité de Rupture. DGT de rupture imaginaires en cas de Rupture.",
-      "sim": "battle.js KITS.rappa.turn en forme du sceau : 2 × s.hit(a.atk × PJ(atq-renforcee.mult), imag, boss robustesse 10 (5 sans Faiblesse imaginaire) × 1,5 si E2, + 50 % sur L et R robustesse 2,5), puis s.hit(100 %, 3 cibles, robustesse 5) ; énergie 20.",
-      "statut": "approche",
-      "note": "Les adjacents (L, R) ne retirent de la robustesse que s'ils sont faibles à l'imaginaire (le sim les traite comme des bras), alors que le jeu en retire 50 % même sans Faiblesse. La 3e frappe reste à 5 même sans Faiblesse (jeu : 2,5). Corrigé le 2026-12-15 : la robustesse de l'ennemi désigné est de 10 par frappe avec Faiblesse imaginaire (avant : 5 fixe).",
-      "source": "persos.json ; prydwen.gg (Rappa : 25 / 15 de robustesse) ; AvatarSkillConfig 131714-131716 (SPBase 5/5/10)",
+      "sim": "KITS.rappa : trois attaques enchaînées ; robustesse 10 + 10 + 5 et 5 + 5 + 5 sur les adjacents, moitié sans Faiblesse imaginaire, cible par cible ; énergie 5 + 5 + 10 ; ne rend pas de PC.",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar/Avatar_Rappa_00_Ability.json (Skill11, Skill12, Skill13) ; ExcelOutput/AvatarSkillConfig.json 131708-131712",
       "params": [
         {
           "cle": "atq-renforcee.mult",
@@ -152,10 +151,9 @@
       "groupe": "Compétences",
       "titre": "Talent — Technique ninja : Jauge d'endurance",
       "jeu": "+1 point de charge à chaque Rupture d'un ennemi (10 max). 3e frappe de l'ATQ renforcée : DGT de rupture = 60 % de ses DGT de rupture imaginaires à tous les ennemis, ignore la Faiblesse, retire 2 de robustesse. Toutes les charges sont consommées. Chaque charge : multiplicateur +50 % et robustesse +1. L'effet de Rupture imaginaire s'applique en cas de Rupture.",
-      "sim": "battle.js KITS.rappa.surRupture : charge + 1 (max PJ(talent.cumuls, 10)) ; turn : s.degatsRupture(imag, boss et L/R, PJ(talent.mult, 60 %) + PJ(talent.valeur, 50 %) × charges), robustesse (PJ(talent.robustesse, 2) + PJ(talent.robustesse2, 1) × charges) × 10 si la cible est vulnérable, charges remises à 0 (5 avec E6).",
-      "statut": "approche",
-      "note": "L'unité de robustesse du retrait de la 3e frappe est celle du simulateur (×10) : à confirmer en jeu.",
-      "source": "persos.json",
+      "sim": "3e frappe, sur chaque ennemi : DGT de rupture 60 % + 50 % par charge selon sa propre robustesse max, puis 2 + 1 par charge de robustesse sans tenir compte de la Faiblesse. Les charges gagnées pendant la frappe restent pour la suivante.",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar/Avatar_Rappa_00_Ability.json (Skill13_Phase02)",
       "params": [
         {
           "cle": "talent.cumuls",
@@ -229,7 +227,7 @@
       "groupe": "Traces",
       "titre": "A2 — Hauteurs célestes",
       "jeu": "Quand un ennemi élite ou supérieur subit une Rupture : +1 charge de plus et +10 d'énergie.",
-      "sim": "battle.js KITS.rappa / surRupture : charge + PJ(a2.cumuls, 1) et énergie + PJ(a2.energie, 10) (le boss est supposé élite).",
+      "sim": "Quand un ennemi élite ou plus subit une Rupture : +1 charge de plus et +10 énergie.",
       "statut": "exact",
       "source": "traces-jeu.js 1317101",
       "params": [
@@ -245,7 +243,8 @@
           "defaut": 10,
           "unite": "énergie"
         }
-      ]
+      ],
+      "note": "Corrigé le 2026-12-25 : les ennemis normaux ne donnent plus ce bonus."
     },
     {
       "cle": "a4",
@@ -352,10 +351,9 @@
       "groupe": "Eidolons",
       "titre": "E3 — Nombreux sont les sanctuaires qui ne repoussent pas l'enfer",
       "jeu": "Compétence +2 niveaux, talent +2 niveaux.",
-      "sim": "nv(a, …, \"BPSkill\") ; les valeurs du talent (60 %, 50 %) sont fixes.",
-      "statut": "approche",
-      "note": "Les niveaux du talent (60 % / 50 % par charge à 12) ne sont pas appliqués : valeurs du niveau 10 uniquement.",
-      "source": "persos.json"
+      "sim": "nv(a, …) : compétence et talent au niveau 12 (66 % et 55 % par charge).",
+      "statut": "exact",
+      "source": "ExcelOutput/AvatarSkillConfig.json 131704 niveau 12"
     },
     {
       "cle": "e4",

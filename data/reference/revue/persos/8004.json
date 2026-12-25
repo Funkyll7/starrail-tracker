@@ -81,9 +81,8 @@
       "groupe": "Compétences",
       "titre": "Compétence — Ambre incandescent",
       "jeu": "Réduction de DGT +50 %, +1 Volonté du magma, provoque tous les ennemis 1 tour (100 % de chance). A2 : DGT subis de tous −15 % 1 tour. Énergie +30.",
-      "sim": "Si un PC est disponible et que ses PV sont sous 70 % : +1 magma, provocation, DGT subis −50 % ; A2 : −15 % pour chaque allié pendant 1 tour du porteur. Énergie +30.",
-      "statut": "approche",
-      "note": "A2 corrigée le 2026-12-24 (décomptée par attaque ennemie, pas par tour du porteur). Reste jaune : moment d'utilisation choisi par le simulateur.",
+      "sim": "battle.js KITS.mcpreserv.turn : l'auto-combat lance la compétence dès qu'il a 1 PC et que la réduction de DGT n'est plus active (poids × 100), même quand l'ATQ normale renforcée est prête ; sinon il attaque. Effets : +1 magma, DGT subis −50 % 1 tour, provocation de chaque ennemi avec 100 % de chances de base, 1 tour ; A2 : −15 % pour chaque allié pendant 1 tour. Énergie +30.",
+      "statut": "exact",
       "source": "Avatar_PlayerBoy_10_Skill02_Phase02",
       "params": [
         {

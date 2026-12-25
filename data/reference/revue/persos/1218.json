@@ -251,7 +251,7 @@
       "jeu": "Les cumuls d'un ennemi éliminé passent à l'ennemi qui en a le moins. Limite de cumuls 9. Chaque cumul réduit toutes les RÉS de la cible de 3 %.",
       "sim": "PÉN de RÉS +3 % × g.jqN pour tous les alliés tant que g.jq > 0 ; plafond de cumuls 9.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : cumuls réels et non plus supposés au maximum.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : cumuls réels de chaque ennemi.",
       "source": "texte du jeu"
     },
     {

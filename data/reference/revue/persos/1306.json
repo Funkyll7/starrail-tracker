@@ -117,10 +117,9 @@
       "groupe": "Compétences",
       "titre": "Talent — Fausse piste (renforcé)",
       "jeu": "Limite de PC +2. Chaque PC consommé par un allié : Sparkle gagne 1 cumul de Fantasmagorie (DGT subis par les ennemis +4 % par cumul, 2 tours, 3 cumuls max).",
-      "sim": "battle.js KITS.sparkle.make : s.spMaxBonus += PJ(talent.pc, 2) (+1 avec E4) ; battle.js depensePC : s.g.fanta (max PJ(talent.cumuls, 3)), durée PJ(talent.duree, 2) + 1 (décompte au début de chaque tour de Sparkle) ; vulnérabilité = PJ(talent.valeur, nv 4 %) par cumul.",
-      "statut": "approche",
-      "note": "La durée est comptée en tours de Sparkle (le +1 sert à faire tenir 2 tours pleins), pas tour par tour comme dans le jeu : à ±1 tour près.",
-      "source": "persos.json",
+      "sim": "sparkleFanta : +cumul par PC dépensé (3 max), 2 tours de Sparkle, décomptés au début de son tour.",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar/Avatar_Sparkle_00_Ability.json (Talent, LifeTime 2)",
       "params": [
         {
           "cle": "talent.pc",
@@ -242,10 +241,10 @@
       "cle": "e1",
       "groupe": "Eidolons",
       "titre": "E1 — Suspens suspicieux",
-      "jeu": "Énigme dure 1 tour de plus. Les alliés sous Énigme gagnent ATQ +40 %.",
-      "sim": "battle.js KITS.sparkle.sparkleUlt : durée + PJ(e1.duree, 1) ; calcul des dégâts : + PJ(e1.valeur, 40 %) × ATQ de base si Énigme actif.",
+      "jeu": "Version renforcée : ATQ des alliés sous Énigme +40 % ; au début du combat ou après la compétence, VIT de Sparkle +15 % pendant 2 tours.",
+      "sim": "Version renforcée : ATQ +40 % sous Énigme (plus de tour d'Énigme en plus) ; sparkleVit : VIT +15 % 2 tours au début du combat et à chaque compétence.",
       "statut": "exact",
-      "source": "persos.json",
+      "source": "ExcelOutput/AvatarRankConfig.json 1130601",
       "params": [
         {
           "cle": "e1.valeur",
@@ -265,15 +264,15 @@
       "cle": "e2",
       "groupe": "Eidolons",
       "titre": "E2 — Fiction sans fondement",
-      "jeu": "Chaque cumul du talent : les alliés ignorent 8 % de la DÉF de la cible.",
-      "sim": "calcul des dégâts : def_ign2 = PJ(e2.valeur, 8 %) × cumuls de Fantasmagorie.",
+      "jeu": "Chaque cumul du talent réduit aussi la DÉF des ennemis de 10 %.",
+      "sim": "def_ign : 10 % par cumul de Fantasmagorie (version renforcée ; 8 % dans la version d'origine).",
       "statut": "exact",
-      "source": "persos.json",
+      "source": "ExcelOutput/AvatarRankConfig.json 1130602",
       "params": [
         {
           "cle": "e2.valeur",
           "lib": "DÉF ignorée par cumul",
-          "defaut": 0.08,
+          "defaut": 0.1,
           "unite": "DÉF"
         }
       ]
@@ -344,7 +343,7 @@
       "groupe": "Particularités",
       "titre": "Énergie",
       "jeu": "Énergie max 110. ATQ 20 (30 avec A2), compétence 30, ultime 5.",
-      "sim": "Énergie de départ 55 (convention : moitié). Pas de gain en recevant un coup.",
+      "sim": "Énergie de départ : 50 % du maximum, comme tous les personnages.",
       "statut": "exact",
       "source": "AvatarConfig 1306"
     },
@@ -362,8 +361,8 @@
       "groupe": "Particularités",
       "titre": "Version renforcée / classique",
       "jeu": "Deux versions de kit existent dans les données (classique : ultime 4 PC, Énigme 2 tours, ATQ +15 % selon le code ; renforcée : 6 PC, 3 tours, ATQ +45 %).",
-      "sim": "a.renforce (vrai par défaut) choisit la version renforcée ; la version classique reprend les valeurs de l'ancien texte.",
-      "statut": "info",
+      "sim": "Version renforcée ou d'origine selon le compte.",
+      "statut": "exact",
       "source": "persos.json"
     }
   ]

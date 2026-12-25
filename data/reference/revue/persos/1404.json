@@ -81,9 +81,8 @@
       "groupe": "Compétences",
       "titre": "Ultime — Trône d'annihilation",
       "jeu": "Énergie 160. Restaure 20 % des PV max, +20 de charge. DGT imaginaires = 160 % des PV max sur l'ennemi désigné et 100 % sur les adjacents. Provoque la cible et les adjacents 2 tours. La prochaine utilisation de Dieu déicide vise en priorité l'ennemi désigné. Énergie 5.",
-      "sim": "battle.js KITS.mydei.mydeiUlt : s.heal(PJ(ult.soin, 20 %) × PV max), s.hit(a.max × PJ(ult.mult, nv 1.6) ; adjacents PJ(ult.mult2, nv 100 %), robustesse 30 / 20), provocation PJ(ult.duree, 2) tours, charge + PJ(ult.charge, 20), énergie remise à 5.",
-      "statut": "approche",
-      "note": "Robustesse : 30 sur la cible dans le simulateur ; la donnée du jeu (StanceDamageDisplay 140403) indique 20. À confirmer en jeu. La priorité de ciblage de Dieu déicide n'est pas modélisée (un seul ennemi principal).",
+      "sim": "battle.js mydeiUlt : soin 20 % des PV max, +20 de charge, 160 % des PV max sur la cible et 100 % sur les adjacents, robustesse 20 / 20 ; provocation de la cible et des adjacents pendant 2 tours ; le prochain Dieu déicide vise l'ennemi désigné, une seule fois. Énergie remise à 5.",
+      "statut": "exact",
       "source": "persos.json ; AvatarSkillConfig 140403 (SPBase 5, stance 20)",
       "params": [
         {
@@ -135,9 +134,8 @@
       "groupe": "Compétences",
       "titre": "Talent — Sang pour sang",
       "jeu": "1 point de charge par 1 % de PV perdus (200 max). À 100 : consomme 100, entre en Vendetta (soin 25 % des PV max, avance de 100 %, PV max +50 %, DÉF maintenue à 0), Roi régicide automatique au début de son tour. À 150 en Vendetta : tour supplémentaire et utilisation automatique. Coup fatal en Vendetta : ne tombe pas, perd toute la charge, quitte la Vendetta, récupère 50 % des PV max.",
-      "sim": "battle.js KITS.mydei / battle.js lose : mydeiCharge(PV perdus en % ; ×(1 + 2,5 % par tranche de A6) si les DGT viennent d'un ennemi), seuil PJ(talent.seuil, 100) → Vendetta (max + PJ(talent.pvmax, 50 %), soin PJ(talent.valeur, 25 %), av = 0, DÉF 0) ; coupFatal : voir A2.",
-      "statut": "approche",
-      "note": "La Vendetta ne se termine que sur un coup fatal (mode rencontre). Corrigé le 2026-12-15 : le coup fatal en Vendetta n'était pas géré (Mydei tombait).",
+      "sim": "battle.js mydeiCharge et lose : 1 charge par 1 % de PV perdus (200 au plus) ; à 100, Vendetta : soin 25 % (27 % au niveau 12), PV max +50 %, DÉF 0, avance de 100 % ; à 150 en Vendetta (100 avec l'E6), Dieu déicide en tour supplémentaire. Coup fatal en Vendetta : charge perdue, fin de l'état, PV rendus à 50 % du maximum.",
+      "statut": "exact",
       "source": "persos.json ; AvatarSkillConfig 140404",
       "params": [
         {
@@ -360,9 +358,8 @@
       "groupe": "Eidolons",
       "titre": "E1 — Échine sculptée par le givre",
       "jeu": "Le multiplicateur de Dieu déicide sur la cible principale +30 %, et l'attaque touche tous les ennemis avec ce multiplicateur.",
-      "sim": "battle.js KITS.mydei / mydeiCharge : multiplicateur × (1 + PJ(e1.valeur, 30 %)), AOE.",
-      "statut": "approche",
-      "note": "« +30 % » est lu comme × 1,3 (364 %) ; il pourrait aussi valoir +30 points (310 %). À confirmer en jeu.",
+      "sim": "battle.js mydeiCharge : multiplicateur 280 % + 30 points = 310 %, sur tous les ennemis (Skill22 + Rank01 dans Avatar_Mydeimos_00).",
+      "statut": "exact",
       "source": "persos.json",
       "params": [
         {
@@ -441,9 +438,8 @@
       "groupe": "Eidolons",
       "titre": "E5 — Corps forgé par le combat",
       "jeu": "Ultime +2 niveaux, talent +2 niveaux.",
-      "sim": "nv(a, …, \"Ultra\").",
-      "statut": "approche",
-      "note": "Les valeurs du talent à E5 (niveau 12) ne sont pas appliquées (seuils fixes).",
+      "sim": "nv(a, …) sur l'ultime et le talent (soin de la Vendetta 27 % au niveau 12 ; les seuils ne changent pas dans AvatarSkillConfig).",
+      "statut": "exact",
       "source": "persos.json"
     },
     {

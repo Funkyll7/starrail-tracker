@@ -139,10 +139,9 @@
    "groupe": "Compétences",
    "titre": "Talent — Danse nébuleuse",
    "jeu": "Invoque Fuyuan à la compétence : VIT 90, 3 actions (5 max). À son action : ATQ de suivi de 75 % de l'ATQ sur tous (93,75 % niv. 15) + 75 % sur 1 ennemi (priorité à la robustesse > 0 et Faiblesse au feu) ; dissipe 1 malus de tous les alliés ; soin 12 % + 360. Disparaît à 0 action. Robustesse 10 (zone).",
-   "sim": "fuyuanAttaque : 75 % AOE robustesse 10 + 75 % sur un ennemi aléatoire (robustesse 5), soin à tous, dissipation (corrigé). Actions −1 à chaque tour, fin à 0.",
-   "statut": "approche",
-   "note": "La cible du coup unique est aléatoire (pas de priorité à la Faiblesse au feu). Corrigé le 2026-12-15 : dissipation d'un malus ajoutée.",
-   "source": "texte du jeu ; AvatarSkillConfig 122204",
+   "sim": "KITS.lingsha : Fuyuan attaque tous les ennemis (75 %) puis un ennemi choisi avec priorité à une robustesse > 0 et à la Faiblesse au feu ; robustesse 10 par coup ; soin et dissipation d'un malus.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Avatar/Avatar_Lingsha_00_Ability.json (Avatar_Lingsha_00_Servant)",
    "params": [
     {
      "cle": "talent.mult",
@@ -254,10 +253,9 @@
    "groupe": "Eidolons",
    "titre": "E1 — Fumée destructrice",
    "jeu": "Efficacité de Rupture de Lingsha +50 %. Un ennemi brisé a sa DÉF réduite de 20 %.",
-   "sim": "Aucun effet.",
-   "statut": "absent",
-   "note": "Non codé : durée de la baisse de DÉF absente du texte. Impact moyen sur les équipes de Rupture.",
-   "source": "texte du jeu"
+   "sim": "Efficacité de Rupture +50 % ; un ennemi en Rupture garde DÉF −20 % tant que Lingsha est présente.",
+   "statut": "exact",
+   "source": "ExcelOutput/AvatarRankConfig.json 122201"
   },
   {
    "cle": "e2",
@@ -290,10 +288,9 @@
    "groupe": "Eidolons",
    "titre": "E4 — Senteurs feutrées",
    "jeu": "À l'action de Fuyuan : soin de 40 % de l'ATQ à l'allié aux PV les plus bas.",
-   "sim": "s.heal(plusBas, 40 % ATQ).",
-   "statut": "approche",
-   "note": "Les bonus de soin de Lingsha et sa trace A2 ne sont pas appliqués à ce soin.",
-   "source": "texte du jeu",
+   "sim": "Au début du tour de Fuyuan : soin de 40 % de l'ATQ de Lingsha (bonus de soin compris) à l'allié qui a le moins de PV.",
+   "statut": "exact",
+   "source": "ExcelOutput/AvatarRankConfig.json 122204",
    "params": [
     {
      "cle": "e4.valeur",

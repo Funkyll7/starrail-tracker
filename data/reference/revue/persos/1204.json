@@ -296,20 +296,18 @@
    "groupe": "Eidolons",
    "titre": "E6 — Moisson des âmes perdues",
    "jeu": "Chaque frappe rend la cible vulnérable : DGT subis +12 % jusqu'à la fin du tour du Seigneur, 3 cumuls.",
-   "sim": "g.jyE6 = min(3, rang de la frappe) : +12 % par cumul au fil des frappes.",
-   "statut": "approche",
-   "note": "Les cumuls sont comptés par frappe sur toutes les cibles au lieu de l'être par ennemi.",
-   "source": "texte du jeu"
+   "sim": "DGT subis +12 % par frappe déjà reçue, comptés ennemi par ennemi, 3 cumuls, retirés à la fin de l'action du Seigneur.",
+   "statut": "exact",
+   "source": "texte du jeu ; Avatar_JingYuan_00_Ability (Rank06_AllDamageTypeTakenRatio)"
   },
   {
    "cle": "ex",
    "groupe": "Eidolons",
    "titre": "Eidolon d'affinité — Coupe d'un grondement silencieux",
    "jeu": "La limite de frappes du Seigneur augmente de 20 (30). Quand elle est atteinte, il agit immédiatement. Au début du combat et à chaque action du Seigneur, il se renforce : DGT de Jing Yuan +240 %. Compétence / ultime : frappes du Seigneur +6 / +12 pendant 4 tours.",
-   "sim": "Corrigé / codé le 2026-12-15 (seigneurFrappes, seigneurExpire, KITS.seigneur.turn) : plafond 30 ; compétence +6, ultime +12 (au lieu de +2 / +3), conservés 4 tours de Jing Yuan, y compris après les actions du Seigneur ; atteindre 30 fait agir le Seigneur tout de suite ; +240 % de DGT sur chaque frappe du Seigneur.",
-   "statut": "approche",
-   "note": "Interprétation : le texte ne dit pas si le +240 % touche aussi l'ATQ normale / compétence / ultime de Jing Yuan (non appliqué ici) ni ce que « pendant 4 tours » désigne exactement (ici : les frappes en plus restent 4 tours de Jing Yuan sans retomber à chaque action). À confirmer en jeu : impact fort.",
-   "source": "data/reference/ex-eidolons.json",
+   "sim": "Limite de frappes 30 ; la limite atteinte fait agir le Seigneur tout de suite. Au départ et à chaque action du Seigneur, renforcement de 4 tours : tous les DGT de Jing Yuan +240 %, compétence +6 frappes en plus des 2, ultime +12 en plus des 3. Après chaque action, le Seigneur revient à 3 frappes.",
+   "statut": "exact",
+   "source": "AvatarExRankConfig 120401 [1 ; 2,4 ; 6 ; 12 ; 4 ; 20] ; Avatar_JingYuan_00_Ability (ExRank01, Passive_Insert_Ability) ; texte anglais du jeu : « additionally increases »",
    "params": [
     {
      "cle": "ex.valeur",
@@ -338,7 +336,7 @@
     {
      "cle": "ex.plafond",
      "lib": "Limite de frappes",
-     "defaut": 30,
+     "defaut": 20,
      "unite": "frappes"
     }
    ]

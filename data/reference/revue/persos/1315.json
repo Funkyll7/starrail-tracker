@@ -74,10 +74,9 @@
       "groupe": "Compétences",
       "titre": "Compétence — Tango endiablé",
       "jeu": "Entre en Confrontation avec un ennemi 2 tours (durée −1 au début de chaque tour du Fossoyeur) : ATQ normale renforcée, compétence impossible. La cible est provoquée et subit +30 % de DGT du Fossoyeur ; le Fossoyeur subit +15 % de la cible. Rupture ou mort de la cible : +1 Avantage en poche et fin de la Confrontation. Ne rend pas d'énergie. Le tour ne se termine pas.",
-      "sim": "battle.js KITS.boothill.turn : si pas en Confrontation et PC dispo → dépense 1 PC, s.g.confront = PJ(comp.duree, 2), provocation (aggroMult 1000), +PJ(comp.valeur, 30 %) de DGT sur la cible (dmg_bonus), +PJ(comp.valeur2, 15 %) de DGT subis (reducSubie) ; Rupture de la cible (par n'importe qui, via surRupture) → bhPoche.",
-      "statut": "approche",
-      "note": "La mort de la cible (qui donne aussi un cumul dans le jeu) n'est pas gérée : seule la Rupture compte. Une seule cible (le boss) est prise pour la Confrontation. Corrigé le 2026-12-15 : une Rupture causée par un allié met maintenant fin à la Confrontation et donne le cumul (avant : seulement la Rupture causée par le Fossoyeur).",
-      "source": "persos.json",
+      "sim": "KITS.boothill : la Confrontation vise un ennemi précis (g.confrontE) ; lui seul subit +30 % de DGT du Fossoyeur ; sa Rupture (par n'importe qui) ou sa mort donne 1 Avantage en poche et met fin au duel ; l'ATQ renforcée ne vise que lui.",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar/Avatar_Boothill_00_Ability.json (DuelState, DuelTarget, Duel_Break_Check)",
       "params": [
         {
           "cle": "comp.duree",
@@ -203,10 +202,9 @@
       "groupe": "Traces",
       "titre": "A2 — Recharge fantôme",
       "jeu": "Taux CRIT +10 % et DGT CRIT +50 % de l'effet de Rupture (max +30 % et +150 %).",
-      "sim": "battle.js KITS.boothill.make : cr += min(PJ(a2.max, 30 %), PJ(a2.valeur, 10 %) × effet de Rupture) ; cd idem 50 % / 150 %.",
-      "statut": "approche",
-      "note": "Calculé une seule fois à la création avec l'effet de Rupture du moment : l'effet de Rupture +30 % de l'E2 ne fait pas monter ce CRIT / DGT CRIT.",
-      "source": "traces-jeu.js 1315101",
+      "sim": "bhA2 : CRIT et DGT CRIT recalculés à chaque attaque selon l'effet de Rupture du moment (E2 compris).",
+      "statut": "exact",
+      "source": "Config/ConfigAbility/Avatar/Avatar_Boothill_00_Ability.json (SkillTree01, OnAbilityPropertyChange BreakDamageAddedRatioBase)",
       "params": [
         {
           "cle": "a2.valeur",

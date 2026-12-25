@@ -115,10 +115,9 @@
    "groupe": "Compétences",
    "titre": "Talent — Bangbous à la rescousse",
    "jeu": "Requinbou (VIT 200) lance une ATQ de suivi de 600 % de l'ATQ d'Ellen sur la cible marquée, énergie 5. +1 Morsure (6 au plus) avant chaque ATQ normale, compétence ou ultime d'un personnage allié ; la Plongée n'en donne pas.",
-   "sim": "Requinbou est une unité à part dans l'ordre d'action ; les Morsures des coéquipiers sont ajoutées après leur action.",
-   "statut": "approche",
+   "sim": "Requinbou est une unité à part dans l'ordre d'action. Les Morsures des coéquipiers sont comptées à la fin de leur action : comme Ellen ne les dépense qu'à son propre tour, le compte est le même qu'en jeu.",
+   "statut": "exact",
    "source": "Fichiers du jeu 4.8 : AvatarSkillConfigLD 1514xx, Avatar_Ellen_00_Ability",
-   "note": "Seul écart : le gain dû aux coéquipiers arrive juste après leur action au lieu de juste avant ; sans effet sur les DGT, Ellen ne les dépensant qu'à son tour.",
    "params": [
     {
      "cle": "talent.mult",
@@ -237,10 +236,9 @@
    "groupe": "Traces",
    "titre": "A2 — Mode exploration",
    "jeu": "Chaque coéquipier qui accorde au moins un effet positif à Ellen : DGT CRIT +64 %, 2 fois au plus. À 2 : DGT +48 %.",
-   "sim": "ellenDonneurs compte les coéquipiers dont un bonus est actif sur Ellen à cet instant.",
-   "statut": "approche",
-   "source": "Fichiers du jeu 4.8 : AvatarSkillTreeConfigLD, Avatar_Ellen_00_Ability, AvatarStatusConfig (effets de type Buff)",
-   "note": "Table des effets positifs relue personnage par personnage ; les bonus venus des cônes et des sets des coéquipiers ne sont pas comptés.",
+   "sim": "ellenDonneurs compte les coéquipiers dont un effet positif est actif sur Ellen à cet instant : kit, cône ou set (StatusType Buff). La Flotte des sans-âge et la Quille brisée n'en font pas partie.",
+   "statut": "exact",
+   "source": "AvatarSkillTreeConfigLD ; StatusConfig et AvatarStatusConfig (type Buff) ; Equip30 à 47, EquipmemtAbility, RelicAbility",
    "params": [
     {
      "cle": "a2.valeur",

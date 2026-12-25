@@ -41,8 +41,8 @@
    "jeu": "« Conjuration » (Skill02, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques à une cible unique, et a de fortes chances de lui infliger Réverbération. Quand les cibles affectées par Réverbération subissent une attaque, elles entrent en Forte réverbération et l'état Réverbération est dissipé. Les cibles affectées par Forte réverbération ne peuvent pas agir. Élément : physique. Cible : une cible. Paramètres du jeu : [3.6, 0.7, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
    "sim": "70 % de chances de poser Réverbération (2 tours) sur la cible. Forte réverbération : action retardée, puis tour perdu (reverbApresAttaque, battle.js).",
    "statut": "exact",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-201302003",
@@ -60,8 +60,8 @@
    "jeu": "« Mandat divin » (Skill04, phase 1, recharge 1, délai initial 1) — Inflige des DGT physiques massifs à un allié unique. Si la cible est affectée par Forte réverbération, elle subit des DGT physiques supplémentaires, et l'état Forte réverbération est dissipé. Élément : physique. Cible : une cible. Paramètres du jeu : [4, 2] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 20.",
    "sim": "400 % + 200 % ATQ, dissipe Forte réverbération. Forte réverbération : action retardée, puis tour perdu (reverbApresAttaque, battle.js).",
    "statut": "exact",
-   "note": "Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-201302005",
@@ -70,8 +70,8 @@
    "jeu": "« Mandat spirituel » (SkillP01, phase 1, recharge 1, délai initial 1) — Lorsqu'il y a des cibles affectées par Forte réverbération sur le champ de bataille, verrouille ces cibles et utilise Mandat divin sur elles lors de la prochaine action. Paramètres du jeu : [].",
    "sim": "Cible verrouillée, une seule action au tour suivant (envoyeeVerrou). Forte réverbération : action retardée, puis tour perdu (reverbApresAttaque, battle.js).",
    "statut": "exact",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-201302006",

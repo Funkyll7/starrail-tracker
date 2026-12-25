@@ -161,7 +161,7 @@
       "jeu": "Réduit les chances d'être attaqué quand ses PV sont à 50 % ou moins.",
       "sim": "Poids d'aggro −50 % quand ses PV sont à 50 % ou moins.",
       "statut": "exact",
-      "note": "Facteur exact non trouvé ; convention ×0,5 du simulateur. Sans effet quand le boss ne l'attaque pas.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : PointB1 [0,5 ; 0,5], AggroAddedRatio −50 % quand les PV sont à 50 % ou moins.",
       "source": "Avatar_DanHeng_00_Ability.json, SkillTree01 ; AvatarSkillTreeConfig PointB1 [0,5, 0,5]"
     },
     {
@@ -292,7 +292,7 @@
       "jeu": "VIT de la cible −12 % pendant 2 tours (100 % de chances de base).",
       "sim": "g.lentV = 0,12 (E6 : 0,20) posé par la compétence de Dan Heng, 0,1 par Welt ; bossTurn lit g.lentV.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : ralentissement de 12 % (20 % à E6) pour Dan Heng, 10 % pour Welt sans l'E6 de Dan Heng. Reste : jet de CRIT du ralentissement indépendant.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : DanHeng_Skill02_CheckCritical_Modifier, le ralentissement part du CRIT des coups de la compétence, avec sa chance de base.",
       "source": "battle.js bossTurn"
     }
   ]

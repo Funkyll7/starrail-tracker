@@ -106,7 +106,7 @@
       "jeu": "Quand un ennemi subit une Rupture, +1 Charge (3 max) ; Charge max quand un allié attaque : suivi feu 140 % ATQ à tous (niv. 10 ; 154 % avec E5), consomme toute la Charge. +1 Charge en début de combat. Énergie +10. Robustesse 30 (10 par ennemi).",
       "sim": "Battle.breakArm : +1 Charge ; Battle.himekoSuivi (appelé dans hit() après toute attaque alliée) : si Charge = 3, ATQ de suivi 140 % sur tous, +10 énergie, Brûlure (A2), E1 : VIT +20 %.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : suivi lancé à la prochaine attaque alliée, énergie +10, Brûlure appliquée par le suivi. Reste : énergie de l'ultime (+5 par ennemi vaincu) sans objet : aucun ennemi vaincu avant la fin.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : l'ultime rend +5 énergie par ennemi vaincu ; le gain est compté à chaque élimination.",
       "source": "texte du jeu",
       "params": [
         {

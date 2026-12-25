@@ -163,10 +163,9 @@
    "groupe": "Compétences",
    "titre": "Talent — Don de Shuhu",
    "jeu": "+1 charge quand Blade subit des DGT ou consomme des PV (1 par attaque subie, 5 max). À 5 charges : ATQ de suivi de 130 % des PV max sur tous (version renforcée), soin de 25 % des PV max, charges consommées. +10 énergie, robustesse 10.",
-   "sim": "bladeCharge : 5 charges (4 avec E6), AOE 130 % PV max, robustesse 10, soin 25 %, +10 énergie (corrigé) ; le gain de charge est dans lose().",
-   "statut": "approche",
-   "note": "Corrigé le 2026-12-15 : +10 énergie ajouté. La limite « 1 charge par attaque subie » n'est pas vérifiée dans lose().",
-   "source": "texte du jeu ; AvatarSkillConfig 120504",
+   "sim": "+1 charge par attaque subie (une seule, quel que soit le nombre de coups), par DoT subi ou par consommation de PV. À 5 charges (4 avec l'E6) : 130 % des PV max sur tous, robustesse 10, soin de 25 % des PV max, +10 énergie.",
+   "statut": "exact",
+   "source": "texte du jeu ; Avatar_Advanced_Ren_00_Ability (MwRen_isAttack, Passive1Atk02_Ability)",
    "params": [
     {
      "cle": "talent.cumuls",
@@ -214,10 +213,9 @@
    "groupe": "Traces",
    "titre": "Trace A2 — Ad vitam æternam",
    "jeu": "Après l'ultime, le total de PV perdus est ramené à 50 % au lieu de 0.",
-   "sim": "a.perdu = 50 % du total (T(a,1)), version renforcée seulement.",
-   "statut": "approche",
-   "note": "Le texte dit « passe à 50 % » sans préciser de quoi : lu comme 50 % du total accumulé. Non appliqué en version d'origine.",
-   "source": "texte du jeu",
+   "sim": "Après l'ultime, le total de PV perdus (plafonné à 90 % des PV max) est gardé à 50 %. Version renforcée seulement.",
+   "statut": "exact",
+   "source": "texte du jeu ; Avatar_Advanced_Ren_00_Ability (Skill03_Phase02, PointB1)",
    "params": [
     {
      "cle": "a2.valeur",
@@ -273,9 +271,9 @@
    "groupe": "Eidolons",
    "titre": "E1 — Les lames s'affûtent en enfer",
    "jeu": "L'ultime inflige en plus 150 % du total de PV perdus (90 % PV max au plus).",
-   "sim": "+1,5 × PV perdus sur la cible principale.",
+   "sim": "ATQ normale renforcée et ultime : +150 % des PV perdus comptés (90 % des PV max au plus) sur la cible désignée.",
    "statut": "exact",
-   "source": "texte du jeu",
+   "source": "ExcelOutput/AvatarRankConfig.json 1120501",
    "params": [
     {
      "cle": "e1.valeur",
@@ -317,10 +315,9 @@
    "groupe": "Eidolons",
    "titre": "E4 — Rejeté par la mort, infecté par la vie",
    "jeu": "PV ≤ 50 % : PV max +20 %, cumulable 2 fois.",
-   "sim": "Corrigé : dans lose(), chaque fois que les PV passent à ≤ 50 %, +20 % de PV max de base (PV actuels montent d'autant), 2 cumuls, sans durée.",
-   "statut": "approche",
-   "note": "Corrigé le 2026-12-15 : E4 absent. Le texte ne donne pas de durée : les cumuls sont gardés jusqu'à la fin du combat.",
-   "source": "texte du jeu",
+   "sim": "PV max +20 % à chaque passage de plus de 50 % à 50 % ou moins, 2 cumuls, sans durée.",
+   "statut": "exact",
+   "source": "texte du jeu ; Avatar_Advanced_Ren_00_Ability (MwRen_isOverHalf, Rank04)",
    "params": [
     {
      "cle": "e4.valeur",

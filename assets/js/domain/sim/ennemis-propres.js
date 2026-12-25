@@ -152,6 +152,7 @@ export const PROPRES = {
   get "Monster_W3_Figure_02_AI_Solo.json"() { return FIGURE_2; },
   get "Monster_W3_Sunday_00_IF_AI.json"() { return SUNDAY; },
   get "Monster_W5_Fallen_00_AI.json"() { return YABULI; },
+  get "Monster_W5_Fallen_00_AI_FS.json"() { return YABULI_FS; },
   get "Monster_W5_Witch_00_AI.json"() { return GERME; },
   get "Monster_SW_Boss_01_AI.json"() { return SKARA; },
   get "Monster_SW_Boss_01_AI_IF.json"() { return SKARA_IF; },
@@ -509,10 +510,29 @@ function sunChant(s, e, c, base) {
   attaqueEnnemie(s, e, { ...c, cible: "tous", texte: "", effets: [], malus: [], params: [base + p[2] * sunEchos(s, e, true).length] });
   s.verrouPV = false;
 }
+/* Écho de l'horizon lointain (BattleEvent 60038), créé par Septimus quand le monstre porte l'étiquette « Peakbattle » : l'Arbitrage.
+ * 200 d'énergie, 50 au départ, +12,5 par action d'un allié pendant un tour allié (hors ultime) et par Rupture d'un ennemi. Plein, il part :
+ * 360 % de ses PV en DGT imaginaires partagés entre tous les ennemis, sans DÉF, et 60 de robustesse à chacun. */
+const HORIZON = { max: 200, debut: 50, action: 12.5, rupture: 12.5, part: 3.6, rob: 60, pv: 90, ratio: { 90: 236.535, 95: 294.42172, 100: 363.84018 } };
+function horizonGain(e, v) { if (e && e.sun && e.sun.horizon !== undefined) e.sun.horizon = Math.min(HORIZON.max, e.sun.horizon + v); }
+function horizonFrappe(s, e) {
+  e.sun.horizon = 0;
+  const enc = s.enc, l = enc.vivants().slice();
+  s.say("Écho de l'horizon lointain");
+  const pv = HORIZON.pv * (HORIZON.ratio[e.niv] || HORIZON.ratio[100]);
+  for (const c of l) {
+    if (!c.alive) continue;
+    const res = Math.max(-1, Math.min(0.9, c.res.imag || 0));
+    enc.blesser(c, (pv * HORIZON.part / l.length) * (1 - res) * (c.broken ? 1 : 0.9));
+    if (c.alive && !c.broken && c.faibles.has("imag") && !(c.bouclierSt > 0)) { robMoins(s, c, 3 * HORIZON.rob); }
+  }
+  if (enc.roi === "esprits") for (const a of [...s.allies, ...s.extra]) if (a.alive && a.batk) a.atk += 0.2 * a.batk; // Esprits passionnés : cumulable
+}
 const SUNDAY = {
   debut(s, e) {
     const v = !!cap(s, e, "SkillEX03");
     e.sun = { IF: v, res: 0, chante: false };
+    if (!v && s.enc.mode === "arbitrage") e.sun.horizon = HORIZON.debut;
     e.res = { ...e.res };
     const i = s.enc.champ.indexOf(e);
     for (let k = 0; k < 4; k++) {
@@ -539,6 +559,7 @@ const SUNDAY = {
   subi(s, e) { if (e.fx && e.fx.some((x) => x.mod === SUN_BOUCLIER) && !(e.bouclierSt > 0)) sunBouclierFini(e); },
   rupture(s, e) {
     SUNDAY.barre(s, e); // la dernière barre compte aussi
+    horizonGain(e, HORIZON.rupture);
     if (e.bouclierSt > 0) sunBouclierFini(e);
     if (e.sun.IF) {
       for (const x of sunEchos(s, e)) if (!x.broken) { x.sunMuet = true; s.enc.casser(x, null, null); x.sunMuet = false; }
@@ -574,7 +595,11 @@ const SUNDAY = {
       differer(s, () => { if (e.alive) sunChant(s, e, c, c.params[1]); });
     }
   },
-  tourAllie(s, e) { if (e.sun.reagit && !e.broken) e.av = 0; }, // Skill09_ReactionModel
+  tourAllie(s, e) {
+    if (e.sun.reagit && !e.broken) e.av = 0; // Skill09_ReactionModel
+    horizonGain(e, HORIZON.action);
+    if (e.sun.horizon >= HORIZON.max) horizonFrappe(s, e);
+  },
   caps: {
     Skill04(s, e, c) { noterRetard(e, c); s.say(`${e.nom} : ${c.nom}`); return true; },
     Skill042(s, e, c) { noterRetard(e, c); if (e.sun.IF) sunRemet(s, e, true); s.say(`${e.nom} : ${c.nom}`); return true; },
@@ -632,6 +657,7 @@ const SUN_ECHO = {
   rupture(s, x) {
     const e = x.invocateur;
     if (!e || !e.alive) return;
+    horizonGain(e, HORIZON.rupture);
     if (!e.sun.IF) { x.av += (cap(s, e, "SkillP02").params[2] * 10000) / x.spd; return; }
     if (e.sun.res && !x.sunPartage) { // WeaknessShare
       x.sunPartage = true;
@@ -954,10 +980,15 @@ const YABULI = {
   caps: {
     Skill03(s, e, c) {
       noterRetard(e, c);
-      const l = vivants(s, e).filter((x) => x.iaMods && x.iaMods.has(FAIM));
-      for (const x of l) { x.devoreParBoss = true; }
-      if (l.length) tuerEnnemis(s, e, l);
-      for (let i = 0; i < l.length; i++) {
+      // Skill03_Phase02 : UN Germe au hasard (Retarget MaxNumber 1), puis un seul bonus et un seul soin, dès qu'il reste un équipier.
+      const autres = vivants(s, e).filter((x) => x !== e), germes = autres.filter((x) => x.iaMods && x.iaMods.has(FAIM));
+      const g = germes.length ? germes[Math.floor(s.rand() * germes.length)] : null, l = g ? [g] : [];
+      if (g) {
+        g.devoreParBoss = true; // MDF_BossOrder : Yabuli ne perd pas ses 2 % de PV
+        if (e.yabFS) { s.enc.blesser(g, g.max * c.params[4], true, true); g.devoreParBoss = false; } // Fiction pure : le Germe perd 50 % de ses PV max
+        else tuerEnnemis(s, e, l);
+      }
+      if (autres.length) {
         cumulFx(s, e, "Monster_W5_Fallen_00_Buff", "AllDamageTypeAddedRatio", c.params[0], c.params[3], c.params[1]);
         e.hp = Math.min(e.max, e.hp + c.params[2] * e.max);
       }
@@ -970,7 +1001,7 @@ const YABULI = {
     if (c.cle === "Skill01" || c.cle === "Skill02") e.yeux += 1;
     if (c.cle === "Skill01") for (const a of cibles) decompose(s, e, a, 2);
   },
-  finTour(s, e) { if (e.phase >= 2 && e.yeux >= YEUX) differer(s, () => tousEnMoi(s, e)); },
+  finTour(s, e) { if ((e.phase >= 2 || e.yabFS) && e.yeux >= YEUX) differer(s, () => tousEnMoi(s, e)); },
   subi(s, e) {
     const a = s.dernierAttaquant && (s.dernierAttaquant.owner || s.dernierAttaquant);
     if (a && s.allies.includes(a) && !a.parti) { demarque(s, CALIBRAGE); marque(a, { nom: CALIBRAGE, type: "calibrage", src: e, tours: 999, controle: false, dot: false, dissipable: false }); }
@@ -991,7 +1022,25 @@ const YABULI = {
     for (const a of s.allies) { a.decomp = 0; if (a.germe) finAssimile(s, a); }
   },
 };
+/** Fiction pure (5034014, Monster_W5_Fallen_00_Config_FS, PassiveSkillInitiate_FS) : règles de la phase 2 dès l'arrivée, sans cérémonie ni Lysisgénèse ;
+ *  les Germes sont ceux de la vague (Passive_FS : OnEnterBattle et OnListenCharacterCreate). */
+const YABULI_FS = {
+  ...YABULI,
+  debut(s, e) {
+    e.yabFS = true; e.yeux = 0; e.lysis = {};
+    for (const g of s.enc.champ) if (g !== e && g.alive) affame(s, e, g);
+  },
+  phase: undefined,
+  mort(s, e) { YABULI.mort(s, e); for (const g of s.enc.champ) if (g.yabuli === e) { g.yabuli = null; if (g.iaMods) g.iaMods.delete(FAIM); } }, // RemoveWhenCasterDead
+};
+function affame(s, e, g) { // SpecialPassive, OnStack : un ordre d'attaque de plus tant que les attaquants sont moins nombreux
+  if (ia(g) !== "Monster_W5_Witch_00_AI.json" || g.yabuli) return;
+  g.yabuli = e; (g.iaMods ||= new Set()).add(FAIM);
+  const l = s.enc.champ.filter((x) => x.alive && x.iaMods && x.iaMods.has(FAIM)), n = l.filter((x) => x.ordre).length;
+  if (n < l.length - n) { g.ordre = true; g.iaDepart = { AIFlag: 2 }; if (g.iaEtat) g.iaEtat.vars.AIFlag = 2; }
+}
 const GERME = {
+  debut(s, e) { const y = s.enc.champ.find((x) => x.alive && x.yabFS); if (y) affame(s, y, e); },
   avantCap(s, e, c) {
     if (c.cle !== "Skill01") return c;
     const a = s.cibles().find((x) => (x.malus || []).some((m) => m.nom === CALIBRAGE));
@@ -999,7 +1048,7 @@ const GERME = {
   },
   caps: {
     Skill02(s, e, c) { // cible : Yabuli (AIModifierNameSelector) ; sans lui, une autre unité de son camp
-      const b = e.invocateur;
+      const b = e.invocateur || e.yabuli;
       if (!b || !b.alive || !(e.iaMods && e.iaMods.has(FAIM))) return false;
       noterRetard(e, c);
       if (e.iaEtat && s.cibles().some((a) => !a.germeDe)) e.iaEtat.vars.AIFlag = 2; // Monster_W5_Fallen_00_AttackOrder posé avec Skill02 : Skill01 au tour suivant
@@ -1070,6 +1119,7 @@ const HP_NIVEAU = { 1: { 32: 6.099, 36: 7.8118, 39: 9.0964, 42: 12.0477, 44: 14.
 const POMMY = { charges: 20, normale: 4, rob: 30, panache: 5, reels: 0.015, renforcee: 3, robRenf: 60 }; // BattleEventSkillConfig 2003201, 2003202
 function pommyNe(s, e, vit) {
   e.pomme.ne = true;
+  if (s.enc.roi === "poussee") vit *= 1.5; // Poussée logistique (BattleEvent 20032, SpeedAddedRatio +50 %)
   (s.enc.jetons ||= []).push({ jeton: true, nom: "Pommy", spd: vit, av: 10000 / vit, actif: () => e.alive, agir: () => pommyFrappe(s, e, false) });
 }
 function pommyFrappe(s, e, fort) {
@@ -1122,6 +1172,20 @@ const POMPOM = {
     if (c.cle === "Skill04") for (const a of cibles) if (a && a.alive && !a.mem) a.savon = c.params;
   },
   phase(s, e) { if (e.pomme) { e.lavage = 0; e.pomme.charge = false; } }, // PhaseController, OnLimboWaitHeal
+};
+/* --- Vestiges du rire (Monster_W5_JK_03) : Skill01, entre ses deux frappes (40 % / 60 %), vole jusqu'à Skill01[1] Panaches, un par un ; à chaque Panache
+ * manquant, la cible perd SkillP01[0] de ses PV max (LoseHPByRatio, plancher 1). Au coup fatal, il rend le double des Panaches volés (Skill03). ------- */
+const VESTIGES = {
+  apres(s, e, c, cibles) {
+    if (c.cle !== "Skill01") return;
+    const a = cibles[0], p = cap(s, e, "SkillP01").params[0];
+    for (let i = 0; i < c.params[1]; i++) {
+      if ((s.panache || 0) >= 1) { s.panache -= 1; e.vole = (e.vole || 0) + 1; }
+      else if (a && a.alive) s.lose(a, Math.max(0, Math.min(a.hp - 1, p * a.max)), true);
+    }
+    if (e.vole) s.say(`${e.nom} : ${e.vole} Panache(s) volé(s)`);
+  },
+  mort(s, e) { if (e.vole && !s.enc.explose) { gainPanache(s, 2 * e.vole); e.vole = 0; } },
 };
 /* --- Pommy ennemi (Monster_W5_PamPart_00) : à sa mort, PassiveSkill01[0] Panaches ------------------------------------------------------------------ */
 const POMMY_ENNEMI = { mort(s, e) { if (!s.enc.explose) gainPanache(s, cap(s, e, "PassiveSkill01").params[0]); } };
@@ -1270,7 +1334,7 @@ const ARGENTI = {
 };
 
 /** Par compétence plutôt que par fichier d'IA : modèles qui partagent l'IA commune. */
-const PAR_CAPACITE = { get 801501201() { return AML_BOSS; }, get 100201501() { return COCO_LANCE; }, get 100201601() { return COCO_LANCE; }, get 100206001() { return COCO_LANCE; }, get 100206101() { return COCO_LANCE; }, get 100206201() { return COCO_LANCE; }, get 100206301() { return COCO_LANCE; }, get 100402001() { return GEPARD; }, get 200202001() { return EPEE_VOLANTE; }, get 200202101() { return EPEE_VOLANTE; }, get 401206001() { return CONQUIS_UNITE; }, get 501202001() { return LOYAUTE; }, get 200401006() { return KAFKA; }, get 401203001() { return CHASSERESSE; }, get 801204003() { return COMEDIOLOGUE; }, 801220203: { mort(s, e) { s.gagnePC(cap(s, e, "PassiveSkill01").params[0]); } }, get 302201101() { return SUN_ECHO; }, get 302201001() { return SUN_ECHO; }, 803301007: CHEF, 803201002: AGENT, 803202002: AGENT, 406202002: SANG, 300205003: POUBELLE, 501210004: MAGIQUE, 101203001: SCARABEE, 300203003: CHIEN, get 301203003() { return SEPULCRE; } };
+const PAR_CAPACITE = { get 503204001() { return VESTIGES; }, get 801501201() { return AML_BOSS; }, get 100201501() { return COCO_LANCE; }, get 100201601() { return COCO_LANCE; }, get 100206001() { return COCO_LANCE; }, get 100206101() { return COCO_LANCE; }, get 100206201() { return COCO_LANCE; }, get 100206301() { return COCO_LANCE; }, get 100402001() { return GEPARD; }, get 200202001() { return EPEE_VOLANTE; }, get 200202101() { return EPEE_VOLANTE; }, get 401206001() { return CONQUIS_UNITE; }, get 501202001() { return LOYAUTE; }, get 200401006() { return KAFKA; }, get 401203001() { return CHASSERESSE; }, get 801204003() { return COMEDIOLOGUE; }, 801220203: { mort(s, e) { s.gagnePC(cap(s, e, "PassiveSkill01").params[0]); } }, get 302201101() { return SUN_ECHO; }, get 302201001() { return SUN_ECHO; }, 803301007: CHEF, 803201002: AGENT, 803202002: AGENT, 406202002: SANG, 300205003: POUBELLE, 501210004: MAGIQUE, 101203001: SCARABEE, 300203003: CHIEN, get 301203003() { return SEPULCRE; } };
 /** Statues : seulement celles d'Argenti (le Chevalier d'argent a les siennes, chevStatue…). */
 /* --- Maîtresse de la domination (Ombre apocalyptique) et ses élites ------------------------------------------------------------------------------------
  * Monster_W2_Kafka_00_IFEX_Ability, _IF_Ability, _Ability ; Monster_XP_Elite01_00/01_Ability(_IF) ; Monster_W3_Dinosaur_00/01_Ability(_IF).
@@ -4005,7 +4069,7 @@ export function hlTour(s, x) {
   else hlEnergie(s, x, a, -cap(s, x, "Skill01").params[0]);
 }
 const HL_LOTUS = {
-  rupture(s, x) { x.hlSigne = null; if (!x.hlNoir) x.av += (cap(s, x, "PassiveSkill03").params[0] * 10000) / x.spd; },
+  rupture(s, x) { x.hlSigne = null; const p3 = !x.hlNoir && cap(s, x, "PassiveSkill03"); if (p3) x.av += (p3.params[0] * 10000) / x.spd; },
   mort(s, x) {
     const e = x.invocateur;
     if (!e || !e.hl) return;

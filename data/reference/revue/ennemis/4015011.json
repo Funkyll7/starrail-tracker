@@ -149,8 +149,8 @@
    "jeu": "« SkillP03 » (SkillP03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.75, 1.25, 0.25, 0.75].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-401501114",
@@ -169,8 +169,8 @@
    "jeu": "« SkillP05 » (SkillP05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0, 40, 0.3, 1].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-401501116",
@@ -247,8 +247,8 @@
    "jeu": "« SkillP08 » (SkillP08, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [4, 1, 2, 0, 0, 4].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-401501124",
@@ -257,8 +257,8 @@
    "jeu": "« SkillP10 » (SkillP10, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 0.5, 20, 0, 0, 40].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   }
  ],
  "genere": true

@@ -41,10 +41,11 @@
    "groupe": "Passifs et phases",
    "titre": "Macroécosystème",
    "jeu": "Dévore le Germe de la bête déchaînée pour augmenter les DGT infligés par cette unité et restaurer ses PV. Paramètres du jeu [0.1, 2, 0.04, 5] ; élément aucun ; cible autre ; phases [2] ; énergie donnée par coup touché (SPHitBase) 0.",
-   "sim": "Dévore tous les Germes de Lysisgénèse, sans la perte de 2 % des PV ; pour chacun, DGT +10 % (2 tours, 5 cumuls au plus) et soin de 4 % des PV max ; +1 Œil.",
+   "sim": "Dévore un Germe de Lysisgénèse tiré au hasard, sans la perte de 2 % des PV ; puis, s'il reste un équipier, DGT +10 % (2 tours, 5 cumuls au plus) et soin de 4 % des PV max ; +1 Œil.",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
-   "maj": "2026-12-24"
+   "maj": "2026-12-24",
+   "note": "Corrigé le 2026-12-25 : le simulateur dévorait tous les Germes d'un coup et cumulait autant de bonus ; le fichier n'en prend qu'un (Skill03_Phase02, Retarget MaxNumber 1)."
   },
   {
    "cle": "coup-503401004",
@@ -101,7 +102,7 @@
    "groupe": "Comportement",
    "titre": "IA / ordre des coups",
    "jeu": "Fichier d'IA Monster_W5_Fallen_00_AI.json (AIFlag = étape ; « mod:OneMore » = action supplémentaire en cours ; SET = nouvelle étape) :\nDECISION Decision01 | and(AIFlag Equal 1, ByCompareMonsterPhase{\"CompareType\": \"Equal\", \"CompareValue\": 1})\n  USE Skill05\nDECISION Decision01 | and(AIFlag Equal 1, ByCompareMonsterPhase{\"CompareType\": \"GreaterEqual\", \"CompareValue\": 2})\n  SET AIFlag = 2\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllLightTeam\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByIsContainModifier\", \"TargetType\": {\"$type\"\n   THEN\n      USE Skill01\n   ELSE\n      USE Skill02\nDECISION Decision01 | and(AIFlag Equal 2, ByCompareMonsterPhase{\"CompareType\": \"GreaterEqual\", \"CompareValue\": 2})\n  SET AIFlag = 3\n  USE Skill02\nDECISION Decision01 | and(AIFlag Equal 3, ByCompareMonsterPhase{\"CompareType\": \"GreaterEqual\", \"CompareValue\": 2})\n  SET AIFlag = 1\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllDarkTeam\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByIsContainModifier\", \"TargetType\": {\"$type\":\n   THEN\n      USE Skill03\n   ELSE\n      IF mod:OneMore\n       THEN\n          USE Skill02\n       ELSE\n          IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllLightTeam\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByIsContainModifier\", \"TargetType\": {\"$type\"\n           THEN\n              USE Skill01\n           ELSE\n              USE Skill02\nDECISION Decision01 | and(AIFlag Equal 4, ByCompareMonsterPhase{\"CompareType\": \"GreaterEqual\", \"CompareValue\": 2})\n  SET AIFlag = 1\n  IF ByCompareCharacterNumber{\"TargetType\": {\"$type\": \"RPG.GameCore.TargetAlias\", \"Alias\": \"AllLightTeam\"}, \"Predicate\": {\"$type\": \"RPG.GameCore.ByIsContainModifier\", \"TargetType\": {\"$type\"\n   THEN\n      USE Skill01\n   ELSE\n      USE Skill02\nDECISION Decision01 | and(AIFlag Equal 5, ByCompareMonsterPhase{\"CompareType\": \"GreaterEqual\", \"CompareValue\": 2})\n  SET AIFlag = 1\n  USE Skill04\n",
-   "sim": "IA du jeu en phase 2 : Marque de la prédation, Hurlement de la faim, puis Macroécosystème s'il reste des Germes (sinon Hurlement ou Marque) ; 2 actions par tour.",
+   "sim": "IA du jeu en phase 2 : Marque de la prédation, Hurlement de la faim, puis Macroécosystème s'il reste des Germes (un seul est dévoré ; sinon Hurlement ou Marque) ; 2 actions par tour.",
    "statut": "exact",
    "source": "Config/ConfigAbility, Config/ConfigAI et ExcelOutput du jeu",
    "maj": "2026-12-24"

@@ -71,8 +71,8 @@
    "jeu": "« Explosion contrôlée » (Skill05, recharge 1, délai initial 1) — L'Unité de bras robotique auxiliaire explose, infligeant des DGT physiques massifs à une cible unique. Paramètres du jeu : []. Énergie donnée à l'allié touché : 25.",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-101401006",
@@ -81,8 +81,8 @@
    "jeu": "« Avertissement de surcharge » (Skill06, recharge 1, délai initial 1) — Le Compte à rebours de Surcharge de l'Unité de bras robotique auxiliaire s'enclenche, provoquant Explosion contrôlée lors de la prochaine action. Paramètres du jeu : [].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-101401007",
@@ -101,8 +101,8 @@
    "jeu": "« Skill08 » (Skill08, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-101401009",
@@ -111,8 +111,8 @@
    "jeu": "« PassiveSkill02 » (PassiveSkill02, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-101401010",
@@ -121,8 +121,8 @@
    "jeu": "« PassiveSkill04 » (PassiveSkill04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-101401011",
@@ -131,8 +131,8 @@
    "jeu": "« PassiveSkill05 » (PassiveSkill05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   }
  ],
  "genere": true

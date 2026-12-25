@@ -38,11 +38,10 @@
    "cle": "comp",
    "groupe": "Compétences",
    "titre": "Compétence — Faites de la place !",
-   "jeu": "Lance un stream : l'ATQ normale devient Détonateur de victoire et Pêche aux vues se déclenche 1 fois. Pendant le stream, Pêche aux vues peut se déclencher jusqu'à 20 fois. N'est pas considérée comme une compétence.",
-   "sim": "Le tour de Sparxie enchaîne tout en une action : boucle qui consomme 1 Frisson ou 1 PC par Pêche aux vues (jusqu'à 20, tant qu'il reste un PC au-delà du dernier ; consommer un Frisson = consommer un PC, E2 : +10 % DGT CRIT par Frisson, 4 cumuls max, 2 tours). Chaque déclenchement : 50 % Hilaropulence (+2 Panache, +2 PC), sinon Embrumarrade (+1 Panache). Puis Détonateur de victoire.",
-   "statut": "approche",
-   "note": "Le jeu ne dit pas que la compétence consomme un PC ; le simulateur consomme PC / Frisson à chaque déclenchement (hypothèse documentée dans le commentaire du kit). Hilaropulence / Embrumarrade supposés 50 / 50 (le texte dit « aléatoirement »).",
-   "source": "texte du jeu",
+   "jeu": "Lance un stream : l'ATQ normale devient Détonateur de victoire et Pêche aux vues se déclenche 1 fois, puis jusqu'à 20 fois en tout. Coût : 1 PC par Pêche aux vues (BPNeed 1). Hilaropulence : +2 Panache et +2 PC. Embrumarrade : +1 Panache.",
+   "sim": "KITS.sparxie : 1 Frisson ou 1 PC par Pêche aux vues, tant qu'il en reste (note de l'auto-combat : Pêche 200, Détonateur 100). Tirage sans remise lu dans le fichier du jeu : 3 Hilaropulence pour 25 Embrumarrade à chaque stream, et Hilaropulence garantie à la 7e Pêche après 6 Embrumarrade de suite. Ascension : +1 Béatitude par tranche de 10 de Taquinerie sur Hilaropulence, 12 au plus.",
+   "statut": "exact",
+   "source": "AvatarSkillConfig 150102 / 150109 ; Avatar_Sparxie_00_Skill02_Phase02 ; Avatar_Sparxie_00_ComplexSkillAI",
    "params": [
     {
      "cle": "comp.cumuls",
@@ -51,10 +50,10 @@
      "unite": "fois"
     },
     {
-     "cle": "comp.chance",
-     "lib": "Chance de Hilaropulence",
-     "defaut": 0.5,
-     "unite": "proba (1 = 100 %)"
+     "cle": "comp.gagnants",
+     "lib": "Hilaropulence dans le tirage",
+     "defaut": 3,
+     "unite": "sur 28"
     },
     {
      "cle": "comp.mult",
@@ -67,6 +66,18 @@
      "lib": "Bonus de Détonateur par Pêche (adjacents)",
      "defaut": 0.1,
      "unite": "× ATQ"
+    },
+    {
+     "cle": "comp.tirages",
+     "lib": "Taille du tirage",
+     "defaut": 28,
+     "unite": "jetons"
+    },
+    {
+     "cle": "comp.garantie",
+     "lib": "Hilaropulence garantie au plus tard à la",
+     "defaut": 7,
+     "unite": "Pêche"
     }
    ]
   },
@@ -223,9 +234,9 @@
    "groupe": "Compétences",
    "titre": "Technique — Monétisation du flux",
    "jeu": "Bannit les ennemis de la zone 10 s. Engager le combat après les avoir attaqués : 50 % de l'ATQ à tous les ennemis et 2 PC à l'équipe.",
-   "sim": "TECHNIQUES.sparxie : techDgt(ATQ × 0,5, TOUT) + 2 PC.",
+   "sim": "TECHNIQUES.sparxie : 50 % ATQ feu à tous, +2 PC ; ces DGT ne retirent pas de robustesse.",
    "statut": "exact",
-   "note": "Robustesse de la technique 20 simulée (TOUT par défaut), valeur du jeu non trouvée.",
+   "note": "Corrigé le 2026-12-25 : robustesse 20 → 0 (aucune StanceValue) ; l'attaque qui engage le combat en retire 10 aux ennemis faibles.",
    "source": "texte du jeu"
   },
   {

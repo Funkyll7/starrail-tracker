@@ -42,7 +42,7 @@
       "jeu": "Entre dans l'état Connexion de circuits. Inflige 360 % de l'ATQ en DGT quantiques (niv. 10/10). Dans l'état, la compétence ne termine pas le tour et ses DGT augmentent de 100 % par utilisation précédente (2 cumuls max, 3 en E6). L'état se dissipe après 5 compétences, quand il manque des PC, ou quand une vague est vidée. Robustesse : 20. Énergie : 30 par compétence.",
       "sim": "Coût 2 PC, 5 utilisations de suite au plus, le tour ne s'arrête que quand les PC manquent ; +DGT à chaque répétition.",
       "statut": "exact",
-      "note": "Le coût en PC par compétence est de 1 dans le code (le texte du jeu ne le donne pas ; les guides parlent d'une « consommation massive de PC », valeur de 2 PC non confirmée : à vérifier).",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : BPNeed 2 (AvatarSkillConfig 101502) : chaque compétence coûte 2 PC.",
       "source": "AvatarSkillConfigLD 101502 (BPNeed 2) ; Avatar_Archer_00_Ability.json, Skill02",
       "params": [
         {
@@ -113,7 +113,7 @@
       "jeu": "Après l'attaque d'un coéquipier sur un ennemi, Archer consomme 1 charge et lance une ATQ de suivi de 200 % de l'ATQ sur la cible principale, et récupère 1 PC (niv. 10/10). Robustesse : 10. Énergie : +5. Si la cible est vaincue avant, la cible est aléatoire.",
       "sim": "hit() : ATQ de suivi 200 % ATQ sur la cible principale, +1 PC, +5 énergie (prydwen.gg).",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-14 : +5 énergie par suivi ajouté. Reste : énergie issue de prydwen.gg, absente du texte FR.",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : SPBase 5 pour l'ATQ de suivi.",
       "source": "texte du jeu + prydwen.gg",
       "params": [
         {
@@ -319,8 +319,8 @@
       "titre": "Interaction avec Rin",
       "jeu": "Non décrite dans le texte d'Archer.",
       "sim": "hit() l. 938-939 et 1362 : avec Rin, PÉN de RÉS +15 % et ATQ +150 % de la base (1 fois) ; la 1re compétence à ≤ 3 PC déclenche une attaque conjointe 300 % ATQ chacun sur tous et +4 PC.",
-      "statut": "info",
-      "note": "Voir la fiche de Rin ; non vérifié ici.",
+      "statut": "exact",
+      "note": "Vérifié le 2026-12-25 dans les fichiers du jeu : texte de 150805 : l'ATQ conjointe part à 3 PC ou moins, ou à la 5e compétence de suite, une fois jusqu'à la fin du tour de Rin, et rend 4 PC.",
       "source": "texte du jeu (persos.json)"
     },
     {

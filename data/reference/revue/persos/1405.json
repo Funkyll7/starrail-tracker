@@ -39,10 +39,9 @@
       "cle": "comp",
       "groupe": "Compétences",
       "titre": "Compétence — Fractale de fausses connaissances",
-      "jeu": "Coûte 1 PC. 70 % de l'ATQ sur l'ennemi désigné puis 4 instances de 70 % sur des ennemis aléatoires (en priorité ceux pas encore touchés). DGT de la compétence +20 % par ennemi attaquable présent. Chaque coup : +1 Faiblesse 3 tours. Énergie 6 par instance (30), robustesse 10 affichée.",
-      "sim": "battle.js KITS.anaxa.anaxaCompetence : PJ(comp.nb, 5) coups de a.atk × PJ(comp.mult, nv 0.7), ordre boss / gauche / droite / boss / boss, robustesse PJ(comp.robustesse, 5) par coup, DGT +PJ(comp.valeur, 20 %) × 3 ennemis (3 ennemis supposés), énergie PJ(comp.energie, 30).",
-      "statut": "approche",
-      "note": "3 ennemis supposés pour le +20 % par ennemi (+60 %). Robustesse par coup : 5 (hypothèse) ; le jeu affiche 10 pour l'ensemble de la compétence. À confirmer en jeu.",
+      "jeu": "Coûte 1 PC. 70 % de l'ATQ sur l'ennemi désigné puis 4 instances de 70 % sur des ennemis aléatoires (en priorité ceux pas encore touchés). DGT de la compétence +20 % par ennemi attaquable présent. Chaque coup : +1 Faiblesse 3 tours. Énergie 6 par instance (30), robustesse 10 par instance.",
+      "sim": "battle.js anaxaCompetence : 5 instances (8 avec l'Ode à la Raison), la 1re sur la cible, les autres au hasard parmi les ennemis pas encore touchés, puis parmi tous ; +20 % de DGT par ennemi attaquable réellement présent ; robustesse 10 et 6 d'énergie par instance ; la Faiblesse est implantée après chaque coup. Compétence gratuite si la cible était en Révélation avant l'attaque, avec sa propre énergie.",
+      "statut": "exact",
       "source": "persos.json ; AvatarSkillConfig 140502 (SPBase 6, stance 10)",
       "params": [
         {
@@ -72,7 +71,7 @@
         {
           "cle": "comp.robustesse",
           "lib": "Robustesse par coup",
-          "defaut": 5,
+          "defaut": 10,
           "unite": "robustesse"
         }
       ]
@@ -82,9 +81,8 @@
       "groupe": "Compétences",
       "titre": "Ultime — Genèse de l'émergence de la vie",
       "jeu": "Énergie 140. Applique Sublimation à tous les ennemis (les 7 types de Faiblesse jusqu'au début de leur prochain tour ; sans RÉS au contrôle ils ne peuvent pas agir) et inflige 160 % de l'ATQ en vent à tous. Énergie rendue 5, robustesse 20.",
-      "sim": "battle.js KITS.anaxa.anaxaUlt : g.sublime = 1, s.hit(a.atk × PJ(ult.mult, nv 1.6), vent, 3 cibles, robustesse 20, anaxaOpts : Révélation +30 %, A6 DÉF ignorée 28 %, A4) ; énergie remise à 5.",
-      "statut": "approche",
-      "note": "L'impossibilité d'agir (contrôle) n'est pas modélisée (le boss y résiste). Corrigé le 2026-12-15 : l'ultime ne recevait ni la Révélation intrinsèque (+30 %, 7 Faiblesses ≥ 5), ni la DÉF ignorée de A6 (4 % × 7), ni les DGT CRIT +140 % de A4.",
+      "sim": "battle.js anaxaUlt : Sublimation sur chaque ennemi jusqu'au début de son tour (7 Faiblesses) ; sans RÉS au contrôle, il perd ce tour. 160 % de l'ATQ sur tous, avec la Révélation, l'A4 et l'A6 ; chaque coup implante une Faiblesse. Énergie remise à 5.",
+      "statut": "exact",
       "source": "persos.json ; AvatarSkillConfig 140503 (SPBase 5, stance 20)",
       "params": [
         {
@@ -266,9 +264,8 @@
       "groupe": "Eidolons",
       "titre": "E2 — Personnage historique authentique",
       "jeu": "Quand un ennemi entre sur le champ de bataille : l'Implant de Faiblesse se déclenche 1 fois, et ses RÉS de type −20 %.",
-      "sim": "battle.js KITS.anaxa.make / début de combat : implant d'une Faiblesse aléatoire (PJ(talent.duree, 3) tours) sur les ennemis de départ ; battle.js hit : PÉN de RÉS PJ(e2.valeur, 20 %).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 : l'implant à l'entrée n'existait pas. Il ne se produit qu'au début du combat (pas à l'arrivée des vagues suivantes).",
+      "sim": "battle.js : une Faiblesse implantée à chaque ennemi qui entre (début du combat, vagues et renforts) ; PÉN de RÉS 20 % contre tous.",
+      "statut": "exact",
       "source": "persos.json",
       "params": [
         {
@@ -323,9 +320,8 @@
       "groupe": "Eidolons",
       "titre": "E5 — Embryon au-delà du vortex centrifuge",
       "jeu": "Compétence +2 niveaux, talent +2 niveaux.",
-      "sim": "nv(a, …, \"BPSkill\") ; le talent (30 %) est fixe.",
-      "statut": "approche",
-      "note": "Le bonus de Révélation (30 %) ne suit pas le niveau 12 du talent.",
+      "sim": "nv(a, …) sur la compétence (77 %) et le talent (Révélation 32,4 % au niveau 12).",
+      "statut": "exact",
       "source": "persos.json"
     },
     {

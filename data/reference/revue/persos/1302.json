@@ -68,9 +68,9 @@
       "groupe": "Compétences",
       "titre": "Ultime — Beauté infinie du jardin des roses (90 d'énergie)",
       "jeu": "Consomme 90 d'énergie. DGT physiques = 160 % de l'ATQ sur tous les ennemis. Rend 5 d'énergie (+3 par ennemi touché). Robustesse 20.",
-      "sim": "battle.js KITS.argenti.argUlt (non renforcée, a.renforce faux) : coût 90, s.hit(argAtk × PJ(ult.mult, nv 1.6), phys, 3 cibles, robustesse 20), +3 cumuls, énergie 5 + 9.",
+      "sim": "argUlt : 90 énergie en version simple, 180 en version renforcée (choix du compte) ; cumuls et 3 énergie par ennemi présent, posés avant les DGT ; +5 énergie.",
       "statut": "exact",
-      "note": "Par défaut le simulateur joue la version renforcée (180) ; cette version à 90 n'est utilisée que si « renforcé » est désactivé. Corrigé le 2026-12-15 : les 5 d'énergie de base de l'ultime n'étaient pas comptés (seuls les 9 du talent l'étaient).",
+      "note": "Corrigé le 2026-12-25 : nombre réel d'ennemis au lieu de 3.",
       "source": "AvatarSkillConfig 130203 (SPBase 5, StanceDamageDisplay 20)",
       "params": [
         {
@@ -98,10 +98,9 @@
       "groupe": "Compétences",
       "titre": "Ultime renforcée — En mon propre jardin (180 d'énergie)",
       "jeu": "Consomme 180 d'énergie. DGT physiques = 280 % de l'ATQ sur tous les ennemis, puis 6 coups supplémentaires sur un ennemi aléatoire, chacun = 95 % de l'ATQ. Rend 5 d'énergie (+3 par ennemi touché). Robustesse 25 affichée.",
-      "sim": "battle.js KITS.argenti.argUlt (a.renforce, énergie ≥ 180) : s.hit(argAtk × PJ(ult-renforcee.mult, nv 2.8), phys, 3 cibles, robustesse 20) puis 6 × s.hit(argAtk × PJ(ult-renforcee.mult2, nv 0.95), cible au hasard parmi boss/gauche/droite, robustesse 5). +3 cumuls, énergie 5 + 9.",
-      "statut": "approche",
-      "note": "Robustesse : le jeu affiche 25 pour l'ensemble ; le simulateur retire 20 sur tous puis 5 par coup aléatoire (jusqu'à 50 au total sur une cible). Écart non vérifié en jeu. Les 6 coups ne donnent pas de cumul d'Ascension supplémentaire (seule la frappe de zone en donne 3), ce qui correspond au texte (« chaque ennemi touché » compte l'ATQ de zone).",
-      "source": "AvatarSkillConfig 130214 (SPBase 5, StanceDamageDisplay 25)",
+      "sim": "KITS.argenti : robustesse 20 sur tous puis 5 par rebond (6 rebonds), valeurs affichées [15, 60] du jeu.",
+      "statut": "exact",
+      "source": "ExcelOutput/AvatarSkillConfig.json 130214 (ShowStanceList)",
       "params": [
         {
           "cle": "ult-renforcee.mult",
@@ -140,9 +139,9 @@
       "groupe": "Compétences",
       "titre": "Talent — Objet de convoitise",
       "jeu": "Quand Argenti utilise son ATQ normale, sa compétence ou son ultime, chaque ennemi touché lui rend 3 d'énergie et lui donne 1 cumul d'Ascension (CRIT +2,5 % par cumul, 10 cumuls max).",
-      "sim": "battle.js KITS.argenti.argAsc / argOpts : ATQ normale +1 cumul, compétence +3, ultime +3 (3 ennemis supposés) ; cr_bonus = PJ(talent.valeur, nv 2,5 %) × cumuls ; énergie 3 par ennemi.",
+      "sim": "argTouche : 1 cumul et 3 énergie par ennemi touché par l'ATQ normale, la compétence ou l'ultime, posés avant les DGT ; CRIT par cumul selon le niveau du talent.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-15 : le CRIT par cumul était figé à 2,5 % ; il suit maintenant le niveau du talent (2,8 % au niv. 12 avec E3).",
+      "note": "Corrigé le 2026-12-25 : nombre réel d'ennemis au lieu de 3, et cumuls posés avant le coup.",
       "source": "persos.json ; AvatarSkillConfig 130204 (niv. 12 : 0,028)",
       "params": [
         {
@@ -210,10 +209,9 @@
       "groupe": "Traces",
       "titre": "A4 — Générosité",
       "jeu": "Rend 2 d'énergie quand des ennemis entrent en combat.",
-      "sim": "battle.js KITS.argenti.make : énergie de départ 90 + 2 × 3 ennemis (96).",
-      "statut": "approche",
-      "note": "L'énergie de départ à 90 (moitié de l'ultime 180) est une convention du simulateur ; la trace compte 3 ennemis par vague seulement à l'entrée du combat, pas à chaque vague.",
-      "source": "traces-jeu.js 1302102",
+      "sim": "+2 énergie pour chaque ennemi qui entre en combat : départ, vagues suivantes et renforts.",
+      "statut": "exact",
+      "source": "MAvatar_Argenti_00_PointB2_SummonSpModifier (OnListenCharacterCreate)",
       "params": [
         {
           "cle": "a4.energie",

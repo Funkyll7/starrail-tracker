@@ -1,6 +1,6 @@
 {
  "nom": "Mécaniques du jeu",
- "maj": "2026-12-14",
+ "maj": "2026-12-25",
  "resume": "Règles générales de Honkai: Star Rail (tours, cycles, énergie, dégâts, effets, ennemis) comparées au simulateur. Formule de dégâts, Rupture, énergie et aggro suivent le jeu, sans aucun multiplicateur. Les fiches « approche » restantes portent sur l'ordre exact des actions insérées, les choix de l'auto-combat et quelques règles que ses fichiers ne montrent pas.",
  "capacites": [
   {
@@ -35,30 +35,27 @@
    "groupe": "Tours et avance",
    "titre": "Ultimes à tout moment",
    "jeu": "Un ultime peut être lancé hors de son tour : il compte comme une action supplémentaire, avant ou après l'action en cours. Les ultimes en file partent dans l'ordre de déclenchement. Un ultime lancé pendant le tour de l'unité ne termine pas ce tour.",
-   "sim": "ultsPrets() : après chaque action (alliée ou ennemie) tout allié dont l'énergie ≥ coût lance son ultime tout de suite, sans PC ni choix. Pas d'ultime au milieu d'une action, pas d'ultime retenu pour un meilleur moment.",
-   "statut": "approche",
-   "source": "https://www.prydwen.gg/star-rail/guides/combat-and-exploration ; https://hsr.keqingmains.com/?p=43621",
-   "note": "Le jeu laisse le joueur choisir l'instant. Le code lance l'ultime dès qu'il est chargé (calage 1.60.0). Des kits retardent leur ultime par condition (ult() de chaque kit)."
+   "sim": "Après chaque action, alliée ou ennemie, les ultimes prêts partent dans l'ordre de l'auto-combat du jeu (soutiens d'abord, puis DPS) ; un ultime ne termine pas le tour en cours. Les retenues de l'IA sont reprises : soin sous 50 % de PV, premier tour d'un soutien, conditions propres.",
+   "statut": "exact",
+   "source": "PriorityConfig.json (AIUltraSkillPriority) ; Config/ConfigAI des personnages"
   },
   {
    "cle": "fua",
    "groupe": "Tours et avance",
    "titre": "ATQ de suivi",
-   "jeu": "Une ATQ de suivi se déclenche juste après l'action qui la provoque. Elle ignore l'ordre des tours, elle a priorité sur les actions supplémentaires. Elle ne fait pas tourner la durée des effets.",
-   "sim": "Jouée sur place, pendant l'action qui la déclenche (kind: \"fua\" dans hit(), appelée dans le tour du déclencheur). Pas de file d'attente séparée.",
-   "statut": "approche",
-   "source": "https://hsrquartz.pages.dev/02.-Essential-Guides/Turn-based-Combat ; https://www.icy-veins.com/honkai-star-rail/combat-basics",
-   "note": "L'ordre exact entre ATQ de suivi, ultimes et fin d'action peut différer d'un cran par rapport au jeu."
+   "jeu": "Une ATQ de suivi est une capacité insérée : elle part à la fin de la capacité qui la déclenche, avant les réactions des ennemis. Elle ne fait pas tourner la durée des effets.",
+   "sim": "Même file (suivre / viderSuivis) : les suivis attendent la fin du tour, de l'ultime ou de la comicompétence en cours, puis partent dans l'ordre de déclenchement. Avant, ils partaient au milieu de l'action.",
+   "statut": "exact",
+   "source": "PriorityConfig.json, InsertAbilityPriority : AvatarInsertAttackSelf 95, réactions des monstres 165 à 247"
   },
   {
    "cle": "tour-supp",
    "groupe": "Tours et avance",
    "titre": "Tours et actions supplémentaires",
    "jeu": "Une action supplémentaire ne fait pas tourner la durée des effets. Elle n'ajoute pas de décompte de fin de tour. Plusieurs sources donnent un tour supplémentaire (Mydei, Luciole…).",
-   "sim": "Chaque kit gère son tour supplémentaire (Luciole E2, Phaénon, Rappa, Mydei, Khaslana : av = 0 ou tour rejoué). Le décompte des effets (buffs) se fait à la fin du tour de l'unité dans tourAllie(), y compris pour un tour rejoué par le kit.",
-   "statut": "approche",
-   "source": "https://hsrquartz.pages.dev/02.-Essential-Guides/Turn-based-Combat",
-   "note": "Selon le kit, un tour rejoué peut faire tourner deux fois la durée des effets. Pas de règle commune codée."
+   "sim": "tourSup : ni début ni fin de tour, donc aucune durée décomptée ; s.tours() ajoute un tour seulement quand l'effet est posé pendant le tour de son porteur.",
+   "statut": "exact",
+   "source": "TurnInsertAction ; textes du jeu"
   },
   {
    "cle": "vit-change",
@@ -74,20 +71,18 @@
    "groupe": "Tours et avance",
    "titre": "Ordre en cas d'égalité d'AV",
    "jeu": "Règle générale non trouvée. Une source dit seulement que, après plusieurs avances de 100 %, la dernière unité avancée agit en premier.",
-   "sim": "La boucle garde la première unité de la liste avec l'AV la plus basse (comparaison stricte <). Ordre de liste : alliés dans l'ordre de l'équipe, puis mnémesprits et invocations, puis ennemis. Donc un allié passe avant un ennemi à AV égale.",
-   "statut": "approche",
-   "source": "https://hsr.keqingmains.com/?p=43621",
-   "note": "Valeur du jeu non trouvée. Conséquence possible : un allié à égalité avec un ennemi agit avant lui dans le simulateur."
+   "sim": "Quand plusieurs unités sont amenées à 0 par une avance de 100 %, la dernière avancée agit en premier. Pour une égalité fortuite, l'ordre est : alliés dans l'ordre de l'équipe, invocations, ennemis. Aucun fichier ni aucune source ne donne ce second cas ; il est rare, les AV ayant des décimales.",
+   "statut": "info",
+   "source": "Guides d'ordre d'action (avances de 100 %)"
   },
   {
    "cle": "duree-effets",
    "groupe": "Tours et avance",
    "titre": "Durée des effets (« tours »)",
    "jeu": "Les DoT, le Gel, l'Intrication et l'Emprisonnement perdent un tour au début du tour du porteur. Les autres effets (buffs, malus) perdent un tour à la fin de son tour. Un effet posé pendant son propre tour ne perd pas de tour ce tour-là.",
-   "sim": "Alliés : chaque buff perd 1 à la fin de son tour (tourAllie, u.buffs[k] −= 1). Ennemis : buffs et malus perdent 1 au début du tour de l'ennemi (tourEnnemi) ; DoT : coup puis −1 au début du tour (correct). Compteurs globaux du boss (g.lent…) : début du tour du boss.",
-   "statut": "approche",
-   "source": "https://game.xiaomi.com/viewpoint/1414251050_1686053246422_253 (déduit du comportement en jeu, pas officiel)",
-   "note": "Les malus sur ennemis comptent au début du tour au lieu de la fin. Écart sans effet tant qu'aucun allié n'agit entre les deux moments (sauf ultimes et ATQ de suivi)."
+   "sim": "DoT, Gel, Intrication et Emprisonnement : au début du tour du porteur. Autres effets, alliés comme ennemis : à la fin de son tour, sauf ceux posés pendant ce même tour.",
+   "statut": "exact",
+   "source": "LifeStepMoment des modificateurs (ModifierPhase1End au début du tour, fin du tour sinon) ; PriorityConfig.json"
   },
   {
    "cle": "tour-ennemi-action",
@@ -140,31 +135,28 @@
    "cle": "fiction-score",
    "groupe": "Cycles et modes",
    "titre": "Fiction pure : score",
-   "jeu": "Score selon les ennemis vaincus et les DGT infligés. Maximum 40 000 par moitié. Les ennemis vaincus blessent aussi le boss et donnent de l'Élan. Règle par ennemi non trouvée.",
-   "sim": "Un ennemi « lié » (élite) donne les points : vague 1 jusqu'à 8 000, vagues 2 et 3 jusqu'à 16 000, proportionnels aux PV retirés (pointsLie). Chaque ennemi vaincu retire 5 % (vague 1) ou 3 % (vagues 2, 3) des PV max du lié. Plafond 40 000.",
-   "statut": "approche",
-   "source": "https://www.icy-veins.com/honkai-star-rail/pure-fiction",
-   "note": "Modèle déduit des captures du joueur, pas de la table de score du jeu."
+   "jeu": "40 000 points par combat : l'élite liée donne 8 000 points en vague 1 et 16 000 dans chacune des vagues 2 et 3, selon les PV perdus. Chaque ennemi vaincu retire 5 % (vague 1) ou 3 % (vagues suivantes) des PV max de l'élite.",
+   "sim": "Identique (pointsLie, plafond de 40 000).",
+   "statut": "exact",
+   "source": "FantasticStoryHard_Ability (HPParentChild) ; StageInfiniteWaveConfig ; runs réelles du joueur (40 000)"
   },
   {
    "cle": "ombre",
    "groupe": "Cycles et modes",
    "titre": "Ombre apocalyptique : score et jauge",
-   "jeu": "Le score dépend des PV restants du boss et de l'AV restante quand il tombe. Une jauge d'AV est vidée par chaque action alliée et ennemie. Il y a deux nœuds, plus un nœud en mode stellaire. Valeur exacte de la jauge non trouvée.",
-   "sim": "Jauge AV_OMBRE = 2000. Points = 2000 × part de PV retirée + (si boss vaincu) 2000 − AV écoulée (1 000 par phase). Nœud Guide de la putréfaction : modèle dédié (ombreGuide / simulate) avec les PV du jeu.",
-   "statut": "approche",
-   "source": "https://www.icy-veins.com/honkai-star-rail/apocalyptic-shadow",
-   "note": "2000 AV et 1 000 points par phase viennent des parties réelles du joueur, non d'une source."
+   "jeu": "Par combat : 2 000 points pour les PV retirés au boss, 2 000 pour l'AV restante. Jauge de 2 000 AV.",
+   "sim": "Identique : 2 000 × part des PV retirés, plus 2 000 − AV écoulée si le boss est vaincu. Tous les boss jouent dans le moteur commun.",
+   "statut": "exact",
+   "source": "ConstValueChallengeCommon.json : Strong_Challenge_Battle_MaxHPScore 2000, MaxDelaySliceScore 2000, MaxDelaySlice 200 (× 10 = AV)"
   },
   {
    "cle": "arbitrage",
    "groupe": "Cycles et modes",
    "titre": "Arbitrage d'anomalie",
-   "jeu": "Mode à ennemis d'élite (PV ×4 à ×13 d'après InfiniteEliteGroup). Un seul groupe de vagues, limite en cycles. Une bénédiction du Roi au choix en Échec et mat. À partir du cycle 3 : Chaos en milieu de partie.",
-   "sim": "Premier cycle 300 AV, gardé entre vagues. PV et ATQ lus dans les données (table d'élite). Chaos en milieu de partie : à partir du cycle 3, +50 % cumulable (enc.mayhem) appliqué aux DGT des alliés. Bénédiction du Roi : Joie suprême, Baiser de fin, Le Marteau et l'Enclume (partiel).",
-   "statut": "approche",
-   "source": "données du jeu 4.7 (ExcelOutput, dépôt tbgd) ; wiki « Middlegame Mayhem » cité dans le code",
-   "note": "Le code applique le Chaos en milieu de partie comme +50 % aux DGT des alliés (facteurEnnemi). Sens à confirmer en jeu."
+   "jeu": "6 cycles pour les Cavaliers et Échec et mat, 2 en Désespérance. Premier cycle de 300 AV, puis 100. À partir du cycle 3, Chaos en milieu de partie : DGT des alliés +50 %, cumulable. Une bénédiction du Roi au choix.",
+   "sim": "Identique ; toutes les bénédictions du Roi des saisons 1 à 12 sont simulées.",
+   "statut": "exact",
+   "source": "ConstValueChallengeCommon.json (ChallengePeak_*_Turn_Limit 6 / 6 / 2) ; BattleEvent 30502"
   },
   {
    "cle": "calage",
@@ -180,10 +172,9 @@
    "groupe": "Cycles et modes",
    "titre": "Bénédictions de mode",
    "jeu": "Chaque étage donne une bénédiction (ex. Turbulence mémorielle : DGT d'un élément +50 %, DGT d'un type d'attaque, DGT CRIT d'ultime). Elle s'ajoute aux bonus de DGT.",
-   "sim": "encCoup : bonusElem (texte de l'étage lu par bonusElementaire) + bonusType + cdUlt s'ajoutent à la somme des bonus de DGT. Turbulence mémorielle, Tempête purificatrice, Ferveur, bénédictions d'Ombre et du Roi : fonctions dédiées.",
-   "statut": "approche",
-   "source": "données du jeu 4.7 (ExcelOutput, dépôt tbgd)",
-   "note": "Bénédictions lues par expressions régulières dans le texte : une formulation nouvelle n'est pas reconnue. Le meilleur choix est pris automatiquement."
+   "sim": "Bénédictions du Chaos, de la Fiction pure (saisons 2027 et 2028), de l'Ombre et du Roi : chacune agit dans la catégorie que donne sa capacité (bonus de DGT, DGT CRIT, PÉN, DGT subis…).",
+   "statut": "exact",
+   "source": "BattleEventAbility_2.json, FantasticStoryHard_Ability_6 / 7.json, StrongChallengeEX_Environment_Ability.json, BattleEventAbility_ChallengePeakBattle.json"
   },
   {
    "cle": "pc",
@@ -199,21 +190,19 @@
    "cle": "pc-choix",
    "groupe": "Cycles et modes",
    "titre": "Qui dépense un point de compétence",
-   "jeu": "En combat auto, l'ordre d'usage n'est pas fixe. Règle non documentée.",
-   "sim": "peutPC(reserve) : un DPS prend le point dès qu'il y en a ; un soutien ne le prend que s'il en reste assez pour les DPS jusqu'à son prochain tour.",
-   "statut": "approche",
-   "source": "code (battle.js peutPC)",
-   "note": "Politique du simulateur, pas une règle du jeu. Valeur du jeu non trouvée."
+   "jeu": "L'IA de chaque personnage note sa compétence et son ATQ normale, et joue la mieux notée. Les étiquettes AlwaysNeedBP et AdvancedBPReserve, et l'état de l'équipe, changent la réserve de points.",
+   "sim": "Identique, personnage par personnage.",
+   "statut": "exact",
+   "source": "Config/ConfigAI (poids et conditions) et GameCoreConstValue.json"
   },
   {
    "cle": "technique",
    "groupe": "Cycles et modes",
    "titre": "Technique avant le combat",
-   "jeu": "Une technique coûte 1 point de technique. Maximum 5. Elle s'applique avant le premier tour (DGT, bouclier, effets de début de combat).",
-   "sim": "choisirTechniques : budget 5 (+3 avec Phaénon ou Himeko Nova), techniques non cumulables par groupe. Effets appliqués au début du combat et au début de chaque vague (techVagues).",
-   "statut": "approche",
-   "source": "https://www.prydwen.gg/star-rail/guides/combat-and-exploration ; https://www.icy-veins.com/honkai-star-rail/combat-basics",
-   "note": "Prydwen dit départ 3 points ; Icy-Veins dit maximum 5. Le code suppose 5 disponibles."
+   "jeu": "5 points de technique au plus ; chaque technique en coûte 1 et s'applique avant le premier tour.",
+   "sim": "Budget de 5 points (+3 avec Phaénon ou Himeko • Nova), toutes les techniques possibles, un seul champ à la fois, comme le joueur.",
+   "statut": "exact",
+   "source": "ConstValue Maze_MP_Init = 5 ; Config/ConfigAdventureAbility/LocalPlayer"
   },
   {
    "cle": "energie-max",
@@ -228,11 +217,10 @@
    "groupe": "Énergie",
    "cle": "energie-depart",
    "titre": "Énergie : début du combat",
-   "jeu": "« Avant chaque combat, les PV, les PC et l'énergie sont ramenés à une valeur fixée » (texte du jeu). Les fichiers ne donnent pas la valeur.",
-   "sim": "50 % de l'énergie maximale dans les quatre modes, plus les traces et cônes qui en donnent au début.",
-   "statut": "approche",
-   "note": "50 % vu sur la vidéo du joueur en Fiction pure (jauges de Tribbie, Luocha et du Pionnier à moitié). Pas encore vu en vidéo dans la Mémoire du chaos, l'Ombre et l'Arbitrage.",
-   "source": "TextMap du jeu ; vidéo du joueur du 2026-12-23",
+   "jeu": "« Avant chaque combat, les PV, les PC et l'énergie sont ramenés à une valeur fixée » (texte du jeu). Le serveur fixe la valeur : elle n'est dans aucun fichier.",
+   "sim": "50 % de l'énergie maximale dans les quatre modes, plus les traces et cônes. Observé sur la vidéo du joueur en Fiction pure ; supposé identique en Mémoire du chaos, en Ombre et en Arbitrage : une image prise avant un combat suffirait à le confirmer.",
+   "statut": "info",
+   "source": "Texte du jeu ; vidéo du joueur du 2026-12-23",
    "maj": "2026-12-25"
   },
   {
@@ -366,11 +354,10 @@
    "cle": "plafonds",
    "groupe": "Dégâts",
    "titre": "Plafonds",
-   "jeu": "CRIT max 100 % (plafond de la chance). RÉS bornée à −100 % / 90 %. DÉF ≥ 0. Efficacité de Rupture plafonnée à 300 %.",
-   "sim": "cr = min(cr, 1) ; RÉS et DÉF bornées. Pas de plafond de 300 % sur l'efficacité de Rupture (brkEff).",
-   "statut": "approche",
-   "source": "https://prydwen.gg/star-rail/guides/damage-formula ; https://honkai-star-rail.fandom.com/wiki/Toughness",
-   "note": "Plafond d'efficacité de Rupture absent. Impact faible."
+   "jeu": "Chance de CRIT 100 % ; RÉS de −100 % à 90 % ; DÉF au moins 0 ; DGT subis +250 % (total 350 %) ; efficacité de Rupture 300 % ; réduction de DGT 99 %.",
+   "sim": "Tous appliqués.",
+   "statut": "exact",
+   "source": "GameCoreConstValue.json (DamageTakenRatioMax 3,5 ; AllDamageReduceMax 0,99 ; OverallResistanceMin −1) ; wiki [Toughness](https://honkai-star-rail.fandom.com/wiki/Toughness)"
   },
   {
    "cle": "dot",
@@ -385,21 +372,19 @@
    "cle": "additionnel",
    "groupe": "Dégâts",
    "titre": "DGT additionnels",
-   "jeu": "Calculés comme un coup à part avec la formule normale, de l'élément et du type de la source.",
-   "sim": "Chaque DGT additionnel est un appel hit() séparé (zone de Tribbie, concerto de Robin…), avec son propre jet de CRIT.",
-   "statut": "approche",
-   "source": "https://honkai-star-rail.fandom.com/wiki/Damage",
-   "note": "Règle de CRIT des DGT additionnels non trouvée."
+   "jeu": "Un coup à part, avec la formule normale. Il peut être critique : seuls les DoT et les DGT de rupture ne le peuvent pas.",
+   "sim": "Appel hit() séparé, avec son propre CRIT.",
+   "statut": "exact",
+   "source": "GameCoreConstValue.json, AttackTypeForbidCriticalList = DOT, ElementDamage"
   },
   {
    "cle": "reels",
    "groupe": "Dégâts",
    "titre": "DGT réels",
    "jeu": "Ignorent DÉF, RÉS, vulnérabilité. Pas de CRIT.",
-   "sim": "Le soutien de Mem (28 % des DGT) est un multiplicateur tru sur les DGT déjà calculés. Autres DGT réels : kits au cas par cas (lose / blesser sans formule).",
-   "statut": "approche",
-   "source": "texte des kits",
-   "note": "Pas de moteur commun pour les DGT réels."
+   "sim": "Montant fixe retiré aux PV (blesser), sans DÉF, RÉS, vulnérabilité ni CRIT. Les parts « X % des DGT en DGT réels » (Mem, Cyrène) multiplient les DGT déjà calculés.",
+   "statut": "exact",
+   "source": "AttackType TrueDamage, FinalFormulaType ByBaseDamage"
   },
   {
    "cle": "rupture-formule",
@@ -507,10 +492,18 @@
    "groupe": "Dégâts",
    "titre": "Robustesse retirée",
    "jeu": "Valeur par capacité (StanceDamageDisplay : 10 / 20 / 30). Multipliée par l'efficacité de Rupture (plafond 300 %). Les capacités qui ignorent la faiblesse retirent souvent moins (50 %, 55 %).",
-   "sim": "tg × brkEff, avec brkEff = 1 + bonus (Ruan Mei, Gallagher E6, Dahlia, Rappa, Félicité). Ignorance de faiblesse : ignore_weak, la valeur tg vient du kit.",
-   "statut": "approche",
-   "source": "https://honkai-star-rail.fandom.com/wiki/Toughness ; données du jeu 4.7 (ExcelOutput, dépôt tbgd)",
-   "note": "Pas de plafond 300 %. La réduction à 50 % pour l'ignorance de faiblesse est laissée aux kits."
+   "sim": "Robustesse du coup × efficacité de Rupture (300 % au plus). Chaque capacité qui ignore la Faiblesse retire la part que donne son fichier.",
+   "statut": "exact",
+   "source": "StanceValue des capacités (valeur affichée × 3) ; wiki [Toughness](https://honkai-star-rail.fandom.com/wiki/Toughness)"
+  },
+  {
+   "cle": "barres-multiples",
+   "groupe": "Dégâts",
+   "titre": "Barres de robustesse multiples",
+   "jeu": "Un ennemi à plusieurs barres n'entre en Rupture qu'à la dernière. Vider une barre inflige quand même les DGT de rupture.",
+   "sim": "Identique (barresRob).",
+   "statut": "exact",
+   "source": "MonsterTemplateConfig StanceCount ; GlobalTaskListTemplate StanceCountDown_*"
   },
   {
    "cle": "super-rupture",
@@ -526,10 +519,9 @@
    "groupe": "Effets",
    "titre": "Chance d'application d'un effet",
    "jeu": "Chance réelle = chance de base × (1 + chance d'application) × (1 − RÉS aux effets) × (1 − RÉS à l'effet précis ou au contrôle).",
-   "sim": "appliqueSi : rand < min(1, base × (1 + ehr) × (1 − resEff)). Pas de RÉS au contrôle ni par effet côté ennemi (resControle extrait mais non utilisé). Contre les alliés (malusAllie) : base × (1 − resEff) × (1 − resCtrl) × (1 − resDot).",
-   "statut": "approche",
-   "source": "https://teletype.in/@hsr_academy/effect_hit_rate ; https://honkai-star-rail.fandom.com/wiki/Effect_RES",
-   "note": "RÉS ennemie aux effets = base du monstre + niveau (données). Les RÉS par type de malus (ex. Gel, Brûlure) des ennemis sont ignorées."
+   "sim": "Même formule, RÉS propre à l'état comprise, pour les ennemis (passeEtat) comme pour les alliés.",
+   "statut": "exact",
+   "source": "MonsterConfig (DebuffResist) ; wiki « Effect Hit Rate »"
   },
   {
    "cle": "effet-resennemi",
@@ -554,31 +546,28 @@
    "cle": "rupture-effets-chance",
    "groupe": "Effets",
    "titre": "Effets de Rupture : chance",
-   "jeu": "Les effets de Rupture s'appliquent à la Rupture (sauf immunité de l'ennemi). Chance de base propre non trouvée.",
-   "sim": "Toujours appliqués, sans jet.",
-   "statut": "approche",
-   "source": "https://www.prydwen.gg/star-rail/guides/elements",
-   "note": "Immunités de certains ennemis non modélisées."
+   "jeu": "150 % de chances de base, soumises à la RÉS aux effets et à la RÉS propre à l'état.",
+   "sim": "Identique (etatRupturePose).",
+   "statut": "exact",
+   "source": "Modèles communs de Rupture du jeu (Chance 1,5) ; wiki « Weakness Break »"
   },
   {
    "cle": "dissipation",
    "groupe": "Effets",
    "titre": "Dissipation",
-   "jeu": "Dissiper retire des effets (malus d'un allié, ou buffs d'un ennemi) au choix du jeu ; certains effets sont indissipables.",
-   "sim": "dissiper(u, n) : retire jusqu'à n malus dissipables d'un allié, en commençant par le plus récent. Buffs d'ennemis : non dissipés (pas de logique générale).",
-   "statut": "approche",
-   "source": "https://honkai-star-rail.fandom.com/wiki/Status_Effect",
-   "note": "Ordre de retrait du jeu non trouvé."
+   "jeu": "Dissiper retire d'abord les effets posés en dernier ; un effet sans l'attribut « dissipable » reste.",
+   "sim": "Identique pour les malus des alliés (retirerMalus) et les bonus des ennemis (dissiperBonus).",
+   "statut": "exact",
+   "source": "DispelStatus Order = LastAdded ; StatusConfig.CanDispel"
   },
   {
    "cle": "bouclier",
    "groupe": "Effets",
    "titre": "Boucliers",
-   "jeu": "Un bouclier absorbe les DGT avant les PV. Valeur propre au kit. Règle de cumul : le bouclier le plus fort reste (non confirmé par source).",
-   "sim": "lose() : le bouclier absorbe d'abord. Pose : le plus souvent Math.max(ancien, nouveau). Cumul avec plafond pour Aventurine et Dan Heng Permansor Terrae (min(plafond, ancien + nouveau)).",
-   "statut": "approche",
-   "source": "code ; texte des kits",
-   "note": "Règle de cumul du jeu non trouvée dans les sources ; reste au texte de chaque kit."
+   "jeu": "Les boucliers de sources différentes coexistent : chacun absorbe le coup en même temps, et seul le plus fort protège. Un bouclier plus faible peut casser en arrière-plan. Une même source remplace ou cumule selon son texte.",
+   "sim": "Identique (boucPose, boucCoup), avec une durée par source.",
+   "statut": "exact",
+   "source": "Wiki [Shield](https://honkai-star-rail.fandom.com/wiki/Shield)"
   },
   {
    "cle": "soins",
@@ -612,10 +601,9 @@
    "groupe": "Effets",
    "titre": "Ciblage ennemi",
    "jeu": "Attaque unique : une cible tirée selon l'aggro. Diffusion : la cible et ses voisins. Attaque de zone : tous.",
-   "sim": "attaqueEnnemie : « tous » / « diffusion » (cible ±1, 50 % ou param 2) / « aleatoire » (n coups au hasard, sans aggro) / unique (aggro).",
-   "statut": "approche",
-   "source": "données du jeu 4.7 (ExcelOutput, dépôt tbgd)",
-   "note": "Cibles aléatoires tirées à égalité (sans aggro) : hypothèse."
+   "sim": "Attaque unique et diffusion : cible tirée selon l'aggro. Rebonds : tirage égal entre les cibles (Retarget ByRandom). Zone : tous. Les cibles imposées par l'IA (marque, provocation, PV les plus bas) sont reprises.",
+   "statut": "exact",
+   "source": "Capacités et IA des monstres"
   },
   {
    "cle": "niveau",
@@ -657,11 +645,10 @@
    "cle": "sequence-ia",
    "groupe": "Ennemis",
    "titre": "Séquence d'attaques des ennemis",
-   "jeu": "Chaque ennemi suit une séquence (AISkillSequence) en boucle.",
-   "sim": "iaEnnemi : e.d.sequence en boucle (iSeq), en sautant les capacités sans DGT. IA nommées pour les boss d'Arbitrage.",
-   "statut": "approche",
-   "source": "données du jeu 4.7 (ExcelOutput, dépôt tbgd)",
-   "note": "Conditions d'IA du jeu (PV, cibles, états) non toutes reprises."
+   "jeu": "Chaque ennemi suit la liste de décisions de son fichier d'IA, avec ses conditions (phase, PV, états, temps de recharge).",
+   "sim": "ia.json reprend ces fichiers ; les états qu'ils lisent (AIFlag…) sont tenus à jour par les capacités.",
+   "statut": "exact",
+   "source": "Config/ConfigAI/Monster_*"
   },
   {
    "cle": "phases",
@@ -694,11 +681,10 @@
    "cle": "corruption",
    "groupe": "Ennemis",
    "titre": "Corruption (Corrosion de la Voracité)",
-   "jeu": "Règle de l'Arbitrage / Fiction pure : l'ennemi revient avec des PV max ajustés ; DGT retirent PV ×2 et PV max.",
-   "sim": "Rencontre.mort et blesser : etatVorace, PV ×2 perdus, PV max −DGT (×2 Allégresse), résurrections selon le niveau.",
-   "statut": "approche",
-   "source": "données du jeu 4.7 (ExcelOutput, dépôt tbgd)",
-   "note": "Valeurs lues de data/modes/corruption.json ; non revérifiées ici."
+   "jeu": "Au coup fatal, l'ennemi corrompu revient avec des PV max ajustés ; les DGT retirent alors le double aux PV et rabaissent les PV max. Sous le seuil, il ne revient plus. Les ennemis touchés sont listés étape par étape, invocations comprises.",
+   "sim": "Identique, niveaux 1 à 4.",
+   "statut": "exact",
+   "source": "StageMonsterInvasionParam.json, StageInvasionConfig.json, GlobalModifier_Common_Gluttony"
   },
   {
    "cle": "rang-elite",
@@ -713,11 +699,19 @@
    "cle": "cible-principale",
    "groupe": "Ennemis",
    "titre": "Cible principale et voisins",
-   "jeu": "Le joueur choisit la cible. En combat auto, la cible vient du jeu.",
-   "sim": "choisirCible : élite d'abord, puis le plus de PV, gardée tant qu'elle vit. L / R = voisins à gauche et à droite.",
-   "statut": "approche",
-   "source": "code (Rencontre.choisirCible)",
-   "note": "Politique du simulateur ; le jeu auto vise surtout la première ou la plus proche."
+   "jeu": "En auto, chaque personnage note les ennemis (Faiblesse, Rupture, PV, voisins) avec ses propres poids et vise le mieux noté.",
+   "sim": "Identique (cibleAuto, poids de ia.json « _cibles »).",
+   "statut": "exact",
+   "source": "Config/ConfigAI (poids et conditions) et GameCoreConstValue.json"
+  },
+  {
+   "cle": "cible-bonus",
+   "groupe": "Ennemis",
+   "titre": "Allié choisi pour un bonus en auto",
+   "jeu": "L'auto-combat donne un bonus individuel au porteur de l'étiquette DamageCarry le mieux noté, pas forcément au plus fort.",
+   "sim": "Identique : étiquettes lues personnage par personnage.",
+   "statut": "exact",
+   "source": "AvatarConfig / ConfigAI, étiquettes DamageCarry"
   }
  ]
 }

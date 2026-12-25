@@ -41,8 +41,8 @@
    "jeu": "« Protection de la cité » (PassiveSkillInitiate, phase 1, recharge 1, délai initial 1) — Réduit les DGT que cette unité subit lorsqu'elle bénéficie d'un certain nombre de cumuls d'Armure de guerre. Perd 1 cumul d'Armure de guerre lorsque cette unité est attaquée. L'Armure de guerre est détruite lorsque les cumuls tombent à 0, ce qui inflige des DGT imaginaires massifs à cette unité et retarde son action. La cible qui a détruit l'Armure de guerre régénère de l'énergie. Après la destruction de l'Armure de guerre, cette unité subit également des DGT imaginaires mineurs supplémentaires lorsqu'elle est attaquée. Armure de guerre est restaurée au nombre de cumuls maximum à la fin du tour de cette unité. Paramètres du jeu : [3, 0.3, 0.1, 0.1, 0.06, 0.3].",
    "sim": "Armure de guerre simulée (MMonster_Heaven_StoneShieldController, paramètres du jeu).",
    "statut": "exact",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer.",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   }
  ],
  "genere": true

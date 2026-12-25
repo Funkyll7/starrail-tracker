@@ -39,9 +39,8 @@
       "groupe": "Compétences",
       "titre": "Compétence — Lueur de la restauration",
       "jeu": "+15 Banger absolu. Soigne tous les alliés de 12 % de la DÉF + 240 et le plus blessé du même montant en plus. Énergie +30.",
-      "sim": "Utilisée si un allié a < 60 % PV ou si Banger < 30 (et un PC dispo) : −1 PC, +15 Banger, soin (DÉF × 0,12 + 240) × (1 + soins + 0,2 × Allégresse) à tous et au plus blessé, énergie +30.",
-      "statut": "approche",
-      "note": "Le choix « compétence ou ATQ normale » est une heuristique du simulateur (blessé ou Banger < 30).",
+      "sim": "KITS.perle, auto-combat du jeu : compétence si un allié est à 50 % de PV ou moins, ou si le Banger est à 10 % du maximum ou moins ; sinon ATQ normale. −1 PC, +15 Banger, soin (DÉF × 0,12 + 240) à tous et une seconde fois au plus blessé, énergie +30, 1 malus dissipé par allié (A4).",
+      "statut": "exact",
       "source": "AvatarSkillConfig 150302",
       "params": [
         {
@@ -123,9 +122,8 @@
       "groupe": "Compétences",
       "titre": "Ultime — Miroir des nuances de l'âme",
       "jeu": "+20 Banger. Apprentissage profond (3 charges) sur un allié (Canon esthétique). Avec 1 / 2 / 3+ persos de l'Allégresse, avance l'action du Canon de 10 / 15 / 30 %. Avec 4+ : tour supplémentaire du Canon avec +30 Banger et +60 Panache temporaires. Le Canon a 60 % de comidégâts sur l'ATQ renforcée.",
-      "sim": "perleUlt : Banger +20, deep = 3, Canon = allié de l'Allégresse à l'ATQ la plus haute (sinon cible de Dimanche), avance 10 / 15 / 30 %, E2 : avance aussi les autres persos de l'Allégresse ; 4+ persos : tourSup(Canon) avec Banger +30 et Panache +60 (×2 à E2), retirés après.",
-      "statut": "approche",
-      "note": "Ascension (Facettes) : le jeu conserve 20 % du Banger et du Panache à la fin du tour supplémentaire ; le simulateur ne conserve que 20 % du Panache (le Banger du Canon n'est pas retiré).",
+      "sim": "perleUlt : Banger +20, 3 charges. Canon choisi avec la note du jeu (perleCanon : +500 pour l'Allégresse, plus l'étiquette DamageCarry). Avance 10 / 15 / 30 % (E2 : aussi les autres persos de l'Allégresse). 4+ persos : tour supplémentaire avec +30 Banger et +60 Panache (×2 à l'E2), retirés à la fin, sauf 20 % de chacun en Ascension.",
+      "statut": "exact",
       "source": "AvatarSkillConfig 150303",
       "params": [
         {
@@ -272,9 +270,8 @@
       "groupe": "Traces",
       "titre": "A4 — Latitude sensorielle",
       "jeu": "Sous Banger : RÉS aux effets des alliés +50 %. +5 Banger au début du tour d'un allié (50 max par tour de Perle). ATQ renforcée / compétence : dissipe 1 malus de tous les alliés.",
-      "sim": "debutTour : Banger +5 (cbTour max 50) pour chaque allié autre que Perle.",
-      "statut": "approche",
-      "note": "RÉS aux effets +50 % et dissipation non modélisés (sans effet dans les modes simulés).",
+      "sim": "battle.js debutTour : +5 Banger au début du tour de chaque allié, Perle comprise, 50 au plus entre deux tours de Perle. RÉS aux effets +50 % tant que Perle a du Banger. Compétence et ATQ renforcée dissipent 1 malus de chaque allié.",
+      "statut": "exact",
       "source": "texte du jeu",
       "params": [
         {
@@ -316,9 +313,8 @@
       "groupe": "Eidolons",
       "titre": "E1 — Perle cachée dans une mer sans encre",
       "jeu": "Avec 2 / 3 / 4+ persos de l'Allégresse : Allégresse de tous +10 / 20 / 60 %. Coup fatal : l'allié survit et récupère 50 % de ses PV max (2 fois par combat).",
-      "sim": "allegresse() : +[0 ; 0 ; 0,1 ; 0,2 ; 0,6]. La survie au coup fatal n'est pas modélisée.",
-      "statut": "approche",
-      "note": "Absent : survie au coup fatal (2 par combat). Sans effet sur les modes sans chute d'allié.",
+      "sim": "allegresse() : +10 / 20 / 60 % avec 2 / 3 / 4+ persos de l'Allégresse. Coup fatal annulé : l'allié revient à 50 % de ses PV max, 2 fois par combat.",
+      "statut": "exact",
       "source": "texte du jeu",
       "params": [
         {

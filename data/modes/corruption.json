@@ -1,7 +1,7 @@
 {
- "_note": "Niveaux de corruption (Corrosion de la Voracité) par niveau de mode, relevés sur les captures du joueur (2026-12-02) et les guides (hsrtierlist.net 4.7 : Cavalier II et Échec et mat niv. 4 ; timesaver.gg : Fiction pure nœud 3 niv. 3, un Agent K-N1 / Comédiologue sur deux). Relu dans le jeu 4.7 (2026-12-15) : ExcelOutput/StageInvasionConfig.json donne, par étape (StageID = EventIDList des tables Challenge*), le niveau (InvasionID) et la liste des monstres corrompus (ID de monstre ; liste de drapeaux 1/0 = quelles occurrences du même monstre, vide = toutes) ; les niveaux ci-dessous en découlent. Les ennemis invoqués ne sont jamais corrompus dans le simulateur.",
+ "_note": "Corrosion de la Voracité par étape : ExcelOutput/StageInvasionConfig.json (StageID = EventIDList des tables Challenge*). niveau = InvasionID ; ids = monstres corrompus, avec la liste des occurrences touchées (1 / 0, vide = toutes), invocations comprises ; moitie = moitié de l'étage concernée. Règles par niveau : StageMonsterInvasionParam.json.",
  "regles": {
-  "source": "Wiki HSR « Voracity Corrosion » : au premier coup fatal, l'ennemi revient avec des PV max ajustés (niveau 1 : 20 % des PV d'origine ; 2 : 40 % / boss 72 % ; 4 : 120 % / boss 180 %) ; dans cet état, les DGT retirent 200 % de leur valeur aux PV et réduisent les PV max de 50 % de cette perte ; sous le seuil, plus de résurrection ; niveaux 3 et 4 : résurrections répétées tant que le seuil n'est pas atteint. Seuils : 60 % (niv. 1-2, wiki), 30 % (niv. 3) et 40 % (niv. 4) (« Voracity HP », guides 4.6 / 4.7). Niveau 3 (PV) : valeur interpolée, absente du wiki. DGT d'Allégresse : réduction des PV max doublée (hypothèse : « effet de suppression encore plus important », sans chiffre).",
+  "source": "ExcelOutput/StageMonsterInvasionParam.json (niveaux 1 à 4) et GlobalModifier_Common_Gluttony ; seuil = 1 − 1er paramètre. Recoupé avec le wiki « Voracity Corrosion ».",
   "niveaux": {
    "1": {
     "pv": 0.2,
@@ -36,19 +36,60 @@
   "conversion": "Relu dans GlobalModifier_Common_Gluttony (expressions décodées) : ParamList = [part de PV max à supprimer, PV au retour, conversion des DGT en Engouffrement, conversion des comidégâts, PV au retour (boss)]. Un coup de D sur H PV retire D + min(D × r, H × r / (1 + r)) et supprime ce second terme des PV max ; r = 1, comidégâts 1 (niv. 1-2) ou 3 (niv. 3-4). Le 4e paramètre était lu à tort comme un nombre maximal de retours."
  },
  "chaos": {
+  "1035": {
+   "11": {
+    "niveau": 2,
+    "noms": [
+     "Mnémesprit d'ichor : Serpentes volans"
+    ],
+    "ids": {
+     "4063010": []
+    },
+    "source": "StageInvasionConfig 30125112",
+    "moitie": 2
+   },
+   "12": {
+    "niveau": 3,
+    "noms": [
+     "@SparxmaniaOfficiel",
+     "Glace tombée du ciel"
+    ],
+    "ids": {
+     "5014010": [],
+     "8003010": []
+    },
+    "source": "StageInvasionConfig 30125121",
+    "moitie": 1
+   }
+  },
   "1036": {
    "11": {
     "niveau": 2,
     "noms": [
      "Aiguillon cinglant de l'Essaim"
-    ]
+    ],
+    "ids": {
+     "802401106": []
+    },
+    "source": "StageInvasionConfig 30126112",
+    "moitie": 2
    },
    "99": {
     "niveau": 3,
     "noms": [
      "Mnémesprit d'ichor : Juge de l'Oubli",
+     "Mnémesprit d'ichor : Phasianus",
      "Mnémesprit d'ichor : Serpentes volans"
-    ]
+    ],
+    "ids": {
+     "4064010": [],
+     "4062010": [
+      1,
+      0
+     ],
+     "4063010": []
+    },
+    "source": "StageInvasionConfig 30126123"
    }
   },
   "1037": {
@@ -57,17 +98,159 @@
     "noms": [
      "Lieutenant de la crinière d'argent",
      "Voleur de flammes de la lame des ténèbres"
-    ]
+    ],
+    "ids": {
+     "1003010": [],
+     "4034010": []
+    },
+    "source": "StageInvasionConfig 30127112",
+    "moitie": 2
    },
    "99": {
     "niveau": 3,
     "noms": [
-     "Roi Pom-Pom en alliage"
-    ]
+     "Roi Pom-Pom en alliage",
+     "« Pommy en alliage »"
+    ],
+    "ids": {
+     "5014020": [],
+     "5012120": [
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    "source": "StageInvasionConfig 30127123"
+   }
+  },
+  "1038": {
+   "12": {
+    "niveau": 3,
+    "noms": [
+     "Escadron Aurora : Braziécarlate",
+     "Béatitude suprême inversée : Archilotus malfaisant"
+    ],
+    "ids": {
+     "5013050": [],
+     "5024010": []
+    },
+    "source": "StageInvasionConfig 30128122",
+    "moitie": 2
    }
   }
  },
  "fiction": {
+  "2026": {
+   "3": {
+    "niveau": 2,
+    "noms": [
+     "Loup-soldat Dévore-lune",
+     "Gardienne spectrale",
+     "Distorseur des Rangers du néant"
+    ],
+    "ids": {
+     "2032020": [
+      1,
+      0,
+      0
+     ],
+     "2002030": [
+      1,
+      0
+     ],
+     "8012020": [
+      1,
+      0,
+      0
+     ]
+    },
+    "source": "StageInvasionConfig 30324032",
+    "moitie": 2
+   },
+   "4": {
+    "niveau": 2,
+    "noms": [
+     "Brigade des magical girls",
+     "Mnémesprit d'ichor : Canis lupus",
+     "Poisson-dragon illuminé"
+    ],
+    "ids": {
+     "5012100": [
+      1,
+      0,
+      0
+     ],
+     "4062020": [
+      1,
+      0
+     ],
+     "2012010": [
+      1,
+      0,
+      1,
+      0,
+      0
+     ]
+    },
+    "source": "StageInvasionConfig 30324042",
+    "moitie": 2
+   }
+  },
+  "2027": {
+   "3": {
+    "niveau": 2,
+    "noms": [
+     "« Présent ivre de la fête »",
+     "Canonnier de la crinière d'argent",
+     "Gardienne spectrale"
+    ],
+    "ids": {
+     "300305007": [],
+     "1002030": [
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "2002030": [
+      1,
+      0,
+      1,
+      0
+     ]
+    },
+    "source": "StageInvasionConfig 30325032",
+    "moitie": 2
+   },
+   "4": {
+    "niveau": 3,
+    "noms": [
+     "Limogorille de la Troupe Chocmar",
+     "« Pommy en alliage »",
+     "Loup-soldat Griffe-obscure"
+    ],
+    "ids": {
+     "300302007": [],
+     "5012120": [
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "2032010": [
+      1,
+      0,
+      1,
+      0
+     ]
+    },
+    "source": "StageInvasionConfig 30325042",
+    "moitie": 2
+   }
+  },
   "2028": {
    "3": {
     "niveau": 2,
@@ -75,29 +258,125 @@
      "Agent de sécurité",
      "Loup-soldat Griffe-obscure"
     ],
-    "instances": [
-     1,
-     0,
-     0
-    ],
-    "source": "StageInvasionConfig 30326032 (étage III, 2e moitié) : InvasionID 2 ; 8032020 [1,0,0], 2032010 [1,0,0]"
+    "ids": {
+     "8032020": [
+      1,
+      0,
+      0
+     ],
+     "2032010": [
+      1,
+      0,
+      0
+     ]
+    },
+    "source": "StageInvasionConfig 30326032",
+    "moitie": 2
    },
    "99": {
     "niveau": 3,
     "noms": [
+     "Comédiologue",
+     "Agent K-N1"
+    ],
+    "ids": {
+     "8012040": [
+      1,
+      0
+     ],
+     "5012020": [
+      1,
+      0
+     ]
+    },
+    "source": "StageInvasionConfig 30326043"
+   }
+  },
+  "2029": {
+   "99": {
+    "niveau": 3,
+    "noms": [
+     "Germe de la bête déchaînée",
      "Agent K-N1",
-     "Comédiologue"
+     "Magicoïde"
     ],
-    "instances": [
-     1,
-     0
-    ],
-    "source": "StageInvasionConfig 30326043 (nœud supplémentaire) : InvasionID 3 ; 8012040 Comédiologue [1,0], 5012020 Agent K-N1 [1,0] : une occurrence sur deux de chaque"
+    "ids": {
+     "5032010": [
+      0,
+      1
+     ],
+     "5012020": [
+      0,
+      1,
+      0
+     ],
+     "5012010": [
+      0,
+      1
+     ]
+    },
+    "source": "StageInvasionConfig 30327043"
    }
   }
  },
  "ombre": {
-  "3023": {
+  "3020": {
+   "3": {
+    "niveau": 2,
+    "noms": [
+     "Balistaire des Disciples du Sanctus Medicus",
+     "Demoiselle immortelle"
+    ],
+    "ids": {
+     "202206017": [],
+     "202303203": []
+    },
+    "source": "StageInvasionConfig 420503",
+    "moitie": 1
+   },
+   "4": {
+    "niveau": 2,
+    "noms": [
+     "Balistaire des Disciples du Sanctus Medicus",
+     "Demoiselle immortelle"
+    ],
+    "ids": {
+     "202206018": [],
+     "202303204": []
+    },
+    "source": "StageInvasionConfig 420504",
+    "moitie": 1
+   }
+  },
+  "3021": {
+   "3": {
+    "niveau": 2,
+    "noms": [
+     "Brasier tombé du ciel",
+     "Brasérosaure de la Troupe Chocmar"
+    ],
+    "ids": {
+     "800302201": [],
+     "300301401": []
+    },
+    "source": "StageInvasionConfig 420533",
+    "moitie": 1
+   },
+   "4": {
+    "niveau": 3,
+    "noms": [
+     "Brasier tombé du ciel",
+     "Brasérosaure de la Troupe Chocmar"
+    ],
+    "ids": {
+     "800302201": [],
+     "300301401": []
+    },
+    "source": "StageInvasionConfig 420534",
+    "moitie": 1
+   }
+  },
+  "3022": {
    "3": {
     "niveau": 2,
     "noms": [
@@ -105,7 +384,16 @@
      "Escadron Aurora : Cobaltitude",
      "Escadron Aurora : Anthracendre"
     ],
-    "source": "StageInvasionConfig 420563 (Ombre 3022 / 3023, difficulté 3) : InvasionID 2 ; 5013052, 5013042, 5013072 [0,1]. Le Conducteur martyr n'est pas corrompu ; l'Escadron Aurora est invoqué (non simulé)."
+    "ids": {
+     "5013052": [],
+     "5013042": [],
+     "5013072": [
+      0,
+      1
+     ]
+    },
+    "source": "StageInvasionConfig 420563",
+    "moitie": 1
    },
    "4": {
     "niveau": 3,
@@ -114,11 +402,99 @@
      "Escadron Aurora : Cobaltitude",
      "Escadron Aurora : Anthracendre"
     ],
-    "source": "StageInvasionConfig 420564 (difficulté 4) : InvasionID 3 ; 5013052 [1,0], 5013042, 5013072 [0,1]. Idem : le Conducteur n'est pas corrompu."
+    "ids": {
+     "5013052": [
+      1,
+      0
+     ],
+     "5013042": [],
+     "5013072": [
+      0,
+      1
+     ]
+    },
+    "source": "StageInvasionConfig 420564",
+    "moitie": 1
+   }
+  },
+  "3023": {
+   "99": {
+    "niveau": 3,
+    "noms": [
+     "Super idole : Sous les projecteurs",
+     "Lectueuse",
+     "Rockeur rebelle"
+    ],
+    "ids": {
+     "501401404": [],
+     "501203107": [
+      0,
+      1
+     ],
+     "501301003": [
+      1,
+      0,
+      0,
+      0
+     ]
+    },
+    "source": "StageInvasionConfig 420614"
+   }
+  },
+  "3024": {
+   "99": {
+    "niveau": 3,
+    "noms": [
+     "Super idole : Sous les projecteurs",
+     "Lectueuse",
+     "Rockeur rebelle"
+    ],
+    "ids": {
+     "501401404": [],
+     "501203107": [
+      0,
+      1
+     ],
+     "501301003": [
+      1,
+      0,
+      0,
+      0
+     ]
+    },
+    "source": "StageInvasionConfig 420614"
    }
   }
  },
  "arbitrage": {
+  "9": {
+   "Cavalier (II)": {
+    "niveau": 2,
+    "noms": [
+     "Rockeur rebelle",
+     "@SparxmaniaOfficiel"
+    ],
+    "ids": {
+     "5013010": [],
+     "5014010": []
+    },
+    "source": "StageInvasionConfig 30509012"
+   }
+  },
+  "10": {
+   "Cavalier (I)": {
+    "niveau": 3,
+    "noms": [
+     "Roi Pom-Pom en alliage",
+     "Escadron Aurora : Cobaltitude"
+    ],
+    "ids": {
+     "5014020": [],
+     "5013040": []
+    },
+    "source": "StageInvasionConfig 30510011"
+   }
+  },
   "11": {
    "Cavalier (II)": {
     "niveau": 4,
@@ -126,39 +502,76 @@
      "Murata Graphia, Architecte de l'œuvre",
      "Rejeton du théophage"
     ],
-    "source": "StageInvasionConfig 30511012 : InvasionID 4 ; 5014030 Murata, 5023020 et 502302001 Rejeton du théophage ; l'autre ennemi de la vague 1 n'est pas corrompu"
+    "ids": {
+     "5014030": [],
+     "5023020": [],
+     "502302001": [
+      0,
+      0,
+      1
+     ]
+    },
+    "source": "StageInvasionConfig 30511012"
    },
    "Échec et mat": {
     "niveau": 4,
     "noms": [
      "Asat Pramad, Seigneur du Samvartasthâyi",
-     "Asat Pramad, Seigneur du Samvartasthâyi (Décadence)",
-     "Comédiologue"
+     "Comédiologue",
+     "801505001"
     ],
-    "instances": {
-     "Comédiologue": [
+    "ids": {
+     "801503006": [],
+     "801204002": [
       0,
       1,
       0
-     ]
+     ],
+     "801505001": []
     },
-    "source": "StageInvasionConfig 30511021 : InvasionID 4 ; 801503006 Asat, 801505001 Asat (Décadence), 801204002 Comédiologue [0,1,0]"
+    "source": "StageInvasionConfig 30511021"
    },
    "Échec et mat : Désespérance": {
     "niveau": 4,
     "noms": [
      "Asat Pramad, Seigneur du Samvartasthâyi",
-     "Asat Pramad, Seigneur du Samvartasthâyi (Décadence)",
-     "Comédiologue"
+     "Comédiologue",
+     "801505001"
     ],
-    "instances": {
-     "Comédiologue": [
+    "ids": {
+     "801503006": [],
+     "801204002": [
       0,
       1,
       0
+     ],
+     "801505001": []
+    },
+    "source": "StageInvasionConfig 30511022"
+   }
+  },
+  "6": {
+   "Échec et mat : Désespérance": {
+    "niveau": 3,
+    "noms": [
+     "Super idole : Sous les projecteurs",
+     "Lectueuse",
+     "Rockeur rebelle"
+    ],
+    "ids": {
+     "501401404": [],
+     "501203107": [
+      0,
+      1
+     ],
+     "501301003": [
+      1,
+      0,
+      0,
+      0
      ]
     },
-    "source": "StageInvasionConfig 30511022 : mêmes monstres qu'Échec et mat"
+    "source": "StageInvasionConfig 420614"
    }
   }
  }

@@ -196,10 +196,9 @@
       "cle": "poeme",
       "groupe": "Particularités",
       "titre": "Démiurge — Un poème dédié à la vie",
-      "jeu": "Bonus à un allié. Héritier chryséen : bénédiction spéciale ; sinon DGT +40 % 2 tours (aussi pour son mnémesprit).",
-      "sim": "battle.js cyreneDemiurge : buffs.demiurge = PJ(poeme.duree, 2) + 1 ; hit : dmg + PJ(poeme.valeur, 40 %).",
-      "statut": "approche",
-      "note": "Seules certaines Odes sont modélisées (Anaxa, Mydei, Aglaé, Hysilens, Hyacine, Pionnier, Phainon, Tribbie, Cipher, Castorice, Nocterna) ; Cérydra et Dan Heng • Permansor Terrae sont à vérifier.",
+      "jeu": "Le Démiurge joue une seule capacité par tour : ce poème, ou Menuet. Héritier chryséen : Ode spéciale ; sinon DGT +40 % 2 tours (aussi pour son mnémesprit).",
+      "sim": "battle.js cyreneDemiurge et cyNote : en auto-combat, note du jeu (effet unique non porté 8, effet permanent 10 la première fois puis 2, DPS hors Héritiers 5, Menuet 5). Les 13 Odes sont codées, avec le niveau de la compétence de mnémesprit ; les effets permanents restent sur chaque allié béni.",
+      "statut": "exact",
       "source": "persos.json",
       "params": [
         {
@@ -221,9 +220,8 @@
       "groupe": "Particularités",
       "titre": "Démiurge — Ode à l'Ego",
       "jeu": "1 rebond de 60 % des PV max du Démiurge par coéquipier ayant donné de la Réminiscence. +1 Histoire à l'invocation et après l'ultime ; à 3, Menuet est relancé immédiatement.",
-      "sim": "battle.js cyreneMenuet / cyreneHistoire : rebonds PJ(ego.mult, 0.6), robustesse PJ(ego.robustesse, 3).",
-      "statut": "approche",
-      "note": "Robustesse des rebonds supposée à 3. Le gain d'Histoire à chaque ultime de Cyrène : une fois par ultime (et non à chaque Menuet).",
+      "sim": "battle.js cyreneMenuet / cyreneHistoire : un rebond par coéquipier différent (mnémesprits compris) ayant donné de la Réminiscence, 60 % des PV max du Démiurge, robustesse 1,67 (AvatarServantSkillConfig 1141501). +1 Histoire à l'invocation et après chaque ultime ; à 3, Menuet est joué aussitôt.",
+      "statut": "exact",
       "source": "persos.json",
       "params": [
         {
@@ -235,7 +233,7 @@
         {
           "cle": "ego.robustesse",
           "lib": "Robustesse d'un rebond",
-          "defaut": 3,
+          "defaut": 1.6667,
           "unite": "robustesse"
         }
       ]
@@ -373,9 +371,8 @@
       "groupe": "Eidolons",
       "titre": "E3 — Grâce à toi, comme je l'ai écrit",
       "jeu": "Ultime +2, talent +2, compétence de mnémesprit +1 niveau.",
-      "sim": "nv(a, …, \"Ultra\").",
-      "statut": "approche",
-      "note": "Niveaux du talent et de la compétence du mnémesprit non appliqués.",
+      "sim": "nv(a, …) sur l'ultime, le talent et la compétence de mnémesprit (Menuet, rebonds, poème et Odes).",
+      "statut": "exact",
       "source": "persos.json"
     },
     {
@@ -383,9 +380,8 @@
       "groupe": "Eidolons",
       "titre": "E4 — S'il te plaît, écris avec le sourire",
       "jeu": "Après chaque Menuet : +6 % au multiplicateur des rebonds d'Ode à l'Ego, 24 cumuls.",
-      "sim": "battle.js cyreneMenuet : mr = ego.mult + PJ(e4.valeur, 6 %) × min(PJ(e4.cumuls, 24), Menuets − 1).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 : n'existait pas. Lu comme +6 points de multiplicateur par cumul (et non ×1,06) : à confirmer en jeu.",
+      "sim": "battle.js cyreneMenuet : HitRatio = multiplicateur + cumuls × 6 points (formule du fichier Servant_CyreneServant_00_Skill01_Phase02), un cumul après chaque Menuet, 24 au plus.",
+      "statut": "exact",
       "source": "persos.json",
       "params": [
         {
@@ -407,9 +403,8 @@
       "groupe": "Eidolons",
       "titre": "E5 — Regard imprégné de fleurs d'antan",
       "jeu": "Compétence +2, ATQ normale +1, talent de mnémesprit +1 niveau.",
-      "sim": "nv(a, …, \"BPSkill\" / \"Normal\").",
-      "statut": "approche",
-      "note": "Niveau du talent de mnémesprit non appliqué.",
+      "sim": "nv(a, …) sur la compétence, l'ATQ normale et le talent de mnémesprit (PV max +24 %, 26,4 % au niveau 7).",
+      "statut": "exact",
       "source": "persos.json"
     },
     {
@@ -417,9 +412,8 @@
       "groupe": "Eidolons",
       "titre": "E6 — Souvenirs chantés par les vagues ♪",
       "jeu": "1re ultime : action de tous les alliés avancée de 100 %. 1re activation d'Ode à l'Ego : DÉF des ennemis −20 % ; à partir de la 2e : action de tous les alliés avancée de 24 %.",
-      "sim": "battle.js cyreneUlt : fwd(PJ(e6.avance2, 100 %)) ; cyreneMenuet : g.cyE6def (def_ign PJ(e6.valeur, 20 %)) puis fwd(PJ(e6.avance, 24 %)).",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 : DÉF −20 % et avance de 24 % manquaient. La DÉF −20 % est supposée permanente après la 1re activation.",
+      "sim": "battle.js cyreneUlt : 1er ultime, tous les alliés avancés de 100 % ; Menuet lancé par les Histoires : la 1re fois DÉF −20 % tant que le Démiurge est là, ensuite tous les alliés avancés de 24 %.",
+      "statut": "exact",
       "source": "persos.json",
       "params": [
         {

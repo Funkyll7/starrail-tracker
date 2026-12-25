@@ -120,8 +120,8 @@
    "jeu": "« SkillEX01 » (SkillEX01, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.5, 1, 1.5, 0, 0, 0].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "coup-200401411",
@@ -130,8 +130,9 @@
    "jeu": "« Correspondant des âmes » (SkillEX02, phases 1/2, recharge 1, délai initial 1) — Invoque 2 ennemis élites pour l'aider au combat. Lorsqu'un allié inflige des DGT à une invocation, il réduit également les PV de la Maîtresse de la domination d'un montant équivalent. Lorsqu'une invocation subit une Rupture de faiblesse, son action est retardée. Après avoir éliminé une invocation, son type de faiblesse est transféré aux autres invocations toujours en combat, et elle leur applique Regard sanguin. Paramètres du jeu : [240, 0, 1, 0.5, 0.5, 0].",
    "sim": "Codé depuis la 1.172.0 (maitresseEntree) : deux élites quand le boss reste seul deux débuts de tour, PV perdus aussi retirés au boss, robustesse −240 à chaque invocation tuée, faiblesses transmises, DGT subis +50 % et VIT +50 % pour l'invocation restante. Source : Monster_W2_Kafka_00_IFEX_Ability.json.",
    "statut": "exact",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle). Effets non interprétés : valeur ou portée ambiguë dans le texte ; règle de prudence = ne rien appliquer. Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "note": "Chances et durées des malus déduites de l'ordre habituel des paramètres [mult., chance, durée, mult. DoT].",
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-200401412",
@@ -140,8 +141,8 @@
    "jeu": "« SkillEX03 » (SkillEX03, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.25].",
    "sim": "DGT subis −25 % par invocation vivante, pour tous les ennemis, aux niveaux 3 et 4 de difficulté (MMonster_W2_Kafka_IF_EnemyCount).",
    "statut": "exact",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-200401413",
@@ -150,8 +151,8 @@
    "jeu": "« SkillEX04 » (SkillEX04, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [0.75, 0].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   },
   {
    "cle": "passif-200401414",
@@ -160,8 +161,8 @@
    "jeu": "« SkillEX05 » (SkillEX05, recharge 1, délai initial 1) — (pas de texte) Paramètres du jeu : [40, 20, 4, 0.1].",
    "sim": "Aucun effet simulable lu dans le texte.",
    "statut": "info",
-   "note": "Cette capacité n'est jamais choisie par l'IA / la boucle du simulateur (hors liste ou sans DGT sous l'ancienne boucle).",
-   "source": "data/modes/capacites.json (texte et paramètres du jeu)"
+   "source": "data/modes/capacites.json (texte et paramètres du jeu)",
+   "maj": "2026-12-25"
   }
  ],
  "genere": true

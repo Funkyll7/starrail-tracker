@@ -150,9 +150,8 @@
       "groupe": "Particularités",
       "titre": "Ica — Fuyez pauvres nuages !, Garde-ciel, Envol solaire",
       "jeu": "Fuyez pauvres nuages : DGT de vent sur tous = 20 % des soins cumulés de Hyacine et Ica, compteur −50 % (E6 : −12 %) ; joue automatiquement en Pétrichor après chaque capacité de Hyacine. Garde-ciel : quand un allié perd des PV, Ica consomme 4 % de ses PV pour soigner 2 % des PV max de Hyacine + 20 (et tous les alliés en Pétrichor). Envol solaire : +15 énergie à l'invocation (+30 la 1re). Piqué avant ascension : avance de 30 % de Hyacine quand Ica disparaît. VIT 0.",
-      "sim": "battle.js KITS.hyacine.icaAgit : s.hit(PJ(ica.mult, 20 %) × soins cumulés × (1 + 80 % par cumul), wind, 3 cibles), compteur × (1 − PJ(ica.valeur, 50 %)) ; battle.js fin de tour : Garde-ciel (PJ(ica.pv, 4 %) de PV d'Ica, soin PJ(ica.soin, 2 %) + PJ(ica.soin2, 20)) ; hyaIca : énergie PJ(ica.energie, 15) (+PJ(ica.energie2, 30) la 1re).",
-      "statut": "approche",
-      "note": "Ica ne perd jamais assez de PV pour disparaître (pas d'avance de 30 % de Hyacine). Garde-ciel se déclenche une fois par allié blessé, à la fin de son tour.",
+      "sim": "battle.js : Ica est une unité ciblable (50 % des PV max de Hyacine, aggro 100). Fuyez pauvres nuages : 20 % des soins cumulés, +80 % de DGT par cumul (3 au plus, 2 capacités d'Ica), compteur −50 % (E6 : −12 %), +5 énergie. Garde-ciel : au début de tout tour et après toute capacité, si un allié a perdu des PV, Ica perd 4 % de ses PV max une seule fois (jamais sous 1 PV) et soigne ces alliés, puis tous en Pétrichor. Énergie +15 à l'invocation (+30 la 1re) ; s'il disparaît, Hyacine avance de 30 %.",
+      "statut": "exact",
       "source": "persos.json (MemospriteSkill / MemospriteTalent)",
       "params": [
         {
@@ -369,19 +368,17 @@
       "groupe": "Eidolons",
       "titre": "E3 — Partons vers le soleil !",
       "jeu": "Ultime +2 niveaux, ATQ normale +1 niveau, compétence d'Ica +1 niveau.",
-      "sim": "nv(a, …, \"Ultra\" / \"Normal\") ; le niveau de la compétence d'Ica n'est pas utilisé (20 % fixe).",
-      "statut": "approche",
-      "note": "Niveau de la compétence d'Ica non appliqué.",
+      "sim": "nv(a, …) sur l'ultime, l'ATQ normale et la compétence d'Ica (22 % au niveau 7).",
+      "statut": "exact",
       "source": "persos.json"
     },
     {
       "cle": "e4",
       "groupe": "Eidolons",
       "titre": "E4 — Je te donne cette ambre éclatante",
-      "jeu": "Renforce A6 : DGT CRIT de Hyacine et d'Ica +2 % par point de VIT en excédent.",
-      "sim": "battle.js KITS.hyacine.make : cd + PJ(e4.valeur, 2 %) × min(PJ(a6.max, 200), VIT − 200) si A6 active et VIT > 200.",
-      "statut": "approche",
-      "note": "Corrigé le 2026-12-15 : n'existait pas. Le jeu ne précise pas de plafond pour l'E4 ; le plafond de 200 points de A6 est repris.",
+      "jeu": "Renforce A6 : DGT CRIT de Hyacine et d'Ica +2 % par point de VIT en excédent (200 points au plus, comme l'A6 : même valeur plafonnée dans MAvatar_Hyacine_00_PointB3).",
+      "sim": "battle.js hyaVit : recalculé en continu selon la VIT ; +2 % par point au-dessus de 200, 200 points au plus.",
+      "statut": "exact",
       "source": "persos.json",
       "params": [
         {
@@ -397,9 +394,8 @@
       "groupe": "Eidolons",
       "titre": "E5 — Satin crépusculaire des marées",
       "jeu": "Compétence +2 niveaux, talent +2 niveaux, talent d'Ica +1 niveau.",
-      "sim": "nv(a, …, \"BPSkill\").",
-      "statut": "approche",
-      "note": "Les niveaux du talent et du talent d'Ica ne sont pas appliqués (valeurs fixes 80 % / 4 % / 2 %).",
+      "sim": "nv(a, …) sur la compétence, le talent (88 % au niveau 12) et le talent d'Ica (2,2 % + 22 au niveau 7).",
+      "statut": "exact",
       "source": "persos.json"
     },
     {

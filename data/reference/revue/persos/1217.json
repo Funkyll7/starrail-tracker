@@ -39,10 +39,9 @@
    "groupe": "Compétences",
    "titre": "Compétence — Talisman de protection",
    "jeu": "Dissipe 1 malus d'un allié et lui rend 24 % des PV max de Huohuo + 640 (21 % + 560 en version d'origine) ; alliés adjacents : 19,2 % + 512. Coûte 1 PC, +30 énergie. Active Intervention divine.",
-   "sim": "battle.js KITS.huohuo / huoSoin / huoDivine / huoUlt.turn : soin de l'allié le plus bas (24 % + 640), dissipation d'un malus, autres alliés à la moitié de 19,2 % + 512 (approximation de « adjacents »), Intervention divine, +30 énergie.",
-   "statut": "approche",
-   "note": "Tous les alliés autres que la cible reçoivent la moitié du soin des adjacents au lieu de seulement les voisins. Corrigé le 2026-12-15 : dissipation d'un malus ajoutée.",
-   "source": "texte du jeu ; AvatarSkillConfig 121702",
+   "sim": "KITS.huohuo : soin de la cible, puis des seuls alliés adjacents (valeurs pleines du niveau) ; l'auto-combat garde 3 PC pour elle.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Avatar/Avatar_Huohuo_00_Ability.json (Skill02)",
    "params": [
     {
      "cle": "comp.mult",
@@ -240,11 +239,10 @@
    "cle": "e1",
    "groupe": "Eidolons",
    "titre": "E1 — Abri maudit possédé",
-   "jeu": "Intervention divine +1 tour. Tant qu'elle est active : VIT de tous les alliés +12 %.",
-   "sim": "Corrigé : durée +1 ; huoVit() ajoute 12 % de la VIT de base à tous les alliés tant que l'Intervention divine dure (départ compris).",
+   "jeu": "Version renforcée : l'Intervention divine dure 1 tour de plus ; tant que Huohuo l'a, VIT de tous les alliés +12 % et soins prodigués +20 %.",
+   "sim": "Durée +1 ; huoVit() : VIT +12 % de la VIT de base ; huoSoin : soins +20 % tant que dure l'Intervention divine (version renforcée).",
    "statut": "exact",
-   "note": "Corrigé le 2026-12-15 : la VIT +12 % était absente.",
-   "source": "texte du jeu",
+   "source": "ExcelOutput/AvatarRankConfig.json 1121701",
    "params": [
     {
      "cle": "e1.duree",
@@ -298,10 +296,9 @@
    "groupe": "Eidolons",
    "titre": "E4 — Cœurs qui s'emballent mais pourtant liés",
    "jeu": "Les soins de la compétence et du talent augmentent avec les PV manquants de la cible, jusqu'à +80 %.",
-   "sim": "Corrigé : efficacité des soins + 80 % × PV manquants (progression linéaire supposée).",
-   "statut": "approche",
-   "note": "Corrigé le 2026-12-15 : E4 absent. La courbe exacte n'est pas donnée par le texte.",
-   "source": "texte du jeu",
+   "sim": "huoSoin : soin × (1 + 80 % × part de PV manquante de la cible), linéaire.",
+   "statut": "exact",
+   "source": "Config/ConfigAbility/Avatar/Avatar_Huohuo_00_Ability.json (Rank04, OnBeforeDealHeal : (1 − CurrentHPRatio) × 0,8)",
    "params": [
     {
      "cle": "e4.valeur",
