@@ -633,6 +633,11 @@
    "date": "2026-12-26",
    "mode": "chaos",
    "constat": "Deux vidéos comparées coup par coup (1.188.0, 200 combats, F = 1). 1037 étage 12 stellaire n2 : 0 % → 70 % de victoires, 6 cycles (5-9) pour 7. n1 : 12 → 11 cycles (7-20), 95 % de victoires, 43 combats sur 200 à 9 ou moins, pour 9. Coups de Phaénon et de Robin à 0,04 % près (46 626 / 46 645, 86 830 / 86 866, 17 914 / 17 916). Arbitrage 1103 : 65 % → 54 % de victoires (6 pour 6). Toujours refusés : total stellaire de 11 cycles (record antérieur aux vidéos), Ombre 30224 n1 et n3, Ombre 30223 n1 et n2, Fiction 20284 n1 et n2."
+  },
+  {
+   "date": "2026-12-26",
+   "mode": "chaos",
+   "constat": "Phaénon en auto à 1 ou 2 ennemis : ATQ renforcée et non Calamité (vidéo : 4 fois sur 4, confirmé par le joueur). 1037 étage 12 stellaire n1 : 9 cycles (5-16) pour 9, 189 victoires sur 200, 99 combats à 9 ou moins (avant : 11, 43 combats). Même règle à la main (le joueur ne reprend la main que sur un boss en Rupture) : Ombre 30224 n3 3 036 → 3 263 (100 % sous 3 511), 30223 n1 3 811 → 3 831 pour 3 816 (atteint). L'écran de fin de la vidéo donne le record stellaire par nœud : 6, 5 et 0 cycles ; atteints par 1, 15 et 42 combats sur 200. Restent refusés : Ombre 30224 stellaire n1 (3 767 pour 3 849) et n3 (3 263 pour 3 511). À la limite : Fiction 20284 n1 et n2 (3 % des combats)."
   }
  ],
  "runsReelles": [

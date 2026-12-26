@@ -1,13 +1,17 @@
 {
-  "version": "1.188.0",
+  "version": "1.188.1",
   "date": "2026-12-26",
   "notes": [
-    "Deux vidéos du joueur (Mémoire du chaos, étage 12 stellaire) comparées coup par coup : les dégâts de Phaénon et de Robin tombent maintenant à moins de 0,1 % du jeu.",
-    "Nikador : son Donateur agit un tour sur deux, comme en jeu. L'équipe Hysilens / Kafka / Achéron / Gallagher passe de 0 % à 70 % de victoires.",
-    "Robin : ses dégâts additionnels profitent de son propre Concerto et des bonus de l'équipe. Dimanche, Bronya, Hanabi et Nocterna : leurs bonus de DGT CRIT comptent ceux reçus de l'équipe. Hymne du cône de Dimanche : gagné cumul par cumul.",
-    "Phaénon : ses bonus restent figés pendant la transformation, son contre compte comme une attaque de suivi, et l'auto-combat choisit au hasard entre Calamité et ATQ normale renforcée face à un ou deux ennemis."
+    "Phaénon en auto-combat : face à un ou deux ennemis, il utilise son ATQ normale renforcée, comme dans la vidéo du joueur (4 fois sur 4). Son combat du Chaos, étage 12 stellaire : 9 cycles en médiane, pour 9 en vrai."
   ],
   "historique": [
+    {
+      "version": "1.188.1",
+      "date": "2026-12-26",
+      "notes": [
+        "Phaénon en auto-combat : face à un ou deux ennemis, il utilise son ATQ normale renforcée, comme dans la vidéo du joueur (4 fois sur 4). Son combat du Chaos, étage 12 stellaire : 9 cycles en médiane, pour 9 en vrai."
+      ]
+    },
     {
       "version": "1.188.0",
       "date": "2026-12-26",

@@ -6337,12 +6337,12 @@ export function phRetientCalamite(s) {
   return s.enc.vivants().some((e) => /IronTombCore/.test(e.d.ia) || (s.enc.mode === "ombre" && e.broken && (RANG_FORCE[e.d.rang] || 2) >= 4));
 }
 /**
- * Auto-combat à 1 ou 2 ennemis : Calamité et ATQ renforcée ont exactement la même note (Add100_Phainon_00_Common_EnemyCountCheck vaut 0 sous 2,5
- * ennemis). Les deux ont été vues en jeu : Calamité sur un boss seul en Rupture (joueur, 2026-12-16), ATQ renforcée face à deux ennemis (vidéo du
- * 2026-12-26). Tirage au sort ; à la main, le joueur garde la Calamité.
+ * Auto-combat à 1 ou 2 ennemis : Calamité et ATQ renforcée ont la même note (Add100_Phainon_00_Common_EnemyCountCheck vaut 0 sous 2,5 ennemis).
+ * Le jeu prend l'ATQ renforcée (vidéo du 2026-12-26 : 4 fois sur 4, boss seul ou à deux, en Rupture ou non ; confirmé par le joueur).
+ * Elle donne 2 Fléaux, autant ou plus que la Calamité dans ce cas. Vaut aussi à la main : le joueur ne reprend la main que pour phBossRompu.
  */
 function phEgalite(s, a) {
-  return !!s.enc && !a.main && s.enc.vivants().length < 3 && s.rand() < 0.5;
+  return !!s.enc && s.enc.vivants().length < 3;
 }
 function khaslanaTour(s, a) {
   a.toursKh += 1;

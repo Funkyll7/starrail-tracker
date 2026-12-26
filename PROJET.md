@@ -2665,6 +2665,12 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Phaénon : bonus temporaires (`lcTemp`, technique de Dimanche) figés pendant la transformation ; contre de Calamité = attaque de suivi ET compétence (`Skill21_Insert`), donc +25 % de DGT CRIT avec Robin ; à 1 ou 2 ennemis, tirage au sort entre Calamité et ATQ renforcée (même note dans son IA, les deux vues en jeu).
 - Mesures : `calage.json`, dernière entrée de `historique`. Leçon : une coïncidence à 0,01 % (16 % de DÉF ignorée) était fausse ; il a fallu un deuxième coup pour trancher.
 
+### 1.188.1 : Phaénon en auto, ATQ renforcée à 1 ou 2 ennemis
+- Les deux choix ont la même note dans l'IA (`Avatar_Phainon_00_ComplexSkillAI`) ; la vidéo du joueur montre 4 ATQ renforcées sur 4 (boss seul ou à deux, en Rupture ou non), et le joueur le confirme. Remplace l'observation du 2026-12-16 et le tirage au sort de la 1.188.0 (`phEgalite`).
+- Mémoire du chaos 1037, étage 12 stellaire, nœud 1 : 9 cycles de médiane pour 9 en vrai.
+- Même règle « à la main » : Ombre 30223 nœud 1 atteint (3 831 pour 3 816), 30224 nœud 3 3 036 → 3 263 pour 3 511.
+- Record stellaire du Chaos à comparer nœud par nœud (6, 5, 0 cycles, écran de fin de la vidéo), pas au total : chaque nœud se rejoue séparément.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
