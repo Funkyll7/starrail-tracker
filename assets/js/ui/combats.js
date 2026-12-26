@@ -36,8 +36,7 @@ let zoom = 0, avant0 = 0, av0 = "";
 
 const points = () => V.m === "fiction" || V.m === "ombre";
 const mots = (n, mot) => `${nb(n)} ${mot}${Math.abs(n) >= 2 ? "s" : ""}`;
-/** 0 = gagné avant la fin du premier cycle. */
-const cycles = (n) => (n === 0 ? t("moins d'un cycle") : t(mots(n, "cycle")));
+const cycles = (n) => t(mots(n, "cycle"));
 const total = (n) => (points() ? t(`${nb(n)} points`) : cycles(n));
 const vide = () => !ctx.compte.listePersos().length;
 const jeu = () => (ctx.compte.data && ctx.compte.data.jeu) || {};
@@ -225,7 +224,10 @@ function equipes() {
   }).join("");
 }
 
-function verdict() {
+/** Résultat d'un mode compté en cycles : un « i » explique ce qu'est un cycle. */
+const verdict = () => bilan().replace(/<(?:button|div) class="ver"[\s\S]*$/, (h) => (points() ? h : `<div class="vei">${h}<button class="ici" data-f="cyc" aria-label="${t("Qu'est-ce qu'un cycle ?")}"><i>i</i></button></div>`));
+const expliqueCycle = () => ouvre(`<h3>${t("Qu'est-ce qu'un cycle ?")}</h3><p>${t("C'est l'unité de temps du combat.")} ${V.m === "arbitrage" ? t("Ici, le premier cycle dure 300 AV (valeur d'action), et chacun des suivants 100.") : t("Ici, le premier cycle dure 150 AV (valeur d'action), et chacun des suivants 100.")} ${t("Plus un personnage a de VIT, plus il joue souvent pendant un cycle.")}</p><h3>${t("Que veut dire « 0 cycle » ?")}</h3><p>${t("Le combat est gagné avant la fin du premier cycle, donc le jeu n'en compte aucun. C'est le meilleur résultat possible.")}</p>${parties().length > 1 && V.m === "chaos" ? `<p>${t("Les cycles de toutes tes équipes s'additionnent.")}</p>` : ""}`);
+function bilan() {
   const R = record(), r = trouve(), x = essais(), g = gardee(), c = !points();
   const ong = R && (r || g) ? `<div class="ong"><button data-vr="1" aria-pressed="${!!V.vr}">${t("Ton record")}</button><button data-vr="0" aria-pressed="${!V.vr}">${t("Équipes trouvées")}</button></div>` : "";
   if (R && V.vr) return `${ong}<div class="ver"><strong>${R.etoiles} / ${R.max} ★</strong><p><b>${t("Record en jeu :")} ${total(R.valeur || 0)}</b>${R.etoiles >= R.max ? t("Garde ces équipes.") : t("Lance une recherche pour faire mieux.")}</p></div>`;
@@ -533,7 +535,7 @@ function corriger(garde) {
   const s = S.saison, l = S.n.cavaliers || [S.n], arb = V.m === "arbitrage", sup = !arb && superieure(V.m, s, S.n);
   ouvre(`<h3>${t("Mes étoiles en jeu")}</h3>${l.map((n) => { const x = etoiles(V.m, s, n) || { n: 0, extra: 0 }; return `<h4>${esc(nomEtage(V.m, s, n))}</h4><div class="ong">${[0, 1, 2, 3].map((k) => `<button data-et="${esc(n.id)},${k}" aria-pressed="${x.n === k}">${k} ★</button>`).join("")}</div>${sup ? `<button class="lien" data-ex4="${esc(n.id)}">${x.extra ? t("Retirer l'étoile stellaire") : t("J'ai aussi l'étoile stellaire")}</button>` : ""}`; }).join("")}<p>${t("L'import HoYoLAB les remplit tout seul, sauf pour Xianzhou et Belobog.")}</p>`, { garde, apres: () => vue(true) });
 }
-const F = { sta: () => stats(), cal: calcul, bon: bonus, reg: () => reglages(), com: () => { V.place = null; composer(); }, don: ennemis, sai: saisons, sce: scenario, cor: () => corriger() };
+const F = { cyc: expliqueCycle, sta: () => stats(), cal: calcul, bon: bonus, reg: () => reglages(), com: () => { V.place = null; composer(); }, don: ennemis, sai: saisons, sce: scenario, cor: () => corriger() };
 
 /* ---------------------------------- clics ---------------------------------- */
 

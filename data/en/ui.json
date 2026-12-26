@@ -2376,7 +2376,6 @@
  "Rapide (1 à 2 min)": "Quick (1 to 2 min)",
  "Approfondie (15 min)": "Deep (15 min)",
  "Suffit presque toujours. Robin et Phaénon sont aussi essayés à la main.": "Almost always enough. Robin and Phainon are also tried manually.",
- "moins d'un cycle": "less than one cycle",
  "Le gain est de moins d'un cycle : ce changement est facultatif.": "This saves less than one cycle: the change is optional.",
  "{0} cônes dans ton compte. Facultatif, avec un PC": "{0} Light Cones in your account. Optional, needs a PC",
  "Avec ton historique des vœux. Facultatif, avec un PC": "From your Warp history. Optional, needs a PC",
@@ -2384,5 +2383,13 @@
  "Détails techniques": "Technical details",
  "Capacités": "Abilities",
  "de son ATQ": "of its ATK",
- "Voir mes équipes": "See my teams"
+ "Voir mes équipes": "See my teams",
+ "Qu'est-ce qu'un cycle ?": "What is a cycle?",
+ "C'est l'unité de temps du combat.": "It is how battle time is counted.",
+ "Ici, le premier cycle dure 300 AV (valeur d'action), et chacun des suivants 100.": "Here the first cycle lasts 300 AV (Action Value), and each one after it 100.",
+ "Ici, le premier cycle dure 150 AV (valeur d'action), et chacun des suivants 100.": "Here the first cycle lasts 150 AV (Action Value), and each one after it 100.",
+ "Plus un personnage a de VIT, plus il joue souvent pendant un cycle.": "The more SPD a character has, the more often they act within a cycle.",
+ "Que veut dire « 0 cycle » ?": "What does \"0 cycles\" mean?",
+ "Le combat est gagné avant la fin du premier cycle, donc le jeu n'en compte aucun. C'est le meilleur résultat possible.": "The battle is won before the first cycle ends, so the game counts none. It is the best possible result.",
+ "Les cycles de toutes tes équipes s'additionnent.": "The cycles of all your teams are added together."
 }

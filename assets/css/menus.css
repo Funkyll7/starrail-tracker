@@ -693,3 +693,5 @@ html, body { height: 100%; overflow: hidden; }
 .lay.pc .per img { object-position:50% 4% }
 #dlg .n .cpt { padding:12px 0;border-top:1px solid #dcd5c7 } #dlg .n .cpt h4 { margin:0 } #dlg .n .cpt p { margin:4px 0 0 }
 #dlg .n .cpt .inf1 { display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:15px;color:#4d586b } #dlg .n .cpt .inf1 span { display:inline-flex;align-items:center;gap:5px } #dlg .n .cpt .inf1 img { width:22px;height:22px;background:#0b111b;border-radius:50% }
+.n .vei { position:relative } .n .vei>.ver { padding-right:44px } .n .vei>.ici { position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center;background:none;margin:0;padding:0 }
+.n .ici i { width:22px;height:22px;border-radius:50%;border:2px solid #16233a;color:#16233a;font:700 14px/18px Figtree,system-ui,sans-serif;text-align:center }

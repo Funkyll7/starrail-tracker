@@ -2645,7 +2645,7 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Phaénon et Robin, « Auto » ou « À la main » au-dessus du portrait (demande du joueur) : chaque façon de jouer est essayée séparément (100 combats chacune, `combis` de `centEssais`), même s'ils sont dans la même équipe ; `meilleureFacon` (`modes.js`) garde l'auto sans gain net. La fiche du personnage montre les deux résultats et laisse choisir. La recherche rapide joue aussi Phaénon et Robin à la main (seconde passe d'`explorerMode`, qui reprend les combats des équipes sans eux), puis `departager` rejoue 24 combats neufs de chaque finaliste.
 
 - Résultats de recherche gardés dans le navigateur (`srt.recherches`, 8 au plus) : repris après un rechargement seulement si le compte, les réglages et la version du site n'ont pas changé (signature). Bouton « Voir mes équipes » sur l'étage.
-- Fiches d'ennemis : noms, textes du jeu, élément et puissance des coups (`capacitesJoueur`) ; règles et données brutes sous « Détails techniques ». « 0 cycle » devient « moins d'un cycle ».
+- Fiches d'ennemis : noms, textes du jeu, élément et puissance des coups (`capacitesJoueur`) ; règles et données brutes sous « Détails techniques ». « 0 cycle » gardé (terme connu, demande du joueur), avec un « i » qui explique le cycle.
 - Portraits d'ennemis : huit fournis par le joueur, 35 autres pris dans les textures du jeu (`monstermiddleicon`, sinon `mostericon`). Reste sans image : « Grande main du destin » (5032020, 5032030).
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
