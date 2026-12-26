@@ -116,6 +116,7 @@ export class Modele {
  * @param o.nb       nombre de nœuds
  * @param o.departs  par nœud, équipes de départ [[id × 4]…] (dans l'ordre de priorité)
  * @param o.jouer    async (taches [{ k, membres, deb, n, choix, coupe }]) → [{ choix, limite, l: [{ v, p, c, ko, av, pr, coupe }] }]
+ * @param o.connus   équipes déjà jouées par une autre recherche du même étage (son champ `vus`) : reprises telles quelles
  * @param o.score    ([{ l }…], une entrée par nœud) → nombre à maximiser pour l'étage (étoiles d'abord)
  */
 export async function explorer(o) {
@@ -339,6 +340,10 @@ export async function explorer(o) {
   };
   const apercu = () => { const b = combiner(1)[0]; if (b) surMieux(b.eq.map((e) => ({ membres: e.m.map((i) => ids[i]), l: e.l, moy: e.moy })), Math.min(1, joues / essais)); };
 
+  if (o.connus && o.connus.length) {
+    for (const { membres, ...e } of o.connus) { const m = membres.map((x) => rang.get(x)); if (m.every((x) => x !== undefined)) vus[e.k].set(cleDe(m), { ...e, m, l: e.l.slice(), n: e.l.length }); }
+    majCoupes();
+  }
   // 1. Départs, entrelacés entre les nœuds
   const dep = [], deja = new Set();
   const plus = Math.max(0, ...departs.map((l) => l.length));
@@ -348,7 +353,7 @@ export async function explorer(o) {
     const m = d.map((x) => rang.get(x)), c = `${k}:${cleDe(m)}`;
     if (!deja.has(c)) { deja.add(c); dep.push({ k, m }); }
   }
-  const nDep = Math.min(dep.length, Math.floor(essais * (acquis ? 0.12 : 0.35)));
+  const nDep = Math.min(dep.length, Math.floor(essais * (o.partDeparts || (acquis ? 0.12 : 0.35))));
   for (let i = 0; i < nDep && temps(); i += lot) { await lancer(dep.slice(i, Math.min(nDep, i + lot))); apercu(); }
 
   // 2. et 3. Tours : modèle → répartitions → combats
@@ -502,6 +507,7 @@ export async function explorer(o) {
   return {
     meilleures: finales.map(({ eq, v }) => ({ v, equipes: eq.map(rendre) })),
     candidats: vus.map((_, k) => ordre(k).slice(0, 100).map(rendre)),
+    vus: vus.flatMap((v) => [...v.values()].map(({ k, m, l, choix, borne, limite, moy, partiel }) => ({ k, membres: m.map((i) => ids[i]), l, choix, borne, limite, moy, partiel }))),
     joues, tours: tour, vues: vus.map((v) => v.size),
   };
 }

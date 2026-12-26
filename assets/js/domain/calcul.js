@@ -10,9 +10,9 @@ import { equipePourSim, globauxDuCompte } from "./sim/profils.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
-import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference, gagneNote, bilanEssais, meilleureFacon, seJoueALaMain, departsDivers, scoreEtage, candidatDe } from "./sim/modes.js";
+import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference, gagneNote, bilanEssais, meilleureFacon, reglerMain, seJoueALaMain, departsDivers, scoreEtage, candidatDe } from "./sim/modes.js";
 
-import { explorer } from "./sim/exploration.js";
+import { explorer, valeurCombat } from "./sim/exploration.js";
 
 let worker = null;
 let compteur = 0;
@@ -200,6 +200,7 @@ const ESSAIS_PAR_NOEUD = { chaos: 400, fiction: 385, ombre: 335, arbitrage: 500 
 /** Garde-fous de temps : la recherche d'équipes s'arrête là si la machine est trop lente pour finir ses combats. */
 export const BUDGET_MODE_MS = 70000;
 export const BUDGET_APPROFONDI_MS = 300000;
+const PART_MAIN = 0.5; // recherche avec Phaénon et Robin à la main : combats et temps, en part de la recherche en auto
 const EQUIPEMENT_MS = 8000; // essai des sets, planaires et cônes (recherche rapide)
 
 /** Exécute des tâches { type, data } sur un groupe de workers ; rend les résultats dans l'ordre. */
@@ -247,27 +248,57 @@ function departsMode(propre, ids) {
   return [...refs, ...amorcesReference(propre.equipesRef, ids, prior), ...amorcesParCarry([prior], 0, ids), ...departsDivers(ids)];
 }
 
-/** Recherche des équipes de tous les nœuds ensemble (exploration.js), combats répartis sur les workers. */
-export async function explorerMode(pool, propre, parties, { essais, fin, graine = 1, lot = 48, surMieux = () => {} }) {
+/**
+ * Recherche des équipes de tous les nœuds ensemble (exploration.js), combats répartis sur les workers. `auto` : résultat de la recherche en
+ * auto-combat ; Phaénon et Robin sont alors joués à la main, et seules les équipes qui les contiennent sont à rejouer.
+ */
+export async function explorerMode(pool, propre, parties, { essais, fin, graine = 1, lot = 48, surMieux = () => {}, auto = null }) {
   const { mode, saison, niv, difficulte, personnages, DATA } = propre;
   const ids = [...new Set(vivier(personnages, propre.exclus || []))];
-  await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, DATA } }))); // une fois par cœur
+  if (!auto) await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, DATA } }))); // une fois par cœur
   const objectifs = objectifsEtage(mode, parties), cyclesMax = parties[0].niv.cycles || 0;
   const deps = departsMode(propre, ids), acquis = DATA.synergies && DATA.synergies[mode];
   // Répertoire : les bonnes équipes déjà connues de cet étage, puis celles des autres étages du mode ; elles sont jouées avec les builds du compte.
   const ouv = (acquis && acquis.ouvertures) || {}, ici = `${mode}${saison.id}${niv.id}${difficulte}`;
   const autres = [...new Set(Object.keys(ouv).filter((x) => x !== ici).flatMap((x) => ouv[x].flatMap((l) => l.slice(0, 6))))];
   const departs = parties.map((_, k) => [...((ouv[ici] && ouv[ici][k]) || []), ...autres].map((x) => x.split(",")).filter((m) => m.every((x) => ids.includes(x))).concat(deps));
+  const aMain = (m) => m.some((id) => seJoueALaMain(personnages[id], id));
+  const tete = (k) => auto.vus.filter((e) => e.k === k && aMain(e.membres)).sort((a, b) => b.moy - a.moy).slice(0, 40).map((e) => e.membres);
   return explorer({
-    acquis: DATA.synergies && DATA.synergies[mode], ids, nb: parties.length, mode, essais, fin, graine, lot, surMieux, departs,
+    acquis: DATA.synergies && DATA.synergies[mode], ids, nb: parties.length, mode, essais, fin, graine, lot, surMieux,
+    departs: auto ? departs.map((l, k) => [...tete(k), ...l.filter(aMain)]) : departs,
+    ...(auto ? { connus: auto.vus.filter((e) => !aMain(e.membres)), partDeparts: 0.3 } : {}),
     score: scoreEtage(mode, objectifs, cyclesMax),
-    jouer: (taches) => executerSur(pool, taches.map((t) => ({ type: "mode-eval", data: t }))),
+    jouer: (taches) => executerSur(pool, taches.map((t) => ({ type: "mode-eval", data: { ...t, main: !!auto } }))),
   });
+}
+
+/**
+ * Meilleure répartition en auto (`auto`) contre la meilleure avec Phaénon et Robin à la main (`main`) : mêmes combats neufs pour toutes.
+ * L'équipe trouvée en auto est aussi essayée à la main. Rend { equipes, main }.
+ */
+async function departager(pool, propre, parties, auto, main) {
+  const N = 24, score = scoreEtage(propre.mode, objectifsEtage(propre.mode, parties), parties[0].niv.cycles || 0);
+  const l = [{ equipes: auto, main: false }, { equipes: auto, main: true }, { equipes: main, main: true }];
+  const jeux = new Map(); // un même combat (équipe, façon de jouer) n'est joué qu'une fois
+  const cle = (e, m) => `${e.k}|${e.membres.join()}|${e.choix}|${m && e.membres.some((id) => seJoueALaMain(propre.personnages[id], id))}`;
+  for (const x of l) for (const e of x.equipes) jeux.set(cle(e, x.main), { k: e.k, membres: e.membres, choix: e.choix, main: x.main });
+  const PAS = 6, taches = [...jeux].flatMap(([c, t]) => Array.from({ length: N / PAS }, (_, i) => ({ c, type: "mode-eval", data: { ...t, deb: 500 + i * PAS, n: PAS } })));
+  const r = await executerSur(pool, taches);
+  const notes = l.map((x) => {
+    const eqs = x.equipes.map((e) => {
+      const f = r.filter((_, i) => taches[i].c === cle(e, x.main)), combats = f.flatMap((y) => y.l), limite = f[0].limite;
+      return { ...e, l: combats, limite, moy: combats.reduce((s, y) => s + valeurCombat(propre.mode, y, limite), 0) / combats.length };
+    });
+    return { ...x, equipes: eqs, v: score(eqs) * 1e4 + eqs.reduce((s, e) => s + e.moy, 0) };
+  });
+  return { ...notes.reduce((a, b) => (b.v > a.v ? b : a)), notes: notes.map((x) => ({ v: Math.round(x.v), equipes: x.equipes.map((e) => e.membres.join()) })) }; // égalité : l'auto
 }
 
 /**
  * Simulation d'un niveau de mode, répartie sur plusieurs workers :
  *   1. les équipes de tous les nœuds ensemble, sans perso en double (explorerMode) ;
+ *      puis la même chose avec Phaénon et Robin joués à la main, s'ils sont au compte (departager) ;
  *   2. sets de reliques, planaires et cônes de chaque perso (un perso par tâche, coéquipiers fixés) ;
  *   3. cônes par exemplaire, revérification croisée et simulation finale (un worker), puis 100 combats par nœud.
  * Sans workers : tout sur un seul fil (calculer("mode")).
@@ -309,14 +340,27 @@ async function rechercherMode(data, progres, suivi = []) {
     const publier = (tr, etape, part = 0) => { const a = apercuDe(tr, objectifs, cyclesMax); if (a) progres({ etape, fait: Math.round(part * 100), total: 100, apercu: a }); };
     // Équipes choisies par le joueur : ni recherche ni essai d'équipement, seulement les 100 combats.
     let trouvees = propre.equipes ? { parties: parties.length, equipes: propre.equipes.map((membres) => ({ membres, note: 0, est: null })) } : null;
-    let joues = 0;
+    let joues = 0, duel = null;
     if (!trouvees) {
       progres({ etape: "équipes", fait: 0, total: 100 });
       const aJouer = Math.max(900, ESSAIS_PAR_NOEUD[propre.mode] * parties.length) * (profond ? 4 : 1);
-      const trouve = await explorerMode(pool, propre, parties, { essais: aJouer, fin: t0 + BUDGET, surMieux: (eqs, part) => publier(vers(eqs), "équipes", part) });
+      const deux = vivier(propre.personnages, propre.exclus || []).some((id) => seJoueALaMain(propre.personnages[id], id));
+      const trouve = await explorerMode(pool, propre, parties, { essais: aJouer, fin: t0 + BUDGET, surMieux: (eqs, part) => publier(vers(eqs), "équipes", part * (deux ? 0.6 : 1)) });
       if (!trouve.meilleures.length) return { parties: parties.length, equipes: [], message: "Aucune répartition possible." };
-      trouvees = vers(trouve.meilleures[0].equipes);
+      let retenues = trouve.meilleures[0].equipes;
       joues = trouve.joues;
+      if (deux) {
+        const avecMain = await explorerMode(pool, propre, parties, { essais: aJouer * PART_MAIN, fin: Date.now() + BUDGET * PART_MAIN, auto: trouve, surMieux: (_, part) => progres({ etape: "équipes", fait: 60 + Math.round(part * 35), total: 100 }) });
+        joues += avecMain.joues;
+        if (avecMain.meilleures.length) {
+          const g = await departager(pool, propre, parties, retenues, avecMain.meilleures[0].equipes);
+          retenues = g.equipes;
+          duel = { main: g.main, notes: g.notes }; // [auto, la même à la main, trouvée à la main]
+          // L'équipement est ensuite choisi pour la façon de jouer retenue ; les 100 combats comparent de nouveau les deux.
+          if (g.main) propre.personnages = reglerMain(propre.personnages, retenues.flatMap((e) => e.membres), true);
+        }
+      }
+      trouvees = vers(retenues);
       publier(trouvees, "équipement");
     }
     const tEquipDebut = Date.now();
@@ -339,7 +383,7 @@ async function rechercherMode(data, progres, suivi = []) {
     const essais = await centEssais(conseils && pool.length > 1 ? pool.slice(0, -1) : pool, propre, res, parties, objectifs, cyclesMax, progres);
     if (conseils) res.ameliorations = await conseils;
     delete res.hypos;
-    return { ...res, essais, duree: Date.now() - t0, workers: pool.length, profondeur: profond ? "approfondie" : "rapide", combats: joues,
+    return { ...res, essais, duree: Date.now() - t0, workers: pool.length, profondeur: profond ? "approfondie" : "rapide", combats: joues, duel,
       phases: { equipes: tEquipDebut - t0, equipement: tEquip - tEquipDebut, finale: tCent - tEquip, essais: Date.now() - tCent } };
   } finally {
     for (const w of pool) w.terminate();

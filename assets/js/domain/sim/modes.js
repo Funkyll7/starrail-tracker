@@ -845,11 +845,17 @@ export function finirMode(args, equipesTrouvees, choix = []) {
 const KITS_MAIN = new Set(["phainon", "robin"]);
 export const seJoueALaMain = (p, id) => !!p && KITS_MAIN.has(p.kit || id);
 
+/** Persos du compte, Phaénon et Robin réglés : `main` vaut true (à la main), false (auto) ou la liste de ceux qui sont à la main. */
+export function reglerMain(personnages, membres, main) {
+  const persos = { ...personnages };
+  for (const id of membres) if (seJoueALaMain(persos[id], id)) persos[id] = { ...persos[id], modeMain: Array.isArray(main) ? main.includes(id) : main };
+  return persos;
+}
+
 /** Rejoue une équipe retenue. `main` : true (Phaénon et Robin joués à la main au lieu de l'auto-combat) ou la liste de ceux qui le sont. */
 export function rejouerNoeud(args, { k, equipe, deb = 0, n = 10, main = false }) {
   const p = moitiesDe(args.mode, args.saison, args.niv, args.difficulte)[k];
-  const persos = { ...args.personnages };
-  for (const id of equipe.membres) if (seJoueALaMain(persos[id], id)) persos[id] = { ...persos[id], modeMain: Array.isArray(main) ? main.includes(id) : main };
+  const persos = reglerMain(args.personnages, equipe.membres, main);
   const hypos = Object.fromEntries(Object.entries(equipe.equipements || {}).map(([id, x]) => [id, x.hypo]).filter(([, x]) => x));
   const { team } = equipePourSim(equipe.membres, persos, {}, hypos);
   const niv = { ...p.niv };
@@ -873,9 +879,9 @@ function avecChoix(mode, niv, choix) {
  * `n` combats d'une équipe sur le nœud k, graines `deb`, `deb` + 1… (équipement actuel). `choix` : bénédiction imposée, sinon la meilleure est gardée.
  * Rend un combat par entrée, au format court attendu par exploration.js.
  */
-export function evaluerEquipe(args, { k, membres, deb = 0, n = 1, choix = null, coupe = Infinity }) {
+export function evaluerEquipe(args, { k, membres, deb = 0, n = 1, choix = null, coupe = Infinity, main = null }) {
   const p = (args.parties ||= moitiesDe(args.mode, args.saison, args.niv, args.difficulte))[k];
-  const { team } = equipePourSim(membres, args.personnages);
+  const { team } = equipePourSim(membres, main === null ? args.personnages : reglerMain(args.personnages, membres, main));
   let r;
   const points = args.mode === "fiction" && Number.isFinite(coupe); // en Fiction pure, `coupe` est le score des équipes de tête, pas une AV
   if (!points) poserCoupure(coupe);

@@ -544,5 +544,11 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   let r2 = null;
   try { r2 = await explorer({ ids, nb: 2, departs: memes, jouer, score, mode: "fiction", essais: 600, graine: 1 }); } catch (e) { r2 = { erreur: e.message }; }
   verif(!r2.erreur && r2.meilleures.length > 0, `recherche : pas de plantage sans répartition compatible (${r2.erreur || "ok"})`);
+  // Seconde recherche (Phaénon et Robin à la main) : p5 vaut plus, les combats sans lui sont repris et non rejoués.
+  const rejoues = [], mieux = async (l2) => { rejoues.push(...l2); return (await jouer(l2)).map((y, i) => ({ ...y, l: y.l.map((x) => ({ ...x, p: x.p + (l2[i].membres.includes("p5") ? 6000 : 0) })) })); };
+  const connus = r.vus.filter((e) => !e.membres.includes("p5")), dejaVu = new Set(connus.filter((e) => !e.partiel).map((e) => `${e.k}|${e.membres.slice().sort().join()}`));
+  const r3 = await explorer({ ids, nb: 2, departs: departs.map((d) => d.filter((m) => m.includes("p5"))), jouer: mieux, score, mode: "fiction", essais: 300, graine: 1, connus, partDeparts: 0.3 });
+  verif(r3.meilleures[0].equipes.some((e) => e.membres.includes("p5")), "recherche à la main : le perso meilleur à la main est retenu");
+  verif(!rejoues.some((x) => x.deb === 0 && !Number.isFinite(x.coupe) && dejaVu.has(`${x.k}|${x.membres.slice().sort().join()}`) && connus.find((e) => e.k === x.k && e.membres.slice().sort().join() === x.membres.slice().sort().join()).l.every((y) => !y.coupe)), "recherche à la main : les combats déjà joués sont repris");
 }
 if (ko) process.exit(1);
