@@ -794,9 +794,18 @@ export function finirMode(args, equipesTrouvees, choix = []) {
   const equipes0 = equipesTrouvees.equipes;
   const hypos = choix.length ? resoudre({ equipes: equipes0, choix, personnages, inventaire, evaluer: C.evaluer }) : equipes0.map(() => ({}));
   const coneDe_ = (id, h) => (h && h.cone !== undefined ? h.cone : personnages[id] && personnages[id].cone ? { id: personnages[id].cone.id || (coneDe(personnages[id]) || { cat: {} }).cat.id, s: personnages[id].cone.s || 1 } : null);
+  // Équipement proposé moins bon que celui porté (bruit des essais courts) : on garde celui du joueur, si ses cônes n'ont pas servi à une autre équipe.
+  const stock = new Map();
+  for (const c of inventaire || []) if (c && c.id) stock.set(c.id, (stock.get(c.id) || 0) + (c.n || 1));
+  const conesLibres = (k) => {
+    const pris = new Map();
+    for (const [j, c] of equipes0.entries()) for (const id of c.membres) { const x = coneDe_(id, j === k ? null : hypos[j][id]); if (x) pris.set(x.id, (pris.get(x.id) || 0) + 1); }
+    return [...pris].every(([id, n]) => n <= (stock.get(id) || 0));
+  };
   const equipes = equipes0.map((c, k) => {
-    const f = C.evaluer(c.membres, k, nFinal, hypos[k]);
+    let f = C.evaluer(c.membres, k, nFinal, hypos[k]);
     const base = choix.length ? C.evaluer(c.membres, k, nFinal, {}) : f;
+    if (f.note < base.note && conesLibres(k)) { hypos[k] = {}; f = base; }
     const fever = parties[k].niv.fever ? (f.r && f.r.feverBuff) || buffFever(equipePourSim(c.membres, personnages).team) : null;
     const conesEq = Object.fromEntries(c.membres.map((id) => [id, coneDe_(id, hypos[k][id])]));
     const equipements = Object.fromEntries(c.membres.map((id) => {

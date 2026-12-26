@@ -28,7 +28,7 @@ const pos = (r, deg) => [50 + r * Math.sin((deg * Math.PI) / 180), 50 - r * Math
 const imgJeu = (chemin, cls = "") => h("img", { class: cls, src: urlJeu(chemin), alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer", onerror: (e) => (e.currentTarget.style.visibility = "hidden") });
 
 /** Positions (en % du carré) de chaque point de l'arbre, à partir de sa forme. */
-function disposer(pts) {
+export function disposer(pts) {
   const par = new Map(pts.map((p) => [p.a, p]));
   const enfants = (a) => pts.filter((p) => p.g === "m" && p.pre === a);
   const ordre = (p) => {

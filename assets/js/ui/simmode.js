@@ -139,7 +139,7 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
       bilanEtoiles(a.nbEtoiles, a.max, enPoints ? (a.points != null ? `${nb(Math.round(a.points))} points au total` : null) : (a.cycles != null ? `${nb(a.cycles)} cycles au total` : null)),
       ...a.equipes.map((e) => h("article", { class: "carte-equipe-mode apercu-carte" },
         h("header", {}, h("b", {}, nomNoeud(parties, e.k)), e.est
-          ? h("span", { class: "resume-noeud" }, e.est.victoire >= 0.5 ? (enPoints ? `${nb(Math.round(e.est.points))} points` : `${nb(e.est.cycles)} cycle${e.est.cycles > 1 ? "s" : ""}`) : "défaite")
+          ? h("span", { class: "resume-noeud" }, enPoints || e.est.victoire >= 0.5 ? (enPoints ? `${nb(Math.round(e.est.points))} points` : `${nb(e.est.cycles)} cycle${e.est.cycles > 1 ? "s" : ""}`) : "défaite")
           : h("span", { class: "aide" }, "recherche…")),
         e.membres ? h("div", { class: "membres-mode" }, ...e.membres.map((id) => {
           const p = ctx.compte.personnages[id];
@@ -185,7 +185,7 @@ const ETOILE = "★";
  * Équipes déjà connues du joueur : une recherche au temps limité ne doit jamais finir sur moins bien qu'elles. Celles de cette saison d'abord,
  * puis ses plus récentes des autres saisons et modes (12 au plus) : sans elles, une saison jamais jouée partait de zéro et ratait son équipe habituelle.
  */
-function equipesDuCompte(compte, modeId, saisonId) {
+export function equipesDuCompte(compte, modeId, saisonId) {
   const { jeu = {}, meilleures = {} } = (compte && compte.data) || {};
   const pre = `${modeId}|${saisonId}|`;
   const parId = new Map(Object.entries((compte && compte.personnages) || {}).map(([id, p]) => [String(p.gameId), id]));
@@ -211,7 +211,7 @@ function equipesDuCompte(compte, modeId, saisonId) {
  * Sert à l'ordre de la recherche (départs, voisins essayés d'abord) et, en rapide, à sauter les DPS très faibles.
  */
 const TIER = { T0: 1, "T0.5": 0.9, T1: 0.8, "T1.5": 0.7, T2: 0.6, T3: 0.45, T4: 0.3, T5: 0.1 };
-function forcesMode(modeId, prydwen) {
+export function forcesMode(modeId, prydwen) {
   if (!prydwen) return null;
   const a = prydwen.analytique && prydwen.analytique[{ fiction: "pf", ombre: "as" }[modeId]];
   const out = {};
@@ -281,7 +281,7 @@ function bilanEtoiles(n, max, total) {
 const pct = (x) => `${Math.round(x * 100)} %`;
 
 /** Pas lisible (1, 2, 5 × 10ⁿ) pour couvrir `etendue` en `nb` barres au plus. */
-function pasLisible(etendue, max, entier) {
+export function pasLisible(etendue, max, entier) {
   if (entier && etendue < max) return 1;
   const brut = Math.max(1, etendue / max), d = 10 ** Math.floor(Math.log10(brut));
   return [1, 2, 5, 10].map((k) => k * d).find((x) => x >= brut);
@@ -331,7 +331,7 @@ export function blocEssais(r, modeId = null) {
 }
 
 /** Ce que change le jeu à la main (battle.js : phBossRompu, robinAttend). */
-const AIDE_MAIN = [
+export const AIDE_MAIN = [
   ["phainon", "Phaénon garde son attaque normale renforcée, au lieu de Calamité, quand le boss est en Rupture."],
   ["robin", "Robin garde son ultime jusqu'à ce que chaque autre allié ait joué, puis les fait tous rejouer."],
 ];
@@ -469,7 +469,7 @@ function rendreResultat(ctx, modeId, etage, r, compact = false) {
 }
 
 /** Améliorations proposées sans nouveau perso (modes.js ameliorerEtage). */
-function blocAmeliorations(ctx, modeId, a) {
+export function blocAmeliorations(ctx, modeId, a) {
   const enPoints = modeId === "fiction" || modeId === "ombre";
   if (a.erreur) return h("p", { class: "aide" }, `Améliorations : calcul impossible (${a.erreur}).`);
   const titre = a.atteint

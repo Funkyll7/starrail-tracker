@@ -51,21 +51,16 @@
   <link rel="modulepreload" href="assets/js/domain/sim/croissance-jeu.js">
 </head>
 <body>
-  <header class="entete">
-    <div class="entete-ligne">
-      <button class="marque" type="button" id="marque" aria-label="Home">
-        <img src="assets/img/favicon.svg" alt="" width="28" height="28">
-        <span>
-          <span class="marque-nom">Layrical</span>
-        </span>
-      </button>
-      <nav class="onglets" aria-label="Menu"></nav>
-      <button id="sync" class="pastille-sync" type="button" data-statut="off"></button>
-    </div>
-  </header>
-  <main id="vue" class="vue">
-    <p class="aide">Loading…</p>
-  </main>
+  <div class="lay mode-page" id="lay">
+    <header class="haut n" id="haut"></header>
+    <div id="ec" class="n"><p class="att">Loading…</p></div>
+    <main id="vue" class="vue" hidden></main>
+    <div id="pied" class="n"></div>
+    <button id="bnd" class="n" type="button" data-bd hidden></button>
+    <nav class="nav n" id="nav" aria-label="Menu"></nav>
+    <div id="voi" hidden></div>
+    <dialog id="dlg"></dialog>
+  </div>
   <noscript><p class="alerte">This site needs JavaScript.</p></noscript>
   <script type="module" src="assets/js/main.js"></script>
 </body>

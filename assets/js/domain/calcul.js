@@ -272,7 +272,19 @@ export async function explorerMode(pool, propre, parties, { essais, fin, graine 
  *   3. cônes par exemplaire, revérification croisée et simulation finale (un worker), puis 100 combats par nœud.
  * Sans workers : tout sur un seul fil (calculer("mode")).
  */
-export async function simulerMode(data, progres = () => {}) {
+export async function simulerMode({ signal, ...data }, progres = () => {}) {
+  if (!signal) return rechercherMode(data, progres);
+  const pool = [];
+  return new Promise((ok, ko) => {
+    const arreter = () => { for (const w of pool) w.terminate(); ko(new DOMException("Recherche annulée", "AbortError")); };
+    if (signal.aborted) return arreter();
+    signal.addEventListener("abort", arreter, { once: true });
+    rechercherMode(data, (p) => { if (!signal.aborted) progres(p); }, pool).then(ok, ko);
+  });
+}
+
+/** `suivi` reçoit les workers créés : l'appelant peut les arrêter (recherche annulée). */
+async function rechercherMode(data, progres, suivi = []) {
   const propre = JSON.parse(JSON.stringify(data));
   const t0 = Date.now();
   const profond = propre.profondeur === "approfondie";
@@ -286,23 +298,30 @@ export async function simulerMode(data, progres = () => {}) {
   } catch {
     pool = [];
   }
+  suivi.push(...pool);
   if (!pool.length) return calculer("mode", { ...data, fin: t0 + BUDGET }, progres);
   try {
     // Équipes de tous les nœuds ensemble (exploration.js). Trop peu de persos pour remplir l'étage : ancienne recherche, sur un worker.
     const objectifs = objectifsEtage(propre.mode, parties);
     const cyclesMax = parties[0].niv.cycles || 0; // même réserve que modes.js (finirMode)
-    if (new Set(vivier(propre.personnages, propre.exclus || [])).size < 4 * parties.length) return (await executerSur(pool.slice(0, 1), [{ type: "mode", data: { ...propre, fin: t0 + BUDGET } }]))[0];
+    if (!propre.equipes && new Set(vivier(propre.personnages, propre.exclus || [])).size < 4 * parties.length) return (await executerSur(pool.slice(0, 1), [{ type: "mode", data: { ...propre, fin: t0 + BUDGET } }]))[0];
     const vers = (eqs) => ({ parties: parties.length, equipes: eqs.map((e) => candidatDe(propre.mode, e)) });
     const publier = (tr, etape, part = 0) => { const a = apercuDe(tr, objectifs, cyclesMax); if (a) progres({ etape, fait: Math.round(part * 100), total: 100, apercu: a }); };
-    progres({ etape: "équipes", fait: 0, total: 100 });
-    const aJouer = Math.max(900, ESSAIS_PAR_NOEUD[propre.mode] * parties.length) * (profond ? 4 : 1);
-    const trouve = await explorerMode(pool, propre, parties, { essais: aJouer, fin: t0 + BUDGET, surMieux: (eqs, part) => publier(vers(eqs), "équipes", part) });
-    if (!trouve.meilleures.length) return { parties: parties.length, equipes: [], message: "Aucune répartition possible." };
-    const trouvees = vers(trouve.meilleures[0].equipes);
-    publier(trouvees, "équipement");
+    // Équipes choisies par le joueur : ni recherche ni essai d'équipement, seulement les 100 combats.
+    let trouvees = propre.equipes ? { parties: parties.length, equipes: propre.equipes.map((membres) => ({ membres, note: 0, est: null })) } : null;
+    let joues = 0;
+    if (!trouvees) {
+      progres({ etape: "équipes", fait: 0, total: 100 });
+      const aJouer = Math.max(900, ESSAIS_PAR_NOEUD[propre.mode] * parties.length) * (profond ? 4 : 1);
+      const trouve = await explorerMode(pool, propre, parties, { essais: aJouer, fin: t0 + BUDGET, surMieux: (eqs, part) => publier(vers(eqs), "équipes", part) });
+      if (!trouve.meilleures.length) return { parties: parties.length, equipes: [], message: "Aucune répartition possible." };
+      trouvees = vers(trouve.meilleures[0].equipes);
+      joues = trouve.joues;
+      publier(trouvees, "équipement");
+    }
     const tEquipDebut = Date.now();
     let choix = [];
-    if (propre.inventaire) {
+    if (propre.inventaire && !propre.equipes) {
       const fin = profond ? tEquipDebut + BUDGET : tEquipDebut + EQUIPEMENT_MS;
       const nb = trouvees.equipes.reduce((t, e) => t + e.membres.length, 0);
       // Rapide : temps juste pour chaque perso. Approfondie : chaque perso va au bout (tous les sets, cônes, croisements).
@@ -320,7 +339,7 @@ export async function simulerMode(data, progres = () => {}) {
     const essais = await centEssais(conseils && pool.length > 1 ? pool.slice(0, -1) : pool, propre, res, parties, objectifs, cyclesMax, progres);
     if (conseils) res.ameliorations = await conseils;
     delete res.hypos;
-    return { ...res, essais, duree: Date.now() - t0, workers: pool.length, profondeur: profond ? "approfondie" : "rapide", combats: trouve.joues,
+    return { ...res, essais, duree: Date.now() - t0, workers: pool.length, profondeur: profond ? "approfondie" : "rapide", combats: joues,
       phases: { equipes: tEquipDebut - t0, equipement: tEquip - tEquipDebut, finale: tCent - tEquip, essais: Date.now() - tCent } };
   } finally {
     for (const w of pool) w.terminate();

@@ -1,0 +1,591 @@
+/**
+ * combats.js — accueil et écran Combats : choix du mode, étages (cristaux, oiseaux, emblèmes, pièces d'échecs), fiche de l'étage,
+ * recherche des équipes et résultat. Repris de la maquette « Menus de Layrical ».
+ * Écrans : home (accueil), avant (étages), etage, rech (recherche en cours), res (équipes).
+ */
+import { t, EN, dictionnaire } from "../core/langue.js";
+import { charger } from "./base.js";
+import { urlJeu, urlMonstre, urlPerso, idPerso } from "./images.js";
+import { A, el, esc, te, nb, pct, par, img, bouge, suite, MONTE, SAUTE, RM, pilules, pose, morph, anim, ouvre, ferme, dit, peindre, surClic, surRetour } from "./coque.js";
+import { chercher, annuler, enCours, ranger, resultat, surProgres, oublierRecherches } from "./recherche.js";
+import { AIDE_MAIN, pasLisible, niveauAideAha } from "./simmode.js";
+import { blocScenario } from "./scenario.js";
+import { cleNiveau } from "../domain/performances.js";
+import { moitiesDe, objectifsDe, objectifsEtage } from "../domain/sim/modes.js";
+import { coneParId } from "../domain/sim/catalogue-cones.js";
+import { niveauSim } from "../domain/sim/profils.js";
+import { importer, lier } from "./liaison.js";
+
+const NOMS = { chaos: "Salle de l'oubli", fiction: "Fiction pure", ombre: "Fantômes de l'apocalypse", arbitrage: "Arbitrage d'anomalie" };
+const FICHIERS = { chaos: "chaos.json", fiction: "fiction.json", ombre: "ombre.json", arbitrage: "arbitrage.json" };
+/** Dessin des étages : colonnes sur téléphone / grand écran, hauteur, filtre. */
+const FORMES = {
+  chaos: { fig: "cristal", c: 4, cp: 6, h: "72px", f: "hue-rotate(-38deg) saturate(1.2) drop-shadow(0 6px 9px #04081e99)" },
+  fiction: { fig: "oiseau", c: 2, cp: 4, h: "138px", f: "drop-shadow(0 8px 10px #04081e99)" },
+  ombre: { fig: "ombre", c: 2, cp: 4, h: "104px", f: "drop-shadow(0 8px 10px #04081e99)" },
+  arbitrage: { fig: "cavalier", c: 2, cp: 4, h: "128px", f: "drop-shadow(0 8px 10px #04081e99)" },
+};
+const MEMOIRES = [["Chaos", null], ["Xianzhou", 900], ["Belobog", 100]];
+const ELEM = { phys: ["Physical", "Physique"], fire: ["Fire", "Feu"], ice: ["Ice", "Glace"], light: ["Thunder", "Foudre"], wind: ["Wind", "Vent"], quantum: ["Quantum", "Quantique"], imag: ["Imaginary", "Imaginaire"] };
+const RANG = { BigBoss: 3, LittleBoss: 2, Elite: 1 };
+
+let ctx = null, D = null, S = null;
+const V = { e: "home", m: "chaos", n: null, d: "normal", mem: 0, vr: 1, main: 0, prof: "rapide", saisons: {}, eq: [], place: null };
+let zoom = 0, avant0 = 0, av0 = "";
+
+const points = () => V.m === "fiction" || V.m === "ombre";
+const mots = (n, mot) => `${nb(n)} ${mot}${Math.abs(n) >= 2 ? "s" : ""}`;
+const cycles = (n) => t(mots(n, "cycle"));
+const total = (n) => (points() ? t(`${nb(n)} points`) : cycles(n));
+const vide = () => !ctx.compte.listePersos().length;
+const jeu = () => (ctx.compte.data && ctx.compte.data.jeu) || {};
+
+/* ---------------------------------- saisons et étages ---------------------------------- */
+
+const serveur = (d) => new Date(`${d.replace(" ", "T")}+01:00`);
+function saisonsDe(m) {
+  const l = D[m];
+  if (m === "arbitrage") return l.slice().sort((a, b) => b.id - a.id);
+  return l.filter((s) => s.dates).sort((a, b) => b.dates.debut.localeCompare(a.dates.debut));
+}
+function saisonDe(m, mem = 0) {
+  if (m === "chaos" && mem) return D.chaos.find((s) => s.id === MEMOIRES[mem][1]);
+  const l = saisonsDe(m), now = new Date();
+  return l.find((s) => s.id === V.saisons[m]) || l.find((s) => s.dates && serveur(s.dates.debut) <= now && now < serveur(s.dates.fin)) || l[0];
+}
+/** Étages affichés d'une saison ; les 3 Cavaliers s'ouvrent ensemble (trois équipes différentes). */
+function etagesDe(m, s) {
+  if (m !== "arbitrage") return s.etages.filter((e) => e.etage !== 99);
+  return s.niveaux;
+}
+const cavaliersDe = (s) => {
+  const cav = s.niveaux.filter((n) => !n.boss);
+  return { id: `${s.id}-cavaliers`, nom: "Les 3 Cavaliers", cavaliers: cav, niveau: cav[0].niveau, objectifs: [],
+    particularites: cav.flatMap((c) => (c.particularites || []).map((x) => ({ ...x, nom: `${c.nom} — ${x.nom}` }))) };
+};
+const numero = (e, i) => e.etage ?? (Number((/Niv\. ?(\d+)/.exec(e.nom || "") || [])[1]) || i + 1);
+function nomEtage(m, s, n) {
+  if (n.cavaliers) return t("Les 3 Cavaliers");
+  if (m === "arbitrage") return n.boss ? t("Le Roi") : t(`Cavalier ${s.niveaux.indexOf(n) + 1}`);
+  const l = etagesDe(m, s);
+  return t(`Étage ${numero(n, l.findIndex((x) => x.id === n.id))}`);
+}
+/** Difficulté supérieure de cet étage : « Stellaire » (3 nœuds) ou « Désespérance » (Roi). */
+function superieure(m, s, n) {
+  if (m === "arbitrage") return n.boss && n.difficile ? "Désespérance" : null;
+  const sup = s.etages.find((e) => e.etage === 99);
+  if (!sup) return null;
+  const l = etagesDe(m, s);
+  return (sup.apres ? sup.apres === n.id : n === l[l.length - 1]) ? "Stellaire" : null;
+}
+function teteDe(moitie) {
+  const l = (moitie.vagues || []).flat().map((k) => D.ennemis[k]).filter(Boolean);
+  return l.sort((a, b) => (RANG[b.rang] || 0) - (RANG[a.rang] || 0) || b.pv - a.pv)[0] || null;
+}
+const imgEnnemi = (e) => (e ? ((D.decors.ennemisHd || []).includes(e.icone) ? `assets/img/ennemis-hd/${e.icone}.webp` : urlMonstre(e.icone)) : null) || "";
+const parties = () => moitiesDe(V.m, S.saison, S.n, V.d);
+const objectifs = (p = parties()) => (V.d === "stellaire" || S.n.cavaliers ? objectifsEtage(V.m, p) : objectifsDe(V.m, S.n));
+/** Les objectifs dits simplement : « 20 cycles restants sur 30 » devient « Gagner en 10 cycles ou moins ». */
+function phrase(o, max) {
+  if (o.type === "restants") return `${o.special ? t("Étoile stellaire :") : t("Gagner en")} ${EN ? `${cycles(max - o.valeur)} ${t("ou moins")}` : `${max - o.valeur} cycles ou moins`}`;
+  if (o.type === "ko") return t("Aucun personnage à terre");
+  if (o.type === "auPlus") return t(`Gagner en ${o.valeur} cycles ou moins`);
+  if (o.type === "points") return o.special ? `${t("Étoile stellaire :")} ${t(`${nb(o.valeur)} points`)}` : t(`Obtenir ${nb(o.valeur)} points`);
+  return t(o.texte);
+}
+
+/* ---------------------------------- étoiles obtenues en jeu ---------------------------------- */
+
+const etoilesJeu = (m, s, n, d) => jeu()[cleNiveau(m, s.id, n.id, d)] || null;
+function etoiles(m, s, n) {
+  const j = etoilesJeu(m, s, n);
+  return j ? { n: j.etoiles || 0, extra: j.extra || 0 } : null;
+}
+function bilanSaison(m, s) {
+  const l = etagesDe(m, s), x = l.map((n) => etoiles(m, s, n)).filter(Boolean);
+  return x.length ? `${x.reduce((a, b) => a + b.n, 0)}/${l.length * 3}` : null;
+}
+/** Le record du joueur sur cet étage : ses équipes jouées en jeu (import HoYoLAB). */
+function record() {
+  const { saison: s, n } = S;
+  if (n.cavaliers) {
+    const l = n.cavaliers.map((c) => etoilesJeu(V.m, s, c));
+    if (!l.every((j) => j && j.noeuds && j.noeuds[0])) return null;
+    return { etoiles: l.reduce((a, j) => a + (j.etoiles || 0), 0), max: 9, valeur: l.reduce((a, j) => a + (j.cycles || 0), 0), eq: l.map((j) => ({ ids: j.noeuds[0].ids, valeur: j.cycles })) };
+  }
+  if (V.m === "arbitrage" && V.d === "stellaire") return null;
+  const j = etoilesJeu(V.m, s, n), nb0 = parties().length;
+  if (!j) return null;
+  const v = V.d === "stellaire" ? (j.stellaire && j.stellaire.noeuds ? { ...j.stellaire, extra: j.extra } : j.tierce ? j : null) : j.tierce ? null : j;
+  if (!v || !v.noeuds || v.noeuds.length !== nb0) return null;
+  const st = V.d === "stellaire";
+  return { etoiles: Math.min(3, v.etoiles || 0) + (st ? v.extra || 0 : 0), max: st ? 4 : 3, valeur: points() ? v.points ?? v.noeuds.reduce((a, x) => a + (x.score || 0), 0) : v.cycles, eq: v.noeuds.map((x) => ({ ids: x.ids, valeur: x.score, bonus: x.bonus })) };
+}
+/** Dernières équipes gardées d'une visite précédente (meilleure simulation). */
+const gardee = () => (((ctx.compte.data || {}).meilleures || {})[cleNiveau(V.m, S.saison.id, S.n.id, V.d !== "normal")]) || null;
+
+/* ---------------------------------- personnages ---------------------------------- */
+
+const persoJeu = (gid) => ctx.compte.listePersos().find((p) => String(p.gameId) === String(gid) || idPerso(p) === String(gid)) || null;
+const COURTS = { 1414: "Dan Heng PT", 1213: "Dan Heng IL", 1506: EN ? "S. Wolf 999" : "Louve 999" };
+function nomCourt(gid, p) {
+  if (COURTS[gid]) return COURTS[gid];
+  if (Number(gid) >= 8000 && Number(gid) < 9000) return t("Pionnier");
+  const ref = D.persos[gid];
+  return p ? t(p.nom) : ref ? (EN ? ref.nomEn || ref.nom : ref.nom) : "?";
+}
+const portrait = (gid) => urlJeu(`image/character_preview/${gid}.png`) || "";
+/** Un membre : id du compte ou id du jeu → { gid, p, nom, src }. */
+function membre(x, duJeu) {
+  const p = duJeu ? persoJeu(x) : ctx.compte.personnages[x];
+  const gid = duJeu ? String(x) : p && idPerso(p);
+  return { id: p ? p.id : null, gid, p, nom: gid ? nomCourt(gid, p) : x, src: gid ? portrait(gid) : "" };
+}
+
+/* ---------------------------------- écrans ---------------------------------- */
+
+const modes = () => `<div class="mds">${Object.keys(NOMS).map((k) => `<button data-m="${k}" aria-pressed="${k === V.m}">${img(`assets/img/icones/mode-${k}.webp`)}${te(NOMS[k])}</button>`).join("")}</div>`;
+function reste(s) {
+  if (!s.dates) return t(s.id === 100 || s.id === 900 ? "Toujours ouvert" : "Saison en cours");
+  const debut = serveur(s.dates.debut) - new Date(), ms = serveur(s.dates.fin) - new Date();
+  if (debut > 0) return t(`Commence dans ${mots(Math.max(1, Math.ceil(debut / 864e5)), "jour")}`);
+  if (ms <= 0) return t("Saison terminée");
+  const j = Math.floor(ms / 864e5);
+  if (j < 2) return `<em>${j ? t("Plus qu'un jour") : t("Dernier jour")}</em>`;
+  return t(`Encore ${j} jours`);
+}
+const etoile3 = (x) => (x ? `<i>${"★".repeat(x.n)}${"☆".repeat(Math.max(0, 3 - x.n))}${x.extra ? "<u>★</u>" : ""}</i>` : "");
+
+function scene() {
+  const s = S.saison, f = FORMES[V.m], l = etagesDe(V.m, s), fond = D.decors[V.m] && D.decors[V.m][s.id];
+  const fig = (n) => (V.m === "ombre" ? "assets/img/icones/mode-ombre.webp" : V.m === "arbitrage" && n.boss ? "assets/img/icones/roi.webp" : D.decors.figures[f.fig]);
+  const b = bilanSaison(V.m, s), arb = V.m === "arbitrage";
+  return `<div class="sc" id="sc" style="background-image:linear-gradient(#080c18b3,#080c189e 12%,#080c1866 25%,#080c1833 36%,#080c1826 45%,#0c122033 60%,#0d13205c 75%,#0e15218c 88%,#0e1521a6)${fond ? `,url('${esc(fond)}')` : ""}">${modes()}
+<div class="sai"><p><b>${te(s.nom || "Prochaine saison")}</b>${reste(s)}${b ? `, ${b} ${t("étoiles")}` : `<br>${vide() ? t("Importe pour voir tes étoiles") : t("Lie HoYoLAB pour voir tes étoiles")}`}</p>${V.m === "chaos" && V.mem ? "" : `<button class="sec" data-f="sai">${t("Autres saisons")}</button>`}</div>
+${V.m === "chaos" ? `<div class="ong">${MEMOIRES.map((x, i) => `<button data-me="${i}" aria-pressed="${i === V.mem}">${te(x[0])}</button>`).join("")}</div>` : ""}
+<div class="cr ${V.m === "chaos" || V.m === "fiction" ? "" : "fige"}" style="--c:${f.c};--cp:${l.length > 12 ? 8 : f.cp};--h:${f.h};--f:${f.f}">${l.map((n) => {
+    const nom = nomEtage(V.m, s, n), x = etoiles(V.m, s, n);
+    return `<button data-z="${esc(n.id)}" aria-current="${!vide() && n.id === V.n}" aria-label="${esc(nom)}${x ? `, ${esc(t(`${x.n + (x.extra ? 1 : 0)} étoiles`))}` : ""}">${img(fig(n))}<b class="${arb ? "pla" : ""}">${arb ? esc(nom) : numero(n, l.indexOf(n))}</b>${etoile3(x)}</button>`;
+  }).join("")}</div></div>`;
+}
+
+const interrupteur = () => {
+  const n = superieure(V.m, S.saison, S.n);
+  return n ? `<label><span>${te(n)}<small>${n === "Stellaire" ? t("3 équipes, 1 étoile de plus") : t("Le Roi, plus difficile")}</small></span><input type="checkbox" role="switch" id="st" ${V.d === "stellaire" ? "checked" : ""}></label>` : "";
+};
+const tete = (b = "", suffixe = "") => `<div class="tit"><button class="ret" data-ar aria-label="${t("Retour")}">‹</button><h2>${esc(nomEtage(V.m, S.saison, S.n))}${suffixe}</h2>${b}</div>`;
+
+function etage() {
+  const l = parties(), max = l[0].niv.cycles || 0, j = S.n.cavaliers ? null : etoilesJeu(V.m, S.saison, S.n);
+  const cart = l.map((p, i) => {
+    const e = teteDe(p.moitie), f = (p.moitie.faiblesses && p.moitie.faiblesses.length ? p.moitie.faiblesses : p.niv.faiblesses) || (e ? e.faiblesses : []);
+    return `<article>${img(imgEnnemi(e))}<div><b>${te(e ? e.nom : "?")}</b>${l.length > 1 ? `${t(`Équipe ${i + 1}`)}, ` : ""}${t(`niveau ${p.moitie.niveau || p.niv.niveau || S.n.niveau || "?"}`)}<div class="fai" aria-label="${t("Faiblesses")}">${f.map((c) => `<span>${img(urlJeu(`icon/element/${ELEM[c][0]}.png`))}${te(ELEM[c][1])}</span>`).join("")}</div></div></article>`;
+  }).join("");
+  const obj = objectifs(l), acquis = j ? Math.min(3, V.d === "stellaire" && V.m !== "arbitrage" ? (j.stellaire ? j.stellaire.etoiles : j.tierce ? j.etoiles : 0) || 0 : j.etoiles || 0) : 0;
+  // HoYoLAB donne le nombre d'étoiles, pas lesquelles : coche seulement quand elles sont toutes là.
+  const fait = (o) => (o.special ? !!(j && j.extra > 0) : acquis >= 3);
+  const lignes = S.n.cavaliers ? [...new Set(obj.map((o) => phrase({ ...o, texte: o.texte.split(" : ").slice(1).join(" : ") }, max)))].map((x) => `<li>${esc(x)}</li>`).join("")
+    : obj.map((o) => `<li class="${o.special ? "st" : ""} ${fait(o) ? "oks" : ""}">${esc(phrase(o, max))}</li>`).join("");
+  const note = S.n.cavaliers ? t("pour chaque Cavalier") : obj.some(fait) ? t("✓ déjà obtenue") : j && acquis ? t(`${acquis} sur 3 en jeu`) : "";
+  return `<div class="en ${l.length > 2 ? "tr" : l.length < 2 ? "un" : ""}" style="--n:${l.length}">${cart}</div>
+<div class="obj"><h3>${t("Étoiles à gagner")}${vide() ? "" : `<button data-f="cor">${note || t("Noter mes étoiles")}</button>`}</h3><ul>${lignes}</ul></div>
+<div class="opt">${[["bon", "Bonus de l'étage"], ["reg", "Réglages"], ["com", "Choisir mes équipes"], ["don", "Détail des ennemis"]].map((x) => `<button data-f="${x[0]}">${t(x[1])}</button>`).join("")}</div>`;
+}
+
+/** Résultat affiché : la recherche de cette visite, sinon rien. */
+const trouve = () => resultat(V.m, S.saison, S.n, V.d);
+const essais = () => { const r = trouve(), x = r && r.essais; return x && V.main && x.main ? x.main : x; };
+
+function equipes() {
+  const l = parties(), R = record(), r = trouve(), g = gardee(), seul = l.length < 2, x = essais();
+  const voirRecord = R && V.vr;
+  const eq = voirRecord ? R.eq : r ? r.equipes : g ? g.equipes.map((membres) => ({ membres })) : [];
+  return eq.map((q, k) => {
+    const e = l[k] ? teteDe(l[k].moitie) : null, b = voirRecord ? q.bonus : q.bonus && q.bonus.nom;
+    const v = voirRecord ? (Number.isFinite(q.valeur) ? total(q.valeur) : "") : x && x.noeuds[k] ? (!points() && x.noeuds[k].victoire < 0.5 ? t("perdu") : total(x.noeuds[k].med))
+      : q.resultat ? (points() ? total(q.resultat.points.med) : q.resultat.victoire < 0.5 ? t("perdu") : total(q.resultat.cycles.med)) : "";
+    return `<section class="eq"><h3><div>${seul ? t("Ton équipe") : t(`Équipe ${k + 1}`)} ${t("contre")} ${te(e ? e.nom : "?")}${b ? `<small>${t("Bénédiction :")} ${te(b)}</small>` : ""}</div>${v ? `<span>${v}</span>` : ""}</h3><div class="per">${(voirRecord ? q.ids : q.membres).map((id) => {
+      const m = membre(id, voirRecord), h = q.equipements && q.equipements[id] && q.equipements[id].hypo;
+      return `<button class="${h ? "chg" : ""}" data-p="${k},${esc(id)}">${img(m.src)}${esc(m.nom)}</button>`;
+    }).join("")}</div></section>`;
+  }).join("");
+}
+
+function verdict() {
+  const R = record(), r = trouve(), x = essais(), g = gardee(), c = !points();
+  const ong = R && (r || g) ? `<div class="ong"><button data-vr="1" aria-pressed="${!!V.vr}">${t("Ton record")}</button><button data-vr="0" aria-pressed="${!V.vr}">${t("Équipes trouvées")}</button></div>` : "";
+  if (R && V.vr) return `${ong}<div class="ver"><strong>${R.etoiles} / ${R.max} ★</strong><p><b>${t("Record en jeu :")} ${total(R.valeur || 0)}</b>${R.etoiles >= R.max ? t("Garde ces équipes.") : t("Lance une recherche pour faire mieux.")}</p></div>`;
+  if (!r) return g ? `${ong}<div class="ver"><strong>${g.etoiles} / ${g.max} ★</strong><p><b>${t("Ta dernière recherche")}</b>${Number.isFinite(points() ? g.points : g.cycles) ? `${total(points() ? g.points : g.cycles)}. ` : ""}${t("Relance-la après un changement d'équipement.")}</p></div>` : ong;
+  if (!x) return `${ong}<div class="ver"><strong>${(r.etoiles || []).filter(Boolean).length} / ${(r.etoiles || []).length || 3} ★</strong><p><b>${t("Meilleures équipes possibles")}</b>${t("Avec plus de personnages, la recherche ira plus loin.")}</p></div>`;
+  const but = seuil(x), sup = V.d === "stellaire" && V.m !== "arbitrage";
+  const besoin = but == null ? "" : c ? t(`Il en faut ${nb(but)} ou moins.`) : t(`Il en faut ${nb(but)}.`);
+  const p = Math.round(x.etoilesMax * 100);
+  if (x.etoilesMax >= 0.3) return `${ong}<button class="ver" data-f="sta"><strong>${pct(p)}</strong><p><b>${sup ? t("de chances d'avoir les 4 étoiles") : S.n.cavaliers ? t("de chances d'avoir les 9 étoiles") : t("de chances d'avoir 3 étoiles")}</b>${t("En général")} ${total(x.med)}. ${besoin} <u>${t("Statistiques")}</u></p></button>`;
+  // Étoiles que l'équipe obtient le plus souvent.
+  const n = x.repartition.reduce((m, v, i) => (v >= x.repartition[m] ? i : m), 0);
+  const moins = R && (n < R.etoiles || (n === R.etoiles && (c ? x.med > R.valeur : x.med < R.valeur)));
+  return `${ong}<button class="ver" data-f="sta"><strong>${n} / ${x.max_etoiles} ★</strong><p><b>${moins ? t("Moins bien que ton record") : t("Pas encore toutes les étoiles")}</b>${x.main || r.essais.main ? `${V.main ? t("À la main,") : t("En auto,")} ` : ""}${t("en général")} ${total(x.med)}. ${besoin} <u>${t("Statistiques")}</u></p></button>`;
+}
+/** Total à atteindre pour toutes les étoiles (null si l'objectif se compte par équipe). */
+function seuil() {
+  const l = parties(), o = objectifs(l), max = l[0].niv.cycles || 0;
+  if (S.n.cavaliers) return null;
+  const v = o.map((x) => (x.type === "restants" ? max - x.valeur : x.type === "auPlus" ? x.valeur : x.type === "points" ? x.valeur : null)).filter((x) => x != null);
+  return v.length ? (points() ? Math.max(...v) : Math.min(...v)) : null;
+}
+function legende() {
+  const r = trouve();
+  if (record() && V.vr) return `<p class="legn">${t("Choisis un portrait pour voir son équipement.")}</p>`;
+  if (!r) return "";
+  if (r.choisies) return `<p class="legn">${t("Tes équipes, avec leur équipement actuel.")}</p>`;
+  return `<p class="legn">${r.equipes.some((q) => Object.values(q.equipements || {}).some((e) => e.hypo)) ? t("Cadre doré : un meilleur équipement existe dans ton compte.") : t("Garde ton équipement, c'est déjà le meilleur.")}</p>`;
+}
+const res = () => verdict() + equipes() + legende();
+
+function recherche() {
+  const T = enCours(), a = T && T.apercu, l = parties();
+  return `<div class="rch"><b>${T && T.choisies ? t("100 combats avec tes équipes") : t("Recherche de tes meilleures équipes")}</b><div class="bar"><i style="width:${T ? T.av : 0}%"></i></div><p>${T && T.choisies ? t("Quelques secondes. Tu peux continuer à naviguer.") : V.prof === "approfondie" ? t("Environ 10 minutes. Tu peux continuer à naviguer.") : t("Environ 1 minute. Tu peux continuer à naviguer.")}</p></div>${l.map((p, k) => {
+    const e = teteDe(p.moitie), q = a && a.equipes.find((x) => x.k === k && x.membres);
+    return `<section class="eq"><h3>${l.length > 1 ? `${t(`Équipe ${k + 1}`)} ` : ""}${t("contre")} ${te(e ? e.nom : "?")}${q ? `<span class="pro">${t("provisoire")}</span>` : ""}</h3><div class="per">${q ? q.membres.map((id) => { const m = membre(id); return `<button>${img(m.src)}${esc(m.nom)}</button>`; }).join("") : "<span></span>".repeat(4)}</div></section>`;
+  }).join("")}`;
+}
+const annulerB = () => `<button class="sec" style="width:100%;min-height:52px" data-an>${t("Annuler")}</button>`;
+
+function principal() {
+  if (vide()) return `<button class="go" data-im>${t("Importer mes personnages")}</button>`;
+  const besoin = 4 * parties().length, a = ctx.compte.listePersos().filter((p) => niveauSim(p)).length;
+  if (a < besoin) return `<button class="go mq" data-hy><span>${t("Lier HoYoLAB")}<small>${t(`Il faut ${besoin} personnages, tu en as ${a}`)}</small></span></button>`;
+  return `<button class="go" data-go>${V.e === "res" && trouve() ? t("Relancer la recherche") : t("Trouver mon équipe")}</button>`;
+}
+
+function accueil() {
+  const n = vide();
+  const cartes = () => `<b>${t("Choisis un mode")}</b><div class="car">${Object.keys(NOMS).map((k) => {
+    const s = saisonDe(k), l = etagesDe(k, s), der = l[l.length - 1], e = teteDe(moitiesDe(k, s, der, "normal")[0].moitie), b = bilanSaison(k, s);
+    return `<button data-m="${k}" style="background-image:linear-gradient(#0a0f1800,#0a0f1809 20%,#0a0f182b 40%,#0a0f1866 60%,#0a0f18b0 80%,#0a0f18e6),url('${esc(imgEnnemi(e))}'),linear-gradient(#4a2d52,var(--cas))">${te(NOMS[k])}<small>${reste(s)}${b ? `<br>${b} ${t("étoiles")}` : ""}</small></button>`;
+  }).join("")}</div>`;
+  const pas = () => `<div class="pas">${[["Importe tes personnages", "Avec HoYoLAB, la communauté officielle du jeu, ou ton UID, le numéro affiché en jeu", "data-im"], ["Choisis un étage", "Dans un des quatre modes de fin de jeu", "data-ho"], ["Joue l'équipe trouvée", "Tu vois tes chances d'avoir les étoiles", "data-ex"]].map((x, i) => `<button ${x[2]}><i>${i + 1}</i><p><b>${t(x[0])}</b><span>${t(x[1])}</span></p></button>`).join("")}</div>`;
+  const pied = n ? `<button class="go" data-im>${t("Importer mes personnages")}</button><button class="lien" style="width:100%" data-ho>${t("Visiter sans importer")}</button>` : "";
+  const titre = `<h2>${t("Trouve ta meilleure équipe")}</h2><p>${t("Layrical essaie tes personnages contre chaque étage et te dit lesquels jouer.")}</p>`;
+  return { html: `<div class="acc ${n ? "gr" : ""}"></div><div class="ho">${titre}</div>${n && A.pc ? `<div class="ho" style="display:flex;gap:20px">${pied.replaceAll("width:100%", "")}</div>` : ""}${n ? pas() : cartes()}`, pied: A.pc ? "" : pied };
+}
+
+/* ---------------------------------- peindre ---------------------------------- */
+
+function vue(doux = false) {
+  avant0 = V.e === "etage" ? pose() || 0 : 0;
+  let html, pied = "";
+  const T = enCours();
+  if (V.e === "rech" && !(T && ici())) V.e = trouve() ? "res" : "etage";
+  if (V.e === "home") ({ html, pied } = accueil());
+  else if (V.e === "avant") { html = scene(); if (vide()) pied = `<button class="go" data-im>${t("Importer mes personnages")}</button>`; }
+  else if (A.pc) {
+    const droite = V.e === "rech" ? recherche() + annulerB() : V.e === "res" ? res() + principal() : `<div class="inv"><p>${vide() ? t("Importe tes personnages pour lancer une recherche.") : t("Tes équipes apparaîtront ici.")}</p>${principal()}</div>`;
+    html = `${tete(interrupteur())}<div class="duo ${parties().length > 2 ? "ste" : ""}"><div>${etage()}</div><div>${droite}</div></div>`;
+  } else if (V.e === "etage") { html = tete(interrupteur()) + etage(); pied = principal(); }
+  else if (V.e === "rech") { html = tete("", t(" : tes équipes")) + recherche(); pied = annulerB(); }
+  else { html = tete("", t(" : tes équipes")) + res(); pied = principal(); }
+  peindre({ html, pied, doux });
+  const serre = parties3() && V.e !== "etage" && V.e !== "home";
+  el("ec").style.setProperty("--ph2", serre ? "5.8cqh" : "9cqh");
+  el("ec").style.setProperty("--ph", serre && !A.pc ? "6.3cqh" : "10.2cqh");
+  bande();
+  entre(doux);
+}
+const parties3 = () => S && S.n && V.e !== "avant" && parties().length > 2;
+
+/** Animations d'arrivée, seulement quand l'écran a changé. */
+function entre(doux) {
+  pilules(el("lay"));
+  const c = [V.e, V.m, V.d, V.vr, V.main, vide(), V.mem, A.pc, V.n].join(), v = av0.split(",");
+  av0 = c;
+  if (zoom || (v[1] && v[7] !== String(A.pc))) return;
+  if (V.e === "rech") { if (!doux) suite(".rch,.eq", MONTE, 60); return; }
+  if (V.e === "home") { if (v[0] !== "home" || v[5] !== String(vide())) { bouge(el("ec").querySelector(".acc"), [{ opacity: 0 }, { opacity: 1 }], { duration: 400 }); suite(".pas button,.car button", MONTE, 60); } return; }
+  if (V.e === "avant") {
+    if (v[0] !== "avant" || v[1] !== V.m || v[6] !== String(V.mem)) {
+      if (v[1] !== V.m || v[0] !== "avant") bouge(el("sc"), [{ opacity: 0.15 }, { opacity: 1 }], { duration: 420 });
+      suite(".cr button", SAUTE, V.m === "chaos" ? 26 : 70, { duration: 380 });
+      if (v[1] !== V.m) bouge(el("sc").querySelector(".sai"), MONTE);
+    }
+    return;
+  }
+  if (V.e === "etage") { if (v[0] === "etage" && v[2] !== V.d && v[8] === String(V.n)) morph(avant0); else if (v[0] !== "etage") suite(".en,.obj,.opt", MONTE, 50); return; }
+  if (v[0] !== "res" || v[3] !== String(V.vr) || v[4] !== String(V.main)) {
+    bouge(el("ec").querySelector(".ver strong"), SAUTE, { duration: 460 });
+    bouge(el("ec").querySelector(".ver"), [{ opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1 }]);
+    suite(".eq,.legn", MONTE, 80, { d: 80 });
+    suite(".chg img", [{ boxShadow: "0 0 0 0 #e0b98300" }, { boxShadow: "0 0 0 9px #e0b98366", offset: 0.5 }, { boxShadow: "0 0 0 3px #e0b983" }], 120, { d: 620, duration: 520 });
+  }
+}
+
+/* ---------------------------------- recherche ---------------------------------- */
+
+const ici = () => { const T = enCours(); return !!T && el("vue").hidden && A.page === "combats" && S && T.mode === V.m && T.saison.id === S.saison.id && T.niv.id === V.n && T.d === V.d && (V.e === "rech" || V.e === "res"); };
+/** Bande au-dessus du menu : la recherche continue pendant qu'on navigue. */
+export function bande() {
+  const b = el("bnd"), T = enCours(), cache = b.hidden;
+  b.hidden = !T || ici();
+  if (b.hidden) return;
+  b.innerHTML = `<span>${T.fin ? (T.erreur ? t("Recherche arrêtée") : t("Équipes trouvées")) : `${t("Recherche :")} ${pct(Math.min(99, Math.round(T.av)))}`}<small>${te(NOMS[T.mode])}, ${esc(nomEtage(T.mode, T.saison, T.niv))}${T.d === "stellaire" ? ` ${T.mode === "arbitrage" ? t("Désespérance") : t("stellaire")}` : ""}</small></span><b>${t("Voir")}</b><i style="width:${T.av}%"></i>`;
+  if (cache) bouge(b, [{ translate: "0 100%", opacity: 0 }, { translate: "0 0", opacity: 1 }]);
+}
+surProgres((T, genre) => {
+  if (!ici()) { bande(); return; }
+  if (genre === "fin") {
+    ranger();
+    if (T.erreur) { V.e = "etage"; vue(); dit(T.erreur); return; }
+    V.e = "res"; V.vr = 0; V.main = 0;
+    vue();
+  } else if (genre === "apercu") {
+    const deja = [...el("ec").querySelectorAll(".eq")].map((x) => [...x.querySelectorAll("img")].map((i) => i.src).join());
+    vue(true);
+    el("ec").querySelectorAll(".eq").forEach((q, k) => { if ([...q.querySelectorAll("img")].map((i) => i.src).join() !== deja[k]) suite(".per button", SAUTE, 50, { duration: 380 }, q); });
+  } else { const i = el("ec").querySelector(".bar i"); if (i) i.style.width = `${T.av}%`; }
+});
+function lancer(choisies = null) {
+  V.vr = 0; V.main = 0; V.e = "rech";
+  chercher(ctx, { mode: V.m, saison: S.saison, niv: S.n, d: V.d, profondeur: V.prof, equipes: choisies });
+  vue();
+}
+
+/* ---------------------------------- fenêtres ---------------------------------- */
+
+const listeSets = (l, dej) => `<ul>${(l || []).map((x) => { const neuf = dej && !dej.some((y) => y.nom === x.nom && y.n === x.n); return `<li>${neuf ? "<strong>" : ""}${te(x.nom)}${neuf ? "</strong>" : ""}, ${t(`${x.n} pièces`)}${dej && !neuf ? ` ${t("(déjà portées)")}` : ""}</li>`; }).join("") || `<li>${t("Aucun ensemble")}</li>`}</ul>`;
+const nomCone = (c) => { const k = c && coneParId(c.id); return k ? t(k.nomFr || k.nom) : c && c.nom ? t(c.nom) : null; };
+function fiche(k, id) {
+  const enJeu = record() && V.vr, r = trouve(), q = !enJeu && r ? r.equipes[k] : null, m = membre(id, enJeu), p = m.p, x = q && q.equipements && q.equipements[id], h = x && x.hypo;
+  if (!p) return ouvre(`<h3>${esc(m.nom)}</h3><p>${t("Ce personnage n'est pas dans ton compte importé.")}</p>`);
+  let corps;
+  const porte = p.cone ? nomCone({ nom: p.cone.nom }) + ` (S${p.cone.s || 1})` : t("Sans cône");
+  if (h) {
+    const g = q.gain || {}, a = g.avant, b = q.resultat;
+    const pts = points() ? Math.round(g.note || 0) : 0, cyc = a && !points() ? a.cycles.med - b.cycles.med : 0;
+    const gain = points() ? (pts >= 1 ? `<strong>+${nb(pts)} points</strong> ${t("pour l'équipe.")}` : t("Le même résultat, à quelques points près : facultatif."))
+      : a && a.victoire < 0.5 && b.victoire >= 0.5 ? t("Avec cet équipement, l'équipe gagne.") : cyc >= 1 ? `<strong>${esc(cycles(cyc))}</strong> ${t("de moins pour l'équipe.")}` : t("Moins d'un cycle gagné : facultatif.");
+    const c = q.cones && q.cones[id], change = h.cone !== undefined && h.cone && nomCone(h.cone) !== nomCone(p.cone && { nom: p.cone.nom });
+    corps = `<p>${gain}</p><div class="cmp"><div><b>${t("Tu portes")}</b>${listeSets(p.sets)}${change ? `<p>${esc(porte)}</p>` : ""}</div><div><b>${t("Mets plutôt")}</b>${listeSets(x.sets, p.sets || [])}${change ? `<p><strong>${esc(nomCone(h.cone))} (S${h.cone.s})</strong></p>` : ""}</div></div>${change ? "" : `<p>${t("Cône à garder :")} ${esc(c ? `${nomCone(c)} (S${c.s})` : porte)}</p>`}`;
+  } else corps = `<div class="cmp" style="grid-template-columns:1fr"><div><b>${q && !r.choisies ? t("Garde ton équipement") : t("Équipement actuel")}</b><ul><li>${esc(porte)}</li></ul>${listeSets(p.sets)}</div></div>`;
+  ouvre(`<h3>${te(p.nom)}</h3>${corps}<button class="lien" data-pf="${esc(p.id)}" style="color:var(--enc);font-weight:600;margin-top:6px">${t("Ouvrir la fiche complète")}</button>`);
+}
+
+/** Barres de la répartition des 100 combats. */
+function barres(x) {
+  const pts = points(), n = x.combats.length, fic = V.m === "fiction", joues = x.combats.filter((c) => pts || c.gagne), perdus = n - joues.length;
+  const plein = (c) => c.etoiles === x.max_etoiles, l = [];
+  if (joues.length) {
+    const v = joues.map((c) => c.total), min = Math.min(...v), max = Math.max(...v), pas = pasLisible(max - min, pts && max >= 1e4 ? 5 : 7, !pts);
+    for (let a = Math.floor(min / pas) * pas; a <= max; a += pas) {
+      const q = joues.filter((c) => c.total >= a && c.total < a + pas);
+      l.push({ nom: pts ? `${nb(a)}<small>${t("à")} ${nb(a + pas - 1)}</small>` : pas === 1 ? nb(a) : `${nb(a)}-${nb(a + pas - 1)}`, n: q.length, ok: q.filter(plein).length });
+    }
+  }
+  if (perdus) l.push({ nom: t("perdu"), n: perdus, ok: 0, perdu: 1 });
+  const haut = Math.max(...l.map((b) => b.n));
+  return `<div class="his">${l.map((b) => `<div class="${b.ok ? "" : "m"}"><span>${b.n ? pct(Math.round((b.n / n) * 100)) : ""}</span><i style="height:max(2px,calc(${(b.n / haut).toFixed(3)}*var(--hh,82px)))${b.ok && b.ok < b.n ? `;background:linear-gradient(to top,#38629c ${Math.round((b.ok / b.n) * 100)}%,#8593a8 0)` : ""}"></i>${b.nom}</div>`).join("")}</div>
+<p class="cle">${l.some((b) => b.ok) ? `<i></i>${t(`${x.max_etoiles} étoiles`)}` : ""}${l.some((b) => b.ok < b.n) ? `<i class="g"></i>${t("Il manque une étoile ou plus")}` : ""}</p>`;
+}
+function stats(garde) {
+  const r = trouve(), x = essais();
+  if (!x) return;
+  const pts = points(), but = seuil(), f = (v, ok) => (!pts && !ok ? t("perdu") : nb(v));
+  const aides = V.main ? AIDE_MAIN.filter(([id]) => x.persos && x.persos.includes(id)).map(([, y]) => `<p>${te(y)}</p>`).join("") : "";
+  // En cycles, le meilleur combat est le plus court ; en points, le plus haut.
+  const lig = x.noeuds.map((z, k) => { const pire = pts ? z.min : z.max, haut = pts ? z.max : z.min; return `<tr><td>${t(`Équipe ${k + 1}`)}</td><td>${f(pire, z.victoire >= 1)}</td><td>${f(z.med, z.victoire >= 0.5)}</td><td>${f(haut, z.victoire > 0)}</td>${pts ? "" : `<td>${pct(Math.round(z.victoire * 100))}</td>`}</tr>`; }).join("");
+  const faible = x.noeuds.length > 1 && x.etoilesMax < 0.3 ? x.noeuds.map((z, k) => [z, k]).sort((a, b) => a[0].victoire - b[0].victoire || (pts ? a[0].med - b[0].med : b[0].med - a[0].med))[0][1] : null;
+  const am = r.ameliorations && r.ameliorations.etapes && r.ameliorations.etapes.length ? `<details class="plus"><summary>${t("Comment gagner plus d'étoiles")}</summary><ol>${r.ameliorations.etapes.map((s) => `<li><b>${t(`Équipe ${s.noeud}`)}</b> ${te(s.libelle)}</li>`).join("")}</ol></details>` : "";
+  ouvre(`<h3>${t("Statistiques des 100 combats")}</h3>${r.essais.main ? `<div class="ong"><button data-mn="0" aria-pressed="${!V.main}">${t("En auto")}</button><button data-mn="1" aria-pressed="${!!V.main}">${t("À la main")}</button></div>` : ""}${aides}${barres(x)}
+<p>${pts ? (but ? t(`Points de l'étage : il en faut ${nb(but)}.`) : "") : `${t("Cycles : le temps du combat. Moins il y en a, mieux c'est.")} ${but ? t(`Il en faut ${nb(but)} ou moins.`) : ""}`}</p>
+<table><tr><th></th><th>${t("Pire")}</th><th>${t("Typique")}</th><th>${t("Meilleur")}</th>${pts ? "" : `<th>${t("Gagné")}</th>`}</tr>${lig}</table>
+${faible == null ? "" : `<p>${t(`L'équipe ${faible + 1} est la plus lente.`)}${record() ? ` ${t("Ton record en jeu reste ta meilleure référence.")}` : ""}</p>`}${am}<button class="lien" data-f="cal">${t("Détails du calcul")}</button>`, { garde });
+}
+function calcul() {
+  const r = trouve();
+  if (!r) return;
+  const l = [["Combats joués par équipe", nb(r.essais ? r.essais.n : 24)], ["Façon de jouer", t(r.essais && r.essais.main ? "Auto, puis à la main" : "Auto")], ["Recherche", r.choisies ? t("Tes équipes") : `${t(r.profondeur === "approfondie" ? "Approfondie" : "Rapide")}, ${nb(r.combats || 0)} ${t("essais")}`],
+    ["Durée", `${nb((r.duree || 0) / 1000, 0)} s`], ["Règles de combat", t("Lues dans le jeu")], ["Correction ajoutée", (r.calage && r.calage.parMode && r.calage.parMode[V.m]) === 1 ? t("Aucune") : `×${(r.calage && r.calage.parMode && r.calage.parMode[V.m]) || 1}`]];
+  ouvre(`<h3>${t("Détails du calcul")}</h3><table>${l.map((x) => `<tr><td>${t(x[0])}</td><td>${x[1]}</td></tr>`).join("")}</table><button class="lien" data-f="sta">${t("Revenir aux statistiques")}</button>`);
+}
+async function bonus() {
+  await dictionnaire("textes");
+  const s = S.saison, n = S.n, b = [];
+  for (const x of n.particularites || []) b.push(x);
+  const z = n.buff && n.buff.texte ? n.buff : s.buff && s.buff.texte ? s.buff : null;
+  if (z) b.push(z);
+  const choix = V.m === "arbitrage" ? (n.boss && n.difficile && n.difficile.buffsAuChoix) || [] : s.buffsAuChoix || [];
+  const listes = Array.isArray(choix[0]) ? choix.slice(0, parties().length) : choix.length ? [choix] : [];
+  const bloc = (x) => `<div class="bnf">${x.nom ? `<b>${te(x.nom)}</b>` : ""}${par(x.texte)}</div>`;
+  ouvre(`<h3>${t("Bonus de l'étage")}</h3>${b.map(bloc).join("")}${listes.map((l, i) => `<h4>${t("Bénédictions au choix")}${listes.length > 1 ? `, ${t(`équipe ${i + 1}`)}` : ""}</h4>${l.map(bloc).join("")}`).join("")}${(s.buffsSecondaires || []).length ? `<h4>${t("Effets secondaires")}</h4>${s.buffsSecondaires.map(bloc).join("")}` : ""}${!b.length && !listes.length ? `<p>${t("Cet étage n'a pas de bonus.")}</p>` : ""}${listes.length ? `<p>${t("La recherche choisit la meilleure pour chaque équipe.")}</p>` : ""}`);
+}
+function reglages(garde) {
+  const aha = niveauAideAha(ctx.compte);
+  const o = (k, v, l, a) => `<button data-${k}="${v}" aria-pressed="${a}">${t(l)}</button>`;
+  ouvre(`<h3>${t("Réglages de la recherche")}</h3><h4>${t("Durée")}</h4><div class="ong">${o("rg", "rapide", "Rapide (1 min)", V.prof === "rapide")}${o("rg", "approfondie", "Approfondie (10 min)", V.prof === "approfondie")}</div><p>${V.prof === "rapide" ? t("Suffit presque toujours.") : t("Quatre fois plus de combats, et tous tes équipements essayés un par un.")}</p>
+<h4>${t("Aide d'Aha")}</h4><div class="ong">${[0, 1, 2, 3].map((x) => o("ah", x, x ? `Niv. ${x}` : "Aucune", aha === x)).join("")}</div><p>${t("Bonus de l'événement « Puissance des vœux », dans les étages touchés par la Voracité. Niveau 3 une fois l'événement terminé.")}</p>
+<button class="lien" data-f="sce">${t("Essayer d'autres eidolons ou statistiques")}</button>`, { garde });
+}
+const scenario = () => { const b = blocScenario(ctx, () => { oublierRecherches(); scenario(); }); if ("open" in b) b.open = true; ouvre(b, { garde: true, apres: () => vue(true) }); };
+
+function saisons() {
+  const l = saisonsDe(V.m);
+  ouvre(`<h3>${t("Autres saisons")}</h3><div class="lst">${l.map((s) => { const b = bilanSaison(V.m, s); return `<button data-sa="${s.id}" aria-current="${s.id === S.saison.id}"><span><b>${te(s.nom || "Prochaine saison")}</b>${s.dates ? reste(s) : t(`Saison ${s.id}`)}</span>${b ? `<i>${b} ★</i>` : ""}</button>`; }).join("")}</div>${V.m === "ombre" ? `<button class="lien" data-su>${t("Mes runs et mes équipes notées à la main")}</button>` : ""}`);
+}
+function ennemis() {
+  const l = parties(), res0 = (e) => Object.entries(e.res || {}).filter(([, v]) => v).map(([c, v]) => `<span>${img(urlJeu(`icon/element/${ELEM[c][0]}.png`))}${pct(Math.round(v * 100))}</span>`).join("");
+  const carte = (k, n) => {
+    const e = D.ennemis[k];
+    if (!e) return "";
+    return `<details class="enr"><summary>${img(urlMonstre(e.icone) || "")}<span><b>${te(e.nom)}${n > 1 ? ` ×${n}` : ""}</b>${t(`${nb(e.pv)} PV`)}<span class="fai">${e.faiblesses.map((c) => img(urlJeu(`icon/element/${ELEM[c][0]}.png`), t(ELEM[c][1]))).join("")}</span></span></summary><div><p>${[["Niveau", e.niveau], ["ATQ", nb(Math.round(e.atq))], ["DÉF", nb(Math.round(e.def))], ["VIT", nb(e.vit)], ["Robustesse", nb(e.robustesse)], ["RÉS effets", pct(Math.round((e.resEffets || 0) * 100))]].map((x) => `<span>${t(x[0])} <b>${x[1]}</b></span>`).join("")}</p>${res0(e) ? `<p>${t("Résiste à")} ${res0(e)}</p>` : ""}</div></details>`;
+  };
+  const compte = (v) => { const m = new Map(); for (const k of v) m.set(k, (m.get(k) || 0) + 1); return [...m]; };
+  ouvre(`<h3>${t("Détail des ennemis")}</h3>${l.map((p, i) => `${l.length > 1 ? `<h4>${t(`Équipe ${i + 1}`)}</h4>` : ""}${p.moitie.vagues.map((v, j) => `${p.moitie.vagues.length > 1 ? `<h5>${t(`Vague ${j + 1}`)}</h5>` : ""}${compte(v).map(([k, n]) => carte(k, n)).join("")}`).join("")}`).join("")}`);
+}
+
+/* Choisir mes équipes : on touche une place, puis un personnage. */
+const composition = () => { const c = cleNiveau(V.m, S.saison.id, S.n.id, V.d !== "normal"), n = parties().length; const x = ((V.compo ||= {})[c] ||= Array.from({ length: n }, () => [null, null, null, null])); return x; };
+function composer(garde) {
+  const c = composition(), l = parties(), pris = new Set(c.flat().filter(Boolean)), R = record();
+  if (!V.place) { for (let k = 0; k < c.length && !V.place; k++) { const j = c[k].indexOf(null); if (j >= 0) V.place = [k, j]; } }
+  const plein = c.every((e) => e.every(Boolean));
+  const y = el("dlg").querySelector(".ros") ? el("dlg").querySelector(".ros").scrollTop : 0;
+  const persos = ctx.compte.listePersos().filter((p) => niveauSim(p));
+  ouvre(`<h3>${t("Choisir mes équipes")}</h3><div class="cpo">${c.map((e, k) => `<div><b>${l.length > 1 ? t(`Équipe ${k + 1}`) : t("Ton équipe")}</b>${e.map((id, j) => { const m = id && membre(id); return `<button data-pl="${k},${j}" aria-pressed="${!!V.place && V.place[0] === k && V.place[1] === j}" aria-label="${m ? `${t("Retirer")} ${esc(m.nom)}` : t("Place libre")}">${m ? img(m.src) : "+"}</button>`; }).join("")}</div>`).join("")}</div>
+${plein ? "" : `<div class="ros">${persos.map((p) => { const m = membre(p.id); return `<button data-ch="${esc(p.id)}" ${pris.has(p.id) ? "disabled" : ""}>${img(m.src)}<span>${esc(m.nom)}</span></button>`; }).join("")}</div>`}
+<div class="cpb">${R && !plein ? `<button class="lien" data-rj>${t("Reprendre mes équipes en jeu")}</button>` : ""}${trouve() && !plein ? `<button class="lien" data-rt>${t("Reprendre les équipes trouvées")}</button>` : ""}${pris.size ? `<button class="lien" data-vi>${t("Tout enlever")}</button>` : ""}</div>
+${plein ? `<button class="go" data-te>${t("Jouer 100 combats")}</button>` : ""}`, { garde, annule: true });
+  const r = el("dlg").querySelector(".ros");
+  if (r) r.scrollTop = y;
+}
+/** Étoiles obtenues en jeu, corrigées à la main (mémoires permanentes, ou import absent). */
+function corriger(garde) {
+  const s = S.saison, l = S.n.cavaliers || [S.n], arb = V.m === "arbitrage", sup = !arb && superieure(V.m, s, S.n);
+  ouvre(`<h3>${t("Mes étoiles en jeu")}</h3>${l.map((n) => { const x = etoiles(V.m, s, n) || { n: 0, extra: 0 }; return `<h4>${esc(nomEtage(V.m, s, n))}</h4><div class="ong">${[0, 1, 2, 3].map((k) => `<button data-et="${esc(n.id)},${k}" aria-pressed="${x.n === k}">${k} ★</button>`).join("")}</div>${sup ? `<button class="lien" data-ex4="${esc(n.id)}">${x.extra ? t("Retirer l'étoile stellaire") : t("J'ai aussi l'étoile stellaire")}</button>` : ""}`; }).join("")}<p>${t("L'import HoYoLAB les remplit tout seul, sauf pour Xianzhou et Belobog.")}</p>`, { garde, apres: () => vue(true) });
+}
+const F = { sta: () => stats(), cal: calcul, bon: bonus, reg: () => reglages(), com: () => { V.place = null; composer(); }, don: ennemis, sai: saisons, sce: scenario, cor: () => corriger() };
+
+/* ---------------------------------- clics ---------------------------------- */
+
+const situer = () => { ctx.dernierMode = V.m; ctx.situer(V.e === "home" ? "accueil" : `mode-${V.m}`); };
+function allerMode(m) {
+  V.m = m; V.d = "normal"; V.e = "avant";
+  if (m !== "chaos") V.mem = 0;
+  placer();
+  situer();
+  vue();
+}
+/** Saison et étage affichés ; par défaut le dernier étage. */
+function placer() {
+  const s = saisonDe(V.m, V.mem), l = etagesDe(V.m, s);
+  const n = V.n && String(V.n).endsWith("-cavaliers") && V.m === "arbitrage" ? cavaliersDe(s) : l.find((x) => x.id === V.n) || l[l.length - 1];
+  S = { saison: s, n };
+  V.n = n.id;
+}
+const ouvrirEtage = (id) => {
+  const l = etagesDe(V.m, S.saison), n = l.find((x) => String(x.id) === String(id));
+  S.n = V.m === "arbitrage" && !n.boss ? cavaliersDe(S.saison) : n;
+  V.n = S.n.id; V.d = "normal"; V.vr = 1; V.main = 0;
+  V.e = "etage";
+};
+
+surClic((b, d) => {
+  if (A.page !== "combats" && !("bd" in d)) return false;
+  if (d.f && F[d.f]) F[d.f]();
+  else if (d.mn) { V.main = +d.mn; vue(true); stats(true); }
+  else if (d.p) { const i = d.p.indexOf(","); fiche(+d.p.slice(0, i), d.p.slice(i + 1)); }
+  else if (d.pf) { ferme(); ctx.ouvrirPerso(d.pf); }
+  else if (d.m) allerMode(d.m);
+  else if (d.me) { V.mem = +d.me; V.n = null; placer(); vue(); }
+  else if ("ho" in d) allerMode(V.m);
+  else if ("ex" in d) exemple();
+  else if ("im" in d) importer(ctx);
+  else if ("hy" in d) lier(ctx);
+  else if ("go" in d) lancer();
+  else if ("te" in d) { const c = composition().map((e) => e.slice()); ferme(); lancer(c); }
+  else if ("an" in d) { annuler(); V.e = "etage"; vue(); }
+  else if ("bd" in d) {
+    const T = enCours();
+    if (!T) return true;
+    V.m = T.mode; V.saisons[T.mode] = [100, 900].includes(T.saison.id) ? V.saisons[T.mode] : T.saison.id; V.mem = Math.max(0, MEMOIRES.findIndex((x) => x[1] === T.saison.id));
+    V.n = T.niv.id; V.d = T.d; V.vr = 0; V.main = 0; S = { saison: T.saison, n: T.niv };
+    V.e = T.fin ? (T.erreur ? "etage" : "res") : "rech";
+    const err = T.erreur;
+    if (T.fin) ranger();
+    ferme(); A.page = "combats"; situer(); vue();
+    if (err) dit(err);
+  } else if (d.vr) { V.vr = +d.vr; V.main = 0; vue(true); }
+  else if ("ar" in d) retour();
+  else if (d.z) zoomer(b, d.z);
+  else if (d.rg) { V.prof = d.rg; reglages(true); }
+  else if (d.ah) { ctx.compte.enregistrerJoueur({ aideAha: +d.ah }); oublierRecherches(); reglages(true); }
+  else if (d.sa) { V.saisons[V.m] = +d.sa; V.n = null; placer(); ferme(); vue(); }
+  else if ("su" in d) { ferme(); ctx.aller("mode-ombre", { sous: "runs" }); }
+  else if (d.pl) { const [k, j] = d.pl.split(",").map(Number), c = composition(); c[k][j] = null; V.place = [k, j]; composer(true); }
+  else if (d.ch !== undefined && A.page === "combats") { const c = composition(); if (V.place) { c[V.place[0]][V.place[1]] = d.ch; V.place = null; } composer(true); }
+  else if ("rj" in d) { record().eq.forEach((e, k) => { composition()[k] = [0, 1, 2, 3].map((j) => { const p = e.ids[j] && persoJeu(e.ids[j]); return p ? p.id : null; }); }); V.place = null; composer(true); }
+  else if ("rt" in d) { trouve().equipes.forEach((e, k) => { composition()[k] = [0, 1, 2, 3].map((j) => e.membres[j] || null); }); V.place = null; composer(true); }
+  else if ("vi" in d) { composition().forEach((e) => e.fill(null)); V.place = null; composer(true); }
+  else if (d.et || d.ex4) {
+    const id = d.et ? d.et.slice(0, d.et.lastIndexOf(",")) : d.ex4, n = (S.n.cavaliers || [S.n]).find((x) => String(x.id) === id), j = etoilesJeu(V.m, S.saison, n) || {};
+    ctx.compte.enregistrerEtoilesJeu([{ cle: cleNiveau(V.m, S.saison.id, n.id), val: { extra: 0, ...j, ...(d.et ? { etoiles: +d.et.slice(d.et.lastIndexOf(",") + 1) } : { etoiles: j.etoiles ?? 3, extra: j.extra ? 0 : 1 }), date: new Date().toISOString().slice(0, 10), source: "manuel" } }]);
+    corriger(true);
+  } else return false;
+  return true;
+});
+document.addEventListener("change", (ev) => {
+  if (ev.target.id !== "st") return;
+  V.d = ev.target.checked ? "stellaire" : "normal"; V.e = "etage"; V.vr = 1;
+  vue();
+  const k = el("st");
+  k.checked = V.d === "normal"; k.offsetWidth; k.checked = V.d !== "normal";
+  k.focus({ focusVisible: false });
+});
+function retour() {
+  if (V.e === "etage" || A.pc) { zoom = 1; V.e = "avant"; V.d = "normal"; vue(); zoom = 0; anim("rec"); }
+  else { V.e = "etage"; vue(); }
+}
+surRetour(() => {
+  if (A.page !== "combats" || V.e === "home") return false;
+  if (V.e === "avant") { V.e = "home"; situer(); vue(); } else retour();
+  return true;
+});
+/** On plonge dans le cristal touché, jusqu'aux ennemis de l'étage. */
+function zoomer(b, id) {
+  if (V.e !== "avant") return;
+  const c = el("sc"), q = c.getBoundingClientRect(), k = b.querySelector("img").getBoundingClientRect(), x = k.x + k.width / 2, y = k.y + k.height / 2;
+  c.style.transformOrigin = `${x - q.x}px ${y - q.y}px`;
+  c.style.setProperty("--dx", `${q.x + q.width / 2 - x}px`);
+  c.style.setProperty("--dy", `${q.y + q.height / 2 - y}px`);
+  c.classList.add("fx"); c.offsetWidth; c.classList.add("zz");
+  setTimeout(() => {
+    if (V.e !== "avant" || A.page !== "combats") return;
+    zoom = 1; ouvrirEtage(id); vue(); zoom = 0;
+    anim("arr"); suite(".en article", MONTE, 80, { d: 60 }); suite(".obj,.opt button", MONTE, 45, { d: 160 });
+  }, RM.matches ? 0 : 440);
+}
+/** Nouveau joueur : à quoi ressemble un résultat. */
+function exemple() {
+  const eq = [1408, 1313, 1309, 1414];
+  ouvre(`<h3>${t("Exemple de résultat")}</h3><p>${t("Layrical joue 100 combats avec tes personnages, puis te montre :")}</p><section class="eq cla"><div class="per">${eq.map((g) => `<span>${img(portrait(g))}${esc(nomCourt(String(g), null))}</span>`).join("")}</div></section><ul class="pts"><li>${t("l'équipe à jouer, contre chaque ennemi")}</li><li>${t("tes chances d'avoir toutes les étoiles")}</li><li>${t("l'équipement à échanger, s'il y a mieux dans ton compte")}</li></ul><button class="go" data-im>${t("Importer mes personnages")}</button>`);
+}
+
+/* ---------------------------------- entrée ---------------------------------- */
+
+async function donnees() {
+  const [chaos, fiction, ombre, arbitrage, ennemisD, decors, persos] = await Promise.all([...Object.values(FICHIERS).map((f) => charger(`data/modes/${f}`)), charger("data/modes/ennemis.json"), charger("data/decors.json"), charger("data/reference/persos.json")]);
+  D = { chaos, fiction, ombre, arbitrage, ennemis: ennemisD, decors, persos: persos.persos || {} };
+}
+/** Affiche l'accueil (`mode` vide) ou l'écran d'un mode. */
+export async function rendreCombats(c, mode, doux = false) {
+  ctx = c;
+  if (!D) {
+    if (!el("ec").innerHTML) peindre({ html: `<div class="att" role="status">${t("Chargement…")}</div>` });
+    try { await donnees(); } catch (e) { peindre({ html: `<div class="inv"><p>${t("Impossible de charger les données. Vérifie ta connexion.")}</p></div>` }); return; }
+    if (A.page !== "combats") return;
+  }
+  if (!mode) V.e = "home";
+  else if (V.m !== mode || V.e === "home") { V.m = mode; V.e = "avant"; V.d = "normal"; }
+  placer();
+  vue(doux);
+}
+/** Compte ou réglages changés pendant l'affichage. */
+export const rafraichirCombats = () => { if (D && ctx && A.page === "combats") vue(true); };
