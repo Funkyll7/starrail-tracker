@@ -28,8 +28,8 @@ export function rendreEquipes(ctx, racine) {
     h("section", { class: "ligne entete-liste" },
       h("h2", {}, "Équipes"),
       h("span", { class: "aide" }, cible ? `Cible Nœud 2 : ${nb(cible)} (objectif ${nb(compte.data.palier.objectifTotal)} − Nœud 1)` : ""),
-      h("button", { class: "btn", type: "button", onclick: () => editerEquipe(ctx, null) }, "+ Nouvelle équipe"),
-      h("button", { class: "btn", type: "button", onclick: () => comparer(ctx), disabled: etat.enCours }, "Comparer les équipes du Nœud 2")),
+      h("button", { class: "btn", type: "button", onclick: () => editerEquipe(ctx, null) }, "Nouvelle équipe"),
+      h("button", { class: "btn", type: "button", onclick: () => comparer(ctx), disabled: etat.enCours }, "Comparer")),
     blocScenario(ctx, () => {
       oublierResultats();
       ctx.rafraichir();
@@ -61,7 +61,7 @@ function carteEquipe(ctx, e, cible) {
     const p = compte.personnages[id];
     return h("span", { class: `membre${p && p.kit ? "" : " non-simule"}`, title: p && p.kit ? "" : "pas modélisé dans le simulateur" },
       h("span", { class: `avatar ${rarete(p && p.rarete)}` }, p ? imgPerso(p, "icon", "avatar-img") : null, p ? (p.element ? h("span", { class: "avatar-el" }, imgElement(p.element) || pastilleElement(p.element)) : null) : null),
-      h("span", { class: "membre-nom" }, p ? p.nom : `${id} (absent)`));
+      h("span", { class: "membre-nom" }, p ? p.nom : "Absent du compte"));
   });
   return h(
     "article",
@@ -73,9 +73,9 @@ function carteEquipe(ctx, e, cible) {
     h("div", { class: "eq-membres" }, membres),
     e.notes ? h("p", { class: "aide" }, e.notes) : null,
     h("div", { class: "ligne" },
-      e.noeud === 2 ? h("button", { class: "btn btn-primaire", type: "button", onclick: (ev) => simuler(ev.currentTarget) }, "Simuler") : h("span", { class: "aide" }, "Simulation : Nœud 2 seulement."),
-      e.noeud === 2 ? h("button", { class: "btn", type: "button", onclick: () => voirCombat(ctx, e) }, "Un combat tour par tour") : null,
-      h("button", { class: "btn", type: "button", onclick: () => ctx.aller("palier", { equipe: e.id }) , disabled: e.noeud !== 2 }, "Palier"),
+      e.noeud === 2 ? h("button", { class: "btn btn-primaire", type: "button", onclick: (ev) => simuler(ev.currentTarget) }, "Simuler") : null,
+      e.noeud === 2 ? h("button", { class: "btn", type: "button", onclick: () => voirCombat(ctx, e) }, "Voir un combat") : null,
+      e.noeud === 2 ? h("button", { class: "btn", type: "button", onclick: () => ctx.aller("palier", { equipe: e.id }) }, "Améliorer") : null,
       h("button", { class: "btn", type: "button", onclick: () => editerEquipe(ctx, e.id) }, "Modifier"),
       h("button", { class: "btn", type: "button", onclick: () => editerEquipe(ctx, e.id, true) }, "Dupliquer")),
     zone

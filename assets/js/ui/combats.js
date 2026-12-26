@@ -353,7 +353,7 @@ function lancer(choisies = null) {
 
 /* ---------------------------------- fenêtres ---------------------------------- */
 
-const listeSets = (l, dej) => `<ul>${(l || []).map((x) => { const neuf = dej && !dej.some((y) => y.nom === x.nom && y.n === x.n); return `<li>${neuf ? "<strong>" : ""}${te(x.nom)}${neuf ? "</strong>" : ""}, ${t(`${x.n} pièces`)}${dej && !neuf ? ` ${t("(déjà portées)")}` : ""}</li>`; }).join("") || `<li>${t("Aucun ensemble")}</li>`}</ul>`;
+const listeSets = (l, dej) => `<ul>${(l || []).map((x) => { const neuf = dej && !dej.some((y) => y.nom === x.nom && y.n === x.n); return `<li>${neuf ? "<strong>" : ""}${te(String(x.nom).replace(/^2p /, "Un ensemble "))}${neuf ? "</strong>" : ""}, ${t(`${x.n} pièces`)}${dej && !neuf ? ` ${t("(déjà portées)")}` : ""}</li>`; }).join("") || `<li>${t("Aucun ensemble")}</li>`}</ul>`;
 const nomCone = (c) => { const k = c && coneParId(c.id); return k ? t(k.nomFr || k.nom) : c && c.nom ? t(c.nom) : null; };
 function fiche(k, id) {
   const enJeu = record() && V.vr, r = trouve(), q = !enJeu && r ? r.equipes[k] : null, m = membre(id, enJeu), p = m.p, x = q && q.equipements && q.equipements[id], h = x && x.hypo;

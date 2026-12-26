@@ -26,11 +26,11 @@ export function rendreRuns(ctx, racine) {
       h("div", {}, h("small", {}, "Meilleur Nœud 2"), h("b", {}, nb(b2))),
       h("div", { class: total >= objectif ? "bon" : "moyen" }, h("small", {}, `Total (objectif ${nb(objectif)})`), h("b", {}, nb(total))),
       h("div", {}, h("small", {}, "Manque"), h("b", {}, total >= objectif ? "3 étoiles ✓" : nb(objectif - total)))),
-    h("p", { class: "aide" }, "Attention : changer la formation d'un nœud en jeu peut effacer le score des deux nœuds. Le meilleur total compte s'il a été fait dans la même tentative."),
+    h("p", { class: "aide" }, "En jeu, changer l'équipe d'un nœud peut effacer le score des deux."),
     h("div", { class: "ligne entete-liste" },
-      h("h2", {}, `Runs (${compte.runs.length})`),
-      h("button", { class: "btn btn-primaire", type: "button", onclick: () => editerRun(ctx, null) }, "+ Noter une run")),
-    tableRuns(ctx)
+      h("h2", {}, "Mes combats"),
+      h("button", { class: "btn btn-primaire", type: "button", onclick: () => editerRun(ctx, null) }, "Noter un combat")),
+    compte.runs.length ? tableRuns(ctx) : h("p", { class: "aide" }, "Aucun combat noté pour l'instant.")
   );
 }
 

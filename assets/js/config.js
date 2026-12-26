@@ -42,7 +42,7 @@ export const CONFIG = {
   /** Vérification périodique tant que l'onglet est ouvert. */
   majIntervalleMs: 30 * 60 * 1000,
 
-  uidParDefaut: "716650153",
+  uidParDefaut: "",
 
   /**
    * API Mihomo : renvoie la VITRINE du profil (persos exposés en jeu), avec

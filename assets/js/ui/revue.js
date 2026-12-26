@@ -72,6 +72,7 @@ function carte(ctx, c, prefixe, edit) {
     const note = h("textarea", { class: "revue-note", rows: 2, placeholder: "Ce qui est différent dans le jeu (facultatif)…" }, sig ? sig.note || "" : "");
     note.addEventListener("change", () => ctx.compte.signaler(cle, true, note.value));
     const admin = ctx.estAdmin ? ctx.estAdmin() : false;
+    const source = () => h("p", { class: "revue-source" }, "Source : ", /^https?:/.test(c.source) ? h("a", { href: c.source, target: "_blank", rel: "noopener" }, c.source.replace(/^https?:\/\//, "").slice(0, 60)) : c.source);
     vider(el).append(...[
       h("header", { class: "revue-tete" },
         // Croix ✗ (signaler une erreur du simulateur) : réservée au compte admin.
@@ -85,10 +86,10 @@ function carte(ctx, c, prefixe, edit) {
       h("div", { class: "revue-cols" },
         c.jeu ? h("div", {}, h("small", {}, "Dans le jeu"), h("p", {}, c.jeu)) : null,
         c.sim && (admin || c.statut !== "exact") ? h("div", {}, h("small", {}, "Dans le simulateur"), h("p", {}, c.sim)) : null),
-      c.sim && !admin && c.statut === "exact" ? h("details", {}, h("summary", {}, "Dans le simulateur"), h("p", {}, c.sim)) : null,
+      !admin ? h("details", {}, h("summary", {}, "Dans le simulateur"), c.sim && c.statut === "exact" ? h("p", {}, c.sim) : null, blocParams(c, edit), c.source ? source() : null) : null,
       c.note && (admin || c.statut !== "exact") ? h("p", { class: "revue-remarque" }, c.note) : null,
-      blocParams(c, edit),
-      c.source ? h("p", { class: "revue-source" }, "Source : ", /^https?:/.test(c.source) ? h("a", { href: c.source, target: "_blank", rel: "noopener" }, c.source.replace(/^https?:\/\//, "").slice(0, 60)) : c.source) : null,
+      admin ? blocParams(c, edit) : null,
+      c.source && admin ? source() : null,
       sig ? note : null].filter(Boolean)); // append() écrirait « null »
   };
   rendre();

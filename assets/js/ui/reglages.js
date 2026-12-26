@@ -44,7 +44,7 @@ export async function importerEtoilesJeu(nuage, compte) {
 export function carteVersion() {
   const etat = h("p", { class: "aide" });
   const hist = h("div", {}, h("p", { class: "aide" }, "Chargement de l'historique…"));
-  const bouton = h("button", { class: "btn", type: "button" }, "Vérifier les mises à jour");
+  const bouton = h("button", { class: "btn btn-primaire", type: "button" }, "Vérifier les mises à jour");
   const appliquer = h("button", { class: "btn btn-primaire", type: "button", hidden: true, onclick: () => miseAJour.appliquer() }, "Mettre à jour");
 
   const rendre = () => {
@@ -71,8 +71,7 @@ export function carteVersion() {
     toast(dispo ? "Une mise à jour est disponible." : miseAJour.versionDistante ? "Déjà à jour." : "Impossible de joindre le site (hors ligne ?).", dispo ? "ok" : "info");
   });
   const carte = h("section", { class: "carte" },
-    h("h2", {}, "Version du site"),
-    h("p", { class: "maj-version" }, h("strong", {}, APP_VERSION), h("span", { class: "aide" }, "installée dans ce navigateur")),
+    h("h3", {}, `Version ${APP_VERSION}`),
     etat,
     h("div", { class: "ligne" }, bouton, appliquer),
     hist);

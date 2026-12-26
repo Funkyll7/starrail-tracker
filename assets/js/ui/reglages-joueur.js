@@ -27,7 +27,7 @@ export function panneauReglages(p, changer) {
     x.mult = x.mult || {};
     x.stats = x.stats || {};
     x.regles = x.regles || [];
-    vider(corps).append(
+    vider(corps).append(...[
       h("p", { class: "aide" }, "Pour tester une hypothèse ou corriger un chiffre faux sans attendre une mise à jour. S'applique à toutes les simulations où ce perso joue. Vide = inchangé."),
       h("h4", {}, "Multiplicateur de DGT (×)"),
       h("div", { class: "rj-grille" }, Object.entries(KINDS).map(([k, lib]) => champ(lib, x.mult[k], "×", (v) => { if (v === undefined) delete x.mult[k]; else x.mult[k] = v; }, "0.05"))),
@@ -37,7 +37,7 @@ export function panneauReglages(p, changer) {
       ...x.regles.map((r, i) => ligneRegle(r, () => { x.regles.splice(i, 1); maj(); rendre(); }, maj)),
       h("button", { type: "button", class: "btn", onclick: () => { x.regles.push({ id: "r" + Date.now().toString(36), actif: true, quand: "debutTour", alors: "bonusDgt", valeur: 20, tours: 1 }); maj(); rendre(); } }, "+ Ajouter une règle"),
       aDesReglages(p) ? h("button", { type: "button", class: "btn btn-danger rj-tout", onclick: () => { if (confirm(trad("Effacer tous mes réglages de ce perso ?"))) { delete p.surcharge; maj(); rendre(); } } }, "Tout effacer") : null,
-    );
+    ].filter(Boolean));
   };
   boite.append(resume, corps);
   rendre();

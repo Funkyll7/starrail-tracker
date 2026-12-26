@@ -132,14 +132,8 @@ export function blocScenario(ctx, surChange) {
   return h("details", { class: "carte scenario", open: s.mode !== "compte" || Boolean(libS) },
     h("summary", {}, h("b", {}, "Simulé avec : "), libS ? h("span", { class: "badge badge-fragile" }, `stats « ${libS} »`) : "mes reliques",
       " · ", lib ? h("span", { class: "badge badge-fragile" }, `eidolons « ${lib} »`) : "eidolons du compte"),
-    h("p", { class: "aide" },
-      "Stats : ton panneau réel, celles des guides (sets et cône recommandés, ramenées au cône que tu portes), ou le build choisi sur chaque fiche (onglet Builds). ",
-      "Dans les simulations des modes, les autres sets de reliques, les planaires et tes cônes sont ensuite essayés sur chaque perso."),
     h("div", { class: "ligne" }, h("label", {}, "Stats : ", source)),
-    h("p", { class: "aide" },
-      "Chaque eidolon change la simulation : les E3 / E5 relèvent les niveaux de compétence (valeurs exactes du jeu), ",
-      "les E1, E2, E4, E6 sont écrites à la main pour les kits détaillés (✓) et lues dans les textes pour les kits génériques (≈, conditions supposées remplies). ",
-      "Le scénario ne modifie pas le compte ; les runs réelles sont toujours comparées aux eidolons du compte."),
+    h("p", { class: "aide" }, "Pour essayer : ton compte n'est pas modifié."),
     h("div", { class: "ligne" }, h("label", {}, "Eidolons : ", mode), s.mode === "tous" ? h("label", {}, " Rang : ", rangTous) : null),
     grille);
 }

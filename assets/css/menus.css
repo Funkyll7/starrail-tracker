@@ -169,7 +169,7 @@ html, body { height: 100%; overflow: hidden; }
 .n .cmp b { display:block;margin-bottom:6px }
 .n .cmp li { margin-bottom:7px }
 .n .his { display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;min-height:132px;align-items:end;text-align:center;font-size:13px }
-.n .his small { display:block;font-size:12px;white-space:nowrap }
+.n .his small { display:block;font-size:13px;white-space:nowrap }
 .n .his i { transform-origin:bottom;display:block;background:#38629c;border-radius:4px 4px 0 0;margin:3px 0 }
 .n .his .m i { background:#8593a8 }
 .n table { width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 }
@@ -222,14 +222,14 @@ html, body { height: 100%; overflow: hidden; }
   .n .ver b { font-size:15px }
   .n .eq { padding:6px 9px }
   .n .eq h3 { font-size:14px;margin-bottom:4px }
-  .n .eq h3 small { font-size:12px }
+  .n .eq h3 small { font-size:13px }
   .n .per img { height:clamp(32px,var(--ph2,9cqh),88px) }
-  .n .per button { font-size:12px }
+  .n .per button { font-size:13px }
   .n .opt { gap:6px }
   .n .opt button { min-height:44px }
   .n .en article>div { padding:5px 9px 6px }
   .n .en b { font-size:15px;margin-bottom:2px }
-  .n .fai { font-size:12px;gap:1px 7px }
+  .n .fai { font-size:13px;gap:1px 7px }
   .n .go { min-height:48px }
   .lay #pied { padding:6px 12px 8px }
   .n .ho h2 { font-size:24px }
@@ -242,7 +242,7 @@ html, body { height: 100%; overflow: hidden; }
   #dlg { padding:12px 14px }
   #dlg .n h3 { font-size:18px;margin-bottom:4px }
   #dlg .n p { margin:4px 0;font-size:14px }
-  .n .his { min-height:98px;font-size:12px }
+  .n .his { min-height:98px;font-size:13px }
   .lay #ec>.sc { margin:-10px -12px }
   .n .en.tr { gap:5px }
   .n .en.tr~.obj { padding:4px 12px }
@@ -309,7 +309,7 @@ html, body { height: 100%; overflow: hidden; }
 .n .cr [aria-current=true] img { will-change:translate }
 .n .fx .cr img { animation-play-state:paused!important }
 .n .tit label span { text-align:right;line-height:1.15 }
-.n .tit label small { display:block;font-size:12px;font-weight:500;color:var(--dim) }
+.n .tit label small { display:block;font-size:13px;font-weight:500;color:var(--dim) }
 .n .cr button:not([aria-current=true]) b:not(.pla) { background:color-mix(in srgb,var(--nui) 65%,transparent);border-radius:6px;padding:0 9px }
 .lay.pc .go.mq { width:270px }
 .n .mq span { line-height:1.15 }
@@ -462,7 +462,7 @@ html, body { height: 100%; overflow: hidden; }
 .n .aut .r3>span { background:linear-gradient(#2c4a76,#4f7fb8) }
 .n .aut img { height:100%;margin:0 auto }
 .n .aut em { background:none;margin:0;color:var(--ink);font:600 12px/1.15 Figtree;display:grid;place-items:center;min-height:32px;padding:2px 3px;overflow-wrap:anywhere }
-.n .aut u, .n .dc u { position:absolute;right:3px;top:3px;background:#0b111be0;color:#fff;border-radius:5px;font-size:12px;font-weight:700;padding:0 5px;text-decoration:none }
+.n .aut u, .n .dc u { position:absolute;right:3px;top:3px;background:#0b111be0;color:#fff;border-radius:5px;font-size:13px;font-weight:700;padding:0 5px;text-decoration:none }
 .n .arb { position:relative;flex:none;width:min(100%,47cqh);aspect-ratio:1;margin:-4px auto -6px }
 .n .arb svg { position:absolute;inset:0;width:100%;height:100% }
 .n .arb circle { fill:none;stroke:var(--lig);stroke-width:.35 }
@@ -475,7 +475,7 @@ html, body { height: 100%; overflow: hidden; }
 .n .arb .s .nd { width:44px;height:44px }
 .n .arb .on .nd { border-color:var(--or);opacity:1 }
 .n .arb [aria-pressed=true] .nd { box-shadow:0 0 0 3px var(--ink);opacity:1 }
-.n .arb .s b { position:absolute;bottom:-8px;font-size:12px;line-height:1.2;background:var(--nui);border-radius:5px;padding:1px 5px;white-space:nowrap }
+.n .arb .s b { position:absolute;bottom:-8px;font-size:13px;line-height:1.2;background:var(--nui);border-radius:5px;padding:1px 5px;white-space:nowrap }
 .n .pas2 { display:flex;align-items:center;gap:4px;flex:none;font-variant-numeric:tabular-nums }
 .n .pas2 button { width:44px;height:44px;border-radius:10px;background:var(--cas);font-size:22px;font-weight:600 }
 .n .pas2 button:disabled { opacity:.35;cursor:default }
@@ -494,7 +494,7 @@ html, body { height: 100%; overflow: hidden; }
 #dlg .rap { display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px }
 #dlg .rap button { background:#e0dace;border-radius:8px;font-weight:700 }
 #dlg .rap [aria-pressed=true] { background:var(--enc);color:#fff }
-#dlg .n input[type=range] { width:100%;accent-color:#152033;height:44px;margin:0 }
+#dlg .n input[type=range] { width:100%;padding:0;border:0;background:none;accent-color:#152033;height:44px;margin:0 }
 .n .nvl { font-size:38px;font-weight:800;text-align:center;line-height:1;font-variant-numeric:tabular-nums }
 .n .dc { display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:start }
 .n .dc img { width:92px }
@@ -614,7 +614,7 @@ html, body { height: 100%; overflow: hidden; }
 .n .gri:is(.g-cones,.g-reliques) .im { padding:6px } .n .gri:is(.g-cones,.g-reliques) .im img { object-fit:contain;object-position:center }
 .n .gri.g-reliques .im { background:linear-gradient(#7d5b3c,#c99a5b) } .n .gri.g-cones .im { aspect-ratio:232/272 }
 .lay.pc .n .inf .gri { grid-template-columns:repeat(9,1fr) } .lay.pc .n .inf .plq { max-width:460px } .lay.pc .n .inf .vs, .lay.pc .n .inf .chs { max-width:640px }
-.n .vs { grid-template-columns:repeat(9,1fr) } .n .vs img { background:none;border-radius:0 } .n .vs [aria-pressed=true] img { filter:invert(1) }
+.n .vs { grid-template-columns:repeat(9,1fr);gap:0 } .n .vs img { background:none;border-radius:0 } .n .vs [aria-pressed=true] img { filter:invert(1) }
 .n .chs { display:flex;flex-wrap:wrap;gap:8px } .n .chs button { padding:0 14px;border-radius:10px;background:var(--pan);font-size:15px;font-weight:600;min-width:44px }
 .n .chs [aria-pressed=true] { background:var(--ink);color:var(--enc) } #dlg .n .chs button { background:#e0dace } #dlg .n .chs [aria-pressed=true] { background:var(--enc);color:#fff }
 .n .vid0 { text-align:center;color:var(--dim);padding:26px 0 }
@@ -652,3 +652,24 @@ html, body { height: 100%; overflow: hidden; }
 #dlg .segment { display:flex;background:#ddd7ca;border:0;border-radius:10px;padding:3px } #dlg .segment button { flex:1;color:var(--enc);background:none;font-size:15px;min-height:44px;border-radius:8px } #dlg .segment [aria-selected=true] { background:var(--enc);color:#fff }
 #dlg .n h5 { font-size:15px;font-weight:600;color:#3a475b;margin:8px 0 0 } .n .per { gap:8px }
 #dlg .n .enr .rsi { padding-bottom:10px }
+/* Formulaires sur papier : feuille et boîtes de dialogue reprises */
+.dlg { background:var(--pap,#f6f3ec);color:#152033;border:0;border-radius:18px;width:min(560px,calc(100vw - 20px));max-height:92dvh;box-shadow:0 20px 60px #0008 }
+.dlg .dlg-tete, .dlg .dlg-pied { background:none;border-color:#dcd5c7;color:#152033 } .dlg .dlg-tete h2 { color:#152033;font:700 20px Figtree } .dlg .dlg-tete h2::before { display:none } .dlg .btn-icone { color:#152033;background:none;border:0;min-width:44px;min-height:44px }
+.dlg .dlg-contenu { background:none }
+:is(.dlg,#dlg .feuille) :is(h3,h4,label,summary,.champ-label,b,strong,td,th) { color:#152033 } :is(.dlg,#dlg .feuille) h3 { font:700 18px Figtree;margin:14px 0 6px;letter-spacing:0;text-transform:none } :is(.dlg,#dlg .feuille) h4 { font:600 16px Figtree;margin:14px 0 6px;letter-spacing:0;text-transform:none } :is(.dlg,#dlg .feuille) :is(h2,h3)::before { display:none }
+:is(.dlg,#dlg .feuille) :is(.aide,small) { color:#3a475b;font-size:14px } :is(.dlg,#dlg .feuille) .champ-label { font-size:14px;font-weight:600 }
+:is(.dlg,#dlg .feuille) :is(input:not([type=checkbox],[type=range],[type=file]),select,textarea) { background:#fff;color:#152033;border:1px solid #a9a08e;border-radius:10px;font:16px Figtree;min-height:44px;padding:0 10px;max-width:100% } :is(.dlg,#dlg .feuille) textarea { padding:10px } :is(.dlg,#dlg .feuille) ::placeholder { color:#5b6679;opacity:1 }
+:is(.dlg,#dlg .feuille) .grille-form { display:grid;grid-template-columns:1fr 1fr;gap:10px } :is(.dlg,#dlg .feuille) .champ :is(input,select) { width:100% }
+:is(.dlg,#dlg .feuille) .btn { background:#e0dace;color:#152033;border:0;border-radius:10px;min-height:44px;font-weight:600;box-shadow:none } :is(.dlg,#dlg .feuille) .btn-primaire { background:var(--or,#e0b983);color:var(--sor,#141a24) } :is(.dlg,#dlg .feuille) .btn-danger { background:none;color:#9c1c16;text-decoration:underline }
+:is(.dlg,#dlg .feuille) details { background:none;border:0;border-top:1px solid #dcd5c7;border-radius:0;padding:0;margin:12px 0 0;box-shadow:none } :is(.dlg,#dlg .feuille) details>summary { min-height:46px;display:flex;align-items:center;font-weight:600;cursor:pointer }
+#dlg .feuille .carte { background:none;border:0;box-shadow:none;padding:0 } #dlg .feuille .revue-carte details { border:0;margin:0 } #dlg .feuille .revue-params { background:none;border:0;padding:0 }
+#dlg .rj-grille { display:grid;grid-template-columns:1fr 1fr;gap:8px 14px } #dlg .rj-champ { display:grid;grid-template-columns:1fr 72px 22px;align-items:center;gap:6px;font-size:14px } #dlg .rj-champ input { width:100%;min-width:0 } #dlg .rj-regle { background:#e7e1d5;border:0;border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center }
+#dlg .n .gri button { background:#e7e1d5;color:#152033 } #dlg .n .gri { margin-top:12px } #dlg .n .pas2 button { background:#e0dace;color:#152033 } #dlg .n .pas2 button:disabled { opacity:.4 }
+/* Outils de l'Ombre : mêmes panneaux que le reste */
+.lay #vue { display:block } .lay #vue .corps-mode { display:grid;gap:12px;align-content:start } .lay #vue .segment { margin-bottom:12px;background:var(--nui);border:0;border-radius:12px;padding:3px;display:flex;min-height:0 } .lay #vue .segment button { flex:1;min-height:44px;font-size:15px;color:var(--ink) } .lay #vue .segment [aria-selected=true] { background:var(--ink);color:var(--enc);border-radius:10px }
+.lay #vue .carte { background:var(--pan);border:0;border-radius:14px;box-shadow:none;padding:14px;margin:0 } .lay #vue .carte .chiffres>div, .lay #vue .bilan>div { background:var(--cas);border:0;border-radius:10px } .lay #vue :is(h2,h3) { font-family:Figtree;letter-spacing:0;text-transform:none;font-size:18px } .lay #vue h2::before { display:none } .lay #vue .tete-outils { margin:0 0 8px;min-height:0 } .lay #vue .tete-outils h2 { font-size:22px }
+.lay #vue .btn { border-radius:10px;min-height:44px;border:1px solid var(--bor);background:none;font-weight:600 } .lay #vue .btn-primaire { background:var(--or);color:var(--sor);border:0 } .lay #vue .aide { font-size:14px;color:var(--dim) } .lay #vue .eq-membres { display:grid;grid-template-columns:repeat(4,1fr);gap:8px } .lay #vue .membre { width:auto } .lay #vue .membre-nom { max-width:none;white-space:normal;overflow:visible;font-size:14px } .lay #vue .ligne { flex-wrap:wrap;gap:8px }
+.lay.pc #vue { padding-left:var(--pad);padding-right:var(--pad) }
+.lay .revue { overflow-wrap:anywhere;min-width:0 } .lay .revue * { min-width:0 } #dlg .rj-champ small { overflow:visible;white-space:normal;overflow-wrap:normal } #dlg .revue-params { display:grid;gap:8px } #dlg .revue-params .rj-champ { grid-template-columns:1fr 84px minmax(64px,auto) }
+.lay #vue :is(select,input:not([type=checkbox])) { min-height:44px;border-radius:10px;font-size:16px } .lay #vue :is(.champ-label,.badge,label,small) { font-size:14px } .lay #vue .badge { border-radius:7px } .lay #vue summary { min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:0 5px;list-style:none;cursor:pointer } .lay #vue summary::after { content:"›";rotate:90deg;margin-left:auto;font-size:20px;color:var(--dim) } .lay #vue details[open]>summary::after { rotate:-90deg }
+.lay #vue .carte.scenario { padding:4px 14px }
