@@ -199,7 +199,7 @@ html, body { height: 100%; overflow: hidden; }
 .lay.pc .ste .duo>div { gap:8px }
 .lay.pc #pied { display:none }
 .lay.pc #dlg { inset:auto 0 0 auto;width:460px;height:calc(100% - 48px);max-height:none;border-radius:0 }
-.lay.pc .acc { margin:-20px -60px 8px;height:320px;background-position:50% 22% }
+.lay.pc .acc { margin:-20px -60px 8px;height:320px;background-position:50% 8% }
 .lay.pc #ec .pas { grid-template-columns:repeat(3,1fr);margin-top:12px }
 .lay.pc #ec .pas button { padding:24px 18px }
 .lay.pc .car { grid-template-columns:repeat(4,1fr) }
@@ -347,7 +347,7 @@ html, body { height: 100%; overflow: hidden; }
 .n .gri .im { display:block;width:100%;aspect-ratio:1/1.12;object-fit:cover;object-position:50% 12%;background:linear-gradient(#7d5b3c,#c99a5b) }
 .n .gri .r4 { background:linear-gradient(#453b7c,#7f6cc0) }
 .n .gri .r3 { background:linear-gradient(#2c4a76,#4f7fb8) }
-.n .gri .no { display:grid;place-items:center;min-height:36px;padding:3px 4px;overflow-wrap:anywhere;hyphens:auto }
+.n .gri .no { display:grid;place-items:center;min-height:36px;padding:3px 4px;overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:11 4 4 }
 .n .gri .el { position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#0b111bd9;padding:1px }
 .n .gri u { position:absolute;right:4px;top:4px;text-decoration:none;background:#0b111be0;border-radius:6px;padding:1px 6px;font-size:13px;font-weight:700 }
 .n .gri .co .im { aspect-ratio:232/272;object-fit:contain }
@@ -689,4 +689,7 @@ html, body { height: 100%; overflow: hidden; }
 .n .etis button { min-height:40px;min-width:44px;padding:4px 4px 0;display:flex;justify-content:flex-end;align-items:flex-start } .n .etis button+button { margin-top:-12px;padding-top:0 } .n .etis u { background:var(--or);color:var(--sor);text-decoration:none;font-size:13px;line-height:1.35;font-weight:700;border-radius:6px;padding:0 6px }
 #dlg a { color:var(--enc);text-decoration:underline }
 .n .etis u.mai { background:#bfe0ff;color:#12233c } .n .etis u.aut { background:#1b2536e6;color:#dfe7f2;box-shadow:inset 0 0 0 1px #dfe7f255 }
-.n .ros button > span { overflow-wrap:anywhere;hyphens:auto;min-width:0 }
+.n .ros button > span { overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:11 4 4;min-width:0 }
+.lay.pc .per img { object-position:50% 4% }
+#dlg .n .cpt { padding:12px 0;border-top:1px solid #dcd5c7 } #dlg .n .cpt h4 { margin:0 } #dlg .n .cpt p { margin:4px 0 0 }
+#dlg .n .cpt .inf1 { display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:15px;color:#4d586b } #dlg .n .cpt .inf1 span { display:inline-flex;align-items:center;gap:5px } #dlg .n .cpt .inf1 img { width:22px;height:22px;background:#0b111b;border-radius:50% }

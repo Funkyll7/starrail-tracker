@@ -36,7 +36,8 @@ let zoom = 0, avant0 = 0, av0 = "";
 
 const points = () => V.m === "fiction" || V.m === "ombre";
 const mots = (n, mot) => `${nb(n)} ${mot}${Math.abs(n) >= 2 ? "s" : ""}`;
-const cycles = (n) => t(mots(n, "cycle"));
+/** 0 = gagné avant la fin du premier cycle. */
+const cycles = (n) => (n === 0 ? t("moins d'un cycle") : t(mots(n, "cycle")));
 const total = (n) => (points() ? t(`${nb(n)} points`) : cycles(n));
 const vide = () => !ctx.compte.listePersos().length;
 const jeu = () => (ctx.compte.data && ctx.compte.data.jeu) || {};
@@ -196,7 +197,7 @@ function etage() {
 }
 
 /** Résultat affiché : la recherche de cette visite, sinon rien. */
-const trouve = () => resultat(V.m, S.saison, S.n, V.d);
+const trouve = () => resultat(ctx.compte, V.m, S.saison, S.n, V.d);
 /** Façon de jouer affichée : « robin », « phainon,robin »… ou vide (tout en auto). `V.main` à 0 : la meilleure. */
 const facon = () => { const x = trouve() && trouve().essais; return x && x.combis ? (V.main ? V.main.slice(1) : x.mieux) : ""; };
 const combi = (x) => (x && x.combis && x.combis[facon()]) || x;
@@ -287,6 +288,7 @@ function principal() {
   if (vide()) return `<button class="go" data-im>${t("Importer mes personnages")}</button>`;
   const besoin = 4 * parties().length, a = ctx.compte.listePersos().filter((p) => niveauSim(p)).length;
   if (a < besoin) return `<button class="go mq" data-hy><span>${t("Lier HoYoLAB")}<small>${t(`Il faut ${besoin} personnages, tu en as ${a}`)}</small></span></button>`;
+  if (V.e === "etage" && trouve()) return `<button class="go" data-rv>${t("Voir mes équipes")}</button>`;
   return `<button class="go" data-go>${V.e === "res" && trouve() ? t("Relancer la recherche") : t("Trouver mon équipe")}</button>`;
 }
 
@@ -309,6 +311,8 @@ function vue(doux = false) {
   let html, pied = "";
   const T = enCours();
   if (V.e === "rech" && !(T && ici())) V.e = trouve() ? "res" : "etage";
+  // Sur PC, le résultat déjà trouvé s'affiche à côté de l'étage ; sur téléphone, un bouton y mène.
+  if (A.pc && V.e === "etage" && trouve()) { V.e = "res"; V.vr = 0; }
   if (V.e === "home") ({ html, pied } = accueil());
   else if (V.e === "avant") { html = scene(); if (vide()) pied = `<button class="go" data-im>${t("Importer mes personnages")}</button>`; }
   else if (A.pc) {
@@ -397,7 +401,7 @@ function fiche(k, id) {
     const g = q.gain || {}, a = g.avant, b = q.resultat;
     const pts = points() ? Math.round(g.note || 0) : 0, cyc = a && !points() ? a.cycles.med - b.cycles.med : 0;
     const gain = points() ? (pts >= 1 ? `<strong>+${nb(pts)} points</strong> ${t("pour l'équipe.")}` : t("Le même résultat, à quelques points près : facultatif."))
-      : a && a.victoire < 0.5 && b.victoire >= 0.5 ? t("Avec cet équipement, l'équipe gagne.") : cyc >= 1 ? `<strong>${esc(cycles(cyc))}</strong> ${t("de moins pour l'équipe.")}` : t("Moins d'un cycle gagné : facultatif.");
+      : a && a.victoire < 0.5 && b.victoire >= 0.5 ? t("Avec cet équipement, l'équipe gagne.") : cyc >= 1 ? `<strong>${esc(cycles(cyc))}</strong> ${t("de moins pour l'équipe.")}` : t("Le gain est de moins d'un cycle : ce changement est facultatif.");
     const c = q.cones && q.cones[id], change = h.cone !== undefined && h.cone && nomCone(h.cone) !== nomCone(p.cone && { nom: p.cone.nom });
     corps = `<p>${gain}</p><div class="cmp"><div><b>${t("Tu portes")}</b>${listeSets(p.sets)}${change ? `<p>${esc(porte)}</p>` : ""}</div><div><b>${t("Mets plutôt")}</b>${listeSets(x.sets, p.sets || [])}${change ? `<p><strong>${esc(nomCone(h.cone))} (S${h.cone.s})</strong></p>` : ""}</div></div>${change ? "" : `<p>${t("Cône à garder :")} ${esc(c ? `${nomCone(c)} (S${c.s})` : porte)}</p>`}`;
   } else corps = `<div class="cmp" style="grid-template-columns:1fr"><div><b>${q && !r.choisies ? t("Garde ton équipement") : t("Équipement actuel")}</b><ul><li>${esc(porte)}</li></ul>${listeSets(p.sets)}</div></div>`;
@@ -576,6 +580,7 @@ surClic((b, d) => {
   else if ("im" in d) importer(ctx);
   else if ("hy" in d) lier(ctx);
   else if ("go" in d) lancer();
+  else if ("rv" in d) { V.e = "res"; V.vr = 0; V.main = 0; vue(); }
   else if ("te" in d) { const c = composition().map((e) => e.slice()); ferme(); lancer(c); }
   else if ("an" in d) { annuler(); V.e = "etage"; vue(); }
   else if ("bd" in d) {

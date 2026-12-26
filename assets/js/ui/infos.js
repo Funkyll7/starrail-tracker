@@ -87,15 +87,41 @@ const onglets = (l) => `<div class="ong">${l.map(([k, x]) => `<button data-io="$
 const tete = (x, sous) => `<div class="dc">${img(x.src || "")}<div><h3>${te(x.nom)}</h3>${sous}</div></div>`;
 const bloc = (k, titre, texte) => `<section class="cap"><small class="k">${k}</small><h4>${te(titre)}</h4>${par(texte)}</section>`;
 /** `fiche` de revue (jeu / simulateur), ajoutée sous la tête de la feuille une fois chargée. */
-function revue(html, promesse, prefixe, garde) {
+function revue(html, promesse, prefixe, garde, joueur = null) {
   const z = h("div", {}), haut = document.createElement("div");
   haut.className = "n";
   haut.innerHTML = html;
   z.append(haut, h("p", { class: "aide" }, "Chargement…"));
   ouvre(z, { large: true, garde });
   pilules(el("dlg"));
-  promesse.then((f) => z.lastChild.replaceWith(f ? blocRevue(ctx, f, prefixe) : h("p", { class: "aide" }, "Fiche pas encore écrite.")));
+  promesse.then((f) => {
+    if (!f) return z.lastChild.replaceWith(h("p", { class: "aide" }, "Fiche pas encore écrite."));
+    if (!joueur || ctx.estAdmin()) return z.lastChild.replaceWith(blocRevue(ctx, f, prefixe));
+    // Joueur : les capacités comme le jeu les décrit ; les règles et les données brutes restent accessibles, repliées.
+    const plus = h("details", { class: "plus" }, h("summary", {}, "Détails techniques"));
+    plus.addEventListener("toggle", () => { if (plus.children.length < 2) plus.append(blocRevue(ctx, f, prefixe)); });
+    const n = h("div", { class: "n" });
+    n.innerHTML = joueur(f);
+    n.append(plus);
+    z.lastChild.replaceWith(n);
+  });
 }
+const ELEMS = { physique: "phys", phys: "phys", feu: "fire", fire: "fire", glace: "ice", ice: "ice", foudre: "light", light: "light", vent: "wind", wind: "wind", quantique: "quantum", quantum: "quantum", imaginaire: "imag", imag: "imag" };
+/** Capacités d'un ennemi : nom et texte du jeu, élément et puissance du coup. Les capacités sans texte sont techniques. */
+export function capacitesJoueur(f) {
+  const vus = new Set(), l = [];
+  for (const c of f.capacites || []) {
+    if (!/^(coup|passif)-/.test(c.cle)) continue;
+    const brut = c.jeu || "", e = /[ÉEée]lément\s*:?\s+([a-zé]+)/.exec(brut);
+    const texte = brut.replace(/^« .*? »\s*(?:\([^)]*\)\s*)?—\s*/, "").replace(/\s*(?:Élément : |Cible : |Cible \(donnée|Paramètres? du jeu|[ÉEée]nergie donnée)[\s\S]*$/, "").replace(/\\n/g, "\n").trim();
+    if (!texte || texte === "(pas de texte)" || /^(Skill|Passive)[\w#]*$/.test(c.titre) || vus.has(c.titre + texte)) continue;
+    vus.add(c.titre + texte);
+    const x = /^DGT : ATQ de l'ennemi × ([\d.]+)/.exec(c.sim || ""), p = /^DGT : ([\d.,]+) % de l'ATQ/.exec(c.sim || "");
+    l.push({ nom: c.titre, texte, el: (e && ELEMS[e[1]]) || null, atq: x ? Math.round(x[1] * 100) : p ? Number(p[1].replace(",", ".")) : 0, passif: c.cle.startsWith("passif") });
+  }
+  return l;
+}
+const capacites = (f) => { const l = capacitesJoueur(f); return l.length ? `<h4>${t("Capacités")}</h4>${l.map((c) => `<section class="cpt"><h4>${te(c.nom)}</h4>${c.el || c.atq ? `<div class="inf1">${c.el ? `<span>${img(urlElement(elemSite(c.el)))}${te(ELEMENTS[elemSite(c.el)].nom)}</span>` : ""}${c.atq ? `<span>${pct(c.atq)} ${t("de son ATQ")}</span>` : ""}</div>` : ""}${par(c.texte)}</section>`).join("")}` : ""; };
 function fiche(garde = false) {
   const x = J[V.s].find((y) => String(y.id) === String(V.fiche));
   if (!x) return;
@@ -118,8 +144,8 @@ function fiche(garde = false) {
   }
   // Ennemi : statistiques au plus haut niveau rencontré, puis ses capacités.
   const v = x.variantes.find((y) => y.id === x.id) || x.variantes[0], s = v.stats.slice().sort((a, b) => b.niveau - a.niveau)[0], res = Object.entries(s.res || {}).filter(([, r]) => r);
-  const haut = `${tete(x, `<p>${te(RANGS[s.rang] || "")}, ${t(`niveau ${s.niveau}`)}</p><p class="fai">${s.faiblesses.map((f) => img(urlElement(elemSite(f)), t(ELEMENTS[elemSite(f)]?.nom || f))).join("")}</p>`)}<div class="sts">${[["PV", nb(s.pv)], ["ATQ", nb(s.atq)], ["DÉF", nb(s.def)], ["VIT", nb(s.vit)], ["Robustesse", nb(s.robustesse)], ["RÉS effets", pct(Math.round(s.resEffets * 100))]].map(([a, b]) => `<div><span>${t(a)}</span><b>${b}</b></div>`).join("")}</div>${res.length ? `<p class="rsi">${t("Résistances")} ${res.map(([f, r]) => `<span>${img(urlElement(elemSite(f)))}${pct(Math.round(r * 100))}</span>`).join("")}</p>` : ""}${v.sous ? `<p class="q">${te(v.sous)}</p>` : ""}${x.variantes.length > 1 ? `<p>${t("Variantes")}</p><div class="chs">${x.variantes.map((y, i) => `<button data-iw="${y.id}" aria-pressed="${y.id === v.id}">${i + 1}</button>`).join("")}</div>` : ""}`;
-  revue(haut, chargerFicheEnnemi(v.id), `ennemi:${v.id}:`, garde);
+  const haut = `${tete(x, `<p>${te(RANGS[s.rang] || "")}, ${t(`niveau ${s.niveau}`)}</p><p class="fai">${s.faiblesses.map((f) => img(urlElement(elemSite(f)), t(ELEMENTS[elemSite(f)]?.nom || f))).join("")}</p>`)}<div class="sts">${[["PV", nb(s.pv)], ["ATQ", nb(s.atq)], ["DÉF", nb(s.def)], ["VIT", nb(s.vit)], ["Robustesse", nb(s.robustesse)], ["RÉS effets", pct(Math.round(s.resEffets * 100))]].map(([a, b]) => `<div><span>${t(a)}</span><b>${b}</b></div>`).join("")}</div>${res.length ? `<p class="rsi">${t("Résistances")} ${res.map(([f, r]) => `<span>${img(urlElement(elemSite(f)))}${pct(Math.round(r * 100))}</span>`).join("")}</p>` : ""}${x.variantes.length > 1 ? `<p>${t("Variantes")}</p><div class="chs">${x.variantes.map((y, i) => `<button data-iw="${y.id}" aria-pressed="${y.id === v.id}">${i + 1}</button>`).join("")}</div>` : ""}`;
+  revue(haut, chargerFicheEnnemi(v.id), `ennemi:${v.id}:`, garde, capacites);
 }
 function regle(gr) {
   ouvre(h("div", {}, h("h3", {}, gr), blocRevue(ctx, { ...J.mec, resume: null, capacites: J.mec.capacites.filter((c) => c.groupe === gr).map((c) => ({ ...c, groupe: null })) }, "meca:")), { large: true });

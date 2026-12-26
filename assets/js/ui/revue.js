@@ -121,7 +121,7 @@ export function blocRevue(ctx, fiche, prefixe, edit = null) {
   rendre();
   // Joueur : une phrase. Compteurs, résumé de la revue et filtres : seulement pour le compte admin (ou s'il reste des écarts).
   const admin = ctx.estAdmin && ctx.estAdmin(), ecarts = caps.filter((c) => ["absent", "faux", "approche"].includes(c.statut)).length;
-  if (!admin) return h("div", { class: "revue" }, caps.length ? h("p", { class: "revue-bilan" }, ecarts ? `${ecarts} règles sur ${caps.length} diffèrent un peu du jeu dans la simulation.` : "Toutes ces règles sont jouées comme dans le jeu.") : null, ecarts && caps.length > 6 ? filtres : null, zone);
+  if (!admin) return h("div", { class: "revue" }, caps.length ? h("p", { class: "revue-bilan" }, ecarts ? `${ecarts} ${ecarts > 1 ? "règles" : "règle"} sur ${caps.length} ${ecarts > 1 ? "diffèrent" : "diffère"} un peu du jeu dans la simulation.` : "Toutes ces règles sont jouées comme dans le jeu.") : null, ecarts && caps.length > 6 ? filtres : null, zone);
   return h("div", { class: "revue" },
     fiche.resume ? h("p", { class: "revue-resume" }, fiche.resume) : null,
     h("p", { class: "revue-compteurs" },

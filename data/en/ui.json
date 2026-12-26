@@ -2375,5 +2375,14 @@
  "1 à 2 minutes. Tu peux continuer à naviguer.": "1 to 2 minutes. You can keep browsing.",
  "Rapide (1 à 2 min)": "Quick (1 to 2 min)",
  "Approfondie (15 min)": "Deep (15 min)",
- "Suffit presque toujours. Robin et Phaénon sont aussi essayés à la main.": "Almost always enough. Robin and Phainon are also tried manually."
+ "Suffit presque toujours. Robin et Phaénon sont aussi essayés à la main.": "Almost always enough. Robin and Phainon are also tried manually.",
+ "moins d'un cycle": "less than one cycle",
+ "Le gain est de moins d'un cycle : ce changement est facultatif.": "This saves less than one cycle: the change is optional.",
+ "{0} cônes dans ton compte. Facultatif, avec un PC": "{0} Light Cones in your account. Optional, needs a PC",
+ "Avec ton historique des vœux. Facultatif, avec un PC": "From your Warp history. Optional, needs a PC",
+ "{0} règle sur {1} diffère un peu du jeu dans la simulation.": "{0} of {1} rules differs slightly from the game in the simulation.",
+ "Détails techniques": "Technical details",
+ "Capacités": "Abilities",
+ "de son ATQ": "of its ATK",
+ "Voir mes équipes": "See my teams"
 }

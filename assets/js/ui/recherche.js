@@ -5,7 +5,9 @@
 import { simulerMode } from "../domain/calcul.js";
 import { trouverCone } from "../domain/sim/catalogue-cones.js";
 import { cleNiveau, perfDeResultat, meilleureQue } from "../domain/performances.js";
-import { persosPourCalcul } from "./scenario.js";
+import { persosPourCalcul, lireScenario } from "./scenario.js";
+import { empreinte } from "../core/langue.js";
+import { APP_VERSION } from "../config.js";
 import { equipesDuCompte, forcesMode, niveauAideAha } from "./simmode.js";
 
 /** Part de la barre pour chaque étape du calcul. */
@@ -13,10 +15,29 @@ const ETAPES = { équipes: [0, 74], "répartition entre nœuds": [60, 70], équi
 
 const resultats = new Map();
 const cle = (mode, saison, niv, d) => `${mode}|${saison}|${niv}|${d}`;
-/** Dernier résultat de la visite pour ce niveau, ou null. */
-export const resultat = (mode, saison, niv, d) => resultats.get(cle(mode, saison.id, niv.id, d)) || null;
-/** Compte ou réglages changés : les résultats ne valent plus. */
-export const oublierRecherches = () => resultats.clear();
+
+/* Résultats gardés dans ce navigateur (un téléphone recharge souvent la page) : les derniers seulement, et valables
+   uniquement avec le compte, les réglages et la version du site qui les ont donnés. */
+const RANGES = "srt.recherches", GARDES = 8;
+const lireRanges = () => { try { const l = JSON.parse(localStorage.getItem(RANGES) || "[]"); return Array.isArray(l) ? l : []; } catch { return []; } };
+const signature = (compte) => { const c = compte.data || {}; return empreinte(JSON.stringify([APP_VERSION, c.personnages, c.cones, c.joueur, lireScenario()])); };
+let relus = null; // signature des résultats déjà repris du navigateur
+function reprendre(compte) {
+  if (relus) return;
+  relus = signature(compte);
+  for (const x of lireRanges()) if (x.sig === relus && x.r && !resultats.has(x.cle)) resultats.set(x.cle, x.r);
+}
+function garder(compte, k, r) {
+  // `calage` pèse l'essentiel : seul le facteur par mode est affiché.
+  const x = { cle: k, sig: signature(compte), r: { ...r, calage: { parMode: r.calage && r.calage.parMode } } };
+  let l = [x, ...lireRanges().filter((y) => y.cle !== k && y.sig === x.sig)].slice(0, GARDES);
+  for (; l.length; l = l.slice(0, -1)) try { localStorage.setItem(RANGES, JSON.stringify(l)); return; } catch { /* place insuffisante : en garder moins */ }
+}
+
+/** Dernier résultat pour ce niveau, ou null. */
+export const resultat = (compte, mode, saison, niv, d) => { reprendre(compte); return resultats.get(cle(mode, saison.id, niv.id, d)) || null; };
+/** Compte ou réglages changés : les résultats ne valent plus (sauf ceux rangés avec exactement ce compte et ces réglages). */
+export const oublierRecherches = () => { resultats.clear(); relus = null; };
 
 let tache = null, ecoute = () => {};
 export const enCours = () => tache;
@@ -81,6 +102,7 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
     }
     if (res.equipes && res.equipes.length) {
       resultats.set(cle(mode, saison.id, niv.id, d), t.resultat);
+      garder(compte, cle(mode, saison.id, niv.id, d), t.resultat);
       // Un résultat obtenu avec un build que le joueur n'a pas encore ne devient pas son record.
       if (!autres.length) t.record = compte.enregistrerMeilleure(cleNiveau(mode, saison.id, niv.id, d !== "normal"), perfDeResultat(mode, res, equipes ? "à la main" : profondeur), (x, y) => meilleureQue(mode, x, y));
     } else t.erreur = res.message || "Aucune équipe trouvée.";
