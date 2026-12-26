@@ -39,10 +39,10 @@ export function charger(url) {
   return cache.get(url);
 }
 
-const ELEM_JEU = { Physical: "phys", Fire: "fire", Ice: "ice", Thunder: "lightning", Wind: "wind", Quantum: "quantum", Imaginary: "imag" };
-const elemSite = (e) => (e === "light" ? "lightning" : ELEM_JEU[e] || e);
-const VOIES = { Warrior: "Destruction", Rogue: "Chasse", Mage: "Érudition", Shaman: "Harmonie", Warlock: "Nihilité", Knight: "Préservation", Priest: "Abondance", Memory: "Souvenir", Elation: "Allégresse" };
-const RANGS = { BigBoss: "boss", Elite: "élite", LittleBoss: "boss", MinionLv1: "sbire", MinionLv2: "sbire", Minion: "sbire" };
+export const ELEM_JEU = { Physical: "phys", Fire: "fire", Ice: "ice", Thunder: "lightning", Wind: "wind", Quantum: "quantum", Imaginary: "imag" };
+export const elemSite = (e) => (e === "light" ? "lightning" : ELEM_JEU[e] || e);
+export const VOIES = { Warrior: "Destruction", Rogue: "Chasse", Mage: "Érudition", Shaman: "Harmonie", Warlock: "Nihilité", Knight: "Préservation", Priest: "Abondance", Memory: "Souvenir", Elation: "Allégresse" };
+export const RANGS = { BigBoss: "boss", Elite: "élite", LittleBoss: "boss", MinionLv1: "sbire", MinionLv2: "sbire", Minion: "sbire" };
 
 const etat = { section: "modes", mode: null, saison: null, etage: null, filtre: "", voie: "", sel: null };
 
@@ -204,7 +204,7 @@ const COULEUR_ELEM = { phys: "#c9c9c9", fire: "#f06a3c", ice: "#7cd3f5", light: 
 const RANG_BADGE = { Elite: "Élite", LittleBoss: "Boss", BigBoss: "Boss" };
 
 /** Rangée d'ennemis façon écran d'informations du jeu : portrait, niveau, rang, Faiblesses, PV. */
-function rangeeEnnemis(liste, ennemis) {
+export function rangeeEnnemis(liste, ennemis) {
   return h("div", { class: "rangee-ennemis" }, liste.map(([k, n]) => {
     const e = ennemis[k];
     if (!e) return null;
@@ -231,13 +231,13 @@ function rangeeEnnemis(liste, ennemis) {
   }));
 }
 
-function compter(v) {
+export function compter(v) {
   const m = new Map();
   for (const k of v) m.set(k, (m.get(k) || 0) + 1);
   return [...m.entries()];
 }
 
-function tableEnnemis(liste, ennemis) {
+export function tableEnnemis(liste, ennemis) {
   return h("table", { class: "table" },
     h("thead", {}, h("tr", {}, ["Ennemi", "PV", "ATQ", "DÉF", "VIT", "Robustesse", "Faiblesses", "RÉS", "RÉS effets"].map((t) => h("th", {}, t)))),
     h("tbody", {}, liste.map(([k, n]) => {
@@ -278,7 +278,7 @@ function filtres(ctx, voies) {
 }
 
 /** Le Pionnier : un perso par Voie et par genre (ID impair : Caelus, pair : Stelle). */
-function nomPerso(p) {
+export function nomPerso(p) {
   if (!/\{NICKNAME\}/.test(p.nom)) return p.nom;
   return `${Number(p.id) % 2 ? "Pionnier" : "Pionnière"} (${VOIES[p.voie] || p.voie})`;
 }
@@ -407,6 +407,12 @@ export function libelleEffet(e, s = 1) {
   return `${NOMS_EFFETS[e.t]}${portee} ${v >= 0 ? "+" : ""}${pct ? `${nb(v * 100, v < 0.01 ? 2 : 1)} %` : nb(v, 1)}${parE}`;
 }
 
+/** Ce que le simulateur ajoute pour un cône (S1 → S5), en phrases. */
+export function effetsCone(cat) {
+  return [...Object.entries(cat.stats || {}).map(([k, v]) => `${NOM_STAT_BASE[k] || k} +${(Array.isArray(v) ? v : [v]).map((x) => nb(x, 1)).join("/")}${k === "spd" ? "" : " %"} (panneau)`),
+    ...(cat.effets || []).map((e) => `${libelleEffet(e, 1)}${Array.isArray(e.v) && e.v.length > 1 ? ` → S5 ${nb(aS(e.v, 5) * (SANS_POURCENT.has(e.t) ? 1 : 100), 1)}${SANS_POURCENT.has(e.t) ? "" : " %"}` : ""}`)];
+}
+
 async function rendreCones(ctx, corps) {
   const { cones } = await charger("data/reference/cones.json");
   vider(corps);
@@ -435,6 +441,13 @@ async function rendreCones(ctx, corps) {
 
 /* -------------------------------- sets -------------------------------- */
 
+/** Effets simulés d'un ensemble de reliques, en une phrase (vide si rien de chiffrable). */
+export function effetsSet(id) {
+  const cat = [...CAVERNES, ...PLANAIRES].find((x) => x.idJeu === id);
+  const effetsSim = cat ? [...((TYPES_2P[cat.deux] || {}).effets || []), ...((cat.quatre && cat.quatre.effets) || []), ...(cat.effets || [])] : [];
+  return effetsSim.filter((e) => e.v !== undefined).map((e) => `${e.piece ? `${e.piece}p ` : ""}${libelleEffet(e)}${e.spdMin ? ` si VIT ≥ ${e.spdMin}` : ""}${e.crMin ? ` si CRIT ≥ ${e.crMin} %` : ""}${e.ehrMin ? ` si chances d'app. ≥ ${e.ehrMin} %` : ""}${e.elationMin ? ` si Allégresse ≥ ${e.elationMin} %` : ""}${e.resMin ? ` si RÉS ≥ ${e.resMin} %` : ""}`).join(" · ");
+}
+
 async function rendreSets(ctx, corps) {
   const { sets } = await charger("data/reference/sets.json");
   vider(corps);
@@ -448,13 +461,12 @@ async function rendreSets(ctx, corps) {
     const cat = [...CAVERNES, ...PLANAIRES].find((x) => x.idJeu === s.id);
     const verifie = cat && !cat.auto;
     const jeu = SETS_JEU[s.id];
-    const effetsSim = cat ? [...((TYPES_2P[cat.deux] || {}).effets || []), ...((cat.quatre && cat.quatre.effets) || []), ...(cat.effets || [])] : [];
     grille.append(h("details", { class: "carte base-carte" },
       h("summary", {}, imgSet(s.id, "base-set-img"), h("b", {}, genre(s.nom)), h("small", { class: "aide" }, s.planaire ? " ornement planaire" : " caverne"),
         cat ? h("span", { class: "badge badge-sim" }, verifie ? "simulé ✓" : "simulé ✓ relu") : null),
       h("p", { class: "aide" }, s.nomEn),
       h("ul", { class: "liste-kit" }, s.textes.map((t, i) => h("li", {}, h("b", {}, s.planaire ? "2p " : i ? "4p " : "2p "), genre(t)))),
-      h("p", { class: "aide" }, "Dans la simulation (en plus du panneau) : ", effetsSim.filter((e) => e.v !== undefined).map((e) => `${e.piece ? `${e.piece}p ` : ""}${libelleEffet(e)}${e.spdMin ? ` si VIT ≥ ${e.spdMin}` : ""}${e.crMin ? ` si CRIT ≥ ${e.crMin} %` : ""}${e.ehrMin ? ` si chances d'app. ≥ ${e.ehrMin} %` : ""}${e.elationMin ? ` si Allégresse ≥ ${e.elationMin} %` : ""}${e.resMin ? ` si RÉS ≥ ${e.resMin} %` : ""}`).join(" · ") || (cat && cat.aide) || "rien de chiffrable (voir le texte)")));
+      h("p", { class: "aide" }, "Dans la simulation (en plus du panneau) : ", effetsSet(s.id) || (cat && cat.aide) || "rien de chiffrable (voir le texte)")));
   }
   corps.append(grille);
 }

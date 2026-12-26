@@ -84,8 +84,9 @@ function carte(ctx, c, prefixe, edit) {
         h("span", { class: `revue-statut st-${c.statut || "info"}`, title: st[1] }, st[0])),
       h("div", { class: "revue-cols" },
         c.jeu ? h("div", {}, h("small", {}, "Dans le jeu"), h("p", {}, c.jeu)) : null,
-        c.sim ? h("div", {}, h("small", {}, "Dans le simulateur"), h("p", {}, c.sim)) : null),
-      c.note ? h("p", { class: "revue-remarque" }, c.note) : null,
+        c.sim && (admin || c.statut !== "exact") ? h("div", {}, h("small", {}, "Dans le simulateur"), h("p", {}, c.sim)) : null),
+      c.sim && !admin && c.statut === "exact" ? h("details", {}, h("summary", {}, "Dans le simulateur"), h("p", {}, c.sim)) : null,
+      c.note && (admin || c.statut !== "exact") ? h("p", { class: "revue-remarque" }, c.note) : null,
       blocParams(c, edit),
       c.source ? h("p", { class: "revue-source" }, "Source : ", /^https?:/.test(c.source) ? h("a", { href: c.source, target: "_blank", rel: "noopener" }, c.source.replace(/^https?:\/\//, "").slice(0, 60)) : c.source) : null,
       sig ? note : null].filter(Boolean)); // append() écrirait « null »
@@ -117,6 +118,9 @@ export function blocRevue(ctx, fiche, prefixe, edit = null) {
   const filtres = h("div", { class: "segment revue-filtres", role: "group" },
     [["tout", "Tout"], ["ecarts", "Approché / absent / écart"], ["croix", "Mes croix ✗"]].filter(([k]) => k !== "croix" || (ctx.estAdmin && ctx.estAdmin())).map(([k, t]) => h("button", { type: "button", "aria-selected": String(k === filtre), onclick: (e) => { filtre = k; for (const b of filtres.children) b.setAttribute("aria-selected", String(b === e.currentTarget)); rendre(); } }, t)));
   rendre();
+  // Joueur : une phrase. Compteurs, résumé de la revue et filtres : seulement pour le compte admin (ou s'il reste des écarts).
+  const admin = ctx.estAdmin && ctx.estAdmin(), ecarts = caps.filter((c) => ["absent", "faux", "approche"].includes(c.statut)).length;
+  if (!admin) return h("div", { class: "revue" }, caps.length ? h("p", { class: "revue-bilan" }, ecarts ? `${ecarts} règles sur ${caps.length} diffèrent un peu du jeu dans la simulation.` : "Toutes ces règles sont jouées comme dans le jeu.") : null, ecarts && caps.length > 6 ? filtres : null, zone);
   return h("div", { class: "revue" },
     fiche.resume ? h("p", { class: "revue-resume" }, fiche.resume) : null,
     h("p", { class: "revue-compteurs" },

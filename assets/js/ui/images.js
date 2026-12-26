@@ -47,11 +47,11 @@ export function idPerso(p) {
 }
 
 /** Dossiers copiés en local (tools/images_locales.py : WebP réduits à la taille d'affichage). */
-const LOCAL = /^(icon\/(character|avatar|light_cone|relic|element|path)\/|icon\/skill\/[^/]*_rank|image\/(character_preview|light_cone_preview|character_portrait)\/)/;
+const LOCAL = /^(icon\/(character|avatar|light_cone|relic|element|path|skill|property)\/|image\/(character_preview|light_cone_preview|light_cone_portrait|character_portrait(_hd)?)\/)/;
 const BASE_LOCALE = "assets/img/jeu/";
 /** URL d'une image : la copie locale WebP si elle existe, sinon StarRailRes (repli au chargement, voir img()). */
 const url = (chemin) => (T && chemin ? (LOCAL.test(chemin) ? BASE_LOCALE + chemin.replace(/\.png$/, ".webp") : T.base + chemin) : null);
-const distante = (src) => (T && src && src.startsWith(BASE_LOCALE) ? T.base + src.slice(BASE_LOCALE.length).replace(/\.webp$/, ".png") : null);
+const distante = (src) => (T && src && src.startsWith(BASE_LOCALE) ? T.base + src.slice(BASE_LOCALE.length).replace("_hd/", "/").replace(/\.webp$/, ".png") : null);
 /** URL d'une image StarRailRes à partir de son chemin (icon/skill/…, image/…). */
 export const urlJeu = url;
 /** URL de l'icône de voie (clé du jeu « Warlock » ou nom du site). */
@@ -77,13 +77,12 @@ function img(src, cls, alt = "") {
 export function prechargerImages(compte) {
   if (!T || typeof window === "undefined") return;
   const urls = new Set();
-  // Portraits (≈ 150 Ko chacun) seulement si la connexion le permet (pas d'économie de données ni de réseau lent).
+  // Vignettes seulement si la connexion le permet (pas d'économie de données ni de réseau lent).
   const cx = navigator.connection;
   const leger = !!(cx && (cx.saveData || /(^|-)2g|3g/.test(cx.effectiveType || "")));
-  const types = leger ? ["icon"] : ["icon", "preview", "portrait"];
+  const types = leger ? [] : ["preview"];
   for (const p of Object.values((compte && compte.personnages) || {})) {
     for (const t of types) { const u = urlPerso(p, t); if (u) urls.add(u); }
-    if (p.cone && idCone(p.cone.nom)) { const id = idCone(p.cone.nom); urls.add(url(`icon/light_cone/${id}.png`)); urls.add(url(`image/light_cone_preview/${id}.png`)); }
   }
   const liste = [...urls];
   const inactif = window.requestIdleCallback || ((f) => setTimeout(f, 200));
@@ -137,6 +136,19 @@ const MONSTRES_WIKI = {
 export const urlMonstre = (icone) => (icone && MONSTRES_WIKI[icone]) || (T && T.monstres && icone ? T.monstres.modele.replace("{icone}", icone) : null);
 export const imgElement = (el, cls = "img-icone") => (T ? img(url(T.elements[ELEM_JEU[el] || norm(el)]), cls) : null);
 export const imgVoie = (voie, cls = "img-icone") => (T ? img(url(T.voies[VOIE_JEU[norm(voie)] || voie] || T.voies[norm(voie)]), cls) : null);
+
+/** Adresses seules, pour les écrans écrits en HTML. */
+export const urlElement = (el) => (T ? url(T.elements[ELEM_JEU[el] || norm(el)]) : null) || "";
+export const urlCone = (nomOuId, type = "preview") => { const id = idCone(nomOuId); return (id && url(type === "icon" ? `icon/light_cone/${id}.png` : `image/light_cone_${type}/${id}.png`)) || ""; };
+export const urlSet = (nomOuId) => { const id = idSet(nomOuId); return (id && url(`icon/relic/${id}.png`)) || ""; };
+/** Écrans HTML : copie locale absente → StarRailRes ; toujours absente → l'image disparaît sans laisser de cadre cassé. */
+if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("error", (e) => {
+  const x = e.target;
+  if (!x || x.tagName !== "IMG" || !x.closest(".n")) return;
+  const d = distante(x.getAttribute("src"));
+  x.removeAttribute("srcset");
+  if (d) x.src = d; else x.style.visibility = "hidden";
+}, true);
 
 /** Classe de rareté (fond des cartes, comme l'inventaire du jeu). */
 export const rarete = (n) => `r${Number(n) === 4 ? 4 : Number(n) === 3 ? 3 : 5}`;

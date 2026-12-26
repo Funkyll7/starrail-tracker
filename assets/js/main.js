@@ -63,6 +63,7 @@ const ctx = {
   situer(onglet, sous = null) {
     ctx.onglet = onglet;
     ctx.sous = sous;
+    A.racine = onglet === "accueil";
     try { localStorage.setItem(CONFIG.storage.onglet, JSON.stringify({ onglet, sous })); } catch { /* rien */ }
     history.replaceState(history.state, "", `?onglet=${onglet}${sous ? `&sous=${sous}` : ""}`);
     menu();
@@ -79,12 +80,13 @@ const ctx = {
     if (A.page === "combats") rendreCombats(ctx, mode, !neuf);
     else if (A.page === "personnages") rendrePersonnages(ctx, !neuf);
     else if (A.page === "compte") rendreCompte(ctx, !neuf);
+    else if (A.page === "infos") rendreInfos(ctx, !neuf);
     else {
       const vue = el("vue"), y = vue.scrollTop;
       montrerVue();
       vider(vue);
       vue.dataset.page = A.page;
-      if (A.page === "infos") rendreInfos(ctx, vue); else rendreOmbre(ctx, vue);
+      rendreOmbre(ctx, vue);
       const remettre = () => { vue.scrollTop = neuf || avant !== A.page ? 0 : y; };
       remettre();
       requestAnimationFrame(remettre);
@@ -124,7 +126,7 @@ function menu() {
   pilules(el("lay"));
 }
 surClic((b, d) => {
-  if (d.na) ctx.aller(d.na === "accueil" ? `mode-${ctx.dernierMode || "chaos"}` : d.na);
+  if (d.na) ctx.aller(d.na === "accueil" && A.page !== "combats" ? `mode-${ctx.dernierMode || "chaos"}` : d.na);
   else if ("lo" in d && b.closest("#haut")) ctx.aller("accueil");
   else if ("l" in d && b.closest("#haut")) ctx.changerLangue();
   else if ("co" in d) { if (nuage.configure) ctx.aller("reglages"); else connexion(ctx); }
@@ -175,7 +177,8 @@ async function demarrer() {
   // Toute modification locale part vers le dépôt (avec un délai, pour
   // regrouper une rafale de changements en un seul commit).
   compte.abonner((raison) => {
-    oublierRecherches();
+    // Une recherche ne vaut plus rien dès que les personnages ou les cônes changent (pas pour des étoiles ou une langue).
+    if (/perso|cône|import|distant|doublon|ajout|suppression/.test(raison) && !/équipe|run/.test(raison)) oublierRecherches();
     oublierResultats();
     oublierPredictions();
     if (raison !== "charge" && raison !== "distant") actif().planifier(raison);

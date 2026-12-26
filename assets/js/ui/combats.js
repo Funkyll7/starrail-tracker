@@ -46,7 +46,8 @@ const serveur = (d) => new Date(`${d.replace(" ", "T")}+01:00`);
 function saisonsDe(m) {
   const l = D[m];
   if (m === "arbitrage") return l.slice().sort((a, b) => b.id - a.id);
-  return l.filter((s) => s.dates).sort((a, b) => b.dates.debut.localeCompare(a.dates.debut));
+  const loin = new Date(Date.now() + 3e10).toISOString(), k = (s) => (s.dates.debut > loin ? "0" : s.dates.debut); // saisons sans vraie date : à la fin
+  return l.filter((s) => s.dates).sort((a, b) => k(b).localeCompare(k(a)));
 }
 function saisonDe(m, mem = 0) {
   if (m === "chaos" && mem) return D.chaos.find((s) => s.id === MEMOIRES[mem][1]);
@@ -148,6 +149,7 @@ const modes = () => `<div class="mds">${Object.keys(NOMS).map((k) => `<button da
 function reste(s) {
   if (!s.dates) return t(s.id === 100 || s.id === 900 ? "Toujours ouvert" : "Saison en cours");
   const debut = serveur(s.dates.debut) - new Date(), ms = serveur(s.dates.fin) - new Date();
+  if (debut > 3e10) return t("Date inconnue");
   if (debut > 0) return t(`Commence dans ${mots(Math.max(1, Math.ceil(debut / 864e5)), "jour")}`);
   if (ms <= 0) return t("Saison terminée");
   const j = Math.floor(ms / 864e5);
@@ -188,7 +190,7 @@ function etage() {
     : obj.map((o) => `<li class="${o.special ? "st" : ""} ${fait(o) ? "oks" : ""}">${esc(phrase(o, max))}</li>`).join("");
   const note = S.n.cavaliers ? t("pour chaque Cavalier") : obj.some(fait) ? t("✓ déjà obtenue") : j && acquis ? t(`${acquis} sur 3 en jeu`) : "";
   return `<div class="en ${l.length > 2 ? "tr" : l.length < 2 ? "un" : ""}" style="--n:${l.length}">${cart}</div>
-<div class="obj"><h3>${t("Étoiles à gagner")}${vide() ? "" : `<button data-f="cor">${note || t("Noter mes étoiles")}</button>`}</h3><ul>${lignes}</ul></div>
+<div class="obj"><h3>${t("Étoiles à gagner")}${vide() ? "" : `<button data-f="cor" aria-label="${t("Noter mes étoiles")}">${note || t("Noter mes étoiles")}</button>`}</h3><ul>${lignes}</ul></div>
 <div class="opt">${[["bon", "Bonus de l'étage"], ["reg", "Réglages"], ["com", "Choisir mes équipes"], ["don", "Détail des ennemis"]].map((x) => `<button data-f="${x[0]}">${t(x[1])}</button>`).join("")}</div>`;
 }
 
@@ -435,7 +437,7 @@ function ennemis() {
   const carte = (k, n) => {
     const e = D.ennemis[k];
     if (!e) return "";
-    return `<details class="enr"><summary>${img(urlMonstre(e.icone) || "")}<span><b>${te(e.nom)}${n > 1 ? ` ×${n}` : ""}</b>${t(`${nb(e.pv)} PV`)}<span class="fai">${e.faiblesses.map((c) => img(urlJeu(`icon/element/${ELEM[c][0]}.png`), t(ELEM[c][1]))).join("")}</span></span></summary><div><p>${[["Niveau", e.niveau], ["ATQ", nb(Math.round(e.atq))], ["DÉF", nb(Math.round(e.def))], ["VIT", nb(e.vit)], ["Robustesse", nb(e.robustesse)], ["RÉS effets", pct(Math.round((e.resEffets || 0) * 100))]].map((x) => `<span>${t(x[0])} <b>${x[1]}</b></span>`).join("")}</p>${res0(e) ? `<p>${t("Résiste à")} ${res0(e)}</p>` : ""}</div></details>`;
+    return `<details class="enr"><summary>${img(urlMonstre(e.icone) || "")}<span><b>${te(e.nom)}${n > 1 ? ` ×${n}` : ""}</b>${t(`${nb(e.pv)} PV`)}<span class="fai">${e.faiblesses.map((c) => img(urlJeu(`icon/element/${ELEM[c][0]}.png`), t(ELEM[c][1]))).join("")}</span></span></summary><div><div class="sts">${[["Niveau", e.niveau], ["ATQ", nb(Math.round(e.atq))], ["DÉF", nb(Math.round(e.def))], ["VIT", nb(e.vit)], ["Robustesse", nb(e.robustesse)], ["RÉS effets", pct(Math.round((e.resEffets || 0) * 100))]].filter((x) => x[1] !== "0").map((x) => `<div><span>${t(x[0])}</span><b>${x[1]}</b></div>`).join("")}</div>${res0(e) ? `<p class="rsi">${t("Résistances")} ${res0(e)}</p>` : ""}</div></details>`;
   };
   const compte = (v) => { const m = new Map(); for (const k of v) m.set(k, (m.get(k) || 0) + 1); return [...m]; };
   ouvre(`<h3>${t("Détail des ennemis")}</h3>${l.map((p, i) => `${l.length > 1 ? `<h4>${t(`Équipe ${i + 1}`)}</h4>` : ""}${p.moitie.vagues.map((v, j) => `${p.moitie.vagues.length > 1 ? `<h5>${t(`Vague ${j + 1}`)}</h5>` : ""}${compte(v).map(([k, n]) => carte(k, n)).join("")}`).join("")}`).join("")}`);

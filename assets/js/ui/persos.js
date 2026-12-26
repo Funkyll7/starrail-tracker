@@ -281,7 +281,7 @@ const CHAMPS_STATS = [
   ["brk", "Effet de Rupture %", 1], ["err", "Régén. énergie %", 1], ["ehr", "Chances d'app. %", 1], ["res", "RÉS effets %", 1],
 ];
 
-export function editerPerso(ctx, id) {
+export function editerPerso(ctx, id, apres = () => ctx.rafraichir()) {
   const { compte } = ctx;
   const p = id ? structuredClone(compte.personnages[id]) : { id: "", nom: "", kit: null, stats: {}, sets: [], source: "manuel", rarete: 5, eidolon: 0 };
   const val = (k, def = "") => (p[k] === null || p[k] === undefined ? def : p[k]);
@@ -386,14 +386,14 @@ export function editerPerso(ctx, id) {
     compte.enregistrerPerso(v);
     d.close();
     toast(`${nom} enregistré.`, "ok");
-    ctx.rafraichir();
+    apres();
   };
 
   const supprimer = () => {
     if (!confirm(trad(`Retirer ${p.nom} du compte ? (récupérable dans l'historique du dépôt)`))) return;
     compte.supprimerPerso(p.id);
     d.close();
-    ctx.rafraichir();
+    apres();
   };
 
   const d = dialogue(id ? p.nom : "Nouveau perso", contenu, [

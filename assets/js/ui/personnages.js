@@ -1,719 +1,409 @@
 /**
- * personnages.js — onglet « Personnages », comme le menu Personnage du jeu.
- *
- *   Personnages | Cônes de lumière   (sélecteur en haut, filtres par élément, recherche)
- *   Tuile → fiche plein écran : grand portrait à gauche, onglets à droite :
- *     Détails   niveau 1-80 (curseur, − / +), élévation, stats recalculées, modèle de simulation
- *     Cône      cône équipé (changer), niveau, élévation, superposition S1-S5, effet au rang choisi
- *     Reliques  reliques importées et rolls
- *     Traces    A2 / A4 / A6 / spéciale et les 10 traces mineures (cocher = débloqué)
- *     Eidolons  constellation : toucher un rang pour le choisir, textes du jeu et couverture simulée
- *     Builds    mes reliques, build du guide, builds enregistrés (modifiables) ; stats avec / sans sets
- *
- * Les changements de niveau, d'élévation ou de cône recalculent le panneau pour la simulation
- * (profils.panneauCourant) : base × (1 + % du panneau) + plats des reliques.
+ * personnages.js — écran Personnages, comme le menu du jeu : la liste (éléments, recherche, tri), les cônes possédés, et la fiche
+ * de chaque personnage (Détails, Cône, Reliques, Traces, Eidolons). Repris de la maquette « Menus de Layrical ».
+ * Chaque changement est enregistré tout de suite et peut être annulé. Changer le niveau, l'élévation ou les traces recalcule le
+ * panneau pour la simulation (profils.panneauCourant) : base × (1 + % du panneau) + plats des reliques.
  */
-
-import { h, vider, nb, toast } from "../core/dom.js";
-import { imgPerso, imgCone, imgSet, imgElement, imgVoie, rarete, urlJeu } from "./images.js";
-import { ELEMENTS, pastilleElement, etoiles, genre } from "./commun.js";
-import { blocImport, blocReliques, blocTraces, editerPerso, chargerDonneesJeu } from "./persos.js";
-import { couvertureDe } from "./scenario.js";
+import { t, dictionnaire } from "../core/langue.js";
+import { h, toast } from "../core/dom.js";
+import { charger } from "./base.js";
+import { urlJeu, urlVoie, urlPerso, urlElement, urlCone, urlSet, idPerso, idSet, idCone } from "./images.js";
+import { ELEMENTS, genre, libelleMineure } from "./commun.js";
+import { A, el, esc, te, nb, pct, par, img, bouge, suite, REB, RES, MONTE, SAUTE, pileF, fondu, ouvre, ferme, dit, tait, peindre, surClic, surRetour, surGlisse } from "./coque.js";
+import { editerPerso, chargerDonneesJeu, regleTraces } from "./persos.js";
+import { couvertureDe, poserStats } from "./scenario.js";
 import { blocRevue, chargerFichePerso } from "./revue.js";
 import { panneauReglages } from "./reglages-joueur.js";
-import { arbreTraces, chargerArbres, chargerEx, chargerImgsEidolons, eclatsEidolons } from "./arbre-traces.js";
-import { chargerPersosJeu, aCompleter, corrigerAnciensAjouts, possede as dejaPossede } from "../domain/groupes.js";
-import { NOM_KIT, cle, kitPour, aDesStats, progression, panneauCourant, ajusterMineures, elevationsPossibles, elevationPour, NIVEAU_MAX_ELEVATION, croissanceCone } from "../domain/sim/profils.js";
+import { formulaireBuild } from "./form-build.js";
+import { disposer, chargerArbres, chargerEx, chargerImgsEidolons } from "./arbre-traces.js";
+import { chargerPersosJeu, aCompleter, corrigerAnciensAjouts, possede } from "../domain/groupes.js";
+import { NOM_KIT, aDesStats, progression, panneauCourant, ajusterMineures, elevationsPossibles, elevationPour } from "../domain/sim/profils.js";
 import { trouverCone, CONES, coneParId } from "../domain/sim/catalogue-cones.js";
-import { doublons } from "../domain/mihomo.js";
+import { TRACES_JEU } from "../domain/sim/traces-jeu.js";
+import { doublons, NOM_STAT, STAT_EN_PCT } from "../domain/mihomo.js";
 import { competencesNiveaux, NIVEAU_MAX_COMP } from "../domain/sim/eidolons.js";
-import { listeBuilds, statsSansSets, copierBuild, CHAMPS_BUILD } from "../domain/sim/builds.js";
-import { CAVERNES, PLANAIRES, TYPES_2P, lireConfig, configVersSets, libelleConfig } from "../domain/sim/sets.js";
-import { t as trad } from "../core/langue.js";
-const etat = { vue: "persos", filtre: "", element: "", importOuvert: false, voieCone: "", possedes: false, persosPossedes: null, choisi: null };
-/** Écran assez large pour garder la fiche résumée à côté de la liste. */
-const COTE = "(min-width: 1100px)";
+import { listeBuilds, copierBuild } from "../domain/sim/builds.js";
+import { importer } from "./liaison.js";
+import { cadrage } from "./cadrages.js";
 
+let ctx = null, J = null;
+/** e : liste, fiche (téléphone) ; cur : perso affiché ; tab : onglet ; cones : liste des cônes. */
+const V = { e: "liste", cur: null, tab: 0, cones: false, el: "", q: "", ch: false, voie: "", tri: "nom", triC: "rar", rel: 0, nd: 1, eid: 1, build: 0, y: 0, sens: 0, vu: "", eAv: 0, tv: false, aj: "" };
 
-let conesJeu = null;
-function chargerCones() {
-  if (!conesJeu) conesJeu = fetch("data/reference/cones.json").then((r) => r.json()).then((d) => d.cones);
-  return conesJeu;
+const VOIES = ["Destruction", "Chasse", "Érudition", "Harmonie", "Nihilité", "Préservation", "Abondance", "Souvenir", "Allégresse"];
+const COMP = { Normal: "ATQ normale", BPSkill: "Compétence", Ultra: "Ultime", Talent: "Talent", Maze: "Technique", ElationDamage: "Comicompétence", MemospriteSkill: "Compétence de mnémesprit", MemospriteTalent: "Talent de mnémesprit" };
+const EMPL = ["Tête", "Mains", "Corps", "Pieds", "Sphère", "Corde"];
+const STATS = { hp: "PV", atk: "ATQ", def: "DÉF", spd: "VIT", cr: "Taux CRIT", cd: "DGT CRIT", dmg: "Bonus DGT", brk: "Rupture", ehr: "Chances d'app.", res: "RÉS effets", err: "Régén. énergie", heal: "Soins", elation: "Allégresse" };
+const TABS = [["Détails", "details"], ["Cône", "cone"], ["Reliques", "reliques"], ["Traces", "traces"], ["Eidolons", "eidolons"]];
+const ico = (d) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const LOUPE = ico("M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20"), FILTRE = ico("M4 6h16M7 12h10M10 18h4"), CRAYON = ico("M4 20h4L19 9l-4-4L4 16z"), DROITE = ico("M9 5l7 7-7 7"), GAUCHE = ico("M15 5l-7 7 7 7");
+
+const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const etoiles = (n) => "★".repeat(n || 0);
+const val = (k, v, ecart = false) => {
+  if (k === "err" && !ecart) v += 100; // comme le jeu : 100 % de base
+  return STAT_EN_PCT(k) ? pct(nb(Math.round(v * 10) / 10, Number.isInteger(Math.round(v * 10) / 10) ? 0 : 1)) : nb(Math.round(v));
+};
+const statNom = (k) => t(NOM_STAT[k] || k).replace(/\s?%$/, "");
+const de = (nom) => t(`${/^[AEIOUYÉÈH]/i.test(nom) ? "d'" : "de "}${nom}`);
+
+/* ---------------------------------- données ---------------------------------- */
+
+async function charge() {
+  const [jeu, arbres, ex, imgs, sets, cones, tous] = await Promise.all([chargerDonneesJeu(), chargerArbres(), chargerEx(), chargerImgsEidolons(), charger("data/reference/sets.json"), charger("data/reference/cones.json"), chargerPersosJeu(), dictionnaire("textes")]);
+  J = { persos: jeu.persos, arbres, ex, imgs, sets: Object.values(sets.sets), cones: cones.cones, tous };
 }
-/** append() sans les null / undefined (le DOM natif écrirait « null »). */
-const ajout = (el, ...xs) => (el.append(...xs.flat().filter((x) => x !== null && x !== undefined && x !== false)), el);
+const persos = () => ctx.compte.listePersos();
+const perso = () => ctx.compte.personnages[V.cur];
+const g = (s, p = perso()) => { const id = Number(p.gameId) || 0; return genre(s, id >= 8000 ? id % 2 === 0 : undefined); };
+const idDe = (p) => { const i = String(idPerso(p) || p.gameId || ""); return J.persos[i] ? i : Object.keys(J.persos).find((k) => norm(J.persos[k].nom) === norm(p.nom)) || i; };
+const fiche = (p) => J.persos[idDe(p)] || { competences: [], eidolons: [] };
+const setDe = (nom) => { const i = idSet(nom); return J.sets.find((x) => String(x.id) === String(i)) || J.sets.find((x) => norm(x.nom) === norm(nom)); };
+const coneDe = (c) => { const i = c && (c.idJeu || idCone(c.nom)); return (i && J.cones[i]) || null; };
+/** Cônes du compte, avec leur fiche du jeu. */
+const mesCones = () => ctx.compte.inventaireCones(trouverCone).filter((c) => c.n !== 0).map((c) => { const k = coneParId(c.id); const i = k && (k.idJeu || idCone(k.nom) || idCone(k.fr)); return k && { ...c, id: c.id, gid: i, cat: k, jeu: J.cones[i] || {}, nom: (J.cones[i] || {}).nom || k.fr || k.nom, r: k.r, voie: k.voie, n: c.n || 1 }; }).filter(Boolean);
+const statsDe = (p) => { const q = panneauCourant(p); return aDesStats(p) ? ajusterMineures(q, q.stats || {}, p.traces || null) : p.stats || {}; };
+const reliques = (p) => (p.reliques && p.reliques.length ? p.reliques : p.piecesRelevees || []).slice().sort((a, b) => a.slot - b.slot);
 
-/** Voies : clé du jeu (cones.json) → nom français du site. */
-const VOIE_FR = { Warrior: "Destruction", Rogue: "Chasse", Mage: "Érudition", Shaman: "Harmonie", Warlock: "Nihilité", Knight: "Préservation", Priest: "Abondance", Memory: "Souvenir", Elation: "Allégresse" };
-const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
-function coneDuJeu(cones, c) {
-  if (!c) return null;
-  if (c.idJeu && cones[c.idJeu]) return cones[c.idJeu];
-  const n = norm(c.nom);
-  return Object.values(cones).find((x) => norm(x.nom) === n || norm(x.nomEn) === n) || null;
-}
-
-/* ------------------------------- liste ------------------------------- */
-
-export function rendrePersonnages(ctx, vue) {
-  const { compte } = ctx;
-  const persos = compte.listePersos();
-  const inv = compte.inventaireCones(trouverCone);
-  const seg = h("div", { class: "segment", role: "tablist" },
-    [["persos", `Personnages (${persos.length})`], ["cones", `Cônes de lumière (${inv.length} possédés)`]].map(([k, t]) =>
-      h("button", { type: "button", role: "tab", "aria-selected": String(etat.vue === k), onclick: () => { etat.vue = k; ctx.rafraichir(); } }, t)));
-  const filtresEl = h("div", { class: "filtres-elements" },
-    h("button", { type: "button", class: `filtre-el tous${etat.element ? "" : " actif"}`, title: "Tous", onclick: () => { etat.element = ""; remplir(); majFiltres(); } }, "Tous"),
-    Object.entries(ELEMENTS).map(([k, e]) => h("button", { type: "button", class: `filtre-el${etat.element === k ? " actif" : ""}`, title: e.nom, "aria-label": e.nom, dataset: { el: k }, onclick: () => { etat.element = etat.element === k ? "" : k; remplir(); majFiltres(); } }, imgElement(k) || pastilleElement(k), h("span", {}, e.nom))));
-  const majFiltres = () => { for (const b of filtresEl.querySelectorAll(".filtre-el")) b.classList.toggle("actif", (b.dataset.el || "") === etat.element); };
-  const recherche = h("input", { type: "search", placeholder: etat.vue === "persos" ? "Chercher un perso…" : "Chercher un cône…", value: etat.filtre, "aria-label": "Chercher" });
-  recherche.addEventListener("input", () => { etat.filtre = recherche.value; remplir(); });
-  const zoneImport = h("div", { class: "zone-import", hidden: !etat.importOuvert }, blocImport(ctx));
-  if (etat.vue === "cones") {
-    // Écran à part : l'inventaire des cônes, sans lien avec les persos.
-    ajout(vue, h("section", { class: "outils-persos" }, seg), inventaireCones(ctx));
-    return;
-  }
-  // Compte vide : tous les persos du jeu d'office ; sinon les persos possédés (interrupteur).
-  if (etat.persosPossedes === null) etat.persosPossedes = persos.length > 0;
-  const seulement = h("label", { class: "interrupteur" }, h("input", { type: "checkbox", checked: etat.persosPossedes, onchange: (e) => { etat.persosPossedes = e.target.checked; remplir(); } }), " Possédés seulement");
-  const outils = h("section", { class: "outils-persos outils-liste" }, seg, recherche, seulement, h("span", { class: "espace" }),
-    h("button", { type: "button", class: "btn", onclick: () => { etat.importOuvert = !etat.importOuvert; zoneImport.hidden = !etat.importOuvert; } }, "Importer la vitrine"),
-    h("button", { type: "button", class: "btn", onclick: () => editerPerso(ctx, null) }, "+ Ajouter"), filtresEl);
-  const grille = h("div", { class: "grille-tuiles grille-persos" });
-  const cote = h("aside", { class: "perso-cote", "aria-label": "Perso choisi" });
-  const choisir = (id, liste) => {
-    if (!window.matchMedia(COTE).matches) return ouvrirFiche(ctx, id, "details", liste.map((x) => x.id));
-    etat.choisi = id;
-    for (const t of grille.children) t.setAttribute("aria-pressed", String(t.dataset.id === id));
-    vider(cote).append(resumePerso(ctx, compte.personnages[id], liste));
-  };
-  let jeu = [];
-  const remplir = () => {
-    vider(grille);
-    const f = cle(etat.filtre);
-    const garde = (p) => (!f || cle(`${p.nom} ${trad(p.nom)}`).includes(f)) && (!etat.element || p.element === etat.element);
-    const liste = persos.filter(garde);
-    for (const p of liste) grille.append(tuilePerso(ctx, p, liste, choisir));
-    const montre = liste.find((p) => p.id === etat.choisi) || liste[0];
-    cote.hidden = !montre;
-    if (montre && window.matchMedia(COTE).matches) choisir(montre.id, liste);
-    // Persos du jeu pas encore dans le compte : grisés, un clic les ajoute (puis ouvre leur fiche).
-    const manquants = etat.persosPossedes ? [] : jeu.filter((x) => garde(x) && !dejaPossede(compte.personnages, x))
-      .sort((a, b) => (b.rarete - a.rarete) || trad(a.nom).localeCompare(trad(b.nom)));
-    for (const x of manquants) grille.append(tuileAjout(ctx, x));
-    if (!liste.length && !manquants.length) grille.append(h("p", { class: "vide" }, etat.persosPossedes && !persos.length ? "Aucun perso pour l'instant : décoche « Possédés seulement » pour les ajouter, ou importe-les depuis l'onglet Lier HoYoLAB." : "Aucun perso ne correspond."));
-  };
-  chargerPersosJeu().then((l) => {
-    jeu = l;
-    // Doublons d'anciens imports (même perso sous deux noms) : fusionnés une fois.
-    const d = doublons(compte.personnages);
-    if (d.retirer.length) {
-      for (const id of d.retirer) delete compte.data.personnages[id];
-      compte.enregistrerPersos(d.garder, `doublons fusionnés (${d.garder.map((p) => p.nom).join(", ")})`);
-      toast(`Fiches en double fusionnées : ${d.garder.map((p) => p.nom).join(", ")}.`, "ok");
-      return;
-    }
-    const corriges = corrigerAnciensAjouts(compte.personnages, l);
-    if (corriges.length) { compte.enregistrerPersos(corriges, "persos liés non lus"); return; } // le compte redessine la page
-    remplir();
-  });
-  remplir();
-  ajout(vue, h("div", { class: "persos-page" }, h("div", { class: "persos-liste" }, outils, zoneImport, grille), cote));
-}
-
-const VOIES_CONES = ["Destruction", "Chasse", "Érudition", "Harmonie", "Nihilité", "Préservation", "Abondance", "Souvenir", "Allégresse"];
-
-/**
- * Inventaire des cônes de lumière, façon écran « Cônes » du jeu : tous les cônes, on coche ceux
- * qu'on possède (superposition, nombre d'exemplaires). Aucun n'est attaché à un perso : les
- * simulations font essayer à chaque perso tous les cônes cochés de sa Voie.
- */
-function inventaireCones(ctx) {
-  const { compte } = ctx;
-  const inv = new Map(compte.inventaireCones(trouverCone).map((c) => [c.id, c]));
-  const sauver = () => compte.enregistrerCones([...inv.values()].filter((c) => c.n > 0).map(({ id, s, n }) => ({ id, s, n })));
-  const recherche = h("input", { type: "search", placeholder: "Chercher un cône…", value: etat.filtre, "aria-label": "Chercher un cône" });
-  const voies = h("div", { class: "filtres-voies" },
-    h("button", { type: "button", class: `filtre-el tous${etat.voieCone ? "" : " actif"}`, onclick: () => { etat.voieCone = ""; maj(); } }, "Toutes"),
-    VOIES_CONES.map((v) => h("button", { type: "button", class: `filtre-el${etat.voieCone === v ? " actif" : ""}`, title: v, dataset: { voie: v }, onclick: () => { etat.voieCone = etat.voieCone === v ? "" : v; maj(); } }, imgVoie(v) || v)));
-  const seulement = h("label", { class: "interrupteur" }, h("input", { type: "checkbox", checked: etat.possedes, onchange: (e) => { etat.possedes = e.target.checked; maj(); } }), " Possédés seulement");
-  const compteur = h("span", { class: "aide" });
-  const grille = h("div", { class: "grille-tuiles grille-inventaire" });
-  const tuile = (c) => {
-    const e = inv.get(c.id);
-    const possede = !!(e && e.n > 0);
-    const sup = h("select", { class: "inv-sup", "aria-label": "Superposition", onclick: (ev) => ev.stopPropagation() },
-      [1, 2, 3, 4, 5].map((k) => h("option", { value: k, selected: possede && k === e.s }, `S${k}`)));
-    const nbx = h("input", { class: "inv-nb", type: "number", min: 1, max: 9, value: possede ? e.n : 1, "aria-label": "Exemplaires", onclick: (ev) => ev.stopPropagation() });
-    const t = h("div", { class: `tuile tuile-cone inv-cone r${c.r}${possede ? " possede" : ""}`, role: "checkbox", tabindex: 0, "aria-checked": String(possede), title: c.texte || c.nom },
-      h("span", { class: "tuile-portrait" },
-        imgCone(c.nom, "preview", "tuile-img"),
-        h("span", { class: "inv-coche" }, possede ? "✓" : ""),
-        possede ? h("span", { class: "tuile-badge" }, `S${e.s}`) : null),
-      h("span", { class: "tuile-nom" }, c.fr && !c.fr.startsWith("cône") ? c.fr : c.nom),
-      h("span", { class: "inv-ligne" }, h("span", { class: `etoiles r${c.r}` }, "★".repeat(c.r)), " ", c.voie),
-      possede ? h("span", { class: "inv-reglages" }, sup, h("span", {}, "×"), nbx) : null);
-    const basculer = () => {
-      if (possede) inv.set(c.id, { ...e, n: 0 });
-      else inv.set(c.id, { id: c.id, s: (e && e.s) || 1, n: 1 });
-      sauver();
-      maj();
-    };
-    t.addEventListener("click", basculer);
-    t.addEventListener("keydown", (ev) => { if (ev.target === t && (ev.key === " " || ev.key === "Enter")) { ev.preventDefault(); basculer(); } });
-    sup.addEventListener("change", () => { inv.set(c.id, { ...inv.get(c.id), s: Number(sup.value) }); sauver(); maj(); });
-    nbx.addEventListener("change", () => { inv.set(c.id, { ...inv.get(c.id), n: Math.max(1, Number(nbx.value) || 1) }); sauver(); });
-    return t;
-  };
-  const maj = () => {
-    vider(grille);
-    for (const b of voies.querySelectorAll(".filtre-el")) b.classList.toggle("actif", (b.dataset.voie || "") === etat.voieCone);
-    const f = cle(etat.filtre);
-    const liste = CONES.filter((c) => (!etat.voieCone || c.voie === etat.voieCone)
-      && (!f || cle(`${c.nom} ${trad(c.nom)}`).includes(f) || cle(c.fr || "").includes(f))
-      && (!etat.possedes || (inv.get(c.id) && inv.get(c.id).n > 0)))
-      .sort((a, b) => (b.r - a.r) || (trad(a.fr || a.nom)).localeCompare(trad(b.fr || b.nom)));
-    for (const c of liste) grille.append(tuile(c));
-    if (!liste.length) grille.append(h("p", { class: "vide" }, "Aucun cône ne correspond."));
-    compteur.textContent = trad(`${[...inv.values()].filter((c) => c.n > 0).length} cônes possédés`);
-  };
-  recherche.addEventListener("input", () => { etat.filtre = recherche.value; maj(); });
-  maj();
-  return h("section", { class: "inventaire-cones" },
-    h("p", { class: "aide" }, "Touche une carte pour cocher un cône que tu possèdes, puis règle sa superposition et le nombre d'exemplaires. Les cônes ne sont attachés à aucun perso : dans les simulations, chaque perso essaie tous les cônes cochés de sa Voie, et un exemplaire ne sert qu'une fois par combat. Les cônes portés lors de l'import sont cochés d'office."),
-    h("div", { class: "outils-persos" }, voies, h("span", { class: "espace" }), seulement, recherche, compteur),
-    grille);
-}
-
-
-/** Perso du jeu pas encore dans le compte : un clic l'ajoute (niveau 80, E0, stats de base) et ouvre sa fiche. */
-function tuileAjout(ctx, x) {
-  return h("button", { type: "button", class: `tuile tuile-ajout ${rarete(x.rarete)}`, title: `Ajouter ${x.nom}`,
-    onclick: async () => {
-      const compte = ctx.compte;
-      const ajoutes = aCompleter(compte.personnages, await chargerPersosJeu(), [x.gameId]);
-      if (!ajoutes.length) return;
-      compte.enregistrerPersos(ajoutes, `ajout ${ajoutes.map((p) => p.nom).join(", ")}`);
-      toast(ajoutes.length > 1 ? `${ajoutes.map((p) => p.nom).join(", ")} ajoutés (même niveau en jeu).` : `${x.nom} ajouté : règle son eidolon, son niveau et ses stats dans sa fiche.`, "ok");
-      ouvrirFiche(ctx, (ajoutes.find((p) => p.gameId === x.gameId) || ajoutes[0]).id, "details");
-    } },
-    h("span", { class: "tuile-portrait" },
-      imgPerso({ gameId: x.gameId, nom: x.nom, voie: x.voie }, "icon", "tuile-img"),
-      x.element ? h("span", { class: "tuile-el" }, imgElement(x.element) || pastilleElement(x.element)) : null,
-      h("span", { class: "tuile-plus", "aria-hidden": "true" }, "+")),
-    h("span", { class: "tuile-nom" }, x.nom));
-}
-
-/** Résumé à côté de la liste : illustration, cône, sets, stats du panneau, et l'accès à la fiche complète. */
-function resumePerso(ctx, p, liste) {
-  const q = panneauCourant(p);
-  const s = aDesStats(p) ? ajusterMineures(q, q.stats || {}, p.traces || null) : p.stats || {};
-  const cone = p.cone && trouverCone(p.cone.nom);
-  const nomCone = cone && cone.fr && !cone.fr.startsWith("cône") ? cone.fr : p.cone && p.cone.nom;
-  const stats = [["PV", s.hp, 0, ""], ["ATQ", s.atk, 0, ""], ["DÉF", s.def, 0, ""], ["VIT", s.spd, 0, ""], ["Taux CRIT", s.cr, 1, " %"], ["DGT CRIT", s.cd, 1, " %"], ["Effet de Rupture", s.brk, 1, " %"], ["Chances d'app.", s.ehr, 1, " %"]];
-  return h("div", { class: "resume" },
-    h("div", { class: "resume-scene" }, imgPerso(p, "preview", "resume-art"),
-      h("div", {}, h("h2", {}, p.nom), h("p", {}, [ELEMENTS[p.element]?.nom, p.voie].filter(Boolean).join(" · ")), etoiles(p.rarete), h("p", { class: "resume-niv" }, `Niv. ${p.niveau || 80} · E${p.eidolon ?? 0}`))),
-    h("button", { type: "button", class: "btn btn-primaire resume-ouvrir", onclick: () => ouvrirFiche(ctx, p.id, "details", liste.map((x) => x.id)) }, "Ouvrir la fiche"),
-    p.cone ? h("div", { class: "resume-ligne" }, imgCone(p.cone.nom, "icon", "resume-ico"), h("span", {}, h("b", {}, nomCone), h("small", {}, `Niv. ${p.cone.niveau || 80} · S${p.cone.s || 1}`))) : null,
-    ...(p.sets || []).map((x) => h("div", { class: "resume-ligne" }, imgSet(x.nom, "resume-ico"), h("span", {}, h("b", {}, x.nom), h("small", {}, `${x.n} pièces`)))),
-    Number.isFinite(s.atk) ? h("dl", { class: "resume-stats" }, stats.filter(([, v]) => Number.isFinite(v)).map(([nom, v, dec, suf]) => h("div", {}, h("dt", {}, nom), h("dd", {}, `${nb(v, dec)}${suf}`)))) : h("p", { class: "aide" }, "Pas encore de stats : importe la vitrine ou remplis sa fiche."));
-}
-
-function tuilePerso(ctx, p, liste, choisir) {
-  return h("button", { type: "button", class: `tuile ${rarete(p.rarete)}`, dataset: { id: p.id }, "aria-pressed": "false", onclick: () => choisir(p.id, liste), title: p.nom },
-    h("span", { class: "tuile-portrait" },
-      imgPerso(p, "icon", "tuile-img"),
-      p.element ? h("span", { class: "tuile-el" }, imgElement(p.element) || pastilleElement(p.element)) : null,
-      p.nonLu ? h("span", { class: "tuile-badge badge-non-lu", title: "Pas encore lu : importe-le (autre Voie du Pionnier : change de Voie en jeu puis réimporte) ou remplis sa fiche." }, "non lu")
-        : Number.isFinite(p.eidolon) ? h("span", { class: "tuile-badge" }, `E${p.eidolon}`) : null,
-      h("span", { class: "tuile-niv" }, `Niv. ${p.niveau || 80}`)),
-    h("span", { class: "tuile-nom" }, p.nom));
-}
-
-
-/* ------------------------------- fiche ------------------------------- */
-
-const ONGLETS = [
-  ["details", "Détails", "M4 6h16M4 12h16M4 18h10"],
-  ["cone", "Cône", "M7 3h10l-2 18H9z"],
-  ["reliques", "Reliques", "M12 3l8 5v8l-8 5-8-5V8z"],
-  ["traces", "Traces", "M12 3l3 6 6 1-4.5 4 1 6L12 17l-5.5 3 1-6L3 10l6-1z"],
-  ["eidolons", "Eidolons", "M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"],
-  ["builds", "Builds", "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM15 15h4M17 13v4"],
-  ["kit", "Kit", "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"],
-];
-
-export function ouvrirFiche(ctx, id, onglet = "details", ordre = null) {
-  const { compte } = ctx;
-  const ids = ordre || compte.listePersos().map((x) => x.id);
-  const original = compte.personnages[id];
-  if (!original) return;
-  const p = structuredClone(original);
+/** Enregistre un changement, redessine, et propose de l'annuler. `f` modifie une copie du personnage. */
+function change(f, texte, { feu = null, dire = true } = {}) {
+  const avant = ctx.compte.personnages[V.cur], p = structuredClone(avant);
   // Le panneau actuel correspond à la progression actuelle : on la fige avant toute modification.
   if (!p.panneau && aDesStats(p)) p.panneau = progression(p);
-  let modifie = false;
-  let sauve = false;
-  let actif = onglet;
-  const fem = Number(p.gameId) >= 8000 ? Number(p.gameId) % 2 === 0 : undefined;
-  const g = (t) => genre(t, fem);
-
-  const fermer = (forcer = false) => {
-    if (modifie && !forcer && !confirm(trad("Fermer sans enregistrer les changements ?"))) return false;
-    fond.remove();
-    document.removeEventListener("keydown", clavier);
-    document.body.classList.remove("fiche-ouverte");
-    if (sauve) ctx.rafraichir(); // la liste montre le nouveau niveau, l'eidolon…
-    return true;
-  };
-  const enregistrer = () => {
-    compte.enregistrerPerso(p);
-    modifie = false;
-    sauve = true;
-    toast(`${p.nom} enregistré.`, "ok");
-    majPied();
-  };
-  const retirer = () => {
-    if (!confirm(trad(`Retirer ${p.nom} du compte ? Il disparaît de la liste, des équipes proposées et des simulations. (Récupérable dans l'historique du dépôt, ou en le réimportant.)`))) return;
-    compte.supprimerPerso(id);
-    toast(`${p.nom} retiré du compte.`, "ok");
-    sauve = true;
-    fermer(true);
-  };
-  const voisin = (d) => {
-    const i = ids.indexOf(id);
-    const j = ids[(i + d + ids.length) % ids.length];
-    if (j && j !== id && fermer()) ouvrirFiche(ctx, j, actif, ids);
-  };
-  const clavier = (e) => {
-    if (e.key === "Escape") fermer();
-  };
-  const changer = () => {
-    modifie = true;
-    majScene();
-    majPied();
-  };
-
-  const scene = h("div", { class: "fiche-scene" });
-  const majScene = () => {
-    ajout(vider(scene),
-      h("div", { class: "fiche-halo", style: { "--el": ELEMENTS[p.element]?.c || "#9d7bd8" } }),
-      imgPerso(p, "portrait", "fiche-art") || imgPerso(p, "preview", "fiche-art"),
-      h("div", { class: "fiche-identite" },
-        h("p", { class: "fiche-el" }, p.element ? imgElement(p.element) || pastilleElement(p.element) : null, " ", [ELEMENTS[p.element]?.nom, p.voie].filter(Boolean).join(" · "), p.voie ? imgVoie(p.voie) : null),
-        h("h2", {}, p.nom),
-        etoiles(p.rarete),
-        h("p", { class: "fiche-resume" }, `Niv. ${p.niveau || 80} · E${p.eidolon ?? 0}${p.cone ? ` · ${p.cone.nom} S${p.cone.s || 1}` : ""}`)),
-      ids.length > 1 ? h("div", { class: "fiche-nav" },
-        h("button", { type: "button", class: "btn", onclick: () => voisin(-1) }, "‹ Précédent"),
-        h("button", { type: "button", class: "btn", onclick: () => voisin(1) }, "Suivant ›")) : null);
-  };
-
-  const contenu = h("div", { class: "fiche-contenu" });
-  const rail = h("nav", { class: "fiche-rail", "aria-label": "Onglets de la fiche" });
-  const majRail = () => {
-    vider(rail).append(...ONGLETS.map(([k, t, d]) => h("button", { type: "button", "aria-current": k === actif ? "page" : "false", onclick: () => { actif = k; majRail(); majContenu(); } },
-      (() => { const s = h("span", { class: "fiche-rail-ico" }); s.append(h("span", { class: "rail-jeu", style: `--ico: url("../img/icones/tab-${k}.webp")` })); return s; })(), (() => { const s = h("span", { class: "fiche-rail-ico-svg", hidden: true }); s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`; return s; })(),
-      h("span", {}, t))));
-  };
-  const majContenu = () => {
-    vider(contenu);
-    const rendu = { details: ongletDetails, cone: ongletCone, reliques: ongletReliques, traces: ongletTraces, eidolons: ongletEidolons, builds: ongletBuilds, kit: ongletKit }[actif];
-    rendu(ctx, p, contenu, changer, g);
-  };
-  const pied = h("footer", { class: "fiche-pied" });
-  const majPied = () => {
-    vider(pied).append(
-      h("button", { type: "button", class: "btn btn-danger", title: "Retirer ce perso du compte (tu ne l'as pas)", onclick: retirer }, "Retirer"),
-      h("span", { class: "aide" }, modifie ? "Modifications non enregistrées" : "À jour"),
-      h("span", { class: "espace" }),
-      h("button", { type: "button", class: "btn", onclick: () => fermer() }, "Fermer"),
-      h("button", { type: "button", class: "btn btn-primaire", disabled: !modifie, onclick: enregistrer }, "Enregistrer"));
-  };
-  const fond = h("div", { class: "fiche", role: "dialog", "aria-modal": "true", "aria-label": `Fiche de ${p.nom}` },
-    h("button", { type: "button", class: "fiche-fermer", "aria-label": "Fermer", onclick: () => fermer() }, "✕"),
-    scene,
-    h("div", { class: "fiche-droite" }, h("div", { class: "fiche-panneau" }, contenu, pied), rail));
-  majScene();
-  majRail();
-  majContenu();
-  majPied();
-  document.body.append(fond);
-  document.body.classList.add("fiche-ouverte");
-  document.addEventListener("keydown", clavier);
+  f(p);
+  ctx.compte.enregistrerPerso(p);
+  rendre(true);
+  if (feu) feu();
+  if (dire) dit(texte, () => { ctx.compte.enregistrerPerso(avant); if (A.page === "personnages") { V.eAv = p.eidolon || 0; rendre(true); feu && feu(); } });
 }
 
-/* --------------------------- éléments communs --------------------------- */
+/* ---------------------------------- liste ---------------------------------- */
 
-/** Curseur de niveau 1-80 avec − / + et saisie directe. */
-function curseurNiveau(titre, valeur, surChange) {
-  const sortie = h("b", { class: "niv-valeur" }, String(valeur));
-  const range = h("input", { type: "range", min: 1, max: 80, step: 1, value: valeur, "aria-label": titre });
-  const poser = (v) => {
-    v = Math.max(1, Math.min(80, Math.round(v)));
-    range.value = v;
-    sortie.textContent = trad(v);
-    range.style.setProperty("--p", `${((v - 1) / 79) * 100}%`);
-    surChange(v);
+const TRI = {
+  nom: ["Nom", (a, b) => t(a.nom).localeCompare(t(b.nom))],
+  rar: ["Rareté", (a, b) => (b.rarete || b.r || 0) - (a.rarete || a.r || 0)],
+  niv: ["Niveau", (a, b) => (b.niveau || 80) - (a.niveau || 80)],
+  eid: ["Eidolons", (a, b) => (b.eidolon || 0) - (a.eidolon || 0)],
+  sup: ["Superposition", (a, b) => b.s - a.s],
+};
+const trie = (l, k) => l.sort((a, b) => TRI[k][1](a, b) || TRI.nom[1](a, b));
+const garde = (x) => (!V.voie || x.voie === V.voie) && (!V.q || norm(t(x.nom)).includes(norm(V.q)) || norm(x.nom).includes(norm(V.q)));
+const vus = () => trie(persos().filter((p) => (!V.el || p.element === V.el) && garde(p)), V.tri);
+const vignette = (p) => img(urlPerso(p, "icon") || "", "", `im r${p.rarete === 4 ? 4 : 5}`);
+
+const grille = () => {
+  const l = vus();
+  return `<div class="gri">${l.map((p) => `<button data-pp="${esc(p.id)}" ${A.pc && p.id === V.cur ? 'aria-current="true"' : ""}>${vignette(p)}${p.element ? `<img class="el" src="${urlElement(p.element)}" alt="${te(ELEMENTS[p.element]?.nom)}">` : ""}<u>${p.nonLu ? "?" : `E${p.eidolon || 0}`}</u><span class="no">${te(p.nom)}</span></button>`).join("")}${!l.length && persos().length ? `<p class="vid0">${t("Aucun personnage ne correspond.")}</p>` : ""}${V.el || V.q || V.voie ? "" : `<button class="aj" data-aj><span class="im">+</span><span class="no">${t("Ajouter")}</span></button>`}</div>`;
+};
+const grilleCones = () => {
+  const l = trie(mesCones().filter(garde), V.triC);
+  return `<div class="gri">${l.map((c) => `<button class="co" data-ci="${esc(c.id)}">${img(urlCone(c.gid), "", `im r${c.r}`)}<u>S${c.s}</u><span class="no">${te(c.nom)}</span></button>`).join("")}${l.length || !V.q && !V.voie ? "" : `<p class="vid0">${t("Aucun cône ne correspond.")}</p>`}${V.q || V.voie ? "" : `<button class="aj co" data-ac><span class="im">+</span><span class="no">${t("Ajouter")}</span></button>`}</div>`;
+};
+const champ = () => { const x = V.cones ? t("Nom du cône") : t("Nom du personnage"); return V.ch ? `<input class="plq" id="plq" type="search" value="${esc(V.q)}" placeholder="${x}" aria-label="${x}">` : ""; };
+const voieB = (v, attr, on) => `<button data-${attr}="${esc(v)}" aria-pressed="${on}"><i style="--i:url(${new URL(urlVoie(v) || "", document.baseURI)})"></i>${te(v)}</button>`;
+const filtreActif = () => (V.voie ? `<button class="past" data-ef aria-label="${t("Retirer le filtre")} ${te(V.voie)}"><i style="--i:url(${new URL(urlVoie(V.voie) || "", document.baseURI)})"></i>${te(V.voie)}<b>✕</b></button>` : "");
+const vide = () => `<div class="vde"><h2>${t("Tes personnages")}</h2><p>${t("Importe ton compte de jeu, ou ajoute-les un par un.")}</p><button class="go" data-ip>${t("Importer mes personnages")}</button></div>`;
+const liste = () => `<div class="plt"><div class="ong"><button data-vc="0" aria-pressed="${!V.cones}">${t("Personnages")}</button><button data-vc="1" aria-pressed="${V.cones}">${t("Cônes")}</button></div><button data-ch aria-pressed="${V.ch}" aria-label="${t("Chercher")}">${LOUPE}</button><button data-fi class="${V.voie ? "act" : ""}" aria-label="${t("Filtrer et trier")}">${FILTRE}</button></div>${V.cones || persos().length ? "" : vide()}${champ()}${V.cones ? "" : `<div class="els" role="group" aria-label="${t("Élément")}">${Object.keys(ELEMENTS).map((k) => `<button data-fe="${k}" aria-pressed="${V.el === k}" aria-label="${te(ELEMENTS[k].nom)}"><img src="${urlElement(k)}" alt=""></button>`).join("")}</div>`}${filtreActif()}<div id="plg">${V.cones ? grilleCones() : grille()}</div>${V.cones ? `<p class="legn">${t("La recherche essaie tous ces cônes.")}</p>` : ""}`;
+const filtres = (doux) => ouvre(`<h3>${t("Filtrer et trier")}</h3><p>${t("Voie")}</p><div class="voi">${VOIES.map((v) => voieB(v, "fv", V.voie === v)).join("")}</div><p>${t("Trier par")}</p><div class="rap" style="margin-top:0;grid-template-columns:repeat(${V.cones ? 3 : 4},1fr)">${(V.cones ? ["rar", "sup", "nom"] : ["nom", "rar", "niv", "eid"]).map((k) => `<button data-tr="${k}" aria-pressed="${(V.cones ? V.triC : V.tri) === k}">${t(TRI[k][0])}</button>`).join("")}</div>`, { garde: doux });
+
+/** Ajouter : personnages du jeu absents du compte, ou cônes pas encore cochés. */
+function ajouter(quoi, doux) {
+  V.aj = quoi;
+  const f = (x) => !V.qa || norm(t(x.nom)).includes(norm(V.qa)) || norm(x.nom).includes(norm(V.qa));
+  const liste = () => {
+    if (quoi === "p") return trie(J.tous.filter((x) => !possede(ctx.compte.personnages, x) && f(x)), "nom").map((x) => `<button data-ap="${x.gameId}">${vignette(x)}<span class="no">${te(x.nom)}</span></button>`).join("");
+    const a = new Set(mesCones().map((c) => c.id));
+    return trie(CONES.filter((c) => !a.has(c.id)).map((c) => { const i = c.idJeu || idCone(c.nom) || idCone(c.fr); return { ...c, gid: i, nom: (J.cones[i] || {}).nom || c.fr || c.nom }; }).filter(f), "rar").map((c) => `<button class="co" data-ax="${esc(c.id)}">${img(urlCone(c.gid), "", `im r${c.r}`)}<span class="no">${te(c.nom)}</span></button>`).join("");
   };
-  range.style.setProperty("--p", `${((valeur - 1) / 79) * 100}%`);
-  range.addEventListener("input", () => poser(Number(range.value)));
-  return h("div", { class: "curseur-niveau" },
-    h("div", { class: "curseur-tete" }, h("span", { class: "aide" }, titre), h("span", { class: "espace" }), sortie, h("span", { class: "aide" }, " / 80")),
-    h("div", { class: "curseur-ligne" },
-      h("button", { type: "button", class: "rond", "aria-label": "Niveau −1", onclick: () => poser(Number(range.value) - 1) }, "−"),
-      range,
-      h("button", { type: "button", class: "rond", "aria-label": "Niveau +1", onclick: () => poser(Number(range.value) + 1) }, "+")),
-    h("div", { class: "curseur-paliers" }, [1, 20, 40, 60, 70, 80].map((v) => h("button", { type: "button", class: "btn-mini", onclick: () => poser(v) }, String(v)))));
+  const vues = () => liste() || `<p class="vid0">${t("Rien ne correspond.")}</p>`;
+  if (doux && el("ajg")) { el("ajg").innerHTML = vues(); return; }
+  V.qa = "";
+  ouvre(`<h3>${quoi === "p" ? t("Ajouter un personnage") : t("Ajouter un cône")}</h3><p>${quoi === "p" ? t("Même si tu ne l'as pas : utile pour l'essayer en simulation.") : t("Touche un cône que tu possèdes.")}</p><input class="plq" id="ajq" type="search" placeholder="${t("Chercher")}" aria-label="${t("Chercher")}"><div class="gri" id="ajg">${vues()}</div>${quoi === "p" ? `<button class="lien" data-am>${t("Créer une fiche à la main")}</button>` : ""}`, { large: true });
 }
 
-/** Six losanges d'élévation. Le niveau fixe l'élévation, sauf à un palier (20, 30… 70) où l'on
- * choisit entre « pas encore élevé » (20/20) et « élevé » (20/30) : seul ce losange-là se touche. */
-function losanges(niveau, elevation, surChange) {
-  const { min, max } = elevationsPossibles(niveau);
-  return h("div", { class: "losanges", role: "group", "aria-label": "Élévation" },
-    h("span", { class: "aide" }, "Élévation"),
-    [1, 2, 3, 4, 5, 6].map((k) => h("button", {
-      type: "button", class: `losange${k <= elevation ? " on" : ""}`, disabled: !(max > min && k === max),
-      title: max > min && k === max ? (elevation === max ? "Annuler cette élévation" : "Élever") : `Élévation ${k}`, "aria-pressed": String(k <= elevation),
-      onclick: () => surChange(elevation === max ? min : max),
-    })),
-    h("small", { class: "aide" }, ` niv. max ${NIVEAU_MAX_ELEVATION[elevation]}`));
-}
+/* ---------------------------------- fiche ---------------------------------- */
 
-function ligneStat(label, v, dec = 0, suffixe = "") {
-  return h("div", { class: "fiche-stat" }, h("span", {}, label), h("b", {}, Number.isFinite(v) ? `${nb(v, dec)}${suffixe}` : "—"));
-}
+const sous = (p) => `<small>${p.element ? img(urlElement(p.element)) : ""}${p.voie ? img(urlVoie(p.voie) || "") : ""}${[ELEMENTS[p.element]?.nom, p.voie].filter(Boolean).map(te).join(", ")}</small>`;
+const art = (p) => { const i = idDe(p), c = cadrage(i), u = urlJeu(`image/character_portrait/${i}.png`) || ""; return `<img class="art" src="${u}" srcset="${u} 860w, ${urlJeu(`image/character_portrait_hd/${i}.png`)} 1440w" sizes="${A.pc ? "max(720px, 92vh)" : "530px"}" alt="" style="--fx:${c[0]};--fy:${c[1]};--fp:${c[2] ?? c[0]}">`; };
+const rail = () => `<div class="fpg n" role="group">${TABS.map((x, i) => `<button data-tb="${i}" aria-current="${V.tab === i}"><span class="mi" style="--i:url(${new URL(`assets/img/icones/tab-${x[1]}.webp`, document.baseURI)})"></span>${t(x[0])}</button>`).join("")}</div>`;
+const nomBuild = (p, b) => (!b || b.id === "reliques" ? "" : b.id === "guide" ? "Guide" : b.nom);
+const exDe = (p) => J.ex[idDe(p)] || (p.exJeu && p.exJeu.nom ? p.exJeu : null); // Ex plus récent que le site : nom et texte de l'import
 
-/* ------------------------------- onglets ------------------------------- */
-
-function ongletDetails(ctx, p, el, changer) {
-  const stats = h("div", { class: "fiche-stats" });
-  const majStats = () => {
-    const q = panneauCourant(p);
-    const s = aDesStats(p) ? ajusterMineures(q, q.stats || {}, p.traces || null) : p.stats || {};
-    vider(stats).append(...[
-      ligneStat("PV", s.hp), ligneStat("ATQ", s.atk), ligneStat("DÉF", s.def), ligneStat("VIT", s.spd, 1),
-      ligneStat("Taux CRIT", s.cr, 1, " %"), ligneStat("DGT CRIT", s.cd, 1, " %"), ligneStat("Bonus DGT", s.dmg, 1, " %"),
-      ligneStat("Effet de Rupture", s.brk, 1, " %"), ligneStat("Chances d'app.", s.ehr, 1, " %"), ligneStat("RÉS aux effets", s.res, 1, " %"),
-      s.elation ? ligneStat("Allégresse", s.elation, 1, " %") : null].filter(Boolean));
-  };
-  const elev = h("div");
-  const majElev = () => vider(elev).append(losanges(p.niveau || 80, Number.isFinite(p.elevation) ? p.elevation : elevationPour(p.niveau || 80), (k) => { p.elevation = k; majElev(); majStats(); changer(); }));
-  const niveau = curseurNiveau("Niveau du perso", p.niveau || 80, (v) => {
-    p.niveau = v;
-    const { min, max } = elevationsPossibles(v);
-    if (!Number.isFinite(p.elevation) || p.elevation < min || p.elevation > max) p.elevation = max;
-    majElev();
-    majStats();
-    changer();
-  });
-  const kit = h("select", { onchange: (e) => { p.kit = e.target.value || null; p.kitForce = true; changer(); } },
-    h("option", { value: "" }, "— automatique / pas simulé —"),
-    Object.entries(NOM_KIT).map(([k, n]) => h("option", { value: k, selected: p.kit === k }, n)));
-  majElev();
-  majStats();
-  ajout(el,
-    h("h3", {}, "Détails"),
-    niveau, elev,
-    h("h4", {}, aDesStats(p) ? "Stats (panneau recalculé)" : "Stats"),
-    stats,
-    h("p", { class: "aide" }, aDesStats(p)
-      ? "Changer le niveau, l'élévation, le cône ou les traces recalcule PV, ATQ, DÉF et les autres stats pour la simulation, à partir du panneau importé."
-      : "Pas encore de stats : importe la vitrine, ou saisis le panneau à la main."),
-    h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Modèle de simulation"), kit),
-    h("div", { class: "ligne" }, h("button", { type: "button", class: "btn", onclick: () => editerPerso(ctx, p.id) }, "Saisir le panneau à la main…")));
-}
-
-function ongletCone(ctx, p, el) {
-  // Les cônes ne sont pas attachés au perso : on montre ceux qu'il essaiera en simulation.
-  const inv = ctx.compte.inventaireCones(trouverCone);
-  const voie = p.voie;
-  const siens = inv.map((c) => ({ ...c, cat: coneParId(c.id) })).filter((c) => c.cat && c.n > 0 && (!voie || c.cat.voie === voie))
-    .sort((a, b) => b.cat.r - a.cat.r || b.s - a.s);
-  ajout(el,
-    h("h3", {}, "Cônes essayés en simulation"),
-    h("p", { class: "aide" }, `Le cône n'est pas lié au perso. Dans chaque simulation, ${p.nom} essaie tous tes cônes cochés de la Voie ${voie || "?"} (et aucun) et garde le meilleur ; un exemplaire ne sert qu'une fois par combat. Les cônes se cochent dans Personnages → Cônes de lumière.`),
-    siens.length ? h("div", { class: "grille-tuiles" }, siens.map((c) => h("div", { class: `tuile tuile-cone r${c.cat.r}`, title: c.cat.texte || c.cat.nom },
-      h("span", { class: "tuile-portrait" }, imgCone(c.cat.nom, "preview", "tuile-img"), h("span", { class: "tuile-badge" }, `S${c.s}`)),
-      h("span", { class: "tuile-nom" }, c.cat.fr && !c.cat.fr.startsWith("cône") ? c.cat.fr : c.cat.nom),
-      c.n > 1 ? h("span", { class: "inv-ligne" }, `×${c.n}`) : null)))
-      : h("p", { class: "vide" }, `Aucun cône coché de la Voie ${voie || "?"}.`),
-    p.cone ? h("p", { class: "aide" }, `Cône porté lors de l'import : ${p.cone.nom} (S${p.cone.s || 1}). Il sert seulement de point de départ au calcul des stats du panneau.`) : null);
-}
-
-/* ------------------------------- builds ------------------------------- */
-
-const valeurStat = (v, suffixe) => (Number.isFinite(v) ? `${nb(v, suffixe ? 1 : 0)}${suffixe}` : "—");
-
-/** Tableau « avec sets / sans bonus de sets » d'un build. */
-function tableauBuild(p, b) {
-  let sans = null;
-  try {
-    sans = statsSansSets(p, b.id === "reliques" ? null : b);
-  } catch {
-    sans = null;
-  }
-  const lignes = CHAMPS_BUILD.filter(([k]) => Number.isFinite((b.stats || {})[k]) && ((b.stats || {})[k] !== 0 || ["hp", "atk", "def", "spd", "cr", "cd"].includes(k)));
-  return h("table", { class: "table-build" },
-    h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", {}, "avec ses sets"), h("th", {}, "sans bonus de sets"))),
-    h("tbody", {}, lignes.map(([k, nom, suf]) => h("tr", {}, h("td", {}, nom), h("td", {}, valeurStat(b.stats[k], suf)),
-      h("td", { class: sans && Math.abs((sans[k] || 0) - b.stats[k]) > 0.05 ? "diff" : "" }, valeurStat(sans ? sans[k] : null, suf))))));
-}
-
-/** Formulaire d'un build perso : nom, stats du panneau, reliques (4p ou 2p+2p), planaire, cône. */
-function formulaireBuild(ctx, p, b, changer, fermer) {
-  const nom = h("input", { type: "text", value: b.nom, oninput: (e) => { b.nom = e.target.value; changer(); } });
-  const stats = h("div", { class: "grille-build" }, CHAMPS_BUILD.map(([k, lib, suf]) => h("label", { class: "champ" },
-    h("span", { class: "champ-label" }, `${lib}${suf ? " (%)" : ""}`),
-    h("input", { type: "number", step: suf ? "0.1" : "1", value: Number.isFinite(b.stats[k]) ? b.stats[k] : "",
-      oninput: (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) b.stats[k] = v; else delete b.stats[k]; changer(); } }))));
-  const cfg = lireConfig(b.sets || []);
-  const modeCav = h("select", {}, h("option", { value: "4", selected: !cfg.caverne || Boolean(cfg.caverne.quatre) }, "4 pièces d'un set"), h("option", { value: "2", selected: Boolean(cfg.caverne && cfg.caverne.deux) }, "2 + 2 pièces"));
-  const quatre = h("select", {}, h("option", { value: "" }, "— aucun —"), CAVERNES.map((c) => h("option", { value: c.id, selected: cfg.caverne && cfg.caverne.quatre === c.id }, c.nom)));
-  const deux = [0, 1].map((i) => h("select", {}, Object.entries(TYPES_2P).map(([t, x]) => h("option", { value: t, selected: cfg.caverne && cfg.caverne.deux && cfg.caverne.deux[i] === t }, `2p ${x.nom}`))));
-  const plan = h("select", {}, h("option", { value: "" }, "— aucun —"), PLANAIRES.map((x) => h("option", { value: x.id, selected: cfg.planaire === x.id }, x.nom)));
-  const zoneCav = h("div", { class: "ligne" });
-  const majSets = () => {
-    const c = { caverne: null, planaire: plan.value || null, inconnus: [] };
-    if (modeCav.value === "4" && quatre.value) c.caverne = { quatre: quatre.value };
-    if (modeCav.value === "2") c.caverne = { deux: deux.map((d) => d.value) };
-    b.sets = configVersSets(c);
-    vider(zoneCav).append(...(modeCav.value === "4" ? [quatre] : deux));
-    changer();
-  };
-  for (const x of [modeCav, quatre, plan, ...deux]) x.addEventListener("change", majSets);
-  vider(zoneCav).append(...(modeCav.value === "4" ? [quatre] : deux));
-  const inv = ctx.compte.inventaireCones(trouverCone).map((c) => ({ ...c, cat: coneParId(c.id) })).filter((c) => c.cat && (!p.voie || c.cat.voie === p.voie));
-  const cone = h("select", { onchange: (e) => {
-    const c = inv.find((x) => x.id === e.target.value);
-    b.cone = c ? { id: c.id, nom: c.cat.nomFr || c.cat.fr || c.cat.nom, s: c.s } : null;
-    changer();
-  } }, h("option", { value: "" }, "— aucun —"), inv.map((c) => h("option", { value: c.id, selected: b.cone && (b.cone.id === c.id || b.cone.nom === (c.cat.nomFr || c.cat.nom)) }, `${c.cat.nomFr || c.cat.nom} S${c.s}`)));
-  return h("div", { class: "form-build" },
-    h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Nom du build"), nom),
-    h("p", { class: "aide" }, "Stats du panneau AVEC les sets et le cône de ce build (comme l'écran du jeu)."),
-    stats,
-    h("div", { class: "ligne" }, h("span", { class: "champ-label" }, "Reliques"), modeCav), zoneCav,
-    h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Ornement planaire"), plan),
-    h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Cône (parmi les tiens)"), cone),
-    h("div", { class: "ligne" }, h("button", { type: "button", class: "btn", onclick: fermer }, "Terminer")));
-}
-
-function ongletBuilds(ctx, p, el, changer) {
-  let edition = null;
-  const rendre = () => {
-    vider(el);
-    const choisi = p.buildChoisi || "reliques";
-    const builds = listeBuilds(p);
-    ajout(el,
-      h("h3", {}, "Builds"),
-      h("p", { class: "aide" },
-        "« Mes reliques » = ton panneau réel. « Guide » = stats finales recommandées par un guide, avec ses sets, ramenées au cône que tu portes. ",
-        "Copie l'un ou l'autre pour créer un build à toi et le modifier. Le build « choisi » sert quand la simulation est lancée avec « build choisi sur chaque fiche ». ",
-        "La colonne « sans bonus de sets » est la base sur laquelle les autres sets sont essayés."),
-      builds.map((b) => {
-        const perso = b.id !== "reliques" && b.id !== "guide";
-        const resume = () => [(b.sets || []).length ? libelleConfig(lireConfig(b.sets || [])) : "sets non renseignés", " · ",
-          b.cone ? `${b.cone.nom} S${b.cone.s || 1}` : "sans cône"];
-        const ligneResume = h("p", { class: "aide" }, ...resume());
-        let tab = tableauBuild(p, b);
-        // Pendant la saisie, seuls le résumé et le tableau sont redessinés (le champ garde le focus).
-        const changerBuild = () => {
-          changer();
-          vider(ligneResume).append(...resume());
-          const t = tableauBuild(p, b);
-          tab.replaceWith(t);
-          tab = t;
-        };
-        return h("div", { class: `carte build${choisi === b.id ? " build-choisi" : ""}` },
-          h("div", { class: "ligne" }, h("b", {}, b.nom), choisi === b.id ? h("span", { class: "badge" }, "choisi") : null,
-            b.guide ? h("a", { href: b.guide.source.url, target: "_blank", rel: "noopener" }, "source") : null),
-          ligneResume,
-          b.guide && b.guide.aVerifier ? h("p", { class: "alerte" }, `Lecture du guide à vérifier : ${b.guide.aVerifier}.`) : null,
-          b.guide && Object.keys(b.guide.cibles || {}).length ? h("p", { class: "aide" }, "Stats visées par le guide : ",
-            Object.entries(b.guide.cibles).map(([k, v]) => `${(CHAMPS_BUILD.find(([c]) => c === k) || [k, k])[1]} ${nb(v, 0)}`).join(" · "),
-            ". Les autres stats sont calculées (base, traces, stats principales, sets, cône).") : null,
-          tab,
-          h("div", { class: "ligne" },
-            choisi !== b.id ? h("button", { type: "button", class: "btn", onclick: () => { p.buildChoisi = b.id; changer(); rendre(); } }, "Choisir") : null,
-            h("button", { type: "button", class: "btn", onclick: () => {
-              const n = copierBuild(b, b.id === "reliques" ? "Mon build" : null);
-              p.builds = [...(p.builds || []), n];
-              edition = n.id;
-              changer();
-              rendre();
-            } }, "Copier"),
-            perso ? h("button", { type: "button", class: "btn", onclick: () => { edition = edition === b.id ? null : b.id; rendre(); } }, edition === b.id ? "Fermer" : "Modifier") : null,
-            perso ? h("button", { type: "button", class: "btn", onclick: () => {
-              if (!confirm(trad(`Supprimer le build « ${b.nom} » ?`))) return;
-              p.builds = (p.builds || []).filter((x) => x.id !== b.id);
-              if (p.buildChoisi === b.id) p.buildChoisi = "reliques";
-              changer();
-              rendre();
-            } }, "Supprimer") : null),
-          perso && edition === b.id ? formulaireBuild(ctx, p, b, changerBuild, () => { edition = null; rendre(); }) : null);
-      }),
-      builds.some((b) => b.id === "guide") ? null : h("p", { class: "aide" }, "Pas encore de guide enregistré pour ce perso."));
-  };
-  rendre();
-}
-
-function ongletReliques(ctx, p, el) {
-  el.append(h("h3", {}, "Reliques"));
-  if (p.reliques && p.reliques.length) el.append(blocReliques(p));
-  else if (Array.isArray(p.piecesRelevees) && p.piecesRelevees.length) {
-    const EMPL = ["Tête", "Mains", "Corps", "Pieds", "Sphère planaire", "Corde de liaison"];
-    el.append(h("p", { class: "aide" }, "Relevées sur captures HoYoLAB (set reconnu par l'image de la pièce, stat principale ; sous-stats non relevées)."),
-      h("div", { class: "fiche-stats" }, p.piecesRelevees.map((r) => h("div", { class: "fiche-stat" },
-        h("span", {}, `${EMPL[r.slot - 1]} · ${r.set}`), h("b", {}, `${r.main.k} ${nb(r.main.v, 1)} · +${r.niveau}${r.rarete && r.rarete < 5 ? ` · ${r.rarete}★` : ""}`)))));
-  } else if (p.sansReliques) el.append(h("p", { class: "aide" }, "Aucune relique équipée (captures HoYoLAB)."));
-  else el.append(h("p", { class: "aide" }, "Aucune relique importée : place le perso dans la vitrine du jeu, puis importe-la."));
-  if (p.sets && p.sets.length) el.append(h("p", {}, h("b", {}, "Sets : "), p.sets.map((s) => `${s.nom} ${s.n}p`).join(" · ")));
-}
-
-function ongletTraces(ctx, p, el, changer, g) {
-  el.append(h("h3", {}, "Traces"), h("p", { class: "aide" }, "Chargement…"));
-  Promise.all([chargerDonneesJeu(), chargerArbres()]).then(([data, arbres]) => {
-    const id = String(p.gameId || "") || Object.keys(data.persos).find((k) => norm(data.persos[k].nom) === norm(p.nom));
-    vider(el).append(h("h3", {}, "Traces"));
-    if (!id) {
-      el.append(h("p", { class: "aide" }, "Perso introuvable dans les données du jeu."));
-      return;
-    }
-    const etat = { choix: null };
-    const zoneArbre = h("div", {});
-    const zoneListe = h("div", {});
-    const liste = h("details", { class: "liste-traces-detail" }, h("summary", {}, "Liste détaillée (niveaux, traces, technique)"), zoneListe);
-    const rendreArbre = () => {
-      if (!arbres[id]) return;
-      vider(zoneArbre).append(arbreTraces({ p, id, perso: data.persos[id], pts: arbres[id], g, etat, apres: () => { changer(); rendreArbre(); rendreListe(); } }));
-    };
-    const rendreListe = () => {
-      vider(zoneListe).append(blocNiveauxComp(p, id, data.persos[id], () => { changer(); rendreArbre(); }, g));
-      const bloc = blocTraces(p, id, g);
-      bloc.addEventListener("change", () => { changer(); rendreArbre(); });
-      bloc.addEventListener("click", (e) => { if (e.target.closest("button")) { changer(); rendreArbre(); } });
-      zoneListe.append(bloc);
-      const tech = (data.persos[id].competences || []).find((c) => c.type === "Maze");
-      if (tech) zoneListe.append(blocTechnique(p, id, tech, () => { changer(); rendreArbre(); }, g));
-    };
-    rendreArbre();
-    rendreListe();
-    if (!arbres[id]) liste.open = true;
-    el.append(zoneArbre, liste);
-  });
-}
-
-const NOMS_TYPES = { Normal: "ATQ normale", BPSkill: "Compétence", Ultra: "Ultime", Talent: "Talent", ElationDamage: "Comicompétence", MemospriteSkill: "Compétence de mnémesprit", MemospriteTalent: "Talent de mnémesprit" };
-
-/**
- * Niveaux de compétence (traces de compétence du jeu) : ATQ normale 1-6, compétence / ultime / talent /
- * comicompétence 1-10, mnémesprit 1-6. Les eidolons 3 / 5 ajoutent leur bonus par-dessus.
- */
-function blocNiveauxComp(p, id, perso, changer, g) {
-  const sec = h("section", { class: "bloc-niveaux" }, h("h3", {}, "Niveaux de compétence"),
-    h("p", { class: "aide" }, "Niveau de chaque compétence sans le bonus des eidolons (comme sur l'écran Traces du jeu). Par défaut : niveau max. L'import par UID les remplit tout seul."));
-  const types = [];
-  for (const c of competencesNiveaux(id)) if (!types.some((t) => t.type === c.type)) types.push(c);
-  if (!types.length) { sec.append(h("p", { class: "aide" }, "Pas de table de niveaux pour ce perso.")); return sec; }
-  const grille = h("div", { class: "grille-niveaux" });
-  for (const c of types) {
-    const max = NIVEAU_MAX_COMP[c.type] || 10;
-    const nom = ((perso && perso.competences) || []).find((x) => String(x.id) === String(c.id));
-    const val = p.niveauxComp && Number.isFinite(p.niveauxComp[c.type]) ? p.niveauxComp[c.type] : max;
-    const bonus = c.e && (p.eidolon || 0) >= c.e ? c.n || 0 : 0;
-    const sel = h("select", { "aria-label": NOMS_TYPES[c.type] || c.type },
-      Array.from({ length: max }, (_, i) => h("option", { value: i + 1, selected: i + 1 === val }, `Niv. ${i + 1}${bonus ? ` (+${bonus} → ${i + 1 + bonus})` : ""}`)));
-    sel.addEventListener("change", () => {
-      p.niveauxComp = { ...(p.niveauxComp || {}), [c.type]: Number(sel.value) };
-      changer();
-    });
-    grille.append(h("label", { class: "champ" }, h("span", { class: "champ-label" }, NOMS_TYPES[c.type] || c.type, nom ? h("small", { class: "aide" }, ` — ${g(nom.nom)}`) : null), sel));
-  }
-  const tout = (v) => {
-    const n = {};
-    for (const c of types) n[c.type] = v === "max" ? NIVEAU_MAX_COMP[c.type] || 10 : Math.min(v, NIVEAU_MAX_COMP[c.type] || 10);
-    p.niveauxComp = n;
-    for (const [i, c] of types.entries()) grille.children[i].querySelector("select").value = String(n[c.type]);
-    changer();
-  };
-  sec.append(grille, h("div", { class: "ligne" }, h("button", { type: "button", class: "btn", onclick: () => tout("max") }, "Tout au max")));
-  return sec;
-}
-
-const GROUPES_TECH = {
-  engage: ["Attaque d'entrée", "une seule par combat : celle du perso qui frappe l'ennemi pour engager"],
-  dimension: ["Dimension", "une seule dimension créée par les alliés à la fois"],
-  etat: ["État d'exploration", "un seul état (Hébété, Terrifié, Banni…) sur les ennemis"],
-  soutien: ["Soutien", "cumulable avec toutes les autres"],
+const oDetails = (p) => {
+  const s = statsDe(p), c = coneDe(p.cone), e = p.eidolon || 0, sets = p.sets || [], choisi = p.buildChoisi && p.buildChoisi !== "reliques" ? listeBuilds(p).find((b) => b.id === p.buildChoisi) : null;
+  const K = ["hp", "atk", "def", "spd", "cr", "cd", "dmg", "brk", "ehr", "res", "err", s.elation > 0 || p.voie === "Allégresse" ? "elation" : "heal"];
+  return `<div class="vue0" data-gl><button class="niv" data-nv aria-label="${t("Changer le niveau")}">${t("Niv.")} <b>${p.niveau || 80}</b>${CRAYON}</button><span class="eto">${etoiles(p.rarete)}</span></div>
+<div class="bui"><button data-tb="1">${p.cone ? `${img(urlCone(p.cone.idJeu || p.cone.nom))}<span><small>${t("Cône")}, S${p.cone.s || 1}</small><em>${te(c ? c.nom : p.cone.nom)}</em></span>` : `<span><small>${t("Cône")}</small>${t("Aucun")}</span>`}</button><button data-tb="4" class="ei"><small>${t("Eidolons")}</small><span class="pip">${[1, 2, 3, 4, 5, 6].map((k) => `<i class="${k <= e ? "on" : ""}"></i>`).join("")}</span><b>${p.nonLu ? "?" : e}/6${p.exEidolon === true ? "+Ex" : ""}</b></button><button data-tb="2" class="re">${sets.length ? sets.slice(0, 3).map((x) => `<span class="un">${img(urlSet(x.nom))}<span><em>${te((setDe(x.nom) || x).nom)}</em><small>${t(`${x.n} pièces`)}</small></span></span>`).join("") : t("Aucune relique")}</button></div>
+${aDesStats(p) || Number.isFinite(s.atk) ? `<div class="sts">${K.map((k) => `<div><span>${t(STATS[k])}</span><b>${val(k, s[k] || 0)}</b></div>`).join("")}</div>` : `<div class="sts sans"><p>${p.nonLu ? t("Pas encore lu en jeu : HoYoLAB ne donne que la Voie active. Change de Voie en jeu, puis réimporte.") : t("Pas encore de statistiques. Importe-le, ou remplis-les dans Réglages.")}</p></div>`}
+<div class="opt"><button data-gu>${t("Builds")}${choisi ? `<small>${t("Simulé :")} ${te(nomBuild(p, choisi))}</small>` : ""}</button><button data-rs>${t("Réglages")}</button></div>`;
+};
+const oCone = (p) => {
+  const q = p.cone, c = coneDe(q), autres = mesCones().filter((x) => x.voie === p.voie && !(q && x.gid === (q.idJeu || idCone(q.nom)))).sort((a, b) => b.r - a.r || b.s - a.s), b = c && c.base80;
+  return `${q ? `<div class="con">${img(urlCone(q.idJeu || q.nom, "portrait"))}<div><h3>${te(c ? c.nom : q.nom)}</h3><p>${etoiles(c ? Number(c.rarete) : 0)}<br>${t(`Niveau ${q.niveau || 80}`)}</p><div class="sup5" role="img" aria-label="${t(`Superposition ${q.s || 1} sur 5`)}">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= (q.s || 1) ? "on" : ""}">S${k}</i>`).join("")}</div>${b ? `<p>${t("PV")} ${nb(Math.round(b.hp))}, ${t("ATQ")} ${nb(Math.round(b.atk))}, ${t("DÉF")} ${nb(Math.round(b.def))}</p>` : ""}</div></div>${c ? `<div class="det"><small class="k">${t(`Effet, superposition ${q.s || 1}`)}</small><h3>${te(c.passif)}</h3>${par((c.textes || [])[(q.s || 1) - 1] || (c.textes || [])[0])}</div>` : ""}` : `<div class="det"><p>${t("Aucun cône porté lors de l'import.")}</p></div>`}${autres.length ? `<div class="aut"><p>${t("Tes autres cônes, essayés par la recherche")}</p><div>${autres.map((x) => `<button class="r${x.r}" data-ci="${esc(x.id)}" aria-label="${te(x.nom)}, S${x.s}"><span>${img(urlCone(x.gid))}</span><u>S${x.s}</u><em>${te(x.nom)}</em></button>`).join("")}</div></div>` : ""}`;
+};
+const oReliques = (p) => {
+  const R = reliques(p), sets = (p.sets || []).map((x) => ({ ...x, jeu: setDe(x.nom) || { nom: x.nom, textes: [] } }));
+  if (!R.length && !sets.length) return `<div class="det"><p>${t("Aucune relique importée. Lie HoYoLAB, ou mets ce personnage dans ta vitrine en jeu.")}</p></div>`;
+  const i = Math.min(V.rel, R.length + sets.length - 1), r = R[i], s = sets[i - R.length], textes = s && (s.jeu.textes || []).slice(0, s.n >= 4 ? 2 : 1);
+  return `${R.length ? `<div class="res">${R.map((x, k) => `<button data-rl="${k}" aria-pressed="${k === i}"><span class="im">${img(x.idSet || idSet(x.set) ? urlJeu(`icon/relic/${idSet(x.set)}_${x.slot > 4 ? x.slot - 5 : x.slot - 1}.png`) || urlSet(x.set) : "")}</span><span>${t(EMPL[x.slot - 1])} +${x.niveau ?? 0}</span><b>${val(x.main.k, x.main.v, true)}</b>${statNom(x.main.k)}</button>`).join("")}</div>` : ""}
+<div class="ens">${sets.map((x, k) => `<button data-rl="${R.length + k}" aria-pressed="${R.length + k === i}">${img(urlSet(x.nom))}${te(x.jeu.nom)}<b>${x.n}</b></button>`).join("")}</div>
+<div class="det">${r ? `<small class="k">${t(EMPL[r.slot - 1])} +${r.niveau ?? 0}</small><h3>${te((setDe(r.set) || { nom: r.set }).nom)}</h3>${(r.subs || []).length ? `<div class="sub">${r.subs.map((x) => `<div><span>${statNom(x.k)}</span><b>${val(x.k, x.v, true)}</b><i role="img" aria-label="${t(`${x.n || 1} tirages`)}">${"<u></u>".repeat(Math.min(x.n || 1, 6))}</i></div>`).join("")}</div><p class="q">${t("Un point : une amélioration reçue.")}</p>` : `<p class="q">${t("Statistiques secondaires pas encore lues : réimporte avec HoYoLAB.")}</p>`}` : `<small class="k">${t("Effet de l'ensemble")}</small><h3>${te(s.jeu.nom)}</h3>${textes.map((x, k) => `<p><b>${t(`${2 + 2 * k} pièces`)}</b><br>${te(x)}</p>`).join("")}`}</div>`;
 };
 
-/** Technique hors combat : texte du jeu, groupe de cumul, coût, et case « utilisée avant le combat ». */
-function blocTechnique(p, id, tech, changer, g) {
-  const sec = h("section", { class: "bloc-technique" },
-    h("h3", {}, "Technique ", h("span", { class: "aide" }, "(hors combat)")),
-    h("p", {}, h("b", {}, g(tech.nom)), " : ", g(tech.texte || "")));
-  const ligne = h("p", { class: "aide" }, "…");
-  sec.append(ligne);
-  const caseT = h("label", { class: "interrupteur" },
-    h("input", { type: "checkbox", checked: p.technique !== false, onchange: (e) => { p.technique = e.target.checked; changer(); } }),
-    " Lancée avant chaque combat simulé");
-  sec.append(caseT);
-  Promise.all([import("../domain/sim/battle.js"), import("../domain/sim/eidolons.js")]).then(([b, eid]) => {
-    const kit = Object.keys(eid.ID_KIT).find((k) => eid.ID_KIT[k] === String(id)) || Object.keys(b.TECHNIQUES).find((k) => k === p.kit);
-    const t = kit && b.TECHNIQUES[kit];
-    if (!t) { ligne.textContent = trad("Effet non modélisé dans la simulation."); return; }
-    const [nomG, regle] = GROUPES_TECH[t.g] || ["", ""];
-    const cout = Number.isFinite(t.cout) ? t.cout : 1;
-    ligne.textContent = trad(`${nomG} · ${cout} point${cout > 1 ? "s" : ""} de technique · ${regle}.${t.note ? " " + t.note + "." : ""}`);
-  }).catch(() => { ligne.textContent = ""; });
-  return sec;
+/** Points de l'arbre avec leur état. */
+function points(p) {
+  const id = idDe(p), pts = J.arbres[id] || [], xy = disposer(pts), tj = TRACES_JEU[id] || {}, comps = fiche(p).competences || [], niv = competencesNiveaux(id), regle = regleTraces(p, id);
+  return pts.map((q) => {
+    const [x, y] = xy[q.a] || [50, 50], o = { ...q, x, y };
+    if (q.g === "s") {
+      const l = comps.filter((c) => (q.sk || []).includes(String(c.id)));
+      o.type = l[0] && l[0].type; o.mx = q.max || 1; o.lv = Math.min(o.mx, (p.niveauxComp || {})[o.type] ?? o.mx);
+      const b = niv.find((z) => z.type === o.type);
+      o.bonus = b && b.e && (p.eidolon || 0) >= b.e ? b.n || 0 : 0; o.rang = b && b.e;
+      o.nom = l[0] ? g(l[0].nom, p) : ""; o.textes = l.slice(0, 4).map((c) => [g(c.nom, p), g(c.texte, p)]);
+      o.on = o.type !== "Maze" || p.technique !== false;
+    } else if (q.g === "M") { const m = (tj.majeures || {})[q.k] || {}; o.cle = q.k; o.nom = g(m.nom || "", p); o.textes = [["", g(m.texte || "", p)]]; o.on = regle.actif(q.k); }
+    else { const n = (tj.noeuds || []).find((z) => z.cle === q.k); o.cle = `m${q.k}`; o.nom = n ? Object.entries(n.stats).map(([a, b]) => t(libelleMineure(a, b))).join(", ") : ""; o.on = regle.actif(o.cle); }
+    return o;
+  });
 }
+const oTraces = (p) => {
+  const P = points(p), par0 = Object.fromEntries(P.map((x) => [x.a, x])), q = par0[V.nd] || P[0];
+  if (!q) return `<div class="det"><p>${t("Traces de ce personnage pas encore disponibles.")}</p></div>`;
+  const tech = q.type === "Maze";
+  return `<div class="arb"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="19"/><circle cx="50" cy="50" r="31"/><circle cx="50" cy="50" r="43"/>${P.map((x) => { const o = x.pre ? par0[x.pre] : x.g === "M" && x.k !== "4" ? { x: 50, y: 50, on: true } : null; return o ? `<line class="${x.on && o.on ? "on" : ""}" x1="${o.x}" y1="${o.y}" x2="${x.x}" y2="${x.y}"/>` : ""; }).join("")}</svg>${img(urlVoie(p.voie) || "", "", "emb")}${P.map((x) => `<button class="${x.g} ${x.on ? "on" : ""}" data-nd="${x.a}" aria-pressed="${x.a === q.a}" aria-label="${x.g === "s" ? `${t(COMP[x.type] || "Compétence")}, ${t(`niveau ${x.lv}`)}` : te(x.nom)}" style="left:${x.x}%;top:${x.y}%"><span class="nd">${img(urlJeu(x.i) || "")}</span>${x.g === "s" && x.mx > 1 ? `<b>${x.lv + x.bonus}</b>` : ""}</button>`).join("")}</div>
+<div class="det"><div class="hd"><div><small class="k">${q.g === "s" ? t(COMP[q.type] || "Compétence") : q.g === "M" ? t("Capacité bonus") : t("Bonus de stat")}</small><h3>${te(q.nom)}</h3></div>${q.g !== "s" || tech ? `<button class="sw" role="switch" aria-checked="${!!q.on}" data-ts>${tech ? t("Lancée avant le combat") : t("Débloquée")}<i></i></button>` : q.mx > 1 ? `<div class="pas2"><button data-lv="-1" ${q.lv < 2 ? "disabled" : ""} aria-label="${t("Baisser le niveau")}">−</button><b>${q.lv}/${q.mx}</b><button data-lv="1" ${q.lv >= q.mx ? "disabled" : ""} aria-label="${t("Monter le niveau")}">+</button></div>` : ""}</div>${q.bonus ? `<p class="q" style="margin:0 0 6px">${t(`+${q.bonus} niveau${q.bonus > 1 ? "x" : ""} grâce à l'eidolon ${q.rang}.`)}</p>` : ""}${q.textes ? q.textes.map((x, k) => (k && x[0] ? `<p><b>${te(x[0])}</b></p>` : "") + par(x[1])).join("") : `<p class="q">${t("Augmente cette statistique en permanence.")}</p>`}</div>`;
+};
+const oEidolons = (p) => {
+  const id = idDe(p), E = (fiche(p).eidolons || []), ex = exDe(p), r = p.eidolon || 0, x = V.eid === 7 && !ex ? 1 : V.eid, o = x === 7 ? ex : E[x - 1] || { nom: "", texte: "" }, act = x === 7 ? p.exEidolon === true : x <= r, couv = x === 7 ? { 1308: "exact", 1204: "approché", 1213: "approché" }[id] || "non modélisé" : couvertureDe(p)[x];
+  const im = (k) => img(J.imgs.has(id) ? `assets/img/eidolons/${id}_${k}.webp` : urlJeu(`icon/skill/${id}_rank${k}.png`) || "");
+  return `<div class="eis ${ex ? "q" : ""}">${[1, 2, 3, 4, 5, 6].map((k) => `<button data-ei="${k}" class="${k <= r ? "on" : ""}" aria-pressed="${x === k}" aria-label="Eidolon ${k}, ${te(g((E[k - 1] || {}).nom, p))}"><span class="im">${im(k)}</span><b>${k}</b></button>`).join("")}${ex ? `<button data-ei="7" class="${p.exEidolon === true ? "on" : ""}" aria-pressed="${x === 7}" aria-label="Eidolon Ex"><span class="ax">✦</span><b>Ex</b></button>` : ""}</div>
+<div class="rg"><p><span>${t("Combien en as-tu ?")}</span></p><div class="ong">${[0, 1, 2, 3, 4, 5, 6].map((k) => `<button data-rk="${k}" aria-pressed="${r === k && !p.nonLu}" aria-label="${t(`${k} eidolons`)}">${k}</button>`).join("")}</div></div>
+<div class="det"><div class="hd"><div><small class="k">${x === 7 ? "Eidolon Ex" : `Eidolon ${x}`}, ${act ? t("actif") : t("pas débloqué")}</small><h3>${te(g(o.nom, p))}</h3></div>${x === 7 ? `<button class="sw" role="switch" aria-checked="${act}" data-ex2>${t("Je l'ai")}<i></i></button>` : ""}</div>${par(g(o.texte, p))}<p class="q">${couv === "exact" ? t("Effet exact dans les simulations.") : couv === "approché" ? t("Effet approché dans les simulations.") : t("Effet pas encore simulé.")}</p></div>`;
+};
+const corps = () => [oDetails, oCone, oReliques, oTraces, oEidolons][V.tab](perso());
 
-/** Kit : la revue capacité par capacité (jeu / simulateur) avec les croix ✗. */
-function ongletKit(ctx, p, el, changer) {
-  const reglages = panneauReglages(p, changer);
-  el.append(h("h3", {}, "Kit — jeu et simulateur"), reglages, h("p", { class: "aide" }, "Chargement…"));
-  chargerDonneesJeu().then((data) => {
-    const id = String(p.gameId || "") || Object.keys(data.persos).find((k) => norm(data.persos[k].nom) === norm(p.nom));
-    return chargerFichePerso(id).then((f) => {
-      vider(el).append(h("h3", {}, "Kit — jeu et simulateur"), reglages, blocRevue(ctx, f, `perso:${id}:`, { perso: p, sauver: changer }));
-    });
+/* ---------------------------------- écran ---------------------------------- */
+
+const page = () => `<div class="pl">${liste()}</div>`;
+const pageFiche = (p) => `<div class="fp t${V.tab}">${art(p)}<div class="fpt" data-gl><button class="ret" data-qp aria-label="${t("Retour")}">‹</button><h2>${te(p.nom)}${sous(p)}</h2><button class="sui" data-sv="-1" aria-label="${t("Personnage précédent")}">${GAUCHE}</button><button class="sui" data-sv="1" aria-label="${t("Personnage suivant")}">${DROITE}</button></div><div class="fpc c${V.tab}">${corps()}</div></div>`;
+const pagePC = (p) => (V.cones || !p ? `<div class="pcp"><div class="pl cones">${liste()}</div></div>` : `<div class="pcp"><div class="dec">${art(p)}</div><div class="pl">${liste()}</div><div class="cen"><h2>${te(p.nom)}${sous(p)}</h2><div class="bas"><button class="niv" data-nv aria-label="${t("Changer le niveau")}">${t("Niv.")} <b>${p.niveau || 80}</b>${CRAYON}</button><span class="eto">${etoiles(p.rarete)}</span></div></div><div class="dro">${rail()}<div class="fpc c${V.tab}">${corps()}</div></div></div>`);
+
+function rendre(doux = false) {
+  if (A.page !== "personnages") return;
+  const p = perso();
+  if (!p) { V.cur = null; V.e = "liste"; }
+  if (A.pc && !V.cones && !p) V.cur = (vus()[0] || persos()[0] || {}).id || null;
+  const q = perso(), fic = !A.pc && V.e === "fiche" && q, Q = el("ec"), y = Q.querySelector(".pl")?.scrollTop;
+  peindre({ html: fic ? pageFiche(q) : A.pc ? pagePC(q) : page(), fic: !!fic || A.pc, rail: fic ? rail() : "", doux });
+  if (doux && y != null && Q.querySelector(".pl")) Q.querySelector(".pl").scrollTop = y;
+  Q.querySelectorAll(".ong").length && import("./coque.js").then((m) => m.pilules(Q));
+  pileF();
+  entree();
+}
+/** Animations d'entrée, selon ce qui a changé depuis le dernier affichage. */
+function entree() {
+  fondu();
+  const Q = el("ec"), o = V.vu ? V.vu.split("|") : [], ici = [V.e, V.cur, V.tab, V.cones, A.pc].join("|");
+  if (ici === V.vu) return;
+  V.vu = ici;
+  if (!A.pc && V.e === "liste") { if (o[0] !== "fiche" || o[3] !== String(V.cones)) suite(".gri button", SAUTE, 14, { duration: 360 }); return; }
+  if (A.pc && (!o[0] || o[3] !== String(V.cones))) suite(".gri button", SAUTE, 10, { duration: 340 });
+  const a = Q.querySelector(".art"), d = V.sens || 1, per = o[1] !== String(V.cur) || o[0] !== V.e;
+  V.sens = 0;
+  if (!a) return;
+  if (per) { bouge(a, [{ opacity: 0, translate: `${d * 70}px 0` }, { opacity: V.tab && !A.pc ? 0.13 : 1, translate: "0 0" }], { duration: 460 }); bouge(Q.querySelector("h2"), [{ opacity: 0, translate: `${d * 24}px 0` }, { opacity: 1, translate: "0 0" }]); }
+  else if (!A.pc && (Number(o[2]) === 0) !== (V.tab === 0)) bouge(a, [{ opacity: V.tab ? 1 : 0.13, scale: V.tab ? 1 : 1.12 }, { opacity: V.tab ? 0.13 : 1, scale: V.tab ? 1.12 : 1 }], { duration: 420 });
+  if (V.tab === 0) { suite(".bui>button", SAUTE, 60, { duration: 400, d: per ? 120 : 0 }); bouge(Q.querySelector(".sts"), MONTE, { delay: per ? 240 : 120 }); bouge(Q.querySelector(".fpc .opt"), MONTE, { delay: per ? 300 : 180 }); }
+  if (V.tab === 1) { bouge(Q.querySelector(".con img"), [{ opacity: 0, rotate: "-9deg", scale: 0.8 }, { opacity: 1, rotate: "0deg", scale: 1 }], { duration: 560, easing: REB }); suite(".con>div,.det,.aut", MONTE, 60, { d: 80 }); }
+  if (V.tab === 2) { suite(".res button", SAUTE, 45, { duration: 380 }); suite(".ens button,.det", MONTE, 50, { d: 200 }); }
+  if (V.tab === 3) { const n = V.tv ? 300 : 420; V.tv = true; Q.querySelectorAll(".arb button").forEach((b) => bouge(b, [{ opacity: 0, left: "50%", top: "50%", scale: 0.4 }, { opacity: 1, scale: 1 }], { duration: n, easing: RES })); bouge(Q.querySelector(".arb svg"), [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], { duration: n + 60 }); bouge(Q.querySelector(".det"), MONTE, { delay: 160 }); }
+  if (V.tab === 4) { suite(".eis button", SAUTE, 50, { duration: 420 }); suite(".rg,.det", MONTE, 60, { d: 180 }); }
+}
+const detail = () => bouge(el("ec").querySelector(".det"), [{ opacity: 0.25 }, { opacity: 1 }], { duration: 220 });
+function feuEidolons() {
+  const n = perso().eidolon || 0, a = V.eAv;
+  el("ec").querySelectorAll(".eis button").forEach((b, k) => {
+    if (k > 5) return;
+    if (k < n && k >= a) bouge(b.querySelector(".im"), [{ scale: 0.7, filter: "grayscale(1) brightness(.5)" }, { scale: 1.18, filter: "brightness(1.9)", offset: 0.45 }, { scale: 1, filter: "none" }], { duration: 620, delay: (k - a) * 90, easing: "ease-out" });
+    else if (k >= n && k < a) bouge(b.querySelector(".im"), [{ scale: 1, filter: "none" }, { scale: 0.86, offset: 0.5 }, { scale: 1, filter: "grayscale(1) brightness(.5)" }], { duration: 380 });
   });
 }
 
-function ongletEidolons(ctx, p, el, changer, g) {
-  el.append(h("h3", {}, "Eidolons"), h("p", { class: "aide" }, "Chargement…"));
-  Promise.all([chargerDonneesJeu(), chargerImgsEidolons(), chargerEx()]).then(([data, vrais, exs]) => {
-    const id = String(p.gameId || "") || Object.keys(data.persos).find((k) => norm(data.persos[k].nom) === norm(p.nom));
-    const c = id ? data.persos[id] : null;
-    const ex = (id && exs[id]) || (p.exJeu && p.exJeu.nom ? p.exJeu : null); // Ex plus récent que le site : nom et texte de l'import
-    const couv = couvertureDe(p);
-    const ciel = h("div", { class: "eclats-boite" });
-    const textes = h("ol", { class: "liste-eidolons" });
-    const maj = () => {
-      const r = p.eidolon ?? 0;
-      vider(ciel).append(eclatsEidolons({ p, id, perso: c, g, vrais, ex, apres: () => { maj(); changer(); },
-        // L'eidolon Ex coché à la main est enregistré dès qu'on le coche, sans attendre « Enregistrer ».
-        surEx: () => { const garde = ctx.compte.personnages[p.id]; if (garde) ctx.compte.enregistrerPerso({ ...garde, exEidolon: p.exEidolon, exMaj: p.exMaj }); } }));
-      const rangActuel = el.querySelector(".rang-actuel");
-      if (rangActuel) rangActuel.textContent = trad(`E${r}`);
-      vider(textes).append(...(c ? c.eidolons : []).map((e) => h("li", { class: e.rang <= r ? "actif" : "" },
-        h("span", { class: `couv couv-${couv[e.rang] === "exact" ? "ok" : couv[e.rang] === "approché" ? "app" : "non"}`, title: couv[e.rang] }, { exact: "✓", approché: "≈", "non modélisé": "–" }[couv[e.rang]] || "–"),
-        " ", id ? h("img", { class: "eido-icone", src: urlJeu(`icon/skill/${id}_rank${e.rang}.png`), alt: "", loading: "lazy", referrerpolicy: "no-referrer", onerror: (ev) => ev.currentTarget.remove() }) : null,
-        h("b", {}, `E${e.rang} ${g(e.nom)}`), " : ", g(e.texte))));
-      if (ex) textes.append(h("li", { class: `ex${p.exEidolon === true ? " actif" : ""}` },
-        id === "1308" ? h("span", { class: "couv couv-ok", title: "exact" }, "✓")
-          : ["1204", "1213"].includes(id) ? h("span", { class: "couv couv-app", title: "approché" }, "≈") : h("span", { class: "couv couv-non", title: "non modélisé" }, "–"),
-        " ", h("b", {}, `Ex ${ex.nom}`), " (eidolon d'affinité, à part du rang) : ", ex.texte));
-    };
-    maj();
-    vider(el).append(h("h3", {}, "Eidolons"),
-      h("p", { class: "aide" }, "Rang actuel : ", h("b", { class: "rang-actuel" }, `E${p.eidolon ?? 0}`), ". Touche un éclat pour choisir le rang (re-touche le dernier pour le retirer)."),
-      ciel,
-      h("p", { class: "aide" }, "Dans la simulation : ✓ effet exact · ≈ effet chiffré lu dans le texte · – non modélisé."),
-      textes);
-  });
+/** Nettoyage des anciens imports : doublons fusionnés, personnages liés jamais lus. */
+let verifie = false;
+function nettoyer() {
+  if (verifie) return;
+  verifie = true;
+  const { compte } = ctx, d = doublons(compte.personnages);
+  if (d.retirer.length) {
+    for (const id of d.retirer) delete compte.data.personnages[id];
+    compte.enregistrerPersos(d.garder, `doublons fusionnés (${d.garder.map((p) => p.nom).join(", ")})`);
+    toast(`Fiches en double fusionnées : ${d.garder.map((p) => p.nom).join(", ")}.`, "ok");
+  }
+  const c = corrigerAnciensAjouts(compte.personnages, J.tous);
+  if (c.length) compte.enregistrerPersos(c, "persos liés non lus");
 }
+
+export async function rendrePersonnages(c, doux = false) {
+  ctx = c;
+  if (!doux) { V.vu = ""; V.e = "liste"; }
+  if (!J) {
+    peindre({ html: `<p class="att">${t("Chargement…")}</p>` });
+    try { await charge(); } catch (e) { return peindre({ html: `<div class="vde"><p>${t("Les données n'ont pas pu être chargées.")}</p><button class="go" data-rl2>${t("Réessayer")}</button></div>` }); }
+  }
+  nettoyer();
+  if (V.arrivee) { V.cur = V.arrivee; V.arrivee = null; V.e = A.pc ? "liste" : "fiche"; V.tab = 0; V.cones = false; }
+  rendre(doux);
+}
+/** Ouvre la fiche d'un personnage depuis un autre écran. */
+export function ouvrirPerso(c, id) {
+  if (!c.compte.personnages[id]) return;
+  V.arrivee = id;
+  c.rafraichir(true);
+}
+function voir(id) {
+  V.cur = id; V.rel = 0; V.nd = 1; V.eid = Math.max(1, ctx.compte.personnages[id].eidolon || 1);
+  if (!A.pc) { if (V.e === "liste") V.y = el("ec").scrollTop; V.e = "fiche"; }
+  rendre(true);
+}
+function retour() {
+  V.e = "liste";
+  rendre();
+  el("ec").scrollTop = V.y;
+}
+function voisin(d) {
+  let l = vus().map((p) => p.id);
+  if (!l.includes(V.cur)) l = trie(persos(), V.tri).map((p) => p.id);
+  V.sens = d;
+  voir(l[(l.indexOf(V.cur) + d + l.length) % l.length]);
+}
+
+/* ---------------------------------- feuilles ---------------------------------- */
+
+function feuilleCone(id, garde0) {
+  const c = mesCones().find((x) => x.id === id);
+  if (!c) return ferme();
+  const p = persos().filter((x) => x.cone && String(x.cone.idJeu || idCone(x.cone.nom)) === String(c.gid)), b = c.jeu.base80;
+  ouvre(`<div class="dc">${img(urlCone(c.gid))}<div><h3>${te(c.nom)}</h3><p>${etoiles(c.r)} ${te(c.voie)}</p>${b ? `<p>${t("PV")} ${nb(Math.round(b.hp))}, ${t("ATQ")} ${nb(Math.round(b.atk))}, ${t("DÉF")} ${nb(Math.round(b.def))}</p>` : ""}</div></div>
+<p>${t("Superposition")}</p><div class="ong">${[1, 2, 3, 4, 5].map((k) => `<button data-cs="${k}" data-c="${esc(id)}" aria-pressed="${k === c.s}">S${k}</button>`).join("")}</div>
+<div class="hd exm"><p>${t("Exemplaires")}</p><div class="pas2"><button data-cn="-1" data-c="${esc(id)}" ${c.n <= Math.max(1, p.length) ? "disabled" : ""} aria-label="${t("Un de moins")}">−</button><b>${c.n}</b><button data-cn="1" data-c="${esc(id)}" ${c.n > 8 ? "disabled" : ""} aria-label="${t("Un de plus")}">+</button></div></div>
+<p><b>${te(c.jeu.passif || "")}</b></p>${par((c.jeu.textes || [])[c.s - 1] || c.cat.texte)}${p.length ? `<p>${t("Porté par :")} ${p.map((x) => `<button class="por" data-pf="${esc(x.id)}">${te(x.nom)}</button>`).join(" ")}</p>` : `<button class="lien" data-cr="${esc(id)}">${t("Je n'ai pas ce cône")}</button>`}`, { garde: garde0 });
+}
+const sauverCones = (f) => { const l = ctx.compte.inventaireCones(trouverCone).map(({ id, s, n }) => ({ id, s, n: n || 1 })); ctx.compte.enregistrerCones(f(l)); };
+
+function feuilleNiveau(garde0) {
+  const p = perso(), v = p.niveau || 80, { min, max } = elevationsPossibles(v), e = Number.isFinite(p.elevation) ? p.elevation : elevationPour(v);
+  ouvre(`<h3>${t("Niveau")} ${te(p.nom)}</h3><p class="nvl" id="nvl">${v}</p><input type="range" id="nvr" min="1" max="80" value="${v}" aria-label="${t("Niveau")}"><div class="rap">${[20, 40, 50, 60, 70, 80].map((k) => `<button data-nq="${k}" aria-pressed="${k === v}">${k}</button>`).join("")}</div>${max > min ? `<button class="sw" role="switch" aria-checked="${e === max}" data-el>${t("Élévation faite")}<i></i></button>` : ""}<p>${t("Les statistiques sont recalculées pour les simulations. Un nouvel import remet ton vrai niveau.")}</p>`, { garde: garde0 });
+}
+function poserNiveau(n) {
+  if (n === (perso().niveau || 80)) return;
+  change((p) => { p.niveau = n; const { min, max } = elevationsPossibles(n); if (!Number.isFinite(p.elevation) || p.elevation < min || p.elevation > max) p.elevation = max; }, `Niveau ${n} enregistré`);
+}
+
+const mesBuilds = (p) => listeBuilds(p).filter((b) => b.id !== "reliques");
+const signe = (s, sets, cone) => JSON.stringify([Object.entries(s || {}).filter(([, v]) => v).sort(), (sets || []).map((x) => [x.nom, x.n]), cone && [cone.nom, cone.s]]);
+function feuilleBuilds(garde0) {
+  const p = perso(), l = mesBuilds(p), miens = (p.builds || []).filter((b) => b && !b.supprime);
+  V.build = Math.min(V.build, Math.max(0, l.length - 1));
+  const b = l[V.build], s = statsDe(p), cib = b && b.guide ? Object.keys(b.guide.cibles || {}) : null, K = b ? Object.keys(STATS).filter((k) => (cib && cib.length ? cib.includes(k) : (b.stats[k] || 0) !== 0)) : [];
+  const deja = miens.some((x) => signe(x.stats, x.sets, x.cone) === signe(p.stats, p.sets, p.cone));
+  ouvre(`<h3>${t("Builds")} ${te(p.nom)}</h3>${l.length > 1 ? `<div class="rap" style="margin:0 0 6px;grid-template-columns:repeat(${Math.min(3, l.length)},1fr)">${l.map((x, i) => `<button data-bs="${i}" aria-pressed="${i === V.build}">${te(nomBuild(p, x))}</button>`).join("")}</div>` : ""}${!b ? `<p>${t("Aucun guide pour ce personnage. Enregistre ton build actuel pour le comparer plus tard.")}</p>` : `<table class="cmpt"><tr><th></th><th>${t("Toi")}</th><th>${te(nomBuild(p, b))}</th><th>${t("Écart")}</th></tr>${K.map((k) => { const x = s[k] || 0, y = b.stats[k] || 0, d = Math.round((x - y) * 10) / 10; return `<tr><td>${t(STATS[k])}</td><td>${val(k, x)}</td><td>${val(k, y)}</td><td class="${d >= 0 ? "bon" : "man"}">${d === 0 ? "=" : d > 0 ? (b.guide ? "✓" : `+${val(k, d, true)}`) : `−${val(k, -d, true)}`}</td></tr>`; }).join("")}</table>
+<p><b>${t("Cône :")}</b> ${b.cone ? `${te((coneDe(b.cone) || b.cone).nom)} S${b.cone.s || 1}` : t("Aucun")}<br><b>${t("Reliques :")}</b> ${(b.sets || []).map((x) => `${te((setDe(x.nom) || x).nom)} (${x.n})`).join(", ") || t("Aucune")}${b.guide ? `<br><a href="${esc(b.guide.source.url)}" target="_blank" rel="noopener">${te(b.guide.source.nom)}</a>, ${t("statistiques hors combat.")}` : ""}</p>
+<button class="sw" role="switch" aria-checked="${p.buildChoisi === b.id}" data-bu>${t("Utiliser ce build dans les simulations")}<i></i></button>`}<div class="bbt">${deja ? `<p>${t("Build actuel enregistré ✓")}</p>` : `<button class="lien" data-be>${t("Enregistrer mon build actuel")}</button>`}${b ? (b.guide ? `<button class="lien" data-bc>${t("Copier ce guide")}</button>` : `<button class="lien" data-bm>${t("Modifier")}</button><button class="lien" data-bx>${t("Supprimer")}</button>`) : ""}</div>`, { garde: garde0 });
+}
+/** `f` change les builds ; la source des stats suit : « build choisi » dès qu'un personnage en a un. */
+function changeBuilds(f) {
+  const p = structuredClone(perso());
+  f(p);
+  ctx.compte.enregistrerPerso(p);
+  poserStats(persos().some((x) => x.buildChoisi && x.buildChoisi !== "reliques") ? "choisis" : "reliques");
+  rendre(true);
+}
+
+function feuilleReglages() {
+  const p = perso();
+  const l = (cle, a, b) => `<button data-${cle}><i>›</i><p><b>${a}</b><span>${b}</span></p></button>`;
+  ouvre(`<h3>${te(p.nom)}</h3><div class="pas cla">${l("rm", t("Tout mettre au maximum"), t("Niveau 80, compétences et traces"))}${l("rf", t("Remplir à la main"), t("Statistiques, cône et reliques"))}${l("rk", t("Son kit simulé"), t("Ce que fait le jeu, ce que fait le simulateur"))}${l("rg2", t("Corriger la simulation"), t("Pour les experts : dégâts, statistiques, règles"))}${l("rx", t("Retirer de mon compte"), t("Un nouvel import le remettra"))}</div>`);
+}
+function feuilleKit() {
+  const p = perso(), z = h("div", {}, h("p", { class: "aide" }, "Chargement…"));
+  ouvre(h("div", {}, h("h3", {}, p.nom), z), { large: true });
+  chargerFichePerso(idDe(p)).then((f) => z.replaceChildren(f ? blocRevue(ctx, f, `perso:${idDe(p)}:`, { perso: p, sauver: () => ctx.compte.enregistrerPerso(p) }) : h("p", { class: "aide" }, "Pas encore de fiche pour ce personnage.")));
+}
+function feuilleExpert() {
+  const p = structuredClone(perso()), sauver = () => ctx.compte.enregistrerPerso(structuredClone(p));
+  const kit = h("select", { onchange: (e) => { p.kit = e.target.value || null; p.kitForce = true; sauver(); } }, h("option", { value: "" }, "Automatique"), Object.entries(NOM_KIT).map(([k, n]) => h("option", { value: k, selected: p.kit === k }, n)));
+  const r = panneauReglages(p, sauver);
+  r.open = true;
+  ouvre(h("div", {}, h("h3", {}, "Corriger la simulation"), h("label", { class: "champ" }, h("span", { class: "champ-label" }, "Modèle de simulation"), kit), r), { large: true, apres: () => rendre(true) });
+}
+
+/* ---------------------------------- gestes ---------------------------------- */
+
+surGlisse((d) => { if (A.page === "personnages" && !V.cones && (A.pc || V.e === "fiche") && perso()) voisin(d); });
+surRetour(() => { if (A.page !== "personnages" || V.e !== "fiche" || A.pc) return false; retour(); return true; });
+surClic((b, d) => {
+  if (A.page !== "personnages") return false;
+  const p = perso();
+  if (d.pp) voir(d.pp);
+  else if ("qp" in d) retour();
+  else if (d.sv) voisin(Number(d.sv));
+  else if (d.tb) { V.tab = Number(d.tb); rendre(true); }
+  else if (d.vc) { V.cones = d.vc === "1"; V.voie = V.q = ""; V.ch = false; rendre(); }
+  else if ("ip" in d) importer(ctx);
+  else if ("rl2" in d) rendrePersonnages(ctx);
+  else if ("fi" in d) filtres();
+  else if ("ef" in d) { V.voie = ""; rendre(true); suite(".gri button", SAUTE, 14, { duration: 320 }); }
+  else if (d.fv || d.tr) { if (d.fv) V.voie = V.voie === d.fv ? "" : d.fv; else if (V.cones) V.triC = d.tr; else V.tri = d.tr; rendre(true); filtres(true); }
+  else if ("ch" in d) { V.ch = !V.ch; if (!V.ch) V.q = ""; rendre(true); el("plq")?.focus(); }
+  else if (d.fe) { V.el = V.el === d.fe ? "" : d.fe; rendre(true); suite(".gri button", SAUTE, 14, { duration: 320 }); }
+  else if ("aj" in d) ajouter("p");
+  else if ("ac" in d) ajouter("c");
+  else if ("am" in d) { ferme(); editerPerso(ctx, null); }
+  else if (d.ap) {
+    const l = aCompleter(ctx.compte.personnages, J.tous, [Number(d.ap)]);
+    if (l.length) { ctx.compte.enregistrerPersos(l, `ajout ${l.map((x) => x.nom).join(", ")}`); const x = l.find((y) => y.gameId === Number(d.ap)) || l[0]; ferme(); V.tab = 0; voir(x.id); dit(`${x.nom} ajouté au niveau ${x.niveau}`, () => { for (const y of l) ctx.compte.supprimerPerso(y.id); V.cur = null; V.e = "liste"; rendre(); }); }
+  } else if (d.ax) { sauverCones((l) => [...l, { id: d.ax, s: 1, n: 1 }]); rendre(true); feuilleCone(d.ax); }
+  else if (d.ci) feuilleCone(d.ci);
+  else if (d.cs) { sauverCones((l) => l.map((x) => (x.id === d.c ? { ...x, s: Number(d.cs) } : x))); rendre(true); feuilleCone(d.c, true); }
+  else if (d.cn) { sauverCones((l) => l.map((x) => (x.id === d.c ? { ...x, n: Math.max(1, x.n + Number(d.cn)) } : x))); rendre(true); feuilleCone(d.c, true); }
+  else if (d.cr) { const l0 = structuredClone(ctx.compte.data.cones || []); sauverCones((l) => l.filter((x) => x.id !== d.cr)); ferme(); rendre(true); dit("Cône retiré", () => { ctx.compte.enregistrerCones(l0); rendre(true); }); }
+  else if (d.pf) { ferme(); V.cones = false; V.el = V.q = V.voie = ""; V.tab = 0; voir(d.pf); }
+  else if (!p) return false;
+  else if ("nv" in d) feuilleNiveau();
+  else if (d.nq) { ferme(); poserNiveau(Number(d.nq)); }
+  else if ("el" in d) { const { min, max } = elevationsPossibles(p.niveau || 80), e = Number.isFinite(p.elevation) ? p.elevation : elevationPour(p.niveau || 80); change((q) => { q.elevation = e === max ? min : max; }, "", { dire: false }); feuilleNiveau(true); }
+  else if ("gu" in d) { V.build = Math.max(0, mesBuilds(p).findIndex((x) => x.id === p.buildChoisi)); feuilleBuilds(); }
+  else if (d.bs) { V.build = Number(d.bs); feuilleBuilds(true); }
+  else if ("bu" in d) { const x = mesBuilds(p)[V.build].id; changeBuilds((q) => { q.buildChoisi = q.buildChoisi === x ? "reliques" : x; }); feuilleBuilds(true); }
+  else if ("be" in d || "bc" in d) { const x = "bc" in d ? mesBuilds(p)[V.build] : listeBuilds(p)[0], n = (p.builds || []).filter((y) => y && !y.supprime).length + 1; changeBuilds((q) => { q.builds = [...(q.builds || []), copierBuild(x, `Build ${n}`)]; }); V.build = 99; feuilleBuilds(true); }
+  else if ("bx" in d) { const x = mesBuilds(p)[V.build], b0 = p; changeBuilds((q) => { q.builds = q.builds.filter((y) => y.id !== x.id); if (q.buildChoisi === x.id) q.buildChoisi = "reliques"; }); V.build = 0; ferme(); dit(`${x.nom} supprimé`, () => { changeBuilds((q) => { q.builds = b0.builds; q.buildChoisi = b0.buildChoisi; }); }); }
+  else if ("bm" in d) { const q = structuredClone(p), x = q.builds.find((y) => y.id === mesBuilds(p)[V.build].id); ouvre(formulaireBuild(ctx, q, x, () => ctx.compte.enregistrerPerso(structuredClone(q)), ferme), { large: true, apres: () => rendre(true) }); }
+  else if ("rs" in d) feuilleReglages();
+  else if ("rm" in d) { ferme(); change((q) => { q.niveau = 80; q.elevation = 6; q.traces = {}; q.niveauxComp = Object.fromEntries(competencesNiveaux(idDe(q)).map((c) => [c.type, NIVEAU_MAX_COMP[c.type] || 10])); }, "Tout est au maximum"); }
+  else if ("rf" in d) { ferme(); editerPerso(ctx, p.id, () => rendre(true)); }
+  else if ("rk" in d) feuilleKit();
+  else if ("rg2" in d) feuilleExpert();
+  else if ("rx" in d) { ferme(); ctx.compte.supprimerPerso(p.id); V.cur = null; V.e = "liste"; rendre(); dit(`${p.nom} retiré de ton compte`, () => { ctx.compte.enregistrerPerso({ ...p, supprime: undefined }); V.cur = p.id; rendre(true); }); }
+  else if (d.rl) { V.rel = Number(d.rl); rendre(true); detail(); }
+  else if (d.ei) { V.eid = Number(d.ei); rendre(true); detail(); }
+  else if (d.rk) { const n = Number(d.rk); if (n === p.eidolon) return true; V.eAv = p.eidolon || 0; if (n) V.eid = n; change((q) => { q.eidolon = n; }, n ? `Eidolon ${n} enregistré` : "Aucun eidolon, enregistré", { feu: feuEidolons }); }
+  else if ("ex2" in d) { const on = p.exEidolon !== true; change((q) => { q.exEidolon = on; q.exMaj = new Date().toISOString(); }, on ? "Eidolon Ex activé" : "Eidolon Ex retiré", { feu: () => bouge(el("ec").querySelector(".ax"), SAUTE, { duration: 460 }) }); }
+  else if (d.nd) { V.nd = Number(d.nd); rendre(true); detail(); bouge(el("ec").querySelector(".arb [aria-pressed=true] .nd"), [{ scale: 0.8 }, { scale: 1.16, offset: 0.5 }, { scale: 1 }], { duration: 340 }); }
+  else if ("ts" in d || d.lv) {
+    const P = points(p), x = P.find((y) => y.a === V.nd) || P[0], n = Math.min(x.mx, Math.max(1, x.lv + Number(d.lv || 0)));
+    const feu = () => bouge(el("ec").querySelector(`.arb [aria-pressed=true] ${d.lv ? "b" : ".nd"}`), SAUTE, { duration: 380 });
+    if (d.lv) change((q) => { q.niveauxComp = { ...(q.niveauxComp || {}), [x.type]: n }; }, `${COMP[x.type] || "Compétence"}, niveau ${n}`, { feu });
+    else if (x.type === "Maze") change((q) => { q.technique = !x.on; }, x.on ? "Technique pas lancée avant les combats" : "Technique lancée avant chaque combat", { feu });
+    else change((q) => { const r = regleTraces(q, idDe(q)); (x.on ? r.decocher : r.cocher)(x.cle); }, x.on ? "Trace retirée" : "Trace débloquée", { feu });
+    el("ec").querySelector(d.lv ? `[data-lv="${d.lv}"]` : "[data-ts]")?.focus({ focusVisible: false });
+  } else return false;
+  return true;
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id === "plq") { V.q = e.target.value; el("plg").innerHTML = V.cones ? grilleCones() : grille(); }
+  else if (e.target.id === "ajq") { V.qa = e.target.value; ajouter(V.aj, true); }
+  else if (e.target.id === "nvr") { el("nvl").textContent = e.target.value; document.querySelectorAll("[data-nq]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.nq === e.target.value)); }
+});
+document.addEventListener("change", (e) => { if (e.target.id === "nvr") { poserNiveau(Number(e.target.value)); feuilleNiveau(true); } });

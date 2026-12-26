@@ -9,7 +9,7 @@ import { nb as nombre, remplir } from "../core/dom.js";
 
 export const el = (i) => document.getElementById(i);
 /** État partagé : `pc` = grand écran. */
-export const A = { pc: false, page: "" };
+export const A = { pc: false, page: "", racine: true };
 /** Toute donnée (noms, notes, import) passe par ici avant d'entrer dans du HTML. */
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 /** Texte traduit et sûr. */
@@ -435,7 +435,7 @@ document.addEventListener("touchend", (ev) => {
 /* Retour du téléphone : ferme la feuille, puis remonte d'un écran, au lieu de quitter le site. */
 const garde = () => {
   try {
-    if ((A.page !== "accueil" || el("dlg").open) && !history.state?.lay) history.pushState({ lay: 1 }, "");
+    if ((!A.racine || el("dlg").open) && !history.state?.lay) history.pushState({ lay: 1 }, "");
   } catch {
     /* rien */
   }

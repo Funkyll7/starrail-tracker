@@ -38,6 +38,9 @@ function ecrire(s) {
   }
 }
 
+/** Source des stats simulées (« reliques », « guides », « choisis »). */
+export const poserStats = (stats) => ecrire({ ...lireScenario(), stats });
+
 /** Eidolon simulée pour un perso (null = celle du compte). */
 export function eidolonSimulee(s, id) {
   if (s.mode === "tous") return s.tous;
