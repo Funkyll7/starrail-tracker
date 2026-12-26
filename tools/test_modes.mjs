@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser, noteMoitie, seJoueALaMain } from "../assets/js/domain/sim/modes.js";
 import { siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phCalcinContre, phRetientCalamite, phAttendRobin, phBossRompu, robinAttend } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
+import { creerEtat, preparer, suivre } from "../assets/js/domain/sim/ia-ennemi.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
 const DATA = { ennemis: D("ennemis"), capacites: D("capacites"), calage: D("calage"), ia: D("ia") };
@@ -451,6 +452,11 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(/Fontaine de célébration[^]*Boissons à volonté/.test(seul(cleDe(3003020))), "Limogorille : charge, puis 4 boules");
   verif(/Absorption flamboyante[^]*Pluie de flammes/.test(seul(cleDe(8003020))) && /Absorption du givre[^]*Pluie de l'Hiver/.test(seul(cleDe(8003010))), "Météores : état renforcé, puis attaques renforcées");
   verif(/Sommeil mortel[^]*Sépulcre sinistre/.test(seul(cleDe(3014020))), "Projection de la mort : Sommeil mortel et Sépulcre");
+  { // 1.190.0 : le compteur d'IA est à jour avant de compter les actions du tour (phase 2 : Arrivée de la nuit seule, Retour à la poussière au tour suivant)
+    const base = DATAE.ia["Monster_W3_Death_00_AI.json"], st = creerEtat(preparer(base));
+    st.vars.AIFlag = 3; suivre(base, st, 1); const v1 = st.vars.AIFlag; suivre(base, st, 2);
+    verif(v1 === 3 && st.vars.AIFlag === 1, "Projection de la mort : compteur d'IA remis à 1 dès l'entrée en phase 2");
+  }
   // 1.182.0 : Anti-créateur (roi de l'Arbitrage) et Provocatrice rusée (Ombre)
   const fer = seul(cleDe(403501001), ["kafka", "hysilens", "lynx", "luocha"]);
   verif(/subit immobilite/.test(fer) && /Soutien de Cyrène/.test(fer) && /limite de points de compétence 4/.test(fer), "Anti-créateur : Immobilité, Soutien de Cyrène et Haine amphoréenne");

@@ -1,10 +1,19 @@
 {
-  "version": "1.189.0",
+  "version": "1.190.0",
   "date": "2026-12-26",
   "notes": [
-    "Guides officiels de HoYoLAB pour 91 personnages : ensembles, cônes, statistiques principales et secondaires, et objectifs chiffrés du palier « Avancé ». Les Pionniers gardent leur guide précédent."
+    "Corrigé grâce à vos vidéos : quand l'attaque renforcée de Gallagher achève un ennemi ivre, toute l'équipe est bien soignée.",
+    "Corrigé : certains boss jouaient deux actions au lieu d'une à leur premier tour ou en changeant de phase (Projection de la mort : le coup fatal laisse maintenant un tour pour réagir)."
   ],
   "historique": [
+    {
+      "version": "1.190.0",
+      "date": "2026-12-26",
+      "notes": [
+        "Corrigé grâce à vos vidéos : quand l'attaque renforcée de Gallagher achève un ennemi ivre, toute l'équipe est bien soignée.",
+        "Corrigé : certains boss jouaient deux actions au lieu d'une à leur premier tour ou en changeant de phase (Projection de la mort : le coup fatal laisse maintenant un tour pour réagir)."
+      ]
+    },
     {
       "version": "1.189.0",
       "date": "2026-12-26",

@@ -155,6 +155,12 @@ function suivrePhase(ia, st, ctx) {
   }
 }
 
+/** Variables à jour pour la phase en cours, avant de choisir une capacité (nombre d'actions du tour). */
+export function suivre(ia, st, phase) {
+  if (!ia.externes) preparer(ia);
+  suivrePhase(ia, st, { phase });
+}
+
 /** Un tour d'IA : { cle, decision } ou null si aucune décision ne passe. */
 export function prochaine(ia, st, ctx) {
   if (!ia.externes) preparer(ia);

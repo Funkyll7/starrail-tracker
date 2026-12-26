@@ -30,7 +30,7 @@
 import { nv, E, tableNiveaux, effetsGeneriques, ID_KIT, rapportNiveau } from "./eidolons.js";
 import { AGGRO, KITS_AUTO } from "./kits-auto.js";
 import { P as PJ, bonusRegles, declencher as declencherRegles, decompter as decompterRegles, multJoueur } from "./regles-joueur.js";
-import { creerEtat as creerEtatIA, prochaine as prochaineIA, preparer as preparerIA } from "./ia-ennemi.js";
+import { creerEtat as creerEtatIA, prochaine as prochaineIA, preparer as preparerIA, suivre as suivreIA } from "./ia-ennemi.js";
 import { etatDeclenche, etatsCond, etatsFinAttaque, etatsFinTour, etatsMemParti, etatEnnemi, nbEtatsEnnemi, etatsTourEnnemi } from "./etats-cones.js";
 import { effetsDe as effetsEnnemi, effetApplique, CIBLES_EFFET } from "./effets-ennemi.js";
 import { asatScuds, asatReleve, oeProtege, oeFige, oeTourUnite, oeSubi, oeTour, oeCorrode, hlTour, hlProtege, hlFige, ferDe, ferReduc, ferSoigne, ferSubi, immobileTour, immobileGagne, karDe, loupTour, amlLimbo, amlVise, boucCampFin, chantMaj, chantFin, contraint, corbillard, titanTouche, differer, skaraCoupPetit, aBonheur, bonheurDebut, bonheurFin, marionnette, marionnetteTour, duelNoirDgt, dansDuel, duelProtege, rangSinge, jugeOrdre, actionAlliee, finTourAllie, barrePropre, barreSepulcre, marqueUltime, marqueVictoire, domineTour, maitresseFolie, limboPropre, riposteRempart, delabreMalus, fusionAgit, germeAllieTour, decompMoins, phasePropre, pommeApres, propreDe, jouerPropre, avantPropre, apresPropre, rupturePropre, mortPropre, finTourPropre, loupCree, loupMort, folieQuitte, folieNote, folieVide, folieAttaqueAllie, ecouteSubi, subiPropre, allieAttaque, allieCompetence, allieComi, debutTourPropre, avantTouchePropre, ajusterPropre, dotPropre } from "./ennemis-propres.js";
@@ -1047,6 +1047,8 @@ export class Battle {
 
   hit0(a, base, elem, targets, o = {}) {
     if (!targets.length) return 0; // plus aucun ennemi à frapper
+    // Ivresse (OnAfterBeingAttacked) : une cible achevée ou qui change de phase pendant l'attaque soigne aussi (vidéo du 2026-12-26, +1 566 à toute l'équipe).
+    const ivres = this.enc && this.has("gallagher") && o.attack !== false ? new Set(targets.map((x) => this.enc.slot(x[0])).filter((e) => e && e.malus && e.malus.besot > 0)).size : 0;
     if (this.enc && o.attack !== false && !o.dot && o.kind !== "dot") {
       // Nouvelle capacité → les renforts sont entrés. Les coups suivants de la même capacité (rebonds) ne les touchent pas.
       const cle = `${a.name}|${o.kind || ""}|${this.nActions || 0}`;
@@ -1802,10 +1804,10 @@ export class Battle {
       }
       if (rb && rb.lcNoct && rb.lcNoct.n < 5) { rb.lcNoct.n += 1; rb.err += rb.lcNoct.err || 0; }
       if (rb && owner.name !== "robin") this.gain(rb, PJ(rb, "talent.energie", E(rb, 2) ? 3 : 2)); // talent de Robin (E2 : +1), non fixe
-      if (g.besot > 0) {
+      if (this.enc ? ivres > 0 : g.besot > 0) {
         const ga = this.get("gallagher");
         // MWAvatar_Gallagher_00_Skill03_DeBuffModifier est posé sur chaque ennemi (OnAfterBeingAttacked) : un soin par ennemi ivre touché.
-        const nIvres = this.enc ? new Set(targets.map((t) => this.enc.slot(t[0])).filter((e) => e && e.malus && e.malus.besot > 0)).size : 1;
+        const nIvres = this.enc ? ivres : 1;
         this.heal(owner, nIvres * PJ(ga, "talent.valeur2", nv(ga, 640, "Talent")) * (1 + (ga.healB || 0)), ga); // bonus de soins de Gallagher (texte : soin de Gallagher)
         // Trace « Santé ! » : Coup de fouet sur un ennemi ivre → le soin du talent s'applique aussi aux coéquipiers.
         if (owner === ga && ga.fouet && kind === "basic" && T(ga, 3)) for (const x of this.allies) if (x !== ga) this.heal(x, nIvres * PJ(ga, "talent.valeur2", nv(ga, 640, "Talent")) * (1 + (ga.healB || 0)), ga);
@@ -18234,6 +18236,8 @@ function tourEnnemi0(s, e, CAP) {
   // Actions du tour : « OneMore » (durée 1, expire à la fin de l'action) est présent pendant la 1re action et absent de la dernière ; une IA
   // qui l'ajoute elle-même pendant la dernière action obtient une action de plus.
   division(s, e, sortie);
+  const rA = regleActions(e), bA = s.enc.cfg.ia && e.d.ia && s.enc.cfg.ia[e.d.ia];
+  if (rA && rA.seul && bA && !(e.bossData && e.bossData.ia)) { creerIA(s, e, bA); suivreIA(bA, e.iaEtat, e.phase || 1); } // compteur d'IA du premier tour ou de la nouvelle phase
   e.oneMore = unDePlus(s, e);
   e.regardPlus = false;
   if (e.regard && e.iaEtat) e.iaEtat.vars.AttackFlag = e.regard.n <= 1 ? 2 : 1;
@@ -18713,11 +18717,18 @@ function unitesFiltre(s, e, alias, f) {
   const l = /^(AllLightTeam|AllEnemy)/.test(alias) ? s.cibles() : /^AllTeammate/.test(alias) ? c.filter((x) => x !== e) : /^CasterSummonedMinions/.test(alias) ? c.filter((x) => x.invocateur === e) : c;
   return l.filter((u) => filtreOk(s, u, f));
 }
+function creerIA(s, e, base) {
+  if (e.iaEtat) return;
+  e.iaEtat = creerEtatIA(preparerIA(base));
+  if (e.d.iaVars) Object.assign(e.iaEtat.vars, e.d.iaVars);
+  if (e.iaDepart) Object.assign(e.iaEtat.vars, e.iaDepart);
+  if (!e.iaDebut) etatsIAJeu(s, e, "debut");
+}
 function iaDuJeu(s, e, CAP) {
   e.vengeArme = false; // la Hache corrodée agit : une autre pourra être armée
   const base = s.enc.cfg.ia && e.d.ia && s.enc.cfg.ia[e.d.ia];
   if (!base) return false;
-  if (!e.iaEtat) { e.iaEtat = creerEtatIA(preparerIA(base)); if (e.d.iaVars) Object.assign(e.iaEtat.vars, e.d.iaVars); if (e.iaDepart) Object.assign(e.iaEtat.vars, e.iaDepart); if (!e.iaDebut) etatsIAJeu(s, e, "debut"); }
+  creerIA(s, e, base);
   if (e.oeRole) { oeTour(s, e); return true; }
   if (e.hlRang) { hlTour(s, e); return true; }
   const enc = s.enc;

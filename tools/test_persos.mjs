@@ -226,6 +226,12 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
     const n0 = soin(); c.s.enc.sam = { e: c.e, soin: 0.9 }; const n1 = soin(); g.healB = 0; const n2 = soin(); c.s.enc.sam = null;
     verif(pres(n0, 200) && pres(n1, 110) && pres(n2, 20), `soins reçus -90 % : ${n0} → ${n1.toFixed(0)} avec +100 % de bonus de soins, ${n2.toFixed(0)} sans`);
   }
+  { // Ivresse : l'attaque qui achève la cible soigne aussi, toute l'équipe pour le Coup de fouet
+    const c = cone("seele", [], { gallagher: {} }), g = c.s.get("gallagher"), a = c.a; c.s.enc.cible = c.e;
+    g.traces = undefined; g.fouet = true; (c.e.malus ||= {}).besot = 2; c.e.hp = 1; a.hp = 1; a.over = 0;
+    c.s.hit(g, g.atk, "fire", [[c.e, 1, 10]], { kind: "basic" });
+    verif(!c.e.alive && a.hp > 300, `Gallagher : cible ivre achevée, l'équipe est soignée (${Math.round(a.hp)} PV)`);
+  }
   { // Cible de l'ultime : ses propres poids, puis retour à la cible du tour
     const c = cone("aventurine", []); const n = c.s.enc; c.e.d = { ...c.e.d, rang: "MinionLv2" }; c.f.d = { ...c.f.d, rang: "LittleBoss" }; n.cible = c.e;
     n.cibleUlt(c.a); const u = n.cible; n.finCibleUlt(c.a);

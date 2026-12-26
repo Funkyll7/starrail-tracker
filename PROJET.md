@@ -2677,6 +2677,11 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Icy Veins et les fichiers du jeu ne servent plus qu'aux 10 Pionniers, absents de HoYoLAB.
 - À relancer à chaque version du jeu : `python3 -I tools/recolter_guides_hoyolab.py`, puis `node tools/generer_guides.mjs`.
 
+### 1.190.0 : deux vidéos de l'étage 10 (Mémoire du chaos 1037, nœud 1)
+- Compteur d'IA : `creerIA` et `suivre` (ia-ennemi.js) le mettent à jour avant `unDePlus`. Avant, `ACTIONS_JEU.seul` lisait la valeur de l'ancienne phase (ou rien au premier tour). Projection de la mort : `Skill06` retire `OneMore`, donc Arrivée de la nuit occupe seule le tour.
+- Ivresse de Gallagher : les cibles ivres sont comptées avant les DGT ; une cible achevée soigne aussi (`OnAfterBeingAttacked`, +1 566 PV à toute l'équipe dans la vidéo).
+- DoT : 1 cycle (94 % des combats) pour 1, 0 défaite sur 200 au lieu de 27. Phaénon à la main : 3 cycles pour 2 (45 combats sur 200 font aussi bien), 4 défaites au lieu de 50. Reste un peu lent.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
