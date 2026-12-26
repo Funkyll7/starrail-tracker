@@ -51,10 +51,12 @@ for (const [cle, r] of records) {
     const lb = (x.bruts || []).map((b) => (pts ? b.points ?? b.score : b.cycles)).filter((y) => y != null);
     if (!pts) tirages.push(lb);
     const rang = lb.length && (pts ? n.score : n.cycles) != null ? pc(lb, pts ? n.score : n.cycles) : "";
-    console.log(`${cle} n${i + 1} ${m.join(",")} [${n.bonus || "-"}${mode === "ombre" && nv.buffsNoeud && !nv.buffsNoeud.length ? " INCONNUE" : ""}] réel ${pts ? n.score : n.cycles ?? "?"} sim ${v.med} (${v.p10}-${v.p90}) v${Math.round(x.victoire * 100)}%${rang}`);
+    const reel = pts ? n.score : n.cycles; // part des combats au moins aussi bons que le record (garde-fou)
+    const mieux = lb.length && reel != null ? `, au moins aussi bons ${Math.round(lb.filter((y) => (pts ? y >= reel : y <= reel)).length / lb.length * 1000) / 10} %` : "";
+    console.log(`${cle} n${i + 1} ${m.join(",")} [${n.bonus || "-"}${mode === "ombre" && nv.buffsNoeud && !nv.buffsNoeud.length ? " INCONNUE" : ""}] réel ${pts ? n.score : n.cycles ?? "?"} sim ${v.med} (80 % : ${v.p10}-${v.p90} ; min-max : ${Math.min(...lb)}-${Math.max(...lb)}) v${Math.round(x.victoire * 100)}%${rang}${mieux}`);
   });
   if (mode === "chaos" && tirages.length === r.noeuds.length) {
     const t = tirages[0].map((y, k) => tirages.reduce((q, l) => q + (l[k] ?? 0), 0)).sort((a, b) => a - b);
-    console.log(`${cle} total réel ${r.cycles} cycles, sim ${t[Math.floor(t.length / 2)]} (${t[Math.floor(t.length * 0.1)]}-${t[Math.floor(t.length * 0.9)]}), ${Math.round(t.filter((y) => y <= r.cycles).length / t.length * 100)} % des combats en ${r.cycles} ou moins`);
+    console.log(`${cle} total réel ${r.cycles} cycles, sim ${t[Math.floor(t.length / 2)]} (80 % : ${t[Math.floor(t.length * 0.1)]}-${t[Math.floor(t.length * 0.9)]} ; min-max : ${t[0]}-${t[t.length - 1]}), ${Math.round(t.filter((y) => y <= r.cycles).length / t.length * 100)} % des combats en ${r.cycles} ou moins`);
   }
 }

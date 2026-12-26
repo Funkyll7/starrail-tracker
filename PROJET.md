@@ -2688,7 +2688,7 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Calamité : seuls les ennemis sélectionnables agissent (`SetActionDelay 0` sur `AllEnemy`).
 - Ultime de Robin : ordre d'action des alliés conservé ; à la main, Dimanche n'est pas attendu s'il peut lancer sa compétence.
 - Râle d'agonie (DGT à 10 %) réservé au Guide : il touchait tout allié sauvé d'un coup fatal.
-- Résultat : 3 467 (3 345-3 535) pour 3 511, sans multiplicateur. Encore refusé : 3022 stellaire nœud 1 (3 778 au mieux pour 3 849).
+- Résultat : 3 467 (3 119-3 644 du pire au meilleur, 200 combats) pour 3 511, 18,5 % des combats au moins aussi bons, sans multiplicateur. `reels.mjs` affiche maintenant les vrais extrêmes (avant : 80 % des combats) et la part des combats au moins aussi bons. Encore refusé : 3022 stellaire nœud 1 (3 778 au mieux pour 3 849).
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
