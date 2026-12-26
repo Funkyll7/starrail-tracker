@@ -15,8 +15,8 @@ Produis un **audit** en 3 temps, puis attends mon feu vert avant de changer du c
 - Ce qui est vérifié (sources du jeu) et ce qui est « approche » dans `data/reference/revue/`.
 
 ### 2. Diagnostic du simulateur (le cœur)
-Objectif du propriétaire : **simulateur ≈ jeu, sans multiplicateur global** (`parMode` → 1). Pour chaque écart ouvert, donne : cause la plus probable, preuve à chercher dans les fichiers du jeu, test de mesure à lancer (scripts dans `tools/mesure/`), et critère d'arrêt.
-Écarts ouverts (détails dans `CLAUDE.md`) : Ombre nœud 3 Chevalier d'argent (F ≈ 0,65), Arbitrage (Cav I, Cav III, Roi ; F = 1,5), hash Phainon 696029444, Hoolay Chaos 1036 (DPS et avance 0,77), Fiction pure (Acheron plafonne à 40 000 en sim contre 30 120 réels).
+Objectif du propriétaire : **simulateur ≈ jeu, sans multiplicateur global** (`parMode` = 1 partout, à garder). Pour chaque écart ouvert, donne : cause la plus probable, preuve à chercher dans les fichiers du jeu, test de mesure à lancer (scripts dans `tools/mesure/`), et critère d'arrêt.
+Écarts ouverts : voir `CLAUDE.md`, « État du simulateur », et `docs/handoff.md` § 6.
 Leçon à réutiliser : la Fiction pure s'est résolue en lisant le fichier de capacité de la vague (`git show HEAD:Config/ConfigAbility/BattleEvent/FantasticStory_Wave_Ability.json`) — un seul ennemi tiré au hasard recevait le bonus, pas tous. **Cherche ce type de règle de ciblage/aléatoire/ordre dans les `Config/ConfigAbility` avant de supposer un écart de dégâts.** Compare aussi les signes d'erreur entre modes : Ombre est trop rapide (dégâts surestimés), Arbitrage trop lent (≈ ×1,45 sous-estimé) → une cause unique « builds du compte » ne suffit pas.
 
 ### 3. Plan de travail priorisé
