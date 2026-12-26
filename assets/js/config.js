@@ -7,7 +7,7 @@
  *   ce nombre, `version` + une entrée `historique` dans version.json, et
  *   VERSION dans sw.js (`funkyllrail-<version>`). npm test vérifie qu'ils concordent.
  */
-export const APP_VERSION = "1.183.1";
+export const APP_VERSION = "1.184.0";
 
 export const CONFIG = {
   /** Dépôt où le site enregistre le compte (même principe que Funkylldex). */
@@ -28,6 +28,10 @@ export const CONFIG = {
     token: "srt.github-token",
     compte: "srt.compte",
     sale: "srt.compte-sale",
+    /** Identifiant du compte Layrical à qui appartient la copie locale (absent : jamais connecté). */
+    proprio: "srt.compte-proprio",
+    /** Préfixe : modifications non envoyées d'un compte, gardées quand un autre compte prend sa place. */
+    attente: "srt.compte-attente.",
     onglet: "srt.onglet",
     /** Dernière version dont l'utilisateur a vu les nouveautés. */
     versionVue: "srt.version-vue",

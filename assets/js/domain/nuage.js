@@ -1,5 +1,5 @@
 /**
- * nuage.js — compte Layrical dans Supabase (connexion Discord).
+ * nuage.js — compte Layrical dans Supabase (connexion Discord ou Google).
  *
  * Projet Supabase « layrical » : table public.comptes (user_id → auth.users, data jsonb, maj),
  * règles RLS « user_id = auth.uid() » : chaque joueur ne lit et n'écrit que son propre compte.
@@ -10,6 +10,7 @@
  *
  * Même interface que GitHubSync (abonner, configure, planifier, envoyer, relire) :
  *   - à la connexion, le compte distant est FUSIONNÉ avec le local (rien n'est perdu), puis renvoyé ;
+ *     si le local appartient à un AUTRE compte Layrical, il laisse la place (Compte.prendrePour) ;
  *   - chaque modification part après un court délai ; hors ligne, tout reste dans le navigateur.
  */
 
@@ -31,7 +32,20 @@ async function sb() {
   return client;
 }
 
-/** Une session existe-t-elle (ou revient-on de Discord) ? Sans ça, inutile de charger supabase-js. */
+/** Moyens de connexion. */
+export const FOURNISSEURS = { discord: "Discord", google: "Google" };
+
+let actifs = null;
+/** Moyens réellement activés dans le projet Supabase (réglages publics) : un bouton non configuré ne s'affiche pas. */
+export function fournisseursActifs() {
+  actifs ||= fetch(`${SUPABASE.url}/auth/v1/settings`, { headers: { apikey: SUPABASE.cle } })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((j) => Object.keys(FOURNISSEURS).filter((f) => f === "discord" || (j.external && j.external[f])))
+    .catch(() => { actifs = null; return ["discord"]; });
+  return actifs;
+}
+
+/** Une session existe-t-elle (ou revient-on de Discord ou de Google) ? Sans ça, inutile de charger supabase-js. */
 export function sessionProbable() {
   try {
     if (localStorage.getItem(CLE_SESSION)) return true;
@@ -65,25 +79,25 @@ export class NuageSync {
     return Boolean(this.user);
   }
 
-  /** Nom affiché (Discord) du joueur connecté. */
+  /** Nom affiché (Discord ou Google) du joueur connecté. */
   get nom() {
     const m = (this.user && this.user.user_metadata) || {};
     return m.full_name || m.name || m.user_name || (this.user && this.user.email) || "";
   }
 
-  /** Photo de profil Discord du joueur connecté (null sinon). */
+  /** Photo de profil (Discord ou Google) du joueur connecté (null sinon). */
   get avatar() {
     const m = (this.user && this.user.user_metadata) || {};
     return m.avatar_url || m.picture || null;
   }
 
-  /** Au démarrage : reprend la session (ou la finit au retour de Discord), puis fusionne le compte distant. */
+  /** Au démarrage : reprend la session (ou la finit au retour de Discord ou de Google), puis fusionne le compte distant. */
   async demarrer() {
     if (!sessionProbable()) return false;
     try {
       const c = await sb();
       const { data } = await c.auth.getSession();
-      // Retour de Discord : enlever ?code=… de l'adresse (la session est déjà enregistrée).
+      // Retour de la connexion : enlever ?code=… de l'adresse (la session est déjà enregistrée).
       if (new URLSearchParams(location.search).has("code")) history.replaceState(null, "", location.pathname + location.hash);
       this.user = data.session ? data.session.user : null;
       c.auth.onAuthStateChange((_e, s) => {
@@ -133,11 +147,14 @@ export class NuageSync {
     } catch { this.admin = false; }
   }
 
-  /** Bouton « Se connecter avec Discord » : part sur Discord et revient sur cette page. */
+  /** Boutons « Se connecter avec … » : part chez le fournisseur et revient sur cette page. */
   async connecter(fournisseur = "discord") {
     this.emettre("busy", "Connexion…");
     const c = await sb();
-    const { error } = await c.auth.signInWithOAuth({ provider: fournisseur, options: { redirectTo: location.origin + location.pathname } });
+    const options = { redirectTo: location.origin + location.pathname };
+    // Google reprend sinon le dernier compte sans rien demander : impossible de passer d'un compte à l'autre.
+    if (fournisseur === "google") options.queryParams = { prompt: "select_account" };
+    const { error } = await c.auth.signInWithOAuth({ provider: fournisseur, options });
     if (error) { this.emettre("error", error.message); throw error; }
   }
 
@@ -154,10 +171,12 @@ export class NuageSync {
   /** Lit le compte distant et le fusionne au local ; au premier passage, renvoie la fusion. */
   async relire(premiere = false) {
     if (!this.user) return false;
+    const id = this.user.id;
     const c = await sb();
-    const { data, error } = await c.from(SUPABASE.table).select("data, maj").eq("user_id", this.user.id).maybeSingle();
+    const { data, error } = await c.from(SUPABASE.table).select("data, maj").eq("user_id", id).maybeSingle();
     if (error) { this.emettre("error", error.message); throw error; }
-    const change = data && data.data && Object.keys(data.data).length ? this.compte.adopter(data.data) : false;
+    if (!this.user || this.user.id !== id) return false; // changé de compte pendant la lecture
+    const change = this.compte.prendrePour(id, data && data.data);
     // Premier passage : un compte distant vide (nouveau joueur) ou plus ancien que le local reçoit la fusion.
     if (premiere && (!data || this.compte.sale || change)) await this.envoyer("première connexion");
     else this.emettre("ok", change ? "Mis à jour depuis ton compte." : "Compte à jour.");
@@ -174,6 +193,8 @@ export class NuageSync {
   envoyer() {
     if (!this.configure) return Promise.reject(new Error("Pas connecté."));
     clearTimeout(this.minuteur);
+    // Données d'un autre compte encore affichées : ne jamais les écrire dans celui-ci (relire() fait la bascule).
+    if (this.compte.proprio !== this.user.id) return Promise.reject(new Error("Compte pas encore chargé."));
     if (this.enVol) return this.enVol;
     this.enVol = (async () => {
       this.emettre("busy", "Envoi…");

@@ -1,10 +1,19 @@
 {
-  "version": "1.183.1",
+  "version": "1.184.0",
   "date": "2026-12-26",
   "notes": [
-    "Recherche d'équipes : elle ne s'arrête plus sur une erreur quand un compte n'a pas encore d'équipes compatibles entre les nœuds (vu sur un compte d'essai sans les personnages les plus forts)."
+    "Connexion avec Google, en plus de Discord : un compte Google par compte de jeu si tu en as plusieurs.",
+    "Changer de compte dans le même navigateur n'y mélange plus les persos des autres comptes."
   ],
   "historique": [
+    {
+      "version": "1.184.0",
+      "date": "2026-12-26",
+      "notes": [
+        "Connexion avec Google, en plus de Discord : un compte Google par compte de jeu si tu en as plusieurs.",
+        "Changer de compte dans le même navigateur n'y mélange plus les persos des autres comptes."
+      ]
+    },
     {
       "version": "1.183.1",
       "date": "2026-12-26",

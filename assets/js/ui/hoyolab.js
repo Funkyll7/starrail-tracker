@@ -4,7 +4,7 @@
  */
 
 import { h, toast } from "../core/dom.js";
-import { carteHoyolab, demanderExtension } from "./reglages.js";
+import { carteHoyolab, demanderExtension, boutonsConnexion } from "./reglages.js";
 import { lireLienVoeux, lireHistorique, conesDesVoeux, fusionnerCones } from "../domain/voeux.js";
 import { comparerVersions } from "../core/maj.js";
 import { t as trad } from "../core/langue.js";
@@ -98,8 +98,8 @@ export function rendreHoyolab(ctx, vue) {
     vue.append(h("section", { class: "carte carte-hoyolab" },
       h("h2", {}, "Connecte-toi d'abord"),
       h("div", {},
-        h("p", {}, "Le lien HoYoLAB est gardé dans ton compte Layrical : connecte-toi avec Discord, puis reviens ici."),
-        h("div", { class: "ligne" }, h("button", { class: "btn btn-primaire", type: "button", onclick: () => nuage.connecter("discord").catch(() => {}) }, "Se connecter avec Discord")))), voeux);
+        h("p", {}, "Le lien HoYoLAB est gardé dans ton compte Layrical : connecte-toi, puis reviens ici."),
+        boutonsConnexion(nuage))), voeux);
     return;
   }
   vue.append(carteHoyolab(ctx), voeux);

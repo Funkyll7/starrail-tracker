@@ -2619,6 +2619,10 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - `exploration.js` : la boucle des variantes lisait `tops[0]` alors qu'aucune répartition sans perso en double n'existait encore. Trouvé avec un compte d'essai (celui du joueur sans ses 13 persos les plus forts). Test ajouté.
 - Fiabilité mesurée hors du compte du joueur : pas 100 %. Même compte d'essai, 3 tirages contre une recherche 6 fois plus longue : Fiction 2028, score équivalent ou meilleur à chaque fois ; Chaos 1037 stellaire (aucun tirage ne gagne les 3 nœuds), note 0,220 / 0,207 / 0,161 pour 0,220. À reprendre.
 
+### 1.184.0 : connexion Google, plusieurs comptes sans mélange
+- Bouton « Se connecter avec Google » (`boutonsConnexion`), affiché seulement si Google est activé dans Supabase (`fournisseursActifs` lit `/auth/v1/settings`). Le choix du compte Google est toujours demandé (`prompt: select_account`). À faire par le propriétaire : client OAuth Google, puis Client ID et Secret dans Supabase (jamais dans le dépôt).
+- `Compte.prendrePour(id, distant)` : la copie locale appartient à un compte Layrical (`srt.compte-proprio`). Un autre compte la remplace au lieu d'être fusionné avec elle ; ce qui n'était pas envoyé est gardé (`srt.compte-attente.<id>`) et rendu à son retour. `NuageSync.envoyer` refuse d'écrire les données d'un autre compte. Tests dans `test_domaine.mjs`, essai au navigateur avec un faux service (3 comptes).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

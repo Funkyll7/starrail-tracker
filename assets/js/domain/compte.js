@@ -124,6 +124,8 @@ export class Compte {
     this.ecouteurs = new Set();
     /** Modifié depuis le dernier envoi réussi vers le dépôt. */
     this.sale = lireSale();
+    /** Compte Layrical à qui appartiennent ces données (null : données d'un visiteur jamais connecté). */
+    this.proprio = lireCle(CONFIG.storage.proprio);
   }
 
   abonner(fn) {
@@ -164,6 +166,36 @@ export class Compte {
     this.data = fusionner(this.data, distant);
     this.enregistrerLocal();
     const change = avant !== JSON.stringify(fusionner(this.data, this.data));
+    if (change) this.emettre("distant");
+    return change;
+  }
+
+  /**
+   * Le joueur `id` est connecté et `distant` est son compte en ligne. Les données locales d'un AUTRE compte Layrical
+   * ne sont jamais fusionnées avec le sien : elles laissent la place (ce qui n'était pas envoyé est mis de côté et
+   * rendu quand ce compte revient). Celles d'un visiteur jamais connecté sont fusionnées, comme avant.
+   */
+  prendrePour(id, distant) {
+    const plein = Boolean(distant && Object.keys(distant).length);
+    if (this.proprio === id) return plein ? this.adopter(distant) : false;
+    const remplace = this.proprio ? true : dUnAutreCompte(this.data, plein ? distant : null);
+    if (remplace) {
+      if (this.sale) ecrireCle(CONFIG.storage.attente + (this.proprio || "inconnu"), JSON.stringify(this.data));
+      this.data = VIDE();
+      this.marquerPropre();
+    }
+    this.proprio = id;
+    ecrireCle(CONFIG.storage.proprio, id);
+    const avant = JSON.stringify(fusionner(this.data, this.data));
+    if (plein) this.data = fusionner(this.data, distant);
+    const cle = CONFIG.storage.attente + id;
+    try {
+      const garde = JSON.parse(lireCle(cle) || "null");
+      if (garde) { this.data = fusionner(this.data, garde); this.sale = true; ecrireSale(true); }
+    } catch { /* copie illisible */ }
+    this.enregistrerLocal();
+    ecrireCle(cle, null);
+    const change = remplace || avant !== JSON.stringify(fusionner(this.data, this.data));
     if (change) this.emettre("distant");
     return change;
   }
@@ -375,6 +407,24 @@ export class Compte {
   versExport(source) {
     return { ...this.data, source };
   }
+}
+
+/**
+ * Copie locale d'avant la 1.184.0 (propriétaire inconnu) : un lien HoYoLAB prouve qu'elle vient d'un compte Layrical.
+ * C'est un autre compte si celui qui se connecte est vide, ou lié à un autre UID.
+ */
+function dUnAutreCompte(local, distant) {
+  const l = local.joueur || {}, d = (distant && distant.joueur) || {};
+  if (!l.hoyolab) return false;
+  return !distant || Boolean(d.hoyolab && String(d.uid) !== String(l.uid));
+}
+
+function lireCle(cle) {
+  try { return localStorage.getItem(cle) || null; } catch { return null; }
+}
+
+function ecrireCle(cle, v) {
+  try { if (v === null) localStorage.removeItem(cle); else localStorage.setItem(cle, v); } catch { /* stockage bloqué */ }
 }
 
 function lireLocal() {

@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { lireReponse, fusionImport, tracesImportees } from "../assets/js/domain/mihomo.js";
 import { convertirHoyolab } from "../assets/js/domain/hoyolab.js";
-import { fusionner } from "../assets/js/domain/compte.js";
+import { fusionner, Compte, VIDE } from "../assets/js/domain/compte.js";
 import { statsPourSim, kitPour } from "../assets/js/domain/sim/profils.js";
 import { deltaDepuisRolls } from "../assets/js/domain/sim/palier.js";
 
@@ -384,5 +384,41 @@ import { comparerVersions, notesEntre } from "../assets/js/core/maj.js";
     const DATA = { ennemis: lire("ennemis"), capacites: lire("capacites"), calage: lire("calage"), ia: lire("ia"), corruption: lire("corruption"), boss: lire("boss") };
     const { team } = equipePourSim(["castorice", "tribbie", "rmc", "hyacine"], {});
     for (const s of saisons) for (const n of s.niveaux) for (const p of moitiesDe("arbitrage", s, n, "normal")) assert.ok(simulerMoitie(team, "arbitrage", p.niv, p.moitie, DATA, 1, 7));
+  });
+}
+
+{
+  // Plusieurs comptes Layrical dans le même navigateur (Discord, Google) : jamais mélangés.
+  const boite = new Map();
+  globalThis.localStorage = { getItem: (k) => (boite.has(k) ? boite.get(k) : null), setItem: (k, v) => boite.set(k, String(v)), removeItem: (k) => boite.delete(k) };
+  const perso = (id) => ({ id, nom: id, niveau: 80, maj: "2026-12-26T00:00:00.000Z" });
+  const enLigne = (uid, ...ids) => ({ ...VIDE(), joueur: { uid, hoyolab: true, maj: "2026-12-26T00:00:00.000Z" }, personnages: Object.fromEntries(ids.map((i) => [i, perso(i)])) });
+  const ids = (c) => Object.keys(c.data.personnages).sort().join();
+  const visiteur = (data) => { boite.clear(); const c = new Compte(); if (data) c.data = data; return c; };
+  ok("comptes : changer de compte remplace les données, sans mélange, et l'ancien n'est pas écrit dans le nouveau", () => {
+    const c = visiteur();
+    c.prendrePour("A", enLigne("1", "aha"));
+    assert.equal(c.prendrePour("B", enLigne("2", "blade")), true);
+    assert.equal(ids(c), "blade"); assert.equal(c.data.joueur.uid, "2"); assert.equal(c.sale, false);
+    c.prendrePour("C", null);
+    assert.equal(ids(c), ""); assert.equal(new Compte().proprio, "C");
+  });
+  ok("comptes : une modification non envoyée est rendue quand son compte revient", () => {
+    const c = visiteur();
+    c.prendrePour("A", enLigne("1", "aha"));
+    c.data.personnages.kafka = perso("kafka"); c.modifier("test");
+    c.prendrePour("B", enLigne("2", "blade"));
+    assert.equal(ids(c), "blade");
+    c.prendrePour("A", enLigne("1", "aha"));
+    assert.equal(ids(c), "aha,kafka"); assert.equal(c.sale, true);
+  });
+  ok("comptes : un visiteur jamais connecté garde ses persos ; une copie d'avant la 1.184.0 liée à HoYoLAB ne va pas dans un compte neuf", () => {
+    const v = visiteur({ ...VIDE(), personnages: { seele: perso("seele") } });
+    v.prendrePour("A", enLigne("1", "aha"));
+    assert.equal(ids(v), "aha,seele");
+    const w = visiteur(enLigne("1", "aha")); w.prendrePour("B", null);
+    assert.equal(ids(w), "");
+    const x = visiteur(enLigne("1", "aha")); x.prendrePour("A", enLigne("1", "aha", "kafka"));
+    assert.equal(ids(x), "aha,kafka");
   });
 }

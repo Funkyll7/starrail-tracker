@@ -37,7 +37,7 @@ const ANCIENS = { compte: ["personnages"], equipes: ["mode-ombre", "equipes"], r
 
 const compte = new Compte();
 const sync = new GitHubSync(compte);
-// Compte Layrical (Supabase, connexion Discord) : prioritaire dès qu'on est connecté ; sinon synchro GitHub
+// Compte Layrical (Supabase, connexion Discord ou Google) : prioritaire dès qu'on est connecté ; sinon synchro GitHub
 // (jeton) comme avant, ou rien (tout reste dans le navigateur).
 const nuage = new NuageSync(compte);
 // Synchro GitHub (jeton) retirée en 1.93.0 : le compte en ligne la remplace ; le code de GitHubSync est gardé.
@@ -138,7 +138,7 @@ function construireEntete() {
     const e = nuage.etat;
     pastille.dataset.statut = e.statut;
     pastille.title = trad(e.message || (e.statut === "off" ? "Pas connecté : le compte reste dans ce navigateur." : ""));
-    // Connecté : photo de profil Discord (anneau de couleur = état de l'enregistrement) ; sinon le texte d'état.
+    // Connecté : photo de profil (anneau de couleur = état de l'enregistrement) ; sinon le texte d'état.
     const url = nuage.configure && nuage.avatar;
     pastille.classList.toggle("pastille-avatar", Boolean(url));
     if (url) {
@@ -205,7 +205,7 @@ async function demarrer() {
   ctx.majOngletHoyolab();
   prechargerImages(compte); // icônes et portraits en cache dès que le navigateur est libre
 
-  // Session Supabase existante, ou retour de la connexion Discord : fusion avec le compte en ligne.
+  // Session Supabase existante, ou retour de la connexion : fusion avec le compte en ligne.
   if (await nuage.demarrer()) ctx.rafraichir();
 
   // Retour sur l'onglet : relire ce que l'autre appareil a pu écrire.

@@ -9,6 +9,7 @@ import { listeNotes } from "./maj.js";
 import { PALETTES, paletteActuelle, choisirPalette } from "../core/palette.js";
 import { BUFFS } from "./commun.js";
 import { convertirHoyolab, importerDansCompte } from "../domain/hoyolab.js";
+import { fournisseursActifs } from "../domain/nuage.js";
 import { etoilesDepuisHoyolab } from "../domain/performances.js";
 
 /**
@@ -268,15 +269,25 @@ export function carteHoyolab(ctx) {
   return sec;
 }
 
-/** Carte « Mon compte Layrical » : connexion Discord (Supabase), compte retrouvé sur tous les appareils. */
+/** Boutons de connexion : Discord toujours, Google dès qu'il est activé dans Supabase. */
+export function boutonsConnexion(nuage) {
+  const bouton = (f, texte) => {
+    const b = h("button", { class: "btn btn-primaire", type: "button", onclick: async () => {
+      b.disabled = true;
+      try { await nuage.connecter(f); } catch (e) { toast(`Connexion impossible : ${e.message}`, "erreur", 6000); b.disabled = false; }
+    } }, texte);
+    return b;
+  };
+  const ligne = h("div", { class: "ligne" }, bouton("discord", "Se connecter avec Discord"));
+  fournisseursActifs().then((l) => { if (l.includes("google")) ligne.append(bouton("google", "Se connecter avec Google")); });
+  return ligne;
+}
+
+/** Carte « Mon compte Layrical » : connexion Discord ou Google (Supabase), compte retrouvé sur tous les appareils. */
 function carteCompte(ctx) {
   const { nuage, compte } = ctx;
   if (!nuage) return null;
   const connecte = nuage.configure;
-  const btnDiscord = h("button", { class: "btn btn-primaire", type: "button", onclick: async () => {
-    btnDiscord.disabled = true;
-    try { await nuage.connecter("discord"); } catch (e) { toast(`Connexion impossible : ${e.message}`, "erreur", 6000); btnDiscord.disabled = false; }
-  } }, "Se connecter avec Discord");
   const btnSortir = h("button", { class: "btn", type: "button", onclick: async () => {
     await nuage.deconnecter();
     toast("Déconnecté : le compte reste dans ce navigateur.", "info");
@@ -287,11 +298,12 @@ function carteCompte(ctx) {
     connecte
       ? h("div", {},
           h("p", {}, `Connecté${nuage.nom ? ` en tant que ${nuage.nom}` : ""}. ${compte.sale ? "Des modifications attendent l'envoi." : "Tout est enregistré dans ton compte."}`),
-          h("p", { class: "aide" }, "Tes persos, équipes et runs te suivent sur tous tes appareils : connecte-toi avec le même compte Discord."),
+          h("p", { class: "aide" }, "Tes persos, équipes et runs te suivent sur tous tes appareils : connecte-toi avec le même compte Discord ou Google."),
+          h("p", { class: "aide" }, "Plusieurs comptes de jeu ? Un compte Discord ou Google par compte de jeu : déconnecte-toi, puis connecte-toi avec un autre. Leurs données ne se mélangent pas."),
           h("div", { class: "ligne" }, btnSortir))
       : h("div", {},
           h("p", { class: "aide" }, "Connecte-toi pour retrouver ton compte (persos, équipes, runs) sur ton téléphone et ton PC. Ce qui est déjà dans ce navigateur est gardé et envoyé à la première connexion."),
-          h("div", { class: "ligne" }, btnDiscord)));
+          boutonsConnexion(nuage)));
 }
 
 export function rendreReglages(ctx, racine) {
@@ -338,6 +350,7 @@ export function rendreReglages(ctx, racine) {
     try {
       localStorage.removeItem(CONFIG.storage.compte);
       localStorage.removeItem(CONFIG.storage.sale);
+      localStorage.removeItem(CONFIG.storage.proprio);
     } catch {
       /* rien */
     }
