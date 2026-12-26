@@ -196,7 +196,7 @@ async function rechercheLocaleParallele(propre, ids, progres) {
 /* ------------------------- simulation d'un niveau de mode ------------------------- */
 
 /** Combats joués par nœud pour chercher les équipes : un nombre fixe, pour retrouver les mêmes équipes à chaque recherche (exploration.js). */
-const ESSAIS_PAR_NOEUD = { chaos: 550, fiction: 550, ombre: 450, arbitrage: 800 };
+const ESSAIS_PAR_NOEUD = { chaos: 400, fiction: 385, ombre: 335, arbitrage: 500 };
 /** Garde-fous de temps : la recherche d'équipes s'arrête là si la machine est trop lente pour finir ses combats. */
 export const BUDGET_MODE_MS = 70000;
 export const BUDGET_APPROFONDI_MS = 300000;
@@ -253,9 +253,13 @@ export async function explorerMode(pool, propre, parties, { essais, fin, graine 
   const ids = [...new Set(vivier(personnages, propre.exclus || []))];
   await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, DATA } }))); // une fois par cœur
   const objectifs = objectifsEtage(mode, parties), cyclesMax = parties[0].niv.cycles || 0;
-  const deps = departsMode(propre, ids);
+  const deps = departsMode(propre, ids), acquis = DATA.synergies && DATA.synergies[mode];
+  // Répertoire : les bonnes équipes déjà connues de cet étage, puis celles des autres étages du mode ; elles sont jouées avec les builds du compte.
+  const ouv = (acquis && acquis.ouvertures) || {}, ici = `${mode}${saison.id}${niv.id}${difficulte}`;
+  const autres = [...new Set(Object.keys(ouv).filter((x) => x !== ici).flatMap((x) => ouv[x].flatMap((l) => l.slice(0, 6))))];
+  const departs = parties.map((_, k) => [...((ouv[ici] && ouv[ici][k]) || []), ...autres].map((x) => x.split(",")).filter((m) => m.every((x) => ids.includes(x))).concat(deps));
   return explorer({
-    acquis: DATA.synergies && DATA.synergies[mode], ids, nb: parties.length, mode, essais, fin, graine, lot, surMieux, departs: parties.map(() => deps),
+    acquis: DATA.synergies && DATA.synergies[mode], ids, nb: parties.length, mode, essais, fin, graine, lot, surMieux, departs,
     score: scoreEtage(mode, objectifs, cyclesMax),
     jouer: (taches) => executerSur(pool, taches.map((t) => ({ type: "mode-eval", data: t }))),
   });

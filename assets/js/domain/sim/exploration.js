@@ -132,7 +132,11 @@ export async function explorer(o) {
   if (nb > 1) { commun.base = acquis; for (const m of modeles) m.base = commun; } else modeles[0].base = acquis;
   const plafond = new Array(nb).fill(Infinity);
   const cleDe = (m) => { const t = m.slice().sort((a, b) => a - b); return ((t[0] * N + t[1]) * N + t[2]) * N + t[3]; };
-  const pasVue = (k, m) => !vus[k].has(cleDe(m));
+  // Une équipe arrêtée par une limite devenue trop sévère depuis est à rejouer : elle compte comme jamais vue.
+  const pasVue = (k, m) => {
+    const e = vus[k].get(cleDe(m));
+    return !e || (e.l.every((x) => x.coupe) && (mode === "fiction" ? e.borne > coupe[k] * 1.15 : e.borne * 1.15 < coupe[k]));
+  };
   const ordre = (k) => [...vus[k].values()].sort((a, b) => b.moy - a.moy);
   /** Têtes variées d'un nœud : au plus `max` équipes par paire de persos, pour affiner plusieurs noyaux et pas seulement le premier. */
   const variees = (k, max, combien) => {
@@ -150,17 +154,19 @@ export async function explorer(o) {
   const temps = () => Date.now() < fin;
   let joues = 0, sel = 1, tetes = [];
 
-  // Coupure par nœud : au-delà, une équipe est bien trop lente (ou marque bien trop peu) pour servir. Elle se règle sur les équipes que les
-  // meilleures répartitions mettent VRAIMENT dans ce nœud : les plus fortes de la liste partagent souvent le même perso, qui ne joue qu'une fois.
+  // Coupure par nœud : au-delà, une équipe est bien trop lente (ou marque bien trop peu) pour servir. Les plus fortes d'un nœud partagent souvent
+  // les mêmes persos, qui ne jouent qu'une fois : la limite se règle donc sur la meilleure équipe du nœud SANS aucun perso de l'équipe de tête de
+  // chaque nœud. Tant qu'il n'y en a pas, rien n'est coupé.
   const coupe = new Array(nb).fill(Infinity);
+  const finie = (e) => e.l.some((x) => (mode === "fiction" ? !x.coupe : x.v));
+  const duree = (e) => { const l = e.l.filter((x) => x.v); return l.reduce((s, x) => s + x.av, 0) / l.length; };
   const majCoupes = () => {
-    const reps = combiner(8);
-    if (reps.length < 8) return;
+    const listes = vus.map((_, k) => ordre(k).filter(finie));
     for (let k = 0; k < nb; k++) {
-      const l = reps.map((r) => r.eq[k]);
-      if (mode === "fiction") { coupe[k] = Math.min(...l.map((e) => e.moy)) * 40; continue; } // score visé, voir evaluerEquipe
-      const av = l.map((e) => e.l.reduce((t, x) => t + (x.v ? x.av : Infinity), 0) / e.n).filter(Number.isFinite);
-      coupe[k] = av.length ? Math.max(...av) * 1.6 + 120 : Infinity;
+      const refs = [listes[k][0]];
+      for (const l of listes) refs.push(l[0] && listes[k].find((e) => !e.m.some((x) => l[0].m.includes(x))));
+      if (refs.some((e) => !e)) coupe[k] = Infinity;
+      else coupe[k] = mode === "fiction" ? Math.min(...refs.map((e) => e.moy)) * 40 : Math.max(...refs.map(duree)) * 1.3 + 120; // Fiction : score visé, voir evaluerEquipe
     }
   };
 
@@ -181,7 +187,7 @@ export async function explorer(o) {
     const t = taches.map(({ k, m: m0, n = 1, pleine, borne }) => {
       const m = m0.slice().sort((a, b) => a - b); // toujours le même ordre : la place dans l'équipe change les cibles des ennemis, donc les combats
       const e = vus[k].get(cleDe(m));
-      const neuf = !e || (pleine && (e.partiel || e.l.some((x) => x.coupe))); // un combat coupé (ou une seule bénédiction essayée) est rejoué en entier
+      const neuf = !e || pasVue(k, m) || (pleine && (e.partiel || e.l.some((x) => x.coupe))); // un combat coupé (ou une seule bénédiction essayée) est rejoué en entier
       const seul = !e && !pleine ? choixProbable(k, m) : null;
       return { k, m, neuf, deb: neuf ? 0 : e.l.length, n: neuf && e ? Math.max(n, e.l.length) : n, seul, choix: seul || (!neuf && e.l.length >= 2 ? e.choix : null), coupe: pleine ? Infinity : borne || coupe[k] };
     });
@@ -198,6 +204,7 @@ export async function explorer(o) {
         for (const x of m) l[x] += 1;
       }
       e.choix = y.choix;
+      e.borne = t[i].coupe;
       e.limite = y.limite;
       e.l.push(...y.l);
       e.n = e.l.length;
