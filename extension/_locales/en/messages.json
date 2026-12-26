@@ -1,0 +1,23 @@
+{
+ "nom": {
+  "message": "Layrical, HoYoLAB link (unofficial)"
+ },
+ "description": {
+  "message": "Links your HoYoLAB account to the Layrical website in one click, only when you ask, and imports your Honkai: Star Rail warp history."
+ },
+ "p1": {
+  "message": "1. Sign in to HoYoLAB in this browser."
+ },
+ "p2": {
+  "message": "2. In Layrical, open the “Link HoYoLAB” tab and tap “Link with the extension”."
+ },
+ "p3": {
+  "message": "The extension reads only two HoYoLAB cookies (ltuid_v2 and ltoken_v2), only when you tap that button, and sends them over HTTPS to the Layrical server."
+ },
+ "hoyolab": {
+  "message": "Open HoYoLAB"
+ },
+ "layrical": {
+  "message": "Open Layrical"
+ }
+}

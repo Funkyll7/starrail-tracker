@@ -7,17 +7,30 @@ const api = globalThis.browser ?? globalThis.chrome;
 const FONCTION = "https://puikvqesbkcsvawskeyo.supabase.co/functions/v1/clever-function";
 const CLE_PUBLIQUE = "sb_publishable_DsT3KC5LydMq0oJnbjKyrw_qaJLS732";
 
-async function cookie(nom) {
+/**
+ * Session de l'onglet qui demande : fenêtre privée et conteneurs Firefox ont chacun leurs cookies. Sans cela, on lirait
+ * la session de la fenêtre normale et on lierait le mauvais compte.
+ */
+async function magasin(onglet) {
+  if (!onglet) return undefined;
+  if (onglet.cookieStoreId) return onglet.cookieStoreId;
+  const m = (await api.cookies.getAllCookieStores()).find((x) => (x.tabIds || []).includes(onglet.id));
+  if (!m && onglet.incognito) throw new Error("Session de la fenêtre privée illisible : réessaie dans une fenêtre normale.");
+  return m && m.id;
+}
+
+async function cookie(nom, storeId) {
   for (const url of ["https://www.hoyolab.com/", "https://hoyolab.com/", "https://act.hoyolab.com/"]) {
-    const c = await api.cookies.get({ url, name: nom });
+    const c = await api.cookies.get({ url, name: nom, ...(storeId ? { storeId } : {}) });
     if (c && c.value) return c.value;
   }
   return null;
 }
 
-async function lier({ jeton, uid }) {
-  const ltuid = await cookie("ltuid_v2");
-  const ltoken = await cookie("ltoken_v2");
+async function lier({ jeton, uid }, onglet) {
+  const storeId = await magasin(onglet);
+  const ltuid = await cookie("ltuid_v2", storeId);
+  const ltoken = await cookie("ltoken_v2", storeId);
   if (!ltuid || !ltoken) {
     return { ok: false, erreur: "Pas de session HoYoLAB dans ce navigateur : connecte-toi sur www.hoyolab.com, puis réessaie." };
   }
@@ -35,7 +48,7 @@ api.runtime.onMessage.addListener((msg, envoyeur, repondre) => {
   // Uniquement depuis le pont injecté dans le site Layrical (pas d'autre page, pas d'autre extension).
   if (!envoyeur.url || !envoyeur.url.startsWith("https://funkyll7.github.io/starrail-tracker/")) return false;
   if (msg && msg.type === "lier" && typeof msg.jeton === "string") {
-    lier(msg).then(repondre, (e) => repondre({ ok: false, erreur: e.message }));
+    lier(msg, envoyeur.tab).then(repondre, (e) => repondre({ ok: false, erreur: e.message }));
     return true; // réponse asynchrone
   }
   // Historique des vœux (1.1.0) : lire une page de l'API HoYoverse pour le site (pas de CORS côté page).
@@ -49,7 +62,8 @@ api.runtime.onMessage.addListener((msg, envoyeur, repondre) => {
     return true;
   }
   if (msg && msg.type === "etat") {
-    Promise.all([cookie("ltuid_v2"), cookie("ltoken_v2")]).then(([a, b]) => repondre({ ok: true, sessionHoyolab: Boolean(a && b) }));
+    magasin(envoyeur.tab).then((id) => Promise.all([cookie("ltuid_v2", id), cookie("ltoken_v2", id)]))
+      .then(([a, b]) => repondre({ ok: true, sessionHoyolab: Boolean(a && b) }), (e) => repondre({ ok: false, erreur: e.message }));
     return true;
   }
   return false;

@@ -2629,6 +2629,11 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - `jeuLu.eidolons` était noté après l'enregistrement, donc absent des exports : noté avant, avec `ex_ranks`. À confirmer sur un vrai import du joueur.
 - Fiche : Jing Yuan et Dan Heng • IL affichés « approché » au lieu de « non modélisé » (leur Ex est simulé).
 
+### Extension 1.2.0 (préparée pour le magasin Firefox, pas encore publiée)
+- Un site ne peut pas installer une extension : publication sur addons.mozilla.org (Android et PC). Textes et consignes : `extension/PUBLICATION.md`.
+- Données déclarées, Firefox 140 / Android 142, textes en anglais et français (`_locales`), fenêtre avec deux boutons, pas de fenêtre privée dans Firefox (règle 6.3 : ne rien garder d'une session privée).
+- Corrigé : dans Chrome en navigation privée (ou un conteneur Firefox), l'extension lisait la session HoYoLAB de la fenêtre normale et liait le mauvais compte.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

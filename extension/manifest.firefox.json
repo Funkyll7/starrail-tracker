@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Layrical — lien HoYoLAB",
+  "default_locale": "en",
+  "name": "__MSG_nom__",
   "short_name": "Layrical",
-  "version": "1.1.0",
-  "description": "Lie ton compte HoYoLAB à Layrical en un clic, sans copier tes cookies à la main, et importe ton historique des vœux.",
+  "version": "1.2.0",
+  "description": "__MSG_description__",
   "icons": {
     "16": "icones/icone-16.png",
     "48": "icones/icone-48.png",
@@ -45,10 +46,18 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "lien-hoyolab@layrical",
-      "strict_min_version": "121.0"
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "authenticationInfo",
+          "personallyIdentifyingInfo",
+          "websiteContent"
+        ]
+      }
     },
     "gecko_android": {
-      "strict_min_version": "121.0"
+      "strict_min_version": "142.0"
     }
-  }
+  },
+  "incognito": "not_allowed"
 }

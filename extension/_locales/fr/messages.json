@@ -1,0 +1,23 @@
+{
+ "nom": {
+  "message": "Layrical, lien HoYoLAB (non officiel)"
+ },
+ "description": {
+  "message": "Lie ton compte HoYoLAB au site Layrical en un clic, à ta demande, et importe ton historique des vœux de Honkai: Star Rail."
+ },
+ "p1": {
+  "message": "1. Connecte-toi sur HoYoLAB dans ce navigateur."
+ },
+ "p2": {
+  "message": "2. Dans Layrical, onglet « Lier HoYoLAB », touche « Lier avec l'extension »."
+ },
+ "p3": {
+  "message": "L'extension ne lit que deux cookies HoYoLAB (ltuid_v2 et ltoken_v2), seulement quand tu touches ce bouton, et les envoie en HTTPS au serveur de Layrical."
+ },
+ "hoyolab": {
+  "message": "Ouvrir HoYoLAB"
+ },
+ "layrical": {
+  "message": "Ouvrir Layrical"
+ }
+}
