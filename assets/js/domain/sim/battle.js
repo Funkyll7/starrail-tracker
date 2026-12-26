@@ -4594,6 +4594,7 @@ function robinUlt(s, a, free = false) {
     a.av = 10000 / PJ(a, "ult.vitesse", nv(a, 90, "Ultra"));
     tribbieFua(s, a); // texte du jeu : ATQ de suivi de Tribbie après l'ultime d'un allié
     mom(s, a);
+    s.say("Robin ultime : Concerto");
   }
 }
 KITS.robin = {
@@ -6294,10 +6295,11 @@ export function phFin(s, a, restants = 0, sansFrappe = false) {
   }
   s.say(`Khaslana : frappe finale (${8 - restants}/8 tours), fin de la transformation`);
 }
-function phCalcinContre(s, a) {
+/** Contre de Calamité : robustesse 5 par ennemi (Stance_All 15 / 3), puis 10 à chacune des 4 frappes uniques (1er élément, 30 / 3) ; AvatarSkillConfig 140809, ShowStanceList [30, 15, 0]. */
+export function phCalcinContre(s, a) {
   const k = 1 + 0.2 * s.g.calcin;
-  s.hit(a, a.atk * PJ(a, "comp-calamite.mult", nv(a, 0.4, "BPSkill")) * k, "phys", AOE(5), { kind: "skill", contre: true }); // robustesse 5 par ennemi (AvatarSkillConfig 140809 ShowStanceList [30,15,0] : Stance_All 15)
-  for (let i = 0; i < 4; i++) s.hit(a, a.atk * PJ(a, "comp-calamite.mult2", nv(a, 0.3, "BPSkill")) * k, "phys", [[s.enc ? s.choice(s.enc.vivants()) || "boss" : cibleAlea(s), 1, 5]], { kind: "skill", attack: false });
+  s.hit(a, a.atk * PJ(a, "comp-calamite.mult", nv(a, 0.4, "BPSkill")) * k, "phys", AOE(5), { kind: "skill", contre: true });
+  for (let i = 0; i < 4; i++) s.hit(a, a.atk * PJ(a, "comp-calamite.mult2", nv(a, 0.3, "BPSkill")) * k, "phys", [[s.enc ? s.choice(s.enc.vivants()) || "boss" : cibleAlea(s), 1, 10]], { kind: "skill", attack: false });
   s.g.calcin = 0;
 }
 /**
@@ -6310,6 +6312,16 @@ export function phBossRompu(s, a) {
   const p = s.enc.vivants().filter((e) => !e.inselectable).sort((x, y) => (RANG_FORCE[y.d.rang] || 2) - (RANG_FORCE[x.d.rang] || 2) || y.max - x.max)[0];
   return p && p.broken ? p : null;
 }
+/**
+ * Auto-combat, Add100_Phainon_00_Common_LowHPCheck : la note de Calamité tombe à 0,01 si un ennemi porte STAT_AITargetKeepActionDelay. Dans l'Ombre
+ * apocalyptique, le contrôleur commun des boss (MCommon_StrongChallengeEX_SuperArmorController_Multi et _MultiNew) pose ce drapeau pendant leur Rupture :
+ * Phaénon frappe alors à l'ATQ normale renforcée au lieu de faire agir le boss. L'Anti-créateur et ses parties (Monster_W4_IronTombCore*_Status)
+ * le portent en permanence.
+ */
+export function phRetientCalamite(s) {
+  if (!s.enc) return false;
+  return s.enc.vivants().some((e) => /IronTombCore/.test(e.d.ia) || (s.enc.mode === "ombre" && e.broken && (RANG_FORCE[e.d.rang] || 2) >= 4));
+}
 function khaslanaTour(s, a) {
   a.toursKh += 1;
   let rompu = null;
@@ -6318,7 +6330,7 @@ function khaslanaTour(s, a) {
   if (a.toursKh >= 8) return phFin(s, a, 0);
   if (a.fleaux >= 4) {
     phCompetence(s, a, () => phFondation(s, a)); // Fondation : Jugement de la mort stellaire
-  } else if (!(rompu = phBossRompu(s, a)) && a.hp >= 0.1 * a.max) {
+  } else if (!(rompu = phBossRompu(s, a)) && !phRetientCalamite(s) && a.hp >= 0.1 * a.max) {
     // IA d'auto-combat du jeu (Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar/Avatar_Phainon_00_ComplexSkillAI) :
     // Fondation (Skill22) +1000 dès 4 Fléaux (Skill22_Energy ≥ 3,5) ; Calamité (Skill21) +100 à 3 ennemis ou plus,
     // à égalité avec l'ATQ renforcée (Skill11) sinon, et quasi exclue sous 10 % de PV. À égalité, l'auto-combat
@@ -14673,8 +14685,9 @@ class Rencontre {
     v.forEach((e, i) => {
       if (e.inselectable) return;
       // STAT_AITargetHigherPriority (Client de Cipher, Appât d'Ashveil, parties du boss) : passe avant toutes les autres notes.
+      // Poubelle vénérable (Monster_W3_Junk_00_AttackListener) et Pandarooporter (MMonster_W5_Limao_00_Status) le portent en permanence.
       // Aussi : membre en résonance de la Sombre générale. STAT_AITargetLowerPriority (passe après tous les autres) : Cauchemar de l'Essaim pendant la Réplication, Avatar du ciel protégé par ses Corbeaux, sbires de « Sous bonne garde ».
-      const pr = (x) => (this.glut && this.glut.glut.jeu ? (x === this.glut ? -1 : x.priorite || 0) : 0) + (x === this.s.g.client || x === this.s.g.appatE || x.karLien ? 1 : 0) - (x.essaim || (x.oe && x.oe.bloc) || x.bonneGarde ? 1 : 0);
+      const pr = (x) => (this.glut && this.glut.glut.jeu ? (x === this.glut ? -1 : x.priorite || 0) : 0) + (x === this.s.g.client || x === this.s.g.appatE || x.karLien || /^(3002050|5012110)/.test(x.d.id) ? 1 : 0) - (x.essaim || (/HuanlongPart_01/.test(x.d.ia) && hlProtege(x)) || (x.oe && x.oe.bloc) || x.bonneGarde ? 1 : 0);
       if (v.some((x) => !x.inselectable && pr(x) > pr(e))) return;
       const rang = RANG_FORCE[e.d.rang] || 2;
       const f = e.max > 0 ? e.hp / e.max : 1;

@@ -613,6 +613,16 @@
    "date": "2026-12-26",
    "mode": "tous",
    "constat": "1.183.0, nouvelle recherche d'équipes, compte du joueur (16 combats par équipe) : Ombre 3022 9 923 points attendus au lieu de 9 735 ; Fiction 2028 98 300 ; Fiction 2029 91 500 ; Arbitrage 12 : I 6 cycles à 94 %, II 4 cycles, III 0 cycle. Combats inchangés."
+  },
+  {
+   "date": "2026-12-26",
+   "mode": "ombre, chaos",
+   "constat": "Contre de Calamité de Phaénon à 10 de robustesse par frappe unique (100 combats) : Ombre 30223 n1 à la main 3 811 pour 3 816 réel ; Ombre 30224 n3 2 606 en auto (1 998 avant) pour 3 511 ; Chaos 1037 stellaire n1 9 cycles (7-13) à la main, n2 jamais gagné, total réel 11 cycles."
+  },
+  {
+   "date": "2026-12-26",
+   "mode": "ombre",
+   "constat": "Phaénon auto sans Calamité sur un boss en Rupture (drapeau STAT_AITargetKeepActionDelay) : Ombre 30224 n3 3 135 (1 083-3 201, 72 % des combats gagnés) pour 3 511 réel ; 30223 n1 3 748 en auto, 3 811 à la main pour 3 816 ; à la main, 30224 n3 reste à 1 153 (41 %)."
   }
  ],
  "runsReelles": [

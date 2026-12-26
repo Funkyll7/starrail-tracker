@@ -16,7 +16,10 @@ for (const [slug, p] of Object.entries(c.personnages)) if (p.gameId) parJeu[Stri
 Object.assign(parJeu, { 8007: "rmc", 8008: "rmc" });
 const N = Number(process.env.N || 200), filtre = process.argv[2];
 const FEVER = { "Délire": "delire", "Euphorie": "euphorie", "Fan de devinettes": "fan" }; // Toccata, Fugato : effets non simulés (saison 2027)
-for (const [cle, r] of Object.entries(c.jeu || {})) {
+// Un étage importé peut porter deux records : le normal et le stellaire (r.stellaire), chacun avec ses équipes.
+const records = Object.entries(c.jeu || {}).flatMap(([cle, r]) => (r.stellaire && r.stellaire.noeuds ? [[cle, r], [cle, { ...r.stellaire, tierce: true, stel: true }]] : [[cle, r]]));
+for (const [cle, r] of records) {
+  if (r.stel) console.log(`${cle} STELLAIRE`);
   if (!r.noeuds || (filtre && !cle.includes(filtre))) continue;
   const [mode, sid0, bas0] = cle.split("|");
   // Record reporté par le jeu : HoYoLAB le range dans la saison en cours, mais ses bénédictions sont celles d'une saison passée (constaté le 2026-12-23 : Ombre 30223, Fiction 20283).

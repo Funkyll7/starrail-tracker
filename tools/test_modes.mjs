@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser, noteMoitie, seJoueALaMain } from "../assets/js/domain/sim/modes.js";
-import { siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phBossRompu, robinAttend } from "../assets/js/domain/sim/battle.js";
+import { siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phCalcinContre, phRetientCalamite, phBossRompu, robinAttend } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
@@ -481,6 +481,19 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   action = "a2";
   enc.blesser(e, 1000);
   verif(Math.abs(e.max - e.hp - 1000) < 1e-3, "Corrosion : l'attaque suivante compte");
+}
+// Contre de Calamité (Phaénon) : 5 de robustesse par ennemi, puis 10 par frappe unique (AvatarSkillConfig 140809).
+{
+  const coups = [];
+  const s = { g: { calcin: 2 }, enc: null, choice: (l) => l[0], rng: () => 0, hit: (u, d, el, cibles, o) => coups.push([cibles, o]) };
+  phCalcinContre(s, { name: "phainon", atk: 1000, st: {}, eid: 0 });
+  verif(coups.length === 5 && coups.slice(1).every(([c]) => c.length === 1 && c[0][2] === 10) && coups[0][0].every((c) => c[2] === 5), "Phaénon : contre de Calamité, robustesse 5 puis 4 × 10");
+}
+// Auto-combat de Phaénon : pas de Calamité sur un boss de l'Ombre en Rupture, ni contre l'Anti-créateur (STAT_AITargetKeepActionDelay).
+{
+  const s = (mode, broken, ia = "", rang = "LittleBoss") => ({ enc: { mode, vivants: () => [{ broken, d: { rang, ia } }] } });
+  verif(phRetientCalamite(s("ombre", true)) && !phRetientCalamite(s("ombre", false)) && !phRetientCalamite(s("chaos", true)) && !phRetientCalamite(s("ombre", true, "", "Minion"))
+    && phRetientCalamite(s("chaos", false, "Monster_W4_IronTombCore_00_AI.json")), "Phaénon auto : Calamité retenue sur un boss de l'Ombre en Rupture");
 }
 // Recherche d'équipes : une victoire sur deux ne vaut pas une victoire sûre (Chaos 1037 stellaire : équipe à 62 % retenue).
 {
