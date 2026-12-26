@@ -22,7 +22,7 @@ export const par = (s) =>
     .filter((x) => x.trim())
     .map((x) => `<p>${esc(x)}</p>`)
     .join("");
-export const img = (src, alt = "", classe = "") => `<img${classe ? ` class="${classe}"` : ""} src="${esc(src)}" alt="${esc(alt)}" decoding="async">`;
+export const img = (src, alt = "", classe = "", tard = false) => `<img${classe ? ` class="${classe}"` : ""} src="${esc(src)}" alt="${esc(alt)}"${tard ? ' loading="lazy"' : ""} decoding="async">`;
 
 const CS = getComputedStyle(document.documentElement);
 export const REB = CS.getPropertyValue("--rebond") || "ease-out";
@@ -432,17 +432,23 @@ document.addEventListener("touchend", (ev) => {
   if (glissement && Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(p.clientY - gx[1])) glissement(dx < 0 ? 1 : -1);
   gx = null;
 });
-/* Retour du téléphone : ferme la feuille, puis remonte d'un écran, au lieu de quitter le site. */
-const garde = () => {
+/* Retour du téléphone : ferme la feuille, puis remonte d'un écran, au lieu de quitter le site.
+   Chrome saute les entrées d'historique ajoutées sans geste : chaque appui en ajoute donc une, jusqu'à trois d'avance. */
+const garde = (max) => {
   try {
-    if ((!A.racine || el("dlg").open) && !history.state?.lay) history.pushState({ lay: 1 }, "");
+    const n = history.state?.lay || 0;
+    if ((!A.racine || el("dlg").open) && n < max) history.pushState({ lay: n + 1 }, "");
   } catch {
     /* rien */
   }
 };
 addEventListener("popstate", () => {
   if (el("dlg").open) ferme();
-  else for (const f of retours) if (f()) break;
-  setTimeout(garde, 260);
+  else if (!retours.some((f) => f())) {
+    if (!A.racine) A.accueil?.();
+    else if (history.state?.lay) return history.back();
+  }
+  A.adresse?.();
+  setTimeout(garde, 260, 1);
 });
-document.addEventListener("click", () => setTimeout(garde, 500));
+document.addEventListener("click", () => setTimeout(garde, 60, 3));

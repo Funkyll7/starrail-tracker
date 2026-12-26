@@ -83,7 +83,7 @@ function teteDe(moitie) {
   const l = (moitie.vagues || []).flat().map((k) => D.ennemis[k]).filter(Boolean);
   return l.sort((a, b) => (RANG[b.rang] || 0) - (RANG[a.rang] || 0) || b.pv - a.pv)[0] || null;
 }
-const imgEnnemi = (e) => (e ? ((D.decors.ennemisHd || []).includes(e.icone) ? `assets/img/ennemis-hd/${e.icone}.webp` : urlMonstre(e.icone)) : null) || "";
+const imgEnnemi = (e) => (e ? urlMonstre(e.icone) : null) || "";
 const parties = () => moitiesDe(V.m, S.saison, S.n, V.d);
 const objectifs = (p = parties()) => (V.d === "stellaire" || S.n.cavaliers ? objectifsEtage(V.m, p) : objectifsDe(V.m, S.n));
 /** Les objectifs dits simplement : « 20 cycles restants sur 30 » devient « Gagner en 10 cycles ou moins ». */

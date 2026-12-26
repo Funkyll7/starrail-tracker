@@ -6,6 +6,8 @@ Usage : python3 tools/images_locales.py <clone de Mar-7th/StarRailRes>
 Les images étaient chargées depuis raw.githubusercontent.com à chaque affichage (PNG jusqu'à
 2048 px) : lent sur mobile. Ici elles sont réduites à la taille utile, servies par le site et
 gardées par le service worker dans un cache qui survit aux mises à jour (sw.js, cache « images »).
+Les images des menus (icon/character, image/character_preview, image/light_cone_preview) et assets/img/ennemis
+sont ensuite remplacées par des versions agrandies : tools/agrandir_images.py. Ne pas les écraser.
 Même arborescence que StarRailRes, extension .webp : assets/img/jeu/<chemin>.webp.
 """
 import os
@@ -17,15 +19,12 @@ DST = os.path.join(os.path.dirname(__file__), "..", "assets", "img", "jeu")
 
 # dossier → (taille max du plus grand côté, qualité)
 REGLES = {
-    "icon/character": (192, 82),
     "icon/avatar": (128, 82),
     "icon/light_cone": (128, 82),
     "icon/relic": (96, 85),
     "icon/element": (64, 90),
     "icon/path": (64, 90),
     "icon/skill": (96, 85),
-    "image/character_preview": (376, 78),
-    "image/light_cone_preview": (348, 78),
     "image/character_portrait": (860, 66),
 }
 

@@ -20,6 +20,7 @@ def reseau(nom):
     if nom not in reseaux:
         n = ncnn.Net()
         n.opt.num_threads = 1
+        n.opt.use_bf16_storage = True  # deux fois plus rapide, même rendu
         f = os.path.join(sys.argv[1], MODELES[nom][0])
         n.load_param(f + ".param")
         n.load_model(f + ".bin")

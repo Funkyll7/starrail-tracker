@@ -684,3 +684,4 @@ html, body { height: 100%; overflow: hidden; }
 .n .gri { align-items:stretch } .n .gri button,.n .ros button { align-self:stretch;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch } .n .gri .no { flex:1 }
 #dlg ::placeholder,.dlg ::placeholder { color:color-mix(in srgb,var(--enc) 66%,var(--pap));opacity:1 }
 @media (max-width:430px) { #dlg .voi button { font-size:13px;padding-inline:4px;gap:3px } }
+#bnd { border:0;border-top:1px solid color-mix(in srgb,var(--or,#e0b983) 35%,transparent) }

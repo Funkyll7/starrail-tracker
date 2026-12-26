@@ -89,7 +89,7 @@ const TRI = {
 const trie = (l, k) => l.sort((a, b) => TRI[k][1](a, b) || TRI.nom[1](a, b));
 const garde = (x) => (!V.voie || x.voie === V.voie) && (!V.q || norm(t(x.nom)).includes(norm(V.q)) || norm(x.nom).includes(norm(V.q)));
 const vus = () => trie(persos().filter((p) => (!V.el || p.element === V.el) && garde(p)), V.tri);
-const vignette = (p) => img(urlPerso(p, "icon") || "", "", `im r${p.rarete === 4 ? 4 : 5}`);
+const vignette = (p) => img(urlPerso(p, "icon") || "", "", `im r${p.rarete === 4 ? 4 : 5}`, true);
 
 const grille = () => {
   const l = vus();

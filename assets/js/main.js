@@ -73,6 +73,7 @@ const ctx = {
   /** `neuf` : on arrive sur la page (sinon on la redessine sur place, défilement gardé). */
   rafraichir(neuf = false) {
     const mode = MODES[ctx.onglet], suivi = ctx.onglet === "mode-ombre" && SUIVI.includes(ctx.sous), avant = A.page;
+    A.racine = ctx.onglet === "accueil"; // aussi quand le site s'ouvre directement sur une page
     A.page = suivi ? "ombre" : mode ? "combats" : PAGE[ctx.onglet] || "combats";
     if (A.page !== "compte") quitterCompte();
     entete();
@@ -94,6 +95,8 @@ const ctx = {
     bande();
   },
 };
+A.adresse = () => ctx.situer(ctx.onglet, ctx.sous);
+A.accueil = () => ctx.aller(A.page === "ombre" ? "mode-ombre" : "accueil");
 
 function lireOnglet() {
   const q = new URLSearchParams(location.search);
