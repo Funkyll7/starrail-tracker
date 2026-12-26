@@ -273,7 +273,7 @@ function legende() {
   if (!r) return "";
   if (Object.keys(r.prevus || {}).length) return "";
   if (r.choisies) return `<p class="legn">${t("Tes équipes, avec leur équipement actuel.")}</p>`;
-  return `<p class="legn">${r.equipes.some((q) => Object.values(q.equipements || {}).some((e) => e.hypo)) ? t("Cadre doré : un meilleur équipement existe dans ton compte.") : t("Garde ton équipement, c'est déjà le meilleur.")}</p>`;
+  return `<p class="legn">${r.equipes.some((q) => Object.values(q.equipements || {}).some((e) => e.hypo)) ? t("Cadre doré : tu as un meilleur équipement pour ce personnage. Touche-le pour voir lequel. Sans cadre : garde le tien.") : t("Garde ton équipement, c'est déjà le meilleur.")}</p>`;
 }
 const res = () => verdict() + aViser() + equipes() + legende();
 

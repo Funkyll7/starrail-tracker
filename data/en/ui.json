@@ -1957,7 +1957,6 @@
  "En auto,": "Auto,",
  "Choisis un portrait pour voir son équipement.": "Pick a portrait to see their gear.",
  "Tes équipes, avec leur équipement actuel.": "Your teams, with their current gear.",
- "Cadre doré : un meilleur équipement existe dans ton compte.": "Gold frame: your account has better gear.",
  "Garde ton équipement, c'est déjà le meilleur.": "Keep your gear, it is already the best.",
  "100 combats avec tes équipes": "100 battles with your teams",
  "Recherche de tes meilleures équipes": "Finding your best teams",
@@ -2394,5 +2393,6 @@
  "Les cycles de toutes tes équipes s'additionnent.": "The cycles of all your teams are added together.",
  "Où tu le rencontres": "Where you meet it",
  "saison actuelle": "current season",
- "Hors des modes": "Outside the modes"
+ "Hors des modes": "Outside the modes",
+ "Cadre doré : tu as un meilleur équipement pour ce personnage. Touche-le pour voir lequel. Sans cadre : garde le tien.": "Gold frame: you own better gear for this character. Tap to see it. No frame: keep what you have."
 }

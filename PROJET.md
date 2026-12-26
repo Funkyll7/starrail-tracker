@@ -2646,7 +2646,7 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 
 - Résultats de recherche gardés dans le navigateur (`srt.recherches`, 8 au plus) : repris après un rechargement seulement si le compte, les réglages et la version du site n'ont pas changé (signature). Bouton « Voir mes équipes » sur l'étage.
 - Fiches d'ennemis : noms, textes du jeu, élément et puissance des coups (`capacitesJoueur`) ; règles et données brutes sous « Détails techniques ». « 0 cycle » gardé (terme connu, demande du joueur), avec un « i » qui explique le cycle.
-- Portraits d'ennemis : huit fournis par le joueur, 35 autres pris dans les textures du jeu (`monstermiddleicon`, sinon `mostericon`). Reste sans image : « Grande main du destin » (5032020, 5032030).
+- Portraits d'ennemis : huit fournis par le joueur, 35 autres pris dans les textures du jeu (`monstermiddleicon`, sinon `mostericon`). « Grande main du destin » fournie par le joueur, ouverte et serrée : main droite = 5032020/21 (`CupL`, première place), main gauche = 5032030/31 (`CupR`, dernière place) ; le côté est déduit de la place à l'écran et des pouces.
 
 - 1.186.0, second garde-fou visuel (8,1/10), corrigé : Voie sous chaque Pionnier et recherche dans « Choisir mes équipes » ; « Fermer » toujours visible sous les longues fiches ; variantes d'ennemis nommées par mode, saison et PV ; milliers en anglais (40,000) ; intervalles des statistiques ; portraits plus hauts sur PC ; la page rechargée revient à l'étage ou au résultat.
 
