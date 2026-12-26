@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser, noteMoitie, seJoueALaMain } from "../assets/js/domain/sim/modes.js";
-import { siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phCalcinContre, phRetientCalamite, phAttendRobin, phBossRompu, robinAttend } from "../assets/js/domain/sim/battle.js";
+import { siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phCalcinContre, phRetientCalamite, phAttendRobin, phBossRompu, phFondation, ennemisCalamite, KITS_SIMULES, robinAttend } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 import { creerEtat, preparer, suivre } from "../assets/js/domain/sim/ia-ennemi.js";
 const R = new URL("..", import.meta.url).pathname;
@@ -134,6 +134,39 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(robinAttend(s, rob) === true, "Robin à la main : attend le dernier allié");
   y.aJoue = true; verif(robinAttend(s, rob) === false, "Robin à la main : ultime une fois que tous ont joué");
   y.aJoue = false; y.parti = true; verif(robinAttend(s, rob) === false, "Robin à la main : allié en Retrait non attendu");
+  // Vidéo du 2026-12-26 : Dimanche n'est pas attendu quand il peut lancer sa compétence (un seul PC suffit si le Béatifié est actif).
+  y.parti = false; y.name = "sunday"; Object.assign(s, { sp: 1, g: { beat: 1 }, peutPC: () => s.sp >= 1 });
+  verif(robinAttend(s, rob) === false, "Robin à la main : Dimanche prêt à lancer sa compétence, pas attendu");
+  s.g.beat = 0; verif(robinAttend(s, rob) === true, "Robin à la main : Dimanche sans PC pour sa compétence, attendu");
+}
+{
+  // Fondation copiée par le Coup de main : même nombre de frappes, aucun Fléau consommé (vidéo du 2026-12-26 : 6 → 2, copie comprise).
+  const s = { g: {}, enc: null, pool: 0, choice: (l) => l[0], coups: 0, hit() { this.coups += 1; return 1; } }, a = { name: "phainon", atk: 1000, eid: 0, fleaux: 6 };
+  phFondation(s, a); const n1 = s.coups;
+  s.cerCopie = true; phFondation(s, a);
+  verif(a.fleaux === 2 && n1 === 17 && s.coups === 34, `Fondation copiée : pleine puissance, sans Fléau (${a.fleaux} Fléaux, ${s.coups} frappes)`);
+}
+{
+  // Ultime de Robin : tous à 0, dans l'ordre où ils allaient jouer (barre d'action de la vidéo : 10, 56, 64).
+  const s = { g: {}, enc: null, allies: [], extra: [], say() {}, has: () => false, get: () => null, apresUlt() {}, vidi() {} };
+  const rob = { name: "robin", batk: 1, energy: 0, ecost: 160, eid: 0 };
+  const al = [["phainon", 64], ["sunday", 10], ["cerydra", 56]].map(([name, av]) => ({ name, av, alive: true, buffs: {} }));
+  s.allies = [al[0], rob, al[1], al[2]];
+  try { KITS_SIMULES.robin.ult(s, rob, true); } catch { /* suite de l'ultime : hors du test */ }
+  verif(al.every((x) => x.av === 0) && [...al].sort((x, y) => y.avRang - x.avRang).map((x) => x.name).join() === "sunday,cerydra,phainon", "Ultime de Robin : ordre d'action conservé");
+}
+{
+  // Calamité : un ennemi non sélectionnable (Chevalier d'argent en charge) n'est pas avancé.
+  const boss = { inselectable: true }, statue = {};
+  verif(ennemisCalamite({ enc: { vivants: () => [boss, statue] } }).join() === [statue].join() && ennemisCalamite({ enc: { vivants: () => [boss, statue] } })[0] === statue, "Calamité : l'ennemi en charge n'agit pas");
+  // Coup fatal annulé (Cocon lunaire) : pas de Râle d'agonie (DGT à 10 %) hors du Guide.
+  const lose = (guide) => {
+    const s = Object.assign(Object.create(Battle.prototype), { g: {}, P: {}, allies: [], extra: [], enc: { guide, vivants: () => [], champ: [] }, nw: null, coupFatal: (x) => { x.hp = 50; }, get: () => null, has: () => false });
+    const a = { name: "x", hp: 100, max: 100, over: 0, buffs: {}, alive: true, st: {} };
+    try { s.lose(a, 500); } catch { /* suite : hors du test */ }
+    return a.over;
+  };
+  verif(lose(false) === 0 && lose(true) > 0, `Râle d'agonie seulement chez le Guide (${lose(false)}, ${lose(true)})`);
 }
 {
   // Arbitrage : 6 cycles écoulés permis → 300 + 6 × 100 = 900 AV.

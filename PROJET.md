@@ -2682,6 +2682,14 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Ivresse de Gallagher : les cibles ivres sont comptées avant les DGT ; une cible achevée soigne aussi (`OnAfterBeingAttacked`, +1 566 PV à toute l'équipe dans la vidéo).
 - DoT : 1 cycle (94 % des combats) pour 1, 0 défaite sur 200 au lieu de 27. Phaénon à la main : 3 cycles pour 2 (45 combats sur 200 font aussi bien), 4 défaites au lieu de 50. Reste un peu lent.
 
+### 1.191.0 (2026-12-26) — Ombre stellaire nœud 3, comparée image par image à la vidéo du joueur
+- Fondation copiée par le Coup de main de Cérydra : pleine puissance, sans Fléau consommé (compteur de la vidéo, 5 fois sur 5). Avant, la copie mangeait les Fléaux restants et frappait moins.
+- Fléaux restants gardés d'une transformation à l'autre (7 max). Le champ correspondant est obscurci dans les fichiers : la preuve est la vidéo.
+- Calamité : seuls les ennemis sélectionnables agissent (`SetActionDelay 0` sur `AllEnemy`).
+- Ultime de Robin : ordre d'action des alliés conservé ; à la main, Dimanche n'est pas attendu s'il peut lancer sa compétence.
+- Râle d'agonie (DGT à 10 %) réservé au Guide : il touchait tout allié sauvé d'un coup fatal.
+- Résultat : 3 467 (3 345-3 535) pour 3 511, sans multiplicateur. Encore refusé : 3022 stellaire nœud 1 (3 778 au mieux pour 3 849).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

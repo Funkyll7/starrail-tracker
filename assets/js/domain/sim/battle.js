@@ -795,7 +795,7 @@ export class Battle {
     if (amt > real && this.nw && a !== this.nw) {
       this.nw.hp -= 5 * (amt - real);
       if (this.nw.hp <= 0) this.nw.hp = 0;
-    } else if (!consume && amt > real) a.over = this.enc && this.enc.guide ? a.over + amt - real : Math.min(a.max * (this.P.OC ?? 0.5), a.over + amt - real); // Guide : « continue de s'accumuler » (ExtraEffectConfig), aucun plancher dans les fichiers
+    } else if (!consume && amt > real && (!this.enc || this.enc.guide)) a.over = this.enc ? a.over + amt - real : Math.min(a.max * (this.P.OC ?? 0.5), a.over + amt - real); // Guide : « continue de s'accumuler » (ExtraEffectConfig), aucun plancher dans les fichiers ; règle propre au Guide (ailleurs, un allié sauvé par le Cocon lunaire garde tous ses DGT)
     if (real > 0 && !a.mem && this.g.matrice > 0) this.pvPerdus = (this.pvPerdus || 0) + real; // E6 de Fu Xuan : PV perdus enregistrés tant que la Matrice est active
     if (real > 0 && !a.mem) lcPerte(this, a, real, consume);
     if (real > 0 && a.name === "nocterna") nocPerte(this, a, consume);
@@ -4276,6 +4276,8 @@ function sundayTalent(s, a) {
   s.g.sunCrN = E(a, 6) ? Math.min(3, (s.g.sunCr > 0 ? s.g.sunCrN || 0 : 0) + 1) : 1;
   s.g.sunCr = PJ(a, "talent.duree", E(a, 6) ? 4 : 3);
 }
+/** Auto-combat (Mul_Sunday_10_CheckBPSkill) : avec un seul PC, compétence seulement si le Béatifié est actif (elle rend son PC) ; sinon attaque normale. */
+const sundayCompetence = (s) => s.peutPC() && (s.sp >= 1.5 || s.g.beat > 0);
 KITS.sunday = {
   make: (s, st) => { const u = unit("sunday", "imag", st, { energy: 65, ecost: 130 }); if (!(st.traces && st.traces[2] === false)) u.energy += 25 * (1 + (u.err || 0)); return u; }, // trace « Exaltation de la purification » (énergie non fixe)
   ult: sundayUlt,
@@ -4283,8 +4285,7 @@ KITS.sunday = {
     sundayUlt(s, a);
     if (s.g.beat > 0) s.g.beat -= 1; // Béatifié : un tour de moins au DÉBUT du tour de Sunday (Skill03_Link_ForCaster, ModifierPhase1End ; texte du jeu)
     const t = sundayTarget(s);
-    // Auto-combat (Mul_Sunday_10_CheckBPSkill) : avec un seul PC, compétence seulement si le Béatifié est actif (elle rend son PC) ; sinon attaque normale.
-    if (!s.peutPC() || (s.sp < 1.5 && !(s.g.beat > 0))) {
+    if (!sundayCompetence(s)) {
       s.say(`Sunday attaque normale (PC ${s.sp})`);
       s.hit(a, a.atk * PJ(a, "atq.mult", nv(a, 1, "Normal")), "imag", [[!s.enc && !s.arms.L.br ? "L" : "boss", 1, 10]], { kind: "basic" });
       s.gagnePC();
@@ -4580,7 +4581,8 @@ export function robinAttend(s, a) {
   if (s.acteur === a && !s.enUlts) return true; // début de son propre tour
   // Robin jouée à la main (réglage de la fiche, décrit par le joueur le 2026-12-25) : l'ultime attend que chaque autre allié ait joué une fois
   // depuis le précédent, puis les ramène tous en avant. Un allié absent (Retrait) ou à terre n'est pas attendu.
-  if (a.main) return s.allies.some((x) => x !== a && !x.mem && x.alive && !x.parti && !x.aJoue);
+  // Vidéo du 2026-12-26 : Dimanche n'est pas attendu non plus s'il peut lancer sa compétence ; ramené en tête, il fait rejouer un allié juste après.
+  if (a.main) return s.allies.some((x) => x !== a && !x.mem && x.alive && !x.parti && !x.aJoue && !(x.name === "sunday" && sundayCompetence(s)));
   for (const x of [...s.allies, ...(s.extra || [])]) if (x !== a && x.alive && !x.parti && x.av < a.av) return false;
   return true;
 }
@@ -4597,7 +4599,8 @@ function robinUlt(s, a, free = false) {
       a.e2Vit = true;
       for (const x of s.allies) if (x !== a) changerVit(x, 0.16 * x.vitBase);
     }
-    for (const x of s.allies) if (x !== a) x.av = 0;
+    // Tous à 0, dans l'ordre où ils allaient jouer (barre d'action de la vidéo du 2026-12-26 : 10, 56, 64 → Dimanche, Cérydra, Phaénon).
+    for (const x of s.allies.filter((y) => y !== a).sort((y, z) => z.av - y.av)) { x.av = 0; x.avRang = s.avRang = (s.avRang || 0) + 1; }
     a.av = 10000 / PJ(a, "ult.vitesse", nv(a, 90, "Ultra"));
     tribbieFua(s, a); // texte du jeu : ATQ de suivi de Tribbie après l'ultime d'un allié
     mom(s, a);
@@ -6192,10 +6195,13 @@ function phCompetence(s, a, jouer) {
   ce.charge -= cyBeni(s, "cerydra") ? 5 : 6;
   s.g.noblesse = ce.charge >= 6;
 }
-function phFondation(s, a) {
-  const n = Math.min(4, a.fleaux); // copie : Fléaux restants (Skill22_Energy), éventuellement aucun
+export function phFondation(s, a) {
+  // Copie (Coup de main de Cérydra) : à pleine puissance, sans consommer de Fléaux (compteur à l'écran, vidéo du 2026-12-26 : 6 → 2, puis 2 après la
+  // copie ; 5 fois sur 5).
+  const copie = !!s.cerCopie;
+  const n = copie ? 4 : Math.min(4, a.fleaux);
   if (n <= 0) return;
-  a.fleaux -= n;
+  if (!copie) a.fleaux -= n;
   const p0 = s.pool;
   let tot = 0;
   const alea = () => (s.enc ? s.choice(s.enc.vivants()) || "boss" : s.choice(["boss", "L", "R"])); // cible aléatoire parmi tous les ennemis
@@ -6204,7 +6210,7 @@ function phFondation(s, a) {
   // E6 (Skill22_Rank06Listener, OnAfterAttack) : DGT réels de 36 % de toute l'attaque, sur l'ennemi en vie qui a le plus de PV.
   if (E(a, 6) && s.enc) { const e = s.enc.vivants().sort((x, y) => y.hp - x.hp)[0]; if (e) s.enc.degats(e, PJ(a, "e6.valeur", 0.36) * tot); }
   else if (E(a, 6)) s.pool -= 0.36 * (p0 - s.pool);
-  if (n === 4 && E(a, 2)) a.toursKh -= 1; // E2 : 1 tour supplémentaire
+  if (n === 4 && !copie && E(a, 2)) a.toursKh -= 1; // E2 : 1 tour supplémentaire
 }
 /** Part de la VIT de base héritée par les tours supplémentaires : 60 % ; E1 : 66 % + 1,5 % par ennemi éliminé par l'équipe (84 % max). */
 const phRatio = (a) => (E(a, 1) ? Math.min(0.84, 0.66 + 0.015 * (a.phMorts || 0)) : PJ(a, "ult.vitesse", nv(a, 0.6, "Ultra")));
@@ -6234,7 +6240,8 @@ function phUlt(s, a, free = false) {
     for (const k of Object.keys(hote.buffs)) if (hote.buffs[k] > 0) hote.buffs[k] += 1;
     if (s.g.sun_t === hote.name) for (const k of ["sun", "sac", "hym", "sunIgn", "sunCr"]) if (s.g[k] > 0) s.g[k] += 1;
   }
-  a.fleaux = Math.min(7, 4 + (a.fleauxAvant || 0)); // Fléaux de la technique conservés (7 max)
+  // Fléaux de la technique et de la transformation précédente conservés (7 max ; vidéo du 2026-12-26 : 1 → 5, 3 → 7).
+  a.fleaux = Math.min(7, 4 + (a.fleaux || 0) + (a.fleauxAvant || 0));
   a.fleauxAvant = 0;
   a.toursKh = 0;
   a.atkKh = PJ(a, "khaslana-talent.atq", nv(a, 0.8, "Talent")) * a.batk;
@@ -6311,6 +6318,8 @@ export function phFin(s, a, restants = 0, sansFrappe = false) {
   }
   s.say(`Khaslana : frappe finale (${8 - restants}/8 tours), fin de la transformation`);
 }
+/** Ennemis que la Calamité fait agir : ceux qui sont sélectionnables. */
+export const ennemisCalamite = (s) => s.enc.vivants().filter((e) => !e.inselectable);
 /** Contre de Calamité, attaque de suivi considérée comme une compétence (Skill21_Insert : OriginalAttackType Insert, RegardAttackType BPSkill) : robustesse 5 par ennemi (Stance_All 15 / 3), puis 10 à chacune des 4 frappes uniques (1er élément, 30 / 3) ; AvatarSkillConfig 140809, ShowStanceList [30, 15, 0]. */
 export function phCalcinContre(s, a) {
   const k = 1 + 0.2 * s.g.calcin;
@@ -6366,7 +6375,9 @@ function khaslanaTour(s, a) {
       if (T(ce, 3)) s.gain(ce, PJ(ce, "talent.energie", 5));
     }
     if (s.enc) {
-      const ennemis = s.enc.vivants();
+      // Skill21 : SetActionDelay 0 sur AllEnemy, donc sans les ennemis non sélectionnables. Vidéo du 2026-12-26 : le Chevalier d'argent, en charge
+      // (Force de l'honneur), n'est pas avancé ; seules ses statues agissent.
+      const ennemis = ennemisCalamite(s);
       a.fleaux = Math.min(7, a.fleaux + ennemis.length);
       s.g.calcin = 1 + (E(a, 4) ? 4 : 0);
       const CAP = s.enc.cfg.capacites || {};

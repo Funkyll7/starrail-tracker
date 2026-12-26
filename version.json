@@ -1,11 +1,25 @@
 {
-  "version": "1.190.0",
+  "version": "1.191.0",
   "date": "2026-12-26",
   "notes": [
-    "Corrigé grâce à vos vidéos : quand l'attaque renforcée de Gallagher achève un ennemi ivre, toute l'équipe est bien soignée.",
-    "Corrigé : certains boss jouaient deux actions au lieu d'une à leur premier tour ou en changeant de phase (Projection de la mort : le coup fatal laisse maintenant un tour pour réagir)."
+    "Corrigé grâce à votre vidéo de l'Ombre apocalyptique : votre record de 3 511 avec Phaénon est maintenant atteint par le simulateur (3 345 à 3 535 selon le combat).",
+    "Phaénon : la Fondation rejouée par Cérydra frappe à pleine puissance sans rien consommer, et les Fléaux restants sont gardés pour la transformation suivante.",
+    "Phaénon : la Calamité ne fait plus agir un boss en charge qu'on ne peut pas cibler.",
+    "Robin : son ultime garde l'ordre d'action des alliés. Jouée à la main, elle n'attend plus Dimanche quand il peut lancer sa compétence.",
+    "Un allié sauvé d'un coup fatal ne perd plus 90 % de ses dégâts pour le reste du combat."
   ],
   "historique": [
+    {
+      "version": "1.191.0",
+      "date": "2026-12-26",
+      "notes": [
+        "Corrigé grâce à votre vidéo de l'Ombre apocalyptique : votre record de 3 511 avec Phaénon est maintenant atteint par le simulateur (3 345 à 3 535 selon le combat).",
+        "Phaénon : la Fondation rejouée par Cérydra frappe à pleine puissance sans rien consommer, et les Fléaux restants sont gardés pour la transformation suivante.",
+        "Phaénon : la Calamité ne fait plus agir un boss en charge qu'on ne peut pas cibler.",
+        "Robin : son ultime garde l'ordre d'action des alliés. Jouée à la main, elle n'attend plus Dimanche quand il peut lancer sa compétence.",
+        "Un allié sauvé d'un coup fatal ne perd plus 90 % de ses dégâts pour le reste du combat."
+      ]
+    },
     {
       "version": "1.190.0",
       "date": "2026-12-26",
