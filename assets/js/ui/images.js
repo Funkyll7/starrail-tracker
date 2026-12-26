@@ -123,17 +123,8 @@ export const imgSet = (nomOuId, cls = "img-set") => {
   return id ? img(url(`icon/relic/${id}.png`), cls) : null;
 };
 
-/** Portrait d'ennemi (style « fiche d'ennemi » du jeu) ; null si aucune source configurée. */
-/**
- * Ennemis sans portrait extrait du jeu : illustration officielle hébergée par le wiki Honkai: Star Rail FR (Fandom),
- * affichée depuis son adresse (pas de copie dans le site). Asat Pramad = le Roi de l'Arbitrage (Échec et mat).
- */
-const MONSTRES_WIKI = {
-  Monster_8015030: "https://static.wikia.nocookie.net/honkai-star-rail-fr/images/d/d6/Asat_Pramad%2C_Seigneur_du_Samvartashth%C3%A2yi_splash_art.png/revision/latest?cb=20260715084112&path-prefix=fr",
-  // Yabuli, sang de la déchéance divine (wiki Fandom EN, image fournie par le joueur).
-  Monster_5034010: "https://static.wikia.nocookie.net/houkai-star-rail/images/5/52/Enemy_Blood_of_the_Fallen_God_Yabuli.png/revision/latest?cb=20260928132122",
-};
-export const urlMonstre = (icone) => (icone && MONSTRES_WIKI[icone]) || (T && T.monstres && icone ? T.monstres.modele.replace("{icone}", icone) : null);
+/** Portrait d'un ennemi : copie locale (assets/img/ennemis), du jeu ou fournie par le joueur ; null si aucune source configurée. */
+export const urlMonstre = (icone) => (T && T.monstres && icone ? T.monstres.modele.replace("{icone}", icone) : null);
 export const imgElement = (el, cls = "img-icone") => (T ? img(url(T.elements[ELEM_JEU[el] || norm(el)]), cls) : null);
 export const imgVoie = (voie, cls = "img-icone") => (T ? img(url(T.voies[VOIE_JEU[norm(voie)] || voie] || T.voies[norm(voie)]), cls) : null);
 
