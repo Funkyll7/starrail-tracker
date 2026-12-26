@@ -194,7 +194,7 @@ html, body { height: 100%; overflow: hidden; }
 .lay.pc .en.tr { gap:10px }
 .lay.pc .en.tr article { grid-template-columns:110px 1fr }
 .lay.pc .en.tr article>img { height:110px }
-.lay.pc .per img { height:92px }
+.lay.pc .per img { height:124px }
 .lay.pc .ste .per img { height:72px }
 .lay.pc .ste .duo>div { gap:8px }
 .lay.pc #pied { display:none }
@@ -695,3 +695,9 @@ html, body { height: 100%; overflow: hidden; }
 #dlg .n .cpt .inf1 { display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:15px;color:#4d586b } #dlg .n .cpt .inf1 span { display:inline-flex;align-items:center;gap:5px } #dlg .n .cpt .inf1 img { width:22px;height:22px;background:#0b111b;border-radius:50% }
 .n .vei { position:relative } .n .vei>.ver { padding-right:44px } .n .vei>.ici { position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center;background:none;margin:0;padding:0 }
 .n .ici i { width:22px;height:22px;border-radius:50%;border:2px solid #16233a;color:#16233a;font:700 14px/18px Figtree,system-ui,sans-serif;text-align:center }
+/* Bouton du bas toujours visible sous une longue fiche */
+#dlg .feuille+.n { position:sticky;bottom:-16px;z-index:2;background:var(--pap);padding-bottom:16px }
+#dlg #roq { margin-top:14px }
+#dlg select.plq { width:100%;margin:2px 0 6px;text-overflow:ellipsis }
+.n .ros button > span small { display:block;font-size:12px;font-weight:500 }
+@media (max-width:375px) { .n .gri button { font-size:12px } .n .gri .no { padding-inline:2px } }

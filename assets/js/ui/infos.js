@@ -2,7 +2,7 @@
  * infos.js — Infos du jeu : ennemis, personnages, cônes, reliques, règles, donjons. Une grille d'images et une recherche ;
  * toucher une image ouvre sa fiche dans la feuille. Données lues dans les fichiers du jeu ; « Simulation » dit ce que le site en fait.
  */
-import { t, dictionnaire } from "../core/langue.js";
+import { t, dictionnaire, EN } from "../core/langue.js";
 import { h } from "../core/dom.js";
 import { charger, compter, elemSite, ELEM_JEU, VOIES, RANGS, effetsCone, effetsSet, nomPerso } from "./base.js";
 import { genre, ELEMENTS, libelleMineure } from "./commun.js";
@@ -122,6 +122,12 @@ export function capacitesJoueur(f) {
   return l;
 }
 const capacites = (f) => { const l = capacitesJoueur(f); return l.length ? `<h4>${t("Capacités")}</h4>${l.map((c) => `<section class="cpt"><h4>${te(c.nom)}</h4>${c.el || c.atq ? `<div class="inf1">${c.el ? `<span>${img(urlElement(elemSite(c.el)))}${te(ELEMENTS[elemSite(c.el)].nom)}</span>` : ""}${c.atq ? `<span>${pct(c.atq)} ${t("de son ATQ")}</span>` : ""}</div>` : ""}${par(c.texte)}</section>`).join("")}` : ""; };
+/** Où l'on rencontre une variante, avec ses PV : « Ombre apocalyptique, saison actuelle : 1 374 858 PV ». */
+function ou(y) {
+  const [m, n = ""] = y.groupe.split(" — "), s = y.stats.slice().sort((a, b) => b.niveau - a.niveau)[0];
+  const lieu = /mondes/.test(m) ? t("Hors des modes") : [t(m === "Apocalypse" ? "Ombre apocalyptique" : m), /^saison actuelle/.test(n) ? t("saison actuelle") : n && t(n)].filter(Boolean).join(", ");
+  return esc(`${lieu}${EN ? ":" : " :"} ${t(`${nb(s.pv)} PV`)}`);
+}
 function fiche(garde = false) {
   const x = J[V.s].find((y) => String(y.id) === String(V.fiche));
   if (!x) return;
@@ -144,7 +150,7 @@ function fiche(garde = false) {
   }
   // Ennemi : statistiques au plus haut niveau rencontré, puis ses capacités.
   const v = x.variantes.find((y) => y.id === x.id) || x.variantes[0], s = v.stats.slice().sort((a, b) => b.niveau - a.niveau)[0], res = Object.entries(s.res || {}).filter(([, r]) => r);
-  const haut = `${tete(x, `<p>${te(RANGS[s.rang] || "")}, ${t(`niveau ${s.niveau}`)}</p><p class="fai">${s.faiblesses.map((f) => img(urlElement(elemSite(f)), t(ELEMENTS[elemSite(f)]?.nom || f))).join("")}</p>`)}<div class="sts">${[["PV", nb(s.pv)], ["ATQ", nb(s.atq)], ["DÉF", nb(s.def)], ["VIT", nb(s.vit)], ["Robustesse", nb(s.robustesse)], ["RÉS effets", pct(Math.round(s.resEffets * 100))]].map(([a, b]) => `<div><span>${t(a)}</span><b>${b}</b></div>`).join("")}</div>${res.length ? `<p class="rsi">${t("Résistances")} ${res.map(([f, r]) => `<span>${img(urlElement(elemSite(f)))}${pct(Math.round(r * 100))}</span>`).join("")}</p>` : ""}${x.variantes.length > 1 ? `<p>${t("Variantes")}</p><div class="chs">${x.variantes.map((y, i) => `<button data-iw="${y.id}" aria-pressed="${y.id === v.id}">${i + 1}</button>`).join("")}</div>` : ""}`;
+  const haut = `${tete(x, `<p>${te(RANGS[s.rang] || "")}, ${t(`niveau ${s.niveau}`)}</p><p class="fai">${s.faiblesses.map((f) => img(urlElement(elemSite(f)), t(ELEMENTS[elemSite(f)]?.nom || f))).join("")}</p>`)}<div class="sts">${[["PV", nb(s.pv)], ["ATQ", nb(s.atq)], ["DÉF", nb(s.def)], ["VIT", nb(s.vit)], ["Robustesse", nb(s.robustesse)], ["RÉS effets", pct(Math.round(s.resEffets * 100))]].map(([a, b]) => `<div><span>${t(a)}</span><b>${b}</b></div>`).join("")}</div>${res.length ? `<p class="rsi">${t("Résistances")} ${res.map(([f, r]) => `<span>${img(urlElement(elemSite(f)))}${pct(Math.round(r * 100))}</span>`).join("")}</p>` : ""}${x.variantes.length > 1 ? `<p>${t("Où tu le rencontres")}</p><select class="plq" id="ifv" aria-label="${t("Variantes")}">${x.variantes.map((y) => `<option value="${y.id}"${y.id === v.id ? " selected" : ""}>${ou(y)}</option>`).join("")}</select>` : ""}`;
   revue(haut, chargerFicheEnnemi(v.id), `ennemi:${v.id}:`, garde, capacites);
 }
 function regle(gr) {
@@ -172,7 +178,6 @@ surClic((b, d) => {
   else if (d.if) { V.fiche = d.if; V.o = "kit"; V.sup = 1; fiche(); }
   else if (d.io) { V.o = d.io; fiche(true); }
   else if (d.iu) { V.sup = Number(d.iu); fiche(true); }
-  else if (d.iw) { const x = J.ennemis.find((y) => y.variantes.some((z) => z.id === d.iw)); x.id = V.fiche = d.iw; fiche(true); }
   else if (d.iy || d.iv) { if (d.iy) V.type = V.type === d.iy ? "" : d.iy; else V.voie = V.voie === d.iv ? "" : d.iv; rendre(true); }
   else if (d.it) { V.don = d.it; rendre(true); }
   else if (d.ir) regle(d.ir);
@@ -181,5 +186,11 @@ surClic((b, d) => {
   else if (d.ix) { ctx.compte.signaler(d.ix, false); croix(); }
   else return false;
   return true;
+});
+document.addEventListener("change", (e) => {
+  if (e.target.id !== "ifv") return;
+  const id = e.target.value;
+  J.ennemis.find((y) => y.variantes.some((z) => z.id === id)).id = V.fiche = id;
+  fiche(true);
 });
 document.addEventListener("input", (e) => { if (e.target.id === "ifq") { V.q = e.target.value; liste(); } });

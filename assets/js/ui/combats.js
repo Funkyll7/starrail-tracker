@@ -450,7 +450,7 @@ function barres(x) {
     const v = joues.map((c) => c.total), min = Math.min(...v), max = Math.max(...v), pas = pasLisible(max - min, pts && max >= 1e4 ? 5 : 7, !pts);
     for (let a = Math.floor(min / pas) * pas; a <= max; a += pas) {
       const q = joues.filter((c) => c.total >= a && c.total < a + pas);
-      l.push({ nom: pts ? `${nb(a)}<small>${t("à")} ${nb(a + pas - 1)}</small>` : pas === 1 ? nb(a) : `${nb(a)}-${nb(a + pas - 1)}`, n: q.length, ok: q.filter(plein).length });
+      l.push({ nom: pts ? `${nb(a)}<small>– ${nb(a + pas - 1)}</small>` : pas === 1 ? nb(a) : `${nb(a)}-${nb(a + pas - 1)}`, n: q.length, ok: q.filter(plein).length });
     }
   }
   if (perdus) l.push({ nom: t("perdu"), n: perdus, ok: 0, perdu: 1 });
@@ -524,18 +524,25 @@ function composer(garde) {
   const y = el("dlg").querySelector(".ros") ? el("dlg").querySelector(".ros").scrollTop : 0;
   const persos = ctx.compte.listePersos().filter((p) => niveauSim(p));
   ouvre(`<h3>${t("Choisir mes équipes")}</h3><div class="cpo">${c.map((e, k) => `<div><b>${l.length > 1 ? t(`Équipe ${k + 1}`) : t("Ton équipe")}</b>${e.map((id, j) => { const m = id && membre(id); return `<button data-pl="${k},${j}" aria-pressed="${!!V.place && V.place[0] === k && V.place[1] === j}" aria-label="${m ? `${t("Retirer")} ${esc(m.nom)}` : t("Place libre")}">${m ? img(m.src) : "+"}</button>`; }).join("")}</div>`).join("")}</div>
-${plein ? "" : `<div class="ros">${persos.map((p) => { const m = membre(p.id); return `<button data-ch="${esc(p.id)}" ${pris.has(p.id) ? "disabled" : ""}>${img(m.src)}<span>${esc(m.nom)}</span></button>`; }).join("")}</div>`}
+${plein ? "" : `<input class="plq" id="roq" type="search" value="${esc(V.rq || "")}" placeholder="${t("Nom du personnage")}" aria-label="${t("Nom du personnage")}"><div class="ros">${persos.map((p) => { const m = membre(p.id); return `<button data-ch="${esc(p.id)}" ${pris.has(p.id) ? "disabled" : ""}>${img(m.src)}<span>${esc(m.nom)}${Number(m.gid) >= 8000 && Number(m.gid) < 9000 && p.voie ? `<small>${t(p.voie)}</small>` : ""}</span></button>`; }).join("")}</div>`}
 <div class="cpb">${R && !plein ? `<button class="lien" data-rj>${t("Reprendre mes équipes en jeu")}</button>` : ""}${trouve() && !plein ? `<button class="lien" data-rt>${t("Reprendre les équipes trouvées")}</button>` : ""}${pris.size ? `<button class="lien" data-vi>${t("Tout enlever")}</button>` : ""}</div>
 ${plein ? `<button class="go" data-te>${t("Jouer 100 combats")}</button>` : ""}`, { garde, annule: true });
   const r = el("dlg").querySelector(".ros");
-  if (r) r.scrollTop = y;
+  if (r) { filtrerRoster(); r.scrollTop = y; }
 }
+/** Ne garde visibles que les personnages dont le nom contient la recherche. */
+const plat = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function filtrerRoster() {
+  const q = plat(V.rq || "");
+  for (const b of el("dlg").querySelectorAll(".ros button")) b.hidden = !plat(b.textContent).includes(q);
+}
+document.addEventListener("input", (ev) => { if (ev.target.id === "roq") { V.rq = ev.target.value; filtrerRoster(); } });
 /** Étoiles obtenues en jeu, corrigées à la main (mémoires permanentes, ou import absent). */
 function corriger(garde) {
   const s = S.saison, l = S.n.cavaliers || [S.n], arb = V.m === "arbitrage", sup = !arb && superieure(V.m, s, S.n);
   ouvre(`<h3>${t("Mes étoiles en jeu")}</h3>${l.map((n) => { const x = etoiles(V.m, s, n) || { n: 0, extra: 0 }; return `<h4>${esc(nomEtage(V.m, s, n))}</h4><div class="ong">${[0, 1, 2, 3].map((k) => `<button data-et="${esc(n.id)},${k}" aria-pressed="${x.n === k}">${k} ★</button>`).join("")}</div>${sup ? `<button class="lien" data-ex4="${esc(n.id)}">${x.extra ? t("Retirer l'étoile stellaire") : t("J'ai aussi l'étoile stellaire")}</button>` : ""}`; }).join("")}<p>${t("L'import HoYoLAB les remplit tout seul, sauf pour Xianzhou et Belobog.")}</p>`, { garde, apres: () => vue(true) });
 }
-const F = { cyc: expliqueCycle, sta: () => stats(), cal: calcul, bon: bonus, reg: () => reglages(), com: () => { V.place = null; composer(); }, don: ennemis, sai: saisons, sce: scenario, cor: () => corriger() };
+const F = { cyc: expliqueCycle, sta: () => stats(), cal: calcul, bon: bonus, reg: () => reglages(), com: () => { V.place = null; V.rq = ""; composer(); }, don: ennemis, sai: saisons, sce: scenario, cor: () => corriger() };
 
 /* ---------------------------------- clics ---------------------------------- */
 
@@ -604,7 +611,7 @@ surClic((b, d) => {
   else if (d.sa) { V.saisons[V.m] = +d.sa; V.n = null; placer(); ferme(); vue(); }
   else if ("su" in d) { ferme(); ctx.aller("mode-ombre", { sous: "runs" }); }
   else if (d.pl) { const [k, j] = d.pl.split(",").map(Number), c = composition(); c[k][j] = null; V.place = [k, j]; composer(true); }
-  else if (d.ch !== undefined && A.page === "combats") { const c = composition(); if (V.place) { c[V.place[0]][V.place[1]] = d.ch; V.place = null; } composer(true); }
+  else if (d.ch !== undefined && A.page === "combats") { const c = composition(); if (V.place) { c[V.place[0]][V.place[1]] = d.ch; V.place = null; V.rq = ""; } composer(true); }
   else if ("rj" in d) { record().eq.forEach((e, k) => { composition()[k] = [0, 1, 2, 3].map((j) => { const p = e.ids[j] && persoJeu(e.ids[j]); return p ? p.id : null; }); }); V.place = null; composer(true); }
   else if ("rt" in d) { trouve().equipes.forEach((e, k) => { composition()[k] = [0, 1, 2, 3].map((j) => e.membres[j] || null); }); V.place = null; composer(true); }
   else if ("vi" in d) { composition().forEach((e) => e.fill(null)); V.place = null; composer(true); }
@@ -665,11 +672,22 @@ export async function rendreCombats(c, mode, doux = false) {
     if (!el("ec").innerHTML) peindre({ html: `<div class="att" role="status">${t("Chargement…")}</div>` });
     try { await donnees(); } catch (e) { peindre({ html: `<div class="inv"><p>${t("Impossible de charger les données. Vérifie ta connexion.")}</p></div>` }); return; }
     if (A.page !== "combats") return;
+    if (mode) reprendrePlace(mode);
   }
   if (!mode) V.e = "home";
   else if (V.m !== mode || V.e === "home") { V.m = mode; V.e = "avant"; V.d = "normal"; }
   placer();
+  if (V.e === "res" && !trouve()) V.e = "etage";
   vue(doux);
+}
+/* Page rechargée : on retrouve l'étage et l'écran où l'on était (même onglet du navigateur). */
+const PLACE = "srt.place";
+window.addEventListener("pagehide", () => { try { const { m, n, d, e, mem, saisons } = V; sessionStorage.setItem(PLACE, JSON.stringify({ m, n, d, e, mem, saisons })); } catch { /* rien */ } });
+function reprendrePlace(mode) {
+  try {
+    const x = JSON.parse(sessionStorage.getItem(PLACE) || "null");
+    if (x && x.m === mode && x.e !== "home") Object.assign(V, x, { e: x.e === "rech" ? "etage" : x.e });
+  } catch { /* rien */ }
 }
 /** Compte ou réglages changés pendant l'affichage. */
 export const rafraichirCombats = () => { if (D && ctx && A.page === "combats") vue(true); };

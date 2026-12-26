@@ -2391,5 +2391,8 @@
  "Plus un personnage a de VIT, plus il joue souvent pendant un cycle.": "The more SPD a character has, the more often they act within a cycle.",
  "Que veut dire « 0 cycle » ?": "What does \"0 cycles\" mean?",
  "Le combat est gagné avant la fin du premier cycle, donc le jeu n'en compte aucun. C'est le meilleur résultat possible.": "The battle is won before the first cycle ends, so the game counts none. It is the best possible result.",
- "Les cycles de toutes tes équipes s'additionnent.": "The cycles of all your teams are added together."
+ "Les cycles de toutes tes équipes s'additionnent.": "The cycles of all your teams are added together.",
+ "Où tu le rencontres": "Where you meet it",
+ "saison actuelle": "current season",
+ "Hors des modes": "Outside the modes"
 }

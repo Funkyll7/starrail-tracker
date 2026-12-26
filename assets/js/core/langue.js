@@ -69,7 +69,7 @@ function exact(k) {
   const direct = phrases.get(k) ?? jeu.get(empreinte(k));
   if (direct !== undefined || !/\d/.test(k)) return direct;
   const v = [];
-  const m = jeu.get(empreinte(k.replace(/\d+(?:[.,]\d+)?/g, (x) => { v.push(x.replace(",", ".")); return "#"; }).replace(/ %/g, "%")));
+  const m = jeu.get(empreinte(k.replace(/\d+(?:[.,]\d+)?/g, (x) => { v.push(/,\d{3}$/.test(x) && x[0] !== "0" ? x : x.replace(",", ".")); return "#"; }).replace(/ %/g, "%")));
   return m === undefined ? undefined : m.replace(/\{(\d+)\}/g, (_, n) => v[n] ?? "");
 }
 /** Nombres à l'anglaise : « 12,5 % » → « 12.5% », « 3 802 » → « 3,802 ». */

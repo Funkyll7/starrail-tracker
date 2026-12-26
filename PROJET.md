@@ -2648,6 +2648,8 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Fiches d'ennemis : noms, textes du jeu, élément et puissance des coups (`capacitesJoueur`) ; règles et données brutes sous « Détails techniques ». « 0 cycle » gardé (terme connu, demande du joueur), avec un « i » qui explique le cycle.
 - Portraits d'ennemis : huit fournis par le joueur, 35 autres pris dans les textures du jeu (`monstermiddleicon`, sinon `mostericon`). Reste sans image : « Grande main du destin » (5032020, 5032030).
 
+- 1.186.0, second garde-fou visuel (8,1/10), corrigé : Voie sous chaque Pionnier et recherche dans « Choisir mes équipes » ; « Fermer » toujours visible sous les longues fiches ; variantes d'ennemis nommées par mode, saison et PV ; milliers en anglais (40,000) ; intervalles des statistiques ; portraits plus hauts sur PC ; la page rechargée revient à l'étage ou au résultat.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
