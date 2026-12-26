@@ -2361,5 +2361,14 @@
  "Rien à changer ici : même résultat avec ton équipement actuel.": "Nothing to change here: same result with your current gear.",
  "avec ce build,": "with this build,",
  "avec ton équipement actuel.": "with your current gear.",
- "de victoires avec ce build,": "wins with this build,"
+ "de victoires avec ce build,": "wins with this build,",
+ "de victoires": "wins",
+ "À la main :": "Manual:",
+ "Tu n'as pas encore cet équipement. Le combat est simulé comme si ce personnage portait les reliques conseillées par un guide de joueurs.": "You don't have this gear yet. The battle is simulated as if this character wore the relics recommended by a player guide.",
+ "Le combat est simulé avec le build que tu as choisi sur la fiche de ce personnage, pas avec ce qu'il porte.": "The battle is simulated with the build you picked on this character's profile, not with what they wear.",
+ "Son niveau, ses eidolons et ses traces restent les tiens.": "Level, Eidolons and Traces stay yours.",
+ "Voir quoi viser": "See what to aim for",
+ "Ce personnage donne ce résultat si tu le joues toi-même au bon moment. Le reste du combat est en auto.": "This character gives this result if you play them yourself at the right moment. The rest of the battle is on auto.",
+ "Le combat est joué par l'auto-combat du jeu : tu n'as rien à faire.": "The battle is played by the game's auto-battle: you have nothing to do.",
+ "Les deux façons sont simulées 100 fois. À la main n'est proposé que si le résultat est vraiment meilleur.": "Both ways are simulated 100 times. Manual is only suggested when the result is clearly better."
 }

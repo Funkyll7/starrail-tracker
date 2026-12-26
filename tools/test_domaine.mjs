@@ -444,3 +444,12 @@ ok("« Guide si meilleur » : le guide ne remplace que l'équipement nettement m
   assert.equal(l.a.buildUtilise, "guide"); assert.equal(l.b, bon);
   assert.equal(guideUtile({ id: "inconnu", nom: "Sans guide", stats: { hp: 1 } }), null);
 });
+
+const { meilleureFacon } = await import("../assets/js/domain/sim/modes.js");
+ok("auto ou à la main : le meilleur est choisi, l'auto reste sans gain net", () => {
+  const b = (etoilesMax, gagnes, med) => ({ etoilesMax, gagnes, med });
+  assert.equal(meilleureFacon({ "": b(0.5, 1, 8), robin: b(0.8, 1, 7), phainon: b(0.51, 1, 9), "phainon,robin": b(0.79, 1, 7) }, "chaos"), "robin");
+  assert.equal(meilleureFacon({ "": b(1, 1, 3), robin: b(0.98, 1, 3) }, "chaos"), "");
+  assert.equal(meilleureFacon({ "": b(0, 1, 3000), robin: b(0, 1, 3200) }, "ombre"), "robin");
+  assert.equal(meilleureFacon({ "": b(0, 1, 3000), robin: b(0, 1, 2900) }, "ombre"), "");
+});

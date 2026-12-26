@@ -845,11 +845,11 @@ export function finirMode(args, equipesTrouvees, choix = []) {
 const KITS_MAIN = new Set(["phainon", "robin"]);
 export const seJoueALaMain = (p, id) => !!p && KITS_MAIN.has(p.kit || id);
 
-/** Rejoue une équipe retenue. `main` : Phaénon et Robin joués à la main au lieu de l'auto-combat (essai séparé). */
+/** Rejoue une équipe retenue. `main` : true (Phaénon et Robin joués à la main au lieu de l'auto-combat) ou la liste de ceux qui le sont. */
 export function rejouerNoeud(args, { k, equipe, deb = 0, n = 10, main = false }) {
   const p = moitiesDe(args.mode, args.saison, args.niv, args.difficulte)[k];
   const persos = { ...args.personnages };
-  for (const id of equipe.membres) if (seJoueALaMain(persos[id], id)) persos[id] = { ...persos[id], modeMain: main };
+  for (const id of equipe.membres) if (seJoueALaMain(persos[id], id)) persos[id] = { ...persos[id], modeMain: Array.isArray(main) ? main.includes(id) : main };
   const hypos = Object.fromEntries(Object.entries(equipe.equipements || {}).map(([id, x]) => [id, x.hypo]).filter(([, x]) => x));
   const { team } = equipePourSim(equipe.membres, persos, {}, hypos);
   const niv = { ...p.niv };
@@ -946,6 +946,16 @@ export function minMedMax(l) {
  * Bilan de N essais de l'étage entier : l'essai i réunit le combat i de chaque nœud. parNoeud : [[{ victoire, cycles, points, ko }…]…].
  * etoilesMax : part des essais qui donnent TOUTES les étoiles ; gagnes : part des essais où chaque nœud est vaincu.
  */
+/** Meilleure façon de jouer parmi `combis` ({ "": auto, "robin": …, "phainon,robin": … }) : l'auto reste choisi sans gain net sur les 100 combats. */
+export function meilleureFacon(combis, mode) {
+  const pts = mode === "fiction" || mode === "ombre";
+  const mieux = (a, b) => {
+    if (Math.abs(a.etoilesMax - b.etoilesMax) >= 0.03) return a.etoilesMax > b.etoilesMax;
+    if (Math.abs(a.gagnes - b.gagnes) >= 0.03) return a.gagnes > b.gagnes;
+    return pts ? a.med > b.med * 1.01 : a.med < b.med;
+  };
+  return Object.keys(combis).sort((a, b) => a.length - b.length).reduce((m, k) => (mieux(combis[k], combis[m]) ? k : m), "");
+}
 export function bilanEssais(mode, objectifs, parNoeud, cyclesMax) {
   const n = Math.min(...parNoeud.map((l) => l.length));
   const cle = mode === "fiction" || mode === "ombre" ? "points" : "cycles";

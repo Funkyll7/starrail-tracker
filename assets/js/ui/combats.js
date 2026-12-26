@@ -197,7 +197,14 @@ function etage() {
 
 /** Résultat affiché : la recherche de cette visite, sinon rien. */
 const trouve = () => resultat(V.m, S.saison, S.n, V.d);
-const essais = () => { const r = trouve(), x = r && r.essais; return x && V.main && x.main ? x.main : x; };
+/** Façon de jouer affichée : « robin », « phainon,robin »… ou vide (tout en auto). `V.main` à 0 : la meilleure. */
+const facon = () => { const x = trouve() && trouve().essais; return x && x.combis ? (V.main ? V.main.slice(1) : x.mieux) : ""; };
+const combi = (x) => (x && x.combis && x.combis[facon()]) || x;
+const essais = () => { const r = trouve(); return combi(r && r.essais); };
+const enMain = (id) => facon().split(",").includes(id);
+const deuxFacons = (id) => { const x = trouve() && trouve().essais; return !!(x && x.main && x.main.persos.includes(id)); };
+/** Choix « En auto / À la main » d'un personnage. */
+const choixMain = (id, fic = "") => `<div class="ong"><button data-mn="0" data-mi="${esc(id)}" data-mf="${fic}" aria-pressed="${!enMain(id)}">${t("En auto")}</button><button data-mn="1" data-mi="${esc(id)}" data-mf="${fic}" aria-pressed="${enMain(id)}">${t("À la main")}</button></div>`;
 
 function equipes() {
   const l = parties(), R = record(), r = trouve(), g = gardee(), seul = l.length < 2, x = essais();
@@ -210,7 +217,9 @@ function equipes() {
     return `<section class="eq"><h3><div>${seul ? t("Ton équipe") : t(`Équipe ${k + 1}`)} ${t("contre")} ${te(e ? e.nom : "?")}${b ? `<small>${t("Bénédiction :")} ${te(b)}</small>` : ""}</div>${v ? `<span>${v}</span>` : ""}</h3><div class="per">${(voirRecord ? q.ids : q.membres).map((id) => {
       const m = membre(id, voirRecord), h = q.equipements && q.equipements[id] && q.equipements[id].hypo;
       const g = !voirRecord && prevu(id);
-      return `<button class="${h && !g ? "chg" : ""}" data-p="${k},${esc(id)}">${img(m.src)}${g ? `<u>${t(g.id === "guide" ? "Guide" : "Build")}</u>` : ""}${esc(m.nom)}</button>`;
+      const deux = !voirRecord && deuxFacons(id), eti = (quoi, c, nom) => `<button data-eti="${quoi}" data-ei="${k},${esc(id)}" aria-label="${esc(m.nom)}, ${t(nom)}"><u class="${c}">${t(nom)}</u></button>`;
+      const b = g || deux ? `<div class="etis">${g ? eti("build", "", g.id === "guide" ? "Guide" : "Build") : ""}${deux ? eti("main", enMain(id) ? "mai" : "aut", enMain(id) ? "À la main" : "Auto") : ""}</div>` : "";
+      return `<div class="cas1"><button class="${h && !g ? "chg" : ""}" data-p="${k},${esc(id)}">${img(m.src)}${esc(m.nom)}</button>${b}</div>`;
     }).join("")}</div></section>`;
   }).join("");
 }
@@ -228,7 +237,7 @@ function verdict() {
   // Étoiles que l'équipe obtient le plus souvent.
   const n = x.repartition.reduce((m, v, i) => (v >= x.repartition[m] ? i : m), 0);
   const moins = R && (n < R.etoiles || (n === R.etoiles && (c ? x.med > R.valeur : x.med < R.valeur)));
-  return `${ong}<button class="ver" data-f="sta"><strong>${n} / ${x.max_etoiles} ★</strong><p><b>${moins ? t("Moins bien que ton record") : t("Pas encore toutes les étoiles")}</b>${x.main || r.essais.main ? `${V.main ? t("À la main,") : t("En auto,")} ` : ""}${t("en général")} ${total(x.med)}. ${besoin} <u>${t("Statistiques")}</u></p></button>`;
+  return `${ong}<button class="ver" data-f="sta"><strong>${n} / ${x.max_etoiles} ★</strong><p><b>${moins ? t("Moins bien que ton record") : t("Pas encore toutes les étoiles")}</b>${t("En général")} ${total(x.med)}. ${besoin} <u>${t("Statistiques")}</u></p></button>`;
 }
 const prevu = (id) => { const r = trouve(); return (r && r.prevus && r.prevus[id]) || null; };
 /** Résultat obtenu avec des builds que le joueur n'a pas encore : le dire, et comparer à l'équipement actuel. */
@@ -240,7 +249,7 @@ function aViser() {
   // Équipe par équipe : ce que le build apporte vraiment.
   const lig = a ? r.equipes.map((q, k) => {
     if (!q.membres.some((id) => r.prevus[id])) return "";
-    const u = r.essais.noeuds[k], v = a.noeuds[k], x = dit1(u), y = dit1(v), nom = seul ? t("Ton équipe") : t(`Équipe ${k + 1}`);
+    const u = combi(r.essais).noeuds[k], v = combi(a).noeuds[k], x = dit1(u), y = dit1(v), nom = seul ? t("Ton équipe") : t(`Équipe ${k + 1}`);
     if (x === y && x === t("perdu")) return `<p><b>${nom}</b> ${t("Même avec ce build, le combat est perdu.")}</p>`;
     if (x === y && u.victoire - v.victoire >= 0.1) return `<p><b>${nom}</b> ${pct(Math.round(u.victoire * 100))} ${t("de victoires avec ce build,")} ${pct(Math.round(v.victoire * 100))} ${t("avec ton équipement actuel.")}</p>`;
     if (x === y) return `<p><b>${nom}</b> ${t("Rien à changer ici : même résultat avec ton équipement actuel.")}</p>`;
@@ -363,7 +372,7 @@ surProgres((T, genre) => {
   } else if (genre === "apercu") {
     const deja = [...el("ec").querySelectorAll(".eq")].map((x) => [...x.querySelectorAll("img")].map((i) => i.src).join());
     vue(true);
-    el("ec").querySelectorAll(".eq").forEach((q, k) => { if ([...q.querySelectorAll("img")].map((i) => i.src).join() !== deja[k]) suite(".per button", SAUTE, 50, { duration: 380 }, q); });
+    el("ec").querySelectorAll(".eq").forEach((q, k) => { if ([...q.querySelectorAll("img")].map((i) => i.src).join() !== deja[k]) suite(".per button[data-p], .per>button", SAUTE, 50, { duration: 380 }, q); });
   } else { const i = el("ec").querySelector(".bar i"); if (i) i.style.width = `${T.av}%`; }
 });
 function lancer(choisies = null) {
@@ -381,7 +390,8 @@ function fiche(k, id) {
   if (!p) return ouvre(`<h3>${esc(m.nom)}</h3><p>${t("Ce personnage n'est pas dans ton compte importé.")}</p>`);
   let corps;
   const g = !enJeu && prevu(id);
-  if (g) return ouvre(cible(p, g, x));
+  const df = !enJeu && deuxFacons(id) ? mainOuAuto(k, id) : "";
+  if (g) return ouvre(cible(p, g, x, df));
   const porte = p.cone ? nomCone({ nom: p.cone.nom }) + ` (S${p.cone.s || 1})` : t("Sans cône");
   if (h) {
     const g = q.gain || {}, a = g.avant, b = q.resultat;
@@ -391,17 +401,36 @@ function fiche(k, id) {
     const c = q.cones && q.cones[id], change = h.cone !== undefined && h.cone && nomCone(h.cone) !== nomCone(p.cone && { nom: p.cone.nom });
     corps = `<p>${gain}</p><div class="cmp"><div><b>${t("Tu portes")}</b>${listeSets(p.sets)}${change ? `<p>${esc(porte)}</p>` : ""}</div><div><b>${t("Mets plutôt")}</b>${listeSets(x.sets, p.sets || [])}${change ? `<p><strong>${esc(nomCone(h.cone))} (S${h.cone.s})</strong></p>` : ""}</div></div>${change ? "" : `<p>${t("Cône à garder :")} ${esc(c ? `${nomCone(c)} (S${c.s})` : porte)}</p>`}`;
   } else corps = `<div class="cmp" style="grid-template-columns:1fr"><div><b>${q && !r.choisies ? t("Garde ton équipement") : t("Équipement actuel")}</b><ul><li>${esc(porte)}</li></ul>${listeSets(p.sets)}</div></div>`;
-  ouvre(`<h3>${te(p.nom)}</h3>${corps}<button class="lien" data-pf="${esc(p.id)}" style="color:var(--enc);font-weight:600;margin-top:6px">${t("Ouvrir la fiche complète")}</button>`);
+  ouvre(`<h3>${te(p.nom)}</h3>${df}${corps}<button class="lien" data-pf="${esc(p.id)}" style="color:var(--enc);font-weight:600;margin-top:6px">${t("Ouvrir la fiche complète")}</button>`);
 }
 
+/** Ce que veut dire l'étiquette d'un portrait. */
+function etiquette(quoi, k, id) {
+  const nom = esc(membre(id).nom), g = prevu(id);
+  if (quoi === "build") {
+    if (!g) return;
+    const src = g.id === "guide" ? guideDe(membre(id).p) : null;
+    ouvre(`<h3>${nom} : ${t(src ? "Guide" : "Build")}</h3><p>${t(src ? "Tu n'as pas encore cet équipement. Le combat est simulé comme si ce personnage portait les reliques conseillées par un guide de joueurs." : "Le combat est simulé avec le build que tu as choisi sur la fiche de ce personnage, pas avec ce qu'il porte.")}</p><p>${t("Son niveau, ses eidolons et ses traces restent les tiens.")}${src ? ` ${t("Source :")} <a href="${esc(src.source.url)}" target="_blank" rel="noopener">${te(src.source.nom)}</a>.` : ""}</p><button class="sec" style="width:100%;min-height:48px" data-p="${k},${esc(id)}">${t("Voir quoi viser")}</button>`);
+    return;
+  }
+  const m = enMain(id);
+  ouvre(`<h3>${nom} : ${t(m ? "À la main" : "Auto")}</h3><p>${t(m ? "Ce personnage donne ce résultat si tu le joues toi-même au bon moment. Le reste du combat est en auto." : "Le combat est joué par l'auto-combat du jeu : tu n'as rien à faire.")}</p>${mainOuAuto(k, id, "eti")}<p>${t("Les deux façons sont simulées 100 fois. À la main n'est proposé que si le résultat est vraiment meilleur.")}</p>`);
+}
+/** Le même combat, le personnage en auto puis à la main (les autres comme affiché). */
+function mainOuAuto(k, id, ecran = "fic") {
+  const x = trouve().essais, autres = facon().split(",").filter((y) => y && y !== id);
+  const cle = (l) => l.slice().sort().join(), un = (l) => { const z = x.combis[cle(l)].noeuds[k]; return points() ? total(z.med) : `${z.victoire < 0.5 ? t("perdu") : total(z.med)}<br>${pct(Math.round(z.victoire * 100))} ${t("de victoires")}`; };
+  const aide = AIDE_MAIN.find(([y]) => y === id);
+  return `${choixMain(id, `${k},${id},${ecran}`)}<div class="cmp"><div><b>${t("En auto")}</b><p>${un(autres)}</p></div><div><b>${t("À la main")}</b><p>${un([...autres, id])}</p></div></div>${aide ? `<p><b>${t("À la main :")}</b> ${te(aide[1])}</p>` : ""}`;
+}
 const VISE = { hp: "PV", atk: "ATQ", def: "DÉF", spd: "VIT", cr: "Taux CRIT", cd: "DGT CRIT", dmg: "Bonus DGT", brk: "Rupture", ehr: "Chances d'app.", res: "RÉS effets", err: "Régén. énergie", heal: "Soins", elation: "Allégresse" };
 const PIECES = { corps: "Corps", pieds: "Pieds", sphere: "Sphère", corde: "Corde" };
 /** Ce qu'il faut viser : statistiques, pièces et ensembles du build joué, à côté de ceux du joueur. */
-function cible(p, b, x) {
+function cible(p, b, x, df = "") {
   const g = b.id === "guide" ? guideDe(p) : null, moi = p.stats || {}, c = (g && g.cibles) || {};
   const plats = ["hp", "atk", "def", "spd"], f = (k, v) => (plats.includes(k) ? nb(Math.round(v)) : pct(nb(Math.round((v + (k === "err" ? 100 : 0)) * 10) / 10, 1)));
   const L = Object.keys(VISE).filter((k) => (Object.keys(c).length ? c[k] || k === "dmg" || k === "err" : true) && b.stats[k]);
-  return `<h3>${te(p.nom)}</h3><h4>${t("À viser")}</h4><table class="cmpt"><tr><th></th><th>${t("Toi")}</th><th>${t("Objectif")}</th></tr>${L.map((k) => { const ok = (moi[k] || 0) >= b.stats[k] * 0.98; return `<tr><td>${t(VISE[k])}</td><td>${f(k, moi[k] || 0)}</td><td class="${ok ? "bon" : "man"}">${ok ? "✓" : f(k, b.stats[k])}</td></tr>`; }).join("")}</table>
+  return `<h3>${te(p.nom)}</h3>${df}<h4>${t("À viser")}</h4><table class="cmpt"><tr><th></th><th>${t("Toi")}</th><th>${t("Objectif")}</th></tr>${L.map((k) => { const ok = (moi[k] || 0) >= b.stats[k] * 0.98; return `<tr><td>${t(VISE[k])}</td><td>${f(k, moi[k] || 0)}</td><td class="${ok ? "bon" : "man"}">${ok ? "✓" : f(k, b.stats[k])}</td></tr>`; }).join("")}</table>
 ${g && g.mains ? `<h4>${t("Statistique principale")}</h4><ul>${Object.entries(g.mains).map(([k, v]) => `<li>${t(PIECES[k] || k)} : ${String(v).split("/").map((y) => (y.endsWith("_pct") ? `${t(VISE[y.slice(0, -4)])} %` : t(VISE[y] || y))).join(" / ")}</li>`).join("")}</ul>` : ""}
 <h4>${t("Reliques")}</h4>${listeSets(x && x.sets ? x.sets : b.sets, p.sets || [])}<p><b>${t("Cône :")}</b> ${esc((x && x.hypo && x.hypo.cone ? nomCone(x.hypo.cone) : b.cone && nomCone({ nom: b.cone.nom })) || t("Aucun"))}</p>
 ${g ? `<p><a href="${esc(g.source.url)}" target="_blank" rel="noopener">${te(g.source.nom)}</a>, ${t("statistiques hors combat.")}</p>` : ""}<button class="lien" data-pf="${esc(p.id)}">${t("Ouvrir la fiche complète")}</button>`;
@@ -427,12 +456,12 @@ function stats(garde) {
   const r = trouve(), x = essais();
   if (!x) return;
   const pts = points(), but = seuil(), f = (v, ok) => (!pts && !ok ? t("perdu") : nb(v));
-  const aides = V.main ? AIDE_MAIN.filter(([id]) => x.persos && x.persos.includes(id)).map(([, y]) => `<p>${te(y)}</p>`).join("") : "";
+  const aides = AIDE_MAIN.filter(([id]) => deuxFacons(id)).map(([id, y]) => `<h4>${esc(membre(id).nom)}</h4>${choixMain(id)}${enMain(id) ? `<p>${te(y)}</p>` : ""}`).join("");
   // En cycles, le meilleur combat est le plus court ; en points, le plus haut.
   const lig = x.noeuds.map((z, k) => { const pire = pts ? z.min : z.max, haut = pts ? z.max : z.min; return `<tr><td>${t(`Équipe ${k + 1}`)}</td><td>${f(pire, z.victoire >= 1)}</td><td>${f(z.med, z.victoire >= 0.5)}</td><td>${f(haut, z.victoire > 0)}</td>${pts ? "" : `<td>${pct(Math.round(z.victoire * 100))}</td>`}</tr>`; }).join("");
   const faible = x.noeuds.length > 1 && x.etoilesMax < 0.3 ? x.noeuds.map((z, k) => [z, k]).sort((a, b) => a[0].victoire - b[0].victoire || (pts ? a[0].med - b[0].med : b[0].med - a[0].med))[0][1] : null;
   const am = r.ameliorations && r.ameliorations.etapes && r.ameliorations.etapes.length ? `<details class="plus"><summary>${t("Comment gagner plus d'étoiles")}</summary><ol>${r.ameliorations.etapes.map((s) => `<li><b>${t(`Équipe ${s.noeud}`)}</b> ${te(s.libelle)}</li>`).join("")}</ol></details>` : "";
-  ouvre(`<h3>${t("Statistiques des 100 combats")}</h3>${r.essais.main ? `<div class="ong"><button data-mn="0" aria-pressed="${!V.main}">${t("En auto")}</button><button data-mn="1" aria-pressed="${!!V.main}">${t("À la main")}</button></div>` : ""}${aides}${barres(x)}
+  ouvre(`<h3>${t("Statistiques des 100 combats")}</h3>${aides}${barres(x)}
 <p>${pts ? (but ? t(`Points de l'étage : il en faut ${nb(but)}.`) : "") : `${t("Cycles : le temps du combat. Moins il y en a, mieux c'est.")} ${but ? t(`Il en faut ${nb(but)} ou moins.`) : ""}`}</p>
 <table><tr><th></th><th>${t("Pire")}</th><th>${t("Typique")}</th><th>${t("Meilleur")}</th>${pts ? "" : `<th>${t("Gagné")}</th>`}</tr>${lig}</table>
 ${faible == null ? "" : `<p>${t(`L'équipe ${faible + 1} est la plus lente.`)}${record() ? ` ${t("Ton record en jeu reste ta meilleure référence.")}` : ""}</p>`}${am}<button class="lien" data-f="cal">${t("Détails du calcul")}</button>`, { garde });
@@ -529,7 +558,15 @@ const ouvrirEtage = (id) => {
 surClic((b, d) => {
   if (A.page !== "combats" && !("bd" in d)) return false;
   if (d.f && F[d.f]) F[d.f]();
-  else if (d.mn) { V.main = +d.mn; vue(true); stats(true); }
+  else if (d.mn) {
+    const l = facon().split(",").filter((y) => y && y !== d.mi);
+    if (+d.mn) l.push(d.mi);
+    V.main = `=${l.sort().join()}`; // « = » : choix du joueur, même s'il est vide (tout en auto)
+    vue(true);
+    const [k, , ecran] = (d.mf || "").split(",");
+    if (ecran === "eti") etiquette("main", +k, d.mi); else if (ecran) fiche(+k, d.mi); else stats(true);
+  }
+  else if (d.eti) { const i = d.ei.indexOf(","); etiquette(d.eti, +d.ei.slice(0, i), d.ei.slice(i + 1)); }
   else if (d.p) { const i = d.p.indexOf(","); fiche(+d.p.slice(0, i), d.p.slice(i + 1)); }
   else if (d.pf) { ferme(); ctx.ouvrirPerso(d.pf); }
   else if (d.m) allerMode(d.m);

@@ -10,7 +10,7 @@ import { equipePourSim, globauxDuCompte } from "./sim/profils.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
-import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference, gagneNote, bilanEssais, seJoueALaMain, departsDivers, scoreEtage, candidatDe } from "./sim/modes.js";
+import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference, gagneNote, bilanEssais, meilleureFacon, seJoueALaMain, departsDivers, scoreEtage, candidatDe } from "./sim/modes.js";
 
 import { explorer } from "./sim/exploration.js";
 
@@ -358,20 +358,22 @@ async function centEssais(pool, propre, res, parties, objectifs, cyclesMax, prog
   const PAS = 5;
   const { mode, saison, niv, difficulte, personnages, DATA } = propre;
   const taches = [];
-  const aLaMain = res.equipes.map((e) => e.membres.some((id) => seJoueALaMain(personnages[id], id)));
+  // Phaénon et Robin : chaque façon de jouer (auto, à la main) est essayée séparément. Les autres équipes reprennent leurs combats en auto.
+  const mains = res.equipes.map((e) => e.membres.filter((id) => seJoueALaMain(personnages[id], id)).sort());
+  const choix = (l) => l.reduce((t, id) => [...t, ...t.map((x) => [...x, id])], [[]]); // tous les sous-ensembles, l'auto en premier
+  const fait = (k, l) => `${k}|${l.join()}`, noms = [];
   for (let deb = 0; deb < NB_ESSAIS; deb += PAS) {
-    res.equipes.forEach((equipe, k) => taches.push({ type: "mode-rejouer", data: { tache: { k, equipe, deb, n: PAS } } }));
-    // Essai séparé à la main : seuls les nœuds de Phaénon ou de Robin changent, les autres reprennent leurs combats en auto.
-    res.equipes.forEach((equipe, k) => { if (aLaMain[k]) taches.push({ type: "mode-rejouer", data: { tache: { k, equipe, deb, n: PAS, main: true } } }); });
+    res.equipes.forEach((equipe, k) => choix(mains[k]).forEach((main) => { taches.push({ type: "mode-rejouer", data: { tache: { k, equipe, deb, n: PAS, main } } }); noms.push(fait(k, main)); }));
   }
   progres({ etape: "100 combats", fait: 0, total: taches.length });
   await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, DATA } }))); // une fois par cœur
   const l = await executerSur(pool, taches, (f, t) => progres({ etape: "100 combats", fait: f, total: t }));
-  const tirages = (k, main) => l.filter((x, i) => taches[i].data.tache.k === k && !!taches[i].data.tache.main === main).flat();
-  const bilan = bilanEssais(mode, objectifs, res.equipes.map((_, k) => tirages(k, false)), cyclesMax);
-  if (aLaMain.some(Boolean)) {
-    bilan.main = bilanEssais(mode, objectifs, res.equipes.map((_, k) => tirages(k, aLaMain[k])), cyclesMax);
-    bilan.main.persos = [...new Set(res.equipes.flatMap((e) => e.membres.filter((id) => seJoueALaMain(personnages[id], id))))];
+  const bilanDe = (qui) => bilanEssais(mode, objectifs, res.equipes.map((_, k) => { const n = fait(k, mains[k].filter((id) => qui.includes(id))); return l.filter((x, i) => noms[i] === n).flat(); }), cyclesMax);
+  const bilan = bilanDe([]), tous = [...new Set(mains.flat())].sort();
+  if (tous.length) {
+    bilan.combis = Object.fromEntries(choix(tous).map((qui) => [qui.join(), bilanDe(qui)]));
+    bilan.mieux = meilleureFacon(bilan.combis, mode);
+    bilan.main = { ...bilan.combis[tous.join()], persos: tous };
   }
   return bilan;
 }
