@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { lireReponse, fusionImport, tracesImportees } from "../assets/js/domain/mihomo.js";
-import { convertirHoyolab } from "../assets/js/domain/hoyolab.js";
+import { convertirHoyolab, importerDansCompte } from "../assets/js/domain/hoyolab.js";
 import { fusionner, Compte, VIDE } from "../assets/js/domain/compte.js";
 import { statsPourSim, kitPour } from "../assets/js/domain/sim/profils.js";
 import { deltaDepuisRolls } from "../assets/js/domain/sim/palier.js";
@@ -422,3 +422,16 @@ import { comparerVersions, notesEntre } from "../assets/js/core/maj.js";
     assert.equal(ids(x), "aha,kafka");
   });
 }
+
+ok("import HoYoLAB : eidolon Ex lu dans ex_ranks, pour tout perso ; sans ce champ, le choix à la main reste", () => {
+  const av = (id, name, ex) => ({ id, name, rarity: 5, rank: 1, level: 80, element: "lightning", ranks: [], ...(ex ? { ex_ranks: ex } : {}) });
+  const rang = (id, o) => ({ id, pos: 1, name: "Nom", icon: "", desc: "Fait <u>ceci</u>", is_unlocked: o });
+  const { persos } = convertirHoyolab({ avatar_list: [av(1308, "Achéron", [rang(130801, true)]), av(1204, "Jing Yuan", [rang(120401, false)]), av(1213, "Dan Heng • Imbibitor Lunae"), av(9999, "Futur perso", [rang(999901, true)])], property_info: {} });
+  assert.deepEqual(persos.map((p) => p.exEidolon), [true, false, undefined, true]);
+  assert.equal(persos[0].eidolon, 1);
+  assert.deepEqual(persos[3].exJeu, { id: 999901, nom: "Nom", texte: "Fait ceci" });
+  const c = { personnages: Object.fromEntries(persos.map((p) => [p.id, { ...p, exEidolon: p.gameId === "1213" || Number(p.gameId) === 1213, exMaj: "2026-12-24" }])), enregistrerPersos(l) { this.l = l; } };
+  importerDansCompte(c, persos);
+  assert.deepEqual(c.l.map((p) => p.exEidolon), [true, false, true, true]);
+  assert.ok(c.l[0].exMaj > "2026-12-24"); assert.equal(c.l[2].exMaj, "2026-12-24");
+});

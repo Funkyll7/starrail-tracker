@@ -1,11 +1,19 @@
 {
-  "version": "1.184.0",
+  "version": "1.185.0",
   "date": "2026-12-26",
   "notes": [
-    "Connexion avec Google, en plus de Discord : un compte Google par compte de jeu si tu en as plusieurs.",
-    "Changer de compte dans le même navigateur n'y mélange plus les persos des autres comptes."
+    "Import HoYoLAB : l'eidolon Ex est lu dans le jeu, pour tous les persos qui en ont un, y compris les prochains.",
+    "Un eidolon Ex plus récent que le site s'affiche avec son nom et son texte, repris de l'import."
   ],
   "historique": [
+    {
+      "version": "1.185.0",
+      "date": "2026-12-26",
+      "notes": [
+        "Import HoYoLAB : l'eidolon Ex est lu dans le jeu, pour tous les persos qui en ont un, y compris les prochains.",
+        "Un eidolon Ex plus récent que le site s'affiche avec son nom et son texte, repris de l'import."
+      ]
+    },
     {
       "version": "1.184.0",
       "date": "2026-12-26",

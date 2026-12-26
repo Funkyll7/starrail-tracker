@@ -89,7 +89,7 @@ export function fusionner(a, b) {
     const x = (a.personnages || {})[id];
     const y = (b.personnages || {})[id];
     out.personnages[id] = structuredClone(x && y ? plusRecent(x, y) : x || y);
-    // Eidolon Ex coché à la main (HoYoLAB ne le donne pas) : le dernier choix du joueur gagne, même si un import
+    // Eidolon Ex (coché à la main ou lu par HoYoLAB) : le dernier état daté gagne, même si un import sans cette donnée,
     // plus récent, fait sur un appareil qui ne l'avait pas encore reçu, remplace le reste de la fiche.
     if (x && y && (x.exEidolon !== undefined || y.exEidolon !== undefined)) {
       const e = x.exEidolon === undefined ? y : y.exEidolon === undefined ? x : String(x.exMaj || "") !== String(y.exMaj || "") ? (String(x.exMaj || "") > String(y.exMaj || "") ? x : y) : plusRecent(x, y);

@@ -4,6 +4,8 @@
  *
  * Réponse (d'après genshin.py, modèles StarRailDetailCharacter, langue fr-fr) :
  *   avatar_list[] : id, name, element, rarity, rank (eidolons), level, base_type,
+ *     ex_ranks[] (eidolons d'affinité « Ex », jeu 4.7, à part de `rank` ; champ d'après genshin.py 1.7.33) :
+ *       id, pos, name, icon, desc, is_unlocked,
  *     equip {id, level, rank (superposition), name, rarity},
  *     relics[] et ornaments[] : {id, pos (1..6), name, level, rarity, main_property {property_type, value},
  *       properties[{property_type, value, times}]},
@@ -109,16 +111,32 @@ export function convertirHoyolab(data, sets = {}) {
       };
     });
     p.source = "hoyolab";
+    Object.assign(p, lireEx(a));
     if (!p.voie) delete p.voie; // HoYoLAB ne donne que base_type : la voie déjà connue de la fiche est gardée
     return p;
   });
   return { persos, inconnus: [...inconnus] };
 }
 
+/**
+ * Eidolon d'affinité « Ex » donné par HoYoLAB : { exEidolon, exJeu }. Rien si la réponse n'en cite pas : le choix fait
+ * à la main sur la fiche est alors gardé. Valable pour tout perso, présent ou futur : nom et texte viennent du jeu.
+ */
+export function lireEx(a) {
+  const l = Array.isArray(a.ex_ranks) ? a.ex_ranks.filter(Boolean) : [];
+  if (!l.length) return {};
+  const ouvert = (e) => e.is_unlocked === true || e.is_unlocked === "true" || e.is_unlocked === 1;
+  const net = (t) => String(t || "").replace(/<[^>]+>/g, "").replace(/\\n/g, "\n");
+  const e = l.find(ouvert) || l[0];
+  return { exEidolon: l.some(ouvert), exJeu: { id: Number(e.id) || null, nom: net(e.name), texte: net(e.desc) } };
+}
+
 /** Fusionne les persos HoYoLAB dans le compte (mêmes règles que l'import de vitrine). */
 export function importerDansCompte(compte, persos) {
-  const date = new Date().toISOString().slice(0, 10);
-  const liste = persos.map((p) => fusionImport(retrouver(compte.personnages, p), p, date));
+  const maintenant = new Date().toISOString();
+  const date = maintenant.slice(0, 10);
+  // Ex lu en jeu : daté, il passe devant un choix fait plus tôt à la main, sur cet appareil ou un autre.
+  const liste = persos.map((p) => (p.exEidolon === undefined ? p : { ...p, exMaj: maintenant })).map((p) => fusionImport(retrouver(compte.personnages, p), p, date));
   compte.enregistrerPersos(liste, `import HoYoLAB (${liste.length} persos)`);
   return liste.length;
 }

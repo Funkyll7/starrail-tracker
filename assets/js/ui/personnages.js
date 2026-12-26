@@ -689,14 +689,14 @@ function ongletEidolons(ctx, p, el, changer, g) {
   Promise.all([chargerDonneesJeu(), chargerImgsEidolons(), chargerEx()]).then(([data, vrais, exs]) => {
     const id = String(p.gameId || "") || Object.keys(data.persos).find((k) => norm(data.persos[k].nom) === norm(p.nom));
     const c = id ? data.persos[id] : null;
-    const ex = id ? exs[id] : null;
+    const ex = (id && exs[id]) || (p.exJeu && p.exJeu.nom ? p.exJeu : null); // Ex plus récent que le site : nom et texte de l'import
     const couv = couvertureDe(p);
     const ciel = h("div", { class: "eclats-boite" });
     const textes = h("ol", { class: "liste-eidolons" });
     const maj = () => {
       const r = p.eidolon ?? 0;
       vider(ciel).append(eclatsEidolons({ p, id, perso: c, g, vrais, ex, apres: () => { maj(); changer(); },
-        // L'eidolon Ex n'est pas donné par HoYoLAB : il est enregistré dès qu'on le coche, sans attendre « Enregistrer ».
+        // L'eidolon Ex coché à la main est enregistré dès qu'on le coche, sans attendre « Enregistrer ».
         surEx: () => { const garde = ctx.compte.personnages[p.id]; if (garde) ctx.compte.enregistrerPerso({ ...garde, exEidolon: p.exEidolon, exMaj: p.exMaj }); } }));
       const rangActuel = el.querySelector(".rang-actuel");
       if (rangActuel) rangActuel.textContent = trad(`E${r}`);
@@ -705,7 +705,8 @@ function ongletEidolons(ctx, p, el, changer, g) {
         " ", id ? h("img", { class: "eido-icone", src: urlJeu(`icon/skill/${id}_rank${e.rang}.png`), alt: "", loading: "lazy", referrerpolicy: "no-referrer", onerror: (ev) => ev.currentTarget.remove() }) : null,
         h("b", {}, `E${e.rang} ${g(e.nom)}`), " : ", g(e.texte))));
       if (ex) textes.append(h("li", { class: `ex${p.exEidolon === true ? " actif" : ""}` },
-        h("span", { class: `couv couv-${id === "1308" ? "ok" : "non"}`, title: id === "1308" ? "exact" : "non modélisé" }, id === "1308" ? "✓" : "–"),
+        id === "1308" ? h("span", { class: "couv couv-ok", title: "exact" }, "✓")
+          : ["1204", "1213"].includes(id) ? h("span", { class: "couv couv-app", title: "approché" }, "≈") : h("span", { class: "couv couv-non", title: "non modélisé" }, "–"),
         " ", h("b", {}, `Ex ${ex.nom}`), " (eidolon d'affinité, à part du rang) : ", ex.texte));
     };
     maj();

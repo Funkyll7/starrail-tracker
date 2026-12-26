@@ -2623,6 +2623,12 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Bouton « Se connecter avec Google » (`boutonsConnexion`), affiché seulement si Google est activé dans Supabase (`fournisseursActifs` lit `/auth/v1/settings`). Le choix du compte Google est toujours demandé (`prompt: select_account`). À faire par le propriétaire : client OAuth Google, puis Client ID et Secret dans Supabase (jamais dans le dépôt).
 - `Compte.prendrePour(id, distant)` : la copie locale appartient à un compte Layrical (`srt.compte-proprio`). Un autre compte la remplace au lieu d'être fusionné avec elle ; ce qui n'était pas envoyé est gardé (`srt.compte-attente.<id>`) et rendu à son retour. `NuageSync.envoyer` refuse d'écrire les données d'un autre compte. Tests dans `test_domaine.mjs`, essai au navigateur avec un faux service (3 comptes).
 
+### 1.185.0 : eidolons Ex lus à l'import HoYoLAB
+- HoYoLAB (`avatar/info`) les donne dans `ex_ranks` (id, pos, name, icon, desc, is_unlocked), à part de `rank`. Source : [genshin.py 1.7.33](https://github.com/seriaati/genshin.py/releases/tag/v1.7.33), commit fd911e5, 2026-12-01. Enka les donne aussi (`exRankList`, enka.py 2.9.0 ; pas utilisé par le site). La fonction Supabase transmet déjà tout : rien à redéployer.
+- `lireEx` (`hoyolab.js`) : valable pour tout perso ; `exJeu` garde nom et texte pour un Ex absent de `ex-eidolons.json`. L'effet en combat d'un nouvel Ex reste à coder perso par perso. Sans `ex_ranks` dans la réponse, le choix à la main est gardé.
+- `jeuLu.eidolons` était noté après l'enregistrement, donc absent des exports : noté avant, avec `ex_ranks`. À confirmer sur un vrai import du joueur.
+- Fiche : Jing Yuan et Dan Heng • IL affichés « approché » au lieu de « non modélisé » (leur Ex est simulé).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

@@ -178,14 +178,17 @@ export function carteHoyolab(ctx) {
         try {
           const [r, sets] = await Promise.all([nuage.hoyolab({ action: "lire", quoi: "persos" }), fetch("data/reference/sets.json").then((x) => x.json()).then((x) => x.sets || {})]);
           const { persos, inconnus } = convertirHoyolab(r.data, sets);
-          const n = importerDansCompte(compte, persos);
-          // Trace courte (noms de champs seulement, aucun identifiant) : montre dans un export si HoYoLAB donne l'eidolon Ex d'Achéron.
+          // Avant l'import, qui enregistre : trace courte (noms de champs seulement, aucun identifiant) : montre dans un export ce que HoYoLAB donne pour les eidolons d'Achéron, Ex compris.
           const ach = ((r.data && r.data.avatar_list) || []).find((a) => Number(a.id) === 1308);
-          if (ach) (compte.data.jeuLu ||= {}).eidolons = { champs: Object.keys(ach), rank: ach.rank ?? null, ranks: (ach.ranks || []).map((e) => ({ champs: Object.keys(e), pos: e.pos ?? null, ouvert: e.is_unlocked ?? null })) };
+          if (ach) (compte.data.jeuLu ||= {}).eidolons = { champs: Object.keys(ach), rank: ach.rank ?? null, ...Object.fromEntries(["ranks", "ex_ranks"].map((k) => [k, (ach[k] || []).map((e) => ({ champs: Object.keys(e), pos: e.pos ?? null, ouvert: e.is_unlocked ?? null }))])) };
+          const n = importerDansCompte(compte, persos);
           // HoYoLAB ne renvoie qu'une March 7th et une Voie du Pionnier : les autres du groupe, au même niveau.
           const plus = aCompleter(compte.personnages, await chargerPersosJeu());
           if (plus.length) compte.enregistrerPersos(plus, `persos liés (${plus.map((p) => p.nom).join(", ")})`);
           res.textContent = trad(`${n} persos importés depuis HoYoLAB : niveau, eidolons, cône et superposition, reliques et sous-stats, traces, stats du panneau.${inconnus.length ? ` Stats non reconnues (ignorées) : ${inconnus.join(", ")}.` : ""}`);
+          // Eidolons Ex lus en jeu.
+          const exs = persos.filter((p) => p.exEidolon !== undefined);
+          if (exs.length) res.after(h("p", { class: "aide" }, "Eidolons Ex : ", exs.flatMap((p, i) => [i ? " · " : "", trad(p.nom), p.exEidolon ? " ✓" : " –"])));
           // March 7th : chacune est-elle bien renvoyée par HoYoLAB, et avec quels eidolons ?
           const m7 = [[1001, "March 7th (Préservation)"], [1224, "March 7th (Chasse)"]].map(([id, nom]) => {
             const lu = persos.find((p) => Number(p.gameId) === id);
