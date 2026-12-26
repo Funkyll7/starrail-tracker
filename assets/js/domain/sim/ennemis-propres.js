@@ -3214,7 +3214,8 @@ const SAM = {
  *   - Calamité éternelle (Skill05) : Corps titanique (Skill05[1] cumuls, DGT subis −Skill05[2]) à la place de l'Armure, Gloire pour toute l'équipe,
  *     DGT +PassiveSkill02[3]. Une attaque retire autant de cumuls que l'assaillant a de Gloire ; à 0 : retard, énergie pour toute l'équipe, DGT, fin de la charge ;
  *   - Gloire : +PassiveSkill02[0] de DGT et +PassiveSkill02[2] de régénération d'énergie par cumul (max PassiveSkill02[1]), +1 avant une compétence ou un ultime ;
- *   - avec le Donateur (PV partagés) : il agit juste après Nikador, aux tours 1, 2, 4, 6… en phase 1 et à chaque tour en phase 2. */
+ *   - avec le Donateur (PV partagés) : il agit juste après Nikador, aux tours 1, 3, 5… en phase 1 ; en phase 2, invocation au tour 1, rien au 2,
+ *     attaque au 3, puis de nouveau invocation au 4 (vu à l'identique sur la vidéo du joueur du 2026-12-26, Chaos 1037). */
 const GLOIRE = "Monster_W4_Nikadory_00_Brave", TERREUR = "Monster_W4_Hearse_00_Sign", CONQUIS = "Monster_W4_HearsePart_00_BlackBlood";
 const nikNu = (e) => { const g = e.guerre; if (g) e.guerre = { ...g, titan: false, n: 0, nu: true, reduc: e.nk.reduc }; };
 const nikPlein = (e) => { e.guerre = { ...e.guerre, titan: false, nu: false, n: e.guerre.max0, max: e.guerre.max0, reduc: e.nk.reduc }; };
@@ -3357,8 +3358,14 @@ const NIKADOR = {
   finTour(s, e) {
     if (!e.corb) { if (e.guerre.nu && !e.broken) nikPlein(e); return; }
     if (e.phase >= 2 && e.nk.act > 2) e.iaMods.delete("Monster_W4_Nikadory_00_UltraPrepare");
-    if (e.nk.tours === 1) { e.nk.tours = 0; e.nk.pret = true; } else e.nk.tours = 1;
-    if (e.nk.pret) { e.nk.pret = e.phase >= 2; donateurTour(s, e); } // SetupActionDelayLink : juste après lui
+    // MDF_TurnCount du Donateur (OnListenTurnPhase2Begin, fin du tour de Nikador) : à 1, SetupActionDelayLink le relie au tour SUIVANT de Nikador, pas à
+    // celui qui se termine. Après son attaque (AIFlag revenu à 1 en phase 2, ou modèle 4014023), le lien se refait tout de suite.
+    const agit = e.nk.pret;
+    e.nk.pret = e.nk.tours === 1;
+    e.nk.tours = e.nk.pret ? 0 : 1;
+    if (!agit) return;
+    donateurTour(s, e);
+    if ((e.phase >= 2 && !e.nk.don) || /^4014023/.test(String(e.corb.id))) { e.nk.tours = 0; e.nk.pret = true; }
   },
   phase(s, e) {
     nikChargeFin(e);

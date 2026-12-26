@@ -2657,6 +2657,14 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Objectifs chiffrés : le jeu en affiche, mais son serveur les envoie (absents des fichiers). 8 personnages ont ceux d'Icy Veins (`data/reference/guides-objectifs.json`, à relire). Manquent : Pela, Himeko, Tingyun, March 7th (Chasse et Préservation), Serval, Herta, Pionnier Harmonie et Souvenir ; captures du joueur attendues.
 - `essaisGuides` (calcul.js) : l'équipe trouvée est rejouée 50 fois avec le build du guide de chaque personnage ; proposé seulement s'il gagne 10 % de victoires, un cycle ou 2 % de points.
 
+### 1.188.0 : deux vidéos du Chaos 1037 (étage 12 stellaire) comparées coup par coup
+- Nikador (Chaos et Ombre 3023) : le Donateur est relié au tour SUIVANT quand son compteur vaut 1 (`SetupActionDelayLink`) : phase 1, tours 1, 3, 5… ; phase 2, invocation, rien, Châtiment. Avant, il remplaçait les Conquis à PV pleins et attaquait deux fois trop.
+- DGT additionnels de Robin : son ATQ comprend son propre Concerto (`Skill03_AtkUp` vise toute l'équipe, elle comprise), ses DGT les bonus reçus de l'équipe (cône de Dan Heng • PT sous bouclier, Ruan Mei).
+- `cdBase` : les bonus de DGT CRIT de Dimanche, Bronya, Hanabi et Nocterna lisent leurs propres DGT CRIT (`CriticalDamageBase`) avec le talent de Robin et l'Ermite des étoiles.
+- Cône de Dimanche (Hymne) : l'option `hymne` se perdait dans `passer` (`profils.js`), les 45 % étaient donnés dès le départ ; maintenant 15 % par cumul.
+- Phaénon : bonus temporaires (`lcTemp`, technique de Dimanche) figés pendant la transformation ; contre de Calamité = attaque de suivi ET compétence (`Skill21_Insert`), donc +25 % de DGT CRIT avec Robin ; à 1 ou 2 ennemis, tirage au sort entre Calamité et ATQ renforcée (même note dans son IA, les deux vues en jeu).
+- Mesures : `calage.json`, dernière entrée de `historique`. Leçon : une coïncidence à 0,01 % (16 % de DÉF ignorée) était fausse ; il a fallu un deuxième coup pour trancher.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

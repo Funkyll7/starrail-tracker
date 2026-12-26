@@ -343,6 +343,7 @@ function passer(e, v, s = 1) {
   const o = { t: e.t, v };
   if (e.equipe) o.equipe = true;
   if (e.cible) o.cible = true;
+  if (e.hymne) o.hymne = true; // cumuls gagnés en combat (sans cette ligne, les 45 % étaient donnés dès le départ)
   for (const k of ["parEnergie", "auDela", "energieMin", "si", "debut", "seuil", "tue", "tours", "max"]) if (e[k] !== undefined) o[k] = e[k];
   if (e.t === "etats") Object.assign(o, { id: e.id, sup: s, donne: e.donne });
   if (e.plafondV !== undefined) o.plafondV = aS(e.plafondV, s);

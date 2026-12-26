@@ -1250,7 +1250,7 @@ export class Battle {
       // Sunday E6 : chaque 1 % de CRIT au-delà de 100 % donne +2 % de DGT CRIT.
       if (E(sd, 6) && cr > 1) cd += 2 * (cr - 1);
     }
-    if (g.beat > 0 && owner.name === g.sun_t && dimUlt) cd += PJ(sd, "ult.valeur", nv(sd, 0.3, "Ultra")) * sd.cd + PJ(sd, "ult.valeur2", nv(sd, 0.12, "Ultra"));
+    if (g.beat > 0 && owner.name === g.sun_t && dimUlt) cd += PJ(sd, "ult.valeur", nv(sd, 0.3, "Ultra")) * cdBase(this, sd) + PJ(sd, "ult.valeur2", nv(sd, 0.12, "Ultra"));
     // Sunday E2 : DGT des Béatifiés +30 %.
     if (g.beat > 0 && owner.name === g.sun_t && dimUlt && E(sd, 2)) dmg += 0.3;
     // Supplice du prêtre (MRelic_121_Sub : DGT CRIT +18 % par cumul, 2 max, 2 tours) et Hymne (MEquip_23034_Sub : DGT +15 %, 3 max, 3 tours) : la cible
@@ -1429,7 +1429,7 @@ export class Battle {
     if (this.has("nocterna") && E(this.get("nocterna"), 6) && (a.mem || this.allies.includes(a))) o.res_pen = (o.res_pen || 0) + PJ(this.get("nocterna"), "e6.valeur", 0.2); // E6, texte du jeu : PÉN de RÉS +20 % pour tous les alliés
     if (a.mem && this.has("nocterna")) {
       const nc = this.get("nocterna");
-      if (g.nocMemoCd > 0) cd += (PJ(nc, "comp.valeur", nv(nc, 0.24, "BPSkill")) + (cyBeni(this, "nocterna") ? cyV(this, 0.12) : 0)) * (nc.cd + nocCd(nc, nc)) + (T(nc, 3) ? [0, 0.05, 0.15, 0.5, 0.65][Math.min(4, this.allies.filter((x) => x.voie === "Memory").length)] : 0); // « Averse à l'aube »
+      if (g.nocMemoCd > 0) cd += (PJ(nc, "comp.valeur", nv(nc, 0.24, "BPSkill")) + (cyBeni(this, "nocterna") ? cyV(this, 0.12) : 0)) * (cdBase(this, nc) + nocCd(nc, nc)) + (T(nc, 3) ? [0, 0.05, 0.15, 0.5, 0.65][Math.min(4, this.allies.filter((x) => x.voie === "Memory").length)] : 0); // « Averse à l'aube »
       if (E(nc, 1)) { const ne = this.enc ? this.enc.champ.filter((x) => x.alive && !x.intouchable).length : 1; o.extra2 = ne >= 4 ? 1.2 : ne === 3 ? 1.25 : ne === 2 ? 1.3 : PJ(nc, "e1.valeur", 1.5); } // rang 141301 : 120/125/130/150 % selon 4+/3/2/1 ennemis
     }
     if (a.name === "nocterna" || a.name === "nox") cd += nocCd(a.mem ? a.owner : a, a);
@@ -1726,12 +1726,17 @@ export class Battle {
       }
       // texte du jeu : DGT additionnels physiques de Robin → PÉN de toute l'équipe (Tribbie, Ruan Mei, E1…) et bonus de DGT (+50 % de la compétence, DGT physiques).
       const penR = this.penEquipe("phys");
-      const dmgR = 1 + (rb.dmg || 0) + (g.robin > 0 ? PJ(rb, "comp.valeur", nv(rb, 0.5, "BPSkill")) : 0);
+      // Ils sont infligés PAR Robin : son ATQ comprend le bonus de son propre Concerto (Skill03_AtkUp vise AllTeamMember, elle comprise) et ses DGT
+      // ceux que l'équipe lui donne (cône « Une route à jamais paisible » sous bouclier, Ruan Mei). Vidéo du 2026-12-26 : 19 907 lu, 19 904 calculé.
+      const atkR = rb.atk * (1 + PJ(rb, "ult.valeur", nv(rb, 0.228, "Ultra"))) + PJ(rb, "ult.valeur2", nv(rb, 200, "Ultra"));
+      const dmgR = 1 + (rb.dmg || 0) + (g.robin > 0 ? PJ(rb, "comp.valeur", nv(rb, 0.5, "BPSkill")) : 0)
+        + (g.lcEquipe || []).reduce((n, c) => n + (c.t === "dmg" && c.si === "attaquantBouclier" && c.src.alive && (rb.shield || 0) > 0 ? c.v : 0), 0)
+        + (g.rm > 0 ? PJ(rmu, "comp.valeur", nv(rmu, 0.32, "BPSkill")) + bonusRuanMei(rmu) : 0);
       if (this.enc) {
         // Rencontre : DGT additionnels physiques sur la cible principale, formule des vrais ennemis.
-        const d = encCoup(this, { tgt: targets[0][0], m: 1, tg: 0, crit: critR, base: rb.atk * PJ(rb, "ult.mult", nv(rb, 1.2, "Ultra")), dmg: dmgR, ign: 0, pen: penR, vuln, over: 1, tru: 1, extra_mult: 1, owner: rb, elem: "phys", brkEff: 1, ignore_weak: false, o: {}, kind: "other", ela: false, mem: false, attack: false, a: rb });
+        const d = encCoup(this, { tgt: targets[0][0], m: 1, tg: 0, crit: critR, base: atkR * PJ(rb, "ult.mult", nv(rb, 1.2, "Ultra")), dmg: dmgR, ign: 0, pen: penR, vuln, over: 1, tru: 1, extra_mult: 1, owner: rb, elem: "phys", brkEff: 1, ignore_weak: false, o: {}, kind: "other", ela: false, mem: false, attack: false, a: rb });
         total += d; totalBoucle += d;
-      } else total += rb.atk * PJ(rb, "ult.mult", nv(rb, 1.2, "Ultra")) * critR * dmgR * defm * (0.8 + penR) * (this.broken ? 2 : 0.5) * vuln;
+      } else total += atkR * PJ(rb, "ult.mult", nv(rb, 1.2, "Ultra")) * critR * dmgR * defm * (0.8 + penR) * (this.broken ? 2 : 0.5) * vuln;
     }
     if (!this.enc && this.cipherCompte && this.has("cipher")) {
       const ci = this.get("cipher");
@@ -5612,7 +5617,7 @@ function bronyaUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = energieUlt(a, PJ(a, "ult.energie", 5));
     for (const x of s.allies) x.buffs.bronUlt = PJ(a, "ult.duree", 2); // durée décomptée aux tours de chaque allié
-    s.g.bronCd = PJ(a, "ult.mult", nv(a, 0.16, "Ultra")) * a.cd + PJ(a, "ult.valeur2", nv(a, 0.2, "Ultra"));
+    s.g.bronCd = PJ(a, "ult.mult", nv(a, 0.16, "Ultra")) * cdBase(s, a) + PJ(a, "ult.valeur2", nv(a, 0.2, "Ultra"));
     s.cibler(a, s.allies); // cible « AllTeamMember » dans le jeu
     mom(s, a);
     tribbieFua(s, a);
@@ -6304,11 +6309,11 @@ export function phFin(s, a, restants = 0, sansFrappe = false) {
   }
   s.say(`Khaslana : frappe finale (${8 - restants}/8 tours), fin de la transformation`);
 }
-/** Contre de Calamité : robustesse 5 par ennemi (Stance_All 15 / 3), puis 10 à chacune des 4 frappes uniques (1er élément, 30 / 3) ; AvatarSkillConfig 140809, ShowStanceList [30, 15, 0]. */
+/** Contre de Calamité, attaque de suivi considérée comme une compétence (Skill21_Insert : OriginalAttackType Insert, RegardAttackType BPSkill) : robustesse 5 par ennemi (Stance_All 15 / 3), puis 10 à chacune des 4 frappes uniques (1er élément, 30 / 3) ; AvatarSkillConfig 140809, ShowStanceList [30, 15, 0]. */
 export function phCalcinContre(s, a) {
   const k = 1 + 0.2 * s.g.calcin;
-  s.hit(a, a.atk * PJ(a, "comp-calamite.mult", nv(a, 0.4, "BPSkill")) * k, "phys", AOE(5), { kind: "skill", contre: true });
-  for (let i = 0; i < 4; i++) s.hit(a, a.atk * PJ(a, "comp-calamite.mult2", nv(a, 0.3, "BPSkill")) * k, "phys", [[s.enc ? s.choice(s.enc.vivants()) || "boss" : cibleAlea(s), 1, 10]], { kind: "skill", attack: false });
+  s.hit(a, a.atk * PJ(a, "comp-calamite.mult", nv(a, 0.4, "BPSkill")) * k, "phys", AOE(5), { kind: "skill", commeFua: true, contre: true });
+  for (let i = 0; i < 4; i++) s.hit(a, a.atk * PJ(a, "comp-calamite.mult2", nv(a, 0.3, "BPSkill")) * k, "phys", [[s.enc ? s.choice(s.enc.vivants()) || "boss" : cibleAlea(s), 1, 10]], { kind: "skill", commeFua: true, attack: false });
   s.g.calcin = 0;
 }
 /**
@@ -6331,6 +6336,14 @@ export function phRetientCalamite(s) {
   if (!s.enc) return false;
   return s.enc.vivants().some((e) => /IronTombCore/.test(e.d.ia) || (s.enc.mode === "ombre" && e.broken && (RANG_FORCE[e.d.rang] || 2) >= 4));
 }
+/**
+ * Auto-combat à 1 ou 2 ennemis : Calamité et ATQ renforcée ont exactement la même note (Add100_Phainon_00_Common_EnemyCountCheck vaut 0 sous 2,5
+ * ennemis). Les deux ont été vues en jeu : Calamité sur un boss seul en Rupture (joueur, 2026-12-16), ATQ renforcée face à deux ennemis (vidéo du
+ * 2026-12-26). Tirage au sort ; à la main, le joueur garde la Calamité.
+ */
+function phEgalite(s, a) {
+  return !!s.enc && !a.main && s.enc.vivants().length < 3 && s.rand() < 0.5;
+}
 function khaslanaTour(s, a) {
   a.toursKh += 1;
   let rompu = null;
@@ -6339,11 +6352,10 @@ function khaslanaTour(s, a) {
   if (a.toursKh >= 8) return phFin(s, a, 0);
   if (a.fleaux >= 4) {
     phCompetence(s, a, () => phFondation(s, a)); // Fondation : Jugement de la mort stellaire
-  } else if (!(rompu = phBossRompu(s, a)) && !phRetientCalamite(s) && a.hp >= 0.1 * a.max) {
+  } else if (!(rompu = phBossRompu(s, a)) && !phRetientCalamite(s) && a.hp >= 0.1 * a.max && !phEgalite(s, a)) {
     // IA d'auto-combat du jeu (Config/ConfigAI/ComplexSkillAIGlobalGroup/Avatar/Avatar_Phainon_00_ComplexSkillAI) :
     // Fondation (Skill22) +1000 dès 4 Fléaux (Skill22_Energy ≥ 3,5) ; Calamité (Skill21) +100 à 3 ennemis ou plus,
-    // à égalité avec l'ATQ renforcée (Skill11) sinon, et quasi exclue sous 10 % de PV. À égalité, l'auto-combat
-    // lance la Calamité, même sur un boss en Rupture (observé par le joueur, 2026-12-16) : on fait pareil.
+    // à égalité avec l'ATQ renforcée (Skill11) sinon (voir phEgalite), et quasi exclue sous 10 % de PV.
     // Calamité : Décret calcinâme — Fléaux = nombre d'ennemis, tous les ennemis agissent tout de suite
     // (+1 Calcinâme par ennemi qui agit), puis contre.
     if (s.g.deco === a.name && s.get("cerydra")) { // Skill21 est une compétence (SkillType Skill) sur soi : 1 charge et 5 d'énergie pour Cérydra, sans Coup de main
@@ -9506,7 +9518,7 @@ KITS.sparkle = {
       if (a.gratuit) a.gratuit = false;
       else s.depensePC();
       sparkleVit(s, a);
-      s.g.sparkCd = PJ(a, "comp.valeur", nv(a, 0.24, "BPSkill")) * a.cd + PJ(a, "comp.valeur2", nv(a, 0.45, "BPSkill")) + (E(a, 6) ? PJ(a, "e6.valeur", 0.3) * a.cd : 0);
+      s.g.sparkCd = PJ(a, "comp.valeur", nv(a, 0.24, "BPSkill")) * cdBase(s, a) + PJ(a, "comp.valeur2", nv(a, 0.45, "BPSkill")) + (E(a, 6) ? PJ(a, "e6.valeur", 0.3) * cdBase(s, a) : 0);
       s.g.sparkT = t.name;
       for (const x of s.allies) if (x.sparkProp > 0 && x.name !== t.name) x.sparkProp = 0; // nouvelle compétence : l'ancienne propagation est remplacée
       // texte du jeu (E6) : à la compétence, le bonus de DGT CRIT s'applique aussi à tous les coéquipiers sous Énigme
@@ -12155,6 +12167,15 @@ function lcIrreprochable(s, u) {
   s.heal(u, u.lcIrrep.soin * u.atk);
   u.buffs.lcIrrep = s.tours(u, 1);
 }
+/**
+ * DGT CRIT d'un soutien (Dimanche, Bronya, Hanabi, Nocterna) lus par son propre bonus : propriété CriticalDamageBase, qui comprend les bonus de
+ * l'équipe posés sur lui (talent de Robin +20 %, Ermite des étoiles sous bouclier) mais pas les DGT CRIT convertis (CriticalDamageConvert).
+ * Prouvé par la vidéo du joueur du 2026-12-26 : rapport critique / normal lu 4,580, calculé 4,579 (4,474 sans ces bonus).
+ */
+function cdBase(s, x) {
+  const rb = s.get("robin");
+  return x.cd + (rb ? PJ(rb, "talent.valeur", nv(rb, 0.2, "Talent")) : 0) + (s.g.recluseCd > 0 && (x.shield || 0) > 0 ? s.g.recluseCd : 0);
+}
 /** Ultimes qui visent des alliés. */
 const ULT_ALLIES = new Set(["bronya", "ruanmei", "robin", "sunday", "yukong", "hanya", "sparkle", "tingyun", "asta", "mcharmo"]);
 const LC_RELUS = ["lcMonde", "lcMeme", "lcPostUlt", "lcIrrep", "lcFeu", "lcFeuRupt", "lcTraces", "lcTracesVit", "lcNuit", "lcNuitRupt", "lcTapis", "lcEnfer", "lcPrintemps"];
@@ -12440,6 +12461,7 @@ function lcFinTour(s, u) {
     u.bailuMax = 0;
   }
   if (u.lcTemp) {
+    if (u.khaslana) for (const b of u.lcTemp) b.fin += 1; // transformé pendant ce tour : figés comme ses autres bonus (voir tourAllie)
     for (const b of u.lcTemp) if (b.fin === u.toursJoues) {
       if (b.t === "spd") changerVit(u, -b.v);
       else s.effetGenerique(u, b.t, -b.v);
@@ -15630,7 +15652,7 @@ function armureGuerreCran(s, e, x, g) {
  *     des PV max à chaque attaque. La Rupture détruit aussi l'armure. Recharge à la fin de son tour (surraffinée : seulement à 0) ;
  *   - Gloire (Brave) : 1 au départ, +1 par PC consommé par l'allié, DGT CRIT ; un mnémesprit a celle de son invocateur. Ramenée à 1 après
  *     Royaumes balayés, à la sortie de Rupture en phase 1 et au changement de phase. Limite de PC : 999 (BPMax) ;
- *   - Le Donateur (corbillard, non sélectionnable, PV partagés) agit après lui et invoque 4 Conquis : un tour sur deux en phase 1, à chaque
+ *   - Le Donateur (corbillard, non sélectionnable, PV partagés) agit après lui et invoque 4 Conquis : tours 1, 3, 5… en phase 1, à chaque
  *     tour en phase 2. Conquis éliminé : le boss perd une part de ses PV max et de la robustesse, même protégée ;
  *   - phase 2 : une compétence renforcée par Conquis à l'Armure surraffinée intacte (Act1Flag à Act4Flag), charge, puis Châtiment céleste du Conflit ;
  *   - difficulté 4 (SkillEX04) : par Conquis présent, DGT subis −10 % et DGT infligés +5 % pour tout le camp ennemi.
@@ -15761,8 +15783,9 @@ function nikFinTour(s, e) {
   if (e.broken) return;
   if (e.phase < 2) {
     if (!n.charge) e.guerre = { ...nikGarde(n.p1[0], n.p1), cle: e.guerre.cle };
-    n.tours = 1 - n.tours; // MDF_TurnCount : 0 au départ
-    if (n.tours === 0) nikInvoquer(s, e);
+    const agit = !n.tours; // lié dès sa création (SkillP01), puis au tour SUIVANT quand MDF_TurnCount vaut 1 : tours 1, 3, 5…
+    n.tours = 1 - n.tours;
+    if (agit) nikInvoquer(s, e);
     return;
   }
   if (e.guerre.n <= 0) e.guerre = { ...nikSur(e), cle: e.guerre.cle };

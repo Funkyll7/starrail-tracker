@@ -628,6 +628,11 @@
    "date": "2026-12-26",
    "mode": "ombre",
    "constat": "À la main, Phaénon attend le Concerto prêt de Robin : 30224 n3 1 177 → 2 974 (1 058-3 210, 58 % de victoires, 100 combats) pour 3 511 ; 30223 n1 3 811 pour 3 816, Arbitrage 1103 et 1202 6 pour 6, Chaos 1037 n1 9 cycles : inchangés."
+  },
+  {
+   "date": "2026-12-26",
+   "mode": "chaos",
+   "constat": "Deux vidéos comparées coup par coup (1.188.0, 200 combats, F = 1). 1037 étage 12 stellaire n2 : 0 % → 70 % de victoires, 6 cycles (5-9) pour 7. n1 : 12 → 11 cycles (7-20), 95 % de victoires, 43 combats sur 200 à 9 ou moins, pour 9. Coups de Phaénon et de Robin à 0,04 % près (46 626 / 46 645, 86 830 / 86 866, 17 914 / 17 916). Arbitrage 1103 : 65 % → 54 % de victoires (6 pour 6). Toujours refusés : total stellaire de 11 cycles (record antérieur aux vidéos), Ombre 30224 n1 et n3, Ombre 30223 n1 et n2, Fiction 20284 n1 et n2."
   }
  ],
  "runsReelles": [
@@ -683,6 +688,26 @@
    "equipe": "nœud 1 : Hysilens / Kafka / Cygne noir / Aventurine ; nœud 2 : Achéron / Jiaoqiu / Welt / Robin",
    "detail": "29 680 et 24 260, en auto-combat. Nœud 1 : 7 ultimes de Kafka, 4 de Hysilens, 3 du Cygne noir, 3 d'Aventurine (simulateur : 6,3 / 3,8 / 3,0 / 3,0).",
    "source": "deux vidéos du joueur, 2026-12-25"
+  },
+  {
+   "date": "2026-12-26",
+   "mode": "chaos",
+   "saison": 1037,
+   "etage": "12 stellaire, nœud 1",
+   "equipe": "Phaénon / Robin / Dimanche / Dan Heng • Permansor Terrae",
+   "cycles": 9,
+   "detail": "Auto. Première transformation (8 tours) : Fondation, Calamité, Fondation, ATQ renforcée (2 ennemis), Fondation, Calamité, Fondation, frappe finale. Coups critiques : Fondation 46 645 (51 827 sur une cible en Rupture), contre de Calamité 86 866 et 65 149, DGT additionnels de Robin 17 916 (19 907 en Rupture), Turbulence 89 244.",
+   "source": "vidéos du joueur, 2026-12-26"
+  },
+  {
+   "date": "2026-12-26",
+   "mode": "chaos",
+   "saison": 1037,
+   "etage": "12 stellaire, nœud 2",
+   "equipe": "Hysilens / Kafka / Achéron / Gallagher",
+   "cycles": 7,
+   "detail": "Auto. Nikador : le Donateur invoque les Conquis aux tours 1 et 3 (pas au 2) ; phase 2 : invocation, rien, Châtiment, invocation, rien.",
+   "source": "vidéos du joueur, 2026-12-26"
   }
  ]
 }
