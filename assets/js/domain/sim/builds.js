@@ -14,7 +14,8 @@
  * Source des stats d'une simulation (choisie au lancement) :
  *   reliques  le panneau réel de chaque perso ;
  *   guides    le build du guide de chaque perso (panneau réel si pas de guide) ;
- *   choisis   le build sélectionné sur la fiche de chaque perso (perso.buildChoisi).
+ *   choisis   le build sélectionné sur la fiche de chaque perso (perso.buildChoisi) ;
+ *   mieux     le guide, seulement pour les persos moins bien équipés que lui (guideUtile).
  */
 
 import { equipementHypothetique, kitPour } from "./profils.js";
@@ -24,6 +25,7 @@ export const SOURCES_STATS = [
   ["reliques", "mes reliques"],
   ["guides", "guides (stats recommandées)"],
   ["choisis", "build choisi sur chaque fiche"],
+  ["mieux", "guide pour les moins bien équipés"],
 ];
 
 export const CHAMPS_BUILD = [
@@ -76,6 +78,24 @@ export function buildGuide(perso) {
   return { id: "guide", nom: `Guide (${g.source.nom})`, stats, sets: g.sets, cone, base: g.base, guide: g, virtuel: true };
 }
 
+/**
+ * Le build du guide si le perso est nettement moins bien équipé que lui, sinon null.
+ * Attaquant (le guide vise des CRIT) : stat principale × CRIT × bonus de DGT, 20 % de mieux au moins.
+ * Autre rôle : une stat visée par le guide manque de plus de 25 %.
+ */
+export function guideUtile(perso) {
+  const b = buildGuide(perso);
+  if (!b) return null;
+  const c = b.guide.cibles || {}, moi = perso.stats || {}, lui = b.stats || {};
+  if (!moi.hp) return b; // aucune stat lue : le guide est la seule base
+  if (c.cr || c.cd) {
+    const k = ["atk", "hp", "def"].find((x) => c[x]) || "atk";
+    const force = (s) => (s[k] || 0) * (1 + (Math.min(100, s.cr || 0) / 100) * ((s.cd || 0) / 100)) * (1 + (s.dmg || 0) / 100);
+    return force(lui) > force(moi) * 1.2 ? b : null;
+  }
+  return Object.keys(c).some((k) => (moi[k] || 0) < (lui[k] || 0) * 0.75) ? b : null;
+}
+
 /** Tous les builds d'un perso, virtuels compris, dans l'ordre d'affichage. */
 export function listeBuilds(perso) {
   const out = [{ id: "reliques", nom: "Mes reliques", stats: perso.stats || {}, sets: perso.sets || [], cone: perso.cone || null, virtuel: true }];
@@ -97,11 +117,16 @@ export function statsSansSets(perso, build = null) {
 
 /** Copie des persos équipés selon la source choisie (le compte n'est pas modifié). */
 export function persosAvecBuilds(personnages, source = "reliques") {
-  if (source !== "guides" && source !== "choisis") return personnages;
+  if (source !== "guides" && source !== "choisis" && source !== "mieux") return personnages;
   const out = {};
   for (const [id, p] of Object.entries(personnages || {})) {
     if (!p || p.supprime) {
       out[id] = p;
+      continue;
+    }
+    if (source === "mieux") {
+      const g = guideUtile(p);
+      out[id] = g ? appliquerBuild(p, g) : p;
       continue;
     }
     const voulu = source === "guides" ? "guide" : p.buildChoisi || "reliques";

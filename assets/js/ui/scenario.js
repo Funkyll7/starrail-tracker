@@ -49,9 +49,10 @@ export function eidolonSimulee(s, id) {
 }
 
 /** Copie des persos du compte avec les eidolons du scénario (le compte n'est pas touché). */
-export function persosPourCalcul(compte) {
+/** `source` remplace la source des stats du scénario (« reliques » : l'équipement actuel). */
+export function persosPourCalcul(compte, source = null) {
   const s = lireScenario();
-  const equipes = { ...persosAvecBuilds(compte.personnages, s.stats) };
+  const equipes = { ...persosAvecBuilds(compte.personnages, source || s.stats) };
   // Ancien réglage « Façon de jouer » des fiches (1.181.0) : la recherche se fait toujours en auto, l'essai à la main est séparé.
   for (const [id, p] of Object.entries(equipes)) if (p && p.modeMain) equipes[id] = { ...p, modeMain: false };
   if (s.mode === "compte") return equipes;

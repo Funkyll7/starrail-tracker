@@ -9,9 +9,10 @@ import { urlJeu, urlMonstre, urlPerso, idPerso } from "./images.js";
 import { A, el, esc, te, nb, pct, par, img, bouge, suite, MONTE, SAUTE, RM, pilules, pose, morph, anim, ouvre, ferme, dit, peindre, surClic, surRetour } from "./coque.js";
 import { chercher, annuler, enCours, ranger, resultat, surProgres, oublierRecherches } from "./recherche.js";
 import { AIDE_MAIN, pasLisible, niveauAideAha } from "./simmode.js";
-import { blocScenario } from "./scenario.js";
+import { blocScenario, lireScenario, poserStats } from "./scenario.js";
 import { cleNiveau } from "../domain/performances.js";
 import { moitiesDe, objectifsDe, objectifsEtage } from "../domain/sim/modes.js";
+import { guideDe } from "../domain/sim/builds.js";
 import { coneParId } from "../domain/sim/catalogue-cones.js";
 import { niveauSim } from "../domain/sim/profils.js";
 import { importer, lier } from "./liaison.js";
@@ -208,7 +209,8 @@ function equipes() {
       : q.resultat ? (points() ? total(q.resultat.points.med) : q.resultat.victoire < 0.5 ? t("perdu") : total(q.resultat.cycles.med)) : "";
     return `<section class="eq"><h3><div>${seul ? t("Ton équipe") : t(`Équipe ${k + 1}`)} ${t("contre")} ${te(e ? e.nom : "?")}${b ? `<small>${t("Bénédiction :")} ${te(b)}</small>` : ""}</div>${v ? `<span>${v}</span>` : ""}</h3><div class="per">${(voirRecord ? q.ids : q.membres).map((id) => {
       const m = membre(id, voirRecord), h = q.equipements && q.equipements[id] && q.equipements[id].hypo;
-      return `<button class="${h ? "chg" : ""}" data-p="${k},${esc(id)}">${img(m.src)}${esc(m.nom)}</button>`;
+      const g = !voirRecord && prevu(id);
+      return `<button class="${h && !g ? "chg" : ""}" data-p="${k},${esc(id)}">${img(m.src)}${g ? `<u>${t(g.id === "guide" ? "Guide" : "Build")}</u>` : ""}${esc(m.nom)}</button>`;
     }).join("")}</div></section>`;
   }).join("");
 }
@@ -228,6 +230,24 @@ function verdict() {
   const moins = R && (n < R.etoiles || (n === R.etoiles && (c ? x.med > R.valeur : x.med < R.valeur)));
   return `${ong}<button class="ver" data-f="sta"><strong>${n} / ${x.max_etoiles} ★</strong><p><b>${moins ? t("Moins bien que ton record") : t("Pas encore toutes les étoiles")}</b>${x.main || r.essais.main ? `${V.main ? t("À la main,") : t("En auto,")} ` : ""}${t("en général")} ${total(x.med)}. ${besoin} <u>${t("Statistiques")}</u></p></button>`;
 }
+const prevu = (id) => { const r = trouve(); return (r && r.prevus && r.prevus[id]) || null; };
+/** Résultat obtenu avec des builds que le joueur n'a pas encore : le dire, et comparer à l'équipement actuel. */
+function aViser() {
+  const r = trouve(), l = r && r.prevus ? Object.keys(r.prevus) : [], a = r && r.actuel;
+  if (!l.length || (record() && V.vr)) return "";
+  const noms = l.map((id) => membre(id).nom).join(", "), seul = r.equipes.length < 2;
+  const dit1 = (z) => (!points() && z.victoire < 0.5 ? t("perdu") : total(z.med));
+  // Équipe par équipe : ce que le build apporte vraiment.
+  const lig = a ? r.equipes.map((q, k) => {
+    if (!q.membres.some((id) => r.prevus[id])) return "";
+    const u = r.essais.noeuds[k], v = a.noeuds[k], x = dit1(u), y = dit1(v), nom = seul ? t("Ton équipe") : t(`Équipe ${k + 1}`);
+    if (x === y && x === t("perdu")) return `<p><b>${nom}</b> ${t("Même avec ce build, le combat est perdu.")}</p>`;
+    if (x === y && u.victoire - v.victoire >= 0.1) return `<p><b>${nom}</b> ${pct(Math.round(u.victoire * 100))} ${t("de victoires avec ce build,")} ${pct(Math.round(v.victoire * 100))} ${t("avec ton équipement actuel.")}</p>`;
+    if (x === y) return `<p><b>${nom}</b> ${t("Rien à changer ici : même résultat avec ton équipement actuel.")}</p>`;
+    return `<p><b>${nom}</b> ${x} ${t("avec ce build,")} ${y} ${t("avec ton équipement actuel.")}</p>`;
+  }).join("") : "";
+  return `<div class="avi"><p><b>${t("Avec un build que tu n'as pas encore :")}</b> ${esc(noms)}. ${t("Touche le portrait pour voir quoi viser.")}</p>${lig}</div>`;
+}
 /** Total à atteindre pour toutes les étoiles (null si l'objectif se compte par équipe). */
 function seuil() {
   const l = parties(), o = objectifs(l), max = l[0].niv.cycles || 0;
@@ -239,10 +259,11 @@ function legende() {
   const r = trouve();
   if (record() && V.vr) return `<p class="legn">${t("Choisis un portrait pour voir son équipement.")}</p>`;
   if (!r) return "";
+  if (Object.keys(r.prevus || {}).length) return "";
   if (r.choisies) return `<p class="legn">${t("Tes équipes, avec leur équipement actuel.")}</p>`;
   return `<p class="legn">${r.equipes.some((q) => Object.values(q.equipements || {}).some((e) => e.hypo)) ? t("Cadre doré : un meilleur équipement existe dans ton compte.") : t("Garde ton équipement, c'est déjà le meilleur.")}</p>`;
 }
-const res = () => verdict() + equipes() + legende();
+const res = () => verdict() + aViser() + equipes() + legende();
 
 function recherche() {
   const T = enCours(), a = T && T.apercu, l = parties();
@@ -359,6 +380,8 @@ function fiche(k, id) {
   const enJeu = record() && V.vr, r = trouve(), q = !enJeu && r ? r.equipes[k] : null, m = membre(id, enJeu), p = m.p, x = q && q.equipements && q.equipements[id], h = x && x.hypo;
   if (!p) return ouvre(`<h3>${esc(m.nom)}</h3><p>${t("Ce personnage n'est pas dans ton compte importé.")}</p>`);
   let corps;
+  const g = !enJeu && prevu(id);
+  if (g) return ouvre(cible(p, g, x));
   const porte = p.cone ? nomCone({ nom: p.cone.nom }) + ` (S${p.cone.s || 1})` : t("Sans cône");
   if (h) {
     const g = q.gain || {}, a = g.avant, b = q.resultat;
@@ -369,6 +392,19 @@ function fiche(k, id) {
     corps = `<p>${gain}</p><div class="cmp"><div><b>${t("Tu portes")}</b>${listeSets(p.sets)}${change ? `<p>${esc(porte)}</p>` : ""}</div><div><b>${t("Mets plutôt")}</b>${listeSets(x.sets, p.sets || [])}${change ? `<p><strong>${esc(nomCone(h.cone))} (S${h.cone.s})</strong></p>` : ""}</div></div>${change ? "" : `<p>${t("Cône à garder :")} ${esc(c ? `${nomCone(c)} (S${c.s})` : porte)}</p>`}`;
   } else corps = `<div class="cmp" style="grid-template-columns:1fr"><div><b>${q && !r.choisies ? t("Garde ton équipement") : t("Équipement actuel")}</b><ul><li>${esc(porte)}</li></ul>${listeSets(p.sets)}</div></div>`;
   ouvre(`<h3>${te(p.nom)}</h3>${corps}<button class="lien" data-pf="${esc(p.id)}" style="color:var(--enc);font-weight:600;margin-top:6px">${t("Ouvrir la fiche complète")}</button>`);
+}
+
+const VISE = { hp: "PV", atk: "ATQ", def: "DÉF", spd: "VIT", cr: "Taux CRIT", cd: "DGT CRIT", dmg: "Bonus DGT", brk: "Rupture", ehr: "Chances d'app.", res: "RÉS effets", err: "Régén. énergie", heal: "Soins", elation: "Allégresse" };
+const PIECES = { corps: "Corps", pieds: "Pieds", sphere: "Sphère", corde: "Corde" };
+/** Ce qu'il faut viser : statistiques, pièces et ensembles du build joué, à côté de ceux du joueur. */
+function cible(p, b, x) {
+  const g = b.id === "guide" ? guideDe(p) : null, moi = p.stats || {}, c = (g && g.cibles) || {};
+  const plats = ["hp", "atk", "def", "spd"], f = (k, v) => (plats.includes(k) ? nb(Math.round(v)) : pct(nb(Math.round((v + (k === "err" ? 100 : 0)) * 10) / 10, 1)));
+  const L = Object.keys(VISE).filter((k) => (Object.keys(c).length ? c[k] || k === "dmg" || k === "err" : true) && b.stats[k]);
+  return `<h3>${te(p.nom)}</h3><h4>${t("À viser")}</h4><table class="cmpt"><tr><th></th><th>${t("Toi")}</th><th>${t("Objectif")}</th></tr>${L.map((k) => { const ok = (moi[k] || 0) >= b.stats[k] * 0.98; return `<tr><td>${t(VISE[k])}</td><td>${f(k, moi[k] || 0)}</td><td class="${ok ? "bon" : "man"}">${ok ? "✓" : f(k, b.stats[k])}</td></tr>`; }).join("")}</table>
+${g && g.mains ? `<h4>${t("Statistique principale")}</h4><ul>${Object.entries(g.mains).map(([k, v]) => `<li>${t(PIECES[k] || k)} : ${String(v).split("/").map((y) => (y.endsWith("_pct") ? `${t(VISE[y.slice(0, -4)])} %` : t(VISE[y] || y))).join(" / ")}</li>`).join("")}</ul>` : ""}
+<h4>${t("Reliques")}</h4>${listeSets(x && x.sets ? x.sets : b.sets, p.sets || [])}<p><b>${t("Cône :")}</b> ${esc((x && x.hypo && x.hypo.cone ? nomCone(x.hypo.cone) : b.cone && nomCone({ nom: b.cone.nom })) || t("Aucun"))}</p>
+${g ? `<p><a href="${esc(g.source.url)}" target="_blank" rel="noopener">${te(g.source.nom)}</a>, ${t("statistiques hors combat.")}</p>` : ""}<button class="lien" data-pf="${esc(p.id)}">${t("Ouvrir la fiche complète")}</button>`;
 }
 
 /** Barres de la répartition des 100 combats. */
@@ -420,9 +456,10 @@ async function bonus() {
   ouvre(`<h3>${t("Bonus de l'étage")}</h3>${b.map(bloc).join("")}${listes.map((l, i) => `<h4>${t("Bénédictions au choix")}${listes.length > 1 ? `, ${t(`équipe ${i + 1}`)}` : ""}</h4>${l.map(bloc).join("")}`).join("")}${(s.buffsSecondaires || []).length ? `<h4>${t("Effets secondaires")}</h4>${s.buffsSecondaires.map(bloc).join("")}` : ""}${!b.length && !listes.length ? `<p>${t("Cet étage n'a pas de bonus.")}</p>` : ""}${listes.length ? `<p>${t("La recherche choisit la meilleure pour chaque équipe.")}</p>` : ""}`);
 }
 function reglages(garde) {
-  const aha = niveauAideAha(ctx.compte);
+  const aha = niveauAideAha(ctx.compte), src = lireScenario().stats || "reliques";
   const o = (k, v, l, a) => `<button data-${k}="${v}" aria-pressed="${a}">${t(l)}</button>`;
   ouvre(`<h3>${t("Réglages de la recherche")}</h3><h4>${t("Durée")}</h4><div class="ong">${o("rg", "rapide", "Rapide (1 min)", V.prof === "rapide")}${o("rg", "approfondie", "Approfondie (10 min)", V.prof === "approfondie")}</div><p>${V.prof === "rapide" ? t("Suffit presque toujours.") : t("Quatre fois plus de combats, et tous tes équipements essayés un par un.")}</p>
+<h4>${t("Équipement des personnages")}</h4><div class="ong">${o("eq", "reliques", "Le mien", src === "reliques")}${o("eq", "mieux", "Guide si meilleur", src === "mieux")}${src === "choisis" || ctx.compte.listePersos().some((p) => p.buildChoisi && p.buildChoisi !== "reliques") ? o("eq", "choisis", "Mes builds", src === "choisis") : ""}</div><p>${t(src === "mieux" ? "Les personnages mal équipés sont joués avec le build de leur guide. Le résultat te dit quoi viser." : src === "choisis" ? "Chaque personnage est joué avec le build choisi sur sa fiche." : src === "guides" ? "Tous les personnages sont joués avec le build de leur guide." : "Tes personnages sont joués avec ce qu'ils portent, ou mieux si ton compte l'a.")}</p>
 <h4>${t("Aide d'Aha")}</h4><div class="ong">${[0, 1, 2, 3].map((x) => o("ah", x, x ? `Niv. ${x}` : "Aucune", aha === x)).join("")}</div><p>${t("Bonus de l'événement « Puissance des vœux », dans les étages touchés par la Voracité. Niveau 3 une fois l'événement terminé.")}</p>
 <button class="lien" data-f="sce">${t("Essayer d'autres eidolons ou statistiques")}</button>`, { garde });
 }
@@ -518,6 +555,7 @@ surClic((b, d) => {
   else if ("ar" in d) retour();
   else if (d.z) zoomer(b, d.z);
   else if (d.rg) { V.prof = d.rg; reglages(true); }
+  else if (d.eq) { poserStats(d.eq); oublierRecherches(); reglages(true); }
   else if (d.ah) { ctx.compte.enregistrerJoueur({ aideAha: +d.ah }); oublierRecherches(); reglages(true); }
   else if (d.sa) { V.saisons[V.m] = +d.sa; V.n = null; placer(); ferme(); vue(); }
   else if ("su" in d) { ferme(); ctx.aller("mode-ombre", { sous: "runs" }); }

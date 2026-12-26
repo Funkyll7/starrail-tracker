@@ -185,7 +185,7 @@ ok2("cônes reconnus par leur nom FR ou EN", () => {
   assert.equal(trouverCone("Lumières nocturnes").auto, true); // tous les cônes du jeu sont au catalogue (générés)
 });
 
-const { statsSansSets, appliquerBuild, persosAvecBuilds, copierBuild, listeBuilds, buildGuide } = await import("../assets/js/domain/sim/builds.js");
+const { guideUtile, statsSansSets, appliquerBuild, persosAvecBuilds, copierBuild, listeBuilds, buildGuide } = await import("../assets/js/domain/sim/builds.js");
 ok2("builds : sans bonus de sets, build perso appliqué, source « reliques » = compte tel quel", () => {
   const ph = P.phainon; // Capitaine des mers déchaînées 4p (2p DGT CRIT +16) + Arène rutilante (CRIT +8)
   const sans = statsSansSets(ph);
@@ -434,4 +434,13 @@ ok("import HoYoLAB : eidolon Ex lu dans ex_ranks, pour tout perso ; sans ce cham
   importerDansCompte(c, persos);
   assert.deepEqual(c.l.map((p) => p.exEidolon), [true, false, true, true]);
   assert.ok(c.l[0].exMaj > "2026-12-24"); assert.equal(c.l[2].exMaj, "2026-12-24");
+});
+
+ok("« Guide si meilleur » : le guide ne remplace que l'équipement nettement moins bon", () => {
+  const g = buildGuide({ id: "aglaea", kit: "aglaea", nom: "Aglaé", stats: { hp: 1 } }), base = { id: "aglaea", kit: "aglaea", nom: "Aglaé" };
+  const faible = { ...base, stats: { ...g.stats, cr: 40 }, sets: [] }, bon = { ...base, stats: { ...g.stats }, sets: g.sets };
+  assert.ok(guideUtile(faible)); assert.equal(guideUtile(bon), null);
+  const l = persosAvecBuilds({ a: faible, b: bon }, "mieux");
+  assert.equal(l.a.buildUtilise, "guide"); assert.equal(l.b, bon);
+  assert.equal(guideUtile({ id: "inconnu", nom: "Sans guide", stats: { hp: 1 } }), null);
 });
