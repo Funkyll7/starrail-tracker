@@ -357,7 +357,7 @@ export class Battle {
       for (const e of (m.st && m.st.effets) || []) {
         let v = e.v;
         // Effet positif donné à toute l'équipe par un cône ou un set (StatusType Buff dans StatusConfig) : compté par la trace A2 d'Ellen.
-        // Flotte des sans-âge et Quille brisée (equipeAtk, equipeCd) n'ont pas d'effet de ce type dans les fichiers.
+        // Flotte de l'éternel et Quille brisée (equipeAtk, equipeCd) n'ont pas d'effet de ce type dans les fichiers.
         if (!e.debut && !e.si && !/energie|^equipeAtk$|^equipeCd$|SurUlt|Suivant|^noct/i.test(e.t) && (e.equipe || /equipe/i.test(e.t))) u.donEquip = true;
         if (e.energieMin && !((u.ecost || 0) >= e.energieMin)) continue;
         if (e.parEnergie) {
@@ -568,7 +568,7 @@ export class Battle {
     if (this.g.lcBloom) for (const x of this.allies) if (x.voie && this.allies.some((y) => y !== x && y.voie === x.voie)) x.cd += this.g.lcBloom;
     for (const x of this.allies) x.lcRelus = LC_RELUS.some((k) => x[k]);
     for (const x of this.allies) x.lcActif = Object.keys(x).some((k) => k.startsWith("lc") && x[k]);
-    if (this.g.pcDebut) this.sp = Math.min(this.spMax || 5, this.sp + this.g.pcDebut); // Passant du nuage errant
+    if (this.g.pcDebut) this.sp = Math.min(this.spMax || 5, this.sp + this.g.pcDebut); // Vagabond foulenuage
   }
 
   /** Un effet « générique » (stat ou bonus de DGT par type de capacité) sur une unité. */
@@ -12397,7 +12397,7 @@ function lcPerte(s, a, real, consume) {
     changerVit(a, -a.lcRiv.vit * a.vitBase);
   }
   if (consume && a.lcInacc) a.lcInacc.actif = true;
-  // Disciple de la longévité : PV perdus (attaque ou consommation) → CRIT + x % (2 cumuls, 2 tours).
+  // Disciple longévive : PV perdus (attaque ou consommation) → CRIT + x % (2 cumuls, 2 tours).
   if (a.lcLongevite) {
     if (!((a.buffs.lcLongevite || 0) > 0)) a.lcLongeviteN = 0;
     a.lcLongeviteN = Math.min(2, a.lcLongeviteN + 1);

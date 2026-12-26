@@ -109,7 +109,7 @@ function fiche(garde = false) {
   }
   if (V.s === "persos") {
     const p = x.jeu, fem = Number(p.id) >= 8000 ? Number(p.id) % 2 === 0 : undefined, g = (s) => genre(s, fem), b = p.base80 || {}, tj = TRACES_JEU[p.id] || {}, ex = J.ex[p.id];
-    const haut = `${tete(x, `<p>${img(urlElement(x.el))} ${te(ELEMENTS[x.el].nom)}, ${te(x.voie)}</p><p>${t("PV")} ${nb(Math.round(b.hp))}, ${t("ATQ")} ${nb(Math.round(b.atk))}, ${t("DÉF")} ${nb(Math.round(b.def))}, ${t("VIT")} ${nb(b.spd)}</p><p>${t("Énergie")} ${p.energie ?? t("spéciale")}, ${t("agressivité")} ${b.aggro ?? "?"}</p>`)}${onglets([["kit", "Kit"], ["traces", "Traces"], ["eid", "Eidolons"], ["sim", "Simulation"]])}`;
+    const haut = `${tete(x, `<p>${img(urlElement(x.el))} ${te(ELEMENTS[x.el].nom)}, ${te(x.voie)}</p><p>${t("PV")} ${nb(Math.round(b.hp))}, ${t("ATQ")} ${nb(Math.round(b.atk))}, ${t("DÉF")} ${nb(Math.round(b.def))}, ${t("VIT")} ${nb(b.spd)}</p><p>${t("Énergie")} ${p.energie ?? t("spéciale")}, ${t("agressivité")} ${b.taunt ?? "?"}</p>`)}${onglets([["kit", "Kit"], ["traces", "Traces"], ["eid", "Eidolons"], ["sim", "Simulation"]])}`;
     if (V.o === "sim") return revue(haut, chargerFichePerso(p.id), `perso:${p.id}:`, garde);
     const corps = V.o === "kit" ? p.competences.filter((y, i, l) => l.findIndex((z) => z.texte === y.texte) === i).map((y) => bloc(te(y.typeTexte || y.type), g(y.nom), g(y.texte))).join("")
       : V.o === "traces" ? Object.entries(tj.majeures || {}).map(([k, y]) => bloc(te({ 1: "Élévation 2", 2: "Élévation 4", 3: "Élévation 6", 4: "Spéciale" }[k]), g(y.nom), g(y.texte))).join("") + `<section class="cap"><small class="k">${t("Bonus de stat")}</small><p>${Object.entries(p.statsTraces || {}).map(([k, v]) => te(libelleMineure(k, v))).join(", ")}</p></section>`

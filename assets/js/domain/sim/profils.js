@@ -115,7 +115,7 @@ export function kitSimule(kit) {
 }
 
 /**
- * Bonus de CRIT conditionnel de la Poétesse du deuil effondré (4p) :
+ * Bonus de CRIT conditionnel de la Poétesse du déclin funèbre (4p) :
  * +20 % si VIT < 110 avant le combat, +32 % si VIT < 95.
  * La VIT du panneau tient déjà compte du −8 % du set.
  */

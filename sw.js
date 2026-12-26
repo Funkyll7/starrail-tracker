@@ -24,7 +24,7 @@
 const VERSION = "funkyllrail-1.185.0";
 const CACHE = `${VERSION}-site`;
 /** Images (assets/img/) : cache à part, gardé d'une version à l'autre (elles ne changent pas de contenu). */
-const CACHE_IMAGES = "funkyllrail-images-2"; // +1 quand une image change de contenu sans changer de nom (logo Layrical)
+const CACHE_IMAGES = "funkyllrail-images-3"; // +1 quand une image change de contenu sans changer de nom
 
 const COQUILLE = [
   "./",
@@ -33,6 +33,7 @@ const COQUILLE = [
   "./data/en/ui.json",
   "./data/en/noms.json",
   "./assets/css/style.css",
+  "./assets/css/menus.css",
   "./assets/fonts/figtree-latin-wght-normal.woff2",
   "./assets/img/favicon.svg",
   "./assets/img/icon-192.png",

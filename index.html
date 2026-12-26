@@ -9,6 +9,15 @@
   <meta name="theme-color" content="#0d0e13">
   <meta name="apple-mobile-web-app-title" content="Layrical">
   <meta name="application-name" content="Layrical">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Layrical">
+  <meta property="og:title" content="Layrical — find your best team">
+  <meta property="og:description" content="Import your Honkai: Star Rail account and see who to play in every endgame stage.">
+  <meta property="og:url" content="https://funkyll7.github.io/starrail-tracker/">
+  <meta property="og:image" content="https://funkyll7.github.io/starrail-tracker/assets/img/apercu.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
@@ -17,39 +26,70 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/menus.css">
   <link rel="modulepreload" href="assets/js/main.js">
+  <link rel="modulepreload" href="assets/js/ui/images.js">
   <link rel="modulepreload" href="assets/js/config.js">
-  <link rel="modulepreload" href="assets/js/core/langue.js">
   <link rel="modulepreload" href="assets/js/core/dom.js">
   <link rel="modulepreload" href="assets/js/domain/compte.js">
   <link rel="modulepreload" href="assets/js/domain/sync.js">
-  <link rel="modulepreload" href="assets/js/domain/mihomo.js">
-  <link rel="modulepreload" href="assets/js/domain/calcul.js">
-  <link rel="modulepreload" href="assets/js/domain/sim/battle.js">
-  <link rel="modulepreload" href="assets/js/domain/sim/profils.js">
-  <link rel="modulepreload" href="assets/js/domain/sim/palier.js">
-  <link rel="modulepreload" href="assets/js/domain/sim/sets.js">
-  <link rel="modulepreload" href="assets/js/domain/sim/catalogue-cones.js">
-  <link rel="modulepreload" href="assets/js/domain/sim/optimiseur.js">
-  <link rel="modulepreload" href="assets/js/ui/commun.js">
-  <link rel="modulepreload" href="assets/js/ui/persos.js">
+  <link rel="modulepreload" href="assets/js/domain/nuage.js">
+  <link rel="modulepreload" href="assets/js/ui/coque.js">
+  <link rel="modulepreload" href="assets/js/ui/combats.js">
+  <link rel="modulepreload" href="assets/js/ui/personnages.js">
+  <link rel="modulepreload" href="assets/js/ui/infos.js">
+  <link rel="modulepreload" href="assets/js/ui/moncompte.js">
+  <link rel="modulepreload" href="assets/js/ui/liaison.js">
+  <link rel="modulepreload" href="assets/js/ui/ombre.js">
+  <link rel="modulepreload" href="assets/js/ui/recherche.js">
   <link rel="modulepreload" href="assets/js/ui/equipes.js">
   <link rel="modulepreload" href="assets/js/ui/runs.js">
   <link rel="modulepreload" href="assets/js/ui/palier.js">
-  <link rel="modulepreload" href="assets/js/ui/reglages.js">
-  <link rel="modulepreload" href="assets/js/ui/top3.js">
-  <link rel="modulepreload" href="assets/js/domain/sim/recherche.js">
-  <link rel="modulepreload" href="assets/js/domain/sim/kits-auto.js">
-  <link rel="modulepreload" href="assets/js/domain/sim/eidolons.js">
-  <link rel="modulepreload" href="assets/js/domain/sim/eidolons-jeu.js">
-  <link rel="modulepreload" href="assets/js/ui/scenario.js">
-  <link rel="modulepreload" href="assets/js/ui/base.js">
-  <link rel="modulepreload" href="assets/js/domain/sim/equipement-jeu.js">
   <link rel="modulepreload" href="assets/js/core/maj.js">
   <link rel="modulepreload" href="assets/js/ui/maj.js">
-  <link rel="modulepreload" href="assets/js/ui/images.js">
-  <link rel="modulepreload" href="assets/js/ui/accueil.js">
-  <link rel="modulepreload" href="assets/js/ui/personnages.js">
+  <link rel="modulepreload" href="assets/js/core/langue.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/sets.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/catalogue-cones.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/profils.js">
+  <link rel="modulepreload" href="assets/js/ui/base.js">
+  <link rel="modulepreload" href="assets/js/ui/simmode.js">
+  <link rel="modulepreload" href="assets/js/ui/scenario.js">
+  <link rel="modulepreload" href="assets/js/domain/performances.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/modes.js">
+  <link rel="modulepreload" href="assets/js/ui/commun.js">
+  <link rel="modulepreload" href="assets/js/ui/persos.js">
+  <link rel="modulepreload" href="assets/js/ui/revue.js">
+  <link rel="modulepreload" href="assets/js/ui/reglages-joueur.js">
+  <link rel="modulepreload" href="assets/js/ui/form-build.js">
+  <link rel="modulepreload" href="assets/js/ui/arbre-traces.js">
+  <link rel="modulepreload" href="assets/js/domain/groupes.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/traces-jeu.js">
+  <link rel="modulepreload" href="assets/js/domain/mihomo.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/eidolons.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/builds.js">
+  <link rel="modulepreload" href="assets/js/ui/cadrages.js">
+  <link rel="modulepreload" href="assets/js/core/palette.js">
+  <link rel="modulepreload" href="assets/js/ui/reglages.js">
+  <link rel="modulepreload" href="assets/js/ui/hoyolab.js">
+  <link rel="modulepreload" href="assets/js/domain/hoyolab.js">
+  <link rel="modulepreload" href="assets/js/ui/top3.js">
+  <link rel="modulepreload" href="assets/js/domain/calcul.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/palier.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/equipement-jeu.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/kits-auto.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/etats-cones.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/regles-joueur.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/battle.js">
   <link rel="modulepreload" href="assets/js/domain/sim/croissance-jeu.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/equipement.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/recherche.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/eidolons-jeu.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/niveaux-comp.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/guides.js">
+  <link rel="modulepreload" href="assets/js/domain/voeux.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/optimiseur.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/exploration.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/ia-ennemi.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/effets-ennemi.js">
+  <link rel="modulepreload" href="assets/js/domain/sim/ennemis-propres.js">
 </head>
 <body>
   <div class="lay mode-page" id="lay">

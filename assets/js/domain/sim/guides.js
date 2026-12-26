@@ -76,7 +76,7 @@ export const GUIDES = {
     "n": 4
    },
    {
-    "nom": "Izumo, la ville du bouleversement",
+    "nom": "Vie présente d'Izumo et royaume divin de Takama",
     "n": 2
    }
   ],
@@ -242,7 +242,7 @@ export const GUIDES = {
   },
   "sets": [
    {
-    "nom": "Érudit perdu dans l'érudition",
+    "nom": "Perdition dans l'Érudition",
     "n": 4
    },
    {
@@ -304,7 +304,7 @@ export const GUIDES = {
     "n": 4
    },
    {
-    "nom": "Vonwacq l'énergique",
+    "nom": "La vie sur Vonwacq",
     "n": 2
    }
   ],
@@ -410,7 +410,7 @@ export const GUIDES = {
     "n": 4
    },
    {
-    "nom": "Flotte des sans-âge",
+    "nom": "Flotte de l'éternel",
     "n": 2
    }
   ],
@@ -511,7 +511,7 @@ export const GUIDES = {
   },
   "sets": [
    {
-    "nom": "Épreuve revécue du sacerdos",
+    "nom": "Supplice du prêtre",
     "n": 4
    },
    {
@@ -561,11 +561,11 @@ export const GUIDES = {
   },
   "sets": [
    {
-    "nom": "Poétesse du deuil effondré",
+    "nom": "Poétesse du déclin funèbre",
     "n": 4
    },
    {
-    "nom": "Demeure sereine de la collection d'os",
+    "nom": "Tranquille demeure des os",
     "n": 2
    }
   ],
@@ -618,7 +618,7 @@ export const GUIDES = {
   },
   "sets": [
    {
-    "nom": "Épreuve revécue du sacerdos",
+    "nom": "Supplice du prêtre",
     "n": 4
    },
    {
@@ -671,7 +671,7 @@ export const GUIDES = {
   },
   "sets": [
    {
-    "nom": "Poétesse du deuil effondré",
+    "nom": "Poétesse du déclin funèbre",
     "n": 4
    },
    {
@@ -1397,7 +1397,7 @@ export const GUIDES = {
     "n": 4
    },
    {
-    "nom": "Izumo, la ville du bouleversement",
+    "nom": "Vie présente d'Izumo et royaume divin de Takama",
     "n": 2
    }
   ],
@@ -1453,7 +1453,7 @@ export const GUIDES = {
     "n": 4
    },
    {
-    "nom": "Vonwacq l'énergique",
+    "nom": "La vie sur Vonwacq",
     "n": 2
    }
   ],
@@ -1676,7 +1676,7 @@ export const GUIDES = {
     "n": 4
    },
    {
-    "nom": "Flotte des sans-âge",
+    "nom": "Flotte de l'éternel",
     "n": 2
    }
   ],
@@ -1731,7 +1731,7 @@ export const GUIDES = {
     "n": 4
    },
    {
-    "nom": "Flotte des sans-âge",
+    "nom": "Flotte de l'éternel",
     "n": 2
    }
   ],
@@ -1843,7 +1843,7 @@ export const GUIDES = {
     "n": 4
    },
    {
-    "nom": "Flotte des sans-âge",
+    "nom": "Flotte de l'éternel",
     "n": 2
    }
   ],
@@ -1889,7 +1889,7 @@ export const GUIDES = {
   },
   "sets": [
    {
-    "nom": "Poétesse du deuil effondré",
+    "nom": "Poétesse du déclin funèbre",
     "n": 4
    },
    {
@@ -2056,7 +2056,7 @@ export const GUIDES = {
     "n": 4
    },
    {
-    "nom": "Glamoth, front du firmament",
+    "nom": "Glamoth, ligne de front du firmament",
     "n": 2
    }
   ],
@@ -2165,7 +2165,7 @@ export const GUIDES = {
   },
   "sets": [
    {
-    "nom": "Épreuve revécue du sacerdos",
+    "nom": "Supplice du prêtre",
     "n": 4
    },
    {
@@ -2277,11 +2277,11 @@ export const GUIDES = {
   },
   "sets": [
    {
-    "nom": "Érudit perdu dans l'érudition",
+    "nom": "Perdition dans l'Érudition",
     "n": 4
    },
    {
-    "nom": "Izumo, la ville du bouleversement",
+    "nom": "Vie présente d'Izumo et royaume divin de Takama",
     "n": 2
    }
   ],
@@ -2333,11 +2333,11 @@ export const GUIDES = {
   },
   "sets": [
    {
-    "nom": "Poétesse du deuil effondré",
+    "nom": "Poétesse du déclin funèbre",
     "n": 4
    },
    {
-    "nom": "Demeure sereine de la collection d'os",
+    "nom": "Tranquille demeure des os",
     "n": 2
    }
   ],
@@ -2393,7 +2393,7 @@ export const GUIDES = {
     "n": 4
    },
    {
-    "nom": "Glamoth, front du firmament",
+    "nom": "Glamoth, ligne de front du firmament",
     "n": 2
    }
   ],
@@ -2447,11 +2447,11 @@ export const GUIDES = {
   },
   "sets": [
    {
-    "nom": "Érudit perdu dans l'érudition",
+    "nom": "Perdition dans l'Érudition",
     "n": 4
    },
    {
-    "nom": "Glamoth, front du firmament",
+    "nom": "Glamoth, ligne de front du firmament",
     "n": 2
    }
   ],
@@ -2558,7 +2558,7 @@ export const GUIDES = {
     "n": 4
    },
    {
-    "nom": "Flotte des sans-âge",
+    "nom": "Flotte de l'éternel",
     "n": 2
    }
   ],

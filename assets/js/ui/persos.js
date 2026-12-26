@@ -297,7 +297,7 @@ export function editerPerso(ctx, id, apres = () => ctx.rafraichir()) {
     eidolon: h("input", { type: "number", min: 0, max: 6, value: val("eidolon", "") }),
     cone: h("input", { type: "text", value: p.cone ? p.cone.nom : "", list: "liste-cones" }),
     coneS: h("input", { type: "number", min: 1, max: 5, value: p.cone ? p.cone.s : 1 }),
-    sets: h("input", { type: "text", value: (p.sets || []).map((s) => `${s.nom} ${s.n}`).join(" ; "), placeholder: "Poétesse du deuil effondré 4 ; Demeure des os 2" }),
+    sets: h("input", { type: "text", value: (p.sets || []).map((s) => `${s.nom} ${s.n}`).join(" ; "), placeholder: "Poétesse du déclin funèbre 4 ; Tranquille demeure des os 2" }),
     notes: h("textarea", { rows: 2 }, val("notes")),
   };
   const st = {};
