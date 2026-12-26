@@ -1,11 +1,27 @@
 {
-  "version": "1.185.0",
+  "version": "1.186.0",
   "date": "2026-12-26",
   "notes": [
-    "Import HoYoLAB : l'eidolon Ex est lu dans le jeu, pour tous les persos qui en ont un, y compris les prochains.",
-    "Un eidolon Ex plus récent que le site s'affiche avec son nom et son texte, repris de l'import."
+    "Nouveaux menus, plus simples, sur téléphone et sur PC : combats, personnages, infos du jeu et compte",
+    "Images bien plus nettes pour les personnages, les cônes et les ennemis",
+    "La recherche essaie aussi des builds de guides quand ton équipement est en retard, et te dit quoi viser",
+    "Phaénon et Robin sont essayés en auto et à la main : une étiquette au-dessus du portrait dit la meilleure façon",
+    "Tes équipes trouvées restent affichées, même après avoir fermé la page",
+    "Fiches d'ennemis plus claires : capacités, éléments et puissance des coups"
   ],
   "historique": [
+    {
+      "version": "1.186.0",
+      "date": "2026-12-26",
+      "notes": [
+        "Nouveaux menus, plus simples, sur téléphone et sur PC : combats, personnages, infos du jeu et compte",
+        "Images bien plus nettes pour les personnages, les cônes et les ennemis",
+        "La recherche essaie aussi des builds de guides quand ton équipement est en retard, et te dit quoi viser",
+        "Phaénon et Robin sont essayés en auto et à la main : une étiquette au-dessus du portrait dit la meilleure façon",
+        "Tes équipes trouvées restent affichées, même après avoir fermé la page",
+        "Fiches d'ennemis plus claires : capacités, éléments et puissance des coups"
+      ]
+    },
     {
       "version": "1.185.0",
       "date": "2026-12-26",

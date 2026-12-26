@@ -2634,6 +2634,20 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Données déclarées, Firefox 140 / Android 142, textes en anglais et français (`_locales`), fenêtre avec deux boutons, pas de fenêtre privée dans Firefox (règle 6.3 : ne rien garder d'une session privée).
 - Corrigé : dans Chrome en navigation privée (ou un conteneur Firefox), l'extension lisait la session HoYoLAB de la fenêtre normale et liait le mauvais compte.
 
+### 1.186.0 : refonte des menus, de l'onglet Personnages et des pages d'options
+- Nouveaux écrans : `ui/coque.js` (cadre, feuilles, animations, retour du téléphone), `combats.js`, `personnages.js`, `infos.js`, `ombre.js`, `moncompte.js`, `liaison.js`, `recherche.js` ; styles dans `assets/css/menus.css`. Retirés, car plus importés : `accueil.js`, `salle.js`, `savoir.js`.
+- Retour du téléphone : une entrée d'historique par appui (trois au plus), car Chrome saute celles ajoutées sans geste. Feuille, étage, carte, accueil, puis sortie.
+- Images des menus agrandies ×2 (`tools/agrandir_images.py`, Real-ESRGAN pour dessins) : « net » pour personnages et ennemis, « fidele » pour les cônes (l'autre modèle redessine les petits visages). Icônes = recadrage de la grande image. Ellen et Astra Yao : images fournies par le joueur, menus seulement. `ennemis-hd` retiré (plus petit que les nouvelles images).
+- Noms des ensembles de reliques : 12 noms français alignés sur les fichiers du jeu (`SETS_JEU`) ; les anciens noms restent reconnus par `motif`, donc les comptes enregistrés marchent.
+- Corrigé : UID prérempli pour tout le monde, « null » dans les réglages, page étroite sur téléphone, onglet Eidolons décalé.
+- Aperçu des liens : balises `og:` et `assets/img/apercu.jpg`.
+- Réglages de la recherche, « Guide si meilleur » (demande du joueur) : `guideUtile` (`builds.js`) ne prend le guide que pour les persos nettement moins bien équipés ; panneau « À viser » (stats, pièces, ensembles) ; le même combat est rejoué avec l'équipement actuel pour dire si le build apporte vraiment quelque chose. Un résultat avec un build non possédé n'est plus enregistré comme meilleure recherche.
+- Phaénon et Robin, « Auto » ou « À la main » au-dessus du portrait (demande du joueur) : chaque façon de jouer est essayée séparément (100 combats chacune, `combis` de `centEssais`), même s'ils sont dans la même équipe ; `meilleureFacon` (`modes.js`) garde l'auto sans gain net. La fiche du personnage montre les deux résultats et laisse choisir. La recherche rapide joue aussi Phaénon et Robin à la main (seconde passe d'`explorerMode`, qui reprend les combats des équipes sans eux), puis `departager` rejoue 24 combats neufs de chaque finaliste.
+
+- Résultats de recherche gardés dans le navigateur (`srt.recherches`, 8 au plus) : repris après un rechargement seulement si le compte, les réglages et la version du site n'ont pas changé (signature). Bouton « Voir mes équipes » sur l'étage.
+- Fiches d'ennemis : noms, textes du jeu, élément et puissance des coups (`capacitesJoueur`) ; règles et données brutes sous « Détails techniques ». « 0 cycle » devient « moins d'un cycle ».
+- Portraits d'ennemis : huit fournis par le joueur, 35 autres pris dans les textures du jeu (`monstermiddleicon`, sinon `mostericon`). Reste sans image : « Grande main du destin » (5032020, 5032030).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
