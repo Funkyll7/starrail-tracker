@@ -155,6 +155,10 @@ export function referenceCoupure(mode, r) {
 let JOURNAL = null;
 export function journaliser(t) { JOURNAL = t; }
 
+/** Recherche d'équipes en Fiction pure : score visé (0 = combat entier). Rythme en dessous duquel il est hors d'atteinte ; Achéron, la plus tardive, reste au-dessus. */
+let CIBLE_POINTS = 0;
+const rythmePoints = (cible) => [[150, 0.35], [225, 0.55], [315, 0.75]].map(([t, q]) => ({ t, pts: (q * cible * t) / 450 }));
+
 export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, buffOmbre = undefined) {
   if (mode === "ombre" && buffOmbre === undefined && niv.buffsNoeud) {
     // Ombre : le joueur choisit 1 des 3 bénédictions du nœud → on garde la meilleure pour l'équipe.
@@ -187,6 +191,8 @@ export function simulerMoitie(team, mode, niv, moitie, DATA, n = 30, seed0 = 1, 
         const r = simulerMoitie(team, mode, { ...niv, fever: { ...niv.fever, buff: k } }, moitie, DATA, n, seed0, buffOmbre);
         if (!best || noteMoitie(mode, r) > noteMoitie(mode, best)) best = { ...r, feverBuff: k };
         if (Number.isFinite(coupure0) && plafonne(best) && best.av) AV_COUPURE = Math.min(AV_COUPURE, best.av.moy + 1);
+        if (CIBLE_POINTS && plafonne(best)) break; // recherche : une autre bénédiction ne peut pas faire mieux que le plafond
+        if (CIBLE_POINTS && best.points.med > CIBLE_POINTS) poserAbandon(rythmePoints(best.points.med)); // les suivantes doivent suivre la meilleure
       }
     } finally { AV_COUPURE = coupure0; }
     return best;
@@ -842,6 +848,83 @@ export function rejouerNoeud(args, { k, equipe, deb = 0, n = 10, main = false })
   if (niv.buffsRoi && equipe.buffRoi) niv.roiChoisi = equipe.buffRoi;
   const r = simulerMoitie(team, args.mode, niv, p.moitie, args.DATA, n, 5000 + k * 1000 + deb, equipe.buffOmbre || undefined);
   return r.bruts.map((x) => ({ victoire: x.vaincu ? 1 : 0, cycles: x.cycles, points: x.points, ko: x.ko || 0 }));
+}
+
+/* ----------------------- recherche de l'étage entier (exploration.js) ----------------------- */
+
+/** Bénédictions que le joueur choisit sur un nœud : celle jouée par le combat `r`, ou un nœud où elle est imposée. */
+function avecChoix(mode, niv, choix) {
+  if (!choix) return niv;
+  if (mode === "fiction" && niv.fever) return { ...niv, fever: { ...niv.fever, buff: choix } };
+  if (mode === "arbitrage" && niv.buffsRoi) return { ...niv, roiChoisi: choix };
+  return niv;
+}
+
+/**
+ * `n` combats d'une équipe sur le nœud k, graines `deb`, `deb` + 1… (équipement actuel). `choix` : bénédiction imposée, sinon la meilleure est gardée.
+ * Rend un combat par entrée, au format court attendu par exploration.js.
+ */
+export function evaluerEquipe(args, { k, membres, deb = 0, n = 1, choix = null, coupe = Infinity }) {
+  const p = (args.parties ||= moitiesDe(args.mode, args.saison, args.niv, args.difficulte))[k];
+  const { team } = equipePourSim(membres, args.personnages);
+  let r;
+  const points = args.mode === "fiction" && Number.isFinite(coupe); // en Fiction pure, `coupe` est le score des équipes de tête, pas une AV
+  if (!points) poserCoupure(coupe);
+  // Équipe très en retard sur les meilleures : arrêtée avant la coupure, son rythme suffit à la noter (valeurCombat).
+  CIBLE_POINTS = points ? coupe : 0;
+  if (points) poserAbandon(rythmePoints(coupe));
+  else if (Number.isFinite(coupe)) poserAbandon([[0.35, 0.08], [0.55, 0.25], [0.75, 0.45]].map(([t, q]) => ({ t: t * coupe, p: q })));
+  try { r = simulerMoitie(team, args.mode, avecChoix(args.mode, p.niv, choix), p.moitie, args.DATA, n, 7 + k * 101 + deb, args.mode === "ombre" && choix ? choix : undefined); } finally { poserCoupure(Infinity); poserAbandon(null); CIBLE_POINTS = 0; }
+  return {
+    choix: r.buffOmbre || r.feverBuff || r.buffRoi || choix || null, limite: r.av.limite,
+    l: r.bruts.map((x) => ({ v: x.vaincu ? 1 : 0, p: x.points, c: x.cycles, ko: x.ko || 0, av: Math.round(x.av), pr: x.progres, coupe: Number.isFinite(coupe) && !x.vaincu && (x.ko || 0) < membres.length && x.av < r.av.limite - 1 && !(points && x.points >= 40000) })),
+  };
+}
+
+const phi = (z) => 1 / (1 + Math.exp(-1.7 * z)); // loi normale cumulée, à 1 % près
+/** Moyenne et incertitude d'une équipe jouée, gardées tant qu'elle n'est pas rejouée. */
+function resumeDe(e, points) {
+  if (e.res && e.res.n === e.l.length) return e.res;
+  const n = e.l.length, x = e.l.map((y) => (points ? y.p : y.c)), moy = x.reduce((a, b) => a + b, 0) / n;
+  const base = points ? (0.04 * moy) ** 2 : 0.5; // écart d'un combat à l'autre tant que l'équipe est peu jouée
+  const va = (x.reduce((a, b) => a + (b - moy) ** 2, 0) + 2 * base) / (n + 1);
+  const vic = e.l.reduce((a, y) => a + y.v, 0), deb = e.l.reduce((a, y) => a + (y.ko ? 0 : 1), 0);
+  // `o` : lecture optimiste, comme si un combat de plus s'était bien passé.
+  e.res = { n, o: { moy: moy + (points ? 1 : -1) * 0.7 * Math.sqrt(va / n), va, gagne: (vic + 1) / (n + 1), debout: (deb + 1) / (n + 1) }, moy, va, gagne: (e.l.reduce((a, y) => a + y.v, 0) + 0.02) / (n + 0.04), debout: (e.l.reduce((a, y) => a + (y.ko ? 0 : 1), 0) + 0.05) / (n + 0.1) };
+  return e.res;
+}
+
+/** Étoiles attendues d'une répartition (moyenne sur les tirages possibles), plus un point par nœud gagné : ce que la recherche maximise. */
+export function scoreEtage(mode, objectifs, cyclesMax) {
+  const points = mode === "fiction" || mode === "ombre";
+  return (eqs, optimiste = false) => {
+    const R = eqs.map((e) => { const r = resumeDe(e, points); return optimiste ? r.o : r; });
+    let moy = 0, va = 0, g = 1, debout = 1;
+    for (const r of R) { moy += r.moy; va += r.va; g *= r.gagne; debout *= r.debout; }
+    const s = Math.sqrt(va);
+    let v = points ? 0 : g * eqs.length;
+    if (!points && cyclesMax > 0) g *= phi((cyclesMax + 0.5 - moy) / s);
+    for (const o of objectifs) {
+      if (o.noeud !== undefined) {
+        const r = R[o.noeud];
+        if (o.type === "auPlus") v += r.gagne * phi((o.valeur + 0.5 - r.moy) / Math.sqrt(r.va));
+        else if (o.type === "ko") v += r.gagne * r.debout;
+      } else if (o.type === "points") v += phi((moy - o.valeur) / s);
+      else if (o.type === "restants") v += g * phi((cyclesMax - o.valeur + 0.5 - moy) / s);
+      else if (o.type === "auPlus") v += g * phi((o.valeur + 0.5 - moy) / s);
+      else if (o.type === "ko") v += g * debout;
+    }
+    return v;
+  };
+}
+
+/** Équipe jouée par exploration.js → même forme que les candidats de combinerEquipesMode ({ membres, note, est }). */
+export function candidatDe(mode, e) {
+  const tri = (f) => e.l.map(f).sort((a, b) => a - b), med = (l) => l[Math.floor(l.length / 2)];
+  const av = e.l.reduce((t, x) => t + x.av, 0) / e.l.length, juste = e.l.reduce((t, x) => t + (x.v ? x.av : e.limite), 0) / e.l.length;
+  const r = { victoire: e.l.reduce((t, x) => t + x.v, 0) / e.l.length, cycles: { med: med(tri((x) => x.c)) }, points: { med: med(tri((x) => x.p)) }, ko: med(tri((x) => x.ko)), progres: { med: med(tri((x) => x.pr)) }, av: { moy: av, juste, limite: e.limite } };
+  const note = noteMoitie(mode, r);
+  return { membres: e.membres, note, est: estDe(r), gagne: gagneNote(mode, note) };
 }
 
 /** Minimum, médiane et maximum d'une série. */

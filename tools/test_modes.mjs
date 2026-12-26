@@ -499,4 +499,27 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   faux().casser(e2, { name: "a" }, "phys");
   verif(e2.barresRob === 3 && e2.tough === 120, "barres : l'excédent d'un coup d'allié est perdu");
 }
+{
+  // Recherche d'équipes (exploration.js) : jeu d'essai où deux nœuds se disputent le même perso. La bonne répartition n'est PAS celle qui garde
+  // les trois persos les plus forts ensemble, et elle doit être retrouvée à chaque tirage.
+  const { explorer } = await import("../assets/js/domain/sim/exploration.js");
+  const ids = Array.from({ length: 16 }, (_, i) => `p${i}`);
+  const valeur = (k, m) => {
+    const a = (x) => m.includes(`p${x}`);
+    let v = 8000;
+    if (k === 0) v += (a(0) ? 9000 : 0) + (a(0) && a(1) && a(2) ? 6000 : 0) + (a(0) && a(3) ? 2500 : 0) + (a(0) && a(4) ? 2500 : 0);
+    else v += (a(1) && a(2) ? 9000 : 0) + (a(1) && a(2) && a(5) ? 5000 : 0) + (a(6) ? 1000 : 0);
+    return v + m.reduce((t, x) => t + Number(x.slice(1)) * 10, 0);
+  };
+  const jouer = async (l) => l.map((t) => ({ choix: null, limite: 450, l: Array.from({ length: t.n }, (_, i) => ({ v: 0, p: valeur(t.k, t.membres) + 100 * ((i + t.deb) % 3), c: 4, ko: 0, av: 450, pr: 0.5, coupe: false })) }));
+  const score = (eqs) => eqs.reduce((t, e) => t + e.l.reduce((s, x) => s + x.p, 0) / e.l.length, 0) / 1e5;
+  const departs = [0, 1].map(() => [["p0", "p1", "p2", "p5"], ["p6", "p7", "p8", "p9"], ["p10", "p11", "p12", "p13"], ["p3", "p4", "p14", "p15"]]);
+  const cle = (r) => r.meilleures[0].equipes.map((e) => e.membres.slice().sort().join()).join(" / ");
+  const l = [];
+  for (const graine of [1, 2, 3]) l.push(cle(await explorer({ ids, nb: 2, departs, jouer, score, mode: "fiction", essais: 600, graine })));
+  verif(l.every((x) => /p0,.*p3,p4|p0,p3,p4/.test(x.split(" / ")[0]) && ["p1", "p2", "p5", "p6"].every((y) => x.split(" / ")[1].split(",").includes(y))), `recherche : bonne répartition à chaque tirage (${l.join(" | ")})`);
+  const r = await explorer({ ids, nb: 2, departs, jouer, score, mode: "fiction", essais: 600, graine: 1 });
+  verif(cle(r) === l[0], "recherche : même graine, même résultat");
+  verif(new Set(r.meilleures[0].equipes.flatMap((e) => e.membres)).size === 8, "recherche : aucun perso dans deux nœuds");
+}
 if (ko) process.exit(1);

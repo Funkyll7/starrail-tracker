@@ -1632,7 +1632,7 @@ button, input, select, textarea { font-family: inherit; }
 .sim-page:not(:has(.sim-mode-res > *)):not(:has(.apercu-direct:not([hidden]))) { display: none; }
 .essais-tete { gap: 16px 32px; }
 .essais-chance b { font-family: var(--titres); font-size: clamp(2.6rem, 4.4vw, 4rem); letter-spacing: -.04em; }
-.sim-page .essais-tete { display: grid; grid-template-columns: auto minmax(270px, .8fr) minmax(280px, 1.2fr); align-items: center; }
+.sim-page .essais-tete { display: grid; grid-template-columns: auto minmax(240px, .8fr) minmax(0, 1.2fr); align-items: center; }
 .essais-trois b { font-size: 1.7rem; }
 .histo { display: grid; gap: 6px; min-width: 0; }
 .histo figcaption { font-weight: 600; }

@@ -11,7 +11,7 @@ import { equipePourSim, globauxDuCompte } from "./profils.js";
 import { optimiser } from "./palier.js";
 import { optimiserTout } from "./optimiseur.js";
 import { criblerMorceau, finir, rechercheLocale, completerBuffs } from "./recherche.js";
-import { meilleuresEquipes, chercherPartieMode, optimiserMembreMode, finirMode, ameliorerEtage, rejouerNoeud } from "./modes.js";
+import { meilleuresEquipes, chercherPartieMode, optimiserMembreMode, finirMode, ameliorerEtage, rejouerNoeud, evaluerEquipe } from "./modes.js";
 
 let donnees = null;
 
@@ -42,13 +42,17 @@ self.onmessage = (e) => {
     } else if (type === "mode-finir") {
       res = finirMode({ ...data, onProgress: () => {} }, data.trouvees, data.choix || []);
       // Étoiles manquantes : chemin d'améliorations avec les persos du compte (niveaux, traces, compétences, reliques).
-      if (res.etoiles && res.etoiles.some((x) => !x)) {
+      if (!data.sansConseils && res.etoiles && res.etoiles.some((x) => !x)) {
         try { res.ameliorations = ameliorerEtage(data, res, data.profondeur === "approfondie" ? { n: 8, pasMax: 10, duree: 90000 } : { n: 4, pasMax: 6, duree: 12000 }); } catch (err) { res.ameliorations = { erreur: String(err && err.message) }; }
       }
-      delete res.hypos;
+      if (!data.sansConseils) delete res.hypos;
+    } else if (type === "mode-conseils") { // le même chemin d'améliorations, pendant que les autres cœurs rejouent les 100 combats
+      res = ameliorerEtage(data, data.res, data.profondeur === "approfondie" ? { n: 8, pasMax: 10, duree: 90000 } : { n: 4, pasMax: 6, duree: 9000 });
     } else if (type === "mode-donnees") {
       donnees = data; // compte et ennemis gardés : les tâches « mode-rejouer » n'envoient que l'équipe
       res = true;
+    } else if (type === "mode-eval") {
+      res = evaluerEquipe(donnees, data);
     } else if (type === "mode-rejouer") {
       res = rejouerNoeud(donnees, data.tache);
     } else if (type === "mode") {

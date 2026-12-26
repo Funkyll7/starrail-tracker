@@ -608,6 +608,11 @@
    "date": "2026-12-25",
    "mode": "arbitrage",
    "constat": "1.183.0, soins reçus additionnés au bonus du soigneur (200 combats, F = 1) : Arbitrage 12 Cavalier I 4 cycles (4-7, 75 % de victoires) pour 4, au lieu de 7 (1 %). Les autres nœuds réels sont inchangés."
+  },
+  {
+   "date": "2026-12-26",
+   "mode": "tous",
+   "constat": "1.183.0, nouvelle recherche d'équipes, compte du joueur (16 combats par équipe) : Ombre 3022 9 923 points attendus au lieu de 9 735 ; Fiction 2028 98 300 ; Fiction 2029 91 500 ; Arbitrage 12 : I 6 cycles à 94 %, II 4 cycles, III 0 cycle. Combats inchangés."
   }
  ],
  "runsReelles": [

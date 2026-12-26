@@ -57,8 +57,8 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
   const parties = moitiesDe(modeId, saison, etage, etat.difficulte);
   const lancer = h("button", { class: "btn btn-primaire", type: "button" }, "Simuler");
   etat.profondeur = etat.profondeur || "rapide";
-  const choixProfondeur = h("div", { class: "segment", role: "group", "aria-label": "Recherche", title: "Rapide : ≈ 20 s, voisinage limité. Approfondie : tous les persos à chaque place, tous les sets et cônes, sans limite de temps." },
-    ...[["rapide", "Rapide (20 s)"], ["approfondie", "Approfondie (tout tester)"]].map(([v, lib]) => h("button", {
+  const choixProfondeur = h("div", { class: "segment", role: "group", "aria-label": "Recherche", title: "Rapide : environ 1 min, toutes les équipes possibles sont explorées. Approfondie : quatre fois plus de combats, tous les sets et cônes, jusqu'à 10 min." },
+    ...[["rapide", "Rapide (1 min)"], ["approfondie", "Approfondie (tout tester)"]].map(([v, lib]) => h("button", {
       type: "button", "aria-selected": String(etat.profondeur === v),
       onclick: () => { etat.profondeur = v; ctx.rafraichir(); },
     }, lib)));
@@ -72,7 +72,7 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
   }
   const boutons = opts.compact ? [["rapide", "Simuler · rapide"], ["approfondie", "Simuler · approfondi"]].map(([v, lib]) => h("button", {
     class: `btn ${v === "rapide" ? "btn-primaire" : ""}`, type: "button",
-    title: v === "rapide" ? "≈ 20 s, voisinage limité" : "Tous les persos à chaque place, tous les sets et cônes, sans limite de temps",
+    title: v === "rapide" ? "Environ 1 min : explore toutes les équipes possibles" : "Quatre fois plus de combats, tous les sets et cônes, jusqu'à 10 min",
     onclick: () => { etat.profondeur = v; lancer.onclick(); },
   }, lib)) : [];
   const chargement = opts.page ? opts.charge : opts.compact ? barreChargement() : null;
@@ -87,14 +87,15 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
     else prog.el.hidden = false;
     prog.maj(0, "Chargement des ennemis…");
     try {
-      const [ennemis, capacites, calage, corruption, boss, ia, prydwen] = await Promise.all([
+      const [ennemis, capacites, calage, corruption, boss, ia, prydwen, synergies] = await Promise.all([
         chargerJSON("data/modes/ennemis.json"), chargerJSON("data/modes/capacites.json"), chargerJSON("data/modes/calage.json"),
         chargerJSON("data/modes/corruption.json"), chargerJSON("data/modes/boss.json"), chargerJSON("data/modes/ia.json"),
         chargerJSON("data/reference/prydwen.json").catch(() => null),
+        chargerJSON("data/modes/synergies.json").catch(() => null), // point de départ de la recherche ; sans elles, elle marche encore
       ]);
       const res = await simulerMode({
         mode: modeId, saison, niv: etage, difficulte: etat.difficulte, profondeur: etat.profondeur,
-        personnages: persosPourCalcul(ctx.compte), DATA: { ennemis, capacites, calage, corruption, boss, ia, aideAha: niveauAideAha(ctx.compte) },
+        personnages: persosPourCalcul(ctx.compte), DATA: { ennemis, capacites, calage, corruption, boss, ia, synergies, aideAha: niveauAideAha(ctx.compte) },
         inventaire: ctx.compte.inventaireCones(trouverCone),
         // Départs de la recherche : d'abord les équipes du joueur (meilleures simulations et équipes jouées en jeu), puis les plus jouées.
         equipesRef: { compte: equipesDuCompte(ctx.compte, modeId, saison.id), ...((prydwen && prydwen.equipes) || {}) },
@@ -226,9 +227,9 @@ function forcesMode(modeId, prydwen) {
 
 /* Chargement de la fiche d'étage : un seul pourcentage global et des phrases qui tournent. */
 const PHASES = [
-  { cle: "équipes", de: 0, a: 60, phrases: ["Composition des équipes…", "Chaque perso essayé à chaque place…", "Comparaison des cycles de chaque nœud…", "À la recherche du 4 étoiles…"] },
+  { cle: "équipes", de: 0, a: 78, phrases: ["Composition des équipes…", "Chaque perso essayé à chaque place…", "Comparaison des cycles de chaque nœud…", "À la recherche du 4 étoiles…"] },
   { cle: "répartition entre nœuds", de: 60, a: 70, phrases: ["Répartition des persos entre les nœuds…", "Aucun perso en double…"] },
-  { cle: "équipement", de: 70, a: 88, phrases: ["Essai des cônes de lumière…", "Essai des sets de reliques…", "Essai des ornements planaires…"] },
+  { cle: "équipement", de: 78, a: 88, phrases: ["Essai des cônes de lumière…", "Essai des sets de reliques…", "Essai des ornements planaires…"] },
   { cle: "simulation finale", de: 88, a: 99, phrases: ["Combats de vérification…", "Calcul des améliorations possibles…", "Presque fini…"] },
 ];
 function barreChargement() {
@@ -295,7 +296,7 @@ export function histogramme(x, sansDefaite = false) {
   const barres = [];
   if (joues.length) {
     const v = joues.map((c) => c.total), min = Math.min(...v), max = Math.max(...v);
-    const pas = pasLisible(max - min, 7, !pts), deb = Math.floor(min / pas) * pas;
+    const pas = pasLisible(max - min, pts && max >= 1e4 ? 5 : 7, !pts), deb = Math.floor(min / pas) * pas;
     for (let a = deb; a <= max; a += pas) {
       const l = joues.filter((c) => c.total >= a && c.total < a + pas);
       barres.push({ nom: pas === 1 ? nb(a) : pts ? nb(a) : `${nb(a)}-${nb(a + pas - 1)}`, plein: l.filter(complet).length, reste: l.filter((c) => !complet(c)).length });

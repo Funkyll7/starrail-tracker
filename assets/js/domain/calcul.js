@@ -10,7 +10,9 @@ import { equipePourSim, globauxDuCompte } from "./sim/profils.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
-import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference, gagneNote, bilanEssais, seJoueALaMain } from "./sim/modes.js";
+import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference, gagneNote, bilanEssais, seJoueALaMain, departsDivers, scoreEtage, candidatDe } from "./sim/modes.js";
+
+import { explorer } from "./sim/exploration.js";
 
 let worker = null;
 let compteur = 0;
@@ -193,15 +195,12 @@ async function rechercheLocaleParallele(propre, ids, progres) {
 
 /* ------------------------- simulation d'un niveau de mode ------------------------- */
 
-/** Temps maximal visé pour une simulation de mode (le tri des équipements s'arrête au-delà). */
-export const BUDGET_MODE_MS = 17500; // recherche « rapide », tout compris
-// Recherche « approfondie » : tous les persos essayés à chaque place, sans limite de temps (garde-fou à 3 min
-// seulement contre un blocage). Elle tient en peu de temps grâce à la coupure en AV (modes.js poserCoupure).
-export const BUDGET_APPROFONDI_MS = 180000;
-const LARGEUR_APPROFONDIE = Infinity; // rapide : équipes (≈ 60 % du temps), équipement (≈ 30 %), simulation finale
-const PART_EQUIPES = 0.45; // recherche de chaque nœud (rapide)
-const PART_REEQUILIBRAGE = 0.6; // … puis répartition entre nœuds si l'un reste perdu
-const PART_EQUIPEMENT = 0.9;
+/** Combats joués par nœud pour chercher les équipes : un nombre fixe, pour retrouver les mêmes équipes à chaque recherche (exploration.js). */
+const ESSAIS_PAR_NOEUD = { chaos: 550, fiction: 550, ombre: 450, arbitrage: 800 };
+/** Garde-fous de temps : la recherche d'équipes s'arrête là si la machine est trop lente pour finir ses combats. */
+export const BUDGET_MODE_MS = 70000;
+export const BUDGET_APPROFONDI_MS = 300000;
+const EQUIPEMENT_MS = 8000; // essai des sets, planaires et cônes (recherche rapide)
 
 /** Exécute des tâches { type, data } sur un groupe de workers ; rend les résultats dans l'ordre. */
 function executerSur(pool, taches, surUne = () => {}) {
@@ -240,18 +239,35 @@ function executerSur(pool, taches, surUne = () => {}) {
   });
 }
 
+/** Équipes de départ d'un nœud : celles du compte, les plus jouées, chaque DPS avec les meilleurs soutiens, puis des équipes variées. */
+function departsMode(propre, ids) {
+  const F = propre.forces || {};
+  const refs = amorcesReference(propre.equipesRef, ids);
+  const prior = ids.map((x) => ({ membres: [x], note: F[x] ?? 0.4 })).sort((a, b) => b.note - a.note);
+  return [...refs, ...amorcesReference(propre.equipesRef, ids, prior), ...amorcesParCarry([prior], 0, ids), ...departsDivers(ids)];
+}
+
+/** Recherche des équipes de tous les nœuds ensemble (exploration.js), combats répartis sur les workers. */
+export async function explorerMode(pool, propre, parties, { essais, fin, graine = 1, lot = 48, surMieux = () => {} }) {
+  const { mode, saison, niv, difficulte, personnages, DATA } = propre;
+  const ids = [...new Set(vivier(personnages, propre.exclus || []))];
+  await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, DATA } }))); // une fois par cœur
+  const objectifs = objectifsEtage(mode, parties), cyclesMax = parties[0].niv.cycles || 0;
+  const deps = departsMode(propre, ids);
+  return explorer({
+    acquis: DATA.synergies && DATA.synergies[mode], ids, nb: parties.length, mode, essais, fin, graine, lot, surMieux, departs: parties.map(() => deps),
+    score: scoreEtage(mode, objectifs, cyclesMax),
+    jouer: (taches) => executerSur(pool, taches.map((t) => ({ type: "mode-eval", data: t }))),
+  });
+}
+
 /**
  * Simulation d'un niveau de mode, répartie sur plusieurs workers :
- *   1. les équipes de chaque partie (une partie par worker), combinées sans perso en double ;
+ *   1. les équipes de tous les nœuds ensemble, sans perso en double (explorerMode) ;
  *   2. sets de reliques, planaires et cônes de chaque perso (un perso par tâche, coéquipiers fixés) ;
- *   3. cônes par exemplaire, revérification croisée et simulation finale (un worker).
+ *   3. cônes par exemplaire, revérification croisée et simulation finale (un worker), puis 100 combats par nœud.
  * Sans workers : tout sur un seul fil (calculer("mode")).
  */
-const VERIF_COMBATS = 8; // combats de vérification de chaque équipe retenue avant l'équipement
-const CROISEMENT_PAR_NOEUD = 8; // équipes de tête de chaque nœud essayées sur les autres
-const CROISEMENT_MS = 6000;
-const CROISEMENT_APPROFONDI_MS = 20000;
-
 export async function simulerMode(data, progres = () => {}) {
   const propre = JSON.parse(JSON.stringify(data));
   const t0 = Date.now();
@@ -268,198 +284,22 @@ export async function simulerMode(data, progres = () => {}) {
   }
   if (!pool.length) return calculer("mode", { ...data, fin: t0 + BUDGET }, progres);
   try {
-    // Équipes : chaque partie est répartie sur plusieurs workers (un départ sur n chacun), temps limité ;
-    // les meilleures équipes trouvées s'affichent en direct (progres.mieux).
-    const parW = Math.max(1, Math.floor(pool.length / parties.length));
-    const finEq = profond ? t0 + BUDGET : t0 + BUDGET * PART_EQUIPES;
-    // Équipes les plus jouées (Prydwen) entièrement possédées : premiers départs de la recherche de chaque nœud.
-    const amorcesRef = amorcesReference(propre.equipesRef, Object.keys(propre.personnages));
-    // Tâches entrelacées (nœud 1, 2, 3, puis 2e part de chaque nœud…) : tous les nœuds sont cherchés dès le début,
-    // sinon en approfondie les derniers nœuds attendaient la fin des premiers et restaient vides dans l'aperçu.
-    const tachesEq = Array.from({ length: parW }, (_, i) => parties.map((_, k) => ({ type: "mode-partie", data: { ...propre, k, parts: [i, parW], fin: finEq, amorces: amorcesRef, ...(profond ? { largeur: LARGEUR_APPROFONDIE } : {}) } }))).flat();
-    // Moins de cœurs que de tâches (ex. 2 cœurs, 3 nœuds) : chaque vague de tâches reçoit sa part du temps,
-    // sinon le dernier nœud attendait toute la durée de la recherche avant d'être cherché.
-    if (tachesEq.length > pool.length && Number.isFinite(finEq)) {
-      const vagues = Math.ceil(tachesEq.length / pool.length);
-      const tranche = (finEq - Date.now()) / vagues;
-      const debut = Date.now();
-      tachesEq.forEach((t, j) => { t.data.fin = Math.min(finEq, debut + (Math.floor(j / pool.length) + 1) * tranche); });
-    }
-    progres({ etape: "équipes", fait: 0, total: tachesEq.length });
-    const vus = parties.map(() => new Map()); // par nœud : équipes vues pendant la recherche (aperçu en direct)
+    // Équipes de tous les nœuds ensemble (exploration.js). Trop peu de persos pour remplir l'étage : ancienne recherche, sur un worker.
     const objectifs = objectifsEtage(propre.mode, parties);
     const cyclesMax = parties[0].niv.cycles || 0; // même réserve que modes.js (finirMode)
-    // Aperçu en direct pendant TOUTES les recherches d'équipes (pas seulement la 1re phase) : chaque meilleure
-    // équipe signalée par un worker rejoint la liste de son nœud, et la combinaison sans doublon est republiée.
-    const noter = (p) => {
-      if (!p || !p.mieux || !vus[p.mieux.k]) return;
-      const cle = p.mieux.membres.slice().sort().join(",");
-      const v = vus[p.mieux.k];
-      if (!v.has(cle) || v.get(cle).note < p.mieux.note) v.set(cle, p.mieux);
-    };
-    const suivi = (etape) => (f, t, p) => { noter(p); progres({ etape, fait: f, total: t, apercu: apercuSansDoublon(vus, objectifs, cyclesMax) }); };
-    // Après une répartition (combinaison des nœuds) : c'est elle que l'aperçu montre, puisque c'est elle qui sera gardée.
-    const publier = (tr, etape = "répartition entre nœuds") => { const a = apercuDe(tr, objectifs, cyclesMax); if (a) progres({ etape, fait: 0, total: 1, apercu: a }); };
-    const morceaux = await executerSur(pool, tachesEq, (f, t, p) => {
-      noter(p);
-      progres({ etape: "équipes", fait: f, total: t, apercu: apercuSansDoublon(vus, objectifs, cyclesMax), restant: profond ? undefined : Math.max(0, finEq - Date.now()) });
-    });
-    const candidats = parties.map((_, k) => {
-      const vus = new Map();
-      for (const [j, t] of tachesEq.entries()) if (t.data.k === k) for (const c of morceaux[j] || []) {
-        const cle = c.membres.slice().sort().join(",");
-        if (!vus.has(cle) || vus.get(cle).note < c.note) vus.set(cle, c);
-      }
-      return [...vus.values()].sort((a, b) => b.note - a.note).slice(0, 100);
-    });
-    // Croisement : les meilleures équipes trouvées pour un nœud sont aussi essayées sur les autres nœuds.
-    // Sans ça, une équipe n'était jugée que sur le nœud où elle était apparue (ex. Mémoire du chaos 1036
-    // stellaire : Phaénon placé au nœud 2 en 22 cycles, alors qu'au nœud 3 il en fait 9).
-    if (parties.length > 1) {
-      const croise = parties.map((_, k) => {
-        const deja = new Set((candidats[k] || []).map((c) => c.membres.slice().sort().join(",")));
-        const amorces = [];
-        const ajouter = (c) => {
-          const cle = c.membres.slice().sort().join(",");
-          if (!deja.has(cle)) { deja.add(cle); amorces.push(c.membres); }
-        };
-        candidats.forEach((liste, j) => { if (j !== k) liste.slice(0, CROISEMENT_PAR_NOEUD).forEach(ajouter); });
-        // Et la meilleure équipe de chaque perso (tous nœuds) : un carry plus lent (ex. Phaénon) doit être jugé
-        // en entier sur chaque nœud, c'est peut-être là qu'il servira.
-        meilleureParPerso(candidats).forEach(ajouter);
-        amorcesReference(propre.equipesRef, Object.keys(propre.personnages), candidats[k]).forEach((m) => ajouter({ membres: m }));
-        amorcesParCarry(candidats, k, Object.keys(propre.personnages)).forEach((m) => ajouter({ membres: m }));
-        return { k, amorces };
-      }).filter((t) => t.amorces.length);
-      // Coupure du croisement : cycles au-delà desquels l'étage n'a plus AUCUN objectif de cycles restants ; 1er cycle
-      // 150 VA, puis 100. Avant la 1.183.0, l'objectif le plus exigeant (15 cycles en stellaire) : Phaénon, gagnant en 15 à
-      // 17 cycles, était arrêté avant la fin et noté perdant.
-      const restants = objectifs.filter((o) => o.type === "restants" && !o.special).map((o) => o.valeur);
-      const nC = cyclesMax && restants.length ? cyclesMax - Math.min(...restants) : 0;
-      const coupureFixe = nC > 0 ? 150 + 100 * (nC - 1) : Infinity;
-      if (croise.length) {
-        const finX = Date.now() + (profond ? CROISEMENT_APPROFONDI_MS : CROISEMENT_MS);
-        progres({ etape: "répartition entre nœuds", fait: 0, total: croise.length });
-        const resX = await executerSur(pool, croise.map((t) => ({ type: "mode-partie", data: { ...propre, k: t.k, amorces: t.amorces, parts: [0, 1], fin: finX, coupureFixe } })),
-          suivi("répartition entre nœuds"));
-        croise.forEach((t, i) => fusionnerCandidats(candidats, t.k, resX[i]));
-      }
-    }
-    const tEq = Date.now();
-    definirGlobaux(globauxDuCompte(propre.personnages)); // repli glouton éventuel sur ce fil
-    let trouvees = combinerEquipesMode(propre, candidats, { absents: true });
-    publier(trouvees);
-    let reparti = false;
-    if (!trouvees.equipes.length) return trouvees;
-    // Gagner partout d'abord : si un nœud reste perdu faute de persos (pris par un autre nœud), recherches ciblées
-    // avec exclusions (modes.js reequilibrages), puis nouvelle combinaison. Deux tours au plus.
-    const finReeq = profond ? t0 + BUDGET : Math.max(t0 + BUDGET * PART_REEQUILIBRAGE, Date.now() + 2500);
-    const tReeq = Date.now();
-    for (let tour = 0; tour < 3 && Date.now() < finReeq; tour++) {
-      const taches = reequilibrages(propre.mode, candidats, trouvees, tour);
-      if (!taches.length) break;
-      progres({ etape: "répartition entre nœuds", fait: 0, total: taches.length });
-      // Chaque recherche ciblée répartie sur plusieurs workers s'il y a plus de cœurs que de recherches.
-      const parT = Math.max(1, Math.floor(pool.length / taches.length));
-      const sous = taches.flatMap((t) => Array.from({ length: parT }, (_, i) => ({ t, i })));
-      const res = await executerSur(pool, sous.map(({ t, i }) => ({ type: "mode-partie", data: { ...propre, k: t.k, exclus: [...(propre.exclus || []), ...t.exclus], amorces: t.amorces, parts: [i, parT], fin: finReeq, ...(profond ? { largeur: LARGEUR_APPROFONDIE } : {}) } })),
-        suivi("répartition entre nœuds"));
-      sous.forEach(({ t }, i) => fusionnerCandidats(candidats, t.k, res[i]));
-      const avant = trouvees.equipes.filter((e) => e.gagne).length;
-      const etoilesAvant = trouvees.etoiles || 0;
-      trouvees = combinerEquipesMode(propre, candidats, { absents: true });
-      publier(trouvees);
-      if (trouvees.equipes.filter((e) => e.gagne).length > avant || (trouvees.etoiles || 0) > etoilesAvant) reparti = true;
-      if (complet(trouvees)) break;
-    }
-    if (trouvees.equipes.some((e) => e.absent)) trouvees = combinerEquipesMode(propre, candidats); // dernier recours : repli glouton
-    // Vérification avant l'équipement : les notes viennent de 1 à 4 combats. Chaque équipe retenue est rejouée en
-    // VERIF_COMBATS combats ; sa note est remplacée par celle-ci et la répartition refaite si elle baisse (ex. Kafka
-    // sans soigneur, gagnante en 1 combat d'essai, perdante une fois sur trois).
-    for (let tour = 0; tour < 2 && trouvees.equipes.length && !trouvees.equipes.some((e) => e.absent); tour++) {
-      const taches = trouvees.equipes.map((e, k) => ({ type: "mode-partie", data: { ...propre, k, amorces: [e.membres], parts: [0, 1], nCrible: VERIF_COMBATS, nConfirme: VERIF_COMBATS, budget: 1, fin: Date.now() + 60000, coupureFixe: Infinity } }));
-      progres({ etape: "répartition entre nœuds", fait: 0, total: taches.length });
-      const res = await executerSur(pool, taches, (f, t) => progres({ etape: "répartition entre nœuds", fait: f, total: t }));
-      let change = false;
-      trouvees.equipes.forEach((e, k) => {
-        const cle = e.membres.slice().sort().join(",");
-        const v = (res[k] || []).find((x) => x.membres.slice().sort().join(",") === cle);
-        const c = (candidats[k] || []).find((x) => x.membres.slice().sort().join(",") === cle);
-        // Note ET estimation (persos à terre, cycles) prises sur les 8 combats : les étoiles de la répartition en dépendent.
-        if (v && c) {
-          if (v.note < c.note || (v.est && c.est && (v.est.ko !== c.est.ko || v.est.cycles !== c.est.cycles))) change = true;
-          c.note = v.note; c.est = v.est;
-        }
-      });
-      if (!change) break;
-      candidats.forEach((l) => l.sort((a, b) => b.note - a.note));
-      const refaite = combinerEquipesMode(propre, candidats, { absents: true });
-      // Une nouvelle répartition qui laisse un nœud sans équipe ne remplace pas l'ancienne.
-      if (!refaite.equipes.length || refaite.equipes.some((e) => e.absent)) break;
-      trouvees = refaite;
-      publier(trouvees, "vérification");
-    }
-    if (trouvees.equipes.some((e) => e.absent)) trouvees = combinerEquipesMode(propre, candidats); // repli glouton
-    // Un nœud perdu après la vérification (ex. Arbitrage : Phaénon gagnant en 1 combat d'essai, perdant sur 8) :
-    // nouvelles recherches ciblées avec les persos laissés libres, puis vérification de l'équipe trouvée.
-    for (let tour = 0; tour < 3 && trouvees.equipes.length && trouvees.equipes.some((e) => !e.gagne) && !trouvees.equipes.some((e) => e.absent); tour++) {
-      // Tour 0 : échanges. Le nœud perdu essaie les équipes gagnantes des autres nœuds, et les autres nœuds
-      // essaient les équipes du nœud perdu (ex. Arbitrage : l'équipe DoT gagnait le Cavalier III mais c'est elle
-      // qu'il fallait au Cavalier II, Phaénon allant au III). Puis recherches ciblées (reequilibrages).
-      const perdus = trouvees.equipes.map((e, k) => (!e.gagne ? k : -1)).filter((k) => k >= 0);
-      const gagnantes = (k) => (candidats[k] || []).filter((c) => c.note >= 1000 || gagneNote(propre.mode, c.note)).slice(0, 6).map((c) => c.membres);
-      const echanges = tour === 0 ? parties.map((_, k) => {
-        const am = perdus.includes(k)
-          ? parties.flatMap((__, j) => (j === k ? [] : [trouvees.equipes[j].membres, ...gagnantes(j)]))
-          : perdus.flatMap((p) => [trouvees.equipes[p].membres, ...(candidats[p] || []).slice(0, 6).map((c) => c.membres)]);
-        const vus2 = new Set();
-        return { k, amorces: am.filter((m) => { const c = m.slice().sort().join(","); if (vus2.has(c)) return false; vus2.add(c); return true; }), exclus: [] };
-      }).filter((t) => t.amorces.length) : [];
-      // …et si l'équipe du nœud j part au nœud perdu k, le nœud j doit en trouver une autre sans elle ni celles
-      // des autres nœuds : recherche ciblée correspondante (ex. Cavalier III : Phaénon / Robin / Dan Heng • PT / Sunday).
-      if (tour === 0) for (const k of perdus) for (let j = 0; j < parties.length; j++) {
-        if (j === k || !trouvees.equipes[j].gagne) continue;
-        const exclus = [...trouvees.equipes[j].membres, ...trouvees.equipes.flatMap((e, i) => (i === j || i === k ? [] : e.membres))];
-        const ex = new Set(exclus);
-        // Amorces : équipes de référence (Prydwen) possibles sans ces persos, puis ses meilleurs candidats compatibles.
-        const libres = Object.keys(propre.personnages).filter((x) => !ex.has(x));
-        const ref = amorcesReference(propre.equipesRef, libres, candidats[j]).filter((m) => !m.some((x) => ex.has(x))).slice(0, 8);
-        echanges.push({ k: j, exclus, amorces: [...ref, ...(candidats[j] || []).filter((c) => !c.membres.some((x) => ex.has(x))).slice(0, 8).map((c) => c.membres)] });
-      }
-      const taches = echanges.length ? echanges : reequilibrages(propre.mode, candidats, trouvees, tour - 1 < 0 ? 0 : tour - 1);
-      if (!taches.length) break;
-      const finR = Date.now() + (profond ? 30000 : 6000);
-      progres({ etape: "répartition entre nœuds", fait: 0, total: taches.length });
-      const parT = Math.max(1, Math.floor(pool.length / taches.length));
-      const sous = taches.flatMap((t) => Array.from({ length: parT }, (_, i) => ({ t, i })));
-      const res = await executerSur(pool, sous.map(({ t, i }) => ({ type: "mode-partie", data: { ...propre, k: t.k, exclus: [...(propre.exclus || []), ...t.exclus], amorces: t.amorces, parts: [i, parT], fin: finR, ...(profond ? { largeur: LARGEUR_APPROFONDIE } : {}) } })),
-        suivi("répartition entre nœuds"));
-      sous.forEach(({ t }, i) => fusionnerCandidats(candidats, t.k, res[i]));
-      const nouvelle = combinerEquipesMode(propre, candidats, { absents: true });
-      if (!nouvelle.equipes.length || nouvelle.equipes.some((e) => e.absent)) break;
-      // Vérifie (VERIF_COMBATS combats) les équipes qui ont changé.
-      const avant = new Set(trouvees.equipes.map((e) => e.membres.slice().sort().join(",")));
-      const aVerifier = nouvelle.equipes.map((e, k) => ({ e, k })).filter(({ e }) => !avant.has(e.membres.slice().sort().join(",")));
-      if (aVerifier.length) {
-        const rv = await executerSur(pool, aVerifier.map(({ e, k }) => ({ type: "mode-partie", data: { ...propre, k, amorces: [e.membres], parts: [0, 1], nCrible: VERIF_COMBATS, nConfirme: VERIF_COMBATS, budget: 1, fin: Date.now() + 60000, coupureFixe: Infinity } })));
-        aVerifier.forEach(({ e, k }, i) => {
-          const cle = e.membres.slice().sort().join(",");
-          const v = (rv[i] || []).find((x) => x.membres.slice().sort().join(",") === cle);
-          const c = (candidats[k] || []).find((x) => x.membres.slice().sort().join(",") === cle);
-          if (v && c) { c.note = v.note; c.est = v.est; }
-        });
-        candidats.forEach((l) => l.sort((a, b) => b.note - a.note));
-      }
-      const refaite = combinerEquipesMode(propre, candidats, { absents: true });
-      if (refaite.equipes.length && !refaite.equipes.some((e) => e.absent)
-        && refaite.equipes.filter((e) => e.gagne).length >= trouvees.equipes.filter((e) => e.gagne).length) { trouvees = refaite; publier(trouvees); }
-    }
-    if (!trouvees.equipes.length) return trouvees;
+    if (new Set(vivier(propre.personnages, propre.exclus || [])).size < 4 * parties.length) return (await executerSur(pool.slice(0, 1), [{ type: "mode", data: { ...propre, fin: t0 + BUDGET } }]))[0];
+    const vers = (eqs) => ({ parties: parties.length, equipes: eqs.map((e) => candidatDe(propre.mode, e)) });
+    const publier = (tr, etape, part = 0) => { const a = apercuDe(tr, objectifs, cyclesMax); if (a) progres({ etape, fait: Math.round(part * 100), total: 100, apercu: a }); };
+    progres({ etape: "équipes", fait: 0, total: 100 });
+    const aJouer = Math.max(900, ESSAIS_PAR_NOEUD[propre.mode] * parties.length) * (profond ? 4 : 1);
+    const trouve = await explorerMode(pool, propre, parties, { essais: aJouer, fin: t0 + BUDGET, surMieux: (eqs, part) => publier(vers(eqs), "équipes", part) });
+    if (!trouve.meilleures.length) return { parties: parties.length, equipes: [], message: "Aucune répartition possible." };
+    const trouvees = vers(trouve.meilleures[0].equipes);
     publier(trouvees, "équipement");
     const tEquipDebut = Date.now();
     let choix = [];
     if (propre.inventaire) {
-      const fin = profond ? t0 + BUDGET : t0 + BUDGET * PART_EQUIPEMENT;
+      const fin = profond ? tEquipDebut + BUDGET : tEquipDebut + EQUIPEMENT_MS;
       const nb = trouvees.equipes.reduce((t, e) => t + e.membres.length, 0);
       // Rapide : temps juste pour chaque perso. Approfondie : chaque perso va au bout (tous les sets, cônes, croisements).
       const tranche = profond ? Infinity : Math.max(500, ((fin - Date.now()) * pool.length) / Math.max(1, nb));
@@ -468,11 +308,16 @@ export async function simulerMode(data, progres = () => {}) {
     }
     const tEquip = Date.now();
     progres({ etape: "simulation finale", fait: 0, total: 1 });
-    const [res] = await executerSur(pool.slice(0, 1), [{ type: "mode-finir", data: { ...propre, trouvees, choix } }]);
+    const [res] = await executerSur(pool.slice(0, 1), [{ type: "mode-finir", data: { ...propre, trouvees, choix, sansConseils: true } }]);
     const tCent = Date.now();
-    const essais = await centEssais(pool, propre, res, parties, objectifs, cyclesMax, progres);
-    return { ...res, essais, duree: Date.now() - t0, workers: pool.length, reparti, profondeur: profond ? "approfondie" : "rapide",
-      phases: { equipes: tEq - t0, combinaison: tReeq - tEq, repartition: tEquipDebut - tReeq, equipement: tEquip - tEquipDebut, finale: tCent - tEquip, essais: Date.now() - tCent, autre: (tReeq - tEq) } };
+    // Étoiles manquantes : un cœur cherche les améliorations pendant que les autres rejouent les 100 combats.
+    const conseils = res.etoiles && res.etoiles.some((x) => !x)
+      ? executerSur(pool.slice(-1), [{ type: "mode-conseils", data: { ...propre, res } }]).then((l) => l[0]).catch(() => null) : null;
+    const essais = await centEssais(conseils && pool.length > 1 ? pool.slice(0, -1) : pool, propre, res, parties, objectifs, cyclesMax, progres);
+    if (conseils) res.ameliorations = await conseils;
+    delete res.hypos;
+    return { ...res, essais, duree: Date.now() - t0, workers: pool.length, profondeur: profond ? "approfondie" : "rapide", combats: trouve.joues,
+      phases: { equipes: tEquipDebut - t0, equipement: tEquip - tEquipDebut, finale: tCent - tEquip, essais: Date.now() - tCent } };
   } finally {
     for (const w of pool) w.terminate();
   }

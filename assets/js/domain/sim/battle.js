@@ -614,8 +614,14 @@ export class Battle {
     const { src, v } = this.g.lcEnvout;
     let n = 0;
     if (this.enc && typeof cible === "string") cible = this.enc.slot(cible) || cible; // en rencontre, les DoT sont rangés par ennemi, pas par emplacement
-    const suf = cible && typeof cible === "object" ? `#${cible.id}` : `:${cible}`;
-    for (const k in this.dots) if (this.dots[k] && this.dots[k].src === src && k.endsWith(suf)) n += 1;
+    const memo = this.dotsBrut && cible && typeof cible === "object" ? cible : null; // compte gardé tant qu'aucun DoT n'est posé ni retiré (chemin chaud)
+    if (memo && memo.envV === this.dotsVer && memo.envSrc === src) n = memo.envN;
+    else {
+      const suf = cible && typeof cible === "object" ? `#${cible.id}` : `:${cible}`;
+      const D = this.dotsBrut || this.dots;
+      for (const k in D) if (D[k] && D[k].src === src && k.endsWith(suf)) n += 1;
+      if (memo) { memo.envV = this.dotsVer; memo.envSrc = src; memo.envN = n; }
+    }
     if (src.name === "hysilens") n += (this.g.hysVuln > 0 ? 1 : 0) + (this.g.hysZone > 0 ? 1 : 0);
     return n ? (v / 6) * Math.min(6, n + 1) : 0;
   }
@@ -2138,11 +2144,11 @@ export class Battle {
     // Cygne noir E1 : RÉS au vent (Arcanes = Faille du vent) et à la foudre (Stupéfaction) −25 %.
     if (E(this.get("blackswan"), 1)) {
       // texte du jeu : Arcanes compte comme Faille du vent, Saignement, Brûlure et Stupéfaction → −25 % de RÉS vent, physique, feu ET foudre
-      const arc = this.dots.arcanes || (this.enc && Object.values(this.dots).some((d) => d.arc));
+      const arc = this.dots.arcanes || (this.enc && Object.values(this.dotsBrut || this.dots).some((d) => d.arc));
       if (arc && (elem === "wind" || elem === "phys" || elem === "fire" || elem === "light")) pen += 0.25;
       else {
-        if (elem === "light" && Object.keys(this.dots).some((k) => k.startsWith("choc:"))) pen += 0.25;
-        if (elem === "fire" && Object.keys(this.dots).some((k) => k.startsWith("charbons"))) pen += 0.25;
+        if (elem === "light" && Object.keys(this.dotsBrut || this.dots).some((k) => k.startsWith("choc:"))) pen += 0.25;
+        if (elem === "fire" && Object.keys(this.dotsBrut || this.dots).some((k) => k.startsWith("charbons"))) pen += 0.25;
       }
     }
     return pen;
@@ -2359,7 +2365,7 @@ export class Battle {
   dotsTick(cible = "boss") {
     this.hysRaz(cible);
     this.tourEnnemiEnCours = cible;
-    for (const [k, d] of Object.entries(this.dots)) {
+    for (const [k, d] of Object.entries(this.dotsBrut || this.dots)) {
       if ((d.cible || "boss") !== cible) continue;
       this.dotFrappe(d, 1);
       if (d.tick) d.tick(this, d);
@@ -2374,13 +2380,15 @@ export class Battle {
     if (this.enc) {
       const e = this.enc.slot(t);
       if (!e) return 0;
+      if (this.dotsBrut && e.dotV === this.dotsVer) return e.dotN;
       let n = 0;
       const D = this.dotsBrut || this.dots;
       for (const k in D) if (D[k].ennemi === e) n++;
+      if (this.dotsBrut) { e.dotV = this.dotsVer; e.dotN = n; }
       return n;
     }
     let n = 0;
-    for (const k in this.dots) if ((this.dots[k].cible || "boss") === t) n++;
+    for (const k in (this.dotsBrut || this.dots)) if ((this.dots[k].cible || "boss") === t) n++;
     return n;
   }
 
@@ -2436,7 +2444,7 @@ export class Battle {
   detoner(fraction, cible = null) {
     const e = cible && this.enc ? this.enc.slot(cible) : null;
     if (cible && this.enc && !e) return;
-    for (const d of Object.values(this.dots)) {
+    for (const d of Object.values(this.dotsBrut || this.dots)) {
       if (cible && (this.enc ? d.ennemi !== e : (d.cible || "boss") !== cible)) continue;
       this.dotFrappe(d, fraction);
       if (d.arc && this.enc && d.src.renforce) d.n = Math.min(50, d.n || 0); // OnCustomEvent : l'excédent se dissipe aussi après une explosion
@@ -2615,7 +2623,7 @@ export class Battle {
     if (this.enc && this.enc.pa && this.enc.pa.absorption && par && !par.mem && par.energy !== null && par.energy !== undefined) par.energy = par.energy + 10; // 0005, OnBeforeDying : +10 fixes à l'auteur
     if (this.enc && this.enc.roi === "acier" && par) tueur.roiTues = (tueur.roiTues || 0) + 1; // Brise-acier (OnTriggerDeath)
     const ka = this.get("kafka");
-    if (!this.enc && ka && T(ka, 2) && Object.values(this.dots).some((d) => d.elem === "light")) this.gain(ka, 5); // « Pillage » (en rencontre : mortPersos)
+    if (!this.enc && ka && T(ka, 2) && Object.values(this.dotsBrut || this.dots).some((d) => d.elem === "light")) this.gain(ka, 5); // « Pillage » (en rencontre : mortPersos)
     const hy = this.get("hanya");
     if (!this.enc && hy && T(hy, 2) && this.g.fardeau > 0 && (this.g.fardeauPcVaincu || 0) < 1) { // « Au-delà »
       this.g.fardeauPcVaincu = (this.g.fardeauPcVaincu || 0) + 1;
@@ -5077,10 +5085,10 @@ function mortPersos(s, e) {
   }
   if (t.name === "pela" && E(t, 1)) s.gain(t, PJ(t, "e1.energie", 5)); // Pela E1 (SkillRank01, OnTriggerDeath)
   const sam = s.get("sampo");
-  if (sam && sam.alive && E(sam, 2) && Object.values(s.dots).some((d) => d.ennemi === e && d.elem === "wind")) for (const x of s.enc.vivants()) if (x !== e) sampoFaille(s, sam, s.enc.cleDe(x), PJ(sam, "e2.chance", 1)); // Sampo E2 (Rank02, OnListenCharacterDie) : ennemi vaincu sous un état de vent
+  if (sam && sam.alive && E(sam, 2) && Object.values(s.dotsBrut || s.dots).some((d) => d.ennemi === e && d.elem === "wind")) for (const x of s.enc.vivants()) if (x !== e) sampoFaille(s, sam, s.enc.cleDe(x), PJ(sam, "e2.chance", 1)); // Sampo E2 (Rank02, OnListenCharacterDie) : ennemi vaincu sous un état de vent
   const ka = s.get("kafka"), bs = s.get("blackswan");
   // « Pillage » : STAT_DOT_Electric sur l'ennemi vaincu, que les Arcanes renforcées portent aussi (MAvatar_Advanced_BlackSwan_00_DOT, OnStack).
-  if (ka && ka.alive && T(ka, 2) && Object.values(s.dots).some((d) => d.ennemi === e && (d.elem === "light" || (d.arc && d.src.renforce)))) s.gain(ka, PJ(ka, "a4.energie", 5));
+  if (ka && ka.alive && T(ka, 2) && Object.values(s.dotsBrut || s.dots).some((d) => d.ennemi === e && (d.elem === "light" || (d.arc && d.src.renforce)))) s.gain(ka, PJ(ka, "a4.energie", 5));
   if (bs && bs.alive && E(bs, 4) && e.epi > 0) s.gain(bs, 8); // Rank04_Listener
   if (bs && bs.alive && E(bs, 2) && !bs.renforce && s.dots[`arcanes#${e.id}`]) {
     const v = s.enc.champ, i = v.indexOf(e); // version d'origine : 6 cumuls aux voisins
@@ -5295,7 +5303,9 @@ function ajoutArcanes(s, n, cibles = ["boss"]) {
       }
       if (s.dots[cle]) s.dots[cle].n = (s.dots[cle].n || 0) + ajout;
     }
-    s.g.arcanes = Math.max(0, ...Object.values(s.dots).filter((d) => d.arc).map((d) => d.n || 0));
+    let plus = 0;
+    for (const k in s.dotsBrut) { const d = s.dotsBrut[k]; if (d.arc && d.n > plus) plus = d.n; }
+    s.g.arcanes = plus;
     return;
   }
   let ajout = n;
@@ -6883,7 +6893,7 @@ function guinaiUlt(s, a, free = false) {
   if (free || a.energy >= a.ecost) {
     if (!free) a.energy = energieUlt(a, PJ(a, "ult.energie", 5));
     s.hit(a, a.atk * PJ(a, "ult.mult", nv(a, 1.2, "Ultra")), "fire", AOE(PJ(a, "ult.robustesse", 20)), { kind: "ult", ...guinaiA6(s, a) });
-    for (const d of Object.values(s.dots)) if (s.enc ? d.elem === "fire" : d.guinai) s.dotFrappe(d, PJ(a, "ult.valeur", nv(a, 0.92, "Ultra")));
+    for (const d of Object.values(s.dotsBrut || s.dots)) if (s.enc ? d.elem === "fire" : d.guinai) s.dotFrappe(d, PJ(a, "ult.valeur", nv(a, 0.92, "Ultra")));
     mom(s, a);
     tribbieFua(s, a);
   }
@@ -11941,7 +11951,7 @@ function defReduite(s) {
 /** Un DoT d'un de ces types sur la cible ? (Arcanes du Cygne noir : comptent pour les quatre.) */
 function dotSur(s, cible, elems) {
   const e = s.enc ? s.enc.slot(cible) : null;
-  return Object.entries(s.dots).some(([k, d]) => (s.enc ? e && d.ennemi === e : (d.cible || "boss") === cible) && (k === "arcanes" || d.arc || elems.includes(d.elem)));
+  return Object.entries(s.dotsBrut || s.dots).some(([k, d]) => (s.enc ? e && d.ennemi === e : (d.cible || "boss") === cible) && (k === "arcanes" || d.arc || elems.includes(d.elem)));
 }
 
 /** Multiplicateur d'une condition : 0 (fausse), 1 (vraie), ou un nombre (par bouclier, par Faiblesse). */
@@ -12114,7 +12124,7 @@ function lcRelusApres(s, a, u, vises, kind) {
     if (!e.alive || (e.malus && e.malus.lcCerne > 0)) continue;
     const c = s.enc.cleDe(e), n = 2;
     if (appliqueSi(s, u, 0.6, c)) malusPoser(s, e, "lcSansDef", n);
-    const dot = (e.malus && e.malus.lcSansDef > 0) && ((u.name === "jiaoqiu" && e.malus.jq > 0) || Object.values(s.dots).some((d) => d.ennemi === e && d.src === u));
+    const dot = (e.malus && e.malus.lcSansDef > 0) && ((u.name === "jiaoqiu" && e.malus.jq > 0) || Object.values(s.dotsBrut || s.dots).some((d) => d.ennemi === e && d.src === u));
     if (dot && appliqueSi(s, u, 0.6, c)) { malusPoser(s, e, "lcSansDef", 0); malusPoser(s, e, "lcCerne", n); }
   }
 }
@@ -14221,7 +14231,7 @@ const COMP_GRATUITE = new Set(["castorice", "mydei", "nocterna", "arlan"]);
  * n / c : poids de la normale / de la compétence ; base (BaseWeight = 100), pv, faible, voisins (cf. cibleAuto), pc (AddNP_Common_BPSkill :
  * 50 / 100 / 200 / 500 à 1 / 2 / 3 / 4 PC) ; min : seuil propre (Bronya, Jiaoqiu, Pela, Pionnier Allégresse).
  */
-const dotsDe = (s, e) => Object.values(s.dots).filter((d) => d.ennemi === e);
+const dotsDe = (s, e) => Object.values(s.dotsBrut || s.dots).filter((d) => d.ennemi === e);
 const malusDe = (s, e) => Math.min(100, 20 * avecMalusDe(s, e, () => nbMalus(s))); // ModifierTypeNumber Debuff : 0 à 100 pour 0 à 5 malus
 const etatsCygne = (s, e) => { const l = dotsDe(s, e).filter((d) => !d.arc); return 15 * ["phys", "fire", "light", "wind"].filter((x) => l.some((d) => d.elem === x)).length; };
 /** Notes de cible propres à un personnage (GroupsMap de son ComplexSkillAI ou Global_FactorGroups), ajoutées aux poids de « _cibles ». */
@@ -15070,7 +15080,7 @@ class Rencontre {
     if (this.s.buff === "chaosEnch") this.enchev = Math.min(5, (this.enchev || 0) + 1); // Ombre : Chaos enchevêtré
     if (this.s.buff === "esprit" && !this.explose && tueur && this.s.allies.includes(tueur) && tueur.alive) fwd(this.s, tueur, 0.1); // Ombre : Bataille de l'esprit
     const s = this.s;
-    for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === e) delete s.dots[k];
+    for (const [k, d] of Object.entries(s.dotsBrut || s.dots)) if (d.ennemi === e) delete s.dots[k];
     s.say(`${e.nom} vaincu`);
     e.tueur = tueur && tueur.mem && !tueur.alive ? null : tueur;
     const inv = e.invocateur;
@@ -15487,10 +15497,11 @@ function installerRencontre(s, cfg) {
   };
   const brut = s.dots;
   s.dotsBrut = brut; // lecture directe (sans Proxy) pour les boucles chaudes
+  s.dotsVer = 1; // change à chaque pose ou retrait : les comptes gardés par ennemi (nbDotsSur, envoutement) sont alors refaits
   s.dots = new Proxy(brut, {
     get: (t, k) => t[traduire(k)],
-    set: (t, k, v) => { t[traduire(k)] = v; return true; },
-    deleteProperty: (t, k) => { delete t[traduire(k)]; return true; },
+    set: (t, k, v) => { t[traduire(k)] = v; s.dotsVer += 1; return true; },
+    deleteProperty: (t, k) => { delete t[traduire(k)]; s.dotsVer += 1; return true; },
     has: (t, k) => traduire(k) in t,
   });
   const poser = s.poserDot.bind(s);
@@ -16571,7 +16582,7 @@ function chevTuerStatues(enc, boss) {
   for (const x of enc.champ) {
     if (x.alive && x.invocateur === boss) {
       x.alive = false; x.hp = 0;
-      for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === x) delete s.dots[k];
+      for (const [k, d] of Object.entries(s.dotsBrut || s.dots)) if (d.ennemi === x) delete s.dots[k];
     }
   }
   enc.champ = enc.champ.filter((x) => x.alive);
@@ -18089,7 +18100,7 @@ function tourEnnemi0(s, e, CAP) {
   // DoT au début du tour de l'ennemi (pendant son tour : Épiphanie du Cygne noir).
   s.hysRaz(e);
   s.tourEnnemiEnCours = e;
-  for (const [k, d] of Object.entries(s.dots)) {
+  for (const [k, d] of Object.entries(s.dotsBrut || s.dots)) {
     if (d.ennemi !== e) continue;
     const slot = enc.cleDe(e);
     d.cible = slot;
@@ -18351,7 +18362,7 @@ function mecanoideCree(enc, e) {
     for (const x of enc.champ) {
       if (!x.alive || x.invocateur !== e) continue;
       x.alive = false; x.hp = 0;
-      for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === x) delete s.dots[k];
+      for (const [k, d] of Object.entries(s.dotsBrut || s.dots)) if (d.ennemi === x) delete s.dots[k];
     }
     enc.champ = enc.champ.filter((x) => x.alive);
     enc.cible = null;
@@ -18513,7 +18524,7 @@ function zandarMaree(s, e, i, delai) {
   if (e.zandar.tempete) zandarTempete(e, x);
 }
 function zandarVider(s, e) {
-  for (const x of s.enc.champ) if (x.alive && x.invocateur === e) { x.alive = false; x.hp = 0; for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === x) delete s.dots[k]; }
+  for (const x of s.enc.champ) if (x.alive && x.invocateur === e) { x.alive = false; x.hp = 0; for (const [k, d] of Object.entries(s.dotsBrut || s.dots)) if (d.ennemi === x) delete s.dots[k]; }
   s.enc.champ = s.enc.champ.filter((x) => x.alive);
   if (s.enc.cible && !s.enc.cible.alive) s.enc.cible = null;
 }
@@ -19103,7 +19114,7 @@ export const vfDe = (e) => (e.vf ||= { cumuls: 0, assist: 1, charge: false });
 const vfInvocs = (s, e, type) => s.enc.champ.filter((x) => x.alive && x.invocateur === e && x.vfType && (!type || x.vfType === type));
 function vfRetire(s, x) { // ForceKill : ni DGT, ni PC, ni énergie
   x.alive = false; x.hp = 0;
-  for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === x) delete s.dots[k];
+  for (const [k, d] of Object.entries(s.dotsBrut || s.dots)) if (d.ennemi === x) delete s.dots[k];
   s.enc.champ = s.enc.champ.filter((y) => y !== x);
   if (s.enc.cible === x) s.enc.cible = null;
 }
@@ -19272,7 +19283,7 @@ function jouerCapacite(s, e, c0) {
     s.say(`${e.nom} : Couronne de lauriers (${e.invocateur.chev.couronnes})`);
     // ArgentiTotem_01_IF_Skill01_Phase02 : la statue se tue après avoir donné sa Couronne (ForceKill @Caster, sans récompense de mise à mort).
     e.alive = false; e.hp = 0; e.ame = false; // IF_Power retiré avant ForceKill : pas de Renforcement de l'âme
-    for (const [k, d] of Object.entries(s.dots)) if (d.ennemi === e) delete s.dots[k];
+    for (const [k, d] of Object.entries(s.dotsBrut || s.dots)) if (d.ennemi === e) delete s.dots[k];
     s.enc.champ = s.enc.champ.filter((x) => x.alive);
     chevStatueMorte(s.enc, e);
     return;
@@ -20142,7 +20153,8 @@ function runRencontre(s, CAP, limiteAV) {
     it += 1;
     { const p = avancee(); if (traj.length === 0 || traj[traj.length - 1] !== p) traj.push(s.t, p); }
     if (ABANDON && ci < ABANDON.length && s.t >= ABANDON[ci].t) {
-      if (avancee() < ABANDON[ci].p) break;
+      const a = ABANDON[ci];
+      if (a.pts !== undefined ? enc.pointsVague.reduce((t, v) => t + (v || 0), 0) < a.pts : avancee() < a.p) break;
       ci += 1;
     }
     const units = [];
@@ -20647,7 +20659,7 @@ function feverMalusAttaque(s, a, kind, ennemis, suivi) {
   if (!f || !n) return;
   if (s.enc.surge > 0) {
     if (f.buff === "fugato") for (const e of ennemis) { // EventType 1 (explosion), un seul DGT sur la durée au hasard, ratio 4
-      const l = Object.values(s.dots).filter((d) => d.ennemi === e);
+      const l = Object.values(s.dotsBrut || s.dots).filter((d) => d.ennemi === e);
       if (e.alive && l.length) s.dotFrappe(l[Math.floor(s.rand() * l.length)], 4);
     }
   } else if (f.buff === "toccata" && (kind === "ult" || suivi)) feverJauge(s, n);
