@@ -18,7 +18,7 @@
  *   mieux     le guide, seulement pour les persos moins bien équipés que lui (guideUtile).
  */
 
-import { equipementHypothetique, kitPour } from "./profils.js";
+import { equipementHypothetique, kitPour, bonusPoetesse } from "./profils.js";
 import { GUIDES } from "./guides.js";
 
 export const SOURCES_STATS = [
@@ -78,6 +78,26 @@ export function buildGuide(perso) {
   return { id: "guide", nom: `Guide (${g.source.nom})`, stats, sets: g.sets, cone, base: g.base, guide: g, virtuel: true };
 }
 
+/** Taux CRIT (en %) que l'ensemble de la Poétesse ajoute en combat selon la VIT ; 0 si le perso n'en porte pas 4 pièces. */
+const critPoetesse = (sets, spd) => ((sets || []).some((x) => /Poétesse du déclin/.test(x.nom || "") && x.n >= 4) ? bonusPoetesse(spd || 0) * 100 : 0);
+
+/**
+ * Statistiques visées par le guide que le perso n'a pas : [{ k, moi, vise, max }]. `max` : valeur à ne pas dépasser.
+ * Ensemble de la Poétesse : le guide demande 95 de VIT au plus, et son taux CRIT de combat se retire de l'objectif.
+ */
+export function ecartsGuide(perso, b, champs) {
+  const c = b.guide.cibles || {}, moi = perso.stats || {}, poete = critPoetesse(b.sets, 1) > 0, l = [];
+  for (const k of champs) {
+    if (!(c[k] || k === "dmg") || !b.stats[k]) continue;
+    const v = moi[k] || 0;
+    let vise = b.stats[k];
+    if (k === "spd" && poete) { if (v > vise) l.push({ k, moi: v, vise, max: true }); continue; }
+    if (k === "cr") vise = Math.min(vise, 100 - critPoetesse(b.sets, Math.min(moi.spd || Infinity, b.stats.spd)));
+    if (v < vise * 0.98) l.push({ k, moi: v, vise });
+  }
+  return l;
+}
+
 /**
  * Le build du guide si le perso est nettement moins bien équipé que lui, sinon null.
  * Attaquant (le guide vise des CRIT) : stat principale × CRIT × bonus de DGT, 20 % de mieux au moins.
@@ -90,8 +110,8 @@ export function guideUtile(perso) {
   if (!moi.hp) return b; // aucune stat lue : le guide est la seule base
   if (c.cr || c.cd) {
     const k = ["atk", "hp", "def"].find((x) => c[x]) || "atk";
-    const force = (s) => (s[k] || 0) * (1 + (Math.min(100, s.cr || 0) / 100) * ((s.cd || 0) / 100)) * (1 + (s.dmg || 0) / 100);
-    return force(lui) > force(moi) * 1.2 ? b : null;
+    const force = (s, sets) => (s[k] || 0) * (1 + (Math.min(100, (s.cr || 0) + critPoetesse(sets, s.spd)) / 100) * ((s.cd || 0) / 100)) * (1 + (s.dmg || 0) / 100);
+    return force(lui, b.sets) > force(moi, perso.sets) * 1.2 ? b : null;
   }
   return Object.keys(c).some((k) => (moi[k] || 0) < (lui[k] || 0) * 0.75) ? b : null;
 }

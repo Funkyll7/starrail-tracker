@@ -2650,6 +2650,8 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 
 - 1.186.0, second garde-fou visuel (8,1/10), corrigé : Voie sous chaque Pionnier et recherche dans « Choisir mes équipes » ; « Fermer » toujours visible sous les longues fiches ; variantes d'ennemis nommées par mode, saison et PV ; milliers en anglais (40,000) ; intervalles des statistiques ; portraits plus hauts sur PC ; la page rechargée revient à l'étage ou au résultat.
 
+- 1.186.0, étiquettes et changements conseillés (demande du joueur) : contour du portrait de la couleur de l'étiquette (orange guide, bleu à la main, gris auto), rien pour les autres ; « Guide » seulement si l'équipement est nettement en dessous ; liste des changements par rapport à ce qui est porté. La recherche ne prête plus d'ensembles de reliques que le compte n'a pas (`sansSets`), seulement les cônes possédés, et ne propose un cône que s'il fait gagner quelque chose (`gainNet`). Poétesse du déclin funèbre : son taux CRIT de combat compte dans la comparaison, et la VIT du guide est un maximum.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

@@ -12,7 +12,7 @@ import { AIDE_MAIN, pasLisible, niveauAideAha } from "./simmode.js";
 import { blocScenario, lireScenario, poserStats } from "./scenario.js";
 import { cleNiveau } from "../domain/performances.js";
 import { moitiesDe, objectifsDe, objectifsEtage } from "../domain/sim/modes.js";
-import { guideDe } from "../domain/sim/builds.js";
+import { guideDe, guideUtile, ecartsGuide } from "../domain/sim/builds.js";
 import { coneParId } from "../domain/sim/catalogue-cones.js";
 import { niveauSim } from "../domain/sim/profils.js";
 import { importer, lier } from "./liaison.js";
@@ -215,11 +215,11 @@ function equipes() {
     const v = voirRecord ? (Number.isFinite(q.valeur) ? total(q.valeur) : "") : x && x.noeuds[k] ? (!points() && x.noeuds[k].victoire < 0.5 ? t("perdu") : total(x.noeuds[k].med))
       : q.resultat ? (points() ? total(q.resultat.points.med) : q.resultat.victoire < 0.5 ? t("perdu") : total(q.resultat.cycles.med)) : "";
     return `<section class="eq"><h3><div>${seul ? t("Ton équipe") : t(`Équipe ${k + 1}`)} ${t("contre")} ${te(e ? e.nom : "?")}${b ? `<small>${t("Bénédiction :")} ${te(b)}</small>` : ""}</div>${v ? `<span>${v}</span>` : ""}</h3><div class="per">${(voirRecord ? q.ids : q.membres).map((id) => {
-      const m = membre(id, voirRecord), h = q.equipements && q.equipements[id] && q.equipements[id].hypo;
-      const g = !voirRecord && prevu(id);
+      const m = membre(id, voirRecord);
+      const g = !voirRecord && r && (prevu(id) || (moinsBien(id) && { id: "guide" }));
       const deux = !voirRecord && deuxFacons(id), eti = (quoi, c, nom) => `<button data-eti="${quoi}" data-ei="${k},${esc(id)}" aria-label="${esc(m.nom)}, ${t(nom)}"><u class="${c}">${t(nom)}</u></button>`;
       const b = g || deux ? `<div class="etis">${g ? eti("build", "", g.id === "guide" ? "Guide" : "Build") : ""}${deux ? eti("main", enMain(id) ? "mai" : "aut", enMain(id) ? "À la main" : "Auto") : ""}</div>` : "";
-      return `<div class="cas1"><button class="${h && !g ? "chg" : ""}" data-p="${k},${esc(id)}">${img(m.src)}${esc(m.nom)}</button>${b}</div>`;
+      return `<div class="cas1${g ? " cg" : ""}${deux ? (enMain(id) ? " cm" : " ca") : ""}"><button data-p="${k},${esc(id)}">${img(m.src)}${esc(m.nom)}</button>${b}</div>`;
     }).join("")}</div></section>`;
   }).join("");
 }
@@ -242,6 +242,14 @@ function bilan() {
   const moins = R && (n < R.etoiles || (n === R.etoiles && (c ? x.med > R.valeur : x.med < R.valeur)));
   return `${ong}<button class="ver" data-f="sta"><strong>${n} / ${x.max_etoiles} ★</strong><p><b>${moins ? t("Moins bien que ton record") : t("Pas encore toutes les étoiles")}</b>${t("En général")} ${total(x.med)}. ${besoin} <u>${t("Statistiques")}</u></p></button>`;
 }
+/** Build du guide si l'équipement du joueur est nettement en dessous, sinon null. */
+const moinsBien = (id) => { const p = membre(id).p; return p ? guideUtile(p) : null; };
+/** Personnages des équipes trouvées avec un changement conseillé : cône déjà possédé, ou guide. */
+function aChanger() {
+  const r = trouve();
+  return r ? r.equipes.flatMap((q, k) => q.membres.map((id) => ({ k, id, cone: coneNeuf(q, id), guide: moinsBien(id) }))).filter((x) => x.cone || x.guide) : [];
+}
+const coneNeuf = (q, id) => { const p = membre(id).p, h = q.equipements && q.equipements[id] && q.equipements[id].hypo; return h && h.cone && p && nomCone(h.cone) !== nomCone(p.cone && { nom: p.cone.nom }) ? h.cone : null; };
 const prevu = (id) => { const r = trouve(); return (r && r.prevus && r.prevus[id]) || null; };
 /** Résultat obtenu avec des builds que le joueur n'a pas encore : le dire, et comparer à l'équipement actuel. */
 function aViser() {
@@ -271,9 +279,9 @@ function legende() {
   const r = trouve();
   if (record() && V.vr) return `<p class="legn">${t("Choisis un portrait pour voir son équipement.")}</p>`;
   if (!r) return "";
-  if (Object.keys(r.prevus || {}).length) return "";
-  if (r.choisies) return `<p class="legn">${t("Tes équipes, avec leur équipement actuel.")}</p>`;
-  return `<p class="legn">${r.equipes.some((q) => Object.values(q.equipements || {}).some((e) => e.hypo)) ? t("Cadre doré : tu as un meilleur équipement pour ce personnage. Touche-le pour voir lequel. Sans cadre : garde le tien.") : t("Garde ton équipement, c'est déjà le meilleur.")}</p>`;
+  const l = aChanger(), c = l.filter((x) => x.cone);
+  if (!l.length) return `<p class="legn">${t("Rien à changer : ton équipement vaut celui des guides.")}</p>`;
+  return `${c.length ? `<p class="legn">${t("Résultat obtenu avec ce changement de cône :")} ${c.map((x) => `${esc(membre(x.id).nom)}, ${esc(nomCone(x.cone))}`).join(" ; ")}.</p>` : ""}<button class="sec chgs" data-f="chg">${l.length > 1 ? t(`Voir les changements conseillés (${l.length})`) : t("Voir le changement conseillé (1)")}</button>`;
 }
 const res = () => verdict() + aViser() + equipes() + legende();
 
@@ -395,28 +403,50 @@ function fiche(k, id) {
   const enJeu = record() && V.vr, r = trouve(), q = !enJeu && r ? r.equipes[k] : null, m = membre(id, enJeu), p = m.p, x = q && q.equipements && q.equipements[id], h = x && x.hypo;
   if (!p) return ouvre(`<h3>${esc(m.nom)}</h3><p>${t("Ce personnage n'est pas dans ton compte importé.")}</p>`);
   let corps;
-  const g = !enJeu && prevu(id);
-  const df = !enJeu && deuxFacons(id) ? mainOuAuto(k, id) : "";
-  if (g) return ouvre(cible(p, g, x, df));
-  const porte = p.cone ? nomCone({ nom: p.cone.nom }) + ` (S${p.cone.s || 1})` : t("Sans cône");
-  if (h) {
-    const g = q.gain || {}, a = g.avant, b = q.resultat;
-    const pts = points() ? Math.round(g.note || 0) : 0, cyc = a && !points() ? a.cycles.med - b.cycles.med : 0;
-    const gain = points() ? (pts >= 1 ? `<strong>+${nb(pts)} points</strong> ${t("pour l'équipe.")}` : t("Le même résultat, à quelques points près : facultatif."))
-      : a && a.victoire < 0.5 && b.victoire >= 0.5 ? t("Avec cet équipement, l'équipe gagne.") : cyc >= 1 ? `<strong>${esc(cycles(cyc))}</strong> ${t("de moins pour l'équipe.")}` : t("Le gain est de moins d'un cycle : ce changement est facultatif.");
-    const c = q.cones && q.cones[id], change = h.cone !== undefined && h.cone && nomCone(h.cone) !== nomCone(p.cone && { nom: p.cone.nom });
-    corps = `<p>${gain}</p><div class="cmp"><div><b>${t("Tu portes")}</b>${listeSets(p.sets)}${change ? `<p>${esc(porte)}</p>` : ""}</div><div><b>${t("Mets plutôt")}</b>${listeSets(x.sets, p.sets || [])}${change ? `<p><strong>${esc(nomCone(h.cone))} (S${h.cone.s})</strong></p>` : ""}</div></div>${change ? "" : `<p>${t("Cône à garder :")} ${esc(c ? `${nomCone(c)} (S${c.s})` : porte)}</p>`}`;
-  } else corps = `<div class="cmp" style="grid-template-columns:1fr"><div><b>${q && !r.choisies ? t("Garde ton équipement") : t("Équipement actuel")}</b><ul><li>${esc(porte)}</li></ul>${listeSets(p.sets)}</div></div>`;
-  ouvre(`<h3>${te(p.nom)}</h3>${df}${corps}<button class="lien" data-pf="${esc(p.id)}" style="color:var(--enc);font-weight:600;margin-top:6px">${t("Ouvrir la fiche complète")}</button>`);
+  const df = !enJeu && deuxFacons(id) ? mainOuAuto(k, id) : "", b = prevu(id);
+  const autre = !enJeu && b && b.id !== "guide";
+  if (autre) return ouvre(cible(p, b, x, df));
+  const porte = p.cone ? `${nomCone({ nom: p.cone.nom })} (S${p.cone.s || 1})` : t("Sans cône");
+  const l = enJeu ? "" : changements(id, q);
+  const u = !enJeu && moinsBien(id), G = guideDe(p);
+  const etat = enJeu || !r ? "" : u ? `<p>${t("Ton équipement est en dessous du guide.")} ${t(b ? "Le combat est simulé avec les statistiques du guide." : "Le combat est simulé avec ce que tu portes aujourd'hui.")}</p>`
+    : G ? `<p>${t("Ton équipement vaut celui du guide, ou presque. Garde tes reliques.")}</p>` : `<p>${t("Pas de guide pour ce personnage.")}</p>`;
+  ouvre(`<h3>${te(p.nom)}</h3>${df}${etat}${l ? `<h4>${t("À changer")}</h4>${l}` : ""}<h4>${t("Ce qu'il porte")}</h4><ul><li>${esc(porte)}</li></ul>${listeSets(p.sets)}${u ? `<details class="plus"><summary>${t("Comparer au guide")}</summary>${cible(p, { id: "guide", ...u }, null, "", true)}</details>` : ""}<button class="lien" data-pf="${esc(p.id)}">${t("Ouvrir la fiche complète")}</button>`);
+}
+const EMPLACEMENTS = { corps: 3, pieds: 4, sphere: 5, corde: 6 };
+const nomStat = (k) => (k.endsWith("_pct") ? `${t(VISE[k.slice(0, -4)])} %` : k.startsWith("dmg") ? t("Bonus DGT") : t(VISE[k] || k));
+/** Ce qu'il faut changer par rapport à ce que le personnage porte : cône possédé, ensembles, statistiques principales, puis statistiques qui manquent. */
+function changements(id, q) {
+  const p = membre(id).p, u = moinsBien(id), cone = q && coneNeuf(q, id), l = [];
+  const de = (quoi, a, b) => l.push(`<li><b>${quoi}</b><span>${a ? `<s>${a}</s> → ` : ""}<strong>${b}</strong></span></li>`);
+  if (cone) de(t("Cône"), esc(p.cone ? nomCone({ nom: p.cone.nom }) : t("Aucun")), esc(`${nomCone(cone)} (S${cone.s})`));
+  if (u) {
+    const g = u.guide, mes = p.sets || [], nb4 = (x) => `${te(x.nom)} (${x.n})`;
+    const manque = (g.sets || []).filter((x) => !mes.some((y) => y.nom === x.nom && y.n >= x.n)), trop = mes.filter((x) => !(g.sets || []).some((y) => y.nom === x.nom));
+    for (const x of manque) { const i = trop.findIndex((y) => y.n === x.n), a = i >= 0 ? trop.splice(i, 1)[0] : null; de(t(x.n === 4 ? "Reliques" : "Ornements"), a ? nb4(a) : "", nb4(x)); }
+    for (const [k, slot] of Object.entries(EMPLACEMENTS)) {
+      const v = g.mains && g.mains[k], piece = (p.reliques || []).find((y) => y.slot === slot), m = piece && piece.main && piece.main.k;
+      if (!v || !m) continue;
+      const ok = String(v).split("/").some((y) => y === m || (y.startsWith("dmg") && m.startsWith("dmg")));
+      if (!ok) de(t(PIECES[k]), nomStat(m), String(v).split("/").map(nomStat).join(" / "));
+    }
+    for (const e of ecartsGuide(p, u, Object.keys(VISE))) de(t(VISE[e.k]), valStat(e.k, e.moi), e.max ? t(`${nb(e.vise)} ou moins`) : valStat(e.k, e.vise));
+  }
+  return l.length ? `<ul class="chl">${l.join("")}</ul>` : "";
+}
+const valStat = (k, v) => (["hp", "atk", "def", "spd"].includes(k) ? nb(Math.round(v)) : pct(nb(Math.round((v + (k === "err" ? 100 : 0)) * 10) / 10, 1)));
+/** Tous les changements conseillés pour les équipes trouvées. */
+function tousChangements() {
+  const r = trouve();
+  ouvre(`<h3>${t("Changements conseillés")}</h3><p>${t("Par rapport à ce que portent tes personnages. Les cônes sont déjà dans ton compte ; les reliques sont à trouver ou à échanger.")}</p>${aChanger().map((x) => `<h4 class="chn">${img(membre(x.id).src)}${esc(membre(x.id).nom)}</h4>${changements(x.id, r.equipes[x.k]) || `<p>${t("Mêmes pièces que le guide : améliore leurs statistiques secondaires.")}</p>`}`).join("")}`);
 }
 
 /** Ce que veut dire l'étiquette d'un portrait. */
 function etiquette(quoi, k, id) {
   const nom = esc(membre(id).nom), g = prevu(id);
   if (quoi === "build") {
-    if (!g) return;
-    const src = g.id === "guide" ? guideDe(membre(id).p) : null;
-    ouvre(`<h3>${nom} : ${t(src ? "Guide" : "Build")}</h3><p>${t(src ? "Tu n'as pas encore cet équipement. Le combat est simulé comme si ce personnage portait les reliques conseillées par un guide de joueurs." : "Le combat est simulé avec le build que tu as choisi sur la fiche de ce personnage, pas avec ce qu'il porte.")}</p><p>${t("Son niveau, ses eidolons et ses traces restent les tiens.")}${src ? ` ${t("Source :")} <a href="${esc(src.source.url)}" target="_blank" rel="noopener">${te(src.source.nom)}</a>.` : ""}</p><button class="sec" style="width:100%;min-height:48px" data-p="${k},${esc(id)}">${t("Voir quoi viser")}</button>`);
+    if (!g || g.id === "guide") return fiche(k, id);
+    ouvre(`<h3>${nom} : ${t("Build")}</h3><p>${t("Le combat est simulé avec le build que tu as choisi sur la fiche de ce personnage, pas avec ce qu'il porte.")}</p><p>${t("Son niveau, ses eidolons et ses traces restent les tiens.")}</p><button class="sec" style="width:100%;min-height:48px" data-p="${k},${esc(id)}">${t("Voir quoi viser")}</button>`);
     return;
   }
   const m = enMain(id);
@@ -432,14 +462,14 @@ function mainOuAuto(k, id, ecran = "fic") {
 const VISE = { hp: "PV", atk: "ATQ", def: "DÉF", spd: "VIT", cr: "Taux CRIT", cd: "DGT CRIT", dmg: "Bonus DGT", brk: "Rupture", ehr: "Chances d'app.", res: "RÉS effets", err: "Régén. énergie", heal: "Soins", elation: "Allégresse" };
 const PIECES = { corps: "Corps", pieds: "Pieds", sphere: "Sphère", corde: "Corde" };
 /** Ce qu'il faut viser : statistiques, pièces et ensembles du build joué, à côté de ceux du joueur. */
-function cible(p, b, x, df = "") {
+function cible(p, b, x, df = "", nue = false) {
   const g = b.id === "guide" ? guideDe(p) : null, moi = p.stats || {}, c = (g && g.cibles) || {};
-  const plats = ["hp", "atk", "def", "spd"], f = (k, v) => (plats.includes(k) ? nb(Math.round(v)) : pct(nb(Math.round((v + (k === "err" ? 100 : 0)) * 10) / 10, 1)));
+  const f = valStat, E = g && b.guide ? ecartsGuide(p, b, Object.keys(VISE)) : null;
   const L = Object.keys(VISE).filter((k) => (Object.keys(c).length ? c[k] || k === "dmg" || k === "err" : true) && b.stats[k]);
-  return `<h3>${te(p.nom)}</h3>${df}<h4>${t("À viser")}</h4><table class="cmpt"><tr><th></th><th>${t("Toi")}</th><th>${t("Objectif")}</th></tr>${L.map((k) => { const ok = (moi[k] || 0) >= b.stats[k] * 0.98; return `<tr><td>${t(VISE[k])}</td><td>${f(k, moi[k] || 0)}</td><td class="${ok ? "bon" : "man"}">${ok ? "✓" : f(k, b.stats[k])}</td></tr>`; }).join("")}</table>
+  return `${nue ? "" : `<h3>${te(p.nom)}</h3>${df}<h4>${t("À viser")}</h4>`}<table class="cmpt"><tr><th></th><th>${t("Toi")}</th><th>${t("Objectif")}</th></tr>${L.map((k) => { const e = E && (c[k] || k === "dmg") ? E.find((y) => y.k === k) : (moi[k] || 0) >= b.stats[k] * 0.98 ? null : { vise: b.stats[k] }, ok = !e; return `<tr><td>${t(VISE[k])}</td><td>${f(k, moi[k] || 0)}</td><td class="${ok ? "bon" : "man"}">${ok ? "✓" : e.max ? t(`${nb(e.vise)} ou moins`) : f(k, e.vise)}</td></tr>`; }).join("")}</table>
 ${g && g.mains ? `<h4>${t("Statistique principale")}</h4><ul>${Object.entries(g.mains).map(([k, v]) => `<li>${t(PIECES[k] || k)} : ${String(v).split("/").map((y) => (y.endsWith("_pct") ? `${t(VISE[y.slice(0, -4)])} %` : t(VISE[y] || y))).join(" / ")}</li>`).join("")}</ul>` : ""}
 <h4>${t("Reliques")}</h4>${listeSets(x && x.sets ? x.sets : b.sets, p.sets || [])}<p><b>${t("Cône :")}</b> ${esc((x && x.hypo && x.hypo.cone ? nomCone(x.hypo.cone) : b.cone && nomCone({ nom: b.cone.nom })) || t("Aucun"))}</p>
-${g ? `<p><a href="${esc(g.source.url)}" target="_blank" rel="noopener">${te(g.source.nom)}</a>, ${t("statistiques hors combat.")}</p>` : ""}<button class="lien" data-pf="${esc(p.id)}">${t("Ouvrir la fiche complète")}</button>`;
+${g ? `<p><a href="${esc(g.source.url)}" target="_blank" rel="noopener">${te(g.source.nom)}</a>, ${t("statistiques hors combat.")}</p>` : ""}${nue ? "" : `<button class="lien" data-pf="${esc(p.id)}">${t("Ouvrir la fiche complète")}</button>`}`;
 }
 
 /** Barres de la répartition des 100 combats. */
@@ -494,7 +524,7 @@ function reglages(garde) {
   const aha = niveauAideAha(ctx.compte), src = lireScenario().stats || "reliques";
   const o = (k, v, l, a) => `<button data-${k}="${v}" aria-pressed="${a}">${t(l)}</button>`;
   ouvre(`<h3>${t("Réglages de la recherche")}</h3><h4>${t("Durée")}</h4><div class="ong">${o("rg", "rapide", "Rapide (1 à 2 min)", V.prof === "rapide")}${o("rg", "approfondie", "Approfondie (15 min)", V.prof === "approfondie")}</div><p>${V.prof === "rapide" ? t("Suffit presque toujours. Robin et Phaénon sont aussi essayés à la main.") : t("Quatre fois plus de combats, et tous tes équipements essayés un par un.")}</p>
-<h4>${t("Équipement des personnages")}</h4><div class="ong">${o("eq", "reliques", "Le mien", src === "reliques")}${o("eq", "mieux", "Guide si meilleur", src === "mieux")}${src === "choisis" || ctx.compte.listePersos().some((p) => p.buildChoisi && p.buildChoisi !== "reliques") ? o("eq", "choisis", "Mes builds", src === "choisis") : ""}</div><p>${t(src === "mieux" ? "Les personnages mal équipés sont joués avec le build de leur guide. Le résultat te dit quoi viser." : src === "choisis" ? "Chaque personnage est joué avec le build choisi sur sa fiche." : src === "guides" ? "Tous les personnages sont joués avec le build de leur guide." : "Tes personnages sont joués avec ce qu'ils portent, ou mieux si ton compte l'a.")}</p>
+<h4>${t("Équipement des personnages")}</h4><div class="ong">${o("eq", "reliques", "Le mien", src === "reliques")}${o("eq", "mieux", "Guide si meilleur", src === "mieux")}${src === "choisis" || ctx.compte.listePersos().some((p) => p.buildChoisi && p.buildChoisi !== "reliques") ? o("eq", "choisis", "Mes builds", src === "choisis") : ""}</div><p>${t(src === "mieux" ? "Les personnages mal équipés sont joués avec le build de leur guide. Le résultat te dit quoi viser." : src === "choisis" ? "Chaque personnage est joué avec le build choisi sur sa fiche." : src === "guides" ? "Tous les personnages sont joués avec le build de leur guide." : "Tes personnages sont joués avec leurs reliques, et le meilleur cône de ton compte.")}</p>
 <h4>${t("Aide d'Aha")}</h4><div class="ong">${[0, 1, 2, 3].map((x) => o("ah", x, x ? `Niv. ${x}` : "Aucune", aha === x)).join("")}</div><p>${t("Bonus de l'événement « Puissance des vœux », dans les étages touchés par la Voracité. Niveau 3 une fois l'événement terminé.")}</p>
 <button class="lien" data-f="sce">${t("Essayer d'autres eidolons ou statistiques")}</button>`, { garde });
 }
@@ -542,7 +572,7 @@ function corriger(garde) {
   const s = S.saison, l = S.n.cavaliers || [S.n], arb = V.m === "arbitrage", sup = !arb && superieure(V.m, s, S.n);
   ouvre(`<h3>${t("Mes étoiles en jeu")}</h3>${l.map((n) => { const x = etoiles(V.m, s, n) || { n: 0, extra: 0 }; return `<h4>${esc(nomEtage(V.m, s, n))}</h4><div class="ong">${[0, 1, 2, 3].map((k) => `<button data-et="${esc(n.id)},${k}" aria-pressed="${x.n === k}">${k} ★</button>`).join("")}</div>${sup ? `<button class="lien" data-ex4="${esc(n.id)}">${x.extra ? t("Retirer l'étoile stellaire") : t("J'ai aussi l'étoile stellaire")}</button>` : ""}`; }).join("")}<p>${t("L'import HoYoLAB les remplit tout seul, sauf pour Xianzhou et Belobog.")}</p>`, { garde, apres: () => vue(true) });
 }
-const F = { cyc: expliqueCycle, sta: () => stats(), cal: calcul, bon: bonus, reg: () => reglages(), com: () => { V.place = null; V.rq = ""; composer(); }, don: ennemis, sai: saisons, sce: scenario, cor: () => corriger() };
+const F = { cyc: expliqueCycle, chg: tousChangements, sta: () => stats(), cal: calcul, bon: bonus, reg: () => reglages(), com: () => { V.place = null; V.rq = ""; composer(); }, don: ennemis, sai: saisons, sce: scenario, cor: () => corriger() };
 
 /* ---------------------------------- clics ---------------------------------- */
 

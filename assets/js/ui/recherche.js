@@ -78,7 +78,7 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
     const persos = persosPourCalcul(compte), prevus = (ids) => ids.filter((id) => persos[id] && persos[id].buildUtilise);
     const commun = { mode, saison, niv, difficulte: d, signal: t.stop.signal };
     const res = await simulerMode({
-      ...(equipes ? { equipes } : {}), ...commun, profondeur,
+      ...(equipes ? { equipes } : {}), ...commun, profondeur, sansSets: true,
       personnages: persos, DATA: { ...DATA, synergies }, inventaire: compte.inventaireCones(trouverCone),
       // Départs : les équipes du joueur (meilleures simulations, équipes jouées en jeu), puis les plus jouées.
       equipesRef: { compte: equipesDuCompte(compte, mode, saison.id), ...((prydwen && prydwen.equipes) || {}) }, forces: forcesMode(mode, prydwen),

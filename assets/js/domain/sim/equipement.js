@@ -36,13 +36,14 @@ const coneActuel = (p) => {
 };
 
 /** Ce qu'on peut essayer sur ce perso. */
-export function candidatsMembre(p, inventaire) {
+/** `sansSets` : n'essaie que les cônes (les reliques en réserve ne sont pas importées : un autre ensemble n'est pas forcément possédé). */
+export function candidatsMembre(p, inventaire, sansSets = false) {
   const cfg = lireConfig(p.sets || []);
   const kit = p.kit || kitPour(p);
   // Pièces relevées (captures) : on sait aussi quand AUCUN bonus de set n'est actif.
   const releve = Array.isArray(p.piecesRelevees);
-  const caverneConnue = (Boolean(cfg.caverne) || releve) && !cfg.inconnus.length;
-  const planaireConnu = Boolean(cfg.planaire) || releve;
+  const caverneConnue = !sansSets && (Boolean(cfg.caverne) || releve) && !cfg.inconnus.length;
+  const planaireConnu = !sansSets && (Boolean(cfg.planaire) || releve);
   const cavernes = caverneConnue ? candidatsCaverne(kit).filter((c) => !memeCaverne(c, cfg.caverne)) : [];
   const planaires = planaireConnu ? PLANAIRES.map((x) => x.id).filter((x) => x !== cfg.planaire) : [];
   const actuel = coneActuel(p);
@@ -62,10 +63,10 @@ const meilleurs = (liste, n = TOP) => liste.slice().sort((a, b) => b.note - a.no
  * `fin` : horodatage (ms) au-delà duquel le tri s'arrête (le croisement se fait sur ce qui a été trié).
  * Rend { id, k, base, combos: [{ hypo, note, libelle }], setsEssayes, essais }.
  */
-export function optimiserMembre({ id, k, membres, personnages, inventaire, evaluer, nTri = 2, nCroise = 3, fin = Infinity, pas = () => {}, reference = (r) => r.victoire >= 0.5 && !!r.av }) {
+export function optimiserMembre({ id, k, membres, personnages, inventaire, evaluer, nTri = 2, nCroise = 3, fin = Infinity, pas = () => {}, sansSets = false, reference = (r) => r.victoire >= 0.5 && !!r.av }) {
   const p = personnages[id];
   if (!p) return { id, k, base: null, combos: [], setsEssayes: false, essais: 0 };
-  const c = candidatsMembre(p, inventaire);
+  const c = candidatsMembre(p, inventaire, sansSets);
   let essais = 0;
   let ref = null; // trajectoire de l'équipement actuel (abandon des essais très en retard)
   let coupure = Infinity; // AV au-delà de laquelle un essai ne peut plus battre l'équipement actuel (+10 %)

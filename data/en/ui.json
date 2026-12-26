@@ -2394,5 +2394,22 @@
  "Où tu le rencontres": "Where you meet it",
  "saison actuelle": "current season",
  "Hors des modes": "Outside the modes",
- "Cadre doré : tu as un meilleur équipement pour ce personnage. Touche-le pour voir lequel. Sans cadre : garde le tien.": "Gold frame: you own better gear for this character. Tap to see it. No frame: keep what you have."
+ "Cadre doré : tu as un meilleur équipement pour ce personnage. Touche-le pour voir lequel. Sans cadre : garde le tien.": "Gold frame: you own better gear for this character. Tap to see it. No frame: keep what you have.",
+ "Rien à changer : ton équipement vaut celui des guides.": "Nothing to change: your gear is as good as the guides'.",
+ "Résultat obtenu avec ce changement de cône :": "Result obtained with this Light Cone change:",
+ "Voir les changements conseillés ({0})": "See the suggested changes ({0})",
+ "Voir le changement conseillé (1)": "See the suggested change (1)",
+ "Ton équipement est en dessous du guide.": "Your gear is below the guide.",
+ "Le combat est simulé avec les statistiques du guide.": "The fight is simulated with the guide's stats.",
+ "Le combat est simulé avec ce que tu portes aujourd'hui.": "The fight is simulated with what you wear today.",
+ "Ton équipement vaut celui du guide, ou presque. Garde tes reliques.": "Your gear matches the guide, or nearly. Keep your Relics.",
+ "Pas de guide pour ce personnage.": "No guide for this character.",
+ "À changer": "To change",
+ "Ce qu'il porte": "Currently worn",
+ "Comparer au guide": "Compare with the guide",
+ "Changements conseillés": "Suggested changes",
+ "Par rapport à ce que portent tes personnages. Les cônes sont déjà dans ton compte ; les reliques sont à trouver ou à échanger.": "Compared with what your characters wear. The Light Cones are already in your account; the Relics have to be farmed or swapped.",
+ "Mêmes pièces que le guide : améliore leurs statistiques secondaires.": "Same pieces as the guide: improve their substats.",
+ "{0} ou moins": "{0} or less",
+ "Tes personnages sont joués avec leurs reliques, et le meilleur cône de ton compte.": "Your characters use their own Relics and the best Light Cone in your account."
 }

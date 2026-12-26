@@ -774,13 +774,21 @@ export function valeur(mode, note) {
 export function optimiserMembreMode(args, { k, id, membres, fin: fin0 = Infinity, tranche = Infinity, nTri = 2, nCroise = 3 }) {
   const fin = Math.min(fin0, Date.now() + tranche); // part du temps restant réservée à ce perso
   const C = contexteMode(args);
-  return optimiserMembre({ id, k, membres, personnages: args.personnages, inventaire: args.inventaire, evaluer: C.evaluer, nTri, nCroise, fin, pas: () => {}, reference: (r) => referenceCoupure(args.mode, r) });
+  return optimiserMembre({ id, k, membres, personnages: args.personnages, inventaire: args.inventaire, evaluer: C.evaluer, nTri, nCroise, fin, sansSets: !!args.sansSets, pas: () => {}, reference: (r) => referenceCoupure(args.mode, r) });
 }
 
 /** Nombre d'évaluations du tri + du croisement pour un perso (pour la barre de progression). */
 export function essaisMembre(p, inventaire) {
   const c = candidatsMembre(p, inventaire);
   return 1 + c.cavernes.length + c.planaires.length + c.cones.length + 9 + TOP * TOP + 1;
+}
+
+/** Un changement de cône vaut-il la peine ? Victoire plus fréquente, un cycle de moins, ou 1 % de points en plus. */
+function gainNet(mode, a, b) {
+  if (!a || !b) return true;
+  if (b.victoire >= a.victoire + 0.1) return true;
+  if (mode === "chaos" || mode === "arbitrage") return b.cycles.med <= a.cycles.med - 1;
+  return b.points.med >= a.points.med * 1.01;
 }
 
 /**
@@ -805,7 +813,7 @@ export function finirMode(args, equipesTrouvees, choix = []) {
   const equipes = equipes0.map((c, k) => {
     let f = C.evaluer(c.membres, k, nFinal, hypos[k]);
     const base = choix.length ? C.evaluer(c.membres, k, nFinal, {}) : f;
-    if (f.note < base.note && conesLibres(k)) { hypos[k] = {}; f = base; }
+    if ((f.note < base.note || (args.sansSets && !gainNet(mode, base.r, f.r))) && conesLibres(k)) { hypos[k] = {}; f = base; }
     const fever = parties[k].niv.fever ? (f.r && f.r.feverBuff) || buffFever(equipePourSim(c.membres, personnages).team) : null;
     const conesEq = Object.fromEntries(c.membres.map((id) => [id, coneDe_(id, hypos[k][id])]));
     const equipements = Object.fromEntries(c.membres.map((id) => {
