@@ -2671,6 +2671,12 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Même règle « à la main » : Ombre 30223 nœud 1 atteint (3 831 pour 3 816), 30224 nœud 3 3 036 → 3 263 pour 3 511.
 - Record stellaire du Chaos à comparer nœud par nœud (6, 5, 0 cycles, écran de fin de la vidéo), pas au total : chaque nœud se rejoue séparément.
 
+### 1.189.0 : guides officiels de HoYoLAB, palier « Avancé »
+- Source trouvée par le joueur : outil « Guide stratégique » de HoYoLAB. `tools/recolter_guides_hoyolab.py` lit, sans compte ni cookie, `lineup/recommends` pour 91 personnages (première équipe proposée, celle affichée par défaut) → `data/reference/guides-hoyolab.json` (ensembles, cônes, pièces, sous-statistiques, objectifs des trois paliers).
+- Palier utilisé : 3, « Avancé » (demande du joueur) ; `PALIER` dans `tools/generer_guides.mjs`. `GUIDES` a maintenant l'id du jeu pour clé, `GUIDES_ALIAS` relie les clés du site.
+- Icy Veins et les fichiers du jeu ne servent plus qu'aux 10 Pionniers, absents de HoYoLAB.
+- À relancer à chaque version du jeu : `python3 -I tools/recolter_guides_hoyolab.py`, puis `node tools/generer_guides.mjs`.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

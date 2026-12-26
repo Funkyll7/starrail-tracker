@@ -1,10 +1,17 @@
 {
-  "version": "1.188.1",
+  "version": "1.189.0",
   "date": "2026-12-26",
   "notes": [
-    "Phaénon en auto-combat : face à un ou deux ennemis, il utilise son ATQ normale renforcée, comme dans la vidéo du joueur (4 fois sur 4). Son combat du Chaos, étage 12 stellaire : 9 cycles en médiane, pour 9 en vrai."
+    "Guides officiels de HoYoLAB pour 91 personnages : ensembles, cônes, statistiques principales et secondaires, et objectifs chiffrés du palier « Avancé ». Les Pionniers gardent leur guide précédent."
   ],
   "historique": [
+    {
+      "version": "1.189.0",
+      "date": "2026-12-26",
+      "notes": [
+        "Guides officiels de HoYoLAB pour 91 personnages : ensembles, cônes, statistiques principales et secondaires, et objectifs chiffrés du palier « Avancé ». Les Pionniers gardent leur guide précédent."
+      ]
+    },
     {
       "version": "1.188.1",
       "date": "2026-12-26",

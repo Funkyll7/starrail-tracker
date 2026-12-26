@@ -19,7 +19,7 @@
  */
 
 import { equipementHypothetique, kitPour, bonusPoetesse, baseDe } from "./profils.js";
-import { GUIDES } from "./guides.js";
+import { GUIDES, GUIDES_ALIAS } from "./guides.js";
 import { GUIDES_JEU } from "./guides-jeu.js";
 import { CAVERNES, PLANAIRES, trouverCaverne, trouverPlanaire } from "./sets.js";
 
@@ -43,7 +43,8 @@ const conePour = (c) => (c ? { id: c.id, nom: c.nom, s: c.s || 1 } : null);
 export function guideDe(perso) {
   if (!perso) return null;
   const k = perso.kit || kitPour(perso);
-  return GUIDES[k] || GUIDES[perso.id] || GUIDES[AUTRE_CLE[k]] || guideDuJeu(perso);
+  const de = (x) => GUIDES[x] || GUIDES[GUIDES_ALIAS[x]];
+  return GUIDES[perso.gameId] || de(k) || de(perso.id) || de(AUTRE_CLE[k]) || guideDuJeu(perso);
 }
 /** Guides enregistrés sous un autre nom que le kit du perso. */
 const AUTRE_CLE = { sw999: "silverwolflv999" };

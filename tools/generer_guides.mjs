@@ -10,16 +10,20 @@
  *   plats    = tête PV 705,6 ; mains ATQ 352,8 ; pieds VIT 25,03 si VIT principale ;
  *   cibles   = « Recommended Endgame Stats » du guide : une stat ciblée vaut max(calcul, cible)
  *              (les sous-stats comblent l'écart, comme le guide le suppose).
+ * Guides officiels de HoYoLAB (data/reference/guides-hoyolab.json, tools/recolter_guides_hoyolab.py), clé : id du jeu : ils passent avant
+ * ceux d'Icy Veins, avec les objectifs du palier « Avancé » (demande du joueur, 2026-12-26). Icy Veins ne sert plus qu'aux absents.
  * builds.js retire ensuite les bonus de sets pour essayer les autres sets sur cette base.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { TRACES_JEU } from "../assets/js/domain/sim/traces-jeu.js";
-import { trouverCaverne, trouverPlanaire, statsConfig, configVersSets, TYPES_2P } from "../assets/js/domain/sim/sets.js";
+import { CAVERNES, PLANAIRES, trouverCaverne, trouverPlanaire, statsConfig, configVersSets, TYPES_2P } from "../assets/js/domain/sim/sets.js";
 
 const R = new URL("../", import.meta.url);
 const lire = (f) => JSON.parse(readFileSync(new URL(f, R), "utf8"));
 const guides = lire("data/reference/guides.json");
+const HOYOLAB = lire("data/reference/guides-hoyolab.json");
+const PALIER = "3"; // « Avancé »
 const PERSOS = Object.values(lire("data/reference/persos.json").persos);
 const CONES = Object.values(lire("data/reference/cones.json").cones);
 const compte = lire("data/compte.json").personnages;
@@ -80,11 +84,19 @@ const arrondi = (v, d = 1) => Math.round(v * 10 ** d) / 10 ** d;
 function generer() {
 const sortie = {};
 const journal = [];
-for (const [id, g] of Object.entries(guides.persos)) {
-  const pj = persoJeu(id);
+const alias = {}; // clé du site → id du jeu, pour les persos enregistrés sans id du jeu
+// Tous les persos du compte d'exemple reconnus sans doute possible (un seul perso du jeu à ce nom).
+for (const [id, p] of Object.entries(compte)) {
+  const l = PERSOS.filter((x) => (p.gameId ? String(x.id) === String(p.gameId) : norm(x.nom) === norm(p.nom) || norm(x.nomEn) === norm(p.nom)));
+  if (l.length === 1 && HOYOLAB.persos[l[0].id]) alias[id] = String(l[0].id);
+}
+const icy = Object.entries(guides.persos).filter(([id]) => { const n = String(persoJeu(id).id); if (HOYOLAB.persos[n]) alias[id] = n; return !HOYOLAB.persos[n]; });
+for (const [id, g] of [...icy, ...Object.entries(HOYOLAB.persos)]) {
+  const officiel = HOYOLAB.persos[id] === g;
+  const pj = officiel ? PERSOS.find((x) => String(x.id) === id) : persoJeu(id);
   const elem = ELEM[pj.element];
-  const cj = coneJeu(g.cone[0]);
-  const S = g.cone[1] || 1;
+  const cj = officiel ? CONES.find((x) => Number(x.id) === g.cones[0]) : coneJeu(g.cone[0]);
+  const S = (g.cone && g.cone[1]) || 1;
   const pct = {};
   // Traces mineures (toutes débloquées).
   for (const [k, v] of Object.entries((TRACES_JEU[String(pj.id)] || {}).mineures || {})) {
@@ -94,16 +106,21 @@ for (const [id, g] of Object.entries(guides.persos)) {
     else ajouter(pct, k, v);
   }
   // Stats principales.
-  const mains = Object.fromEntries(Object.entries(g.mains).map(([slot, t]) => [slot, cleMain(t)]));
-  for (const k of Object.values(mains)) {
+  // Guide officiel : le premier choix de chaque pièce compte, les autres restent affichés (« cr/cd »).
+  const mains = Object.fromEntries(Object.entries(g.mains).map(([slot, t]) => [slot, officiel ? t.join("/") : cleMain(t)]));
+  for (const k of Object.values(mains).map((x) => x.split("/")[0])) {
     if (k === "spd") ajouter(pct, "spdPlat", MAIN.spd);
     else ajouter(pct, k, MAIN[k]);
   }
   // Sets.
   const cfg = { caverne: null, planaire: null, inconnus: [] };
-  if (g.relique.length === 1 && g.relique[0][1] >= 4) cfg.caverne = { quatre: trouverCaverne(g.relique[0][0]).id };
+  if (officiel) {
+    const l = g.reliques.map((n) => CAVERNES.find((x) => Number(x.idJeu) === n));
+    cfg.caverne = l.length === 1 ? { quatre: l[0].id } : { deux: l.map((x) => x.deux) };
+    cfg.planaire = PLANAIRES.find((x) => Number(x.idJeu) === g.ornements[0]).id;
+  } else if (g.relique.length === 1 && g.relique[0][1] >= 4) cfg.caverne = { quatre: trouverCaverne(g.relique[0][0]).id };
   else cfg.caverne = { deux: g.relique.map(([n]) => trouverCaverne(n).deux) };
-  cfg.planaire = trouverPlanaire(g.planaire).id;
+  if (!officiel) cfg.planaire = trouverPlanaire(g.planaire).id;
   for (const [k, v] of Object.entries(statsConfig(cfg, elem))) ajouter(pct, k, v);
   // Stats du cône à sa superposition.
   let vitCone = 0;
@@ -124,7 +141,8 @@ for (const [id, g] of Object.entries(guides.persos)) {
     ehr: pct.ehr || 0, res: pct.res || 0, heal: pct.heal || 0, elation: pct.elation || 0,
   };
   const cibles = {};
-  for (const [t, v] of Object.entries(g.cibles || {})) {
+  if (officiel) Object.assign(cibles, g.cibles[PALIER]);
+  else for (const [t, v] of Object.entries(g.cibles || {})) {
     const k = CIBLE[t];
     if (!k) continue;
     const n = lireCible(v);
@@ -133,25 +151,27 @@ for (const [id, g] of Object.entries(guides.persos)) {
   const stats = {};
   for (const [k, v] of Object.entries(calc)) stats[k] = arrondi(Math.max(v, cibles[k] ?? -Infinity), k === "hp" || k === "atk" || k === "def" ? 0 : 1);
   const sets = configVersSets(cfg);
+  if (officiel && g.reliques.length > 1) sets.splice(0, 2, ...g.reliques.map((n) => ({ nom: CAVERNES.find((x) => Number(x.idJeu) === n).nom, n: 2 })));
   const coneFr = cj.nom;
   sortie[id] = {
-    source: { nom: "Icy Veins", url: `https://www.icy-veins.com/honkai-star-rail/${guides.slugs?.[id] || id}-guide-best-builds`, consulte: guides.consulte },
+    source: officiel ? { nom: "Guide officiel (HoYoLAB), palier Avancé", url: "https://act.hoyolab.com/sr/event/cultivation-tool/index.html#/tools/suggestion", consulte: HOYOLAB.consulte } : { nom: "Icy Veins", url: `https://www.icy-veins.com/honkai-star-rail/${guides.slugs?.[id] || id}-guide-best-builds`, consulte: guides.consulte },
     sets, cone: { nom: coneFr, idJeu: String(cj.id), s: S }, mains, cibles, base, stats,
+    ...(officiel ? { subs: g.subs, cones: g.cones } : {}),
     ...(g.aVerifier ? { aVerifier: g.aVerifier } : {}),
   };
-  journal.push(`${id.padEnd(24)} ATQ ${stats.atk} PV ${stats.hp} VIT ${stats.spd} CRIT ${stats.cr}/${stats.cd}${g.aVerifier ? "  (à vérifier)" : ""}`);
+  journal.push(`${(officiel ? g.nom : id).padEnd(24)} ATQ ${stats.atk} PV ${stats.hp} VIT ${stats.spd} CRIT ${stats.cr}/${stats.cd}${g.aVerifier ? "  (à vérifier)" : ""}`);
 }
 
 const tete = `/**
  * guides.js — build recommandé par les guides, par perso. FICHIER GÉNÉRÉ par
- * tools/generer_guides.mjs depuis data/reference/guides.json : ne pas modifier à la main.
+ * tools/generer_guides.mjs depuis data/reference/guides-hoyolab.json et guides.json : ne pas modifier à la main.
  *
  * Chaque entrée : { source: { nom, url, consulte }, sets, cone, mains, cibles, base, stats }
  *   stats  panneau final attendu AVEC les sets et le cône recommandés (comme les guides
  *          l'annoncent) ; builds.js en retire les bonus de sets pour essayer les autres.
  */
 `;
-writeFileSync(new URL("assets/js/domain/sim/guides.js", R), `${tete}export const GUIDES = ${JSON.stringify(sortie, null, 1)};\n`);
+writeFileSync(new URL("assets/js/domain/sim/guides.js", R), `${tete}export const GUIDES = ${JSON.stringify(sortie, null, 1)};\n/** Clé du site → clé de GUIDES (id du jeu). */\nexport const GUIDES_ALIAS = ${JSON.stringify(alias)};\n`);
 console.log(journal.join("\n"));
 console.log(`${Object.keys(sortie).length} guides écrits.`);
 }
