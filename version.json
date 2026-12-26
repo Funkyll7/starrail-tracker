@@ -1,37 +1,17 @@
 {
-  "version": "1.183.0",
-  "date": "2026-12-25",
+  "version": "1.183.1",
+  "date": "2026-12-26",
   "notes": [
-    "Barre de progression : le remplissage doré reste dans la barre, au lieu de recouvrir tout le site.",
-    "Recherche d'équipes : une équipe qui gagne une fois sur deux ne vaut plus une équipe qui gagne toujours, et une équipe lente mais gagnante n'est plus notée perdante. Elle est aussi environ deux fois plus rapide en stellaire.",
-    "Phaénon et Robin : le réglage « Façon de jouer » quitte leur fiche. Quand l'un d'eux est dans l'équipe trouvée, les 100 combats sont joués en auto, puis à la main, et les deux résultats s'affichent côte à côte.",
-    "Eidolon Ex d'Achéron : enregistré dès qu'on le coche, et un import ne l'efface plus.",
-    "Corrosion de la Voracité : un ennemi corrompu revient à la fin de l'attaque qui l'abat, comme dans le jeu.",
-    "Ennemis à plusieurs barres de robustesse : une perte forcée (Juge du gouffre des égarés, Voleur de flammes) passe maintenant à la barre suivante au lieu d'être coupée.",
-    "Robustesse : les rebonds de Phaénon et d'Aventurine retirent 3,33 au lieu de 3, la comicompétence de Sparxie 6,67 au lieu de 6.",
-    "Qingque ne gagne plus 30 d'énergie à chaque pioche ; Robin • Estivaria gagne bien 30 d'énergie avec sa compétence. Les deux valeurs étaient inversées.",
-    "Fantômes de l'apocalypse du 28 décembre : les renforts de l'Immortel crépusculaire arrivent avec les délais de la version 4.8 ; ils n'agissent plus dès leur apparition.",
-    "Arbitrage d'anomalie : toutes les règles de saison ont été relues dans les fichiers du jeu et corrigées. « Oubli » et « Sous bonne garde » n'étaient jamais appliquées ; Inversion, Absorption d'énergie, Ténacité, Diminution, Affûtage, Provocation, Blocage, Fracture et Armure tenace l'étaient mal.",
-    "Auto-combat : les ennemis que le jeu met en dernier choix (Cauchemar de l'Essaim pendant la Réplication, Avatar du ciel protégé…) ne sont plus visés en premier.",
-    "Cygne noir renforcée : ses éclats sur les ennemis voisins ignorent toujours 20 % de DÉF, comme dans la version 4.8.",
-    "Dimanche E1 : les attaques de Numby, du Seigneur-foudre, de Fuyuan, de Requinbou et du Dragon de Dan Heng • PT ignorent 40 % de DÉF, comme les mnémesprits, au lieu de 16 %.",
-    "Cônes : 15 conditions sont maintenant suivies pendant le combat au lieu d'être comptées en permanence. Welt : ATQ pendant la compétence seulement. Jiaoqiu : Sans défense puis Cerné, posés après chaque attaque. Dan Heng • PT : DGT des alliés sous bouclier seulement.",
-    "Nombre de malus d'un ennemi : ceux de Louve d'argent, du Dahlia, d'Evanescia, de Gallagher, d'Aventurine, d'Anaxa, de Cipher et des zones de Tribbie et de Hysilens étaient oubliés (Dr Ratio, Pela, cônes et sets).",
-    "Pionnier Souvenir : son cône double les DGT de l'attaque « Ensemble, traçons demain ! », ce qui manquait.",
-    "Cônes : une soixantaine de plus sont suivis pendant le combat (déclencheur, durée, cumuls, cible) au lieu d'être comptés en permanence. Il n'en reste que deux signalés comme approchés.",
-    "RÉS aux effets : celle de la fiche du personnage n'était jamais utilisée en combat. Les ennemis posaient donc trop souvent leurs malus sur les personnages qui en ont beaucoup (Luocha, Aventurine).",
-    "Ornements planaires : les seuils (VIT 120, effet de Rupture, RÉS aux effets…) sont relus pendant le combat, plus seulement au départ.",
-    "Accueil : personnages détourés proprement (mèches de Bronya comprises), image en pleine résolution jusqu'au bord droit des grands écrans, portraits d'ennemis deux fois plus nets, et la carte de l'Arbitrage grossit au survol comme les autres.",
-    "Envoûtement (cône de Hysilens) : le bonus se compte maintenant sur chaque ennemi touché. En vrai combat, il restait à +10 % au lieu de +30 % sur presque tous les dégâts sur la durée.",
-    "Auto-combat : Kafka, Cygne noir, Topaz, Dr Ratio, Moze, Louve d'argent et Boothill choisissent leur cible avec leurs propres critères, et une vingtaine d'ultimes visent leur propre cible au lieu de celle de l'action précédente.",
-    "Hook et Gepard : le choix entre attaque normale et compétence suit les conditions du jeu.",
-    "Soins reçus : les hausses et les baisses de soins (Sam, Anéantissement, Mydéimos, Blade…) s'additionnent au bonus de soins du soigneur au lieu de multiplier tout le soin. Contre Sam, les équipes survivent comme en jeu.",
-    "Recherche d'équipes refaite : tous les nœuds sont cherchés ensemble, avec les synergies apprises d'avance, et tous les remplaçants et échanges autour de la meilleure répartition sont essayés. Sur 24 essais, la meilleure répartition connue est retrouvée 24 fois, en 30 s à 1 min 35 selon le mode sur 4 cœurs, 100 combats compris.",
-    "Phaénon : chacune des 4 frappes uniques du contre de Calamité retire 10 de robustesse, comme en jeu, au lieu de 5. Avec Phaénon et Robin joués à la main, ton record de l'Ombre 3022 (difficulté 3, nœud 1) est retrouvé : 3 811 points pour 3 816.",
-    "Phaénon en auto-combat ne lance plus Calamité quand un boss de l'Ombre apocalyptique est en Rupture : c'est une règle de l'auto-combat du jeu que le simulateur ignorait. Ton nœud 3 de l'Ombre 3022 stellaire passe de 1 998 à 3 135 points (3 511 en vrai). La Poubelle vénérable et le Pandarooporter sont visés en premier, comme en jeu.",
-    "Phaénon et Robin joués à la main : Phaénon attend maintenant le Concerto de Robin quand il est prêt, au lieu de se transformer avant et de lui faire perdre son ultime. Ton nœud 3 de l'Ombre 3022 stellaire passe de 1 177 à 2 974 points dans ce mode (3 511 en vrai)."
+    "Recherche d'équipes : elle ne s'arrête plus sur une erreur quand un compte n'a pas encore d'équipes compatibles entre les nœuds (vu sur un compte d'essai sans les personnages les plus forts)."
   ],
   "historique": [
+    {
+      "version": "1.183.1",
+      "date": "2026-12-26",
+      "notes": [
+        "Recherche d'équipes : elle ne s'arrête plus sur une erreur quand un compte n'a pas encore d'équipes compatibles entre les nœuds (vu sur un compte d'essai sans les personnages les plus forts)."
+      ]
+    },
     {
       "version": "1.183.0",
       "date": "2026-12-25",

@@ -390,7 +390,7 @@ export async function explorer(o) {
       for (const { k, m } of c.l) ajouter(k, m);
     }
     // Variantes (un ou deux persos changés) des meilleures répartitions, avec les seuls persos que leurs autres nœuds n'utilisent pas.
-    for (let g = 0; nb > 1 && g < 200 && taches.length < lot * 0.78; g++) {
+    for (let g = 0; nb > 1 && tops.length && g < 200 && taches.length < lot * 0.78; g++) {
       const { eq } = tops[Math.floor(hasard() ** 2 * tops.length)], k = Math.floor(hasard() * nb);
       const pris = new Set(eq.flatMap((e) => (e.k === k ? [] : e.m)));
       let mieux = null, mv = -Infinity;

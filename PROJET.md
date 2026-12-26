@@ -2615,6 +2615,10 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
   Reste refusé par le garde-fou : Chaos 1037 stellaire (11 cycles réels ; nœud 2 jamais gagné, nœud 1 en 9 cycles à la main). Dans `reels.mjs`, les bornes affichées sont les 10e et 90e centiles, pas le min et le max.
 - Comparaison des fichiers de combat entre l'ancien extrait et la 4.8, terminée : les derniers écarts (Pionnier Allégresse, Dimanche E1, Rin, Sam, œil de l'aube) sont des libellés, des cadrages ou des fins de combat d'histoire, sans règle à changer. Chaos 1036, nœud supplémentaire : toujours 11 cycles (9-13) pour 7.
 
+### 1.183.1 : recherche d'équipes, plantage sur les comptes sans répartition compatible
+- `exploration.js` : la boucle des variantes lisait `tops[0]` alors qu'aucune répartition sans perso en double n'existait encore. Trouvé avec un compte d'essai (celui du joueur sans ses 13 persos les plus forts). Test ajouté.
+- Fiabilité mesurée hors du compte du joueur : pas 100 %. Même compte d'essai, 3 tirages contre une recherche 6 fois plus longue : Fiction 2028, score équivalent ou meilleur à chaque fois ; Chaos 1037 stellaire (aucun tirage ne gagne les 3 nœuds), note 0,220 / 0,207 / 0,161 pour 0,220. À reprendre.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

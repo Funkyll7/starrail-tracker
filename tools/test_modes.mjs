@@ -539,5 +539,10 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const r = await explorer({ ids, nb: 2, departs, jouer, score, mode: "fiction", essais: 600, graine: 1 });
   verif(cle(r) === l[0], "recherche : même graine, même résultat");
   verif(new Set(r.meilleures[0].equipes.flatMap((e) => e.membres)).size === 8, "recherche : aucun perso dans deux nœuds");
+  // Départs identiques dans les deux nœuds : aucune répartition sans perso en double au premier tour, la recherche doit continuer.
+  const memes = [0, 1].map(() => [["p0", "p1", "p2", "p5"]]);
+  let r2 = null;
+  try { r2 = await explorer({ ids, nb: 2, departs: memes, jouer, score, mode: "fiction", essais: 600, graine: 1 }); } catch (e) { r2 = { erreur: e.message }; }
+  verif(!r2.erreur && r2.meilleures.length > 0, `recherche : pas de plantage sans répartition compatible (${r2.erreur || "ok"})`);
 }
 if (ko) process.exit(1);
