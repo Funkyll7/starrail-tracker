@@ -2411,5 +2411,15 @@
  "Par rapport à ce que portent tes personnages. Les cônes sont déjà dans ton compte ; les reliques sont à trouver ou à échanger.": "Compared with what your characters wear. The Light Cones are already in your account; the Relics have to be farmed or swapped.",
  "Mêmes pièces que le guide : améliore leurs statistiques secondaires.": "Same pieces as the guide: improve their substats.",
  "{0} ou moins": "{0} or less",
- "Tes personnages sont joués avec leurs reliques, et le meilleur cône de ton compte.": "Your characters use their own Relics and the best Light Cone in your account."
+ "Tes personnages sont joués avec leurs reliques, et le meilleur cône de ton compte.": "Your characters use their own Relics and the best Light Cone in your account.",
+ "Rien à changer : aucun guide ne fait mieux que ton équipement dans ces équipes.": "Nothing to change: no guide does better than your gear in these teams.",
+ "Essayé avec le build du guide : il ne fait pas mieux dans cette équipe. Garde tes reliques.": "Tested with the guide's build: it does no better in this team. Keep your Relics.",
+ "Avec le guide, ton équipe gagne {0} % des combats au lieu de {1} %.": "With the guide, your team wins {0}% of fights instead of {1}%.",
+ "Avec le guide, ton équipe passe de": "With the guide, your team goes from",
+ "Statistiques secondaires": "Substats",
+ "Pièces recommandées par le jeu.": "Pieces recommended by the game.",
+ "Objectifs chiffrés :": "Target numbers:",
+ "Pièces recommandées par le jeu, avec tes sous-statistiques.": "Pieces recommended by the game, with your own substats.",
+ "ou": "or",
+ "1 pièce": "1 piece"
 }

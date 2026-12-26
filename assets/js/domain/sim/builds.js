@@ -18,8 +18,10 @@
  *   mieux     le guide, seulement pour les persos moins bien équipés que lui (guideUtile).
  */
 
-import { equipementHypothetique, kitPour, bonusPoetesse } from "./profils.js";
+import { equipementHypothetique, kitPour, bonusPoetesse, baseDe } from "./profils.js";
 import { GUIDES } from "./guides.js";
+import { GUIDES_JEU } from "./guides-jeu.js";
+import { CAVERNES, PLANAIRES, trouverCaverne, trouverPlanaire } from "./sets.js";
 
 export const SOURCES_STATS = [
   ["reliques", "mes reliques"],
@@ -41,7 +43,52 @@ const conePour = (c) => (c ? { id: c.id, nom: c.nom, s: c.s || 1 } : null);
 export function guideDe(perso) {
   if (!perso) return null;
   const k = perso.kit || kitPour(perso);
-  return GUIDES[k] || GUIDES[perso.id] || null;
+  return GUIDES[k] || GUIDES[perso.id] || GUIDES[AUTRE_CLE[k]] || guideDuJeu(perso);
+}
+/** Guides enregistrés sous un autre nom que le kit du perso. */
+const AUTRE_CLE = { sw999: "silverwolflv999" };
+
+/* Guide du jeu : il donne les pièces, pas de panneau. On garde les sous-stats du joueur et on ne change que ce qui sort du guide. */
+const MAIN = { hp_pct: 43.2, atk_pct: 43.2, def_pct: 54, cr: 32.4, cd: 64.8, ehr: 43.2, heal: 34.56, spd: 25.032, dmg: 38.88, brk: 64.8, err: 19.44 }; // 5★ +15
+const ELEM_MAIN = { ice: "dmg_ice", wind: "dmg_wind", fire: "dmg_fire", imag: "dmg_imaginary", lightning: "dmg_lightning", quantum: "dmg_quantum", phys: "dmg_physical" };
+const SLOTS = { corps: 3, pieds: 4, sphere: 5, corde: 6 };
+const enJeu = (k, perso) => (k === "dmg" ? ELEM_MAIN[perso.element] || "dmg" : k);
+
+function guideDuJeu(perso) {
+  const j = GUIDES_JEU[perso.gameId];
+  if (!j) return null;
+  const nom = (liste, id) => (liste.find((x) => String(x.idJeu) === String(id)) || {}).nom;
+  const retenu = (n, l, ids, trouver) => {
+    const m = (perso.sets || []).find((x) => x.n >= n && trouver(x.nom) && ids.includes(Number(trouver(x.nom).idJeu)));
+    return { nom: m ? m.nom : nom(l, ids[0]), n };
+  };
+  return {
+    source: { nom: "Guide du jeu", url: j.url || "" }, jeu: { s4: j.s4.map((x) => nom(CAVERNES, x)), s2: j.s2.map((x) => nom(PLANAIRES, x)), subs: j.subs, cones: j.cones },
+    sets: [retenu(4, CAVERNES, j.s4, trouverCaverne), retenu(2, PLANAIRES, j.s2, trouverPlanaire)],
+    mains: Object.fromEntries(Object.entries(j.mains).map(([k, l]) => [k, l.join("/")])), cibles: j.cibles || {},
+  };
+}
+
+/** Emplacements dont la statistique principale n'est pas une de celles du guide : [{ slot, de, vers }]. */
+function mainsAChanger(perso, g) {
+  return Object.entries(SLOTS).flatMap(([nom, slot]) => {
+    const p = (perso.reliques || []).find((x) => x.slot === slot), l = String((g.mains || {})[nom] || "").split("/").filter(Boolean);
+    return p && p.main && l.length && !l.some((k) => enJeu(k, perso) === p.main.k) ? [{ slot, de: p.main, vers: l[0] }] : [];
+  });
+}
+
+function buildDuJeu(perso, g) {
+  const ch = mainsAChanger(perso, g), stats = { ...(perso.stats || {}) };
+  const ajoute = (k, v) => {
+    if (k.startsWith("dmg")) { if (k === enJeu("dmg", perso)) stats.dmg = (stats.dmg || 0) + v; return; }
+    if (k.endsWith("_pct")) { const s = k.slice(0, -4); stats[s] = (stats[s] || 0) + (baseDe(perso, s).v * v) / 100; } else stats[k] = (stats[k] || 0) + v;
+  };
+  for (const c of ch) { ajoute(c.de.k, -c.de.v); ajoute(enJeu(c.vers, perso), MAIN[c.vers]); }
+  const reliques = (perso.reliques || []).map((r) => { const c = ch.find((x) => x.slot === r.slot); return c ? { ...r, main: { k: enJeu(c.vers, perso), v: MAIN[c.vers] } } : r; });
+  const s2 = equipementHypothetique({ ...perso, stats, reliques }, { sets: g.sets }).stats;
+  for (const [k, v] of Object.entries(g.cibles)) s2[k] = Math.max(s2[k] || 0, v);
+  const memes = (a, b) => a.every((x) => (b || []).some((y) => y.nom === x.nom && y.n >= x.n));
+  return { id: "guide", nom: "Guide du jeu", stats: s2, sets: g.sets, cone: perso.cone ? { ...perso.cone } : null, reliques, guide: g, virtuel: true, change: ch.length > 0 || !memes(g.sets, perso.sets) };
 }
 
 /**
@@ -55,8 +102,8 @@ export function appliquerBuild(perso, build) {
   if (build.sets) q.sets = build.sets.map((s) => ({ ...s }));
   if (build.cone !== undefined) q.cone = build.cone ? { ...build.cone } : null;
   if (build.base) q.base = { ...(perso.base || {}), ...build.base };
-  q.reliques = [];
-  delete q.panneau;
+  q.reliques = build.reliques || [];
+  if (!build.reliques) delete q.panneau;
   return q;
 }
 
@@ -67,6 +114,7 @@ export function appliquerBuild(perso, build) {
 export function buildGuide(perso) {
   const g = guideDe(perso);
   if (!g) return null;
+  if (g.jeu) return buildDuJeu(perso, g);
   const avecConeGuide = appliquerBuild(perso, { id: "guide", nom: "Guide", stats: g.stats, sets: g.sets, cone: g.cone, base: g.base });
   let stats = avecConeGuide.stats;
   let cone = g.cone;
@@ -99,7 +147,9 @@ export function ecartsGuide(perso, b, champs) {
 }
 
 /**
- * Le build du guide si le perso est nettement moins bien équipé que lui, sinon null.
+ * Le build du guide si le perso est nettement moins bien équipé que lui, sinon null. Que le guide fasse vraiment
+ * mieux dans une équipe se vérifie ensuite en combat (calcul.js, essaisGuides).
+ * Guide du jeu : une pièce hors du guide, ou un objectif chiffré manqué de plus de 10 %.
  * Attaquant (le guide vise des CRIT) : stat principale × CRIT × bonus de DGT, 20 % de mieux au moins.
  * Autre rôle : une stat visée par le guide manque de plus de 25 %.
  */
@@ -107,6 +157,7 @@ export function guideUtile(perso) {
   const b = buildGuide(perso);
   if (!b) return null;
   const c = b.guide.cibles || {}, moi = perso.stats || {}, lui = b.stats || {};
+  if (b.guide.jeu) return moi.hp && (b.change || Object.keys(c).some((k) => (moi[k] || 0) < c[k] * 0.9)) ? b : null;
   if (!moi.hp) return b; // aucune stat lue : le guide est la seule base
   if (c.cr || c.cd) {
     const k = ["atk", "hp", "def"].find((x) => c[x]) || "atk";

@@ -444,6 +444,13 @@ ok("« Guide si meilleur » : le guide ne remplace que l'équipement nettement m
   assert.equal(l.a.buildUtilise, "guide"); assert.equal(l.b, bon);
   assert.equal(guideUtile({ id: "inconnu", nom: "Sans guide", stats: { hp: 1 } }), null);
 });
+ok2("guide du jeu : seules les pièces hors du guide changent, les sous-stats restent", () => {
+  const p = { id: "pela", kit: "pela", gameId: 1106, element: "ice", nom: "Pela", sets: [{ nom: "Prisonnier enchaîné", n: 2 }], base: { hp: 1000, atk: 1000, def: 500, spd: 105 },
+    stats: { hp: 3000, atk: 2000, def: 900, spd: 130, cr: 5, cd: 50, ehr: 60, err: 0, dmg: 0 }, reliques: [{ slot: 3, main: { k: "ehr", v: 43.2 } }, { slot: 4, main: { k: "spd", v: 25 } }, { slot: 6, main: { k: "atk_pct", v: 43.2 } }] };
+  const b = guideUtile(p);
+  assert.ok(b.guide.jeu); assert.equal(b.stats.ehr, 60); assert.equal(b.reliques[0].main.k, "ehr"); assert.equal(b.reliques[2].main.k, "err"); assert.ok(b.stats.err >= 19.4); assert.ok(b.stats.atk < 2000);
+  assert.equal(guideUtile({ ...p, sets: b.sets, reliques: b.reliques }), null);
+});
 
 const { meilleureFacon } = await import("../assets/js/domain/sim/modes.js");
 ok("auto ou à la main : le meilleur est choisi, l'auto reste sans gain net", () => {

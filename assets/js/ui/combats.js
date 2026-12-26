@@ -13,7 +13,7 @@ import { blocScenario, lireScenario, poserStats } from "./scenario.js";
 import { cleNiveau } from "../domain/performances.js";
 import { moitiesDe, objectifsDe, objectifsEtage } from "../domain/sim/modes.js";
 import { guideDe, guideUtile, ecartsGuide } from "../domain/sim/builds.js";
-import { coneParId } from "../domain/sim/catalogue-cones.js";
+import { coneParIdJeu, coneParId } from "../domain/sim/catalogue-cones.js";
 import { niveauSim } from "../domain/sim/profils.js";
 import { importer, lier } from "./liaison.js";
 
@@ -242,15 +242,17 @@ function bilan() {
   const moins = R && (n < R.etoiles || (n === R.etoiles && (c ? x.med > R.valeur : x.med < R.valeur)));
   return `${ong}<button class="ver" data-f="sta"><strong>${n} / ${x.max_etoiles} ★</strong><p><b>${moins ? t("Moins bien que ton record") : t("Pas encore toutes les étoiles")}</b>${t("En général")} ${total(x.med)}. ${besoin} <u>${t("Statistiques")}</u></p></button>`;
 }
-/** Build du guide si l'équipement du joueur est nettement en dessous, sinon null. */
-const moinsBien = (id) => { const p = membre(id).p; return p ? guideUtile(p) : null; };
+/** Essai du guide en combat, dans l'équipe trouvée : { mieux, avant, apres }, ou null s'il n'a pas été fait. */
+const essaiGuide = (id) => { const r = trouve(); return (r && r.guides && r.guides[id]) || null; };
+/** Build du guide s'il fait mieux que l'équipement du joueur dans l'équipe trouvée, sinon null. */
+const moinsBien = (id) => { const p = membre(id).p, e = essaiGuide(id); return p && e && e.mieux ? guideUtile(p) : null; };
 /** Personnages des équipes trouvées avec un changement conseillé : cône déjà possédé, ou guide. */
 function aChanger() {
   const r = trouve();
   return r ? r.equipes.flatMap((q, k) => q.membres.map((id) => ({ k, id, cone: coneNeuf(q, id), guide: moinsBien(id) }))).filter((x) => x.cone || x.guide) : [];
 }
 const coneNeuf = (q, id) => { const p = membre(id).p, h = q.equipements && q.equipements[id] && q.equipements[id].hypo; return h && h.cone && p && nomCone(h.cone) !== nomCone(p.cone && { nom: p.cone.nom }) ? h.cone : null; };
-const prevu = (id) => { const r = trouve(); return (r && r.prevus && r.prevus[id]) || null; };
+const prevu = (id) => { const r = trouve(), b = r && r.prevus && r.prevus[id], e = b && b.id === "guide" && essaiGuide(id); return b && !(e && !e.mieux) ? b : null; };
 /** Résultat obtenu avec des builds que le joueur n'a pas encore : le dire, et comparer à l'équipement actuel. */
 function aViser() {
   const r = trouve(), l = r && r.prevus ? Object.keys(r.prevus) : [], a = r && r.actuel;
@@ -280,7 +282,7 @@ function legende() {
   if (record() && V.vr) return `<p class="legn">${t("Choisis un portrait pour voir son équipement.")}</p>`;
   if (!r) return "";
   const l = aChanger(), c = l.filter((x) => x.cone);
-  if (!l.length) return `<p class="legn">${t("Rien à changer : ton équipement vaut celui des guides.")}</p>`;
+  if (!l.length) return `<p class="legn">${t("Rien à changer : aucun guide ne fait mieux que ton équipement dans ces équipes.")}</p>`;
   return `${c.length ? `<p class="legn">${t("Résultat obtenu avec ce changement de cône :")} ${c.map((x) => `${esc(membre(x.id).nom)}, ${esc(nomCone(x.cone))}`).join(" ; ")}.</p>` : ""}<button class="sec chgs" data-f="chg">${l.length > 1 ? t(`Voir les changements conseillés (${l.length})`) : t("Voir le changement conseillé (1)")}</button>`;
 }
 const res = () => verdict() + aViser() + equipes() + legende();
@@ -397,7 +399,7 @@ function lancer(choisies = null) {
 
 /* ---------------------------------- fenêtres ---------------------------------- */
 
-const listeSets = (l, dej) => `<ul>${(l || []).map((x) => { const neuf = dej && !dej.some((y) => y.nom === x.nom && y.n === x.n); return `<li>${neuf ? "<strong>" : ""}${te(String(x.nom).replace(/^2p /, "Un ensemble "))}${neuf ? "</strong>" : ""}, ${t(`${x.n} pièces`)}${dej && !neuf ? ` ${t("(déjà portées)")}` : ""}</li>`; }).join("") || `<li>${t("Aucun ensemble")}</li>`}</ul>`;
+const listeSets = (l, dej) => `<ul>${(l || []).map((x) => { const neuf = dej && !dej.some((y) => y.nom === x.nom && y.n === x.n); return `<li>${neuf ? "<strong>" : ""}${te(String(x.nom).replace(/^2p /, "Un ensemble "))}${neuf ? "</strong>" : ""}, ${x.n === 1 ? t("1 pièce") : t(`${x.n} pièces`)}${dej && !neuf ? ` ${t("(déjà portées)")}` : ""}</li>`; }).join("") || `<li>${t("Aucun ensemble")}</li>`}</ul>`;
 const nomCone = (c) => { const k = c && coneParId(c.id); return k ? t(k.nomFr || k.nom) : c && c.nom ? t(c.nom) : null; };
 function fiche(k, id) {
   const enJeu = record() && V.vr, r = trouve(), q = !enJeu && r ? r.equipes[k] : null, m = membre(id, enJeu), p = m.p, x = q && q.equipements && q.equipements[id], h = x && x.hypo;
@@ -409,9 +411,15 @@ function fiche(k, id) {
   const porte = p.cone ? `${nomCone({ nom: p.cone.nom })} (S${p.cone.s || 1})` : t("Sans cône");
   const l = enJeu ? "" : changements(id, q);
   const u = !enJeu && moinsBien(id), G = guideDe(p);
-  const etat = enJeu || !r ? "" : u ? `<p>${t("Ton équipement est en dessous du guide.")} ${t(b ? "Le combat est simulé avec les statistiques du guide." : "Le combat est simulé avec ce que tu portes aujourd'hui.")}</p>`
-    : G ? `<p>${t("Ton équipement vaut celui du guide, ou presque. Garde tes reliques.")}</p>` : `<p>${t("Pas de guide pour ce personnage.")}</p>`;
+  const etat = enJeu || !r ? "" : u ? `<p>${gainGuide(id)} ${t(b ? "Le combat est simulé avec les statistiques du guide." : "Le combat est simulé avec ce que tu portes aujourd'hui.")}</p>`
+    : essaiGuide(id) ? `<p>${t("Essayé avec le build du guide : il ne fait pas mieux dans cette équipe. Garde tes reliques.")}</p>` : G ? `<p>${t("Ton équipement vaut celui du guide, ou presque. Garde tes reliques.")}</p>` : `<p>${t("Pas de guide pour ce personnage.")}</p>`;
   ouvre(`<h3>${te(p.nom)}</h3>${df}${etat}${l ? `<h4>${t("À changer")}</h4>${l}` : ""}<h4>${t("Ce qu'il porte")}</h4><ul><li>${esc(porte)}</li></ul>${listeSets(p.sets)}${u ? `<details class="plus"><summary>${t("Comparer au guide")}</summary>${cible(p, { id: "guide", ...u }, null, "", true)}</details>` : ""}<button class="lien" data-pf="${esc(p.id)}">${t("Ouvrir la fiche complète")}</button>`);
+}
+/** Ce que le guide fait gagner à l'équipe, en combat simulé. */
+function gainGuide(id) {
+  const { avant: a, apres: b } = essaiGuide(id), dit = (x) => (!points() && x.v < 0.5 ? t("perdu") : total(x.m));
+  if (dit(a) === dit(b)) return t(`Avec le guide, ton équipe gagne ${Math.round(b.v * 100)} % des combats au lieu de ${Math.round(a.v * 100)} %.`);
+  return `${t("Avec le guide, ton équipe passe de")} ${dit(a)} ${t("à")} ${dit(b)}.`;
 }
 const EMPLACEMENTS = { corps: 3, pieds: 4, sphere: 5, corde: 6 };
 const nomStat = (k) => (k.endsWith("_pct") ? `${t(VISE[k.slice(0, -4)])} %` : k.startsWith("dmg") ? t("Bonus DGT") : t(VISE[k] || k));
@@ -438,7 +446,7 @@ const valStat = (k, v) => (["hp", "atk", "def", "spd"].includes(k) ? nb(Math.rou
 /** Tous les changements conseillés pour les équipes trouvées. */
 function tousChangements() {
   const r = trouve();
-  ouvre(`<h3>${t("Changements conseillés")}</h3><p>${t("Par rapport à ce que portent tes personnages. Les cônes sont déjà dans ton compte ; les reliques sont à trouver ou à échanger.")}</p>${aChanger().map((x) => `<h4 class="chn">${img(membre(x.id).src)}${esc(membre(x.id).nom)}</h4>${changements(x.id, r.equipes[x.k]) || `<p>${t("Mêmes pièces que le guide : améliore leurs statistiques secondaires.")}</p>`}`).join("")}`);
+  ouvre(`<h3>${t("Changements conseillés")}</h3><p>${t("Par rapport à ce que portent tes personnages. Les cônes sont déjà dans ton compte ; les reliques sont à trouver ou à échanger.")}</p>${aChanger().map((x) => `<h4 class="chn">${img(membre(x.id).src)}${esc(membre(x.id).nom)}</h4>${x.guide ? `<p>${gainGuide(x.id)}</p>` : ""}${changements(x.id, r.equipes[x.k]) || `<p>${t("Mêmes pièces que le guide : améliore leurs statistiques secondaires.")}</p>`}`).join("")}`);
 }
 
 /** Ce que veut dire l'étiquette d'un portrait. */
@@ -461,15 +469,16 @@ function mainOuAuto(k, id, ecran = "fic") {
 }
 const VISE = { hp: "PV", atk: "ATQ", def: "DÉF", spd: "VIT", cr: "Taux CRIT", cd: "DGT CRIT", dmg: "Bonus DGT", brk: "Rupture", ehr: "Chances d'app.", res: "RÉS effets", err: "Régén. énergie", heal: "Soins", elation: "Allégresse" };
 const PIECES = { corps: "Corps", pieds: "Pieds", sphere: "Sphère", corde: "Corde" };
+const sourceGuide = (g) => (!g ? "" : g.jeu ? `<p>${t("Pièces recommandées par le jeu.")}${g.source.url ? ` ${t("Objectifs chiffrés :")} <a href="${esc(g.source.url)}" target="_blank" rel="noopener">Icy Veins</a>.` : ""}</p>` : `<p><a href="${esc(g.source.url)}" target="_blank" rel="noopener">${te(g.source.nom)}</a>, ${t("statistiques hors combat.")}</p>`);
 /** Ce qu'il faut viser : statistiques, pièces et ensembles du build joué, à côté de ceux du joueur. */
 function cible(p, b, x, df = "", nue = false) {
   const g = b.id === "guide" ? guideDe(p) : null, moi = p.stats || {}, c = (g && g.cibles) || {};
   const f = valStat, E = g && b.guide ? ecartsGuide(p, b, Object.keys(VISE)) : null;
   const L = Object.keys(VISE).filter((k) => (Object.keys(c).length ? c[k] || k === "dmg" || k === "err" : true) && b.stats[k]);
-  return `${nue ? "" : `<h3>${te(p.nom)}</h3>${df}<h4>${t("À viser")}</h4>`}<table class="cmpt"><tr><th></th><th>${t("Toi")}</th><th>${t("Objectif")}</th></tr>${L.map((k) => { const e = E && (c[k] || k === "dmg") ? E.find((y) => y.k === k) : (moi[k] || 0) >= b.stats[k] * 0.98 ? null : { vise: b.stats[k] }, ok = !e; return `<tr><td>${t(VISE[k])}</td><td>${f(k, moi[k] || 0)}</td><td class="${ok ? "bon" : "man"}">${ok ? "✓" : e.max ? t(`${nb(e.vise)} ou moins`) : f(k, e.vise)}</td></tr>`; }).join("")}</table>
-${g && g.mains ? `<h4>${t("Statistique principale")}</h4><ul>${Object.entries(g.mains).map(([k, v]) => `<li>${t(PIECES[k] || k)} : ${String(v).split("/").map((y) => (y.endsWith("_pct") ? `${t(VISE[y.slice(0, -4)])} %` : t(VISE[y] || y))).join(" / ")}</li>`).join("")}</ul>` : ""}
-<h4>${t("Reliques")}</h4>${listeSets(x && x.sets ? x.sets : b.sets, p.sets || [])}<p><b>${t("Cône :")}</b> ${esc((x && x.hypo && x.hypo.cone ? nomCone(x.hypo.cone) : b.cone && nomCone({ nom: b.cone.nom })) || t("Aucun"))}</p>
-${g ? `<p><a href="${esc(g.source.url)}" target="_blank" rel="noopener">${te(g.source.nom)}</a>, ${t("statistiques hors combat.")}</p>` : ""}${nue ? "" : `<button class="lien" data-pf="${esc(p.id)}">${t("Ouvrir la fiche complète")}</button>`}`;
+  return `${nue ? "" : `<h3>${te(p.nom)}</h3>${df}<h4>${t("À viser")}</h4>`}${g && g.jeu && !Object.keys(c).length ? "" : `<table class="cmpt"><tr><th></th><th>${t("Toi")}</th><th>${t("Objectif")}</th></tr>${L.map((k) => { const e = E && (c[k] || k === "dmg") ? E.find((y) => y.k === k) : (moi[k] || 0) >= b.stats[k] * 0.98 ? null : { vise: b.stats[k] }, ok = !e; return `<tr><td>${t(VISE[k])}</td><td>${f(k, moi[k] || 0)}</td><td class="${ok ? "bon" : "man"}">${ok ? "✓" : e.max ? t(`${nb(e.vise)} ou moins`) : f(k, e.vise)}</td></tr>`; }).join("")}</table>`}
+${g && g.mains ? `<h4>${t("Statistique principale")}</h4><ul>${Object.entries(g.mains).map(([k, v]) => `<li>${t(PIECES[k] || k)} : ${String(v).split("/").map((y) => (y.endsWith("_pct") ? `${t(VISE[y.slice(0, -4)])} %` : t(VISE[y] || y))).join(" / ")}</li>`).join("")}</ul>` : ""}${g && g.jeu ? `<h4>${t("Statistiques secondaires")}</h4><p>${g.jeu.subs.map(nomStat).join(", ")}</p>` : ""}
+<h4>${t("Reliques")}</h4>${g && g.jeu ? `<ul><li>${g.jeu.s4.map((y) => te(y)).join(` ${t("ou")} `)}, ${t("4 pièces")}</li><li>${g.jeu.s2.map((y) => te(y)).join(` ${t("ou")} `)}, ${t("2 pièces")}</li></ul>` : listeSets(x && x.sets ? x.sets : b.sets, p.sets || [])}<p><b>${t("Cône :")}</b> ${g && g.jeu ? g.jeu.cones.map((y) => { const c0 = coneParIdJeu(String(y)); return c0 && t(c0.nomFr || c0.nom); }).filter(Boolean).join(` ${t("ou")} `) : esc((x && x.hypo && x.hypo.cone ? nomCone(x.hypo.cone) : b.cone && nomCone({ nom: b.cone.nom })) || t("Aucun"))}</p>
+${sourceGuide(g)}${nue ? "" : `<button class="lien" data-pf="${esc(p.id)}">${t("Ouvrir la fiche complète")}</button>`}`;
 }
 
 /** Barres de la répartition des 100 combats. */

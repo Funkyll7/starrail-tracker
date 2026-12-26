@@ -1,15 +1,19 @@
 {
-  "version": "1.186.0",
+  "version": "1.187.0",
   "date": "2026-12-26",
   "notes": [
-    "Nouveaux menus, plus simples, sur téléphone et sur PC : combats, personnages, infos du jeu et compte",
-    "Images bien plus nettes pour les personnages, les cônes et les ennemis",
-    "Contour orange : un personnage moins bien équipé que son guide, avec la liste de ce qu'il faut changer",
-    "Phaénon et Robin sont essayés en auto et à la main : une étiquette au-dessus du portrait dit la meilleure façon",
-    "Tes équipes trouvées restent affichées, même après avoir fermé la page",
-    "Fiches d'ennemis plus claires : capacités, éléments et puissance des coups"
+    "« Guide » n'apparaît que si le build du guide fait gagner ton équipe en combat, avec le gain affiché",
+    "Les recommandations de pièces du jeu sont ajoutées pour les personnages qui n'avaient pas de guide"
   ],
   "historique": [
+    {
+      "version": "1.187.0",
+      "date": "2026-12-26",
+      "notes": [
+        "« Guide » n'apparaît que si le build du guide fait gagner ton équipe en combat, avec le gain affiché",
+        "Les recommandations de pièces du jeu sont ajoutées pour les personnages qui n'avaient pas de guide"
+      ]
+    },
     {
       "version": "1.186.0",
       "date": "2026-12-26",

@@ -860,10 +860,10 @@ export function reglerMain(personnages, membres, main) {
   return persos;
 }
 
-/** Rejoue une équipe retenue. `main` : true (Phaénon et Robin joués à la main au lieu de l'auto-combat) ou la liste de ceux qui le sont. */
-export function rejouerNoeud(args, { k, equipe, deb = 0, n = 10, main = false }) {
+/** Rejoue une équipe retenue. `main` : true (Phaénon et Robin joués à la main au lieu de l'auto-combat) ou la liste de ceux qui le sont. `remplace` : { id: perso } autrement équipés. */
+export function rejouerNoeud(args, { k, equipe, deb = 0, n = 10, main = false, remplace = null }) {
   const p = moitiesDe(args.mode, args.saison, args.niv, args.difficulte)[k];
-  const persos = reglerMain(args.personnages, equipe.membres, main);
+  const persos = reglerMain(remplace ? { ...args.personnages, ...remplace } : args.personnages, equipe.membres, main);
   const hypos = Object.fromEntries(Object.entries(equipe.equipements || {}).map(([id, x]) => [id, x.hypo]).filter(([, x]) => x));
   const { team } = equipePourSim(equipe.membres, persos, {}, hypos);
   const niv = { ...p.niv };

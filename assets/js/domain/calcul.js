@@ -12,6 +12,7 @@ import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
 import { meilleuresEquipes, moitiesDe, combinerEquipesMode, reequilibrages, fusionnerCandidats, complet, objectifsEtage, etoilesDe, meilleureParPerso, amorcesParCarry, amorcesReference, gagneNote, bilanEssais, meilleureFacon, reglerMain, seJoueALaMain, departsDivers, scoreEtage, candidatDe } from "./sim/modes.js";
 
+import { guideUtile, appliquerBuild } from "./sim/builds.js";
 import { explorer, valeurCombat } from "./sim/exploration.js";
 
 let worker = null;
@@ -315,7 +316,7 @@ export async function simulerMode({ signal, ...data }, progres = () => {}) {
 }
 
 /** `suivi` reçoit les workers créés : l'appelant peut les arrêter (recherche annulée). */
-async function rechercherMode(data, progres, suivi = []) {
+async function rechercherMode({ reels = null, sansGuides = false, ...data }, progres, suivi = []) {
   const propre = JSON.parse(JSON.stringify(data));
   const t0 = Date.now();
   const profond = propre.profondeur === "approfondie";
@@ -382,6 +383,7 @@ async function rechercherMode(data, progres, suivi = []) {
       ? executerSur(pool.slice(-1), [{ type: "mode-conseils", data: { ...propre, res } }]).then((l) => l[0]).catch(() => null) : null;
     const essais = await centEssais(conseils && pool.length > 1 ? pool.slice(0, -1) : pool, propre, res, parties, objectifs, cyclesMax, progres);
     if (conseils) res.ameliorations = await conseils;
+    if (essais && !sansGuides) res.guides = await essaisGuides(pool, propre, res, essais, reels, cyclesMax);
     delete res.hypos;
     return { ...res, essais, duree: Date.now() - t0, workers: pool.length, profondeur: profond ? "approfondie" : "rapide", combats: joues, duel,
       phases: { equipes: tEquipDebut - t0, equipement: tEquip - tEquipDebut, finale: tCent - tEquip, essais: Date.now() - tCent } };
@@ -420,6 +422,42 @@ async function centEssais(pool, propre, res, parties, objectifs, cyclesMax, prog
     bilan.main = { ...bilan.combis[tous.join()], persos: tous };
   }
   return bilan;
+}
+
+const NB_GUIDES = 50;
+/**
+ * La version « guide » de chaque personnage fait-elle mieux dans son équipe ? Mêmes combats, un seul équipement changé.
+ * `reels` : personnages sans build, quand la recherche a déjà joué certains d'entre eux avec leur guide.
+ * Rend { id: { k, mieux, avant, apres } } ; avant = équipement du joueur, apres = guide ; { v: part de victoires, m: médiane }.
+ */
+async function essaisGuides(pool, propre, res, essais, reels, cyclesMax) {
+  const { mode, saison, niv, difficulte, personnages, DATA } = propre, PAS = 10, points = mode === "ombre" || mode === "fiction";
+  const cas = res.equipes.flatMap((e, k) => e.membres.flatMap((id) => {
+    const p = personnages[id];
+    if (p.buildUtilise === "guide" && reels && reels[id]) return [{ k, id, perso: reels[id], sens: -1 }];
+    const b = p.buildUtilise ? null : guideUtile(p);
+    return b ? [{ k, id, perso: appliquerBuild(p, b), sens: 1 }] : [];
+  }));
+  if (!cas.length) return {};
+  const main = (k) => String(essais.mieux || "").split(",").filter((id) => res.equipes[k].membres.includes(id));
+  const series = [...[...new Set(cas.map((c) => c.k))].map((k) => ({ k })), ...cas];
+  const taches = [], de = [];
+  for (const [i, s] of series.entries()) for (let deb = 0; deb < NB_GUIDES; deb += PAS) {
+    taches.push({ type: "mode-rejouer", data: { tache: { k: s.k, equipe: res.equipes[s.k], deb, n: PAS, main: main(s.k), remplace: s.id ? { [s.id]: s.perso } : null } } });
+    de.push(i);
+  }
+  await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, DATA } })));
+  const l = await executerSur(pool, taches);
+  const bilan = series.map((_, i) => {
+    const c = l.filter((__, j) => de[j] === i).flat(), v = c.map((x) => (points ? x.points : x.victoire ? x.cycles : cyclesMax + 1)).sort((a, b) => a - b);
+    return { v: c.reduce((t, x) => t + x.victoire, 0) / c.length, m: v[Math.floor((v.length - 1) / 2)] };
+  });
+  const mieuxQue = (a, b) => b.v >= a.v + 0.1 || (b.v >= a.v - 0.02 && (points ? b.m >= a.m * 1.02 : b.m <= a.m - 1));
+  return Object.fromEntries(cas.map((c) => {
+    const la = bilan[series.findIndex((s) => !s.id && s.k === c.k)], autre = bilan[series.indexOf(c)];
+    const [avant, apres] = c.sens > 0 ? [la, autre] : [autre, la];
+    return [c.id, { k: c.k, mieux: mieuxQue(avant, apres), avant, apres }];
+  }));
 }
 
 /** Aperçu tiré d'une répartition déjà faite (combinerEquipesMode) : mêmes champs qu'apercuSansDoublon. */

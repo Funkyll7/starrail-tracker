@@ -79,7 +79,7 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
     const commun = { mode, saison, niv, difficulte: d, signal: t.stop.signal };
     const res = await simulerMode({
       ...(equipes ? { equipes } : {}), ...commun, profondeur, sansSets: true,
-      personnages: persos, DATA: { ...DATA, synergies }, inventaire: compte.inventaireCones(trouverCone),
+      personnages: persos, reels: persosPourCalcul(compte, "reliques"), DATA: { ...DATA, synergies }, inventaire: compte.inventaireCones(trouverCone),
       // Départs : les équipes du joueur (meilleures simulations, équipes jouées en jeu), puis les plus jouées.
       equipesRef: { compte: equipesDuCompte(compte, mode, saison.id), ...((prydwen && prydwen.equipes) || {}) }, forces: forcesMode(mode, prydwen),
     }, (p) => {
@@ -96,7 +96,7 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
     for (const id of autres) t.resultat.prevus[id] = { id: persos[id].buildUtilise, stats: persos[id].stats, sets: persos[id].sets, cone: persos[id].cone };
     if (autres.length && res.essais) {
       t.etape = "simulation finale";
-      const reel = await simulerMode({ ...commun, profondeur: "rapide", equipes: res.equipes.map((q) => q.membres), personnages: persosPourCalcul(compte, "reliques"), DATA: { ...DATA, synergies }, inventaire: compte.inventaireCones(trouverCone), equipesRef: {}, forces: forcesMode(mode, prydwen) }, () => {});
+      const reel = await simulerMode({ ...commun, sansGuides: true, profondeur: "rapide", equipes: res.equipes.map((q) => q.membres), personnages: persosPourCalcul(compte, "reliques"), DATA: { ...DATA, synergies }, inventaire: compte.inventaireCones(trouverCone), equipesRef: {}, forces: forcesMode(mode, prydwen) }, () => {});
       if (tache !== t) return null;
       t.resultat.actuel = reel.essais || null;
     }
