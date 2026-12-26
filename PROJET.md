@@ -2611,6 +2611,8 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Phaénon, contre de Calamité : robustesse 10 par frappe unique (AvatarSkillConfig 140809, 1er élément de `ShowStanceList` ; confirmé par Icy Veins et le wiki). `reels.mjs` rejoue aussi les records stellaires.
 - Records stellaires pas encore retrouvés : Chaos 1037 (11 cycles réels en tout ; sim 9 au nœud 1, nœud 2 Hysilens / Kafka / Achéron / Gallagher jamais gagné), Ombre 30224 nœud 3 (3 511 réel, 3 135 en auto). Relus sans écart : kit de Phaénon, Nikador et Donateur (PV partagés, Conquis, Puissance des déchus), statues du Chevalier. Le Donateur n'est pas ciblable, `AttackListener` des Conquis n'est jamais posé.
 - Phaénon, auto-combat : `STAT_AITargetKeepActionDelay` (boss de l'Ombre en Rupture, Anti-créateur et ses parties) interdit la Calamité (`phRetientCalamite`). Tous les drapeaux STAT_ lus par les IA des alliés sont maintenant pris en compte.
+- « À la main », Phaénon + Robin : Phaénon attend le Concerto prêt (`phAttendRobin`), lecture de la consigne du joueur du 2026-12-25 (la transformation met les alliés en Retrait).
+  Reste refusé par le garde-fou : Chaos 1037 stellaire (11 cycles réels ; nœud 2 jamais gagné, nœud 1 en 9 cycles à la main). Dans `reels.mjs`, les bornes affichées sont les 10e et 90e centiles, pas le min et le max.
 - Comparaison des fichiers de combat entre l'ancien extrait et la 4.8, terminée : les derniers écarts (Pionnier Allégresse, Dimanche E1, Rin, Sam, œil de l'aube) sont des libellés, des cadrages ou des fins de combat d'histoire, sans règle à changer. Chaos 1036, nœud supplémentaire : toujours 11 cycles (9-13) pour 7.
 
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)

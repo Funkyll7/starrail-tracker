@@ -6201,8 +6201,17 @@ function phFondation(s, a) {
 }
 /** Part de la VIT de base héritée par les tours supplémentaires : 60 % ; E1 : 66 % + 1,5 % par ennemi éliminé par l'équipe (84 % max). */
 const phRatio = (a) => (E(a, 1) ? Math.min(0.84, 0.66 + 0.015 * (a.phMorts || 0)) : PJ(a, "ult.vitesse", nv(a, 0.6, "Ultra")));
+/**
+ * Phaénon et Robin joués à la main tous les deux : la transformation met les alliés en Retrait, donc Robin ne pourrait plus lancer son ultime prêt.
+ * Le joueur (2026-12-25) laisse chacun jouer une fois, puis Robin ramène tout le monde en avant : Phaénon attend ce Concerto pour se transformer.
+ */
+export function phAttendRobin(s, a) {
+  const r = a.main && s.enc ? s.get("robin") : null;
+  return !!(r && r.main && r.alive && !r.parti && !s.g.conc && r.energy >= r.ecost);
+}
 function phUlt(s, a, free = false) {
   if (a.khaslana || !(free || a.flammes >= 12)) return;
+  if (!free && phAttendRobin(s, a)) return;
   if (s.enc && !a.odePorteMonde && cyVivante(s)) return; // Avatar_Cyrene_00 (ForbidAutoUltraBeforeCyreneUltra) : l'auto-combat attend le poème du Démiurge
   // Cérydra, trace « Vidi » (MAvatar_Cerydra_00_PointB2) : +1 charge au premier ultime du décoré, une fois par combat, si la limite n'est pas atteinte.
   // Cyrène, Ode au Porte-Monde : DGT CRIT +12 % par Flamme divine au-delà de 12 (72 % max).

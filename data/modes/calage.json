@@ -623,6 +623,11 @@
    "date": "2026-12-26",
    "mode": "ombre",
    "constat": "Phaénon auto sans Calamité sur un boss en Rupture (drapeau STAT_AITargetKeepActionDelay) : Ombre 30224 n3 3 135 (1 083-3 201, 72 % des combats gagnés) pour 3 511 réel ; 30223 n1 3 748 en auto, 3 811 à la main pour 3 816 ; à la main, 30224 n3 reste à 1 153 (41 %)."
+  },
+  {
+   "date": "2026-12-26",
+   "mode": "ombre",
+   "constat": "À la main, Phaénon attend le Concerto prêt de Robin : 30224 n3 1 177 → 2 974 (1 058-3 210, 58 % de victoires, 100 combats) pour 3 511 ; 30223 n1 3 811 pour 3 816, Arbitrage 1103 et 1202 6 pour 6, Chaos 1037 n1 9 cycles : inchangés."
   }
  ],
  "runsReelles": [

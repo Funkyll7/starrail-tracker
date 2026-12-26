@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { meilleuresEquipes, moitiesDe, simulerMoitie, journaliser, noteMoitie, seJoueALaMain } from "../assets/js/domain/sim/modes.js";
-import { siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phCalcinContre, phRetientCalamite, phBossRompu, robinAttend } from "../assets/js/domain/sim/battle.js";
+import { siDgt, dotPersoDe, passeEtat, explosionDe, armureGuerreDe, PRIO_ULT, ultSoinRetenu, Rencontre, reservePC, Battle, effetsBraises, remplirJauges, reverbApresAttaque, allieBloque, phCalcinContre, phRetientCalamite, phAttendRobin, phBossRompu, robinAttend } from "../assets/js/domain/sim/battle.js";
 import { equipePourSim } from "../assets/js/domain/sim/profils.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
@@ -494,6 +494,11 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   const s = (mode, broken, ia = "", rang = "LittleBoss") => ({ enc: { mode, vivants: () => [{ broken, d: { rang, ia } }] } });
   verif(phRetientCalamite(s("ombre", true)) && !phRetientCalamite(s("ombre", false)) && !phRetientCalamite(s("chaos", true)) && !phRetientCalamite(s("ombre", true, "", "Minion"))
     && phRetientCalamite(s("chaos", false, "Monster_W4_IronTombCore_00_AI.json")), "Phaénon auto : Calamité retenue sur un boss de l'Ombre en Rupture");
+}
+// À la main : Phaénon attend le Concerto prêt de Robin ; pas en auto, ni quand Robin n'a pas son énergie ou que le Concerto est lancé.
+{
+  const s = (energy, conc = 0) => ({ enc: {}, g: { conc }, get: () => ({ main: true, alive: true, energy, ecost: 160 }) });
+  verif(phAttendRobin(s(160), { main: true }) && !phAttendRobin(s(100), { main: true }) && !phAttendRobin(s(160, 1), { main: true }) && !phAttendRobin(s(160), {}), "Phaénon à la main : attend le Concerto prêt de Robin");
 }
 // Recherche d'équipes : une victoire sur deux ne vaut pas une victoire sûre (Chaos 1037 stellaire : équipe à 62 % retenue).
 {

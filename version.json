@@ -28,7 +28,8 @@
     "Soins reçus : les hausses et les baisses de soins (Sam, Anéantissement, Mydéimos, Blade…) s'additionnent au bonus de soins du soigneur au lieu de multiplier tout le soin. Contre Sam, les équipes survivent comme en jeu.",
     "Recherche d'équipes refaite : tous les nœuds sont cherchés ensemble, avec les synergies apprises d'avance, et tous les remplaçants et échanges autour de la meilleure répartition sont essayés. Sur 24 essais, la meilleure répartition connue est retrouvée 24 fois, en 30 s à 1 min 35 selon le mode sur 4 cœurs, 100 combats compris.",
     "Phaénon : chacune des 4 frappes uniques du contre de Calamité retire 10 de robustesse, comme en jeu, au lieu de 5. Avec Phaénon et Robin joués à la main, ton record de l'Ombre 3022 (difficulté 3, nœud 1) est retrouvé : 3 811 points pour 3 816.",
-    "Phaénon en auto-combat ne lance plus Calamité quand un boss de l'Ombre apocalyptique est en Rupture : c'est une règle de l'auto-combat du jeu que le simulateur ignorait. Ton nœud 3 de l'Ombre 3022 stellaire passe de 1 998 à 3 135 points (3 511 en vrai). La Poubelle vénérable et le Pandarooporter sont visés en premier, comme en jeu."
+    "Phaénon en auto-combat ne lance plus Calamité quand un boss de l'Ombre apocalyptique est en Rupture : c'est une règle de l'auto-combat du jeu que le simulateur ignorait. Ton nœud 3 de l'Ombre 3022 stellaire passe de 1 998 à 3 135 points (3 511 en vrai). La Poubelle vénérable et le Pandarooporter sont visés en premier, comme en jeu.",
+    "Phaénon et Robin joués à la main : Phaénon attend maintenant le Concerto de Robin quand il est prêt, au lieu de se transformer avant et de lui faire perdre son ultime. Ton nœud 3 de l'Ombre 3022 stellaire passe de 1 177 à 2 974 points dans ce mode (3 511 en vrai)."
   ],
   "historique": [
     {
@@ -61,7 +62,8 @@
         "Soins reçus : les hausses et les baisses de soins (Sam, Anéantissement, Mydéimos, Blade…) s'additionnent au bonus de soins du soigneur au lieu de multiplier tout le soin. Contre Sam, les équipes survivent comme en jeu.",
         "Recherche d'équipes refaite : tous les nœuds sont cherchés ensemble, avec les synergies apprises d'avance, et tous les remplaçants et échanges autour de la meilleure répartition sont essayés. Sur 24 essais, la meilleure répartition connue est retrouvée 24 fois, en 30 s à 1 min 35 selon le mode sur 4 cœurs, 100 combats compris.",
         "Phaénon : chacune des 4 frappes uniques du contre de Calamité retire 10 de robustesse, comme en jeu, au lieu de 5. Avec Phaénon et Robin joués à la main, ton record de l'Ombre 3022 (difficulté 3, nœud 1) est retrouvé : 3 811 points pour 3 816.",
-        "Phaénon en auto-combat ne lance plus Calamité quand un boss de l'Ombre apocalyptique est en Rupture : c'est une règle de l'auto-combat du jeu que le simulateur ignorait. Ton nœud 3 de l'Ombre 3022 stellaire passe de 1 998 à 3 135 points (3 511 en vrai). La Poubelle vénérable et le Pandarooporter sont visés en premier, comme en jeu."
+        "Phaénon en auto-combat ne lance plus Calamité quand un boss de l'Ombre apocalyptique est en Rupture : c'est une règle de l'auto-combat du jeu que le simulateur ignorait. Ton nœud 3 de l'Ombre 3022 stellaire passe de 1 998 à 3 135 points (3 511 en vrai). La Poubelle vénérable et le Pandarooporter sont visés en premier, comme en jeu.",
+        "Phaénon et Robin joués à la main : Phaénon attend maintenant le Concerto de Robin quand il est prêt, au lieu de se transformer avant et de lui faire perdre son ultime. Ton nœud 3 de l'Ombre 3022 stellaire passe de 1 177 à 2 974 points dans ce mode (3 511 en vrai)."
       ]
     },
     {
