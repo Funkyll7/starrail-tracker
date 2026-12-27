@@ -18,6 +18,18 @@ const idGroupe = (gameId) => (Number(gameId) >= 8000 && Number(gameId) % 2 === 0
 const ELEM_JEU = { Fire: "fire", Ice: "ice", Imaginary: "imag", Physical: "phys", Quantum: "quantum", Thunder: "lightning", Wind: "wind" };
 const VOIE_JEU = { Warrior: "Destruction", Rogue: "Chasse", Mage: "Érudition", Shaman: "Harmonie", Warlock: "Nihilité", Knight: "Préservation", Priest: "Abondance", Memory: "Souvenir", Elation: "Allégresse" };
 
+const KIT_GROUPE = new Map(GROUPES.flatMap((g) => g.map((i) => [kitPour({ gameId: i }), g[0]])));
+/**
+ * Personnage du jeu derrière une fiche : toutes les Voies du Pionnier sont le même (8001), les deux March 7th aussi (1001).
+ * ExcelOutput/MultiplePathAvatarConfig.json, BaseAvatarID : une seule Voie est active à la fois, donc une seule par étage, tous nœuds compris.
+ */
+export const personneDe = (p) => {
+  const g = p && p.gameId ? GROUPES.find((x) => x.includes(idGroupe(p.gameId))) : null, k = p && !p.gameId ? KIT_GROUPE.get(p.kit || kitPour(p)) : null;
+  return g ? String(g[0]) : k ? String(k) : String(p && p.id);
+};
+/** Ces membres sont-ils tous des personnages différents en jeu ? */
+export const tousDifferents = (ids, personnages) => new Set(ids.map((id) => personneDe(personnages[id] || { id }))).size === ids.length;
+
 let persosJeu = null;
 /** Tous les persos du jeu (data/reference/persos.json), Pionnier une fois par Voie. */
 export function chargerPersosJeu() {

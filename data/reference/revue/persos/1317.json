@@ -68,7 +68,7 @@
       "groupe": "Compétences",
       "titre": "Ultime — Nindô suprême de l'Amour profond",
       "jeu": "Énergie 140. Entre dans la forme du sceau, joue un tour supplémentaire, obtient 3 points d'encre, efficacité de Rupture +50 %, effet de Rupture +30 %. En forme du sceau : ATQ normale renforcée (1 encre par utilisation) ; compétence et ultime impossibles ; la forme se termine quand les encres sont épuisées. Rend 5 d'énergie.",
-      "sim": "battle.js KITS.rappa.rappaUlt : sceau = vrai, encre = PJ(ult.cumuls, 3), effet de Rupture + PJ(ult.valeur2, 30 %), efficacité de Rupture + PJ(ult.valeur, 50 %) (dans le calcul de hit, une seule fois), a.av = 0 (tour supplémentaire) ; énergie remise à PJ(ult.energie, 5).",
+      "sim": "battle.js KITS.rappa.rappaUlt : sceau = vrai, encre = PJ(ult.cumuls, 3), effet de Rupture + PJ(ult.valeur2, 30 %), efficacité de Rupture + PJ(ult.valeur, 50 %) (dans le calcul de hit, une seule fois), tour supplémentaire inséré (TurnInsertAction, tourSup) : son tour prévu reste à sa place ; énergie remise à PJ(ult.energie, 5).",
       "statut": "exact",
       "note": "Corrigé le 2026-12-15 : l'efficacité de Rupture +50 % était comptée deux fois (une fois par la forme du sceau, une fois par l'option brk_bonus de chaque frappe) : +100 % en pratique.",
       "source": "persos.json ; AvatarSkillConfig 131703 (SPBase 5)",

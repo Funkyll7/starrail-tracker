@@ -185,7 +185,7 @@ ok2("cônes reconnus par leur nom FR ou EN", () => {
   assert.equal(trouverCone("Lumières nocturnes").auto, true); // tous les cônes du jeu sont au catalogue (générés)
 });
 
-const { guideUtile, statsSansSets, appliquerBuild, persosAvecBuilds, copierBuild, listeBuilds, buildGuide, guideDe } = await import("../assets/js/domain/sim/builds.js");
+const { guideSiNonLu, guideUtile, statsSansSets, appliquerBuild, persosAvecBuilds, copierBuild, listeBuilds, buildGuide, guideDe } = await import("../assets/js/domain/sim/builds.js");
 ok2("builds : sans bonus de sets, build perso appliqué, source « reliques » = compte tel quel", () => {
   const ph = P.phainon; // Capitaine des mers déchaînées 4p (2p DGT CRIT +16) + Arène rutilante (CRIT +8)
   const sans = statsSansSets(ph);
@@ -444,6 +444,30 @@ ok("« Guide si meilleur » : le guide ne remplace que l'équipement nettement m
   assert.equal(l.a.buildUtilise, "guide"); assert.equal(l.b, bon);
   assert.equal(guideUtile({ id: "inconnu", nom: "Sans guide", stats: { hp: 1 } }), null);
 });
+ok2("Pionniers : chaque Voie jamais lue joue avec le guide du jeu, cône accessible", () => {
+  for (let i = 8001; i <= 8010; i++) {
+    const p = { id: `p${i}`, gameId: i, nom: "Pionnier", stats: {}, sets: [], cone: null, nonLu: true, eidolon: null, niveau: 80 }, b = guideUtile(p), q = guideSiNonLu(p);
+    assert.ok(b && b.stats.hp > 2500 && b.stats.atk > 1000 && b.stats.spd >= 134, String(i));
+    assert.ok(!/^23/.test(b.cone.idJeu)); assert.equal(q.stats.hp, b.stats.hp); assert.equal(q.sets.length, 2);
+    for (const [k, v] of Object.entries(b.guide.cibles)) assert.ok(b.stats[k] >= v, `${i} ${k}`);
+  }
+  const lu = { id: "x", gameId: 8008, stats: { hp: 3000, atk: 1500, spd: 150 } }; assert.equal(guideSiNonLu(lu), lu);
+});
+const { personneDe, tousDifferents } = await import("../assets/js/domain/groupes.js");
+const { vivier } = await import("../assets/js/domain/sim/recherche.js"), { explorer } = await import("../assets/js/domain/sim/exploration.js");
+{
+  assert.equal(personneDe({ id: "rmc", gameId: 8008 }), personneDe({ id: "mcharmo", gameId: 8005 })); assert.equal(personneDe({ id: "rmc", kit: "rmc" }), "8001");
+  assert.equal(personneDe({ gameId: 1001 }), personneDe({ gameId: 1224 })); assert.notEqual(personneDe({ gameId: 1413 }), personneDe({ gameId: 1001 }));
+  const st = { hp: 3000, atk: 2000, spd: 120 }, P = { rmc: { id: "rmc", kit: "rmc", gameId: 8008, stats: st }, mcharmo: { id: "mcharmo", kit: "mcharmo", gameId: 8005, stats: st, buildUtilise: "guide" }, kafka: { id: "kafka", kit: "kafka", gameId: 1005, stats: st } };
+  assert.deepEqual(vivier(P), ["kafka", "rmc"]); assert.equal(vivier(P, [], { voies: true }).length, 3); assert.ok(!tousDifferents(["rmc", "mcharmo"], P));
+  // Les deux Voies sont les meilleurs personnages : jamais ensemble, ni dans une équipe, ni dans deux équipes de l'étage.
+  const ids = ["A1", "A2", ..."bcdefghijkl"], jouees = [];
+  const r = await explorer({ ids, nb: 2, departs: [[["A1", "A2", "b", "c"]], []], mode: "chaos", essais: 300, personne: (x) => x[0], score: () => 0,
+    jouer: async (l) => l.map((t) => { jouees.push(t.membres); const f = t.membres.reduce((s, x) => s + (x[0] === "A" ? 5 : 1), 0); return { choix: null, limite: 1000, l: Array.from({ length: t.n }, () => ({ v: true, p: 0, c: 1, ko: 0, av: 900 - 20 * f, pr: 1 })) }; }) });
+  assert.ok(jouees.length > 50 && jouees.every((m) => !(m.includes("A1") && m.includes("A2")))); assert.ok(r.meilleures.length);
+  for (const x of r.meilleures) assert.equal(new Set(x.equipes.flatMap((e) => e.membres.map((y) => y[0]))).size, 8);
+  ok2("une seule Voie du Pionnier et une seule March 7th par étage", () => {});
+}
 ok2("guide officiel (HoYoLAB) : palier Avancé, avec ou sans id du jeu", () => {
   for (const p of [{ id: "phainon", gameId: 1408 }, { id: "phainon", kit: "phainon", nom: "Phaénon" }]) {
     const g = guideDe(p);
@@ -454,8 +478,8 @@ ok2("guide du jeu : seules les pièces hors du guide changent, les sous-stats re
   const p = { id: "rmc", kit: "rmc", gameId: 8008, element: "ice", nom: "Pionnier", sets: [{ nom: "Prisonnier enchaîné", n: 2 }], base: { hp: 1000, atk: 1000, def: 500, spd: 105 },
     stats: { hp: 3000, atk: 2000, def: 900, spd: 130, cr: 5, cd: 50, ehr: 60, err: 0, dmg: 0 }, reliques: [{ slot: 3, main: { k: "cd", v: 64.8 } }, { slot: 4, main: { k: "spd", v: 25 } }, { slot: 6, main: { k: "hp_pct", v: 43.2 } }] };
   const b = guideUtile(p);
-  assert.ok(b.guide.jeu); assert.equal(b.stats.ehr, 60); assert.equal(b.reliques[0].main.k, "cd"); assert.equal(b.reliques[2].main.k, "err"); assert.ok(b.stats.err >= 19.4); assert.ok(b.stats.hp < 3000);
-  assert.equal(guideUtile({ ...p, sets: b.sets, reliques: b.reliques }), null);
+  assert.ok(b.guide.jeu); assert.equal(b.stats.ehr, 60); assert.equal(b.reliques[0].main.k, "cd"); assert.equal(b.reliques[2].main.k, "err"); assert.ok(b.stats.err >= 19.4); assert.equal(b.stats.cd, 180); // objectif chiffré du guide
+  assert.equal(guideUtile({ ...p, stats: b.stats, sets: b.sets, reliques: b.reliques }), null);
 });
 
 const { meilleureFacon } = await import("../assets/js/domain/sim/modes.js");

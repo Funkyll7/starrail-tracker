@@ -6,6 +6,7 @@ import { simulerMode } from "../domain/calcul.js";
 import { trouverCone } from "../domain/sim/catalogue-cones.js";
 import { cleNiveau, perfDeResultat, meilleureQue, repartitionsDuCompte } from "../domain/performances.js";
 import { persosPourCalcul, lireScenario } from "./scenario.js";
+import { guideSiNonLu } from "../domain/sim/builds.js";
 import { empreinte } from "../core/langue.js";
 import { APP_VERSION } from "../config.js";
 import { equipesDuCompte, forcesMode, niveauAideAha } from "./simmode.js";
@@ -75,7 +76,10 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
     const [DATA, prydwen, synergies] = await Promise.all([donneesCombat(compte), lire("data/reference/prydwen.json").catch(() => null), lire("data/modes/synergies.json").catch(() => null)]);
     if (tache !== t) return null;
     const { calage } = DATA;
-    const persos = persosPourCalcul(compte), prevus = (ids) => ids.filter((id) => persos[id] && persos[id].buildUtilise);
+    const persos = persosPourCalcul(compte);
+    // Équipe choisie à la main : un personnage jamais lu en jeu (autre Voie du Pionnier) joue avec son guide, il n'a aucune statistique.
+    for (const id of (equipes || []).flat()) if (persos[id]) persos[id] = guideSiNonLu(persos[id]);
+    const prevus = (ids) => ids.filter((id) => persos[id] && persos[id].buildUtilise);
     const commun = { mode, saison, niv, difficulte: d, signal: t.stop.signal };
     const res = await simulerMode({
       ...(equipes ? { equipes } : {}), ...commun, profondeur, sansSets: true,
@@ -95,7 +99,7 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
     // Personnages joués avec un autre build que le leur (guide, build choisi) : ce qu'il faut viser, et le même combat avec l'équipement actuel.
     const membres = (res.equipes || []).flatMap((q) => q.membres || []), autres = prevus(membres);
     for (const id of autres) t.resultat.prevus[id] = { id: persos[id].buildUtilise, stats: persos[id].stats, sets: persos[id].sets, cone: persos[id].cone };
-    if (autres.length && res.essais) {
+    if (autres.length && res.essais && autres.every((id) => (compte.personnages[id].stats || {}).hp)) {
       t.etape = "simulation finale";
       const reel = await simulerMode({ ...commun, sansGuides: true, profondeur: "rapide", equipes: res.equipes.map((q) => q.membres), personnages: persosPourCalcul(compte, "reliques"), DATA: { ...DATA, synergies }, inventaire: compte.inventaireCones(trouverCone), equipesRef: {}, forces: forcesMode(mode, prydwen) }, () => {});
       if (tache !== t) return null;

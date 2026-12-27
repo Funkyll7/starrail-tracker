@@ -2423,5 +2423,8 @@
  "ou": "or",
  "1 pièce": "1 piece",
  "Guide officiel (HoYoLAB), palier Avancé": "Official guide (HoYoLAB), Advanced tier",
- "Guide (Guide officiel (HoYoLAB), palier Avancé)": "Guide (official, HoYoLAB, Advanced tier)"
+ "Guide (Guide officiel (HoYoLAB), palier Avancé)": "Guide (official, HoYoLAB, Advanced tier)",
+ "Pas encore lu en jeu : HoYoLAB ne donne que la Voie active. Change de Voie en jeu, puis réimporte. En attendant, « Guide si meilleur » dans les réglages de la recherche l'équipe selon le guide du jeu.": "Not read yet: HoYoLAB only gives the active Path. Switch Path in game, then import again. Meanwhile, \"Guide if better\" in the search settings equips them with the in-game guide.",
+ "Les personnages mal équipés, et les Voies du Pionnier jamais importées, sont joués avec le build de leur guide. Le résultat te dit quoi viser.": "Under-equipped characters, and Trailblazer Paths never imported, are played with their guide's build. The result tells you what to aim for.",
+ "Tes personnages sont joués avec leurs reliques, et le meilleur cône de ton compte. Une Voie du Pionnier jamais importée n'est pas essayée : choisis « Guide si meilleur ».": "Your characters use their own Relics and the best Light Cone in your account. A Trailblazer Path never imported is not tried: choose \"Guide if better\"."
 }

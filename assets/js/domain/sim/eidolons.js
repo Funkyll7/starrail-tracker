@@ -28,7 +28,9 @@ function auNiveau(u, v, type) {
   const liste = NIVEAUX_COMP[String(u.idJeu)] || [];
   if (!liste.length) return null;
   let best = null;
-  for (const sk of liste) {
+  // Version renforcée (ids 11pppss) et version d'origine ont chacune leurs compétences : celles de la version jouée d'abord.
+  const deLa = (sk) => (String(sk.id).length === 7) === (u.renforce !== false);
+  for (const sk of liste.some((x) => String(x.id).length === 7 && !/^Memo/.test(x.type)) ? [...liste.filter(deLa), ...liste.filter((x) => !deLa(x))] : liste) {
     if (type && sk.type !== type) continue;
     const iMax = Math.min(NIVEAU_MAX_COMP[sk.type] || 10, sk.p.length) - 1;
     const base = sk.p[iMax] || [];

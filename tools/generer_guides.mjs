@@ -12,11 +12,15 @@
  *              (les sous-stats comblent l'écart, comme le guide le suppose).
  * Guides officiels de HoYoLAB (data/reference/guides-hoyolab.json, tools/recolter_guides_hoyolab.py), clé : id du jeu : ils passent avant
  * ceux d'Icy Veins, avec les objectifs du palier « Avancé » (demande du joueur, 2026-12-26). Icy Veins ne sert plus qu'aux absents.
+ * Pionniers (8001-8010) : absents de HoYoLAB. Pièces du guide du jeu (guides-jeu.js, à générer avant), objectifs de guides-objectifs.json, et
+ * premier cône conseillé par le jeu que tout le monde peut avoir (4 étoiles, ou boutique d'Herta : ids 24…), superposition 1.
+ * Ces panneaux (PANNEAUX_JEU) ne servent qu'à une Voie dont on n'a aucune statistique.
  * builds.js retire ensuite les bonus de sets pour essayer les autres sets sur cette base.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { TRACES_JEU } from "../assets/js/domain/sim/traces-jeu.js";
+import { GUIDES_JEU } from "../assets/js/domain/sim/guides-jeu.js";
 import { CAVERNES, PLANAIRES, trouverCaverne, trouverPlanaire, statsConfig, configVersSets, TYPES_2P } from "../assets/js/domain/sim/sets.js";
 
 const R = new URL("../", import.meta.url);
@@ -90,9 +94,13 @@ for (const [id, p] of Object.entries(compte)) {
   const l = PERSOS.filter((x) => (p.gameId ? String(x.id) === String(p.gameId) : norm(x.nom) === norm(p.nom) || norm(x.nomEn) === norm(p.nom)));
   if (l.length === 1 && HOYOLAB.persos[l[0].id]) alias[id] = String(l[0].id);
 }
+const pionniers = Object.fromEntries(Object.entries(GUIDES_JEU).filter(([id]) => Number(id) > 8000).map(([id, g]) => {
+  const c = g.cones.map((n) => CONES.find((x) => Number(x.id) === n)).find((x) => x.rarete === 4 || /^24/.test(x.id));
+  return [id, { nom: `Pionnier ${id}`, reliques: [g.s4[0]], ornements: [g.s2[0]], cones: [Number(c.id)], mains: g.mains, subs: g.subs, cibles: { [PALIER]: g.cibles } }];
+}));
 const icy = Object.entries(guides.persos).filter(([id]) => { const n = String(persoJeu(id).id); if (HOYOLAB.persos[n]) alias[id] = n; return !HOYOLAB.persos[n]; });
-for (const [id, g] of [...icy, ...Object.entries(HOYOLAB.persos)]) {
-  const officiel = HOYOLAB.persos[id] === g;
+for (const [id, g] of [...icy, ...Object.entries(HOYOLAB.persos), ...Object.entries(pionniers)]) {
+  const officiel = HOYOLAB.persos[id] === g || pionniers[id] === g;
   const pj = officiel ? PERSOS.find((x) => String(x.id) === id) : persoJeu(id);
   const elem = ELEM[pj.element];
   const cj = officiel ? CONES.find((x) => Number(x.id) === g.cones[0]) : coneJeu(g.cone[0]);
@@ -162,6 +170,9 @@ for (const [id, g] of [...icy, ...Object.entries(HOYOLAB.persos)]) {
   journal.push(`${(officiel ? g.nom : id).padEnd(24)} ATQ ${stats.atk} PV ${stats.hp} VIT ${stats.spd} CRIT ${stats.cr}/${stats.cd}${g.aVerifier ? "  (à vérifier)" : ""}`);
 }
 
+const panneaux = {}; // seul ce que guides-jeu.js ne donne pas
+for (const id of Object.keys(pionniers)) { const { stats, base, cone } = sortie[id]; panneaux[id] = { stats, base, cone }; delete sortie[id]; }
+
 const tete = `/**
  * guides.js — build recommandé par les guides, par perso. FICHIER GÉNÉRÉ par
  * tools/generer_guides.mjs depuis data/reference/guides-hoyolab.json et guides.json : ne pas modifier à la main.
@@ -171,7 +182,7 @@ const tete = `/**
  *          l'annoncent) ; builds.js en retire les bonus de sets pour essayer les autres.
  */
 `;
-writeFileSync(new URL("assets/js/domain/sim/guides.js", R), `${tete}export const GUIDES = ${JSON.stringify(sortie, null, 1)};\n/** Clé du site → clé de GUIDES (id du jeu). */\nexport const GUIDES_ALIAS = ${JSON.stringify(alias)};\n`);
+writeFileSync(new URL("assets/js/domain/sim/guides.js", R), `${tete}export const GUIDES = ${JSON.stringify(sortie, null, 1)};\n/** Clé du site → clé de GUIDES (id du jeu). */\nexport const GUIDES_ALIAS = ${JSON.stringify(alias)};\n/** Pionniers : panneau complet du guide du jeu, pour une Voie jamais lue. */\nexport const PANNEAUX_JEU = ${JSON.stringify(panneaux)};\n`);
 console.log(journal.join("\n"));
 console.log(`${Object.keys(sortie).length} guides écrits.`);
 }

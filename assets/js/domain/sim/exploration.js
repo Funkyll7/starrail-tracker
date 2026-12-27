@@ -113,6 +113,7 @@ export class Modele {
 
 /**
  * @param o.ids      persos disponibles
+ * @param o.personne id → personnage du jeu (deux Voies du Pionnier : le même) ; sans lui, tous différents
  * @param o.nb       nombre de nœuds
  * @param o.departs  par nœud, équipes de départ [[id × 4]…] (dans l'ordre de priorité)
  * @param o.jouer    async (taches [{ k, membres, deb, n, choix, coupe }]) → [{ choix, limite, l: [{ v, p, c, ko, av, pr, coupe }] }]
@@ -123,6 +124,9 @@ export async function explorer(o) {
   const { ids, nb, departs, jouer, mode, essais = 1500, lot = 48, fin = Infinity, graine = 1, surMieux = () => {} } = o;
   const N = ids.length;
   const rang = new Map(ids.map((x, i) => [x, i]));
+  // Voies d'un même personnage (Pionnier, March 7th) : `qui[i]` est le premier de son groupe. Jamais deux ensemble dans l'étage.
+  const nomDe = ids.map((x) => (o.personne ? o.personne(x) : x)), qui = nomDe.map((x) => nomDe.indexOf(x));
+  const possible = (m) => { for (let i = 1; i < 4; i++) for (let j = 0; j < i; j++) if (qui[m[i]] === qui[m[j]]) return false; return true; };
   const hasard = alea(graine * 7919 + 17);
   const vus = Array.from({ length: nb }, () => new Map()); // clé → équipe jouée
   const modeles = Array.from({ length: nb }, () => new Modele(N));
@@ -135,6 +139,7 @@ export async function explorer(o) {
   const cleDe = (m) => { const t = m.slice().sort((a, b) => a - b); return ((t[0] * N + t[1]) * N + t[2]) * N + t[3]; };
   // Une équipe arrêtée par une limite devenue trop sévère depuis est à rejouer : elle compte comme jamais vue.
   const pasVue = (k, m) => {
+    if (!possible(m)) return false; // jamais à jouer
     const e = vus[k].get(cleDe(m));
     return !e || (e.l.every((x) => x.coupe) && (mode === "fiction" ? e.borne > coupe[k] * 1.15 : e.borne * 1.15 < coupe[k]));
   };
@@ -165,7 +170,7 @@ export async function explorer(o) {
     const listes = vus.map((_, k) => ordre(k).filter(finie));
     for (let k = 0; k < nb; k++) {
       const refs = [listes[k][0]];
-      for (const l of listes) refs.push(l[0] && listes[k].find((e) => !e.m.some((x) => l[0].m.includes(x))));
+      for (const l of listes) refs.push(l[0] && listes[k].find((e) => !e.m.some((x) => l[0].m.some((y) => qui[x] === qui[y]))));
       if (refs.some((e) => !e)) coupe[k] = Infinity;
       else coupe[k] = mode === "fiction" ? Math.min(...refs.map((e) => e.moy)) * 40 : Math.max(...refs.map(duree)) * 1.3 + 120; // Fiction : score visé, voir evaluerEquipe
     }
@@ -223,6 +228,7 @@ export async function explorer(o) {
 
   /** Valeur attendue d'une équipe : ses combats, tirés vers la prédiction tant qu'il y en a peu ; sans combat, la prédiction seule. */
   const attendu = (k, m, bruit = 0) => {
+    if (!possible(m)) return -1e6;
     const c = cleDe(m), e = vus[k].get(c), M = modeles[k], p = M.predire(m);
     if (e) return (e.n * e.moy + 0.6 * p) / (e.n + 0.6);
     return Math.min(p, plafond[k]) - 0.4 * M.ecart + (bruit ? bruit * M.ecart * (alea(c * 31 + k * 7 + sel)() * 2 - 1) : 0);
@@ -241,10 +247,10 @@ export async function explorer(o) {
     const rangs = Array.from({ length: nb }, (_, k) => [hasard(), k]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
     for (const k of rangs) { // départ : une bonne équipe connue par nœud, sans doublon
       const l = tetes[k], d = Math.floor(hasard() * Math.min(12, l.length));
-      const e = l.slice(d).concat(l.slice(0, d)).find((x) => !x.m.some((i) => pris[i]));
+      const e = l.slice(d).concat(l.slice(0, d)).find((x) => !x.m.some((i) => pris[qui[i]]));
       if (e) eq[k] = e.m.slice();
-      else while (eq[k].length < 4) { const x = Math.floor(hasard() * N); if (!pris[x] && !eq[k].includes(x)) eq[k].push(x); }
-      for (const x of eq[k]) pris[x] = 1;
+      else while (eq[k].length < 4) { const x = Math.floor(hasard() * N); if (!pris[qui[x]] && !eq[k].some((y) => qui[y] === qui[x])) eq[k].push(x); }
+      for (const x of eq[k]) pris[qui[x]] = 1;
     }
     const v = eq.map((m, k) => juger(k, m));
     let cour = v.reduce((a, b) => a + b, 0), best = cour, meilleure = eq.map((m) => m.slice());
@@ -261,11 +267,11 @@ export async function explorer(o) {
         if (d >= 0 || hasard() < Math.exp(d / temp)) { eq[k] = m1; eq[j] = m2; v[k] = n1; v[j] = n2; cour += d; }
       } else {
         const x = Math.floor(hasard() * N);
-        if (pris[x]) continue;
         const m = eq[k].slice(), sort = m[a];
+        if (x === sort || (pris[qui[x]] && qui[x] !== qui[sort])) continue;
         m[a] = x;
         const nv = juger(k, m), d = nv - v[k];
-        if (d >= 0 || hasard() < Math.exp(d / temp)) { eq[k] = m; v[k] = nv; pris[sort] = 0; pris[x] = 1; cour += d; }
+        if (d >= 0 || hasard() < Math.exp(d / temp)) { eq[k] = m; v[k] = nv; pris[qui[sort]] = 0; pris[qui[x]] = 1; cour += d; }
       }
       if (cour > best + 1e-9) { best = cour; meilleure = eq.map((m) => m.slice()); }
     }
@@ -284,7 +290,7 @@ export async function explorer(o) {
       for (const e of vus[k].values()) if (e.n >= nMin && (optimiste || PAR_NOEUD > 1e5 || !e.l.every((x) => x.coupe))) g.push({ e, v: (e.partiel && !optimiste ? -20 : 0) + e.moy + (optimiste ? (0.7 * ecart) / Math.sqrt(e.n) : 0) });
       g.sort((x, y) => y.v - x.v);
       if (g.length > PAR_NOEUD) g.length = PAR_NOEUD;
-      for (const x of g) { x.b = new Int32Array(mots); for (const i of x.e.m) x.b[(i / 31) | 0] |= 1 << (i % 31); }
+      for (const x of g) { x.b = new Int32Array(mots); for (const y of x.e.m) { const i = qui[y]; x.b[(i / 31) | 0] |= 1 << (i % 31); } }
       return g;
     });
     if (L.some((g) => !g.length)) return PAR_NOEUD < 1e6 && nMin <= 1 ? combiner(combien, 1, optimiste, 1e6, 1) : [];
@@ -318,8 +324,8 @@ export async function explorer(o) {
    * un perso libre. Changer un seul nœud à la fois ne trouve jamais ces répartitions. Rend les plus prometteuses : [{ v, l: [{ k, m }] }].
    */
   const chaines = (eq, bruit = 0, large = false) => {
-    const pris = new Set(eq.flatMap((e) => e.m)), libres = [];
-    for (let x = 0; x < N; x++) if (!pris.has(x)) libres.push(x);
+    const pris = new Set(eq.flatMap((e) => e.m.map((x) => qui[x]))), libres = [];
+    for (let x = 0; x < N; x++) if (!pris.has(qui[x])) libres.push(x);
     const val = eq.map((e) => attendu(e.k, e.m)), sorties = [];
     for (const de of eq) for (let i = 0; i < 4; i++) {
       const parts = []; // meilleures reprises de la place laissée, avec un perso libre
@@ -349,7 +355,7 @@ export async function explorer(o) {
   const plus = Math.max(0, ...departs.map((l) => l.length));
   for (let i = 0; i < plus; i++) for (let k = 0; k < nb; k++) {
     const d = departs[k][i];
-    if (!d || new Set(d).size !== 4 || d.some((x) => !rang.has(x))) continue;
+    if (!d || new Set(d).size !== 4 || d.some((x) => !rang.has(x)) || !possible(d.map((x) => rang.get(x)))) continue;
     const m = d.map((x) => rang.get(x)), c = `${k}:${cleDe(m)}`;
     if (!deja.has(c)) { deja.add(c); dep.push({ k, m }); }
   }
@@ -397,11 +403,11 @@ export async function explorer(o) {
     // Variantes (un ou deux persos changés) des meilleures répartitions, avec les seuls persos que leurs autres nœuds n'utilisent pas.
     for (let g = 0; nb > 1 && tops.length && g < 200 && taches.length < lot * 0.78; g++) {
       const { eq } = tops[Math.floor(hasard() ** 2 * tops.length)], k = Math.floor(hasard() * nb);
-      const pris = new Set(eq.flatMap((e) => (e.k === k ? [] : e.m)));
+      const pris = new Set(eq.flatMap((e) => (e.k === k ? [] : e.m.map((x) => qui[x]))));
       let mieux = null, mv = -Infinity;
       for (let i = 0; i < 40; i++) {
         const m = eq[k].m.slice();
-        for (let q = hasard() < 0.5 ? 1 : 2; q > 0; q--) { const x = Math.floor(hasard() * N); if (!pris.has(x) && !m.includes(x)) m[Math.floor(hasard() * 4)] = x; }
+        for (let q = hasard() < 0.5 ? 1 : 2; q > 0; q--) { const x = Math.floor(hasard() * N); if (!pris.has(qui[x]) && !m.includes(x)) m[Math.floor(hasard() * 4)] = x; }
         if (!pasVue(k, m) || dans.has(`${k}:${cleDe(m)}`)) continue;
         const v = attendu(k, m, 1);
         if (v > mv) { mv = v; mieux = m; }
@@ -465,10 +471,10 @@ export async function explorer(o) {
     avant = cle;
     const taches = [];
     for (const e of tete.eq) {
-      const pris = new Set(tete.eq.flatMap((x) => x.m)), l = [];
+      const pris = new Set(tete.eq.flatMap((x) => x.m.map((y) => qui[y]))), l = [];
       const borne = mode === "fiction" ? e.moy * 40 : (e.l.reduce((s, x) => s + x.av, 0) / e.n) * 1.2 + 50; // un remplaçant qui ne peut plus battre le titulaire s'arrête
       for (let i = 0; i < 4; i++) for (let x = 0; x < N; x++) {
-        if (pris.has(x)) continue;
+        if (x === e.m[i] || (pris.has(qui[x]) && qui[x] !== qui[e.m[i]])) continue; // une autre Voie du même personnage peut prendre sa place
         const m = e.m.slice();
         m[i] = x;
         if (pasVue(e.k, m)) l.push({ k: e.k, m, v: attendu(e.k, m), borne });

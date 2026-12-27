@@ -15,6 +15,7 @@ import { moitiesDe, objectifsDe, objectifsEtage } from "../domain/sim/modes.js";
 import { guideDe, guideUtile, ecartsGuide } from "../domain/sim/builds.js";
 import { coneParIdJeu, coneParId } from "../domain/sim/catalogue-cones.js";
 import { niveauSim } from "../domain/sim/profils.js";
+import { personneDe } from "../domain/groupes.js";
 import { importer, lier } from "./liaison.js";
 
 const NOMS = { chaos: "Salle de l'oubli", fiction: "Fiction pure", ombre: "Fantômes de l'apocalypse", arbitrage: "Arbitrage d'anomalie" };
@@ -469,7 +470,7 @@ function mainOuAuto(k, id, ecran = "fic") {
 }
 const VISE = { hp: "PV", atk: "ATQ", def: "DÉF", spd: "VIT", cr: "Taux CRIT", cd: "DGT CRIT", dmg: "Bonus DGT", brk: "Rupture", ehr: "Chances d'app.", res: "RÉS effets", err: "Régén. énergie", heal: "Soins", elation: "Allégresse" };
 const PIECES = { corps: "Corps", pieds: "Pieds", sphere: "Sphère", corde: "Corde" };
-const sourceGuide = (g) => (!g ? "" : g.jeu ? `<p>${t("Pièces recommandées par le jeu.")}${g.source.url ? ` ${t("Objectifs chiffrés :")} <a href="${esc(g.source.url)}" target="_blank" rel="noopener">Icy Veins</a>.` : ""}</p>` : `<p><a href="${esc(g.source.url)}" target="_blank" rel="noopener">${te(g.source.nom)}</a>, ${t("statistiques hors combat.")}</p>`);
+const sourceGuide = (g) => (!g ? "" : g.jeu ? `<p>${t("Pièces recommandées par le jeu.")}${g.source.url ? ` ${t("Objectifs chiffrés :")} <a href="${esc(g.source.url)}" target="_blank" rel="noopener">${te(g.source.site || "Icy Veins")}</a>.` : ""}</p>` : `<p><a href="${esc(g.source.url)}" target="_blank" rel="noopener">${te(g.source.nom)}</a>, ${t("statistiques hors combat.")}</p>`);
 /** Ce qu'il faut viser : statistiques, pièces et ensembles du build joué, à côté de ceux du joueur. */
 function cible(p, b, x, df = "", nue = false) {
   const g = b.id === "guide" ? guideDe(p) : null, moi = p.stats || {}, c = (g && g.cibles) || {};
@@ -533,7 +534,7 @@ function reglages(garde) {
   const aha = niveauAideAha(ctx.compte), src = lireScenario().stats || "reliques";
   const o = (k, v, l, a) => `<button data-${k}="${v}" aria-pressed="${a}">${t(l)}</button>`;
   ouvre(`<h3>${t("Réglages de la recherche")}</h3><h4>${t("Durée")}</h4><div class="ong">${o("rg", "rapide", "Rapide (1 à 2 min)", V.prof === "rapide")}${o("rg", "approfondie", "Approfondie (15 min)", V.prof === "approfondie")}</div><p>${V.prof === "rapide" ? t("Suffit presque toujours. Robin et Phaénon sont aussi essayés à la main.") : t("Quatre fois plus de combats, et tous tes équipements essayés un par un.")}</p>
-<h4>${t("Équipement des personnages")}</h4><div class="ong">${o("eq", "reliques", "Le mien", src === "reliques")}${o("eq", "mieux", "Guide si meilleur", src === "mieux")}${src === "choisis" || ctx.compte.listePersos().some((p) => p.buildChoisi && p.buildChoisi !== "reliques") ? o("eq", "choisis", "Mes builds", src === "choisis") : ""}</div><p>${t(src === "mieux" ? "Les personnages mal équipés sont joués avec le build de leur guide. Le résultat te dit quoi viser." : src === "choisis" ? "Chaque personnage est joué avec le build choisi sur sa fiche." : src === "guides" ? "Tous les personnages sont joués avec le build de leur guide." : "Tes personnages sont joués avec leurs reliques, et le meilleur cône de ton compte.")}</p>
+<h4>${t("Équipement des personnages")}</h4><div class="ong">${o("eq", "reliques", "Le mien", src === "reliques")}${o("eq", "mieux", "Guide si meilleur", src === "mieux")}${src === "choisis" || ctx.compte.listePersos().some((p) => p.buildChoisi && p.buildChoisi !== "reliques") ? o("eq", "choisis", "Mes builds", src === "choisis") : ""}</div><p>${t(src === "mieux" ? "Les personnages mal équipés, et les Voies du Pionnier jamais importées, sont joués avec le build de leur guide. Le résultat te dit quoi viser." : src === "choisis" ? "Chaque personnage est joué avec le build choisi sur sa fiche." : src === "guides" ? "Tous les personnages sont joués avec le build de leur guide." : "Tes personnages sont joués avec leurs reliques, et le meilleur cône de ton compte. Une Voie du Pionnier jamais importée n'est pas essayée : choisis « Guide si meilleur ».")}</p>
 <h4>${t("Aide d'Aha")}</h4><div class="ong">${[0, 1, 2, 3].map((x) => o("ah", x, x ? `Niv. ${x}` : "Aucune", aha === x)).join("")}</div><p>${t("Bonus de l'événement « Puissance des vœux », dans les étages touchés par la Voracité. Niveau 3 une fois l'événement terminé.")}</p>
 <button class="lien" data-f="sce">${t("Essayer d'autres eidolons ou statistiques")}</button>`, { garde });
 }
@@ -558,12 +559,13 @@ function ennemis() {
 const composition = () => { const c = cleNiveau(V.m, S.saison.id, S.n.id, V.d !== "normal"), n = parties().length; const x = ((V.compo ||= {})[c] ||= Array.from({ length: n }, () => [null, null, null, null])); return x; };
 function composer(garde) {
   const c = composition(), l = parties(), pris = new Set(c.flat().filter(Boolean)), R = record();
+  const gens = new Set([...pris].map((id) => personneDe(ctx.compte.personnages[id] || { id }))); // une seule Voie du Pionnier, une seule March 7th
   if (!V.place) { for (let k = 0; k < c.length && !V.place; k++) { const j = c[k].indexOf(null); if (j >= 0) V.place = [k, j]; } }
   const plein = c.every((e) => e.every(Boolean));
   const y = el("dlg").querySelector(".ros") ? el("dlg").querySelector(".ros").scrollTop : 0;
   const persos = ctx.compte.listePersos().filter((p) => niveauSim(p));
   ouvre(`<h3>${t("Choisir mes équipes")}</h3><div class="cpo">${c.map((e, k) => `<div><b>${l.length > 1 ? t(`Équipe ${k + 1}`) : t("Ton équipe")}</b>${e.map((id, j) => { const m = id && membre(id); return `<button data-pl="${k},${j}" aria-pressed="${!!V.place && V.place[0] === k && V.place[1] === j}" aria-label="${m ? `${t("Retirer")} ${esc(m.nom)}` : t("Place libre")}">${m ? img(m.src) : "+"}</button>`; }).join("")}</div>`).join("")}</div>
-${plein ? "" : `<input class="plq" id="roq" type="search" value="${esc(V.rq || "")}" placeholder="${t("Nom du personnage")}" aria-label="${t("Nom du personnage")}"><div class="ros">${persos.map((p) => { const m = membre(p.id); return `<button data-ch="${esc(p.id)}" ${pris.has(p.id) ? "disabled" : ""}>${img(m.src)}<span>${esc(m.nom)}${Number(m.gid) >= 8000 && Number(m.gid) < 9000 && p.voie ? `<small>${t(p.voie)}</small>` : ""}</span></button>`; }).join("")}</div>`}
+${plein ? "" : `<input class="plq" id="roq" type="search" value="${esc(V.rq || "")}" placeholder="${t("Nom du personnage")}" aria-label="${t("Nom du personnage")}"><div class="ros">${persos.map((p) => { const m = membre(p.id); return `<button data-ch="${esc(p.id)}" ${pris.has(p.id) || gens.has(personneDe(p)) ? "disabled" : ""}>${img(m.src)}<span>${esc(m.nom)}${Number(m.gid) >= 8000 && Number(m.gid) < 9000 && p.voie ? `<small>${t(p.voie)}</small>` : ""}</span></button>`; }).join("")}</div>`}
 <div class="cpb">${R && !plein ? `<button class="lien" data-rj>${t("Reprendre mes équipes en jeu")}</button>` : ""}${trouve() && !plein ? `<button class="lien" data-rt>${t("Reprendre les équipes trouvées")}</button>` : ""}${pris.size ? `<button class="lien" data-vi>${t("Tout enlever")}</button>` : ""}</div>
 ${plein ? `<button class="go" data-te>${t("Jouer 100 combats")}</button>` : ""}`, { garde, annule: true });
   const r = el("dlg").querySelector(".ros");

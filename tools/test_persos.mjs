@@ -40,9 +40,33 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   const r = d[0] / d[1];
   verif(r > 1.02, `Micha A6 : DGT CRIT +30 % contre le seul ennemi gelé, ATQ normale comprise (× ${r.toFixed(3)})`);
 }
+{ // ReduceActionDelay (GlobalTaskListTemplate) : une avance reçue pendant son propre tour est gardée
+  const joue = (kit, avant, st = {}) => { const s = combat({ [kit]: st, ruanmei: {} }), a = s.get(kit); a.av = 0; s.sp = 5; a.energy = 0; avant(s, a); s.tourAllie(a); return [a.av * a.spd / 10000, s, a]; };
+  const [jl, , a] = joue("jingliu", (s, x) => { x.syz = 1; });
+  verif(a.migration && jl === 0, `Jingliu : entrée en Migration pendant son tour, elle rejoue aussitôt (${jl.toFixed(2)} tour d'attente)`);
+  const [su] = joue("sushang", (s) => { for (const e of s.enc.champ) { e.hp = e.max = 1e9; e.broken = true; } });
+  verif(pres(su, 0.85, 1e-3), `Sushang A6 : prochaine action avancée de 15 % (${su.toFixed(3)})`);
+}
+{ // Tour supplémentaire (TurnInsertAction) : ultime de Rappa, l'attente en cours ne bouge pas
+  const s = combat({ rappa: {}, ruanmei: {} }), a = s.get("rappa");
+  for (const e of s.enc.champ) { e.hp = e.max = 1e9; e.tough = 1e6; }
+  a.energy = a.ecost; a.av = 50; const n = s.nSup || 0;
+  s.ultsPrets();
+  verif((s.nSup || 0) === n + 1 && a.av === 50 && !(a.supDu > 0), `Rappa : l'ultime donne un tour en plus sans toucher au tour prévu (av ${a.av})`);
+}
+{ // Robin • Summeretto : entrain par soin rendu à chaque tour d'unité, en rencontre aussi
+  const s = combat({ robinest: {}, luocha: {} }), a = s.get("robinest"), l = s.get("luocha");
+  const gain = () => { const e = a.entrain; a.hp = 1; s.heal(a, 500, l); return a.entrain - e; };
+  s.g.reSoinTour = null; const x = gain(), y = gain();
+  verif(x === 1 && y === 0, `Robin • Summeretto : un seul gain d'entrain par allié et par tour (${x}, ${y})`);
+  const s2 = combat({ robinest: {}, luocha: {}, ruanmei: {}, tribbie: {} }), v = [], g = {};
+  Object.defineProperty(s2.g, "reSoinTour", { get: () => g.v, set: (z) => { g.v = z; if (z === false) v.push(1); } });
+  s2.run(200);
+  verif(v.length > 5, `Robin • Summeretto : compteurs rendus à chaque tour (${v.length} fois en 200 AV)`);
+}
 { // Aglaé
   const s = combat({ aglaea: E6, ruanmei: {} }), a = s.get("aglaea");
-  a.energy = 0; s.sp = 5; s.acteur = a;
+  a.energy = 0; s.sp = 5; s.acteur = s.tourDe = a;
   KITS.aglaea.turn(s, a);
   verif(s.costu && s.costu.alive && s.costu.aggro === 125 && a.avanceBasique === 1, "Aglaé : la compétence invoque la Costumière (aggro 125) et la fait rejouer aussitôt");
   const e = s.enc.slot("boss"), v = s.costu.vitN;

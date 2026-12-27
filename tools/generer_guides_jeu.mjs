@@ -20,12 +20,12 @@ const sortie = {};
 for (const x of [...lire("AvatarRelicRecommend"), ...lire("AvatarRelicRecommendLD")]) {
   // Le premier choix de chaque emplacement (PropertyList), puis les autres statistiques acceptées.
   const un = Object.fromEntries(x.PropertyList.map((y) => [y.RelicType, y.PropertyType]));
-  const o = objectifs.persos[x.AvatarID];
+  const o = objectifs.persos[x.AvatarID] || (x.AvatarID > 8000 && objectifs.persos[x.AvatarID - 1]); // Pionnière : même kit que le Pionnier
   sortie[x.AvatarID] = {
     s4: x.Set4IDList, s2: x.Set2IDList,
     mains: { corps: cles([un.BODY, ...x.PropertyList3]), pieds: cles([un.FOOT, ...x.PropertyList4]), sphere: cles([un.NECK, ...x.PropertyList5]), corde: cles([un.OBJECT, ...x.PropertyList6]) },
     subs: cles(x.SubAffixPropertyList), cones: cones.get(x.AvatarID) || [],
-    ...(o ? { cibles: o.cibles, url: `https://www.icy-veins.com/honkai-star-rail/${o.slug}-guide-best-builds` } : {}),
+    ...(o ? { cibles: o.cibles, url: o.url || `https://www.icy-veins.com/honkai-star-rail/${o.slug}-guide-best-builds`, site: o.nom || "Icy Veins" } : {}),
   };
 }
 writeFileSync(new URL("assets/js/domain/sim/guides-jeu.js", R), `/**

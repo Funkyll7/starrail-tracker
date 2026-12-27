@@ -1,12 +1,27 @@
 {
-  "version": "1.192.0",
+  "version": "1.193.0",
   "date": "2026-12-27",
   "notes": [
-    "Recherche d'équipes plus stable : avant de répondre, elle rejoue tes équipes déjà enregistrées sur l'étage (record en jeu, meilleure simulation) contre ses meilleures trouvailles, sur les mêmes combats. Ton équipe n'est remplacée que par une équipe nettement meilleure.",
-    "Fiction pure, Délire : les attaques à rebonds (Anaxa, Phaénon, Welt…) remplissent la jauge pour chaque ennemi touché, et non plus pour le premier seulement.",
-    "Changement de vague : Moze sort du Retrait et son action est avancée de 30 % ; Robin • Summeretto n'agit plus pendant la Liesse."
+    "Les cinq Voies du Pionnier ont maintenant un guide complet (équipement et objectifs de stats) et peuvent être simulées sans import, avec le réglage « Guide si meilleur ».",
+    "La recherche ne met plus deux Voies du Pionnier, ni les deux March 7th, dans le même étage : le jeu l'interdit.",
+    "Avances d'action gagnées pendant son propre tour : le simulateur les perdait, elles comptent maintenant comme en jeu (Jingliu, Sushang, Saber, March 7th de la Chasse, Mydei, Protection inébranlable de l'Ombre apocalyptique).",
+    "Robin • Estivaria gagne des points d'entrain à chaque tour où un allié la soigne ou la protège, et non plus une seule fois par combat.",
+    "Blade, Jingliu, Kafka, Seele, Welt, Louve d'argent, Huohuo, Sparkle, Cygne noir et Luciole : les eidolons 3 et 5 augmentent bien les compétences de leur version renforcée.",
+    "Luciole (E2), Rappa (ultime et trace « Feuille flétrie ») et Pionnier Préservation (E4) : effets qui manquaient ou étaient mal appliqués."
   ],
   "historique": [
+    {
+      "version": "1.193.0",
+      "date": "2026-12-27",
+      "notes": [
+        "Les cinq Voies du Pionnier ont maintenant un guide complet (équipement et objectifs de stats) et peuvent être simulées sans import, avec le réglage « Guide si meilleur ».",
+        "La recherche ne met plus deux Voies du Pionnier, ni les deux March 7th, dans le même étage : le jeu l'interdit.",
+        "Avances d'action gagnées pendant son propre tour : le simulateur les perdait, elles comptent maintenant comme en jeu (Jingliu, Sushang, Saber, March 7th de la Chasse, Mydei, Protection inébranlable de l'Ombre apocalyptique).",
+        "Robin • Estivaria gagne des points d'entrain à chaque tour où un allié la soigne ou la protège, et non plus une seule fois par combat.",
+        "Blade, Jingliu, Kafka, Seele, Welt, Louve d'argent, Huohuo, Sparkle, Cygne noir et Luciole : les eidolons 3 et 5 augmentent bien les compétences de leur version renforcée.",
+        "Luciole (E2), Rappa (ultime et trace « Feuille flétrie ») et Pionnier Préservation (E4) : effets qui manquaient ou étaient mal appliqués."
+      ]
+    },
     {
       "version": "1.192.0",
       "date": "2026-12-27",

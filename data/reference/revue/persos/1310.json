@@ -281,7 +281,7 @@
       "groupe": "Eidolons",
       "titre": "E2 — Chute des cieux fracturés",
       "jeu": "En Combustion, une attaque renforcée qui tue ou provoque une Rupture donne 1 tour supplémentaire immédiat (de nouveau possible après 1 tour).",
-      "sim": "lucioleE2 : en rencontre, casser() compte chaque Rupture infligée par Luciole et mortPersos() chaque ennemi qu'elle élimine ; après une attaque renforcée, une Rupture ou une élimination (cible ou adjacents) donne 1 tour supplémentaire (av = 0), de nouveau possible après 1 tour.",
+      "sim": "lucioleE2 : en rencontre, casser() compte chaque Rupture infligée par Luciole et mortPersos() chaque ennemi qu'elle élimine ; après une attaque renforcée, une Rupture ou une élimination (cible ou adjacents) donne 1 tour supplémentaire inséré (TurnInsertAction, tourSup), de nouveau possible après 1 tour.",
       "statut": "exact",
       "note": "Corrigé le 2026-12-24 : éliminations et adjacents comptés.",
       "source": "Avatar_Advanced_Sam_00_PassiveSkill : OnTriggerBreak, OnTriggerDeath, OnTriggerDeathrattle (Rank02_CD, Skill11 / Skill21)"

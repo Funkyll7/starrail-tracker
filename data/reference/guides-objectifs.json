@@ -1,15 +1,104 @@
 {
  "source": "Icy Veins, tableau « Recommended Endgame Stats »",
  "consulte": "2026-12-26",
- "note": "Persos dont les pièces viennent du guide du jeu (tools/generer_guides_jeu.mjs). Chiffres lus par recherche web (la page n'est pas accessible depuis la session) : à relire. Le jeu affiche ses propres objectifs, envoyés par son serveur et absents de ses fichiers : les remplacer dès qu'une capture les donne.",
+ "note": "Persos dont les pièces viennent du guide du jeu (tools/generer_guides_jeu.mjs). Chiffres lus par recherche web (la page n'est pas accessible depuis la session) : à relire. Le jeu affiche ses propres objectifs, envoyés par son serveur et absents de ses fichiers : les remplacer dès qu'une capture les donne. 8005 et 8007 : Prydwen, « Recommended Endgame Stats », bas de chaque fourchette (3500-4500+ PV, 950-1350+ DÉF, 134-145+ VIT, 150-250 %+ Rupture hors ultime ; 3000-3800+ PV, 1000-1400+ DÉF, 180-220 %+ DGT CRIT, 119,44-124,44 % de régénération, 160+ VIT), lu par recherche web le 2026-12-27.",
  "persos": {
-  "1303": { "slug": "ruan-mei", "cibles": { "hp": 3000, "spd": 134, "brk": 140 } },
-  "1214": { "slug": "xueyi", "cibles": { "hp": 3300, "def": 1000, "atk": 2500, "spd": 145, "cr": 70, "cd": 120, "brk": 150 } },
-  "1312": { "slug": "misha", "cibles": { "hp": 3000, "def": 1000, "atk": 3000, "spd": 134, "cr": 90, "cd": 120 } },
-  "8001": { "slug": "destruction-trailblazer", "cibles": { "hp": 3400, "def": 1000, "atk": 3000, "spd": 134, "cr": 70, "cd": 130 } },
-  "8003": { "slug": "preservation-trailblazer", "cibles": { "hp": 2000, "def": 3000, "spd": 134, "res": 30 } },
-  "8009": { "slug": "elation-trailblazer", "cibles": { "hp": 2800, "def": 800, "atk": 2200, "spd": 160 } },
-  "1511": { "slug": "aeon-aha", "cibles": { "spd": 160, "cr": 100 } },
-  "1515": { "slug": "astra-yao", "cibles": { "atk": 3250, "spd": 160, "cr": 100, "cd": 90 } }
+  "1303": {
+   "slug": "ruan-mei",
+   "cibles": {
+    "hp": 3000,
+    "spd": 134,
+    "brk": 140
+   }
+  },
+  "1214": {
+   "slug": "xueyi",
+   "cibles": {
+    "hp": 3300,
+    "def": 1000,
+    "atk": 2500,
+    "spd": 145,
+    "cr": 70,
+    "cd": 120,
+    "brk": 150
+   }
+  },
+  "1312": {
+   "slug": "misha",
+   "cibles": {
+    "hp": 3000,
+    "def": 1000,
+    "atk": 3000,
+    "spd": 134,
+    "cr": 90,
+    "cd": 120
+   }
+  },
+  "8001": {
+   "slug": "destruction-trailblazer",
+   "cibles": {
+    "hp": 3400,
+    "def": 1000,
+    "atk": 3000,
+    "spd": 134,
+    "cr": 70,
+    "cd": 130
+   }
+  },
+  "8003": {
+   "slug": "preservation-trailblazer",
+   "cibles": {
+    "hp": 2000,
+    "def": 3000,
+    "spd": 134,
+    "res": 30
+   }
+  },
+  "8009": {
+   "slug": "elation-trailblazer",
+   "cibles": {
+    "hp": 2800,
+    "def": 800,
+    "atk": 2200,
+    "spd": 160
+   }
+  },
+  "1511": {
+   "slug": "aeon-aha",
+   "cibles": {
+    "spd": 160,
+    "cr": 100
+   }
+  },
+  "1515": {
+   "slug": "astra-yao",
+   "cibles": {
+    "atk": 3250,
+    "spd": 160,
+    "cr": 100,
+    "cd": 90
+   }
+  },
+  "8005": {
+   "url": "https://www.prydwen.gg/star-rail/characters/trailblazer-harmony",
+   "nom": "Prydwen",
+   "cibles": {
+    "hp": 3500,
+    "def": 950,
+    "spd": 134,
+    "brk": 150
+   }
+  },
+  "8007": {
+   "url": "https://www.prydwen.gg/star-rail/characters/trailblazer-remembrance",
+   "nom": "Prydwen",
+   "cibles": {
+    "hp": 3000,
+    "def": 1000,
+    "spd": 160,
+    "cd": 180,
+    "err": 19.44
+   }
+  }
  }
 }

@@ -19,7 +19,7 @@
  */
 
 import { equipementHypothetique, kitPour, bonusPoetesse, baseDe } from "./profils.js";
-import { GUIDES, GUIDES_ALIAS } from "./guides.js";
+import { GUIDES, GUIDES_ALIAS, PANNEAUX_JEU } from "./guides.js";
 import { GUIDES_JEU } from "./guides-jeu.js";
 import { CAVERNES, PLANAIRES, trouverCaverne, trouverPlanaire } from "./sets.js";
 
@@ -64,7 +64,7 @@ function guideDuJeu(perso) {
     return { nom: m ? m.nom : nom(l, ids[0]), n };
   };
   return {
-    source: { nom: "Guide du jeu", url: j.url || "" }, jeu: { s4: j.s4.map((x) => nom(CAVERNES, x)), s2: j.s2.map((x) => nom(PLANAIRES, x)), subs: j.subs, cones: j.cones },
+    source: { nom: "Guide du jeu", url: j.url || "", site: j.site || "" }, jeu: { s4: j.s4.map((x) => nom(CAVERNES, x)), s2: j.s2.map((x) => nom(PLANAIRES, x)), subs: j.subs, cones: j.cones },
     sets: [retenu(4, CAVERNES, j.s4, trouverCaverne), retenu(2, PLANAIRES, j.s2, trouverPlanaire)],
     mains: Object.fromEntries(Object.entries(j.mains).map(([k, l]) => [k, l.join("/")])), cibles: j.cibles || {},
   };
@@ -78,7 +78,14 @@ function mainsAChanger(perso, g) {
   });
 }
 
+/** Aucune statistique connue (autre Voie du Pionnier, jamais lue) : le panneau complet du guide, sinon null (rien à modifier). */
+function buildComplet(perso, g) {
+  const p = PANNEAUX_JEU[perso.gameId];
+  return p ? { id: "guide", nom: "Guide du jeu", stats: { ...p.stats }, sets: g.sets, cone: { ...p.cone }, base: { ...p.base }, guide: g, virtuel: true, change: true } : null;
+}
+
 function buildDuJeu(perso, g) {
+  if (!(perso.stats || {}).hp) return buildComplet(perso, g);
   const ch = mainsAChanger(perso, g), stats = { ...(perso.stats || {}) };
   const ajoute = (k, v) => {
     if (k.startsWith("dmg")) { if (k === enJeu("dmg", perso)) stats.dmg = (stats.dmg || 0) + v; return; }
@@ -158,7 +165,7 @@ export function guideUtile(perso) {
   const b = buildGuide(perso);
   if (!b) return null;
   const c = b.guide.cibles || {}, moi = perso.stats || {}, lui = b.stats || {};
-  if (b.guide.jeu) return moi.hp && (b.change || Object.keys(c).some((k) => (moi[k] || 0) < c[k] * 0.9)) ? b : null;
+  if (b.guide.jeu) return (b.change || Object.keys(c).some((k) => (moi[k] || 0) < c[k] * 0.9)) ? b : null;
   if (!moi.hp) return b; // aucune stat lue : le guide est la seule base
   if (c.cr || c.cd) {
     const k = ["atk", "hp", "def"].find((x) => c[x]) || "atk";
@@ -166,6 +173,12 @@ export function guideUtile(perso) {
     return force(lui, b.sets) > force(moi, perso.sets) * 1.2 ? b : null;
   }
   return Object.keys(c).some((k) => (moi[k] || 0) < (lui[k] || 0) * 0.75) ? b : null;
+}
+
+/** Personnage sans aucune statistique (jamais lu en jeu) : équipé comme son guide ; les autres sont rendus tels quels. */
+export function guideSiNonLu(perso) {
+  const b = perso && !(perso.stats || {}).hp ? buildGuide(perso) : null;
+  return b ? appliquerBuild(perso, b) : perso;
 }
 
 /** Tous les builds d'un perso, virtuels compris, dans l'ordre d'affichage. */

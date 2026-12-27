@@ -16,6 +16,7 @@
 
 import { simulateEnsemble } from "./battle.js";
 import { equipePourSim, niveauSim, aDesStats } from "./profils.js";
+import { personneDe } from "../groupes.js";
 import { optimiserTout } from "./optimiseur.js";
 import { moyenne, resumeCourt } from "./palier.js";
 
@@ -25,11 +26,16 @@ export const BUFFS = ["force", "innervation", "momentum"];
  * Persos simulables du compte, hors exclus : un modèle (codé ou générique) ET des
  * stats relevées. Sans stats, on ne simule pas : ce serait inventer le perso.
  */
-export function vivier(personnages, exclus = []) {
-  return Object.values(personnages)
+export function vivier(personnages, exclus = [], { voies = false } = {}) {
+  const l = Object.values(personnages)
     .filter((p) => !p.supprime && niveauSim(p) && aDesStats(p) && !exclus.includes(p.id))
     .map((p) => p.id)
     .sort();
+  if (voies) return l;
+  // Une seule fiche par personnage : la Voie réellement lue en jeu, avant celle équipée d'après un guide.
+  const garde = new Map(), rang = (id) => (personnages[id].nonLu || personnages[id].buildUtilise ? 1 : 0);
+  for (const id of l) { const g = personneDe(personnages[id]), x = garde.get(g); if (!x || rang(id) < rang(x)) garde.set(g, id); }
+  return l.filter((id) => garde.get(personneDe(personnages[id])) === id);
 }
 
 /* --------------------------- recherche locale --------------------------- */

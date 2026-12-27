@@ -7,6 +7,7 @@
 
 import { simulateEnsemble, combatDetaille, definirGlobaux } from "./sim/battle.js";
 import { equipePourSim, globauxDuCompte } from "./sim/profils.js";
+import { personneDe, tousDifferents } from "./groupes.js";
 import { optimiser } from "./sim/palier.js";
 import { optimiserTout } from "./sim/optimiseur.js";
 import { listeEssais, criblerMorceau, finir, vivier, departs, rechercheLocale, completerBuffs, SEUIL_COMPLET } from "./sim/recherche.js";
@@ -255,7 +256,7 @@ function departsMode(propre, ids) {
  */
 export async function explorerMode(pool, propre, parties, { essais, fin, graine = 1, lot = 48, surMieux = () => {}, auto = null }) {
   const { mode, saison, niv, difficulte, personnages, DATA } = propre;
-  const ids = [...new Set(vivier(personnages, propre.exclus || []))];
+  const ids = [...new Set(vivier(personnages, propre.exclus || [], { voies: true }))];
   if (!auto) await executerSur(pool, pool.map(() => ({ type: "mode-donnees", data: { mode, saison, niv, difficulte, personnages, DATA } }))); // une fois par cœur
   const objectifs = objectifsEtage(mode, parties), cyclesMax = parties[0].niv.cycles || 0;
   const deps = departsMode(propre, ids), acquis = DATA.synergies && DATA.synergies[mode];
@@ -266,7 +267,7 @@ export async function explorerMode(pool, propre, parties, { essais, fin, graine 
   const aMain = (m) => m.some((id) => seJoueALaMain(personnages[id], id));
   const tete = (k) => auto.vus.filter((e) => e.k === k && aMain(e.membres)).sort((a, b) => b.moy - a.moy).slice(0, 40).map((e) => e.membres);
   return explorer({
-    acquis: DATA.synergies && DATA.synergies[mode], ids, nb: parties.length, mode, essais, fin, graine, lot, surMieux,
+    acquis: DATA.synergies && DATA.synergies[mode], ids, nb: parties.length, mode, essais, fin, graine, lot, surMieux, personne: (id) => personneDe(personnages[id]),
     departs: auto ? departs.map((l, k) => [...tete(k), ...l.filter(aMain)]) : departs,
     ...(auto ? { connus: auto.vus.filter((e) => !aMain(e.membres)), partDeparts: 0.3 } : {}),
     score: scoreEtage(mode, objectifs, cyclesMax),
@@ -380,16 +381,16 @@ async function rechercherMode({ reels = null, sansGuides = false, ...data }, pro
     if (!trouvees) {
       progres({ etape: "équipes", fait: 0, total: 100 });
       const aJouer = Math.max(900, ESSAIS_PAR_NOEUD[propre.mode] * parties.length) * (profond ? 4 : 1);
-      const deux = vivier(propre.personnages, propre.exclus || []).some((id) => seJoueALaMain(propre.personnages[id], id));
+      const deux = vivier(propre.personnages, propre.exclus || [], { voies: true }).some((id) => seJoueALaMain(propre.personnages[id], id));
       const trouve = await explorerMode(pool, propre, parties, { essais: aJouer, fin: t0 + BUDGET, surMieux: (eqs, part) => publier(vers(eqs), "équipes", part * (deux ? 0.6 : 1)) });
       if (!trouve.meilleures.length) return { parties: parties.length, equipes: [], message: "Aucune répartition possible." };
       joues = trouve.joues;
       const TOP = 3, candidats = trouve.meilleures.slice(0, TOP).map((x) => ({ equipes: x.equipes, main: false }));
       // Répartitions déjà enregistrées par le joueur sur cet étage : la recherche ne doit jamais finir sur moins bien qu'elles.
-      const permis = new Set(vivier(propre.personnages, propre.exclus || []));
+      const permis = new Set(vivier(propre.personnages, propre.exclus || [], { voies: true }));
       for (const r of propre.repartitions || []) {
         const m = r.flat();
-        if (r.length === parties.length && r.every((e) => e.length === 4) && new Set(m).size === m.length && m.every((id) => permis.has(id))) candidats.push({ equipes: r.map((membres, k) => ({ k, membres })), main: false, connue: true });
+        if (r.length === parties.length && r.every((e) => e.length === 4) && m.every((id) => permis.has(id)) && tousDifferents(m, propre.personnages)) candidats.push({ equipes: r.map((membres, k) => ({ k, membres })), main: false, connue: true });
       }
       if (deux) {
         const avecMain = await explorerMode(pool, propre, parties, { essais: aJouer * PART_MAIN, fin: Date.now() + BUDGET * PART_MAIN, auto: trouve, surMieux: (_, part) => progres({ etape: "équipes", fait: 60 + Math.round(part * 35), total: 100 }) });
@@ -476,6 +477,7 @@ async function essaisGuides(pool, propre, res, essais, reels, cyclesMax) {
   const { mode, saison, niv, difficulte, personnages, DATA } = propre, PAS = 10, points = mode === "ombre" || mode === "fiction";
   const cas = res.equipes.flatMap((e, k) => e.membres.flatMap((id) => {
     const p = personnages[id];
+    if (p.buildUtilise === "guide" && reels && reels[id] && !(reels[id].stats || {}).hp) return []; // jamais lu en jeu : rien à comparer
     if (p.buildUtilise === "guide" && reels && reels[id]) return [{ k, id, perso: reels[id], sens: -1 }];
     const b = p.buildUtilise ? null : guideUtile(p);
     return b ? [{ k, id, perso: appliquerBuild(p, b), sens: 1 }] : [];
