@@ -7,7 +7,7 @@
 import { h, vider, nb, toast } from "../core/dom.js";
 import { imgPerso, imgSet } from "./images.js";
 import { progression, nomPerso } from "./commun.js";
-import { cleNiveau, perfDeResultat, meilleureQue } from "../domain/performances.js";
+import { cleNiveau, perfDeResultat, meilleureQue, repartitionsDuCompte } from "../domain/performances.js";
 import { simulerMode } from "../domain/calcul.js";
 import { persosPourCalcul, blocScenario, bandeauScenario } from "./scenario.js";
 import { moitiesDe, objectifsDe } from "../domain/sim/modes.js";
@@ -99,6 +99,7 @@ export function blocSimulation(ctx, modeId, saison, etage, forcee = null, opts =
         inventaire: ctx.compte.inventaireCones(trouverCone),
         // Départs de la recherche : d'abord les équipes du joueur (meilleures simulations et équipes jouées en jeu), puis les plus jouées.
         equipesRef: { compte: equipesDuCompte(ctx.compte, modeId, saison.id), ...((prydwen && prydwen.equipes) || {}) },
+        repartitions: repartitionsDuCompte(ctx.compte, modeId, saison.id, etage.id, !!etat.difficulte && etat.difficulte !== "normal", etage.cavaliers),
         forces: forcesMode(modeId, prydwen),
       }, (p) => {
         if (chargement) chargement.maj(p);

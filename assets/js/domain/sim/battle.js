@@ -1128,6 +1128,7 @@ export class Battle {
     }
     // Fan (Plus5AddOn_Servant : OnAfterAttack du mnémesprit) : toute attaque d'un mnémesprit compte, même l'ultime du Pionnier que Mem porte.
     if (this.enc && this.enc.cfg.fever && attack && !dot && (a.mem || this.acteur === a)) feverAttaque(this, a, kind, targets, o.touches);
+    else if (this.enc && this.enc.cfg.fever && !attack && !dot) feverFrappe(this, a, kind, targets);
     if (this.enc && this.enc.turb && attack && !dot && !a.mem) turbAction(this, a, kind);
     if (this.enc && this.enc.folie && attack && !dot) folieAttaqueAllie(this, a, kind);
     if (this.enc && attack && (kind === "skill" || kind === "ult")) gardienAttaque(this, a, kind);
@@ -2991,6 +2992,7 @@ export class Battle {
     this.say(`${a.name} à terre`);
     if (a.name === this.g.partenaire && this.has("dahlia")) dahDanse(this); // _M_Constance_00_DancerManager, OnListenModifierRemove
     if (this.memU && this.memU.owner === a) memDisparait(this); // un mnémesprit part avec son invocateur
+    if (a.name === "robinest" && (a.liesse || this.gaz)) reFin(this, a); // Gazouilleurs, compte à rebours et Liesse aussi
     if (this.enc) zandarElimination(this);
   }
 
@@ -4722,6 +4724,13 @@ function mozeDissipe(s, a) {
   a.conso = 0;
   a.av = 10000 / a.spd;
   if (T(a, 2)) fwd(s, a, PJ(a, "a4.avance", 0.2));
+}
+/** Nouvelle vague : le Retrait prend fin (OnWaveMonster : RemoveModifier InShadowModifier), puis « Pointe de dague » avance l'action de 30 % (OnEnterBattle, à chaque vague). */
+function mozeVague(s) {
+  const a = s.get("moze");
+  if (!a || !a.alive) return;
+  if (s.g.proie > 0 || a.av === Infinity) mozeDissipe(s, a);
+  if (T(a, 2)) fwd(s, a, PJ(a, "a4.valeur", 0.3));
 }
 /** Une attaque alliée touche la Proie : DGT additionnels 30 % ATQ, −1 charge, suivi tous les 3 points (texte du jeu). */
 function mozeAttaqueAllie(s, a, sansCharge = false) {
@@ -11854,6 +11863,9 @@ KITS.robinest = {
   make: (s, st) => {
     const u = unit("robinest", "wind", st, { energy: 70, ecost: 140, entrain: 0 });
     if (T(u, 3)) u.cr += 0.5; // trace « Harmonie reconstruite »
+    // Liesse : elle n'agit pas et son compteur est verrouillé (SetEntityActionState false, LockActionDelayChange), même au changement de vague.
+    let av = u.av;
+    Object.defineProperty(u, "av", { get: () => (u.liesse ? 99999 : av), set: (v) => { if (!u.liesse) av = v; }, enumerable: true });
     return u;
   },
   ult: reUlt,
@@ -14461,6 +14473,7 @@ class Rencontre {
       this.finie = true;
       return;
     }
+    if (this.iVague > 0) mozeVague(this.s);
     const liste = this.vagues[this.iVague].map((d) => this.creer(d));
     // Vague 1 de Fiction pure : l'Agrégat fictif ne se frappe pas, il perd 5 % par ennemi vaincu. Marqué avant le choix de la cible,
     // sinon il restait la cible principale de toute la vague (coups perdus).
@@ -20801,13 +20814,20 @@ function feverAttaque(s, a, kind, targets, touches = null) {
   // ennemie touchée, l'escouade accumule 3 points de valeur de combat supplémentaires » (une fois par ennemi et par attaque).
   if ((fan || delire) && touches) feverJauge(s, 3 * touches.size); // série de Souffles : ennemis touchés dans toute l'attaque
   else if ((fan || delire) && targets) {
-    const cle = s.enc.cleAction() + "|" + a.name;
-    if (s.feverCle !== cle) { s.feverCle = cle; s.feverVus = new Set(); }
-    for (const [t] of targets) {
-      const e = s.enc.slot(t);
-      if (e && !s.feverVus.has(e)) { s.feverVus.add(e); feverJauge(s, 3); }
-    }
+    s.feverAtt = { a, kind, cle: s.enc.cleAction(), vus: new Set() }; // chaque attaque a son propre compte
+    feverCibles(s, targets);
   }
+}
+function feverCibles(s, targets) {
+  for (const [t] of targets) {
+    const e = s.enc.slot(t);
+    if (e && !s.feverAtt.vus.has(e)) { s.feverAtt.vus.add(e); feverJauge(s, 3); }
+  }
+}
+/** Frappes suivantes d'une même attaque (rebonds) : le jeu compte les cibles de toute l'attaque (Plus2AddOn_Sub, OnAfterAttack : SetDynamicValueByAttackTargetCount). */
+function feverFrappe(s, a, kind, targets) {
+  const f = s.feverAtt;
+  if (f && f.a === a && f.kind === kind && f.cle === s.enc.cleAction()) feverCibles(s, targets);
 }
 
 

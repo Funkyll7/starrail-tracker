@@ -590,4 +590,27 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   verif(r3.meilleures[0].equipes.some((e) => e.membres.includes("p5")), "recherche à la main : le perso meilleur à la main est retenu");
   verif(!rejoues.some((x) => x.deb === 0 && !Number.isFinite(x.coupe) && dejaVu.has(`${x.k}|${x.membres.slice().sort().join()}`) && connus.find((e) => e.k === x.k && e.membres.slice().sort().join() === x.membres.slice().sort().join()).l.every((y) => !y.coupe)), "recherche à la main : les combats déjà joués sont repris");
 }
+{ // Duel final (calcul.js) : les répartitions enregistrées par le joueur rejouent les mêmes combats que celles de la recherche (1.192.0)
+  const { departager } = await import("../assets/js/domain/calcul.js");
+  const { repartitionsDuCompte } = await import("../assets/js/domain/performances.js");
+  const { moitiesDe } = await import("../assets/js/domain/sim/modes.js");
+  const saison = JSON.parse(readFileSync(new URL("../data/modes/chaos.json", import.meta.url))).find((x) => String(x.id) === "1037"), niv = saison.etages.find((x) => String(x.id) === "5612");
+  const parties = moitiesDe("chaos", saison, niv, "normal"), eq = (l) => ["1", "2"].map((n, k) => ({ k, membres: ["a", "b", "c", "d"].map((x) => l + x + n), choix: null }));
+  // Faux worker : la durée du combat dépend du premier perso (« v » vite, « m » pareil à 1 AV près, « l » lent) et du tirage.
+  const AV = { v: 400, m: 399, l: 700, x: 300 }, jouees = [];
+  const pool = [0, 1].map(() => ({ postMessage({ data: d }) { jouees.push(d); setTimeout(() => this.onmessage({ data: { type: "fin", res: { choix: "B", limite: 1550, l: Array.from({ length: d.n }, (_, i) => ({ v: 1, p: 0, c: 4, ko: 0, pr: 1, av: AV[d.membres[0][0]] + (((d.deb + i) * (d.membres[0][0] === "m" ? 41 : 37)) % 23) })) } } }), 0); } }));
+  const propre = { mode: "chaos", personnages: {} }, duel = async (...l) => (await departager(pool, propre, parties, l)).equipes[0].membres[0][0];
+  const C = (l, connue = false) => ({ equipes: eq(l), main: false, connue });
+  verif(await duel(C("l"), C("v", true)) === "v", "duel final : l'équipe enregistrée, meilleure, passe devant celle de la recherche");
+  verif(await duel(C("x"), C("v", true)) === "x", "duel final : une équipe nettement meilleure remplace l'équipe enregistrée");
+  verif(await duel(C("m"), C("v", true)) === "v" && await duel(C("v"), C("m", true)) === "m", "duel final : à égalité, l'équipe enregistrée reste (même réponse d'une recherche à l'autre)");
+  verif(jouees.every((d) => d.deb >= 500), "duel final : seulement des combats que la recherche n'a pas vus");
+  const ids = [["1", "2", "3", "4"], ["5", "6", "7", "8"]], personnages = Object.fromEntries(ids.flat().map((x) => [`p${x}`, { gameId: Number(x) }]));
+  const compte = { personnages, data: { jeu: { "chaos|1037|5612": { noeuds: ids.map((l) => ({ ids: l })) }, "chaos|1037|5611": { noeuds: [{ ids: ["1", "2", "3"] }] } }, meilleures: {} } };
+  verif(repartitionsDuCompte(compte, "chaos", 1037, 5612).length === 1 && !repartitionsDuCompte(compte, "chaos", 1037, 5611).length && !repartitionsDuCompte(compte, "chaos", 1037, 5612, true).length, "répartitions du compte : étage exact, équipes complètes, Stellaire à part");
+  const J = compte.data.jeu; J["chaos|1037|5612"].tierce = true;
+  verif(repartitionsDuCompte(compte, "chaos", 1037, 5612, true).length === 1 && !repartitionsDuCompte(compte, "chaos", 1037, 5612).length, "répartitions du compte : partie Stellaire seule, rangée à la racine");
+  ids.forEach((l, i) => { J[`arbitrage|12|120${i + 1}`] = { noeuds: [{ ids: l }] }; });
+  verif(repartitionsDuCompte(compte, "arbitrage", 12, "12-cavaliers", false, [{ id: 1201 }, { id: 1202 }])[0].length === 2 && !repartitionsDuCompte(compte, "arbitrage", 12, "12-cavaliers", false, [{ id: 1201 }, { id: 1203 }]).length, "répartitions du compte : records des Cavaliers réunis, ou rien s'il en manque un");
+}
 if (ko) process.exit(1);

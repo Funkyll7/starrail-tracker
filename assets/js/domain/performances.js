@@ -137,6 +137,18 @@ export function etoilesDepuisHoyolab(mode, data, saisons) {
   return sortie;
 }
 
+/** Répartitions complètes déjà enregistrées sur cet étage (meilleure simulation, record en jeu) : [[membres, …] par nœud]. Le duel final de la recherche les rejoue. */
+export function repartitionsDuCompte(compte, modeId, saisonId, niveauId, stell = false, cavaliers = null) {
+  const { jeu = {}, meilleures = {} } = (compte && compte.data) || {};
+  const parId = new Map(Object.entries((compte && compte.personnages) || {}).map(([id, p]) => [String(p.gameId), id]));
+  const m = meilleures[cleNiveau(modeId, saisonId, niveauId, stell)], r0 = jeu[cleNiveau(modeId, saisonId, niveauId)] || {};
+  // Partie Stellaire seule : HoYoLAB la donne sans partie normale, elle est alors rangée à la racine avec `tierce`. Arbitrage : un record par Cavalier.
+  const r = cavaliers ? { noeuds: cavaliers.flatMap((c) => ((jeu[cleNiveau(modeId, saisonId, c.id)] || {}).noeuds || [null])[0] || { ids: [] }) }
+    : stell ? (r0.tierce ? r0 : r0.stellaire) : (r0.tierce ? null : r0);
+  return [m && m.equipes, r && (r.noeuds || []).map((n) => (n.ids || []).map((x) => parId.get(String(x))).filter(Boolean))]
+    .filter((l) => l && l.length && l.every((e) => e && e.length === 4));
+}
+
 /** a meilleure que b ? Plus d'étoiles, puis moins de cycles (ou plus de points). */
 export function meilleureQue(mode, a, b) {
   if (!b) return true;

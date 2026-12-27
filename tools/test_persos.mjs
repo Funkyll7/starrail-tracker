@@ -249,5 +249,24 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   let err = ""; try { for (const p of moities) simulerMoitie(["acheron", "hyacine", "robin", "bronya"].map((kit) => ({ kit, st: { ...st, ...(kit === "bronya" ? { effets: [{ t: "avanceEquipeSurUlt", v: 0.24 }], err: 0.25 } : {}) } })), "chaos", p.niv, p.moitie, DATA, 6, 1); } catch (e) { err = e.message; }
   verif(!err, `Hyacine / Bronya, Chaos 1037 étage 12 : la recherche ne plante plus ${err}`);
 }
+{ // Moze : Retrait terminé et action avancée de 30 % à la nouvelle vague ; Robin • Summeretto : aucun tour pendant la Liesse (1.192.0)
+  let s = combat({ moze: {}, robin: {}, acheron: {}, bronya: {} }), m = s.get("moze");
+  s.g.proie = 1; s.g.proieE = null; m.charge = 9; m.av = Infinity;
+  s.enc.vagues.push(vagues[0]); s.enc.nouvelleVague();
+  verif(!(s.g.proie > 0) && m.charge === 0 && m.av > 0 && m.av <= 0.7 * 10000 / m.spd + 1e-6, `Moze, nouvelle vague : Retrait terminé, action avancée (${m.av.toFixed(1)})`);
+  s = combat({ robinest: {}, robin: {}, acheron: {}, bronya: {} }); const r = s.get("robinest");
+  r.liesse = true; s.enc.cfg.mode = s.enc.mode = "chaos"; s.enc.vagues.push(vagues[0]); s.enc.nouvelleVague(); r.av = 0; const bloque = r.av;
+  r.liesse = false; r.av = 50;
+  verif(bloque > 9999 && r.av === 50, "Robin • Summeretto : compteur verrouillé pendant la Liesse, libre ensuite");
+  r.liesse = true; s.gaz = { alive: true, name: "gazouilleurs" }; s.extra.push(s.gaz); r.hp = 0; r.shield = 0; s.enc.cfg.mode = "ombre"; s.globaux = null; s.coupFatal(r);
+  verif(!r.alive && !r.liesse && !s.gaz, "Robin • Summeretto à terre : la Liesse et les Gazouilleurs partent avec elle");
+}
+{ // Délire : 3 points de jauge par ennemi distinct touché par toute l'attaque, rebonds compris (Plus2AddOn_Sub, OnAfterAttack)
+  const s = combat({ anaxa: {}, robin: {}, acheron: {}, bronya: {} }), a = s.get("anaxa"), n = s.enc.vivants().length;
+  s.enc.cfg.fever = { regle: "aha", buff: "delire" }; s.enc.valeur = 0; s.acteur = a;
+  s.enc.vivants().forEach((e, i) => { e.hp = e.max = 1e12; s.hit(a, 1, "wind", [[e, 1, 0]], { kind: "skill", attack: i === 0 }); });
+  const un = s.enc.valeur; s.hit(a, 1, "wind", [["boss", 1, 0]], { kind: "skill", attack: false });
+  verif(n > 1 && s.enc.valeur === un && un >= 3 * n && un <= 3 * n + 2, `Délire : ${n} ennemis touchés par rebonds = ${un} points de jauge`);
+}
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");

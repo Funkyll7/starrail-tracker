@@ -4,7 +4,7 @@
  */
 import { simulerMode } from "../domain/calcul.js";
 import { trouverCone } from "../domain/sim/catalogue-cones.js";
-import { cleNiveau, perfDeResultat, meilleureQue } from "../domain/performances.js";
+import { cleNiveau, perfDeResultat, meilleureQue, repartitionsDuCompte } from "../domain/performances.js";
 import { persosPourCalcul, lireScenario } from "./scenario.js";
 import { empreinte } from "../core/langue.js";
 import { APP_VERSION } from "../config.js";
@@ -82,6 +82,7 @@ export async function chercher(ctx, { mode, saison, niv, d, profondeur, equipes 
       personnages: persos, reels: persosPourCalcul(compte, "reliques"), DATA: { ...DATA, synergies }, inventaire: compte.inventaireCones(trouverCone),
       // Départs : les équipes du joueur (meilleures simulations, équipes jouées en jeu), puis les plus jouées.
       equipesRef: { compte: equipesDuCompte(compte, mode, saison.id), ...((prydwen && prydwen.equipes) || {}) }, forces: forcesMode(mode, prydwen),
+      repartitions: repartitionsDuCompte(compte, mode, saison.id, niv.id, d !== "normal", niv.cavaliers),
     }, (p) => {
       t.etape = p.etape;
       const [a, b] = ETAPES[p.etape] || [t.av, t.av];

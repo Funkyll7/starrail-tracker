@@ -199,7 +199,7 @@ async function rechercheLocaleParallele(propre, ids, progres) {
 /** Combats joués par nœud pour chercher les équipes : un nombre fixe, pour retrouver les mêmes équipes à chaque recherche (exploration.js). */
 const ESSAIS_PAR_NOEUD = { chaos: 400, fiction: 385, ombre: 335, arbitrage: 500 };
 /** Garde-fous de temps : la recherche d'équipes s'arrête là si la machine est trop lente pour finir ses combats. */
-export const BUDGET_MODE_MS = 70000;
+export const BUDGET_MODE_MS = 120000;
 export const BUDGET_APPROFONDI_MS = 300000;
 const PART_MAIN = 0.5; // recherche avec Phaénon et Robin à la main : combats et temps, en part de la recherche en auto
 const EQUIPEMENT_MS = 8000; // essai des sets, planaires et cônes (recherche rapide)
@@ -274,26 +274,61 @@ export async function explorerMode(pool, propre, parties, { essais, fin, graine 
   });
 }
 
+/** Combats du duel final : tous les candidats, puis les `DUEL_TETES` meilleurs sur les combats suivants. */
+const DUEL = [24, 72], DUEL_TETES = 4;
 /**
- * Meilleure répartition en auto (`auto`) contre la meilleure avec Phaénon et Robin à la main (`main`) : mêmes combats neufs pour toutes.
- * L'équipe trouvée en auto est aussi essayée à la main. Rend { equipes, main }.
+ * Duel final : chaque répartition candidate joue les mêmes combats neufs, jamais vus par la recherche (qui surestime ses gagnantes).
+ * `candidats` : [{ equipes: [{ k, membres, choix }], main, connue }]. `connue` : répartition déjà enregistrée par le joueur (record en jeu, meilleure
+ * simulation) ; elle garde sa place tant qu'une autre n'est pas nettement devant (deux erreurs types), pour que deux recherches donnent la même
+ * réponse quand deux équipes se valent. Rend la gagnante, avec `notes`.
  */
-async function departager(pool, propre, parties, auto, main) {
-  const N = 24, score = scoreEtage(propre.mode, objectifsEtage(propre.mode, parties), parties[0].niv.cycles || 0);
-  const l = [{ equipes: auto, main: false }, { equipes: auto, main: true }, { equipes: main, main: true }];
+export async function departager(pool, propre, parties, candidats) {
+  const { mode } = propre, score = scoreEtage(mode, objectifsEtage(mode, parties), parties[0].niv.cycles || 0), PAS = 6;
+  const aLaMain = (e, m) => m && e.membres.some((id) => seJoueALaMain(propre.personnages[id], id));
   const jeux = new Map(); // un même combat (équipe, façon de jouer) n'est joué qu'une fois
-  const cle = (e, m) => `${e.k}|${e.membres.join()}|${e.choix}|${m && e.membres.some((id) => seJoueALaMain(propre.personnages[id], id))}`;
-  for (const x of l) for (const e of x.equipes) jeux.set(cle(e, x.main), { k: e.k, membres: e.membres, choix: e.choix, main: x.main });
-  const PAS = 6, taches = [...jeux].flatMap(([c, t]) => Array.from({ length: N / PAS }, (_, i) => ({ c, type: "mode-eval", data: { ...t, deb: 500 + i * PAS, n: PAS } })));
-  const r = await executerSur(pool, taches);
-  const notes = l.map((x) => {
+  const cle = (e, m) => `${e.k}|${e.membres.slice().sort().join()}|${aLaMain(e, m)}`;
+  const l = [], vues = new Map();
+  for (const c of candidats) {
+    const x = { ...c, equipes: c.equipes.map((e) => ({ ...e, membres: e.membres.slice() })) }, id = x.equipes.map((e) => cle(e, x.main)).join("/");
+    if (vues.has(id)) { if (x.connue) vues.get(id).connue = true; continue; }
+    vues.set(id, x);
+    l.push(x);
+    for (const e of x.equipes) if (!jeux.has(cle(e, x.main))) jeux.set(cle(e, x.main), { k: e.k, membres: e.membres, choix: e.choix || null, main: x.main, l: [] });
+  }
+  // Bénédiction encore inconnue (équipe enregistrée) : la première série les essaie toutes, la suite garde la meilleure.
+  const jouer = async (js, jusque) => {
+    const inconnues = js.filter((j) => !j.choix && !j.l.length);
+    (await executerSur(pool, inconnues.map((j) => ({ type: "mode-eval", data: { k: j.k, membres: j.membres, main: j.main, deb: 500, n: 2 * PAS } })))).forEach((r, i) => { const j = inconnues[i]; j.choix = r.choix; j.limite = r.limite; j.l.push(...r.l); });
+    const t = js.flatMap((j) => { const o = []; for (let d = j.l.length; d < jusque; d += PAS) o.push({ j, type: "mode-eval", data: { k: j.k, membres: j.membres, choix: j.choix, main: j.main, deb: 500 + d, n: PAS } }); return o; });
+    (await executerSur(pool, t.map(({ type, data }) => ({ type, data })))).forEach((r, i) => { t[i].j.limite = r.limite; t[i].j.l.push(...r.l); });
+  };
+  const noter = (x) => {
     const eqs = x.equipes.map((e) => {
-      const f = r.filter((_, i) => taches[i].c === cle(e, x.main)), combats = f.flatMap((y) => y.l), limite = f[0].limite;
-      return { ...e, l: combats, limite, moy: combats.reduce((s, y) => s + valeurCombat(propre.mode, y, limite), 0) / combats.length };
+      const j = jeux.get(cle(e, x.main)), vals = j.l.map((y) => valeurCombat(mode, y, j.limite));
+      return { ...e, membres: j.membres, choix: j.choix, l: j.l, limite: j.limite, moy: vals.reduce((s, y) => s + y, 0) / vals.length, vals };
     });
-    return { ...x, equipes: eqs, v: score(eqs) * 1e4 + eqs.reduce((s, e) => s + e.moy, 0) };
-  });
-  return { ...notes.reduce((a, b) => (b.v > a.v ? b : a)), notes: notes.map((x) => ({ v: Math.round(x.v), equipes: x.equipes.map((e) => e.membres.join()) })) }; // égalité : l'auto
+    const tot = eqs[0].vals.map((_, i) => eqs.reduce((s, e) => s + e.vals[i], 0)); // combat i de chaque nœud, mêmes tirages pour tous les candidats
+    x.finales = eqs;
+    x.tot = tot;
+    x.etoiles = score(eqs);
+    x.v = x.etoiles * 1e4 + tot.reduce((s, y) => s + y, 0) / tot.length;
+  };
+  const deLa = (xs) => [...new Set(xs.flatMap((x) => x.equipes.map((e) => jeux.get(cle(e, x.main)))))];
+  await jouer(deLa(l), DUEL[0]);
+  l.forEach(noter);
+  let tetes = l.slice().sort((a, b) => b.v - a.v).slice(0, DUEL_TETES);
+  for (const x of l) if (x.connue && !tetes.includes(x)) tetes.push(x);
+  await jouer(deLa(tetes), DUEL[1]);
+  tetes.forEach(noter);
+  tetes = tetes.sort((a, b) => b.v - a.v);
+  /** a nettement devant b ? Étoiles attendues, sinon écart moyen de plus de deux erreurs types sur les mêmes combats. */
+  const devant = (a, b) => {
+    if (Math.abs(a.etoiles - b.etoiles) > 0.1) return a.etoiles > b.etoiles;
+    const d = a.tot.map((y, i) => y - b.tot[i]), n = d.length, m = d.reduce((s, y) => s + y, 0) / n, et = Math.sqrt(d.reduce((s, y) => s + (y - m) ** 2, 0) / (n - 1) / n);
+    return m > 2 * et && m > 0;
+  };
+  const tenante = tetes.find((x) => x.connue), g = tenante ? tetes.find((x) => x !== tenante && devant(x, tenante)) || tenante : tetes[0];
+  return { main: g.main, connue: !!g.connue, equipes: g.finales, notes: l.map((x) => ({ v: Math.round(x.v), n: x.tot.length, main: !!x.main, connue: !!x.connue, equipes: x.equipes.map((e) => e.membres.join()) })) };
 }
 
 /**
@@ -348,19 +383,26 @@ async function rechercherMode({ reels = null, sansGuides = false, ...data }, pro
       const deux = vivier(propre.personnages, propre.exclus || []).some((id) => seJoueALaMain(propre.personnages[id], id));
       const trouve = await explorerMode(pool, propre, parties, { essais: aJouer, fin: t0 + BUDGET, surMieux: (eqs, part) => publier(vers(eqs), "équipes", part * (deux ? 0.6 : 1)) });
       if (!trouve.meilleures.length) return { parties: parties.length, equipes: [], message: "Aucune répartition possible." };
-      let retenues = trouve.meilleures[0].equipes;
       joues = trouve.joues;
+      const TOP = 3, candidats = trouve.meilleures.slice(0, TOP).map((x) => ({ equipes: x.equipes, main: false }));
+      // Répartitions déjà enregistrées par le joueur sur cet étage : la recherche ne doit jamais finir sur moins bien qu'elles.
+      const permis = new Set(vivier(propre.personnages, propre.exclus || []));
+      for (const r of propre.repartitions || []) {
+        const m = r.flat();
+        if (r.length === parties.length && r.every((e) => e.length === 4) && new Set(m).size === m.length && m.every((id) => permis.has(id))) candidats.push({ equipes: r.map((membres, k) => ({ k, membres })), main: false, connue: true });
+      }
       if (deux) {
         const avecMain = await explorerMode(pool, propre, parties, { essais: aJouer * PART_MAIN, fin: Date.now() + BUDGET * PART_MAIN, auto: trouve, surMieux: (_, part) => progres({ etape: "équipes", fait: 60 + Math.round(part * 35), total: 100 }) });
         joues += avecMain.joues;
-        if (avecMain.meilleures.length) {
-          const g = await departager(pool, propre, parties, retenues, avecMain.meilleures[0].equipes);
-          retenues = g.equipes;
-          duel = { main: g.main, notes: g.notes }; // [auto, la même à la main, trouvée à la main]
-          // L'équipement est ensuite choisi pour la façon de jouer retenue ; les 100 combats comparent de nouveau les deux.
-          if (g.main) propre.personnages = reglerMain(propre.personnages, retenues.flatMap((e) => e.membres), true);
-        }
+        // Phaénon et Robin à la main : la même équipe que chaque candidate, et celles trouvées pour cette façon de jouer.
+        for (const c of candidats.slice()) if (c.equipes.some((e) => e.membres.some((id) => seJoueALaMain(propre.personnages[id], id)))) candidats.push({ ...c, main: true });
+        for (const x of avecMain.meilleures.slice(0, TOP)) candidats.push({ equipes: x.equipes, main: true });
       }
+      progres({ etape: "équipes", fait: 97, total: 100 });
+      const g = await departager(pool, propre, parties, candidats), retenues = g.equipes;
+      duel = { main: g.main, connue: g.connue, notes: g.notes };
+      // L'équipement est ensuite choisi pour la façon de jouer retenue ; les 100 combats comparent de nouveau les deux.
+      if (g.main) propre.personnages = reglerMain(propre.personnages, retenues.flatMap((e) => e.membres), true);
       trouvees = vers(retenues);
       publier(trouvees, "équipement");
     }

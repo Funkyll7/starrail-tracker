@@ -1,10 +1,21 @@
 {
-  "version": "1.191.1",
+  "version": "1.192.0",
   "date": "2026-12-27",
   "notes": [
-    "Corrigé : la recherche d'équipes pouvait s'arrêter avec le message « Cannot read properties of undefined (reading 'turn') » quand Hyacine était essayée dans une équipe qui avance l'action de ses alliés, par exemple avec Bronya."
+    "Recherche d'équipes plus stable : avant de répondre, elle rejoue tes équipes déjà enregistrées sur l'étage (record en jeu, meilleure simulation) contre ses meilleures trouvailles, sur les mêmes combats. Ton équipe n'est remplacée que par une équipe nettement meilleure.",
+    "Fiction pure, Délire : les attaques à rebonds (Anaxa, Phaénon, Welt…) remplissent la jauge pour chaque ennemi touché, et non plus pour le premier seulement.",
+    "Changement de vague : Moze sort du Retrait et son action est avancée de 30 % ; Robin • Summeretto n'agit plus pendant la Liesse."
   ],
   "historique": [
+    {
+      "version": "1.192.0",
+      "date": "2026-12-27",
+      "notes": [
+        "Recherche d'équipes plus stable : avant de répondre, elle rejoue tes équipes déjà enregistrées sur l'étage (record en jeu, meilleure simulation) contre ses meilleures trouvailles, sur les mêmes combats. Ton équipe n'est remplacée que par une équipe nettement meilleure.",
+        "Fiction pure, Délire : les attaques à rebonds (Anaxa, Phaénon, Welt…) remplissent la jauge pour chaque ennemi touché, et non plus pour le premier seulement.",
+        "Changement de vague : Moze sort du Retrait et son action est avancée de 30 % ; Robin • Summeretto n'agit plus pendant la Liesse."
+      ]
+    },
     {
       "version": "1.191.1",
       "date": "2026-12-27",
