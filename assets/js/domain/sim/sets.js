@@ -150,7 +150,18 @@ function typeDeux(id, st, effets) {
   TYPES_2P[t] = { nom: SETS_JEU[id].nom, stats, effets, elem: dmgElem ? ELEM_SET[dmgElem.slice(4)] : null, auto: true };
   return { type: t, elem: dmgElem ? ELEM_SET[dmgElem.slice(4)] : null };
 }
-for (const [id, j] of Object.entries(SETS_JEU)) {
+/*
+ * Panoplies de l'Allégresse dont le bonus ne vaut pas dès le départ (Equip40 / Equip46, relues le 2026-12-27 et vérifiées au point près sur la vidéo du même jour) :
+ * 129 : DÉF ignorée +1 % par tranche de 5 Panaches gagnés, 10 fois au plus. 130 : Allégresse de tous à la première comicompétence du porteur.
+ * 133 : Allégresse de l'allié visé (3 tours), DGT CRIT de tous (3 tours) si le porteur a au moins 10 points de Banger absolu.
+ */
+const RELUS_ALLEGRESSE = {
+  129: (e) => (e.t === "defIgnElation" ? [e, { ...e, t: "magical", v: 0.01 }] : [e]),
+  130: (e) => (e.t === "elation" ? [{ t: "oracleComi", v: e.v, piece: e.piece, relu: true }] : [e]),
+  133: (e) => (e.t === "elation" ? [{ t: "actriceEla", v: e.v, piece: e.piece, relu: true }] : e.t === "cd" ? [{ t: "actriceCd", v: e.v, piece: e.piece, relu: true }] : [e]),
+};
+for (const [id, brut] of Object.entries(SETS_JEU)) {
+  const j = RELUS_ALLEGRESSE[id] ? { ...brut, effets: brut.effets.flatMap(RELUS_ALLEGRESSE[id]) } : brut;
   const n1 = normal(j.nom), n2 = normal(j.nomEn);
   const liste = j.planaire ? PLANAIRES : CAVERNES;
   const deja = liste.find((x) => x.motif.test(n1) || x.motif.test(n2));

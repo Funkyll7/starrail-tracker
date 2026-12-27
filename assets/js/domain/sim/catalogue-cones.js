@@ -252,6 +252,8 @@ for (const [idJeu, ef] of [["23065", { t: "panacheComp", v: [10, 12, 14, 16, 18]
   const c = CONES.find((x) => x.idJeu === idJeu);
   if (c) c.effets = [...(c.effets || []), ef];
 }
+/* Au premier écho d'Aha : DÉF ignorée par toute l'équipe à partir de la première compétence lancée sur un seul autre allié (MEquip_23065_TeamAura), pas dès le départ. */
+{ const c = CONES.find((x) => x.idJeu === "23065"); if (c) c.effets = c.effets.map((e) => (e.t === "defIgn" ? { t: "auraEcho", v: e.v, relu: true } : e)); }
 /* Ascension terrestre sur Sunday : l'Hymne se cumule en combat (cumulsDimanche dans battle.js) au lieu d'être acquis d'emblée. */
 const t23034 = CONES.find((c) => c.idJeu === "23034");
 if (t23034) t23034.effets = t23034.effets.map((e) => (e.t === "dmg" && e.cible ? { ...e, hymne: true } : e));

@@ -13,7 +13,7 @@ import { kitPour, NOM_KIT, cle } from "./sim/profils.js";
 export const GROUPES = [[1001, 1224], [8001, 8003, 8005, 8007, 8009]];
 export const groupeDe = (gameId) => GROUPES.find((g) => g.includes(Number(gameId))) || [Number(gameId)];
 /** Pionnière (ids pairs) → même entrée que le Pionnier de la même Voie. */
-const idGroupe = (gameId) => (Number(gameId) >= 8000 && Number(gameId) % 2 === 0 ? Number(gameId) - 1 : Number(gameId));
+export const idGroupe = (gameId) => (Number(gameId) >= 8000 && Number(gameId) % 2 === 0 ? Number(gameId) - 1 : Number(gameId));
 
 const ELEM_JEU = { Fire: "fire", Ice: "ice", Imaginary: "imag", Physical: "phys", Quantum: "quantum", Thunder: "lightning", Wind: "wind" };
 const VOIE_JEU = { Warrior: "Destruction", Rogue: "Chasse", Mage: "Érudition", Shaman: "Harmonie", Warlock: "Nihilité", Knight: "Préservation", Priest: "Abondance", Memory: "Souvenir", Elation: "Allégresse" };

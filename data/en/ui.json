@@ -2162,6 +2162,8 @@
  "Niv.": "Lv.",
  "Aucun": "None",
  "Aucune relique": "No Relics",
+ "Pas encore lu en jeu : HoYoLAB ne donne que la Voie active. Passe sur cette Voie en jeu, puis rouvre le site : elle sera relevée toute seule. En attendant, « Guide si meilleur » dans les réglages de la recherche l'équipe selon le guide du jeu.": "Not read yet: HoYoLAB only gives the active Path. Switch to this Path in game, then reopen the site: it is picked up on its own. Meanwhile, \"Guide if better\" in the search settings equips them with the in-game guide.",
+ "HoYoLAB ne donne que la Voie active en jeu. Les autres se remplissent toutes seules : le site relève la Voie active à chaque visite, et les eidolons dans tes records.": "HoYoLAB only gives the Path active in game. The others fill in on their own: the site picks up the active Path at each visit, and the Eidolons from your records.",
  "Pas encore lu en jeu : HoYoLAB ne donne que la Voie active. Change de Voie en jeu, puis réimporte.": "Not read yet: HoYoLAB only gives the active Path. Switch Path in game, then import again.",
  "Pas encore de statistiques. Importe-le, ou remplis-les dans Réglages.": "No stats yet. Import them, or fill them in under Settings.",
  "Simulé :": "Simulated:",

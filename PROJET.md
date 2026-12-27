@@ -2752,6 +2752,15 @@ F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation),
 - **Reste refusé aussi** (200 combats) : Fiction 20284 nœud 1 Funkyll, 29 553 au mieux pour 29 680 (1 sur 500 avant les dernières corrections) ; Chaos 1037 étage 12 stellaire, 12 cycles au mieux avec Phaénon et Robin à la main pour 11 (en auto : 10 au mieux, 2 %).
 - Limites hautes, atteintes rarement : Fiction 20284 nœud 2 Funkyll 27 320 (2 %) ; Ombre 30223 nœud 2 Ourzon 3 867 (0,5 %).
 
+### 1.196.0 (2026-12-27) — Voies relevées toutes seules, Allégresse relue sur vidéo
+
+- **Import des Pionniers et des deux March 7th**, sans action ni redéploiement : `voiesDesRecords` / `completerVoies` (`domain/hoyolab.js`) lisent `rank` et `level` des personnages cités par les records HoYoLAB ; `releverVoie` (`ui/liaison.js`) relit la Voie active à l'ouverture du site et au retour sur l'onglet (30 min au moins entre deux relevés), sans toucher aux autres fiches. Une Voie jamais jouée depuis la liaison et absente des records reste « non lue » (stats du guide). Le calculateur `event/rpgcalc` n'a aucune adresse mondiale documentée : non utilisé.
+- **Corrigé** : la Pionnière (identifiants pairs) créait une seconde fiche à côté de la Voie déjà connue (`retrouver`).
+- **Vidéo du 2026-12-27, Ombre 30224 stellaire nœud 1** (Louve d'argent 999, Aha, Fu Xuan, Yao Guang) : DGT d'ouverture comparés un à un ; Escadron et Champs de force avant les techniques insérées (`TECH_INSEREE`) ; tout coup `ByElationDamage` est du type « comidégâts », même dans une ATQ normale (`typeDgt`) ; Belle aubaine après le coup final de l'ATQ renforcée ; Butin : 3 Panaches avant les DGT ; tours insérés avant les ultimes prêts ; compteur de l'E2 né avec le MVP.
+- **Équipement** : Illustre magical girl (DÉF ignorée par tranche de 5 Panaches), Oracle (première comicompétence), Actrice (allié visé, 3 tours), Au premier écho d'Aha (aura après la première compétence sur un allié).
+- **Auto-combat** : la compétence d'Aha vise le porteur de dégâts (`HighWP_DamageCarry`) ; Fu Xuan relance sa compétence au dernier tour de la Matrice.
+- **Record 3 860 atteint** : 3 combats sur 600 (avant : jamais). La médiane reste basse (3 797-3 802) : la Rupture du boss et la seconde série de Champs de force tombent rarement aussi bien que sur la vidéo.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

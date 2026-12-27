@@ -291,7 +291,9 @@ function effetsEquipement(perso, sets, cone, st, res) {
     if (e.t === "poete" || e.t === "sacerdos") continue;
     const dyn = seuilSuivi(e, e.v);
     if (dyn) { out.push(dyn); continue; }
-    if (e.t === "avance" && e.spdMin) { out.push({ t: "avance", v: e.v, min: e.spdMin, stat: "spd" }); continue; } // MRelic_308_Main : VIT lue à l'entrée en combat, aide d'Aha comprise
+    if (e.t === "avance" && e.spdMin) { out.push({ t: "avance", v: e.v, min: e.spdMin, stat: "spd" }); continue; }
+    if (e.t === "avance" && e.elationMin) { out.push({ t: "avance", v: e.v, min: e.elationMin / 100, stat: "elation" }); continue; } // Allégresse du combat (trace d'Aha comprise : vidéo du 2026-12-27, premier tour à 18 AV)
+    // MRelic_308_Main : VIT lue à l'entrée en combat, aide d'Aha comprise
     if (e.spdMin && st.spd < e.spdMin) continue;
     if (e.resMin && res < e.resMin) continue;
     if (e.crMin && (st.cr + st.crCond) * 100 < e.crMin) {
@@ -410,7 +412,7 @@ const SUIVI = { equipeAtk: "atkPct", equipeCd: "cd", atkPct: "atkPct", defPct: "
 function seuilSuivi(e, v) {
   const k = Object.keys(SEUILS).find((x) => e[x]);
   if (!k || !SUIVI[e.t]) return null;
-  return { t: "seuil", v, quoi: SUIVI[e.t], stat: SEUILS[k][0], min: e[k] / SEUILS[k][1], equipe: !!e.equipe || e.t.startsWith("equipe") };
+  return { t: "seuil", v, quoi: SUIVI[e.t], stat: SEUILS[k][0], min: e[k] / SEUILS[k][1], ...(k === "elationMin" ? { unique: true } : {}),  equipe: !!e.equipe || e.t.startsWith("equipe") };
 }
 
 function conditionsOk(e, st) {

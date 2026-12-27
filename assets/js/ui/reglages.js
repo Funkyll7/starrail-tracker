@@ -8,6 +8,7 @@ import { miseAJour, comparerVersions, notesEntre } from "../core/maj.js";
 import { listeNotes } from "./maj.js";
 import { BUFFS } from "./commun.js";
 import { etoilesDepuisHoyolab } from "../domain/performances.js";
+import { voiesDesRecords, completerVoies } from "../domain/hoyolab.js";
 import { t as trad } from "../core/langue.js";
 
 /**
@@ -21,11 +22,13 @@ export async function importerEtoilesJeu(nuage, compte) {
   const noms = { chaos: "Mémoire du chaos", fiction: "Fiction pure", ombre: "Fantômes", arbitrage: "Arbitrage" };
   const bilan = [], erreurs = [];
   let total = 0;
+  const voies = {};
   for (const mode of ["chaos", "fiction", "ombre", "arbitrage"]) {
     let n = 0, et = 0, st = 0;
     for (const ancien of [false, true]) {
       try {
         const r = await nuage.hoyolab({ action: "lire", quoi: mode, ancien });
+        voiesDesRecords(r.data, voies); // eidolons des Voies jouées dans les records
         const entrees = etoilesDepuisHoyolab(mode, r.data, saisons[mode]);
         // Trace courte de la réponse (sans aucun identifiant) : permet de voir dans un export pourquoi une étoile manque.
         if (!ancien && r.data) (compte.data.jeuLu ||= {})[mode] = { extra: r.data.extra_star_num ?? null, etages: (r.data.all_floor_detail || []).slice(0, 3)
@@ -37,6 +40,8 @@ export async function importerEtoilesJeu(nuage, compte) {
     total += n;
     if (n) bilan.push(`${noms[mode]} ${et}★${st ? " + ✦" : ""}`);
   }
+  const fiches = completerVoies(compte.personnages, voies);
+  if (fiches.length) compte.enregistrerPersos(fiches, `persos liés (${fiches.map((p) => p.nom).join(", ")})`);
   return { total, texte: `${total} niveaux mis à jour${bilan.length ? ` (saison en cours : ${bilan.join(", ")})` : ""}.${erreurs.length ? ` Non lus : ${erreurs.join(" · ")}` : ""}` };
 }
 

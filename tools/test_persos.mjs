@@ -28,6 +28,31 @@ const sansCrit = (s) => { for (const a of s.allies) a.cr = -10; return s; };
 /** PV perdus par l'ennemi e pendant f. */
 const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
 
+{ // Équipe d'Allégresse, relue le 2026-12-27 sur la vidéo de l'Ombre 30224 (nœud stellaire 1)
+  const eq = (sw = {}, ao = {}, yg = {}, fx = {}) => combat({ sw999: sw, aion: ao, fuxuan: fx, yaoguang: yg });
+  const paquet = (s) => { for (const e of s.enc.champ) { e.hp = e.max = 1e12; e.tough = e.toughMax = 1e6; } return sansCrit(s); };
+  // Un coup à la formule des comidégâts est du type « comidégâts », même dans une ATQ normale
+  const coup = (br, o) => { const s = paquet(eq()), a = s.get("sw999"), e = s.enc.champ[0]; s.g.braises = br; return perte(e, () => s.hit(a, 1000, "imag", [[e, 1, 0]], { kind: "basic", ...o })); };
+  const el = { elation: 30, allegresse: 1 };
+  verif(typeof coup(null, el) === "number" && coup(null, el) > 0, "Comidégâts : coup posé pendant une ATQ normale");
+  // Illustre magical girl : +1 % de DÉF ignorée par tranche de 5 Panaches gagnés, 10 au plus
+  const mg = (n) => { const s = paquet(eq({ effets: [{ t: "magical", v: 0.01 }] })), a = s.get("sw999"), e = s.enc.champ[0]; s.panacheGagne = n; return perte(e, () => s.hit(a, 1000, "imag", [[e, 1, 0]], { kind: "elation", ...el })); };
+  verif(mg(4) === mg(0) && mg(5) > mg(0) && mg(50) > mg(45) && mg(80) === mg(50), "Illustre magical girl : une tranche tous les 5 Panaches, dix au plus");
+  // Au premier écho d'Aha : l'aura naît à la première compétence sur un autre allié ; la compétence vise le porteur de dégâts
+  const s = paquet(eq({}, { effets: [{ t: "auraEcho", v: 0.16 }] })), aha = s.get("aion"), sw = s.get("sw999"), av = sw.defIgn || 0;
+  s.sp = 5; s.acteur = aha; KITS.aion.turn(s, aha);
+  verif(pres((sw.defIgn || 0) - av, 0.16) && s.g.emanateur === "sw999", `Aiôn ★ Aha : compétence sur Louve d'argent, aura d'équipe posée alors (${((sw.defIgn || 0) - av).toFixed(2)})`);
+  const x = sw.defIgn; s.sp = 5; KITS.aion.turn(s, aha);
+  { // Oracle, Actrice : Allégresse donnée au bon moment ; Matrice de Fu Xuan relancée quand il lui reste un tour
+    const z = paquet(eq({}, {}, { effets: [{ t: "actriceEla", v: 0.16 }, { t: "actriceCd", v: 0.12 }] })), y = z.get("yaoguang"), l = z.get("sw999");
+    z.cibler(y, z.allies); const tous = l.buffs.actriceEla > 0; z.cibler(y, [l]);
+    verif(!tous && l.buffs.actriceEla === 3 && z.g.actriceEla === 0.16, "Actrice des songes étoilés : un seul allié visé, 3 tours");
+    const f = z.get("fuxuan"); z.sp = 5; z.g.matrice = 0; const suite = [];
+    for (let i = 0; i < 4; i++) { const pc = z.sp; KITS.fuxuan.turn(z, f); suite.push(z.sp < pc ? "C" : "N"); z.sp = 4; }
+    verif(suite.join("") === "CNNC", `Fu Xuan en auto : compétence relancée pendant le dernier tour de la Matrice (${suite.join("")})`);
+  }
+  verif(pres(sw.defIgn, x), "Aiôn ★ Aha : l'aura du cône ne se cumule pas");
+}
 { // Micha
   const s = combat({ micha: E6, ruanmei: {} }), a = s.get("micha");
   const e = a.energy;
@@ -406,11 +431,12 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
     s.hit(w, 1000, "imag", [["boss", 1, 0], ["L", 1, 0], ["R", 1, 0]], { kind: "basic", reparti: true });
     verif(v.length === 5 && v.every((e, i) => e.hp < pv[i]), `DGT répartis : les 5 ennemis touchés (${v.map((e, i) => (e.hp < pv[i] ? 1 : 0))})`);
   }
-  // E2 de Louve d'argent : tout Score gagné depuis le début du combat compte, hors MVP compris
+  // E2 de Louve d'argent (Rank02_SumScore, OnCreate) : le compteur naît avec le MVP à la valeur du Score, puis additionne les hausses
   s = gros(combat({ sw999: { eidolon: 2 }, aion: {}, fuxuan: {}, yaoguang: {} })); w = s.get("sw999"); w.score = 0; w.sommeE2 = 0; w.mvp = false;
   gainPanache(s, 70);
-  verif(w.sommeE2 === 70 && w.score === 70, `Louve d'argent E2 : Score compté hors MVP (${w.sommeE2})`);
-  s.acteur = w; w.mvp = false; { const avS = w.sommeE2; KITS.sw999.ult(s, w); verif(w.sommeE2 >= avS, `Louve d'argent E2 : l'ultime ne remet pas le compteur à zéro (${w.sommeE2})`); }
+  const hors = w.sommeE2; w.mvp = true; w.sommeE2 = w.score; gainPanache(s, 10); // Score 70, puis + 10
+  verif(hors === 0 && w.score === 80 && w.sommeE2 === 80, `Louve d'argent E2 : compteur né avec le MVP au Score du moment, puis hausses (${hors}, ${w.sommeE2})`);
+  s.acteur = w; w.mvp = false; KITS.sw999.ult(s, w); verif(w.mvp && w.sommeE2 === w.score, `Louve d'argent E2 : au nouvel ultime, le compteur repart du Score du moment (${w.sommeE2}, Score ${w.score})`);
   // Attaque conjointe : chaque attaquant compte pour le Champ de force Aurora (vidéo d'Aglaé, Ombre 30223 : 5 → 7, 11 → 13, 14 → 16)
   {
     const O = D("ombre").find((z) => String(z.id) === "3022"), niv = O.etages.find((z) => String(z.id) === "30223"), pt = moitiesDe("ombre", O, niv, "normal")[0];

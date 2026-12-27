@@ -13,7 +13,7 @@ import { rendreCombats, bande } from "./ui/combats.js";
 import { rendrePersonnages, ouvrirPerso } from "./ui/personnages.js";
 import { rendreInfos } from "./ui/infos.js";
 import { rendreCompte, quitterCompte, connexion } from "./ui/moncompte.js";
-import { reprendreLien } from "./ui/liaison.js";
+import { reprendreLien, releverVoie } from "./ui/liaison.js";
 import { rendreOmbre } from "./ui/ombre.js";
 import { oublierRecherches } from "./ui/recherche.js";
 import { oublierResultats } from "./ui/equipes.js";
@@ -193,11 +193,13 @@ async function demarrer() {
 
   // Session Supabase existante, ou retour de la connexion : fusion avec le compte en ligne.
   if (await nuage.demarrer()) { ctx.rafraichir(); reprendreLien(ctx); }
+  const voie = () => releverVoie(ctx).then((n) => { if (n) ctx.rafraichir(); }).catch(() => {}); // HoYoLAB muet : le prochain passage réessaie
+  voie();
 
   // Retour sur l'onglet : relire ce que l'autre appareil a pu écrire.
   document.addEventListener("visibilitychange", () => {
     const s = actif();
-    if (document.visibilityState === "visible" && s.configure) s.relire().catch(() => {});
+    if (document.visibilityState === "visible" && s.configure) s.relire().catch(() => {}).then(voie);
     if (document.visibilityState === "hidden" && s.configure && compte.sale) s.envoyer("fermeture de l'onglet", true).catch(() => {});
   });
   window.addEventListener("online", () => {

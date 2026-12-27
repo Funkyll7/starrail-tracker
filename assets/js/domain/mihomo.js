@@ -22,6 +22,7 @@
  *   Les pourcentages sont des fractions (0,0324 pour 3,24 %).
  */
 
+import { idGroupe } from "./groupes.js";
 import { CONFIG } from "../config.js";
 import { cle, kitPour, NOM_KIT } from "./sim/profils.js";
 import { TRACES_JEU } from "./sim/traces-jeu.js";
@@ -313,10 +314,10 @@ export function retrouver(personnages, importe) {
   const liste = Object.values(personnages);
   // Deux persos à l'identifiant de jeu différent ne sont jamais le même, même s'ils portent le même nom
   // (March 7th Préservation 1001 et Chasse 1224 s'appellent toutes deux « March 7th » : la 2e écrasait la 1re).
-  const autreId = (p) => p.gameId && importe.gameId && Number(p.gameId) !== Number(importe.gameId);
+  const autreId = (p) => p.gameId && importe.gameId && idGroupe(p.gameId) !== idGroupe(importe.gameId); // Pionnière et Pionnier d'une même Voie : une seule fiche
   const parId = personnages[importe.id];
   return (
-    liste.find((p) => p.gameId && Number(p.gameId) === Number(importe.gameId)) ||
+    liste.find((p) => p.gameId && importe.gameId && idGroupe(p.gameId) === idGroupe(importe.gameId)) ||
     (parId && !autreId(parId) ? parId : null) ||
     // Même modèle de simulation (kit) : « Silver Wolf LV.999 » (ancienne fiche) = « Louve d'argent Niv. 999 » (HoYoLAB).
     (importe.kit ? liste.find((p) => !autreId(p) && kitDe(p) === importe.kit) : null) ||
