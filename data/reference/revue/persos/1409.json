@@ -2,7 +2,7 @@
   "id": "1409",
   "nom": "Hyacine",
   "cleSim": "hyacine",
-  "maj": "2026-12-15",
+  "maj": "2026-12-27",
   "resume": "Hyacine (Mémoire, vent) est une soigneuse de zone avec un mnémesprit, Ica : sa compétence et son ultime soignent toute l'équipe, son ultime lance l'état Pétrichor (PV max +30 % + 600) pendant lequel Ica inflige des DGT égaux à 20 % des soins cumulés. Le simulateur modélise soins, Pétrichor, Ica, traces et eidolons. Corrigé le 2026-12-15 : E1 (soin de 8 % après une attaque), E2 (VIT +30 % quand les PV baissent), E4 (DGT CRIT par point de VIT).",
   "capacites": [
     {
@@ -202,7 +202,8 @@
           "defaut": 30,
           "unite": "énergie"
         }
-      ]
+      ],
+      "note": "Corrigé le 2026-12-27 (1.195.0) : Garde-ciel part dès la fin de la capacité, avant l'ultime suivant, et Ica compte comme un mnémesprit (vidéo du joueur : 94 % puis 102 % de Nouvelle pousse au même tour)."
     },
     {
       "cle": "technique",
@@ -237,7 +238,8 @@
           "defaut": 2,
           "unite": "tours"
         }
-      ]
+      ],
+      "note": "Corrigé le 2026-12-27 (1.195.0) : ce soin entre dans le compte des soins d'Ica (vidéo du joueur : 5 soins de 3 262, mnémesprits compris)."
     },
     {
       "cle": "a2",

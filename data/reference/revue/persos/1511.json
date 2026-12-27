@@ -106,7 +106,8 @@
       "jeu": "Ultime à 8 Souhaissence (10 max). +1 Souhaissence après ATQ normale, compétence ou comicompétence. 1re fois que le Panache des alliés atteint 40 : +1 Souhaissence et DGT CRIT de tous +40 % 3 tours (renouvelable après le tour d'Aha).",
       "sim": "gainPanache (l.8957) : au 1er passage à 40 Panache : souh +1, buffs.aionCd = 3 (cd +0,4 via lcCond l.9018) ; g.aion40 remis à faux à la fin du Moment d'Aha. Souhaissence : +1 après base / compétence / comicompétence / début du tour de l'Émanateur.",
       "statut": "exact",
-      "source": "texte du jeu"
+      "source": "texte du jeu",
+      "note": "Corrigé le 2026-12-27 (1.195.0) : à la fin de tout Moment d'Aha, offert ou non, 1 Panache est ajouté par personnage de l'Allégresse (MBattleEvent_Elation_ListenElationTimeEnd) ; c'est un gain, compté par tous les effets qui écoutent le Panache. L'effet à 40 Panache est rendu à la fin du tour d'Aha (MAvatar_Nihilux_10_Passive_Main)."
     },
     {
       "cle": "talent-dette",
@@ -298,5 +299,5 @@
       "source": "texte du jeu"
     }
   ],
-  "maj": "2026-12-14"
+  "maj": "2026-12-27"
 }

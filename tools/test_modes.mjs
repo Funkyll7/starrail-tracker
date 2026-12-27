@@ -130,7 +130,7 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
 {
   // Robin à la main : l'ultime attend que chaque autre allié ait joué ; un allié en Retrait n'est pas attendu.
   const rob = { name: "robin", alive: true, main: true, av: 50 }, x = { alive: true, av: 10, aJoue: true }, y = { alive: true, av: 90 };
-  const s = { enc: {}, allies: [rob, x, y], extra: [], enUlts: true };
+  const s = { enc: {}, allies: [rob, x, y], extra: [], enUlts: true, rand: () => 0.9 };
   verif(robinAttend(s, rob) === true, "Robin à la main : attend le dernier allié");
   y.aJoue = true; verif(robinAttend(s, rob) === false, "Robin à la main : ultime une fois que tous ont joué");
   y.aJoue = false; y.parti = true; verif(robinAttend(s, rob) === false, "Robin à la main : allié en Retrait non attendu");

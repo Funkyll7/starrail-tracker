@@ -2,7 +2,7 @@
   "id": "1402",
   "nom": "Aglaé",
   "cleSim": "aglaea",
-  "maj": "2026-12-24",
+  "maj": "2026-12-27",
   "resume": "Principale foudre (Souvenir) qui joue avec son mnémesprit, la Costumière. Le simulateur modélise bien la Costumière (unité à part, VIT, PV, cumuls de VIT), la Posture de suprématie, le compte à rebours et l'ATQ conjointe. Écarts : énergie de la compétence (30 au lieu de 20), énergie de l'E1 absente, technique qui n'invoque pas la Costumière, E4 et E6 incomplets.",
   "capacites": [
     {
@@ -41,7 +41,7 @@
       "jeu": "Disponible en Posture de suprématie. Aglaé et la Costumière attaquent ensemble : 200% de l'ATQ d'Aglaé + 200% de l'ATQ de la Costumière sur la cible, 90% + 90% sur les cibles adjacentes (niv. 6). Ne rend pas de point de compétence. Énergie +20. Robustesse : 20 sur la cible (10 sur les adjacents d'après prydwen).",
       "sim": "battle.js KITS.aglaea.turn (branche a.posture) : deux hit() (Aglaé puis Costumière) à 200% / 90% adjacents avec l'ATQ + bonus de la trace A2, robustesse 20 sur la cible et 10 sur les adjacents (portée par le coup d'Aglaé), pas de PC, +20 énergie. Bonus E6 appliqué sur les deux coups.",
       "statut": "exact",
-      "note": "Le coup de la Costumière dans l'ATQ conjointe ne lui donne aucun cumul de VIT (voir E4 et Costumière).",
+      "note": "Le coup de la Costumière dans l'ATQ conjointe ne lui donne aucun cumul de VIT (voir E4 et Costumière). Corrigé le 2026-12-27 (1.195.0) : l'ATQ conjointe compte pour deux attaques contre le Champ de force Aurora (vidéo du joueur : 5 puis 7, 11 puis 13, 14 puis 16).",
       "source": "texte du jeu + AvatarSkillConfig 140208 (robustesse 20), https://www.prydwen.gg/star-rail/characters/aglaea",
       "params": [
         {

@@ -60,7 +60,7 @@
    "groupe": "Coups",
    "titre": "Puissance du savon",
    "jeu": "« Puissance du savon » (Skill04, phase 2, recharge 1, délai initial 1) — Inflige des DGT de type quantique à toutes les cibles alliées, leur applique l'effet Le travail, y'a que ça de vrai ! et accorde du Panache. Élément : quantique. Cible : toute l'équipe. Paramètres du jeu : [1.5, 1, 0.02, 5, 2, 1] (le 1er est le multiplicateur d'ATQ ; le sens des autres dépend de la capacité). Énergie donnée à l'allié touché : 10.",
-   "sim": "savonApres : la prochaine ATQ normale inflige 2 % des PV max et donne 5 Panaches ; la prochaine compétence rend 1 PC (1.171.0).",
+   "sim": "savonApres : la prochaine ATQ normale, tour inséré compris, inflige 2 % des PV max en DGT réels à une cible au hasard parmi celles touchées et donne 5 Panaches ; la prochaine compétence rend 1 PC (MCommon_Pam_ElationControl, 1.195.0).",
    "statut": "exact",
    "note": "Ennemi modélisé à la main (boss.json) : ces effets sont ceux de la modélisation manuelle, pas de l'interpréteur.",
    "source": "data/modes/capacites.json (texte et paramètres du jeu)",

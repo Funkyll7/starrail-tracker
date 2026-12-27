@@ -1,14 +1,27 @@
 {
-  "version": "1.194.0",
+  "version": "1.195.0",
   "date": "2026-12-27",
   "notes": [
-    "Simulateur comparé coup par coup à cinq combats filmés, avec les écarts trouvés corrigés dans le moteur.",
-    "Castorice : son dragon s'arrête quand le boss change de phase et reprend ensuite ; avec Cyrène, chaque Souffle remplit sa jauge.",
-    "Corrigés aussi : Anaxa, Fuofuo, Dimanche, Luocha, Hanya, Aglaé, Rappa, Aha sans équipe Allégresse, et les ensembles Messager du hackerspace et Héros de la chanson triomphale.",
-    "Malus de VIT, d'ATQ et de DÉF des ennemis : ils durent maintenant tous leurs tours, et la stat perdue est toujours rendue à la fin.",
-    "Import HoYoLAB : les niveaux d'aptitude sont enfin lus. Réimportez votre compte pour en profiter."
+    "Simulateur corrigé d'après neuf nouvelles vidéos et trois comptes : l'équipe d'Aglaé, celle de Castorice et Cyrène et l'équipe de Luciole retombent sur les résultats filmés.",
+    "Louve d'argent Niv. 999 : son ATQ normale renforcée reprend quand de nouveaux ennemis arrivent, et son ultime dépense bien 60 de Score.",
+    "Louve d'argent Niv. 999, Phaénon et Serval : leurs DGT répartis entre tous les ennemis touchent maintenant les cinq ennemis possibles, et l'E2 de Louve d'argent compte tout le Score gagné depuis le début du combat.",
+    "Cyrène, Hyacine, Nocterna, Dimanche, le Pionnier Harmonie et Aha : durées, énergie et DGT corrigés.",
+    "DGT de Rupture relus au chiffre près sur les vidéos, y compris quand la Rupture tombe au milieu d'une attaque.",
+    "Cible choisie par l'auto-combat : 96 personnages suivent maintenant les fichiers du jeu, attaques renforcées comprises."
   ],
   "historique": [
+    {
+      "version": "1.195.0",
+      "date": "2026-12-27",
+      "notes": [
+        "Simulateur corrigé d'après neuf nouvelles vidéos et trois comptes : l'équipe d'Aglaé, celle de Castorice et Cyrène et l'équipe de Luciole retombent sur les résultats filmés.",
+        "Louve d'argent Niv. 999 : son ATQ normale renforcée reprend quand de nouveaux ennemis arrivent, et son ultime dépense bien 60 de Score.",
+        "Louve d'argent Niv. 999, Phaénon et Serval : leurs DGT répartis entre tous les ennemis touchent maintenant les cinq ennemis possibles, et l'E2 de Louve d'argent compte tout le Score gagné depuis le début du combat.",
+        "Cyrène, Hyacine, Nocterna, Dimanche, le Pionnier Harmonie et Aha : durées, énergie et DGT corrigés.",
+        "DGT de Rupture relus au chiffre près sur les vidéos, y compris quand la Rupture tombe au milieu d'une attaque.",
+        "Cible choisie par l'auto-combat : 96 personnages suivent maintenant les fichiers du jeu, attaques renforcées comprises."
+      ]
+    },
     {
       "version": "1.194.0",
       "date": "2026-12-27",

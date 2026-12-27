@@ -2,7 +2,7 @@
   "id": "1413",
   "nom": "Nocterna",
   "cleSim": "nocterna",
-  "maj": "2026-12-15",
+  "maj": "2026-12-27",
   "resume": "Nocterna (Souvenir, glace) a des DGT basés sur ses PV max et invoque le mnémesprit Nox, qui accumule des Vestiges puis lance Évanouissement des rêves. Le simulateur modélise Nox, les Vestiges, Énigme sibylline, les traces et les eidolons. Corrigé le 2026-12-15 : E6 (PÉN de RÉS +20 %, 30 % des Vestiges rendus), ultime (robustesse 30, valeurs selon le niveau), Énigme et talent selon le niveau. À confirmer en jeu : E1 (nombre d'ennemis supposé 3), E4, technique.",
   "capacites": [
     {
@@ -286,7 +286,8 @@
           "defaut": 40,
           "unite": "Vestiges"
         }
-      ]
+      ],
+      "note": "Corrigé le 2026-12-27 (1.195.0) : les PV que perd Nox en disparaissant remplissent la jauge de Castorice (vidéo du joueur : 11 % puis 25 %)."
     },
     {
       "cle": "a2",

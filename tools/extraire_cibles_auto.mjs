@@ -6,15 +6,20 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { kitPour } from "../assets/js/domain/sim/profils.js";
 const depot = process.argv[2];
 const lire = (f) => JSON.parse(execFileSync("git", ["show", `HEAD:${f}`], { cwd: depot, maxBuffer: 1 << 28 }));
-const GROUPES = { BasePp_Common_SingleAttack: "pv", BasePp_Common_WeakBreak: "faible", AddpP_Common_SelfNeighbour: "voisins", BasePp_Common_StrongEnemiyPriority: "fort" };
+const GROUPES = { BasePp_Common_SingleAttack: "pv", BasePp_Common_WeakBreak: "faible", AddpP_Common_SelfNeighbour: "voisins", BasePp_Common_StrongEnemiyPriority: "fort", BasePp_Common_Weak: "faibleSeul",
+  // Groupes propres à un personnage, écrits dans noteCible (GROUPES_PROPRES de battle.js)
+  BasePp_Sam_SingleAttack: "sam", BasepP_Sam_Skill21Groups: "sam21", BasepP_TheHerta_Skill01Groups: "herta1", BasepP_TheHerta_SkillGroups: "herta2", BasepP_TheHerta_Skill02Groups: "herta21",
+  BasepP_Rappa_Skill11AndSkill12Groups_TargetCount: "rappa11" };
+/** Capacité renforcée, quand elle ne vise pas comme la capacité ordinaire (l'état qui la donne : ETAT_RENF de battle.js). */
+const RENF = { luciole: "Skill21", rappa: "Skill11", theherta: "Skill21", jingliu: "Skill21", blade: "Skill11", qingque: "Skill11", gallagher: "Skill11", march: "Skill11", fugue: "Skill11", aglaea: "Skill11", mydei: "Skill21", saber: "Skill11" };
 const sortie = {}, inconnus = {};
-for (const a of lire("ExcelOutput/AvatarConfig.json")) {
+for (const a of [...lire("ExcelOutput/AvatarConfig.json"), ...lire("ExcelOutput/AvatarConfigLD.json")]) { // LD : personnages de collaboration (Saber, Archer, Rin, Gilgamesh)
   const kit = kitPour({ nom: "", gameId: a.AvatarID });
   if (!kit || !a.AIPath || sortie[kit]) continue;
   let ia;
   try { ia = lire(a.AIPath); } catch { continue; }
   const o = {};
-  for (const [cle, sk] of [["normale", "Skill01"], ["comp", "Skill02"]]) {
+  for (const [cle, sk] of [["normale", "Skill01"], ["comp", "Skill02"], ["renf", RENF[kit]]]) {
     const g = ia.SkillMap && ia.SkillMap[sk] && ia.SkillMap[sk].ComplexSkillAI;
     if (!g) continue;
     const p = {};

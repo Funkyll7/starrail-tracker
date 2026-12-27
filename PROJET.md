@@ -2736,6 +2736,20 @@ Vidéos : Fiction 20284 nœud 1 (Anaxa), Ombre 30223 nœuds 1 (Anaxa) et 2 (Cast
   - Compte principal, Ombre 3022 nœud 3, Phaénon (60 combats) : 3 511 : 3 452 en auto, 3 458 à la main (maximum 3 542 et 3 530).
 - **Ouvert** : les trois nœuds refusés d'Ourzon (niveaux d'aptitude supposés, aucune vidéo). Sim au-dessus d'anciens records : Ombre 3022 nœud 3, Hysilens 2 970 pour 2 709 (déjà 2 964 en 1.183.0).
 
+### 1.195.0 (2026-12-27) — neuf vidéos et trois comptes du soir, Louve d'argent, Cyrène, Rupture, cible de l'auto
+F = 1 partout. Vidéos : trois Pionniers (Harmonie, Destruction, Préservation), Ombre 30223 (Castorice, Aglaé) et Fiction 20284 (Phaénon, Castorice) du compte Ourzon.
+- **Attaque conjointe** : chaque attaquant compte contre le Champ de force Aurora. Compteur lu à l'écran (Aglaé et la Costumière) : 5 → 7, 11 → 13, 14 → 16. `conjointe` dans `battle.js` (Costumière, Aile du néant, Mem).
+- **Louve d'argent Niv. 999** : l'ATQ renforcée s'arrête sans ennemi et reprend dans un tour inséré (`IsStackingSkill11Succession`) ; l'ultime coûte 60 de Score et rend l'excédent (`_tmp_OverflowSP`) ; Braises complétées même en MVP incontestée.
+- **E2 de Louve d'argent** (`MAvatar_SilverWolf999_00_Rank02_SumScore`) : compteur posé dès le début du combat et jamais remis à zéro ; tout Score gagné compte, hors MVP et avant le coût de l'ultime ; un tour inséré tous les 120. Un seul `DamagePerformFinish` par ATQ renforcée : ses trois Butins ne sont pas des attaques à part ; un Butin inséré (`Item_Insert`) en est une.
+- **DGT répartis entre tous les ennemis** : 5 cibles au plus, comme les autres zones (avant : la cible principale et ses deux voisins). Louve d'argent, Phaénon, Serval (chocs de l'ultime) et les comidégâts partagés.
+- **Puissance du savon** (`MCommon_Pam_ElationControl`) : vaut aussi dans un tour inséré ; ses DGT réels (2 % des PV max) visent une cible au hasard parmi celles de l'attaque.
+- **Moment d'Aha** : à la fin de chacun, offert ou non, +1 Panache par personnage de l'Allégresse, compté comme un gain (`MBattleEvent_Elation_ListenElationTimeEnd`). Règle des 40 Panache rendue à la fin du tour d'Aha.
+- **Cyrène** : premier ultime ouvert à 24 mais payé 12 ; 1 Réminiscence par tour d'Aile du néant (la 1.194.0 en comptait une par Souffle, contredite par la seconde vidéo) ; DGT réels sur la cible touchée. **Hyacine** : talent d'Ica dès la fin de la capacité, soin de technique compté. **Nocterna** : les PV de Nox remplissent la jauge de Castorice.
+- **Rupture** : coups suivants d'une attaque portés sur l'ennemi déjà rompu (`_coups`, `tools/extraire_coups.mjs`) ; × 0,9 pour celui qui rompt, × 1 ensuite ; DÉF ignorée (Brigade de fer, Ruan Mei E1…) ; Horloger 4 pièces ; E4 du Pionnier Harmonie.
+- **Dimanche** : le Draco spiritus de l'Alter ego compte comme une invocation. **Cible de l'auto** : 96 personnages, capacités renforcées comprises (`_cibles`), égalités tirées au hasard.
+- **Reste refusé** : Ombre 30224 stellaire nœud 1 (Louve d'argent / Aha / Fu Xuan / Yao Guang), 3 754 à 3 826 pour 3 860 réels. Vérifiés, ne pas refaire : charge de Pommy (80), charges du Champ de force (16, comidégâts 2), immunités, bénédiction « Chute de la cité des démons », Braises 3110018, coût de l'ultime. Première Rupture à 99 AV : il manque peu de robustesse à 68 AV. Une vidéo de ce nœud trancherait (saison finie le 28/12/2026).
+- Limites hautes, atteintes rarement : Fiction 20284 nœud 1 Funkyll 29 680 (1 sur 500), nœud 2 27 320 (3 %) ; Ombre 30223 nœud 2 Ourzon 3 867 (1 %).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.

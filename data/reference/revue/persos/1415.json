@@ -2,7 +2,7 @@
   "id": "1415",
   "nom": "Cyrène",
   "cleSim": "cyrene",
-  "maj": "2026-12-15",
+  "maj": "2026-12-27",
   "resume": "Cyrène (Souvenir, glace) accumule des Réminiscences quand ses alliés agissent, déploie une zone de DGT réels, puis invoque le Démiurge (ultime unique) qui lance Menuet de fleurs et de flèches et bénit un allié (Odes). Le simulateur modélise les Réminiscences, la zone, l'ultime, le Démiurge, les Odes principales, les traces et les eidolons. Corrigé le 2026-12-15 : A6 (PÉN de RÉS glace), E1, E2, E4, E6, niveau de la zone. Les Odes des autres Héritiers ne sont pas toutes revues ici.",
   "capacites": [
     {
@@ -41,7 +41,7 @@
       "jeu": "+3 Réminiscences. Zone 2 tours (−1 à chaque tour de Cyrène) : chaque instance de DGT alliée inflige 24 % de DGT réels en plus.",
       "sim": "battle.js KITS.cyrene.turn : g.cyreneZone = PJ(comp.duree, 2), Réminiscences PJ(comp.remi, 3) ; battle.js hit : total × (1 + PJ(comp.valeur, nv 0.24) + E2).",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-15 : 24 % fixes, la zone suit maintenant le niveau de la compétence.",
+      "note": "Corrigé le 2026-12-15 : 24 % fixes, la zone suit maintenant le niveau de la compétence. Corrigé le 2026-12-27 (1.195.0) : les DGT réels frappent l'ennemi qui a subi le coup, une instance par instance (vidéo du joueur : 79 131 et 18 991 sur la même cible).",
       "source": "persos.json",
       "params": [
         {
@@ -85,7 +85,8 @@
           "defaut": 0.5,
           "unite": "taux CRIT"
         }
-      ]
+      ],
+      "note": "Corrigé le 2026-12-27 (1.195.0) : le premier ultime s'ouvre à 24 Réminiscences mais n'en coûte que 12, comme les suivants (vidéo du joueur : 26 puis 14)."
     },
     {
       "cle": "atqr",
@@ -134,9 +135,9 @@
       "groupe": "Compétences",
       "titre": "Talent — Les cœurs s'unissent",
       "jeu": "Avenir à tous les coéquipiers et mnémesprits au début du combat et après chaque action de Cyrène. Un allié sous Avenir agit : +1 Réminiscence. DGT de tous les alliés +20 %. À 24 Réminiscences l'ultime est disponible (27 au plus).",
-      "sim": "battle.js hit : dmg + PJ(talent.valeur, nv 20 %) ; cyAvenir : +1 par tour, ultime, Souffle du dragon et capacité insérée d'un mnémesprit (max 27) ; cyreneUlt : seuil 24.",
+      "sim": "battle.js hit : dmg + PJ(talent.valeur, nv 20 %) ; cyAvenir : +1 par tour, ultime et capacité insérée d'un mnémesprit (max 27) ; cyreneUlt : seuil 24.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-15 (données du jeu) : +20 % de DGT suit maintenant le niveau du talent (22 % à E3 : AvatarSkillConfig 141504 niveau 12). La dissipation des malus à 24 Réminiscences n'est pas modélisée. Corrigé le 2026-12-27 : chaque capacité d'un mnémesprit compte (MAvatar_Cyrene_00_Passive_Teamate, OnBeforeSkillUse et OnInsertAbilityStart), donc chaque Souffle d'Aile du néant.",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : +20 % de DGT suit maintenant le niveau du talent (22 % à E3 : AvatarSkillConfig 141504 niveau 12). La dissipation des malus à 24 Réminiscences n'est pas modélisée. Corrigé le 2026-12-27 (1.195.0) : un tour d'Aile du néant donne 1 Réminiscence, quel que soit le nombre de Souffles, et l'explosion de fin de série n'en donne pas (vidéo du joueur : 23 avant, 23 après). La 1.194.0 en comptait une par Souffle.",
       "source": "persos.json",
       "params": [
         {

@@ -3,7 +3,7 @@
  * (dernière saison de la Mémoire du chaos, stats par défaut des kits).
  */
 import { readFileSync } from "node:fs";
-import { Battle, effetSurAllie, gainPanache, runRencontre, KITS_SIMULES as KITS } from "../assets/js/domain/sim/battle.js";
+import { Battle, effetSurAllie, gainPanache, remplirJauges, runRencontre, KITS_SIMULES as KITS } from "../assets/js/domain/sim/battle.js";
 import { moitiesDe, simulerMoitie, vaguesDe } from "../assets/js/domain/sim/modes.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
@@ -102,7 +102,7 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
 }
 { // Pionnier·ère (Destruction)
   const s = combat({ mcdestru: E6, ruanmei: {} }), a = s.get("mcdestru"), x = s.enc.champ.find((e) => e.faibles.has("phys"));
-  s.enc.cible = x; x.hp = 1; x.max = 1e6; s.acteur = a; a.ruptN = 0; a.hp = 1;
+  s.enc.cible = x; for (const e of s.enc.champ) { e.hp = 1; e.max = 1e6; } s.acteur = a; /* cibles à égalité : le jeu en prend une au hasard */ a.ruptN = 0; a.hp = 1;
   ult(s, "mcdestru");
   verif(a.energy >= 15 && a.ruptN >= 1 && a.hp > 1, `Pionnier (Destruction) E1, E2, E6 : élimination par l'ultime (énergie ${a.energy.toFixed(0)}, cumuls ${a.ruptN}, PV ${a.hp.toFixed(0)})`);
 }
@@ -299,14 +299,15 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   verif(n > 1 && s.enc.valeur === un && un >= 3 * n && un <= 3 * n + 2, `Délire : ${n} ennemis touchés par rebonds = ${un} points de jauge`);
 }
 { // 1.194.0 : règles tranchées par les vidéos du 2026-12-27
-  // Cyrène : chaque capacité d'un mnémesprit donne 1 Réminiscence (MAvatar_Cyrene_00_Passive_Teamate, OnBeforeSkillUse / OnInsertAbilityStart)
+  // Cyrène : 1 Réminiscence par tour du mnémesprit, série de Souffles et explosion comprises (deuxième vidéo du 2026-12-27 : 23 avant l'explosion, 23 après ;
+  // la 1.194.0 en comptait une par Souffle)
   let s = combat({ castorice: {}, cyrene: {}, nocterna: {}, hyacine: {} }), c = s.get("castorice"), cy = s.get("cyrene");
   for (const e of s.enc.vivants()) e.hp = e.max = 1e12;
   cy.remi = 0; s.g.newbud = 34000; KITS.castorice.ult(s, c);
   const w = s.nw; cy.remi = 0; let dits = []; const say = s.say.bind(s); s.say = (m) => { dits.push(m); say(m); };
-  KITS.netherwing.turn(s, w);
+  s.tourAllie(w);
   const k = Number((/Netherwing : (\d+) Souffles/.exec(dits.join("|")) || [])[1]);
-  verif(k > 1 && cy.remi >= Math.min(27, k), `Cyrène : ${k} Souffles et l'explosion = ${cy.remi} Réminiscences`);
+  verif(k > 1 && cy.remi === 1, `Cyrène : tour de Netherwing de ${k} Souffles et l'explosion = ${cy.remi} Réminiscence`);
   // Messager du hackerspace (MRelic_114_Main) : seulement un ultime dont la cible comprend des alliés ; deux porteurs ne s'ajoutent pas
   s = combat({ ruanmei: { effets: [{ t: "messager", v: 0.12 }] }, sunday: { effets: [{ t: "messager", v: 0.12 }] }, tribbie: { effets: [{ t: "messager", v: 0.12 }] }, castorice: {} });
   const cas = s.get("castorice"), vc = cas.spd, joueUlt = (k) => { const a = s.get(k); a.energy = a.ecost; s.ultsPrets(); };
@@ -351,6 +352,78 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   s.enc.ahaCycle = 10; gainPanache(s, 5); runRencontre(s, CAP, 900);
   const n = s.nRires || 0;
   verif(s.aha && s.enc.cycleVu > 1 && Math.abs(n - s.enc.cycleVu) <= 1, `Aha de cycle sans Allégresse : ${n} rires en ${s.enc.cycleVu} cycles`);
+}
+{ // 1.195.0 : règles tranchées par les vidéos du 2026-12-27 au soir et par la relecture des fichiers du jeu
+  const gros = (s) => { for (const e of s.enc.vivants()) { e.hp = e.max = 1e12; e.tough = 1e6; } return s; };
+  // Louve d'argent Niv. 999 : l'ultime coûte 60 de Score, l'excédent reste (Skill03_Phase02, _tmp_OverflowSP) ; +20 par sa trace
+  let s = gros(combat({ sw999: {}, aion: {}, fuxuan: {}, yaoguang: {} })), w = s.get("sw999");
+  w.score = 90; s.acteur = w; s.panache = 0; KITS.sw999.ult(s, w);
+  verif(w.mvp && w.score >= 50 && w.score < 90, `Louve d'argent : 90 de Score avant l'ultime, ${w.score} après (coût 60, trace +20)`);
+  // ATQ renforcée interrompue faute d'ennemi : tirs et Butins gardés, la charge n'est pas consommée ; reprise puis coup final
+  s = gros(combat({ sw999: {}, aion: {}, fuxuan: {}, yaoguang: {} })); w = s.get("sw999");
+  w.score = 60; s.acteur = w; KITS.sw999.ult(s, w); w.sommeE2 = 0; const charges = w.renf;
+  const viv = s.enc.vivants; let vides = 0; const degats = s.hit.bind(s);
+  s.hit = (...a) => { const r = degats(...a); if (a[0] === w && ++vides === 2) s.enc.vivants = () => []; return r; };
+  KITS.sw999.turn(s, w);
+  const reste = w.succession && { ...w.succession };
+  s.hit = degats; s.enc.vivants = viv;
+  verif(reste && reste.tirs > 0 && reste.tirs < 100 && reste.butins === 3 && w.renf === charges, `Louve d'argent : ATQ renforcée interrompue, ${reste && reste.tirs} tirs et ${reste && reste.butins} Butins gardés`);
+  KITS.sw999.turn(s, w);
+  verif(!w.succession && w.renf === charges - 1, "Louve d'argent : reprise jusqu'au coup final, une seule charge consommée");
+  // Moment d'Aha : le Panache consommé, puis 1 par personnage de l'Allégresse AJOUTÉ (donc compté par le Score)
+  s = gros(combat({ sw999: {}, aion: {}, fuxuan: {}, yaoguang: {} })); w = s.get("sw999"); w.score = 0; s.panache = 0; gainPanache(s, 7);
+  verif(w.score >= 7 && s.panache >= 7, `Louve d'argent : chaque Panache gagné donne autant de Score (${w.score})`);
+  // Braises destructrices : jauge spéciale complétée même en MVP incontestée
+  w.mvp = true; w.score = 10; remplirJauges(s, null, w);
+  verif(w.score === 60, `Braises : Score complété à ${w.score} en MVP incontestée`);
+  // Cyrène : son premier ultime s'ouvre à 24 Réminiscences et n'en coûte que 12
+  s = gros(combat({ castorice: {}, cyrene: {}, nocterna: {}, hyacine: {} })); const cy = s.get("cyrene");
+  cy.remi = 26; s.acteur = cy; const dits = [], say = s.say.bind(s); s.say = (m) => { dits.push(m); say(m); };
+  const gagne = { n: 0 }; let garde = cy.remi;
+  Object.defineProperty(cy, "remi", { get: () => garde, set: (v) => { if (v < garde) gagne.n += garde - v; garde = v; }, configurable: true });
+  KITS.cyrene.ult(s, cy);
+  verif(gagne.n === 12, `Cyrène : ultime à 26 Réminiscences, coût ${gagne.n}`);
+  // DGT réels de la zone de Cyrène : sur l'ennemi qui a subi le coup, dans la même proportion
+  s = sansCrit(gros(combat({ castorice: {}, cyrene: {}, nocterna: {}, hyacine: {} }))); const cs = s.get("castorice"), [x, y] = s.enc.champ;
+  const coup = () => { const a0 = x.hp, b0 = y ? y.hp : 0; s.hit(cs, 1000, "quantum", [[x, 1, 0]], { kind: "skill" }); return [a0 - x.hp, y ? b0 - y.hp : 0]; };
+  s.g.cyreneZone = 0; const sans = coup(); s.g.cyreneZone = 3; const avec = coup();
+  verif(avec[0] > sans[0] * 1.2 && avec[1] === sans[1], `Cyrène : DGT réels sur la seule cible touchée (× ${(avec[0] / sans[0]).toFixed(2)})`);
+  // Horloger 4 pièces (MRelic_118_Sub) : +30 % d'effet de Rupture pour l'équipe quand l'ultime vise des alliés
+  s = gros(combat({ mcharmo: { effets: [{ t: "horloger", v: 0.3 }] }, luciole: {}, ruanmei: {}, gallagher: {} })); const h = s.get("mcharmo");
+  for (const z of s.allies) if (typeof z.energy === "number") z.energy = 0;
+  h.energy = h.ecost; s.ultsPrets();
+  verif(s.allies.every((z) => z.buffs.horloger > 0), "Horloger 4 pièces : effet posé sur toute l'équipe par l'ultime du Pionnier Harmonie");
+  // Dimanche : le Draco spiritus de l'Alter ego compte comme une invocation, il joue aussitôt après la cible
+  s = gros(combat({ phainon: {}, danhengpt: {}, sunday: {}, robin: {} })); const dim = s.get("sunday"), ph = s.get("phainon");
+  s.g.alterEgo = "phainon"; if (!s.draco) { s.acteur = s.get("danhengpt"); s.sp = 5; KITS.danhengpt.turn(s, s.get("danhengpt")); }
+  if (s.draco) { s.g.alterEgo = "phainon"; s.draco.av = 60; ph.av = 60; s.sp = 5; dim.energy = 0; s.acteur = dim; KITS.sunday.turn(s, dim); }
+  verif(s.draco && s.draco.av === 0 && s.g.sunAInvoc, `Dimanche : Draco avancé avec l'Alter ego (${s.draco && s.draco.av})`);
+  // DGT répartis entre tous les ennemis : jusqu'à 5 cibles, même si la cible principale est au bord ; total inchangé
+  s = gros(combat({ sw999: {}, aion: {}, fuxuan: {}, yaoguang: {} })); w = s.get("sw999");
+  while (s.enc.vivants().length < 5) { const e0 = s.enc.vivants()[0]; s.enc.champ.push(Object.assign(Object.create(Object.getPrototypeOf(e0)), e0, { id: "x" + s.enc.champ.length, buffs: {} })); }
+  {
+    const v = s.enc.vivants(), pv = v.map((e) => e.hp); s.enc.cible = v[0]; s.acteur = w;
+    s.hit(w, 1000, "imag", [["boss", 1, 0], ["L", 1, 0], ["R", 1, 0]], { kind: "basic", reparti: true });
+    verif(v.length === 5 && v.every((e, i) => e.hp < pv[i]), `DGT répartis : les 5 ennemis touchés (${v.map((e, i) => (e.hp < pv[i] ? 1 : 0))})`);
+  }
+  // E2 de Louve d'argent : tout Score gagné depuis le début du combat compte, hors MVP compris
+  s = gros(combat({ sw999: { eidolon: 2 }, aion: {}, fuxuan: {}, yaoguang: {} })); w = s.get("sw999"); w.score = 0; w.sommeE2 = 0; w.mvp = false;
+  gainPanache(s, 70);
+  verif(w.sommeE2 === 70 && w.score === 70, `Louve d'argent E2 : Score compté hors MVP (${w.sommeE2})`);
+  s.acteur = w; w.mvp = false; { const avS = w.sommeE2; KITS.sw999.ult(s, w); verif(w.sommeE2 >= avS, `Louve d'argent E2 : l'ultime ne remet pas le compteur à zéro (${w.sommeE2})`); }
+  // Attaque conjointe : chaque attaquant compte pour le Champ de force Aurora (vidéo d'Aglaé, Ombre 30223 : 5 → 7, 11 → 13, 14 → 16)
+  {
+    const O = D("ombre").find((z) => String(z.id) === "3022"), niv = O.etages.find((z) => String(z.id) === "30223"), pt = moitiesDe("ombre", O, niv, "normal")[0];
+    const vus = []; const coupVrai = Battle.prototype.hit;
+    Battle.prototype.hit = function (q, ...r) {
+      const av = this.enc ? this.enc.champ.filter((z) => z.aurora && z.aurora.bouclier && z.alive && !z.aurora.pret).map((z) => [z, z.aurora.charge]) : [];
+      const res = coupVrai.call(this, q, ...r);
+      if (q.name === "costumiere" && r[3] && r[3].conjointe) for (const [z, n] of av) vus.push(z.aurora.charge - n);
+      return res;
+    };
+    try { simulerMoitie(["aglaea", "sunday", "robin", "danhengpt"].map((kit) => ({ kit, st: {} })), "ombre", pt.niv, pt.moitie, { ennemis: ENNEMIS, capacites: CAP, calage: CALAGE, boss: D("boss"), ia: IA }, 1, 1); } finally { Battle.prototype.hit = coupVrai; }
+    verif(vus.filter((n) => n === 1).length > 3 && vus.every((n) => n <= 1), `Champ de force Aurora : la Costumière ajoute 1 charge à l’attaque conjointe (${vus.slice(0, 6)})`);
+  }
 }
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");
