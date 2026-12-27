@@ -95,7 +95,7 @@ export const CONES = [
   {
     id: "psim", voie: "Harmonie", r: 5, nom: "Past Self in Mirror", fr: "Reflet du passé", motif: /past self|reflet du passe/,
     base: { hp: 1058, atk: 529, def: 529 }, stats: { brk: [60, 70, 80, 90, 100] },
-    effets: [{ t: "dmgEquipeSurUlt", v: [0.24, 0.28, 0.32, 0.36, 0.4], tours: 3 }, { t: "energieEquipeDebut", v: [10, 12.5, 15, 17.5, 20] }, { t: "energieVague", v: [10, 12.5, 15, 17.5, 20] }, { t: "pcUltRupture", v: [1.5, 1.5, 1.5, 1.5, 1.5] }],
+    effets: [{ t: "dmgEquipeSurUlt", v: [0.24, 0.28, 0.32, 0.36, 0.4], tours: 3 }, { t: "energieEquipeDebut", v: [10, 12.5, 15, 17.5, 20], fixe: true }, { t: "energieVague", v: [10, 12.5, 15, 17.5, 20] }, { t: "pcUltRupture", v: [1.5, 1.5, 1.5, 1.5, 1.5] }],
     texte: "Rupture +60–100 % ; ultime : équipe +24–40 % DGT 3 tours ; +10–20 énergie à tous au départ",
   },
   {

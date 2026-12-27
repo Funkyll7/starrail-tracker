@@ -3,7 +3,7 @@
  * (dernière saison de la Mémoire du chaos, stats par défaut des kits).
  */
 import { readFileSync } from "node:fs";
-import { Battle, KITS_SIMULES as KITS } from "../assets/js/domain/sim/battle.js";
+import { Battle, effetSurAllie, gainPanache, runRencontre, KITS_SIMULES as KITS } from "../assets/js/domain/sim/battle.js";
 import { moitiesDe, simulerMoitie, vaguesDe } from "../assets/js/domain/sim/modes.js";
 const R = new URL("..", import.meta.url).pathname;
 const D = (f) => JSON.parse(readFileSync(`${R}data/modes/${f}.json`));
@@ -63,6 +63,12 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   Object.defineProperty(s2.g, "reSoinTour", { get: () => g.v, set: (z) => { g.v = z; if (z === false) v.push(1); } });
   s2.run(200);
   verif(v.length > 5, `Robin • Summeretto : compteurs rendus à chaque tour (${v.length} fois en 200 AV)`);
+}
+{ // « Supplice du prêtre » 4 pièces : tout porteur dont la compétence vise un seul allié (MRelic_121_Main)
+  const joue = (st) => { const s = combat({ bronya: st, castorice: {} }), a = s.get("bronya"), t = s.get("castorice"); s.sp = 5; a.energy = 0; s.acteur = s.tourDe = a; KITS.bronya.turn(s, a); KITS.bronya.turn(s, a); KITS.bronya.turn(s, a); s.tourDe = null; return t.sacs ? t.sacs.get(a) : null; };
+  const m = joue({ sacerdos: true });
+  verif(m && m.n === 2 && m.fin === 2, `Bronya, Supplice du prêtre : 2 cumuls au plus sur sa cible, 2 tours (${m && m.n}, ${m && m.fin})`);
+  verif(joue({}) === null, "Bronya sans l'ensemble : aucun cumul");
 }
 { // Aglaé
   const s = combat({ aglaea: E6, ruanmei: {} }), a = s.get("aglaea");
@@ -291,6 +297,60 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
   s.enc.vivants().forEach((e, i) => { e.hp = e.max = 1e12; s.hit(a, 1, "wind", [[e, 1, 0]], { kind: "skill", attack: i === 0 }); });
   const un = s.enc.valeur; s.hit(a, 1, "wind", [["boss", 1, 0]], { kind: "skill", attack: false });
   verif(n > 1 && s.enc.valeur === un && un >= 3 * n && un <= 3 * n + 2, `Délire : ${n} ennemis touchés par rebonds = ${un} points de jauge`);
+}
+{ // 1.194.0 : règles tranchées par les vidéos du 2026-12-27
+  // Cyrène : chaque capacité d'un mnémesprit donne 1 Réminiscence (MAvatar_Cyrene_00_Passive_Teamate, OnBeforeSkillUse / OnInsertAbilityStart)
+  let s = combat({ castorice: {}, cyrene: {}, nocterna: {}, hyacine: {} }), c = s.get("castorice"), cy = s.get("cyrene");
+  for (const e of s.enc.vivants()) e.hp = e.max = 1e12;
+  cy.remi = 0; s.g.newbud = 34000; KITS.castorice.ult(s, c);
+  const w = s.nw; cy.remi = 0; let dits = []; const say = s.say.bind(s); s.say = (m) => { dits.push(m); say(m); };
+  KITS.netherwing.turn(s, w);
+  const k = Number((/Netherwing : (\d+) Souffles/.exec(dits.join("|")) || [])[1]);
+  verif(k > 1 && cy.remi >= Math.min(27, k), `Cyrène : ${k} Souffles et l'explosion = ${cy.remi} Réminiscences`);
+  // Messager du hackerspace (MRelic_114_Main) : seulement un ultime dont la cible comprend des alliés ; deux porteurs ne s'ajoutent pas
+  s = combat({ ruanmei: { effets: [{ t: "messager", v: 0.12 }] }, sunday: { effets: [{ t: "messager", v: 0.12 }] }, tribbie: { effets: [{ t: "messager", v: 0.12 }] }, castorice: {} });
+  const cas = s.get("castorice"), vc = cas.spd, joueUlt = (k) => { const a = s.get(k); a.energy = a.ecost; s.ultsPrets(); };
+  for (const x of s.allies) x.energy = 0;
+  joueUlt("tribbie"); const apresTri = cas.spd - vc; joueUlt("sunday"); const apresDim = cas.spd - vc;
+  verif(pres(apresTri, 0) && pres(apresDim, 0.12 * cas.vitBase), `Messager : ultime de Tribbie sans effet (${apresTri.toFixed(1)}), ultime de Dimanche +${apresDim.toFixed(1)} VIT`);
+  { // un ultime retenu ne pose rien ; lancé, il pose +12 % : tous les personnages dont l'ultime vise des alliés
+    const rates = [];
+    for (const k of ["aglaea", "asta", "bailu", "bronya", "cyrene", "gepard", "hanya", "huohuo", "hyacine", "lynx", "natasha", "mcharmo", "robin", "ruanmei", "sunday", "tingyun", "sparkle", "phainon", "yaoguang", "luciole"]) {
+      const z = combat({ [k]: { effets: [{ t: "messager", v: 0.12 }] }, kafka: {}, seele: {}, pela: {} }), m = z.get(k), t = z.get("kafka"), v = t.spd;
+      for (const x of z.allies) if (typeof x.energy === "number") x.energy = 0;
+      m.remi = 0; m.flammes = 0; z.ultsPrets();
+      if (!pres(t.spd, v)) rates.push(`${k} sans ultime`);
+      for (const x of z.allies) { x.hp = x.max * 0.3; } // soigneurs : ultime utile
+      if (typeof m.energy === "number") m.energy = m.ecost; m.remi = 24; m.flammes = 12; const n = z.nUlts || 0; z.ultsPrets();
+      if ((z.nUlts || 0) > n && !(t.spd >= v + 0.119 * t.vitBase)) rates.push(`${k} ultime sans VIT`);
+      if (!((z.nUlts || 0) > n) && !pres(t.spd, v)) rates.push(`${k} VIT sans ultime`);
+      if (!((z.nUlts || 0) > n) && k !== "robin") rates.push(`${k} : aucun ultime vu`);
+    }
+    verif(!rates.length, `Messager : posé si et seulement si l'ultime part (${rates.join(", ") || "20 personnages"})`);
+  }
+  // Héros de la chanson triomphale : VIT +6 % seulement quand le mnémesprit est sur le terrain
+  s = combat({ rmc: { effets: [{ t: "heros", v: 6.18, cd: 0.3 }] }, castorice: {}, tribbie: {}, luocha: {} });
+  const r = s.get("rmc"), vr = r.spd; s.sp = 5; r.energy = 0; s.tourAllie(r); s.tourAllie(s.get("luocha"));
+  verif(s.extra.some((x) => x.name === "mem") && r.spd > vr, `Héros de la chanson triomphale : +${(r.spd - vr).toFixed(1)} VIT une fois Mem là`);
+  // Échos du cercueil (MEquip_23008) : vraie VIT +12, un tour, mnémesprits compris
+  s = combat({ luocha: { effets: [] }, castorice: {}, tribbie: {}, rmc: {} });
+  const v0 = s.allies.map((x) => x.spd); s.get("luocha").lcVitUlt = 12; ult(s, "luocha");
+  if (s.apresUlt) s.apresUlt(s.get("luocha"));
+  verif(s.allies.every((x, i) => pres(x.spd, v0[i] + 12)), `Échos du cercueil : VIT +12 à tous (${s.allies.map((x, i) => (x.spd - v0[i]).toFixed(0))})`);
+}
+{ // malus de fin de tour : 2 tours pleins, puis VIT, DÉF et ATQ rendues (retirerMalus lisait deux fois une règle qui décompte)
+  const z = combat({ kafka: {} }), k = z.get("kafka"), av = [k.spd, k.df, k.atk], fx = (prop) => ({ op: "stat", prop, v: -0.15, mod: "test" + prop, tours: 2 });
+  for (const p of ["SpeedAddedRatio", "DefenceAddedRatio", "AttackAddedRatio"]) effetSurAllie(z, z.enc.vivants()[0], k, fx(p));
+  const bas = [k.spd, k.df, k.atk];
+  z.finTour(k); const un = [k.spd, k.df, k.atk]; z.finTour(k); const deux = [k.spd, k.df, k.atk];
+  verif(bas.every((v, i) => v < av[i]) && un.every((v, i) => pres(v, bas[i])) && deux.every((v, i) => pres(v, av[i])) && !k.malus.length, `malus de 2 tours : gardé un tour, rendu au second (VIT ${av[0].toFixed(0)} → ${bas[0].toFixed(0)} → ${un[0].toFixed(0)} → ${deux[0].toFixed(0)})`);
+}
+{ // « Aha joue à chaque cycle » sans personnage de l'Allégresse : le rire reste là même quand du Panache a créé Aha (Chaos 1036, garde-fou 1.194.0)
+  const s = combat({ kafka: {}, hysilens: {}, ruanmei: {}, gallagher: {} });
+  for (const e of s.enc.vivants()) e.hp = e.max = 1e12;
+  s.enc.ahaCycle = 10; gainPanache(s, 5); runRencontre(s, CAP, 900);
+  const n = s.nRires || 0;
+  verif(s.aha && s.enc.cycleVu > 1 && Math.abs(n - s.enc.cycleVu) <= 1, `Aha de cycle sans Allégresse : ${n} rires en ${s.enc.cycleVu} cycles`);
 }
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");

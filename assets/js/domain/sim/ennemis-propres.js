@@ -2214,6 +2214,7 @@ function duelFin(s, e, fin) {
 }
 function duelColere(s, e) {
   const d = e.duel;
+  if (!d) return; // le coup a mis fin au duel (allié à terre)
   d.n -= 1;
   if (d.n <= 0) return duelFin(s, e, true);
   if (d.n === 1) { e.omRetire = true; varsIA(e, { AIFlag: 5 }); }

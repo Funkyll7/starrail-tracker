@@ -134,9 +134,9 @@
       "groupe": "Compétences",
       "titre": "Talent — Les cœurs s'unissent",
       "jeu": "Avenir à tous les coéquipiers et mnémesprits au début du combat et après chaque action de Cyrène. Un allié sous Avenir agit : +1 Réminiscence. DGT de tous les alliés +20 %. À 24 Réminiscences l'ultime est disponible (27 au plus).",
-      "sim": "battle.js hit : dmg + PJ(talent.valeur, nv 20 %) ; fin de tour d'unité : cy.remi + 1 (max 27) ; cyreneUlt : seuil 24.",
+      "sim": "battle.js hit : dmg + PJ(talent.valeur, nv 20 %) ; cyAvenir : +1 par tour, ultime, Souffle du dragon et capacité insérée d'un mnémesprit (max 27) ; cyreneUlt : seuil 24.",
       "statut": "exact",
-      "note": "Corrigé le 2026-12-15 (données du jeu) : +20 % de DGT suit maintenant le niveau du talent (22 % à E3 : AvatarSkillConfig 141504 niveau 12). La dissipation des malus à 24 Réminiscences n'est pas modélisée.",
+      "note": "Corrigé le 2026-12-15 (données du jeu) : +20 % de DGT suit maintenant le niveau du talent (22 % à E3 : AvatarSkillConfig 141504 niveau 12). La dissipation des malus à 24 Réminiscences n'est pas modélisée. Corrigé le 2026-12-27 : chaque capacité d'un mnémesprit compte (MAvatar_Cyrene_00_Passive_Teamate, OnBeforeSkillUse et OnInsertAbilityStart), donc chaque Souffle d'Aile du néant.",
       "source": "persos.json",
       "params": [
         {

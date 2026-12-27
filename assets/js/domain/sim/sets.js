@@ -23,7 +23,8 @@ import { KITS_AUTO } from "./kits-auto.js";
  */
 
 function normal(nom) {
-  return String(nom || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  // HoYoLAB envoie le nom brut du jeu : « {F#Libératrice}{M#Libérateur} d'un monde nouveau ».
+  return String(nom || "").replace(/\{F#([^}]*)\}\{M#[^}]*\}/g, "$1").replace(/\{M#[^}]*\}\{F#([^}]*)\}/g, "$1").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
 /** Minuscules, sans accents ni ponctuation (copie locale : évite un import circulaire avec profils.js). */
@@ -62,7 +63,7 @@ export const CAVERNES = [
     aide: "+8 % CRIT par perte de PV (2 cumuls, 2 tours) — suivi en combat" },
   { id: "messenger", nom: "Messager du hackerspace", motif: /messag|hackerspace/, deux: "spd",
     quatre: { effets: [{ t: "messager" }] }, pour: ["sunday", "luocha", "ruanmei", "rmc", "tribbie", "robin", "gallagher"],
-    aide: "ultime SUR UN ALLIÉ : +12 % VIT à l'équipe 1 tour (Sunday oui ; Luocha, Ruan Mei, Tribbie non)" },
+    aide: "ultime visant un allié ou l'équipe : +12 % VIT à l'équipe 1 tour (Sunday, Ruan Mei, Robin oui ; Luocha, Tribbie non)" },
   { id: "sacerdos", nom: "Supplice du prêtre", motif: /sacerdos|supplice du pr/, deux: "spd",
     quatre: { effets: [{ t: "sacerdos" }] }, pour: ["sunday"],
     aide: "compétence/ultime sur un allié : +18 % DGT CRIT ×2 à cet allié" },
@@ -232,6 +233,7 @@ export function lireConfig(sets) {
   const cfg = { caverne: null, planaire: null, inconnus: [] };
   const deux = [];
   for (const s of sets || []) {
+    if (s.n !== undefined && s.n < 2) continue; // une seule pièce : aucun effet
     const gen = typeGenerique(s.nom);
     if (gen) {
       for (let i = 0; i < Math.max(1, Math.floor((s.n || 2) / 2)); i++) deux.push(gen);

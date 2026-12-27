@@ -426,6 +426,12 @@ import { comparerVersions, notesEntre } from "../assets/js/core/maj.js";
 ok("import HoYoLAB : eidolon Ex lu dans ex_ranks, pour tout perso ; sans ce champ, le choix à la main reste", () => {
   const av = (id, name, ex) => ({ id, name, rarity: 5, rank: 1, level: 80, element: "lightning", ranks: [], ...(ex ? { ex_ranks: ex } : {}) });
   const rang = (id, o) => ({ id, pos: 1, name: "Nom", icon: "", desc: "Fait <u>ceci</u>", is_unlocked: o });
+  { // Niveaux de compétence : HoYoLAB les donne par nœud d'arbre (1309002), bonus d'eidolon compris si is_rank_work.
+    const sk = (id, level, w) => ({ point_id: String(id), point_type: 2, level, is_activated: true, is_rank_work: w });
+    const { persos: [r] } = convertirHoyolab({ avatar_list: [{ id: 1309, name: "Robin", rank: 3, level: 80, element: "physical", relics: [], ornaments: [], properties: [], ranks: [],
+      skills: [sk(1309001, 4, false), sk(1309002, 9, true), sk(1309003, 12, true), sk(1309004, 8, false), sk(1309201, 1, false)] }], property_info: {} });
+    assert.deepEqual(r.niveauxComp, { Normal: 4, BPSkill: 7, Ultra: 10, Talent: 8 });
+  }
   const { persos } = convertirHoyolab({ avatar_list: [av(1308, "Achéron", [rang(130801, true)]), av(1204, "Jing Yuan", [rang(120401, false)]), av(1213, "Dan Heng • Imbibitor Lunae"), av(9999, "Futur perso", [rang(999901, true)])], property_info: {} });
   assert.deepEqual(persos.map((p) => p.exEidolon), [true, false, undefined, true]);
   assert.equal(persos[0].eidolon, 1);
@@ -489,4 +495,13 @@ ok("auto ou à la main : le meilleur est choisi, l'auto reste sans gain net", ()
   assert.equal(meilleureFacon({ "": b(1, 1, 3), robin: b(0.98, 1, 3) }, "chaos"), "");
   assert.equal(meilleureFacon({ "": b(0, 1, 3000), robin: b(0, 1, 3200) }, "ombre"), "robin");
   assert.equal(meilleureFacon({ "": b(0, 1, 3000), robin: b(0, 1, 2900) }, "ombre"), "");
+});
+
+ok("ensembles : nom brut de HoYoLAB reconnu, une seule pièce sans effet", () => {
+  const brut = "{F#Libératrice}{M#Libérateur} d'un monde nouveau";
+  const a = lireConfig([{ nom: brut, n: 4 }]), b = lireConfig([{ nom: "Libératrice d'un monde nouveau", n: 4 }]);
+  assert.ok(a.caverne && a.caverne.quatre && !a.inconnus.length);
+  assert.deepEqual(a, b);
+  assert.equal(lireConfig([{ nom: "Quille brisée", n: 1 }, { nom: "Salsotto inerte", n: 1 }]).planaire, null);
+  assert.equal(lireConfig([{ nom: "Prisonnier enchaîné", n: 1 }]).caverne, null);
 });

@@ -82,7 +82,7 @@ export function convertirHoyolab(data, sets = {}) {
       light_cone: a.equip ? { id: a.equip.id, name: a.equip.name, rank: a.equip.rank, level: a.equip.level } : null,
       relic_sets: [...nbSet].map(([name, num]) => ({ name, num })),
       skill_trees: (a.skills || []).map((s) => ({ id: s.point_id, level: s.is_activated === false ? 0 : Number(s.level) || 0 })),
-      skills: (a.skills || []).map((s) => ({ id: s.point_id, level: s.level })),
+      skills: (a.skills || []).filter((s) => s.is_activated !== false).map((s) => ({ id: s.point_id, type: typeComp(s.point_id), level: s.level, eidolon: s.is_rank_work })),
     });
     // Panneau : valeurs finales HoYoLAB.
     const stats = { ...p.stats };
@@ -117,6 +117,13 @@ export function convertirHoyolab(data, sets = {}) {
   });
   return { persos, inconnus: [...inconnus] };
 }
+
+/**
+ * HoYoLAB désigne une compétence par son nœud d'arbre (point_id 1309002), pas par son identifiant (130902) : type d'après les trois
+ * derniers chiffres (AvatarSkillTreeConfig, PointID → LevelUpSkillID). null pour les autres nœuds (traces, bonus de stats, technique).
+ */
+const COMP_NOEUD = { "001": "Normal", "002": "BPSkill", "003": "Ultra", "004": "Talent", "301": "MemospriteSkill", "302": "MemospriteTalent", "420": "ElationDamage" };
+const typeComp = (point) => COMP_NOEUD[String(point || "").slice(-3)] || null;
 
 /**
  * Eidolon d'affinité « Ex » donné par HoYoLAB : { exEidolon, exJeu }. Rien si la réponse n'en cite pas : le choix fait

@@ -291,6 +291,7 @@ function effetsEquipement(perso, sets, cone, st, res) {
     if (e.t === "poete" || e.t === "sacerdos") continue;
     const dyn = seuilSuivi(e, e.v);
     if (dyn) { out.push(dyn); continue; }
+    if (e.t === "avance" && e.spdMin) { out.push({ t: "avance", v: e.v, min: e.spdMin, stat: "spd" }); continue; } // MRelic_308_Main : VIT lue à l'entrée en combat, aide d'Aha comprise
     if (e.spdMin && st.spd < e.spdMin) continue;
     if (e.resMin && res < e.resMin) continue;
     if (e.crMin && (st.cr + st.crCond) * 100 < e.crMin) {
@@ -302,12 +303,9 @@ function effetsEquipement(perso, sets, cone, st, res) {
     if (e.t === "cdSiPv") {
       out.push(st.hp >= e.seuil ? { t: "cd", v: e.v } : { t: "cdSiPv", v: e.v, seuil: e.seuil });
     } else if (e.t === "heros") {
-      // Mnémosprite présent en permanence (Mem) : +6 % VIT et +30 % DGT CRIT ;
-      // Castorice : seul Netherwing en profite, et seulement quand il est là.
-      if (kit === "rmc") out.push({ t: "spd", v: baseVit * 0.06 }, { t: "cd", v: 0.3 });
-      else out.push({ t: "cdMemo", v: 0.3 });
+      out.push({ t: "heros", v: baseVit * 0.06, cd: 0.3 }); // herosVit et hit() : seulement quand le mnémesprit est là, puis quand il attaque
     } else if (e.t === "messager") {
-      if (kit === "sunday") out.push({ t: "messager", v: 1 });
+      out.push({ t: "messager", v: 0.12 }); // messagerUlt : seuls les ultimes qui visent l'équipe
     } else if (e.t === "atkPct" && !e.equipe && !e.si && !e.debut) out.push({ t: "atkAbs", v: st.batk * e.v });
     else if (e.t === "revelry") out.push({ t: "revelry", v: 1 }); // seuils lus en combat (MRelic_322_Main : OnAbilityPropertyChange sur Attack)
     else if (e.t === "pancosmic") out.push({ t: "atkAbs", v: st.batk * Math.min(0.25, 0.25 * (st.ehr || 0)) });
@@ -552,7 +550,7 @@ export function statsPourSim(perso0, delta = {}, hypo = null, opts = {}) {
   const connus = sets.length > 0;
   const aEffet = (t) => effetsConfig(lireConfig(sets)).some((e) => e.t === t);
   st.crCond = (connus ? aEffet("poete") : Boolean(def.crCond)) ? bonusPoetesse(st.spd) : 0;
-  if (kit === "sunday") st.sacerdos = connus ? aEffet("sacerdos") : true;
+  st.sacerdos = connus ? aEffet("sacerdos") : kit === "sunday";
   const cone = eq ? eq.cone : coneDe(perso);
   // VIT de BASE augmentée par le cône (Thus Burns the Dawn : +12 au S1) : compte pour les effets
   // calculés sur la VIT de base (tours supplémentaires de Khaslana…).

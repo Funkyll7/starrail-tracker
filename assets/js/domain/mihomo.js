@@ -202,11 +202,11 @@ export function niveauxImportes(gameId, skills, eid) {
   const liste = competencesNiveaux(gameId);
   const out = {};
   for (const sk of skills) {
-    const c = liste.find((x) => String(x.id) === String(sk.id));
+    const c = liste.find((x) => (sk.type ? x.type === sk.type : String(x.id) === String(sk.id)));
     if (!c || !Number.isFinite(Number(sk.level))) continue;
     const max = NIVEAU_MAX_COMP[c.type] || 10;
     let n = Number(sk.level);
-    if (c.e && eid >= c.e) n -= c.n || 0;
+    if (c.e && (typeof sk.eidolon === "boolean" ? sk.eidolon : eid >= c.e)) n -= c.n || 0; // niveau reçu avec le bonus d'eidolon (HoYoLAB : is_rank_work)
     out[c.type] = Math.max(1, Math.min(max, n));
   }
   return Object.keys(out).length ? out : null;

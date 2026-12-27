@@ -137,7 +137,8 @@ verif(D("chaos").find((x) => x.id === 900).etages.length >= 6, "Salle de l'oubli
   // Vidéo du 2026-12-26 : Dimanche n'est pas attendu quand il peut lancer sa compétence (un seul PC suffit si le Béatifié est actif).
   y.parti = false; y.name = "sunday"; Object.assign(s, { sp: 1, g: { beat: 1 }, peutPC: () => s.sp >= 1 });
   verif(robinAttend(s, rob) === false, "Robin à la main : Dimanche prêt à lancer sa compétence, pas attendu");
-  s.g.beat = 0; verif(robinAttend(s, rob) === true, "Robin à la main : Dimanche sans PC pour sa compétence, attendu");
+  s.g.beat = 0; verif(robinAttend(s, rob) === false, "Dimanche, un seul PC sans Béatifié : compétence (vidéo du 2026-12-27)");
+  s.sp = 0; verif(robinAttend(s, rob) === true, "Robin à la main : Dimanche sans PC pour sa compétence, attendu");
 }
 {
   // Fondation copiée par le Coup de main : même nombre de frappes, aucun Fléau consommé (vidéo du 2026-12-26 : 6 → 2, copie comprise).

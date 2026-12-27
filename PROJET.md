@@ -2715,6 +2715,27 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - **Balayage** de tous les personnages (E0 à E6, 3 traces, 3 modes) : aucun plantage, aucun NaN. Effets restants sans influence dans ce test, normaux : résistances (Herta, Imbibitor Lunae, Yanqing, Yunli, Robin E4), énergie de départ d'Aglaé, taux critique déjà à 100 % (Blade E2), conditions non réunies (Arlan A6, Dan Heng E4, La Herta A4, Himeko • Nova A4).
 - **Records refusés de la 1.192.0** : inchangés (200 combats). Cause toujours à trouver.
 
+### 1.194.0 (2026-12-27) — simulateur comparé coup par coup à cinq combats filmés
+Vidéos : Fiction 20284 nœud 1 (Anaxa), Ombre 30223 nœuds 1 (Anaxa) et 2 (Castorice), Ombre 3022 nœud 3 (Phaénon), Chaos 1037 nœud 1 (Pionnier Allégresse). F = 1 partout.
+- **Castorice** : un Souffle sans ennemi dont les PV peuvent baisser (`ByCheckTargetHPCanBeDamage` : boss entre deux phases, bras du Guide compris) finit le tour du dragon, VIT +100 % un tour. PV payés par le dragon comptés dans la Bulle de désespoir (`MMonster_W4_Pollux_00_IF_Status`, `OnListenHPChange`, TeamLight).
+- **Cyrène** : +1 Réminiscence à chaque capacité d'un mnémesprit (`MAvatar_Cyrene_00_Passive_Teamate`, `OnBeforeSkillUse` et `OnInsertAbilityStart`) : chaque Souffle, l'explosion et l'action insérée d'Ica. Avant : une par tour.
+- **Guide de la putréfaction** : riposte des bras (600) sur l'attaquant lui-même, après les effets alliés d'après-attaque, jamais sur la technique.
+- **Luocha** : soin automatique inséré après l'action en cours. **Échos du cercueil** (`MEquip_23008`) : vraie VIT +12, un tour, mnémesprits compris.
+- **Messager du hackerspace** (`MRelic_114_Main`) : ultimes visant des alliés seulement (`ULT_ALLIES`, relevé des `TargetInfo`). **Héros de la chanson triomphale** : VIT +6 % seulement quand le mnémesprit est là.
+- **Aha sans équipe Allégresse** : figé à 0 Panache, VIT 94 ; niveau d'Aha selon l'étape ; rire en 10 coups tirés au sort. Érudit : 1re compétence seulement. Ferveur avant les ultimes.
+- **Fuofuo** : +1 énergie par soin, 6 dissipations au plus. **Anaxa** : E1 avant le coup, cible de l'auto-combat, Sublimation contre Endurance. **Dimanche** au dernier PC : compétence (tranche le « Non tranché » de la 1.151.0). **Hanya**, **Aglaé** : cible de l'auto-combat. **Rappa A6**. **Pommy** : VIT 132.
+- **Import HoYoLAB** : niveaux d'aptitude lus par nœud d'arbre (`COMP_NOEUD`), bonus d'eidolon retirés. Comptes à réimporter. Ensembles : une seule pièce n'a plus d'effet, noms bruts reconnus.
+- **Garde-fou indépendant : refusé une première fois**, puis corrigé. (1) Messager du hackerspace posé sans que l'ultime parte (Cyrène, soigneurs, Robin à la main) : posé seulement si l'ultime est lancé. (2) « Aha joue à chaque cycle » perdu dès le premier Panache pour une équipe sans Allégresse (Chaos 1036). (3) Archer compte parmi ceux qui dépensent 2 PC. (4) Plantage de Hoolay quand un coup met fin au duel.
+- **Malus de fin de tour** (ancien défaut, trouvé en suivant le balayage du garde-fou en Ombre 3019) : `retirerMalus` lisait deux fois une règle qui décompte ; un malus de 2 tours partait au bout d'un seul sans rendre VIT, DÉF, ATQ ni DGT, et la perte s'accumulait. Corrigé, testé.
+- **Mesures** (200 combats, F = 1) ; réel : médiane (minimum-maximum), part des combats au moins aussi bons.
+  - Vhali, Ombre 30223 : n1 3 399 : 3 346 (860-3 508), 20 % ; n2 3 674 : 3 619 (3 541-3 719), 0,5 %.
+  - Vhali, Fiction 20284 : n1 17 120 : 14 596 (8 113-20 503), 9 % ; n2 17 920 : 19 993 (14 361-24 055), 79,5 %.
+  - Vhali, Chaos 1037 étage 10 (60 combats) : 3 cycles : 2 (1-3), 100 %.
+  - Ourzon, Fiction 20284 : n2 27 040 : 25 270 (24 136-27 127), 1 % ; **n1 20 080 : 10 813 (7 200-16 412), 0 %, REFUSÉ**.
+  - Ourzon, Ombre 30223 : **n1 3 263 : 3 174 (3 085-3 258), 0 %, REFUSÉ ; n2 3 867 : 3 813 (3 796-3 859), 0 %, REFUSÉ**.
+  - Compte principal, Ombre 3022 nœud 3, Phaénon (60 combats) : 3 511 : 3 452 en auto, 3 458 à la main (maximum 3 542 et 3 530).
+- **Ouvert** : les trois nœuds refusés d'Ourzon (niveaux d'aptitude supposés, aucune vidéo). Sim au-dessus d'anciens records : Ombre 3022 nœud 3, Hysilens 2 970 pour 2 709 (déjà 2 964 en 1.183.0).
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
