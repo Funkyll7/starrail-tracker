@@ -238,5 +238,16 @@ const perte = (e, f) => { const h = e.hp; f(); return h - e.hp; };
     verif(u === c.f && n.cible === c.e, "ultime d'Aventurine : vise le rang le plus fort, puis l'équipe reprend sa cible");
   }
 }
+{ // Ica (AvatarServantConfig 11409 : VIT 0) : jamais de tour à lui, même après un changement de vague ou une action immédiate (1.191.1)
+  const s = combat({ hyacine: {}, bronya: {}, robin: {}, acheron: {} }), h = s.get("hyacine");
+  h.energy = h.ecost; KITS.hyacine.ult(s, h);
+  s.enc.vagues.push(vagues[0]); s.enc.nouvelleVague(); const vague = s.ica && s.ica.av;
+  if (s.ica) s.ica.av = 0;
+  verif(vague === Infinity && s.ica.av === Infinity && s.allies.every((x) => Number.isFinite(x.av)), "Ica : aucun tour après une nouvelle vague ni sur une action immédiate");
+  const DATA = { ennemis: ENNEMIS, capacites: CAP, ia: IA, calage: CALAGE, corruption: D("corruption"), boss: D("boss") };
+  const st = { hp: 5000, atk: 2000, df: 1200, spd: 160, cr: 0.5, cd: 1, dmg: 0.2 }, moities = moitiesDe("chaos", D("chaos").find((x) => String(x.id) === "1037"), D("chaos").find((x) => String(x.id) === "1037").etages.find((e) => String(e.id) === "5612"), "normal");
+  let err = ""; try { for (const p of moities) simulerMoitie(["acheron", "hyacine", "robin", "bronya"].map((kit) => ({ kit, st: { ...st, ...(kit === "bronya" ? { effets: [{ t: "avanceEquipeSurUlt", v: 0.24 }], err: 0.25 } : {}) } })), "chaos", p.niv, p.moitie, DATA, 6, 1); } catch (e) { err = e.message; }
+  verif(!err, `Hyacine / Bronya, Chaos 1037 étage 12 : la recherche ne plante plus ${err}`);
+}
 if (ko) { console.log(`${ko} KO`); process.exit(1); }
 console.log("test_persos : tout est bon");

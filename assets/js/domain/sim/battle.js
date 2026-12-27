@@ -10449,7 +10449,9 @@ function hyaSoin(s, a, x, k, plat) {
 function hyaIca(s, a) {
   if (s.ica) return;
   const c = new U({ name: "ica", elem: "wind", hp: PJ(a, "talent.valeur2", 0.5) * a.max, spd: 1, mem: true, owner: a, atk: a.atk, cr: a.cr, cd: a.cd, dmg: a.dmg, df: a.df, energy: null, aggro: 100, ciblable: true });
-  c.av = Infinity;
+  // VIT 0 (SpeedBase 0, SpeedInherit 0) : pas de compteur d'action. Verrouillé, car les remises à zéro de vague (`10000 / x.spd`)
+  // et les actions immédiates (Mécanoïde épéiste, capacités d'ennemis) lui donnaient un tour qu'il n'a pas.
+  Object.defineProperty(c, "av", { get: () => Infinity, set() {}, enumerable: true });
   c.immunise = true;
   c.disparition = (b) => {
     c.alive = false;

@@ -1,14 +1,17 @@
 {
-  "version": "1.191.0",
-  "date": "2026-12-26",
+  "version": "1.191.1",
+  "date": "2026-12-27",
   "notes": [
-    "Corrigé grâce à votre vidéo de l'Ombre apocalyptique : votre record de 3 511 avec Phaénon est maintenant atteint par le simulateur (3 119 à 3 644 selon le combat).",
-    "Phaénon : la Fondation rejouée par Cérydra frappe à pleine puissance sans rien consommer, et les Fléaux restants sont gardés pour la transformation suivante.",
-    "Phaénon : la Calamité ne fait plus agir un boss en charge qu'on ne peut pas cibler.",
-    "Robin : son ultime garde l'ordre d'action des alliés. Jouée à la main, elle n'attend plus Dimanche quand il peut lancer sa compétence.",
-    "Un allié sauvé d'un coup fatal ne perd plus 90 % de ses dégâts pour le reste du combat."
+    "Corrigé : la recherche d'équipes pouvait s'arrêter avec le message « Cannot read properties of undefined (reading 'turn') » quand Hyacine était essayée dans une équipe qui avance l'action de ses alliés, par exemple avec Bronya."
   ],
   "historique": [
+    {
+      "version": "1.191.1",
+      "date": "2026-12-27",
+      "notes": [
+        "Corrigé : la recherche d'équipes pouvait s'arrêter avec le message « Cannot read properties of undefined (reading 'turn') » quand Hyacine était essayée dans une équipe qui avance l'action de ses alliés, par exemple avec Bronya."
+      ]
+    },
     {
       "version": "1.191.0",
       "date": "2026-12-26",

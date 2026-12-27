@@ -2690,6 +2690,12 @@ Résultat (F = 1, 200 combats, compte du joueur), nœud 2 de l'Ombre 3023 : Louv
 - Râle d'agonie (DGT à 10 %) réservé au Guide : il touchait tout allié sauvé d'un coup fatal.
 - Résultat : 3 467 (3 119-3 644 du pire au meilleur, 200 combats) pour 3 511, 18,5 % des combats au moins aussi bons, sans multiplicateur. `reels.mjs` affiche maintenant les vrais extrêmes (avant : 80 % des combats) et la part des combats au moins aussi bons. Encore refusé : 3022 stellaire nœud 1 (3 778 au mieux pour 3 849).
 
+### 1.191.1 (2026-12-27) — recherche arrêtée par un tour d'Ica (compte Ourzon, Chaos 1037 étage 12)
+- **Erreur** : « Cannot read properties of undefined (reading 'turn') ». Ica, le mnémesprit de Hyacine, n'a pas de tour (VIT 0 : `AvatarServantConfig` 11409, `SpeedBase` 0, `SpeedInherit` 0), donc pas de fonction `turn`.
+- **Cause** : au changement de vague de la Mémoire du chaos, le compteur de chaque unité repart à `10000 / VIT` ; celui d'Ica passait d'infini à 10 000. Avec assez d'avances d'action pour toute l'équipe (cône « Ça n'arrête pas de danser ! »), son tour arrivait et le combat plantait. Un seul combat planté arrêtait toute la recherche.
+- **Correction** : compteur d'Ica verrouillé à l'infini à sa création (`hyaIca`), donc pour toutes les remises à zéro et les actions immédiates (le Mécanoïde épéiste avait le même défaut).
+- **Vérifié** : deux tests dans `test_persos.mjs`, qui échouent sur la 1.191.0 ; combats tirés au hasard sur les deux comptes secondaires, résultats identiques à la 1.191.0 quand elle ne plantait pas. Aucun changement de calage.
+
 ## 8 bis. En attente (à reprendre quand l'utilisateur est chez lui — noté le 2026-12-15)
 
 - **Demande du joueur (2026-12-24) : 0 fiche jaune.** Toutes les entrées « approche » de `data/reference/revue/` (boss, ennemis, personnages, modes, mécaniques) doivent devenir exactes : lire le fichier du jeu, corriger le code, puis changer le statut avec la source ; jamais par motif sans relire. Départ : 2 134 « approche » (persos 350, ennemis 1 735, modes 22, mécaniques 27), 984 « absent », 42 « faux ». Ordre : mécaniques et modes, persos, ennemis des saisons en cours, le reste.
